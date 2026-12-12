@@ -8,27 +8,46 @@ renamed_from: []
 owner: "unassigned"
 ---
 
-# FEAT.598 — Bake step 1t (terrain facts) in Python: no Godot, its facts as pieces
+# FEAT.598 — Terrain facts in Python from elevation records and area pieces (1t)
 ## Goal and scope
 
-Step 1t runs `tools/terrain_facts.gd` in Godot (95.5 s cold, 2026-12-12) and writes `terrain_facts.json`. Port it to Python under `bake/facts/`, its facts as store pieces; the file only as the release export. Part of FEAT.586 (the bake is Python; the bake reshaping track, docs/plan/bake-track.md).
-
+Step 1t (95.5 s cold) already assembles the facts in Python. In `bake/facts/terrain_facts.py`, `run_elevation()`
+calls `tools/terrain_facts.gd` for elevation records with no land and the height story off. Python's `generate()`
+combines those records with the other sources and Python writes the JSON. Port the elevation calculation once,
+sharing the underlying layout rules with FEAT.599. Keep the existing fact resolver. Part of FEAT.586.
 
 ## Acceptance
 
-- 1t starts no Godot; the facts come from pieces; the release's terrain_facts.json the same bytes as the Godot run's on the same map.
+- 1t starts no Godot. Read the area masks from 1m (FEAT.607) and write terrain facts by ID and summaries by area.
+  Keep these separate from step 2's reading facts.
+  Preserve fact IDs, values, evidence, sources and which area owns a fact when masks overlap.
+- Move the knowledge layer in `bake/land/knowledge.py` and both stage commands (5 and 7) to those pieces.
+  Update recipe, manifest, verification, baseline and quick-world readers together. Keep the hand layer as an input.
+- Use the old generated `terrain_facts.json` only for the parity comparison. Remove it from release outputs
+  and file dependencies. Only final exporters write game binaries (ADR 0328).
 
 ## Validation
 
-The step's own `python3 -m bake.step_folders try TAG`, then the quick gate; the batch's release bake.
+Set `work` to a prepared scratch run with the matching store and earlier steps through 1m complete.
+
+```sh
+python3 -m bake.step_folders try 1t --work="$work"
+```
+
+Compare the elevation records with Godot's and the assembled pieces with the old Python result for every area.
+Check both stages with a changed elevation and an overlapping mask.
+
+Run the Python rule tests and quick gate. For FEAT.586 the coordinator compares a cold release with the same-input
+whole-map reference, replays unchanged inputs with no recomputation, then checks a one-room edit against a clean
+bake of the edit. Record which pieces changed. Timings are advisory.
 
 ## Decisions and evidence
 
-Cold times: docs/current/bake-pipeline.md, The release steps, one by one (2026-12-12).
+Cold times come from [The release steps, one by one](../../../current/bake-pipeline.md#the-release-steps-one-by-one-measured-2026-12-12) (2026-12-12).
 
 ## Handoff / resume
 
-Updated: 2026-12-12
+Updated: 2026-12-13
 Commit: none
 Implemented: nothing yet
 Validation: none

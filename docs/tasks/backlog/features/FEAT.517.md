@@ -8,7 +8,7 @@ renamed_from: []
 owner: "unassigned"
 ---
 
-# FEAT.517 — Every bake step's output in the piece store: cold store bake == plain bake, the change log per kind
+# FEAT.517 — Piece store ownership, parity and the change log per kind
 ## Goal and scope
 
 The user (2026-12-05, verbatim): "Why dont we just push it through? Do all steps almost at once and then debug" ... "I wouldn't even
@@ -17,30 +17,33 @@ what changes." ... "may 2 transformers mutate the same rooms in different way on
 want to know." ... "Let fable review the concept and then just push it through. Move faster". And: "This is also fine. Sometimes they
 might change alot, but we will notice in game. But we expect the blast radius of changes to be rational and small."
 
-Plan: Fable's concept review (storage bake-model/FABLE-CONCEPT-REVIEW.md, section 2: Wave 0, Proof 0, Wave 1, Proof 1; Wave 2 later).
-Every step of the release bake keeps its old writer; with BAKE_STORE_WRAP=1 bake/release.sh wraps each step (bake/bake_store_driver.py):
-the files it wrote are split into pieces of the step's own kinds (bake/file_pieces.py), put read-on-write in one transaction, and the
-file the next step reads is exported back from the pieces. The journal is the change log per kind.
+The current scope is the store's ownership guard, change journal and equivalence proof. ADR 0328 supersedes
+the original file wrapper plan. Each producer writes its own pieces directly and consumers read them from the
+store. Only final exporters write game files, all binary.
 
-Owned paths: bake/store.py (guard, put_bytes; additive), bake/file_pieces.py, bake/bake_store_driver.py, bake/release.sh (the hooks,
-PYTHONHASHSEED, RELEASE_WORK), tests/test_piece_store.py, tests/test_file_pieces.py.
-
-Fact and owner: none new (the store wraps the files their writers already own; one owner per piece kind is the store's guard).
+- FEAT.517 covers the store guarantees in `bake/shared/store.py` and per-kind reporting in `bake/bake_store_driver.py`.
+- FEAT.586 and its step tickets migrate producers and consumers together, including both land stages, and remove
+  intermediate files and separate file caches. PERF.79 owns unchanged-input replay and the measurements that
+  show which computations ran again. Keep those proofs as each cache moves.
 
 ## Acceptance
 
-- Guard: a piece kind has one owner step (WrongOwner); one (kind, key) written twice in a transaction with other bytes raises
-  SecondWrite; the transaction rolls back.
-- Proof 0: join(split(f)) == f for every manifest OUTPUT of a release and every scratch input of its keep folder.
-- Proof 1: a cold store bake == the same commit's plain bake file by file (content; .gz decompressed), files that differ on their own
-  in two plain bakes excluded by name; one edit: incremental == cold; the change log per kind beside the edit's size.
+- A piece kind has one owner (`WrongOwner`). A second write with different bytes to the same key and kind
+  in one transaction raises `SecondWrite` and rolls back. An identical put leaves the piece unchanged.
+- Compare cold results with the same-input pre-migration reference at the level of facts and final game
+  outputs. A one-room incremental edit matches a clean run of that edit. Report additions, changes and
+  removals by kind and writer. No consumer requires a file reconstructed from pieces.
 
 ## Validation
 
-python3 -m pytest tests/test_piece_store.py tests/test_file_pieces.py; `python3 -m bake.bake_store_driver roundtrip` (Proof 0);
-proof bakes in storage bake-model/all (Proof 1). State: storage bake-model/ALL-STATE.md.
+Run `python3 -m unittest tests.test_piece_store`. For the coordinator's parity runs compare the change log from
+`python3 -m bake.bake_store_driver end --work="$work"` for that run with the edit's reach and check unchanged replay with PERF.79.
 
 ## Decisions and evidence
+
+The following records the original experiment from Fable's concept review, “Fastest safe order”, in
+`<storage>/bake-model/FABLE-CONCEPT-REVIEW.md`. Its file splitting, reconstruction and round-trip proofs
+are historical. Use the scope above for new work.
 
 - Fable decides: guard = one owner step a kind + one put a piece a transaction; wrap by splitting files, not rewriting stages; caches
   cold on both sides of a proof; found pass 1, manifest, verify, store push stay file tools (FABLE-CONCEPT-REVIEW.md).
@@ -54,7 +57,7 @@ proof bakes in storage bake-model/all (Proof 1). State: storage bake-model/ALL-S
   and facts steps (transform.run reads the inputs, puts none). The edge step still ingests in its own transform.run (no flag yet);
   `end` warns when any ingest after `begin` changed a piece (an input edited mid-bake, F3).
 - worker decides: PYTHONHASHSEED=0 is exported by release.sh for every step and pinned by transform.main() (re-exec, F7).
-- After merging slice 2 (0c03fee66, Fable's review section 5): the edge step is not wrapped (its edge kinds own work/edges.json.gz;
+- After merging slice 2 (0c03fee66): the edge step is not wrapped (its edge kinds own work/edges.json.gz;
   else a second writer and 90 MB twice); the new bake modules are named in tests/test_code_stages.py; the piece table is a rowid
   table (WITHOUT ROWID left 176 of 412 MB unused; an older store keeps its table).
 - Commit slip: fb080e886 (bake/piece_formats.py, the helper's) says "FEAT.516 Wave 0" in its subject; it belongs to FEAT.517.
@@ -62,7 +65,9 @@ proof bakes in storage bake-model/all (Proof 1). State: storage bake-model/ALL-S
 
 ## Handoff / resume
 
-Updated: 2026-12-05
+For the next proof use the direct piece and journal checks above. The Wave 1 wrapper is superseded.
+
+### Original handoff, 2026-12-05
 Commit: (this branch, feat/piece-store-all)
 Implemented: Wave 0, the Wave 1 wiring, slice 2 merged
 Validation: Proof 0 0 of 90 files differ (3 Python-gzip files: content equal, container level not found)

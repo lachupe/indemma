@@ -8,25 +8,54 @@ renamed_from: []
 owner: "unassigned"
 ---
 
-# FEAT.607 — Bake areas without the Pandora map: step 1m becomes area masks from pandora_areas.json on MMapper's graph alone
+# FEAT.607 — Build area masks from MMapper without the Pandora map (1m)
 ## Goal and scope
 
 The user, 2026-12-13: "Why is anyone still using pandora results? All it should have been - layout, imported as some hints converted in a sort of hand layer, which is overridden by real hand layout."
 
-The seed part is already so: data/overlays/pandora_seed.json is the hint layer under the readings and the hand (MapOverlay.DEFAULTS), and Pandora gives no height fact (bake/land/knowledge.py, the user 2026-11-01). What is left: step 1m (bake/inputs/pandora_match.py) still matches every bake's map against the 2015 Pandora file to decide which MMapper rooms belong to each area of data/world/pandora_areas.json, and 1t, 1r, 5 and 7 read that mask. The areas' own definitions (anchors, ways in, traversal, hand lists) are on MMapper's graph already. Wanted: the area masks from pandora_areas.json on MMapper's graph alone, no Pandora file in the bake, the step renamed for what it makes; the map reader and the key rule that 9 other modules import from pandora_match.py move to their own module. Part of FEAT.586.
-
+`MapOverlay.DEFAULTS` puts `pandora_seed.json` before readings and hand layout. Keep that hint layer and
+hand precedence (ADR 0020). `bake/land/knowledge.py` already excludes facts sourced from Pandora.
+In `bake/inputs/pandora_match.py`, `Areas.mask()` already traverses MMapper using
+`data/world/pandora_areas.json`. The border also comes from MMapper. Step 1m (5.1 s cold) still loads the Pandora
+map for pairing, confidence thresholds and cross-map checks. Remove that dependency for FEAT.586.
 
 ## Acceptance
 
-- No bake step reads the Pandora map; every non-draft area's rooms the same as today's match mask (or each difference listed and accepted).
+- Retain tag 1m and rename the step for area masks. Produce keyed area pieces from MMapper and the area
+  definitions alone. Preserve anchors, ways in, stopping rules, explicit room lists, borders, draft policy
+  and the shared `exit_rule.is_exit` graph rule. Keep the traversal coverage from FIX.1109. Reject empty
+  non-draft masks, missing rooms, invalid anchor exits and unreachable check targets. Retire Pandora-specific checks.
+- Use the existing MMapper reader (`bake/inputs/pandora_survey.py`) and key owner (`bake/shared/keys.py`)
+  without importing the matcher. Redirect its callers, including ingest and preflight. Keep deliberate
+  seed regeneration separate from the bake.
+- Move terrain facts (1t), relief restamping (1r) and the land stages (5 and 7) to area pieces. Preserve
+  map identity checks and invalidate affected areas on graph or definition edits. Update the recipe, release,
+  baseline, quick-world runs, tools and manifest. Remove `pandora_match.json` as a handoff and release
+  output. Remove the external map from `bake/bake_inputs.py`, `bake/needs.py` and
+  `tools/world_bake.py`'s manifest arguments. No bake step opens or requires the Pandora map.
+- Only final exporters write game binaries. Every non-draft area's mask and border must match the old
+  result room by room on identical inputs, or each difference must be listed and accepted by the user.
 
 ## Validation
 
-The mask compared room by room with data/world/pandora_match.json of the 2026-12-12 bake; the batch's release bake.
+Set `work` to a prepared scratch run with the same MMapper ingest, earlier inputs and matching piece store.
+
+```sh
+python3 -m bake.step_folders try 1m --work="$work"
+```
+
+Compare against the previous matcher's result for the same MMapper revision and definitions. Run without
+the Pandora map, check downstream facts, relief and land, and test a graph edit and a changed stop rule.
+Use synthetic cases for the standing tests, including a hand layout overriding a seed.
+
+Run the Python rule tests and quick gate. For FEAT.586 the coordinator compares a cold release with the same-input
+whole-map reference, replays unchanged inputs with no recomputation, then checks a one-room edit against a clean
+bake of the edit. Record which pieces changed. Timings are advisory.
 
 ## Decisions and evidence
 
-ADR 0020 (the Pandora layer is applied and done; later hand moves win).
+See [ADR 0020, Decision](../../../adr/0020-pandora-layer-applied-and-done.md#decision) for the seed policy.
+Cold times come from [The release steps, one by one](../../../current/bake-pipeline.md#the-release-steps-one-by-one-measured-2026-12-12) (2026-12-12).
 
 ## Handoff / resume
 

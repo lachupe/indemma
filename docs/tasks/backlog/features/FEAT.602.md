@@ -8,27 +8,47 @@ renamed_from: []
 owner: "unassigned"
 ---
 
-# FEAT.602 — Bake step 8f (far levels) drawn without Godot
+# FEAT.602 — Draw far tiles without Godot (8f)
 ## Goal and scope
 
-Step 8f draws the far levels' changed tiles in Godot (367.9 s cold, `bake/steps/far_tiles.gd`, a shader). Draw them in Python/numpy or the native kernels. Part of FEAT.586 (the bake is Python; the bake reshaping track, docs/plan/bake-track.md).
-
+Step 8f (367.9 s cold) draws dirty tiles in `bake/steps/far_tiles.gd`. Replace the draw in
+`bake/far/far_levels.py` with Python or a native kernel called by Python. Read land and layout pieces,
+retain selective drawing and packing, and leave the binary files to the final exporter. Part of FEAT.586.
 
 ## Acceptance
 
-- 8f starts no Godot; far_levels.0-3.bin within the agreed tolerance of the Godot drawing.
+- 8f starts no Godot. Compare with an independent Godot draw of the same inputs. Require identical level
+  specifications and tile keys. The four `far_levels.*.bin` parts contain three levels (texel sizes 2, 8, 32),
+  each with passes 0, 1 and 2.
+- Pack both draws through the same mip builder and BC3 encoder. For each level and pass report the maximum
+  absolute RGBA8 channel difference across every tile, mip and texel including the apron, after decoding BC3
+  and cropping block padding. Each maximum must be **at most 2 out of 255** (`bake/far/far_levels_file.py`,
+  `hold()` and `TOLERANCE`). Compressed bytes may differ.
+- Keep the separate check that exported blobs match `far_packed.tile`. That check in
+  `bake/tools/verify.py` alone cannot detect an incorrect renderer.
 
 ## Validation
 
-The step's own `python3 -m bake.step_folders try TAG`, then the quick gate; the batch's release bake.
+Set `work` to a prepared scratch run through 8x with its matching store and the same ground pictures.
+
+```sh
+python3 -m bake.step_folders try 8f --work="$work"
+```
+
+Keep the old Godot run separate from the candidate store so the candidate draws every reference tile cold.
+Run the comparison above and test that a missing tile or an over-limit channel fails.
+
+Run the Python rule tests and quick gate. For FEAT.586 the coordinator compares a cold release with the same-input
+whole-map reference, replays unchanged inputs with no recomputation, then checks a one-room edit against a clean
+bake of the edit. Record which pieces changed. Timings are advisory.
 
 ## Decisions and evidence
 
-Cold times: docs/current/bake-pipeline.md, The release steps, one by one (2026-12-12).
+Cold times come from [The release steps, one by one](../../../current/bake-pipeline.md#the-release-steps-one-by-one-measured-2026-12-12) (2026-12-12).
 
 ## Handoff / resume
 
-Updated: 2026-12-12
+Updated: 2026-12-13
 Commit: none
 Implemented: nothing yet
 Validation: none
