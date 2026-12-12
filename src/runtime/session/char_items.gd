@@ -44,6 +44,7 @@ signal container_changed(key: String, listing: Dictionary)
 ## when the line said them.
 signal item_event(event: Dictionary)
 signal command_observed(event: Dictionary)
+signal refused(event: Dictionary)
 ## Someone else's equipment, from a look at them: their name as MUME wrote it, group label off,
 ## and their items.
 signal others_equipment(owner: String, items: Array)
@@ -87,7 +88,7 @@ func listen(link: MumeLink) -> void:
 		PackageRouter.of(_link).off(receive)
 	_link = link
 	PackageRouter.of(link).on_each([Protocol.MMAPPER_CHAR_EQUIPMENT, Protocol.MMAPPER_CHAR_INVENTORY, Protocol.MMAPPER_CHAR_CONTAINER,
-		Protocol.MMAPPER_CHAR_ITEM, Protocol.MMAPPER_CHAR_COMMAND], receive)
+		Protocol.MMAPPER_CHAR_ITEM, Protocol.MMAPPER_CHAR_COMMAND, Protocol.MMAPPER_CHAR_REFUSED], receive)
 
 func receive(package: String, payload: Variant) -> void:
 	if not payload is Dictionary:
@@ -103,6 +104,8 @@ func receive(package: String, payload: Variant) -> void:
 			on_item(payload)
 		Protocol.MMAPPER_CHAR_COMMAND:
 			command_observed.emit(payload)
+		Protocol.MMAPPER_CHAR_REFUSED:
+			refused.emit(payload)
 
 func on_equipment(payload: Dictionary) -> void:
 	var items: Array[Dictionary] = _items(payload.get("items"), true)

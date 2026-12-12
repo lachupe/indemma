@@ -112,6 +112,7 @@ func run() -> void:
 	check_stacks()
 	check_give()
 	check_give_by_drop()
+	check_containers_and_feedback()
 	check_oil()
 	check_shop()
 	check_more_actions()
@@ -334,6 +335,46 @@ func check_give_by_drop() -> void:
 	check(window.amount_bar.visible and since(mark).is_empty(), "Shift asks how many first")
 	window.cancel_amount()
 	window.leave_give()
+
+func check_containers_and_feedback() -> void:
+	var window: Variant = inventory.window
+	state(0)
+	wear([worn("a sable pouch", "belt", "worn on belt")])
+	carry([thing("a loaf of bread"), thing("a wooden torch")])
+	inventory.open()
+	var titles: Array = []
+	for at: int in range(window.tab_bar.tab_count):
+		titles.append(window.tab_bar.get_tab_title(at))
+	check(titles[0] == "Inventory (2)", "the Inventory tab counts what is carried: %s" % [titles])
+	var tab_id: String = str(inventory.model.tabs[0].id)
+	var belt: Control = window.slot_cell("belt", 0)
+	var mark: int = link.sent.size()
+	check(window.can_transfer(drag_of("inventory", 0), belt.target()), "a carried thing may be dropped on a belt container")
+	window.transfer(drag_of("inventory", 0), belt.target())
+	var by_belt: Array[String] = since(mark)
+	mark = link.sent.size()
+	window.transfer(drag_of("inventory", 0), window.tab_target(window.tab_ids().find(tab_id)))
+	check(by_belt.size() == 1 and by_belt[0].begins_with("put bread ") and by_belt == since(mark), "the belt container and its tab take the same drop: %s %s" % [by_belt, since(mark)])
+	window.feedback.clear()
+	for each: int in range(12):
+		feed("MMapper.Char.Item", {"action": "put", "item": "a loaf of bread", "container": "a sable pouch", "text": "Ok."})
+	check(window.feedback.lines.size() == 1 and window.feedback.lines[0]["count"] == 12 and window.feedback.shown_text(window.feedback.lines[0]) == "Ok. (×12)",
+		"twelve Ok. collapse to one line: %s" % [window.feedback.lines])
+	feed("MMapper.Char.Refused", {"action": "put", "reason": "weight", "text": "You cannot carry that much weight."})
+	check(window.feedback.lines[-1]["kind"] == ItemFeedback.REFUSED and window.feedback.visible, "a refusal is a line of its own")
+	feed("MMapper.Char.Refused", {"action": "put", "reason": "closed", "text": "The sable pouch seems to be closed."})
+	var closed: Dictionary = window.feedback.lines[-1]
+	check(closed["kind"] == ItemFeedback.CLOSED and closed["container"] == tab_id, "a closed container offers Open: %s" % [closed])
+	state(7)
+	mark = link.sent.size()
+	window.feedback.open_requested.emit(tab_id)
+	check(since(mark).size() == 1 and since(mark)[0].begins_with("open "), "Open sends open: %s" % [since(mark)])
+	inventory.operations.cancel()
+	state(0)
+	feed("MMapper.Char.Item", {"action": "receive", "item": "a loaf of bread", "text": "A guard gives you a loaf of bread."})
+	check(window.feedback.lines[-1]["text"] == "A guard gives you a loaf of bread.", "a hand-back is shown")
+	window.feedback.clear()
+	check(window.feedback.lines.is_empty() and not window.feedback.visible, "Clear empties and hides the box")
 
 # -- FEAT.31: the oil flask fills the lantern ---------------------------------------------------------
 

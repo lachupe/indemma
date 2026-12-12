@@ -301,6 +301,10 @@ func command_for(source: Dictionary, target: Dictionary, what: String = "") -> S
 		return ""
 	match [from, to]:
 		["inventory", "equipment"]:
+			var belt_tab: String = tab_for("equipment", int(target.get("index", -1))) if str(target.get("slot", "")) == "belt" else ""
+			if not belt_tab.is_empty():
+				var held: String = container_target(belt_tab)
+				return "" if held.is_empty() else "put %s %s" % [what, held]
 			var slot: String = str(target.get("slot", ""))
 			if slot == "hand":
 				slot = hand_slot(str(item.get("name", "")))

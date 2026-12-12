@@ -130,6 +130,7 @@ var _category_ids: Array[String] = ["", "armour", "weapon", "shield", "container
 var _menu_source: Dictionary = {}
 var _prefs := ConfigFile.new()
 var status := HudStyle.label("", HudStyle.TINY_SIZE, &"text_dim")
+var feedback := ItemFeedback.new()
 ## Shift+drag's question (FEAT.25 decision 30): how many of a stack, a number and Enter; Escape puts it away.
 var amount_bar := HBoxContainer.new()
 var amount_words := HudStyle.label("", HudStyle.SMALL_SIZE, &"accent")
@@ -211,6 +212,7 @@ func _init(sorter: ItemClassifier = null, kept: Model = null) -> void:
 	_fit_doll = LayoutOnce.new(fit_doll, "inventory doll")
 	for grows: Control in [body, doll]:
 		grows.resized.connect(_fit_doll.request)
+	column.add_child(feedback)
 	var foot := HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 8)
 	column.add_child(foot)
@@ -720,9 +722,10 @@ func refresh_tabs() -> void:
 	var wanted: String = shown_tab
 	tab_bar.clear_tabs()
 	_tab_ids.assign([""])
-	tab_bar.add_tab("Inventory")
+	tab_bar.add_tab("Inventory (%d)" % model.inventory.size() if model.inventory_known else "Inventory")
 	for tab: Dictionary in model.tabs:
-		tab_bar.add_tab(tab_title(tab))
+		var known: Dictionary = model.contents_of(str(tab.id))
+		tab_bar.add_tab(tab_title(tab) + (" (%d)" % (known["items"] as Array).size() if known.has("items") else ""))
 		_tab_ids.append(str(tab.id))
 	_tab_ids.append(GROUND_TAB)
 	tab_bar.add_tab("Ground")
@@ -1080,6 +1083,9 @@ func choose_lantern(flask: Dictionary) -> void:
 
 func refresh_storage() -> void:
 	storage.render_visible()
+
+func tab_ids() -> Array[String]:
+	return _tab_ids
 
 func tab_target(index: int) -> Dictionary:
 	if _tab_ids[index] == GROUND_TAB:
