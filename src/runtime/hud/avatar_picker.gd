@@ -48,7 +48,7 @@ func _init() -> void:
 	add_child(_browser)
 	_browser.hide()
 
-func configure(profile: Dictionary, keep: String = "") -> void:
+func configure(profile: Dictionary, keep: String = "", body_of: String = "") -> void:
 	_profile = profile.duplicate(true)
 	if not Catalogue.CLASS_FILTERS:
 		_profile.erase("class")
@@ -66,6 +66,23 @@ func configure(profile: Dictionary, keep: String = "") -> void:
 			_filter.add_item(klass.replace("-", " ").capitalize())
 	_filter.select(0)
 	_fill()
+	if selected_id.is_empty() and not body_of.is_empty():
+		for index: int in _buttons.size():
+			if str(catalogue.entry(str(_buttons[index].get_meta("avatar_id"))).get("body", "")) == body_of:
+				_position = index
+		update_browser()
+
+func card_ids() -> Array[String]:
+	var ids: Array[String] = []
+	for button: Button in _buttons:
+		ids.append(str(button.get_meta("avatar_id")))
+	return ids
+
+func shown_id() -> String:
+	return str(_buttons[_position].get_meta("avatar_id")) if not _buttons.is_empty() else ""
+
+func body() -> String:
+	return str(catalogue.entry(shown_id()).get("body", ""))
 
 func choose(id: String) -> void:
 	selected_id = id
@@ -119,8 +136,10 @@ func show_selected() -> void:
 	update_browser()
 
 func browse(step: int) -> void:
-	_position += step
-	update_browser()
+	if _buttons.is_empty():
+		return
+	_position = clampi(_position + step, 0, _buttons.size() - 1)
+	choose(shown_id())
 
 func update_browser() -> void:
 	_browser.visible = not _buttons.is_empty()

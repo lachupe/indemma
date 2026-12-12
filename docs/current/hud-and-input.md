@@ -539,8 +539,8 @@ the whole map; knowledge keeps growing either way.
 room a GMCP `Room.Info` named while connected; the explorer's own step by a known way is `offline`; relocations,
 searches and `_map goto` record nothing. A secret door is found when MUME shows it open in the body's room or the
 character walks through it. A door's word in a command (`$map.door.<dir>`, `$map.door`, the door row, the order row, Tab
-completion) follows the option "Door names in commands" (`door_names`): *Found doors (hints)* names a secret door once
-found, *Never: exit (no hints)* puts `exit` for every door; with the mode off the map's name stands, secret doors too.
+completion) follows the option "Door commands use the door's name for" (`door_names`): *Doors I have found* names a secret door once
+found, *Never, always 'exit'* puts `exit` for every door; with the mode off the map's name stands, secret doors too.
 
 The switch is the profile's `mode` ("explorer" for on), set in Settings › Discovery, the minimap's Map › Discovery
 mode or at creation. `DiscoveryOptions` keeps per-profile options under `prefs.discovery`: `deathtraps` (on),

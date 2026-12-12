@@ -61,10 +61,10 @@ func run() -> void:
 	screen.show_creation()
 	await process_frame
 	var section: DiscoverySection = screen.discovery
-	check(screen.start_choice() == Store.START_DEFAULTS and Screen.START_NAMES == PackedStringArray(["Defaults", "My profile", "Another profile", "Templates"]),
-		"a new profile starts from Defaults, of Defaults, My profile, Another profile and Templates")
+	check(screen.start_choice() == Store.START_DEFAULTS and Screen.STARTS[0] == Store.START_TEMPLATES and Screen.START_NAMES.size() == Screen.STARTS.size(),
+		"a new profile imports nothing by default, and the built-in templates are the first choice")
 	check(not section.enabled() and section.deathtraps.disabled and section.minimap.disabled and section.deathtraps.button_pressed
-		and section.minimap.get_item_text(section.minimap.selected) == "Discovered rooms",
+		and section.minimap.get_item_text(section.minimap.selected) == DiscoveryOptions.MINIMAP_NAMES[DiscoveryOptions.MINIMAP_MODES.find(DiscoveryOptions.MINIMAP_DISCOVERED)],
 		"the Discovery section shows the defaults, greyed under Discovery mode off")
 	section.mode.button_pressed = true
 	check(not section.deathtraps.disabled and not section.signs_early.disabled, "Discovery mode on makes its options live")
@@ -79,21 +79,12 @@ func run() -> void:
 	check(not names.any(func(text: String) -> bool: return text.contains("Log") or text.contains("Gag") or text.contains("Highlight")),
 		"Log, Gag and Highlight rules are never a group")
 
-	var linked_bodies: Array[int] = []
-	for at: int in screen.bodies.size():
-		var portrait: Dictionary = screen.avatar_picker.catalogue.entry(screen.avatar_picker.catalogue.for_body(screen.bodies[at], screen.values()))
-		if not portrait.is_empty() and screen.avatar_picker.catalogue.compatible(portrait, screen.values()):
-			linked_bodies.append(at)
-	check(not linked_bodies.is_empty(), "the first race offers a body with a portrait")
-	if not linked_bodies.is_empty():
-		screen.body_index = linked_bodies[-1]
-		screen.show_body()
-		var own: String = screen.avatar_picker.catalogue.for_body(screen.chosen_body(), screen.values())
-		check(screen.avatar_picker.selected_id == own, "choosing a body selects its portrait")
-		if linked_bodies.size() > 1:
-			var first: String = screen.avatar_picker.catalogue.for_body(screen.bodies[linked_bodies[0]], screen.values())
-			screen.avatar_picker.choose(first)
-			check(screen.body_index == linked_bodies[0], "choosing a portrait selects its body")
+	var cards: Array[String] = screen.avatar_picker.card_ids()
+	check(not cards.is_empty() and screen.chosen_body() == str(screen.avatar_picker.catalogue.entry(cards[0]).get("body", "")),
+		"the first race offers portraits, and the body is the first one's")
+	if not cards.is_empty():
+		screen.avatar_picker.choose(cards[-1])
+		check(screen.chosen_body() == str(screen.avatar_picker.catalogue.entry(cards[-1]).get("body", "")), "choosing a portrait selects its body")
 	check(not screen.avatar_picker._filter.visible, "class filtering of portraits is hidden for now")
 
 	screen.name_field.text = "Plain"
@@ -116,7 +107,7 @@ func run() -> void:
 	var index: int = screen._other_slugs.find("idwar")
 	screen.other_profile.select(index)
 	screen.other_profile.item_selected.emit(index)
-	check(section.enabled() and section.minimap.get_item_text(section.minimap.selected) == "Everything" and section.signs_early.button_pressed,
+	check(section.enabled() and section.minimap.get_item_text(section.minimap.selected) == DiscoveryOptions.MINIMAP_NAMES[DiscoveryOptions.MINIMAP_MODES.find(DiscoveryOptions.MINIMAP_EVERYTHING)] and section.signs_early.button_pressed,
 		"its Discovery options fill the section")
 	check(screen.copies.values().all(func(box: CheckBox) -> bool: return box.button_pressed and not box.disabled)
 		and screen.copy_knowledge.visible and not screen.copy_knowledge.button_pressed, "every group ticked and live; map knowledge offered, off")
@@ -198,8 +189,6 @@ func run() -> void:
 	var sit: Button = screen.pose_row.get_node("Sit")
 	var stand: Button = screen.pose_row.get_node("Stand")
 	check(sit.toggle_mode and sit.button_pressed and not stand.button_pressed, "the pose shown is the pressed one (FIX.776 P4)")
-	check(screen.body_label.text.begins_with("Body ") or screen.body_label.text == "No body installed",
-		"the body row counts bodies, no file name: %s" % screen.body_label.text)
 	screen.pose_clicked("Rest")
 	check(screen.preview_body == null or screen.preview_body.target() == "rest", "the Rest button rests it")
 	screen.pose_clicked("Stand")

@@ -476,6 +476,13 @@ func third_person_mouse() -> void:
 	var controller: CameraController = app.camera_controller
 	controller.load_settings({})
 	check(controller.third_mouse_look, "as shipped (a settings file that names nothing) the mouse turns the camera in third person")
+	controller.load_settings({"third_mouse_look": false})
+	check(controller.third_mouse_look and not controller.saved_settings().has(CameraController.THIRD_MOUSE_KEY),
+		"a settings file an older build wrote with the old default off still follows the mouse, and saving keeps no choice")
+	controller.set_third_mouse_look(false)
+	controller.load_settings(controller.saved_settings())
+	check(not controller.third_mouse_look, "a player's own unticking is kept across a save")
+	controller.set_third_mouse_look(true)
 	controller.set_third_mouse_look(false)
 	controller.third_person()
 	await settle(2)

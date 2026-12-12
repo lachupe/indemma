@@ -20,7 +20,7 @@ var _door_names_label: Label
 func _init() -> void:
 	name = "DiscoverySection"
 	add_theme_constant_override("separation", 2)
-	setup(mode, "Discovery mode")
+	setup(mode, "Discovery mode: the map shows only what I have found")
 	add_child(mode)
 	var under := VBoxContainer.new()
 	under.add_theme_constant_override("separation", 2)

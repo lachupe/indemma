@@ -518,7 +518,7 @@ row holds, never sent, at most three, 60 s, never against players. Keys `smart.*
 
 **The door's word** (FEAT.369, [ADR 0162](../adr/0162-read-only-game-data-gmcp-and-map-roots-door-word-by-discovery.md)).
 One rule, `MapDoorWord`, gives the word the client puts for a door of the body's room: Discovery off, the map's name,
-secret doors included; Discovery on with Settings › Discovery › "Door names in commands" on *Found doors (hints)*, the
+secret doors included; Discovery on with Settings › Discovery › "Door commands use the door's name for" on *Doors I have found*, the
 map's name of a door that is not hidden and of a secret door once found (a secret not found is no door); on *Never:
 exit (no hints)*, `exit` always. A way with no door, or a door the map names none, is `exit`. A name the player typed
 this session (`DoorState.note_typed()`) or MUME printed (`MMapper.Room.Door` `name`) wins over the map's

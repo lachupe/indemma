@@ -51,14 +51,15 @@ func run() -> void:
 	creation.name_field.text = ""
 	check(creation.validate() and not creation.create_button.disabled, "nameless is allowed offline: %s" % creation.problem.text)
 	pick_in(creation.template_class, "Warrior")
-	pick_in(creation.template_keys, "keys-classic")
+	check(creation.template_keys.item_count == 1 and creation.template_keys.get_item_text(0) == ProfileScreen.SHIPPED_KEYS,
+		"the keys layout offers the default keys only")
 	creation.create_button.pressed.emit()
 	await settle()
 	var made: Dictionary = app.profile
 	check(ProfileStoreScript.offline_only(made) and ProfileStoreScript.label_of(made) == "Nameless", "the nameless offline character is played: %s" % [made.get("slug", "")])
 	check(start.phase == "offline" and not creation.visible and link.opened == 0, "it lands in the offline UI, no link opened")
 	var file: String = ConfigTree.text_at(ConfigTree.character_path(creation.rules_root, ProfileStoreScript.plays_of(made)))
-	check(file.begins_with("#include core\n#include keys-classic\n"), "the keys layout picked is an include of its config file: %s" % file.left(80))
+	check(file.begins_with("#include core\n") and not file.contains("#include keys-"), "the default keys need no include in its config file: %s" % file.left(80))
 	check(file.length() > 40, "with the warrior class file's lines")
 
 	start.phase = "choose"

@@ -93,13 +93,14 @@ func explorer_checks() -> void:
 	var labels: Array[String] = []
 	for entry: MenuRegistry.Entry in registry.entries(tab):
 		labels.append(entry.label)
-	check(labels == ["Discovery", "Discovery mode", "Show deathtraps anyway", "Minimap", "Secrets in room info early", "Door names in commands", "Exit signs before learning",
-			"Signs", "Signs at rooms no portal reaches"],
+	var words: Dictionary[String, String] = DiscoveryOptions.LABELS
+	check(labels == ["Discovery", "Discovery mode", words[DiscoveryOptions.DEATHTRAPS], words[DiscoveryOptions.MINIMAP], words[DiscoveryOptions.SECRETS_EARLY],
+			words[DiscoveryOptions.DOOR_NAMES], words[DiscoveryOptions.SIGNS_EARLY], "Signs", words[DiscoveryOptions.PORTAL_SIGNS]],
 		"its rows in order: %s" % [labels])
 	var minimap_choices: Array[String] = []
-	for entry: MenuRegistry.Entry in registry.entries(tab + "/Minimap"):
+	for entry: MenuRegistry.Entry in registry.entries(tab + "/" + DiscoveryOptions.LABELS[DiscoveryOptions.MINIMAP]):
 		minimap_choices.append(entry.label)
-	check(minimap_choices == ["Off", "Discovered rooms", "Everything"], "the minimap's three choices: %s" % [minimap_choices])
+	check(minimap_choices == Array(DiscoveryOptions.MINIMAP_NAMES), "the minimap's three choices: %s" % [minimap_choices])
 	check(registry_entry(&"DiscoveryPolicy.of(map)") != null and registry_entry(&"map.found_doors") == null,
 		"the minimap's Map menu keeps Discovery mode, and the hidden doors' switch has moved here")
 	# The mode off: the options greyed, and the whole map shown.
@@ -131,7 +132,7 @@ func explorer_checks() -> void:
 	master.toggled.emit(true)
 	await settle(1)
 	check(discovery.discovery_enabled() and not deathtraps.disabled and not picker.disabled
-		and picker.get_item_text(picker.selected) == "Discovered rooms", "on, the options are live: the minimap of rooms entered")
+		and picker.get_item_text(picker.selected) == DiscoveryOptions.MINIMAP_NAMES[DiscoveryOptions.MINIMAP_MODES.find(DiscoveryOptions.MINIMAP_DISCOVERED)], "on, the options are live: the minimap of rooms entered")
 	window.refresh()
 	check(deathtraps_note != null and not deathtraps_note.visible, "live, the option has no reason line")
 	check(discovery.show_deathtraps() and not discovery.exit_signs_early() and not discovery.secrets_early()
