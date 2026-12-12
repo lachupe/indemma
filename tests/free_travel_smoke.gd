@@ -91,6 +91,7 @@ func travel_checks() -> void:
 	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
 	await settle()
 	await unplaced_checks(goal)
+	spoiler_checks()
 
 func unplaced_checks(goal: String) -> void:
 	app.body_view.confirm_body(false)
@@ -120,6 +121,14 @@ func shut_door_checks(goal: String) -> void:
 	check(not app.navigator.route.active() and app.navigator.route.stopped == Navigator.BLOCKED and app.body_view.body_room == "1", "a shut door stops an offline walk where it stands")
 	app.navigator.doors_block = false
 	app.session_controller.offline_doors = real
+
+func spoiler_checks() -> void:
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(app.catalogue)
+	policy.configure(app.catalogue, {"rooms": {"mume:" + str(app.catalogue.rooms["1"]["server_id"]): {"src": "live", "last": 1}}}, true)
+	var told: String = app.navigator.travel_command("5")
+	var name: String = str(app.catalogue.rooms["5"].get("name", ""))
+	check(not app.catalogue.mapped("5") and not name.is_empty() and not told.contains(name) and told.contains("not been discovered"), "travel to an undiscovered room does not name it: %s" % told)
+	policy.configure(app.catalogue, {}, false)
 
 func cancel_checks(map_path: String) -> void:
 	var goal: String = three_away(app.catalogue, "1")

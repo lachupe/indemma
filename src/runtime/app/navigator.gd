@@ -72,9 +72,9 @@ func travel_command(args: String) -> String:
 	var from: String = ports.body_view.body_room
 	if id.is_empty() or from.is_empty() or id == from:
 		return ""
-	var label: String = str(map.rooms[id].get("name", "that room"))
 	if not map.mapped(id):
-		return "%s has not been discovered: travel there in MUME to discover it." % label
+		return "That room has not been discovered: travel there in MUME to discover it."
+	var label: String = str(map.rooms[id].get("name", "that room"))
 	if not free_travel() and not ports.body_view.body_placed():
 		return "Not until MMapper has placed the character: #travel starts from a room MUME has confirmed."
 	if not free_travel() and not ports.sink().driving():
