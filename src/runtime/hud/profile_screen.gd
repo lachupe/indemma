@@ -75,17 +75,13 @@ var discovery := DiscoverySection.new()
 var problem := HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
 var create_button := Button.new()
 var back_button := Button.new()
-const STARTS: PackedStringArray = [ProfileStoreScript.START_TEMPLATES, ProfileStoreScript.START_MINE, ProfileStoreScript.START_OTHER,
-	ProfileStoreScript.START_DEFAULTS]
-const START_NAMES: PackedStringArray = ["Built-in templates", "My profile", "Another profile", "Nothing (as shipped)"]
+const STARTS: PackedStringArray = [ProfileStoreScript.START_TEMPLATES, ProfileStoreScript.START_OTHER]
+const START_NAMES: PackedStringArray = ["Built-in templates", "Another profile"]
 const OFFLINE_NAME_PROMPT: String = "Optional: an offline character may be nameless."
 const NO_CLASS_FILE: String = "None"
-const SHIPPED_KEYS: String = "Default"
 var offline: bool = false
 var template_class := OptionButton.new()
-var template_keys := OptionButton.new()
 var _template_class_ids: Array[String] = []
-var _template_key_ids: Array[String] = []
 var _template_controls: Array[Control] = []
 var start_from := OptionButton.new()
 var other_profile := OptionButton.new()
@@ -246,11 +242,6 @@ func build_creation() -> void:
 		_template_class_ids.append(id)
 	add_field(grid, "Class template", template_class)
 	_template_controls.append_array([grid.get_child(grid.get_child_count() - 2), template_class])
-	template_keys.name = "TemplateKeys"
-	template_keys.add_item(SHIPPED_KEYS)
-	_template_key_ids.append("")
-	add_field(grid, "Keys layout", template_keys)
-	_template_controls.append_array([grid.get_child(grid.get_child_count() - 2), template_keys])
 	var parts := HFlowContainer.new()
 	parts.add_theme_constant_override("h_separation", 8)
 	for group: String in ProfileStoreScript.GROUPS:
@@ -528,11 +519,8 @@ func fill_starts() -> void:
 				other_profile.add_item("%s (offline)" % ProfileStoreScript.label_of(entry))
 				_other_slugs.append(str(entry.get("slug", "")))
 	start_from.set_item_disabled(STARTS.find(ProfileStoreScript.START_OTHER), _other_slugs.is_empty())
-	for start: String in [ProfileStoreScript.START_DEFAULTS, ProfileStoreScript.START_MINE]:
-		start_from.set_item_disabled(STARTS.find(start), offline)
-	start_from.select(STARTS.find(ProfileStoreScript.START_TEMPLATES if offline else ProfileStoreScript.START_DEFAULTS))
+	start_from.select(STARTS.find(ProfileStoreScript.START_TEMPLATES))
 	template_class.select(maxi(0, _template_class_ids.find(current(klass, class_ids))))
-	template_keys.select(0)
 	if not _other_slugs.is_empty():
 		other_profile.select(0)
 	for group: String in copies:
@@ -544,19 +532,10 @@ func start_choice() -> String:
 	return STARTS[clampi(start_from.selected, 0, STARTS.size() - 1)]
 
 func record_source() -> String:
-	match start_choice():
-		ProfileStoreScript.START_OTHER:
-			return current(other_profile, _other_slugs)
-		ProfileStoreScript.START_MINE:
-			if not active_slug.is_empty():
-				return active_slug
-			return store.last_slug() if store != null else ""
-	return ""
+	return current(other_profile, _other_slugs) if start_choice() == ProfileStoreScript.START_OTHER else ""
 
 func groups_ticked() -> PackedStringArray:
 	var ticked: PackedStringArray = []
-	if start_choice() == ProfileStoreScript.START_DEFAULTS:
-		return ticked
 	for group: String in copies:
 		if copies[group].button_pressed:
 			ticked.append(group)
@@ -568,20 +547,8 @@ func update_start(refill: bool = false) -> void:
 		control.visible = start == ProfileStoreScript.START_OTHER and _start_controls[0].visible
 	for control: Control in _template_controls:
 		control.visible = start == ProfileStoreScript.START_TEMPLATES and _start_controls[0].visible
-	for group: String in copies:
-		copies[group].disabled = start == ProfileStoreScript.START_DEFAULTS
 	copy_knowledge.visible = start == ProfileStoreScript.START_OTHER
-	match start:
-		ProfileStoreScript.START_DEFAULTS:
-			start_note.text = "Nothing is imported: the game's own keys and no aliases."
-		ProfileStoreScript.START_TEMPLATES:
-			start_note.text = "The ticked parts of the class template, with the default keys."
-		ProfileStoreScript.START_MINE:
-			var mine: Dictionary = store.row(record_source()) if store != null else {}
-			start_note.text = "Your core.txt is shared by every character; other settings from %s." % str(mine.get("name", "")) \
-				if not mine.is_empty() else "Your core.txt is shared by every character."
-		_:
-			start_note.text = ""
+	start_note.text = "The ticked parts of the class template, with the shipped keys." if start == ProfileStoreScript.START_TEMPLATES else ""
 	start_note.visible = not start_note.text.is_empty() and _start_controls[0].visible
 	if refill:
 		fill_discovery()
@@ -589,7 +556,7 @@ func update_start(refill: bool = false) -> void:
 func fill_discovery() -> void:
 	var source: String = record_source()
 	var copied: Dictionary = store.load_profile(source) if store != null and not source.is_empty() \
-		and start_choice() != ProfileStoreScript.START_DEFAULTS and copies[ProfileStoreScript.GROUP_DISCOVERY].button_pressed else {}
+		and copies[ProfileStoreScript.GROUP_DISCOVERY].button_pressed else {}
 	discovery.show_profile(copied)
 
 func describe(entry: Dictionary) -> String:
@@ -828,12 +795,10 @@ func start_config(profile: Dictionary, groups: PackedStringArray, source: String
 	var by_group: Dictionary[String, String] = {ProfileStoreScript.GROUP_ALIASES: "aliases", ProfileStoreScript.GROUP_BINDINGS: "bindings",
 		ProfileStoreScript.GROUP_VARIABLES: "vars", ProfileStoreScript.GROUP_ACTION_BAR: "buttons"}
 	for group: String in by_group:
-		if start_choice() == ProfileStoreScript.START_DEFAULTS or group in groups:
+		if group in groups:
 			kinds.append(by_group[group])
 	if start_choice() == ProfileStoreScript.START_TEMPLATES:
-		var layout: String = current(template_keys, _template_key_ids)
-		return ConfigTree.start_character(rules_root, ProfileStoreScript.plays_of(profile), current(template_class, _template_class_ids), kinds, "",
-			PackedStringArray([layout]) if not layout.is_empty() else PackedStringArray())
+		return ConfigTree.start_character(rules_root, ProfileStoreScript.plays_of(profile), current(template_class, _template_class_ids), kinds)
 	var from: String = ProfileStoreScript.plays_of(store.load_profile(source)) if start_choice() == ProfileStoreScript.START_OTHER and not source.is_empty() else ""
 	return ConfigTree.start_character(rules_root, ProfileStoreScript.plays_of(profile), str(profile.get("class", "")), kinds, from)
 

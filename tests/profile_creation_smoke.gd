@@ -61,8 +61,9 @@ func run() -> void:
 	screen.show_creation()
 	await process_frame
 	var section: DiscoverySection = screen.discovery
-	check(screen.start_choice() == Store.START_DEFAULTS and Screen.STARTS[0] == Store.START_TEMPLATES and Screen.START_NAMES.size() == Screen.STARTS.size(),
-		"a new profile imports nothing by default, and the built-in templates are the first choice")
+	check(screen.start_choice() == Store.START_TEMPLATES and Screen.STARTS == PackedStringArray([Store.START_TEMPLATES, Store.START_OTHER])
+		and Screen.START_NAMES.size() == Screen.STARTS.size(),
+		"a new profile imports from the built-in templates by default, or from another profile, nothing else")
 	check(not section.enabled() and section.deathtraps.disabled and section.minimap.disabled and section.deathtraps.button_pressed
 		and section.minimap.get_item_text(section.minimap.selected) == DiscoveryOptions.MINIMAP_NAMES[DiscoveryOptions.MINIMAP_MODES.find(DiscoveryOptions.MINIMAP_DISCOVERED)],
 		"the Discovery section shows the defaults, greyed under Discovery mode off")
@@ -74,8 +75,8 @@ func run() -> void:
 		names.append(screen.copies[group].text)
 	check(names == ["Aliases", "Bindings", "Variables", "Action bar cells", "Discovery options", "Other settings"],
 		"the groups copied: %s" % [names])
-	check(screen.copies.values().all(func(box: CheckBox) -> bool: return box.button_pressed and box.disabled),
-		"all ticked, and nothing to copy from Defaults")
+	check(screen.copies.values().all(func(box: CheckBox) -> bool: return box.button_pressed and not box.disabled),
+		"all ticked and live")
 	check(not names.any(func(text: String) -> bool: return text.contains("Log") or text.contains("Gag") or text.contains("Highlight")),
 		"Log, Gag and Highlight rules are never a group")
 
@@ -93,7 +94,7 @@ func run() -> void:
 	var plain: Dictionary = store.load_profile("plain")
 	check(made.size() == 1 and not plain.is_empty() and str(plain["mode"]) == "cartographer" and not plain.has("friends")
 		and DiscoveryOptions.of(plain) == DiscoveryOptions.DEFAULTS and not (plain["prefs"] as Dictionary).has("view_mode"),
-		"Defaults: the shipped profile, nothing copied: %s" % [plain])
+		"Built-in templates: the shipped profile, no other profile copied: %s" % [plain])
 	var plain_class: String = str(plain["class"])
 	check(read(ConfigTree.character_path(rules, "Plain")) == "#include core\n" + read(ConfigTree.template_path(plain_class)),
 		"and the character's file is #include core and its class's template, where it has one ('%s')" % plain_class)
@@ -127,29 +128,7 @@ func run() -> void:
 	check(not gorbag_file.contains("#var "), "an unticked group is not copied")
 	check(read(rules.path_join("highlights.txt")) == "You are thirsty. => red\n" and not gorbag_file.contains("thirsty"),
 		"the Highlight list stays the user's, one for all")
-
-	screen.visible = true
-	screen.show_creation()
-	screen.start_from.select(Screen.STARTS.find(Store.START_MINE))
-	screen.start_from.item_selected.emit(screen.start_from.selected)
-	check(not screen.other_profile.visible and screen.start_note.text.contains("Idwar") and section.enabled(),
-		"My profile: the Core's rules and the settings of the profile played now, said in one line: '%s'" % screen.start_note.text)
-	screen.copies[Store.GROUP_DISCOVERY].button_pressed = false
-	check(not section.enabled() and DiscoveryOptions.merged(DiscoveryOptions.DEFAULTS, section.values()) == DiscoveryOptions.DEFAULTS,
-		"Discovery options unticked: the section shows the defaults again")
-	screen.name_field.text = "Mine"
-	screen.validate()
-	screen.create_profile()
-	var mine: Dictionary = store.load_profile("mine")
-	var tree := ConfigTree.new(rules)
-	var played := CommandEngine.new()
-	played.tree = tree
-	played.core = tree.read_core()
-	played.character = tree.read_character("Mine")
-	check(read(ConfigTree.character_path(rules, "Mine")).begins_with("#include core\n") and played.has_alias("core"),
-		"the Core's aliases and variables are the new character's, by its #include core")
 	check(read(ConfigTree.core_path(rules)) == core_text, "the Core itself is left as it was")
-	check(not DiscoveryOptions.enabled_in(mine) and str(mine["prefs"]["view_mode"]) == "first", "settings from Idwar, Discovery as shipped")
 
 	screen.visible = true
 	screen.show_creation()
@@ -214,5 +193,5 @@ func run() -> void:
 	IoQueue.settle()
 	remove_tree(base)
 	if not failed:
-		print("PASS: a profile is created from Defaults, My profile or another, with the groups ticked and uncheckable, Discovery's section greyed under its switch, Log/Gag/Highlight never copied")
+		print("PASS: a profile is created from the built-in templates or another profile, with the groups ticked and uncheckable, Discovery's section greyed under its switch, Log/Gag/Highlight never copied")
 	end_test(1 if failed else 0)

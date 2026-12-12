@@ -277,10 +277,6 @@ func create_offline(fields: Dictionary) -> Dictionary:
 		number += 1
 	return create_as(fields, tidy_name(str(fields.get("name", ""))), OFFLINE_PREFIX + str(number))
 
-## What a new profile starts from (FEAT.9; the user, 2026-10-17): the shipped defaults (almost empty: nothing copied),
-## My profile (the user's Core rules, and the per-profile settings of the profile played now), or another profile.
-const START_DEFAULTS: String = "defaults"
-const START_MINE: String = "mine"
 const START_OTHER: String = "other"
 const START_TEMPLATES: String = "templates"
 ## What is copied, in groups the dialog shows ticked, each uncheckable. The rules' groups are the kinds of line of the
