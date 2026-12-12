@@ -1,7 +1,7 @@
 ---
 id: "FIX.761"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -53,6 +53,7 @@ Validation: instance_cache_smoke `--cases=far` red before, green after; the whol
 edge_owner_smoke, buildings_smoke, local_spaces_smoke; tools/quick_gate.sh
 Next action: the coordinator lands fix/stabilize-1201
 Blockers / unverified: no look in the game (the walls under a hobbit-house model when the body is outside, as before)
+Closed/marked by the wide round 2026-12-03: WindowRoofs.follow_turf_walls() src/runtime/world/window_roofs.gd:469 (called :123, :320) and local_space_root.gd:1190; visible, the user's look closes it. Status needs-verification.
 
 ## Unstaged 2026-12-02 (FIX.791)
 

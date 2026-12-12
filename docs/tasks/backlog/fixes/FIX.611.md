@@ -38,3 +38,5 @@ Implemented: see Goal and scope.
 Validation: see Validation.
 Next action: coordinator removes the red mark
 Blockers / unverified: none
+Closed/marked by the wide round 2026-12-03: no red/reach_preload_smoke mark exists in <git common dir>/verifier/red/ on arch 2026-12-03 (record: test passes at ef78fe98e, no code change); state-only (ADR 0222). Status done.
+

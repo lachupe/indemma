@@ -49,6 +49,7 @@ Implemented: unlink_pack_links() in pull_packs()
 Validation: tests.test_store_check; quick gate
 Next action: after landing, an old worktree's tools/worktree_setup.sh takes its assets/emaceart link away and fills a real folder
 Blockers / unverified: none
+Closed/marked by the wide round 2026-12-03: tools/store_check.py unlink_pack_links() :808, called :976; tests/test_store_check.py passes on arch 2026-12-03; tool-only (ADR 0222). Status done.
 
 ## Verification 2026-12-01: failed
 

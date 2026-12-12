@@ -154,6 +154,7 @@ Validation: planes replay (HEAD's solve on the trial's inputs equals the (a)-onl
 Next action: one trial bake after the package, then `python3 tools/ground_spikes.py OUT`: rooms moved over 0.25 from main about 120 (not 2,271); `set_in` 4 or fewer;
 `sides` at most main's 124 with none of the 15 rows of (b); 38005 and 121028 off `stand`. Then (c).
 Open for the user: HS.118 and HS.688 w state a face on a side the map walks.
+Closed/marked by the wide round 2026-12-03: step (a) done (HS.708-715 gone from data/overlays; set_in orders in bake/set_in.py, imported bake/story.py:20); step (c) moved to FIX.798 (land owner). Status unchanged.
 
 ## Ratchet scope (coordinator, 2026-11-22, after the user's "check")
 

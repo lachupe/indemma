@@ -35,6 +35,7 @@ Updated: 2026-11-19
 Commit: none
 Next action: decide per check (outdated -> delete, regression -> fix)
 Blockers / unverified: none
+Closed/marked by the wide round 2026-12-03: commit 94ccd5b9d on main (wall_kits_smoke checks the Grey Havens culture rule); record 2026-12-02: all four smokes pass; test-only (ADR 0222). Status done.
 
 ## Handoff 2026-12-02 (UI track session, the reds triage)
 
