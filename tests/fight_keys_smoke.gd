@@ -166,7 +166,7 @@ func run() -> void:
 
 func the_table() -> void:
 	# The rest of this test plays with the function keys of the classic preset (F1 kill, F4 assist, F9 rescue).
-	check(keys.lay([shipped_include("keys-classic")]).is_empty() and keys.command_for(InputBindings.PLAY, InputBindings.parse_chord("F4").event()) == "#assist",
+	check(keys.lay([fixture_layer("input/fight_keys.txt")]).is_empty() and keys.command_for(InputBindings.PLAY, InputBindings.parse_chord("F4").event()) == "#assist",
 		"the classic preset lays")
 
 # -- Out of the game -----------------------------------------------------------------------------
@@ -645,7 +645,7 @@ func rebinding() -> void:
 	own.bindings["play|F7"] = "#rescue"
 	own.bindings["play|5"] = "#slot 1"
 	own.bindings["play|F8"] = "#slot 1"
-	check(keys.lay([shipped_include("keys-classic"), own]).is_empty(), "other keys are taken by the bindings")
+	check(keys.lay([fixture_layer("input/fight_keys.txt"), own]).is_empty(), "other keys are taken by the bindings")
 	await settle(3)
 	check(bar.hit.text == "Hit" and bar.assist.text == "Assist Gandalf" and bar.buffer.text == "→ Gandalf wounded"
 		and KeyHints.hint_of(bar.hit) == "F5" and KeyHints.hint_of(bar.assist) == "F6" and KeyHints.hint_of(bar.buffer) == "F7 · rescue",
@@ -664,14 +664,14 @@ func rebinding() -> void:
 		and (await key("F8")) == ["bash"], "the new ones do the same: %s %s" % [assisted, rescued])
 	for gone: String in ["F5", "F6", "F7"]:
 		own.bindings["play|" + gone] = ""
-	keys.lay([shipped_include("keys-classic"), own])
+	keys.lay([fixture_layer("input/fight_keys.txt"), own])
 	await settle(3)
 	check(bar.flee.text == "Flee" and bar.hit.text == "Hit" and bar.assist.text == "Assist Gandalf" and bar.buffer.text == "→ Gandalf wounded"
 		and KeyHints.hint_of(bar.hit).is_empty() and KeyHints.hint_of(bar.assist).is_empty() and KeyHints.hint_of(bar.buffer).is_empty(),
 		"every key of the band can be unbound, and then the buttons are only their words, with no hints: %s / %s / %s / %s" % [bar.flee.text, bar.hit.text, bar.assist.text, bar.buffer.text])
 	check(click(bar.flee) == ["flee"] and click(bar.assist) == ["assist gandalf"], "the clicks still work")
 	answered()
-	keys.lay([shipped_include("keys-classic")])
+	keys.lay([fixture_layer("input/fight_keys.txt")])
 	await settle(3)
 	check(KeyHints.hint_of(bar.flee) == "Space + click: escape" and KeyHints.hint_of(bar.hit) == keys.hint("kill $target")
 		and KeyHints.hint_of(bar.assist) == keys.hint("#assist") and not bar.escape.visible and face(skills, "bash").hint == keys.hint("#slot 1")

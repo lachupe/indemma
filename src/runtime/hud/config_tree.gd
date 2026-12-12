@@ -47,8 +47,7 @@ func include_path(name: String) -> String:
 		return ""
 	if not root.is_empty() and has(own_include_path(root, name)):
 		return own_include_path(root, name)
-	var shipped: String = SYSTEM.path_join(INCLUDES).path_join(name + ".txt")
-	return shipped if FileAccess.file_exists(shipped) else ""
+	return ""
 
 static func files_under(base: String, inside: String = "") -> PackedStringArray:
 	var out: PackedStringArray = []
@@ -149,8 +148,8 @@ func _included(file: InputProfile, name: String, core: InputProfile, chain: Arra
 		return core
 	var path: String = include_path(name)
 	if path.is_empty():
-		notices.append("%s: #include %s: no include file of that name (%s, %s), skipped" % [file.name, name,
-			own_include_path(root, name) if not root.is_empty() else "-", SYSTEM.path_join(INCLUDES).path_join(name + ".txt")])
+		notices.append("%s: #include %s: no include file of that name (%s), skipped" % [file.name, name,
+			own_include_path(root, name) if not root.is_empty() else "-"])
 		return null
 	seen[name] = true
 	var made := InputProfile.new()

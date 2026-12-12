@@ -160,7 +160,7 @@ transcript text, Ctrl+V pastes. In the command line Tab completes the word.
   F2 to F4; another class starts with `#include core` alone); both are yours
   to change. `config/system/` and
   `config/templates/` are copies of what the release ships, to read: an edit there is lost. A file may take in another
-  with `#include NAME` (`config/include/NAME.txt`, or a shipped one: `keys-classic`, `keys-f3-target`); the lines after
+  with `#include NAME` (`config/include/NAME.txt`); the lines after
   an `#include` win over the file it names. A line the game writes for you keeps your comments and order. `#include`
   alone lists the files in effect, lowest first.
 - Prompted bindings open a small field over the command line: **G** group tell, **Alt+T** tell, **R** reply,

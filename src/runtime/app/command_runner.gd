@@ -969,12 +969,6 @@ func lay_bindings() -> PackedStringArray:
 	engine.developer = func() -> bool: return resolver.developer
 	return resolver.lay(engine.own_layers())
 
-func take_preset(preset: String) -> void:
-	var named: String = "keys-" + preset
-	if preset.is_empty() or engine.tree.include_path(named).is_empty() or engine.core.includes.has(named):
-		return
-	engine.run_client("include", named)
-
 func on_changed(_kind: String, layer: InputProfile) -> void:
 	save(layer)
 	if _kind == "includes":

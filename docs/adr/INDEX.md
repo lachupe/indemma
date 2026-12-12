@@ -343,6 +343,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0305 — Config has three levels: system, core and character; a way of playing is an include](0305-config-has-three-levels-system-core-and-character-a-way-of-playing-is.md) · accepted · input, ui, client
 - [0307 — A profile has one name: the character's name in MUME](0307-a-profile-has-one-name-the-character-s-name-in-mume.md) · accepted · ui, profile, start-up
 - [0309 — Every MUME character has a profile; MUME's data is its base](0309-every-mume-character-has-a-profile-mume-s-data-is-its-base.md) · accepted · ui, profile, start-up, client
+- [0338 — A new character imports from the built-in templates or another profile; only the shipped keys exist](0338-new-characters-get-the-shipped-keys-only-no-key-layouts-and-no-import.md) · accepted · input, ui, profile, client
 - [0319 — Start and service window sections fit their window](0319-start-and-service-window-sections-fit-their-window.md) · accepted · ui, profile, start-up
 
 ## By tag
@@ -365,7 +366,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **ceilings**: 0186, 0190
 - **channel**: 0201
 - **cities**: 0036, 0105, 0109, 0127, 0128, 0135, 0154, 0167, 0171, 0174
-- **client**: 0223, 0272, 0302, 0304, 0305, 0309
+- **client**: 0223, 0272, 0302, 0304, 0305, 0309, 0338
 - **combat**: 0264, 0268, 0275
 - **communication**: 0030
 - **culture**: 0007, 0056, 0074, 0086, 0104, 0126, 0147, 0150, 0166, 0174, 0231
@@ -399,7 +400,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **houses**: 0062, 0079, 0085, 0086, 0126, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0232, 0259
 - **hud**: 0016, 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0194, 0195, 0224, 0225, 0226, 0227, 0235, 0276, 0301
 - **icons**: 0158, 0167, 0171
-- **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0214, 0236, 0238, 0251, 0272, 0277, 0302, 0304, 0305
+- **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0214, 0236, 0238, 0251, 0272, 0277, 0302, 0304, 0305, 0338
 - **instances**: 0023, 0044, 0046, 0059, 0085, 0087, 0093, 0099, 0100, 0101, 0109, 0110, 0131, 0138, 0147, 0154, 0155, 0158, 0167, 0171
 - **keys**: 0255
 - **kits**: 0007, 0056, 0095, 0104, 0150, 0166, 0174, 0208, 0218, 0229
@@ -433,7 +434,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **placement**: 0072, 0133, 0151, 0163, 0210
 - **privacy**: 0250, 0296
 - **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0048, 0049, 0051, 0057, 0063, 0064, 0070, 0071, 0073, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0239, 0241, 0253, 0273, 0285, 0290, 0294, 0306, 0323
-- **profile**: 0307, 0309, 0319
+- **profile**: 0307, 0309, 0319, 0338
 - **project**: 0192
 - **props**: 0055, 0072, 0091, 0107, 0133, 0210, 0318, 0331
 - **protocol**: 0001, 0034, 0121, 0122, 0123, 0162, 0169, 0170, 0172, 0175, 0176, 0184, 0223
@@ -472,7 +473,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **tooling**: 0022, 0143, 0173, 0177, 0178, 0182, 0189, 0193, 0196, 0197, 0198, 0217, 0278, 0282, 0284, 0323
 - **tools**: 0220
 - **tripo**: 0112
-- **ui**: 0011, 0016, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0194, 0195, 0209, 0213, 0214, 0224, 0225, 0226, 0227, 0235, 0236, 0238, 0250, 0276, 0277, 0302, 0304, 0305, 0307, 0309, 0319
+- **ui**: 0011, 0016, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0194, 0195, 0209, 0213, 0214, 0224, 0225, 0226, 0227, 0235, 0236, 0238, 0250, 0276, 0277, 0302, 0304, 0305, 0307, 0309, 0319, 0338
 - **variety**: 0331
 - **verifier**: 0025
 - **verify**: 0216, 0220, 0222, 0294

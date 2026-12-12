@@ -1,5 +1,5 @@
 # 0333 — Offline characters are their own kind; a new one is made by a wizard with an import or templates step
-Status: accepted
+Status: accepted (its keys layout step amended by 0338)
 Date: 2026-12-11   Decided by: the user (the kind, nameless, the config step); the FEAT.595 worker (the points marked "worker's call")
 Tags: ui, profile, start-up, client   Tickets: FEAT.595
 

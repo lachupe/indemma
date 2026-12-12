@@ -2,7 +2,7 @@ class_name MainMenu
 extends RefCounted
 
 # The explorer's (src/runtime/app/map_explorer.gd) menus and settings and what goes with them: the entries (build_menu(),
-# through the menu registry), the Settings window, the key table loaded from the settings (load_keys()), the
+# through the menu registry), the Settings window, the key table loaded from the settings (load_key_layers()), the
 # Developer switch and full screen, the command line's completion words, the exits' entries, and the room search
 # with its results and Go. Since FEAT.59 there is no menu bar (EdgeMenu is the corner game menu). Moved out of the explorer as it was (docs/current/architecture.md, "Split files"). The menu is built once and
 # changes for other reasons than the key routing (src/runtime/app/input_controller.gd); what an item does belongs to whoever
@@ -529,10 +529,6 @@ func open_settings(tab: String) -> void:
 
 func key_settings() -> Dictionary:
 	return {}
-
-func load_keys(kept: Dictionary) -> void:
-	load_key_layers()
-	commands.take_preset(str(kept.get("key_preset", "")))
 
 func load_key_layers() -> void:
 	var chosen: Dictionary = key_profile()

@@ -337,10 +337,10 @@ func skip(reason: String) -> void:
 	print("skipped: " + reason)
 	end_test(0)
 
-static func shipped_include(name: String) -> InputProfile:
+static func fixture_layer(path: String) -> InputProfile:
 	var layer := InputProfile.new()
-	layer.name = "include:" + name
-	layer.read_text(FileAccess.get_file_as_string(ConfigTree.new().include_path(name)), name + ".txt")
+	layer.name = "include:" + path.get_file().get_basename()
+	layer.read_text(FileAccess.get_file_as_string("res://tests/fixtures/".path_join(path)), path.get_file())
 	return layer
 
 func test_path(name: String) -> String:

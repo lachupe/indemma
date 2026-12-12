@@ -78,7 +78,7 @@ func run() -> void:
 	var stats: StatsBar = hud.stats
 	var target: TargetBar = hud.target
 	var modes: ModeLetters = hud.modes
-	hud.bindings.lay([shipped_include("keys-classic")])
+	hud.bindings.lay([fixture_layer("input/fight_keys.txt")])
 
 	# -- Out of the game --
 	# HUD v1's second round (the user, 2026-10-10: "Do show skills, log window, stat window, buttons etc. ... default is

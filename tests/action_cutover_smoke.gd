@@ -132,7 +132,7 @@ func run() -> void:
 	root.size = Vector2i(1600, 900)
 	build()
 	await settle(3)
-	hud.bindings.lay([shipped_include("keys-classic")])
+	hud.bindings.lay([fixture_layer("input/fight_keys.txt")])
 	say("Char.StatusVars", {"name": "Tester", "level": 10})
 	say("Char.Vitals", {"hp": 90, "maxhp": 100, "mp": 80, "maxmp": 100, "mood": "normal", "position": "standing", "opponent": null})
 	say("Group.Set", [GANDALF, TESTER])

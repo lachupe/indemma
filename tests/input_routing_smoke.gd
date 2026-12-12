@@ -581,7 +581,7 @@ func retired_keys() -> void:
 ## Keypad 0 flees, 5 escapes and Shift with a direction escapes that way: with nothing open, then
 ## with a drop-down open, then with the room menu open. A plain direction still only walks.
 func fight_keys(link: OfflineLink) -> void:
-	app.hud.bindings.lay([shipped_include("keys-classic")])
+	app.hud.bindings.lay([fixture_layer("input/fight_keys.txt")])
 	var menus: Array[PopupMenu] = [null, app.hud.menu.popup_of("Game"), app.hud.menu.popup_of("Settings/Interface/Key hints"), app.room_context]
 	for menu: PopupMenu in menus:
 		var where: String = "with nothing open" if menu == null else "with %s open" % menu.name

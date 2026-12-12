@@ -104,7 +104,7 @@ static func register_settings(explorer: MapExplorer) -> void:
 	store.section(&"camera", Settings.USER, func() -> Dictionary: return explorer.camera_controller.saved_settings(),
 		func(kept: Dictionary) -> void: explorer.camera_controller.load_settings(kept))
 	store.section(&"keys", Settings.USER, func() -> Dictionary: return explorer.main_menu.key_settings(),
-		func(kept: Dictionary) -> void: explorer.main_menu.load_keys(kept))
+		func(_kept: Dictionary) -> void: explorer.main_menu.load_key_layers())
 	# Game > Developer menu, as it was left, or on where the machine says so (FEAT.77).
 	store.section(&"developer", Settings.USER, func() -> Dictionary: return {"developer": explorer.hud.menu.registry.developer},
 		func(kept: Dictionary) -> void: explorer.hud.menu.registry.set_developer(TypedRead.flag(kept, "developer", false) or MenuRegistry.machine_developer()))
