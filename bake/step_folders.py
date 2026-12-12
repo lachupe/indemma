@@ -56,6 +56,12 @@ KEEP_DAYS = 3
 KEEP_RUNS = 3
 WORLD = os.path.join(manifest.PROJECT, "data", "world")
 GODOT_RUN = "run.sh"
+GODOT_CACHE_FILES = frozenset((
+    ".gdignore", "extension_list.cfg", "global_script_class_cache.cfg", "import.lock",
+    "land-import.log", "run-import.log", "scene_groups_cache.cfg", "uid_cache.bin",
+))
+GODOT_CACHE_DIRS = frozenset(("editor", "exported", "imported", "shader_cache"))
+CACHE_KINDS = ("native", "bake-calls", "bake-tasks")
 
 
 class Broke(RuntimeError):
@@ -252,6 +258,44 @@ def _store_listing(store_file, skip=None):
     return {path: entry for path, entry in _listing(store_dir, skip=skip).items() if path not in ignored}
 
 
+def _godot_listing(godot_dir):
+    if not godot_dir or not os.path.isdir(godot_dir):
+        return {}
+    out = {}
+    for name in sorted(os.listdir(godot_dir)):
+        full = os.path.join(godot_dir, name)
+        if os.path.islink(full):
+            out[full] = _entry(full)
+        elif os.path.isdir(full):
+            if name not in GODOT_CACHE_DIRS:
+                out[full] = ["d"]
+                out.update(_listing(full))
+        elif name not in GODOT_CACHE_FILES:
+            out[full] = _entry(full)
+    return out
+
+
+def _cache_listing(cache_dirs):
+    out = {}
+    for kind, folder_path in cache_dirs:
+        if not os.path.isdir(folder_path):
+            continue
+        for base, dirs, files in os.walk(folder_path):
+            rel = os.path.relpath(base, folder_path)
+            depth = 0 if rel == "." else rel.count(os.sep) + 1
+            for name in dirs:
+                full = os.path.join(base, name)
+                if os.path.islink(full) or kind == "native" or depth >= 1:
+                    out[full] = _entry(full) if os.path.islink(full) else ["d"]
+            for name in files:
+                full = os.path.join(base, name)
+                allowed = (kind == "native" and depth == 0 and name.endswith(".so")) or (
+                    kind in ("bake-calls", "bake-tasks") and depth == 1 and name.endswith(".pkl"))
+                if os.path.islink(full) or not allowed:
+                    out[full] = _entry(full)
+    return out
+
+
 def prepare(work, tag, argv=(), from_run=None):
     """Step `tag`'s folder made anew: out/, tmp/, in/ linked (read-only), and what the work folder, data/, the store folder and any watched
     inputs hold now, for check(). A step outside the rule (the place) links nothing of a step release.sh left out (the verify of a trial --no-verify)."""
@@ -273,14 +317,26 @@ def prepare(work, tag, argv=(), from_run=None):
             raise Broke("step %s reads %s of step %s: there is none at %s" % (tag, name, producer, target))
         os.symlink(os.path.relpath(target, into), os.path.join(into, name))
     os.chmod(into, 0o555)
+    code = _code(tag)
+    godot = tag not in OUTSIDE and uses_godot(code, argv)
+    godot_dir = None
+    cache_dirs = []
+    if godot:
+        godot_dir = os.path.join(os.path.realpath(manifest.PROJECT), ".godot")
+        os.makedirs(godot_dir, exist_ok=True)
+        if code.entry:
+            cache_dirs = [[kind, os.path.abspath(paths.cache(kind, create=True))] for kind in CACHE_KINDS]
     store_file = os.path.abspath(paths.bake_store())
-    store_skip = None if uses_godot(_code(tag), argv) else os.path.abspath(paths.bake_keep())
+    store_skip = None if godot else os.path.abspath(paths.bake_keep())
     listing = _listing(work, skip=base)
     listing.update(_listing(os.path.join(manifest.PROJECT, "data")))
     listing.update(_store_listing(store_file, skip=store_skip))
+    listing.update(_godot_listing(godot_dir))
+    listing.update(_cache_listing(cache_dirs))
     for path in watched:
         listing.update(_listing(path))
-    before = {"argv": _normalized(argv, work), "seq": _store_seq(), "listing": listing, "watched": watched, "store": [store_file, store_skip]}
+    before = {"argv": _normalized(argv, work), "seq": _store_seq(), "listing": listing, "watched": watched,
+              "store": [store_file, store_skip], "godot": godot_dir, "caches": cache_dirs}
     with open(os.path.join(base, BEFORE), "w") as handle:
         json.dump(before, handle)
     return before
@@ -312,6 +368,8 @@ def check(work, tag, record=None):
     store_file, store_skip = before.get("store", (None, None))
     if store_file:
         now.update(_store_listing(store_file, skip=store_skip))
+    now.update(_godot_listing(before.get("godot")))
+    now.update(_cache_listing(before.get("caches", ())))
     for path in before["watched"]:
         now.update(_listing(path))
     problems = ["changed %s, outside its folder" % path for path in _moved(before["listing"], now)]
@@ -540,6 +598,9 @@ def _writable_binds(work_real, world_real, project_real, parent_real, code, env)
         if real not in seen:
             seen.append(real)
 
+    godot_dir = os.path.join(project_real, ".godot")
+    if os.path.isdir(godot_dir) and not os.path.islink(godot_dir):
+        add(godot_dir)
     home = os.path.expanduser("~")
     if env.get("XDG_DATA_HOME"):
         add(env["XDG_DATA_HOME"])
@@ -549,8 +610,9 @@ def _writable_binds(work_real, world_real, project_real, parent_real, code, env)
     if env.get("XDG_CACHE_HOME"):
         add(env["XDG_CACHE_HOME"])
     else:
-        for rel in ((".cache", "godot"), (".cache", "nvidia"), (".cache", "mesa_shader_cache"), (".cache", "mesa_shader_cache_db"), (".nv",)):
-            add(os.path.join(home, *rel))
+        add(os.path.join(home, ".cache", "godot"))
+    for rel in ((".cache", "nvidia"), (".cache", "mesa_shader_cache"), (".cache", "mesa_shader_cache_db"), (".nv",)):
+        add(os.path.join(home, *rel))
     if env.get("XDG_CONFIG_HOME"):
         add(env["XDG_CONFIG_HOME"])
     else:
@@ -569,6 +631,10 @@ def _writable_binds(work_real, world_real, project_real, parent_real, code, env)
         writes_store = any(not isinstance(entry, str) and entry[0] == STORE for entry in code.writes)
         if code.entry or reads_store or writes_store:
             add(os.path.dirname(os.path.abspath(paths.bake_store())))
+        if code.entry:
+            cache_root = env.get("MUME_CACHE") or paths.cache(create=False)
+            for kind in CACHE_KINDS:
+                add(os.path.join(cache_root, kind))
     return seen
 
 
@@ -647,11 +713,34 @@ def run(tag, work, command, from_run=None, manual_from=None):
         say(str(error))
         return 1
     base = folder(work, tag)
-    env = dict(os.environ, BAKE_STEP_SCRATCH=os.path.join(base, "tmp"))
-    record_file = os.path.join(base, "tmp", RECORD)
+    tmp = os.path.join(base, "tmp")
+    env = dict(os.environ, BAKE_STEP_SCRATCH=tmp)
+    if tag not in OUTSIDE:
+        env["TMPDIR"] = tmp
+        env["SCRATCH"] = tmp
+    record_file = os.path.join(tmp, RECORD)
     from bake.shared import step_record
     env.pop(step_record.PARENT, None)
     godot = tag not in OUTSIDE and uses_godot(code, command)
+    if godot:
+        home = os.path.expanduser("~")
+        xdg = os.path.join(tmp, "xdg")
+        for var in ("XDG_DATA_HOME", "XDG_CONFIG_HOME", "INDEMMA_TOOL_LOGS"):
+            if not env.get(var) or not os.path.isdir(env[var]):
+                target = os.path.join(xdg, var.lower())
+                os.makedirs(target, exist_ok=True)
+                env[var] = target
+        cache_home = env.get("XDG_CACHE_HOME")
+        if (not cache_home and not os.path.isdir(os.path.join(home, ".cache", "godot"))) or (cache_home and not os.path.isdir(cache_home)):
+            target = os.path.join(xdg, "xdg_cache_home")
+            os.makedirs(target, exist_ok=True)
+            env["XDG_CACHE_HOME"] = target
+        slot_dir = env.get("GODOT_SLOT_DIR")
+        common = paths.common_dir()
+        if (not slot_dir and not (common and os.path.isdir(os.path.join(common, "godot-slots")))) or (slot_dir and not os.path.isdir(slot_dir)):
+            slots = os.path.join(tmp, "godot-slots")
+            os.makedirs(slots, exist_ok=True)
+            env["GODOT_SLOT_DIR"] = slots
     if code.entry and tag not in OUTSIDE:
         command = launched(command, code.entry)
         env[step_record.ENV] = record_file
