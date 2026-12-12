@@ -5,7 +5,7 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "mapper drawing session"
 ---
 
 # PERF.99 — Long frames on a play walk: side_draw.index 474 ms + shell 235 ms in one frame; room.attach 306 ms
@@ -48,6 +48,46 @@ Blockers / unverified: <explicit, or none>
     LandBake: the shader variants compiled in 4749 ms
 
 room.attach overlaps PERF.36 (stand-in renew); side_draw.index/shell are new here.
+
+## Slice 1 (2026-12-12): map-wide work moved off the first play frame
+
+Measured on the test machine (headless probe, real map, 712,924 side records): side_draw.index built the room -> tiles
+index of the whole side table on the main thread the first frame SideDraw saw the table, 322 ms there (474 ms in the
+user's frame). Cave formation shapes (17 kinds, kit model reads) were made the first frame the shell drew, 77-228 ms.
+Both now come from their owner while the map loads, on the loader thread: SidePieces.index_rooms() at read
+(tiles_of_room()), CaveFormations.shapes_of(store), memoised on the cave shell store and warmed in the edges stage.
+SideDraw keeps no index of its own. Not measured: the rest of side_draw.shell (shell cells, first shell tiles);
+side_draw.kits 86 ms; room.attach stays with PERF.36.
+
+## Slice 2 (2026-12-12): every room step redrew every doorway built
+
+The user's frames from the edit machine's Windows play (RTX 5060 Ti, 20 minutes, `<storage>/perf/windows-1212/`): 43 step
+frames of 166-238 ms, `step` 145 ms of its own each. On the test machine a headless walk (tools/console_walk.gd) put
+62 ms of each step in DoorState's handling of the room's Room.Info and door package (offline and online alike): its
+`changed` signal had one listener per WayObject ever followed (1,090 after 20 steps, growing with the room cache: the
+user's cache holds about 7,447 rooms), and a step emits it three times. Now DoorState keeps the ways by room key
+(watch/unwatch) and refreshes only the ways of the rooms whose doors changed (refresh_ways); `changed` stays for the
+action facts. Same walk: 0.7 ms a step for the doors. Rule check in offline_doors_smoke: no WayObject listens to
+`changed`. Not done: side_draw.kits cold cost (kit "look" meshes built on the main thread, about 120 ms the first
+time over the map's 33 look pieces; files load through KitLoad); a 7.5 s frame entering the Dwarven Halls
+(room.build 4955 ms) in the same log, which is a ticket of its own.
+
+## Slice 3 (2026-12-12): kit walls built from code no longer made by the tile that first needs them
+
+side_draw.kits (86 ms in the user's frame 145): a tile's kit walls made their meshes the first time a tile used them, on the
+main thread. Headless on the test machine, 40 kit tiles cold: 289 ms, warm 35 ms. The 33 meshes built from code (a wall
+look's pieces, 129 ms all told) are made by SideKitDraw.build_looks() a few a frame inside the frame budget
+(side_draw.looks) from the moment SideDraw takes the table, kept on the table (built_meshes()); they need MaterialLibrary,
+which is main-thread only, so not on the loader. Kit files still come through KitLoad off the main thread. Filed beside
+this: PERF.100 (Dwarven Halls, room.build in one frame).
+
+## Slice 4 (2026-12-12): no cave formation shapes on the loader (Neon HOLD on slice 1)
+
+Neon's review of slice 1: CaveFormations.shapes_of() ran on the map loader thread and wrote CaveKit._cache and ModelMeshes'
+cache, which are main-thread state with no lock. The loader now touches only the side table's own data (SidePieces.of(),
+index_rooms()). CaveFormationDraw makes its shapes itself on the main thread, a kind at a time inside the frame budget
+(cave_formations.shapes), once a cave frame is drawn, and asks for formation tiles when all are made; shapes_of() is gone.
+SideKitDraw.build_looks() makes at least one mesh a frame, as make_shapes() does, so a spent budget cannot stall either.
 
 ## Covers
 

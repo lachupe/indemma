@@ -1,17 +1,26 @@
 """Read the status store's messages, acknowledgements and reports as conversations."""
 import datetime
+import getpass
 import uuid
 
 import status_store
 
 EVERYONE = "all"
 USER = "user"
+ANSWERS = {"answered": "ANSWER", "delegated": "YOU DECIDE", "verdict": "VERDICT", "priority": "PRIORITY"}
+KINDS = ("message", *ANSWERS)
 UNANSWERED_MINUTES = 30
 WINDOW_DAYS = 7
 
 
 def ident() -> str:
     return uuid.uuid4().hex[:12]
+
+
+def author(as_user: bool = False) -> dict:
+    if as_user or not status_store.session()["session"]:
+        return {"session": "", "name": getpass.getuser(), "actor": USER}
+    return {}
 
 
 def me(events: list[dict], session: dict | None = None, machine: str | None = None) -> dict:
@@ -62,7 +71,7 @@ class Messages:
     def __init__(self, events: list[dict]):
         events = sorted(events, key=lambda e: e["at"])
         self.entries = [{**e, "acks": [], "responses": []} for e in events
-                        if (e["kind"] == "message" and e.get("id")) or e["kind"] == "note"]
+                        if (e["kind"] in KINDS and e.get("id")) or e["kind"] == "note"]
         names = {e["session"]: e["name"] for e in events if e.get("session") and e.get("name")}
         self.by_id = {entry["id"]: entry for entry in self.entries if entry.get("id")}
         for entry in self.entries:
@@ -95,7 +104,7 @@ class Messages:
     def unread(self, who: dict, now: datetime.datetime, days: float = WINDOW_DAYS) -> list[dict]:
         first = now - datetime.timedelta(days=days)
         routes = answers_to(who)
-        return [e for e in self.entries if e["kind"] == "message" and recipient(e) in routes and not mine(e, who)
+        return [e for e in self.entries if e["kind"] in KINDS and recipient(e) in routes and not mine(e, who)
                 and (("answer" not in e) if e.get("type") == "question"
                      else not read_by(e, who) and status_store.moment(e["at"]) >= first)]
 
@@ -117,6 +126,42 @@ class Messages:
         return {"type": kind, "parent": parent_id, "to": to}
 
 
+def post(to: str, text: str, topic: str = "", about: str = "", options: list[str] | None = None, as_user: bool = False,
+         root=status_store.ROOT, write=status_store.append) -> dict | None:
+    fields = {**author(as_user), "id": ident(), "to": to, "text": text, "topic": topic, "about": about}
+    if options is not None:
+        fields.update(type="question", options=options)
+    return write("message", fields, root=root)
+
+
+def respond(kind: str, parent: str, text: str, as_user: bool = False, root=status_store.ROOT,
+            write=status_store.append, sync=status_store.sync) -> dict | None:
+    sync()
+
+    def fields(events: list[dict]) -> dict:
+        who = me(events, {"session": "", "name": ""} if as_user else None)
+        return {**author(as_user), **Messages(events).response_fields(kind, parent, who), "id": ident(), "text": text}
+
+    return write("message", fields, root=root)
+
+
+def ack(ids: list[str], as_user: bool = False, root=status_store.ROOT, write=status_store.append) -> dict | None:
+    return write("ack", {**author(as_user), "of": ids}, root=root)
+
+
+def user(machine: str | None = None) -> dict:
+    return me([], {"session": "", "name": ""}, machine)
+
+
+def unread_for_user(events: list[dict], now: datetime.datetime) -> list[dict]:
+    who = user()
+    return [m for m in Messages(events).unread(who, now) if recipient(m) != who["machine"].casefold()]
+
+
+def answers_of(messages: list[dict]) -> list[dict]:
+    return [m for m in messages if m["kind"] in ANSWERS]
+
+
 def unread(events: list[dict], who: dict, now: datetime.datetime, days: float = WINDOW_DAYS) -> list[dict]:
     return Messages(events).unread(who, now, days)
 
@@ -131,6 +176,9 @@ def unanswered(events: list[dict], now: datetime.datetime, minutes: float = UNAN
 def line(message: dict) -> str:
     about = f" [{message['about']}]" if message.get("about") else ""
     when = status_store.moment(message["at"]).astimezone().strftime("%m-%d %H:%M")
+    if message["kind"] in ANSWERS:
+        verdict = f" ({message['verdict']})" if message.get("verdict") else ""
+        return f"{message['id']} {when} {ANSWERS[message['kind']]} {message.get('ticket', '')}{verdict}: {message.get('text', '')}"
     kind = message.get("type")
     label = "Question · " if kind == "question" else f"{kind.capitalize()} to {message['parent']} · " if kind else ""
     address = f" -> {message.get('address', message['to'])}" if message.get("to") else ""

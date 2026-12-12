@@ -1,16 +1,21 @@
-"""The board as a page (tools/status_page.py, FEAT.583): its sections, what the events say shown as text, and the
-server answering with the page."""
+"""The board as a page (tools/status_page.py, FEAT.583): its tabs and sections, what the events say shown as text, the
+server answering with the page, and a message the user sends from it reaching the receiver's inbox."""
 import http.client
 import io
+import json
+import re
 import sys
 import threading
 import unittest
 from contextlib import closing
+from functools import partial
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import status_board  # noqa: E402
+import status_messages  # noqa: E402
 import status_page  # noqa: E402
 import status_store  # noqa: E402
 
@@ -79,7 +84,7 @@ class Page(unittest.TestCase):
         self.assertLess(history.index("Earlier question?"), history.index("An answer"))
         self.assertIn("Operator", history)
         self.assertIn(">12 min ago</time>", history)
-        self.assertNotIn('<meta http-equiv="refresh"', text)
+        self.assertNotIn('data-refresh=', text)
         self.assertNotIn('id="refresh"', text)
 
     def test_a_user_question_appears_in_communications_outside_waits_on_you(self):
@@ -95,6 +100,223 @@ class Page(unittest.TestCase):
         self.assertIn("A question for the user?", waiting)
         self.assertNotIn("A question from the user?", waiting)
         self.assertIn("A question from the user?", communications)
+
+
+class TicketsAndSessions(unittest.TestCase):
+    PICTURE = [{"name": "finds/after-pictures/FIX.2/a.webp", "label": "after the fix"}]
+
+    def test_a_ticket_naming_a_room_shows_a_goto_chip_and_its_pictures_wherever_it_is_listed(self):
+        goals = "| Topic | What is still open | Tickets | Who |\n|---|---|---|---|\n| Caves | ways | FIX.2, FIX.3 | Caves |\n"
+        records = [{"id": "FIX.2", "kind": "fix", "status": "open", "stage": "gate", "priority": "P1", "owner": "Caves",
+                    "title": "FIX.2 — two", "rooms": ["105752", "105754"], "pictures": self.PICTURE},
+                   {"id": "FIX.3", "kind": "fix", "status": "open", "priority": "P1", "owner": "Caves", "title": "FIX.3 — no room"}]
+        machines = [{"machine": "one", "place": "the edit machine", "at": "2026-12-09T11:59:00Z", "sessions": [{"id": "s1", "name": "Caves"}]}]
+        text = status_page.page({**board(), "records": records, "goals": goals, "machines": machines}, NOW)
+        for part in ('<section id="tracks"', '<section id="sessions"'):
+            section = text[text.index(part):].split("</section>", 1)[0]
+            self.assertIn('data-copy="#goto 105752"', section)
+            self.assertIn('data-copy="#goto 105754"', section)
+            self.assertIn('src="/pic/FIX.2/0"', section)
+            self.assertEqual(section.count('data-copy="#goto'), 2 * section.count('data-copy="#goto 105752"'))
+        self.assertNotIn("/pic/FIX.3/", text)
+
+    def test_many_rooms_show_the_first_few_and_a_count(self):
+        chips = status_page.status_accept.goto([str(n) for n in range(100, 106)])
+        self.assertEqual(chips.count("data-copy="), status_page.status_accept.GOTO_SHOWN)
+        self.assertIn(f"+{6 - status_page.status_accept.GOTO_SHOWN}", chips)
+        self.assertEqual(status_page.status_accept.goto([]), "")
+
+    def test_a_session_silent_past_the_offline_threshold_is_left_out_and_its_messages_stay(self):
+        hours = lambda n: int(NOW.timestamp() - n * 3600)
+        sessions = [{"id": "s-old", "name": "Oldie", "updated": hours(status_board.OFFLINE_HOURS + 4)},
+                    {"id": "s-new", "name": "Fresh", "updated": hours(10)},
+                    {"id": "s-woke", "name": "Woke", "updated": hours(status_board.OFFLINE_HOURS + 4)}]
+        machines = [{"machine": "one", "place": "the test machine", "at": "2026-12-09T11:59:00Z", "sessions": sessions}]
+        events = [{"kind": "message", "machine": "one", "at": "2026-12-07T08:00:00Z", "id": "m1", "session": "s-old", "name": "Oldie",
+                   "to": "all", "text": "from long ago"},
+                  {"kind": "note", "machine": "one", "at": "2026-12-09T09:00:00Z", "session": "s-woke", "name": "Woke", "text": "back"},
+                  {"kind": "hello", "machine": "one", "at": "2026-12-07T08:00:00Z", "session": "s-old", "role": "gone-role"}]
+        full = {**board(), "machines": machines, "events": events}
+        listed = [one["name"] for one in status_board.sessions_of(full, NOW)]
+        self.assertEqual(sorted(listed), ["Fresh", "Woke"])
+        receivers = [name for name, _ in status_page.receivers_of(full, NOW)]
+        self.assertIn("Fresh", receivers)
+        self.assertNotIn("Oldie", receivers)
+        self.assertNotIn("gone-role", receivers)
+        text = status_page.page(full, NOW)
+        self.assertIn("from long ago", text)
+        self.assertNotIn("Oldie</b>", text[text.index('<section id="sessions"'):])
+
+    def test_sessions_and_senders_carry_their_machine_tag_and_the_user_is_you(self):
+        machines = [{"machine": "lap", "place": "the edit machine", "at": "2026-12-09T11:59:00Z", "sessions": [{"id": "s1", "name": "Caves"}]},
+                    {"machine": "box", "place": "the test machine", "at": "2026-12-09T11:59:00Z", "sessions": [{"id": "s2", "name": "Bake"}]}]
+        events = [{"kind": "message", "machine": "box", "at": "2026-12-09T11:10:00Z", "id": "m1", "session": "s2", "name": "Bake",
+                   "to": "Caves", "text": "from the bake"},
+                  {"kind": "message", "machine": "lap", "at": "2026-12-09T11:20:00Z", "id": "m2", "actor": "user", "name": "someone",
+                   "to": "Bake", "text": "from the user"}]
+        text = status_page.page({**board(), "machines": machines, "events": events}, NOW, token="t")
+        cards = text[text.index('<section id="sessions"'):]
+        self.assertIn('<span class="tag">laptop</span> <b>Caves</b>', cards)
+        self.assertIn('<span class="tag">arch</span> <b>Bake</b>', cards)
+        comms = text[text.index('<section id="comms"'):]
+        self.assertIn('<span><span class="tag">arch</span> Bake → Caves</span>', comms)
+        self.assertIn("<span>you → Bake</span>", comms)
+        self.assertIn('label="laptop · Caves"', comms)
+
+    def test_each_session_card_opens_its_output_by_the_session_id(self):
+        machines = [{"machine": "box", "place": "the test machine", "at": "2026-12-09T11:59:00Z",
+                     "sessions": [{"id": "s1\"><x", "name": "Caves"}]}]
+        cards = status_page.page({**board(), "machines": machines}, NOW)
+        self.assertIn('<a class="output" href="/session/s1&quot;&gt;&lt;x" target="_blank" rel="noopener">Output</a>', cards)
+
+
+def panels(text: str) -> dict:
+    found = re.findall(r'<div class="tab-panel" id="panel-([a-z-]+)" role="tabpanel"( hidden)?>', text)
+    starts = [text.index(f'<div class="tab-panel" id="panel-{name}"') for name, _ in found] + [text.index("</main>")]
+    return {name: {"hidden": bool(hidden), "text": text[starts[n]:starts[n + 1]]} for n, (name, hidden) in enumerate(found)}
+
+
+class Tabs(unittest.TestCase):
+    def test_each_view_is_a_tab_and_tickets_and_machines_are_shown_first(self):
+        text = status_page.page(board(), NOW)
+        found = panels(text)
+        self.assertEqual(list(found), [name for name, _ in status_page.TABS])
+        self.assertEqual([name for name, one in found.items() if not one["hidden"]], ["overview"])
+        for name in found:
+            self.assertIn(f'href="#{name}"', text)
+        where = {"overview": ("waits-on-you", "tickets", "machines"), "acceptance": ("accept",), "communication": ("comms",),
+                 "landed": ("landings", "landing"), "topics": ("tracks", "sessions")}
+        for name, sections in where.items():
+            for section in sections:
+                self.assertIn(f'<section id="{section}"', found[name]["text"])
+        self.assertEqual(len(re.findall(r' id="([^"]+)"', text)), len(set(re.findall(r' id="([^"]+)"', text))))
+
+    def test_the_tracks_of_the_goals_page_are_on_the_topics_tab(self):
+        goals = ("| # | Goal | Tickets | Owner |\n|---|---|---|---|\n| 5 | **Performance track** | PERF.1 | the laptop |\n"
+                 "| 6 | **UX & UI track** | FEAT.2 | Neon |\n| 7 | **Bake reshaping track** | FEAT.3 | Bake split |\n")
+        text = panels(status_page.page({**board(), "goals": goals}, NOW))["topics"]["text"]
+        for name in ("Performance track", "UX &amp; UI track", "Bake reshaping track"):
+            self.assertIn(name, text)
+
+    def test_messages_are_listed_newest_first_and_the_users_unread_are_marked(self):
+        events = [{"kind": "message", "machine": "one", "at": "2026-12-09T11:10:00Z", "id": "old1", "to": "user", "name": "Caves", "text": "older"},
+                  {"kind": "message", "machine": "one", "at": "2026-12-09T11:20:00Z", "id": "new1", "to": "Neon", "name": "Caves", "text": "newer"}]
+        text = panels(status_page.page({**board(), "events": events}, NOW))["communication"]["text"]
+        self.assertLess(text.index("newer"), text.index("older"))
+        self.assertIn('class="entry kind-message unread"', text.split("newer", 1)[1])
+        self.assertIn("Caves → Neon", text)
+
+    def test_the_send_form_is_on_the_served_page_alone(self):
+        self.assertIn('<form id="send"', status_page.page(board(), NOW, token="t"))
+        self.assertNotIn('<form id="send"', status_page.page(board(), NOW))
+
+
+class Store:
+    def __init__(self, events=None):
+        self.events = list(events or [])
+
+    def append(self, kind, fields, **_):
+        if callable(fields):
+            fields = fields(self.events)
+        event = {"at": "2026-12-09T11:59:00Z", "machine": "one", **status_store.session(), "kind": kind, **fields}
+        self.events.append({k: v for k, v in event.items() if v not in ("", None, [], {})})
+        return self.events[-1]
+
+
+class Sending(unittest.TestCase):
+    QUESTION = {"kind": "message", "machine": "one", "at": "2026-12-09T11:00:00Z", "id": "q1", "type": "question", "to": "user",
+                "session": "s-caves", "name": "Caves", "text": "Which door?"}
+
+    def setUp(self):
+        self.store = Store([self.QUESTION])
+        self.synced = []
+        send = partial(status_page.send, sync=lambda: self.synced.append(True))
+        self.source = status_page.Source(collect=lambda: {**board(), "events": list(self.store.events)}, say=send,
+                                         writer=self.store.append, fresh=0, quick=0)
+        self.served = status_page.server(self.source, "127.0.0.1", 0)
+        self.port = self.served.server_address[1]
+        threading.Thread(target=self.served.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
+        self.addCleanup(self.served.server_close)
+        self.addCleanup(self.served.shutdown)
+
+    def post(self, body, headers=None, token=None, path="/say"):
+        data = json.dumps({"token": self.source.token if token is None else token, **body})
+        head = {"Content-Type": "application/json", "Host": f"127.0.0.1:{self.port}", **(headers or {})}
+        with closing(http.client.HTTPConnection("127.0.0.1", self.port, timeout=2)) as connection:
+            connection.request("POST", path, data, head)
+            reply = connection.getresponse()
+            return reply.status, reply.read().decode()
+
+    def test_a_message_sent_from_the_page_reaches_the_receivers_inbox_as_the_users(self):
+        with mock.patch.object(status_store, "session", return_value={"session": "s-server", "name": "Started the page"}):
+            code, said = self.post({"to": "Neon", "about": "FEAT.2", "text": "Please look at the fight bar"},
+                                   headers={"Origin": f"http://127.0.0.1:{self.port}", "Sec-Fetch-Site": "same-origin"})
+        self.assertEqual(code, 200, said)
+        neon = {"session": "s-neon", "name": "Neon", "role": "", "machine": "two"}
+        found = status_messages.unread(self.store.events, neon, NOW)
+        self.assertEqual([m["text"] for m in found], ["Please look at the fight bar"])
+        self.assertEqual((found[0]["actor"], found[0]["about"], found[0].get("session")), ("user", "FEAT.2", None))
+        self.assertIn("Please look at the fight bar", status_messages.line(found[0]))
+
+    def test_the_user_answers_a_question_from_the_page_and_it_closes(self):
+        self.assertEqual(self.post({"parent": "q1", "kind": "answer", "text": "The north one"})[0], 200)
+        self.assertEqual(self.synced, [True])
+        messages = status_messages.Messages(self.store.events)
+        self.assertEqual(messages.by_id["q1"]["answer"]["text"], "The north one")
+        self.assertEqual(messages.by_id["q1"]["answer"]["to"], "s-caves")
+        self.assertEqual(messages.open_questions(), [])
+
+    def test_the_user_marks_messages_read(self):
+        self.store.events.append({"kind": "message", "machine": "one", "at": "2026-12-09T11:30:00Z", "id": "m1", "to": "user",
+                                  "session": "s-caves", "text": "for the user"})
+        self.assertEqual(self.post({"action": "ack", "ids": ["m1\n"]})[0], 400)
+        self.assertEqual(self.post({"action": "ack", "ids": ["q1"]})[0], 400)
+        self.assertEqual(self.post({"action": "ack", "ids": ["m1"]})[0], 200)
+        self.assertEqual((self.store.events[-1]["kind"], self.store.events[-1]["of"]), ("ack", ["m1"]))
+
+    def test_another_sessions_message_cannot_be_marked_read_by_the_user(self):
+        self.store.events.append({"kind": "message", "machine": "one", "at": "2026-12-09T11:30:00Z", "id": "m2", "to": "Neon",
+                                  "session": "s-caves", "text": "not for the user"})
+        self.assertEqual(self.post({"action": "ack", "ids": ["m2"]})[0], 400)
+        self.assertNotIn("ack", [e["kind"] for e in self.store.events])
+
+    def test_an_address_of_this_server_is_taken_and_a_name_is_not(self):
+        for host in (f"192.168.1.5:{self.port}", f"[::1]:{self.port}", f"localhost:{self.port}"):
+            self.assertEqual(self.post({"to": "Neon", "text": "x"}, headers={"Host": host, "Origin": f"http://{host}"})[0], 200, host)
+        for host in (f"rebind.example:{self.port}", "127.0.0.1:1", "127.0.0.1"):
+            self.assertEqual(self.post({"to": "Neon", "text": "x"}, headers={"Host": host})[0], 403, host)
+
+    def raw(self, head: dict, body: bytes) -> int:
+        with closing(http.client.HTTPConnection("127.0.0.1", self.port, timeout=2)) as connection:
+            connection.putrequest("POST", "/say", skip_host=True, skip_accept_encoding=True)
+            for key, value in {"Host": f"127.0.0.1:{self.port}", "Content-Type": "application/json", **head}.items():
+                connection.putheader(key, value)
+            connection.endheaders(body)
+            return connection.getresponse().status
+
+    def test_a_post_that_is_not_the_pages_own_is_refused_and_writes_nothing(self):
+        good = {"to": "Neon", "text": "x"}
+        self.assertEqual(self.post(good, token="wrong")[0], 403)
+        self.assertEqual(self.post(good, headers={"Origin": "http://evil.example"})[0], 403)
+        self.assertEqual(self.post(good, headers={"Sec-Fetch-Site": "cross-site"})[0], 403)
+        self.assertEqual(self.post(good, headers={"Host": "evil.example"})[0], 403)
+        self.assertEqual(self.post(good, headers={"Content-Type": "text/plain"})[0], 403)
+        self.assertEqual(self.post(good, path="/run")[0], 403)
+        self.assertEqual(self.post({"to": "", "text": "x"})[0], 400)
+        self.assertEqual(self.post({"to": "Neon", "text": ""})[0], 400)
+        self.assertEqual(self.post({"to": "Neon\nall", "text": "x"})[0], 400)
+        self.assertEqual(self.post({"to": "Neon", "text": "x" * (status_page.MAX_TEXT + 1)})[0], 400)
+        self.assertEqual(self.post({"to": ["Neon"], "text": "x"})[0], 400)
+        self.assertEqual(self.post({"to": "Neon", "text": 5})[0], 400)
+        self.assertEqual(self.post({"to": "Neon", "about": "FEAT\n2", "text": "x"})[0], 400)
+        self.assertEqual(self.post({"to": "Neon", "text": "x"}, token=5)[0], 403)
+        body = json.dumps({"token": self.source.token, "to": "Neon", "text": "x"}).encode()
+        self.assertEqual(self.raw({"Content-Length": "abc"}, body), 403)
+        self.assertEqual(self.raw({"Content-Length": str(status_page.MAX_BODY + 1)}, body), 403)
+        self.assertEqual(self.store.events, [self.QUESTION])
+
+    def test_the_page_answers_without_a_token_when_nothing_can_be_sent(self):
+        self.assertEqual(status_page.Source(collect=board).token, "")
 
 
 class Drawn(unittest.TestCase):
@@ -235,7 +457,7 @@ class Served(unittest.TestCase):
         for _ in range(2):
             page = self.get("/")
             self.assertIn("Indemma status", page)
-            self.assertIn('<meta http-equiv="refresh"', page)
+            self.assertIn('<body data-refresh="15">', page)
         self.assertEqual(self.calls, 1)
 
     def test_the_refresh_button_collects_again_at_once(self):
@@ -245,7 +467,7 @@ class Served(unittest.TestCase):
 
     def test_the_reader_can_pause_refresh_and_refresh_once_while_paused(self):
         page = self.get("/?pause=&now=")
-        self.assertNotIn('<meta http-equiv="refresh"', page)
+        self.assertNotIn('data-refresh=', page)
         self.assertIn('name="pause"', page)
         self.assertIn("Resume", page)
 

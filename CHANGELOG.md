@@ -6,6 +6,24 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-12 — The facts table lists the ticket priority and the page's priority requests
+
+## 2026-12-12 — The status page keeps what you opened across refreshes, lets you set P0-P3 on any ticket row, and sends a quick message from each session card
+
+## 2026-12-12 — The status page shows each session's live output in its own tab, with a message box and an Open in Claude link
+
+## 2026-12-12 — Sessions hand ticket changes over at once and list a track's tickets in its goals row, so the status board shows them
+
+## 2026-12-12 — On the status page, what you accept or answer leaves the open list at once and waits in a folded 'You decided' list until it closes
+
+## 2026-12-12 — The status page shows a one-click #goto chip and the pictures for each ticket, tags sessions and senders laptop or arch, and hides sessions silent for over 36 hours
+
+## 2026-12-12 — The status page fetches pictures from the test machine again, and its acceptance list matches what waits on you
+
+## 2026-12-12 — The status page has tabs (tickets and machines first; acceptance, communication, landings, tracks and topics) and you can read and send board messages from it
+
+## 2026-12-12 — The status page takes the user's acceptance: pictures to enlarge, Accept and Not yet, questions with You decide, Submit and let's talk; tools/status.py open starts it.
+
 ## 2026-12-12 — The 0.2.1 update has its own What's new text in the launcher
 
 ## 2026-12-12 — No more square grid in the grass of open fields.
@@ -279,21 +297,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-08 — Old GPUs is listed among the unfinished topics, with its hand-over.
 
 ## 2026-12-08 — The 0.2.0 thank-you says what really happened.
-
-## 2026-12-08 — The launcher's What's new text no longer breaks its sentences in the middle.
-
-## 2026-12-08 — A ticket asks for city and special-place ambience in the sound system.
-
-## 2026-12-08 — The 0.2.0 release has its What's new text for players.
-
-## 2026-12-08 — Each release can now carry a plain-words "What's new" that the launcher shows while it updates (FEAT.558)
-
-## 2026-12-08 — The shader warm-up at start compiles only the shaders the first view needs; the rest follow while you play.
-
-## 2026-12-08 — The launcher has a Graphics panel: pick the preset and the start settings before Play; it is pre-selected for your graphics card and opens by itself after a start that did not finish.
-
-## 2026-12-08 — The launcher has a Graphics panel: pick the preset and the start settings before Play; it is pre-selected for your graphics card and opens by itself after a start that did not finish.
-
-## 2026-12-08 — The launcher has a Graphics panel: pick the preset and the start settings before Play; it is pre-selected for your graphics card and opens by itself after a start that did not finish.
-
-## 2026-12-08 — The launcher has a Graphics panel: pick the preset and the start settings before Play; it is pre-selected for your graphics card and opens by itself after a start that did not finish.

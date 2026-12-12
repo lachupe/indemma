@@ -60,14 +60,15 @@ def _shown(files):
 
 def differences(old, new):
     """[(step, why)] of what differs from bake record `old` to the tree's record `new`. A step whose key differs while every file
-    it holds has the same sum differs only by the Python or numpy version of the machine: no difference."""
+    it holds has the same sum differs only by the Python or numpy version of the machine: no difference. A file the step no longer holds
+    (it left the step's reach while no file it holds changed) is no difference: the code that runs is the same."""
     found = []
     for step, value in sorted(new["code"].items()):
         if (old.get("code") or {}).get(step) == value:
             continue
         before, after = (old.get("code_files") or {}).get(step), (new.get("code_files") or {}).get(step)
         if before is not None and after is not None:
-            files = sorted(f for f in set(before) | set(after) if before.get(f) != after.get(f))
+            files = sorted(f for f in after if before.get(f) != after[f])
             if files:
                 found.append((step, "code: %s" % _shown(files)))
         else:
