@@ -1,7 +1,7 @@
 ---
 id: "FIX.308"
 kind: "fix"
-status: "blocked"
+status: "done"
 priority: "P1"
 area: "presentation/icons"
 legacy_id: "FIX.308"
@@ -294,3 +294,9 @@ The user, on the round 12 pictures (after-breehedge): "Better, but looks quite o
 - "Quite open still" also points at FIX.773: a hedge that runs on past the icon, and the dike.
 - Correction: round 12's note said the user wanted the hedge "running up to the gate and past it". That was the Coordinator's
   reading, not the user's words. The user said only "Why doesn't east gate of bree have the dike or this brush wall?".
+
+## The user's verdict (2026-12-12)
+
+> "This is obsolete"
+
+Closed as obsolete.

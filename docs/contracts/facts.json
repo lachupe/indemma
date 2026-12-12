@@ -8709,6 +8709,24 @@
    "state": "settled"
   },
   {
+   "id": "machine.job_attribution",
+   "sees": "the session and worktree that started a recorded job, tied to the job's PID, kernel start time and recorded start second",
+   "stage": "machine tools",
+   "owner": "tools/lib/job.sh:job_begin",
+   "record": "<storage>/jobs/NAME.who keyed to <storage>/jobs/NAME.job",
+   "readers": [
+    "tools/status.py:jobs_here"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_board.py"
+   ],
+   "drawn_check": "tests/test_status_board.py (the job runner records the session and the board uses only attribution for the current run)",
+   "ticket": "FEAT.583",
+   "state": "settled"
+  },
+  {
    "id": "machine.job_start",
    "sees": "when a recorded job may start on a machine: the one first-come job queue (no package, low memory pressure), never a loop over job names",
    "stage": "machine tools",
@@ -9218,15 +9236,17 @@
   },
   {
    "id": "status.event",
-   "sees": "what a tool did to a branch, a ticket, a landing or the queue, with the time, the machine and the session: the gate's verdict, the hand-over check, a stage or status change, a queue line, a package step, a landing; a message from a session to a session, a role, a machine or all, and who acknowledged it; the user's clicks on the status page (answered, delegated, talk, verdict) addressed to the ticket's owner",
+   "sees": "what a tool did to a branch, ticket, landing or queue, with the time, machine and session. Communications record messages, questions, answers, replies, status notes and acknowledgments, including the user as an author (from the terminal or the status page) and the parent of each answer or reply; the user's acceptance clicks on the status page (answered, delegated, talk, verdict) addressed to the ticket's owner",
    "stage": "status board",
    "owner": "tools/status_store.py:append",
    "record": "<state store>/events/<machine>/<day>.jsonl",
    "readers": [
     "tools/status_board.py:slices",
     "tools/status_board.py:lost",
+    "tools/status_messages.py:Messages",
     "tools/status_messages.py:unread",
     "tools/status_messages.py:unanswered",
+    "tools/status.py:comms",
     "tools/status_page.py:page",
     "tools/status_accept.py:state"
    ],
@@ -9236,6 +9256,7 @@
     "tests/test_status_store.py",
     "tests/test_status_board.py",
     "tests/test_status_messages.py",
+    "tests/test_status_page.py",
     "tests/test_status_accept.py"
    ],
    "drawn_check": "tests/test_status_board.py (the slices and each lost-items rule are computed from the events alone; the board's text names what they found); tests/test_status_messages.py (a message said by one session is in the receiver's inbox and in the hook's output until it is acknowledged)",

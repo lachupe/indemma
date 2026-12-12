@@ -1,7 +1,7 @@
 ---
 id: "FEAT.12"
 kind: "feature"
-status: "blocked"
+status: "done"
 priority: "P2"
 area: "FEAT items (features found behind map requests)"
 legacy_id: "FEAT.12"
@@ -67,3 +67,9 @@ The following is dated source material; the triage above and current decisions/c
   (g) read in code, not seen (the adviser, 2026-10-08): where a path is laid along the face, the lower room's wall
   pieces stand 1.08 deep in its top lane all along the side but for the gap, as they did before;
   (h) the mine is told by words (`WayOpenings.MINE_WORDS`) because the place reading's masonry lines are not applied.
+
+## The user's verdict (2026-12-12)
+
+> "This is obsolete"
+
+Closed as obsolete.

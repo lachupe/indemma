@@ -1,7 +1,7 @@
 ---
 id: "FEAT.159"
 kind: "feature"
-status: "needs-decision"
+status: "open"
 priority: "P2"
 area: "geometry/height-field"
 legacy_id: "FEAT.159"
@@ -94,3 +94,11 @@ Validation: none
 Next action: the user answers Q1 and Q2
 Blockers / unverified: Q1, Q2; the kinds are regex, not a reading (study §6)
 Proposed TODO / changelog text: none
+
+## The user's verdict (2026-12-12)
+
+> "This one may be looked at! This is an actual improvement the map may take. Prepare a study of all one-way exits and their surrounding room. Layout, distance, height, other factors which may suggest and explain the oneway nature of the passaghe. Main questions: can this oneway be represented on the map naturally? Height drop plus slope. cliff and short rope hanging down. Stuff like that; how many?; how many are distant from each other and require the arrow"
+
+Stays open. This ticket also covers FEAT.161's 274 silent one-ways (FEAT.161 closed as superseded by this one, 2026-12-12).
+
+Next action: the study above, one-way exits and their surrounding rooms (owner: Coordinator worker).

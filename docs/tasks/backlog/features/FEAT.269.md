@@ -1,7 +1,7 @@
 ---
 id: "FEAT.269"
 kind: "feature"
-status: "needs-decision"
+status: "done"
 priority: "P3"
 area: "feature"
 renamed_from: []
@@ -51,3 +51,9 @@ and the room card's Missing line stays long.
 
 - The plan: `storage-notes/reviews/fable-room-record-2026-11-12.md`, section 8, step 2.
 - Related: FEAT.267 (room database and room book).
+
+## The user's verdict (2026-12-12)
+
+> "close"
+
+Closed.

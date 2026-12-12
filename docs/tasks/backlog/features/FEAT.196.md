@@ -1,7 +1,7 @@
 ---
 id: "FEAT.196"
 kind: "feature"
-status: "needs-decision"
+status: "done"
 priority: "P3"
 area: "land/readings"
 renamed_from: []
@@ -101,3 +101,9 @@ Idwar in two seasons, the user told first)
 - Q5 rock faces: ALL 11 families at once (add granite, dark rock, slate-shale, limestone split from chalk, peat bank), plus scree at the foot and a tint from the words. The user: "All 11".
 - Q6 period farm models: KEEP OUT baled hay and maize; hay as stooks and haycocks only; "corn" in room words is drawn as grain (wheat/barley). The user: "Yes, keep out".
 - Q7 flower colour: MUTED EVERYWHERE, but STRONGER BLOOM in Lorien and Rivendell (elanor, niphredil, Rivendell meadows). The user: "Stronger in elf lands".
+
+## The user's verdict (2026-12-12)
+
+> "close"
+
+Closed.

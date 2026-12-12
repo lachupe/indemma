@@ -62,6 +62,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0340 — The status page takes the user's acceptance: clicks are events, records change only by accept apply](0340-the-status-page-takes-the-user-s-acceptance-clicks-are-events-records.md) · accepted · process, tickets, acceptance, sessions
 - [0311 — A piece that closes a side fades like a wall, never removed](0311-a-piece-that-closes-a-side-fades-like-a-wall-never-removed.md) · accepted · sides, camera, sight
 - [0323 — A package is one record and one code: its held lock, the merged tree's own tools, phases resumed where they stopped](0323-a-package-is-one-record-and-one-code-its-held-lock-the-merged-tree-s-o.md) · accepted · landing, process, tooling
+- [0340 — Status questions, reports and replies share the message log](0340-status-questions-reports-and-replies-share-the-message-log.md) · accepted · process, sessions
 
 ## Bake, data and map truth
 
