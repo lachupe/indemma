@@ -288,6 +288,36 @@ class Runner(unittest.TestCase):
             self.run_all()
             self.assertEqual(self.ran(), ["a"])
 
+    def test_a_good_run_is_kept_and_a_moved_folder_restarts_from_any_step(self):
+        self.assertEqual(self.run_all(), {"a": 0, "b": 0, "c": 0})
+        self.ran()
+        scratch = os.path.join(self.tmp, "scratch")
+        with mock.patch.object(step_folders.paths, "scratch", return_value=scratch):
+            kept = step_folders.keep_good(self.work, "label")
+            self.assertTrue(os.path.isdir(kept))
+            self.assertFalse(os.path.exists(self.work))
+            self.assertTrue(kept.startswith(os.path.join(scratch, "bake-kept")))
+        self.work = kept
+        self.assertEqual(self.run_all(), {"a": 0, "b": 0, "c": 0})
+        self.assertEqual(self.ran(), [])
+        step_folders.forget(self.work, "b")
+        self.run_all()
+        self.assertEqual(self.ran(), ["b", "c"])
+
+    def test_the_sweep_keeps_only_the_newest_good_run(self):
+        scratch = os.path.join(self.tmp, "scratch")
+        with mock.patch.object(step_folders.paths, "scratch", return_value=scratch):
+            first = os.path.join(self.tmp, "w1")
+            second = os.path.join(self.tmp, "w2")
+            for work in (first, second):
+                os.makedirs(os.path.join(work, "a"))
+            one = step_folders.keep_good(first, "x")
+            os.utime(one, (1, 1))
+            two = step_folders.keep_good(second, "x")
+            step_folders.sweep()
+            self.assertFalse(os.path.exists(one))
+            self.assertTrue(os.path.exists(two))
+
 
 class TryAll(Runner):
     def run_try_all(self, start=None, stop=None, scripts=None):

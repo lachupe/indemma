@@ -54,6 +54,7 @@ OLD_LAYOUT = ("inputs", "land", "world")
 LAUNCHER = ["-m", "bake.shared.step_record"]
 KEEP_DAYS = 3
 KEEP_RUNS = 3
+KEEP_GOOD = 1
 WORLD = os.path.join(manifest.PROJECT, "data", "world")
 GODOT_RUN = "run.sh"
 
@@ -821,6 +822,25 @@ def bake_failed(name=""):
     return os.path.join(base, name) if name else base
 
 
+def bake_kept(name=""):
+    """Where a finished release bake's work folder is kept so any of its steps can restart: <scratch>/bake-kept[/<name>]."""
+    base = os.path.join(paths.scratch(), "bake-kept")
+    os.makedirs(base, exist_ok=True)
+    return os.path.join(base, name) if name else base
+
+
+def keep_good(work, label):
+    """The finished run `work` moved (a rename: its in/ links are relative) to bake_kept(); its new path."""
+    work = os.path.realpath(work)
+    dest = bake_kept("%s-%s" % (time.strftime("%Y%m%d-%H%M%S"), label))
+    count = 1
+    while os.path.exists(dest):
+        count += 1
+        dest = "%s-%d" % (dest.rsplit("-", 1)[0] if count > 2 else dest, count)
+    shutil.move(work, dest)
+    return dest
+
+
 def _commit():
     try:
         return subprocess.run(["git", "rev-parse", "HEAD"], cwd=manifest.PROJECT, capture_output=True, text=True, check=True).stdout.strip()
@@ -848,10 +868,7 @@ def keep(work, tag, title, label, argv, record=None):
     return dest
 
 
-def sweep(spared=None):
-    """Remove the kept runs older than KEEP_DAYS and all but the newest KEEP_RUNS (never `spared`); the removed folders."""
-    root = bake_failed()
-    spared = os.path.realpath(spared) if spared else ""
+def _sweep_folder(root, spared, most):
     runs = []
     for name in os.listdir(root):
         path = os.path.join(root, name)
@@ -860,11 +877,18 @@ def sweep(spared=None):
     runs.sort(reverse=True)
     removed = []
     for at, (when, path) in enumerate(runs):
-        if at >= KEEP_RUNS or time.time() - when > KEEP_DAYS * 86400:
+        if at >= most or time.time() - when > KEEP_DAYS * 86400:
             _writable(path)
             shutil.rmtree(path, ignore_errors=True)
             removed.append(path)
     return removed
+
+
+def sweep(spared=None):
+    """Remove the kept failed runs older than KEEP_DAYS and all but the newest KEEP_RUNS, the kept good runs all but the newest KEEP_GOOD
+    (never `spared`); the removed folders."""
+    spared = os.path.realpath(spared) if spared else ""
+    return _sweep_folder(bake_failed(), spared, KEEP_RUNS) + _sweep_folder(bake_kept(), spared, KEEP_GOOD)
 
 
 def main(argv=None):
@@ -893,6 +917,9 @@ def main(argv=None):
     three = sub.add_parser("keep")
     for name in ("work", "tag", "title", "label", "record"):
         three.add_argument("--" + name, default="")
+    five = sub.add_parser("keep-good")
+    five.add_argument("--work", required=True)
+    five.add_argument("--label", required=True)
     four = sub.add_parser("sweep")
     four.add_argument("--except", dest="spared", default="")
     a = parser.parse_args(argv)
@@ -916,6 +943,9 @@ def main(argv=None):
             print("release.sh: %s" % error, file=sys.stderr)
             return 5
         print("release bake: from step %s: removed %s" % (a.start, " ".join(removed) or "nothing"))
+        return 0
+    if a.what == "keep-good":
+        print(keep_good(a.work, a.label))
         return 0
     if a.what == "keep":
         print(keep(a.work, a.tag, a.title, a.label, rest, a.record or None))
