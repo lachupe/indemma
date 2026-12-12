@@ -477,7 +477,7 @@ def _outside_problems(work, tag, record=None):
     return problems, before
 
 
-def check(work, tag, record=None):
+def check(work, tag, record=None, ran=None):
     """The step held to its folder, or Broke naming every file it broke the rule with; then out/ read-only, tmp/ gone, done.json written.
     `record`: the step's record (bake/shared/step_record.py) when it has a Python entry."""
     work = os.path.abspath(work)
@@ -505,6 +505,8 @@ def check(work, tag, record=None):
     done = {"tag": tag, "code": step_sums(tag), "knobs": manifest.knobs(), "argv": before["argv"], "sources": _sources(tag, before["argv"], work), "undeclared_data_reads": loose, "inputs": _inputs(work, tag),
             "kinds": _seqs(sorted(read_kinds)), "written": _seqs(written), "transformers": transformers, "seq": before["seq"],
             "out": _tree_sums(out)}
+    if ran is not None:
+        done["ran_s"] = round(ran, 1)
     done["key"] = hashlib.sha256(json.dumps({"out": done["out"], "written": done["written"]}, sort_keys=True).encode()).hexdigest()
     paths.write_json(os.path.join(base, DONE), done, sort_keys=True)
     os.remove(os.path.join(base, BEFORE))
@@ -936,6 +938,7 @@ def run(tag, work, command, from_run=None, manual_from=None):
     began = time.time()
     with open(os.path.join(base, LOG), "w") as log:
         result = subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT, cwd=manifest.PROJECT)
+    ran = time.time() - began
     if result.returncode != 0:
         if tag not in OUTSIDE and os.path.isfile(os.path.join(base, BEFORE)):
             problems, _before = _outside_problems(work, tag)
@@ -956,13 +959,13 @@ def run(tag, work, command, from_run=None, manual_from=None):
         with open(record_file) as handle:
             record = json.load(handle)
     try:
-        check(work, tag, record)
+        check(work, tag, record, ran)
     except Broke as error:
         with open(os.path.join(base, LOG), "a") as log:
             log.write(str(error) + "\n")
         say(str(error))
         return 1
-    say("checked in %.0f s" % (time.time() - began))
+    say("ran in %.1f s, checked in %.1f s" % (ran, time.time() - began - ran))
     return 0
 
 
