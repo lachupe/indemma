@@ -412,6 +412,9 @@ class Commands extends RefCounted:
 	var _send_auto: Callable
 	var _run: Callable
 
+	func run_through(runner: Callable) -> void:
+		_run = runner
+
 	func run(command: String) -> void:
 		if _run.is_valid():
 			_run.call(command)

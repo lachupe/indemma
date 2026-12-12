@@ -279,6 +279,13 @@ func _list_of(where: Dictionary) -> Array:
 			return contents_of(str(where.get("tab", ""))).get("items", [])
 	return []
 
+func selector_of(source: Dictionary) -> String:
+	if item_at(source).is_empty():
+		return ""
+	if str(source.get("role", "")) == "container":
+		return SubjectVerbs.item_target(contents_of(str(source.get("tab", ""))), int(source.index), classifier)
+	return classifier.target_in(_list_of(source), int(source.index))
+
 ## The command a drag from `source` to `target` asks MUME for, or "" when that drop means
 ## nothing. Sources are {role: inventory|equipment|container, index, tab}; targets are
 ## {role: equipment, slot} for a paper-doll cell, {role: inventory, index} for the carried grid
@@ -292,11 +299,8 @@ func command_for(source: Dictionary, target: Dictionary, what: String = "") -> S
 		return ""
 	var from: String = str(source.get("role", ""))
 	var to: String = str(target.get("role", ""))
-	if what.is_empty() and from == "container":
-		# The room menu's rule (SubjectVerbs.item_target()): a grouped look in may have rearranged namesakes.
-		what = SubjectVerbs.item_target(contents_of(str(source.get("tab", ""))), int(source.index), classifier)
-	elif what.is_empty():
-		what = classifier.target_in(_list_of(source), int(source.index))
+	if what.is_empty():
+		what = selector_of(source)
 	if what.is_empty():
 		return ""
 	match [from, to]:

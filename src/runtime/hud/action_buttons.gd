@@ -397,6 +397,16 @@ func set_slots(numbers: Dictionary) -> void:
 			slots[str(key)] = int(numbers[key])
 	refresh()
 
+func slot_of(entry_name: String) -> int:
+	var wanted: String = entry_name.to_lower()
+	for entry: Dictionary in entries:
+		if str(entry["name"]).to_lower() == wanted and not is_command(entry):
+			return int(slots.get(str(entry["name"]), 0))
+	return 0
+
+func name_in_slot(number: int) -> String:
+	return str(entry_in_slot(number).get("name", ""))
+
 func entry_in_slot(number: int) -> Dictionary:
 	for entry: Dictionary in entries:
 		if int(slots.get(str(entry["name"]), 0)) == number:

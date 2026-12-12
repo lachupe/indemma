@@ -192,7 +192,7 @@ func compact_guild(window: Variant) -> void:
 	var order: Array = window.rows_box.get_children().map(func(child: Node) -> String: return str(child.name))
 	check(str(order[0]) == "GroupSkills" and order.find("GroupSpells") == 10, "skills first under their word, then spells under theirs: %s" % [order.slice(0, 2)])
 	var row_height: float = bandage["row"].get_combined_minimum_size().y
-	check(row_height <= HudStyle.LIST_ROW + 0.5, "a row is a list row: %s px" % row_height)
+	check(row_height <= HudStyle.LIST_ROW_PICTURE + 0.5, "a row with a picture is a list row: %s px" % row_height)
 	check(window.body.is_in_group(HudStyle.SCROLL_BODY_GROUP) and window.get_meta(WindowPlace.SIZE_CLASS, &"") == &"list",
 		"the rows scroll in the window's body, the window a List (WindowPlace.fit())")
 	window.sort_by(&"pct")

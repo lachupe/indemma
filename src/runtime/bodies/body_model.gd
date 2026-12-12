@@ -91,7 +91,7 @@ static func build_model(view: EntityView, path: String, height: float) -> bool:
 		# Packs commonly ship these unlooped, which would leave the figure frozen after one
 		# cycle. Death is deliberately left alone.
 		for pose: String in ["idle", "walk", "jog", "run", "sit", "rest", "combat", "combat_shield", "combat_heavy",
-				"combat_ranged", "combat_unarmed", "cast", "swim_idle", "swim"]:
+				"combat_ranged", "combat_unarmed", "cast", "swim_idle", "swim", "idle_torch"]:
 			var clip: String = str(view.clips.get(pose, ""))
 			if not clip.is_empty() and not "laytoidle" in clip.to_lower():
 				view.animator.get_animation(clip).loop_mode = Animation.LOOP_LINEAR

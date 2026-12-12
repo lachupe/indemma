@@ -1480,3 +1480,20 @@ func view_lift() -> float:
 	if screen.y <= 0.0:
 		return 0.0
 	return (screen.y * 0.5 - free_rect.get_center().y) / screen.y
+
+func action_rows() -> Array[ActionButtons]:
+	return [skill_buttons, spell_buttons, extra_buttons]
+
+func slot_of(entry_name: String) -> int:
+	for row: ActionButtons in action_rows():
+		var number: int = row.slot_of(entry_name)
+		if number > 0:
+			return number
+	return 0
+
+func name_in_slot(number: int) -> String:
+	for row: ActionButtons in action_rows():
+		var found: String = row.name_in_slot(number)
+		if not found.is_empty():
+			return found
+	return ""
