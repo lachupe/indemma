@@ -78,7 +78,7 @@ var ways := HBoxContainer.new()
 var which := HudStyle.label(WHICH_WAY, HudStyle.TINY_SIZE, &"text_dim")
 var buttons: Dictionary[String, Button] = {}
 var way_buttons: Dictionary[String, Button] = {}
-## The control the list stands over (the fight line's "Calls"), or null.
+## The control the list stands over (#calls: the fight bar), or null.
 var anchor: Control
 ## The call waiting for its direction, or "".
 var armed: String = ""
@@ -212,7 +212,7 @@ func arm(id: String) -> void:
 	armed = id
 	open(anchor)
 
-## The list is opened over `over` (the fight line's "Calls"), or closed where it stands open.
+## The list is opened over `over` (#calls: the fight bar), or closed where it stands open.
 func toggle(over: Control) -> void:
 	if list.visible:
 		close()

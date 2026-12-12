@@ -299,37 +299,33 @@ func run() -> void:
 			else hud.skill_buttons.get_global_rect().end.x <= hud.spell_buttons.get_global_rect().position.x)
 		and cells_at.encloses(hud.skill_buttons.get_global_rect()) and cells_at.encloses(hud.spell_buttons.get_global_rect()),
 		"the line over the cells, the skills first and the spells after them: %s over %s" % [target.get_global_rect(), cells_at])
-	check(target.flee.text == "Flee" and target.hit.text == "Hit" and KeyHints.hint_of(target.flee) == TargetBar.ESCAPE_TEXT % "Space"
-		and KeyHints.hint_of(target.hit) == "F1", "the buttons are their words, their keys from the key table are their hints: %s %s"
-		% [KeyHints.hint_of(target.flee), KeyHints.hint_of(target.hit)])
-	check(target.assist.text == "Assist" and target.assist.disabled and not target.buffer.visible,
-		"Assist with nobody to name is disabled, and no buffer is said")
+	check(target.flee.text == "Flee" and KeyHints.hint_of(target.flee) == "Space",
+		"Flee is its word, its key from the key table is its hint: %s" % KeyHints.hint_of(target.flee))
+	check(target.assist_ally().is_empty() and not target.buffer.visible, "Assist has nobody to name, and no buffer is said")
 	check(not target.row.get_children().any(func(child: Node) -> bool: return child is Label and (child as Label).text.contains("F10")),
 		"and no list of keys")
-	check(target.target.text == "Big orc" and target.word.text == "kill 2.orc" and target.word.visible,
-		"naming the opponent and the words Hit sends: %s %s" % [target.target.text, target.word.text])
+	check(target.target.text == "Big orc" and app.combat.targets.command("kill") == "kill 2.orc",
+		"naming the opponent, and the words Hit sends: %s %s" % [target.target.text, app.combat.targets.command("kill")])
 	check(target.health.visible and target.health.known and target.health.word == "Hurt",
 		"its health as MUME's word: %s" % target.health.word)
 	check(not target.health.estimated and target.health.segments == TargetMarker.SEGMENTS
 		and is_equal_approx(target.health.target, 4.0 / 6.0) and not target.health.danger,
 		"in six steps, Hurt four of them: %.3f" % target.health.target)
-	check(target.state.text == "Fighting you" and target.fight.text == "Pinned",
-		"its state from Room.Chars, and the player pinned: %s / %s" % [target.state.text, target.fight.text])
 	mark = link.sent.size()
-	await click(target.hit)
+	target.press_hit()
 	check(sent_since(mark) == ["kill 2.orc"] and sent_since(mark) == [app.combat.targets.command("kill")],
 		"Hit sends kill 2.orc: %s" % [sent_since(mark)])
-	check(hud.notice().shown_text() == "You're already fighting!" and target.hit.modulate.a < 1.0 and not target.hit.disabled,
-		"at the one already fought it is useless: dimmed lighter, MUME's words on the line: %s" % hud.notice().shown_text())
+	check(hud.notice().shown_text() == "You're already fighting!",
+		"at the one already fought it is useless, MUME's words on the line: %s" % hud.notice().shown_text())
 	mark = link.sent.size()
 	await click(target.flee)
 	check(sent_since(mark) == ["flee"], "Flee sends flee: %s" % [sent_since(mark)])
 	link.feed([ProtocolFrames.group_set([{"id": 2, "name": "Gandalf", "type": "ally"}, {"id": 1, "name": "Tester", "type": "you", "hungry": true, "blind": false}])])
 	link.feed([ProtocolFrames.char_vitals({"buffer": "Gandalf", "buffer-hits": "wounded"})])
 	await settle(3)
-	check(target.assist.text == "Assist Gandalf" and KeyHints.hint_of(target.assist) == "F4" and not target.assist.disabled and target.buffer.visible
+	check(target.assist_ally().get("title", "") == "Gandalf" and target.buffer.visible
 		and target.buffer.text == "→ Gandalf wounded" and KeyHints.hint_of(target.buffer) == "F9 · rescue",
-		"the leader on Assist, the buffer after the health, each with its key as a hint: %s / %s" % [target.assist.text, target.buffer.text])
+		"the leader is who Assist names, the buffer after the health has its key as a hint: %s" % [target.buffer.text])
 	var fight_at: Rect2 = hud.fight_row.get_global_rect()
 	check(target.get_global_rect().end.y <= hud.cell_row.get_global_rect().position.y + 0.5 and fight_at.encloses(target.get_global_rect())
 		and hud.bars.get_global_rect().encloses(fight_at)
@@ -357,10 +353,10 @@ func run() -> void:
 	hud.layout()
 	await settle(2)
 	mark = link.sent.size()
-	await click(target.assist)
+	target.press_assist()
 	check(sent_since(mark).is_empty() and not target.waiting("assist") and hud.notice().shown_text().begins_with("No way!"),
 		"Assist while fighting: nothing sent, and why: %s" % hud.notice().shown_text())
-	await click(target.assist)
+	target.press_assist()
 	await click(target.buffer)
 	check(sent_since(mark) == ["assist gandalf", "rescue gandalf"] and target.waiting("assist") and target.waiting("rescue"),
 		"Assist again and the buffer by a click: %s" % [sent_since(mark)])
@@ -370,7 +366,7 @@ func run() -> void:
 	link.feed([ProtocolFrames.char_vitals({"buffer": "", "buffer-hits": ""})])
 	link.feed([ProtocolFrames.group_set([{"id": 1, "name": "Tester", "type": "you", "hungry": true, "blind": false}])])
 	await settle(3)
-	check(not target.waiting("assist") and not target.waiting("rescue") and not target.buffer.visible and target.assist.disabled,
+	check(not target.waiting("assist") and not target.waiting("rescue") and not target.buffer.visible and target.assist_ally().is_empty(),
 		"both answered, and gone with the group")
 
 	var bash: Button = hud.skill_buttons.buttons["bash"]
@@ -389,15 +385,14 @@ func run() -> void:
 
 	app.combat.targets.select(7)
 	await settle(2)
-	check(target.target.text == "Big orc" and target.word.text == "kill 1.orc" and target.state.text == "Resting"
-		and not target.health.known, "a picked figure is the target, with its own state and no health word: %s %s" % [target.word.text, target.state.text])
+	check(target.target.text == "Big orc" and app.combat.targets.command("kill") == "kill 1.orc"
+		and not target.health.known, "a picked figure is the target, with no health word: %s" % app.combat.targets.command("kill"))
 	app.combat.targets.select(-1)
 
 	link.feed([ProtocolFrames.room_chars_set([])])
 	link.feed([ProtocolFrames.char_vitals({"opponent": "", "opponent-hits": "", "position": "resting"})])
 	await settle(3)
-	check(not target.visible and target.hit.disabled,
-		"resting alone leaves the fight row closed and Hit disabled")
+	check(not target.visible, "resting alone leaves the fight row closed")
 	link.feed([ProtocolFrames.char_vitals({"position": "standing", "ride": false, "hidden": false})])
 	await settle(3)
 	check(not target.visible and stats.visible, "no fight, no target, nothing to say: no fight line")

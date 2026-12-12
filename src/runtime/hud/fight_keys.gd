@@ -56,7 +56,6 @@ func bind(table: InputBindings, fight_line: TargetBar, mood_badges: ModeBadges, 
 	gate = session_gate
 	if target != null:
 		target.bind_keys(bindings)
-		target.moods = badges
 	for row: ActionButtons in [skills, spells]:
 		if row == null:
 			continue

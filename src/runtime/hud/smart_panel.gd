@@ -165,8 +165,7 @@ func bind(on: Hud, source: TargetState, sender: Callable, session_gate: SessionG
 	target = on.target if on != null else null
 	orders = on.orders if on != null else null
 	doors = on.doors if on != null else null
-	if target != null and not target.assist.gui_input.is_connected(on_band_input):
-		target.assist.gui_input.connect(on_band_input.bind("assist"))
+	if target != null and not target.flee.gui_input.is_connected(on_band_input):
 		target.flee.gui_input.connect(on_band_input.bind("flee"))
 		target.buffer.gui_input.connect(on_band_input.bind("rescue"))
 		target.save.gui_input.connect(on_band_input.bind("rescue"))

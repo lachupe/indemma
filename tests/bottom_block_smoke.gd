@@ -24,7 +24,7 @@ func run() -> void:
 
 		hud.target.visible = true
 		for words: String in ["an orc", "the very old and very strong armourer of the King's Armoury"]:
-			for part: Label in [hud.target.target, hud.target.fight, hud.target.state, hud.target.pose, hud.target.word]:
+			for part: Label in [hud.target.target]:
 				part.text = words
 			hud.layout()
 			await process_frame

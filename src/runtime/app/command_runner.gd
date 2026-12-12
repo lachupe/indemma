@@ -187,6 +187,8 @@ func _init(explorer_ports: Contexts) -> void:
 	add("unslot", "#unslot N: empty cell N of the action bar", func(args: String, _c: Dictionary) -> void: put_slot(args.strip_edges() + " " + EMPTY_SLOT), "Slots", "Empty a cell")
 	add("quick", QuickButtons.QUICK_HELP, func(args: String, _c: Dictionary) -> void: quick_reply(ports.ui.hud.quick.quick_command(args)), "Slots", "Quick button")
 	add("unquick", QuickButtons.UNQUICK_HELP, func(args: String, _c: Dictionary) -> void: quick_reply(ports.ui.hud.quick.unquick_command(args)), "Slots", "Remove a quick button")
+	add("calls", "#calls: the group's six calls (flee, rescue, disengage, wait, ride, go) in a list over the fight bar; again closes it",
+		func(_a: String, _c: Dictionary) -> void: toggle_calls(), "Group", "Calls")
 	add("show", "#show ZONE [TEXT]: TEXT (in an action, the line it matched where none is given) shown in ZONE: log, comms, combat,"
 		+ " group, info (the console's tabs), notice (beside the player frame), banner (over the fight band), status (the status line)", show, "Text", "Show")
 	add("audio", AudioCommand.help_lines(), func(args: String, _c: Dictionary) -> void:
@@ -194,6 +196,11 @@ func _init(explorer_ports: Contexts) -> void:
 		engine.said.emit(reply.text, reply.bad), "Sound", "Audio")
 
 var audio: AudioCommand
+
+func toggle_calls() -> void:
+	var hud: Hud = ports.ui.hud
+	var over: Control = hud.target if hud.target.visible else hud.fight_row
+	hud.group_calls().toggle(over)
 
 func quick_reply(reply: QuickButtons.Reply) -> void:
 	if not reply.text.is_empty():

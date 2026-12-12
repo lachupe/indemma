@@ -110,8 +110,7 @@ func gandalf_tanks() -> void:
 	check(bar.get_theme_stylebox("panel").get_border_width_min() > 0
 		and is_equal_approx((bar.get_theme_stylebox("panel") as StyleBoxFlat).border_color.r, HudStyle.ink(bar, &"danger").r),
 		"in a fight the line's edge is the palette's danger")
-	for name: String in ["Flee", "Hit", "Assist"]:
-		check(bar.row.get_node(name).visible, "the %s button stays" % name)
+	check(bar.row.get_node("Flee").visible, "the Flee button stays")
 	say("Char.Vitals", {"hp": 30})
 	check(bar.own_health.figures == "30/66", "your HP follows CharVitals: %s" % bar.own_health.figures)
 	say("Char.Vitals", {"hp": null, "maxhp": null, "hp-string": "hurt"})
@@ -141,28 +140,10 @@ func fits_at_1280() -> void:
 	for part: Node in bar.row.get_children():
 		if (part as Control).visible:
 			one = maxf(one, (part as Control).get_combined_minimum_size().y)
-	check(bar.full_width() <= bar.size.x + 0.5 or bar.folded == TargetBar.FOLD_ORDER.size(),
-		"at 1280 the line fits on one line, or everything that folds has: %.0f in %.0f, folded %d" % [bar.full_width(), bar.size.x, bar.folded])
-	for at: int in TargetBar.FOLD_ORDER.size():
-		var part: Control = bar.row.get_node(TargetBar.FOLD_ORDER[at])
-		if at >= bar.folded:
-			continue
-		check(not part.visible, "%s folded" % part.name)
-	check(reading() == PackedStringArray(["OwnHealth", "Target", "TargetHealth", "Buffer"]), "the prompt's pieces never fold: %s" % reading())
-	for name: String in ["Flee", "Hit", "Assist"]:
+	check(bar.full_width() <= bar.size.x + 0.5, "at 1280 the line fits on one line: %.0f in %.0f" % [bar.full_width(), bar.size.x])
+	check(reading() == PackedStringArray(["OwnHealth", "Target", "TargetHealth", "Buffer"]), "the prompt's pieces stand in order: %s" % reading())
+	for name: String in ["Flee"]:
 		check(bar.row.get_node(name).visible, "nor the %s button" % name)
-	print("1280: line %.0f wide in %.0f, %d folded, row %.0f high (one line %.0f)" % [bar.full_width(), bar.size.x, bar.folded, lines, one])
-	var before: int = bar.folded
-	if before < TargetBar.FOLD_ORDER.size():
-		bar.size.x = 10.0
-		bar.fold_to_fit()
-		check(bar.folded == before + 1 and not bar.is_folded(bar.target) and not bar.is_folded(bar.own_health),
-			"one more folds, in order, and never a prompt piece")
-	bar.folded = TargetBar.FOLD_ORDER.size()
-	bar.fold_to_fit()
-	check(bar.folded == TargetBar.FOLD_ORDER.size(), "and never past the last")
-	bar.unfold()
-	check(bar.folded == 0, "a resize unfolds")
 	say("Char.Vitals", {"bashed": false})
 
 func fight_over() -> void:
@@ -172,8 +153,8 @@ func fight_over() -> void:
 	])
 	director.targets.select(-1)
 	await settle(2)
-	check(not bar.own_health.visible and not bar.buffer.visible and bar.folded == 0,
-		"the fight over: no own hit points or tank, nothing folded")
+	check(not bar.own_health.visible and not bar.buffer.visible,
+		"the fight over: no own hit points or tank")
 	check(bar.get_theme_stylebox("panel").get_border_width_min() == 0, "and the fight edge is gone")
 
 func wide_out_of_fight() -> void:
@@ -184,16 +165,8 @@ func wide_out_of_fight() -> void:
 	director.targets.select(ORC)
 	await settle(2)
 	check(not bar.visible and not bar.in_fight(), "a target picked out of a fight stays in Stats")
-	var folds: Array[int] = []
-	var shown: Array[bool] = []
 	for frame: int in 10:
-		bar.size.x = 10.0
-		bar.fold_to_fit()
-		folds.append(bar.folded)
-		shown.append(bar.visible)
 		await process_frame
-	check(bar.full_width() > 10.0, "the line is wider than its room: %.0f" % bar.full_width())
-	check(folds.count(0) == folds.size() and shown.count(false) == shown.size(),
-		"outside combat the fight row stays closed over ten frames: %s %s" % [folds, shown])
+		check(not bar.visible, "outside combat the fight row stays closed")
 	director.targets.select(-1)
 	await settle(2)

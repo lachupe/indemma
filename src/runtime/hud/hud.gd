@@ -994,10 +994,6 @@ func place_bars(width: float, middle: float) -> float:
 			height = maxf(height, box.get_combined_minimum_size().y)
 	if orders.visible or smart.visible:
 		var gap: float = ORDER_GAP
-		if bindings.binds(InputBindings.PLAY, InputBindings.parse_chord("Space").event()):
-			var line: float = target.get_combined_minimum_size().y
-			var above: float = maxf(fight_size.y - line, 0.0) if skill_buttons.visible or spell_buttons.visible else 0.0
-			gap = maxf(gap, target.escape.get_combined_minimum_size().y + ORDER_GAP - above)
 		var line_room: float = 0.0 if selected_row.visible else target.get_combined_minimum_size().y + float(fight_row.get_theme_constant("separation"))
 		var order_lift: float = (fight_size.y + line_room if fight_row.visible else 0.0) + gap
 		var row_least: float = left_size.x + 12.0 if left_row.visible and left_size.y > order_lift else 0.0

@@ -49,6 +49,16 @@ func look() -> void:
 	orders.refresh()
 	panel.refresh()
 
+func act(action: Callable) -> Array[String]:
+	sent.clear()
+	action.call()
+	look()
+	return sent.duplicate()
+
+func arm_assist() -> void:
+	panel.arm_action("assist")
+	look()
+
 func click(button: Button) -> Array[String]:
 	sent.clear()
 	button.pressed.emit()
@@ -279,12 +289,12 @@ func off_as_shipped() -> void:
 	hud.set_band_panel_shown(true)
 	clock_now += 2.0
 	look()
-	right_click(bar.assist)
+	arm_assist()
 	check(model.armed().size() == 1 and panel.pills.visible, "on: a right click on the band's Assist, not possible now, arms it")
 	hud.set_band_panel_shown(false)
 	look()
 	check(not panel.visible and model.armed().is_empty() and panel.offers.is_empty(), "switched off: out of sight, and nothing stays armed")
-	right_click(bar.assist)
+	arm_assist()
 	check(model.armed().is_empty() and not panel.arm_first() and not panel.arm_action("assist") and sent.is_empty(),
 		"off: the right click arms nothing, and nothing was sent")
 	say("Group.Set", [TESTER])
@@ -361,7 +371,7 @@ func the_chain() -> void:
 	check(alt_words().has("Flee"), "Flee stands beside it: %s" % [alt_words()])
 	check(click(panel.large) == ["assist gandalf"] and bar.waiting("assist") and panel.large_text() == "… Assist Gandalf",
 		"the next click sends `assist gandalf`, through the fight line's own wait")
-	check(click(panel.large).is_empty() and click(bar.assist).is_empty(), "one wait: neither the panel nor the Assist button sends again")
+	check(click(panel.large).is_empty() and act(bar.press_assist).is_empty(), "one wait: neither the panel nor the Assist button sends again")
 	say("Char.Vitals", {"position": "fighting", "opponent": "an orc", "opponent-hits": "fine"})
 	check(not bar.waiting("assist") and panel.pending.is_empty() and panel.sends == 3, "MUME answers (an opponent): three clicks, three commands")
 
