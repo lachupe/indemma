@@ -73,8 +73,8 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [MAPEDIT.1348](docs/tasks/backlog/mapedits/MAPEDIT.1348.md) move this room 1west (open, P1)
 - [MAPEDIT.1349](docs/tasks/backlog/mapedits/MAPEDIT.1349.md) move the entrance into the room to the north. Room to the north must be part of the much bigger clif (open, P1)
 - [MAPEDIT.1350](docs/tasks/backlog/mapedits/MAPEDIT.1350.md) this, 1n, 1u is an instance. a tower apparentlz (open, P1)
-- … 79 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
+- … 80 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
 
 More: `python3 tools/task_index.py list --priority=P1`.
 
-Accounting: 3263 records; blocked=6; done=1967; needs-decision=7; needs-review=3; needs-verification=109; open=927; parked=20; superseded=224.
+Accounting: 3270 records; blocked=6; done=1967; needs-decision=7; needs-review=3; needs-verification=109; open=934; parked=20; superseded=224.
