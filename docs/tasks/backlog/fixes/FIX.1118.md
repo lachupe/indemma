@@ -11,35 +11,35 @@ owner: "unassigned"
 # FIX.1118 — A cave crystal formation stands on open ground at Rocky Hills (113543); flat untextured stone blocks to its west
 ## Goal and scope
 
-<Observable behavior; owned paths; relevant contract/design links.>
+The user: "crystals?? and the stone west also look not so good". A crystals cluster is the cave formation kind; it stands only where
+its kind's `terrain` in data/props/rules.json says (TUNNEL, CAVERN, INDOORS), whichever path names it (a reading, a word rule, a flag set).
+Owned paths: data/props/rules.json (kind `crystals`), tools/props_bake.py (`stands_there`).
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Fact and owner: where a prop kind may stand, by terrain: the kind's `terrain` in data/props/rules.json, read by tools/props_bake.py.
 
 ## Acceptance
 
-- <Behavior or invariant distinguishing success.>
-- <Compatibility requirement when relevant.>
+- No crystals prop in an open room: the props layer drops 10 rooms' crystals (113543's "Flecks of mica and quartz" among them); caves keep theirs.
+- The bake report counts what it left out ("kinds left out off their terrain").
 
 ## Validation
 
-<Named development check; quick-gate invocation; broader verifier/visual/live
-follow-up if required. NO SLOT is incomplete, never a pass.>
+tests/test_props_bake.py `test_a_kind_with_a_terrain_stands_only_there`; props layer rebaked (tools/props_bake.sh); quick_gate.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
+Cause: the AI reading (rr-7) read "Flecks of mica and quartz reflect even the faintest of lights" as a `crystals` row; the word rule
+crystals-desc already kept crystals to caves, but the reading path had no such limit, so the cave cluster stood on open hills.
+The flat olive blocks west are the Kenney nature kit's tall rocks (`tors` pool, rock_tallH/I/E/J) in TerrainDressing.dress_high_country:
+held by FEAT.399 item 4 (retire the kits' dressing rocks), not fixed here.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-12
+Implemented: kind `terrain` limit for crystals; one guard in the props bake for readings, word rules and flag sets.
+Validation: test_props_bake 105 OK; props layer 10 rooms changed (crystals only).
+Next action: quick_gate, hand over.
+Blockers / unverified: the stone blocks: FEAT.399.
 
 ## Request (the user's install, 2026-12-12)
 

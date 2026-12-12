@@ -684,6 +684,8 @@ class Baker:
         self.kinds = rules['kinds']
         self.on_land = {k for k, v in self.kinds.items() if v.get('on_land')}   # the water guard's kinds
         self.water_guard = {name: collections.Counter() for name in WATER_GUARD}
+        self.stands_on = {k: frozenset(v['terrain']) for k, v in self.kinds.items() if v.get('terrain')}
+        self.off_terrain = collections.Counter()
         self.max_props = int(rules['limits']['max_props'])
         self.cells = collections.defaultdict(list)
         for room in mm.values():
@@ -769,6 +771,12 @@ class Baker:
             entry['variant'] = variant
         return entry, r
 
+    def stands_there(self, kind, room):
+        if kind in self.stands_on and room.get('terrain') not in self.stands_on[kind]:
+            self.off_terrain[kind] += 1
+            return False
+        return True
+
     def one(self, ctx, category, regkey, p, side=None):
         """Decides one reading prop, row or exit: an item, or its declared outcome."""
         r = ctx['r']
@@ -823,6 +831,9 @@ class Baker:
                 return
         kind, look, unwritten = y13_look(kind, p, room.get('terrain'), ctx['key'])
         if unwritten:
+            decide('placement')
+            return
+        if not self.stands_there(kind, room):
             decide('placement')
             return
         if kind in self.on_land and room.get('terrain') in UNDER_WATER_TERRAIN:   # the water guard
@@ -987,6 +998,10 @@ class Baker:
                 self.words['dropped'][(kind, 'words_fill is false for the kind in a read room')] += 1
                 r.dropped.append((kind, 'words_fill false'))
                 continue
+            if not self.stands_there(kind, ctx['room']):
+                self.words['dropped'][(kind, 'the kind does not stand on this terrain (its `terrain` in rules.json)')] += 1
+                r.dropped.append((kind, 'terrain'))
+                continue
             if self.rekinded(ctx, w):
                 self.words['rekinded'][kind] += 1
                 r.dropped.append((kind, 're-kinded by the reading'))
@@ -1010,6 +1025,9 @@ class Baker:
             row = self.row_of(kind)
             if row['decision'] != 'draw' or kind not in self.kinds:
                 raise BakeError('flag set %s names %r, which is not a drawn kind' % (flag, kind))
+            if not self.stands_there(kind, room):
+                self.flag_skipped[(flag, 'the kind does not stand on this terrain')] += 1
+                continue
             self.flag_items[(flag, kind)] += 1
             r.items.append({'prop': item_name(kind, look, ''), 'origin': 'flag', 'builder': row['builder'],
                             'source': 'flag', 'rule': flag, 'evidence': pfs.evidence(flag)})
@@ -1097,6 +1115,7 @@ def _report(self, n_rooms, unseen):
         'unverified (Y.4b guard) by kind': table(self.skipped_guard),
         **{'reread: ' + k: table(self.reread[k]) for k in REREAD_TALLIES},
         **{k: table(self.water_guard[k]) for k in WATER_GUARD},
+        'kinds left out off their terrain (a kind\'s `terrain`), by kind': table(self.off_terrain),
         'words: items kept in read rooms (words_fill), by kind': table(+self.words['filled']),
         'flag sets: items added, by flag and kind': {'%s %s' % k: v for k, v in table(+self.flag_items).items()},
         'flag sets: rooms given items, by flag': table(self.flag_rooms),

@@ -795,6 +795,15 @@ class RowsReread(unittest.TestCase):
         self.assertTrue({'tree', 'bush', 'crops', 'hedge', 'flowers', 'bracken'} <= on_land)
         self.assertFalse({'reeds', 'lilies', 'boat_afloat'} & on_land)
 
+    def test_a_kind_with_a_terrain_stands_only_there(self):
+        rock = 'Flecks of mica and quartz reflect even the faintest of lights.'
+        crystals = prop('crystals', 'Flecks of mica and quartz')
+        entry, report, _ = bake(props=[crystals], desc=rock, terrain='HILLS')
+        self.assertEqual(names(entry), [])
+        self.assertEqual(report["kinds left out off their terrain (a kind's `terrain`), by kind"], {'crystals': 1})
+        entry, _, _ = bake(props=[crystals], desc=rock, terrain='CAVERN')
+        self.assertEqual([pb.kind_of(n) for n in names(entry)], ['crystals'])
+
     def test_the_water_guard_under_water_and_on_a_river(self):
         entry, report, _ = bake(features=[self.TREES], desc=self.FOREST, terrain='UNDERWATER')
         self.assertEqual((names(entry), report['outcomes, feature rows']), ([], {'decided:placement': 1}))

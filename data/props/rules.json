@@ -4827,7 +4827,8 @@
 		},
 		"crystals": {
 			"scatter_max": 8,
-			"_comment": "Crystals growing from a cave's rock, coloured and lit by the words; veins of ore as a lump of rock streaked with metal.",
+			"_comment": "Crystals growing from a cave's rock, coloured and lit by the words; veins of ore as a lump of rock streaked with metal. Only where `terrain` says: flecks of quartz in an open hillside are the rock's own glitter, not a cluster standing on it (FIX.1118, Rocky Hills 113543).",
+			"terrain": ["TUNNEL", "CAVERN", "INDOORS"],
 			"place": "corner",
 			"footprint": 0.8,
 			"max": 2,
