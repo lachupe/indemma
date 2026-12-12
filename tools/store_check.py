@@ -1727,9 +1727,6 @@ def world_ready(root=ROOT):
             f'({", ".join(off[:4])}): tools/store.sh pull')
 
 
-# FIX.686: release step 10 (bake/tools/verify.py --out) writes it when its checks pass. The manifest is written at step 9, before verify; only this
-# stamp says that the candidate in the folder was verified: its manifest.json (every output by its sum), its world.json (git-kept,
-# not an output the manifest names) and the verifier's code, by the bake's own code key (bake/shared/manifest.py code_key()).
 VERIFIED = 'verified.json'
 VERIFIER = 'verify'
 

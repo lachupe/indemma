@@ -48,6 +48,7 @@ class Dirty:
     def __init__(self, step, input_kinds, store=None, own_line=False):
         from bake.shared import manifest
         self.step, self.input_kinds, self.own_line = step, list(input_kinds), own_line
+        store_mod._note("s", step)
         self._own = store is None
         self.store = store if store is not None else Store(store_path())
         db = self.store.db
@@ -67,7 +68,6 @@ class Dirty:
 
     def _moved(self):
         if self._changed is None:
-            # a change committed after this Dirty was made is not ours yet: the window is (cursor, read_seq]
             self._changed = {kind: self._read.moved(kind, self.cursor, self.read_seq) for kind in self.input_kinds}
         return self._changed
 
@@ -127,7 +127,6 @@ class Dirty:
                 tx.remove(kind, key, self.step)
             self._end()
             tx.db.execute("INSERT OR REPLACE INTO step VALUES (?,?,?)", (self.step, self.code.settle(tx, self.run), self.read_seq))
-            store_mod._note("s", self.step)
             counts = dict(tx.puts)
         self.puts, self.removals = {}, {}
         if not self.own_line:

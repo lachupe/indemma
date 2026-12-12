@@ -271,7 +271,7 @@ place_actions_smoke fast
 refused_events_smoke fast
 nameplate_wrap_smoke fast
 noride_warning_smoke fast
-terrain_facts_layer_smoke fast
+terrain_facts_layer_smoke map
 # Parked on 2026-10-02 (the Misty block's ship candidate; the coordinator's word): the smoke of the outdoor placement's
 # PROTOTYPE, variant A. Its draft layer (data/overlays/drafts/misty-block-outdoor-a.json) was made against the block as
 # a draft with its seven rooms on MMapper's cells; the block is no draft now and P6 has closed ten of the lines it

@@ -140,7 +140,10 @@ def step_sums(tag, python=True):
         sums.update(manifest.godot_sums(godot))
     for rel in tuple(code.files) + tuple(rel for row in rows for rel in row.data):
         full = os.path.join(manifest.PROJECT, rel)
-        sums[rel] = file_sha(full) if os.path.isfile(full) else "missing"
+        if os.path.isdir(full):
+            sums.update((rel.rstrip("/") + "/" + name, sha) for name, sha in _tree_sums(full).items())
+        else:
+            sums[rel] = file_sha(full) if os.path.isfile(full) else "missing"
     if code.all_code and python:
         for step, files in manifest.code_file_sums().items():
             sums.update(("%s:%s" % (step, rel), sha) for rel, sha in files.items())
@@ -195,15 +198,14 @@ def _store_seq():
         held.close()
 
 
-def _store_since(seq):
-    """(kinds written, transformers run) since the store's seq `seq`: the journal and the step table, the store's own record."""
+def _kinds_since(seq):
+    """The piece kinds written since the store's seq `seq`, by the store's journal."""
     from bake.shared import store
     if not os.path.isfile(paths.bake_store()):
-        return [], []
+        return []
     held = store.Store(paths.bake_store(), create=False)
     try:
-        reader = held.reader()
-        return reader.kinds_since(seq), reader.steps_since(seq)
+        return held.reader().kinds_since(seq)
     finally:
         held.close()
 
@@ -438,7 +440,7 @@ def undeclared_data_reads(tag, record):
     for _kind, name, _seen in record.get("reads", ()):
         if not isinstance(name, str) or not name.startswith("data/") or name in found:
             continue
-        named = any(name == held or (held.endswith("/") and name.startswith(held)) for held in step_data(tag))
+        named = any(name == held or (held.endswith("/") and (name.startswith(held) or name == held[:-1])) for held in step_data(tag))
         if not named and not (code.sources and _covered_by_inputs(name)):
             found.append(name)
     return sorted(found)
@@ -469,7 +471,7 @@ def _outside_problems(work, tag, record=None):
     for path in before["watched"]:
         now.update(_listing(path))
     problems = ["changed %s, outside its folder" % path for path in _moved(before["listing"], now)]
-    written, _transformers = _store_since(before["seq"])
+    written = _kinds_since(before["seq"])
     wrote = set(written) | set((record or {}).get("written", ()))
     problems += ["wrote piece kind %s, which it does not declare" % kind for kind in sorted(wrote) if kind not in kind_writes(tag)]
     return problems, before
@@ -486,7 +488,8 @@ def check(work, tag, record=None):
     declared = set(file_writes(tag))
     problems += ["left %s in out/, which it does not declare" % os.path.join(out, name) for name in sorted(left - declared)]
     problems += ["made no %s, which it declares" % os.path.join(out, name) for name in sorted(declared - left)]
-    written, _inferred = _store_since(before["seq"])
+    journal = _kinds_since(before["seq"])
+    written = sorted(set(journal) | set(kind_writes(tag)))
     transformers = sorted((record or {}).get("transformers", ()))
     read_kinds = set(kind_reads(tag))
     if record is not None:
@@ -1099,6 +1102,8 @@ def keep_good(work, label):
         count += 1
         dest = "%s-%d" % (dest.rsplit("-", 1)[0] if count > 2 else dest, count)
     shutil.move(work, dest)
+    with contextlib.suppress(FileNotFoundError):
+        os.remove(os.path.join(dest, FAILED))
     return dest
 
 
@@ -1212,7 +1217,8 @@ def main(argv=None):
         print(keep(a.work, a.tag, a.title, a.label, rest, a.record or None))
         return 0
     for path in sweep(a.spared or None):
-        print("release.sh: removed the kept failed run %s (older than %d days or past the newest %d)" % (path, KEEP_DAYS, KEEP_RUNS))
+        print("release.sh: removed the kept run %s (a failed one older than %d days or past the newest %d, a good one past the newest %d)"
+              % (path, KEEP_DAYS, KEEP_RUNS, KEEP_GOOD))
     return 0
 
 

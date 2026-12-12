@@ -1147,8 +1147,7 @@ func land(map_path: String, emit: String, out_dir: String) -> Dictionary:
 	DirAccess.make_dir_recursive_absolute(out_dir)
 	if FoundLayer.write_land(out_dir, file) != OK:
 		return refusal("Could not write " + out_dir.path_join(FoundLayer.LAND_FILE))
-	FoundLayer.land_read_dir = out_dir
-	var laid_out: String = hand_layout(map_path, emit, out_dir)
+	var laid_out: String = hand_layout(map_path, emit, out_dir, file)
 	if not laid_out.is_empty():
 		return refusal(laid_out)
 	return {"code": DONE, "out": "found land: %d fits, searched on the land %s; every one read back from the stored form is the search's; %s, the layout handed over as %s (%.1f s)\n" % [
@@ -1167,8 +1166,8 @@ func layout_only(map_path: String, emit: String, out_dir: String) -> Dictionary:
 		return refusal(why)
 	return {"code": DONE, "out": "found layout: handed over as %s\n" % emit, "err": ""}
 
-func hand_layout(map_path: String, emit: String, out_dir: String) -> String:
-	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, false, OverlaySchema.GAME_OVERLAY)
+func hand_layout(map_path: String, emit: String, out_dir: String, found_land: Dictionary = {}) -> String:
+	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, false, OverlaySchema.GAME_OVERLAY, false, [], {}, found_land)
 	if not laid.error.is_empty():
 		return "found land could not lay the map out as the game draws it: " + laid.error
 	var why: String = LayoutEmit.write(laid.catalogue, emit)

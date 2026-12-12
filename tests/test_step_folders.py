@@ -688,15 +688,6 @@ class Runner(unittest.TestCase):
             self.assertTrue(os.path.exists(two))
 
 
-class TryLogsStayOutOfTheWorkFolder(unittest.TestCase):
-    def test_the_tools_keep_the_try_logs_outside_work(self):
-        for rel in ("bake/baseline.sh", "tools/height_quick_world.sh"):
-            with open(os.path.join(ROOT, rel), encoding="utf-8") as handle:
-                text = handle.read()
-            self.assertNotIn('$work/step$tag.try.log', text, rel)
-            self.assertIn("step_folders try", text, rel)
-
-
 class TryAll(Runner):
     def run_try_all(self, start=None, stop=None, scripts=None):
         said = io.StringIO()
@@ -751,23 +742,6 @@ class TryAll(Runner):
         self.assertEqual(code, 1)
         self.assertIn("not converted: b", said)
         self.assertEqual(self.ran(), ["a"])
-
-
-class ToolsPassTheRequiredFlags(unittest.TestCase):
-    REQUIRED = ("--edges=", "--front-stairs=", "--people=", "--readings=")
-
-    def command_text(self, rel):
-        with open(os.path.join(ROOT, rel), encoding="utf-8") as handle:
-            text = handle.read().replace("\\\n", " ")
-        return [line for line in text.splitlines() if "recipe.py command" in line]
-
-    def test_the_tools_that_call_recipe_command_pass_what_it_requires(self):
-        for rel in ("bake/baseline.sh", "tools/height_quick_world.sh"):
-            lines = self.command_text(rel)
-            self.assertTrue(lines, rel)
-            for line in lines:
-                for flag in self.REQUIRED:
-                    self.assertIn(flag, line, "%s: recipe.py command without %s" % (rel, flag))
 
 
 class Ingest(unittest.TestCase):

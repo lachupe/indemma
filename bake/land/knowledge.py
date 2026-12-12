@@ -324,8 +324,6 @@ def load_relief(path, name, map_sha1, id_of, also=()):
         sys.exit(problem)
     if data.get("inputs", {}).get("map", {}).get("sha1") != map_sha1:
         sys.exit("the relief reading %s was made from another map: release step 1r stamps it (tools/relief_read.py --restamp)" % path)
-    # A room of another area read WITH this one ("with", its rooms' "area") stands outside this area's mask: it is
-    # held as the ring's rooms are.
     ring = {id_of[row["room"]]: float(row["height"]) for row in data.get("ring", [])}
     ring.update({id_of[key]: float(room["height"]) for key, room in data["rooms"].items() if room.get("area")})
     return {"heights": {id_of[key]: float(room["height"]) for key, room in data["rooms"].items() if not room.get("area")},

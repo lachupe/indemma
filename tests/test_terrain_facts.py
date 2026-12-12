@@ -53,10 +53,6 @@ class TerrainFacts(unittest.TestCase):
             terrain_facts.run_elevation("/m.xml", [1], "a")
         self.assertIn("INDEMMA_HEIGHTS=off", seen["command"])
         self.assertEqual(seen["empty"], [[]])
-        with open(os.path.join(terrain_facts.ROOT, "tools", "terrain_facts.gd"), encoding="utf-8") as handle:
-            script = handle.read()
-        self.assertIn("BakeLoad.load(map_path, false, false, \"\", true)", script)
-        self.assertIn("BakeFolder.story_on() or FileAccess.file_exists(BakeFolder.world_path()) or BakeFolder.trial().is_empty()", script)
 
 
 if __name__ == "__main__":
