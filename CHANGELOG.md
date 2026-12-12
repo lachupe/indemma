@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-12 — The 0.2.1 update has its own What's new text in the launcher
+
 ## 2026-12-12 — No more square grid in the grass of open fields.
 
 ## 2026-12-12 — Only the shipped default keys exist: the keys-classic and keys-f3-target layouts are no longer shipped
@@ -295,5 +297,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-08 — The launcher has a Graphics panel: pick the preset and the start settings before Play; it is pre-selected for your graphics card and opens by itself after a start that did not finish.
 
 ## 2026-12-08 — The launcher has a Graphics panel: pick the preset and the start settings before Play; it is pre-selected for your graphics card and opens by itself after a start that did not finish.
-
-## 2026-12-08 — The far land is now drawn from the same pre-drawn textures as the land near the character, built a little at a time so no frame waits on it.
