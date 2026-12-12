@@ -20,7 +20,12 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [FIX.996](docs/tasks/backlog/fixes/FIX.996.md) macOS Intel release crashes at start-up in the shader warm-up (SIGILL, MoltenVK pipeline compile),… (open, P0)
 - [FIX.1008](docs/tasks/backlog/fixes/FIX.1008.md) Pack "wtf is happening": regressions and unfinished things from the 2026-12-08 acceptance round (open, P0)
 - [FIX.1011](docs/tasks/backlog/fixes/FIX.1011.md) Release 0.1.0 freezes on entering Fornost 3855 (Under the Wall, between the Gates) with four guards… (needs-verification, P0)
+- [FIX.1087](docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it to clear the up way, which cli… (open, P0)
 - [FIX.1089](docs/tasks/backlog/fixes/FIX.1089.md) Tests read maps that never went through the bake: made-up maps and hand-loaded real maps answer the… (needs-verification, P0)
+- [FIX.1090](docs/tasks/backlog/fixes/FIX.1090.md) place_people_drawn_smoke recomputed a face's kit with the GDScript mirror KitFace, which lacks wear… (open, P0)
+- [FIX.1091](docs/tasks/backlog/fixes/FIX.1091.md) A way's head model sank by the way's floor_rise: the well and head_model() read two different way f… (open, P0)
+- [FIX.1092](docs/tasks/backlog/fixes/FIX.1092.md) The hatch lid over a catacomb way down lies flat at its middle's land height and stands over the la… (open, P0)
+- [FIX.1093](docs/tasks/backlog/fixes/FIX.1093.md) A cave mouth the bake calls water_rock for water before a land room's side floats at the room's flo… (open, P0)
 - [FIX.1094](docs/tasks/backlog/fixes/FIX.1094.md) borders_smoke checks 0 room views: a built view no longer holds room_build, so border_place reads {} (open, P0)
 - [PERF.48](docs/tasks/backlog/perf/PERF.48.md) The world bake much faster: cave shell pooled, exact savings, empty-reach landings bake nothing, co… (open, P0)
 - [PERF.51](docs/tasks/backlog/perf/PERF.51.md) The overlay is merged once, not in every Godot (open, P0)
@@ -68,19 +73,8 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [MAPEDIT.1336](docs/tasks/backlog/mapedits/MAPEDIT.1336.md) this valley does not have to be that deep down (open, P1)
 - [MAPEDIT.1337](docs/tasks/backlog/mapedits/MAPEDIT.1337.md) move this room a bit to the north. Like leave 0.5 in this room and 0.5 on the northern (open, P1)
 - [MAPEDIT.1338](docs/tasks/backlog/mapedits/MAPEDIT.1338.md) the fence south should cover the WHOLE side. The room must be like 0.5 - 1 m HIGHER and not covered (open, P1)
-- [MAPEDIT.1339](docs/tasks/backlog/mapedits/MAPEDIT.1339.md) leaving the village from the south leaves you visually still standing in the village. I guess the vi (open, P1)
-- [MAPEDIT.1340](docs/tasks/backlog/mapedits/MAPEDIT.1340.md) this room could be moved east and take a whole room space (open, P1)
-- [MAPEDIT.1341](docs/tasks/backlog/mapedits/MAPEDIT.1341.md) the paper thin canyon walls are not good. raise more height in the neighbour rooms use connector spa (open, P1)
-- [MAPEDIT.1342](docs/tasks/backlog/mapedits/MAPEDIT.1342.md) a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me? (open, P1)
-- [MAPEDIT.1343](docs/tasks/backlog/mapedits/MAPEDIT.1343.md) East is actually more or less mapped. It should be at least an instance entrance (open, P1)
-- [MAPEDIT.1344](docs/tasks/backlog/mapedits/MAPEDIT.1344.md) make this room and actual instance and put the room above then on top of a normal proper rock (open, P1)
-- … 87 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
+- … 96 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
 
 More: `python3 tools/task_index.py list --priority=P1`.
 
-Accounting: 3218 records; blocked=7; done=1524; needs-decision=8; needs-review=8; needs-verification=156; open=1321; parked=19; superseded=175.
-- … 91 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
-
-More: `python3 tools/task_index.py list --priority=P1`.
-
-Accounting: 3234 records; blocked=7; done=1535; needs-decision=8; needs-review=8; needs-verification=166; open=1313; parked=19; superseded=178.
+Accounting: 3239 records; blocked=7; done=1535; needs-decision=8; needs-review=8; needs-verification=166; open=1318; parked=19; superseded=178.
