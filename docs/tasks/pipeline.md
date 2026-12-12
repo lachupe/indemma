@@ -4,12 +4,9 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); on the user's own word a landed ticket no picture judges goes to `user` by `task_index.py stage ID ask-user --why=...` (ADR 0294); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 96, gate 34, package 0, baking 0, shots 130, live 1, user 21 (282 in flight).
+Counts: fixing 55, gate 27, package 0, baking 0, shots 62, live 0, user 9 (153 in flight).
 
-## fixing (96) — a worker is on it
-Counts: fixing 54, gate 20, package 0, baking 0, shots 62, live 0, user 9 (145 in flight).
-
-## fixing (54) — a worker is on it
+## fixing (55) — a worker is on it
 
 - [FIX.121](../../docs/tasks/backlog/fixes/FIX.121.md) Tall falls outdoors: a flat-topped table with sheer straight faces (open, P1) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.308](../../docs/tasks/backlog/fixes/FIX.308.md) City icons stand on a bulky plinth strip and carry their own hill (Br… (blocked, P1) — feat/icons-rivendell-minhiriath-1130 — steps 1-3 in data, waits for the package bake and pictures
@@ -67,8 +64,7 @@ Counts: fixing 54, gate 20, package 0, baking 0, shots 62, live 0, user 9 (145 i
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.990](../../docs/tasks/backlog/fixes/FIX.990.md) Piece store: drop kinds no step owns (open, P3) — fix/990-codex — pkg29: redone on pkg28 to the one-owner design; Bake reshaping checks the merge diff
 
-## gate (34) — branch pushed, waiting for or in the quick gate
-## gate (20) — branch pushed, waiting for or in the quick gate
+## gate (27) — branch pushed, waiting for or in the quick gate
 
 - [FIX.996](../../docs/tasks/backlog/fixes/FIX.996.md) macOS Intel release crashes at start-up in the shader warm-up (SIGILL… (open, P0) — claude/fix-996-patch-draw-bounded-09038f — no note
 - [FIX.1087](../../docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it… (open, P0) — fix/release-map-shape — no note

@@ -16,7 +16,6 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [FIX.832](docs/tasks/backlog/fixes/FIX.832.md) A hand row has a receipt: every hand line ends each bake taken, moved, waiting or dropped (Fable H2… (open, P0)
 - [FIX.996](docs/tasks/backlog/fixes/FIX.996.md) macOS Intel release crashes at start-up in the shader warm-up (SIGILL, MoltenVK pipeline compile),… (open, P0)
 - [FIX.1008](docs/tasks/backlog/fixes/FIX.1008.md) Pack "wtf is happening": regressions and unfinished things from the 2026-12-08 acceptance round (open, P0)
-- [FIX.1011](docs/tasks/backlog/fixes/FIX.1011.md) Release 0.1.0 freezes on entering Fornost 3855 (Under the Wall, between the Gates) with four guards… (needs-verification, P0)
 - [FIX.1087](docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it to clear the up way, which cli… (open, P0)
 - [FIX.1089](docs/tasks/backlog/fixes/FIX.1089.md) Tests read maps that never went through the bake: made-up maps and hand-loaded real maps answer the… (needs-verification, P0)
 - [FIX.1090](docs/tasks/backlog/fixes/FIX.1090.md) place_people_drawn_smoke recomputed a face's kit with the GDScript mirror KitFace, which lacks wear… (open, P0)
@@ -64,11 +63,6 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [MAPEDIT.1336](docs/tasks/backlog/mapedits/MAPEDIT.1336.md) this valley does not have to be that deep down (open, P1)
 - [MAPEDIT.1337](docs/tasks/backlog/mapedits/MAPEDIT.1337.md) move this room a bit to the north. Like leave 0.5 in this room and 0.5 on the northern (open, P1)
 - [MAPEDIT.1338](docs/tasks/backlog/mapedits/MAPEDIT.1338.md) the fence south should cover the WHOLE side. The room must be like 0.5 - 1 m HIGHER and not covered (open, P1)
-- … 96 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
-
-More: `python3 tools/task_index.py list --priority=P1`.
-
-Accounting: 3240 records; blocked=7; done=1535; needs-decision=8; needs-review=8; needs-verification=166; open=1319; parked=19; superseded=178.
 - [MAPEDIT.1339](docs/tasks/backlog/mapedits/MAPEDIT.1339.md) leaving the village from the south leaves you visually still standing in the village. I guess the vi (open, P1)
 - [MAPEDIT.1340](docs/tasks/backlog/mapedits/MAPEDIT.1340.md) this room could be moved east and take a whole room space (open, P1)
 - [MAPEDIT.1341](docs/tasks/backlog/mapedits/MAPEDIT.1341.md) the paper thin canyon walls are not good. raise more height in the neighbour rooms use connector spa (open, P1)
@@ -79,13 +73,8 @@ Accounting: 3240 records; blocked=7; done=1535; needs-decision=8; needs-review=8
 - [MAPEDIT.1348](docs/tasks/backlog/mapedits/MAPEDIT.1348.md) move this room 1west (open, P1)
 - [MAPEDIT.1349](docs/tasks/backlog/mapedits/MAPEDIT.1349.md) move the entrance into the room to the north. Room to the north must be part of the much bigger clif (open, P1)
 - [MAPEDIT.1350](docs/tasks/backlog/mapedits/MAPEDIT.1350.md) this, 1n, 1u is an instance. a tower apparentlz (open, P1)
-- [MAPEDIT.1351](docs/tasks/backlog/mapedits/MAPEDIT.1351.md) Fix the road 2w, it twists unexpectedly (open, P1)
-- [MAPEDIT.1352](docs/tasks/backlog/mapedits/MAPEDIT.1352.md) the door east wont open on open exit east. doorleaf does not move (open, P1)
-- [MAPEDIT.1353](docs/tasks/backlog/mapedits/MAPEDIT.1353.md) make this room an instance, i guess (needs-verification, P1)
-- [MAPEDIT.1354](docs/tasks/backlog/mapedits/MAPEDIT.1354.md) no quite on a branch and a cut in half by the platform (open, P1)
-- [MAPEDIT.1355](docs/tasks/backlog/mapedits/MAPEDIT.1355.md) things are still floating. this rocks left and right of the entrance. THe entrance also has a huge s (open, P1)
-- … 69 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
+- … 74 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
 
 More: `python3 tools/task_index.py list --priority=P1`.
 
-Accounting: 3235 records; blocked=6; done=1967; needs-decision=7; needs-review=3; needs-verification=90; open=919; parked=20; superseded=223.
+Accounting: 3241 records; blocked=6; done=1967; needs-decision=7; needs-review=3; needs-verification=90; open=925; parked=20; superseded=223.
