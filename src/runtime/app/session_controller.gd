@@ -596,6 +596,11 @@ func queue_facts() -> void:
 	_facts_due = true
 	update_facts.call_deferred()
 
+func engaged() -> bool:
+	if _facts_due:
+		update_facts()
+	return actions != null and actions.current_facts().engaged()
+
 ## A report of a wrong block (ActionModel.reported) into the transcript.
 func write_report(line: String) -> void:
 	console.write_notice(line, "#c4a000")
@@ -614,7 +619,7 @@ func update_facts() -> void:
 		extra["place"] = {"flags": ["indoors"]}
 	actions.update(ActionFacts.gather(vitals, char_modes, room_chars, group,
 		char_sheet.affects, extra))
-	if actions.current_facts().fighting == ActionFacts.YES:
+	if actions.current_facts().engaged():
 		navigator.stop_route(Navigator.FIGHT)
 
 ## The explorer's DoorState, once it has joined; its changes are facts.

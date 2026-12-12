@@ -92,6 +92,7 @@ func travel_checks() -> void:
 	await settle()
 	await unplaced_checks(goal)
 	spoiler_checks()
+	await engaged_checks(goal)
 
 func unplaced_checks(goal: String) -> void:
 	app.body_view.confirm_body(false)
@@ -129,6 +130,23 @@ func spoiler_checks() -> void:
 	var name: String = str(app.catalogue.rooms["5"].get("name", ""))
 	check(not app.catalogue.mapped("5") and not name.is_empty() and not told.contains(name) and told.contains("not been discovered"), "travel to an undiscovered room does not name it: %s" % told)
 	policy.configure(app.catalogue, {}, false)
+
+func engaged_checks(goal: String) -> void:
+	var held: ActionFacts = app.session_controller.actions.current_facts()
+	held.pinned = ActionFacts.YES
+	var told: String = app.navigator.travel_command(goal)
+	check(not told.is_empty() and not app.navigator.route.active(), "a character held by an attacker is not walked: %s" % told)
+	held.pinned = ActionFacts.NO
+	await travel(goal)
+	var before: int = link.sent.size()
+	app.session_controller.on_remote_position(position_at(app.catalogue, app.navigator.route.rooms[0]))
+	link.feed([["Char.Vitals", {"opponent": "an orc"}]])
+	await settle()
+	check(moves_sent(before).is_empty() and app.navigator.route.stopped == Navigator.FIGHT, "a fight begun with the step ends the walk before the next move: %s" % [link.sent.slice(before)])
+	link.feed([["Char.Vitals", {"opponent": null}]])
+	await settle()
+	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
+	await settle()
 
 func cancel_checks(map_path: String) -> void:
 	var goal: String = three_away(app.catalogue, "1")

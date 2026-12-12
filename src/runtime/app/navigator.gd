@@ -79,8 +79,8 @@ func travel_command(args: String) -> String:
 		return "Not until MMapper has placed the character: #travel starts from a room MUME has confirmed."
 	if not free_travel() and not ports.sink().driving():
 		return "Another client drives this session: #travel is its to give."
-	if session_controller.actions != null and session_controller.actions.current_facts().fighting == ActionFacts.YES:
-		return "Not while fighting."
+	if session_controller != null and session_controller.engaged():
+		return "Not while fighting or held."
 	if not route.plan(map, from, id):
 		return "No known way to %s." % label
 	ports.ui.flash("Walking to %s: %s" % [label, KnownRoute.short(route.steps)])
@@ -92,6 +92,9 @@ func step_route() -> void:
 		return
 	if not free_travel() and not ports.sink().driving():
 		stop_route(OBSERVING)
+		return
+	if session_controller != null and session_controller.engaged():
+		stop_route(FIGHT)
 		return
 	var from: String = ports.body_view.body_room
 	route.stepping = true
