@@ -7165,7 +7165,7 @@
    "id": "way.end_point",
    "sees": "where a way over the ground meets a room: the point of the room's stand area on the line from the room's middle to the other room's middle, kept inside the plate's rim, so a way points at the room it leads to whatever the plate's centre is (FIX.1024: 8413 and 8416, plates centred 3 units either side of the line, ran 36 degrees off)",
    "stage": "bake (ways)",
-   "owner": "src/shared/map/height/ground_height.gd:edge_point",
+   "owner": "bake/ground/ground_ways.gd:way_end",
    "record": "data/world/ways.json.gz#ways",
    "readers": [
     "bake/ground/ground_ways.gd"
