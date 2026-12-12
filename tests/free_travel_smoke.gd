@@ -129,8 +129,8 @@ func spoiler_checks() -> void:
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(app.catalogue)
 	policy.configure(app.catalogue, {"rooms": {"mume:" + str(app.catalogue.rooms["1"]["server_id"]): {"src": "live", "last": 1}}}, true)
 	var told: String = app.navigator.travel_command("5")
-	var name: String = str(app.catalogue.rooms["5"].get("name", ""))
-	check(not app.catalogue.mapped("5") and not name.is_empty() and not told.contains(name) and told.contains("not been discovered"), "travel to an undiscovered room does not name it: %s" % told)
+	var room_name: String = str(app.catalogue.rooms["5"].get("name", ""))
+	check(not app.catalogue.mapped("5") and not room_name.is_empty() and not told.contains(room_name) and told.contains("not been discovered"), "travel to an undiscovered room does not name it: %s" % told)
 	policy.configure(app.catalogue, {}, false)
 
 func engaged_checks(goal: String) -> void:
@@ -199,7 +199,7 @@ func cancel_checks(map_path: String) -> void:
 	check(not app.navigator.route.active() and app.navigator.route.stopped == Navigator.DIED, "a death ends it")
 	await travel(goal)
 	var next: String = app.navigator.route.rooms[0]
-	app.navigator.request_room(next, true)
+	check(app.navigator.request_room(next, true), "the walk's next room is chosen by hand")
 	await settle()
 	check(not app.navigator.route.active() and app.navigator.route.stopped == Navigator.RELOCATED, "a room chosen by hand ends it, though it is the walk's next room")
 	await travel(goal)

@@ -279,7 +279,6 @@ func take_room(id: String, relocate: bool = false, received_ms: int = -1) -> boo
 	ports.ui.tell("Offline step" if walk else "Relocated to destination; previous motion cancelled.")
 	ports.ui.hud.minimap.centre_on(ports.body_view.current, ports.body_view.body_room)
 	ports.ui.refresh_present()
-	ports.ui.update_status()
 	discovery.note_visit(id, from, walk)
 	if ports.body.first_person() and DiscoveryPolicy.of(ports.map.catalogue()).enabled:
 		discovery.queue_discovery_refresh()
