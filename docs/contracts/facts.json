@@ -10741,6 +10741,26 @@
    "drawn_check": "tests/hud_track2_smoke.gd: dragging resizes the anchored square, a fresh ProfileStore restores it per character, and both drag bounds keep it clear of Menu and Stats",
    "ticket": "UX Track 2, ADR 0344",
    "state": "settled"
+  },
+  {
+   "id": "hud.rescue_offers",
+   "sees": "the two rescue buttons on the quick action bar: 'Rescue X · asked' for the room's ally whom a heard rescue call names (a group member's or a same-side player's in the room 'resc', 'rescue me', or a member's 'resc Tipp'), standing the banner's seconds, and 'Rescue X · hurt' for Save's pick (TargetBar.saving while Save shows); a click runs #rescue WORD or #rescue worst, which share the rescue's one wait for MUME's answer; nothing is sent without the click (no PK switch yet: FEAT.490)",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/rescue_offers.gd:asked",
+   "record": "data/ui/group_calls.json calls[].names",
+   "readers": [
+    "src/runtime/hud/group_calls.gd",
+    "src/runtime/app/input_controller.gd",
+    "tests/hud_keys_support.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/rescue_call_smoke.gd"
+   ],
+   "drawn_check": "tests/rescue_call_smoke.gd asking() and hurting() (the labels as the quick action bar stands them, and what a click sends)",
+   "ticket": "FEAT.483",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

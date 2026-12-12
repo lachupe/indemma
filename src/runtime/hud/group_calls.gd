@@ -1,44 +1,6 @@
 class_name GroupCalls
 extends Control
 
-# The group's calls in a fight (TODO 12.3, powwow ideas 11-12): the handful of words a group shouts at one another
-# -- FLEE, RESCUE, DISENGAGE, all east, wait, ride --, said with one key or one click, and the same words shown
-# where they are noticed when the group's leader says them.
-#
-# The calls are data (data/ui/group_calls.json, with where each word comes from in the player's own powwow files and
-# logs): an id, the label on its button, the text, the words it is heard by. One press sends one command, the file's
-# `via` with the call's text in it ("emote says : FLEE"). Nothing is ever sent without a key or a click, and nothing
-# is ever done because a call was heard.
-#
-# Saying one:
-#
-#   - a key bound to the call's own command (`emote says : FLEE`, command_of()) shows on its button (FEAT.365: no
-#     shipped key; a player's binding or alias says one);
-#   - "Calls" on the fight line (TargetBar) opens a small list over it, one button a call, with its key where it
-#     has one; a click on a call says it and closes the list, as does a second click on "Calls" or Back (Escape);
-#   - a call with a direction ("all …") says nothing at its key or click: the list opens with the six ways under it
-#     ("Which way?"), and the next direction key -- the movement keys, which then move nobody -- or a click on a
-#     way says it. It waits for that with the ways in sight until one is given or the list is closed: never a
-#     silent wait that would turn the next step into a call, or a call into a step.
-#
-# Hearing one (heard()): MUME's speech reaches the client twice, as its markup (MMapper.Xml.Element, the tags say,
-# tell, emote, yell: XmlStream.speech_heard) and as GMCP Comm.Channel.Text (MumeLink.channel_text). Both are read,
-# and the same speaker's same call inside REPEAT_SECONDS is shown once. The lines, as the player's logs have them
-# (the JSON's sources): "X tells the group 'flee e'", "X tells you 'Group: wait'", "X says 'all s'", "*X the Dwarf*
-# says 'STAND' in Westron.", and the emote-says "X (K) hallucinates:  DISENGAGE". A narrate is everyone's channel
-# and is not read. The speaker must be a member of the player's group (GroupState.member_called()). What was said
-# is a call only where it is nothing but a call: at most MOST_WORDS words, no question, every word a call's word, a
-# direction or a filler ("all", "go", "now", "me", ...) -- "wait for me" and "go on then" are talk. A direction
-# alone is "go that way"; as a single letter only from the leader.
-#
-#   - the leader's (GroupState.leader_id(): the one MMapper says the player follows, TODO 12.9, else the member
-#     carrying MUME's `leader`): the banner, over the fight band in the middle of the
-#     screen, in the warning colour: "Gandalf: FLEE east", for BANNER_SECONDS. The same in the map view and from
-#     the eyes: it is the HUD's.
-#   - another member's, and anyone's while no member is known to lead: a smaller line under it, for as long.
-#
-# No tooltips, and it takes no keys but its own.
-
 const DATA_PATH: String = "res://data/ui/group_calls.json"
 const DIRECTIONS: PackedStringArray = ["north", "east", "south", "west", "up", "down"]
 const BANNER_SECONDS: float = 4.0
@@ -90,6 +52,7 @@ var banner_until: float = -INF
 var line_until: float = -INF
 ## "speaker|call|direction" -> when it was last shown.
 var _recent: Dictionary[String, float] = {}
+var offers := RescueOffers.new()
 var _hints: String = ""
 
 func _init() -> void:
@@ -367,26 +330,30 @@ func heard(text: String, talker: String = "") -> Dictionary:
 		return {}
 	return call_heard(who, said)
 
-## The call a member said, where it is one (see heard()).
 func call_heard(who: String, said: String) -> Dictionary:
 	if group == null or not playing() or who.is_empty() or GroupState.names_you(who):
 		return {}
 	var member: int = group.member_called(RoomOccupants.match_name(who))
-	if member == 0:
-		return {}
 	var leader: int = group.leader_id()
 	var call: Dictionary = understand(said, leader != 0 and member == leader)
 	if call.is_empty():
 		return {}
-	call["who"] = GroupFrames.name_of(group.members[member])
+	if member == 0 and (not names_one(call) or not offers.ally_here(hud, who)):
+		return {}
+	call["who"] = GroupFrames.name_of(group.members[member]) if member != 0 else RoomChars.title({"name": RoomOccupants.match_name(who)})
 	call["leader"] = leader != 0 and member == leader
-	var key: String = "%s|%s|%s" % [call["who"], call["call"], call["direction"]]
+	var key: String = "%s|%s|%s|%s" % [call["who"], call["call"], call["direction"], call["named"]]
 	var at: float = now()
 	if at - float(_recent.get(key, -INF)) < REPEAT_SECONDS:
 		return call
 	_recent[key] = at
 	show_call(call)
+	if names_one(call):
+		call["offer"] = offers.asked(hud, who, str(call["named"]), BANNER_SECONDS)
 	return call
+
+func names_one(call: Dictionary) -> bool:
+	return bool(call_of(str(call.get("call", ""))).get("names", false))
 
 ## Who spoke and what they said, from a line as MUME writes it; empty where it is not such a line.
 static func split_line(text: String) -> Dictionary:
@@ -416,18 +383,14 @@ static func direction_word(word: String) -> String:
 			return direction
 	return ""
 
-## What was said, where it is a call and nothing else (see the head of the file): {"call": its id, "word": what
-## the banner says for it, "direction": the way or ""}; empty for talk. `trusted` (the leader) may call a way by
-## its letter alone.
 func understand(said: String, trusted: bool = false) -> Dictionary:
 	var plain: String = said.strip_edges()
-	# "Group: wait", as the tells that stood in for a group tell began.
 	if plain.to_lower().begins_with("group:"):
 		plain = plain.substr(6).strip_edges()
 	if plain.is_empty() or plain.ends_with("?"):
 		return {}
 	var words: PackedStringArray = []
-	for raw: String in plain.to_lower().split(" ", false):
+	for raw: String in plain.split(" ", false):
 		var word: String = raw.lstrip("!.,;:-'\"").rstrip("!.,;:-'\"")
 		if not word.is_empty():
 			words.append(word)
@@ -437,7 +400,9 @@ func understand(said: String, trusted: bool = false) -> Dictionary:
 	var shown_word: String = ""
 	var direction: String = ""
 	var lettered: bool = false
-	for word: String in words:
+	var others: PackedStringArray = []
+	for given: String in words:
+		var word: String = given.to_lower()
 		if heard_by.has(word):
 			if id.is_empty():
 				id = str(heard_by[word][0])
@@ -447,20 +412,26 @@ func understand(said: String, trusted: bool = false) -> Dictionary:
 				direction = direction_word(word)
 				lettered = word.length() == 1
 		elif not word in fillers:
+			others.append(given)
+	if not others.is_empty():
+		if id.is_empty() or others.size() > 1 or not bool(call_of(id).get("names", false)):
 			return {}
+		return {"call": id, "word": shown_word, "direction": direction, "named": others[0]}
 	if id.is_empty():
-		# A way alone is "go that way": the call that asks for one.
 		if direction.is_empty() or (lettered and words.size() == 1 and not trusted):
 			return {}
 		for call: Dictionary in calls:
 			if wants_direction(call):
-				return {"call": str(call["id"]), "word": str(call.get("heard_alone", "GO")), "direction": direction}
+				return {"call": str(call["id"]), "word": str(call.get("heard_alone", "GO")), "direction": direction, "named": ""}
 		return {}
-	return {"call": id, "word": shown_word, "direction": direction}
+	return {"call": id, "word": shown_word, "direction": direction, "named": ""}
 
-## "Gandalf: FLEE east".
 static func words_of(call: Dictionary) -> String:
-	return ("%s: %s %s" % [call["who"], call["word"], call["direction"]]).strip_edges()
+	var said: PackedStringArray = [str(call["word"])]
+	for part: String in [str(call.get("named", "")), str(call["direction"])]:
+		if not part.is_empty():
+			said.append(part)
+	return "%s: %s" % [call["who"], " ".join(said)]
 
 func show_call(call: Dictionary) -> void:
 	if bool(call["leader"]):
@@ -515,6 +486,7 @@ func _process(_delta: float) -> void:
 	FrameBudget.end(&"hud.group_calls")
 
 func process_frame_work(_delta: float) -> void:
+	offers.tick(hud)
 	if banner.visible or line.visible or now() < maxf(banner_until, line_until):
 		refresh_shown()
 	if not list.visible:

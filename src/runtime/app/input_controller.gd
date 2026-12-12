@@ -336,15 +336,10 @@ func assist() -> void:
 	if ports.ui.hud != null and ports.ui.hud.target != null and ports.session.gate.playing():
 		ports.ui.hud.target.press_assist()
 
-## #rescue [worst]: the ally picked, else the opponent's buffer (TargetBar.key_rescue()); worst: the member worst off
-## and being fought (TargetBar.press_save()).
-func rescue(worst: bool) -> void:
-	if ports.ui.hud == null or ports.ui.hud.target == null or not ports.session.gate.playing():
+func rescue(args: String) -> void:
+	if ports.ui.hud == null or not ports.session.gate.playing():
 		return
-	if worst:
-		ports.ui.hud.target.press_save()
-	else:
-		ports.ui.hud.target.key_rescue()
+	RescueOffers.command(ports.ui.hud.target, args)
 
 ## Space held and a left click at a point of the window: escape towards the room under it. Looking out
 ## of the eyes with the pointer taken there is no point to click, and the way the eyes face is meant.

@@ -141,8 +141,8 @@ func _init(explorer_ports: Contexts) -> void:
 	add("stat", "#stat: send `stat` to read OB, DB, PB and the moods again, as a click on the figures does (FEAT.409)", func(_a: String, _c: Dictionary) -> void:
 		if ports.ui.hud != null:
 			ports.ui.hud.stats.press_stat(), "Things", "Stat")
-	add("rescue", "#rescue [worst]: rescue the ally picked (worst: the member worst off)", func(args: String, _c: Dictionary) -> void:
-		input_controller.rescue(args.strip_edges() == "worst"), "Things", "Rescue")
+	add("rescue", "#rescue [worst|WORD]: rescue the ally picked (worst: the member worst off; WORD: the one MUME knows by it)", func(args: String, _c: Dictionary) -> void:
+		input_controller.rescue(args), "Things", "Rescue")
 	add("dev", "#dev editor|mobs|collector: a developer window (with Settings › Profiles & Data › Developer menu ticked)", func(args: String, _c: Dictionary) -> void:
 		var why: String = input_controller.developer_window(args)
 		if not why.is_empty():
