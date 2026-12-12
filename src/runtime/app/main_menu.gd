@@ -450,6 +450,7 @@ func build_places(menu: EdgeMenu) -> void:
 	keys.embed(settings.close)
 	settings.add_page(SettingsWindow.CLIENT, keys)
 	commands.open_keys = func() -> void: open_settings(SettingsWindow.CLIENT)
+	settings.copy_reset_asked.connect(commands.open_copy_reset)
 	settings.tab_shown.connect(func(tab: String) -> void:
 		if tab == SettingsWindow.GRAPHICS:
 			graphics.open(ports.ui.renderer_choice())

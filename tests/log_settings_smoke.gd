@@ -89,7 +89,7 @@ func gear_and_dialog() -> void:
 	check(not app.hud.frame.visible or not window.get_global_rect().intersects(hp),
 		"it stands clear of the player's frame (ADR 0235): %s vs %s" % [window.get_global_rect(), hp])
 	for wanted: String in ["text_size", "log_ground", "reader_alpha", "scrollback", "always_times", "split_share", "auto",
-			"auto:" + AutoCommands.SOURCE_COLLECTOR, "echo_in_log", "reload", "folder", "descriptions"]:
+			"auto:" + AutoCommands.SOURCE_COLLECTOR, "echo_in_log", "reload", "descriptions"]:
 		check(dialog.controls.has(wanted), "a row for %s" % wanted)
 	# FEAT.432: Gags and Highlights one section, its heading with their counts, the rules files' buttons in it.
 	var headings: PackedStringArray = []

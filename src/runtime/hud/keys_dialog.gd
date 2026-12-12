@@ -247,13 +247,13 @@ func detail_column() -> VBoxContainer:
 func footer() -> HBoxContainer:
 	var files: Array[Button] = []
 	var reset: Array[Button] = []
-	for entry: Array in [["Open the folder", "folder"], ["Import", "import"], ["Export", "export"], ["Reload", "reload"],
+	for entry: Array in [["Export", "export"], ["Reload", "reload"],
 			["Reset all keys to shipped", "reset"]]:
 		var what: String = entry[1]
 		var button: Button = HudStyle.window_button(null, entry[0], &"danger" if what == "reset" else &"", func() -> void:
 			asked.emit(what)
 			refresh())
-		button.name = "Rules" + what.capitalize()
+		button.name = "Rules" + what.to_pascal_case()
 		(reset if what == "reset" else files).append(button)
 	var made: HBoxContainer = HudStyle.window_foot(files, reset)
 	var words: Label = HudStyle.text("Rules files:", HudStyle.SMALL_SIZE, &"text_dim")

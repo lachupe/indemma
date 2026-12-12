@@ -36,6 +36,7 @@ var tellers: PackedStringArray = []
 ## HeldKeys.Hold.on_end()); null for anything else (a typed line, a click, a menu entry).
 var holding: HeldKeys.Hold = null
 var dialog: KeysDialog = null
+var copy_reset: CharCopyResetDialog = null
 ## Opens the editor where it stands: the Settings window's Keys and aliases tab (MainMenu.build_places()).
 var open_keys: Callable
 ## The rules' folder: Godot's user folder, a test's, or a script run's scratch one (ScriptRun, FIX.697).
@@ -1100,14 +1101,32 @@ func open_slot(number: int) -> void:
 	open_dialog()
 	page.show_slot(number)
 
-## The window's footer: the folder, Import, Export, Reload, and the Locked fallback's reset.
 func on_dialog_asked(what: String) -> void:
 	match what:
-		"folder": open_folder()
-		"import": import_file("")
+		"copy_reset": open_copy_reset()
 		"export": export_file("")
 		"reload": reload(true)
 		"reset": reset_bindings()
+
+func open_copy_reset() -> void:
+	if copy_reset == null:
+		copy_reset = CharCopyResetDialog.new()
+		ports.ui.hud.add_popup(copy_reset)
+		DialogStack.join(copy_reset, copy_reset.close)
+		copy_reset.chosen.connect(restart_character)
+	copy_reset.open(engine.character.character, CharConfigCopy.characters(root), ConfigTree.template_classes())
+
+func restart_character(class_id: String, from_character: String) -> void:
+	var played: String = engine.character.character
+	var written: PackedStringArray = CharConfigCopy.restart(root, played, class_id, from_character)
+	if written.is_empty():
+		copy_reset.done("Nothing changed: %s's rules cannot be written here." % played.capitalize())
+		return
+	reload(true)
+	if dialog != null:
+		dialog.refresh()
+	var kept: String = CharConfigCopy.backup_path(ConfigTree.character_path(root, played)).get_file()
+	copy_reset.done(("Done; the rules before are kept in %s." % kept) if written.size() > 1 else "Done.")
 
 func reset_bindings() -> void:
 	engine.core.bindings.clear()

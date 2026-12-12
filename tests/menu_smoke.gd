@@ -14,7 +14,7 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/menu_smoke.gd
 
 ## The player's tree, as MenuRegistry.tree() gives it.
-const DISCOVERY: String = "Settings › Discovery › "
+const DISCOVERY: String = "Settings › Gameplay & Discovery › "
 static var player_tree: PackedStringArray = [
 	"Game › Settings…",
 	"Game › Keys and mouse…",
@@ -106,16 +106,16 @@ static var player_tree: PackedStringArray = [
 	"Settings › Interface & HUD › Labels in third person: Walking letters at the exits › Large",
 	"Settings › Log & Transcript › Room descriptions in the transcript",
 	"Settings › Log & Transcript › Automatic commands in the Log",
-	"Settings › Gameplay & Discovery › Discovery mode",
-	"Settings › Gameplay & Discovery › Show deathtraps anyway",
-	"Settings › Gameplay & Discovery › Minimap › Off",
-	"Settings › Gameplay & Discovery › Minimap › Discovered rooms",
-	"Settings › Gameplay & Discovery › Minimap › Everything",
-	"Settings › Gameplay & Discovery › Secrets in room info early",
-	"Settings › Gameplay & Discovery › Door names in commands › Found doors (hints)",
-	"Settings › Gameplay & Discovery › Door names in commands › Never: exit (no hints)",
-	"Settings › Gameplay & Discovery › Exit signs before learning",
-	"Settings › Gameplay & Discovery › Signs at rooms no portal reaches",
+	DISCOVERY + "Discovery mode",
+	DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.DEATHTRAPS],
+	DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.MINIMAP] + " › " + DiscoveryOptions.MINIMAP_NAMES[0],
+	DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.MINIMAP] + " › " + DiscoveryOptions.MINIMAP_NAMES[1],
+	DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.MINIMAP] + " › " + DiscoveryOptions.MINIMAP_NAMES[2],
+	DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.SECRETS_EARLY],
+	DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.DOOR_NAMES] + " › " + DiscoveryOptions.DOOR_NAMES_NAMES[0],
+	DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.DOOR_NAMES] + " › " + DiscoveryOptions.DOOR_NAMES_NAMES[1],
+	DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.SIGNS_EARLY],
+	DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.PORTAL_SIGNS],
 	"Settings › Gameplay & Discovery › Lightning flashes › Flashes",
 	"Settings › Gameplay & Discovery › Lightning flashes › Soft flashes",
 	"Settings › Gameplay & Discovery › Lightning flashes › No flashes",
@@ -309,7 +309,7 @@ static var moves: Array = [
 	# FEAT.386 (ADR 0165): off the menu, a command (and the --map= launch argument).
 	["Map › Load map XML…", "#loadmap"],
 	# FEAT.9: the hidden doors' switch, inverted, is Discovery's option now.
-	["Map › In Discovery mode: hidden doors only once found", "Settings › Gameplay & Discovery › Secrets in room info early"],
+	["Map › In Discovery mode: hidden doors only once found", DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.SECRETS_EARLY]],
 	["Map › ", "Minimap › Map › "],
 	["Help › Keys and mouse…", "Game › Keys and mouse…"],
 ]
@@ -789,9 +789,11 @@ func help_checks(registry: MenuRegistry, _keys: InputBindings) -> void:
 		and page.foot.help.text.contains("right drag orbits") and page.foot.help.text.contains("ghost"),
 		"its Bindings tab shows the list, and at its foot the mouse, Escape and ghost help")
 	check(page.foot.grid.get_child_count() == InputBindings.NATIVE.size() * 2, "and the fixed inputs, each with what it does")
-	for what: String in ["Folder", "Import", "Export", "Reload"]:
+	for what: String in ["Export", "Reload"]:
 		var button: Button = page.find_child("Rules" + what, true, false) as Button
 		check(button != null and button.is_visible_in_tree(), "the footer's rules files: %s" % what)
+	var copy_reset: Button = settings.find_child("CopyReset", true, false) as Button
+	check(copy_reset != null and copy_reset.is_visible_in_tree(), "the Settings head opens Copy / Reset Char…")
 	page.tabs.current_tab = KeysDialog.TABS.find("aliases")
 	await settle(1)
 	check(page.list.is_visible_in_tree() and not page.foot.visible, "Aliases shows its list, no foot")

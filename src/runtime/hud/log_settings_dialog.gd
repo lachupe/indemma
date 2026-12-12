@@ -36,8 +36,6 @@ var engine: Callable
 ## () -> void: the rules files read again (CommandRunner.reload()).
 var reload_rules: Callable
 var highlights: HighlightList
-## (folder: String) -> void: shows a folder; the system's file manager unless a test sets another.
-var show_folder: Callable = func(folder: String) -> void: OS.shell_open(ProjectSettings.globalize_path(folder))
 ## () -> Rect2: the area the dialog fills on screen (the HUD's free area beside the room info panel); unset, the whole
 ## viewport.
 var region: Callable
@@ -170,8 +168,6 @@ func fill_log() -> void:
 		var buttons := HBoxContainer.new()
 		buttons.add_theme_constant_override("separation", HudStyle.GAP)
 		buttons.add_child(button("reload", "Reload rules", reload))
-		buttons.add_child(button("folder", "Open rules folder", func() -> void:
-			show_folder.call(highlights.folder if highlights != null else InputProfile.ROOT)))
 		column.add_child(buttons)
 
 func fill_transcript() -> void:

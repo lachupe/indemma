@@ -2,6 +2,7 @@ class_name SettingsWindow
 extends PanelContainer
 
 signal tab_shown(tab: String)
+signal copy_reset_asked
 
 const PATH: String = "Settings"
 const INTERFACE: String = "Interface & HUD"
@@ -47,6 +48,7 @@ var region: Callable
 var title := HudStyle.label("Settings", HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
 var head_actions := HBoxContainer.new()
+var copy_reset_button: Button = HudStyle.window_button(null, "Copy / Reset Char…")
 var tabs := TabContainer.new()
 var rail_frame := PanelContainer.new()
 var rail := VBoxContainer.new()
@@ -75,6 +77,9 @@ func _init() -> void:
 	close_button.name = "Close"
 	head_actions.name = "HeadActions"
 	head_actions.add_theme_constant_override("separation", HudStyle.GAP)
+	copy_reset_button.name = "CopyReset"
+	copy_reset_button.pressed.connect(func() -> void: copy_reset_asked.emit())
+	head_actions.add_child(copy_reset_button)
 	frame.add_child(HudStyle.window_head(title, close, [head_actions], close_button))
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
