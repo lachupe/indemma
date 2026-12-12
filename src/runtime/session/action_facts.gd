@@ -707,3 +707,6 @@ func copy() -> ActionFacts:
 	made.items = items.duplicate(true)
 	made.doors = doors.duplicate(true)
 	return made
+
+func engaged() -> bool:
+	return fighting == YES or pinned == YES

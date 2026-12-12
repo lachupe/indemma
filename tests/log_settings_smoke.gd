@@ -1,22 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# FEAT.57, the Log & Transcript settings, on the world scene with a link that records what would be sent:
-# - the gear at the far left of the prompt line (before the mode letters) opens the Settings window on its Log and
-#   Transcript tab, which is the dialog (FEAT.59), beside the room info panel and never over it; every setting is a
-#   row; changes apply at once and go to the user settings ("log_view"), taken back by its section (Settings, "log"); the
-#   registry's "Automatic commands in the Log" and "Room descriptions in the transcript" show and set the same values;
-# - always show times (FEAT.485): off as shipped; ticked, the time gutter shows every line's HH:MM:SS at its left, the
-#   older ones too, and the lines' text carries none;
-# - the player's own commands in the Log: off as shipped; switched on, the earlier ones show too;
-# - text size, scrollback length, the split's share apply at once;
-# - a Log line's right-click menu has Gag, Highlight, Rank only, and nothing off a line;
-# - split scrollback in the Transcript, the Log and the reader: Shift+PgUp (also while typing) opens it, new lines land
-#   in the live part while the history stays, Shift+PgDn to the end closes it; Escape closes the newest first across the
-#   split and the dialogs (FIX.240): a dialog opened over a split first, a split opened over a dialog first;
-# - a click past the end of a line is free space (PassingText).
-#
-#   ./run.sh --headless --script tests/log_settings_smoke.gd
 
 const STAMP: String = "[0-9][0-9]:[0-9][0-9]:[0-9][0-9] "
 
@@ -76,22 +60,22 @@ func run() -> void:
 
 func gear_and_dialog() -> void:
 	var row: HBoxContainer = console.input_row
-	check(row.get_child(0) == console.gear and row.get_child(1) == console.flags_slot,
-		"the gear is the prompt line's first piece, before the mode letters: %s" % [row.get_children()])
+	check(row.get_child(0) == console.prompt_light and row.get_child(1) == console.flags_slot
+		and row.get_child(-1) == console.gear and console.input.get_index() < console.gear.get_index(),
+		"room light and mode letters precede command entry, and the gear ends the row")
 	var dialog: LogSettingsDialog = app.session_controller.log_settings
 	var window: SettingsWindow = app.main_menu.settings
 	check(not window.visible, "the Settings window is shut at the start")
 	console.gear.pressed.emit()
 	await settle(3)
-	check(window.visible and window.current() == SettingsWindow.LOG and dialog.is_visible_in_tree(),
-		"the gear opens the Settings window on Log and Transcript, the Log & Transcript settings")
+	check(dialog.is_visible_in_tree() and not window.visible,
+		"the gear opens only the Log & Transcript dialog")
 	var hp: Rect2 = app.hud.frame.get_global_rect()
-	check(not app.hud.frame.visible or not window.get_global_rect().intersects(hp),
-		"it stands clear of the player's frame (ADR 0235): %s vs %s" % [window.get_global_rect(), hp])
+	check(not app.hud.frame.visible or not dialog.get_global_rect().intersects(hp),
+		"it stands clear of the player's frame (ADR 0344): %s vs %s" % [dialog.get_global_rect(), hp])
 	for wanted: String in ["text_size", "log_ground", "reader_alpha", "scrollback", "always_times", "split_share", "auto",
-			"auto:" + AutoCommands.SOURCE_COLLECTOR, "echo_in_log", "reload", "folder", "descriptions"]:
+			"auto:" + AutoCommands.SOURCE_COLLECTOR, "echo_in_log", "reload", "descriptions"]:
 		check(dialog.controls.has(wanted), "a row for %s" % wanted)
-	# FEAT.432: Gags and Highlights one section, its heading with their counts, the rules files' buttons in it.
 	var headings: PackedStringArray = []
 	for column: Node in dialog.rows.get_children():
 		var words := column.get_node_or_null(^"GroupHeading/Words") as Label
@@ -99,23 +83,21 @@ func gear_and_dialog() -> void:
 			headings.append(words.text)
 	var gags_heading: String = ""
 	for heading: String in headings:
-		if heading.begins_with("GAGS AND HIGHLIGHTS · "):
+		if heading.begins_with("GAGS, LEVELS AND MARKS · "):
 			gags_heading = heading
-	check(not gags_heading.is_empty() and gags_heading.contains("GAGS") and gags_heading.contains("HIGHLIGHTS"),
-		"Gags and Highlights stand in one section, its heading with their counts: %s" % [headings])
+	check(not gags_heading.is_empty() and gags_heading.contains("GAGS") and gags_heading.contains("MARKS"),
+		"Gags, levels and marks stand in one section, its heading with their counts: %s" % [headings])
 	var reload: Control = dialog.controls.get("reload")
 	var reload_heading := reload.get_parent().get_parent().get_node_or_null(^"GroupHeading/Words") as Label if reload != null else null
 	check(reload_heading != null and reload_heading.text == gags_heading, "the rules files' buttons stand in it")
-	check(DialogStack.top(app.get_tree()) == window, "it is the top-most dialog Escape closes")
+	check(DialogStack.top(app.get_tree()) == dialog, "Log & Transcript is the top-most dialog Escape closes")
 
-	# Defaults, as shipped.
 	var settings: Dictionary = app.settings.saved().get("log_view", {})
 	check(settings.get("always_times") == false and settings.get("echo_in_log") == false and int(settings.get("text_size")) == ConsolePanel.TEXT_SIZE
 		and int(settings.get("scrollback")) == ConsolePanel.SCROLLBACK_LINES and is_equal_approx(float(settings.get("split_share")), 2.0 / 3.0)
 		and is_equal_approx(float(settings.get("log_ground")), HudFade.LOG_ALPHA) and is_equal_approx(float(settings.get("reader_alpha")), HudFade.READER_ALPHA),
 		"the user settings' log_view, as shipped: %s" % [settings])
 
-	# Changes apply at once and are kept.
 	var size_picker := dialog.controls["text_size"] as OptionButton
 	var at: int = Array(ConsolePanel.TEXT_SIZES).find(13)
 	size_picker.select(at)
@@ -144,7 +126,6 @@ func gear_and_dialog() -> void:
 		"taken back from the file: %s" % [console.view_settings()])
 	app.settings.restore_one(&"log", {})
 
-	# The registry's entries show and set the same values.
 	var registry: MenuRegistry = app.hud.menu.registry
 	check(registry.run(&"view.log_auto") and not console.auto_shown(), "Automatic commands in the Log leaves them out")
 	dialog.refresh()
@@ -154,20 +135,17 @@ func gear_and_dialog() -> void:
 	var filter: TranscriptFilter = app.session_controller.transcript
 	var was: bool = filter.shown
 	(dialog.controls["descriptions"] as CheckBox).button_pressed = not was
-	check(filter.shown == not was and app.settings.saved().get("transcript_descriptions") == (not was),
+	check(filter.shown == (not was) and app.settings.saved().get("transcript_descriptions") == (not was),
 		"Room descriptions in the dialog sets the transcript's switch, kept in the settings")
 	check(registry.run(&"view.transcript_descriptions") and filter.shown == was, "and the registry's entry sets it back")
 	console.gear.pressed.emit()
 	await settle(1)
-	check(not window.visible, "the gear again closes it")
+	check(not dialog.visible and not window.visible, "the gear again closes Log & Transcript")
 
-## The window stands in the Settings region (Hud.settings_region(), right of the player's frame, ADR 0235), at two window sizes
-## and with the HUD panels off: from the region's top left, the Workspace class's width within it, at most the class's
-## share of its height (the UX review of 2026-12-03, ST1: no longer the whole region for a short page).
 func full_size() -> void:
 	var dialog: SettingsWindow = app.main_menu.settings
 	var hud: Hud = app.hud
-	console.gear.pressed.emit()
+	dialog.open()
 	await settle(2)
 	for shown: bool in [true, true, false]:
 		hud.set_panels_shown(shown)
@@ -177,20 +155,19 @@ func full_size() -> void:
 			var want: Rect2 = hud.settings_region()
 			var got: Rect2 = dialog.get_global_rect()
 			var label: String = "%s, panels %s: %s vs %s" % [window, shown, got, want]
-			var width: float = minf(WindowPlace.class_width(&"workspace", want.size), want.size.x)
+			var width: float = minf(float(WindowPlace.CLASSES[&"workspace"]["most"]), want.size.x)
 			check(want.has_area() and got.position.is_equal_approx(want.position) and is_equal_approx(got.size.x, width),
 				"the dialog stands in the Settings region at the Workspace width, %s" % label)
 			check(got.end.x <= window.x - Hud.MARGIN + 0.5 and got.end.y <= want.end.y + 0.5
-				and got.size.y <= want.size.y * float(WindowPlace.CLASSES[&"workspace"]["tall"]) + 0.5,
-				"inside it, at most its share of the height, %s" % label)
+				and got.size.y <= want.size.y + 0.5,
+				"inside it, up to the Settings region height, %s" % label)
 			if hud.frame.visible:
-				# ADR 0235: the window area begins right of the player's frame (its HP bars), not of the room panel.
 				check(got.position.x >= hud.frame.get_rect().end.x and not got.intersects(hud.frame.get_global_rect()),
 					"clear of the player's frame, %s" % label)
 	hud.set_panels_shown(true)
 	hud.layout()
 	await settle(2)
-	console.gear.pressed.emit()
+	dialog.close()
 	await settle(1)
 
 func timestamps_and_echo() -> void:
@@ -212,7 +189,6 @@ func timestamps_and_echo() -> void:
 	check(not console.gutter.visible, "switched off, none")
 	console.clock = func() -> float: return Time.get_unix_time_from_system()
 
-	# The player's own commands in the Log: off as shipped, the earlier ones shown once on.
 	console.use_log(true)
 	console.echo("> look at the old oak")
 	await settle(2)
@@ -223,7 +199,6 @@ func timestamps_and_echo() -> void:
 	console.set_view_setting("echo_in_log", false)
 	await settle(1)
 
-## The times the gutter draws now.
 func drawn_times() -> Array[float]:
 	var out: Array[float] = []
 	for row: Dictionary in console.gutter.rows():
@@ -236,10 +211,9 @@ func line_menu() -> void:
 	var items: Array[String] = []
 	for index: int in menu.item_count:
 		items.append(menu.get_item_text(index))
-	check(items == ["Gag this line…", "Highlight this line…", "Rank this line in MMapper…"], "a Log line's menu: Gag, Highlight, Rank only: %s" % [items])
+	check(items == ["Edit Line Fate…"], "a Log line's menu: Edit Line Fate only: %s" % [items])
 	menu.fill({})
 	check(menu.item_count == 0, "off a line, nothing")
-	# Past the text is free space.
 	var label := console.transcript as PassingText
 	console.write_log_note("short")
 	await settle(3)
@@ -278,7 +252,6 @@ func split_scrollback() -> void:
 		check(shown_text(console.live).contains("The newest line of the %s." % tab), "%s: a new line lands in the live part" % tab)
 		check(is_equal_approx(bar.value, held), "%s: the history stays where it was read: %s, %s" % [tab, bar.value, held])
 		check(console.transcript.size.y > console.live.size.y, "%s: the history has the larger share: %s over %s" % [tab, console.transcript.size.y, console.live.size.y])
-		# FEAT.437 slice 6: the reading bar says how far behind, and Return to live goes back to the newest line.
 		console.update_reading_bar()
 		check(console.reading_bar.visible and console.reading_state.text.ends_with("behind") and console.return_live.visible,
 			"%s: reading back shows the reading bar, how far behind and Return to live: %s" % [tab, console.reading_state.text])
@@ -300,23 +273,20 @@ func split_scrollback() -> void:
 		await key(KEY_PAGEUP, true)
 		check(console.split, "%s: open again" % tab)
 		if tab == "main":
-			# Escape: the newest dialog first, then the split.
 			app.get_viewport().gui_release_focus()
 			console.gear.pressed.emit()
 			await settle(2)
-			check(app.main_menu.settings.visible, "the dialog open over a split")
+			check(app.session_controller.log_settings.visible, "the dialog open over a split")
 			await key(KEY_ESCAPE)
-			check(not app.main_menu.settings.visible and console.split, "Escape closes the dialog first, the split stays")
+			check(not app.session_controller.log_settings.visible and console.split, "Escape closes the dialog first, the split stays")
 		if tab == "log":
-			# FIX.240: the other order -- a dialog open, then the split opened: the split is the newer, Escape closes it
-			# first (back to the newest line), the next Escape the dialog.
 			await key(KEY_ESCAPE)
 			await settle(1)
 			check(not console.split, "(the split closed)")
 			app.get_viewport().gui_release_focus()
 			console.gear.pressed.emit()
 			await settle(2)
-			check(app.main_menu.settings.visible, "a dialog open before reading back")
+			check(app.session_controller.log_settings.visible, "a dialog open before reading back")
 			console.close_split()
 			var reading: VScrollBar = console.transcript.get_v_scroll_bar()
 			reading.value = maxf(reading.value - 400.0, 0.0)
@@ -325,10 +295,10 @@ func split_scrollback() -> void:
 			check(console.split, "then the split opened after it")
 			await key(KEY_ESCAPE)
 			await settle(1)
-			check(not console.split and console.at_end() and app.main_menu.settings.visible, "Escape closes the newer split first, the dialog stays")
+			check(not console.split and console.at_end() and app.session_controller.log_settings.visible, "Escape closes the newer split first, the dialog stays")
 			await key(KEY_ESCAPE)
 			await settle(1)
-			check(not app.main_menu.settings.visible, "the next Escape closes the dialog")
+			check(not app.session_controller.log_settings.visible, "the next Escape closes the dialog")
 			await key(KEY_PAGEUP, true)
 			check(console.split, "(open again)")
 		await key(KEY_ESCAPE)

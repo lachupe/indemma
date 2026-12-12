@@ -1,16 +1,8 @@
 extends RefCounted
 
-# What a key does in a HUD with no world scene (FEAT.365): the key goes through the resolver (hud.bindings) and the
-# command it answers is done by the very part the click reaches, as InputController does for a bound command
-# (`#assist`, `#rescue`, `#target ...`, `#slot N`, `kill $target`, `flee`, `order $follower ...`). The key to command
-# half is tests/client_bindings_smoke.gd's; this is for the tests of what the buttons and bars then do.
-
-## The command bound to a chord in play, "" for none.
 static func command_of(hud: Hud, chord: String) -> String:
 	return hud.bindings.command_for(InputBindings.PLAY, InputBindings.parse_chord(chord).event())
 
-## The chord pressed: its command done, unless a window shades the world or the key would type into a line being
-## typed (InputController.may_press()). False for a key bound to nothing, or to a command this HUD alone cannot do.
 static func press(hud: Hud, chord: String) -> bool:
 	if not may_press(hud, InputBindings.parse_chord(chord).event()):
 		return false
@@ -29,10 +21,6 @@ static func dispatch(hud: Hud, command: String) -> bool:
 			return false
 		"#assist":
 			bar.press_assist()
-		"#rescue":
-			bar.key_rescue()
-		"#rescue worst":
-			bar.press_save()
 		"#target next":
 			targets.cycle()
 		"#target prev":
@@ -52,6 +40,9 @@ static func dispatch(hud: Hud, command: String) -> bool:
 		"flee":
 			bar.press_flee()
 		_:
+			if line == "#rescue" or line.begins_with("#rescue "):
+				RescueOffers.command(bar, line.substr(7))
+				return true
 			if line.begins_with("#slot "):
 				return hud.fight_keys().press_slot(int(line.substr(6)))
 			for order: Dictionary in OrderBar.ORDERS:

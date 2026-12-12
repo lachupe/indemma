@@ -86,6 +86,19 @@ func pass_time(seconds: float) -> void:
 	look()
 
 ## A press: a click on a button. Only here may anything be sent.
+func act(action: Callable) -> Array[String]:
+	sent.clear()
+	pressing = true
+	presses += 1
+	action.call()
+	pressing = false
+	look()
+	return sent.duplicate()
+
+func arm_assist() -> void:
+	panel.arm_action("assist")
+	look()
+
 func click(button: Button) -> Array[String]:
 	sent.clear()
 	pressing = true
@@ -268,7 +281,7 @@ func the_endings() -> void:
 	click(panel.alt_rings[0])
 	say("Room.Chars.Update", {"id": 21, "fighting": 8})
 	check(panel.large_text() == "Assist Gandalf — NOW", "lit again")
-	check(click(bar.assist) == ["assist gandalf"] and model.armed().is_empty() and events.back() == "assist|gandalf:sent",
+	check(act(bar.press_assist) == ["assist gandalf"] and model.armed().is_empty() and events.back() == "assist|gandalf:sent",
 		"sent by the fight line's own Assist: armed no more")
 	bar.pending.clear()
 	calm_room()
@@ -390,13 +403,13 @@ func the_other_ways_to_arm() -> void:
 	check(click(panel.large_ring).is_empty() and armed_keys() == ["assist|gandalf"], "the ring at the large button arms the first alternative that is not yet possible")
 	check(not panel.large_ring.visible, "and with nothing left to arm the ring is gone")
 	panel.cancel("assist|gandalf")
-	right_click(bar.assist)
+	arm_assist()
 	check(armed_keys() == ["assist|gandalf"] and all_sent.size() <= presses, "a right click on the band's Assist, not possible now, arms it")
 	check(not panel.arm_action("assist") and notice.shown_text().ends_with(ActionModel.ARMED_ALREADY), "not twice: '%s'" % notice.shown_text())
 	panel.cancel("assist|gandalf")
 	# Possible now: there is nothing to arm.
 	say("Room.Chars.Update", {"id": 21, "fighting": 8})
-	right_click(bar.assist)
+	arm_assist()
 	check(model.armed().is_empty() and panel.large_text() == "Assist Gandalf", "an action that is possible now is not armed: it is on the large button")
 	calm_room()
 

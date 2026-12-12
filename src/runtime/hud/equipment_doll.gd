@@ -1,34 +1,6 @@
 class_name EquipmentDoll
 extends Control
 
-# The Equipment doll (CONTEXT.md "Equipment"; FEAT.25 decisions 2, 3, 7, 10, 11): one character's equipment, their
-# figure slightly turned with each worn item in a large slot at its place on the body. The inventory window shows
-# the player's own, which takes drags and actions; the same module shows an examined player's or mob's equipment
-# view only (FEAT.33), where nothing is dragged.
-#
-# The figure is the character's own 3D body (set_body()), in a small stage of its own, darkened behind the slots and
-# turned 25 degrees to the left, at one height for every race (troll to hobbit), so that the slots stand at the same body
-# parts whatever the race. It wears what the world body wears (8.12): the weapon, the shield and what else is held,
-# through RoomOccupantsBodies.player_gear().
-#
-# The two Hands are the character's right and left, marked R and L. A wielded weapon, a held thing and a light each
-# take a Hand; there are no other "held" or "light" cells. A two-handed wield fills both, the second drawn fainter as
-# the same weapon; a shield goes on the left Hand; a buckler is worn at the shoulder and takes no Hand. Shield and
-# buckler are told apart by MUME's label ("worn on forearm"), the name and what players wrote down of the item
-# (is_buckler()). While a weapon known to allow both modes is dragged, a target spanning both Hands is offered
-# (offer_both_hands()): a drop there is `wield X 2`, a drop on one Hand `wield X`.
-#
-# The largest slots are the Hands, the body armour, the helmet, the vambraces and the greaves; the rest are smaller
-# (decision 11). A thin condition bar is drawn only where MUME gave the condition, an empty slot shows a faint outline
-# of what goes there, and there are no rarity colours.
-#
-# The layout after the user's look (2026-10-16): the helm, the breastplate, the belt, the greaves and the boots stand in
-# one column down the middle, the helm the largest of them and the highest item; the cloak and the buckler level with
-# each other; the quiver on the left and the backpack at the same height on the right (decision 6, chosen by
-# looking); the Hands twice as tall as they are wide, a weapon in one drawn upright to fill it (upright_angle()).
-#
-# The doll's cells are ItemSlots; whoever is `owner_window` answers their drags and cards (the inventory window), or,
-# view only, this doll itself, which takes no drop.
 
 const CarriedLight = preload("res://src/runtime/bodies/carried_light.gd")
 const ItemSlot = preload("res://src/runtime/hud/item_slot.gd")
@@ -169,12 +141,12 @@ func _can_drop_data(_at_position: Vector2, data: Variant) -> bool:
 	if not data is Dictionary:
 		return false
 	var found: Control = figure_cell(data)
-	return found != null and bool(owner_window.call(&"can_drop", found, data))
+	return found != null and bool(owner_window.call(&"can_transfer", data, found.target()))
 
 func _drop_data(_at_position: Vector2, data: Variant) -> void:
 	var found: Control = figure_cell(data) if data is Dictionary else null
 	if found != null:
-		owner_window.call(&"drop", found, data)
+		owner_window.call(&"transfer", data, found.target())
 
 # -- The figure -------------------------------------------------------------------------------------
 
@@ -235,7 +207,7 @@ func add_cell(slot: String, place: int, side: float, outline: String) -> Control
 	cell.slot = slot
 	cell.place = place
 	cell.caption = ""
-	cell.condition_bar = true
+	cell.condition_dot = true
 	cell.clip_contents = slot == "hand"
 	cell.name = "Slot_%s_%d" % [slot, place]
 	cell.set_meta(&"side", side)

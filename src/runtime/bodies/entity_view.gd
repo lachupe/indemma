@@ -52,6 +52,7 @@ const HIDDEN_MESHES: Dictionary = {"Medieval_Woman": ["Sword"]}
 ## kind (Spider_Walk, Rat_Idle); bind_clips() also offers each such clip without its prefix.
 const POSE_CLIPS: Array[Array] = [
 	["idle", "idle", "idle_a", "idle_b", "stand", "standing", "flying_idle"],
+	["idle_torch", "idle_torch"],
 	["walk", "walk", "walking", "walk_a", "run", "running", "fast_flying"],
 	# An ordinary step from room to room. Four legs gallop.
 	["jog", "jog_fwd", "gallop", "run", "running", "fast_flying", "walk", "walking"],
@@ -408,6 +409,7 @@ const POSES: Dictionary[String, String] = {
 const RISING_WORDS: PackedStringArray = ["standing", "fighting", "resting", "sleeping", "riding",
 	"stunned", "incapacitated", "dying", "mortally wounded", "dead", "down"]
 
+const CarriedLight = preload("res://src/runtime/bodies/carried_light.gd")
 const BodyLife = preload("res://src/runtime/bodies/body_life.gd")
 const SaddleLock = preload("res://src/runtime/bodies/saddle_lock.gd")
 ## What a rider does from the saddle (FIX.16.1, the user, 2026-09-29): swings, hits taken, parries,
@@ -698,7 +700,7 @@ func rebody(appearance: Dictionary, title: String) -> void:
 	# Props a caller hung on the old body, rather than the appearance, go on the new one too.
 	for entry: Dictionary in was_worn:
 		if TypedRead.flag(TypedRead.dict(entry, "params"), "carried") or not _worn.any(func(on: Dictionary) -> bool: return str(on.get("kind", "")) == str(entry.get("kind", ""))):
-			attach_accessory(str(entry.get("kind", "")), TypedRead.dict(entry, "params"))
+			hang_accessory(str(entry.get("kind", "")), TypedRead.dict(entry, "params"))
 	# And what it holds: weapons.
 	weapons.hang_weapons()
 	if was_spirit:
@@ -1114,17 +1116,31 @@ func set_seat(on: bool) -> void:
 ## as fractions of the figure's height. Returns the prop, or null where the body has no bone for it.
 ## Props are kept through rebody().
 func attach_accessory(kind: String, params: Dictionary = {}) -> Node3D:
+	var prop: Node3D = hang_accessory(kind, params)
+	if prop != null and kind == "light":
+		replay_pose()
+	return prop
+
+func hang_accessory(kind: String, params: Dictionary = {}) -> Node3D:
 	if kind.is_empty() or skeleton == null:
 		return null
 	var prop: Node3D = BodyProps.attach(self, skeleton, kind, params, _height, func() -> bool:
-		return actions.acting.is_empty() and target() == "idle" and not moving())
+		return actions.acting.is_empty() and target() == "idle" and not moving() and (animator == null or animator.current_animation_position >= BLEND_SECONDS))
 	if prop != null:
 		_worn.append({"kind": kind, "params": params})
 	return prop
 
+func holds_torch_up() -> bool:
+	return _worn.any(CarriedLight.torch_in_hand)
+
+func replay_pose() -> void:
+	if actions.acting.is_empty() and not moving():
+		actions.resume()
+
 ## Puts the light the character carries in its hand or on its belt (`look` from CarriedLight.of(): kind and params), in
 ## place of the one it carried, or none for {}. Kept through rebody() as any prop.
 func set_carried_light(look: Dictionary) -> void:
+	var was_up: bool = holds_torch_up()
 	_worn.assign(_worn.filter(func(on: Dictionary) -> bool: return not TypedRead.flag(TypedRead.dict(on, "params"), "carried")))
 	var old: Node = skeleton.get_node_or_null(BodyProps.CARRIED_MOUNT) if skeleton != null else null
 	if old != null:
@@ -1137,7 +1153,9 @@ func set_carried_light(look: Dictionary) -> void:
 		skeleton.remove_child(old)
 		old.queue_free()
 	if not look.is_empty():
-		attach_accessory(str(look.get("kind", "")), TypedRead.dict(look, "params").merged({"carried": true}))
+		hang_accessory(str(look.get("kind", "")), TypedRead.dict(look, "params").merged({"carried": true}))
+	if holds_torch_up() != was_up:
+		replay_pose()
 
 # -- Weapons ---------------------------------------------------------------------------
 #

@@ -826,6 +826,9 @@ func setup_ui() -> void:
 	hud.menu.registry.developer_changed.connect(hud.info.set_developer)
 	hud.info.dossier_source = func() -> Dictionary: return RoomDossier.build(dossier_sources(), body_view.current)
 	session_controller.friends.changed.connect(refresh_present)
+	session_controller.friends.changed.connect(func() -> void:
+		hud.palette.set_side(session_controller.friends.side))
+	hud.palette.set_side(session_controller.friends.side)
 	group.member_joined.connect(func(_id: int, _member: Dictionary) -> void: refresh_present())
 	group.member_left.connect(func(_id: int, _member: Dictionary) -> void: refresh_present())
 	group.group_reset.connect(refresh_present)

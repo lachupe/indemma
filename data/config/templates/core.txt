@@ -140,7 +140,7 @@
 # --- Reactions: what the game tells you when MUME says a line
 # Each action waits for one line of MUME's and shows a short notice beside your frame (a banner over the fight for
 # the worst). Spells and ills that come and go are not here: the game shows those itself, and so the bash and the
-# poisons (the starter highlights). `#action -failedrescue` switches one off, `#action +failedrescue` on again.
+# poisons (the marks below). `#action -failedrescue` switches one off, `#action +failedrescue` on again.
 # Before the link drops for idling, a score keeps you in. The two last are off: train all when the void takes you,
 # and stand and ride again when a mount throws you.
 #action >failedrescue ^You fail the rescue.=#show notice YOU FAILED RESCUE
@@ -150,6 +150,53 @@
 #action >linkdrop WARNING: inactivity timeout in $1 seconds.=score
 #action >-idle ^You have been idle, and are pulled into a void.=train all
 #action >-zblam ZBLAM! A &1 doesn't want you riding &2 anymore.={st;ride}
+
+# --- Marks: lines drawn louder in the Log
+# A mark colours a line (or one part of it, the word in braces) in the Log; the Transcript is not touched. Adding
+# pulse makes it glow when it arrives, adding notice says it beside your frame too. The last mark that matches a line
+# wins. A label after #mark (>name) gives one a switch: #mark -name off, #mark +name on.
+#mark ^The air is filled with electricity, something strange is happening.=yellow pulse
+#mark ^You smell blood.=yellow
+#mark ^You feel a hidden presence.=yellow
+#mark ^You skillfully discover a hidden $1.=cyan bold {$1}
+#mark ^&1 skillfully picks the lock of the $2.=yellow bold {$2}
+#mark ^&1 locks the $2.=cyan bold {$2}
+#mark ^&1 unlocks the $2.=yellow bold {$2}
+#mark ^&1 closes the $2.=cyan bold {$2}
+#mark ^&1 opens the $2.=yellow bold {$2}
+#mark ^The $1 is opened from the other side&2=yellow bold {$1}
+#mark ^The $1 closes quietly.=cyan bold {$1}
+#mark ^The $1 is open&2=yellow bold {$1}
+#mark ^The $1 is closed&2=cyan bold {$1}
+#mark ^The $1 seems to be closed&2=cyan bold {$1}
+#mark ^A shadow slowly rises above the corpse &1=magenta bold
+#mark ^&1The corpse of &2=cyan
+#mark ^Traces of &1white tones form the aura of this place.=white bold
+#mark ^Traces of &1red tones form the aura of this place.=red
+#mark ^&1incapacitated&2=magenta bold {incapacitated}
+#mark ^&1 is in an excellent condition.=bold {excellent}
+#mark ^&1 has some big nasty scratches.=blue {scratches}
+#mark ^&1 looks pretty hurt.=magenta {hurt}
+#mark ^&1 is in very bad shape.=red bold {very bad}
+#mark ^&1 is in awful condition.=yellow bold {awful}
+#mark ^&1linkless&2=yellow bold {linkless}
+#mark ^&1 has reconnected.=green bold
+#mark ^&1 has lost &2 link.=red bold
+#mark ^&1's body turns numb as the poison speeds to &2=cyan bold
+#mark ^&1 is shaken with spasm as the venom enters &2=cyan bold
+#mark ^&1 seems to have recovered &2=yellow bold
+#mark ^Your head stops stinging.=yellow bold
+#mark ^&1 avoids being bashed by &2=yellow
+#mark ^You dodge a bash from &1=green
+#mark ^&1 sends &2 sprawling with a powerful bash.=yellow {$2}
+#mark ^Alert: paranoid.=red bold pulse
+#mark ^&1 passes dangerously close to your hiding place.=cyan pulse
+#mark ^&1The venom enters your body!&2=red bold notice
+#mark ^&1Your body turns numb as the poison speeds to your brain!&2=red bold notice
+#mark ^&1You suddenly feel a terrible headache!&2=red bold notice
+#mark ^&1 sends you sprawling with a powerful bash.=red bold notice
+#mark ^PANIC! &1=blue bold notice
+#mark ^&1 tells you &2=green bold pulse
 
 # --- Enemies leaving and tracks: the way in capitals
 # When an enemy player (MUME writes them as *Name*) leaves, a line repeats it with the way written large, so you see
@@ -177,13 +224,19 @@
 # --- Keys every character shares
 # F1 kills the target (it takes cell 1 of the action bar from the F key; the 1 key still fires the cell). Keypad
 # Divide and Keypad Multiply aim at the two spare targets (they need Targeting). Alt+1 searches and Ctrl+1
-# flushes, both quick. Alt+Keypad Add stands up and mounts, Alt+Keypad Subtract leads and dismounts. The walking
+# flushes, both quick. Ctrl+Shift+1 to 6 press the quick action bar's buttons. Alt+Keypad Add stands up and mounts, Alt+Keypad Subtract leads and dismounts. The walking
 # keys, flee, look, score and the action bar's keys are the game's own.
 #bind F1=kill $target
 #bind Keypad Divide=tt $target1
 #bind Keypad Multiply=tt $target2
 #bind Alt+1=search quick
 #bind Ctrl+1=flush quick
+#bind Ctrl+Shift+1=#quick 1
+#bind Ctrl+Shift+2=#quick 2
+#bind Ctrl+Shift+3=#quick 3
+#bind Ctrl+Shift+4=#quick 4
+#bind Ctrl+Shift+5=#quick 5
+#bind Ctrl+Shift+6=#quick 6
 #bind Alt+Keypad Add={stand;ride my}
 #bind Alt+Keypad Subtract={lead;dismount}
 

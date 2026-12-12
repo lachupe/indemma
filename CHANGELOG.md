@@ -6,6 +6,32 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-13 — A call for rescue from your group shows a Rescue button on the quick bar, beside one for the member most hurt
+
+## 2026-12-13 — Your Log rules (log-rules.json) are now #level lines in your Core file; the MMapper rule editor is gone from the Log menu, and Edit Line Fate… does the same job
+
+## 2026-12-13 — The Log & Transcript settings hold one table of your gags, Log levels and marks with an On switch, Edit and Remove for each, and a Log line's menu has one Edit Line Fate… entry
+
+## 2026-12-13 — Gags, Log levels and highlights now share one engine: #level and #mark join #gag, and the Log menu's Gag and Highlight open one Edit Line Fate dialog (your highlights.txt moved into #mark lines in your Core file, the old file kept as .bak)
+
+## 2026-12-13 — Client Settings rework notes recorded on its tickets.
+
+## 2026-12-13 — Client Settings opens from the capture tool and the menu under its new name.
+
+## 2026-12-13 — Client Settings is one master-detail editor with six sub-tabs, a multi-line command editor with a live syntax check, and a Slots & Quick tab that replaces the skill picker popup.
+
+## 2026-12-13 — Settings are now seven categories in three groups; Comfort lives under Gameplay & Discovery, keys and aliases under Client Settings.
+
+## 2026-12-13 — The client ships a manual and a prompt that lets an AI convert a Powwow, TinTin++, Mudlet, JMC or zMUD setup into your rules files.
+
+## 2026-12-13 — Aliases, keys and actions can be written over several lines in { } blocks, and saving from the editor keeps your comments.
+
+## 2026-12-13 — Interface ships Spectral, Fira Sans, and JetBrains Mono, lifts Westmarch/Imladris/Gondor with distinct surface tiers, adds subtle character-aware Free Peoples and Dark Side engraved window ornaments (toggleable in Settings > Interface > Window ornaments), backs the top-right menu strip, fixes the Settings rail highlight, and expands the Settings workspace.
+
+## 2026-12-13 — Double-click a room to walk there by the shortest way you know, stopping on a fight, a refusal, a movement key or Escape
+
+## 2026-12-13 — Double-click a room to walk there step by step by the shortest way your character knows; a fight, a refusal, a step by hand or Escape stops the walk.
+
 ## 2026-12-13 — A change to a native C++ library no longer counts as bake code, so UI and engine-library work never needs a world bake.
 
 ## 2026-12-12 — The facts table lists the ticket priority and the page's priority requests
@@ -270,30 +296,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-09 — The land drawn from the pre-drawn textures uses a smaller shader of its own, which no longer contains the ground cover and road decisions the pre-drawing already made.
 
 ## 2026-12-09 — Spell sound moments now say the spell's group and the caster's voice (elven, west, orc, black, fell, plain)
-
-## 2026-12-09 — Bug hunt, client fixes (FIX.1011, FIX.1009, FIX.1007)
-
-- The freeze on entering Fornost's gate room is fixed: a door button whose colour two rules kept rewriting looped forever.
-- A fresh install no longer lets you log in while the first shader compile is unfinished (the empty world); a start that was killed no longer counts as warmed up.
-- The Mobs panel no longer calls a model made for a mob a hand's choice.
-- Tests: a broken or runaway test ends in seconds, tests no longer share one user folder, and a busy test machine no longer fails a gate.
-
-## 2026-12-09 — Tickets for the empty world during the first shader compile, and for music that stutters.
-
-## 2026-12-08 — Walls, towers and city walls no longer come out plain white when their models finish loading after the place is drawn.
-
-## 2026-12-08 — Walking and discovering rooms no longer redraws the whole land round the camera: only the part a change reaches is drawn again, nearest first.
-
-## 2026-12-08 — The acceptance round's verdicts are applied, and 44 new reports are packed for debugging.
-
-## 2026-12-08 — A ticket for gates that fail only because the test machine is busy.
-
-## 2026-12-08 — The white-walls regression ticket has its second place, Tharbad's south gate.
-
-## 2026-12-08 — Two tickets: far walls lit white in the Blue Mountains halls, and the profile list's Role column.
-
-## 2026-12-08 — Fourteen landed fixes wait for the user's acceptance without pictures.
-
-## 2026-12-08 — The 0.2.0 notes no longer promise more for older Macs than was tested.
-
-## 2026-12-08 — Old GPUs is listed among the unfinished topics, with its hand-over.

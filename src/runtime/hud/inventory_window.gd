@@ -130,6 +130,13 @@ var _category_ids: Array[String] = ["", "armour", "weapon", "shield", "container
 var _menu_source: Dictionary = {}
 var _prefs := ConfigFile.new()
 var status := HudStyle.label("", HudStyle.TINY_SIZE, &"text_dim")
+var feedback := ItemFeedback.new()
+const BAR_SHOWN: int = 5
+var action_bar := HBoxContainer.new()
+var more_button := Button.new()
+var custom_row := HBoxContainer.new()
+var custom_field := LineEdit.new()
+var custom_run := Button.new()
 ## Shift+drag's question (FEAT.25 decision 30): how many of a stack, a number and Enter; Escape puts it away.
 var amount_bar := HBoxContainer.new()
 var amount_words := HudStyle.label("", HudStyle.SMALL_SIZE, &"accent")
@@ -211,6 +218,8 @@ func _init(sorter: ItemClassifier = null, kept: Model = null) -> void:
 	_fit_doll = LayoutOnce.new(fit_doll, "inventory doll")
 	for grows: Control in [body, doll]:
 		grows.resized.connect(_fit_doll.request)
+	build_action_bar(column)
+	column.add_child(feedback)
 	var foot := HBoxContainer.new()
 	foot.add_theme_constant_override("separation", 8)
 	column.add_child(foot)
@@ -443,6 +452,8 @@ func fit_doll() -> void:
 ## decides (FEAT.25 decision 5). Cells that are not the doll's light wherever they take the drop.
 func hints(cell: Control, data: Dictionary) -> bool:
 	if cell.role != "equipment":
+		return true
+	if drop_target(cell).get("role") == "container":
 		return true
 	var name: String = str(data.get("name", ""))
 	match str(classifier.classify(name).get("slot", "")):
@@ -720,9 +731,11 @@ func refresh_tabs() -> void:
 	var wanted: String = shown_tab
 	tab_bar.clear_tabs()
 	_tab_ids.assign([""])
-	tab_bar.add_tab("Inventory")
+	tab_bar.add_tab("Inventory (%d)" % count_of(model.inventory) if model.inventory_known else "Inventory")
 	for tab: Dictionary in model.tabs:
-		tab_bar.add_tab(tab_title(tab))
+		var known: Dictionary = model.contents_of(str(tab.id))
+		var counted: bool = known.has("items") and not bool(known.get("closed", false))
+		tab_bar.add_tab(tab_title(tab) + (" (%d)" % count_of(known["items"]) if counted else ""))
 		_tab_ids.append(str(tab.id))
 	_tab_ids.append(GROUND_TAB)
 	tab_bar.add_tab("Ground")
@@ -917,7 +930,14 @@ func say(text: String, colour: Color = HudStyle.ink(null, &"text_dim")) -> void:
 ## Whether `data`, dragged out of a cell, may land on `cell`: only while this client may send
 ## commands, and only where the drop means a command.
 func can_drop(cell: Control, data: Dictionary) -> bool:
-	return can_transfer(data, cell.target())
+	return can_transfer(data, drop_target(cell))
+
+func drop_target(cell: Control) -> Dictionary:
+	if cell.role == "equipment" and cell.slot == "belt" and cell.index >= 0:
+		var tab_id: String = model.tab_for("equipment", cell.index)
+		if not tab_id.is_empty():
+			return {"role": "container", "tab": tab_id}
+	return cell.target()
 
 func can_transfer(data: Dictionary, target: Dictionary, preview: bool = false) -> bool:
 	if str(data.get("kind", "")) != "mume_item" or controller == null:
@@ -950,6 +970,8 @@ func can_transfer(data: Dictionary, target: Dictionary, preview: bool = false) -
 		return data.get("role") == "inventory" and controller.has_method("sell_item") and bool(controller.call("driving"))
 	if controller.has_method("demo_can_drop"):
 		return controller.call("demo_can_drop", data, target)
+	if target.get("role") == "recipient" and controller.has_method("can_give_to"):
+		return data.get("role") == "inventory" and bool(controller.call("can_give_to", str(target.get("tab", ""))))
 	if not bool(controller.call("driving")):
 		return false
 	if preview and controller.has_method("preview_command_for"):
@@ -965,7 +987,7 @@ func command_target(target: Dictionary) -> Dictionary:
 	return {"role": "drop"} if target.get("role") == "ground" else target
 
 func drop(cell: Control, data: Dictionary) -> void:
-	transfer(data, cell.target())
+	transfer(data, drop_target(cell))
 
 func transfer(data: Dictionary, target: Dictionary) -> void:
 	if not can_transfer(data, target):
@@ -974,6 +996,8 @@ func transfer(data: Dictionary, target: Dictionary) -> void:
 		fill_onto(data, target)
 	elif controller.has_method("demo_drop"):
 		controller.call("demo_drop", data, target)
+	elif target.get("role") == "recipient" and controller.has_method("begin_give"):
+		give_dropped(data, target)
 	else:
 		var actual: Dictionary = command_target(target)
 		if moves_stack(data, actual) and bool(data.get("ask_amount", false)):
@@ -985,12 +1009,21 @@ func transfer(data: Dictionary, target: Dictionary) -> void:
 	selected_source.clear()
 	actions_button.disabled = true
 
+func give_dropped(data: Dictionary, target: Dictionary, amount: int = 0) -> void:
+	if not bool(controller.call("begin_give", str(target.get("tab", "")))):
+		return
+	var whole: int = amount if amount > 0 else maxi(1, int(data.get("count", 1)))
+	if amount <= 0 and whole > 1 and bool(data.get("ask_amount", false)):
+		ask_amount(data, {"role": "give"})
+	else:
+		move_copies(data, {"role": "give"}, whole)
+
 ## Whether a drop of `data` on `target` moves a whole stack (FEAT.25 decision 30): a row of more than one put, got,
 ## dropped, picked up, given or sold. Wearing, wielding and removing are of one thing.
 func moves_stack(data: Dictionary, target: Dictionary) -> bool:
 	if int(data.get("count", 1)) <= 1 or str(data.get("role", "")) == "equipment":
 		return false
-	return str(target.get("role", "")) in ["drop", "ground", "container", "inventory", "sell", "give"]
+	return str(target.get("role", "")) in ["drop", "ground", "container", "inventory", "sell", "give", "recipient"]
 
 ## `amount` copies of the stack `source` moved to `target`: each copy its own command (Inventory.commands_for()), a
 ## sale one shop.sell of them all (Inventory.sell_item()).
@@ -1067,6 +1100,9 @@ func choose_lantern(flask: Dictionary) -> void:
 
 func refresh_storage() -> void:
 	storage.render_visible()
+
+func tab_ids() -> Array[String]:
+	return _tab_ids
 
 func tab_target(index: int) -> Dictionary:
 	if _tab_ids[index] == GROUND_TAB:
@@ -1278,6 +1314,7 @@ func select_item(cell: Control) -> void:
 	actions_button.disabled = false
 	for cell_view: Control in equipment_cells + storage.pool + ground_browser.pool:
 		cell_view.queue_redraw()
+	refresh_action_bar()
 	if cell.role == "ground" and controller != null and controller.has_method("pickup_hint"):
 		say(str(controller.call("pickup_hint", selected_source)))
 	else:
@@ -1290,6 +1327,10 @@ func context_for(cell: Control) -> void:
 	show_actions_menu()
 
 func show_actions_menu() -> void:
+	collect_actions()
+	WindowPlace.menu_at(context_menu, get_viewport().get_mouse_position())
+
+func collect_actions() -> void:
 	_menu_source = selected_source.duplicate(true)
 	quick_actions.clear()
 	context_menu.clear()
@@ -1326,9 +1367,71 @@ func show_actions_menu() -> void:
 	if role in ["inventory", "container"]:
 		context_menu.add_item("Choose wear slot…", 1)
 	# Live giving is not implemented; do not offer an empty destination chooser.
-	if controller != null and controller.has_method("demo_drop"):
+	if controller != null and (controller.has_method("demo_drop") or controller.has_method("begin_give")) and role == "inventory":
 		context_menu.add_item("Give to…", 2)
-	WindowPlace.menu_at(context_menu, get_viewport().get_mouse_position())
+
+func build_action_bar(column: VBoxContainer) -> void:
+	action_bar.name = "ActionBar"
+	action_bar.add_theme_constant_override("separation", 8)
+	action_bar.visible = false
+	column.add_child(action_bar)
+	custom_row.name = "CustomCommand"
+	custom_row.visible = false
+	custom_field.placeholder_text = "Custom cmd: $item, $target"
+	custom_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	custom_field.text_submitted.connect(func(_text: String) -> void: run_custom())
+	custom_row.add_child(custom_field)
+	HudStyle.soft_button(custom_run, "Run")
+	HudStyle.keep_keys_away(custom_run)
+	custom_run.pressed.connect(run_custom)
+	custom_row.add_child(custom_run)
+	column.add_child(custom_row)
+	HudStyle.soft_button(more_button, "More ▾")
+	HudStyle.keep_keys_away(more_button)
+	more_button.pressed.connect(show_actions_menu)
+
+func refresh_action_bar() -> void:
+	for child: Node in action_bar.get_children():
+		action_bar.remove_child(child)
+		if child != more_button:
+			child.queue_free()
+	var chosen: bool = not selected_source.is_empty() and not give_mode()
+	action_bar.visible = chosen
+	custom_row.visible = chosen and controller != null and controller.has_method("run_custom")
+	if not chosen:
+		return
+	collect_actions()
+	var ranked: Array[Dictionary] = []
+	for at: int in range(context_menu.item_count):
+		var id: int = context_menu.get_item_id(at)
+		if id >= 100 and not context_menu.is_item_disabled(at):
+			ranked.append({"id": id, "text": context_menu.get_item_text(at), "rank": action_rank(quick_actions[id - 100])})
+	ranked.sort_custom(func(a: Dictionary, b: Dictionary) -> bool: return a["rank"] < b["rank"] or (a["rank"] == b["rank"] and a["id"] < b["id"]))
+	for entry: Dictionary in ranked.slice(0, BAR_SHOWN):
+		var button := Button.new()
+		HudStyle.soft_button(button, str(entry["text"]))
+		HudStyle.keep_keys_away(button)
+		button.pressed.connect(run_quick_action.bind(int(entry["id"]) - 100))
+		action_bar.add_child(button)
+	action_bar.add_child(more_button)
+	more_button.visible = true
+
+func action_rank(action: Dictionary) -> int:
+	if action.has("shop"):
+		return 0
+	if action.has("verb"):
+		return 4 if action["verb"] == "consider" else 1
+	if action.has("room_container") or action.has("grip"):
+		return 1
+	if action.get("use", false):
+		return 3
+	return 2
+
+func run_custom() -> void:
+	if controller == null or not controller.has_method("run_custom") or custom_field.text.strip_edges().is_empty():
+		return
+	if bool(controller.call("run_custom", custom_field.text, selected_source.duplicate(true))):
+		custom_field.text = ""
 
 ## A corpse or a container lying on the ground: Look in opens its tab here, Get all takes everything out (FIX.819; the
 ## room menu's Look in and Get everything, SubjectVerbs.container()).
@@ -1562,6 +1665,10 @@ func commit_destination() -> void:
 	var amount: int = int(destination_amount.value) if (destination_amount.get_parent() as Control).visible else 0
 	if _destination_kind == "pour":
 		controller.call("pour_liquid", _menu_source, target)
+	elif target.get("role") == "recipient" and amount > 0 and can_transfer(_menu_source, target) and controller.has_method("begin_give"):
+		give_dropped(_menu_source, target, amount)
+		selected_source.clear()
+		actions_button.disabled = true
 	elif amount > 0 and amount < int(_menu_source.get("count", 1)) and can_transfer(_menu_source, target) \
 			and not controller.has_method("demo_drop") and moves_stack(_menu_source, command_target(target)):
 		# Part of a stack: that many copies, each its own command (move_copies()).

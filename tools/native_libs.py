@@ -33,7 +33,7 @@ from bake.shared import native_cache  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 ROOT = os.path.dirname(HERE)
 # (library, its sources' folder under native/)
-LIBS = (('band_body', 'band_body'), ('gag_index', 'gags'), ('mumecore_godot', 'mumecore_godot'))
+LIBS = (('band_body', 'band_body'), ('mumecore_godot', 'mumecore_godot'))
 # The libraries linked with a checkout outside this repository, and the function that keys it.
 CORE_LIB = 'mumecore_godot'
 # Libraries renamed or dropped (FEAT.427, the core's wrapper): restore removes them from native/bin.

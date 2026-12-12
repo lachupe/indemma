@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the release's native libraries in a container (FEAT.418): band_body, gag_index and mumecore_godot, the last with
+# Builds the release's native libraries in a container (FEAT.418): band_body and mumecore_godot, the last with
 # Qt 6 Core linked in statically, so the release ships no Qt file. The libraries a checkout uses (tools/build_native.sh,
 # native/bin) are the host's and stay as they are.
 #
@@ -10,14 +10,14 @@
 # when this checkout's key is stored, the tarball is fetched, its sums and key checked, and nothing is built. --no-fetch
 # (CI's build step) or no match (uncommitted sources, a builder image not pulled from the registry, no gh) builds.
 #
-# linux (the default; tools/release/linux/Dockerfile, ADR 0182): libband_body.so, libgag_index.so and libmumecore_godot.so
-#   in the Ubuntu 22.04 builder, all three with libstdc++ inside, so a player needs glibc 2.35 or newer and nothing else.
-# windows (tools/release/windows/Dockerfile, ADR 0189): band_body.dll, gag_index.dll and mumecore_godot.dll cross-compiled
+# linux (the default; tools/release/linux/Dockerfile, ADR 0182): libband_body.so and libmumecore_godot.so
+#   in the Ubuntu 22.04 builder, both with libstdc++ inside, so a player needs glibc 2.35 or newer and nothing else.
+# windows (tools/release/windows/Dockerfile, ADR 0189): band_body.dll and mumecore_godot.dll cross-compiled
 #   with MinGW-w64, libgcc, libstdc++ and winpthread linked statically (no MinGW runtime DLL ships). Each DLL's imports
 #   are checked with objdump; a DLL that still imports Qt or a MinGW runtime is refused. loadcheck.exe, built beside
 #   them, LoadLibrary()s each DLL and looks up its entry symbol; it runs under wine when wine is installed.
 #
-# macos (FEAT.426; on a Mac: CI's macos job): libband_body.dylib, libgag_index.dylib and libmumecore_godot.dylib, each ONE
+# macos (FEAT.426; on a Mac: CI's macos job): libband_body.dylib and libmumecore_godot.dylib, each ONE
 #   universal file (arm64 and x86_64), Qt 6 Core linked in statically, built against the macOS builder folder
 #   (tools/release/macos/builder.sh: static universal Qt Core, godot-cpp, glm, immer; fetched from the store or built),
 #   stripped and ad-hoc signed. Only the system's libraries are loaded and only the entry symbol is exported (checked by
@@ -71,7 +71,7 @@ if [[ "$platform" == macos ]]; then
   # Same bytes on every Mac (FIX.802): no folder of this machine in the objects (godot-cpp's error macros keep __FILE__),
   # no time (SOURCE_DATE_EPOCH, rcc's QT_RCC_SOURCE_DATE_OVERRIDE, ZERO_AR_DATE for the static archives' members).
   prefix_map="-ffile-prefix-map=$work=. -ffile-prefix-map=$libs_dir=indemma-libs -ffile-prefix-map=$builder=builder"
-  for spec in band_body:band_body gags:gag_index mumecore_godot:mumecore_godot; do
+  for spec in band_body:band_body mumecore_godot:mumecore_godot; do
     src="${spec%%:*}" name="${spec##*:}"
     cp -R "native/$src" "$work/native/"
     extra=()
@@ -132,7 +132,7 @@ if [[ "$platform" == windows ]]; then
     -v "$git_common:$git_common:ro" -v "$out:/out" "$image" bash -euo pipefail -c '
       git config --global --add safe.directory "*"
       mkdir -p /tmp/work/native/bin
-      for spec in band_body:band_body gags:gag_index mumecore_godot:mumecore_godot; do
+      for spec in band_body:band_body mumecore_godot:mumecore_godot; do
         src="${spec%%:*}" name="${spec##*:}"
         cp -r "/src/native/$src" /tmp/work/native/
         extra=(-DCMAKE_TOOLCHAIN_FILE=/opt/mingw-w64-x86_64.cmake)
@@ -148,7 +148,7 @@ if [[ "$platform" == windows ]]; then
         x86_64-w64-mingw32-objdump -p "/out/$name.dll" | awk "/DLL Name:/ {print \$3}" > "/out/imports-$name.txt"
       done
       x86_64-w64-mingw32-gcc-posix -O2 -static -o /out/loadcheck.exe /src/windows/loadcheck.c'
-  for spec in band_body:band_body_init gag_index:gag_index_init mumecore_godot:mumecore_godot_init; do
+  for spec in band_body:band_body_init mumecore_godot:mumecore_godot_init; do
     name="${spec%%:*}"
     dll="$out/$name.dll"
     imports="$(tr '\n' ' ' < "$out/imports-$name.txt")"
@@ -169,7 +169,7 @@ if [[ "$platform" == windows ]]; then
     # wineserver is stopped afterwards (its first-start setup can linger), so nothing is left running.
     status=0
     (cd "$out" && env -u DISPLAY -u WAYLAND_DISPLAY WINEPREFIX="$prefix" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" \
-      nice -n "$NICE" wine loadcheck.exe band_body.dll band_body_init gag_index.dll gag_index_init \
+      nice -n "$NICE" wine loadcheck.exe band_body.dll band_body_init \
       mumecore_godot.dll mumecore_godot_init 2> "$prefix.log") >&2 || status=$?
     WINEPREFIX="$prefix" wineserver -k 2> /dev/null || true
     # wine's own messages go to a log, shown only when the check fails (a first-start prefix is noisy).
@@ -189,7 +189,7 @@ docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -e "NICE=$NICE" -e "FLAG
   -v "$PWD/native:/src/native:ro" -v "$libs_dir:/src/indemma-libs:ro" -v "$git_common:$git_common:ro" -v "$out:/out" "$image" bash -euo pipefail -c '
     git config --global --add safe.directory "*"
     mkdir -p /tmp/work/native/bin
-    for spec in band_body:band_body gags:gag_index mumecore_godot:mumecore_godot; do
+    for spec in band_body:band_body mumecore_godot:mumecore_godot; do
       src="${spec%%:*}" name="${spec##*:}"
       cp -r "/src/native/$src" /tmp/work/native/
       extra=()
