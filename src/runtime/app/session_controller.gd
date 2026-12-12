@@ -449,8 +449,7 @@ func setup_gags() -> void:
 		commands.engine.run_client(verb, args)
 		return "it is not a rule" if commands.engine.stopped() else ""
 	hud.add_popup(fate_dialog)
-	log_menu.gag_line = func(entry: Variant) -> void: fate_dialog.open_for(entry, true)
-	log_menu.highlight_line = func(entry: Variant) -> void: fate_dialog.open_for(entry, false)
+	log_menu.edit_fate = func(entry: Variant) -> void: fate_dialog.open_for(entry)
 	fate_dialog.saved.connect(func(lines: PackedStringArray) -> void:
 		console.write_notice("Saved: %s" % ", ".join(lines)))
 	# The (auto) lines' filter (FEAT.36) and the console's settings (FEAT.57): kept in the user settings.
@@ -467,6 +466,11 @@ func setup_log_settings() -> void:
 	log_settings.console = console
 	log_settings.descriptions = transcript
 	log_settings.engine = func() -> CommandEngine: return commands.engine if commands != null else null
+	fate_dialog.drop_rule = func(action: Dictionary) -> void:
+		if commands != null:
+			commands.engine.remove_rule_of(action)
+	log_settings.edit_rule = func(action: Dictionary) -> void: fate_dialog.open_rule(action)
+	log_settings.new_rule = func() -> void: fate_dialog.open_for("")
 	log_settings.reload_rules = func() -> void:
 		if commands != null:
 			commands.reload()

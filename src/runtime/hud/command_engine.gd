@@ -1150,6 +1150,27 @@ func set_action_on(label: String, on: bool) -> bool:
 		return true
 	return false
 
+func set_key_on(key: String, on: bool) -> bool:
+	_actions_built()
+	var action: Dictionary = _by_key.get(key, {})
+	if action.is_empty():
+		return false
+	var label: String = str(action["label"])
+	var found: Array = _locate(label if not label.is_empty() else str(action["pattern"]), InputProfile.rule_of(action))
+	if found.is_empty():
+		return false
+	var layer: InputProfile = found[0]
+	if found[2] != layer:
+		layer.actions[found[1]] = (found[2] as InputProfile).actions[found[1]].duplicate()
+	layer.actions[found[1]]["on"] = on
+	_tripped.erase(str(found[1]))
+	changed.emit("actions", layer)
+	return true
+
+func remove_rule_of(action: Dictionary) -> void:
+	var label: String = str(action.get("label", ""))
+	_unaction(label if not label.is_empty() else str(action["pattern"]), InputProfile.rule_of(action))
+
 func rules_of(rule: String) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for action: Dictionary in effective_actions():

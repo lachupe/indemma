@@ -91,7 +91,7 @@ func run() -> void:
 	# The right click opens the Log's menu (FEAT.34); its "Rank this line in MMapper…" opens the rule editor.
 	var menu: LogMenu = app.session_controller.log_menu
 	check(menu.visible and menu.entry.get("seq") == 1 and menu.get_item_index(LogMenu.RANK_LINE) >= 0
-		and menu.get_item_index(LogMenu.GAG_LINE) >= 0, "a right click opens the Log's menu on that line")
+		and menu.get_item_index(LogMenu.EDIT_FATE) >= 0, "a right click opens the Log's menu on that line")
 	menu.hide()
 	menu.choose(LogMenu.RANK_LINE)
 	await settle(1)

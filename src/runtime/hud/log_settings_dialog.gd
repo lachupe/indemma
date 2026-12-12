@@ -35,6 +35,8 @@ var descriptions: TranscriptFilter
 var engine: Callable
 ## () -> void: the rules files read again (CommandRunner.reload()).
 var reload_rules: Callable
+var edit_rule: Callable
+var new_rule: Callable
 ## (folder: String) -> void: shows a folder; the system's file manager unless a test sets another.
 var show_folder: Callable = func(folder: String) -> void: OS.shell_open(ProjectSettings.globalize_path(folder))
 ## () -> Rect2: the area the dialog fills on screen (the HUD's free area beside the room info panel); unset, the whole
@@ -173,20 +175,17 @@ func fill_transcript() -> void:
 		changed.emit())
 
 func fill_rules(rules: CommandEngine) -> void:
-	column.add_child(HudStyle.text("#gag, #level and #mark list them", HudStyle.TINY_SIZE, &"text_dim"))
-	var hits: int = 0
-	var all: int = 0
-	for rule: String in ["gag", "level", "mark"]:
-		for action: Dictionary in rules.rules_of(rule):
-			all += 1
-			hits += rules.fates.hits(str(action["key"]))
-			var label: String = str(action["label"])
-			if label.is_empty():
-				continue
-			check("%s:%s" % [rule, label], "%s: %s" % [label, action["pattern"]], bool(action["on"]),
-				func(on: bool) -> void: rules.set_action_on(label, on), 1)
-	column.add_child(HudStyle.text("No rules yet" if all == 0 else "%d rules, %d hits this session" % [all, hits],
-		HudStyle.SMALL_SIZE, &"text_dim"))
+	var table := LogRulesTable.new()
+	table.engine = rules
+	table.edit_requested.connect(func(action: Dictionary) -> void:
+		if edit_rule.is_valid():
+			edit_rule.call(action))
+	table.new_requested.connect(func() -> void:
+		if new_rule.is_valid():
+			new_rule.call())
+	column.add_child(table)
+	table.refresh()
+	controls["rules_table"] = table
 
 ## Reload rules: both files read again, the count said (as the Log's menu said it).
 func reload() -> void:

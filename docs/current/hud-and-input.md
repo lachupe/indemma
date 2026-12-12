@@ -257,9 +257,9 @@ runs (what that command produced: the loop bound); each run is bounded as an ali
 
 **Gags, levels and marks** (FEAT.456; `docs/current/session-and-protocol.md`, "Gags and Highlights"): `#gag [-char] [>label] PATTERN` is
 Log level 0, `#level PATTERN=N` any level, `#mark PATTERN=COLOUR [bold] [pulse|notice] [{$n}]` a colour; the Transcript keeps every
-line and the player's own echoed commands are never gagged. The Log's menu ("Gag", "Highlight") opens the Edit Line Fate dialog
+line and the player's own echoed commands are never gagged. The Log's menu ("Edit Line Fate…") opens the Edit Line Fate dialog
 (`LineFateDialog`): the line's pattern, its level, its mark, and which rule the line has now; saving writes `#gag`, `#level` and
-`#mark` lines into the Core's file. The Log & Transcript settings list the labelled ones as switches. The client-wide `gags.txt`
+`#mark` lines into the Core's file. The Log & Transcript settings hold the rules table (`LogRulesTable`: All, Gags, Marks, Levels, Reactions; an On switch, Edit, Remove, + New for each). The client-wide `gags.txt`
 (FEAT.34) and `highlights.txt` (FEAT.43) were migrated once (`RulesMigration`, markers `rules-migrated-feat368` and
 `rules-migrated-feat456-marks`); a rule powwow's syntax cannot say (`re:`, a colour condition) is kept as a comment or listed in the report.
 

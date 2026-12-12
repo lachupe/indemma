@@ -38,6 +38,7 @@ func run() -> void:
 	actions_fan_out()
 	explain()
 	await log_feed()
+	table_and_dialog()
 	migration()
 	if not failed:
 		print("PASS: the line engine in the client")
@@ -179,6 +180,56 @@ func log_feed() -> void:
 	check(int(kept[1]["priority"]) == 7 and int(kept[1]["ranked"]) == 2, "a #level rule re-ranks the entry, MMapper's number kept as ranked")
 	check(said.size() == 1 and said[0]["level"] == 3 and said[0]["line"] == "Gandalf tells you 'hi'", "a notice mark says the line beside the frame: %s" % [said])
 	feed.free()
+
+func table_and_dialog() -> void:
+	var made: CommandEngine = engine()
+	typed(made, "#gag ^Quux")
+	typed(made, "#level >lv ^A rat=7")
+	typed(made, "#mark ^$1 tells you=green bold notice {$1}")
+	typed(made, "#reaction comm.tell level=3 zone=toast sound=chime")
+	typed(made, "#action >a1 hello=wave")
+	var table := LogRulesTable.new()
+	table.engine = made
+	root.add_child(table)
+	table.refresh()
+	check(table.rows().size() == 4, "the table lists gags, levels, marks and reactions, no action: %d" % table.rows().size())
+	table.show_filter("gag")
+	check(table.rows().size() == 1 and LogRulesTable.level_words(table.rows()[0]) == "0 · Gagged", "the Gags filter shows level 0")
+	table.show_filter("mark")
+	var mark_row: Dictionary = table.rows()[0]
+	check(LogRulesTable.style_words(mark_row) == "green bold notice {$1}" and LogRulesTable.zone_words(mark_row) == "notice", "a mark row shows its style and the notice zone")
+	table.show_filter("reaction")
+	var reaction_row: Dictionary = table.rows()[0]
+	check(LogRulesTable.zone_words(reaction_row) == "toast" and LogRulesTable.sound_words(reaction_row) == "chime" and LogRulesTable.level_words(reaction_row) == "3", "a reaction row shows level, zone and sound")
+	table.show_filter("all")
+	check(made.set_key_on(">lv", false) and level_of(made, entry("A rat scurries in.", 2)) == 2, "the On switch turns a rule off by its key")
+	check(made.set_key_on(">lv", true) and level_of(made, entry("A rat scurries in.", 2)) == 7, "and on")
+	made.remove_rule_of(made.core.actions[">lv"])
+	check(not made.core.actions.has(">lv") and level_of(made, entry("A rat scurries in.", 2)) == 2, "Remove takes the rule out of the file's layer")
+	var dialog := LineFateDialog.new()
+	root.add_child(dialog)
+	dialog.fates_source = func() -> LineFates: return made.rule_fates()
+	dialog.save_rule = func(verb: String, args: String) -> String:
+		made.run_client(verb, args)
+		return "it is not a rule" if made.stopped() else ""
+	dialog.drop_rule = func(action: Dictionary) -> void: made.remove_rule_of(action)
+	dialog.open_for(entry("Quux barks."), true)
+	check(dialog.pattern_field.text == "^Quux barks." and dialog.winner_label.text == "Now: level 0 by #gag ^Quux", "Edit Line Fate opens on a line with its pattern and what rules it now: %s" % dialog.winner_label.text)
+	dialog.open_rule(made.core.actions["gag ^Quux"])
+	check(dialog.level_choice() == 0 and dialog.pattern_field.text == "^Quux", "Edit opens an existing gag as it stands")
+	dialog.level_button.select(4)
+	dialog.save()
+	check(not made.core.actions.has("gag ^Quux") and made.core.actions.has("level ^Quux") and int(made.core.actions["level ^Quux"]["level"]) == 3,
+		"saving an edit replaces the rule: %s" % [made.core.actions.keys()])
+	dialog.open_for("")
+	check(dialog.pattern_field.text.is_empty() and dialog.save_button.disabled, "+ New opens empty and cannot be saved yet")
+	dialog.pattern_field.text = "^Hello"
+	dialog.refresh()
+	dialog.colour_button.select(2)
+	dialog.save()
+	check(made.core.actions.has("mark ^Hello"), "a new mark is written from the dialog: %s" % [made.core.actions.keys()])
+	table.free()
+	dialog.free()
 
 func migration() -> void:
 	var text: String = "# a comment\n[tells]\n* tells you * => green bold pulse\n[doors]\nThe %w seems to be closed* => $1: cyan bold\n* sends * sprawling. => $2: yellow\n" \

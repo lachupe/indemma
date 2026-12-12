@@ -236,7 +236,7 @@ func line_menu() -> void:
 	var items: Array[String] = []
 	for index: int in menu.item_count:
 		items.append(menu.get_item_text(index))
-	check(items == ["Gag this line…", "Highlight this line…", "Rank this line in MMapper…"], "a Log line's menu: Gag, Highlight, Rank only: %s" % [items])
+	check(items == ["Edit Line Fate…", "Rank this line in MMapper…"], "a Log line's menu: Edit Line Fate, Rank only: %s" % [items])
 	menu.fill({})
 	check(menu.item_count == 0, "off a line, nothing")
 	# Past the text is free space.

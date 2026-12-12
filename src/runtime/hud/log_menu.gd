@@ -7,14 +7,10 @@ extends PopupMenu
 # Highlight groups, the automatic commands, reload and the rules folder are in the Log & Transcript settings
 # (LogSettingsDialog), and a click past the text goes on to the world.
 
-const GAG_LINE: int = 1
+const EDIT_FATE: int = 1
 const RANK_LINE: int = 2
-const HIGHLIGHT_LINE: int = 5
 
-## (entry: Dictionary) -> void: the editor making a Highlight of a line; unset, no such item.
-var highlight_line: Callable
-## (entry: Dictionary) -> void: the Gag editor for a line; unset, no such item.
-var gag_line: Callable
+var edit_fate: Callable
 ## (entry: Dictionary) -> void: MMapper's rule editor for a line; unset, no such item.
 var rank_line: Callable
 ## The entry the menu was opened on ({} for none).
@@ -30,10 +26,8 @@ func fill(on_entry: Dictionary) -> void:
 	clear()
 	if entry.is_empty():
 		return
-	if gag_line.is_valid():
-		add_item("Gag this line…", GAG_LINE)
-	if highlight_line.is_valid():
-		add_item("Highlight this line…", HIGHLIGHT_LINE)
+	if edit_fate.is_valid():
+		add_item("Edit Line Fate…", EDIT_FATE)
 	if rank_line.is_valid():
 		add_item("Rank this line in MMapper…", RANK_LINE)
 
@@ -46,12 +40,9 @@ func open_at(on_entry: Dictionary, at: Vector2) -> void:
 
 func choose(id: int) -> void:
 	match id:
-		GAG_LINE:
-			if gag_line.is_valid():
-				gag_line.call(entry)
+		EDIT_FATE:
+			if edit_fate.is_valid():
+				edit_fate.call(entry)
 		RANK_LINE:
 			if rank_line.is_valid():
 				rank_line.call(entry)
-		HIGHLIGHT_LINE:
-			if highlight_line.is_valid():
-				highlight_line.call(entry)

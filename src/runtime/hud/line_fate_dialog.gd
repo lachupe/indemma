@@ -11,6 +11,8 @@ var save_rule: Callable
 var sample: String = ""
 var ansi: String = ""
 var given: Dictionary = {}
+var editing: Dictionary = {}
+var drop_rule: Callable
 
 var title := HudStyle.label("Edit Line Fate", HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
@@ -89,6 +91,7 @@ func _init() -> void:
 			save())
 
 func open_for(entry_or_text: Variant, gag: bool = false) -> void:
+	editing = {}
 	var entry: Dictionary = entry_or_text if entry_or_text is Dictionary else {}
 	var plain: String = str(entry.get("plain", AnsiText.strip(str(entry.get("text", ""))))) if entry_or_text is Dictionary else str(entry_or_text)
 	var fates: LineFates = fates_source.call() if fates_source.is_valid() else null
@@ -98,7 +101,7 @@ func open_for(entry_or_text: Variant, gag: bool = false) -> void:
 	if entry.has("priority"):
 		given = {"level": int(entry.get("ranked", entry["priority"])), "route": str(entry.get("route", "log")), "rule": str(entry.get("rule", ""))}
 	line_label.text = sample
-	pattern_field.text = "^" + LineFates.literal_text(sample)
+	pattern_field.text = "^" + LineFates.literal_text(sample) if not sample.is_empty() else ""
 	level_button.select(1 if gag else 0)
 	colour_button.select(0)
 	bold_box.set_pressed_no_signal(false)
@@ -108,6 +111,26 @@ func open_for(entry_or_text: Variant, gag: bool = false) -> void:
 	show_error("")
 	refresh()
 	visible = true
+
+func open_rule(action: Dictionary) -> void:
+	open_for("")
+	editing = action
+	sample = ""
+	line_label.text = "Editing: %s" % InputProfile.action_line(action)
+	winner_label.text = ""
+	pattern_field.text = str(action["pattern"])
+	match InputProfile.rule_of(action):
+		"gag":
+			level_button.select(1)
+		"level":
+			level_button.select(int(action["level"]) + 1)
+		"mark":
+			level_button.select(0)
+			var colour: int = LineFates.PALETTE.keys().find(str(action.get("colour", "")))
+			colour_button.select(colour + 1 if colour >= 0 else 0)
+			bold_box.set_pressed_no_signal(bool(action.get("bold", false)))
+			attention_button.select(clampi(int(action.get("attention", 1)) - 1, 0, 2))
+	refresh()
 
 static func winner_words(shown: Dictionary) -> String:
 	if shown.is_empty():
@@ -166,6 +189,8 @@ func save() -> void:
 		show_error("No rules to save to.")
 		return
 	var written: PackedStringArray = []
+	if not editing.is_empty() and drop_rule.is_valid():
+		drop_rule.call(editing)
 	for line: Array in rule_lines():
 		var why: String = str(save_rule.call(str(line[0]), str(line[1])))
 		if not why.is_empty():
