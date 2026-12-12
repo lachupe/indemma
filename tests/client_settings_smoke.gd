@@ -1,0 +1,144 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+const Store = preload("res://src/runtime/profile/profile_store.gd")
+
+var ROOT: String = "user://client_settings_smoke-%d" % OS.get_process_id()
+var failed: bool = false
+var app: Node3D
+var link: OfflineLink
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func typed(line: String) -> void:
+	app.console.submit(line)
+
+func row_named(dialog: KeysDialog, named: String) -> int:
+	return dialog.shown.find_custom(func(row: Array) -> bool: return str(row[0]) == named)
+
+func run() -> void:
+	app = load("res://scenes/world.tscn").instantiate()
+	app.auto_load = false
+	app.persist_settings = false
+	link = OfflineLink.new()
+	app.link.free()
+	app.link = link
+	app.commands.root = ROOT
+	DirAccess.make_dir_recursive_absolute(ROOT)
+	root.add_child(app)
+	await settle(4)
+	app.profiles = Store.new(ROOT.path_join("profiles"), true)
+	app.main_menu.load_key_layers()
+	var tester: Dictionary = app.profiles.create({"name": "Tester", "side": "free", "race": "man", "class": "warrior"})
+	app.profiles_controller.apply_profile(tester)
+	await settle()
+	check(not ResourceLoader.exists("res://src/runtime/hud/skill_picker.gd") and not ClassDB.class_exists(&"SkillPicker"),
+		"the standalone SkillPicker is retired")
+	typed("#alias -core cr=say core one")
+	typed("#action -char >hello ^You smile=say hi")
+	typed("#gag -core >noise ^Rain falls")
+	await settle()
+
+	app.commands.open_dialog()
+	await settle(2)
+	var settings: SettingsWindow = app.main_menu.settings
+	var dialog: KeysDialog = app.commands.dialog
+	check(settings.visible and settings.current() == SettingsWindow.CLIENT and settings.pages.get(SettingsWindow.CLIENT) == dialog,
+		"the keys editor is the Client Settings category")
+	check(dialog.tabs.tab_count == 6 and KeysDialog.TABS.size() == 6, "six sub-tabs")
+	for index: int in KeysDialog.TABS.size():
+		dialog.tabs.current_tab = index
+		await settle()
+		var slots: bool = KeysDialog.TABS[index] == "slots"
+		check(dialog.tab == KeysDialog.TABS[index] and dialog.slots_page.is_visible_in_tree() == slots and dialog.body.is_visible_in_tree() != slots,
+			"%s shows its own pane" % KeysDialog.TAB_WORDS[index])
+		if not slots:
+			check(dialog.detail.is_visible_in_tree() and dialog.list.is_visible_in_tree() and dialog.count_label.text.begins_with("Showing"),
+				"%s: the list and the editor side by side or stacked, with its count" % KeysDialog.TAB_WORDS[index])
+			check(dialog.tabs.get_tab_title(index).begins_with(KeysDialog.TAB_WORDS[index]), "the sub-tab keeps its words: %s" % dialog.tabs.get_tab_title(index))
+
+	dialog.show_tab("aliases")
+	await settle()
+	dialog.set_layer_filter("core")
+	check(dialog.shown.all(func(row: Array) -> bool: return str(row[3]) == "core") and row_named(dialog, "cr") >= 0,
+		"the Core filter shows the Core's own rows only")
+	dialog.set_layer_filter("char")
+	check(row_named(dialog, "cr") < 0 and dialog.shown.all(func(row: Array) -> bool: return str(row[3]).begins_with("character")),
+		"the character's filter shows its rows only")
+	dialog.set_layer_filter("all")
+	check(dialog.layer_buttons["char"].text.to_lower() == "tester" and not dialog.layer_buttons["char"].disabled,
+		"the character's filter is named after it: %s" % dialog.layer_buttons["char"].text)
+
+	dialog.new_entry()
+	dialog.input_field.text = "prep"
+	dialog.command_field.text = "cast 'armour'\n#nosuchcommand x\n"
+	dialog.check_syntax()
+	check(not dialog.problems.is_empty() and dialog.save_button.disabled and dialog.syntax_label.text.contains("nosuchcommand"),
+		"the syntax check names an unknown client command and holds Save: %s" % dialog.syntax_label.text)
+	dialog.command_field.text = "cast 'armour'\n#if {1} {\nsay one\n"
+	dialog.check_syntax()
+	check(not dialog.problems.is_empty() and dialog.syntax_label.text.contains("not closed"), "an open brace is named: %s" % dialog.syntax_label.text)
+	dialog.command_field.text = "cast 'armour'\ncast 'bless'\ncast 'shield'"
+	dialog.check_syntax()
+	check(dialog.problems.is_empty() and not dialog.save_button.disabled and dialog.syntax_label.text.begins_with("Syntax OK"),
+		"three steps check clean: %s" % dialog.syntax_label.text)
+	dialog.save_entry()
+	await settle()
+	check(app.commands.engine.alias_of("prep") == "cast 'armour'; cast 'bless'; cast 'shield'",
+		"the lines are kept as one alias of three steps: %s" % app.commands.engine.alias_of("prep"))
+	var at: int = row_named(dialog, "prep")
+	check(at >= 0 and str(dialog.list.get_selected().get_text(1)).begins_with("3 lines"), "its row sums it up as three lines")
+	dialog.pick(at)
+	check(dialog.command_field.get_line_count() == 3 and dialog.command_field.get_line(1) == "cast 'bless'",
+		"picked again, one step a line: %s" % dialog.command_field.text)
+	check(dialog.detail_title.text == "Edit alias · prep", "the editor is titled for it: %s" % dialog.detail_title.text)
+
+	dialog.show_tab("actions")
+	await settle()
+	var hello: int = row_named(dialog, ">hello ^You smile")
+	check(hello >= 0, "the labelled action is listed: %s" % [dialog.shown.map(func(row: Array) -> String: return str(row[0]))])
+	var item: TreeItem = dialog.list.get_root()
+	while item != null and (item.get_metadata(0) == null or int(item.get_metadata(0)) != hello):
+		item = item.get_next_in_tree()
+	check(item != null and item.get_cell_mode(KeysDialog.ON_COLUMN) == TreeItem.CELL_MODE_CHECK and item.is_checked(KeysDialog.ON_COLUMN),
+		"a labelled action has its ON/OFF tick in its row, on")
+	dialog.switch_row(hello, false)
+	await settle()
+	var action: Array = app.commands.engine.effective_actions().filter(func(found: Dictionary) -> bool: return str(found.get("label", "")) == "hello")
+	check(not action.is_empty() and not bool(action[0]["on"]), "unticked, the action is off where it stands")
+
+	dialog.show_tab("gags")
+	await settle()
+	check(row_named(dialog, ">noise ^Rain falls") >= 0 and not dialog.command_field.visible, "Log, Gags & Marks lists the gag, with no commands field")
+
+	var skills: ActionButtons = app.hud.skill_buttons
+	skills.put(2, "")
+	await settle()
+	skills.open_slot(2)
+	await settle()
+	var page: SlotsPage = dialog.slots_page
+	check(dialog.tab == "slots" and page.is_visible_in_tree() and page.slot == skills.first_slot + 2,
+		"a click on an empty cell opens Slots & Quick on its slot: %d" % page.slot)
+	check(page.cell_buttons.size() == page.slots().size() and page.cell_buttons.has(1) and page.cell_buttons.has(13),
+		"every cell of the bar stands there, the commands row too: %d" % page.cell_buttons.size())
+	page.holds.select(page.hold_names.find(SlotsPage.ALIAS_PREFIX + "prep"))
+	page.show_fields()
+	page.set_slot()
+	await settle()
+	check(str(skills.entry_at(2).get("command", "")) == "prep", "an alias put in the slot: %s" % [skills.entry_at(2)])
+	page.holds.select(page.hold_names.find("kick"))
+	page.show_fields()
+	page.set_slot()
+	await settle()
+	check(str(skills.entry_at(2).get("name", "")) == "kick", "a skill put in the slot: %s" % [skills.entry_at(2)])
+	page.clear_slot()
+	await settle()
+	check(skills.entry_at(2).is_empty(), "Clear slot empties it")
+	check(page.quick_list.get_child_count() > 0, "the quick actions are listed as text, or what makes them")
+	settings.close()
+	app.queue_free()
+	await settle(2)
+	if not failed:
+		print("PASS: Client Settings: six sub-tabs, layer filter, multi-line editor with its syntax check, inline ON/OFF, Slots & Quick in place of the SkillPicker")
+	end_test(1 if failed else 0)

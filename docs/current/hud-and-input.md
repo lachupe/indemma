@@ -30,7 +30,7 @@ rather than copying them. What a player sees and presses is in [the player guide
 | `src/runtime/hud/smart_panel.gd`, `quick_strip.gd`, `action_notice.gd` | Quick actions (ranking, press, arming) and the strip under the minimap; why a press sent nothing |
 | `src/runtime/hud/status_corner.gd`, `effects_strip.gd`, `effect_notices.gd`, `effect_bubbles.gd`, `stats_bar.gd`, `mode_badges.gd`, `system_buttons.gd`, `mode_letters.gd` | Lower right: the one container (`StatusCorner`), the troubles' column, change notices, OB/DB/PB, mood/effort/alertness, the system buttons; the mode flags shown in the command row |
 | `src/runtime/hud/input_bindings.gd`, `config_tree.gd`, `config_move.gd`, `rules_migration.gd`, `fight_keys.gd`, `group_calls.gd`, `key_hints.gd`, `key_presses.gd`, `held_keys.gd`; `data/config/system/`, `data/config/templates/` | The one resolver of keys and clicks, the one resolver of which config files a character reads (`ConfigTree`), the shipped config files, the one-time move of the flat files and rewrite of old `#do` lines, the cells, the calls, the Alt-held hints, when a key runs and what is held (FEAT.478) |
-| `src/runtime/hud/input_bindings.gd`, `input_profile.gd`, `command_engine.gd`, `prompt_field.gd`, `keys_dialog.gd` | Inputs and contexts, Core/Character profile files, the Command language, the Prompted field, Keys and aliases window |
+| `src/runtime/hud/input_bindings.gd`, `input_profile.gd`, `command_engine.gd`, `prompt_field.gd`, `keys_dialog.gd` | Inputs and contexts, Core/Character profile files, the Command language, the Prompted field, Settings › Client Settings (master-detail, `slots_page.gd` its Slots & Quick) |
 | `src/runtime/hud/dialog_stack.gd`, `sheet_host.gd` | The open dialogs, top-most last (Close dialog); the one sheet holding the character's windows as tabs |
 | `src/runtime/hud/start_screen.gd`, `offline_screen.gd`, `login_dialog.gd`, `account_screen.gd`, `profile_screen.gd`, `discovery_section.gd`, `avatar_picker.gd`, `log_off_dialog.gd` | Start window, offline profile list, MUME login window, character select, profile create/edit, Log off |
 | `src/runtime/hud/inventory.gd`, `inventory_window.gd`, `inventory_model.gd`, `inventory_operations.gd`, `equipment_doll.gd`, `item_*.gd`, `ground_loot.gd`, `loot_dialog.gd` | The inventory feature, window, model, serialized operations, Equipment doll, item cells/cards/classifier, ground loot |
@@ -295,6 +295,16 @@ game lines wait while a window shades the world, and a printing key waits while 
 
 `InputProfile` is one config file read: one Client command per line, `#action` and `#gag` lines in the order they are
 tried; a later file's entries win (an action of the same label, or unlabelled the same pattern, stands in the Core's place). Cells are kept in `profile.json` `"slots"`.
+
+Settings › Client Settings (`KeysDialog`, FEAT.576/578, Neon's spec 5.2) has six sub-tabs: Bindings, Aliases, Actions,
+Log, Gags & Marks, Variables and Slots & Quick. The first five are master-detail: the effective list (filtered by text and
+by layer, All / the character / Core; each row names its layer, a labelled action or gag has its ON/OFF tick in the row)
+beside or above the editor for one entry: its name, "Save in" Core or the character, the commands one step a line (saved
+as one `;`-joined line until the multi-line `{}` blocks of 5.1 land) and a live syntax check (unknown `#` command, braces
+not closed) that holds Save. Slots & Quick (`SlotsPage`) shows every cell of the bar with its key; a picked cell holds
+Empty, a command (label, command line, asks), an alias or a skill or spell, written through `ActionButtons.put()` and
+`put_command()`, the cells' one owner; the quick actions (`#quick`) are listed as text under it. A click on an empty cell
+opens it on that slot; the standalone SkillPicker is retired.
 A Prompted binding opens `PromptField` over the command line, labelled with its label; Enter runs with the text as
 `$0`. When a key runs is `KeyPresses`' (FEAT.478): on press, unless a bound combo (`W+E`, any modifiers) names the
 key; then on release, and the combo once all its keys are up (an unbound set runs each key's own binding, in the order

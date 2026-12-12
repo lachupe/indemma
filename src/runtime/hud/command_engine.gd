@@ -216,9 +216,7 @@ static func valid_name(text: String) -> bool:
 			return false
 	return not (text[0] >= "0" and text[0] <= "9")
 
-## A line split into its Commands at the top-level semicolons: not inside braces, not escaped. The escapes of `;`
-## are undone here; braces stay for the Client command that reads them.
-static func split_commands(line: String) -> PackedStringArray:
+static func split_commands(line: String, keep_escapes: bool = false) -> PackedStringArray:
 	var parts: PackedStringArray = []
 	var current: String = ""
 	var depth: int = 0
@@ -226,7 +224,7 @@ static func split_commands(line: String) -> PackedStringArray:
 	while i < line.length():
 		var c: String = line[i]
 		if c == "\\" and i + 1 < line.length() and line[i + 1] in [";", "{", "}", "\\"]:
-			current += line[i + 1] if depth == 0 else c + line[i + 1]
+			current += line[i + 1] if depth == 0 and not keep_escapes else c + line[i + 1]
 			i += 2
 			continue
 		if c == "{":

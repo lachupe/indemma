@@ -91,10 +91,17 @@ func explorer_checks() -> void:
 	var labels: Array[String] = []
 	for entry: MenuRegistry.Entry in registry.entries(tab):
 		labels.append(entry.label)
+<<<<<<< HEAD
 	var words: Dictionary[String, String] = DiscoveryOptions.LABELS
 	check(labels == ["Discovery", "Discovery mode", words[DiscoveryOptions.DEATHTRAPS], words[DiscoveryOptions.MINIMAP], words[DiscoveryOptions.SECRETS_EARLY],
 			words[DiscoveryOptions.DOOR_NAMES], words[DiscoveryOptions.SIGNS_EARLY], "Signs", words[DiscoveryOptions.PORTAL_SIGNS]],
 		"its rows in order: %s" % [labels])
+=======
+	check(labels.slice(0, 9) == ["Discovery", "Discovery mode", "Show deathtraps anyway", "Minimap", "Secrets in room info early", "Door names in commands", "Exit signs before learning",
+			"Signs", "Signs at rooms no portal reaches"],
+		"its Discovery rows lead the category, in order, the Comfort group after them: %s" % [labels])
+	check(labels.find("Comfort") > labels.find("Signs at rooms no portal reaches"), "the Comfort group follows Discovery's: %s" % [labels])
+>>>>>>> aa1119924e (UX Track 5a step 2: Client Settings master-detail, Slots & Quick, SkillPicker retired)
 	var minimap_choices: Array[String] = []
 	for entry: MenuRegistry.Entry in registry.entries(tab + "/" + DiscoveryOptions.LABELS[DiscoveryOptions.MINIMAP]):
 		minimap_choices.append(entry.label)

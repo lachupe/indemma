@@ -178,7 +178,7 @@ func _init(explorer_ports: Contexts) -> void:
 		load_map(args), "Developer", "Load map XML")
 	add("savemobs", "#savemobs: write the mob database now (it saves itself a minute after a change and at the session's end)",
 		func(_a: String, _c: Dictionary) -> void: session_controller.save_mobs(), "Developer", "Save the mob database")
-	add("slot", "#slot N: press cell N of the action bar (F1-F12 and 1-4 bind it) · #slot N SKILL · #slot N [-ask [LABEL:]] [NAME]=COMMAND: a skill or spell, or a command line, put on cell N (1-12 its skills and spells, 13-24 its commands row; the cell's picker does the same); -ask: a click asks for input under LABEL (the cell's name where none) and runs COMMAND with it as $0, $1 ...", func(args: String, _c: Dictionary) -> void: put_slot(args), "Slots", "Cell")
+	add("slot", "#slot N: press cell N of the action bar (F1-F12 and 1-4 bind it) · #slot N SKILL · #slot N [-ask [LABEL:]] [NAME]=COMMAND: a skill or spell, or a command line, put on cell N (1-12 its skills and spells, 13-24 its commands row; Settings › Client Settings › Slots & Quick does the same); -ask: a click asks for input under LABEL (the cell's name where none) and runs COMMAND with it as $0, $1 ...", func(args: String, _c: Dictionary) -> void: put_slot(args), "Slots", "Cell")
 	add("unslot", "#unslot N: empty cell N of the action bar", func(args: String, _c: Dictionary) -> void: put_slot(args.strip_edges() + " " + EMPTY_SLOT), "Slots", "Empty a cell")
 	add("quick", QuickButtons.QUICK_HELP, func(args: String, _c: Dictionary) -> void: quick_reply(ports.ui.hud.quick.quick_command(args)), "Slots", "Quick button")
 	add("unquick", QuickButtons.UNQUICK_HELP, func(args: String, _c: Dictionary) -> void: quick_reply(ports.ui.hud.quick.unquick_command(args)), "Slots", "Remove a quick button")
@@ -238,7 +238,7 @@ func ask_button(initial: String, option: String, section: bool = false) -> void:
 	else:
 		prompt.ask("button (label=command):", "#button %s$0" % layer, initial)
 
-## #slot N [SKILL] (8.11): a skill or spell put in the cell of slot N, as the bar's picker puts it: in that very cell,
+## #slot N [SKILL] (8.11): a skill or spell put in the cell of slot N, as Slots & Quick puts it: in that very cell,
 ## whatever cells before it are free (FIX.238); no name empties the slot. `#slot N =COMMAND` or
 ## `#slot N LABEL=COMMAND` (FEAT.60) puts a command cell there instead: a click sends the line as a Binding does, with the
 ## label made from the line where none is given. Slots 13-24 are the commands row, which has no keys.
@@ -318,12 +318,10 @@ func setup() -> void:
 	# The resolver knows each command's group from the start (the F-key rule, which keys wait while typing).
 	ports.ui.hud.bindings.group_of = engine.group_of
 	join_known()
-	# The action bar's cells send their commands through the runner, and the picker lists the player's aliases (FEAT.60,
-	# which took in the alias row of FEAT.46); buttons.txt moves into free cells (ActionBar).
 	for cells: ActionButtons in cell_rows():
 		cells.run = func(command: String) -> void: run(command)
 		cells.run_cell = run_cell
-		cells.aliases_of = func() -> Dictionary: return engine.effective_aliases()
+		cells.edit_slot = open_slot
 	ports.ui.hud.action_bar.engine = engine
 	ports.ui.hud.quick.run = func(command: String) -> void: run(command)
 	# The hero frame's "flee at once" button (FEAT.512) runs its Command here, as a cell or a key does.
@@ -1079,8 +1077,6 @@ func open_folder() -> void:
 	DirAccess.make_dir_recursive_absolute(ConfigTree.folder(root))
 	OS.shell_open(ProjectSettings.globalize_path(ConfigTree.folder(root)))
 
-## The Keys and aliases editor (also the Locked fallback: the menu's entry, #window keys and Ctrl+Shift+Esc): the Settings
-## window's tab where MainMenu set `open_keys` (FIX.458), else a window of its own.
 func open_dialog() -> void:
 	if open_keys.is_valid():
 		open_keys.call()
@@ -1090,14 +1086,19 @@ func open_dialog() -> void:
 		DialogStack.join(dialog, dialog.close)
 	dialog.open()
 
-## The editor, made once, with the engine as it is now.
 func keys_page() -> KeysDialog:
 	if dialog == null:
 		dialog = KeysDialog.new()
 		dialog.bindings = ports.ui.hud.bindings
 		dialog.asked.connect(on_dialog_asked)
 	dialog.engine = engine
+	dialog.slots_page.bind(cell_rows(), engine, ports.ui.hud.bindings, ports.ui.hud.quick)
 	return dialog
+
+func open_slot(number: int) -> void:
+	var page: KeysDialog = keys_page()
+	open_dialog()
+	page.show_slot(number)
 
 ## The window's footer: the folder, Import, Export, Reload, and the Locked fallback's reset.
 func on_dialog_asked(what: String) -> void:
