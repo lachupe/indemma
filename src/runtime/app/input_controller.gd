@@ -439,10 +439,7 @@ func _unhandled_input(event: InputEvent) -> void:
 func select_figure(id: int) -> void:
 	ports.session.occupants.figure_clicked.emit(id)
 	ports.ui.combat.targets.show(id)
-	var asks: bool = thing_card.may_open(ThingCard.FIGURE)
-	thing_card.click_figure(id)
-	if asks:
-		thing_card.examine_dialog(id)
+	thing_card.select_figure(id)
 
 ## A press on a row of the room card (InfoBar.row_pressed). FIX.239 (the user, 2026-10-17: "Left click in room info and
 ## left click in the world (right click, middle click etc) is the same as in the world"): on a figure's row every button

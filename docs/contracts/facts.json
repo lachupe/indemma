@@ -9949,7 +9949,7 @@
   },
   {
    "id": "room.meets_neighbour",
-   "sees": "where the rooms of a building inside a space meet: two indoor rooms on neighbouring cells of one storey share their wall, no strip of ground between them; the room whose side lies on the line between their cells grows to the one a hand drew narrower, which keeps its size (two narrowed rooms meet on the line); never over a third room, never off its cell",
+   "sees": "where the rooms of a building inside a space meet: two indoor rooms on neighbouring cells of one storey share their wall, no strip of ground between them; the room whose side lies on the line between their cells grows to the one a hand drew narrower, which keeps its size (two narrowed rooms meet on the line); a room whose place a hand holds (RoomPlaces.held) never changes, its neighbour grows all the way to it, and two held rooms keep the hand's gap between them; never over a third room, never off its cell",
    "stage": "bake (layout: a space's rooms)",
    "owner": "bake/layout/room_positions.gd:meet_neighbours",
    "record": "data/world/layout.var rects.sizes, rects.centres",

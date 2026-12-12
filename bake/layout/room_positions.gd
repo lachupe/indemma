@@ -64,7 +64,7 @@ static func meet_neighbours(layout: MapLayout, members: Array, held: Dictionary[
 				meet(layout, id, str(other), side, placed, held)
 
 static func meet(layout: MapLayout, low: String, high: String, side: int, placed: Array[String], held: Dictionary[String, bool]) -> void:
-	if held.has(low) or held.has(high):
+	if held.has(low) and held.has(high):
 		return
 	var axis: int = 0 if side == 2 else 1
 	var across: int = 1 - axis
@@ -79,7 +79,11 @@ static func meet(layout: MapLayout, low: String, high: String, side: int, placed
 	var line: float = float(layout.cell_of(low)[axis]) + 0.5
 	var low_to: float = near
 	var high_from: float = far
-	if near >= line - MapLayout.RECT_EPSILON:
+	if held.has(low):
+		high_from = near
+	elif held.has(high):
+		low_to = far
+	elif near >= line - MapLayout.RECT_EPSILON:
 		low_to = far
 	elif far <= line + MapLayout.RECT_EPSILON:
 		high_from = near

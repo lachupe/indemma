@@ -76,7 +76,7 @@ func gap_to(layout: MapLayout, id: String, side: int) -> Array[String]:
 	var own: Rect2 = layout.rect_of(id)
 	for other: Variant in layout.rooms_at(layout.space_of(id), layout.cell_of(id) + Grid.OFFSETS[side]):
 		var there: String = str(other)
-		if there == id or layout.places.held.has(id) or layout.places.held.has(there) or not layout.inside_instance(there) or layout.terrain_of(there) != RoomPositions.BUILDING_TERRAIN \
+		if there == id or (layout.places.held.has(id) and layout.places.held.has(there)) or not layout.inside_instance(there) or layout.terrain_of(there) != RoomPositions.BUILDING_TERRAIN \
 				or layout.cell_of(there) != layout.cell_of(id) + Grid.OFFSETS[side]:
 			continue
 		var theirs: Rect2 = layout.rect_of(there)

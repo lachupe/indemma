@@ -560,6 +560,10 @@ func may_open(wanted: StringName) -> bool:
 func click_figure(id: int) -> bool:
 	return click(FIGURE, id)
 
+func select_figure(id: int) -> void:
+	if click_figure(id):
+		examine_dialog(id)
+
 ## A left click on the thing at `index`: on its row, or on a container in the scene.
 func click_thing(index: int) -> bool:
 	return click(THING, index)

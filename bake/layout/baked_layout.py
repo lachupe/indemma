@@ -23,7 +23,7 @@ PATHS = {
     "layout/land/bridges": ROOM, "layout/land/decks": ROOM, "layout/land/elevation": ROOM, "layout/land/elevation_records": ROOM,
     "layout/land/ledge_rooms": ROOM, "layout/land/under": ROOM, "layout/land/under_paths": ROOM,
     "layout/lifted/lifts": ROOM, "layout/lifted/subs": ROOM,
-    "layout/places/hand": ROOM, "layout/places/local": ROOM, "layout/places/moved": ROOM, "layout/places/stacked": ROOM,
+    "layout/places/hand": ROOM, "layout/places/held": ROOM, "layout/places/local": ROOM, "layout/places/moved": ROOM, "layout/places/stacked": ROOM,
     "layout/rects/authored": ROOM, "layout/rects/centres": ROOM, "layout/rects/realised": ROOM, "layout/rects/scales": ROOM,
     "layout/rects/sizes": ROOM,
     "layout/claimed/cells": SPACE, "layout/claimed/holes": SPACE, "layout/claimed/nested": SPACE, "layout/claimed/rects": SPACE,

@@ -52,12 +52,23 @@
    "unchanged": ["east"]
   },
   {
-   "name": "a room the hand placed keeps its rectangle, and so does its neighbour: the gap beside it is the hand's",
+   "name": "a room the hand placed keeps its rectangle and its neighbour grows to it",
    "rooms": {
     "hall": {"cell": [0, 0, 0], "size": [0.5, 1.0]},
     "east": {"cell": [1, 0, 0], "size": [0.5, 1.0]}
    },
    "held": ["hall"],
+   "meets": true,
+   "edges": {"east": {"position_x": 0.25}},
+   "unchanged": ["hall"]
+  },
+  {
+   "name": "two rooms the hand placed both keep their rectangles: the gap between them is the hand's",
+   "rooms": {
+    "hall": {"cell": [0, 0, 0], "size": [0.5, 1.0]},
+    "east": {"cell": [1, 0, 0], "size": [0.5, 1.0]}
+   },
+   "held": ["hall", "east"],
    "meets": false,
    "unchanged": ["hall", "east"]
   }
