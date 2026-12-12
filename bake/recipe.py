@@ -51,6 +51,7 @@ class Code(NamedTuple):
     always: str = ""
     reads: tuple = ()
     writes: tuple = ()
+    sources: bool = False
 
 
 GODOT_RUN = "run.sh"
@@ -107,7 +108,7 @@ RELEASE_STEPS = {
               reads=(("store", "room.pm"), ("store", "reading")), writes=("reading_facts.json", ("store", "fact"), ("store", "facts.code"))),
     "2p": Code(python=("bake.people.transform_people",), entry="bake.people.transform_people",
                reads=(("store", "room.rr"), ("store", "entry")), writes=("people.json", "people.var", ("store", "people"), ("store", "people.code"))),
-    "3l": Code(python=("bake.layout_rooms.transform_layout_rooms",), godot=("bake/steps/layout_rooms.gd",), files=(GODOT_RUN,), entry="bake.layout_rooms.transform_layout_rooms",
+    "3l": Code(sources=True, python=("bake.layout_rooms.transform_layout_rooms",), godot=("bake/steps/layout_rooms.gd",), files=(GODOT_RUN,), entry="bake.layout_rooms.transform_layout_rooms",
                reads=(("2p", "people.json"), ("2p", "people.var"), ("store", "entry")),
                writes=("front_stairs.json", "front_stairs.var", ("store", "layout_room"), ("store", "layout_space"), ("store", "layout_stair"), ("store", "layout_rooms.code"))),
     "3": Code(python=("bake.edges.transform_edges",), entry="bake.edges.transform_edges",
@@ -116,11 +117,11 @@ RELEASE_STEPS = {
     "3r": Code(python=("bake.rooms.transform_rooms", "bake.room_rules.room_facts", "bake.room_rules.side_records"), entry="bake.rooms.transform_rooms",
                reads=(("store", "entry"), ("store", "people"), ("store", "layout_room")),
                writes=("rooms.json.gz", "rooms.var", ("store", "room_fact"), ("store", "room_fact_reads"), ("store", "rooms.code"))),
-    "4": Code(godot=FOUND + ("bake/steps/bake_facts.gd",), files=(GODOT_RUN,), reads=(("2p", "people.json"), ("2p", "people.var")),
+    "4": Code(sources=True, godot=FOUND + ("bake/steps/bake_facts.gd",), files=(GODOT_RUN,), reads=(("2p", "people.json"), ("2p", "people.var")),
               writes=("settle_input.json", "census_storyoff.json", "bake_input.json")),
-    "5": Code(python=("world_bake",), entry="world_bake", reads=BAKE_READS + (("store", "layout_room"),),
+    "5": Code(sources=True, python=("world_bake",), entry="world_bake", reads=BAKE_READS + (("store", "layout_room"),),
               writes=LAND_FILES + ("runs",) + tuple(("store", kind) for kind in LAND_KINDS)),
-    "6e": Code(python=("bake.edge_land.transform_edge_land",), godot=("bake/steps/edge_land.gd",), files=(GODOT_RUN,), entry="bake.edge_land.transform_edge_land",
+    "6e": Code(sources=True, python=("bake.edge_land.transform_edge_land",), godot=("bake/steps/edge_land.gd",), files=(GODOT_RUN,), entry="bake.edge_land.transform_edge_land",
                reads=tuple(("5", name) for name in LAND_FILES) + GODOT_PEOPLE_ROOMS_STAIRS + tuple(("store", kind) for kind in ("edge", "door", "exit_door", "side_row", "frame", "world_moved", "model", "edge_land", "edge_table", "land_cells", "side_bank")),
                writes=("edges_land.json.gz",) + tuple(("store", kind) for kind in ("land_answer", "land_asked", "edge_land.code"))),
     "6c": Code(python=("bake.cave_shell.shell_members",), entry="bake.cave_shell.shell_members",
@@ -128,7 +129,7 @@ RELEASE_STEPS = {
     "6w": Code(godot=WAYS + ("bake/steps/ledge_input.gd", "bake/ground/ground_ledges.gd", "bake/ground/ground_ways.gd"), files=(GODOT_RUN,),
                reads=(("5", "*"), ("6e", "edges_land.json.gz"), ("6c", "shell_rooms.json"), ("2p", "people.json"), ("2p", "people.var")),
                writes=(WAYS_RECORDS, "ledges.json")),
-    "7": Code(python=("world_bake",), entry="world_bake",
+    "7": Code(sources=True, python=("world_bake",), entry="world_bake",
               reads=BAKE_READS + (("5", "runs"), ("6e", "edges_land.json.gz"), ("6c", "shell_rooms.json"), ("6w", "ledges.json"), ("6w", WAYS_RECORDS)),
               writes=WORLD_FILES + tuple(("store", kind) for kind in WORLD_KINDS)),
     "8s": Code(godot=WAYS, files=(GODOT_RUN,),
@@ -136,7 +137,7 @@ RELEASE_STEPS = {
                writes=("ways_seated.json.gz",)),
     "8r": Code(python=("bake.ways.way_records",), entry="bake.ways.way_records",
                reads=(("7", "*"), ("8s", "ways_seated.json.gz")), writes=(WAYS_RECORDS, "ways.var")),
-    "8": Code(python=("bake.layout.transform_layout",), godot=FOUND, files=(GODOT_RUN,), entry="bake.layout.transform_layout",
+    "8": Code(sources=True, python=("bake.layout.transform_layout",), godot=FOUND, files=(GODOT_RUN,), entry="bake.layout.transform_layout",
               reads=(("7", "*"), ("8r", WAYS_RECORDS), ("8r", "ways.var")) + GODOT_PEOPLE_ROOMS_STAIRS,
               writes=("found_land.json", "overlay.var") + tuple(("store", kind) for kind in LAYOUT_KINDS)),
     "8o": Code(

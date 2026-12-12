@@ -330,13 +330,23 @@ def check(work, tag, record=None):
         raise Broke("step %s broke its folder rule:\n  %s" % (tag, "\n  ".join(problems)))
     _read_only(out)
     shutil.rmtree(os.path.join(base, "tmp"), ignore_errors=True)
-    done = {"tag": tag, "code": step_sums(tag), "knobs": manifest.knobs(), "argv": before["argv"], "inputs": _inputs(work, tag),
+    done = {"tag": tag, "code": step_sums(tag), "knobs": manifest.knobs(), "argv": before["argv"], "sources": _sources(tag, before["argv"]), "inputs": _inputs(work, tag),
             "kinds": _seqs(sorted(read_kinds)), "written": _seqs(written), "transformers": transformers, "seq": before["seq"],
             "out": _tree_sums(out)}
     done["key"] = hashlib.sha256(json.dumps({"out": done["out"], "written": done["written"]}, sort_keys=True).encode()).hexdigest()
     paths.write_json(os.path.join(base, DONE), done, sort_keys=True)
     os.remove(os.path.join(base, BEFORE))
     return done
+
+
+def _sources(tag, argv):
+    """One sum of the map and the data/ inputs a step with `Code.sources` reads outside the store and its in/ (None for the others)."""
+    if not _code(tag).sources:
+        return None
+    from bake import bake_inputs
+    given = [word[len("--map="):] for word in argv or () if word.startswith("--map=")]
+    sums = bake_inputs.input_sums({"map": given[0] if given else paths.map_path()})
+    return hashlib.sha256(json.dumps(sums, sort_keys=True).encode()).hexdigest()
 
 
 def _done_record(work, tag):
@@ -367,6 +377,8 @@ def why_not(work, tag, argv=None):
         return "its arguments changed"
     if held["knobs"] != manifest.knobs():
         return "a knob changed"
+    if held.get("sources") != _sources(tag, argv if argv is not None else held["argv"]):
+        return "its sources changed (the map, data/ inputs or found.json)"
     sums = step_sums(tag)
     if held["code"] != sums:
         moved = sorted(name for name in set(sums) | set(held["code"]) if sums.get(name) != held["code"].get(name))

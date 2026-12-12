@@ -276,6 +276,18 @@ class Runner(unittest.TestCase):
         self.assertEqual(codes["a"], 1)
         self.assertIn("stray_kind", self.log("a"))
 
+    def test_a_step_with_sources_runs_again_when_a_source_changed_and_not_otherwise(self):
+        self.steps["a"] = recipe.Code(writes=("one.txt",), sources=True)
+        sums = {"map": "1"}
+        with mock.patch("bake.bake_inputs.input_sums", side_effect=lambda *args, **kwargs: dict(sums)):
+            self.assertEqual(self.run_all(), {"a": 0, "b": 0, "c": 0})
+            self.ran()
+            self.run_all()
+            self.assertEqual(self.ran(), [])
+            sums["map"] = "2"
+            self.run_all()
+            self.assertEqual(self.ran(), ["a"])
+
 
 class TryAll(Runner):
     def run_try_all(self, start=None, stop=None, scripts=None):
