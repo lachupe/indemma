@@ -27,8 +27,6 @@ from bake.shared import hand_layer_files, reads
 from bake.shared.manifest import PROJECT, OUTPUTS, SCHEMA, code_file_sums, code_keys, code_trigger_paths, file_sha, key, knobs, godot_reach, release_commits, stamp_code, tree_sums
 
 
-# path under the project -> the stage of world_bake.py that first reads it (snapshots.ORDER), or "facts" (terrain_facts.py, step
-# 2 of a release, which world_bake.py reads through --readings), or "godot" (bake_facts.gd).
 INPUTS = {
     "data/world/bake.json": "read",                       # the recipe
     "data/overlays/found.json": "read",                   # the spaces' `bake` section and header, summed by what the bake reads

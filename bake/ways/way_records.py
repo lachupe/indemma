@@ -1,8 +1,8 @@
 """The way records (FIX.795 step 1): the ONE reader of the way facts for the bake's Python stages and tools.
 
-bake/steps/bake_ways.gd writes the base file with the game's own rules (WayRules): every end of every way up or down, the place the rules gave
-it ({"schema": 1, "ends": {room: {"up" | "down": end}}, "sides": {"rows": ...}}). The stages after it never rewrite a file: each writes its
-own per-room pieces into the piece store (bake/shared/store.py), one kind one writer, and taken() lays them over the base in LAYERS' order:
+bake/ways/land_ways.py decides every end of every way up or down on stage 1's land and puts the base pieces into the piece store
+(way_end, way_side, ledge_course; bake/shared/store.py). The stages after it never rewrite a file: each writes its own per-room pieces into
+the store, one kind one writer, and taken() lays them over the base in LAYERS' order:
 
   gates   bake/ways/gate_pieces.py   the planes stage: the rows a gem's ring gate draws (ring_gates());
   walls   bake/ways/wall_pieces.py   the side stage: each row's face walls, depths and seat (set_walls());
@@ -12,8 +12,7 @@ own per-room pieces into the piece store (bake/shared/store.py), one kind one wr
 bake/ways/way_export.py writes the game's ways.json.gz (and its twin) from taken(), once, at the end; nothing else writes it.
 
 An end's `at` is in its room's own frame, which the game draws stretched over the room's rectangle; its shape is drawn at the room's scale
-about the spot (FIX.905). RoomFrame is the ONE reading of a spot or a shape in plan units, and its inverse. Nothing in Python decides where a
-way stands: the rules are GDScript, once (tests/test_way_records_contract.py).
+about the spot (FIX.905). RoomFrame is the ONE reading of a spot or a shape in plan units, and its inverse.
 """
 from __future__ import annotations
 

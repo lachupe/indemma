@@ -12,7 +12,7 @@ func run() -> void:
 		return
 	var started: int = Time.get_ticks_msec()
 	if not FileAccess.file_exists(BakeFolder.baking(FrontStairsRead.NAME)):
-		push_error("bake_ways: %s has no %s (the layout step's, copied in by the land bake)" % [BakeFolder.folder(), FrontStairsRead.NAME])
+		push_error("bake_ways: %s has no %s (the layout step's, linked into in/)" % [BakeFolder.folder(), FrontStairsRead.NAME])
 		done(1)
 		return
 	var table: Dictionary = BakeLoad.edge_table()

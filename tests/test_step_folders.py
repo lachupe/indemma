@@ -93,6 +93,103 @@ class Declared(unittest.TestCase):
                     problems.append(tag)
         self.assertEqual(problems, [])
 
+    def test_step_sums_hashes_row_data_files_for_ways_and_shell_members(self):
+        self.assertIn("data/cave_shell_waves.json", step_folders.step_sums("6c", python=False))
+        self.assertIn("data/cave_shell_pilot.json", step_folders.step_sums("6c", python=False))
+        for tag in ("6w", "8s"):
+            sums = step_folders.step_sums(tag, python=False)
+            self.assertIn("data/props/ways.json", sums, tag)
+            self.assertIn("tests/way_plate_ratchet.json", sums, tag)
+        with tempfile.TemporaryDirectory() as tmp:
+            for rel in ("data/cave_shell_waves.json", "data/cave_shell_pilot.json"):
+                full = os.path.join(tmp, rel)
+                os.makedirs(os.path.dirname(full), exist_ok=True)
+                with open(full, "w") as handle:
+                    handle.write("v1\n")
+            with mock.patch.object(manifest, "PROJECT", tmp):
+                first = step_folders.step_sums("6c", python=False)
+                with open(os.path.join(tmp, "data/cave_shell_waves.json"), "w") as handle:
+                    handle.write("v2\n")
+                second = step_folders.step_sums("6c", python=False)
+            self.assertNotEqual(first["data/cave_shell_waves.json"], second["data/cave_shell_waves.json"])
+
+    def test_ways_steps_run_check_and_forget_against_real_recipe_declarations(self):
+        from bake.shared import store as piece_store
+        with tempfile.TemporaryDirectory() as tmp:
+            work = os.path.join(tmp, "work")
+            store_file = os.path.join(tmp, "store", "pieces.sqlite")
+            os.makedirs(work)
+            def seed(tag, seq):
+                out = os.path.join(work, tag, "out")
+                os.makedirs(out)
+                for name in step_folders.file_writes(tag):
+                    path = os.path.join(out, name)
+                    if name == "runs":
+                        os.makedirs(path)
+                    else:
+                        with open(path, "w") as handle:
+                            handle.write(name + "\n")
+                with open(os.path.join(work, tag, step_folders.DONE), "w") as handle:
+                    json.dump({"key": "k-" + tag, "seq": seq}, handle)
+
+            for tag in ("2p", "3l", "5", "6e"):
+                seed(tag, 0)
+            writer = os.path.join(tmp, "stub_put.py")
+            with open(writer, "w") as handle:
+                handle.write(
+                    "import os, sys\n"
+                    "from bake.shared import paths, store\n"
+                    "held = store.Store(paths.bake_store())\n"
+                    "try:\n"
+                    "    with held.tx() as tx:\n"
+                    "        for kind in sys.argv[2].split(','):\n"
+                    "            if kind:\n"
+                    "                tx.put(kind, 'k', 1, sys.argv[1])\n"
+                    "        tx.set_step('t-' + sys.argv[1], 'code')\n"
+                    "finally:\n"
+                    "    held.close()\n"
+                    "for name in sys.argv[3].split(','):\n"
+                    "    if name:\n"
+                    "        with open(os.path.join(sys.argv[4], name), 'w') as out:\n"
+                    "            out.write('ok')\n"
+                )
+            env = {k: v for k, v in os.environ.items() if k != "BAKE_LOCK_HELD"}
+            env["MUME_BAKE_STORE"] = store_file
+            env["PYTHONPATH"] = os.path.abspath(ROOT)
+            with mock.patch.dict(os.environ, env, clear=True), \
+                    mock.patch.object(step_folders, "step_sums", return_value={"stub": "1"}), \
+                    mock.patch.object(step_folders, "uses_godot", return_value=False):
+                for tag in ("6c", "6w", "8s", "8w"):
+                    if tag == "8s":
+                        held = piece_store.Store(store_file, create=False)
+                        try:
+                            seed("7", held.reader().seq_now())
+                        finally:
+                            held.close()
+                    code_obj = recipe.RELEASE_STEPS[tag]
+                    kinds = ",".join(step_folders.kind_writes(tag))
+                    files = ",".join(step_folders.file_writes(tag))
+                    out_dir = os.path.join(work, tag, "out")
+                    with mock.patch.object(recipe, "RELEASE_STEPS", dict(recipe.RELEASE_STEPS, **{tag: code_obj._replace(entry="")})):
+                        rc = step_folders.run(tag, work, [sys.executable, writer, tag, kinds, files, out_dir])
+                    with open(os.path.join(work, tag, step_folders.LOG)) as log_handle:
+                        self.assertEqual(rc, 0, log_handle.read())
+                    self.assertTrue(os.path.isfile(os.path.join(work, tag, step_folders.DONE)), tag)
+                self.assertIn("front_stairs.var", os.listdir(os.path.join(work, "6w", "in")))
+                self.assertIn("cave_shell.bin", os.listdir(os.path.join(work, "8s", "in")))
+                self.assertEqual(os.listdir(os.path.join(work, "8w", "in")), [])
+                removed = step_folders.forget(work, "6w")
+                self.assertEqual(removed, ["6w", "7", "8s", "8w"])
+                self.assertTrue(os.path.isfile(os.path.join(work, "6c", step_folders.DONE)))
+                held = piece_store.Store(store_file, create=False)
+                self.addCleanup(held.close)
+                self.assertEqual(held.reader().keys("shell_room"), ["k"])
+                self.assertEqual(held.reader().step("t-6c")["code"], "code")
+                self.assertIsNone(held.reader().step("t-6w")["code"])
+                self.assertIsNone(held.reader().step("t-8s")["code"])
+                self.assertIsNone(held.reader().step("t-8w")["code"])
+            subprocess.run(["chmod", "-R", "u+w", tmp], check=False)
+
 
 class Runner(unittest.TestCase):
     """A made-up recipe of three steps with shell commands, in a work folder of its own and a piece store of its own."""

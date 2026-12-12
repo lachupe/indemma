@@ -115,6 +115,50 @@ class Verdicts(unittest.TestCase):
                 self.check(name, reads)(whole)
         self.assertEqual(rec, verify._plain(whole))
 
+    def test_ledges_flag_does_not_crash_and_invalidates_on_ledge_course_change(self):
+        from bake.ways import way_pieces
+        store_path = os.path.join(self.tmp, "ledges-store.sqlite")
+        store = Store(store_path)
+        self.addCleanup(store.close)
+        with store.tx() as tx:
+            way_pieces.put(tx, {}, {}, {"1|2": {"rooms": ["1", "2"], "whole": True, "course": [[0.0, 0.0, 0.0]]}})
+        self.write("world.json", {"ledges": {"count": 1, "planned": 1, "left_to_ladders": 0}})
+        self.write("ledges.json", {"ledges": [{"rooms": ["1", "2"], "course": [[0.0, 0.0, 0.0]]}]})
+
+        def run_once(ledges):
+            pieces = verify.Verdicts(store=store, quiet=True)
+            pieces.folder = os.path.abspath(self.folder)
+            records = []
+            pieces.run("hand", lambda: self.check("hand", ["hand"])(records), records)
+            code = verify.ledges_code(ledges, pieces)
+
+            def check():
+                with open(os.path.join(self.folder, "world.json")) as handle:
+                    world = json.load(handle)
+                with open(os.path.join(self.folder, "ledges.json")) as handle:
+                    shipped = len(json.load(handle).get("ledges", ()))
+                in_file = len(verify.planned_courses(pieces.d.store)) if ledges else None
+                faults = verify.ledge_faults(world.get("ledges"), shipped, in_file)
+                records.append({"check": "ledges", "ok": not faults, "count": in_file or 0, "line": str(in_file)})
+
+            pieces.run("ledges_parity", check, records, code)
+            pieces.done()
+            return records[-1], pieces
+
+        r0, p0 = run_once(False)
+        self.assertEqual((p0.ran, r0["ok"], r0["count"]), (["hand", "ledges_parity"], True, 0))
+        r1, p1 = run_once(True)
+        self.assertEqual((p1.ran, p1.reused, r1["ok"], r1["count"]), (["ledges_parity"], ["hand"], True, 1))
+        r2, p2 = run_once(True)
+        self.assertEqual((p2.reused, r2["ok"], r2["count"]), (["hand", "ledges_parity"], True, 1))
+        with store.tx() as tx:
+            way_pieces.put(tx, {}, {}, {
+                "1|2": {"rooms": ["1", "2"], "whole": True, "course": [[0.0, 0.0, 0.0]]},
+                "3|4": {"rooms": ["3", "4"], "whole": True, "course": [[1.0, 0.0, 0.0]]},
+            })
+        r3, p3 = run_once(True)
+        self.assertEqual((p3.ran, p3.reused, r3["ok"], r3["count"]), (["ledges_parity"], ["hand"], False, 2))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -114,7 +114,7 @@ RELEASE_STEPS = {
     "6c": Code(rows=("cave_shell_members",), entry="bake.cave_shell.shell_members",
                reads=(("6e", "edges_land.json.gz"),),
                writes=(("store", "shell_room"), ("store", "shell_frame"))),
-    "6w": Code(rows=("way_land",), godot=WAYS + ("bake/ground/ground_ledges.gd", "bake/ground/ground_ways.gd"), files=(GODOT_RUN,),
+    "6w": Code(rows=("way_land",), godot=WAYS, files=(GODOT_RUN,),
                entry="bake.ways.land_ways",
                reads=tuple(("5", name) for name in WAY_LAND_FILES)
                + (("3l", "front_stairs.json"), ("3l", "front_stairs.var"), ("6e", "edges_land.json.gz"), ("2p", "people.json"), ("2p", "people.var"))

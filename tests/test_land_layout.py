@@ -182,6 +182,15 @@ class LandFolder(unittest.TestCase):
             self.assertEqual(laid.plate("7"), {"c": [0, 0]})
             self.assertEqual(land.ledges, {"8|9": [(1.0, 2.0, 3.0)]})
 
+    def test_missing_required_land_files_raise_while_ledges_is_optional(self):
+        with tempfile.TemporaryDirectory() as folder:
+            land = land_layout.Land(folder)
+            self.assertFalse(land.ledges_shipped)
+            self.assertEqual(land.ledges, {})
+            for prop in ("plates", "fixed", "water_rooms", "water_levels"):
+                with self.assertRaises(FileNotFoundError, msg=prop):
+                    getattr(land, prop)
+
 
 class RimEasing(unittest.TestCase):
     def test_a_bearing_between_two_radii_eases_between_them(self):

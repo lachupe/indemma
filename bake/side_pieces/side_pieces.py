@@ -2010,8 +2010,8 @@ def main(argv=None):
         from bake.shared.store import Store
         memo = side_keys.Memo(Store(args.store))
     from bake.cave_shell import shell_members
-    from bake.shared.store import store_path
-    shell = shell_members.read(args.store or store_path())
+    held = shell_members.record_of(memo.store.reader()) if memo is not None else None
+    shell = held if held and held["frames"] else shell_members.shell_record(os.path.join(args.world, "edges.json.gz"), args.map)
     result, framed, text = stage(args.map, args.world, args.overlays, shell, os.path.dirname(os.path.abspath(args.out)) if args.out else None, memo=memo)
     print(text)
     if memo is not None:

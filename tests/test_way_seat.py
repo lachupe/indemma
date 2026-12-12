@@ -143,6 +143,18 @@ class FarEnds(unittest.TestCase):
         made, _whole, _shell, _said = seat(store, folder, given, after)
         self.assertEqual(made.woken, {"3", "4"})
 
+    def test_a_ground_flag_change_in_way_end_wakes_that_room(self):
+        store, folder = store_in(self)
+        given = made_up()
+        seat(store, folder, given)
+        shell = way_records.taken(store, "shell")
+        flipped = copy.deepcopy(shell["ends"])
+        flipped["1"]["up"] = dict(flipped["1"]["up"], ground=True)
+        with store.tx() as tx:
+            ways = land_ways.ways_on(tx, room_facts_fixture.world_of(given), land_layout.SampledLand(folder, given["land"]), {}, baked_layout.SEAT)
+            made = seat_pieces.seated(tx, ways, flipped, False)
+        self.assertIn("1", made.woken)
+
 
 if __name__ == "__main__":
     unittest.main()
