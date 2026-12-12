@@ -1207,7 +1207,7 @@ if __name__ == "__main__":
     if os.environ.get("PYTHONHASHSEED") != "0" or "OMP_NUM_THREADS" not in os.environ:
         os.environ["PYTHONHASHSEED"] = "0"
         os.environ.setdefault("OMP_NUM_THREADS", "1")
-        os.execv(sys.executable, [sys.executable, "-m", "bake.tools.verify"] + sys.argv[1:])
+        os.execv(sys.executable, [sys.executable] + sys.orig_argv[1:])
     try:
         sys.exit(main())
     finally:

@@ -59,6 +59,20 @@ class Declared(unittest.TestCase):
                 problems.append(str(error))
         self.assertEqual(problems, [])
 
+    def test_every_store_kind_has_one_writing_step(self):
+        writers = {}
+        for tag in step_folders.order():
+            for kind in step_folders.kind_writes(tag):
+                writers.setdefault(kind, []).append(tag)
+        shared = {kind: tags for kind, tags in writers.items() if len(tags) > 1}
+        self.assertEqual(shared, {}, "a later step writes a kind an earlier step owns: its readers run again whenever it runs")
+
+    def test_the_manifest_step_runs_again_when_any_steps_code_changes(self):
+        sums = step_folders.step_sums("9")
+        for step, files in manifest.code_file_sums().items():
+            for rel, sha in files.items():
+                self.assertEqual(sums.get("%s:%s" % (step, rel)), sha, (step, rel))
+
     def test_every_release_output_has_one_last_writer_and_the_place_step_links_it(self):
         steps = [tag for tag in recipe.RELEASE_STEPS if tag != "11"]
         last = {}

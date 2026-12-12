@@ -223,6 +223,7 @@ def write_release(release, out, say=None, project=PROJECT):
     return _write(out, inputs, [release, out], say, project)
 
 
+@reads.for_caller
 def _write(out, inputs, folders, say, project):
     outputs, undeclared = {}, []
     beside = os.path.realpath(out) == os.path.realpath(os.path.join(project, "data", "world"))

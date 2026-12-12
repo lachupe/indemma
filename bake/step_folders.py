@@ -116,7 +116,8 @@ def file_sha(path):
 
 def step_sums(tag, python=True):
     """{file: sha256} of the code of one step of recipe.RELEASE_STEPS: its Python entries' import graph (`python`), its Godot scripts' reach (with
-    those of its manifest.STEP_CODE rows) with the engine and the native libraries (manifest.godot_sums()), its files."""
+    those of its manifest.STEP_CODE rows) with the engine and the native libraries (manifest.godot_sums()), its files; a step with `all_code`
+    (the manifest's, which records every step's code) also every step's code files as manifest.code_file_sums() names them, `step:file`."""
     code = _code(tag)
     rows = [manifest.step_row(name) for name in code.rows]
     entries = tuple(code.python) + tuple(entry for row in rows for entry in row.python)
@@ -127,6 +128,9 @@ def step_sums(tag, python=True):
     for rel in code.files:
         full = os.path.join(manifest.PROJECT, rel)
         sums[rel] = file_sha(full) if os.path.isfile(full) else "missing"
+    if code.all_code:
+        for step, files in manifest.code_file_sums().items():
+            sums.update(("%s:%s" % (step, rel), sha) for rel, sha in files.items())
     return sums
 
 
