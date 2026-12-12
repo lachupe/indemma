@@ -59,7 +59,6 @@ static func bank_slopes(catalogue: MapCatalogue, room: MapRoomView) -> Vector4:
 static func bank_shades(catalogue: MapCatalogue, room: MapRoomView) -> Vector4:
 	return (RoomFloor.bank_profile(catalogue, room.id, room.ground_across)["shades"] as Array)[0]
 
-const WATER_SURFACE_SHADER: Shader = preload("res://src/runtime/world/shaders/water_surface.gdshader")
 const WATER_OVER: float = Grid.LEVEL_HEIGHT * 0.86
 
 static func build_water_over(room: MapRoomView, catalogue: MapCatalogue) -> void:
@@ -87,7 +86,7 @@ static func build_water_sheet(room: MapRoomView, catalogue: MapCatalogue, height
 	view.mesh = plane
 	view.position = Vector3(0.0, height, 0.0)
 	var material := ShaderMaterial.new()
-	material.shader = WATER_SURFACE_SHADER
+	WaterShaders.bind_surface(view, material)
 	var layout: MapLayout = catalogue.layout
 	var cell: Vector3i = layout.cell_of(room.id)
 	var middle: Vector3 = RectIndex.size_offset(layout, room.id)
@@ -95,7 +94,6 @@ static func build_water_sheet(room: MapRoomView, catalogue: MapCatalogue, height
 	RoomFloor.set_corner_flows(params, catalogue, room.id)
 	for name: String in params:
 		material.set_shader_parameter(name, params[name])
-	view.material_override = material
 	DrawReach.none(view)
 	view.set_meta("decorative", true)
 	room.add_child(view)

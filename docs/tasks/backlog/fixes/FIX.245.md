@@ -1,11 +1,14 @@
 ---
 id: "FIX.245"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 legacy_id: "FIX.245"
 owner: "unassigned"
+landed: "7b7131eab9ef 2026-12-12"
+stage: "shots"
+stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.245 — Props seeded from the map's frozen contents: loose objects left by players (38085's canoe) rank lowest

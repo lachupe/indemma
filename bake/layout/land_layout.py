@@ -522,19 +522,9 @@ class LandLayout:
     def on_storey(self, frame, storey):
         return self._checked("on_storey", "%s|%d" % (frame, storey), lambda: self._on_storey(frame, storey))
 
-    def edge_point(self, rid, side, target=""):
+    def edge_point(self, rid, side):
         left, top, w, h = self.rect_of(rid)
-        mx, my = left + w * 0.5, top + h * 0.5
-        offset = OFFSETS[side] if 0 <= side < 4 else (0, 0)
-        if target and target in self.rooms:
-            tx, ty = self.centre_of(target)
-            toward = (tx - mx, ty - my)
-        else:
-            toward = offset
-        if math.hypot(*toward) < 0.0001:
-            toward = offset if offset != (0, 0) else (1.0, 0.0)
-        length = math.hypot(*toward)
-        hx, hy = toward[0] / length, toward[1] / length
+        hx, hy = OFFSETS[side] if 0 <= side < 4 else (1.0, 0.0)
         reach = math.inf
         if abs(hx) > 0.0001:
             reach = min(reach, w * 0.5 / abs(hx))
@@ -542,16 +532,21 @@ class LandLayout:
             reach = min(reach, h * 0.5 / abs(hy))
         reach *= CELL
         on_land = self.land_holds(rid)
-        fx, fy = mx * CELL, my * CELL
-        plate = self.plate(rid) if on_land else None
-        if isinstance(plate, dict) and "c" in plate and len(plate.get("rim") or []) == plate_rim.BEARINGS:
-            fx, fy = float(plate["c"][0]) * CELL, float(plate["c"][1]) * CELL
-            reach = min(reach - RIM_INSET, plate_rim.radius_toward(plate["rim"], math.atan2(hy, hx)) - RIM_INSET)
+        fx, fy = (left + w * 0.5) * CELL, (top + h * 0.5) * CELL
+        rim = self.plate_rim(rid) if on_land else None
+        if rim:
+            (fx, fy), radii = rim
+            reach = min(reach - RIM_INSET, plate_rim.radius_toward(radii, math.atan2(hy, hx)) - RIM_INSET)
         else:
             reach -= EDGE_INSET
-        px, py = fx + hx * max(reach, 0.0), fy + hy * max(reach, 0.0)
-        x, z = px, -py
+        x, z = fx + hx * max(reach, 0.0), -(fy + hy * max(reach, 0.0))
         return x, self.at(x, z) if on_land else self.stand_height(rid), z
+
+    def plate_rim(self, rid):
+        plate = self.plate(rid)
+        if isinstance(plate, dict) and "c" in plate and len(plate.get("rim") or []) == plate_rim.BEARINGS:
+            return (float(plate["c"][0]) * CELL, float(plate["c"][1]) * CELL), plate["rim"]
+        return None
 
 
 IDENTITY = (((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)), (0.0, 0.0, 0.0))

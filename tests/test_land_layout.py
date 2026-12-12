@@ -141,7 +141,7 @@ class Stored(unittest.TestCase):
         self.assertAlmostEqual(y, 3.0 + 4.6)
         wide = land_layout.LandLayout(laid.rooms, laid.grounds, laid.fields, FlatLand(1.0, plates={"1": {"c": [0.0, 0.0], "rim": [20.0] * plate_rim.BEARINGS}}), {})
         self.assertAlmostEqual(wide.edge_point("1", 2)[0], 8.0 - land_layout.RIM_INSET)
-        x, _, z = laid.edge_point("2", 0, "1")
+        x, _, z = laid.edge_point("2", 0)
         self.assertAlmostEqual(x, 80.0 - 8.0 + land_layout.EDGE_INSET)
 
     def test_no_land_layout_is_refused(self):

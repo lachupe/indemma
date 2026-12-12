@@ -61,10 +61,13 @@ func _rooms_meet() -> void:
 				row["terrain"] = str(spec["terrain"])
 			rows[id] = row
 		var layout: MapLayout = layout_of(rows)
+		var held: Dictionary[String, bool] = {}
+		for id: String in case.get("held", []):
+			held[id] = true
 		var before: Dictionary[String, Rect2] = {}
 		for id: String in layout.rooms:
 			before[id] = layout.rect_of(id)
-		RoomPositions.meet_neighbours(layout, layout.rooms.keys())
+		RoomPositions.meet_neighbours(layout, layout.rooms.keys(), held)
 		var label: String = str(case["name"])
 		for id: String in case.get("unchanged", []):
 			check(layout.rect_of(id).is_equal_approx(before[id]), "%s: %s keeps its rectangle" % [label, id])

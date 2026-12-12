@@ -3,7 +3,10 @@ aside_of_mouth, shifted_end, wide_enough, on_land): the room's edge toward the o
 meets its floor; a laid model's foot run out from its head; both ends moved aside from a fall or a mouth."""
 from __future__ import annotations
 
-from bake.shared import grid
+import math
+
+from bake.layout.land_layout import EDGE_INSET, OFFSETS, RIM_INSET
+from bake.shared import grid, plate_rim
 from bake.ways import vec32 as v
 from bake.ways.ground_faces import FLAT, SAMPLE
 from bake.ways.ground_reach import side_toward
@@ -55,8 +58,58 @@ def meet_floor(laid, rid, end):
     return v.with_y(centre, laid.at(centre[0], centre[2]))
 
 
+def way_end(laid, rid, far):
+    side = side_toward(laid, rid, far)
+    if far not in laid.rooms:
+        return v.v3(*laid.edge_point(rid, side))
+    left, top, w, h = rect(laid, rid)
+    mx, my = left + w * 0.5, top + h * 0.5
+    tx, ty = laid.centre_of(far)
+    toward = (tx - mx, ty - my)
+    if math.hypot(*toward) < 0.0001:
+        offset = OFFSETS[side] if 0 <= side < 4 else (0, 0)
+        toward = offset if offset != (0, 0) else (1.0, 0.0)
+    length = math.hypot(*toward)
+    hx, hy = toward[0] / length, toward[1] / length
+    reach = math.inf
+    if abs(hx) > 0.0001:
+        reach = min(reach, w * 0.5 / abs(hx))
+    if abs(hy) > 0.0001:
+        reach = min(reach, h * 0.5 / abs(hy))
+    reach *= CELL
+    on_land = laid.land_holds(rid)
+    fx, fy = mx * CELL, my * CELL
+    rim = laid.plate_rim(rid) if on_land else None
+    if rim:
+        reach = rim_reach_along(rim[1], rim[0], (fx, fy), (hx, hy), reach)
+    else:
+        reach -= EDGE_INSET
+    x, z = fx + hx * max(reach, 0.0), -(fy + hy * max(reach, 0.0))
+    return v.v3(x, laid.at(x, z) if on_land else laid.stand_height(rid), z)
+
+
+def rim_reach_along(radii, centre, start, heading, limit):
+    def inside(distance):
+        ox = start[0] + heading[0] * distance - centre[0]
+        oy = start[1] + heading[1] * distance - centre[1]
+        return math.hypot(ox, oy) <= plate_rim.radius_toward(radii, math.atan2(oy, ox)) - RIM_INSET
+    wanted = max(limit - RIM_INSET, 0.0)
+    if not inside(0.0):
+        return 0.0
+    if inside(wanted):
+        return wanted
+    low, high = 0.0, wanted
+    for _ in range(24):
+        mid = (low + high) * 0.5
+        if inside(mid):
+            low = mid
+        else:
+            high = mid
+    return low
+
+
 def end_of(laid, rid, far):
-    end = meet_floor(laid, rid, v.v3(*laid.edge_point(rid, side_toward(laid, rid, far), far)))
+    end = meet_floor(laid, rid, way_end(laid, rid, far))
     west, east, north, south = bounds(laid, rid, EDGE_KEEP)
     if west < east and north < south:
         kept = v.v3(clampf(end[0], west, east), end[1], clampf(end[2], north, south))

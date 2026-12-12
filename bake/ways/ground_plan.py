@@ -68,7 +68,7 @@ def plan(ways, rid, far, hand="", model="", beside=-1, said="", text="", fall_as
     if v.intersects(ground_ends.rect(laid, lo), ground_ends.rect(laid, hi)) and (laid.is_fixed(lo) or laid.is_fixed(hi)):
         deck_id = lo if laid.is_fixed(lo) else hi
         under = hi if deck_id == lo else lo
-        edge = v.v3(*laid.edge_point(deck_id, side_toward(laid, deck_id, under), under))
+        edge = ground_ends.way_end(laid, deck_id, under)
         foot = v.with_y(edge, laid.at(edge[0], edge[2]) if laid.land_holds(under) else laid.stand_height(under))
         if beside >= 0 and deck == "ladder":
             ladder = deck_ends.deck_ladder(laid, w, deck_id, under, beside, deck_edge)

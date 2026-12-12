@@ -320,7 +320,8 @@ func save_in_background() -> void:
 	# A change made while the copy is being written makes the database dirty again and is saved after it.
 	dirty = false
 	saver.began()
-	_writer = IoQueue.run(JsonStore.write_out.bind(own_file(), "mobs", ABOUT, SCHEMA, base_version, copy, pruned.duplicate()))
+	var target: String = own_file()
+	_writer = IoQueue.run(JsonStore.write_out.bind(target, "mobs", ABOUT, SCHEMA, base_version, copy, pruned.duplicate()), target)
 
 ## Waits for a save being written on its own thread, if there is one, and takes in how it went.
 func finish_writing() -> void:

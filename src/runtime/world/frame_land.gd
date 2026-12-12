@@ -44,9 +44,6 @@ const DRY_SHARE: float = 0.4
 ## The soil's noise (soil_at()): its seed, and its frequency a window unit (patches some eight cells across).
 const SOIL_SEED: int = 231
 const SOIL_FREQUENCY: float = 0.008
-const WATER_SURFACE_SHADER: Shader = preload("res://src/runtime/world/shaders/water_surface.gdshader")
-## A lake's or a river's sheet: the shader's `body`, the water's own surface that the rooms standing in it have for their water and floor
-## (FrameLandFile.sheet_room() hides their own), not the see-through sheet over a room at the water's bottom (FIX.519).
 const BODY_LOOK: Dictionary = {"daylight": 1.0, "body": 1.0}
 
 ## How far over the shown storey's floor (its storey * level_height) the land of a higher storey may stand (make()): a little. A room of a
@@ -526,7 +523,8 @@ static func build_from(made: Dictionary, file: FrameLandFile, frame: StringName,
 		if water_kind(e, int(id)) == "sea":
 			water.material_override = SurroundSea.sea_material()
 		else:
-			water.material_override = MaterialLibrary.shaded_with(WATER_SURFACE_SHADER, BODY_LOOK)
+			WaterShaders.bind_surface(water,
+				MaterialLibrary.shaded_with(WaterShaders.surface_shader(), BODY_LOOK))
 		DrawReach.none(water)
 		water.layers = RenderLayers.OUTSIDE_LAYER
 		water.set_meta("decorative", true)

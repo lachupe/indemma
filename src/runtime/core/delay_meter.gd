@@ -9,6 +9,7 @@ const PATHS: PackedStringArray = [SEND, SHOW]
 const SAID: Dictionary[String, String] = {SEND: "input to send", SHOW: "output to screen"}
 
 var late: int = 0
+var skipped: int = 0
 var _samples: Dictionary[String, PackedInt64Array] = {SEND: PackedInt64Array(), SHOW: PackedInt64Array()}
 var _next: Dictionary[String, int] = {SEND: 0, SHOW: 0}
 var _input_at: int = -1
@@ -65,6 +66,8 @@ func sent(now_usec: int, frame: int) -> void:
 	if frames_apart == 0 or frames_apart == 1:
 		late += frames_apart
 		add(SEND, now_usec - _input_at)
+	elif frames_apart > 1:
+		skipped += 1
 	_input_at = -1
 
 func arrived(now_usec: int) -> void:
@@ -111,6 +114,7 @@ func clear() -> void:
 		_samples[path] = PackedInt64Array()
 		_next[path] = 0
 	late = 0
+	skipped = 0
 	gap_worst_usec = 0
 	_input_at = -1
 	unseen()
@@ -134,6 +138,7 @@ func summary() -> Dictionary:
 		line[path + "_p95_ms"] = ms_at(path, 0.95)
 		line[path + "_worst_ms"] = ms_at(path, 1.0)
 	line["send_late"] = late
+	line["send_skipped"] = skipped
 	line["heartbeat_gap_worst_ms"] = gap_worst_usec / 1000.0
 	return line
 

@@ -513,10 +513,11 @@ func check_lookup() -> void:
 		and CaveKit.mesh("wall", "worked", "orcish") == wall and CaveKit.mesh("gate_rock", "natural", "orcish") == CaveKit.mesh("gate_rock", "natural"),
 		"The orcs' kit stands in for natural rock: its own wall there, the dungeon kit's in worked stone, and a cave's mouth stays the cave kit's")
 	check(CaveKit.mesh("wall", "worked", "") == wall and CaveKit.mesh("wall", "worked", "no_such_kit") == wall, "No kit, or an unknown one, is the family's piece")
-	# A kit that borrows a piece shares the mesh; one piece standing for two is one mesh.
-	check(CaveKit.mesh("gate", "worked", "elven_house") == CaveKit.mesh("gate", "worked", "elven"), "The elven house keeps the elven doorway")
+	check(WallKits.path_of("elven_house", "gate") == WallKits.path_of("elven", "gate") and CaveKit.kit_of(CaveKit.mesh("gate", "worked", "elven_house")) == "elven_house"
+		and CaveKit.kit_of(CaveKit.mesh("gate", "worked", "elven")) == "elven", "The elven house keeps the elven doorway, told as its own")
 	check(CaveKit.mesh("wall_detail", "worked", "elven") == CaveKit.mesh("wall", "worked", "elven"), "The elven panel is its own variant")
-	check(CaveKit.mesh("wall", "worked", "dwarven_defiled") != dwarven and CaveKit.mesh("gate", "worked", "dwarven_defiled") == CaveKit.mesh("gate", "worked", "dwarven"),
+	check(CaveKit.mesh("wall", "worked", "dwarven_defiled") != dwarven and WallKits.path_of("dwarven_defiled", "gate") == WallKits.path_of("dwarven", "gate")
+		and CaveKit.kit_of(CaveKit.mesh("gate", "worked", "dwarven_defiled")) == "dwarven_defiled",
 		"The defiled kit has its own wall and the dwarven doorway")
 	# The pieces are the base's module: a wall 4 wide and 4.15 high with its back on the boundary, a doorway 4.4 by 4.4.
 	var kit_box: AABB = wall.get_aabb()

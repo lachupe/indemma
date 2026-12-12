@@ -71,24 +71,17 @@ var side := OptionButton.new()
 var race := OptionButton.new()
 var subrace := OptionButton.new()
 var klass := OptionButton.new()
-var body_label := HudStyle.label("", HudStyle.SMALL_SIZE)
-var body_previous := Button.new()
-var body_next := Button.new()
 var discovery := DiscoverySection.new()
 var problem := HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
 var create_button := Button.new()
 var back_button := Button.new()
-const STARTS: PackedStringArray = [ProfileStoreScript.START_DEFAULTS, ProfileStoreScript.START_MINE, ProfileStoreScript.START_OTHER,
-	ProfileStoreScript.START_TEMPLATES]
-const START_NAMES: PackedStringArray = ["Defaults", "My profile", "Another profile", "Templates"]
+const STARTS: PackedStringArray = [ProfileStoreScript.START_TEMPLATES, ProfileStoreScript.START_OTHER]
+const START_NAMES: PackedStringArray = ["Built-in templates", "Another profile"]
 const OFFLINE_NAME_PROMPT: String = "Optional: an offline character may be nameless."
-const NO_CLASS_FILE: String = "No class file"
-const SHIPPED_KEYS: String = "Shipped keys"
+const NO_CLASS_FILE: String = "None"
 var offline: bool = false
 var template_class := OptionButton.new()
-var template_keys := OptionButton.new()
 var _template_class_ids: Array[String] = []
-var _template_key_ids: Array[String] = []
 var _template_controls: Array[Control] = []
 var start_from := OptionButton.new()
 var other_profile := OptionButton.new()
@@ -112,9 +105,6 @@ var side_ids: Array[String] = []
 var race_ids: Array[String] = []
 var subrace_ids: Array[String] = []
 var class_ids: Array[String] = []
-var bodies: PackedStringArray = []
-var body_index: int = 0
-var _body_avatar: String = ""
 
 func _init() -> void:
 	name = "ProfileScreen"
@@ -225,31 +215,23 @@ func build_creation() -> void:
 		add_field(identity, str(pair[0]), pair[1] as Control)
 		_identity_controls.append_array([identity.get_child(identity.get_child_count() - 2), pair[1] as Control])
 	add_field(identity, "Class", klass)
-	var body_row := HBoxContainer.new()
-	body_row.add_theme_constant_override("separation", 4)
-	HudStyle.window_button(body_previous, "<", &"", func() -> void: step_body(-1))
-	HudStyle.window_button(body_next, ">", &"", func() -> void: step_body(1))
-	body_label.clip_text = true
-	body_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	body_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	body_row.add_child(body_previous)
-	body_row.add_child(body_label)
-	body_row.add_child(body_next)
-	add_field(identity, "Body", body_row)
 	build_preview()
 	stage.add_child(preview)
 	stage.add_child(pose_row)
 	stage.add_child(appearance_heading)
-	avatar_picker.selected.connect(follow_avatar_body)
+	avatar_picker.selected.connect(func(_id: String) -> void: show_body())
 	stage.add_child(avatar_picker)
 	options.add_child(discovery)
+	var start_heading: Control = HudStyle.text("Aliases and bindings", HudStyle.SMALL_SIZE, &"title")
+	options.add_child(start_heading)
+	_start_controls.append(start_heading)
 	var grid := GridContainer.new()
 	build_fields(grid)
 	options.add_child(grid)
 	for words: String in START_NAMES:
 		start_from.add_item(words)
 	start_from.item_selected.connect(func(_index: int) -> void: update_start(true))
-	add_field(grid, "Start from", start_from)
+	add_field(grid, "Import from", start_from)
 	_start_controls.append_array([grid.get_child(grid.get_child_count() - 2), start_from])
 	other_profile.item_selected.connect(func(_index: int) -> void: update_start(true))
 	add_field(grid, "Profile", other_profile)
@@ -260,16 +242,8 @@ func build_creation() -> void:
 	for id: String in ConfigTree.template_classes():
 		template_class.add_item(id.capitalize())
 		_template_class_ids.append(id)
-	add_field(grid, "Class file", template_class)
+	add_field(grid, "Class template", template_class)
 	_template_controls.append_array([grid.get_child(grid.get_child_count() - 2), template_class])
-	template_keys.name = "TemplateKeys"
-	template_keys.add_item(SHIPPED_KEYS)
-	_template_key_ids.append("")
-	for id: String in ConfigTree.key_layouts():
-		template_keys.add_item(id)
-		_template_key_ids.append(id)
-	add_field(grid, "Keys layout", template_keys)
-	_template_controls.append_array([grid.get_child(grid.get_child_count() - 2), template_keys])
 	var parts := HFlowContainer.new()
 	parts.add_theme_constant_override("h_separation", 8)
 	for group: String in ProfileStoreScript.GROUPS:
@@ -284,7 +258,7 @@ func build_creation() -> void:
 		box.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 		HudStyle.keep_keys_away(box)
 	copies[ProfileStoreScript.GROUP_DISCOVERY].toggled.connect(func(_on: bool) -> void: fill_discovery())
-	add_field(grid, "Copy", parts)
+	add_field(grid, "Import", parts)
 	_start_controls.append_array([grid.get_child(grid.get_child_count() - 2), parts])
 	start_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	grid.add_child(Control.new())
@@ -292,8 +266,8 @@ func build_creation() -> void:
 	_start_controls.append_array([grid.get_child(grid.get_child_count() - 2), start_note])
 	side.item_selected.connect(func(_index: int) -> void: fill_races())
 	race.item_selected.connect(func(_index: int) -> void: fill_race_choices())
-	klass.item_selected.connect(func(_index: int) -> void: class_changed())
-	sex.item_selected.connect(func(_index: int) -> void: fill_bodies())
+	klass.item_selected.connect(func(_index: int) -> void: refresh_avatars())
+	sex.item_selected.connect(func(_index: int) -> void: refresh_avatars())
 	subrace.item_selected.connect(func(_index: int) -> void: refresh_avatars())
 	problem.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	HudStyle.window_button(back_button, "Back", &"", back)
@@ -454,7 +428,6 @@ func show_creation() -> void:
 	offline = false
 	editing_slug = ""
 	avatar_picker.selected_id = ""
-	_body_avatar = ""
 	name_field.editable = true
 	name_field.tooltip_text = ""
 	name_field.placeholder_text = "Your MUME name"
@@ -548,11 +521,8 @@ func fill_starts() -> void:
 				other_profile.add_item("%s (offline)" % ProfileStoreScript.label_of(entry))
 				_other_slugs.append(str(entry.get("slug", "")))
 	start_from.set_item_disabled(STARTS.find(ProfileStoreScript.START_OTHER), _other_slugs.is_empty())
-	for start: String in [ProfileStoreScript.START_DEFAULTS, ProfileStoreScript.START_MINE]:
-		start_from.set_item_disabled(STARTS.find(start), offline)
-	start_from.select(STARTS.find(ProfileStoreScript.START_TEMPLATES) if offline else 0)
+	start_from.select(STARTS.find(ProfileStoreScript.START_TEMPLATES))
 	template_class.select(maxi(0, _template_class_ids.find(current(klass, class_ids))))
-	template_keys.select(0)
 	if not _other_slugs.is_empty():
 		other_profile.select(0)
 	for group: String in copies:
@@ -564,19 +534,10 @@ func start_choice() -> String:
 	return STARTS[clampi(start_from.selected, 0, STARTS.size() - 1)]
 
 func record_source() -> String:
-	match start_choice():
-		ProfileStoreScript.START_OTHER:
-			return current(other_profile, _other_slugs)
-		ProfileStoreScript.START_MINE:
-			if not active_slug.is_empty():
-				return active_slug
-			return store.last_slug() if store != null else ""
-	return ""
+	return current(other_profile, _other_slugs) if start_choice() == ProfileStoreScript.START_OTHER else ""
 
 func groups_ticked() -> PackedStringArray:
 	var ticked: PackedStringArray = []
-	if start_choice() == ProfileStoreScript.START_DEFAULTS:
-		return ticked
 	for group: String in copies:
 		if copies[group].button_pressed:
 			ticked.append(group)
@@ -588,20 +549,8 @@ func update_start(refill: bool = false) -> void:
 		control.visible = start == ProfileStoreScript.START_OTHER and _start_controls[0].visible
 	for control: Control in _template_controls:
 		control.visible = start == ProfileStoreScript.START_TEMPLATES and _start_controls[0].visible
-	for group: String in copies:
-		copies[group].disabled = start == ProfileStoreScript.START_DEFAULTS
 	copy_knowledge.visible = start == ProfileStoreScript.START_OTHER
-	match start:
-		ProfileStoreScript.START_DEFAULTS:
-			start_note.text = "As shipped: nothing is copied."
-		ProfileStoreScript.START_TEMPLATES:
-			start_note.text = "The ticked parts of the class file, and the keys layout as an include."
-		ProfileStoreScript.START_MINE:
-			var mine: Dictionary = store.row(record_source()) if store != null else {}
-			start_note.text = "Your core.txt is shared by every character; other settings from %s." % str(mine.get("name", "")) \
-				if not mine.is_empty() else "Your core.txt is shared by every character."
-		_:
-			start_note.text = ""
+	start_note.text = "The ticked parts of the class template, with the shipped keys." if start == ProfileStoreScript.START_TEMPLATES else ""
 	start_note.visible = not start_note.text.is_empty() and _start_controls[0].visible
 	if refill:
 		fill_discovery()
@@ -609,7 +558,7 @@ func update_start(refill: bool = false) -> void:
 func fill_discovery() -> void:
 	var source: String = record_source()
 	var copied: Dictionary = store.load_profile(source) if store != null and not source.is_empty() \
-		and start_choice() != ProfileStoreScript.START_DEFAULTS and copies[ProfileStoreScript.GROUP_DISCOVERY].button_pressed else {}
+		and copies[ProfileStoreScript.GROUP_DISCOVERY].button_pressed else {}
 	discovery.show_profile(copied)
 
 func describe(entry: Dictionary) -> String:
@@ -668,18 +617,14 @@ func edit_selected() -> void:
 	pick("race", str(profile.get("race", "")))
 	pick("subrace", str(profile.get("subrace", "")))
 	pick("class", str(profile.get("class", "")))
-	var kept_model: int = bodies.find(str(profile.get("model", "")))
-	if kept_model >= 0:
-		body_index = kept_model
-		show_body()
 	discovery.show_profile(profile)
 	for control: Control in _start_controls + _other_controls + _identity_controls:
 		control.visible = false
 	for control: Control in _fixed_controls:
 		control.visible = true
 	identity_line.text = identity_words()
-	avatar_picker.configure(values(), str(profile.get("avatar_id", "")))
-	validate()
+	avatar_picker.configure(values(), str(profile.get("avatar_id", "")), str(profile.get("model", "")))
+	show_body()
 
 func identity_words() -> String:
 	var race_words: String = str(races.race(current(race, race_ids)).get("name", current(race, race_ids)))
@@ -690,7 +635,7 @@ func identity_words() -> String:
 
 func refresh_avatars() -> void:
 	avatar_picker.configure(values(), avatar_picker.selected_id)
-	follow_body_avatar()
+	show_body()
 
 func ask_delete() -> void:
 	var slug: String = selected_slug()
@@ -750,57 +695,17 @@ func fill_race_choices() -> void:
 	else:
 		subrace.disabled = false
 	subrace.select(0)
-	fill_bodies()
-
-func class_changed() -> void:
-	if AvatarCatalogue.CLASS_FILTERS:
-		fill_bodies()
-
-func fill_bodies() -> void:
-	var class_id: String = current(klass, class_ids) if AvatarCatalogue.CLASS_FILTERS else ""
-	bodies = races.bodies(current(race, race_ids), class_id, current(sex, SEXES))
-	body_index = 0
-	show_body()
 	refresh_avatars()
 
-func step_body(by: int) -> void:
-	if bodies.is_empty():
-		return
-	body_index = posmod(body_index + by, bodies.size())
-	show_body()
-
 func show_body() -> void:
-	var many: bool = bodies.size() > 1
-	body_previous.disabled = not many
-	body_next.disabled = not many
-	if bodies.is_empty():
-		body_label.text = "No body installed"
+	if chosen_body().is_empty():
 		clear_preview()
 	else:
-		body_label.text = "Body %d of %d" % [body_index + 1, bodies.size()]
-		body_label.tooltip_text = bodies[body_index].get_file()
 		update_preview()
-	follow_body_avatar()
 	validate()
 
-func follow_body_avatar() -> void:
-	var own: String = avatar_picker.catalogue.for_body(chosen_body(), values())
-	var current_id: String = avatar_picker.selected_id
-	if not own.is_empty() or current_id.is_empty() or current_id == _body_avatar:
-		if own != current_id:
-			avatar_picker.configure(values(), own)
-	_body_avatar = own
-
-func follow_avatar_body(id: String) -> void:
-	var body: String = str(avatar_picker.catalogue.entry(id).get("body", ""))
-	var at: int = bodies.find(body) if not body.is_empty() else -1
-	if at < 0 or at == body_index:
-		return
-	body_index = at
-	show_body()
-
 func chosen_body() -> String:
-	return bodies[body_index] if body_index < bodies.size() else ""
+	return avatar_picker.body()
 
 static func current(dropdown: OptionButton, ids: Array[String]) -> String:
 	var index: int = dropdown.selected
@@ -811,8 +716,8 @@ func pick(field: String, id: String) -> bool:
 		"side": return pick_in(side, side_ids, id, fill_races)
 		"race": return pick_in(race, race_ids, id, fill_race_choices)
 		"subrace": return pick_in(subrace, subrace_ids, id, refresh_avatars)
-		"class": return pick_in(klass, class_ids, id, class_changed)
-		"sex": return pick_in(sex, SEXES, id, fill_bodies)
+		"class": return pick_in(klass, class_ids, id, refresh_avatars)
+		"sex": return pick_in(sex, SEXES, id, refresh_avatars)
 	return false
 
 static func pick_in(dropdown: OptionButton, ids: Array[String], id: String, then: Callable) -> bool:
@@ -892,12 +797,10 @@ func start_config(profile: Dictionary, groups: PackedStringArray, source: String
 	var by_group: Dictionary[String, String] = {ProfileStoreScript.GROUP_ALIASES: "aliases", ProfileStoreScript.GROUP_BINDINGS: "bindings",
 		ProfileStoreScript.GROUP_VARIABLES: "vars", ProfileStoreScript.GROUP_ACTION_BAR: "buttons"}
 	for group: String in by_group:
-		if start_choice() == ProfileStoreScript.START_DEFAULTS or group in groups:
+		if group in groups:
 			kinds.append(by_group[group])
 	if start_choice() == ProfileStoreScript.START_TEMPLATES:
-		var layout: String = current(template_keys, _template_key_ids)
-		return ConfigTree.start_character(rules_root, ProfileStoreScript.plays_of(profile), current(template_class, _template_class_ids), kinds, "",
-			PackedStringArray([layout]) if not layout.is_empty() else PackedStringArray())
+		return ConfigTree.start_character(rules_root, ProfileStoreScript.plays_of(profile), current(template_class, _template_class_ids), kinds)
 	var from: String = ProfileStoreScript.plays_of(store.load_profile(source)) if start_choice() == ProfileStoreScript.START_OTHER and not source.is_empty() else ""
 	return ConfigTree.start_character(rules_root, ProfileStoreScript.plays_of(profile), str(profile.get("class", "")), kinds, from)
 

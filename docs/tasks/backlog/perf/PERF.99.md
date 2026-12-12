@@ -48,3 +48,11 @@ Blockers / unverified: <explicit, or none>
     LandBake: the shader variants compiled in 4749 ms
 
 room.attach overlaps PERF.36 (stand-in renew); side_draw.index/shell are new here.
+
+## Covers
+
+| request | room | words | picture |
+|---|---|---|---|
+| db0ad6e924d9d7969a7c5b0182f6c9ca | 1490 Tower Hills | "fps drops to 16 here#" | `<keep>/finds/request-pictures/db0ad6e924d9d7969a7c5b0182f6c9ca.webp` |
+
+Arrived 2026-12-12T10:32:27Z from the user's install (10947ad3, client 0.2.0); filed here by the Coordinator's call.

@@ -6,6 +6,28 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-12 — The 0.2.1 update has its own What's new text in the launcher
+
+## 2026-12-12 — No more square grid in the grass of open fields.
+
+## 2026-12-12 — Only the shipped default keys exist: the keys-classic and keys-f3-target layouts are no longer shipped
+
+## 2026-12-12 — In third person the camera follows the mouse by default, also for installs that had saved the old default
+
+## 2026-12-12 — The character setup page names its choices plainly: aliases and bindings imported from built-in templates, the default keys, Discovery options in words
+
+## 2026-12-12 — Character creation: the body is chosen with the portrait; the portrait arrows change the body, and only bodies of the chosen race are offered
+
+## 2026-12-12 — Clicking a figure while looking around or fighting no longer opens its examine card and frees the pointer
+
+## 2026-12-12 — Rooms a hand placed inside an instance keep the hand's size and spot; neighbours no longer grow into them
+
+## 2026-12-12 — Split plain water shaders to eliminate full-screen copies on Plain water and Compatibility, and trimmed redundant water, rock/roof detail, mountain noise, and road texture ALU.
+
+## 2026-12-12 — Batched console transcript renders and scrollback trims, unblocked file reads from unrelated background I/O writes, moved command history serialization off the Enter send path, and removed the dead per-frame status string loop.
+
+## 2026-12-12 — Fixed Compatibility double-darkening in cover clutter, cave formations and stone roads by routing all shaders through colour_space.gdshaderinc.
+
 ## 2026-12-12 — The 0.2.0 release notes add what pkg28 and pkg29 brought: place sounds, notices, offline characters, real models first and the east temple.
 
 ## 2026-12-12 — A cave mouth above a valley's river stands on its path with a foot of rock, no longer hanging over the valley
@@ -275,25 +297,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-08 — The launcher has a Graphics panel: pick the preset and the start settings before Play; it is pre-selected for your graphics card and opens by itself after a start that did not finish.
 
 ## 2026-12-08 — The launcher has a Graphics panel: pick the preset and the start settings before Play; it is pre-selected for your graphics card and opens by itself after a start that did not finish.
-
-## 2026-12-08 — The far land is now drawn from the same pre-drawn textures as the land near the character, built a little at a time so no frame waits on it.
-
-## 2026-12-08 — The launcher has a Graphics panel: pick the preset and the start settings before Play; it is pre-selected for your graphics card and opens by itself after a start that did not finish.
-
-## 2026-12-08 — Assigned the orphan piece-store cleanup ticket its backlog number.
-
-## 2026-12-08 — Filed a P3 follow-up to drop piece-store kinds no current step owns.
-
-## 2026-12-08 — Prepared the remaining model and entrance proof lists and noted the existing instance-cache proof.
-
-## 2026-12-08 — Drafted the listening and performance acceptance checks in their six ticket records.
-
-## 2026-12-08 — Recorded the full edges parity comparison and its timing limits.
-
-## 2026-12-08 — Closed the stale PERF.57 map-tier pooling record after package nb1207j.
-
-## 2026-12-08 — Tickets no picture can judge (sound, performance, feel) reach the acceptance page on the user's word, with their question and no pictures (FEAT.557)
-
-## 2026-12-08 — Caves now drip and, now and then, rocks fall in the distance, and dark forests creak, each from its own direction over a quieter, steadier background.
-
-## 2026-12-08 — Caves now drip and, now and then, rocks fall in the distance, and dark forests creak, each from its own direction over a quieter, steadier background.

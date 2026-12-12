@@ -308,7 +308,7 @@ static func _to_disk(mesh: Mesh, surface: int, kept_arrays: Array) -> void:
 	var path: String = _disk_file(mesh, surface)
 	if path.is_empty() or not _fits(kept_arrays, mesh, surface):
 		return
-	IoQueue.in_order(_write_disk.bind(path, source_path(mesh), kept_arrays))
+	IoQueue.in_order(_write_disk.bind(path, source_path(mesh), kept_arrays), path)
 
 static func _write_disk(path: String, source: String, kept_arrays: Array) -> void:
 	DirAccess.make_dir_recursive_absolute(DISK_DIR)
