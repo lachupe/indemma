@@ -526,9 +526,6 @@ func open_map_requests() -> void:
 func open_settings(tab: String) -> void:
 	settings.open(tab)
 
-func key_settings() -> Dictionary:
-	return {}
-
 func load_key_layers() -> void:
 	var chosen: Dictionary = key_profile()
 	commands.load_rules("" if chosen.is_empty() else plays_of(chosen))

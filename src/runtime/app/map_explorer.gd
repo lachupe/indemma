@@ -347,6 +347,7 @@ func _ready() -> void:
 		input_debug = true
 	if auto_load:
 		settings.restore(Settings.USER, kept)
+		main_menu.load_key_layers()
 		if not MapSeed.is_seed(map_path):
 			map_path = SHIPPED_MAP
 		for argument: String in OS.get_cmdline_user_args():
