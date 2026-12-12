@@ -1198,7 +1198,8 @@ def main(argv=None):
         return 1
     if args.out:
         import subprocess
-        subprocess.run([sys.executable, os.path.join(PROJECT, "tools", "store_check.py"), "verified", args.folder, "--out", args.out], check=True)
+        from bake.shared import step_record
+        subprocess.run(step_record.command("store_check", "verified", args.folder, "--out", args.out), check=True, cwd=PROJECT)
     return 0
 
 
