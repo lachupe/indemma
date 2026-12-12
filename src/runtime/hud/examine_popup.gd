@@ -73,22 +73,24 @@ func fill_stats() -> void:
 		return
 	var written: bool = thing_card.written_shown()
 	var sources: Dictionary = entry.get("sources", {}) if written and entry.get("sources") is Dictionary else {}
-	var tiles := HBoxContainer.new()
-	tiles.name = "Ratings"
-	tiles.add_theme_constant_override("separation", HudStyle.GAP)
-	tiles.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var rated: Array[String] = []
 	for field: String in ["ob", "db", "pb"]:
-		var given: PackedStringArray = HoverCard.values_of(sources, field)
-		if given.is_empty():
-			continue
-		var tile: Control = HudStyle.tile(field.to_upper(), str(HoverCard.RATINGS.get(given[0], given[0])))
-		tile.name = "Tile%s" % field.to_upper()
-		tile.custom_minimum_size.x = 76.0
-		tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		(tile.get_node(^"Figure") as Label).add_theme_font_size_override("font_size", HudStyle.BODY_SIZE)
-		tiles.add_child(tile)
-	if tiles.get_child_count() > 0:
+		if not HoverCard.values_of(sources, field).is_empty():
+			rated.append(field)
+	if not rated.is_empty():
+		var tiles := HBoxContainer.new()
+		tiles.name = "Ratings"
+		tiles.add_theme_constant_override("separation", HudStyle.GAP)
+		tiles.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		stats_box.add_child(tiles)
+		for field: String in rated:
+			var given: PackedStringArray = HoverCard.values_of(sources, field)
+			var tile: Control = HudStyle.tile(field.to_upper(), str(HoverCard.RATINGS.get(given[0], given[0])))
+			tile.name = "Tile%s" % field.to_upper()
+			tile.custom_minimum_size.x = 76.0
+			tile.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			(tile.get_node(^"Figure") as Label).add_theme_font_size_override("font_size", HudStyle.BODY_SIZE)
+			tiles.add_child(tile)
 	var levels: PackedStringArray = []
 	for level: String in HoverCard.values_of(sources, "level"):
 		if level.length() <= HoverCard.LEVEL_LIMIT:

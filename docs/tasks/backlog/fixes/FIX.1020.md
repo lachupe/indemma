@@ -44,6 +44,23 @@ Run buildings_smoke by name on the current bake (map tier); the quick gate of th
 
 ## Decisions and evidence
 
+- 2026-12-10 (fix/flying-doors): on main 2da5f9ba54 the row 18525:north|18534:south is a 2.75 x 1.4 field gate in drystone (way_records.
+  yard_gate(), landed): window 1.4 high, so neither leaf nor cover reaches the lid; 18534-s/n.png show nothing in the air. Likely the 4.05 was the
+  pre-yard-gate leaf. Next: run buildings_smoke by name on the current bake and un-park it (not run here).
+- 2026-12-12, Bug Fixes session: a real fault of the bake, not a stale check. Reproduced on main 64a36eda8e (buildings_smoke,
+  survey_clearance, the same four failures). Probe (building 18534 = 18534, 18547, 18548): lid base 4.15 after MapRoof.fit (4.55
+  before; fit's tops 1.01), rise 4.20; Way_18534_south/WayLeaf/InlaySlab y -0.50..8.20, the leaf pieces -0.10..5.80.
+  The way 18525:north|18534:south is a secret (HIDDEN) plank door in the house's stone wall (the reading: house_door, wood leaf,
+  set into the building). The edge bake gives it `found_leaf: "rock"` ("D4: the rock's own face"), so once found (and in the
+  smoke) it is drawn as WayInlayLook's rockdoor: a cliff face up to the land's top, inside the house's lid.
+  Cause: bake/edges/door_look.py found_of() asks kit_walled(facts) for "a secret in a built wall shows its own leaf once found
+  (FIX.512)", and facts["kit"] is the kit of the door's FACE (bake/edges/doors.py: kit_face.of(step, rid, side)). The face here is
+  `a`, the outdoor room 18525, which has no kit wall; the wall the door stands in is face b's (18534, mannish, worked, built). So the
+  rule misses and the fallback picks rock.
+  Fix (bake edges, after the bake split): found_of judges the wall the door stands in, the side's built face, whichever face the
+  door is hung on; one reader of "the side's built wall" for found_of and kit_walled. Then a census of found_leaf "rock" on sides
+  with a built face (expected 0) and buildings_smoke back in its tier.
+
 - Sources: `<storage>/tmp/hunt/integ/after-bake/PARKED.md` and `TRIAGE.md` (2026-12-09, the huntbake landing; solo logs in `after-bake/solo/*.map.log`).
 - Filed 2026-12-09 by the Bug Fixes session from the after-bake triage; nothing was run for this record.
 
@@ -53,13 +70,9 @@ Run buildings_smoke by name on the current bake (map tier); the quick gate of th
 
 ## Handoff / resume
 
-Updated: 2026-12-09 Europe/Riga
-Commit: none
-Implemented: nothing
-Validation: none
-Next action: one look at the named rooms, then fix the cause or the check
-Blockers / unverified: the suspected cause is the triage's reading, not proven
-
-Update 2026-12-10 (fix/flying-doors): on main 2da5f9ba54 the row 18525:north|18534:south is a 2.75 x 1.4 field gate in drystone (way_records.
-yard_gate(), landed): window 1.4 high, so neither leaf nor cover reaches the lid; 18534-s/n.png show nothing in the air. Likely the 4.05 was the
-pre-yard-gate leaf. Next: run buildings_smoke by name on the current bake and un-park it (not run here).
+Updated: 2026-12-12 (local time)
+Commit: text only (the cause, this record)
+Implemented: nothing in code; the cause is found (Decisions and evidence, 2026-12-12)
+Validation: buildings_smoke on main 64a36eda8e (red, the same four checks); probe <storage>/hunt/fix1020/
+Next action: after the bake split, change bake/edges door_look.found_of to judge the side's built face (see the evidence); census; un-park buildings_smoke
+Blockers / unverified: the bake split freeze (bake code)

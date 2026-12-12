@@ -102,6 +102,7 @@ func run() -> void:
 	app.catalogue = map
 	app.overlay = overlay
 	app.window.configure(map, overlay, "20")
+	app.body_view.place_synced(MapMatch.CONFIRMED)
 	app.navigator.confirm_room("20", true)
 	await await_frames_until(func() -> bool: return app.window.drawn_whole())
 	for frame: int in range(30): await process_frame

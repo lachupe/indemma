@@ -83,4 +83,4 @@ Accounting: 3218 records; blocked=7; done=1524; needs-decision=8; needs-review=8
 
 More: `python3 tools/task_index.py list --priority=P1`.
 
-Accounting: 3234 records; blocked=7; done=1532; needs-decision=8; needs-review=8; needs-verification=166; open=1316; parked=19; superseded=178.
+Accounting: 3234 records; blocked=7; done=1535; needs-decision=8; needs-review=8; needs-verification=166; open=1313; parked=19; superseded=178.
