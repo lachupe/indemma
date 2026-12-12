@@ -736,6 +736,24 @@
       "bake.ways.way_export",
       "bake.ways.way_trace"
      ]
+    },
+    "way_gates": {
+     "python": [
+      "bake.ways.gate_pieces",
+      "bake.ways.way_records"
+     ]
+    },
+    "side_walls": {
+     "python": [
+      "bake.ways.wall_pieces",
+      "bake.ways.way_records"
+     ]
+    },
+    "cave_shell_ways": {
+     "python": [
+      "bake.ways.shell_pieces",
+      "bake.ways.way_records"
+     ]
     }
    },
    "rows": {
@@ -776,6 +794,15 @@
       "data/props/way_shapes.json",
       "tests/way_plate_ratchet.json"
      ]
+    },
+    "way_gates": {
+     "code": "way_gates"
+    },
+    "side_walls": {
+     "code": "side_walls"
+    },
+    "cave_shell_ways": {
+     "code": "cave_shell_ways"
     }
    }
   },
