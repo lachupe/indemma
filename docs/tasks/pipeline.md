@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); on the user's own word a landed ticket no picture judges goes to `user` by `task_index.py stage ID ask-user --why=...` (ADR 0294); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 53, gate 20, package 0, baking 0, shots 97, live 0, user 9 (179 in flight).
+Counts: fixing 53, gate 20, package 0, baking 0, shots 97, live 0, user 0 (170 in flight).
 
 ## fixing (53) — a worker is on it
 
@@ -197,14 +197,6 @@ none
 
 none
 
-## user (9) — waiting for the user's own check
+## user (0) — waiting for the user's own check
 
-- [FEAT.348](../../docs/tasks/backlog/features/FEAT.348.md) Sockets step 2a: exit table, turn auto, gem draft tool (no bake chang… (open, P1) — no branch — no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)
-- [FEAT.360](../../docs/tasks/backlog/features/FEAT.360.md) Miniature wall detectors: four classes counted from the shipped world… (open, P1) — fix/batch-d@ed89f21c9 — verified by shots 2026-11-26: tool feature, needs no look: python3 tools/place_walls_census.py --miniatures --json runs on main a597fd4f1 and reports the four classes over 490 miniatures (la
-- [FEAT.361](../../docs/tasks/backlog/features/FEAT.361.md) Miniature wall detectors as bake-verify warn bands (FEAT.360 classes… (open, P1) — no branch — no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)
-- [PERF.52](../../docs/tasks/backlog/perf/PERF.52.md) Profile editor: shader compilation blocks the rendering on Windows (t… (needs-verification, P1) — perf/warm-figures-1205 — acceptance question (needs the user's Windows machine, cold shader cache): does the profile editor still freeze while you pick options?
-- [PERF.53](../../docs/tasks/backlog/perf/PERF.53.md) The GPU works nonstop even when idle (50-60 % of an RTX 5060 Ti at a… (needs-verification, P1) — perf/dim-setting-1205 — acceptance question (needs the user's Windows GPU load; 5060 is the GPU): is the GPU load low when the window is idle or unfocused (Dim when unused 10/30/Off)?
-- [FEAT.441](../../docs/tasks/backlog/features/FEAT.441.md) Indemma: the player-facing places that still say mume3d (window title… (needs-verification, P2) — feat/logo-screen — acceptance question (tests cover the rename tool; the title, launcher, download and About page show only on a release build): do they all say Indemma, never mume3d?
-- [FEAT.501](../../docs/tasks/backlog/features/FEAT.501.md) Minimap: exits between rooms drawn as yellow lines, as MMapper and th… (needs-verification, P2) — no branch — no note
-- [FEAT.558](../../docs/tasks/backlog/features/FEAT.558.md) Release notes (What's new) shown by the launcher while it updates (needs-verification, P2) — claude/feat-release-notes-ec44a5 — no note
-- [PERF.41](../../docs/tasks/backlog/perf/PERF.41.md) one rule for visibility ranges: by size, by preset, following the zoo… (needs-verification, P2) — perf/41-visibility — acceptance question (range rule tested; a lit daylight capture at zoom 21/35/52 is not taken): on Balanced at Fangorn and Bree, are primitives down 20% or more and does nothing vanish when zooming out?
+none
