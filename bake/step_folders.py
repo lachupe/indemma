@@ -35,6 +35,7 @@ import glob
 import hashlib
 import json
 import os
+import re
 import shlex
 import shutil
 import subprocess
@@ -58,6 +59,13 @@ KEEP_RUNS = 3
 KEEP_GOOD = 1
 WORLD = os.path.join(manifest.PROJECT, "data", "world")
 GODOT_RUN = "run.sh"
+GODOT_CACHE_FILES = frozenset((
+    ".gdignore", "extension_list.cfg", "global_script_class_cache.cfg", "import.lock",
+    "run-import.log", "scene_groups_cache.cfg", "uid_cache.bin",
+))
+GODOT_CACHE_DIRS = frozenset(("editor", "imported", "shader_cache"))
+GODOT_IMPORTED_FILE = re.compile(r"^.+-[0-9a-f]{32}\.[A-Za-z0-9_.]+$")
+CACHE_KINDS = ("native", "bake-calls", "bake-tasks")
 
 
 class Broke(RuntimeError):
@@ -258,6 +266,91 @@ def _store_listing(store_file, skip=None):
     return {path: entry for path, entry in _listing(store_dir, skip=skip).items() if path not in ignored}
 
 
+def _tree_digest(folder_path):
+    hasher = hashlib.sha256()
+    for base, dirs, files in os.walk(folder_path):
+        dirs.sort()
+        files.sort()
+        rel_base = os.path.relpath(base, folder_path)
+        for name in dirs:
+            full = os.path.join(base, name)
+            rel = name if rel_base == "." else os.path.join(rel_base, name)
+            kind = _entry(full) if os.path.islink(full) else ["d"]
+            hasher.update(("%s\0%s\n" % (rel, json.dumps(kind))).encode())
+        for name in files:
+            full = os.path.join(base, name)
+            rel = name if rel_base == "." else os.path.join(rel_base, name)
+            hasher.update(("%s\0%s\n" % (rel, json.dumps(_entry(full)))).encode())
+    return ["tree", hasher.hexdigest()]
+
+
+def _godot_listing(godot_dir, strict=False):
+    if not godot_dir or not os.path.lexists(godot_dir):
+        return {}
+    if os.path.islink(godot_dir) or not os.path.isdir(godot_dir):
+        return {godot_dir: _entry(godot_dir)}
+    out = {godot_dir: ["d"]} if strict else {}
+    with os.scandir(godot_dir) as entries:
+        sorted_entries = sorted(entries, key=lambda e: e.name)
+    for entry in sorted_entries:
+        name, full = entry.name, entry.path
+        if entry.is_symlink():
+            out[full] = _entry(full)
+        elif entry.is_dir(follow_symlinks=False):
+            if strict:
+                if name == "imported":
+                    out[full] = _tree_digest(full)
+                else:
+                    out[full] = ["d"]
+                    out.update(_listing(full))
+            elif name not in GODOT_CACHE_DIRS:
+                out[full] = ["d"]
+                out.update(_listing(full))
+            elif name == "imported":
+                with os.scandir(full) as sub_entries:
+                    for sub in sub_entries:
+                        if sub.is_symlink():
+                            out[sub.path] = _entry(sub.path)
+                        elif sub.is_dir(follow_symlinks=False):
+                            out[sub.path] = ["d"]
+                            out.update(_listing(sub.path))
+                        elif not GODOT_IMPORTED_FILE.match(sub.name):
+                            out[sub.path] = _entry(sub.path)
+            else:
+                for base, dirs, files in os.walk(full):
+                    for child in dirs + files:
+                        path = os.path.join(base, child)
+                        if os.path.islink(path):
+                            out[path] = _entry(path)
+        elif strict or name not in GODOT_CACHE_FILES:
+            out[full] = _entry(full)
+    return out
+
+
+def _cache_listing(cache_dirs):
+    out = {}
+    for kind, folder_path in cache_dirs:
+        if not os.path.lexists(folder_path):
+            continue
+        if os.path.islink(folder_path) or not os.path.isdir(folder_path):
+            out[folder_path] = _entry(folder_path)
+            continue
+        for base, dirs, files in os.walk(folder_path):
+            rel = os.path.relpath(base, folder_path)
+            depth = 0 if rel == "." else rel.count(os.sep) + 1
+            for name in dirs:
+                full = os.path.join(base, name)
+                if os.path.islink(full) or kind == "native" or depth >= 1:
+                    out[full] = _entry(full) if os.path.islink(full) else ["d"]
+            for name in files:
+                full = os.path.join(base, name)
+                allowed = (kind == "native" and depth == 0 and name.endswith(".so")) or (
+                    kind in ("bake-calls", "bake-tasks") and depth == 1 and name.endswith(".pkl"))
+                if os.path.islink(full) or not allowed:
+                    out[full] = _entry(full)
+    return out
+
+
 def prepare(work, tag, argv=(), from_run=None):
     """Step `tag`'s folder made anew: out/, tmp/, in/ linked (read-only), and what the work folder, data/, the store folder and any watched
     inputs hold now, for check(). A step outside the rule (the place) links nothing of a step release.sh left out (the verify of a trial --no-verify)."""
@@ -279,14 +372,34 @@ def prepare(work, tag, argv=(), from_run=None):
             raise Broke("step %s reads %s of step %s: there is none at %s" % (tag, name, producer, target))
         os.symlink(os.path.relpath(target, into), os.path.join(into, name))
     os.chmod(into, 0o555)
+    code = _code(tag)
+    godot = tag not in OUTSIDE and uses_godot(code, argv)
+    godot_dir = os.path.join(os.path.realpath(manifest.PROJECT), ".godot") if tag not in OUTSIDE else None
+    cache_dirs = []
+    if godot:
+        os.makedirs(godot_dir, exist_ok=True)
+        slot_dir = os.environ.get("GODOT_SLOT_DIR")
+        if slot_dir:
+            os.makedirs(slot_dir, exist_ok=True)
+        else:
+            common = paths.common_dir()
+            if common:
+                os.makedirs(os.path.join(common, "godot-slots"), exist_ok=True)
+        if code.entry:
+            cache_dirs = [[kind, os.path.abspath(paths.cache(kind, create=True))] for kind in CACHE_KINDS]
+    elif tag not in OUTSIDE:
+        cache_dirs = [[kind, os.path.abspath(paths.cache(kind, create=False))] for kind in CACHE_KINDS]
     store_file = os.path.abspath(paths.bake_store())
-    store_skip = None if uses_godot(_code(tag), argv) else os.path.abspath(paths.bake_keep())
+    store_skip = None if godot else os.path.abspath(paths.bake_keep())
     listing = _listing(work, skip=base)
     listing.update(_listing(os.path.join(manifest.PROJECT, "data")))
     listing.update(_store_listing(store_file, skip=store_skip))
+    listing.update(_godot_listing(godot_dir, strict=not godot))
+    listing.update(_cache_listing(cache_dirs))
     for path in watched:
         listing.update(_listing(path))
-    before = {"argv": _normalized(argv, work), "seq": _store_seq(), "listing": listing, "watched": watched, "store": [store_file, store_skip]}
+    before = {"argv": _normalized(argv, work), "seq": _store_seq(), "listing": listing, "watched": watched,
+              "store": [store_file, store_skip], "godot": godot_dir, "godot_strict": not godot, "caches": cache_dirs}
     with open(os.path.join(base, BEFORE), "w") as handle:
         json.dump(before, handle)
     return before
@@ -317,6 +430,8 @@ def _outside_problems(work, tag, record=None):
     store_file, store_skip = before.get("store", (None, None))
     if store_file:
         now.update(_store_listing(store_file, skip=store_skip))
+    now.update(_godot_listing(before.get("godot"), strict=before.get("godot_strict", False)))
+    now.update(_cache_listing(before.get("caches", ())))
     for path in before["watched"]:
         now.update(_listing(path))
     problems = ["changed %s, outside its folder" % path for path in _moved(before["listing"], now)]
@@ -524,6 +639,11 @@ def _under(path, root):
     return path == root or path.startswith(root + os.sep)
 
 
+def _lexical_under(path, root):
+    path, root = os.path.abspath(path), os.path.abspath(root)
+    return path == root or path.startswith(root + os.sep)
+
+
 def _map_paths(command, project_real):
     found = []
     take = False
@@ -586,48 +706,49 @@ def _readonly_binds(command, project_real, parent_real, work_real, world_real):
 def _writable_binds(work_real, world_real, project_real, parent_real, code, env):
     seen = []
 
-    def add(path):
+    def blocked(candidate, check, allow_project):
+        if check(work_real, candidate) or check(world_real, candidate) or check(candidate, work_real) or check(candidate, world_real):
+            return True
+        if check(project_real, candidate) or (not allow_project and check(candidate, project_real)):
+            return True
+        if parent_real and check(parent_real, candidate):
+            return True
+        return False
+
+    def add(path, allow_project=False):
         if not path:
             return
         real = os.path.realpath(path)
         if not os.path.exists(real):
             return
-        if _under(work_real, real) or _under(world_real, real) or _under(real, work_real) or _under(real, world_real):
+        if blocked(real, _under, allow_project):
             return
-        if _under(project_real, real) or (parent_real and _under(parent_real, real)):
-            return
-        if real not in seen:
-            seen.append(real)
+        if (real, real) not in seen:
+            seen.append((real, real))
+        target = os.path.abspath(path)
+        if target != real and not blocked(target, _lexical_under, allow_project) and (real, target) not in seen:
+            seen.append((real, target))
 
-    home = os.path.expanduser("~")
-    if env.get("XDG_DATA_HOME"):
-        add(env["XDG_DATA_HOME"])
-    else:
-        add(os.path.join(home, ".local", "share", "godot"))
-    add(env.get("INDEMMA_TOOL_LOGS") or os.path.join(home, ".local", "share", "indemma-tools"))
-    if env.get("XDG_CACHE_HOME"):
-        add(env["XDG_CACHE_HOME"])
-    else:
-        for rel in ((".cache", "godot"), (".cache", "nvidia"), (".cache", "mesa_shader_cache"), (".cache", "mesa_shader_cache_db"), (".nv",)):
-            add(os.path.join(home, *rel))
-    if env.get("XDG_CONFIG_HOME"):
-        add(env["XDG_CONFIG_HOME"])
-    else:
-        add(os.path.join(home, ".config", "godot"))
-    if env.get("GODOT_SLOT_DIR"):
-        add(env["GODOT_SLOT_DIR"])
+    godot_dir = os.path.join(project_real, ".godot")
+    if os.path.isdir(godot_dir) and not os.path.islink(godot_dir):
+        add(godot_dir, allow_project=True)
     common = paths.common_dir()
-    if common:
-        add(os.path.join(common, "godot-slots"))
-    machine_scratch = paths.machine("SCRATCH")
-    if machine_scratch:
-        add(os.path.join(machine_scratch, "godot-slots"))
-        add(os.path.join(machine_scratch, "capture-mesa-cache"))
+    common_slots = os.path.join(common, "godot-slots") if common else ""
+    slot_dir = env.get("GODOT_SLOT_DIR")
+    if slot_dir:
+        allow_slot = bool(common_slots) and os.path.abspath(slot_dir) == os.path.abspath(common_slots)
+        add(slot_dir, allow_project=allow_slot)
+    if common_slots:
+        add(common_slots, allow_project=True)
     if code is not None:
         reads_store = any(source == STORE for source, _name in code.reads)
         writes_store = any(not isinstance(entry, str) and entry[0] == STORE for entry in code.writes)
         if code.entry or reads_store or writes_store:
             add(os.path.dirname(os.path.abspath(paths.bake_store())))
+        if code.entry:
+            cache_root = env.get("MUME_CACHE") or paths.cache(create=False)
+            for kind in CACHE_KINDS:
+                add(os.path.join(cache_root, kind))
     return seen
 
 
@@ -659,8 +780,8 @@ def isolated(tag, work, command, code=None, env=None):
         args += ["--tmpfs", parent_real]
     for src, dst in _readonly_binds(command, project_real, parent_real if hide_parent else "", work_real, world_real):
         args += ["--ro-bind", src, dst]
-    for path in _writable_binds(work_real, world_real, project_real, parent_real if hide_parent else "", code, env):
-        args += ["--bind", path, path]
+    for src, dst in _writable_binds(work_real, world_real, project_real, parent_real if hide_parent else "", code, env):
+        args += ["--bind", src, dst]
     args += ["--tmpfs", work_real, "--bind", out, out, "--bind", tmp, tmp, "--tmpfs", into]
     if os.path.isdir(into):
         for name in sorted(os.listdir(into)):
@@ -700,17 +821,41 @@ def run(tag, work, command, from_run=None, manual_from=None):
     if manual_from in steps and steps.index(tag) < steps.index(manual_from) and _done_record(work, tag) is not None:
         say("taken as the kept folder holds it (--manual), though it would run: %s" % why)
         return 0
+    godot = tag not in OUTSIDE and uses_godot(code, command)
+    if godot and not shutil.which("bwrap"):
+        base = folder(work, tag)
+        os.makedirs(base, exist_ok=True)
+        message = "step %s needs bwrap to isolate Godot reads (not on PATH)" % tag
+        with open(os.path.join(base, LOG), "w") as log:
+            log.write(message + "\n")
+        say(message)
+        return 1
     try:
         prepare(work, tag, command, from_run)
     except Broke as error:
         say(str(error))
         return 1
     base = folder(work, tag)
-    env = dict(os.environ, BAKE_STEP_SCRATCH=os.path.join(base, "tmp"))
-    record_file = os.path.join(base, "tmp", RECORD)
+    tmp = os.path.join(base, "tmp")
+    env = dict(os.environ, BAKE_STEP_SCRATCH=tmp)
+    if tag not in OUTSIDE:
+        env["TMPDIR"] = tmp
+        env["SCRATCH"] = tmp
+    record_file = os.path.join(tmp, RECORD)
     from bake.shared import step_record
     env.pop(step_record.PARENT, None)
-    godot = tag not in OUTSIDE and uses_godot(code, command)
+    if godot:
+        xdg = os.path.join(tmp, "xdg")
+        for var, sub in (("XDG_DATA_HOME", "data"), ("XDG_CONFIG_HOME", "config"), ("XDG_CACHE_HOME", "cache"),
+                         ("INDEMMA_TOOL_LOGS", "logs"), ("MESA_SHADER_CACHE_DIR", os.path.join("cache", "mesa")),
+                         ("__GL_SHADER_DISK_CACHE_PATH", os.path.join("cache", "nv"))):
+            target = os.path.join(xdg, sub)
+            os.makedirs(target, exist_ok=True)
+            env[var] = target
+        if not env.get("GODOT_SLOT_DIR") and not paths.common_dir():
+            slots = os.path.join(tmp, "godot-slots")
+            os.makedirs(slots, exist_ok=True)
+            env["GODOT_SLOT_DIR"] = slots
     if code.entry and tag not in OUTSIDE:
         command = launched(command, code.entry)
         env[step_record.ENV] = record_file
