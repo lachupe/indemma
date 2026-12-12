@@ -1,0 +1,40 @@
+---
+id: "FIX.1124"
+kind: "fix"
+status: "open"
+priority: "P3"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.1124 — First start logs 'Couldn't open directory' for user://config/system and user://config/templates
+## Goal and scope
+
+A fresh install's first start logs four engine errors, twice each: `ERROR: Couldn't open directory at path "user://config/system"` and `"user://config/templates"`. They come from `ConfigTree.files_under` (`src/runtime/hud/config_tree.gd`, `DirAccess.get_files_at` / `get_directories_at` on a folder that does not exist yet), called through `CommandRunner.load_rules`. The game keeps running; a player sees the lines only in the log, but they read as failures in every first-start report.
+
+Fact and owner: the user's config tree, `config_tree.gd` (`tools/facts.py who config_tree.gd`).
+
+## Acceptance
+
+- A first start with an empty user folder logs no `Couldn't open directory` line.
+- The root cause is fixed once (the folders that the rules read exist before they are read, or the reader asks whether a folder exists through one path), not by silencing the engine message.
+
+## Validation
+
+A smoke that starts the rules on an empty user folder and fails on the engine error line; `tools/quick_gate.sh`.
+
+## Decisions and evidence
+
+Seen 2026-12-12 in the launcher check of 0.2.1 (fresh install with the public v0.2.0 launcher, isolated home): `<storage>/tmp/launcher-check-0.2.1/REPORT.md` and `launcher-linux.log` there. The coordinator asked for this ticket.
+
+## Handoff / resume
+
+Updated: 2026-12-12 Europe/Berlin
+Commit: none
+<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
+     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
+Implemented: nothing yet
+Validation: none
+Next action: find the root cause
+Blockers / unverified: none
