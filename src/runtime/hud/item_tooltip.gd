@@ -89,7 +89,7 @@ static func build(item: Dictionary, info: Dictionary, slot_words: String, stats:
 	if condition != null and not str(condition).is_empty():
 		var said: String = str(condition)
 		column.add_child(HudStyle.label(first_up(said), HudStyle.SMALL_SIZE,
-			&"warning" if ItemCondition.is_poor(said) else &"text"))
+			ItemCondition.tone(said)))
 		var meaning: String = ItemCondition.meaning(said)
 		if not meaning.is_empty():
 			var meant := HudStyle.text(meaning, HudStyle.TINY_SIZE, &"text_dim")

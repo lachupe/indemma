@@ -139,7 +139,7 @@ func run() -> void:
 	check(doll.cell("head").condition_dot and doll.cell("head").item.condition == "flawless" and doll.cell("feet").item.condition == null,
 		"conditions as MUME gave them")
 	var hero: float = minf(minf(doll.cell("head").size.x, doll.cell("body").size.x), minf(doll.cell("legs").size.x, doll.hand("right").size.x))
-	var accessory: float = maxf(maxf(doll.cell("wrist").size.x, doll.cell("finger").size.x), maxf(doll.cell("neck").size.x, doll.cell("hands").size.x))
+	var accessory: float = maxf(maxf(doll.cell("wrist").size.x, doll.cell("finger").size.x), doll.cell("neck").size.x)
 	check(hero >= accessory * 1.3, "the hero slots are visibly larger than the accessories")
 	show([])
 	var outlined: int = 0

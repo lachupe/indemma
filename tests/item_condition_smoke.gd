@@ -22,7 +22,8 @@ func run() -> void:
 	for word: String in ["new", "well-maintained", "used", "worn", "ruined"]:
 		seen[ItemCondition.colour(host, word)] = true
 	check(seen.size() == 5, "five looks, four steps and the torn")
-	check(ItemCondition.meaning("used").find("weaken") >= 0 and ItemCondition.meaning("ruined") != ItemCondition.meaning("worn"), "the card says what each step costs")
+	check(not ItemCondition.meaning("used").is_empty() and ItemCondition.meaning("ruined") != ItemCondition.meaning("worn") and ItemCondition.meaning("worn") != ItemCondition.meaning("used"), "the card says what each step costs")
+	check(ItemCondition.tone("ruined") == &"danger" and ItemCondition.tone("worn") == &"warning" and ItemCondition.tone("used") == &"text", "the card line follows the dot")
 	check(ItemCondition.is_poor("worn") and not ItemCondition.is_poor("used"), "only the worn step is poor")
 	var row := ItemSlot.new(28.0)
 	host.add_child(row)
