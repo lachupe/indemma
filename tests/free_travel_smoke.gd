@@ -70,7 +70,7 @@ func travel_checks() -> void:
 	check_eq(", ".join(moves_sent(before)), ", ".join(walk[0]), "and each next step once the body arrives, three rooms")
 	check(not app.navigator.route.active() and app.body_view.body_room == goal, "the walk ends where it was asked")
 	before = await travel(goal)
-	link.feed([["MMapper.Char.Refused", {"action": "", "reason": "closed", "text": "The door seems to be closed.", "dir": "e"}]])
+	link.feed([["MMapper.Char.Refused", {"action": "", "reason": "door-closed", "text": "The door seems to be closed.", "dir": "e"}]])
 	await settle()
 	check(not app.navigator.route.active() and app.navigator.route.stopped == "The door seems to be closed.", "a refusal stops it")
 	app.session_controller.on_remote_position(position_at(app.catalogue, walk[1][0]))
@@ -94,6 +94,7 @@ func travel_checks() -> void:
 	spoiler_checks()
 	await engaged_checks(goal)
 	await replan_checks(goal)
+	await protocol_checks(goal)
 
 func unplaced_checks(goal: String) -> void:
 	app.body_view.confirm_body(false)
@@ -156,6 +157,39 @@ func replan_checks(goal: String) -> void:
 	check(not told.is_empty() and moves_sent(before).size() == 1 and app.navigator.route.rooms == rooms, "a second travel while a step is in flight sends nothing and keeps the walk: %s" % told)
 	check(not app.navigator.route.plan(app.catalogue, "1", "no-such-room") and app.navigator.route.rooms == rooms, "a plan that finds no way leaves the walk standing")
 	app.navigator.stop_route(Navigator.ESCAPE)
+
+func protocol_checks(goal: String) -> void:
+	check_eq(app.commands.mouse_binding("Double Left on room"), [true, "#travel $room"], "a double click on a room is bound to #travel")
+	var before: int = await travel(goal)
+	link.feed([["MMapper.Char.Refused", {"action": "", "reason": "queued", "text": "You are busy.", "dir": ""}]])
+	await settle()
+	check(app.navigator.route.active() and moves_sent(before).size() == 1, "a queued command does not stop the walk")
+	var away: String = "5" if app.navigator.route.rooms[0] != "5" else "3"
+	app.session_controller.on_remote_position(position_at(app.catalogue, away))
+	await settle()
+	check(not app.navigator.route.active() and app.navigator.route.stopped == RouteWalk.AWAY, "arriving in another room ends it as having gone another way")
+	await travel(goal)
+	app.session_controller.submit_typed("w")
+	await settle()
+	check(not app.navigator.route.active() and app.navigator.route.stopped == Navigator.BY_HAND, "a step typed on the command line ends it")
+	link.feed([["Char.Vitals", {"opponent": "an orc"}]])
+	await settle()
+	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
+	await settle()
+	before = link.sent.size()
+	app.session_controller.submit_typed("#travel " + goal)
+	await settle()
+	check(moves_sent(before).is_empty() and not app.navigator.route.active(), "travel is refused while fighting")
+	link.feed([["Char.Vitals", {"opponent": null}]])
+	await settle()
+
+func offline_checks(goal: String) -> void:
+	check(app.navigator.request_room("1", true), "the body is put in room 1")
+	await settle(5)
+	var before: int = link.sent.size()
+	app.session_controller.submit_typed("#travel " + goal)
+	await settle(30)
+	check(app.body_view.body_room == goal and not app.navigator.route.active() and moves_sent(before).is_empty(), "offline, travel walks the whole way and sends nothing: %s" % app.body_view.body_room)
 
 func cancel_checks(map_path: String) -> void:
 	var goal: String = three_away(app.catalogue, "1")
@@ -310,6 +344,7 @@ func run() -> void:
 		"and a room chosen is gone to: %s" % app.body_view.current)
 	await settle(5)
 
+	await offline_checks(three_away(app.catalogue, "1"))
 	await shut_door_checks(three_away(app.catalogue, "1"))
 
 	# -- A typed step: MUME's account menu hears it; with MUME gone it walks --
