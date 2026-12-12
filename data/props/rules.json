@@ -1,5 +1,16 @@
 {
 	"schema": 1,
+	"frozen_contents": {
+		"reason": "Frozen contents are a snapshot. Drop wording and catalogue entries for portable items are temporary evidence. A line naming a built structure or a catalogued fixture or feature can describe permanent scenery with the same posture words. A tied or moored boat is evidence of a berth, and a ferry can be part of the landing.",
+		"dropped": "\\b(?:left|dropped|discarded) (?:right )?here\\b|^(?:an?|the) (?:freshly )?(?:dropped|discarded)\\b",
+		"fixed": "^(?:the (?:ruined )?remains of )?(?:an?|the|some) (?:[a-z-]+ ){0,4}(?:stairs|staircases?|wells?|fountains?)\\b(?= *(?:[.,;]|$|(?:is|are|lie|lies)\\b))|^(?:[a-z0-9-]+ ){0,6}(?:boats?|canoes?|rafts?|skiffs?|ferr(?:y|ies))\\b[^.]*\\b(?:moored|docked|tethered|anchored|tied|attached)\\b",
+		"unfixed": [
+			"\\b(?:lies?|lying) (?:here|(?:up)?on (?:the )?(?:ground|floor)|in the dust)\\b",
+			"\\b(?:bones|skeletons?|skulls?|rib-bones?)\\b[^.]*\\b(?:lies?|lying|heaped|scattered)\\b",
+			"^(?!.*\\b(?:hangs?|hanging|dangl\\w*|suspended|strung up)\\b).*\\b(?:corpses?|cadavers?)\\b",
+			"^(?:on the ground,? |there (?:is|are) |you see )?(?:[a-z0-9-]+ ){0,6}(?:boats?|canoes?|rafts?|skiffs?)\\b(?= *(?:[.,!]|$|(?:is|are|has|have|lie|lies|rests?|floats?|sits?|drifts?|made of|of|here|on the ground)\\b))"
+		]
+	},
 	"_comment": [
 		"What the map's own words say is in a room, and which piece stands for it.",
 		"A rule fires when any of its text patterns matches the room's name, a line of its saved",

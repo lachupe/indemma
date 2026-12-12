@@ -19,6 +19,8 @@ static var loadflags_off: Array[String] = []
 static var _rules: Array[Dictionary] = []
 static var _variant_rules: Array[Dictionary] = []
 static var _patterns: Dictionary = {}
+static var _fixed_contents: Dictionary = {}
+static var _portable_contents: Dictionary = {}
 static var _direction: RegEx = RegEx.create_from_string(DIRECTION_PATTERN)
 
 static func load_rules() -> bool:
@@ -45,6 +47,16 @@ static func _read_rules() -> bool:
 		error = "Expected prop rules schema 1 in " + PropNames.RULES_PATH
 		push_error(error)
 		return false
+	var policy: Dictionary = data["frozen_contents"]
+	_patterns["dropped"] = RegEx.create_from_string(policy["dropped"])
+	_patterns["fixed"] = RegEx.create_from_string(policy["fixed"])
+	_patterns["unfixed"] = RegEx.create_from_string("|".join(policy["unfixed"]))
+	var objects: Variant = JsonFile.read_quiet("res://data/items/room_objects.json")
+	if objects is Dictionary:
+		for line: String in objects.get("lines", {}):
+			if objects["lines"][line][0] in ["fixture", "feature"]:
+				_fixed_contents[line] = true
+		_portable_contents = objects.get("also_props", {})
 	loadflags_off.clear()
 	for flag: Variant in data.get("loadflags_off", []):
 		loadflags_off.append(str(flag))
@@ -141,7 +153,7 @@ static func derive(catalogue: MapCatalogue, id: String, tally: Dictionary = {}) 
 	var records: Array[Dictionary] = []
 	if not load_rules():
 		return records
-	var texts: Dictionary = RoomWords.room_texts(catalogue, id)
+	var texts: Dictionary = prop_texts(catalogue, id)
 	var terrain: String = catalogue.field(id, "terrain", "FIELD")
 	var loadflags: Array = catalogue.rooms[id]["fields"].get("loadflag", [])
 	var mobflags: Array = catalogue.rooms[id]["fields"].get("mobflag", [])
@@ -163,8 +175,6 @@ static func derive(catalogue: MapCatalogue, id: String, tally: Dictionary = {}) 
 			var pattern: RegEx = patterns[source]
 			if source == "contents":
 				for line: String in texts["contents"]:
-					if (_patterns["carried"] as RegEx).search(line) != null:
-						continue
 					var seen_line: RegExMatch = pattern.search(line)
 					if seen_line != null:
 						matches.append(["contents", line, directions_near(line, seen_line), placing(line, seen_line)])
@@ -251,6 +261,22 @@ static func derive(catalogue: MapCatalogue, id: String, tally: Dictionary = {}) 
 		records.resize(cap)
 	return records
 
+static func prop_texts(catalogue: MapCatalogue, id: String) -> Dictionary:
+	var texts: Dictionary = RoomWords.room_texts(catalogue, id)
+	var contents: Array[String] = []
+	for line: String in catalogue.field(id, "contents").split("\n", false):
+		var raw: String = line.strip_edges()
+		if raw.is_empty() or _portable_contents.has(raw):
+			continue
+		var words: String = RoomWords.normalize(raw)
+		if (_patterns["carried"] as RegEx).search(words) != null or (_patterns["dropped"] as RegEx).search(words) != null:
+			continue
+		if _fixed_contents.has(raw) or (_patterns["fixed"] as RegEx).search(words) != null \
+				or (_patterns["unfixed"] as RegEx).search(words) == null:
+			contents.append(words)
+	texts["contents"] = contents
+	return texts
+
 static func derive_variant(catalogue: MapCatalogue, id: String) -> int:
 	if not load_rules() or _variant_rules.is_empty():
 		return -1
@@ -261,7 +287,7 @@ static func derive_variant(catalogue: MapCatalogue, id: String) -> int:
 		if not applies(rule, terrain):
 			continue
 		if texts.is_empty():
-			texts = RoomWords.room_texts(catalogue, id)
+			texts = prop_texts(catalogue, id)
 		var patterns: Dictionary = rule["patterns"]
 		var score: int = 0
 		for source: String in patterns:

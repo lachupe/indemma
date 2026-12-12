@@ -698,7 +698,7 @@ class Reread(unittest.TestCase):
 LAMP_LINE = 'A street-lamp of black iron stands at the corner.'
 CONTENTS = {'lines': {LAMP_LINE: ['fixture', 'street-lamp', 'other'], 'A grassy mound rises here.': ['fixture', 'mound', 'other'],
                       'A pale ghost glides by.': ['mob', 'ghost', '']},
-            'also': {'A skeleton lies in the dust.': ['skeleton', 'bones']},
+            'also_props': {'A skeleton lies in the dust.': ['skeleton', 'bones']},
             'kinds': {'street-lamp': 'lamp'}}
 
 
@@ -714,7 +714,44 @@ class ContentsSource(unittest.TestCase):
 
     def test_a_thing_that_can_be_taken_but_is_worth_drawing_is_drawn_too(self):
         entry, _, _ = bake(room={'contents': 'A skeleton lies in the dust.\n'}, contents=CONTENTS)
-        self.assertIn('corpse:skeleton', names(entry))   # a skeleton of no animal: the lying skeleton (FEAT.283)
+        self.assertIn('corpse:skeleton', names(entry))
+
+    def test_only_fixture_evidence_survives_frozen_contents(self):
+        loose = (
+            '  A canoe has been   left here.',
+            'A reed boat is here.',
+            'A spear lies here.',
+            'A short sword is lying here.',
+            'A dropped axe rests beside the wall.',
+            'A corpse rests in the shade.',
+            'A skeleton lies in the dust.',
+            'A silver cask has been carelessly left here.',
+        )
+        fixtures = (
+            'A marble fountain bubbles in the middle of the square.',
+            'A deep well stands beside the road.',
+            'A ferry is moored at the quay.',
+            'A ferry lies here, moored to a pier.',
+            'The remains of some stairs lie here in a pile.',
+            'A small pool lies here.',
+            'A stone bed lies here beside a slab.',
+        )
+        catalogue = {fixtures[-1]: ['fixture', 'bed', 'bed'], fixtures[-2]: ['feature', 'pool', ''],
+                     loose[-1]: ['fixture', 'cask', 'barrel']}
+        self.assertEqual(list(pb.pc.eligible_lines('\n'.join(loose + fixtures), catalogue)), list(fixtures))
+
+    def test_loose_contents_never_enter_the_candidates_and_also_props_are_drawn(self):
+        loose = 'A bronze barrel has been left here.'
+        skeleton = 'A bleached skeleton is here.'
+        well = 'A granite well stands by the gate.'
+        catalogue = {'lines': {loose: ['fixture', 'barrel', 'barrel'], well: ['fixture', 'well', 'well']},
+                     'also_props': {skeleton: ['skeleton', 'bones']}, 'kinds': {}}
+        room = {'contents': '\n'.join((loose, skeleton, well))}
+        props = [prop('barrel', 'bronze barrel'), prop('bones', 'bleached skeleton')]
+        entry, _, _ = bake(props=props, room=room, contents=catalogue)
+        self.assertEqual(names(entry), ['corpse:skeleton', 'well'])
+        entry, _, _ = bake(props=props, room=room, contents=catalogue, desc='A bronze barrel stands against the wall.')
+        self.assertEqual(names(entry), ['barrel', 'corpse:skeleton', 'well'])
 
     def test_a_kind_the_room_has_is_not_drawn_twice(self):
         entry, _, _ = bake(props=[prop('lamp', 'a street lamp')], room={'contents': LAMP_LINE + '\n'}, contents=CONTENTS)

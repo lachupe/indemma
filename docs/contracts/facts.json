@@ -4532,6 +4532,27 @@
    "state": "settled"
   },
   {
+   "id": "prop.frozen_contents",
+   "sees": "which lines of a room's frozen contents can seed static props. Dropped and portable objects supply no candidates, while fixture and structure evidence can feed the prop rules",
+   "stage": "props bake",
+   "owner": "data/props/rules.json:frozen_contents",
+   "record": "data/overlays/props.json.gz (a room's baked_props and their evidence)",
+   "readers": [
+    "bake/rooms/room_props.gd:prop_texts",
+    "tools/props_contents.py:eligible_lines",
+    "tools/props_bake.py:Baker"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_props_bake.py",
+    "tests/props_smoke.gd"
+   ],
+   "drawn_check": "tests/props_smoke.gd check_boat_placement() builds the fixture with a dropped canoe in its frozen contents and checks the draw has neither boat kind",
+   "ticket": "FIX.245",
+   "state": "settled"
+  },
+  {
    "id": "prop.on",
    "sees": "the room's prop a thing stands on (a lantern on the cart, a candle on the table): the host its words name, never hung or set along the walls instead",
    "stage": "props bake",

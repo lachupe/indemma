@@ -732,9 +732,10 @@ class Baker:
         reading = self.readings.get(key)
         room = self.mm[i]
         seen = self.hand.get(key, {})
+        contents_lines = list(pc.eligible_lines(room.get('contents') or '', self.contents['lines'], self.contents.get('also_props', ())))
         ctx = {'key': key, 'i': i, 'room': room, 'reading': reading or {}, 'seen': seen, 'dump': dump,
                'doors': set(dump.get('doors', ())), 'open': set(dump.get('open', ())), 'r': r,
-               'words': norm(room.get('desc', '') + ' ' + room.get('contents', '')),
+               'words': norm(' '.join([room.get('desc', ''), *contents_lines])), 'contents_lines': contents_lines,
                'word_sides': {w['kind']: w['side'] for w in dump.get('words', ()) if w.get('side')},
                'doorway_tally': any(k.startswith('doorway:') and not k.endswith('on its side') for k in dump.get('tally', {}))}
         if reading:

@@ -183,8 +183,11 @@ func run() -> void:
 	check("table" in city and "lamp" in city, "A city room may be a shop and a street at once")
 
 	add_room(map, "9", Vector3i(8, 0, 0), "INDOORS",
-		{"contents": "A beer barrel has been left here.\nA water barrel has been left here.\nA barrel of ale stands here.\nA small barrel is here."})
-	check(kinds_of(RoomProps.derive(map, "9")).count("barrel") == int(kinds["barrel"]["max"]), "Barrels are one per line, up to the limit")
+		{"contents": "A cider barrel has been left here.\nA barrel of ale stands here.\nA small barrel is here.\nAn oak barrel stands under the spout."})
+	var barrels: Array[Dictionary] = RoomProps.derive(map, "9")
+	check(kinds_of(barrels).count("barrel") == int(kinds["barrel"]["max"]), "Barrels are one per fixture line, up to the limit")
+	check(barrels.all(func(prop: Dictionary) -> bool: return not "left here" in str(prop["evidence"])),
+		"A dropped barrel takes no fixture slot")
 
 	add_room(map, "10", Vector3i(9, 0, 0), "FIELD", {"contents": "Yellow flowers, with grey-green foliage, grow in clusters here."})
 	var meadow: Array[Dictionary] = RoomProps.derive(map, "10")
@@ -611,8 +614,8 @@ func check_package_one() -> void:
 		["FOREST", {"contents": "The ferry is here, tied to a pier."}, "boat_afloat", ""],
 		["CITY", {"description": "The quay, lined with boats of all sizes, begins to the south."}, "boat_afloat", ""],
 		["WATER", {"contents": "A fisherman is sitting here in a boat in the middle of the water."}, "boat_afloat", ""],
-		["SHALLOW", {"contents": "A canoe has been left here."}, "boat_afloat", "boat"],
-		["FIELD", {"contents": "A canoe has been left here."}, "boat", "boat_afloat"],
+		["SHALLOW", {"contents": "A canoe has been left here."}, "", "boat_afloat"],
+		["FIELD", {"contents": "A canoe has been left here."}, "", "boat"],
 		["FIELD", {"description": "The river is much too large to cross without a boat, though."}, "", "boat_afloat"],
 		["FOREST", {"description": "There is even a small pier here for easy access with a small boat."}, "", "boat_afloat"],
 		["CITY", {"contents": "A retired Captain stands here, selling boats."}, "", "boat_afloat"],
@@ -658,6 +661,7 @@ func check_package_one() -> void:
 		["FOREST", {"description": "There is at least one complete skeleton here, wrapped in spider-silk."}, "cocoon", ""],
 		["FOREST", {"description": "There is also an option to head south, into a tight, black cocoon-like structure."}, "", "cocoon"],
 		["INDOORS", {"name": "A Cocoon", "description": "A layer of opaque material covers this entire enclosure. Cocoons hang all about."}, "", "cocoon"],
+		["SHALLOW", {"contents": "You see two canoes on the ground."}, "", "boat_afloat"],
 	]
 	for i: int in range(cases.size()):
 		var case: Array = cases[i]
@@ -796,7 +800,7 @@ func check_placement() -> void:
 	link(map, "89", "north", "90")
 	link(map, "90", "south", "89")
 	add_room(map, "70", Vector3i(7, 7, 0), "CITY", {"name": "A Landing", "description": "A few small boats are moored on one side of it."})
-	add_room(map, "71", Vector3i(8, 7, 0), "WATER")
+	add_room(map, "71", Vector3i(8, 7, 0), "WATER", {"contents": "A canoe has been left here."})
 	add_room(map, "72", Vector3i(9, 7, 0), "WATER", {"contents": "A fisherman is sitting here in a boat in the middle of the water."})
 	add_room(map, "73", Vector3i(7, 9, 0), "FIELD", {"description": "Boats are moored here."})
 	link(map, "70", "east", "71")
@@ -2006,6 +2010,8 @@ func check_boat_placement() -> void:
 		check(moored.has_node("Afloat") and moored.get_node("Afloat").get_script() != null, "The boat rocks on a node of its own")
 		check(not app.window.views["70"].get_node("Props").get_meta("unplaced", []).has("boat_afloat"), "The landing's boat is placed")
 	var own: Node3D = afloat_in("72")
+	check(app.window.views.has("71") and afloat_in("71") == null and prop_in("71", "boat") == null,
+		"A canoe left in the saved contents draws no boat")
 	check(own != null, "The lake room lays its boat on its own water")
 	if own != null:
 		var view: MapRoomView = app.window.views["72"]
