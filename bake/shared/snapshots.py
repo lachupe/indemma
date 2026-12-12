@@ -153,12 +153,12 @@ def _size(value):
         return None
 
 
-def _runs_beside(run_path):
-    """copytree()'s ignore of the runs' folder where it lies inside the folder copied (a release step's out/ holds its runs/)."""
-    root = os.path.realpath(os.path.dirname(run_path))
+def _beside(*folders):
+    """copytree()'s ignore of `folders` where they lie inside the folder copied (a release step's out/ holds its runs/ and its kept states)."""
+    roots = {os.path.realpath(folder) for folder in folders if folder}
 
     def ignore(folder, names):
-        return [name for name in names if os.path.realpath(os.path.join(folder, name)) == root]
+        return [name for name in names if os.path.realpath(os.path.join(folder, name)) in roots]
     return ignore
 
 
@@ -245,7 +245,7 @@ class Run:
         if name == "fine_field" and ctx.planes_dump and os.path.exists(ctx.planes_dump):
             shutil.copy2(ctx.planes_dump, os.path.join(where, "surface_inputs.pkl"))
         if name == "write":
-            shutil.copytree(ctx.args.out, os.path.join(where, "world"), symlinks=True, ignore=_runs_beside(self.path))
+            shutil.copytree(ctx.args.out, os.path.join(where, "world"), symlinks=True, ignore=_beside(os.path.dirname(self.path), getattr(ctx.args, "keep", None)))
         summary = {"stage": name, "seconds": round(seconds, 1), "elapsed": round(time.time() - ctx.started, 1),
                    "fields_set": fields, "field": _field_summary(key, array), "resumable": resumable,
                    "since_last_snapshot": cores, "snapshot_seconds": round(time.monotonic() - began, 1)}

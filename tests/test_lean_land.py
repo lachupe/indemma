@@ -79,7 +79,7 @@ class AfterPlanes(unittest.TestCase):
 
 class Recipe(unittest.TestCase):
     def test_only_stage_one_is_lean(self):
-        common = dict(arda="/a", settle="/s", census="/c", edges="/e", front_stairs="/f", people="/p")
+        common = dict(arda="/a", settle="/s", census="/c", edges="/e", front_stairs="/f", people="/p", keep="/k")
         self.assertIn("--lean-land", recipe.command("release-land", MAP, "/o", readings="/r", **common))
         for tier in ("release-world", "baseline-full", "quick"):
             self.assertNotIn("--lean-land", recipe.command(tier, MAP, "/o", ledges="/l", snapshot_run="/r", workers=1, dump="/d", readings="/r", **common))

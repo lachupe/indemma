@@ -109,9 +109,14 @@ def machine(key, default=None):
 def scratch(create=True):
     """Where temporary files go: BAKE_STEP_SCRATCH (a bake step's own tmp/, set by bake/step_folders.py), else SCRATCH
     (never /tmp, a RAM tmpfs here), the same as tools/machine.sh: its default is there, not repeated here."""
-    where = os.environ.get('BAKE_STEP_SCRATCH') or machine('SCRATCH') or os.path.join(beside_checkout(), 'storage', 'tmp')
+    where = os.environ.get('BAKE_STEP_SCRATCH') or machine_scratch()
     if create: os.makedirs(where, exist_ok=True)
     return where
+
+
+def machine_scratch():
+    """This machine's scratch folder (SCRATCH), whatever folder a bake step's own tmp/ is: the release's work folders are made in it."""
+    return machine('SCRATCH') or os.path.join(beside_checkout(), 'storage', 'tmp')
 
 
 OWNER_FILE = 'owner.json'
@@ -211,12 +216,6 @@ def bake_store(project=None):
     if os.environ.get(STORE_ENV):
         return os.environ[STORE_ENV]
     return os.path.join(storage(), 'bake-store', os.path.basename(os.path.normpath(project or ROOT)), 'pieces.sqlite')
-
-
-def bake_keep(project=None):
-    """Where a checkout keeps its states (the stamp, the surface, the constraints: bake/shared/surface_resume.py): beside its piece store, so
-    they outlive the release that made them and the next bake of the same inputs reads them back (PERF.79)."""
-    return os.path.join(os.path.dirname(os.path.abspath(bake_store(project))), 'keep')
 
 
 def storage():

@@ -64,10 +64,11 @@ class ReleaseDryRun(unittest.TestCase):
                               front_stairs=into(tag, "front_stairs.json"), **more)
 
     def test_stage_one_and_two_are_the_recipes(self):
-        self.assertEqual(after(self.steps[5], "python3"), self.recipe_of("5", "release-land", out_of("5")))
+        self.assertEqual(after(self.steps[5], "python3"), self.recipe_of("5", "release-land", out_of("5"), keep=out_of("5", "keep")))
         self.assertEqual(self.steps[5][:2], ["env", "MUME_BAKE_RUNS=" + out_of("5", "runs")])
         two = self.recipe_of("7", "release-world", out_of("7"), ledges=into("7", "ledges.json"), snapshot_run=into("7", "runs") + "/<stage 1's run>",
-                             ways=into("7", "ways.json.gz"), edge_land=into("7", "edges_land.json.gz"), shell_rooms=into("7", "shell_rooms.json"))
+                             ways=into("7", "ways.json.gz"), edge_land=into("7", "edges_land.json.gz"), shell_rooms=into("7", "shell_rooms.json"),
+                             keep=into("7", "keep"))
         self.assertEqual(after(self.steps[7], "python3"), two)
         self.assertEqual(self.steps[7][0], "python3", "stage 2 keeps no snapshot run")
 
@@ -396,13 +397,13 @@ class OneCleanupPath(unittest.TestCase):
 
 class Tiers(unittest.TestCase):
     steps = dict(edges="/e", people="/p", front_stairs="/f", readings="/r")
-    paths = dict(steps, arda="/a", settle="/s", census="/c", workers=8, dump="/d/inputs.pkl")
+    paths = dict(steps, arda="/a", settle="/s", census="/c", workers=8, dump="/d/inputs.pkl", keep="/k")
 
     def test_release_stage_two_ships_the_ledges_from_the_notch(self):
-        two = recipe.command("release-world", MAP, "/o", arda="/a", settle="/s", census="/c", ledges="/l", snapshot_run="/run", **self.steps)
+        two = recipe.command("release-world", MAP, "/o", arda="/a", settle="/s", census="/c", ledges="/l", snapshot_run="/run", keep="/k", **self.steps)
         self.assertIn("--ledges", two)
         self.assertEqual(two[two.index("--from-stage") + 1], "fine_field")
-        one = recipe.command("release-land", MAP, "/o", arda="/a", settle="/s", census="/c", **self.steps)
+        one = recipe.command("release-land", MAP, "/o", arda="/a", settle="/s", census="/c", keep="/k", **self.steps)
         self.assertNotIn("--ledges", one)
 
     def test_baseline_tiers_keep_their_flags(self):

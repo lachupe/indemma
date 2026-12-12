@@ -185,7 +185,7 @@ while IFS=$'\t' read -r tag title line; do
   case "$tag" in 2|2p|3l|3|3r) words+=(--no-ingest) ;; esac
   step "$tag" "$title" "${words[@]}"
 done < <(python3 bake/recipe.py inputs "--map=$map" "--work=$work")
-bake_command 5 release-land "--out=$(out_of 5)"
+bake_command 5 release-land "--out=$(out_of 5)" "--keep=$(out_of 5 keep)"
 step 5 "land bake (stage 1, no ledges)" env "MUME_BAKE_RUNS=$(out_of 5 runs)" "${command[@]}"
 step 6e "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.edge_land.transform_edge_land "--map=$map" "--land=$(in_of 6e)" --stage=land "--out=$(out_of 6e edges_land.json.gz)"
 step 6c "the cave shell's rooms (for the way records)" python3 -m bake.cave_shell.shell_members "--edges=$(in_of 6c edges_land.json.gz)" "--map=$map" "--out=$(out_of 6c shell_rooms.json)"
@@ -193,7 +193,7 @@ mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$(i
   "--edges=$(in_of 6w edges_land.json.gz)" "--people=$(in_of 6w people.json)" "--ledges=$(out_of 6w ledges.json)")
 step 6w "ledge courses and the way records on that land (one Godot run)" "${ways_command[@]}"
 bake_command 7 release-world "--out=$(out_of 7)" "--ledges=$(in_of 7 ledges.json)" "--ways=$(in_of 7 ways.json.gz)" "--edge-land=$(in_of 7 edges_land.json.gz)" \
-  "--shell-rooms=$(in_of 7 shell_rooms.json)" "--snapshot-run=$(land_run)"
+  "--shell-rooms=$(in_of 7 shell_rooms.json)" "--snapshot-run=$(land_run)" "--keep=$(in_of 7 keep)"
 step 7 "world bake (stage 2, the ledges notched)" "${command[@]}"
 mapfile -t seat_command < <(python3 bake/recipe.py seat "--map=$map" "--world=$(in_of 8s)" "--out=$(out_of 8s ways_seated.json.gz)" \
   "--shell=$(in_of 8s shell_rooms.json)" "--edges=$(in_of 8s edges_land.json.gz)" "--people=$(in_of 8s people.json)")
