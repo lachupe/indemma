@@ -80,3 +80,11 @@ look's pieces, 129 ms all told) are made by SideKitDraw.build_looks() a few a fr
 (side_draw.looks) from the moment SideDraw takes the table, kept on the table (built_meshes()); they need MaterialLibrary,
 which is main-thread only, so not on the loader. Kit files still come through KitLoad off the main thread. Filed beside
 this: PERF.100 (Dwarven Halls, room.build in one frame).
+
+## Slice 4 (2026-12-12): no cave formation shapes on the loader (Neon HOLD on slice 1)
+
+Neon's review of slice 1: CaveFormations.shapes_of() ran on the map loader thread and wrote CaveKit._cache and ModelMeshes'
+cache, which are main-thread state with no lock. The loader now touches only the side table's own data (SidePieces.of(),
+index_rooms()). CaveFormationDraw makes its shapes itself on the main thread, a kind at a time inside the frame budget
+(cave_formations.shapes), once a cave frame is drawn, and asks for formation tiles when all are made; shapes_of() is gone.
+SideKitDraw.build_looks() makes at least one mesh a frame, as make_shapes() does, so a spent budget cannot stall either.

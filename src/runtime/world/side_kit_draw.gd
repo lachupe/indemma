@@ -50,11 +50,11 @@ func build_looks(pieces: SidePieces, until: int) -> void:
 	if pieces == null or _looks_done:
 		return
 	for mesh_name: String in pieces.kit_meshes:
-		if Time.get_ticks_usec() >= until:
-			return
 		var facts: Dictionary = pieces.kit_meshes[mesh_name]
 		if facts.has("look") and not _built.has(mesh_name):
 			ModelMeshes.keep(_built, mesh_name, make_mesh.bind(mesh_name, facts))
+			if Time.get_ticks_usec() >= until:
+				return
 	_looks_done = true
 
 static func make_mesh(mesh_name: String, facts: Dictionary) -> Mesh:

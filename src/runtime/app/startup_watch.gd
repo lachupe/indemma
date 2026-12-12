@@ -59,7 +59,6 @@ func begin_load(path: String, visual_path: String = "") -> void:
 		if ways == null or not ways.loaded():
 			return false
 		SidePieces.of(ways, laid)
-		CaveFormations.shapes_of(TileStore.of(on_map))
 		return true
 	opts.land_prep = func(on_surface: WorldSurfaceScript, inputs: LandInputsFile) -> Dictionary:
 		return WorldTerrainScript.land_pictures(on_surface, inputs)

@@ -20,7 +20,7 @@ func follow(shells: TileStore, frame: String, storeys: Array[int], origin: Vecto
 	_jobs.poll(TAKEN_A_FRAME)
 	if shells != file:
 		file = shells
-		_shapes = CaveFormations.shapes_of(file)
+		_shapes = []
 	if inside != _inside:
 		_inside = inside
 		for key: String in _built:
@@ -30,8 +30,21 @@ func follow(shells: TileStore, frame: String, storeys: Array[int], origin: Vecto
 		_shown = state.duplicate(true)
 		for key: String in _built:
 			place(key)
-	if file != null and window != null and file.frames.has(frame):
+	if file == null or window == null or not file.frames.has(frame):
+		return
+	FrameBudget.begin(&"cave_formations.shapes")
+	var shaped: bool = make_shapes(Time.get_ticks_usec() + FrameBudget.left_now(&"cave_formations.shapes"))
+	FrameBudget.end(&"cave_formations.shapes")
+	if shaped:
 		ask_near(frame, storeys, at, window)
+
+func make_shapes(until: int) -> bool:
+	var kinds: Array = file.formation_kinds
+	while _shapes.size() < kinds.size():
+		_shapes.append(CaveFormations.make(str(kinds[_shapes.size()])))
+		if Time.get_ticks_usec() >= until:
+			break
+	return _shapes.size() == kinds.size()
 
 func place(key: String) -> void:
 	var cut: PackedStringArray = key.split("|")

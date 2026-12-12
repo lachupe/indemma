@@ -3,7 +3,6 @@ extends RefCounted
 ## The kinds of what grows in a shell room (bake/cave_shell/formations.py): their shapes, and the floor they take. CaveFormationDraw draws them.
 ## A kind whose model is installed (MODELS) draws it, its picture a cell of the one shared sheet; the others are a plain stand-in of their real size.
 
-const SHAPES_META: StringName = &"cave_formation_shapes"
 const YAW_STEPS: float = 256.0
 const SCALE_STEPS: float = 128.0
 const SIDES: int = 8
@@ -94,13 +93,6 @@ static func shapes(kinds: Array) -> Array:
 	for kind: Variant in kinds:
 		out.append(make(str(kind)))
 	return out
-
-static func shapes_of(store: TileStore) -> Array:
-	if store == null:
-		return []
-	if not store.has_meta(SHAPES_META):
-		store.set_meta(SHAPES_META, shapes(store.formation_kinds))
-	return store.get_meta(SHAPES_META)
 
 static func make(kind: String) -> Array:
 	var model: Array = from_model(kind)
