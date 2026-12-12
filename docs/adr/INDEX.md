@@ -150,6 +150,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0325 — Standing still the view fills faster, and the arrival's models are read first](0325-standing-still-the-view-fills-faster-and-the-arrival-s-models-are-read-first.md) · accepted · perf, streaming, rooms
 - [0328 — The bake is inputs, Python transformers and pieces in the store; files are written only by the exporters at the end](0328-the-bake-inputs-python-transformers-pieces-in-the-store-exporters-at-t.md) · accepted · bake, store, architecture, perf
 - [0329 — Houses and entrance models seen from afar are read and placed first](0329-houses-and-entrance-models-seen-from-afar-are-read-and-placed-first.md) · accepted · perf, streaming, rooms
+- [0346 — Every bake step reads only its in/ folder and writes only its out/ folder](0346-every-bake-step-reads-only-its-in-folder-and-writes-only-its-out-folde.md) · accepted · bake, architecture, process
 
 ## Land, layout and sides
 
@@ -354,11 +355,11 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **acceptance**: 0029, 0063, 0064, 0294, 0345
 - **agents**: 0160, 0206, 0253
 - **animation**: 0208
-- **architecture**: 0001, 0002, 0009, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212, 0213, 0239, 0255, 0256, 0257, 0260, 0262, 0265, 0266, 0272, 0277, 0295, 0300, 0302, 0310, 0313, 0314, 0328
+- **architecture**: 0001, 0002, 0009, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212, 0213, 0239, 0255, 0256, 0257, 0260, 0262, 0265, 0266, 0272, 0277, 0295, 0300, 0302, 0310, 0313, 0314, 0328, 0346
 - **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114
 - **assets**: 0024, 0152, 0153, 0181, 0208, 0254, 0274
 - **audio**: 0213, 0272, 0274, 0276
-- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303, 0310, 0312, 0314, 0328, 0331
+- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303, 0310, 0312, 0314, 0328, 0331, 0346
 - **blue-mountains**: 0087, 0089, 0104, 0157, 0166, 0218
 - **bridges**: 0228, 0249
 - **bugs**: 0019
@@ -436,7 +437,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
 - **privacy**: 0250, 0296
-- **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0048, 0049, 0051, 0057, 0063, 0064, 0070, 0071, 0073, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0239, 0241, 0253, 0273, 0285, 0290, 0294, 0306, 0323, 0340, 0345
+- **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0048, 0049, 0051, 0057, 0063, 0064, 0070, 0071, 0073, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0239, 0241, 0253, 0273, 0285, 0290, 0294, 0306, 0323, 0340, 0345, 0346
 - **profile**: 0307, 0309, 0319, 0338
 - **project**: 0192
 - **props**: 0055, 0072, 0091, 0107, 0133, 0210, 0318, 0331
