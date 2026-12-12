@@ -20,6 +20,9 @@ func key_like(key: Variant) -> bool:
 	return text.begins_with("mume:") or text.begins_with("mm:") or text.begins_with("fp:")
 
 func run() -> void:
+	if not FileAccess.file_exists(FACTS):
+		print("WARN: no %s: step 1t's output, in the world pack from the next release bake" % FACTS)
+		return
 	var data: Variant = read(FACTS)
 	check(data is Dictionary, "terrain_facts.json parses as an object")
 	if data is Dictionary:
