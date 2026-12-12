@@ -1,11 +1,14 @@
 ---
 id: "FIX.1122"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "aba1ac604d4f 2026-12-12"
+stage: "shots"
+stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1122 — Settings: the keys section kept nothing after FIX.1113; settings_sections_smoke red on land/v021

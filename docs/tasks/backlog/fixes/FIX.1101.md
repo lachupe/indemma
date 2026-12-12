@@ -1,11 +1,14 @@
 ---
 id: "FIX.1101"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "fc5dee4fbdce 2026-12-12"
+stage: "shots"
+stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1101 — Instance rooms' natural floors hidden by their frames after pkg29 (794, 5616, ...)

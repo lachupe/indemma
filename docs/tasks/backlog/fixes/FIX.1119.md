@@ -1,11 +1,14 @@
 ---
 id: "FIX.1119"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "0164239f6cfa 2026-12-12"
+stage: "shots"
+stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1119 — Grass cover drawn in square blocks over the fields at Far Downs (2043), new

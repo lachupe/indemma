@@ -1,11 +1,14 @@
 ---
 id: "FIX.1099"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "f8a22a00e044 2026-12-12"
+stage: "shots"
+stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1099 — Land cuts over the shader's 16: 32 cuts on a play walk, nearest dropped 3 km away (FIX.879 back)
