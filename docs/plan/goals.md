@@ -52,6 +52,16 @@ track (goal 3) below; Players' finds waits as a later row.
 |---|---|---|---|
 | Players' finds | apply the gathered examines, looks and exits | FEAT.406 | later |
 
+## Tracks led by a session (2026-12-12)
+
+The user, 2026-12-12: "Add new topics to the status board: Performance track, UX & UI track, Bake reshaping track".
+
+| Topic | What is open | Tickets | Who |
+|---|---|---|---|
+| **Performance track** | the room build: the fill's pace, props one item per piece, placement on plan workers, hanging props, batched props, the next place prepared, the Windows 4x cause (docs/plan/room-build-track.md); after the bake split | PERF.99, PERF.100, PERF.102, PERF.103, PERF.104, PERF.105, PERF.106, PERF.107 | mume-2f (room build); the laptop implements |
+| **UX & UI track** | Neon's six tracks: 1 looks, 2 HUD, 3a fight stack, 3b double-click walk, 4 inventory and sheet, 5a settings, 5b multi-line blocks and the manual, 6 the line engine | FEAT.434, FEAT.456, FEAT.579, FEAT.592, FEAT.593, FEAT.595, FEAT.596 | Neon (lead); the laptop; the release baker |
+| **Bake reshaping track** | every step reads only its own input folder and writes only its own output folder (landing 2, feat/step-folders-int); the step-folder bake | FEAT.586, FIX.1109, PERF.79, PERF.80 | Bake split session |
+
 ## Bake and tooling track
 
 The user, 2026-12-10: "Take all bake tickets and place them in an extra track. Do not mix them with the rest of FIX'es, PERF or
