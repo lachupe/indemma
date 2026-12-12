@@ -103,6 +103,18 @@ func safe_layout() -> void:
 				check(not area.intersects(block), "%s: dialog %s stays clear of HUD block %s" % [resolution, area, block])
 		settings.close()
 		log.close()
+	root.size = SIZES[0]
+	hud.set_view_mode("transcript")
+	await settle(4)
+	var log_dialog: LogSettingsDialog = app.session_controller.log_settings
+	log_dialog.open()
+	await settle(4)
+	var transcript_area: Rect2 = hud.full_dialog_region()
+	check(transcript_area.size.x >= float(SIZES[0].x) * 0.5 and transcript_area.encloses(log_dialog.get_global_rect()),
+		"Transcript mode: the widened transcript does not squeeze the dialog area: %s" % transcript_area)
+	log_dialog.close()
+	hud.set_view_mode("world")
+	await settle(3)
 
 	var before: Rect2 = hud.info.get_global_rect()
 	hud.info.show_room("Bree Gate", "The road runs beside a high stone wall and into the town. ".repeat(20))

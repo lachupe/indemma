@@ -5284,7 +5284,7 @@
   },
   {
    "id": "ui.look",
-   "sees": "every colour of the interface (text, states, grounds, edges, buttons, rows, bars, the minimap's inks) and the Godot Theme built from them, for the palette the user chose: Westmarch (the default), Imladris, Gondor or a theme file of the user's own",
+   "sees": "every colour of the interface (text, states, grounds, edges, buttons, rows, bars, the minimap's inks) the three shipped font roles (ShippedFonts) and the Godot Theme built from them, for the palette the user chose: Westmarch (the default), Imladris, Gondor or a theme file of the user's own",
    "stage": "6 game",
    "owner": "src/runtime/hud/ui_theme.gd:write",
    "record": "data/ui/themes/<name>.json tokens (schema data/ui/tokens.json; measures data/ui/metrics.json)",
@@ -5294,7 +5294,8 @@
     "src/runtime/hud/hud.gd",
     "src/runtime/hud/minimap.gd",
     "src/runtime/app/main_menu.gd",
-    "tools/hud_theme_bake.gd"
+    "tools/hud_theme_bake.gd",
+    "src/runtime/hud/shipped_fonts.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -5320,6 +5321,26 @@
    "drawn_check": "tests/hud_palette_smoke.gd (a label under a CanvasLayer, a button and the minimap show each palette's colours after a switch)",
    "ticket": "FEAT.493",
    "state": "open"
+  },
+  {
+   "id": "ui.ornament",
+   "sees": "the window ornaments drawn on dialogs: Free Peoples or Dark Side by the played character's side when set to Auto, or the one the user chose, or none",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/hud_palette.gd:resolved_ornament",
+   "record": "the user settings file (the palette section's ornament mode)",
+   "readers": [
+    "src/runtime/hud/ui_theme.gd",
+    "src/runtime/hud/hud_style.gd",
+    "src/runtime/app/map_explorer.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/hud_palette_smoke.gd"
+   ],
+   "drawn_check": "tests/hud_palette_smoke.gd (Auto follows the character's side, Off draws none, the mode survives a settings round-trip)",
+   "ticket": "UX Track 1, ADR 0342",
+   "state": "settled"
   },
   {
    "id": "prop_piece.floor_clear",
@@ -10488,7 +10509,7 @@
     "tests/hud_corners_smoke.gd"
    ],
    "drawn_check": "tests/hud_corners_smoke.gd: short and long room titles produce different ground widths inside the same Room Info column",
-   "ticket": "UX Track 2, ADR 0343",
+   "ticket": "UX Track 2, ADR 0344",
    "state": "settled"
   },
   {
@@ -10506,7 +10527,7 @@
     "tests/hud_track2_smoke.gd"
    ],
    "drawn_check": "tests/hud_track2_smoke.gd: each Char.Vitals light glyph reaches the command row and clearing WeatherState removes it",
-   "ticket": "UX Track 2, ADR 0343",
+   "ticket": "UX Track 2, ADR 0344",
    "state": "settled"
   },
   {
@@ -10525,7 +10546,7 @@
     "tests/log_settings_smoke.gd"
    ],
    "drawn_check": "tests/hud_track2_smoke.gd and tests/log_settings_smoke.gd: the prompt gear opens Log & Transcript alone and Close dialog dismisses it",
-   "ticket": "UX Track 2, ADR 0343",
+   "ticket": "UX Track 2, ADR 0344",
    "state": "settled"
   },
   {
@@ -10555,7 +10576,7 @@
     "tests/door_row_smoke.gd"
    ],
    "drawn_check": "tests/hud_on_change_smoke.gd and tests/door_row_smoke.gd: the picked target and current door appear in Stats; the door button opens its actions; tests/hud_track2_smoke.gd: stat peek replaces the header",
-   "ticket": "UX Track 2, ADR 0343",
+   "ticket": "UX Track 2, ADR 0344",
    "state": "settled"
   },
   {
@@ -10575,7 +10596,7 @@
     "tests/hud_track2_smoke.gd"
    ],
    "drawn_check": "tests/hud_track2_smoke.gd: both dialog regions and their open windows keep play HUD blocks clear at three viewport sizes and Room Info grows clear of the group",
-   "ticket": "UX Track 2, ADR 0343",
+   "ticket": "UX Track 2, ADR 0344",
    "state": "settled"
   },
   {
@@ -10594,7 +10615,7 @@
     "tests/hud_track2_smoke.gd"
    ],
    "drawn_check": "tests/hud_track2_smoke.gd: dragging resizes the anchored square, a fresh ProfileStore restores it per character, and both drag bounds keep it clear of Menu and Stats",
-   "ticket": "UX Track 2, ADR 0343",
+   "ticket": "UX Track 2, ADR 0344",
    "state": "settled"
   }
  ],

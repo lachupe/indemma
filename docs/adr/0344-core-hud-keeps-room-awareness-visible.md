@@ -1,4 +1,4 @@
-# 0343 — The HUD keeps room awareness visible while dialogs are open
+# 0344 — The HUD keeps room awareness visible while dialogs are open
 Status: accepted
 Date: 2026-12-12   Decided by: the user
 Tags: hud, ui, settings

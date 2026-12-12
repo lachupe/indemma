@@ -80,7 +80,7 @@ func refresh() -> void:
 	var door_now: String = door_text()
 	target_value.text = "Tgt: " + target_now
 	target_value.tooltip_text = target_value.text
-	target_value.disabled = target_now == NONE
+	target_value.disabled = targets == null or (target_now == NONE and not targets.has_targets())
 	door_value.text = "Door: " + door_now
 	door_value.tooltip_text = door_value.text
 	door_value.disabled = doors == null or not doors.has_door() or not visible

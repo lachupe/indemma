@@ -533,7 +533,7 @@ func settings_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 		"the window stands in the free region, from its top: %s" % shown)
 	check(area == app.hud.full_dialog_region() and area.end.y <= app.hud.window_floor(),
 		"both dialog regions end above the bottom HUD: %s" % area)
-	check(not app.hud.frame.visible or not settings.get_rect().intersects(app.hud.frame.get_rect()), "never over the player's frame (ADR 0235)")
+	check(not app.hud.frame.visible or not settings.get_rect().intersects(app.hud.frame.get_rect()), "never over the player's frame (ADR 0344)")
 	settings.close()
 	await settle(1)
 

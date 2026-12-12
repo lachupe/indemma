@@ -899,7 +899,7 @@ func window_left() -> float:
 	if base.visible and frame.is_visible_in_tree():
 		left = maxf(left, frame.get_rect().end.x)
 	left = maxf(left, room_panel_rect().end.x)
-	if console != null and log_layer.visible and console.is_visible_in_tree():
+	if console != null and log_layer.visible and console.is_visible_in_tree() and not transcript_mode():
 		left = maxf(left, console.get_rect().end.x)
 	var members: Rect2 = group_rect()
 	if members.has_area() and not group.across:
@@ -935,7 +935,7 @@ func dialog_region(wanted: Vector2 = Vector2.ZERO, over_roster: bool = false) ->
 	return window_area(wanted, over_roster)
 
 func window_top(over_roster: bool = false) -> float:
-	var top: float = maxf(MARGIN, menu.get_rect().end.y + 2.0)
+	var top: float = maxf(MARGIN, menu_back.get_rect().end.y + GAP_BELOW_MENU)
 	var members: Rect2 = group_rect()
 	if members.has_area() and group.across and not over_roster:
 		top = maxf(top, members.end.y + MARGIN)
@@ -964,8 +964,8 @@ func place_door_actions() -> void:
 	var right: float = minf(anchor.end.x, area.end.x)
 	var wanted: Vector2 = doors.get_combined_minimum_size()
 	var width: float = minf(maxf(wanted.x, variables.size.x), area.size.x)
-	doors.size = Vector2(width, wanted.y)
 	var above: float = minf(area.end.y, anchor.position.y - EDGE_PAD)
+	doors.size = Vector2(width, minf(wanted.y, maxf(above - area.position.y, 0.0)))
 	doors.position = Vector2(maxf(area.position.x, right - doors.size.x), maxf(area.position.y, above - doors.size.y))
 
 func add_sheet_page(title: String, panel: Control, open: Callable, order: int = 100) -> void:

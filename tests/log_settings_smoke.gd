@@ -72,7 +72,7 @@ func gear_and_dialog() -> void:
 		"the gear opens only the Log & Transcript dialog")
 	var hp: Rect2 = app.hud.frame.get_global_rect()
 	check(not app.hud.frame.visible or not dialog.get_global_rect().intersects(hp),
-		"it stands clear of the player's frame (ADR 0343): %s vs %s" % [dialog.get_global_rect(), hp])
+		"it stands clear of the player's frame (ADR 0344): %s vs %s" % [dialog.get_global_rect(), hp])
 	for wanted: String in ["text_size", "log_ground", "reader_alpha", "scrollback", "always_times", "split_share", "auto",
 			"auto:" + AutoCommands.SOURCE_COLLECTOR, "echo_in_log", "reload", "folder", "descriptions"]:
 		check(dialog.controls.has(wanted), "a row for %s" % wanted)

@@ -56,7 +56,7 @@ bottom panel ([HUD v1 §2](../specs/hud-v1.md#2-approved-screen-geography)). `la
 on every resize or shown/hidden panel and emits `laid_out`.
 The shared dialog area begins to the right of the Avatar, Room Info and Log and ends above the action and Stats bars.
 It uses the width remaining between the protected left column and the right inset, including at 1280×720.
-[ADR 0343](../adr/0343-core-hud-keeps-room-awareness-visible.md) records the rule.
+[ADR 0344](../adr/0344-core-hud-keeps-room-awareness-visible.md) records the rule.
 
 | Where | Region |
 |---|---|

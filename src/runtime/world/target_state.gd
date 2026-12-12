@@ -101,6 +101,14 @@ func drawn(id: int) -> bool:
 func of_kind(id: int, word: String) -> bool:
 	return RoomChars.keyword(chars.occupants[id]) == word
 
+func has_targets() -> bool:
+	if chars == null:
+		return false
+	for id: int in chars.occupants:
+		if tab_target(id):
+			return true
+	return false
+
 func cycle(step: int = 1, allies: bool = false) -> void:
 	if chars == null:
 		return

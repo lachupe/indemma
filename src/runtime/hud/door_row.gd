@@ -59,7 +59,7 @@ var _direction_letters: Dictionary[String, String] = Vocab.letters()
 func _init() -> void:
 	name = "DoorActions"
 	add_theme_stylebox_override("panel", HudStyle.soft_panel(&"surface_dense", HudStyle.ROUND, 4.0, 2.0))
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mouse_filter = Control.MOUSE_FILTER_STOP
 	size_flags_vertical = Control.SIZE_SHRINK_END
 	row.add_theme_constant_override("h_separation", 5)
 	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -133,6 +133,8 @@ func door() -> Dictionary:
 			if one["dir"] == direction or (direction.is_empty() and word_of(one) == specified["name"]):
 				current = str(one["dir"])
 				return one
+		current = str(specified["dir"])
+		return specified
 	for one: Dictionary in all:
 		if str(one["dir"]) == current:
 			return one
@@ -151,15 +153,11 @@ func explicit_selection() -> Dictionary:
 	return {"dir": direction, "name": words if direction.is_empty() else words.left(split).strip_edges()}
 
 func selection_text() -> String:
-	var offered: Dictionary = door()
-	var specified: Dictionary = explicit_selection()
-	var one: Dictionary = offered if specified.is_empty() else specified
+	var one: Dictionary = door()
 	if one.is_empty():
 		return ""
 	var direction: String = str(one["dir"])
 	var named: String = word_of(one)
-	if direction.is_empty() and named == word_of(offered):
-		direction = str(offered.get("dir", ""))
 	return "%s · %s" % [_direction_letters.get(direction, direction), named] if not direction.is_empty() else named
 
 func next_door() -> bool:
