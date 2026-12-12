@@ -1294,6 +1294,11 @@
      "code": "room_tiles",
      "godot": [
       "bake/room_tiles/produce.gd"
+     ],
+     "data": [
+      "data/world/bake.json",
+      "data/world/map_lineage.json",
+      "data/world/rule_settings.json"
      ]
     },
     "room_tiles_packed": {

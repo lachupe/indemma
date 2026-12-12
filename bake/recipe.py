@@ -207,7 +207,7 @@ RELEASE_STEPS = {
                reads=ROOM_TILES_READS, writes=tuple(("store", kind) for kind in (room_tiles_kinds.IN, room_tiles_kinds.GROUND, room_tiles_kinds.TREES, room_tiles_kinds.FILE))),
     "8tp": Code(rows=("room_tiles_packed",), entry="bake.room_tiles.packed",
                 reads=tuple(("store", kind) for kind in (room_tiles_kinds.IN, room_tiles_kinds.GROUND, room_tiles_kinds.TREES)),
-                writes=tuple(("store", kind) for kind in (room_tiles_kinds.TILE, room_tiles_kinds.TILE_OF))),
+                writes=tuple(("store", kind) for kind in (room_tiles_kinds.TILE, room_tiles_kinds.TILE_OF, "room_tiles_packed.code"))),
     "8te": Code(rows=("room_tiles_export",), entry="bake.room_tiles.export",
                 reads=tuple(("store", kind) for kind in (room_tiles_kinds.TILE, room_tiles_kinds.TILE_OF, room_tiles_kinds.IN, room_tiles_kinds.FILE)),
                 writes=(room_tiles_kinds.OUT, ("store", room_tiles_kinds.EXPORT))),
