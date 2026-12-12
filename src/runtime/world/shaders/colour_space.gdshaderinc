@@ -40,5 +40,8 @@ vec3 srgb_in(vec3 c) {
 vec3 to_output(vec3 c) {
 	return COLOUR_SPACE_LINEAR ? lit_linear(c) : c;
 }
+vec3 srgb_tone(vec3 c) {
+	return pow(max(c, vec3(0.0)), vec3(2.2));
+}
 
 #endif
