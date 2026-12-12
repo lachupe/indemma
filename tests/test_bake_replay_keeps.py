@@ -51,7 +51,8 @@ class Keeps(unittest.TestCase):
 
     def test_no_release_recipe_names_a_keep_folder(self):
         for tier in ("release-land", "release-world"):
-            argv = recipe.command(tier, "map", "out", settle="s", census="c", arda="a", ledges="l", snapshot_run="r")
+            argv = recipe.command(tier, "map", "out", settle="s", census="c", arda="a", ledges="l", snapshot_run="r",
+                                  edges="e", front_stairs="f", people="p", readings="g")
             self.assertNotIn("--surface-resume", argv, tier)
             self.assertIn("--tile-pieces", argv, tier)
 
