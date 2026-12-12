@@ -891,3 +891,4 @@ offline_wizard_smoke fast
 client_settings_smoke fast
 item_condition_smoke fast
 character_sheet_layout_smoke fast
+known_route_smoke fast

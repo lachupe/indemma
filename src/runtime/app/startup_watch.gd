@@ -165,6 +165,7 @@ func finish_load(result: Dictionary) -> void:
 	FrameBudget.end(&"view.cover")
 	FrameBudget.begin(&"view.body")
 	ports.body_view.forget()
+	session_controller.navigator.stop_route(Navigator.RELOADED)
 	ports.body.ghost.visible = false
 	ports.body_view.confirm_body(ports.session.link_open() and not live.is_empty() and live == first)
 	session_controller.update_body_look()

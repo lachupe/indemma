@@ -596,17 +596,15 @@ func queue_facts() -> void:
 	_facts_due = true
 	update_facts.call_deferred()
 
+func engaged() -> bool:
+	if _facts_due:
+		update_facts()
+	return actions != null and actions.current_facts().engaged()
+
 ## A report of a wrong block (ActionModel.reported) into the transcript.
 func write_report(line: String) -> void:
 	console.write_notice(line, "#c4a000")
 
-## The facts the action rules are decided from, out of the stores as they are now (ActionFacts.gather(), which
-## lists what is filled and what is left unsaid). The room's flags are not handed down yet: walking is always sent,
-## and the rules that read a place (camp, track) have no control asking them. Since step 6 the room's doors are:
-## the ones the client may name, with MUME's word on each (room_doors()), the skills known, what is carried, and
-## the names the room goes by in the place actions' data. Since step 3, whether the room and the rooms round it
-## take mounts: the loaded map's `ridable` field of the body's room and of the room behind each known exit, while
-## the body stands confirmed there (riding_here(), ActionFacts.take_riding()).
 func update_facts() -> void:
 	_facts_due = false
 	var items: CharItemsScript = char_items()
@@ -617,11 +615,12 @@ func update_facts() -> void:
 	if items != null:
 		extra["items"] = {"inventory": items.inventory, "equipment": items.equipment, "containers": items.containers,
 			"known": items.inventory_known}
-	# Under a roof: no Ride is offered there (the user's inn, 2026-10-02), and the rules' indoor rows hold.
 	if room_indoors():
 		extra["place"] = {"flags": ["indoors"]}
 	actions.update(ActionFacts.gather(vitals, char_modes, room_chars, group,
 		char_sheet.affects, extra))
+	if actions.current_facts().engaged():
+		navigator.stop_route(Navigator.FIGHT)
 
 ## The explorer's DoorState, once it has joined; its changes are facts.
 func door_state() -> DoorStateScript:
@@ -1083,6 +1082,7 @@ func on_link_state(state: String) -> void:
 		if commands != null and commands.input_controller != null:
 			commands.input_controller.cancel_holds()
 		navigator.end_peek()
+		navigator.stop_route(Navigator.LINK_DOWN)
 		ports.body_view.confirm_body(false)
 		update_body_look()
 		lifecycle.forget(SessionReaders.LINK_DOWN)
@@ -1139,6 +1139,7 @@ func leave_game(why: String) -> void:
 		return
 	var was: String = ports.session.game_away()
 	ports.session.set_game_away(why)
+	navigator.stop_route(Navigator.LEFT_GAME)
 	if was.is_empty():
 		navigator.end_peek()
 		ports.body_view.confirm_body(false)
@@ -1175,9 +1176,6 @@ func show_body() -> void:
 	actor.visible = not ports.body_view.body_room.is_empty()
 	navigator.show_observed() # the people and things only where MMapper confirms the body (FIX.464)
 
-## MUME's own word that a character is in the game, whatever MMapper.Session.State says or whether it
-## says anything: Char.Name is sent on login and Room.Info only in the game. A Room.Info naming the
-## room MMapper last put the body in puts it there again, since MMapper has no reason to repeat it.
 func on_game_package(package: String, payload: Variant) -> void:
 	var frame: Dictionary = payload if payload is Dictionary else {}
 	if package == Protocol.ROOM_INFO and not ports.body_view.body_placed():
@@ -1185,6 +1183,8 @@ func on_game_package(package: String, payload: Variant) -> void:
 	if package == Protocol.MMAPPER_CHAR_REFUSED and payload is Dictionary:
 		actions.refused_event(frame)
 		group.following.refused(frame)
+		if str(frame.get("reason", "")) != ActionModel.REASON_QUEUED:
+			navigator.stop_route(str(frame.get("text", "refused")).strip_edges())
 	if package == Protocol.MMAPPER_COMBAT_EVENT and payload is Dictionary and str(frame.get("kind", "")) == "refused" \
 			and str(frame.get("detail", "")) in STEP_REFUSALS:
 		step_cautions.answered()
@@ -1234,12 +1234,10 @@ func on_remote_position(payload: Dictionary) -> void:
 
 ## The player died (G.14): the room the body stood in is where the corpse lies, until the body stands there again.
 func on_you_died() -> void:
+	navigator.stop_route(Navigator.DIED)
 	if ports.body_view.body_confirmed and not ports.body_view.body_room.is_empty():
 		_corpse_room = ports.body_view.body_room
 
-## After each position while a corpse is left behind, the room panel says where it lies and the way back over the
-## rooms the character knows (CorpseRoute): "Your corpse: Fornost Square, 12 steps: 3e n 2w ...". Standing in the
-## room, "Your corpse is here." once, and the corpse is forgotten.
 func say_corpse() -> void:
 	if _corpse_room.is_empty() or ports.map.catalogue() == null or not ports.map.catalogue().rooms.has(_corpse_room):
 		return
@@ -1251,12 +1249,12 @@ func say_corpse() -> void:
 		_corpse_room = ""
 		return
 	var place: String = str(ports.map.catalogue().rooms[_corpse_room].get("name", "the room you died in"))
-	var steps: PackedStringArray = CorpseRoute.way(ports.map.catalogue(), at, _corpse_room)
+	var steps: PackedStringArray = KnownRoute.way(ports.map.catalogue(), at, _corpse_room)
 	if steps.is_empty():
 		ports.ui.flash("Your corpse: %s (no known way from here)." % place)
 	else:
 		ports.ui.flash("Your corpse: %s, %d step%s: %s" % [place, steps.size(), "" if steps.size() == 1 else "s",
-			CorpseRoute.short(steps)])
+			KnownRoute.short(steps)])
 func apply_remote_position() -> bool:
 	var placed: Dictionary = map_match.place(ports.map.catalogue(), ports.session.last_position())
 	var how: String = str(placed["how"])

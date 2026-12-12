@@ -166,6 +166,10 @@ func _init(explorer_ports: Contexts) -> void:
 	add("export", "#export [FILE]: write every rule to one file (export.txt in the config folder)", func(args: String, _c: Dictionary) -> void: export_file(args), "Rules", "Export")
 	add("goto", "#goto ID: the view to a room by its MMapper id (mume:N and fp: keys too); in a game, the view only", func(args: String, _c: Dictionary) -> void:
 		ports.ui.console.write_notice(session_controller.navigator.goto_command(args)), "Moving", "Go to")
+	add("travel", "#travel ROOM: walk there room by room, the shortest way the character knows (a double click on a room)", func(args: String, _c: Dictionary) -> void:
+		var said: String = session_controller.navigator.travel_command(args)
+		if not said.is_empty():
+			ports.ui.flash(said), "Moving", "Travel")
 	add("createticket", "#createticket TEXT: file a bug or a request for the room viewed, sent to the Indemma project", func(args: String, _c: Dictionary) -> void:
 		session_controller.create_ticket(args), "Project", "Create a ticket")
 	add("socials", "#socials on|quiet|off: how socials show (quiet: not while anyone in the room fights)", func(args: String, _c: Dictionary) -> void:

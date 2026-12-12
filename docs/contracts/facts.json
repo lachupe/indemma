@@ -10513,6 +10513,26 @@
    "ticket": "FEAT.434",
    "state": "settled",
    "drawn_check": "tests/item_condition_smoke.gd (tier, torn and colour: four steps and the torn look; the card line says what each step costs)"
+  },
+  {
+   "id": "route.known_walk",
+   "sees": "the way the character is walked or told to a room: the shortest walk over rooms entered and ways known (a secret not found is no way under Discovery mode), never into or through a deathtrap, never by an exit that leads to several rooms; the corpse's way back and a double-click travel (#travel) both take it",
+   "stage": "game runtime",
+   "owner": "src/runtime/map/known_route.gd:walk",
+   "record": "",
+   "readers": [
+    "src/runtime/map/route_walk.gd",
+    "src/runtime/app/navigator.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/known_route_smoke.gd"
+   ],
+   "drawn_check": "tests/free_travel_smoke.gd (travel: one step sent per arrival over three rooms; a refusal, Escape, a fight and a step by hand stop it)",
+   "ticket": "FEAT.596",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

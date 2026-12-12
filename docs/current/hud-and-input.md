@@ -326,7 +326,10 @@ Two states (`TargetState`): the selection (`shown`, set by `#select`: what the c
 and the target (`selected`, set by `#target`, Tab, the frames and the opponent taken: whom fight commands hit, the
 marks and tethers, the fight line). Shipped: `Left on mob=#select $mob`, `Double Left on mob=#target $mob`,
 `Right on mob=#examine $mob` (same for players), `Left on item=#select $item`, `Double Left on item=#take $item`,
-`Tab=#target next`. `$target` and `$door` are the player's variables: `$target` follows the target (it is refilled
+`Tab=#target next`, `Double Left on room=#travel $room` (FEAT.596: the body walks there one step at a time, each sent
+once MMapper puts it in the room before, by `KnownRoute.walk()`: the shortest way over rooms entered and ways known, so
+Discovery mode never routes through a secret not found, and never into a deathtrap; a fight, any refusal of MUME's but a
+queued command, a step by hand, Escape, or arriving anywhere else stops it). `$target` and `$door` are the player's variables: `$target` follows the target (it is refilled
 whenever the target changed since it was set, a `#var target=...` of the player's own stands until then), `$door` is set
 by a click on a door (`CommandRunner.thing_at()` answers `door`, so `Left on door=#var door=$door` binds it), by the
 pick keys Ctrl+Alt+keypad DIR (`#var door=$map.door.west west`), by the doors pack's actions or by `#var`; until one is
