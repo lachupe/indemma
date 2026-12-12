@@ -955,6 +955,15 @@ class Restamp(unittest.TestCase):
             self.assertIn("relief_with", rr.restamp(path, out, recipe, "map", "f" * 40, {"mm:1": 1, "mm:9": 9}, MATCH, "match.json"))
             self.assertFalse(os.path.exists(out))
 
+    def test_a_restamp_without_out_or_onto_its_reading_is_refused_before_anything_is_read(self):
+        import contextlib
+        import io
+        for argv in (["--restamp"], ["--restamp", "--reading=/x/relief.json", "--out=/x/relief.json"]):
+            with self.assertRaises(SystemExit) as caught, contextlib.redirect_stderr(io.StringIO()) as err:
+                rr.main(argv)
+            self.assertEqual(caught.exception.code, 2, argv)
+            self.assertIn("never the reading", err.getvalue())
+
     def test_a_reading_of_an_area_the_match_has_not_or_of_none_is_not_written(self):
         import json
         import tempfile

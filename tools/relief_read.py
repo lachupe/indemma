@@ -2913,7 +2913,7 @@ def main(argv=None):
     parser.add_argument("--recipe", default=os.path.join(ROOT, "data", "world", "bake.json"))
     parser.add_argument("--world", default=os.path.join(ROOT, "data", "world"), help="the folder of the shipped land (world.json, height.bin)")
     parser.add_argument("--exits", default=os.path.join(ROOT, "data", "world", "exits.json"))
-    parser.add_argument("--out", default=os.path.join(ROOT, "data", "world", "relief.json"))
+    parser.add_argument("--out", default=None, help="the reading written (default data/world/relief.json; --restamp: required, never the reading)")
     parser.add_argument("--sides", nargs="*", default=[], metavar="FILE",
                         help="more sides, generated (tools/relief_reading_sides.py: the room readings' stated rises), in the hand file's form under areas.<area>.sides; the hand's own side on the same two rooms wins")
     parser.add_argument("--restamp", action="store_true",
@@ -2938,6 +2938,9 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.area is None and not args.restamp:
         parser.error("--area is required")
+    if args.restamp and (not args.out or os.path.realpath(args.out) == os.path.realpath(args.reading)):
+        parser.error("--restamp writes --out=<file>, never the reading it stamps (release step 1r)")
+    args.out = args.out or os.path.join(ROOT, "data", "world", "relief.json")
     from bake.inputs import pandora_match as pm
     params = dict(PARAMS)
     for item in args.set:
