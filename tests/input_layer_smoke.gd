@@ -227,7 +227,8 @@ func run() -> void:
 	await press("Escape")
 	check(not settings.visible and not dialog.is_visible_in_tree(), "Dismiss closes the Settings window, the keys tab with it")
 	await press("Ctrl+Shift+Escape")
-	check(dialog.is_visible_in_tree() and settings.current() == SettingsWindow.CLIENT, "Ctrl+Shift+Esc opens the keys tab (the Locked fallback)")
+	check(dialog.is_visible_in_tree() and settings.current() == SettingsWindow.CLIENT,
+		"Ctrl+Shift+Esc opens the keys tab (the Locked fallback)")
 	await press("Escape")
 	typed("#bind dialog:Escape=")
 	await press("Ctrl+Shift+Escape")

@@ -235,7 +235,6 @@
  "citations": {
   "bake/inputs/room_reading.py": 1,
   "src/runtime/features/console_panel.gd": 2,
-  "src/runtime/hud/action_buttons.gd": 1,
   "src/runtime/hud/character_effects.gd": 1,
   "src/runtime/hud/effect_notices.gd": 1,
   "src/runtime/hud/game_clock_label.gd": 1,

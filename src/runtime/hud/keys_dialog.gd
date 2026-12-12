@@ -265,10 +265,9 @@ func fit_room(room: Vector2) -> void:
 	fit_width(room.x)
 
 func fit_width(width: float) -> void:
-	var side: bool = width >= SIDE_BY_SIDE
-	if body.vertical == not side:
-		return
-	body.vertical = not side
+	var stacked: bool = width < SIDE_BY_SIDE
+	if body.vertical != stacked:
+		body.vertical = stacked
 
 func open() -> void:
 	capturing = false
