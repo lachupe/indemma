@@ -227,23 +227,29 @@ def after_dir() -> Path:
     return Path(paths.keep()) / AFTER_DIR
 
 
+def kept_names(text: str) -> dict:
+    """The names (relative to keep/) of the pictures kept with a ticket: {"request": name or None, "after": [names]}, the
+    request picture and the latest passed verification's. The one parser; kept_pictures() and the status page read it."""
+    import re  # noqa: PLC0415
+    request = re.search(r"<keep>/(finds/request-pictures/\S+\.webp)", text)
+    passed = list(re.finditer(r"^## Verification (\d{4}-\d\d-\d\d): passed\n", text, re.M))
+    after = []
+    if passed:
+        tail = text[passed[-1].end():].split("\n## ", 1)[0]
+        after = re.findall(r"^- <keep>/(%s/\S+)$" % re.escape(AFTER_DIR), tail, re.M)
+    return {"request": request[1] if request else None, "after": after}
+
+
 def kept_pictures(text: str, keep: Path | None = None) -> dict:
     """The pictures kept with a ticket, as files on this machine (a name this machine's keep/ lacks is left out):
     {"request": the player's picture when asking or None, "after": the pictures of the latest passed verification}.
     The one reader of both (tools/accept.py's page, tools/verify_tickets.py's brief)."""
-    import re  # noqa: PLC0415
     if keep is None:
         from bake.shared import paths  # noqa: PLC0415
         keep = Path(paths.keep())
-    request = re.search(r"<keep>/(finds/request-pictures/\S+\.webp)", text)
-    request_file = keep / request[1] if request and (keep / request[1]).is_file() else None
-    passed = list(re.finditer(r"^## Verification (\d{4}-\d\d-\d\d): passed\n", text, re.M))
-    after = []
-    if passed:
-        tail = text[passed[-1].end():]
-        tail = tail.split("\n## ", 1)[0]
-        after = [keep / m for m in re.findall(r"^- <keep>/(%s/\S+)$" % re.escape(AFTER_DIR), tail, re.M) if (keep / m).is_file()]
-    return {"request": request_file, "after": after}
+    names = kept_names(text)
+    request_file = keep / names["request"] if names["request"] and (keep / names["request"]).is_file() else None
+    return {"request": request_file, "after": [keep / m for m in names["after"] if (keep / m).is_file()]}
 
 
 def keep_after_pictures(root: Path, row: dict, files: list[Path], day: str, kept: Path | None = None) -> list[str]:

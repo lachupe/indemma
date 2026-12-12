@@ -135,10 +135,6 @@ var _shown: Dictionary[Vector4i, PackedInt32Array] = {}
 var _frame: int = 0
 var _storeys: Array[int] = [0]
 var _by_frame: Dictionary = {}   # frame index -> Array[Vector4i], the keys of pieces.frame_tiles
-## The tiles holding a piece on a room's edge, indexed once for each pieces table. Discovery and storey changes use it instead of
-## walking every record in every built tile.
-var _indexed_pieces: SidePieces = null
-var _tiles_by_room: Dictionary = {}   # room id -> Dictionary[Vector4i, bool]
 var _source: Object = null
 var _origin := Vector3i(1 << 30, 0, 0)
 var _meshes: Dictionary[String, Mesh] = {}
@@ -153,7 +149,7 @@ var _jobs := JobQueue.new()
 var _asked: Dictionary[Vector4i, bool] = {}
 ## The built tiles asked again (rebuild_tiles()): their node stays until the worker's new one is taken up.
 var _rebuild: Dictionary[Vector4i, bool] = {}
-var _kits := SideKitDraw.new()   # the kit walls' meshes and materials, made once per drawer
+var _kits := SideKitDraw.new()
 var _shell := CaveShellDraw.new()   # FEAT.212 POC: the bake's cave shells
 ## The Trees row the tiles were built for and the kit's trees swapped in (NatureKit.trial_looks(), read again only when
 ## the row changes, as MapFiller does for the forest band).
@@ -218,6 +214,12 @@ func _process(_delta: float) -> void:
 			follow_body(window.current)
 			follow_inside(window.inside_room())
 			FrameBudget.end(&"side_draw.follow")
+			if _kits.looks_waiting():
+				var started: int = Time.get_ticks_usec()
+				FrameBudget.begin(&"side_draw.looks")
+				_kits.build_looks(pieces, started + FrameBudget.left_now(&"side_draw.looks"))
+				FrameBudget.end(&"side_draw.looks")
+				FrameBudget.charge(&"side_draw.looks", Time.get_ticks_usec() - started)
 			build_near(Vector2(here.x + _origin.x * Grid.SIZE, -here.z + _origin.y * Grid.SIZE), TILES_PER_FRAME)
 			FrameBudget.begin(&"side_draw.fade")
 			var fade: WallFade = window.wall_fade
@@ -309,43 +311,14 @@ func take_pieces(wanted: SidePieces) -> void:
 		return
 	clear()
 	pieces = wanted
+	_kits.use(wanted)
 	_by_frame.clear()
-	_indexed_pieces = null
-	_tiles_by_room.clear()
-	index_pieces()
-
-## Builds the room -> tiles index once for the pieces table. An edge can have many records in one tile; the dictionary keeps its tile once.
-func index_pieces() -> void:
-	if is_same(_indexed_pieces, pieces):
-		return
-	_indexed_pieces = pieces
-	_tiles_by_room.clear()
-	if pieces == null:
-		return
-	for tile: Vector2i in pieces.tiles:
-		index_span(key_of(tile), pieces.tiles[tile])
-	for tile: Vector4i in pieces.frame_tiles:
-		index_span(tile, pieces.frame_tiles[tile])
-
-func index_span(tile: Vector4i, span: Vector2i) -> void:
-	for at: int in range(span.x, span.x + span.y):
-		var edge: int = pieces.data.decode_u32(at * SidePieces.RECORD + 17)
-		index_room_tile(pieces.room_a[edge], tile)
-		index_room_tile(pieces.room_b[edge], tile)
-
-func index_room_tile(room: String, tile: Vector4i) -> void:
-	if room.is_empty():
-		return
-	if not _tiles_by_room.has(room):
-		_tiles_by_room[room] = {}
-	(_tiles_by_room[room] as Dictionary)[tile] = true
 
 ## Where the map's discovery changed since the tiles were built, builds again only tiles touching rooms whose drawn state may have changed.
 ## A configure (new knowledge or mode) rebuilds every built tile. A sight change with Discovery mode off updates the stamp and nothing else.
 func follow_discovery() -> void:
 	if pieces == null:
 		return
-	index_pieces()
 	var policy: DiscoveryPolicy = DiscoveryPolicy.of(catalogue) if catalogue != null else null
 	if policy == null:
 		if _policy == null and _map_revision == 0 and _sight_revision == 0:
@@ -383,7 +356,7 @@ func follow_discovery() -> void:
 		return
 	var affected: Dictionary[Vector4i, bool] = {}
 	for room: String in rooms:
-		for tile: Vector4i in (_tiles_by_room.get(room, {}) as Dictionary):
+		for tile: Vector4i in pieces.tiles_of_room(room):
 			if built.has(tile):
 				affected[tile] = true
 	rebuild_tiles(affected.keys())
@@ -418,10 +391,11 @@ func follow_body(body: String) -> void:
 		return
 	_body_key = key
 	_body = body
-	index_pieces()
+	if pieces == null:
+		return
 	var affected: Dictionary[Vector4i, bool] = {}
 	for room: String in layout.lifted.subs:
-		for tile: Vector4i in (_tiles_by_room.get(room, {}) as Dictionary):
+		for tile: Vector4i in pieces.tiles_of_room(room):
 			if built.has(tile):
 				affected[tile] = true
 	rebuild_tiles(affected.keys())
