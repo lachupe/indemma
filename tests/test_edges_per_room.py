@@ -10,6 +10,7 @@ import edges_per_room as tool  # noqa: E402
 from bake.edges import edge_pieces
 from bake.room_rules import wall_kits  # noqa: E402
 from bake.edges import per_room, records  # noqa: E402
+from bake.shared import piece_runner  # noqa: E402
 from bake.room_rules.room_facts import overlay as overlay_mod, reads  # noqa: E402
 from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
 from bake.room_rules.room_facts.layout import Layout  # noqa: E402
@@ -687,6 +688,17 @@ class TheNewReads(AnEdit):
         self.assertEqual(only.records, on_room(whole, "5"))
         self.assertIn("5", only.rooms)
 
+    def test_a_whole_run_on_the_pool_is_the_run_in_one_process(self):
+        spec = street(12, 2)
+        spec["10"]["ways"]["east"] = "99"
+        spec["10"]["doors"]["east"] = "door"
+        made = []
+        for workers in ("1", "3"):
+            with mock.patch.dict(os.environ, {piece_runner.ENV: workers}):
+                made.append(per_room.run(tool.step_of(inputs_of(spec))))
+        self.assertEqual(made[0].pieces, made[1].pieces)
+        self.assertEqual(made[0].counts(), made[1].counts())
+
     def test_a_memo_of_a_run_holds_nothing_for_the_next_run(self):
         spec = street(10, 1)
         spec["10"]["ways"]["east"] = "99"
@@ -695,8 +707,9 @@ class TheNewReads(AnEdit):
         asked = []
         look = boundary.door_look
         runs = []
-        with mock.patch.object(boundary, "door_look", lambda w, rid, side, named=None: (asked.append((len(runs), rid, side) if named is None else None),
-                                                                                          look(w, rid, side, named))[1]):
+        with mock.patch.dict(os.environ, {piece_runner.ENV: "1"}), \
+                mock.patch.object(boundary, "door_look", lambda w, rid, side, named=None: (asked.append((len(runs), rid, side) if named is None else None),
+                                                                                           look(w, rid, side, named))[1]):
             for _ in range(2):
                 runs.append(None)
                 runs[-1] = per_room.run(step)
