@@ -56,46 +56,57 @@ specific step is as independent as possible."
 | Piece kinds declared per step, story cache, sea cells | Bug Fixes | FIX.990, FIX.982, FIX.1059 | fix/990-codex, fix/982-codex, fix/1059-codex | pkg29 |
 | way_rules.gd and ground_ways.gd fixes in flight | Bug Fixes, laptop | FIX.1042, FIX.1024 | fix/1042-codex | land first; then only the ways port touches those files |
 
-## 4. Status, step by step (2026-12-11)
+## 4. Status, step by step (2026-12-12)
 
-Goal points: **P** Python · **D** intermediates in the store only · **R** resumable · **E** per edit · **X** binary export only at
-the end · **I** code independent. `+` holds, `~` partly, `-` not yet. First state from the review of 2026-12-11
-(`<storage>/bake-review-1211/REVIEW.md`).
+Goal points: **P** Python · **D** intermediates in the store only (no files between steps) · **R** resumable · **E** per edit · **X**
+binary export only at the end · **I** code independent · **F** its own in/ and out/ folder (ADR 0346). `+` holds, `~` partly, `-` not
+yet. Run: the step's own seconds in the cold bake of 2026-12-12 (an empty store, 3898 s in all; what each step does, reads and writes:
+[the release steps](../current/bake-pipeline.md#the-release-steps-one-by-one-measured-2026-12-12)). The track's work is replacing the
+Godot steps and taking the files out from between the steps.
 
-| Tag | Step | Owner | P | D | R | E | X | I | Work that closes it | State |
-|---|---|---|---|---|---|---|---|---|---|---|
-| begin | ingest | R | + | + | + | + | + | + | — | holds |
-| 1 | found pass 1 (Godot found tool) | R | - | - | - | - | - | + | ways and layout port (the found derive, F22) | in progress, feat/ways-store |
-| 1s | readings' sides | R | + | - | - | - | - | + | pieces instead of the committed JSON | open |
-| 2 | reading facts | R | + | ~ | + | + | - | + | stages read `fact` pieces, not `reading_facts.json` | open |
-| 2p | people | R | + | ~ | + | + | - | + | stages read `people` pieces, not `people.json` | open |
-| 3l | rooms layout (Godot) | R | - | ~ | ~ | - | - | + | ways and layout port; Godot hand-over home | in progress, feat/ways-store |
-| 3 | edges | R | + | ~ | + | + | - | + | stages read `edge` pieces, not `edges.json.gz` | open |
-| 3r | rooms | R | + | ~ | + | + | - | + | stages read `room_fact` pieces | open |
-| 4 | bake facts (Godot) | R | - | - | - | - | - | + | ways and layout port | in progress, feat/ways-store |
-| 5 | stage 1, land (`tools/world_bake.py`) | R | + | ~ | - | ~ | - | ~ | file caches into the store; stage split into steps | open |
-| 6e | edges on the land | R | ~ | + | + | ~ | - | + | reads land pieces, not stage 1's folder | open |
-| 6c | cave shell's rooms | R | + | - | ~ | - | - | + | a piece, not `shell_rooms.json` | open |
-| 6w, 6m | ledges and way records (Godot), put in place | R | - | - | - | - | - | ~ | ways and layout port; way facts as pieces, one export | in progress, feat/ways-store |
-| 7 | stage 2, world | R | + | ~ | - | ~ | - | ~ | file caches into the store; stage split; ledges in one pass | open |
-| 8s, 8r | ways seated | R | ~ | + | ~ | - | - | + | seat in Python (W8) | partly: seat pieces and the hand-over home on feat/ways-store |
-| 8 | found land, layout into the store (Godot) | R | - | ~ | ~ | ~ | + | + | ways and layout port | in progress, feat/ways-store |
-| 8o | ground owners | R | + | - | ~ | - | - | + | pieces, binary export | open |
-| 8i | land's inputs | R | + | + | + | + | + | + | — | holds |
-| 8x | layout export | R | + | + | + | ~ | + | + | — | holds |
-| 8f | far levels (Godot draws dirty tiles) | R | ~ | + | + | + | + | + | — | holds (Godot draws only) |
-| 8t | room tiles | P | - | - | - | - | ~ | + | pieces `room_tiles.*`, 8t/8tp, exporter at the end, RTL1 tables | in progress, perf/36-tiles-store |
-| 9 | manifest and binary twins | R | + | ~ | + | - | - | + | exporters from pieces, not twins of JSON | open |
-| 10 | verify | R | + | + | + | + | + | + | — | holds (a check) |
+| Tag | Step | Engine | Run | P | D | R | E | X | I | F | Work that closes it | State |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| begin | ingest | Python | — | + | + | + | + | + | + | + | — | holds |
+| 1 | found pass 1 (Godot found tool) | Godot | not run | - | - | - | - | - | + | - | ways and layout port (the found derive) | open; outside the folder rule |
+| 1s | readings' sides | Python | not run | + | - | - | - | - | + | - | pieces instead of the committed JSON | open; outside the folder rule |
+| 1m | Pandora match | Python | 5 s | + | - | + | - | - | + | + | a piece, not pandora_match.json | open |
+| 1t | terrain facts | Godot | 96 s | - | - | + | - | - | + | + | port to Python; facts as pieces | open |
+| 1r | relief | Python | 3 s | + | - | + | - | - | + | + | a piece, not relief.json | open |
+| 2 | reading facts | Python | 14 s | + | ~ | + | + | - | + | + | stages read `fact` pieces, not `reading_facts.json` | open |
+| 2p | people | Python | 6 s | + | ~ | + | + | - | + | + | stages read `people` pieces, not `people.json` | open |
+| 3l | rooms layout | Godot | 94 s | - | ~ | + | + | - | + | + | layout port to Python | open |
+| 3 | edges | Python | 813 s | + | ~ | + | + | - | + | + | stages read `edge` pieces; the cold run in parallel (one process today) | open |
+| 3r | rooms | Python | 53 s | + | ~ | + | + | - | + | + | stages read `room_fact` pieces | open |
+| 4 | bake facts | Godot | 64 s | - | - | + | - | - | + | + | port to Python | open |
+| 5 | stage 1, land (`tools/world_bake.py`) | Python | 745 s | + | ~ | + | ~ | - | ~ | + | file caches into the store; stage split into steps | open |
+| 6e | edges on the land | Godot | 93 s | ~ | ~ | + | + | - | + | + | reads land pieces, not stage 1's files; Godot part ported | open |
+| 6c | cave shell's rooms | Python | 8 s | + | + | + | ~ | + | + | + | — | holds |
+| 6w | ledges and way ends | Godot | 228 s | ~ | + | + | + | + | + | + | its layout run ported to Python | partly |
+| 7 | stage 2, world | Python | 645 s | + | ~ | + | ~ | - | ~ | + | file caches into the store; stage split (waits for the user) | open |
+| 8s | ways seated | Godot | 201 s | ~ | + | + | + | + | + | + | its layout run ported to Python | partly |
+| 8w | way records | Python | 6 s | + | + | + | ~ | + | + | + | — | holds |
+| 8 | found land, layout into the store | Godot | 102 s | - | ~ | + | ~ | + | + | + | layout port to Python | open |
+| 8o | ground owners | Python | 5 s | + | - | + | - | - | + | + | pieces, binary export | open |
+| 8i | land's inputs | Python | 10 s | + | + | + | + | + | + | + | — | holds |
+| 8x | layout export | Python | 8 s | + | + | + | ~ | + | + | + | — | holds |
+| 8f | far levels (Godot draws dirty tiles) | Godot | 368 s | ~ | + | + | + | + | + | + | drawing out of Godot | holds but Godot |
+| 8t | room tiles | Godot shards | 177 s | - | + | + | + | + | + | + | port the producer to Python | partly |
+| 8tp | room tiles packed | Python | 38 s | + | + | + | + | + | + | + | — | holds |
+| 8te | room tiles export | Python | 1 s | + | + | + | + | + | + | + | — | holds |
+| 9 | manifest and binary twins | Python | 7 s | + | ~ | + | - | - | + | + | exporters from pieces, not twins of JSON | open |
+| 10 | verify | Python | 48 s | + | + | + | + | + | + | + | — | holds |
 
+Done: the folder rule for all 26 release steps (F); ways and room tiles on the store (6w, 8s, 8w, 8t, 8tp, 8te). Open: 9 Godot steps to
+replace (1t, 3l, 4, 6e, 6w, 8s, 8, 8f, 8t: 23.7 of the 65 minutes); 21 steps still hand files to later steps (D); per-edit for the
+rest (E); step 7 split; steps 1 and 1s into the rule.
 
 ### Work, in order
 
 | # | Work | Owner | Branch or ticket | State |
 |---|---|---|---|---|
-| 1 | Room tiles onto the store (8t, 8tp, export; trees, then props) | P | perf/36-tiles-store | in progress |
+| 1 | Room tiles onto the store (8t, 8tp, export; trees, then props) | P | perf/36-tiles-store | done (trees); props open |
 | 2 | One hand-over home for Godot steps (`paths.handover`), ignored by the read recorder | R | feat/ways-store 8e4851ea6e | done on the branch |
-| 3 | Ways and layout to Python, way facts as per-room pieces, one export of the game's file | R | feat/ways-store | in progress |
+| 3 | Ways and layout to Python, way facts as per-room pieces, one export of the game's file | R | feat/ways-store | ways landed (v0.2.1); layout port open |
 | 4 | Stages 1 and 2 read pieces, not the JSON exports | R | — | open |
 | 5 | File caches into the store (cave shell tasks, coarse bodies, side plan, story shifts, stamp and constraints) | R | — | open |
 | 6 | Stages 1 and 2 split into release steps; ledges in one pass | R | — | open |

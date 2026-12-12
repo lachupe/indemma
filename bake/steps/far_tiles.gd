@@ -12,7 +12,7 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
-	var jobs: String = BakeLoad.argument("jobs")
+	var jobs: String = argument("jobs")
 	var order: Variant = null if jobs.is_empty() else JSON.parse_string(FileAccess.get_file_as_string(jobs.path_join("jobs.json")))
 	if not order is Dictionary:
 		push_error("far_tiles: --jobs=DIR with DIR/jobs.json is required")

@@ -1,6 +1,7 @@
 extends SceneTree
 
 
+const BakeStep = preload("res://bake/steps/bake_step.gd")
 const MapElevation = preload("res://bake/ground/map_elevation.gd")
 
 func _initialize() -> void:
@@ -8,10 +9,10 @@ func _initialize() -> void:
 	var out: String = ""
 	var area: String = ""
 	var rooms_file: String = ""
-	map_path = BakeLoad.argument("map")
-	out = BakeLoad.argument("out")
-	area = BakeLoad.argument("area")
-	rooms_file = BakeLoad.argument("rooms")
+	map_path = BakeStep.argument("map")
+	out = BakeStep.argument("out")
+	area = BakeStep.argument("area")
+	rooms_file = BakeStep.argument("rooms")
 	if map_path.is_empty() or out.is_empty() or not MapSeed.is_seed(map_path):
 		push_error("terrain_facts.gd needs --map=<existing MMapper XML> and --out=<file>")
 		quit(1)

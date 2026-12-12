@@ -367,6 +367,58 @@ The Arda inputs are `python3 tools/store_paths.py arda` (the store checkout's `a
 `bake/baseline.sh full` runs the release's settings in one stage with no `--ledges` (`recipe.py` tier `baseline-full`); the shipped
 two-stage recipe is `release.sh`'s, and no check runs it yet.
 
+### The release steps, one by one (measured 2026-12-12)
+
+Every step runs in its own folder under the work folder (ADR 0346): it reads only its `in/` (links to earlier steps' `out/`) and the
+piece kinds it declares, and writes only its `out/` and the kinds it owns (one writer per kind). Data only goes forward. Steps 1 and 1s
+(found refresh, readings' sides) are outside the rule and not run; 11 places the release into `data/world`, 12 pushes the store.
+
+Times: the cold bake of 2026-12-12 (`bake.step_folders try-all`, an empty store, arch, 3898 s in all). "Run" is the step's own command;
+the folder check after it is 0.4-5 s. A Godot step's time includes its wait for a Godot slot.
+
+| Step | What it does | Engine | Reads (steps; store kinds) | Writes | Run |
+|---|---|---|---|---|---|
+| 1m | the Pandora match of this map | Python | map | pandora_match.json | 5.1 s |
+| 1t | terrain facts of this map and match | Godot | 1m | terrain_facts.json | 95.5 s |
+| 1r | the relief reading stamped with this map | Python | 1m | relief.json | 3.3 s |
+| 2 | reading facts: what each room's text says | Python | store 2 | reading_facts.json, 2 kinds | 14.0 s |
+| 2p | people: who built each room | Python | store 2 | people.json/var, 2 kinds | 6.2 s |
+| 3l | rooms layout: the layout the room facts read; front stairs | Godot | 2p; store 1 | front_stairs.json/var, 4 kinds | 93.5 s |
+| 3 | edges: every side of every room one edge with its kind | Python | store 7 | edges.json.gz/var, 14 kinds | 812.8 s |
+| 3r | rooms: every room's facts | Python, parallel | store 3 | rooms.json.gz/var, 3 kinds | 53.0 s |
+| 4 | bake facts: settle input and census (story off) | Godot | 2p | bake_input, census_storyoff, settle_input | 64.0 s |
+| 5 | land bake, stage 1 (no ledges) | Python, parallel tiles | 1m 1r 1t 2 2p 3 3l 4; store 1 | 52 land files (4.5 GB), 57 kinds | 745.4 s |
+| 6e | edges on the land: the edge table answered by stage 1's land | Godot | 2p 3l 3r 5; store 11 | edges_land.json.gz, 3 kinds | 92.8 s |
+| 6c | the cave shell's rooms and frames | Python | 6e | 2 kinds | 7.7 s |
+| 6w | the land's layout, then every way end and ledge course on it | Godot | 2p 3l 3r 5 6e; store 10 | 9 kinds | 227.6 s |
+| 7 | world bake, stage 2 (the ledges notched): planes, faces, paint, cover, sides | Python, parallel tiles | 1m-6e; store 27 | the world (62 files), 66 kinds | 645.2 s |
+| 8s | the ground ways seated on the final land, every way's heights | Godot | 2p 3l 3r 6e 7; store 17 | 8 kinds | 201.0 s |
+| 8w | the game's way records from the pieces | Python | store 9 | ways.json.gz/var | 5.7 s |
+| 8 | found land: the layout into the store | Godot | 2p 3l 3r 7 8w | found_land.json, overlay.var, 4 kinds | 102.1 s |
+| 8o | who draws the ground at every point | Python | 7; store 4 | ground_owners.json.gz | 4.6 s |
+| 8i | the land's inputs: country, regions' rock, owned cells, palette | Python | 7; store 4 | land_inputs.bin, 6 kinds | 10.3 s |
+| 8x | the game's layout binary from the store | Python | store 4 | layout.var, room_rows.bin, 1 kind | 7.5 s |
+| 8f | the far levels drawn and packed (Godot draws changed tiles) | Godot | 7; store 5 | far_levels.0-3.bin, 13 kinds | 367.9 s |
+| 8t | the rooms' ground and trees produced where their input changed | Godot shards | 3r 7 8 8w 8x, features.json.gz | 4 kinds | 177.0 s |
+| 8tp | the room tiles packed where a room changed | Python | store 3 | 3 kinds | 38.4 s |
+| 8te | room_tiles.bin from the store | Python | store 4 | room_tiles.bin | 0.7 s |
+| 9 | the release's manifest and the game's binary twins of its JSON files | Python | every release file | manifest.json | 6.8 s |
+| 10 | verify the release | Python | every release file, 9; store 7 | verified.json | 47.9 s |
+
+In all: 9 Godot steps (23.7 min), 17 Python steps; 21 steps still write files, 5 write only pieces (6c, 6w, 8s, 8t, 8tp). The four
+longest (3, 5, 7, 8f) are two thirds of the bake. The end results: the release files in `data/world` (step 11), manifest.json,
+verified.json, and the pieces pushed with the store (step 12).
+
+```
+map -> bake begin (cell, room, exit, reading into the store)
+  1m -> 1t, 1r          2p -> 3l, 4          2, 3, 3r (store)
+  1m 1r 1t 2 2p 3 3l 4 -> 5 (land) -> 6e -> 6c
+                                 5, 6e -> 6w
+  1m..6e -> 7 (world) -> 8s, 8o, 8i, 8f
+  8w -> 8 -> 8t (with 3r 7 8x) -> 8tp -> 8te
+  all release files -> 9 manifest -> 10 verify -> 11 place into data/world -> 12 store push
+```
+
 ### The release folder
 
 Every step runs in its own folder of one scratch folder (`$SCRATCH/release-bake.*`), `bake/step_folders.py` (the user, 2026-12-11:

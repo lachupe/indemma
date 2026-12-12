@@ -4,6 +4,7 @@ The user (2026-12-05): "Transformers shall be allowed to read inputs they need a
 
     python3 -m unittest tests.test_verify_pieces
 """
+import contextlib
 import io
 import json
 import os
@@ -16,6 +17,7 @@ from unittest import mock
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
+from bake.shared import paths  # noqa: E402
 from bake.tools import verify  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 
@@ -113,7 +115,13 @@ class Verdicts(unittest.TestCase):
         own = os.path.join(work, "10", "in")
         shutil.copytree(self.folder, own)
         self.folder = own
-        return mock.patch.dict(os.environ, {"BAKE_STEP_SCRATCH": os.path.join(work, "10", "tmp")})
+        return self.as_step(os.path.join(work, "10", "tmp"))
+
+    @contextlib.contextmanager
+    def as_step(self, scratch):
+        with mock.patch.dict(os.environ, {"BAKE_STEP_SCRATCH": scratch}), \
+                mock.patch.object(paths, "machine_scratch", lambda: os.path.join(self.tmp, "scratch")):
+            yield
 
     def test_a_step_does_not_reuse_a_verdict_that_read_another_steps_file(self):
         step = self.in_step()

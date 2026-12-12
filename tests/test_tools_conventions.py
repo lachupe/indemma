@@ -10,7 +10,7 @@ BAKE = ROOT / "bake"     # the bake's code (ARCH.22b: the package and the Godot 
 
 # The two map loaders of the steps came from src/map, not tools/ (BakeLoad reads the command line for the steps): the tools'
 # conventions held for the four steps that were tools before, and still do; these two never were tools.
-FROM_SRC = ("bake_answer.gd", "bake_load.gd")
+FROM_SRC = ("bake_answer.gd", "bake_load.gd", "bake_step.gd")
 
 
 def sources(pattern):
