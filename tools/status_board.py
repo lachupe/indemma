@@ -11,9 +11,11 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "tools"))
 import accept  # noqa: E402
+import finds  # noqa: E402
 import status_messages  # noqa: E402
 import status_store  # noqa: E402
 import task_index  # noqa: E402
+import verify_tickets  # noqa: E402
 
 KINDS = {"mapedit": "map edits", "fix": "fixes", "feature": "features", "perf": "perf"}
 COLUMNS = ["open", *task_index.STAGES, "closed"]
@@ -23,6 +25,8 @@ READY_HOURS = 2
 ADRIFT_DAYS = 3
 FORGOTTEN_DAYS = 30
 MACHINE_MINUTES = 30
+OFFLINE_HOURS = 36
+MACHINE_TAGS = {"the edit machine": "laptop", "the test machine": "arch"}
 RECORDS = "docs/tasks/backlog"
 GOALS = "docs/plan/goals.md"
 NAMED = re.compile(r"\b(fix|feat|mapedit|perf)[/-]?(\d+)(?![\d.])", re.I)
@@ -68,8 +72,15 @@ def records_at(root, ref: str = "origin/main") -> list[dict]:
         row["questions"] = len(asked.get("items") or [])
         row["asked"] = [" ".join(item) if isinstance(item, list) else str(item) for item in asked.get("items") or []]
         row["goal"], row["mentions"] = goal_of(text, row["id"])
+        row["rooms"], row["pictures"] = verify_tickets.rooms_of(text), pictures_of(text)
         rows.append(row)
     return rows
+
+
+def pictures_of(text: str) -> list[dict]:
+    names = finds.kept_names(text)
+    found = [{"name": names["request"], "label": "the player's request"}] if names["request"] else []
+    return found + [{"name": name, "label": "after the fix"} for name in names["after"]]
 
 
 def goal_of(text: str, ident: str) -> tuple[str, list[str]]:
@@ -242,6 +253,27 @@ def live_machine(snapshot: dict, now: datetime.datetime, minutes: float = MACHIN
     return now - status_store.moment(snapshot["at"]) <= datetime.timedelta(minutes=minutes)
 
 
+def machine_tag(place: str) -> str:
+    return MACHINE_TAGS.get(place, "")
+
+
+def tags_of(machines: list[dict]) -> dict[str, str]:
+    return {m["machine"]: machine_tag(m.get("place", "")) for m in machines if machine_tag(m.get("place", ""))}
+
+
+def last_signs(events: list[dict]) -> dict[str, float]:
+    found: dict[str, float] = {}
+    for event in events:
+        if event.get("session"):
+            found[event["session"]] = max(found.get(event["session"], 0.0), status_store.moment(event["at"]).timestamp())
+    return found
+
+
+def offline(one: dict, signs: dict[str, float], now: datetime.datetime, hours: float = OFFLINE_HOURS) -> bool:
+    seen = max(float(one.get("updated") or 0), signs.get(one.get("id", ""), 0.0))
+    return bool(seen) and age_hours(now, seen) > hours
+
+
 def ticket_title(row: dict) -> str:
     return row.get("title", "").removeprefix(row["id"]).lstrip(" —:")
 
@@ -361,11 +393,14 @@ def sessions_of(board: dict, now: datetime.datetime) -> list[dict]:
             last[event["session"]] = event
     titles = {row["id"]: ticket_title(row) for row in board["records"]}
     every = tracks(board.get("goals", ""), board["records"])
+    signs = last_signs(board["events"])
     found = []
     for machine in board["machines"]:
         if not live_machine(machine, now):
             continue
         for one in machine.get("sessions", []):
+            if offline(one, signs, now):
+                continue
             said, name = hello.get(one.get("id", ""), {}), one.get("name", "")
             named = [t for t in every if plain(name) and plain(name) in names_in(t["who"])]
             backlog, link = backlog_of(name, board["records"], named)
@@ -374,6 +409,7 @@ def sessions_of(board: dict, now: datetime.datetime) -> list[dict]:
             ticket = (event or {}).get("ticket") or next(iter(tickets_of(by_branch, [branch])), "")
             current = " — ".join(filter(None, (ticket, titles.get(ticket)))) if ticket else branch or "unknown"
             found.append({**one, "machine": machine["machine"], "place": machine.get("place") or "unknown",
+                          "tag": machine_tag(machine.get("place", "")),
                           "role": said.get("role", ""), "topics": said.get("topics") or [],
                           "topic": ", ".join(said.get("topics") or [t["name"] for t in named]) or "unknown",
                           "current": current,
