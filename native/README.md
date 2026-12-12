@@ -59,7 +59,7 @@ The bodies are identical bit for bit in the tests, so any visible difference is 
 
 `LineEngineNode` (`native/mumecore_godot/src/line_engine_node.*`, in `libmumecore_godot`) is the GDExtension class over
 indemma-libs' `mumeproto::LineEngine`: the player's gags, levels, marks, reactions and actions in one matcher. It replaced the
-Gag matcher (`NativeGagIndex`, `native/gags/`) and its GDScript twin; there is no fallback where the library does not load.
+earlier gag and highlight matchers; there is no fallback where the library does not load.
 `src/runtime/session/line_fates.gd` (`LineFates`) is the client's side; `tests/line_fates_smoke.gd` holds the behaviours.
 
 # The MMapper core (ADRs 0170 and 0188)
