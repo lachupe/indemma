@@ -135,7 +135,9 @@ def post(to: str, text: str, topic: str = "", about: str = "", options: list[str
 
 
 def respond(kind: str, parent: str, text: str, as_user: bool = False, root=status_store.ROOT,
-            write=status_store.append) -> dict | None:
+            write=status_store.append, sync=status_store.sync) -> dict | None:
+    sync()
+
     def fields(events: list[dict]) -> dict:
         who = me(events, {"session": "", "name": ""} if as_user else None)
         return {**author(as_user), **Messages(events).response_fields(kind, parent, who), "id": ident(), "text": text}
@@ -144,7 +146,16 @@ def respond(kind: str, parent: str, text: str, as_user: bool = False, root=statu
 
 
 def ack(ids: list[str], as_user: bool = False, root=status_store.ROOT, write=status_store.append) -> dict | None:
-    return write("ack", {**(author(True) if as_user else {}), "of": ids}, root=root)
+    return write("ack", {**author(as_user), "of": ids}, root=root)
+
+
+def user(machine: str | None = None) -> dict:
+    return me([], {"session": "", "name": ""}, machine)
+
+
+def unread_for_user(events: list[dict], now: datetime.datetime) -> list[dict]:
+    who = user()
+    return [m for m in Messages(events).unread(who, now) if recipient(m) != who["machine"].casefold()]
 
 
 def answers_of(messages: list[dict]) -> list[dict]:

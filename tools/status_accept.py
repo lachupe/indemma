@@ -10,17 +10,16 @@ record.
 """
 import datetime
 import html
-import json
 import re
-import secrets
+import shlex
 import subprocess
 from pathlib import Path
 
 import accept
 import finds
+import status_board
 import status_messages
 import status_store
-import task_index
 
 COORDINATOR = "coordinator"
 UNASSIGNED = "unassigned"
@@ -29,12 +28,32 @@ ACTIONS = ("accept", "notyet", "answer", "delegate", "talk")
 PICTURE = re.compile(r"^finds/[A-Za-z0-9._-]+(/[A-Za-z0-9._-]+)*\.(webp|png|jpe?g)$")
 TYPES = {".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
 RECOMMEND = re.compile(r"[^.?!\n]*\brecommend[^.?!\n]*[.?!]?", re.I)
-REMOTE = '{ cd mume/indemma 2> /dev/null || cd mume/mume3d; } && cat "../keep/$1"'
+REMOTE = "{ cd mume/indemma 2> /dev/null || cd mume/mume3d; } && cat ../keep/%s"
 FETCH_SECONDS = 20
+READ_SECONDS = 60
 
 
-def read(root, ref: str, path: str) -> str:
-    return status_store.git(root, "show", f"{ref}:{path}").stdout
+def read_all(root, ref: str, paths: list[str]) -> dict[str, str]:
+    wanted = list(dict.fromkeys(p for p in paths if p))
+    if not wanted:
+        return {}
+    try:
+        done = subprocess.run(["git", "-C", str(root), "cat-file", "--batch"], input="".join(f"{ref}:{p}\n" for p in wanted).encode(),
+                              capture_output=True, timeout=READ_SECONDS)
+    except (subprocess.TimeoutExpired, OSError):
+        return {}
+    found, out, at = {}, done.stdout, 0
+    for path in wanted:
+        end = out.find(b"\n", at)
+        if end < 0:
+            break
+        head = out[at:end].split()
+        at = end + 1
+        if len(head) == 3 and head[1] == b"blob":
+            size = int(head[2])
+            found[path] = out[at:at + size].decode("utf-8", "replace")
+            at += size + 1
+    return found
 
 
 def recommended(text: str) -> str:
@@ -42,29 +61,34 @@ def recommended(text: str) -> str:
     return found.group(0).strip() if found else ""
 
 
+def owner_of_record(record: dict) -> str:
+    owner = record.get("owner")
+    return owner if owner not in (None, "", UNASSIGNED) else COORDINATOR
+
+
 def collect(root, records: list[dict], ref: str = "origin/main") -> dict:
+    found = status_board.waits_on_user(records)
+    order = lambda r: (r.get("priority", "P9"), r["id"])
+    texts = read_all(root, ref, [r.get("path", "") for r in found["to check"] + found["questions"]])
     tickets, questions = [], []
-    for record in sorted(records, key=lambda r: (r.get("priority", "P9"), r["id"])):
-        if record["status"] in task_index.FINAL:
-            continue
-        text = read(root, ref, record["path"]) if record.get("path") else ""
-        owner = record.get("owner") if record.get("owner") not in (None, "", UNASSIGNED) else COORDINATOR
-        if record.get("stage") == "user":
-            names = finds.kept_names(text)
-            pictures = ([{"name": names["request"], "label": "the player's request"}] if names["request"] else [])
-            pictures += [{"name": name, "label": "after the fix"} for name in names["after"]]
-            tickets.append({"id": record["id"], "title": record["title"], "priority": record.get("priority", ""), "owner": owner,
-                            "request": str(accept.request_block(text).get("description", "")).strip(),
-                            "handoff": str(record.get("stage_note", "")), "pictures": pictures})
-        asked = accept.questions_of(text) if record.get("questions") else {}
+    for record in sorted(found["to check"], key=order):
+        text = texts.get(record.get("path", ""), "")
+        names = finds.kept_names(text)
+        pictures = ([{"name": names["request"], "label": "the player's request"}] if names["request"] else [])
+        pictures += [{"name": name, "label": "after the fix"} for name in names["after"]]
+        tickets.append({"id": record["id"], "title": record["title"], "priority": record.get("priority", ""), "owner": owner_of_record(record),
+                        "request": str(accept.request_block(text).get("description", "")).strip(),
+                        "handoff": str(record.get("stage_note", "")), "pictures": pictures})
+    for record in sorted(found["questions"], key=order):
+        asked = accept.questions_of(texts.get(record.get("path", ""), ""))
         if asked.get("items"):
-            questions.append({"id": record["id"], "title": record["title"], "owner": owner, "intro": asked["intro"],
+            questions.append({"id": record["id"], "title": record["title"], "owner": owner_of_record(record), "intro": asked["intro"],
                               "items": [{"id": f"{record['id']}?{n}", "text": q, "recommended": recommended(q)}
                                         for n, q in enumerate(asked["items"], 1)]})
-        elif record["status"] in ("needs-decision", "blocked") and record.get("stage") != "user":
-            said = str(record.get("blocked_on") or record.get("stage_note") or record["title"])
-            questions.append({"id": record["id"], "title": record["title"], "owner": owner, "intro": "",
-                              "items": [{"id": record["id"], "text": said, "recommended": recommended(said)}]})
+    for record in sorted(found["to decide"], key=order):
+        said = str(record.get("stage_note") or record["title"])
+        questions.append({"id": record["id"], "title": record["title"], "owner": owner_of_record(record), "intro": "",
+                          "items": [{"id": record["id"], "text": said, "recommended": recommended(said)}]})
     return {"tickets": tickets, "questions": questions}
 
 
@@ -85,8 +109,11 @@ def picture_bytes(name: str, keep: Path, cache: Path, host: str = "", run=subpro
             return (folder / name).read_bytes(), kind
     if not host:
         return None
-    done = run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", host, "bash", "-c", REMOTE, "_", name],
-               capture_output=True, timeout=FETCH_SECONDS)
+    try:
+        done = run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", host, REMOTE % shlex.quote(name)],
+                   capture_output=True, timeout=FETCH_SECONDS)
+    except (subprocess.TimeoutExpired, OSError):
+        return None
     if done.returncode != 0 or not done.stdout:
         return None
     (cache / name).parent.mkdir(parents=True, exist_ok=True)
@@ -108,20 +135,23 @@ def known(accepted: dict, action: str, ticket: str, qid: str) -> bool:
     return any(i["id"] == qid and q["id"] == ticket for q in accepted.get("questions", []) for i in q["items"])
 
 
-def results_file(storage: Path, accepted: dict, ticket: str, verdict: str, text: str, now: datetime.datetime) -> Path:
-    one = next(t for t in accepted["tickets"] if t["id"] == ticket)
-    path = accept.results_path(storage, now)
-    path.write_text(json.dumps({"schema": 1, "by": "user", "created_at": now.isoformat(timespec="seconds"), "answers": [],
-                                "results": [{"id": ticket, "title": one["title"], "room": "", "room_name": "", "verdict": verdict, "comment": text}]},
-                               indent=2, ensure_ascii=False) + "\n")
-    return path
+def text_of(data: dict, key: str) -> str | None:
+    value = data.get(key)
+    return "" if value is None else value.strip() if isinstance(value, str) else None
 
 
-def act(data, accepted: dict, storage: Path, write=status_store.append, say=status_messages.post, now=None) -> tuple[int, str]:
+def asked_text(accepted: dict, qid: str) -> str:
+    return next((i["text"] for q in accepted.get("questions", []) for i in q["items"] if i["id"] == qid), "")
+
+
+def act(data, accepted: dict, storage: Path, write=status_store.append, say=status_messages.post, now=None,
+        results=accept.write_results) -> tuple[int, str]:
     if not isinstance(data, dict) or data.get("action") not in ACTIONS:
         return 400, "unknown action"
     action = data["action"]
-    ticket, qid, text = (str(data.get(k) or "").strip() for k in ("ticket", "qid", "text"))
+    ticket, qid, text = (text_of(data, k) for k in ("ticket", "qid", "text"))
+    if None in (ticket, qid, text):
+        return 400, "a field is not text"
     if len(text) > MAX_TEXT:
         return 400, f"the text is over {MAX_TEXT} characters"
     if not known(accepted, action, ticket, qid):
@@ -132,25 +162,30 @@ def act(data, accepted: dict, storage: Path, write=status_store.append, say=stat
     user = status_messages.author(as_user=True)
     base = {**user, "ticket": ticket, "to": to, "id": status_messages.ident()}
     if action in ("accept", "notyet"):
+        one = next(t for t in accepted["tickets"] if t["id"] == ticket)
         verdict = "done" if action == "accept" else "broken"
-        stamp = now or datetime.datetime.now()
-        path = results_file(storage, accepted, ticket, verdict, text, stamp)
+        path = results(storage, now or datetime.datetime.now(),
+                       [{"id": ticket, "title": one["title"], "room": "", "room_name": "", "verdict": verdict, "comment": text}], [])
         if not write("verdict", {**base, "verdict": "accepted" if action == "accept" else "not yet", "text": text, "results": path.name}):
+            path.unlink(missing_ok=True)
             return 500, "the event could not be written"
         return 200, "accepted" if action == "accept" else "not yet, sent back"
+    asked = {"question": qid, "asked": asked_text(accepted, qid)}
     if action == "answer":
-        done = write("answered", {**base, "question": qid, "text": text})
-    elif action == "delegate":
-        done = write("delegated", {**base, "question": qid, "text": text or "you decide"})
-        if done:
-            say(COORDINATOR, f"The user says YOU DECIDE on {qid}: decide it and record it as the coordinator's call.", about=qid, as_user=True)
+        return (200, "recorded") if write("answered", {**base, **asked, "text": text}) else (500, "the event could not be written")
+    if action == "delegate":
+        if not write("delegated", {**base, **asked, "text": text or "you decide"}):
+            return 500, "the event could not be written"
+        words = f"The user says YOU DECIDE on {qid}: decide it and record it as the coordinator's call."
+        receivers = [COORDINATOR]
     else:
-        done = write("talk", {**user, "ticket": ticket, "question": qid, "text": text or "do not understand"})
-        if done:
-            words = f"The user did not understand {qid} and wants to talk: explain it in plain words in the chat."
-            for receiver in dict.fromkeys((to, COORDINATOR)):
-                say(receiver, words, about=qid, as_user=True)
-    return (200, "recorded") if done else (500, "the event could not be written")
+        if not write("talk", {**user, "ticket": ticket, **asked, "text": text or "do not understand"}):
+            return 500, "the event could not be written"
+        words = f"The user did not understand {qid} and wants to talk: explain it in plain words in the chat."
+        receivers = list(dict.fromkeys((to, COORDINATOR)))
+    words += f" The user wrote: {text}" if text else ""
+    sent = [say(receiver, words, about=qid, as_user=True, write=write) for receiver in receivers]
+    return (200, "recorded") if all(sent) else (500, "recorded, but a message could not be written")
 
 
 def e(text) -> str:
@@ -159,12 +194,19 @@ def e(text) -> str:
 
 def state(events: list[dict]) -> dict:
     found = {}
-    for event in events:
+    for event in sorted(events, key=lambda one: one["at"]):
         if event["kind"] in ("answered", "delegated", "talk"):
             found[event.get("question", "")] = event
         elif event["kind"] == "verdict":
             found[event.get("ticket", "")] = event
+        elif event["kind"] == "stage" and event.get("ticket"):
+            found.pop(event["ticket"], None)
     return found
+
+
+def answered(marks: dict, item: dict) -> dict | None:
+    mark = marks.get(item["id"])
+    return mark if mark and mark.get("asked", item["text"]) == item["text"] else None
 
 
 def said(event: dict) -> str:
@@ -201,8 +243,8 @@ def question_card(one: dict, marks: dict, live: bool) -> str:
     for item in one["items"]:
         out.append(f'<div class="q" data-qid="{e(item["id"])}"><div>? {e(item["text"])}</div>')
         out += [f'<div class="rec"><b>recommended:</b> {e(item["recommended"])}</div>'] if item["recommended"] else []
-        if item["id"] in marks:
-            out.append(said(marks[item["id"]]))
+        if mark := answered(marks, item):
+            out.append(said(mark))
         elif live:
             out.append('<div class="row-act"><input type="text" maxlength="4000" placeholder="your answer">'
                        '<button type="button" data-act="delegate">You decide</button><button type="button" data-act="answer">Submit</button>'
@@ -253,9 +295,11 @@ document.addEventListener("click", async (ev) => {
   if (!button) return;
   const ask = button.closest(".ask"), q = button.closest(".q"), field = button.parentElement.querySelector("input, textarea");
   const reply = button.parentElement.querySelector(".reply");
+  button.disabled = true;
   const sent = await fetch("/act", { method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ token: token(), action: button.dataset.act,
-      ticket: ask.dataset.ticket, qid: q ? q.dataset.qid : "", text: field ? field.value : "" }) });
+      ticket: ask.dataset.ticket, qid: q ? q.dataset.qid : "", text: field ? field.value : "" }) })
+    .finally(() => { button.disabled = false; });
   reply.textContent = await sent.text();
   if (sent.ok) { if (field) field.value = ""; again(false); }
 });

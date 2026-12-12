@@ -371,7 +371,6 @@ def respond(kind: str, rest: list[str]) -> int:
     if not parent or not text:
         print(__doc__, file=sys.stderr)
         return 2
-    store.sync()
     try:
         written = status_messages.respond(kind, parent, text, root=ROOT)
     except ValueError as error:
@@ -558,9 +557,10 @@ def page(named: dict) -> int:
         mine["worktrees"], mine["worktrees_at"] = kept.get("worktrees", []), kept.get("worktrees_at", "")
         return {**board, "machines": [mine, *(m for m in board["machines"] if m["machine"] != mine["machine"])]}
 
-    cache = store.storage() / "status-pictures"
+    storage = store.storage()
+    cache = storage / "status-pictures"
     pictures = lambda name: status_accept.picture_bytes(name, Path(paths.keep()), cache, paths.machine("TEST_HOST", ""))
-    acting = lambda data, accepted, write: status_accept.act(data, accepted, store.storage(), write=write)
+    acting = lambda data, accepted, write: status_accept.act(data, accepted, storage, write=write)
     source = status_page.Source(collect=collect, rows=rows, live=live, act=acting, pictures=pictures, say=status_page.send)
     served = status_page.server(source, bind, port)
     print(f"status: the board is at http://{bind}:{served.server_address[1]}/ (Ctrl-C ends it)", flush=True)

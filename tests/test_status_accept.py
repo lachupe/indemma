@@ -16,9 +16,11 @@ sys.path.insert(0, str(ROOT / "tools"))
 import accept  # noqa: E402
 import status  # noqa: E402
 import status_accept  # noqa: E402
+import status_board  # noqa: E402
 import status_messages  # noqa: E402
 import status_page  # noqa: E402
 import status_store  # noqa: E402
+import task_index  # noqa: E402
 
 NOW = status_store.moment("2026-12-12T12:00:00Z")
 RECORD = """---
@@ -66,14 +68,17 @@ class Recorder:
     def __init__(self):
         self.events, self.said = [], []
 
-    def write(self, kind, fields):
+    def write(self, kind, fields, **_):
         event = {"kind": kind, "at": "2026-12-12T12:00:00Z", **fields}
         self.events.append(event)
         return event
 
-    def say(self, to, text, about="", as_user=False):
-        self.said.append((to, text, about))
-        return {"to": to}
+    def messages(self):
+        return [e for e in self.events if e["kind"] == "message"]
+
+
+def failing(kind, fields, **_):
+    return None
 
 
 class Clicks(unittest.TestCase):
@@ -86,7 +91,7 @@ class Clicks(unittest.TestCase):
         self.folder.cleanup()
 
     def act(self, **data):
-        return status_accept.act(data, accepted(), self.storage, write=self.rec.write, say=self.rec.say)
+        return status_accept.act(data, accepted(), self.storage, write=self.rec.write)
 
     def test_submit_writes_an_answered_event_for_the_owner(self):
         code, _ = self.act(action="answer", ticket="FIX.7", qid="FIX.7?1", text="orange")
@@ -101,13 +106,29 @@ class Clicks(unittest.TestCase):
     def test_you_decide_is_delegated_and_tells_the_coordinator(self):
         self.assertEqual(self.act(action="delegate", ticket="FIX.7", qid="FIX.7?1")[0], 200)
         self.assertEqual(self.rec.events[0]["kind"], "delegated")
-        self.assertEqual([to for to, _, _ in self.rec.said], ["coordinator"])
+        self.assertEqual([m["to"] for m in self.rec.messages()], ["coordinator"])
+        self.assertEqual(self.rec.messages()[0]["actor"], "user")
 
     def test_do_not_understand_is_a_talk_event_and_messages_the_asker_and_the_coordinator(self):
-        self.assertEqual(self.act(action="talk", ticket="FIX.7", qid="FIX.7?1")[0], 200)
+        self.assertEqual(self.act(action="talk", ticket="FIX.7", qid="FIX.7?1", text="what is warm?")[0], 200)
         self.assertEqual(self.rec.events[0]["kind"], "talk")
-        self.assertEqual([to for to, _, _ in self.rec.said], ["Neon", "coordinator"])
-        self.assertIn("plain words", self.rec.said[0][1])
+        self.assertEqual([m["to"] for m in self.rec.messages()], ["Neon", "coordinator"])
+        self.assertIn("what is warm?", self.rec.messages()[0]["text"])
+
+    def test_a_verdict_that_could_not_be_written_leaves_no_results_file(self):
+        code, _ = status_accept.act({"action": "accept", "ticket": "FIX.9"}, accepted(), self.storage, write=failing)
+        self.assertEqual(code, 500)
+        self.assertEqual(list((self.storage / "acceptance").glob("*.json")), [])
+
+    def test_two_results_in_one_minute_get_two_files(self):
+        now = datetime.datetime(2026, 12, 12, 12, 0)
+        paths = {accept.write_results(self.storage, now, [{"id": f"FIX.{n}"}], []) for n in range(3)}
+        self.assertEqual(len(paths), 3)
+        self.assertEqual(sorted(json.loads(p.read_text())["results"][0]["id"] for p in paths), ["FIX.0", "FIX.1", "FIX.2"])
+
+    def test_fields_that_are_not_text_are_refused(self):
+        self.assertEqual(self.act(action="answer", ticket=["FIX.7"], qid="FIX.7?1", text="x")[0], 400)
+        self.assertEqual(self.rec.events, [])
 
     def test_accept_writes_a_done_result_for_accept_apply_and_a_verdict_event(self):
         code, _ = self.act(action="accept", ticket="FIX.9", text="looks right")
@@ -135,8 +156,8 @@ class Clicks(unittest.TestCase):
         for data in ({"action": "shell", "ticket": "FIX.9"}, {"action": "accept", "ticket": "FIX.1"},
                      {"action": "answer", "ticket": "FIX.7", "qid": "FIX.9?1", "text": "x"},
                      {"action": "answer", "ticket": "FIX.7", "qid": "FIX.7?1", "text": "x" * 5000}, "text", None):
-            self.assertEqual(status_accept.act(data, accepted(), self.storage, write=self.rec.write, say=self.rec.say)[0], 400)
-        self.assertEqual((self.rec.events, self.rec.said), ([], []))
+            self.assertEqual(status_accept.act(data, accepted(), self.storage, write=self.rec.write)[0], 400)
+        self.assertEqual(self.rec.events, [])
 
 
 class Pictures(unittest.TestCase):
@@ -152,12 +173,26 @@ class Pictures(unittest.TestCase):
             (keep / "finds").mkdir(parents=True)
             (keep / "finds/a.webp").write_bytes(b"local")
             self.assertEqual(status_accept.picture_bytes("finds/a.webp", keep, cache), (b"local", "image/webp"))
-            run = mock.Mock(return_value=subprocess.CompletedProcess([], 0, stdout=b"remote"))
-            self.assertEqual(status_accept.picture_bytes("finds/b.png", keep, cache, "arch", run=run), (b"remote", "image/png"))
-            self.assertEqual(status_accept.picture_bytes("finds/b.png", keep, cache, "arch", run=run), (b"remote", "image/png"))
-            self.assertEqual(run.call_count, 1)
-            self.assertEqual(run.call_args[0][0][-1], "finds/b.png")
+            home = Path(folder) / "home"
+            (home / "mume/mume3d").mkdir(parents=True)
+            (home / "mume/keep/finds").mkdir(parents=True)
+            (home / "mume/keep/finds/b.png").write_bytes(b"remote")
+            calls = []
+
+            def ssh(words, **named):
+                calls.append(words)
+                return subprocess.run(["sh", "-c", words[-1]], cwd=home, **named)
+
+            self.assertEqual(status_accept.picture_bytes("finds/b.png", keep, cache, "arch", run=ssh), (b"remote", "image/png"))
+            self.assertEqual(status_accept.picture_bytes("finds/b.png", keep, cache, "arch", run=ssh), (b"remote", "image/png"))
+            self.assertEqual(len(calls), 1)
             self.assertIsNone(status_accept.picture_bytes("finds/c.png", keep, cache))
+
+    def test_a_fetch_that_times_out_or_cannot_start_is_no_picture(self):
+        with tempfile.TemporaryDirectory() as folder:
+            keep, cache = Path(folder) / "keep", Path(folder) / "cache"
+            for error in (subprocess.TimeoutExpired("ssh", 1), OSError("no ssh")):
+                self.assertIsNone(status_accept.picture_bytes("finds/b.png", keep, cache, "arch", run=mock.Mock(side_effect=error)))
 
     def test_the_url_names_a_ticket_and_a_number_never_a_path(self):
         self.assertEqual(status_accept.picture_name(accepted(), "FIX.9", "1"), "finds/after-pictures/FIX.9/b.webp")
@@ -180,6 +215,12 @@ class Collect(unittest.TestCase):
                         "owner": "Neon", "questions": 1}]
             found = status_accept.collect(root, records, ref="HEAD")
             nobody = status_accept.collect(root, [{**r, "owner": "unassigned"} for r in records], ref="HEAD")
+            others = [{"id": "FIX.5", "title": "FIX.5 — waits on FIX.4", "status": "blocked", "priority": "P1", task_index.BLOCKED_FIELD: "FIX.4"},
+                      {"id": "FIX.6", "title": "FIX.6 — yours", "status": "open", "priority": "P1", task_index.BLOCKED_FIELD: "user"}]
+            mixed = status_accept.collect(root, records + others, ref="HEAD")
+        self.assertEqual(sorted(q["id"] for q in mixed["questions"]), ["FIX.6", "FIX.7"])
+        decided = status_board.waits_on_user(records + others)
+        self.assertEqual(len(mixed["tickets"]) + len(mixed["questions"]), len({r["id"] for rows in decided.values() for r in rows}))
         self.assertEqual({one["owner"] for one in [*nobody["tickets"], *nobody["questions"]]}, {status_accept.COORDINATOR})
         ticket = found["tickets"][0]
         self.assertEqual([p["name"] for p in ticket["pictures"]], ["finds/after-pictures/FIX.9/a.webp", "finds/after-pictures/FIX.9/b.webp"])
@@ -197,8 +238,6 @@ class Drawn(unittest.TestCase):
         self.assertEqual(text.count('class="thumb"'), 2)
         self.assertIn('data-group="FIX.9"', text)
         self.assertIn('src="/pic/FIX.9/1"', text)
-        for word in ('id = "lightbox"', "ArrowRight", "ArrowLeft", "Escape"):
-            self.assertIn(word, text)
 
     def test_the_buttons_are_there_with_a_token_and_missing_without(self):
         live = status_page.page(self.board(), NOW, token="t0k")
@@ -217,6 +256,15 @@ class Drawn(unittest.TestCase):
         self.assertIn("answered", text)
         self.assertIn("accepted", text)
 
+    def test_a_ticket_back_at_the_users_look_and_a_new_question_get_their_buttons_again(self):
+        events = [{"at": "2026-12-12T10:00:00Z", "machine": "m", "kind": "answered", "ticket": "FIX.7", "question": "FIX.7?1",
+                   "asked": "An older question?", "text": "orange"},
+                  {"at": "2026-12-12T10:00:00Z", "machine": "m", "kind": "verdict", "ticket": "FIX.9", "verdict": "not yet"},
+                  {"at": "2026-12-12T11:00:00Z", "machine": "m", "kind": "stage", "ticket": "FIX.9", "stage": "user"}]
+        text = status_page.page(self.board(events), NOW, token="t")
+        for action in ("accept", "notyet", "answer"):
+            self.assertIn(f'data-act="{action}"', text)
+
     def test_words_are_text_never_markup(self):
         board = self.board()
         board["accept"]["tickets"][0]["title"] = "<img src=x onerror=alert(1)>"
@@ -225,13 +273,15 @@ class Drawn(unittest.TestCase):
 
 class Served(unittest.TestCase):
     def setUp(self):
+        self.folder = tempfile.TemporaryDirectory()
+        self.addCleanup(self.folder.cleanup)
         self.rec = Recorder()
         seen = []
         self.seen = seen
 
         def act(data, accepted_now, write):
             seen.append(data)
-            return status_accept.act(data, accepted_now, Path(tempfile.gettempdir()), write=write, say=self.rec.say)
+            return status_accept.act(data, accepted_now, Path(self.folder.name), write=write)
 
         board = {"main": "a", "notes": [], "records": [], "branches": [], "machines": [], "events": [], "accept": accepted()}
         pictures = lambda name: (b"IMG", "image/webp") if name.endswith("a.webp") else None

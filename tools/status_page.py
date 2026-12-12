@@ -8,6 +8,7 @@ messages as the user through tools/status_messages.py.
 import datetime
 import html
 import http.server
+import ipaddress
 import json
 import re
 import secrets
@@ -29,8 +30,8 @@ LONG_TEXT = 420
 MAX_TEXT = 4000
 MAX_BODY = 20000
 MAX_IDS = 500
-IDENT = re.compile(r"^[A-Za-z0-9._?-]{1,64}$")
-NAME = re.compile(r"^[^\x00-\x1f\x7f]{1,80}$")
+IDENT = re.compile(r"[A-Za-z0-9._?-]{1,64}")
+NAME = re.compile(r"[^\x00-\x1f\x7f]{1,80}")
 STAGES = status_board.COLUMNS[1:-1]
 PHASES = {"in work": ("fixing", "gate"), "in a landing": ("package", "baking"), "landed, to verify": ("shots", "live"),
           "for the user's look": ("user",)}
@@ -188,7 +189,7 @@ const choose = () => {
 };
 window.addEventListener("hashchange", choose);
 choose();
-const busy = () => (window.typing && window.typing()) || document.activeElement.matches("input, textarea")
+const busy = () => (window.typing && window.typing()) || document.activeElement?.matches("input, textarea")
   || [...document.querySelectorAll("#send input:not([type=hidden]), #send textarea")].some((f) => f.value);
 const again = () => location.reload();
 const every = Number(document.body.dataset.refresh || 0);
@@ -201,14 +202,16 @@ const post = (body) => fetch("/say", { method: "POST", headers: { "Content-Type"
 const plain = () => { form.parent.value = ""; form.kind.value = ""; form.to.disabled = false; form.querySelector(".replying").hidden = true; };
 if (form) form.addEventListener("submit", async (ev) => {
   ev.preventDefault();
-  const sent = await post(Object.fromEntries(new FormData(form)));
+  const button = form.querySelector("[type=submit]");
+  button.disabled = true;
+  const sent = await post(Object.fromEntries(new FormData(form))).finally(() => { button.disabled = false; });
   form.querySelector(".said").textContent = await sent.text();
   if (sent.ok) { form.reset(); plain(); setTimeout(again, 800); }
 });
 document.addEventListener("click", async (ev) => {
   const respond = ev.target.closest("[data-respond]");
   if (respond && form) {
-    location.hash = "send";
+    history.replaceState(null, "", "#send"); choose();
     form.parent.value = respond.dataset.parent; form.kind.value = respond.dataset.respond; form.to.disabled = true;
     const line = form.querySelector(".replying");
     line.querySelector("span").textContent = (respond.dataset.respond === "answer" ? "Answering " : "Replying to ")
@@ -521,7 +524,7 @@ def receivers_of(board: dict, now: datetime.datetime) -> list[str]:
 def comms(messages: status_messages.Messages, unread: frozenset, receivers: list[str], now: datetime.datetime, live: bool) -> str:
     top = [entry for entry in reversed(messages.entries) if not entry.get("parent")]
     readable = [i for i in unread if not messages.by_id.get(i, {}).get("type") == "question"]
-    mark = (f'<button type="button" class="quiet" data-ack="{e(" ".join(sorted(readable)))}">Mark {len(readable)} read</button>'
+    mark = (f'<button type="button" class="quiet" data-ack="{e(" ".join(sorted(readable)[:MAX_IDS]))}">Mark {len(readable)} read</button>'
             if live and readable else "")
     out = ['<section id="comms"><div class="section-head"><h2>Communication</h2>'
            f'<span class="dim">threads: {len(top)} · unread for you: {len(unread)} {mark}</span></div><div class="comms-grid">',
@@ -621,10 +624,6 @@ TABS = (("overview", "Tickets and machines"), ("acceptance", "Acceptance"), ("co
         ("landed", "Landings"), ("topics", "Tracks and topics"))
 
 
-def user_of() -> dict:
-    return {"session": "", "name": "", "role": "", "machine": status_store.machine()}
-
-
 def panel(name: str, parts: list[str]) -> str:
     hidden = "" if name == TABS[0][0] else " hidden"
     return f'<div class="tab-panel" id="panel-{name}" role="tabpanel"{hidden}>' + "".join(parts) + "</div>"
@@ -634,7 +633,7 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
          paused: bool = False, token: str = "") -> str:
     live = bool(token)
     messages = status_messages.Messages(board["events"])
-    unread = frozenset(m["id"] for m in messages.unread(user_of(), now) if m.get("id"))
+    unread = frozenset(m["id"] for m in status_messages.unread_for_user(board["events"], now) if m.get("id"))
     for_user = [q for q in messages.open_questions() if status_messages.waits_on_user(q)]
     accepted = board.get("accept")
     waiting = (len(accepted["tickets"]) + len(accepted["questions"])) if accepted is not None else \
@@ -669,29 +668,49 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
     return "\n".join(out) + "\n"
 
 
-def send(data: dict, write=status_store.append) -> tuple[int, str]:
+def readable(events: list[dict], now: datetime.datetime) -> frozenset:
+    return frozenset(m["id"] for m in status_messages.unread_for_user(events, now) if m.get("id") and m.get("type") != "question")
+
+
+def send(data: dict, write=status_store.append, unread: frozenset = frozenset(), sync=status_store.sync) -> tuple[int, str]:
     if data.get("action") == "ack":
         ids = data.get("ids")
-        if not isinstance(ids, list) or not 0 < len(ids) <= MAX_IDS or not all(isinstance(i, str) and IDENT.match(i) for i in ids):
-            return 400, "nothing to mark read"
+        if not isinstance(ids, list) or not 0 < len(ids) <= MAX_IDS or not all(isinstance(i, str) and i in unread for i in ids):
+            return 400, "only your unread messages can be marked read"
         return (200, f"{len(ids)} marked read") if status_messages.ack(ids, as_user=True, write=write) else (500, "not written")
-    text, to, topic, about, parent, kind = (str(data.get(k) or "").strip() for k in ("text", "to", "topic", "about", "parent", "kind"))
+    fields = {k: data.get(k) for k in ("text", "to", "topic", "about", "parent", "kind")}
+    if not all(v is None or isinstance(v, str) for v in fields.values()):
+        return 400, "a field is not text"
+    text, to, topic, about, parent, kind = ((v or "").strip() for v in fields.values())
     if not text:
         return 400, "write something first"
-    if len(text) > MAX_TEXT or not all(NAME.match(word) for word in (topic, about) if word):
+    if len(text) > MAX_TEXT or not all(NAME.fullmatch(word) for word in (topic, about) if word):
         return 400, f"the text is over {MAX_TEXT} characters or a field is not one line"
     if parent:
-        if kind not in ("answer", "reply") or not IDENT.match(parent):
+        if kind not in ("answer", "reply") or not IDENT.fullmatch(parent):
             return 400, "unknown reply"
         try:
-            written = status_messages.respond(kind, parent, text, as_user=True, write=write)
+            written = status_messages.respond(kind, parent, text, as_user=True, write=write, sync=sync)
         except ValueError as error:
             return 400, str(error)
     else:
-        if not NAME.match(to):
+        if not NAME.fullmatch(to):
             return 400, "name a receiver: a session, a role, a machine or all"
         written = status_messages.post(to, text, topic, about, as_user=True, write=write)
     return (200, f"sent {written['id']}") if written else (500, "the message could not be written")
+
+
+def host_allowed(host: str, port: int) -> bool:
+    name, _, said = host.rpartition(":")
+    if said != str(port) or not name:
+        return False
+    if name == "localhost":
+        return True
+    try:
+        ipaddress.ip_address(name[1:-1] if name.startswith("[") and name.endswith("]") else name)
+    except ValueError:
+        return False
+    return True
 
 
 def same_event(event: dict) -> tuple:
@@ -724,8 +743,8 @@ class Source:
                 self.made[paused] = (now, page(board, now, self.rows, collected=self.board[0], paused=paused, token=self.token))
             return self.made[paused][1]
 
-    def write(self, kind: str, fields, **_) -> dict | None:
-        event = self.writer(kind, fields)
+    def write(self, kind: str, fields, **named) -> dict | None:
+        event = self.writer(kind, fields, **named)
         if event:
             with self.lock:
                 self.extra.append(event)
@@ -734,6 +753,13 @@ class Source:
     def forget(self) -> None:
         with self.lock:
             self.made.clear()
+
+    def unread(self) -> frozenset:
+        if not self.board:
+            self.text()
+        with self.lock:
+            events = [*(self.board[1] if self.board else {}).get("events", []), *self.extra]
+        return readable(events, status_store.now())
 
     def accepted(self) -> dict:
         if not self.board:
@@ -769,32 +795,39 @@ def handler(source: Source) -> type:
             flags = {flag.partition("=")[0] for flag in query.split("&")}
             self.reply(200, source.text(force="now" in flags, paused="pause" in flags).encode())
 
-        def own(self) -> bool:
+        def size(self) -> int | None:
+            said = self.headers.get_all("Content-Length") or []
+            if len(said) != 1 or not said[0].strip().isdigit():
+                return None
+            return int(said[0])
+
+        def own(self, size: int | None) -> bool:
             origin, host, port = self.headers.get("Origin"), self.headers.get("Host", ""), self.server.server_address[1]
-            hosts = {f"{self.server.server_address[0]}:{port}", f"127.0.0.1:{port}", f"localhost:{port}"}
             site = self.headers.get("Sec-Fetch-Site")
-            size = int(self.headers.get("Content-Length") or 0)
-            return (host in hosts and (not origin or origin == f"http://{host}") and site in (None, "same-origin")
-                    and self.headers.get("Content-Type", "").split(";")[0] == "application/json" and 0 < size <= MAX_BODY)
+            kind = self.headers.get("Content-Type", "").split(";")[0].strip().lower()
+            return (host_allowed(host, port) and (not origin or origin == f"http://{host}") and site in (None, "same-origin")
+                    and kind == "application/json" and size is not None and 0 < size <= MAX_BODY)
 
         def do_POST(self):
             done = {"/act": source.act, "/say": source.say}.get(self.path)
-            if not done or not self.own():
+            size = self.size()
+            if not done or not source.token or not self.own(size):
                 self.send_error(403)
                 return
             try:
-                data = json.loads(self.rfile.read(int(self.headers["Content-Length"])))
+                data = json.loads(self.rfile.read(size))
             except ValueError:
                 self.send_error(400)
                 return
-            if not isinstance(data, dict) or not secrets.compare_digest(str(data.get("token", "")), source.token):
+            if not isinstance(data, dict) or not isinstance(data.get("token"), str) or not secrets.compare_digest(data["token"], source.token):
                 self.send_error(403)
                 return
             if self.path == "/act":
                 code, said = source.act(data, source.accepted(), source.write)
             else:
-                code, said = source.say(data, source.write)
-            source.forget()
+                code, said = source.say(data, source.write, source.unread())
+            if code == 200:
+                source.forget()
             self.reply(code, said.encode(), "text/plain; charset=utf-8")
 
         def log_message(self, *args):

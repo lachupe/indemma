@@ -94,10 +94,11 @@ When served it refreshes every 15 seconds, but not while you type in a field or 
 stops it, **Resume** restarts it, **Refresh now** reads everything again at once. The machine serving the page is read
 live; tickets, branches and the other machines are reused for up to a minute.
 
-The server listens on 127.0.0.1:8583 by default. It takes a post only with the token of the page it served, a Host of
-this server, an Origin (when the browser sends one) of this server, no cross-site fetch mark and a JSON body; nothing in
-a message is run. From another device, forward the same port over ssh (`ssh -L 8583:127.0.0.1:8583 HOST`, then open
-http://127.0.0.1:8583/ there; another local port is refused for posts). `--bind` opens it to a network and is for a
+The server listens on 127.0.0.1:8583 by default. It takes a post only with the token of the page it served, a Host that
+is `localhost` or an address (never a name, so a rebound name is refused) with this server's port, an Origin (when the
+browser sends one) of that Host, no cross-site fetch mark and one valid Content-Length of a JSON body; "mark read" takes
+only your own unread messages; nothing in a message is run. From another device, forward the same port over ssh
+(`ssh -L 8583:127.0.0.1:8583 HOST`, then open http://127.0.0.1:8583/ there; another local port is refused for posts). `--bind` opens it to a network and is for a
 private one only, since the page has no login. Long runs go through `tools/job.sh start status-page -- ...`.
 
 ## The lost items

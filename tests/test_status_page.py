@@ -8,6 +8,8 @@ import sys
 import threading
 import unittest
 from contextlib import closing
+from functools import partial
+from unittest import mock
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -148,7 +150,7 @@ class Store:
     def append(self, kind, fields, **_):
         if callable(fields):
             fields = fields(self.events)
-        event = {"at": "2026-12-09T11:59:00Z", "machine": "one", "kind": kind, **fields}
+        event = {"at": "2026-12-09T11:59:00Z", "machine": "one", **status_store.session(), "kind": kind, **fields}
         self.events.append({k: v for k, v in event.items() if v not in ("", None, [], {})})
         return self.events[-1]
 
@@ -159,8 +161,10 @@ class Sending(unittest.TestCase):
 
     def setUp(self):
         self.store = Store([self.QUESTION])
-        self.source = status_page.Source(collect=lambda: {**board(), "events": list(self.store.events)}, say=status_page.send,
-                                         writer=self.store.append)
+        self.synced = []
+        send = partial(status_page.send, sync=lambda: self.synced.append(True))
+        self.source = status_page.Source(collect=lambda: {**board(), "events": list(self.store.events)}, say=send,
+                                         writer=self.store.append, fresh=0, quick=0)
         self.served = status_page.server(self.source, "127.0.0.1", 0)
         self.port = self.served.server_address[1]
         threading.Thread(target=self.served.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True).start()
@@ -176,8 +180,9 @@ class Sending(unittest.TestCase):
             return reply.status, reply.read().decode()
 
     def test_a_message_sent_from_the_page_reaches_the_receivers_inbox_as_the_users(self):
-        code, said = self.post({"to": "Neon", "about": "FEAT.2", "text": "Please look at the fight bar"},
-                               headers={"Origin": f"http://127.0.0.1:{self.port}", "Sec-Fetch-Site": "same-origin"})
+        with mock.patch.object(status_store, "session", return_value={"session": "s-server", "name": "Started the page"}):
+            code, said = self.post({"to": "Neon", "about": "FEAT.2", "text": "Please look at the fight bar"},
+                                   headers={"Origin": f"http://127.0.0.1:{self.port}", "Sec-Fetch-Site": "same-origin"})
         self.assertEqual(code, 200, said)
         neon = {"session": "s-neon", "name": "Neon", "role": "", "machine": "two"}
         found = status_messages.unread(self.store.events, neon, NOW)
@@ -187,16 +192,39 @@ class Sending(unittest.TestCase):
 
     def test_the_user_answers_a_question_from_the_page_and_it_closes(self):
         self.assertEqual(self.post({"parent": "q1", "kind": "answer", "text": "The north one"})[0], 200)
+        self.assertEqual(self.synced, [True])
         messages = status_messages.Messages(self.store.events)
         self.assertEqual(messages.by_id["q1"]["answer"]["text"], "The north one")
         self.assertEqual(messages.by_id["q1"]["answer"]["to"], "s-caves")
         self.assertEqual(messages.open_questions(), [])
 
     def test_the_user_marks_messages_read(self):
-        self.post({"to": "user", "text": "for the user"})
-        ident = self.store.events[-1]["id"]
-        self.assertEqual(self.post({"action": "ack", "ids": [ident]})[0], 200)
-        self.assertEqual(self.store.events[-1]["of"], [ident])
+        self.store.events.append({"kind": "message", "machine": "one", "at": "2026-12-09T11:30:00Z", "id": "m1", "to": "user",
+                                  "session": "s-caves", "text": "for the user"})
+        self.assertEqual(self.post({"action": "ack", "ids": ["m1\n"]})[0], 400)
+        self.assertEqual(self.post({"action": "ack", "ids": ["q1"]})[0], 400)
+        self.assertEqual(self.post({"action": "ack", "ids": ["m1"]})[0], 200)
+        self.assertEqual((self.store.events[-1]["kind"], self.store.events[-1]["of"]), ("ack", ["m1"]))
+
+    def test_another_sessions_message_cannot_be_marked_read_by_the_user(self):
+        self.store.events.append({"kind": "message", "machine": "one", "at": "2026-12-09T11:30:00Z", "id": "m2", "to": "Neon",
+                                  "session": "s-caves", "text": "not for the user"})
+        self.assertEqual(self.post({"action": "ack", "ids": ["m2"]})[0], 400)
+        self.assertNotIn("ack", [e["kind"] for e in self.store.events])
+
+    def test_an_address_of_this_server_is_taken_and_a_name_is_not(self):
+        for host in (f"192.168.1.5:{self.port}", f"[::1]:{self.port}", f"localhost:{self.port}"):
+            self.assertEqual(self.post({"to": "Neon", "text": "x"}, headers={"Host": host, "Origin": f"http://{host}"})[0], 200, host)
+        for host in (f"rebind.example:{self.port}", "127.0.0.1:1", "127.0.0.1"):
+            self.assertEqual(self.post({"to": "Neon", "text": "x"}, headers={"Host": host})[0], 403, host)
+
+    def raw(self, head: dict, body: bytes) -> int:
+        with closing(http.client.HTTPConnection("127.0.0.1", self.port, timeout=2)) as connection:
+            connection.putrequest("POST", "/say", skip_host=True, skip_accept_encoding=True)
+            for key, value in {"Host": f"127.0.0.1:{self.port}", "Content-Type": "application/json", **head}.items():
+                connection.putheader(key, value)
+            connection.endheaders(body)
+            return connection.getresponse().status
 
     def test_a_post_that_is_not_the_pages_own_is_refused_and_writes_nothing(self):
         good = {"to": "Neon", "text": "x"}
@@ -210,6 +238,13 @@ class Sending(unittest.TestCase):
         self.assertEqual(self.post({"to": "Neon", "text": ""})[0], 400)
         self.assertEqual(self.post({"to": "Neon\nall", "text": "x"})[0], 400)
         self.assertEqual(self.post({"to": "Neon", "text": "x" * (status_page.MAX_TEXT + 1)})[0], 400)
+        self.assertEqual(self.post({"to": ["Neon"], "text": "x"})[0], 400)
+        self.assertEqual(self.post({"to": "Neon", "text": 5})[0], 400)
+        self.assertEqual(self.post({"to": "Neon", "about": "FEAT\n2", "text": "x"})[0], 400)
+        self.assertEqual(self.post({"to": "Neon", "text": "x"}, token=5)[0], 403)
+        body = json.dumps({"token": self.source.token, "to": "Neon", "text": "x"}).encode()
+        self.assertEqual(self.raw({"Content-Length": "abc"}, body), 403)
+        self.assertEqual(self.raw({"Content-Length": str(status_page.MAX_BODY + 1)}, body), 403)
         self.assertEqual(self.store.events, [self.QUESTION])
 
     def test_the_page_answers_without_a_token_when_nothing_can_be_sent(self):
