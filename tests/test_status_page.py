@@ -1,8 +1,11 @@
 """The board as a page (tools/status_page.py, FEAT.583): its sections, what the events say shown as text, and the
 server answering with the page."""
+import http.client
 import io
 import sys
+import threading
 import unittest
+from contextlib import closing
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -78,6 +81,20 @@ class Page(unittest.TestCase):
         self.assertIn(">12 min ago</time>", history)
         self.assertNotIn('<meta http-equiv="refresh"', text)
         self.assertNotIn('id="refresh"', text)
+
+    def test_a_user_question_appears_in_communications_outside_waits_on_you(self):
+        at = "2026-12-09T11:50:00Z"
+        events = [{"kind": "message", "machine": "one", "at": at, "id": "user-ask",
+                   "type": "question", "to": "all", "actor": "user", "text": "A question from the user?"},
+                  {"kind": "message", "machine": "one", "at": at, "id": "session-ask",
+                   "type": "question", "to": "all", "session": "s1", "text": "A question for the user?"}]
+        text = status_page.page({**board(), "events": events}, NOW)
+        waiting = text.split('<section id="waits-on-you"', 1)[1].split('</section>', 1)[0]
+        communications = text.split('<section id="comms"', 1)[1].split('</section>', 1)[0]
+        self.assertIn("1 communication questions", waiting)
+        self.assertIn("A question for the user?", waiting)
+        self.assertNotIn("A question from the user?", waiting)
+        self.assertIn("A question from the user?", communications)
 
 
 class Drawn(unittest.TestCase):
@@ -183,16 +200,35 @@ class Served(unittest.TestCase):
             self.calls += 1
             return board()
 
-        self.handler = status_page.handler(status_page.Source(collect=collect))
+        source = status_page.Source(collect=collect)
+        try:
+            self.served = status_page.server(source, "127.0.0.1", 0)
+        except PermissionError:
+            self.served = None
+            self.handler = status_page.handler(source)
+        else:
+            self.addCleanup(self.served.server_close)
+            thread = threading.Thread(target=self.served.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True)
+            thread.start()
+            self.addCleanup(thread.join, 2)
+            self.addCleanup(self.served.shutdown)
 
     def get(self, path, status=200):
-        connection = Connection(path)
-        self.handler(connection, ("127.0.0.1", 0), None)
-        head, body = connection.response.getvalue().split(b"\r\n\r\n", 1)
-        self.assertEqual(int(head.split()[1]), status)
+        if self.served:
+            with closing(http.client.HTTPConnection(*self.served.server_address, timeout=2)) as connection:
+                connection.request("GET", path)
+                response = connection.getresponse()
+                code, headers, body = response.status, response.headers, response.read()
+        else:
+            connection = Connection(path)
+            self.handler(connection, ("127.0.0.1", 0), None)
+            head, body = connection.response.getvalue().split(b"\r\n\r\n", 1)
+            first, _, rest = head.partition(b"\r\n")
+            code, headers = int(first.split()[1]), http.client.parse_headers(io.BytesIO(rest + b"\r\n\r\n"))
+        self.assertEqual(code, status)
         if status == 200:
-            self.assertIn(b"Content-Type: text/html; charset=utf-8", head)
-            self.assertIn(f"Content-Length: {len(body)}".encode(), head)
+            self.assertEqual(headers["Content-Type"], "text/html; charset=utf-8")
+            self.assertEqual(headers["Content-Length"], str(len(body)))
         return body.decode()
 
     def test_the_server_answers_with_the_page_and_collects_once_while_it_is_fresh(self):

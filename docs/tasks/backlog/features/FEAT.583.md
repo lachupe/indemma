@@ -123,7 +123,7 @@ and the status script are removed.
 
 ## Handoff / resume
 
-Updated 2026-12-12. The communications and status-page changes are uncommitted on `feat/codex-status-board`.
+Updated 2026-12-12. The communications and status-page changes were committed as `56599500bf` on `feat/codex-status-board`.
 
 The user asked to “fix the status tool - improve the UI a bit, add our communication board with questions, status
 reports and responses!” [ADR 0340](../../../adr/0340-status-questions-reports-and-replies-share-the-message-log.md)
@@ -138,8 +138,8 @@ Findings from the live store and rendered page, with fixes:
 - The acceptance parser counted a question section containing only `None.` as a question. It reads that as empty.
   The board also counted every generic blocker as a decision for the user. It now uses the decision status or the
   explicit user-blocking field and counts each ticket once in the heading.
-- Jobs lost their attribution and job-queue state because the snapshot read only the primary job file. It now reads
-  the matching owner and wait records. Live listings exclude stale machine snapshots.
+- The job runner writes a session record matched to that run's job record. The snapshot uses matching owner and wait
+  records and skips malformed queue records. Live listings exclude stale machine snapshots.
 - The slot bar counted Godot processes as occupied slots. Occupancy now comes from the slot locks, with process
   counts and recorded memory charges shown separately.
 - Session cards printed ticket IDs twice and missed compact branch ticket IDs. They now use the same ticket
@@ -151,8 +151,9 @@ Findings from the live store and rendered page, with fixes:
   author when the environment also carried a Claude session. Reports now share a feed, and writes name the Codex thread
   when it is present.
 
-Validation passed 63 status tests and 6 acceptance question tests. HTTP refresh and routing were exercised through
-in-memory requests because the sandbox blocks loopback sockets. The real store was read with `--no-fetch`.
+Initial validation passed 63 status tests and 6 acceptance question tests. The real store was read with `--no-fetch`.
+The HTTP tests exercise refresh and routing through a loopback server and use an in-memory connection if binding
+is blocked by permissions.
 
 ## Slice 1 (2026-12-09, branch feat/status-board-583)
 

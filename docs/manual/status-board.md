@@ -15,7 +15,7 @@ Run `tools/status.py board` to see where things stand. FEAT.583 follows
 
 The board fetches origin and the state store first (`--no-fetch` skips both). Its blocks:
 
-- **waits on you** includes communication questions addressed to `user` or `all`, tickets with open questions,
+- **waits on you** includes questions from sessions addressed to `user` or `all`, tickets with open questions,
   tickets at stage `user`, and tickets with `needs-decision` or an explicit `blocked_on: user` marker. A ticket
   question section with only `None.` is empty.
 - **tickets**: map edits, fixes, features and perf tickets by pipeline stage; in flight are only tickets with a stage, an open ticket without one is *not started* (its own grey column), read from the records on origin/main.
@@ -33,9 +33,10 @@ The board fetches origin and the state store first (`--no-fetch` skips both). It
   verify_tickets; else `other`), its tickets (ids in the command or branch, `fix1037-...` read as FIX.1037, and the
   tickets the branch's events named), the first ticket's title from its record, and its track: the goal or topic row of
   docs/plan/goals.md that lists the ticket, else `bake track` when docs/plan/bake-track.md names it, else `none`.
-  The snapshot reads job attribution from `<storage>/jobs/NAME.who` when it belongs to that run and reads the job's wait state
-  from `<storage>/jobs/queue/NAME`. Machine snapshots more than 30 minutes old are marked stale and excluded from live job,
-  queue and session listings.
+  The job runner writes `<storage>/jobs/NAME.who` with the PID, kernel start time and start second from `NAME.job`,
+  followed by the session ID and worktree name on separate lines. The file is empty outside a session. The snapshot
+  checks the shared start fields before reading attribution and reads wait state from `<storage>/jobs/queue/NAME`.
+  Machine snapshots more than 30 minutes old are marked stale and excluded from live job, queue and session listings.
 - **sessions**: one entry per session (below).
 
 The user removed the blocks *slices in flight*, *topics led by a session*, *lost?* and *since* from the board on
@@ -109,11 +110,13 @@ The recipient can answer in free text or use `reply` to ask for clarification wh
 An answer records the sender and time and closes the question. If two machines answer before syncing, the first
 answer in event order closes it and both responses are shown.
 
-Use the printed ID to reply to a message, note, question or response. The reply goes to the parent entry's author.
-A follow-up to your own addressed entry goes to that entry's receiver. `inbox` and the session hooks show addressed
+Use the printed ID to reply to a message, note, question or response. When replying to someone else, the reply goes
+to that entry's author. A follow-up to your own entry goes to its original audience, which is `all` for status notes.
+`inbox` and the session hooks show addressed
 open questions until answered and unread messages or replies for seven days. A directed message is read after its
 first acknowledgement. Broadcasts are acknowledged per session. `ack` records reading and leaves a question open.
-The `lost` command lists addressed ordinary messages that have gone unacknowledged for half an hour.
+The `lost` command lists directed questions that have awaited an answer for half an hour and directed messages,
+answers and replies that have awaited acknowledgment for the same time.
 
 `comms` and the page show open questions first, then status reports with their topic and sender, newest first.
 Answered questions and addressed messages with responses keep their conversation history. `comms` can filter

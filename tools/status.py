@@ -172,24 +172,24 @@ def jobs_here() -> list[dict]:
             continue
         try:
             words = record.read_text().split(None, 4)
-        except FileNotFoundError:
+        except (OSError, UnicodeError):
             continue
-        if len(words) < 3 or not words[0].isdigit() or started(words[0]) != words[1]:
+        if len(words) < 3 or not words[0].isdecimal() or not words[2].isdecimal() or started(words[0]) != words[1]:
             continue
         job = {"name": record.stem, "minutes": int((store.now().timestamp() - int(words[2])) // 60),
-               "what": (words[4].strip() if len(words) > 4 else "").replace(str(Path.home()), "~")}
-        metadata = record.with_suffix(".who")
+               "what": (words[4].strip() if len(words) > 4 else "").replace(str(Path.home()), "~"), "waiting": False}
         try:
-            if metadata.stat().st_mtime >= int(words[2]):
-                session, _, location = metadata.read_text().strip().partition(" ")
-                job.update(session=session, folder=Path(location).name)
-        except FileNotFoundError:
-            pass
+            owner = record.with_suffix(".who").read_text().splitlines()
+        except (OSError, UnicodeError):
+            owner = []
+        if len(owner) == 3 and owner[0].split() == words[:3] and owner[1]:
+            job.update(session=owner[1], folder=owner[2])
         try:
-            _, pid, start, state = (folder / "queue" / record.stem).read_text().split()
-            job["waiting"] = state == "waiting" and [pid, start] == words[:2]
-        except FileNotFoundError:
-            pass
+            queued = (folder / "queue" / record.stem).read_text().split()
+        except (OSError, UnicodeError):
+            queued = []
+        if len(queued) == 4 and queued[0].isdecimal() and queued[1:3] == words[:2]:
+            job["waiting"] = queued[3] == "waiting"
         running.append(job)
     return sorted(running, key=lambda j: j["minutes"])
 
@@ -248,15 +248,23 @@ def command_of(pid: str) -> str:
 def slot_occupancy(folder: Path, locks: str) -> int:
     slots = set()
     for path in folder.glob("slot.*"):
-        if path.suffix[1:].isdigit():
+        if not path.suffix[1:].isdigit():
+            continue
+        try:
             file = path.stat()
-            slots.add((os.major(file.st_dev), os.minor(file.st_dev), file.st_ino))
+        except OSError:
+            continue
+        slots.add((os.major(file.st_dev), os.minor(file.st_dev), file.st_ino))
     held = set()
     for line in locks.splitlines():
         words = line.split()
-        if words[1] == "FLOCK":
+        if len(words) < 6 or words[1] != "FLOCK":
+            continue
+        try:
             major, minor, inode = words[5].split(":")
             held.add((int(major, 16), int(minor, 16), int(inode)))
+        except ValueError:
+            continue
     return len(slots & held)
 
 
@@ -364,6 +372,7 @@ def respond(kind: str, rest: list[str]) -> int:
     if not parent or not text:
         print(__doc__, file=sys.stderr)
         return 2
+    store.sync()
 
     def fields(events: list[dict]) -> dict:
         message = status_messages.Messages(events).response_fields(kind, parent, status_messages.me(events))

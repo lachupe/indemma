@@ -43,7 +43,13 @@ def topic_of(event: dict) -> str:
 
 
 def mine(message: dict, who: dict) -> bool:
-    return bool(who.get("session")) and message.get("session") == who["session"]
+    if session := who.get("session"):
+        return message.get("session") == session
+    return message.get("actor") == USER and not message.get("session")
+
+
+def waits_on_user(question: dict) -> bool:
+    return recipient(question) in (USER, EVERYONE) and not mine(question, {"session": ""})
 
 
 def read_by(message: dict, who: dict) -> bool:
@@ -104,9 +110,8 @@ class Messages:
                 raise ValueError(f"question {parent_id} is already answered")
             if recipient(parent) not in answers_to(who) or mine(parent, who):
                 raise ValueError(f"question {parent_id} is addressed to {parent['to']}")
-        same_sender = mine(parent, who) or (not who.get("session") and parent.get("actor") == USER)
-        if same_sender and recipient(parent) not in ("", EVERYONE):
-            to = parent["to"]
+        if mine(parent, who):
+            to = parent.get("to") or EVERYONE
         else:
             to = parent.get("session") or parent.get("actor") or parent["machine"]
         return {"type": kind, "parent": parent_id, "to": to}
@@ -118,8 +123,9 @@ def unread(events: list[dict], who: dict, now: datetime.datetime, days: float = 
 
 def unanswered(events: list[dict], now: datetime.datetime, minutes: float = UNANSWERED_MINUTES) -> list[dict]:
     late = now - datetime.timedelta(minutes=minutes)
-    return [e for e in Messages(events).entries if e["kind"] == "message" and not e.get("type")
-            and recipient(e) != EVERYONE and not e["acks"] and status_store.moment(e["at"]) <= late]
+    return [e for e in Messages(events).entries if e["kind"] == "message" and recipient(e) not in ("", EVERYONE)
+            and ("answer" not in e if e.get("type") == "question" else not e["acks"])
+            and status_store.moment(e["at"]) <= late]
 
 
 def line(message: dict) -> str:

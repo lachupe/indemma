@@ -1,6 +1,7 @@
 """The board's rules (tools/status_board.py, FEAT.583): where a ticket is counted, how events fold into slices, and
 each rule of the lost-items report."""
 import datetime
+import json
 import os
 import subprocess
 import sys
@@ -50,6 +51,15 @@ class Counts(unittest.TestCase):
                                             record("FIX.5", "blocked", blocked_on="user"), record("FIX.6", "blocked")])
         self.assertEqual({k: [r["id"] for r in v] for k, v in waits.items()},
                          {"questions": ["FIX.1"], "to check": ["FIX.3"], "to decide": ["FIX.4", "FIX.5"]})
+
+    def test_waits_on_you_excludes_questions_the_user_asked(self):
+        events = [event("message", 1, id="first", type="question", to="all", actor="user", text="From the user?"),
+                  event("message", 1, id="second", type="question", to="all", session="s1", text="From a session?")]
+        board = {"main": "abc", "notes": [], "records": [], "branches": [], "events": events, "machines": []}
+        rendered = status_board.render(board, NOW)
+        self.assertIn("communication questions: 1", rendered)
+        self.assertIn("From a session?", rendered)
+        self.assertNotIn("From the user?", rendered)
 
 
 class Slices(unittest.TestCase):
@@ -181,6 +191,17 @@ class Sessions(unittest.TestCase):
         one = status_board.sessions_of(self.board([{"id": "s1", "name": "Caves"}], [record("FIX.5")], events), NOW)[0]
         self.assertEqual(one["current"], "FIX.5 — a title")
 
+    def test_gate_and_handover_events_inherit_the_ticket_from_the_branchs_stage_event(self):
+        branch_name = "feat/status-board"
+        for kind in ("gate", "handover"):
+            with self.subTest(kind=kind):
+                events = [event("stage", 2, session="s1", branch=branch_name, ticket="FEAT.583", stage="gate"),
+                          event(kind, 1, session="s1", branch=branch_name, result="ok")]
+                board = self.board([{"id": "s1", "name": "Tools"}], [record("FEAT.583")], events)
+                one = status_board.sessions_of(board, NOW)[0]
+                self.assertEqual(one["current"], "FEAT.583 — a title")
+                self.assertEqual(one["last"]["kind"], kind)
+
     def test_unknown_when_nothing_is_recorded(self):
         one = status_board.sessions_of(self.board([{"id": "s1", "name": "Nobody"}], [], place=""), NOW)[0]
         self.assertEqual((one["place"], one["topic"], one["current"], one["backlog"], one["link"]),
@@ -264,12 +285,12 @@ class Queue(unittest.TestCase):
             began = int(NOW.timestamp()) - 120
             command = "tools/quick_gate.sh " + "x" * 100
             (jobs / "fresh.job").write_text(f"42 100 {began} - {command}")
-            (jobs / "fresh.who").write_text("s1 /srv/fix-worktree")
-            os.utime(jobs / "fresh.who", (began, began))
+            (jobs / "fresh.who").write_text(f"42 100 {began}\ns1\nfix-worktree\n")
+            os.utime(jobs / "fresh.who", (began - 1, began - 1))
             (jobs / "queue" / "fresh").write_text("1000 42 100 waiting")
             (jobs / "reused.job").write_text(f"43 200 {began} - tools/run_all.sh")
-            (jobs / "reused.who").write_text("old /srv/old-worktree")
-            os.utime(jobs / "reused.who", (began - 1, began - 1))
+            (jobs / "reused.who").write_text(f"43 199 {began}\nold\nold-worktree\n")
+            os.utime(jobs / "reused.who", (began + 1, began + 1))
             (jobs / "queue" / "reused").write_text("1001 43 199 waiting")
             with mock.patch.dict(os.environ, {"JOBS_DIR": tmp}), mock.patch.object(
                 status, "started", side_effect={"42": "100", "43": "200"}.get
@@ -280,17 +301,54 @@ class Queue(unittest.TestCase):
         self.assertNotIn("session", found[1])
         self.assertFalse(found[1]["waiting"])
 
+    def test_a_job_snapshot_skips_invalid_queue_entries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            jobs = Path(tmp)
+            queue = jobs / "queue"
+            queue.mkdir()
+            (jobs / "example.job").write_text(f"42 100 {int(NOW.timestamp())} - probe\n")
+            with mock.patch.dict(os.environ, {"JOBS_DIR": tmp}), mock.patch.object(status, "started", return_value="100"):
+                for bad in (b"", b"short", b"bad 42 100 waiting", b"1 42 100 waiting extra", b"\xff"):
+                    with self.subTest(record=bad):
+                        (queue / "example").write_bytes(bad)
+                        job, = status.jobs_here()
+                        self.assertFalse(job["waiting"])
+
+    def test_the_job_runner_records_the_session_and_cleans_the_owner_record(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            env = {**os.environ, "JOBS_DIR": tmp, "WORK_SLICE": "0", "NICE": "0", "GODOT_SLOT_PLAYER": "0",
+                   "CODEX_THREAD_ID": "thread", "CODEX_SESSION_ID": "", "CLAUDE_CODE_SESSION_ID": "outer",
+                   "PYTHONPATH": str(ROOT / "tools")}
+            probe = 'import json, status; print(json.dumps(status.jobs_here()))'
+            run = ["bash", "tools/job.sh", "run", "example", "--", sys.executable, "-B", "-c", probe]
+            done = subprocess.run(run, env=env, cwd=ROOT, capture_output=True, text=True, timeout=10, check=True)
+            job, = json.loads(done.stdout)
+            self.assertEqual((job["session"], job["folder"]), ("thread", ROOT.name))
+
+            env.update(CODEX_THREAD_ID="", CLAUDE_CODE_SESSION_ID="")
+            done = subprocess.run(run, env=env, cwd=ROOT, capture_output=True, text=True, timeout=10, check=True)
+            job, = json.loads(done.stdout)
+            self.assertNotIn("session", job)
+            owner = Path(tmp) / "example.who"
+            self.assertEqual(owner.read_bytes(), b"")
+            subprocess.run(["bash", "tools/job.sh", "clean", "--older=0"], env=env, cwd=ROOT, capture_output=True,
+                           timeout=10, check=True)
+            self.assertFalse(owner.exists())
+            self.assertTrue((Path(tmp) / "old" / owner.name).is_file())
+
     def test_slots_count_held_work_locks_and_exclude_waiters_and_other_locks(self):
         with tempfile.TemporaryDirectory() as tmp:
             folder = Path(tmp)
             for name in ("slot.1", "slot.2", "start.lock"):
                 (folder / name).touch()
+            (folder / "slot.3").symlink_to(folder / "gone")
 
             def device(name):
                 file = (folder / name).stat()
                 return f"{os.major(file.st_dev):02x}:{os.minor(file.st_dev):02x}:{file.st_ino}"
 
-            locks = "\n".join([f"1: FLOCK ADVISORY WRITE 42 {device('slot.1')} 0 EOF",
+            locks = "\n".join(["", "1:", "1: FLOCK", "1: FLOCK ADVISORY WRITE 42 invalid 0 EOF",
+                               f"1: FLOCK ADVISORY WRITE 42 {device('slot.1')} 0 EOF",
                                f"1: -> FLOCK ADVISORY WRITE 43 {device('slot.1')} 0 EOF",
                                f"2: POSIX ADVISORY WRITE 43 {device('slot.2')} 0 EOF",
                                f"3: FLOCK ADVISORY WRITE 42 {device('start.lock')} 0 EOF"])

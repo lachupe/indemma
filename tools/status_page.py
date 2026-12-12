@@ -392,10 +392,13 @@ def feed(entries: list[dict], now: datetime.datetime) -> str:
     return '<div class="feed">' + "".join(entry_card(entry, now) for entry in entries) + "</div>"
 
 
-def comms(messages: status_messages.Messages, now: datetime.datetime) -> str:
+def comms(messages: status_messages.Messages, questions: list[dict], now: datetime.datetime) -> str:
     reports, conversations = messages.reports(), messages.conversations()
-    out = ['<section id="comms"><div class="section-head"><h2>Communications</h2></div>',
-           '<h3>Status reports</h3>', feed(reports[:REPORTS_SHOWN], now) if reports else '<p class="dim">No status reports yet.</p>']
+    out = ['<section id="comms"><div class="section-head"><h2>Communications</h2></div>']
+    if questions:
+        out.extend(('<h3>Questions for sessions</h3>', feed(questions, now)))
+    out.extend(('<h3>Status reports</h3>',
+                feed(reports[:REPORTS_SHOWN], now) if reports else '<p class="dim">No status reports yet.</p>'))
     if older := reports[REPORTS_SHOWN:]:
         out.append(f'<details class="history"><summary>{len(older)} older reports</summary>{feed(older, now)}</details>')
     if conversations:
@@ -405,11 +408,9 @@ def comms(messages: status_messages.Messages, now: datetime.datetime) -> str:
     return "".join(out)
 
 
-def waits(board: dict, questions: list[dict], now: datetime.datetime) -> str:
+def waits(board: dict, for_user: list[dict], now: datetime.datetime) -> str:
     found = status_board.waits_on_user(board["records"])
     total = len({row["id"] for rows in found.values() for row in rows})
-    for_user = [q for q in questions if status_messages.recipient(q) in (status_messages.USER, status_messages.EVERYONE)]
-    others = [q for q in questions if status_messages.recipient(q) not in (status_messages.USER, status_messages.EVERYONE)]
     out = ['<section id="waits-on-you" class="waits"><div class="section-head"><h2>Waits on you</h2>'
            f'<span class="dim">{len(for_user)} communication questions · {total} tickets</span></div>']
     if for_user:
@@ -430,8 +431,6 @@ def waits(board: dict, questions: list[dict], now: datetime.datetime) -> str:
             out.append("</details>")
     if not (for_user or total):
         out.insert(1, '<p class="dim">Nothing waiting on you.</p>')
-    if others:
-        out.append('<h3>Questions for sessions</h3>' + feed(others, now))
     out.append("</section>")
     return "".join(out)
 
@@ -473,6 +472,9 @@ def landings(board: dict, now: datetime.datetime, rows: int) -> str:
 def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetime.datetime | None = None,
          paused: bool = False) -> str:
     messages = status_messages.Messages(board["events"])
+    for_user, for_sessions = [], []
+    for question in messages.open_questions():
+        (for_user if status_messages.waits_on_user(question) else for_sessions).append(question)
     drawn = (("waits-on-you", "Waits on you"), ("comms", "Communications"), ("tickets", "Tickets"), ("tracks", "Tracks"),
              ("landing", "Queue"), ("machines", "Machines"), ("sessions", "Sessions"), ("landings", "Landings"))
     out = ["<!DOCTYPE html>", '<html lang="en"><head><meta charset="utf-8">',
@@ -490,9 +492,9 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
     out.append('</div><nav aria-label="Sections">')
     out += [f'<a href="#{ident}">{label}</a>' for ident, label in drawn]
     out.append('</nav></div></header><main class="shell">')
-    out += [waits(board, messages.open_questions(), now)]
+    out += [waits(board, for_user, now)]
     out += [f'<p class="note">{e(note)}</p>' for note in board["notes"]]
-    out += ['<div class="panel-grid">', comms(messages, now), tickets(board, now), '</div>',
+    out += ['<div class="panel-grid">', comms(messages, for_sessions, now), tickets(board, now), '</div>',
             '<div class="panel-grid">', tracks(board, now), glass(board, now),
             "</div>", machines(board, now), sessions(board, now), landings(board, now, rows)]
     out.append("</main></body></html>")

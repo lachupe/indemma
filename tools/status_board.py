@@ -351,6 +351,7 @@ def backlog_of(name: str, records: list[dict], named: list[dict]) -> tuple[list[
 
 def sessions_of(board: dict, now: datetime.datetime) -> list[dict]:
     hello, last, noted = topics_of(board["events"]), {}, {}
+    by_branch = slices(board["events"])
     for event in board["events"]:
         if not event.get("session"):
             continue
@@ -370,7 +371,7 @@ def sessions_of(board: dict, now: datetime.datetime) -> list[dict]:
             backlog, link = backlog_of(name, board["records"], named)
             event = last.get(one.get("id", ""))
             branch = (event or {}).get("branch", "")
-            ticket = (event or {}).get("ticket") or next(iter(tickets_of({}, [branch])), "")
+            ticket = (event or {}).get("ticket") or next(iter(tickets_of(by_branch, [branch])), "")
             current = " — ".join(filter(None, (ticket, titles.get(ticket)))) if ticket else branch or "unknown"
             found.append({**one, "machine": machine["machine"], "place": machine.get("place") or "unknown",
                           "role": said.get("role", ""), "topics": said.get("topics") or [],
@@ -557,7 +558,7 @@ def lines(board: dict, now: datetime.datetime, rows: int = 8) -> list[str]:
     waits = waits_on_user(board["records"])
     out.append("\n== waits on you")
     questions = [e for e in status_messages.Messages(board["events"]).open_questions()
-                 if status_messages.recipient(e) in (status_messages.USER, status_messages.EVERYONE)]
+                 if status_messages.waits_on_user(e)]
     out.append(f"  communication questions: {len(questions)}")
     for question in questions[:rows]:
         out.extend(status_messages.thread_lines(question, "    "))
@@ -614,7 +615,8 @@ def lost_lines(board: dict, now: datetime.datetime, rows: int = 30) -> list[str]
     out += [f"    {r['id']} {r['priority']} {r['stage']}: {r['why']}" for r in missing["tickets adrift"][:rows]]
     out.append(f"  worktrees with uncommitted files and no commit for {SILENT_HOURS} h: {len(missing['dirty worktrees'])}")
     out += [f"    {w['machine']}: {w['name']} ({w.get('branch', '?')}), {w['dirty']} file(s)" for w in missing["dirty worktrees"][:rows]]
-    out.append(f"  messages nobody acknowledged for {status_messages.UNANSWERED_MINUTES} min: {len(missing['unanswered messages'])}")
+    out.append(f"  messages awaiting an answer or acknowledgment for {status_messages.UNANSWERED_MINUTES} min: "
+               f"{len(missing['unanswered messages'])}")
     out += [f"    {brief(status_messages.line(m), 120)}" for m in missing["unanswered messages"][:rows]]
     out += [f"  machine {m['machine']} silent for {span(m['minutes'] / 60)}" for m in missing["silent machines"]]
     return out

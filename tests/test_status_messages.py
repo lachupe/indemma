@@ -8,9 +8,11 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
+import status  # noqa: E402
 import status_messages  # noqa: E402
 import status_store  # noqa: E402
 from tests.git_store_support import disable_git_store_maintenance  # noqa: E402
@@ -70,6 +72,17 @@ class Unanswered(unittest.TestCase):
                   message("wide", "all", 45), ack(["read"], "s-other")]
         self.assertEqual([m["id"] for m in status_messages.unanswered(events, NOW)], ["old"])
 
+    def test_answers_and_replies_wait_for_ack_and_open_questions_wait_for_an_answer(self):
+        events = [message("closed", "Sounds", 55, type="question"),
+                  message("answer", "s-sender", 50, type="answer", parent="closed"),
+                  message("reply", "s-sender", 45, type="reply", parent="answer"),
+                  message("open", "Sounds", 42, type="question"),
+                  message("read-reply", "s-sender", 40, type="reply", parent="open"),
+                  ack(["open", "read-reply"], "s-other")]
+        self.assertEqual([m["id"] for m in status_messages.unanswered(events, NOW)], ["answer", "reply", "open"])
+        events.append(ack(["answer", "reply"], "s-sender"))
+        self.assertEqual([m["id"] for m in status_messages.unanswered(events, NOW)], ["open"])
+
 
 class Commands(unittest.TestCase):
     def setUp(self):
@@ -85,11 +98,13 @@ class Commands(unittest.TestCase):
         for pid, ident, name in (("1", "s-tools", "Tools"), ("2", "s-other", "Sounds")):
             (self.sessions / f"{pid}.json").write_text(json.dumps({"sessionId": ident, "name": name, "pid": 0}))
 
+    def env(self, ident: str) -> dict:
+        return {"INDEMMA_STATUS_REPO": str(self.store), "INDEMMA_MACHINE": "one", "INDEMMA_SESSIONS_DIR": str(self.sessions),
+                "CLAUDE_CODE_SESSION_ID": ident, "CLAUDE_PID": "", "CODEX_THREAD_ID": "", "CODEX_SESSION_ID": "", "LOGNAME": "operator"}
+
     def run_as(self, ident: str, *words: str) -> subprocess.CompletedProcess:
-        env = {**os.environ, "INDEMMA_STATUS_REPO": str(self.store), "INDEMMA_MACHINE": "one",
-               "INDEMMA_SESSIONS_DIR": str(self.sessions), "CLAUDE_CODE_SESSION_ID": ident, "CLAUDE_PID": "",
-               "CODEX_THREAD_ID": "", "CODEX_SESSION_ID": "", "LOGNAME": "operator"}
-        return subprocess.run([sys.executable, "-B", str(ROOT / "tools/status.py"), *words], capture_output=True, text=True, env=env)
+        return subprocess.run([sys.executable, "-B", str(ROOT / "tools/status.py"), *words], capture_output=True,
+                              text=True, env={**os.environ, **self.env(ident)})
 
     def test_a_message_said_to_a_session_is_in_its_inbox_until_it_acknowledges(self):
         said = self.run_as("s-tools", "say", "--to=Sounds", "--about=FEAT.1", "the", "branch", "is", "ready")
@@ -138,6 +153,68 @@ class Commands(unittest.TestCase):
         printed = self.run_as("", "comms", "--no-fetch", "--topic=release").stdout
         self.assertIn("open questions: 0", printed)
         self.assertLess(printed.index("Ship today?"), printed.index("Publish after the build"))
+
+    def test_the_user_cannot_receive_or_answer_their_own_question(self):
+        said = self.run_as("", "say", "--to=all", "My broadcast")
+        asked = self.run_as("", "ask", "--to=all", "My question?")
+        self.assertEqual((said.returncode, asked.returncode), (0, 0), said.stderr + asked.stderr)
+        ident = asked.stdout.split()[2]
+        self.assertIn("no unread", self.run_as("", "inbox").stdout)
+        answered = self.run_as("", "answer", ident, "My own answer")
+        self.assertEqual(answered.returncode, 1)
+        self.assertIn("addressed to all", answered.stderr)
+        inbox = self.run_as("s-other", "inbox").stdout
+        self.assertIn("My broadcast", inbox)
+        self.assertIn("My question?", inbox)
+
+    def test_replies_to_your_own_reports_and_questions_reach_the_original_audience(self):
+        for author in ("s-tools", ""):
+            for kind, target, audience in (("say", "--to=all", "all"), ("ask", "--to=all", "all"),
+                                           ("note", "--topic=board", "all"), ("say", "--to=Sounds", "Sounds")):
+                with self.subTest(author=author, kind=kind, target=target):
+                    subject = status_messages.ident()
+                    written = self.run_as(author, kind, target, subject)
+                    self.assertEqual(written.returncode, 0, written.stderr)
+                    parent = next(e for e in status_store.read_events(self.store) if e["text"] == subject)
+                    text = f"Follow-up for {subject}"
+                    replied = self.run_as(author, "reply", parent["id"], text)
+                    self.assertEqual(replied.returncode, 0, replied.stderr)
+                    reply = status_messages.Messages(status_store.read_events(self.store)).by_id[parent["id"]]["responses"][0]
+                    self.assertEqual(reply["to"], audience)
+                    self.assertIn(text, self.run_as("s-other", "inbox").stdout)
+                    self.assertNotIn(text, self.run_as(author, "inbox").stdout)
+
+    def test_answer_and_reply_sync_a_parent_written_on_another_machine(self):
+        def git(folder, *args):
+            subprocess.run(["git", "-C", str(folder), *args], check=True, capture_output=True)
+
+        base = Path(self.tmp.name)
+        origin, peer = base / "origin.git", base / "peer"
+        git(base, "init", "-q", "--bare", "-b", "main", str(origin))
+        disable_git_store_maintenance(origin)
+        git(self.store, "commit", "-qm", "initial", "--allow-empty")
+        git(self.store, "remote", "add", "origin", str(origin))
+        git(self.store, "push", "-q", "origin", "main")
+        git(base, "clone", "-q", str(origin), str(peer))
+        disable_git_store_maintenance(peer)
+        for key, value in (("user.email", "test@example.invalid"), ("user.name", "test")):
+            git(peer, "config", key, value)
+
+        with mock.patch.object(status_store, "push_later"):
+            for kind in ("answer", "reply"):
+                with self.subTest(kind=kind):
+                    parent = f"remote-{kind}"
+                    git(peer, "pull", "-q", "--rebase", "origin", "main")
+                    with mock.patch.dict(os.environ, {**self.env("s-other"), "INDEMMA_MACHINE": "two"}):
+                        status_store.append("message", {"id": parent, "type": "question", "to": "s-tools", "text": "Ready?"},
+                                            store=peer, push=False)
+                    git(peer, "push", "-q", "origin", "main")
+                    self.assertNotIn(parent, status_messages.Messages(status_store.read_events(self.store)).by_id)
+                    with mock.patch.dict(os.environ, self.env("s-tools")):
+                        self.assertEqual(status.main([kind, parent, "Ready"]), 0)
+                    messages = status_messages.Messages(status_store.read_events(self.store))
+                    response, = messages.by_id[parent]["responses"]
+                    self.assertEqual((response["type"], response["to"]), (kind, "s-other"))
 
     def test_replies_follow_their_parent_and_appear_in_the_addressees_inbox(self):
         asked = self.run_as("s-tools", "ask", "--to=Sounds", "Which mix?")
