@@ -13,11 +13,13 @@ var stepping: bool = false
 
 func plan(map: MapCatalogue, from: String, to: String) -> bool:
 	var found: Array[PackedStringArray] = KnownRoute.walk(map, from, to)
+	if found[0].is_empty():
+		return false
 	steps = found[0]
 	rooms = found[1]
-	goal = to if not steps.is_empty() else ""
+	goal = to
 	stopped = ""
-	return not steps.is_empty()
+	return true
 
 func active() -> bool:
 	return not steps.is_empty()

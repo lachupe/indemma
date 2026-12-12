@@ -93,6 +93,7 @@ func travel_checks() -> void:
 	await unplaced_checks(goal)
 	spoiler_checks()
 	await engaged_checks(goal)
+	await replan_checks(goal)
 
 func unplaced_checks(goal: String) -> void:
 	app.body_view.confirm_body(false)
@@ -147,6 +148,14 @@ func engaged_checks(goal: String) -> void:
 	await settle()
 	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
 	await settle()
+
+func replan_checks(goal: String) -> void:
+	var before: int = await travel(goal)
+	var rooms: PackedStringArray = app.navigator.route.rooms.duplicate()
+	var told: String = app.navigator.travel_command(goal)
+	check(not told.is_empty() and moves_sent(before).size() == 1 and app.navigator.route.rooms == rooms, "a second travel while a step is in flight sends nothing and keeps the walk: %s" % told)
+	check(not app.navigator.route.plan(app.catalogue, "1", "no-such-room") and app.navigator.route.rooms == rooms, "a plan that finds no way leaves the walk standing")
+	app.navigator.stop_route(Navigator.ESCAPE)
 
 func cancel_checks(map_path: String) -> void:
 	var goal: String = three_away(app.catalogue, "1")

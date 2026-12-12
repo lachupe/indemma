@@ -81,6 +81,8 @@ func travel_command(args: String) -> String:
 		return "Another client drives this session: #travel is its to give."
 	if session_controller != null and session_controller.engaged():
 		return "Not while fighting or held."
+	if route.active():
+		return "Already walking: Escape stops the walk first."
 	if not route.plan(map, from, id):
 		return "No known way to %s." % label
 	ports.ui.flash("Walking to %s: %s" % [label, KnownRoute.short(route.steps)])
