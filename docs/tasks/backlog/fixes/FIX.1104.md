@@ -27,19 +27,16 @@ follow-up if required. NO SLOT is incomplete, never a pass.>
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
+11e48cf444 opened the examine card on every figure selection, ignoring ThingCard.may_open, so a click while looking (or in a fight) opened a dialog that freed the pointer. select_figure now asks may_open before the click is taken and opens the card only then. first_person_smoke now expects the card after a free-pointer click on a figure and closes it with Escape before Escape takes the pointer back (DialogStack: Escape closes the top dialog first). The mid-step facing check sampled a wall-clock 0.2 s and failed under gate load (0.946, then 0.880 against 0.95); it now compares the facing with the walk's own direction over one frame. Under the gate the test can still trip its leak limit (tests/leaks.txt 10) on the world smokes' intermittent exit leak, 21 objects and 9 GDScripts of the session (SessionController, CommandSink, ActionModel, FriendRules ...): the same 21/9 shows on main's gate in placement_contract_smoke and town_sides_smoke, a direct run shows none, and a 4 s wait before exit removes it. A new finding for its own ticket, not raised here.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-12 Europe
+Commit: branch fix/pkg29-map-reds
+Implemented: input_controller.select_figure honours may_open; first_person_smoke follows.
+Validation: quick_gate plain on the branch (see PLEASE LAND)
+Next action: none.
+Blockers / unverified: none
 
 ## Found 2026-12-12 (release map tier on main ca67ec5aba, pkg29; blocks v0.2.0 by the user's hold)
 

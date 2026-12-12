@@ -27,19 +27,22 @@ follow-up if required. NO SLOT is incomplete, never a pass.>
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
+RoomPositions.meet grew indoor rooms in instances to close gaps, including rooms a hand placed, so a hand spot moved by up to 0.25
+(11636, 37921, 74858, 5622). Root: LayoutPlacement.lay_out records the rooms whose place a hand holds in RoomPlaces.held (one fact,
+cleared in reset, a per-room piece in baked_layout.PATHS). meet() never changes a held room's rectangle: its unheld neighbour grows all the
+way to it (ADR 0334: "the room whose side lies on the cell line grows to the narrowed one", MAPEDIT.1437/1438 on 5621/5620 kept), and
+two held rooms keep the hand's gap between them (the FIX.834 strips). The first version left every pair with a held room alone; the
+Neon review (HOLD, 2026-12-12) showed that undid ADR 0334 for all 361 hand-sized instance rooms: reworked as above, the map smoke's
+gap rule skips only pairs where both rooms are held, the parity fixture holds both cases, facts row room.meets_neighbour says it.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-12 Europe
+Commit: branch fix/pkg29-map-reds
+Implemented: RoomPlaces.held written by lay_out; meet skips held pairs; map smoke uses the same fact.
+Validation: quick_gate plain on the branch (see PLEASE LAND)
+Next action: Coordinator rebakes (bake/layout changed).
+Blockers / unverified: one_building_map_smoke and hand_edits_hold_smoke need the package's layout bake (NEEDS BAKE: layout).
 
 ## Found 2026-12-12 (release map tier on main ca67ec5aba, pkg29; blocks v0.2.0 by the user's hold)
 
