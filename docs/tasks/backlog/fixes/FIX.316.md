@@ -1,7 +1,7 @@
 ---
 id: "FIX.316"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 legacy_id: "FIX.316"
@@ -211,3 +211,7 @@ Capture rooms: 1495
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: likely-fixed sweep 2026-11-27 (high): handoff says landed/fixed and names main commit e23a405a6; main commit 014d93910: Release bake 2026-10-29b: th
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: stage note: 8 land-changing fixes landed (release bake 10-29b); rest of 28+39 bugs unverified

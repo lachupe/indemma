@@ -1,7 +1,7 @@
 ---
 id: "FIX.645"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -68,3 +68,7 @@ The pictures the verifier passed it on (kept, FIX.791):
 The user's words (tools/accept.py, 2026-12-08-2309.json):
 
 > Hmm, draw an arrow up though, towards the cave entrance
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (62ba87491e 2026-12-09 Bug hunt 2026-12-09: the tickets the lanes finished); not re-verified by picture.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.960"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -46,3 +46,7 @@ Blockers / unverified: no Godot run yet
 
 Landed in package nb1206r (release bake 2e670dae9e, 2026-12-06): fix/ruin-way-13065 @ 2fc3f46c34. Proved on main 0053671c19 over the world of 2026-12-09: door_ways_down_smoke's check that each way down under the land is marked for the land's hole passes, 13065 included. The run's one red is 12926's hidden way down still showing a piece before it is found (the secrets change ac44eca896 of 2026-12-09, not this ticket).
 Next action: shots and the picture verifier.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (38313d4a5d 2026-12-09 FIX.954 and FIX.960: landed in nb1206r, proved on today's world); not re-verified by picture.

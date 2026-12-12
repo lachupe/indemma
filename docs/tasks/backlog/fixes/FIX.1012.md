@@ -1,7 +1,7 @@
 ---
 id: "FIX.1012"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -41,3 +41,7 @@ Implemented: `character` removed from the profile; `ProfileStore.one_name` folds
 Validation: the named tests and the quick gate on the branch
 Next action: none
 Blockers / unverified: no picture taken yet
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (daf96326e3 2026-12-09 Start screens: one profile name, details on top, guide dots that work); not re-verified by picture.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.772"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -112,3 +112,7 @@ Landed (see `landed:`); recorded 2026-12-02 by the Release build session from th
 - Profile creation: why Create is greyed shows right beside Create.
 
 Still open: X1 (after a live look) and X2 (Play now anyway, parked until after stabilization).
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: landed 0b2620ad8 2026-12-02; only X1/X2 left open

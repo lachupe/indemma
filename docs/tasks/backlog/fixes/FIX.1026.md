@@ -1,7 +1,7 @@
 ---
 id: "FIX.1026"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -54,3 +54,7 @@ Implemented: Restored the map tier. The synthetic fixture still checks the hand-
 Validation: `python3 tools/tiers.py --write` and `python3 tools/task_index.py check` succeeded. `python3 tests/test_tiers_declared.py` passed all 9 tests.
 Next action: Run `room_dossier_smoke` by name with `--map` on the current bake, then run the quick gate.
 Blockers / unverified: Godot compilation, the fixture and real-map smoke results, and the gate await the user's run.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (1107ec1eb9 2026-12-11 room_dossier_smoke reads the client's baked map and runs in the map ti); not re-verified by picture.

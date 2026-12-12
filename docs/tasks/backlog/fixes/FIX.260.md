@@ -1,7 +1,7 @@
 ---
 id: "FIX.260"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 legacy_id: "FIX.260"
@@ -74,3 +74,7 @@ sea mask waits for this fix, one bake for the batch; until then main ships 0 led
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: landed on main: e903d4322 (2026-10-23) names it; nothing reopened it (ticket cleanup 2026-12-01)
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: write_sea_mask() in tools/planes_faces_stage.py:236 is the fix; stage note: landed e903d4322 (10-23).

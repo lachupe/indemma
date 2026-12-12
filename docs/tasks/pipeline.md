@@ -5,8 +5,10 @@
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); on the user's own word a landed ticket no picture judges goes to `user` by `task_index.py stage ID ask-user --why=...` (ADR 0294); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
 Counts: fixing 95, gate 27, package 0, baking 0, shots 130, live 1, user 21 (274 in flight).
+Counts: fixing 95, gate 27, package 0, baking 0, shots 126, live 1, user 21 (270 in flight).
+Counts: fixing 93, gate 27, package 0, baking 0, shots 123, live 1, user 23 (267 in flight).
 
-## fixing (95) — a worker is on it
+## fixing (93) — a worker is on it
 
 - [FIX.833](../../docs/tasks/backlog/fixes/FIX.833.md) Every exit of the map is one way record naming its far room (649 exit… (open, P0) — fix/exit-census-833c — verification 2026-12-07: failed, see the record
 - [FIX.121](../../docs/tasks/backlog/fixes/FIX.121.md) Tall falls outdoors: a flat-topped table with sheer straight faces (open, P1) — no branch — verification 2026-12-01: failed, see the record
@@ -39,7 +41,6 @@ Counts: fixing 95, gate 27, package 0, baking 0, shots 130, live 1, user 21 (274
 - [FIX.460](../../docs/tasks/backlog/fixes/FIX.460.md) Mounted room objects (a board mounted here, a fireplace) are drawn wh… (open, P2) — no branch — verification 2026-12-07: failed, see the record
 - [FIX.546](../../docs/tasks/backlog/fixes/FIX.546.md) Green banks as default room separators between open rooms (open, P2) — fix/green-banks-546 — verification 2026-12-01: failed, see the record
 - [FIX.550](../../docs/tasks/backlog/fixes/FIX.550.md) High Ledge 8604: an unsaid closed hollow 5.7 deep after the trivial-1… (open, P2) — no branch — verification 2026-12-01: failed, see the record
-- [FIX.557](../../docs/tasks/backlog/fixes/FIX.557.md) Forest 3162 never finishes building with the warm-up off (open, P2) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.620](../../docs/tasks/backlog/fixes/FIX.620.md) Flicker: two surfaces drawn on one place (A3) (open, P2) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.632](../../docs/tasks/backlog/fixes/FIX.632.md) Doors with no baked leaf in Hobbiton and Bree (open, P2) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.641](../../docs/tasks/backlog/fixes/FIX.641.md) Built rooms beside cave 5114 (weathertop-2) read as flat floating sla… (open, P2) — no branch — verification 2026-12-01: failed, see the record
@@ -51,7 +52,6 @@ Counts: fixing 95, gate 27, package 0, baking 0, shots 130, live 1, user 21 (274
 - [FIX.729](../../docs/tasks/backlog/fixes/FIX.729.md) 118889: its side passage sits behind a rock overhang since the s1129q… (open, P2) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.733](../../docs/tasks/backlog/fixes/FIX.733.md) Side land: a notch cuts a third room's stand its way's strip crosses… (open, P2) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.754](../../docs/tasks/backlog/fixes/FIX.754.md) Scattered bones, skulls and armour drawn as props do not change with… (open, P2) — fix/lane7-props-drawing — verification 2026-12-07: failed, see the record
-- [FIX.755](../../docs/tasks/backlog/fixes/FIX.755.md) readings_light.json has no freshness guard: its tints went stale agai… (open, P2) — fix/readings-light-fresh — verification 2026-12-01: failed, see the record
 - [FIX.786](../../docs/tasks/backlog/fixes/FIX.786.md) props_smoke red on main: a lamp hung in a cave room read against the… (open, P2) — fix/cave-lamp-116785 — verification 2026-12-07: failed, see the record
 - [FIX.799](../../docs/tasks/backlog/fixes/FIX.799.md) Cave mouth holds: 266 lines held 'mouth' with no piece, prove them by… (open, P2) — no branch — verification 2026-12-07: failed, see the record
 - [FIX.893](../../docs/tasks/backlog/fixes/FIX.893.md) A flat blue hole in the land beside the Prancing Pony (117079): the i… (open, P2) — no branch — verification 2026-12-07: failed, see the record

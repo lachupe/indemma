@@ -1,7 +1,7 @@
 ---
 id: "FIX.983"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P3"
 area: "bake"
 renamed_from: []
@@ -43,3 +43,7 @@ Implemented: none
 Validation: none
 Next action: choose between per-pass reads and a refusal after recording stops
 Blockers / unverified: none
+
+## Superseded 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): a rewrite replaced the cause. Evidence: reads.stop gone from tools/world_bake.py; a46ea9b767 FIX.995 height windows keyed by value.

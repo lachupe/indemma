@@ -1,7 +1,7 @@
 ---
 id: "FIX.1011"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "fix"
 renamed_from: []
@@ -72,3 +72,7 @@ Verification (2026-12-11, bug fixes session): the cause is removed at its source
   (the worst 2.2 s at the land's first step). The capture has no mobs, so it cannot show the guards' case.
 - No offline session replay tool exists for the acceptance's replay. Left: the live game at 3855 with the guards, when
   the user next passes there (stage live).
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (0aa777e74a 2026-12-09 A worker's pause goes through Threads.pause_usec, which refuses the ma); not re-verified by picture.

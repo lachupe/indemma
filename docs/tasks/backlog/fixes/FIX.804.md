@@ -1,7 +1,7 @@
 ---
 id: "FIX.804"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -72,3 +72,7 @@ Implemented: filed with the list
 Validation: none
 Next action: after FIX.803 and FIX.746: one ratchet per branch, shares first
 Blockers / unverified: none
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: e3406546d8 FIX.803 removed dressing share; other ratchets remain

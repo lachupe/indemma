@@ -1,7 +1,7 @@
 ---
 id: "FIX.120"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "bugfix"
 legacy_id: "FIX.120"
@@ -58,3 +58,7 @@ The following is dated source material; the triage above and current decisions/c
   - "the pictures show little at the play camera's size, and the banners not at all": a sizing/look question for
     the banner and small wall kinds, to judge on screen.
 Next action: the user's answers to the questions above.
+
+## Decision 2026-12-11: closed, report when seen
+
+The user, 2026-12-11 (trackc-decide-1211): close; report when seen. Sets along walls exist (branch wall-kin, `MapProps.arrange_along()`); model variety follows ADR 0133. The left looks (matched sets, seats at tables, banner size at the play camera, alcoves, arches) are not decided as a batch; each comes as its own ticket or MAPEDIT when seen in play.

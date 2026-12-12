@@ -1,7 +1,7 @@
 ---
 id: "FIX.424"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -59,3 +59,7 @@ Implemented: diagnosis only (the reader's key, tests/baked_side.gd, on fix/67-ve
 Validation: the store's side_pieces.bin read by the face key (probe, scratch)
 Next action: the owner closes it, or asks for taller flanks on a secret growth way (a bake change)
 Blockers / unverified: owner is the P2.2 session
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: record: diagnosis only, owner may close; side stage rewritten (FIX.775/793); none found

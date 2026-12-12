@@ -1,7 +1,7 @@
 ---
 id: "FIX.623"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -49,3 +49,11 @@ Blockers / unverified: <explicit, or none>
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: landed on main: 5aa9bcaa1 (2026-11-25) names it; nothing reopened it (ticket cleanup 2026-12-01)
+
+## Track C triage 2026-12-11
+
+RoomExits.on_floor() puts posts on the final floor and death_post_smoke passes per record; only the map-wide look at ways down and secret exits is left.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: RoomExits.on_floor() on main (room_exits.gd:233) puts posts on the final floor; death_post_smoke passes; only map-wide check not done.

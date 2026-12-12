@@ -1,7 +1,7 @@
 ---
 id: "FIX.603"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -64,3 +64,7 @@ piece (never past a gate post), and a gate's lower wing with no run from its pos
 (build() serves both the miniature ring and a gem's ring, `of_row()`). Rule test: `tests/gem_stand_smoke.gd` `_run_pieces()`
 (every piece within RUN_STRETCH, the span covered, nothing in a gate's opening, a small ring's wing piece kept on its side).
 No code change on this branch. What is left is the look only: pictures at 12998 (from 12998 and from outside), whole ring.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: cec808c194 FIX.603 stale; palisade_ring run_pieces + gem_stand_smoke _run_pieces; look only left

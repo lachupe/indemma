@@ -1,7 +1,7 @@
 ---
 id: "FIX.1086"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -47,3 +47,7 @@ Blockers / unverified: none
 
 Fixed 2026-12-11 (bug fixes session, on fix/986-codex): DoorRow's Which button steps to the next door but had no tooltip
 (its key hint is metadata, not a tooltip); it now names itself with NEXT_NOTE. tooltips_smoke: 49 unnamed, ceiling 49.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (fb1d27c663 2026-12-11 FIX.1086: the door row's Which button is named); not re-verified by picture.

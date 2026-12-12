@@ -1,7 +1,7 @@
 ---
 id: "FIX.1079"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -58,3 +58,7 @@ Validation: riding_eye_smoke red on main (eye 2.861 off, saddle 2.861 ahead), gr
 saddle 0.007, seat 0.011); eye_height, exit_lines, bed_stingers, spammed_moves_gait smokes green; quick_gate on the last commit
 Next action: land; look in first person while riding
 Blockers / unverified: not seen live; the eye now jumps with a snap across a door (it eased before)
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (5e1b1ffa35 2026-12-11 First-person riding: the eye rides with the rider, the horse no longer); not re-verified by picture.

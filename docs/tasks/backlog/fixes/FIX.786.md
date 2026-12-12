@@ -1,7 +1,7 @@
 ---
 id: "FIX.786"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -103,3 +103,7 @@ Pictures:
 - <storage>/ticket-shots/shots1207-r0/FIX.786/116785-play-south.png
 - <storage>/ticket-shots/shots1207-r0/FIX.786/116785-overview.png
 - <storage>/ticket-shots/shots1207-r0/FIX.786/116785-close.png
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (ff9454c51d 2026-12-03 FIX.786: a thing the words put on another stands on it (the lantern on); not re-verified by picture.

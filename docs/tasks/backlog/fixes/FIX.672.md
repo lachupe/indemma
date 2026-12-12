@@ -1,7 +1,7 @@
 ---
 id: "FIX.672"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -76,3 +76,7 @@ walls (`SideKitDraw.fade()`) both ask it. A faded wall shows as before (0.24).
 
 Test: tests/wall_fade_cone_smoke.gd (made rooms at full size and at 0.09: in the way fades and is still drawn, beside and behind stay
 solid, a miniature seen from a full room's distance keeps its walls; kit walls the same). Not verified by picture.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (758a55f056 2026-12-09 Walls fade only in the cone from the camera to the figure, at their dr); not re-verified by picture.

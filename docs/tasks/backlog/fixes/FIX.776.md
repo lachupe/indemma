@@ -1,7 +1,7 @@
 ---
 id: "FIX.776"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -167,3 +167,7 @@ Landed (see `landed:`); recorded 2026-12-02 by the Release build session from th
 - Offline start with no profile: just the empty line, no column header.
 
 Still open: the wording and layout items held until after stabilization (S1-S3, L3, P2, P6, P7, I1, A4, A5, SK1, R2, C1, C2, the rest of O1, P4's narrow stepper, R1's pinned-elsewhere line, P5's "Use MUME's").
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: landed bc015aba6 2026-12-02; record lists still-open wording items

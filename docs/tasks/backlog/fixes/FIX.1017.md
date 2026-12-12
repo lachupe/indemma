@@ -1,7 +1,7 @@
 ---
 id: "FIX.1017"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -55,3 +55,7 @@ Validation: tests/last_teller_smoke.gd extended (R, Up/Down, F, letters while th
 written: the landing package held arch's Godot slots. Lint and JSON checks pass.
 Next action: run last_teller_smoke and the gate once the package has landed, then hand over
 Blockers / unverified: the test run
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (30003d975b 2026-12-10 FIX.1017: R replies and F flees in the shipped keys; Up and Down pick ); not re-verified by picture.

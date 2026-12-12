@@ -1,7 +1,7 @@
 ---
 id: "FIX.1054"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -50,3 +50,7 @@ Implemented: surround_storey() starts from floor_storey(); SidePieces.wall_top()
 Validation: Python probes (Codex) reproduce 22047's baked pieces; upper_storey_town_smoke alone after the change.
 Next action: hand over with the batch bake.
 Blockers / unverified: none
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (d6125f362d 2026-12-10 A side's wall top is measured over the room's floor, from the pieces t); not re-verified by picture.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1064"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -57,3 +57,7 @@ Next action: Run `tests/dialog_transcript_smoke.gd` and the quick gate from a wr
 Blockers / unverified: The smoke uses synthetic MMapper frames. Live Examine output classification remains unverified.
 Routing the Consider verdict privately requires MMapper support. Reserving an ADR number requires a push to origin,
 so the decision is recorded here and in the protocol documentation for this handoff.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (e74d33b608 2026-12-11 A dialog's examine asks MUME quietly: its reply goes to the details di); not re-verified by picture.

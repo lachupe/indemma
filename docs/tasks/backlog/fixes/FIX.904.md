@@ -1,7 +1,7 @@
 ---
 id: "FIX.904"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -79,3 +79,7 @@ The pictures the verifier passed it on (kept, FIX.791):
 The user's words (tools/accept.py, 2026-12-08-2309.json):
 
 > Missing room number for acceptance
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (2c7f3677f8 2026-12-04 FIX.904: a cave way under a bridge is a dark opening in the abutment (); not re-verified by picture.

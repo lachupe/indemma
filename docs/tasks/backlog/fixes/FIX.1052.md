@@ -1,7 +1,7 @@
 ---
 id: "FIX.1052"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -42,3 +42,7 @@ Implemented: RectIndex.spaces_at(): the spaces claimed at the cell plus the fram
 Validation: the test named in the title fails on a clean main worktree; same checks word for word on perf/far-ring (PERF.43 Handoff).
 Next action: confirm in the batch run; hand over with the batch bake.
 Blockers / unverified: none
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (0d1619fcee 2026-12-10 A click on a space's footprint picks the space, whatever storey its ce); not re-verified by picture.

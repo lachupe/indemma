@@ -1,7 +1,7 @@
 ---
 id: "FIX.724"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -64,3 +64,7 @@ Missing view: 13414 in daylight (the plate's own storey, from the south-east, ey
 
 The verifier could not answer from the pictures (tools/verify_tickets.py apply): unclear: the pale-green plate beside 13414's hall was read only on brightened copies of dark underground pictures
 Missing view: 13414 lit and in daylight terms (the plate's own storey, the plate's east and west side, eye height and play camera), to see whether the loose flat plate is the way-out plate or frame land and on which side of the hall it stands
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (b1114585f4 2026-12-03 Lane 5A: tickets finished (Fable's review: LAND)); not re-verified by picture.

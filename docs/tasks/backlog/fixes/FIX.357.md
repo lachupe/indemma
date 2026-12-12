@@ -1,7 +1,7 @@
 ---
 id: "FIX.357"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "camera"
 renamed_from: []
@@ -71,3 +71,7 @@ Proposed TODO / changelog text: the Changelog trailer of 16193d998
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: landed on main: 127309fd4 (2026-11-12) names it; nothing reopened it (ticket cleanup 2026-12-01)
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: decided 11-12: widen()/KEEP_RESOLVES in src/runtime/world/camera_rig.gd; landed 127309fd4 (stage note).

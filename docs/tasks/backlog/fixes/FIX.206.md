@@ -1,7 +1,7 @@
 ---
 id: "FIX.206"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 legacy_id: "FIX.206"
@@ -44,3 +44,7 @@ Validation: none
 Next action: read the side headless, then ask the user
 Blockers / unverified: the user's decision
 Proposed TODO / changelog text: none yet
+
+## Decision 2026-12-11: closed, the rule's wall stays
+
+The user, 2026-12-11 (trackc-decide-1211): close; the wall is fine. A street is walled from a yard; the closed CITY side of 117082 stays as the rules draw it. If it looks wrong in play, it comes as a MAPEDIT with a screenshot.

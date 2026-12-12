@@ -36,3 +36,7 @@ fields, so other fields survive. sea_mask.json is a bake output in the world fol
 Validation: read of write_sea_mask() and `git show origin/main:data/world/sea_mask.json` (absent)
 Next action: none (closed). Its classes_sha256 stamp belongs to FIX.936 (no input stamps on stored results).
 Blockers / unverified: none
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: bake/sea.py rewritten as bake/land/sea.py: stage writes sea_mask.bin with classes_sha256, no rerun file

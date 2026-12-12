@@ -1,14 +1,13 @@
 ---
 id: "FIX.1043"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "211c67cc1a82 2026-12-10"
-stage: "shots"
-stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
+proven: "470966baa114 2026-12-11 discovery_smoke,door_ways_down_smoke,door_words_smoke,doors_smoke,ground_build_smoke,outdoor_doors_smoke"
 ---
 
 # FIX.1043 — Discovery on: the ground worker hides a secret road found from the way's other face (ground_build_smoke red on main)

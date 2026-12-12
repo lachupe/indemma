@@ -1,7 +1,7 @@
 ---
 id: "FIX.784"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -62,3 +62,7 @@ F15 done.
 Landed (see `landed:`); recorded 2026-12-02 by the Release build session from the branches on main.
 
 - Launcher: with the update server unreachable and a whole install, the game starts offline.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: landed 0e49b9910 (commit 0e49b99108 FIX.782/784); F15 spare key deleted and recorded.

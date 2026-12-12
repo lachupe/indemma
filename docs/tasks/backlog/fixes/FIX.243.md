@@ -1,7 +1,7 @@
 ---
 id: "FIX.243"
 kind: "fix"
-status: "needs-review"
+status: "done"
 priority: "P2"
 area: "fix"
 legacy_id: "FIX.243"
@@ -54,3 +54,7 @@ Blockers / unverified: not seen on the user's screen; the fit is checked by layo
 Proposed TODO / changelog text: FIX.243: the action bar no longer shows a lone empty commands-row cell
 under the full twelve (it read as a 13th slot off the row); the commands row stands only while it holds a
 command (start it with `#slot 13`).
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: action_buttons.gd:82 commands row stands only while it holds a cell (the fix is on main)

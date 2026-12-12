@@ -1,7 +1,7 @@
 ---
 id: "FIX.965"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -60,3 +60,7 @@ The question: Do forest-dark and mountain now sit right against the other beds (
 The user's words (tools/accept.py, 2026-12-08-2309.json):
 
 > They sounds read nice now
+
+## Closed 2026-12-11 (Track C triage)
+
+The user answered 2026-12-08 on the acceptance page: "They sounds read nice now" (tools/accept.py 2026-12-08-2309.json). Accepted; closed on that answer.

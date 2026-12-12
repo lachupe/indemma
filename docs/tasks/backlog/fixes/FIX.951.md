@@ -1,7 +1,7 @@
 ---
 id: "FIX.951"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "houses/models"
 renamed_from: []
@@ -71,3 +71,7 @@ to Python and the walls hunt ("one wall a side"); it is redone here on main, the
 - Edge table schema 2 (bake/edges SCHEMA): T0 (side_pieces.unproven_holds()) names a held unseen side only on a schema 2 table.
 - face_walls(): a face whose side's pieces are shown inside only to other rooms keeps the model on its wall.
 - Needs the bake. Views after it: 118096, 118095, 101674, 9211, 97154, 2431, 1020, 2227 (eyes:0), by a laptop shot order.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (cffb1a1051 2026-12-09 FIX.951 slice B on the Python edge bake: walls and doorways inside a t); not re-verified by picture.

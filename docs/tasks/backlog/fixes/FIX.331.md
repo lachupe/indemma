@@ -1,7 +1,7 @@
 ---
 id: "FIX.331"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "props/tests"
 renamed_from: []
@@ -55,3 +55,7 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: Run stairs, room_mobs, lamp_spacing and redhorn_pass smokes on main; if a picture is wanted, capture 15161 for the boulder.
 
 Pictures:
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: 77e0216b60 nine map tests bake made-up maps; stairs done; verification 12-01 unsure

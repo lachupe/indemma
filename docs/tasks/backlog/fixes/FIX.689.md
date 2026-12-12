@@ -1,7 +1,7 @@
 ---
 id: "FIX.689"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -111,3 +111,7 @@ Pictures:
 - <storage>/verify/shots-1207-arch/FIX.689/98914-play-south.png
 - <storage>/verify/shots-1207-arch/FIX.689/98914-overview.png
 - <storage>/verify/shots-1207-arch/FIX.689/98914-close.png
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (15cf000358 2026-12-04 Tickets: review round slices for FIX.703, FIX.689, FIX.366; task views); not re-verified by picture.

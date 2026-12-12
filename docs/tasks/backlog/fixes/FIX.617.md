@@ -1,7 +1,7 @@
 ---
 id: "FIX.617"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -126,3 +126,11 @@ Slice 2026-12-11 (fix/context-menu-destination): context_menu_smoke "Destination
 body's room as the first room of the ladder, never in the frame of the jump; a probe measured the view 3 frames after
 the Go. The check now states the rule: the destination is the first room the window builds and is drawn within 30
 frames. Passed alone (22 checks).
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: items 1-3,5 fixed per record; procedural_standins.json no longer names build_viaduct; item 4 design call

@@ -1,7 +1,7 @@
 ---
 id: "FIX.704"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -58,3 +58,11 @@ Implemented: nothing
 Validation: data count only
 Next action: the way_in() rule for land/water outside rooms, with the ratchet
 Blockers / unverified: see above
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: 6a68b235a8 edges in Python 4e(3) legend-home way rule tests; a233975447 FIX.951-953 legend home box

@@ -1,7 +1,7 @@
 ---
 id: "FIX.803"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -51,3 +51,7 @@ Implemented: MasonryRule.of(), resolve() wired, writers removed, ratchet replace
 Validation: see above
 Next action: trial look at the Blue Mountains caves after landing
 Blockers / unverified: pictures
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (e3406546d8 2026-12-02 FIX.803: a room's masonry has one owner, MasonryRule.of(); proven cave); not re-verified by picture.

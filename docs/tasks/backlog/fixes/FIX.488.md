@@ -1,7 +1,7 @@
 ---
 id: "FIX.488"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -56,3 +56,7 @@ max over 10 steps and 1,923 built world tiles; plain `tools/quick_gate.sh` PASS 
 Next action: assign the provisional FIX id, then land `perf/side-draw-step` through the integrator.
 Blockers / unverified: provisional FIX id must be assigned before landing because the sandbox cannot write the shared
 ticket ref; no preview bake or non-headless run was performed, as required.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: SideDraw.follow_discovery uses _tiles_by_room index (side_draw.gd:345); probe 150 ms to 0.014 ms.

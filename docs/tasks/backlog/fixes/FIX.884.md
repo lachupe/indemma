@@ -1,11 +1,12 @@
 ---
 id: "FIX.884"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+superseded_by: "ADR 0273"
 ---
 
 # FIX.884 — A release killed by SIGKILL, a reboot or a wedge leaves only state.json.running: a per-step marker lets the resume continue it
@@ -37,3 +38,7 @@ Implemented: nothing yet
 Validation: none
 Next action: build it as its own branch
 Blockers / unverified: none
+
+## Superseded 2026-12-11 by ADR 0273
+
+bake/stale.py, state.json resume and the release probe were removed by 6826788b6d (ADR 0273): every release step replays from the piece store and bake/needs.py is the one NEEDS BAKE answer, so this resume/probe logic no longer exists. Closed 2026-12-11 in the Track C triage.
