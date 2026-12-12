@@ -1,0 +1,41 @@
+---
+id: "PERF.102"
+kind: "perf"
+status: "open"
+priority: "P2"
+area: "perf"
+renamed_from: []
+owner: "unassigned"
+---
+
+# PERF.102 — Room props placed one item per ladder piece: no build piece outlasts the fill's slice
+## Goal and scope
+
+MapProps.build() runs whole in the first props piece (RoomLadder._props_of, piece 0): 28 ms a room on average, up to 152 ms in the Dwarven Halls, so the fill overruns its slice 3x and frames run long. Make the props rung resumable item by item: each ladder piece lays one item (or one arranged set) and returns, so the fill can stop between items. Owned: src/runtime/rooms/map_props.gd, src/runtime/world/room_ladder.gd, map_window.props_piece.
+
+Track: docs/plan/room-build-track.md (order, recipe, the bake split rule). Measured in PERF.100.
+
+Fact and owner: none (performance only; where props stand keeps its owner, MapProps)
+
+## Acceptance
+
+- No single props piece over the slice cap (FrameBudget.SLICE_CAP_USEC) on the Halls (room 85) in the real loop; the Built line's run-vs-allowed ratio near 1.
+- The same props in the same places as before (records equal on a room sample).
+- One path: the whole-room MapProps.build() is gone, not kept beside the piecewise one.
+
+## Validation
+
+Halls loop at 60 fps (the recipe in docs/plan/room-build-track.md), props smoke tests, quick_gate.
+
+## Decisions and evidence
+
+The user, 2026-12-12: "write down the plan, performance track. Pass it to the laptop to implement, one by one, in alignment with bake split, after the split is finished." Evidence: PERF.100's measurements, <storage>/perf/quick/2026-12-12-perf100-halls-*.
+
+## Handoff / resume
+
+Updated: 2026-12-12 (Europe/Riga)
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: wait for the bake split to finish, then take it in the track's order
+Blockers / unverified: the bake split (docs/plan/bake-track.md)
