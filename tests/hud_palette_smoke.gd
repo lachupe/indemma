@@ -138,6 +138,16 @@ func run() -> void:
 	var again := HudPalette.new()
 	again.from_settings(JSON.parse_string(JSON.stringify(kept)))
 	check(again.preset == UiTheme.DEFAULT and near(again.colour(&"hp"), Color.DARK_RED), "to_settings() and back, through JSON: %s" % [kept])
+	palette.set_side("shadow")
+	check(palette.resolved_ornament() == UiTheme.ORNAMENT_SHADOW, "auto ornaments follow Dark Side character side")
+	palette.set_side("free")
+	check(palette.resolved_ornament() == UiTheme.ORNAMENT_FREE, "auto ornaments follow Free Peoples character side")
+	check(palette.set_ornament_mode(&"off") and palette.resolved_ornament() == UiTheme.ORNAMENT_OFF, "ornaments can be switched off")
+	var kept_orn: Dictionary = palette.to_settings()
+	var again_orn := HudPalette.new()
+	again_orn.from_settings(JSON.parse_string(JSON.stringify(kept_orn)))
+	check(again_orn.ornament_mode == &"off", "ornament mode survives settings round-trip")
+	palette.set_ornament_mode(&"auto")
 	palette.clear_token(&"hp")
 	check(near(palette.colour(&"hp"), UiTheme.colour(UiTheme.DEFAULT, &"hp")), "an override can be taken back")
 	palette.set_preset(&"gondor")
@@ -222,8 +232,14 @@ func run() -> void:
 	var narrow: float = mono.get_string_size("i".repeat(80), HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.BODY_SIZE).x
 	var wide: float = mono.get_string_size("W".repeat(80), HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.BODY_SIZE).x
 	check(narrow > 0.0 and absf(narrow - wide) < 1.0, "the room flow's face is fixed width: 80 i %.1f px, 80 W %.1f px" % [narrow, wide])
-	check(mono.get_font_name() == "DejaVu Sans Mono" and HudStyle.monospace(true).get_font_name() == "DejaVu Sans Mono",
+	check(mono.get_font_name() == "JetBrains Mono" and HudStyle.monospace(true).get_font_name() == "JetBrains Mono",
 		"the room flow's face ships with the game, Book and Bold: %s" % mono.get_font_name())
+	if theme != null:
+		check(theme.default_font != null and theme.default_font.get_font_name() == "Fira Sans",
+			"the UI default face is Fira Sans: %s" % [theme.default_font.get_font_name() if theme.default_font != null else "none"])
+		var title_font: Font = theme.get_font(&"font", &"HudTitle")
+		check(title_font != null and title_font.get_font_name().begins_with("Spectral"),
+			"titles use Spectral: %s" % [title_font.get_font_name() if title_font != null else "none"])
 	var bold: float = HudStyle.monospace(true).get_string_size("W".repeat(80), HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.BODY_SIZE).x
 	check(absf(bold - wide) < 1.0, "its Bold keeps the 80-column width: %.1f px against %.1f px" % [bold, wide])
 

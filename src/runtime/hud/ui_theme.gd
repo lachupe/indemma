@@ -46,6 +46,10 @@ const DANGER_VARIATION: StringName = &"WindowDanger"
 ## The theme type every token is written under as a colour, so that a control reads any token with
 ## get_theme_color(token, TOKEN_TYPE) (HudStyle.ink()).
 const TOKEN_TYPE: StringName = &"HudPalette"
+const ORNAMENT_CONSTANT: StringName = &"ornament_kind"
+const ORNAMENT_OFF: int = 0
+const ORNAMENT_FREE: int = 1
+const ORNAMENT_SHADOW: int = 2
 
 ## What the files say, read once a process (or again by reload()).
 class Files:
@@ -297,23 +301,32 @@ static func _pad(name: StringName) -> Vector2:
 ## of its own, and every control in the window answers a change of the project theme: the start's first apply took 26 s
 ## of the 30 the user waited on the boot splash (2026-10-10, "Starting screen took like half a minute without any
 ## progress"; measured headless, Hud.restore_settings()'s from_settings()).
-static func write(theme: Theme, tokens: Dictionary[StringName, Color]) -> void:
+static func live_ornament() -> int:
+	var theme: Theme = ThemeDB.get_project_theme()
+	if theme != null and theme.has_constant(ORNAMENT_CONSTANT, TOKEN_TYPE):
+		return theme.get_constant(ORNAMENT_CONSTANT, TOKEN_TYPE)
+	return ORNAMENT_FREE
+
+static func write(theme: Theme, tokens: Dictionary[StringName, Color], ornament: int = ORNAMENT_FREE) -> void:
 	if theme == null:
 		return
 	var held: bool = theme.is_blocking_signals()
 	theme.set_block_signals(true)
+	theme.set_constant(ORNAMENT_CONSTANT, TOKEN_TYPE, ornament)
 	_write_variations(theme, tokens)
 	theme.set_block_signals(held)
 	if not held:
 		theme.emit_changed()
 
 static func _write_variations(theme: Theme, tokens: Dictionary[StringName, Color]) -> void:
+	theme.default_font = ShippedFonts.UI
 	for token: StringName in tokens:
 		theme.set_color(token, TOKEN_TYPE, tokens[token])
 	for variation: StringName in LABEL_VARIATIONS:
 		theme.set_type_variation(variation, &"Label")
 		theme.set_color(&"font_color", variation, _c(tokens, LABEL_VARIATIONS[variation]))
 		theme.set_color(&"font_outline_color", variation, _c(tokens, &"shadow"))
+	theme.set_font(&"font", &"HudTitle", ShippedFonts.TITLE)
 	theme.set_type_variation(BUTTON_VARIATION, &"Button")
 	theme.set_color(&"font_color", BUTTON_VARIATION, _c(tokens, &"text"))
 	theme.set_color(&"font_disabled_color", BUTTON_VARIATION, _c(tokens, &"text_dim"))
@@ -398,9 +411,11 @@ static func _write_base_controls(theme: Theme, tokens: Dictionary[StringName, Co
 		theme.set_color(&"font_hover_pressed_color", type, title)
 		theme.set_color(&"font_disabled_color", type, Color(dim, dim.a * 0.7))
 	theme.set_type_variation(PRIMARY_VARIATION, &"Button")
-	_box(theme, &"normal", PRIMARY_VARIATION, _c(tokens, &"button"), focus, 1, _radius(&"control"), _pad(&"button"))
-	_box(theme, &"hover", PRIMARY_VARIATION, _c(tokens, &"button_hover"), title, 1, _radius(&"control"), _pad(&"button"))
-	_box(theme, &"disabled", PRIMARY_VARIATION, Color(_c(tokens, &"button"), _c(tokens, &"button").a * 0.5), Color(focus, focus.a * 0.5), 1, _radius(&"control"), _pad(&"button"))
+	var primary_bg: Color = _c(tokens, &"button_primary")
+	_box(theme, &"normal", PRIMARY_VARIATION, primary_bg, focus, 1, _radius(&"control"), _pad(&"button"))
+	_box(theme, &"hover", PRIMARY_VARIATION, primary_bg.lightened(0.14), title, 1, _radius(&"control"), _pad(&"button"))
+	_box(theme, &"pressed", PRIMARY_VARIATION, primary_bg.darkened(0.14), focus, 1, _radius(&"control"), _pad(&"button"))
+	_box(theme, &"disabled", PRIMARY_VARIATION, Color(primary_bg, primary_bg.a * 0.5), Color(focus, focus.a * 0.5), 1, _radius(&"control"), _pad(&"button"))
 	theme.set_type_variation(DANGER_VARIATION, &"Button")
 	var danger: Color = _c(tokens, &"danger")
 	for state: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
@@ -423,7 +438,7 @@ static func _write_base_controls(theme: Theme, tokens: Dictionary[StringName, Co
 	_box(theme, &"slider", &"HSlider", _c(tokens, &"button_pressed"), outline, 1, _radius(&"control"), Vector2(0.0, 2.0))
 	_box(theme, &"grabber_area", &"HSlider", Color(accent, accent.a * 0.7), Color.TRANSPARENT, 0, _radius(&"control"), Vector2(0.0, 2.0))
 	_box(theme, &"grabber_area_highlight", &"HSlider", accent, Color.TRANSPARENT, 0, _radius(&"control"), Vector2(0.0, 2.0))
-	_box(theme, &"normal", &"LineEdit", _c(tokens, &"button_pressed"), outline, 1, _radius(&"control"), _pad(&"field"))
+	_box(theme, &"normal", &"LineEdit", _c(tokens, &"surface_well"), outline, 1, _radius(&"control"), _pad(&"field"))
 	_box(theme, &"read_only", &"LineEdit", Color.TRANSPARENT, outline, 1, _radius(&"control"), _pad(&"field"))
 	_box(theme, &"focus", &"LineEdit", Color.TRANSPARENT, focus, 1, _radius(&"control"), Vector2.ZERO)
 	theme.set_color(&"font_color", &"LineEdit", text)
@@ -446,7 +461,7 @@ static func _write_base_controls(theme: Theme, tokens: Dictionary[StringName, Co
 	theme.set_stylebox(&"field_and_buttons_separator", &"SpinBox", StyleBoxEmpty.new())
 	theme.set_stylebox(&"up_down_buttons_separator", &"SpinBox", StyleBoxEmpty.new())
 	for type: StringName in [&"TabBar", &"TabContainer"]:
-		var chosen: StyleBoxFlat = _box(theme, &"tab_selected", type, window, accent, 0, _radius(&"control"), _pad(&"tab"))
+		var chosen: StyleBoxFlat = _box(theme, &"tab_selected", type, _c(tokens, &"surface_raised"), accent, 0, _radius(&"control"), _pad(&"tab"))
 		chosen.border_width_top = 2
 		chosen.corner_radius_bottom_left = 0
 		chosen.corner_radius_bottom_right = 0
@@ -512,6 +527,7 @@ static func _write_base_controls(theme: Theme, tokens: Dictionary[StringName, Co
 		border.bg_color = window
 		border.border_color = outline
 	theme.set_color(&"title_color", &"Window", title)
+	theme.set_font(&"title_font", &"Window", ShippedFonts.TITLE)
 	_box(theme, &"panel", &"AcceptDialog", window, Color.TRANSPARENT, 0, 0, _pad(&"dialog"))
 
 ## The check box's off mark: a rounded outline square, white (the theme's colour tints it), as large as Godot's own.

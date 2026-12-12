@@ -27,7 +27,8 @@ release names.
 - **Third-party art, animation and music.** Every pack, with its author, source and licence, is listed in
   `data/asset-provenance.json`.
   - Open: CC0 (Kenney, Quaternius, ambientCG, mesh2motion, Meshy community models), CC BY-SA 4.0 (OpenMoji;
-    Lewis Buckingham's music).
+    Lewis Buckingham's music), SIL OFL-1.1 (Cinzel Decorative, Cormorant Garamond, Spectral, Fira Sans, JetBrains Mono),
+    and the DejaVu Fonts licence (DejaVu Sans Mono).
   - Shipped only inside the game's packs, never as loose files: EmacEArt, Kevin Iglesias animations,
     the Quaternius bestiary.
   - Freyja's area paintings are used as Freyja designated them for MUME's mapper.

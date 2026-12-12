@@ -2303,7 +2303,7 @@
 				{
 					"path": "assets/props/meshy-rustic/Rustic_Logs_Fallen_Image_2.jpg",
 					"bytes": 107445,
-					"sha256": "799168b2e6b9803356db8b54d33575461267f9c59cf7f17947302d9e2858f445"
+					"sha256": "799168b2e6b9803416db8b54d33575461267f9c59cf7f17947302d9e2858f445"
 				},
 				{
 					"path": "assets/props/meshy-rustic/Rustic_Palisade_Broken.glb",
@@ -2548,7 +2548,7 @@
 				{
 					"path": "assets/props/meshy-rustic/Rustic_Stones_Heap_Pale.glb",
 					"bytes": 251944,
-					"sha256": "8e55f3550ec152a460336c354706cee4bda462f3c18e0025b8507d51e26ac6fe"
+					"sha256": "8e55f3550ec152a460342c354706cee4bda462f3c18e0025b8507d51e26ac6fe"
 				},
 				{
 					"path": "assets/props/meshy-rustic/Rustic_Stones_Heap_Pale_Image_0.jpg",
@@ -7077,7 +7077,7 @@
 				},
 				{
 					"path": "assets/props/meshy-stone-towers-garden/Towers_Shrub_Bushy_Pale.glb",
-					"bytes": 803368,
+					"bytes": 803428,
 					"sha256": "0e41240a02d036b68afad0c55bb89f4f4d64d4439b096d0b5fa4ea8701c9eb59"
 				},
 				{
@@ -8091,7 +8091,7 @@
 				{
 					"path": "assets/props/meshy-mossy-stone/Mossy_Arch_Frame_A_Image_0.jpg",
 					"bytes": 89557,
-					"sha256": "8b5f6651e8f7c2cec62f47ddaaf9c0bf617b80f033618123cf752d56481c60c8"
+					"sha256": "8b5f6651e8f7c2cec62f47ddaaf9c0bf617b80f034218123cf752d56481c60c8"
 				},
 				{
 					"path": "assets/props/meshy-mossy-stone/Mossy_Arch_Frame_A_Image_2.jpg",
@@ -8624,7 +8624,7 @@
 				{
 					"path": "assets/props/meshy-ways/Way_Rock_Lintel_Image_0.jpg",
 					"bytes": 77732,
-					"sha256": "778d5699028ac0d85bb712622bce8ab0be3d4f6d0336eecab16c4c71201aa04c"
+					"sha256": "778d5699028ac0d85bb712622bce8ab0be3d4f6d0342eecab16c4c71201aa04c"
 				},
 				{
 					"path": "assets/props/meshy-ways/Way_Scree_Slope.glb",
@@ -10431,7 +10431,7 @@
 				{
 					"path": "assets/props/meshy-orcish/Barricade_Stakes.glb",
 					"bytes": 228112,
-					"sha256": "e660dfa7fd0c1d8f95491cd74d3a56bb08bc38280336f2d62cd58c4f04021353"
+					"sha256": "e660dfa7fd0c1d8f95491cd74d3a56bb08bc38280342f2d62cd58c4f04021353"
 				},
 				{
 					"path": "assets/props/meshy-orcish/Barricade_Stakes_Image_0.jpg",
@@ -11257,7 +11257,7 @@
 					"sha256": "97d53a3a65f2f02ac6374e9d556d2e777103674c263232dcf1eacee37e16e983"
 				},
 				{
-					"path": "assets/creatures/tripo/Squirrel_Tripo_Color_f03354b0-76f8-49f9-8ade-947bdb2fcac1.jpg",
+					"path": "assets/creatures/tripo/Squirrel_Tripo_Color_f03414b0-76f8-49f9-8ade-947bdb2fcac1.jpg",
 					"bytes": 24941,
 					"sha256": "89fb5b0b27aa456f6c5ba9a1011b998b082dc9dbbfbb5d15a1b5727c7da74c18"
 				},
@@ -13077,7 +13077,7 @@
 					"path": "assets/town/meshy-mannish/Moss_Cottage.glb",
 					"bytes": 1181100,
 					"sha256": "6f5c028b0baaea1809ad7fbd93268680a541c23fc201ab404c16d6f15ae38add",
-					"source": "Meshy_AI_Enchanted_Moss_Cottag_1010100335_texture.glb"
+					"source": "Meshy_AI_Enchanted_Moss_Cottag_1010100341_texture.glb"
 				},
 				{
 					"path": "assets/town/meshy-mannish/Moss_Cottage_Image_0.jpg",
@@ -13344,7 +13344,7 @@
 				{
 					"path": "assets/creatures/meshy/players/low/Black_Numenorean_Scout_Male_Meshy.glb",
 					"bytes": 225924,
-					"sha256": "8df79331267610b00277dc093e82ef65af703356f592b7f477034e715a21346a"
+					"sha256": "8df79331267610b00277dc093e82ef65af703416f592b7f477034e715a21346a"
 				},
 				{
 					"path": "assets/creatures/meshy/players/low/Black_Numenorean_Scout_Male_Meshy_Image_0.jpg",
@@ -14253,7 +14253,7 @@
 				{
 					"path": "assets/texture_variants/meshy/low/creatures/meshy/Goblin_Leader_Meshy.glb",
 					"bytes": 230236,
-					"sha256": "5a29a3a989dde8b6e3ccc6ad28da568a0414bed6e278e0335bbeafd64ce4a3ee"
+					"sha256": "5a29a3a989dde8b6e3ccc6ad28da568a0414bed6e278e0341bbeafd64ce4a3ee"
 				},
 				{
 					"path": "assets/texture_variants/meshy/low/creatures/meshy/Goblin_Leader_Meshy_Image_0.jpg",
@@ -17033,7 +17033,7 @@
 				{
 					"path": "assets/texture_variants/meshy/low/props/meshy-demon-dungeon-wall/Dungeon_Skull_Human_Image_2.jpg",
 					"bytes": 11132,
-					"sha256": "9b008dbae24d1e1da2e3e18cde4f7f3f51146fac70335df55ed6408e1e608102"
+					"sha256": "9b008dbae24d1e1da2e3e18cde4f7f3f51146fac70341df55ed6408e1e608102"
 				},
 				{
 					"path": "assets/texture_variants/meshy/low/props/meshy-demon-dungeon-wall/Dungeon_Skull_Large_Rounded.glb",
@@ -18173,7 +18173,7 @@
 				{
 					"path": "assets/texture_variants/meshy/low/props/meshy-forgotten-temple/Temple_Tomb_Slab_Sword_A.glb",
 					"bytes": 87160,
-					"sha256": "aba561e144b0e5a902ecfa3acf18d27a933601b99a03356282aff092d5b531c3"
+					"sha256": "aba561e144b0e5a902ecfa3acf18d27a933601b99a03416282aff092d5b531c3"
 				},
 				{
 					"path": "assets/texture_variants/meshy/low/props/meshy-forgotten-temple/Temple_Tomb_Slab_Sword_A_Image_0.jpg",
@@ -26100,7 +26100,7 @@
 				{
 					"path": "assets/props/meshy-mapedits-b/Stables_Wooden_Hamlet_Image_0.jpg",
 					"bytes": 124244,
-					"sha256": "2c0336e07983d7c22903ddca4d14710c7d35f7c891c39648bbb94552e1ed4abb"
+					"sha256": "2c0342e07983d7c22903ddca4d14710c7d35f7c891c39648bbb94552e1ed4abb"
 				},
 				{
 					"path": "assets/props/meshy-mapedits-b/Stone_Circle_Tomb_Entrance.glb",
@@ -28254,7 +28254,7 @@
 				{
 					"path": "assets/props/meshy-models-3-1119/Elven_Table.glb",
 					"bytes": 2494196,
-					"sha256": "0c4178ca3131e2433b3d2db6c004a822684513734a1d2f27915030336dc6386d"
+					"sha256": "0c4178ca3131e2433b3d2db6c004a822684513734a1d2f27915030342dc6386d"
 				},
 				{
 					"path": "assets/props/meshy-models-3-1119/Elven_Table_Image_0.jpg",
@@ -28799,7 +28799,7 @@
 				{
 					"path": "assets/props/meshy-models-1121/Hawthorn_Bush.glb",
 					"bytes": 2229664,
-					"sha256": "3ce0b60dcf1db2a2dc627303361736cddf0717bf8d70d506ff6cc948683f8da4"
+					"sha256": "3ce0b60dcf1db2a2dc627303421736cddf0717bf8d70d506ff6cc948683f8da4"
 				},
 				{
 					"path": "assets/props/meshy-models-1121/Hawthorn_Bush_Image_0.jpg",
@@ -31156,6 +31156,66 @@
 			"notes": [
 				"Fetched 2026-12-05 from https://raw.githubusercontent.com/google/fonts/main/ofl/cormorantgaramond/CormorantGaramond-Italic%5Bwght%5D.ttf (google/fonts commit 4662aa00aa3cbe69de11428b65ead922c2ab9683; the variable italic, renamed without the axis tag), unchanged.",
 				"The logo screen's Quenya line (ADR 0209) and the boot splash. The OFL text beside it ships in CREDITS.md."
+			]
+		},
+		{
+			"id": "font-spectral",
+			"name": "Spectral",
+			"version": "google/fonts main 97b86ff6f36d",
+			"author": "The Spectral Project Authors (Production Type)",
+			"url": "https://github.com/google/fonts/tree/main/ofl/spectral",
+			"license": "OFL-1.1",
+			"license_url": "https://openfontlicense.org",
+			"license_file": "assets/fonts/OFL-Spectral.txt",
+			"attribution_required": true,
+			"attribution_offered": "Spectral, Copyright 2017 The Spectral Project Authors (https://github.com/productiontype/Spectral)",
+			"imported": "assets/fonts/Spectral-*.ttf",
+			"imported_formats": [
+				"ttf"
+			],
+			"notes": [
+				"Fetched 2026-12-12 from https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/spectral/ (SemiBold and Bold static TTFs plus OFL.txt), unchanged.",
+				"Role 1 (Red Book serif) for titles, room names and window headers (FEAT.596, ADR 0341). The OFL text beside it ships in CREDITS.md."
+			]
+		},
+		{
+			"id": "font-fira-sans",
+			"name": "Fira Sans",
+			"version": "google/fonts main 97b86ff6f36d",
+			"author": "The Mozilla Foundation and Telefonica S.A.",
+			"url": "https://github.com/google/fonts/tree/main/ofl/firasans",
+			"license": "OFL-1.1",
+			"license_url": "https://openfontlicense.org",
+			"license_file": "assets/fonts/OFL-FiraSans.txt",
+			"attribution_required": true,
+			"attribution_offered": "Fira Sans, Copyright (c) 2012-2015, The Mozilla Foundation and Telefonica S.A.",
+			"imported": "assets/fonts/FiraSans-*.ttf",
+			"imported_formats": [
+				"ttf"
+			],
+			"notes": [
+				"Fetched 2026-12-12 from https://raw.githubusercontent.com/google/fonts/97b86ff6f36da243cc5de16185f9e82eebec2970/ofl/firasans/ (Regular, SemiBold and Bold static TTFs plus OFL.txt), unchanged.",
+				"Role 2 (UI sans) for HUD labels, controls, buttons, tabs and lists (FEAT.596, ADR 0341). The OFL text beside it ships in CREDITS.md."
+			]
+		},
+		{
+			"id": "font-jetbrains-mono",
+			"name": "JetBrains Mono",
+			"version": "JetBrains/JetBrainsMono master 19371302b95d",
+			"author": "The JetBrains Mono Project Authors",
+			"url": "https://github.com/JetBrains/JetBrainsMono",
+			"license": "OFL-1.1",
+			"license_url": "https://openfontlicense.org",
+			"license_file": "assets/fonts/OFL-JetBrainsMono.txt",
+			"attribution_required": true,
+			"attribution_offered": "JetBrains Mono, Copyright 2020 The JetBrains Mono Project Authors (https://github.com/JetBrains/JetBrainsMono)",
+			"imported": "assets/fonts/JetBrainsMono-*.ttf",
+			"imported_formats": [
+				"ttf"
+			],
+			"notes": [
+				"Fetched 2026-12-12 from https://raw.githubusercontent.com/JetBrains/JetBrainsMono/19371302b95d218af43299bce79ddbddd0bc364d/fonts/ttf/ (Regular and Bold static TTFs plus OFL.txt), unchanged.",
+				"Role 3 (monospace) for Log, Transcript, stat peek and client commands (FEAT.596, ADR 0341). The OFL text beside it ships in CREDITS.md."
 			]
 		},
 		{

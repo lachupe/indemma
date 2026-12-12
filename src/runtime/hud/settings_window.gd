@@ -35,7 +35,7 @@ const COMFORT: String = "Comfort"
 const DATA: String = "Data and logs"
 const TABS: PackedStringArray = [GRAPHICS, INTERFACE, SOUND, DISCOVERY, KEYS, LOG, COMFORT, DATA]
 ## The settings rows' column (ST2): at most this wide; the control column's width, and the key column's.
-const ROW_MOST: float = 560.0
+const ROW_MOST: float = 680.0
 const CONTROL_WIDTH: float = 240.0
 const PREVIEW_WIDTH: float = 176.0
 const KEY_WIDTH: float = 64.0
@@ -82,6 +82,7 @@ var title := HudStyle.label("Settings", HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
 var tabs := TabContainer.new()
 ## The categories (FEAT.432): the rail's buttons by tab, and the narrow window's selector.
+var rail_frame := PanelContainer.new()
 var rail := VBoxContainer.new()
 var rail_rule: Control = HudStyle.rule(true)
 var rail_buttons: Dictionary[String, Button] = {}
@@ -129,10 +130,13 @@ func _init() -> void:
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
 	frame.add_child(body)
+	rail_frame.name = "CategoryRailFrame"
+	rail_frame.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 6.0, false))
+	body.add_child(rail_frame)
 	rail.name = "CategoryRail"
-	rail.custom_minimum_size.x = RAIL_WIDTH
+	rail.custom_minimum_size.x = RAIL_WIDTH - 12.0
 	rail.add_theme_constant_override("separation", HudStyle.GAP_LIST_ROW)
-	body.add_child(rail)
+	rail_frame.add_child(rail)
 	rail_rule.name = "RailRule"
 	body.add_child(rail_rule)
 	var group := ButtonGroup.new()
@@ -287,8 +291,8 @@ func open(tab: String = "") -> void:
 	for other: String in TABS:
 		if other != current() and not pages.has(other):
 			build(other)
-	place()
 	show_tab_content()
+	place()
 
 ## The gear's and the menu's way: open on `tab`, or close if it is already open there.
 func toggle(tab: String) -> void:
@@ -305,19 +309,17 @@ func show_category(tab: String) -> void:
 	if tab in TABS:
 		tabs.current_tab = TABS.find(tab)
 
-## The rail and the selector mark the tab in front.
 func mark_category() -> void:
 	var tab: String = current()
-	if rail_buttons.has(tab):
-		rail_buttons[tab].set_pressed_no_signal(true)
-		for button: Button in rail_buttons.values():
-			button.queue_redraw()
+	for key: String in rail_buttons:
+		var button: Button = rail_buttons[key]
+		button.set_pressed_no_signal(key == tab)
+		button.queue_redraw()
 	selector.select(TABS.find(tab))
 
-## The rail where the region given is wide enough, else the selector (FEAT.432). The region, not the window: the rail
-## itself holds the window wider than a narrow region.
 func fit_categories(width: float) -> void:
 	var wide: bool = width >= RAIL_WINDOW
+	rail_frame.visible = wide
 	rail.visible = wide
 	rail_rule.visible = wide
 	selector.visible = not wide
@@ -336,9 +338,10 @@ func place() -> void:
 		area = get_viewport_rect()
 	fit_categories(area.size.x)
 	HudStyle.window_type(self)
-	var width: float = minf(WindowPlace.class_width(SIZE_CLASS, area.size), area.size.x)
+	var most_width: float = float(WindowPlace.CLASSES[SIZE_CLASS]["most"])
+	var width: float = minf(area.size.x, most_width)
 	fit_rows(width)
-	var most: float = area.size.y * float(WindowPlace.CLASSES[SIZE_CLASS]["tall"])
+	var most: float = area.size.y
 	position = area.position.round()
 	var was: Vector2 = size
 	size = Vector2(width, minf(wanted_height(), most)).round()

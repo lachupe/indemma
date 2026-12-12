@@ -127,6 +127,7 @@ var top := CanvasLayer.new()
 var info := InfoBar.new()
 var menu := EdgeMenu.new()
 var sound_strip := SoundStrip.new()
+var menu_back := Panel.new()
 ## Whether the group's column stands under the player's frame (View › Group frames): the one switch for
 ## the whole column, where a frame's own menu hides one member.
 var group_shown: bool = true
@@ -429,6 +430,10 @@ func _ready() -> void:
 	frame.hold_effects(frame_effects)
 	frame_effects.minimum_size_changed.connect(func() -> void: layout())
 	effects.minimum_size_changed.connect(func() -> void: layout())
+	menu_back.name = "MenuBack"
+	menu_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	menu_back.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 0.0, true))
+	menu_layer.add_child(menu_back)
 	menu_layer.add_child(menu)
 	top.add_child(minimap)
 	compass.map = minimap
@@ -971,6 +976,13 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	menu.position = Vector2(game_clock.position.x - EDGE_PAD - corner_buttons.x, clampf(map_corner.position.y - menu.size.y, 0.0, 2.0))
 	sound_strip.size = Vector2(sound_strip.get_combined_minimum_size().x, menu.size.y)
 	sound_strip.position = Vector2(menu.position.x - EDGE_PAD - sound_strip.size.x, menu.position.y)
+	var bar_left_edge: float = sound_strip.position.x if sound_strip.visible else menu.position.x
+	var bar_right_edge: float = game_clock.position.x + game_clock.size.x if game_clock.visible else menu.position.x + menu.size.x
+	var bar_top_edge: float = minf(menu.position.y, game_clock.position.y)
+	var bar_bottom_edge: float = maxf(menu.position.y + menu.size.y, game_clock.position.y + game_clock.size.y)
+	menu_back.position = Vector2(bar_left_edge - 6.0, maxf(bar_top_edge - 1.0, 0.0))
+	menu_back.size = Vector2(maxf(bar_right_edge - bar_left_edge + 12.0, 0.0), bar_bottom_edge - bar_top_edge + 2.0)
+	menu_back.visible = menu.visible or sound_strip.visible or game_clock.visible
 
 	frame.layout_for(hero_portrait(size.y), hero_bars(size.y))
 	frame_bottom = EDGE_PAD + frame.size.y
@@ -1241,9 +1253,10 @@ func full_dialog_region() -> Rect2:
 ## screen's bottom edge (the user, 2026-10-21: "make the setting dialog bigger vertically"; the Graphics tab had grown
 ## to twelve rows), above window_floor(), in the window area (ADR 0235).
 func settings_region() -> Rect2:
-	var area: Rect2 = full_dialog_region()
-	area.size.y = maxf(window_floor() - MARGIN - area.position.y, 0.0)
-	return area
+	var left: float = maxf(EDGE_PAD, window_left() + EDGE_PAD)
+	var top: float = window_top()
+	var bottom: float = screen.y - WindowPlace.bottom_band() - MARGIN
+	return Rect2(left, top, maxf(screen.x - MARGIN - left, 0.0), maxf(bottom - top, 0.0))
 
 ## Takes `panel` in as a page of the one sheet, called `title`, its tab placed by `order`; `open` opens it (its
 ## feature's own open()). The sheet is made with its first page, on the popup layer, and placed by layout().

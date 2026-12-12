@@ -91,6 +91,11 @@ func run() -> void:
 	check(not window.tabs.tabs_visible and window.rail.visible and not window.selector.visible
 		and window.rail.get_child_count() == SettingsWindow.TABS.size(), "a wide window shows the category rail, not tabs")
 	check(window.rail_buttons[SettingsWindow.INTERFACE].button_pressed, "the rail marks the category shown")
+	var pressed_now: Array = []
+	for key: String in window.rail_buttons:
+		if window.rail_buttons[key].button_pressed:
+			pressed_now.append(key)
+	check(pressed_now == [SettingsWindow.INTERFACE], "exactly one rail category is marked at a time: %s" % [pressed_now])
 	await process_frame
 	var interface_rect: Rect2 = window.get_rect()
 	window.rail_buttons[SettingsWindow.COMFORT].pressed.emit()
@@ -100,18 +105,23 @@ func run() -> void:
 		% [window.get_rect(), interface_rect])
 	check(window.current() == SettingsWindow.COMFORT and window.selector.selected == SettingsWindow.TABS.find(SettingsWindow.COMFORT),
 		"a rail button shows its category, and the selector follows")
+	pressed_now.clear()
+	for key: String in window.rail_buttons:
+		if window.rail_buttons[key].button_pressed:
+			pressed_now.append(key)
+	check(pressed_now == [SettingsWindow.COMFORT], "switching category clears the previous rail highlight: %s" % [pressed_now])
 	window.show_category(SettingsWindow.INTERFACE)
 	await process_frame
 	var rect: Rect2 = window.get_rect()
-	var width: float = minf(WindowPlace.class_width(&"workspace", area.size), area.size.x)
+	var width: float = minf(float(WindowPlace.CLASSES[&"workspace"]["most"]), area.size.x)
 	check(rect.position.is_equal_approx(area.position) and is_equal_approx(rect.size.x, width)
-		and rect.size.y <= area.size.y * float(WindowPlace.CLASSES[&"workspace"]["tall"]) + 0.5,
+		and rect.size.y <= area.size.y + 0.5,
 		"and stands in the region it is given, from its top, at the Workspace width: %s" % rect)
 	check(rect.size.y < area.size.y * 0.8, "short pages leave the rest of the region to the game: %s of %s" % [rect.size.y, area.size.y])
 	region_now[0] = Rect2(400, 40, 1400, 900)
 	window.place()
-	check(is_equal_approx(window.size.x, WindowPlace.CLASSES[&"workspace"]["preferred"]),
-		"a wide region does not stretch it past the class's preferred width: %s" % window.size)
+	check(is_equal_approx(window.size.x, WindowPlace.CLASSES[&"workspace"]["most"]),
+		"a wide region does not stretch it past the class's most width: %s" % window.size)
 	region_now[0] = Rect2(400, 40, 600, 300)
 	window.place()
 	await process_frame

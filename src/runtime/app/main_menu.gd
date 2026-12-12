@@ -242,6 +242,7 @@ const LABELS_HEAD: String = "Labels in third person"
 const NEW_CHARACTERS_START_IN: String = "New characters start in"
 const APPEARANCE: String = "Appearance"
 const PALETTE: String = "Palette"
+const ORNAMENTS: String = "Window ornaments"
 
 ## The collector's mode and switches (FEAT.462; the user, 2026-12-02: "the mode should be selectable: Disabled,
 ## Developer, Careful" and "Players should be able to turn it on and off each"): a submenu of the game menu, for every
@@ -307,6 +308,14 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 	entries.add(&"game.palette.reset", interface + "/" + PALETTE, "Reset palette", func() -> void:
 		ports.ui.hud.palette.reset()
 		ports.ui.remember_settings(), 50)
+	entries.add_submenu(interface, ORNAMENTS, -5)
+	for mode_index: int in HudPalette.ORNAMENT_MODES.size():
+		var mode: StringName = HudPalette.ORNAMENT_MODES[mode_index]
+		entries.add_radio(StringName("game.ornaments." + String(mode)), interface + "/" + ORNAMENTS,
+			HudPalette.ORNAMENT_LABELS[mode], func() -> void:
+				ports.ui.hud.palette.set_ornament_mode(mode)
+				ports.ui.remember_settings(),
+			func() -> bool: return ports.ui.hud.palette.ornament_mode == mode, mode_index)
 	# The HUD's panels (Hud.set_panels_shown()): the log, the twelve cells, the figures, the system strip; ticked as
 	# shipped, the one way to hide them all and show them again.
 	entries.add_check(&"view.hud_panels", interface, "HUD panels", func() -> void:

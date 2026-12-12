@@ -44,6 +44,10 @@ static var player_tree: PackedStringArray = [
 	"Settings › Interface › Palette › Imladris",
 	"Settings › Interface › Palette › Gondor",
 	"Settings › Interface › Palette › Reset palette",
+	"Settings › Interface › Window ornaments › Auto (character side)",
+	"Settings › Interface › Window ornaments › Free Peoples",
+	"Settings › Interface › Window ornaments › Dark Side",
+	"Settings › Interface › Window ornaments › Off",
 	"Settings › Interface › HUD panels",
 	"Settings › Interface › Quick actions",
 	"Settings › Interface › Group frames",
@@ -572,8 +576,8 @@ func settings_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	var shown: Rect2 = settings.get_rect()
 	check(shown.position.is_equal_approx(area.position) and shown.size.x <= area.size.x + 0.5 and shown.size.y <= area.size.y + 0.5,
 		"the window stands in the free region, from its top: %s" % shown)
-	check(area.size.y >= app.hud.full_dialog_region().size.y and is_equal_approx(area.end.y, app.hud.window_floor() - Hud.MARGIN),
-		"down over the lower panels to the window area's floor (2026-10-21; ADR 0235: above the action bar): %s" % area)
+	check(area.size.y >= app.hud.full_dialog_region().size.y and is_equal_approx(area.end.y, app.hud.screen.y - WindowPlace.bottom_band() - Hud.MARGIN),
+		"down over the lower panels almost to the screen bottom: %s" % area)
 	check(not app.hud.frame.visible or not settings.get_rect().intersects(app.hud.frame.get_rect()), "never over the player's frame (ADR 0235)")
 	settings.close()
 	await settle(1)
