@@ -542,6 +542,13 @@ class DataReads(unittest.TestCase):
             self.assertEqual(len(step_folders.undeclared_data_reads("c", record)), 3)
 
 
+class FarTilesReach(unittest.TestCase):
+    def test_far_tiles_reaches_no_layout_way_ground_room_or_edge_script(self):
+        reach = manifest.gd_files("bake/steps/far_tiles.gd")
+        bad = sorted(path for path in reach if path.startswith(("bake/layout/", "bake/ways/", "bake/ground/", "bake/rooms/", "bake/edges/")))
+        self.assertEqual(bad, [])
+
+
 class TwinsComeWithTheirJson(unittest.TestCase):
     def test_a_twinned_file_in_a_steps_writes_has_its_twin_in_the_same_writes(self):
         from bake.shared import godot_variant
