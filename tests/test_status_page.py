@@ -54,6 +54,17 @@ class Page(unittest.TestCase):
         self.assertIn("whole backlog", whole)
         self.assertEqual(whole.split("</details>", 1)[0].count("item "), 5)
 
+    def test_tickets_nobody_works_on_are_counted_apart_from_set_aside_ones_and_listed_by_priority(self):
+        rows = [("FIX.1", "open", "P2"), ("FIX.2", "open", "P0"), ("FIX.3", "parked", "P1"), ("FIX.4", "needs-verification", "P1")]
+        records = [{"id": i, "kind": "fix", "status": st, "priority": pr, "title": f"{i} — t"} for i, st, pr in rows]
+        text = status_page.page({**board(), "records": records}, NOW)
+        table = text[text.index("<tbody>"):text.index("</tbody>")]
+        self.assertRegex(table, r'fixes</th><td class="number">2</td><td class="number"[^>]*>2</td>')
+        listed = text[text.index("Open, nobody working on them"):]
+        self.assertIn("fixes: 2 not started (P0 1, P2 1)", listed)
+        self.assertLess(listed.index("FIX.2"), listed.index("FIX.1"))
+        self.assertNotIn("FIX.3", listed.split("</details>", 1)[0])
+
     def test_words_from_an_event_are_shown_as_text_never_as_markup(self):
         said = "<script>alert(1)</script>"
         machines = [{"machine": "one", "at": "2026-12-09T11:59:00Z", "sessions": [{"id": "s1", "name": said}]}]
