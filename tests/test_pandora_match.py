@@ -31,6 +31,23 @@ class PandoraMatch(unittest.TestCase):
         self.assertEqual(runs[0].pd, runs[1].pd)
         self.assertEqual(runs[0].conf, runs[1].conf)
 
+    def test_mask_follows_exits_past_area_labels_and_stops_at_anchor_source(self):
+        rooms = {
+            1: dict(name="Courtyard", desc="", area="Keep", terrain="CITY", exs={"e": [2]}),
+            2: dict(name="Gatehouse", desc="", area="Keep", terrain="INDOORS", exs={"w": [1], "d": [3]}),
+            3: dict(name="Cellar", desc="", area="Keep", terrain="INDOORS", exs={"u": [2], "e": [4]},
+                    xf={"e": {"DOOR"}}),
+            4: dict(name="Passage", desc="", area="Caves", terrain="CAVERN", exs={"w": [3], "u": [5]},
+                    xf={"u": {"CLIMB"}}),
+            5: dict(name="Gallery", desc="", area="", terrain="CAVERN", exs={"d": [4]}),
+        }
+        config = {"anchors": [{"from": 2, "exit": "d", "room": 3}]}
+        areas = pandora_match.Areas(rooms, pandora_match.Side(rooms), {})
+
+        mask, _ = areas.mask(config)
+
+        self.assertEqual(set(mask), {3, 4, 5})
+
     def test_wilson(self):
         self.assertGreater(pandora_match.wilson(4000, 4000), 0.998)
         self.assertLess(pandora_match.wilson(99, 100), 0.99)

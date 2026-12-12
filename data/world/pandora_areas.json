@@ -312,11 +312,11 @@
    "name": "creaking-stream",
    "title": "The stream under the Creaking Bridge in the Misty Mountains: the river, three rooms of stream, the gap, the landing and the old hut",
    "draft": false,
-   "note": "A dry run (docs/terrain-pandora-plan.md, 2.8 and 2.9), one of the client's spaces inside misty-block's mask. Seven rooms MMapper files under no area and draws 8 cells north of the bridge they are entered from; the client's rules make them the space patch:mume:15250635, a miniature. MMapper draws Gap in the Mountain two cells west of the Mountain Stream it opens onto, so the game draws that exit as a line, both ways. Pandora draws the two side by side and the hut half a cell wide between the landing and the stream. No room is cut under a cell (place.cells, the user's rule of 2026-10-02): the hut gets its cell, the landing and the gap stand a cell further west for it, and the gap and the stream south of the hut, a cell apart again as on MMapper's sheet, are each made half a cell longer to meet (place.stretch any). Stood so, every room is on the cell the client gives it today; what Pandora adds is the exit walked. Open air (WATER, a HILLS room, the hut): no cave floor is said. The rooms stay in their space: where Pandora draws the stream, two storeys under the bridge, the land's cells are taken by the rooms over it (Pebbled Path, On a Steep Slope, Bottom of a Cliff), so the surface rule cannot have them.",
+   "note": "A dry run (docs/terrain-pandora-plan.md, 2.8 and 2.9), one of the client's spaces inside misty-block's mask. MMapper files all seven rooms under the Misty Mountains and draws them 8 cells north of the bridge they are entered from. The client's rules make them the space patch:mume:15250635, a miniature. MMapper draws Gap in the Mountain two cells west of the Mountain Stream it opens onto, so the game draws that exit as a line, both ways. Pandora draws the two side by side and the hut half a cell wide between the landing and the stream. No room is cut under a cell (place.cells, the user's rule of 2026-10-02): the hut gets its cell, the landing and the gap stand a cell further west for it, and the gap and the stream south of the hut, a cell apart again as on MMapper's sheet, are each made half a cell longer to meet (place.stretch any). Stood so, every room is on the cell the client gives it today; what Pandora adds is the exit walked. Open air (WATER, a HILLS room, the hut): no cave floor is said. The rooms stay in their space: where Pandora draws the stream, two storeys under the bridge, the land's cells are taken by the rooms over it (Pebbled Path, On a Steep Slope, Bottom of a Cliff), so the surface rule cannot have them.",
    "kind": "local_space",
    "step": 2.3,
    "edges": {
-    "all": "One way in: A Creaking Bridge, down to the Mountain River (C1). The rooms are those MMapper files under no area that the river leads to; the bridge is the anchor's `from` room and is never entered."
+    "all": "Enter from A Creaking Bridge by taking the down exit to the Mountain River (C1). Follow the connected rooms from the river. The bridge is the anchor's `from` room and the only connection to the rest of the map."
    },
    "anchors": [
     {"id": "C1", "from": "mume:15250635", "exit": "d", "room": "mume:7370051", "pd_from": 12352, "pd": 12355, "note": "A Creaking Bridge, down to the Mountain River"}
@@ -327,7 +327,7 @@
    "entries": [
     {"room": "mume:15250635", "exit": "d", "note": "A Creaking Bridge (the Misty Mountains)"}
    ],
-   "stop": {"areas": [""], "max_rooms": 12},
+   "stop": {"max_rooms": 12},
    "rooms": [],
    "place": {"space": "space:mountain-stream", "anchor": "C1", "name": "Mountain Stream", "pieces": "beside", "region": "misty_mountains", "lines": "none", "cells": "whole", "stretch": "any"}
   },
