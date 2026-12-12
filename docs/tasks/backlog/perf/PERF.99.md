@@ -71,3 +71,12 @@ action facts. Same walk: 0.7 ms a step for the doors. Rule check in offline_door
 `changed`. Not done: side_draw.kits cold cost (kit "look" meshes built on the main thread, about 120 ms the first
 time over the map's 33 look pieces; files load through KitLoad); a 7.5 s frame entering the Dwarven Halls
 (room.build 4955 ms) in the same log, which is a ticket of its own.
+
+## Slice 3 (2026-12-12): kit walls built from code no longer made by the tile that first needs them
+
+side_draw.kits (86 ms in the user's frame 145): a tile's kit walls made their meshes the first time a tile used them, on the
+main thread. Headless on the test machine, 40 kit tiles cold: 289 ms, warm 35 ms. The 33 meshes built from code (a wall
+look's pieces, 129 ms all told) are made by SideKitDraw.build_looks() a few a frame inside the frame budget
+(side_draw.looks) from the moment SideDraw takes the table, kept on the table (built_meshes()); they need MaterialLibrary,
+which is main-thread only, so not on the loader. Kit files still come through KitLoad off the main thread. Filed beside
+this: PERF.100 (Dwarven Halls, room.build in one frame).

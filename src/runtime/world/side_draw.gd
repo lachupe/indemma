@@ -151,7 +151,7 @@ var _jobs := JobQueue.new()
 var _asked: Dictionary[Vector4i, bool] = {}
 ## The built tiles asked again (rebuild_tiles()): their node stays until the worker's new one is taken up.
 var _rebuild: Dictionary[Vector4i, bool] = {}
-var _kits := SideKitDraw.new()   # the kit walls' meshes and materials, made once per drawer
+var _kits := SideKitDraw.new()
 var _shell := CaveShellDraw.new()   # FEAT.212 POC: the bake's cave shells
 ## The Trees row the tiles were built for and the kit's trees swapped in (NatureKit.trial_looks(), read again only when
 ## the row changes, as MapFiller does for the forest band).
@@ -216,6 +216,9 @@ func _process(_delta: float) -> void:
 			follow_body(window.current)
 			follow_inside(window.inside_room())
 			FrameBudget.end(&"side_draw.follow")
+			FrameBudget.begin(&"side_draw.looks")
+			_kits.build_looks(pieces, Time.get_ticks_usec() + FrameBudget.left_now(&"side_draw.looks"))
+			FrameBudget.end(&"side_draw.looks")
 			build_near(Vector2(here.x + _origin.x * Grid.SIZE, -here.z + _origin.y * Grid.SIZE), TILES_PER_FRAME)
 			FrameBudget.begin(&"side_draw.fade")
 			var fade: WallFade = window.wall_fade
@@ -307,6 +310,7 @@ func take_pieces(wanted: SidePieces) -> void:
 		return
 	clear()
 	pieces = wanted
+	_kits.use(wanted)
 	_by_frame.clear()
 
 ## Where the map's discovery changed since the tiles were built, builds again only tiles touching rooms whose drawn state may have changed.

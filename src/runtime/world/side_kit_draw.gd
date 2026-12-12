@@ -18,6 +18,9 @@ extends RefCounted
 const FADE_REACH: float = 48.0
 const EDGE_PREFIX: String = "Kit_"
 
+const BUILT_META: StringName = &"side_kit_built_meshes"
+var _built: Dictionary = {}
+var _looks_done: bool = false
 var _meshes: Dictionary[String, Mesh] = {}
 var _materials: Dictionary[String, ShaderMaterial] = {}
 ## The room the body stands in, as SideDraw last gave it (follow_inside()): a building model's kit walls show while it is one of the building's.
@@ -29,11 +32,32 @@ var here: String = ""
 static func is_kit(mesh_name: String) -> bool:
 	return mesh_name.begins_with("kit:")
 
-## The mesh of kit module `mesh_name` by its table row `facts`, or null where its file is not installed.
-func mesh_of(mesh_name: String, facts: Dictionary) -> Mesh:
-	return ModelMeshes.keep(_meshes, mesh_name, _make_mesh.bind(mesh_name, facts))
+func use(pieces: SidePieces) -> void:
+	_built = built_meshes(pieces) if pieces != null else {}
+	_looks_done = false
 
-func _make_mesh(mesh_name: String, facts: Dictionary) -> Mesh:
+func mesh_of(mesh_name: String, facts: Dictionary) -> Mesh:
+	if facts.has("look"):
+		return ModelMeshes.keep(_built, mesh_name, make_mesh.bind(mesh_name, facts))
+	return ModelMeshes.keep(_meshes, mesh_name, make_mesh.bind(mesh_name, facts))
+
+static func built_meshes(pieces: SidePieces) -> Dictionary:
+	if not pieces.has_meta(BUILT_META):
+		pieces.set_meta(BUILT_META, {})
+	return pieces.get_meta(BUILT_META)
+
+func build_looks(pieces: SidePieces, until: int) -> void:
+	if pieces == null or _looks_done:
+		return
+	for mesh_name: String in pieces.kit_meshes:
+		if Time.get_ticks_usec() >= until:
+			return
+		var facts: Dictionary = pieces.kit_meshes[mesh_name]
+		if facts.has("look") and not _built.has(mesh_name):
+			ModelMeshes.keep(_built, mesh_name, make_mesh.bind(mesh_name, facts))
+	_looks_done = true
+
+static func make_mesh(mesh_name: String, facts: Dictionary) -> Mesh:
 	var base_name: String = mesh_name.trim_suffix(":m")
 	var base: Mesh
 	if bool(facts.get("box", false)) and facts.has("look"):
