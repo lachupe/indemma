@@ -109,7 +109,7 @@ session through the same path as the form below, and "sent" shows beside it. No 
 at its next turn, when its hooks run `tools/status.py beat`, which prints its unread messages.
 
 Sending: the form takes To (a session's name, a role, a machine or `all`; the list suggests the known ones), an optional
-topic and about, and the text. Reply on an entry answers in its thread (the receiver is its author); Answer on a
+topic and about, and the text. Every entry on the served page carries its own reply field; a question waiting on you also has one button per option and **You decide**, each sending the answer at once (the Answer button still opens the long form). Reply on an entry answers in its thread (the receiver is its author); Answer on a
 question addressed to you closes it. The page writes these through `tools/status_messages.py` (post, respond, ack), the
 functions `say`, `answer`, `reply` and `ack` use, with you as the author (`actor: user`), and the receiver reads them
 with `tools/status.py inbox`. A click on the Acceptance tab is an event (`answered`, `delegated`, `talk`, `verdict`)

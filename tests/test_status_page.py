@@ -65,6 +65,21 @@ class Page(unittest.TestCase):
         self.assertLess(listed.index("FIX.2"), listed.index("FIX.1"))
         self.assertNotIn("FIX.3", listed.split("</details>", 1)[0])
 
+    def test_a_question_to_the_user_shows_its_options_a_you_decide_button_and_an_answer_field_on_the_served_page(self):
+        ask = {"kind": "message", "machine": "one", "at": "2026-12-09T11:00:00Z", "id": "q9", "type": "question", "to": "user",
+               "session": "s-caves", "name": "Caves", "text": "Ship?", "options": ["Yes", "No"]}
+        reply = {"kind": "message", "machine": "one", "at": "2026-12-09T11:10:00Z", "id": "m9", "to": "user", "session": "s-caves",
+                 "name": "Caves", "text": "fyi"}
+        text = status_page.page({**board(), "events": [ask, reply]}, NOW, token="t")
+        form = text[text.index('<form class="inline" data-parent="q9"'):]
+        form = form[:form.index("</form>")]
+        for choice in ("Yes", "No", "You decide"):
+            self.assertIn(f'data-pick="{choice}"', form)
+        self.assertIn('data-kind="answer"', form)
+        self.assertIn('<input name="text"', form)
+        self.assertIn('<form class="inline" data-parent="m9" data-kind="reply"', text)
+        self.assertNotIn('class="inline"', status_page.page({**board(), "events": [ask]}, NOW))
+
     def test_words_from_an_event_are_shown_as_text_never_as_markup(self):
         said = "<script>alert(1)</script>"
         machines = [{"machine": "one", "at": "2026-12-09T11:59:00Z", "sessions": [{"id": "s1", "name": said}]}]

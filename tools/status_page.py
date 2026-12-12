@@ -133,6 +133,9 @@ summary { overflow-wrap: anywhere; }
 .entry-text { margin-top: .26rem; white-space: pre-wrap; overflow-wrap: anywhere; }
 .responses { margin: .45rem 0 0 .25rem; padding-left: .55rem; border-left: 1px solid var(--line); }
 .responses > .entry + .entry { margin-top: .35rem; }
+.inline { margin-top: .4rem; }
+.inline .row { display: flex; flex-wrap: wrap; gap: .3rem; align-items: center; margin-top: .2rem; }
+.inline input { flex: 1 1 12rem; min-width: 0; }
 .options { margin: .3rem 0 0; padding-left: 1.5rem; overflow-wrap: anywhere; }
 .options b { color: var(--urgent); font-size: .78rem; }
 .history { margin-top: .55rem; }
@@ -249,9 +252,22 @@ const post = (body) => fetch("/say", { method: "POST", headers: { "Content-Type"
   body: JSON.stringify({ token: token(), ...body }) });
 const sendForm = () => document.getElementById("send");
 const plain = (form) => { form.parent.value = ""; form.kind.value = ""; form.to.disabled = false; form.querySelector(".replying").hidden = true; };
+const answer = async (form, text, button) => {
+  button.disabled = true;
+  const sent = await post({ parent: form.dataset.parent, kind: form.dataset.kind, text }).finally(() => { button.disabled = false; });
+  const said = form.querySelector(".said");
+  said.textContent = await sent.text();
+  if (sent.ok) setTimeout(again, 600);
+};
 document.addEventListener("submit", async (ev) => {
   const form = ev.target;
   if (form.matches("[data-keep-tab]")) { form.action = "/" + location.hash; keep(); return; }
+  if (form.matches("form.inline")) {
+    ev.preventDefault();
+    if (!form.text.value.trim()) return;
+    answer(form, form.text.value, form.querySelector("[type=submit]"));
+    return;
+  }
   if (!form.matches("#send, form.quick")) return;
   ev.preventDefault();
   const button = form.querySelector("[type=submit]");
@@ -267,6 +283,8 @@ document.addEventListener("submit", async (ev) => {
 document.addEventListener("click", async (ev) => {
   const link = ev.target.closest("a[data-keep-tab]");
   if (link) { link.href = link.href.split("#")[0] + location.hash; keep(); return; }
+  const pick = ev.target.closest("[data-pick]");
+  if (pick) { answer(pick.closest("form.inline"), pick.dataset.pick, pick); return; }
   const form = sendForm();
   const respond = ev.target.closest("[data-respond]");
   if (respond && form) {
@@ -563,6 +581,19 @@ def sender(entry: dict, tags: dict[str, str]) -> str:
     return f'{tag(tags.get(entry.get("machine", ""), ""))}{e(status_messages.sender_of(entry))}'
 
 
+def answer_box(entry: dict, asked: bool) -> str:
+    parent, verb = e(entry["id"]), "answer" if asked else "reply"
+    picks = ""
+    if asked:
+        wanted = [*entry.get("options", []), "You decide"]
+        picks = "".join(f'<button type="button" data-pick="{e(choice)}" data-parent="{parent}" data-kind="answer">{e(choice)}</button>'
+                        for choice in dict.fromkeys(wanted))
+    return (f'<form class="inline" data-parent="{parent}" data-kind="{verb}" autocomplete="off"><div class="row">{picks}</div>'
+            f'<div class="row"><input name="text" maxlength="{MAX_TEXT}" placeholder="{"Your answer" if asked else "Reply"}" '
+            f'aria-label="{"Answer" if asked else "Reply"} to {parent}"><button type="submit">{"Submit" if asked else "Reply"}</button>'
+            '<span class="said dim" aria-live="polite"></span></div></form>')
+
+
 def entry_card(entry: dict, now: datetime.datetime, unread: frozenset = frozenset(), live: bool = False,
                tags: dict[str, str] | None = None, scope: str = "") -> str:
     tags = tags or {}
@@ -592,6 +623,8 @@ def entry_card(entry: dict, now: datetime.datetime, unread: frozenset = frozense
             recommended = ' <b>Recommended</b>' if at == 0 else ""
             out.append(f'<li>{e(choice)}{recommended}</li>')
         out.append("</ol>")
+    if live and entry.get("id") and kind != "response":
+        out.append(answer_box(entry, kind == "question" and "answer" not in entry and status_messages.waits_on_user(entry)))
     if entry["responses"]:
         out.append('<div class="responses">' + "".join(entry_card(reply, now, unread, live, tags, scope) for reply in entry["responses"]) + "</div>")
     out.append("</article>")
