@@ -1,21 +1,25 @@
 import json
 import os
 import re
+import sys
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, 'tools'))
+import props_fields  # noqa: E402
+
 FIRE_WORDS = re.compile(r'fire|flame|blaze|ember')
 
 
-def parts(node, found):
+def procedural_parts(node, found):
     if isinstance(node, dict):
         if 'procedural' in node:
             found.append(node)
         for value in node.values():
-            parts(value, found)
+            procedural_parts(value, found)
     elif isinstance(node, list):
         for value in node:
-            parts(value, found)
+            procedural_parts(value, found)
     return found
 
 
@@ -25,18 +29,21 @@ class UnlitTest(unittest.TestCase):
         with open(os.path.join(ROOT, 'data', 'props', 'rules.json')) as handle:
             cls.rules = json.load(handle)
 
-    def test_a_fire_part_stays_out_of_a_broken_or_cold_prop(self):
-        fires = [p for p in parts(self.rules['kinds'], []) if FIRE_WORDS.search(p['procedural'])]
+    def test_every_fire_part_is_flagged_fire(self):
+        fires = [p for p in procedural_parts(self.rules['kinds'], []) if FIRE_WORDS.search(p['procedural'])]
         self.assertTrue(fires)
         for part in fires:
-            states = part.get('unless_state', [])
-            for state in ('broken', 'ruined'):
-                self.assertIn(state, states, part['procedural'])
+            self.assertTrue(part.get('fire'), part['procedural'])
 
-    def test_unless_state_names_only_states_of_the_bake(self):
-        known = {'whole', 'worn', 'ruined', 'broken'}
-        for part in parts(self.rules['kinds'], []):
-            self.assertTrue(set(part.get('unless_state', [])) <= known, part)
+    def test_only_fire_parts_carry_the_flag(self):
+        for part in procedural_parts(self.rules['kinds'], []):
+            if part.get('fire'):
+                self.assertRegex(part['procedural'], FIRE_WORDS)
+
+    def test_unlit_states_are_states_of_the_bake(self):
+        states = self.rules['unlit_states']
+        self.assertTrue(states)
+        self.assertTrue(set(states) <= set(props_fields.STATES), states)
 
 
 if __name__ == '__main__':

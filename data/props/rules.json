@@ -45,6 +45,7 @@
 		"2026-09-29, the map-variety plan's package 1 (docs/map-variety-plan.md): rubble, stumps, hedges, reeds, bracken and heather, skulls, crystals and tools from the prose; the shops dressed for their trade by name, with a sign carrying the trade's emblem; barracks, training yards, temples, libraries and the guilds given more of their furniture.",
 		"A kind's scatter_max caps how many pieces a reading's amount (few, many, covers; FEAT.126) stands it as; a kind without one stays one piece (src/world/prop_amounts.gd)."
 	],
+	"unlit_states": ["broken", "ruined"],
 	"limits": {
 		"max_props": 6,
 		"max_same": 2
@@ -1548,7 +1549,7 @@
 				},
 				{
 					"procedural": "hearth_fire",
-					"unless_state": ["broken", "ruined"],
+					"fire": true,
 					"scale": 0.5,
 					"dy": 0.156,
 					"dz": -0.125
@@ -1565,7 +1566,7 @@
 						},
 						{
 							"procedural": "hearth_fire",
-							"unless_state": ["broken", "ruined"],
+							"fire": true,
 							"scale": 0.5,
 							"dy": 0.05
 						}
@@ -1580,7 +1581,7 @@
 						},
 						{
 							"procedural": "hearth_fire",
-							"unless_state": ["broken", "ruined"],
+							"fire": true,
 							"scale": 0.7,
 							"dy": 0.25
 						}
@@ -2622,7 +2623,7 @@
 			"pieces": [
 				{
 					"procedural": "cauldron_fire",
-					"unless_state": ["broken", "ruined"]
+					"fire": true
 				},
 				{
 					"town": "cauldron",

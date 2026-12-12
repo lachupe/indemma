@@ -10465,6 +10465,26 @@
    "drawn_check": "tests/shader_compile_smoke.gd (every shader compiles under forward_plus, mobile and gl_compatibility; tests/test_shader_colour_space.py forbids hand-written sRGB curves outside colour_space.gdshaderinc)",
    "ticket": "FIX.1110",
    "state": "settled"
+  },
+  {
+   "id": "prop.lit",
+   "sees": "whether a prop's fire burns: a prop whose baked state is broken or ruined draws no fire part (the procedural hearth and cauldron fires, a kit piece's flame)",
+   "stage": "4 game (GDScript)",
+   "owner": "src/runtime/rooms/prop_looks.gd:unlit",
+   "record": "data/props/rules.json unlit_states (the states of the bake that put a fire out) and `fire` on a procedural part; the item's baked `state` reaches MapProps.place() through PropLooks.tagged_slot()",
+   "readers": [
+    "src/runtime/rooms/map_props.gd:place",
+    "src/runtime/rooms/map_props.gd:kit_piece"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_props_unlit.py",
+    "tests/prop_variants_smoke.gd"
+   ],
+   "drawn_check": "tests/props_unlit_drawn_smoke.gd (a whole hearth and cauldron draw their fire part, a broken or ruined one none; a torch's kit flame likewise)",
+   "ticket": "FIX.797 step 6",
+   "state": "open"
   }
  ],
  "mirror_phrases": {
