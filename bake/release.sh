@@ -168,7 +168,7 @@ land_run() {
 
 bake_command() {
   local tag="$1" tier="$2"; shift 2
-  mapfile -t command < <(python3 bake/recipe.py command "$tier" "--map=$map" "--settle=$(in_of "$tag" settle_input.json)" \
+  mapfile -t command < <(python3 -m bake.recipe command "$tier" "--map=$map" "--settle=$(in_of "$tag" settle_input.json)" \
     "--census=$(in_of "$tag" census_storyoff.json)" "--edges=$(in_of "$tag" edges.json.gz)" "--people=$(in_of "$tag" people.json)" "--arda=$arda" \
     "--front-stairs=$(in_of "$tag" front_stairs.json)" "--readings=$(in_of "$tag" reading_facts.json)" \
     "--pandora-match=$(in_of "$tag" pandora_match.json)" "--facts=$(in_of "$tag" terrain_facts.json)" "--relief=$(in_of "$tag" relief.json)" "$@")
@@ -185,12 +185,12 @@ else skip 1 "found pass 1" "$( (( trial )) && echo "a trial --out" || echo "--no
 while IFS=$'\t' read -r tag title line; do
   eval "words=($line)"
   step "$tag" "$title" "${words[@]}"
-done < <(python3 bake/recipe.py stamps "--map=$map" "--work=$work")
+done < <(python3 -m bake.recipe stamps "--map=$map" "--work=$work")
 while IFS=$'\t' read -r tag title line; do
   eval "words=($line)"
   case "$tag" in 2|2p|3l|3|3r) words+=(--no-ingest) ;; esac
   step "$tag" "$title" "${words[@]}"
-done < <(python3 bake/recipe.py inputs "--map=$map" "--work=$work")
+done < <(python3 -m bake.recipe inputs "--map=$map" "--work=$work")
 bake_command 5 release-land "--out=$(out_of 5)" "--keep=$(out_of 5 keep)"
 step 5 "land bake (stage 1, no ledges)" env "MUME_BAKE_RUNS=$(out_of 5 runs)" "${command[@]}"
 step 6e "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.edge_land.transform_edge_land "--map=$map" "--land=$(in_of 6e)" --stage=land "--out=$(out_of 6e edges_land.json.gz)"

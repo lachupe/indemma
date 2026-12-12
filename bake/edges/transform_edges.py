@@ -33,6 +33,7 @@ from bake.room_rules.room_facts.people import People
 from bake.shared.gzip_io import gzip_writer
 
 NAME = "edges"
+FILE = "edges.json.gz"
 REACH = transform.WHOLE_MAP
 SKIPPABLE = True
 LAYOUT, LAYOUT_SPACE, META = "layout_room", "layout_space", "meta"
@@ -177,7 +178,7 @@ def main(argv=None):
     from bake.shared.store import Store, store_path
     if argv is None and os.environ.get("PYTHONHASHSEED") != "0":
         os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, PYTHONHASHSEED="0"))
-    parser = transform.arguments("The edge table (every side of every room one edge) on the piece store: edges.json.gz.", None)
+    parser = transform.arguments("The edge table (every side of every room one edge) on the piece store: " + FILE + ".", None)
     parser.add_argument("--report", default=None, help="the step's report: edges by kind, the unplaced exits")
     a = parser.parse_args(argv)
     RUN.update(map=a.map or paths.map_path(), report=a.report)

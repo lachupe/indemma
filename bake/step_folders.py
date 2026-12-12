@@ -43,7 +43,7 @@ import sys
 import time
 
 from bake import recipe
-from bake.shared import manifest, paths
+from bake.shared import common, manifest, paths
 
 STORE = "store"
 DATA = "data"
@@ -1000,10 +1000,10 @@ def _out_size(work, tag):
 @contextlib.contextmanager
 def bake_lock():
     """The shared bake lock release.sh takes (BAKE_LOCK, else <storage>/bake.lock), non-blocking: raises Broke when another bake holds it."""
-    if os.environ.get("BAKE_LOCK_HELD") == "1":
+    if common.env("BAKE_LOCK_HELD") == "1":
         yield
         return
-    lock_path = os.environ.get("BAKE_LOCK") or os.path.join(paths.storage(), "bake.lock")
+    lock_path = common.env("BAKE_LOCK") or os.path.join(paths.storage(), "bake.lock")
     parent = os.path.dirname(os.path.abspath(lock_path))
     if parent:
         os.makedirs(parent, exist_ok=True)
@@ -1016,7 +1016,7 @@ def bake_lock():
             fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
             raise Broke("bake lock %s is held by another bake" % lock_path)
-        previous = os.environ.get("BAKE_LOCK_HELD")
+        previous = common.env("BAKE_LOCK_HELD")
         os.environ["BAKE_LOCK_HELD"] = "1"
         try:
             yield

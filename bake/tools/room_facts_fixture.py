@@ -76,7 +76,7 @@ def edge_table(given):
 
 
 def write_edges(given, folder):
-    out = os.path.join(folder, os.path.basename(transform_edges.OUT))
+    out = os.path.join(folder, transform_edges.FILE)
     transform_edges.write(edge_pieces.text(edge_table(given)), out)
     return out
 
@@ -100,7 +100,7 @@ def write_ways(given, emit, folder, land=None):
     from bake.shared.store import Store
     from bake.ways import gate_pieces, land_ways, wall_pieces, way_export
     quiet = lambda _m: None
-    edges_file = os.path.join(folder, os.path.basename(transform_edges.OUT))
+    edges_file = os.path.join(folder, transform_edges.FILE)
     scratch = tempfile.mkdtemp(prefix="fixture-ways-", dir=paths.scratch())
     try:
         store = Store(os.path.join(scratch, "pieces.sqlite"))

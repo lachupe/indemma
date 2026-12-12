@@ -13,11 +13,11 @@ Tiers of command():
   quick          tools/height_quick_world.sh: the release's settings with --surface quick
 
 From a shell, one argument per line (read with `mapfile -t`), and the input steps one shell-quoted command per line:
-  python3 bake/recipe.py command TIER --map MAP --out OUT [--arda A] [--settle S] [--census C] [--readings R]
+  python3 -m bake.recipe command TIER --map MAP --out OUT [--arda A] [--settle S] [--census C] [--readings R]
                                [--label NAME] [--snapshot-run RUN] [--from-stage S]
                                [--workers N] [--dump FILE]
-  python3 bake/recipe.py stamps --map MAP --work DIR       (TAG<tab>TITLE<tab>COMMAND: steps 1m, 1t, 1r, the knowledge layer's map-bound files)
-  python3 bake/recipe.py inputs --map MAP --work DIR       (TAG<tab>TITLE<tab>COMMAND; steps 2, 2p, 3 write DIR/<tag>/out/; the people file is people_file(); all steps on the piece store, ADR 0256)
+  python3 -m bake.recipe stamps --map MAP --work DIR       (TAG<tab>TITLE<tab>COMMAND: steps 1m, 1t, 1r, the knowledge layer's map-bound files)
+  python3 -m bake.recipe inputs --map MAP --work DIR       (TAG<tab>TITLE<tab>COMMAND; steps 2, 2p, 3 write DIR/<tag>/out/; the people file is people_file(); all steps on the piece store, ADR 0256)
 
 RELEASE_STEPS is the release's steps by their log tag (step<TAG>.log), in the order release.sh runs them, each with the code its command
 runs: Python entry modules (their import graph, bake/shared/manifest.py code_and_kernels()), Godot scripts (their reach, manifest gd_files()),
@@ -31,14 +31,13 @@ import shlex
 import sys
 from typing import NamedTuple
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-if ROOT not in sys.path:
-    sys.path.insert(0, ROOT)
-from bake.layout import baked_layout  # noqa: E402
-from bake.room_tiles import kinds as room_tiles_kinds  # noqa: E402
-from bake.shared import code_ran  # noqa: E402
-from bake.shared.manifest import WAYS_RECORDS  # noqa: E402
-from bake.ways import gate_pieces, seat_pieces, shell_pieces, wall_pieces, way_pieces  # noqa: E402
+from bake.inputs import hand_receipts
+from bake.layout import baked_layout
+from bake.room_tiles import kinds as room_tiles_kinds
+from bake.shared import code_ran, hand_layer_files
+from bake.shared.common import PROJECT
+from bake.shared.manifest import WAYS_RECORDS
+from bake.ways import gate_pieces, seat_pieces, shell_pieces, wall_pieces, way_pieces
 
 PYTHON = "python3"
 WORLD_BAKE = "tools/world_bake.py"
@@ -75,7 +74,8 @@ FOUND_WRITES = "writes the found layer under data/, which has one writer"
 MAP_STAMPS = (("1m", "pandora_match.json"), ("1t", "terrain_facts.json"), ("1r", "relief.json"))
 BAKE_READS = MAP_STAMPS + (("2", "reading_facts.json"), ("2p", "people.json"), ("3", "edges.json.gz"), ("3l", "front_stairs.json"), ("4", "settle_input.json"),
               ("4", "census_storyoff.json"))
-LAND_FILES = ("classes.bin", "corridors.bin", "cuts.bin", "edges.json.gz", "edges.var", "faces.bin", "far_rivers.bin", "ground.bin", "hand_receipts.json",
+FACTS_HAND = os.path.relpath(hand_layer_files.path_of("facts"), PROJECT)
+LAND_FILES = ("classes.bin", "corridors.bin", "cuts.bin", "edges.json.gz", "edges.var", "faces.bin", "far_rivers.bin", "ground.bin", hand_receipts.FILE,
         "height.bin", "height_fine.bin", "heights.json", "heights.var", "land_cells.bin", "landform_groups.json", "manifest.json", "masses.json",
         "massifs.json", "massifs.var", "mouth_seats.json", "mouth_seats.var", "paint_classes.bin", "planes_faces.json", "play_zones.json",
         "play_zones.var", "rock.bin", "room_floors.json", "room_floors.var", "room_land.json.gz", "sea_mask.bin", "sea_mask.json", "sea_mask.var",
@@ -133,7 +133,7 @@ RELEASE_STEPS = {
     "1m": Code(python=("bake.inputs.pandora_match",), entry="bake.inputs.pandora_match", sources=True,
                writes=("pandora_match.json",)),
     "1t": Code(python=("bake.facts.terrain_facts",), godot=("tools/terrain_facts.gd",), files=(GODOT_RUN,), entry="bake.facts.terrain_facts",
-               sources=True, data=("data/world/terrain_facts_hand.json",),
+               sources=True, data=(FACTS_HAND,),
                reads=(("1m", "pandora_match.json"),), writes=("terrain_facts.json",)),
     "1r": Code(python=("relief_read",), entry="relief_read", sources=True,
                reads=(("1m", "pandora_match.json"),), writes=("relief.json",)),
@@ -193,7 +193,7 @@ RELEASE_STEPS = {
                ("store", "baked_space")),
         writes=("ground_owners.json.gz",),
     ),
-    "8i": Code(sources=True, data=("data/vocab/", "data/world/map_lineage.json", "data/world/terrain_facts_hand.json"), rows=("land_inputs",), entry="bake.land_inputs.land_inputs",
+    "8i": Code(sources=True, data=("data/vocab/", "data/world/map_lineage.json", FACTS_HAND), rows=("land_inputs",), entry="bake.land_inputs.land_inputs",
                reads=GROUND_READS + tuple(("store", kind) for kind in LAYOUT_KINDS),
                writes=("land_inputs.bin",) + tuple(("store", "land_inputs." + part) for part in TILE_PARTS)),
     "8x": Code(data=("data/vocab/", "data/world/map_lineage.json"), python=("bake.layout.transform_layout",), entry="bake.layout.transform_layout",

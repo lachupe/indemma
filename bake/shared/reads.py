@@ -21,7 +21,7 @@ import os
 import sys
 import tempfile
 
-from bake.shared import paths
+from bake.shared import common, paths
 
 CODE_SPOOL_SUFFIX = ".code-ran"
 IGNORED_SUFFIXES = (".py", ".pyc", ".pyi", ".so", CODE_SPOOL_SUFFIX)
@@ -365,7 +365,7 @@ def step_names():
     """{a bake step's folder: STEP} while the process runs as a step (BAKE_STEP_SCRATCH, its tmp/), else {}: a kept fingerprint names the
     step's in/ and out/ as STEP/in and STEP/out, and a later step that reads it back checks them in its own folder, never in the step's
     that made it."""
-    scratch = os.environ.get("BAKE_STEP_SCRATCH")
+    scratch = common.env("BAKE_STEP_SCRATCH")
     if not scratch:
         return {}
     return {os.path.dirname(os.path.abspath(scratch)): STEP, os.path.dirname(os.path.realpath(scratch)): STEP}
