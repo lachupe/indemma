@@ -296,6 +296,7 @@ static func lay_out(layout: MapLayout, record: Dictionary) -> void:
 		if hand["frame"] != str(record["id"]):
 			RoomPositions.note_stale(layout, room, hand, RoomPositions.frame_reason(layout, str(hand["frame"])), cells[room], record["id"])
 			continue
+		layout.places.held[room] = true
 		if hand["was"] != null and hand["was"] != cells[room]:
 			layout.places.base_moved.append(RoomPositions.stale_entry(layout, room, hand, "moved_by_map", cells[room], record["id"]))
 		if (hand["exact"] as Vector3).is_equal_approx(Vector3(cells[room])):
@@ -311,7 +312,7 @@ static func lay_out(layout: MapLayout, record: Dictionary) -> void:
 		var cell: Vector3i = RoomPositions.take_hand_rect(layout, room, record["id"], cells[room], exacts.get(room))
 		cells[room] = cell
 		layout.places.local[room] = cell
-	RoomPositions.meet_neighbours(layout, members)
+	RoomPositions.meet_neighbours(layout, members, layout.places.held)
 	for room: String in members:
 		for part: Vector3i in layout.cells_under(room):
 			if not frame_cells.has(part):

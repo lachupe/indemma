@@ -75,8 +75,13 @@ func run() -> void:
 	check(is_equal_approx(app.timing.duration, MovementTiming.STEP_SECONDS), "a step on its own takes a third of a second: %f" % app.timing.duration)
 	check(actor.motion != null and actor.motion.is_running(), "and is walked, not jumped")
 	await create_timer(0.2).timeout
+	var from: Vector3 = actor.position
+	await process_frame
+	var going: Vector3 = actor.position - from
+	going.y = 0.0
+	check(actor.motion.is_running() and going.length() > 0.0 and facing_of(actor).dot(going.normalized()) > 0.95,
+		"the figure turns to face the way it is going: %s going %s" % [facing_of(actor), going])
 	var east := Vector3(1, 0, 0)
-	check(facing_of(actor).dot(east) > 0.95, "the figure turns to face east, the way it is going: %s" % facing_of(actor))
 	await wait_walk(actor)
 	check(actor.position.distance_to(app.walker.player_spot("5", "west")) < 0.05, "and ends on the west side of the middle, where it came in")
 	check(facing_of(actor).dot(east) > 0.95, "standing with its back to the west, where it came from")
@@ -359,6 +364,9 @@ func run() -> void:
 	await settle(2)
 	check(not app.camera_controller.look.looking, "and letting go keeps it free")
 	app.room_context.hide()
+	check(app.thing_card.examine_popup.up(), "a click on a figure with the pointer free opens its examine card")
+	await key(KEY_ESCAPE)
+	check(not app.thing_card.examine_popup.up() and not app.camera_controller.look.looking, "Escape closes the examine card first and leaves the pointer free")
 	await key(KEY_ESCAPE)
 	check(app.camera_controller.look.looking, "Escape again takes the pointer back for looking")
 	app.link.feed([["Room.Chars.Set", []]])

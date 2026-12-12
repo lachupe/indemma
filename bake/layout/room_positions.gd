@@ -42,7 +42,7 @@ static func covered_cells(layout: MapLayout, id: String) -> Array[Vector3i]:
 const BUILDING_TERRAIN: String = "INDOORS"
 const MEET_SIDES: Array[int] = [1, 2]
 
-static func meet_neighbours(layout: MapLayout, members: Array) -> void:
+static func meet_neighbours(layout: MapLayout, members: Array, held: Dictionary[String, bool]) -> void:
 	var by_cell: Dictionary[Vector3i, Array] = {}
 	var built: Array[String] = []
 	var placed: Array[String] = []
@@ -61,9 +61,11 @@ static func meet_neighbours(layout: MapLayout, members: Array) -> void:
 	for id: String in built:
 		for side: int in MEET_SIDES:
 			for other: Variant in by_cell.get(layout.cell_of(id) + Grid.OFFSETS[side], []):
-				meet(layout, id, str(other), side, placed)
+				meet(layout, id, str(other), side, placed, held)
 
-static func meet(layout: MapLayout, low: String, high: String, side: int, placed: Array[String]) -> void:
+static func meet(layout: MapLayout, low: String, high: String, side: int, placed: Array[String], held: Dictionary[String, bool]) -> void:
+	if held.has(low) or held.has(high):
+		return
 	var axis: int = 0 if side == 2 else 1
 	var across: int = 1 - axis
 	var low_rect: Rect2 = layout.rect_of(low)

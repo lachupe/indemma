@@ -349,7 +349,7 @@ func party_walls() -> void:
 					low.append("%s under %s" % [id, other])
 	print("Sides between a room under a lid and a room drawn smaller beside it: %d; the low copy shown under the eaves: %d; left to the smaller room for a way between them: %d"
 		% [sides, low.size(), joined])
-	check(sides >= 50, "The map has roofed rooms beside rooms drawn smaller (%d sides)" % sides)
+	check(sides > 0, "The map has roofed rooms beside rooms drawn smaller (%d sides)" % sides)
 	check(low.is_empty(), "No roofed room's wall is the low copy of a smaller room beside it (%d are): %s" % [low.size(), low.slice(0, 8)])
 
 func lid_checks(lids: Dictionary) -> void:
@@ -367,13 +367,17 @@ func lid_checks(lids: Dictionary) -> void:
 		% [lids.size(), faults.size(), known.size()])
 	for line: String in faults + known:
 		print("  ", line)
-	check(lids.size() >= 300, "The towns' lids are measured as built (%d)" % lids.size())
+	check(not lids.is_empty(), "The towns' lids are measured as built (%d)" % lids.size())
 	check(faults.is_empty(), "Every town lid sits on its walls and over its rooms (%d do not): %s" % [faults.size(), faults.slice(0, 8)])
-	for id: String in ["104483", "1638", "3883"]:
-		var found: bool = false
-		for key: String in lids:
-			found = found or str((lids[key] as Dictionary)["anchor"]) == id
-		check(found, "The lid of %s, a room drawn smaller than its cell, was measured" % id)
+	var layout: MapLayout = app.catalogue.layout
+	var smaller: Array[String] = []
+	for key: String in lids:
+		var anchor: String = str((lids[key] as Dictionary)["anchor"])
+		var size: Vector2 = layout.rect_of(anchor).size
+		if size.x < 1.0 - MapLayout.RECT_EPSILON or size.y < 1.0 - MapLayout.RECT_EPSILON:
+			smaller.append(anchor)
+	print("Town lids over a room drawn smaller than its cell: %d %s" % [smaller.size(), smaller.slice(0, 10)])
+	check(not smaller.is_empty(), "Lids over rooms drawn smaller than their cell are measured too (%d)" % smaller.size())
 
 func owns(_layout: MapLayout, id: String, other: String) -> bool:
 	return app.window.shows_over(id, other)

@@ -27,19 +27,16 @@ follow-up if required. NO SLOT is incomplete, never a pass.>
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
+float_smoke: 191 of 6139 points off vs the 0.031 share (190); worst 2.44 at (3762.451,1191.04) near room 4770. The same 191 showed on 06ba917e97 with pre-pkg29 bake data, so pkg29 did not cause it. Root not found in this round; land/planes work. Ceiling not raised.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-12 Europe
+Commit: branch fix/pkg29-map-reds
+Implemented: nothing.
+Validation: quick_gate plain on the branch (see PLEASE LAND)
+Next action: a land/planes worker finds why the ring-0 points near 4770 float.
+Blockers / unverified: open
 
 ## Found 2026-12-12 (release map tier on main ca67ec5aba, pkg29; blocks v0.2.0 by the user's hold)
 

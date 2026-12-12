@@ -436,17 +436,13 @@ func _unhandled_input(event: InputEvent) -> void:
 	# A left click on a figure (its target pick, its card) or a container is a Binding of the play context now
 	# ("Left on mob", "Left on item": data/config/system/keys.txt), answered in _input() by CommandRunner.mouse().
 
-## A figure selected by a left click, on it in the scene or on its row of the room card: it is said to have been
-## clicked (RoomOccupants.figure_clicked, which for one of the player's own is a click on its frame), it becomes the
-## selection (TargetState.shown: the target is `#target`'s), and its card goes up beside it (ThingCard.click_figure():
-## not in a fight, where the click only selects). The selection also asks for its info, as `#examine` does
-## (ThingCard.examine_dialog(): the details dialog, filled by one quiet examine). Otherwise nothing is sent,
-## but for the inn's price, which a click on an innkeeper asks once a visit (ThingCard.price_on_click()).
 func select_figure(id: int) -> void:
 	ports.session.occupants.figure_clicked.emit(id)
 	ports.ui.combat.targets.show(id)
+	var asks: bool = thing_card.may_open(ThingCard.FIGURE)
 	thing_card.click_figure(id)
-	thing_card.examine_dialog(id)
+	if asks:
+		thing_card.examine_dialog(id)
 
 ## A press on a row of the room card (InfoBar.row_pressed). FIX.239 (the user, 2026-10-17: "Left click in room info and
 ## left click in the world (right click, middle click etc) is the same as in the world"): on a figure's row every button

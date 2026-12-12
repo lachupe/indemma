@@ -27,19 +27,16 @@ follow-up if required. NO SLOT is incomplete, never a pass.>
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
+The foot that failed is a water cave mouth (space:a-deep-valley, knob_water/bank_deep): ModelFooting seats a CaveMouth.WATER mouth at the waterline with no foot of rock by design. placement_contract_smoke's foot clause now skips water mouths as it skips building fronts.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-12 Europe
+Commit: branch fix/pkg29-map-reds
+Implemented: placement_contract_smoke skips CaveMouth.WATER.
+Validation: quick_gate plain on the branch (see PLEASE LAND)
+Next action: none.
+Blockers / unverified: none
 
 ## Found 2026-12-12 (release map tier on main ca67ec5aba, pkg29; blocks v0.2.0 by the user's hold)
 

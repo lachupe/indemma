@@ -50,6 +50,16 @@
    },
    "meets": false,
    "unchanged": ["east"]
+  },
+  {
+   "name": "a room the hand placed keeps its rectangle, and so does its neighbour: the gap beside it is the hand's",
+   "rooms": {
+    "hall": {"cell": [0, 0, 0], "size": [0.5, 1.0]},
+    "east": {"cell": [1, 0, 0], "size": [0.5, 1.0]}
+   },
+   "held": ["hall"],
+   "meets": false,
+   "unchanged": ["hall", "east"]
   }
  ]
 }

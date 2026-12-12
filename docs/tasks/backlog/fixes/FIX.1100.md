@@ -27,19 +27,16 @@ follow-up if required. NO SLOT is incomplete, never a pass.>
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
+RoomPositions.meet grew indoor rooms in instances to close gaps, including rooms a hand placed, so a hand spot moved by up to 0.25. Root: LayoutPlacement.lay_out now records the rooms a hand holds in RoomPlaces.held (one fact, cleared in reset), and meet leaves any pair with a held room alone: the hand's rectangle and the gap beside it are the hand's. one_building_map_smoke's no-gap rule reads the same RoomPlaces.held, so it no longer reports gaps a hand chose (5704/5622, 36324 FIX.834 strips, 74858/11636 MAPEDIT.439). Parity fixture meet_neighbours gains the held case.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-12 Europe
+Commit: branch fix/pkg29-map-reds
+Implemented: RoomPlaces.held written by lay_out; meet skips held pairs; map smoke uses the same fact.
+Validation: quick_gate plain on the branch (see PLEASE LAND)
+Next action: Coordinator rebakes (bake/layout changed).
+Blockers / unverified: open
 
 ## Found 2026-12-12 (release map tier on main ca67ec5aba, pkg29; blocks v0.2.0 by the user's hold)
 

@@ -190,20 +190,17 @@ func judge(node: Node3D, label: String) -> void:
 			var where: Placement.Spot = Placement.spot(ground)
 			where.box = meta.get("box", AABB())
 			var under: Vector2 = Placement.ground_under(node, where)
-			# A model on a miniature's room's floor drawn over the land stands on that floor (ModelFooting.seat(), "floor").
 			if meta.has("floor"):
 				under = Vector2(maxf(under.x, float(meta["floor"])), maxf(under.y, float(meta["floor"])))
 			var base: float = node.position.y + Placement.bottom_of(node, where.box) - lift
 			var level: float = float(meta.get("level", NAN))
 			var wanted: float = level if footing == Placement.Footing.INTO_FACE and not is_nan(level) else under.y - Placement.LEVEL_SINK
-			# A model with too little air under it for a foot sits on the lowest ground where its spot asked so (Placement Spot.close_air,
-			# MAPEDIT.90 C): a portal's model, never a front the bake stood at its room's floor (ModelFooting.seat(): the bake laid the land).
 			if bool(meta.get("close_air", false)) and wanted > under.x and wanted - under.x <= Placement.FOOT_LEAST:
 				wanted = under.x
 			if absf(base - wanted) > TOLERANCE:
 				off.append("%s %s: base %.3f, wanted %.3f (ground %.2f..%.2f)" % [label, Placement.NAMES[footing], base, wanted, under.x, under.y])
-			# A front the bake stood raises no foot (ModelFooting.seat()): the air under its back is the bake's, held by tests/model_float.gd.
-			elif node is PortalIcon and not node.has_meta(BuildingFront.META) and base - under.x > Placement.FOOT_LEAST + TOLERANCE:
+			elif node is PortalIcon and not node.has_meta(BuildingFront.META) and not node.has_meta(CaveMouth.WATER) \
+					and base - under.x > Placement.FOOT_LEAST + TOLERANCE:
 				var lowest: float = INF
 				for piece: MeshInstance3D in (node as PortalIcon).pieces:
 					if Placement.is_foot(piece) and piece.mesh != null:
