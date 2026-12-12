@@ -35,6 +35,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 if ROOT not in sys.path:
     sys.path.insert(0, ROOT)
 from bake.shared.godot_variant import TWINNED, twin_name  # noqa: E402
+from bake.shared.manifest import WAYS_RECORDS  # noqa: E402
 
 PYTHON = "python3"
 WORLD_BAKE = "tools/world_bake.py"
@@ -75,7 +76,7 @@ LAND_FILES = ("classes.bin", "corridors.bin", "cuts.bin", "edges.json.gz", "edge
         "surface.json", "surface_mask.bin", "surface.var", "unstacked_ups.json", "water.bin", "water.json", "water_sheet.bin", "water.var",
         "world.json", "world.var")
 WORLD_FILES = LAND_FILES + ("cave_shell.bin", "cover.bin", "cover.json", "frame_land.bin", "ground_field.bin", "ledges.json", "ledges.var", "paint.bin",
-                "paint_ways.bin", "play_zones_cave.json", "shell_rooms.json", "side_pieces.bin", "side_ways.json.gz", "ways.json.gz", "ways.var",
+                "paint_ways.bin", "play_zones_cave.json", "shell_rooms.json", "side_pieces.bin", "side_ways.json.gz", WAYS_RECORDS, "ways.var",
                 "way_walls.json")
 RELEASE_FILES = (("2p", "people.json"), ("3r", "rooms.json.gz"), ("3l", "front_stairs.json"), ("7", "*"), ("8r", "*"), ("8", "*"), ("8o", "*"),
                  ("8i", "*"), ("8x", "*"), ("8f", "*"), ("8t", "*"))
@@ -101,15 +102,21 @@ RELEASE_STEPS = {
     "6e": Code(python=("bake.edge_land.transform_edge_land",), godot=("bake/steps/edge_land.gd",), files=(GODOT_RUN,), entry="bake.edge_land.transform_edge_land",
                reads=(("5", "*"),) + tuple(("store", kind) for kind in ("edge", "door", "exit_door", "side_row", "frame", "world_moved", "model", "edge_land", "edge_table", "land_cells", "side_bank")),
                writes=("edges_land.json.gz",) + tuple(("store", kind) for kind in ("land_answer", "land_asked", "edge_land.code"))),
-    "6c": Code(python=("bake.cave_shell.shell_members",), entry="bake.cave_shell.shell_members"),
-    "6w": Code(godot=WAYS + ("bake/steps/ledge_input.gd", "bake/ground/ground_ledges.gd", "bake/ground/ground_ways.gd"), files=(GODOT_RUN,)),
+    "6c": Code(python=("bake.cave_shell.shell_members",), entry="bake.cave_shell.shell_members",
+               reads=(("6e", "edges_land.json.gz"),), writes=("shell_rooms.json",)),
+    "6w": Code(godot=WAYS + ("bake/steps/ledge_input.gd", "bake/ground/ground_ledges.gd", "bake/ground/ground_ways.gd"), files=(GODOT_RUN,),
+               reads=(("5", "*"), ("6e", "edges_land.json.gz"), ("6c", "shell_rooms.json"), ("2p", "people.json"), ("2p", "people.var")),
+               writes=(WAYS_RECORDS, "ledges.json")),
     "7": Code(python=("world_bake",), entry="world_bake",
-              reads=BAKE_READS + (("5", "runs"), ("6e", "edges_land.json.gz"), ("6c", "shell_rooms.json"), ("6w", "ledges.json"), ("6w", "ways.json.gz")),
+              reads=BAKE_READS + (("5", "runs"), ("6e", "edges_land.json.gz"), ("6c", "shell_rooms.json"), ("6w", "ledges.json"), ("6w", WAYS_RECORDS)),
               writes=WORLD_FILES),
-    "8s": Code(godot=WAYS, files=(GODOT_RUN,)),
-    "8r": Code(python=("bake.ways.way_records",), entry="bake.ways.way_records"),
+    "8s": Code(godot=WAYS, files=(GODOT_RUN,),
+               reads=(("7", "*"), ("6c", "shell_rooms.json"), ("6e", "edges_land.json.gz"), ("2p", "people.json"), ("2p", "people.var")),
+               writes=("ways_seated.json.gz",)),
+    "8r": Code(python=("bake.ways.way_records",), entry="bake.ways.way_records",
+               reads=(("7", "*"), ("8s", "ways_seated.json.gz")), writes=(WAYS_RECORDS, "ways.var")),
     "8": Code(python=("bake.layout.transform_layout",), godot=FOUND, files=(GODOT_RUN,), entry="bake.layout.transform_layout",
-              reads=(("7", "*"), ("8r", "ways.json.gz")),
+              reads=(("7", "*"), ("8r", WAYS_RECORDS)),
               writes=("found_land.json", "overlay.var") + tuple(("store", kind) for kind in LAYOUT_KINDS)),
     "8o": Code(
         python=("bake.ground_owners.ground_owners",),
@@ -129,7 +136,8 @@ RELEASE_STEPS = {
                reads=GROUND_READS + FAR_READS + tuple(("store", kind) for kind in LAYOUT_KINDS + ("land_inputs.tile",)),
                writes=tuple("far_levels.%d.bin" % part for part in range(4)) + tuple(("store", prefix + part) for prefix in ("far_levels.", "far_packed.") for part in TILE_PARTS)
                + (("store", "far_levels." + "drawn_by"),)),
-    "8t": Code(rows=("room_tiles",), files=(GODOT_RUN,), entry="bake.room_tiles.step"),
+    "8t": Code(rows=("room_tiles",), files=(GODOT_RUN,), entry="bake.room_tiles.step",
+               reads=tuple(read for read in RELEASE_FILES if read[0] != "8t"), writes=("room_tiles.bin",)),
     "9": Code(python=("bake.bake_inputs",), entry="bake.bake_inputs", always="the manifest of the placed release, the sums of its files: cheap",
               reads=RELEASE_FILES, writes=("manifest.json",) + tuple(twin_name(name) for name in TWINNED)),
     "10": Code(python=("bake.tools.verify",), files=("tools/store_check.py",), entry="bake.tools.verify",

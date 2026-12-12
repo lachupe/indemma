@@ -1,7 +1,7 @@
 """The room tiles step (PERF.36): every drawn room's ground made by the game's own producer (src/shared/rooms: RoomFloor, GroundProducer)
-in headless Godot shards over the release's world folder, then packed into `room_tiles.bin` beside it (rooms.py).
+in headless Godot shards over the release's world folder, then packed into `room_tiles.bin` in the folder OUT (rooms.py).
 
-    python3 -m bake.room_tiles.step WORLD --map=MAP [--shards=N]
+    python3 -m bake.room_tiles.step WORLD --map=MAP --out=DIR [--shards=N]
 
 The game reads a stored room only while the producer's scripts are those the store names (its code stamp) and the room's input stamp
 equals the one it gathers now (RoomTiles.sink_of()); every other room is produced as before."""
@@ -58,14 +58,16 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument("world")
     parser.add_argument("--map", required=True)
+    parser.add_argument("--out", required=True)
     parser.add_argument("--shards", type=int, default=0)
     args = parser.parse_args(argv)
     began = time.time()
-    with tempfile.TemporaryDirectory(dir=paths.machine("SCRATCH") or None) as scratch:
+    with tempfile.TemporaryDirectory(dir=paths.scratch()) as scratch:
         outs = produce(args.world, args.map, args.shards or shards_default(), scratch)
         produced = time.time()
         header, blob = rooms.pack_rooms(rooms.read_dumps(*outs))
-    target = os.path.join(args.world, FILE)
+    os.makedirs(args.out, exist_ok=True)
+    target = os.path.join(args.out, FILE)
     pack.write_store(target, header, blob)
     print("room tiles: %d rooms, %d tiles, %d materials, %.1f MB; produced in %.0f s, packed in %.0f s" % (
         len(header["rooms"]), len(blob), len(header["materials"]), os.path.getsize(target) / 1e6, produced - began, time.time() - produced))
