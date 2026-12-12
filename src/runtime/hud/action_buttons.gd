@@ -579,6 +579,21 @@ func set_slots(numbers: Dictionary) -> void:
 			slots[str(key)] = int(numbers[key])
 	refresh()
 
+## The number of the slot `entry_name` stands in on this row, or 0.
+func slot_of(entry_name: String) -> int:
+	var wanted: String = entry_name.to_lower()
+	for entry: Dictionary in entries:
+		if str(entry["name"]).to_lower() == wanted and not is_command(entry):
+			return first_slot + place_of(entry)
+	return 0
+
+## The name of the entry in slot `number` of this row, or "".
+func name_in_slot(number: int) -> String:
+	for entry: Dictionary in entries:
+		if first_slot + place_of(entry) == number:
+			return str(entry["name"])
+	return ""
+
 ## The entry in slot `number`, or an empty dictionary.
 func entry_in_slot(number: int) -> Dictionary:
 	for entry: Dictionary in entries:

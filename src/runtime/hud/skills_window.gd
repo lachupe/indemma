@@ -49,6 +49,11 @@ const TIP_WIDTH: int = 60
 ## The tooltip's picture, a square of this many pixels.
 const TIP_ICON: float = 48.0
 
+const SkillCell = preload("res://src/runtime/hud/skill_cell.gd")
+
+## Asked for the slot menu of a skill or spell: its name and where the pill is.
+signal slot_requested(entry_name: String, at: Vector2)
+
 ## A row with the tooltip card of its line (tip_card(), K3).
 class SkillRow extends ListRow:
 	var card: Callable
@@ -66,6 +71,8 @@ var rows_box := VBoxContainer.new()
 var list: ScrollContainer = null
 ## The skill and spell pictures (HudIcons), as the slot cells show them.
 var icons := HudIcons.new()
+## Which slot a name stands in, 0 for none: name -> int (the HUD's, Hud.slot_of()).
+var slot_of: Callable
 ## Each shown line's tooltip name (lower case) -> "skill" or "spell", to find its picture.
 var tip_kinds: Dictionary = {}
 ## skill_help.json's entries, read on the first tooltip.
@@ -286,7 +293,11 @@ func add_line(line: Dictionary, index: int) -> void:
 	var at: float = pct_of(line)
 	meter.set_value(maxf(at, 0.0), 100.0 if at >= 0.0 else 0.0)
 	meter.figures.text = pct_text(line) if at >= 0.0 else "—"
-	var row := SkillRow.new([str(line["name"]) + ("  ·" if bool(line["improved"]) else ""), str(line["word"]), meter,
+	var kind: String = "spell" if bool(line["spell"]) else "skill"
+	var named := SkillCell.new(str(line["name"]), str(line["name"]) + ("  ·" if bool(line["improved"]) else ""),
+		icons.texture(key, kind), int(slot_of.call(str(line["name"]))) if slot_of.is_valid() else 0)
+	named.slot_requested.connect(slot_requested.emit)
+	var row := SkillRow.new([named, str(line["word"]), meter,
 		str(int(line["mana"])) if float(line["mana"]) >= 0.0 else "", str(line["casting"])], COLUMNS)
 	row.name = "Row_" + key.replace(" ", "_")
 	row.index = index
@@ -428,7 +439,7 @@ func tip(name_of: String) -> String:
 func shown_names() -> PackedStringArray:
 	var names: PackedStringArray = []
 	for row: ListRow in shown_rows():
-		names.append(str((row.cells()[0] as Label).text))
+		names.append(str((row.cells()[0] as SkillCell).label.text))
 	return names
 
 ## One shown line's text in column `index` (the meter's figures for the percentage), by name; "" where it is not shown.
@@ -437,7 +448,7 @@ func cell(name_of: String, index: int) -> String:
 	if row == null:
 		return ""
 	var at: Control = row.cells()[index]
-	return (at as Meter).figures.text if at is Meter else (at as Label).text
+	return (at as Meter).figures.text if at is Meter else (at as SkillCell).label.text if at is SkillCell else (at as Label).text
 
 ## The group titles shown, for the tests: "SKILLS (3)", "SPELLS (2)".
 func group_titles() -> PackedStringArray:

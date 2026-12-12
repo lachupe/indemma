@@ -29,10 +29,18 @@ const COLUMNS: Array[Dictionary] = [
 	{"title": "Teacher's %", "width": 104.0, "align": HORIZONTAL_ALIGNMENT_LEFT, "sort_key": &"pct"},
 	{"title": "Sessions", "width": 56.0, "align": HORIZONTAL_ALIGNMENT_RIGHT, "sort_key": &"sessions"},
 ]
+const SkillCell = preload("res://src/runtime/hud/skill_cell.gd")
+
+## Asked for the slot menu of a skill or spell: its name and where the pill is.
+signal slot_requested(entry_name: String, at: Vector2)
+
 ## The most practices one request asks for (the protocol's `times`, 1-100).
 const MOST_TIMES: int = 100
 
 var keeper: String = ""
+var icons := HudIcons.new()
+## Which slot a name stands in, 0 for none (the HUD's, Hud.slot_of()).
+var slot_of: Callable
 ## The teacher whose table is shown.
 var teacher: String = ""
 var chosen: String = ""
@@ -251,7 +259,9 @@ func rebuild_tabs() -> void:
 func add_row(row: Dictionary, index: int) -> void:
 	var name_of: String = str(row["name"])
 	var meter := Meter.new(&"accent")
-	var line := ListRow.new([name_of, "", meter, ""], COLUMNS)
+	var named := SkillCell.new(name_of, "", icons.texture(name_of.to_lower()), int(slot_of.call(name_of)) if slot_of.is_valid() else 0)
+	named.slot_requested.connect(slot_requested.emit)
+	var line := ListRow.new([named, "", meter, ""], COLUMNS)
 	line.name = "Row" + name_of.capitalize().replace(" ", "")
 	line.index = index
 	line.picked.connect(func(_row: ListRow) -> void: choose(name_of))
