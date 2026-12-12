@@ -34,9 +34,9 @@ Restore the release workflow's `store` job by including the Python modules that 
 ## Handoff / resume
 
 Updated: 2026-12-12 CET
-Commit: Uncommitted changes to `.github/workflows/release.yml`, `tests/test_release_sparse_checkouts.py`, and this record.
-Implemented: Added `bake/shared` to `store` and the import-closure guard to the Python test suite.
-Validation: The guard failed on `origin/main`'s workflow at `940c2b294b` with five missing files in `store`. Both named tests passed on the updated worktree. `publish --help` and `flags()` ran with files selected by the corrected Git sparse checkout.
+Commit: `fix/release-ci-1108`
+Implemented: The `store` job includes `bake/shared`. The guard uses the test picker's recursive Python import closure and runs on changes to workflows or any Python file under `tools/` or `bake/`. The live and synthetic checks cover current-repository sparse checkouts, cone directories, non-cone patterns and literal Python invocations.
+Validation: The guard reported five missing files for `origin/main`'s `store` job at `940c2b294b` and zero for the corrected workflow. `python3 -m unittest tests.test_release_sparse_checkouts tests.test_pick_tests` ran 32 tests and passed. The additional picker-dependent suites and release workflow check ran 76 tests with six skips because `strace` was unavailable.
 Next action: hand over
 Blockers / unverified: GitHub Actions release run remains unverified.
 
