@@ -205,6 +205,8 @@ def _started(code, offset):
         return monitoring.DISABLE
     pid, frame = os.getpid(), None
     for run in receivers():
+        if code in run.codes:
+            continue
         use = _under(run, path)
         if use is None:
             continue
