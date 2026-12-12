@@ -411,7 +411,7 @@ def _moved(before, now):
 def _covered_by_inputs(rel):
     from bake import bake_inputs
     for held in bake_inputs.INPUTS:
-        if held.endswith("/") and rel.startswith(held):
+        if held.endswith("/") and (rel.startswith(held) or rel == held[:-1]):
             return True
         if "*" in held and fnmatch.fnmatchcase(rel, held):
             return True

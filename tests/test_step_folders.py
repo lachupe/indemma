@@ -729,6 +729,16 @@ class DataReads(unittest.TestCase):
             self.assertEqual(step_folders.undeclared_data_reads("b", record), ["data/vocab/x.json"])
             self.assertEqual(len(step_folders.undeclared_data_reads("c", record)), 3)
 
+    def test_the_folder_of_an_input_and_the_map_lineage_are_named_by_the_inputs(self):
+        record = {"reads": [["file", "data/world/readings", None], ["file", "data/world/readings/bree.jsonl.gz", None],
+                            ["file", "data/world/map_lineage.json", None], ["file", "data/world/bake.json", None]]}
+        with mock.patch.object(recipe, "RELEASE_STEPS", {"a": recipe.Code(sources=True)}):
+            self.assertEqual(step_folders.undeclared_data_reads("a", record), [])
+
+    def test_the_steps_that_read_the_bake_recipe_and_readings_hold_the_sources(self):
+        for tag in ("2", "2p", "3l", "3", "3r"):
+            self.assertTrue(recipe.RELEASE_STEPS[tag].sources, tag)
+
 
 class FarTilesReach(unittest.TestCase):
     def test_far_tiles_reaches_no_layout_way_ground_room_or_edge_script(self):
