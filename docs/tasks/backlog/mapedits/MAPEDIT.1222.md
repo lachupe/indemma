@@ -80,3 +80,14 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Model plan (2026-12-11)
+
+- Thing: `prop:troll-sleeping-pile (installed 2026-12-01, a troll sleeping pile of straw, leaves and matted furs)`
+- Classification: READY
+- Place: map room 109647 Stark Dwelling (the Trollshaws), three tall piles of grass, leaves and animal furs
+- Culture: trollish / primitive cave-dwellers (the Trollshaws)
+- Tone: stark, bare, rough, grim
+- Existing models checked: assets.py find sleeping, bed, fur: troll-sleeping-pile (109530 "crude sleeping piles of straw and fur"), orc_pallet, next_hut_sleeping_bed_furs; today bedroll.glb (nature kit survival pack) is drawn
+- Verdict: READY: place the troll sleeping pile instead of the survival bedroll, three times; no new model.
+- Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.

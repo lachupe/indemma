@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1296"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -134,3 +134,12 @@ Covered by FIX.795 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1296.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Answer
+
+2026-12-11, answered from the repo; no picture was checked unless a line says so.
+
+- Room 667 "On a Bridge" (the Lhun Valley, ROAD, data/map/rooms/000.txt): hidden door "plank" down to 764 Under a Bridge.
+- docs/adr/0228-a-climbed-way-stands-against-something-a-bridge-s-way-down-is-a-ladder.md quotes this ticket and records the rule for every bridge with a way down (ladder beside the deck on the bank or a pier; through the deck only where the words name a hatch). Tree decks follow the same rule (amended 2026-12-04).
+- Implementation: FIX.795 (needs-verification) and FEAT.272 S4 (open); acceptance said the ladder was half hidden under the bridge and in stone, which that rule replaces.
+- No new picture checked by me.

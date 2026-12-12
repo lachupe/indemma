@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.972"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -112,3 +112,7 @@ Verdict a (fixed by another branch): The request was 'no walls in this room': 77
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-11-30: The request was 'no walls in this room': 7793f3940 (Huts: a building model room keeps its kit walls, shown from inside only; MAPEDIT.971/972/974/975)
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

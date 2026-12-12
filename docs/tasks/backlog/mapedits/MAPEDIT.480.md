@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.480"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -110,3 +110,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: tharbad.json; BUT stage_note: acceptance 2026-11-20: broken, see the record
 - the branch field was: mapedit/pack-1119
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

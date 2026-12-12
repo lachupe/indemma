@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1124"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -82,3 +82,12 @@ shared batch checks/gate. Keep this ticket's visual acceptance separate.
 Outcome / batch / undo / visual acceptance: pending.
 
 Worker 2026-12-01 (branch mapedit/land-rest-1201): left open: the boulder's "place underneath" is the rock plinth the game adds under a piece the bake did not seat, block B3 (FIX.538, remove the rock plinth under way-in pieces); no hand line here.
+
+## Answer
+
+2026-12-11, answered from the repo; no picture was checked unless a line says so.
+
+- Room 98193 "Highland Boulders" (the Lorien Surroundings, FIELD, data/map/rooms/098.txt): a boulder-covered cliff with a crevice; down to 98194 Smelly Chamber, north climb to 98212.
+- Worker note 2026-12-01 (this ticket) identified it: the plinth of ModelFooting.seat(); FIX.538 (open) removes it by seating every piece in the bake.
+- Reply: the model was fixed, the pad under it is that plinth and is going away; whether it is wanted: no, per FIX.538 (the user's own words there).
+- Not confirmed in a picture by me.

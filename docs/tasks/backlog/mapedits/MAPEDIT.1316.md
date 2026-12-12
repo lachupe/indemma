@@ -86,3 +86,13 @@ Outcome / batch / undo / visual acceptance: pending.
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: a landing or hand spec names it; verify pictures before the user
+
+## Model plan (2026-12-11)
+
+- Thing: none yet (unseen mobs at the Cockfighting Grounds)
+- Classification: needs the user's decision, no row written
+- Place: map room 3930 Cockfighting Grounds (Fornost): the words name roosters, a bear and dogs, or a captured orc
+- Culture: Fornost (Men of Arnor, a town pit)
+- Tone: grim, rowdy, cruel
+- Existing models checked: the room has no mob entry in data/mobs/room_mobs.json and the ticket has no picture; data/things/mob/rooster.json is briefed with no model
+- Verdict: the question is in the QA ask list for the user; the ticket stays open and gets a row only after the answer.

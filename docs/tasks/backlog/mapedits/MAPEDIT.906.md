@@ -92,3 +92,14 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261118_lorien_room.json
+
+## Model plan (2026-12-11)
+
+- Thing: `icon:caras-galadhon-city (installed and placed at 21821 north, piece icons_caras_galadhon_city, 14,695 triangles)`
+- Classification: READY
+- Place: map room 21821 End of a Forest Road (Lorien), north: Caras Galadhon seen from its road
+- Culture: elvish (Galadhrim / Lorien, silvan)
+- Tone: luminous, sacred, green-gold, quiet
+- Existing models checked: request list row icon:caras-galadhon-city (placed 2026-11-17, looked at in stills: good against its picture); hand spec hand_20261118_lorien_room.json on main; not checked in keep/
+- Verdict: READY/placed: a better icon was made and placed after the user asked. Judge the placed look first (FIX.797 verification). If the user still finds it poor, that is a place-study-first request for a new gem model of the city, to be asked then (not a row now).
+- Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.

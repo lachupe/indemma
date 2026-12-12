@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.680"
 kind: "mapedit"
-status: "needs-decision"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -92,3 +92,7 @@ Not fixed, back: trees in the empty cells between rooms are drawn only by the fo
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): LH.60-64 hills landed (342a44bc2 lineage); acceptance 2026-11-14 broken: empty cells between rooms stay empty; redo outcome: needs a forest filler for the eriador region, a scope for the user. Owner: other: forest band filler (user scope). Table: docs/tasks/triage-stale-1130.md.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

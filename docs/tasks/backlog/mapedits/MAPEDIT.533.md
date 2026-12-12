@@ -74,3 +74,12 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Answer
+
+2026-12-11, answered from the repo; no picture was checked unless a line says so.
+
+- Room 12690 "Inside the Watchtower" (Eregion, INDOORS, loadflag TOWER, data/map/rooms/012.txt) says "This perch affords an excellent view of the surrounding country-side"; its only exit is down to 12702 (Watchtower in the Plains).
+- Today the game draws a tower as a building front outside and the room as an instance inside (docs/current/room-kinds.md, "Tower (building, entered)"). Only timber watch platforms with an open sky are drawn open (watch_platform(), WATCH_WORDS); stone towers get closed walls with no windows.
+- No rule in room-kinds.md puts openings, arrow slits or windows in a lookout room's walls (docs/current/room-kinds.md, B.1; FEAT.322 is parked).
+- Reply: the words promise a view, the drawn walls do not give one yet. Decision for the user, see the ask.

@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.539"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -99,3 +99,17 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): hand spec on main: hand_20261110_b2_ost_in_edhil.json; BUT stage_note: acceptance 2026-11-20: broken, see the r
 - the branch field was: mapedit/pack-1119
+
+## Picture check 2026-12-11
+
+Room 12640, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b2/MAPEDIT.539/12640-play-south.png (one orbit view, laptop).
+
+Verdict: retake. Night frame; south gate shape and instance icon not readable. Need a daytime close view looking at the south side.
+
+Missing view: Night frame; south gate shape and instance icon not readable. Need a daytime close view looking at the south side.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: retake (Night frame; south gate shape and instance icon not readable. Need a daytime close view looking at the south side.)

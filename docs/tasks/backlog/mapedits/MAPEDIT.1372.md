@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1372"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -121,3 +121,12 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1372.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Answer
+
+2026-12-11, answered from the repo; no picture was checked unless a line says so.
+
+- Room 61 "Gabil Felak" (the Blue Mountains, CITY, data/map/rooms/000.txt): a cavern hall of the Dwarves with a miniature mountain to the north.
+- The ticket text is just "screenshot". The intake picture shows the stone facade with a central doorway, side shelters and a few brown flat patches that may sit on the snow (a guess).
+- Reply: please say in words what looks wrong in this picture. If the player files again with words it becomes a new ticket.
+- Nothing established from the repo; closed as answered with no action.

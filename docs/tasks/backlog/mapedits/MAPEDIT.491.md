@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.491"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -82,3 +82,11 @@ Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): rule, no
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-12-01: the city icon may cover it; verify pictures
+
+## Answer
+
+2026-12-11, answered from the repo; no picture was checked unless a line says so.
+
+- Room 11684 "The Intersection" (Tharbad, INDOORS): three doors in brick walls (red north, green west, black south), east opens up; the west door (flag DOOR) goes to 11671 "A Dark and Rank Landing".
+- Reply: west is the green door to the landing 11671.
+- FEAT.325 (open) covers the label for ways out of a place (MAPEDIT.487, 491, 908); nothing more is filed here.

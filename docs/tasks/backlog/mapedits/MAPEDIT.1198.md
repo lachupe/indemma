@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1198"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -86,3 +86,18 @@ Not staged (2026-11-30 laptop batch, mapedit/batch3-1130, the Trollshaws and the
 ## Root cause (2026-12-02)
 
 Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Model plan (2026-12-11)
+
+- Thing: `none (the house-model pick rule: FIX.797 step 3, bake/model_choice.py); candidate installed cottages exist`
+- Classification: NOT-A-MODEL
+- Place: map room 6161 A Concealed Enclosure and the cottage south (A Dusty Hallway 6165, hidden door), the Old East Road
+- Culture: Men of Eriador / Dunedain caravan station (timber)
+- Tone: weathered, hidden, ivy, disused
+- Existing models checked: assets.py find caravan: nothing; installed cottages: houses_tudor_cottage, houses_cosy_hut, building:village-house-timber-mannish; FIX.797: "one house hanging in the middle" is the default cottage fall-through
+- Verdict: NOT-A-MODEL: which made model fits is the chooser rule (FIX.797), not a missing model; verify in a capture after FIX.797 lands. For the coordinator: if the chooser reports a fallback here, then it becomes a request.
+- Not a model request: no row; the ticket stays as it is.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture. Model wish entered in docs/model-requests.md with this ticket number, room and explanation.

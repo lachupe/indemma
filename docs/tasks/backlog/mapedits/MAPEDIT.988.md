@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.988"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -85,3 +85,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Map-edit batch 2026-12-01 (mapedit/place-exits-1201)
 
 Cause is a rule, filed as FIX.752: as MAPEDIT.987 (north onto the ledge 37895). Left open for FIX.752.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

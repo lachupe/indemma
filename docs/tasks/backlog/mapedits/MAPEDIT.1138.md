@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1138"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -91,3 +91,7 @@ Worker 2026-12-01 (branch mapedit/land-rest-1201): changed: hand side line `mape
 The user's words (tools/accept.py, 2026-12-01-2351.json):
 
 > Added new ticket. The paper thin wall solves trhe issue of blocking the exit, but looks silly
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

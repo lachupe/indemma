@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1097"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -86,3 +86,7 @@ Outcome / batch / undo / visual acceptance: pending.
 Linked 2026-11-21 (coordinator): the green exit separator: the class is FEAT.91; fixed with it.
 
 Worker 2026-12-01 (branch mapedit/land-rest-1201): left open: the green bank as a separator on a closed side is block B4 (FIX.546's class, broken at the user's look 11-20); a rule in the side code, not a hand line.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

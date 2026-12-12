@@ -125,3 +125,11 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1434.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Answer
+
+2026-12-11, answered from the repo; no picture was checked unless a line says so.
+
+- Room 5610 "Underground Crypt" (the Old East Road, CAVERN): "Ornamented panels in the floor mark the places where slabs of stone were cut out ... for coffins".
+- data/overlays/readings_materials.json for it: culture mannish ("the crypt panels", stated), roof stone, no floor material, so the floor stays cave earth. The intake picture shows no plates.
+- Reply: no floor tile change is drawn today, only a reading that the crypt is built. No coffin-slab or floor-panel piece exists in data/props for cave floors (only dwarven tomb coffins).

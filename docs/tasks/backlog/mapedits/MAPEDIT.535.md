@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.535"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -96,3 +96,17 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 - the stage note was: landed 2026-12-01; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - the branch field was: mapedit/me1115a@5d6522a92
 - staged by the old landing rule (an id in a commit message): a first candidate for the fingerprint check against the bake of its filing day (FIX.791 step 4)
+
+## Picture check 2026-12-11
+
+Room 12892, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b2/MAPEDIT.535/12892-play-north.png (one orbit view, laptop).
+
+Verdict: retake. Walled room alone in the dark; its storey relation to the previous room cannot be seen. Need a side view with the room above.
+
+Missing view: Walled room alone in the dark; its storey relation to the previous room cannot be seen. Need a side view with the room above.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: retake (Walled room alone in the dark; its storey relation to the previous room cannot be seen. Need a side view with the room above.)

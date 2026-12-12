@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.857"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -94,3 +94,7 @@ Verdict a (fixed by another branch): The record's own look 2026-11-22 (walls wor
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: triage 2026-11-30: The record's own look 2026-11-22 (walls worker, main 52f6d13ec, off-screen): '96845's north side is a white wall with its door', fixed by earlier land
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

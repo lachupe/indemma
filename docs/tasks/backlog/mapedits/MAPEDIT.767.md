@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.767"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -86,3 +86,17 @@ Epic: FEAT.272 (exits down and up), 2026-11-17
 ## Root cause (2026-12-02)
 
 Covered by FIX.795 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Picture check 2026-12-11
+
+Room 12335, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b4/MAPEDIT.767/12335-play-north.png (one orbit view, laptop).
+
+Verdict: retake. Down arrow icon at the south floor edge, but dark; no stairs or hatch is seen. Need a close lit view of the down exit.
+
+Missing view: Down arrow icon at the south floor edge, but dark; no stairs or hatch is seen. Need a close lit view of the down exit.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: retake (Down arrow icon at the south floor edge, but dark; no stairs or hatch is seen. Need a close lit view of the down exit.)
