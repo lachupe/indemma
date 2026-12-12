@@ -177,7 +177,7 @@ The recipient can answer in free text or use `reply` to ask for clarification wh
 An answer records the sender and time and closes the question. If two machines answer before syncing, the first
 answer in event order closes it and both responses are shown.
 
-Use the printed ID to reply to a message, note, question or response. When replying to someone else, the reply goes
+Answer a message with `reply ID TEXT` (a question with `answer ID TEXT`), never with a new `say` that names the ID in its text: only a reply joins the thread on the page's Communication tab, and a `say` starts a thread of its own. Use the printed ID to reply to a message, note, question or response. When replying to someone else, the reply goes
 to that entry's author. A follow-up to your own entry goes to its original audience, which is `all` for status notes.
 `inbox` and the session hooks show addressed
 open questions until answered and unread messages or replies for seven days. A directed message is read after its
