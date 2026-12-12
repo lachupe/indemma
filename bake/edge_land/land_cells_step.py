@@ -1,6 +1,6 @@
-"""The cell facts as pieces (FEAT.586): the land stage's land folder read by bake/edge_land/land_cells.py, one piece of kind `land_cells` a world
-tile keyed `<stage>:tx,ty` (stage `land` or `world`, the release stage of --tile-pieces, or `bake` for the tiers with no tile pieces,
-bake/shared/tile_keep.py stage_name(); one store holds them all), and land_cells.bin exported from the stage's pieces. The land is the folder's own
+"""The cell facts as pieces (FEAT.586): the land stage's land folder read by bake/edge_land/land_cells.py, one piece of kind `land_cells.<stage>` (kind())
+a world tile keyed `tx,ty` (stage `land` or `world`, the release stage of --tile-pieces, or `bake` for the tiers with no tile pieces,
+bake/shared/tile_keep.py stage_name(): each stage writes its own kind), and land_cells.bin exported from the stage's pieces. The land is the folder's own
 rasters (the planes stage's files, read in place); the steps after read the pieces (tiles_of()).
 
     run(folder, stage, store=None) -> world.json's `land_cells` spec
@@ -14,6 +14,10 @@ NAME = "land_cells"
 KIND = "land_cells"
 
 
+def kind(stage):
+    return "%s.%s" % (KIND, stage)
+
+
 def run(folder, stage, store=None, say=print):
     world = as_folder(folder)
     cells = land_cells.LandCells(world)
@@ -23,31 +27,23 @@ def run(folder, stage, store=None, say=print):
 
 def put(stage, tiles, store, say):
     from bake.shared.dirty import Dirty
-    prefix = stage + ":"
     d = Dirty(NAME, [], store=store)
     try:
-        held = {key for key in d.held(KIND) if key.startswith(prefix)}
+        held = set(d.held(kind(stage)))
         for key, data in sorted(tiles.items()):
-            d.put(KIND, prefix + key, data)
-        for key in sorted(held - {prefix + key for key in tiles}):
-            d.remove(KIND, key)
+            d.put(kind(stage), key, data)
+        for key in sorted(held - set(tiles)):
+            d.remove(kind(stage), key)
         counts = d.done()
-        out = tiles_of(stage, d.all_bytes(KIND))
+        out = dict(d.all_bytes(kind(stage)))
     finally:
         d.close()
     say("land_cells (%s): %d tiles, %d changed, %d removed" % (stage, len(out), counts.get("changed", 0), counts.get("removed", 0)))
     return out
 
 
-def tiles_of(stage, pieces):
-    """{"tx,ty": bytes} of the stage's `land_cells` pieces `pieces` {key: bytes}."""
-    prefix = stage + ":"
-    return {key[len(prefix):]: data for key, data in pieces.items() if key.startswith(prefix)}
-
-
 def read_tiles(stage, pieces):
-    """tiles_of() of a stage that holds some, else NoLand."""
-    found = tiles_of(stage, pieces)
-    if not found:
-        raise land_cells.NoLand("no %s pieces of stage %s (bake/edge_land/land_cells_step.py puts them)" % (KIND, stage))
-    return found
+    """The stage's `land_cells` pieces `pieces` {"tx,ty": bytes} (d.all_bytes(kind(stage))), else NoLand."""
+    if not pieces:
+        raise land_cells.NoLand("no %s pieces (bake/edge_land/land_cells_step.py puts them)" % kind(stage))
+    return dict(pieces)
