@@ -1,9 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# CommandSink (ARCH.1, FEAT.147), the one way a line goes to MMapper: the guard and its notices, the echo, the taps in
-# their order, a secret login answer that reaches nothing but the link. No explorer, no map.
-
 var failed: bool = false
 var link := OfflineLink.new()
 var events: Array[String] = []
@@ -74,6 +71,7 @@ func run() -> void:
 		"once ready both go")
 
 	check_auto_rule()
+	check_release()
 
 	link.free()
 	if failed:
@@ -82,8 +80,6 @@ func run() -> void:
 	print("PASS: the command sink: guard and notices, echo, taps in order, secret login answers")
 	end_test(0)
 
-## The auto rule (step 5): every source says itself once in the Log, with its tag; observing sends and says nothing; a
-## repeat within COALESCE_MS is counted, not written again.
 func check_auto_rule() -> void:
 	for source: String in AutoCommands.SOURCES:
 		fresh()
@@ -109,3 +105,22 @@ func check_auto_rule() -> void:
 		autos.free()
 	fresh()
 	check(not sink.note_auto("x", "collector"), "no auto rule wired: no line, no error")
+
+func check_release() -> void:
+	fresh()
+	sink.world_wait = func() -> String: return ""
+	sink.auto_wait = func() -> String: return ""
+	sink.player_sent = func(_text: String) -> void: pass
+	var autos := AutoCommands.new()
+	sink.auto_commands = autos
+	sink.release()
+	var held: Array[String] = []
+	for property: Dictionary in sink.get_property_list():
+		if not property["usage"] & PROPERTY_USAGE_SCRIPT_VARIABLE:
+			continue
+		var value: Variant = sink.get(property["name"])
+		if (value is Callable and (value as Callable).is_valid()) or (value is Array and not (value as Array).is_empty()) or (value is Object and value != null):
+			held.append(property["name"])
+	check(held.is_empty(), "release() lets go of every hook, so no lambda keeps the session alive (FIX.1115): %s" % [held])
+	check(not sink.send("x") and sink.link() == null, "a released sink sends nothing")
+	autos.free()
