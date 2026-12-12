@@ -39,6 +39,8 @@ signal changed
 ## the map's word for its side, its name ("" where none is known) and its new state.
 signal far_side(direction: String, name: String, state: String)
 
+var _ways: Dictionary[String, Dictionary] = {}
+
 ## MMapper.Room.Door's `by` for a change made beyond the door (G.3).
 const FAR_SIDE: String = "other side"
 ## MMapper.Room.Door's words for a door's state.
@@ -297,8 +299,23 @@ func note_typed(text: String) -> bool:
 	changed.emit()
 	return true
 
-## Whether MUME last said the door this way out of this room is open. False for any room but the
-## body's, and for a door it has not spoken of: every door is taken to be shut until it is seen open.
+func watch(way: WayObject, keys: PackedStringArray) -> void:
+	for key: String in keys:
+		if not _ways.has(key):
+			_ways[key] = {}
+		(_ways[key] as Dictionary)[way.get_instance_id()] = way
+
+func unwatch(way: WayObject, keys: PackedStringArray) -> void:
+	for key: String in keys:
+		var held: Dictionary = _ways.get(key, {})
+		held.erase(way.get_instance_id())
+		if held.is_empty():
+			_ways.erase(key)
+
+func refresh_ways(key: String) -> void:
+	for way: WayObject in (_ways.get(key, {}) as Dictionary).values():
+		way.refresh()
+
 func is_open(server_id: String, direction: String) -> bool:
 	return not room.is_empty() and server_id == room and bool(open.get(direction, false))
 
@@ -327,6 +344,7 @@ func read_room_info(payload: Variant) -> void:
 			shown[direction] = open[direction]
 			if open[direction]:
 				draw(direction, true, false)
+		refresh_ways(room)
 		refresh_panel()
 		update_openings()
 		changed.emit()
@@ -391,6 +409,7 @@ func want(direction: String, value: bool) -> void:
 	if open.has(direction) and open[direction] == value:
 		return
 	open[direction] = value
+	refresh_ways(room)
 	refresh_panel()
 	changed.emit()
 	if waiting.has(direction):
@@ -527,6 +546,7 @@ func forget() -> void:
 	waiting.clear()
 	_due.clear()
 	listed.clear()
+	refresh_ways(left)
 	update_openings()
 	if not left.is_empty():
 		refresh_panel(left)

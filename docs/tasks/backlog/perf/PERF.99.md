@@ -58,3 +58,16 @@ Both now come from their owner while the map loads, on the loader thread: SidePi
 (tiles_of_room()), CaveFormations.shapes_of(store), memoised on the cave shell store and warmed in the edges stage.
 SideDraw keeps no index of its own. Not measured: the rest of side_draw.shell (shell cells, first shell tiles);
 side_draw.kits 86 ms; room.attach stays with PERF.36.
+
+## Slice 2 (2026-12-12): every room step redrew every doorway built
+
+The user's frames from the edit machine's Windows play (RTX 5060 Ti, 20 minutes, `<storage>/perf/windows-1212/`): 43 step
+frames of 166-238 ms, `step` 145 ms of its own each. On the test machine a headless walk (tools/console_walk.gd) put
+62 ms of each step in DoorState's handling of the room's Room.Info and door package (offline and online alike): its
+`changed` signal had one listener per WayObject ever followed (1,090 after 20 steps, growing with the room cache: the
+user's cache holds about 7,447 rooms), and a step emits it three times. Now DoorState keeps the ways by room key
+(watch/unwatch) and refreshes only the ways of the rooms whose doors changed (refresh_ways); `changed` stays for the
+action facts. Same walk: 0.7 ms a step for the doors. Rule check in offline_doors_smoke: no WayObject listens to
+`changed`. Not done: side_draw.kits cold cost (kit "look" meshes built on the main thread, about 120 ms the first
+time over the map's 33 look pieces; files load through KitLoad); a 7.5 s frame entering the Dwarven Halls
+(room.build 4955 ms) in the same log, which is a ticket of its own.

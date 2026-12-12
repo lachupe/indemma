@@ -15,13 +15,9 @@ extends "res://tests/test_support.gd"
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 const WayFixture = preload("res://tests/way_fixture.gd")
 
-class FakeDoors extends Node:
-	signal changed
-	var opened: Dictionary = {}
+class FakeDoors extends WayFixture.FakeDoors:
 	func key_of(catalogue: MapCatalogue, id: String) -> String:
 		return str(catalogue.rooms[id].get("server_id", ""))
-	func is_open(key: String, direction: String) -> bool:
-		return opened.has(key + ":" + direction)
 
 func _initialize() -> void: call_deferred("run")
 
@@ -98,13 +94,11 @@ func run() -> void:
 	check(secret.shown == WayObject.NOTHING and secret.made == made + 1 and is_instance_valid(secret), "found from the other room: the cover goes at once, same node")
 	check(hinge.shown == WayObject.LEAF, "found and shut: the hinge face draws the leaf")
 	check(secret.find_child(WayObject.COVER_NODE, true, false) == null, "no cover left once found")
-	doors.opened["S4:south"] = true
-	doors.changed.emit()
+	doors.open("S4", "south", true)
 	check(secret.shown == WayObject.NOTHING and parts(secret) == Vector2i.ZERO and hinge.shown == WayObject.NOTHING
 			and parts(hinge) == Vector2i.ZERO, "opened from the other room: nothing in the window")
 	DiscoveryPolicy.of(catalogue).configure(catalogue, {}, true)
-	doors.opened.clear()
-	doors.changed.emit()
+	doors.open("S4", "south", false)
 	check(secret.shown == WayObject.COVER, "knowledge read again without the find, shut: the cover again")
 	DiscoveryPolicy.of(catalogue).configure(catalogue, {}, false)
 	secret.refresh()
@@ -129,8 +123,7 @@ func run() -> void:
 	var sign: Label3D = signs[0] as Label3D if not signs.is_empty() else null
 	check(one.shown == WayObject.MARKER and parts(one) == Vector2i.ZERO and sign != null and sign.text.contains("A Far Room"),
 			"under another room's wall: RoomExits' marker alone, naming the far room (%s)" % (sign.text if sign != null else "no marker"))
-	doors.opened["S3:north"] = true
-	doors.changed.emit()
+	doors.open("S3", "north", true)
 	check(one.shown == WayObject.MARKER and parts(one) == Vector2i.ZERO, "opened: still the marker, the wall stands")
 	check_small_rooms(rows, holder)
 	check_free_frame(rows, holder)

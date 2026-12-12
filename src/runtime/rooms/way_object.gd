@@ -65,6 +65,7 @@ var over_wall: String = ""
 
 var _catalogue: MapCatalogue = null
 var _doors: Node = null
+var _watched: PackedStringArray = []
 var _discovery: DiscoveryPolicy = null
 
 ## The group every WayObject in the tree is in, for use_doors().
@@ -97,6 +98,25 @@ func _enter_tree() -> void:
 	var doors: Node = doors_in(get_tree())
 	if _catalogue != null and doors != null:
 		follow_doors(doors)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_PREDELETE:
+		unwatch()
+
+func unwatch() -> void:
+	if _doors != null and is_instance_valid(_doors) and not _watched.is_empty():
+		_doors.call(&"unwatch", self, _watched)
+	_watched = PackedStringArray()
+
+func door_keys() -> PackedStringArray:
+	var keys := PackedStringArray()
+	if _doors == null or not _doors.has_method(&"key_of"):
+		return keys
+	for f: String in faces():
+		var key: String = str(_doors.call(&"key_of", _catalogue, str((row["faces"][f] as Dictionary).get("room", ""))))
+		if not key in keys:
+			keys.append(key)
+	return keys
 
 static func make(row_in: Dictionary, f: String, tall: float = 1.0) -> WayObject:
 	if str(row_in.get("drawer", "")) != DRAWER:
@@ -372,14 +392,14 @@ func marker() -> Node3D:
 	RoomExits.way_marker(view, _catalogue, str((row["faces"][face] as Dictionary).get("far", "")), Vector3.UP * (window_size().y * 0.5), holder)
 	return holder
 
-## Follows the game's state of the way: DoorState's word on either face's door (its `changed`) and the profile's finds (DiscoveryPolicy's
-## `secrets_changed`), and draws it as it stands now.
 func follow(catalogue: MapCatalogue, doors: Node, discovery: DiscoveryPolicy) -> void:
+	unwatch()
 	_catalogue = catalogue
 	_doors = doors
 	_discovery = discovery
-	if _doors != null and _doors.has_signal(&"changed") and not _doors.is_connected(&"changed", refresh):
-		_doors.connect(&"changed", refresh)
+	if _doors != null and _doors.has_method(&"watch"):
+		_watched = door_keys()
+		_doors.call(&"watch", self, _watched)
 	if _discovery != null and not _discovery.secrets_changed.is_connected(_on_secrets):
 		_discovery.secrets_changed.connect(_on_secrets)
 	refresh()
