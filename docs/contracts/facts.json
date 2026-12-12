@@ -6920,7 +6920,8 @@
    "readers": [
     "src/runtime/rooms/land_holes.gd:of_views",
     "src/runtime/rooms/way_builder.gd:build_room",
-    "src/runtime/world/shaders/world_terrain_sampled_body.gdshaderinc"
+    "src/runtime/world/shaders/world_terrain_sampled_body.gdshaderinc",
+    "src/runtime/world/land_cut_grid.gd:of"
    ],
    "mirrors": [],
    "forbid": [
@@ -6942,6 +6943,40 @@
    ],
    "drawn_check": "tests/land_holes_smoke.gd (a covered way down's opening marked on its view is among the land's cuts handed to its materials, at the opening's place, in plan units; a hidden one is not cut) and tests/door_ways_down_smoke.gd (12926's way down on the real map: its well built, marked, cut by the land, no painted Mouth/Way)",
    "ticket": "FIX.879 (ADR 0247)",
+   "state": "settled"
+  },
+  {
+   "id": "land.window",
+   "sees": "the land giving way where rooms are built in detail and cut by every cut it holds (way holes, plates off their cells), however many: one float texture over the detail window, its top SIDE rows the detail mask, the rows below the cut grid (LandCutGrid: per 128 m bucket a span, then five floats per cut), read by the land shaders as land_window with land_cut_shape and land_cut_box (FIX.1099: no fixed count of cuts; one texture slot, Mobile's 16 kept)",
+   "stage": "game runtime",
+   "owner": "src/runtime/world/land_window.gd:compose",
+   "record": "",
+   "readers": [
+    "src/runtime/world/ground_textures.gd:update_detail",
+    "src/runtime/world/world_terrain.gd:push_cuts",
+    "src/runtime/world/shaders/land_vertex.gdshaderinc",
+    "src/runtime/world/shaders/land_finish.gdshaderinc"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bdetail_mask\\b|land_cuts\\[|MOST_CUTS|land_cut_round\\[",
+     "paths": [
+      "src/**/*.gd",
+      "src/runtime/world/shaders/*",
+      "tests/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1099 (the 16 uniform cut slots and the detail mask's own texture deleted; the land window holds both)"
+    }
+   ],
+   "guards": [
+    "tests/land_holes_smoke.gd",
+    "tests/horizon_smoke.gd"
+   ],
+   "drawn_check": "tests/land_holes_smoke.gd (the window's texels equal the detail mask's R8 texels and the cut grid's floats exactly; 201 cuts each found where it stands) and tests/door_ways_down_smoke.gd (12926's way down cut by the land on the real map)",
+   "ticket": "FIX.1099",
    "state": "settled"
   },
   {
