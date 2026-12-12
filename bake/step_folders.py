@@ -242,9 +242,17 @@ def _old_file(from_run, name):
     return None
 
 
+def _store_listing(store_file, skip=None):
+    store_dir = os.path.dirname(store_file)
+    if not os.path.isdir(store_dir):
+        return {}
+    ignored = {store_file, store_file + "-wal", store_file + "-shm", store_file + "-journal"}
+    return {path: entry for path, entry in _listing(store_dir, skip=skip).items() if path not in ignored}
+
+
 def prepare(work, tag, argv=(), from_run=None):
-    """Step `tag`'s folder made anew: out/, tmp/, in/ linked (read-only), and what the work folder, data/ and the store hold now, for
-    check(). A step outside the rule (the place) links nothing of a step release.sh left out (the verify of a trial --no-verify)."""
+    """Step `tag`'s folder made anew: out/, tmp/, in/ linked (read-only), and what the work folder, data/, the store folder and any watched
+    inputs hold now, for check(). A step outside the rule (the place) links nothing of a step release.sh left out (the verify of a trial --no-verify)."""
     work = os.path.abspath(work)
     remove(work, tag)
     base = folder(work, tag)
@@ -263,11 +271,14 @@ def prepare(work, tag, argv=(), from_run=None):
             raise Broke("step %s reads %s of step %s: there is none at %s" % (tag, name, producer, target))
         os.symlink(os.path.relpath(target, into), os.path.join(into, name))
     os.chmod(into, 0o555)
+    store_file = os.path.abspath(paths.bake_store())
+    store_skip = None if uses_godot(_code(tag), argv) else os.path.abspath(paths.bake_keep())
     listing = _listing(work, skip=base)
     listing.update(_listing(os.path.join(manifest.PROJECT, "data")))
+    listing.update(_store_listing(store_file, skip=store_skip))
     for path in watched:
         listing.update(_listing(path))
-    before = {"argv": _normalized(argv, work), "seq": _store_seq(), "listing": listing, "watched": watched}
+    before = {"argv": _normalized(argv, work), "seq": _store_seq(), "listing": listing, "watched": watched, "store": [store_file, store_skip]}
     with open(os.path.join(base, BEFORE), "w") as handle:
         json.dump(before, handle)
     return before
@@ -296,6 +307,9 @@ def check(work, tag, record=None):
         before = json.load(handle)
     now = _listing(work, skip=base)
     now.update(_listing(os.path.join(manifest.PROJECT, "data")))
+    store_file, store_skip = before.get("store", (None, None))
+    if store_file:
+        now.update(_store_listing(store_file, skip=store_skip))
     for path in before["watched"]:
         now.update(_listing(path))
     problems = ["changed %s, outside its folder" % path for path in _moved(before["listing"], now)]
@@ -449,75 +463,142 @@ def _under(path, root):
     return path == root or path.startswith(root + os.sep)
 
 
-def _writable_binds(tag, work_real, world_real, code, env):
+def _map_paths(command, project_real):
+    found = []
+    take = False
+    for word in command:
+        if take:
+            found.append(word)
+            take = False
+        elif word.startswith("--map="):
+            found.append(word[6:])
+        elif word == "--map":
+            take = True
+    default = paths.map_path()
+    if default:
+        found.append(default)
+    resolved = []
+    for raw in found:
+        if not raw:
+            continue
+        full = raw if os.path.isabs(raw) else os.path.join(project_real, raw)
+        if full not in resolved:
+            resolved.append(full)
+    return resolved
+
+
+def _readonly_binds(command, project_real, parent_real, work_real, world_real):
+    seen = [(project_real, project_real)] if os.path.exists(project_real) else []
+
+    def add(src, dst=None):
+        if not src:
+            return
+        real = os.path.realpath(src)
+        target = os.path.abspath(dst or real)
+        if not os.path.exists(real):
+            return
+        if _under(work_real, real) or _under(world_real, real) or _under(real, work_real) or _under(real, world_real):
+            return
+        if parent_real and (_under(parent_real, real) or _under(parent_real, target)):
+            return
+        if (real, target) not in seen:
+            seen.append((real, target))
+
+    common = paths.common_dir()
+    if common and not _under(common, project_real):
+        add(common)
+    for raw in _map_paths(command, project_real):
+        real = os.path.realpath(raw)
+        if not _under(real, project_real):
+            add(real)
+            if os.path.abspath(raw) != real and not _under(os.path.abspath(raw), project_real):
+                add(real, os.path.abspath(raw))
+    arda = paths.arda()
+    if arda and not _under(arda, project_real):
+        add(arda)
+    engine = paths.machine("GODOT_BIN")
+    if engine and parent_real and _under(engine, parent_real) and not _under(engine, project_real):
+        add(engine)
+    return seen
+
+
+def _writable_binds(work_real, world_real, project_real, parent_real, code, env):
     seen = []
 
-    def add(path, create=False):
+    def add(path):
         if not path:
             return
         real = os.path.realpath(path)
+        if not os.path.exists(real):
+            return
         if _under(work_real, real) or _under(world_real, real) or _under(real, work_real) or _under(real, world_real):
             return
-        if create and not os.path.exists(real):
-            try:
-                os.makedirs(real, exist_ok=True)
-            except OSError:
-                return
-        if os.path.exists(real) and real not in seen:
+        if _under(project_real, real) or (parent_real and _under(parent_real, real)):
+            return
+        if real not in seen:
             seen.append(real)
 
     home = os.path.expanduser("~")
     if env.get("XDG_DATA_HOME"):
-        add(env["XDG_DATA_HOME"], create=True)
+        add(env["XDG_DATA_HOME"])
     else:
-        add(os.path.join(home, ".local", "share", "godot"), create=True)
-    add(env.get("INDEMMA_TOOL_LOGS") or os.path.join(home, ".local", "share", "indemma-tools"), create=True)
+        add(os.path.join(home, ".local", "share", "godot"))
+    add(env.get("INDEMMA_TOOL_LOGS") or os.path.join(home, ".local", "share", "indemma-tools"))
     if env.get("XDG_CACHE_HOME"):
-        add(env["XDG_CACHE_HOME"], create=True)
+        add(env["XDG_CACHE_HOME"])
     else:
         for rel in ((".cache", "godot"), (".cache", "nvidia"), (".cache", "mesa_shader_cache"), (".cache", "mesa_shader_cache_db"), (".nv",)):
             add(os.path.join(home, *rel))
     if env.get("XDG_CONFIG_HOME"):
-        add(env["XDG_CONFIG_HOME"], create=True)
+        add(env["XDG_CONFIG_HOME"])
     else:
-        add(os.path.join(home, ".config", "godot"), create=True)
-    if env.get("XDG_RUNTIME_DIR"):
-        add(env["XDG_RUNTIME_DIR"])
+        add(os.path.join(home, ".config", "godot"))
     if env.get("GODOT_SLOT_DIR"):
-        add(env["GODOT_SLOT_DIR"], create=True)
+        add(env["GODOT_SLOT_DIR"])
     common = paths.common_dir()
     if common:
-        add(os.path.join(common, "godot-slots"), create=True)
+        add(os.path.join(common, "godot-slots"))
     machine_scratch = paths.machine("SCRATCH")
     if machine_scratch:
-        add(os.path.join(machine_scratch, "godot-slots"), create=not common)
+        add(os.path.join(machine_scratch, "godot-slots"))
         add(os.path.join(machine_scratch, "capture-mesa-cache"))
     if code is not None:
         reads_store = any(source == STORE for source, _name in code.reads)
         writes_store = any(not isinstance(entry, str) and entry[0] == STORE for entry in code.writes)
         if code.entry or reads_store or writes_store:
-            add(os.path.dirname(os.path.abspath(paths.bake_store())), create=writes_store)
-    add(os.path.join(os.sep, "tmp"))
+            add(os.path.dirname(os.path.abspath(paths.bake_store())))
     return seen
 
 
 def isolated(tag, work, command, code=None, env=None):
-    """`command` wrapped in `bwrap`: filesystem read-only, `<work>` hidden except `<work>/<tag>/` (`in/` read-only from its resolved link
-    targets, `out/` and `tmp/` writable), and `data/world` without the release outputs of manifest.OUTPUTS."""
+    """`command` wrapped in `bwrap`: filesystem read-only, fresh tmpfs for the system temp dir and XDG_RUNTIME_DIR, the checkout's parent
+    hidden except the checkout and declared sources (map, Arda, store), `<work>` hidden except `<work>/<tag>/` (`in/` read-only from its
+    resolved link targets, `out/` and `tmp/` writable), and `data/world` without the release outputs of manifest.OUTPUTS."""
     bwrap = shutil.which("bwrap")
     if not bwrap:
         raise Broke("step %s needs bwrap to isolate Godot reads (not on PATH)" % tag)
     env = os.environ if env is None else env
+    project_real = os.path.realpath(manifest.PROJECT)
+    parent_real = os.path.dirname(project_real)
     work_real = os.path.realpath(work)
     base = folder(work_real, tag)
     into = os.path.join(base, "in")
     out = os.path.join(base, "out")
     tmp = os.path.join(base, "tmp")
     world_real = os.path.realpath(WORLD)
-    args = [bwrap, "--die-with-parent", "--ro-bind", "/", "/", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/dev/shm"]
+    sys_tmp = os.path.realpath(os.path.join(os.sep, "tmp"))
+    args = [bwrap, "--die-with-parent", "--ro-bind", "/", "/", "--proc", "/proc", "--dev", "/dev", "--tmpfs", "/dev/shm", "--tmpfs", sys_tmp]
+    runtime = env.get("XDG_RUNTIME_DIR")
+    if runtime:
+        args += ["--perms", "0700", "--tmpfs", os.path.realpath(runtime)]
     for dev in (["/dev/dri"] if os.path.exists("/dev/dri") else []) + sorted(glob.glob("/dev/nvidia*")):
         args += ["--dev-bind", dev, dev]
-    for path in _writable_binds(tag, work_real, world_real, code, env):
+    hide_parent = bool(parent_real and parent_real != os.sep and not _under(parent_real, work_real) and not _under(parent_real, world_real))
+    if hide_parent:
+        args += ["--tmpfs", parent_real]
+    for src, dst in _readonly_binds(command, project_real, parent_real if hide_parent else "", work_real, world_real):
+        args += ["--ro-bind", src, dst]
+    for path in _writable_binds(work_real, world_real, project_real, parent_real if hide_parent else "", code, env):
         args += ["--bind", path, path]
     args += ["--tmpfs", work_real, "--bind", out, out, "--bind", tmp, tmp, "--tmpfs", into]
     if os.path.isdir(into):
@@ -536,6 +617,8 @@ def isolated(tag, work, command, code=None, env=None):
             if os.path.exists(full):
                 args += ["--ro-bind", full, full]
         args += ["--remount-ro", world_real]
+    if hide_parent:
+        args += ["--remount-ro", parent_real]
     return args + ["--"] + list(command)
 
 
