@@ -6123,7 +6123,7 @@
   },
   {
    "id": "input.send_delay",
-   "sees": "how long the client takes from an input it handled (a key, a mouse button: the window's input event) to the command handed to the link (CommandSink's send returned: the WebSocket frame queued and sent, or the line handed to the link's thread, which writes MUME's socket at once (link.heartbeat)): the last 512 sends' median, 95th and worst, and how many left a frame after their input; at most 33 ms, the aim none (ADR 0298 decision 7); a 95th over it warns, never fails",
+   "sees": "how long the client takes from an input it handled (a key, a mouse button: the window's input event) to the command handed to the link (CommandSink's send returned: the WebSocket frame queued and sent, or the line handed to the link's thread, which writes MUME's socket at once (link.heartbeat)): the last 512 sends' median, 95th and worst, how many left a frame after their input (send_late), and how many left more than one frame after their input (send_skipped); at most 33 ms, the aim none (ADR 0298 decision 7); a 95th over it warns, never fails",
    "stage": "game runtime",
    "owner": "src/runtime/core/delay_meter.gd:DelayMeter",
    "record": "user://logs/frames.jsonl (the {\"minute\": true} line's send_* and show_* figures); a WARNING line in the game's log; the perf tour's send_* and show_* columns",
@@ -10061,6 +10061,43 @@
    ],
    "drawn_check": "tests/offline_wizard_smoke.gd: the offline window's drawn rows hold only offline characters, a nameless one labelled Nameless, and the MUME list none of them",
    "ticket": "FEAT.595",
+   "state": "settled"
+  },
+  {
+   "id": "io.settle_path",
+   "sees": "reading a file the writer may still hold serves pending replace text from memory or waits only on that path, never on unrelated log or database writes",
+   "stage": "runtime io",
+   "owner": "src/runtime/core/io_queue.gd:settle",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/config_tree.gd",
+    "src/runtime/features/console_panel.gd",
+    "src/runtime/profile/profile_store.gd",
+    "src/runtime/render/start_ladder.gd",
+    "src/runtime/hud/live_capture.gd",
+    "src/runtime/core/startup_monitor.gd",
+    "src/runtime/session/zone_scout.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "IoQueue\\.settle\\s*\\(\\s*\\)",
+     "paths": [
+      "src/*/*.gd",
+      "src/*/*/*.gd",
+      "src/*/*/*/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.50"
+    }
+   ],
+   "guards": [
+    "tests/io_queue_smoke.gd",
+    "tests/config_include_smoke.gd"
+   ],
+   "drawn_check": "tests/io_queue_smoke.gd (path-scoped read_text and settle return immediately without waiting on an unrelated slow IoQueue.run job)",
+   "ticket": "PERF.50",
    "state": "settled"
   }
  ],

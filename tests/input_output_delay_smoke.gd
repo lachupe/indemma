@@ -70,7 +70,8 @@ func arithmetic() -> void:
 		"a send in the frame after its input is counted late and warned of: %s" % meter.warning())
 	meter.input(1000, 7)
 	meter.sent(900000, 40)
-	check(meter.count(DelayMeter.SEND) == 2, "a send many frames after the last input is not that input's")
+	check(meter.count(DelayMeter.SEND) == 2 and meter.skipped == 1,
+		"a send many frames after the last input is not that input's, and is counted as skipped")
 	meter.input(1000, 50)
 	meter.delivering(true)
 	meter.sent(2000, 50)
@@ -102,7 +103,8 @@ func arithmetic() -> void:
 	check(meter.count(DelayMeter.SHOW) == DelayMeter.WINDOW and meter.ms_at(DelayMeter.SHOW, 1.0) == 1.0,
 		"the window rolls: the oldest samples leave")
 	var summary: Dictionary = meter.summary()
-	check(summary.has("send_p95_ms") and summary.has("show_p95_ms") and summary.has("send_late") and int(summary["show_n"]) == DelayMeter.WINDOW,
+	check(summary.has("send_p95_ms") and summary.has("show_p95_ms") and summary.has("send_late")
+		and summary.has("send_skipped") and int(summary["show_n"]) == DelayMeter.WINDOW,
 		"the summary names both paths: %s" % [summary])
 
 func typed_line_goes_in_its_frame() -> void:

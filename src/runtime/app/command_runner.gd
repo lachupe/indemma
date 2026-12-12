@@ -205,7 +205,6 @@ func show(args: String, context: Dictionary) -> void:
 		zones.banner = func(text: String) -> void: ports.ui.hud.group_calls().show_banner(text)
 	zones.status = func(text: String) -> void:
 		ports.ui.status.say(text)
-		ports.ui.update_status()
 	var why: String = zones.run(args, context)
 	if not why.is_empty():
 		engine.said.emit("#show: " + why + ".", true)

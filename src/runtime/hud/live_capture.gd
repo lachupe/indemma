@@ -233,13 +233,11 @@ func pattern(id: String, text: String) -> RegEx:
 		return null
 	return made
 
-## What was captured on this machine, over what the shipped list says.
 func load_status() -> void:
-	IoQueue.settle()
 	var path: String = root.path_join(STATUS_FILE)
-	if not FileAccess.file_exists(path):
+	if not IoQueue.has_file(path):
 		return
-	var parsed: Variant = JsonFile.read(path)
+	var parsed: Variant = IoQueue.read_json(path)
 	if parsed is Dictionary:
 		for id: Variant in parsed:
 			if status.has(id) and (parsed as Dictionary)[id] is Dictionary:

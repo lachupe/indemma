@@ -222,7 +222,7 @@ func run() -> void:
 
 	screen.queue_free()
 	await process_frame
-	IoQueue.settle()
+	IoQueue.flush_shared()
 	remove_tree(base)
 	if not failed:
 		print("PASS: a profile is created from Defaults, My profile or another, with the groups ticked and uncheckable, Discovery's section greyed under its switch, Log/Gag/Highlight never copied")

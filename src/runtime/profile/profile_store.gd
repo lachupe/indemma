@@ -503,11 +503,8 @@ func touch(profile: Dictionary) -> Error:
 	index[last_key(offline_only(profile))] = str(profile.get("slug", ""))
 	return save_profile(profile)
 
-## Moves the profile's folder to <root>/.deleted/<slug>-<unix time>/, where it can be recovered by
-## hand, and drops it from the index. Nothing is ever erased.
 func delete(slug: String) -> Error:
-	# Nothing the writer holds for the folder is written after it is moved away.
-	IoQueue.settle()
+	IoQueue.settle(folder(slug))
 	if row(slug).is_empty():
 		error = "No profile called " + slug
 		return ERR_DOES_NOT_EXIST
@@ -537,11 +534,9 @@ func delete(slug: String) -> Error:
 # -- Files ------------------------------------------------------------------------------
 
 static func read_json(path: String) -> Dictionary:
-	# A file the writer still holds is written before it is read.
-	IoQueue.settle()
-	if not FileAccess.file_exists(path):
+	if not IoQueue.has_file(path):
 		return {}
-	var parsed: Variant = JsonFile.read(path)
+	var parsed: Variant = IoQueue.read_json(path)
 	return JsonFile.whole_numbers(parsed) if parsed is Dictionary else {}
 
 ## Writes one of the store's files, whole or not at all, by the game's writer (IoQueue.replace(), off the main thread:

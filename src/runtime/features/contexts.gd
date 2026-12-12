@@ -264,7 +264,6 @@ class UiContext extends RefCounted:
 	var host_flash: Callable
 	var host_update_room_details: Callable
 	var status := StatusNotice.new()
-	var host_update_status: Callable
 	var results: OptionButton = null
 	var search: LineEdit = null
 	var map_picker: FileDialog = null
@@ -318,10 +317,6 @@ class UiContext extends RefCounted:
 	func show_away() -> void:
 		if host_show_away.is_valid():
 			host_show_away.call()
-
-	func update_status() -> void:
-		if host_update_status.is_valid():
-			host_update_status.call()
 
 	func remember_settings() -> void:
 		if host_remember_settings.is_valid():

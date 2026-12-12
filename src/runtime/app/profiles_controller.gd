@@ -282,7 +282,6 @@ func apply_profile(chosen: Dictionary) -> void:
 	main_menu.keys_for_profile()
 	check_observed()
 	ports.ui.tell("Playing as %s." % ProfileStore.label_of(ports.session.profile()))
-	ports.ui.update_status()
 
 func on_profile_edited(saved: Dictionary) -> void:
 	if saved.get("slug", "") != ports.session.profile().get("slug", ""):
@@ -299,7 +298,6 @@ func on_profile_edited(saved: Dictionary) -> void:
 	discovery.refresh_discovery(true)
 	main_menu.keys_for_profile()
 	ports.ui.tell("Profile updated.")
-	ports.ui.update_status()
 
 func apply_appearance(rebody: bool = true) -> void:
 	var race_id: String = str(ports.session.profile().get("race", ""))
@@ -392,4 +390,3 @@ func check_observed() -> void:
 	record_observed(ports.session.profile(), {"name": _named, "race": race_seen, "subrace": subrace_seen, "level": ports.session.vitals.level() if not status.is_empty() else -1})
 	if take_mume_facts(ports.session.profile(), mume_facts(race_seen, subrace_seen, "", str(ports.session.profile().get("race", "")), sex_seen)):
 		apply_appearance()
-		ports.ui.update_status()

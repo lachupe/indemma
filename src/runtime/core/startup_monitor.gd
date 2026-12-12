@@ -554,8 +554,10 @@ static func headline(shot: Dictionary) -> Dictionary:
 
 static func typical_ms(path: String) -> Dictionary[String, int]:
 	var typical: Dictionary[String, int] = DEFAULT_MS.duplicate()
-	IoQueue.settle()
-	if path.is_empty() or not FileAccess.file_exists(path):
+	if path.is_empty():
+		return typical
+	IoQueue.settle(path)
+	if not FileAccess.file_exists(path):
 		return typical
 	var by_run: Dictionary[String, Array] = {}
 	var good: Array[String] = []
@@ -690,7 +692,7 @@ func _append(line: Dictionary) -> void:
 func _prune() -> void:
 	if log_path.is_empty():
 		return
-	IoQueue.in_order(prune_file.bind(log_path, KEEP_RUNS))
+	IoQueue.in_order(prune_file.bind(log_path, KEEP_RUNS), log_path)
 
 static func prune_file(log_file: String, keep: int) -> void:
 	if not FileAccess.file_exists(log_file):

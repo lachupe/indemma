@@ -31,7 +31,6 @@ func load_overlay(path: String) -> void:
 	ports.ui.remember_settings()
 	editor.offer_recovery()
 	ports.ui.tell("Edits go to %s; the map shows that layer after the next bake." % path)
-	ports.ui.update_status()
 
 func reset_overlay() -> void:
 	if ports.map.loading(): return
@@ -43,7 +42,6 @@ func reset_overlay() -> void:
 		startup_watch.begin_load(ports.map.map_path(), ports.map.overlay_path())
 	else:
 		ports.ui.tell("Default overlay selected. Choose a map XML.")
-		ports.ui.update_status()
 
 static func save_target(path: String) -> String:
 	if not ProjectSettings.localize_path(path).begins_with("res://"):
@@ -68,7 +66,6 @@ func save_overlay(path: String) -> bool:
 		saved = true
 	else:
 		ports.ui.tell("Could not save overlay.")
-	ports.ui.update_status()
 	return saved
 
 func overlay_changed_on_disk() -> bool:
@@ -134,13 +131,11 @@ func watch_overlay(delta: float) -> void:
 	if not editor.dirty:
 		note_overlay_on_disk()
 		ports.ui.tell("The overlay file changed on disk; the map shows it after the next bake.")
-		ports.ui.update_status()
 		return
 	disk_changed = {"time": now["time"], "size": now["size"], "md5": md5}
 	ports.ui.tell("The overlay file changed on disk, and there are unsaved changes here: the editor's File section offers Reload from disk and Keep mine.")
 	ports.ui.console.write_notice(ports.ui.notice(), "#c4a000")
 	editor.refresh()
-	ports.ui.update_status()
 
 func take_overlay_from_disk() -> bool:
 	OverlayEdits.revert(ports.map.overlay())
@@ -148,7 +143,6 @@ func take_overlay_from_disk() -> bool:
 	note_overlay_on_disk()
 	ports.ui.tell("The changes here were dropped; the map shows the file on disk after the next bake.")
 	ports.ui.console.write_notice(ports.ui.notice())
-	ports.ui.update_status()
 	return true
 
 func reload_overlay_from_disk() -> void:
@@ -163,7 +157,6 @@ func keep_unsaved_overlay() -> void:
 	ports.ui.tell("Kept the changes here; the next save writes over the overlay file on disk.")
 	ports.ui.console.write_notice(ports.ui.notice())
 	editor.refresh()
-	ports.ui.update_status()
 
 func keep_room_props() -> void:
 	if ports.map.catalogue() == null or ports.map.loading(): return
@@ -192,7 +185,6 @@ func cycle_environment() -> void:
 		patch["server_id"] = server
 	editor.commit(ports.body_view.current, before, patch, "Indoor / outdoor")
 	ports.ui.tell("Current room appearance changed. Save overlay to keep it.")
-	ports.ui.update_status()
 
 func room_changed(id: String) -> void:
 	if ports.map.catalogue() == null or not ports.map.catalogue().rooms.has(id):
@@ -206,7 +198,6 @@ func room_changed(id: String) -> void:
 		if BakedRooms.look_sky(ports.map.catalogue(), id) != ports.ui.lighting.sky:
 			ports.ui.lighting.enter(ports.map.catalogue(), ports.map.overlay(), id, true)
 		ports.ui.update_room_details()
-	ports.ui.update_status()
 
 func props_text() -> String:
 	if ports.map.catalogue() == null or ports.body_view.current.is_empty():

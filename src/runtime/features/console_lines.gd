@@ -1,54 +1,68 @@
 class_name ConsoleLines
 extends RefCounted
 
-# One tab's lines of the console (the Transcript's Main and sorted tabs, the Log; facts row `console.line`, FEAT.485,
-# Fable's UI plan owner 7): each line's text as its label shows it (BBCode), and beside it the time it arrived and its
-# kind where known. Kept together, so a line and its time can never come apart: add() keeps both, trim() drops both.
-# Nothing here draws; the time gutter (TimeGutter) reads the times beside the label without touching its text, and the
-# label never carries a time of its own.
-#
-# Lines are numbered from the first ever added to the tab: `dropped` is how many fell off the top, so line `n` (that
-# numbering) is at index `n - dropped` while it is kept.
+const COMPACT_MIN: int = 64
 
-## The text of each line kept, oldest first.
-var lines: PackedStringArray = []
-## Each line's arrival, unix seconds; 0 for a line whose time is not known.
-var times: PackedFloat64Array = []
-## Each line's kind where known ("" otherwise): "mud" (MUME's output), "notice" (the client's own), "echo" (a command
-## the player sent), "viewed" (a text MUME sent to its viewer), or the Log entry's source.
-var kinds: PackedStringArray = []
-## How many lines were dropped off the top since the tab began.
+var _lines: PackedStringArray = []
+var _times: PackedFloat64Array = []
+var _kinds: PackedStringArray = []
+var _head: int = 0
 var dropped: int = 0
 
-## Keeps one line, its arrival and its kind.
+var lines: PackedStringArray:
+	get:
+		return _lines.slice(_head) if _head > 0 else _lines
+
+var times: PackedFloat64Array:
+	get:
+		return _times.slice(_head) if _head > 0 else _times
+
+var kinds: PackedStringArray:
+	get:
+		return _kinds.slice(_head) if _head > 0 else _kinds
+
 func add(line: String, time: float, kind: String = "") -> void:
-	lines.append(line)
-	times.append(time)
-	kinds.append(kind)
+	_lines.append(line)
+	_times.append(time)
+	_kinds.append(kind)
 
 func size() -> int:
-	return lines.size()
+	return _lines.size() - _head
 
-## Drops the oldest lines beyond `keep`; returns how many went.
+func line_at(index: int) -> String:
+	return _lines[_head + index]
+
+func time_at(index: int) -> float:
+	return _times[_head + index]
+
 func trim(keep: int) -> int:
-	var over: int = lines.size() - keep
+	var over: int = size() - keep
 	if over <= 0:
 		return 0
-	lines = lines.slice(over)
-	times = times.slice(over)
-	kinds = kinds.slice(over)
+	_head += over
 	dropped += over
+	_compact(keep)
 	return over
 
-## Every line again (the Log's filter changed): the old ones count as dropped, so a label showing them knows to write
-## the tab whole.
-func replace(new_lines: PackedStringArray, new_times: PackedFloat64Array, new_kinds: PackedStringArray) -> void:
-	dropped += lines.size()
-	lines = new_lines
-	times = new_times
-	kinds = new_kinds
+func _compact(keep: int) -> void:
+	if _head >= _lines.size():
+		_lines.clear()
+		_times.clear()
+		_kinds.clear()
+		_head = 0
+	elif _head >= maxi(keep, COMPACT_MIN):
+		_lines = _lines.slice(_head)
+		_times = _times.slice(_head)
+		_kinds = _kinds.slice(_head)
+		_head = 0
 
-## The arrival of line `number` (counted from the tab's first line), 0 where it is no longer kept or not known.
+func replace(new_lines: PackedStringArray, new_times: PackedFloat64Array, new_kinds: PackedStringArray) -> void:
+	dropped += size()
+	_lines = new_lines
+	_times = new_times
+	_kinds = new_kinds
+	_head = 0
+
 func time_of(number: int) -> float:
 	var at: int = number - dropped
-	return times[at] if at >= 0 and at < times.size() else 0.0
+	return _times[_head + at] if at >= 0 and at < size() else 0.0

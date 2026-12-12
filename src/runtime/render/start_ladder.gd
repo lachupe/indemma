@@ -335,10 +335,9 @@ static func land_words(land: Dictionary) -> String:
 
 
 static func read(path: String = RECORD) -> Dictionary:
-	IoQueue.settle()
-	if not FileAccess.file_exists(path):
+	if not IoQueue.has_file(path):
 		return normal(null)
-	return normal(JsonFile.read_quiet(path))
+	return normal(IoQueue.read_json(path))
 
 
 static func write(path: String, record: Dictionary) -> bool:

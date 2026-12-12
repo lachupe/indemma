@@ -361,7 +361,7 @@ func save_in_background() -> void:
 	dirty = false
 	_writing_path = path
 	saver.began()
-	_writer = IoQueue.run(write_out.bind(path, copy))
+	_writer = IoQueue.run(write_out.bind(path, copy), path)
 
 ## The records for a save's thread: each section copied, the records in it shared. A record is never
 ## changed in place while a save may be under way, only replaced by a changed copy (record_visit(),

@@ -473,10 +473,8 @@ static func slug(zone_name: String) -> String:
 	out = out.trim_suffix("-")
 	return out if not out.is_empty() else "no-area"
 
-## Reads the zone's file: the last line of each key wins.
 func load_record() -> void:
-	# What the writer still holds of it is written first.
-	IoQueue.settle()
+	IoQueue.settle(_path)
 	if not FileAccess.file_exists(_path):
 		return
 	var file: FileAccess = FileAccess.open(_path, FileAccess.READ)

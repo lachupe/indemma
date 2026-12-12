@@ -45,7 +45,6 @@ func begin_load(path: String, visual_path: String = "") -> void:
 	ports.map.set_loading(true)
 	begin_warmup()
 	ports.ui.tell("Loading map and overlay…")
-	ports.ui.update_status()
 	var known_surface: WorldSurfaceScript = ports.map.world_surface()
 	var monitor: StartupMonitor = startup
 	monitor.start_run(path)
@@ -97,7 +96,6 @@ func finish_load(result: Dictionary) -> void:
 	startup.view_held = false
 	if result.has("error"):
 		ports.ui.tell(str(result["error"]))
-		ports.ui.update_status()
 		warmup.view_opening(null)
 		return
 	startup.begin("view")

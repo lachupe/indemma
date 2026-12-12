@@ -1161,7 +1161,6 @@ func leave_game(why: String) -> void:
 	var words: Array = AwayWords.of(why)
 	console.write_notice("%s. %s" % [words[0], words[1]], "#888a85")
 	ports.ui.tell(str(words[0]) + ".")
-	ports.ui.update_status()
 
 ## A character is in the game again: the figure comes back, a spirit until MMapper says where it
 ## stands, and the room panel shows the room again.
@@ -1175,7 +1174,6 @@ func return_to_game() -> void:
 		apply_remote_position() # where MMapper last put the body, until a Room.Info says otherwise (no look is sent)
 	if not from_void: ports.ui.tell("In the game.")
 	ports.ui.update_room_details()
-	ports.ui.update_status()
 
 ## The figure, and the people and things round it, drawn again where the body stands, if it stands
 ## anywhere yet.
@@ -1295,7 +1293,6 @@ func apply_remote_position() -> bool:
 				ports.ui.tell("Position tracked by MMapper (no room id).")
 		else:
 			ports.ui.tell("Live position from MMapper.")
-		ports.ui.update_status()
 	# Confirmed in the room the body already stood in, which is no step, but may still make that room
 	# a live visit (the profile's map progress; see note_visit()).
 	if stood and how == MapMatch.CONFIRMED:

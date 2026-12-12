@@ -737,7 +737,6 @@ func set_first_person(on: bool, to: StringName = &"") -> void:
 			ports.body.set_facing(fps_forward())
 		ports.session.occupants.relay_view(ports.body.facing(), walker.crowd_look(), on)
 	ports.ui.remember_settings()
-	ports.ui.update_status()
 
 ## Opens the minimap up large over the world, or puts it back in its corner (M, Map > Large map).
 ## The keys still play while it is open: the map follows each step.

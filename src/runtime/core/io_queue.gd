@@ -1,67 +1,19 @@
 class_name IoQueue
 extends Node
 
-# The one writer of the game's files during play (TODO P.18; the user, 2026-10-11: "move every write during play off
-# the main thread: one writer thread, batched logs, and the databases saved at most once a minute or at quiet
-# moments").
-#
-# Why: the game froze for 0.6-16 s at a time while the main thread waited on ext4's journal (`do_get_write_access`)
-# inside a file write, on an encrypted disk shared with other sessions' builds. A write to a file can wait for the
-# journal however small it is, so the main thread must not make one while the game is played.
-#
-# What it does. Callers hand it jobs; one Thread of its own does them in the order given:
-#   - append(path, text) / append_bytes(): lines added to a log. They are kept in memory and written together
-#     LOG_FLUSH_MS after the first one not yet written (and at flush_and_wait()); appends to one file one after
-#     another become one write.
-#   - replace(path, text): the whole file, written beside it and renamed into place (AtomicFile), so a failed write
-#     never truncates what was there. A replace makes the jobs for the same file still waiting before it pointless,
-#     and they are dropped (the console's history, written at every line sent, is written once per batch).
-#   - in_order(callable): something done on the writer between the jobs before it and those after (a log cut to
-#     its last runs before the next line goes in). Written on the writer's thread, so it must touch nothing a
-#     thread may not.
-#   - run(callable) -> IoJob: a database's save (JsonStore, MobDatabase, ProfileKnowledge): read again, merged,
-#     turned into text and written on the writer, its answer handed back through the IoJob. It is not held back
-#     for the batch.
-#   - log_line(text): a line of the play log (user://logs/play.log), for what the game used to print() at every
-#     action (the collector's looks and replies, a room's order) -- print() writes godot.log on the main thread and
-#     flushes it at every line in a debug build.
-# A directory a file needs is made by the writer.
-#
-# Who has it. The game installs one (install(), MapExplorer._ready()) as the root's last child, where shared()
-# finds it (Engine meta, as FrameBudget's shared budget: no static state). Where none is installed -- the tests,
-# the tools -- every call writes at once on the caller's thread, as before, and run() starts a Thread of its own:
-# the old behaviour, so a test reads what it wrote straight after. A test of the writer itself installs one.
-#
-# Quitting loses nothing: when the tree goes (the window closed, quit()), the writer leaves first, being the root's
-# last child; it writes everything waiting, ends its thread and from then on writes at once, so the saves the other
-# nodes make as they leave and are freed go straight to disk. flush_and_wait() writes everything waiting and waits
-# for it (the tests; a reader that wants a file the writer may still hold: settle()).
-#
-# Quiet moments (quiet_moment(), for the databases' saves; save_due()): no key, button or mouse movement for
-# IDLE_QUIET_MS, or what `quiet_source` says (MapExplorer: the character resting or sleeping, or the game not
-# connected).
-
-## Appends wait this long after the first one not yet written (the logs are batched).
 const LOG_FLUSH_MS: int = 3000
-## A database with changes saves at most this often: this long after its first change not yet written.
 const DB_SAVE_INTERVAL_MS: int = 60000
-## At a quiet moment a database saves sooner, but not within this long of its last save.
 const QUIET_SAVE_GAP_MS: int = 10000
-## No input for this long is a quiet moment.
 const IDLE_QUIET_MS: int = 15000
-## The play log, and the size past which it is moved to play.1.log when the game starts.
 const PLAY_LOG: String = "user://logs/play.log"
 const PLAY_LOG_LIMIT_BYTES: int = 4 * 1024 * 1024
-## How often the writer looks at the clock while appends wait for their batch.
 const POLL_MS: int = 50
 
 const SHARED: StringName = &"io_queue"
 
 enum Kind { APPEND, REPLACE, CALL }
 
-## Says whether the game is at a quiet moment besides being idle (resting, sleeping, not connected). Main thread.
 var quiet_source: Callable = Callable()
-## Jobs done and writes made, for the tests and the long-frame reader.
 var jobs_done: int = 0
 var writes_made: int = 0
 var calls_done: int = 0
@@ -69,24 +21,17 @@ var calls_done: int = 0
 var _mutex := Mutex.new()
 var _wake := Semaphore.new()
 var _thread: Thread = null
-## The jobs waiting, in order: {kind, path, parts (APPEND: Array of PackedByteArray), text (REPLACE), call (CALL),
-## job (CALL: an IoJob or null)}.
 var _jobs: Array[Dictionary] = []
-## When the waiting appends and replaces are written; -1 while nothing waits.
+var _batch: Array[Dictionary] = []
+var _batch_from: int = 0
 var _due_ms: int = -1
 var _urgent: bool = false
 var _stopping: bool = false
-## The writer is doing a batch it took.
 var _busy: bool = false
-## After close(): every call writes at once.
 var _closed: bool = false
 var _writer_thread_id: int = -1
 var _last_input_ms: int = 0
 
-# -- Who has it ---------------------------------------------------------------------------------
-
-## Installs the game's writer under `root` (deferred: the root may be busy setting up its children) and makes it the
-## one shared() gives. Main thread. Returns the one already installed, if any.
 static func install(root: Node) -> IoQueue:
 	var have: IoQueue = shared()
 	if have != null:
@@ -96,19 +41,15 @@ static func install(root: Node) -> IoQueue:
 	queue._last_input_ms = Time.get_ticks_msec()
 	Engine.set_meta(SHARED, queue)
 	root.add_child.call_deferred(queue)
-	queue.in_order(rotate_file.bind(PLAY_LOG, PLAY_LOG_LIMIT_BYTES))
+	queue.in_order(rotate_file.bind(PLAY_LOG, PLAY_LOG_LIMIT_BYTES), PLAY_LOG)
 	return queue
 
-## The writer installed and still open, or null (then everything is written at once on the caller's thread).
 static func shared() -> IoQueue:
 	if not Engine.has_meta(SHARED):
 		return null
 	var queue: IoQueue = Engine.get_meta(SHARED)
 	return queue if queue != null and not queue._closed else null
 
-# -- The calls ------------------------------------------------------------------------------------
-
-## Adds `text` to the end of `path`, in the next batch.
 static func append(path: String, text: String) -> void:
 	append_bytes(path, text.to_utf8_buffer())
 
@@ -119,7 +60,6 @@ static func append_bytes(path: String, bytes: PackedByteArray) -> void:
 		return
 	queue._submit({"kind": Kind.APPEND, "path": path, "parts": [bytes]}, false)
 
-## Writes `text` as the whole of `path`, beside it first and renamed into place, in the next batch.
 static func replace(path: String, text: String) -> void:
 	var queue: IoQueue = shared()
 	if queue == null:
@@ -127,17 +67,14 @@ static func replace(path: String, text: String) -> void:
 		return
 	queue._submit({"kind": Kind.REPLACE, "path": path, "text": text}, false)
 
-## Calls `call` on the writer after the jobs given before it (at once, here, where there is no writer).
-static func in_order(call: Callable) -> void:
+static func in_order(call: Callable, path: String = "") -> void:
 	var queue: IoQueue = shared()
 	if queue == null:
 		call.call()
 		return
-	queue._submit({"kind": Kind.CALL, "path": "", "call": call, "job": null}, false)
+	queue._submit({"kind": Kind.CALL, "path": path, "call": call, "job": null}, false)
 
-## Runs `call` on the writer as soon as it comes to it, and hands back its answer through the IoJob; where there is
-## no writer, on a Thread of its own (what the saves did before).
-static func run(call: Callable) -> IoJob:
+static func run(call: Callable, path: String = "") -> IoJob:
 	var job := IoJob.new()
 	var queue: IoQueue = shared()
 	if queue == null:
@@ -145,33 +82,51 @@ static func run(call: Callable) -> IoJob:
 		job._thread.start(call)
 		return job
 	job._queue = queue
-	queue._submit({"kind": Kind.CALL, "path": "", "call": call, "job": job}, true)
+	queue._submit({"kind": Kind.CALL, "path": path, "call": call, "job": job}, true)
 	return job
 
-## A line of the play log, with the time; printed where there is no writer (the tests read it there).
 static func log_line(text: String) -> void:
 	if shared() == null:
 		print(text)
 		return
 	append(PLAY_LOG, "%s %s\n" % [Time.get_datetime_string_from_system(false, true), text])
 
-## Writes everything waiting and waits until it is on disk. Not from the writer's own thread (a job that waited for
-## itself), where it does nothing.
 static func flush_shared() -> void:
 	var queue: IoQueue = shared()
 	if queue != null:
 		queue.flush_and_wait()
 
-## Before reading a file the writer may still hold: writes what waits, if anything does.
-static func settle() -> void:
+static func settle(path: String) -> void:
 	var queue: IoQueue = shared()
-	if queue != null and queue.pending():
-		queue.flush_and_wait()
+	if queue != null:
+		queue.settle_path(path)
 
-# -- Quiet moments ----------------------------------------------------------------------------------
+static func has_file(path: String) -> bool:
+	var queue: IoQueue = shared()
+	if queue != null:
+		var state: int = queue.memory_state(path)
+		if state == 1:
+			return true
+		if state == 2:
+			queue.settle_path(path)
+	return FileAccess.file_exists(path)
 
-## The game is at a quiet moment: no input for IDLE_QUIET_MS, or `quiet_source` says so (resting, sleeping, not
-## connected). False where there is no writer installed. Main thread.
+static func read_text(path: String) -> String:
+	var queue: IoQueue = shared()
+	if queue != null:
+		var mem: Variant = queue.pending_replace(path)
+		if mem is String:
+			return str(mem)
+		queue.settle_path(path)
+	return FileAccess.get_file_as_string(path) if FileAccess.file_exists(path) else ""
+
+static func read_json(path: String) -> Variant:
+	var raw: String = read_text(path)
+	if raw.is_empty():
+		return null
+	var json := JSON.new()
+	return json.data if json.parse(raw) == OK else null
+
 static func quiet_moment() -> bool:
 	var queue: IoQueue = shared()
 	if queue == null:
@@ -183,9 +138,6 @@ static func quiet_moment() -> bool:
 	var quiet: bool = queue.quiet_source.call()
 	return quiet
 
-## Whether a database with changes not yet written saves now: at `due_ms` (its first change not yet written plus
-## DB_SAVE_INTERVAL_MS, so at most once a minute), or sooner at a quiet moment, QUIET_SAVE_GAP_MS after its last save
-## (`saved_ms`) at least. `due_ms` < 0: nothing to save.
 static func save_due(due_ms: int, saved_ms: int) -> bool:
 	if due_ms < 0:
 		return false
@@ -199,11 +151,53 @@ func _input(event: InputEvent) -> void:
 			or event is InputEventJoypadButton:
 		_last_input_ms = Time.get_ticks_msec()
 
-## Makes the last input `ms_ago` old (the tests).
 func pretend_idle(ms_ago: int) -> void:
 	_last_input_ms = Time.get_ticks_msec() - ms_ago
 
-# -- The writer -------------------------------------------------------------------------------------
+static func _path_matches(job_path: String, target: String) -> bool:
+	if job_path.is_empty():
+		return false
+	if job_path == target:
+		return true
+	var prefix: String = target.trim_suffix("/")
+	return not prefix.is_empty() and job_path.begins_with(prefix + "/")
+
+func memory_state(path: String) -> int:
+	_mutex.lock()
+	var state: int = _scan_memory_state(_jobs, 0, path)
+	if state == 0 and _busy:
+		state = _scan_memory_state(_batch, _batch_from, path)
+	_mutex.unlock()
+	return state
+
+static func _scan_memory_state(list: Array[Dictionary], from_index: int, path: String) -> int:
+	for index: int in range(list.size() - 1, from_index - 1, -1):
+		var waiting: Dictionary = list[index]
+		var job_path: String = str(waiting.get("path", ""))
+		if not _path_matches(job_path, path):
+			continue
+		var kind: int = waiting["kind"]
+		return 1 if kind == Kind.REPLACE or kind == Kind.APPEND else 2
+	return 0
+
+func pending_replace(path: String) -> Variant:
+	_mutex.lock()
+	var found: Variant = _scan_pending_replace(_jobs, 0, path)
+	if found == null and _busy:
+		found = _scan_pending_replace(_batch, _batch_from, path)
+	_mutex.unlock()
+	return found
+
+static func _scan_pending_replace(list: Array[Dictionary], from_index: int, path: String) -> Variant:
+	for index: int in range(list.size() - 1, from_index - 1, -1):
+		var waiting: Dictionary = list[index]
+		var job_path: String = str(waiting.get("path", ""))
+		if not _path_matches(job_path, path):
+			continue
+		if waiting["kind"] == Kind.REPLACE and job_path == path:
+			return waiting["text"]
+		return false
+	return null
 
 func _submit(job: Dictionary, urgent: bool) -> void:
 	_mutex.lock()
@@ -214,7 +208,6 @@ func _submit(job: Dictionary, urgent: bool) -> void:
 	var path: String = job["path"]
 	var merged: bool = false
 	if job["kind"] == Kind.APPEND:
-		# Onto the last append to the same file, unless something that may read or replace it came after.
 		for index: int in range(_jobs.size() - 1, -1, -1):
 			var waiting: Dictionary = _jobs[index]
 			if waiting["kind"] == Kind.CALL:
@@ -227,7 +220,6 @@ func _submit(job: Dictionary, urgent: bool) -> void:
 					merged = true
 				break
 	elif job["kind"] == Kind.REPLACE:
-		# What waits for the same file since the last call is overwritten by this one.
 		for index: int in range(_jobs.size() - 1, -1, -1):
 			var waiting: Dictionary = _jobs[index]
 			if waiting["kind"] == Kind.CALL:
@@ -246,31 +238,48 @@ func _submit(job: Dictionary, urgent: bool) -> void:
 	_mutex.unlock()
 	_wake.post()
 
-## Something waits or is being written.
 func pending() -> bool:
 	_mutex.lock()
 	var waiting: bool = not _jobs.is_empty() or _busy
 	_mutex.unlock()
 	return waiting
 
-## Writes what waits now rather than at its batch's time.
+func pending_for(path: String) -> bool:
+	if path.is_empty():
+		return pending()
+	_mutex.lock()
+	var waiting: bool = false
+	if _busy:
+		for index: int in range(_batch_from, _batch.size()):
+			if _path_matches(str(_batch[index].get("path", "")), path):
+				waiting = true
+				break
+	if not waiting:
+		for job: Dictionary in _jobs:
+			if _path_matches(str(job.get("path", "")), path):
+				waiting = true
+				break
+	_mutex.unlock()
+	return waiting
+
 func hurry() -> void:
 	_mutex.lock()
 	_urgent = true
 	_mutex.unlock()
 	_wake.post()
 
-## Writes everything waiting and waits until it is written.
-func flush_and_wait() -> void:
+func settle_path(path: String) -> void:
 	if Threads.current() == _writer_thread_id:
 		return
-	if not pending():
+	if not pending_for(path):
 		return
 	hurry()
-	while pending():
+	while pending_for(path):
 		OS.delay_msec(1)
 
-## Writes everything waiting, ends the thread, and from then on writes at once (the game leaving).
+func flush_and_wait() -> void:
+	settle_path("")
+
 func close() -> void:
 	if _closed:
 		return
@@ -289,7 +298,6 @@ func close() -> void:
 	var left: Array[Dictionary] = _jobs
 	_jobs = []
 	_mutex.unlock()
-	# Anything given between the last flush and the thread's end.
 	for job: Dictionary in left:
 		_do(job)
 	if Engine.has_meta(SHARED) and Engine.get_meta(SHARED) == self:
@@ -320,15 +328,21 @@ func _run() -> void:
 			_mutex.unlock()
 			OS.delay_msec(wait)
 			continue
-		var batch: Array[Dictionary] = _jobs
+		_batch = _jobs
+		_batch_from = 0
 		_jobs = []
 		_due_ms = -1
 		_urgent = false
 		_busy = true
 		_mutex.unlock()
-		for job: Dictionary in batch:
-			_do(job)
+		for index: int in range(_batch.size()):
+			_do(_batch[index])
+			_mutex.lock()
+			_batch_from = index + 1
+			_mutex.unlock()
 		_mutex.lock()
+		_batch = []
+		_batch_from = 0
 		_busy = false
 		_mutex.unlock()
 
@@ -353,9 +367,6 @@ func _do(job: Dictionary) -> void:
 				waiter.finish(result)
 	jobs_done += 1
 
-# -- The writes themselves (any thread) -----------------------------------------------------------------
-
-## Adds the parts to the end of `path`, making its directory. False, with a warning, when it cannot.
 static func write_append(path: String, parts: Array) -> bool:
 	DirAccess.make_dir_recursive_absolute(path.get_base_dir())
 	var file := FileAccess.open(path, FileAccess.READ_WRITE if FileAccess.file_exists(path) else FileAccess.WRITE)
@@ -377,7 +388,6 @@ static func write_replace(path: String, text: String) -> bool:
 		return false
 	return true
 
-## Moves `path` to its ".1" twin (the one before is dropped) once it is over `limit` bytes.
 static func rotate_file(path: String, limit: int) -> void:
 	if not FileAccess.file_exists(path):
 		return

@@ -90,7 +90,6 @@ func find_rooms() -> void:
 			if ports.ui.results.item_count >= 50: break
 	# Show moves the view, never the character (navigator.request_room(): nothing is sent to MUME).
 	ports.ui.tell("%d matches (up to 50). Pick one and Show: the view goes there, your character stays." % ports.ui.results.item_count)
-	ports.ui.update_status()
 
 func add_search_result(id: String) -> void:
 	if not ports.map.catalogue().mapped(id):
