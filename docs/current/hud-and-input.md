@@ -242,7 +242,7 @@ first: `${map.door.$1}`. `#var` cannot write either; an unknown one reads empty 
 `#help [GROUP]`. Expansion is bounded by `MAX_DEPTH`, `MAX_COMMANDS`, `MAX_TEXT`.
 
 **Actions** (FEAT.368, [ADR 0156](../adr/0156-an-action-may-send-to-mume.md)): `#action [-char] [>label] PATTERN={COMMANDS}`
-in powwow's syntax (`ActionPattern`, `src/runtime/hud/action_pattern.gd`): `$1`..`$9` one word, `&1`..`&9` the shortest
+in powwow's syntax (the line engine, `LineFates`): `$1`..`$9` one word, `&1`..`&9` the shortest
 text that lets the rest match (at the very end, the rest of the line), `^` first for the line's start (else anywhere),
 `\x` the character itself; case counts. When a line of MUME's matches, COMMANDS run with `$0` the line and `$1`..`$9`
 what the pattern took: `#action >unlocks ^&3 unlocks the $1.=#var tmpdoor=$1`. `>label` is on, `>-label` off;
@@ -255,14 +255,13 @@ a shipped one would only show. Lines are heard from `MMapper.Terminal.Output` of
 runs (what that command produced: the loop bound); each run is bounded as an alias's; one firing more than
 `FIRE_LIMIT` times in `FIRE_WINDOW_S` is switched off for the session and says so.
 
-**Gags**: `#gag [-char] [>label] PATTERN` is an action that keeps a matching line out of the Log
-(`ImportantLog.gag` is `CommandEngine.gags_entry()`); the Transcript keeps every line, and the player's own echoed
-commands are never gagged. `#gag` lists them with this session's hits, `#ungag LABEL|PATTERN|N` takes one away. The
-Gag editor (the Log's menu, "Gag this line…") writes a `#gag` action: a word cycles literal, `$N`, `&N`, a drag makes
-`&N`, an optional label; it edits Gags only (other actions are typed or written). The Log & Transcript settings list the
-Gags and switch the labelled ones. The client-wide `gags.txt` of FEAT.34 was migrated once (`RulesMigration`, marker
-`rules-migrated-feat368`) into `#gag` lines of the Core's file, a `[group]` becoming the label and a group
-switched off a Gag written off; a rule powwow's syntax cannot say (`re:`, a colour condition) is kept there as a comment.
+**Gags, levels and marks** (FEAT.456; `docs/current/session-and-protocol.md`, "Gags and Highlights"): `#gag [-char] [>label] PATTERN` is
+Log level 0, `#level PATTERN=N` any level, `#mark PATTERN=COLOUR [bold] [pulse|notice] [{$n}]` a colour; the Transcript keeps every
+line and the player's own echoed commands are never gagged. The Log's menu ("Gag", "Highlight") opens the Edit Line Fate dialog
+(`LineFateDialog`): the line's pattern, its level, its mark, and which rule the line has now; saving writes `#gag`, `#level` and
+`#mark` lines into the Core's file. The Log & Transcript settings list the labelled ones as switches. The client-wide `gags.txt`
+(FEAT.34) and `highlights.txt` (FEAT.43) were migrated once (`RulesMigration`, markers `rules-migrated-feat368` and
+`rules-migrated-feat456-marks`); a rule powwow's syntax cannot say (`re:`, a colour condition) is kept as a comment or listed in the report.
 
 **Output zones** (`OutputZones`): `#show ZONE [TEXT]` shows TEXT (in an action with none, the matched line) in `log`
 (the Log, a line of the client's own), `comms`, `combat`, `group`, `info` (the console's sorted tabs; their strip is
@@ -595,7 +594,7 @@ Fast tier (`tests/tiers.txt`, run by `tools/verifier.sh` and gates): `client_bin
 `thing_card_smoke`, `keeper_card_smoke`, `smart_panel_smoke`, `quick_strip_smoke`, `status_line_smoke`,
 `effects_strip_smoke`, `group_frames_smoke`, `unit_frame_smoke`, `hud_round3_smoke`, `hud_resize_smoke`,
 `inventory_model_smoke`, `inventory_operations_smoke`, `inventory_visual_smoke`, `inventory_actions_smoke`,
-`equipment_doll_smoke`, `client_actions_smoke`, `gag_editor_smoke`. Map tier (unlisted): `input_routing_smoke`, `command_engine_smoke`, `key_presses_smoke`,
+`equipment_doll_smoke`, `client_actions_smoke`, `line_fates_smoke`. Map tier (unlisted): `input_routing_smoke`, `command_engine_smoke`, `key_presses_smoke`,
 `alias_buttons_smoke`, `slot_bindings_smoke`, `input_layer_smoke`, `hud_smoke`, `discovery_smoke`, `profiles_smoke`,
 `inventory_smoke`. Run one with `tools/quick_gate.sh name_smoke`. Off-screen pictures: `tools/hud_capture.gd`,
 `tools/room_card_capture.gd`, `tools/thing_card_capture.gd`, `tools/status_line_capture.gd`,

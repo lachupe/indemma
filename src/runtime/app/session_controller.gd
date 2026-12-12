@@ -134,11 +134,7 @@ var log_rules := LogRuleEditor.new()
 var log_menu := LogMenu.new()
 ## The Log & Transcript settings (FEAT.57), opened by the gear on the prompt line.
 var log_settings := LogSettingsDialog.new()
-## The Highlight list (FEAT.43): highlights.txt in the user folder, applied to the lines the Log keeps.
-var highlight_list := HighlightList.new()
-## The Gag editor (FEAT.35), opened from the Log's menu on a line: it writes a `#gag` action (FEAT.368), and makes
-## Highlights too (FEAT.43).
-var gag_editor := GagEditor.new()
+var fate_dialog := LineFateDialog.new()
 ## The explorer's features the facts read, found once they have joined (after setup_link()): DoorState, CharItems.
 var _door_state: DoorStateScript
 var offline_doors: OfflineDoors # the game's part of a door offline (FEAT.218)
@@ -441,18 +437,22 @@ func setup_link() -> void:
 ## right click on it opens (the Gag editor, the Highlight editor, MMapper's rule editor); the Log & Transcript settings
 ## (FEAT.57: the Gags on/off, reload, the rules folder, the automatic commands, the console's own settings).
 func setup_gags() -> void:
-	important_log.gag = func(entry: Dictionary) -> bool: return commands != null and commands.engine.gags_entry(entry)
+	important_log.fate = func(entry: Dictionary) -> Dictionary:
+		return commands.engine.fate_of_entry(entry) if commands != null else {}
+	important_log.noticed = func(line: String, style: Dictionary) -> void:
+		hud.highlight_notice.add(line, str(style.get("colour", "")))
 	log_menu.rank_line = log_rules.open_for
-	gag_editor.save_gag = func(pattern: String, label: String) -> String:
+	fate_dialog.fates_source = func() -> LineFates: return commands.engine.rule_fates() if commands != null else null
+	fate_dialog.save_rule = func(verb: String, args: String) -> String:
 		if commands == null:
 			return "no rules are loaded"
-		commands.engine.run_client("gag", (">%s " % label if not label.is_empty() else "") + pattern)
-		return "it is not a pattern" if commands.engine.stopped() else ""
-	hud.add_popup(gag_editor)
-	log_menu.gag_line = gag_editor.open_for
-	gag_editor.saved.connect(func(rule: String) -> void:
-		console.write_notice("%s saved: %s" % ["Highlight" if gag_editor.mode == "highlight" else "Gag", rule]))
-	setup_highlights()
+		commands.engine.run_client(verb, args)
+		return "it is not a rule" if commands.engine.stopped() else ""
+	hud.add_popup(fate_dialog)
+	log_menu.gag_line = func(entry: Variant) -> void: fate_dialog.open_for(entry, true)
+	log_menu.highlight_line = func(entry: Variant) -> void: fate_dialog.open_for(entry, false)
+	fate_dialog.saved.connect(func(lines: PackedStringArray) -> void:
+		console.write_notice("Saved: %s" % ", ".join(lines)))
 	# The (auto) lines' filter (FEAT.36) and the console's settings (FEAT.57): kept in the user settings.
 	console.auto_filter_changed.connect(ports.ui.remember_settings)
 	console.settings_changed.connect(ports.ui.remember_settings)
@@ -470,7 +470,6 @@ func setup_log_settings() -> void:
 	log_settings.reload_rules = func() -> void:
 		if commands != null:
 			commands.reload()
-	log_settings.highlights = highlight_list
 	log_settings.region = hud.full_dialog_region
 	log_settings.reported.connect(func(text: String) -> void: console.write_notice(text))
 	log_settings.changed.connect(ports.ui.remember_settings)
@@ -481,19 +480,6 @@ func setup_log_settings() -> void:
 		if tab == SettingsWindow.LOG:
 			log_settings.open())
 	console.settings_requested.connect(func() -> void: settings.toggle(SettingsWindow.LOG))
-
-## The Highlights (FEAT.43): the client-wide Highlight list on the lines the Log keeps (after the Gags), drawn by the
-## console; a level-3 one also said beside the player's frame. Its groups in the Log & Transcript settings, its editor the Gag editor's.
-func setup_highlights() -> void:
-	ports.ui.add_node(highlight_list)
-	important_log.highlight = highlight_list.highlight
-	print("highlights: %d rules, %s engine%s" % [highlight_list.rules().size(), highlight_list.engine_kind,
-		"" if highlight_list.problems.is_empty() else " (%s)" % "; ".join(highlight_list.problems)])
-	highlight_list.highlighted.connect(func(_rule: Dictionary, line: String, style: Dictionary) -> void:
-		if TypedRead.int_of(style, "level", 1) >= 3:
-			hud.highlight_notice.add(line, str(style.get("colour", ""))))
-	gag_editor.highlights = highlight_list
-	log_menu.highlight_line = gag_editor.open_highlight_for
 
 ## The action model (TODO 8.13 step 2): its rules read, the HUD given it, its facts kept from the stores' own
 ## signals, and MUME's refusals handed to it. Nothing here sends a command.

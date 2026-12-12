@@ -61,19 +61,14 @@ var version: int = 0
 ## How many Lines arrived in all, and requests went out, for the checks.
 var received: int = 0
 var sent: int = 0
-## (entry: Dictionary) -> bool: whether a Line is gagged (CommandEngine.gags_entry(): the player's `#gag` actions,
-## FEAT.368), on top of MMapper's ranking. A gagged Line is neither kept nor told; the Transcript (Main) still has it.
-var gag: Callable
-## How many Lines gag kept out.
+var fate: Callable
 var gagged: int = 0
 var watched: int = 0
 ## The file the user's rules are kept in (RULES_FILE), "" for none (a test, a capture).
 var rules_path: String = ""
 ## How many rules and switched-off defaults were sent again on this connection, for the checks and the log.
 var restored: int = 0
-## (entry: Dictionary) -> Dictionary: a kept Line's Highlight style (HighlightList.highlight(), FEAT.43), {} for none;
-## kept as the entry's `highlight` for the Log's view to draw. Tried after gag: a gagged Line is not highlighted.
-var highlight: Callable
+var noticed: Callable
 
 var _entries: Array[Dictionary] = []
 var _rules: Dictionary = {}
@@ -203,15 +198,21 @@ func receive(package: String, payload: Variant) -> void:
 				rule_saved.emit(payload)
 
 func add_line(fields: Dictionary) -> void:
-	if gag.is_valid() and bool(gag.call(fields)):
+	var verdict: Dictionary = fate.call(fields) if fate.is_valid() else {}
+	if not verdict.is_empty() and int(verdict["level"]) == 0:
 		gagged += 1
 		return
 	var entry: Dictionary = fields.duplicate()
 	entry["received"] = float(clock.call())
-	if highlight.is_valid():
-		var style: Dictionary = highlight.call(fields)
+	if not verdict.is_empty():
+		entry["ranked"] = TypedRead.int_of(fields, "priority", 2)
+		entry["priority"] = int(verdict["level"])
+		entry["fate"] = verdict
+		var style: Dictionary = verdict.get("style", {})
 		if not style.is_empty():
 			entry["highlight"] = style
+			if int(style["level"]) >= 3 and noticed.is_valid():
+				noticed.call(str(style["line"]), style)
 	_entries.append(entry)
 	while _entries.size() > LIMIT:
 		_entries.pop_front()

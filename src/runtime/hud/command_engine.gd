@@ -23,7 +23,7 @@ extends RefCounted
 #                `$map.door.w`, so an alias or a key with a direction argument reads that door's word.
 #   #command     a Client command, never sent to MUME. The built-ins below; the game adds its own (handle()).
 #                `#print TEXT` is Powwow's #print for plain text (FEAT.38): a notice line, variables filled in.
-#   Action       `#action >unlocks ^&3 unlocks the $1.=#var tmpdoor=$1` (FEAT.368, powwow's syntax: ActionPattern): a line
+#   Action       `#action >unlocks ^&3 unlocks the $1.=#var tmpdoor=$1` (FEAT.368, powwow's syntax: LineFates): a line
 #                of MUME's that matches runs the commands, $0 the line and $1..$9 what the pattern took. `#gag PATTERN` is
 #                an action that keeps the line out of the Log (gags_entry()); the Transcript keeps every line. An action
 #                may send to MUME (ADR 0156: the player's own; keeping within MUME's rules is the player's call). It never
@@ -53,7 +53,12 @@ const ECHO_KEPT: int = 8
 ## The roots of the read-only names (FEAT.369): what the game sends, and the client's local map.
 const READ_ONLY_ROOTS: PackedStringArray = ["gmcp", "map"]
 const RAW: Array[String] = ["alias", "bind", "list", "prompt", "send", "unalias", "unbind", "gag", "ungag", "button", "unbutton", "slot",
-	"action", "unaction"]
+	"action", "unaction", "level", "unlevel", "mark", "unmark", "reaction", "unreaction"]
+const RULE_NAMES: Dictionary[String, String] = {"action": "Action", "gag": "Gag", "level": "Level", "mark": "Mark", "reaction": "Reaction"}
+const RULE_HINTS: Dictionary[String, String] = {
+	"action": "#action [>label] PATTERN={COMMANDS} adds one.", "gag": "#gag PATTERN adds one.",
+	"level": "#level PATTERN=N adds one.", "mark": "#mark PATTERN=COLOUR adds one.", "reaction": "#reaction KIND level=N adds one.",
+}
 const BUILT_INS: Dictionary[String, String] = {
 	"alias": "#alias [-char] name=commands · #alias lists them",
 	"unalias": "#unalias [-char] name",
@@ -72,6 +77,13 @@ const BUILT_INS: Dictionary[String, String] = {
 	"unaction": "#unaction [-char] label|PATTERN",
 	"gag": "#gag [-char] [>label] PATTERN: lines that match are kept out of the Log (the Transcript keeps them) · #gag lists them",
 	"ungag": "#ungag [-char] label|PATTERN|N (N from #gag's list)",
+	"level": "#level [-char] [>label] PATTERN=N or KIND=N: the Log level 0 to 10 of the lines that match (0 keeps them out of the Log) · #level lists them",
+	"unlevel": "#unlevel [-char] label|PATTERN",
+	"mark": "#mark [-char] [>label] PATTERN=COLOUR [bold] [pulse|notice] [{$1}]: lines that match are drawn in COLOUR in the Log, the part {$1} only · #mark lists them",
+	"unmark": "#unmark [-char] label|PATTERN",
+	"reaction": "#reaction [-char] KIND [level=N] [zone=log|comms|toast] [colour=C] [bold] [pulse|notice] [sound=ID|off]"
+		+ " · #reaction KIND off: the shipped reaction of a kind of line, changed · #reaction lists them",
+	"unreaction": "#unreaction [-char] label|KIND",
 	"help": "#help [GROUP]: the client commands, a group a page",
 	"include": "#include [-char] NAME: the include file NAME (config/include/NAME.txt)"
 		+ " laid under the profile, whose own entries win · #include lists the files laid, lowest first",
@@ -126,17 +138,12 @@ var _tripped: Dictionary[String, bool] = {}
 var _sent_recent: PackedStringArray = []
 ## A line of MUME's in progress (hear_output(): text after its last newline).
 var _partial: String = ""
-## Each action's pattern compiled, by pattern text.
-var _patterns: Dictionary[String, Dictionary] = {}
-## The Gags' hits this session, for #gag's list: key -> count.
-var gag_hits: Dictionary[String, int] = {}
+var fates := LineFates.new()
+var _by_key: Dictionary[String, Dictionary] = {}
 ## The effective actions, built once per change of the rules (PERF.49; _actions_built(), the one builder): every line
 ## heard (hear()) and every Log entry (gag_of()) reads them, so a line never walks the layers nor copies an action.
 ## Forgotten by rules_edited(): the `changed` signal, a layer set, restack().
 var _built: Array[Dictionary] = []
-## Of those, the ones that are on, with their compiled pattern: [action, compiled] for hear() and for gag_of().
-var _heard_by: Array[Array] = []
-var _gagged_by: Array[Array] = []
 var _fresh: bool = false
 ## How many times the effective actions were built (a test counts them: once per change, never per line).
 var actions_builds: int = 0
@@ -612,9 +619,11 @@ func client_command(name: String, args: String, context: Dictionary) -> void:
 		"include": _include(args, true)
 		"uninclude": _include(args, false)
 		"action": _action(args)
-		"unaction": _unaction(args, false)
+		"unaction": _unaction(args, "action")
 		"gag": _gag(args)
-		"ungag": _unaction(args, true)
+		"ungag": _unaction(args, "gag")
+		"level", "mark", "reaction": _rule(name, args)
+		"unlevel", "unmark", "unreaction": _unaction(args, name.trim_prefix("un"))
 		_:
 			if handlers.has(name):
 				handlers[name].call(args, context)
@@ -962,15 +971,16 @@ func _actions_built() -> Array[Dictionary]:
 			else:
 				at[key] = out.size()
 				out.append(_shown_action(layer, key))
-	var heard_by: Array[Array] = []
-	var gagged_by: Array[Array] = []
+	_by_key.clear()
 	for action: Dictionary in out:
-		if bool(action["on"]):
-			(gagged_by if bool(action["gag"]) else heard_by).append([action, _compiled(str(action["pattern"]))])
-	# New lists, never the old ones changed: a hear() loop running an action's #action keeps the list it began with.
+		_by_key[str(action["key"])] = action
+	var specs: Array = []
+	for action: Dictionary in out:
+		specs.append(InputProfile.fate_spec(action))
+	var problems: PackedStringArray = fates.set_rows(specs)
+	if not problems.is_empty():
+		push_warning("line rules: %s" % "; ".join(problems))
 	_built = out
-	_heard_by = heard_by
-	_gagged_by = gagged_by
 	_fresh = true
 	actions_builds += 1
 	return _built
@@ -988,11 +998,11 @@ func _shown_action(layer: InputProfile, key: String) -> Dictionary:
 ## the profile above them. `layer` (#ungag -char / -core): that profile alone. `gag`: only Gags; otherwise only the
 ## actions that are no Gag. #ungag, set_action_on() (#action +/-label, the Log settings' switches) and #action >label read
 ## it; before, #gag listed an include file's or a shipped Gag that #ungag and the switches could not find.
-func _locate(word: String, gag: bool, layer: InputProfile = null) -> Array:
-	var keys: PackedStringArray = [">" + word.trim_prefix(">"), ("gag " if gag else "") + word]
+func _locate(word: String, rule: String, layer: InputProfile = null) -> Array:
+	var keys: PackedStringArray = [">" + word.trim_prefix(">"), ("" if rule == "action" else rule + " ") + word]
 	for from: InputProfile in ([layer] if layer != null else [character, core]):
 		for key: String in keys:
-			if from.actions.has(key) and bool(from.actions[key].get("gag", false)) == gag:
+			if from.actions.has(key) and InputProfile.rule_of(from.actions[key]) == rule:
 				return [from, key, from]
 	if layer != null:
 		return []
@@ -1000,7 +1010,7 @@ func _locate(word: String, gag: bool, layer: InputProfile = null) -> Array:
 	for at: int in range(read_only.size() - 1, -1, -1):
 		var from: InputProfile = read_only[at]
 		for key: String in keys:
-			if from.actions.has(key) and bool(from.actions[key].get("gag", false)) == gag:
+			if from.actions.has(key) and InputProfile.rule_of(from.actions[key]) == rule:
 				var into: InputProfile = character if from.under == character.name and not character.character.is_empty() else core
 				return [into, key, from]
 	return []
@@ -1020,7 +1030,7 @@ func _action(args: String) -> void:
 	var layer: InputProfile = picked[0]
 	var text: String = str(picked[1])
 	if text.is_empty():
-		said.emit(_listing(false), false)
+		said.emit(_listing("action"), false)
 		return
 	# `#action +label` / `-label`: switched on or off where it stands.
 	if (text.begins_with("+") or text.begins_with("-")) and not text.contains(" ") and not text.contains("="):
@@ -1033,7 +1043,7 @@ func _action(args: String) -> void:
 		# `#action >label` alone: that action shown.
 		var head: Array = InputProfile.label_of(text)
 		if text.begins_with(">") and str(head[1]).is_empty():
-			var found: Array = _locate(str(head[0]["label"]), false)
+			var found: Array = _locate(str(head[0]["label"]), "action")
 			said.emit(InputProfile.action_line(found[2].actions[found[1]]) if not found.is_empty() else "No action %s." % head[0]["label"], false)
 			return
 		_fail(str(action["error"]) + ".")
@@ -1041,11 +1051,32 @@ func _action(args: String) -> void:
 	var key: String = InputProfile.action_key(action)
 	# powwow: an unlabelled pattern with no commands takes that action away.
 	if str(action["label"]).is_empty() and str(action["commands"]).strip_edges().is_empty():
-		_unaction(("-char " if layer == character else "") + str(action["pattern"]), false)
+		_unaction(("-char " if layer == character else "") + str(action["pattern"]), "action")
 		return
 	layer.actions[key] = action
 	_tripped.erase(key)
 	said.emit("Action %s (%s)." % [InputProfile.action_line(action).trim_prefix("#action "), layer.name], false)
+	changed.emit("actions", layer)
+
+func _rule(verb: String, args: String) -> void:
+	var picked: Array = _layer_option(args)
+	if _stopped:
+		return
+	var layer: InputProfile = picked[0]
+	var text: String = str(picked[1])
+	if text.is_empty():
+		said.emit(_listing(verb), false)
+		return
+	if (text.begins_with("+") or text.begins_with("-")) and not text.contains(" ") and not text.contains("="):
+		if not set_action_on(text.substr(1), text.begins_with("+")):
+			_fail("#%s: no %s labelled %s." % [verb, verb, text.substr(1)])
+		return
+	var rule: Dictionary = InputProfile.parse_rule(verb, text)
+	if rule.has("error"):
+		_fail(str(rule["error"]) + ".")
+		return
+	layer.actions[InputProfile.action_key(rule)] = rule
+	said.emit("%s %s (%s)." % [RULE_NAMES[verb], InputProfile.action_line(rule).trim_prefix("#" + verb + " "), layer.name], false)
 	changed.emit("actions", layer)
 
 func _gag(args: String) -> void:
@@ -1055,7 +1086,7 @@ func _gag(args: String) -> void:
 	var layer: InputProfile = picked[0]
 	var text: String = str(picked[1])
 	if text.is_empty():
-		said.emit(_listing(true), false)
+		said.emit(_listing("gag"), false)
 		return
 	var action: Dictionary = InputProfile.parse_gag(text)
 	if action.has("error"):
@@ -1066,13 +1097,14 @@ func _gag(args: String) -> void:
 	changed.emit("actions", layer)
 
 ## #unaction / #ungag: a label, a pattern, or for #ungag the N-th of #gag's list.
-func _unaction(args: String, gag: bool) -> void:
+func _unaction(args: String, rule: String) -> void:
 	var picked: Array = _layer_option(args, false)
 	if _stopped:
 		return
 	var word: String = str(picked[1]).strip_edges()
-	var name: String = "#ungag" if gag else "#unaction"
-	if gag and word.is_valid_int():
+	var name: String = "#un" + ("action" if rule == "action" else rule)
+	var what: String = RULE_NAMES[rule]
+	if rule == "gag" and word.is_valid_int():
 		var listed: Array[Dictionary] = gags()
 		var number: int = int(word)
 		if number < 1 or number > listed.size():
@@ -1080,20 +1112,18 @@ func _unaction(args: String, gag: bool) -> void:
 			return
 		var chosen: Dictionary = listed[number - 1]
 		word = str(chosen["label"]) if not str(chosen["label"]).is_empty() else str(chosen["pattern"])
-	var found: Array = _locate(word, gag, picked[0])
+	var found: Array = _locate(word, rule, picked[0])
 	if found.is_empty():
-		_fail("%s: no %s %s." % [name, "Gag" if gag else "action", word])
+		_fail("%s: no %s %s." % [name, what, word])
 		return
 	var layer: InputProfile = found[0]
 	var key: String = found[1]
-	var what: String = "Gag" if gag else "Action"
 	if found[2] != layer:
-		# read only where it stands (an include file, a shipped one): switched off in the profile above it instead
 		layer.actions[key] = (found[2] as InputProfile).actions[key].duplicate()
 		layer.actions[key]["on"] = false
 		_tripped.erase(key)
-		said.emit("%s %s is in %s, which is read only: switched off in %s (%s +%s switches it on again)." % [
-			what, word, (found[2] as InputProfile).name, layer.name, "#gag" if gag else "#action", word], false)
+		said.emit("%s %s is in %s, which is read only: switched off in %s (#%s +%s switches it on again)." % [
+			what, word, (found[2] as InputProfile).name, layer.name, rule, word], false)
 		changed.emit("actions", layer)
 		return
 	layer.actions.erase(key)
@@ -1106,8 +1136,8 @@ func _unaction(args: String, gag: bool) -> void:
 ## false where none is. One of an include file or a shipped layer (read only) is copied into the profile above it and
 ## switched there (FEAT.394, FIX.801).
 func set_action_on(label: String, on: bool) -> bool:
-	for gag: bool in [false, true]:
-		var found: Array = _locate(label, gag)
+	for rule: String in RULE_NAMES:
+		var found: Array = _locate(label, rule)
 		if found.is_empty():
 			continue
 		var layer: InputProfile = found[0]
@@ -1115,40 +1145,43 @@ func set_action_on(label: String, on: bool) -> bool:
 			layer.actions[found[1]] = (found[2] as InputProfile).actions[found[1]].duplicate()
 		layer.actions[found[1]]["on"] = on
 		_tripped.erase(str(found[1]))
-		said.emit("%s %s %s (%s)." % ["Gag" if gag else "Action", label, "on" if on else "off", layer.name], false)
+		said.emit("%s %s %s (%s)." % [RULE_NAMES[rule], label, "on" if on else "off", layer.name], false)
 		changed.emit("actions", layer)
 		return true
 	return false
+
+func rules_of(rule: String) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	for action: Dictionary in effective_actions():
+		if InputProfile.rule_of(action) == rule:
+			out.append(action)
+	return out
 
 ## The Gags in effect, in order.
 func gags() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	for action: Dictionary in effective_actions():
-		if bool(action["gag"]):
+		if InputProfile.rule_of(action) == "gag":
 			out.append(action)
 	return out
 
-func _listing(gag: bool) -> String:
+func _listing(rule: String) -> String:
 	var lines: PackedStringArray = []
 	var number: int = 0
+	var verb: String = "#" + rule
 	for action: Dictionary in effective_actions():
-		if bool(action["gag"]) != gag:
+		if InputProfile.rule_of(action) != rule:
 			continue
 		number += 1
 		var state: String = "" if bool(action["on"]) else ", off"
 		if _tripped.has(str(action["key"])):
 			state = ", off this session: it fired too often"
-		var line: String = InputProfile.action_line(action).trim_prefix("#gag " if gag else "#action ")
-		lines.append(("%d. %s (%s%s%s)" % [number, line, action["layer"], state,
-			", %d hits" % gag_hits[str(action["key"])] if gag and gag_hits.has(str(action["key"])) else ""]))
+		var line: String = InputProfile.action_line(action).trim_prefix(verb + " ")
+		var count: int = fates.hits(str(action["key"])) if rule != "action" else 0
+		lines.append("%d. %s (%s%s%s)" % [number, line, action["layer"], state, ", %d hits" % count if count > 0 else ""])
 	if lines.is_empty():
-		return "No Gags yet. #gag PATTERN adds one." if gag else "No actions yet. #action [>label] PATTERN={COMMANDS} adds one."
-	return ("Gags:\n" if gag else "Actions:\n") + "\n".join(lines)
-
-func _compiled(pattern: String) -> Dictionary:
-	if not _patterns.has(pattern):
-		_patterns[pattern] = ActionPattern.compile(pattern)
-	return _patterns[pattern]
+		return "No %ss yet. %s" % [RULE_NAMES[rule], RULE_HINTS[rule]]
+	return "%ss:\n" % RULE_NAMES[rule] + "\n".join(lines)
 
 ## Terminal output of MUME's as it arrives (a chunk; `go_ahead` where it ends at a prompt): each whole line heard
 ## (hear()). What follows the last newline waits for the next chunk; at a go-ahead it is the prompt, which no action
@@ -1165,27 +1198,25 @@ func hear_output(text: String, go_ahead: bool = false) -> void:
 ## Not while a command runs (the line is what it produced), not the player's own command echoed, and not a Gag
 ## (those act on the Log: gags_entry()). Returns how many actions fired.
 func hear(raw: String) -> int:
-	var line: String = LineStart.clean(raw)
+	var line: String = fates.clean(raw)
 	if line.is_empty() or _running > 0:
 		return 0
 	var echoed: int = _sent_recent.find(line)
 	if echoed >= 0:
 		_sent_recent.remove_at(echoed)
 		return 0
-	var fired: int = 0
 	_actions_built()
-	for pair: Array in _heard_by:
-		var action: Dictionary = pair[0]
-		if _tripped.has(str(action["key"])):
-			continue
-		var found: Dictionary = ActionPattern.captures(pair[1], line)
-		if found.is_empty():
+	var fate: Dictionary = fates.evaluate_line(raw, "", false, {}, PackedStringArray(), false, true)
+	var fired: int = 0
+	for heard: Dictionary in fate.get("actions", []):
+		var action: Dictionary = _by_key.get(str(heard["id"]), {})
+		if action.is_empty() or _tripped.has(str(action["key"])):
 			continue
 		if not _may_fire(action):
 			continue
 		fired += 1
 		var saved: Array = _enter()
-		_run_line(str(action["commands"]), found, 0, true)
+		_run_line(str(action["commands"]), heard["captures"], 0, true)
 		_leave(saved)
 	return fired
 
@@ -1210,23 +1241,16 @@ func _may_fire(action: Dictionary) -> bool:
 	_fired[key] = kept
 	return true
 
-## Whether a Log entry ({plain, text, tags}) is kept out of the Log by a Gag that is on (ImportantLog.gag). The
-## player's own commands and the client's own lines are never gagged.
-func gags_entry(entry: Dictionary) -> bool:
-	if bool(entry.get("local", false)) or "echo" in entry.get("tags", []):
-		return false
-	var line: String = LineStart.clean(str(entry.get("plain", AnsiText.strip(str(entry.get("text", ""))))))
-	return not gag_of(line).is_empty()
-
-## The Gag that is on and matches `line` (its text as the rules read it), {} for none; counts its hit.
-func gag_of(line: String) -> Dictionary:
-	if line.is_empty():
-		return {}
+func rule_fates() -> LineFates:
 	_actions_built()
-	for pair: Array in _gagged_by:
-		var action: Dictionary = pair[0]
-		if not ActionPattern.captures(pair[1], line).is_empty():
-			var key: String = str(action["key"])
-			gag_hits[key] = int(gag_hits.get(key, 0)) + 1
-			return action
-	return {}
+	return fates
+
+func fate_of_entry(entry: Dictionary) -> Dictionary:
+	_actions_built()
+	var own: bool = bool(entry.get("local", false)) or "echo" in entry.get("tags", [])
+	var plain: String = str(entry.get("plain", AnsiText.strip(str(entry.get("text", "")))))
+	var given: Dictionary = {"level": int(entry.get("priority", 2)), "route": str(entry.get("route", "log")), "rule": str(entry.get("rule", ""))}
+	var fate: Dictionary = fates.evaluate_line(plain, str(entry.get("text", "")), own, given, PackedStringArray(), true, false)
+	if not fate.is_empty():
+		fate["style"] = fates.style_of(fate, str(entry.get("text", "")), plain)
+	return fate

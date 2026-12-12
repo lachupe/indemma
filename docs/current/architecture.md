@@ -217,7 +217,6 @@ load (no `.so`, another OS or CPU, the web export) or a switch turns it off. The
 | Native | Library | Twin | Switch | Held equal by |
 |---|---|---|---|---|
 | `NativeBands` | `native/band_body/`, `native/bin/libband_body.so` | `RoomBands.band_body()` and `SideKindBands`, chosen in `src/runtime/rooms/band_bodies.gd` | `--native-bands`, `INDEMMA_NATIVE_BANDS=0/1`, fast rooms | `tests/native_bands_smoke.gd` (map tier) |
-| `NativeGagIndex` | `native/gags/`, `native/bin/libgag_index.so` | `GagIndex` (`src/runtime/session/gags/gag_index.gd`), chosen by `LineRuleList` (the Highlights) | `INDEMMA_NATIVE_GAGS=0` | `tests/gag_engine_smoke.gd` (fast) |
 
 `INDEMMA_NATIVE_LIBRARY=res://...` loads another `.gdextension`. `tests/native_fallback_smoke.gd` (fast) uses a missing
 one to check the fallback. The start log names which body is in use.
@@ -329,7 +328,7 @@ not a gate.
 | Render layers | `tests/render_layers_smoke.gd` | fast |
 | Jobs, budget, writer | `tests/job_queue_smoke.gd` (fast, serial), `tests/frame_budget_smoke.gd`, `tests/io_queue_smoke.gd` | fast |
 | Protocol, materials | `tests/protocol_smoke.gd`, `tests/material_library_smoke.gd` | fast |
-| Native twins | `tests/native_fallback_smoke.gd`, `tests/gag_engine_smoke.gd` (fast); `tests/native_bands_smoke.gd` (map) | |
+| Native twins | `tests/native_fallback_smoke.gd` (fast); `tests/native_bands_smoke.gd` (map) | |
 
 ## History
 

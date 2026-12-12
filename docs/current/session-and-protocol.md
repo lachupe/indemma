@@ -22,8 +22,9 @@ not copy them. Why Gags run in the client is [ADR 0001](../adr/0001-gags-in-a-cl
 | `src/runtime/session/xml_stream.gd`, `mmapper_probe.gd` | `XmlStream`: MUME's markup by category; `MmapperProbe`: does MMapper listen |
 | `src/runtime/session/transcript_filter.gd`, `quiet_read.gd`, `known_skills.gd`, `char_level_request.gd` | Descriptions left out of the Transcript; the client's own reads (`prac`, level) |
 | `src/runtime/session/important_log.gd`, `auto_commands.gd` | MMapper's ranked Log lines and rules; the Log line for each command the client sends itself |
-| `src/runtime/session/gags/` | `LineRuleList`, `GagRule`, `GagIndex`, `LineStart`, `HighlightList`, `HighlightRule`, `HighlightStyle`, `HighlightPulse`, `HighlightStarter` |
-| `native/gags/`, `native/gag_index.gdextension` | `NativeGagIndex`, the C++ matcher behind `LineRuleList` (the Highlights) |
+| `src/runtime/session/line_fates.gd`, `src/runtime/session/gags/` | `LineFates` (the client's side of indemma-libs' `LineEngine`), `HighlightStyle`, `HighlightPulse` |
+| `native/mumecore_godot/src/line_engine_node.*` | `LineEngineNode`, the GDExtension class over `mumeproto::LineEngine` (FEAT.456) |
+| `native/gags/`, `native/gag_index.gdextension` | `NativeGagIndex`, no longer loaded by anything; removed with the release tooling that still builds it (FEAT.456 slice 4) |
 | `src/runtime/session/combat_feed.gd` | `CombatFeed`: `MMapper.Combat.Event` routed to typed signals |
 | `src/runtime/world/combat_director.gd` | `CombatDirector`: the fight on the figures; helpers `combat_blows.gd`, `combat_states.gd`, `combat_group.gd`, `combat_targets.gd` (the nameplates' labels), `combat_tethers.gd`, `combat_camera.gd`, `cast_ring.gd`; `TargetState` (`target_state.gd`, `combat.targets`) owns the pick (`selected`, `own_pick`, `lost`), the opponent and the target's words, and is what the HUD binds instead of the director (lint `hud_director`: 0) |
 | `src/runtime/session/group_state.gd`, `followers_state.gd`, `src/runtime/hud/order_bar.gd`, `group_calls.gd` | The group from GMCP; followers as one list; their orders (keys: plain `order $follower ...` bindings); the calls |
@@ -37,7 +38,7 @@ not copy them. Why Gags run in the client is [ADR 0001](../adr/0001-gags-in-a-cl
 | `data/place_actions.json`, `data/socials/socials.json`, `data/socials/glyphs.json` | Shipped place actions; MUME's 148 socials; their OpenMoji glyphs |
 | `data/world/exits.json`, `data/items/items.json`, `data/items/item_stats.json` | Collector output as reviewed into main (exits, items; read-only to the client, ADR 0175); players' item numbers |
 | `user://play/items.json`, `exits.json`, `mobs.json` | What this install learned in play, over the shipped files; each saved entry goes as an `update` record in the data program (FEAT.417) |
-| `user://highlights.txt`, `*-state.json`, `place_actions.json`, `action_reports.log`, `captures/` | The player's rules, layers, reports and captures |
+| `*-state.json`, `place_actions.json`, `action_reports.log`, `captures/` | The player's rules, layers, reports and captures |
 
 ## The MUME link
 
@@ -178,28 +179,24 @@ the details dialog.
 The Log is MMapper's ranked feed (`ImportantLog`, `MMapper.Log.Line`, [spec §37](../specs/mmapper_frontend_protocol_spec.md#37-the-prioritised-log-mmapperlog));
 without `log` >= 1 the Log shows the full stream. Client Line rules apply on top of it, never to the Transcript.
 
-- **Gags** (FEAT.368, [ADR 0156](../adr/0156-an-action-may-send-to-mume.md)): `#gag [>label] PATTERN`, an action of
-  the player's rules (the Core's or the character's config file; docs/current/hud-and-input.md, "Commands, Aliases
-  and Bindings") in powwow's pattern syntax (`ActionPattern`). `ImportantLog.gag` is `CommandEngine.gags_entry()`: a
-  Log line a Gag that is on matches is not kept; the player's own echoed commands and the client's own lines never
-  are. The Gag list of before (`gags.txt`, `gags-state.json`) was migrated once into `#gag` lines (`RulesMigration`).
-- **Line rule lists** (`LineRuleList`, under the Highlights): one client-wide file, one rule per line, `# comments`,
-  `[group]` headers; group switches and hit counts in a state file. The file is polled once a second and reloaded on
-  change; a rule applies from the next line. A line that does not compile is kept, skipped and listed in `problems`.
-- **Rule syntax** (`GagRule`, the Highlights'): `*` any text, `%w` one word, `%d` a number, `{a|b}` one of, `re:` a raw regex, `\x`
-  a literal; matched from the line's start, to its end unless the rule ends in `*`; an optional colour condition
-  after ` @ ` (`$1=bold`, `hungry=yellow`). Each rule compiles to one regex string.
-- **Engine** ([ADR 0001](../adr/0001-gags-in-a-client-engine.md), for the Highlights since 0156): `NativeGagIndex` where the library loads,
-  `GagIndex` (GDScript, the reference) otherwise or with `INDEMMA_NATIVE_GAGS=0`. Exact lines in a hash set, rules
-  bucketed by their first whole literal word, the rest tried on every line; the smallest matching id wins. Colour
-  rules are tried in GDScript in the same id order.
-- **Line start** (`LineStart.clean()`): a prompt glued to the front of a line (`![ CW HP:Hurt>No way! ...`) is
-  removed before the rules read it; the Transcript keeps the line as it came.
-- **Highlights** (`HighlightList`, `HighlightRule`): `user://highlights.txt`, the same file rules, then
-  ` => [PART:] COLOUR [bold] [pulse|notice]`. The first matching rule of an enabled group styles a Log line the Gags
-  kept; level 2 pulses (`HighlightPulse`), level 3 also shows a notice by the player's frame. A new file gets
-  `HighlightStarter`'s list.
-- **Client commands**: `#gag`, `#gag PATTERN`, `#ungag LABEL|PATTERN|N`, `#reload` (CommandEngine's); never sent to MUME.
+- **One engine** (FEAT.456, ADRs 0302 to 0304): indemma-libs' `mumeproto::LineEngine` answers for each line its Log level (0
+  keeps it out of the Log), zone, sound, mark and the actions that fire; `LineFates` is the client's wrapper, `CommandEngine`
+  builds its rows from the effective rules (system, core, character; file order) at each change. `ImportantLog.fate` is
+  `CommandEngine.fate_of_entry()`: MMapper's ranking (priority, rule id) goes in as the recognition, the player's rules
+  come on top, and the entry keeps `priority` (the answer), `ranked` (MMapper's), `fate` and `highlight` (the mark's style).
+  The Transcript keeps every line. The player's own echoed commands and the client's own lines are never gagged.
+- **Rules** (the Core's or the character's config file; powwow's pattern syntax, `$n` a word, `&n` a span, `^` the line's start,
+  `\x` a literal): `#gag [>label] PATTERN` (level 0), `#level [>label] PATTERN=N` or `KIND=N`, `#mark [>label]
+  PATTERN=COLOUR [bold] [pulse|notice] [{$n}]`, `#reaction KIND [level=N] [zone=log|comms|toast] [colour=C] [sound=ID|off]`
+  (`#reaction KIND off` cuts the earlier reaction rows of a kind), `#action`. The later row wins a field, a later layer
+  beats an earlier one; every matching `#action` fires. `#gag`, `#level`, `#mark`, `#reaction` list them with their hits and
+  `#unlevel`, `#unmark`, `#unreaction`, `#ungag` take one away; a `>label` is a switch.
+- **Line start**: a prompt glued to the front of a line (`![ CW HP:Hurt>No way! ...`) is removed before the rules read
+  it (`LineEngineNode.clean_line`); the Transcript keeps the line as it came.
+- **Marks** replace the Highlights: `user://highlights.txt` was moved once into `#mark` lines (`RulesMigration.migrate_highlights`,
+  marker `rules-migrated-feat456-marks`, the file kept as `.bak` with a report of what a mark cannot say, such as a colour
+  condition or a regular expression, in `highlights-migration-report.txt`); the order was reversed because the last mark wins
+  now. Level 2 pulses (`HighlightPulse`), level 3 also shows a notice by the player's frame.
 
 ## The combat feed
 
@@ -602,7 +599,7 @@ part 2), `ExaminePopup`'s own `_gear` store.
    printed this session (`SessionController.door_word()`); `tests/map_doors_smoke.gd`. The collector
    (`Collector.hidden_exits`) and `PlaceActions` `door_from` keep their own sources.
 4. GMCP `Group` is the authority on the group; text gives only timed overlays (`GroupState.settle_overlays()`).
-5. Gags and Highlights touch the Log only; the Transcript keeps every line (`CommandEngine.gags_entry()`, `HighlightList`).
+5. Gags, levels and marks touch the Log only; the Transcript keeps every line (`CommandEngine.fate_of_entry()`).
 6. A pass phrase is never written to the Transcript, Log or captures (`LiveCapture`, `ExamineCapture.login_noted`).
 7. The action model never blocks on an unsaid fact, and only a verified, not held block stops a first press
    (`ActionModel.may_send()`); walking and flee always send.

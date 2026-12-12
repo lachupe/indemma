@@ -5073,7 +5073,6 @@
       "src/runtime/editor/props/overlay_editor.gd",
       "src/runtime/hud/account_screen.gd",
       "src/runtime/hud/fight_keys.gd",
-      "src/runtime/hud/gag_editor.gd",
       "src/runtime/hud/inventory_window.gd",
       "src/runtime/hud/item_slot.gd",
       "src/runtime/hud/log_rule_editor.gd",
@@ -10485,6 +10484,38 @@
    ],
    "drawn_check": "tests/shader_compile_smoke.gd (every shader compiles under forward_plus, mobile and gl_compatibility; tests/test_shader_colour_space.py forbids hand-written sRGB curves outside colour_space.gdshaderinc)",
    "ticket": "FIX.1110",
+   "state": "settled"
+  },
+  {
+   "id": "log.line_fate",
+   "sees": "whether a line of MUME's is in the Log, at which level, in which colour and zone, with which sound, and which actions it fires",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/line_fates.gd:LineFates",
+   "record": "indemma-libs mumeproto/LineEngine.h: LineFate",
+   "readers": [
+    "src/runtime/hud/command_engine.gd",
+    "src/runtime/session/important_log.gd",
+    "src/runtime/hud/line_fate_dialog.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(ActionPattern|GagIndex|GagRule|HighlightList|HighlightRule|LineRuleList|NativeGagIndex)\\b",
+     "paths": [
+      "src/**/*.gd",
+      "tools/**/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.456 slice 2"
+    }
+   ],
+   "guards": [
+    "tests/line_fates_smoke.gd",
+    "tests/client_actions_smoke.gd"
+   ],
+   "drawn_check": "tests/line_fates_smoke.gd",
+   "ticket": "FEAT.456",
    "state": "settled"
   }
  ],

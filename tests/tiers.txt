@@ -313,9 +313,8 @@ viewed_texts_smoke fast
 quiet_read_smoke fast
 important_log_smoke fast
 line_assembly_smoke fast
-gag_engine_smoke fast
 client_actions_smoke fast
-gag_editor_smoke fast
+line_fates_smoke fast
 log_rule_editor_smoke fast
 # (Lines asked for by other sessions on 2026-10-08 go here, each with its reason.)
 # The room card (docs/current/hud-and-input.md, "Room card, thing card and examine dialog"): synthetic, a small catalogue of its own.
@@ -484,7 +483,6 @@ floating_stones_smoke fast
 rim_rule_smoke fast
 barrier_openings_smoke fast
 face_dressing_smoke fast
-highlight_smoke fast
 hud_action_block_smoke fast
 hud_edges_smoke fast
 hud_log_clock_smoke fast

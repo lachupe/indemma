@@ -35,7 +35,6 @@ var descriptions: TranscriptFilter
 var engine: Callable
 ## () -> void: the rules files read again (CommandRunner.reload()).
 var reload_rules: Callable
-var highlights: HighlightList
 ## (folder: String) -> void: shows a folder; the system's file manager unless a test sets another.
 var show_folder: Callable = func(folder: String) -> void: OS.shell_open(ProjectSettings.globalize_path(folder))
 ## () -> Rect2: the area the dialog fills on screen (the HUD's free area beside the room info panel); unset, the whole
@@ -153,25 +152,16 @@ func fill_log() -> void:
 	check("echo_in_log", "Your own commands", console.echo_in_log, func(on: bool) -> void:
 		console.set_view_setting("echo_in_log", on))
 	var rules: CommandEngine = engine.call() if engine.is_valid() else null
-	# Gags and Highlights one subsection, its heading with their counts (FEAT.432, the dialogs review page 6), the
-	# rules files' Reload and folder with them.
-	if rules != null or highlights != null:
-		var counts: PackedStringArray = []
-		if rules != null:
-			counts.append("%d Gags" % rules.gags().size())
-		if highlights != null:
-			counts.append("%d Highlights" % highlights.rules().size())
-		section("Gags and highlights · %s" % ", ".join(counts))
 	if rules != null:
-		fill_gags(rules)
-	if highlights != null:
-		groups(highlights, "highlight", "Highlight groups", "No Highlights yet")
-	if rules != null or highlights != null:
+		var counts: PackedStringArray = []
+		for rule: String in ["gag", "level", "mark"]:
+			counts.append("%d %ss" % [rules.rules_of(rule).size(), CommandEngine.RULE_NAMES[rule]])
+		section("Gags, levels and marks · %s" % ", ".join(counts))
+		fill_rules(rules)
 		var buttons := HBoxContainer.new()
 		buttons.add_theme_constant_override("separation", HudStyle.GAP)
 		buttons.add_child(button("reload", "Reload rules", reload))
-		buttons.add_child(button("folder", "Open rules folder", func() -> void:
-			show_folder.call(highlights.folder if highlights != null else InputProfile.ROOT)))
+		buttons.add_child(button("folder", "Open rules folder", func() -> void: show_folder.call(InputProfile.ROOT)))
 		column.add_child(buttons)
 
 func fill_transcript() -> void:
@@ -182,47 +172,28 @@ func fill_transcript() -> void:
 		descriptions.set_descriptions_shown(on)
 		changed.emit())
 
-## The Gags (`#gag` actions): how many, and each labelled one a switch (`#action +label` / `-label`).
-func fill_gags(rules: CommandEngine) -> void:
-	column.add_child(HudStyle.text("Gags · #gag lists them", HudStyle.TINY_SIZE, &"text_dim"))
-	var all: Array[Dictionary] = rules.gags()
+func fill_rules(rules: CommandEngine) -> void:
+	column.add_child(HudStyle.text("#gag, #level and #mark list them", HudStyle.TINY_SIZE, &"text_dim"))
 	var hits: int = 0
-	for gag: Dictionary in all:
-		hits += int(rules.gag_hits.get(str(gag["key"]), 0))
-		var label: String = str(gag["label"])
-		if label.is_empty():
-			continue
-		check("gag:" + label, "%s: %s" % [label, gag["pattern"]], bool(gag["on"]), func(on: bool) -> void: rules.set_action_on(label, on), 1)
-	column.add_child(HudStyle.text("No Gags yet" if all.is_empty() else "%d Gags, %d hits this session" % [all.size(), hits],
+	var all: int = 0
+	for rule: String in ["gag", "level", "mark"]:
+		for action: Dictionary in rules.rules_of(rule):
+			all += 1
+			hits += rules.fates.hits(str(action["key"]))
+			var label: String = str(action["label"])
+			if label.is_empty():
+				continue
+			check("%s:%s" % [rule, label], "%s: %s" % [label, action["pattern"]], bool(action["on"]),
+				func(on: bool) -> void: rules.set_action_on(label, on), 1)
+	column.add_child(HudStyle.text("No rules yet" if all == 0 else "%d rules, %d hits this session" % [all, hits],
 		HudStyle.SMALL_SIZE, &"text_dim"))
-
-## A list's groups as checks, each with its rules and hits.
-func groups(list: LineRuleList, kind: String, heading: String, none: String) -> void:
-	column.add_child(HudStyle.label(heading, HudStyle.TINY_SIZE, &"text_dim"))
-	var names: PackedStringArray = list.groups()
-	for group: String in names:
-		var count: int = 0
-		var hit: int = 0
-		for rule: Dictionary in list.rules_of(group):
-			count += 1
-			hit += list.hits(rule)
-		check("%s:%s" % [kind, group], "%s (%d, %d hits)" % [group if not group.is_empty() else "no group", count, hit],
-			list.group_on(group), func(on: bool) -> void: list.set_group_on(group, on), 1)
-	if names.is_empty():
-		var empty: Label = HudStyle.label(none, HudStyle.SMALL_SIZE, &"text_dim")
-		column.add_child(empty)
 
 ## Reload rules: both files read again, the count said (as the Log's menu said it).
 func reload() -> void:
 	if reload_rules.is_valid():
 		reload_rules.call()
 	var rules: CommandEngine = engine.call() if engine.is_valid() else null
-	said = "Rules read again: %d Gags" % (rules.gags().size() if rules != null else 0)
-	if highlights != null:
-		highlights.reload()
-		said += "; Highlights: %d rules" % highlights.rules().size()
-		if not highlights.problems.is_empty():
-			said += " (%s)" % "; ".join(highlights.problems)
+	said = "Rules read again: %d Gags, %d Levels, %d Marks" % [rules.rules_of("gag").size(), rules.rules_of("level").size(), rules.rules_of("mark").size()] if rules != null else "Rules read again"
 	reported.emit(said)
 	refresh()
 

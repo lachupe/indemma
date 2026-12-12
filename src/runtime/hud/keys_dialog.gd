@@ -305,7 +305,7 @@ func entries() -> Array[Array]:
 			# In the order they are tried, not sorted.
 			var tried: Array[Array] = []
 			for action: Dictionary in engine.effective_actions():
-				if bool(action["gag"]) == (tab == "gags"):
+				if (InputProfile.rule_of(action) == "gag") == (tab == "gags") and InputProfile.rule_of(action) in ["action", "gag"]:
 					tried.append([written_action(action), "", str(action["commands"]) if tab == "actions" else hits_of(action),
 						str(action["layer"]), action])
 			return filtered(tried)
@@ -333,7 +333,7 @@ static func written_action(action: Dictionary) -> String:
 
 ## A gag's hits this session, as its row shows them.
 func hits_of(action: Dictionary) -> String:
-	var hits: int = int(engine.gag_hits.get(str(action["key"]), 0))
+	var hits: int = engine.fates.hits(str(action["key"]))
 	return "%d this session" % hits if hits > 0 else ""
 
 ## The rows the search leaves.

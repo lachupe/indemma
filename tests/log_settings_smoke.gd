@@ -99,10 +99,10 @@ func gear_and_dialog() -> void:
 			headings.append(words.text)
 	var gags_heading: String = ""
 	for heading: String in headings:
-		if heading.begins_with("GAGS AND HIGHLIGHTS · "):
+		if heading.begins_with("GAGS, LEVELS AND MARKS · "):
 			gags_heading = heading
-	check(not gags_heading.is_empty() and gags_heading.contains("GAGS") and gags_heading.contains("HIGHLIGHTS"),
-		"Gags and Highlights stand in one section, its heading with their counts: %s" % [headings])
+	check(not gags_heading.is_empty() and gags_heading.contains("GAGS") and gags_heading.contains("MARKS"),
+		"Gags, levels and marks stand in one section, its heading with their counts: %s" % [headings])
 	var reload: Control = dialog.controls.get("reload")
 	var reload_heading := reload.get_parent().get_parent().get_node_or_null(^"GroupHeading/Words") as Label if reload != null else null
 	check(reload_heading != null and reload_heading.text == gags_heading, "the rules files' buttons stand in it")

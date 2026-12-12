@@ -5,7 +5,9 @@ const KINDS: Array[String] = ["aliases", "bindings", "vars", "buttons", "actions
 const KIND_OF_VERB: Dictionary[String, String] = {"alias": "aliases", "bind": "bindings", "list": "bindings", "var": "vars",
 	"button": "buttons", "action": "actions"}
 const KIND_TITLES: Dictionary[String, String] = {"aliases": "Aliases", "bindings": "Keys and clicks", "vars": "Variables",
-	"buttons": "Buttons", "actions": "Actions and gags"}
+	"buttons": "Buttons", "actions": "Actions, gags, levels and marks"}
+const RULE_VERBS: Array[String] = ["action", "gag", "level", "mark", "reaction"]
+const ZONES: Array[String] = ["log", "comms", "toast"]
 const LABEL_LETTERS: int = 16
 const ROOT: String = "user://"
 const ADDED_HEADING: String = "# Added in the editor"
@@ -101,8 +103,8 @@ func define(line: String) -> String:
 	var parts: Array[String] = CommandEngine.split_client(line)
 	if parts.is_empty():
 		return "not a client command: %s" % line
-	if parts[0] == "action" or parts[0] == "gag":
-		var action: Dictionary = parse_action(parts[1]) if parts[0] == "action" else parse_gag(parts[1])
+	if parts[0] in RULE_VERBS:
+		var action: Dictionary = parse_rule(parts[0], parts[1])
 		if action.has("error"):
 			return str(action["error"])
 		actions[action_key(action)] = action
@@ -343,11 +345,23 @@ func all_text() -> String:
 		out += "# %s\n%s" % [KIND_TITLES[kind], text_of(kind)]
 	return out
 
+static func rule_of(action: Dictionary) -> String:
+	return str(action.get("rule", "gag" if bool(action.get("gag", false)) else "action"))
+
 static func action_key(action: Dictionary) -> String:
 	var label: String = str(action.get("label", ""))
 	if not label.is_empty():
 		return ">" + label
-	return ("gag " if bool(action.get("gag", false)) else "") + str(action.get("pattern", ""))
+	var rule: String = rule_of(action)
+	return ("" if rule == "action" else rule + " ") + str(action.get("pattern", ""))
+
+static func parse_rule(verb: String, args: String) -> Dictionary:
+	match verb:
+		"action": return parse_action(args)
+		"gag": return parse_gag(args)
+		"level": return parse_level(args)
+		"mark": return parse_mark(args)
+		_: return parse_reaction(args)
 
 static func parse_action(args: String) -> Dictionary:
 	var text: String = args.strip_edges()
@@ -359,23 +373,184 @@ static func parse_action(args: String) -> Dictionary:
 	if equals < 0:
 		return {"error": "#action wants [>label] pattern={commands}"}
 	var pattern: String = text.substr(0, equals).strip_edges().replace("\\=", "=")
-	var compiled: Dictionary = ActionPattern.compile(pattern)
-	if not str(compiled["error"]).is_empty():
-		return {"error": "#action: %s" % compiled["error"]}
+	var why: String = LineFates.pattern_error(pattern)
+	if not why.is_empty():
+		return {"error": "#action: %s" % why}
 	var label: Dictionary = head[0]
 	return {"label": label["label"], "pattern": pattern, "commands": CommandEngine.unbrace(text.substr(equals + 1).strip_edges()),
-		"on": label["on"], "gag": false}
+		"on": label["on"], "gag": false, "rule": "action"}
 
 static func parse_gag(args: String) -> Dictionary:
 	var head: Array = label_of(args.strip_edges())
 	if head.size() > 2:
 		return {"error": str(head[2])}
 	var pattern: String = str(head[1]).strip_edges()
-	var compiled: Dictionary = ActionPattern.compile(pattern)
-	if not str(compiled["error"]).is_empty():
-		return {"error": "#gag: %s" % compiled["error"]}
+	var why: String = LineFates.pattern_error(pattern)
+	if not why.is_empty():
+		return {"error": "#gag: %s" % why}
 	var label: Dictionary = head[0]
-	return {"label": label["label"], "pattern": pattern, "commands": "", "on": label["on"], "gag": true}
+	return {"label": label["label"], "pattern": pattern, "commands": "", "on": label["on"], "gag": true, "rule": "gag"}
+
+static func fate_spec(action: Dictionary) -> Dictionary:
+	var rule: String = rule_of(action)
+	var pattern: String = str(action.get("pattern", ""))
+	var spec: Dictionary = {"id": str(action["key"]), "source": action_line(action), "layer": 1,
+		"enabled": bool(action.get("on", true))}
+	match rule:
+		"action":
+			spec["kind"] = "action"
+			spec["pattern"] = pattern
+		"gag":
+			spec["kind"] = "level"
+			spec["pattern"] = pattern
+			spec["level"] = 0
+		"level":
+			spec["kind"] = "level"
+			spec["level"] = int(action["level"])
+			if LineFates.is_kind_id(pattern):
+				spec["kind_id"] = pattern
+			else:
+				spec["pattern"] = pattern
+		"mark":
+			spec["kind"] = "mark"
+			spec["pattern"] = pattern
+			spec["colour"] = str(action.get("colour", ""))
+			spec["bold"] = bool(action.get("bold", false))
+			spec["attention"] = int(action.get("attention", 1))
+			spec["part_slot"] = int(action.get("part_slot", 0))
+			spec["part_text"] = str(action.get("part_text", ""))
+		"reaction":
+			spec["kind"] = "reaction"
+			spec["kind_id"] = pattern
+			spec["off"] = bool(action.get("off", false))
+			for field: String in ["level", "zone", "colour", "sound"]:
+				if action.has(field):
+					spec[field] = action[field]
+			spec["bold"] = bool(action.get("bold", false))
+			spec["attention"] = int(action.get("attention", 1))
+	return spec
+
+static func parse_level(args: String) -> Dictionary:
+	var head: Array = label_of(args.strip_edges())
+	if head.size() > 2:
+		return {"error": str(head[2])}
+	var text: String = head[1]
+	var equals: int = unescaped_equals(text)
+	if equals < 0:
+		return {"error": "#level wants [>label] PATTERN=LEVEL (0 to 10) or KIND=LEVEL"}
+	var pattern: String = text.substr(0, equals).strip_edges().replace("\\=", "=")
+	var number: String = text.substr(equals + 1).strip_edges()
+	if not number.is_valid_int() or int(number) < 0 or int(number) > 10:
+		return {"error": "#level: the level is a whole number from 0 to 10"}
+	if not LineFates.is_kind_id(pattern):
+		var why: String = LineFates.pattern_error(pattern)
+		if not why.is_empty():
+			return {"error": "#level: %s" % why}
+	var label: Dictionary = head[0]
+	return {"label": label["label"], "pattern": pattern, "commands": "", "on": label["on"], "gag": false, "rule": "level",
+		"level": int(number)}
+
+static func parse_mark(args: String) -> Dictionary:
+	var head: Array = label_of(args.strip_edges())
+	if head.size() > 2:
+		return {"error": str(head[2])}
+	var text: String = head[1]
+	var equals: int = unescaped_equals(text)
+	if equals < 0:
+		return {"error": "#mark wants [>label] PATTERN=COLOUR [bold] [pulse|notice] [{$1}]"}
+	var pattern: String = text.substr(0, equals).strip_edges().replace("\\=", "=")
+	var why: String = LineFates.pattern_error(pattern)
+	if not why.is_empty():
+		return {"error": "#mark: %s" % why}
+	var tail: String = text.substr(equals + 1).strip_edges()
+	var part: String = ""
+	var brace: int = tail.find("{")
+	if brace >= 0:
+		if not tail.ends_with("}"):
+			return {"error": "#mark: the marked part is written {$1} or {some words}"}
+		part = tail.substr(brace + 1, tail.length() - brace - 2).strip_edges()
+		tail = tail.substr(0, brace).strip_edges()
+	var colour: String = ""
+	var bold: bool = false
+	var attention: int = 1
+	for word: String in tail.to_lower().split(" ", false):
+		if LineFates.PALETTE.has(word) or (word.begins_with("#") and word.is_valid_html_color()):
+			if not colour.is_empty():
+				return {"error": "#mark: two colours (%s, %s)" % [colour, word]}
+			colour = word
+		elif word == "bold":
+			bold = true
+		elif LineFates.ATTENTION.has(word):
+			attention = maxi(attention, int(LineFates.ATTENTION[word]))
+		else:
+			return {"error": "#mark: %s is not a style (%s, #rrggbb, bold, pulse, notice)" % [word, ", ".join(LineFates.PALETTE.keys())]}
+	if colour.is_empty() and not bold:
+		return {"error": "#mark: no colour and not bold"}
+	var slot: int = 0
+	var words: String = ""
+	if not part.is_empty():
+		if part.length() == 2 and part[0] in ["$", "&"] and part[1] >= "1" and part[1] <= "9":
+			slot = int(part[1])
+			if not slot in LineFates.slots_of(pattern):
+				return {"error": "#mark: the pattern has no %s" % part}
+		else:
+			words = part
+	var label: Dictionary = head[0]
+	return {"label": label["label"], "pattern": pattern, "commands": "", "on": label["on"], "gag": false, "rule": "mark",
+		"colour": colour, "bold": bold, "attention": attention, "part_slot": slot, "part_text": words}
+
+static func parse_reaction(args: String) -> Dictionary:
+	var head: Array = label_of(args.strip_edges())
+	if head.size() > 2:
+		return {"error": str(head[2])}
+	var words: PackedStringArray = str(head[1]).split(" ", false)
+	var usage: String = "#reaction wants [>label] KIND [level=N] [zone=log|comms|toast] [colour=C] [bold] [pulse|notice] [sound=ID|off], or KIND off"
+	if words.is_empty():
+		return {"error": usage}
+	var kind: String = words[0]
+	if not LineFates.is_kind_id(kind):
+		return {"error": "#reaction: %s is no kind id (comm.tell, combat.bash.hit ...)" % kind}
+	var label: Dictionary = head[0]
+	var out: Dictionary = {"label": label["label"], "pattern": kind, "commands": "", "on": label["on"], "gag": false,
+		"rule": "reaction", "off": false}
+	if words.size() == 2 and words[1] == "off":
+		out["off"] = true
+		return out
+	if words.size() == 1:
+		return {"error": usage}
+	for index: int in range(1, words.size()):
+		var word: String = words[index]
+		var equals: int = word.find("=")
+		if equals < 0:
+			var plain: String = word.to_lower()
+			if plain == "bold":
+				out["bold"] = true
+			elif LineFates.ATTENTION.has(plain):
+				out["attention"] = maxi(int(out.get("attention", 1)), int(LineFates.ATTENTION[plain]))
+			else:
+				return {"error": "#reaction: %s is not a field (level=, zone=, colour=, sound=, bold, pulse, notice)" % word}
+			continue
+		var field: String = word.substr(0, equals).to_lower()
+		var value: String = word.substr(equals + 1)
+		match field:
+			"level":
+				if not value.is_valid_int() or int(value) < 0 or int(value) > 10:
+					return {"error": "#reaction: the level is a whole number from 0 to 10"}
+				out["level"] = int(value)
+			"zone":
+				if not value in ZONES:
+					return {"error": "#reaction: the zone is log, comms or toast"}
+				out["zone"] = value
+			"colour", "color":
+				value = value.to_lower()
+				if not (LineFates.PALETTE.has(value) or (value.begins_with("#") and value.is_valid_html_color())):
+					return {"error": "#reaction: %s is no colour" % value}
+				out["colour"] = value
+			"sound":
+				out["sound"] = "" if value == "off" else value
+			_:
+				return {"error": "#reaction: %s is not a field (level=, zone=, colour=, sound=)" % field}
+	return out
 
 static func label_of(text: String) -> Array:
 	if not text.begins_with(">"):
@@ -403,9 +578,56 @@ static func unescaped_equals(text: String) -> int:
 static func action_line(action: Dictionary) -> String:
 	var label: String = str(action.get("label", ""))
 	var head: String = "" if label.is_empty() else ">%s%s " % ["" if bool(action.get("on", true)) else "-", label]
-	if bool(action.get("gag", false)):
-		return "#gag %s%s" % [head, action["pattern"]]
-	return "#action %s%s={%s}" % [head, str(action["pattern"]).replace("=", "\\="), action["commands"]]
+	var pattern: String = str(action.get("pattern", ""))
+	match rule_of(action):
+		"gag":
+			return "#gag %s%s" % [head, pattern]
+		"level":
+			return "#level %s%s=%d" % [head, pattern.replace("=", "\\="), int(action["level"])]
+		"mark":
+			return "#mark %s%s=%s" % [head, pattern.replace("=", "\\="), mark_words(action)]
+		"reaction":
+			return "#reaction %s%s %s" % [head, pattern, reaction_words(action)]
+	return "#action %s%s={%s}" % [head, pattern.replace("=", "\\="), action["commands"]]
+
+static func mark_words(action: Dictionary) -> String:
+	var words: PackedStringArray = []
+	if not str(action.get("colour", "")).is_empty():
+		words.append(str(action["colour"]))
+	if bool(action.get("bold", false)):
+		words.append("bold")
+	var attention: int = int(action.get("attention", 1))
+	if attention >= 3:
+		words.append("notice")
+	elif attention == 2:
+		words.append("pulse")
+	var out: String = " ".join(words)
+	if int(action.get("part_slot", 0)) > 0:
+		out += " {$%d}" % int(action["part_slot"])
+	elif not str(action.get("part_text", "")).is_empty():
+		out += " {%s}" % action["part_text"]
+	return out
+
+static func reaction_words(action: Dictionary) -> String:
+	if bool(action.get("off", false)):
+		return "off"
+	var words: PackedStringArray = []
+	if action.has("level"):
+		words.append("level=%d" % int(action["level"]))
+	if action.has("zone"):
+		words.append("zone=%s" % action["zone"])
+	if action.has("colour"):
+		words.append("colour=%s" % action["colour"])
+	if bool(action.get("bold", false)):
+		words.append("bold")
+	var attention: int = int(action.get("attention", 1))
+	if attention >= 3:
+		words.append("notice")
+	elif attention == 2:
+		words.append("pulse")
+	if action.has("sound"):
+		words.append("sound=%s" % ("off" if str(action["sound"]).is_empty() else action["sound"]))
+	return " ".join(words)
 
 static func valid_label(text: String) -> bool:
 	var label: String = text.strip_edges()

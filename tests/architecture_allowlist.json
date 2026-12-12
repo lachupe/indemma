@@ -449,15 +449,11 @@
 		"terrain_literal": {},
 		"regex_inline": {
 			"res://bake/layout/space_elevation.gd": 3,
-			"res://src/runtime/hud/gag_editor.gd": 1,
 			"res://bake/rooms/place_floor.gd": 1,
 			"res://bake/ways/room_ways.gd": 5,
 			"res://src/runtime/rooms/prop_arrangement.gd": 3,
 			"res://src/runtime/render/shader_warmup.gd": 3,
 			"res://src/runtime/features/collector.gd": 1,
-			"res://src/runtime/session/gags/line_rule_list.gd": 2,
-			"res://src/runtime/session/gags/highlight_list.gd": 1,
-			"res://src/runtime/session/gags/line_start.gd": 1,
 			"res://src/runtime/world/room_occupants.gd": 1,
 			"res://bake/rooms/room_props.gd": 5,
 			"res://bake/layout/space_rules.gd": 2,
@@ -465,9 +461,7 @@
 		},
 		"regex_new": {
 			"res://src/runtime/hud/live_capture.gd": 3,
-			"res://src/runtime/hud/log_rule_editor.gd": 1,
-			"res://src/runtime/session/gags/gag_index.gd": 1,
-			"res://src/runtime/session/gags/gag_rule.gd": 1
+			"res://src/runtime/hud/log_rule_editor.gd": 1
 		},
 		"explorer_reach": {},
 		"overlay_raw": {},
@@ -612,7 +606,6 @@
 			"res://src/runtime/profile/profile_knowledge.gd": 1,
 			"res://src/runtime/profile/profile_store.gd": 1,
 			"res://src/runtime/render/shader_warmup.gd": 2,
-			"res://src/runtime/session/gags/line_rule_list.gd": 1,
 			"res://src/runtime/session/json_store.gd": 1,
 			"res://src/runtime/session/sync_map.gd": 1
 		}
@@ -836,15 +829,11 @@
 		},
 		"regex_inline": {
 			"res://bake/layout/space_elevation.gd": "The elevation steps' words (Vocab.step_rows) and PATTERNS are read from data when a solver is made; it is a table keyed by words that carries a number with each, not a list RoomWords matches, and a reader solver on a pool thread makes its own (a RegEx is read-only once made).",
-			"res://src/runtime/hud/gag_editor.gd": "The user's own gag pattern, tried on a sample line while it is edited: a line parser, no word list.",
 			"res://bake/rooms/place_floor.gd": "LAND_NAMES, a table of name words to the terrain each gives, compiled once by a static initializer at class load; the pair (words, terrain) stays in one table.",
 			"res://bake/ways/room_ways.gd": "data/props/ways.json is the table of what a way is (kind, door name, material, up/down words), each pattern compiled once in load_rules(); read over RoomWords.normalize() text, no case flag. Its home is that file, not room_words.json.",
 			"res://src/runtime/rooms/prop_arrangement.gd": "_number_regexes() is a static initializer made once at class load from NUMBERS; the two in read() are patterns a prop kind of data/props supplies (`words`, `plural_form`) in place of the default COLUMN_* lists.",
 			"res://src/runtime/render/shader_warmup.gd": "Parses GLSL shader source (comments, TANGENT/BINORMAL use) to decide what a warm-up needs: shader text, not room words.",
 			"res://src/runtime/features/collector.gd": "Strips the bracketed group marks from one line of mud text: a line parser, made once at class load.",
-			"res://src/runtime/session/gags/line_rule_list.gd": "The prompt-line and the player's gag rules (LineStart.PROMPT, rule['regex']): line parsers over mud text; the player's patterns are compiled when a rule is added.",
-			"res://src/runtime/session/gags/highlight_list.gd": "The player's own highlight patterns (rule['regex']): a line parser over mud text, compiled when a rule is added.",
-			"res://src/runtime/session/gags/line_start.gd": "The MUME prompt line (PROMPT) made once: a line parser over mud text.",
 			"res://src/runtime/world/room_occupants.gd": "Strips the (group) mark of an occupant line of mud text: a line parser, made once at class load.",
 			"res://bake/rooms/room_props.gd": "The props rules (data/props/rules.json: appearance, not, requires, text patterns) compiled once in load_rules(), and DIRECTION_PATTERN once at class load: the rule table is data, each rule carrying its patterns.",
 			"res://bake/layout/space_rules.gd": "The RuleSettings patterns (tower_hint, tree_words ...) and the kinds' alternation, compiled once for a rule run from the settings' own text; they could be the settings' regex() cache (follow-up).",
@@ -852,9 +841,7 @@
 		},
 		"regex_new": {
 			"res://src/runtime/hud/live_capture.gd": "_pass_prompt and _all_name are members compiled from the user's own patterns on a profile load, and a rule's pattern is compiled to learn whether it is valid.",
-			"res://src/runtime/hud/log_rule_editor.gd": "A user's own log-rule pattern, compiled to try it on a sample line while it is edited.",
-			"res://src/runtime/session/gags/gag_index.gd": "A user's own gag pattern, compiled per rule for the index (ids freed on removal), with a failure meaning not a rule.",
-			"res://src/runtime/session/gags/gag_rule.gd": "A user's own gag pattern, compiled once only to learn whether it is valid."
+			"res://src/runtime/hud/log_rule_editor.gd": "A user's own log-rule pattern, compiled to try it on a sample line while it is edited."
 		},
 		"engine_meta": {
 			"res://src/runtime/core/fast_rooms.gd": "The flag that the one start line was printed, so it is said once a process; set by the main thread at start, never read elsewhere.",
@@ -964,7 +951,6 @@
 			"res://src/runtime/profile/profile_knowledge.gd": "write_out(): inside IoQueue.run(), on the writer's thread.",
 			"res://src/runtime/profile/profile_store.gd": "write_json(): only where no IoQueue is installed (tests, tools); the game's go through IoQueue.replace.",
 			"res://src/runtime/render/shader_warmup.gd": "write_stamp(): the warm-up's stamps at its end and at the seal, on the loading screen; PERF.66 moves them.",
-			"res://src/runtime/session/gags/line_rule_list.gd": "write_file(): the rules file on a typed #action/#gag or the dialog (a click); PERF.66 moves it to IoQueue.replace.",
 			"res://src/runtime/session/json_store.gd": "write_out(): inside IoQueue.run(), on the writer's thread.",
 			"res://src/runtime/session/sync_map.gd": "On a worker (SyncMap.Job runs through Workers.start), never the main thread."
 		}
