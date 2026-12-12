@@ -282,11 +282,8 @@ const LAND_FORMAT: int = 1
 static func land_file(answers: Dictionary, inputs: String, land: String) -> Dictionary:
 	return {"format": LAND_FORMAT, "land": land, "placements": inputs, "spaces": answers}
 
-static var land_read_dir: String = ""
-
 static func read_land(catalogue: MapCatalogue, dir: String = "") -> Dictionary:
-	var named: String = dir if not dir.is_empty() else land_read_dir
-	var path: String = (named if not named.is_empty() else BakeFolder.folder()).path_join(LAND_FILE)
+	var path: String = (dir if not dir.is_empty() else BakeFolder.folder()).path_join(LAND_FILE)
 	if catalogue == null or not FileAccess.file_exists(path):
 		return {}
 	var parsed: Variant = JsonFile.read_quiet(path)
@@ -305,11 +302,11 @@ static func bound_land(file: Dictionary, catalogue: MapCatalogue, source: RoomKe
 static func write_land(dir: String, file: Dictionary) -> Error:
 	return JsonFile.write(dir.path_join(LAND_FILE), file)
 
-static func stored_placements(overlay: MapOverlay, moves: Dictionary, live_edits: bool = false, given: Dictionary = {}) -> Dictionary:
+static func stored_placements(overlay: MapOverlay, moves: Dictionary, live_edits: bool = false) -> Dictionary:
 	var state: String = str(moves.get("state", ""))
 	if state != "stored":
 		return {"state": "live" if state == "live" else "computed", "why": "the rule's moves are %s" % state, "warn": false}
-	var land: Dictionary = given if not given.is_empty() else overlay.found_land
+	var land: Dictionary = overlay.found_land
 	var made_with: String = str(land.get("placements", ""))
 	if made_with.is_empty():
 		return {"state": "computed", "why": "no found_land.json for this map in the bake folder", "warn": false}

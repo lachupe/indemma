@@ -13,7 +13,6 @@ var script_errors := ScriptErrors.new()
 func _init() -> void:
 	OS.add_logger(script_errors)
 
-## The value of `--NAME=` among the command line's user arguments, "" where it is not given.
 static func argument(name: String) -> String:
 	var prefix: String = "--%s=" % name
 	var value: String = ""

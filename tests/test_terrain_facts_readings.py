@@ -25,6 +25,8 @@ import world_bake  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
 
 MAP = store_paths.map_path()
+FACTS = os.path.join(ROOT, "data/world/terrain_facts.json")
+MATCH = os.path.join(ROOT, "data/world/pandora_match.json")
 
 
 def room(name, terrain, x, y, exs, server, desc=""):
@@ -179,8 +181,9 @@ class NoChange(unittest.TestCase):
             areas = json.load(handle)["areas"]
         self.assertEqual([a["name"] for a in areas if "readings" in a], [])
 
+    @unittest.skipUnless(os.path.exists(FACTS), "needs the world's terrain_facts.json (step 1t's, in the world pack)")
     def test_shipped_facts_hold_none(self):
-        with open(os.path.join(ROOT, "data/world/terrain_facts.json"), encoding="utf-8") as handle:
+        with open(FACTS, encoding="utf-8") as handle:
             facts = json.load(handle)["facts"]
         self.assertFalse([f["id"] for f in facts if f["source"] == "reading" or f.get("held")])
 
@@ -212,13 +215,14 @@ class NoChange(unittest.TestCase):
 
 
 @unittest.skipUnless(os.path.exists(MAP), "needs the map %s" % MAP)
+@unittest.skipUnless(os.path.exists(MATCH), "needs the world's pandora_match.json (step 1m's, in the world pack)")
 class MistyBlock(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         from bake.inputs import pandora_match as pm
         cls.mm = pm.load_mmapper(MAP)
         cls.keys = pm.overlay_keys(cls.mm)
-        with open(os.path.join(ROOT, "data/world/pandora_match.json"), encoding="utf-8") as handle:
+        with open(MATCH, encoding="utf-8") as handle:
             mask = json.load(handle)["areas"]["misty-block"]["mask"]
         readings = tf.load_readings(cls.mm, os.path.join(ROOT, "data/world/readings"))
         facts, cls.info = tf.reading_facts(mask, cls.mm, cls.keys, readings, "rev", "misty-block")

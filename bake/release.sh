@@ -22,8 +22,8 @@
 # Every step runs in its own folder of the work folder (bake/step_folders.py): <work>/<tag>/in/ the links to the earlier steps' files it
 # declares (bake/recipe.py Code.reads), <work>/<tag>/out/ what it writes, tmp/ its scratch, step.log, done.json. It reads and writes nowhere
 # else; the runner checks that after every step. Nothing is written under data/world until the release is verified; then bake/place.py
-# copies the release's files from its in/ into DIR (data/world), manifest.json and verified.json last. A run that ends well removes its
-# folder. A failed one is kept with failed.json under <scratch>/bake-failed/ and never places or pushes.
+# copies the release's files from its in/ into DIR (data/world), manifest.json and verified.json last. A run that ends well is moved
+# to <scratch>/bake-kept/ (the newest one kept). A failed one is kept with failed.json under <scratch>/bake-failed/ and never places or pushes.
 # Whether a release is needed is bake/needs.py's one answer.
 #
 # Exit: 0 every step ran (or the dry run), 1 a step failed, 5 usage, 75 refused beside a landing package.
