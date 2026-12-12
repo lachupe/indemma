@@ -66,3 +66,24 @@ PERF.100 is now the fill's pace: the stream slice follows the machine's measured
 PLANS_AT_ONCE and the like) become the time budget, and fill jobs are not held to the worker pool's low-priority
 share while a place fills. The 7.5 s frame this record opened with was release 0.0.1's and is gone in 0.2.0 (above).
 The other 0.2.0 long frames are PERF.101. First step: measure a drawn fill on the test machine.
+
+## Measured 2026-12-12 (the test machine, the real game loop off screen at room 85, `<storage>/perf/quick/2026-12-12-perf100-halls-*`)
+
+The "Built" line now says how the fill went: frames, the time the fill ran against the time it was allowed, and how
+many frames it stopped early with nothing ready (rooms waiting for their background plans).
+
+- The user's machine ran at 60 fps, not 200: its minute summaries count 3601 frames a minute (vsync), main thread
+  median 5 ms. The startup record puts the Halls' rooms stage at 16.7 s; the test machine builds the same 35 rooms in
+  3.6-4.2 s.
+- On the test machine the fill never waits for plans (0 frames short) and overruns its slice (1.5 s run of 0.5 s
+  allowed): single pieces are too coarse to pace. Timed piece by piece: the first props piece (MapProps.build) is
+  two thirds of the fill, 28 ms a room on average, up to 152 ms. Inside it, a torch that finds no wall spot falls to
+  PropAmounts.strewn_slot, which laid out about 5300 floor spots and sorted them with the hash computed inside the
+  comparison: 50-85 ms a torch room, to use the first spot or two. Wall art costs 10-43 ms a room.
+- Fixed here: strewn_slot ranks the spots with one native sort of precomputed keys (same order; ties now by index).
+  Halls at 60 fps: the fill 1601 -> 1195 ms, the build 4050 -> 3573 ms.
+- The slice: at 60 Hz with a 5 ms base the fill already gets 7-10 ms of a 16.7 ms frame (target 12/15 ms less the
+  base). A headroom-derived slice would add little there; the time a place takes is the work's cost. Left: the props
+  piece split so no piece outlasts the slice (one item a piece), the strewn field itself (16-27 ms for a torch), wall
+  art. Why the user's Windows machine takes 4x the test machine is not known yet: the new "Built" line from one run
+  there says whether its fill waits (plans, short frames) or runs out of slice.
