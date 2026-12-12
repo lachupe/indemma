@@ -586,8 +586,9 @@ def waits(board: dict, for_user: list[dict], now: datetime.datetime, unread: fro
             out.append('<div class="info">Answer in a terminal with <code>tools/status.py answer ID TEXT</code>.</div>')
     if total:
         if accepted is not None:
-            out.append(f'<p class="info"><a href="#accept">{len(accepted["tickets"])} to look at and accept, '
-                       f'{len(accepted["questions"])} questions and decisions</a>: pictures and buttons on the Acceptance tab.</p>')
+            left = status_accept.pending(accepted, board["events"])
+            out.append(f'<p class="info"><a href="#accept">{len(left["tickets"])} to look at and accept, '
+                       f'{len(left["questions"])} questions and decisions</a>: pictures and buttons on the Acceptance tab.</p>')
         else:
             out.extend(('<h3>Ticket reviews and decisions</h3>', ticket_waits(found)))
     if not (for_user or total):
@@ -658,7 +659,8 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
     unread = frozenset(m["id"] for m in status_messages.unread_for_user(board["events"], now) if m.get("id"))
     for_user = [q for q in messages.open_questions() if status_messages.waits_on_user(q)]
     accepted = board.get("accept")
-    waiting = (len(accepted["tickets"]) + len(accepted["questions"])) if accepted is not None else \
+    left = status_accept.pending(accepted, board["events"]) if accepted is not None else None
+    waiting = (len(left["tickets"]) + len(left["questions"])) if left is not None else \
         len({row["id"] for rows in status_board.waits_on_user(board["records"]).values() for row in rows})
     counts = {"acceptance": waiting, "communication": len(unread)}
     tags = status_board.tags_of(board["machines"])

@@ -272,14 +272,31 @@ def question_card(one: dict, marks: dict, live: bool) -> str:
     return "".join(out) + "</div>"
 
 
-def view(accepted: dict, events: list[dict], live: bool) -> str:
+def pending(accepted: dict, events: list[dict]) -> dict:
     marks = state(events)
-    out = [f'<details open><summary><b>To look at and accept: {len(accepted["tickets"])}</b></summary>']
-    out += [ticket_card(t, marks, live) for t in accepted["tickets"]] or ['<div class="dim">nothing at stage user</div>']
+    tickets = [t for t in accepted["tickets"] if t["id"] not in marks]
+    questions = [q for q in accepted["questions"] if not all(i["id"] in marks for i in q["items"])]
+    return {"tickets": tickets, "questions": questions, "marks": marks,
+            "decided": [t for t in accepted["tickets"] if t["id"] in marks],
+            "answered": [q for q in accepted["questions"] if q not in questions]}
+
+
+def view(accepted: dict, events: list[dict], live: bool) -> str:
+    left = pending(accepted, events)
+    marks = left["marks"]
+    out = [f'<details open><summary><b>To look at and accept: {len(left["tickets"])}</b></summary>']
+    out += [ticket_card(t, marks, live) for t in left["tickets"]] or ['<div class="dim">nothing left to look at</div>']
     out.append("</details>")
-    out.append(f'<details open><summary><b>Questions and decisions: {len(accepted["questions"])}</b></summary>')
-    out += [question_card(q, marks, live) for q in accepted["questions"]] or ['<div class="dim">no open question</div>']
+    out.append(f'<details open><summary><b>Questions and decisions: {len(left["questions"])}</b></summary>')
+    out += [question_card(q, marks, live) for q in left["questions"]] or ['<div class="dim">no open question</div>']
     out.append("</details>")
+    done = left["decided"] + left["answered"]
+    if done:
+        out.append(f'<details><summary><b>You decided: {len(done)}</b> <span class="dim">· they close at the next '
+                   'landing</span></summary>')
+        out += [ticket_card(t, marks, live) for t in left["decided"]]
+        out += [question_card(q, marks, live) for q in left["answered"]]
+        out.append("</details>")
     if not live:
         out.append('<p class="dim">The buttons work on the served page: tools/status.py open.</p>')
     return "".join(out)
