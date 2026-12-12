@@ -90,12 +90,6 @@ WAY_LAND_FILES = (
 WAY_SEAT_FILES = WAY_LAND_FILES + ("cave_shell.bin", "cover.bin", "ledges.json", "ledges.var")
 WAY_BASE_KINDS = ("room", "exit", "cell", "entry", "people", "layout_room", "layout_space", "land_answer", "shell_room", "shell_frame")
 WAY_STAGE_KINDS = (way_pieces.END, way_pieces.SIDE, gate_pieces.KIND, wall_pieces.KIND) + shell_pieces.KINDS
-WAY_DATA = (
-    "data/vocab/room_words.json", "data/vocab/terrain_kinds.json", "data/world/rule_settings.json",
-    "data/props/rules.json", "data/world/map_lineage.json", "data/props/ways.json",
-    "data/props/imported_pieces.json", "data/props/wall_kits.json", "data/model_doors.json",
-    "data/props/way_shapes.json", "data/overlays/space_ids.json", "tests/way_plate_ratchet.json",
-)
 WORLD_FILES = LAND_FILES + ("cave_shell.bin", "cover.bin", "cover.json", "frame_land.bin", "ground_field.bin", "ledges.json", "ledges.var", "paint.bin",
                 "paint_ways.bin", "play_zones_cave.json", "side_pieces.bin", "side_ways.json.gz")
 BAKE_KINDS = ("land_block", "land_block_stamp", "mountain.code", "mountain_block",
@@ -163,11 +157,11 @@ RELEASE_STEPS = {
     "6e": Code(sources=True, python=("bake.edge_land.transform_edge_land",), godot=("bake/steps/edge_land.gd",), files=(GODOT_RUN,), entry="bake.edge_land.transform_edge_land",
                reads=tuple(("5", name) for name in LAND_FILES) + GODOT_PEOPLE_ROOMS_STAIRS + tuple(("store", kind) for kind in ("edge", "door", "exit_door", "side_row", "frame", "world_moved", "model", "edge_land", "edge_table", "land_cells.land", "side_bank.land")),
                writes=("edges_land.json.gz",) + tuple(("store", kind) for kind in ("land_answer", "land_asked", "edge_land.code"))),
-    "6c": Code(sources=True, data=("data/cave_shell_waves.json", "data/cave_shell_pilot.json", "data/overlays/found.json"),
+    "6c": Code(sources=True,
                rows=("cave_shell_members",), entry="bake.cave_shell.shell_members",
                reads=(("6e", "edges_land.json.gz"),),
                writes=(("store", "shell_room"), ("store", "shell_frame"))),
-    "6w": Code(sources=True, data=WAY_DATA, rows=("way_land",), godot=WAYS, files=(GODOT_RUN,),
+    "6w": Code(sources=True, rows=("way_land",), godot=WAYS, files=(GODOT_RUN,),
                entry="bake.ways.land_ways",
                reads=tuple(("5", name) for name in WAY_LAND_FILES)
                + GODOT_PEOPLE_ROOMS_STAIRS + (("6e", "edges_land.json.gz"),)
@@ -179,7 +173,7 @@ RELEASE_STEPS = {
                                   ("store", way_pieces.LEDGE), ("store", way_pieces.END), ("store", way_pieces.SIDE))
               + tuple(("store", kind) for kind in ("layout_room",) + tuple("planes.land." + part for part in PLANES_KINDS)),
               writes=WORLD_FILES + tuple(("store", kind) for kind in WORLD_KINDS + (gate_pieces.KIND, wall_pieces.KIND) + shell_pieces.KINDS)),
-    "8s": Code(sources=True, data=WAY_DATA, rows=("way_seat",), godot=WAYS, files=(GODOT_RUN,), entry="bake.ways.seat_pieces",
+    "8s": Code(sources=True, rows=("way_seat",), godot=WAYS, files=(GODOT_RUN,), entry="bake.ways.seat_pieces",
                reads=tuple(("7", name) for name in WAY_SEAT_FILES)
                + GODOT_PEOPLE_ROOMS_STAIRS + (("6e", "edges_land.json.gz"),)
                + tuple(("store", kind) for kind in WAY_BASE_KINDS + WAY_STAGE_KINDS),

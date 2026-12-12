@@ -906,15 +906,17 @@ class GodotReadsTheFilesItNeeds(unittest.TestCase):
 
     def test_ways_steps_declare_sources_and_external_data_files(self):
         for tag in ("6c", "6w", "8s"):
-            code = recipe.RELEASE_STEPS[tag]
-            self.assertTrue(code.sources, tag)
-            self.assertTrue(code.data, tag)
-        self.assertIn("data/cave_shell_waves.json", recipe.RELEASE_STEPS["6c"].data)
-        self.assertIn("data/cave_shell_pilot.json", recipe.RELEASE_STEPS["6c"].data)
+            self.assertTrue(recipe.RELEASE_STEPS[tag].sources, tag)
+        self.assertIn("data/cave_shell_waves.json", step_folders.step_data("6c"))
+        self.assertIn("data/cave_shell_pilot.json", step_folders.step_data("6c"))
         for tag in ("6w", "8s"):
-            self.assertIn("data/props/ways.json", recipe.RELEASE_STEPS[tag].data, tag)
-            self.assertIn("data/overlays/space_ids.json", recipe.RELEASE_STEPS[tag].data, tag)
-            self.assertIn("tests/way_plate_ratchet.json", recipe.RELEASE_STEPS[tag].data, tag)
+            for rel in ("data/props/ways.json", "data/overlays/space_ids.json", "tests/way_plate_ratchet.json"):
+                self.assertIn(rel, step_folders.step_data(tag), tag)
+
+    def test_no_step_declares_a_data_file_its_code_rows_declare(self):
+        for tag, code in recipe.RELEASE_STEPS.items():
+            rows = {rel for name in code.rows for rel in manifest.step_row(name).data}
+            self.assertEqual(sorted(rows & set(code.data)), [], tag)
 
 
 class Glob(unittest.TestCase):

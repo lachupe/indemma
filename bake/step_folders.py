@@ -425,6 +425,12 @@ def _covered_by_inputs(rel):
     return False
 
 
+def step_data(tag):
+    """The data files step `tag` names: its Code.data and the data of its code rows (bake/folders.json), the one list of each row."""
+    code = _code(tag)
+    return tuple(code.data) + tuple(rel for name in code.rows for rel in manifest.step_row(name).data)
+
+
 def undeclared_data_reads(tag, record):
     """The data/ files the step's record says it read that neither its `Code.data` nor (with `Code.sources`) the bake's INPUTS name."""
     code = _code(tag)
@@ -432,7 +438,7 @@ def undeclared_data_reads(tag, record):
     for _kind, name, _seen in record.get("reads", ()):
         if not isinstance(name, str) or not name.startswith("data/") or name in found:
             continue
-        named = any(name == held or (held.endswith("/") and name.startswith(held)) for held in code.data)
+        named = any(name == held or (held.endswith("/") and name.startswith(held)) for held in step_data(tag))
         if not named and not (code.sources and _covered_by_inputs(name)):
             found.append(name)
     return sorted(found)
