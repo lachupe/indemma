@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.645"
 kind: "mapedit"
-status: "needs-decision"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -94,3 +94,9 @@ Not fixed, back: the room's terrain in the map is SHALLOW, and nothing in the ha
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): FIX.497 made the shallow wading depth (85b11ae96, 156c75ea6), but the user then said there should be no water at all; redo outcome 2026-11-14: needs a small feature (a drawn-terrain field read by bake and client). Owner: other: water/marsh (drawn terrain feature). Table: docs/tasks/triage-stale-1130.md.
+
+## The user's verdict (2026-12-12)
+
+> "Should be done"
+
+Closed as done.

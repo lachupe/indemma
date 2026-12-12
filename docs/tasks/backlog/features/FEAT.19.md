@@ -43,3 +43,7 @@ The following is dated source material; the triage above and current decisions/c
   docs/statues/prominent-statues.md section 6. Cost: eight pictures and eight models, about 170 credits on meshy-t2
   or 290 on Meshy's latest; the placing is sixteen hand entries (`statue:<look>` with `at` and `facing`, as the
   other memorials).
+
+## Where it is (2026-12-12)
+
+The user (2026-12-12): "Where is that?? If thats in valinor, close, forget". Not Valinor: the two rooms are 1503 Main Hall (the marble house in the Tower Hills) and 13349 In the Presence of the Valar (Ost-in-Edhil). The ticket stays open (blocked, low priority) and the user can say if he still wants it.
