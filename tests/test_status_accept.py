@@ -259,6 +259,18 @@ class Drawn(unittest.TestCase):
         self.assertIn("answered", text)
         self.assertIn("accepted", text)
 
+    def test_a_decided_ticket_leaves_the_list_to_look_at_and_the_counts_at_once(self):
+        events = [{"at": "2026-12-12T11:00:00Z", "machine": "m", "kind": "verdict", "ticket": "FIX.9", "verdict": "accepted"}]
+        before = status_page.page(self.board(), NOW, token="t")
+        after = status_page.page(self.board(events), NOW, token="t")
+        self.assertIn("To look at and accept: 1<", before)
+        self.assertIn("To look at and accept: 0<", after)
+        self.assertNotIn("You decided", before)
+        self.assertIn("You decided: 1<", after)
+        left = status_accept.pending(accepted(), events)
+        self.assertEqual([t["id"] for t in left["tickets"]], [])
+        self.assertEqual([t["id"] for t in left["decided"]], ["FIX.9"])
+
     def test_a_ticket_back_at_the_users_look_and_a_new_question_get_their_buttons_again(self):
         events = [{"at": "2026-12-12T10:00:00Z", "machine": "m", "kind": "answered", "ticket": "FIX.7", "question": "FIX.7?1",
                    "asked": "An older question?", "text": "orange"},
