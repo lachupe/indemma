@@ -27,6 +27,66 @@ func moves_sent(before: int) -> Array[String]:
 	return link.sent.slice(before).filter(func(text: String) -> bool:
 		return text in ["north", "south", "east", "west", "up", "down", "n", "s", "e", "w", "u", "d"])
 
+func three_away(map: MapCatalogue, from: String) -> String:
+	var seen: Dictionary = {from: true}
+	var level: Array[String] = [from]
+	for depth: int in range(3):
+		var next: Array[String] = []
+		for at: String in level:
+			for direction: String in KnownRoute.ORDER:
+				for into: String in map.known_targets(at, direction):
+					if not seen.has(into):
+						seen[into] = true
+						next.append(into)
+		level = next
+	for id: String in level:
+		if KnownRoute.way(map, from, id).size() == 3:
+			return id
+	return ""
+
+func travel(goal: String) -> int:
+	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
+	await settle()
+	var before: int = link.sent.size()
+	app.session_controller.submit_typed("#travel " + goal)
+	await settle()
+	return before
+
+func travel_checks() -> void:
+	var goal: String = three_away(app.catalogue, "1")
+	check(not goal.is_empty(), "a room three steps from room 1")
+	if goal.is_empty():
+		return
+	var walk: Array[PackedStringArray] = KnownRoute.walk(app.catalogue, "1", goal)
+	var before: int = await travel(goal)
+	check_eq(", ".join(moves_sent(before)), walk[0][0], "a travel sends its first step only")
+	for room: String in walk[1]:
+		app.session_controller.on_remote_position(position_at(app.catalogue, room))
+		await settle()
+	check_eq(", ".join(moves_sent(before)), ", ".join(walk[0]), "and each next step once the body arrives, three rooms")
+	check(not app.navigator.route.active() and app.body_view.body_room == goal, "the walk ends where it was asked")
+	before = await travel(goal)
+	link.feed([["MMapper.Char.Refused", {"action": "", "reason": "closed", "text": "The door seems to be closed.", "dir": "e"}]])
+	await settle()
+	check(not app.navigator.route.active() and app.navigator.route.stopped == "The door seems to be closed.", "a refusal stops it")
+	app.session_controller.on_remote_position(position_at(app.catalogue, walk[1][0]))
+	await settle()
+	check_eq(moves_sent(before).size(), 1, "and nothing more is sent")
+	before = await travel(goal)
+	app.input_controller.escape()
+	check(not app.navigator.route.active() and app.navigator.route.stopped == Navigator.ESCAPE, "Escape stops it")
+	before = await travel(goal)
+	link.feed([["Char.Vitals", {"opponent": "an orc"}]])
+	await settle()
+	check(not app.navigator.route.active() and app.navigator.route.stopped == Navigator.FIGHT, "a fight stops it")
+	link.feed([["Char.Vitals", {"opponent": null}]])
+	await settle()
+	before = await travel(goal)
+	app.navigator.move_key("north", false)
+	check(not app.navigator.route.active() and app.navigator.route.stopped == Navigator.BY_HAND, "a step by hand stops it")
+	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
+	await settle()
+
 func run() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
@@ -74,7 +134,7 @@ func run() -> void:
 	check(app.contexts.ui.notice().begins_with("Your corpse: ") and app.contexts.ui.notice().ends_with("1 step: w"), "the corpse's room and the way back: %s" % app.contexts.ui.notice())
 	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
 	check(app.contexts.ui.notice() == "Your corpse is here." and app.session_controller._corpse_room.is_empty(), "and at the corpse: %s" % app.contexts.ui.notice())
-	check(CorpseRoute.short(PackedStringArray(["east", "east", "east", "north", "west", "west"])) == "3e n 2w", "a walk written short")
+	check(KnownRoute.short(PackedStringArray(["east", "east", "east", "north", "west", "west"])) == "3e n 2w", "a walk written short")
 	app.session_controller.step_cautions._ahead.clear()
 		# G.12: riding into a room no mount enters is warned of.
 	var ridable_before: Array = app.catalogue.rooms["5"]["fields"].get("ridable", [""])
@@ -125,6 +185,7 @@ func run() -> void:
 	check(app.session_controller.step_cautions._ahead.size() == 1, "a new room answers one step, its repeat none: %s" % [app.session_controller.step_cautions._ahead])
 	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
 	await settle()
+	await travel_checks()
 
 	# -- Rented: free travel --
 	state("rented")
