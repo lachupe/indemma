@@ -91,6 +91,12 @@ func run() -> void:
 	view.set_carried_light(torch_look)
 	check(view.clips.has("idle_torch") and view.animator.current_animation == str(view.clips["idle_torch"]),
 			"a torch in the hand: the library's torch-holding idle, the arm raised (%s)" % view.animator.current_animation)
+	check(view.animator.get_animation(str(view.clips["idle_torch"])).loop_mode == Animation.LOOP_LINEAR, "the torch idle loops")
+	view.water = "swim"
+	view.replay_pose()
+	check(not view.clips.has("swim_idle") or view.animator.current_animation == str(view.clips["swim_idle"]), "a torch-bearer in deep water still treads water: %s" % view.animator.current_animation)
+	view.water = ""
+	view.replay_pose()
 	view.set_carried_light(lantern_look)
 	check(view.animator.current_animation == str(view.clips.get("idle")), "a lantern hangs from the hand: the plain idle")
 	view.set_carried_light(belt_torch)
