@@ -1,17 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# HUD v1's third round (the user's second look in the game, 2026-10-10), synthetic, no map:
-#   - the compass needle on the minimap turns with the camera's bearing (north up looking north, left looking east);
-#   - MMapper's link and the role, compact, beside capture at the top (LinkStatus);
-#   - "Target: —  Door: —" over the twelve cells (VariablesLine), always there;
-#   - the twelve cells are slots 1-12 in their order (FightKeys' positional plan), the skills' six then the spells' six;
-#   - with no choice and no `prac` table the cells hold a mage's starters, Ennor's own spells for Ennor;
-#   - the picker shows every skill and spell picture and puts the one picked in the cell it was opened for;
-#   - five cloak/boots equipment placeholders have icons and send nothing (retired from the corner since 2026-10-16: the
-#     alias row stands there); the system strip is framed buttons.
-#
-#   ./run.sh --headless --script tests/hud_round3_smoke.gd
 
 var failed: bool = false
 
@@ -27,7 +16,6 @@ func run() -> void:
 	hud.layout()
 	await process_frame
 
-	# -- The needle --
 	hud.minimap.set_compass(0.0)
 	var north: Vector2 = hud.minimap.needle_axis()[1]
 	check(north.is_equal_approx(Vector2(0.0, -1.0)), "looking north the needle's north end points up: %s" % north)
@@ -40,7 +28,6 @@ func run() -> void:
 	check(hud.compass.visible and hud.compass.get_rect().end.x < hud.map_corner.position.x,
 		"compass stands left of the minimap")
 
-	# -- The link --
 	var link: LinkStatus = hud.link
 	check(link.get_parent() == hud.top_status and link.words.text == "MMapper disconnected", "disconnected to begin with: %s" % link.words.text)
 	link.show_state("connecting")
@@ -52,7 +39,6 @@ func run() -> void:
 	link.show_state("connected", "connected", "observing", "rented")
 	check(link.words.text == "Watching · rented" and link.dot.get_theme_color("font_color") == HudStyle.ink(link, &"warning"),
 		"observing, warm, with the away word: %s" % link.words.text)
-	# FIX.471: with no link, what the port look found is the reading; a link opened since forgets it.
 	link.show_state("disconnected")
 	link.show_probe("ready")
 	check(link.words.text == "MMapper ready" and link.dot.get_theme_color("font_color") == HudStyle.ink(link, &"text_dim"),
@@ -86,15 +72,9 @@ func run() -> void:
 	check(link.visible and absf(hud.top_status.get_rect().get_center().x - hud.screen.x * 0.5) < 0.5,
 		"MMapper status stays visible and centered when the capture mark is hidden")
 
-	# -- The variables line --
-	check(hud.variables.get_parent() == hud.fight_row and hud.variables.target_value.text == VariablesLine.NONE
-		and hud.variables.door_value.text == VariablesLine.NONE, "Target: — and Door: — out of the game")
-	check(hud.variables.visible and hud.variables.get_global_rect().end.y <= hud.cell_row.get_global_rect().position.y + 0.5,
-		"over the cells: %s over %s" % [hud.variables.get_global_rect(), hud.cell_row.get_global_rect()])
-	check(VariablesLine.LETTERS["north"] == "n" and DoorRow.word_of({"name": "barndoor", "dir": "north"}) == "barndoor",
-		"a door reads by its name and its direction's letter")
+	check(hud.variables.get_parent() == hud.status_corner.rows and not hud.variables.is_visible_in_tree(),
+		"the Stats selection is hidden out of the game")
 
-	# -- The starters and the twelve keys --
 	check(names(hud.skill_buttons) == ["escape", "search", "track", "hide", "sneak", "bandage"]
 		and names(hud.spell_buttons) == ["magic missile", "chill touch", "burning hands", "lightning bolt", "shield", "armour"],
 		"no character and no table: a mage's starters: %s %s" % [names(hud.skill_buttons), names(hud.spell_buttons)])
@@ -130,10 +110,8 @@ func run() -> void:
 	sent.clear()
 	check(fight.press_slot(8) and sent == ["cast 'burning hands'"], "the eighth cell's key casts its spell: %s" % [sent])
 
-	# -- The picker --
 	hud.skill_buttons.open_picker(1)
 	var picker: SkillPicker = hud.skill_buttons.picker
-	# Round 4: Ennor's guild (a mage, by the starters) first, under "Yours".
 	check(picker != null and picker.mine.has("lightning bolt") and not picker.mine.has("bash") and picker.sections.get_child(0) is Label
 		and (picker.sections.get_child(0) as Label).text == "Yours", "the picker puts the mage's spells first: %s" % [picker.mine.slice(0, 5)])
 	check(picker != null and picker.names.has("lightning bolt") and picker.names.has("bash") and picker.names.size() >= 100
@@ -149,7 +127,6 @@ func run() -> void:
 	if picker.visible:
 		picker.hide()
 
-	# -- System --
 	var account: Button = hud.system.get_node("Account")
 	var ground := account.get_theme_stylebox("normal") as StyleBoxFlat
 	check(ground != null and ground.border_width_top == 1, "the system strip's words are framed buttons")

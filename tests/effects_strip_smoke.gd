@@ -1,34 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The effects strip, the middle row of the lower right (EffectsStrip, src/runtime/hud/effects_strip.gd;
-# docs/current/hud-and-input.md, "Lower right: effects, modes and figures"), synthetic. First the strip alone under the root, with a CharAffects, the live flags' sources, a
-# spells' row with a `prac` table, an action model and a send that only records, on faked clocks:
-#   - nothing bound: nothing shown; before anything is known of the effects: "—" at the left, the faintest;
-#   - a good word's states by the clock: bright for BRIGHT_SECONDS after an up or a renewal, then the switches'
-#     green; faded (warm, struck through) for FADED_SECONDS after it ends, then grey and still in its place; what
-#     only `stat` told is green at once, with "from stat" in its hint; MMapper's replayed list lights nothing up;
-#   - the words (the table's `short`, the same as data/ui/skills.json's for a spell), the table's order whichever
-#     came first, cells as wide as their words that never move;
-#   - what is not the character's to cast again (a potion; a spell a whole `prac` table lacks) lingers and goes;
-#   - a click casts in each state through the fake send (`cast '<name>'`, the spells' row's command), then the
-#     word is faded and deaf until the spell's line, a refused cast or AWAIT_SECONDS; no click where the spell is
-#     known not to be known, or is no spell; the model's gate (no mana) stops the first click with MUME's words;
-#   - the hints; the troubles right-aligned in their fixed order, one word where a flag and an effect say the same,
-#     noquit and novoid one "No quit", no nosneak, the group's no against an effect's yes; coming in bright and
-#     settling to warm, not at all when the strip comes into sight with them; no click;
-#   - narrow: the good ones at the table's end fold into "+N" (their names in its hint), the troubles whole;
-#   - a spell's length written to the profile; the character leaving the game forgets every place.
-# Then in the explorer with no map (as tests/status_line_smoke.gd): the strip's place in the lower right (HUD v1),
-# right-aligned over the figures (the switches are the prompt's flags in the console's command row since HUD v1
-# slice 5), the same with Hidden and without, a real click through
-# the link, an affect event and a stat through the link, MMapper's own list taking over, leaving the game (these
-# four were tests/affects_row_smoke.gd's); hunger and thirst from MMapper's Char.Needs packages, replayed from a live capture (FIX.188); nothing in the band's right corner, and the group beside the player's
-# frame at the top whatever icon rows the frame has; and the fullest fight row at 1280 clear of everything.
-#
-#   ./run.sh --headless --script tests/effects_strip_smoke.gd
 
-## Loaded before Hud is named (tests/leaks.txt, on unit_frame_smoke).
 const FIRST := preload("res://src/runtime/hud/target_bar.gd")
 const AffectsFeed = preload("res://tests/affects_feed.gd")
 
@@ -42,12 +15,10 @@ const TABLE: Array = [
 
 var failed: bool = false
 var playing: bool = true
-## The strip's own clock, and the effects' (unix seconds).
 var time: float = 100.0
 var unix: float = 50000.0
 var sent: Array[String] = []
 var affects: CharAffects
-## What MMapper tells of the effects (ARCH.8): the lines and stats below go through it as MMapper.Char.Affects.
 var told: AffectsFeed
 var vitals: CharVitals
 var sheet: CharSheet
@@ -70,18 +41,15 @@ func colour(cell: Button) -> Color:
 func same(a: Color, b: Color) -> bool:
 	return a.is_equal_approx(b)
 
-## One of MUME's affect lines as MMapper tells it (MMapper.Char.Affects, whole), the player's own.
 func line(detail: String, phase: String) -> void:
 	match phase:
 		"up": told.up(detail)
 		"refresh": told.refresh(detail)
 		"down": told.down(detail)
 
-## A `stat`'s list as MMapper's tracker takes it, and tells the effects.
 func stat(listed: Array) -> void:
 	told.stat(listed)
 
-## Both clocks on by `seconds`, and the strip brought up to date.
 func pass_time(seconds: float) -> void:
 	time += seconds
 	unix += seconds
@@ -93,7 +61,6 @@ func words() -> Array:
 func troubles() -> Array:
 	return Array(strip.trouble_words())
 
-## A left double click, as the cell's gui_input gets it.
 func double_click() -> InputEventMouseButton:
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
@@ -147,7 +114,6 @@ func free_strip() -> void:
 func run() -> void:
 	await settle(2)
 
-	# -- Nothing bound; nothing known --
 	var bare := EffectsStrip.new()
 	root.add_child(bare)
 	bare.refresh()
@@ -160,9 +126,7 @@ func run() -> void:
 	check(strip.visible and words().is_empty() and troubles().is_empty() and not strip.unknown.visible and strip.rows_used == 0,
 		"before anything is known of the effects: the troubles' column is empty, no dash (ADR 0191: no good spell is drawn here)")
 
-	# MMapper's first list of a character, which even an empty one is, is a snapshot: what comes after it is news.
 	told.publish()
-	# -- A good word's states by the clock --
 	line("armour", "up")
 	check(words() == ["Armour"] and strip.state_of("armour") == "bright" and same(colour(cell("armour")), EffectsStrip.BRIGHT) and not strip.unknown.visible,
 		"armour takes hold: its word, bright, and the dash gone: %s" % [words()])
@@ -183,7 +147,6 @@ func run() -> void:
 		"what only stat told is on at once, never bright, in the same green as any (no \"half on\"): %s" % [words()])
 	check(hint("shield") == "shield · from stat" and hint("armour") == "armour · on 14 min", "its hint says so: %s" % hint("shield"))
 
-	# -- The words, the order, the widths --
 	line("sanctuary", "up")
 	line("strength", "up")
 	line("breath of briskness", "up")
@@ -204,7 +167,6 @@ func run() -> void:
 	check(agree.is_empty() and long.is_empty() and not affects.look_of("armour").has("label"),
 		"every entry has a word of at most 8 letters, a spell's the same as the slot buttons'; the monograms are gone: %s %s" % [agree, long])
 
-	# -- Faded, then off in its place --
 	pass_time(5.0)
 	line("sanctuary", "down")
 	check(strip.state_of("sanctuary") == "faded" and same(colour(cell("sanctuary")), ModeLetters.colour(null, "partial")) and (strip.marks["sanctuary"] as EffectsStrip.Mark).struck
@@ -218,7 +180,6 @@ func run() -> void:
 	check(words() == ["Armour", "Shield", "Str", "Bless", "Sanct", "BoB"] and strip.state_of("sanctuary") == "off",
 		"an hour later still in its place, grey: %s" % [words()])
 
-	# -- Not the character's to cast again --
 	line("orkish draught", "up")
 	stat(["armour", "shield", "bless", "strength", "breath of briskness", "orkish draught", "frobnication"])
 	check(words() == ["Armour", "Shield", "Str", "Bless", "Sanct", "BoB", "Draught", "Frobnic"],
@@ -236,7 +197,6 @@ func run() -> void:
 		"and go after their %.0f s rather than staying grey: %s" % [EffectsStrip.FADED_SECONDS, words()])
 	await settle(2)
 
-	# -- A double click casts, in each state (FEAT.412: a plain click opens the card) --
 	strip.press("armour")
 	check(sent == ["cast 'armour'"] and strip.waiting("armour") and not strip.castable("armour") and cell("armour").modulate.is_equal_approx(ModeLetters.waiting_fade(true)),
 		"a click on a word that is on casts it: %s; the word is faded and deaf" % [sent])
@@ -280,7 +240,6 @@ func run() -> void:
 	playing = true
 	check(sent.size() == before + 1, "nothing goes while no character is in the game")
 
-	# -- The model's gate --
 	facts.mana = 5.0
 	model.update(facts)
 	var noticed: Array = []
@@ -296,7 +255,6 @@ func run() -> void:
 	facts.mana = 100.0
 	model.update(facts)
 
-	# -- The countdown ring (FEAT.412 B, ADR 0184) --
 	check(affects.places.seconds_of("shield") == 1560.0 and affects.places.seconds_of("dark aura") < 0.0 and affects.places.seconds_of("hunger") < 0.0,
 		"a cited community timing (shield 1560 s); none for a contested one (dark aura) nor an uncited one (hunger)")
 	line("shield", "up")
@@ -325,7 +283,6 @@ func run() -> void:
 	strip.refresh()
 	check(shield_mark.left < 0.0, "faded: no ring")
 
-	# -- The troubles: one column at the right edge, the newest at its foot (ADR 0191) --
 	strip.size = Vector2(300.0, 600.0)
 	check(troubles().is_empty(), "no trouble yet")
 	group.receive("Group.Set", [{"id": 1, "name": "Tester", "type": "you", "hungry": true}])
@@ -410,7 +367,6 @@ func run() -> void:
 	strip.refresh()
 	check(strip.visible and troubles() == ["Hungry", "Blind", "Poisoned"] and same(colour(strip.trouble_cells["hungry"]), ModeLetters.colour(null, "partial")),
 		"back in the game with a trouble on: its word is there, warm at once: nothing bubbles up that did not begin in sight: %s %s" % [troubles(), colour(strip.trouble_cells["hungry"])])
-	# The strip's own timer (these two were the bubbles': tests/effect_bubbles_smoke.gd).
 	group.receive("Group.Update", {"id": 1, "thirsty": true})
 	check(await await_until(func() -> bool: return "Thirsty" in troubles(), 3.0, "the strip's timed refresh after a flag came up"),
 		"a trouble that begins is picked up by the strip's own timer (%.2f s), unasked: %s" % [EffectsStrip.REFRESH_SECONDS, troubles()])
@@ -421,12 +377,10 @@ func run() -> void:
 	playing = true
 	strip.refresh()
 
-	# -- Short of room: the oldest fold into "+N" at the top --
 	group.receive("Group.Set", [{"id": 1, "name": "Tester", "type": "you", "hungry": true, "thirsty": true}])
 	var fourteen: Array = ["armour", "shield", "strength", "bless", "sanctuary", "breath of briskness", "sense life", "shroud", "detect magic",
 		"night vision", "detect invisibility", "protection from evil", "battle glory", "watch room"]
 	stat(fourteen + ["noquit", "poison"])
-	# Poisoned is told by the affects list a refresh before No quit (the stat's flags): it came first.
 	check(troubles() == ["Hungry", "Thirsty", "Poisoned", "No quit"] and words().size() == 14 and strip.cells.values().all(func(button: Button) -> bool: return not button.visible),
 		"fourteen good spells tracked for the portrait row, none drawn; four troubles in the column: %s" % [troubles()])
 	strip.max_rows = 3
@@ -445,7 +399,6 @@ func run() -> void:
 	strip.arrange()
 	check(not strip.more.visible and strip.folded_troubles.is_empty() and strip.rows_used == 4 and not strip.terse, "room again: all four, with their words")
 
-	# -- A spell's length kept; leaving the game --
 	var store := ProfileStore.new(test_path("effects-strip-smoke"), false)
 	var profile: Dictionary = store.create({"name": "Tester"})
 	vitals.receive(Protocol.CHAR_STATUS_VARS, {"name": "tester"})
@@ -482,7 +435,6 @@ func run() -> void:
 	free_strip()
 	await settle(2)
 
-	# -- In the explorer: its place on the line --
 	root.size = Vector2i(1280, 800)
 	var app: Node3D = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
@@ -507,8 +459,6 @@ func run() -> void:
 		"MMapper's list and a stat through the link: armour, and hunger and noquit among the troubles: %s / %s" % [effects.good_words(), effects.trouble_words()])
 	hud.frame_effects.refresh()
 	var icons: Control = hud.frame_effects
-	# HUD v1 slice 2 (hero frame): the icons' row stands under the bars, from the marks' column to the bars' right end,
-	# inside the portrait's height, no longer from the avatar's left edge.
 	check(icons.visible and icons.get_parent() == hud.frame and is_equal_approx(icons.position.x, hud.frame.effects_rect().position.x)
 		and icons.position.x > hud.frame.portrait.get_rect().end.x
 		and is_equal_approx(icons.get_rect().end.x, hud.frame.hp.get_rect().end.x)
@@ -535,7 +485,6 @@ func run() -> void:
 		and at.position.x >= console.get_rect().end.x and effects.rows_used == 2
 		and hud.notices.get_global_rect().end.y <= column_top + 0.5,
 		"the troubles' column stands right-aligned, its foot four gutters over the figures, reaching up no further than the minimap's foot; the notices over its two rows: %s" % at)
-	# HUD v1 slice 5: the switches are the prompt's flags at the left of the console's command row, not over the strip.
 	var console_at: Rect2 = console.get_global_rect()
 	var in_row := func() -> bool:
 		var flags: Rect2 = modes.get_global_rect()
@@ -555,7 +504,6 @@ func run() -> void:
 	link.feed([ProtocolFrames.char_vitals({"hidden": false})])
 	modes.refresh()
 
-	# -- A real click, through the link: on No quit in the column --
 	var mark: int = link.sent.size()
 	var point: Vector2 = root.get_final_transform() * quit_at.get_center()
 	var down := InputEventMouseButton.new()
@@ -571,7 +519,6 @@ func run() -> void:
 	up.pressed = false
 	Input.parse_input_event(up)
 	await settle(2)
-	# FEAT.412: the pointer over No quit reaches its cell (nothing over it takes the hover), and the cell names it.
 	var over := InputEventMouseMotion.new()
 	over.position = point
 	over.global_position = point
@@ -594,12 +541,10 @@ func run() -> void:
 	check(Array(hud.hints.texts()).any(func(text: String) -> bool: return text.begins_with("armour · on ")) and "noquit" in hud.hints.texts(), "its hint among the HUD's while Alt is held: %s" % [hud.hints.texts()])
 	hud.hints.set_shown(false)
 
-	# -- Nothing in the band's corner; the group beside the frame --
 	var named: Array = hud.base.get_children().map(func(child: Node) -> String: return str(child.name))
 	check(hud.get("corner") == null and not "AffectsRow" in named and not "EffectBubbles" in named,
 		"the band has no right corner of its own (StatusCorner holds the lower right); no affects row, no bubbles")
-	# Since b8b3b0b05 (docs/current/hud-and-input.md, "HUD regions") the group begins under the top status row, not at the screen's edge.
-	var group_at := func() -> Vector2: return Vector2(hud.frame.get_rect().end.x + Hud.REGION_GAP, hud.top_status.get_rect().end.y + Hud.EDGE_PAD)
+	var group_at := func() -> Vector2: return Vector2(maxf(hud.frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP, hud.top_status.get_rect().end.y + Hud.EDGE_PAD)
 	check(hud.group.position == group_at.call(),
 		"the group right of the player's frame, under the top status row, with an effect on the character: %s beside %s" % [hud.group.position, hud.frame.get_rect()])
 
@@ -608,7 +553,6 @@ func run() -> void:
 	narrow.size = Vector2(25, 100)
 	root.add_child(narrow)
 	narrow.refresh()
-	# ADR 0191: the row holds the good effects only; the troubles are neither in it nor under its "+N".
 	check(not "No quit" in narrow.left_out and not "hungry" in narrow.left_out and not narrow.cells.has("bad:hungry"),
 		"a narrow icon view lists no trouble: %s" % [narrow.left_out])
 	narrow.queue_free()
@@ -616,7 +560,6 @@ func run() -> void:
 	check(hud.group.position == group_at.call() and hud.frame_effects.get_rect().end.y <= hud.frame.size.y,
 		"the frame holds all its icon rows, and the group stays beside it: %s beside %s" % [hud.group.position, hud.frame.get_rect()])
 
-	# -- The fullest fight row at 1280 --
 	link.feed([[Protocol.MMAPPER_CHAR_SKILLS, {"sessionsLeft": 0, "complete": true, "paged": false, "rows": TABLE + [
 		{"name": "Rescue", "knowledge": "Fair", "class": "Warrior"}, {"name": "Escape", "knowledge": "Fair", "class": "Thief"},
 		{"name": "Cure serious", "knowledge": "Fair", "class": "Cleric", "mana": 20}, {"name": "Magic missile", "knowledge": "Fair", "class": "Magic User", "mana": 3}]}]])
@@ -636,8 +579,6 @@ func run() -> void:
 		and row.position.x >= band.position.x - 0.5 and row.end.x <= band.end.x + 0.5 and row.size.x >= hud.fight_row.get_combined_minimum_size().x - 0.5
 		and hud.target.get_global_rect().end.x <= row.end.x + 0.5 and hud.target.get_global_rect().end.y <= hud.cell_row.get_global_rect().position.y + 0.5,
 		"at 1280 logical the fullest fight row (the line with its buffer over the cells, four skills, a full row of six spells cells) is whole and inside the band: %s in %s" % [row, band])
-	# HUD v1: the band runs from the log to the lower right, so the row is centred on the screen's middle as far as the
-	# band lets it be (at 1280 the log reaches past the half-row's room and it stands against the band's left end).
 	var centre: float = clampf(640.0, band.position.x + row.size.x * 0.5, band.end.x - row.size.x * 0.5)
 	check(absf(row.get_center().x - centre) < 0.5 and not row.intersects(effects.get_global_rect())
 		and not row.intersects(hud.stats.get_global_rect()) and not row.intersects(hud.modes.get_global_rect())
@@ -645,12 +586,9 @@ func run() -> void:
 		"centred as far as the band allows, with nothing in the corner to give way to, clear of the lower right, the log and the room: %s" % row)
 	link.feed([ProtocolFrames.room_chars_set([])])
 
-	# -- MMapper's own list; leaving the game --
 	link.feed([[Protocol.MMAPPER_CHAR_AFFECTS, {"affects": [{"name": "bless", "since": 100, "source": "line"}]}]])
 	check(Array(effects.good_words()) == ["Armour", "Bless"] and effects.state_of("armour") == "faded" and effects.state_of("bless") == "bright" and app.char_sheet.affects.from_package,
 		"MMapper's next list takes over: bless, new in it, bright, armour, which it does not list, faded: %s" % [effects.good_words()])
-	# -- FIX.188: hunger and thirst from MMapper's Char.Needs packages, replayed from the 2026-10-14 capture (lines 51, 185, 5978-5984,
-	# 6260-6437): Group's login false and an empty MMapper list do not hide them, eating and drinking end them --
 	link.feed([ProtocolFrames.group_set([{"bashed": false, "blind": false, "hungry": false, "id": 1.0, "poison": false, "sanctuary": false,
 		"slept": false, "snared": false, "thirsty": false, "type": "you", "waiting": false, "wound": false}])])
 	link.feed([[Protocol.MMAPPER_CHAR_AFFECTS, {"affects": []}]])

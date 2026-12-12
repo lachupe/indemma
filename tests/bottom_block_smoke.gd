@@ -1,15 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# FIX.455: the bottom block holds still and its figures read as pairs (decided by Fable, 2026-11-12, user asleep),
-# synthetic, no map:
-#   - the twelve cells keep their place whether the fight line over them is empty, short or wider than the band: the
-#     line wraps upward within the room symmetric about the screen's middle (or the cells' width);
-#   - the selected-variable line keeps its height with nothing to say, and shows no empty "Target: —" or "Door: —";
-#   - the HUD hands the nameplates the fight row's rectangle (Nameplate.covered), so no name shows through the cells;
-#   - OB, DB and PB: the "·" between two pairs stands wider than the room a name leaves before its two-digit number.
-#
-#   ./run.sh --headless --script tests/bottom_block_smoke.gd
 
 var failed: bool = false
 
@@ -25,19 +16,13 @@ func run() -> void:
 		var before: Rect2 = hud.cell_row.get_global_rect()
 		check(before.has_area(), "%s: the cells are laid out: %s" % [screen, before])
 
-		# -- The variables line: blank with nothing to say, at its height.
-		var line: VariablesLine = hud.variables
-		check(line.visible and not line.target_value.is_visible_in_tree() and not line.door_value.is_visible_in_tree()
-			and not line.target_name.is_visible_in_tree() and line.get_combined_minimum_size().y >= VariablesLine.HEIGHT,
-			"%s: no empty Target or Door pair, the line keeps its height" % screen)
+		check(hud.variables.get_parent() == hud.status_corner.rows and not hud.variables.is_visible_in_tree(),
+			"%s: the Stats selection stays hidden until play begins" % screen)
 
-		# -- The nameplates' cover.
 		check(Nameplate.covered.has_area() and Nameplate.covered.encloses(before),
 			"%s: the nameplates know the cells' rectangle: %s over %s" % [screen, Nameplate.covered, before])
 
-		# -- A target: the fight line, short then far wider than the band.
 		hud.target.visible = true
-		# Its parts as a fight shows them, each a few words; together far wider than the band, so the line wraps.
 		for words: String in ["an orc", "the very old and very strong armourer of the King's Armoury"]:
 			for part: Label in [hud.target.target, hud.target.fight, hud.target.state, hud.target.pose, hud.target.word]:
 				part.text = words
@@ -46,12 +31,10 @@ func run() -> void:
 			hud.layout()
 			await process_frame
 			var after: Rect2 = hud.cell_row.get_global_rect()
-			# Within a pixel: a wrapped line's row may grow about its centre by a fraction (Control's grow both ways).
 			check(after.position.distance_to(before.position) < 1.0 and after.size.is_equal_approx(before.size),
 				"%s: the cells hold still with a fight line %d letters long: %s, before %s" % [screen, words.length(), after, before])
 		hud.target.visible = false
 
-		# -- OB · DB · PB read as pairs.
 		var stats: StatsBar = hud.stats
 		if stats.compact:
 			var cell: Button = stats.figure_cells["ob"]
