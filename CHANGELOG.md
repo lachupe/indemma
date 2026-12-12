@@ -6,6 +6,16 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-12 — A cave mouth above a valley's river stands on its path with a foot of rock, no longer hanging over the valley
+
+## 2026-12-12 — The lid over a way down lies on sloping land along its whole edge, never standing over it downhill
+
+## 2026-12-12 — way_placement_smoke checks the way rules (linked ends at one point, stacked ways up, plate openings clear of standing spots) instead of one bake's rooms
+
+## 2026-12-12 — A way over the ground now points at the room it leads to where the two rooms' land plates are centred off their line.
+
+## 2026-12-12 — A house drawn smaller than its cell draws its stairs at its size, under its roof; ruined catacomb ways down sit on the land again
+
 ## 2026-12-11 — The variation test checks the map as the game draws it.
 
 ## 2026-12-11 — Fields, forests, hills, marshes, shores and towns have their own occasional sounds: birds, sheep, a crow, gulls, a far dog, crickets at night.
@@ -287,13 +297,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-08 — Caves now drip and, now and then, rocks fall in the distance, and dark forests creak, each from its own direction over a quieter, steadier background.
 
 ## 2026-12-08 — Caves now drip and, now and then, rocks fall in the distance, and dark forests creak, each from its own direction over a quieter, steadier background.
-
-## 2026-12-08 — frame_cost_probe reads the land bake's stamps through public calls (FIX.996)
-
-## 2026-12-08 — FIX.996's hand-off records the land bake's final proof run on the test laptop
-
-## 2026-12-08 — The land bake matches each GPU time to its own pass even when a time is lost (FIX.996)
-
-## 2026-12-08 — The land bake reads its GPU times once every drawn frame, so none is lost or given to the wrong pass (FIX.996)
-
-## 2026-12-08 — The land bake keeps baking at its smallest tile where the driver gives no GPU time, instead of turning itself off (FIX.996)
