@@ -43,7 +43,7 @@ import sys
 import time
 
 from bake import recipe
-from bake.shared import common, manifest, paths
+from bake.shared import common, manifest, paths, reads
 
 STORE = "store"
 DATA = "data"
@@ -59,6 +59,7 @@ KEEP_DAYS = 3
 KEEP_RUNS = 3
 KEEP_GOOD = 1
 WORLD = os.path.join(manifest.PROJECT, "data", "world")
+ASSETS = os.path.join(manifest.PROJECT, "assets")
 GODOT_RUN = "run.sh"
 GODOT_CACHE_FILES = frozenset((
     ".gdignore", "extension_list.cfg", "global_script_class_cache.cfg", "import.lock",
@@ -504,6 +505,7 @@ def check(work, tag, record=None, ran=None):
     shutil.rmtree(os.path.join(base, "tmp"), ignore_errors=True)
     done = {"tag": tag, "code": step_sums(tag), "knobs": manifest.knobs(), "argv": before["argv"], "sources": _sources(tag, before["argv"], work), "undeclared_data_reads": loose, "inputs": _inputs(work, tag),
             "kinds": _seqs(sorted(read_kinds)), "written": _seqs(written), "transformers": transformers, "seq": before["seq"],
+            "assets": [row for row in (record or {}).get("reads", ()) if row[1].split("/", 1)[0] == "assets"],
             "out": _tree_sums(out)}
     if ran is not None:
         done["ran_s"] = round(ran, 1)
@@ -515,10 +517,9 @@ def check(work, tag, record=None, ran=None):
 
 def step_names(work):
     """{path: name} the step's read record names a file by: the real path of the work folder (a symlinked one must not escape the read
-    check) and the release folder of data/world."""
+    check), the release folder of data/world and the checkout's assets."""
     names = {}
-    for path in (work, WORLD):
-        label = "work" if path == work else "data/world"
+    for path, label in ((work, "work"), (WORLD, "data/world"), (ASSETS, "assets")):
         names[os.path.abspath(path)] = label
         names[os.path.realpath(path)] = label
     return names
@@ -604,6 +605,9 @@ def why_not(work, tag, argv=None):
         return "a knob changed"
     if held.get("sources") != _sources(tag, _normalized(argv, work) if argv is not None else held["argv"], work):
         return "its sources changed (the map, data/ inputs or found.json)"
+    for row in held.get("assets", ()):
+        if not reads.unchanged([row], {"assets": ASSETS}):
+            return "an asset it read changed: %s" % row[1]
     sums = step_sums(tag)
     if held["code"] != sums:
         moved = sorted(name for name in set(sums) | set(held["code"]) if sums.get(name) != held["code"].get(name))

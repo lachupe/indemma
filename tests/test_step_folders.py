@@ -580,6 +580,24 @@ class Runner(unittest.TestCase):
         self.run_all()
         self.assertEqual(self.ran(), ["a"])
 
+    def test_a_step_is_done_only_while_the_assets_it_read_are_unchanged(self):
+        from bake.shared import reads
+
+        model = os.path.join(self.tmp, "assets", "house.glb")
+        os.makedirs(os.path.dirname(model))
+        with mock.patch.object(step_folders, "ASSETS", os.path.dirname(model)):
+            for content in (b"initial", b"resized"):
+                step_folders.prepare(self.work, "a", self.command("a"))
+                with open(os.path.join(self.work, "a", "out", "one.txt"), "w") as handle:
+                    handle.write("one\n")
+                record = reads.Recording()
+                record.add("f", model)
+                step_folders.check(self.work, "a", {"reads": record.fingerprint(step_folders.step_names(self.work))})
+                self.assertTrue(step_folders.done(self.work, "a"))
+                with open(model, "wb") as handle:
+                    handle.write(content)
+                self.assertIn("house.glb", step_folders.why_not(self.work, "a"))
+
     def test_a_step_is_not_done_when_a_kind_it_wrote_changed_in_the_store(self):
         writer = os.path.join(self.tmp, "writer.py")
         with open(writer, "w") as handle:

@@ -72,6 +72,29 @@ class Keeps(unittest.TestCase):
         with self.assertRaises(surface_resume.NotKept):
             kept.save(other, {"state": 2})
 
+    def test_kept_stages_require_measured_house_models_before_surface_lookup(self):
+        from bake.surface import surface_bake, surface_io
+
+        model = "res://assets/house.glb"
+        houses = [{"model": model, "rooms": ["1"]}]
+        keep = surface_resume.Keep(self.tmp.name)
+        kept = keep._replace(fixed=True)
+
+        def inputs(resume, size):
+            solved = {"mode": "release", "resume": resume, "room_cells": [], "ledges": [1] if resume.fixed else []}
+            with mock.patch.object(surface_io, "edge_houses", return_value=houses), mock.patch.object(surface_io, "model_size", return_value=size), \
+                    mock.patch.object(surface_bake, "build", return_value={}) as build:
+                surface_io.surface_stage(solved, {}, [], {}, {}, {}, {}, set(), [[0]], None, {}, 1, None, 1)
+                return build.call_args.args[0]
+
+        for stage in (keep, kept):
+            with self.assertRaisesRegex(ValueError, "house.glb"):
+                inputs(stage, None)
+        size = (3.0, 4.0, 5.0)
+        first = surface_resume.key_of(inputs(keep, size), "release", None)
+        self.assertEqual(first, surface_resume.key_of(inputs(kept, size), "release", None))
+        self.assertNotEqual(first, surface_resume.key_of(inputs(kept, (6.0, 4.0, 5.0)), "release", None))
+
 
 class KeyHoldsEveryInput(unittest.TestCase):
     """H1 of the review: a kept state's key holds the C and C++ kernels its code compiles; beside it, the data files the code reads at
