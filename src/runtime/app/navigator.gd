@@ -56,6 +56,8 @@ func move_sent(line: String) -> void:
 const BY_HAND: String = "a step by hand"
 const FIGHT: String = "a fight"
 const ESCAPE: String = "Escape"
+const BLOCKED: String = "the way is shut"
+const OBSERVING: String = "another client drives"
 
 func travel_command(args: String) -> String:
 	var map: MapCatalogue = ports.map.catalogue()
@@ -70,6 +72,8 @@ func travel_command(args: String) -> String:
 		return "%s has not been discovered: travel there in MUME to discover it." % label
 	if not free_travel() and not ports.body_view.body_placed():
 		return "Not until MMapper has placed the character: #travel starts from a room MUME has confirmed."
+	if not free_travel() and not ports.sink().driving():
+		return "Another client drives this session: #travel is its to give."
 	if session_controller.actions != null and session_controller.actions.current_facts().fighting == ActionFacts.YES:
 		return "Not while fighting."
 	if not route.plan(map, from, id):
@@ -81,9 +85,15 @@ func travel_command(args: String) -> String:
 func step_route() -> void:
 	if not route.active():
 		return
+	if not free_travel() and not ports.sink().driving():
+		stop_route(OBSERVING)
+		return
+	var from: String = ports.body_view.body_room
 	route.stepping = true
 	move_key(route.next(), false)
 	route.stepping = false
+	if free_travel() and route.active() and ports.body_view.body_room == from:
+		stop_route(BLOCKED)
 
 func stop_route(why: String) -> bool:
 	if not route.stop(why):
