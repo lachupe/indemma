@@ -198,7 +198,7 @@ def _store_since(seq):
     held = store.Store(paths.bake_store(), create=False)
     try:
         reader = held.reader()
-        return reader.kinds_since(seq), reader.steps_since(seq - 1)
+        return reader.kinds_since(seq), reader.steps_since(seq)
     finally:
         held.close()
 
@@ -476,7 +476,8 @@ def check(work, tag, record=None):
     declared = set(file_writes(tag))
     problems += ["left %s in out/, which it does not declare" % os.path.join(out, name) for name in sorted(left - declared)]
     problems += ["made no %s, which it declares" % os.path.join(out, name) for name in sorted(declared - left)]
-    written, transformers = _store_since(before["seq"])
+    written, _inferred = _store_since(before["seq"])
+    transformers = sorted((record or {}).get("transformers", ()))
     read_kinds = set(kind_reads(tag))
     if record is not None:
         problems += _record_problems(tag, record)
@@ -500,7 +501,12 @@ def check(work, tag, record=None):
 def step_names(work):
     """{path: name} the step's read record names a file by: the real path of the work folder (a symlinked one must not escape the read
     check) and the release folder of data/world."""
-    return {os.path.realpath(work): "work", WORLD: "data/world"}
+    names = {}
+    for path in (work, WORLD):
+        label = "work" if path == work else "data/world"
+        names[os.path.abspath(path)] = label
+        names[os.path.realpath(path)] = label
+    return names
 
 
 def _sources(tag, argv):
@@ -583,23 +589,21 @@ def forget(work, start):
     if start not in steps:
         raise Broke("no step %s (the steps: %s)" % (start, " ".join(steps)))
     later = steps[steps.index(start):]
-    names, unfinished = set(), []
+    names = set()
     for tag in later:
         held = _done_record(work, tag)
         if held is not None:
             names.update(held["transformers"])
-        else:
-            try:
-                with open(os.path.join(folder(work, tag), BEFORE)) as handle:
-                    unfinished.append(json.load(handle)["seq"])
-            except (OSError, ValueError):
-                pass
-    if (names or unfinished) and os.path.isfile(paths.bake_store()):
+            continue
+        try:
+            with open(os.path.join(folder(work, tag), "tmp", RECORD)) as handle:
+                names.update(json.load(handle).get("transformers", ()))
+        except (OSError, ValueError):
+            pass
+    if names and os.path.isfile(paths.bake_store()):
         held = store.Store(paths.bake_store())
         try:
             with held.tx() as tx:
-                if unfinished:
-                    names.update(tx.steps_since(min(unfinished) - 1))
                 tx.forget(sorted(names))
         finally:
             held.close()

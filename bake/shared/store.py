@@ -114,7 +114,7 @@ class KindRecord:
     highest seq (Store.seqs()): a no-op put moves none."""
 
     def __init__(self):
-        self.read, self.written = set(), set()
+        self.read, self.written, self.steps = set(), set(), set()
         self.owner = os.getpid()
         self.spool = None
         self._taken = 0
@@ -126,8 +126,11 @@ class KindRecord:
             handle, self.spool = tempfile.mkstemp(prefix="store-reads-", suffix=".spool", dir=paths.scratch())
             os.close(handle)
 
+    def _target(self, how):
+        return {"r": self.read, "s": self.steps}.get(how, self.written)
+
     def note(self, how, kind):
-        target = self.read if how == "r" else self.written
+        target = self._target(how)
         if kind in target:
             return
         target.add(kind)
@@ -147,7 +150,7 @@ class KindRecord:
             self._taken += end
             for line in data[:end].decode().splitlines():
                 how, _, kind = line.partition("\t")
-                (self.read if how == "r" else self.written).add(kind)
+                self._target(how).add(kind)
         return self
 
     def close(self):
@@ -370,6 +373,7 @@ class Tx:
 
     def set_step(self, name, code):
         self.db.execute("INSERT OR REPLACE INTO step VALUES (?,?,?)", (name, code, self.seq))
+        _note("s", name)
 
     def made(self, step, call):
         """[(kind, key)] the call last made."""

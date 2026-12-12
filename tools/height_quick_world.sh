@@ -52,9 +52,10 @@ echo "height_quick_world: baking the quick surface into $dir (logs in $work)"
 # stamp above covers the readings' code, so a changed reading rebakes the world; the file in data/world is not read, it may be
 # stale), the people of every room (bake/inputs/folk.py, O1), then the story-off settle input and census, one Godot start (INDEMMA_HEIGHTS=off
 # reads no heights.json: the unlifted layout), and the edge table.
+mkdir -p "$work.try-logs"
 for tag in 2 2p 3l 3 4; do
-  python3 -m bake.step_folders try "$tag" "--work=$work" "--map=$map" > "$work/step$tag.try.log" 2>&1 \
-    || { echo "height_quick_world: FAILED: step $tag ($work/$tag/step.log, $work/step$tag.try.log)" >&2; exit 1; }
+  python3 -m bake.step_folders try "$tag" "--work=$work" "--map=$map" > "$work.try-logs/step$tag.try.log" 2>&1 \
+    || { echo "height_quick_world: FAILED: step $tag ($work/$tag/step.log, $work.try-logs/step$tag.try.log)" >&2; exit 1; }
 done
 # The Arda inputs: the one resolver (tools/store_paths.py arda)
 arda="$(python3 tools/store_paths.py arda)"
@@ -75,7 +76,8 @@ print("height_quick_world: %d rooms, %d floors differ from the release's: %s" % 
 sys.exit(1 if len(differ) > 50 or (differ and differ[0][0] > 0.5) or len(quick) != len(release) else 0)
 EOF
 cp "$work/4/out/settle_input.json" "$work/4/out/census_storyoff.json" "$work/world/"
-mv "$work"/*.log "$work/world/"
+mv "$work"/*.log "$work.try-logs"/*.log "$work/world/"
+rmdir "$work.try-logs"
 chmod -R u+w "$work"
 find "$work" -mindepth 1 -maxdepth 1 ! -name world -exec rm -rf {} +
 rm -rf "$dir"

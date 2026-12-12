@@ -80,16 +80,18 @@ def begin():
         recording.__exit__(None, None, None)
         kinds = set(collector.read | collector.written)
         wrote = set(collector.written)
+        ran = set(collector.steps)
         if child:
             rows = [[kind, name, list(stamp) if stamp is not None else None] for (kind, name), stamp in reading.reads.items()
                     if not reads.ignored(name, kind)]
-            _append(path + CHILDREN, json.dumps({"reads": rows, "created": sorted(reading.created), "code": code, "kinds": sorted(kinds), "written": sorted(wrote)}))
+            _append(path + CHILDREN, json.dumps({"reads": rows, "created": sorted(reading.created), "code": code, "kinds": sorted(kinds), "written": sorted(wrote), "transformers": sorted(ran)}))
             return
         for record in _children(path):
             reading.adopt([(kind, name, tuple(stamp) if stamp is not None else None) for kind, name, stamp in record["reads"]], record["created"])
             _merged_code(code, record["code"])
             kinds.update(record["kinds"])
             wrote.update(record.get("written", ()))
+            ran.update(record.get("transformers", ()))
         names = json.loads(os.environ.get(NAMES) or "{}")
         scratch = os.path.abspath(paths.scratch(create=False))
         fingerprint = [row for row in reading.fingerprint(names) if not (os.path.isabs(row[1]) and (row[1] + os.sep).startswith(scratch + os.sep))]
@@ -100,7 +102,7 @@ def begin():
                 seqs = handle.reader().seqs(sorted(kinds))
             finally:
                 handle.close()
-        record = {"reads": fingerprint, "code": code, "kinds": seqs, "written": sorted(wrote),
+        record = {"reads": fingerprint, "code": code, "kinds": seqs, "written": sorted(wrote), "transformers": sorted(ran),
                   "rewritten": sorted({row[1] for row in fingerprint if row[2] == reads.REWRITTEN})}
         with open(path + ".part", "w") as handle:
             json.dump(record, handle, sort_keys=True)
