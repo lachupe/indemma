@@ -1,14 +1,13 @@
 ---
 id: "FEAT.501"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
 landed: "870c7c74e66e 2026-12-04"
 asked_user: "2026-12-08 870c7c74e66e 8a2698e993db282a the user decided 2026-12-08 to skip pictures for these tickets and take them to his acceptance page"
-stage: "user"
 ---
 
 # FEAT.501 — Minimap: exits between rooms drawn as yellow lines, as MMapper and the normal view draw them
