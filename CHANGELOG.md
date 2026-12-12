@@ -6,6 +6,12 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-12 — The status page fetches pictures from the test machine again, and its acceptance list matches what waits on you
+
+## 2026-12-12 — The status page has tabs (tickets and machines first; acceptance, communication, landings, tracks and topics) and you can read and send board messages from it
+
+## 2026-12-12 — The status page takes the user's acceptance: pictures to enlarge, Accept and Not yet, questions with You decide, Submit and let's talk; tools/status.py open starts it.
+
 ## 2026-12-12 — The 0.2.1 update has its own What's new text in the launcher
 
 ## 2026-12-12 — No more square grid in the grass of open fields.
@@ -289,11 +295,5 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-08 — Each release can now carry a plain-words "What's new" that the launcher shows while it updates (FEAT.558)
 
 ## 2026-12-08 — The shader warm-up at start compiles only the shaders the first view needs; the rest follow while you play.
-
-## 2026-12-08 — The launcher has a Graphics panel: pick the preset and the start settings before Play; it is pre-selected for your graphics card and opens by itself after a start that did not finish.
-
-## 2026-12-08 — The launcher has a Graphics panel: pick the preset and the start settings before Play; it is pre-selected for your graphics card and opens by itself after a start that did not finish.
-
-## 2026-12-08 — The launcher has a Graphics panel: pick the preset and the start settings before Play; it is pre-selected for your graphics card and opens by itself after a start that did not finish.
 
 ## 2026-12-08 — The launcher has a Graphics panel: pick the preset and the start settings before Play; it is pre-selected for your graphics card and opens by itself after a start that did not finish.
