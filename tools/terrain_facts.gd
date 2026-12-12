@@ -17,6 +17,10 @@ func _initialize() -> void:
 		push_error("terrain_facts.gd needs --map=<existing MMapper XML> and --out=<file>")
 		quit(1)
 		return
+	if BakeFolder.story_on() or FileAccess.file_exists(BakeFolder.world_path()) or BakeFolder.trial().is_empty():
+		push_error("terrain_facts.gd reads no land: run it with MUME_WORLD_FINE=<an empty folder> INDEMMA_HEIGHTS=off (bake/facts/terrain_facts.py)")
+		quit(2)
+		return
 	var keep: Dictionary = {}
 	if not rooms_file.is_empty():
 		var parsed: Variant = JSON.parse_string(FileAccess.get_file_as_string(rooms_file))
@@ -26,7 +30,7 @@ func _initialize() -> void:
 			return
 		for id: Variant in parsed:
 			keep[str(int(id))] = true
-	var result: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, false)
+	var result: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, false, false, "", true)
 	if not result.error.is_empty():
 		push_error(result.error)
 		quit(1)

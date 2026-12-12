@@ -235,7 +235,7 @@ def stamps(map, work):
     """The steps that make the knowledge layer's map-bound files from this commit's sources, before every step that reads them:
     [(tag, title, argv)]. Each writes its own `work`/<tag>/out/ and reads the match from its in/."""
     match = [PYTHON, "-m", "bake.inputs.pandora_match", "--all", "--map=%s" % map, "--out=%s" % step_file(work, "1m", "pandora_match.json")]
-    facts = ["env", "MUME_WORLD_FINE=%s" % os.path.join(work, "1t", "in"), PYTHON, "-m", "bake.facts.terrain_facts", "--all", "--map=%s" % map,
+    facts = [PYTHON, "-m", "bake.facts.terrain_facts", "--all", "--map=%s" % map,
              "--match=%s" % step_in(work, "1t", "pandora_match.json"), "--out=%s" % step_file(work, "1t", "terrain_facts.json")]
     relief = [PYTHON, "tools/relief_read.py", "--restamp", "--map=%s" % map, "--match=%s" % step_in(work, "1r", "pandora_match.json"),
               "--out=%s" % step_file(work, "1r", "relief.json")]

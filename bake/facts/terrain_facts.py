@@ -841,12 +841,14 @@ def check_hand(hand, ids, keyset):
 # --- The Godot dump ------------------------------------------------------------------------------------------
 
 def run_elevation(map_path, mask_ids, label):
-    """tools/terrain_facts.gd through the Godot slots; the records, or None with the reason printed."""
+    """tools/terrain_facts.gd through the Godot slots, on the map alone (an empty bake folder, no height story, the way rules); the
+    records, or None with the reason printed."""
     with tempfile.TemporaryDirectory(prefix='terrain_facts_', dir=store_paths.scratch()) as tmp:
-        rooms_file, out = os.path.join(tmp, 'rooms.json'), os.path.join(tmp, 'elevation.json')
+        rooms_file, out, empty = os.path.join(tmp, 'rooms.json'), os.path.join(tmp, 'elevation.json'), os.path.join(tmp, 'no_land')
+        os.makedirs(empty)
         with open(rooms_file, 'w') as handle:
             json.dump(sorted(mask_ids), handle)
-        command = ['tools/godot_slot.sh', './run.sh', '--headless', '--script', 'tools/terrain_facts.gd', '--',
+        command = ['env', 'MUME_WORLD_FINE=' + empty, 'INDEMMA_HEIGHTS=off', 'tools/godot_slot.sh', './run.sh', '--headless', '--script', 'tools/terrain_facts.gd', '--',
                    '--map=' + map_path, '--area=' + label, '--rooms=' + rooms_file, '--out=' + out]
         done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
         if done.returncode != 0 or not os.path.exists(out):
