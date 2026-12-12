@@ -1,7 +1,7 @@
 ---
 id: "FIX.619"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -61,3 +61,8 @@ Unit tests of the rule: `tests/test_side_compose.py`, `tests/test_massifs.py`. P
 MAPEDIT.752.
 
 Pipeline 2026-12-01 (ticket cleanup): branch fix/fall-rooms gone (2026-12-01); back to the open pool.
+
+## Handoff / resume
+
+Closed/marked by the wide round 2026-12-03: bake/side_compose.py:63,830 'fall_air' rule; bake/fall_cliff.py:27 in_air(); bake-visible. Status needs-verification.
+

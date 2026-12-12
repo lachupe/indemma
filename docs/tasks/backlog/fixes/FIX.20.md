@@ -1,7 +1,7 @@
 ---
 id: "FIX.20"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "bugfix"
 legacy_id: "FIX.20"
@@ -43,3 +43,7 @@ The following is dated source material; the triage above and current decisions/c
   - on faces steeper than about 1.2 little stands but at rim and foot;
   - band trees are hidden, not faded, while their side fades;
   - the Intel GPU.
+
+## Decision 2026-12-11: closed
+
+The user, 2026-12-11 (trackc-decide-1211): close, together with FIX.701 / FIX.20 (one question for the pair). The look it waited for is taken in playtest; anything wrong there becomes a new ticket with its own pictures.

@@ -92,3 +92,14 @@ The user's words (tools/accept.py, 2026-12-01-2351.json):
 ## Root cause (2026-12-02)
 
 Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Model plan (2026-12-11)
+
+- Thing: `prop:sign-board-wall (ks2_sign_board_wall), prop:sign-hanging-bracket (ks2_sign_hanging_bracket), rustic_signpost, rustic_signpost_boards, rustic_signpost_two_arms, single_signboard_rustic (all installed)`
+- Classification: READY
+- Place: map room 9581 Grazed Field (Northern Anduin Vale) and every sign (about 970 rooms name a sign)
+- Culture: neutral (medieval signs and posts of Men)
+- Tone: plain weathered oak, muted, old
+- Existing models checked: assets.py find sign: seven medieval sign pieces installed, drawn by nothing or by the notice kind; FIX.797 step 6 gives sign_trade its rule (ks2_sign_board_wall / hanging bracket)
+- Verdict: READY: the models exist; the user sees only the modern turned square sign, so the rule must draw them (FIX.797). No new row.
+- Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.

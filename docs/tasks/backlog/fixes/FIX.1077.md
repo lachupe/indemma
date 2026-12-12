@@ -1,7 +1,7 @@
 ---
 id: "FIX.1077"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -65,3 +65,7 @@ Blockers / unverified: MUME's own wording when a mob refuses or hands back is no
 pattern `^([A-Z*][^'"]*?) gives you (.+)\.$` (indemma-libs mumetext ItemLines.cpp) rejects a giver whose name holds an
 apostrophe ("The keeper of Elrond's stable gives you the ticket."), so such a hand-back still waits for the inventory
 read; a MMapper ticket if it matters.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (d290aa14d9 2026-12-11 Inventory: show a move at once, settle it on MUME's reply, put it back); not re-verified by picture.

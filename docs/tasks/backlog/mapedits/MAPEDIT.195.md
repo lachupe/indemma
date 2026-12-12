@@ -99,3 +99,16 @@ Capture rooms: 543, 554
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: likely-fixed sweep 2026-11-27 (medium): fixed/closed by done ticket FIX.531; hand spec on main: hand_20261031_west_lhun.json
+
+## Model plan (2026-12-11)
+
+- Thing: `building:silvan-talan-flet`
+- Classification: ALREADY-WANTED
+- Place: map room 554 Grove of Rowans and Inside a Tree 553 (the Lhun Valley)
+- Culture: woodland (Silvan / Grey Elves); a rowan grove, a crooked old tree
+- Tone: quiet, high, leafy
+- Existing models checked: request list row building:silvan-talan-flet (MAPEDIT.195 named in it); the user on 2026-11-15: not a tree drawn, a hut in the middle of the room
+- Verdict: Row exists. The user wants a real tree you climb into; see also MAPEDIT.211.
+- Importance: P2
+
+Waits on model: building:silvan-talan-flet

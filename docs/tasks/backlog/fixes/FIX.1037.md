@@ -1,7 +1,7 @@
 ---
 id: "FIX.1037"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -68,3 +68,7 @@ slot folders and stub commands. `python3 tools/task_index.py check` passed.
 Next action: Commit from a checkout with a writable Git index using the `Fixes: FIX.1037` and
 `Co-Authored-By: Codex <noreply@openai.com>` trailers. Run the quick gate in the coordinator's validation window.
 Blockers / unverified: Full gate and live queue behavior remain unverified. Local validation uses stub commands only.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (0eaa78a4db 2026-12-10 A slot-taking command inside a slot is refused; ended charges and mark); not re-verified by picture.

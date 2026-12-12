@@ -1,7 +1,7 @@
 ---
 id: "FIX.578"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -109,3 +109,7 @@ Pictures:
 - <storage>/ticket-shots/2026-11-26-0419/FIX.578/3162-close.png
 
 Pipeline 2026-12-01 (ticket cleanup): branch fix/trees-lod-578 gone (2026-12-01); back to the open pool.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: PERF.87 dfbdd85b37 detail curve per preset; PERF.94 tree pull; verified failed 11-26

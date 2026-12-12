@@ -1,7 +1,7 @@
 ---
 id: "FIX.444"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "bake/paint"
 renamed_from: []
@@ -37,3 +37,11 @@ Next action: P2.2 paint reads readings_materials floor; coordinator writes the w
 Blockers / unverified: the exact kinds readings_water supports are unchecked
 
 Map-edit worker, 2026-12-01 (branch mapedit/land-300-1201): MAPEDIT.547 (13155 "sinks to the river bottom") is no longer a sink: FIX.497/509 hold its walked bed at wading depth (0.70 under the sheet on the last bake), staged shots. What stays here for 547 and 548 is the dry look: a SHALLOW room has one channel width and depth (bake/planes_faces.py CHANNEL), so 119632 "Dried-up Ford" is wet over 50 of 64 points; the water rows (ford/dry, a trickle) are still to do.
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: record tail: MAPEDIT.547 no longer a sink (12-01); cobbles/planks floor part unverified

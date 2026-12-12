@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1378"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -121,3 +121,7 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1378.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

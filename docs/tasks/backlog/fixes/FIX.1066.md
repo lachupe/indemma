@@ -1,7 +1,7 @@
 ---
 id: "FIX.1066"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -72,3 +72,7 @@ Validation: on 3ab46dc9cf + this branch, run alone: water_depth_smoke OK (94 che
 (not this ticket).
 Next action: gate and land with the next package
 Blockers / unverified: none
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (a68996f6e0 2026-12-11 Swimmers keep their heads out, measured against the water in the body'); not re-verified by picture.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.221"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 legacy_id: "FIX.221"
@@ -61,3 +61,7 @@ On the MMapper side: db/fix-container-headers (from origin db/frontend-protocol-
 Next action: the Coordinator lands both branches; the user opens the sable pouch tab live
 Blockers / unverified: live MUME reply; other two-noun container names in the wild
 Proposed TODO / changelog text: Inventory: the sable pouch's contents reach its tab, now titled "Sable pouch"; MMapper had read the header "sable pouch" as a sable, so the listing lost its link to the look and was dropped (FIX.221).
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: MMapper headerKeyword/ownContainerHeadersTest; tab title Sable pouch inventory_window.gd:680; shots verified.

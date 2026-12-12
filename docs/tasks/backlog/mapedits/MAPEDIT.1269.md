@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1269"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -132,3 +132,18 @@ The user's words (tools/accept.py, 2026-12-01-2351.json):
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1269.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Model plan (2026-12-11)
+
+- Thing: `none (a pool surface material); related row prop:ice-blocks (requested)`
+- Classification: NOT-A-MODEL
+- Place: map room 119310 Glacier Lake (the Ancient Broken Road)
+- Culture: neutral (a mountain glacier lake)
+- Tone: cold, pale blue-grey, clear ice
+- Existing models checked: assets.py find ice, frozen: mapedit_ice_mound (glacier ice mound, installed) and row prop:ice-blocks (requested, 4 variants); no pool or ice-sheet piece
+- Verdict: NOT-A-MODEL: the pool is a flat disc, which is a water or ice surface texture and edge (water look), not a piece. The floating ice chunks of the words would be prop:ice-blocks, already wanted. For the coordinator: stays open as a texture ticket.
+- Not a model request: no row; the ticket stays as it is.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture. Model wish entered in docs/model-requests.md with this ticket number, room and explanation.

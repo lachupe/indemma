@@ -120,3 +120,14 @@ Pictures:
 - <storage>/tmp/shots-1128e/MAPEDIT.683/5047-close.png
 
 Pipeline 2026-12-01 (ticket cleanup): branch mapedit/pack-1119 gone (2026-12-01); back to the open pool.
+
+## Model plan (2026-12-11)
+
+- Thing: `building:old-castle-lone-lands-gem (installed and placed), building:numenorean-fort-ruined, module:numenorean-battlement-ruined; stair part is module:numenorean-stair-flight-ruined (requested)`
+- Classification: READY
+- Place: map room 5047 Castle Yard (the Old East Road; the castle is one instance, 19 rooms) and the walls above
+- Culture: Dunedain / Numenorean (Cardolan, the Old Castle of the Lone-lands)
+- Tone: ancient, ruined, rubble, grey, muted
+- Existing models checked: assets.py find citadel, ruin: old-castle-lone-lands-gem installed and placed; the ruin kit rows are installed or modelled; the stair row requested
+- Verdict: READY: the castle models exist and are placed; judge the look. The better stair up is the requested ruined stair flight (MAPEDIT.683 added to that row) plus a code rule.
+- Plan: place the existing model named above (place-assets); no row on the request list, no new picture, no Meshy.

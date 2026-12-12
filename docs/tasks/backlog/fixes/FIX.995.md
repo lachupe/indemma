@@ -1,7 +1,7 @@
 ---
 id: "FIX.995"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -123,3 +123,7 @@ Validation: see Validation; no bake.
 Next action: the coordinator's review of the diff, then a trial bake of the measured case.
 Blockers / unverified: no real-map bake of the measured case; a room outside a window whose hand row reaches into it other than by a
 waterfall foot is assumed not to (as for every other per-room value of the store).
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (a46ea9b767 2026-12-07 Height windows keyed by value: a hand reading that moves no height rea); not re-verified by picture.

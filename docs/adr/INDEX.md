@@ -130,7 +130,6 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0295 — The edge step is Python; the Godot edge producer is deleted](0295-the-edge-step-is-python-the-godot-edge-producer-is-deleted.md) · accepted · bake, architecture, edges
 - [0260 — A height leaves its solve on a 1/1024 grid, and an edit stops spreading where its change falls under that threshold](0260-a-height-leaves-its-solve-on-a-1-1024-grid-and-an-edit-stops-spreading.md) · accepted · bake, heights, solver, store, architecture
 - [0261 — Land tiles are 8 cells with 4 of overlap, blended by smooth wandering weights; the land leaves them as blocks on the 1/1024 grid](0261-land-tiles-are-8-cells-with-4-of-overlap-blended-by-smooth-wandering-w.md) · accepted · bake, land, surface, store
-- [0322 — The planes tiles are 16 cells, solved as a chain in a fixed colour order, the whole map's parts shared by the fork](0322-the-planes-tiles-are-16-cells-solved-as-a-chain-in-a-fixed-colour-orde.md) · accepted · bake, land, perf, store
 - [0265 — The map is our own text seed in git; MMapper's export is an import into it](0265-the-map-is-our-own-text-seed-in-git-mmapper-s-export-is-an-import-into.md) · accepted · map, mmapper, bake, architecture, store
 - [0266 — The game loads a baked layout; it lays nothing out](0266-the-game-loads-a-baked-layout-it-lays-nothing-out.md) · accepted · bake, architecture, layout
 - [0262 — World pack files the game reads are Godot binary twins](0262-world-pack-files-the-game-reads-are-godot-binary-twins.md) · accepted · bake, release, store, perf, architecture
@@ -146,14 +145,9 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0313 — Rooms build in small pieces on a readiness ladder, and drawing never stops the game's input and output](0313-rooms-build-in-small-pieces-on-a-readiness-ladder-and-drawing-never-st.md) · accepted · perf, streaming, rooms, link, architecture
 - [0314 — Each bake step owns a code folder, and each kept piece is keyed by the code it ran](0314-each-bake-step-owns-a-code-folder-and-each-kept-piece-is-keyed-by-the.md) · accepted · bake, store, perf, architecture
 - [0317 — The room you stand in is built whole first, then rooms by distance](0317-the-room-you-stand-in-is-built-whole-first-then-rooms-by-distance.md) · accepted · perf, streaming, rooms
-- [0321 — A piece kind belongs to its writer; bake begin drops kinds no recipe step writes](0321-a-piece-kind-belongs-to-its-writer-bake-begin-drops-kinds-no-recipe-step-writes.md) · accepted · bake, architecture, store
-- [0324 — A code set holds the code that ran for its step and decides its output](0324-a-code-set-holds-the-code-that-ran-for-its-step-and-decides-its-output.md) · accepted · bake, store, perf, architecture
 - [0325 — Standing still the view fills faster, and the arrival's models are read first](0325-standing-still-the-view-fills-faster-and-the-arrival-s-models-are-read-first.md) · accepted · perf, streaming, rooms
 - [0328 — The bake is inputs, Python transformers and pieces in the store; files are written only by the exporters at the end](0328-the-bake-inputs-python-transformers-pieces-in-the-store-exporters-at-t.md) · accepted · bake, store, architecture, perf
 - [0329 — Houses and entrance models seen from afar are read and placed first](0329-houses-and-entrance-models-seen-from-afar-are-read-and-placed-first.md) · accepted · perf, streaming, rooms
-- [0326 — Meshy 7.5 is not adopted; meshy-t2.5 stays the house model](0326-meshy-7-5-not-adopted-meshy-t2-5-stays-the-house-model.md) · accepted · models, meshy
-- [0327 — One building in an instance shares one roof, and its rooms meet](0327-one-building-in-an-instance-shares-one-roof-and-its-rooms-meet.md) · accepted · rooms, roofs, instances, layout
-- [0333 — Offline characters are their own kind; a new one is made by a wizard with an import or templates step](0333-offline-characters-are-their-own-kind-a-new-one-is-made-by-a-wizard-wi.md) · accepted · ui, profile, start-up, client
 
 ## Land, layout and sides
 
@@ -194,7 +188,6 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0067 — Grounds blend radially from room centres over a regional ground; fields keep strict borders](0067-ground-blends-radially.md) · accepted · land-cover, ground, art
 - [0068 — The active area round the figure is not bald](0068-active-area-not-bald.md) · accepted · land-cover, camera, dial
 - [0072 — One placer for cover and trees; every installation carries an amount from its words](0072-one-placer-amount-from-words.md) · accepted · land-cover, props, placement
-- [0315 — A room's walking area, ways and doors stay open at every preset; each preset shows a prefix of one ranked list](0315-a-room-s-walking-area-ways-and-doors-stay-open-at-every-preset-each-pr.md) · accepted · dial, land-cover, perf, trees
 - [0074 — Dwarven floors: regular big squares for grand halls, an ashlar mix for lesser towns](0074-dwarven-floors-grand-and-common.md) · accepted · floors, culture, dwarves, art
 - [0076 — Old country roads use round fieldstones; cut flagstones stay for places that ask](0076-round-fieldstone-country-roads.md) · accepted · roads, land-cover, art
 - [0211 — A room's words outrank its name for land and growth](0211-a-room-s-words-outrank-its-name-for-land-and-growth.md) · accepted · land-cover, readings, growth
@@ -244,6 +237,8 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0144 — A found place's family follows its words: dens, graves, perches and patches are no houses](0144-found-family-follows-its-words.md) · accepted · spaces, rooms, land
 - [0145 — A secret gate its room's words describe openly is drawn before it is found; the way opens only after](0145-an-openly-described-secret-gate-shows-before-it-is-found.md) · accepted · doors, secrets, discovery
 - [0297 — With Discovery off a door is drawn as it is, a secret one too; the cover is Discovery's](0297-with-discovery-off-a-door-is-drawn-as-it-is-a-secret-one-too-the-cover.md) · accepted · doors, secrets, discovery
+- [0331 — A side piece's model variant is a column the bake decides; the game only draws it](0331-a-side-piece-s-model-variant-is-a-column-the-bake-decides.md) · accepted · sides, bake, props, variety
+- [0327 — An unfound secret way down shows nothing in Discovery mode](0327-an-unfound-secret-way-down-shows-nothing-in-discovery-mode.md) · accepted · doors, secrets, discovery, ways
 - [0146 — A house's socket is the land levelled under the model, in the land's own surface](0146-a-house-socket-is-the-land-levelled-under-the-model.md) · accepted · houses, models
 - [0147 — The ruins west of Fornost are an instance with the Old Castle inside; ruined Numenorean walls everywhere](0147-western-fornost-ruins-are-an-instance-of-ruined-numenorean-walls.md) · accepted · instances, miniatures, spaces, walls, culture, entrances
 - [0155 — Fornost's Old Castle stands on its own hill west of the town, not inside it](0155-old-castle-of-fornost-on-its-own-hill-not-in-the-town.md) · accepted · special-places, models, instances, walls, entrances, land
@@ -254,7 +249,6 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0249 — A cave way under a bridge is a dark opening in the abutment](0249-a-cave-way-under-a-bridge-is-a-dark-opening-in-the-abutment.md) · accepted · caves, entrances, water, bridges
 - [0287 — A default front stair stands the footing margin inside its room's block](0287-a-default-front-stair-stands-the-footing-margin-inside-its-room-s-bloc.md) · accepted · bake, ways
 - [0303 — A room's look says its door before a fallback kit does](0303-a-room-s-look-says-its-door-before-a-fallback-kit-does.md) · accepted · doors, bake, edges
-- [0330 — A stair is of what its words or its rooms are built of; a stair model is the way itself](0330-a-stair-is-of-what-its-words-or-its-rooms-are-built-of-a-stair-model-i.md) · accepted · ways, models, bake
 
 ## Models, houses and kits
 
@@ -356,11 +350,11 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **acceptance**: 0029, 0063, 0064, 0294
 - **agents**: 0160, 0206, 0253
 - **animation**: 0208
-- **architecture**: 0001, 0002, 0009, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212, 0213, 0239, 0255, 0256, 0257, 0260, 0262, 0265, 0266, 0272, 0277, 0295, 0300, 0302, 0310, 0313, 0314, 0321, 0324, 0328
+- **architecture**: 0001, 0002, 0009, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212, 0213, 0239, 0255, 0256, 0257, 0260, 0262, 0265, 0266, 0272, 0277, 0295, 0300, 0302, 0310, 0313, 0314, 0328
 - **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114
 - **assets**: 0024, 0152, 0153, 0181, 0208, 0254, 0274
 - **audio**: 0213, 0272, 0274, 0276
-- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303, 0310, 0312, 0314, 0321, 0322, 0324, 0328, 0330
+- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303, 0310, 0312, 0314, 0328, 0331
 - **blue-mountains**: 0087, 0089, 0104, 0157, 0166, 0218
 - **bridges**: 0228, 0249
 - **bugs**: 0019
@@ -371,19 +365,19 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **ceilings**: 0186, 0190
 - **channel**: 0201
 - **cities**: 0036, 0105, 0109, 0127, 0128, 0135, 0154, 0167, 0171, 0174
-- **client**: 0223, 0272, 0302, 0304, 0305, 0309, 0333
+- **client**: 0223, 0272, 0302, 0304, 0305, 0309
 - **combat**: 0264, 0268, 0275
 - **communication**: 0030
 - **culture**: 0007, 0056, 0074, 0086, 0104, 0126, 0147, 0150, 0166, 0174, 0231
 - **data**: 0047, 0055, 0060, 0120, 0175
 - **deathtraps**: 0013, 0081, 0142
-- **dial**: 0068, 0069, 0315
+- **dial**: 0068, 0069
 - **directions**: 0014, 0098
-- **discovery**: 0011, 0039, 0145, 0162, 0164, 0297
+- **discovery**: 0011, 0039, 0145, 0162, 0164, 0297, 0327
 - **distance**: 0215
 - **distribution**: 0199
 - **docs**: 0057, 0094, 0096, 0141
-- **doors**: 0038, 0039, 0042, 0079, 0082, 0083, 0129, 0131, 0145, 0162, 0164, 0297, 0303
+- **doors**: 0038, 0039, 0042, 0079, 0082, 0083, 0129, 0131, 0145, 0162, 0164, 0297, 0303, 0327
 - **dwarven**: 0186, 0190
 - **dwarves**: 0074, 0150
 - **edges**: 0257, 0295, 0303
@@ -406,14 +400,14 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **hud**: 0016, 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0194, 0195, 0224, 0225, 0226, 0227, 0235, 0276, 0301
 - **icons**: 0158, 0167, 0171
 - **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0214, 0236, 0238, 0251, 0272, 0277, 0302, 0304, 0305
-- **instances**: 0023, 0044, 0046, 0059, 0085, 0087, 0093, 0099, 0100, 0101, 0109, 0110, 0131, 0138, 0147, 0154, 0155, 0158, 0167, 0171, 0327
+- **instances**: 0023, 0044, 0046, 0059, 0085, 0087, 0093, 0099, 0100, 0101, 0109, 0110, 0131, 0138, 0147, 0154, 0155, 0158, 0167, 0171
 - **keys**: 0255
 - **kits**: 0007, 0056, 0095, 0104, 0150, 0166, 0174, 0208, 0218, 0229
-- **land**: 0003, 0005, 0017, 0018, 0033, 0035, 0043, 0052, 0053, 0054, 0061, 0062, 0081, 0100, 0101, 0102, 0119, 0142, 0144, 0151, 0155, 0167, 0168, 0171, 0180, 0187, 0247, 0261, 0286, 0288, 0322
-- **land-cover**: 0065, 0066, 0067, 0068, 0072, 0076, 0211, 0315
+- **land**: 0003, 0005, 0017, 0018, 0033, 0035, 0043, 0052, 0053, 0054, 0061, 0062, 0081, 0100, 0101, 0102, 0119, 0142, 0144, 0151, 0155, 0167, 0168, 0171, 0180, 0187, 0247, 0261, 0286, 0288
+- **land-cover**: 0065, 0066, 0067, 0068, 0072, 0076, 0211
 - **landing**: 0027, 0028, 0051, 0057, 0073, 0080, 0137, 0139, 0140, 0149, 0152, 0200, 0241, 0273, 0285, 0290, 0306, 0323
 - **launcher**: 0209, 0221, 0278, 0296, 0298
-- **layout**: 0002, 0004, 0008, 0009, 0014, 0018, 0020, 0023, 0045, 0084, 0089, 0095, 0097, 0098, 0108, 0109, 0110, 0118, 0138, 0157, 0180, 0187, 0202, 0203, 0228, 0266, 0300, 0327
+- **layout**: 0002, 0004, 0008, 0009, 0014, 0018, 0020, 0023, 0045, 0084, 0089, 0095, 0097, 0098, 0108, 0109, 0110, 0118, 0138, 0157, 0180, 0187, 0202, 0203, 0228, 0266, 0300
 - **link**: 0313
 - **log**: 0001, 0125, 0156, 0213, 0214, 0277, 0302, 0304
 - **lore**: 0124
@@ -421,10 +415,10 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **map-edits**: 0006, 0010, 0045, 0064, 0138, 0187
 - **memory**: 0244, 0316
 - **menus**: 0165
-- **meshy**: 0026, 0058, 0077, 0078, 0088, 0111, 0153, 0326
+- **meshy**: 0026, 0058, 0077, 0078, 0088, 0111, 0153
 - **miniatures**: 0023, 0044, 0097, 0110, 0127, 0147, 0180, 0187, 0234
 - **mmapper**: 0009, 0034, 0120, 0121, 0122, 0123, 0169, 0170, 0172, 0176, 0188, 0255, 0265
-- **models**: 0024, 0026, 0058, 0062, 0077, 0078, 0079, 0082, 0085, 0088, 0090, 0092, 0093, 0105, 0111, 0112, 0128, 0129, 0133, 0134, 0146, 0151, 0152, 0153, 0155, 0161, 0197, 0208, 0215, 0216, 0231, 0232, 0254, 0259, 0326, 0330
+- **models**: 0024, 0026, 0058, 0062, 0077, 0078, 0079, 0082, 0085, 0088, 0090, 0092, 0093, 0105, 0111, 0112, 0128, 0129, 0133, 0134, 0146, 0151, 0152, 0153, 0155, 0161, 0197, 0208, 0215, 0216, 0231, 0232, 0254, 0259
 - **mountains**: 0004, 0054, 0102
 - **naming**: 0192
 - **native**: 0178, 0182, 0188, 0189, 0278
@@ -433,15 +427,15 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **overlays**: 0010, 0020, 0130, 0232, 0255
 - **palette**: 0301
 - **pandora**: 0004, 0005, 0008, 0020, 0118, 0119
-- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0315, 0316, 0317, 0322, 0324, 0325, 0328, 0329
+- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0316, 0317, 0325, 0328, 0329
 - **performance**: 0031, 0078
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
 - **privacy**: 0250, 0296
 - **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0048, 0049, 0051, 0057, 0063, 0064, 0070, 0071, 0073, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0239, 0241, 0253, 0273, 0285, 0290, 0294, 0306, 0323
-- **profile**: 0307, 0309, 0319, 0333
+- **profile**: 0307, 0309, 0319
 - **project**: 0192
-- **props**: 0055, 0072, 0091, 0107, 0133, 0210, 0318
+- **props**: 0055, 0072, 0091, 0107, 0133, 0210, 0318, 0331
 - **protocol**: 0001, 0034, 0121, 0122, 0123, 0162, 0169, 0170, 0172, 0175, 0176, 0184, 0223
 - **ratchets**: 0032
 - **readings**: 0008, 0047, 0052, 0055, 0060, 0061, 0065, 0103, 0107, 0118, 0119, 0120, 0130, 0131, 0202, 0211
@@ -451,15 +445,15 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270
 - **repositories**: 0096, 0141, 0188
 - **roads**: 0076
-- **roofs**: 0174, 0259, 0327
-- **rooms**: 0013, 0015, 0081, 0108, 0142, 0144, 0186, 0190, 0313, 0317, 0325, 0327, 0329
+- **roofs**: 0174, 0259
+- **rooms**: 0013, 0015, 0081, 0108, 0142, 0144, 0186, 0190, 0313, 0317, 0325, 0329
 - **scale**: 0069, 0089, 0091, 0157
-- **secrets**: 0039, 0145, 0297
+- **secrets**: 0039, 0145, 0297, 0327
 - **security**: 0207
 - **sessions**: 0306
 - **settings**: 0301
 - **shaders**: 0293, 0312
-- **sides**: 0003, 0035, 0036, 0041, 0050, 0052, 0061, 0102, 0105, 0127, 0130, 0135, 0234, 0311
+- **sides**: 0003, 0035, 0036, 0041, 0050, 0052, 0061, 0102, 0105, 0127, 0130, 0135, 0234, 0311, 0331
 - **sight**: 0311
 - **skills**: 0160, 0161, 0253
 - **solver**: 0260
@@ -467,8 +461,8 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **spaces**: 0002, 0110, 0138, 0144, 0147, 0286, 0288
 - **special-places**: 0036, 0082, 0083, 0088, 0093, 0103, 0105, 0129, 0155, 0171
 - **spending**: 0026, 0058, 0111, 0112
-- **start-up**: 0209, 0242, 0243, 0269, 0292, 0298, 0307, 0309, 0319, 0333
-- **store**: 0024, 0028, 0153, 0181, 0193, 0196, 0197, 0198, 0254, 0256, 0257, 0260, 0261, 0262, 0265, 0289, 0291, 0310, 0312, 0314, 0321, 0322, 0324, 0328
+- **start-up**: 0209, 0242, 0243, 0269, 0292, 0298, 0307, 0309, 0319
+- **store**: 0024, 0028, 0153, 0181, 0193, 0196, 0197, 0198, 0254, 0256, 0257, 0260, 0261, 0262, 0265, 0289, 0291, 0310, 0312, 0314, 0328
 - **streaming**: 0244, 0313, 0316, 0317, 0325, 0329
 - **studies**: 0204
 - **surface**: 0261
@@ -477,11 +471,11 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **tickets**: 0222, 0294, 0296, 0306
 - **tooling**: 0022, 0143, 0173, 0177, 0178, 0182, 0189, 0193, 0196, 0197, 0198, 0217, 0278, 0282, 0284, 0323
 - **tools**: 0220
-- **trees**: 0315
 - **tripo**: 0112
-- **ui**: 0011, 0016, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0194, 0195, 0209, 0213, 0214, 0224, 0225, 0226, 0227, 0235, 0236, 0238, 0250, 0276, 0277, 0302, 0304, 0305, 0307, 0309, 0319, 0333
+- **ui**: 0011, 0016, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0194, 0195, 0209, 0213, 0214, 0224, 0225, 0226, 0227, 0235, 0236, 0238, 0250, 0276, 0277, 0302, 0304, 0305, 0307, 0309, 0319
+- **variety**: 0331
 - **verifier**: 0025
 - **verify**: 0216, 0220, 0222, 0294
 - **walls**: 0007, 0056, 0086, 0104, 0127, 0134, 0135, 0136, 0147, 0155, 0166, 0218, 0229, 0234
 - **water**: 0033, 0050, 0099, 0108, 0171, 0249
-- **ways**: 0185, 0228, 0247, 0287, 0330
+- **ways**: 0185, 0228, 0247, 0287, 0327

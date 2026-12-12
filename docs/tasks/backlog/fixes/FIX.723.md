@@ -1,13 +1,11 @@
 ---
 id: "FIX.723"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
-stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.723 — A worktree's setup takes a new store pack from a main checkout that has not pulled it (emaceart, 0 of 431)
@@ -51,6 +49,7 @@ Implemented: unlink_pack_links() in pull_packs()
 Validation: tests.test_store_check; quick gate
 Next action: after landing, an old worktree's tools/worktree_setup.sh takes its assets/emaceart link away and fills a real folder
 Blockers / unverified: none
+Closed/marked by the wide round 2026-12-03: tools/store_check.py unlink_pack_links() :808, called :976; tests/test_store_check.py passes on arch 2026-12-03; tool-only (ADR 0222). Status done.
 
 ## Verification 2026-12-01: failed
 
@@ -61,3 +60,7 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: tests.test_store_check and an old worktree's tools/worktree_setup.sh replacing its assets/emaceart link with a real folder
 
 Pictures:
+
+## Closed 2026-12-11 (Track C triage)
+
+tools/store_check.py unlink_pack_links() (line 833) takes away a pack folder that is a symbolic link into another checkout, which is the described fix; tests.test_store_check passes (76 tests). Tools-only (ADR 0222).

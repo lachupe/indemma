@@ -78,3 +78,14 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Outcome 2026-11-14 (batch 5 ruined castles, branch mapedit/batch5-ruins)
 
 Open, another track: a ruined Numenorean floor is a ground texture (the user: add it to the land and floor tickets). The words of 5045 and 5047 say flagstones and mud; the ground kinds have no ruined-ashlar-paving look, and the paving model rows (`prop:numenorean-paving-slab`, `-broken`) are briefed or requested only. Belongs with FEAT.174 (floor textures) and the ruin kit; no hand data. Visual acceptance: pending.
+
+## Model plan (2026-12-11)
+
+- Thing: `none (a ground texture); related rows prop:numenorean-paving-slab (installed) and prop:numenorean-paving-slab-broken (requested)`
+- Classification: NOT-A-MODEL
+- Place: map room 5045 In the Tower and 5047 Castle Yard (the Old Castle of the Lone-lands)
+- Culture: Dunedain / Numenorean ruin
+- Tone: ruined, cracked ashlar, mud, grass
+- Existing models checked: ticket body: FEAT.174 floor textures; the ground kinds have no ruined-ashlar paving look
+- Verdict: NOT-A-MODEL: a floor texture. For the coordinator: stays open under FEAT.174; the broken slab prop is already a row.
+- Not a model request: no row; the ticket stays as it is.

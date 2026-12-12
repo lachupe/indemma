@@ -1,7 +1,7 @@
 ---
 id: "FIX.901"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -59,3 +59,7 @@ Implemented: nothing yet
 Validation: none
 Next action: A and C (one-line key changes), then B's measurement; one branch, lands alone with a before/after proof
 Blockers / unverified: peak memory of headless test Godots unmeasured
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: tools/godot_slot.sh:99 machine_resolve GODOT_SLOT_LOAD (rule A done); B,C unchecked

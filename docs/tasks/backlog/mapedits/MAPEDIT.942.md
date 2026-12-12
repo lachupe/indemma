@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.942"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -90,3 +90,7 @@ The question: How deep should the fissure lie under the plains (now about 18; th
 The user's words (tools/accept.py, 2026-12-08-2309.json):
 
 > The bridge is indeed there, just transparent when i am below. It is ok. The fissure feels like too deep, but the description indeed states it is hundred feets deep. So, lkets keep iut that way. Close the ticket
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

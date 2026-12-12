@@ -1,4 +1,4 @@
-# 0327 — One building in an instance shares one roof, and its rooms meet
+# 0334 — One building in an instance shares one roof, and its rooms meet
 Status: accepted
 Date: 2026-12-11   Decided by: the user (requests at the east priest's temple; rules drawn by the coordinator from their words)
 Tags: rooms, roofs, instances, layout   Tickets: MAPEDIT.1427, MAPEDIT.1437, MAPEDIT.1438, MAPEDIT.1428

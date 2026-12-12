@@ -115,3 +115,7 @@ The broken verdicts (reopened with the user's words by the acceptance apply): FI
 
 Updated: 2026-12-08
 Next action: after FIX.1005 lands, a capture pass of these rooms on main to sort them by cause.
+
+## Decision 2026-12-11: stays P0 until every ticket is resolved or moved
+
+The user, 2026-12-11 (trackc-decide-1211): "Keep P0 until all tickets are resolved or moved to other groups". The pack stays open at P0 as the one umbrella; it closes only when every ticket listed above is done or moved under a named cause or group. Plan unchanged: after FIX.1005 lands, a capture pass sorts the reports by cause.

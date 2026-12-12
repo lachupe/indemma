@@ -1,11 +1,11 @@
 ---
 id: "FIX.656"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Cave systems research (FEAT.212 cave shell)"
+owner: "unassigned"
 ---
 
 # FIX.656 — A cave room whose name says cave is rock, never a people's kit walls
@@ -34,3 +34,11 @@ Sent to Cave for fix/shell-built-overlap (package s1125u).
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: landed on main: 6a6026ea9 (2026-11-26) names it; nothing reopened it (ticket cleanup 2026-12-01)
+
+## Track C triage 2026-12-11
+
+Landed 6a6026ea9 (2026-11-26) names it; nothing reopened it; a picture of the cave shell is left.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: ticket note: landed 6a6026ea9 (2026-11-26) names it; nothing reopened it.

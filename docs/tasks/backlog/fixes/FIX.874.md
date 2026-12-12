@@ -1,7 +1,7 @@
 ---
 id: "FIX.874"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -60,3 +60,7 @@ The pictures the verifier passed it on (kept, FIX.791):
 - <keep>/finds/after-pictures/FIX.874/2026-12-07-3926-play-south.png
 - <keep>/finds/after-pictures/FIX.874/2026-12-07-3926-overview.png
 - <keep>/finds/after-pictures/FIX.874/2026-12-07-3926-close.png
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (4b4316f8f6 2026-12-04 A keeper's last spot keeps the floor rule: out of view before a doorwa); not re-verified by picture.

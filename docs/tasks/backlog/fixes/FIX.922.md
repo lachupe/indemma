@@ -1,7 +1,7 @@
 ---
 id: "FIX.922"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P0"
 area: "geometry/presentation"
 renamed_from: []
@@ -329,3 +329,7 @@ Closing slice (2026-12-11, bug fixes session): on main a75a481c4b, tools/door_fi
 (the ceiling was 6: the city keys went with FIX.933, the model seats no longer count). tests/door_fit_ratchet.json lowered to
 0. Acceptance left: MAPEDIT.1358, the whole Cloak Room 5089 after the package's bake (verifier, stage shots). FIX.934 (a
 model's own leaf per face) and FIX.935 (a space standing across a way) stay their own tickets.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (28abd2da31 2026-12-11 FIX.922: the door-fit ceiling falls to 0); not re-verified by picture.

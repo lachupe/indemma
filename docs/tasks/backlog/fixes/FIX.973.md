@@ -1,11 +1,11 @@
 ---
 id: "FIX.973"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "the split's owner (feat/split)"
+owner: "unassigned"
 ---
 
 # FIX.973 — The split only: the edges port's hidden closure equals the found one on all 149 secret faces
@@ -55,3 +55,11 @@ Implemented: nothing
 Validation: none
 Next action: the split's owner fixes the edges port before the switch
 Blockers / unverified: none on main
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: Split-only fault; the new bake is now main (2bc4da5203); commits 8eb332c91d, db21e98aef touch it

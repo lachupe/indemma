@@ -1,7 +1,7 @@
 ---
 id: "FIX.816"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -161,3 +161,7 @@ Pictures:
 - <storage>/ticket-shots/shots1207-r0/FIX.816/16165-play-south.png
 - <storage>/ticket-shots/shots1207-r0/FIX.816/16165-overview.png
 - <storage>/ticket-shots/shots1207-r0/FIX.816/16165-close.png
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (a73e244b86 2026-12-03 FIX.816: the found layer accepts the facts masonry and chamber (found_); not re-verified by picture.

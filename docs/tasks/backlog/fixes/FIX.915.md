@@ -1,7 +1,7 @@
 ---
 id: "FIX.915"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -115,3 +115,7 @@ at landing `tools/fix915_rekey.py --write --world-overlay` in the main checkout,
 Follow-ups to file: the profile's words matching (profile_knowledge.gd:197-199) and its `local:<map id>` scheme.
 Next slice: no layer stamped by the map file's hash (found.json per stored space; readings_light, readings_materials), stored
 answers tied per entry to their input facts; with Bake reshaping's stored answers and its space-id rule.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (obsolete): the fix is on main. Evidence: keys915 landing 85dc3bf31 per FIX.937; 4487f2f580 mm: keys bind by lineage; follow-ups FIX.936/937.

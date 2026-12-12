@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1346"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
@@ -132,3 +132,17 @@ boulder leaf stands in the gap); rule tests/test_side_frame.py NothingUnheld, ce
 bake), facts face.wall forbid. Evidence: the hunt note doors-notes.md (storage, tmp, hunt); pictures <storage>/shots/flying-doors/now/ (main 2da5f9ba54).
 Left: the ask's other parts (bigger rocks in THIS room, a proper entrance north) are a hand edit, not done; so no Fixes: trailer.
 Needs the bake: 14677 north without the black sheet; lower tests/frame_pieces_ratchet.json to 0.
+
+## Picture check 2026-12-11
+
+Room 14677, picture arch ~/mume/storage/mapedit-shots-1211/eregion/b5/MAPEDIT.1346/14677-player.png (one orbit view, laptop).
+
+Verdict: retake. Player view shows rocks only, no north door. Need a view looking north at the entrance and the rocks in this room.
+
+Missing view: Player view shows rocks only, no north door. Need a view looking north at the entrance and the rocks in this room.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.
+
+Picture check verdict at the time: retake (Player view shows rocks only, no north door. Need a view looking north at the entrance and the rocks in this room.)

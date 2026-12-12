@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.1317"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -133,3 +133,12 @@ Covered by FIX.793 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1317.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Answer
+
+2026-12-11, answered from the repo; no picture was checked unless a line says so.
+
+- Room 3926 "The Crown of Arnor Inn" (Fornost, CITY, data/map/rooms/003.txt) has exits only north (119803 Market Square) and east (102616 Dining Hall), so its west and south sides are closed and drawn as walls.
+- Fornost reads Numenorean: data/overlays/place_culture.json gives 3926's space (fornost-erain) culture numenorean (43 of 181 rooms), and readings_materials.json gives roof stone, so the wall kit is Dunedain stone, the same stone as the city's curtain walls (docs/current/room-kinds.md, Curtain walls of a gem).
+- The intake picture reads them as the inn's enclosing walls and shows no fault. Reply: they are there because those sides have no way through; the kit is the city's own stone.
+- No new picture checked by me.

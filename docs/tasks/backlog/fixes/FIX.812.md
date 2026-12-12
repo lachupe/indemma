@@ -38,3 +38,7 @@ Implemented: none
 Validation: none
 Next action: isolate the test's settings in MMapper (branch off mume3d)
 Blockers / unverified: none
+
+## Note 2026-12-11 (Track C triage)
+
+FIX.718 (superseded here) asks the same, and adds: check whether other MMapper tests read getConfig() too, not only TestClient.

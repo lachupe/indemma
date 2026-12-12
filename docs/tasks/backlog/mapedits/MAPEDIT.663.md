@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.663"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -82,3 +82,7 @@ Put back (code). A bridge drawn diagonally, from the path north of it to the eas
 ## Map-edit worker 2026-12-01 (mapedit/land-200-100-1201)
 
 Left open, filed as FEAT.447. A Rickety Rope Bridge 3474 has ways north and east only; FEAT.124 (2026-10-27) draws such a corner bridge as an L, two arms, not one diagonal deck, and no hand layer can say diagonal. Question for the user: should every bridge whose two ways meet at a corner be drawn as one diagonal deck, or only this one by a hand line?
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

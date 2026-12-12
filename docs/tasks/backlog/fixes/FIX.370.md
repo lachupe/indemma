@@ -1,7 +1,7 @@
 ---
 id: "FIX.370"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -70,3 +70,7 @@ The verifier's words (tools/verify_tickets.py, off-screen pictures of main):
 Look at: room 3973 and the ruins entered from 3902 west, overview and play height facing west, daylight: the ground between the rooms, the seams and stair-step edges, the ruin standing off the street
 
 Pictures:
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (f43c62c2ad 2026-12-02 Fixes trailer for fix/fornost-gate-765 (FIX.791 rule)); not re-verified by picture.

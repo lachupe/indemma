@@ -1,7 +1,7 @@
 ---
 id: "FIX.987"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -105,3 +105,7 @@ Validation: the dry run above; tests/test_way_records_contract.py; float_smoke o
 Next action: ride the next package; its bake, verify ground_ways and float_smoke are the measure; then pictures (three returned ledges,
 8589|8590 and 15237|15242 as ladders) and the read-only sizing of the 36 ladders for FIX.533.
 Blockers / unverified: the path climbs' client-side decision (8695|8749), above.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (a24ec72892 2026-12-07 Ground ways seated on the final land: one pass after the world bake de); not re-verified by picture.

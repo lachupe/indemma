@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.413"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "FIX.378"
+owner: "unassigned"
 request_id: "90e355ed3ab0c53390a7d78e4b0220de"
 requested_at: "2026-11-07T01:17:17Z"
 ---
@@ -101,3 +101,7 @@ Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: done on main, see the worker note 2026-12-01
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

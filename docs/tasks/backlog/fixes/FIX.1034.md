@@ -1,7 +1,7 @@
 ---
 id: "FIX.1034"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -43,3 +43,7 @@ Implemented: elven_lids_map_smoke opens the map as the game does and reads the g
 Validation: none on a bake
 Next action: file the contract test as its own ticket if wanted
 Blockers / unverified: see the branch's hand-over for which of the three were re-run green
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: d207bb3bf1 stale tests read what the game reads; ticket's 3 tests unconfirmed

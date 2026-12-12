@@ -1,7 +1,7 @@
 ---
 id: "FIX.630"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -42,3 +42,7 @@ Implemented: nothing to change (closed as no fault)
 Validation: Blender texture-colour renders of the four GLBs, 2026-11-25
 Next action: none
 Blockers / unverified: <explicit, or none>
+
+## Closed 2026-12-11 (Track C triage)
+
+The record itself closed it as no model fault on 2026-11-25 and names Next action none.

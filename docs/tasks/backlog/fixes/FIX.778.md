@@ -1,12 +1,13 @@
 ---
 id: "FIX.778"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 covered_by: "FIX.796"
+superseded_by: "FIX.796"
 ---
 
 # FIX.778 — Cave wall shows a long straight ledge band (Troll Warrens lair 6858)
@@ -61,3 +62,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 This defect is one case of root-cause ticket FIX.796, which removes it at its source (one owner per fact, ADR 0212). The work is
 done there, not here. This record stays open as a case FIX.796's proof must cover: when FIX.796 lands, check this record's
 acceptance on its rooms and close or reopen it with that evidence. (Fable's plan of 2026-12-02, section 1, checked against the record.)
+
+## Superseded 2026-12-11 by FIX.796
+
+The ledge band of lair 6858 is a surface-registry case; recheck 6858 when FIX.796 is verified. Closed 2026-12-11 in the Track C triage: duplicate of FIX.796.

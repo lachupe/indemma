@@ -1,7 +1,7 @@
 ---
 id: "FIX.436"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -75,3 +75,7 @@ Pictures:
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): Storeys.street() landed (8d24c7ac5, 5755ba2fe); verified 2026-11-22 failed: 13241 reads as a walled grass yard on a slab ending in a void, 13277 below shows nothing of a tower. Owner: cities (Ost-in-Edhil). Table: docs/tasks/triage-stale-1130.md.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: Storeys.street() landed 8d24c7ac5/5755ba2fe; 11-22 verify failed on 13241/13277; owner cities; no later fix found

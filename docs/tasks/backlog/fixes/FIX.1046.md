@@ -1,7 +1,7 @@
 ---
 id: "FIX.1046"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -37,3 +37,7 @@ Implemented: TypedRead.meta; every null-default get_meta replaced.
 Validation: forbid test green; Godot runs wait for pkg16bake.
 Next action: gate with FIX.1043/1044.
 Blockers / unverified: none
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (19d0f0467a 2026-12-10 One reader of a meta that may be missing: TypedRead.meta; get_meta(nam); not re-verified by picture.

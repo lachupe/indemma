@@ -1,7 +1,7 @@
 ---
 id: "FIX.760"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -55,3 +55,7 @@ Blockers / unverified: a Windows machine
   another working folder (Z:\ path started from /tmp) found the install and fetched nothing.
 - Not checked yet: the rename of the running launcher.exe/launcher.pck during a self-update (needs an update that
   changes the launcher), the aside window, Retry after a failed switch; the user's real Windows machine (v0.0.1).
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (3965d2ba29 2026-12-02 FIX.760: the launcher reads the Windows task list whole (Wine's taskli); not re-verified by picture.

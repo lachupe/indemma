@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.600"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -84,3 +84,12 @@ Handoff 2026-11-27 (simple batch worker 2, branch mapedit/simple-1127): rule, no
 Work 2026-12-01 (Cities session): the hand entry (readings.json mume:4502522 one_sided_doors north) landed in s1201l (c1f232a4a).
 The courtyard now shows a wall. The hall still shows no door: in a kit wall the bake runs a secret's wall whole on both faces.
 The class fix is FIX.775 (one-sided secret in a kit wall); this ticket waits for it.
+
+## Answer
+
+2026-12-11, answered from the repo; no picture was checked unless a line says so.
+
+- Room 3773 "The Grand Hall of Red" (Fornost, data/map/rooms/003.txt): only exit south to 3769 (Courtyard), flag HIDDEN + DOOR; 3769's north exit to 3773 is HIDDEN + DOOR too. The words say "The entrance is secured by a large oakdoor".
+- Reply: both faces are hidden doors in the map, so from the courtyard no door shows until found. From inside, the words name an oak door, so it must show.
+- Commit 0d823166b8 (FIX.775): a hand's one-sided door is a secret per face for the bake too; the oak door shows from the hall again, secret from the courtyard (Changelog line in that commit). Commit 0819b7c740 set the hand.
+- Not checked in a fresh picture by me.

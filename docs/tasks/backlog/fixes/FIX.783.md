@@ -1,7 +1,7 @@
 ---
 id: "FIX.783"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -54,3 +54,7 @@ Landed (see `landed:`); recorded 2026-12-02 by the Release build session from th
 - Launcher: turning automatic updates off during a download holds it: nothing is installed until you press Update.
 - Launcher: with automatic updates off, every change is offered (a removal too), never installed by itself.
 - Launcher: Go back is offered once a new release has run 3 minutes.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: landed 6e83d66f0 2026-12-01; only needs-verification left

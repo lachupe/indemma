@@ -80,3 +80,16 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Model plan (2026-12-11)
+
+- Thing: `prop:cobweb-sheet-thick`
+- Classification: NEW
+- Place: map room 109826 Pitch-black Corridor (the Trollshaws); about 449 rooms name webs
+- Culture: neutral (spider lairs and abandoned places)
+- Tone: grim, dusty, damp, muted
+- Existing models checked: assets.py find cobweb, web, spider: no web model (build_cobweb() in object_view.gd is one translucent box and two sticks; data/things/prop/bridge-web is a placeholder)
+- Verdict: No cobweb model. New row written, P1 on the room count (300 or more).
+- Importance: P1
+
+Waits on model: prop:cobweb-sheet-thick

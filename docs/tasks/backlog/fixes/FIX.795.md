@@ -1,7 +1,7 @@
 ---
 id: "FIX.795"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -346,3 +346,7 @@ Slice step 5b (2026-12-03, fix/way-openings-795-ab on fix/way-openings-795): two
 - Contracts: way_openings_smoke (a way with a door is never a leafless small kind); test_way_supports (no rope drawn as a flight, no flight in a rope's material). The second waits for the bake.
 - The user, asked whether Caves should build the cave slopes after the rope holes land: "Yes". Slope step 0 (the dry run) is done (storage caves-ways/DRY-RUN.md); step 1 waits for the user's look at the pictures.
 - The user: "It has to be overridable, right? Manual "just do a ladder" should be sufficient to manually and permanently place a ladder instead of the slope". Step 1's wish reads RoomWays.way_of(), including the hand kind.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (9f418fe199 2026-12-10 Way land feet read the drawn ground through one reader; stairwells kee); not re-verified by picture.

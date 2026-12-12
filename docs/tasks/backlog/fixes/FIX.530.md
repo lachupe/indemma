@@ -1,7 +1,7 @@
 ---
 id: "FIX.530"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -145,3 +145,11 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): main commit e0c7b085f: FIX.530: a town closes its own sides; an archway is an opening with it; BUT stage_note:
 - the branch field was: fix/city-walls@85e4c99c4
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: sweep note: e0c7b085f town closes own sides; b009c88f28 class (84 partly covered sides) under FIX.793

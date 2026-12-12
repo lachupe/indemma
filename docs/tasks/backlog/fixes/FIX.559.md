@@ -1,7 +1,7 @@
 ---
 id: "FIX.559"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -35,6 +35,7 @@ Updated: 2026-11-19
 Commit: none
 Next action: decide per check (outdated -> delete, regression -> fix)
 Blockers / unverified: none
+Closed/marked by the wide round 2026-12-03: commit 94ccd5b9d on main (wall_kits_smoke checks the Grey Havens culture rule); record 2026-12-02: all four smokes pass; test-only (ADR 0222). Status done.
 
 ## Handoff 2026-12-02 (UI track session, the reds triage)
 
@@ -43,3 +44,7 @@ was red on one check that compared the areas' cultures to an exact dictionary ({
 Mountains became dwarven with the history import, rightly (Ered Luin). The check is now the rule its message states: the
 Grey Havens elven, the Lhun Valley and the Tower Hills not (branch fix/559-wall-kits; tests guard rules, not map state).
 wall_kits_smoke passes, 3283 checks. All four of the ticket's smokes pass: ready to close.
+
+## Closed 2026-12-11 (Track C triage)
+
+The record's own handoff (2026-11-19 / 12-02): all four smokes (wall_kits, door_words, outdoor_doors, unit_frame) pass; wall_kits_smoke now checks the rule, not an exact dictionary. Closed on that recorded check (ADR 0222); not re-run today, as a Godot run was in progress.

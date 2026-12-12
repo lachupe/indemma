@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.827"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -111,3 +111,7 @@ On main 2da5f9ba54 (11215-s.png): 11215:south|11543:north is a secret plank leaf
 (course:building_back, flanks 2.69 both): held, not floating. The ask is which room is the gate (11543): Tharbad's city course and door
 reading, not a door piece's holder; no change in fix/flying-doors. Seen: a large dark slanted slab hanging east of the gatehouse (11215-s.png
 right, 11215-n.png top left), not a door row; unexamined.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

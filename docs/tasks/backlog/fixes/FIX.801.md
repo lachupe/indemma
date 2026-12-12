@@ -1,7 +1,7 @@
 ---
 id: "FIX.801"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -45,3 +45,7 @@ Implemented: _locate() as above; _read_only_holder() for the "applies again" lin
 Validation: see the hand-over
 Next action: land
 Blockers / unverified: none
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (823bf43d46 2026-12-02 FIX.801: #ungag and the Gag switches reach every Gag #gag lists, throu); not re-verified by picture.

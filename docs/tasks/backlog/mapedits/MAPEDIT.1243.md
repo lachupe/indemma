@@ -84,3 +84,16 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Map-edit worker 2026-12-01 (mapedit/land-200-100-1201)
 
 Left open, cause filed as FIX.754. The room's words: "you see the charred bones and armour scattered on the ground" (amount many). By the user's amount rule (2026-11-17, FEAT.306) scattered pieces rise when zooming in, but `bones` is drawn by the props builder (data/props/registry.json) and props are not on the dial, so they stand the same at every zoom. Closes with FIX.754.
+
+## Answer
+
+2026-12-11, answered from the repo; no picture was checked unless a line says so.
+
+- Room 17755 "A Scorched Trail" (the Midgewaters, FIELD, data/map/rooms/017.txt): "charred bones and armour scattered on the ground".
+- data/overlays/layout_hand.json (mume:3787268, MAPEDIT.657/658) places bones, bones:heap, corpse:skeleton and an orcish chest by hand; the entries have no amount field.
+- The rule: "when zooming in the amount should go up" (src/runtime/rooms/piece_placer.gd thinning(), FIX.754); scattered or littered installations thin out with the zoom, but "counted and few never thin"; small props such as a skull also fade by distance (src/runtime/rooms/prop_detail.gd).
+- Reply: they should react; here they do not because a hand prop without an amount is counted. No picture checked by me.
+
+### Remaining task
+
+Give the bones and skeleton props of 3787268 an amount of scattered/many (layout_hand.json hand lines) so the zoom amount rule thins and thickens them; confirm by two captures, zoomed in and out.

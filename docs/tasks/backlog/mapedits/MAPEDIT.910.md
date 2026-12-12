@@ -84,3 +84,15 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Walls worker 2026-11-22 (fix/miniature-walls)
 
 Look 2026-11-22 (o910): 3129 now has its walls (no roof): from outside a walled box. The cover the user asks for is a model or cave question (FEAT), not a wall. Pictures: ../storage/tmp/walls/before1..3 (arch).
+
+## Answer
+
+2026-12-11, answered from the repo; no picture was checked unless a line says so.
+
+- Room 3129 "Tunnel under the Hedge" (the Shire, TUNNEL): a secret passage with a gate east to 17317, door flag; 3130 is west.
+- data/overlays/layout_hand.json space:tunnel-under-the-hedge-3129 is display portal, family "" and one cell, entered by 3130 east with a cave icon. Its siblings such as space:tunnel-under-the-wall have family cave. The walls worker 2026-11-22 confirmed: walled box, no roof.
+- Reply: no instance and no waiting for cave systems: the closed cave shell (commit ab809b67e3) lids a cave-family space.
+
+### Remaining task
+
+Give space:tunnel-under-the-hedge-3129 family cave (hand line in layout_hand.json via tools/place_by_hand) so the closed shell covers it; confirm by capture from outside; if it still reads as a box, ask for a cover model.

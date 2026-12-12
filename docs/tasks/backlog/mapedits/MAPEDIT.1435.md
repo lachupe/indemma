@@ -124,3 +124,16 @@ Outcome / batch / undo / visual acceptance: pending.
 ## Request picture
 
 <keep>/finds/request-pictures/MAPEDIT.1435.webp (the player's view when asking; kept for the verifier and the user, FIX.791)
+
+## Model plan (2026-12-11)
+
+- Thing: `module:numenorean-wall-window`
+- Classification: ALREADY-WANTED
+- Place: map room 5625 In the Bell-tower (the Old East Road), four windows, one each side
+- Culture: Dunedain / Numenorean (the Last Bridge fort bell-tower)
+- Tone: old stone, gloomy, weathered
+- Existing models checked: request list row module:numenorean-wall-window (requested 2026-12-01, MAPEDIT.1180 named; 5625 is its first room); numenorean wall kit installed
+- Verdict: Row exists; MAPEDIT.1435 (a P1 ticket) added and the row raised from P2 to P1.
+- Importance: P1
+
+Waits on model: module:numenorean-wall-window

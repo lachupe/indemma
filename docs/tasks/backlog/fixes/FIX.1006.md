@@ -1,7 +1,7 @@
 ---
 id: "FIX.1006"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -40,3 +40,7 @@ facts when a later status message omits them. Existing records can display parti
 
 The fast `offline_start_smoke.gd` covers the account observation, a later partial observation, matching and differing
 names, and an empty Character cell. Godot, the headless smoke and the gate are pending the user's run.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (a4e9eec18c 2026-12-11 Profile list: a Character column with what MUME told of the character,); not re-verified by picture.

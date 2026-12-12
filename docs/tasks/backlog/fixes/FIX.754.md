@@ -1,7 +1,7 @@
 ---
 id: "FIX.754"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -84,3 +84,7 @@ Pictures:
 - <storage>/ticket-shots/shots1207-r0/FIX.754/17755-overview.png
 - <storage>/ticket-shots/shots1207-r0/FIX.754/17755-close.png
 - <storage>/ticket-shots/shots1207-r0/FIX.754/17755-far.png
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (b5d85a693a 2026-12-04 Props clear the floor they stand on; scattered props thin out on the d); not re-verified by picture.

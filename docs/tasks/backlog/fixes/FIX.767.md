@@ -1,7 +1,7 @@
 ---
 id: "FIX.767"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -98,3 +98,7 @@ Validation: hand_edits_hold_smoke passed on fix/hand-positions-lost (before: 24 
   stale with later map edits (10140 now stands alone in its cell). Replaced by a rule over every room off whole cells
   (119 on today's map): on each side beside() names exactly the rooms whose rectangles stand across it, found over
   the whole storey (476 checks). check() now prints its failure (push_error does not reach a test's log).
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: 7576af9018 rectangles block, hand-positions block fixed; other smokes per record, unrechecked

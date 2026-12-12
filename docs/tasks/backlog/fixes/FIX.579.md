@@ -1,7 +1,7 @@
 ---
 id: "FIX.579"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -57,3 +57,7 @@ Implemented: nothing
 Validation: none yet
 Next action: add the specialization key logging and take an off-CPU stack in one laptop walk
 Blockers / unverified: none
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: ca9d60987e FIX.1009 warm stamp waits for pipeline cache; PERF.24/52 pipeline work

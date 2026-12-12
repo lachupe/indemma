@@ -1,11 +1,12 @@
 ---
 id: "FIX.611"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+proven: "470966baa114 2026-12-11 reach_preload_smoke"
 ---
 
 # FIX.611 — reach_preload_smoke kept a red mark from 2026-10-09: nightly tests are never rerun by the verifier, so it never clears
@@ -37,3 +38,5 @@ Implemented: see Goal and scope.
 Validation: see Validation.
 Next action: coordinator removes the red mark
 Blockers / unverified: none
+Closed/marked by the wide round 2026-12-03: no red/reach_preload_smoke mark exists in <git common dir>/verifier/red/ on arch 2026-12-03 (record: test passes at ef78fe98e, no code change); state-only (ADR 0222). Status done.
+

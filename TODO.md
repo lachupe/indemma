@@ -11,12 +11,9 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 ## Verification and editor work first
 
 - [FEAT.586](docs/tasks/backlog/features/FEAT.586.md) The bake is Python: every Godot step ported, steps talk through the store, the last step writes the… (open, P0)
-- [FIX.365](docs/tasks/backlog/fixes/FIX.365.md) The land code (room_planes, planes_faces) depends on Python's hash seed; make it order-independent (open, P0)
 - [FIX.791](docs/tasks/backlog/fixes/FIX.791.md) Pipeline: only landed, changed, pictured tickets reach the user; a move carries what is tied to it… (open, P0)
 - [FIX.800](docs/tasks/backlog/fixes/FIX.800.md) One fact, one writer: a registry of what the player sees and who decides it, the architecture map,… (open, P0)
 - [FIX.832](docs/tasks/backlog/fixes/FIX.832.md) A hand row has a receipt: every hand line ends each bake taken, moved, waiting or dropped (Fable H2… (open, P0)
-- [FIX.833](docs/tasks/backlog/fixes/FIX.833.md) Every exit of the map is one way record naming its far room (649 exits with none of their own) (open, P0)
-- [FIX.922](docs/tasks/backlog/fixes/FIX.922.md) A door leaf and its opening come from two deciders and do not fit (needs-verification, P0)
 - [FIX.996](docs/tasks/backlog/fixes/FIX.996.md) macOS Intel release crashes at start-up in the shader warm-up (SIGILL, MoltenVK pipeline compile),… (open, P0)
 - [FIX.1008](docs/tasks/backlog/fixes/FIX.1008.md) Pack "wtf is happening": regressions and unfinished things from the 2026-12-08 acceptance round (open, P0)
 - [FIX.1011](docs/tasks/backlog/fixes/FIX.1011.md) Release 0.1.0 freezes on entering Fornost 3855 (Under the Wall, between the Gates) with four guards… (needs-verification, P0)
@@ -34,16 +31,12 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 
 ## Map edits and presentation checks
 
-- [MAPEDIT.415](docs/tasks/backlog/mapedits/MAPEDIT.415.md) this should be a hill! and western room should have a "drawn on its western side (open, P1)
 - [MAPEDIT.753](docs/tasks/backlog/mapedits/MAPEDIT.753.md) There are walls on the west. City walls. or house walls, hanging in the air. This needs to be fixed (open, P1)
-- [MAPEDIT.770](docs/tasks/backlog/mapedits/MAPEDIT.770.md) south exit here is blocked (open, P1)
 - [MAPEDIT.840](docs/tasks/backlog/mapedits/MAPEDIT.840.md) 21446 east: the miniature has no walls, make it an instance; its place is right (open, P1)
 - [MAPEDIT.903](docs/tasks/backlog/mapedits/MAPEDIT.903.md) the icon to the east breaks terrain (open, P1)
-- [MAPEDIT.942](docs/tasks/backlog/mapedits/MAPEDIT.942.md) this fissure became a way too deep canyon and the bridge over it disappeared. Also the trail from no (open, P1)
 - [MAPEDIT.959](docs/tasks/backlog/mapedits/MAPEDIT.959.md) this room has mountain spike to the north. remove it. it even covers the exit n (open, P1)
 - [MAPEDIT.1052](docs/tasks/backlog/mapedits/MAPEDIT.1052.md) likely can be an instance too (open, P1)
 - [MAPEDIT.1062](docs/tasks/backlog/mapedits/MAPEDIT.1062.md) west is not covered anyhow. there is just this ancienttrees exit and the rest is open (open, P1)
-- [MAPEDIT.1096](docs/tasks/backlog/mapedits/MAPEDIT.1096.md) barricade to the west (open, P1)
 - [MAPEDIT.1100](docs/tasks/backlog/mapedits/MAPEDIT.1100.md) place this room, where it belongs, 1D of the bridge above. and the rest to the west into an instance (open, P1)
 - [MAPEDIT.1134](docs/tasks/backlog/mapedits/MAPEDIT.1134.md) when going east from this room it somehow make a full path south then east then north. If this is an (open, P1)
 - [MAPEDIT.1139](docs/tasks/backlog/mapedits/MAPEDIT.1139.md) this room may be place normally and scaled ok. as it is (open, P1)
@@ -54,7 +47,6 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [MAPEDIT.1224](docs/tasks/backlog/mapedits/MAPEDIT.1224.md) this 3 rooms -> instance (open, P1)
 - [MAPEDIT.1231](docs/tasks/backlog/mapedits/MAPEDIT.1231.md) the entrance east does not touch the wall (open, P1)
 - [MAPEDIT.1233](docs/tasks/backlog/mapedits/MAPEDIT.1233.md) landing takes too much space, looks like a bridge. Or may be thats ok (open, P1)
-- [MAPEDIT.1240](docs/tasks/backlog/mapedits/MAPEDIT.1240.md) i end up standing in the boulder here, on the edge, but still (open, P1)
 - [MAPEDIT.1244](docs/tasks/backlog/mapedits/MAPEDIT.1244.md) the door of the southern model stands like 1m in front of the house (open, P1)
 - [MAPEDIT.1246](docs/tasks/backlog/mapedits/MAPEDIT.1246.md) wrong cave used for the entrance - it should be that one cave with two openings (open, P1)
 - [MAPEDIT.1299](docs/tasks/backlog/mapedits/MAPEDIT.1299.md) well, this is an instance with two entrances, but right now it looks iglz. replace it with ONE icon, (open, P1)
@@ -65,7 +57,6 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [MAPEDIT.1328](docs/tasks/backlog/mapedits/MAPEDIT.1328.md) this is top of a burial mound, lets place the room like 1west of this on, some 1U 1W of the lower to (open, P1)
 - [MAPEDIT.1329](docs/tasks/backlog/mapedits/MAPEDIT.1329.md) there could be more ruins (open, P1)
 - [MAPEDIT.1330](docs/tasks/backlog/mapedits/MAPEDIT.1330.md) this room must ne higher and actually above previous, its a tower (open, P1)
-- [MAPEDIT.1331](docs/tasks/backlog/mapedits/MAPEDIT.1331.md) this tree trunk should be a bit more to the east and it lacks an opening to the west! (open, P1)
 - [MAPEDIT.1332](docs/tasks/backlog/mapedits/MAPEDIT.1332.md) move the room next to its western room. also it must be in the same instance as western room (open, P1)
 - [MAPEDIT.1333](docs/tasks/backlog/mapedits/MAPEDIT.1333.md) this peak in the west south corner is not really required. also north of the room there are strange (open, P1)
 - [MAPEDIT.1334](docs/tasks/backlog/mapedits/MAPEDIT.1334.md) idea for this rock - just render an actual huge rock and place it in the north east corner of the ro (open, P1)
@@ -78,3 +69,23 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 More: `python3 tools/task_index.py list --priority=P1`.
 
 Accounting: 3240 records; blocked=7; done=1535; needs-decision=8; needs-review=8; needs-verification=166; open=1319; parked=19; superseded=178.
+- [MAPEDIT.1339](docs/tasks/backlog/mapedits/MAPEDIT.1339.md) leaving the village from the south leaves you visually still standing in the village. I guess the vi (open, P1)
+- [MAPEDIT.1340](docs/tasks/backlog/mapedits/MAPEDIT.1340.md) this room could be moved east and take a whole room space (open, P1)
+- [MAPEDIT.1341](docs/tasks/backlog/mapedits/MAPEDIT.1341.md) the paper thin canyon walls are not good. raise more height in the neighbour rooms use connector spa (open, P1)
+- [MAPEDIT.1342](docs/tasks/backlog/mapedits/MAPEDIT.1342.md) a rugged slab of rock juts to the north and hangs above a charred valley above??? Is it above me? (open, P1)
+- [MAPEDIT.1343](docs/tasks/backlog/mapedits/MAPEDIT.1343.md) East is actually more or less mapped. It should be at least an instance entrance (open, P1)
+- [MAPEDIT.1345](docs/tasks/backlog/mapedits/MAPEDIT.1345.md) platform has to be higher, like twice (open, P1)
+- [MAPEDIT.1347](docs/tasks/backlog/mapedits/MAPEDIT.1347.md) this seems to be a crude stone house actually (open, P1)
+- [MAPEDIT.1348](docs/tasks/backlog/mapedits/MAPEDIT.1348.md) move this room 1west (open, P1)
+- [MAPEDIT.1349](docs/tasks/backlog/mapedits/MAPEDIT.1349.md) move the entrance into the room to the north. Room to the north must be part of the much bigger clif (open, P1)
+- [MAPEDIT.1350](docs/tasks/backlog/mapedits/MAPEDIT.1350.md) this, 1n, 1u is an instance. a tower apparentlz (open, P1)
+- [MAPEDIT.1351](docs/tasks/backlog/mapedits/MAPEDIT.1351.md) Fix the road 2w, it twists unexpectedly (open, P1)
+- [MAPEDIT.1352](docs/tasks/backlog/mapedits/MAPEDIT.1352.md) the door east wont open on open exit east. doorleaf does not move (open, P1)
+- [MAPEDIT.1353](docs/tasks/backlog/mapedits/MAPEDIT.1353.md) make this room an instance, i guess (needs-verification, P1)
+- [MAPEDIT.1354](docs/tasks/backlog/mapedits/MAPEDIT.1354.md) no quite on a branch and a cut in half by the platform (open, P1)
+- [MAPEDIT.1355](docs/tasks/backlog/mapedits/MAPEDIT.1355.md) things are still floating. this rocks left and right of the entrance. THe entrance also has a huge s (open, P1)
+- … 69 more P1 map edits: [map edits](docs/tasks/backlog/mapedits/README.md)
+
+More: `python3 tools/task_index.py list --priority=P1`.
+
+Accounting: 3235 records; blocked=6; done=1967; needs-decision=7; needs-review=3; needs-verification=90; open=919; parked=20; superseded=223.

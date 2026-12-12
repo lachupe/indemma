@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.641"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -126,3 +126,7 @@ Pictures:
 - <storage>/tmp/shots-4b17-b3/MAPEDIT.641/117289-close.png
 
 Pipeline 2026-12-01 (ticket cleanup): branch fix/walls-2 gone (2026-12-01); back to the open pool.
+
+## Needs verification 2026-12-11 (mapedit close pass)
+
+Room 117289 Bend in a Narrow Track: a hand side line for the north (data/overlays/sides_hand.json, 117289 north) is on main after the verifier's two failures of 2026-11-22 (bare flat-faced earth block north). East is also named: check that it reads closed. Take pictures of 117289 looking north and east.

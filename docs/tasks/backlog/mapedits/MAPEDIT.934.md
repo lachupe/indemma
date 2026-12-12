@@ -1,13 +1,14 @@
 ---
 id: "MAPEDIT.934"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "d6298b10da5f799aa43ba0c2cf29964e"
 requested_at: "2026-11-17T15:00:28Z"
+superseded_by: "FIX.795"
 ---
 
 # MAPEDIT.934 — when coming down from above, the char lands exactly IN the tree
@@ -148,3 +149,7 @@ Pipeline 2026-12-01 (ticket cleanup): branch fix/ground-3 gone (2026-12-01); bac
 ## Root cause (2026-12-02)
 
 Covered by FIX.795 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Superseded 2026-12-11 by FIX.795
+
+The way up or down in room 2733 (arrival lands in the tree) is a case FIX.795 lists (landed 2026-12-10, one record per way decided once in the bake). Recheck this room in FIX.795's shots; reopen with that evidence if it still fails. Closed 2026-12-11 in the MAPEDIT close pass: duplicate of FIX.795.

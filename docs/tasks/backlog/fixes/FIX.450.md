@@ -1,7 +1,7 @@
 ---
 id: "FIX.450"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "rooms/sides"
 renamed_from: []
@@ -42,3 +42,7 @@ Implemented: nothing
 Validation: none
 Next action: decide which bake pass owns a city room's floor and inner course (with New Worker), then plan the move
 Blockers / unverified: none
+
+## Closed 2026-12-11 (Track C triage)
+
+Verified: no TIMBER_CULTURES or timber_village in src/ (the FIX.440 client stopgap is gone); the one remaining list (look.TIMBER_CULTURES, boundary.timber_village) lives in bake/room_rules, so the bake owns the pick and the game only reads the baked street_floor.

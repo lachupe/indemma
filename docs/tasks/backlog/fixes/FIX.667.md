@@ -1,7 +1,7 @@
 ---
 id: "FIX.667"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -63,3 +63,7 @@ The pictures the verifier passed it on (kept, FIX.791):
 The user's words (tools/accept.py, 2026-12-08-2309.json):
 
 > Now its some city or even victorian city lamps
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (bbbdc29412 2026-12-03 A wall slot in a cave shell's room stands on its rock or nowhere (FIX.); not re-verified by picture.

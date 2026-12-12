@@ -1,13 +1,14 @@
 ---
 id: "MAPEDIT.916"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "c8195e58ed3eb769ba19370d6316e345"
 requested_at: "2026-11-17T14:04:02Z"
+superseded_by: "FIX.796"
 ---
 
 # MAPEDIT.916 — room west and east is flickering, two grounds mix - something green and city ground
@@ -88,3 +89,7 @@ Pictured with MAPEDIT.913 (same place, same finding): see MAPEDIT.913, "Pictures
 ## Root cause (2026-12-02)
 
 Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Superseded 2026-12-11 by FIX.796
+
+The flicker in room 108329 (two grounds mix, flicker) is a case FIX.796 lists (landed 2026-12-11, one surface, one light, one water). Recheck this room in FIX.796's shots; reopen with that evidence if it still flickers. Closed 2026-12-11 in the MAPEDIT close pass: duplicate of FIX.796.

@@ -1,7 +1,7 @@
 ---
 id: "FIX.716"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 parent: "FEAT.272"
 area: "fix"
@@ -236,3 +236,11 @@ Implemented: step (a) on fix/ways-stack-716a (a cellar's stand written under its
 Validation: none
 Next action: take the reversed 17 first (one look each at the cause: the solve, a hand floor, or a layout storey), then the open-land 63.
 Blockers / unverified: the census reads the s1129p world; recount after the next bake.
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: ad9f0d80e3 FIX.1032 room-above ways; bake/tools/ways_census.py exists; 17 reversed not re-measured

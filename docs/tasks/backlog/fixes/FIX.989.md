@@ -1,7 +1,7 @@
 ---
 id: "FIX.989"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P3"
 area: "fix"
 renamed_from: []
@@ -50,3 +50,7 @@ in both logs. `tests.test_planes_keep`, `tests.test_face_kinds`, `tests.test_sta
 Next action: commit with the `Fixes: FIX.989` trailer, then compare the raw `planes_faces.json` bytes in the next
 no-change package.
 Blockers / unverified: real-map and warm-store byte equality and the full gate await the landing package.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (bd8da46e4b 2026-12-10 Script-path checker reads joins anchored on bake.paths); not re-verified by picture.

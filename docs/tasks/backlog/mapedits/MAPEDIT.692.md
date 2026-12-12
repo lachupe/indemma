@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.692"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -83,3 +83,7 @@ with no floor; implemented on its branch, waiting to land and for the user's loo
 
 Off-screen picture (`storage/tmp/brokenground/a5/f75956.png`): the Ruined Cellar has its cobbled floor, the ladder up
 and walls; FIX.480's instance floors landed. Looks fixed; waits for the user's look.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

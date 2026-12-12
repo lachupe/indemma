@@ -1,7 +1,7 @@
 ---
 id: "FIX.362"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -59,3 +59,7 @@ Capture rooms: 12158, 12531, 12532
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: likely-fixed sweep 2026-11-27 (low): main commit e7004536b: Close FEAT.133 (bake review): BAKE.5 and BAKE.10 done on main; leftove
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: unstaged 12-02; sweep names e7004536b (BAKE.5/BAKE.10) low confidence; pits fill rule not confirmed

@@ -1,7 +1,7 @@
 ---
 id: "FIX.1013"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -40,3 +40,7 @@ Implemented: `LoadingPanel.DETAILS_Z`, `details_corner`, `windows_under`.
 Validation: the named tests and the quick gate on the branch
 Next action: none
 Blockers / unverified: no picture taken yet
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (daf96326e3 2026-12-09 Start screens: one profile name, details on top, guide dots that work); not re-verified by picture.

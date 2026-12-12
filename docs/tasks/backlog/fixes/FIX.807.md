@@ -1,7 +1,7 @@
 ---
 id: "FIX.807"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -124,3 +124,7 @@ Pictures:
 - <storage>/ticket-shots/shots1207-r0/FIX.807/9739-play-south.png
 - <storage>/ticket-shots/shots1207-r0/FIX.807/9739-overview.png
 - <storage>/ticket-shots/shots1207-r0/FIX.807/9739-close.png
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (fe40a01162 2026-12-03 FIX.807: a deck over water is the client's (MapPresentation.waterfront); not re-verified by picture.

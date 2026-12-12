@@ -1,11 +1,11 @@
 ---
 id: "MAPEDIT.399"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
-owner: "FIX.374"
+owner: "unassigned"
 request_id: "631b4e8d1272405e85e24d4e2a859c0e"
 requested_at: "2026-11-07T01:05:55Z"
 ---
@@ -94,3 +94,7 @@ Done on main: 695b37b97 (2026-11-07, after this request) keeps Durin's Chimney's
 It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixes:` trailer, no test proof, no pictures on record), so it went back to the pool (tools/unstage_sweeps.py).
 
 - the stage note was: done on main, see the worker note 2026-12-01
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk triage of the maybe-covered mapedits); not re-verified by picture.

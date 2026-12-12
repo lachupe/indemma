@@ -1,7 +1,7 @@
 ---
 id: "FIX.1035"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -50,3 +50,7 @@ Implemented: the census reads a ring model as the town wall
 Validation: none
 Next action: none
 Blockers / unverified: that the game drew the same ring models there before is read from the side files (keys in the old header `city`, ring models now), not from a picture
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (729712f232 2026-12-10 The houses census reads a town ring's model as the town's wall; the hi); not re-verified by picture.

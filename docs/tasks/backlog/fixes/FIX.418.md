@@ -1,7 +1,7 @@
 ---
 id: "FIX.418"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/water"
 renamed_from: []
@@ -70,3 +70,7 @@ Pictures:
 ## Triage 2026-11-30
 
 Verdict c (failed verification, still open): Frame ground knows water rooms (64f680150, b75047637); verified 2026-11-22 failed: 119439 and 119441 are red-paved deathtrap slabs at the edge of a void, no water, no falls. Owner: cities (Ost-in-Edhil falls, FIX.619). Table: docs/tasks/triage-stale-1130.md.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: side_frames.py:23 flat_ground knows water rooms and deathtraps; verified failed 11-22 (red slabs)

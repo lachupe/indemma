@@ -1,7 +1,7 @@
 ---
 id: "FIX.615"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P1"
 area: "fix"
 renamed_from: []
@@ -70,3 +70,7 @@ Pictures:
 - <storage>/verify/shots-1207-arch/FIX.615/5245-side-south.png
 - <storage>/verify/shots-1207-arch/FIX.615/5245-overview.png
 - <storage>/verify/shots-1207-arch/FIX.615/5245-close.png
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11: a landed commit carries the Fixes: trailer (5c5d872761 2026-12-03 FIX.615: 5245 south is a hand face line, way down, the cut's height (w); not re-verified by picture.

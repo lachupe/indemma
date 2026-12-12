@@ -1,12 +1,13 @@
 ---
 id: "FIX.596"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 covered_by: "FIX.792"
+superseded_by: "FIX.792"
 ---
 
 # FIX.596 — Verifier red: Ground and heights disagree: room_ground() against resolve(), piers off the grid, water floors, road steps, hulls on nan ground, miniatures off the land
@@ -223,3 +224,7 @@ It sat at stage `shots` with no evidence a tool wrote (no `landed:` from a `Fixe
 This defect is one case of root-cause ticket FIX.792, which removes it at its source (one owner per fact, ADR 0212). The work is
 done there, not here. This record stays open as a case FIX.792's proof must cover: when FIX.792 lands, check this record's
 acceptance on its rooms and close or reopen it with that evidence. (Fable's plan of 2026-12-02, section 1, checked against the record.)
+
+## Superseded 2026-12-11 by FIX.792
+
+The ground-and-heights verifier red is the one support surface case; FIX.792 owns it. Closed 2026-12-11 in the Track C triage: duplicate of FIX.792.

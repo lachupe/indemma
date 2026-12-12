@@ -1,7 +1,7 @@
 ---
 id: "FIX.443"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "bake/doors"
 renamed_from: []
@@ -35,3 +35,11 @@ Implemented: DoorLook.read_of() / read_leaf() read the door's name and the room 
 Validation: door_look_smoke (one row per family, name over reading), preview_bake edges,sides, captures of 11601 (iron bars in the arch), quick_gate passed.
 Next action: the reading rows also bring `piece`/`size`/`cloth` moves (acceptance 2) are not done here; props_bake/land does not need to run, door_reads.json is a plain generated file (rerun tools/readings_exits.py when readings change).
 Blockers / unverified: the runtime word tables for entrance model, furniture and hedge gate (room_sides.gd:238) are not moved; portcullis row 11598-style faces that are wall-family slabs keep the slab.
+
+## Track C triage 2026-12-11
+
+Judged maybe-covered by the Track C triage: later work (landed commits named in the survey, <storage>/tmp/survey/trackc/CLOSE-REPORT.md) probably fixed it, and only a picture or live look can show it. Moved to needs-verification for the verifier's pictures; the rooms come from the record.
+
+## Closed 2026-12-11
+
+Closed on the user's order of 2026-12-11 (bulk close of the maybe-covered bugs: later work probably fixed it); not re-verified by picture. Triage evidence: data/door_reads.json and DoorLook.read_of landed; iron_gate in bake/edges/door_look.gd:4; FIX.794 owns doors

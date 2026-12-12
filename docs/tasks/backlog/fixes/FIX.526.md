@@ -1,12 +1,13 @@
 ---
 id: "FIX.526"
 kind: "fix"
-status: "open"
+status: "superseded"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 covered_by: "FIX.797"
+superseded_by: "FIX.797"
 ---
 
 # FIX.526 — The Moria-gate stone used as every rock-wall way in; set high on the slope with nothing beyond (113001 Rocky Deadend)
@@ -70,3 +71,7 @@ Blockers / unverified: the source
 This defect is one case of root-cause ticket FIX.797, which removes it at its source (one owner per fact, ADR 0212). The work is
 done there, not here. This record stays open as a case FIX.797's proof must cover: when FIX.797 lands, check this record's
 acceptance on its rooms and close or reopen it with that evidence. (Fable's plan of 2026-12-02, section 1, checked against the record.)
+
+## Superseded 2026-12-11 by FIX.797
+
+The Moria-gate way-in stone is one of the model-per-place cases (113001 Rocky Deadend); recheck that room when FIX.797 lands. Closed 2026-12-11 in the Track C triage: duplicate of FIX.797.

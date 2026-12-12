@@ -1,13 +1,14 @@
 ---
 id: "MAPEDIT.805"
 kind: "mapedit"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "44cbdc4231f3d48cecb60bce5f8a97d2"
 requested_at: "2026-11-15T00:35:29Z"
+superseded_by: "FIX.796"
 ---
 
 # MAPEDIT.805 — flickering as hell here
@@ -86,3 +87,7 @@ Worker 2026-12-01 (branch mapedit/land-rest-1201): left open: flicker, block B8 
 ## Root cause (2026-12-02)
 
 Covered by FIX.796 (the user's root-cause run: storage/rootcause-2026-12-02/). Fix it there, not per room; close this map edit when that ticket's verification on this room passes.
+
+## Superseded 2026-12-11 by FIX.796
+
+The flicker in room 17246 (flicker) is a case FIX.796 lists (landed 2026-12-11, one surface, one light, one water). Recheck this room in FIX.796's shots; reopen with that evidence if it still flickers. Closed 2026-12-11 in the MAPEDIT close pass: duplicate of FIX.796.
