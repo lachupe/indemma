@@ -244,7 +244,7 @@ def _old_file(from_run, name):
 
 def prepare(work, tag, argv=(), from_run=None):
     """Step `tag`'s folder made anew: out/, tmp/, in/ linked (read-only), and what the work folder, data/ and the store hold now, for
-    check()."""
+    check(). A step outside the rule (the place) links nothing of a step release.sh left out (the verify of a trial --no-verify)."""
     work = os.path.abspath(work)
     remove(work, tag)
     base = folder(work, tag)
@@ -257,6 +257,8 @@ def prepare(work, tag, argv=(), from_run=None):
         if not os.path.lexists(target) and from_run:
             target = _old_file(from_run, name) or target
             watched.append(target)
+        if not os.path.lexists(target) and tag in OUTSIDE and not os.path.isdir(folder(work, producer)):
+            continue
         if not os.path.lexists(target):
             raise Broke("step %s reads %s of step %s: there is none at %s" % (tag, name, producer, target))
         os.symlink(os.path.relpath(target, into), os.path.join(into, name))

@@ -29,7 +29,7 @@ GDScript, once (tests/test_way_records_contract.py).
 
 Its commands run from the project, as bake/release.sh runs them:
 
-    python3 -m bake.ways.way_records seat-ground --world=DIR --seated=FILE
+    python3 -m bake.ways.way_records seat-ground --world=DIR --seated=FILE --out=DIR
 """
 from __future__ import annotations
 
@@ -585,9 +585,9 @@ def ground_way(end):
     return place.get("ground_way") if isinstance(place, dict) else None
 
 
-def seat_ground(world_dir, seated_path, say=print):
+def seat_ground(world_dir, seated_path, out_dir, say=print):
     """The ends over the ground of `seated_path` (bake/steps/bake_ways.gd --seat=ground on `world_dir`) put in place of those of the
-    folder's records; every other end and the sides rows stay as the stages left them. A way over the ground on one land and not the
+    folder's records, written into `out_dir`; every other end and the sides rows stay as the stages left them. A way over the ground on one land and not the
     other is a ValueError naming it. The number of ends replaced."""
     path = path_in(world_dir)
     doc, seated_doc = read(path), read(seated_path)
@@ -599,9 +599,10 @@ def seat_ground(world_dir, seated_path, say=print):
     for k, d in sorted(new):
         doc["ends"][k][d] = seated[k][d]
     put_heights(doc, seated_doc.get("heights") or {})
-    write(path, doc)
+    target = path_in(out_dir)
+    write(target, doc)
     from bake.shared import godot_variant
-    godot_variant.write_twin(path)
+    godot_variant.write_twin(target)
     kinds = collections.Counter(seated[k][d].get("way", "") for k, d in new)
     say("way records: %d ends over the ground seated on the final land (%s)" % (len(new), ", ".join("%s %d" % kv for kv in sorted(kinds.items()))))
     return len(new)
@@ -625,11 +626,11 @@ def put_heights(doc, heights):
 FRONT_STAIRS = "front_stairs.json"
 
 
-def front_stair_boxes(world_dir):
-    """{room: [(x0, y0, x1, y1)]}: what each front stair of `world_dir`'s front_stairs.json (FrontStairs) stands on, in plan units from its
-    room's middle, read in the room's frame (RoomFrame, the edge table's world rows; a room it does not list one cell at scale 1): a way
-    down's opening, a way up's footprint. A front stair never moves: its room's plate is made where it stands (planes_region.core_holding_stairs())."""
-    path = os.path.join(world_dir, FRONT_STAIRS)
+def front_stair_boxes(world_dir, path):
+    """{room: [(x0, y0, x1, y1)]}: what each front stair of the front_stairs.json at `path` (FrontStairs, the layout step's) stands on, in
+    plan units from its room's middle, read in the room's frame (RoomFrame, the edge table's world rows of `world_dir`; a room it does not
+    list one cell at scale 1): a way down's opening, a way up's footprint. A front stair never moves: its room's plate is made where it
+    stands (planes_region.core_holding_stairs())."""
     with open(path, encoding="utf-8") as handle:
         rooms = json.load(handle).get("rooms") or {}
     with gzip.open(os.path.join(world_dir, "edges.json.gz"), "rt", encoding="utf-8") as handle:
@@ -756,5 +757,6 @@ if __name__ == "__main__":
     seat = sub.add_parser("seat-ground", help="put the ground ways seated on the final land into the world folder's records")
     seat.add_argument("--world", required=True)
     seat.add_argument("--seated", required=True)
+    seat.add_argument("--out", required=True)
     args = ap.parse_args()
-    seat_ground(args.world, args.seated)
+    seat_ground(args.world, args.seated, args.out)

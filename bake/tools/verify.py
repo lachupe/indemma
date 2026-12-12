@@ -2,9 +2,10 @@
 It calls the bake's readers; no step of the bake imports it (tests/test_step_code.py). Each check's verdict is a piece of the store
 (Verdicts), reused where the check's code (manifest.TOOL_CODE "verify") and every file it read are unchanged.
 
-    python3 -m bake.tools.verify DIR [--ledges FILE]
+    python3 -m bake.tools.verify DIR [--ledges FILE] [--layout-exported] [--out OUT]
 
-Exit 0 when every check holds, 1 when one fails."""
+Exit 0 when every check holds, 1 when one fails. With --out, a pass stamps DIR as verified into OUT/verified.json (tools/store_check.py
+verified, its own process: the stamp's writer is no code of the verify)."""
 from __future__ import annotations
 
 import hashlib
@@ -1191,8 +1192,14 @@ def main(argv=None):
     parser.add_argument("--ledges", default=None, metavar="FILE", help="what bake/steps/ledge_input.gd wrote: the ledges shipped are held against this file too")
     parser.add_argument("--layout-exported", action="store_true",
                         help="the bake has just exported DIR's layout.var from the store (bake/release.sh): a folder that is not that export fails")
+    parser.add_argument("--out", default=None, metavar="OUT", help="release step 10: when every check holds, OUT/verified.json stamps DIR's world")
     args = parser.parse_args(argv)
-    return 0 if verify(args.folder, args.ledges, args.layout_exported) else 1
+    if not verify(args.folder, args.ledges, args.layout_exported):
+        return 1
+    if args.out:
+        import subprocess
+        subprocess.run([sys.executable, os.path.join(PROJECT, "tools", "store_check.py"), "verified", args.folder, "--out", args.out], check=True)
+    return 0
 
 
 if __name__ == "__main__":

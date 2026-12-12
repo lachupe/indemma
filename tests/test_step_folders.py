@@ -365,8 +365,6 @@ def python_modules():
 
 ALLOWLIST = {
     "bake/cave_shell/step.py:418": "step 6c falls back to the last release's edges when --edges is absent",
-    "tools/world_bake.py:243": "world_bake --edges default: steps 5 and 7 are handed --edges by the recipe",
-    "tools/world_bake.py:245": "world_bake --people default: steps 5 and 7 are handed --people by the recipe",
 }
 
 

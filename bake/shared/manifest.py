@@ -221,6 +221,7 @@ RUN_KNOBS = ("BAKE_WORKERS", "BAKE_JOBS", "MUME_BAKE_TRACE", "MUME_BAKE_RUNS", "
              "MUME_BAKE_CALL_CACHE", "MUME_BAKE_NATIVE", "MUME_PLANES_IN_PROCESS", "MUME_BAKE_JOIN_CASE")
 
 # name -> (kept: "world" the store's world pack, "git" committed, "bake" only in the bake's folder; whether the client loads it)
+WAYS_RECORDS = "ways.json.gz"
 OUTPUTS = {
     "classes.bin": ("world", True),
     "cuts.bin": ("world", True),

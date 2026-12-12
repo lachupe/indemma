@@ -155,7 +155,7 @@ class Records(unittest.TestCase):
 
         before = kept(way_records.read(way_records.path_in(folder)))
         said = []
-        self.assertEqual(way_records.seat_ground(folder, os.path.join(folder, "seated.json.gz"), said.append), 2)
+        self.assertEqual(way_records.seat_ground(folder, os.path.join(folder, "seated.json.gz"), folder, said.append), 2)
         doc = way_records.read(way_records.path_in(folder))
         self.assertEqual(doc["ends"]["1"]["up"], seated["1"]["up"])
         self.assertEqual(doc["ends"]["1"]["down"], cave)
@@ -171,7 +171,7 @@ class Records(unittest.TestCase):
         ends = {"1": {"down": stale}, "2": {"up": kept}}
         heights = {"1": {"down": {"reach": 5.12, "reach_by": "pair", "foot_by": "plane"}}}
         folder = self.folder(ends, {}, heights)
-        way_records.seat_ground(folder, os.path.join(folder, "seated.json.gz"), lambda _line: None)
+        way_records.seat_ground(folder, os.path.join(folder, "seated.json.gz"), folder, lambda _line: None)
         doc = way_records.read(way_records.path_in(folder))
         self.assertEqual(doc["ends"]["1"]["down"], {"at": [1.0, 1.0], "way": "hole", "ground": False, "reach": 5.12, "reach_by": "pair",
                                                     "foot_by": "plane"})
@@ -180,13 +180,13 @@ class Records(unittest.TestCase):
     def test_a_height_for_an_end_that_is_not_there_is_an_error(self):
         folder = self.folder({"1": {"up": {"at": [0.0, 0.0], "way": "ladder", "ground": False}}}, {}, {"1": {"down": {"reach": 4.0}}})
         with self.assertRaises(ValueError):
-            way_records.seat_ground(folder, os.path.join(folder, "seated.json.gz"), lambda _line: None)
+            way_records.seat_ground(folder, os.path.join(folder, "seated.json.gz"), folder, lambda _line: None)
 
     def test_a_way_over_the_ground_on_one_land_only_is_an_error(self):
         ends = {"1": {"up": {"at": [0.0, 0.0], "way": "ladder", "ground": True}}}
         folder = self.folder(ends, {"1": {"up": {"at": [0.0, 0.0], "way": "hole", "ground": False}}})
         with self.assertRaises(ValueError):
-            way_records.seat_ground(folder, os.path.join(folder, "seated.json.gz"), lambda _line: None)
+            way_records.seat_ground(folder, os.path.join(folder, "seated.json.gz"), folder, lambda _line: None)
 
 
 class StoredEnds(unittest.TestCase):

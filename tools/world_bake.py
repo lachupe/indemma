@@ -240,14 +240,12 @@ def argument_parser():
     parser.add_argument("--found", default=FOUND_PATH, help="the found layer whose `bake` section is read (default: data/overlays/found.json)")
     parser.add_argument("--allow-stale-bake", action="store_true", help="only warn where found.json's `bake` is stamped for other layers than its header's")
     parser.add_argument("--census", default=None, help="a census of tools/arrow_census.gd: the rects the bake stamps are compared with the layout's (heights.json `parity`)")
-    parser.add_argument("--edges", default=os.path.join(PROJECT, "data", "world", "edges.json.gz"), metavar="FILE", help="what `tools/edges_bake.sh` wrote: the edge table the coarse bodies read (bake/coarse_plan/coarse_bodies.py)")
+    parser.add_argument("--edges", required=True, metavar="FILE", help="what the edges step (`python3 -m bake.edges.transform_edges`) wrote: the edge table the coarse bodies read (bake/coarse_plan/coarse_bodies.py)")
     parser.add_argument("--edge-land", default=None, metavar="FILE", help="stage 2: the edge table answered by stage 1's land (bake/edge_land/transform_edge_land.py), read from fine_field on and shipped in place of --edges")
-    parser.add_argument("--people", default=os.path.join(PROJECT, "data", "world", "people.json"), metavar="FILE", help="what the release's people step "
-                        "(`python3 -m bake.people.transform_people`, O1, ADR 0256) wrote: who built each room, shipped as OUT/people.json")
-    parser.add_argument("--front-stairs", default=None, metavar="FILE", help="what the layout step wrote with no land: the placed ways of every space's "
-                        "front room and entrance entered up or down, shipped as OUT/front_stairs.json (default: beside --edges)")
-    parser.add_argument("--rooms", default=None, metavar="FILE", help="what the rooms step (`python3 -m bake.rooms.transform_rooms`) wrote: every "
-                        "room's facts, shipped as OUT/rooms.json.gz with its twin rooms.var")
+    parser.add_argument("--people", required=True, metavar="FILE", help="what the release's people step "
+                        "(`python3 -m bake.people.transform_people`, O1, ADR 0256) wrote: who built each room; the land's fronts read it")
+    parser.add_argument("--front-stairs", required=True, metavar="FILE", help="what the layout step wrote with no land: the placed ways of every space's "
+                        "front room and entrance entered up or down; the planes stage makes their rooms' plates where they stand")
     parser.add_argument("--ledges", default=None, metavar="FILE", help="what `bake/steps/ledge_input.gd` wrote: the ledges' courses, for the notch the "
                         "surface cuts under each lane (surface_bake.notch_ledges())")
     parser.add_argument("--shell-rooms", default=None, metavar="FILE", help="stage 2: the rooms and frames the cave shell bakes (python3 -m bake.cave_shell.shell_members, release step 6c), "
@@ -266,11 +264,10 @@ def argument_parser():
     parser.add_argument("--set", action="append", default=[], metavar="AREA.KEY=VALUE",
                         help="a setting of the knowledge layer for one area, for this run only (as bake.json's facts.areas.<area>.<key>): --set misty-block.prior=relief")
     parser.add_argument("--table", default=None, help="also write every solved room's height here, a line '<room id> <height>' each, by id")
-    parser.add_argument("--readings", default=None, metavar="off|FILE",
+    parser.add_argument("--readings", required=True, metavar="off|FILE",
                         help="the room readings' heights in the first map-wide solve (TODO Y.1 option A): 'off', or the "
                              "facts of bake/facts/transform_facts.py (the bake's reading facts step), which switches them on (mode soft "
-                             "where bake.json's heights.readings.mode is off). Left out: bake.json's mode, with "
-                             "data/world/reading_facts.json")
+                             "where bake.json's heights.readings.mode is off)")
     parser.add_argument("--readings-set", action="append", default=[], metavar="KEY=VALUE",
                         help="a setting of heights.readings for this run only: --readings-set cap=4.6 --readings-set mode=stated")
     parser.add_argument("--statements", default=hand_layer_files.path_of("heights"), help="the hand's height statements (SPEC section 5; default data/overlays/heights_hand.json)")
@@ -297,7 +294,6 @@ def argument_parser():
     parser.add_argument("--from-stage", default=None, choices=snapshots.ORDER[1:], metavar="NAME",
                         help="run from stage NAME on the snapshot of the stage before it (the newest run that has one, or --snapshot-run); no story passes: the snapshot holds their shifts")
     parser.add_argument("--snapshot-run", default=None, metavar="DIR", help="the run folder --from-stage reads (default: the newest with that snapshot)")
-    parser.add_argument("--manifest-only", action="store_true", help="bake nothing: OUT/manifest.json again (release.sh: stage 2 read nothing that changed)")
     return parser
 
 
@@ -305,15 +301,9 @@ def bake(argv, made):
     parser = argument_parser()
     args = parser.parse_args(argv)
     keys.require_map_lineage(args.map)
-    args.front_stairs = args.front_stairs or os.path.join(os.path.dirname(os.path.abspath(args.edges)), "front_stairs.json")
-    if args.manifest_only:
-        write_twins(args.out)
-        return log("  manifest: written again, key %s (nothing baked)" % bake_inputs.write(args.out, manifest_arguments(args), say=log)["key"][:12]) or 0
     if not args.story_shifts_only: log("  land objects: %s" % land_compile.compile_into(args.map, args.out, args.settle, args.spaces, args.found, args.allow_stale_bake))   # FEAT.226: for bake/land/landform_field.py
     if not args.story_shifts_only:
         hold_people(args)
-        hold_front_stairs(args)
-        hold_rooms(args)
     if args.from_stage:
         return bake_from(args, argv, made)
     if args.story_passes > 1 and not args.no_story:
@@ -351,42 +341,11 @@ def bake(argv, made):
 
 def hold_people(args):
     """The people of every room (O1, place.people): the release's people step wrote them before any Godot step (bake/inputs/folk.py write, from
-    stage 0-2 inputs). Held here before any stage runs, a bake from a stage's snapshot too (a missing or stale record stops the bake: no
-    stage reads "no people"; whether it is current is bake/needs.py's answer), and shipped as OUT/people.json, which the land's fronts read."""
+    stage 0-2 inputs). Read here before any stage runs, a bake from a stage's snapshot too: a missing record stops the bake (no stage reads
+    "no people"; whether it is current is bake/needs.py's answer). The land's fronts read the same file (--people)."""
     from bake.inputs import folk
-    os.makedirs(args.out, exist_ok=True)
     people = folk.load_record(args.people)
-    if os.path.realpath(args.people) != os.path.realpath(os.path.join(args.out, folk.PEOPLE_FILE)):
-        shutil.copyfile(args.people, os.path.join(args.out, folk.PEOPLE_FILE))
     log("  people: %d rooms, the people step's (%s)" % (len(people.get("people") or {}), args.people))
-
-
-def hold_rooms(args):
-    """The rooms step's facts copied into OUT as they are, its twin beside them. None given: OUT keeps what it holds."""
-    if not args.rooms:
-        return
-    shipped = os.path.join(args.out, "rooms.json.gz")
-    if os.path.realpath(args.rooms) == os.path.realpath(shipped):
-        return
-    shutil.copyfile(args.rooms, shipped)
-    shutil.copyfile(godot_variant.twin_path(args.rooms), godot_variant.twin_path(shipped))
-    log("  rooms: %s" % args.rooms)
-
-
-def hold_front_stairs(args):
-    """The layout step's front stairs (FrontStairs, no land) copied into OUT as they are: every load with land there seats a space entered
-    up or down and draws its stair from them. None given: OUT holds none."""
-    shipped = os.path.join(args.out, "front_stairs.json")
-    if os.path.realpath(args.front_stairs) == os.path.realpath(shipped):
-        return
-    if os.path.exists(args.front_stairs):
-        shutil.copyfile(args.front_stairs, shipped)
-        log("  front stairs: %s" % args.front_stairs)
-    elif os.path.exists(shipped):
-        os.remove(shipped)
-        if os.path.exists(godot_variant.twin_path(shipped)):
-            os.remove(godot_variant.twin_path(shipped))
-        log("  front stairs: none at %s; OUT holds none" % args.front_stairs)
 
 
 def write_twins(out):
@@ -401,9 +360,9 @@ def shipped_edges(args):
 
 
 def manifest_arguments(args):
-    """The arguments naming an input (bake_inputs.ARGUMENT_INPUTS) as this run resolved them, read_stage's defaults (Arda, the readings' facts) filled."""
+    """The arguments naming an input (bake_inputs.ARGUMENT_INPUTS) as this run resolved them, read_stage's default (Arda) filled."""
     named = {name: getattr(args, name, None) for name in bake_inputs.ARGUMENT_INPUTS}
-    return dict(named, arda=named.get("arda") or store_paths.arda(), readings=named.get("readings") or os.path.join(PROJECT, "data", "world", "reading_facts.json"))
+    return dict(named, arda=named.get("arda") or store_paths.arda())
 
 
 def run_stages(ctx, stages, run):
