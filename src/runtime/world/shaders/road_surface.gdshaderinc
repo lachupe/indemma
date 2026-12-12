@@ -133,9 +133,10 @@ vec4 road_paint_one(vec3 ground_colour, vec2 xz, float d, float track_d, float h
 	vec3 laid = road_layer_base(layer, ref, stone ? COVER_ROAD_STONE_LIGHT_LO : COVER_ROAD_LIGHT_LO,
 		stone ? COVER_ROAD_STONE_LIGHT_HI : COVER_ROAD_LIGHT_HI) * tint * pic.rgb;
 	if (s == COVER_ROAD_FLAGSTONES || s == COVER_ROAD_SETTS) {
-		laid = street_stone_srgb(stones_kind) * street_mottle(xz) * stones.rgb;
+		vec3 stone_base = stones_kind == ROAD_STONES_COBBLES ? vec3(0.1726, 0.1618, 0.1369) : vec3(0.1769, 0.1659, 0.1406);
+		laid = stone_base * street_mottle(xz) * stones.rgb;
 	} else if (s == COVER_ROAD_DWARVEN_TILES) {
-		laid = vec3(0.60, 0.59, 0.57) * street_mottle(xz) * mix(vec3(1.0), stones.rgb, 0.55);
+		laid = vec3(0.3250, 0.3132, 0.2904) * street_mottle(xz) * mix(vec3(1.0), stones.rgb, 0.55);
 	}
 	if (paved && stones_kind == ROAD_STONES_NONE) {
 		// the joints dark by the picture's height, plainer far off
