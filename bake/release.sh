@@ -185,17 +185,14 @@ done < <(python3 bake/recipe.py inputs "--map=$map" "--work=$work")
 bake_command 5 release-land "--out=$(out_of 5)"
 step 5 "land bake (stage 1, no ledges)" env "MUME_BAKE_RUNS=$(out_of 5 runs)" "${command[@]}"
 step 6e "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.edge_land.transform_edge_land "--map=$map" "--land=$(in_of 6e)" --stage=land "--out=$(out_of 6e edges_land.json.gz)"
-step 6c "the cave shell's rooms (for the way records)" python3 -m bake.cave_shell.shell_members "--edges=$(in_of 6c edges_land.json.gz)" "--map=$map" "--out=$(out_of 6c shell_rooms.json)"
-mapfile -t ways_command < <(python3 bake/recipe.py ways "--map=$map" "--land=$(in_of 6w)" "--out=$(out_of 6w ways.json.gz)" "--shell=$(in_of 6w shell_rooms.json)" \
-  "--edges=$(in_of 6w edges_land.json.gz)" "--people=$(in_of 6w people.json)" "--ledges=$(out_of 6w ledges.json)")
-step 6w "ledge courses and the way records on that land (one Godot run)" "${ways_command[@]}"
-bake_command 7 release-world "--out=$(out_of 7)" "--ledges=$(in_of 7 ledges.json)" "--ways=$(in_of 7 ways.json.gz)" "--edge-land=$(in_of 7 edges_land.json.gz)" \
-  "--shell-rooms=$(in_of 7 shell_rooms.json)" "--snapshot-run=$(land_run)"
+step 6c "the cave shell's rooms and frames, as pieces" python3 -m bake.cave_shell.shell_members "--edges=$(in_of 6c edges_land.json.gz)" "--map=$map"
+step 6w "the land's layout (one Godot run), then every way end and ledge course decided on it, as pieces" python3 -m bake.ways.land_ways \
+  "--map=$map" "--land=$(in_of 6w)" "--edges=$(in_of 6w edges_land.json.gz)" "--people=$(in_of 6w people.json)"
+bake_command 7 release-world "--out=$(out_of 7)" "--edge-land=$(in_of 7 edges_land.json.gz)" "--snapshot-run=$(land_run)"
 step 7 "world bake (stage 2, the ledges notched)" "${command[@]}"
-mapfile -t seat_command < <(python3 bake/recipe.py seat "--map=$map" "--world=$(in_of 8s)" "--out=$(out_of 8s ways_seated.json.gz)" \
-  "--shell=$(in_of 8s shell_rooms.json)" "--edges=$(in_of 8s edges_land.json.gz)" "--people=$(in_of 8s people.json)")
-step 8s "the ground ways seated on the final land (one Godot run)" "${seat_command[@]}"
-step 8r "the seated ground ways put into the world's records" python3 -m bake.ways.way_records seat-ground "--world=$(in_of 8r)" "--seated=$(in_of 8r ways_seated.json.gz)" "--out=$(out_of 8r)"
+step 8s "the ground ways seated on the final land (its layout by one Godot run on a hand-over home, the ends decided in Python) and every way's heights, as pieces" python3 -m bake.ways.seat_pieces \
+  "--map=$map" "--world=$(in_of 8s)" "--edges=$(in_of 8s edges_land.json.gz)" "--people=$(in_of 8s people.json)"
+step 8w "the game's way records from the pieces" python3 -m bake.ways.way_export export "--out=$(out_of 8w)"
 step 8 "found land (the layout into the store, one Godot run)" python3 -m bake.layout.transform_layout step "--map=$map" "--in=$(in_of 8)" "--out=$(out_of 8)"
 step 8o "who draws the ground at every point" python3 -m bake.ground_owners.ground_owners "--in=$(in_of 8o)" "--out=$(out_of 8o)"
 step 8i "the land's inputs: country, regions' rock, owned cells, palette" python3 -m bake.land_inputs.land_inputs "--in=$(in_of 8i)" "--map=$map" "--out=$(out_of 8i)"
@@ -204,7 +201,7 @@ step 8f "the far levels drawn and packed (one Godot run where a tile changed; ma
 step 8t "the rooms' ground produced and packed (room_tiles.bin, Godot shards)" python3 -m bake.room_tiles.step "$(in_of 8t)" "--map=$map" "--out=$(out_of 8t)"
 step 9 "the release's manifest and the game's files of its JSON files" python3 -m bake.bake_inputs release "$(in_of 9)" "--out=$(out_of 9)"
 if (( verify )); then
-  step 10 "verify, and its stamp" python3 -m bake.tools.verify "$(in_of 10)" --layout-exported "--out=$(out_of 10)"
+  step 10 "verify, and its stamp" python3 -m bake.tools.verify "$(in_of 10)" --layout-exported --ledges "--out=$(out_of 10)"
 else skip 10 "verify" "--no-verify: tools/preview_bake.sh --verify runs it later"; fi
 step 11 "place the release into $target" python3 -m bake.place "$(in_of 11)" "$target"
 if (( run && verify && ! trial )); then python3 tools/preflight.py sides-save "$target" || echo "release: warning: the side probe's copy was not kept"; fi

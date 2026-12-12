@@ -14,7 +14,7 @@ sys.path.insert(0, ROOT)
 from bake import recipe, step_folders  # noqa: E402
 from bake.shared import manifest  # noqa: E402
 
-GODOT_ONLY = ("4", "6w", "8s")
+GODOT_ONLY = ("4",)
 
 
 SUBPROCESS = ("run", "Popen", "call", "check_call", "check_output")

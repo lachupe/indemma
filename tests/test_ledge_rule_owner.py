@@ -1,5 +1,5 @@
-"""BAKE.19: the ledge stretch rule (the steepest a stretch between two lane points may rise) has one owner, GroundLedges.ledge_whole().
-bake/steps/ledge_input.gd writes its verdict as each course's `whole`; the bake reads that and holds no steepness number of its own, so a
+"""BAKE.19: the ledge stretch rule (the steepest a stretch between two lane points may rise) has one owner, bake/ways/ledge_course.py
+ledge_whole(). Release step 6w puts its verdict as each ledge_course piece's `whole`; the bake reads that and holds no steepness number of its own, so a
 second copy (a constant, a literal grade in a stretch check) cannot return."""
 import glob
 import os
@@ -24,7 +24,7 @@ class LedgeRuleOwner(unittest.TestCase):
             self.assertIsNone(re.search(r"abs\([^)]*\[1\][^)]*\[1\]\)\s*>\s*[0-9.]+\s*\*", source), os.path.basename(path))
 
     def test_the_gd_tools_hold_no_literal_grade(self):
-        for parts in (("bake", "steps", "ledge_input.gd"), ("tools", "way_contact.gd")):
+        for parts in (("tools", "way_contact.gd"),):
             self.assertNotRegex(text(*parts), r">\s*0\.8\s*\*", parts[-1])
 
 

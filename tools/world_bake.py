@@ -131,7 +131,6 @@ from bake.shared.world_io import derived_coarse  # noqa: E402,F401
 from bake import cave_shell
 from bake.side_pieces import side_compose
 from bake.side_pieces import side_pieces
-from bake.side_pieces import frame_land
 from bake.coarse_plan import coarse_bodies
 from bake.land import horns
 from bake.side_plan import side_hand
@@ -145,7 +144,7 @@ from bake.land.settle import (AFLOAT_DECK, ARCH_LEAST, BANK_SHARE, BRIDGE_CLEARA
                          DIP_REACH, HORIZONTAL, OFFSETS, RIVER_DIP, Settling, VERTICAL, WATER_TERRAINS, deck_bank,
                          held_bank, land_means, rect_parity, settle_bridges, settle_surface, settling_of)
 from bake.land.hand import carve_rivers, course_texels, flows_let_down, hand_floors, hold_summits, keep_statements, level_hand_rivers, read_at_statements, relist_rising, rivers_rising, stamp_hand_summits, water_floors
-from bake.inputs.hand_readers import planned_ledges, read_hand_rivers, read_hand_summits, read_land_extras, read_ledges
+from bake.inputs.hand_readers import read_hand_rivers, read_hand_summits, read_land_extras
 from bake.land.story import DIP_LIMIT, DIP_TARGET, DIP_TERRAIN, DIP_WORDS, SET_IN_SIDES, STEP_DRIFT, STEP_ROUNDS, STORY_CAP, STORY_INDOOR, STORY_NEAR, STORY_SLACK, STORY_STEPS, STORY_STOREY, STORY_UPDOWN_GIVE, STORY_UPDOWN_LEAST, STORY_WEIGHT, STORY_WORDS, WALK_FLOOR_RULES, ground_at, overlay_ids, read_elevation_entries, story_begin, story_clues, story_cycles, story_dips, story_document, story_enforce, story_finish, story_floors, story_hand, story_links, story_reaches, story_set_in, story_solve, story_step, story_step_of, unstacked_pairs
 from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT, STORY_TOLERANCE
 
@@ -246,12 +245,8 @@ def argument_parser():
                         "(`python3 -m bake.people.transform_people`, O1, ADR 0256) wrote: who built each room; the land's fronts read it")
     parser.add_argument("--front-stairs", required=True, metavar="FILE", help="what the layout step wrote with no land: the placed ways of every space's "
                         "front room and entrance entered up or down; the planes stage makes their rooms' plates where they stand")
-    parser.add_argument("--ledges", default=None, metavar="FILE", help="what `bake/steps/ledge_input.gd` wrote: the ledges' courses, for the notch the "
-                        "surface cuts under each lane (surface_bake.notch_ledges())")
-    parser.add_argument("--shell-rooms", default=None, metavar="FILE", help="stage 2: the rooms and frames the cave shell bakes (python3 -m bake.cave_shell.shell_members, release step 6c), "
-                        "kept in OUT as shell_rooms.json for the frames' land (bake/side_pieces/frame_land.py)")
-    parser.add_argument("--ways", default=None, metavar="FILE", help="what `bake/steps/bake_ways.gd` wrote: the way records (FIX.795), fitted on the "
-                        "final plates and seated in the cave shell into OUT/ways.json.gz (bake/ways/way_records.py)")
+    parser.add_argument("--ledges", action="store_true", help="stage 2: notch the land under the whole ledge courses of the bake's store (the "
+                        "ledge_course pieces release step 6w put, bake/ways/ledge_courses.py) and ship them (surface_bake.notch_ledges())")
     parser.add_argument("--lean-land", action="store_true", help="release stage 1 (FEAT.223 J3): leave out paint_after_planes and side_pieces.after_planes, whose files "
                         "and checks nothing reads before stage 2 does them again on its own land (sides.json is still written)")
     parser.add_argument("--settle", default=None, metavar="FILE", help="what `bake/steps/bake_facts.gd` wrote: the layout's finds that settle_surface()'s rules need (rivers under bridges, decks, vessels, deathtraps, ...). With it the floors the fine grid stamps are settled by those rules (height-field step 2a)")
@@ -457,7 +452,7 @@ def fine_field_stage(ctx):
               "steps": [(u, l, e["need"]) for (u, l), e in ((story or {}).get("needs") or {}).items()],
               "entrances": surface_entrances(spaces), "land_cells": land_cells(spaces), "room_cells": arda_cache.room_cells(rooms),
               "falls": water_falls.bake_water_falls(rooms, id_of_key if id_of_key is not None else overlay_ids(rooms, args.map)),
-              "ledges": read_ledges(args.ledges),
+              "ledges": ledges_of(args)["kept"],
               "land_rooms": {i: e for i, e in (spaces_source.get("land_rooms") or {}).items() if int((spaces_source.get("realised") or {}).get(i, (0, 0, 0, 0, 1))[4]) == 0},
               "miniatures": surface_resume.miniatures_of(spaces), "levels": {"rooms": spaces_source.get("levels") or {}, "spaces": spaces_source.get("space_levels") or {}}}  # FIX.330: a miniature is one terrace; FIX.366: the rooms' offsets from their space's ground, how each space stands
     detail = float(heights.get("detail", 1.0))
@@ -665,11 +660,11 @@ def write_stage(ctx):
     }
     ledges_path = os.path.join(args.out, "ledges.json")
     if args.ledges:
-        shipped = read_ledges(args.ledges)
-        planned = len(planned_ledges(args.ledges))
+        held = ledges_of(args)
+        shipped, planned = held["kept"], len(held["planned"])
         world["ledges"] = {"file": "ledges.json", "count": len(shipped), "planned": planned, "left_to_ladders": planned - len(shipped),
-                           "why_left": "a stretch between two lane points steeper than a lane (bake/inputs/hand_readers.py read_ledges())",
-                           "from": "bake/steps/ledge_input.gd on the land before the notch (two-stage release)"}
+                           "why_left": "a stretch between two lane points steeper than a lane (the planner's `whole`, bake/ways/ledge_courses.py)",
+                           "from": "the ledge_course pieces of release step 6w, planned on the land before the notch (two-stage release)"}
         with open(ledges_path, "w") as handle:
             json.dump({"schema": 1, "tool": "tools/world_bake.py", "what": "the ledges' courses (world units: x east, y up, z south) the bake notched "
                        "under their lanes; the client draws these", "ledges": shipped}, handle, ensure_ascii=False)
@@ -704,8 +699,6 @@ def planes_stage(ctx):
     from bake.cave_shell import rooms as shell_rooms
     from bake.rooms import room_floors
     edges = shipped_edges(args)
-    if args.shell_rooms:
-        shutil.copyfile(args.shell_rooms, os.path.join(args.out, frame_land.SHELL_ROOMS))
     site_step.write(args.map, edges, args.out, log)
     play_zones.write(args.out, log)
     room_floors.write(args.map, shell_rooms.floor_rooms(edges, args.map) if os.path.exists(edges) else None, args.out, log)
@@ -737,18 +730,66 @@ def planes_stage(ctx):
     from bake.surface import cover_stage
     cover = lambda: cover_stage.run(args.out, args.map, say=log, field_step="cover_field." + args.tile_pieces if getattr(args, "tile_pieces", None) else None)  # noqa: E731 FEAT.290; FEAT.67 P1.5: T0-T8 stop the bake (not in --lean-land stage 1)
     book = (ctx.finished or {}).get("receipts")      # FIX.832: the story's receipt book; the side stage answers the hand lines' sides in it
-    ran = stage_clocks.after_planes(planes_clock, args.lean_land, paint, lambda: (side_pieces.after_planes(args.map, args.out, hand_layer_files.OVERLAYS, log, book, bool(getattr(args, "tile_pieces", None))), cave_shell.in_bake(args.out, args.map, log, args.ways)), cover,
-                                    lambda: vertical_ways_after_planes(args.out, rooms, args.ways))
+    store, scratch = ways_store(args)
+    try:
+        ran = stage_clocks.after_planes(planes_clock, args.lean_land, paint, lambda: (side_pieces.after_planes(args.map, args.out, hand_layer_files.OVERLAYS, log, book, bool(getattr(args, "tile_pieces", None)), store), cave_shell.in_bake(args.out, args.map, log, store)), cover,
+                                        lambda: vertical_ways_after_planes(args.out, store))
+        if scratch is not None and not args.lean_land:
+            ways_export(args.out, store)
+    finally:
+        if scratch is not None:
+            shutil.rmtree(scratch, ignore_errors=True)
     if book is not None and "side_pieces.after_planes" in ran:
         hand_receipts.write(args.out, book)      # the one book again, now with the side lines (written first after the story, write_fine)
     log(planes_clock.line("after the planes stage"))
 
 
-def vertical_ways_after_planes(out, rooms, given=None):
-    """The way records (FIX.795: bake/steps/bake_ways.gd's `--ways FILE`) taken into OUT (bake/ways/way_records.py take_in()); the cave shell then
-    cuts and seats its rooms' ways from them. Imported here, so its code is the planes stage's."""
-    from bake.ways import way_records
-    return way_records.take_in(out, given, log)
+def ledges_of(args):
+    if not args.ledges:
+        return {"planned": [], "kept": []}
+    from bake.shared.store import Store
+    from bake.ways import ledge_courses, way_pieces
+    store = Store(store_paths.bake_store(), create=False)
+    try:
+        pieces = way_pieces.ledges(store.reader())
+    finally:
+        store.close()
+    return {"planned": ledge_courses.planned(pieces), "kept": ledge_courses.kept(pieces)}
+
+
+def ways_store(args):
+    if getattr(args, "tile_pieces", None):
+        return store_paths.bake_store(), None
+    from bake.cave_shell import shell_members
+    from bake.shared.store import Store
+    scratch = store_paths.scratch_dir("ways-store-")
+    path = os.path.join(scratch, "pieces.sqlite")
+    store = Store(path)
+    try:
+        shell_members.put_step(store, shipped_edges(args), args.map)
+    finally:
+        store.close()
+    return path, scratch
+
+
+def vertical_ways_after_planes(out, store_path):
+    from bake.shared.store import Store
+    from bake.ways import gate_pieces
+    store = Store(store_path)
+    try:
+        return gate_pieces.step(store, out, log)
+    finally:
+        store.close()
+
+
+def ways_export(out, store_path):
+    from bake.shared.store import Store
+    from bake.ways import way_export, way_records
+    store = Store(store_path)
+    try:
+        return way_export.export(store, way_records.path_in(out), say=log)
+    finally:
+        store.close()
 
 
 def paint_after_planes(args, planes_dump):

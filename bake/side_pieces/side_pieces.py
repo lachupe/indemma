@@ -35,7 +35,7 @@ import numpy as np
 
 from bake.land import course_heights
 from bake.inputs import hand_receipts
-from bake.ways import way_records
+from bake.ways import wall_pieces, way_records
 from bake.room_rules import model_doors
 from bake.coarse_plan import plan_world as pw
 from bake.shared.grid import CELL_UNITS as CELL
@@ -1858,13 +1858,14 @@ def cut_of(row, entrances, pieces, depth, gate_cuts=None):
     return None
 
 
-def stage(map_path, out_dir, overlays_dir, frames_to=None, book=None, memo=None):
+def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, memo=None):
     """The side stage over a world folder `out_dir` (sides.json, edges.json.gz, the final height_fine.bin): (result, framed, report). The ONE
     path: the bake's extras() and the command line (main(), every trial) both run it, so a trial measures what the bake lays (exits3's release
     bake, 2026-12-03: main() built its own world, no plates, way windows, miniatures or canyon dress, and 18 trials passed T10 that the bake
     failed 90 times). `frames_to`: where the frames' land goes (frame_land.bin; `out_dir` unless given). `book`: the bake's hand receipt book
     (bake/inputs/hand_receipts.py, world_bake's story `receipts`), where the hand lines' sides are answered (hand_lines()); a fresh one unless given.
-    `memo`: a bake.side_pieces.side_keys.Memo over a piece store (run()): the land pass's keys computed again only where what they read changed."""
+    `memo`: a bake.side_pieces.side_keys.Memo over a piece store (run()): the land pass's keys computed again only where what they read changed.
+    `shell`: the cave shell's record (bake/cave_shell/shell_members.py record_of(), release step 6c's pieces) the frames' land lays the shell's frames by."""
     with open(os.path.join(out_dir, "heights.json"), encoding="utf-8") as handle:
         heights = json.load(handle)
     floors = drawn_floors(heights["rooms"], fixed=heights.get("fixed"))
@@ -1892,7 +1893,7 @@ def stage(map_path, out_dir, overlays_dir, frames_to=None, book=None, memo=None)
     sf.table_rooms(world, table, map_path, overlays_dir)
     world["open_world"] = True
     result = verify(run(world, edges, doc, ground, flat, bridges_of(world, edges, fixed), sb.lips_of(out_dir), sb.steps_of(out_dir), memo), world, edges, doc, ground)
-    framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (out_dir, frames_to or out_dir), memo)
+    framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (out_dir, frames_to or out_dir), memo, shell)
     result["way_through"] = through
     result["face_walls"], result["unseated"], unlaid = face_walls(result, framed, world["way_sides"], {e["key"]: e for e in table["edges"]}, through,
                                                                     model_doors.Faces(table), world.get("mini_rooms"))
@@ -1906,12 +1907,14 @@ def stage(map_path, out_dir, overlays_dir, frames_to=None, book=None, memo=None)
     return result, framed, whole_report(result, framed, table)
 
 
-def extras(map_path, out_dir, overlays_dir, book=None, memo=None):
+def extras(map_path, out_dir, overlays_dir, book=None, memo=None, ways_store=None):
     """The bake's call (world_bake.planes_stage, after the last land write): stage() over `out_dir`; writes side_pieces.bin there and returns
     the report; the hand lines' sides are noted in `book` (stage()). Stops the bake (SystemExit) on a failure of T0, T1, T3, T7, T8, T9 or T10.
     `memo`: a bake.side_pieces.side_keys.Memo (stage()); after_planes() makes it under the piece store."""
+    from bake.cave_shell import shell_members
+    from bake.shared.store import store_path
     from bake.side_pieces import side_frames as sf
-    result, framed, text = stage(map_path, out_dir, overlays_dir, book=book, memo=memo)
+    result, framed, text = stage(map_path, out_dir, overlays_dir, shell_members.read(ways_store or store_path()), book=book, memo=memo)
     if failed(result) or sf.failures(framed):
         sys.stderr.write(text)
         raise SystemExit("side pieces: %d rule failures (%s), %d in frames; see the report above" % (failed(result), "/".join(FAILURES), len(sf.failures(framed))))
@@ -1920,7 +1923,8 @@ def extras(map_path, out_dir, overlays_dir, book=None, memo=None):
         sys.stderr.write(text)
         raise SystemExit("side pieces: %d leaf ways whose seat stands no wall, over the ceiling %d (%s: it only falls)" % (len(result["unseated"]), most, SEAT_RATCHET))
     sf.write(os.path.join(out_dir, "side_pieces.bin"), result, framed)
-    way_records.stamp_walls(out_dir, result["face_walls"], say=lambda _m: None)
+    if ways_store is not None:
+        wall_pieces.step(ways_store, result["face_walls"])
     return text
 
 
@@ -1965,7 +1969,7 @@ def hand_report(book):
                                             "".join("\n  %s: %s %s" % row for row in sorted(rows) if row[1] != side_hand.TAKEN))
 
 
-def after_planes(map_path, out_dir, overlays_dir, log, book=None, pieces=False):
+def after_planes(map_path, out_dir, overlays_dir, log, book=None, pieces=False, ways_store=None):
     """world_bake.planes_stage's call, after the last write of the land: the pieces when the folder has a plan (sides.json), else nothing.
     `book`: the bake's hand receipt book, which world_bake writes after (hand_receipts.write()). `pieces` (FEAT.517, world_bake
     --tile-pieces, every release stage): each key from the piece store (bake/shared/store.py store_path()) where nothing it reads changed."""
@@ -1977,7 +1981,7 @@ def after_planes(map_path, out_dir, overlays_dir, log, book=None, pieces=False):
         from bake.shared.store import Store, store_path
         memo = side_keys.Memo(Store(store_path()))
     try:
-        text = extras(map_path, out_dir, overlays_dir, book, memo)
+        text = extras(map_path, out_dir, overlays_dir, book, memo, ways_store)
     finally:
         if memo is not None:
             memo.store.close()
@@ -1997,11 +2001,7 @@ def main(argv=None):
     parser.add_argument("--out", default=None, help="write side_pieces.bin here, and the frames' land beside it (else the world folder keeps both)")
     parser.add_argument("--store", default=None, help="a piece store (SQLite file): the land pass's keys from it where nothing they read "
                         "changed, and put back (bake/side_pieces/side_keys.py); without it every key is computed")
-    parser.add_argument("--stamp", action="store_true", help="and stamp the world folder's way rows as the bake does (way_records.stamp_walls(): "
-                        "face walls, seats, cuts), on a clean run; never data/world")
     args = parser.parse_args(argv)
-    if args.stamp and os.path.abspath(args.world) == os.path.join(here, "data", "world"):
-        parser.error("--stamp writes the world folder's ways.json.gz: a copy only, never data/world")
     t0 = time.time()
     from bake.side_pieces import side_frames as sf
     memo = None
@@ -2009,7 +2009,10 @@ def main(argv=None):
         from bake.side_pieces import side_keys
         from bake.shared.store import Store
         memo = side_keys.Memo(Store(args.store))
-    result, framed, text = stage(args.map, args.world, args.overlays, os.path.dirname(os.path.abspath(args.out)) if args.out else None, memo=memo)
+    from bake.cave_shell import shell_members
+    from bake.shared.store import store_path
+    shell = shell_members.read(args.store or store_path())
+    result, framed, text = stage(args.map, args.world, args.overlays, shell, os.path.dirname(os.path.abspath(args.out)) if args.out else None, memo=memo)
     print(text)
     if memo is not None:
         print(memo.report_line())
@@ -2017,8 +2020,6 @@ def main(argv=None):
     if args.out:
         data = sf.write(args.out, result, framed)
         print("wrote %s: %d bytes (and %s beside it)" % (args.out, len(data), sf.WAYS_FILE))
-    if args.stamp and not (failed(result) or sf.failures(framed)):
-        way_records.stamp_walls(args.world, result["face_walls"])
     print("%.0f s" % (time.time() - t0))
     return 1 if failed(result) or sf.failures(framed) else 0
 

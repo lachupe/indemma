@@ -1,35 +1,19 @@
-"""The way records (FIX.795 step 1): the ONE reader and adjuster of data/world/ways.json.gz for the bake's Python stages and tools.
+"""The way records (FIX.795 step 1): the ONE reader of the way facts for the bake's Python stages and tools.
 
-bake/steps/bake_ways.gd writes the file with the game's own rules (WayRules): every end of every way up or down, the place the rules gave it
-({"schema": 1, "ends": {room: {"up" | "down": end}}}; an end's plain fields `at` [east, north(, up)] in units from the room's middle, `facing`,
-`size`, `way`, `placed_by` and its flags, its `place` the rest of the place for the game). The stages after it adjust a spot here and
-nowhere else, and write it back (write()):
+bake/steps/bake_ways.gd writes the base file with the game's own rules (WayRules): every end of every way up or down, the place the rules gave
+it ({"schema": 1, "ends": {room: {"up" | "down": end}}, "sides": {"rows": ...}}). The stages after it never rewrite a file: each writes its
+own per-room pieces into the piece store (bake/shared/store.py), one kind one writer, and taken() lays them over the base in LAYERS' order:
 
-  take_in()      the planes stage: the records taken into the world folder (a way down the rules stood on a plate is where
-                 WayRules.fit_on_plate() put it, in the small kind, `small_kind`, where the plate held only its opening: FIX.518, FIX.606,
-                 FIX.795 step 5; nothing here recomputes it);
-  front_stair_boxes()  the planes stage: what the front stairs (front_stairs.json) stand on, which their rooms' plates are made to hold;
-  shell_input()  the cave shell: the records as the stages before it leave them, made again from the way bake's file (taken()) and
-                 the side stage's kept answers (walls_in()), never read back from the folder's ways.json.gz the shell rewrites;
-  shell_spots()  the cave shell: the ways of its rooms, which it cuts (the ones its rock's rule placed, `shell_rule`) and seats in its
-                 hollow (seat() in bake/cave_shell/ways.py), then set_shell() writes their seated spots and `shell_cut` back.
+  gates   bake/ways/gate_pieces.py   the planes stage: the rows a gem's ring gate draws (ring_gates());
+  walls   bake/ways/wall_pieces.py   the side stage: each row's face walls, depths and seat (set_walls());
+  shell   bake/ways/shell_pieces.py  the cave shell: its seated spots, plain windows and crossings (set_shell() and the two after it);
+  seat    bake/ways/seat_pieces.py   release step 8s: the ground ends seated on the final land and every end's heights (put_heights()).
 
-Each end carries its shape as the game made it (WayRecords.encode()): `footprint_off` (the way's floor, boxed square), `opening_off` (the
-hole it cuts: a way down's in the floor, a way up's in the ceiling) and `arrow_off`, offsets from its spot in the way's own units. No shape and
-no margin is computed here.
+bake/ways/way_export.py writes the game's ways.json.gz (and its twin) from taken(), once, at the end; nothing else writes it.
 
 An end's `at` is in its room's own frame, which the game draws stretched over the room's rectangle; its shape is drawn at the room's scale
-about the spot (FIX.905). RoomFrame is the ONE reading of a spot or a shape in plan units, and its inverse: every reader of where a way
-stands in plan (placed(), piece_box(), hole_box(), arrow_spot()) takes one, and a stage that moves a way in plan writes the spot back
-through it (bake/cave_shell/ways.py seat()).
-
-The file is made of named sections; bake/steps/bake_ways.gd is its ONE writer ("ends": the ways up and down; FIX.794's side ways come as a
-section of their own through it). This module reads and adjusts the "ends" section and keeps any other. Nothing in Python decides where a way stands: the rules are
-GDScript, once (tests/test_way_records_contract.py).
-
-Its commands run from the project, as bake/release.sh runs them:
-
-    python3 -m bake.ways.way_records seat-ground --world=DIR --seated=FILE --out=DIR
+about the spot (FIX.905). RoomFrame is the ONE reading of a spot or a shape in plan units, and its inverse. Nothing in Python decides where a
+way stands: the rules are GDScript, once (tests/test_way_records_contract.py).
 """
 from __future__ import annotations
 
@@ -41,11 +25,8 @@ import os
 
 from bake.side_pieces.leaf_frame import FIELD_GATE_H, FRAME_POST_H, UNFRAMED_LEAVES
 from bake.side_pieces.yard_kinds import YARD_KINDS
-from bake.shared.common import PROJECT
-from bake.shared.gzip_io import gzip_writer
 
 NAME = "ways.json.gz"
-WALLS_FILE = "way_walls.json"
 SCHEMA = 1
 
 
@@ -70,15 +51,6 @@ def plain(doc):
             end.pop("footprint", None)
             end.pop("opening", None)
     return doc
-
-
-def write(path, doc):
-    """The records written back as the stages left them (plain())."""
-    plain(doc)
-    tmp = path + ".tmp"
-    with gzip_writer(tmp, "wt") as handle:
-        json.dump(doc, handle, separators=(",", ":"), sort_keys=True)
-    os.replace(tmp, path)
 
 
 def sides(doc):
@@ -299,14 +271,12 @@ def sockets_in(world_dir):
         return list(((json.load(handle).get("sockets") or {}).get("list")) or [])
 
 
-def ring_gates(doc, sockets):
-    """FIX.794 (the Coordinator, 2026-12-03): a way through a gem's palisade ring gate is the gem's to draw. The ring and its gates are
-    decided in stage 2 by bake/sockets/socket_bed.py gates_of() (the ONE owner of "a ring gate stands on this way"), after the edge step decided the
-    side rows; here, and only here, its answer is written into the carried rows: `drawer` "model:gem:<space>" and `by.drawer`, on the rows
-    that say "way_object" and join a gate's room to a room of the gem's space. Nothing else of a row changes (tests/test_way_sides_carried.py).
-    The number of rows changed."""
-    changed = 0
+def gated_rows(doc, sockets):
+    """{row key: the gem's space} of the carried rows a gem's palisade ring gate draws (FIX.794: socket_bed.gates_of() the ONE owner of "a ring
+    gate stands on this way"): the rows that say "way_object" and join a gate's room to a room of the gem's space, each to the first gem
+    that claims it."""
     rows = sides(doc)
+    out = {}
     for socket in sockets:
         enclosure = socket.get("enclosure") if isinstance(socket, dict) else None
         if not isinstance(enclosure, dict) or enclosure.get("kind") != "palisade" or not socket.get("space"):
@@ -314,15 +284,33 @@ def ring_gates(doc, sockets):
         space = str(socket["space"])
         for gate in enclosure.get("gates") or ():
             outside = str(gate.get("room", ""))
-            for row in rows.values():
+            for key, row in rows.items():
                 faces = list((row.get("faces") or {}).values())
-                if row.get("drawer") != "way_object" or not any(str(f.get("room")) == outside for f in faces) \
+                if key in out or row.get("drawer") != "way_object" or not any(str(f.get("room")) == outside for f in faces) \
                         or not any(f.get("frame") == space for f in faces):
                     continue
-                row["drawer"] = GEM_DRAWER + space
-                row.setdefault("by", {})["drawer"] = GEM_BY
-                changed += 1
+                out[key] = space
+    return out
+
+
+def lay_gates(doc, spaces):
+    """gated_rows()'s answer written into the carried rows: `drawer` "model:gem:<space>" and `by.drawer`; nothing else of a row changes
+    (tests/test_way_sides_carried.py). The number of rows changed."""
+    rows = sides(doc)
+    changed = 0
+    for key, space in sorted(spaces.items()):
+        row = rows.get(key)
+        if row is None:
+            continue
+        row["drawer"] = GEM_DRAWER + space
+        row.setdefault("by", {})["drawer"] = GEM_BY
+        changed += 1
     return changed
+
+
+def ring_gates(doc, sockets):
+    """lay_gates() of gated_rows(): the rows a gem's ring gate draws, written. The number of rows changed."""
+    return lay_gates(doc, gated_rows(doc, sockets))
 
 
 WALLS = ("kit", "land", "none")
@@ -469,91 +457,68 @@ def walled(doc, answers):
     return n
 
 
-def walls_path(world_dir):
-    return os.path.join(world_dir, WALLS_FILE)
+def base(tx=None):
+    from bake.ways import way_pieces
+    return way_pieces.doc(tx, SCHEMA) if tx is not None else None
 
 
-def walls_in(world_dir):
-    """The side stage's answers kept in `world_dir` (stamp_walls()), None where it kept none."""
-    path = walls_path(world_dir)
-    if not os.path.exists(path):
-        return None
-    with open(path, encoding="utf-8") as handle:
-        return json.load(handle)
+def layers():
+    from bake.ways import gate_pieces, seat_pieces, shell_pieces, wall_pieces
+    return (("gates", gate_pieces), ("walls", wall_pieces), ("shell", shell_pieces), ("seat", seat_pieces))
 
 
-def stamp_walls(world_dir, answers, say=print):
-    """The side stage's call (after take_in(): one order, a rerun from the planes stage runs both): its `answers` kept in `world_dir`
-    (WALLS_FILE, what shell_input() reads) and walled() into the folder's ways.json.gz. The number of rows changed; 0 where the folder
-    has no records."""
-    with open(walls_path(world_dir) + ".tmp", "w", encoding="utf-8") as handle:
-        json.dump(answers, handle, separators=(",", ":"), sort_keys=True)
-    os.replace(walls_path(world_dir) + ".tmp", walls_path(world_dir))
-    path = path_in(world_dir)
-    if not os.path.exists(path):
-        return 0
-    doc = read(path)
-    n = walled(doc, answers)
-    write(path, doc)
-    say("way records: %d ways' face walls, depths and seats from the side stage (face.wall)" % n)
-    return n
-
-
-def source(given=None):
-    """The way bake's records a world folder takes in: `given` (bake_ways.gd's file), else data/world's (a trial with no --ways); None
-    where there are neither."""
-    if given:
-        return given
-    last = path_in(os.path.join(PROJECT, "data", "world"))
-    return last if os.path.exists(last) else None
-
-
-def taken(given, world_dir):
-    """(the records `world_dir` takes in, the number of rows a gem's ring gate draws): source()'s file, plain(), with ring_gates() of the
-    folder's sockets; (None, 0) where there is none. The ONE reading of them: take_in() writes it into the folder, shell_input() reads it
-    again. Neither ever reads the folder's own ways.json.gz, which the stages after them rewrite."""
-    path = source(given)
-    if path is None:
-        return None, 0
-    doc = plain(read(path))
-    return doc, ring_gates(doc, sockets_in(world_dir))
-
-
-def shell_input(given, world_dir):
-    """The records as the stages before the cave shell leave them in `world_dir`: taken(), walled() with the side stage's kept answers
-    (walls_in()). What the shell cuts and seats, made again from those inputs at every run of it, never read back from the ways.json.gz it
-    writes; None where there are no records."""
-    doc, _gated = taken(given, world_dir)
-    answers = walls_in(world_dir)
-    if doc is not None and answers is not None:
-        walled(doc, answers)
+def taken(store=None, through=None):
+    tx = store.reader() if store is not None else None
+    doc = base(tx)
+    if doc is None or tx is None:
+        return doc
+    for name, module in layers():
+        module.lay(doc, tx)
+        if name == through:
+            break
     return doc
 
 
-def take_in(world_dir, given=None, say=print):
-    """The planes stage's step (tools/world_bake.py, after the planes): the way bake's records (`given`, bake_ways.gd's file) taken into
-    `world_dir` and written back, for the cave shell to cut and seat. A way down on a plate stands where the rules fitted it on the
-    plate (WayRules.fit_on_plate(), the record's `plate_fit`): nothing here moves or checks it again. Without `given`, never the records the folder
-    holds: data/world's (a trial with no --ways, source()). The number of ends."""
-    doc, gated = taken(given, world_dir)
-    if doc is None:
-        say("way records: none given and none in data/world: the world has no way records")
-        return 0
-    if not given:
-        say("way records: no --ways: the last world's records (data/world)")
-    write(path_in(world_dir), doc)
-    if gated:
-        say("way records: %d ways through a gem's ring gate drawn by the gem (socket_bed.gates_of())" % gated)
+def opened(store_path):
+    if not store_path or not os.path.isfile(store_path):
+        return None
+    from bake.shared.store import Store
+    return Store(store_path, create=False)
+
+
+def shell_input(store_path):
+    store = opened(store_path)
+    try:
+        return taken(store, "walls")
+    finally:
+        if store is not None:
+            store.close()
+
+
+def put_kind(tx, kind, pieces, by):
+    for key, value in sorted(pieces.items()):
+        tx.put(kind, key, value, by)
+    for key in tx.keys(kind):
+        if key not in pieces:
+            tx.remove(kind, key, by)
+    return dict(tx.puts)
+
+
+def report(doc, say=print):
     fits = [e.get("plate_fit") for _k, _d, e in ends(doc) if e.get("fit_plate")]
     small = sum(1 for _k, _d, e in ends(doc) if e.get("small_kind"))
     say("way records: %d ends; %d ways down on a plate (the rules' spot kept %d, moved onto the plate %d, no spot holds the opening %d; "
         "the small kind taken where the plate held only its opening %d)" % (
-        len(ends(doc)), len(fits), fits.count("kept"), fits.count("moved"), fits.count("nowhere"), small))
+            len(ends(doc)), len(fits), fits.count("kept"), fits.count("moved"), fits.count("nowhere"), small))
     for k, d, e in ends(doc):
         if e.get("plate_fit") == "nowhere":
             say("way records: no spot of its plate holds %s's way %s (%s, %s): tests/way_plate_ratchet.json, FIX.731" % (
                 k, d, e.get("room_name", ""), e.get("way", "")))
     return len(ends(doc))
+
+
+class Packed(list):
+    pass
 
 
 def native(value):
@@ -566,7 +531,7 @@ def native(value):
         if kind in ("PackedVector3Array", "PackedVector2Array"):
             step = 3 if kind == "PackedVector3Array" else 2
             flat = [float(native(a)) for a in args]
-            return [tuple(flat[i:i + step]) for i in range(0, len(flat), step)]
+            return Packed(tuple(flat[i:i + step]) for i in range(0, len(flat), step))
         if kind == "Dictionary":
             return {native(args[i]): native(args[i + 1]) for i in range(0, len(args) - 1, 2)}
         return [native(a) for a in args]
@@ -585,30 +550,17 @@ def ground_way(end):
     return place.get("ground_way") if isinstance(place, dict) else None
 
 
-def seat_ground(world_dir, seated_path, out_dir, say=print):
-    """The ends over the ground of `seated_path` (bake/steps/bake_ways.gd --seat=ground on `world_dir`) put in place of those of the
-    folder's records, written into `out_dir`; every other end and the sides rows stay as the stages left them. A way over the ground on one land and not the
-    other is a ValueError naming it. The number of ends replaced."""
-    path = path_in(world_dir)
-    doc, seated_doc = read(path), read(seated_path)
-    seated = seated_doc["ends"]
-    old = {(k, d) for k, d, e in ends(doc) if e.get("ground")}
-    new = {(k, d) for k, room in seated.items() for d, e in room.items() if e.get("ground")}
-    if old != new:
-        raise ValueError("way records: over the ground on one land only: %s" % sorted(old ^ new)[:20])
-    for k, d in sorted(new):
-        doc["ends"][k][d] = seated[k][d]
-    put_heights(doc, seated_doc.get("heights") or {})
-    target = path_in(out_dir)
-    write(target, doc)
-    from bake.shared import godot_variant
-    godot_variant.write_twin(target)
-    kinds = collections.Counter(seated[k][d].get("way", "") for k, d in new)
-    say("way records: %d ends over the ground seated on the final land (%s)" % (len(new), ", ".join("%s %d" % kv for kv in sorted(kinds.items()))))
-    return len(new)
-
-
 HEIGHT_FIELDS = ("floor_rise", "reach", "foot_by", "reach_by")
+
+
+def lay_seats(doc, seated):
+    for k, room in sorted(seated.items()):
+        for d, end in sorted(room.items()):
+            doc["ends"][k][d] = end
+
+
+def ground_ends(ends_of):
+    return {(k, d) for k, room in ends_of.items() for d, e in room.items() if e.get("ground")}
 
 
 def put_heights(doc, heights):
@@ -748,15 +700,3 @@ def set_shell(doc, seated):
             if column.get("support") and end.get("support"):
                 end["support"] = dict(column["support"], column=True)
             end[SEATED_BY] = "shell"
-
-
-if __name__ == "__main__":
-    import argparse
-    ap = argparse.ArgumentParser(description="The way records' commands (FIX.795).")
-    sub = ap.add_subparsers(dest="command", required=True)
-    seat = sub.add_parser("seat-ground", help="put the ground ways seated on the final land into the world folder's records")
-    seat.add_argument("--world", required=True)
-    seat.add_argument("--seated", required=True)
-    seat.add_argument("--out", required=True)
-    args = ap.parse_args()
-    seat_ground(args.world, args.seated, args.out)

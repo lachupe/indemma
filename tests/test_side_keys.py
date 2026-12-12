@@ -176,7 +176,7 @@ class BakeCallUnderTheStore(unittest.TestCase):
         from unittest import mock
         seen = []
 
-        def extras(map_path, out_dir, overlays_dir, book=None, memo=None):
+        def extras(map_path, out_dir, overlays_dir, book=None, memo=None, ways_store=None):
             seen.append(memo)
             return "a\nb\nreport line\n"
         with tempfile.TemporaryDirectory() as tmp:

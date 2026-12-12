@@ -12,7 +12,6 @@ import hashlib
 import json
 import math
 import os
-import re
 import sys
 import zlib
 
@@ -25,7 +24,7 @@ from bake.land import landform_field
 from bake.shared.world_io import derived_coarse
 from bake.shared.fineio import read_fine
 from bake.shared.grid import FINE
-from bake.inputs.hand_readers import planned_ledges, read_hand_summits, read_land_extras
+from bake.inputs.hand_readers import read_hand_summits, read_land_extras
 from bake.shared.manifest import outputs_off
 from bake.planes.mouth_faults import mouth_faults
 from bake.land.story import ground_at
@@ -33,11 +32,22 @@ from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT
 from bake.shared.world_io import inflate, read_coarse, read_fine_grid, read_raster, read_runs, runs_mask
 
 
+def planned_courses():
+    from bake.shared import paths
+    from bake.shared.store import Store
+    from bake.ways import ledge_courses, way_pieces
+    store = Store(paths.bake_store(), create=False)
+    try:
+        return ledge_courses.planned(way_pieces.ledges(store.reader()))
+    finally:
+        store.close()
+
+
 def ledge_faults(entry, shipped, planned_in_file=None):
     """The ledges a bake shipped against those planned (the release's two stages, docs/current/bake-pipeline.md): `entry` world.json's
-    `ledges`, `shipped` the courses in its ledges.json, `planned_in_file` the courses of the ledge_input.gd file the release planned
-    (None: not given). Faults: ledges.json's count not world.json's; planned ledges and none shipped; shipped short of planned with no
-    count left to ladders to say why; a planner file whose courses are not those the bake read, or that holds none. [] when all hold."""
+    `ledges`, `shipped` the courses in its ledges.json, `planned_in_file` the ledge_course pieces release step 6w planned (None: not
+    given). Faults: ledges.json's count not world.json's; planned ledges and none shipped; shipped short of planned with no
+    count left to ladders to say why; planned courses that are not those the bake read, or none planned. [] when all hold."""
     faults = []
     if entry is None:
         return ["world.json has no `ledges` entry"] if planned_in_file is not None else []
@@ -51,9 +61,9 @@ def ledge_faults(entry, shipped, planned_in_file=None):
             faults.append("%d shipped + %d left to ladders is not the %d planned" % (count, entry.get("left_to_ladders", 0), planned))
     if planned_in_file is not None:
         if planned_in_file == 0:
-            faults.append("ledge_input.gd planned no ledge at all (the planner broken against the layout?)")
+            faults.append("step 6w planned no ledge at all (the planner broken against the layout?)")
         if planned != planned_in_file:
-            faults.append("the bake read %s planned ledges, the planner's file holds %d (a bake without that --ledges?)" % (planned, planned_in_file))
+            faults.append("the bake read %s planned ledges, the store holds %d ledge courses (a bake without --ledges?)" % (planned, planned_in_file))
     return faults
 
 
@@ -219,11 +229,11 @@ class Verdicts:
         return counts
 
 
-def verify_fine(folder, ledges_file=None, quiet=False, pieces=None, exported=False):
+def verify_fine(folder, ledges=False, quiet=False, pieces=None, exported=False):
     """A bake's fine grid in `folder` read back as the client will. The file's sha256 and size; its round trip to the
     box's dimensions; height.bin equal to the mean of the points under each texel; every stamped room's flat core flat
-    to 0 (rooms in `overlaps` apart); the range; the ledges shipped against those planned (ledge_faults(); with `ledges_file`,
-    the release's ledge_input.gd file, against it too). Prints each check and returns its records, [{"check", "ok", "count", "line"}] in
+    to 0 (rooms in `overlaps` apart); the range; the ledges shipped against those planned (ledge_faults(); with `ledges`,
+    the ledge_course pieces of the bake's store, against them too). Prints each check and returns its records, [{"check", "ok", "count", "line"}] in
     order (`check` names the land checks: pits, doors, plates, floors, statements, banks; None for the rest;
     `count` its faults; banks, a report, also `share`): the caller reads the records, not the printed words (BAKE.22).
     `pieces` (Verdicts): each check's verdict a piece of the store, reused where every file it read has the bytes it had (FEAT.517);
@@ -231,12 +241,12 @@ def verify_fine(folder, ledges_file=None, quiet=False, pieces=None, exported=Fal
     global _QUIET
     _QUIET = quiet
     try:
-        return _verify_fine(folder, ledges_file, pieces, exported)
+        return _verify_fine(folder, ledges, pieces, exported)
     finally:
         _QUIET = False
 
 
-def _verify_fine(folder, ledges_file, pieces, exported=False):
+def _verify_fine(folder, ledges, pieces, exported=False):
     w = _World(folder)
     records = []
 
@@ -391,11 +401,11 @@ def _verify_fine(folder, ledges_file, pieces, exported=False):
         if os.path.exists(os.path.join(folder, "ledges.json")):
             with open(os.path.join(folder, "ledges.json")) as handle:
                 shipped = len(json.load(handle).get("ledges", []))
-        in_file = len(planned_ledges(ledges_file)) if ledges_file else None
+        in_file = len(planned_courses()) if ledges else None
         bad = ledge_faults(world.get("ledges"), shipped, in_file)
         entry = world.get("ledges") or {}
         expect(not bad, "ledges: %d shipped of %s planned (%d left to ladders)%s %s" % (
-            shipped, entry.get("planned"), entry.get("left_to_ladders", 0), "" if in_file is None else ", the planner's file %d" % in_file, bad), "ledges")
+            shipped, entry.get("planned"), entry.get("left_to_ladders", 0), "" if in_file is None else ", the store's courses %d" % in_file, bad), "ledges")
         parity = heights_json.get("parity")
         if parity:
             expect(parity["different"] == 0, "rect parity: %d different of %d compared (bake-only %d, census-only %d)" % (
@@ -411,7 +421,7 @@ def _verify_fine(folder, ledges_file, pieces, exported=False):
 
     if pieces is not None:
         pieces.folder = os.path.abspath(folder)
-        pieces.args(ledges=ledges_file)
+        pieces.args(ledges=ledges)
     run("fine_file", fine_file)
     run("doors", doors)
     run("surface_floors", surface_floors)
@@ -816,8 +826,7 @@ def verify_ground_ways(folder, fine, world, expect):
     path = way_records.path_in(folder)
     if not os.path.exists(path):
         return
-    with open(os.path.join(PROJECT, "bake", "ground", "ground_ledges.gd"), encoding="utf-8") as handle:
-        over = float(re.search(r"const LEDGE_OVER: float = ([0-9.]+)", handle.read()).group(1))
+    from bake.ways.ledge_course import OVER as over
     courses = set()
     if os.path.exists(os.path.join(folder, "ledges.json")):
         with open(os.path.join(folder, "ledges.json"), encoding="utf-8") as handle:
@@ -1175,10 +1184,10 @@ def pieces_on_support(folder):
     return {"check": "support", "ok": not len(left), "count": int(len(left)), "line": line}
 
 
-def verify(folder, ledges_file=None, exported=False):
+def verify(folder, ledges=False, exported=False):
     """Every check on `folder` (verify_fine(), pieces_on_support()), their verdicts kept in the store; True when all hold."""
     pieces = Verdicts()
-    rows = verify_fine(folder, ledges_file, pieces=pieces, exported=exported)
+    rows = verify_fine(folder, ledges, pieces=pieces, exported=exported)
     pieces.run("support", lambda: rows.append(pieces_on_support(folder)), rows)
     pieces.done()
     log("  verify: %d checks' verdicts reused (every file they read unchanged), %d ran: %s" % (len(pieces.reused), len(pieces.ran), pieces.ran))
@@ -1189,7 +1198,7 @@ def main(argv=None):
     import argparse
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("folder", metavar="DIR", help="the bake folder to check")
-    parser.add_argument("--ledges", default=None, metavar="FILE", help="what bake/steps/ledge_input.gd wrote: the ledges shipped are held against this file too")
+    parser.add_argument("--ledges", action="store_true", help="hold the ledges shipped against the ledge_course pieces of the bake's store too (release step 6w's)")
     parser.add_argument("--layout-exported", action="store_true",
                         help="the bake has just exported DIR's layout.var from the store (bake/release.sh): a folder that is not that export fails")
     parser.add_argument("--out", default=None, metavar="OUT", help="release step 10: when every check holds, OUT/verified.json stamps DIR's world")

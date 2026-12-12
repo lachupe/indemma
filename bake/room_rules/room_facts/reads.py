@@ -5,8 +5,16 @@ gives it again on a hit, so a room's reads do not depend on which room asked fir
 A derived fact of a room (its sky, its floor's terrain) is asked through the world's `facts`: Poured gives the asker everything the
 fact read, as a memo does; Valued gives the asker one token, `fact:ROOM:NAME`, and keeps what the fact read with its value, so that
 whoever runs the step can decide the fact again when something it read changed and wake its askers only when its value moved
-(bake/edges/per_room.py)."""
+(bake/edges/per_room.py).
+
+A read of a piece kind other than the rooms' is a Keyed dict's: its token is `<kind>:<key>`, so the step's changed pieces of that kind
+name it. A read of what no piece holds yet (a stage's land files, one slice of a whole-map field) touches a token of a source a Checked
+names: the step keeps each such token's digest with the reads and asks the source again at its next run (moved()); a token whose
+value moved is a changed token as a changed piece's is."""
 from __future__ import annotations
+
+import hashlib
+import json
 
 _STACK = []
 FACT = "fact"
@@ -108,6 +116,70 @@ class Tracked(dict):
     def __contains__(self, key):
         touch(key)
         return dict.__contains__(self, key)
+
+
+class Keyed(dict):
+    """A dict of one piece kind's values by key, read as that kind's pieces: `<prefix><key>`."""
+
+    def __init__(self, prefix, values=()):
+        dict.__init__(self, values)
+        self.prefix = prefix
+
+    def copy(self):
+        return Keyed(self.prefix, self)
+
+    def __getitem__(self, key):
+        touch(self.prefix + str(key))
+        return dict.__getitem__(self, key)
+
+    def get(self, key, default=None):
+        touch(self.prefix + str(key))
+        return dict.get(self, key, default)
+
+    def __contains__(self, key):
+        touch(self.prefix + str(key))
+        return dict.__contains__(self, key)
+
+
+class UnknownSource(ValueError):
+    pass
+
+
+def value_digest(value):
+    text = json.dumps(value, sort_keys=True, separators=(",", ":"), default=repr)
+    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:20]
+
+
+class Checked:
+    """The sources whose reads are kept by value: {name: fn(argument)}. A read touches `name:argument` (token()); digests(found) the
+    values of those of `found` now, moved(kept) the tokens of `kept` {token: digest} whose value is another now. A token of no source
+    raises UnknownSource."""
+
+    def __init__(self, sources):
+        self.sources = dict(sources)
+        self._now = {}
+
+    @staticmethod
+    def token(name, argument):
+        return "%s:%s" % (name, argument)
+
+    def holds(self, token):
+        return token.partition(":")[0] in self.sources
+
+    def digest(self, token):
+        kept = self._now.get(token)
+        if kept is None:
+            name, _, argument = token.partition(":")
+            if name not in self.sources:
+                raise UnknownSource("no source %r for the read %s" % (name, token))
+            kept = self._now[token] = unread(lambda: value_digest(self.sources[name](argument)))
+        return kept
+
+    def digests(self, found):
+        return {token: self.digest(token) for token in sorted(found) if self.holds(token)}
+
+    def moved(self, kept):
+        return {token for token, digest in kept.items() if self.digest(token) != digest}
 
 
 class TrackedCells(dict):

@@ -10,7 +10,7 @@ from bake.layout import baked_layout, layout_rows, room_rows
 from bake.shared import game_file
 from bake.shared.common import PROJECT
 
-NAME = "layout"
+NAME = baked_layout.WRITER
 KINDS = baked_layout.KINDS
 EXPORT = "baked_export"
 OUT = "layout.var"
@@ -46,17 +46,11 @@ def produce(map_path, input_dir, out, verb="land", scratch=None, project=PROJECT
             os.remove(emit)
 
 
-def put(store, state):
-    pieces = baked_layout.split(state)
+def put(store, state, stage=baked_layout.WORLD):
     with store.tx() as tx:
-        for (kind, key), value in sorted(pieces.items()):
-            tx.put(kind, key, value, NAME)
-        for kind in KINDS:
-            for key in tx.keys(kind):
-                if (kind, key) not in pieces:
-                    tx.remove(kind, key, NAME)
+        count = baked_layout.put(baked_layout.Staged(tx, stage), state, NAME)
         counts = dict(tx.puts)
-    return dict(counts, pieces=len(pieces))
+    return dict(counts, pieces=count)
 
 
 def run_step(store, map_path, input_dir, out, verb="land", say=print, state=None):

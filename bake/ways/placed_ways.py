@@ -1,0 +1,305 @@
+"""Where a room's ways up and down stand in it (WayRules.placed_ways, placed_own, one_drawer, drawer_rank) and the way records of
+every room (bake_ways.gd records): over the rooms rules' World (the words, kinds, boundaries), the land's answers to the boundaries'
+questions, the land stage's layout (LandLayout), the cave shell's rooms and the front stairs' records of the layout step.
+
+The ground ways (a way laid over the land between its two rooms) come from `ground`: ground.placed(ways, rid, direction, far, way,
+laid_model, deck, point, doorways) answers the room's end of a ground way, a side passage or a climb at the side, or {} for none."""
+from __future__ import annotations
+
+import math
+
+from bake.room_rules.room_facts import presentation, reads
+from bake.shared import grid, way_shape as ws
+from bake.shared.way_shape import F, fposmod, snapped
+from bake.ways import (ground_reach, inside_stand as stand, kinds, plate_fit, room_clear, room_finish, room_slots as rs, shell_ways,
+                       spiral_ways, wall_depths, way_columns as columns, way_encode, way_lean, well_ways)
+
+SIDES = presentation.SIDES
+OFFSETS = columns.OFFSETS
+CLIMBS = way_lean.CLIMBS
+ALOFT = "%s; climbed, the room up a tree (WayRules.aloft_climb(), ADR 0228)"
+KEEP = grid.CELL_UNITS * 0.5 - stand.STAND_EDGE
+SHELL = "shell_room:"
+FRONT = "front_stair"
+
+
+def opposite(direction):
+    return "down" if direction == "up" else "up"
+
+
+def bare_point(hand, direction):
+    place = hand.get("exit:" + direction)
+    if not isinstance(place, dict) or any(str(key) not in ("at", "by_hand") for key in place):
+        return None
+    at = place.get("at") or ()
+    return (float(F(at[0])), float(F(at[1]))) if len(at) >= 2 else None
+
+
+def by_hand(key, anchor, hand):
+    result = dict(anchor)
+    result.update(hand)
+    result["by_hand"] = True
+    if key == "exit:down":
+        result["facing"] = fposmod(snapped(float(result.get("facing", 180.0)), 90.0), 360.0)
+    return result
+
+
+def run_toward(anchor, direction, laid, rid, far):
+    size = ws.size_of(anchor)
+    foot = ws.in_room(direction, anchor, ws.mouth(anchor))
+    head = ws.in_room(direction, anchor, (0.0, 0.0, float(size[1]) * 0.5))
+    a, b = laid.rect_of(rid), laid.rect_of(far)
+    toward = (F(b[0] + b[2] * 0.5) - F(a[0] + a[2] * 0.5), F(b[1] + b[3] * 0.5) - F(a[1] + a[3] * 0.5))
+    return float((head[0] - foot[0]) * toward[0] + (-(head[2] - foot[2])) * toward[1])
+
+
+class Ways:
+    def __init__(self, w, land, laid, shell, ground, front=None):
+        self.w, self.land, self.laid, self.ground = w, land, laid, ground
+        self.shell = reads.Keyed(SHELL, {rid: True for rid in shell})
+        self.front = front or {}
+        self._own, self._pairs, self._depths = {}, {}, {}
+
+    def rooms(self):
+        return self.w.catalogue.rooms
+
+    def far(self, rid, direction):
+        return kinds.far_end(self.w, rid, direction)
+
+    def way_of(self, rid, direction):
+        return kinds.way_of(self.w, rid, direction)
+
+    def way_models(self, rid):
+        return self.w.resolve(rid).get("way_models") or {}
+
+    def modelled(self, rid, direction):
+        return rid in self.rooms() and bool(str(self.way_models(rid).get(direction, "")))
+
+    def hand_stairwell(self, rid, direction):
+        return stand.hand_stairwell(self.w, self.laid, rid, direction)
+
+    def depths(self, rid):
+        return list(reads.memo(self._depths, rid, lambda: wall_depths.wall_depths(self, rid)))
+
+    def plate_fitted(self, rid, placed):
+        finish = room_finish.finish_of_room(self.w, rid) if rid in self.rooms() else ws.FINISHED
+        return plate_fit.fit_on_plate(self.laid, rid, placed, finish)
+
+    def leads_back(self, far, direction, rid):
+        return rid in self.w.catalogue.targets(far, direction)
+
+    def way_up_of(self, rid, far):
+        if far not in self.rooms() or not presentation.visible_exit(self.w.catalogue.exits_of(far).get("up", {})) \
+                or not self.leads_back(far, "up", rid):
+            return {}
+        return self.placed_own(far).get("up", {})
+
+    def laid_model(self, rid, far, direction):
+        if not far or rid not in self.rooms():
+            return ""
+        piece = str(self.way_models(rid).get(direction, ""))
+        if not piece and far in self.rooms():
+            piece = str(self.way_models(far).get(opposite(direction), ""))
+        return piece if "stair" in piece or "steps" in piece else ""
+
+    def aloft_climb(self, rid, direction, far, way):
+        if str(way.get("origin", "")) == "hand" or str(way["kind"]) in CLIMBS or str(way["kind"]) in ("water", "winding"):
+            return way
+        aloft = rid if direction == "down" else far
+        if not aloft or aloft not in self.rooms() or not presentation.stands_aloft(self.w, aloft):
+            return way
+        climbed = dict(way)
+        climbed["kind"] = "ladder"
+        climbed["material"] = kinds.material_for("ladder", "", kinds.terrains_of(self.w, rid, direction))
+        climbed["evidence"] = ALOFT % str(way.get("evidence", ""))
+        return climbed
+
+    def hand_toward(self, hand, direction, rid, far):
+        place = hand.get("exit:" + direction)
+        if not isinstance(place, dict) or not far or far not in self.laid.rooms:
+            return False
+        if any(str(key) not in ("at", "by_hand") for key in place):
+            return False
+        at = place.get("at") or ()
+        if len(at) < 2:
+            return False
+        offset = OFFSETS[ground_reach.side_toward(self.laid, rid, far)]
+        return float(at[0]) * offset[0] + float(at[1]) * offset[1] > 0.0
+
+    def placed_own(self, rid, asked=()):
+        laid, w = self.laid, self.w
+        result = {}
+        exits = w.catalogue.exits_of(rid) if rid in self.rooms() else {}
+        directions = [d for d in ("down", "up") if presentation.visible_exit(exits.get(d, {})) or d in asked]
+        if not directions:
+            return result
+        return reads.memo(self._own, (rid, tuple(directions)), lambda: self._placed_own(rid, directions, exits))
+
+    def _placed_own(self, rid, directions, exits):
+        laid, w = self.laid, self.w
+        result = {}
+        depths = self.depths(rid)
+        doorways = [presentation.visible_exit(exits.get(side, {})) for side in SIDES]
+        hand = (w.resolve(rid).get("place") or {}) if rid in self.rooms() else {}
+        depths_of, fars = {}, {}
+        for direction in directions:
+            far = self.far(rid, direction)
+            fars[direction] = far
+            way = self.aloft_climb(rid, direction, far, self.way_of(rid, direction))
+            kind = str(way["kind"])
+            anchor = dict(ws.exit_place(direction))
+            over = columns.stacked(laid, rid, far, direction)
+            modelled = self.modelled(rid, direction)
+            laid_model = self.laid_model(rid, far, direction)
+            deck = columns.deck_pair(laid, rid, far)
+            point = bare_point(hand, direction)
+            handed = "exit:" + direction in hand
+            if (not handed or self.hand_toward(hand, direction, rid, far) or (deck and point is not None)) \
+                    and (not modelled or laid_model) and not over and ground_reach.applies(laid, rid, far, bool(laid_model)):
+                placed = self.ground.placed(self, rid, direction, far, way, laid_model, deck, point, doorways)
+                if placed:
+                    result[direction] = placed
+                    depths_of[direction] = depths
+                    continue
+            room_depths = depths
+            if direction == "up" and over:
+                above = columns.under(laid, rid, far, self.depths(far))
+                room_depths = [max(depths[side], above[side]) for side in range(4)]
+            depths_of[direction] = room_depths
+            placed, by, fit_pending = {}, "", False
+            if not handed and not modelled:
+                placed = shell_ways.shell_placed(self, rid, direction, far, kind, over, doorways)
+                if placed:
+                    by = "shell"
+            if not placed and direction == "down" and over:
+                partner = self.way_up_of(rid, far)
+                if partner and "ground_way" not in partner:
+                    placed = columns.column_under(laid, rid, far, rs.linked(partner, kind))
+                    by = "linked"
+            said_side = SIDES.index(str(way.get("side", ""))) if str(way.get("side", "")) in SIDES else -1
+            if not placed:
+                side = said_side
+                if side >= 0 and (str(way.get("side_room", "")) == rid or over):
+                    by = "described"
+                else:
+                    side = columns.toward_side(laid, rid, far)
+                    by = "toward" if side >= 0 else "default"
+                if side >= 0:
+                    placed = rs.place_against(kind, direction, side, rs.corner_of(direction, side), doorways[side], room_depths)
+                else:
+                    placed = rs.place_in_slot(kind, direction, "nw" if direction == "down" else "ne", room_depths, doorways)
+            held = laid.land_holds(rid) or (direction == "up" and over and laid.land_holds(far))
+            if by in ("described", "toward", "default") and held and not (modelled or self.hand_stairwell(rid, direction)):
+                who = rid if laid.land_holds(rid) else far
+                lean_side = said_side if by == "described" else columns.toward_side(laid, rid, far) if by == "toward" else -1
+                spot = stand.inside_stand(self, who, direction, placed, lean_side)
+                placed = spot if stand.feature_way(w, who) else stand.shorter_walk([spot, placed], stand.walk_ends(doorways, result))
+                fit_pending = direction == "down" and not handed
+            anchor.update(placed)
+            if by != "shell" and not over and not modelled and ground_reach.applies(laid, rid, far) and not handed:
+                anchor["way"] = kind
+                if run_toward(anchor, direction, laid, rid, far) < 0.0:
+                    anchor["facing"] = fposmod(float(anchor.get("facing", ws.exit_place(direction)["facing"])) + 180.0, 360.0)
+            if fit_pending:
+                anchor["way"] = kind
+                anchor["way_door"] = way["door"]
+                anchor = self.plate_fitted(rid, anchor)
+                kind = str(anchor["way"])
+            anchor["way"] = kind
+            for field in ("origin", "evidence", "material", "door", "said"):
+                anchor["way_" + field] = way[field]
+            anchor["placed_by"] = by
+            if handed:
+                anchor = by_hand("exit:" + direction, anchor, hand["exit:" + direction])
+                anchor["placed_by"] = "hand"
+            result[direction] = anchor
+        if "up" in result and "down" in result:
+            shell_pair = shell_ways.shelled(result["up"]) or shell_ways.shelled(result["down"])
+            if not shell_pair or ws.rect_intersects(ws.rect_grow(ws.stairwell_rect("up", result["up"]), rs.WAY_CLEARANCE),
+                                                    ws.stairwell_rect("down", result["down"])):
+                well_ways.arrange(result, depths_of, doorways, (KEEP, KEEP) if laid.land_holds(rid) else None)
+        room_clear.clear_of_rooms(laid, rid, result, depths_of, doorways, fars)
+        way_lean.lean(self, rid, result, depths_of, doorways)
+        return result
+
+    def drawer_rank(self, rid, direction, anchor):
+        handed = str(anchor.get("placed_by", "")) == "hand" or bool(str(self.way_models(rid).get(direction, "")))
+        return [0 if handed else 1, self.laid.storey_of(rid), snapped(self.laid.stand_height(rid), 0.01), rid]
+
+    def one_drawer(self, rid, direction, anchor):
+        laid = self.laid
+        if "ground_way" in anchor or ws.arrow_only(anchor):
+            return "own"
+        if laid.paths_drawn:
+            record = laid.path_of(rid, direction)
+            if record and record.get("steep") and record.get("dir") in ("up", "down") and record.get("climb"):
+                return "arrow"
+        far = self.far(rid, direction)
+        back = opposite(direction)
+        if not far or far not in self.rooms() or not self.leads_back(far, back, rid) or far not in laid.rooms \
+                or rid not in laid.rooms or laid.frame_of(far) != laid.frame_of(rid) or laid.storey_of(far) != laid.storey_of(rid):
+            return "own"
+        theirs = self.placed_own(far, (back,)).get(back, {})
+        if not theirs or "ground_way" in theirs or ws.arrow_only(theirs):
+            return "own"
+        mine, other = self.drawer_rank(rid, direction, anchor), self.drawer_rank(far, back, theirs)
+        for a, b in zip(mine, other):
+            if a != b:
+                return "draws" if a < b else "arrow"
+        return "draws"
+
+    def placed_ways(self, rid, asked=()):
+        own = self.placed_own(rid, asked)
+        if not own:
+            return own
+        return reads.memo(self._pairs, (rid, tuple(own)), lambda: self._paired(rid, own))
+
+    def _paired(self, rid, own):
+        result = dict(own)
+        for direction in own:
+            if self.one_drawer(rid, direction, own[direction]) == "arrow":
+                arrow = dict(own[direction])
+                arrow["facing_way"] = "arrow"
+                arrow["drawn_here"] = False
+                result[direction] = arrow
+        spiral_ways.lay_ways(self.w, self.laid, rid, result)
+        return result
+
+    def front_of(self, rid):
+        reads.touch(reads.Checked.token(FRONT, rid))
+        own = reads.unread(lambda: self.front.get(rid)) or {}
+        if not own or str(next(iter(own.values())).get("room_name", "")) != self.w.catalogue.name(rid):
+            return {}
+        return own
+
+    def records(self, rid):
+        laid = self.laid
+        front = self.front_of(rid)
+        own = {direction: dict(record) for direction, record in front.items()}
+        exits = self.w.catalogue.exits_of(rid)
+        shown = self.placed_ways(rid)
+        anchors = {}
+        for direction in ("up", "down"):
+            if direction not in exits:
+                continue
+            anchor = way_encode.decode(front[direction], direction) if direction in front else shown.get(direction, {})
+            if not anchor:
+                anchor = self.placed_ways(rid, (direction,)).get(direction, {})
+            if anchor:
+                anchors[direction] = anchor
+        kept = way_encode.kept_of(anchors)
+        for direction, anchor in anchors.items():
+            if direction in front:
+                continue
+            row = way_encode.encode(direction, anchor, kept)
+            row["room_name"] = self.w.catalogue.name(rid)
+            far = self.far(rid, direction)
+            row["far"] = far
+            if shell_ways.into_hand_space(laid, rid, far):
+                row["keep_spot"] = True
+            own[direction] = row
+        return own
+
+
+def ordered(ids):
+    return sorted(ids, key=lambda rid: int(rid) if rid.lstrip("-").isdigit() else math.inf)

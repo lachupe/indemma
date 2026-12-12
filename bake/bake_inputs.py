@@ -8,7 +8,7 @@ gate's kind of a path (BAKE.2). The code keys, knobs and outputs it is built on 
     python3 -m bake.bake_inputs release DIR --out=OUT   release step 9: OUT/manifest.json and the game's files of the release in DIR
 
 INPUTS   the files of the checkout the bake reads (paths under the project, a trailing `/` a folder, a `*` a pattern), each with the
-         stage that first opens it; the map, the Arda folder and the release's scratch files (settle, census, readings' facts, ledges)
+         stage that first opens it; the map, the Arda folder and the release's scratch files (settle, census, readings' facts)
          are named by the bake's arguments (ARGUMENT_INPUTS). Checked against audited release trials (sys.addaudithook on `open` in
          every Python step, the stage read off the stack: 2026-10-29, and 2026-10-30 for BAKE.17 / FEAT.163). Only data/world/world.json
          (store_check's map warning in run.sh) is read under data/ and is no input. A tag says where a file is first opened; where a
@@ -28,7 +28,7 @@ from bake.shared.manifest import PROJECT, OUTPUTS, SCHEMA, code_file_sums, code_
 
 
 # path under the project -> the stage of world_bake.py that first reads it (snapshots.ORDER), or "facts" (terrain_facts.py, step
-# 2 of a release, which world_bake.py reads through --readings), or "godot" (bake_facts.gd, ledge_input.gd).
+# 2 of a release, which world_bake.py reads through --readings), or "godot" (bake_facts.gd).
 INPUTS = {
     "data/world/bake.json": "read",                       # the recipe
     "data/overlays/found.json": "read",                   # the spaces' `bake` section and header, summed by what the bake reads
@@ -110,12 +110,9 @@ INPUTS.update({os.path.relpath(hand_layer_files.path_of(layer), PROJECT).replace
                if layer not in NOT_YET_INPUTS})
 INPUTS["data/overlays/readings_sides.json"] = "read"
 NOT_READ = tuple(os.path.relpath(hand_layer_files.path_of(layer), PROJECT).replace(os.sep, "/") for layer in NOT_YET_INPUTS)
-# world_bake.py's arguments that name an input (a file or a folder), and the stage that first reads it: the map, the Arda folder,
-# the release's scratch files (the readings' facts, the Godot steps' settle and census, the ledges' plan, which stage 2 changes:
-# it counts from fine_field on), and the arguments that may move an INPUTS file elsewhere (their defaults are INPUTS' files).
-ARGUMENT_INPUTS = {"map": "read", "arda": "fit", "readings": "solve", "settle": "read", "census": "write", "edges": "fine_field", "edge_land": "fine_field", "ledges": "fine_field", "ways": "planes", "shell_rooms": "planes",
+ARGUMENT_INPUTS = {"map": "read", "arda": "fit", "readings": "solve", "settle": "read", "census": "write", "edges": "fine_field", "edge_land": "fine_field",
                    "front_stairs": "planes",
-                   "people": "read",       # O1: the people step's record (bake/inputs/folk.py), held before any stage and read by the land's fronts
+                   "people": "read",
                    "recipe": "read", "found": "read", "spaces": "read", "statements": "solve", "facts": "solve", "facts_hand": "solve",
                    "pandora_areas": "solve", "pandora_match": "solve", "relief": "solve",
 }

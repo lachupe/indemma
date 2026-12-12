@@ -170,6 +170,33 @@ def sweep_dead_scratch(prefix, root=None, max_age=86400.0, say=None):
     return removed
 
 
+HANDOVER = 'handover'
+
+
+def handover_root():
+    """Where the Godot hand-over homes live (ADR 0328): <scratch>/handover. A run's own files, never a read or a rewrite of the bake."""
+    return os.path.join(scratch(create=False), HANDOVER)
+
+
+class handover:
+    """The home of one step's Godot hand-over files (ADR 0328): <scratch>/handover/<step>/<pid>/, made at the step's start and removed at its
+    end, read by no other step and never kept."""
+
+    def __init__(self, step):
+        self.path = os.path.join(handover_root(), step, str(os.getpid()))
+
+    def __enter__(self):
+        import shutil
+        shutil.rmtree(self.path, ignore_errors=True)
+        os.makedirs(self.path)
+        return self.path
+
+    def __exit__(self, *exc):
+        import shutil
+        shutil.rmtree(self.path, ignore_errors=True)
+        return False
+
+
 def cache(name='', create=True):
     """Where a tool keeps results it can make again, keyed by its inputs (the bake's Arda, bake/land/arda_cache.py):
     MUME_CACHE, else <storage>/cache, [/<name>]. Deleting it costs time, never a result."""

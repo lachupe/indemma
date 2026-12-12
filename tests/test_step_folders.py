@@ -366,9 +366,7 @@ def python_modules():
     return sorted(found)
 
 
-ALLOWLIST = {
-    "bake/cave_shell/step.py:418": "step 6c falls back to the last release's edges when --edges is absent",
-}
+ALLOWLIST = {}
 
 
 class NoGuessedReleasePaths(unittest.TestCase):
