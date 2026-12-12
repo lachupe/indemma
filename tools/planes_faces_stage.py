@@ -911,14 +911,15 @@ def in_a_process(args, planes_dump, footprints, readings_path):
         env = dict(os.environ)
         if snapshots.ACTIVE is not None:
             env["MUME_BAKE_SNAPSHOT_RUN"] = snapshots.ACTIVE.path
-        command = [sys.executable, os.path.join(store_paths.HERE, "planes_faces_stage.py"), args.out, "--inputs", planes_dump, "--map", args.map,
-                   "--block", "misty" if args.planes_faces == "misty" else "all", "--bake", "--footprints", foot]
+        from bake.shared import step_record
+        command = step_record.command("planes_faces_stage", args.out, "--inputs", planes_dump, "--map", args.map,
+                                      "--block", "misty" if args.planes_faces == "misty" else "all", "--bake", "--footprints", foot)
         command += ["--readings", readings_path] if readings_path else []
         command += ["--statements", args.statements, "--people", args.people, "--front-stairs", args.front_stairs]
         command += tile_keep.planes_flags(args)
         sys.stdout.flush()
         sys.stderr.flush()
-        subprocess.run(command, env=env, check=True)
+        subprocess.run(command, env=env, check=True, cwd=store_paths.ROOT)
     if snapshots.ACTIVE is not None:
         snapshots.ACTIVE.record = snapshots.Run.open(snapshots.ACTIVE.path).record     # the probes the stage's process added
     with open(os.path.join(args.out, "planes_faces.json")) as handle:

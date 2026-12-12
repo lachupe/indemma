@@ -124,8 +124,11 @@ def main(argv=None):
         raise SystemExit("usage: python3 -m bake.shared.step_record ENTRY ARGS...")
     if os.environ.get(SEED) != "0":
         os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, **{SEED: "0"}))
-    begin()
     entry, args = words[0], words[1:]
+    if "." in entry:
+        from bake.shared import code_ran
+        code_ran.run_as_entry(entry)
+    begin()
     if "." in entry:
         sys.argv = [entry] + args
         runpy.run_module(entry, run_name="__main__", alter_sys=True)

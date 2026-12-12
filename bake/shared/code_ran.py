@@ -56,7 +56,16 @@ def path_of(name, root=ROOTS):
 _STACK = []
 _TOOL = []
 _RUNNER = []
+_ENTRY = []
 IMPORTING = "<frozen importlib._bootstrap"
+
+
+def run_as_entry(module):
+    """A runner module this process runs as a step's entry (bake/shared/step_record.py): it is that step's code, its reads and its files
+    the step's own, never the runner's. Before the first runner_files()."""
+    if _RUNNER:
+        raise RuntimeError("code_ran: run_as_entry(%s) after runner_files()" % module)
+    _ENTRY.append(module)
 
 
 def runner_files():
@@ -66,6 +75,8 @@ def runner_files():
         from bake.shared import step_rows
         found = set()
         for name in step_rows.runner(step_rows.read(PROJECT)):
+            if name in _ENTRY:
+                continue
             base = os.path.join(PROJECT, *name.split("."))
             for path in (base + ".py", os.path.join(base, "__init__.py")):
                 if os.path.isfile(path):
