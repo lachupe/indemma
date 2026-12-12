@@ -196,9 +196,10 @@ only rooms your character has entered while connected. A room joins the map when
 until then it is on no map, menu, search or exit line, and nothing names it. A secret door becomes a door once MUME
 shows it open where you stand or you walk through it. In first person you also see up to three rooms ahead along
 open ways; those are never saved. Turning the mode off shows the whole map and forgets nothing. The Discovery tab
-sets whether deathtraps show anyway, what the minimap shows (off, discovered rooms, everything), whether secrets are
-named early, whether exit signs show before you use an exit, and the door names in commands: *Found doors* puts a
-door's name (a secret door's once found) into `$map.door`, the door row and the keys, *Never* puts `exit` and leaves the
+sets whether deadly exits are warned of before you find them, what the minimap shows (off, rooms you have been in, the
+whole map), whether hidden exits and doors show before you find them, whether exit warnings (climb, fall, no riding) show
+before you use an exit, and what door commands use the door's name for: *Doors I have found* puts a door's name (a
+secret door's once found) into `$map.door`, the door row and the keys, *Never, always 'exit'* puts `exit` and leaves the
 name to you. With Discovery mode off the map's name is used, secret doors too. Entering a new Zone shows a notice; a click on it
 opens the Zone card.
 

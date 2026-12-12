@@ -1,17 +1,12 @@
 class_name DiscoverySection
 extends VBoxContainer
 
-# The create-profile dialog's Discovery section (FEAT.9; the user, 2026-10-17): the same choices as the Settings
-# window's Discovery tab -- Discovery mode, the master switch, and under it the options that depend on it
-# (DiscoveryOptions), greyed while it is off. Holds values only; the profile screen reads them on Create.
-
 var mode := CheckBox.new()
 var deathtraps := CheckBox.new()
 var minimap := OptionButton.new()
 var secrets_early := CheckBox.new()
 var signs_early := CheckBox.new()
 var door_names := OptionButton.new()
-## A choice row's picker: as wide as its longest choice needs at the small size, no wider (the column is narrow).
 const PICKER_WIDTH: float = 124.0
 
 var _minimap_label: Label
@@ -39,12 +34,9 @@ func _init() -> void:
 	mode.toggled.connect(func(_on: bool) -> void: update_greying())
 	set_values(false, DiscoveryOptions.DEFAULTS)
 
-## A row of `words` and a drop-down `picker` of `choices` put under `under`; its label, greyed with the rest.
 func choice_row(under: VBoxContainer, words: String, picker: OptionButton, choices: PackedStringArray) -> Label:
 	var row := HBoxContainer.new()
 	var label: Label = HudStyle.label(words, HudStyle.SMALL_SIZE, &"text")
-	# The section stands in the narrow column beside the creation form's stage (FIX.857 point 4): the words take what the
-	# picker leaves and wrap there, the picker at the row's end, the choice rows' pickers in one line.
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	row.add_child(label)
@@ -60,10 +52,11 @@ func choice_row(under: VBoxContainer, words: String, picker: OptionButton, choic
 
 func setup(box: CheckBox, words: String) -> void:
 	box.text = words
+	box.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	HudStyle.keep_keys_away(box)
 
-## Shows Discovery mode `on` and the options `values` (DiscoveryOptions.of()).
 func set_values(on: bool, values: Dictionary) -> void:
 	var full: Dictionary = DiscoveryOptions.merged(DiscoveryOptions.DEFAULTS, values)
 	mode.set_pressed_no_signal(on)
@@ -74,21 +67,18 @@ func set_values(on: bool, values: Dictionary) -> void:
 	door_names.select(maxi(DiscoveryOptions.DOOR_NAMES_MODES.find(str(full[DiscoveryOptions.DOOR_NAMES])), 0))
 	update_greying()
 
-## Shows `profile`'s Discovery mode and options.
 func show_profile(profile: Dictionary) -> void:
 	set_values(DiscoveryOptions.enabled_in(profile), DiscoveryOptions.of(profile))
 
 func enabled() -> bool:
 	return mode.button_pressed
 
-## The options as chosen, every one there.
 func values() -> Dictionary:
 	return {DiscoveryOptions.DEATHTRAPS: deathtraps.button_pressed,
 		DiscoveryOptions.MINIMAP: DiscoveryOptions.MINIMAP_MODES[clampi(minimap.selected, 0, DiscoveryOptions.MINIMAP_MODES.size() - 1)],
 		DiscoveryOptions.SECRETS_EARLY: secrets_early.button_pressed, DiscoveryOptions.SIGNS_EARLY: signs_early.button_pressed,
 		DiscoveryOptions.DOOR_NAMES: DiscoveryOptions.DOOR_NAMES_MODES[clampi(door_names.selected, 0, DiscoveryOptions.DOOR_NAMES_MODES.size() - 1)]}
 
-## The dependent options greyed while Discovery mode is off.
 func update_greying() -> void:
 	var off: bool = not mode.button_pressed
 	for control: BaseButton in [deathtraps, minimap, secrets_early, signs_early, door_names]:

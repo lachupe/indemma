@@ -468,10 +468,6 @@ func run() -> void:
 	print("PASS: the figure walks each step and ends with its back to where it came from, and the first-person view looks, walks and gives the map back")
 	end_test(0)
 
-## The mouse turning the camera in third person (FEAT.307): on as shipped (the user, 2026-12-05); unticked, the pointer
-## stays free; ticked, third person holds it,
-## a mouse move with no button turns the camera, Escape frees and takes it back as in first person, the large map takes it
-## and gives it back, and no other view or a setting off holds it.
 func third_person_mouse() -> void:
 	var controller: CameraController = app.camera_controller
 	controller.load_settings({})
@@ -482,8 +478,6 @@ func third_person_mouse() -> void:
 	controller.set_third_mouse_look(false)
 	controller.load_settings(controller.saved_settings())
 	check(not controller.third_mouse_look, "a player's own unticking is kept across a save")
-	controller.set_third_mouse_look(true)
-	controller.set_third_mouse_look(false)
 	controller.third_person()
 	await settle(2)
 	check(not app.camera_controller.look.looking, "unticked, third person leaves the pointer free")

@@ -79,7 +79,6 @@ func explorer_checks() -> void:
 	var discovery: DiscoveryController = app.discovery
 	var registry: MenuRegistry = app.hud.menu.registry
 	var minimap: Minimap = app.hud.minimap
-	# No profile: nothing to keep the choice in.
 	discovery.set_option(DiscoveryOptions.SIGNS_EARLY, true)
 	check(not bool(discovery.options()[DiscoveryOptions.SIGNS_EARLY]), "with no profile played nothing is kept")
 	var store: ProfileStore = app.profiles
@@ -87,7 +86,6 @@ func explorer_checks() -> void:
 	check(not made.is_empty(), "a profile is made: %s" % store.error)
 	app.profiles_controller.apply_profile(made)
 	await settle(2)
-	# The tab and its rows.
 	check(SettingsWindow.DISCOVERY in SettingsWindow.TABS, "Settings has a Discovery tab")
 	var tab: String = SettingsWindow.PATH + "/" + SettingsWindow.DISCOVERY
 	var labels: Array[String] = []
@@ -103,7 +101,6 @@ func explorer_checks() -> void:
 	check(minimap_choices == Array(DiscoveryOptions.MINIMAP_NAMES), "the minimap's three choices: %s" % [minimap_choices])
 	check(registry_entry(&"DiscoveryPolicy.of(map)") != null and registry_entry(&"map.found_doors") == null,
 		"the minimap's Map menu keeps Discovery mode, and the hidden doors' switch has moved here")
-	# The mode off: the options greyed, and the whole map shown.
 	check(not discovery.discovery_enabled() and not registry_entry(&"discovery.deathtraps").is_enabled()
 		and not registry_entry(&"discovery.minimap.off").is_enabled() and not registry_entry(&"discovery.signs_early").is_enabled(),
 		"with Discovery mode off its options are greyed")
@@ -121,14 +118,12 @@ func explorer_checks() -> void:
 		return
 	check(not master.disabled and not master.button_pressed and deathtraps.disabled and deathtraps.button_pressed and picker.disabled,
 		"the master switch is live and off, the options under it greyed, with their values shown")
-	# FEAT.432: the master switch says what it does; a greyed option says why.
 	var master_note: Label = window.row_notes.get(&"discovery.mode")
 	var deathtraps_note: Label = window.row_notes.get(&"discovery.deathtraps")
 	check(master_note != null and master_note.visible and master_note.text.begins_with("Hides every place"),
 		"the master switch says what it does under its row")
 	check(deathtraps_note != null and deathtraps_note.visible and deathtraps_note.text == "Needs Discovery mode on.",
 		"a greyed option says why under its row")
-	# The mode on from the tab.
 	master.toggled.emit(true)
 	await settle(1)
 	check(discovery.discovery_enabled() and not deathtraps.disabled and not picker.disabled
@@ -151,7 +146,6 @@ func explorer_checks() -> void:
 	await settle(1)
 	check(discovery.exit_signs_early() and discovery.secrets_early() and not discovery.found_doors_only() and signs.button_pressed,
 		"the signs and the secrets before learning, asked for")
-	# What the map's death posts and road signs read (FEAT.11): the policy given the profile's options.
 	var policy := DiscoveryPolicy.new()
 	discovery.apply_sign_options(policy)
 	check(policy.signs_early and policy.deathtraps_anyway, "the map's policy is given the signs before learning and the deathtraps (FEAT.11)")
@@ -164,9 +158,7 @@ func explorer_checks() -> void:
 	var kept: Dictionary = store.load_profile(str(made["slug"]))
 	check(DiscoveryOptions.enabled_in(kept) and DiscoveryOptions.of(kept) == {"deathtraps": true, "minimap": "everything", "secrets_early": true, "signs_early": true,
 			"portal_signs": false, "door_names": "never"}, "each choice is kept in the profile: %s" % [kept.get("prefs", {})])
-	# Off again: the minimap back as the whole map's, the choices kept.
 	check(registry.run(&"DiscoveryPolicy.of(map)") and not discovery.discovery_enabled(), "Map > Discovery mode switches the same mode")
-	# The window reads its values twice a second; at once here.
 	window.refresh()
 	await settle(1)
 	check(minimap.visible and minimap.show_all and deathtraps.disabled and DiscoveryOptions.of(app.profile)["minimap"] == "everything",

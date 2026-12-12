@@ -26,10 +26,6 @@ func _init() -> void:
 	_filter.item_selected.connect(func(_index: int) -> void: _fill())
 	_filter.visible = Catalogue.CLASS_FILTERS
 	header.add_child(_filter)
-	var clear := Button.new()
-	clear.text = "Use silhouette"
-	clear.pressed.connect(func() -> void: choose(""))
-	header.add_child(clear)
 	add_child(header)
 	_empty.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_empty.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
@@ -54,7 +50,7 @@ func configure(profile: Dictionary, keep: String = "", body_of: String = "") -> 
 		_profile.erase("class")
 	selected_id = keep
 	var kept: Dictionary = catalogue.entry(keep)
-	if not keep.is_empty() and (kept.is_empty() or not catalogue.compatible(kept, profile)):
+	if kept.is_empty() or not catalogue.compatible(kept, profile):
 		selected_id = ""
 	_classes = [""]
 	_filter.clear()
@@ -66,11 +62,14 @@ func configure(profile: Dictionary, keep: String = "", body_of: String = "") -> 
 			_filter.add_item(klass.replace("-", " ").capitalize())
 	_filter.select(0)
 	_fill()
-	if selected_id.is_empty() and not body_of.is_empty():
-		for index: int in _buttons.size():
-			if str(catalogue.entry(str(_buttons[index].get_meta("avatar_id"))).get("body", "")) == body_of:
-				_position = index
-		update_browser()
+	if selected_id.is_empty() and not _buttons.is_empty():
+		var index: int = 0
+		for at: int in _buttons.size():
+			if not body_of.is_empty() and str(catalogue.entry(str(_buttons[at].get_meta("avatar_id"))).get("body", "")) == body_of:
+				index = at
+				break
+		selected_id = str(_buttons[index].get_meta("avatar_id"))
+		show_selected()
 
 func card_ids() -> Array[String]:
 	var ids: Array[String] = []

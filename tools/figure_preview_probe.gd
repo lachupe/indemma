@@ -3,6 +3,7 @@ extends SceneTree
 const Screen = preload("res://src/runtime/hud/profile_screen.gd")
 const Store = preload("res://src/runtime/profile/profile_store.gd")
 const Races = preload("res://src/runtime/profile/profile_races.gd")
+const Avatars = preload("res://src/runtime/profile/avatar_catalogue.gd")
 const World = preload("res://tools/lib/headless_world.gd")
 
 const SETTLE_FRAMES: int = 40
@@ -46,11 +47,14 @@ func run() -> void:
 	warm.read_kinds()
 	if warm.record_all:
 		root.add_child(warm)
+	var avatars := Avatars.new()
+	var shown: Array[Dictionary] = []
+	for item: Dictionary in avatars.entries:
+		if not str(item.get("body", "")).is_empty() and not shown.any(func(seen: Dictionary) -> bool: return seen["body"] == item["body"]):
+			shown.append(item)
 	var bodies: Array[String] = []
-	for entry: Dictionary in races.races:
-		for body: String in races.bodies(str(entry.get("id", ""))):
-			if not bodies.has(body):
-				bodies.append(body)
+	for item: Dictionary in shown:
+		bodies.append(str(item["body"]))
 	if limit > 0:
 		bodies = bodies.slice(0, limit)
 	say("figure_preview_probe: %d bodies, renderer %s, preview msaa %d, prewarm %s, held kinds %d" % [bodies.size(),
@@ -70,8 +74,8 @@ func run() -> void:
 			twin.queue_free()
 			await settle()
 		var before: int = ShaderWarmup.pipelines_all()
-		screen.bodies = PackedStringArray([body])
-		screen.body_index = 0
+		var item: Dictionary = shown[bodies.find(body)]
+		screen.avatar_picker.configure({"race": str(item.get("race", "")), "sex": str(item.get("sex", ""))}, str(item["id"]))
 		var started: int = Time.get_ticks_usec()
 		screen.update_preview()
 		var call_ms: float = (Time.get_ticks_usec() - started) / 1000.0

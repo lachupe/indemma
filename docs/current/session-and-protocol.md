@@ -519,8 +519,8 @@ row holds, never sent, at most three, 60 s, never against players. Keys `smart.*
 **The door's word** (FEAT.369, [ADR 0162](../adr/0162-read-only-game-data-gmcp-and-map-roots-door-word-by-discovery.md)).
 One rule, `MapDoorWord`, gives the word the client puts for a door of the body's room: Discovery off, the map's name,
 secret doors included; Discovery on with Settings › Discovery › "Door commands use the door's name for" on *Doors I have found*, the
-map's name of a door that is not hidden and of a secret door once found (a secret not found is no door); on *Never:
-exit (no hints)*, `exit` always. A way with no door, or a door the map names none, is `exit`. A name the player typed
+map's name of a door that is not hidden and of a secret door once found (a secret not found is no door); on *Never,
+always 'exit'*, `exit` always. A way with no door, or a door the map names none, is `exit`. A name the player typed
 this session (`DoorState.note_typed()`) or MUME printed (`MMapper.Room.Door` `name`) wins over the map's
 (`SessionController.door_word()`). It replaces the earlier rule (the July 2006 news read as "never the map's name for a
 hidden door"): the user, 2026-11-27, chose a setting instead. `$map.door.<dir>`, the door row, the order row,

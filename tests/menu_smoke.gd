@@ -14,7 +14,8 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/menu_smoke.gd
 
 ## The player's tree, as MenuRegistry.tree() gives it.
-const PLAYER_TREE: PackedStringArray = [
+const DISCOVERY: String = "Settings › Discovery › "
+static var player_tree: PackedStringArray = [
 	"Game › Settings…",
 	"Game › Keys and mouse…",
 	# FEAT.462: the collector's mode, one of three, and its switches, for every player (was Developer › Collect descriptions).
@@ -49,6 +50,7 @@ const PLAYER_TREE: PackedStringArray = [
 	"Settings › Interface › Room description",
 	"Settings › Interface › Large map",
 	"Settings › Interface › Large transcript",
+	"Settings › Interface › Transcript mode",
 	"Settings › Interface › Full screen",
 	"Settings › Interface › Key hints › Hold Alt for 1 s",
 	"Settings › Interface › Key hints › Hold Alt for 3 s",
@@ -102,16 +104,16 @@ const PLAYER_TREE: PackedStringArray = [
 	"Settings › Interface › Labels in third person: Walking letters at the exits › Small",
 	"Settings › Interface › Labels in third person: Walking letters at the exits › Normal",
 	"Settings › Interface › Labels in third person: Walking letters at the exits › Large",
-	"Settings › Discovery › Discovery mode",
-	"Settings › Discovery › Show deathtraps anyway",
-	"Settings › Discovery › Minimap › Off",
-	"Settings › Discovery › Minimap › Discovered rooms",
-	"Settings › Discovery › Minimap › Everything",
-	"Settings › Discovery › Secrets in room info early",
-	"Settings › Discovery › Door names in commands › Found doors (hints)",
-	"Settings › Discovery › Door names in commands › Never: exit (no hints)",
-	"Settings › Discovery › Exit signs before learning",
-	"Settings › Discovery › Signs at rooms no portal reaches",
+	DISCOVERY + "Discovery mode",
+	DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.DEATHTRAPS],
+	DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.MINIMAP] + " › " + DiscoveryOptions.MINIMAP_NAMES[0],
+	DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.MINIMAP] + " › " + DiscoveryOptions.MINIMAP_NAMES[1],
+	DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.MINIMAP] + " › " + DiscoveryOptions.MINIMAP_NAMES[2],
+	DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.SECRETS_EARLY],
+	DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.DOOR_NAMES] + " › " + DiscoveryOptions.DOOR_NAMES_NAMES[0],
+	DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.DOOR_NAMES] + " › " + DiscoveryOptions.DOOR_NAMES_NAMES[1],
+	DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.SIGNS_EARLY],
+	DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.PORTAL_SIGNS],
 	"Settings › Log and Transcript › Room descriptions in the transcript",
 	"Settings › Log and Transcript › Automatic commands in the Log",
 	"Settings › Comfort › Lightning flashes › Flashes",
@@ -270,7 +272,7 @@ const BAR_TREE: PackedStringArray = [
 
 ## Where an entry of the bar before FEAT.59 is now: the first rule whose old prefix the line begins with, the rest of
 ## the line kept.
-const MOVES: Array = [
+static var moves: Array = [
 	# FEAT.436: the Game menu's Quit is Exit client.
 	["Game › Quit", "Game › Exit client"],
 	["Game › Play online", "HUD › Play online"],
@@ -308,13 +310,13 @@ const MOVES: Array = [
 	# FEAT.386 (ADR 0165): off the menu, a command (and the --map= launch argument).
 	["Map › Load map XML…", "#loadmap"],
 	# FEAT.9: the hidden doors' switch, inverted, is Discovery's option now.
-	["Map › In Discovery mode: hidden doors only once found", "Settings › Discovery › Secrets in room info early"],
+	["Map › In Discovery mode: hidden doors only once found", DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.SECRETS_EARLY]],
 	["Map › ", "Minimap › Map › "],
 	["Help › Keys and mouse…", "Game › Keys and mouse…"],
 ]
 
 static func moved(line: String) -> String:
-	for rule: Array in MOVES:
+	for rule: Array in moves:
 		if line.begins_with(str(rule[0])):
 			return str(rule[1]) + line.substr(str(rule[0]).length())
 	return line
@@ -446,10 +448,10 @@ func run() -> void:
 
 func tree_checks(registry: MenuRegistry) -> void:
 	var player: PackedStringArray = registry.tree(false)
-	check(player == PLAYER_TREE, "the player's entries are what the document lists, in its order: %s" % [player])
+	check(player == player_tree, "the player's entries are what the document lists, in its order: %s" % [player])
 	for line: String in player:
-		check(line in PLAYER_TREE, "not in the document: %s" % line)
-	for line: String in PLAYER_TREE:
+		check(line in player_tree, "not in the document: %s" % line)
+	for line: String in player_tree:
 		check(line in player, "missing: %s" % line)
 	var all: PackedStringArray = registry.tree()
 	var developer: PackedStringArray = all.slice(player.size())

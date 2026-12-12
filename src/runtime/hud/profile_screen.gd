@@ -222,7 +222,9 @@ func build_creation() -> void:
 	avatar_picker.selected.connect(func(_id: String) -> void: show_body())
 	stage.add_child(avatar_picker)
 	options.add_child(discovery)
-	options.add_child(HudStyle.text("Aliases and bindings", HudStyle.SMALL_SIZE, &"title"))
+	var start_heading: Control = HudStyle.text("Aliases and bindings", HudStyle.SMALL_SIZE, &"title")
+	options.add_child(start_heading)
+	_start_controls.append(start_heading)
 	var grid := GridContainer.new()
 	build_fields(grid)
 	options.add_child(grid)
@@ -632,7 +634,7 @@ func identity_words() -> String:
 	return " · ".join(PackedStringArray([race_words, sex.get_item_text(maxi(sex.selected, 0)), side_words]))
 
 func refresh_avatars() -> void:
-	avatar_picker.configure(values(), avatar_picker.selected_id, avatar_picker.body())
+	avatar_picker.configure(values(), avatar_picker.selected_id)
 	show_body()
 
 func ask_delete() -> void:

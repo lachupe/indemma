@@ -438,13 +438,14 @@ a page with its own lines too shows the picture left and the lines right in the 
   `view.new_character`); a new profile is made without one, so a new character starts there; the views page writes it.
 
 `ProfileScreen` makes or edits a profile: its name, which is the character's name in MUME and the only one it has (fixed once made), sex, side, race and subrace
-(`data/races.json`), class, body, and the Discovery section. The body stands on a 320x440 stage left of the fields
+(`data/races.json`), class, the HUD portrait with the body drawn from it, and the Discovery section. The body stands on a 320x440 stage left of the fields
 (160x220 where the room is narrow): a drag turns it, a row of buttons shows it standing, walking, sitting, resting, on
-guard, striking and casting, and left alone for 20 s it steps through those poses by itself every 6 s; a new profile may copy groups
-from My profile or another profile. Editing an existing profile shows its race, sex and side as fixed words, not
+guard, striking and casting, and left alone for 20 s it steps through those poses by itself every 6 s; a new profile
+imports its aliases and bindings from the built-in templates or another profile. Editing an existing profile shows its race, sex and side as fixed words, not
 pickers; the store's edit (`ProfileStore.EDITABLE_FIELDS`) never changes them (the user, 2026-12-01). The form puts
-identity and the body first, then Appearance (the HUD portrait, Use silhouette beside it), then Discovery and what a new
-profile copies; Back/Cancel and Save stay in the foot under the scroll. The list keeps a list's width, the form a
+identity and the body first, then Appearance (the HUD portrait: its arrows or a click choose it, and the body is the
+portrait's own, from `assets/ui/avatars/index.json`, the one owner of which bodies a race and sex may wear), then
+Discovery and what a new profile imports; Back/Cancel and Save stay in the foot under the scroll. The list keeps a list's width, the form a
 workspace's (`fit_room()`). Deleting ("Move aside…") moves the folder to `.deleted/`.
 
 ## Room card, thing card and examine dialog

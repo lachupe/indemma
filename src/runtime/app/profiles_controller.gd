@@ -6,6 +6,7 @@ const ProfileRacesScript = preload("res://src/runtime/profile/profile_races.gd")
 const ProfileKnowledgeScript = preload("res://src/runtime/profile/profile_knowledge.gd")
 const ProfileXpFloorsScript = preload("res://src/runtime/profile/profile_xp_floors.gd")
 const ProfileScreenScript = preload("res://src/runtime/hud/profile_screen.gd")
+const AvatarCatalogueScript = preload("res://src/runtime/profile/avatar_catalogue.gd")
 
 var ports: Contexts
 var start_controller: StartController
@@ -19,6 +20,7 @@ var commands: CommandRunner
 var loading_panel: LoadingPanel
 var settings: Settings
 var xp_floors: ProfileXpFloorsScript
+var avatars := AvatarCatalogueScript.new()
 
 func _init(explorer_ports: Contexts) -> void:
 	ports = explorer_ports
@@ -173,12 +175,13 @@ func take_mume_facts(profile: Dictionary, facts: Dictionary) -> bool:
 			taken[key] = str(facts[key])
 	if taken.is_empty():
 		return false
-	var table: ProfileRacesScript = ports.session.race_table()
-	var race_id: String = str(taken.get("race", profile.get("race", "")))
-	if taken.has("sex") or not str(profile.get("model", "")) in table.bodies(race_id):
-		var fitting: PackedStringArray = table.bodies(race_id, str(taken.get("class", profile.get("class", ""))), str(taken.get("sex", profile.get("sex", ""))))
-		taken["model"] = fitting[0] if not fitting.is_empty() else ""
-		taken["avatar_id"] = ""
+	var merged: Dictionary = profile.merged(taken, true)
+	var body: String = avatars.body_for(merged)
+	if body != str(profile.get("model", "")):
+		taken["model"] = body
+	var portrait: String = avatars.avatar_for(merged)
+	if portrait != str(profile.get("avatar_id", "")):
+		taken["avatar_id"] = portrait
 	ports.session.profiles().set_fields_now(profile, taken)
 	return true
 
@@ -194,8 +197,8 @@ func profile_of_character(character: String, race_word: String, subrace_word: St
 	fields["name"] = character
 	if not fields.has("sex"):
 		fields["sex"] = NEW_SEX
-	var fitting: PackedStringArray = ports.session.race_table().bodies(str(fields["race"]), class_id, str(fields["sex"]))
-	fields["model"] = fitting[0] if not fitting.is_empty() else ""
+	fields["model"] = avatars.body_for(fields)
+	fields["avatar_id"] = avatars.avatar_for(fields)
 	var made: Dictionary = store.create(fields)
 	if made.is_empty():
 		return {}
@@ -309,10 +312,7 @@ func apply_appearance(rebody: bool = true) -> void:
 	if not rebody:
 		return
 	var height: float = ports.session.race_table().height(race_id)
-	var model: String = str(ports.session.profile().get("model", ""))
-	if model.is_empty() or not ResourceLoader.exists(model):
-		var bodies: PackedStringArray = ports.session.race_table().bodies(race_id, str(ports.session.profile().get("class", "")), str(ports.session.profile().get("sex", "")))
-		model = bodies[0] if not bodies.is_empty() else ""
+	var model: String = avatars.body_for(ports.session.profile())
 	if not model.is_empty():
 		ports.body.actor.rebody({"model": model, "height": height, "tint": PLAYER_RING}, "")
 		ports.body.ghost.rebody({"model": model, "height": height, "tint": GHOST_RING}, "")

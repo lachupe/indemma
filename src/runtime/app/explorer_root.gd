@@ -102,7 +102,7 @@ static func register_settings(explorer: MapExplorer) -> void:
 	store.section(&"collect", Settings.USER, func() -> Dictionary: return {"collect": explorer.collector.settings()},
 		func(kept: Dictionary) -> void: explorer.collector.restore(kept.get("collect", {}) if explorer.persist_settings else false))
 	store.section(&"camera", Settings.USER, func() -> Dictionary: return explorer.camera_controller.saved_settings(),
-		func(kept: Dictionary) -> void: explorer.camera_controller.load_settings(kept))
+		func(kept: Dictionary) -> void: explorer.camera_controller.load_settings(kept), PackedStringArray(["third_mouse_look"]))
 	store.section(&"keys", Settings.USER, func() -> Dictionary: return explorer.main_menu.key_settings(),
 		func(_kept: Dictionary) -> void: explorer.main_menu.load_key_layers())
 	# Game > Developer menu, as it was left, or on where the machine says so (FEAT.77).

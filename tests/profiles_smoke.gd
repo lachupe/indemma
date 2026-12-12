@@ -28,6 +28,7 @@ const Store = preload("res://src/runtime/profile/profile_store.gd")
 const Knowledge = preload("res://src/runtime/profile/profile_knowledge.gd")
 const Races = preload("res://src/runtime/profile/profile_races.gd")
 const Screen = preload("res://src/runtime/hud/profile_screen.gd")
+const Avatars = preload("res://src/runtime/profile/avatar_catalogue.gd")
 
 const POSES: Array[String] = ["idle", "walk", "run", "sit", "sleep", "combat", "cast", "die"]
 
@@ -74,7 +75,7 @@ func run() -> void:
 	store_checks()
 	await knowledge_checks()
 	races_checks()
-	await arm_checks(Races.new())
+	await arm_checks()
 	var map_path: String = MapSource.require()
 	if map_path.is_empty():
 		finish()
@@ -233,31 +234,8 @@ func races_checks() -> void:
 	check(races.error.is_empty(), "the race table loads: " + races.error)
 	check(races.races_of("free").size() == 5 and races.races_of("shadow").size() == 3, "five races of the Free Peoples and three of the Shadow")
 	for entry: Dictionary in races.races:
-		var id: String = str(entry.get("id", ""))
-		check(races.bodies(id).size() == (entry.get("bodies", []) as Array).size() + (entry.get("female_bodies", []) as Array).size(),
-			"every body listed for %s is installed" % id)
-	# Since 2026-10-09 every race's bodies are its own Meshy warrior, a man and a woman (TODO A.18, assets/creatures/meshy/
-	# players), and the Quaternius townsfolk; no Meshy body is offered to a player any more.
-	for id: String in ["man", "elf", "half-elf", "hobbit", "dwarf", "orc", "troll", "numenorean"]:
-		for job: String in ["", "warrior", "mage", "healer", "scout", "ranger"]:
-			for path: String in races.bodies(id, job):
-				check(ResourceLoader.exists(path), "%s %s is offered an installed body: %s" % [id, job, path])
-		check(Array(races.bodies(id, "", "male")).any(func(path: String) -> bool: return "/players/" in path and "_Male_" in path),
-			"%s has its own man's body" % id)
-		check(Array(races.bodies(id, "", "female")).any(func(path: String) -> bool: return "/players/" in path and "_Female_" in path),
-			"%s has its own woman's body" % id)
-	# Each class its own type first (TODO A.14, 2026-10-09): a mage or healer the caster, a scout or ranger the scout, a
-	# warrior the warrior; trolls have no casters or scouts.
-	for id: String in ["man", "elf", "half-elf", "hobbit", "dwarf", "orc", "numenorean"]:
-		for pair: Array in [["mage", "_Caster_"], ["healer", "_Caster_"], ["scout", "_Scout_"], ["ranger", "_Scout_"], ["warrior", "_Warrior_"]]:
-			for sex: String in ["male", "female"]:
-				var first: String = races.bodies(id, str(pair[0]), sex)[0]
-				check(str(pair[1]) in first, "a %s %s %s is offered the %s body first: %s" % [sex, id, pair[0], pair[1], first])
-	# A parked body (FEAT.110: replaced by a new one, its files kept for other uses) is never offered to a player.
-	for entry: Dictionary in races.races:
-		var offered: PackedStringArray = races.bodies(str(entry.get("id", "")))
-		for parked: Variant in entry.get("parked_bodies", []):
-			check(not races.body_path(str(parked)) in offered, "%s's parked %s is not offered" % [entry.get("id", ""), str(parked).get_file()])
+		check(not entry.has("bodies") and not entry.has("female_bodies"),
+			"%s lists no player bodies: the portraits (assets/ui/avatars/index.json) are their one owner" % entry.get("id", ""))
 	check(is_equal_approx(races.height("troll"), 2.30) and is_equal_approx(races.height("hobbit"), 1.10), "races stand at their heights")
 	check(races.race_for_mume("Cave Troll") == "troll" and races.race_for_mume("Black Numenorean") == "numenorean",
 		"MUME's words name the races")
@@ -268,60 +246,52 @@ func races_checks() -> void:
 	default_body_checks()
 	parked_use_checks(races)
 
-## A retargeted body keeps its arms (FEAT.110 review, 2026-10-25, the user: "somehow all tripo models have very short
-## hands"): the retarget hands over rotations only, so in the idle each player body's shoulder-to-wrist length is its
-## rest length, within ARM_KEPT -- one body of each rig: Tripo's Unreal-named, Tripo's Mixamo-named, Meshy's, the
-## Modular people's. The short arms were the models' own: the T-pose pictures they were made from had them shortened to
-## fit a tall canvas (tools/player_bodies.py proportions). A body whose shoulder-to-wrist length at rest is under
-## ARM_SHORT of its head joint's height over its ankle (a real adult's about 0.37; the Meshy bodies 0.30 to 0.41, the
-## first Tripo ones 0.24 to 0.29) is named, a warning, not a failure: it waits for a new model.
 const ARM_KEPT: float = 0.03
 const ARM_SHORT: float = 0.30
 const ARM_RIGS: Array[String] = ["upperarm_twist_01_l", "mixamorig_LeftForeArm", "LeftForeArm", "Index1.L"]
 
-func arm_checks(races: Races) -> void:
+func arm_checks() -> void:
 	var tried: Dictionary = {}
-	var seen: Dictionary = {}
 	var short: PackedStringArray = []
-	for entry: Dictionary in races.races:
-		for path: String in races.bodies(str(entry.get("id", ""))):
-			if seen.has(path):
-				continue
-			seen[path] = true
-			var body := RetargetedBody.new()
-			root.add_child(body)
-			if not body.build(path):
-				body.queue_free()
-				continue
-			var skeleton: Skeleton3D = body.target_skeleton
-			var rig: String = ""
-			var raw: Node3D = (load(path) as PackedScene).instantiate()
-			var raw_skeleton: Skeleton3D = RetargetedBody.first_skeleton(raw)
-			for name: String in ARM_RIGS:
-				if raw_skeleton != null and raw_skeleton.find_bone(name) >= 0:
-					rig = name
-					break
-			raw.free()
-			var bones: Array[int] = [skeleton.find_bone("LeftUpperArm"), skeleton.find_bone("LeftLowerArm"), skeleton.find_bone("LeftHand")]
-			var head: int = skeleton.find_bone("Head")
-			var foot: int = skeleton.find_bone("LeftFoot")
-			if bones.has(-1) or head < 0 or foot < 0:
-				body.queue_free()
-				continue
-			var rest: float = arm_length(skeleton, bones, true)
-			var tall: float = skeleton.get_bone_global_rest(head).origin.y - skeleton.get_bone_global_rest(foot).origin.y
-			if tall > 0.0 and rest / tall < ARM_SHORT:
-				short.append("%s %.2f" % [path.get_file().get_basename(), rest / tall])
-			if not rig.is_empty() and not tried.has(rig):
-				tried[rig] = true
-				body.play("Idle")
-				for frame: int in range(8):
-					await process_frame
-				var posed: float = arm_length(skeleton, bones, false)
-				check(absf(posed / rest - 1.0) < ARM_KEPT, "%s (%s rig) keeps its arm length in the idle: %.3f of its rest"
-					% [path.get_file(), rig, posed / rest])
+	var unknown: PackedStringArray = []
+	for path: String in Avatars.new().bodies():
+		var body := RetargetedBody.new()
+		root.add_child(body)
+		if not body.build(path):
 			body.queue_free()
-	check(tried.size() >= 3, "the arm length is checked on each rig the player bodies have: %s" % [tried.keys()])
+			continue
+		var skeleton: Skeleton3D = body.target_skeleton
+		var rig: String = ""
+		var raw: Node3D = (load(path) as PackedScene).instantiate()
+		var raw_skeleton: Skeleton3D = RetargetedBody.first_skeleton(raw)
+		for name: String in ARM_RIGS:
+			if raw_skeleton != null and raw_skeleton.find_bone(name) >= 0:
+				rig = name
+				break
+		raw.free()
+		if rig.is_empty():
+			unknown.append(path.get_file())
+		var bones: Array[int] = [skeleton.find_bone("LeftUpperArm"), skeleton.find_bone("LeftLowerArm"), skeleton.find_bone("LeftHand")]
+		var head: int = skeleton.find_bone("Head")
+		var foot: int = skeleton.find_bone("LeftFoot")
+		if bones.has(-1) or head < 0 or foot < 0:
+			body.queue_free()
+			continue
+		var rest: float = arm_length(skeleton, bones, true)
+		var tall: float = skeleton.get_bone_global_rest(head).origin.y - skeleton.get_bone_global_rest(foot).origin.y
+		if tall > 0.0 and rest / tall < ARM_SHORT:
+			short.append("%s %.2f" % [path.get_file().get_basename(), rest / tall])
+		if not rig.is_empty() and not tried.has(rig):
+			tried[rig] = true
+			body.play("Idle")
+			for frame: int in range(8):
+				await process_frame
+			var posed: float = arm_length(skeleton, bones, false)
+			check(absf(posed / rest - 1.0) < ARM_KEPT, "%s (%s rig) keeps its arm length in the idle: %.3f of its rest"
+				% [path.get_file(), rig, posed / rest])
+		body.queue_free()
+	check(not tried.is_empty() and unknown.is_empty(), "the arm length is checked on each rig the player bodies have (%s), and every player body has one of them: %s"
+		% [tried.keys(), unknown])
 	if not short.is_empty():
 		print("WARN: player bodies whose arms are short of %.2f of the head's height in their own rest (new models wanted): %s"
 			% [ARM_SHORT, ", ".join(short)])
@@ -332,10 +302,6 @@ static func arm_length(skeleton: Skeleton3D, bones: Array[int], at_rest: bool) -
 		points.append(skeleton.get_bone_global_rest(bone).origin if at_rest else skeleton.get_bone_global_pose(bone).origin)
 	return points[0].distance_to(points[1]) + points[1].distance_to(points[2])
 
-## The parked bodies are reused (FEAT.110, 2026-10-25, the user: "make sure old bodies are still in the pool and reused"):
-## each is a named NPC's -- a hand's model in mobs.json, a notable's, or a zone's -- or listed in races.json's
-## 'parked_unused' with its reason, never both; none is one of the townsfolk. Since 2026-10-27 (the user: "use all of the
-## old parked bodies") they also go to common, unnamed mobs of their race and sex, so the old named-NPC-only rule is gone.
 func parked_use_checks(races: Races) -> void:
 	var table: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(Races.TABLE_PATH))
 	var unused: Dictionary = table.get("parked_unused", {})
@@ -353,7 +319,7 @@ func parked_use_checks(races: Races) -> void:
 	var parked: Dictionary = {}
 	for entry: Dictionary in races.races:
 		for relative: Variant in entry.get("parked_bodies", []):
-			parked[races.body_path(str(relative))] = true
+			parked[str(relative)] = true
 	for path: String in parked:
 		var used: bool = pinned.has(path) or ('"%s"' % path) in zones
 		var reason: String = str(unused.get(path, ""))
@@ -363,39 +329,16 @@ func parked_use_checks(races: Races) -> void:
 	for path: Variant in unused:
 		check(parked.has(str(path)), "parked_unused names a parked body: %s" % str(path).get_file())
 
-## Bodies by sex: a female character is offered the women's bodies first and a male one the
-## men's, each followed by the rest; a race with no woman's body gives both the same list and says
-## why in the data. Existing profiles keep loading with the bodies they were made with.
 func sex_checks(races: Races) -> void:
+	var avatars := Avatars.new()
 	for entry: Dictionary in races.races:
 		var id: String = str(entry.get("id", ""))
-		var listed: Array = (entry.get("bodies", []) as Array) + (entry.get("female_bodies", []) as Array)
-		var missing: PackedStringArray = []
-		for relative: Variant in listed:
-			if not ResourceLoader.exists(races.body_path(str(relative))):
-				missing.append(str(relative))
-		check(missing.is_empty(), "every body listed for %s is installed; missing %s" % [id, ", ".join(missing)])
-		var men: PackedStringArray = races.installed(entry.get("bodies", []))
-		var women: PackedStringArray = races.installed(entry.get("female_bodies", []))
-		var as_male: PackedStringArray = races.bodies(id, "", "male")
-		var as_female: PackedStringArray = races.bodies(id, "", "female")
-		check(as_male.size() == men.size() + women.size() and as_female.size() == as_male.size(),
-			"every body of %s stays within reach whatever the sex" % id)
-		if women.is_empty():
-			check(as_male == as_female, "%s, with no woman's body, offers both sexes the same" % id)
-			check(not str(entry.get("female_note", "")).is_empty(), "%s says in the data why it has no woman's body" % id)
-			continue
-		var first_women: PackedStringArray = as_female.slice(0, women.size())
-		var first_men: PackedStringArray = as_male.slice(0, men.size())
-		check(Array(first_women).all(func(path: String) -> bool: return path in women), "a female %s is offered the women's bodies first: %s" % [id, str(first_women)])
-		check(Array(first_men).all(func(path: String) -> bool: return path in men), "a male %s is offered the men's bodies first: %s" % [id, str(first_men)])
-	for id: String in ["man", "half-elf", "elf", "hobbit", "dwarf", "orc", "troll", "numenorean"]:
-		check(races.has_female_bodies(id), "%s has women's bodies" % id)
-		var first: String = races.bodies(id, "", "female")[0]
-		check(first.contains("_Female_") or first.ends_with("/Medieval_Woman.gltf") or first.ends_with("/Traveller_Female.glb") or first.ends_with("/Witch.glb"),
-			"a %s woman is first offered a woman's body: %s" % [id, first])
-	check(races.bodies("dwarf", "warrior", "female") != races.bodies("dwarf", "warrior", "male"), "a dwarf woman has a body of her own")
-	check(races.bodies("hobbit", "")[0].contains("Hobbit_Warrior_") or races.bodies("hobbit", "")[0].ends_with("/Farmer.glb"), "a hobbit is first offered a hobbit's body: " + races.bodies("hobbit", "")[0])
+		for sex: String in ["male", "female"]:
+			var profile: Dictionary = {"race": id, "sex": sex}
+			var body: String = avatars.body_for(profile)
+			var portrait: Dictionary = avatars.entry(avatars.avatar_for(profile))
+			check(ResourceLoader.exists(body) and str(portrait.get("body", "")) == body and str(portrait.get("sex", "")) == sex
+				and avatars.compatible(portrait, profile), "a %s %s wears the body of a %s portrait of the race: %s" % [sex, id, sex, body.get_file()])
 
 ## The default body pool is the catalogue's plain townsfolk, and the Medieval Woman's sword is hidden
 ## wherever she is built, not only where the catalogue dresses her.
@@ -509,9 +452,12 @@ func app_checks(map_path: String) -> void:
 	check(screen.pick("side", "free") and screen.pick("race", "elf") and screen.pick("subrace", "noldo"), "the side, race and subrace can be chosen")
 	check(screen.pick("class", "mage"), "the class can be chosen")
 	check(ResourceLoader.exists(screen.chosen_body()), "an elf mage is offered an installed body: " + screen.chosen_body())
-	screen.step_body(1)
-	check(screen.body_index == 1, "the body steps on")
-	screen.step_body(-1)
+	var first_portrait: String = screen.avatar_picker.selected_id
+	screen.avatar_picker.browse(1)
+	check(screen.avatar_picker.selected_id != first_portrait
+		and screen.chosen_body() == str(screen.avatar_picker.catalogue.entry(screen.avatar_picker.selected_id).get("body", "")),
+		"the portrait's arrow steps on, and the body is the next portrait's")
+	screen.avatar_picker.browse(-1)
 	check(screen.preview_body != null and screen.preview_body.get_parent() == screen.preview_viewport, "the chosen body stands in the preview")
 	screen.create_button.pressed.emit()
 	await settle(3)
@@ -722,8 +668,9 @@ func app_checks(map_path: String) -> void:
 		"a character MUME names that has no profile gets one, and it is played: %s" % str(app.profile.get("name", "")))
 	check(str(grishka.get("race", "")) == "troll" and str(grishka.get("side", "")) == str(app.race_table.race("troll").get("side", ""))
 		and str(grishka.get("subrace", "")) == "cave", "made from MUME's race, its side and subrace: %s" % str(grishka))
-	check(str(app.profile.get("model", "")) in app.race_table.bodies("troll") or app.race_table.bodies("troll").is_empty(),
-		"with a body of its race: %s" % str(app.profile.get("model", "")))
+	check(str(app.profile.get("model", "")) in Avatars.new().bodies(app.profile)
+		and str(Avatars.new().entry(str(app.profile.get("avatar_id", ""))).get("body", "")) == str(app.profile.get("model", "")),
+		"with a body of its race, its portrait's: %s" % str(app.profile.get("model", "")))
 	link.package_received.emit("Char.StatusVars", {"name": "Testa", "race": "Troll", "subrace": "Cave Troll", "level": 5})
 	await settle(3)
 	var observed: Dictionary = app.profile.get("observed", {})
@@ -731,8 +678,7 @@ func app_checks(map_path: String) -> void:
 		"another character named plays its own profile, and its report is kept: %s" % str(observed))
 	check(str(app.profile.get("race", "")) == "troll" and str(app.profiles.load_profile("testa").get("race", "")) == "troll",
 		"what MUME says of the race replaces what the profile was given offline")
-	check(str(app.profile.get("model", "")) in app.race_table.bodies("troll") or app.race_table.bodies("troll").is_empty(),
-		"and its body follows the race")
+	check(str(app.profile.get("model", "")) in Avatars.new().bodies(app.profile), "and its body follows the race")
 	# Once the game has gone, what CharVitals still remembers is written into no other profile, nor
 	# is it when MMapper replays it to a client attaching again.
 	link.link_state_changed.emit("disconnected")
@@ -849,9 +795,8 @@ func character_checks(link: OfflineLink) -> void:
 	check(not screen.chosen_body().ends_with("/Healer.fbx"), "a man healer is offered a man's body first: " + screen.chosen_body())
 	check(screen.pick("sex", "female"), "the sex can be chosen")
 	check((screen.chosen_body().contains("_Female_") or screen.chosen_body().ends_with("/Medieval_Woman.gltf") or screen.chosen_body().ends_with("/Traveller_Female.glb") or screen.chosen_body().ends_with("/Witch.glb")), "a woman healer is offered a woman's body first: " + screen.chosen_body())
-	var women: PackedStringArray = app.race_table.installed(app.race_table.race("man").get("female_bodies", []))
-	check(Array(screen.bodies.slice(0, women.size())).all(func(path: String) -> bool: return path in women),
-		"the women's bodies come first for a woman")
+	check(screen.avatar_picker.card_ids().all(func(id: String) -> bool: return str(screen.avatar_picker.catalogue.entry(id).get("sex", "")) == "female"),
+		"a woman is offered women's portraits only, and their bodies")
 	check(screen.preview_body != null and not shows_cross(screen.preview_body), "the preview's Healer wears no cross")
 	check(not screen.values().has("character"), "a profile has one name: the character's in MUME")
 	screen.create_button.pressed.emit()
@@ -869,6 +814,7 @@ func character_checks(link: OfflineLink) -> void:
 	check(str(observed.get("name", "")) == "Brog" and int(observed.get("level", 0)) == 7,
 		"the character's report is kept: %s" % str(observed))
 	check(str(app.profile.get("race", "")) == "man" and str(app.profile.get("sex", "")) == "female", "a race that fits and the sex chosen here stay")
+	avatar_body_survives_facts()
 	link.session_state_changed.emit({"upstream": "disconnected", "role": "driving", "echo": true})
 	check(app.profiles.create({"name": "x", "race": "man", "class": "warrior"}).is_empty(),
 		"the store refuses a name MUME could not have")
@@ -878,12 +824,39 @@ func character_checks(link: OfflineLink) -> void:
 	var same: Dictionary = {"name": "Profd", "character": "", "race": "man"}
 	check(ProfileStore.one_name(same) and same["name"] == "Profd" and not same.has("character"),
 		"and one kept with none keeps its own")
-	# A profile made before bodies had a sex, with no sex or character in it, is played as it was.
-	app.profiles_controller.apply_profile({"slug": "olda", "name": "Olda", "race": "man", "class": "healer",
-		"model": "res://assets/creatures/quaternius/people/Medieval_Woman.gltf", "prefs": {"first_person": false}})
+	var olda: Dictionary = {"slug": "olda", "name": "Olda", "race": "man", "class": "healer",
+		"model": "res://assets/creatures/quaternius/people/Medieval_Woman.gltf", "prefs": {"first_person": false}}
+	app.profiles_controller.apply_profile(olda)
 	await settle(2)
 	body_checks(app.actor, "an older profile's body")
-	check(not shows_cross(app.actor), "and its Medieval Woman carries no sword of her own")
+	var worn: String = Avatars.new().body_for(olda)
+	check(worn != str(olda["model"]) and worn in Avatars.new().bodies(olda),
+		"an older profile whose body no portrait has wears its race's portrait body: %s" % worn.get_file())
+
+func avatar_body_survives_facts() -> void:
+	var avatars := Avatars.new()
+	for wanted: Dictionary in [{"race": "half-elf", "sex": "male"}, {"race": "man", "subrace": "beorning", "sex": "female"}]:
+		var portrait: Dictionary = {}
+		for item: Dictionary in avatars.choices(wanted):
+			if str(item.get("race", "")) != str(wanted["race"]) and not str(item.get("body", "")).is_empty():
+				portrait = item
+		check(not portrait.is_empty(), "a %s may wear a portrait of another artwork race" % wanted["race"])
+		if portrait.is_empty():
+			continue
+		var fields: Dictionary = wanted.merged({"name": "Facts" + ("a" if wanted["race"] == "man" else "b"), "side": "free",
+			"class": "warrior", "avatar_id": str(portrait["id"]), "model": str(portrait["body"])})
+		var profile: Dictionary = app.profiles.create(fields)
+		check(not profile.is_empty(), "a profile is made: %s" % app.profiles.error)
+		if profile.is_empty():
+			continue
+		check(app.profiles_controller.take_mume_facts(profile, {"class": "mage"}), "MUME's class differs and is taken")
+		check(str(profile.get("class", "")) == "mage" and str(profile.get("model", "")) == str(portrait["body"])
+			and str(profile.get("avatar_id", "")) == str(portrait["id"]),
+			"a %s's body chosen by its portrait survives MUME's facts: %s" % [wanted["race"], str(profile.get("model", "")).get_file()])
+		app.profiles_controller.take_mume_facts(profile, {"sex": "female" if wanted["sex"] == "male" else "male"})
+		var now: Dictionary = avatars.entry(str(profile.get("avatar_id", "")))
+		check(not now.is_empty() and avatars.compatible(now, profile) and str(now.get("body", "")) == str(profile.get("model", "")),
+			"a changed sex takes a portrait of that sex and its body: %s" % str(profile.get("avatar_id", "")))
 
 ## Whether any mesh of the figure called Cross is drawn.
 func shows_cross(figure: Node) -> bool:

@@ -5736,8 +5736,44 @@
     "tests/inventory_smoke.gd",
     "tests/profiles_smoke.gd"
    ],
-   "drawn_check": "tests/figure_stage_smoke.gd (both previews stand on a FigureStage with no MSAA; a presented figure stays hidden while its pipelines compile and the one shown stays until it is through; every player body ProfileRaces lists draws only kinds in the warm-up's held set) and tools/figure_preview_probe.gd (pipelines and the longest frame per body in the editor's own preview, cold and warmed)",
+   "drawn_check": "tests/figure_stage_smoke.gd (both previews stand on a FigureStage with no MSAA; a presented figure stays hidden while its pipelines compile and the one shown stays until it is through; every player body the portraits give (AvatarCatalogue.bodies()) draws only kinds in the warm-up's held set) and tools/figure_preview_probe.gd (pipelines and the longest frame per body in the editor's own preview, cold and warmed)",
    "ticket": "PERF.52",
+   "state": "settled"
+  },
+  {
+   "id": "player.body",
+   "sees": "which body the player's character is drawn with, and which bodies a race and sex may wear: the body of the profile's portrait (assets/ui/avatars/index.json `body`) where the portrait fits the race, subrace and sex; else the profile's model where a fitting portrait has it; else the first fitting portrait's. The creation form's portrait picker always holds a portrait and its body; MUME's facts on login, the played figure, the equipment doll and a profile made from MUME's word all ask the same (FIX.1112)",
+   "stage": "game runtime",
+   "owner": "src/runtime/profile/avatar_catalogue.gd:body_for",
+   "record": "assets/ui/avatars/index.json",
+   "readers": [
+    "src/runtime/hud/avatar_picker.gd",
+    "src/runtime/hud/profile_screen.gd",
+    "src/runtime/app/profiles_controller.gd",
+    "src/runtime/hud/inventory.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\"female_bodies\"|race_table\\(\\)\\.bodies\\(|races\\.bodies\\(|func step_body",
+     "paths": [
+      "src/**/*.gd",
+      "tests/*.gd",
+      "tools/*.gd"
+     ],
+     "allow": [
+      "tests/profiles_smoke.gd"
+     ],
+     "known": [],
+     "removed_by": "FIX.1112: data/races.json's bodies and female_bodies lists, ProfileRaces.bodies() and the profile screen's body arrows deleted; the portraits own the player's body"
+    }
+   ],
+   "guards": [
+    "tests/avatar_profiles_smoke.gd",
+    "tests/profiles_smoke.gd"
+   ],
+   "drawn_check": "tests/avatar_profiles_smoke.gd (browsing every portrait of every race, subrace and sex selects it and draws the body made from it, an installed body that race may wear; a new profile opens on the first portrait, selected)",
+   "ticket": "FIX.1112",
    "state": "settled"
   },
   {
