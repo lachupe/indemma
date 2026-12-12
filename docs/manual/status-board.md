@@ -116,6 +116,25 @@ with `tools/status.py inbox`. A click on the Acceptance tab is an event (`answer
 addressed to the ticket's owner (the coordinator when it has none), read with `tools/status.py answers`; Accept and Not
 yet also write a results file for `tools/accept.py apply`, the one path that changes a record.
 
+### A session's output
+
+**Output** on a session card opens, in a new tab, `/session/<id>` (`tools/status_transcript.py`): the recent part of
+that Claude Code session's transcript, the last 200 entries, newest at the bottom: your prompts, Claude's replies, a
+message another session sent it, and each tool call as one folded line (name and a short input; a click shows the
+result, cut at 800 characters). Thinking, signatures, hooks, system reminders and subagent work are not shown. The view
+polls every 4 seconds (10 for a transcript read over ssh) and follows new lines while you are at the bottom; scrolled
+up, it stays where you are. The box at the bottom sends the session a board message (the same `/say` post as the form);
+the session reads it at its next turn, since nothing from outside starts one. **Open in Claude** links to
+`https://claude.ai/code/<session_...>`, the Remote Control id the session's record holds (`bridgeSessionId`, carried in
+the machine snapshot as `bridge`); there you can type a prompt that starts a turn.
+
+Where it reads: the board names a session by its id, the uuid of its record in `~/.claude/sessions/`, and its transcript
+is `projects/<folder>/<id>.jsonl` beside it. Only an id of a session on the board is served; the address never names a
+file. A session of the machine serving the page is read from its last 4 MB; on the edit machine, a session of the test
+machine is read over ssh through `TEST_HOST` (`tail` of the same file, 20 s timeout); the test machine has no way to the
+edit machine, so there the view of an edit-machine session says it is not reachable. The view answers only a Host that
+is `localhost` or an address with this port (as posts do), so a rebound name cannot read a transcript.
+
 When served it refreshes every 15 seconds without reloading: it fetches the page and swaps only the sections that
 changed, and keeps what you opened (every expandable part has an id made from what it shows), the tab, the scroll, the
 focus and what you typed. While text is selected, a field has focus or holds text, or a picture is enlarged, it waits and
