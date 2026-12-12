@@ -76,10 +76,11 @@ import os
 import re
 import subprocess
 import sys
+from collections.abc import Iterable
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-sys.dont_write_bytecode = True    # the gate checks a run leaves no tools/__pycache__
+sys.dont_write_bytecode = True
 import pick_walks  # noqa: E402
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -88,11 +89,7 @@ CORE_FILES = {
     "tests/tiers.txt", "tests/leaks.txt", "run.sh", "project.godot", "tools/godot_slot.sh", "tools/land.sh",
     "tools/pick_tests.py", "tools/pick_walks.py", "tools/test_cache.py", "export_presets.cfg", "map.conf", "tests/map_source.gd",
 }
-# Always run: cheap, and they check rules over the whole tree or the shipped layers' sources.
 ALWAYS = ["architecture_smoke", "overlay_source_smoke"]
-# Rule code (ARCH.16 S2): a change to a script RulesHash hashes (its SOURCES), or to rules_hash.gd itself, makes these map-tier
-# tests REQUIRED (named with the picked ones, so a landing runs them), not suggested: a rule edit that moves found.json's
-# output is otherwise caught only by the nightly run.
 RULES_HASH = "bake/layout/rules_hash.gd"
 RULE_TESTS = ["found_fresh_smoke", "found_equivalence_smoke"]
 MERGE_CODE = {"src/shared/map/overlay_compiled.gd", "src/shared/map/overlay_io.gd", "bake/layout/overlay_bake.gd", "bake/layout/overlay_merge.gd",
@@ -217,7 +214,7 @@ def touched(text: str, root: Path = ROOT) -> list[tuple[str, str]]:
             continue
         if not path.startswith("/"):
             if folder not in (None, "AT_FDCWD"):
-                continue  # relative to an open folder the trace does not name
+                continue
             path = os.path.join(base, path)
         path = os.path.normpath(path)
         if not path.startswith(base + "/"):
@@ -245,7 +242,6 @@ def record(strace: str) -> int:
 
 
 PY_DIRS = ("bake", "tools", "tests")
-# The picker scans the tree for its own work (a test that runs it as a black box walks nothing of the repository's).
 NOT_WALKERS = {"tools/pick_tests.py", "tools/pick_walks.py"}
 GUARD_LINE = re.compile(r"^#\s*guards?\b.*$", re.M)
 GUARD = re.compile(r"^# guards: (\S+(?: \S+)*)$")
@@ -324,8 +320,9 @@ class PythonGraph:
     and data files whose paths its code writes, and the folders it names. Words never count: a stem in a comment or a
     docstring, or a name inside a longer path, reaches nothing."""
 
-    def __init__(self, root: Path = ROOT):
+    def __init__(self, root: Path = ROOT, *, imports_only: bool = False):
         self.root = root
+        self.imports_only = imports_only
         self.files: set[str] = set()
         for folder in PY_DIRS:
             base = root / folder
@@ -337,8 +334,10 @@ class PythonGraph:
         self.edges: dict[str, set[str]] = {}
         self.named: dict[str, set[str]] = {}
         self.guards: dict[str, list[str]] = {}
-        self.walks: dict[str, list[str]] = {}                # f -> the globs its code walks (pick_walks)
+        self.walks: dict[str, list[str]] = {}
         self.unresolved: dict[str, list[tuple[int, str]]] = {}
+        if imports_only:
+            return
         for f in sorted(self.files):
             text = (root / f).read_text(errors="replace")
             edges, named = self._scan(f, text)
@@ -374,20 +373,37 @@ class PythonGraph:
             result.add(os.path.normpath(stripped).replace(os.sep, "/"))
         return result
 
+    def _initializers(self, folders: Iterable[Path]) -> set[str]:
+        initializers = (folder / "__init__.py" for folder in folders if folder.parts)
+        return {source.as_posix() for source in initializers if (self.root / source).is_file()}
+
     def _module(self, f: str, level: int, dotted: str) -> set[str]:
         parts = dotted.split(".") if dotted else []
+        if any(not part or "/" in part or "\\" in part for part in parts):
+            return set()
         if level:
             base = os.path.dirname(f)
             for _ in range(level - 1):
                 base = os.path.dirname(base)
             bases = [base]
         else:
-            bases = [os.path.dirname(f), "tools", "tests", ""]     # "": the project, where the package bake is
+            bases = [os.path.dirname(f), "tools", "tests", ""]
         tails = ["/".join(parts) + ".py", "/".join(parts + ["__init__.py"])] if parts else ["__init__.py"]
-        hits = {f"{b}/{t}" if b else t for b in bases for t in tails if (f"{b}/{t}" if b else t) in self.files}
+        candidates = [f"{b}/{t}" if b else t for b in bases for t in tails]
+        hits = {path for path in candidates if path in self.files or
+                (self.imports_only and (self.root / path).is_file())}
         if not hits and not level:
             hits = {f"{b}/{t}" for b in self.package_dirs for t in tails if f"{b}/{t}" in self.files}
+        for path in tuple(hits):
+            source = Path(path)
+            parent_count = len(parts) - 1
+            if parent_count > 0:
+                first = int(source.name == "__init__.py")
+                hits |= self._initializers(source.parents[first:first + parent_count])
         return hits - {f}
+
+    def _resolve_imports(self, f: str, imports: list[tuple[int, str]]) -> set[str]:
+        return {target for level, dotted in imports for target in self._module(f, level, dotted)}
 
     def _scan(self, f: str, text: str) -> tuple[set[str], set[str]]:
         edges: set[str] = set()
@@ -404,49 +420,52 @@ class PythonGraph:
             if unresolved:
                 self.unresolved[f] = unresolved
             imports, strings = _scan_python(tree)
-            for level, dotted in imports:
-                edges |= self._module(f, level, dotted)
+            edges |= self._resolve_imports(f, imports)
             is_test = f.startswith("tests/test_")
             for written, called in strings:
                 paths = self._paths(f, written)
                 named |= paths
-                # A script it runs or loads: a test names what it runs; a tool, what a call takes (a tool's table
-                # of paths, such as gate_auto's bake files, runs none of them).
                 if is_test or called:
                     edges |= {p for p in paths if p in self.files and p != f}
             return edges, named
         else:
             for line in text.splitlines():
-                line = SH_COMMENT.sub("", line)   # a comment's paths are words: the script runs none of them
+                line = SH_COMMENT.sub("", line)
                 for written in SH_PATH.findall(line):
                     paths = self._paths(f, written) if "/" in written else {f"{os.path.dirname(f)}/{written}"}
                     named |= paths
         edges |= {p for p in named if p in self.files and p != f}
         return edges, named
 
-    def closure(self, start: str) -> set[str]:
+    def closure(self, start: str, *, module_root: Path | None = None) -> set[str]:
         seen = {start}
-        stack = [start]
+        if module_root is not None:
+            seen |= self._initializers(parent for parent in Path(start).parents
+                                       if parent != module_root and parent.is_relative_to(module_root))
+        stack = list(seen)
         while stack:
-            for there in self.edges.get(stack.pop(), ()):
-                if there not in seen:
-                    seen.add(there)
-                    stack.append(there)
+            here = stack.pop()
+            if self.imports_only:
+                tree = ast.parse((self.root / here).read_bytes(), filename=here)
+                imports, _ = _scan_python(tree)
+                edges = self._resolve_imports(here, imports)
+            else:
+                edges = self.edges.get(here, set())
+            stack.extend(edges - seen)
+            seen |= edges
         return seen
 
     def reaches(self, closure: set[str], changed: str, test: str = "") -> str:
         """Why a test whose closure this is needs the changed file, or ""."""
         if changed in closure:
             return "imports" if changed.endswith(".py") else "runs"
-        # What the module walks itself, and what the files it names or imports directly walk (not those further off:
-        # the bake's manifest is imported through a hundred tests' chains, and walks only for its own callers).
         near = {test} | self.edges.get(test, set()) if test else closure
         for f in sorted(near):
             for glob in self.walks.get(f, ()):
                 if fnmatch.fnmatchcase(changed, glob):
                     return f"walks: {glob}" + (f" (via {f})" if f != test else "")
         if changed in self.files:
-            return ""   # a script counts by what is imported or run (a tool's table of paths runs none of them)
+            return ""
         for f in closure:
             for p in self.named.get(f, ()):
                 if p == changed:
@@ -454,6 +473,11 @@ class PythonGraph:
                 if p.count("/") >= 1 and changed.startswith(p.rstrip("/") + "/") and (self.root / p).is_dir():
                     return f"folder {p} named by {f}"
         return ""
+
+
+def python_import_closure(script: str, root: Path = ROOT, *, module_root: Path | None = None) -> set[str]:
+    """Files reached by repository-relative script, with module_root denoting the search root for a -m invocation."""
+    return PythonGraph(root, imports_only=True).closure(script, module_root=module_root)
 
 
 def python_reach(changed: list[str], root: Path = ROOT,
@@ -476,7 +500,6 @@ def python_reach(changed: list[str], root: Path = ROOT,
                 why = next((f"guards: {g}" for g in graph.guards.get(t, ()) if fnmatch.fnmatch(f, g)), "")
             if why:
                 picked.setdefault(module, []).append(f"{f} ({why})")
-                # A folder-wide guard (test_store_paths' `tools/*`, a lint) does not test what the script does.
                 reached = reached or not (why.startswith("guards: ") and "*" in why)
         if not reached and f.split("/")[0] in PY_DIRS and f.endswith((".py", ".sh")):
             unreached.append(f)
@@ -658,7 +681,7 @@ def main() -> int:
         return 0
     if args.record:
         return record(args.record)
-    if args.files_from:   # one a line: a change of thousands of files does not fit on a command line (S1)
+    if args.files_from:
         with open(args.files_from, encoding="utf-8") as handle:
             args.files = ",".join(line.strip() for line in handle if line.strip())
     changed = ([f for f in args.files.split(",") if f] if args.files
@@ -716,7 +739,6 @@ def main() -> int:
         for t in fast + mapped:
             path = deps_dir() / f"{t}.txt"
             if path.is_file():
-                # Both kinds of list: a path a line (before 2026-10-07), or `kind path` (touched()).
                 recorded[t] = {line.split()[-1] for line in path.read_text().splitlines() if line.strip()}
         for f in rest:
             reached = False
@@ -748,7 +770,7 @@ def main() -> int:
                 unreached.append(f)
     names = sorted(picked) + (["python_unittests"] if python else [])
     print(",".join(names) if args.format == "land" else "\n".join(names))
-    for test in picked:   # required now: no longer suggested
+    for test in picked:
         suggested.pop(test, None)
     kept = sorted(suggested)
     left: list[str] = []

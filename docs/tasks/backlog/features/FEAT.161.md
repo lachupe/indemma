@@ -1,11 +1,12 @@
 ---
 id: "FEAT.161"
 kind: "feature"
-status: "needs-decision"
+status: "superseded"
 priority: "P2"
 area: "geometry/exits"
 legacy_id: "FEAT.161"
 owner: "unassigned"
+superseded_by: "FEAT.159"
 ---
 
 # FEAT.161 — Silent one-ways (274, most NO RETURN marks): how they read without words
@@ -71,3 +72,13 @@ Validation: none
 Next action: the marks list of about 20 for the user
 Blockers / unverified: Q3; some may be missing exits in the map (FEAT.162)
 Proposed TODO / changelog text: none
+
+## The user's verdict (2026-12-12)
+
+> "CLose, no idea whjat this is about, will be handled in previous ticket"
+
+Closed as superseded by FEAT.159, which covers these silent one-ways.
+
+## Superseded 2026-12-12 by FEAT.159
+
+The user (2026-12-12) closed it: handled in FEAT.159, which covers these 274 silent one-ways.

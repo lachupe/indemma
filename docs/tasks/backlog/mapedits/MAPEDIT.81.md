@@ -50,3 +50,10 @@ Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep th
 ticket's evidence, undo and visual status distinct; headless green alone is not done.
 
 **2026-10-24 audit:** blocked by FEAT.72 (FEAT.72.md:15-23 cites it).
+
+## Landmark and model request check (2026-12-12)
+
+The user asked (2026-12-12): "Landmark ticket present? Model request present?" Status left unchanged.
+
+- Landmark ticket: yes, in part. FEAT.137 (landmarks plan; D3 Isengard is one room, T9 Isengard: ring wall, Orthanc, the dike, the Crack, the east arm) and FEAT.152 (lore study, Isengard and Orthanc entry) carry Isengard as a landmark; no landmark ticket is specific to the gates and the guard tower beyond this one.
+- Model request: the ticket is FEAT.72 (Isengard tower models: Orthanc north of the gates, and the guard tower at the gates), open. docs/model-requests.md has no row for an Isengard gate, guard tower or Orthanc model (searched Isengard, Orthanc, tower); a row should be added by FEAT.72 through indemma-request-model.

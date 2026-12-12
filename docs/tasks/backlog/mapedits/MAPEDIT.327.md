@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.327"
 kind: "mapedit"
-status: "blocked"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -47,3 +47,9 @@ Status / next action / blockers: <per-ticket result>
 
 Reuse the batch's deduplicated checks, one gate and one handoff/landing. Keep this
 ticket's evidence, undo and visual status distinct; headless green alone is not done.
+
+## The user's verdict (2026-12-12)
+
+> "This one is complicated, close the ticket for now. I need to visit hte place"
+
+Closed for now (parked by the user: he needs to visit the place first). Reopen when he has.

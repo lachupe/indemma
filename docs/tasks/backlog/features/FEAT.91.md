@@ -1,7 +1,7 @@
 ---
 id: "FEAT.91"
 kind: "feature"
-status: "needs-decision"
+status: "done"
 priority: "P2"
 area: "feature"
 legacy_id: "FEAT.91"
@@ -778,3 +778,9 @@ and a colour tint.
 ## Map edits of this class (intake 2026-11-20, linked 2026-11-21)
 
 MAPEDIT.1097: the green exit separator. Fixing the class should close them; check each room when this lands.
+
+## The user's verdict (2026-12-12)
+
+> "Done, i'd say"
+
+Closed as done.
