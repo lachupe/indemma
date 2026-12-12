@@ -35,7 +35,7 @@ from bake.shared import paths as store_paths
 
 # the stages world_bake.py runs, in order (STAGES); --from-stage takes any but the first
 ORDER = ("read", "fit", "solve", "land", "fine_field", "write", "planes")
-SKIP_FIELDS = ("args", "fine")      # the new run's own flags; the fine grid goes to height.npz
+SKIP_FIELDS = ("args", "fine", "reads", "planes_dump")
 ACTIVE = None                       # the run of this process (probe() writes into it)
 
 
