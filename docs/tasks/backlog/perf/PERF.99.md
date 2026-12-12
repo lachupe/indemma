@@ -1,11 +1,11 @@
 ---
 id: "PERF.99"
 kind: "perf"
-status: "open"
+status: "in_progress"
 priority: "P1"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "mapper drawing session"
 ---
 
 # PERF.99 — Long frames on a play walk: side_draw.index 474 ms + shell 235 ms in one frame; room.attach 306 ms
@@ -48,3 +48,13 @@ Blockers / unverified: <explicit, or none>
     LandBake: the shader variants compiled in 4749 ms
 
 room.attach overlaps PERF.36 (stand-in renew); side_draw.index/shell are new here.
+
+## Slice 1 (2026-12-12): map-wide work moved off the first play frame
+
+Measured on the test machine (headless probe, real map, 712,924 side records): side_draw.index built the room -> tiles
+index of the whole side table on the main thread the first frame SideDraw saw the table, 322 ms there (474 ms in the
+user's frame). Cave formation shapes (17 kinds, kit model reads) were made the first frame the shell drew, 77-228 ms.
+Both now come from their owner while the map loads, on the loader thread: SidePieces.index_rooms() at read
+(tiles_of_room()), CaveFormations.shapes_of(store), memoised on the cave shell store and warmed in the edges stage.
+SideDraw keeps no index of its own. Not measured: the rest of side_draw.shell (shell cells, first shell tiles);
+side_draw.kits 86 ms; room.attach stays with PERF.36.

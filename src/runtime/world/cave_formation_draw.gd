@@ -20,7 +20,7 @@ func follow(shells: TileStore, frame: String, storeys: Array[int], origin: Vecto
 	_jobs.poll(TAKEN_A_FRAME)
 	if shells != file:
 		file = shells
-		_shapes = CaveFormations.shapes(file.formation_kinds) if file != null else []
+		_shapes = CaveFormations.shapes_of(file)
 	if inside != _inside:
 		_inside = inside
 		for key: String in _built:

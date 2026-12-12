@@ -38,6 +38,7 @@ var inside_only: Dictionary = {}
 var together: Dictionary[String, PackedStringArray] = {}
 var tiles: Dictionary[Vector2i, Vector2i] = {}
 var frame_tiles: Dictionary[Vector4i, Vector2i] = {}
+var _room_tiles: Dictionary[String, Dictionary] = {}
 var frames: PackedStringArray = [""]
 var count: int = 0
 var data: PackedByteArray = PackedByteArray()
@@ -375,10 +376,36 @@ func from_raw(raw: PackedByteArray, began: int = -1) -> bool:
 		if not str(held[key]) in room_drawn:
 			shown_elsewhere.append(str(key))
 	_mark_closed(land_edges + interface + shown_elsewhere)
+	index_rooms()
 	loaded = true
 	reason = ""
 	load_ms = Time.get_ticks_msec() - began
 	return true
+
+func tiles_of_room(room: String) -> Dictionary:
+	return _room_tiles.get(room, {})
+
+func index_rooms() -> void:
+	_room_tiles.clear()
+	for tile: Vector2i in tiles:
+		_index_span(Vector4i(0, 0, tile.x, tile.y), tiles[tile])
+	for key: Vector4i in frame_tiles:
+		_index_span(key, frame_tiles[key])
+
+func _index_span(key: Vector4i, span: Vector2i) -> void:
+	var seen: Dictionary[int, bool] = {}
+	for at: int in range(span.x, span.x + span.y):
+		seen[data.decode_u32(at * RECORD + 17)] = true
+	for edge: int in seen:
+		_add_room_tile(room_a[edge], key)
+		_add_room_tile(room_b[edge], key)
+
+func _add_room_tile(room: String, key: Vector4i) -> void:
+	if room.is_empty():
+		return
+	if not _room_tiles.has(room):
+		_room_tiles[room] = {}
+	(_room_tiles[room] as Dictionary)[key] = true
 
 func _mark_closed(empty: PackedStringArray) -> void:
 	closed.resize(edges.size())

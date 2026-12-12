@@ -179,6 +179,7 @@ func run() -> void:
 	check_kits()
 	check_frames(pieces)
 	check_land_hidden(pieces)
+	check_room_tiles(pieces)
 	check_kit_looks()
 	# T7 on the plan.
 	if FileAccess.file_exists("res://data/world/sides.json"):
@@ -592,6 +593,26 @@ func same_material(one: ShaderMaterial, other: ShaderMaterial) -> bool:
 
 ## FEAT.67 S4 B8: with the body a storey under the land (a cave) the window does not draw the land, so no storey-0 tile of the world shows; back on
 ## storey 0 they show again, the tiles kept (none built or freed by the switch).
+func check_room_tiles(pieces: SidePieces) -> void:
+	var keys: Array[Vector4i] = []
+	for tile: Vector2i in pieces.tiles:
+		keys.append(SideDraw.key_of(tile))
+	keys.append_array(pieces.frame_tiles.keys())
+	var missed: int = 0
+	var looked: int = 0
+	for k: int in range(0, keys.size(), maxi(1, keys.size() / 200)):
+		var key: Vector4i = keys[k]
+		var span: Vector2i = SideDraw.span_in(pieces, key)
+		for at: int in range(span.x, span.x + span.y):
+			var edge: int = pieces.data.decode_u32(at * SidePieces.RECORD + 17)
+			for room: String in [pieces.room_a[edge], pieces.room_b[edge]]:
+				if room.is_empty():
+					continue
+				looked += 1
+				if not pieces.tiles_of_room(room).has(key):
+					missed += 1
+	check(looked > 0 and missed == 0, "the table's room index holds the tile of every record's rooms (%d of %d missed)" % [missed, looked])
+
 func check_land_hidden(pieces: SidePieces) -> void:
 	var under: int = 0
 	for key: Vector4i in pieces.frame_tiles:
