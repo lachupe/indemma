@@ -192,7 +192,7 @@ func run() -> void:
 		"roof": Color(0.35, 0.26, 0.21), "gable": Color(0.52, 0.47, 0.40)})
 	await process_frame
 	check(roof.rooms.size() == 2, "The lid knows who is under it")
-	var kit: bool = NatureKit.mesh("roof_gable") != null
+	var kit: bool = NatureMeshes.mesh("roof_gable") != null
 	var boarded: bool = kit and MapRoof.wall_height() > 0.0 and roof.base - MapRoof.wall_height() >= MapRoof.FASCIA_MIN
 	check(roof.pieces.size() == ((2 if boarded else 1) if kit else 2), "Lid surfaces: %d" % roof.pieces.size())
 	var slopes: MeshInstance3D = roof.pieces[0]

@@ -546,13 +546,14 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     return result
 
 
-def lay(map_path, table, overlays_dir, city=frozenset(), town=None, edges=None, land=None, memo=None):
+def lay(map_path, table, overlays_dir, city=frozenset(), town=None, edges=None, land=None, memo=None, shell=None):
     """Every frame's storeys with course sides or kit walls: [{"frame", "storey", "result"}], sorted by frame and storey. `city`: the keys the land's
     pass lists as a city's interface (no piece there); `town`
     the towns' stated edges (side_city.town_edges(), read from the map when None); `edges` the land pass's edges (side_portals.split(): a way
     between two frames as its two faces, each laid in its own frame, S4c C1), the table's when None. `land`: (the folder whose world water
     names a body's kind, the folder frame_land.bin is written into or None, the land pass's world rooms): the frames' own land is made first
-    (bake/side_pieces/frame_land.py, FEAT.231 B), and a storey's ground past its rooms is that land."""
+    (bake/side_pieces/frame_land.py, FEAT.231 B), and a storey's ground past its rooms is that land. `shell`: the cave shell's record
+    (bake/cave_shell/shell_members.py record_of()) the frames' land lays the shell's frames by."""
     frames = table.get("frames") or {}
     if not frames:
         return []
@@ -568,7 +569,7 @@ def lay(map_path, table, overlays_dir, city=frozenset(), town=None, edges=None, 
     lands = None
     if land is not None:
         from bake.side_pieces import frame_land
-        lands = frame_land.run(table, base["rooms"], land[0], land[2], land[1], overlays_dir, memo)
+        lands = frame_land.run(table, base["rooms"], land[0], land[2], land[1], overlays_dir, memo, shell)
     return lay_frames(base, table, city, edges, lands, memo)
 
 
@@ -759,13 +760,13 @@ def renumber_looks(result, looks, kits=None):
     return result
 
 
-def lay_all(map_path, table, overlays_dir, result, world, heights_rows, edges, land=None, memo=None):
+def lay_all(map_path, table, overlays_dir, result, world, heights_rows, edges, land=None, memo=None, shell=None):
     """Every side laid apart from the land's pass `result`: the local frames' (lay()) and the world's storeys off storey 0 (world_storeys()).
     `land` (the folder of the bake's world water, the folder frame_land.bin goes into or None): the frames' own land first (lay())."""
     city = set(result["interface"])
     taken = city | {k for k, ps in result["pieces"].items() if ps} | set(result.get("land") or ()) | set(result.get("held") or ())
     land = (land[0], land[1], world["rooms"]) if land is not None else None
-    return lay(map_path, table, overlays_dir, city, world.get("town_edge"), edges, land, memo) + world_storeys(world, off_storey(heights_rows), edges, taken)
+    return lay(map_path, table, overlays_dir, city, world.get("town_edge"), edges, land, memo, shell) + world_storeys(world, off_storey(heights_rows), edges, taken)
 
 
 def table_rooms(world, table, map_path, overlays_dir):

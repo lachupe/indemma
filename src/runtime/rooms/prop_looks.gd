@@ -25,13 +25,6 @@ static func deck_look(front: Dictionary) -> String:
 static func narrow_of(front: Dictionary) -> String:
 	return ObjectBridges.NARROW if WordLists.rx("prop_looks.NARROW_DECK").search(str(front.get("evidence", ""))) != null else ""
 
-## How tall a seeded accent stands, least and most. The draw (TerrainDressing.accent_draws) still
-## picks 0.7 to 1.2, knee to waist, so that every accent keeps its place and its share of the
-## range; that read as furniture standing about, and a crate or a fence post is smaller (FIX.23).
-##
-## Accents are scattered at random, so none is ever something a player would take for an object of
-## the game: no campfire, tent or archery target (data/overlays/regions.json); those stand only
-## where a room's contents or words put one.
 const ACCENT_HEIGHT := Vector2(0.35, 0.7)
 ## The heights the draw picks between, which ACCENT_HEIGHT maps onto.
 const ACCENT_DRAWN := Vector2(0.7, 1.2)

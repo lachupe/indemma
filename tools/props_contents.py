@@ -1,15 +1,14 @@
-"""One more reading source of the props bake (FEAT.126, FIX.349): the fixture lines of the map's room contents.
-data/items/room_objects.json holds the lines that name a thing which stays (class fixture) and, under also_props, the ones that can be taken and are
-drawn as well (a skeleton); data/props/contents_kinds.json maps their nouns to registry keys. Split out of props_bake.py, which may not grow."""
+"""Filter frozen contents for the props bake and turn classified fixtures into props."""
+from functools import cache
 import json
 import os
+import re
 import sys
 
-from bake.inputs import room_reading as rr  # noqa: E402
-from bake.inputs import sky as room_sky  # noqa: E402
-import props_registry as pr  # noqa: E402
+from bake.inputs import room_reading as rr
+from bake.inputs import sky as room_sky
+import props_registry as pr
 
-# Areas whose lines are not drawn: Valinor is the Ainur's land, closed to players (the user, 2026-11-03).
 EXCLUDED_AREAS = ('Valinor',)
 
 INPUTS = ('data/items/room_objects.json', 'data/props/contents_kinds.json')
@@ -17,15 +16,42 @@ INPUTS = ('data/items/room_objects.json', 'data/props/contents_kinds.json')
 
 def load_contents():
     """The fixture lines and the nouns' kinds fill() reads: {'lines': {line: [class, noun, kind]}, 'kinds': {noun: registry key}}."""
-    out = {'lines': {}, 'kinds': {}, 'also': {}}
-    for rel, field in (('data/items/room_objects.json', 'lines'), ('data/items/room_objects.json', 'also'), ('data/props/contents_kinds.json', 'kinds')):
+    out = {'lines': {}, 'also_props': {}, 'kinds': {}}
+    for rel, fields in zip(INPUTS, (('lines', 'also_props'), ('kinds',))):
         path = os.path.join(rr.ROOT, rel)
         if os.path.exists(path):
             with open(path, encoding='utf-8') as f:
-                out[field] = json.load(f).get('also_props' if field == 'also' else field, {})
+                data = json.load(f)
+                out.update({field: data.get(field, {}) for field in fields})
     return out
 
 
+@cache
+def contents_patterns():
+    with open(os.path.join(rr.ROOT, 'data/props/rules.json'), encoding='utf-8') as handle:
+        policy = json.load(handle)['frozen_contents']
+    return re.compile(policy['dropped']), re.compile(policy['fixed']), re.compile('|'.join(policy['unfixed']))
+
+
+def eligible_lines(contents, object_lines, portable_lines=()):
+    dropped, fixed, unfixed = contents_patterns()
+    for raw in contents.splitlines():
+        line = raw.strip()
+        if not line or line in portable_lines:
+            continue
+        words = ' '.join(line.lower().split())
+        if not dropped.search(words) and (
+                object_lines.get(line, ('',))[0] in ('fixture', 'feature')
+                or fixed.search(words) or not unfixed.search(words)):
+            yield line
+
+
+def drawn_lines(contents, eligible, also):
+    picked = set(eligible)
+    for raw in contents.splitlines():
+        line = raw.strip()
+        if line in picked or line in also:
+            yield line
 
 
 def seen_roofed(ctx):
@@ -33,19 +59,14 @@ def seen_roofed(ctx):
 
 
 def fill(self, ctx, read, kind_of, item_name):
-    """`self` is the Baker. One more reading source (FEAT.126, FIX.349): the room's contents lines that name a thing which stays (the fixture lines
-    of data/items/room_objects.json, sorted from the map's contents) draw the registry kind they name, where the room has none
-    of it yet; `origin: words` with the line as evidence. A read room only (Q3), a registry that draws the kind (a `none`
-    row is the registry's decision), nothing a hand layer suppresses, no frontage kind, no bridge, no tree under a roof, and no room of an excluded area."""
     if not read or not self.contents['lines'] or ctx['room'].get('area') in EXCLUDED_AREAS:
         return
-    bake = sys.modules[type(self).__module__]   # the Baker's module holds the placement sets
+    bake = sys.modules[type(self).__module__]
     roofed = room_sky.covered(room_sky.of_room(ctx['room'])) or seen_roofed(ctx)
-    also = self.contents.get('also', {})   # things that can be taken and are drawn as well (a skeleton)
     r, seen = ctx['r'], ctx['seen']
     have = {kind_of(it['prop']) for it in r.items}
-    for line in (ctx['room'].get('contents') or '').split('\n'):
-        line = line.strip()
+    also = self.contents.get('also_props', {})
+    for line in drawn_lines(ctx['room'].get('contents') or '', ctx['contents_lines'], also):
         entry = self.contents['lines'].get(line) or (['item'] + list(also[line]) if line in also else None)
         if not entry or entry[0] not in ('fixture', 'item'):
             continue
@@ -64,11 +85,11 @@ def fill(self, ctx, read, kind_of, item_name):
         if len(drawn) != 1 or drawn[0] not in self.kinds:
             continue
         kind, look = drawn[0], ''
-        if kind in ('corpse', 'bones'):   # a skeleton the contents name looks as the readings' words do (corpse_look)
+        if kind in ('corpse', 'bones'):
             kind, look = bake.corpse_look(kind, {'kind': noun, 'what': line}, ctx['key'])
         if kind in have or kind in seen.get('suppress', ()) or kind in bake.FRONTAGE_KINDS + ('bridge',) or \
                 (kind in bake.UNDER_A_ROOF_NOT and roofed):
-            continue   # frontage() places a hut or house; bridges come from the catalogue; no tree under a roof
+            continue
         have.add(kind)
         self.contents_filled[kind] += 1
         self.words['filled'][kind] += 1

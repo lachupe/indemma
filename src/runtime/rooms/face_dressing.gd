@@ -160,7 +160,7 @@ static func dress(view: MapRoomView, surface: Node3D, side: int, plane: Vector3)
 		if pool.is_empty():
 			continue
 		var name: String = pool[int(float(piece["pick"]) * pool.size()) % pool.size()]
-		var mesh: Mesh = NatureKit.mesh(name)
+		var mesh: Mesh = NatureMeshes.mesh(name)
 		if mesh == null:
 			continue
 		RoomBorders.scratch(node)

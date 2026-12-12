@@ -1,45 +1,45 @@
 ---
 id: "FIX.1108"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "6fd5a91f2586 2026-12-12"
+stage: "shots"
+branch: "fix/release-ci-1108"
+stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1108 — Release CI: native_store.py imports bake.shared.gzip_io but the store-libraries job checks out only tools/release (ModuleNotFoundError since c40ec2979d)
 ## Goal and scope
 
-<Observable behavior; owned paths; relevant contract/design links.>
-
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+Restore the release workflow's `store` job by including the Python modules that `native_store.py` imports. Guard every sparse workflow job in `.github/workflows/*.yml` against omissions in the repository import closure of its Python scripts.
 
 ## Acceptance
 
-- <Behavior or invariant distinguishing success.>
-- <Compatibility requirement when relevant.>
+- The `store` checkout includes `tools/release` and the `bake/shared` modules reached by `native_store.py`.
+- The guard follows direct and transitive repository imports, including imports inside functions. A failure identifies the workflow job and each missing file.
+- The guard fails against `origin/main`'s `release.yml` and passes with the corrected workflow.
 
 ## Validation
 
-<Named development check; quick-gate invocation; broader verifier/visual/live
-follow-up if required. NO SLOT is incomplete, never a pass.>
+- `python3 -m unittest tests.test_release_sparse_checkouts`
+- `python3 -m unittest tests.test_release_workflow`
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
+`native_store.py` imports `gzip_io` and `native_cache`. `native_cache` also imports `paths`, which adds no repository imports. Git's default cone mode includes `bake/__init__.py` as a file in a parent directory of `bake/shared`.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated: 2026-12-12 CET
+Commit: `fix/release-ci-1108`
+Implemented: The `store` job includes `bake/shared`. The guard uses the test picker's recursive Python import closure and runs on changes to workflows or any Python file under `tools/` or `bake/`. The live and synthetic checks cover current-repository sparse checkouts, cone directories, non-cone patterns and literal Python invocations.
+Validation: The guard reported five missing files for `origin/main`'s `store` job at `940c2b294b` and zero for the corrected workflow. `python3 -m unittest tests.test_release_sparse_checkouts tests.test_pick_tests` ran 32 tests and passed. The additional picker-dependent suites and release workflow check ran 76 tests with six skips because `strace` was unavailable.
+Next action: hand over
+Blockers / unverified: GitHub Actions release run remains unverified.
 
 ## Found 2026-12-12 (release worker, run 48921410803)
 

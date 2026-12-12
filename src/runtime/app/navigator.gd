@@ -227,7 +227,6 @@ func take_room(id: String, relocate: bool = false, received_ms: int = -1) -> boo
 	ports.ui.tell("Offline step" if walk else "Relocated to destination; previous motion cancelled.")
 	ports.ui.hud.minimap.centre_on(ports.body_view.current, ports.body_view.body_room)
 	ports.ui.refresh_present()
-	ports.ui.update_status()
 	# The profile's map progress: the body has stood here. See note_visit().
 	discovery.note_visit(id, from, walk)
 	# Out of the character's eyes the rooms seen change with every step.

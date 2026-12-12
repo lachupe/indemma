@@ -167,7 +167,7 @@ static func build_prop_thicket(view: MapRoomView, holder: Node3D, length: float,
 	var shades: Array[int] = [shade, clampi(shade + (1 if rng.randf() < 0.5 else -1), 0, NatureKit.HEDGE_SHADES.size() - 1)]
 	var turn := Basis(Vector3.UP, holder.rotation.y)
 	var place := func(piece: String, size: Vector3, x: float, z: float, tone: int) -> void:
-		var mesh: Mesh = NatureKit.hedge_mesh(piece)
+		var mesh: Mesh = NatureMeshes.hedge_mesh(piece)
 		if mesh == null:
 			return
 		var node := MeshInstance3D.new()

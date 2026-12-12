@@ -31,15 +31,6 @@ var stretches: Array[Dictionary] = []
 ## The band's reach (RoomBands.band_reach()) where kind is BAND, for build_band() not to read it again.
 var band: Dictionary = {}
 
-## The plan of a side from its facts (RoomBorders.side_facts()); reads nothing else:
-##   kind             "rock" or "hedge"
-##   stretches        the stretches the side lays (stretch()): the whole side's, or a free door's (half_span finite), or several;
-##                    [the whole side, closed] where not given
-##   clean_top        the room is the top of a single boulder or rock (TerrainDressing.clean_top())
-##   faces_clean_top  the cell across holds such a top (RoomBorders.faces_clean_top())
-##   surfaced         the surface owns the room's ground (R2)
-##   band             the band's reach, empty where the side bands nothing (RoomBands.band_reach())
-##   town_fence       the side's style is a town's stated fence (MapPresentation.TOWN_FENCE_EVIDENCE)
 static func decide(facts: Dictionary) -> SidePlan:
 	var plan := SidePlan.new()
 	plan.material = str(facts.get("kind", ""))

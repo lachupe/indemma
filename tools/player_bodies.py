@@ -23,8 +23,9 @@ each, are in docs/tasks/player-bodies/README.md.
     tools/player_bodies.py install CODE NAME [--park FILE ...] [--zip FILE]
                                                  the body's newest zip in keep/ as assets/creatures/tripo/players/
                                                  NAME.glb: refused without a rig; 1K with its 2K/4K tiers, its portrait's
-                                                 `body`, first among the race's Tripo bodies in data/races.json, the
-                                                 bodies --park names moved to parked_bodies; then ./run.sh --headless
+                                                 `body` (assets/ui/avatars/index.json, the one list of player bodies),
+                                                 the earlier body --park names added to the race's parked_bodies in
+                                                 data/races.json; then ./run.sh --headless
                                                  --import, the gate, tools/store.sh push --only=creatures,texture_variants
 
 plan keeps a body's code and anything already recorded (picture, models) when it is run again. The T-pose picture
@@ -264,7 +265,6 @@ def intake(source, dry):
 
 RACE_TABLE = os.path.join(ROOT, "data", "races.json")
 PLAYERS = "res://assets/creatures/tripo/players/"
-## The race a portrait's artwork race is drawn under in data/races.json.
 RACE_OF = {"zaugurz": "orc", "beorning-bear": "man"}
 
 
@@ -287,7 +287,6 @@ def run_blender(script, *args):
 
 
 def set_list(text, race_id, field, paths):
-    """data/races.json is laid out by hand: rewrite one race's one-line list in place, or add it after female_bodies."""
     races = list(re.finditer(r'"id": "([^"]+)", "name": "[^"]+", "side"', text))
     start = next(m.start() for m in races if m.group(1) == race_id)
     end = next((m.start() for m in races if m.start() > start), len(text))
@@ -297,10 +296,8 @@ def set_list(text, race_id, field, paths):
     if match:
         block = block[:match.start()] + value + block[match.end():]
     else:
-        anchor = re.search(r'"female_bodies": \[[^\]]*\],?', block)
-        indent = re.search(r'\n(\t+)"female_bodies"', block).group(1)
-        comma = "," if anchor.group(0).endswith(",") else ""
-        block = block[:anchor.end()] + ("" if comma else ",") + "\n" + indent + value + comma + block[anchor.end():]
+        anchor = re.search(r'\n(\t+)"id": "[^"]+", "name": "[^"]+", "side"[^\n]*', block)
+        block = block[:anchor.end()] + "\n" + anchor.group(1) + value + "," + block[anchor.end():]
     return text[:start] + block + text[end:]
 
 
@@ -338,31 +335,28 @@ def install(code, name, park, chosen):
     os.remove(full)
     model.update({"installed": path, "rig": "%d bones" % found["bones"], "triangles": finished.get("tris")})
     write(PLAN, plan)
+    earlier = []
     for where, key in (("index.json", "avatars"), ("prompts.json", "assets")):
         table = read(os.path.join(AVATARS, where))
         for avatar in table[key]:
             if avatar["id"] == body["avatar"]:
+                if where == "index.json" and avatar.get("body") and os.path.basename(avatar["body"]) in park:
+                    earlier.append(avatar["body"])
                 avatar["body"] = path
         with open(os.path.join(AVATARS, where), "w") as f:
             f.write(json.dumps(table, indent=2, ensure_ascii=where == "index.json") + "\n")
     race_id = RACE_OF.get(body["race"], body["race"])
-    field = "female_bodies" if body["sex"] == "female" else "bodies"
-    with open(RACE_TABLE) as f:
-        text = f.read()
-    race = next(r for r in json.loads(text)["races"] if r["id"] == race_id)
-    listed = [p for p in race.get(field, []) if p != path and os.path.basename(p) not in park]
-    tripo = sum(1 for p in listed if p.startswith(PLAYERS) or p.endswith("_Tripo.glb"))
-    listed.insert(tripo, path)
-    parked = race.get("parked_bodies", []) + [p for p in race.get(field, []) if os.path.basename(p) in park]
-    text = set_list(text, race_id, field, listed)
-    if parked != race.get("parked_bodies", []):
-        text = set_list(text, race_id, "parked_bodies", parked)
-    json.loads(text)
-    with open(RACE_TABLE + ".tmp", "w") as f:
-        f.write(text)
-    os.replace(RACE_TABLE + ".tmp", RACE_TABLE)
-    print("%s %s: %d triangles, %d bones, %s %s, portrait %s%s" % (code, path, finished.get("tris", 0), found["bones"],
-          race_id, field, body["avatar"], ", parked " + ", ".join(park) if park else ""))
+    if earlier:
+        with open(RACE_TABLE) as f:
+            text = f.read()
+        race = next(r for r in json.loads(text)["races"] if r["id"] == race_id)
+        text = set_list(text, race_id, "parked_bodies", race.get("parked_bodies", []) + earlier)
+        json.loads(text)
+        with open(RACE_TABLE + ".tmp", "w") as f:
+            f.write(text)
+        os.replace(RACE_TABLE + ".tmp", RACE_TABLE)
+    print("%s %s: %d triangles, %d bones, %s, portrait %s%s" % (code, path, finished.get("tris", 0), found["bones"],
+          race_id, body["avatar"], ", parked " + ", ".join(earlier) if earlier else ""))
 
 
 ## body-proportions (the user, 2026-10-25: "Is it possible to manually pull the arms a bit to fit the 1.0 rule?"; "Not

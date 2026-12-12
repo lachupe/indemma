@@ -15,22 +15,9 @@ WORLD = ""
 NEAR = 1e-3
 
 
-def plain(value):
-    if isinstance(value, list):
-        return [plain(part) for part in value]
-    if not isinstance(value, dict):
-        return value
-    kind = value.get("#")
-    if kind == "d":
-        return {key if isinstance(key, (str, int, float)) else tuple(key): held
-                for key, held in zip(plain(value["k"]), plain(value["v"]))}
-    if kind is not None:
-        return plain(value["v"])
-    return {key: plain(held) for key, held in value.items()}
-
-
 class Laid:
     def __init__(self, document):
+        from bake.layout.baked_layout import plain
         layout = document["layout"]
         self.frames = plain(layout["frames"])["frame_of"]
         self.local = plain(layout["places"])["local"]

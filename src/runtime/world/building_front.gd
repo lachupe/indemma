@@ -13,7 +13,7 @@ const SEATS: String = CaveMouth.SEATS
 const META: StringName = &"front_stand"
 
 ## The bake's front of the way `way` ({"room", "dir"}: the room outside and its side), {} where the bake gave none.
-## The keys of a front row (mouth_seats.json `buildings`) the game reads: here, RoomExits.inside_fronts(), CaveMouth.front_no_ground(),
+## The keys of a front row (mouth_seats.json `buildings`) the game reads: here, RoomExits.inside_fronts(), KeptClear.front_no_ground(),
 ## InlayDoor. docs/contracts/facts.json `building.front_row` lists the same (`game_reads`); the bake writes every key but its INTERNAL ones
 ## (bake/planes/building_fronts.py written()), and tests/test_building_fronts.py fails a read key the bake would drop (the boathouse of 21446 E
 ## lost `on_water` that way and stood under the river). A new read key goes here and in the row's list.
@@ -21,7 +21,7 @@ const ROW_KEYS: Array[String] = ["along", "back", "depth", "gap", "gate", "insid
 	"width", "with"]
 
 static func of(catalogue: MapCatalogue, way: Dictionary) -> Dictionary:
-	var seats: Variant = CaveMouth.seats_of(catalogue)
+	var seats: Variant = KeptClear.mouth_seats(catalogue)
 	if not seats is Dictionary:
 		return {}
 	var found: Variant = ((seats as Dictionary).get("buildings", {}) as Dictionary).get("%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))])
@@ -45,7 +45,7 @@ static func shown_of(shown: Dictionary, front: Dictionary) -> Dictionary:
 ## The piece the bake picked for the way `way` ({"room", "dir"}) from its look (the seats file's `entrances`, bake/planes/entrance_fronts.py table(): a
 ## row or none, a cave's door, a small room's), "" where it picked none or the file is absent.
 static func entrance_of(catalogue: MapCatalogue, way: Dictionary) -> String:
-	var seats: Variant = CaveMouth.seats_of(catalogue)
+	var seats: Variant = KeptClear.mouth_seats(catalogue)
 	if not seats is Dictionary:
 		return ""
 	return str(((seats as Dictionary).get("entrances", {}) as Dictionary).get("%s:%s" % [str(way.get("room", "")), str(way.get("dir", ""))], ""))
@@ -158,14 +158,14 @@ static func add_gate(root: LocalSpaceRoot, front: Dictionary, origin: Vector3i) 
 ## A room drawn smaller than its cell (a member of a miniature, MapLayout.scale_of() under 1) takes no row: the bake measures a row in the
 ## world's units against a whole cell, and on a room drawn at 0.2 its 4-unit row filled the room (Cosy Smial at 117736 S stood into the
 ## hamlet's north house and on the player's spot, FIX.614); the space stands on its own footprint at its frame's scale instead.
-## A row with no ground (CaveMouth.front_no_ground()) stands nothing: true, no icon; nor a door of one house whose model stands at another
+## A row with no ground (KeptClear.front_no_ground()) stands nothing: true, no icon; nor a door of one house whose model stands at another
 ## front (`with`, ADR 0163).
 static func stand_front(root: LocalSpaceRoot, shown: Dictionary, origin: Vector3i, ground_too: bool) -> bool:
 	var scaled: bool = root.catalogue.layout.scale_of(root.outside_room()) < 0.999 if not root.outside_room().is_empty() else false
 	var front: Dictionary = {} if shown.has("stairwell") or scaled else of(root.catalogue, root.entry)
 	if front.is_empty():
 		return false
-	if not CaveMouth.front_no_ground(front).is_empty():
+	if not KeptClear.front_no_ground(front).is_empty():
 		return true
 	# a second door of one house (ADR 0163: "One house, both doors"): the bake stood the house's one model at its other front (`with`)
 	if front.has("with"):

@@ -181,7 +181,7 @@ static func band_site(view: MapRoomView, ctx: Dictionary, across: Dictionary) ->
 	var other: String = str(ctx.get("across_room", ""))
 	if view.room_build != null and not other.is_empty():
 		for direction: String in ["up", "down"]:
-			theirs = theirs and not KnownExits.shown(view.room_build.catalogue, other, direction)
+			theirs = theirs and not KnownWays.shown(view.room_build.catalogue, other, direction, DiscoveryPolicy.of(view.room_build.catalogue))
 	elif other.is_empty():
 		theirs = false
 	ctx["hill_theirs"] = theirs
@@ -368,7 +368,7 @@ static func band_line_setup(view: MapRoomView, ctx: Dictionary, into: float, bes
 	var other: String = str(ctx.get("across_room", ""))
 	if view.room_build != null and not other.is_empty():
 		for direction: String in ["up", "down"]:
-			theirs = theirs or KnownExits.shown(view.room_build.catalogue, other, direction)
+			theirs = theirs or KnownWays.shown(view.room_build.catalogue, other, direction, DiscoveryPolicy.of(view.room_build.catalogue))
 	var plus_ok: bool = near_ok if into > 0.0 else far_ok
 	var minus_ok: bool = far_ok if into > 0.0 else near_ok
 	var plus_ways: bool = mine if into > 0.0 else theirs
@@ -465,7 +465,7 @@ static func band_clear_room(view: MapRoomView, room: String) -> bool:
 	if view.room_build == null:
 		return false
 	for direction: String in ["up", "down"]:
-		if KnownExits.shown(view.room_build.catalogue, room, direction):
+		if KnownWays.shown(view.room_build.catalogue, room, direction, DiscoveryPolicy.of(view.room_build.catalogue)):
 			return false
 	for facing: int in range(4):
 		if not SpaceRead.inner_footprint(view.room_build.layout, room, facing).is_empty():
@@ -538,7 +538,7 @@ static func band_foreign(view: MapRoomView, side: int, other: String, rects: Arr
 	var shift: Vector2 = Vector2(view.normals[side].x, view.normals[side].z) * Grid.SIZE
 	var ways: Array[String] = []
 	for direction: String in ["up", "down"]:
-		if KnownExits.shown(view.room_build.catalogue, other, direction):
+		if KnownWays.shown(view.room_build.catalogue, other, direction, DiscoveryPolicy.of(view.room_build.catalogue)):
 			ways.append(direction)
 	if not ways.is_empty():
 		var theirs: Dictionary = RoomAnchors.resolve(view.room_build.catalogue, view.room_build.overlay, other, ways)

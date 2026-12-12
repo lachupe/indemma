@@ -326,7 +326,7 @@ func dark_keep_checks() -> void:
 	var scale: Vector3 = icon.pieces[0].transform.basis.get_scale()
 	check(is_equal_approx(scale.x, scale.y) and is_equal_approx(scale.y, scale.z), "scaled alike on every axis: %s" % scale)
 	icon.free()
-	var mesh: Mesh = NatureKit.mesh(keep)
+	var mesh: Mesh = NatureMeshes.mesh(keep)
 	var foremost := Vector3(0.0, 0.0, -INF)
 	if mesh != null:
 		for point: Vector3 in mesh.get_faces():

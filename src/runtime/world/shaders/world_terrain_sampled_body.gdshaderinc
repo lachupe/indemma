@@ -137,12 +137,11 @@ bool land_near_at(vec2 xz, float pixel, out LandNear n) {
 	return true;
 }
 
-vec3 land_near_detail(vec2 xz, float road, float eye_away, vec3 to_eye, float share, float country, out vec3 slope) {
+vec3 land_near_detail(vec2 xz, float road, float eye_away, vec3 to_eye, float share, float country, bool has_near, LandNear cm, out vec3 slope) {
 	vec2 dx = dFdx(xz);
 	vec2 dy = dFdy(xz);
 	float texel = bake_texel_at(xz, length(fwidth(xz)));
-	LandNear cm;
-	if (!land_near_at(xz, length(fwidth(xz)), cm) || cm.layers.x < 0) {
+	if (!has_near || cm.layers.x < 0) {
 		slope = vec3(0.0);
 		return vec3(1.0);
 	}
@@ -213,8 +212,6 @@ void fragment() {
 	float country;
 	land_baked(world_xz, class_wander, color, lit_bump, sea, baked_cover, marsh_here, country);
 	float baked_hold = baked_cover.r;
-	vec4 near = texture(noise_map, world_xz / 29.0);
-	vec4 far = texture(noise_map, world_xz / 260.0);
 #ifdef MOUNTAIN_SURFACE
 	float live_face;
 	ms_facing(normal, live_face);
@@ -222,6 +219,8 @@ void fragment() {
 	float drawn_steep = 1.0 - abs(drawn_facing.y) / max(length(drawn_facing), 1e-7);
 	live_face = max(live_face, smoothstep(0.35, 0.6, max(1.0 - normal.y, drawn_steep)));
 	if (mountain_surface_on && (live_face > 0.001 || fwidth(live_face) > 0.0)) {
+		vec4 near = texture(noise_map, world_xz / 29.0);
+		vec4 far = texture(noise_map, world_xz / 260.0);
 		float mountain = smoothstep(0.3, 0.56, country + (near.g - 0.5) * 0.3 + (far.b - 0.5) * 0.24);
 		bool pictured;
 		vec3 rock_normal;
@@ -241,7 +240,8 @@ void fragment() {
 	float road_pool = sea * smoothstep(0.4, 0.8, road_here);
 #ifdef GROUND_SURFACE
 	LandNear marsh_near;
-	if (land_near_at(world_xz, length(fwidth(world_xz)), marsh_near)) {
+	bool has_near = land_near_at(world_xz, length(fwidth(world_xz)), marsh_near);
+	if (has_near) {
 		marsh_here = marsh_near.marsh;
 	}
 #endif
@@ -252,7 +252,7 @@ void fragment() {
 	float near_share = gs_detail_share(near_away) * (1.0 - max(sea, river));
 	if (near_share > 0.001 || fwidth(near_share) > 0.0) {
 		vec3 near_slope;
-		color *= land_near_detail(world_xz, road_here, near_away, normalize(CAMERA_POSITION_WORLD - world_at), near_share, country, near_slope);
+		color *= land_near_detail(world_xz, road_here, near_away, normalize(CAMERA_POSITION_WORLD - world_at), near_share, country, has_near, marsh_near, near_slope);
 		lit_bump = normalize(lit_bump + near_slope);
 	}
 #endif

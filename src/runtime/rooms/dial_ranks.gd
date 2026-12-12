@@ -59,11 +59,10 @@ static func counted_at(room: Node3D, point: Vector3) -> bool:
 	return false
 
 static func floor_share(room: Node3D, kind: String, point: Vector3) -> float:
-	return TerrainDressing.TRUNK_SHARE if NatureKit.is_tree(kind) and counted_at(room, point) else 1.0
+	return TerrainPlacing.TRUNK_SHARE if NatureKit.is_tree(kind) and counted_at(room, point) else 1.0
 
 static func on_dial(room: MapRoomView, catalogue: MapCatalogue) -> bool:
-	return DistanceDial.on(DistanceDial.numbers(catalogue)) and not room.miniature and catalogue.layout != null \
-		and catalogue.layout.frame_of(room.id) == MapLayout.WORLD and room.terrain != "INDOORS"
+	return DressingSite.dialled(catalogue, room.id, DistanceDial.numbers(catalogue), room.miniature, room.terrain)
 
 static func keep(room: Node3D, batch: MultiMeshInstance3D, custom: PackedColorArray, ranks: PackedFloat32Array, feet: AABB) -> void:
 	batch.set_meta(CUSTOM, custom)
@@ -87,3 +86,21 @@ static func palette_drawn(mesh: Mesh, material: Material) -> bool:
 		if own == null or not Palette.is_palette(own.shader):
 			return false
 	return mesh.get_surface_count() > 0
+
+static func landmark_of(dial: Dictionary, stood: Array) -> Node3D:
+	if not DistanceDial.on(dial):
+		return null
+	var kinds: Array = dial.get("landmark_kinds", [])
+	var found: Node3D = null
+	var tallest: float = -1.0
+	for pair: Array in stood:
+		var holder: Node3D = pair[0]
+		var item: Dictionary = pair[1]
+		if str(item.get("origin", "")) == "seeded" or not PropNames.kind_of(str(item.get("prop", ""))) in kinds \
+				or str(item.get("amount", "one")) != "one" or int(item.get("n", 0)) > 1 or item.has("amount_copy"):
+			continue
+		var height: float = MapProps.extent_of(holder).size.y * holder.scale.y
+		if height > tallest:
+			found = holder
+			tallest = height
+	return found

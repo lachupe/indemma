@@ -88,3 +88,11 @@ cache, which are main-thread state with no lock. The loader now touches only the
 index_rooms()). CaveFormationDraw makes its shapes itself on the main thread, a kind at a time inside the frame budget
 (cave_formations.shapes), once a cave frame is drawn, and asks for formation tiles when all are made; shapes_of() is gone.
 SideKitDraw.build_looks() makes at least one mesh a frame, as make_shapes() does, so a spent budget cannot stall either.
+
+## Covers
+
+| request | room | words | picture |
+|---|---|---|---|
+| db0ad6e924d9d7969a7c5b0182f6c9ca | 1490 Tower Hills | "fps drops to 16 here#" | `<keep>/finds/request-pictures/db0ad6e924d9d7969a7c5b0182f6c9ca.webp` |
+
+Arrived 2026-12-12T10:32:27Z from the user's install (10947ad3, client 0.2.0); filed here by the Coordinator's call.

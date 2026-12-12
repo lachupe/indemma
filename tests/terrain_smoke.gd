@@ -988,7 +988,7 @@ func check_dark_wood() -> void:
 			trees += 1
 			tallest = maxf(tallest, pose.basis.get_scale().y * mesh.get_aabb().size.y)
 	check(trees >= 12, "Mirkwood's trees stand close: %d in the room" % trees)
-	check(tallest > TerrainDressing.MAX_TREE_HEIGHT, "and taller than an ordinary wood's: %.1f" % tallest)
+	check(tallest > TerrainPlacing.MAX_TREE_HEIGHT, "and taller than an ordinary wood's: %.1f" % tallest)
 	check(crowned, "Their crowns are drawn with the crowns' material, which opens from above")
 	app.camera_controller.set_first_person(false)
 	for frame: int in range(3): await process_frame

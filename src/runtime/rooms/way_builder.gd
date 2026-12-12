@@ -41,7 +41,7 @@ static func build_room(view: MapRoomView, stairs: Node3D, direction: String, anc
 	stairs.add_child(way)
 	RoomWaysBuilder.build(view, way, direction, anchor)
 	var arrow: Vector3 = way.position + WayShape.mouth(anchor) + Vector3.UP * 0.35
-	var far_down: String = KnownExits.far_end(catalogue, view.id, "down") if direction == "down" else ""
+	var far_down: String = KnownWays.far_end(catalogue, view.id, "down", DiscoveryPolicy.of(catalogue)) if direction == "down" else ""
 	var deep: bool = not far_down.is_empty() and view.laid_out(far_down) \
 		and catalogue.layout.ground.stand_height(view.id) - catalogue.layout.ground.stand_height(far_down) > WayShape.stair_most()
 	var covered: bool = direction == "down" and view.surfaced and view.buried_way(stairs)

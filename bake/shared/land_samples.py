@@ -61,8 +61,8 @@ def sample_drawn_many(fine, cuts, box, east, north):
     """sample_drawn() at arrays of points (the one owner of the drawn land)."""
     shape, east, north = np.shape(east), np.ravel(east).astype(np.float64), np.ravel(north).astype(np.float64)
     rows, columns = fine.shape
-    fx = (east - box["west"] + 0.5) * 8 - 0.5
-    fy = (box["north"] + 0.5 - north) * 8 - 0.5
+    fx = ((east - (box["west"] - 0.5)) * 8 - 0.5).astype(np.float32).astype(np.float64)
+    fy = (((box["north"] + 0.5) - north) * 8 - 0.5).astype(np.float32).astype(np.float64)
     cx, cy = np.floor(fx).astype(np.int64), np.floor(fy).astype(np.int64)
     tx, ty = fx - cx, fy - cy
     x0, x1, y0, y1 = (np.clip(v, 0, n - 1) for v, n in ((cx, columns), (cx + 1, columns), (cy, rows), (cy + 1, rows)))

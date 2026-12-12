@@ -1,17 +1,14 @@
 {
 	"schema": 1,
 	"_comment": [
-		"MUME's playable races, the classes offered at character creation, and the bodies a player profile can be drawn with.",
+		"MUME's playable races, and the classes offered at character creation. A player's body is its portrait's (assets/ui/avatars/index.json 'body'), never listed here.",
 		"Read by src/runtime/profile/profile_races.gd. Researched from mume.org's help pages (races, pray, hometowns, men, elves, hobbits, dwarves, orcs, trolls, black_numenoreans), the powwow logs and the map; see the profile notes in CHANGELOG.md.",
 		"'mume' lists the words GMCP Char.StatusVars 'race' is expected to carry for the race, and each subrace's 'mume' the 'subrace' word. Only the troll example ({\"race\":\"Troll\",\"subrace\":\"Cave Troll\"}) is documented; the rest follow MUME's info and whois lines and are unverified until a live session reports them.",
 		"'height' is the matching archetype's in data/creature_catalogue.json, so that the player stands as tall as the mobs of the same race; trolls are the exception, at 2.30, the middle of MUME's 2.0 to 2.6 for player trolls. 'tint' is the archetype's colour, kept for later: the player's own ring keeps the player's colour.",
-		"'bodies' are paths under 'body_root', best first. They are the Meshy player bodies (assets/creatures/meshy/players/), animated from the Universal Animation Library by RetargetedBody, so every one answers all eight poses and all sixteen actions. Choosing a class moves the bodies its 'prefer' list names to the front.",
 		"'parked_bodies' (FEAT.110, 2026-10-24) are a race's earlier bodies, replaced by the Tripo player bodies made from the picked portraits (docs/tasks/player-bodies/README.md): no longer offered to players, the files kept for other uses (NPCs). An earlier body is parked only once a new one takes its place: the trolls' all at once, the Meshy orc warrior for the Tripo body of the same orc (avatar orc--warrior--male--03), the Meshy orc casters for the shamans. Elsewhere by type: a Meshy warrior, caster or scout is parked once a new body of that type (its name's Warrior, Caster or Scout) is in for the race and sex, the Quaternius stand-ins once all three are; Schu stays first among the dwarf women, the Beorning bodies stay until theirs come.",
 		"Each parked body is a named NPC's (FEAT.110, 2026-10-25, the user: 'make sure old bodies are still in the pool and reused'): a hand's 'model' in data/mobs/mobs.json or a notable's in data/mobs/notables.json, or zone_models.json; one left unused is listed in 'parked_unused' with the reason. A parked body under /players/ is never a common mob's (CreatureCatalogue.scan()); tests/profiles_smoke.gd checks both.",
-		"'bodies' are the men's, or the only ones a race has; 'female_bodies' are the women's. A path starting res:// is used as it is: the Quaternius Ultimate Modular Men and Women, which RetargetedBody animates from the same library. A male character is offered the men's bodies first and a female one the women's, each followed by the rest, so no body is ever out of reach; a race with no female body gives both the same list, and says so in its 'female_note'.",
 		"'pray' lists what help/pray lets the race pray to from the Halls of Awaiting, each with the room a prayer lands in where the logs show it ('verified') or where it is only the likeliest room ('likely'). 'homes' are the race's own towns, from help/hometowns and the 'You are welcome in' line of info, or for the Shadow's races where they live and keep a board: a home is not a pray destination unless 'pray' names it too. The Shadow's races have no pray list: help/pray says praying to a city works only in the Halls of Mandos, evil Men may pray only to Tharbad, and an old player FAQ says evil characters pray from the Barad-dur dungeon and land at random."
 	],
-	"body_root": "res://assets/creatures/meshy/players/",
 	"parked_unused": {
 		"res://assets/creatures/meshy/players/Dwarf_Scout_Female_Meshy.glb": "crude low-poly: replace. Was Heidi the stable-hand's (FEAT.110 review 2026-10-25, the user: 'remove models like this from prominent positions'); see data/players/replace-soon.json.",
 		"res://assets/creatures/meshy/players/Black_Numenorean_Scout_Female_Meshy.glb": "crude low-poly: replace. Was Thena Shadowstalker's (FEAT.110 review 2026-10-25, the user: 'remove models like this from prominent positions'); see data/players/replace-soon.json.",
@@ -47,8 +44,6 @@
 				{"name": "Tharbad", "room": "mume:4217921"},
 				{"name": "Anduin Vale", "room": "mume:4091363", "subraces": ["beorning"]}
 			],
-			"bodies": ["res://assets/creatures/tripo/players/Man_Scout_Male_Tripo.glb", "res://assets/creatures/tripo/players/Man_Warrior_Caster_Male_Tripo.glb", "res://assets/creatures/tripo/players/Man_Caster_Male_Tripo.glb", "res://assets/creatures/meshy/players/Beorning_Warrior_Male_Meshy.glb"],
-			"female_bodies": ["res://assets/creatures/tripo/players/Man_Caster_Female_Tripo.glb", "res://assets/creatures/tripo/players/Man_Warrior_Caster_Female_Tripo.glb", "res://assets/creatures/meshy/players/Man_Scout_Female_Meshy.glb", "res://assets/creatures/quaternius/people/Medieval_Woman.gltf", "res://assets/creatures/quaternius/people/Traveller_Female.glb", "res://assets/creatures/quaternius/people/Witch.glb", "res://assets/creatures/meshy/players/Beorning_Warrior_Female_Meshy.glb"],
 			"parked_bodies": ["res://assets/creatures/meshy/players/Man_Warrior_Male_Meshy.glb", "res://assets/creatures/meshy/players/Man_Caster_Male_Meshy.glb", "res://assets/creatures/meshy/players/Man_Scout_Male_Meshy.glb", "res://assets/creatures/quaternius/people/Farmer.glb", "res://assets/creatures/quaternius/people/Traveller_Male.glb", "res://assets/creatures/meshy/players/Man_Warrior_Female_Meshy.glb", "res://assets/creatures/meshy/players/Man_Caster_Female_Meshy.glb"]
 		},
 		{
@@ -70,8 +65,6 @@
 				{"name": "Lórien", "room": "mume:12711706"},
 				{"name": "Rivendell", "room": "mume:377071"}
 			],
-			"bodies": ["res://assets/creatures/tripo/players/Elf_Warrior_Male_Tripo.glb", "res://assets/creatures/tripo/players/Elf_Caster_Male_Tripo.glb", "res://assets/creatures/tripo/players/Elf_Scout_Male_Tripo.glb"],
-			"female_bodies": ["res://assets/creatures/tripo/players/Elf_Warrior_Female_Tripo.glb", "res://assets/creatures/tripo/players/Elf_Warrior_Scout_Female_Tripo.glb", "res://assets/creatures/tripo/players/Elf_Warrior_Defender_Female_Tripo.glb", "res://assets/creatures/meshy/players/Elf_Caster_Female_Meshy.glb", "res://assets/creatures/quaternius/people/Traveller_Female.glb", "res://assets/creatures/quaternius/people/Medieval_Woman.gltf", "res://assets/creatures/quaternius/people/Witch.glb"],
 			"parked_bodies": ["res://assets/creatures/meshy/players/Elf_Warrior_Male_Meshy.glb", "res://assets/creatures/meshy/players/Elf_Caster_Male_Meshy.glb", "res://assets/creatures/meshy/players/Elf_Warrior_Female_Meshy.glb", "res://assets/creatures/meshy/players/Elf_Scout_Female_Meshy.glb", "res://assets/creatures/meshy/players/Elf_Scout_Male_Meshy.glb", "res://assets/creatures/quaternius/people/Traveller_Male.glb"]
 		},
 		{
@@ -88,9 +81,7 @@
 				{"name": "Fornost", "room": "mume:6856793", "note": "help/hometowns makes Half-elves welcome in Fornost, but help/pray does not let them pray there."},
 				{"name": "Lórien", "room": "mume:12711706"},
 				{"name": "Rivendell", "room": "mume:377071"}
-			],
-			"bodies": ["res://assets/creatures/meshy/players/Half_Elf_Warrior_Male_Meshy.glb", "res://assets/creatures/meshy/players/Half_Elf_Caster_Male_Meshy.glb", "res://assets/creatures/meshy/players/Half_Elf_Scout_Male_Meshy.glb", "res://assets/creatures/quaternius/people/Traveller_Male.glb"],
-			"female_bodies": ["res://assets/creatures/meshy/players/Half_Elf_Warrior_Female_Meshy.glb", "res://assets/creatures/meshy/players/Half_Elf_Caster_Female_Meshy.glb", "res://assets/creatures/meshy/players/Half_Elf_Scout_Female_Meshy.glb", "res://assets/creatures/quaternius/people/Traveller_Female.glb", "res://assets/creatures/quaternius/people/Medieval_Woman.gltf", "res://assets/creatures/quaternius/people/Witch.glb"]
+			]
 		},
 		{
 			"id": "hobbit", "name": "Hobbit", "side": "free", "mume": ["Hobbit"], "height": 1.10, "tint": "#8a7f5a",
@@ -107,8 +98,6 @@
 			"homes": [
 				{"name": "The Shire", "room": "mume:13574054"}
 			],
-			"bodies": ["res://assets/creatures/tripo/players/Hobbit_Warrior_Male_Tripo.glb", "res://assets/creatures/meshy/players/Hobbit_Caster_Male_Meshy.glb", "res://assets/creatures/meshy/players/Hobbit_Scout_Male_Meshy.glb", "res://assets/creatures/quaternius/people/Farmer.glb"],
-			"female_bodies": ["res://assets/creatures/tripo/players/Hobbit_Scout_Female_Tripo.glb", "res://assets/creatures/meshy/players/Hobbit_Warrior_Female_Meshy.glb", "res://assets/creatures/meshy/players/Hobbit_Caster_Female_Meshy.glb", "res://assets/creatures/quaternius/people/Medieval_Woman.gltf", "res://assets/creatures/quaternius/people/Traveller_Female.glb"],
 			"parked_bodies": ["res://assets/creatures/meshy/players/Hobbit_Warrior_Male_Meshy.glb", "res://assets/creatures/meshy/players/Hobbit_Scout_Female_Meshy.glb"],
 			"note": "Grown townsfolk at hobbit height stand in, as the creature catalogue's hobbits do, so that a hobbit reads as a small adult; no hobbit model is installed yet. The child is kept last for anyone who wants it."
 		},
@@ -127,8 +116,6 @@
 			"homes": [
 				{"name": "Blue Mountains", "room": "mume:5583725"}
 			],
-			"bodies": ["res://assets/creatures/tripo/players/Dwarf_Warrior_Male_Tripo.glb", "res://assets/creatures/meshy/players/Dwarf_Caster_Male_Meshy.glb", "res://assets/creatures/meshy/players/Dwarf_Scout_Male_Meshy.glb"],
-			"female_bodies": ["res://assets/creatures/private/Dwarf_Warrior_Female_Schu.glb", "res://assets/creatures/tripo/players/Dwarf_Warrior_Caster_Female_Tripo.glb", "res://assets/creatures/tripo/players/Dwarf_Scout_Female_Tripo.glb"],
 			"parked_bodies": ["res://assets/creatures/meshy/players/Dwarf_Warrior_Male_Meshy.glb", "res://assets/creatures/meshy/players/Dwarf_Warrior_Female_Meshy.glb", "res://assets/creatures/meshy/players/Dwarf_Caster_Female_Meshy.glb", "res://assets/creatures/meshy/players/Dwarf_Scout_Female_Meshy.glb"]
 		},
 		{
@@ -143,8 +130,6 @@
 				{"name": "Goblin Town", "room": "mume:9940890", "subraces": ["tarkhnarb"], "note": "The Great Hall, with the Tarkhnarb board; info says Tarkhnarb orcs are welcome in Goblin Town. Not a known landing room."},
 				{"name": "Zaugurz Outpost", "room": "mume:13086033", "subraces": ["zaugurz"], "note": "The Gathering Hall, with the Zaugurz board; info says Zaugurz orcs are welcome in the Zaugurz Outpost. Not a known landing room."}
 			],
-			"bodies": ["res://assets/creatures/tripo/Orc_Warrior_Male_Tripo.glb", "res://assets/creatures/tripo/players/Zaugurz_Warrior_Male_Tripo.glb", "res://assets/creatures/tripo/players/Uruk_Warrior_Male_Tripo.glb", "res://assets/creatures/tripo/players/Uruk_Caster_Male_Tripo.glb", "res://assets/creatures/tripo/players/Orc_Warrior_Caster_Male_Tripo.glb", "res://assets/creatures/tripo/players/Orc_Warrior_Defender_Male_Tripo.glb", "res://assets/creatures/tripo/players/Orc_Scout_Male_Tripo.glb"],
-			"female_bodies": ["res://assets/creatures/tripo/players/Zaugurz_Warrior_Female_Tripo.glb", "res://assets/creatures/tripo/players/Orc_Caster_Female_Tripo.glb", "res://assets/creatures/tripo/players/Orc_Warrior_Caster_Female_Tripo.glb", "res://assets/creatures/tripo/players/Uruk_Caster_Female_Tripo.glb", "res://assets/creatures/meshy/players/Orc_Scout_Female_Meshy.glb"],
 			"parked_bodies": ["res://assets/creatures/meshy/players/Orc_Warrior_Male_Meshy.glb", "res://assets/creatures/meshy/players/Orc_Caster_Male_Meshy.glb", "res://assets/creatures/meshy/players/Orc_Caster_Female_Meshy.glb", "res://assets/creatures/meshy/players/Orc_Warrior_Female_Meshy.glb", "res://assets/creatures/meshy/players/Orc_Scout_Male_Meshy.glb"]
 		},
 		{
@@ -158,8 +143,6 @@
 			"homes": [
 				{"name": "Troll Warrens", "room": "mume:14121913", "note": "Trolls have no citizenship; this is the room with their board."}
 			],
-			"bodies": ["res://assets/creatures/tripo/players/Troll_Warrior_Male_Monstrous_Tripo.glb", "res://assets/creatures/tripo/players/Troll_Cave_Warrior_Male_Tripo.glb"],
-			"female_bodies": ["res://assets/creatures/tripo/players/Troll_Warrior_Female_Tripo.glb"],
 			"parked_bodies": ["res://assets/creatures/meshy/players/Troll_Warrior_Male_Meshy.glb", "res://assets/creatures/meshy/players/Troll_Warrior_Slender_Male_Meshy.glb", "res://assets/creatures/meshy/players/Troll_Warrior_Female_Meshy.glb", "res://assets/creatures/meshy/players/Troll_Warrior_Slender_Female_Meshy.glb"],
 			"note": "No troll model exists yet: these are a big orc and a thug, scaled up to a troll's height."
 		},
@@ -172,23 +155,16 @@
 			"homes": [
 				{"name": "Tharbad", "room": "mume:4217921", "note": "info says Black Númenóreans are welcome in Tharbad, but they have no city to rent in and camp instead."}
 			],
-			"bodies": ["res://assets/creatures/tripo/players/Black_Numenorean_Caster_Male_Tripo.glb", "res://assets/creatures/tripo/players/Black_Numenorean_Caster_Scout_Male_Tripo.glb", "res://assets/creatures/meshy/players/Black_Numenorean_Warrior_Male_Meshy.glb"],
-			"female_bodies": ["res://assets/creatures/tripo/players/Black_Numenorean_Caster_Female_Tripo.glb", "res://assets/creatures/tripo/players/Black_Numenorean_Scout_Female_Tripo.glb", "res://assets/creatures/meshy/players/Black_Numenorean_Warrior_Female_Meshy.glb", "res://assets/creatures/quaternius/people/Witch.glb", "res://assets/creatures/quaternius/people/Medieval_Woman.gltf"],
 			"parked_bodies": ["res://assets/creatures/meshy/players/Black_Numenorean_Caster_Male_Meshy.glb", "res://assets/creatures/meshy/players/Black_Numenorean_Scout_Male_Meshy.glb", "res://assets/creatures/meshy/players/Black_Numenorean_Caster_Female_Meshy.glb", "res://assets/creatures/meshy/players/Black_Numenorean_Scout_Female_Meshy.glb"],
 			"note": "MUME counts Black Númenóreans as a subrace of Men, so GMCP may report their race as Man."
 		}
 	],
 	"classes": [
-		{"id": "warrior", "name": "Warrior", "mume": "Warrior", "guild": "warrior",
-			"prefer": ["*_Warrior_*", "Hero", "Paladin", "Knight", "Knight_01", "Knight_02", "Knight_03", "Dwarf_Warrior", "Ironbound_Marauder", "Ash_Walker", "Bone_Whittler", "Goblin_Warrior", "Blacksmith", "Thug"]},
+		{"id": "warrior", "name": "Warrior", "mume": "Warrior", "guild": "warrior"},
 		{"id": "ranger", "name": "Ranger", "mume": "Expert of the wilderness", "guild": "ranger",
-			"note": "MUME offers it as one of the warrior's choices; the ranger guild is open to everyone.",
-			"prefer": ["*_Scout_*", "Adventurer", "Traveller_Female", "Traveller_Male", "Hunter", "Elf_Archer", "Goblin_Archer", "Poacher"]},
-		{"id": "scout", "name": "Scout", "mume": "Stealthy scout", "guild": "thief",
-			"prefer": ["*_Scout_*", "Poacher", "Scavenger", "Traveller_Female", "Traveller_Male", "Goblin_Archer", "Basic_Goblin", "Bone_Whittler"]},
-		{"id": "healer", "name": "Healer", "mume": "Healer", "guild": "cleric",
-			"prefer": ["*_Caster_*", "Healer", "Monk", "Medieval_Woman"]},
-		{"id": "mage", "name": "Mage", "mume": "Master of magical arts", "guild": "mage",
-			"prefer": ["*_Caster_*", "Wizard", "Witch", "Necromancer", "Ash_Walker"]}
+			"note": "MUME offers it as one of the warrior's choices; the ranger guild is open to everyone."},
+		{"id": "scout", "name": "Scout", "mume": "Stealthy scout", "guild": "thief"},
+		{"id": "healer", "name": "Healer", "mume": "Healer", "guild": "cleric"},
+		{"id": "mage", "name": "Mage", "mume": "Master of magical arts", "guild": "mage"}
 	]
 }

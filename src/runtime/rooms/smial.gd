@@ -509,7 +509,7 @@ static func windows_mesh(door: Transform3D, reach: float) -> ArrayMesh:
 		return null
 	var surface := SurfaceTool.new()
 	surface.begin(Mesh.PRIMITIVE_TRIANGLES)
-	var piece: Mesh = NatureKit.mesh("round_window")
+	var piece: Mesh = NatureMeshes.mesh("round_window")
 	for x: float in [-3.0, 3.0]:
 		var place: Transform3D = door * Transform3D(Basis(), Vector3(x, DOOR_MIDDLE + 0.35, 0.04))
 		if piece != null:

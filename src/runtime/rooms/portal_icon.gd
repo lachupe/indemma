@@ -390,7 +390,7 @@ func build_tower(across: float, deep: float, levels: int, dark: bool, inside: bo
 	var width: float = sized.x
 	var height: float = sized.y
 	var tint: Color = TOWER_DARK if dark else TOWER_TINT
-	var shaft: Mesh = NatureKit.mesh("tower_round")
+	var shaft: Mesh = NatureMeshes.mesh("tower_round")
 	if shaft == null:
 		var plain := ShapeLibrary.make_cylinder(width * 0.5, width * 0.5, height)
 		add_piece(plain, Transform3D(Basis(), Vector3(0.0, height * 0.5, 0.0)), plain_material(tint), "Shaft")
@@ -402,7 +402,7 @@ func build_tower(across: float, deep: float, levels: int, dark: bool, inside: bo
 	for storey: int in range(count):
 		add_piece(shaft, Transform3D(Basis.from_scale(Vector3(width, rise, width)), Vector3(0.0, storey * native * rise, 0.0)),
 			material, "Shaft")
-	var top: Mesh = NatureKit.mesh("tower_battlements")
+	var top: Mesh = NatureMeshes.mesh("tower_battlements")
 	if top != null:
 		add_piece(top, Transform3D(Basis.from_scale(Vector3(width, width, width)), Vector3(0.0, height, 0.0)),
 			Palette.shade(top.surface_get_material(0) as StandardMaterial3D, tint, TOWER_SATURATION), "Battlements")
@@ -415,7 +415,7 @@ func build_house(across: float, deep: float, look: Dictionary) -> void:
 	var tint: Color = (look.get("tint", Palette.COUNTRY) as Color).lerp(Color.WHITE, 0.35)
 	add_piece(walls, Transform3D(Basis(), Vector3(0.0, HOUSE_WALLS * 0.5, 0.0)),
 		Palette.shade(null, tint * Color(0.86, 0.80, 0.70), 1.0, 0.0, Palette.DETAIL_ROCK), "Walls")
-	var roof: Mesh = NatureKit.mesh("roof_gable")
+	var roof: Mesh = NatureMeshes.mesh("roof_gable")
 	if roof != null:
 		var stretch := Vector3((width + 1.6) / NatureKit.width_of("roof_gable"), 3.2 / NatureKit.height_of("roof_gable"),
 			(depth + 1.6) / NatureKit.depth_of("roof_gable"))
@@ -455,8 +455,8 @@ func build_stair(across: float, deep: float, look: Dictionary) -> void:
 		"Opening")
 
 func build_dark_tower(across: float, deep: float, levels: int, inside: bool = true) -> void:
-	var foot: Mesh = NatureKit.mesh("dark_tower_foot")
-	var shaft: Mesh = NatureKit.mesh("dark_tower_shaft")
+	var foot: Mesh = NatureMeshes.mesh("dark_tower_foot")
+	var shaft: Mesh = NatureMeshes.mesh("dark_tower_shaft")
 	if foot == null or shaft == null:
 		build_tower(across, deep, levels, true, inside)
 		return
@@ -475,10 +475,10 @@ func build_dark_tower(across: float, deep: float, levels: int, inside: bool = tr
 	for storey: int in range(count):
 		add_piece(shaft, Transform3D(turn * Basis.from_scale(Vector3(s, s * rise, s)), Vector3(0.0, y, 0.0)), stone, "Shaft")
 		y += native * rise
-	var top: Mesh = NatureKit.mesh("dark_tower_top")
+	var top: Mesh = NatureMeshes.mesh("dark_tower_top")
 	if top != null:
 		add_piece(top, Transform3D(turn * Basis.from_scale(Vector3.ONE * s), Vector3(0.0, y, 0.0)), stone, "Battlements")
-	var roof: Mesh = NatureKit.mesh("dark_tower_roof")
+	var roof: Mesh = NatureMeshes.mesh("dark_tower_roof")
 	if roof != null:
 		add_piece(roof, Transform3D(turn * Basis.from_scale(Vector3(s, s * 1.4, s)), Vector3(0.0, y, 0.0)),
 			Palette.shade(roof.surface_get_material(0) as StandardMaterial3D, DARK_ROOF, 0.12, 0.0, Palette.DETAIL_SLATE), "Roof")
@@ -492,7 +492,7 @@ func build_cave_mouth(across: float, deep: float, look: Dictionary, aside: float
 	var front: float = -deep * 0.5 + MOUTH_INSET
 	var wide: float = clampf(across * 0.24, MOUTH_WIDTH.x, MOUTH_WIDTH.y)
 	var tall: float = clampf(minf(across, deep) * 0.3, MOUTH_HEIGHT + 1.4, MOUTH_ROCK_TALLEST)
-	var brow: Mesh = NatureKit.mesh("cave_overhang")
+	var brow: Mesh = NatureMeshes.mesh("cave_overhang")
 	if brow != null:
 		var stretch: float = (wide + 1.4) / NatureKit.width_of("cave_overhang")
 		add_piece(brow, Transform3D(Basis.from_scale(Vector3(stretch, 1.0, 1.0)), Vector3(aside, MOUTH_HEIGHT - 3.25, front + 0.9)),
@@ -505,7 +505,7 @@ func build_cave_mouth(across: float, deep: float, look: Dictionary, aside: float
 	for i: int in range(heap.size()):
 		var entry: Array = heap[i]
 		var piece: String = entry[0]
-		var mesh: Mesh = NatureKit.mesh(piece)
+		var mesh: Mesh = NatureMeshes.mesh(piece)
 		if mesh == null:
 			continue
 		var high: float = tall * float(entry[3])
@@ -549,7 +549,7 @@ func build_inset(look: Dictionary, lintel: bool = true, crawl: bool = false, fra
 	var seed: int = hash(look_seed())
 	for side: float in [-1.0, 1.0]:
 		var piece: String = "outcrop" if side < 0.0 else "outcrop_b"
-		var mesh: Mesh = NatureKit.mesh(piece)
+		var mesh: Mesh = NatureMeshes.mesh(piece)
 		if mesh == null:
 			continue
 		var high: float = spring + wide * 0.5 + 0.6 + 0.4 * float((seed >> (4 if side < 0.0 else 9)) & 3) / 3.0
@@ -558,7 +558,7 @@ func build_inset(look: Dictionary, lintel: bool = true, crawl: bool = false, fra
 		var turn := Basis(Vector3.UP, side * 0.35 + float(seed & 7) * 0.2) * Basis(Vector3.RIGHT, 0.08)
 		add_piece(mesh, Transform3D(turn * Basis.from_scale(Vector3(sx, sy, sx)), Vector3(side * (wide * 0.5 + 0.5), -0.2, 0.55)),
 			Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, rock, saturation, 0.0, Palette.DETAIL_ROCK), "Frame")
-	var slab: Mesh = NatureKit.mesh("rock_f") if lintel else null
+	var slab: Mesh = NatureMeshes.mesh("rock_f") if lintel else null
 	if slab != null:
 		for layer: int in range(2):
 			var jitter: float = float((seed >> (layer * 5 + 2)) & 15) / 15.0 - 0.5
@@ -586,8 +586,8 @@ func wild(record: Dictionary) -> bool:
 	return not catalogue.layout.ground.settled(outside)
 
 func build_cabin(across: float, deep: float, look: Dictionary) -> void:
-	var wall: Mesh = NatureKit.mesh("hut_wall")
-	var door: Mesh = NatureKit.mesh("hut_door")
+	var wall: Mesh = NatureMeshes.mesh("hut_wall")
+	var door: Mesh = NatureMeshes.mesh("hut_door")
 	if wall == null or door == null or bool(get_meta(INSIDE_ROW, false)):
 		build_hut(across, deep, look)
 		return
@@ -602,7 +602,7 @@ func build_cabin(across: float, deep: float, look: Dictionary) -> void:
 	var rock: Array[Array] = [["boulder", -0.4, 0.5, 1.0], ["rock", 0.0, 0.54, 1.1], ["boulder", 0.4, 0.5, 1.0], ["rock_tall", -0.15, 0.62, 0.7]]
 	for i: int in range(rock.size()):
 		var entry: Array = rock[i]
-		var mesh: Mesh = NatureKit.mesh(str(entry[0]))
+		var mesh: Mesh = NatureMeshes.mesh(str(entry[0]))
 		if mesh == null:
 			continue
 		var scale: float = side * float(entry[3]) / NatureKit.width_of(str(entry[0]))
@@ -610,7 +610,7 @@ func build_cabin(across: float, deep: float, look: Dictionary) -> void:
 			Vector3(side * float(entry[1]), 0.0, side * float(entry[2]))),
 			Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, stone, float(look.get("saturation", Palette.SATURATION)), 0.0,
 				Palette.DETAIL_ROCK), "Rock")
-	var roof: Mesh = NatureKit.mesh("hut_roof")
+	var roof: Mesh = NatureMeshes.mesh("hut_roof")
 	if roof != null:
 		var eaves: float = (side + 0.7) / NatureKit.width_of("hut_roof")
 		add_piece(roof, Transform3D(Basis.from_scale(Vector3(eaves, side * 0.45 / NatureKit.height_of("hut_roof"), eaves)), Vector3(0.0, high, 0.0)),
@@ -642,8 +642,8 @@ func build_waymark(across: float, deep: float) -> void:
 	add_piece(low, Transform3D(Basis(Vector3.FORWARD, 0.25), Vector3(x + 0.45, 0.3, z + 0.15)), plain_material(WAYMARK_STONE.darkened(0.12)), "Stone")
 
 func build_hut(across: float, deep: float, look: Dictionary) -> void:
-	var wall: Mesh = NatureKit.mesh("hut_wall")
-	var door: Mesh = NatureKit.mesh("hut_door")
+	var wall: Mesh = NatureMeshes.mesh("hut_wall")
+	var door: Mesh = NatureMeshes.mesh("hut_door")
 	if wall == null or door == null:
 		build_house(across * 0.7, deep * 0.7, look)
 		return
@@ -655,7 +655,7 @@ func build_hut(across: float, deep: float, look: Dictionary) -> void:
 		var mesh: Mesh = door if quarter == 1 else wall
 		add_piece(mesh, Transform3D(Basis(Vector3.UP, quarter * PI * 0.5) * Basis.from_scale(Vector3(side, high, side)), Vector3.ZERO),
 			wood, "Wall")
-	var roof: Mesh = NatureKit.mesh("hut_roof")
+	var roof: Mesh = NatureMeshes.mesh("hut_roof")
 	if roof != null:
 		var eaves: float = (side + 0.9) / NatureKit.width_of("hut_roof")
 		add_piece(roof, Transform3D(Basis.from_scale(Vector3(eaves, side * 0.8 / NatureKit.height_of("hut_roof"), eaves)), Vector3(0.0, high, 0.0)),
@@ -679,7 +679,7 @@ func build_trail(across: float, deep: float, look: Dictionary) -> void:
 	var jaws: Array[Array] = [["outcrop", -1.0, 3.6, 0.35], ["outcrop_b", 1.0, 3.0, -0.4], ["rock_tall", -1.0, 2.2, 0.2], ["outcrop_c", 1.0, 2.0, -0.2]]
 	for i: int in range(jaws.size()):
 		var entry: Array = jaws[i]
-		var mesh: Mesh = NatureKit.mesh(str(entry[0]))
+		var mesh: Mesh = NatureMeshes.mesh(str(entry[0]))
 		if mesh == null:
 			continue
 		var tall: float = float(entry[2]) * (0.9 if i % 2 == 0 else 1.0) * k
@@ -688,19 +688,19 @@ func build_trail(across: float, deep: float, look: Dictionary) -> void:
 		add_piece(mesh, Transform3D(Basis(Vector3.UP, i * 1.7) * Basis(Vector3.FORWARD, float(entry[3]) * 0.12) * Basis.from_scale(Vector3(s, s, s)),
 			Vector3(out, 0.0, reach + ((0.0 if i < 2 else -0.8) + 0.3 * i) * k)),
 			Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, tint, sat, 0.0, Palette.DETAIL_ROCK), "Rock")
-	var flat: Mesh = NatureKit.mesh("rock_small_flat")
+	var flat: Mesh = NatureMeshes.mesh("rock_small_flat")
 	if flat != null:
 		for step: int in range(4):
 			var w: float = 1.1 * k / NatureKit.width_of("rock_small_flat")
 			add_piece(flat, Transform3D(Basis(Vector3.UP, step * 1.3) * Basis.from_scale(Vector3(w, 1.0, w)),
 				Vector3(0.15 * (step % 2) - 0.1, 0.02, reach + (1.3 - step * 1.1) * k)),
 				Palette.shade(flat.surface_get_material(0) as StandardMaterial3D, tint, sat, 0.0, Palette.DETAIL_ROCK), "Way")
-	var cairn: Mesh = NatureKit.mesh("rustic_cairn")
+	var cairn: Mesh = NatureMeshes.mesh("rustic_cairn")
 	if cairn != null:
 		var c: float = 1.5 * k / NatureKit.height_of("rustic_cairn")
 		add_piece(cairn, Transform3D(Basis(Vector3.UP, 0.6) * Basis.from_scale(Vector3.ONE * c), Vector3(-gap * 0.5 - 1.1 * k, 0.0, reach + 2.0 * k)),
 			Palette.shade(cairn.surface_get_material(0) as StandardMaterial3D, tint, sat, 0.0, Palette.DETAIL_ROCK), "Cairn")
-	var stone: Mesh = NatureKit.mesh("menhir")
+	var stone: Mesh = NatureMeshes.mesh("menhir")
 	if stone != null:
 		var s: float = PATH_STONE * k / NatureKit.height_of("menhir")
 		add_piece(stone, Transform3D(Basis(Vector3.UP, 0.7) * Basis(Vector3.RIGHT, 0.08) * Basis.from_scale(Vector3(s * 0.55, s, s * 0.55)),
@@ -806,7 +806,7 @@ func add_growth(piece: String, at: Vector3, wide: float, tall: float, turn: Basi
 		detail: int = -1) -> void:
 	if label == "Tree":
 		piece = NatureKit.trial_swap(NatureKit.trial_looks(), piece, absi(("%s|%.2f|%.2f" % [piece, at.x, at.z]).hash()))
-	var mesh: Mesh = NatureKit.mesh(piece)
+	var mesh: Mesh = NatureMeshes.mesh(piece)
 	if mesh == null:
 		var blob := ShapeLibrary.make_sphere(0.5, 1.0)
 		add_piece(blob, Transform3D(turn * Basis.from_scale(Vector3(wide, tall, wide)), at + Vector3(0.0, tall * 0.5, 0.0)),
@@ -820,7 +820,7 @@ func add_growth(piece: String, at: Vector3, wide: float, tall: float, turn: Basi
 
 func add_log(at: Vector3, length: float, thick: float, turn: Basis, tint: Color, saturation: float, label: String) -> void:
 	var piece: String = "log_small" if length > thick * 3.3 else "log"
-	var mesh: Mesh = NatureKit.mesh(piece)
+	var mesh: Mesh = NatureMeshes.mesh(piece)
 	if mesh == null:
 		var rod := ShapeLibrary.make_cylinder(0.5, 0.5, 1.0, 10)
 		add_piece(rod, Transform3D(turn * Basis(Vector3.BACK, PI * 0.5) * Basis.from_scale(Vector3(thick, length, thick)), at),
@@ -859,7 +859,7 @@ static func surface_of(mesh: Mesh, surface: int) -> Mesh:
 
 func build_path(across: float, deep: float, look: Dictionary) -> void:
 	var tint: Color = (look.get("tint", Palette.COUNTRY) as Color)
-	var post: Mesh = NatureKit.mesh("signpost")
+	var post: Mesh = NatureMeshes.mesh("signpost")
 	var aside: float = minf(minf(across, deep), Grid.SIZE) * 0.3
 	if post != null:
 		var s: float = PATH_POST / NatureKit.height_of("signpost")
@@ -869,7 +869,7 @@ func build_path(across: float, deep: float, look: Dictionary) -> void:
 		["rock_small", -0.1, 0.1, 1.2]]
 	for i: int in range(cairn.size()):
 		var entry: Array = cairn[i]
-		var mesh: Mesh = NatureKit.mesh(str(entry[0]))
+		var mesh: Mesh = NatureMeshes.mesh(str(entry[0]))
 		if mesh == null:
 			continue
 		var s: float = float(entry[3]) / NatureKit.width_of(str(entry[0]))
@@ -877,7 +877,7 @@ func build_path(across: float, deep: float, look: Dictionary) -> void:
 			Vector3(-aside + float(entry[1]), (0.35 if i == 3 else 0.0), float(entry[2]) + 0.6)),
 			Palette.shade(mesh.surface_get_material(0) as StandardMaterial3D, tint, float(look.get("saturation", Palette.SATURATION)),
 				0.0, Palette.DETAIL_ROCK), "Cairn")
-	var stone: Mesh = NatureKit.mesh("menhir")
+	var stone: Mesh = NatureMeshes.mesh("menhir")
 	if stone != null:
 		var s: float = PATH_STONE / NatureKit.height_of("menhir")
 		add_piece(stone, Transform3D(Basis(Vector3.UP, 0.7) * Basis(Vector3.RIGHT, 0.08) * Basis.from_scale(Vector3(s * 0.55, s, s * 0.55)),
@@ -938,7 +938,7 @@ func build_barrow(across: float, deep: float, look: Dictionary, record: Dictiona
 		k += 1
 	var ring: float = radius * float(shape["foot"]) + 0.25
 	var count: int = maxi(8, roundi(TAU * ring / BARROW_KERB_STEP))
-	var rock: Mesh = NatureKit.mesh("rock_small_a")
+	var rock: Mesh = NatureMeshes.mesh("rock_small_a")
 	for i: int in range(count):
 		var angle: float = TAU * (i + 0.5) / count
 		var at := Vector3(sin(angle) * ring, 0.0, -cos(angle) * ring)
@@ -1124,7 +1124,7 @@ func build_shaft_rim(stairwell: Dictionary, look: Dictionary, place: String) -> 
 		add_piece(bar, Transform3D(Basis(), rail[1]), material, "Rail")
 
 func add_door(at: Vector3, tint: Color, opening: Dictionary = {}, wide: float = 1.0) -> void:
-	var mesh: Mesh = NatureKit.mesh("tower_door")
+	var mesh: Mesh = NatureMeshes.mesh("tower_door")
 	if mesh == null:
 		return
 	var stretch: float = DOOR_HEIGHT / NatureKit.height_of("tower_door")

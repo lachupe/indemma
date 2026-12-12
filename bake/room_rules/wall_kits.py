@@ -32,6 +32,13 @@ def kit_token(kit):
     return part_token("kits:%s" % kit)
 
 
+def read_back(argument):
+    name = argument.partition(":")[2]
+    if name.startswith("kits:"):
+        return kits().get(name[len("kits:"):], {})
+    return table().get(name)
+
+
 def part(name):
     reads.touch(part_token(name))
     return table()[name]

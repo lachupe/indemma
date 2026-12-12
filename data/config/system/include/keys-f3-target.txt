@@ -1,2 +1,0 @@
-# `#include keys-f3-target` in core.txt or a character's file: the next target on F3 as well as Tab.
-#bind F3=#target next
