@@ -139,7 +139,8 @@ def sessions_here() -> list[dict]:
         if not store.ours(folder):
             continue
         found.append({"id": data.get("sessionId", ""), "name": data.get("name", ""), "status": data.get("status", ""),
-                      "folder": folder.name, "updated": int(data.get("updatedAt") or 0) // 1000})
+                      "folder": folder.name, "updated": int(data.get("updatedAt") or 0) // 1000,
+                      "bridge": data.get("bridgeSessionId", "")})
     return found
 
 
@@ -538,6 +539,7 @@ def page(named: dict) -> int:
     import status_accept
     import status_board
     import status_page
+    import status_transcript
     from bake.shared import paths
 
     rows = int(named.get("rows", 12))
@@ -561,7 +563,9 @@ def page(named: dict) -> int:
     cache = storage / "status-pictures"
     pictures = lambda name: status_accept.picture_bytes(name, Path(paths.keep()), cache, paths.machine("TEST_HOST", ""))
     acting = lambda data, accepted, write: status_accept.act(data, accepted, storage, write=write)
-    source = status_page.Source(collect=collect, rows=rows, live=live, act=acting, pictures=pictures, say=status_page.send)
+    transcripts = status_transcript.Transcripts(store.machine(), store.sessions_dir().parent, paths.machine("TEST_HOST", ""))
+    source = status_page.Source(collect=collect, rows=rows, live=live, act=acting, pictures=pictures, say=status_page.send,
+                                transcripts=transcripts)
     served = status_page.server(source, bind, port)
     print(f"status: the board is at http://{bind}:{served.server_address[1]}/ (Ctrl-C ends it)", flush=True)
     try:

@@ -163,6 +163,12 @@ class TicketsAndSessions(unittest.TestCase):
         self.assertIn("<span>you → Bake</span>", comms)
         self.assertIn('label="laptop · Caves"', comms)
 
+    def test_each_session_card_opens_its_output_by_the_session_id(self):
+        machines = [{"machine": "box", "place": "the test machine", "at": "2026-12-09T11:59:00Z",
+                     "sessions": [{"id": "s1\"><x", "name": "Caves"}]}]
+        cards = status_page.page({**board(), "machines": machines}, NOW)
+        self.assertIn('<a class="output" href="/session/s1&quot;&gt;&lt;x" target="_blank" rel="noopener">Output</a>', cards)
+
 
 def panels(text: str) -> dict:
     found = re.findall(r'<div class="tab-panel" id="panel-([a-z-]+)" role="tabpanel"( hidden)?>', text)

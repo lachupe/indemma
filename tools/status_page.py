@@ -364,7 +364,8 @@ def sessions(board: dict, now: datetime.datetime) -> str:
                 ([f'note: {e(status_board.brief(note.get("text", ""), 200))}'] if note else []) + \
                 [f'role: {e(one.get("role") or "unknown")}; folder {e(one.get("folder") or "unknown")}; backlog linked by {e(one["link"])}']
         out.append(f'<details class="card"><summary><span class="dot {e(one.get("status", ""))}"></span>{tag(one["tag"])}<b>{e(one.get("name") or one.get("id", "")[:8])}</b> '
-                   f'<span class="dim">{e(one.get("status", "?"))} · {e(one["place"])} ({e(one["machine"])})</span>'
+                   f'<span class="dim">{e(one.get("status", "?"))} · {e(one["place"])} ({e(one["machine"])})</span> '
+                   f'<a class="output" href="/session/{e(one.get("id", ""))}" target="_blank" rel="noopener">Output</a>'
                    f'<div><b>topic</b> {e(one["topic"])}</div><div><b>now</b> {e(one["current"])}</div>'
                    f'<div><b>backlog</b> {backlog}</div>{"".join(backlog_item(t) for t in items[:shown])}{more}</summary>'
                    f'<div class="info"><b>whole backlog</b>{whole}{"<br>".join(extra)}</div></details>')
@@ -742,9 +743,9 @@ def same_event(event: dict) -> tuple:
 
 class Source:
     def __init__(self, collect=status_board.collect, rows: int = 12, fresh: float = FRESH_SECONDS, live=None, quick: float = LIVE_SECONDS,
-                 act=None, pictures=None, say=None, writer=status_store.append):
+                 act=None, pictures=None, say=None, writer=status_store.append, transcripts=None):
         self.collect, self.rows, self.fresh, self.live, self.quick = collect, rows, fresh, live, quick
-        self.act, self.pictures, self.say, self.writer = act, pictures, say, writer
+        self.act, self.pictures, self.say, self.writer, self.transcripts = act, pictures, say, writer, transcripts
         self.token = secrets.token_urlsafe(24) if act or say else ""
         self.extra: list[dict] = []
         self.lock = threading.Lock()
@@ -790,6 +791,12 @@ class Source:
         with self.lock:
             return (self.board[1] if self.board else {}).get("records", [])
 
+    def sessions(self) -> list[dict]:
+        if not self.board:
+            self.text()
+        with self.lock:
+            return status_board.sessions_of(self.board[1], status_store.now()) if self.board else []
+
     def accepted(self) -> dict:
         if not self.board:
             self.text()
@@ -817,6 +824,12 @@ def handler(source: Source) -> type:
                     self.send_error(404)
                     return
                 self.reply(200, found[0], found[1])
+                return
+            if path.startswith("/session/") and source.transcripts:
+                if not host_allowed(self.headers.get("Host", ""), self.server.server_address[1]):
+                    self.send_error(403)
+                    return
+                self.reply(*source.transcripts(path, source.sessions(), source.token))
                 return
             if path != "/":
                 self.send_error(404)
