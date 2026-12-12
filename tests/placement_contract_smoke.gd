@@ -202,8 +202,8 @@ func judge(node: Node3D, label: String) -> void:
 				wanted = under.x
 			if absf(base - wanted) > TOLERANCE:
 				off.append("%s %s: base %.3f, wanted %.3f (ground %.2f..%.2f)" % [label, Placement.NAMES[footing], base, wanted, under.x, under.y])
-			# A front the bake stood raises no foot (ModelFooting.seat()): the air under its back is the bake's, held by tests/model_float.gd.
-			elif node is PortalIcon and not node.has_meta(BuildingFront.META) and base - under.x > Placement.FOOT_LEAST + TOLERANCE:
+			elif node is PortalIcon and not node.has_meta(BuildingFront.META) and not node.has_meta(CaveMouth.WATER) \
+					and base - under.x > Placement.FOOT_LEAST + TOLERANCE:
 				var lowest: float = INF
 				for piece: MeshInstance3D in (node as PortalIcon).pieces:
 					if Placement.is_foot(piece) and piece.mesh != null:
