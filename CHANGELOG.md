@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-13 — The graphical Keymap overlay (Game › Keymap… or #window keymap) displays every bound keyboard, numpad and mouse input live with search, click-to-highlight and direct link to Client Settings.
+
 ## 2026-12-13 — Tickets: file FIX.1129, FIX.1130, and FIX.1131 from player intake.
 
 ## 2026-12-13 — A keymap overlay (Game > Keymap…, the ? key) draws the keyboard, number pad and mouse with what each key does, and a legend below.
@@ -294,5 +296,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-09 — Text never waits for the system's fonts any more (part of the Fornost gate freeze).
 
 ## 2026-12-09 — The game no longer starts a ping process while connected: no more stutter or music dropouts every five seconds.
-
-## 2026-12-09 — The game no longer stutters every five seconds while connected (the link-quality ping).
