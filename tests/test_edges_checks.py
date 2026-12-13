@@ -329,7 +329,8 @@ class Stops(unittest.TestCase):
         for name, fact in checks.GUARDS.items():
             self.assertTrue(callable(getattr(checks, name)))
             if fact:
-                self.assertIn("bake/edges/checks.py", [mirror["file"] for mirror in rows[fact]["mirrors"]], name)
+                listed = rows[fact].get("readers", []) + [mirror["file"] for mirror in rows[fact].get("mirrors", [])]
+                self.assertIn("bake/edges/checks.py", listed, name)
 
 
 class Report(unittest.TestCase):

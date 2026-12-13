@@ -31,7 +31,7 @@ var open: Array[Vector2] = []
 ## How far from the side's middle the run's pieces keep their middles on an open side (RoomBorders.ACCENT_GAP, or the opening's
 ## BarrierOpening.run_gap(): the run closes in to its flanks).
 var gap: float = 5.6
-## The opening a way through the side makes (EdgeRules.kind_of(), FEAT.91 package 18), "" none; the width of a road through it
+## The opening a way through the side makes (kinds.way_kind_of(), FEAT.91 package 18), "" none; the width of a road through it
 ## (BarrierOpening.road_on()) and the run's tallest piece, which its flanks stand over.
 var opened: String = ""
 var road: float = 0.0

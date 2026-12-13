@@ -172,9 +172,9 @@ const ACCENTS: Dictionary = {
 	"hedge": {"pieces": ["hedge_leaf_a", "hedge_leaf_wide", "hedge_leaf_b", "hedge_leaf_double", "hedge_leaf_d"],
 		"tall": Vector2(1.2, 1.9), "pitch": Vector2(0.9, 1.5), "built": false, "sink": 0.1},
 	"fence": {"pieces": ["fence"], "tall": Vector2(1.0, 1.05), "pitch": Vector2(2.7, 2.75), "built": true, "sink": 0.0},
-	# A city's wall the words put on the side (EdgeRules.side_words_accent(): Fornost's "the city wall stretches some thirty feet into the
+	# A city's wall the words put on the side (accents.side_words_accent(): Fornost's "the city wall stretches some thirty feet into the
 	# air"): the ruined wall's fragments stood tall and close, a high broken line of masonry.
-	# A palisade the words put on the side (EdgeRules.palisade_side(): Fornost's wooden wall round its living town): stakes close-set.
+	# A palisade the words put on the side (accents.palisade_side(): Fornost's wooden wall round its living town): stakes close-set.
 	"palisade": {"pieces": ["palisade"], "tall": Vector2(2.2, 2.5), "pitch": Vector2(1.0, 1.1), "built": true, "sink": 0.0},
 	"city_wall": {"pieces": ["mossy_wall_fragment_stepped", "mossy_wall_fragment_low", "mossy_wall_fragment_stepped"],
 		"tall": Vector2(3.4, 4.2), "pitch": Vector2(2.2, 2.4), "built": true, "sink": 0.0, "stretch": 1.8},

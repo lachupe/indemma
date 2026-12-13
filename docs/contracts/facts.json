@@ -193,7 +193,6 @@
     "src/shared/map/room_key.gd",
     "src/shared/map/overlay_keys.gd",
     "src/shared/map/overlay_provenance.gd",
-    "bake/edges/door_reads.gd",
     "tools/geo_tool.gd",
     "tools/one_place/mapdata.py"
    ],
@@ -841,16 +840,8 @@
    "stage": "4 edges",
    "owner": "bake/edges/portals.py:faces_of",
    "record": "data/world/edges.json.gz#edges",
-   "readers": [
-    "bake/edges/edge_rules.gd"
-   ],
-   "mirrors": [
-    {
-     "file": "bake/edges/edge_ways.gd",
-     "of": "bake/edges/portals.py",
-     "parity": "tools/edges_parity.py"
-    }
-   ],
+   "readers": [],
+   "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/test_exit_rule.py"
@@ -870,18 +861,7 @@
     "bake/edges/records.py",
     "src/shared/map/edge_way.gd"
    ],
-   "mirrors": [
-    {
-     "file": "bake/edges/edge_table.gd",
-     "of": "bake/edges/checks.py",
-     "parity": "tools/edges_parity.py"
-    },
-    {
-     "file": "bake/edges/edge_rules.gd",
-     "of": "bake/edges/kinds.py",
-     "parity": "tools/edges_parity.py"
-    }
-   ],
+   "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/test_edges_checks.py",
@@ -898,8 +878,7 @@
    "owner": "src/shared/map/exit_rule.gd:far",
    "record": "",
    "readers": [
-    "bake/ways/room_ways.gd",
-    "bake/edges/edge_ways.gd"
+    "bake/ways/room_ways.gd"
    ],
    "mirrors": [
     {
@@ -931,17 +910,12 @@
    "owner": "bake/edges/records.py:faces",
    "record": "data/world/edges.json.gz#edges (the edge step's table, one writer: bake/edges/transform_edges.py export from the piece store, ADR 0257)",
    "readers": [
-    "bake/edges/edge_table.gd",
     "bake/side_pieces/side_pieces.py",
     "bake/side_pieces/side_stretches.py",
-    "bake/planes/instance_rules.py"
+    "bake/planes/instance_rules.py",
+    "bake/edges/checks.py"
    ],
    "mirrors": [
-    {
-     "file": "bake/edges/edge_ways.gd",
-     "of": "bake/edges/records.py",
-     "parity": "tools/edges_parity.py"
-    },
     {
      "file": "bake/edges/edge_faces.gd:of",
      "of": "bake/edges/records.py:faces",
@@ -951,11 +925,6 @@
      "file": "bake/edges/edge_records.py",
      "of": "src/shared/map/edge_way.gd",
      "parity": "tests/test_edge_records.py"
-    },
-    {
-     "file": "bake/edges/checks.py",
-     "of": "bake/edges/edge_table.gd",
-     "parity": "tests/test_edges_checks.py"
     }
    ],
    "forbid": [],
@@ -963,7 +932,7 @@
     "tests/edge_kinds_smoke.gd",
     "tests/test_edges_checks.py"
    ],
-   "drawn_check": "bake/tools/place_walls_census.py exit_windows() (tests/test_exit_windows.py, FIX.833 hole 2c): on side_pieces.bin, every corridor the side stage cleared and T3 held (side_ways.json.gz beside it, bake-only: side_frames.ways_doc(), side_pieces.way_row(): exit_way()'s rectangle and the keys T3 lets stand) is asked T3's own test (way_hits(), way_clear.corridor_hits(); across_ways(), the miniatures' closed_across_way too): no piece in it; every side with a flagged exit is counted windowed, over_wall (call A, reported) or with no window (reported). The records themselves: bake/edges/edge_table.gd exit_problems() (T10), the edge bake stops on it",
+   "drawn_check": "bake/tools/place_walls_census.py exit_windows() (tests/test_exit_windows.py, FIX.833 hole 2c): on side_pieces.bin, every corridor the side stage cleared and T3 held (side_ways.json.gz beside it, bake-only: side_frames.ways_doc(), side_pieces.way_row(): exit_way()'s rectangle and the keys T3 lets stand) is asked T3's own test (way_hits(), way_clear.corridor_hits(); across_ways(), the miniatures' closed_across_way too): no piece in it; every side with a flagged exit is counted windowed, over_wall (call A, reported) or with no window (reported). The records themselves: bake/edges/checks.py exit_problems() (T10), the edge bake stops on it",
    "ticket": "FIX.833 (Fable's E1 and calls A, D, 2026-12-03)",
    "state": "open"
   },
@@ -1381,13 +1350,7 @@
     "bake/edges/way_sides.py:leaf_details",
     "src/runtime/rooms/way_looks/way_looks.gd:build"
    ],
-   "mirrors": [
-    {
-     "file": "bake/edges/edge_ways.gd:_door_model",
-     "of": "bake/edges/doors.py:door_model",
-     "parity": "tools/edges_parity.py"
-    }
-   ],
+   "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/test_edges_sides.py",
@@ -1786,7 +1749,6 @@
     "bake/room_rules/room_facts/layout.py",
     "bake/edges/step.py",
     "bake/room_rules/room_facts/facts.py",
-    "bake/edges/edge_ways.gd",
     "bake/ways/way_rules.gd",
     "bake/layout/space_elevation.gd",
     "src/shared/map/edge_way.gd"
@@ -1821,19 +1783,11 @@
    "owner": "bake/edges/runs.py:side_facts",
    "record": "data/world/edges.json.gz (a record's `runs_a` / `runs_b`: per run `side` {place, accent, lip, style, growth, named_wall, openings} and the run's closures `way`, `still`; the closures while a secret is not found are side.unfound)",
    "readers": [
-    "bake/edges/edge_ways.gd",
-    "bake/edges/edge_table.gd",
     "src/shared/map/baked_edges.gd",
     "src/runtime/rooms/room_bands.gd",
     "src/runtime/rooms/room_borders.gd"
    ],
-   "mirrors": [
-    {
-     "file": "bake/edges/border_facts.gd",
-     "of": "bake/edges/runs.py",
-     "parity": "tools/edges_parity.py"
-    }
-   ],
+   "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/test_edges_runs.py",
@@ -1852,13 +1806,7 @@
    "readers": [
     "src/shared/map/baked_edges.gd"
    ],
-   "mirrors": [
-    {
-     "file": "bake/edges/edge_ways.gd",
-     "of": "bake/edges/runs.py",
-     "parity": "tools/edges_parity.py"
-    }
-   ],
+   "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/test_edges_unfound_closure.py",
@@ -1881,13 +1829,7 @@
     "bake/planes/mouth_choice.py",
     "bake/side_pieces/side_bodies.py"
    ],
-   "mirrors": [
-    {
-     "file": "bake/edges/frame_geometry.gd",
-     "of": "bake/edges/frames.py",
-     "parity": "tools/edges_parity.py"
-    }
-   ],
+   "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/test_edges_frames.py",
@@ -1912,13 +1854,7 @@
     "bake/side_pieces/side_pieces.py",
     "bake/side_pieces/city_ring.py"
    ],
-   "mirrors": [
-    {
-     "file": "bake/edges/frame_geometry.gd",
-     "of": "bake/edges/frames.py",
-     "parity": "tools/edges_parity.py"
-    }
-   ],
+   "mirrors": [],
    "forbid": [],
    "guards": [
     "tests/test_edges_frames.py"
@@ -2099,7 +2035,6 @@
    "owner": "bake/room_rules/side_records/boundary.py:ring_inside",
    "record": "data/world/edges.json.gz#frames[f].rings ([{storey, rect, gate, at, key, floor, gate_model {path, width, height, depth}}])",
    "readers": [
-    "bake/edges/frame_geometry.gd",
     "bake/side_pieces/city_ring.py",
     "bake/side_pieces/side_frames.py"
    ],
@@ -2206,7 +2141,6 @@
     {
      "pattern": "\\bDEPTHS\\b|(^|[{,])\\s*\"(wall|hinge)\"\\s*:|\\[\\s*\"(wall|hinge|depth)\"\\s*\\]\\s*=[^=]",
      "paths": [
-      "bake/edges/edge_ways.gd",
       "src/shared/map/way_records.gd",
       "src/runtime/rooms/way_object.gd",
       "src/runtime/rooms/way_looks/*.gd"
@@ -3494,7 +3428,6 @@
      "allow": [
       "bake/rooms/sky_rule.gd",
       "src/runtime/rooms/room_hedges.gd",
-      "bake/edges/one_way_kind.gd",
       "src/runtime/world/water_reaches.gd",
       "src/runtime/map/flee_risk.gd",
       "bake/ways/room_ways.gd",
@@ -3517,7 +3450,6 @@
       "bake/rooms/side_water.gd",
       "bake/ground/water_flow.gd",
       "bake/edges/door_look.gd",
-      "bake/edges/edge_rules.gd",
       "tools/arrow_census.py",
       "tools/land_looks.py",
       "tools/land_trench.py",
@@ -4729,7 +4661,6 @@
    "record": "data/world/edges.json.gz#houses `model` (the house record, fact house.front) and rooms.json `house_model`; settle_input `house_floors` (emitted by step 3l bake/layout_rooms/layout_emit.py from MapLayout.house_floor() and reshaped by bake/room_rules/settle_input.py) lists only the rooms the layout stands on the land under a house, no model: bake/land/fine.py attach_house_floors marks them `house_floor`, bake/surface/house_pads.py lays a pad for a house record alone",
    "readers": [
     "src/runtime/rooms/map_roof.gd",
-    "bake/edges/edge_table.gd",
     "src/shared/map/map_overlay.gd:house_models",
     "bake/surface/house_pads.py",
     "tools/house_waves.py"
@@ -6171,7 +6102,6 @@
     "bake/rooms/place_people.gd",
     "bake/rooms/room_look.gd:resolve_body",
     "bake/edges/kit_face.gd:room_kit",
-    "bake/edges/edge_ways.gd",
     "bake/rooms/settlements.gd",
     "bake/rooms/complex_rule.gd:verdict",
     "bake/rooms/masonry_rule.gd:of",
@@ -6362,7 +6292,6 @@
    "owner": "bake/rooms/settlements.gd:hobbit_house",
    "record": "data/world/edges.json.gz (a portal's entrance_model: none for a hobbit's house)",
    "readers": [
-    "bake/edges/edge_ways.gd",
     "bake/edges/door_look.gd",
     "src/runtime/rooms/portal_icon.gd",
     "tools/model_usage.gd"
@@ -6783,13 +6712,11 @@
    "owner": "bake/rooms/map_buildings.gd:stands",
    "record": "data/world/edges.json.gz#models (EdgeTable.building_models(): every room of every house record, DoorLook.room_house() where MapBuildings.stands(): key_of()'s building, or a legend's home's house, fact house.front; FIX.934 slice 3: no room asks its own model; EdgeWays.house_stands() asks the same for a legend home's house and a read arch before a house), read by the side stage (bake/side_pieces/side_small.py model_rooms(), bake/room_rules/model_doors.py Faces) and bake/surface/house_pads.py",
    "readers": [
-    "bake/edges/edge_table.gd",
     "src/runtime/world/window_roofs.gd",
     "src/runtime/world/local_space_root.gd",
     "src/runtime/rooms/map_roof.gd",
     "src/runtime/rooms/legend_house.gd",
     "bake/edges/door_look.gd",
-    "bake/edges/edge_ways.gd",
     "bake/edges/houses.py"
    ],
    "mirrors": [],
@@ -6832,7 +6759,6 @@
     "bake/rooms/map_buildings.gd",
     "bake/layout_py/map_buildings.py",
     "src/runtime/rooms/map_roof.gd",
-    "bake/edges/edge_table.gd",
     "bake/room_rules/model_doors.py",
     "bake/side_pieces/side_small.py",
     "bake/side_pieces/side_pieces.py",
@@ -7023,11 +6949,6 @@
    ],
    "mirrors": [
     {
-     "file": "bake/edges/way_opening.gd",
-     "of": "bake/edges/way_opening.py",
-     "parity": "tools/edges_parity.py"
-    },
-    {
      "file": "bake/edges/doorway_openings.py",
      "of": "src/shared/map/doorway_openings.gd",
      "parity": "tests/test_wall_kits_parity.py"
@@ -7108,9 +7029,7 @@
       "bake/*.py",
       "tools/*.py"
      ],
-     "allow": [
-      "bake/edges/way_opening.gd"
-     ],
+     "allow": [],
      "known": [],
      "removed_by": "FIX.922 review F1: WallPieces.MODELS kept its own list of the looks whose doorway is a model and went out of step with WayOpening.LOOK_MODELS (the Cloak Room's rough gate sized as the built one); WayOpening.LOOK_MODELS is the one list, WallPieces.model() reads WayOpening.look_gate()"
     },
@@ -10560,7 +10479,6 @@
     "bake/layout_rooms/layout_emit.py",
     "bake/room_rules/settle_input.py",
     "bake/ground/ground_choice.gd",
-    "bake/edges/edge_ways.gd",
     "src/runtime/rooms/map_room_view.gd"
    ],
    "mirrors": [
