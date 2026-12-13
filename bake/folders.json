@@ -73,7 +73,6 @@
    "modules": [
     "bake.inputs",
     "bake.inputs.area_masks",
-    "bake.inputs.bake_facts_step",
     "bake.inputs.bed_cells_fault",
     "bake.inputs.core_claims",
     "bake.inputs.curtain_spec",
@@ -166,6 +165,13 @@
     "bake.tiles",
     "bake.tiles.pack"
    ]
+  },
+  {
+   "name": "layout_py",
+   "modules": [
+    "bake.layout_py",
+    "bake.layout_py.storey_rule"
+   ]
   }
  ],
  "runner": {
@@ -186,9 +192,13 @@
   "facts": {
    "modules": [
     "bake.facts.terrain_facts",
-    "bake.facts.transform_facts"
+    "bake.facts.transform_facts",
+    "bake.inputs.bake_facts_step"
    ],
-   "imports": {},
+   "imports": {
+    "bake.props.pieces": "step 4 reads props_room pieces for bridge and deck detection",
+    "bake.ways.plate_fit": "step 4 exports small_plate_reach as settle_input way_down_reach"
+   },
    "code": {
     "facts": {
      "python": [
@@ -240,12 +250,7 @@
      "code": "relief"
     },
     "bake_facts": {
-     "code": "bake_facts",
-     "godot": [
-      "tools/found.gd",
-      "bake/steps/found_tool.gd",
-      "bake/steps/bake_facts.gd"
-     ]
+     "code": "bake_facts"
     }
    },
    "entry": [

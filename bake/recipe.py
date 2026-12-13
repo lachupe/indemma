@@ -187,8 +187,8 @@ RELEASE_STEPS = {
     "3r": Code(sources=True, python=("bake.rooms.transform_rooms", "bake.room_rules.room_facts", "bake.room_rules.side_records"), entry="bake.rooms.transform_rooms",
                reads=(("store", "entry"), ("store", "people"), ("store", "layout_room"), ("store", "props_room")),
                writes=("rooms.json.gz", "rooms.var", ("store", "room_fact"), ("store", "room_fact_reads"), ("store", "rooms.code"))),
-    "4": Code(sources=True, rows=("bake_facts",), files=(GODOT_RUN,), data=props_bridge.CODE, entry="bake.inputs.bake_facts_step",
-              reads=(("2p", "people.json"), ("2p", "people.var"), ("store", "props_room")),
+    "4": Code(sources=True, rows=("bake_facts",), entry="bake.inputs.bake_facts_step",
+              reads=(("store", "people"), ("store", "layout_room"), ("store", "layout_space"), ("store", "room_fact"), ("store", "props_room")),
               writes=(("store", "settle_input"), ("store", "census_storyoff"))),
     "5": Code(sources=True, python=("world_bake",), entry="world_bake", reads=BAKE_READS + (("store", "layout_room"),),
               writes=LAND_FILES + ("runs", "keep") + tuple(("store", kind) for kind in LAND_KINDS)),
@@ -346,7 +346,7 @@ def inputs(map, work):
     (4/out/bake_input.json, not read: found.json's `bake` is). One Godot start where there were two (bake_facts.gd, arrow_census.gd).
     It is its own start, not part of the found pass 1: that pass runs on the last bake's story, these facts must not (the story off)."""
     facts = [PYTHON, "-m", "bake.facts.transform_facts", "--map=%s" % map]
-    godot = [PYTHON, "-m", "bake.inputs.bake_facts_step", "--map=%s" % map, "--people=%s" % step_in(work, "4", "people.json")]
+    bake_facts = [PYTHON, "-m", "bake.inputs.bake_facts_step", "--map=%s" % map]
     edges = [PYTHON, "-m", "bake.edges.transform_edges", "--map=%s" % map, "--out=%s" % step_file(work, "3", "edges.json.gz")]
     people = [PYTHON, "-m", "bake.people.transform_people", "--map=%s" % map, "--out=%s" % people_file(work)]
     layout_rooms = [PYTHON, "-m", "bake.layout_rooms.transform_layout_rooms", "--map=%s" % map, "--people=%s" % step_in(work, "3l", "people.json"),
@@ -358,7 +358,7 @@ def inputs(map, work):
             ("3l", "rooms layout: the layout the room facts read (bake/layout_rooms/transform_layout_rooms.py)", layout_rooms),
             ("3", "edges: every side one edge with its kind", edges),
             ("3r", "rooms: every room's facts (bake/rooms/transform_rooms.py)", rooms),
-            ("4", "bake facts: settle input and census (story off)", godot)]
+            ("4", "bake facts: settle input and census (story off)", bake_facts)]
 
 
 def main(argv=None):
