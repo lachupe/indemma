@@ -231,9 +231,6 @@ def argument_parser():
     parser.add_argument("--found", default=FOUND_PATH, help="the found layer whose `bake` section is read (default: data/overlays/found.json)")
     parser.add_argument("--allow-stale-bake", action="store_true", help="only warn where found.json's `bake` is stamped for other layers than its header's")
     parser.add_argument("--no-census", action="store_true", help="skip the rect parity check against step 4's census_storyoff pieces")
-    parser.add_argument("--edges", default=None, metavar="FILE", help="what the edges step (`python3 -m bake.edges.transform_edges`) wrote: the edge table the coarse bodies read (bake/coarse_plan/coarse_bodies.py); omitted reads the store")
-    parser.add_argument("--edge-land", default=None, metavar="FILE", help="stage 2: the edge table answered by stage 1's land (bake/edge_land/transform_edge_land.py), read from fine_field on and shipped in place of --edges")
-    parser.add_argument("--edge-land-pieces", action="store_true", help="stage 2: read the answered edge table from step 3 and step 6e store pieces instead of --edge-land")
     parser.add_argument("--people", required=True, metavar="FILE", help="what the release's people step "
                         "(`python3 -m bake.people.transform_people`, O1, ADR 0256) wrote: who built each room; the land's fronts read it")
     parser.add_argument("--front-stairs", required=True, metavar="FILE", help="what the layout step wrote with no land: the placed ways of every space's "
@@ -372,28 +369,36 @@ def write_twins(out):
     log("  twins: %d binary twins of the game's JSON files (bake/shared/godot_variant.py)" % len(written))
 
 
-def shipped_edges(args):
-    return args.edge_land or args.edges
-
-
-def load_edges_table(args):
-    path = shipped_edges(args)
-    if path:
-        if not os.path.exists(path):
-            return None
-        with gzip.open(path, "rt", encoding="utf-8") as handle:
-            return json.load(handle)
-    if getattr(args, "edge_land_pieces", False):
+def edges_table_of(ctx):
+    table = getattr(ctx, "_edges_table", None)
+    if table is not None:
+        return table
+    args = ctx.args
+    if getattr(args, "ledges", False):
         from bake.edge_land import transform_edge_land
-        return transform_edge_land.load_answered(args.map)
+        table = transform_edge_land.load_answered(args.map)
+    else:
+        from bake.edges import edge_pieces
+        table = edge_pieces.load_table(args.map)
+    ctx._edges_table = table
+    return table
+
+
+def edges_digest_of(args):
     from bake.edges import edge_pieces
-    return edge_pieces.load_table(args.map)
+    from bake.shared import step_pieces
+    if getattr(args, "ledges", False):
+        from bake.edge_land import transform_edge_land
+        return step_pieces.kinds_digest(edge_pieces.KINDS + (transform_edge_land.ANSWER, transform_edge_land.ASKED))
+    return step_pieces.kinds_digest(edge_pieces.KINDS)
 
 
-def edges_houses_source(args):
-    path = shipped_edges(args)
-    if path:
-        return path
+def edges_houses_of(ctx):
+    table = getattr(ctx, "_edges_table", None)
+    if table is not None:
+        return table
+    if getattr(ctx.args, "ledges", False):
+        return edges_table_of(ctx)
     from bake.edges import edge_pieces
     return {"houses": edge_pieces.load_houses()}
 
@@ -483,30 +488,14 @@ def fine_field_stage(ctx):
         log("  warning: no settle_input pieces (step 4): built groups, the rivers under bridges, the banks risen and the decks are not settled; the floors are the land's")
     land_extras = read_land_extras()
     floors_only = bool(args.story_shifts_only and story and not set(story.get("storeys") or ()) & set(story.get("solved") or ()))
-    if floors_only:
-        pass
-    elif shipped_edges(args):
-        if os.path.exists(shipped_edges(args)):
-            coarse_ridges, _ = coarse_bodies.coarse_plan(args.map, shipped_edges(args), {str(i): v for i, v in height.items() if isinstance(v, (int, float))}, hand_layer_files.OVERLAYS, args.out)
-            land_extras["ridges"] = list(land_extras["ridges"]) + coarse_ridges; log("  coarse bodies: %d land records" % len(coarse_ridges))
-        else: log("  warning: no %s (tools/edges_bake.sh): no coarse bodies" % shipped_edges(args))  # noqa: E701
-    else:
-        from bake.edges import edge_pieces
-        from bake.shared import step_pieces
-        if getattr(args, "edge_land_pieces", False):
-            from bake.edge_land import transform_edge_land
-            edges_digest = step_pieces.kinds_digest(edge_pieces.KINDS + (transform_edge_land.ANSWER, transform_edge_land.ASKED))
-            edges_loader = lambda: transform_edge_land.load_answered(args.map)
-        else:
-            edges_digest = step_pieces.kinds_digest(edge_pieces.KINDS)
-            edges_loader = lambda: edge_pieces.load_table(args.map)
-        coarse_ridges, _ = coarse_bodies.coarse_plan(args.map, edges_loader, {str(i): v for i, v in height.items() if isinstance(v, (int, float))}, hand_layer_files.OVERLAYS, args.out, edges_digest=edges_digest)
+    if not floors_only:
+        coarse_ridges, _ = coarse_bodies.coarse_plan(args.map, lambda: edges_table_of(ctx), {str(i): v for i, v in height.items() if isinstance(v, (int, float))}, hand_layer_files.OVERLAYS, args.out, edges_digest_of(args))
         land_extras["ridges"] = list(land_extras["ridges"]) + coarse_ridges; log("  coarse bodies: %d land records" % len(coarse_ridges))
     clock.lap("land_extras, coarse_bodies")
     open_sides, sea_rooms = hand_open_sides()
     sea_level = float(heights["height_curve"][0][1])
     solved = {"hand": not args.story_shifts_only, "mode": "off" if args.story_shifts_only else args.surface, "workers": args.surface_workers or configured_workers(), "dump": args.surface_dump, "cache": args.surface_cache, "resume": tile_keep.resume_of(args), "floors_only": floors_only, "land_extras": land_extras, "tile_keep": tile_keep.tile_keep_of(args),
-              "edges": edges_houses_source(args), "summits": hand_summits, "rivers": hand_courses, "open_sides": open_sides, "sea_rooms": sea_rooms, "sea_level": sea_level, "sea_cliffs": sorted([r, sd] for r, sd in side_hand.sea_cliffs(args.map)),
+              "edges": None if floors_only else edges_houses_of(ctx), "summits": hand_summits, "rivers": hand_courses, "open_sides": open_sides, "sea_rooms": sea_rooms, "sea_level": sea_level, "sea_cliffs": sorted([r, sd] for r, sd in side_hand.sea_cliffs(args.map)),
               "statements": args.statements, "house_rooms": sorted(solve["house_rooms"]), "bed_floors": {b: row["floor"] for b, row in (solve.get("beds") or {}).items()},
               **landform_field.canyon_inputs(landform_field.load(args.out)), "statement_edges": (story or {}).get("statement_edges") or [], "unions": (story or {}).get("unions") or [],
               "steps": [(u, l, e["need"]) for (u, l), e in ((story or {}).get("needs") or {}).items()],
@@ -744,12 +733,11 @@ def planes_stage(ctx):
     from bake.planes import sites as site_step
     from bake.cave_shell import rooms as shell_rooms
     from bake.rooms import room_floors
-    edges = shipped_edges(args)
-    edges_data = edges if edges else load_edges_table(args)
+    edges_data = edges_table_of(ctx)
     site_step.write(args.map, edges_data, args.out, log)
     if not args.tail_steps:
         play_zones.write(args.out, log)
-    room_floors.write(args.map, shell_rooms.floor_rooms(edges_data, args.map) if (isinstance(edges_data, dict) or (edges_data and os.path.exists(edges_data))) else None, args.out, log)
+    room_floors.write(args.map, shell_rooms.floor_rooms(edges_data, args.map), args.out, log)
     planes_clock = stage_clocks.Parts()
     if args.planes_faces != "off" and planes_dump:
         import planes_faces_stage
@@ -780,7 +768,7 @@ def planes_stage(ctx):
     from bake.surface import cover_stage
     cover = lambda: cover_stage.run(args.out, args.map, say=log, field_step="cover_field." + args.tile_pieces if getattr(args, "tile_pieces", None) else None)  # noqa: E731
     book = (ctx.finished or {}).get("receipts")
-    store, scratch = ways_store(args)
+    store, scratch = ways_store(ctx)
     ways = store if scratch is None else None
     try:
         ran = stage_clocks.after_planes(planes_clock, args.lean_land, paint, lambda: (side_pieces.after_planes(args.map, args.out, hand_layer_files.OVERLAYS, log, book, bool(getattr(args, "tile_pieces", None)), store), cave_shell.in_bake(args.out, args.map, log, ways)), cover,
@@ -825,7 +813,8 @@ def ledges_of(args):
     return {"planned": ledge_courses.planned(pieces), "kept": ledge_courses.kept(pieces)}
 
 
-def ways_store(args):
+def ways_store(ctx):
+    args = ctx.args
     if getattr(args, "tile_pieces", None):
         return store_paths.bake_store(), None
     from bake.cave_shell import shell_members
@@ -834,7 +823,7 @@ def ways_store(args):
     path = os.path.join(scratch, "pieces.sqlite")
     store = Store(path)
     try:
-        shell_members.put_step(store, shipped_edges(args) or load_edges_table(args), args.map)
+        shell_members.put_step(store, edges_table_of(ctx), args.map)
     finally:
         store.close()
     return path, scratch

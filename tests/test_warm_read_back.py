@@ -162,17 +162,21 @@ class Fixture:
         with open(twin_of(people), "w") as handle:
             handle.write(json.dumps(cls.people, sort_keys=True))
         write_json(stairs, {})
+        from bake.edges import edge_pieces
         from bake.shared import step_pieces
         from bake.shared.store import Store, store_path
         store = Store(store_path())
         try:
             with store.tx() as tx:
                 step_pieces.put_sections(tx, step_pieces.SETTLE, {"natural": {}, "house_floors": [], "deck_fronts": {}}, "bake_facts")
+                for key, val in (("order", []), ("kit_table", {}), ("models_inside", {}), ("houses", []), ("unplaced", []),
+                                 ("meta", {"schema": 1, "rooms": 0, "sides_schema": 1})):
+                    tx.put(edge_pieces.TABLE, key, val, "edges")
         finally:
             store.close()
         write_json(found, cls.found)
         argv = ["--map", cls.map, "--arda", cls.arda, "--found", found, "--no-census", "--story-passes", str(len(PASSES)),
-                "--edges", os.path.join(work, "edges.json.gz"), "--front-stairs", stairs, "--people", people, "--tile-pieces", "land",
+                "--front-stairs", stairs, "--people", people, "--tile-pieces", "land",
                 "--readings", "off", "--story-cache", story_cache, "--out", os.path.join(work, "land")]
         arda_cache._MEMORY.clear()
         cls.seen = []

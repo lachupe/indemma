@@ -783,21 +783,16 @@ def report_text(result, edges=None):
     return "\n".join(lines) + "\n"
 
 
-def extras(map_path, edges_path, floors, overlays_dir, out_dir):
-    """The bake's call (world_bake.fine_field_stage): the pass over the edges table at `edges_path` on the solve's floors. Writes masses.json and the
+def extras(map_path, edges_table, floors, overlays_dir, out_dir):
+    """The bake's call (world_bake.fine_field_stage): the pass over the edges table `edges_table` (dict or zero-arg loader) on the solve's floors. Writes masses.json and the
     table with its `coarse` marks (edges.json.gz) into `out_dir`; returns (ridge records for land_extras, the report text). FIX.397: an edge with a
     face off the world's land (bake/inputs/spaces.py land_floors(), by the table's own `frames`) keeps no mark (the side passes leave it to its frame),
     while the bodies and ridges stay planned on all of `floors`: a room of an instance still holds the land at its cell (avoid, caps), as before
     the fix (pits verify)."""
+    import copy
     from bake.inputs.spaces import land_floors
     world = load_world(map_path, floors, overlays_dir, None, out_dir)
-    if callable(edges_path):
-        table = edges_path()
-    elif isinstance(edges_path, dict):
-        import copy
-        table = copy.deepcopy(edges_path)
-    else:
-        table = read_edges(edges_path)
+    table = copy.deepcopy(edges_table() if callable(edges_table) else edges_table)
     from bake.sockets import gem_fronts
     gem_fronts.apply(table["edges"], gem_fronts.hand_fronts(map_path))
     result = plan(world, table["edges"])
@@ -892,22 +887,14 @@ def main(argv=None):
     return 0
 
 
-def coarse_plan(map_path, edges_path, floors, overlays_dir, out_dir, edges_digest=None):
+def coarse_plan(map_path, edges_table, floors, overlays_dir, out_dir, edges_digest):
     """extras() (world_bake.fine_field_stage), kept: masses.json and the marked edges.json.gz written into `out_dir`, (ridge
     records, report) returned. Stage 2 plans on stage 1's floors: read back."""
-    if isinstance(edges_path, str):
-        values = [floors]
-        files = [map_path, edges_path]
-        roots = call_cache.roots(map_path, edges_path, overlays_dir, out_dir)
-    else:
-        values = [floors, edges_digest]
-        files = [map_path]
-        roots = call_cache.roots(map_path, overlays_dir, out_dir)
-    return call_cache.kept("coarse_bodies", values,
-                           files + call_cache.files_under(overlays_dir) + landform_field.land_files(out_dir) + desolation.input_files(map_path),
+    return call_cache.kept("coarse_bodies", [floors, edges_digest],
+                           [map_path] + call_cache.files_under(overlays_dir) + landform_field.land_files(out_dir) + desolation.input_files(map_path),
                            [os.path.join(out_dir, "masses.json"), os.path.join(out_dir, "edges.json.gz")],
-                           lambda: extras(map_path, edges_path, floors, overlays_dir, out_dir),
-                           roots)
+                           lambda: extras(map_path, edges_table, floors, overlays_dir, out_dir),
+                           call_cache.roots(map_path, overlays_dir, out_dir))
 
 
 if __name__ == "__main__":

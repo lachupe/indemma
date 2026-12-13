@@ -2,7 +2,7 @@
 `shell_frame` (key frame, value its place in the waves' order), writer cave_shell_members. record_of() is the one reader: the ways (bake/ways/land_ways.py,
 seat_pieces.py) place the shell's rooms by their rock's rule, the frames' land (bake/side_pieces/frame_land.py) lays the frames by it.
 
-    python3 -m bake.cave_shell.shell_members --edges=FILE [--map=FILE] [--store=FILE]
+    python3 -m bake.cave_shell.shell_members [--map=FILE] [--store=FILE]
 """
 import argparse
 import json
@@ -15,11 +15,11 @@ KINDS = (ROOM, FRAME)
 BY = "cave_shell_members"
 
 
-def members(edges_path, map_path=None):
+def members(table, map_path=None):
     """({room: frame} of every room the cave shell draws (rooms.frame_rooms() of every frame it bakes), [the frames it bakes (step.wave_frames()),
     in the waves' order]) from this bake's edge table."""
     resolved_map = map_path or room_data.default_map()
-    table, names = (edges_path, room_data.read_map(resolved_map)) if isinstance(edges_path, dict) else room_data.sources(edges_path, resolved_map)
+    names = room_data.read_map(resolved_map)
     with open(step.PILOT) as handle:
         pilot = json.load(handle)
     forms, chambers = masonry.forms(map_path), masonry.chambers(map_path)
@@ -72,19 +72,16 @@ def put_step(store, edges_path, map_path=None):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="The rooms the cave shell draws and the frames it bakes, put as pieces (shell_room, shell_frame).")
-    ap.add_argument("--edges", default=None)
     ap.add_argument("--map", default=None)
     ap.add_argument("--store", default=None)
     args = ap.parse_args(argv)
+    from bake.edge_land import transform_edge_land
     from bake.shared.store import Store, store_path
     resolved_store = args.store or store_path()
-    edges_source = args.edges
-    if edges_source is None:
-        from bake.edge_land import transform_edge_land
-        edges_source = transform_edge_land.load_answered(args.map or room_data.default_map(), store_file=resolved_store)
+    table = transform_edge_land.load_answered(args.map or room_data.default_map(), store_file=resolved_store)
     store = Store(resolved_store)
     try:
-        rooms, frames, moved = put_step(store, edges_source, args.map)
+        rooms, frames, moved = put_step(store, table, args.map)
     finally:
         store.close()
     print("cave shell: %d shell rooms in %d frames; pieces %d changed, %d the same, %d removed" % (

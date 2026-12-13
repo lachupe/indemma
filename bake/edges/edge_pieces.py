@@ -172,7 +172,7 @@ def load_table(map_path, store_file=None):
     if (TABLE, "meta") not in pieces:
         raise LookupError("step 3 (edges) has not run")
     keys = {str(i): k for i, k in room_keys.overlay_keys(room_reading.load(map_path)).items()}
-    return table_of(pieces, keys)
+    return json.loads(join(pieces, keys))
 
 
 def load_houses(store_file=None):
