@@ -5,11 +5,14 @@ Godot's JSON.stringify writes it (godot_json)."""
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping
 
 from bake.layout_py import (elevation_read, ground_choice, land_read, layout_land, map_layout as ml, rect_index as rx, space_doors,
                             space_schema, water_flow)
 from bake.layout_py import godot_math as gm
+from bake.layout_py import ground_edges, map_presentation, rule_views
 from bake.layout_py.godot_values import GodotObject, Vector3i
+from bake.room_rules.room_facts import layout as room_layout
 from bake.shared import exit_rule, plate_rim
 from bake.ways import plate_fit
 from bake.shared import vec32 as v32
@@ -35,16 +38,20 @@ def godot_float(value):
     return float("%.*f" % (places, value))
 
 
-def godot_json(value):
+def plain(value, number=float):
     if isinstance(value, bool) or value is None or isinstance(value, (int, str)):
         return value
     if isinstance(value, float):
-        return godot_float(value)
+        return number(value)
     if isinstance(value, dict):
-        return {str(key): godot_json(item) for key, item in value.items()}
+        return {str(key): plain(item, number) for key, item in value.items()}
     if isinstance(value, (list, tuple)):
-        return [godot_json(item) for item in value]
+        return [plain(item, number) for item in value]
     raise TypeError("no JSON text for %r" % type(value))
+
+
+def godot_json(value):
+    return plain(value, godot_float)
 
 
 def strs(values):
@@ -453,3 +460,114 @@ def settle_of(catalogue, layout):
     return {"storeys": layout.storey_rule,
             "land": {"bridges": bridges, "decks": decks, "under": under, "afloat": afloat, "over_by_hand": over, "frames": frames, "spaces": spaces,
                      "house_floors": house_floors, "land": land, "way_down_reach": plate_fit.small_plate_reach(), "way_hole_margin": plate_rim.HOLE_MARGIN}}
+
+
+class Readers:
+    def __init__(self, catalogue, overlay, layout):
+        self.layout = layout
+        self.view = rule_views.Reads(catalogue, overlay, layout).catalogue
+
+    def raised_face(self, rid, side):
+        return map_presentation.raised_face(self.view, self.layout, rid, side)
+
+    def cell_room(self, rid, east, south):
+        return ground_edges.cell_room(self.layout, rid, east, south)
+
+    def unported(self, what):
+        raise ml.Unported("the layout emit's %s is not ported yet (FEAT.599 switch)" % what)
+
+    def stands(self, rid):
+        self.unported("MapBuildings.stands")
+
+    def key_of(self, rid):
+        self.unported("MapBuildings.key_of")
+
+    def plan_of(self, rid):
+        self.unported("MapBuildings house plan")
+
+    def keeps_inside(self, rid):
+        self.unported("MapBuildings.keeps_inside")
+
+    def grounds_differ(self, rid):
+        self.unported("GroundEdges.cell_grounds")
+
+    def way_of(self, rid, direction):
+        self.unported("RoomWays.way_of")
+
+
+def stamp(layout):
+    return layout.version, layout.places.version, layout.surface_version, len(layout.rects.realised), len(layout.lifted.lifts)
+
+
+class LiveRoom(Mapping):
+    def __init__(self, emit, rid):
+        self.emit, self.rid = emit, rid
+        self.made, self.at = {}, None
+
+    def __getitem__(self, name):
+        if not self.emit.holds(self.rid, name):
+            raise KeyError(name)
+        now = stamp(self.emit.layout)
+        if now != self.at:
+            self.made, self.at = {}, now
+        if name not in self.made:
+            self.made[name] = plain(self.emit.field(self.rid, name))
+        return self.made[name]
+
+    def __iter__(self):
+        return iter([name for name in list(self.emit.fields) + ["own_size", "ways", "grounds_differ"] if self.emit.holds(self.rid, name)])
+
+    def __len__(self):
+        return sum(1 for _ in self)
+
+
+class LiveSpaces(Mapping):
+    def __init__(self, layout):
+        self.layout = layout
+
+    def __getitem__(self, space):
+        if space not in self.layout.frames.spaces:
+            raise KeyError(space)
+        return plain(frame_space(self.layout, space))
+
+    def __iter__(self):
+        return iter(self.layout.frames.spaces)
+
+    def __len__(self):
+        return len(self.layout.frames.spaces)
+
+
+class LiveLayout(room_layout.Layout):
+    def __init__(self, emit):
+        self.emit = emit
+        self.at = stamp(emit.layout)
+        room_layout.Layout.__init__(self, {str(rid): LiveRoom(emit, str(rid)) for rid in emit.catalogue.rooms}, True, False, LiveSpaces(emit.layout))
+
+    @property
+    def paths_drawn(self):
+        return bool(self.emit.layout.paths_drawn)
+
+    @paths_drawn.setter
+    def paths_drawn(self, value):
+        pass
+
+    @property
+    def has_elevation(self):
+        return ml.has_elevation(self.emit.layout)
+
+    @has_elevation.setter
+    def has_elevation(self, value):
+        pass
+
+    def fresh(self):
+        now = stamp(self.emit.layout)
+        if now != self.at:
+            self._spaces, self._frames, self.at = None, None, now
+
+    def space_rooms(self, space):
+        self.fresh()
+        return room_layout.Layout.space_rooms(self, space)
+
+    def frame_rooms(self, frame):
+        self.fresh()
+        return room_layout.Layout.frame_rooms(self, frame)
