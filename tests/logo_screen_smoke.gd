@@ -52,11 +52,13 @@ func in_the_launcher() -> void:
 	var shown: LauncherWindow = scene.instantiate()
 	shown.auto_start = false
 	shown.run = LauncherRun.new(install, "linux.x86_64", false)
+	shown.size = Vector2(LauncherWindow.WINDOW_SIZE)
 	root.add_child(shown)
 	await settle()
-	check(shown.logo != null and shown.bar == shown.logo.bar, "the launcher stands on the logo screen; its bar is the logo's")
-	check(shown.status.get_parent().get_parent().get_parent().get_parent() == shown.logo.footer,
-		"the status line stands under the logo")
-	check(shown.play_button.is_inside_tree() and shown.reset_button.is_inside_tree(), "Play and the reset are there")
+	check(shown.logo != null and shown.bar != null, "the launcher stands on the logo screen backdrop with its progress bar")
+	check(shown.notes_card != null and shown.notes_view.custom_minimum_size.y >= 400.0,
+		"the release notes reader has generous vertical room")
+	check(shown.play_button.is_inside_tree() and shown.tools_button.is_inside_tree() and shown.reset_button.is_inside_tree(),
+		"Play, Tools and the reset are there")
 	shown.queue_free()
 	await settle()

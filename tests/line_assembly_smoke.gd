@@ -2,7 +2,7 @@
 extends "res://tests/test_support.gd"
 
 # Every line starts clean (FIX.215; docs/tasks/play-readiness/spec.md, Lines). Synthetic: a ConsolePanel fed chunks
-# by hand, as MumeLink.terminal_output gives them, and LineStart on its own. No map, no MUME, no MMapper.
+# by hand, as MumeLink.terminal_output gives them, and LineFates.clean on its own. No map, no MUME, no MMapper.
 #   - a prompt chunk with a go-ahead ends its line in Main, whether or not MMapper's inserted "\n" chunk follows;
 #     when it follows, no blank line is written;
 #   - a twiddler (a go-ahead chunk ending in a backspace) ends no line;
@@ -69,15 +69,17 @@ func run() -> void:
 	check(console.all_lines().size() == before + 2, "after an echo the next text is written as it always was")
 
 	# Glued prompts, taken off before the Line rules.
-	check(LineStart.clean("![ CW HP:Hurt Mana:Warm *X*:Fine>No way! You are fighting for your life!") == "No way! You are fighting for your life!",
+	var fates := LineFates.new()
+	check(fates.available(), "the line engine is built (tools/build_native.sh --only=mumecore_godot)")
+	check(fates.clean("![ CW HP:Hurt Mana:Warm *X*:Fine>No way! You are fighting for your life!") == "No way! You are fighting for your life!",
 		"a glued prompt with status words is taken off")
-	check(LineStart.clean("o>You flee head over heels.") == "You flee head over heels.", "a bare glued prompt is taken off")
-	check(LineStart.clean("*#>o HP:Fine>A rat arrives.") == "A rat arrives.", "several glued prompts all go")
-	check(LineStart.clean("  You are hungry.\r") == "You are hungry.", "blanks and a carriage return at either end go")
-	check(LineStart.clean("*Lummó the Dwarf* panics, and attempts to flee.") == "*Lummó the Dwarf* panics, and attempts to flee.",
+	check(fates.clean("o>You flee head over heels.") == "You flee head over heels.", "a bare glued prompt is taken off")
+	check(fates.clean("*#>o HP:Fine>A rat arrives.") == "A rat arrives.", "several glued prompts all go")
+	check(fates.clean("  You are hungry.\r") == "You are hungry.", "blanks and a carriage return at either end go")
+	check(fates.clean("*Lummó the Dwarf* panics, and attempts to flee.") == "*Lummó the Dwarf* panics, and attempts to flee.",
 		"a name in stars is no prompt")
-	check(LineStart.clean("orc > elf") == "orc > elf", "a word beginning with o is no prompt")
-	check(LineStart.clean(prompt) == prompt, "a line that is only a prompt is left as it is")
-	check(LineStart.clean("Somebody says 'a > b'") == "Somebody says 'a > b'", "a > inside a line is no prompt")
+	check(fates.clean("orc > elf") == "orc > elf", "a word beginning with o is no prompt")
+	check(fates.clean(prompt) == prompt, "a line that is only a prompt is left as it is")
+	check(fates.clean("Somebody says 'a > b'") == "Somebody says 'a > b'", "a > inside a line is no prompt")
 	console.queue_free()
 	end_test(1 if failed else 0)

@@ -22,22 +22,10 @@ class GodotStepSums(unittest.TestCase):
             after = step_folders.step_sums(tag, python=False)
         self.assertNotEqual(before, after)
 
-    def test_a_rebuilt_native_library_changes_the_sums(self):
-        with tempfile.TemporaryDirectory() as project:
-            os.makedirs(os.path.join(project, "native", "bin"))
-            platform = manifest.NATIVE_PLATFORM.get(sys.platform, sys.platform)
-            with open(os.path.join(project, "native", "x.gdextension"), "w") as handle:
-                handle.write('[libraries]\n\n%s = "res://native/bin/libx.so"\n' % platform)
-            library = os.path.join(project, "native", "bin", "libx.so")
-            with open(library, "wb") as handle:
-                handle.write(b"one")
-            first = manifest.native_builds(["native/x.gdextension"], project)
-            with open(library, "wb") as handle:
-                handle.write(b"two")
-            self.assertEqual(list(first), ["native/bin/libx.so"])
-            self.assertNotEqual(first, manifest.native_builds(["native/x.gdextension"], project))
-            os.remove(library)
-            self.assertEqual(manifest.native_builds(["native/x.gdextension"], project), {"native/bin/libx.so": "missing"})
+    def test_a_built_native_library_is_no_bake_code(self):
+        self.assertFalse(hasattr(manifest, "native_builds"))
+        sums = manifest.godot_sums([])
+        self.assertFalse([rel for rel in sums if rel.endswith((".so", ".dll", ".dylib"))])
 
 
 if __name__ == "__main__":

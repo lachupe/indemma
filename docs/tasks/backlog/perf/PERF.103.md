@@ -1,0 +1,40 @@
+---
+id: "PERF.103"
+kind: "perf"
+status: "open"
+priority: "P2"
+area: "perf"
+renamed_from: []
+owner: "unassigned"
+---
+
+# PERF.103 — Prop placement computed off the main thread: slots and wall art as data on the plan workers, the main thread only makes nodes
+## Goal and scope
+
+Where props stand (slots, wall art, strewn spots, arranged sets) is pure data from the room, its words and its edits, yet it runs on the main thread. Compute placement records on the room plan workers (RoomPlans) and let the main thread only make the nodes from the records. Only thread-safe state on the workers (the PERF.99 Neon rule: no MaterialLibrary, no shared kit or model caches). Becomes moot if PERF.89 (inside PERF.36) bakes the records first: check before starting.
+
+Track: docs/plan/room-build-track.md (order, recipe, the bake split rule). Measured in PERF.100.
+
+Fact and owner: none (performance only; where props stand keeps its owner, MapProps)
+
+## Acceptance
+
+- Main-thread props time per room down by most of its 28 ms on the Halls.
+- Records identical to the main-thread ones; the old main-thread placement deleted.
+
+## Validation
+
+Halls loop, a thread-safety read of every call the worker makes, quick_gate.
+
+## Decisions and evidence
+
+The user, 2026-12-12: "write down the plan, performance track. Pass it to the laptop to implement, one by one, in alignment with bake split, after the split is finished." Evidence: PERF.100's measurements, <storage>/perf/quick/2026-12-12-perf100-halls-*.
+
+## Handoff / resume
+
+Updated: 2026-12-12 (Europe/Riga)
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: wait for the bake split to finish, then take it in the track's order
+Blockers / unverified: the bake split (docs/plan/bake-track.md)

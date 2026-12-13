@@ -69,6 +69,22 @@ class NeedsBake(unittest.TestCase):
         new["code"]["world"] = "v"
         self.assertEqual(needs.differences(old, new), [("edges", "code: bake/steps/bake_edges.gd")])
 
+    def test_a_file_leaving_a_step_is_no_need_and_a_file_joining_one_is(self):
+        before = {"code": {"census": "a"}, "code_files": {"census": {"bake/steps/x.gd": "1", "assets/ui/hud_theme.tres": "2"}}, "inputs": {}, "knobs": {}}
+        left = {"code": {"census": "b"}, "code_files": {"census": {"bake/steps/x.gd": "1"}}, "inputs": {}, "knobs": {}}
+        self.assertEqual(needs.differences(before, left), [])
+        self.assertEqual(needs.differences(left, before), [("census", "code: assets/ui/hud_theme.tres")])
+
+    def test_a_deferred_bake_holds_its_differences_and_no_others(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "bake_pending.json")
+            self.assertEqual(needs.beyond_pending([("census", "code: a.gd")], path), [("census", "code: a.gd")])
+            needs.defer([("census", "code: a.gd")], path)
+            self.assertEqual(needs.beyond_pending([("census", "code: a.gd")], path), [])
+            self.assertEqual(needs.beyond_pending([("census", "code: a.gd"), ("world", "code: b.py")], path), [("world", "code: b.py")])
+            needs.defer([("world", "code: b.py")], path)
+            self.assertEqual(needs.pending(path), [("census", "code: a.gd"), ("world", "code: b.py")])
+
     def test_a_scratch_argument_is_not_held(self):
         old = {"code": {}, "inputs": {"arg:settle": "a", "arg:map": "m"}, "knobs": {"PYTHONHASHSEED": "0"}}
         new = {"code": {}, "inputs": {"arg:settle": "b", "arg:map": "m"}, "knobs": {}}

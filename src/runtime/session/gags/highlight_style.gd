@@ -1,7 +1,7 @@
 class_name HighlightStyle
 extends RefCounted
 
-# How a highlighted Log line is drawn (FEAT.43; HighlightList.highlight() gives the style). The line keeps MUME's own
+# How a highlighted Log line is drawn (FEAT.43; LineFates.style_of() gives the style). The line keeps MUME's own
 # colours outside the marked part; the part (the whole line where none is marked) takes the Highlight's colour, bold
 # where asked. Level 2 and up: the line also stands on a faint ground of that colour, which stays, and glows for a
 # moment when it arrives (HighlightPulse, the `hlpulse` effect the Log's label has installed). Level 3's notice is the
@@ -10,11 +10,11 @@ extends RefCounted
 ## The faint ground of a level-2 line: this alpha of its colour.
 const GROUND_ALPHA: float = 0.14
 
-## The BBCode of an ANSI line with `style` (HighlightList.highlight()) applied; trimmed of blanks at both ends as the
+## The BBCode of an ANSI line with `style` (LineFates.style_of()) applied; trimmed of blanks at both ends as the
 ## Log's lines are (AnsiText.trim()). `now_ms` the pulse's start (Time.get_ticks_msec()).
 static func bbcode(ansi: String, style: Dictionary, now_ms: int) -> String:
 	var text: String = AnsiText.scrub(ansi.replace("\r", ""), true)
-	var shown: String = str(LineRuleList.attributes_of(ansi)[0])
+	var shown: String = shown_of(ansi)
 	var first: int = 0
 	while first < shown.length() and shown[first] in [" ", "\t"]:
 		first += 1
@@ -57,6 +57,20 @@ static func bbcode(ansi: String, style: Dictionary, now_ms: int) -> String:
 		out = "[bgcolor=%s]%s[/bgcolor]" % [ground_of(colour), out]
 		out = "[hlpulse at=%d color=%s]%s[/hlpulse]" % [now_ms, colour, out]
 	return out
+
+static func shown_of(ansi: String) -> String:
+	var state := AnsiText.new()
+	var plain: String = ""
+	var text: String = AnsiText.scrub(ansi, true)
+	var index: int = 0
+	while index < text.length():
+		if text[index] == AnsiText.ESCAPE:
+			index = state.consume_escape(text, index)
+			continue
+		if text[index] != "\r":
+			plain += text[index]
+		index += 1
+	return plain
 
 static func flushed(state: AnsiText, run: String, marked: bool, colour: String, bold: bool) -> String:
 	if run.is_empty():

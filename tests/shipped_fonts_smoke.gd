@@ -30,7 +30,7 @@ func run() -> void:
 	ShippedFonts.seal()
 	for font: Font in ShippedFonts.fonts():
 		check(not ShippedFonts.asks_the_system(font), "a font the game draws with never asks the system for a glyph: %s" % font.resource_path)
-		check(font == ShippedFonts.BOOK or ShippedFonts.BOOK in font.fallbacks,
+		check(font == ShippedFonts.SYMBOLS or ShippedFonts.SYMBOLS in font.fallbacks,
 			"and falls back on the shipped symbols face: %s" % font.resource_path)
 	check(not ShippedFonts.asks_the_system(ThemeDB.fallback_font), "nor the engine's own face, which every Label without a font of its own uses")
 	check(not ShippedFonts.asks_the_system(HudStyle.monospace()) and not ShippedFonts.asks_the_system(HudStyle.monospace(true)),

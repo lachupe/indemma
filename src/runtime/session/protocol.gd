@@ -113,14 +113,8 @@ const MMAPPER_INPUT_REPLY: String = "MMapper.Input.Reply"
 const MMAPPER_LOG_LINE: String = "MMapper.Log.Line"
 ## The rules as they stand, replayed and sent after every change: {version, file, user, disabled, defaults, inactive}.
 const MMAPPER_LOG_RULES: String = "MMapper.Log.Rules"
-## Sent: {requestId, rule, sample?}; a rule without `id` is added (MMapper names it u<n>), with one it is replaced.
-const MMAPPER_LOG_SET_RULE: String = "MMapper.Log.SetRule"
-## Sent: {requestId, id}; deleting a default (d.*) disables it.
-const MMAPPER_LOG_DELETE_RULE: String = "MMapper.Log.DeleteRule"
 ## The answer to SetRule and DeleteRule: {requestId, ok, id, samplePriority} or an error.
 const MMAPPER_LOG_RULE_SAVED: String = "MMapper.Log.RuleSaved"
-## Sent: {text}: asks for a line's suggested template and the rule that ranked it.
-const MMAPPER_LOG_EXPLAIN: String = "MMapper.Log.Explain"
 ## The answer to Explain: {text, template, tags, names, priority, rule}.
 const MMAPPER_LOG_EXPLAINED: String = "MMapper.Log.Explained"
 

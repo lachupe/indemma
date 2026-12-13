@@ -9,16 +9,15 @@ extends Control
 
 const ItemGlyphs = preload("res://src/runtime/hud/item_glyphs.gd")
 const ItemTooltip = preload("res://src/runtime/hud/item_tooltip.gd")
+const ItemCondition = preload("res://src/runtime/hud/item_condition.gd")
+
+const DOT_RADIUS: float = 3.5
+const DOT_ROOM: float = 16.0
 
 # The cell is drawn in the palette's tokens (FIX.453): `surface_dense` ground, `outline` edge, `focus` where a drop
 # would go or the item is picked.
 ## How faint an empty doll cell's outline is (the palette's `text` at it).
 const OUTLINE_ALPHA: float = 0.13
-## MUME's condition words, as shares of a whole for the doll's thin bar: the poor half (ItemTooltip.POOR) low, the
-## middling words between, the good ones whole; a word not here is drawn half full rather than guessed.
-const CONDITION_GOOD: PackedStringArray = ["brand new", "new", "flawless", "excellent", "very good", "good", "fine"]
-const CONDITION_FAIR: PackedStringArray = ["satisfactory", "fair", "used", "average"]
-
 ## "equipment", "inventory", "container", "drop" or "sell" (the shop's Sell target, FEAT.32).
 var role: String = "inventory"
 ## For a paper-doll cell: the slot id, and which of the slot's cells it is (two fingers).
@@ -42,15 +41,11 @@ var list_mode: bool = false
 var row_name: Label
 var row_detail: Label
 var row_count: Label
-## On the Equipment doll (FEAT.25): the faint outline of what goes in an empty cell, a pack picture or a glyph id; the
-## Hand's mark ("R", "L": the character's right and left, not the screen's); whether this cell shows the second Hand
-## of a two-handed wield, drawn fainter, as one weapon in both Hands; whether a thin condition bar is drawn where MUME
-## gave the condition.
 var outline_texture: Texture2D
 var outline_glyph: String = ""
 var mark: String = ""
 var shared: bool = false
-var condition_bar: bool = false
+var condition_dot: bool = false
 ## In a tall cell (a Hand): the turn, in radians, that stands the item's picture upright, a long weapon's diagonal along
 ## the cell's height; 0 draws it flat, as large as the cell's width allows (EquipmentDoll.upright_angle()).
 var upright: float = 0.0
@@ -108,14 +103,14 @@ func show_item(entry: Dictionary, at: int, about: Dictionary = {}, icon: Texture
 		row_detail.text = str(entry.get("badge", "")) if role == "recipient" else str(entry["offer"]) if entry.has("offer") \
 			else str(entry.get("condition", "") if entry.get("condition") != null else "")
 		row_count.text = "×%d" % int(entry.get("count", 1)) if int(entry.get("count", 1)) > 1 else ""
-		var count_width: float = 34.0 if not row_count.text.is_empty() else 8.0
+		var count_width: float = (34.0 if not row_count.text.is_empty() else 8.0) + DOT_ROOM
 		var detail_width: float = 0.0 if row_detail.text.is_empty() else row_detail.get_theme_default_font().get_string_size(row_detail.text, HORIZONTAL_ALIGNMENT_LEFT, -1, 10).x + 14.0
 		row_name.position = Vector2(38, 0)
 		row_name.size = Vector2(maxf(30, size.x - 38 - detail_width - count_width), size.y)
 		row_detail.position = Vector2(size.x - detail_width - count_width + 6, 0)
 		row_detail.size = Vector2(maxf(0, detail_width - 6), size.y)
 		row_count.position = Vector2(size.x - count_width, 0)
-		row_count.size = Vector2(maxf(0, count_width - 6), size.y)
+		row_count.size = Vector2(maxf(0, count_width - DOT_ROOM - 6), size.y)
 	queue_redraw()
 
 func is_empty() -> bool:
@@ -172,11 +167,11 @@ func _draw() -> void:
 			draw_texture_rect(texture, inner, false, shade)
 	else:
 		ItemGlyphs.draw(self, str(info.get("glyph", "bundle")), inner)
-	if condition_bar and item.get("condition") != null and not shared:
-		var share: float = condition_share(str(item["condition"]))
-		var bar := Rect2(3.0, size.y - 4.0, size.x - 6.0, 2.0)
-		draw_rect(bar, HudStyle.ink(self, &"bar_back"))
-		draw_rect(Rect2(bar.position, Vector2(bar.size.x * share, bar.size.y)), condition_colour(self, share))
+	var said: String = str(item.get("condition", "")) if item.get("condition") != null else ""
+	if (condition_dot or list_mode) and ItemCondition.tier(said) >= 0 and not shared:
+		var at: Vector2 = Vector2(size.x - DOT_RADIUS - 6.0, size.y * 0.5) if list_mode else Vector2(size.x - DOT_RADIUS - 4.0, DOT_RADIUS + 4.0)
+		draw_circle(at, DOT_RADIUS + 1.0, HudStyle.ink(self, &"surface_dense"))
+		draw_circle(at, DOT_RADIUS, ItemCondition.colour(self, said))
 	var count: int = int(item.get("count", 1))
 	if count > 1 and not list_mode:
 		var text: String = str(count)
@@ -242,23 +237,6 @@ func _gui_input(event: InputEvent) -> void:
 			return
 		if click.double_click or role == "equipment":
 			window.browse_container(self)
-
-## How whole an item in `condition` is, 0..1, for the doll's thin bar: by the three bands of CONDITION_GOOD,
-## CONDITION_FAIR and ItemTooltip.POOR.
-static func condition_share(condition: String) -> float:
-	var word: String = condition.strip_edges().to_lower()
-	if word in CONDITION_GOOD:
-		return 1.0
-	if word in CONDITION_FAIR:
-		return 0.62
-	if word in ItemTooltip.POOR:
-		return 0.28
-	return 0.5
-
-## The bar's colour: the palette's three steps, `good` for whole, `partial` between, `danger` for poor (no rarity
-## colours; FIX.453), as `control` sees the palette.
-static func condition_colour(control: Control, share: float) -> Color:
-	return Color(HudStyle.ink(control, &"good" if share >= 0.9 else &"partial" if share >= 0.45 else &"danger"), 0.9)
 
 ## Gives an empty doll cell the faint outline of a glyph (ItemGlyphs) where there is no pack picture for it.
 func set_outline_glyph(glyph: String) -> void:

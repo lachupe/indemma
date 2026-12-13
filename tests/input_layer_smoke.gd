@@ -197,9 +197,7 @@ func run() -> void:
 	var fight: FightKeys = app.hud.fight_keys()
 	fight.bind(keys, null, null, app.hud.skill_buttons, app.hud.spell_buttons, app.combat.targets, SessionGate.playing_when(playing))
 	await settle()
-	app.hud.skill_buttons.open_picker(0)
-	app.hud.skill_buttons.picker.picked.emit("bandage")
-	app.hud.skill_buttons.picker.hide()
+	app.hud.skill_buttons.put(0, "bandage")
 	await settle()
 	typed("#bind Keypad 3=#slot 1")
 	await settle()
@@ -224,12 +222,13 @@ func run() -> void:
 	var settings: SettingsWindow = app.main_menu.settings
 	var dialog: Control = app.commands.dialog
 	# FIX.458: the keys editor is the Settings window's Keys and aliases tab, not a window of its own.
-	check(settings.visible and settings.current() == SettingsWindow.KEYS and dialog.is_visible_in_tree()
+	check(settings.visible and settings.current() == SettingsWindow.CLIENT and dialog.is_visible_in_tree()
 		and DialogStack.top(app.get_tree()) == settings, "the keys editor opens as the Settings window's Keys and aliases tab")
 	await press("Escape")
 	check(not settings.visible and not dialog.is_visible_in_tree(), "Dismiss closes the Settings window, the keys tab with it")
 	await press("Ctrl+Shift+Escape")
-	check(dialog.is_visible_in_tree() and settings.current() == SettingsWindow.KEYS, "Ctrl+Shift+Esc opens the keys tab (the Locked fallback)")
+	check(dialog.is_visible_in_tree() and settings.current() == SettingsWindow.CLIENT,
+		"Ctrl+Shift+Esc opens the keys tab (the Locked fallback)")
 	await press("Escape")
 	typed("#bind dialog:Escape=")
 	await press("Ctrl+Shift+Escape")
@@ -317,7 +316,7 @@ func run() -> void:
 	keys_dialog.tabs.current_tab = KeysDialog.TABS.find("aliases")
 	await settle()
 	keys_dialog.new_entry()
-	check(keys_dialog.new_button.text == "New alias" and keys_dialog.layer_picker.selected == 1 and keys_dialog.input_field.has_focus(),
+	check(keys_dialog.detail_title.text == "New alias" and keys_dialog.layer_picker.selected == 1 and keys_dialog.input_field.has_focus(),
 		"New alias: the character's profile, the caret in the name")
 	keys_dialog.input_field.text = "nw"
 	keys_dialog.command_field.text = "say new $1"

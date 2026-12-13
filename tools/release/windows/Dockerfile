@@ -1,5 +1,5 @@
-# The Windows builder of the release's native libraries (FEAT.418 R5a, ADR 0178, ADR 0182): band_body.dll,
-# gag_index.dll and mume_core.dll for windows.x86_64, cross-compiled with MinGW-w64 on Linux. Qt 6 Core is built static
+# The Windows builder of the release's native libraries (FEAT.418 R5a, ADR 0178, ADR 0182): band_body.dll
+# and mume_core.dll for windows.x86_64, cross-compiled with MinGW-w64 on Linux. Qt 6 Core is built static
 # for MinGW with the same reduced configure as the Linux builder (no GUI, widgets, ICU, glib, D-Bus, OpenGL or
 # OpenSSL), so mume_core.dll carries its Qt inside and the release ships no Qt6Core.dll. tools/release/native.sh
 # --platform=windows builds and runs it.

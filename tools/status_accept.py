@@ -16,7 +16,6 @@ import subprocess
 from pathlib import Path
 
 import accept
-import finds
 import status_board
 import status_messages
 import status_store
@@ -30,6 +29,7 @@ TYPES = {".webp": "image/webp", ".png": "image/png", ".jpg": "image/jpeg", ".jpe
 RECOMMEND = re.compile(r"[^.?!\n]*\brecommend[^.?!\n]*[.?!]?", re.I)
 REMOTE = "{ cd mume/indemma 2> /dev/null || cd mume/mume3d; } && cat ../keep/%s"
 FETCH_SECONDS = 20
+GOTO_SHOWN = 3
 READ_SECONDS = 60
 
 
@@ -73,29 +73,32 @@ def collect(root, records: list[dict], ref: str = "origin/main") -> dict:
     tickets, questions = [], []
     for record in sorted(found["to check"], key=order):
         text = texts.get(record.get("path", ""), "")
-        names = finds.kept_names(text)
-        pictures = ([{"name": names["request"], "label": "the player's request"}] if names["request"] else [])
-        pictures += [{"name": name, "label": "after the fix"} for name in names["after"]]
         tickets.append({"id": record["id"], "title": record["title"], "priority": record.get("priority", ""), "owner": owner_of_record(record),
                         "request": str(accept.request_block(text).get("description", "")).strip(),
-                        "handoff": str(record.get("stage_note", "")), "pictures": pictures})
+                        "handoff": str(record.get("stage_note", "")), "pictures": record.get("pictures", []),
+                        "rooms": record.get("rooms", [])})
     for record in sorted(found["questions"], key=order):
         asked = accept.questions_of(texts.get(record.get("path", ""), ""))
         if asked.get("items"):
-            questions.append({"id": record["id"], "title": record["title"], "owner": owner_of_record(record), "intro": asked["intro"],
+            questions.append({"id": record["id"], "title": record["title"], "priority": record.get("priority", ""),
+                              "owner": owner_of_record(record), "intro": asked["intro"],
+                              "rooms": record.get("rooms", []), "pictures": record.get("pictures", []),
                               "items": [{"id": f"{record['id']}?{n}", "text": q, "recommended": recommended(q)}
                                         for n, q in enumerate(asked["items"], 1)]})
     for record in sorted(found["to decide"], key=order):
         said = str(record.get("stage_note") or record["title"])
-        questions.append({"id": record["id"], "title": record["title"], "owner": owner_of_record(record), "intro": "",
+        questions.append({"id": record["id"], "title": record["title"], "priority": record.get("priority", ""),
+                          "owner": owner_of_record(record), "intro": "",
+                          "rooms": record.get("rooms", []), "pictures": record.get("pictures", []),
                           "items": [{"id": record["id"], "text": said, "recommended": recommended(said)}]})
     return {"tickets": tickets, "questions": questions}
 
 
-def picture_name(accepted: dict, ident: str, number: str) -> str | None:
-    for ticket in accepted.get("tickets", []):
-        if ticket["id"] == ident and number.isdigit() and int(number) < len(ticket["pictures"]):
-            name = ticket["pictures"][int(number)]["name"]
+def picture_name(records: list[dict], ident: str, number: str) -> str | None:
+    for record in records:
+        pictures = record.get("pictures") or []
+        if record["id"] == ident and number.isdigit() and int(number) < len(pictures):
+            name = pictures[int(number)]["name"]
             return name if PICTURE.match(name) and ".." not in name.split("/") else None
     return None
 
@@ -215,18 +218,39 @@ def said(event: dict) -> str:
            f'{": " + e(event["text"]) if event.get("text") else ""}</div>'
 
 
-def ticket_card(one: dict, marks: dict, live: bool) -> str:
-    out = [f'<div class="ask" data-ticket="{e(one["id"])}"><span class="chip">{e(one["id"])}</span> <b>{e(one["priority"])}</b> {e(one["title"])} '
+def goto(rooms: list[str], shown: int = GOTO_SHOWN) -> str:
+    if not rooms:
+        return ""
+    more = f' <span class="dim">+{len(rooms) - shown}</span>' if len(rooms) > shown else ""
+    return ('<span class="gotos">' + "".join(
+        f'<button type="button" class="goto" data-copy="#goto {e(room)}" title="copy #goto {e(room)}">#goto {e(room)}</button>'
+        for room in rooms[:shown]) + more + "</span>")
+
+
+def thumbs(ident: str, pictures: list[dict], small: bool = False) -> str:
+    if not pictures:
+        return ""
+    return (f'<div class="thumbs{" small" if small else ""}">' + "".join(
+        f'<figure><img class="thumb" loading="lazy" data-group="{e(ident)}" data-caption="{e(p["label"])}" alt="{e(p["label"])}" '
+        f'src="/pic/{e(ident)}/{n}">{"" if small else caption(p["label"])}</figure>'
+        for n, p in enumerate(pictures)) + "</div>")
+
+
+def caption(label: str) -> str:
+    return f'<figcaption class="dim">{e(label)}</figcaption>'
+
+
+def plain_priority(one: dict) -> str:
+    return f'<b>{e(one.get("priority", ""))}</b>'
+
+
+def ticket_card(one: dict, marks: dict, live: bool, priority=plain_priority) -> str:
+    out = [f'<div class="ask" data-ticket="{e(one["id"])}"><span class="chip">{e(one["id"])}</span> {priority(one)} {e(one["title"])} '
            f'<span class="dim">· owner {e(one["owner"])}</span>']
     out += [f'<div class="dim">{e(one["request"])}</div>'] if one["request"] else []
     out += [f'<div class="dim">hand-over: {e(one["handoff"])}</div>'] if one["handoff"] else []
-    if one["pictures"]:
-        out.append('<div class="thumbs">' + "".join(
-            f'<figure><img class="thumb" loading="lazy" data-group="{e(one["id"])}" data-caption="{e(p["label"])}" alt="{e(p["label"])}" '
-            f'src="/pic/{e(one["id"])}/{n}"><figcaption class="dim">{e(p["label"])}</figcaption></figure>'
-            for n, p in enumerate(one["pictures"])) + "</div>")
-    else:
-        out.append('<div class="dim">no picture on this machine for it</div>')
+    out.append(goto(one.get("rooms", [])))
+    out.append(thumbs(one["id"], one["pictures"]) or '<div class="dim">no picture on this machine for it</div>')
     if one["id"] in marks:
         out.append(said(marks[one["id"]]))
     elif live:
@@ -236,9 +260,10 @@ def ticket_card(one: dict, marks: dict, live: bool) -> str:
     return "".join(out) + "</div>"
 
 
-def question_card(one: dict, marks: dict, live: bool) -> str:
-    out = [f'<div class="ask" data-ticket="{e(one["id"])}"><span class="chip">{e(one["id"])}</span> {e(one["title"])} '
+def question_card(one: dict, marks: dict, live: bool, priority=plain_priority) -> str:
+    out = [f'<div class="ask" data-ticket="{e(one["id"])}"><span class="chip">{e(one["id"])}</span> {priority(one)} {e(one["title"])} '
            f'<span class="dim">· owner {e(one["owner"])}</span>']
+    out += [" " + goto(one.get("rooms", [])), thumbs(one["id"], one.get("pictures", []))]
     out += [f'<div class="dim">{e(one["intro"])}</div>'] if one["intro"] else []
     for item in one["items"]:
         out.append(f'<div class="q" data-qid="{e(item["id"])}"><div>? {e(item["text"])}</div>')
@@ -253,14 +278,31 @@ def question_card(one: dict, marks: dict, live: bool) -> str:
     return "".join(out) + "</div>"
 
 
-def view(accepted: dict, events: list[dict], live: bool) -> str:
+def pending(accepted: dict, events: list[dict]) -> dict:
     marks = state(events)
-    out = [f'<details open><summary><b>To look at and accept: {len(accepted["tickets"])}</b></summary>']
-    out += [ticket_card(t, marks, live) for t in accepted["tickets"]] or ['<div class="dim">nothing at stage user</div>']
+    tickets = [t for t in accepted["tickets"] if t["id"] not in marks]
+    questions = [q for q in accepted["questions"] if not all(i["id"] in marks for i in q["items"])]
+    return {"tickets": tickets, "questions": questions, "marks": marks,
+            "decided": [t for t in accepted["tickets"] if t["id"] in marks],
+            "answered": [q for q in accepted["questions"] if q not in questions]}
+
+
+def view(accepted: dict, events: list[dict], live: bool, priority=plain_priority) -> str:
+    left = pending(accepted, events)
+    marks = left["marks"]
+    out = [f'<details open id="accept-look"><summary><b>To look at and accept: {len(left["tickets"])}</b></summary>']
+    out += [ticket_card(t, marks, live, priority) for t in left["tickets"]] or ['<div class="dim">nothing left to look at</div>']
     out.append("</details>")
-    out.append(f'<details open><summary><b>Questions and decisions: {len(accepted["questions"])}</b></summary>')
-    out += [question_card(q, marks, live) for q in accepted["questions"]] or ['<div class="dim">no open question</div>']
+    out.append(f'<details open id="accept-questions"><summary><b>Questions and decisions: {len(left["questions"])}</b></summary>')
+    out += [question_card(q, marks, live, priority) for q in left["questions"]] or ['<div class="dim">no open question</div>']
     out.append("</details>")
+    done = left["decided"] + left["answered"]
+    if done:
+        out.append(f'<details id="accept-decided"><summary><b>You decided: {len(done)}</b> <span class="dim">· they close at the next '
+                   'landing</span></summary>')
+        out += [ticket_card(t, marks, live, priority) for t in left["decided"]]
+        out += [question_card(q, marks, live, priority) for q in left["answered"]]
+        out.append("</details>")
     if not live:
         out.append('<p class="dim">The buttons work on the served page: tools/status.py open.</p>')
     return "".join(out)
@@ -268,6 +310,10 @@ def view(accepted: dict, events: list[dict], live: bool) -> str:
 
 STYLE = """
 .thumbs { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.3rem 0; }
+.thumbs.small img { height: 3rem; border-radius: 4px; }
+.gotos { display: inline-flex; flex-wrap: wrap; gap: .25rem; vertical-align: baseline; }
+button.goto { font: .75rem ui-monospace, monospace; font-weight: 500; padding: 0 .3rem; border-radius: 4px; }
+button.goto.copied { color: var(--done); }
 .thumbs figure { margin: 0; } .thumbs img { height: 7rem; border-radius: 6px; border: 1px solid var(--line); cursor: zoom-in; display: block; }
 .ask { border-top: 1px solid var(--line); padding: 0.45rem 0; margin-left: 1rem; }
 .q { margin: 0.3rem 0 0.3rem 0.5rem; } .rec { color: var(--done); font-size: 0.85rem; }
@@ -285,11 +331,22 @@ box.id = "lightbox"; box.hidden = true;
 box.innerHTML = '<button class="x" type="button">×</button><button class="prev" type="button">‹</button><img alt=""><button class="next" type="button">›</button><div class="cap"></div>';
 document.documentElement.append(box);
 let group = [], at = 0;
+const copied = async (chip) => {
+  const text = chip.dataset.copy;
+  try { await navigator.clipboard.writeText(text); }
+  catch { const area = document.createElement("textarea"); area.value = text; document.body.append(area); area.select();
+    document.execCommand("copy"); area.remove(); }
+  chip.classList.add("copied"); setTimeout(() => chip.classList.remove("copied"), 1200);
+};
 const show = (i) => { at = (i + group.length) % group.length; box.querySelector("img").src = group[at].src;
   box.querySelector(".cap").textContent = (group[at].dataset.caption || "") + " " + (at + 1) + "/" + group.length; box.hidden = false; };
 document.addEventListener("click", async (ev) => {
   const thumb = ev.target.closest("img.thumb");
-  if (thumb) { group = [...document.querySelectorAll("img.thumb")].filter((t) => t.dataset.group === thumb.dataset.group); show(group.indexOf(thumb)); return; }
+  if (thumb) { ev.preventDefault();
+    const same = [...document.querySelectorAll("img.thumb")].filter((t) => t.dataset.group === thumb.dataset.group);
+    group = same.filter((t, i) => same.findIndex((o) => o.src === t.src) === i); show(group.findIndex((t) => t.src === thumb.src)); return; }
+  const copy = ev.target.closest("[data-copy]");
+  if (copy) { ev.preventDefault(); copied(copy); return; }
   if (box.contains(ev.target)) { const c = ev.target.className; if (c === "next") show(at + 1); else if (c === "prev") show(at - 1); else box.hidden = true; return; }
   const button = ev.target.closest("button[data-act]");
   if (!button) return;
@@ -301,7 +358,7 @@ document.addEventListener("click", async (ev) => {
       ticket: ask.dataset.ticket, qid: q ? q.dataset.qid : "", text: field ? field.value : "" }) })
     .finally(() => { button.disabled = false; });
   reply.textContent = await sent.text();
-  if (sent.ok) { if (field) field.value = ""; again(false); }
+  if (sent.ok) { if (field) field.value = ""; again(); }
 });
 document.addEventListener("keydown", (ev) => { if (box.hidden) return;
   if (ev.key === "ArrowRight") show(at + 1); else if (ev.key === "ArrowLeft") show(at - 1); else if (ev.key === "Escape") box.hidden = true; });

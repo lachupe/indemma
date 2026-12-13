@@ -24,17 +24,17 @@ arch="${arch:-$(uname -m)}"
 project="$(mktemp -d "$SCRATCH/loadcheck.XXXXXX")"
 trap 'rm -rf "$project"' EXIT
 mkdir -p "$project/native/bin" "$project/.godot"
-cp native/band_body.gdextension native/gag_index.gdextension native/mumecore_godot.gdextension "$project/native/"
+cp native/band_body.gdextension native/mumecore_godot.gdextension "$project/native/"
 cp "$libs"/lib*.dylib "$project/native/bin/"
 printf 'config_version=5\n\n[application]\n\nconfig/name="loadcheck"\n' > "$project/project.godot"
-printf 'res://native/band_body.gdextension\nres://native/gag_index.gdextension\nres://native/mumecore_godot.gdextension\n' \
+printf 'res://native/band_body.gdextension\nres://native/mumecore_godot.gdextension\n' \
   > "$project/.godot/extension_list.cfg"
 cat > "$project/check.gd" <<'GD'
 extends SceneTree
 
 func _initialize() -> void:
 	var missing: Array[String] = []
-	for name: String in ["NativeBands", "NativeGagIndex", "MumeCoreGodot"]:
+	for name: String in ["NativeBands", "MumeCoreGodot", "LineEngineNode"]:
 		if not ClassDB.class_exists(name):
 			missing.append(name)
 			continue
@@ -51,4 +51,4 @@ status=0
 arch -"$arch" "$godot" --headless --path "$project" --script res://check.gd > "$log" 2>&1 || status=$?
 grep -E 'LOADCHECK|ERROR|error|dlopen|Can.t open' "$log" >&2 || tail -20 "$log" >&2
 grep -q "^LOADCHECK $arch ok" "$log" || { echo "loadcheck.sh: the libraries did not load in Godot ($arch, exit $status)" >&2; exit 1; }
-echo "loadcheck.sh: band_body, gag_index and mumecore_godot load in Godot 4.7.2 ($arch)" >&2
+echo "loadcheck.sh: band_body and mumecore_godot load in Godot 4.7.2 ($arch)" >&2

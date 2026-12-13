@@ -4973,7 +4973,7 @@
   },
   {
    "id": "settings.store",
-   "sees": "every choice the player made that the next run starts from: the HUD's sizes and ticks, the Log's view, the sky, socials, the keys, the camera, the developer menu; and the played profile's own (the room's Autoresize, Spiders as ladybirds, its view)",
+   "sees": "every choice the player made that the next run starts from: the HUD's sizes and ticks, the Log's view, the sky, socials, the keys, the camera, the developer menu; and the played profile's own (the room's Autoresize, Spiders as ladybirds, its view and minimap size)",
    "stage": "game runtime",
    "owner": "src/runtime/app/settings.gd:section",
    "record": "user://map-loader.json (Settings.USER_FILE, flat: each section's keys at the top level) and <profile>/profile.json prefs (CHARACTER)",
@@ -5059,10 +5059,37 @@
    "guards": [
     "tests/config_include_smoke.gd",
     "tests/profile_creation_smoke.gd",
-    "tests/command_engine_smoke.gd"
+    "tests/command_engine_smoke.gd",
+    "tests/client_blocks_smoke.gd"
    ],
    "drawn_check": "tests/alias_buttons_smoke.gd (in the running game a typed #button is drawn in the row and stands in config/core.txt in its order, a character's in config/characters/NAME.txt); tests/config_include_smoke.gd (order, an include where it stands, a line written back, the mirror, the move, a new character)",
    "ticket": "FEAT.575",
+   "state": "settled"
+  },
+  {
+   "id": "client.brace_scan",
+   "sees": "where a { } block of a client rule opens and closes, and where a command line splits at ; and at the end of a row: one scan that skips escaped characters and comment rows, shared by the rules-file reader, the unbracing of a rule's body and the splitting of a command line",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/command_engine.gd:nesting",
+   "record": "data/config/system/",
+   "readers": [
+    "src/runtime/hud/input_profile.gd",
+    "src/runtime/hud/command_engine.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "brace_balance",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.579: the row-by-row brace count of the rules-file reader is deleted; CommandEngine.nesting is the one scan"
+    }
+   ],
+   "guards": [
+    "tests/client_blocks_smoke.gd"
+   ],
+   "drawn_check": "tests/client_blocks_smoke.gd (a block holding comment rows with ; { } reads, unbraces, splits and runs the same way)",
+   "ticket": "FEAT.579",
    "state": "settled"
   },
   {
@@ -5095,10 +5122,8 @@
       "src/runtime/editor/props/overlay_editor.gd",
       "src/runtime/hud/account_screen.gd",
       "src/runtime/hud/fight_keys.gd",
-      "src/runtime/hud/gag_editor.gd",
       "src/runtime/hud/inventory_window.gd",
       "src/runtime/hud/item_slot.gd",
-      "src/runtime/hud/log_rule_editor.gd",
       "src/runtime/hud/room_details_window.gd",
       "src/runtime/hud/thing_card.gd"
      ],
@@ -5306,7 +5331,7 @@
   },
   {
    "id": "ui.look",
-   "sees": "every colour of the interface (text, states, grounds, edges, buttons, rows, bars, the minimap's inks) and the Godot Theme built from them, for the palette the user chose: Westmarch (the default), Imladris, Gondor or a theme file of the user's own",
+   "sees": "every colour of the interface (text, states, grounds, edges, buttons, rows, bars, the minimap's inks) the three shipped font roles (ShippedFonts) and the Godot Theme built from them, for the palette the user chose: Westmarch (the default), Imladris, Gondor or a theme file of the user's own",
    "stage": "6 game",
    "owner": "src/runtime/hud/ui_theme.gd:write",
    "record": "data/ui/themes/<name>.json tokens (schema data/ui/tokens.json; measures data/ui/metrics.json)",
@@ -5316,7 +5341,8 @@
     "src/runtime/hud/hud.gd",
     "src/runtime/hud/minimap.gd",
     "src/runtime/app/main_menu.gd",
-    "tools/hud_theme_bake.gd"
+    "tools/hud_theme_bake.gd",
+    "src/runtime/hud/shipped_fonts.gd"
    ],
    "mirrors": [],
    "forbid": [
@@ -5844,6 +5870,29 @@
    ],
    "drawn_check": "tests/account_screen_smoke.gd (Play wired to MapContext.world_ready(), and in tests/login_dialog_smoke.gd the login window's pass phrase; off and 'Preparing the world · N %' while it says no, nothing played meanwhile; on again once ready)",
    "ticket": "FIX.821",
+   "state": "settled"
+  },
+  {
+   "id": "start.pregame_hud",
+   "sees": "what of the HUD shows before a character is in the game: the backdrop veil taking every click (no room menu, no click reaching the world), the corner with Sound, Settings and Quit only (no status pills, no game menu, no clock), and the transcript only while the login is answered on the command line (\"Use the terminal\" or Escape, with the Back to login form chip) until the login ends or the character is in",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/map_gate.gd:refresh",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/hud.gd",
+    "src/runtime/app/session_controller.gd",
+    "src/runtime/app/start_controller.gd",
+    "src/runtime/app/room_menu.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/start_screen_smoke.gd",
+    "tests/login_dialog_smoke.gd",
+    "tests/startup_in_game_smoke.gd"
+   ],
+   "drawn_check": "tests/start_screen_smoke.gd (the start window: Sound, Settings and Quit, no status pills, the veil stops clicks, no room menu); tests/login_dialog_smoke.gd (Use the terminal and Escape: the transcript expanded and focused with the chip; the chip brings the window back)",
+   "ticket": "W2.1",
    "state": "settled"
   },
   {
@@ -9258,7 +9307,7 @@
   },
   {
    "id": "status.event",
-   "sees": "what a tool did to a branch, ticket, landing or queue, with the time, machine and session. Communications record messages, questions, answers, replies, status notes and acknowledgments, including the user as an author (from the terminal or the status page) and the parent of each answer or reply; the user's acceptance clicks on the status page (answered, delegated, talk, verdict) addressed to the ticket's owner",
+   "sees": "what a tool did to a branch, ticket, landing or queue, with the time, machine and session. Communications record messages, questions, answers, replies, status notes and acknowledgments, including the user as an author (from the terminal or the status page) and the parent of each answer or reply; the user's acceptance clicks on the status page (answered, delegated, talk, verdict) addressed to the ticket's owner; the user's priority requests from the status page (`priority`: the ticket, the asked and the record's priority, the owner)",
    "stage": "status board",
    "owner": "tools/status_store.py:append",
    "record": "<state store>/events/<machine>/<day>.jsonl",
@@ -9270,7 +9319,8 @@
     "tools/status_messages.py:unanswered",
     "tools/status.py:comms",
     "tools/status_page.py:page",
-    "tools/status_accept.py:state"
+    "tools/status_accept.py:state",
+    "tools/status_priority.py:pending"
    ],
    "mirrors": [],
    "forbid": [],
@@ -9279,9 +9329,52 @@
     "tests/test_status_board.py",
     "tests/test_status_messages.py",
     "tests/test_status_page.py",
-    "tests/test_status_accept.py"
+    "tests/test_status_accept.py",
+    "tests/test_status_priority.py"
    ],
    "drawn_check": "tests/test_status_board.py (the slices and each lost-items rule are computed from the events alone; the board's text names what they found); tests/test_status_messages.py (a message said by one session is in the receiver's inbox and in the hook's output until it is acknowledged)",
+   "ticket": "FEAT.583",
+   "state": "settled"
+  },
+  {
+   "id": "ticket.priority",
+   "sees": "a ticket's priority (P0-P3): the order the backlog lists, a session's backlog on the status board and the pick order of a worker follow; the status page's P0-P3 control asks for a change, shown pending until the record carries it",
+   "stage": "status board",
+   "owner": "tools/task_index.py:set_priority",
+   "record": "docs/tasks/backlog/<kind>/<ID>.md frontmatter `priority`",
+   "readers": [
+    "tools/task_index.py:load",
+    "tools/status_board.py:records_at",
+    "tools/status_board.py:ranked",
+    "tools/status_priority.py:pending",
+    "tools/status.py:priorities"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_priority.py"
+   ],
+   "drawn_check": "tests/test_status_priority.py (a click is one event to the owner, pending until the record moves; priorities --apply writes the record through task_index and nothing is left pending)",
+   "ticket": "FEAT.583",
+   "state": "settled"
+  },
+  {
+   "id": "ticket.rooms",
+   "sees": "the rooms a ticket names: its captured request's viewed or current room, then the rooms of its title (a room's context, or a bare 4-6 digit id of the map); at most six, once each. The verifier's brief takes them, and the status page shows a #goto chip for each",
+   "stage": "status board",
+   "owner": "tools/verify_tickets.py:rooms_of",
+   "record": "",
+   "readers": [
+    "tools/verify_tickets.py",
+    "tools/status_board.py:records_at"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_verify_tickets.py",
+    "tests/test_status_page.py"
+   ],
+   "drawn_check": "tests/test_status_page.py (a ticket naming a room shows a #goto chip for it in every list the ticket appears in)",
    "ticket": "FEAT.583",
    "state": "settled"
   },
@@ -9443,7 +9536,7 @@
   },
   {
    "id": "hud.quick_buttons",
-   "sees": "the session buttons of the quick action bar (the band over the cells, beside the fight line and the door row): which stand, in what order (priority, then newest), at most six, how long each stays, and what a click runs; put by `#quick`, never saved, gone with the link",
+   "sees": "the session buttons of the quick action bar (the band over the cells, beside the fight line): which stand, in what order (priority, then newest), at most six, how long each stays, and what a click runs; put by `#quick`, never saved, gone with the link",
    "stage": "game runtime",
    "owner": "src/runtime/hud/quick_buttons.gd:put",
    "record": "",
@@ -9530,7 +9623,6 @@
       "src/runtime/hud/target_marker.gd",
       "src/runtime/hud/thing_card.gd",
       "src/runtime/hud/trade_windows.gd",
-      "src/runtime/hud/variables_line.gd",
       "src/runtime/hud/vital_bar.gd",
       "src/runtime/hud/zone_notice.gd"
      ],
@@ -10511,6 +10603,286 @@
    ],
    "drawn_check": "tests/shader_compile_smoke.gd (every shader compiles under forward_plus, mobile and gl_compatibility; tests/test_shader_colour_space.py forbids hand-written sRGB curves outside colour_space.gdshaderinc)",
    "ticket": "FIX.1110",
+   "state": "settled"
+  },
+  {
+   "id": "item.condition",
+   "sees": "which of the four steps (new, well-maintained, used, worn, the worst worn drawn as torn) an item's condition word is, its dot colour and its card line",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/item_condition.gd:tier",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/item_slot.gd:_draw",
+    "src/runtime/hud/item_tooltip.gd:build"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\bCONDITION_(GOOD|FAIR)\\b|\\bPOOR\\s*:\\s*PackedStringArray",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.434 4.1"
+    }
+   ],
+   "guards": [
+    "tests/item_condition_smoke.gd",
+    "tests/equipment_doll_smoke.gd"
+   ],
+   "ticket": "FEAT.434",
+   "state": "settled",
+   "drawn_check": "tests/item_condition_smoke.gd (tier, torn and colour: four steps and the torn look; the card line says what each step costs)"
+  },
+  {
+   "id": "route.known_walk",
+   "sees": "the way the character is walked or told to a room: the shortest walk over rooms entered and ways known (a secret not found is no way under Discovery mode), never into or through a deathtrap, never by an exit that leads to several rooms; the corpse's way back and a double-click travel (#travel) both take it",
+   "stage": "game runtime",
+   "owner": "src/runtime/map/known_route.gd:walk",
+   "record": "",
+   "readers": [
+    "src/runtime/map/route_walk.gd",
+    "src/runtime/app/navigator.gd",
+    "src/runtime/app/session_controller.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/known_route_smoke.gd"
+   ],
+   "drawn_check": "tests/free_travel_smoke.gd (travel: one step sent per arrival over three rooms; a refusal, Escape, a fight and a step by hand stop it)",
+   "ticket": "FEAT.596",
+   "state": "settled"
+  },
+  {
+   "id": "item.replies",
+   "sees": "the item replies box under the inventory: which lines MUME's item events and closed container listings give, how a run of the same line collapses (×N), a refusal's colour, and the Open offer for a closed container",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/item_feedback.gd:add",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/inventory.gd:report"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "seems to be closed",
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.593 (the client matches no MUME prose, review of the UX track 4)",
+     "paths": [
+      "src/runtime/hud/inventory*.gd",
+      "src/runtime/hud/item_feedback.gd"
+     ]
+    }
+   ],
+   "guards": [
+    "tests/inventory_actions_smoke.gd"
+   ],
+   "drawn_check": "tests/inventory_actions_smoke.gd (twelve Ok. collapse to one line, a refusal is its own line, a closed listing offers Open, Clear hides the box)",
+   "ticket": "FEAT.593",
+   "state": "settled"
+  },
+  {
+   "id": "ui.ornament",
+   "sees": "the window ornaments drawn on dialogs: Free Peoples or Dark Side by the played character's side when set to Auto, or the one the user chose, or none",
+   "stage": "6 game",
+   "owner": "src/runtime/hud/hud_palette.gd:resolved_ornament",
+   "record": "the user settings file (the palette section's ornament mode)",
+   "readers": [
+    "src/runtime/hud/ui_theme.gd",
+    "src/runtime/hud/hud_style.gd",
+    "src/runtime/app/map_explorer.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/hud_palette_smoke.gd"
+   ],
+   "drawn_check": "tests/hud_palette_smoke.gd (Auto follows the character's side, Off draws none, the mode survives a settings round-trip)",
+   "ticket": "UX Track 1, ADR 0342",
+   "state": "settled"
+  },
+  {
+   "id": "hud.room_ground",
+   "sees": "how far the top-left HUD ground reaches: the Avatar and the visible Room Info words, icons and controls, with a fade past them",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/hud_corners.gd:grounds",
+   "record": "",
+   "readers": [],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "hud\\.info\\.get_global_rect\\(",
+     "paths": [
+      "src/runtime/hud/hud_corners.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "UX Track 2 measures InfoBar.words_rect()"
+    }
+   ],
+   "guards": [
+    "tests/hud_corners_smoke.gd"
+   ],
+   "drawn_check": "tests/hud_corners_smoke.gd: short and long room titles produce different ground widths inside the same Room Info column",
+   "ticket": "UX Track 2, ADR 0344",
+   "state": "settled"
+  },
+  {
+   "id": "room.prompt_light",
+   "sees": "MUME’s light glyph shown at the start of the command row: sun, artificial light, darkness or moonlight, empty until known",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/weather_state.gd:light_symbol",
+   "record": "WeatherState.light, from Char.Vitals",
+   "readers": [
+    "src/runtime/features/console_panel.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/hud_track2_smoke.gd"
+   ],
+   "drawn_check": "tests/hud_track2_smoke.gd: each Char.Vitals light glyph reaches the command row and clearing WeatherState removes it",
+   "ticket": "UX Track 2, ADR 0344",
+   "state": "settled"
+  },
+  {
+   "id": "hud.log_settings",
+   "sees": "the dedicated Log & Transcript settings dialog opened by the gear at the right end of the command row",
+   "stage": "game runtime",
+   "owner": "src/runtime/app/session_controller.gd:setup_log_settings",
+   "record": "",
+   "readers": [
+    "src/runtime/app/main_menu.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/hud_track2_smoke.gd",
+    "tests/log_settings_smoke.gd"
+   ],
+   "drawn_check": "tests/hud_track2_smoke.gd and tests/log_settings_smoke.gd: the prompt gear opens Log & Transcript alone and Close dialog dismisses it",
+   "ticket": "UX Track 2, ADR 0344",
+   "state": "settled"
+  },
+  {
+   "id": "hud.selection_line",
+   "sees": "the Stats header reads the current target and current door from TargetState and DoorRow; stat peek temporarily replaces the header along with the other Stats rows",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/variables_line.gd:refresh",
+   "record": "TargetState.target_id() and DoorRow.selection_text(), with the player’s explicit $door selection",
+   "readers": [
+    "src/runtime/hud/status_corner.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(?:fight_row\\.add_child\\(variables\\)|selected_row\\.add_child\\(doors\\))",
+     "paths": [
+      "src/runtime/hud/*"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "UX Track 2 moves both values to the Stats header"
+    }
+   ],
+   "guards": [
+    "tests/hud_track2_smoke.gd",
+    "tests/hud_on_change_smoke.gd",
+    "tests/door_row_smoke.gd"
+   ],
+   "drawn_check": "tests/hud_on_change_smoke.gd and tests/door_row_smoke.gd: the picked target and current door appear in Stats; the door button opens its actions; tests/hud_track2_smoke.gd: stat peek replaces the header",
+   "ticket": "UX Track 2, ADR 0344",
+   "state": "settled"
+  },
+  {
+   "id": "hud.dialog_area",
+   "sees": "the window area keeps the visible Avatar, Room Info, Log, bottom action controls and Stats clear; group frames stay to the right of Room Info",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/hud.gd:window_area",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/log_settings_dialog.gd",
+    "src/runtime/hud/settings_window.gd",
+    "src/runtime/hud/window_place.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/hud_track2_smoke.gd"
+   ],
+   "drawn_check": "tests/hud_track2_smoke.gd: both dialog regions and their open windows keep play HUD blocks clear at three viewport sizes and Room Info grows clear of the group",
+   "ticket": "UX Track 2, ADR 0344",
+   "state": "settled"
+  },
+  {
+   "id": "minimap.corner_size",
+   "sees": "the preferred corner minimap size is selected with a bottom-left grip and belongs to the active profile; the drawn square fits between the Menu block and Stats",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/minimap.gd:corner_rect",
+   "record": "Settings.CHARACTER section minimap, profile prefs.minimap_size",
+   "readers": [
+    "src/runtime/hud/hud.gd",
+    "src/runtime/app/explorer_root.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/hud_track2_smoke.gd"
+   ],
+   "drawn_check": "tests/hud_track2_smoke.gd: dragging resizes the anchored square, a fresh ProfileStore restores it per character, and both drag bounds keep it clear of Menu and Stats",
+   "ticket": "UX Track 2, ADR 0344",
+   "state": "settled"
+  },
+  {
+   "id": "hud.rescue_offers",
+   "sees": "the two rescue buttons on the quick action bar: 'Rescue X · asked' for the room's ally whom a heard rescue call names (a group member's or a same-side player's in the room 'resc', 'rescue me', or a member's 'resc Tipp'), standing the banner's seconds, and 'Rescue X · hurt' for Save's pick (TargetBar.saving while Save shows); a click runs #rescue WORD or #rescue worst, which share the rescue's one wait for MUME's answer; nothing is sent without the click (no PK switch yet: FEAT.490)",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/rescue_offers.gd:asked",
+   "record": "data/ui/group_calls.json calls[].names",
+   "readers": [
+    "src/runtime/hud/group_calls.gd",
+    "src/runtime/app/input_controller.gd",
+    "tests/hud_keys_support.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/rescue_call_smoke.gd"
+   ],
+   "drawn_check": "tests/rescue_call_smoke.gd asking() and hurting() (the labels as the quick action bar stands them, and what a click sends)",
+   "ticket": "FEAT.483",
+   "state": "settled"
+  },
+  {
+   "id": "log.line_fate",
+   "sees": "whether a line of MUME's is in the Log, at which level, in which colour and zone, with which sound, and which actions it fires",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/line_fates.gd:LineFates",
+   "record": "indemma-libs mumeproto/LineEngine.h: LineFate",
+   "readers": [
+    "src/runtime/hud/command_engine.gd",
+    "src/runtime/session/important_log.gd",
+    "src/runtime/hud/line_fate_dialog.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\\b(ActionPattern|GagIndex|GagRule|HighlightList|HighlightRule|LineRuleList|NativeGagIndex)\\b",
+     "paths": [
+      "src/**/*.gd",
+      "tools/**/*.py"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "FEAT.456 slice 2"
+    }
+   ],
+   "guards": [
+    "tests/line_fates_smoke.gd",
+    "tests/client_actions_smoke.gd"
+   ],
+   "drawn_check": "tests/line_fates_smoke.gd",
+   "ticket": "FEAT.456",
    "state": "settled"
   }
  ],

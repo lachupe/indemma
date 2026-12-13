@@ -527,9 +527,11 @@ func stream(delta: float) -> void:
 	if not layout_pending and catalogue != null:
 		plans.poll()
 		left = budget.take(FILL, PRIORITY_FILL)
+		var fill_at: int = Time.get_ticks_usec()
 		budget.open(&"fill.ladder")
 		changed.append_array(ladder.step(at + left))
 		budget.close(&"fill.ladder")
+		note_pace(fill_at, at + left - fill_at)
 		at = charge_split(FILL, at, left)
 		if changed.has(current):
 			welcome_body()
@@ -556,7 +558,7 @@ func stream(delta: float) -> void:
 		if done > 0:
 			_ceiling_cost = cost_after(_ceiling_cost, (Time.get_ticks_usec() - at) / done)
 		at = charge_split(FILL, at, left)
-	if pending.is_empty() and ladder.shells_waiting() == 0 and resting_pool.waking.is_empty():
+	if filled():
 		_filling = false
 		roofing.settle_stale_roofs()
 		note_built()
@@ -1169,6 +1171,11 @@ const NOTICE_ROOMS: int = 30
 var _building: String = ""
 var _building_rooms: int = 0
 var _building_started: int = 0
+var _pace_frames: int = 0
+var _pace_used: int = 0
+var _pace_allowed: int = 0
+var _pace_short: int = 0
+var _pace_waiting_most: int = 0
 
 func note_building(fresh: bool) -> void:
 	if not fresh or pending.size() < NOTICE_ROOMS or catalogue == null:
@@ -1179,6 +1186,11 @@ func note_building(fresh: bool) -> void:
 	_building = place
 	_building_rooms = pending.size()
 	_building_started = Time.get_ticks_msec()
+	_pace_frames = 0
+	_pace_used = 0
+	_pace_allowed = 0
+	_pace_short = 0
+	_pace_waiting_most = 0
 	print("Building %s: %d rooms, over the next frames..." % [place, _building_rooms])
 	building_place.emit(place, _building_rooms)
 
@@ -1186,9 +1198,24 @@ func note_built() -> void:
 	if _building.is_empty():
 		return
 	var took: int = Time.get_ticks_msec() - _building_started
-	print("Built %s: %d rooms in %d ms." % [_building, _building_rooms, took])
+	print("Built %s: %d rooms in %d ms over %d frames; the fill ran %d ms of the %d ms it was allowed; %d frames stopped with nothing ready to build (at most %d rooms waiting for their plans)."
+		% [_building, _building_rooms, took, _pace_frames, roundi(_pace_used / 1000.0), roundi(_pace_allowed / 1000.0), _pace_short, _pace_waiting_most])
 	place_built.emit(_building, _building_rooms, took)
 	_building = ""
+
+func filled() -> bool:
+	return pending.is_empty() and ladder.shells_waiting() == 0 and resting_pool.waking.is_empty()
+
+func note_pace(since: int, allowed: int) -> void:
+	if _building.is_empty() or allowed <= 0:
+		return
+	var used: int = Time.get_ticks_usec() - since
+	_pace_frames += 1
+	_pace_used += used
+	_pace_allowed += allowed
+	if used < allowed and not filled():
+		_pace_short += 1
+	_pace_waiting_most = maxi(_pace_waiting_most, plans.waiting.size())
 
 func place_name(frame: StringName) -> String:
 	if frame == MapLayout.WORLD or catalogue == null:

@@ -54,7 +54,7 @@ const STAGES: Array[Dictionary] = [
 		"explain": "The mountains and landmarks the eyes see far off, built once per map on a worker thread."},
 	{"id": "renderer", "name": "Renderer", "part": SETTLING,
 		"explain": "What draws the world: Forward+ on a discrete GPU, Mobile on an integrated one, or what"
-			+ " Settings › Graphics fixed. Decided before the load; a change applies on the next start."},
+			+ " Settings › Graphics & Camera fixed. Decided before the load; a change applies on the next start."},
 ]
 const RENDERER: String = "renderer"
 const SOURCES: Dictionary[String, String] = {

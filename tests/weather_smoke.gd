@@ -815,7 +815,7 @@ func menu() -> void:
 	var ids: Dictionary = {}
 	for line: String in edge.registry.tree():
 		ids[line.get_slice(" › ", line.get_slice_count(" › ") - 1)] = edge.registry.id_at(line)
-	check(edge.popup_of("Developer/Sky/Weather") != null and edge.popup_of("Settings/Comfort/Lightning flashes") != null,
+	check(edge.popup_of("Developer/Sky/Weather") != null and edge.popup_of(SettingsWindow.PATH + "/" + SettingsWindow.GAMEPLAY + "/Lightning flashes") != null,
 		"Developer > Sky has its submenus, and Settings › Comfort the lightning's flashes")
 	for label: String in ["Follow the game", "Dawn", "Noon", "Night, full moon", "A day in two minutes",
 			"Full moon", "Crescent, evening", "New moon", "Rain", "Storm", "Snow", "Blizzard",

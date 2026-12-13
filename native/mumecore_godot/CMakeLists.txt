@@ -29,8 +29,8 @@ set(WITH_STANDALONE OFF CACHE BOOL "" FORCE)
 set(INDEMMA_LIBS_TESTS OFF CACHE BOOL "" FORCE)
 add_subdirectory("${INDEMMA_LIBS_DIR}" indemma-libs EXCLUDE_FROM_ALL)
 
-add_library(mumecore_godot SHARED src/register_types.cpp src/mumecore_godot_node.cpp)
-target_link_libraries(mumecore_godot PRIVATE godot-cpp mumecore)
+add_library(mumecore_godot SHARED src/register_types.cpp src/mumecore_godot_node.cpp src/line_engine_node.cpp)
+target_link_libraries(mumecore_godot PRIVATE godot-cpp mumecore mumeproto)
 target_compile_options(mumecore_godot PRIVATE -O2)
 set_target_properties(mumecore_godot PROPERTIES
     CXX_STANDARD 20

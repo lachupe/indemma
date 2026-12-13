@@ -587,6 +587,12 @@
 		},
 		"experience": {
 			"class": "event"
+		},
+		"achievement": {
+			"class": "event"
+		},
+		"secret": {
+			"class": "event"
 		}
 	}
 }

@@ -9,13 +9,14 @@ extends "res://tests/test_support.gd"
 #     a click sends it as a Binding does (alias bodies run, `;` splits), it keeps its place in the profile, and it is
 #     neither dimmed by the action model nor held by a cast under way;
 #   - a cell with no key works by mouse: the commands row (13-24) has no keys, a cell of the twelve shows its key;
-#   - the SkillPicker's Command line and its list of the player's aliases put a command or an alias in a cell;
+#   - Settings › Client Settings › Slots & Quick (the retired SkillPicker's place) puts a skill, a command or an alias in a
+#     cell: a click on an empty cell opens it on that cell's slot;
 #   - buttons.txt moves into free cells once, label by label: first the free places of the twelve, then the commands row,
 #     a section skipped, nothing before the first fill, nothing moved twice, a cell taken off stays off;
 #   - the alias row no longer stands in the HUD;
 #   - FIX.238: a choice made from a clicked cell stands in that very cell, the free cells before it stay free (and are
 #     kept as empty cells in the profile), in each of the three rows; the F-key is that cell's;
-#   - FEAT.60 decision 6: a cell marked as asking for input (`#slot N -ask tell: Tell=tell $0`, the picker's asks field)
+#   - FEAT.60 decision 6: a cell marked as asking for input (`#slot N -ask tell: Tell=tell $0`, the slot editor's asks field)
 #     opens the Prompted field under its label on a click, Enter runs the line with the text as $0, Escape sends nothing;
 #     the line's variables ($foe, an alias's $mob) are filled at the click, and an unset one is asked for first;
 #   - FIX.243: no lone empty commands row under the full twelve, never more than six cells a keyed row, the bar inside
@@ -72,6 +73,14 @@ func empty_at(row: ActionButtons, place: int) -> Button:
 			return empty
 	return null
 
+func slots() -> SlotsPage:
+	return app.commands.keys_page().slots_page
+
+func hold(what: String) -> void:
+	var page: SlotsPage = slots()
+	page.holds.select(page.hold_names.find(what) if not what.is_empty() else SlotsPage.HOLD_COMMAND)
+	page.show_fields()
+
 ## FIX.238 (the user, 2026-10-17: "I click on F6, drop an action, but it places it into at the time free slot F5"): a
 ## choice made from a clicked cell stands in that very cell, the free ones before it stay free -- a skill in the skills'
 ## row, an alias in the spells' row, a free command in the commands row; F6's key is then that cell's.
@@ -81,8 +90,12 @@ func clicked_cell_case(skills: ActionButtons, spells: ActionButtons, extras: Act
 	await settle()
 	check(not skills.occupied(4) and not skills.occupied(5) and empty_at(skills, 5) != null, "F5 and F6 empty")
 	empty_at(skills, 5).pressed.emit()
-	check(skills.picker_place == 5, "a click on F6's empty cell opens the picker for F6: %d" % skills.picker_place)
-	skills.picker.picked.emit("kick")
+	await settle()
+	check(app.main_menu.settings.visible and app.main_menu.settings.current() == SettingsWindow.CLIENT
+		and app.commands.dialog.tab == "slots" and slots().slot == skills.first_slot + 5,
+		"a click on F6's empty cell opens Slots & Quick on F6: %d" % slots().slot)
+	hold("kick")
+	slots().set_slot()
 	await settle()
 	check(str(skills.entry_at(5).get("name", "")) == "kick" and not skills.occupied(4) and empty_at(skills, 4) != null,
 		"the skill stands in F6, F5 stays empty: %s" % [skills.saved_items()])
@@ -101,7 +114,9 @@ func clicked_cell_case(skills: ActionButtons, spells: ActionButtons, extras: Act
 	spells.put(3, "")
 	await settle()
 	empty_at(spells, 3).pressed.emit()
-	spells.picker.commanded.emit("f", "f", "")
+	await settle()
+	hold(SlotsPage.ALIAS_PREFIX + "f")
+	slots().set_slot()
 	await settle()
 	check(str(spells.entry_at(3).get("name", "")) == "f" and not spells.occupied(2), "an alias stands in the clicked cell of the spells' row: %s" % [spells.saved_items()])
 	extras.put(0, "")
@@ -110,7 +125,11 @@ func clicked_cell_case(skills: ActionButtons, spells: ActionButtons, extras: Act
 	check(after != null and empty_at(extras, 0) != null, "the commands row shows its empty first cell and the one after its last")
 	var wanted: int = extras.end_place()
 	after.pressed.emit()
-	extras.picker.commanded.emit("Wave", "wave", "")
+	await settle()
+	hold("")
+	slots().label_field.text = "Wave"
+	slots().command_field.text = "wave"
+	slots().set_slot()
 	await settle()
 	check(str(extras.entry_at(wanted).get("name", "")) == "Wave" and not extras.occupied(0), "a free command stands in the clicked cell of the commands row: %s" % [extras.saved_items()])
 
@@ -219,15 +238,16 @@ func prompted_cell_case(extras: ActionButtons) -> void:
 	check(runner.engine.variables_of("#var t=$1;kill $t;#alias x=$y") == PackedStringArray([]),
 		"a variable the line sets itself, $1 and a definition's are not asked: %s" % [runner.engine.variables_of("#var t=$1;kill $t;#alias x=$y")])
 
-	# The picker's asks field; -ask on a skill is refused.
-	extras.open_picker(11)
-	extras.picker.label_field.text = "Kill"
-	extras.picker.command_field.text = "kill $0"
-	extras.picker.ask_field.text = "target:"
-	extras.picker.set_command()
+	extras.open_slot(11)
 	await settle()
-	check(str(extras.entry_at(11).get("ask", "")) == "target:" and extras.picker.ask_field.text.is_empty(),
-		"the picker's asks field marks the cell: %s" % [extras.entry_at(11)])
+	hold("")
+	slots().label_field.text = "Kill"
+	slots().command_field.text = "kill $0"
+	slots().ask_field.text = "target:"
+	slots().set_slot()
+	await settle()
+	check(str(extras.entry_at(11).get("ask", "")) == "target:" and slots().ask_field.text == "target:",
+		"the slot editor's asks field marks the cell, and shows it: %s" % [extras.entry_at(11)])
 	typed("#slot 24 -ask bash")
 	check(str(extras.entry_at(11).get("name", "")) == "Kill", "-ask on a skill is refused, the cell stays")
 
@@ -317,32 +337,31 @@ func run() -> void:
 	typed("#slot 25 =x")
 	check(true, "a slot past the bar is refused with a line")
 
-	# The picker.
-	skills.open_picker(skills.first_free())
-	var picker: SkillPicker = skills.picker
-	check(picker != null and "f" in picker.alias_names, "the picker lists the player's aliases (the defaults beside them): %s" % [picker.alias_names])
-	# FEAT.437 slice 7: titled for its slot, searchable, Clear slot apart in the foot.
-	check(picker.heading.text.begins_with("Slot "), "the picker is titled for its slot: %s" % picker.heading.text)
-	check(picker.empty_button.get_parent().name == "WindowFoot" and picker.empty_button.get_index() < picker.cancel_button.get_index(),
-		"Clear slot stands in the foot, left of Cancel, apart from the picks")
-	picker.search_field.text = "kic"
-	picker.search("kic")
-	var shown: PackedStringArray = []
-	for cell: Node in picker.sections.find_children("*", "VBoxContainer", true, false):
-		if cell.has_meta(&"entry") and (cell as Control).visible:
-			shown.append(str(cell.get_meta(&"entry")))
-	check(shown == PackedStringArray(["kick"]) and not picker.alias_section.visible, "the search keeps only what matches: %s" % [shown])
-	picker.search("")
-	check(picker.alias_section.visible, "an empty search shows everything again")
-	picker.label_field.text = "Hail"
-	picker.command_field.text = "say hail"
-	picker.set_command()
+	skills.open_slot(skills.first_free())
 	await settle()
-	check("Hail" in names(skills) and clicked(skills, "Hail") == ["say hail"], "the picker's Command line puts a command in the cell: %s" % [names(skills)])
-	skills.open_picker(skills.first_free())
-	((skills.picker.alias_section.find_child("Alias_f", true, false)) as Button).pressed.emit()
+	var page: SlotsPage = slots()
+	check(page.hold_names.has(SlotsPage.ALIAS_PREFIX + "f") and page.hold_names.has("kick"),
+		"Slots & Quick offers the player's aliases and the skills and spells: %d choices" % page.hold_names.size())
+	check(page.detail_title.text.begins_with("Slot %d" % (skills.first_slot + skills.first_free())), "it is titled for its slot: %s" % page.detail_title.text)
+	hold("")
+	page.label_field.text = "Hail"
+	page.command_field.text = "say hail"
+	page.set_slot()
 	await settle()
-	check("f" in names(skills) and clicked(skills, "f") == ["wimpy 999", "flee"], "an alias button of the picker puts that alias in the cell")
+	check("Hail" in names(skills) and clicked(skills, "Hail") == ["say hail"], "its Command line puts a command in the cell: %s" % [names(skills)])
+	skills.open_slot(skills.first_free())
+	await settle()
+	hold(SlotsPage.ALIAS_PREFIX + "f")
+	slots().set_slot()
+	await settle()
+	check("f" in names(skills) and clicked(skills, "f") == ["wimpy 999", "flee"], "an alias chosen there puts that alias in the cell")
+	var full: int = skills.first_slot + skills.place_of(skills.entry_named("f"))
+	skills.open_slot(full - skills.first_slot)
+	await settle()
+	slots().clear_slot()
+	await settle()
+	check(not "f" in names(skills), "Clear slot empties the cell")
+	app.main_menu.settings.close()
 
 	# buttons.txt moves into free cells.
 	var free_in_skills: int = skills.places - skills.entries.size()

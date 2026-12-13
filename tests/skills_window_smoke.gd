@@ -11,6 +11,7 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/skills_window_smoke.gd
 
 const WindowScript = preload("res://src/runtime/hud/skills_window.gd")
+const SlotMenuScript = preload("res://src/runtime/hud/slot_menu.gd")
 const ListScript = preload("res://src/runtime/hud/skills_list.gd")
 
 const TABLE: Dictionary = {"sessionsLeft": 3, "complete": true, "paged": false, "rows": [
@@ -56,7 +57,17 @@ func run() -> void:
 	var window: Control = WindowScript.new()
 	root.add_child(window)
 	window.call("bind_skills", skills)
+	window.set("slot_of", func(name_of: String) -> int: return 3 if name_of == "bash" else 0)
+	var asked: Array = []
+	window.connect("slot_requested", func(name_of: String, _at: Vector2) -> void: asked.append(name_of))
 	window.call("open")
+	var bash_cell: Control = window.call("row_of", "bash").cells()[0]
+	var rescue_cell: Control = window.call("row_of", "rescue").cells()[0]
+	check(bash_cell.pill.text == "In Slot 3" and rescue_cell.pill.text == "+ Put in Slot…", "the slot pills: %s / %s" % [bash_cell.pill.text, rescue_cell.pill.text])
+	check(bash_cell.icon.custom_minimum_size == Vector2(28, 28), "28 px icons beside the names")
+	rescue_cell.pill.pressed.emit()
+	check(asked == ["rescue"], "a pill asks for the slot menu of its row: %s" % [asked])
+	check(SlotMenuScript.put_command(5, "lightning bolt") == "#slot 5 lightning bolt", "the menu's choice is the #slot command")
 	var titles: PackedStringArray = window.call("group_titles")
 	check(titles == PackedStringArray(["SKILLS (3)", "SPELLS (2)"]), "the groups: %s" % [titles])
 	var names: PackedStringArray = window.call("shown_names")

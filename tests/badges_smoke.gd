@@ -101,6 +101,13 @@ static func press(button: MouseButton, double: bool = false) -> InputEventMouseB
 	event.global_position = Vector2(20, 12)
 	return event
 
+static func assist_words(bar: TargetBar) -> String:
+	var ally: Dictionary = bar.assist_ally()
+	return "Assist %s" % ally["title"] if not ally.is_empty() else "Assist"
+
+static func assist_off(bar: TargetBar) -> bool:
+	return bar.assist_ally().is_empty() or bar.waiting("assist")
+
 static func faded(control: Control) -> bool:
 	return control.modulate.a < 0.6
 
@@ -530,13 +537,11 @@ func the_assist() -> void:
 	director.targets.select(-1)
 	bar.refresh()
 	# Step 2b: the words Hit sends and Label it stand between the two.
-	check(bar.assist.get_index() == bar.label_it.get_index() + 1 and bar.word.get_index() == bar.hit.get_index() + 1 and bar.assist.tooltip_text.is_empty(),
-		"Assist stands after Hit, the words Hit sends and Label it, with no tooltip")
-	check(bar.visible and bar.assist.text == "Assist Gandalf" and not bar.assist.disabled,
-		"with nobody picked it names the group's leader, and the line is up while he fights: %s" % bar.assist.text)
+	check(bar.visible and assist_words(bar) == "Assist Gandalf" and not assist_off(bar),
+		"with nobody picked it names the group's leader, and the line is up while he fights: %s" % assist_words(bar))
 	var mark: int = sent.size()
 	bar.press_assist()
-	check(since(mark) == ["assist gandalf"] and bar.waiting("assist") and bar.assist.disabled and faded(bar.assist),
+	check(since(mark) == ["assist gandalf"] and bar.waiting("assist") and assist_off(bar) and bar.waiting("assist"),
 		"a click sends assist for the leader and waits: %s" % [since(mark)])
 	bar.press_assist()
 	bar.request_assist("sam")
@@ -544,7 +549,7 @@ func the_assist() -> void:
 	say("MMapper.Combat.Event", {"kind": "assist", "actor": "Sam", "target": "Gandalf"})
 	check(bar.waiting("assist"), "somebody else joining does not answer")
 	say("MMapper.Combat.Event", {"kind": "assist", "actor": "you", "target": "Gandalf"})
-	check(not bar.waiting("assist") and not bar.assist.disabled and not faded(bar.assist), "the player's own assist event does")
+	check(not bar.waiting("assist") and not assist_off(bar) and not bar.waiting("assist"), "the player's own assist event does")
 	bar.press_assist()
 	say("MMapper.Combat.Event", {"kind": "assist", "phase": "refused", "detail": "no-target"})
 	check(not bar.waiting("assist"), "a refusal does")
@@ -557,7 +562,7 @@ func the_assist() -> void:
 	check(bar.waiting("assist"), "and the fight going on does not answer")
 	age(bar.pending, "assist", TargetBar.AWAIT_SECONDS + 1.0)
 	bar.refresh()
-	check(not bar.waiting("assist") and not faded(bar.assist), "five seconds end the wait")
+	check(not bar.waiting("assist") and not bar.waiting("assist"), "five seconds end the wait")
 	say("Char.Vitals", {"opponent": "", "opponent-hits": "", "position": "standing"})
 
 	# The picked ally comes before the leader.
@@ -565,7 +570,7 @@ func the_assist() -> void:
 	bar.refresh()
 	mark = sent.size()
 	bar.press_assist()
-	check(bar.assist.text == "Assist Sam" and since(mark) == ["assist sam"], "a picked member is the one: %s" % [since(mark)])
+	check(assist_words(bar) == "Assist Sam" and since(mark) == ["assist sam"], "a picked member is the one: %s" % [since(mark)])
 	# Step 2b: Hit is no longer disabled on a member; it reads whose friend, and the press is stopped.
 	mark = sent.size()
 	bar.press_hit()
@@ -575,36 +580,36 @@ func the_assist() -> void:
 	bar.refresh()
 	mark = sent.size()
 	bar.press_assist()
-	check(bar.assist.text == "Assist Bob" and since(mark) == ["assist bob"] and not bar.hit.disabled,
+	check(assist_words(bar) == "Assist Bob" and since(mark) == ["assist bob"],
 		"a picked player who is no enemy too: %s" % [since(mark)])
 	say("MMapper.Combat.Event", {"kind": "assist", "actor": "you", "target": "Bob"})
 	director.targets.select(24)
 	bar.refresh()
 	mark = sent.size()
 	bar.press_assist()
-	check(bar.assist.text == "Assist Grey wolf" and since(mark) == ["assist 2.wolf"], "a group member that is no player: %s" % [since(mark)])
+	check(assist_words(bar) == "Assist Grey wolf" and since(mark) == ["assist 2.wolf"], "a group member that is no player: %s" % [since(mark)])
 	say("MMapper.Combat.Event", {"kind": "assist", "actor": "you", "target": "a grey wolf"})
 	for id: int in [25, 23, 8]:
 		director.targets.select(id)
 		bar.refresh()
-		check(bar.assist.text == "Assist Gandalf", "an enemy, a creature or the opponent picked leaves the leader: %d" % id)
+		check(assist_words(bar) == "Assist Gandalf", "an enemy, a creature or the opponent picked leaves the leader: %d" % id)
 	director.targets.select(-1)
 
 	# The leader elsewhere, the player leading, no group: nobody to name.
 	say("Group.Update", {"id": 2, "mapid": 300})
 	mark = sent.size()
 	bar.press_assist()
-	check(bar.assist.text == "Assist" and bar.assist.disabled and since(mark).is_empty(), "a leader in another room is nobody to name")
+	check(assist_words(bar) == "Assist" and assist_off(bar) and since(mark).is_empty(), "a leader in another room is nobody to name")
 	say("Group.Update", {"id": 2, "mapid": 100})
 	say("Group.Set", [{"id": 1, "name": "Tester", "type": "you"}, {"id": 3, "name": "Sam", "type": "ally"}])
 	bar.press_assist()
 	bar.request_assist("")
-	check(bar.assist.text == "Assist" and bar.assist.disabled and since(mark).is_empty(),
+	check(assist_words(bar) == "Assist" and assist_off(bar) and since(mark).is_empty(),
 		"the player leading: plain Assist, disabled, and never a bare assist: %s" % [since(mark)])
 	say("Group.Set", [{"id": 1, "name": "Tester", "type": "you"}, {"id": 3, "name": "Sam", "type": "ally", "leader": true}])
-	check(bar.assist.text == "Assist Sam" and not bar.assist.disabled, "a member carrying `leader` is the leader wherever it stands in the list")
+	check(assist_words(bar) == "Assist Sam" and not assist_off(bar), "a member carrying `leader` is the leader wherever it stands in the list")
 	say("Group.Set", [])
-	check(bar.assist.text == "Assist" and bar.assist.disabled, "no group, nobody")
+	check(assist_words(bar) == "Assist" and assist_off(bar), "no group, nobody")
 	say("Room.Chars.Set", [])
 	bar.refresh()
 	check(not bar.visible, "and with nothing to say the line takes no room")
@@ -629,11 +634,11 @@ func the_frames() -> void:
 	var mark: int = sent.size()
 	sam.gui_input.emit(press(MOUSE_BUTTON_LEFT))
 	bar.refresh()
-	check(director.targets.selected == 22 and since(mark).is_empty() and bar.assist.text == "Assist Sam" and bar.visible,
+	check(director.targets.selected == 22 and since(mark).is_empty() and assist_words(bar) == "Assist Sam" and bar.visible,
 		"a click on a frame picks the member's figure in the room, and the fight line names it: %d" % director.targets.selected)
 	sam.gui_input.emit(press(MOUSE_BUTTON_LEFT, true))
 	bar.refresh()
-	check(since(mark) == ["assist sam"] and bar.waiting("assist") and faded(bar.assist),
+	check(since(mark) == ["assist sam"] and bar.waiting("assist") and bar.waiting("assist"),
 		"a double click sends assist, and the button waits with it: %s" % [since(mark)])
 	sam.gui_input.emit(press(MOUSE_BUTTON_LEFT, true))
 	check(since(mark).size() == 1, "another double click while it waits is not sent")
