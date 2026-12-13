@@ -105,7 +105,7 @@ class ReleaseDryRun(unittest.TestCase):
         self.assertEqual(by["props"][:3], ["python3", "-m", "bake.props.transform_props"])
         self.assertEqual(by["reading facts"][:3], ["python3", "-m", "bake.facts.transform_facts"])
         self.assertEqual(by["rooms layout"][:3], ["python3", "-m", "bake.layout_rooms.transform_layout_rooms"])
-        self.assertEqual(by["terrain facts of this map and its area masks (bake/facts/terrain_facts.py)"][:3], ["python3", "-m", "bake.facts.terrain_facts"])
+        self.assertEqual(by["terrain facts"][:3], ["python3", "-m", "bake.facts.terrain_facts"])
         self.assertEqual(by["rooms"][:3], ["python3", "-m", "bake.rooms.transform_rooms"])
         self.assertEqual(by["bake facts"][:3], ["python3", "-m", "bake.inputs.bake_facts_step"])
         self.assertNotIn("env", by["bake facts"])
@@ -123,6 +123,7 @@ class ReleaseDryRun(unittest.TestCase):
     def test_the_layout_runs_before_the_edges_and_the_edges_before_the_rooms(self):
         order = [title.split(":")[0] for _, title, _ in recipe.inputs(MAP, WORK)]
         self.assertLess(order.index("people"), order.index("rooms layout"))
+        self.assertLess(order.index("rooms layout"), order.index("terrain facts"))
         self.assertLess(order.index("rooms layout"), order.index("edges"))
         self.assertLess(order.index("edges"), order.index("rooms"))
         self.assertLess(order.index("rooms"), order.index("bake facts"))

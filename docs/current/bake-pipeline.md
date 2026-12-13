@@ -379,12 +379,12 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | Step | What it does | Engine | Reads (steps; store kinds) | Writes | Run |
 |---|---|---|---|---|---|
 | 1m | the area masks on MMapper's graph (FEAT.607) | Python | store room.pm | store area_mask | 0.8 s (measured outside the runner) |
-| 1t | terrain facts of this map and its area masks | Godot | 1m (store) | terrain_facts.json | 95.5 s |
 | 1r | the relief reading stamped with this map | Python | 1m (store) | relief.json | 3.3 s |
 | 2 | reading facts: what each room's text says | Python | store 2 | reading_facts.json, 2 kinds | 14.0 s |
 | 2p | people: who built each room | Python | store 2 | people.json/var, 2 kinds | 6.2 s |
 | props | which props every room gets: the readings, the registry, the word rules (a Python port of `RoomProps.derive()`), the flag sets and the hand layers | Python, whole map | store: room.rr, reading, entry, people | 3 piece kinds (`props_room`, `props_room_why`, `props_report`), no file | 22 s whole, 3 s unchanged |
-| 3l | rooms layout: the layout the room facts read; front stairs | Godot | 2p; store 1 | front_stairs.json/var, 4 kinds | 93.5 s |
+| 3l | rooms layout: the layout the room facts read; front stairs | Godot | 2p; store 1 | front_stairs.json/var, 5 kinds (`layout_elevation` added, FEAT.598) | 93.5 s |
+| 1t | terrain facts of this map and its area masks | Python | store 1m `area_mask`, 3l `layout_elevation` | store `terrain_fact`, `terrain_fact_area` | measured by the next cold bake (was 95.5 s as Godot) |
 | 3 | edges: every side of every room one edge with its kind | Python | store 7 | edges.json.gz/var, 14 kinds | 812.8 s |
 | 3r | rooms: every room's facts | Python, parallel | store 3 | rooms.json.gz/var, 3 kinds | 53.0 s |
 | 4 | bake facts: settle input and census (story off) | Godot | 2p | bake_input, census_storyoff, settle_input | 64.0 s |
@@ -417,7 +417,7 @@ verified.json, and the pieces pushed with the store (step 12).
 
 ```
 map -> bake begin (cell, room, exit, reading into the store)
-  1m (store) -> 1t, 1r  2p -> 3l, 4          2, 3, 3r (store)
+  1m (store) -> 1r      2p -> 3l -> 1t     3l, 3r -> 4     2, 3 (store)
   1m 1r 1t 2 2p 3 3l 4 -> 5 (land) -> 6e -> 6c
                                  5, 6e -> 6w
   1m..6e -> 7 (world) -> 8s, 8o, 8i, 8f
@@ -440,10 +440,10 @@ one, `manifest.json` and `verified.json` last (`verified.json` of the old world 
 `tools/store_check.py world-pending` refuses. No derived file is made outside a step (the user, 12-12: "You have a slice in time ... you
 check it out and build baked world out of it"): step 1m puts the area masks into the store (`area_mask` pieces, from
 MMapper's graph and `pandora_areas.json` alone, FEAT.607; no step reads the Pandora map), and the knowledge layer's map-bound files are steps
-1t (the terrain facts, their Godot on the step's own `in/`, so of this commit and not of the last release) and 1r (the relief reading, a
+1t (the terrain facts, Python on the store's pieces, after 3l whose `layout_elevation` pieces it reads) and 1r (the relief reading, a
 committed reading, stamped with this map), each declaring its sources (`Code.sources`: the map, files under the project; their bytes are part
-of `done.json`, so a map edit runs them again); 1t, 1r, 5 and 7 read the masks from the store, steps 5 and 7 the two files from their `in/`.
-The facts ship in the store's world pack and are not committed. A run that ends well removes its scratch folder; a failed one is kept for its resume
+of `done.json`, so a map edit runs them again); 1t, 1r, 5 and 7 read the masks from the store, steps 5 and 7 the facts (`terrain_fact` pieces) and the relief from the store. 1t refuses a store
+whose 3l did not stamp the producer schema in its `layout_room` meta piece. The facts are pieces of the store, no file, and are not committed. A run that ends well removes its scratch folder; a failed one is kept for its resume
 (below), and never places or pushes. Every step's log is kept in `<storage>/bake-logs/<stamp>-<target>/` (the newest five), on success
 and failure; a run the kernel killed leaves its scratch folder, which the next release removes under the bake lock before it starts.
 

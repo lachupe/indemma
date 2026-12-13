@@ -67,6 +67,21 @@ class Declared(unittest.TestCase):
         shared = {kind: tags for kind, tags in writers.items() if len(tags) > 1}
         self.assertEqual(shared, {}, "a later step writes a kind an earlier step owns: its readers run again whenever it runs")
 
+    def test_every_kind_and_file_a_step_reads_from_a_step_is_written_by_an_earlier_one(self):
+        steps = step_folders.order()
+        first_writer = {}
+        for tag in steps:
+            for kind in step_folders.kind_writes(tag):
+                first_writer.setdefault(kind, tag)
+        for tag in steps:
+            for kind in step_folders.kind_reads(tag):
+                if kind in first_writer:
+                    self.assertLessEqual(steps.index(first_writer[kind]), steps.index(tag),
+                                         "step %s reads the kind %s before step %s writes it" % (tag, kind, first_writer[kind]))
+            for name, producer in step_folders.links(tag).items():
+                if producer != step_folders.DATA:
+                    self.assertLess(steps.index(producer), steps.index(tag), "step %s reads %s before step %s writes it" % (tag, name, producer))
+
     def test_the_manifest_step_runs_again_when_any_steps_code_changes(self):
         sums = step_folders.step_sums("9")
         self.assertIn("bake/bake_inputs.py", sums)
@@ -218,15 +233,6 @@ class MapStamps(unittest.TestCase):
     def setUpClass(cls):
         cls.commands = dry_run()
 
-    def test_each_is_a_step_before_every_step_that_reads_it(self):
-        steps = step_folders.order()
-        for tag, name in recipe.MAP_STAMPS:
-            self.assertIn(name, step_folders.file_writes(tag))
-            self.assertTrue(recipe.RELEASE_STEPS[tag].sources, tag)
-            for reader in ("5", "7"):
-                self.assertEqual(step_folders.links(reader).get(name), tag, (reader, name))
-                self.assertLess(steps.index(tag), steps.index(reader))
-
     def test_the_area_masks_are_pieces_of_step_1m_read_by_1t_1r_5_and_7(self):
         steps = step_folders.order()
         self.assertEqual(recipe.RELEASE_STEPS["1m"].writes, (("store", "area_mask"),))
@@ -246,7 +252,7 @@ class MapStamps(unittest.TestCase):
     def test_a_change_of_their_code_is_a_bake_change_and_the_pandora_map_is_none(self):
         from bake import bake_inputs, needs
         from bake.shared import manifest
-        for tag in ("1m", "1r", "1t") + tuple(tag for tag, _name in recipe.MAP_STAMPS):
+        for tag in ("1m", "1r", "1t"):
             code = recipe.RELEASE_STEPS[tag]
             python = list(code.python) + [entry for name in code.rows for entry in manifest.step_row(name).python]
             files = list(code.godot) + [os.path.join("tools", module + ".py") if "." not in module else module.replace(".", "/") + ".py"

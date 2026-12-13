@@ -13,7 +13,7 @@ from bake.shared.common import TOOLS as HERE, log, sha1_of
 # --- The knowledge layer: facts into the solve ---------------------------------------------------
 #
 # docs/current/map-knowledge.md, "Terrain facts". The layer is a bake layer of its own: the facts
-# (data/world/terrain_facts.json, generated; terrain_facts_hand.json, the user's) say how the ground rises along
+# (the terrain_fact pieces of step 1t, generated; data/world/terrain_facts_hand.json, the user's) say how the ground rises along
 # an exit, which rooms are peaks, valleys and rivers, and which heights a hand pinned. They are applied one AREA
 # at a time (data/world/pandora_areas.json), and only in the areas asked for: by default every area that is not
 # a draft. MMapper's graph stays the truth: a fact needs an exit of the map between its two rooms, and the map's
@@ -187,22 +187,13 @@ def load_layer(rooms, map_path, wanted, paths, recipe, masks=None):
                 sys.exit("the knowledge layer: no area %r in %s" % (name, paths["areas"]))
     if not names:
         return layer
-    facts_source = paths.get("facts")
-    if facts_source:
-        try:
-            with open(facts_source, encoding="utf-8") as handle:
-                generated = json.load(handle)
-        except (OSError, ValueError):
-            refuse("%s cannot be read" % facts_source)
-        facts_label = os.path.basename(facts_source)
-    else:
-        from bake.shared import step_pieces
-        from bake.shared.store import NoStore
-        facts_label = step_pieces.label(step_pieces.TERRAIN_FACT)
-        try:
-            generated = step_pieces.terrain_facts(require_step=True)
-        except (NoStore, LookupError) as error:
-            refuse("%s cannot be read (%s): release step 1t makes it from the map" % (facts_label, error))
+    from bake.shared import step_pieces
+    from bake.shared.store import NoStore
+    facts_label = step_pieces.label(step_pieces.TERRAIN_FACT)
+    try:
+        generated = step_pieces.terrain_facts(require_step=True)
+    except (NoStore, LookupError) as error:
+        refuse("%s cannot be read (%s): release step 1t makes it from the map" % (facts_label, error))
     hand = {}
     try:
         with open(paths["hand"], encoding="utf-8") as handle:

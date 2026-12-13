@@ -25,7 +25,6 @@ import world_bake  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
 
 MAP = store_paths.map_path()
-FACTS = os.path.join(ROOT, "data/world/terrain_facts.json")
 
 
 def room(name, terrain, x, y, exs, server, desc=""):
@@ -180,10 +179,14 @@ class NoChange(unittest.TestCase):
             areas = json.load(handle)["areas"]
         self.assertEqual([a["name"] for a in areas if "readings" in a], [])
 
-    @unittest.skipUnless(os.path.exists(FACTS), "needs the world's terrain_facts.json (step 1t's, in the world pack)")
     def test_shipped_facts_hold_none(self):
-        with open(FACTS, encoding="utf-8") as handle:
-            facts = json.load(handle)["facts"]
+        from bake.shared import step_pieces
+        from bake.shared.store import NoStore
+        try:
+            facts = step_pieces.terrain_facts(require_step=True)["facts"]
+        except (NoStore, LookupError) as error:
+            self.skipTest("needs the store's terrain_fact pieces (step 1t): %s" % error)
+        self.assertTrue(facts)
         self.assertFalse([f["id"] for f in facts if f["source"] == "reading" or f.get("held")])
 
     def test_an_area_not_switched_on_is_the_same(self):

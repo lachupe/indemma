@@ -37,13 +37,13 @@ class TerrainFacts(unittest.TestCase):
         self.assertEqual(hand["schema"], 1)
         self.assertEqual(sorted(k for k in hand if k != "about"), ["facts", "height", "height_evidence", "schema", "veto"])  # height_evidence: the L1 pins (MAPEDIT.53) record their evidence beside the heights
         source = open(os.path.join(ROOT, "bake/facts/terrain_facts.py"), encoding="utf-8").read()
-        # the only write in the tool goes to args.out; the hand path is opened for reading only
         self.assertNotIn("open(a.hand, 'w'", source)
         self.assertNotIn('open(a.hand, "w"', source)
 
     def test_step_1t_starts_no_godot_and_reads_3l_elevation_pieces(self):
         import tempfile
         from bake import recipe
+        from bake.layout_rooms import transform_layout_rooms as layout
         from bake.shared import manifest
         from bake.shared.store import Store
         code = recipe.RELEASE_STEPS["1t"]
@@ -61,10 +61,20 @@ class TerrainFacts(unittest.TestCase):
             store = Store(store_file)
             store.close()
             with contextlib.redirect_stderr(io.StringIO()):
-                self.assertIsNone(terrain_facts.run_elevation("/m", [1], "a", store_file=store_file))
+                self.assertIsNone(terrain_facts.run_elevation([1], store_file=store_file))
             store = Store(store_file)
             try:
                 with store.tx() as tx:
+                    tx.put("layout_room", "meta", {"schema": layout.SCHEMA - 1, "paths_drawn": True, "has_elevation": True}, "layout_rooms")
+                    tx.put("layout_elevation", "1|2", {"lower": "1", "upper": "2"}, "layout_rooms")
+            finally:
+                store.close()
+            with contextlib.redirect_stderr(io.StringIO()):
+                self.assertIsNone(terrain_facts.run_elevation([1], store_file=store_file))
+            store = Store(store_file)
+            try:
+                with store.tx() as tx:
+                    tx.put("layout_room", "meta", {"schema": layout.SCHEMA, "paths_drawn": True, "has_elevation": True}, "layout_rooms")
                     rec1 = {"lower": "1", "upper": "2", "group_kind": "terrain", "word": "cliff", "step": 3.0, "found": "cliff", "where": "the names", "sentence": "", "step_by": ""}
                     rec2 = {"lower": "8", "upper": "9", "group_kind": "shaft", "word": "rock", "step": 4.6, "found": "rock", "where": "the names", "sentence": "", "step_by": ""}
                     tx.put("layout_elevation", "1|2", rec1, "layout_rooms")
@@ -72,7 +82,7 @@ class TerrainFacts(unittest.TestCase):
                     tx.set_step("layout_rooms", "code")
             finally:
                 store.close()
-            got = terrain_facts.run_elevation("/m", [1], "a", store_file=store_file)
+            got = terrain_facts.run_elevation([1], store_file=store_file)
             self.assertEqual(len(got), 1)
             self.assertEqual((got[0]["lower"], got[0]["upper"]), ("1", "2"))
 
@@ -141,7 +151,7 @@ class TerrainFacts(unittest.TestCase):
                     mock.patch.object(knowledge, "sha1_of", return_value="a" * 40), \
                     mock.patch("bake.inputs.pandora_survey.load_mmapper", return_value=mm):
                 layer = knowledge.load_layer(rooms, "/fake/map", ["tiny"],
-                                             {"areas": areas_file, "facts": None, "hand": hand_file},
+                                             {"areas": areas_file, "hand": hand_file},
                                              {}, masks=masks)
                 me = [f for f in layer["areas"][0]["facts"] if f["id"].startswith("me:")]
                 self.assertEqual(len(me), 1)
@@ -151,7 +161,7 @@ class TerrainFacts(unittest.TestCase):
                     mock.patch("bake.inputs.pandora_survey.load_mmapper", return_value=mm):
                 with self.assertRaises(SystemExit):
                     knowledge.load_layer(rooms, "/fake/map", ["tiny"],
-                                         {"areas": areas_file, "facts": None, "hand": hand_file},
+                                         {"areas": areas_file, "hand": hand_file},
                                          {}, masks=masks)
 
 

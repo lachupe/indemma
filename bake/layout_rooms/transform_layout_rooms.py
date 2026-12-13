@@ -90,7 +90,7 @@ def produce(map_path, project=PROJECT, say=print):
 
 def pieces(made, keys):
     out = {(OUTPUT, keys[mm_id]): view for mm_id, view in made["rooms"].items() if mm_id in keys}
-    out[(OUTPUT, META)] = {"paths_drawn": bool(made.get("paths_drawn", True)), "has_elevation": bool(made.get("has_elevation", False))}
+    out[(OUTPUT, META)] = {"schema": SCHEMA, "paths_drawn": bool(made.get("paths_drawn", True)), "has_elevation": bool(made.get("has_elevation", False))}
     for space, record in made.get("spaces", {}).items():
         out[(SPACE, space)] = record
     stairs = made["front_stairs"]

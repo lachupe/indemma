@@ -116,7 +116,7 @@ reading below them. Paths are `OverlaySchema.*_LAYER`.
 
 The bake calls these facts its knowledge layer.
 
-`bake/facts/terrain_facts.py` writes `data/world/terrain_facts.json`: facts about rooms' heights per area of
+`bake/facts/terrain_facts.py` (release step 1t) writes the `terrain_fact` and `terrain_fact_area` pieces of the store: facts about rooms' heights per area of
 `pandora_areas.json`. A fact has `id`, `kind` (`rise`, `storey`, `peak`, `valley`, `river`), rooms `a` and `b`, `value`
 in world units, `sigma`, `source`, `evidence`, `rev` and `area`.
 

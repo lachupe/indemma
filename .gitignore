@@ -110,7 +110,6 @@ data/mapedit_requests/
 /data/world/surface.json
 /data/world/surface.var
 /data/world/surface_mask.bin
-/data/world/terrain_facts.json
 /data/world/unstacked_ups.json
 /data/world/water.bin
 /data/world/water.json

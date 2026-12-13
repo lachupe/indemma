@@ -1,6 +1,6 @@
 {
 	"schema": 1,
-	"about": "The user's and the editor's own knowledge of heights, laid over data/world/terrain_facts.json by the bake. No tool ever writes this file. facts: [{\"id\": \"hand:<name>\", \"kind\": \"rise|peak|valley|river|storey|height|order\", \"a\": \"<room key>\", \"b\": \"<room key or null>\", \"value\": <units>, \"evidence\": \"why\"}]. veto: [\"<fact id of terrain_facts.json>\"] drops a generated fact. height: {\"<room key>\": <units>} pins a room's height. Room keys are the overlay's: mume:<server id> or fp:<hash>. See docs/terrain-facts.md. An order (TODO Y.1) is a bound the bake keeps: b stands at least `value` over a; a rise of the hand is an exact tie.",
+	"about": "The user's and the editor's own knowledge of heights, laid over the terrain_fact pieces of step 1t by the bake. No tool ever writes this file. facts: [{\"id\": \"hand:<name>\", \"kind\": \"rise|peak|valley|river|storey|height|order\", \"a\": \"<room key>\", \"b\": \"<room key or null>\", \"value\": <units>, \"evidence\": \"why\"}]. veto: [\"<fact id of a terrain_fact piece>\"] drops a generated fact. height: {\"<room key>\": <units>} pins a room's height. Room keys are the overlay's: mume:<server id> or fp:<hash>. See docs/terrain-facts.md. An order (TODO Y.1) is a bound the bake keeps: b stands at least `value` over a; a rise of the hand is an exact tie.",
 	"facts": [
 		{
 			"id": "hand:redhorn-119546-119562",

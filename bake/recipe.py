@@ -97,10 +97,9 @@ FAR_READS = world_files((
     "side_banks.json", "cuts.bin", "ledges.json", "ledges.var", "heights.json", "heights.var", "massifs.json", "massifs.var", "surface.json",
     "surface.var"))
 FOUND_WRITES = "writes the found layer under data/, which has one writer"
-MAP_STAMPS = ()
 AREA_READS = (("store", "area_mask"),)
 SMALL_READS = (("store", "terrain_fact"), ("store", "terrain_fact_area"), ("store", "relief"), ("store", "fact"), ("store", "settle_input"), ("store", "census_storyoff"))
-BAKE_READS = MAP_STAMPS + AREA_READS + SMALL_READS + (("2p", "people.json"), ("3", "edges.json.gz"), ("3l", "front_stairs.json"))
+BAKE_READS = AREA_READS + SMALL_READS + (("2p", "people.json"), ("3", "edges.json.gz"), ("3l", "front_stairs.json"))
 FACTS_HAND = os.path.relpath(hand_layer_files.path_of("facts"), PROJECT)
 LAND_FILES = ("classes.bin", "corridors.bin", "cuts.bin", "edges.json.gz", "edges.var", "faces.bin", "far_rivers.bin", "ground.bin", hand_receipts.FILE,
         "height.bin", "height_fine.bin", "heights.json", "heights.var", "land_cells.bin", "landform_groups.json", "manifest.json", "masses.json",
@@ -345,7 +344,7 @@ def inputs(map, work):
     return [("2", "reading facts", facts), ("2p", "people: who built each room (bake/inputs/folk.py)", people),
             ("props", "props: which props every room gets, decided from the readings and the word rules (bake/props/)", props),
             ("3l", "rooms layout: the layout the room facts read (bake/layout_rooms/transform_layout_rooms.py)", layout_rooms),
-            ("1t", "terrain facts of this map and its area masks (bake/facts/terrain_facts.py)", terrain_facts),
+            ("1t", "terrain facts: of this map and its area masks (bake/facts/terrain_facts.py)", terrain_facts),
             ("3", "edges: every side one edge with its kind", edges),
             ("3r", "rooms: every room's facts (bake/rooms/transform_rooms.py)", rooms),
             ("4", "bake facts: settle input and census (story off)", bake_facts)]

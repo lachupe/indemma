@@ -825,7 +825,7 @@
 	},
 	"facts": {
 		"_comment": [
-			"The knowledge layer (docs/terrain-facts.md, docs/terrain-pandora-plan.md 4.2-4.3): how the bake applies data/world/terrain_facts.json and terrain_facts_hand.json, one area of data/world/pandora_areas.json at a time. By default every area that is not a draft is applied; --areas=a,b names them, and a draft is never written into data/world.",
+			"The knowledge layer (docs/terrain-facts.md, docs/terrain-pandora-plan.md 4.2-4.3): how the bake applies the terrain_fact pieces of step 1t and data/world/terrain_facts_hand.json, one area of data/world/pandora_areas.json at a time. By default every area that is not a draft is applied; --areas=a,b names them, and a draft is never written into data/world.",
 			"A local_space area's rooms take no height from the land and give it none. A surface area's rooms are solved again from the facts, every room outside it held where the first solve left it, and the land within land_reach cells of them is built from the solved heights.",
 			"inequality_weight, rounds, slack: a violated peak, valley, river or FLOW becomes an edge of that weight aiming `slack` past its bound, the solve run again at most `rounds` times. peak_above: how far a peak stands over its neighbours. flow_drop: the fall a FLOW exit asks for. passes, tolerance: one solve's Gauss-Seidel passes at most and the change it stops at. settle_passes: the sweeps that let the water down under its banks afterwards.",
 			"consume_elevation: a word step of MapElevation's on a way up or down is put into the land, and world.json lists the pair under heights.consumed_exits for the client to leave flat. prior_weight: what the heightmap under a room of the area weighs, null for heights.prior_weight.",

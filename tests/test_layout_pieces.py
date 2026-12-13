@@ -48,7 +48,7 @@ class Pieces(unittest.TestCase):
         out = T.pieces(made, {"1": "k1", "9": "k9"})
         self.assertEqual(out[(T.SPACE, "space:inn")], made["spaces"]["space:inn"])
         self.assertEqual(out[(T.SPACE, "space:mine")], made["spaces"]["space:mine"])
-        self.assertEqual(set(out[(T.OUTPUT, T.META)]), {"paths_drawn", "has_elevation"})
+        self.assertEqual(set(out[(T.OUTPUT, T.META)]), {"schema", "paths_drawn", "has_elevation"})
         self.assertEqual(sorted(k for k in out if k[0] == T.OUTPUT), [(T.OUTPUT, "k1"), (T.OUTPUT, "k9"), (T.OUTPUT, T.META)])
 
     def test_a_rooms_front_stair_is_its_own_piece_under_the_rooms_key(self):
