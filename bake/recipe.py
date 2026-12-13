@@ -97,7 +97,7 @@ def world_files(names):
     return tuple(world_file(name) for name in names)
 
 
-GROUND_READS = world_files(("frame_land.bin", "heights.json", "surface_mask.bin", "world.json"))
+GROUND_READS = world_files(("frame_land.bin", "heights.json", "surface_mask.bin", "world.json")) + (WORLD_EDGES,)
 FAR_READS = world_files((
     "world.json", "height.bin", "classes.bin", "sea_mask.json", "sea_mask.bin", "faces.bin", "water.bin", "water_sheet.bin", "cover.bin",
     "surface_mask.bin", "height_fine.bin", "world.var", "sea_mask.var", "water.var", "water.json", "land_cells.bin", "side_banks.var",
@@ -252,7 +252,7 @@ RELEASE_STEPS = {
     "8o": Code(
         python=("bake.ground_owners.ground_owners",),
         entry="bake.ground_owners.ground_owners",
-        reads=GROUND_READS + (WORLD_EDGES, ("store", "baked_layout"), ("store", "baked_ground"), ("store", "baked_room"),
+        reads=GROUND_READS + (("store", "baked_layout"), ("store", "baked_ground"), ("store", "baked_room"),
                ("store", "baked_space")),
         writes=("ground_owners.json.gz",),
     ),
