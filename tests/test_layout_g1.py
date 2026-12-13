@@ -100,6 +100,13 @@ class Overlay(unittest.TestCase):
         self.assertEqual(paths, ["", "", "b"])
         self.assertEqual(index_of, {"rooms": {"1": [2]}})
 
+    def test_the_props_layer_drops_rooms_with_no_baked_props_and_nothing_else(self):
+        rooms = {"mume:1": {"baked_props": []}, "mume:2": {"baked_props": [{"prop": "well"}]}}
+        props = overlay_load.read_file(overlay_load.props_candidate(rooms), "store:props_room", {}, [], True)
+        self.assertEqual(sorted(props["rooms"]), ["mume:2"])
+        other = overlay_load.read_file(overlay_load.props_candidate(rooms), "res://data/overlays/x.json", {}, [])
+        self.assertEqual(sorted(other["rooms"]), ["mume:1", "mume:2"])
+
 
 class SpaceRules(unittest.TestCase):
     FOUND = {"found": {"rules": "r"}, "spaces": {

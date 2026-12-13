@@ -1,6 +1,7 @@
 """The vertical seat's reads (FEAT.599 layer 9): the layout state read live by LandLayout.of_state answers as its baked pieces read by
 LandLayout.of_store; a room inside an instance keeps scale 1 as MapLayout.scale_of; the spaces seated and their ways' ends as
-Storeys.vertical_seating and vertical_ways ask the way rules.
+Storeys.vertical_seating and vertical_ways ask them of RoomLayout.placed_ways (Ways.room_ways: the way rules with the step's front
+stairs over them, or the way records alone where they are the map's).
 
     python3 -m unittest tests.test_layout_seat
 """
@@ -15,7 +16,7 @@ from bake.layout import baked_layout, land_layout  # noqa: E402
 from bake.layout_py import godot_values as gv  # noqa: E402
 from bake.layout_rooms import seat_vertical  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
-from bake.ways import land_ways  # noqa: E402
+from bake.ways import land_ways, placed_ways, way_encode  # noqa: E402
 
 SPACES = {
     "space:cellar": {"id": "space:cellar", "parent": "", "display": "miniature"},
@@ -135,6 +136,63 @@ class SeatWays(unittest.TestCase):
     def test_every_seated_space_is_resolved_once(self):
         ways = Ways(self.laid, {}, set())
         self.assertEqual(seat_vertical.resolve_vertical(ways, ["space:cellar"]), {"space:cellar": {"outside": {}}})
+
+
+class Catalogue:
+    def __init__(self, names, exits):
+        self.rooms = {rid: {"name": name} for rid, name in names.items()}
+        self.exits = exits
+
+    def name(self, rid):
+        return self.rooms[rid]["name"] if rid in self.rooms else ""
+
+    def exits_of(self, rid):
+        return self.exits.get(rid, {})
+
+
+class World:
+    def __init__(self, catalogue):
+        self.catalogue = catalogue
+
+
+EXIT = {"flags": ["EXIT"]}
+RULES = {"1": {"down": {"at": [-6.7, 6.7], "placed_by": "default"}, "up": {"at": [0.0, 5.0], "placed_by": "ground"}}}
+
+
+class RuleWays(placed_ways.Ways):
+    def placed_ways(self, rid, asked=()):
+        return dict(RULES.get(rid, {}))
+
+
+def record(name, at):
+    return {"room_name": name, "at": at, "facing": 270.0, "size": [2.0, 2.0], "way": "hole", "placed_by": "default"}
+
+
+class RoomWays(unittest.TestCase):
+    def setUp(self):
+        self.w = World(Catalogue({"1": "Hall", "2": "Den"}, {"1": {"down": EXIT, "up": EXIT}}))
+
+    def test_the_steps_front_stair_lies_over_the_rules_end_of_its_way(self):
+        ways = RuleWays(self.w, None, None, [], None, {"1": {"down": record("Hall", [-6.5, 6.5])}})
+        got = ways.room_ways("1", ("down",))
+        self.assertEqual(got["down"]["at"], [-6.5, 6.5])
+        self.assertEqual(got["up"], RULES["1"]["up"])
+
+    def test_a_front_stair_of_another_rooms_name_is_not_read(self):
+        ways = RuleWays(self.w, None, None, [], None, {"1": {"down": record("Cellar", [-6.5, 6.5])}})
+        self.assertEqual(ways.room_ways("1", ("down",)), RULES["1"])
+
+    def test_the_way_records_alone_place_the_ways_where_they_are_this_maps(self):
+        ends = {"1": {"down": record("Hall", [1.0, 2.0])}, "2": {"up": record("Den", [3.0, 4.0])}}
+        ways = RuleWays(self.w, None, None, [], None, {"1": {"down": record("Hall", [-6.5, 6.5])}}, ends)
+        self.assertEqual(ways.room_ways("1", ("down",)), {"down": way_encode.decode(ends["1"]["down"], "down")})
+        self.assertEqual(ways.room_ways("2", ("down",)), {})
+        self.assertEqual(ways.room_ways("2", ("up",))["up"]["at"], [3.0, 4.0])
+
+    def test_way_records_of_another_map_leave_the_ways_to_the_rules(self):
+        ends = {"1": {"down": record("Cellar", [1.0, 2.0])}, "2": {"up": record("Attic", [3.0, 4.0])}}
+        ways = RuleWays(self.w, None, None, [], None, {}, ends)
+        self.assertEqual(ways.room_ways("1", ("down",)), RULES["1"])
 
 
 class Commit(unittest.TestCase):
