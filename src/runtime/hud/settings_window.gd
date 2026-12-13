@@ -15,10 +15,10 @@ const DATA: String = "Profiles & Data"
 const TABS: PackedStringArray = [INTERFACE, GRAPHICS, SOUND, GAMEPLAY, CLIENT, DATA]
 const RAIL_GROUPS: Dictionary[String, String] = {INTERFACE: "Look & Play", CLIENT: "Built-in client", DATA: "Account"}
 const RAIL_NOTES: Dictionary[String, String] = {CLIENT: "Bindings, Aliases, Actions, Log/Gags, Vars, Slots"}
-const ROW_MOST: float = 760.0
-const CONTROL_WIDTH: float = 240.0
+const ROW_MOST: float = 960.0
+const CONTROL_WIDTH: float = 260.0
 const PREVIEW_WIDTH: float = 176.0
-const KEY_WIDTH: float = 64.0
+const KEY_WIDTH: float = 44.0
 const RAIL_WIDTH: float = 160.0
 const RAIL_WINDOW: float = 640.0
 const SIZE_CLASS: StringName = &"workspace"
@@ -47,8 +47,6 @@ var region: Callable
 
 var title := HudStyle.label("Settings", HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
-var head_actions := HBoxContainer.new()
-var copy_reset_button: Button = HudStyle.window_button(null, "Copy / Reset…")
 var tabs := TabContainer.new()
 var rail_frame := PanelContainer.new()
 var rail := VBoxContainer.new()
@@ -75,12 +73,7 @@ func _init() -> void:
 	frame.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
 	add_child(frame)
 	close_button.name = "Close"
-	head_actions.name = "HeadActions"
-	head_actions.add_theme_constant_override("separation", HudStyle.GAP)
-	copy_reset_button.name = "CopyReset"
-	copy_reset_button.pressed.connect(func() -> void: copy_reset_asked.emit())
-	head_actions.add_child(copy_reset_button)
-	frame.add_child(HudStyle.window_head(title, close, [head_actions], close_button))
+	frame.add_child(HudStyle.window_head(title, close, [], close_button))
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tabs.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
@@ -158,20 +151,32 @@ static func row(words_shown: String, control: Control, note_shown: String = "", 
 	made.add_theme_constant_override("separation", 0)
 	made.line.add_theme_constant_override("separation", HudStyle.GAP)
 	made.add_child(made.line)
+	var words_col := VBoxContainer.new()
+	words_col.name = "WordsCol"
+	words_col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words_col.add_theme_constant_override("separation", 2)
+	made.line.add_child(words_col)
 	made.words = HudStyle.text(words_shown, HudStyle.SMALL_SIZE, &"text")
 	made.words.name = "Words"
 	made.words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	made.words.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	made.words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	made.line.add_child(made.words)
+	words_col.add_child(made.words)
+	made.note = HudStyle.text(note_shown, HudStyle.TINY_SIZE, &"text_dim")
+	made.note.name = "Note"
+	made.note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	made.note.visible = not note_shown.is_empty()
+	words_col.add_child(made.note)
 	made.cell.name = "Control"
 	made.cell.alignment = BoxContainer.ALIGNMENT_END
 	made.cell.custom_minimum_size.x = CONTROL_WIDTH
+	made.cell.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	made.cell.add_theme_constant_override("separation", HudStyle.GAP)
 	made.line.add_child(made.cell)
 	if control != null:
 		control.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		if words_shown.is_empty():
+			words_col.visible = false
 			made.words.visible = false
 			control.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 			var holder := HBoxContainer.new()
@@ -195,6 +200,7 @@ static func row(words_shown: String, control: Control, note_shown: String = "", 
 	made.key.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 	made.key.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	made.key.custom_minimum_size.x = KEY_WIDTH
+	made.key.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	made.key.visible = true
 	made.line.add_child(made.key)
 	made.extra.name = "More"
@@ -212,11 +218,6 @@ static func row(words_shown: String, control: Control, note_shown: String = "", 
 	made.under.add_child(key_room)
 	made.add_child(made.under)
 	made.show_extra(false)
-	made.note = HudStyle.text(note_shown, HudStyle.TINY_SIZE, &"text_dim")
-	made.note.name = "Note"
-	made.note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	made.note.visible = not note_shown.is_empty()
-	made.add_child(made.note)
 	return made
 
 static func row_of(control: Node) -> Row:

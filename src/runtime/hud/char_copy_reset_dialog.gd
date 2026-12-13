@@ -2,16 +2,20 @@ class_name CharCopyResetDialog
 extends PanelContainer
 
 signal chosen(class_id: String, from_character: String)
+signal bindings_reset_asked
+signal ai_docs_asked
 
 const NO_CHARACTER: String = "No character is played: the Core rules alone are in effect."
 
 var character: String = ""
-var title := HudStyle.label("Copy / Reset Character", HudStyle.WINDOW_SIZE, &"title")
+var title := HudStyle.label("Copy, Reset & Import Rules", HudStyle.WINDOW_SIZE, &"title")
 var intro := HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
 var others := OptionButton.new()
 var classes := OptionButton.new()
 var copy_button := Button.new()
 var reset_button := Button.new()
+var ai_button := Button.new()
+var reset_keys_button := Button.new()
 var wipe_button := Button.new()
 var close_button := Button.new()
 var note := HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
@@ -21,15 +25,12 @@ var _class_ids: PackedStringArray = []
 func _init() -> void:
 	name = "CharCopyResetDialog"
 	visible = false
-	WindowPlace.fit(self, &"compact")
+	WindowPlace.fit(self, &"list")
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", HudStyle.GAP)
+	column.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
 	add_child(column)
 	column.add_child(HudStyle.window_head(title, close, [], close_button))
-	var head_gap := Control.new()
-	head_gap.custom_minimum_size.y = 4.0
-	column.add_child(head_gap)
 	for label: Label in [intro, note]:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(intro)
@@ -37,26 +38,55 @@ func _init() -> void:
 	classes.name = "ResetTo"
 	copy_button.name = "Copy"
 	reset_button.name = "Reset"
+	ai_button.name = "ImportAi"
+	reset_keys_button.name = "ResetShippedKeys"
 	wipe_button.name = "Wipe"
-	column.add_child(row("Copy from another character:", others,
-		HudStyle.window_button(copy_button, "Copy", &"", func() -> void: pick(others, _other_ids, true))))
-	column.add_child(row("Reset to class template:", classes,
-		HudStyle.window_button(reset_button, "Reset", &"", func() -> void: pick(classes, _class_ids, false))))
+	column.add_child(action_card(
+		"Copy from another character",
+		"Replaces this character's bindings, aliases, actions, gags and variables with another character's file (.bak kept).",
+		others, HudStyle.window_button(copy_button, "Copy", &"", func() -> void: pick(others, _other_ids, true))))
+	column.add_child(action_card(
+		"Reset to class starter template",
+		"Starts fresh from a shipped class starter (Mage, Warrior, etc.); Graphics, Sound and HUD settings are untouched.",
+		classes, HudStyle.window_button(reset_button, "Reset", &"", func() -> void: pick(classes, _class_ids, false))))
+	HudStyle.window_button(ai_button, "AI Setup & Convert…", &"", func() -> void: ai_docs_asked.emit())
+	HudStyle.tint(ai_button, &"accent")
+	column.add_child(action_card(
+		"Import from another MUD client",
+		"Copy or save an AI prompt and language guide to convert powwow, TinTin++, Mudlet or JMC scripts.",
+		null, ai_button))
+	column.add_child(action_card(
+		"Reset bindings to shipped defaults",
+		"Clears custom key and mouse bindings in Core and this character; keeps aliases, actions, gags and variables.",
+		null, HudStyle.window_button(reset_keys_button, "Reset bindings", &"danger", func() -> void: bindings_reset_asked.emit())))
 	HudStyle.window_button(wipe_button, "Wipe overrides", &"danger", func() -> void: chosen.emit("", ""))
 	column.add_child(note)
 	column.add_child(HudStyle.window_foot([] as Array[Button], [wipe_button] as Array[Button]))
 
-func row(words: String, picker: OptionButton, button: Button) -> HBoxContainer:
+func action_card(heading: String, explain: String, picker: OptionButton, button: Button) -> PanelContainer:
+	var card := PanelContainer.new()
+	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 8.0, true))
 	var line := HBoxContainer.new()
 	line.add_theme_constant_override("separation", HudStyle.GAP)
-	var label: Label = HudStyle.label(words, HudStyle.SMALL_SIZE, &"text")
-	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	line.add_child(label)
-	picker.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
-	picker.custom_minimum_size.x = 150.0
-	line.add_child(picker)
+	card.add_child(line)
+	var words := VBoxContainer.new()
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	words.add_theme_constant_override("separation", 2)
+	var title_label: Label = HudStyle.label(heading, HudStyle.SMALL_SIZE, &"text")
+	HudStyle.embolden(title_label)
+	var desc_label: Label = HudStyle.label(explain, HudStyle.TINY_SIZE, &"text_dim")
+	desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	words.add_child(title_label)
+	words.add_child(desc_label)
+	line.add_child(words)
+	if picker != null:
+		picker.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+		picker.custom_minimum_size.x = 160.0
+		picker.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		line.add_child(picker)
+	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	line.add_child(button)
-	return line
+	return card
 
 func pick(picker: OptionButton, ids: PackedStringArray, copying: bool) -> void:
 	if picker.selected < 0 or picker.selected >= ids.size():
@@ -80,8 +110,8 @@ func open(played: String, characters: PackedStringArray, class_ids: PackedString
 	for id: String in _class_ids:
 		classes.add_item(id.capitalize() + " starter")
 	var label: String = display_label.strip_edges() if not display_label.strip_edges().is_empty() else played.capitalize()
-	title.text = "Copy / Reset Character (%s)" % label if not played.is_empty() else "Copy / Reset Character"
-	intro.text = ("Replaces %s's own rules; the file before is kept as a .bak backup first." % label) if not played.is_empty() else NO_CHARACTER
+	title.text = "Copy, Reset & Import Rules (%s)" % label if not played.is_empty() else "Copy, Reset & Import Rules"
+	intro.text = ("Applies to Client Settings rules only (bindings, aliases, actions, gags, variables); %s's previous file is saved as .bak." % label) if not played.is_empty() else NO_CHARACTER
 	wipe_button.text = "Wipe %s's overrides (keep System + Core)" % label if not played.is_empty() else "Wipe overrides"
 	copy_button.disabled = played.is_empty() or _other_ids.is_empty()
 	reset_button.disabled = played.is_empty() or _class_ids.is_empty()

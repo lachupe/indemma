@@ -107,6 +107,8 @@ func _ready() -> void:
 				shop.update_purse())
 	classifier = ctx.session.readers.classifier()
 	shop.classifier = classifier
+	shop.item_stats = ctx.session.readers.stats()
+	shop.item_database = ctx.session.collector.items if ctx.session.collector != null else null
 	char_items = ctx.session.readers.char_items
 	if char_items != null:
 		char_items.inventory_changed.connect(func(_items: Array) -> void:
