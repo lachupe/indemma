@@ -81,7 +81,8 @@ const RULES_HEADING: String = "Binds, Rules & Aliases"
 const FIRST_LOGIN_FACTS: String = "From MUME; change them in MUME."
 const OFFLINE_SCOPE: String = "Offline Sandbox character: race, sex, side and subrace are yours to choose; nothing is sent to MUME."
 const SAVE_AND_ENTER: String = "Save & Enter World"
-const CAMERA_VIEWS: Array[StringName] = [CameraController.HIGH_VIEW, CameraController.THIRD_PERSON, CameraController.FIRST_PERSON]
+const CAMERA_VIEWS: Array[StringName] = [&"high", &"third", &"first"]
+const CAMERA_NAMES: Array[String] = ["High view", "Third person", "First person"]
 const OFFLINE_NAME_PROMPT: String = "Optional: an offline character may be nameless."
 const NO_CLASS_FILE: String = "None"
 var offline: bool = false
@@ -102,7 +103,7 @@ var start_note := HudStyle.label("", HudStyle.TINY_SIZE, &"text_dim")
 var import_path := LineEdit.new()
 var camera_choice := OptionButton.new()
 var palette_choice := OptionButton.new()
-var default_view: StringName = CameraController.HIGH_VIEW
+var default_view: StringName = &"high"
 var first_login: bool = false
 var scope_note := HudStyle.text(OFFLINE_SCOPE, HudStyle.TINY_SIZE, &"text_dim")
 var facts_box := VBoxContainer.new()
@@ -357,8 +358,8 @@ func build_look_choices() -> void:
 	options.add_child(grid)
 	camera_choice.name = "CameraChoice"
 	palette_choice.name = "PaletteChoice"
-	for view: StringName in CAMERA_VIEWS:
-		camera_choice.add_item(str(CameraController.NAMES[view]))
+	for name_of_view: String in CAMERA_NAMES:
+		camera_choice.add_item(name_of_view)
 	for mode: StringName in HudPalette.ORNAMENT_MODES:
 		palette_choice.add_item(str(HudPalette.ORNAMENT_LABELS[mode]))
 		_palette_ids.append(mode)
