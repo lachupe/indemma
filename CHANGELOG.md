@@ -6,6 +6,18 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-13 — A keymap overlay (Game > Keymap…, the ? key) draws the keyboard, number pad and mouse with what each key does, and a legend below.
+
+## 2026-12-13 — The startup test plays an offline character again, so it checks the start and in-game windows instead of failing on an empty list
+
+## 2026-12-13 — internal
+
+## 2026-12-13 — internal
+
+## 2026-12-13 — The login's "Use the terminal" now opens the command line with a way back to the form; "Remember me" is removed for now; nothing before the game reacts to right clicks; the start screen shows only Sound, Settings and Quit at the top.
+
+## 2026-12-13 — The character select handles accounts of a hundred characters with search, side, race and class filters, sorting and pins, and a first login shows MUME's facts read only beside every Indemma choice.
+
 ## 2026-12-13 — A change to the UI theme no longer makes the baked room tiles read as stale, so rooms are no longer produced at run time after UI work.
 
 ## 2026-12-13 — New worktrees no longer stop on the retired gag native library
@@ -284,15 +296,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-09 — The game no longer stutters every five seconds while connected (the link-quality ping).
 
 ## 2026-12-09 — Halls, caves, streets and forests give fights, spells and footsteps their own echo.
-
-## 2026-12-09 — The unused TinTin++ reader is removed from the client.
-
-## 2026-12-09 — Footsteps by the ground, hooves when riding, wading and swimming sounds.
-
-## 2026-12-09 — Fights, spells and casting have sounds; your character cries out when hit.
-
-## 2026-12-09 — The client's config levels are system, core and character (ADR 0305).
-
-## 2026-12-09 — The client design now has gags as Log level 0 and configs as system, core, player and character files (ADR 0304).
-
-## 2026-12-09 — Fight sounds remade after the first listen: real sword clashes and shield blocks, heavier blows, a breaking sound for a hit that shatters, and a sound for a group tell

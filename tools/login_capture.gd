@@ -3,7 +3,8 @@ extends SceneTree
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 
 # Pictures of MUME's login as a window (LoginDialog, docs/current/hud-and-input.md, "Start screen, login and characters"): the name asked for with a dummy name
-# typed, the pass phrase asked for with dummy dots in the masked field, and MUME's refusal over the empty field.
+# typed, the pass phrase asked for with dummy dots in the masked field, MUME's refusal over the empty field, and the
+# console with its way back once "Use the terminal" put the window away.
 # No map and no MUME: the world scene with a link that only pretends to be attached, fed MMapper.Session.State by
 # hand. Each is saved whole and as a crop of the window, enlarged twice. Run inside a virtual display, so nothing
 # opens on the desktop:
@@ -44,19 +45,22 @@ func run() -> void:
 	root.add_child(app)
 	current_scene = app
 	for i: int in range(30): await process_frame
+	app.start_controller.phase = "in"
+	app.start_controller.set_in_game(false)
 	var dialog: LoginDialog = app.login_dialog
 	state("name", 1, true)
 	dialog.name_field.text = "dummyaccount"
 	dialog.name_field.caret_column = dialog.name_field.text.length()
 	await take("login-name", dialog)
 	state("password", 2, false)
-	# Dots only: a dummy that is no pass phrase of anyone's.
 	dialog.password_field.text = "0000000000"
 	dialog.password_field.caret_column = dialog.password_field.text.length()
 	await take("login-password", dialog)
 	dialog.password_field.text = ""
 	state("password", 3, false, "Wrong password.")
 	await take("login-refused", dialog)
+	dialog.terminal_button.pressed.emit()
+	await take("login-terminal", app.hud.console)
 	quit(0)
 
 func take(name: String, window: Control) -> void:

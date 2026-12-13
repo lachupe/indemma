@@ -203,6 +203,21 @@ static func template_classes() -> PackedStringArray:
 		out.append(file.get_file().get_basename())
 	return out
 
+static func start_character_text(user_root: String, character: String, text: String) -> PackedStringArray:
+	var written: PackedStringArray = []
+	if character.is_empty() or ScriptRun.refuses(user_root, "ConfigTree"):
+		return written
+	var core: String = core_path(user_root)
+	if not has(core):
+		IoQueue.replace(core, FileAccess.get_file_as_string(TEMPLATES.path_join(CORE + ".txt")))
+		written.append(core)
+	var into: String = character_path(user_root, character)
+	if has(into):
+		return written
+	IoQueue.replace(into, "#include %s\n" % CORE + text)
+	written.append(into)
+	return written
+
 static func start_character(user_root: String, character: String, class_id: String, kinds: Array[String] = InputProfile.KINDS,
 		from_character: String = "") -> PackedStringArray:
 	var written: PackedStringArray = []

@@ -444,7 +444,6 @@ func take_start() -> void:
 	start.close()
 	var login := LoginDialog.new()
 	app.hud.add_popup(login)
-	login.note_remember({})
 	login.show_prompt({"kind": LoginDialog.KIND_NAME, "serial": 1, "text": "By what name do you wish to be known?"}, true)
 	await take_window("login-name", login)
 	login.show_prompt({"kind": LoginDialog.KIND_PASSWORD, "serial": 2, "text": "Account pass phrase:",
