@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import collections
 import math
+import struct
 import sys
 import time
 
@@ -14,13 +15,15 @@ from bake.layout_py import boundary_dump, map_elevation, space_elevation, terrai
 
 
 def same(a, b):
-    if isinstance(a, float) and isinstance(b, float):
-        return a == b and math.copysign(1.0, a) == math.copysign(1.0, b) or (math.isnan(a) and math.isnan(b))
+    if isinstance(a, bool) or isinstance(b, bool):
+        return a is b
+    if isinstance(a, (int, float)) and isinstance(b, (int, float)):
+        return struct.pack("<d", float(a)) == struct.pack("<d", float(b)) or (math.isnan(a) and math.isnan(b))
     if isinstance(a, dict) and isinstance(b, dict):
         return list(a) == list(b) and all(same(a[k], b[k]) for k in a)
     if isinstance(a, (list, tuple)) and isinstance(b, (list, tuple)):
         return len(a) == len(b) and all(same(p, q) for p, q in zip(a, b))
-    return a == b and type(a) is type(b) if not isinstance(a, (int, float)) else float(a) == float(b)
+    return type(a) is type(b) and a == b
 
 
 def asked(state, answers):
