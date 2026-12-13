@@ -305,10 +305,15 @@ class LayoutReads:
             return 0.0
         return elevation.get(rid, 0.0)
 
+    def seated_floor(self, rid):
+        if not self.realised(rid):
+            return math.nan
+        drawn = self.space(self.space_of(rid)).get("drawn")
+        return float(drawn["ground"]) + self.raise_of(rid) if isinstance(drawn, dict) else math.nan
+
     def room_floor(self, rid):
-        if self.realised(rid):
-            raise Unported("the floor of a realised room")
-        return 0.0 + self.raise_of(rid)
+        stood = self.seated_floor(rid)
+        return 0.0 + self.raise_of(rid) if math.isnan(stood) else stood
 
     def beside(self, rid, side):
         key = rid, side
