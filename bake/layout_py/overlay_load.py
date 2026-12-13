@@ -9,11 +9,11 @@ import os
 
 from bake.inputs import overlay_layer
 from bake.layout_py.godot_values import NULL_CALLABLE, GodotObject, Opaque, PackedInt32Array, native, parse_json, read_json
+from bake.layout_py import overlay_schema, space_ids, space_schema
+from bake.layout_py.overlay_schema import GROUPS, SCHEMA, SCHEMA_V3, empty, is_found
+from bake.layout_py.space_ids import bound_key, bound_space_id, stored_key, way_key, way_of
 from bake.room_rules.room_facts import overlay as room_overlay
 
-SCHEMA = 4
-SCHEMA_V3 = 3
-GROUPS = ("terrain", "regions", "areas", "rooms", "spaces")
 RES = "res://"
 FOUND_LAYER = "res://data/overlays/found.json"
 READINGS_SIDES_LAYER = "res://data/overlays/readings_sides.json"
@@ -21,14 +21,6 @@ SPACE_IDS = "data/overlays/space_ids.json"
 PROPS_FILE = "props.json.gz"
 SERVER_PREFIX = "mume:"
 LINEAGE_PREFIX = "mm:"
-MAIN_WAY = "front"
-INSTANCE = "instance"
-LEGEND_HOME = "legendhome"
-LOOK_NONE = "none"
-LOOK_DOOR = "door"
-LOOK_MODEL = "model"
-OFFSET = "offset"
-UNITS = 2.0
 FOUND_LAND = "found_land.json"
 LAND_FORMAT = 1
 SKY_OPEN = "open"
@@ -49,53 +41,8 @@ def shipped(props_path=""):
     return layers
 
 
-def empty():
-    return {"schema": SCHEMA, "world": "mume", "terrain": {}, "regions": {}, "areas": {}, "rooms": {}, "spaces": {}}
 
 
-def is_found(candidate):
-    return isinstance(candidate.get("found"), dict)
-
-
-def stored_key(key):
-    return ":" in key and not key.startswith(SERVER_PREFIX)
-
-
-def bound_key(key, catalogue):
-    if catalogue is None or not stored_key(key):
-        return key
-    return catalogue.room_of_key(key) or key
-
-
-def map_space_id(space, translate):
-    cut = space.find(":")
-    if cut <= 0:
-        return space
-    rest, suffix = space[cut + 1:], ""
-    mark = rest.rfind("#")
-    if mark >= 0 and _valid_int(rest[mark + 1:]):
-        rest, suffix = rest[:mark], rest[mark:]
-    return space[:cut + 1] + ">".join(translate(part) for part in rest.split(">")) + suffix
-
-
-def _valid_int(text):
-    body = text[1:] if text[:1] in ("+", "-") else text
-    return body.isdigit() and body.isascii()
-
-
-def bound_space_id(space, catalogue):
-    return map_space_id(space, lambda part: bound_key(part, catalogue))
-
-
-def way_key(room, direction):
-    return "%s %s" % (room, direction)
-
-
-def way_of(key):
-    cut = key.rfind(" ")
-    if cut <= 0:
-        return ["", ""]
-    return [key[:cut], key[cut + 1:]]
 
 
 def space_keys(entry, translate):
@@ -171,135 +118,8 @@ def bind_found(candidate, catalogue):
             facts[fact] = [room(key) if isinstance(key, str) else key for key in value]
 
 
-def translate_ids(candidate, table):
-    if not table:
-        return
-    spaces = candidate.get("spaces", {})
-    if isinstance(spaces, dict):
-        renamed = {}
-        for space, entry in spaces.items():
-            if isinstance(entry, dict):
-                parent = entry.get("parent")
-                if isinstance(parent, str) and parent in table:
-                    entry["parent"] = table[parent]
-                if isinstance(entry.get("taken_by"), list):
-                    entry["taken_by"] = [table.get(other, other) if isinstance(other, str) else other for other in entry["taken_by"]]
-            now = str(table.get(str(space), str(space)))
-            if isinstance(renamed.get(now), dict) and isinstance(entry, dict):
-                renamed[now].update(entry)
-            else:
-                renamed[now] = entry
-        candidate["spaces"] = renamed
-    rooms = candidate.get("rooms", {})
-    if isinstance(rooms, dict):
-        for entry in rooms.values():
-            if not isinstance(entry, dict):
-                continue
-            for field in ("position", "size"):
-                line = entry.get(field)
-                if isinstance(line, dict) and isinstance(line.get("frame"), str) and line["frame"] in table:
-                    line["frame"] = table[line["frame"]]
-            local = entry.get("local")
-            if isinstance(local, dict) and isinstance(local.get("space"), str) and local["space"] in table:
-                local["space"] = table[local["space"]]
 
 
-def entrance_display(entrance):
-    if "display" in entrance:
-        return str(entrance["display"])
-    if "icon" in entrance or "model" in entrance:
-        return "portal"
-    return "rule" if "at" in entrance or "facing" in entrance else "plain"
-
-
-def space_to_v4(record, front):
-    out = {}
-    portals = copy.deepcopy(record["portals"]) if isinstance(record.get("portals"), dict) else {}
-    front_portal = copy.deepcopy(portals[front]) if isinstance(portals.get(front), dict) else {}
-    for field, value in record.items():
-        if field in ("anchor", "entrances", "footprint", "outside", "stands", "portals"):
-            continue
-        if field == "display":
-            display = str(value)
-            if display == "portal":
-                out["display"] = INSTANCE
-            elif display == LEGEND_HOME:
-                out["display"] = INSTANCE
-                front_portal["look"] = LOOK_DOOR
-            else:
-                out["display"] = value
-        else:
-            out[field] = copy.deepcopy(value)
-    footprint = record["footprint"] if isinstance(record.get("footprint"), dict) else {}
-    if "at" in footprint:
-        front_portal[OFFSET] = list(footprint["at"])
-    if "size" in footprint:
-        front_portal["size"] = [float(footprint["size"][0]) / UNITS, float(footprint["size"][1]) / UNITS]
-    if "facing" in footprint:
-        front_portal["facing"] = footprint["facing"]
-    if bool(footprint.get("own", False)):
-        front_portal["own"] = True
-    if str(record.get("outside", "")) == "none":
-        front_portal["look"] = LOOK_NONE
-    if str(record.get("stands", "")) == "anchor":
-        front_portal["stands"] = "room"
-    for entrance in record.get("entrances", []):
-        if not isinstance(entrance, dict):
-            continue
-        display = entrance_display(entrance)
-        portal = {} if display == "rule" else {"look": LOOK_MODEL if display == "portal" else LOOK_NONE}
-        for said, held in (("icon", "icon"), ("model", "model"), ("evidence", "evidence"), ("size", "sized"), ("front", "sized_front"),
-                           ("sink", "sink"), ("at", "at"), ("facing", "facing")):
-            if said in entrance:
-                portal[held] = entrance[said]
-        portals[way_key(str(entrance.get("room", "")), str(entrance.get("side", "")))] = portal
-    if front and front != MAIN_WAY:
-        out["front"] = front
-    if front_portal:
-        portals[front] = front_portal
-    if portals:
-        out["portals"] = portals
-    return out
-
-
-def spaces_from_v3(candidate, warnings):
-    spaces = candidate.get("spaces", {})
-    if not isinstance(spaces, dict):
-        return
-    for space in list(spaces):
-        if not isinstance(spaces[space], dict):
-            continue
-        record = copy.deepcopy(spaces[space])
-        if "outsides" in record:
-            ways = record["entrances"] if isinstance(record.get("entrances"), list) else []
-            if isinstance(record["outsides"], list):
-                ways.extend(record["outsides"])
-            record["entrances"] = ways
-            del record["outsides"]
-        anchor = record["anchor"] if isinstance(record.get("anchor"), dict) else {}
-        front = ""
-        if anchor:
-            if not str(anchor.get("room", "")) or not str(anchor.get("side", "")):
-                warnings.append("Space %s: its anchor %s names no room or no side, left out" % (space, anchor))
-            else:
-                front = way_key(str(anchor["room"]), str(anchor["side"]))
-        for entrance in record.get("entrances", []):
-            if isinstance(entrance, dict) and "footprint" in entrance:
-                warnings.append("Space %s: the footprint of its way in at %s %s is left out" % (space, entrance.get("room", ""), entrance.get("side", "")))
-                del entrance["footprint"]
-        out = space_to_v4(record, front or MAIN_WAY)
-        if isinstance(anchor.get("to"), str) and front:
-            out["into"] = anchor["to"]
-        spaces[space] = out
-
-
-def rooms_from_v3(candidate):
-    rooms = candidate.get("rooms", {})
-    if not isinstance(rooms, dict):
-        return
-    for key in list(rooms):
-        if isinstance(rooms[key], dict):
-            rooms[key] = room_overlay.room_from_v3(rooms[key])
 
 
 def read_file(candidate, path, table, warnings):
@@ -320,10 +140,10 @@ def read_file(candidate, path, table, warnings):
     elif schema != SCHEMA_V3 and not (found and schema == SCHEMA):
         raise OverlayError("Expected overlay schema %d in %s" % (SCHEMA_V3, path))
     if schema < SCHEMA and not found:
-        translate_ids(candidate, table)
+        space_schema.translate_ids(candidate, table)
         said = []
-        spaces_from_v3(candidate, said)
-        rooms_from_v3(candidate)
+        space_schema.spaces_from_v3(candidate, said)
+        space_schema.rooms_from_v3(candidate)
         warnings.extend("%s (%s, schema %d, read as schema %d)" % (line, os.path.basename(path), schema, SCHEMA) for line in said)
     if candidate.get("world") != "mume":
         raise OverlayError("Overlay is not for the mume world: " + path)

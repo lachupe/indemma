@@ -50,6 +50,14 @@ class ExitRuleParity(unittest.TestCase):
             self.assertEqual(exit_rule.targets(flags, to, self.rooms), row["targets"], key)
             self.assertEqual(exit_rule.far(self.exits_of(), key.split(":")[0], key.split(":")[1]), row["far"], key)
 
+    def test_of_room_reads_the_catalogue_form(self):
+        rooms = {rid: {"exits": {direction: {"outgoing": list(to), "flags": exit_rule.finish_flags(flags)} for direction, to, flags in room["exits"]}}
+                 for rid, room in self.rooms.items()}
+        for key, _to, _flags in self.exits():
+            rid, direction = key.split(":")
+            self.assertEqual(exit_rule.of_room(rooms, rid, direction), self.doc["rows"][key]["targets"], key)
+        self.assertEqual(exit_rule.of_room(rooms, next(iter(rooms)), "nowhere"), [])
+
     def exits_of(self):
         """The raw rows of the map, as exit_rule.far() reads them."""
         return {r.id: [(e.dir, list(e.to), list(e.flags)) for e in r.exits] for r in mapxml.rooms_of(self.map)}

@@ -9,6 +9,7 @@ import json
 import os
 
 from bake.layout_py.godot_values import GodotObject, native, read_json, var_to_str, godot_str
+from bake.layout_py.map_layout import catalogue, put
 from bake.room_rules.room_facts import words
 from bake.shared import vocab
 
@@ -222,3 +223,17 @@ def rules_constants(settings, project):
 
 def stamp(settings, project):
     return hashlib.md5(("%d|%s" % (RULES_VERSION, rules_constants(settings, project))).encode("utf-8")).hexdigest()
+
+
+class NoSettings(LookupError):
+    pass
+
+
+def of(layout):
+    if layout.settings is None:
+        map_catalogue = catalogue(layout)
+        held = map_catalogue.props.get("rule_settings") if map_catalogue is not None else None
+        if held is None:
+            raise NoSettings("the layout's catalogue holds no RuleSettings (MapCatalogue.rule_settings, read by RuleSettings.of_map)")
+        put(layout, "settings", held)
+    return layout.settings

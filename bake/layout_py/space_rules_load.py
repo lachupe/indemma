@@ -8,11 +8,12 @@ import copy
 import hashlib
 
 from bake.layout_py import rule_settings
+from bake.layout_py.space_ids import is_rejected
+from bake.layout_py.space_schema import hand_picks_rooms
 from bake.layout_py.godot_values import GodotObject, PackedInt32Array, PackedStringArray, godot_str
 
 STATED_SECTIONS = ("terrain", "regions", "areas", "rooms")
 STATED_FIELDS = ("sky", "environment", "building", "region")
-REJECTED = "rejected"
 
 
 class NotStored(RuntimeError):
@@ -124,12 +125,8 @@ def from_found(found, rooms, settings):
     return rules
 
 
-def is_rejected(entry):
-    return isinstance(entry, dict) and str(entry.get("state", "")) == REJECTED
 
 
-def hand_picks_rooms(entry):
-    return isinstance(entry, dict) and ("rule" in entry or "rooms" in entry)
 
 
 def unheld_entries(data, entries):

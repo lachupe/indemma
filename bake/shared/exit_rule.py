@@ -33,6 +33,17 @@ def finish_flags(flags) -> list:
     return list(flags) + [EXIT] if is_exit(flags) else [f for f in flags if f != NO_EXIT]
 
 
+def exit_of(entry) -> bool:
+    return EXIT in ((entry or {}).get("flags") or ())
+
+
+def of_room(rooms, rid, direction) -> list:
+    entry = (rooms[rid].get("exits") or {}).get(direction) or {}
+    if not exit_of(entry):
+        return []
+    return [str(t) for t in entry.get("outgoing") or () if str(t) in rooms]
+
+
 def unlisted(flags) -> bool:
     """Whether MUME's exits line leaves this exit out (MMapper's NO_MATCH): a hint, the exit stays an exit."""
     return NO_MATCH in (flags or ())
