@@ -99,19 +99,20 @@ func build_menu() -> void:
 	var menu: EdgeMenu = ports.ui.hud.menu
 	var entries: MenuRegistry = menu.registry
 	entries.add(&"game.settings", "Game", "Settings…", func() -> void: open_settings(""), 10)
-	entries.add(&"help.keys", "Game", "Keys and mouse…", func() -> void: open_settings(SettingsWindow.CLIENT), 20)
+	entries.add(&"help.keys", "Game", "Client Settings…", func() -> void: open_settings(SettingsWindow.CLIENT), 20)
 	entries.add(&"help.keymap", "Game", "Keymap…", open_keymap, 21, "#window keymap")
 	entries.add_separator("Game", 80)
-	entries.add(&"game.quit", "Game", "Exit client", func() -> void: editor.confirm_discard(func() -> void: ports.ui.viewport().get_tree().quit(), "quit"), 90)
+	entries.add(&"game.quit", "Game", "Exit Indemma", func() -> void: editor.confirm_discard(func() -> void: ports.ui.viewport().get_tree().quit(), "quit"), 90)
 	build_collector_entries(entries)
 	entries.add_check(&"game.link", "HUD", "Play online", session_controller.toggle_link, func() -> bool: return ports.session.link.state != "disconnected", 10)
 	entries.add(&"game.characters", "HUD", "Characters…", func() -> void: ports.ui.account_screen().reopen(), 20)
 	entries.add(&"game.profile", "HUD", "Profile…", profiles_controller.open_profiles, 21)
 	entries.add(&"project.report", "HUD", "Report a map problem…", commands.ask_ticket, 30)
-	entries.add(&"help.map_requests", "Game", MapRequestsPage.MENU_WORDS, open_map_requests, 31)
+	entries.add(&"help.map_requests", SettingsWindow.PATH + "/" + SettingsWindow.DATA, MapRequestsPage.MENU_WORDS, open_map_requests, 26)
 	build_settings_entries(entries)
 	entries.add(&"view.room", "Minimap/View", "High view", camera_controller.focus_room, 50, "#view high")
 	entries.add(&"view.third", "Minimap/View", "Third person", camera_controller.third_person, 50, "#view third")
+	entries.add(&"view.first", "Minimap/View", "First person", camera_controller.first_person_view, 50, "#view first")
 	entries.add(&"view.nearby", "Minimap/View", "Nearby view", camera_controller.nearby_view, 51)
 	entries.add(&"view.whole", "Minimap/View", "Whole map", camera_controller.overview, 52)
 	entries.add(&"view.face_north", "Minimap/View", "Face north", camera_controller.face_north, 53)
@@ -131,8 +132,6 @@ func build_menu() -> void:
 	SkyPreview.build(menu, ports.session.readers.world_clock, ports.session.readers.weather, ports.ui.lighting, ports.ui.ground_cover)
 	entries.add_separator("Developer", 300)
 	entries.add_check(&"developer.mobs", "Developer", "Mobs", mob_panel.toggle, func() -> bool: return mob_panel.visible, 320, "#dev mobs")
-	entries.add_check(&"developer.doors_block", "Developer", "Offline doors stop steps", func() -> void: navigator.doors_block = not navigator.doors_block,
-		func() -> bool: return navigator.doors_block, 350)
 	entries.add_separator("Developer", 890)
 	build_places(menu)
 	menu.popup_key.connect(input_controller.popup_input)
@@ -193,12 +192,15 @@ const ORNAMENTS: String = "Window ornaments"
 
 func build_collector_entries(entries: MenuRegistry) -> void:
 	var collector: Collector = ports.session.collector
-	var path: String = "Game/" + COLLECTOR_MENU
-	entries.add_submenu("Game", COLLECTOR_MENU, 25)
+	var gameplay: String = SettingsWindow.PATH + "/" + SettingsWindow.GAMEPLAY
+	var path: String = gameplay + "/" + COLLECTOR_MENU
+	entries.add_submenu(gameplay, COLLECTOR_MENU, 65)
 	for index: int in Collector.MODES.size():
 		var chosen: String = Collector.MODES[index]
-		entries.add_radio(StringName("game.collect." + chosen), path, Collector.MODE_NAMES[chosen],
+		var entry: MenuRegistry.Entry = entries.add_radio(StringName("game.collect." + chosen), path, Collector.MODE_NAMES[chosen],
 			func() -> void: collector.set_mode(chosen), func() -> bool: return collector.mode == chosen, 10 + index)
+		if chosen == Collector.DEVELOPER:
+			entry.when(func() -> bool: return entries.developer, "Needs Developer menu on.")
 	entries.add_separator(path, 20)
 	for index: int in Collector.KINDS.size():
 		var kind: String = Collector.KINDS[index]
@@ -232,6 +234,16 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 			func() -> bool: return ports.ui.combat != null and ports.ui.combat.fx.mode == chosen)
 	entries.add_check(&"game.spiders_as_ladybirds", gameplay, SpiderComfort.LABEL,
 		profiles_controller.toggle_spiders_as_ladybirds, func() -> bool: return SpiderComfort.ladybirds, COMFORT_ORDER + 20)
+	var offline_only: Callable = func() -> bool: return navigator.free_travel()
+	entries.add_separator(gameplay, 95, "Offline mode")
+	entries.add_check(&"game.theory_mobs", gameplay, "Mobs where they belong", func() -> void:
+		ports.ui.set_theory_mobs(not ports.ui.theory_mobs())
+		ports.ui.tell("Mobs where they belong: %s." % ("on" if ports.ui.theory_mobs() else "off"))
+		ports.ui.remember_settings(),
+		func() -> bool: return ports.ui.theory_mobs(), 100).when(offline_only, "Available in offline mode only.")
+	entries.add_check(&"developer.doors_block", gameplay, "Offline doors stop steps", func() -> void:
+		navigator.doors_block = not navigator.doors_block,
+		func() -> bool: return navigator.doors_block, 105).when(offline_only, "Available in offline mode only.")
 	var interface: String = SettingsWindow.PATH + "/" + SettingsWindow.INTERFACE
 	entries.add_separator(interface, -20, APPEARANCE)
 	entries.add_submenu(interface, PALETTE, -10)
@@ -363,11 +375,6 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 		ports.ui.console.set_auto_shown("", not ports.ui.console.auto_shown()),
 		func() -> bool: return ports.ui.console.auto_shown(), 20)
 	var data: String = SettingsWindow.PATH + "/" + SettingsWindow.DATA
-	entries.add_check(&"game.theory_mobs", data, "Mobs where they belong", func() -> void:
-		ports.ui.set_theory_mobs(not ports.ui.theory_mobs())
-		ports.ui.tell("Mobs where they belong: %s." % ("on" if ports.ui.theory_mobs() else "off"))
-		ports.ui.remember_settings(),
-		func() -> bool: return ports.ui.theory_mobs(), 40)
 	entries.add_separator(data, 5, "Local recording")
 	entries.add_separator(data, 14, "Shared data")
 	entries.add_separator(data, 30, "Developer tools")

@@ -147,7 +147,8 @@ is `localhost` or an address (never a name, so a rebound name is refused) with t
 browser sends one) of that Host, no cross-site fetch mark and one valid Content-Length of a JSON body; "mark read" takes
 only your own unread messages; nothing in a message is run. From another device, forward the same port over ssh
 (`ssh -L 8583:127.0.0.1:8583 HOST`, then open http://127.0.0.1:8583/ there; another local port is refused for posts). `--bind` opens it to a network and is for a
-private one only, since the page has no login. Long runs go through `tools/job.sh start status-page -- ...`.
+private one only, since the page has no login: anyone who reaches it can read every listed session's output, tool
+results included. Long runs go through `tools/job.sh start status-page -- ...`.
 
 ## The lost items
 
