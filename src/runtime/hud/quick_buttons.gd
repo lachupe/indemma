@@ -9,7 +9,7 @@ const LABEL_LETTERS: int = 24
 const FOR_OPTION: String = "-for"
 const PRIORITY_OPTION: String = "-pri"
 const SAVED_OPTIONS: PackedStringArray = ["-room", "-mob", "-item"]
-const QUICK_HELP: String = "#quick [-for SECONDS] [-pri N] LABEL=COMMAND: a button on the quick action bar (over the cells, beside the door" \
+const QUICK_HELP: String = "#quick N (1 to 6): press the Nth button of the quick action bar, as a click does; a key is bound to it with #bind. #quick [-for SECONDS] [-pri N] LABEL=COMMAND: a button on the quick action bar (over the cells, beside the door" \
 	+ " buttons) for this session; a click runs COMMAND. -for: it leaves by itself after SECONDS, the polite form: without it the" \
 	+ " button stays until #unquick, the link's end, or until others push it out. -pri N, 0 to 9 (5 where none): the higher stands" \
 	+ " first, the newer first among equals. At most %d stand: one more pushes out the lowest priority, the oldest among equals." % MOST \
@@ -133,6 +133,11 @@ func press(label: String) -> void:
 	if entry != null and run.is_valid():
 		run.call(entry.command)
 
+func press_slot(slot: int) -> void:
+	var stood: Array[Entry] = standing()
+	if slot >= 1 and slot <= stood.size():
+		press(stood[slot - 1].label)
+
 func rebuild() -> void:
 	for button: Button in buttons:
 		row.remove_child(button)
@@ -174,6 +179,9 @@ func quick_command(args: String) -> Reply:
 	var rest: String = args.strip_edges()
 	if rest.is_empty():
 		return Reply.new(listing(), false)
+	if rest.is_valid_int():
+		press_slot(rest.to_int())
+		return Reply.new()
 	var seconds: float = INF
 	var priority: int = PRIORITY_USUAL
 	while true:

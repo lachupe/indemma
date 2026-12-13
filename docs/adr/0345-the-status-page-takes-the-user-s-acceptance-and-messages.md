@@ -46,5 +46,25 @@ apply) so the landing rules of the pipeline hold (ADR 0222, 0294).
 The user's Accept is visible at once (a verdict event) but closes the ticket only when the coordinator applies the file.
 accept.py stays for the test machine's own page.
 
+## Addition 2026-12-12: the refresh keeps the view, a priority from the page, a quick message to a session
+The user: "Refreshes reset my selection, opened items etc"; "When scrolling through the tickets both in sessions backlog
+and just in open topics i want to be able to change priority of the ticket and this way raise its important and make a
+worker pick it up for processing faster"; "In the sessions view i want to be able to quickly send a message to the
+session. Prompt like, but not necesserily with a response."
+
+6. The refresh no longer reloads the page: it fetches it and swaps only the sections whose served text changed, then
+   restores what the user opened (each expandable part has an id made from what it shows, so two renders of the same
+   board share it), the tab, the scroll, the focus and typed text. While text is selected, a field has focus or holds
+   text, or a picture is enlarged, it waits and runs right after. What was opened survives a full reload of the tab too.
+7. Every ticket row (session backlogs, track and topic lists, Acceptance, the ticket rows of waits on you) carries
+   P0-P3. A click writes one `priority` event (the user as author, the ticket, the asked and the record's priority)
+   addressed to the ticket's owner, the coordinator when it has none, read with `tools/status.py answers`. The record
+   stays the only source of a priority: the page marks the asked one pending while the record on main still says what it
+   said at the click; `tools/status.py priorities --apply`, run by a session on a branch, writes them through
+   `tools/task_index.py set ID --priority=PN` and the branch lands as records only. Once the record moved, the mark goes.
+   Clicking the record's own priority again takes a pending request back.
+8. Each session card has a one-line message box: Enter sends a plain message (no question) to that session by the same
+   path as the Communication tab; the session reads it at its next turn, when its hooks run `tools/status.py beat`.
+
 ## Sources
-FEAT.583; docs/manual/status-board.md; tools/status_accept.py.
+FEAT.583; docs/manual/status-board.md; tools/status_accept.py; tools/status_priority.py.

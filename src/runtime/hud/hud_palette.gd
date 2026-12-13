@@ -1,47 +1,31 @@
 class_name HudPalette
 extends RefCounted
 
-# The live palette (docs/specs/hud-v1.md §3, "Central palette settings"): which palette the user chose, the user's
-# overrides of single tokens and the reset, and it says when they changed. The palettes themselves are files and
-# UiTheme (ui_theme.gd) reads them and writes the Godot Theme from the values held here (FEAT.493, fact `ui.look`):
-# this file holds no colour of its own.
-#
-# How a component follows it:
-#   - a Label or a Button takes a theme type variation (HudStyle.text(), HudStyle.tint(); "HudText", "HudDim",
-#     "HudButton", ...: UiTheme.LABEL_VARIATIONS). The variations live in the project theme (project.godot
-#     gui/theme/custom, assets/ui/hud_theme.tres), which apply() rewrites in place, so a control anywhere -- under any
-#     CanvasLayer, in a popup, in a test scene without a Hud -- resolves them with no wiring of its own;
-#   - a control that draws itself reads HudStyle.ink(self, token) (every token is a theme colour of type
-#     UiTheme.TOKEN_TYPE) in _draw() and redraws on NOTIFICATION_THEME_CHANGED; one that keeps colours of its own, or
-#     is no Control, reads colour() and connects to `changed` (the minimap drops its cached tiles there, both sizes,
-#     since the corner and the large map are one Minimap).
-# apply() ends with NOTIFICATION_THEME_CHANGED sent down the whole tree, because Godot's own notice of a changed
-# theme stops at CanvasLayers.
-#
-# Hud owns the one instance (Hud.palette); features reach it through Contexts.ui.palette. Kept in the user settings
-# with the client's other look settings (the HUD's section of the settings store, Hud.settings(): "palette": to_settings()): the palette's
-# name and the overridden tokens as html strings. The palette changes nothing of a profile or of what commands do.
-
 signal changed
 
-## The chosen palette: a theme file's name (UiTheme.names()).
+const ORNAMENT_MODES: Array[StringName] = [&"auto", &"free", &"shadow", &"off"]
+const ORNAMENT_LABELS: Dictionary[StringName, String] = {
+	&"auto": "Auto (character side)",
+	&"free": "Free Peoples",
+	&"shadow": "Dark Side",
+	&"off": "Off",
+}
+
 var preset: StringName = UiTheme.DEFAULT
-## Token -> Color, the user's own choices over the palette.
+var ornament_mode: StringName = &"auto"
+var character_side: String = ""
 var overrides: Dictionary[StringName, Color] = {}
-## The live values: the palette's with the overrides over them.
 var _tokens: Dictionary[StringName, Color] = {}
 
 func _init() -> void:
 	_rebuild()
 
-## The colour of `token` now. An unknown token is magenta and warned about, so that a typo shows at once.
 func colour(token: StringName) -> Color:
 	if _tokens.has(token):
 		return _tokens[token]
 	push_warning("HudPalette: no token %s" % token)
 	return Color.MAGENTA
 
-## `token`'s colour with its alpha multiplied by `alpha`.
 func faded(token: StringName, alpha: float) -> Color:
 	var c: Color = colour(token)
 	return Color(c, c.a * alpha)
@@ -49,7 +33,6 @@ func faded(token: StringName, alpha: float) -> Color:
 func tokens() -> Dictionary[StringName, Color]:
 	return _tokens.duplicate()
 
-## Switches to a palette, keeping the overrides; false for an unknown name.
 func set_preset(which: StringName) -> bool:
 	var name: StringName = UiTheme.known(which)
 	if name.is_empty():
@@ -58,7 +41,34 @@ func set_preset(which: StringName) -> bool:
 	_rebuild()
 	return true
 
-## Overrides one token; false for an unknown token.
+func set_ornament_mode(mode: StringName) -> bool:
+	if not mode in ORNAMENT_MODES:
+		return false
+	if mode == ornament_mode:
+		return true
+	ornament_mode = mode
+	changed.emit()
+	return true
+
+func set_side(side: String) -> void:
+	var cleaned: String = side.strip_edges().to_lower()
+	if cleaned == character_side:
+		return
+	character_side = cleaned
+	if ornament_mode == &"auto":
+		changed.emit()
+
+func resolved_ornament() -> int:
+	match ornament_mode:
+		&"off":
+			return UiTheme.ORNAMENT_OFF
+		&"free":
+			return UiTheme.ORNAMENT_FREE
+		&"shadow":
+			return UiTheme.ORNAMENT_SHADOW
+		_:
+			return UiTheme.ORNAMENT_SHADOW if character_side == "shadow" else UiTheme.ORNAMENT_FREE
+
 func set_token(token: StringName, value: Color) -> bool:
 	if not UiTheme.has_token(token):
 		return false
@@ -66,32 +76,38 @@ func set_token(token: StringName, value: Color) -> bool:
 	_rebuild()
 	return true
 
-## Takes one override back.
 func clear_token(token: StringName) -> void:
 	if overrides.erase(token):
 		_rebuild()
 
-## Back to the default palette with no overrides.
 func reset() -> void:
 	preset = UiTheme.DEFAULT
+	ornament_mode = &"auto"
 	overrides.clear()
 	_rebuild()
 
-## What the user settings keep: the palette's name and the overrides as html strings.
 func to_settings() -> Dictionary:
 	var kept: Dictionary = {}
 	for token: StringName in overrides:
 		kept[String(token)] = overrides[token].to_html(true)
-	return {"preset": String(preset), "overrides": kept}
+	var out: Dictionary = {"preset": String(preset), "overrides": kept}
+	if ornament_mode != &"auto":
+		out["ornaments"] = String(ornament_mode)
+	return out
 
 func from_settings(settings: Variant) -> void:
 	overrides.clear()
 	preset = UiTheme.DEFAULT
+	ornament_mode = &"auto"
 	if settings is Dictionary:
-		var which: StringName = UiTheme.known(StringName(str((settings as Dictionary).get("preset", ""))))
+		var dict := settings as Dictionary
+		var which: StringName = UiTheme.known(StringName(str(dict.get("preset", ""))))
 		if not which.is_empty():
 			preset = which
-		var kept: Variant = (settings as Dictionary).get("overrides", {})
+		var mode := StringName(str(dict.get("ornaments", "auto")))
+		if mode in ORNAMENT_MODES:
+			ornament_mode = mode
+		var kept: Variant = dict.get("overrides", {})
 		if kept is Dictionary:
 			for key: Variant in kept:
 				var token := StringName(str(key))
@@ -106,9 +122,7 @@ func _rebuild() -> void:
 		_tokens[token] = overrides[token]
 	changed.emit()
 
-## Writes the project theme and tells every control under `root` that the theme changed: Godot's own notice stops at
-## the CanvasLayers the HUD stands on.
 func apply(root: Node) -> void:
-	UiTheme.write(ThemeDB.get_project_theme(), _tokens)
+	UiTheme.write(ThemeDB.get_project_theme(), _tokens, resolved_ornament())
 	if root != null:
 		root.propagate_notification(Control.NOTIFICATION_THEME_CHANGED)

@@ -1,5 +1,5 @@
 # 0301 — The interface offers three palettes, Westmarch the default; no ornaments and no frame levels
-Status: accepted
+Status: accepted; "no ornaments" superseded by 0342
 Date: 2026-12-09   Decided by: the user (the details marked so by Fable)
 Tags: hud, palette, theme, settings, guide   Tickets: FEAT.493, FEAT.442
 

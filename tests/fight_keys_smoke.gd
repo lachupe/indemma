@@ -76,10 +76,22 @@ func digit(number: int) -> Array[String]:
 	return await key(str(number), 48 + number)
 
 ## What a click on `button` sends: its own `pressed`, as a click gives it.
+func act(action: Callable) -> Array[String]:
+	sent.clear()
+	action.call()
+	return sent.duplicate()
+
 func click(button: Button) -> Array[String]:
 	sent.clear()
 	button.pressed.emit()
 	return sent.duplicate()
+
+static func assist_words(bar: TargetBar) -> String:
+	var ally: Dictionary = bar.assist_ally()
+	return "Assist %s" % ally["title"] if not ally.is_empty() else "Assist"
+
+static func assist_off(bar: TargetBar) -> bool:
+	return bar.assist_ally().is_empty() or bar.waiting("assist")
 
 static func faded(control: Control) -> bool:
 	return control.modulate.a < 0.6
@@ -192,7 +204,7 @@ func out_of_the_game() -> void:
 # -- Assist --------------------------------------------------------------------------------------
 
 func the_assist() -> void:
-	check(bar.assist.text == "Assist" and bar.assist.disabled, "nobody to assist: the button is disabled, and says no key: %s" % bar.assist.text)
+	check(assist_words(bar) == "Assist" and assist_off(bar), "nobody to assist: the button is disabled, and says no key: %s" % assist_words(bar))
 	check((await key("F4")).is_empty() and not bar.waiting("assist"), "F4 with nobody sends nothing, never a bare assist")
 	say("Group.Set", [
 		{"id": 2, "name": "Gandalf", "type": "ally", "mapid": 100, "hp": 80, "maxhp": 100},
@@ -207,26 +219,26 @@ func the_assist() -> void:
 		{"id": 8, "name": "a big orc", "type": "npc", "fighting": 21},
 	])
 	await settle(2)
-	check(bar.visible and bar.assist.text == "Assist Gandalf" and KeyHints.hint_of(bar.assist) == "F4" and not bar.assist.disabled,
-		"the leader, fighting: the button names him, F4 is its hint: %s / %s" % [bar.assist.text, KeyHints.hint_of(bar.assist)])
+	check(bar.visible and assist_words(bar) == "Assist Gandalf" and not assist_off(bar),
+		"the leader, fighting: Assist names him: %s" % assist_words(bar))
 	var by_key: Array[String] = await key("F4")
-	check(by_key == ["assist gandalf"] and bar.waiting("assist") and bar.assist.disabled and faded(bar.assist),
+	check(by_key == ["assist gandalf"] and bar.waiting("assist") and assist_off(bar) and bar.waiting("assist"),
 		"F4 sends assist for him, and the button waits, faded: %s" % [by_key])
-	check((await key("F4")).is_empty() and click(bar.assist).is_empty(), "neither the key nor a click is sent while it waits")
+	check((await key("F4")).is_empty() and act(bar.press_assist).is_empty(), "neither the key nor a click is sent while it waits")
 	say("MMapper.Combat.Event", {"kind": "assist", "actor": "you", "target": "Gandalf"})
-	check(not bar.waiting("assist") and not faded(bar.assist), "MUME's answer ends the wait the key began")
-	var by_click: Array[String] = click(bar.assist)
+	check(not bar.waiting("assist") and not bar.waiting("assist"), "MUME's answer ends the wait the key began")
+	var by_click: Array[String] = act(bar.press_assist)
 	check(by_click == by_key and bar.waiting("assist"), "the click sends the same, and waits the same: %s" % [by_click])
 	bar.pending["assist"]["at"] = float(bar.pending["assist"]["at"]) - TargetBar.AWAIT_SECONDS - 1.0
 	bar.refresh()
-	check(not bar.waiting("assist") and not faded(bar.assist), "five seconds end the wait")
+	check(not bar.waiting("assist") and not bar.waiting("assist"), "five seconds end the wait")
 	director.targets.select(22)
 	await settle(2)
 	by_key = await key("F4")
 	answered()
-	by_click = click(bar.assist)
+	by_click = act(bar.press_assist)
 	answered()
-	check(bar.assist.text == "Assist Sam" and by_key == ["assist sam"] and by_click == by_key,
+	check(assist_words(bar) == "Assist Sam" and by_key == ["assist sam"] and by_click == by_key,
 		"a picked ally comes before the leader, for the key as for the click: %s %s" % [by_key, by_click])
 	director.targets.select(25)
 	await settle(2)
@@ -340,26 +352,6 @@ func the_mood() -> void:
 	badges.press_mood(1)
 	answered()
 	check(sent == ["change mood prudent"], "and the next goes on: %s" % [sent])
-	# FEAT.413: in a fight the band offers Aggressive and Wimpy, each while MUME's mood is not it, through the mood row.
-	var bold: Button = bar.mood_buttons[ModeBadges.BOLD_MOOD]
-	var careful: Button = bar.mood_buttons[ModeBadges.CAREFUL_MOOD]
-	say("Char.Vitals", {"mood": "normal"})
-	await settle(2)
-	check(not bold.visible and not careful.visible, "out of a fight the band offers no mood")
-	say("Char.Vitals", {"mood": "normal", "opponent": "a big orc", "opponent-hits": "hurt", "position": "fighting"})
-	await settle(2)
-	check(bold.visible and careful.visible and bold.text == "Aggressive" and careful.text == "Wimpy", "in a fight: Aggressive and Wimpy")
-	var to_bold: Array[String] = click(bold)
-	await settle(2)
-	check(to_bold == ["change mood aggressive"] and badges.waiting("mood") and bold.disabled and careful.disabled and faded(bold),
-		"Aggressive sends the mood, and both wait, faded, until MUME says it: %s" % [to_bold])
-	check(click(careful).is_empty(), "nothing more while it waits")
-	say("Char.Vitals", {"mood": "aggressive", "opponent": "a big orc", "opponent-hits": "hurt", "position": "fighting"})
-	await settle(2)
-	check(not badges.waiting("mood") and not bold.visible and careful.visible and not careful.disabled,
-		"MUME's mood ends the wait; the mood it has is not offered")
-	check(click(careful) == ["change mood wimpy"], "Wimpy goes back")
-	answered()
 	# FEAT.413 (the user chose both): MUME's own `change` line, however it went and however short, makes the word wait;
 	# one parser reads it (CharModes.change_of()), the same names serve #change.
 	check(CharModes.change_of("cha mo agg") == ["mood", "aggressive"] and CharModes.change_of("change spellcasting q") == ["spell-effort", "quick"]
@@ -627,13 +619,10 @@ func rebinding() -> void:
 	say("Char.Vitals", {"opponent": "a big orc", "opponent-hits": "hurt", "position": "fighting", "buffer": "Gandalf", "buffer-hits": "wounded"})
 	director.targets.select(-1)
 	await settle(3)
-	check(bar.flee.text == "Flee" and bar.hit.text == "Hit" and bar.assist.text == "Assist Gandalf" and bar.buffer.text == "→ Gandalf wounded"
-		and KeyHints.hint_of(bar.hit) == "F1" and KeyHints.hint_of(bar.assist) == "F4" and KeyHints.hint_of(bar.buffer) == "F9 · rescue",
-		"the band is its words, the default keys are its hints: %s / %s / %s / %s"
-		% [bar.flee.text, bar.hit.text, bar.assist.text, bar.buffer.text])
-	check(not bar.escape.visible and bar.escape.text.is_empty() and KeyHints.hint_of(bar.flee) == "Space + click: escape"
-		and bar.escape.tooltip_text.is_empty() and bar.flee.tooltip_text.is_empty(),
-		"in a fight what Space held does is Flee's hint, no label over it, no tooltip: %s" % KeyHints.hint_of(bar.flee))
+	check(bar.flee.text == "Flee" and bar.buffer.text == "→ Gandalf wounded"
+		and KeyHints.hint_of(bar.flee) == "Space" and KeyHints.hint_of(bar.buffer) == "F9 · rescue",
+		"the band is its words, the default keys are its hints: %s / %s" % [bar.flee.text, bar.buffer.text])
+	check(bar.flee.tooltip_text.is_empty(), "no tooltip on Flee")
 	check(hud.fight_row.get_global_rect().end.x <= hud.status_corner.left()
 		and hud.fight_row.get_global_rect().position.x >= hud.left_row.get_global_rect().end.x,
 		"and the row still stands between the corners: %s" % hud.fight_row.get_global_rect())
@@ -647,10 +636,9 @@ func rebinding() -> void:
 	own.bindings["play|F8"] = "#slot 1"
 	check(keys.lay([fixture_layer("input/fight_keys.txt"), own]).is_empty(), "other keys are taken by the bindings")
 	await settle(3)
-	check(bar.hit.text == "Hit" and bar.assist.text == "Assist Gandalf" and bar.buffer.text == "→ Gandalf wounded"
-		and KeyHints.hint_of(bar.hit) == "F5" and KeyHints.hint_of(bar.assist) == "F6" and KeyHints.hint_of(bar.buffer) == "F7 · rescue",
-		"and the hints follow: %s / %s / %s" % [KeyHints.hint_of(bar.hit), KeyHints.hint_of(bar.assist), KeyHints.hint_of(bar.buffer)])
-	check(bar.flee.text == "Flee" and not KeyHints.hint_of(bar.flee).begins_with("Space") and not bar.escape.visible,
+	check(bar.buffer.text == "→ Gandalf wounded" and KeyHints.hint_of(bar.buffer) == "F7 · rescue",
+		"and the hint follows: %s" % KeyHints.hint_of(bar.buffer))
+	check(bar.flee.text == "Flee" and not KeyHints.hint_of(bar.flee).begins_with("Space"),
 		"Space unbound: no word of Space held on Flee: %s" % KeyHints.hint_of(bar.flee))
 	check(face(skills, "bash").hint == keys.hint("#slot 1") and face(spells, "magic missile").hint.is_empty() and face(skills, "kick").hint == "2"
 		and KeyHints.hint_of(skills.buttons["bash"]).begins_with(keys.hint("#slot 1") + " · bash") and KeyHints.hint_of(spells.buttons["magic missile"]).begins_with("cast 'magic missile'"),
@@ -666,26 +654,23 @@ func rebinding() -> void:
 		own.bindings["play|" + gone] = ""
 	keys.lay([fixture_layer("input/fight_keys.txt"), own])
 	await settle(3)
-	check(bar.flee.text == "Flee" and bar.hit.text == "Hit" and bar.assist.text == "Assist Gandalf" and bar.buffer.text == "→ Gandalf wounded"
-		and KeyHints.hint_of(bar.hit).is_empty() and KeyHints.hint_of(bar.assist).is_empty() and KeyHints.hint_of(bar.buffer).is_empty(),
-		"every key of the band can be unbound, and then the buttons are only their words, with no hints: %s / %s / %s / %s" % [bar.flee.text, bar.hit.text, bar.assist.text, bar.buffer.text])
-	check(click(bar.flee) == ["flee"] and click(bar.assist) == ["assist gandalf"], "the clicks still work")
+	check(bar.flee.text == "Flee" and assist_words(bar) == "Assist Gandalf" and bar.buffer.text == "→ Gandalf wounded"
+		and KeyHints.hint_of(bar.buffer).is_empty(),
+		"every key of the band can be unbound, and then the buttons are only their words, with no hints: %s / %s" % [bar.flee.text, bar.buffer.text])
+	check(click(bar.flee) == ["flee"] and act(bar.press_assist) == ["assist gandalf"], "the clicks still work")
 	answered()
 	keys.lay([fixture_layer("input/fight_keys.txt")])
 	await settle(3)
-	check(KeyHints.hint_of(bar.flee) == "Space + click: escape" and KeyHints.hint_of(bar.hit) == keys.hint("kill $target")
-		and KeyHints.hint_of(bar.assist) == keys.hint("#assist") and not bar.escape.visible and face(skills, "bash").hint == keys.hint("#slot 1")
+	check(KeyHints.hint_of(bar.flee) == "Space" and face(skills, "bash").hint == keys.hint("#slot 1")
 		and face(spells, "magic missile").hint == keys.hint("#slot 3"), "back at the defaults, the band and the slots are as before")
 	say("Char.Vitals", {"opponent": "", "opponent-hits": "", "buffer": "", "buffer-hits": "", "position": "standing"})
 	await settle(3)
-	check(not bar.escape.visible, "out of a fight they are not shown")
 	# A fight line standing alone, with no key table, carries no keys.
 	var alone := TargetBar.new()
 	root.add_child(alone)
 	alone.bind(director.targets, record, SessionGate.playing_when(func() -> bool: return playing), group)
 	alone.refresh()
-	check(alone.bindings == null and alone.flee.text == "Flee" and alone.hit.text == "Hit" and alone.assist.text.begins_with("Assist"),
-		"a fight line with no bindings says no keys: %s / %s / %s" % [alone.flee.text, alone.hit.text, alone.assist.text])
+	check(alone.bindings == null and alone.flee.text == "Flee", "a fight line with no bindings says no keys: %s" % alone.flee.text)
 	alone.queue_free()
 
 # -- Other lists ---------------------------------------------------------------------------------

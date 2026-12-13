@@ -103,10 +103,10 @@ func release_notes() -> void:
 	check_eq(LauncherPlan.make(installed, base, silent, PLATFORM, false, all_there).release_notes, "",
 		"a delta with none offers none, not the base's")
 	check_eq(LauncherNotes.to_bbcode("# Title\n\n## More\n- one **bold** [x]\n\nplain"),
-		"[font_size=22][b]Title[/b][/font_size]\n\n\n[font_size=18][b]More[/b][/font_size]\n  •  one [b]bold[/b] [lb]x[rb]\n\nplain",
+		"[color=#f2e8cf][font_size=20][b]Title[/b][/font_size][/color]\n\n\n[color=#e3c891][font_size=16][b]More[/b][/font_size][/color]\n  [color=#b08d56]•[/color]  one [b]bold[/b] [lb]x[rb]\n\nplain",
 		"headings, bullets, bold and a literal bracket become BBCode")
 	check_eq(LauncherNotes.to_bbcode("### Part\nwords that wrap\nonto a **second\nline**\n\n- a bullet that\n  wraps\n- next"),
-		"[b]Part[/b]\nwords that wrap onto a [b]second line[/b]\n\n  •  a bullet that wraps\n  •  next",
+		"[color=#e3c891][b]Part[/b][/color]\nwords that wrap onto a [b]second line[/b]\n\n  [color=#b08d56]•[/color]  a bullet that wraps\n  [color=#b08d56]•[/color]  next",
 		"a paragraph or bullet wrapped over several lines shows as one, as in Markdown")
 	check_eq(LauncherNotes.to_bbcode("a **b"), "a **b", "an unpaired bold marker stays as typed")
 

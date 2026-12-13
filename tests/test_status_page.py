@@ -1,5 +1,6 @@
 """The board as a page (tools/status_page.py, FEAT.583): its tabs and sections, what the events say shown as text, the
 server answering with the page, and a message the user sends from it reaching the receiver's inbox."""
+import datetime
 import http.client
 import io
 import json
@@ -53,6 +54,32 @@ class Page(unittest.TestCase):
         self.assertIn("+2 more", summary)
         self.assertIn("whole backlog", whole)
         self.assertEqual(whole.split("</details>", 1)[0].count("item "), 5)
+
+    def test_tickets_nobody_works_on_are_counted_apart_from_set_aside_ones_and_listed_by_priority(self):
+        rows = [("FIX.1", "open", "P2"), ("FIX.2", "open", "P0"), ("FIX.3", "parked", "P1"), ("FIX.4", "needs-verification", "P1")]
+        records = [{"id": i, "kind": "fix", "status": st, "priority": pr, "title": f"{i} — t"} for i, st, pr in rows]
+        text = status_page.page({**board(), "records": records}, NOW)
+        table = text[text.index("<tbody>"):text.index("</tbody>")]
+        self.assertRegex(table, r'fixes</th><td class="number">2</td><td class="number"[^>]*>2</td>')
+        listed = text[text.index("Open tickets"):]
+        self.assertIn("fixes: 2 open (P0 1, P2 1)", listed)
+        self.assertLess(listed.index("FIX.2"), listed.index("FIX.1"))
+        self.assertNotIn("FIX.3", listed.split("</details>", 1)[0])
+
+    def test_a_question_to_the_user_shows_its_options_a_you_decide_button_and_an_answer_field_on_the_served_page(self):
+        ask = {"kind": "message", "machine": "one", "at": "2026-12-09T11:00:00Z", "id": "q9", "type": "question", "to": "user",
+               "session": "s-caves", "name": "Caves", "text": "Ship?", "options": ["Yes", "No"]}
+        reply = {"kind": "message", "machine": "one", "at": "2026-12-09T11:10:00Z", "id": "m9", "to": "user", "session": "s-caves",
+                 "name": "Caves", "text": "fyi"}
+        text = status_page.page({**board(), "events": [ask, reply]}, NOW, token="t")
+        form = text[text.index('<form class="inline" data-parent="q9"'):]
+        form = form[:form.index("</form>")]
+        for choice in ("Yes", "No", "You decide"):
+            self.assertIn(f'data-pick="{choice}"', form)
+        self.assertIn('data-kind="answer"', form)
+        self.assertIn('<input name="text"', form)
+        self.assertIn('<form class="inline" data-parent="m9" data-kind="reply"', text)
+        self.assertNotIn('class="inline"', status_page.page({**board(), "events": [ask]}, NOW))
 
     def test_words_from_an_event_are_shown_as_text_never_as_markup(self):
         said = "<script>alert(1)</script>"
@@ -162,6 +189,38 @@ class TicketsAndSessions(unittest.TestCase):
         self.assertIn('<span><span class="tag">arch</span> Bake → Caves</span>', comms)
         self.assertIn("<span>you → Bake</span>", comms)
         self.assertIn('label="laptop · Caves"', comms)
+
+    def test_a_served_session_card_opens_its_output_only_by_a_session_id(self):
+        ident = "0123abcd-0000-4000-8000-00000000beef"
+        machines = [{"machine": "box", "place": "the test machine", "at": "2026-12-09T11:59:00Z",
+                     "sessions": [{"id": ident, "name": "Caves"}, {"id": "s1\"><x", "name": "Odd"}]}]
+        served = status_page.page({**board(), "machines": machines}, NOW, token="t")
+        self.assertIn(f'<a class="output" href="/session/{ident}" target="_blank" rel="noopener">Output</a>', served)
+        self.assertEqual(served.count('class="output"'), 1)
+        self.assertIn(f'<form class="quick" data-to="{ident}"', served)
+        self.assertNotIn('class="output"', status_page.page({**board(), "machines": machines}, NOW))
+
+    def test_the_sessions_a_session_view_finds_are_live_and_fresh_like_the_page(self):
+        ident = "0123abcd-0000-4000-8000-00000000beef"
+        calls = []
+
+        def collect():
+            calls.append(1)
+            return board()
+
+        def live(seen, at="2026-12-09T11:59:00Z"):
+            return {**seen, "machines": [{"machine": "box", "place": "the test machine", "at": at,
+                                          "sessions": [{"id": ident, "name": "New"}]}]}
+
+        source = status_page.Source(collect=collect, live=live, fresh=60)
+        with mock.patch.object(status_store, "now", return_value=NOW):
+            self.assertEqual([one["id"] for one in source.sessions()], [ident])
+            source.sessions()
+        self.assertEqual(len(calls), 1)
+        source.live = lambda seen: live(seen, "2026-12-09T12:00:30Z")
+        with mock.patch.object(status_store, "now", return_value=NOW + datetime.timedelta(seconds=61)):
+            self.assertEqual([one["id"] for one in source.sessions()], [ident])
+        self.assertEqual(len(calls), 2)
 
 
 def panels(text: str) -> dict:

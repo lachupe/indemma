@@ -144,21 +144,5 @@ func run() -> void:
 		and ProfileStore.read_json(path).get("prefs") is Dictionary, "set_discovery() puts the options in the preferences and writes at once")
 	bound_root.free()
 
-	# (f) a LineRuleList's hit counts (the Highlight list): the same SavedStore window (five seconds), the free writes what is left, once.
-	var gag_folder: String = test_path("saved-store-gags")
-	DirAccess.make_dir_recursive_absolute(gag_folder)
-	var gags := HighlightList.new()
-	gags.folder = gag_folder
-	gags.watching = false
-	get_root().add_child(gags)
-	gags.parse("Nothing here\n")
-	check(gags.saver.delay_ms == 5000 and not gags.saver.waiting() and not gags.save_at_exit(), "a rule list with no hit waits for nothing")
-	gags.hit({"text": "Nothing here"})
-	gags.hit({"text": "Nothing here"})
-	check(gags.saver.waiting() and not FileAccess.file_exists(gags.state_path()), "a hit opens the window and writes nothing yet")
-	check(gags.save_at_exit() and not gags.saver.waiting() and JsonFile.read(gags.state_path()).get("hits", {}).get("Nothing here") == 2
-		and not gags.save_at_exit(), "the free (or the quit) writes the counts, once")
-	gags.free()
-
 	print("saved_store_smoke: %s" % ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)

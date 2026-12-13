@@ -1,37 +1,10 @@
 class_name WeatherState
 extends Node
 
-# The weather where the body is, as MUME reports it.
-#
-# MUME's weather belongs to a place -- a zone, not the world -- and MUME only ever says what it
-# is where the character stands (docs/current/water-sky-weather.md, "Weather"). It says so in GMCP Char.Vitals, with the
-# symbols its prompt uses, and only when one of them changes:
-#
-#     weather  " " clear   "~" cloudy   "'" rain   "\"" heavy rain   "*" snow   null: no sky
-#     fog      null none   "-" light    "=" dense
-#     light    "*" sunlight   ")" moonlight   "o" darkness   "!" a carried light
-#
-# Event.Darkness tracks the Necromancer's clouds over the body's zone: start, grow, shrink,
-# end-soon, end. Everything else MUME says about the weather is prose -- lightning seen,
-# thunder heard, fog drifting in from a side, a storm that brings snow, frost and ice -- which
-# MMapper reads (WeatherLines) and publishes as MMapper.Weather.Event, and the ground where the
-# body stands as MMapper.Weather.Ground: snow, frost and ice, complete at each room display.
-# The <weather> elements themselves still arrive as MMapper.Xml.Element too, and are only
-# counted here.
-#
-# A storm with snow in it is a blizzard. MUME's symbols cannot say so -- a storm is heavy
-# rain, `*` is snow -- but its lines do ("The sky cracks and booms, and snow falls on you."),
-# and lightning seen while it snows means the same.
-#
-# Preview replaces all of it by hand, to look at a sky without a session.
 
 signal changed
-## A <weather> line from MUME, as MMapper.Xml.Element carried it.
 signal weather_line(text: String)
-## One of MMapper.Weather.Event's: `kind` lightning, thunder, fog, storm, snow, frost, ice,
-## darkness or unknown, with the fields that kind has (see the protocol spec).
 signal weather_event(event: Dictionary)
-## MMapper.Weather.Ground: `snow`, `frost`, `ice`, `entered` and the `room` it was seen in.
 signal ground_changed(ground: Dictionary)
 
 const SKIES: Dictionary = {" ": "clear", "~": "cloudy", "'": "rain", "\"": "storm", "*": "snow"}
@@ -39,33 +12,19 @@ const FOGS: Dictionary = {"-": "light", "=": "dense"}
 const LIGHTS: Dictionary = {"*": "sun", ")": "moon", "o": "dark", "!": "artificial"}
 const DARKNESS: PackedStringArray = ["start", "grow", "shrink", "end-soon"]
 
-## Whether MUME has said anything about the weather at all.
 var known: bool = false
-## "clear", "cloudy", "rain", "storm" or "snow": the sky where the body is, or, while it
-## cannot see the sky, the last one it could.
 var sky: String = "clear"
-## Whether the body can see the sky. MUME's weather is null where it cannot.
 var exposed: bool = true
-## "none", "light" or "dense".
 var fog: String = "none"
-## "sun", "moon", "dark", "artificial", or empty until MUME says.
 var light: String = ""
-## The Necromancer's Darkness over the body's zone: "none", or the last of start, grow,
-## shrink and end-soon.
 var darkness: String = "none"
-## When the sky last changed, as Time.get_ticks_msec(), for "raining for three minutes".
 var sky_since_msec: int = 0
-## Whether the storm, or the snow, is a snowstorm: MUME's lines said snow falls in it.
 var storm_snow: bool = false
-## The side fog was last seen drifting in from, while it is light; MUME picks it at random.
 var fog_from: String = ""
-## The last MMapper.Weather.Event and MMapper.Weather.Ground.
 var last_event: Dictionary = {}
 var ground: Dictionary = {}
-## The game's weather while a preview shows something else.
 var _game: Dictionary = {}
 var _previewing: bool = false
-## MUME's <weather> lines seen, and the latest, for the stub.
 var weather_lines: int = 0
 var last_weather_line: String = ""
 
@@ -87,8 +46,6 @@ func receive(package: String, payload: Variant) -> void:
 		Protocol.MMAPPER_WEATHER_GROUND:
 			on_ground(fields)
 
-## Char.Vitals carries only what changed, so a key that is absent says nothing, while a key
-## that is present and null does: no fog, or no sky.
 func on_vitals(fields: Dictionary) -> void:
 	var state: Dictionary = {}
 	if fields.has("weather"):
@@ -107,6 +64,10 @@ func on_vitals(fields: Dictionary) -> void:
 		return
 	apply(state)
 
+func light_symbol() -> String:
+	var symbol: Variant = LIGHTS.find_key(light)
+	return "" if symbol == null else str(symbol)
+
 func on_darkness(what: String) -> void:
 	if what == "end":
 		apply({"darkness": "none"})
@@ -124,13 +85,9 @@ func apply(state: Dictionary) -> void:
 		set(key, state[key])
 	known = true
 	if sky != before: sky_since_msec = Time.get_ticks_msec()
-	# A clear sky, cloud or rain ends a snowstorm; a storm or snow may go on being one.
 	if not sky in ["storm", "snow"]: storm_snow = false
 	changed.emit()
 
-## One of MMapper's readings of MUME's weather lines. A storm says what falls in it, and
-## lightning seen while it snows is a snowstorm too; the rest is passed on, for the light
-## (lightning) and whatever else wants it.
 func on_event(fields: Dictionary) -> void:
 	if fields.is_empty():
 		return
@@ -159,17 +116,13 @@ func on_event(fields: Dictionary) -> void:
 			changed.emit()
 	weather_event.emit(fields)
 
-## The ground where the body stands. Not previewed here: GroundCover previews the ground.
 func on_ground(fields: Dictionary) -> void:
 	ground = fields
 	ground_changed.emit(fields)
 
-## Whether snow is being driven by a storm where the body is.
 func blizzard() -> bool:
 	return storm_snow and sky in ["storm", "snow"]
 
-## MUME's <weather> lines as elements. MMapper reads them into MMapper.Weather.Event, which is
-## what anything should act on; these are only counted, so the feed's shape stays visible.
 func on_element(element: Dictionary) -> void:
 	if XmlStream.tag(element) != "weather":
 		return
@@ -177,7 +130,6 @@ func on_element(element: Dictionary) -> void:
 	last_weather_line = AnsiText.plain(XmlStream.text(element)).strip_edges()
 	weather_line.emit(last_weather_line)
 
-## How far the Necromancer's clouds cover the sky, 0 to 1.
 func darkness_weight() -> float:
 	match darkness:
 		"start": return 0.85
@@ -186,7 +138,6 @@ func darkness_weight() -> float:
 		"end-soon": return 0.4
 	return 0.0
 
-## How much the cloud takes from the sun, 0 to 1. A blizzard is all cloud.
 func cloud_cover() -> float:
 	if blizzard(): return 1.0
 	match sky:
@@ -196,7 +147,6 @@ func cloud_cover() -> float:
 		"snow": return 0.75
 	return 0.0
 
-## How thick the fog is, 0 to 1.
 func fog_weight() -> float:
 	match fog:
 		"light": return 0.55
@@ -206,9 +156,6 @@ func fog_weight() -> float:
 func previewing() -> bool:
 	return _previewing
 
-## Shows chosen weather instead of the game's, until stop_preview(). An empty value keeps
-## whatever is shown now, so the sky, the fog and the darkness can be tried one at a time.
-## "blizzard" is snow in a storm.
 func set_preview(preview_sky: String = "", preview_fog: String = "", preview_darkness: String = "") -> void:
 	if not _previewing:
 		_game = snapshot()
@@ -233,7 +180,6 @@ func stop_preview() -> void:
 	_game = {}
 	changed.emit()
 
-## Nothing is observed any more once the link is gone, so nothing is claimed either.
 func clear() -> void:
 	var empty := {"known": false, "sky": "clear", "exposed": true, "fog": "none", "light": "",
 		"darkness": "none", "sky_since_msec": 0, "storm_snow": false, "fog_from": "",
@@ -245,7 +191,6 @@ func clear() -> void:
 		set(key, empty[key])
 	changed.emit()
 
-## A short account for tooltips: "rain, light fog", or "" while MUME has said nothing.
 func describe() -> String:
 	if not known:
 		return ""

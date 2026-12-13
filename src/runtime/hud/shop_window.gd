@@ -1,6 +1,7 @@
 extends "res://src/runtime/hud/trade_window.gd"
 
 
+const ItemCondition = preload("res://src/runtime/hud/item_condition.gd")
 const WORN_ON: PackedStringArray = ["arms", "back", "body", "feet", "finger", "hands", "head", "legs", "wrist"]
 const WORN_OTHER: PackedStringArray = ["about body", "across back", "as belt"]
 const WEAPON_KINDS: PackedStringArray = ["slash", "pierce", "crush", "cleave"]
@@ -910,7 +911,7 @@ static func deal_words(deal: Dictionary) -> String:
 
 static func damaged(item: Dictionary) -> bool:
 	var condition: String = str(item.get("condition", "")).to_lower()
-	return not condition.is_empty() and condition != "flawless" and condition != "new"
+	return not condition.is_empty() and not ItemCondition.pristine(condition)
 
 func update_receipts() -> void:
 	var lines: PackedStringArray = []

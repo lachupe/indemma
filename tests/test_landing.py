@@ -687,6 +687,51 @@ class LandFromSha(LandBase):
         self.assertFalse(self.made("x3").exists(), "nothing made while another landing holds the queue")
 
 
+DEFER_NEEDS = """import os, sys
+held = os.path.join("data", "world", "bake_pending.json")
+if "--defer" in sys.argv:
+    os.makedirs(os.path.dirname(held), exist_ok=True)
+    open(held, "w").write('{"pending": [["census", "code"]]}\\n')
+    sys.exit(0)
+if "--beyond-pending" in sys.argv:
+    sys.exit(0 if os.path.exists(held) else 1)
+print("bake data/world: needs a bake (census): census code")
+sys.exit(1)
+"""
+
+
+class ADeferredBake(LandBase):
+    """--defer-bake (the user, 2026-12-13): a branch that needs a bake lands on a green gate without one and records the need in
+    data/world/bake_pending.json; a later landing with only those needs lands without the flag. Stub planner and store check."""
+
+    def land_with(self, *args, pending=False):
+        wt = self.worktree("defer-%d" % len(args))
+        files = {"bake__needs_dot_py": DEFER_NEEDS, "tools__store_check_dot_py": "import sys\nsys.exit(1)\n", "change_dot_txt": "c"}
+        if pending:
+            files["data__world__bake_pending_dot_json"] = '{"pending": [["census", "code"]]}\n'
+        self.commit(wt, "a change\n\nChangelog: Change (T.7)", **files)
+        before = git(self.scratch.origin, "rev-parse", "main").stdout
+        done = self.land(wt, "--gate", *args, DISK_FREE_GB="500", STUB_GATE_MARK=str(Path(self.tmp.name, "gate-ran")))
+        return done, git(self.scratch.origin, "rev-parse", "main").stdout != before
+
+    def test_a_needed_bake_without_the_flag_stops(self):
+        done, moved = self.land_with()
+        self.assertEqual(done.returncode, 5, done.stdout + done.stderr)
+        self.assertFalse(moved)
+
+    def test_defer_bake_lands_and_records_the_need(self):
+        done, moved = self.land_with("--defer-bake")
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertTrue(moved)
+        self.assertIn("census", git(self.scratch.origin, "show", "main:data/world/bake_pending.json").stdout)
+
+    def test_a_recorded_need_lands_without_the_flag(self):
+        done, moved = self.land_with(pending=True)
+        self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+        self.assertIn("no bake now", done.stdout + done.stderr)
+        self.assertTrue(moved)
+
+
 class AWorldFreshButNotOneVerifiedBake(LandBase):
     """bake/needs.py says fresh, tools/store_check.py world-pending says the world is not one bake (3) or no release verify stamped
     it (4): both need a bake, never a fresh landing. 0 (verified, unpublished) is publish_pending's. Stub planner, store check and

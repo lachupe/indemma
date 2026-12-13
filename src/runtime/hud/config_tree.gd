@@ -187,6 +187,14 @@ static func mirror(user_root: String) -> PackedStringArray:
 		for name: String in files_under(into):
 			if name not in shipped:
 				DirAccess.remove_absolute(into.path_join(name))
+	for name: String in ClientDocs.NAMES:
+		var source: String = ClientDocs.source_of(name)
+		var path: String = folder(user_root).path_join(name)
+		var text: String = FileAccess.get_file_as_string(source)
+		if not FileAccess.file_exists(source) or (has(path) and FileAccess.get_file_as_string(path) == text):
+			continue
+		IoQueue.replace(path, text)
+		written.append(path)
 	return written
 
 static func template_classes() -> PackedStringArray:
@@ -194,6 +202,21 @@ static func template_classes() -> PackedStringArray:
 	for file: String in files_under(TEMPLATES, CHARACTERS):
 		out.append(file.get_file().get_basename())
 	return out
+
+static func start_character_text(user_root: String, character: String, text: String) -> PackedStringArray:
+	var written: PackedStringArray = []
+	if character.is_empty() or ScriptRun.refuses(user_root, "ConfigTree"):
+		return written
+	var core: String = core_path(user_root)
+	if not has(core):
+		IoQueue.replace(core, FileAccess.get_file_as_string(TEMPLATES.path_join(CORE + ".txt")))
+		written.append(core)
+	var into: String = character_path(user_root, character)
+	if has(into):
+		return written
+	IoQueue.replace(into, "#include %s\n" % CORE + text)
+	written.append(into)
+	return written
 
 static func start_character(user_root: String, character: String, class_id: String, kinds: Array[String] = InputProfile.KINDS,
 		from_character: String = "") -> PackedStringArray:

@@ -55,17 +55,14 @@ XCODE = "16.4"
 MACOS_MIN = "13.3"  # the oldest macOS the libraries run on: mumecore's own deployment target (its CMakeLists)
 MACOS_BUILDER = "tools/release/macos/builder.sh"
 # What decides the libraries' bytes on this side; indemma-libs is keyed by its commit.
-SOURCES = ("native/band_body", "native/gags", "native/mumecore_godot", "tools/release/native.sh",
+SOURCES = ("native/band_body", "native/mumecore_godot", "tools/release/native.sh",
            "tools/release/windows/loadcheck.c", "tools/release/windows/mingw-w64-x86_64.cmake", "tools/release/macos",
            "tools/native_cache.py")
 # platform: (library file names, entry symbol of each)
 LIBS = {
-    "linux": (("libband_body.so", "band_body_init"), ("libgag_index.so", "gag_index_init"),
-              ("libmumecore_godot.so", "mumecore_godot_init")),
-    "windows": (("band_body.dll", "band_body_init"), ("gag_index.dll", "gag_index_init"),
-                ("mumecore_godot.dll", "mumecore_godot_init")),
-    "macos": (("libband_body.dylib", "band_body_init"), ("libgag_index.dylib", "gag_index_init"),
-              ("libmumecore_godot.dylib", "mumecore_godot_init")),
+    "linux": (("libband_body.so", "band_body_init"), ("libmumecore_godot.so", "mumecore_godot_init")),
+    "windows": (("band_body.dll", "band_body_init"), ("mumecore_godot.dll", "mumecore_godot_init")),
+    "macos": (("libband_body.dylib", "band_body_init"), ("libmumecore_godot.dylib", "mumecore_godot_init")),
 }
 EXTRA = {"linux": (), "windows": ("loadcheck.exe",), "macos": ()}
 # A macOS library may load only what every Mac has: the system's libraries and frameworks (no Qt, no Homebrew).

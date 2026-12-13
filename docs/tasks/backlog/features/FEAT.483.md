@@ -1,12 +1,15 @@
 ---
 id: "FEAT.483"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "gameplay/fight"
 renamed_from: []
 owner: "unassigned"
-blocked_on: "user"
+landed: "f1e828f546a7 2026-12-13"
+stage: "shots"
+branch: "feat/483-rescue-call-ux"
+stage_note: "landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.483 — Rescue from a heard call: a 'Rescue X' pill when a group member or ally says or tells resc, kept within MUME's PK rules
@@ -89,11 +92,23 @@ look in a group fight.
 - Rules text: <storage>/mume-docs-audit/GAPS.md, "A rule that shapes every quick action".
 - Heard words in the player's own logs: data/ui/group_calls.json sources ("Vardamir says 'rescue'", "'resc'").
 
+## Answer 2026-12-12 (built)
+
+The user: "Why is FEAT 483 still not gone from acceptance? My point was - implement it. Do it." Built on
+land/ux-1212 (Track 3a's fight bar) as ADR 0347. The Acceptance line on PK ("With a player enemy in the fight, neither
+... offers a computed target") is superseded by the 2026-12-03 answer until FEAT.490.
+
+Asked whether a click takes the asked button away and whether Save stays on the fight bar: "Keep the button, if
+it is a fight, the person is low, you might need the button a lot." Both stay; a click removes nothing.
+
 ## Handoff / resume
 
-Updated: 2026-12-03 CET
-Commit: none
-Implemented: none
-Validation: none
-Next action: the user's answer to the PK question, then build
-Blockers / unverified: the question above
+Updated: 2026-12-12 CET
+Commit: branch feat/483-rescue-call-ux (WIP commit, on origin/land/ux-1212)
+Implemented: RescueOffers (src/runtime/hud/rescue_offers.gd): "Rescue X · asked" from a heard call (member, or
+same-side player in the room; "resc", "rescue me", "resc Tipp"), the banner's seconds; "Rescue X · hurt" from Save's
+pick; both on the quick action bar (QuickButtons); clicks run `#rescue WORD` / `#rescue worst` (one wait).
+GroupCalls: `names` calls take one other word; banner "Gandalf: RESCUE Tipp". Fact hud.rescue_offers; ADR 0347.
+Validation: tests/rescue_call_smoke.gd OK (25 checks); friends_fight, quick_buttons, follow_protect smokes OK.
+Next action: quick_gate.sh, handover_check.sh, final commit with Fixes/Changelog trailers, PLEASE LAND
+Blockers / unverified: no gate yet; the user's live look in a group fight

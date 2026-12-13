@@ -1,11 +1,14 @@
 ---
 id: "FEAT.456"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "Release build"
+owner: "unassigned"
+landed: "c6131a18cddf 2026-12-13"
+stage: "shots"
+stage_note: "landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.456 — One line engine: recognise MUME's messages, the player's rules (#action, #gag, #highlight, #print, route), and every destination (Log, Transcript, combat, notifications, affects, sound)

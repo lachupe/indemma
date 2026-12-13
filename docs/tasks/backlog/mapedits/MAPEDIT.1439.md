@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1439"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "01fcaf639e65d297525bf2442ed5fed5"
 requested_at: "2026-12-10T23:37:52Z"
+landed: "505731bca024 2026-12-13"
+stage: "shots"
+stage_note: "landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1439 — cannot drag torch to mobs

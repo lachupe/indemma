@@ -455,6 +455,7 @@ func learn_discovery_secret(id: String, direction: String, evidence: String, cro
 	var changed: Array[String] = []
 	if learned:
 		DiscoveryPolicy.of(ports.map.catalogue()).learn(id, direction)
+		ports.session.readers.char_moments.say(CharMoments.SECRET, MessagePlaces.GOT, "Secret found: %s" % direction)
 		changed.append(id)
 	var targets: Array[String] = ExitRule.of_room(ports.map.catalogue().rooms, id, direction)
 	var room_exits: Dictionary = ports.map.catalogue().rooms[id]["exits"]

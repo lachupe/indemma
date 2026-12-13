@@ -1,7 +1,7 @@
 class_name HighlightNotice
 extends Control
 
-# The notice of a level-3 Highlight (FEAT.43; HighlightList.highlighted): the line said for a few seconds beside the
+# The notice of a level-3 Highlight (FEAT.43; a mark of attention 3, ImportantLog.noticed): the line said for a few seconds beside the
 # player's frame, top left, so a tell, a PANIC, a bash or a poison is not missed while the eyes are on the world. A
 # short row each, newest on top, in the Highlight's colour after a thin bar of it, with the HUD's soft shadow; each
 # fades after LIFETIME seconds. The same line again counts up ("×2") rather than adding a row. At most MOST rows. No

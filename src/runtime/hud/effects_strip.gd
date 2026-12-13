@@ -1,75 +1,27 @@
 class_name EffectsStrip
 extends Control
 
-# The effects on the character: the one tracker of them, and the view of the troubles' column (ADR 0191; the user,
-# 2026-11-30: "The negative effects should go UP on the list, i.e. pop up and move up aligned to the right side of the
-# screen. Positive build the same line as near avatar."). The column stands at the right edge in the lower right
-# (StatusCorner places it over the figures): one trouble a row, its icon at the edge and, where the place table's
-# `word` column says so (MessagePlaces.word()), its word left of it; the newest at the column's foot; a new one comes in
-# bright and the rows over it move up (arrange(), place_row()); past max_rows the oldest fold into a "+N" at the top.
-# The good spells are tracked here (places, states, durations, casts) and drawn by the row under the portrait
-# (CharacterEffects, a child of the player's frame), whose click is press() below; which class stands where is the
-# place table's (`frame`, `status`). docs/current/hud-and-input.md, "Lower right: effects, modes and figures".
-#
-# Tracking. A good spell gets its place once it has been on the character since it came into the game, and keeps it:
-# on, just cast (bright for BRIGHT_SECONDS), just faded (struck through for FADED_SECONDS: the moment to cast it again),
-# off, or waiting (a cast sent, MUME has not answered). MUME does not say who cast a spell, so every good one that was
-# on gets a place; one the character cannot cast again (not in a `prac` table that came whole, or no spell: a potion, a
-# draught) goes after its FADED_SECONDS instead of staying off. The order is data/ui/affects.json's.
-#
-# The troubles come from the live flags (EffectBubbles: the group's own member, Char.Vitals, a fresh `stat`, the wounds)
-# and from CharAffects' bad and lock entries; where a flag and an effect say the same thing (blind and blindness) it is
-# one cell, and noquit and novoid are one "No quit". Their order is fixed, the most pressing nearest the figures (RANK).
-#
-# A click on a cell opens its card (the effect's name, what it does, how long it has been on; it stays until clicked
-# away). A double click on a good one casts the spell on the character whatever its state (the user: "Recasting is ok
-# when spell is still on"): the command is the spell's own in data/ui/skills.json, asked of the spells' row
-# (ActionButtons), and the action model is asked first under the name a slot uses (`slot.<name>`), so mana, position
-# and the fight's rules stop it with their reason on the line over the band. The cell then waits and takes no click
-# until MUME's line for the spell comes, a cast is refused, or ModeLetters.AWAIT_SECONDS pass. Nothing is sent but by a
-# double click. A cell's hint (KeyHints, while Alt is held) names the effect and its state; its tooltip is the
-# effect's game information (round 4, requested: FEAT.20; ADR 0226 as the user amended it, 2026-12-03): its name, what
-# it does and how long is left where known (CharAffects.tooltip_of()), set through HudStyle.game_info().
-#
-# How long a spell lasted, from its last line to its end, is written to the profile by character and spell
-# (`durations`, the last DURATIONS_KEPT), and nothing is drawn from it. An end `stat` told rather than a line counts
-# too, since CharAffects does not say which it was: such a length is too long. tests/effects_strip_smoke.gd.
 
 const BRIGHT_SECONDS: float = 2.0
 const FADED_SECONDS: float = 15.0
 const BUBBLE_SECONDS: float = 2.0
 const REFRESH_SECONDS: float = 0.25
-## A spell just cast or renewed, and a trouble as it comes up.
 const BRIGHT := Color(0.97, 1.0, 0.95)
 const BUBBLE := Color(1.0, 0.96, 0.88)
-## The least left between the good spells and the troubles.
 const PART_GAP: float = 16.0
-## The troubles' column (ADR 0191): the gap between its rows, and how long the rows take to move up or down a row.
 const ROW_GAP: float = 4.0
 const SLIDE_SECONDS: float = 0.18
-## Where a trouble stands, the highest nearest the figures: the flags' keys and the words of the locks. An
-## after-effect (a bad entry of the table that is no flag) stands at AFTER less its place in the table.
 const RANK: Dictionary = {"hungry": 0, "thirsty": 1, "No quit": 100, "Panic": 101, "snared": 110, "slept": 111,
 	"blind": 112, "poison": 113, "wound": 114, "wounds": 115}
 const AFTER: int = 90
-## A live flag's key -> the effect it is (data/ui/affects.json's `flag`, and the two flags no effect names).
 const FLAG_EFFECTS: Dictionary[String, String] = {"poison": "poison", "blind": "blindness", "slept": "sleep",
 	"hungry": "hunger", "thirsty": "thirst", "wound": "bleeding", "snared": "entangled"}
-## The profile's field the spells' lengths are kept in, by character, and how many of each.
 const DURATIONS_FIELD: String = "durations"
 const DURATIONS_KEPT: int = 6
 
-## A cell's picture (FEAT.412): the effect's generated picture (HudIcons), or where it has none a drawn mark, its
-## first letters in a disc; then its word where the place table says it stands beside the icon (MessagePlaces.word()).
-## Each state reads by shape as well as colour: on whole; waiting dimmed, a dotted bar under it; faded dimmed and
-## struck through; off dimmed; a trouble ringed; a count (wounds) at its lower right.
 class Mark extends Control:
 	const ICON: float = 18.0
-	## How far the rings reach past the picture's box (the countdown ring at +3 and its stroke): the word keeps the
-	## spacing scale's gap (HudStyle.GAP) clear of them, never touching a ring (the 2026-12-03 verdicts: GAP_ROW still
-	## read tight, FIX.857 point 10).
 	const RING_OUT: float = 4.0
-	## Between the rings and the word.
 	const WORD_GAP: float = RING_OUT + HudStyle.GAP
 	var picture: Texture2D = null
 	var letters: String = ""
@@ -79,13 +31,9 @@ class Mark extends Control:
 	var waiting: bool = false
 	var ringed: bool = false
 	var count: int = 0
-	## The countdown (FEAT.412 B, ADR 0184): the share of its time left, 0..1, or -1 for none; measured (this
-	## character's own learned length: a solid ring) or community-observed (dimmed and dashed); past its time, "!".
 	var left: float = -1.0
 	var measured: bool = false
 	var overrun: bool = false
-	## The troubles' column (ADR 0191): the picture at the cell's right end, the word left of it, so that the pictures
-	## stand in one line at the screen's edge.
 	var mirrored: bool = false
 
 	func _init() -> void:
@@ -93,7 +41,6 @@ class Mark extends Control:
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
 		set_anchors_preset(Control.PRESET_FULL_RECT)
 
-	## The box the picture stands in, at the cell's left (at its right end in the column).
 	func box() -> Rect2:
 		var x: float = size.x - HudStyle.STATUS_PAD - ICON if mirrored else HudStyle.STATUS_PAD
 		return Rect2(x, (size.y - ICON) * 0.5, ICON, ICON)
@@ -123,7 +70,6 @@ class Mark extends Control:
 			if measured:
 				draw_arc(at.get_center(), ICON * 0.5 + 3.0, start, start + reach, 32, ink, 2.0, true)
 			else:
-				# Community-observed: dimmed, in dashes.
 				var dashes: int = int(ceilf(reach / (TAU / 16.0)))
 				for dash: int in range(dashes):
 					var from: float = start + dash * TAU / 16.0
@@ -137,7 +83,6 @@ class Mark extends Control:
 		if waiting:
 			for step: int in range(3):
 				draw_rect(Rect2(at.position.x + 3.0 + step * 5.0, at.end.y + 1.0, 2.0, 1.5), ink)
-		# The count's badge where no word says it ("Wounds 2" does), inside the cell: its foot never below the cell's.
 		if count > 1 and word.is_empty():
 			var digits: String = str(count)
 			var tiny: int = maxi(font_size - 4, 7)
@@ -153,7 +98,6 @@ class Mark extends Control:
 				word_x = at.position.x - WORD_GAP - font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
 			draw_string(font, Vector2(word_x, baseline), word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, ink)
 
-	## How wide a cell with this word is: the picture alone, or the picture and the word after it.
 	static func width_for(button: Button, word_of: String) -> float:
 		if word_of.is_empty():
 			return HudStyle.HIT
@@ -161,7 +105,6 @@ class Mark extends Control:
 		var font_size: int = button.get_theme_font_size("font_size")
 		return ceilf(HudStyle.STATUS_PAD * 2.0 + WORD_GAP + ICON + font.get_string_size(word_of, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x)
 
-	## A drawn mark's letters for a word: the initials of two words ("No quit": "NQ"), else its first two letters.
 	static func letters_of(word_of: String) -> String:
 		var parts: PackedStringArray = word_of.split(" ", false)
 		if parts.size() >= 2:
@@ -169,69 +112,44 @@ class Mark extends Control:
 		return word_of.left(2).capitalize()
 
 var affects: CharAffects
-## The live flags and the wounds, and which source wins.
 var flags := EffectBubbles.new()
-## The spells' row beside the fight line: its table says what a spell's command is and what the character knows.
 var spells: ActionButtons
 var send: Callable
 var gate: SessionGate
-## Hidden by View › HUD panels (Hud.set_panels_shown()).
 var held_back: bool = false
-## What the character can do now (bind_actions()); null for a strip that asks nobody.
 var model: ActionModel
-## Seconds, for the strip's own waits; a test replaces it.
 var clock: Callable = func() -> float: return Time.get_ticks_msec() / 1000.0
-## The profile the spells' lengths are kept in (open_profile()).
 var store: ProfileStore = null
 var profile: Dictionary = {}
 
-## Spell -> {on, told (when a line last told of it, -1 none), since (-1 none), source, bright_until, faded_at}: every
-## good spell that has been on the character since it came into the game.
 var places: Dictionary = {}
-## Spell -> its cell; spell -> the line through it.
 var cells: Dictionary = {}
 var marks: Dictionary = {}
-## Trouble key -> its cell's picture.
 var trouble_marks: Dictionary = {}
-## The pictures (Hud's HudIcons); none: every cell is a drawn mark.
 var icons: HudIcons = null
-## The card a click opens (name, what it does, how long on): it stays until clicked away.
 var card := PanelContainer.new()
 var card_text := Label.new()
-## What the card is about now ("" while closed).
 var card_of: String = ""
 var _card_opened: int = -1
-## Whether the troubles stand without their words this time (arrange(): room for the good spells first).
 var terse: bool = false
-## Spell -> when its click went, while MUME's line is waited for.
 var pending: Dictionary = {}
-## The good spells that have a cell on the line now, in order, and those folded into "+N".
 var shown: PackedStringArray = []
 var folded: PackedStringArray = []
-## The troubles on the line now, left to right: {key, word, hint}.
 var troubles: Array[Dictionary] = []
-## The troubles' column (ADR 0191): how many rows the HUD gives it (the room between the figures and the minimap, less
-## the change notices'), and how many it holds now (its troubles and the "+N" over them; the HUD sets the notices over it).
 var max_rows: int = 12
 var rows_used: int = 0
-## The troubles folded into the "+N" at the column's top, oldest first.
 var folded_troubles: PackedStringArray = []
-## Each row's move to its new place, so that a second move replaces the first, and the place it moves to.
 var _slides: Dictionary = {}
 var _targets: Dictionary = {}
-## Trouble key -> its cell; key -> when its word came up.
 var trouble_cells: Dictionary = {}
 var began: Dictionary = {}
-## "+N" and "—".
 var more: Button
 var unknown: Button
 var _dots: Array[Label] = []
 var _since: float = 0.0
 var _epoch: int = -1
 var _package: bool = false
-## Whether nothing has been taken in since bind(): what is on already then is no news either.
 var _fresh: bool = true
-## Whether the strip showed at the last refresh: what is on as it comes into sight does not bubble up.
 var _was_shown: bool = false
 var _arranged: String = ""
 
@@ -266,7 +184,6 @@ func bind(character_affects: CharAffects, spell_row: ActionButtons, sender: Call
 	_fresh = true
 	refresh()
 
-## The action model: a click asks it before it sends, and a cast MUME refuses ends the words' waits.
 func bind_actions(source: ActionModel) -> void:
 	if model != null and model.refusal_heard.is_connected(on_refusal):
 		model.refusal_heard.disconnect(on_refusal)
@@ -274,7 +191,6 @@ func bind_actions(source: ActionModel) -> void:
 	if model != null:
 		model.refusal_heard.connect(on_refusal)
 
-## The profile the spells' lengths are written to, saved through `with`.
 func open_profile(with: ProfileStore, chosen: Dictionary) -> void:
 	store = with
 	profile = chosen
@@ -287,14 +203,13 @@ func now() -> float:
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_RESIZED:
-		arrange()
+		arrange(true)
 
 func remeasure() -> void:
 	_arranged = ""
 	arrange()
 	queue_redraw()
 
-## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
 	FrameBudget.begin(&"hud.effects_strip")
 	process_frame_work(delta)
@@ -305,7 +220,6 @@ func process_frame_work(delta: float) -> void:
 	if _since >= REFRESH_SECONDS or (playing() and not held_back) != visible or settling():
 		refresh()
 
-## Whether a trouble's word is still settling from bright to warm: the strip is then coloured every frame.
 func settling() -> bool:
 	var at: float = now()
 	for key: String in began:
@@ -313,14 +227,11 @@ func settling() -> bool:
 			return true
 	return false
 
-# -- The good spells ------------------------------------------------------------------------------------------
 
-## The table's word for an effect, or one made from its name (ActionButtons.short_of()).
 func word_of(effect: String) -> String:
 	var short: String = str(affects.look_of(effect).get("short", "")) if affects != null else ""
 	return short if not short.is_empty() else ActionButtons.short_of({"name": effect})
 
-## Where an effect stands among the good ones: its place in the table, past it for a name the table lacks.
 func order_of(effect: String) -> int:
 	var at: int = 0
 	for key: String in affects.table:
@@ -329,8 +240,6 @@ func order_of(effect: String) -> int:
 		at += 1
 	return at
 
-## The spells' row's entry for a good effect that is a spell (data/ui/skills.json, or the character's own table),
-## cast on the character itself; {} for what is no spell.
 func spell_entry(effect: String) -> Dictionary:
 	if spells == null or affects == null or affects.kind_of(effect) != "good":
 		return {}
@@ -341,19 +250,16 @@ func spell_entry(effect: String) -> Dictionary:
 	entry["target"] = false
 	return entry
 
-## Whether a click on the word casts: a spell, and not one a table that came whole lacks.
 func can_cast(effect: String) -> bool:
 	var entry: Dictionary = spell_entry(effect)
 	return not entry.is_empty() and not spells.lacking(entry)
 
-## Whether a double click on the cell would cast now: a spell the character may cast, and no cast waiting.
 func castable(effect: String) -> bool:
 	return can_cast(effect) and not waiting(effect)
 
 func waiting(effect: String) -> bool:
 	return pending.has(effect)
 
-## "bright", "on", "faded" or "off"; "" for an effect with no place.
 func state_of(effect: String) -> String:
 	if not places.has(effect):
 		return ""
@@ -362,12 +268,10 @@ func state_of(effect: String) -> String:
 		return "bright" if now() < float(place["bright_until"]) else "on"
 	return "faded" if now() - float(place["faded_at"]) < FADED_SECONDS else "off"
 
-## A double click on a good cell: the spell's command, sent once; the cell waits for MUME's line.
 func press(effect: String) -> void:
 	if waiting(effect) or not send.is_valid() or not playing() or not can_cast(effect):
 		return
 	var entry: Dictionary = spell_entry(effect)
-	# The model's word first, as for a slot: a checked block holds the first click and says why.
 	if model != null and not model.press(spells.action_of(entry), spells.about(entry)):
 		ActionNotice.flash(cells.get(effect) as Button)
 		return
@@ -376,21 +280,17 @@ func press(effect: String) -> void:
 		pending[effect] = now()
 		refresh()
 
-## MUME refused a cast (MMapper.Char.Refused): no line for the spell will come, so the waits are over.
 func on_refusal(event: Dictionary) -> void:
 	if str(event.get("action", "")) == "cast" and not pending.is_empty():
 		pending.clear()
 		refresh()
 
-## Takes in what CharAffects lists now: which places are on, which lit up, which have just faded, which go.
 func take_list(at: float) -> void:
 	if affects == null:
 		return
 	if affects.epoch != _epoch:
-		# The character left the game: nothing seen of it outlives that.
 		_epoch = affects.epoch
 		forget()
-	# MMapper's own list as it first arrives is a replay of what was on already, not news.
 	var replay: bool = _fresh or (affects.from_package and not _package)
 	_package = affects.from_package
 	_fresh = false
@@ -419,7 +319,6 @@ func take_list(at: float) -> void:
 			place["on"] = false
 			place["told"] = -1.0
 			place["faded_at"] = at
-		# Not the character's to cast again: gone once it has been seen to fade.
 		if not bool(place["on"]) and at - float(place["faded_at"]) >= FADED_SECONDS and not can_cast(effect):
 			drop(effect)
 	for effect: String in pending.keys():
@@ -439,7 +338,6 @@ func drop(effect: String) -> void:
 		cells.erase(effect)
 		marks.erase(effect)
 
-## What a good word's hint says: "armour · on 14 min", "armour · from stat", "armour · faded", "armour · off".
 func hint_of(effect: String) -> String:
 	var place: Dictionary = places[effect]
 	match state_of(effect):
@@ -451,7 +349,6 @@ func hint_of(effect: String) -> String:
 		return KeyHints.worded(effect, "on %s" % StatsBar.span(maxf(affects.now() - float(place["since"]), 0.0)))
 	return KeyHints.worded(effect, "on")
 
-## Keeps how long a spell lasted in the profile, by character: the last DURATIONS_KEPT of each. Nothing reads it yet.
 func record(effect: String, seconds: float) -> void:
 	var who: String = ProfileStore.tidy_name(flags.vitals.character) if flags.vitals != null else ""
 	if who.is_empty() or store == null or not profile.has("slug") or seconds < 0.0:
@@ -464,7 +361,6 @@ func record(effect: String, seconds: float) -> void:
 	all[who] = mine
 	store.set_field_now(profile, DURATIONS_FIELD, all)
 
-## This character's own lengths of the effect (record()), their mean in seconds; -1 where none is kept.
 func learned(effect: String) -> float:
 	var who: String = ProfileStore.tidy_name(flags.vitals.character) if flags.vitals != null else ""
 	var all: Dictionary = TypedRead.dict_of(profile.get(DURATIONS_FIELD))
@@ -476,9 +372,6 @@ func learned(effect: String) -> float:
 		sum += TypedRead.num_of(seconds)
 	return sum / kept.size()
 
-## The effect's countdown (ADR 0184): {left (0..1, may be below 0), seconds_left, measured}, or {} where none is drawn:
-## no line told when it began or was renewed (only `stat` listed it), or no length is known (no learned one, and the
-## community table cites none or is contested). The real down or renew line always wins: a new line restarts it.
 func countdown(effect: String) -> Dictionary:
 	if affects == null:
 		return {}
@@ -495,7 +388,6 @@ func countdown(effect: String) -> Dictionary:
 	var gone: float = maxf(affects.now() - told, 0.0)
 	return {"left": 1.0 - gone / length, "seconds_left": length - gone, "measured": mine > 0.0}
 
-## Gives a cell its countdown ring.
 func time(mark: Mark, effect: String) -> void:
 	var timer: Dictionary = countdown(effect)
 	var left: float = float(timer.get("left", -1.0)) if not timer.is_empty() else -1.0
@@ -507,7 +399,6 @@ func time(mark: Mark, effect: String) -> void:
 		mark.overrun = overrun
 		mark.queue_redraw()
 
-## The countdown in words: "about 3 min left (community-observed)", "over its usual time"; "" for none.
 func countdown_words(effect: String) -> String:
 	var timer: Dictionary = countdown(effect)
 	if timer.is_empty():
@@ -517,10 +408,7 @@ func countdown_words(effect: String) -> String:
 		return "over its usual time"
 	return "about %s left (%s)" % [StatsBar.span(left), "measured" if bool(timer["measured"]) else "~ community-observed"]
 
-# -- The troubles ---------------------------------------------------------------------------------------------
 
-## The troubles on the character now, left to right, the most pressing last: {key, word, hint}. A live flag and an
-## effect of the table that names it (`flag`) are one; two effects with one word (noquit, novoid) are one.
 func find_troubles() -> Array[Dictionary]:
 	var found: Dictionary = {}
 	if not playing():
@@ -531,7 +419,6 @@ func find_troubles() -> Array[Dictionary]:
 			"tooltip": str(told_now[key]) if not str(told_now[key]).is_empty() else flags.word_of(key),
 			"picture": key, "effect": FLAG_EFFECTS.get(key, key)}
 		if key == EffectBubbles.WOUNDS:
-			# The wounds of the last stat or info: how many, and the worst of MUME's words for the word beside the icon.
 			found[key]["effect"] = "wound"
 			found[key]["count"] = flags.wound_list().size()
 			for listed: Variant in flags.wound_list():
@@ -543,18 +430,15 @@ func find_troubles() -> Array[Dictionary]:
 			var look: Dictionary = affects.look_of(effect)
 			if not str(entry["kind"]) in ["bad", "lock"] or not bool(look.get("strip", true)):
 				continue
-			# The wounds are one cell: where the flags give them (the last stat or info), MMapper's own wound entries join it.
 			if effect == "wound" and found.has(EffectBubbles.WOUNDS):
 				continue
 			var flag: String = str(look.get("flag", ""))
 			if EffectBubbles.EFFECTS.has(flag):
-				# The livest source first: the group's or Char.Vitals' no stands against a line seen earlier.
 				if int(flags.live(flag)[0]) != 0 and not found.has(flag):
 					found[flag] = {"key": flag, "word": flags.word_of(flag), "hint": "", "rank": int(RANK.get(flag, AFTER)),
 						"tooltip": affects.tooltip_of(effect, entry), "picture": flag, "effect": effect}
 				continue
 			var word: String = word_of(effect)
-			# A wound in words, as MMapper details it (round 4): "Deep wound, left foot: poorly bound".
 			var told: String = affects.tooltip_of(effect, entry)
 			if found.has(word):
 				found[word]["hint"] = "%s · %s" % [found[word]["hint"], effect]
@@ -565,7 +449,6 @@ func find_troubles() -> Array[Dictionary]:
 					found[word]["word"] = "Wounds %d" % int(found[word]["count"])
 					found[word]["severity"] = worse(str(found[word].get("severity", "")), str(entry.get("severity", "")))
 			else:
-				# Its full name where the word is short for one.
 				found[word] = {"key": word, "word": word, "hint": effect if effect != word.to_lower() else "",
 					"rank": int(RANK.get(word, AFTER - order_of(effect))), "tooltip": told, "picture": "wounds" if effect == "wound" else effect,
 					"effect": effect, "severity": str(entry.get("severity", ""))}
@@ -575,19 +458,15 @@ func find_troubles() -> Array[Dictionary]:
 		return int(a["rank"]) < int(b["rank"]) if a["rank"] != b["rank"] else str(a["word"]) < str(b["word"]))
 	return list
 
-## The worse of two of MUME's wound words (CharAffects' order: light, deep, serious, critical, grievous).
 static func worse(a: String, b: String) -> String:
 	var order: PackedStringArray = ["", "light", "deep", "serious", "critical", "grievous"]
 	return a if order.find(a) >= order.find(b) else b
 
-## The word a trouble's cell shows beside its icon: the place table's important ones only (MessagePlaces.word()).
 func shown_word(trouble: Dictionary) -> String:
 	if affects == null or not affects.places.word(str(trouble.get("effect", "")), str(trouble.get("severity", ""))):
 		return ""
 	return str(trouble["word"])
 
-## An effect's icon as the column draws it (its picture, else its word's letters in a disc), in a cell of its own that
-## takes no pointer: for a view that names the effect elsewhere (StatPeek's lines of MUME's `stat`, FEAT.479).
 func icon_cell(effect: String) -> Button:
 	var button := Button.new()
 	HudStyle.status_cell(button, "")
@@ -600,7 +479,6 @@ func icon_cell(effect: String) -> Button:
 	dress(mark, CharAffects.normalise(effect), "", false, false, false, false, 0)
 	return button
 
-## Sets a cell's picture: the effect's own, or a drawn mark of its word's letters.
 func dress(mark: Mark, effect: String, word: String, dim: bool, struck: bool, wait: bool, ringed: bool, count: int) -> void:
 	var picture: Texture2D = icons.texture(effect, "effect") if icons != null else null
 	var letters: String = Mark.letters_of(word_of(effect) if affects != null else effect)
@@ -618,14 +496,12 @@ func dress(mark: Mark, effect: String, word: String, dim: bool, struck: bool, wa
 	mark.count = count
 	mark.queue_redraw()
 
-## A double click on a good effect's cell casts it (FEAT.412: the plain click opens the card).
 func on_cell_input(effect: String, event: InputEvent) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.double_click and click.pressed and click.button_index == MOUSE_BUTTON_LEFT:
 		close_card()
 		press(effect)
 
-## What the card says of a cell: the effect's name and what it does, its state, and how to cast it again.
 func card_words(key: String) -> String:
 	if places.has(key):
 		var lines: PackedStringArray = [affects.tooltip_of(key) if affects != null else key.capitalize(), hint_of(key)]
@@ -642,7 +518,6 @@ func card_words(key: String) -> String:
 			return said if timed_trouble.is_empty() else "%s\n%s" % [said, timed_trouble.left(1).to_upper() + timed_trouble.substr(1)]
 	return ""
 
-## Opens the card over the cell of `key`; a click outside closes it.
 func open_card(key: String) -> void:
 	var cell: Button = cells.get(key, trouble_cells.get(key)) as Button
 	var words: String = card_words(key)
@@ -656,7 +531,6 @@ func open_card(key: String) -> void:
 	if cell.visible:
 		at = Rect2(global_position + row_rect(cell).position, row_rect(cell).size) if _targets.has(cell) else cell.get_global_rect()
 	card.size = wanted
-	# ADR 0191: left of its row, level with it, so that it covers no other row of the column.
 	card.global_position = Vector2(maxf(at.position.x - wanted.x - 6.0, 0.0), maxf(at.get_center().y - wanted.y * 0.5, 0.0))
 	card.visible = true
 	_card_opened = Engine.get_process_frames()
@@ -665,7 +539,6 @@ func close_card() -> void:
 	card_of = ""
 	card.visible = false
 
-## The card stays until a click elsewhere: any press after the frame it opened in closes it (the press goes on).
 func _input(event: InputEvent) -> void:
 	var press_of := event as InputEventMouseButton
 	if card.visible and press_of != null and press_of.pressed and Engine.get_process_frames() > _card_opened:
@@ -673,14 +546,12 @@ func _input(event: InputEvent) -> void:
 		if cell == null or not cell.get_global_rect().has_point(press_of.position):
 			close_card()
 
-## The words of the troubles on the line, left to right.
 func trouble_words() -> PackedStringArray:
 	var words: PackedStringArray = []
 	for trouble: Dictionary in troubles:
 		words.append(str(trouble["word"]))
 	return words
 
-## The words of the good spells this strip tracks, in the table's order: what the row under the portrait draws (ADR 0191).
 func good_words() -> PackedStringArray:
 	var names: Array = places.keys()
 	names.sort_custom(func(a: String, b: String) -> bool:
@@ -690,18 +561,13 @@ func good_words() -> PackedStringArray:
 		words.append(word_of(effect))
 	return words
 
-## Where a row of the column stands once its move is over (the rows slide, ADR 0191); an empty rect for none.
 func row_rect(control: Control) -> Rect2:
 	return _targets.get(control, Rect2())
 
-## A trouble's colour now: bright as it comes up, settling to the switches' warm.
 func trouble_colour(key: String) -> Color:
 	return BUBBLE.lerp(ModeLetters.colour(self, "partial"), clampf((now() - float(began.get(key, -INF))) / BUBBLE_SECONDS, 0.0, 1.0))
 
-# -- The line -------------------------------------------------------------------------------------------------
 
-## A cell of the line: its word at the small size, as tall as the line, as wide as the word. One that takes no
-## click lets the pointer through.
 func make_cell(node: String, word: String, clickable: bool) -> Button:
 	var button := Button.new()
 	HudStyle.status_cell(button, word)
@@ -729,19 +595,16 @@ func refresh() -> void:
 	var at: float = now()
 	var show: bool = playing() and not held_back
 	take_list(at)
-	# The good spells' cells, each made once and kept while its place is.
 	var names: Array = places.keys()
 	names.sort_custom(func(a: String, b: String) -> bool:
 		return order_of(a) < order_of(b) if order_of(a) != order_of(b) else a < b)
 	for effect: String in names:
 		if not cells.has(effect):
 			var cell: Button = make_cell(effect.capitalize().replace(" ", ""), "", true)
-			# FEAT.412: a click opens the card; a double click casts (the card says so).
 			cell.pressed.connect(func() -> void: open_card(effect))
 			cell.gui_input.connect(func(event: InputEvent) -> void: on_cell_input(effect, event))
 			var made := Mark.new()
 			cell.add_child(made)
-			# ADR 0191: never drawn here (the row under the portrait draws the good spells).
 			cell.visible = false
 			cells[effect] = cell
 			marks[effect] = made
@@ -751,10 +614,8 @@ func refresh() -> void:
 		dress(marks[effect], effect, "", state in ["faded", "off"], state == "faded", waiting(effect), false, 0)
 		time(marks[effect], effect if state in ["on", "bright"] else "")
 		KeyHints.set_hint(button, hint_of(effect))
-		# Round 4: the effect's tooltip, what it does (the user asked for it; game information, ADR 0226 as amended).
 		HudStyle.game_info(button, affects.tooltip_of(effect) if affects != null else effect.capitalize())
 		button.modulate = ModeLetters.waiting_fade(waiting(effect))
-	# The troubles: what comes up while the strip shows comes in bright.
 	troubles = column_of(find_troubles(), at)
 	var present: Dictionary = {}
 	for trouble: Dictionary in troubles:
@@ -766,7 +627,6 @@ func refresh() -> void:
 			var made := Mark.new()
 			made.mirrored = true
 			made_cell.add_child(made)
-			# Hidden until arrange() gives it its row, so that a new row appears in place rather than sliding in.
 			made_cell.visible = false
 			trouble_cells[key] = made_cell
 			trouble_marks[key] = made
@@ -782,11 +642,8 @@ func refresh() -> void:
 	_was_shown = show
 	if visible != show:
 		visible = show
-	arrange(names)
+	arrange()
 
-## The troubles the column holds, oldest first (ADR 0191): a new one comes in at the foot and those already there move
-## up. Those there when the column first showed stand in RANK order before any that came later. A class the place
-## table puts in the row under the portrait (state `frame`) stays out.
 func column_of(found: Array[Dictionary], at: float) -> Array[Dictionary]:
 	var kept: Array[Dictionary] = []
 	var rank: Dictionary = {}
@@ -809,10 +666,7 @@ func column_of(found: Array[Dictionary], at: float) -> Array[Dictionary]:
 		return rank_a < rank_b)
 	return kept
 
-## Gives every trouble its row in the column (ADR 0191), the newest at the foot, right-aligned; where they are more
-## than max_rows the oldest fold into a "+N" at the top. The good spells are not drawn here: the row under the
-## portrait shows them (CharacterEffects reads their state from this strip).
-func arrange(_names: Array = []) -> void:
+func arrange(resizing: bool = false) -> void:
 	var signature: String = "%s|%s|%s|%s|%s" % [size, troubles.map(func(trouble: Dictionary) -> String: return str(trouble["key"])),
 		troubles.map(shown_word), max_rows, affects != null and affects.known]
 	if signature == _arranged:
@@ -821,8 +675,6 @@ func arrange(_names: Array = []) -> void:
 	for cell: Button in cells.values():
 		cell.visible = false
 	unknown.visible = false
-	# The resting colours again, so that they follow a palette switch (arrange() runs on every theme change); paint()
-	# writes only where a colour differs.
 	paint(unknown, ModeLetters.colour(self, ""))
 	for each: Label in _dots:
 		each.visible = false
@@ -839,7 +691,6 @@ func arrange(_names: Array = []) -> void:
 	folded_troubles.clear()
 	for index: int in range(count - fit):
 		folded_troubles.append(str(troubles[index]["word"]))
-	# A word wider than the column gives way: every trouble then stands as its icon alone.
 	terse = false
 	for trouble: Dictionary in troubles:
 		if Mark.width_for(trouble_cells[trouble["key"]], shown_word(trouble)) > size.x:
@@ -851,7 +702,7 @@ func arrange(_names: Array = []) -> void:
 		var mark: Mark = trouble_marks[trouble["key"]]
 		mark.word = "" if terse else shown_word(trouble)
 		mark.queue_redraw()
-		place_row(cell, row, Mark.width_for(cell, mark.word))
+		place_row(cell, row, Mark.width_for(cell, mark.word), resizing)
 		row += 1
 	for index: int in range(count - fit):
 		(trouble_cells[troubles[index]["key"]] as Button).visible = false
@@ -860,7 +711,7 @@ func arrange(_names: Array = []) -> void:
 		more.text = "+%d" % folded_troubles.size()
 		KeyHints.set_hint(more, ", ".join(folded_troubles))
 		paint(more, trouble_colour(str(troubles[0]["key"])))
-		place_row(more, row, HudStyle.status_width(more, PackedStringArray([more.text])))
+		place_row(more, row, HudStyle.status_width(more, PackedStringArray([more.text])), resizing)
 		row += 1
 	else:
 		paint(more, ModeLetters.colour(self, "off"))
@@ -868,20 +719,17 @@ func arrange(_names: Array = []) -> void:
 		rows_used = row
 		minimum_size_changed.emit()
 
-## The column's height now: its rows and the gaps between them (0 with no trouble).
 func column_height() -> float:
 	return rows_used * HudStyle.HIT + maxi(rows_used - 1, 0) * ROW_GAP
 
-## Puts a control on row `row` from the column's foot, right-aligned. A row that was showing moves to its new place
-## over SLIDE_SECONDS (the column moves up as a trouble comes in); a new one appears in place.
-func place_row(control: Control, row: int, width: float) -> void:
+func place_row(control: Control, row: int, width: float, resizing: bool) -> void:
 	var target := Vector2(size.x - width, size.y - HudStyle.HIT - row * (HudStyle.HIT + ROW_GAP))
 	control.size = Vector2(width, HudStyle.HIT)
 	_targets[control] = Rect2(target, control.size)
 	var slide: Tween = _slides.get(control)
 	if slide != null and slide.is_valid():
 		slide.kill()
-	if not control.visible or not is_inside_tree() or is_equal_approx(control.position.y, target.y):
+	if resizing or not control.visible or not is_inside_tree() or is_equal_approx(control.position.y, target.y):
 		control.position = target
 	else:
 		control.position.x = target.x
@@ -890,7 +738,6 @@ func place_row(control: Control, row: int, width: float) -> void:
 		_slides[control] = made
 	control.visible = true
 
-## The "·" between two cells, made on first need.
 func dot(index: int) -> Label:
 	while _dots.size() <= index:
 		var made: Label = HudStyle.status_dot()

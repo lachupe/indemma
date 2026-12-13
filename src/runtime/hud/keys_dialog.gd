@@ -1,122 +1,84 @@
 class_name KeysDialog
 extends PanelContainer
 
-# Settings › Keys and aliases (TODO 9.7; FEAT.367 lays it out on the one bindings list of the client language,
-# docs/tasks/client-language/spec.md): one window over the rules files, a tab for each kind of rule (Bindings, Aliases,
-# Variables, Actions, Gags, Buttons), each a table of what is in effect with where it comes from, and an editor for one
-# entry at a time. Also the Locked fallback's window (CONTEXT.md): the menu's entry and Ctrl+Shift+Esc always open it.
-#
-# Bindings: grouped by context (play, typing, in a window, everywhere), each row the input ("F5", "Left on mob"), the
-# command it runs and its source, the layer it comes from (shipped, include:NAME, Core, Character). The
-# list is the engine's (CommandEngine.effective_bindings()), the store the resolver lays (one list, one store). A row is
-# edited in the fields under the table and saved, unbound (an empty binding over what is under it), its key caught
-# with Press…, or reset to shipped (the Core's and the Character's own entry for it taken away). Under the table the
-# fixed inputs and the mouse's help (KeysFoot), read only; the old "Mouse and more" tab (FIX.469) is that foot now.
-# Under the Bindings list, what a profile's binding took from a layer under it (InputBindings.taken()).
-#
-# An entry is saved into the Core profile or the Character profile (when a character is played): as the Client
-# command it is (#bind, #alias, #var, #action, #gag, #button), through the engine, so that typing it and editing it
-# here are one thing. Press… takes the next key or mouse press, whatever it is, as the input (FIX.658: never dropped
-# without a word; a taken key names its owner and Save turns into "Move it here"). Ctrl+Shift+Esc is refused.
-#
-# The footer: "Reset all keys to shipped" (the Locked fallback's, in danger, at the left) and the rules files: their
-# folder, Import, Export, Reload (FEAT.386, the user 2026-11-28: the Rules group lives here, not in Data and logs).
-
-## The HUD's table (the shop's, the skills'): columns, titles, small type.
 const _TradeWindow = preload("res://src/runtime/hud/trade_window.gd")
 
-## What the footer asks of the game: "folder" (the rules files' folder), "import", "export", "reload", "reset".
 signal asked(what: String)
 
-## The tabs, in order, and their words.
-const TABS: Array[String] = ["bindings", "aliases", "vars", "actions", "gags", "buttons"]
-const TAB_WORDS: Array[String] = ["Bindings", "Aliases", "Variables", "Actions", "Gags", "Buttons"]
-## The table's column titles on each tab.
+const TABS: Array[String] = ["bindings", "aliases", "actions", "gags", "vars", "slots"]
+const TAB_WORDS: Array[String] = ["Bindings", "Aliases", "Actions", "Log, Gags & Marks", "Variables", "Slots & Quick"]
+const KIND_WORDS: Dictionary[String, String] = {"bindings": "binding", "aliases": "alias", "actions": "action", "gags": "gag",
+	"vars": "variable"}
 const COLUMNS: Dictionary[String, Array] = {
-	"bindings": ["Input", "Command", "Source"], "aliases": ["Alias", "Commands", "Source"],
-	"vars": ["Variable", "Value", "Source"], "actions": ["Pattern", "Commands", "Source"],
-	"gags": ["Pattern", "Kept out this session", "Source"], "buttons": ["Button", "Command", "Source"],
+	"bindings": ["Input", "Command", "Layer", ""], "aliases": ["Alias", "Summary", "Layer", ""],
+	"vars": ["Variable", "Value", "Layer", ""], "actions": ["Pattern", "Summary", "Layer", "On"],
+	"gags": ["Pattern", "Kept out this session", "Layer", "On"],
 }
-## How the table's width is shared on each tab: [first, second, source].
-const RATIOS: Dictionary[String, Array] = {"bindings": [2, 4, 1], "aliases": [2, 5, 1], "vars": [2, 4, 1], "actions": [4, 3, 1],
-	"gags": [5, 2, 1], "buttons": [2, 4, 1]}
-## The bindings' contexts in the order they are listed, with their heads.
+const RATIOS: Dictionary[String, Array] = {"bindings": [2, 4, 1, 0], "aliases": [2, 5, 1, 0], "vars": [2, 4, 1, 0],
+	"actions": [4, 3, 1, 1], "gags": [5, 2, 1, 1]}
+const ON_COLUMN: int = 3
 const CONTEXT_HEADS: Dictionary[String, String] = {
 	InputBindings.PLAY: "Play", InputBindings.TEXT: "While typing in a field", InputBindings.DIALOG: "In a window",
 	InputBindings.GLOBAL: "Everywhere (before text fields)",
 }
-## The head the play context's combos stand under (W+E), apart from the single keys.
 const COMBOS: String = "combos"
-## The New action's words on each tab.
-const NEW_WORDS: Dictionary[String, String] = {"bindings": "New binding", "aliases": "New alias", "vars": "New variable",
-	"actions": "New action", "gags": "New gag", "buttons": "New button"}
-## What the note says after New, on each tab.
 const NEW_NOTES: Dictionary[String, String] = {
-	"bindings": "New binding: type a key or click Press…, then the command; Save keeps it.",
-	"aliases": "New alias: its name, then the commands ($0, $1 … for what follows it); Save keeps it.",
+	"bindings": "New binding: type a key or click Press…, then the commands, one step a line; Save keeps it.",
+	"aliases": "New alias: its name, then the commands, one step a line ($0, $1 … for what follows it); Save keeps it.",
 	"vars": "New variable: its name, then its value; Save keeps it.",
 	"actions": "New action: [>label] the pattern ($1 one word, &1 any text, ^ the line's start), then the commands; Save keeps it.",
 	"gags": "New gag: [>label] the pattern; lines that match stay out of the Log (the Transcript keeps them).",
-	"buttons": "New button: a short label, the command, an icon if you like; Save puts it on the row.",
 }
-## The first field's hint on each tab.
 const INPUT_HINTS: Dictionary[String, String] = {"bindings": "Key or click (or Press…)", "aliases": "Alias name",
-	"vars": "Variable name", "actions": "[>label] pattern", "gags": "[>label] pattern", "buttons": "Button label"}
+	"vars": "Variable name", "actions": "[>label] pattern", "gags": "[>label] pattern"}
+const LAYER_FILTERS: Array[String] = ["all", "char", "core"]
+const SIDE_BY_SIDE: float = 720.0
+const COMMAND_LINES: int = 6
 
 var engine: CommandEngine = null
 var bindings: InputBindings = null
-## The entry picked from the list, as it was: [input, context, command]; a binding whose key is changed in the field
-## and whose command is kept moves: the old key is unbound (8.11: the slots' keys are rebound here).
 var picked: Array = []
-## The rows of the tab as shown, in order (entries()); the table's items carry their index.
 var shown: Array[Array] = []
 
-var title := HudStyle.text("Keys and aliases", HudStyle.WINDOW_SIZE, &"title")
+var title := HudStyle.text("Client Settings", HudStyle.WINDOW_SIZE, &"title")
 var tabs := TabBar.new()
+var layer_buttons: Dictionary[String, Button] = {}
+var layer_filter: String = "all"
 var filter := LineEdit.new()
-var list: Tree = _TradeWindow.table(3)
+var list: Tree = _TradeWindow.table(4)
+var count_label := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
+var body := BoxContainer.new()
+var master := VBoxContainer.new()
+var detail := VBoxContainer.new()
+var detail_title := HudStyle.text("", HudStyle.BODY_SIZE, &"title")
 var input_field := LineEdit.new()
 var press_button := Button.new()
 var context_picker := OptionButton.new()
-var command_field := LineEdit.new()
+var command_head := HudStyle.text("Commands: one step a line", HudStyle.TINY_SIZE, &"text_dim")
+var command_field := CodeEdit.new()
+var syntax_label := HudStyle.text("", HudStyle.TINY_SIZE, &"good")
 var layer_picker := OptionButton.new()
 var new_button := Button.new()
-## A button's icon (Buttons tab only): "No icon", then AliasButtons.ICONS in order.
-var icon_picker := OptionButton.new()
 var save_button := Button.new()
 var remove_button := Button.new()
-## Bindings: the picked row back to what the shipped files say. Actions and gags: a labelled one on or off.
 var reset_button := Button.new()
 var switch_button := Button.new()
 var note := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
 var close_button := Button.new()
-## Under the Bindings list: the profile layers that bind over the defaults; "" hides it.
 var layers_note := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
-## The fixed inputs and the mouse's help, under the Bindings table.
 var foot := KeysFoot.new()
+var slots_page := SlotsPage.new()
 var tab: String = "bindings"
-## Set by embed(): Close (and Escape) closes the Settings window it stands in rather than itself.
 var on_close: Callable
 var _head: HBoxContainer
-## Waiting for a press to take as the input.
 var capturing: bool = false
-## The editor's row of fields, and the row its pickers move to with less room than HudStyle.NARROW_WIDTH (FIX.739):
-## [context] [icon] [layer] above [input] [Press…] [command].
-var editor_line := HBoxContainer.new()
-var picker_line := HBoxContainer.new()
-var narrowed: bool = false
-## What the editor holds (FEAT.432, the dialogs review: Core versus Character and inherited or overridden state shown
-## while editing): the entry, the profile it is in or goes to, what it is over.
 var state_label := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
-## Under the input: the binding that holds the input already, in the warning colour; hidden when none does.
 var conflict_label := HudStyle.text("", HudStyle.SMALL_SIZE, &"warning")
+var problems: PackedStringArray = []
 
 func _init() -> void:
 	name = "KeysDialog"
 	visible = false
-	# A Workspace window (guide 8.2) that folds its editor's pickers onto a row of their own where narrow (fit_room()),
-	# so beside the room panel it may narrow below the class's least; its height by its content; the rules list shows
-	# six rows at least (guide 8.3) and takes what the window has beyond.
 	WindowPlace.fit(self, &"workspace", true)
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
 	var column := VBoxContainer.new()
@@ -125,114 +87,173 @@ func _init() -> void:
 	close_button.name = "Close"
 	_head = HudStyle.window_head(title, close, [], close_button)
 	column.add_child(_head)
+	column.add_child(top_line())
+	body.name = "MasterDetail"
+	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	body.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
+	column.add_child(body)
+	body.add_child(master_column())
+	body.add_child(detail_column())
+	slots_page.visible = false
+	slots_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(slots_page)
+	column.add_child(foot)
+	column.add_child(footer())
+	resized.connect(func() -> void: fit_width(size.x))
+
+func top_line() -> HBoxContainer:
+	var line := HBoxContainer.new()
+	line.name = "SubTabs"
+	line.add_theme_constant_override("separation", HudStyle.GAP)
 	for words: String in TAB_WORDS:
 		tabs.add_tab(words)
 	tabs.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	tabs.focus_mode = Control.FOCUS_NONE
+	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	tabs.clip_tabs = true
 	tabs.tab_changed.connect(func(index: int) -> void:
 		tab = TABS[index]
 		end_capture()
 		picked = []
-		refresh())
-	column.add_child(tabs)
-	filter.placeholder_text = "Search"
+		refresh()
+		new_entry())
+	line.add_child(tabs)
+	return line
+
+func master_column() -> VBoxContainer:
+	master.name = "Master"
+	master.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	master.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	master.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	var search := HBoxContainer.new()
+	search.add_theme_constant_override("separation", HudStyle.GAP)
+	master.add_child(search)
+	filter.placeholder_text = "Filter by name or command"
+	filter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	filter.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	filter.text_changed.connect(func(_t: String) -> void: refresh())
-	column.add_child(filter)
+	search.add_child(filter)
+	var group := ButtonGroup.new()
+	for which: String in LAYER_FILTERS:
+		var button: Button = HudStyle.window_button(null, which.capitalize(), &"", func() -> void: set_layer_filter(which))
+		button.name = "Layer" + which.capitalize()
+		button.toggle_mode = true
+		button.button_group = group
+		button.button_pressed = which == layer_filter
+		search.add_child(button)
+		layer_buttons[which] = button
+	HudStyle.window_button(new_button, "+ New", &"primary", new_entry)
+	new_button.name = "New"
+	search.add_child(new_button)
 	list.name = "Rules"
 	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	list.custom_minimum_size.y = HudStyle.LIST_ROW * WindowPlace.LEAST_ROWS
-	for at: int in range(3):
+	for at: int in range(ON_COLUMN):
 		list.set_column_clip_content(at, true)
 	list.item_selected.connect(func() -> void:
 		var item: TreeItem = list.get_selected()
 		if item != null and item.get_metadata(0) != null:
 			pick(int(item.get_metadata(0))))
-	column.add_child(list)
+	list.item_edited.connect(on_item_edited)
+	master.add_child(list)
+	count_label.name = "Count"
+	master.add_child(count_label)
 	layers_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	column.add_child(layers_note)
-	column.add_child(editor_rows())
-	column.add_child(foot)
-	column.add_child(footer())
+	master.add_child(layers_note)
+	return master
 
-## The fields and the actions under the table: [context] [input] [Press…] [command] [icon] [layer], then New, Save,
-## Unbind or Remove, Reset to shipped or Switch off, and the note.
-func editor_rows() -> VBoxContainer:
-	var rows := VBoxContainer.new()
-	rows.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+func detail_column() -> VBoxContainer:
+	detail.name = "Detail"
+	detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	detail.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	var head := HBoxContainer.new()
+	head.add_theme_constant_override("separation", HudStyle.GAP)
+	detail.add_child(head)
+	detail_title.name = "DetailTitle"
+	detail_title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail_title.clip_text = true
+	head.add_child(detail_title)
+	head.add_child(HudStyle.text("Save in:", HudStyle.SMALL_SIZE, &"text_dim"))
+	layer_picker.add_item("Core")
+	layer_picker.add_item("Character")
+	layer_picker.item_selected.connect(func(_i: int) -> void:
+		show_state()
+		check_syntax())
+	head.add_child(layer_picker)
 	state_label.name = "EditorState"
 	state_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	rows.add_child(state_label)
-	picker_line.add_theme_constant_override("separation", HudStyle.GAP)
-	picker_line.visible = false
-	rows.add_child(picker_line)
-	var row := editor_line
-	row.add_theme_constant_override("separation", HudStyle.GAP)
-	rows.add_child(row)
+	detail.add_child(state_label)
+	var names := HBoxContainer.new()
+	names.add_theme_constant_override("separation", HudStyle.GAP)
+	detail.add_child(names)
 	for context: String in InputBindings.CONTEXTS:
 		context_picker.add_item(context)
 	context_picker.select(InputBindings.CONTEXTS.find(InputBindings.PLAY))
-	row.add_child(context_picker)
-	input_field.custom_minimum_size.x = 170.0
-	row.add_child(input_field)
+	names.add_child(context_picker)
+	input_field.name = "Name"
+	input_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	input_field.add_theme_font_override(&"font", HudStyle.monospace())
+	names.add_child(input_field)
 	press_button.text = "Press…"
 	press_button.pressed.connect(start_capture)
-	row.add_child(press_button)
-	command_field.placeholder_text = "Command (empty: unbound)"
-	command_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	command_field.text_submitted.connect(func(_t: String) -> void: save_entry())
-	row.add_child(command_field)
-	icon_picker.add_item("No icon")
-	for entry: Array in AliasButtons.ICONS:
-		var picture: Texture2D = AliasButtons.icon_texture(str(entry[0]))
-		if picture != null:
-			icon_picker.add_icon_item(picture, str(entry[1]))
-		else:
-			icon_picker.add_item(str(entry[1]))
-	icon_picker.add_theme_constant_override("icon_max_width", 16)
-	row.add_child(icon_picker)
-	layer_picker.add_item("Core")
-	layer_picker.add_item("Character")
-	row.add_child(layer_picker)
+	names.add_child(press_button)
 	conflict_label.name = "Conflict"
 	conflict_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	conflict_label.visible = false
-	rows.add_child(conflict_label)
-	input_field.text_changed.connect(func(_t: String) -> void: show_conflict())
-	command_field.text_changed.connect(func(_t: String) -> void: show_conflict())
+	detail.add_child(conflict_label)
+	command_head.name = "CommandsHead"
+	detail.add_child(command_head)
+	command_field.name = "Commands"
+	command_field.add_theme_font_override(&"font", HudStyle.monospace())
+	command_field.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	command_field.custom_minimum_size.y = HudStyle.LIST_ROW * COMMAND_LINES
+	command_field.gutters_draw_line_numbers = true
+	command_field.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	detail.add_child(command_field)
+	syntax_label.name = "Syntax"
+	syntax_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	detail.add_child(syntax_label)
+	input_field.text_changed.connect(func(_t: String) -> void:
+		show_conflict()
+		check_syntax())
+	command_field.text_changed.connect(func() -> void:
+		show_conflict()
+		check_syntax())
 	context_picker.item_selected.connect(func(_i: int) -> void: show_conflict())
-	layer_picker.item_selected.connect(func(_i: int) -> void: show_state())
 	var edit := HBoxContainer.new()
 	edit.add_theme_constant_override("separation", HudStyle.GAP)
-	rows.add_child(edit)
-	for pair: Array in [[new_button, "New binding", new_entry], [save_button, "Save", save_entry], [remove_button, "Unbind", remove_entry],
-			[reset_button, "Reset to shipped", reset_entry], [switch_button, "Switch off", switch_entry]]:
-		# Save is the editor's agreeable choice: the default mark (ADR 0227, amended by the user 2026-12-03).
-		HudStyle.window_button(pair[0], pair[1], &"primary" if pair[0] == save_button else &"", pair[2])
-		edit.add_child(pair[0])
+	detail.add_child(edit)
+	HudStyle.window_button(remove_button, "Delete", &"danger", remove_entry)
+	edit.add_child(remove_button)
+	HudStyle.window_button(reset_button, "Reset to shipped", &"", reset_entry)
+	edit.add_child(reset_button)
+	HudStyle.window_button(switch_button, "Switch off", &"", switch_entry)
+	edit.add_child(switch_button)
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	edit.add_child(gap)
+	HudStyle.window_button(save_button, "Save", &"primary", save_entry)
+	edit.add_child(save_button)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	note.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	note.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	edit.add_child(note)
-	for control: Control in [press_button, context_picker, icon_picker, layer_picker]:
+	detail.add_child(note)
+	for control: Control in [press_button, context_picker, layer_picker]:
 		control.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 		HudStyle.keep_keys_away(control)
 	for control: Control in [input_field, command_field]:
 		control.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
-	return rows
+	return detail
 
-## [Reset all keys to shipped] apart at the left in danger; the rules files' actions right-aligned as plain
-## secondaries after their name; Close is the head's "×" (FEAT.239).
 func footer() -> HBoxContainer:
 	var files: Array[Button] = []
 	var reset: Array[Button] = []
-	for entry: Array in [["Open the folder", "folder"], ["Import", "import"], ["Export", "export"], ["Reload", "reload"],
+	for entry: Array in [["Export", "export"], ["Reload", "reload"],
 			["Reset all keys to shipped", "reset"]]:
 		var what: String = entry[1]
 		var button: Button = HudStyle.window_button(null, entry[0], &"danger" if what == "reset" else &"", func() -> void:
 			asked.emit(what)
 			refresh())
-		button.name = "Rules" + what.capitalize()
+		button.name = "Rules" + what.to_pascal_case()
 		(reset if what == "reset" else files).append(button)
 	var made: HBoxContainer = HudStyle.window_foot(files, reset)
 	var words: Label = HudStyle.text("Rules files:", HudStyle.SMALL_SIZE, &"text_dim")
@@ -240,30 +261,26 @@ func footer() -> HBoxContainer:
 	made.move_child(words, made.get_node("Gap").get_index() + 1)
 	return made
 
-## Fits the window's editor to the room beside the room panel (FIX.739, WindowPlace.place(), which gives the width by
-## the Workspace class): with less room than HudStyle.NARROW_WIDTH the editor's pickers on a row of their own above the
-## input and the command, the input field narrower. Not as the Settings window's tab. (It was 760 of its own: beside the
-## minimap at 1280x800 the row fits, but the folded window grew past the room; 2026-12-03.)
 func fit_room(room: Vector2) -> void:
-	if on_close.is_valid():
-		return
-	var narrow_now: bool = room.x < HudStyle.NARROW_WIDTH
-	if narrow_now == narrowed:
-		return
-	narrowed = narrow_now
-	for picker: Control in [context_picker, icon_picker, layer_picker]:
-		picker.get_parent().remove_child(picker)
-		(picker_line if narrowed else editor_line).add_child(picker)
-	if not narrowed:
-		editor_line.move_child(context_picker, 0)
-	picker_line.visible = narrowed
-	input_field.custom_minimum_size.x = 120.0 if narrowed else 170.0
+	fit_width(room.x)
+
+func fit_width(width: float) -> void:
+	var stacked: bool = width < SIDE_BY_SIDE
+	if body.vertical != stacked:
+		body.vertical = stacked
 
 func open() -> void:
 	capturing = false
-	layer_picker.set_item_disabled(1, engine == null or engine.character.character.is_empty())
-	layer_picker.set_item_text(1, "Character" if engine == null or engine.character.character.is_empty() else engine.character.character)
+	var played: bool = engine != null and not engine.character.character.is_empty()
+	layer_picker.set_item_disabled(1, not played)
+	layer_picker.set_item_text(1, engine.character.character if played else "Character")
+	layer_buttons["char"].text = engine.character.character if played else "Char"
+	layer_buttons["char"].disabled = not played
+	if not played and layer_filter == "char":
+		set_layer_filter("all")
 	refresh()
+	if picked_row().is_empty():
+		new_entry()
 	visible = true
 
 func close() -> void:
@@ -273,23 +290,46 @@ func close() -> void:
 		return
 	visible = false
 
-## Stands as the Settings window's Keys and aliases tab (SettingsWindow.add_page(), as GraphicsDialog does): no frame or
-## head of its own; `closing` closes the window.
 func embed(closing: Callable) -> void:
 	on_close = closing
 	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	_head.visible = false
-	# The tab's width and height, not the window's: no sideways scroll in the Settings window.
 	custom_minimum_size.x = 0.0
 	remove_meta(WindowPlace.SIZE_CLASS)
 
-## Every entry of the tab as shown, filtered by the search: [input, context, command, source, extra]; extra is a
-## button's icon or an action's dictionary. Bindings come by context (CONTEXT_HEADS' order), then by input.
+func show_tab(which: String) -> void:
+	if which in TABS:
+		tabs.current_tab = TABS.find(which)
+
+func show_slot(number: int) -> void:
+	show_tab("slots")
+	slots_page.refresh()
+	slots_page.pick(number)
+
+func set_layer_filter(which: String) -> void:
+	layer_filter = which
+	for key: String in layer_buttons:
+		layer_buttons[key].set_pressed_no_signal(key == which)
+	refresh()
+
+static func in_layer(origin: String, which: String) -> bool:
+	match which:
+		"char":
+			return origin.begins_with("character")
+		"core":
+			return origin == "core"
+	return true
+
 func entries() -> Array[Array]:
+	return rows_of(tab, filter.text, layer_filter)
+
+func rows_of(which: String, search: String, layer: String) -> Array[Array]:
 	var rows: Array[Array] = []
 	if engine == null:
 		return rows
-	match tab:
+	match which:
+		"slots":
+			return rows
 		"aliases":
 			var all: Dictionary = engine.effective_aliases()
 			for alias: String in all:
@@ -297,66 +337,100 @@ func entries() -> Array[Array]:
 		"vars":
 			for variable: String in engine.vars:
 				var origin: String = "this session"
-				for layer: InputProfile in engine.layers():
-					if layer.vars.has(variable):
-						origin = layer.name
+				for profile: InputProfile in engine.layers():
+					if profile.vars.has(variable):
+						origin = profile.name
 				rows.append([variable, "", engine.vars[variable], origin])
 		"actions", "gags":
-			# In the order they are tried, not sorted.
 			var tried: Array[Array] = []
 			for action: Dictionary in engine.effective_actions():
-				if bool(action["gag"]) == (tab == "gags"):
-					tried.append([written_action(action), "", str(action["commands"]) if tab == "actions" else hits_of(action),
+				if (InputProfile.rule_of(action) == "gag") == (which == "gags") and InputProfile.rule_of(action) in ["action", "gag"]:
+					tried.append([written_action(action), "", str(action["commands"]) if which == "actions" else hits_of(action),
 						str(action["layer"]), action])
-			return filtered(tried)
-		"buttons":
-			# In the row's order, not sorted.
-			var placed: Array[Array] = []
-			for button: Array in engine.effective_buttons():
-				placed.append([button[0], "", button[1], button[2], button[3]])
-			return filtered(placed)
+			return filtered(tried, search, layer)
 		_:
 			var all: Dictionary = engine.effective_bindings()
 			for key: String in all:
 				rows.append([key.substr(key.find("|") + 1), key.get_slice("|", 0), all[key][0], all[key][1]])
-	rows = filtered(rows)
+	rows = filtered(rows, search, layer)
+	if which != "bindings":
+		rows.sort_custom(func(a: Array, b: Array) -> bool: return str(a[0]).naturalnocasecmp_to(str(b[0])) < 0)
+		return rows
 	var order: Array = CONTEXT_HEADS.keys()
 	rows.sort_custom(func(a: Array, b: Array) -> bool:
 		var by: int = order.find(str(a[1])) - order.find(str(b[1]))
 		return by < 0 if by != 0 else str(a[0]).naturalnocasecmp_to(str(b[0])) < 0)
 	return rows
 
-## An action or a gag as its first field shows it: `>label pattern`, or the pattern alone.
 static func written_action(action: Dictionary) -> String:
 	var label: String = str(action.get("label", ""))
 	return (">%s %s" % [label, action["pattern"]]) if not label.is_empty() else str(action["pattern"])
 
-## A gag's hits this session, as its row shows them.
 func hits_of(action: Dictionary) -> String:
-	var hits: int = int(engine.gag_hits.get(str(action["key"]), 0))
+	var hits: int = engine.fates.hits(str(action["key"]))
 	return "%d this session" % hits if hits > 0 else ""
 
-## The rows the search leaves.
-func filtered(rows: Array[Array]) -> Array[Array]:
-	var wanted: String = filter.text.strip_edges().to_lower()
-	if wanted.is_empty():
-		return rows
+static func filtered(rows: Array[Array], search: String, layer: String) -> Array[Array]:
+	var wanted: String = search.strip_edges().to_lower()
 	return rows.filter(func(row: Array) -> bool:
-		return wanted in " ".join(row.slice(0, 4).map(func(v: Variant) -> String: return str(v))).to_lower())
+		return in_layer(str(row[3]), layer) and (wanted.is_empty()
+			or wanted in " ".join(row.slice(0, 4).map(func(v: Variant) -> String: return str(v))).to_lower()))
 
 static func source_words(origin: String) -> String:
 	if origin == "system":
 		return "shipped"
 	if origin == "core":
-		return "Core"
+		return "core"
 	if origin.begins_with("character:"):
-		return "Character"
+		return origin.trim_prefix("character:")
 	return origin
+
+static func profile_words(origin: String) -> String:
+	if origin == "core":
+		return "the Core profile"
+	if origin.begins_with("character:"):
+		return "the Character profile (%s)" % origin.trim_prefix("character:")
+	return source_words(origin)
 
 static func own(origin: String) -> bool:
 	return origin == "core" or origin.begins_with("character:")
 
+static func summary(command: String) -> String:
+	var steps: PackedStringArray = lines_of(command)
+	if steps.size() <= 1:
+		return command
+	return "%d lines · %s" % [steps.size(), steps[0].strip_edges()]
+
+static func lines_of(command: String) -> PackedStringArray:
+	var out: PackedStringArray = []
+	for part: String in CommandEngine.split_commands(command, true):
+		if not part.strip_edges().is_empty():
+			out.append(part.strip_edges())
+	return out
+
+static func joined(text: String) -> String:
+	var steps: PackedStringArray = []
+	for line: String in text.split("\n"):
+		if not line.strip_edges().is_empty():
+			steps.append(line.strip_edges())
+	var out: String = ""
+	for at: int in range(steps.size()):
+		if at > 0:
+			out += " " if steps[at - 1].ends_with("{") or steps[at].begins_with("}") else "; "
+		out += steps[at]
+	return out
+
 func refresh() -> void:
+	var slots_tab: bool = tab == "slots"
+	body.visible = not slots_tab
+	slots_page.visible = slots_tab
+	for at: int in range(TABS.size()):
+		var count: int = rows_of(TABS[at], "", layer_filter).size()
+		tabs.set_tab_title(at, TAB_WORDS[at] + (" (%d)" % count if TABS[at] != "slots" and count > 0 else ""))
+	if slots_tab:
+		foot.visible = false
+		slots_page.refresh()
+		return
 	var binding_tab: bool = tab == "bindings"
 	var layers: PackedStringArray = []
 	if bindings != null and binding_tab:
@@ -373,32 +447,30 @@ func refresh() -> void:
 	reset_button.visible = binding_tab
 	switch_button.visible = tab in ["actions", "gags"]
 	command_field.visible = tab != "gags"
-	# With no command field (Gags) the pattern takes the row.
-	input_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL if tab == "gags" else Control.SIZE_FILL
-	command_field.placeholder_text = "Command (empty: unbound)" if binding_tab else ("Value" if tab == "vars" else "Commands")
-	icon_picker.visible = tab == "buttons"
-	remove_button.text = "Unbind" if binding_tab else "Remove"
-	new_button.text = NEW_WORDS[tab]
+	command_head.visible = tab != "gags"
+	command_head.text = "Value" if tab == "vars" else "Commands: one step a line (empty: unbound)" if binding_tab else "Commands: one step a line"
+	remove_button.text = "Unbind" if binding_tab else "Delete"
 	update_buttons()
 	show_state()
 	show_conflict()
-	if engine != null and not engine.character.character.is_empty():
-		note.text = "Character profile: %s (its entries win)." % engine.character.character
-	else:
-		note.text = "No character played: entries go to the Core profile."
+	check_syntax()
 
-## The table anew: the tab's columns, a head per context on Bindings, a row per entry.
 func fill_table() -> void:
 	list.clear()
 	var titles: Array = COLUMNS[tab]
-	for at: int in range(3):
-		list.set_column_expand_ratio(at, int(RATIOS[tab][at]))
+	for at: int in range(4):
+		list.set_column_expand(at, int(RATIOS[tab][at]) > 0)
+		list.set_column_expand_ratio(at, maxi(int(RATIOS[tab][at]), 1))
+		list.set_column_custom_minimum_width(at, 0 if int(RATIOS[tab][at]) > 0 else 40)
 		list.set_column_title(at, str(titles[at]))
 		list.set_column_title_alignment(at, HORIZONTAL_ALIGNMENT_LEFT)
 	var top: TreeItem = list.create_item()
 	shown = entries()
+	var kind_words: String = KIND_WORDS[tab]
+	count_label.text = "Showing %d effective %s%s (shipped < core < character)" % [shown.size(), kind_words,
+		"" if shown.size() == 1 else ("es" if kind_words.ends_with("s") else "s")]
 	if shown.is_empty():
-		var none: TreeItem = head_item(top, "None yet: %s adds one." % NEW_WORDS[tab] if filter.text.strip_edges().is_empty() else "Nothing matches the search.")
+		var none: TreeItem = head_item(top, "None yet: + New adds one." if filter.text.strip_edges().is_empty() and layer_filter == "all" else "Nothing matches the filter.")
 		none.set_custom_color(0, HudStyle.ink(list, &"text_dim"))
 	var heads: Dictionary[String, TreeItem] = {}
 	var turned: Dictionary[String, String] = {}
@@ -409,7 +481,6 @@ func fill_table() -> void:
 		var parent: TreeItem = top
 		if tab == "bindings":
 			var context: String = str(row[1])
-			# Combos stand under their own head, which first lists the keys they turn to on-release.
 			if context == InputBindings.PLAY and InputBindings.is_combo(InputBindings.parse(str(row[0]))):
 				context = COMBOS
 			if not heads.has(context):
@@ -421,19 +492,35 @@ func fill_table() -> void:
 		item.set_metadata(0, index)
 		item.set_text(0, str(row[0]))
 		var command: String = str(row[2])
-		var off: bool = row.size() > 4 and row[4] is Dictionary and not bool((row[4] as Dictionary).get("on", true))
-		item.set_text(1, command if not command.is_empty() or tab != "bindings" else "(unbound)")
-		item.set_text(2, source_words(str(row[3])) + (", off" if off else ""))
+		var action: Dictionary = row[4] if row.size() > 4 and row[4] is Dictionary else {}
+		var off: bool = not action.is_empty() and not bool(action.get("on", true))
+		item.set_text(1, summary(command) if not command.is_empty() or tab != "bindings" else "(unbound)")
+		item.set_text(2, source_words(str(row[3])))
 		item.set_tooltip_text(0, str(row[0]))
-		item.set_tooltip_text(1, command)
+		item.set_tooltip_text(1, "\n".join(lines_of(command)))
+		if not str(action.get("label", "")).is_empty():
+			item.set_cell_mode(ON_COLUMN, TreeItem.CELL_MODE_CHECK)
+			item.set_checked(ON_COLUMN, not off)
+			item.set_editable(ON_COLUMN, true)
+			item.set_tooltip_text(ON_COLUMN, "On or off where it stands (#action +%s / -%s)" % [action["label"], action["label"]])
 		for at: int in range(3):
 			var dim: bool = at == 2 or off or (command.is_empty() and tab == "bindings")
 			item.set_custom_color(at, HudStyle.ink(list, &"text_dim" if dim else &"text"))
 		if tab == "bindings" and str(row[1]) == InputBindings.PLAY and turned.has(str(row[0])):
 			warning_item(item, turned[str(row[0])])
 
-## The play keys a bound combo turns to on-release (InputBindings.on_release_keys(); the user, 2026-12-03: "warn in
-## case of switch to on-release"): input -> "W now runs on release: W+E uses it".
+func on_item_edited() -> void:
+	var item: TreeItem = list.get_edited()
+	if item == null or list.get_edited_column() != ON_COLUMN or item.get_metadata(0) == null:
+		return
+	switch_row.call_deferred(int(item.get_metadata(0)), item.is_checked(ON_COLUMN))
+
+func switch_row(index: int, on: bool) -> void:
+	if engine == null or index < 0 or index >= shown.size() or shown[index].size() < 5 or not shown[index][4] is Dictionary:
+		return
+	engine.run("#action %s%s" % ["+" if on else "-", shown[index][4]["label"]])
+	refresh()
+
 func on_release_warnings() -> Dictionary[String, String]:
 	var out: Dictionary[String, String] = {}
 	if bindings == null:
@@ -442,70 +529,65 @@ func on_release_warnings() -> Dictionary[String, String]:
 		out[str(entry["input"])] = "%s now runs on release: %s uses it" % [entry["input"], entry["combo"]]
 	return out
 
-## A warning line under `parent`: not selectable, in the warning colour.
 func warning_item(parent: TreeItem, words: String) -> TreeItem:
 	var line: TreeItem = list.create_item(parent)
 	line.set_text(0, words)
 	line.set_tooltip_text(0, words)
 	line.set_custom_color(0, HudStyle.ink(list, &"warning"))
-	for at: int in range(3):
+	for at: int in range(4):
 		line.set_selectable(at, false)
 	return line
 
-## A context's head row: not selectable, in the accent.
 func head_item(top: TreeItem, words: String) -> TreeItem:
 	var head: TreeItem = list.create_item(top)
 	head.set_text(0, words)
 	head.set_custom_color(0, HudStyle.ink(list, &"accent"))
-	for at: int in range(3):
+	for at: int in range(4):
 		head.set_selectable(at, false)
 	return head
 
-## What the action buttons may do for the row picked (or the fields' entry).
 func update_buttons() -> void:
 	var row: Array = picked_row()
 	var origin: String = str(row[3]) if row.size() > 3 else ""
 	var key: String = binding_key()
 	reset_button.disabled = key.is_empty() or engine == null or not (engine.core.bindings.has(key) or engine.character.bindings.has(key))
-	var label: String = str((row[4] as Dictionary).get("label", "")) if row.size() > 4 and row[4] is Dictionary else ""
-	switch_button.disabled = label.is_empty()
-	switch_button.text = "Switch on" if row.size() > 4 and row[4] is Dictionary and not bool(row[4].get("on", true)) else "Switch off"
-	remove_button.disabled = tab != "bindings" and not row.is_empty() and not own(origin) and origin != "this session"
+	var action: Dictionary = row[4] if row.size() > 4 and row[4] is Dictionary else {}
+	switch_button.disabled = str(action.get("label", "")).is_empty()
+	switch_button.text = "Switch on" if not action.is_empty() and not bool(action.get("on", true)) else "Switch off"
+	remove_button.disabled = tab != "bindings" and (row.is_empty() or (not own(origin) and origin != "this session"))
+	save_button.disabled = not problems.is_empty()
 
-## The row picked from the table, [] for none.
 func picked_row() -> Array:
 	var item: TreeItem = list.get_selected()
 	if item == null or item.get_metadata(0) == null or int(item.get_metadata(0)) >= shown.size():
 		return []
 	return shown[int(item.get_metadata(0))]
 
-## The binding key ("play|F5") of the fields, "" off the Bindings tab or with no input.
 func binding_key() -> String:
 	if tab != "bindings" or input_field.text.strip_edges().is_empty():
 		return ""
 	return InputBindings.key_of(InputBindings.CONTEXTS[context_picker.selected] + ":" + input_field.text.strip_edges())
 
-## The tab's New action: empty fields, nothing picked, the played character's profile (else the Core), the caret in
-## the first field. Save then adds the entry.
 func new_entry() -> void:
+	if tab == "slots":
+		return
 	list.deselect_all()
 	picked = []
 	end_capture()
 	save_button.text = "Save"
 	input_field.text = ""
 	command_field.text = ""
-	icon_picker.select(0)
 	context_picker.select(InputBindings.CONTEXTS.find(InputBindings.PLAY))
 	layer_picker.select(1 if not layer_picker.is_item_disabled(1) else 0)
-	var where: String = layer_picker.get_item_text(layer_picker.selected)
-	note.text = NEW_NOTES[tab] + " (%s profile)" % ("Core" if layer_picker.selected == 0 else where)
+	detail_title.text = "New %s" % KIND_WORDS[tab]
+	note.text = NEW_NOTES[tab] + " (%s)" % layer_picker.get_item_text(layer_picker.selected)
 	update_buttons()
 	show_state()
 	show_conflict()
-	if is_inside_tree():
+	check_syntax()
+	if is_inside_tree() and is_visible_in_tree():
 		input_field.grab_focus()
 
-## Row `index` of entries() into the fields (and selected in the table).
 func pick(index: int) -> void:
 	if index < 0 or index >= shown.size():
 		return
@@ -514,20 +596,20 @@ func pick(index: int) -> void:
 	input_field.text = str(row[0])
 	if tab == "bindings":
 		context_picker.select(maxi(InputBindings.CONTEXTS.find(str(row[1])), 0))
-	command_field.text = str(row[2]) if tab != "gags" else ""
+	command_field.text = "\n".join(lines_of(str(row[2]))) if tab not in ["gags", "vars"] else (str(row[2]) if tab == "vars" else "")
 	layer_picker.select(1 if str(row[3]).begins_with("character") and not layer_picker.is_item_disabled(1) else 0)
-	if tab == "buttons":
-		icon_picker.select(icon_index(str(row[4]) if row.size() > 4 else ""))
-	picked = [input_field.text, str(row[1]), command_field.text] if tab == "bindings" else []
+	picked = [input_field.text, str(row[1]), command_text()] if tab == "bindings" else []
 	save_button.text = "Save"
+	detail_title.text = "Edit %s · %s" % [KIND_WORDS[tab], row[0]]
+	note.text = ""
 	update_buttons()
 	show_state()
 	show_conflict()
+	check_syntax()
 	if not own(str(row[3])) and tab != "bindings" and str(row[3]) != "this session":
-		note.text = "From %s: Save puts your own copy in the %s profile; it cannot be removed here." % [source_words(str(row[3])),
+		note.text = "From %s: Save puts your own copy in %s; the shipped line stays as it is." % [source_words(str(row[3])),
 			layer_picker.get_item_text(layer_picker.selected)]
 
-## The table's item for row `index` selected, without picking it again.
 func select_index(index: int) -> void:
 	var item: TreeItem = list.get_root()
 	while item != null:
@@ -538,16 +620,19 @@ func select_index(index: int) -> void:
 			return
 		item = item.get_next_in_tree()
 
-## The Client command for the entry in the fields, as typed it would be.
+func command_text() -> String:
+	return joined(command_field.text) if tab != "vars" else command_field.text.strip_edges()
+
 func entry_line(removing: bool = false) -> String:
 	var layer: String = "-char " if layer_picker.selected == 1 else ""
 	var name: String = input_field.text.strip_edges()
+	var commands: String = command_text()
 	match tab:
 		"aliases":
-			return "#unalias %s%s" % [layer, name] if removing else "#alias %s%s={%s}" % [layer, name, command_field.text]
+			return "#unalias %s%s" % [layer, name] if removing else "#alias %s%s={%s}" % [layer, name, commands]
 		"vars":
 			var where: String = "-char " if layer_picker.selected == 1 else "-core "
-			return "#unvar %s%s" % [where, name] if removing else "#var %s%s={%s}" % [where, name, command_field.text]
+			return "#unvar %s%s" % [where, name] if removing else "#var %s%s={%s}" % [where, name, commands]
 		"actions", "gags":
 			var where: String = "-char " if layer_picker.selected == 1 else "-core "
 			if removing:
@@ -556,63 +641,106 @@ func entry_line(removing: bool = false) -> String:
 				return "#un%s %s%s" % ["gag" if tab == "gags" else "action", where, word]
 			if tab == "gags":
 				return "#gag %s%s" % [layer, name]
-			return "#action %s%s={%s}" % [layer, name.replace("\\=", "=").replace("=", "\\="), command_field.text]
-		"buttons":
-			return "#unbutton %s%s" % [layer, name] if removing else "#button %s-icon %s %s={%s}" % [layer, picked_icon(), name, command_field.text]
+			return "#action %s%s={%s}" % [layer, name.replace("\\=", "=").replace("=", "\\="), commands]
 	var context: String = InputBindings.CONTEXTS[context_picker.selected]
 	var input: String = name if context == InputBindings.PLAY else context + ":" + name
-	return "#unbind %s%s" % [layer, input] if removing else "#bind %s%s={%s}" % [layer, input, command_field.text]
+	return "#unbind %s%s" % [layer, input] if removing else "#bind %s%s={%s}" % [layer, input, commands]
 
-## The icon picked for a button, as buttons.txt names it ("none" for No icon).
-func picked_icon() -> String:
-	return InputProfile.NO_ICON if icon_picker.selected <= 0 else str(AliasButtons.ICONS[icon_picker.selected - 1][0])
+func check_syntax() -> void:
+	problems = syntax_problems()
+	if tab == "slots":
+		return
+	if problems.is_empty():
+		var where: String = "core.txt" if layer_picker.selected == 0 else "characters/%s.txt" % InputProfile.slug(layer_picker.get_item_text(1))
+		syntax_label.text = "Syntax OK · saves to %s" % where
+		HudStyle.tint(syntax_label, &"good")
+	else:
+		syntax_label.text = " · ".join(problems)
+		HudStyle.tint(syntax_label, &"warning")
+	save_button.disabled = not problems.is_empty()
 
-## The picker's index for an icon's name (0, No icon, for none or an unknown one).
-func icon_index(icon: String) -> int:
-	for at: int in range(AliasButtons.ICONS.size()):
-		if str(AliasButtons.ICONS[at][0]) == icon:
-			return at + 1
-	return 0
+func syntax_problems() -> PackedStringArray:
+	var found: PackedStringArray = []
+	var name: String = input_field.text.strip_edges()
+	if tab in ["aliases", "vars"] and not name.is_empty() and not CommandEngine.valid_name(name):
+		found.append("%s is no name (letters, digits, _ . -)" % name)
+	if tab in ["actions", "gags"] and not name.is_empty() and InputProfile.label_of(name)[0].has("label") \
+			and not str(InputProfile.label_of(name)[0]["label"]).is_empty() and not InputProfile.valid_label(str(InputProfile.label_of(name)[0]["label"])):
+		found.append("the label is too long or holds = ; or braces")
+	if tab in ["gags", "vars"]:
+		return found
+	var depth: int = 0
+	var lines: PackedStringArray = command_field.text.split("\n")
+	for at: int in range(lines.size()):
+		var line: String = lines[at].strip_edges()
+		var escaped: bool = false
+		for c: String in line:
+			if escaped:
+				escaped = false
+			elif c == "\\":
+				escaped = true
+			elif c == "{":
+				depth += 1
+			elif c == "}":
+				depth -= 1
+				if depth < 0:
+					found.append("line %d: a } with no { before it" % (at + 1))
+					depth = 0
+		for part: String in CommandEngine.split_commands(line, true):
+			var step: String = part.strip_edges()
+			if not step.begins_with("#") or engine == null:
+				continue
+			var client: Array[String] = CommandEngine.split_client(step)
+			if client.is_empty():
+				found.append("line %d: # needs a command's name" % (at + 1))
+			elif not (CommandEngine.BUILT_INS.has(client[0]) or engine.handlers.has(client[0]) or engine.help.has(client[0])):
+				found.append("line %d: #%s is no client command (#help lists them)" % [at + 1, client[0]])
+	if depth > 0:
+		found.append("%d { not closed" % depth)
+	return found
 
 func save_entry() -> void:
 	if engine == null or input_field.text.strip_edges().is_empty():
 		return
+	check_syntax()
+	if not problems.is_empty():
+		note.text = "Not saved: " + " · ".join(problems)
+		return
 	var moving: String = moved_from()
-	# Taken from a Character binding while saving to the Core: the Character's would still win; it goes (FIX.658).
 	if tab == "bindings" and layer_picker.selected == 0 and not owner_of(input_field.text.strip_edges()).is_empty():
 		var key: String = binding_key()
 		if engine.character.bindings.has(key) and not str(engine.character.bindings[key]).is_empty():
 			engine.run("#unbind -char %s" % InputBindings.shown_key(key))
 	save_button.text = "Save"
+	var saved_name: String = input_field.text.strip_edges()
 	engine.run(entry_line())
-	# A binding's key changed in the field, its command kept: the key moves (the slots, 8.11).
 	if not moving.is_empty() and not engine.stopped():
 		var layer: String = "-char " if layer_picker.selected == 1 else ""
 		engine.run("#unbind %s%s" % [layer, moving])
 	picked = []
 	refresh()
+	for index: int in range(shown.size()):
+		if str(shown[index][0]) == saved_name and (tab != "bindings" or str(shown[index][1]) == InputBindings.CONTEXTS[context_picker.selected]):
+			pick(index)
+			break
 
-## The input a save moves away from, as #unbind takes it: the picked binding's key was changed in the field and its
-## command was not; "" otherwise.
 func moved_from() -> String:
 	if tab != "bindings" or picked.size() < 3 or str(picked[0]).is_empty():
 		return ""
 	var context: String = InputBindings.CONTEXTS[context_picker.selected]
-	if str(picked[2]) != command_field.text or command_field.text.strip_edges().is_empty() or str(picked[1]) != context:
+	if str(picked[2]) != command_text() or command_text().strip_edges().is_empty() or str(picked[1]) != context:
 		return ""
 	if InputBindings.key_of(context + ":" + str(picked[0])) == binding_key():
 		return ""
 	return str(picked[0]) if context == InputBindings.PLAY else context + ":" + str(picked[0])
 
-## Unbind (Bindings: the input then does nothing, whatever is under it) or Remove (the entry of the profile picked).
 func remove_entry() -> void:
 	if engine == null or input_field.text.strip_edges().is_empty():
 		return
 	engine.run(entry_line(true))
 	refresh()
+	new_entry()
 
-## The binding in the fields back to what the shipped files (and include files) say: the Core's and the Character's
-## own entry for that input taken away.
 func reset_entry() -> void:
 	var key: String = binding_key()
 	if engine == null or key.is_empty():
@@ -622,7 +750,6 @@ func reset_entry() -> void:
 	refresh()
 	note.text = "%s is as shipped: %s." % [InputBindings.shown_key(key), now if not now.is_empty() else "nothing"]
 
-## A labelled action or gag on or off where it stands (#action +label / -label).
 func switch_entry() -> void:
 	var row: Array = picked_row()
 	if engine == null or row.size() < 5 or not row[4] is Dictionary or str(row[4].get("label", "")).is_empty():
@@ -636,7 +763,6 @@ func start_capture() -> void:
 	save_button.text = "Save"
 	note.text = "The next key or mouse button is taken as the input (Ctrl+Shift+Esc is the window's own)."
 
-## While capturing, the next press is the input and nothing else: no game action, no text, no closing.
 func _input(event: InputEvent) -> void:
 	if not capturing or not is_visible_in_tree():
 		capturing = capturing and is_visible_in_tree()
@@ -648,7 +774,6 @@ func _input(event: InputEvent) -> void:
 			return
 		var written: String = KeysDialog.key_input(key)
 		if written.is_empty():
-			# Never dropped without a word (FIX.658): the capture waits on for a key that has a name.
 			note.text = "That key has no name a binding can use (%s); press another." % KeysDialog.key_label(key)
 			return
 		if written == "Ctrl+Shift+Escape":
@@ -669,8 +794,6 @@ func end_capture() -> void:
 	capturing = false
 	press_button.text = "Press…"
 
-## A key press as the input a binding takes ("Ctrl+F5", "Keypad 8"), "" for a key with no name. The keycode, else
-## the key's place (physical_keycode: a layout or a window system that gives a key no keycode); the keypad by place.
 static func key_input(key: InputEventKey) -> String:
 	var code: Key = key.keycode if key.keycode != KEY_NONE else key.physical_keycode
 	if InputBindings.Chord.on_keypad(key.physical_keycode):
@@ -691,18 +814,14 @@ static func key_input(key: InputEventKey) -> String:
 	var made: InputBindings.Spec = InputBindings.parse("+".join(mods))
 	return made.text if made != null else ""
 
-## What the window system said of a key, for a note: its label, keycode and place.
 static func key_label(key: InputEventKey) -> String:
 	return "label %s, keycode %d, place %d" % [InputBindings.key_name(key.key_label), key.keycode, key.physical_keycode]
 
-## The input caught: into the field; saved at once when a command is in the field and the input is nobody else's;
-## when it is another's, the owner is named and Save moves it here.
 func take(written: String) -> void:
 	input_field.text = written
 	var owner: String = owner_of(written)
-	var command: String = command_field.text.strip_edges()
+	var command: String = command_text().strip_edges()
 	update_buttons()
-	# Set here, not typed: no text_changed (FEAT.432).
 	show_conflict()
 	if not owner.is_empty():
 		save_button.text = "Move it here"
@@ -719,13 +838,11 @@ func take(written: String) -> void:
 	save_entry()
 	note.text = "%s now does: %s." % [written, command]
 
-## The editor's state line (FEAT.432): a new entry and the profile it goes to; a row of the player's own, its profile
-## and the binding it is over; a row from elsewhere, where it comes from and that Save makes the player's copy.
 func show_state() -> void:
 	var row: Array = picked_row()
-	var where: String = "Core" if layer_picker.selected == 0 else "Character (%s)" % layer_picker.get_item_text(layer_picker.selected)
+	var where: String = "the Core profile" if layer_picker.selected == 0 else "the Character profile (%s)" % layer_picker.get_item_text(layer_picker.selected)
 	if row.is_empty():
-		state_label.text = "New entry: Save adds it to the %s profile." % where
+		state_label.text = "New entry: Save adds it to %s." % where
 		return
 	var origin: String = str(row[3])
 	var named: String = str(row[0])
@@ -735,28 +852,25 @@ func show_state() -> void:
 			for entry: Dictionary in bindings.taken():
 				if str(entry["input"]) == named and str(entry["by"]) == str(row[2]):
 					over = ", over the inherited %s" % str(entry["from"])
-		state_label.text = "Editing %s: yours, in the %s profile%s." % [named, source_words(origin), over]
+		state_label.text = "Editing %s: yours, in %s%s." % [named, profile_words(origin), over]
 	elif origin == "this session":
-		state_label.text = "Editing %s: made this session; Save keeps it in the %s profile." % [named, where]
+		state_label.text = "Editing %s: made this session; Save keeps it in %s." % [named, where]
 	else:
-		state_label.text = "Editing %s: inherited from %s; Save makes your own copy in the %s profile, over it." % [named,
+		state_label.text = "Editing %s: inherited from %s; Save makes your own copy in %s, over it." % [named,
 			source_words(origin), where]
 
-## The conflict line under the input (FEAT.432): who holds the input in the context already, hidden when nobody does.
 func show_conflict() -> void:
 	var written: String = input_field.text.strip_edges()
 	var owner: String = owner_of(written) if not written.is_empty() else ""
 	conflict_label.text = "%s is taken: %s." % [written, owner] if not owner.is_empty() else ""
 	conflict_label.visible = not owner.is_empty()
 
-## Who has the input in the field's context besides the entry being edited: "" for nobody, else the binding's
-## command and its source.
 func owner_of(written: String) -> String:
 	if tab != "bindings" or engine == null:
 		return ""
 	var context: String = InputBindings.CONTEXTS[context_picker.selected]
 	var key: String = InputBindings.key_of(context + ":" + written)
-	var wanted: String = command_field.text.strip_edges()
+	var wanted: String = command_text().strip_edges()
 	var mine: String = str(picked[2]) if picked.size() >= 3 else ""
 	var bound: Array = engine.effective_bindings().get(key, ["", ""])
 	var command: String = str(bound[0])
