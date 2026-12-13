@@ -309,6 +309,7 @@ func setup_link() -> void:
 	ports.ui.account_screen().entry_refusal = sink.entry_refusal
 	ports.ui.account_screen().enter = sink.send_entry
 	ports.ui.account_screen().preview_of = profiles_controller.preview_for
+	ports.ui.account_screen().portrait.ring_tint = ProfilesController.PLAYER_RING
 	ports.ui.account_screen().pins_changed.connect(ports.ui.remember_settings)
 	ports.ui.account_screen().manage_requested.connect(profiles_controller.manage_character)
 	ports.ui.account_screen().settings_requested.connect(func() -> void: main_menu.open_settings(""))

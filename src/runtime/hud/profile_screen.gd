@@ -878,8 +878,7 @@ func values() -> Dictionary:
 		"model": chosen_body(),
 		"avatar_id": avatar_picker.selected_id,
 		"mode": "explorer" if discovery.enabled() else "cartographer",
-		"view_mode": String(CAMERA_VIEWS[clampi(camera_choice.selected, 0, CAMERA_VIEWS.size() - 1)]),
-		"ornament": String(_palette_ids[clampi(palette_choice.selected, 0, _palette_ids.size() - 1)]) if not _palette_ids.is_empty() else "auto",
+		"prefs": look_prefs(),
 		"discovery": discovery.values(),
 	}
 
@@ -938,8 +937,6 @@ func create_profile() -> void:
 		return
 	var groups: PackedStringArray = groups_ticked()
 	var source: String = record_source()
-	if editing_slug.is_empty() and creation_look_visible():
-		keep_look_choices(profile)
 	if store.persist:
 		start_config(profile, groups, source)
 	if not source.is_empty() and (not groups.is_empty() or copy_knowledge.button_pressed):
@@ -953,16 +950,17 @@ func create_profile() -> void:
 func creation_look_visible() -> bool:
 	return not _look_controls.is_empty() and _look_controls[0].visible
 
-func keep_look_choices(profile: Dictionary) -> void:
-	var chosen_values: Dictionary = values()
-	var prefs: Dictionary = TypedRead.dict_of(profile.get("prefs", {})).duplicate(true)
-	if StringName(chosen_values["view_mode"]) != default_view:
-		prefs["view_mode"] = chosen_values["view_mode"]
-	if chosen_values["ornament"] != "auto":
-		prefs["ornament"] = chosen_values["ornament"]
-	if prefs != TypedRead.dict_of(profile.get("prefs", {})):
-		profile["prefs"] = prefs
-		store.save_profile(profile)
+func look_prefs() -> Dictionary:
+	var prefs: Dictionary = {}
+	if not creation_look_visible():
+		return prefs
+	var view: StringName = CAMERA_VIEWS[clampi(camera_choice.selected, 0, CAMERA_VIEWS.size() - 1)]
+	if view != default_view:
+		prefs["view_mode"] = String(view)
+	var ornament: StringName = _palette_ids[clampi(palette_choice.selected, 0, _palette_ids.size() - 1)]
+	if ornament != &"auto":
+		prefs["ornament"] = String(ornament)
+	return prefs
 
 func start_config(profile: Dictionary, groups: PackedStringArray, source: String) -> PackedStringArray:
 	var kinds: Array[String] = []

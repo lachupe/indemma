@@ -7,7 +7,7 @@ const TURN: float = 0.35
 
 var stage := FigureStage.new()
 var body: EntityView
-var ring_tint := Color(0.24, 0.8, 0.82)
+var ring_tint: Color = Color.WHITE
 var model: String = ""
 
 func _init() -> void:
@@ -18,7 +18,7 @@ func _init() -> void:
 	texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	stage.size = Vector2i(MINIMUM * RENDER_SCALE)
-	stage.lit(Vector3(-0.6, 0.5, 0.0), 1.3, Color(0.72, 0.74, 0.78), 0.45)
+	stage.lit(Vector3(-0.6, 0.5, 0.0), 1.3, Color.LIGHT_GRAY, 0.45)
 	stage.camera.fov = 35.0
 	stage.presented.connect(frame)
 	add_child(stage)

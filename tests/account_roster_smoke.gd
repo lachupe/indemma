@@ -28,6 +28,12 @@ func names() -> Array[String]:
 		out.append(str(row.name).trim_prefix("Row_"))
 	return out
 
+func item_of(dropdown: OptionButton, words: String) -> int:
+	for at: int in dropdown.item_count:
+		if dropdown.get_item_text(at) == words:
+			return at
+	return -1
+
 func run() -> void:
 	root.size = Vector2i(1600, 900)
 	app = load("res://scenes/world.tscn").instantiate()
@@ -70,13 +76,13 @@ func run() -> void:
 	check(names().size() == 100, "All brings them back")
 
 	var races: OptionButton = screen.race_filter
-	var orc_at: int = screen._race_ids.find("orc")
+	var orc_at: int = item_of(races, "Orc")
 	races.select(orc_at)
 	races.item_selected.emit(orc_at)
 	await settle()
 	check(names().size() == 12 and names().all(func(name: String) -> bool: return int(name.substr(4)) % 8 == 4), "the Race choice: orcs only: %d" % names().size())
 	var classes: OptionButton = screen.class_filter
-	var mage_at: int = screen._class_ids.find("M")
+	var mage_at: int = item_of(classes, "Mage")
 	classes.select(mage_at)
 	classes.item_selected.emit(mage_at)
 	await settle()

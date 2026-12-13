@@ -242,7 +242,7 @@ func create_as(fields: Dictionary, name: String, slug: String) -> Dictionary:
 		"observed": {"name": "", "race": "", "subrace": "", "level": 0},
 		"created": now,
 		"last_used": now,
-		"prefs": {},
+		"prefs": TypedRead.dict_of(fields.get("prefs", {})).duplicate(true),
 	}
 	# The create-profile dialog's Discovery section (FEAT.9): its options beside the mode.
 	if fields.get("discovery") is Dictionary:
