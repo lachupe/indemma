@@ -325,11 +325,15 @@ def draw_step(reads, keys, draw, store=None, say=print, plan_only=False):
         record.close()
 
 
+def pack(drawn, store=None, say=print):
+    return far_packed.pack_step(LEVELS, drawn, store, say)
+
+
 def build(reads, draw, store=None, say=print, plan_only=False):
     drawn = draw_step(reads, tiles_of(reads.land), draw, store, say, plan_only)
     if plan_only:
         return drawn
-    return far_packed.pack_step(LEVELS, drawn, store, say)
+    return pack(drawn, store, say)
 
 
 def export(out_dir, blobs, say=print):
