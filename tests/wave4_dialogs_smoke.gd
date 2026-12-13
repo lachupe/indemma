@@ -44,8 +44,12 @@ func check_dialogs_and_layouts() -> void:
 		for overlay: Control in [comms_drawer, skill_intel, track_pill, unread_banner]:
 			hud.mount(overlay, Hud.Mount.OVERLAY)
 
-		global_reader.command_requested.connect(func(cmd: String) -> void: sent.append(cmd))
-		room_reader.command_requested.connect(func(cmd: String) -> void: sent.append(cmd))
+		global_reader.command_requested.connect(func(cmd: String) -> void:
+			sent.append(cmd)
+			text_reader.note_command(cmd))
+		room_reader.command_requested.connect(func(cmd: String) -> void:
+			sent.append(cmd)
+			text_reader.note_command(cmd))
 		comms_drawer.command_requested.connect(func(cmd: String) -> void: sent.append(cmd))
 		skill_intel.command_requested.connect(func(cmd: String) -> void: sent.append(cmd))
 		skill_intel.open_disc_requested.connect(func(title: String, disc: String) -> void:
@@ -84,6 +88,42 @@ func check_dialogs_and_layouts() -> void:
 		check(not global_reader.get_global_rect().intersects(hud.frame.get_global_rect())
 			and not global_reader.get_global_rect().intersects(hud.console.get_global_rect()),
 			"GlobalReader avoids avatar and console at %s" % screen)
+
+		global_reader.mode_recent_button.pressed.emit()
+		check(sent[-1] == "news tail 20", "Recent button requests news tail 20: %s" % sent[-1])
+		global_reader.mode_all_button.pressed.emit()
+		check(sent[-1] == "news whole", "All button requests news whole: %s" % sent[-1])
+		text_reader.feed_terminal("News of Arda\n21000- : Early post (Varda)\n21001+ : Second post (Manwe)\n*** Return: continue, b: back, r: redisplay, q: quit (50%) ***\n", true)
+		await settle(1)
+		check(global_reader.pane.pager_bar.visible and global_reader.pane.pager_label.text.contains("Loading News list"),
+			"paged board listing activates pager bar with list progress: %s" % global_reader.pane.pager_label.text)
+		global_reader.pane.load_all_button.button_pressed = true
+		check(sent[-1] == "", "Load all starts stepping pages immediately")
+		text_reader.feed_terminal("21002* : Third post (Estel)\n*** Return: continue, b: back, r: redisplay, q: quit (80%) ***\n", true)
+		await settle(2)
+		check(sent[-1] == "", "Load all auto-advances subsequent list page cleanly via deferred step")
+		text_reader.feed_terminal("21003+ : Fourth post (Gandalf)\no HP:Fine>", true)
+		await settle(2)
+		check(not global_reader.pane.pager_bar.visible and not global_reader.pane.auto_loading
+			and text_reader.posts_for("global", "news").size() == 4,
+			"completing paged list loads all 4 posts and stops auto-load")
+
+		global_reader.board_query.text = "#21001"
+		global_reader.board_go.pressed.emit()
+		check(sent[-1] == "news 21001", "number query emits direct MUME news <N> command: %s" % sent[-1])
+		text_reader.feed_terminal("Body of #21001\no HP:Fine>", true)
+		await settle(1)
+		check(global_reader.index_box.get_child_count() == 4,
+			"opening listed post #21001 does not duplicate it in left index: %d" % global_reader.index_box.get_child_count())
+		check(global_reader.pane.prev_post_button.visible and not global_reader.pane.prev_post_button.disabled
+			and not global_reader.pane.next_post_button.disabled,
+			"selecting #21001 enables prev/next post navigation")
+		global_reader.pane.next_post_button.pressed.emit()
+		check(sent[-1] == "news 21002", "next post arrow opens #21002 with MUME syntax (not news read): %s" % sent[-1])
+
+		global_reader.board_query.text = "ranger"
+		global_reader.board_go.pressed.emit()
+		check(sent[-1] == "news search ranger", "text query emits news search command: %s" % sent[-1])
 		global_reader.close()
 
 		room_reader.open()
@@ -96,9 +136,20 @@ func check_dialogs_and_layouts() -> void:
 		text_reader.update_room_fixtures(ground)
 		ground.free()
 		await settle(2)
-		check(not room_reader.refresh_button.disabled, "RoomReader Refresh enables once board is present")
+		check(not room_reader.refresh_button.disabled and room_reader.board_row.visible,
+			"RoomReader Refresh and historic board controls enable once board is present")
 		room_reader.refresh_button.pressed.emit()
 		check(sent.size() >= 1 and sent[-1] == "look board", "RoomReader Refresh sends look board: %s" % [sent])
+		room_reader.mode_recent_button.pressed.emit()
+		check(sent[-1] == "tail 20", "RoomReader Recent sends tail 20")
+		room_reader.mode_all_button.pressed.emit()
+		check(sent[-1] == "look whole board", "RoomReader All sends look whole board")
+		room_reader.board_query.text = "pony"
+		room_reader.board_go.pressed.emit()
+		check(sent[-1] == "search board pony", "RoomReader text query sends search board")
+		room_reader.board_query.text = "#12"
+		room_reader.board_go.pressed.emit()
+		check(sent[-1] == "read 12", "RoomReader number query sends read <N>")
 		room_reader.close()
 
 		comms_feed.on_speech({"tag": "tell", "category": "communication", "text": "*Elrond* tells you 'Ready!'",
