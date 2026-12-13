@@ -102,7 +102,7 @@ def seated(state, map_path, people_path, props, project=PROJECT, land=None):
     world = World(rooms, Overlay.load(rooms, project, props=props), People.read(rooms, people_path), layout_emit.LiveLayout(emit))
     world.prepare()
     positions = {rid: tuple(rooms.rooms[rid]["coord"]) for rid in rooms.keys}
-    ground = land_layout.Land(land.folder) if land is not None else land_layout.SampledLand(no_land())
+    ground = land_layout.Land.of_surface(land.surface) if land is not None else land_layout.SampledLand(no_land())
     made = Laid(state, readers, emit, world, rooms, ground, positions)
     shell = ()
     if land is not None and land.shell:

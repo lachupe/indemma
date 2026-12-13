@@ -23,10 +23,24 @@ RECT_EPSILON = 0.001
 VERTICAL = ("up", "down")
 
 
+class SurfaceWorld:
+    def __init__(self, surface):
+        self.box = {name: int(value) for name, value in surface.info["box"].items()}
+        self.fine = surface.fine.halves()
+
+
 class Land:
     def __init__(self, folder):
         self.folder = folder
         self._held = {}
+
+    @classmethod
+    def of_surface(cls, surface):
+        made = cls(surface.bake_dir)
+        made._held["world"] = SurfaceWorld(surface)
+        cuts = surface.cuts
+        made._held["cuts"] = None if cuts is None else np.frombuffer(cuts.data, np.uint8).reshape(cuts.height, cuts.width)
+        return made
 
     def _once(self, name, make):
         if name not in self._held:
