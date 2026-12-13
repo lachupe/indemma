@@ -401,6 +401,7 @@ class Answers:
         self.catalogue, self.book, self.made = catalogue, book or rules(), {}
 
     def __getitem__(self, i):
-        if i not in self.made:
-            self.made[i] = answer(self.catalogue, str(i), self.book)
-        return self.made[i]
+        rid = str(i)
+        if rid not in self.made:
+            self.made[rid] = answer(self.catalogue, rid, self.book)
+        return self.made[rid]

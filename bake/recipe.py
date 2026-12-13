@@ -34,6 +34,7 @@ from typing import NamedTuple
 
 from bake.inputs import hand_receipts
 from bake.layout import baked_layout
+from bake.props import kinds as props_kinds
 from bake.room_tiles import kinds as room_tiles_kinds
 from bake.shared import code_ran, hand_layer_files
 from bake.shared.common import PROJECT
@@ -172,6 +173,9 @@ RELEASE_STEPS = {
               reads=(("store", "room.pm"), ("store", "reading")), writes=("reading_facts.json", ("store", "fact"), ("store", "facts.code"))),
     "2p": Code(sources=True, python=("bake.people.transform_people",), entry="bake.people.transform_people",
                reads=(("store", "room.rr"), ("store", "entry")), writes=("people.json", "people.var", ("store", "people"), ("store", "people.code"))),
+    "props": Code(sources=True, rows=("props",), entry="bake.props.transform_props",
+                  reads=(("store", "room.rr"), ("store", "reading"), ("store", "entry"), ("store", "people")),
+                  writes=tuple(("store", kind) for kind in props_kinds.KINDS)),
     "3l": Code(sources=True, python=("bake.layout_rooms.transform_layout_rooms",), godot=("bake/steps/layout_rooms.gd",), files=(GODOT_RUN,), entry="bake.layout_rooms.transform_layout_rooms",
                reads=(("2p", "people.json"), ("2p", "people.var"), ("store", "entry")),
                writes=("front_stairs.json", "front_stairs.var", ("store", "layout_room"), ("store", "layout_space"), ("store", "layout_stair"), ("store", "layout_rooms.code"))),
@@ -348,7 +352,9 @@ def inputs(map, work):
     layout_rooms = [PYTHON, "-m", "bake.layout_rooms.transform_layout_rooms", "--map=%s" % map, "--people=%s" % step_in(work, "3l", "people.json"),
                     "--front-stairs=%s" % step_file(work, "3l", "front_stairs.json")]
     rooms = [PYTHON, "-m", "bake.rooms.transform_rooms", "--map=%s" % map, "--out=%s" % step_file(work, "3r", "rooms.json.gz")]
+    props = [PYTHON, "-m", "bake.props.transform_props", "--map=%s" % map]
     return [("2", "reading facts", facts), ("2p", "people: who built each room (bake/inputs/folk.py)", people),
+            ("props", "props: which props every room gets, decided from the readings and the word rules (bake/props/)", props),
             ("3l", "rooms layout: the layout the room facts read (bake/layout_rooms/transform_layout_rooms.py)", layout_rooms),
             ("3", "edges: every side one edge with its kind", edges),
             ("3r", "rooms: every room's facts (bake/rooms/transform_rooms.py)", rooms),

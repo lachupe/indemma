@@ -191,7 +191,7 @@ while IFS=$'\t' read -r tag title line; do
 done < <(python3 -m bake.recipe stamps "--map=$map" "--work=$work")
 while IFS=$'\t' read -r tag title line; do
   eval "words=($line)"
-  case "$tag" in 2|2p|3l|3|3r) words+=(--no-ingest) ;; esac
+  case "$tag" in 2|2p|props|3l|3|3r) words+=(--no-ingest) ;; esac
   step "$tag" "$title" "${words[@]}"
 done < <(python3 -m bake.recipe inputs "--map=$map" "--work=$work")
 bake_command 5 release-land "--out=$(out_of 5)" "--keep=$(out_of 5 keep)"

@@ -250,6 +250,48 @@
     }
    }
   },
+  "props": {
+   "modules": [
+    "bake.props.amounts",
+    "bake.props.contents",
+    "bake.props.decide",
+    "bake.props.drawn",
+    "bake.props.fields",
+    "bake.props.flag_sets",
+    "bake.props.kinds",
+    "bake.props.looks",
+    "bake.props.registry",
+    "bake.props.transform_props",
+    "bake.props.water",
+    "bake.props.where",
+    "bake.props.word_rules"
+   ],
+   "imports": {},
+   "code": {
+    "props": {
+     "python": [
+      "bake.props.transform_props"
+     ]
+    }
+   },
+   "rows": {
+    "props": {
+     "code": "props",
+     "data": [
+      "data/props/registry.json",
+      "data/props/rules.json",
+      "data/props/amount_words.json",
+      "data/props/readings_rr7.jsonl.gz",
+      "data/props/contents_kinds.json",
+      "data/items/room_objects.json",
+      "data/vocab/room_words.json"
+     ]
+    }
+   },
+   "entry": [
+    "bake.props.transform_props"
+   ]
+  },
   "rooms": {
    "modules": [
     "bake.planes.floor_cuts",
