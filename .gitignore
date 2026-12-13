@@ -44,6 +44,8 @@ data/mapedit_requests/
 /native/bin/*.so
 /native/bin/*.so.key
 
+# bake/place.py's staging folder: the release is copied into it, then renamed into data/world file by file.
+/data/world/.next
 # A bake output kept nowhere (bake/shared/manifest.py OUTPUTS kept "bake"): the side-kinds table of the bake that wrote data/world.
 /data/world/side_kinds.json
 /data/world/masses.json
