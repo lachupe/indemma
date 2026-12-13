@@ -1532,7 +1532,8 @@
    ],
    "imports": {
     "bake.layout_rooms.transform_layout_rooms": "place, lay_out, baked: the found land's search and the game's load laid out on the step's land (the land layout chain (lay_out: load, place, seat; baked: the records filled and encoded), one owner shared with 3l)",
-    "bake.props.pieces": "rooms_of: the props pieces this step reads from the store as the props layer (the props step's one reader of its pieces)"
+    "bake.props.pieces": "rooms_of: the props pieces this step reads from the store as the props layer (the props step's one reader of its pieces)",
+    "bake.ways.way_records": "game_ends: the way records' ends the game's load places the ways by (the ways' one reader of the records file)"
    },
    "code": {
     "layout": {

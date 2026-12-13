@@ -27,7 +27,8 @@ def produce(map_path, input_dir, out, props, project=PROJECT):
     from bake.layout_py import found_tool, land_input, layout_land, overlay_load
     from bake.layout_py.godot_values import read_json
     from bake.layout_rooms import transform_layout_rooms as chain
-    land = land_input.of_step(MODE, input_dir)
+    from bake.ways import way_records
+    land = land_input.of_step(MODE, input_dir, ends=way_records.game_ends(input_dir))
     found_path = os.path.join(project, overlay_load.FOUND_LAYER[len(overlay_load.RES):])
 
     def relayout(state):

@@ -43,6 +43,19 @@ def read(path):
     return doc
 
 
+def game_ends(world_dir):
+    """The records' ends as the game reads them (WayRecords: the file's binary twin, Godot's types), None where `world_dir` holds no records
+    file (the way rules place the ways); a ValueError where it is not one of SCHEMA."""
+    from bake.layout_py import world_surface
+    path = path_in(world_dir)
+    if not world_surface.pack_exists(path):
+        return None
+    doc = world_surface.pack_cached(path)
+    if not isinstance(doc, dict) or int(doc.get("schema", 0)) != SCHEMA or not isinstance(doc.get("ends"), dict):
+        raise ValueError("%s: not a way records file of schema %d" % (path, SCHEMA))
+    return doc["ends"]
+
+
 def plain(doc):
     """`doc` without the plan boxes older files carried (`footprint`, `opening`: the spot plus the offsets with no stretch, FIX.905): a
     reader lays the shape in plan through RoomFrame."""
