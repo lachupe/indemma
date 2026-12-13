@@ -65,5 +65,9 @@ before the branch). SIGINT through the runner mid-run, then resumed: 7c kept 17 
 the resumed outputs byte-equal too. Pieces equal except the code sets and the model-box memo inside frame_storeys:out and
 side_*:cand (worker order). try 3l and 3r pass the read check. Rule tests: SIGINT, SIGTERM and the runner's stop keep every
 finished key; a hold of other code is recomputed as a clean run.
+fix/bake-step-stop (2026-12-13): a real stop through tools/job.sh: SIGINT to the job's pid mid-7s on a cold store, the job ended
+10 s later with 13663 of 14053 first keys held; the resumed 7s took them from the store (390 computed, 69 s against 99 s cold).
+Rule tests: a step with SIGINT ignored, a detached runner stopped by SIGTERM, SIGINT or a hangup, a runner killed hard (its step ends
+and holds the bake lock till then), as_done() taking finished results on a stop, a job stop passed on and waited for.
 Next action: owner merges into the batch and gates it once
 Blockers / unverified: 7p was not stopped mid-tiles through the runner (fixture only)
