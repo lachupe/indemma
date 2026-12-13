@@ -22,19 +22,16 @@ def clampf(value, low, high):
 def between(laid, a, b, land, hand="", decked=False, laid_model=False, land_a=False, land_b=False, said="", wide=True, key=""):
     run = v.length(v.v2(b[0] - a[0], b[2] - a[2]))
     count = max(int(math.ceil(run / SAMPLE)), 1)
-    section = Packed()
-    for i in range(count + 1):
-        t = float(i) / count
-        p = v.lerp(a, b, t)
-        inner = 0 < i < count
-        if laid_model:
-            pass
-        elif land and inner:
-            p = v.with_y(p, laid.at(p[0], p[2]))
-        elif not land:
-            held = land_a if t < 0.5 else land_b
-            p = v.with_y(p, laid.at(p[0], p[2]) if held and inner else (a[1] if t < 0.5 else b[1]))
-        section.append(p)
+    points = [v.lerp(a, b, float(i) / count) for i in range(count + 1)]
+    sampled = [] if laid_model else [i for i in range(1, count) if land or (land_a if float(i) / count < 0.5 else land_b)]
+    for i, y in zip(sampled, laid.at_many([points[i][0] for i in sampled], [points[i][2] for i in sampled]) if sampled else ()):
+        points[i] = v.with_y(points[i], y)
+    if not laid_model and not land:
+        held = set(sampled)
+        for i in range(count + 1):
+            if i not in held:
+                points[i] = v.with_y(points[i], a[1] if float(i) / count < 0.5 else b[1])
+    section = Packed(points)
     result = {"a": a, "b": b, "profile": section, "rise": b[1] - a[1], "run": run, "face": [], "land": land}
     result["piece"] = "model" if laid_model else "rope" if decked else ground_piece.choose(result, hand, said, wide)
     if result["piece"] == "ledge":

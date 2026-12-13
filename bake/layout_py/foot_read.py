@@ -49,11 +49,9 @@ def under_land(layout, space, cells):
     entrance = int(map_layout.space(layout, space).get("front_level", 0))
     placed = layout.frames.spaces.get(space, {}).get("transform", gm.IDENTITY)
     floor_y = gm.transform_xform(placed, Vector3(0.0, rect_index.units(Vector3i(0, 0, entrance))[1], 0.0))[1]
-    for cell in cells:
-        for j in range(5):
-            for i in range(5):
-                land = ground_choice.land_at_point(layout, (cell[0] - 0.5 + i * 0.25) * grid.CELL_UNITS,
-                                                   -(cell[1] - 0.5 + j * 0.25) * grid.CELL_UNITS)
-                if land - surface_rank.LAND_UNDER - floor_y > grid.LEVEL_HEIGHT:
-                    return True
-    return False
+    points = [((cell[0] - 0.5 + i * 0.25) * grid.CELL_UNITS, -(cell[1] - 0.5 + j * 0.25) * grid.CELL_UNITS)
+              for cell in cells for j in range(5) for i in range(5)]
+    if not points:
+        return False
+    lands = ground_choice.lands_at(layout, [x for x, _ in points], [z for _, z in points])
+    return any(land - surface_rank.LAND_UNDER - floor_y > grid.LEVEL_HEIGHT for land in lands)
