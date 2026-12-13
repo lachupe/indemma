@@ -19,6 +19,8 @@ def add_arguments(parser):
     kept = parser.add_mutually_exclusive_group()
     kept.add_argument("--keep", default=None, metavar="DIR", help="stage 1: keep the stamp and the surface before the notch in DIR (its out/)")
     kept.add_argument("--kept", default=None, metavar="DIR", help="stage 2: read them from DIR (its in/) only; a state DIR lacks fails the bake")
+    kept.add_argument("--keep-store", action="store_true", help="stage 1: keep the stamp and the surface before the notch in the bake store")
+    kept.add_argument("--kept-store", action="store_true", help="stage 2: read them from the bake store only; a state it lacks fails the bake")
 
 
 def tile_keep_of(args):
@@ -32,9 +34,13 @@ def tile_keep_of(args):
 def resume_of(args):
     """The surface_resume.Keep of the stamp and the surface before the notch (--keep, --kept), or None: a story pass (it stamps the floors
     alone and solves no surface), a tier without tile pieces, a run that names neither."""
-    from bake.shared.surface_resume import Keep
+    from bake.shared.surface_resume import Keep, StoreKeep
     if not getattr(args, "tile_pieces", None) or args.story_shifts_only:
         return None
+    if getattr(args, "kept_store", False):
+        return StoreKeep(fixed=True)
+    if getattr(args, "keep_store", False):
+        return StoreKeep(fixed=False)
     if getattr(args, "kept", None):
         return Keep(args.kept, fixed=True)
     if getattr(args, "keep", None):

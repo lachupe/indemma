@@ -46,15 +46,15 @@ class Keeps(unittest.TestCase):
         self.assertIsNone(tile_keep.resume_of(args()))
 
     def test_the_release_recipe_keeps_in_stage_ones_folder_and_reads_in_stage_twos(self):
-        common = dict(arda="a", snapshot_run="r", front_stairs="f", people="p")
-        land = recipe.command("release-land", "map", "out", keep="5/out/keep", **common)
-        world = recipe.command("release-world", "map", "out", keep="7/in/keep", **common)
-        self.assertEqual(land[land.index("--keep") + 1], "5/out/keep")
-        self.assertNotIn("--kept", land)
-        self.assertEqual(world[world.index("--kept") + 1], "7/in/keep")
-        self.assertNotIn("--keep", world)
-        with self.assertRaises(ValueError):
-            recipe.command("release-world", "map", "out", **common)
+        common = dict(arda="a", front_stairs="f", people="p")
+        land = recipe.command("release-land", "map", "out", **common)
+        world = recipe.command("release-world", "map", "out", **common)
+        self.assertIn("--keep-store", land)
+        self.assertNotIn("--kept-store", land)
+        self.assertNotIn("--keep", land)
+        self.assertIn("--kept-store", world)
+        self.assertNotIn("--keep-store", world)
+        self.assertNotIn("--kept", world)
 
     def test_a_state_kept_by_stage_one_is_read_by_stage_two_and_a_miss_fails_it(self):
         keep = os.path.join(self.tmp.name, "5", "out", "keep")
@@ -314,6 +314,47 @@ class Reads(unittest.TestCase):
             os.listdir(package)
             os.listdir(data)
         self.assertEqual([name for _, name, _ in rec.fingerprint()], [data])
+
+
+class StoreKeepTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.store_path = os.path.join(self.tmp.name, "keep.sqlite")
+
+    def test_store_keep_round_trip_within_and_fixed_guards(self):
+        code = code_ran.sums([os.path.abspath(__file__)])
+        writer = surface_resume.StoreKeep(fixed=False, store_path=self.store_path)
+        reader = surface_resume.StoreKeep(fixed=True, store_path=self.store_path)
+        self.assertIsNone(writer.load("k1"))
+        with self.assertRaises(surface_resume.NotKept):
+            reader.load("k1")
+        with self.assertRaises(surface_resume.NotKept):
+            reader.save("k1", {"a": 1}, code=code)
+        writer.save("k1", {"surface": [1, 2, 3]}, parts={"p": "1"}, code=code)
+        writer.within("stamp").save("k2", {"stamp": [4, 5]}, parts={"p": "2"}, code=code)
+        self.assertEqual(reader.load("k1", parts={"p": "1"}), {"surface": [1, 2, 3]})
+        self.assertEqual(reader.within("stamp").load("k2", parts={"p": "2"}), {"stamp": [4, 5]})
+        with self.assertRaises(surface_resume.NotKept):
+            reader.load("wrong-key", parts={"p": "9"})
+
+    def test_store_keep_writer_is_accepted_and_refuses_missing_chunk(self):
+        from bake import bake_store_driver
+        from bake.shared.store import Store
+        self.assertTrue(bake_store_driver.recipe_writer(surface_resume.STORE_BY))
+        code = code_ran.sums([os.path.abspath(__file__)])
+        writer = surface_resume.StoreKeep(fixed=False, store_path=self.store_path)
+        reader = surface_resume.StoreKeep(fixed=True, store_path=self.store_path)
+        writer.save("k1", {"surface": [1, 2, 3]}, parts={"p": "1"}, code=code)
+        store = Store(self.store_path)
+        try:
+            with store.tx() as tx:
+                tx.remove(writer.kind(), "pkl:0", surface_resume.STORE_BY)
+        finally:
+            store.close()
+        self.assertIsNone(writer.load("k1", parts={"p": "1"}))
+        with self.assertRaises(surface_resume.NotKept):
+            reader.load("k1", parts={"p": "1"})
 
 
 if __name__ == "__main__":
