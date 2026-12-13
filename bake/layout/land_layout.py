@@ -176,6 +176,22 @@ class LandLayout:
         fields = {name: baked_layout.plain(value) for name, value in baked_layout.read(staged, FIELDS)["layout"].items()}
         return cls(rooms, grounds, fields, land, reads.Tracked(positions))
 
+    @classmethod
+    def of_state(cls, layout, land, positions, grounds=None):
+        held = {}
+        rooms = {rid: {} for rid in layout.rooms}
+        for path, kind in baked_layout.PATHS.items():
+            section, *names = path.split("/")
+            if kind != baked_layout.ROOM or section != "layout":
+                continue
+            table = layout
+            for name in names:
+                table = _state_part(table, name)
+            for rid, entry in (table or {}).items():
+                rooms.setdefault(rid, {})[path] = state_plain(entry, held)
+        fields = {name: state_plain(_state_part(layout, name), held) for name in FIELDS}
+        return cls(reads.Keyed(STATE_ROOM, rooms), reads.Keyed(STATE_GROUND, grounds or {}), fields, land, reads.Tracked(positions))
+
     def _checked(self, name, argument, fn):
         reads.touch(reads.Checked.token(name, argument))
         return reads.unread(fn)
@@ -554,6 +570,42 @@ IDENTITY = (((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)), (0.0, 0.0, 0.0)
 
 def token_prefix(kind, stage):
     return baked_layout.kind_of(kind, stage) + ":"
+
+
+STATE_ROOM = "layout_state.%s:" % baked_layout.ROOM
+STATE_GROUND = "layout_state.%s:" % baked_layout.GROUND
+
+
+def _state_part(value, name):
+    from bake.layout_py.godot_values import GodotObject
+    if isinstance(value, GodotObject):
+        return value.props.get(name)
+    return value.get(name) if isinstance(value, dict) else None
+
+
+def state_plain(value, held=None):
+    from bake.layout_py import godot_values as gv
+    held = {} if held is None else held
+    if isinstance(value, (gv.GodotObject, dict, list)):
+        if id(value) in held:
+            return held[id(value)]
+    if isinstance(value, gv.GodotObject):
+        made = held[id(value)] = {}
+        made.update((name, state_plain(part, held)) for name, part in value.props.items())
+        return made
+    if isinstance(value, dict):
+        made = held[id(value)] = {}
+        made.update((tuple(key) if isinstance(key, tuple) else key, state_plain(part, held)) for key, part in value.items())
+        return made
+    if isinstance(value, (gv.PackedVector2Array, gv.PackedVector3Array, gv.PackedColorArray)):
+        return [float(n) for item in value for n in item]
+    if isinstance(value, list):
+        made = held[id(value)] = []
+        made.extend(state_plain(part, held) for part in value)
+        return made
+    if isinstance(value, tuple) and not isinstance(value, gv.Opaque):
+        return list(value)
+    return value
 
 
 def transform_of(v):
