@@ -162,7 +162,7 @@ def release(in_dir, out_dir, stage, say=log):
     finally:
         store.close()
     report = run(in_dir, inputs, say=say, store_step="paint." + stage, out=out_dir)
-    store = Store(path, create=False)
+    store = Store(path)
     try:
         put_entry(store, stage, report["entry"])
     finally:
