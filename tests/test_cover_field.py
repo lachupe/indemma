@@ -307,7 +307,7 @@ class TilesInTheStore(unittest.TestCase):
     def solved(self, window, code="k"):
         made = []
         real = cf.solve
-        cf.solve = lambda w, todo, workers: made.extend(todo) or real(w, todo, workers)
+        cf.solve = lambda w, todo, workers, done=None: made.extend(todo) or real(w, todo, workers, done)
         try:
             return self.build(window, code), made
         finally:
