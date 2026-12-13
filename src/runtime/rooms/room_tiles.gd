@@ -5,7 +5,8 @@ const META: StringName = &"room_tiles"
 const CHECKED: StringName = &"room_tiles_fresh"
 const KEPT_TILES: int = 16
 ## Boot resources a bake stamped before they left every Godot step's code (a headless step draws no theme and no splash): a change
-## of one is no reason to read the baked tiles as stale.
+## of one is no reason to read the baked tiles as stale. A native library descriptor (.gdextension) is no bake code either (the user,
+## 2026-12-12: all C++ libs are not bake code); Track 6 deleted gag_index.gdextension, which made every current bake read as stale.
 const NOT_CODE: Array[String] = ["assets/ui/hud_theme.tres", "assets/boot/splash.png"]
 
 static func of(catalogue: Object) -> TileStore:
@@ -28,7 +29,7 @@ static func stale_code(store: TileStore) -> String:
 	if OS.has_feature("template"):
 		return ""
 	for path: String in store.code:
-		if path == RoomTileKeys.DIAL or path in NOT_CODE:
+		if path == RoomTileKeys.DIAL or path in NOT_CODE or path.ends_with(".gdextension"):
 			continue
 		if FileAccess.get_sha256("res://" + path) != str(store.code[path]):
 			return path
