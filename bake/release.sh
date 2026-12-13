@@ -172,8 +172,7 @@ land_run() {
 bake_command() {
   local tag="$1" tier="$2"; shift 2
   mapfile -t command < <(python3 -m bake.recipe command "$tier" "--map=$map" "--edges=$(in_of "$tag" edges.json.gz)" \
-    "--people=$(in_of "$tag" people.json)" "--arda=$arda" "--front-stairs=$(in_of "$tag" front_stairs.json)" \
-    "--facts=$(in_of "$tag" terrain_facts.json)" "$@")
+    "--people=$(in_of "$tag" people.json)" "--arda=$arda" "--front-stairs=$(in_of "$tag" front_stairs.json)" "$@")
 }
 
 if (( run )); then

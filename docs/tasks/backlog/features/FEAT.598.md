@@ -48,8 +48,8 @@ Cold times come from [The release steps, one by one](../../../current/bake-pipel
 ## Handoff / resume
 
 Updated: 2026-12-13
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: start when the track takes it
+Commit: feat/bake-598-terrain-facts
+Implemented: Step `3l` (`bake/steps/layout_rooms.gd`, `bake/layout_rooms/transform_layout_rooms.py`, schema 14) emits `layout.elevation_groups` records once as `layout_elevation` pieces (single owner: `SpaceElevation.solve`, zero extra Godot time; FEAT.599 G4 owns `bake/layout_py/space_elevation.py`). Step `1t` (`bake/facts/terrain_facts.py`) runs in pure Python with no Godot, reading `area_mask` and `layout_elevation` pieces and writing `terrain_fact` (by ID) and `terrain_fact_area` (by area) pieces; deleted `tools/terrain_facts.gd`, removed `terrain_facts.json` from release outputs and file handoffs, and moved `knowledge.py`, `story_cache.py`, `window_regions.py`, `recipe.py`, `manifest.py`, `bake_inputs.py`, `world_bake.py`, `release.sh`, `baseline.sh`, and `height_quick_world.sh` to the store pieces.
+Validation: Re-ran 3l and 1t; 47/47 elevation records and 0/885 fact diffs + 0/20 area summary diffs vs `sf-time/1t/out/terrain_facts.json`; `step_folders try 1t` exit 0 in ~2s (vs 95.5s cold Godot) with `1t/out/` empty and 2nd run 0 changed; touched Python unit and contract tests passing.
+Next action: Owner merges into `feat/bake-batch-a` and runs batch gate + resumed bake.
 Blockers / unverified: none

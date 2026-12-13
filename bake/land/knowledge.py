@@ -187,11 +187,22 @@ def load_layer(rooms, map_path, wanted, paths, recipe, masks=None):
                 sys.exit("the knowledge layer: no area %r in %s" % (name, paths["areas"]))
     if not names:
         return layer
-    try:
-        with open(paths["facts"], encoding="utf-8") as handle:
-            generated = json.load(handle)
-    except (OSError, ValueError):
-        refuse("%s cannot be read" % paths["facts"])
+    facts_source = paths.get("facts")
+    if facts_source:
+        try:
+            with open(facts_source, encoding="utf-8") as handle:
+                generated = json.load(handle)
+        except (OSError, ValueError):
+            refuse("%s cannot be read" % facts_source)
+        facts_label = os.path.basename(facts_source)
+    else:
+        from bake.shared import step_pieces
+        from bake.shared.store import NoStore
+        facts_label = step_pieces.label(step_pieces.TERRAIN_FACT)
+        try:
+            generated = step_pieces.terrain_facts(require_step=True)
+        except (NoStore, LookupError) as error:
+            refuse("%s cannot be read (%s): release step 1t makes it from the map" % (facts_label, error))
     hand = {}
     try:
         with open(paths["hand"], encoding="utf-8") as handle:
@@ -200,7 +211,7 @@ def load_layer(rooms, map_path, wanted, paths, recipe, masks=None):
         report["notes"].append("no hand file at %s" % paths["hand"])
     map_sha1 = sha1_of(map_path)
     if generated.get("map", {}).get("sha1") != map_sha1:
-        refuse("%s was made from another map than %s: release step 1t makes it from the map" % (os.path.basename(paths["facts"]), os.path.basename(map_path)))
+        refuse("%s was made from another map than %s: release step 1t makes it from the map" % (facts_label, os.path.basename(map_path)))
     from bake.inputs import area_masks, pandora_survey
     from bake.shared import keys as room_keys
     mm = pandora_survey.load_mmapper(map_path)

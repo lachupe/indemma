@@ -27,6 +27,8 @@ class SmallInputsPieces(unittest.TestCase):
 
     def test_every_writer_is_a_recipe_writer_and_survives_begin(self):
         for writer, kind, key in (("relief", step_pieces.RELIEF, "misty-block"),
+                                  ("terrain_facts", step_pieces.TERRAIN_FACT, "rd:peak:mume:1"),
+                                  ("terrain_facts", step_pieces.TERRAIN_FACT_AREA, "misty-block"),
                                   ("facts", step_pieces.FACT, "f1"),
                                   (bake_facts_step.NAME, step_pieces.SETTLE, "natural"),
                                   (bake_facts_step.NAME, step_pieces.CENSUS, "rooms")):
@@ -36,6 +38,7 @@ class SmallInputsPieces(unittest.TestCase):
         with self.store.tx() as tx:
             tx.drop_orphan_kinds(bake_store_driver.recipe_writer)
         self.assertEqual(step_pieces.relief("misty-block", self.path), {"v": 1})
+        self.assertEqual(step_pieces.terrain_facts(self.path)["facts"], [{"v": 1}])
         self.assertEqual(step_pieces.reading_facts(self.path), [{"v": 1}])
         self.assertEqual(step_pieces.document(step_pieces.SETTLE, self.path), {"natural": {"v": 1}})
         self.assertEqual(step_pieces.document(step_pieces.CENSUS, self.path), {"rooms": {"v": 1}})
@@ -62,10 +65,11 @@ class SmallInputsPieces(unittest.TestCase):
 
     def test_recipe_declares_pieces_only_and_no_handoff_files(self):
         self.assertEqual(recipe.RELEASE_STEPS["1r"].writes, (("store", "relief"),))
+        self.assertEqual(recipe.RELEASE_STEPS["1t"].writes, (("store", "terrain_fact"), ("store", "terrain_fact_area")))
         self.assertEqual(recipe.RELEASE_STEPS["2"].writes, (("store", "fact"), ("store", "facts.code")))
         self.assertEqual(recipe.RELEASE_STEPS["4"].writes, (("store", "settle_input"), ("store", "census_storyoff")))
         for reader in ("5", "7"):
-            for kind in (step_pieces.RELIEF, step_pieces.FACT, step_pieces.SETTLE, step_pieces.CENSUS):
+            for kind in (step_pieces.TERRAIN_FACT, step_pieces.TERRAIN_FACT_AREA, step_pieces.RELIEF, step_pieces.FACT, step_pieces.SETTLE, step_pieces.CENSUS):
                 self.assertIn(("store", kind), recipe.RELEASE_STEPS[reader].reads, (reader, kind))
 
     def test_bake_facts_step_writes_settle_and_census_pieces_and_fails_without_inputs(self):

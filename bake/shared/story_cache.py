@@ -100,7 +100,8 @@ def base_parts(args, arguments, environ=None, project=None):
     """The key's parts but its code: the label, the versions, the arguments, the inputs and the knobs."""
     from bake.shared import step_pieces
     from bake.shared import manifest, surface_resume
-    pieces = step_pieces.kinds_digest((step_pieces.RELIEF, step_pieces.FACT, step_pieces.SETTLE))
+    pieces = step_pieces.kinds_digest((step_pieces.TERRAIN_FACT, step_pieces.TERRAIN_FACT_AREA,
+                                       step_pieces.RELIEF, step_pieces.FACT, step_pieces.SETTLE))
     values = {"passes": args.story_passes - 1, "arguments": arguments_of(args),
               "inputs": input_sums(arguments, getattr(args, "story_shifts", None), project),
               "area_masks": _area_mask_hashes(),

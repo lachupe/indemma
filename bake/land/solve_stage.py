@@ -65,7 +65,7 @@ def solve_stage(ctx, region=None):
             pass
         recipe.setdefault("facts", {}).setdefault("areas", {}).setdefault(area_name, {})[setting] = value
     layer = load_layer(rooms, args.map, wanted, {"areas": args.pandora_areas,
-                                                 "facts": args.facts, "hand": args.facts_hand}, recipe)
+                                                 "facts": None, "hand": args.facts_hand}, recipe)
     drafts = [area["name"] for area in layer["areas"] if area["draft"]]
     if drafts and os.path.realpath(args.out) == os.path.realpath(os.path.join(PROJECT, "data", "world")):
         sys.exit("%s is a draft: its land is never written into data/world; name another --out" % ", ".join(drafts))

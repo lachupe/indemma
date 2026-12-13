@@ -62,8 +62,7 @@ class ReleaseDryRun(unittest.TestCase):
     def recipe_of(self, tag, tier, out, **more):
         return recipe.command(tier, MAP, out, arda=store_paths.arda(),
                               edges=into(tag, "edges.json.gz"), people=into(tag, "people.json"),
-                              front_stairs=into(tag, "front_stairs.json"),
-                              facts=into(tag, "terrain_facts.json"), **more)
+                              front_stairs=into(tag, "front_stairs.json"), **more)
 
     def test_stage_one_and_two_are_the_recipes(self):
         self.assertEqual(after(self.steps[5], "python3"), self.recipe_of("5", "release-land", out_of("5"), keep=out_of("5", "keep")))
@@ -98,7 +97,7 @@ class ReleaseDryRun(unittest.TestCase):
 
     def test_the_inputs_are_the_recipes(self):
         made = recipe.inputs(MAP, WORK)
-        self.assertEqual(len(made), 7)
+        self.assertEqual(len(made), 8)
         for argv in [argv for _, _, argv in made]:
             self.assertTrue(any(argv in [[w for w in after(words, argv[0]) if w != "--no-ingest"] for words in commands if argv[0] in words] for commands in self.every.values()))
         by = {title.split(":")[0]: argv for _, title, argv in made}
@@ -106,6 +105,7 @@ class ReleaseDryRun(unittest.TestCase):
         self.assertEqual(by["props"][:3], ["python3", "-m", "bake.props.transform_props"])
         self.assertEqual(by["reading facts"][:3], ["python3", "-m", "bake.facts.transform_facts"])
         self.assertEqual(by["rooms layout"][:3], ["python3", "-m", "bake.layout_rooms.transform_layout_rooms"])
+        self.assertEqual(by["terrain facts of this map and its area masks (bake/facts/terrain_facts.py)"][:3], ["python3", "-m", "bake.facts.terrain_facts"])
         self.assertEqual(by["rooms"][:3], ["python3", "-m", "bake.rooms.transform_rooms"])
         self.assertEqual(by["bake facts"][:3], ["python3", "-m", "bake.inputs.bake_facts_step"])
         self.assertNotIn("env", by["bake facts"])
@@ -419,7 +419,7 @@ class ReleaseResume(StubRelease):
 
 
 class Tiers(unittest.TestCase):
-    steps = dict(edges="/e", people="/p", front_stairs="/f", facts="/t")
+    steps = dict(edges="/e", people="/p", front_stairs="/f")
     paths = dict(steps, arda="/a", workers=8, dump="/d/inputs.pkl", keep="/k")
 
     def test_release_stage_two_ships_the_ledges_from_the_notch(self):
@@ -446,8 +446,8 @@ class Tiers(unittest.TestCase):
     def test_every_tier_takes_the_steps_files_and_has_no_default(self):
         for tier in recipe.TIERS:
             argv = recipe.command(tier, MAP, "/o", **self.paths)
-            self.assertEqual([argv[argv.index(flag) + 1] for flag in ("--edges", "--people", "--front-stairs", "--facts")],
-                             ["/e", "/p", "/f", "/t"])
+            self.assertEqual([argv[argv.index(flag) + 1] for flag in ("--edges", "--people", "--front-stairs")],
+                             ["/e", "/p", "/f"])
             for left in self.steps:
                 with self.assertRaises(ValueError, msg=(tier, left)):
                     recipe.command(tier, MAP, "/o", **dict(self.paths, **{left: None}))
