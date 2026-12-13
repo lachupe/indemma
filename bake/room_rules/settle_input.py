@@ -13,7 +13,6 @@ WORLD = ""
 STOREY_SECTIONS = ("storeys", "dropped", "squeezed", "occupied")
 LAND_SECTIONS = ("bridges", "decks", "under", "afloat", "over_by_hand", "frames", "spaces", "house_floors", "land",
                  "way_down_reach", "way_hole_margin")
-_HELD = {}
 
 
 class NoSettleInput(LookupError):
@@ -110,19 +109,13 @@ def _read(tx):
 
 
 def document(map_path, store_file=None):
-    """build() of the map at `map_path` from the store's pieces (`store_file`, else the checkout's); one build a process for the same
-    map and the same pieces."""
+    """build() of the map at `map_path` from the store's pieces (`store_file`, else the checkout's)."""
     from bake.room_rules.room_facts.catalogue import Catalogue
-    from bake.shared import step_pieces
     from bake.shared.store import Store, store_path
     map_path = os.path.abspath(map_path)
     store = Store(store_file or store_path(), create=False)
     try:
-        tx = store.reader()
-        held = (map_path, tuple(sorted(step_pieces.kinds_digest(KINDS, store_file).items())))
-        if held in _HELD:
-            return _HELD[held]
-        raw_layout, storey_sections, land_sections, raw_facts = _read(tx)
+        raw_layout, storey_sections, land_sections, raw_facts = _read(store.reader())
     finally:
         store.close()
     catalogue = Catalogue.read(map_path)
@@ -133,6 +126,4 @@ def document(map_path, store_file=None):
         raise NoSettleInput("settle input: layout_room pieces miss %d map rooms (run step 3l)" % sum(rid not in lrooms for rid in catalogue.rooms))
     if any(rid not in rfacts for rid in catalogue.rooms):
         raise NoSettleInput("settle input: room_fact pieces miss %d map rooms (run step 3r)" % sum(rid not in rfacts for rid in catalogue.rooms))
-    _HELD.clear()
-    _HELD[held] = build(catalogue, lrooms, rfacts, storey_sections, land_sections, map_path)
-    return _HELD[held]
+    return build(catalogue, lrooms, rfacts, storey_sections, land_sections, map_path)
