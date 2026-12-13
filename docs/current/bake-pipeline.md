@@ -372,8 +372,7 @@ two-stage recipe is `release.sh`'s, and no check runs it yet.
 ### The release steps, one by one (measured 2026-12-12)
 
 Every step runs in its own folder under the work folder (ADR 0346): it reads only its `in/` (links to earlier steps' `out/`) and the
-piece kinds it declares, and writes only its `out/` and the kinds it owns (one writer per kind). Data only goes forward. Steps 1 and 1s
-(found refresh, readings' sides) are outside the rule and not run; 11 places the release into `data/world`, 12 pushes the store.
+piece kinds it declares, and writes only its `out/` and the kinds it owns (one writer per kind). Data only goes forward. Found refresh (`tools/found_refresh.sh`) and `tools/readings_sides.py` are authoring tools run before committing (ADR 0352); `release.sh --run` checks both read-only via `bake.inputs.found_fresh` before `begin`. Steps 11 (place into `data/world`) and 12 (push the store) are outside the folder rule.
 
 Times: the cold bake of 2026-12-12 (`bake.step_folders try-all`, an empty store, arch, 3898 s in all). "Run" is the step's own command;
 the folder check after it is 0.4-5 s. A Godot step's time includes its wait for a Godot slot.

@@ -33,12 +33,12 @@ Out: the files the game loads from `data/world/` (the land, water, paint, cover,
 room tiles, far levels and their records), `manifest.json` (what was made from what) and `verified.json` (the verify's
 stamp). The store push (step 12) uploads them as the world pack.
 
-In between: 37 steps, 9 of which start Godot. A cold release takes about 65 minutes on the test machine; most of it is
+In between: 35 steps, 8 of which start Godot. A cold release takes about 65 minutes on the test machine; most of it is
 four steps (`3` edges, `5` and `7` the two land stages, `8f` the far levels).
 
 ```
+found_fresh (read-only freshness check on found.json and readings_sides.json, ADR 0352)
 begin (the map, overlays, readings into the store)
-  1 1s (found refresh; skipped by landings and trials)
   1m 1r 2 2p props 3l 1t 3 3r 4          inputs: facts, people, props, the layout with no land, edges, rooms
   5                                       land, stage 1 (no ledges)
   6e 6c 6w                                planned on stage 1's land: edge answers, cave shell members, ways and ledges
@@ -66,8 +66,8 @@ begin (the map, overlays, readings into the store)
    outside its folder. Then `out/` goes read-only, `tmp/` is removed and `done.json` is written last.
 
 The rule behind this is the user's (ADR 0346): a step reads only its `in/` and the piece kinds it declares, and writes only
-its `out/` and the kinds it owns. Data only moves forward. Steps 1, 1s, 11 and 12 are outside the rule (`OUTSIDE`): they
-write committed files, place the release or push the store.
+its `out/` and the kinds it owns. Data only moves forward. Steps 11 and 12 are outside the rule (`OUTSIDE`): they
+place the release or push the store. Found refresh and `readings_sides.py` are authoring tools outside the release (ADR 0352).
 
 A step's `done.json` holds its code sums (`step_sums()`, `:136`: the import graph of its Python entries, the static reach of
 its Godot scripts with the engine and native libraries, its named files), the knobs, its normalised arguments, the sum of its
