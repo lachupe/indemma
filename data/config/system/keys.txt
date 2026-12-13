@@ -139,6 +139,7 @@
 #bind Shift+I=#window inventory
 #bind P=#window sheet
 #bind Shift+P=#window sheet
+#bind Shift+Slash=#window keymap
 # MUME's stat in the lower right while held, as Keypad Enter (FEAT.479; the user, 2026-12-04: "keep both"). The modes
 # are `#change mood aggressive`, `#change cast quick`, `#change mood next` ..., unbound: the Keys window binds them
 # (FEAT.413). `#change wimpy 999` (flee at the first blow; the hero frame's button after the hit-point bar, FEAT.512)

@@ -283,6 +283,7 @@ func window(args: String) -> String:
 		"line": ports.ui.console.focus_input()
 		"map": camera_controller.toggle_large_map()
 		"keys": commands.open_dialog()
+		"keymap": commands.main_menu.open_keymap()
 		"settings": commands.main_menu.open_settings("")
 		"grid":
 			ports.map.window().toggle_grid()
@@ -294,7 +295,7 @@ func window(args: String) -> String:
 				var script: Script = feature.get_script()
 				if script != null and script.resource_path.get_file() == file and feature.has_method("toggle"):
 					feature.call("toggle")
-		_: return "map, inventory, sheet, skills, keys, settings, grid or line"
+		_: return "map, inventory, sheet, skills, keys, keymap, settings, grid or line"
 	return ""
 
 ## #dev editor|mobs|collector: a developer's window, only while the Developer menu is on.

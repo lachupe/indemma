@@ -894,3 +894,4 @@ client_blocks_smoke fast
 client_manual_smoke fast
 drift_toasts_smoke fast
 rescue_call_smoke fast
+keymap_overlay_smoke fast

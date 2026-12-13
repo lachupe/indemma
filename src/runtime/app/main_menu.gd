@@ -18,6 +18,7 @@ var mob_panel: MobPanel
 var settings := SettingsWindow.new()
 var graphics: GraphicsDialog
 var map_requests: MapRequestsPage = null
+var keymap: KeymapOverlay = null
 
 func _init(explorer_ports: Contexts) -> void:
 	HeldNodes.own(self)
@@ -99,6 +100,7 @@ func build_menu() -> void:
 	var entries: MenuRegistry = menu.registry
 	entries.add(&"game.settings", "Game", "Settings…", func() -> void: open_settings(""), 10)
 	entries.add(&"help.keys", "Game", "Keys and mouse…", func() -> void: open_settings(SettingsWindow.CLIENT), 20)
+	entries.add(&"help.keymap", "Game", "Keymap…", open_keymap, 21, "#window keymap")
 	entries.add_separator("Game", 80)
 	entries.add(&"game.quit", "Game", "Exit client", func() -> void: editor.confirm_discard(func() -> void: ports.ui.viewport().get_tree().quit(), "quit"), 90)
 	build_collector_entries(entries)
@@ -439,6 +441,18 @@ func open_map_requests() -> void:
 
 func open_settings(tab: String) -> void:
 	settings.open(tab)
+
+func open_keymap() -> void:
+	if keymap == null:
+		keymap = KeymapOverlay.new()
+		keymap.bindings = ports.ui.hud.bindings
+		keymap.edit_requested.connect(func() -> void: open_settings(SettingsWindow.CLIENT))
+		ports.ui.hud.add_popup(keymap)
+		DialogStack.join(keymap, keymap.close)
+	if keymap.visible:
+		keymap.close()
+		return
+	keymap.open()
 
 func load_key_layers() -> void:
 	var chosen: Dictionary = key_profile()
