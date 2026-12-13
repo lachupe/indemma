@@ -1,13 +1,15 @@
 ---
 id: "FEAT.610"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "presentation/lighting"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "1584784968f1 2026-12-13"
+stage: "shots"
 branch: "feat/visuals-610-warm-lights"
+stage_note: "landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.610 — Visuals 2: Warm town street lighting, torches, campfires, carried lights and inhabited building windows
