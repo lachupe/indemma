@@ -758,15 +758,9 @@
   "tools/face_report.gd": {
    "max-line-length": 10
   },
-  "tools/far_ways_report.gd": {
-   "max-line-length": 1
-  },
   "tools/frame_census.gd": {
    "max-line-length": 1,
    "unused-argument": 1
-  },
-  "tools/land_rooms_probe.gd": {
-   "max-line-length": 1
   },
   "tools/land_signatures.gd": {
    "max-line-length": 1
@@ -793,9 +787,6 @@
   "tools/reach_probe.gd": {
    "max-line-length": 2
   },
-  "tools/redhorn_probe.gd": {
-   "unused-argument": 1
-  },
   "tools/render_probe.gd": {
    "max-line-length": 3
   },
@@ -808,9 +799,6 @@
   "tools/room_mobs.gd": {
    "max-line-length": 2
   },
-  "tools/skirt_probe.gd": {
-   "max-line-length": 1
-  },
   "tools/spaces.gd": {
    "max-line-length": 1
   },
@@ -819,9 +807,6 @@
   },
   "tools/surface_owns_probe.gd": {
    "max-line-length": 1
-  },
-  "tools/town_strips.gd": {
-   "function-variable-name": 1
   },
   "tools/zone_models.gd": {
    "max-line-length": 1

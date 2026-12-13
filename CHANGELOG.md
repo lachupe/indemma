@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-13 — Buildings, roofs and props now show PBR roughness, specular and rain-wet sheen; town streets gain stone macro-variation, mortar moss, wall-base grime, feathered borders and reflective puddles; and Settings > Camera / #view oblique adds an Oblique 3/4 town camera framing preset.
+
 ## 2026-12-13 — Towns, Blue Mountains halls, caves and camps now cast warm amber street, lantern, torch, campfire and porch pools at dusk and underground on Enhanced Forward+, inhabited buildings glow with mullioned windows at night, and carried light sources emit HDR glow and tint the player light pool.
 
 ## 2026-12-13 — Graphics > Atmosphere (Enhanced) adds filmic AgX tone mapping, subtle HDR bloom, contact shadows, wet reflections, sky-tinted natural ambient and outdoor aerial depth haze on Balanced/Full presets while keeping Minimum/Laptop and Compatibility on Classic.
@@ -294,5 +296,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-09 — Three palettes for the windows and the HUD: Westmarch (the new default), Imladris and Gondor, chosen from preview cards in Settings › Interface and in the guide. Claude and Classic are gone; a saved choice of either becomes Westmarch.
 
 ## 2026-12-09 — The big cave systems and ruined cities now sound alike all through: what is heard throughout the Troll Caves, Fornost or the Dwarven Halls reaches every room of them.
-
-## 2026-12-09 — Many more rooms now sound of what their words and their neighbours describe: streams and rapids, wind on exposed hills, birds and insects in the woods, echoes through whole cave systems, wolves where they howl, voices and forges in towns.

@@ -196,8 +196,11 @@ class Declared(unittest.TestCase):
                 )
             env = {k: v for k, v in os.environ.items() if k != "BAKE_LOCK_HELD"}
             env["MUME_BAKE_STORE"] = store_file
+            env["MUME_CACHE"] = os.path.join(tmp, "cache")
             env["PYTHONPATH"] = os.path.abspath(ROOT)
             with mock.patch.dict(os.environ, env, clear=True), \
+                    mock.patch.object(step_folders, "WORLD", os.path.join(tmp, "world")), \
+                    mock.patch.object(step_folders, "ASSETS", os.path.join(tmp, "assets")), \
                     mock.patch.object(step_folders, "step_sums", return_value={"stub": "1"}), \
                     mock.patch.object(step_folders, "_sources", return_value="src-1"), \
                     mock.patch.object(step_folders, "uses_godot", return_value=False):
@@ -1565,9 +1568,12 @@ class BakeLock(unittest.TestCase):
         self.enterContext(mock.patch.object(step_folders, "_preflight", return_value=0))
         self.steps = {"a": recipe.Code(writes=("one.txt",))}
         env = {k: v for k, v in os.environ.items() if k != "BAKE_LOCK_HELD"}
-        env.update({"MUME_BAKE_STORE": os.path.join(self.tmp, "store", "pieces.sqlite"), "BAKE_LOCK": self.lock})
+        env.update({"MUME_BAKE_STORE": os.path.join(self.tmp, "store", "pieces.sqlite"), "BAKE_LOCK": self.lock,
+                    "MUME_CACHE": os.path.join(self.tmp, "cache")})
         patches = [mock.patch.dict(os.environ, env, clear=True),
                    mock.patch.object(recipe, "RELEASE_STEPS", self.steps),
+                   mock.patch.object(step_folders, "WORLD", os.path.join(self.tmp, "world")),
+                   mock.patch.object(step_folders, "ASSETS", os.path.join(self.tmp, "assets")),
                    mock.patch.object(step_folders, "step_sums", return_value={"a.sh": "1"})]
         for patch in patches:
             patch.start()
