@@ -13,6 +13,7 @@ var ticks: Dictionary[StringName, CheckBox] = {}
 var reset_button := Button.new()
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "InputSettingsPage"
 	add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	add_to_group(SettingsWindow.ROWS_PAGE)

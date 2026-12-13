@@ -57,6 +57,8 @@ static var player_tree: PackedStringArray = [
 	"Settings › Camera & View › Walking camera in third person › Off",
 	"Settings › Camera & View › Walking camera in third person › Gentle",
 	"Settings › Camera & View › Walking camera in third person › Normal",
+	"Settings › Camera & View › High view framing › Classic north",
+	"Settings › Camera & View › High view framing › Oblique 3/4",
 	"Settings › Camera & View › Labels in third person: Place names › Show",
 	"Settings › Camera & View › Labels in third person: Place names › Small",
 	"Settings › Camera & View › Labels in third person: Place names › Normal",

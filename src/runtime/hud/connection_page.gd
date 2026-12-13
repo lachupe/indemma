@@ -15,6 +15,7 @@ var reset_button := Button.new()
 var _filling: bool = false
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "ConnectionPage"
 	add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	add_to_group(SettingsWindow.ROWS_PAGE)
