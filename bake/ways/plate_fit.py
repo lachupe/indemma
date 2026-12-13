@@ -38,19 +38,6 @@ def opening_outline(placed, spot):
     return (cut[0], -(cut[1] + cut[3]), cut[2], cut[3])
 
 
-def small_plate_reach():
-    most = F(0.0)
-    for small in (small_kind(ws.FINISH_NATURAL), small_kind(ws.FINISHED)):
-        sx, sy = small["size"]
-        ox, oy, ow, oh = opening_outline({"way": str(small["way"]), "size": [sx, sy], "at": [0.0, 0.0]}, (0.0, 0.0))
-        ex, ey = F(ox + ow), F(oy + oh)
-        for cx, cy in ((ox, oy), (ex, ey), (ox, ey), (ex, oy)):
-            reach = F(math.sqrt(float(F(cx * cx + cy * cy))))
-            if reach > most:
-                most = reach
-    return float(F(most + F(plate_rim.HOLE_MARGIN)))
-
-
 def snapped32(value, step):
     step = F(step)
     return F(np.floor(F(value) / step + F(0.5))) * step

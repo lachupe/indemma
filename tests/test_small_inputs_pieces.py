@@ -78,14 +78,18 @@ class SmallInputsPieces(unittest.TestCase):
             bake_facts_step.run("map", self.path, say=lambda _: None)
 
         with self.store.tx() as tx:
+            tx.put("layout_room", "meta", {"paths_drawn": True, "has_elevation": False}, "layout_rooms")
             tx.put("layout_room", "mume:1", {"frame": "", "cell": [0, 0, 0], "centre": [0.0, 0.0], "size": [1.0, 1.0]}, "layout_rooms")
+            for k in ("storeys", "dropped", "squeezed", "occupied"):
+                tx.put("layout_storey", k, {} if k in ("storeys", "dropped") else [], "layout_rooms")
+            for k, v in (("bridges", []), ("decks", {}), ("under", []), ("afloat", []), ("over_by_hand", []),
+                         ("frames", {}), ("spaces", {}), ("house_floors", []), ("land", {}),
+                         ("way_down_reach", 1.7), ("way_hole_margin", 0.5)):
+                tx.put("layout_land", k, v, "layout_rooms")
             tx.put("room_fact", "mume:1", {"deathtrap": False, "waded": False, "natural_terrain": "HILLS"}, "rooms")
-            tx.put("people", "mume:1", {"people": "men", "by": "area"}, "people")
-            tx.put("props_room", "mume:1", {"baked_props": []}, "props")
 
         fake_cat = mock.Mock(ids={"mume:1": "1"}, rooms={"1": {"name": "Hill", "fields": {}, "exits": {}, "coord": (0, 0, 0)}})
         with mock.patch.object(bake_facts_step.Catalogue, "read", return_value=fake_cat), \
-                mock.patch.object(bake_facts_step.Overlay, "load", return_value=mock.Mock(rooms=lambda: {})), \
                 mock.patch.object(bake_facts_step, "build", return_value=(settle_stub, census_stub)):
             self.assertEqual(bake_facts_step.run("map", self.path, say=lambda _: None), (2, 2))
             self.assertEqual(bake_facts_step.run("map", self.path, say=lambda _: None), (0, 0))
