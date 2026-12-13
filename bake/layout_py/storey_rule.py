@@ -63,15 +63,19 @@ class Frame:
         return min(one_end[0], two_end[0]) - max(one.x, two.x) > TOUCH and min(one_end[1], two_end[1]) - max(one.y, two.y) > TOUCH
 
 
+class StoreyInputs(ValueError):
+    pass
+
+
 def _read(path):
     full = os.path.join(PROJECT, path)
-    if not os.path.exists(full):
-        return None
+    if not os.path.isfile(full):
+        raise StoreyInputs("the storey rule reads %s, and it is not there" % path)
     with open(full, encoding="utf-8") as handle:
         try:
             return json.load(handle)
-        except ValueError:
-            return None
+        except ValueError as error:
+            raise StoreyInputs("the storey rule reads %s, and it is not JSON: %s" % (path, error)) from None
 
 
 def given():

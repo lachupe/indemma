@@ -9,6 +9,7 @@ from bake.layout_py import rect_index, room_positions, rule_settings, space_ids,
 from bake.layout_py.godot_values import Vector2, Vector2i, Vector3, Vector3i
 from bake.layout_py.map_layout import HORIZONTAL, OFFSETS, WORLD, mmapper_cell, of_room
 from bake.layout_py.overlay_schema import LAYOUT_NAMED, LAYOUT_OVER
+from bake.shared import grid
 
 IN_WORLD_RULES = ("cave", "house", "enclosed")
 
@@ -142,8 +143,6 @@ def stands_in_world(layout, record, holder):
 LEGEND_HOUSE = 1.0
 FOREST_GROUND = ("FOREST", "BRUSH")
 STACKED = "stacked storeys"
-SIZE = ml.SIZE
-LEVEL_HEIGHT = ml.LEVEL_HEIGHT
 
 
 def _find(values, value):
@@ -246,7 +245,7 @@ def stated_fit(layout, entry, front_room):
         return stated
     if front_room in layout.rooms:
         centre = ml.centre_of(layout, front_room)
-        stated["at"] = [(float(at[0]) - float(centre[0])) * SIZE, (float(at[1]) - float(centre[1])) * SIZE]
+        stated["at"] = [(float(at[0]) - float(centre[0])) * grid.CELL_UNITS, (float(at[1]) - float(centre[1])) * grid.CELL_UNITS]
     return stated
 
 
@@ -275,14 +274,14 @@ def face_taken(layout, front_room, side, at, size, round_middle):
     if not climbed:
         return False
     base = ml.centre_of(layout, front_room) if round_middle else gm.v2_of(front_cell)
-    middle = gm.add2(base, gm.div2(at, SIZE))
-    half = gm.mul2(gm.div2(size, SIZE), 0.5)
+    middle = gm.add2(base, gm.div2(at, grid.CELL_UNITS))
+    half = gm.mul2(gm.div2(size, grid.CELL_UNITS), 0.5)
     cell = gm.rect2(gm.sub2(Vector2(float(across[0]), float(across[1])), Vector2(0.5, 0.5)), gm.ONE2)
     return gm.rect_intersects(gm.rect_grow(gm.rect2(gm.sub2(middle, half), gm.mul2(half, 2.0)), -0.01), cell)
 
 
 def put_fit(record, origin, at, size, facing):
-    record["front_fit"] = {"at": gm.add2(origin, gm.div2(at, SIZE)), "size": gm.div2(size, SIZE), "facing": facing, "toward": gm.neg2(at)}
+    record["front_fit"] = {"at": gm.add2(origin, gm.div2(at, grid.CELL_UNITS)), "size": gm.div2(size, grid.CELL_UNITS), "facing": facing, "toward": gm.neg2(at)}
 
 
 def stand_spaces(layout, ground=None):
@@ -793,8 +792,8 @@ def place_in_own_cells(layout, record, front):
     for cell in cells:
         low = gm.min2i(low, Vector2i(cell[0], cell[1]))
         high = gm.max2i(high, Vector2i(cell[0], cell[1]))
-    at = gm.mul2(gm.sub2(gm.mul2(gm.v2(low[0] + high[0], low[1] + high[1]), 0.5), gm.v2_of(front_cell)), SIZE)
-    size = gm.mul2(gm.v2(high[0] - low[0] + 1, high[1] - low[1] + 1), SIZE)
+    at = gm.mul2(gm.sub2(gm.mul2(gm.v2(low[0] + high[0], low[1] + high[1]), 0.5), gm.v2_of(front_cell)), grid.CELL_UNITS)
+    size = gm.mul2(gm.v2(high[0] - low[0] + 1, high[1] - low[1] + 1), grid.CELL_UNITS)
     facing = ml.BEARINGS[door]
     record["fit"] = 1.0
     record["scale"] = 1.0
@@ -813,7 +812,7 @@ def place_in_own_cells(layout, record, front):
         land /= len(cells)
     front_units = rect_index.units(front_cell)
     centre = gm.add3(front_units, gm.v3(at[0], 0.0, -at[1]))
-    moved = gm.add3(rect_index.units(shift), gm.v3(0.0, front_units[1] - level * LEVEL_HEIGHT, 0.0))
+    moved = gm.add3(rect_index.units(shift), gm.v3(0.0, front_units[1] - level * grid.LEVEL_HEIGHT, 0.0))
     record["level"] = {"floor": "cells" if parent == ml.WORLD else "none", "land": land, "on_ground": False,
                        "transform": gm.transform(gm.IDENTITY_BASIS, moved),
                        "placement": gm.transform(gm.basis_axis_angle(gm.UP, -gm.deg_to_rad(facing)), centre), "centre": centre}
@@ -915,17 +914,17 @@ def place(layout, record):
     tangent2 = Vector2(float(tangent[0]), float(tangent[1]))
     if best and best_scale >= settings.miniature_floor:
         middle = gm.add2(gm.div2(gm.mul2(normal2, 1.0 + best[2]), 2.0), gm.div2(gm.mul2(tangent2, best[1] - best[0]), 2.0))
-        at = gm.mul2(middle, SIZE)
-        width_units = (best[0] + best[1] + 1) * SIZE
-        depth_units = best[2] * SIZE
+        at = gm.mul2(middle, grid.CELL_UNITS)
+        width_units = (best[0] + best[1] + 1) * grid.CELL_UNITS
+        depth_units = best[2] * grid.CELL_UNITS
         size = gm.v2(width_units, depth_units) if normal[0] == 0 else gm.v2(depth_units, width_units)
         by = "fit"
     elif reach[0] >= 1:
-        at = gm.mul2(normal2, SIZE)
-        size = gm.mul2(gm.ONE2, SIZE)
+        at = gm.mul2(normal2, grid.CELL_UNITS)
+        size = gm.mul2(gm.ONE2, grid.CELL_UNITS)
         by = "across"
     else:
-        at = gm.mul2(normal2, SIZE * 0.5 - settings.inside_spot * 0.5)
+        at = gm.mul2(normal2, grid.CELL_UNITS * 0.5 - settings.inside_spot * 0.5)
         size = gm.mul2(gm.ONE2, settings.inside_spot)
         by = "inside"
     stated = hand_footprint(fit, {"at": at, "size": size, "facing": facing_default})
@@ -935,13 +934,13 @@ def place(layout, record):
     if bool(stated["by_hand"]):
         by = "hand"
     if not space_schema.door_only(record) and face_taken(layout, front_room, side, at, size, "at" in fit):
-        at = gm.mul2(normal2, SIZE * 0.5 - settings.inside_spot * 0.5)
+        at = gm.mul2(normal2, grid.CELL_UNITS * 0.5 - settings.inside_spot * 0.5)
         size = gm.mul2(gm.ONE2, settings.inside_spot)
         by = "inside"
     record.pop("legend_house", None)
     if space_schema.door_only(record):
-        house = gm.mul2(normal2, SIZE * (0.5 + LEGEND_HOUSE * 0.5))
-        house_size = gm.mul2(gm.ONE2, SIZE * LEGEND_HOUSE)
+        house = gm.mul2(normal2, grid.CELL_UNITS * (0.5 + LEGEND_HOUSE * 0.5))
+        house_size = gm.mul2(gm.ONE2, grid.CELL_UNITS * LEGEND_HOUSE)
         in_miniature = parent != ml.WORLD and str(layout.frames.spaces.get(parent, {}).get("display", "")) == "miniature"
         if reach[0] >= 1 and not in_miniature and not bool(stated["by_hand"]) and not face_taken(layout, front_room, side, house, house_size, False):
             at = house
@@ -949,11 +948,11 @@ def place(layout, record):
             by = "house"
             record["legend_house"] = True
         else:
-            at = gm.mul2(normal2, SIZE * 0.5 - 0.5)
+            at = gm.mul2(normal2, grid.CELL_UNITS * 0.5 - 0.5)
             size = gm.ONE2
             by = "door"
     record["footprint_by"] = by
-    record["inside"] = abs(at[0]) < SIZE * 0.5 and abs(at[1]) < SIZE * 0.5
+    record["inside"] = abs(at[0]) < grid.CELL_UNITS * 0.5 and abs(at[1]) < grid.CELL_UNITS * 0.5
     stated_at = "at" in fit
     origin = gm.v2_of(front_cell)
     if stated_at or bool(record["inside"]):
@@ -962,7 +961,7 @@ def place(layout, record):
     quarter = gm.posmod(gm.roundi(rotation / 90.0), 2) == 1
     east_span = float(span[1] if quarter else span[0])
     north_span = float(span[0] if quarter else span[1])
-    scale = min(min(size[0] / SIZE / east_span, size[1] / SIZE / north_span), 1.0)
+    scale = min(min(size[0] / grid.CELL_UNITS / east_span, size[1] / grid.CELL_UNITS / north_span), 1.0)
     if "scale" in entry:
         scale = gm.clampf(float(entry["scale"]), 0.01, 1.0)
     if legend:
@@ -1000,14 +999,14 @@ def place(layout, record):
             right = min(best[1], settings.model_cells - 1)
             left = min(best[0], settings.model_cells - 1 - right)
             middle = gm.add2(gm.div2(gm.mul2(normal2, 1.0 + deep_cells), 2.0), gm.div2(gm.mul2(tangent2, right - left), 2.0))
-            at = gm.mul2(middle, SIZE)
-            across_units = (left + right + 1) * SIZE
-            deep_units = deep_cells * SIZE
+            at = gm.mul2(middle, grid.CELL_UNITS)
+            across_units = (left + right + 1) * grid.CELL_UNITS
+            deep_units = deep_cells * grid.CELL_UNITS
             size = gm.v2(across_units, deep_units) if normal[0] == 0 else gm.v2(deep_units, across_units)
             record["footprint_by"] = "fit, cut to a model's"
     stated_turn = "facing" in fit
     if record["display"] == "miniature" and gm.posmod(gm.roundi(rotation / 90.0), 4) != 0 and not stated_turn and "scale" not in entry:
-        flat = min(min(size[0] / SIZE / span[0], size[1] / SIZE / span[1]), 1.0)
+        flat = min(min(size[0] / grid.CELL_UNITS / span[0], size[1] / grid.CELL_UNITS / span[1]), 1.0)
         if flat >= max(settings.miniature_floor, scale * 0.5):
             facing = ml.BEARINGS[door]
             rotation = 0.0
@@ -1018,8 +1017,8 @@ def place(layout, record):
             record["scale"] = scale
     put_fit(record, origin, at, size, facing)
     if not bool(record["inside"]) and space_doors.front_look(record) != "none":
-        centre_cells = gm.add2(origin, gm.div2(at, SIZE))
-        half = gm.mul2(gm.div2(size, SIZE), 0.5)
+        centre_cells = gm.add2(origin, gm.div2(at, grid.CELL_UNITS))
+        half = gm.mul2(gm.div2(size, grid.CELL_UNITS), 0.5)
         covered_claims = space_nesting.claim(layout, parent, record["id"], centre_cells, half, front_cell[2])
         for other, cells in covered_claims.items():
             layout.warnings.append("Space %s: its footprint%s covers %s's in %s" % (
@@ -1033,22 +1032,22 @@ def place(layout, record):
             count = sum(1 for cell in claimed if claimed[cell] == record["id"])
             if count > 0 and str(record.get("stands", "")) != "room":
                 floor_by = "cells"
-    centre = gm.add3(gm.v3(origin[0] * SIZE, front_units[1], -origin[1] * SIZE), gm.v3(at[0], 0.0, -at[1]))
+    centre = gm.add3(gm.v3(origin[0] * grid.CELL_UNITS, front_units[1], -origin[1] * grid.CELL_UNITS), gm.v3(at[0], 0.0, -at[1]))
     turn = gm.basis_axis_angle(gm.UP, -gm.deg_to_rad(rotation))
     stretch = gm.ONE2
     if str(record.get("display", "")) == "miniature" and "scale" not in entry:
-        east = min(size[0] / SIZE / east_span, 1.0)
-        north = min(size[1] / SIZE / north_span, 1.0)
+        east = min(size[0] / grid.CELL_UNITS / east_span, 1.0)
+        north = min(size[1] / grid.CELL_UNITS / north_span, 1.0)
         stretch = gm.v2(gm.clampf((north if quarter else east) / scale, 1.0, settings.max_stretch),
                         gm.clampf((east if quarter else north) / scale, 1.0, settings.max_stretch))
     basis = gm.basis_mul(turn, gm.basis_scale(gm.v3(scale * stretch[0], scale, scale * stretch[1])))
     low = box["low"]
     high = box["high"]
-    box_centre = gm.v3((low[0] + high[0]) * 0.5 * SIZE, int(record["front_level"]) * LEVEL_HEIGHT, -(low[1] + high[1]) * 0.5 * SIZE)
+    box_centre = gm.v3((low[0] + high[0]) * 0.5 * grid.CELL_UNITS, int(record["front_level"]) * grid.LEVEL_HEIGHT, -(low[1] + high[1]) * 0.5 * grid.CELL_UNITS)
     n = Vector3(float(normal[0]), 0.0, float(-normal[1]))
     t = Vector3(float(tangent[0]), 0.0, float(-tangent[1]))
-    half_x = span[0] * SIZE * 0.5
-    half_z = span[1] * SIZE * 0.5
+    half_x = span[0] * grid.CELL_UNITS * 0.5
+    half_z = span[1] * grid.CELL_UNITS * 0.5
     near_depth = math.inf
     far_depth = -math.inf
     near_along = math.inf
@@ -1061,13 +1060,13 @@ def place(layout, record):
         far_along = max(far_along, gm.dot3(turned_corner, t))
     door_offset = ml.OFFSETS[door]
     door_units = gm.add3(rect_index.units(layout.places.local[entrance]),
-                         gm.mul3(gm.mul3(Vector3(float(door_offset[0]), 0.0, float(-door_offset[1])), SIZE), 0.5))
+                         gm.mul3(gm.mul3(Vector3(float(door_offset[0]), 0.0, float(-door_offset[1])), grid.CELL_UNITS), 0.5))
     door_turned = gm.basis_xform(basis, gm.sub3(door_units, box_centre))
     foot_depth = size[0] if normal[0] != 0 else size[1]
     foot_along = size[1] if normal[0] != 0 else size[0]
     into = gm.dot3(centre, n) - foot_depth * 0.5 - near_depth
     front_centre = ml.centre_of(layout, front_room)
-    doorway = gm.v3(front_centre[0] * SIZE, front_units[1], -front_centre[1] * SIZE)
+    doorway = gm.v3(front_centre[0] * grid.CELL_UNITS, front_units[1], -front_centre[1] * grid.CELL_UNITS)
     sideways = gm.dot3(doorway, t) - gm.dot3(door_turned, t)
     least = gm.dot3(centre, t) - foot_along * 0.5 - near_along
     most = gm.dot3(centre, t) + foot_along * 0.5 - far_along

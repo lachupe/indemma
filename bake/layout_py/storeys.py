@@ -10,6 +10,7 @@ from bake.layout_py import rect_index
 from bake.layout_py import space_nesting
 from bake.layout_py.godot_values import Vector2, Vector2i, Vector3, Vector3i
 from bake.shared import way_shape
+from bake.shared import grid
 
 UNBOUNDED = 1 << 20
 ONE_LEVEL_NEAR = 3
@@ -171,7 +172,7 @@ def way_spot(layout, id, place):
 
 def entrance_reach(layout, entrance, place):
     cell = ml.cell_of(layout, entrance)
-    middle = gm.mul2(gm.sub2(ml.centre_of(layout, entrance), gm.v2_of(cell)), ml.SIZE)
+    middle = gm.mul2(gm.sub2(ml.centre_of(layout, entrance), gm.v2_of(cell)), grid.CELL_UNITS)
     if not place:
         return middle
     return gm.add2(middle, way_spot(layout, entrance, place))
@@ -180,7 +181,7 @@ def entrance_reach(layout, entrance, place):
 def storey_fit(layout, parent, stairwell, reach, low, high, entrance, level):
     vertical = layout.claimed.vertical
     for scale in layout.settings.vertical_scales:
-        over = gm.sub2(stairwell, gm.div2(gm.mul2(reach, scale), ml.SIZE))
+        over = gm.sub2(stairwell, gm.div2(gm.mul2(reach, scale), grid.CELL_UNITS))
         west = over[0] + (low[0] - entrance[0] - 0.5) * scale
         east = over[0] + (high[0] - entrance[0] + 0.5) * scale
         south = over[1] + (low[1] - entrance[1] - 0.5) * scale
@@ -230,10 +231,10 @@ def place_vertical(layout, record, ways=None):
     front_units = rect_index.units(front_cell)
     origin = ml.centre_of(layout, front_room)
     placement.put_fit(record, origin, at, size, facing)
-    centre = gm.add3(gm.v3(origin[0] * ml.SIZE, front_units[1], -origin[1] * ml.SIZE), gm.v3(at[0], 0.0, -at[1]))
-    if abs(at[0]) >= ml.SIZE * 0.5 or abs(at[1]) >= ml.SIZE * 0.5:
-        middle = gm.add2(origin, gm.div2(at, ml.SIZE))
-        half = gm.mul2(gm.div2(size, ml.SIZE), 0.5)
+    centre = gm.add3(gm.v3(origin[0] * grid.CELL_UNITS, front_units[1], -origin[1] * grid.CELL_UNITS), gm.v3(at[0], 0.0, -at[1]))
+    if abs(at[0]) >= grid.CELL_UNITS * 0.5 or abs(at[1]) >= grid.CELL_UNITS * 0.5:
+        middle = gm.add2(origin, gm.div2(at, grid.CELL_UNITS))
+        half = gm.mul2(gm.div2(size, grid.CELL_UNITS), 0.5)
         for y in range(gm.floori(middle[1] - half[1] + 0.5), gm.ceili(middle[1] + half[1] - 0.5) + 1):
             for x in range(gm.floori(middle[0] - half[0] + 0.5), gm.ceili(middle[0] + half[0] - 0.5) + 1):
                 space_nesting.touch(layout, parent, Vector3i(x, y, front_cell[2]), record["id"])
@@ -245,7 +246,7 @@ def place_vertical(layout, record, ways=None):
         cell = layout.places.local[room]
         low = gm.min2i(low, Vector2i(cell[0], cell[1]))
         high = gm.max2i(high, Vector2i(cell[0], cell[1]))
-    stairwell = gm.v2(origin[0] + at[0] / ml.SIZE, origin[1] + at[1] / ml.SIZE)
+    stairwell = gm.v2(origin[0] + at[0] / grid.CELL_UNITS, origin[1] + at[1] / grid.CELL_UNITS)
     reach = entrance_reach(layout, entrance, ways.get("inside", {})) if seated else gm.ZERO2
     meet = seated and bool(ways.get("inside", {}))
     best = storey_fit(layout, parent, stairwell, reach, low, high, entrance_cell, level)
@@ -273,7 +274,7 @@ def place_vertical(layout, record, ways=None):
         if record["display"] == "miniature" and placement.stacked(layout, record):
             record["display"] = "portal"
             record["display_by"] = placement.STACKED
-    over = gm.sub2(stairwell, gm.div2(gm.mul2(reach, scale), ml.SIZE))
+    over = gm.sub2(stairwell, gm.div2(gm.mul2(reach, scale), grid.CELL_UNITS))
     if record["display"] == "miniature":
         vertical = layout.claimed.vertical
         if parent not in vertical:
@@ -283,7 +284,7 @@ def place_vertical(layout, record, ways=None):
             for x in range(gm.floori(over[0] + (low[0] - entrance_cell[0] - 0.5) * scale + 0.501),
                            gm.ceili(over[0] + (high[0] - entrance_cell[0] + 0.5) * scale - 0.501) + 1):
                 vertical[parent][Vector3i(x, y, level)] = record["id"]
-    target = gm.v3(centre[0] - reach[0] * scale, level * ml.LEVEL_HEIGHT, centre[2] + reach[1] * scale)
+    target = gm.v3(centre[0] - reach[0] * scale, level * grid.LEVEL_HEIGHT, centre[2] + reach[1] * scale)
     basis = gm.basis_scale(gm.mul3(Vector3(1.0, 1.0, 1.0), scale))
     record["level"] = {"floor": "room" if parent == ml.WORLD else "none", "land": 0.0, "on_ground": False,
                        "transform": gm.transform(basis, gm.sub3(target, gm.basis_xform(basis, rect_index.units(entrance_cell)))),

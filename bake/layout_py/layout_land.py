@@ -456,3 +456,21 @@ def bank_pairs(layout):
         if pairs:
             result[rid] = pairs
     return result
+
+
+UNDER_DECK_LEAST = 1.2
+
+
+def deck_over(layout, rid):
+    river = land_read.under_bridge(layout, rid)
+    if river:
+        return river
+    if rid not in layout.rooms:
+        return ""
+    frame = ml.frame_of(layout, rid)
+    for other in ml.rooms_at(layout, frame, ml.cell_of(layout, rid)):
+        if other != rid and (other in layout.land.decks or "bridge" in ml.room_name(layout, other).lower()) \
+                and ground_choice.room_floor(layout, other) > ground_choice.room_floor(layout, rid) + UNDER_DECK_LEAST \
+                and rect_index.rects_overlap(ml.rect_of(layout, rid), ml.rect_of(layout, other)):
+            return other
+    return ""

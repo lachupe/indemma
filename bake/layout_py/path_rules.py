@@ -10,13 +10,13 @@ from bake.layout_py.godot_values import GodotObject, Vector2i, Vector3i
 from bake.layout_py import map_layout as ml, rect_index as rx
 from bake.layout_py.map_layout import OFFSETS, WORLD
 from bake.shared import vec32 as v32
+from bake.shared import grid
 
 MOST_FREE = 3
 PIVOT_BARRED = ("WATER", "RAPIDS", "SHALLOW", "UNDERWATER", "CITY", "INDOORS")
 BUILT_TERRAIN = ("CITY", "INDOORS")
 SHEER = 0.6
 GENTLE = 0.16
-GRID_SIZE = 16.0
 SIDES = ml.HORIZONTAL
 OPPOSITE = {"west": "east", "east": "west", "north": "south", "south": "north"}
 X, W, K, UNDER = "X", "W", "K", "UNDER"
@@ -63,7 +63,7 @@ def crossing_offset(cell, side, storey):
 
 
 def climbable(rise, free):
-    return abs(rise) <= SHEER * GRID_SIZE * float(max(free, 1))
+    return abs(rise) <= SHEER * grid.CELL_UNITS * float(max(free, 1))
 
 
 def own_exits(a, direction, b):
@@ -246,7 +246,7 @@ def classify(ctx, a, direction, b):
         first = ground_choice.room_floor(layout, pivot) - ground_choice.room_floor(layout, a)
         second = ground_choice.room_floor(layout, b) - ground_choice.room_floor(layout, pivot)
         return record(ctx, K, a, direction, b, [], pivot, [here, step, there], rise, False,
-                      abs(first) > GENTLE * GRID_SIZE or abs(second) > GENTLE * GRID_SIZE)
+                      abs(first) > GENTLE * grid.CELL_UNITS or abs(second) > GENTLE * grid.CELL_UNITS)
     course = said_cells(ctx, a, direction, here, there, storey)
     if not course:
         if not cell_free(ctx, step, storey):
@@ -336,7 +336,7 @@ def crosses_room(layout, rid, far):
     end = v32.center(ml.rect_of(layout, far))
     leaves = span_in(ml.rect_of(layout, rid), start, end)[1]
     enters = span_in(ml.rect_of(layout, far), start, end)[0]
-    least = PIECE_CROSS / GRID_SIZE
+    least = PIECE_CROSS / grid.CELL_UNITS
     run = v32.distance(start, end)
     reach = v32.grow(rx.expand_to((start[0], start[1], 0.0, 0.0), end), least)
     lo = min(ml.storey_of(layout, rid), ml.storey_of(layout, far))

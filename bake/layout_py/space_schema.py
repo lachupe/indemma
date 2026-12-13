@@ -6,8 +6,8 @@ from bake.layout_py import godot_math as gm
 from bake.layout_py import overlay_schema, space_ids
 from bake.layout_py.godot_values import Vector2
 from bake.room_rules.room_facts import overlay as room_overlay
+from bake.shared import grid
 
-UNITS = 16.0
 MAIN_WAY = "front"
 OFFSET = "offset"
 LOOK_DOOR = "door"
@@ -56,7 +56,7 @@ def said_fit(entry):
     if isinstance(portal.get(OFFSET), list):
         fit["at"] = list(portal[OFFSET])
     if isinstance(portal.get("size"), list):
-        fit["size"] = [float(portal["size"][0]) * UNITS, float(portal["size"][1]) * UNITS]
+        fit["size"] = [float(portal["size"][0]) * grid.CELL_UNITS, float(portal["size"][1]) * grid.CELL_UNITS]
     if "facing" in portal:
         fit["facing"] = portal["facing"]
     if bool(portal.get("own", False)):
@@ -175,7 +175,7 @@ def precedes(layout, a, b):
 
 def fit_units(record, missing):
     fit = record.get("front_fit")
-    return gm.mul2(fit["size"], UNITS) if isinstance(fit, dict) and "size" in fit else missing
+    return gm.mul2(fit["size"], grid.CELL_UNITS) if isinstance(fit, dict) and "size" in fit else missing
 
 
 def fit_facing(record):
@@ -259,7 +259,7 @@ def space_to_v4(record, front):
     if "at" in footprint:
         front_portal[OFFSET] = list(footprint["at"])
     if "size" in footprint:
-        front_portal["size"] = [float(footprint["size"][0]) / UNITS, float(footprint["size"][1]) / UNITS]
+        front_portal["size"] = [float(footprint["size"][0]) / grid.CELL_UNITS, float(footprint["size"][1]) / grid.CELL_UNITS]
     if "facing" in footprint:
         front_portal["facing"] = footprint["facing"]
     if bool(footprint.get("own", False)):

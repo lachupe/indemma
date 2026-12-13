@@ -16,16 +16,14 @@ from bake.room_rules.room_facts import layout as room_layout
 from bake.shared import exit_rule, plate_rim
 from bake.ways import kinds, plate_fit
 from bake.shared import vec32 as v32
+from bake.shared import grid
 
 SCHEMA = 14
 SIDES = ("west", "north", "east", "south")
 DIRECTIONS = ("west", "north", "east", "south", "up", "down")
 VERTICAL = ("up", "down")
 STACK_REACH = 3
-UNDER_DECK_LEAST = 1.2
 PALISADE_RING_FAMILIES = ("patch", "enclosed")
-GRID_SIZE = 16.0
-LEVEL_HEIGHT = 4.6
 DIGITS = 14
 MAX_DECIMALS = 32
 
@@ -100,21 +98,6 @@ def flow_of(catalogue, layout, rid):
                 there = flows[other]
                 total = v32.add(total, v32.mul((there[0], there[1]), there[2]))
     return v32.div(total, 2.0) if v32.length(total) > 0.001 else (0.0, 0.0)
-
-
-def deck_over(layout, rid):
-    river = land_read.under_bridge(layout, rid)
-    if river:
-        return river
-    if rid not in layout.rooms:
-        return ""
-    frame = ml.frame_of(layout, rid)
-    for other in ml.rooms_at(layout, frame, ml.cell_of(layout, rid)):
-        if other != rid and (other in layout.land.decks or "bridge" in ml.room_name(layout, other).lower()) \
-                and ground_choice.room_floor(layout, other) > ground_choice.room_floor(layout, rid) + UNDER_DECK_LEAST \
-                and rx.rects_overlap(ml.rect_of(layout, rid), ml.rect_of(layout, other)):
-            return other
-    return ""
 
 
 def deck_banks(layout, rid):
@@ -286,7 +269,7 @@ class Emit:
         self.readers = readers
         layout, r = self.layout, readers
         self.fields = {
-            "deck_over": lambda rid: deck_over(layout, rid),
+            "deck_over": lambda rid: layout_land.deck_over(layout, rid),
             "under_bridge": lambda rid: land_read.under_bridge(layout, rid),
             "river_under": lambda rid: ml.river_under(layout, rid),
             "deck_banks": lambda rid: deck_banks(layout, rid),

@@ -107,7 +107,7 @@ class Reach(unittest.TestCase):
             self.assertIn(rel, reach, "the layout and settle steps read it")
         self.assertGreater(len(reach), 100, "the one-level rule found 44; the full reach is the layout's whole closure")
         self.assertFalse([r for r in reach if r.startswith("tests/")], "the bake must not reach a test script")
-        direct = set(manifest.GODOT_CODE["layout_rooms"]) | {"bake/ground/ground_ways.gd"}
+        direct = set(manifest.GODOT_CODE["edge_land"]) | {"bake/ground/ground_ways.gd"}
         self.assertTrue(reach - direct)
 
     def test_the_kinds_are_apart(self):

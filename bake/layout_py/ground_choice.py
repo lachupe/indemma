@@ -1,25 +1,22 @@
 """GroundHeight (src/shared/map/height/ground_height.gd) and GroundChoice (bake/ground/ground_choice.gd) over the layout state: the
 layout's own ground object `layout.ground`, whose `land` is a world_surface.GroundLand (no land in 3l; the step's fine land, Source FINE,
 in 6e, 6w, 8s and 8). The land as drawn is bake/shared/land_samples' (the one owner of GroundHeight.land_at_point); a floor is the land's
-where the land holds the room, the drawn space's ground or the elevation elsewhere; a room's relief and edge its ground shape. `Records`
-answers the ground records GroundChoice stands in for (f, g, e, rl, ed, s, h, q, S, bf, fd) to the way rules' LandLayout over the
-layout state."""
+where the land holds the room, the drawn space's ground or the elevation elsewhere; a room's relief and edge its ground shape. The ground
+records GroundChoice stands in for are ground_records.py's."""
 from __future__ import annotations
 
 import math
-from collections.abc import Mapping
 
 import numpy as np
 
-from bake.layout_py import face_depth, map_layout, rect_index, terrain_facts
+from bake.layout_py import map_layout
 from bake.layout_py import godot_math as gm
 from bake.layout_py import world_surface as ws
 from bake.layout_py.godot_values import Rect2, Vector2, Vector3
-from bake.shared import land_samples, plate_rim as plate_rims
+from bake.shared import grid, land_samples, plate_rim as plate_rims
 from bake.shared import vec32 as v32
 
 NONE, SAMPLER, FINE = ws.NO_LAND, ws.SAMPLER, ws.FINE
-LEVEL_HEIGHT = 4.6
 SIZE = 16.0
 DECK_WATER_REACH = 4.0
 LIFT_OFF_LAND = 0.25
@@ -292,7 +289,7 @@ def fine_floor(layout, rid):
     if math.isnan(drawn):
         return math.nan
     storey = map_layout.storey_of(layout, rid)
-    return drawn - storey * LEVEL_HEIGHT if storey != 0 else drawn
+    return drawn - storey * grid.LEVEL_HEIGHT if storey != 0 else drawn
 
 
 def land_under(layout, rid):
@@ -303,7 +300,7 @@ def land_under(layout, rid):
 
 
 def stand_height(layout, rid):
-    return room_floor(layout, rid) + map_layout.storey_of(layout, rid) * LEVEL_HEIGHT
+    return room_floor(layout, rid) + map_layout.storey_of(layout, rid) * grid.LEVEL_HEIGHT
 
 
 def raise_of(layout, rid):
@@ -389,7 +386,7 @@ def same_band(layout, a, b):
     lb = lifts.get(b, 0.0)
     if la == lb:
         return True
-    return abs(la - lb) < LEVEL_HEIGHT * 0.5 * min(map_layout.scale_of(layout, a), map_layout.scale_of(layout, b))
+    return abs(la - lb) < grid.LEVEL_HEIGHT * 0.5 * min(map_layout.scale_of(layout, a), map_layout.scale_of(layout, b))
 
 
 def seated_floor(layout, baked, rid):
@@ -495,94 +492,3 @@ def land_holds(layout, rid):
     return surface_answer(layout, layout.version, "r" + rid, holds)
 
 
-def ground_shape(reads, layout, rid):
-    indoor = reads.sky.indoor(rid)
-    relief = terrain_facts.relief_of(reads.catalogue, layout, rid, not indoor)
-    edge = [] if indoor else terrain_facts.land_edge(reads.catalogue, layout, rid)
-    if not relief and edge:
-        relief = terrain_facts.flat_relief(reads.catalogue, layout, rid)
-    return relief, edge
-
-
-def surfaced(reads, layout, rid):
-    indoor = reads.sky.indoor(rid)
-    return (not indoor or bool(reads.floors.natural_terrain(rid)) or house(reads.catalogue.state, layout, rid)) and land_holds(layout, rid)
-
-
-class Record(Mapping):
-    def __init__(self, reads, layout, rid):
-        self.reads, self.layout, self.rid = reads, layout, rid
-        self.known = {}
-
-    def shape(self):
-        if "rl" not in self.known:
-            self.known["rl"], self.known["ed"] = ground_shape(self.reads, self.layout, self.rid)
-        return self.known
-
-    def value(self, key):
-        if key == "f":
-            return room_floor(self.layout, self.rid)
-        if key == "g":
-            under = ground_under(self.layout, self.rid)
-            return None if under == room_floor(self.layout, self.rid) else under
-        if key in ("rl", "ed"):
-            return self.shape()[key] or None
-        if key == "s":
-            scale = rect_index.relief_scale(self.layout, self.rid)
-            return None if scale == 1.0 else scale
-        if key == "S":
-            return surfaced(self.reads, self.layout, self.rid) or None
-        if key == "h":
-            return land_holds(self.layout, self.rid) or None
-        if key == "q":
-            return terrain_facts.grid_floor(self.layout, self.rid) or None
-        if key == "e":
-            return entrance_lift(self.layout, self.rid) or None
-        if key == "bf":
-            floor = baked_floor(self.layout, self.rid)
-            return None if math.isnan(floor) else floor
-        if key == "fd":
-            faces = [face_depth.face_depth(self.reads.catalogue, self.layout, self.rid, side) for side in range(4)]
-            return faces if any(depth != 0.0 for depth in faces) else None
-        raise map_layout.Unported("the 3l ground record's %r (GroundChoice.records) is not ported: step 3l never asks it" % key)
-
-    def __getitem__(self, key):
-        found = self.value(key)
-        if found is None:
-            raise KeyError(key)
-        return found
-
-    def get(self, key, default=None):
-        found = self.value(key)
-        return default if found is None else found
-
-    def __contains__(self, key):
-        return self.value(key) is not None
-
-    def __bool__(self):
-        return True
-
-    def __iter__(self):
-        return (key for key in ("f", "g", "e", "rl", "ed", "s", "h", "q", "S", "bf", "fd") if key in self)
-
-    def __len__(self):
-        return sum(1 for _ in self)
-
-
-class Records(Mapping):
-    def __init__(self, reads, layout):
-        self.reads, self.layout = reads, layout
-        self.held = {}
-
-    def __getitem__(self, rid):
-        if rid not in self.layout.rooms:
-            raise KeyError(rid)
-        if rid not in self.held:
-            self.held[rid] = Record(self.reads, self.layout, rid)
-        return self.held[rid]
-
-    def __iter__(self):
-        return iter(self.layout.rooms)
-
-    def __len__(self):
-        return len(self.layout.rooms)
