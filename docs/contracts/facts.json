@@ -2867,7 +2867,8 @@
    "readers": [
     "src/shared/map/map_overlay.gd",
     "bake/steps/bake_answer.gd",
-    "bake/surface/road_surfaces.py:recorded_streets"
+    "bake/surface/road_surfaces.py:recorded_streets",
+    "bake/layout_py/ground_model.py:room_ground"
    ],
    "mirrors": [],
    "forbid": [
@@ -6115,6 +6116,7 @@
     "tools/dressing_census.gd",
     "bake/rooms/material_rule.gd",
     "bake/ground/ground_model.gd:room_ground",
+    "bake/layout_py/ground_model.py:room_ground",
     "bake/ground/ground_edges.gd:street_kind",
     "src/runtime/rooms/room_materials.gd:dress_piece",
     "bake/steps/bake_answer.gd"
@@ -9697,7 +9699,18 @@
     "src/runtime/world/world_terrain.gd",
     "src/runtime/rooms/barrier_opening.gd"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "bake/layout_py/ground_model.py",
+     "of": "bake/ground/ground_model.gd",
+     "parity": "tests/test_ground_model.py"
+    },
+    {
+     "file": "bake/layout_py/road_offsets.py",
+     "of": "src/shared/map/road_offsets.gd",
+     "parity": "tests/test_ground_model.py"
+    }
+   ],
    "forbid": [
     {
      "pattern": "ground\\.(tile_ground|secret_sides|road_offsets|road_cell|road_snapshot)\\(|GroundTable\\.listed_storey|foot_rule\\(",
@@ -9714,6 +9727,8 @@
     }
    ],
    "guards": [
+    "tests/test_ground_model.py",
+    "tests/road_offsets_parity_smoke.gd",
     "tests/test_baked_layout_pieces.py",
     "tests/ground_build_smoke.gd",
     "tests/path_land_smoke.gd",
@@ -9906,7 +9921,8 @@
     "src/runtime/world/place_envelope.gd",
     "src/runtime/rooms/room_ways_builder.gd",
     "src/runtime/world/world_terrain.gd",
-    "src/shared/map/foot_read.gd"
+    "src/shared/map/foot_read.gd",
+    "bake/layout_py/foot_read.py:under_land"
    ],
    "mirrors": [
     {
