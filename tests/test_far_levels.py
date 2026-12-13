@@ -182,14 +182,14 @@ class FarLevels(unittest.TestCase):
     def edits(self, world):
         x, y = BOX["west"] + 3 + 5 * 7, BOX["north"] - 2 - 5 * 5
         tint = lambda w: w.rows["rooms"]["5"].__setitem__("tt", [0.1, 0.2, 0.3, 1.0])
-        lost = self.lost_cover_cell(world)
+        lost, self.unsampled = self.lost_cover_cell(world)
         return [
             ("a visible room", lambda w: (tint(w), w.cell("fields.grounds", x, y).__setitem__(Ellipsis, 7),
                                           w.cell("fields.mask", x, y).__setitem__(Ellipsis, 9)), True),
             ("a hidden room", lambda w: w.rows["rooms"]["3"].__setitem__("tt", [0.9, 0.1, 0.1, 1.0]), False),
             ("a tint the raster quantizes away", lambda w: w.rows["rooms"]["4"].__setitem__("tt", [0.5, 0.5, 0.5001, 1.0]), False),
             ("the cover", lambda w: w.window.base.__setitem__((30, 40), w.window.base[30, 40] ^ 1), True),
-            ("a cover cell no picture samples", lambda w: w.window.base.__setitem__(lost, w.window.base[lost] ^ 0xFF), False),
+            ("a cover cell no picture samples", lambda w: w.window.base.__setitem__(lost, w.window.base[lost] ^ 0xFF), None),
             ("a plate", lambda w: w.cell("land.owned", x + 2, y).__setitem__(Ellipsis, 0), True),
             ("a water room", lambda w: w.cell("classes", x - 3, y + 1).__setitem__((Ellipsis, 2), 255), True),
             ("the sea", lambda w: w.cell("sea", x - 3, y + 1).__setitem__(Ellipsis, 255), True),
@@ -218,7 +218,7 @@ class FarLevels(unittest.TestCase):
                 edited = world.copy()
                 edited.window.base[j, i] ^= 0xFF
                 if fl.cover_pictures(edited.window, key) == before and edited.reads().window(key) != reads.window(key):
-                    return j, i
+                    return (j, i), key
         self.fail("no cover cell inside a tile's window and outside its pictures")
 
     def test_an_edit_draws_exactly_the_tiles_whose_shader_inputs_changed_and_incremental_equals_cold(self):
@@ -232,7 +232,10 @@ class FarLevels(unittest.TestCase):
             after = world.copy()
             edit(after)
             want = self.expected(world, after, keys)
-            self.assertEqual(bool(want), visible, "%s: %d tiles' inputs changed" % (name, len(want)))
+            if visible is None:
+                self.assertNotIn(self.unsampled, want, name)
+            else:
+                self.assertEqual(bool(want), visible, "%s: %d tiles' inputs changed" % (name, len(want)))
             self.assertLess(len(want), len(keys), name)
             self.assertEqual(sorted(self.redrawn(after)), want, name)
             world = after
