@@ -56,16 +56,11 @@ def listed_storey(layout, rid):
 
 
 def feet(catalogue, layout, behind):
-    claims, watched = spaces_index(catalogue, layout)
-    watch = {}
-    for rid, spaces in watched.items():
-        for space in spaces:
-            watch.setdefault(space, PackedStringArray()).append(rid)
     result = {}
-    for space, cells in claims.items():
+    for space, cells in spaces_index(layout).items():
         rule = foot_rule(layout, space, cells)
         result[str(space)] = {"cells": list(cells), "rects": rule["rects"], "blend": rule["blend"], "paint": rule["paint"],
-                              "colour": rule["colour"], "kind": rule["kind"], "watch": watch.get(space, PackedStringArray()),
+                              "colour": rule["colour"], "kind": rule["kind"], "watch": PackedStringArray(),
                               "beside": foot_read.beside_rooms(layout, cells)}
         if foot_hidden(catalogue, layout, space, behind):
             result[str(space)]["hidden"] = True
@@ -148,8 +143,8 @@ def behind_rooms(rooms):
     return {rid: True for rid in ids if part[rid] in hidden_parts}
 
 
-def spaces_index(catalogue, layout):
-    space_claims, space_watch, on_land = {}, {}, {}
+def spaces_index(layout):
+    space_claims, on_land = {}, {}
     for cell, held in ground_edges.footprints(layout, ml.WORLD).items():
         if cell[2] != 0:
             continue
@@ -168,16 +163,7 @@ def spaces_index(catalogue, layout):
             space_claims[space] = kept
         else:
             del space_claims[space]
-    for space in space_claims:
-        front = ml.front_way(layout, space)
-        origin = str(front.get("room", ""))
-        watched = [origin, str(front.get("to", ""))]
-        if not origin or origin not in catalogue.rooms:
-            watched.extend(ml.space(layout, space).get("members", []))
-        for rid in watched:
-            if str(rid):
-                space_watch.setdefault(str(rid), []).append(space)
-    return space_claims, space_watch
+    return space_claims
 
 
 def foot_rule(layout, space, cells):
