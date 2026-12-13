@@ -83,7 +83,8 @@ def lay_out(map_path, people_path, props, props_layer, project=PROJECT, land=Non
     positions = {rid: tuple(rooms.rooms[rid]["coord"]) for rid in rooms.keys}
     ground = land_layout.Land(land.folder) if land is not None else land_layout.SampledLand(no_land())
     laid = land_layout.LandLayout.of_state(layout, ground, positions)
-    seat_vertical.commit_seat(layout, overlay, placed_ways.Ways(world, land_ask.Live(layout), laid, [], ground_placed.Ground(), {}))
+    front, ends = (land.front, land.ends) if land is not None else ({}, None)
+    seat_vertical.commit_seat(layout, overlay, placed_ways.Ways(world, land_ask.Live(layout), laid, [], ground_placed.Ground(), front, ends))
     return Laid(state, readers, emit, world, rooms, ground, positions)
 
 

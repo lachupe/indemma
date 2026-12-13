@@ -108,7 +108,7 @@ class Ways:
     def rooms(self):
         return POSITIONS
 
-    def placed_ways(self, rid, asked=()):
+    def room_ways(self, rid, asked=()):
         self.asked.append((rid, tuple(asked)))
         return self.placed.get(rid, {})
 

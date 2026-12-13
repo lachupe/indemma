@@ -103,7 +103,8 @@ class Reader(unittest.TestCase):
         self.assertEqual(inputs.surface.space_heights, {"space:a": {"level": 1.5}})
         self.assertIsNone(land_input.of_step("6e", folder).story)
         self.assertFalse(land_input.of_step("8", folder, heights_on=False).story.loaded)
-        self.assertTrue(inputs.rules)
+        self.assertIsNone(inputs.ends)
+        self.assertEqual(inputs.front, {})
 
     def test_a_folder_without_a_world_is_no_land(self):
         with self.assertRaises(ws.NoLand):
