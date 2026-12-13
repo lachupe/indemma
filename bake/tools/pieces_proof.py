@@ -60,14 +60,17 @@ OTHER_ORDER = BAKE_ORDER[::-1]
 
 
 def store_run(store_path, map_path, project, out, order=BAKE_ORDER):
+    from bake.shared import step_pieces
     os.makedirs(out, exist_ok=True)
     store = Store(store_path)
     try:
         got = {}
         for T, name in order:
-            got[T.NAME] = transform.run(T, store, map_path, os.path.join(out, name), READINGS, project, say=QUIET)
+            got[T.NAME] = transform.run(T, store, map_path, os.path.join(out, name) if T is transform_people else None, READINGS, project, say=QUIET)
     finally:
         store.close()
+    with open(os.path.join(out, FILES[1]), "w", encoding="utf-8") as handle:
+        json.dump(transform_facts.document(step_pieces.reading_facts(store_path)), handle, sort_keys=True)
     return got
 
 

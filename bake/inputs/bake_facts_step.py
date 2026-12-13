@@ -17,6 +17,8 @@ NAME = "bake_facts"
 
 
 def run(map_path, people_path, store_file=None, say=print):
+    map_path = os.path.abspath(map_path)
+    people_path = os.path.abspath(people_path)
     with paths.handover(NAME) as scratch:
         bake_out = os.path.join(scratch, "bake_input.json")
         settle_out = os.path.join(scratch, "settle_input.json")

@@ -52,9 +52,9 @@ echo "height_quick_world: baking the quick surface into $dir (logs in $work)"
 # stamp above covers the readings' code, so a changed reading rebakes the world; the file in data/world is not read, it may be
 # stale), the people of every room (bake/inputs/folk.py, O1), then the story-off settle input and census, one Godot start (INDEMMA_HEIGHTS=off
 # reads no heights.json: the unlifted layout), and the edge table.
-mkdir -p "$work.try-logs"
+mkdir -p "$work.try-logs" "$work.store"
 for tag in 1m 1t 1r 2 2p 3l 3 4; do
-  python3 -m bake.step_folders try "$tag" "--work=$work" "--map=$map" > "$work.try-logs/step$tag.try.log" 2>&1 \
+  env "MUME_BAKE_STORE=$work.store/pieces.sqlite" python3 -m bake.step_folders try "$tag" "--work=$work" "--map=$map" > "$work.try-logs/step$tag.try.log" 2>&1 \
     || { echo "height_quick_world: FAILED: step $tag ($work/$tag/step.log, $work.try-logs/step$tag.try.log)" >&2; exit 1; }
 done
 # The Arda inputs: the one resolver (tools/store_paths.py arda)
@@ -62,7 +62,7 @@ arda="$(python3 tools/store_paths.py arda)"
 mapfile -t command < <(python3 -m bake.recipe command quick "--map=$map" "--arda=$arda" "--people=$work/2p/out/people.json" \
   "--edges=$work/3/out/edges.json.gz" "--front-stairs=$work/3l/out/front_stairs.json" "--pandora-match=$work/1m/out/pandora_match.json" \
   "--facts=$work/1t/out/terrain_facts.json" "--out=$work/world")
-"${command[@]}" > "$work/bake.log" 2>&1 \
+env "MUME_BAKE_STORE=$work.store/pieces.sqlite" "${command[@]}" > "$work/bake.log" 2>&1 \
   || { echo "height_quick_world: FAILED: world_bake.py --surface quick ($work/bake.log)" >&2; exit 1; }
 # The two bakes share the story: the rooms' floors are the release's, but for the few the rivers' drain after the solve
 # lets down by its own amount in each mode (8 rooms, at most 0.34, on 2026-10-17). More, or more than 0.5, is a fault.
@@ -77,6 +77,7 @@ sys.exit(1 if len(differ) > 50 or (differ and differ[0][0] > 0.5) or len(quick) 
 EOF
 mv "$work"/*.log "$work.try-logs"/*.log "$work/world/"
 rmdir "$work.try-logs"
+rm -rf "$work.store"
 chmod -R u+w "$work"
 find "$work" -mindepth 1 -maxdepth 1 ! -name world -exec rm -rf {} +
 rm -rf "$dir"
