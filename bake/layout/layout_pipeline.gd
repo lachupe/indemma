@@ -42,12 +42,6 @@ class LayoutResult:
 	var vertical: Dictionary = {}
 	var error: String = ""
 
-static var observer: Callable = Callable()
-
-static func observe(boundary: String, result: LayoutResult, extra: Array) -> void:
-	if observer.is_valid():
-		observer.call(boundary, result, extra)
-
 static func load(map_path: String, overlay_paths: Array[String], opts: Options = null) -> LayoutResult:
 	if opts == null:
 		opts = Options.new()
@@ -207,11 +201,9 @@ static func commit(result: LayoutResult) -> void:
 		result.catalogue.layout = result.layout
 	result.overlay.claim()
 	result.overlay.forget_resolved()
-	var seated: int = LayoutSeat.seat_vertical(result.layout, result.catalogue, result.overlay, result.vertical)
-	observe("B9", result, [["seated", seated]])
+	LayoutSeat.seat_vertical(result.layout, result.catalogue, result.overlay, result.vertical)
 	MazeRule.of(result.catalogue).adopt(result.overlay)
 	LayoutFacts.fill(result.catalogue, result.overlay)
-	observe("B9f", result, [])
 
 static func warm() -> void:
 	RoomWays.warm()
@@ -285,9 +277,7 @@ static func _lay_out(result: LayoutResult, opts: Options) -> void:
 	result.placed = {"state": placed["state"], "why": placed["why"]}
 	var section: Dictionary = overlay.spaces() if opts.hand_spaces else {}
 	var positions: Dictionary = OverlayPositions.room_positions(overlay) if opts.hand_spaces else {}
-	observe("B3", result, [["moves", moves], ["placed", placed], ["spaces", section], ["positions", positions]])
 	LayoutSpaces.apply_spaces(layout, section, rules, positions)
-	observe("B4", result, [])
 	ReliefScale.apply(layout, overlay)
 	result.base_moved = layout.places.base_moved.duplicate()
 	result.timings["rules_ms"] = roundi(rules.elapsed_ms)
@@ -296,16 +286,14 @@ static func _lay_out(result: LayoutResult, opts: Options) -> void:
 	var solved: Dictionary = SpaceElevation.solve(catalogue, overlay, layout, parallel)
 	GroundChoice.write_elevation(layout, solved)
 	_end(result, "elevation", "elevation_ms", at)
-	observe("B6", result, [["base_moved", result.base_moved], ["solved", solved]])
 	at = Time.get_ticks_usec()
 	PathRules.find_all(layout, catalogue, overlay, result.surface)
 	result.timings["paths_ms"] = _ms_since(at)
 	at = _begin("water")
 	var paces: Dictionary = WaterFlow.paces(catalogue, overlay)
 	WaterFlow.give_paces(layout, paces)
-	var flows: Dictionary = WaterFlow.field(catalogue, layout)
+	WaterFlow.field(catalogue, layout)
 	_end(result, "water", "water_ms", at)
-	observe("B8", result, [["paces", paces], ["flows", flows]])
 	_check(result, opts)
 
 static func _check(result: LayoutResult, opts: Options) -> void:

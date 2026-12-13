@@ -1605,7 +1605,7 @@
    "sees": "the ends over the ground seated on the final land and every drawn end's heights between its floors",
    "stage": "3 bake Python",
    "owner": "bake/ways/seat_pieces.py:put",
-   "record": "pieces way_ground_seat and way_height (key room), release step 8s from bake_ways.gd --seat=ground; laid by way_records.lay_seats(), put_heights()",
+   "record": "pieces way_ground_seat and way_height (key room), release step 8s; laid by way_records.lay_seats(), put_heights()",
    "readers": [
     "bake/ways/way_records.py:taken",
     "bake/ways/way_export.py:export"
@@ -7635,7 +7635,7 @@
     "bake/ways/front_stairs.gd",
     "bake/layout_rooms/transform_layout_rooms.py",
     "bake/layout/room_layout.gd",
-    "bake/steps/bake_ways.gd",
+    "bake/layout_py/land_input.py",
     "bake/ways/way_records.py",
     "tools/world_bake.py"
    ],

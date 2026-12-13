@@ -504,7 +504,9 @@
     "bake.ways.placed_ways": "Ways: the vertical seat and the front stairs place the ways up and down by the way rules (the ways' one owner of a placed way)",
     "bake.ways.ground_placed": "Ground: the placed ways' ground over the layout, no land (the ways' one owner)",
     "bake.edges.land_ask": "Asked: the land questions answered as a bake with no land answers them (the edge step's one owner of a land answer)",
-    "bake.props.pieces": "rooms_of: the props pieces this step reads from the store as the props layer (the props step's one reader of its pieces)"
+    "bake.props.pieces": "rooms_of: the props pieces this step reads from the store as the props layer (the props step's one reader of its pieces)",
+    "bake.ways.ground_asks": "GroundAsks: the ground records' way keys (gw, pc) asked of the way rules over the live layout (the ways' one owner)",
+    "bake.layout.baked_layout": "state_of: the land layout's state as BakedLayout keeps it (the layout step's one encoder)"
    },
    "rows": {
     "layout_rooms": {
@@ -920,7 +922,8 @@
     "bake.side_pieces.yard_kinds": "the built lines of a yard: a way's yard gate stands in one",
     "bake.cave_shell.shell_members": "the cave shell's members' interface (record_of): the shell's rooms are placed by their rock's rule",
     "bake.props.kinds": "the props piece kind a way's room is woken by",
-    "bake.props.pieces": "the required props pieces reader: raises NoProps where the props step has not run, never an empty layer"
+    "bake.props.pieces": "the required props pieces reader: raises NoProps where the props step has not run, never an empty layer",
+    "bake.layout_rooms.transform_layout_rooms": "land_step, baked: the 6w and 8s layout on the step's land, put as the stage's layout pieces (the land layout chain (lay_out: load, place, seat; baked: the records filled and encoded), one owner shared with 3l)"
    },
    "code": {
     "way_export": {
@@ -992,7 +995,34 @@
       "data/model_doors.json",
       "data/props/way_shapes.json",
       "data/overlays/space_ids.json",
-      "tests/way_plate_ratchet.json"
+      "tests/way_plate_ratchet.json",
+      "data/overlays/found.json",
+      "data/overlays/heights_hand.json",
+      "data/overlays/house_census.json",
+      "data/overlays/layout_hand.json",
+      "data/overlays/pandora_seed.json",
+      "data/overlays/place_culture.json",
+      "data/overlays/places_envelopes.json",
+      "data/overlays/readings_ceilings.json",
+      "data/overlays/readings_climbs.json",
+      "data/overlays/readings_ground.json",
+      "data/overlays/readings.json",
+      "data/overlays/readings_light.json",
+      "data/overlays/readings_materials.json",
+      "data/overlays/readings_mist.json",
+      "data/overlays/readings_place.json",
+      "data/overlays/readings_places.json",
+      "data/overlays/readings_places_over.json",
+      "data/overlays/readings_sides.json",
+      "data/overlays/readings_skies.json",
+      "data/overlays/readings_water.json",
+      "data/overlays/regions.json",
+      "data/overlays/relief_climbs.json",
+      "data/overlays/relief_scale.json",
+      "data/vocab/directions.json",
+      "data/vocab/space_kinds.json",
+      "data/vocab/step_words.json",
+      "data/world/bake.json"
      ]
     },
     "way_seat": {
@@ -1009,7 +1039,34 @@
       "data/model_doors.json",
       "data/props/way_shapes.json",
       "data/overlays/space_ids.json",
-      "tests/way_plate_ratchet.json"
+      "tests/way_plate_ratchet.json",
+      "data/overlays/found.json",
+      "data/overlays/heights_hand.json",
+      "data/overlays/house_census.json",
+      "data/overlays/layout_hand.json",
+      "data/overlays/pandora_seed.json",
+      "data/overlays/place_culture.json",
+      "data/overlays/places_envelopes.json",
+      "data/overlays/readings_ceilings.json",
+      "data/overlays/readings_climbs.json",
+      "data/overlays/readings_ground.json",
+      "data/overlays/readings.json",
+      "data/overlays/readings_light.json",
+      "data/overlays/readings_materials.json",
+      "data/overlays/readings_mist.json",
+      "data/overlays/readings_place.json",
+      "data/overlays/readings_places.json",
+      "data/overlays/readings_places_over.json",
+      "data/overlays/readings_sides.json",
+      "data/overlays/readings_skies.json",
+      "data/overlays/readings_water.json",
+      "data/overlays/regions.json",
+      "data/overlays/relief_climbs.json",
+      "data/overlays/relief_scale.json",
+      "data/vocab/directions.json",
+      "data/vocab/space_kinds.json",
+      "data/vocab/step_words.json",
+      "data/world/bake.json"
      ]
     },
     "way_gates": {
@@ -1398,19 +1455,51 @@
     "bake.edges.edge_pieces": "the edges step's interface: the edge table's pieces the land's faces are answered from",
     "bake.edges.land_ask": "the edges' own ask of the land (its rows and keys) is the format the land answers",
     "bake.props.kinds": "the props piece kind the face answers are keyed by",
-    "bake.props.pieces": "the required props pieces reader: raises NoProps where the props step has not run, never an empty layer"
+    "bake.props.pieces": "the required props pieces reader: raises NoProps where the props step has not run, never an empty layer",
+    "bake.layout_rooms.transform_layout_rooms": "land_step: the 6e layout on the step's land, its raised faces answered over it (the land layout chain (lay_out: load, place, seat; baked: the records filled and encoded), one owner shared with 3l)"
    },
    "rows": {
     "edge_land": {
      "python": [
       "bake.edge_land.transform_edge_land"
      ],
-     "godot": [
-      "bake/steps/edge_land.gd"
-     ],
      "data": [
-      "bake/inputs/overlay_layer.py",
-      "bake/props/godot_bridge.py"
+      "data/overlays/found.json",
+      "data/overlays/heights_hand.json",
+      "data/overlays/house_census.json",
+      "data/overlays/layout_hand.json",
+      "data/overlays/pandora_seed.json",
+      "data/overlays/place_culture.json",
+      "data/overlays/places_envelopes.json",
+      "data/overlays/readings_ceilings.json",
+      "data/overlays/readings_climbs.json",
+      "data/overlays/readings_ground.json",
+      "data/overlays/readings.json",
+      "data/overlays/readings_light.json",
+      "data/overlays/readings_materials.json",
+      "data/overlays/readings_mist.json",
+      "data/overlays/readings_place.json",
+      "data/overlays/readings_places.json",
+      "data/overlays/readings_places_over.json",
+      "data/overlays/readings_sides.json",
+      "data/overlays/readings_skies.json",
+      "data/overlays/readings_water.json",
+      "data/overlays/regions.json",
+      "data/overlays/relief_climbs.json",
+      "data/overlays/relief_scale.json",
+      "data/overlays/space_ids.json",
+      "data/props/rules.json",
+      "data/props/wall_kits.json",
+      "data/props/way_shapes.json",
+      "data/props/ways.json",
+      "data/vocab/directions.json",
+      "data/vocab/room_words.json",
+      "data/vocab/space_kinds.json",
+      "data/vocab/step_words.json",
+      "data/vocab/terrain_kinds.json",
+      "data/world/bake.json",
+      "data/world/map_lineage.json",
+      "data/world/rule_settings.json"
      ]
     },
     "land_cells": {
@@ -1441,7 +1530,10 @@
     "bake.layout.room_rows",
     "bake.layout.transform_layout"
    ],
-   "imports": {},
+   "imports": {
+    "bake.layout_rooms.transform_layout_rooms": "place, lay_out, baked: the found land's search and the game's load laid out on the step's land (the land layout chain (lay_out: load, place, seat; baked: the records filled and encoded), one owner shared with 3l)",
+    "bake.props.pieces": "rooms_of: the props pieces this step reads from the store as the props layer (the props step's one reader of its pieces)"
+   },
    "code": {
     "layout": {
      "python": [
@@ -1452,13 +1544,44 @@
    "rows": {
     "layout": {
      "code": "layout",
-     "godot": [
-      "tools/found.gd",
-      "bake/steps/found_tool.gd"
-     ],
      "data": [
-      "bake/inputs/overlay_layer.py",
-      "bake/props/godot_bridge.py"
+      "data/overlays/found.json",
+      "data/overlays/heights_hand.json",
+      "data/overlays/house_census.json",
+      "data/overlays/layout_hand.json",
+      "data/overlays/pandora_seed.json",
+      "data/overlays/place_culture.json",
+      "data/overlays/places_envelopes.json",
+      "data/overlays/readings_ceilings.json",
+      "data/overlays/readings_climbs.json",
+      "data/overlays/readings_ground.json",
+      "data/overlays/readings.json",
+      "data/overlays/readings_light.json",
+      "data/overlays/readings_materials.json",
+      "data/overlays/readings_mist.json",
+      "data/overlays/readings_place.json",
+      "data/overlays/readings_places.json",
+      "data/overlays/readings_places_over.json",
+      "data/overlays/readings_sides.json",
+      "data/overlays/readings_skies.json",
+      "data/overlays/readings_water.json",
+      "data/overlays/regions.json",
+      "data/overlays/relief_climbs.json",
+      "data/overlays/relief_scale.json",
+      "data/overlays/space_ids.json",
+      "data/props/rules.json",
+      "data/props/wall_kits.json",
+      "data/props/way_shapes.json",
+      "data/props/ways.json",
+      "data/vocab/directions.json",
+      "data/vocab/room_words.json",
+      "data/vocab/space_kinds.json",
+      "data/vocab/step_words.json",
+      "data/vocab/terrain_kinds.json",
+      "data/world/bake.json",
+      "data/world/map_lineage.json",
+      "data/world/rule_settings.json",
+      "data/world_overlay.json"
      ]
     }
    }

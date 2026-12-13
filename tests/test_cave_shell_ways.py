@@ -21,7 +21,7 @@ SIZE = {"hole": [2.0, 2.0], "stairs": [1.8, 5.0], "climb": [2.2, 1.3], "tree": [
 
 
 def record(direction, kind, at=(0.0, 3.5), placed_by="shell", **flags):
-    """A way record's end as bake/steps/bake_ways.gd writes it (its plain fields)."""
+    """A way record's end as the ways step writes it (its plain fields)."""
     hx, hy = SIZE[kind][0] / 2.0, SIZE[kind][1] / 2.0      # facing 0 or 180: the footprint's box is its size (the game's offsets)
     box = [-hx, -hy, hx, hy]
     shape = {"footprint_off": box, "opening_off": box, "arrow_off": [0.0, hy]}
@@ -681,7 +681,7 @@ class WaysStandLevel(unittest.TestCase):
 
 
 class SidePassage(unittest.TestCase):
-    """FIX.795 step 3: two shell rooms side by side on two storeys, their way the branch "side passage" (bake/steps/bake_ways.gd): the
+    """FIX.795 step 3: two shell rooms side by side on two storeys, their way the branch "side passage" (the ways step): the
     shell opens the rock of both storeys along the passage the records give, a ramp from the lower room's floor at its foot to the upper's
     at its head. Rules on made-up rooms, not the map's numbers."""
 

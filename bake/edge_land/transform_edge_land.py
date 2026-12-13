@@ -4,7 +4,8 @@ bake/edges/edge_pieces.py kind edge_land) answered by THIS bake's stage-1 land, 
     python3 -m bake.edge_land.transform_edge_land --map=M --land=DIR --stage=S --out=FILE [--store=P]
 
 A river's bank, the land and the sea at a cell are read from the store's `side_bank` and `land_cells` pieces of stage S
-(bake/edge_land/answers.py) every run (the land folder gives the box and Godot's land); a rock face is the layout's on that land, asked of Godot (bake/steps/edge_land.gd) only when the face questions or the land moved
+(bake/edge_land/answers.py) every run (the land folder gives the box); a rock face is the layout's on that land (faces_of(): the 6e layout in
+Python), laid out only when the face questions, the land, the props or the code moved
 (faces_key(); piece ASKED/"faces"). The answers are pieces of kind `land_answer` (question -> answer): the change log names the
 questions whose answer moved, and the records they pick are the only ones that change (pick()).
 """
@@ -13,7 +14,6 @@ from __future__ import annotations
 import argparse
 import json
 import os
-import subprocess
 import sys
 
 from bake.edge_land import land_cells_step, side_banks
@@ -24,6 +24,7 @@ from bake.edges import land_ask
 from bake.props import kinds as props_kinds, pieces as props_pieces
 from bake.edge_land.land_cells import NoLand
 from bake.edge_land.side_banks import NoBanks
+from bake.layout_py import world_surface
 from bake.shared.world_io import as_folder
 from bake.shared.gzip_io import gzip_writer
 
@@ -33,14 +34,13 @@ ASKED = "land_asked"
 FACES = "faces"
 def inputs(stage):
     return edge_pieces.KINDS + (land_cells_step.kind(stage), side_banks.kind(stage), props_kinds.ROOM)
-PRODUCER = "bake/steps/edge_land.gd"
 NO_LAND = {"bank": "", "land": False, "sea": False}
 
 
 class AnswersFailed(Exception):
-    def __init__(self, code):
-        super().__init__("the land's answers (bake/steps/edge_land.gd) exited %d" % code)
-        self.code = code
+    def __init__(self, missing):
+        super().__init__("the land's answers miss %d questions: %s" % (len(missing), ", ".join(missing[:8])))
+        self.code = 1
 
 
 class NoAlternative(ValueError):
@@ -52,21 +52,14 @@ def no_land_answer(question):
     return question.endswith("|1") if kind == "face" else NO_LAND[kind]
 
 
-def faces_of(questions, map_path, land, scratch):
-    """{question: answer} of the face questions on stage 1's land `land` (Godot, through a slot). Raises AnswersFailed."""
+def faces_of(questions, map_path, land, props):
+    """{question: answer} of the face questions on stage 1's land `land`: the 6e layout on it (transform_layout_rooms.land_step) asked
+    whether each side shows a raised face (answers.faces)."""
     if not questions:
         return {}
-    asked, out = os.path.join(scratch, "edge_land_questions.json"), os.path.join(scratch, "edge_land_answers.json")
-    with open(asked, "w") as handle:
-        json.dump(sorted(questions), handle)
-    if os.path.exists(out):
-        os.remove(out)
-    status = subprocess.call(["env", "MUME_WORLD_FINE=%s" % os.path.abspath(land), "tools/godot_slot.sh", "./run.sh", "--headless",
-                              "--script", PRODUCER, "--", "--map=%s" % map_path, "--questions=%s" % asked, "--out=%s" % out], cwd=PROJECT)
-    if status != 0 or not os.path.isfile(out):
-        raise AnswersFailed(status or 1)
-    with open(out) as handle:
-        return json.load(handle)
+    from bake.layout_rooms import transform_layout_rooms
+    state = transform_layout_rooms.land_step("6e", map_path, land, props).state
+    return land_answers.faces(state.catalogue, state.overlay, state.layout, questions)
 
 
 class UnlistedAnswer(ValueError):
@@ -135,20 +128,20 @@ def props_sums(held):
 
 
 def faces_key(code, map_path, land, questions, props):
-    """What the face answers are answers of: the step's Godot reach (manifest.static_code()), the bake's input sums with the map's, the land's content
-    (land_sums()), the props pieces Godot lays the rooms out with (props_sums()), and the face questions."""
+    """What the face answers are answers of: the step's code (manifest.step_code(): its Python graph and data files), the bake's input sums with the map's, the land's content
+    (land_sums()), the props pieces the rooms are laid out with (props_sums()), and the face questions."""
     from bake.shared import manifest
     from bake import bake_inputs
     return manifest.key({"code": code, "inputs": bake_inputs.input_sums({"map": map_path}), "land": land_sums(land), "props": props,
                          "questions": questions})
 
 
-def run_step(store, map_path, land, out, stage, scratch=None, say=print, ask=None):
+def run_step(store, map_path, land, out, stage, say=print, ask=None):
     """One run: the edge step's table from its pieces; the bank, land and sea answers read from the `side_bank` and `land_cells` pieces of `stage`; the face answers read
-    back when faces_key() is the kept one and every face question is held, else asked of Godot by `ask` (faces_of()); the answers and
+    back when faces_key() is the kept one and every face question is held, else answered by `ask` (faces_of()); the answers and
     the key put as pieces with the cursor in one transaction, the answered table written to `out`. Returns its counts."""
     from bake.inputs import room_reading
-    from bake.shared import keys as keys_mod, paths
+    from bake.shared import keys as keys_mod
     from bake.shared.dirty import Dirty
     from bake.shared.store import canon, load
     keys = {str(i): k for i, k in keys_mod.overlay_keys(room_reading.load(map_path)).items()}
@@ -168,15 +161,16 @@ def run_step(store, map_path, land, out, stage, scratch=None, say=print, ask=Non
         answers = {}
     held = d.all_bytes(ANSWER)
     from bake.shared import manifest
-    key = canon(faces_key(manifest.static_code(NAME), map_path, land, faces, props_sums(d.all_bytes(props_kinds.ROOM))))
+    props = d.all_bytes(props_kinds.ROOM)
+    key = canon(faces_key(manifest.step_code(NAME), map_path, land, faces, props_sums(props)))
     read_back = d.get_bytes(ASKED, FACES) == key and all(q in held for q in faces)
     if read_back:
         answers.update({q: load(held[q]) for q in faces})
     elif faces:
-        answers.update((ask or faces_of)(faces, map_path, land, scratch or paths.scratch()))
+        answers.update((ask or faces_of)(faces, map_path, land, {k: load(v) for k, v in props.items()}))
     missing = [q for q in questions if q not in answers]
     if missing:
-        raise AnswersFailed(1)
+        raise AnswersFailed(missing)
     d.put(ASKED, FACES, key)
     moved = 0
     for q in questions:
@@ -191,7 +185,7 @@ def run_step(store, map_path, land, out, stage, scratch=None, say=print, ask=Non
     d.done()
     edge_pieces_write(resolved, out)
     say("edge_land: %d records asked the land (%d questions, %d faces %s, %d answers moved); %d answered other than no land -> %s" % (
-        len(table["land_if"]), len(questions), len(faces), "read back" if read_back or not faces else "asked of Godot", moved,
+        len(table["land_if"]), len(questions), len(faces), "read back" if read_back or not faces else "laid out", moved,
         len(changed), out))
     return {"asked": len(table["land_if"]), "questions": len(questions), "faces": len(faces), "moved": moved, "answered": len(changed),
             "read_back": read_back}
@@ -213,12 +207,14 @@ def main(argv=None):
     parser.add_argument("--stage", required=True, help="the stage of the land's pieces: land (stage 1's), world (the shipped land's)")
     parser.add_argument("--out", required=True)
     parser.add_argument("--store", default=None)
+    from bake.layout_rooms import transform_layout_rooms
+    transform_layout_rooms.seeded(argv)
     a = parser.parse_args(argv)
     from bake.shared.store import Store, store_path
     store = Store(a.store or store_path())
     try:
         run_step(store, a.map, a.land, a.out, a.stage)
-    except (AnswersFailed, NoAlternative, UnlistedAnswer, land_answers.NotAQuestion, NoLand, NoBanks,
+    except (AnswersFailed, NoAlternative, UnlistedAnswer, land_answers.NotAQuestion, NoLand, NoBanks, world_surface.NoLand,
                 props_pieces.NoProps) as error:
         print("edge_land: %s; nothing put, no file written" % error, file=sys.stderr)
         return getattr(error, "code", 1)

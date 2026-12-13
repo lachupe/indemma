@@ -205,11 +205,6 @@ class Step(unittest.TestCase):
         with self.assertRaises(SystemExit):
             T.main(["step", "--in=somewhere"])
 
-    def test_the_producer_reads_the_input_folder_and_writes_the_output_folder(self):
-        words = T.producer("maps/m", "in", self.world, "/scratch/1.emit", "land")
-        self.assertIn("MUME_WORLD_FINE=%s" % os.path.abspath("in"), words)
-        self.assertEqual(words[-4:], ["--map=maps/m", "--emit=/scratch/1.emit", "--out=%s" % os.path.abspath(self.world), "land"])
-
 
 class Rows(unittest.TestCase):
     def laid(self):

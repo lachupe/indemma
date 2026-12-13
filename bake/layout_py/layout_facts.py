@@ -8,7 +8,7 @@ from __future__ import annotations
 import math
 
 from bake.layout_py import godot_math as gm
-from bake.layout_py import ground_edges, map_buildings, rect_index, space_nesting, space_schema
+from bake.layout_py import ground_edges, ground_records, map_buildings, rect_index, space_nesting, space_schema, water_flow
 from bake.layout_py import storeys as storeys_mod
 from bake.layout_py import map_layout as ml
 from bake.layout_py.godot_values import Vector2i
@@ -304,3 +304,16 @@ def buildings(f):
 
 
 FILLS = {"space_grounds": space_grounds, "storeys": storeys, "buildings": buildings, "space_facts": space_facts, "forest": forest, "sea_levels": sea_levels}
+BEFORE_WATER = ("space_grounds", "storeys", "buildings", "space_facts", "forest")
+
+
+def fill(f, asks):
+    """LayoutFacts.fill over `f`: the ground records first (ground_records.records, the way keys asked of `asks`), each record of FILLS in
+    GDScript's order, the water flow solved into the layout's meta between the forest and the sea levels."""
+    layout = f.layout
+    ml.put(layout, "grounds", ground_records.records(f.reads, layout, f.w, asks))
+    ml.put(layout, "ground_rows", None)
+    for name in BEFORE_WATER:
+        ml.put(layout, name, FILLS[name](f))
+    water_flow.field(f.catalogue, layout)
+    ml.put(layout, "sea_levels", sea_levels(f))

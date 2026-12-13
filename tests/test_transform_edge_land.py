@@ -2,7 +2,7 @@
 reproducible"): the edge step's table, whose records asked the land (`land_if`), answered by a land's answers: a record whose answers
 are all "no land" stays, one whose answers match an alternative takes it and its side row, the answered table has no `land_if` and its
 counts follow; the answers are pieces of the step's own kind and the change log names only those that moved. The bank and sea answers
-are read from a land folder; the face answers are given (bake/steps/edge_land.gd asks them of stage 1's land in a bake) and asked again
+are read from a land folder; the face answers are given (faces_of() lays the 6e layout out on stage 1's land in a bake) and asked again
 only when the face questions or the land moved.
 
     python3 -m unittest tests.test_transform_edge_land
@@ -127,7 +127,7 @@ def faced_table():
 
 
 def given(answers, asked=None):
-    def ask(questions, map_path, land, scratch):
+    def ask(questions, map_path, land, props):
         if asked is not None:
             asked.append(sorted(questions))
         return dict(answers)

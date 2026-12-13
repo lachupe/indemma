@@ -48,12 +48,12 @@ def tool_state(map_path, project, people, stored, props=None, props_path="", ans
                             found=read_back(stored), found_land=answers or {}, search=not answers)
 
 
-def game_state(map_path, project, people, found_land, props=None, props_path=""):
+def game_state(map_path, project, people, found_land, props=None, props_path="", land=None):
     """Layers 1-3 of the game's load (BakeLoad.load with the game's overlay): its layer last and, as every layer, under the edited one;
-    the answers as the land verb made them."""
+    the answers as the land verb made them; `land` the step's land inputs (land_input.of_step, mode 8)."""
     from bake.layout_py import layout_load
-    return layout_load.load(map_path, project, people, props, props_path, layers=game_layers(props_path if props is not None else ""),
-                            found_land=found_land)
+    return layout_load.load(map_path, project, people, props, props_path, land=land,
+                            layers=game_layers(props_path if props is not None else ""), found_land=found_land)
 
 
 def land_answers(layout, stored, catalogue):
@@ -94,8 +94,9 @@ def land_check(searched_layout, stored_layout, placed):
     return differences
 
 
-def land(map_path, project, people, found_path, land_dir, out_dir, relayout, load, props=None, props_path=""):
-    """The `land` verb: found_land.json and overlay.var into `out_dir`; the game's load (committed) handed back for its emit."""
+def land(map_path, project, people, found_path, land_dir, out_dir, relayout, load, props=None, props_path="", inputs=None):
+    """The `land` verb: found_land.json and overlay.var into `out_dir`; the game's load (committed) handed back for its emit. `inputs` the
+    step's land inputs the game's load lays the map out on (land_input.of_step, mode 8)."""
     stored = layout_found.read(found_path)
     if not stored:
         raise layout_found.NotAFoundLayer("found land: %s does not exist; run found first." % found_path)
@@ -107,6 +108,6 @@ def land(map_path, project, people, found_path, land_dir, out_dir, relayout, loa
     if differences:
         raise PlacementCheckFailed(differences)
     layout_found.write_land(out_dir, file)
-    laid = load(game_state(map_path, project, people, file, props, props_path))
+    laid = load(game_state(map_path, project, people, file, props, props_path, inputs))
     overlay_bake.write(laid.overlay, laid.catalogue, out_dir, props_path)
     return laid
