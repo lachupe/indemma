@@ -84,7 +84,7 @@ func upload_grounds() -> void:
 			hand_over(which)
 	if room_fields == null:
 		terrain.count("textures_made")
-		room_fields = LandBind.fields_of(_images[GROUNDS], _images[ROADS], _images[OFFSETS], terrain.surface)
+		room_fields = LandBind.fields_of(_images[GROUNDS], _images[ROADS], _images[OFFSETS], LandBind.cells_of(terrain.surface))
 		LandBind.room_fields(terrain.materials, room_fields)
 
 func room_image(which: int) -> Image:

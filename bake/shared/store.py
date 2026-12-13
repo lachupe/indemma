@@ -8,7 +8,10 @@ never hashed, never compared as a file. Inputs stay text in git; the ingest (bak
         tx.changed(kinds, since)        # [(kind, key)] whose seq is past `since` (a removal too)
 
 Tables: `piece` (kind, key) -> hash, canonical value, seq, writer; `step` a transformer's code key and cursor; `journal` every real
-change by hash (D9: hashes, not values; never pruned in this slice); `made` the outputs index (step, call) -> (kind, key); `meta`.
+change by hash (D9: hashes, not values; never pruned in this slice); `made` the outputs index (step, call) -> (kind, key); `meta`;
+`held` and `held_key` a stopped run's finished pieces (bake/shared/dirty.py Dirty.checkpoint(): the next run extends them).
+Commits are synchronous=NORMAL under WAL: a killed step loses nothing it committed (a step commits each finished result, bake/shared/dirty.py
+checkpoint()); a power cut may lose the last commits, never the file's consistency, and a bake remakes them.
 Where it lives: store_path() (bake/shared/paths.py bake_store(), D3), one store a checkout. `piece` is a rowid table (FEAT.517, Fable's slice 2 review): WITHOUT ROWID
 with values up to a few hundred KB left 176 of 412 MB unused; a store made before keeps its table (both work the same).
 
@@ -39,6 +42,8 @@ CREATE TABLE IF NOT EXISTS made (step TEXT NOT NULL, call TEXT NOT NULL, kind TE
                                  PRIMARY KEY (step, call, kind, key)) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS made_by_output ON made (step, kind, key);
 CREATE TABLE IF NOT EXISTS meta (name TEXT PRIMARY KEY, value);
+CREATE TABLE IF NOT EXISTS held (name TEXT PRIMARY KEY, code TEXT NOT NULL, seen INTEGER NOT NULL, read INTEGER NOT NULL, whole INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS held_key (name TEXT NOT NULL, kind TEXT NOT NULL, key TEXT NOT NULL, PRIMARY KEY (name, kind, key)) WITHOUT ROWID;
 """
 BUSY_MS = 120_000
 ENV = STORE_ENV
@@ -381,6 +386,8 @@ class Tx:
     def forget(self, names):
         """The transformers `names` start from nothing at their next run (their code key and cursor removed)."""
         self.db.executemany("DELETE FROM step WHERE name=?", [(name,) for name in names])
+        self.db.executemany("DELETE FROM held WHERE name=?", [(name,) for name in names])
+        self.db.executemany("DELETE FROM held_key WHERE name=?", [(name,) for name in names])
 
     def step(self, name):
         """{"code", "seen"} of a transformer: the code key it last ran with and the seq it has seen ({None, -1} for a new store)."""
@@ -428,6 +435,7 @@ class Store:
         self.db = sqlite3.connect(path, isolation_level=None, timeout=BUSY_MS / 1000)
         self.db.execute("PRAGMA busy_timeout=%d" % BUSY_MS)
         self.db.execute("PRAGMA journal_mode=WAL")
+        self.db.execute("PRAGMA synchronous=NORMAL")
         self.db.executescript(SCHEMA)
 
     def close(self):

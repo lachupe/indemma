@@ -8,6 +8,8 @@ import zlib
 
 import numpy as np
 
+from bake.far import far_geometry
+from bake.far.far_geometry import side_of, tile_name
 from bake.shared import bc3
 
 MAGIC = b"FARL"
@@ -22,14 +24,14 @@ DRAWN = re.compile(r"far_levels\.\d+\.bin")
 TOLERANCE = 2
 
 
+def whole_blocks(spec_level):
+    if side_of(spec_level) % bc3.BLOCK:
+        raise ValueError("a far tile of %d texels and an apron of %d is no whole number of blocks" % (spec_level["tile"], spec_level["apron"]))
+    return spec_level
+
+
 def level(texel, tile, passes, apron):
-    if (tile + 2 * apron) % bc3.BLOCK:
-        raise ValueError("a far tile of %d texels and an apron of %d is no whole number of blocks" % (tile, apron))
-    return {"texel": float(texel), "tile": int(tile), "passes": int(passes), "apron": int(apron)}
-
-
-def side_of(spec_level):
-    return spec_level["tile"] + 2 * spec_level["apron"]
+    return whole_blocks(far_geometry.level(texel, tile, passes, apron))
 
 
 def tile_of(spec_level, east, south):
@@ -70,6 +72,7 @@ def mips_in(spec_level, data):
 
 
 def blob_of(spec_level, passes):
+    whole_blocks(spec_level)
     if len(passes) != spec_level["passes"] or any(len(p) != pass_bytes(spec_level) for p in passes):
         raise ValueError("a far tile is %d passes of %d bc3 bytes" % (spec_level["passes"], pass_bytes(spec_level)))
     return zlib.compress(b"".join(passes), 9)

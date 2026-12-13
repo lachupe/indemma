@@ -616,12 +616,11 @@ def paint_layers(C, workers, say=log, plates_of=None, pieces=None):
         paint[y0 - j0:y1 - j0, x0 - i0:x1 - i0] = block
         ways[y0 - j0:y1 - j0, x0 - i0:x1 - i0] = way_block
     if todo:
-        with piece_runner.pooled(workers, "paint_tiles", isolate=True) as pool:
-            for (y0, y1, x0, x1), block, way_block in pool.imap(paint_tile, todo, chunksize=4):
-                paint[y0 - j0:y1 - j0, x0 - i0:x1 - i0] = block
-                ways[y0 - j0:y1 - j0, x0 - i0:x1 - i0] = way_block
-                if pieces is not None:
-                    pieces.solved((y0, y1, x0, x1), block, way_block)
+        for _job, ((y0, y1, x0, x1), block, way_block) in piece_runner.as_done(paint_tile, todo, workers, "paint_tiles", isolate=True):
+            paint[y0 - j0:y1 - j0, x0 - i0:x1 - i0] = block
+            ways[y0 - j0:y1 - j0, x0 - i0:x1 - i0] = way_block
+            if pieces is not None:
+                pieces.solved((y0, y1, x0, x1), block, way_block)
     if pieces is not None:
         pieces.finish()
     clock.lap("paint tiles")

@@ -59,6 +59,16 @@ class Declared(unittest.TestCase):
                 problems.append(str(error))
         self.assertEqual(problems, [])
 
+    def test_every_transformer_step_declares_the_kinds_its_module_reads(self):
+        import importlib
+        for tag in step_folders.order():
+            entry = recipe.RELEASE_STEPS[tag].entry
+            if not entry or not entry.startswith("bake."):
+                continue
+            inputs = getattr(importlib.import_module(entry), "INPUTS", None)
+            if isinstance(inputs, tuple):
+                self.assertEqual(sorted(set(inputs) - set(step_folders.kind_reads(tag))), [], tag)
+
     def test_every_store_kind_has_one_writing_step(self):
         writers = {}
         for tag in step_folders.order():
@@ -552,6 +562,14 @@ class Runner(unittest.TestCase):
             step_folders.check(self.work, "a", {"reads": [], "kinds": {}, "written": ["undeclared_same_value"]})
         self.assertIn("undeclared_same_value", str(caught.exception))
 
+    def test_a_kind_the_record_says_was_read_and_the_step_does_not_declare_fails(self):
+        step_folders.prepare(self.work, "a", self.command("a"))
+        with open(os.path.join(self.work, "a", "out", "one.txt"), "w") as handle:
+            handle.write("one\n")
+        with self.assertRaises(step_folders.Broke) as caught:
+            step_folders.check(self.work, "a", {"reads": [], "kinds": {"undeclared_read": 0}})
+        self.assertIn("read piece kind undeclared_read, which it does not declare", str(caught.exception))
+
     def test_forget_removes_the_step_rows_of_the_transformers_the_steps_recorded(self):
         held = piece_store.Store(store_paths.bake_store())
         try:
@@ -574,7 +592,7 @@ class Runner(unittest.TestCase):
                 tx.db.execute("INSERT OR REPLACE INTO step VALUES ('dirty_step', 'c', ?)", (seq,))
         finally:
             held.close()
-        step_folders.forget(self.work, "b")
+        step_folders.forget(self.work, "b", cold=True)
         held = piece_store.Store(store_paths.bake_store())
         try:
             names = [row[0] for row in held.db.execute("SELECT name FROM step ORDER BY name")]
@@ -582,6 +600,30 @@ class Runner(unittest.TestCase):
             held.close()
         self.assertNotIn("dirty_step", names)
         self.assertIn("keepme", names)
+
+    def test_a_restart_keeps_the_reuse_records_and_a_cold_one_forgets_the_owners_of_the_kinds_the_steps_write(self):
+        self.steps["b"] = recipe.Code(reads=(("a", "one.txt"),), writes=("two.txt", ("store", "b_kind")))
+        held = piece_store.Store(store_paths.bake_store())
+        try:
+            with held.tx() as tx:
+                tx.put("b_kind", "k", 1, "b_step")
+                tx.db.execute("INSERT OR REPLACE INTO step VALUES ('b_step', 'c', 0)")
+                tx.db.execute("INSERT OR REPLACE INTO step VALUES ('keepme', 'c', 0)")
+        finally:
+            held.close()
+
+        def names():
+            held = piece_store.Store(store_paths.bake_store())
+            try:
+                return [row[0] for row in held.db.execute("SELECT name FROM step ORDER BY name")]
+            finally:
+                held.close()
+
+        step_folders.forget(self.work, "b")
+        self.assertIn("b_step", names())
+        step_folders.forget(self.work, "b", cold=True)
+        self.assertNotIn("b_step", names())
+        self.assertIn("keepme", names())
 
     def test_a_step_is_not_done_when_a_data_file_it_names_changed(self):
         held = os.path.join(self.tmp, "bands.json")
@@ -685,7 +727,7 @@ class Runner(unittest.TestCase):
         record["transformers"], record["seq"] = ["warm"], seq
         with open(os.path.join(self.work, "b", step_folders.DONE), "w") as handle:
             json.dump(record, handle)
-        step_folders.forget(self.work, "b")
+        step_folders.forget(self.work, "b", cold=True)
         held = piece_store.Store(store_paths.bake_store())
         try:
             names = [row[0] for row in held.db.execute("SELECT name FROM step ORDER BY name")]

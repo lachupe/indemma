@@ -539,13 +539,17 @@ class Kept:
     def settle(self, tx, run):
         """Keep the code set after `run` (the step's record, ended): the found set joined with what ran when it was current, else what ran. Returns
         the state to store (the step row's code)."""
-        ran = run.code()
-        kept = dict(self.recorded, **ran) if self.current and self.recorded else ran
-        key = keep(tx, self.step, kept) if kept else ""
+        key = self.hold(tx, run).partition("|")[0]
         if self.key and self.key != key:
             drop(tx, self.step, self.key)
         self.key = key
         return key + "|" + self.static
+
+    def hold(self, tx, run):
+        """The state settle() would keep, its set put and nothing dropped: the code of a run still going (the step's checkpoint, bake/shared/dirty.py)."""
+        ran = run.code()
+        kept = dict(self.recorded, **ran) if self.current and self.recorded else ran
+        return (keep(tx, self.step, kept) if kept else "") + "|" + self.static
 
     def line(self, read_back, redone):
         """The step's one line: how many of its pieces were read back and how many were redone for the code, and which files."""
@@ -644,8 +648,23 @@ def _references(tree):
         for child in ast.iter_child_nodes(node):
             visit(child, scope)
 
-    visit(tree, None)
+    for node in tree.body:
+        if _main_guard(node):
+            visit(node.test, None)
+            for child in node.orelse:
+                visit(child, None)
+        else:
+            visit(node, None)
     return out
+
+
+def _main_guard(node):
+    """`if __name__ == "__main__":` at a module's top: its body runs only when the module is the process's entry, as the frame a record begins
+    under (a caller), never at an import; its `else` runs at an import."""
+    test = node.test if isinstance(node, ast.If) else None
+    return (isinstance(test, ast.Compare) and isinstance(test.left, ast.Name) and test.left.id == "__name__" and len(test.ops) == 1
+            and isinstance(test.ops[0], ast.Eq) and len(test.comparators) == 1 and isinstance(test.comparators[0], ast.Constant)
+            and test.comparators[0].value == "__main__")
 
 
 def _is_code(value):

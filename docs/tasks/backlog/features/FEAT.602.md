@@ -59,3 +59,15 @@ Not done, by the owner's ruling 2026-12-13: no numpy port of the draw. The LAND_
 Evidence: the bake build's active shader is about 5030 lines after includes and defines (Forward+, GROUND_SURFACE and
 MOUNTAIN_SURFACE on), with 159 texture reads and 30 derivative calls.
 Validation: `python3 -m pytest -q tests/test_far_levels_file.py tests/test_far_levels.py` on the test machine, 39 passed.
+
+Updated: 2026-12-13 (w8fdirty, branch feat/bake-8f-real-changes; ADR 0350)
+Implemented: 8f redraws only tiles whose shader-ready inputs changed. Step 8g (`bake/far/far_rasters.py`, `bake/steps/far_rasters.gd`)
+stores GroundRaster's grounds, roads, offsets, mask chain and the cover cells as pieces; 8f binds them and its planner keys every tile
+by the exact bytes of each bound texture in that texture's footprint (from the LAND_BAKE reads), its field picture and the uniforms.
+No plate cuts, water mapping, fine heights, water rasters or world.json denylist. A store drawn on two drivers is drawn again whole.
+`python3 -m bake.far.far_levels --plan --in=DIR` lists the tiles to draw with every changed part and room. `--from` keeps reuse
+records, `--cold` forgets them. code_ran: a module's main guard is no import time (the draw's code set no longer holds the packer).
+Measured on the test machine (store copy of sf-time, 678 tiles), one room (100) given another terrain kind and tint: before 3 tiles
+(window rows), after 3 tiles (window fields.grounds), 8g 4 s, plan 11 s, 8f 34 s with 19.3 s drawing. A cosmetic world.json field:
+before 678 tiles (ctx spec.world), after 0. 30 random skipped tiles drawn cold again: 30 of 30 byte-equal.
+Open: the footprint table follows the shader's reads today; a shader edit makes every tile cold and must keep it true.

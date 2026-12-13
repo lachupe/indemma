@@ -117,8 +117,6 @@ def seat(store, map_folder, world, edges, people=None, say=print, project=None):
     from bake.ways import land_ways
     land_ways.laid_out(store, map_folder, world, edges, people, say, step_tag=STEP, stage=baked_layout.SEAT)
     doc = way_records.taken(store, "shell")
-    if doc is None:
-        raise ValueError("way records: the way bake has not run in this store, nothing to seat")
     with store.tx() as tx:
         ways = land_ways.ways_of(tx, map_folder, world, project, baked_layout.SEAT)
         return len(decided(tx, ways, doc["ends"], say).ground)
@@ -138,7 +136,7 @@ def main(argv=None):
     store = Store(a.store or store_path())
     try:
         seat(store, a.map, a.world, a.edges, a.people)
-    except (ValueError, subprocess.CalledProcessError) as error:
+    except (ValueError, way_records.NoWayBake, subprocess.CalledProcessError) as error:
         print(error, file=sys.stderr)
         return 1
     finally:

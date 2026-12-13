@@ -15,13 +15,14 @@ its folder or anything under data/, left an undeclared name in out/ or missed a 
 folder or a release output under data/world. done() says whether a step's done.json still holds: its code sums and knobs are today's,
 its arguments the same, the steps it reads are the runs it read, the piece kinds it read are at the seqs it read, its sources
 (Code.sources: bake_inputs.INPUTS, the inputs its command names and the map; Code.data: more files) the bytes it read. A step done is not run
-again; --from=TAG removes TAG's folder and every later one (forget()). Steps 1, 1s, 11 and 12 are outside the rule (OUTSIDE): they
+again; --from=TAG removes TAG's folder and every later one (forget()); the store keeps what those steps' transformers recorded, so their next run
+reuses every piece whose inputs did not change; --cold forgets that too (a cold rebuild). Steps 1, 1s, 11 and 12 are outside the rule (OUTSIDE): they
 write committed files under data/, the store push, or place the release (11, the one copy); they run in their folder, unchecked.
 
     python3 -m bake.step_folders run TAG --work=DIR [--from-run=KEPT] -- COMMAND...    one step as bake/release.sh runs it
     python3 -m bake.step_folders try TAG --work=DIR [--from-run=KEPT] [--map=MAP]     one step alone, its command release.sh's
-    python3 -m bake.step_folders try-all --work=DIR [--map=MAP] [--from=TAG] [--to=TAG]    the steps in recipe order, done ones kept, stop at the first failure
-    python3 -m bake.step_folders forget --work=DIR --from=TAG                         TAG's folder and every later one removed
+    python3 -m bake.step_folders try-all --work=DIR [--map=MAP] [--from=TAG [--cold]] [--to=TAG]    the steps in recipe order, done ones kept, stop at the first failure
+    python3 -m bake.step_folders forget --work=DIR --from=TAG [--cold]                TAG's folder and every later one removed
     python3 -m bake.step_folders keep --work=DIR --tag=T --title=S --label=L [--record=FILE] -- ARGV...
     python3 -m bake.step_folders sweep [--except=DIR]
 
@@ -498,7 +499,7 @@ def check(work, tag, record=None, ran=None):
     read_kinds = set(kind_reads(tag))
     if record is not None:
         problems += _record_problems(tag, record)
-        read_kinds |= set(record.get("kinds", {})) - set(written)
+        problems += ["read piece kind %s, which it does not declare" % kind for kind in sorted(set(record.get("kinds", {})) - set(written) - read_kinds)]
     loose = undeclared_data_reads(tag, record) if record is not None else []
     if loose:
         say("step %s read data files its Code.data and sources do not name: %s" % (tag, " ".join(loose[:12])))
@@ -634,9 +635,9 @@ def done(work, tag, argv=None):
     return not why_not(work, tag, argv)
 
 
-def forget(work, start):
-    """Remove step `start`'s folder and every later step's, and forget in the store the transformers they ran (their next run
-    starts from nothing); the tags removed."""
+def forget(work, start, cold=False):
+    """Remove step `start`'s folder and every later step's; `cold`: forget in the store the transformers they ran too (their next run
+    starts from nothing). The tags removed."""
     from bake.shared import store
     steps = order()
     if start not in steps:
@@ -653,11 +654,13 @@ def forget(work, start):
                 names.update(json.load(handle).get("transformers", ()))
         except (OSError, ValueError):
             pass
-    if names and os.path.isfile(paths.bake_store()):
+    if cold and os.path.isfile(paths.bake_store()):
         held = store.Store(paths.bake_store())
         try:
             with held.tx() as tx:
-                tx.forget(sorted(names))
+                names.update(owner for tag in later for kind in kind_writes(tag) for owner in [tx._owner(kind)] if owner)
+                if names:
+                    tx.forget(sorted(names))
         finally:
             held.close()
     removed = [tag for tag in later if os.path.lexists(folder(work, tag))]
@@ -1052,7 +1055,7 @@ def bake_lock():
         handle.close()
 
 
-def try_all(work, command_of=None, start=None, stop=None, map_path=None):
+def try_all(work, command_of=None, start=None, stop=None, map_path=None, cold=False):
     """The release steps from `start` to `stop` (recipe order) in `work`, each through run(): a done step is kept, the first failure or step
     without declared reads and writes stops it. `command_of(tag)` is a step's argv. One line a step; the exit code."""
     try:
@@ -1063,7 +1066,7 @@ def try_all(work, command_of=None, start=None, stop=None, map_path=None):
             if command_of is None:
                 _begin(work, map_path)
             if start:
-                forget(work, start)
+                forget(work, start, cold)
             steps = order()
             first = steps.index(start) if start else 0
             last = steps.index(stop) + 1 if stop else len(steps)
@@ -1208,9 +1211,11 @@ def main(argv=None):
     every.add_argument("--map", default=None)
     every.add_argument("--from", dest="start", default=None, choices=order())
     every.add_argument("--to", dest="stop", default=None, choices=order())
+    every.add_argument("--cold", action="store_true")
     two = sub.add_parser("forget")
     two.add_argument("--work", required=True)
     two.add_argument("--from", dest="start", required=True)
+    two.add_argument("--cold", action="store_true")
     three = sub.add_parser("keep")
     for name in ("work", "tag", "title", "label", "record"):
         three.add_argument("--" + name, default="")
@@ -1220,15 +1225,17 @@ def main(argv=None):
     four = sub.add_parser("sweep")
     four.add_argument("--except", dest="spared", default="")
     a = parser.parse_args(argv)
+    if a.what == "try-all" and a.cold and not a.start:
+        parser.error("try-all --cold needs --from=TAG: the steps whose reuse records it forgets")
     if a.what == "run":
         return run(a.tag, a.work, rest, a.from_run, a.manual_from)
     if a.what == "try":
         return try_step(a.tag, a.work, a.from_run, a.map)
     if a.what == "try-all":
-        return try_all(a.work, start=a.start, stop=a.stop, map_path=a.map)
+        return try_all(a.work, start=a.start, stop=a.stop, map_path=a.map, cold=a.cold)
     if a.what == "forget":
         try:
-            removed = forget(a.work, a.start)
+            removed = forget(a.work, a.start, a.cold)
         except Broke as error:
             print("release.sh: %s" % error, file=sys.stderr)
             return 5
