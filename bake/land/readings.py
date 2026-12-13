@@ -55,7 +55,15 @@ def read_reading_facts(map_path, facts=None, hand_path=None):
     overlay keys to room ids. The pieces carry no map stamp: a fact naming a room not on the map is skipped and counted."""
     from bake.inputs import hand_layers
     from bake.shared import step_pieces
-    data = {"facts": step_pieces.reading_facts() if facts is None else list(facts)}
+    if facts is None:
+        from bake.shared.store import NoStore
+        try:
+            loaded = step_pieces.reading_facts(require_step=True)
+        except (NoStore, LookupError) as error:
+            sys.exit("no reading facts (%s): release step 2 writes them (or pass --readings=off)" % error)
+        data = {"facts": loaded}
+    else:
+        data = {"facts": list(facts)}
     hand = hand_layers.read(hand_path or "facts")
     veto = set(hand.get("veto") or [])
     from bake.inputs import pandora_match

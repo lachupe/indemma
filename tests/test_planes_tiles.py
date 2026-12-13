@@ -118,7 +118,7 @@ class TileReport(unittest.TestCase):
               mock.patch.object(land_cells_step, "run", return_value={}),
               mock.patch.object(side_banks, "run", return_value=0)):
             planes_faces_stage.run_in(str(root), inputs_path, str(map_path), (1, 2, 1, 1), 1, logs.append,
-                                       str(root / "readings.json"), str(scratch), statements=str(statements),
+                                       None, str(scratch), statements=str(statements),
                                        people=str(root / "people.json"), front_stairs=str(root / "front_stairs.json"))
         return (root / "planes_faces.json").read_bytes(), logs
 

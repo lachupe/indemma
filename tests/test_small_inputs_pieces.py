@@ -129,6 +129,24 @@ class SmallInputsPieces(unittest.TestCase):
             second = story_cache.base_parts(args, {})
             self.assertNotEqual(first, second)
 
+    def test_readings_and_world_bake_refuse_missing_or_unrun_store_pieces(self):
+        import argparse
+        from unittest import mock
+        from bake.land import readings
+        import world_bake
+        with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": self.path}):
+            with self.assertRaisesRegex(SystemExit, "step 2"):
+                readings.read_reading_facts("map")
+            with self.assertRaisesRegex(SystemExit, "step 4"):
+                world_bake.settle_of(argparse.Namespace(no_settle=False))
+            with self.assertRaisesRegex(SystemExit, "step 4"):
+                world_bake.census_of(argparse.Namespace(no_census=False))
+            self.assertIsNone(world_bake.settle_of(argparse.Namespace(no_settle=True)))
+            self.assertIsNone(world_bake.census_of(argparse.Namespace(no_census=True)))
+        with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": self.path + ".missing"}):
+            with self.assertRaisesRegex(SystemExit, "step 2"):
+                readings.read_reading_facts("map")
+
 
 if __name__ == "__main__":
     unittest.main()

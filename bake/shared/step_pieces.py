@@ -43,9 +43,12 @@ def document(kind, store_file=None):
         return tx.all(kind)
 
 
-def reading_facts(store_file=None):
+def reading_facts(store_file=None, require_step=False):
     with reader(store_file) as tx:
-        return [value for _key, value in sorted(tx.all(FACT).items())]
+        rows = tx.all(FACT)
+        if require_step and not rows and tx.step("facts")["code"] is None:
+            raise LookupError("step 2 (facts) has not run")
+        return [value for _key, value in sorted(rows.items())]
 
 
 def relief(name, store_file=None):

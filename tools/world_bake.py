@@ -430,7 +430,7 @@ def bake_from(args, argv, made):
     ctx = snapshots.load_ctx(BakeContext, args, folder)
     rest_stages = names[names.index(args.from_stage):]
     ctx.settle = settle_of(args) if "write" in rest_stages else None
-    ctx.census = census_of(args) if "write" in rest_stages else None
+    ctx.census = None if getattr(args, "story_shifts_only", False) or "write" not in rest_stages else census_of(args)
     if not getattr(args, "story_shifts_only", False):
         if "write" in rest_stages:
             log("  land objects: %s" % land_compile.compile_into(args.map, args.out, ctx.settle, args.spaces, args.found, args.allow_stale_bake))

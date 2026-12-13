@@ -113,11 +113,20 @@ def main(argv=None):
     ap.add_argument('--spaces', default=None, help="a `found bake-input` file: the drawn layout (default: found.json's `bake`)")
     a = ap.parse_args(argv)
     from bake.shared import step_pieces
+    from bake.shared.store import NoStore
     from bake.inputs.hand_readers import read_land_extras
     from bake.side_plan.open_sides import hand_open_sides
     rooms = land_world.load(a.map)
     layout = land_world.read_drawn(a.map, a.spaces)
-    settle = None if a.no_settle else (step_pieces.document(step_pieces.SETTLE) or None)
+    if a.no_settle:
+        settle = None
+    else:
+        try:
+            settle = step_pieces.document(step_pieces.SETTLE)
+        except NoStore as error:
+            sys.exit("no settle_input pieces (%s): release step 4 writes them (or pass --no-settle)" % error)
+        if not settle:
+            sys.exit("no settle_input pieces in the store: release step 4 writes them (or pass --no-settle)")
     doc = compile_world(rooms, bridges_of(settle), surface_of(settle), hand_open_sides()[0], read_land_extras()['not_canyon'],
                         not_crest=read_land_extras()['not_crest'], layout=layout)
     inputs = dict(INPUTS)

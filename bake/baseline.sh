@@ -105,7 +105,8 @@ bake() {  # bake TIER OUT
   mapfile -t command < <(python3 -m bake.recipe command "baseline-$tier" "--map=$map" "--arda=$arda" "--edges=$inputs/3/out/edges.json.gz" \
     "--people=$inputs/2p/out/people.json" "--front-stairs=$inputs/3l/out/front_stairs.json" "--pandora-match=$inputs/1m/out/pandora_match.json" \
     "--facts=$inputs/1t/out/terrain_facts.json" "--workers=$workers" "--dump=$out/inputs.pkl" "--out=$out/world")
-  nice -n "$NICE" env ${inputs:+"MUME_BAKE_STORE=$inputs/pieces.sqlite"} "${command[@]}" > "$out/bake.log" 2>&1
+  cp "$inputs/pieces.sqlite" "$out/pieces.sqlite"
+  nice -n "$NICE" env "MUME_BAKE_STORE=$out/pieces.sqlite" "${command[@]}" > "$out/bake.log" 2>&1
   code=$?
   local wall=$(( $(date +%s) - began ))
   printf 'tier %s\ninputs %s\nworkers %s\ncommit %s\nwall_seconds %s\nexit %s\n' "$tier" "$id" "$workers" "$(git rev-parse HEAD)" "$wall" "$code" > "$out/run.txt"
