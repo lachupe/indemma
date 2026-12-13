@@ -790,7 +790,7 @@ def extras(map_path, edges_path, floors, overlays_dir, out_dir):
     while the bodies and ridges stay planned on all of `floors`: a room of an instance still holds the land at its cell (avoid, caps), as before
     the fix (pits verify)."""
     from bake.inputs.spaces import land_floors
-    world = load_world(map_path, floors, overlays_dir, land_dir=out_dir)
+    world = load_world(map_path, floors, overlays_dir, None, out_dir)
     table = read_edges(edges_path)
     from bake.sockets import gem_fronts
     gem_fronts.apply(table["edges"], gem_fronts.hand_fronts(map_path))
@@ -871,7 +871,7 @@ def main(argv=None):
     args = parser.parse_args(argv)
     with open(args.heights, encoding="utf-8") as handle:
         floors = {rid: r["floor"] for rid, r in json.load(handle)["rooms"].items()}
-    world = load_world(args.map, floors, args.overlays)
+    world = load_world(args.map, floors, args.overlays, None, os.path.dirname(os.path.abspath(args.edges)))
     table = read_edges(args.edges)
     result = plan(world, table["edges"])
     text = report_text(result, table["edges"])

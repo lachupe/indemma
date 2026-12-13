@@ -33,6 +33,7 @@ import sys
 from typing import NamedTuple
 
 from bake.inputs import hand_receipts
+from bake.land import landform_field
 from bake.layout import baked_layout
 from bake.room_tiles import kinds as room_tiles_kinds
 from bake.shared import code_ran, hand_layer_files
@@ -146,7 +147,7 @@ CONSTRAINT_KINDS = (constraint_pieces.PLATE, constraint_pieces.CUTS, constraint_
 PAINT_KINDS = tuple("paint.world." + part for part in FIELD_PARTS) + (paint_files.ENTRY % "world",)
 COVER_KINDS = tuple("cover_field.world." + part for part in FIELD_PARTS)
 SIDE_READS = ("world.json", "height_fine.bin", "height.bin", "classes.bin", "cuts.bin", "water_sheet.bin", "heights.json", "edges.json.gz", "sides.json",
-              "surface.json", "mouth_seats.json", "planes_faces.json", "side_land.json", "side_kinds.json", "water.json", "sea_mask.bin")
+              "surface.json", "mouth_seats.json", "planes_faces.json", "side_land.json", "side_kinds.json", "water.json", "sea_mask.bin", landform_field.GROUPS, landform_field.ROOMS)
 GODOT_PEOPLE_ROOMS_STAIRS = (("2p", "people.json"), ("2p", "people.var"), ("3r", "rooms.json.gz"), ("3r", "rooms.var"), ("3l", "front_stairs.json"),
                              ("3l", "front_stairs.var"))
 RELEASE_FILES = (("1t", "terrain_facts.json"), ("2p", "people.json"), ("2p", "people.var"), ("3r", "rooms.json.gz"), ("3r", "rooms.var"), ("3l", "front_stairs.json"),

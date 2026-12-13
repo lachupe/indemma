@@ -1168,7 +1168,7 @@ def main(argv=None):
     side_kits.use(table)
     ids = {rid for f in (table.get("frames") or {}).values() for rid in f["rooms"]}
     wanted = wanted_rooms(table)
-    base = pw.load_world(args.map, {rid: 0.0 for rid in ids | wanted}, args.overlays)
+    base = pw.load_world(args.map, {rid: 0.0 for rid in ids | wanted}, args.overlays, None, args.world)
     print(census(run(table, base["rooms"], args.world, base["rooms"], args.out)))
     return 0
 

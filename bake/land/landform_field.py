@@ -17,7 +17,7 @@ rooms, land_compile's `hill` object):
 Rise steps (the readings' + / ++) stay a minor input of the solve; they never decide an edge here.
 
     from bake.land import landform_field as lf
-    land = lf.load()                     # Land(hills, rows) from data/world (lf.load(dir) elsewhere); empty when not compiled
+    land = lf.load(dir)                  # Land(hills, rows) from the folder land_compile wrote them into
     lf.hill_rooms(land)                  # {room id (str)} of every hill member
     lf.side_forms(land)                  # {room id: "crown" | "flank"} (side_compose's landform kinds)
     lf.hill_lifts(height, land, members=ids, skip=channel)   # {room id: lift >= 0} by the rules above
@@ -108,15 +108,12 @@ def from_docs(groups, rooms):
     return Land(hills, {str(k): v for k, v in ((rooms or {}).get("rooms") or {}).items()}, canyons, crests, saddles)
 
 
-def load(world_dir=WORLD):
-    """The compiled objects of `world_dir`, or an empty Land when land_compile has not written them."""
+def load(world_dir):
+    """The compiled objects of `world_dir` (land_compile writes them); a missing file is an error."""
     docs = []
     for name in (GROUPS, ROOMS):
-        try:
-            with (gzip.open if name.endswith(".gz") else open)(os.path.join(world_dir, name), "rt", encoding="utf-8") as handle:
-                docs.append(json.load(handle))
-        except OSError:
-            docs.append({})
+        with (gzip.open if name.endswith(".gz") else open)(os.path.join(world_dir, name), "rt", encoding="utf-8") as handle:
+            docs.append(json.load(handle))
     return from_docs(*docs)
 
 

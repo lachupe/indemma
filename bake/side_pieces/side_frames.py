@@ -546,7 +546,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     return result
 
 
-def lay(map_path, table, overlays_dir, city=frozenset(), town=None, edges=None, land=None, memo=None, shell=None):
+def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, edges=None, land=None, memo=None, shell=None):
     """Every frame's storeys with course sides or kit walls: [{"frame", "storey", "result"}], sorted by frame and storey. `city`: the keys the land's
     pass lists as a city's interface (no piece there); `town`
     the towns' stated edges (side_city.town_edges(), read from the map when None); `edges` the land pass's edges (side_portals.split(): a way
@@ -558,7 +558,7 @@ def lay(map_path, table, overlays_dir, city=frozenset(), town=None, edges=None, 
     if not frames:
         return []
     ids = {rid for f in frames.values() for rid in f["rooms"]}
-    base = pw.load_world(map_path, {rid: 0.0 for rid in ids}, overlays_dir, land_dir=land[0] if land else None)
+    base = pw.load_world(map_path, {rid: 0.0 for rid in ids}, overlays_dir, None, land_dir)
     base["town_edge"] = side_city.town_edges(map_path, overlays_dir) if town is None else town
     base["over"] = side_small.table_over(table)
     base["buildings"] = side_small.table_buildings(table)
@@ -760,13 +760,12 @@ def renumber_looks(result, looks, kits=None):
     return result
 
 
-def lay_all(map_path, table, overlays_dir, result, world, heights_rows, edges, land=None, memo=None, shell=None):
+def lay_all(map_path, table, overlays_dir, result, world, heights_rows, edges, land, memo=None, shell=None):
     """Every side laid apart from the land's pass `result`: the local frames' (lay()) and the world's storeys off storey 0 (world_storeys()).
-    `land` (the folder of the bake's world water, the folder frame_land.bin goes into or None): the frames' own land first (lay())."""
+    `land` (the folder of the bake's world water, the folder frame_land.bin goes into): the frames' own land first (lay())."""
     city = set(result["interface"])
     taken = city | {k for k, ps in result["pieces"].items() if ps} | set(result.get("land") or ()) | set(result.get("held") or ())
-    land = (land[0], land[1], world["rooms"]) if land is not None else None
-    return lay(map_path, table, overlays_dir, city, world.get("town_edge"), edges, land, memo, shell) + world_storeys(world, off_storey(heights_rows), edges, taken)
+    return lay(map_path, table, overlays_dir, land[0], city, world.get("town_edge"), edges, (land[0], land[1], world["rooms"]), memo, shell) + world_storeys(world, off_storey(heights_rows), edges, taken)
 
 
 def table_rooms(world, table, map_path, overlays_dir):
@@ -1102,7 +1101,7 @@ def main(argv=None):
     t0 = time.time()
     table = pw.read_edges(args.edges)
     sk.use(table)
-    framed = lay(args.map, table, args.overlays)
+    framed = lay(args.map, table, args.overlays, os.path.dirname(os.path.abspath(args.edges)))
     print(report_text(framed, table))
     print("%.0f s" % (time.time() - t0))
     return 1 if failures(framed) else 0
