@@ -469,7 +469,7 @@ func draw_needle(canvas: CanvasItem, font: Font, centre_at: Vector2 = Vector2.IN
 	var tip_s: Vector2 = middle - north * length
 	canvas.draw_colored_polygon(PackedVector2Array([tip_n, middle + across, middle - across]), ink(&"danger"))
 	canvas.draw_colored_polygon(PackedVector2Array([tip_s, middle - across, middle + across]), ink(&"map_body"))
-	canvas.draw_polyline(PackedVector2Array([tip_n, middle + across, tip_s, middle - across, tip_n]), Color(0, 0, 0, 0.8), 1.0, true)
+	canvas.draw_polyline(PackedVector2Array([tip_n, middle + across, tip_s, middle - across, tip_n]), Color(ink(&"map_rim"), 0.8), 1.0, true)
 	var letter: int = 10 if large else 8
 	var at: Vector2 = middle + north * (length + (9.0 if large else 7.0))
 	var lift: float = (font.get_ascent(letter) - font.get_descent(letter)) * 0.5
@@ -562,8 +562,10 @@ func place_tiles() -> void:
 	var pixels := Vector2i(maxi(1, ceili(size.x)), maxi(1, ceili(size.y)))
 	if _cache.size != pixels:
 		_cache.size = pixels
-	_cached.size = Vector2(pixels)
-	_cached.queue_redraw()
+	var view_size := Vector2(pixels)
+	if _cached.size != view_size:
+		_cached.size = view_size
+		_cached.queue_redraw()
 	var shown: bool = in_sight()
 	var level: int = source.cell(centre).z if shown else MAIN_LEVEL
 	_ground.visible = shown

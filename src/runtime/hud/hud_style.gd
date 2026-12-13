@@ -831,19 +831,24 @@ static func fitted_width(preferred: float, room: float, least: float) -> float:
 
 static func variable_pill(button: Button, words: String = "") -> void:
 	soft_button(button, words, SMALL_SIZE, 10)
-	_paint_variable_pill(button)
-	on_theme(button, HudStyle._paint_variable_pill.bind(button))
+	_paint_variable_pill(button, 8.0, 10)
+	on_theme(button, HudStyle._paint_variable_pill.bind(button, 8.0, 10))
 
-static func _paint_variable_pill(button: Button) -> void:
+static func trouble_pill(button: Button, words: String = "") -> void:
+	status_cell(button, words)
+	_paint_variable_pill(button, STATUS_PAD, 8)
+	on_theme(button, HudStyle._paint_variable_pill.bind(button, STATUS_PAD, 8))
+
+static func _paint_variable_pill(button: Button, pad_x: float = 8.0, radius: int = 10) -> void:
 	if not is_instance_valid(button):
 		return
 	var ground := StyleBoxFlat.new()
 	ground.bg_color = Color(ink(button, &"surface_dense"), 0.80)
 	ground.border_color = Color(ink(button, &"outline"), 0.72)
 	ground.set_border_width_all(1)
-	ground.set_corner_radius_all(10)
-	ground.content_margin_left = 8.0
-	ground.content_margin_right = 8.0
+	ground.set_corner_radius_all(radius)
+	ground.content_margin_left = pad_x
+	ground.content_margin_right = pad_x
 	ground.content_margin_top = 2.0
 	ground.content_margin_bottom = 2.0
 	ground.anti_aliasing = true

@@ -186,6 +186,13 @@ func place(panel: Control) -> void:
 static func set_fill(panel: Control) -> void:
 	panel.set_meta(FILL, true)
 
+static func place_in(region: Rect2, wanted: Vector2) -> Rect2:
+	var extent := Vector2(maxf(wanted.x, region.size.x), maxf(wanted.y, region.size.y))
+	var corner: Vector2 = region.position + (region.size - extent) * 0.5
+	corner.x = maxf(corner.x, region.position.x)
+	corner.y = maxf(corner.y, region.position.y)
+	return Rect2(corner, extent)
+
 func fill(panel: Control) -> void:
 	if not is_instance_valid(panel):
 		return
@@ -202,7 +209,7 @@ func fill(panel: Control) -> void:
 			panel.call(&"fit_room", over_area.size)
 		wanted = fit_content(panel, over_area.size.y)
 		area = low_in(over_area, wanted)
-	var placed: Rect2 = hud.above_floor(SheetHost.place_in(area, wanted))
+	var placed: Rect2 = hud.above_floor(place_in(area, wanted))
 	panel.position = placed.position
 	panel.size = placed.size
 

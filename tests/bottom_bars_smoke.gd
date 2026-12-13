@@ -350,6 +350,25 @@ func run() -> void:
 		and not hud.fight_row.get_global_rect().intersects(console.get_rect()),
 		"at 1280 logical the action bar fits on one scaled row inside the band, clear of the log and lower right: %s, %.0f to spare" % [narrow,
 			hud.bars.size.x - narrow.end.x])
+	var cmds: Array = []
+	for cmd_idx: int in range(ActionButtons.EXTRAS_PLACES):
+		var cmd: Dictionary = hud.extra_buttons.entry_of_item({"label": "C%d" % (cmd_idx + 1), "command": "look"})
+		cmd["place"] = cmd_idx
+		cmds.append(cmd)
+	hud.extra_buttons.load_entries(cmds)
+	await settle(2)
+	var extra_width_fallback: float = hud.fit_fight_row(400.0, 400.0)
+	check(hud.cell_row.vertical and hud.extra_buttons.cell_children().size() == ActionButtons.EXTRAS_PLACES
+		and hud.extra_buttons.row_count() >= 2 and extra_width_fallback <= 400.5
+		and hud.extra_buttons.get_combined_minimum_size().x <= 400.5,
+		"at 400px fallback 12 configured Commands wrap within budget: rows=%d width=%.1f" % [
+			hud.extra_buttons.row_count(), hud.extra_buttons.get_combined_minimum_size().x])
+	hud.layout(Vector2(1600.0, 900.0))
+	check(not hud.cell_row.vertical and hud.extra_buttons.row_count() == 1
+		and is_equal_approx(hud.skill_buttons.cell_side, ActionButtons.CELL_SIZE),
+		"restoring 1600x900 returns action cells to single row at %.1f" % hud.skill_buttons.cell_side)
+	hud.extra_buttons.load_entries([])
+	await settle(2)
 	hud.layout()
 	await settle(2)
 	mark = link.sent.size()

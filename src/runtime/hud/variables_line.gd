@@ -86,12 +86,39 @@ func refresh() -> void:
 	door_value.disabled = doors == null or not doors.has_door() or not visible
 	refreshed.emit()
 
+func button_pad(button: Button) -> float:
+	var box: StyleBox = button.get_theme_stylebox(&"normal")
+	if box != null:
+		return ceilf(box.content_margin_left + box.content_margin_right) + 4.0
+	return 26.0
+
+func button_span(button: Button, text_of: String) -> float:
+	var font: Font = button.get_theme_font(&"font")
+	var font_size: int = button.get_theme_font_size(&"font_size")
+	return ceilf(font.get_string_size(text_of, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x) + button_pad(button)
+
 func wanted_width(most: float) -> float:
-	var font: Font = target_value.get_theme_font(&"font")
-	var font_size: int = target_value.get_theme_font_size(&"font_size")
+	var items: Array = []
+	for entry: Array in [[target_value, "Tgt: " + NONE], [door_value, "Door: " + NONE]]:
+		var button: Button = entry[0]
+		if button.visible:
+			var full_w: float = button_span(button, button.text)
+			var floor_w: float = minf(full_w, button_span(button, str(entry[1])))
+			items.append([button, full_w, floor_w])
+	if items.is_empty():
+		return 0.0
+	if items.size() == 1:
+		var sole: Button = items[0][0]
+		sole.custom_minimum_size.x = 0.0
+		sole.size_flags_stretch_ratio = 1.0
+		return minf(most, float(items[0][1]))
 	var sep: float = float(get_theme_constant(&"separation"))
-	var target_w: float = ceilf(font.get_string_size(target_value.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x) + 26.0
-	var door_w: float = ceilf(font.get_string_size(door_value.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x) + 26.0
-	target_value.size_flags_stretch_ratio = target_w
-	door_value.size_flags_stretch_ratio = door_w
-	return minf(most, target_w + door_w + sep)
+	var avail: float = maxf(most - sep, 0.0)
+	var a_floor: float = minf(float(items[0][2]), floorf(avail * 0.45))
+	var b_floor: float = minf(float(items[1][2]), floorf(avail * 0.45))
+	(items[0][0] as Button).custom_minimum_size.x = a_floor
+	(items[1][0] as Button).custom_minimum_size.x = b_floor
+	var total: float = float(items[0][1]) + float(items[1][1]) + sep
+	(items[0][0] as Button).size_flags_stretch_ratio = maxf(float(items[0][1]), a_floor)
+	(items[1][0] as Button).size_flags_stretch_ratio = maxf(float(items[1][1]), b_floor)
+	return minf(most, total)

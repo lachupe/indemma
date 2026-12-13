@@ -1,5 +1,5 @@
 class_name ActionButtons
-extends HBoxContainer
+extends Container
 
 signal used(entry_name: String)
 signal entries_changed
@@ -129,15 +129,107 @@ var cells: bool = false
 var places: int = PLACES
 var cell_side: float = CELL_SIZE
 var cell_gap: float = CELL_GAP
+var wrap_columns: int = 0
+var alignment: BoxContainer.AlignmentMode = BoxContainer.ALIGNMENT_BEGIN:
+	set(value):
+		if alignment == value:
+			return
+		alignment = value
+		queue_sort()
+var _sep: int = 4
 var icons: HudIcons
 var empties: Array[Button] = []
+
+func cell_children() -> Array[Control]:
+	var items: Array[Control] = []
+	for child: Node in get_children():
+		var control := child as Control
+		if control != null and control.visible and not control.top_level:
+			items.append(control)
+	return items
+
+func row_count() -> int:
+	if not cells or wrap_columns <= 0:
+		return 1
+	var shown_count: int = cell_children().size()
+	if shown_count <= 0:
+		return 1
+	var cols: int = mini(wrap_columns, shown_count)
+	return ceili(float(shown_count) / float(maxi(cols, 1)))
+
+func set_wrap_columns(columns: int) -> void:
+	var target_cols: int = maxi(columns, 0)
+	if target_cols == wrap_columns:
+		return
+	wrap_columns = target_cols
+	refresh_cell_height()
+	update_minimum_size()
+	queue_sort()
+
+func refresh_cell_height() -> void:
+	if not cells:
+		return
+	var rows: int = row_count()
+	custom_minimum_size = Vector2(0.0, float(rows) * cell_side + float(maxi(rows - 1, 0)) * cell_gap)
+
+func _get_minimum_size() -> Vector2:
+	var items: Array[Control] = cell_children()
+	if cells and wrap_columns > 0 and not items.is_empty():
+		var cols: int = mini(wrap_columns, items.size())
+		var rows: int = ceili(float(items.size()) / float(maxi(cols, 1)))
+		return Vector2(float(cols) * cell_side + float(maxi(cols - 1, 0)) * cell_gap,
+			float(rows) * cell_side + float(maxi(rows - 1, 0)) * cell_gap)
+	var sep: float = float(_sep)
+	var width: float = 0.0
+	var height: float = 0.0
+	for index: int in range(items.size()):
+		var item_min: Vector2 = items[index].get_combined_minimum_size()
+		width += item_min.x + (sep if index > 0 else 0.0)
+		height = maxf(height, item_min.y)
+	return Vector2(width, height)
+
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_SORT_CHILDREN:
+		return
+	var items: Array[Control] = cell_children()
+	if items.is_empty():
+		return
+	if cells and wrap_columns > 0:
+		var cols: int = mini(wrap_columns, items.size())
+		var rows: int = ceili(float(items.size()) / float(maxi(cols, 1)))
+		for row_idx: int in range(rows):
+			var start: int = row_idx * cols
+			var finish: int = mini(start + cols, items.size())
+			var count: int = finish - start
+			var row_w: float = float(count) * cell_side + float(maxi(count - 1, 0)) * cell_gap
+			var origin_x: float = floorf((size.x - row_w) * 0.5)
+			var y: float = float(row_idx) * (cell_side + cell_gap)
+			for col_idx: int in range(count):
+				fit_child_in_rect(items[start + col_idx],
+					Rect2(origin_x + float(col_idx) * (cell_side + cell_gap), y, cell_side, cell_side))
+		return
+	var sep: float = float(_sep)
+	var total_w: float = 0.0
+	for index: int in range(items.size()):
+		total_w += items[index].get_combined_minimum_size().x + (sep if index > 0 else 0.0)
+	var x: float = 0.0
+	if alignment == BoxContainer.ALIGNMENT_END:
+		x = size.x - total_w
+	elif alignment == BoxContainer.ALIGNMENT_CENTER:
+		x = floorf((size.x - total_w) * 0.5)
+	for item: Control in items:
+		var item_min: Vector2 = item.get_combined_minimum_size()
+		var y: float = size.y - item_min.y
+		fit_child_in_rect(item, Rect2(x, y, item_min.x, item_min.y))
+		x += item_min.x + sep
 
 func use_cells(count: int, library: HudIcons) -> void:
 	cells = true
 	places = count
 	icons = library
+	_sep = int(cell_gap)
 	add_theme_constant_override("separation", int(cell_gap))
-	custom_minimum_size = Vector2(0.0, cell_side)
+	refresh_cell_height()
 	load_entries(entries.duplicate())
 	rebuild()
 
@@ -150,20 +242,27 @@ func set_cell_size(side: float, gap: float) -> void:
 	cell_gap = target_gap
 	if not cells:
 		return
+	_sep = int(cell_gap)
 	add_theme_constant_override("separation", int(cell_gap))
-	custom_minimum_size = Vector2(0.0, cell_side)
+	refresh_cell_height()
 	var cell_dim := Vector2(cell_side, cell_side)
 	for button: Button in buttons.values():
 		button.custom_minimum_size = cell_dim
 	for empty: Button in empties:
 		empty.custom_minimum_size = cell_dim
+	update_minimum_size()
+	queue_sort()
 
 func use_pills() -> void:
 	cells = false
 	places = PLACES
+	wrap_columns = 0
+	_sep = 4
 	add_theme_constant_override("separation", 4)
 	custom_minimum_size = Vector2(0.0, HEIGHT)
 	load_entries(entries.duplicate())
+	update_minimum_size()
+	queue_sort()
 
 func cell_style(button: Button, empty: bool) -> void:
 	var ground := StyleBoxFlat.new()
@@ -262,6 +361,9 @@ func order_cells() -> void:
 	for pair: Array in placed:
 		move_child(pair[1] as Node, at)
 		at += 1
+	refresh_cell_height()
+	update_minimum_size()
+	queue_sort()
 
 func repaint() -> void:
 	if cells:
@@ -275,6 +377,7 @@ func _init(which: String = "skills") -> void:
 	kind = which
 	name = "Skills" if which == "skills" else "Commands" if which == EXTRAS else "Spells"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_sep = 4
 	add_theme_constant_override("separation", 4)
 	custom_minimum_size = Vector2(0.0, HEIGHT)
 	alignment = BoxContainer.ALIGNMENT_END if which == "skills" else BoxContainer.ALIGNMENT_BEGIN
@@ -357,6 +460,8 @@ func load_entries(list: Array) -> void:
 	place_add()
 	place_empties()
 	order_cells()
+	update_minimum_size()
+	queue_sort()
 	touched()
 	entries_changed.emit()
 

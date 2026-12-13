@@ -94,7 +94,6 @@ var frame_effects := CharacterEffects.new()
 var stats := StatsBar.new()
 var messages := FloatingMessages.new()
 var _layout_once := LayoutOnce.new(layout, "hud")
-var _sheet_once := LayoutOnce.new(place_sheet, "sheet")
 var console: ConsolePanel
 var session_open: Callable
 var panels_shown: bool = true
@@ -144,7 +143,6 @@ var left_side: Array[Control] = []
 var screen := Vector2.ZERO
 var popup_layer: CanvasLayer
 var windows := WindowPlace.new(self)
-var sheet: SheetHost = null
 
 func _init() -> void:
 	HeldNodes.own(self)
@@ -894,7 +892,6 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	var free_bottom: float = action_rest_top()
 	free_rect = Rect2(left_edge, top_band, size.x - margin - left_edge, maxf(free_bottom - margin - top_band, 40.0))
 	grounds.refresh()
-	place_sheet()
 	place_door_actions()
 	windows.place_all()
 	laid_out.emit()
@@ -916,7 +913,7 @@ static func sheet_region(size: Vector2, left_edge: float, top: float) -> Rect2:
 func action_rest_top() -> float:
 	var rows: float = 2.0 if cell_row.vertical else 1.0
 	if extra_buttons.visible:
-		rows += 1.0
+		rows += float(extra_buttons.row_count())
 	var resting: float = rows * skill_buttons.cell_side + (rows - 1.0) * skill_buttons.cell_gap + SELECTED_LINE
 	return screen.y - BOTTOM_INSET - resting
 
@@ -958,10 +955,6 @@ func above_floor(placed: Rect2) -> Rect2:
 		return placed
 	return Rect2(Vector2(placed.position.x, maxf(floor_y - placed.size.y, 0.0)), placed.size)
 
-func place_sheet() -> void:
-	if sheet != null:
-		windows.fill(sheet)
-
 func dialog_region(wanted: Vector2 = Vector2.ZERO, over_roster: bool = false) -> Rect2:
 	return window_area(wanted, over_roster)
 
@@ -998,20 +991,6 @@ func place_door_actions() -> void:
 	var above: float = minf(area.end.y, anchor.position.y - EDGE_PAD)
 	doors.size = Vector2(width, minf(wanted.y, maxf(above - area.position.y, 0.0)))
 	doors.position = Vector2(maxf(area.position.x, right - doors.size.x), maxf(area.position.y, above - doors.size.y))
-
-func add_sheet_page(title: String, panel: Control, open: Callable, order: int = 100) -> void:
-	if sheet == null:
-		ensure_popup_layer()
-		sheet = SheetHost.new()
-		popup_layer.add_child(sheet)
-		sheet.visibility_changed.connect(func() -> void:
-			if sheet.visible:
-				DialogStack.front(sheet)
-				place_sheet())
-		sheet.minimum_size_changed.connect(func() -> void:
-			if sheet.visible:
-				_sheet_once.request())
-	sheet.add_page(title, panel, open, order)
 
 func place_bars(width: float, middle: float) -> float:
 	var left_size: Vector2 = left_row.get_combined_minimum_size()
@@ -1066,26 +1045,39 @@ func fit_fight_row(room: float, line_room: float = INF) -> float:
 		if row.visible:
 			visible_rows.append(row)
 			total_cells += row.places
+	var chosen_side: float = ActionButtons.CELL_SIZE
+	var chosen_gap: float = ActionButtons.CELL_GAP
 	if total_cells > 0:
 		var full_need: float = float(total_cells) * ActionButtons.CELL_SIZE + float(maxi(total_cells - 1, 0)) * ActionButtons.CELL_GAP
-		var target_side: float = ActionButtons.CELL_SIZE
-		var target_gap: float = ActionButtons.CELL_GAP
 		if room >= full_need:
 			cell_row.vertical = false
 		else:
-			target_gap = ActionButtons.MIN_CELL_GAP
-			var single_fit: float = floorf((room - float(maxi(total_cells - 1, 0)) * target_gap) / float(total_cells))
+			chosen_gap = ActionButtons.MIN_CELL_GAP
+			var single_fit: float = floorf((room - float(maxi(total_cells - 1, 0)) * chosen_gap) / float(total_cells))
 			if single_fit >= ActionButtons.MIN_CELL_SIZE:
 				cell_row.vertical = false
-				target_side = clampf(single_fit, ActionButtons.MIN_CELL_SIZE, ActionButtons.CELL_SIZE)
+				chosen_side = clampf(single_fit, ActionButtons.MIN_CELL_SIZE, ActionButtons.CELL_SIZE)
 			else:
 				cell_row.vertical = true
 				var half_cells: int = maxi(skill_buttons.places if skill_buttons.visible else 0, spell_buttons.places if spell_buttons.visible else 0)
-				var half_fit: float = floorf((room - float(maxi(half_cells - 1, 0)) * target_gap) / float(maxi(half_cells, 1)))
-				target_side = clampf(half_fit, ActionButtons.MIN_CELL_SIZE, ActionButtons.CELL_SIZE)
-		cell_row.add_theme_constant_override("separation", int(target_gap))
+				var half_fit: float = floorf((room - float(maxi(half_cells - 1, 0)) * chosen_gap) / float(maxi(half_cells, 1)))
+				chosen_side = clampf(half_fit, ActionButtons.MIN_CELL_SIZE, ActionButtons.CELL_SIZE)
+		cell_row.add_theme_constant_override("separation", int(chosen_gap))
 		for row: ActionButtons in [skill_buttons, spell_buttons, extra_buttons]:
-			row.set_cell_size(target_side, target_gap)
+			row.set_cell_size(chosen_side, chosen_gap)
+	skill_buttons.set_wrap_columns(0)
+	spell_buttons.set_wrap_columns(0)
+	if extra_buttons.visible:
+		var extra_count: int = extra_buttons.cell_children().size()
+		var extra_need: float = float(extra_count) * chosen_side + float(maxi(extra_count - 1, 0)) * chosen_gap
+		if extra_count > 0 and extra_need > room:
+			var fit_cols: int = maxi(1, int(floorf((room + chosen_gap) / maxf(chosen_side + chosen_gap, 1.0))))
+			var wrap_rows: int = ceili(float(extra_count) / float(fit_cols))
+			extra_buttons.set_wrap_columns(ceili(float(extra_count) / float(wrap_rows)))
+		else:
+			extra_buttons.set_wrap_columns(0)
+	else:
+		extra_buttons.set_wrap_columns(0)
 	var cells: float = cell_row.get_combined_minimum_size().x if cell_row.visible else 0.0
 	if extra_buttons.visible:
 		cells = maxf(cells, extra_buttons.get_combined_minimum_size().x)

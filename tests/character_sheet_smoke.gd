@@ -116,7 +116,7 @@ func run() -> void:
 		end_test(1)
 		return
 	var window: Control = feature.window
-	check(app.hud.popup_layer.is_ancestor_of(window) and app.hud.sheet == null,
+	check(app.hud.popup_layer.is_ancestor_of(window) and app.hud.windows.taken.has(window),
 		"the window stands standalone in the HUD's popup layer")
 	check(window.is_in_group(HudStyle.WINDOW_GROUP) and window.head.is_ancestor_of(window.refresh_button)
 		and window.head.get_parent().get_parent() == window,
@@ -237,10 +237,26 @@ func run() -> void:
 	var sheet_scroll := window.find_child("ScrollBody", true, false) as ScrollContainer
 	check(sheet_scroll != null and not sheet_scroll.get_v_scroll_bar().visible,
 		"at 1280x800 with full data the character sheet fits on one page without vertical scrolling")
+	check(sheet_scroll != null and sheet_scroll.get_child(0).get_combined_minimum_size().x <= sheet_scroll.size.x + 1.0,
+		"at 1280x800 character sheet columns fit within scroll body horizontally: %s in %s" % [
+			sheet_scroll.get_child(0).get_combined_minimum_size(), sheet_scroll.size])
 	check(window.get_global_rect().end.y >= app.hud.window_floor() - Hud.MARGIN - 1.0,
 		"at 1280x800 the character sheet extends to the bottom floor: %s" % window.get_global_rect())
+	window.show_progress("xp", 999999999999, 888888888888, 0.5, 999)
+	await settle(2)
+	var xp_meter: Meter = window.meters["xp"]
+	check(xp_meter.tooltip_text.contains("999,999,999,999") and xp_meter.figures.custom_minimum_size.x <= 190.5
+		and sheet_scroll.get_child(0).get_combined_minimum_size().x <= sheet_scroll.size.x + 1.0,
+		"long progress totals cap figure width with a full-value tooltip: %s (%s)" % [xp_meter.tooltip_text, xp_meter.figures.custom_minimum_size])
+	app.hud.layout(Vector2(860, 800))
+	app.hud.windows.place(window)
+	check(window.columns.vertical
+		and sheet_scroll.get_child(0).get_combined_minimum_size().x <= window.size.x - HudStyle.WINDOW_MARGIN * 2.0 + 1.0,
+		"at 860x800 narrow layout columns fold without clipping: %s in window %s" % [
+			sheet_scroll.get_child(0).get_combined_minimum_size(), window.size])
 	root.size = prev_size
 	app.hud.layout(Vector2(prev_size))
+	app.hud.windows.place(window)
 	await settle(2)
 
 	# A one-line score after an old stat does not make info's older OB newer.

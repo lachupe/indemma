@@ -352,7 +352,6 @@ func place() -> void:
 		var board: Hud = WindowPlace.hud_of(self)
 		if board != null:
 			board.windows.place_all.call_deferred()
-			board.place_sheet.call_deferred()
 	if details.visible:
 		details.reset_size()
 		_details_size = _details_size.max(details.get_combined_minimum_size())
