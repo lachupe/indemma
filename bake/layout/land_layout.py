@@ -16,6 +16,7 @@ EDGE_INSET = 3.0
 RIM_INSET = 0.3
 FIELDS = ("land", "_world_cells", "claimed", "frames", "doors", "paths", "paths_drawn")
 RECT_EPSILON = 0.001
+VERTICAL = ("up", "down")
 
 
 class Land:
@@ -276,6 +277,8 @@ class LandLayout:
         scale = self._room(rid, "rects/scales")
         if scale is not None:
             return float(scale)
+        if self.inside_instance(rid):
+            return 1.0
         w, h = self.dims_of(rid)
         return min(1.0, math.sqrt(w * h))
 
@@ -349,6 +352,20 @@ class LandLayout:
 
     def paths_touching(self, rid):
         return self._checked("paths_touching", rid, lambda: self._touching().get(rid, []))
+
+    def miniature_space(self, space):
+        if space == WORLD:
+            return False
+        record = self.frame_space(space)
+        if record is None:
+            return False
+        front = self.front_way(space)
+        return str(record.get("display", "")) == "miniature" and bool(str(front.get("room", ""))) \
+            and str(front.get("dir", "")) not in VERTICAL
+
+    def inside_instance(self, rid):
+        space = self.space_of(rid)
+        return space != WORLD and not self.realised(rid) and not self.miniature_space(space)
 
     def ledge(self, key):
         return self._checked("land_ledge", key, lambda: self.land.ledges.get(key))
