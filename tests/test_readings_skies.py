@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import readings_skies as rs  # noqa: E402
 sys.path.insert(0, ROOT)
 from bake.props import decide as rp  # noqa: E402
-from bake.props import pieces  # noqa: E402
+from bake.props import released  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 from bake.inputs import room_reading as rr  # noqa: E402
 from bake.inputs import sky as room_sky  # noqa: E402
@@ -197,9 +197,7 @@ class TreesUnderARoof(unittest.TestCase):
             self.skipTest('no map here')
         skies = room_sky.Skies.for_map(rr.load(path))
         ids = {key: i for i, key in skies.keys.items()}
-        rooms = pieces.load()
-        if not rooms:
-            self.skipTest('the store holds no props pieces here (release step props)')
+        rooms = released.rooms()
         bad = []
         for key, entry in rooms.items():
             if key not in ids or not room_sky.covered(skies.of(ids[key])):
