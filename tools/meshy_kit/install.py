@@ -51,7 +51,7 @@ RULES_FILE = os.path.join(ROOT, 'data/props/rules.json')
 PROVENANCE_FILE = os.path.join(ROOT, 'data/asset-provenance.json')
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from bake.shared import paths as store_paths
-from props_fields import STATES  # noqa: E402
+from bake.props.fields import STATES  # noqa: E402
 from texture_imports import compress_pictures  # noqa: E402
 
 # Triangle caps by class (docs/current/model-process.md step 4); a model is refused above CAP_SLACK times its cap.
