@@ -105,6 +105,8 @@ func run() -> void:
 	registry.add(&"game.characters", "Game", "Characters…", func() -> void: ran.append("account"))
 	registry.add_check(&"character.inventory", "Character", "Inventory", func() -> void: ran.append("inventory"), func() -> bool: return false)
 	registry.add_check(&"character.sheet", "Character", "Character sheet", func() -> void: ran.append("sheet"), func() -> bool: return false)
+	registry.add(&"game.profile", "HUD", "Profile…", func() -> void: ran.append("profile"))
+	registry.add(&"character.trophies", "Character", "Trophies", func() -> void: ran.append("trophies"))
 	var shop_open: Array[bool] = [false]
 	var inn_open: Array[bool] = [false]
 	registry.add(&"character.shop", "Character", "Shop", func() -> void: ran.append("shop")).when(func() -> bool: return shop_open[0])
@@ -113,20 +115,20 @@ func run() -> void:
 	var system := SystemButtons.new()
 	root.add_child(system)
 	system.bind(registry)
-	for word: String in ["Account", "Inventory", "Info"]:
+	check(not system.more.visible, "all dialogs sit directly on the strip with no hidden overflow button")
+	for word: String in ["Account", "Profile", "Inventory", "Info", "Trophies"]:
 		(system.get_node(word) as Button).pressed.emit()
-	check(ran == ["account", "inventory", "sheet"], "Account, Inventory and Info run the menu's entries: %s" % [ran])
+	check(ran == ["account", "profile", "inventory", "sheet", "trophies"], "Account, Profile, Inventory, Info and Trophies run the menu's entries: %s" % [ran])
 	check((system.get_node("Trading") as Button).disabled and (system.get_node("Inn") as Button).disabled and (system.get_node("Guild") as Button).disabled,
-		"Trading, Inn and Guild are greyed where the room has none")
+		"Trading, Inn and Guild follow their menu entry state")
 	var pictured: bool = true
-	for word: String in ["Account", "Inventory", "Info", "Trading", "Inn", "Guild"]:
+	for word: String in ["Account", "Profile", "Inventory", "Info", "Trophies", "Trading", "Inn", "Guild"]:
 		var button: Button = system.get_node(word)
-		# Guide 7.2 a, c: an icon-only control's tooltip names it; a disabled one's says why it is off.
 		var named: bool = button.tooltip_text.begins_with(word) if not button.disabled else (not button.tooltip_text.is_empty() and button.tooltip_text != word)
 		pictured = pictured and button.icon != null and button.text.is_empty() and named
 		pictured = pictured and button.get_combined_minimum_size().x >= HudStyle.HIT and button.get_combined_minimum_size().y >= HudStyle.HIT
-	check(pictured and system.get_combined_minimum_size().x < 260.0,
-		"glyphs named by their tooltips (the reason where off), 24 px targets, a small strip: %.0f wide" % system.get_combined_minimum_size().x)
+	check(pictured and system.get_combined_minimum_size().x < 280.0,
+		"glyphs named by their tooltips (the reason where off), 24 px targets, a compact strip: %.0f wide" % system.get_combined_minimum_size().x)
 	shop_open[0] = true
 	inn_open[0] = true
 	system.refresh()
