@@ -44,3 +44,11 @@ Implemented: nothing
 Validation: none
 Next action: after FEAT.575 and FEAT.577 (the slot keys move into the templates)
 Blockers / unverified: FEAT.575
+
+### 2026-12-12 (UX Track 5a, spec 5.2)
+
+Settings › Client Settings › Slots & Quick is the slot editor (src/runtime/hud/slots_page.gd): every cell with its key (the
+held command's own binding first, else the slot's), a cell holds Empty, a command (label, line, asks), an alias by name, or
+a skill or spell, written through ActionButtons.put()/put_command(); the #quick buttons are listed as text. A click on an
+empty cell opens it on that slot. Not done: an action's switch in a cell (on/off shown), and the system layer's slot keys
+moving into the templates (FEAT.577).

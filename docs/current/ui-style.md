@@ -49,9 +49,7 @@ size outside the type scale exists.
 
 ## 2. Type
 
-2.1 One face for the interface (the bundled sans, FEAT.238); monospace (`HudStyle.monospace()`) only for the room
-flow and the transcript. Two weights: regular, and bold for the room name, a table's sorted column head and a figure
-that is the point of its tile. No italics, no underline, no all-capitals except the 10/11 px group heading (2.4).
+2.1 Three shipped OFL faces (`ShippedFonts`, ADR 0341): Role 1 **Spectral** (SemiBold/Bold) for titles, room names and window headers (`HudTitle`, `Window`); Role 2 **Fira Sans** (Regular/SemiBold/Bold) as the project theme's default UI face; Role 3 **JetBrains Mono** (`HudStyle.monospace()`, Regular/Bold) for the room flow, Log, Transcript, `stat` peek and client commands. DejaVu Sans Mono stays as the shipped Unicode symbols fallback (`ShippedFonts.SYMBOLS`). Two weights per role: regular, and bold for the room name, a table's sorted column head and a figure that is the point of its tile. No italics, no underline, no all-capitals except the 10/11 px group heading (2.4).
 
 2.2 **The scale**, design pixels. The HUD's sizes are named in code; a window maps them (`HudStyle.window_type()`).
 

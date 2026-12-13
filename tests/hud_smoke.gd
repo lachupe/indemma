@@ -1,21 +1,6 @@
 # tier: map
 extends "res://tests/test_support.gd"
 
-# What is drawn over the world, and where (HUD v1, docs/specs/hud-v1.md §2): the room panel in the top
-# left with the player's frame beside it and the group across the top to the minimap in the top right
-# above everything; the transcript and command line in the bottom left, standing on the bottom inset,
-# dragged taller by its top border and opened up as far as the room's first lines; the bottom bars in
-# the middle and the figures in the lower right over the system buttons and the modes, nothing overlapping; the menu that comes down from the
-# top edge. Also that the room panel says what kind
-# of place the room is, hides its description until asked and writes doors as MUME players know
-# them, that the frame's bars and experience line read MUME's own reports, that the
-# transcript sorts speech and blows into their tabs, and that the view is framed in the part of
-# the window the panels leave free. And the large map: M opens the minimap up over the world,
-# with larger squares, and M or Escape puts it back; a left drag on the minimap
-# pans it without moving the camera, a right click on a room opens the room menu for it, and the
-# wheel zooms it.
-#
-#   ./run.sh --headless --script tests/hud_smoke.gd -- --map=/path/to/arda.xml
 
 const MapSource = preload("res://tests/map_source.gd")
 
@@ -35,7 +20,6 @@ func pointer(canvas_point: Vector2) -> void:
 	Input.parse_input_event(motion)
 	await settle(2)
 
-## A left press and release at a point given in canvas coordinates.
 func click(canvas_point: Vector2) -> void:
 	var down := InputEventMouseButton.new()
 	down.position = root.get_final_transform() * canvas_point
@@ -49,7 +33,6 @@ func click(canvas_point: Vector2) -> void:
 	Input.parse_input_event(up)
 	await settle(2)
 
-## A left drag from one point to another, in canvas coordinates, in a few steps.
 func drag(from: Vector2, to: Vector2) -> void:
 	var transform: Transform2D = root.get_final_transform()
 	var down := InputEventMouseButton.new()
@@ -75,8 +58,6 @@ func drag(from: Vector2, to: Vector2) -> void:
 	Input.parse_input_event(up)
 	await settle(2)
 
-## A key pressed and let go; with `ctrl`, inside Ctrl's own press and release, as a keyboard sends it (a `#cycle` on a
-## Ctrl chord commits on Ctrl's release, FEAT.478).
 func key(code: Key, ctrl: bool = false) -> void:
 	var modifier := InputEventKey.new()
 	modifier.keycode = KEY_CTRL
@@ -112,7 +93,6 @@ func run() -> void:
 	app.auto_load = false
 	app.persist_settings = false
 	var link := OfflineLink.new()
-	# The explorer's own link was never added to the tree; it is replaced before it is.
 	app.link.free()
 	app.link = link
 	root.add_child(app)
@@ -186,7 +166,6 @@ func layout_checks(hud: Hud, screen: Vector2) -> void:
 	var room_width: float = hud.room_card_width()
 	check(hud.info.visible and hud.info.position == Vector2(Hud.INSET, hud.frame.get_rect().end.y + Hud.EDGE_PAD) and near(hud.info.size.x, room_width, 0.5),
 		"the room panel stands below the avatar, as wide as the 80 characters of prose it fits (FEAT.27): %s" % hud.info.get_rect())
-	# HUD v1 §4 Autoresize: as tall as it holds, growing downward, short of the transcript's top.
 	check(hud.info.size.y >= hud.info.get_combined_minimum_size().y - 0.5 and hud.info.get_rect().end.y <= console.position.y + 0.5,
 		"as tall as it holds, short of the transcript's top: %s over %f" % [hud.info.get_rect(), console.position.y])
 	var frame: UnitFrame = hud.frame
@@ -200,32 +179,29 @@ func layout_checks(hud: Hud, screen: Vector2) -> void:
 	check(frame.hp.get_parent() == frame and frame.mana.get_parent() == frame and frame.moves.get_parent() == frame
 		and not frame.with_xp and not frame.xp.visible and frame.portrait.get_rect().end.x < frame.hp.position.x,
 		"with the portrait on the left, hit points, mana and moves beside it, and no experience line (round 4)")
-	# FEAT.219: the transcript has a layer of its own (Hud.log_layer, which MapGate holds back apart from the HUD's), drawn over the frame's.
 	check(frame.get_parent() == hud.base and console.get_parent() == hud.log_layer
 		and (hud.log_layer.layer > hud.base.layer or (hud.log_layer.layer == hud.base.layer and hud.log_layer.get_index() > hud.base.get_index())),
 		"drawn under the transcript, whose layer is drawn over the frame's")
 	var group: GroupFrames = hud.group
-	# Where the room and the hero frame take the width (1280 wide and tall) the group's place may be empty.
-	check(group.position == Vector2(frame.get_rect().end.x + Hud.REGION_GAP, hud.top_status.get_rect().end.y + Hud.EDGE_PAD)
+	check(group.position == Vector2(maxf(frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP, hud.top_status.get_rect().end.y + Hud.EDGE_PAD)
 		and near(group.column_width, maxf(hud.map_corner.position.x - 56.0 - Hud.REGION_GAP - group.position.x, 0.0), 0.5),
 		"the group's place runs across the top from the frame's right to the minimap's left: %s, %f wide" % [group.position, group.column_width])
 	check(hud.bars.position.x >= console.get_rect().end.x and near(hud.bars.get_rect().end.y, screen.y - Hud.BOTTOM_INSET, 0.5)
 		and not hud.bars.get_rect().intersects(console.get_rect()) and hud.stats.visible and hud.skill_buttons.visible and not hud.target.visible,
 		"with the bottom bars' place right of the transcript on the bottom inset; the cells and the figures stand before MUME names a character, as in the game (HUD v1, second round), no target")
-	# HUD v1 slice 4: the lower right, bottom up, is the system buttons, the modes, then the figures (OB DB PB).
 	check(near(hud.stats.get_rect().end.x, screen.x - Hud.EDGE_PAD, 0.5) and hud.stats.get_rect().end.y <= hud.system.position.y + 0.5
 		and (not hud.mode_row.visible or hud.stats.get_rect().end.y <= hud.mode_row.position.y + 0.5)
 		and hud.bars.get_rect().end.x <= hud.stats.position.x,
 		"the figures' place right-aligned in the lower right corner, over the system buttons and the modes, right of the bars: %s" % hud.stats.get_rect())
-	check(near(hud.minimap.get_rect().end.x, screen.x - Hud.INSET, 0.5) and near(hud.minimap.position.y, Hud.GAME_TIME_HEIGHT + 4.0, 0.5)
-		and hud.minimap.position.x > screen.x * 0.5, "the minimap in the top right")
+	check(near(hud.minimap.get_rect().end.x, screen.x, 0.5)
+		and near(hud.minimap.position.y, hud.menu_back.get_rect().end.y + Hud.GAP_BELOW_MENU, 0.5)
+		and hud.minimap.position.x > screen.x * 0.5, "the minimap anchors to the right edge below the Menu block")
 	check(hud.minimap.get_parent() == hud.top and hud.top.layer > hud.base.layer and hud.top.layer > hud.menu_layer.layer,
 		"on the highest layer, above the transcript and the menu")
 	check(hud.free_rect.end.y <= (hud.bars.position.y if hud.bars.visible else hud.dock_bottom()) - Hud.MARGIN + 0.5
 		and near(hud.free_rect.position.y, maxf(frame.get_rect().end.y, hud.map_corner.end.y), 0.5),
 		"the world is seen between the top regions and the bottom bars' place: %s" % hud.free_rect)
 	check(not hud.crosshair.visible, "no crosshair over the map view")
-	# The same proportions on a larger window, within the regions' bounds.
 	hud.layout(Vector2(1920, 1080))
 	check(near(console.size.x, Hud.LOG_MAX, 0.5) and near(console.size.y, 1080.0 * Hud.DOCK_HEIGHT, 0.5)
 		and near(hud.info.size.x, hud.room_card_width(), 0.5),
@@ -234,7 +210,6 @@ func layout_checks(hud: Hud, screen: Vector2) -> void:
 		"and the frame's portrait follows the height: %f" % hud.frame.portrait.size.x)
 	hud.layout()
 
-## The transcript's top border drags it taller or shorter; the room panel above keeps its top and stays clear.
 func dock_checks(hud: Hud, screen: Vector2) -> void:
 	var console: ConsolePanel = app.console
 	var top_edge: float = console.position.y
@@ -254,7 +229,6 @@ func dock_checks(hud: Hud, screen: Vector2) -> void:
 	await drag(Vector2(at, console.position.y), Vector2(at, screen.y - 2.0))
 	check(console.size.y >= console.get_combined_minimum_size().y - 0.5 and hud.info.size.y >= hud.info.get_combined_minimum_size().y - 0.5,
 		"dragged right down it stops short of cutting the command line or the room panel: %f" % console.size.y)
-	# Not to the very top: the pointer there would bring the menu down.
 	await drag(Vector2(at, console.position.y), Vector2(at, 40.0))
 	check(near(console.position.y, hud.dock_bottom() - hud.dock_limits().y, 1.0) and console.position.y >= Hud.EDGE_PAD + 120.0 - 1.0
 		and hud.info.position == room_top and hud.info.get_rect().end.y <= console.position.y,
@@ -268,8 +242,6 @@ func room_panel_checks(hud: Hud) -> void:
 	check(hud.info.flag_words() == PackedStringArray(["City", "lit"]) and hud.info.flags.text == "⌂ ☼" and hud.info.flags.tooltip_text == "City · lit",
 		"says beside the name what kind of place it is, in symbols, the words on hover: %s" % hud.info.flags.text)
 	check(not hud.info.description.visible and not hud.info.description_shown(), "keeps its words hidden to begin with")
-	# FIX.625: the flow shows all the words, MUME's lines joined into paragraphs and wrapped; the whole of them are also
-	# the name's tooltip and the details window's.
 	var words: String = app.catalogue.field("1", "description").strip_edges()
 	check(hud.info.title.tooltip_text == words and hud.info.description.text == InfoBar.reflow(words),
 		"keeps its words whole as the name's tooltip, the flow showing all of them: '%s'" % hud.info.description.text)
@@ -282,7 +254,6 @@ func room_panel_checks(hud: Hud) -> void:
 	check("[north]" in shown.get_slice("\n", 0) and "n: door" in shown and not "hidden:n" in shown and not hud.info.exit_flags.visible,
 		"a shut secret door is on the exits line as [north] (round 4), named under it; the map's raw flags are a developer's and not shown: %s" % shown)
 	check(shown.find("east") < shown.find("up"), "in compass order")
-	# The raw flags of the ways out: with the Developer menu on (docs/current/hud-and-input.md, "Room card, thing card and examine dialog").
 	hud.menu.registry.set_developer(true)
 	shown = hud.info.exits_text()
 	check("n: door" in shown and "hidden:n" in shown, "with the Developer menu on a secret one is flagged hidden: %s" % shown)
@@ -301,8 +272,6 @@ func room_panel_checks(hud: Hud) -> void:
 		"and nothing under an ordinary way out: %s" % hud.info.exits_text())
 	hud.menu.registry.set_developer(false)
 	app.update_room_details()
-	# FEAT.125: a creature nobody has examined carries a dot after its name in the room panel; the uruk is examined here,
-	# so that the rows read are the names and words (the dot is examine_marks_smoke's).
 	app.mob_db.record_examined("renegade uruk", "examine uruk", "uruk", "A renegade uruk stands here, scowling.")
 	app.link.feed([["Room.Chars.Set", [
 		{"id": 7, "name": "a renegade uruk", "type": "npc"},
@@ -317,14 +286,10 @@ func room_panel_checks(hud: Hud) -> void:
 		"and what is lying about, a row of its own in the things' list, read after the people: %s" % hud.info.present_text())
 	await present_checks(hud)
 	check(app.actor.plate.label.text.is_empty() and not app.actor.plate.visible, "no name floats over the player's head")
-	# Room 1 has every way out but down.
 	app.navigator.request_direction("down")
 	check(app.body_view.current == "1" and "No mapped exit down" in hud.info.notice.text and hud.info.notice.visible,
 		"a refused step is said under the exits: %s" % hud.info.notice.text)
 
-## Who and what is here (tests/room_card_smoke.gd has the rows themselves): a row per figure in MUME's order and,
-## beside them, a row per kind of thing, alike things counted and a container with what is known of it, in lists
-## under the exits that scroll rather than growing the panel. Put back as it was after.
 func present_checks(hud: Hud) -> void:
 	var info: InfoBar = hud.info
 	var before: String = info.present_text()
@@ -353,12 +318,10 @@ func present_checks(hud: Hud) -> void:
 	await settle(2)
 	var people_box: Rect2 = info.people_list.get_global_rect()
 	var box: Rect2 = info.things_list.get_global_rect()
-	# HUD v1 §4: one flow, the things under the people, the exits under them.
 	check(info.present_shown() and box.position.y >= people_box.end.y - 0.5 and info.exits.get_global_rect().position.y >= box.end.y - 0.5
 		and box.end.x <= info.get_global_rect().end.x and is_equal_approx(box.size.x, people_box.size.x),
 		"the people, then the things under them, as wide, then the exits: %s under %s" % [box, people_box])
 	var crowd: Array[Dictionary] = []
-	# Eighty: Autoresize grows the card down to the log's top, which holds forty at 1080 high.
 	for index: int in range(80):
 		crowd.append({"id": 100 + index, "name": "a rat %d" % index, "desc": "A rat number %d scurries about here." % index})
 	info.show_present_entries(crowd, [])
@@ -378,10 +341,6 @@ func present_checks(hud: Hud) -> void:
 	app.refresh_present()
 	check(info.present_text() == before, "and the room's own go back")
 
-## Room id check (HUD v1 §4, the mockup's "#3769  Copy  Details"; FEAT.27): the map's own number stands on the name's
-## line with the copy icon before the Details icon, small and dim; where the room stands and MUME's own number are a
-## developer's, in the Details window. The number follows the room on a move and the ghost when it is out, and a long
-## name gives way on its own line without moving it.
 func room_id_checks(hud: Hud) -> void:
 	var info: InfoBar = hud.info
 	var id_label: Label = info.room_id_label
@@ -422,7 +381,6 @@ func room_id_checks(hud: Hud) -> void:
 	check(id_label.text == "#1", "and back again: %s" % id_label.text)
 	var east: String = app.navigator.step_target("1", "east")
 	if not east.is_empty():
-		# Checked at once: with no Alt held, the next frame brings the ghost back by itself.
 		app.navigator.ghost_step("east")
 		check(id_label.text == "#" + east, "a ghost sent ahead shows its own room's number: %s for %s" % [id_label.text, east])
 		app.navigator.end_peek()
@@ -431,10 +389,6 @@ func room_id_checks(hud: Hud) -> void:
 	hud.menu.registry.set_developer(false)
 	await settle(2)
 
-## FEAT.59: no menu bar. The game menu's button and the magnifier stand in the top-right corner, on the game
-## time's row over the minimap, always shown; neither covers the minimap, the room panel or the player's frame. The
-## button opens the Game menu under it. FEAT.266 (the user, 2026-11-12: "yes" to the clock moving): the game clock
-## takes the very corner, the buttons stand left of it.
 func menu_checks(hud: Hud) -> void:
 	var corner: Rect2 = hud.menu.get_rect()
 	var clock: Rect2 = hud.game_clock.get_rect()
@@ -497,7 +451,6 @@ func transcript_checks(hud: Hud, screen: Vector2) -> void:
 	var console: ConsolePanel = app.console
 	check(console.tabs.tab_count == ConsolePanel.CHANNELS.size() and console.tabs.get_tab_title(1).begins_with("Comms")
 		and console.tabs.get_tab_title(3).begins_with("Group"), "the transcript has its tabs")
-	# The group, from GMCP: who joins and leaves, and what changes that matters.
 	app.link.feed([["Group.Set", [{"id": 1, "name": "Tester", "type": "you"}, {"id": 2, "name": "Frodo", "hp": 28, "maxhp": 30}]]])
 	check("The group: Tester (you), Frodo" in console.lines_of("group")[-1], "the group is listed: %s" % console.lines_of("group")[-1])
 	app.link.feed([["Group.Add", {"id": 3, "name": "Sam"}]])
@@ -516,7 +469,6 @@ func transcript_checks(hud: Hud, screen: Vector2) -> void:
 	check(console.tabs.get_tab_title(1).ends_with("•"), "which is marked unread")
 	app.link.feed([["MMapper.Xml.Element", {"tag": "hit", "category": "combat", "text": "You slash a renegade uruk."}]])
 	check("You slash" in console.lines_of("combat")[-1], "blows go to Combat")
-	# MUME's colours reach the sorted tabs too, from the escapes inside the element's text (FIX.7).
 	var escape: String = AnsiText.ESCAPE
 	app.link.feed([["MMapper.Xml.Element", {"tag": "narrate", "category": "communication",
 		"text": escape + "[33mGandalf narrates 'hear me'" + escape + "[0m"}]])
@@ -536,12 +488,10 @@ func transcript_checks(hud: Hud, screen: Vector2) -> void:
 	var height: float = console.size.y
 	await key(KEY_T, true)
 	await settle(2)
-	# Under the minimap, and under the quick actions' place while those are switched on (as shipped).
 	var highest: float = hud.dock_bottom() - hud.dock_limits().y
 	check(console.expanded and near(console.position.y, highest, 1.0) and hud.info.position == Vector2(Hud.INSET, hud.frame.get_rect().end.y + Hud.EDGE_PAD)
 		and hud.info.get_rect().end.y <= console.position.y,
 		"Ctrl+T opens the window up as far as just under the room panel's first lines: %s" % console.get_rect())
-	# Round 3: the expand button is not shown any more (Ctrl+T only).
 	check(not console.expand_button.is_visible_in_tree()
 		and not hud.minimap.get_rect().intersects(hud.info.get_rect()) and not hud.minimap.get_rect().intersects(console.get_rect()),
 		"so the minimap covers neither it nor the room panel, and no expand button is drawn")
@@ -563,7 +513,6 @@ func minimap_checks(hud: Hud) -> void:
 			break
 	check(not shop.is_empty() and map.look(shop)["shop"], "shops are marked")
 
-## A notch of the wheel at a point given in canvas coordinates.
 func wheel(canvas_point: Vector2, index: MouseButton) -> void:
 	for pressed: bool in [true, false]:
 		var event := InputEventMouseButton.new()
@@ -574,7 +523,6 @@ func wheel(canvas_point: Vector2, index: MouseButton) -> void:
 		Input.parse_input_event(event)
 		await settle(1)
 
-## A right press and release at a point given in canvas coordinates.
 func right_click(canvas_point: Vector2) -> void:
 	var down := InputEventMouseButton.new()
 	down.position = root.get_final_transform() * canvas_point
@@ -590,10 +538,6 @@ func right_click(canvas_point: Vector2) -> void:
 	Input.parse_input_event(up)
 	await settle(2)
 
-## A left drag on the minimap pans it, and leaves the camera alone; a move of the view brings it back.
-## A right click on a room opens the room menu for it, as on the map, and goes nowhere by itself. Go to
-## this room goes there as a spirit while a session is attached, as the map's menu does, and keeps
-## the view as it was; the map's menu then takes the view to the room.
 func minimap_pointer_checks(hud: Hud) -> void:
 	var map: Minimap = hud.minimap
 	var start: String = app.body_view.current
@@ -605,13 +549,11 @@ func minimap_pointer_checks(hud: Hud) -> void:
 	check(map.pan.x > 2.5 and absf(map.pan.y) < 0.5, "a left drag on the minimap pans it: %s" % map.pan)
 	check(is_equal_approx(app.rig.yaw, yaw) and app.rig.focus.is_equal_approx(focus) and app.body_view.current == start,
 		"and moves neither the camera nor the view")
-	# The room two squares east of the middle, on the map as it is now.
 	var point: Vector2 = middle + Vector2(2.0 * step, 0.0)
 	var target: String = map.room_at(point - map.get_global_rect().position)
 	check(not target.is_empty() and target != start, "there is a room there to go to")
 	if target.is_empty():
 		return
-	# MMapper says where the player is, so the body is solid until the explorer moves it.
 	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
 	await settle(2)
 	check(not app.actor.spirit and app.body_view.body_confirmed, "with the position reported the body is solid")
@@ -628,7 +570,6 @@ func minimap_pointer_checks(hud: Hud) -> void:
 	check(app.actor.spirit and not app.body_view.body_confirmed, "as a spirit while a session is attached, until MMapper next reports")
 	check(not menu.visible and is_equal_approx(app.rig.camera.size, size_before), "keeping the zoom, and the view, as they were")
 	check(map.pan == Vector2.ZERO and map.centre == target, "and the map follows, back on the room looked at")
-	# The map's own room menu goes as a spirit as well, and takes the view to the room.
 	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
 	await settle(2)
 	app.rig.camera.size = 40.0
@@ -641,7 +582,6 @@ func minimap_pointer_checks(hud: Hud) -> void:
 	app.rig.camera.size = size_before
 	app.navigator.request_room(start, true)
 	await settle(3)
-	# The wheel over the minimap zooms it, as the wheel over the world zooms the camera, and only it.
 	var camera_size: float = app.rig.camera.size
 	await wheel(middle, MOUSE_BUTTON_WHEEL_UP)
 	check(is_equal_approx(map.corner_zoom, 1.0 / Minimap.ZOOM_STEP) and is_equal_approx(app.rig.camera.size, camera_size),
@@ -658,7 +598,6 @@ func minimap_pointer_checks(hud: Hud) -> void:
 	map.corner_zoom = 1.0
 	map.settle_zoom()
 
-## A letter pressed with nothing focused, as a keyboard sends it: with its character.
 func letter(code: Key, character: String) -> void:
 	var down := InputEventKey.new()
 	down.keycode = code
@@ -672,8 +611,6 @@ func letter(code: Key, character: String) -> void:
 	Input.parse_input_event(up)
 	await settle(1)
 
-## M opens the minimap up over the world, centred at 85% of the window, under the menu, with squares half as large again and many more rooms; nothing else moves
-## and the movement keys still play. M again, Escape or Map > Large map put it back in its corner.
 func large_map_checks(hud: Hud, screen: Vector2, link: OfflineLink) -> void:
 	var console: ConsolePanel = app.console
 	var map: Minimap = hud.minimap
@@ -713,8 +650,6 @@ func large_map_checks(hud: Hud, screen: Vector2, link: OfflineLink) -> void:
 	await letter(KEY_M, "m")
 	await key(KEY_ESCAPE)
 	check(not hud.map_large and map.get_rect() == corner, "Escape puts it back too")
-	# Opened up past the middle of the screen, the bottom window is covered at its top rather than
-	# the large map squeezed into a strip.
 	await key(KEY_T, true)
 	await letter(KEY_M, "m")
 	check(console.expanded and map.size.y >= screen.y * Hud.LARGE_MAP_SHARE - 0.5,
@@ -722,7 +657,6 @@ func large_map_checks(hud: Hud, screen: Vector2, link: OfflineLink) -> void:
 	await letter(KEY_M, "m")
 	await key(KEY_T, true)
 	check(not console.expanded and console.get_rect() == dock, "and the transcript closes as it was")
-	# An open side panel keeps its place, and the large map stops short of it.
 	app.mob_panel.toggle()
 	await settle(2)
 	var panel: Control = app.mob_panel
@@ -732,12 +666,10 @@ func large_map_checks(hud: Hud, screen: Vector2, link: OfflineLink) -> void:
 	hud.set_map_large(false)
 	app.mob_panel.toggle()
 	await settle(2)
-	# The Settings window's Interface tab has it, with its key (FEAT.59).
 	var settings: SettingsWindow = app.main_menu.settings
 	settings.open(SettingsWindow.INTERFACE)
 	await settle(2)
 	var box: CheckBox = settings.controls.get(&"view.large_map") as CheckBox
-	# The words and the key stand in the check's row, not on the box (the settings rows of the UI package, 2026-12-03).
 	var large_row: SettingsWindow.Row = SettingsWindow.row_of(box) if box != null else null
 	var large_words: String = (large_row.words.text + " " + (large_row.key.text if large_row.key != null else "")) if large_row != null else ""
 	check(box != null and large_words.begins_with("Large map") and large_words.contains("M"), "Settings › Interface › Large map, with its key: %s" % large_words)
@@ -753,17 +685,13 @@ func large_map_checks(hud: Hud, screen: Vector2, link: OfflineLink) -> void:
 func framing_checks(hud: Hud, screen: Vector2) -> void:
 	app.camera_controller.focus_room()
 	await settle(6)
-	# The camera looks at the character; where that point lands is the framing.
 	var point: Vector2 = app.rig.camera.unproject_position(app.rig.focus)
 	check(absf(point.y - hud.free_rect.get_center().y) < 3.0 and absf(point.x - screen.x * 0.5) < 3.0,
 		"the character is framed in the middle of the band the panels leave free: %s, band %s" % [point, hud.free_rect])
 	var unlifted: float = absf(screen.y * 0.5 - hud.free_rect.get_center().y)
 	check(unlifted > 3.0, "which is not simply the middle of the window: %f" % unlifted)
 
-## A look at a creature standing here, typed and sent, comes back as its description.
 func examine_checks(link: OfflineLink) -> void:
-	# MUME answers every command with a prompt, and a look's reply begins after those of the
-	# commands sent before it (ExamineCapture): the checks above sent some that nothing answered.
 	for i: int in range(app.collector.capture.prompts_awaited()):
 		link.feed([["MMapper.Terminal.Output", {"text": "* HP:Fine> ", "source": "mud", "goAhead": true}]])
 	app.console.submit("look uruk")
@@ -776,10 +704,6 @@ func examine_checks(link: OfflineLink) -> void:
 		"the reply up to the prompt becomes the description: %s" % str(record.get("description", "")))
 	check("uruk" in record.get("keywords", []), "and the word it answered to is a keyword")
 
-## "Hide telnet window offline" (the user, 2026-09-30), since 2026-10-10 View › HUD panels' work: offline the log
-## stands as in the game; with the panels unticked the transcript and command line are hidden and the room panel keeps its place; Enter brings the command line up for as
-## long as it is typed into; a notice shows the transcript for Hud.NOTICE_SECONDS; a session attaching
-## shows it for good.
 func offline_checks(hud: Hud, screen: Vector2, link: OfflineLink) -> void:
 	var console: ConsolePanel = app.console
 	var room_rect: Rect2 = hud.info.get_rect()
@@ -788,8 +712,6 @@ func offline_checks(hud: Hud, screen: Vector2, link: OfflineLink) -> void:
 	hud.notice_left = 0.0
 	link.attached = false
 	await settle(2)
-	# HUD v1's second round (the user, 2026-10-10: "default is as in the game"): offline the log stands, as in the
-	# game; View › HUD panels unticked hides it, and the rest of these checks are that switch's.
 	check(console.visible, "offline the transcript and command line stand, as in the game")
 	hud.set_panels_shown(false)
 	await settle(2)

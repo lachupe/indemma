@@ -1,5 +1,6 @@
 """The board as a page (tools/status_page.py, FEAT.583): its tabs and sections, what the events say shown as text, the
 server answering with the page, and a message the user sends from it reaching the receiver's inbox."""
+import datetime
 import http.client
 import io
 import json
@@ -189,11 +190,37 @@ class TicketsAndSessions(unittest.TestCase):
         self.assertIn("<span>you → Bake</span>", comms)
         self.assertIn('label="laptop · Caves"', comms)
 
-    def test_each_session_card_opens_its_output_by_the_session_id(self):
+    def test_a_served_session_card_opens_its_output_only_by_a_session_id(self):
+        ident = "0123abcd-0000-4000-8000-00000000beef"
         machines = [{"machine": "box", "place": "the test machine", "at": "2026-12-09T11:59:00Z",
-                     "sessions": [{"id": "s1\"><x", "name": "Caves"}]}]
-        cards = status_page.page({**board(), "machines": machines}, NOW)
-        self.assertIn('<a class="output" href="/session/s1&quot;&gt;&lt;x" target="_blank" rel="noopener">Output</a>', cards)
+                     "sessions": [{"id": ident, "name": "Caves"}, {"id": "s1\"><x", "name": "Odd"}]}]
+        served = status_page.page({**board(), "machines": machines}, NOW, token="t")
+        self.assertIn(f'<a class="output" href="/session/{ident}" target="_blank" rel="noopener">Output</a>', served)
+        self.assertEqual(served.count('class="output"'), 1)
+        self.assertIn(f'<form class="quick" data-to="{ident}"', served)
+        self.assertNotIn('class="output"', status_page.page({**board(), "machines": machines}, NOW))
+
+    def test_the_sessions_a_session_view_finds_are_live_and_fresh_like_the_page(self):
+        ident = "0123abcd-0000-4000-8000-00000000beef"
+        calls = []
+
+        def collect():
+            calls.append(1)
+            return board()
+
+        def live(seen, at="2026-12-09T11:59:00Z"):
+            return {**seen, "machines": [{"machine": "box", "place": "the test machine", "at": at,
+                                          "sessions": [{"id": ident, "name": "New"}]}]}
+
+        source = status_page.Source(collect=collect, live=live, fresh=60)
+        with mock.patch.object(status_store, "now", return_value=NOW):
+            self.assertEqual([one["id"] for one in source.sessions()], [ident])
+            source.sessions()
+        self.assertEqual(len(calls), 1)
+        source.live = lambda seen: live(seen, "2026-12-09T12:00:30Z")
+        with mock.patch.object(status_store, "now", return_value=NOW + datetime.timedelta(seconds=61)):
+            self.assertEqual([one["id"] for one in source.sessions()], [ident])
+        self.assertEqual(len(calls), 2)
 
 
 def panels(text: str) -> dict:

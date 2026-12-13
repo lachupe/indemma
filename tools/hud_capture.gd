@@ -444,7 +444,6 @@ func take_start() -> void:
 	start.close()
 	var login := LoginDialog.new()
 	app.hud.add_popup(login)
-	login.note_remember({})
 	login.show_prompt({"kind": LoginDialog.KIND_NAME, "serial": 1, "text": "By what name do you wish to be known?"}, true)
 	await take_window("login-name", login)
 	login.show_prompt({"kind": LoginDialog.KIND_PASSWORD, "serial": 2, "text": "Account pass phrase:",
@@ -551,7 +550,7 @@ func take_windows() -> void:
 	settings.open()
 	await take_window("window-settings", settings)
 	# The Graphics and Keys tabs (FIX.458: the notes in plain words; no tab of one button).
-	for tab: String in [SettingsWindow.GRAPHICS, SettingsWindow.KEYS]:
+	for tab: String in [SettingsWindow.GRAPHICS, SettingsWindow.CLIENT]:
 		settings.open(tab)
 		await take_window("window-settings-%s" % tab.to_lower().replace(" ", "-"), settings)
 	settings.hide()
@@ -609,7 +608,7 @@ func take_settings() -> void:
 		settings.open(tab)
 		await take_window("settings-%s" % tab.to_lower().replace(" ", "-"), settings)
 	var keys: KeysDialog = app.commands.keys_page()
-	settings.open(SettingsWindow.KEYS)
+	settings.open(SettingsWindow.CLIENT)
 	for index: int in range(KeysDialog.TABS.size()):
 		keys.tabs.current_tab = index
 		await take_window("settings-keys-%s" % KeysDialog.TABS[index], settings)

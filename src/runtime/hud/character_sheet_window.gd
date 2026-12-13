@@ -63,6 +63,7 @@ const POOLS: Dictionary = {"hp": ["Hit points", &"hp"], "mana": ["Mana", &"mana"
 ## The fight's headline figures: the stat key, the tile's name and the hue of the name (the status line's own).
 const TILES: Array = [["ob", "OB", &"figure_ob"], ["db", "DB", &"figure_db"], ["pb", "PB", &"figure_pb"],
 	["armour", "Armour", &"text_dim"]]
+const SURVIVAL_TILES: Array = [["burden", "Burden"], ["mood", "Mood"], ["wimpy", "Wimpy"]]
 const PortraitScript = preload("res://src/runtime/hud/avatar_portrait.gd")
 
 ## A freshness dot in the palette's three steps (FIX.453; decided by Fable, 2026-11-12, user asleep): fresh a filled
@@ -177,9 +178,12 @@ func _init() -> void:
 	columns.name = "Columns"
 	columns.add_theme_constant_override("separation", HudStyle.GAP_COLUMN)
 	column.add_child(columns)
+	build_combat(column)
+	columns.reparent(column)
+	column.move_child(columns, column.get_child_count() - 1)
 	var left := add_column()
 	var right := add_column()
-	build_fight(left)
+	build_vitals(left)
 	build_abilities(left)
 	build_progress(right)
 	add_section(right, "skills", "Languages and skills", [["Change language", "change language"]])
@@ -217,35 +221,6 @@ func build_lead() -> Control:
 		identity.add_child(line)
 	block.add_child(identity)
 	bodies["who"] = identity
-	var pools := GridContainer.new()
-	pools.name = "Pools"
-	pools.columns = 2
-	pools.add_theme_constant_override("h_separation", HudStyle.GAP_GROUP)
-	pools.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
-	pools.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pools.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
-	for pool: String in POOLS:
-		var key := HudStyle.text(str(POOLS[pool][0]), HudStyle.SMALL_SIZE, &"text_dim")
-		pools.add_child(key)
-		var meter := Meter.new(POOLS[pool][1])
-		meter.name = "Meter%s" % pool.capitalize()
-		meter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		meter.bar.custom_minimum_size.x = 96.0
-		pools.add_child(meter)
-		meters[pool] = meter
-	pools.add_child(HudStyle.text("Position", HudStyle.SMALL_SIZE, &"text_dim"))
-	var position_word := HudStyle.text(NONE, HudStyle.SMALL_SIZE, &"text")
-	# Wrapping as every value of the sheet does: a long position never widens the lead past the class's width and
-	# pushes the purse under the scroll bar (FIX.857 point 7).
-	position_word.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	position_word.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pools.add_child(position_word)
-	values["pools"] = {"Position": position_word}
-	block.add_child(pools)
-	bodies["pools"] = pools
-	headings["pools"] = "Vitals"
-	dots["pools"] = Dot.new()
-	add_dot_beside(pools.get_child(0) as Control, "pools")
 	var purse := HBoxContainer.new()
 	purse.name = "Purse"
 	purse.add_theme_constant_override("separation", HudStyle.GAP_ROW)
@@ -320,24 +295,35 @@ func add_rows(side: VBoxContainer, id: String, keys: Array) -> GridContainer:
 		bodies[id] = grid
 	return grid
 
-## Fight: OB, DB, PB and Armour as tiles (guide 10.3), their names in the status line's hues; then the rows, with
-## effects, wounds and burden each a row of its own part (its dot in the gutter).
-func build_fight(side: VBoxContainer) -> void:
-	add_section(side, "fight", "Fight")
-	var tiles := HBoxContainer.new()
+func build_combat(column: VBoxContainer) -> void:
+	var side := VBoxContainer.new()
+	side.name = "Combat"
+	side.add_theme_constant_override("separation", HudStyle.GAP)
+	column.add_child(side)
+	add_section(side, "fight", "Combat and survival")
+	headings["fight"] = "Fight"
+	var tiles := HFlowContainer.new()
 	tiles.name = "Tiles"
-	tiles.add_theme_constant_override("separation", HudStyle.GAP)
+	tiles.add_theme_constant_override("h_separation", HudStyle.GAP_GROUP)
+	tiles.add_theme_constant_override("v_separation", HudStyle.GAP)
 	for tile: Array in TILES:
-		var box: Control = HudStyle.tile(str(tile[1]), NONE)
-		box.name = "Tile%s" % str(tile[1])
-		var token: StringName = tile[2]
-		HudStyle.follow(box.get_node(^"Name") as Label, [&"font_color"], func(c: Control) -> Color: return HudStyle.ink(c, token))
-		tiles.add_child(box)
-		tile_figures[str(tile[0])] = box.get_node(^"Figure")
+		tile_figures[str(tile[0])] = add_tile(tiles, str(tile[1]), tile[2], false)
+	var held: Dictionary = {}
+	for tile: Array in SURVIVAL_TILES:
+		var figure: Label = add_tile(tiles, str(tile[1]), &"text_dim", true)
+		if tile[0] == "burden":
+			values["burden"] = {"Burden": figure}
+			bodies["burden"] = figure
+			dots["burden"] = Dot.new()
+			headings["burden"] = "Burden"
+			add_dot_beside(figure.get_parent().get_node(^"Name") as Control, "burden")
+		else:
+			held[str(tile[1])] = figure
+	values["fight"] = held
 	side.add_child(tiles)
-	var grid := add_rows(side, "fight", ["Wimpy", "Mood", "Alertness", "Affected by", "Condition"])
+	var grid := add_rows(side, "fight", ["Alertness", "Affected by", "Condition"])
 	bodies["fight"] = grid
-	for part: Array in [["effects", "Effects"], ["wounds", "Wounds"], ["burden", "Burden"]]:
+	for part: Array in [["effects", "Effects"], ["wounds", "Wounds"]]:
 		var id: String = part[0]
 		var key := HudStyle.text(str(part[1]), HudStyle.SMALL_SIZE, &"text_dim")
 		key.name = "Key"
@@ -353,6 +339,44 @@ func build_fight(side: VBoxContainer) -> void:
 		add_dot_beside(key, id)
 		values[id] = {str(part[1]): value}
 		bodies[id] = value
+
+func add_tile(tiles: Container, name_of: String, token: StringName, words: bool) -> Label:
+	var box: Control = HudStyle.tile(name_of, NONE)
+	box.name = "Tile%s" % name_of
+	HudStyle.follow(box.get_node(^"Name") as Label, [&"font_color"], func(c: Control) -> Color: return HudStyle.ink(c, token))
+	var figure := box.get_node(^"Figure") as Label
+	if words:
+		figure.add_theme_font_size_override("font_size", HudStyle.BODY_SIZE)
+	tiles.add_child(box)
+	return figure
+
+func build_vitals(side: VBoxContainer) -> void:
+	add_section(side, "pools", "Vitals")
+	var pools := GridContainer.new()
+	pools.name = "Pools"
+	pools.columns = 2
+	pools.add_theme_constant_override("h_separation", HudStyle.GAP_GROUP)
+	pools.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
+	pools.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pools.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	for pool: String in POOLS:
+		var key := HudStyle.text(str(POOLS[pool][0]), HudStyle.SMALL_SIZE, &"text_dim")
+		pools.add_child(key)
+		var meter := Meter.new(POOLS[pool][1])
+		meter.name = "Meter%s" % pool.capitalize()
+		meter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		meter.bar.custom_minimum_size.x = 96.0
+		pools.add_child(meter)
+		meters[pool] = meter
+	pools.add_child(HudStyle.text("Position", HudStyle.SMALL_SIZE, &"text_dim"))
+	var position_word := HudStyle.text(NONE, HudStyle.SMALL_SIZE, &"text")
+	position_word.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	position_word.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	pools.add_child(position_word)
+	values["pools"] = {"Position": position_word}
+	side.add_child(pools)
+	bodies["pools"] = pools
+	add_rows(side, "needs", ["Hunger", "Thirst"])
 
 ## The abilities as a table: Now (bold), then MUME's three other sets, each a dash until its head -- the button that
 ## asks for it -- has (guide 10.3; S4). A set's figure that differs from Now is `good` above it, `warning` below.
@@ -524,7 +548,7 @@ func show_sheet(sheet: CharSheet, vitals: CharVitals, profile: Dictionary, modes
 	]
 	for tile: Array in TILES:
 		(tile_figures[str(tile[0])] as Label).text = percent(said.call(str(tile[0])))
-	put("fight", "Wimpy", wimpy_words)
+	put("fight", "Wimpy", NONE if wimpy == null else ("to death" if float(wimpy) <= 0.0 else "%s hp" % number(wimpy)))
 	put("fight", "Mood", mood_words)
 	put("fight", "Alertness", alert_words)
 	put("fight", "Affected by", listed(said.call("affects")))
@@ -651,7 +675,11 @@ func show_sheet(sheet: CharSheet, vitals: CharVitals, profile: Dictionary, modes
 	var burden: String = "%s%s" % ["%s lb" % number(pounds) if pounds != null else NONE,
 		(" · " + str(comment)) if comment != null and not str(comment).is_empty() else ""]
 	set_part("burden", [burden], dot_of(sheet, "burden"))
-	put("burden", "Burden", burden)
+	put("burden", "Burden", "%s lb" % number(pounds) if pounds != null else NONE)
+	var needs: CharNeeds = sheet.needs if sheet != null else null
+	for pair: Array in [["Hunger", "hungry", "Hungry"], ["Thirst", "thirsty", "Thirsty"]]:
+		var told: int = needs.state(str(pair[1])) if needs != null else -1
+		put("needs", str(pair[0]), NONE if told < 0 else str(pair[2]) if told == 1 else "Fine")
 	say_freshness()
 
 ## A progress Meter: `now` and what is still `to` the next level as figures ("1,234,567 · 45,000 to level 31"), the

@@ -50,3 +50,24 @@ Changed by ADR 0304 items 6-7 (the user's words there). First setup: the propose
 ### 2026-12-09 (ADR 0305)
 
 Setup copies core and one character template into the new character's file; Import takes a core and character files.
+
+### 2026-12-12 (UX Track 5a, spec 5.2, branch feat/ux-track5a-settings-ui)
+
+Done: Settings regrouped into seven rail categories in three groups (Look & Play: Interface & HUD, Log & Transcript,
+Graphics & Camera, Sound & Alerts, Gameplay & Discovery with the Comfort rows; Built-in client: Client Settings; Account:
+Profiles & Data). Client Settings is master-detail with six sub-tabs (Bindings, Aliases, Actions, Log, Gags & Marks,
+Variables, Slots & Quick), the layer filter All / character / Core, each row's layer, inline ON/OFF for labelled actions and
+gags, a multi-line command editor (saved `;`-joined until 5.1's `{}` blocks) and a live syntax check that holds Save.
+Slots & Quick replaces the SkillPicker popup (deleted). The window head has `SettingsWindow.head_actions` for 5.3's
+"Copy / Reset Char…". Test: tests/client_settings_smoke.gd.
+
+Not done here: the template chooser and the layer header (System, Template, Core, Character) of this ticket's first scope;
+the "From" column sort by key or file; Marks (no line marks exist before the Line Engine, Track 6); the camera rows still
+stand under Interface & HUD (Graphics & Camera is the Graphics page, which takes no registry rows yet).
+
+Open questions (recommended first):
+1. Camera rows (High view, Third person, Walking camera, …): (a) let a page category also draw its registry rows under
+   the page and move the View group into Graphics & Camera; (b) keep them under Interface & HUD and rename the category
+   back to Graphics.
+2. Buttons tab (`#button`, buttons.txt) is gone from the editor, its lines move into cells once (ActionBar): (a) retire
+   `#button` for `#slot` in the client language (ticket); (b) bring a Buttons list back inside Slots & Quick.

@@ -634,12 +634,12 @@ func run() -> void:
 	var details: RoomDetailsWindow = hud.info.details
 	details.open_beside(hud.info.get_global_rect())
 	await settle(1)
-	var gags: GagEditor = app.session_controller.gag_editor
+	var gags: LineFateDialog = app.session_controller.fate_dialog
 	gags.open_for("A big orc is standing here.")
 	await settle(1)
-	check(details.is_visible_in_tree() and gags.visible and DialogStack.top(app.get_tree()) == gags, "the details window and, over it, the Gag editor")
+	check(details.is_visible_in_tree() and gags.visible and DialogStack.top(app.get_tree()) == gags, "the details window and, over it, the Edit Line Fate dialog")
 	await press_escape()
-	check(not gags.visible and details.is_visible_in_tree(), "Escape closes the Gag editor only")
+	check(not gags.visible and details.is_visible_in_tree(), "Escape closes the Edit Line Fate dialog only")
 	await press_escape()
 	check(not details.visible, "the next the details window")
 

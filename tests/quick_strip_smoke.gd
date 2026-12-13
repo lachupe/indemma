@@ -86,6 +86,16 @@ func pass_time(seconds: float = 2.0) -> void:
 	model.tick()
 	look()
 
+func act(action: Callable) -> Array[String]:
+	sent.clear()
+	action.call()
+	look()
+	return sent.duplicate()
+
+func arm_assist() -> void:
+	panel.arm_action("assist")
+	look()
+
 func click(button: Button) -> Array[String]:
 	sent.clear()
 	button.pressed.emit()
@@ -296,7 +306,7 @@ func the_chain() -> void:
 	playing = true
 	pass_time()
 	check(click(strip.cells[0]) == ["assist gandalf"] and bar.waiting("assist"), "the next click sends `assist gandalf`, through the fight line's own wait")
-	check(click(strip.cells[0]).is_empty() and click(bar.assist).is_empty(), "one wait: neither the cell nor the Assist button sends again")
+	check(click(strip.cells[0]).is_empty() and act(bar.press_assist).is_empty(), "one wait: neither the cell nor the Assist button sends again")
 	say("Char.Vitals", {"position": "fighting", "opponent": "an orc", "opponent-hits": "fine"})
 	check(not bar.waiting("assist") and panel.pending.is_empty() and panel.sends == before + 3, "MUME answers (an opponent): three clicks, three commands")
 
@@ -342,7 +352,7 @@ func armed() -> void:
 	say("Char.Vitals", {"hp": 100, "position": "standing", "opponent": null})
 	say("Room.Chars.Set", [{"id": 21, "name": "*Gandalf*", "type": "ally"}, {"id": 8, "name": "an orc", "type": "npc"}])
 	pass_time(6.0)
-	right_click(bar.assist)
+	arm_assist()
 	pass_time()
 	var at: int = words().find("Assist")
 	check(model.is_armed("assist|gandalf") and at > 0 and style_of(strip.cells[at]) == "armed" and is_equal_approx(strip.cells[at].modulate.a, SmartPanel.NOT_YET_ALPHA),
@@ -465,7 +475,7 @@ func off_again() -> void:
 	hud.set_quick_actions_shown(false)
 	look()
 	var before: int = panel.sends
-	right_click(bar.assist)
+	arm_assist()
 	check(not strip.visible and not hud.quick_actions_shown() and not panel.wanted and model.armed().is_empty()
 		and not strip.press(0) and panel.sends == before, "switched off: no strip, nothing armed, the press and the right click do nothing")
 	hud.set_quick_actions_shown(true)
@@ -509,7 +519,7 @@ func the_menu() -> void:
 	root.add_child(app)
 	await settle(4)
 	var entry: MenuRegistry.Entry = app.hud.menu.registry.find(&"view.quick_actions")
-	check(entry != null and entry.label == "Quick actions" and entry.path == "Settings/Interface" and entry.kind == MenuRegistry.Kind.CHECK
+	check(entry != null and entry.label == "Quick actions" and entry.path == SettingsWindow.PATH + "/" + SettingsWindow.INTERFACE and entry.kind == MenuRegistry.Kind.CHECK
 		and entry.key.is_empty(), "Settings › Interface › Quick actions is a tick, with no key")
 	if entry != null:
 		check(bool(entry.state.call()) and app.hud.quick_actions_shown() and app.hud.strip.wanted and app.hud.smart.wanted and not app.hud.smart.band

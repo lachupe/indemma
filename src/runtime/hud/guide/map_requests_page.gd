@@ -23,7 +23,7 @@ const WHERE: String = ("Where it goes\n" +
 	"(Game › Data collection program…). Out of it, you are asked to join first.")
 const PICTURE: String = ("The picture\n" +
 	"You may add a picture of the 3D view as it was when you filed it. It shows no windows, chat or log text. " +
-	"You are asked each time, or choose Always or Never in Settings › Data and logs.")
+	"You are asked each time, or choose Always or Never in Settings › Profiles & Data.")
 const OUTBOX: String = ("When it is sent\n" +
 	"The request waits in an outbox on this computer and is sent soon after. " +
 	"If you are offline, it waits and is sent later. If sending fails, the log says why.")

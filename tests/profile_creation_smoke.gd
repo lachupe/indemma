@@ -61,7 +61,7 @@ func run() -> void:
 	screen.show_creation()
 	await process_frame
 	var section: DiscoverySection = screen.discovery
-	check(screen.start_choice() == Store.START_TEMPLATES and Screen.STARTS == PackedStringArray([Store.START_TEMPLATES, Store.START_OTHER])
+	check(screen.start_choice() == Store.START_TEMPLATES and Screen.STARTS == PackedStringArray([Store.START_TEMPLATES, Store.START_OTHER, Store.START_IMPORT])
 		and Screen.START_NAMES.size() == Screen.STARTS.size(),
 		"a new profile imports from the built-in templates by default, or from another profile, nothing else")
 	check(not section.enabled() and section.deathtraps.disabled and section.minimap.disabled and section.deathtraps.button_pressed

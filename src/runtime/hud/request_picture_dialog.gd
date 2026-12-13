@@ -3,7 +3,7 @@ extends ConfirmationDialog
 
 # FEAT.363: asked when a map request (#createticket) is filed while the player's choice is "ask": may a picture of this view
 # go with it? Yes / No for this request, Always / Never for every later one (kept by FindsShare, changeable in
-# Settings › Data and logs › Picture with map requests). It only asks; FindsShare takes the picture and keeps the choice.
+# Settings › Profiles & Data › Picture with map requests). It only asks; FindsShare takes the picture and keeps the choice.
 #
 # FEAT.438 slice 2: the two answers say what they do -- Attach picture, Send without picture -- and the lasting choice
 # is its own labelled check under the question (remember): ticked, Attach is Always and Send without is Never.
@@ -18,7 +18,7 @@ const ALWAYS: String = "always"
 const NEVER: String = "never"
 ## The custom action of Send without picture.
 const WITHOUT: StringName = &"without"
-const REMEMBER_WORDS: String = "Do the same for every later request (Settings › Data and logs)"
+const REMEMBER_WORDS: String = "Do the same for every later request (Settings › Profiles & Data)"
 
 ## Called once with YES, NO, ALWAYS or NEVER (closing the window is NO).
 var answered: Callable = Callable()

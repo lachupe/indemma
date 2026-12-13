@@ -2,7 +2,7 @@
 # Lands the current worktree's branch on main: the landing protocol (docs/manual/landing.md) done by one script, compatible
 # with sessions that still land by hand, since both use the same lock, `.git/landing-lock` with its `owner` file.
 #
-#   tools/land.sh --session="RC: name" [--gate | --no-tests] [--bake [--bake-resume=DIR [--bake-from=TAG]] [--bake-record=FILE]]
+#   tools/land.sh --session="RC: name" [--gate | --no-tests] [--defer-bake] [--bake [--bake-resume=DIR [--bake-from=TAG]] [--bake-record=FILE]]
 #                 [--changelog-file=FILE | --changelog=TEXT] [--cleanup]
 #                 [--mmapper=BRANCH] [--wait=MIN] [--queue-wait=MIN] [--after-package=MIN] [--dry-run | --show-tests] [--allow-stale-tools]
 #   tools/land.sh --sha=SHA --name=NAME --session=... [the options above]     (from the shared checkout; FIX.789)
@@ -13,7 +13,10 @@
 # needs `--bake`, which runs the release bake and one commit of its outputs before the gate (else exit 5). The props layer is baked
 # before the bake's decision when stale (it is an input of the Godot steps). `--bake-resume=DIR` continues the failed release bake kept
 # in DIR (bake/release.sh --resume, `--bake-from=TAG` its --from) instead of a fresh one; `--bake-record=FILE` is release.sh's
-# --kept-record: a failed bake writes its kept folder there (land_package.sh's record).
+# --kept-record: a failed bake writes its kept folder there (land_package.sh's record). `--defer-bake` lands a branch that needs a bake
+# without one (the user, 2026-12-13, for bake-code branches during UI work): it records what needs baking in data/world/bake_pending.json
+# (bake/needs.py --defer); a later landing whose differences are all recorded there lands without a bake, and the next landing with
+# --bake makes them and removes the file.
 # WHILE A PACKAGE IS LIVE ONLY TEXT TAKES THE LANDING QUEUE (R2 of Fable's exits3 review, 2026-12-04; the starvation of 11-15,
 # 11-16, 11-29 and 12-04: a single gated landing held the queue while its tests crawled behind every worktree's gate, and the
 # package's own land.sh waited 49 min behind three of them). A landing that is not the package's own (tools/godot_slot.sh
@@ -79,7 +82,7 @@ cd "$(dirname "$0")/.."
 source tools/machine.sh   # the machine's settings: NICE, SCRATCH (TMPDIR), GATE_JOBS (tools/machine.sh)
 
 session="" tests="" full=0 notests=0 allfast=0 gate=0 show=0 wait_min=20 queue_wait_min=120 dry=0
-changelog_text="" changelog_file="" cleanup=0 mmapper_flag="" bake=0 allow_stale=0 bake_resume="" bake_from="" bake_record=""
+changelog_text="" changelog_file="" cleanup=0 mmapper_flag="" bake=0 defer_bake=0 allow_stale=0 bake_resume="" bake_from="" bake_record=""
 land_sha="" land_name="" passed=() checkout_behind="" after_package_min=""
 remote="${LAND_REMOTE:-origin}"
 for argument in "$@"; do
@@ -96,6 +99,7 @@ for argument in "$@"; do
     --all-fast) allfast=1 ;;
     --gate) gate=1 ;;
     --bake) bake=1 ;;
+    --defer-bake) defer_bake=1 ;;
     --bake-resume=*) bake_resume="$(realpath -m "${argument#--bake-resume=}")" ;;
     --bake-from=*) bake_from="${argument#--bake-from=}" ;;
     --bake-record=*) bake_record="$(realpath -m "${argument#--bake-record=}")" ;;
@@ -583,7 +587,7 @@ for round in 1 2 3; do
       git -c user.email=lachupe@gmail.com commit -q -m "Props layer for the landing of $branch" || note "the props bake changed nothing to commit"
     fi
     stale_map=(); held_map="$(python3 tools/store_paths.py map 2>/dev/null)" && [[ -e "$held_map/map.txt" ]] && stale_map=(--map "$held_map")
-    stale="$(python3 -m bake.needs "${stale_map[@]}" 2>&1)"; fresh=$?
+    stale="$(python3 -m bake.needs "${stale_map[@]}" 2>&1)"; fresh=$?; needs_said=$fresh
     if (( fresh == 0 )) && [[ -f tools/store_check.py ]]; then
       pending_line="$(python3 tools/store_check.py world-pending 2>&1)"; pending=$?
       if (( pending == 3 || pending == 4 )); then
@@ -596,6 +600,13 @@ for round in 1 2 3; do
     fi
     if (( fresh == 0 )); then
       note "no bake needed: data/world is fresh against the merge result"
+    elif (( needs_said == 1 && ! bake )) && held="$(python3 -m bake.needs "${stale_map[@]}" --beyond-pending 2>&1)"; then
+      note "no bake now: ${held%%$'\n'*} (data/world/bake_pending.json; the next landing with --bake makes it)"
+    elif (( needs_said == 1 && defer_bake && ! bake )); then
+      python3 -m bake.needs "${stale_map[@]}" --defer || { note "recording the deferred bake failed; nothing pushed" >&2; exit 1; }
+      git add -- data/world/bake_pending.json
+      git -c user.email=lachupe@gmail.com commit -q -m "Bake deferred for the landing of $branch: ${stale%%$'\n'*}" || note "the deferred bake was already recorded"
+      note "bake deferred (--defer-bake): ${stale%%$'\n'*}; the next landing with --bake makes it"
     elif (( ! bake )); then
       note "this landing needs a bake: ${stale%%$'\n'*}; run it again with --bake (nothing pushed)" >&2; exit 5
     else
@@ -613,6 +624,7 @@ for round in 1 2 3; do
       made_by="Release bake for the landing of $branch (world, store push)"
       mapfile -t baked < <(python3 -m bake.bake_inputs commits | tr ' ' '\n')
       for f in "${baked[@]}" data/store.json; do [[ -e "$f" ]] && git add -- "$f"; done
+      git rm -q --ignore-unmatch -- data/world/bake_pending.json
       git -c user.email=lachupe@gmail.com commit -q -m "$made_by" || note "the bake changed nothing to commit"
       python3 -m bake.needs "${stale_map[@]}" > /dev/null 2>&1 || { note "data/world still needs a bake after the bake (bake/needs.py); nothing pushed" >&2; exit 1; }
     fi

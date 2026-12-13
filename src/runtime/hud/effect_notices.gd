@@ -25,6 +25,7 @@ extends Control
 const LIFETIME: float = 6.0
 const CRITICAL_LIFETIME: float = 10.0
 const FADE: float = 0.8
+const DRIFT_SECONDS: float = 0.35
 const MOST: int = 4
 const ROW: float = 24.0
 const CRITICAL_ROW: float = 30.0
@@ -51,6 +52,7 @@ var _primed: bool = false
 var _from_package: bool = false
 var _epoch: int = -1
 var _clock: float = 0.0
+var _drift: float = 0.0
 
 func _init() -> void:
 	HudStyle.on_theme(self, queue_redraw)
@@ -159,6 +161,7 @@ func add(key: String, verb: String, critical: bool = false, words: String = "", 
 			set_process(true)
 			return
 	lines.append({"name": key, "verb": verb, "critical": critical, "born": _clock, "count": 1, "words": words, "at": at})
+	_drift = CRITICAL_ROW if critical else ROW
 	while lines.size() > MOST:
 		lines.pop_front()
 	queue_redraw()
@@ -172,9 +175,14 @@ static func words_of(line: Dictionary) -> String:
 func lifetime_of(line: Dictionary) -> float:
 	return CRITICAL_LIFETIME if bool(line["critical"]) else LIFETIME
 
+## How far below its place the older lines stand while they rise to make room for a new one.
+func drift() -> float:
+	return _drift
+
 ## Steps the lines' clock by `delta` seconds, letting the old ones go.
 func advance(delta: float) -> void:
 	_clock += delta
+	_drift = maxf(_drift - delta * maxf(ROW, _drift) / DRIFT_SECONDS, 0.0)
 	var kept: Array[Dictionary] = []
 	for line: Dictionary in lines:
 		if _clock - float(line["born"]) < lifetime_of(line):
@@ -198,12 +206,13 @@ func _draw() -> void:
 	var y: float = size.y
 	for index: int in range(lines.size() - 1, -1, -1):
 		var line: Dictionary = lines[index]
+		var lower: float = _drift if index < lines.size() - 1 else 0.0
 		var critical: bool = line["critical"]
 		var row: float = CRITICAL_ROW if critical else ROW
 		var icon: float = CRITICAL_ICON if critical else ICON
 		var age: float = _clock - float(line["born"])
 		var alpha: float = clampf((lifetime_of(line) - age) / FADE, 0.0, 1.0)
-		var top: float = y - row
+		var top: float = y - row + lower
 		var token: StringName = &"effect_lost" if line["verb"] == "lost" else (&"effect_gained" if line["verb"] == "gained" else &"text")
 		var colour: Color = HudStyle.ink(self, token)
 		if critical:
@@ -222,7 +231,7 @@ func _draw() -> void:
 		draw_string_outline(font, Vector2(0.0, baseline), text, HORIZONTAL_ALIGNMENT_RIGHT, room, type, 4,
 			Color(HudStyle.ink(self, &"shadow"), 0.55 * alpha))
 		draw_string(font, Vector2(0.0, baseline), text, HORIZONTAL_ALIGNMENT_RIGHT, room, type, colour)
-		y = top
+		y = top - lower
 
 ## The notice line under `point`, its index in `lines`, or -1.
 func line_at(point: Vector2) -> int:

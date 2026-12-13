@@ -31,7 +31,7 @@ swap) is a later step.
   it from somewhere (open item, R2).
 - **Native libraries** (`native/*.gdextension`): only `linux.x86_64` is listed. `mumecore_godot` (the embedded MMapper,
   ADR 0170/0172) links Qt6 Core; its file already has the commented-out Windows and macOS lines and their notes.
-  `band_body` and `gag_index` have GDScript fallbacks; `mumecore_godot` has none (without it the game uses the WebSocket to a
+  `band_body` has a GDScript fallback; `mumecore_godot` has none (without it the game uses the WebSocket to a
   separate MMapper).
 - **Play data.** UI fixes (FEAT.417, ADR 0175) is making `data/items/items.json`, `data/mobs/mobs.json` and
   `data/world/exits.json` a read-only shipped base, with what the player's client learns in `user://play/<store>.json`
@@ -50,7 +50,7 @@ reads BC formats (to verify in R6).
 
 | Pack | What is in it | Changes when | Rough size |
 |---|---|---|---|
-| `engine-<platform>` | the game's executable (export template), `mumecore_godot` with Qt6 Core, `band_body`, `gag_index`, licence texts | Godot version or native sources change | 80-120 MB |
+| `engine-<platform>` | the game's executable (export template), `mumecore_godot` with Qt6 Core, `band_body`, licence texts | Godot version or native sources change | 80-120 MB |
 | `code` | scripts, scenes, shaders, `project.godot`, UI art (`assets/ui`, fonts, icons), the small config data (`data/ui`, `render`, `props`, `vocab`, `profiles`, `socials`, races, weapons, zones, everything that is `preload()`ed) | any client change | tens of MB |
 | `playdata` | `items.json`, `mobs.json`, `exits.json`, exactly the files reviewed updates replace | a reviewed update lands | ~10 MB |
 | `world` | the bake's output the game reads (`data/world` bins, `.json.gz`, the readings the runtime opens) | a release bake | ~150 MB |
@@ -108,7 +108,7 @@ Two rules come with the split:
 indemma/                       (Windows/Linux folder; on macOS INDEMMA.app/Contents/{MacOS,Resources,Frameworks})
   indemma(.exe|.x86_64)        engine
   indemma.pck                  code (Godot loads <executable>.pck by itself)
-  libmumecore_godot.*, libband_body.*, libgag_index.*   (Qt Core linked in, ADR 0182; no Qt6Core file)
+  libmumecore_godot.*, libband_body.*   (Qt Core linked in, ADR 0182; no Qt6Core file)
   packs/manifest.json, packs/*.pck
 user data (user://, per OS)   settings, play overlays, logs, caches
   packs/manifest.json, packs/*.pck   updated packs (written later by the updater)
@@ -213,17 +213,17 @@ directory entry is the same as format 3's.
 
 ## R5a results (2026-11-30, the Windows native libraries)
 
-`tools/release/native.sh --platform=windows <out>` builds `band_body.dll`, `gag_index.dll` and `mumecore_godot.dll` in the
+`tools/release/native.sh --platform=windows <out>` builds `band_body.dll` and `mumecore_godot.dll` in the
 image `indemma-windows-builder:qt6.12.0` (`tools/release/windows/Dockerfile`): Ubuntu 24.04, MinGW-w64 gcc 13 with
 posix threads, CMake 3.28, godot-cpp 10.0.0-stable, a host qtbase for Qt's tools and Qt 6.12.0 Core built static for
 MinGW with the Linux reduced configure; zlib is MinGW's static `libz.a` (its import library removed). Image 2.0 GB,
 first build about 10 minutes at JOBS=4 on arch; the three DLLs then take under two minutes.
-- Sizes (stripped): band_body.dll 1.6 MB, gag_index.dll 1.3 MB, mumecore_godot.dll 13.8 MB.
-- Imports: band_body and gag_index only KERNEL32 and msvcrt; mumecore_godot ADVAPI32, AUTHZ, KERNEL32, msvcrt, NETAPI32,
+- Sizes (stripped): band_body.dll 1.6 MB, mumecore_godot.dll 13.8 MB.
+- Imports: band_body only KERNEL32 and msvcrt; mumecore_godot ADVAPI32, AUTHZ, KERNEL32, msvcrt, NETAPI32,
   ntdll, ole32, SHELL32, api-ms-win-core-synch-l1-2-0, USER32, USERENV, VERSION, WINMM, WS2_32: Windows' own DLLs
   only, no Qt6Core.dll, zlib1.dll, libstdc++, libgcc_s or libwinpthread. native.sh refuses a DLL that imports one.
 - `loadcheck.exe` (built in the same container, `tools/release/windows/loadcheck.c`) LoadLibrary()s each DLL and
-  finds its entry symbol under Wine 11 (band_body_init, gag_index_init, mumecore_godot_init): all three load.
+  finds its entry symbol under Wine 11 (band_body_init, mumecore_godot_init): both load.
 - MMapper's core (exp/core-backend) compiled for MinGW unchanged.
 - The `.gdextension` files name `res://native/bin/<name>.dll` for windows.x86_64; a checkout has no Windows build.
 - Still open (R5b): the Windows export and its packs, and a start on a real Windows machine.

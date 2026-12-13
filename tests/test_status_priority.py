@@ -128,9 +128,9 @@ class Priority(unittest.TestCase):
 
     def test_a_session_card_sends_a_plain_message_to_that_session(self):
         text = self.source.text()
-        self.assertIn('<form class="quick" data-to="Caves"', text)
+        self.assertIn('<form class="quick" data-to="s1"', text)
         self.assertNotIn('class="quick"', status_page.page(board(), NOW))
-        self.assertEqual(self.post({"to": "Caves", "text": "look at FIX.1 first"}, path="/say")[0], 200)
+        self.assertEqual(self.post({"to": "s1", "text": "look at FIX.1 first"}, path="/say")[0], 200)
         caves = {"session": "s1", "name": "Caves", "role": "", "machine": "one"}
         [said] = status_messages.unread(self.store.events, caves, NOW)
         self.assertEqual((said["text"], said.get("type"), said["actor"]), ("look at FIX.1 first", None, "user"))
