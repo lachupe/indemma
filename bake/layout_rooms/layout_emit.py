@@ -10,7 +10,8 @@ from bake.layout_py import (elevation_read, ground_choice, land_read, layout_lan
                             space_schema, water_flow)
 from bake.layout_py import godot_math as gm
 from bake.layout_py.godot_values import GodotObject, Vector3i
-from bake.shared import exit_rule
+from bake.shared import exit_rule, plate_rim
+from bake.ways import plate_fit
 from bake.shared import vec32 as v32
 
 SCHEMA = 14
@@ -336,3 +337,48 @@ def elevation_of(layout):
                             "step": float(pair.get("step", words[1])), "found": str(words[2]), "where": str(words[3]), "sentence": sentence,
                             "step_by": str(pair.get("step_by", ""))})
     return gm.sorted_by(records, lambda a, b: [int(a["lower"]), int(a["upper"])] < [int(b["lower"]), int(b["upper"])])
+
+
+def settle_of(catalogue, layout):
+    surface_ids = []
+    land = {}
+    for rid in catalogue.rooms:
+        if ml.frame_of(layout, rid) != ml.WORLD or ml.realised(layout, rid):
+            continue
+        surface_ids.append(rid)
+        land[rid] = ground_choice.at_cell(layout, ml.cell_of(layout, rid))
+    under_bridges = layout.land.under
+    under = [[rid, str(entry[0]), str(entry[1]), str(entry[2])] for rid, entry in under_bridges.items()]
+    decks = {rid: [[str(banks[0]), str(banks[1]), int(banks[2])] for banks in pairs] for rid, pairs in layout.land.decks.items()}
+    bridges = list(layout.land.bridges.keys())
+    asked = {}
+    for rid in bridges:
+        asked[rid] = True
+    for rid in decks:
+        asked[rid] = True
+    for rid in under_bridges:
+        asked[str(under_bridges[rid][0])] = True
+    afloat = [rid for rid in asked if layout_land.afloat_by_hand(layout, rid)]
+    over = [rid for rid in asked if layout_land.over_by_hand(layout, rid)]
+    frames, spaces = {}, {}
+    for bridge in asked:
+        if bridge not in catalogue.rooms:
+            continue
+        for direction in ml.HORIZONTAL:
+            for bank in exit_rule.of_room(layout.rooms, bridge, direction):
+                if ml.frame_of(layout, bank) == ml.WORLD and not ml.realised(layout, bank):
+                    continue
+                space = ml.space_of(layout, bank)
+                frames[bank] = str(space)
+                if str(space) in spaces:
+                    continue
+                record = ml.space(layout, space)
+                level = record.get("level", {})
+                claims = footprints(layout, record.get("parent", ml.WORLD))
+                cells = [[cell[0], cell[1], cell[2]] for cell, holder in claims.items() if holder == space]
+                spaces[str(space)] = {"floor": str(level.get("floor", "")), "land": float(level.get("land", 0.0)), "cells": cells,
+                                      "front_room": space_schema.front_room(record), "miniature": ml.miniature_space(layout, space)}
+    house_floors = [rid for rid in surface_ids if ground_choice.house(catalogue, layout, rid)]
+    return {"storeys": layout.storey_rule,
+            "land": {"bridges": bridges, "decks": decks, "under": under, "afloat": afloat, "over_by_hand": over, "frames": frames, "spaces": spaces,
+                     "house_floors": house_floors, "land": land, "way_down_reach": plate_fit.small_plate_reach(), "way_hole_margin": plate_rim.HOLE_MARGIN}}

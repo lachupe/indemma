@@ -90,3 +90,15 @@ def entrance_lift(layout, rid):
     into = str(spaces[space].get("front", {}).get("to", ""))
     return relative_elevation(layout, rid, in_town) - relative_elevation(layout, into, in_town)
 
+
+
+def own_ground(layout, rid):
+    if map_layout.frame_of(layout, rid) != map_layout.WORLD or map_layout.storey_of(layout, rid) != 0:
+        return False
+    if not map_layout.realised(layout, rid):
+        return True
+    raise map_layout.Unported("GroundChoice.own_ground of a realised room (LayoutLand.miniature_on_land, off_land)")
+
+
+def house(catalogue, layout, rid):
+    return rid in catalogue.house_floors and rid in layout.rooms and own_ground(layout, rid)

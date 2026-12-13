@@ -75,6 +75,13 @@ def over_by_hand(layout, id):
     return isinstance(entry, dict) and bool(entry.get("over", False))
 
 
+def afloat_by_hand(layout, id):
+    if _moved_by(layout, id) != "hand" or ml.water(layout, id):
+        return False
+    entry = layout.places.hand.get(id)
+    return isinstance(entry, dict) and bool(entry.get("afloat", False))
+
+
 def rivers_under(layout):
     moved = {}
     taken = {}
