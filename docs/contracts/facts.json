@@ -9370,6 +9370,48 @@
    "state": "settled"
   },
   {
+   "id": "status.receivers",
+   "sees": "which names a board message reaches: a session's name, session id, latest hello role, machine, `all` and `user`; and which of them a session, role or machine holds now (sessions seen in the last 36 hours, the machine snapshot's name winning)",
+   "stage": "status board",
+   "owner": "tools/status_messages.py:answers_to",
+   "record": "",
+   "readers": [
+    "tools/status_messages.py:held_names",
+    "tools/status_messages.py:Messages",
+    "tools/status.py:say",
+    "tools/status_wake.py:directed"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_messages.py",
+    "tests/test_status_wake.py"
+   ],
+   "drawn_check": "tests/test_status_wake.py (HeldNames: a renamed or silent session's old name is not a receiver; Say: an unknown receiver is refused with the list)",
+   "ticket": "FEAT.608",
+   "state": "settled"
+  },
+  {
+   "id": "status.waiter",
+   "sees": "whether a session has a live board waiter: its PID and process start time in the state store's .git/waiters/<session>",
+   "stage": "status board",
+   "owner": "tools/status_wake.py:record",
+   "record": "<state store>/.git/waiters/<session>",
+   "readers": [
+    "tools/status_wake.py:waiting",
+    "tools/status_wake.py:wait",
+    "tools/status.py:beat"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_wake.py"
+   ],
+   "drawn_check": "tests/test_status_wake.py (Waiter: the record names a live process only; Beat: the turn-start output and the Stop decision follow it)",
+   "ticket": "FEAT.608",
+   "state": "settled"
+  },
+  {
    "id": "ticket.priority",
    "sees": "a ticket's priority (P0-P3): the order the backlog lists, a session's backlog on the status board and the pick order of a worker follow; the status page's P0-P3 control asks for a change, shown pending until the record carries it",
    "stage": "status board",

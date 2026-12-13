@@ -38,6 +38,9 @@
     tools/status.py beat [--force]    this machine's snapshot: sessions, memory, disk, jobs, the package, the queue and
                                       the worktrees (the session hooks call it; at most once in two minutes); it
                                       prints this session's unread messages
+    tools/status.py wait [--minutes=110]
+                                      wait until a message addressed to this session arrives (not a broadcast), print
+                                      it and end; a session keeps one running as a background command
     tools/status.py sync [--quiet]    bring the state store in step with origin
     tools/status.py setup [--hooks]   clone the state store beside this checkout; --hooks adds the session hooks to the
                                       settings of the folder the sessions start in
@@ -48,6 +51,7 @@ runs in a repository whose origin is not the project's writes nothing.
 import datetime
 import json
 import os
+import re
 import select
 import shutil
 import socket
@@ -60,6 +64,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 import status_store as store  # noqa: E402
 import status_messages  # noqa: E402
+import status_wake  # noqa: E402
 
 BEAT_SECONDS = 120
 WORKTREES_SECONDS = 1800
@@ -327,7 +332,7 @@ def unread_here(target: Path) -> list[dict]:
     return status_messages.unread(events, status_messages.me(events), now)
 
 
-def inbox(target: Path, hook: bool = False) -> int:
+def inbox(target: Path) -> int:
     found = unread_here(target)
     questions = [m for m in found if m.get("type") == "question"]
     unread = [m for m in found if m.get("type") != "question"]
@@ -341,7 +346,7 @@ def inbox(target: Path, hook: bool = False) -> int:
         print(f"status: {len(unread)} unread message(s); use `tools/status.py ack ID...` after reading")
         for message in unread:
             print(f"  {status_messages.line(message)}")
-    elif not questions and not hook:
+    elif not questions:
         print("status: no unread message")
     return 0
 
@@ -362,6 +367,15 @@ def say(named: dict, rest: list[str], question: bool = False) -> int:
         choices = [choice.strip() for choice in field(named, "options").split("|")] if "options" in named else []
         if any(not choice for choice in choices):
             print("status: use --options='A|B|C' with nonempty options", file=sys.stderr)
+            return 2
+    target = store.store_root()
+    if store.ready(target):
+        now = store.now()
+        held = status_messages.held_names(store.read_events(target, since=now - datetime.timedelta(days=2)), store.read_machines(target), now)
+        if to.casefold() not in held:
+            shown = sorted(name for name in held if not re.fullmatch(r"[0-9a-f-]{8,36}", name))
+            print(f"status: no session, role or machine is called {to!r} now; receivers: {', '.join(shown)}, "
+                  "or a session id (8 characters or whole)", file=sys.stderr)
             return 2
     written = status_messages.post(to, text, field(named, "topic"), field(named, "about"), choices, root=ROOT)
     if not written:
@@ -504,23 +518,35 @@ def ack(named: dict, rest: list[str]) -> int:
     return 0 if status_messages.ack(ids, root=ROOT) else 1
 
 
-def session_of_the_hook() -> None:
-    if os.environ.get("CLAUDE_CODE_SESSION_ID") or sys.stdin.isatty() or not select.select([sys.stdin], [], [], 0)[0]:
-        return
+def hook_input() -> dict:
+    if sys.stdin.isatty() or not select.select([sys.stdin], [], [], 0)[0]:
+        return {}
     try:
         said = json.loads(sys.stdin.read() or "{}")
     except ValueError:
-        return
-    if isinstance(said, dict) and said.get("session_id"):
+        return {}
+    if not isinstance(said, dict):
+        return {}
+    if said.get("session_id") and not os.environ.get("CLAUDE_CODE_SESSION_ID"):
         os.environ["CLAUDE_CODE_SESSION_ID"] = str(said["session_id"])
+    return said
 
 
 def beat(named: dict) -> int:
-    session_of_the_hook()
+    said = hook_input()
     target = store.store_root()
     if not store.live(ROOT) or not store.ready(target):
         return 0
-    inbox(target, hook=True)
+    session = store.session()["session"]
+    found = unread_here(target)
+    waiting = status_wake.waiting(target, session) if session else None
+    if said.get("hook_event_name") == "Stop":
+        reason = "" if said.get("stop_hook_active") else status_wake.stop_reason(found, bool(waiting))
+        if reason:
+            print(json.dumps({"decision": "block", "reason": reason}))
+    else:
+        for text in status_wake.turn_lines(found, store.now(), waiting):
+            print(text)
     mine = target / "machines" / f"{store.machine()}.json"
     last = json.loads(mine.read_text()) if mine.is_file() else {}
     since = (store.now() - store.moment(last["at"])).total_seconds() if last.get("at") else None
@@ -642,6 +668,9 @@ def main(argv: list[str]) -> int:
         return ack(named, rest)
     if command == "beat":
         return beat(named)
+    if command == "wait":
+        minutes = named.get("minutes", status_wake.WAIT_MINUTES)
+        return status_wake.wait(float(minutes))
     if command == "sync":
         ok, said = store.sync()
         if not named.get("quiet") or not ok:
