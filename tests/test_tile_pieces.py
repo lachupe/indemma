@@ -122,6 +122,7 @@ class Records(unittest.TestCase):
         rec.keep("a", b"other-a")
         rec.close()
         self.assertEqual(self.run_once()[0], set(TILES))
+        self.assertEqual(self.store.reader().get_bytes("s.tile", "a"), b"out-a")
 
     def test_a_first_run_stopped_keeps_its_solved_tiles(self):
         with codes({"s": "k"}):

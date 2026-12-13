@@ -34,6 +34,7 @@ import hashlib
 import json
 import math
 import pickle
+import time
 
 import numpy as np
 
@@ -378,14 +379,15 @@ class Memo:
         """The keys a stopped run of `d`'s step finished (Dirty.resumed()), none when a model's size changed (who read which is not kept)."""
         return set() if self.models_changed() else d.resumed(kind)
 
-    @staticmethod
-    def _fresh(d, kind, step, todo, fn):
-        """{key: fn(key)} for `todo`, each put as `kind` and committed as it comes (Dirty.checkpoint()): a stopped run keeps them."""
+    def _fresh(self, d, kind, step, todo, fn):
+        """{key: fn(key)} for `todo`, each put as `kind` as it comes and committed (Dirty.checkpoint()): a stopped run keeps them."""
         fresh = {}
+        started = time.monotonic()
         for k, data in piece_runner.as_done(fn, todo, piece_runner.workers_for(step, len(todo)), step):
             fresh[k] = data
             d.put(kind, k, data)
             d.checkpoint()
+        self.report.setdefault("by_view", {})[step] = "%d computed, %.1f s" % (len(todo), time.monotonic() - started)
         return fresh
 
     def first(self, c, sp, keys):
@@ -448,11 +450,12 @@ class Memo:
             d.close()
         return out
 
-    def by_view(self, step, views, compute, common=None):
+    def by_view(self, step, views, compute, common=None, part=1):
         """{key: value} for every key of `views` ({key: the canon() of what the call for `key` reads}): computed again where its view changed
         (step `step`_view's kind `step`_view:in, read by step `step`, whose kind `step`:out holds the pickled values), every key where
-        `common` (the bytes of what every call reads) changed. `compute(key)` runs in the pool, each value put as it is done. The frames'
-        land (frame_land.make_all()), the frames' storeys (side_frames.lay_storeys()) and the sides' census run through this."""
+        `common` (the bytes of what every call reads) changed. `compute(keys)` -> {key: value} for `part` keys at a time, in the pool,
+        each part put as it is done. The frames' land (frame_land.make_all()), the frames' storeys (side_frames.lay_storeys()) and the
+        sides' census (parts of CENSUS_PART: a call has a cost of its own) run through this."""
         vstep, vkind, okind = step + "_view", step + "_view:in", step + ":out"
         ckind = step + "_view:common"
         v = Dirty(vstep, [], store=self.store)
@@ -473,9 +476,12 @@ class Memo:
             kept = d.all_bytes(okind)
             todo = [k for k in sorted(views) if k in dirty or k not in kept]
             fresh = {}
-            for k, value in piece_runner.as_done(compute, todo, piece_runner.workers_for(step, len(todo)), step):
-                fresh[k] = pack(pickle.dumps(value, protocol=PICKLE))
-                d.put(okind, k, fresh[k])
+            started = time.monotonic()
+            parts = [tuple(todo[at:at + part]) for at in range(0, len(todo), part)]
+            for _keys, values in piece_runner.as_done(compute, parts, piece_runner.workers_for(step, len(parts)), step):
+                for k, value in values.items():
+                    fresh[k] = pack(pickle.dumps(value, protocol=PICKLE))
+                    d.put(okind, k, fresh[k])
                 d.checkpoint()
             out = {}
             for k in sorted(views):
@@ -485,7 +491,8 @@ class Memo:
             d.done()
         finally:
             d.close()
-        self.report.setdefault("by_view", {})[step] = "%d computed, %d from the store" % (len(todo), len(views) - len(todo))
+        self.report.setdefault("by_view", {})[step] = "%d computed, %d from the store, %.1f s" % (len(todo), len(views) - len(todo),
+                                                                                                    time.monotonic() - started)
         return out
 
     def models_changed(self):

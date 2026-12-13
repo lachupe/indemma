@@ -40,6 +40,7 @@ import json
 import os
 import re
 import shlex
+import signal
 import shutil
 import subprocess
 import sys
@@ -884,6 +885,23 @@ def say(text):
     print(text, flush=True)
 
 
+def _wait_stopping(child):
+    """The step's exit code. Stopped (SIGINT, SIGTERM), the runner hands SIGINT to the step's process group and waits, so the step
+    commits what it finished (bake/shared/dirty.py close()); a second stop kills it."""
+    from bake.shared.dirty import stop_on_term
+    stop_on_term()
+    try:
+        return child.wait()
+    except KeyboardInterrupt:
+        try:
+            os.killpg(child.pid, signal.SIGINT)
+            child.wait()
+        except KeyboardInterrupt:
+            os.killpg(child.pid, signal.SIGKILL)
+            child.wait()
+        raise
+
+
 def run(tag, work, command, from_run=None, manual_from=None):
     """Step `tag` in `work`: nothing when it is done, else prepare(), its command (its output into step.log), check(). The exit code.
     `manual_from` (release.sh --manual): a step before it that finished in this folder is taken as it is, the reason it would run printed."""
@@ -957,17 +975,18 @@ def run(tag, work, command, from_run=None, manual_from=None):
     say("runs: %s" % why)
     began = time.time()
     with open(os.path.join(base, LOG), "w") as log:
-        result = subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT, cwd=manifest.PROJECT)
+        returncode = _wait_stopping(subprocess.Popen(command, env=env, stdout=log, stderr=subprocess.STDOUT, cwd=manifest.PROJECT,
+                                                     start_new_session=True))
     ran = time.time() - began
-    if result.returncode != 0:
+    if returncode != 0:
         if tag not in OUTSIDE and os.path.isfile(os.path.join(base, BEFORE)):
             problems, _before = _outside_problems(work, tag)
             if problems:
-                text = "step %s failed (exit %d) and also broke its folder rule:\n  %s" % (tag, result.returncode, "\n  ".join(problems))
+                text = "step %s failed (exit %d) and also broke its folder rule:\n  %s" % (tag, returncode, "\n  ".join(problems))
                 with open(os.path.join(base, LOG), "a") as log:
                     log.write(text + "\n")
                 say(text)
-        return result.returncode
+        return returncode
     if tag in OUTSIDE:
         shutil.rmtree(os.path.join(base, "tmp"), ignore_errors=True)
         return 0

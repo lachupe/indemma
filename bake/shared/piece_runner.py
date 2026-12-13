@@ -158,6 +158,8 @@ def as_done(fn, items, workers, step="pmap", isolate=False, min_items=MIN_KEYS):
     rest as imap()."""
     items = list(items)
     t0 = time.time()
+    if not items:
+        return
     if in_worker() or (not isolate and (workers <= 1 or len(items) < min_items)):
         for item in items:
             yield item, fn(item)

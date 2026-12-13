@@ -662,7 +662,7 @@ def lay_storeys(base, common, jobs, memo=None):
         common_view = side_keys.canon({"base": {k: v for k, v in base.items() if k != "rooms"}, "facts": base.get("rooms")})
         frames = {}
         got = memo.by_view("frame_storeys", {k: storey_view(shared, job, frames) for k, job in keyed.items()},
-                           lambda k: storey_alone(shared, keyed[k]), common=common_view)
+                           lambda keys: {k: storey_alone(shared, keyed[k]) for k in keys}, common=common_view)
         packed = [got[job_key(job)] for job in jobs]
     results = []
     for result, looks, props, models, kits in packed:
