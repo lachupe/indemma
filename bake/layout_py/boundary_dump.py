@@ -8,9 +8,9 @@ import sys
 from bake.layout_py import godot_values
 
 SCHEMA = 1
-BOUNDARIES = ("B3", "B4", "B6", "B8", "B9", "B9f", "B10")
+BOUNDARIES = ("B3", "B4a", "B4", "B6", "B8", "B9", "B9f", "B10")
 STATE = ("layout", "catalogue", "overlay", "rules", "extra")
-EXTRA = {"B3": ("moves", "placed", "spaces", "positions"), "B4": (), "B6": ("base_moved", "solved"), "B8": ("paces",), "B9": ("seated",),
+EXTRA = {"B3": ("moves", "placed", "spaces", "positions"), "B4a": ("holder", "groups"), "B4": (), "B6": ("base_moved", "solved"), "B8": ("paces",), "B9": ("seated",),
          "B9f": ()}
 
 

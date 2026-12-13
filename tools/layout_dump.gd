@@ -96,7 +96,8 @@ func laid_out(map_path: String, folder: String) -> LayoutPipeline.LayoutResult:
 	var section: Dictionary = overlay.spaces()
 	var positions: Dictionary = OverlayPositions.room_positions(overlay)
 	_write(folder.path_join("B3.json"), "B3", _state(result, [["moves", moves], ["placed", placed], ["spaces", section], ["positions", positions]]))
-	LayoutSpaces.apply_spaces(layout, section, rules, positions)
+	apply_spaces(layout, section, rules, positions, func(holder: Dictionary, groups: Array) -> void:
+		_write(folder.path_join("B4a.json"), "B4a", _state(result, [["holder", holder], ["groups", groups]])))
 	_write(folder.path_join("B4.json"), "B4", _state(result, []))
 	ReliefScale.apply(layout, overlay)
 	result.base_moved = layout.places.base_moved.duplicate()
@@ -116,6 +117,145 @@ func laid_out(map_path: String, folder: String) -> LayoutPipeline.LayoutResult:
 	LayoutFacts.fill(result.catalogue, result.overlay)
 	_write(folder.path_join("B9f.json"), "B9f", _state(result, []))
 	return result
+
+func apply_spaces(layout: MapLayout, section: Dictionary, rules: SpaceRules, positions: Dictionary, settled: Callable) -> void:
+	var started: int = Time.get_ticks_usec()
+	GroundChoice.of(layout)
+	LayoutSpaces.mark_falls(layout)
+	var reshaped: bool = not layout.frames.spaces.is_empty() or not layout.places.local.is_empty()
+	layout.frames.reset()
+	layout.rects.reset()
+	layout.lifted.reset()
+	layout.places.reset(positions)
+	layout.claimed.reset()
+	layout.doors.reset()
+	layout.land.under.clear()
+	layout.frames.order.clear()
+	GroundChoice.drop_elevation(layout)
+	layout.index_world_without({})
+	layout.warnings.clear()
+	layout.superseded.clear()
+	layout.rejected.clear()
+	layout.in_world.clear()
+	layout.version += 1
+	layout.derived = {}
+	layout.rules_census = {}
+	layout.rules_dropped = []
+	layout.rules_source = ""
+	if rules != null:
+		layout.derived = SpaceEntries.rules_entries(rules.entries)
+		layout.rules_census = rules.census
+		layout.rules_dropped = rules.dropped
+		layout.rules_source = rules.source
+	var names: Dictionary[String, bool] = {}
+	for id: StringName in layout.derived:
+		names[str(id)] = true
+	for key: Variant in section:
+		if section[key] is Dictionary:
+			names[str(key)] = true
+	var keys: Array = names.keys()
+	keys.sort()
+	var candidates: Array[Dictionary] = []
+	for key: Variant in keys:
+		var id := StringName(str(key))
+		var hand: Dictionary = section.get(str(key), {}) if section.get(str(key), {}) is Dictionary else {}
+		var record: Dictionary = SpaceEntries.resolve_entry(layout, id, hand, layout.derived.get(id, {}))
+		if not record.is_empty():
+			candidates.append(record)
+	candidates = SpaceEntries.give_way(layout, candidates)
+	var groups: Array[Dictionary] = []
+	for record: Dictionary in candidates:
+		if str((record["entry"] as Dictionary).get("display", "")) == "group":
+			groups.append(record)
+	for record: Dictionary in groups:
+		candidates.erase(record)
+	var resolved_ms: float = (Time.get_ticks_usec() - started) / 1000.0
+	candidates.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		var size_a: int = (a["claimed"] as Array).size()
+		var size_b: int = (b["claimed"] as Array).size()
+		return size_a < size_b or (size_a == size_b and str(a["id"]) < str(b["id"])))
+	var holder: Dictionary[String, StringName] = {}
+	for attempt: int in range(candidates.size() + 1):
+		holder.clear()
+		var by_id: Dictionary[StringName, Dictionary] = {}
+		for record: Dictionary in candidates:
+			by_id[record["id"]] = record
+			var own: Array[String] = []
+			for room: String in record["claimed"]:
+				if not holder.has(room):
+					holder[room] = record["id"]
+					own.append(room)
+			record["members"] = own
+		var dropped: Array[Dictionary] = []
+		var unsettled: Dictionary[StringName, bool] = {}
+		for record: Dictionary in candidates:
+			if not SpaceEntries.settle_front(layout, record, holder):
+				dropped.append(record)
+				unsettled[record["id"]] = true
+		for record: Dictionary in candidates:
+			record["parent"] = SpaceEntries.parent_of(layout, record, holder, by_id)
+		for record: Dictionary in candidates:
+			if unsettled.has(record["id"]):
+				continue
+			var seen: Dictionary[StringName, bool] = {record["id"]: true}
+			var up: StringName = record["parent"]
+			var circular: bool = false
+			while up != MapLayout.WORLD:
+				if seen.has(up):
+					circular = true
+					break
+				seen[up] = true
+				up = StringName(str((by_id.get(up, {}) as Dictionary).get("parent", MapLayout.WORLD)))
+			if circular:
+				layout.warnings.append("Space %s is entered from inside itself" % record["id"])
+				dropped.append(record)
+		for record: Dictionary in candidates:
+			if not unsettled.has(record["id"]) and not record in dropped and LayoutPlacement.stands_in_world(layout, record, holder):
+				dropped.append(record)
+				layout.in_world.append(record["id"])
+		if dropped.is_empty():
+			break
+		for record: Dictionary in dropped:
+			candidates.erase(record)
+	for record: Dictionary in candidates:
+		layout.frames.spaces[record["id"]] = record
+		layout.doors.set_front_way(record["id"], record["front"])
+		record["frame"] = LayoutPlacement.frame_numbers(layout, record)
+	LayoutSpaces.settle_groups(layout, groups, holder)
+	settled.call(holder, groups)
+	var settled_ms: float = (Time.get_ticks_usec() - started) / 1000.0
+	if layout.frames.spaces.is_empty():
+		RoomPositions.place_by_hand(layout)
+		if rules != null:
+			RoomPositions.place_detached(layout)
+		RoomPositions.apply_world_sizes(layout)
+		LayoutLand.place_under_bridges(layout)
+		SpaceNesting.warn_shared_cells(layout, MapLayout.WORLD, layout.index_of(MapLayout.WORLD))
+		layout.surface_version += 1
+		if rules != null:
+			StoreyRule.settle(layout)
+		layout.apply_ms = {"resolve": snappedf(resolved_ms, 0.1), "total": snappedf(settled_ms, 0.1)}
+		return
+	layout.index_world_without(holder)
+	for id: StringName in layout.frames.spaces:
+		var record: Dictionary = layout.frames.spaces[id]
+		LayoutPlacement.lay_out(layout, record)
+		for room: String in record["members"]:
+			layout.frames.frame_of[room] = id
+	RoomPositions.place_by_hand(layout)
+	if rules != null:
+		RoomPositions.place_detached(layout)
+	RoomPositions.apply_world_sizes(layout)
+	LayoutLand.place_under_bridges(layout)
+	SpaceNesting.warn_shared_cells(layout, MapLayout.WORLD, layout.index_of(MapLayout.WORLD))
+	var laid_ms: float = (Time.get_ticks_usec() - started) / 1000.0
+	layout.surface_version += 1
+	LayoutPlacement.place_spaces(layout)
+	if rules != null:
+		StoreyRule.settle(layout)
+	var total_ms: float = (Time.get_ticks_usec() - started) / 1000.0
+	layout.apply_ms = {"resolve": snappedf(resolved_ms, 0.1), "settle": snappedf(settled_ms - resolved_ms, 0.1),
+		"lay_out": snappedf(laid_ms - settled_ms, 0.1), "place": snappedf(total_ms - laid_ms, 0.1), "total": snappedf(total_ms, 0.1)}
 
 func _state(result: LayoutPipeline.LayoutResult, extra: Array) -> Array:
 	return [["layout", result.layout], ["catalogue", result.catalogue], ["overlay", result.overlay], ["rules", result.rules], ["extra", extra]]
