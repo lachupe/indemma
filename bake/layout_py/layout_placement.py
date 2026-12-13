@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-from bake.layout_py import rect_index, rule_settings, space_ids, space_schema
-from bake.layout_py.godot_values import Vector3i
+from bake.layout_py import ground_choice, map_layout, rect_index, rule_settings, space_ids, space_schema
+from bake.layout_py.godot_values import Transform3D, Vector2, Vector3, Vector3i
 from bake.layout_py.map_layout import HORIZONTAL, OFFSETS, WORLD, mmapper_cell, of_room
 from bake.layout_py.overlay_schema import LAYOUT_OVER
+from bake.shared import vec32
 
 IN_WORLD_RULES = ("cave", "house", "enclosed")
 
@@ -133,3 +134,40 @@ def stands_in_world(layout, record, holder):
                 if str(other) not in mine:
                     return False
     return not cave(record)
+
+
+def stand_spaces(layout, ground=None):
+    chain = layout.frames.chain
+    chain.clear()
+    chain[WORLD] = map_layout.IDENTITY
+    for sid in layout.frames.order:
+        record = layout.frames.spaces[sid]
+        stand(layout, record, ground)
+        chain[sid] = Transform3D(*vec32.transform_mul(map_layout.chain_of(layout, record["parent"]), record["transform"]))
+
+
+def stand(layout, record, ground=None):
+    level = record.get("level", {})
+    if not level:
+        return
+    front_room = str(map_layout.front_way(layout, record["id"]).get("room", ""))
+    land = 0.0
+    meets = []
+    if record["parent"] == WORLD:
+        baked = ground_choice.space_level(layout, record["id"])
+        land = baked if baked == baked else 0.0
+        meets = ground_choice.space_meets(layout, record["id"])
+    elif not map_layout.miniature_space(layout, record["parent"]):
+        land = ground_choice.room_floor(layout, front_room)
+    relief = 0.0
+    if bool(level["on_ground"]) and ground is not None and not map_layout.miniature_space(layout, record["parent"]):
+        toward = record["front_fit"]["toward"]
+        relief = float(ground(front_room, Vector2(-toward.x, -toward.y)))
+    record["land"] = land
+    record["meets"] = meets
+    record["relief"] = relief
+    up = vec32.mul((0.0, 1.0, 0.0), land + relief)
+    lift = vec32.transform(vec32.IDENTITY, up)
+    record["transform"] = Transform3D(*vec32.transform_mul(lift, level["transform"]))
+    record["placement"] = Transform3D(*vec32.transform_mul(lift, level["placement"]))
+    record["footprint_centre"] = Vector3(*vec32.add(level["centre"], up))
