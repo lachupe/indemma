@@ -208,7 +208,7 @@ try:
         d.put("out", str(n), b"v%d" % n)
         d.checkpoint()
     print("ready", os.getpid(), flush=True)
-    time.sleep(60)
+    time.sleep(600)
 finally:
     d.close()
 """
