@@ -1,14 +1,15 @@
 ---
 id: "FEAT.609"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "presentation/lighting"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "f6e9f08c1bea 2026-12-13"
+stage: "shots"
 branch: "feat/visuals-poc"
-stage_note: "Step 1 lighting & post-processing pass tuned and ready for gate"
+stage_note: "landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.609 — Visuals 1: Lighting and post-processing pass (AgX, subtle bloom, SSAO/SSR, sky ambient, aerial haze)
