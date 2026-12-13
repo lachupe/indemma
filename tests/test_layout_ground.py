@@ -35,13 +35,14 @@ def made(rooms, frame=FRAME, elevation=None, bake_folder=""):
                                        "cells": {frame: cells} if frame else {}, "chain": {}, "groups": {}, "group_of": {},
                                        "fronts_from": {}, "order": []}),
         "rects": obj("RoomRects", {"sizes": {}, "centres": {}, "scales": {}, "realised": {}, "authored": {}}),
-        "places": obj("RoomPlaces", {"local": {}, "hand": {}}),
+        "places": obj("RoomPlaces", {"local": {}, "hand": {}, "version": 0}),
         "lifted": obj("RoomLifts", {"lifts": {}, "subs": {}}),
         "claimed": obj("SpaceClaims", {"cells": {}}),
         "doors": obj("SpaceDoors", {"front_ways": {}}),
         "land": obj("LandState", {"elevation": dict(elevation or {}), "elevation_records": {}, "border_ways": {}, "ledge_rooms": {},
                                   "under": {}, "under_paths": {}, "bridges": {}, "decks": {}, "sampler": NULL_CALLABLE}),
         "ground": obj("GroundChoice", {"land": obj("GroundLand", {"source": 0, "surface": None})}),
+        "version": 0, "surface_version": 0, "elevation_version": 0,
     })
     catalogue = obj("MapCatalogue", {"rooms": rooms, "cells": {}, "layout": layout, "bake_folder": bake_folder})
     overlay = obj("MapOverlay", {"data": {"rooms": {}, "areas": {}, "regions": {}, "terrain": {}}, "found": {}})

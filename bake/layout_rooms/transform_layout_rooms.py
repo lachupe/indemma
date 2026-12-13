@@ -22,20 +22,12 @@ import sys
 from bake.shared import godot_variant
 from bake.shared.common import PROJECT
 from bake.inputs.transform import WHOLE_MAP
+from bake.layout_rooms.kinds import ELEVATION, LAND, META, OUTPUT, SCHEMA, SPACE, STAIR, STAIRS_SCHEMA, STOREY
 
 NAME = "layout_rooms"
 REACH = WHOLE_MAP
 SKIPPABLE = True
 INPUTS = ("room", "exit", "cell", "entry", "people", "props_room")
-OUTPUT = "layout_room"
-SPACE = "layout_space"
-STAIR = "layout_stair"
-STOREY = "layout_storey"
-LAND = "layout_land"
-ELEVATION = "layout_elevation"
-SCHEMA = 14
-STAIRS_SCHEMA = 1
-META = "meta"
 PROPS_LAYER = "store:props_room"
 RUN = {"map": None, "people": None}
 
