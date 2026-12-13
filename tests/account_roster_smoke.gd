@@ -22,8 +22,8 @@ func hundred() -> Dictionary:
 			"playing": false, "area": "Valinor", "rent": "free", "delete": "never"})
 	return {"account": "veteran", "chars": listed}
 
-func names() -> PackedStringArray:
-	var out: PackedStringArray = []
+func names() -> Array[String]:
+	var out: Array[String] = []
 	for row: Node in (screen.get("rows") as VBoxContainer).get_children():
 		out.append(str(row.name).trim_prefix("Row_"))
 	return out
