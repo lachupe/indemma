@@ -206,7 +206,7 @@ step 7p "the paint on the final plates and the walks' ends on the final land" py
 step 7v "the ways through a gem's ring gate, as pieces" python3 -m bake.ways.gate_pieces "--world=$(in_of 7v)"
 step 7c "the cover map, the ground field and the world's final world.json" python3 -m bake.surface.cover_stage "--in=$(in_of 7c)" "--out=$(out_of 7c)" "--map=$map"
 step 7s "the side pieces, the frames' land, the way walls and the hand receipts" python3 -m bake.side_pieces.side_pieces "--map=$map" "--in=$(in_of 7s)" "--out=$(out_of 7s)"
-step 7k "the cave shell and the play zones" env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 -m bake.cave_shell.step "--out=$(out_of 7k)" "--edges=$(in_of 7k edges.json.gz)" "--map=$map" --zones
+step 7k "the cave shell and the play zones" env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 -m bake.cave_shell.step "--out=$(out_of 7k)" "--edges-piece=world" "--map=$map" --zones
 step 8s "the ground ways seated on the final land (its layout, the ends decided on it) and every way's heights, as pieces" python3 -m bake.ways.seat_pieces \
   "--map=$map" "--world=$(in_of 8s)" "--edges=$(in_of 8s edges_land.json.gz)"
 step 8w "the game's way records from the pieces" python3 -m bake.ways.way_export export "--out=$(out_of 8w)"

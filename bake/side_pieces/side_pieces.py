@@ -1856,7 +1856,7 @@ def cut_of(row, entrances, pieces, depth, gate_cuts=None):
     return None
 
 
-def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, memo=None, meta=None):
+def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, memo=None, meta=None, table=None):
     """The side stage over a world folder `out_dir` (sides.json, edges.json.gz, the final height_fine.bin): (result, framed, report). The ONE
     path: the bake's extras() and the command line (main(), every trial) both run it, so a trial measures what the bake lays (exits3's release
     bake, 2026-12-03: main() built its own world, no plates, way windows, miniatures or canyon dress, and 18 trials passed T10 that the bake
@@ -1864,14 +1864,15 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     (bake/inputs/hand_receipts.py, world_bake's story `receipts`), where the hand lines' sides are answered (hand_lines()); a fresh one unless given.
     `memo`: a bake.side_pieces.side_keys.Memo over a piece store (run()): the land pass's keys computed again only where what they read changed.
     `shell`: the cave shell's record (bake/cave_shell/shell_members.py record_of(), release step 6c's pieces) the frames' land lays the shell's frames by.
-    `meta`: world.json's bytes where `out_dir` holds none (release step 7s: world_io.meta_of())."""
+    `meta`: world.json's bytes where `out_dir` holds none (release step 7s: world_io.meta_of()). `table`: the edge table where `out_dir`
+    holds none (release step 7s: world_io.edges_of())."""
     from bake.shared import world_io
     folder = world_io.WorldFolder(out_dir, meta=meta)
     with open(os.path.join(out_dir, "heights.json"), encoding="utf-8") as handle:
         heights = json.load(handle)
     floors = drawn_floors(heights["rooms"], fixed=heights.get("fixed"))
     fixed = heights.get("fixed") or {}
-    table = pw.read_edges(os.path.join(out_dir, "edges.json.gz"))
+    table = table if table is not None else pw.read_edges(os.path.join(out_dir, world_io.EDGES))
     sk.use(table)
     from bake.sockets import gem_fronts
     gem_fronts.after_fit(table["edges"], gem_fronts.read_surface(out_dir))
@@ -1908,7 +1909,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     return result, framed, whole_report(result, framed, table)
 
 
-def extras(map_path, out_dir, overlays_dir, book=None, memo=None, ways_store=None, into=None, meta=None):
+def extras(map_path, out_dir, overlays_dir, book=None, memo=None, ways_store=None, into=None, meta=None, table=None):
     """The bake's call (release step 7s, or world_bake.planes_stage after the last land write): stage() over `out_dir`; writes side_pieces.bin
     and the frames' land into `into` (`out_dir` unless given) and returns the report; the hand lines' sides are noted in `book` (stage()). Stops
     the bake (SystemExit) on a failure of T0, T1, T3, T7, T8, T9 or T10. `memo`: a bake.side_pieces.side_keys.Memo (stage()); after_planes()
@@ -1917,7 +1918,7 @@ def extras(map_path, out_dir, overlays_dir, book=None, memo=None, ways_store=Non
     from bake.shared.store import store_path
     from bake.side_pieces import side_frames as sf
     into = into or out_dir
-    result, framed, text = stage(map_path, out_dir, overlays_dir, shell_members.read(ways_store or store_path()), frames_to=into, book=book, memo=memo, meta=meta)
+    result, framed, text = stage(map_path, out_dir, overlays_dir, shell_members.read(ways_store or store_path()), frames_to=into, book=book, memo=memo, meta=meta, table=table)
     if failed(result) or sf.failures(framed):
         sys.stderr.write(text)
         raise SystemExit("side pieces: %d rule failures (%s), %d in frames; see the report above" % (failed(result), "/".join(FAILURES), len(sf.failures(framed))))
@@ -1992,7 +1993,8 @@ def after_planes(map_path, out_dir, overlays_dir, log, book=None, pieces=False, 
 
 
 def release(map_path, in_dir, out_dir, overlays_dir, stage_name, log=print):
-    """Release step 7s: the side stage over the world in `in_dir` and world.json from the piece store (world_io.meta_of(); extras(), its checks stop the step), the keys from the piece store, the way
+    """Release step 7s: the side stage over the world in `in_dir`, world.json and the edge table from the piece store (world_io.meta_of(),
+    world_io.edges_of(); extras(), its checks stop the step), the keys from the piece store, the way
     walls put there; side_pieces.bin, side_ways.json.gz and frame_land.bin written into `out_dir`, and hand_receipts.json: the world bake's
     receipt book (hand_receipts.book_of()) with the hand lines' sides answered in it."""
     from bake.side_pieces import side_keys
@@ -2004,7 +2006,8 @@ def release(map_path, in_dir, out_dir, overlays_dir, stage_name, log=print):
         reader = memo.store.reader()
         book = hand_receipts.book_of(reader, stage_name)
         meta = world_io.meta_of(reader, stage_name)
-        text = extras(map_path, in_dir, overlays_dir, book, memo, path, into=out_dir, meta=meta)
+        table = world_io.parse_edges(world_io.edges_of(reader, stage_name))
+        text = extras(map_path, in_dir, overlays_dir, book, memo, path, into=out_dir, meta=meta, table=table)
     finally:
         memo.store.close()
     hand_receipts.write(out_dir, book)

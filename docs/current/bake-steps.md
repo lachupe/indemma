@@ -171,12 +171,12 @@ from the cold proof of the tail split on 12-13; steps ported off Godot on 12-13 
 | 7p | paint | Python | 29 s | 7's world files; store `world_meta.world`, surface inputs, constraints | `paint.bin`, `paint_ways.bin`, `corridors.bin` **E**; paint tiles |
 | 7v | ring gates | Python | 1 s | 7's `surface.json`; store way ends, sides | store `way_gate` |
 | 7c | cover and ground field | Python | 55 s | 7's files; store `world_meta.world`, paint entry, cover tiles | `cover.bin`/`.json`, `ground_field.bin`, final `world.json`/`.var` **E** |
-| 7s | side pieces | Python | 99 s | 7's files; store `world_meta.world`, shell, receipt book, side keys | `side_pieces.bin`, `side_ways.json.gz`, `frame_land.bin`, `hand_receipts.json` **E**; side kinds, `way_wall` |
-| 7k | cave shell, play zones | Python, forked | 270 s (30 s replay) | 7's `edges.json.gz`; store way ends, sides, gates, walls | `cave_shell.bin`, `play_zones*.json`, `play_zones.var` **E**; shell way kinds |
+| 7s | side pieces | Python | 99 s | 7's files; store `world_meta.world`, `world_edges.world`, shell, receipt book, side keys | `side_pieces.bin`, `side_ways.json.gz`, `frame_land.bin`, `hand_receipts.json` **E**; side kinds, `way_wall` |
+| 7k | cave shell, play zones | Python, forked | 270 s (30 s replay) | store `world_edges.world`, way ends, sides, gates, walls | `cave_shell.bin`, `play_zones*.json`, `play_zones.var` **E**; shell way kinds |
 | 8s | ways seated | Python (`bake/layout_py`) | ~290 s | the final world files (incl. `cave_shell.bin`), 6e's table, 2p/3l files; store as 6w plus the stage kinds | store `seat.baked_*`, `way_ground_seat`, `way_height` |
 | 8w | way records | Python | 6-10 s | store way kinds | `ways.json.gz`/`.var` **E** |
 | 8 | found land, layout | Python (`bake/layout_py`) | ~125 s | every world file, 8w, 2p/3l files; props | `found_land.json`, `overlay.var` **E**; store `baked_layout`, `baked_ground`, `baked_room`, `baked_space` |
-| 8o | ground owners | Python | 5 s | world files; store baked layout | `ground_owners.json.gz` **E** |
+| 8o | ground owners | Python | 5 s | world files; store `world_edges.world`, baked layout | `ground_owners.json.gz` **E** |
 | 8i | land inputs | Python | 10-13 s | world files; store baked layout | `land_inputs.bin` **E**; store tiles |
 | 8x | layout export | Python | 8-10 s | store baked layout | `layout.var`, `room_rows.bin` **E**; store `baked_export` |
 | 8g | far rasters | Godot (`bake/steps/far_rasters.gd`) | 4 s; 170 s with a cold Godot start | world files; store baked layout | store `far_rasters.layer`, `.meta` |
@@ -389,10 +389,12 @@ One run of `tools/world_bake.py` (tier `release-land`: `--lean-land --snapshots 
   `edges.json.gz` (6e's answered one), world kinds. Its `world.json` goes into the store as `world_meta.world`
   (`world_io.put_meta()`) and leaves the folder with its twin: 7p, 7c and 7s read it through `WorldFolder(meta=...)`,
   and 7c writes the world's final pair. `corridors.bin` (the surface's rows its planes stage walks) leaves it too: 7p
-  writes the release's one, on the final land.
+  writes the release's one, on the final land. The edge table goes into the store as `world_edges.world`
+  (`world_io.put_edges()`): 7s, 7k (`--edges-piece=world`) and 8o read it there; `edges.json.gz` stays in the folder for
+  step 8 and the release.
 - **Redo**: planes tiles keyed by their inputs; a world tile with no piece of its own reads the land stage's (`planes.land.*`).
 - **Traps**: the read-back needs both stages to plan the same ridges (both read the same desolation record). 7k reads
-  `("7", "edges.json.gz")`, which is 6e's table, not 3's.
+  `world_edges.world`, which is 6e's table, not 3's.
 - **Tickets**: FEAT.107 (the resume), FEAT.604 (the tail split), FEAT.586 (keep and runs into the store: branches
   `feat/bake-586-step5-keep`, `feat/bake-586-step5-handoffs`).
 
