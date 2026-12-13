@@ -1,11 +1,14 @@
 ---
 id: "FIX.1130"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "386573bf0a47 2026-12-13"
+stage: "shots"
+stage_note: "landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1130 — Client Settings UI: overlapping lines, stray footer help wall, offline-1 label, and class preset reset
