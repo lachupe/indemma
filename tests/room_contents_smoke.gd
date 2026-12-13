@@ -186,6 +186,12 @@ func looked_checks() -> void:
 	throne = contents.looked_into(0)
 	check((throne.get("items", []) as Array).size() == 1 and str(throne["items"][0]["name"]) == "piece of cheese",
 		"a get off it takes that thing off its listing: %s" % [throne])
+	link.receive('MMapper.Room.Contents {"serverId":123251,"seen":true,"entered":false,"objects":['
+		+ '{"index":0,"line":"The throne of Mandos can be seen in the largest cavern.","name":"throne of Mandos","count":1,'
+		+ '"container":true,"keyword":"throne","target":"throne","holds":[{"name":"piece of cheese","count":1,"text":"piece of cheese"},'
+		+ '{"name":"torch","count":1,"text":"torch"}]}]}')
+	check((contents.looked_into(0).get("items", []) as Array).size() == 1,
+		"a state change that is no new display does not bring back what was taken")
 	contents.free()
 	link.free()
 

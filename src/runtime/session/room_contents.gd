@@ -112,7 +112,7 @@ func on_contents(payload: Dictionary) -> void:
 		for entry: Variant in listed:
 			if entry is Dictionary:
 				objects.append(_object(entry))
-	for object: Dictionary in objects:
+	for object: Dictionary in objects if entered else []:
 		var holds: Array[Dictionary] = _listed(object.get("holds"))
 		if bool(object.get("container", false)) and not holds.is_empty():
 			looked[int(object["index"])] = {"items": holds, "listingMode": "separate",

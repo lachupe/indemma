@@ -142,7 +142,8 @@ func send_get(command: String) -> bool:
 	if ctx == null:
 		return false
 	if not ctx.commands.press(&"get"):
-		dialog.receipt.refused(ctx.commands.stopped_line())
+		if dialog.visible:
+			dialog.receipt.refused(ctx.commands.stopped_line())
 		return false
 	if not ctx.commands.send_to_mume(command):
 		return false
