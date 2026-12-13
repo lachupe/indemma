@@ -7,9 +7,9 @@ const LIFT: StringName = &"hud_popup_lift"
 const SIZE_CLASS: StringName = &"hud_window_class"
 const MAY_FOLD: StringName = &"hud_window_may_fold"
 const CLASSES: Dictionary[StringName, Dictionary] = {
-	&"compact": {"least": 320.0, "preferred": 400.0, "most": 480.0, "tall": 0.7},
-	&"list": {"least": 480.0, "preferred": 640.0, "most": 760.0, "tall": 0.8},
-	&"workspace": {"least": 720.0, "preferred": 920.0, "most": 1080.0, "tall": 0.8},
+	&"compact": {"least": 320.0, "preferred": 440.0, "most": 520.0, "tall": 0.78},
+	&"list": {"least": 480.0, "preferred": 880.0, "most": 1040.0, "tall": 0.92},
+	&"workspace": {"least": 720.0, "preferred": 1160.0, "most": 1360.0, "tall": 0.94},
 }
 const LEAST_ROWS: int = 6
 

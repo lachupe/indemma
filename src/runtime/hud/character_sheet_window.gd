@@ -74,6 +74,7 @@ class Dot extends Control:
 	var state: String = "never"
 
 	func _init() -> void:
+		visible = false
 		custom_minimum_size = Vector2(10, 10)
 		size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -199,16 +200,22 @@ func _init() -> void:
 ## The lead block (guide 10.7): the portrait; the name, level and class, title; the pools as Meters and the position;
 ## the purse in the corner.
 func build_lead() -> Control:
+	var card := PanelContainer.new()
+	card.name = "LeadCard"
+	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 10.0, true))
 	var block := HBoxContainer.new()
 	block.name = "LeadBlock"
 	block.add_theme_constant_override("separation", HudStyle.GAP_COLUMN)
+	card.add_child(block)
 	portrait.custom_minimum_size = Vector2(PORTRAIT_SIDE, PORTRAIT_SIDE)
-	portrait.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	block.add_child(portrait)
 	var identity := VBoxContainer.new()
 	identity.name = "Who"
 	identity.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	identity.custom_minimum_size.x = 180.0
+	identity.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	identity.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var name_line := HBoxContainer.new()
 	name_line.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	add_dot(name_line, "who", "Who")
@@ -224,12 +231,12 @@ func build_lead() -> Control:
 	var purse := HBoxContainer.new()
 	purse.name = "Purse"
 	purse.add_theme_constant_override("separation", HudStyle.GAP_ROW)
-	purse.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
+	purse.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	add_dot(purse, "purse", "Purse")
 	purse.add_child(purse_money)
 	block.add_child(purse)
 	bodies["purse"] = purse
-	return block
+	return card
 
 ## One of the two columns under the lead.
 func add_column() -> VBoxContainer:
@@ -341,13 +348,18 @@ func build_combat(column: VBoxContainer) -> void:
 		bodies[id] = value
 
 func add_tile(tiles: Container, name_of: String, token: StringName, words: bool) -> Label:
+	var card := PanelContainer.new()
+	card.name = "Tile%sCard" % name_of
+	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 8.0, true))
+	card.custom_minimum_size.x = 84.0
 	var box: Control = HudStyle.tile(name_of, NONE)
 	box.name = "Tile%s" % name_of
 	HudStyle.follow(box.get_node(^"Name") as Label, [&"font_color"], func(c: Control) -> Color: return HudStyle.ink(c, token))
 	var figure := box.get_node(^"Figure") as Label
 	if words:
 		figure.add_theme_font_size_override("font_size", HudStyle.BODY_SIZE)
-	tiles.add_child(box)
+	card.add_child(box)
+	tiles.add_child(card)
 	return figure
 
 func build_vitals(side: VBoxContainer) -> void:
@@ -385,7 +397,7 @@ func build_abilities(side: VBoxContainer) -> void:
 	ability_grid.name = "AbilityGrid"
 	ability_grid.columns = 2 + CharSheet.ABILITY_SETS.size()
 	ability_grid.add_theme_constant_override("h_separation", HudStyle.GAP_GROUP)
-	ability_grid.add_theme_constant_override("v_separation", 0)
+	ability_grid.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
 	side.add_child(ability_grid)
 	bodies["abilities"] = ability_grid
 	ability_grid.add_child(HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim"))
@@ -752,8 +764,7 @@ func say_freshness() -> void:
 func set_part(id: String, lines: PackedStringArray, freshness: String) -> void:
 	texts[id] = "\n".join(lines)
 	(dots[id] as Dot).set_state(freshness)
-	# Only a part that is not fresh shows its dot (FEAT.434): the sheet says freshness by what is out of date.
-	(dots[id] as Dot).visible = freshness != "fresh"
+	(dots[id] as Dot).visible = freshness in ["aging", "stale"]
 
 ## The text of a part's figures, and its dot's state, for the tests.
 func part_text(id: String) -> String:

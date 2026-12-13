@@ -29,7 +29,7 @@ const NEW_NOTES: Dictionary[String, String] = {
 	"actions": "New action: [>label] the pattern ($1 one word, &1 any text, ^ the line's start), then the commands; Save keeps it.",
 	"gags": "New gag: [>label] the pattern; lines that match stay out of the Log (the Transcript keeps them).",
 }
-const INPUT_HINTS: Dictionary[String, String] = {"bindings": "Key or click (or Press…)", "aliases": "Alias name",
+const INPUT_HINTS: Dictionary[String, String] = {"bindings": "Key or click…", "aliases": "Alias name",
 	"vars": "Variable name", "actions": "[>label] pattern", "gags": "[>label] pattern"}
 const LAYER_FILTERS: Array[String] = ["all", "char", "core"]
 const SIDE_BY_SIDE: float = 600.0
@@ -144,7 +144,7 @@ func master_column() -> VBoxContainer:
 		button.button_pressed = which == layer_filter
 		search.add_child(button)
 		layer_buttons[which] = button
-	HudStyle.window_button(new_button, "+ New", &"primary", new_entry)
+	HudStyle.window_button(new_button, "+ New", &"", new_entry)
 	new_button.name = "New"
 	search.add_child(new_button)
 	list.name = "Rules"
@@ -250,10 +250,11 @@ func detail_column() -> VBoxContainer:
 func footer() -> HBoxContainer:
 	var made := HBoxContainer.new()
 	made.add_theme_constant_override("separation", HudStyle.GAP)
-	var ai_button: Button = HudStyle.window_button(null, "AI Setup & Convert…", &"primary", func() -> void:
+	var ai_button: Button = HudStyle.window_button(null, "AI Setup & Convert…", &"", func() -> void:
 		asked.emit("ai_docs"))
 	ai_button.name = "AiSetup"
-	ai_button.tooltip_text = "Copy or save an AI prompt and language guide to convert your powwow, TinTin++, Mudlet, or JMC settings"
+	HudStyle.tint(ai_button, &"accent")
+	ai_button.tooltip_text = "Copy or save an AI prompt and guide to convert your client settings"
 	made.add_child(ai_button)
 	var gap := Control.new()
 	gap.name = "Gap"
@@ -492,7 +493,9 @@ func refresh() -> void:
 func fill_table() -> void:
 	list.clear()
 	var titles: Array = COLUMNS[tab]
-	for at: int in range(4):
+	var has_on: bool = not str(titles[ON_COLUMN]).is_empty()
+	list.columns = 4 if has_on else 3
+	for at: int in range(list.columns):
 		list.set_column_expand(at, int(RATIOS[tab][at]) > 0)
 		list.set_column_expand_ratio(at, maxi(int(RATIOS[tab][at]), 1))
 		list.set_column_custom_minimum_width(at, 0 if int(RATIOS[tab][at]) > 0 else 40)
@@ -568,7 +571,7 @@ func warning_item(parent: TreeItem, words: String) -> TreeItem:
 	line.set_text(0, words)
 	line.set_tooltip_text(0, words)
 	line.set_custom_color(0, HudStyle.ink(list, &"warning"))
-	for at: int in range(4):
+	for at: int in range(list.columns):
 		line.set_selectable(at, false)
 	return line
 
@@ -576,7 +579,7 @@ func head_item(top: TreeItem, words: String) -> TreeItem:
 	var head: TreeItem = list.create_item(top)
 	head.set_text(0, words)
 	head.set_custom_color(0, HudStyle.ink(list, &"accent"))
-	for at: int in range(4):
+	for at: int in range(list.columns):
 		head.set_selectable(at, false)
 	return head
 

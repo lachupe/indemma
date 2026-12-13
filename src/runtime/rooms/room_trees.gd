@@ -83,7 +83,7 @@ static func build_tree(view: MapRoomView, catalogue: MapCatalogue) -> void:
 	var foot: float = 0.0
 	var storeys: int = tree_storeys(view, catalogue)
 	if raised:
-		foot = build_tree_ground(view, grounds) - 0.4
+		foot = tree_ground_height(grounds) - 0.4
 	else:
 		foot = -storeys * Grid.LEVEL_HEIGHT - 1.2
 	var bark: ShaderMaterial = Palette.shade(null, view.kit_tint * TREE_BARK, view.kit_saturation, 0.0, Palette.DETAIL_NONE)
@@ -190,15 +190,15 @@ static func build_tree_crown(view: MapRoomView, rng: RandomNumberGenerator, tips
 	var placements: Array[Transform3D] = []
 	for i: int in range(10):
 		var turn: float = i * TAU / 10.0 + rng.randf_range(-0.2, 0.2)
-		var reach: float = rng.randf_range(6.8, 8.6)
-		var size: float = rng.randf_range(2.4, 3.2)
-		var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(size, size * rng.randf_range(0.42, 0.58), size))
+		var reach: float = rng.randf_range(5.4, 7.2)
+		var size: float = rng.randf_range(2.6, 3.4)
+		var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(size, size * rng.randf_range(0.8, 1.0), size))
 		placements.append(Transform3D(basis, Vector3(cos(turn) * reach, 4.4 + 1.3 + rng.randf_range(0.0, 0.7), sin(turn) * reach)))
 	for i: int in range(3):
 		var turn: float = i * TAU / 3.0 + rng.randf_range(0.0, 1.0)
 		var reach: float = rng.randf_range(0.5, 3.2)
 		var size: float = rng.randf_range(2.6, 3.4)
-		var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(size, size * rng.randf_range(0.45, 0.6), size))
+		var basis := Basis(Vector3.UP, rng.randf_range(0.0, TAU)).scaled(Vector3(size, size * rng.randf_range(0.8, 1.0), size))
 		placements.append(Transform3D(basis, Vector3(cos(turn) * reach, 4.4 + 2.8 + rng.randf_range(0.0, 0.6), sin(turn) * reach)))
 	var instances := MultiMesh.new()
 	instances.transform_format = MultiMesh.TRANSFORM_3D
@@ -234,7 +234,7 @@ static func tree_storeys(view: MapRoomView, catalogue: MapCatalogue) -> int:
 			return down
 	return clampi(cell.z, 0, 2) if frame == MapLayout.WORLD else 0
 
-static func build_tree_ground(view: MapRoomView, grounds: Array[float]) -> float:
+static func tree_ground_height(grounds: Array[float]) -> float:
 	var known: Array[float] = []
 	for ground: float in grounds:
 		if not is_nan(ground):
@@ -242,68 +242,14 @@ static func build_tree_ground(view: MapRoomView, grounds: Array[float]) -> float
 	var mean: float = 0.0
 	for ground: float in known:
 		mean += ground / known.size()
-	var heights: Array[float] = []
-	for ground: float in grounds:
-		heights.append(mean if is_nan(ground) else ground)
-	const STEPS: int = 8
-	var points: Array[PackedVector3Array] = []
-	for row: int in range(STEPS + 1):
-		var line := PackedVector3Array()
-		for column: int in range(STEPS + 1):
-			var x: float = -8.0 + 16.0 * column / STEPS
-			var z: float = -8.0 + 16.0 * row / STEPS
-			var weights: Array[float] = [x + 8.0, z + 8.0, 8.0 - x, 8.0 - z]
-			var total: float = 0.0
-			var height: float = 0.0
-			for side: int in range(4):
-				var weight: float = 1.0 / pow(weights[side] + 0.35, 2.0)
-				total += weight
-				height += weight * heights[side]
-			line.append(Vector3(x, height / total - 0.25, z))
-		points.append(line)
-	var tool := SurfaceTool.new()
-	tool.begin(Mesh.PRIMITIVE_TRIANGLES)
-	for row: int in range(STEPS):
-		for column: int in range(STEPS):
-			var a: Vector3 = points[row][column]
-			var b: Vector3 = points[row][column + 1]
-			var c: Vector3 = points[row + 1][column + 1]
-			var d: Vector3 = points[row + 1][column]
-			tree_triangle(tool, a, b, c, Vector3.UP)
-			tree_triangle(tool, a, c, d, Vector3.UP)
-	var edges: Array[PackedVector3Array] = [PackedVector3Array(), PackedVector3Array(), PackedVector3Array(), PackedVector3Array()]
-	for k: int in range(STEPS + 1):
-		edges[0].append(points[k][0])
-		edges[1].append(points[0][k])
-		edges[2].append(points[k][STEPS])
-		edges[3].append(points[STEPS][k])
+	var weight_total: float = 0.0
+	var height: float = 0.0
 	for side: int in range(4):
-		for k: int in range(STEPS):
-			var p: Vector3 = edges[side][k]
-			var q: Vector3 = edges[side][k + 1]
-			var drop := Vector3.DOWN * 2.0
-			for facing: Vector3 in [view.normals[side], -view.normals[side]]:
-				tree_triangle(tool, p, q, q + drop, facing)
-				tree_triangle(tool, p, q + drop, p + drop, facing)
-	tool.generate_normals()
-	var patch := MeshInstance3D.new()
-	patch.name = "TreeGround"
-	patch.mesh = GpuReadback.made(tool)
-	var tint := Color(str(RoomFloor.COLORS.get(view.terrain, RoomFloor.COLORS["FOREST"]))).darkened(0.12)
-	var material: ShaderMaterial = Palette.shade(null, tint, view.kit_saturation, 0.0, Palette.DETAIL_NONE)
-	patch.material_override = material
-	patch.set_meta("opaque_material", material)
-	RoomGroundFrame.ground_node(view).add_child(patch)
-	return points[STEPS >> 1][STEPS >> 1].y
-
-static func tree_triangle(tool: SurfaceTool, p0: Vector3, p1: Vector3, p2: Vector3, facing: Vector3) -> void:
-	if (p1 - p0).cross(p2 - p0).dot(facing) > 0.0:
-		var swap: Vector3 = p1
-		p1 = p2
-		p2 = swap
-	tool.add_vertex(p0)
-	tool.add_vertex(p1)
-	tool.add_vertex(p2)
+		var ground: float = mean if is_nan(grounds[side]) else grounds[side]
+		var weight: float = 1.0 / pow(8.0 + 0.35, 2.0)
+		weight_total += weight
+		height += weight * ground
+	return height / weight_total - 0.25
 
 static func way_spans(view: MapRoomView, side: int) -> Array[Vector2]:
 	var spans: Array[Vector2] = []

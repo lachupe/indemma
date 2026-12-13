@@ -23,7 +23,7 @@ MACHINERY = {
         "path_of", "runner_files", "sums", "unchanged")},
     "bake/shared/manifest.py": {name: CODE for name in (
         "_code_sha", "_gd_autoloads", "_gd_boot", "_gd_classes", "_parse", "_project_sha", "_strip_docstrings", "code_key", "gd_files",
-        "godot_file_sums", "kernels", "module_file", "native_builds", "shader_reach", "source_bytes")},
+        "godot_file_sums", "kernels", "module_file", "shader_reach", "source_bytes")},
     "bake/shared/paths.py": {name: OWN for name in (
         "_start_time", "arda_pulled", "downloads", "has_arda", "has_store_repo", "main", "scratch_dir", "sibling_checkout", "sweep_dead_scratch",
         "user_config", "write_json")},

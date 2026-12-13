@@ -170,17 +170,24 @@ func _init() -> void:
 	stock_column.add_child(empty_line)
 	long_note.visible = false
 	stock_column.add_child(long_note)
+	var show_card := PanelContainer.new()
+	show_card.name = "DetailsCard"
+	show_card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 10.0, true))
+	show_card.custom_minimum_size.x = 260.0
+	show_card.visible = false
 	show_box.name = "Details"
 	show_box.add_theme_constant_override("separation", HudStyle.GAP)
-	show_box.custom_minimum_size.x = 240.0
+	show_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	show_box.visible = false
+	show_box.visibility_changed.connect(func() -> void: show_card.visible = show_box.visible)
 	show_pane.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	show_box.add_child(show_scroll)
 	show_button.name = "ShowButton"
 	show_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
 	show_button.pressed.connect(show_chosen)
 	show_box.add_child(show_button)
-	listing.add_child(show_box)
+	show_card.add_child(show_box)
+	listing.add_child(show_card)
 	buy_button.name = "BuyButton"
 	buy_button.pressed.connect(buy_chosen)
 	count.name = "BuyCount"

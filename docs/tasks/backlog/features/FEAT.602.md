@@ -71,3 +71,15 @@ Measured on the test machine (store copy of sf-time, 678 tiles), one room (100) 
 (window rows), after 3 tiles (window fields.grounds), 8g 4 s, plan 11 s, 8f 34 s with 19.3 s drawing. A cosmetic world.json field:
 before 678 tiles (ctx spec.world), after 0. 30 random skipped tiles drawn cold again: 30 of 30 byte-equal.
 Open: the footprint table follows the shader's reads today; a shader edit makes every tile cold and must keep it true.
+
+Updated: 2026-12-13 (w8fd, branch fix/bake-8f-driver; review feat-bake-8f-real-changes HOLD)
+Implemented: the GPU driver is asked of the harness once before planning (`GodotDraw.driver()`, a zero-tile run of
+`bake/steps/far_tiles.gd`) and is the ctx part `driver` of every tile, so another driver plans every tile dirty and `--plan` shows it.
+A draw whose harness names another driver than planned keeps none of its tiles; a harness that fails raises even when it wrote every
+tile. The `far_levels.drawn_by` kind, the mixed-store pass and the second stale draw are gone (every kept tile was drawn on the
+recorded ctx driver). A machine with `FAR_TILES=off` can not name its driver and refuses before planning. `CoverCells.of` returns no
+layers for a cover of the wrong size or format (`CoverCells.misfit` says why), so 8g's existing empty check stops on it.
+Measured on the test machine (store copy of stepfolders, 678 tiles): 8g 4 s; 8f cold 439 s (330 s drawing); warm plan 0 tiles,
+13 s with the driver probe; the store's recorded driver faked: plan 678 of 678 (ctx driver).
+Open: the review's SHOULD 5 (key the mip bytes the shader samples, not the base texels: over-draw only, never a missed change) and
+SHOULD 6 (a shader-read reference independent of `reaches()` for the fake draw) are not done.

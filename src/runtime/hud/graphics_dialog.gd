@@ -125,8 +125,7 @@ var _head: HBoxContainer
 func _init() -> void:
 	name = "GraphicsDialog"
 	visible = false
-	# The List class's width (guide 8.2) on its own; as the Settings window's page (embed()) the page's width.
-	custom_minimum_size.x = WindowPlace.class_width(&"list", Vector2.ZERO)
+	WindowPlace.fit(self, &"list")
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
@@ -153,16 +152,18 @@ func _init() -> void:
 	add_row("dim", "Dim when unused")
 	add_row("scale", "Render scale")
 	add_row("dynamic_scale", "Dynamic resolution")
-	add_heading("Performance")
+	add_heading("Textures & shaders")
 	add_row("textures", "Model textures")
 	add_row("characters", "Character textures")
 	add_row("full_textures", "Full-quality textures")
 	add_row("warm", "Shader warm-up")
+	add_heading("Shadows & world")
 	add_row("shadows", "Shadows")
 	add_row("cascades", "Shadow cascades")
 	add_row("props", "Small-prop detail")
 	add_row("trees", "Trees")
 	add_row("tree_shadows", "Tree shadows")
+	add_heading("Terrain & water")
 	add_row("water", "Water")
 	add_row("features", "Land features")
 	add_row("barrier", "Barrier detail")
@@ -230,6 +231,7 @@ func embed(closing: Callable) -> void:
 		(body as ScrollContainer).vertical_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		body.remove_from_group(HudStyle.SCROLL_BODY_GROUP)
 	custom_minimum_size.x = 0.0
+	remove_meta(WindowPlace.SIZE_CLASS)
 	add_to_group(SettingsWindow.ROWS_PAGE)
 
 ## The Developer menu on or off: the notes are written again.

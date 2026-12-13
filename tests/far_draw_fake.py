@@ -4,19 +4,23 @@ from bake.far import far_levels as fl
 
 
 class Drawer:
-    def __init__(self, most=None, driver="test driver"):
+    def __init__(self, most=None, driver="test driver", drew=None):
         self.calls = []
         self.most = most
-        self.driver = driver
+        self.named = driver
+        self.drew = driver if drew is None else drew
+
+    def driver(self):
+        return self.named
 
     def __call__(self, field, todo):
         self.calls.append(list(todo))
         out = {}
         for key in todo[:self.most]:
             level = fl.LEVELS[key[0]]
-            seed = int(fl.digest_of(packet(field.reads, key, field))[:16], 16)
+            seed = int(fl.digest_of((packet(field.reads, key, field), self.drew))[:16], 16)
             out[key] = np.random.default_rng(seed).integers(0, 256, fl.drawn_bytes(level), np.uint8).tobytes()
-        return out, self.driver, "" if self.most is None else "stopped after %d" % self.most
+        return out, self.drew, "" if self.most is None else "stopped after %d" % self.most
 
 
 def packet(reads, key, field=None):

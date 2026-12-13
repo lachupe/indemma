@@ -17,7 +17,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 		(room.ground_facts.shaped as ShapedRooms).add(room)
 	if room.has_meta("floor_mesh"):
 		room.remove_meta("floor_mesh")
-	if ground.laid:
+	if ground.laid and not room.aloft:
 		var sink: RoomSink = RoomTiles.sink_of(catalogue, room.id, overlay, knowledge)
 		if sink == null:
 			sink = ground.produce()

@@ -19,12 +19,11 @@ import struct
 import sys
 import tempfile
 import unittest
-import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake.shared import godot_bytes, godot_variant, manifest  # noqa: E402
+from bake.shared import godot_bytes, godot_read, godot_variant, manifest  # noqa: E402
 
 FIXTURE = os.path.join(ROOT, "tests", "fixtures", "world_pack")
 
@@ -111,20 +110,6 @@ def bake_imports(module: str) -> set:
     return seen
 
 
-def _decompress_gcpf(data: bytes) -> bytes:
-    assert data[:4] == b"GCPF"
-    mode, block, total = struct.unpack("<III", data[4:16])
-    assert mode == godot_bytes.MODE_DEFLATE
-    count = total // block + 1
-    sizes = struct.unpack("<%dI" % count, data[16:16 + 4 * count])
-    at, out = 16 + 4 * count, b""
-    for size in sizes:
-        out += zlib.decompress(data[at:at + size])
-        at += size
-    assert len(out) == total
-    return out
-
-
 class WorldPackTwins(unittest.TestCase):
     def test_encoder_matches_godot(self):
         """The fixture's encoding is the bytes Godot's var_to_bytes() gave for the same JSON (JSON.parse: every number a float)."""
@@ -134,7 +119,7 @@ class WorldPackTwins(unittest.TestCase):
 
     def test_twin_file_is_store_var_in_a_compressed_file(self):
         value = {"b": [1, 2.5, None, True, "é"], "a": {"x": -0.0}}
-        payload = _decompress_gcpf(godot_variant.file_bytes(value))
+        payload = godot_read.unpacked(godot_variant.file_bytes(value))
         (length,) = struct.unpack("<I", payload[:4])
         self.assertEqual(payload[4:], godot_variant.encode(value))
         self.assertEqual(length, len(payload) - 4)
@@ -143,7 +128,7 @@ class WorldPackTwins(unittest.TestCase):
         """A payload of several blocks, and one of exactly a block: the reader's count is whole blocks plus one."""
         for size in (godot_bytes.BLOCK * 2 + 7, godot_bytes.BLOCK - 8):
             value = "x" * size
-            payload = _decompress_gcpf(godot_variant.file_bytes(value))
+            payload = godot_read.unpacked(godot_variant.file_bytes(value))
             self.assertEqual(payload[4:], godot_variant.encode(value))
 
     def test_deterministic_and_keeps_order(self):

@@ -25,7 +25,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake.inputs import hand_layers
 from bake.shared import paths as store_paths  # noqa: E402
-from bake.props import pieces as props_pieces  # noqa: E402
+from bake.props import released as props_released  # noqa: E402
 from bake.shared.gzip_io import gzip_writer  # noqa: E402
 ROOT = store_paths.ROOT
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -104,7 +104,7 @@ class Sources:
                     if line.strip():
                         row = json.loads(line)
                         self.special.setdefault(row['key'], []).append(row)
-        self.props = props_pieces.load()
+        self.props = props_released.rooms()
         self.layers = {}
         for name in LAYERS:
             path = os.path.join(ROOT, 'data/overlays/%s%s.json' % ('' if name in ('readings', 'layout_hand', 'places_envelopes') else 'readings_', name))
