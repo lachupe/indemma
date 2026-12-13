@@ -1,0 +1,344 @@
+extends SceneTree
+
+const LayoutRoomsScript = preload("res://bake/steps/layout_rooms.gd")
+const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
+const SCHEMA: int = 1
+const BIG: int = 64
+
+var _file: FileAccess = null
+var _objects: Dictionary = {}
+var _big: Array = []
+var _next: int = 0
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func run() -> void:
+	var ops: String = BakeLoad.argument("ops")
+	if not ops.is_empty():
+		_write(ops, "ops", [["ops", op_cases()]])
+		quit(0)
+		return
+	var map_path: String = BakeLoad.map_argument()
+	var folder: String = BakeLoad.argument("dump")
+	if map_path.is_empty() or folder.is_empty():
+		push_error("layout_dump: --map=SEED --dump=FOLDER [--people=FILE] [--emit=FILE]")
+		quit(2)
+		return
+	if BakeFolder.story_on() or FileAccess.file_exists(BakeFolder.world_path()) or BakeFolder.trial().is_empty():
+		push_error("layout_dump: run it as 3l runs: MUME_WORLD_FINE=<an empty folder> INDEMMA_HEIGHTS=off")
+		quit(2)
+		return
+	DirAccess.make_dir_recursive_absolute(folder)
+	LandAsk.asking({})
+	var laid: LayoutPipeline.LayoutResult = laid_out(map_path, folder)
+	if not laid.error.is_empty():
+		push_error(laid.error)
+		quit(1)
+		return
+	var made: Dictionary = LayoutRoomsScript.emit_of(laid.catalogue, laid.overlay)
+	_write(folder.path_join("B10.json"), "B10", [["emit", made]])
+	var emit: String = BakeLoad.argument("emit")
+	if not emit.is_empty():
+		var file := FileAccess.open(emit, FileAccess.WRITE)
+		file.store_string(JSON.stringify(made))
+		file.close()
+	print("layout_dump: %d rooms -> %s" % [(made["rooms"] as Dictionary).size(), folder])
+	quit(0)
+
+func laid_out(map_path: String, folder: String) -> LayoutPipeline.LayoutResult:
+	WayRules.use_rules(not WayRecords.present(BakeFolder.folder()))
+	var opts := LayoutPipeline.Options.new()
+	opts.check_edits = false
+	opts.apply_story = false
+	opts.plan_ledges = false
+	var stack: Array[String] = MapOverlay.shipped()
+	var result := LayoutPipeline.LayoutResult.new()
+	result.catalogue = MapCatalogue.new()
+	result.overlay = RoomLook.adopt(MapOverlay.new())
+	result.overlay.claim()
+	result.overlay.seeding = opts.seeding
+	result.overlay.space_ids = opts.space_ids
+	var catalogue: MapCatalogue = result.catalogue
+	var overlay: MapOverlay = result.overlay
+	var parallel: bool = opts.parallel and FanOut.may_fan_out()
+	if not catalogue.load_map(map_path, Callable(), parallel):
+		result.error = catalogue.error
+		return result
+	WayRecords.mark_laid(catalogue)
+	result.layout = catalogue.layout
+	GroundChoice.of(result.layout)
+	result.layout.plan_ledges = opts.plan_ledges
+	if not OverlayMerge.load_files(overlay, stack, catalogue, false):
+		result.error = overlay.error
+		return result
+	catalogue.open_skies = RoomLook.open_skies(overlay)
+	catalogue.house_floors = overlay.house_models(catalogue)
+	catalogue.rock_floors = RoomLook.rock_floors(overlay)
+	catalogue.laid_floors = RoomLook.laid_floors(overlay)
+	var surface: WorldSurfaceScript = WorldSurfaceScript.new()
+	if not surface.load_file():
+		push_warning(surface.error)
+	result.surface = surface
+	LayoutPipeline._set_decks(result, opts)
+	if surface.loaded and surface.fits(catalogue):
+		result.error = "layout_dump: a world surface fits the map; 3l reads no land"
+		return result
+	var layout: MapLayout = result.layout
+	var rules: SpaceRules = SpaceRulesLoad.for_load(catalogue, overlay, opts.use_rules_cache, opts.live_edits)
+	result.rules = rules
+	var moves: Dictionary = LayoutSpaces.stored_moves(catalogue, overlay, rules, opts.live_edits)
+	layout.found_moves = {"detached": moves["detached"], "under": moves["under"]} if moves["state"] == "stored" else {}
+	result.moves = {"state": moves["state"], "why": moves["why"]}
+	var placed: Dictionary = FoundLayer.stored_placements(overlay, moves, opts.live_edits)
+	layout.found_placed = {"fits": placed["fits"]} if placed["state"] == "stored" else {}
+	result.placed = {"state": placed["state"], "why": placed["why"]}
+	var section: Dictionary = overlay.spaces()
+	var positions: Dictionary = OverlayPositions.room_positions(overlay)
+	_write(folder.path_join("B3.json"), "B3", _state(result, [["moves", moves], ["placed", placed], ["spaces", section], ["positions", positions]]))
+	LayoutSpaces.apply_spaces(layout, section, rules, positions)
+	_write(folder.path_join("B4.json"), "B4", _state(result, []))
+	ReliefScale.apply(layout, overlay)
+	result.base_moved = layout.places.base_moved.duplicate()
+	var solved: Dictionary = SpaceElevation.solve(catalogue, overlay, layout, parallel)
+	GroundChoice.write_elevation(layout, solved)
+	_write(folder.path_join("B6.json"), "B6", _state(result, [["base_moved", result.base_moved], ["solved", solved]]))
+	PathRules.find_all(layout, catalogue, overlay, result.surface)
+	var paces: Dictionary = WaterFlow.paces(catalogue, overlay)
+	WaterFlow.give_paces(layout, paces)
+	WaterFlow.field(catalogue, layout)
+	_write(folder.path_join("B8.json"), "B8", _state(result, [["paces", paces]]))
+	result.overlay.claim()
+	result.overlay.forget_resolved()
+	var seated: int = LayoutSeat.seat_vertical(result.layout, result.catalogue, result.overlay, result.vertical)
+	_write(folder.path_join("B9.json"), "B9", _state(result, [["seated", seated]]))
+	MazeRule.of(result.catalogue).adopt(result.overlay)
+	LayoutFacts.fill(result.catalogue, result.overlay)
+	_write(folder.path_join("B9f.json"), "B9f", _state(result, []))
+	return result
+
+func _state(result: LayoutPipeline.LayoutResult, extra: Array) -> Array:
+	return [["layout", result.layout], ["catalogue", result.catalogue], ["overlay", result.overlay], ["rules", result.rules], ["extra", extra]]
+
+func op_cases() -> Array:
+	var cases: Array = []
+	var angles: Array[float] = [0.0, 90.0, 180.0, 270.0, 33.3, -47.25, 123.456, 1.0e-3]
+	var points: Array[Vector3] = [Vector3(1.5, -2.25, 3.0), Vector3(0.1, 0.2, 0.3), Vector3(-123.456, 7.0, 1.0e-4), Vector3(1.0 / 3.0, 2.0 / 3.0, -5.0 / 7.0)]
+	for degrees: float in angles:
+		var radians: float = deg_to_rad(degrees)
+		var turn := Basis(Vector3.UP, -radians)
+		var scaled: Basis = turn * Basis.from_scale(Vector3(1.25, 0.8, 2.0 / 3.0))
+		for point: Vector3 in points:
+			var placed := Transform3D(scaled, point)
+			var other := Transform3D(turn, point * 0.37 - Vector3(0.5, 0.0, 0.25))
+			cases.append({"degrees": degrees, "radians": radians, "point": point, "turn": turn, "scaled": scaled,
+				"turn_inverse": turn.inverse(), "scaled_inverse": scaled.inverse(), "xform": scaled * point,
+				"compose": placed * other, "affine_inverse": placed.affine_inverse(), "inverse_xform": placed.affine_inverse() * point,
+				"normalized": point.normalized(), "length": point.length(), "rect_grow": Rect2(point.x, point.z, 2.5, 1.0 / 3.0).grow(0.37),
+				"rect_center": Rect2(point.x, point.z, 2.5, 1.0 / 3.0).get_center(), "rect_end": Rect2(point.x, point.z, 2.5, 1.0 / 3.0).end})
+	return cases
+
+func _write(path: String, boundary: String, parts: Array) -> void:
+	_file = FileAccess.open(path, FileAccess.WRITE)
+	if _file == null:
+		push_error("layout_dump: cannot write " + path)
+		return
+	_objects = {}
+	_big = []
+	_next = 0
+	var started: int = Time.get_ticks_msec()
+	_file.store_string("{\"schema\":%d,\"boundary\":%s,\"godot\":%s,\"parts\":[" % [SCHEMA, JSON.stringify(boundary), JSON.stringify(Engine.get_version_info()["string"])])
+	for index: int in range(parts.size()):
+		if index > 0:
+			_file.store_string(",")
+		_file.store_string("[%s," % JSON.stringify(str(parts[index][0])))
+		_put(parts[index][1])
+		_file.store_string("]")
+	_file.store_string("]}\n")
+	_file.close()
+	print("layout_dump: %s -> %s (%d ms)" % [boundary, path, Time.get_ticks_msec() - started])
+
+func _num(value: float) -> String:
+	if is_nan(value):
+		return "{\"f\":\"nan\"}"
+	if is_inf(value):
+		return "{\"f\":\"inf\"}" if value > 0.0 else "{\"f\":\"-inf\"}"
+	return JSON.stringify(value, "", false, true)
+
+func _nums(values: Array) -> String:
+	var parts: PackedStringArray = []
+	for value: Variant in values:
+		parts.append(_num(float(value)) if typeof(value) == TYPE_FLOAT else str(value))
+	return "[" + ",".join(parts) + "]"
+
+func _tag(name: String, values: Array) -> void:
+	_file.store_string("{\"%s\":%s}" % [name, _nums(values)])
+
+func _seen(container: Variant) -> int:
+	for entry: Array in _big:
+		if is_same(entry[0], container):
+			return int(entry[1])
+	return -1
+
+func _put(value: Variant) -> void:
+	match typeof(value):
+		TYPE_NIL:
+			_file.store_string("null")
+		TYPE_BOOL:
+			_file.store_string("true" if value else "false")
+		TYPE_INT:
+			_file.store_string(str(value))
+		TYPE_FLOAT:
+			_file.store_string(_num(value))
+		TYPE_STRING, TYPE_STRING_NAME:
+			_file.store_string(JSON.stringify(str(value)))
+		TYPE_NODE_PATH:
+			_file.store_string("{\"np\":%s}" % JSON.stringify(str(value)))
+		TYPE_VECTOR2:
+			_tag("v2", [value.x, value.y])
+		TYPE_VECTOR2I:
+			_tag("v2i", [value.x, value.y])
+		TYPE_VECTOR3:
+			_tag("v3", [value.x, value.y, value.z])
+		TYPE_VECTOR3I:
+			_tag("v3i", [value.x, value.y, value.z])
+		TYPE_VECTOR4:
+			_tag("v4", [value.x, value.y, value.z, value.w])
+		TYPE_VECTOR4I:
+			_tag("v4i", [value.x, value.y, value.z, value.w])
+		TYPE_RECT2:
+			_tag("r2", [value.position.x, value.position.y, value.size.x, value.size.y])
+		TYPE_RECT2I:
+			_tag("r2i", [value.position.x, value.position.y, value.size.x, value.size.y])
+		TYPE_COLOR:
+			_tag("c", [value.r, value.g, value.b, value.a])
+		TYPE_QUATERNION:
+			_tag("q", [value.x, value.y, value.z, value.w])
+		TYPE_PLANE:
+			_tag("pl", [value.normal.x, value.normal.y, value.normal.z, value.d])
+		TYPE_AABB:
+			_tag("aabb", [value.position.x, value.position.y, value.position.z, value.size.x, value.size.y, value.size.z])
+		TYPE_TRANSFORM2D:
+			_tag("t2", [value.x.x, value.x.y, value.y.x, value.y.y, value.origin.x, value.origin.y])
+		TYPE_BASIS:
+			_tag("b3", [value.x.x, value.x.y, value.x.z, value.y.x, value.y.y, value.y.z, value.z.x, value.z.y, value.z.z])
+		TYPE_TRANSFORM3D:
+			var b: Basis = value.basis
+			_tag("t3", [b.x.x, b.x.y, b.x.z, b.y.x, b.y.y, b.y.z, b.z.x, b.z.y, b.z.z, value.origin.x, value.origin.y, value.origin.z])
+		TYPE_PACKED_BYTE_ARRAY:
+			_file.store_string("{\"pb\":%s}" % JSON.stringify(Marshalls.raw_to_base64(value)))
+		TYPE_PACKED_INT32_ARRAY:
+			_tag("pi32", Array(value))
+		TYPE_PACKED_INT64_ARRAY:
+			_tag("pi64", Array(value))
+		TYPE_PACKED_FLOAT32_ARRAY:
+			_tag("pf32", Array(value))
+		TYPE_PACKED_FLOAT64_ARRAY:
+			_tag("pf64", Array(value))
+		TYPE_PACKED_STRING_ARRAY:
+			_file.store_string("{\"ps\":%s}" % JSON.stringify(Array(value)))
+		TYPE_PACKED_VECTOR2_ARRAY:
+			var flat2: Array = []
+			for item: Vector2 in value:
+				flat2.append_array([item.x, item.y])
+			_tag("pv2", flat2)
+		TYPE_PACKED_VECTOR3_ARRAY:
+			var flat3: Array = []
+			for item: Vector3 in value:
+				flat3.append_array([item.x, item.y, item.z])
+			_tag("pv3", flat3)
+		TYPE_PACKED_COLOR_ARRAY:
+			var flat4: Array = []
+			for item: Color in value:
+				flat4.append_array([item.r, item.g, item.b, item.a])
+			_tag("pc", flat4)
+		TYPE_DICTIONARY:
+			_put_dictionary(value)
+		TYPE_ARRAY:
+			_put_array(value)
+		TYPE_OBJECT:
+			_put_object(value)
+		TYPE_CALLABLE:
+			_file.store_string("{\"callable\":%s}" % JSON.stringify(str(value)))
+		TYPE_SIGNAL:
+			_file.store_string("{\"signal\":%s}" % JSON.stringify(str(value)))
+		TYPE_RID:
+			_file.store_string("{\"rid\":%d}" % (value as RID).get_id())
+		_:
+			_file.store_string("{\"unknown\":%s}" % JSON.stringify(type_string(typeof(value))))
+
+func _put_dictionary(value: Dictionary) -> void:
+	var big: bool = value.size() >= BIG
+	if big:
+		var seen: int = _seen(value)
+		if seen >= 0:
+			_file.store_string("{\"ref\":%d}" % seen)
+			return
+		_big.append([value, _next])
+		_file.store_string("{\"id\":%d,\"d\":[" % _next)
+		_next += 1
+	else:
+		_file.store_string("{\"d\":[")
+	var first: bool = true
+	for key: Variant in value:
+		if not first:
+			_file.store_string(",")
+		first = false
+		_file.store_string("[")
+		_put(key)
+		_file.store_string(",")
+		_put(value[key])
+		_file.store_string("]")
+	_file.store_string("]}")
+
+func _put_array(value: Array) -> void:
+	var big: bool = value.size() >= BIG
+	if big:
+		var seen: int = _seen(value)
+		if seen >= 0:
+			_file.store_string("{\"ref\":%d}" % seen)
+			return
+		_big.append([value, _next])
+		_file.store_string("{\"id\":%d,\"a\":[" % _next)
+		_next += 1
+	else:
+		_file.store_string("[")
+	for index: int in range(value.size()):
+		if index > 0:
+			_file.store_string(",")
+		_put(value[index])
+	_file.store_string("]}" if big else "]")
+
+func _put_object(value: Object) -> void:
+	if value == null:
+		_file.store_string("null")
+		return
+	if not is_instance_valid(value):
+		_file.store_string("{\"freed\":true}")
+		return
+	var key: int = value.get_instance_id()
+	if _objects.has(key):
+		_file.store_string("{\"ref\":%d}" % int(_objects[key]))
+		return
+	var script: Script = value.get_script()
+	if script == null:
+		_file.store_string("{\"native\":%s}" % JSON.stringify(value.get_class()))
+		return
+	var id: int = _next
+	_next += 1
+	_objects[key] = id
+	var name: String = str(script.get_global_name())
+	if name.is_empty():
+		name = script.resource_path
+	_file.store_string("{\"id\":%d,\"o\":%s,\"p\":[" % [id, JSON.stringify(name)])
+	var first: bool = true
+	for property: Dictionary in value.get_property_list():
+		if int(property["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE == 0:
+			continue
+		if not first:
+			_file.store_string(",")
+		first = false
+		_file.store_string("[%s," % JSON.stringify(str(property["name"])))
+		_put(value.get(property["name"]))
+		_file.store_string("]")
+	_file.store_string("]}")
