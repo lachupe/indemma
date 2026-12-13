@@ -421,6 +421,10 @@ def way_door(layout, id, direction):
     return layout.doors.way_doors.get(id, {}).get(direction, {})
 
 
+def beside_stamp(layout):
+    return layout.version, layout.places.version, layout.surface_version, layout.elevation_version
+
+
 def beside(layout, id, side):
     frames = layout.frames
     rects = layout.rects

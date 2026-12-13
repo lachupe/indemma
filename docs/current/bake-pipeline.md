@@ -326,8 +326,7 @@ push); `--no-found` and `--no-push` leave steps out.
 3. Step 4 (`bake/inputs/bake_facts_step.py`): reshapes step `3l` and `3r` pieces into `settle_input` and `census_storyoff` store pieces in Python (no Godot).
 4. The edge step is Python (ADR 0295): `bake/edges/transform_edges.py` with `bake/edges/per_room.py`. It runs after the rooms layout step, reads the
    layout pieces and writes `edges.json.gz`; there is no Godot producer. The Godot steps after it read a door's look through
-   `src/shared/map/edge_doors.gd`. The layout step decides a door's look at layout time as a checked mirror of the edge step's rule
-   (`python3 tools/edges_parity.py looks`).
+   `src/shared/map/edge_doors.gd`.
 4. The edge table reads no land (FEAT.517; the user, 2026-12-05: "Lets try to break it and make the map reproducible"): the edge step
    (`bake/edges/transform_edges.py`) loads the map and the overlays only; each record that asks the land (LandAsk: a river's bank, a water room's
    side onto land, a shore onto the sea) is listed under every answer (`land_if`). Stage 1 reads that table; between the stages

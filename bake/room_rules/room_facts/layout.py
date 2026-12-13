@@ -106,6 +106,9 @@ class Layout:
         found = self.of(rid).get("beside")
         return list(found[side]) if found else []
 
+    def beside_stamp(self):
+        return None
+
     def around(self, rid):
         return self.of(rid).get("around") or [[] for _ in range(8)]
 

@@ -547,6 +547,9 @@ class LiveLayout(room_layout.Layout):
     def has_elevation(self, value):
         pass
 
+    def beside_stamp(self):
+        return ml.beside_stamp(self.emit.layout)
+
     def fresh(self):
         now = stamp(self.emit.layout)
         if now != self.at:

@@ -91,6 +91,7 @@ class MapBuildings:
     def __init__(self, w, layout):
         self.w, self.layout = w, layout
         self.keys, self.buildings, self.rock = {}, {}, {}
+        w.sky.forget()
 
     def encloses(self, rid):
         return self.w.encloses(rid)

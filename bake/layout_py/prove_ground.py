@@ -1,4 +1,4 @@
-"""Proof of the ground reads: at B6's state, ask the port every question the Godot run answered in the ground dump (tools/layout_dump.gd
+"""Proof of the ground reads: at B6's state, ask the port every question the Godot run answered in the ground dump (FEAT.599, made by the Godot layout before 3l left it
 --ground: SpaceElevation.ground_at for every standing space, TerrainFacts.relief_of with and without hills, MapElevation.controls and
 across on four sides for every room) and count the answers that differ, exactly (float32 bits, dictionary order).
 

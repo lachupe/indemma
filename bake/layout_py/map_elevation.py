@@ -23,7 +23,6 @@ FACE_CLEAR = 0.3
 SIZE = rm.SIZE
 SHELLS_META = "cave_shells"
 CAVE_SHELL = "cave_shell.bin"
-UNBAKED_ENV = "INDEMMA_UNBAKED"
 EDGE_INDEX = (3, 7, 5, 1)
 CORNERS = ((3, 7, 6, 0, 1), (5, 7, 8, 2, 1), (5, 1, 2, 2, 3), (3, 1, 0, 0, 3))
 
@@ -83,7 +82,7 @@ def shell_store(catalogue):
     store = catalogue.meta.get(SHELLS_META)
     if store is not None:
         return store
-    folder = catalogue.bake_folder or os.environ.get(UNBAKED_ENV, "")
+    folder = catalogue.bake_folder
     if folder and os.path.exists(os.path.join(folder, CAVE_SHELL)):
         raise map_layout.Unported("TileStore.read of %s: the cave shells are made after the layout (6e)" % CAVE_SHELL)
     store = GodotObject("TileStore", {"owned": {}, "path": ""})

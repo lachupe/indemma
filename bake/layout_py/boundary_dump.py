@@ -80,7 +80,7 @@ def write(path, boundary):
 def main(argv=None):
     import argparse
     from bake.layout_py import exact_compare
-    parser = argparse.ArgumentParser(description="Load a layout boundary dump (tools/layout_dump.gd), write it back and compare the two.")
+    parser = argparse.ArgumentParser(description="Load a layout boundary dump (FEAT.599, made by the Godot layout before 3l left it), write it back and compare the two.")
     parser.add_argument("dump")
     parser.add_argument("--again", default=None, help="where the dump is written back; compared with the original after reading it again")
     a = parser.parse_args(argv)

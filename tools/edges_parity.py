@@ -5,7 +5,6 @@ import argparse
 import json
 import os
 import re
-import subprocess
 import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -39,21 +38,12 @@ def layout_path(name):
     return os.path.join(folder_of(name), "rooms_layout.emit.json")
 
 
-def looks_path(name):
-    return os.path.join(folder_of(name), "looks.json")
-
-
-def make_layout(map_folder, name):
+def make_layout(map_folder, name, people):
+    from bake.props import pieces
+    made = transform_layout_rooms.produce(os.path.abspath(map_folder), people, pieces.load(), ROOT)
     out = layout_path(name)
-    for old in (out, looks_path(name)):
-        if os.path.exists(old):
-            os.remove(old)
-    log = os.path.join(folder_of(name), "layout.log")
-    with open(log, "wb") as handle:
-        status = subprocess.call(transform_layout_rooms.producer(os.path.abspath(map_folder), out, looks_path(name)), cwd=ROOT, stdout=handle,
-                                 stderr=subprocess.STDOUT)
-    if status != 0 or not os.path.isfile(out):
-        raise SystemExit("edges_parity: the layout producer exited %d (%s)" % (status, log))
+    with open(out, "w", encoding="utf-8") as handle:
+        json.dump(made, handle)
     return out
 
 
@@ -115,36 +105,6 @@ def compare_said(ours, theirs):
         samples = ["%s against %s" % (a[:90], b[:90]) for a, b in pairs if a != b][:SAMPLES]
         found["said." + part] = {"state": "DIFFERENT", "samples": samples + list(ours.get("lines", ()))[:SAMPLES]}
     return found
-
-
-def read_table(path):
-    with open(path, "rb") as handle:
-        return json.loads(edge_pieces.ungz(handle.read()))
-
-
-def read_looks(name):
-    path = looks_path(name)
-    if not os.path.isfile(path):
-        raise SystemExit("edges_parity: no layout-time looks for %s: run `layout` first" % name)
-    with open(path, encoding="utf-8") as handle:
-        return json.load(handle)["looks"]
-
-
-def looks_census(looks, table):
-    doors = table.get("doors", {})
-    differ = []
-    for face in sorted(looks):
-        want = str(doors.get(face, {}).get("look", ""))
-        for said in looks[face]:
-            if said != want:
-                differ.append((face, said, want))
-    return {"faces": len(looks), "answers": sum(len(said) for said in looks.values()), "differ": differ}
-
-
-def say_looks(found):
-    print("door looks at layout time: %d faces, %d answers, %d differ from the edge table" % (found["faces"], found["answers"], len(found["differ"])))
-    for face, said, want in found["differ"][:SAMPLES * 4]:
-        print("    %s: layout %r, table %r" % (face, said, want))
 
 
 def rooms_near(seed, centre, steps):
@@ -258,13 +218,12 @@ def say(report):
 
 def main(argv=None):
     parser = argparse.ArgumentParser()
-    parser.add_argument("what", choices=("layout", "compare", "cut", "looks"))
+    parser.add_argument("what", choices=("layout", "compare", "cut"))
     parser.add_argument("map")
     parser.add_argument("--name", default=None)
     parser.add_argument("--whole", action="store_true")
     parser.add_argument("--room", type=int, default=None)
     parser.add_argument("--steps", type=int, default=8)
-    parser.add_argument("--table", default=None)
     parser.add_argument("--people", default=None)
     a = parser.parse_args(argv)
     name = a.name or os.path.basename(os.path.normpath(a.map))
@@ -273,18 +232,11 @@ def main(argv=None):
             raise SystemExit("edges_parity: cut needs --room=ID and --name=NAME")
         print("%s (%d rooms)" % cut(a.map, a.room, a.steps, name))
         return 0
-    if a.what in ("looks", "compare") and not a.people and not (a.what == "looks" and a.table):
+    if not a.people:
         parser.error("--people is required: the people file of the run (2p/out/people.json)")
     if a.what == "layout":
-        print(make_layout(a.map, name))
+        print(make_layout(a.map, name, a.people))
         return 0
-    if a.what == "looks":
-        table = read_table(a.table) if a.table else said_by_python(a.map, read_layout(name), a.people)[0]
-        if table is None:
-            raise SystemExit("edges_parity: the edge step stopped on %s: no table to hold the looks to" % name)
-        found = looks_census(read_looks(name), table)
-        say_looks(found)
-        return 1 if found["differ"] else 0
     table, said = said_by_python(a.map, read_layout(name), a.people)
     report = compare(table, read_reference(name)) if table is not None else {}
     report.update(compare_said(said, read_said(name)))

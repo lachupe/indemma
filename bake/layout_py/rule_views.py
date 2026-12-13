@@ -30,6 +30,9 @@ class LayoutBeside:
     def beside(self, rid, side):
         return map_layout.beside(self.layout, rid, side)
 
+    def beside_stamp(self):
+        return map_layout.beside_stamp(self.layout)
+
 
 class Reads:
     def __init__(self, catalogue, overlay, layout):

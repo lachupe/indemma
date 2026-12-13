@@ -1,6 +1,6 @@
 """Layers 1-3 of the layout (LayoutPipeline.load up to the B3 boundary, bake/layout/layout_pipeline.gd): the map parsed, the shipped
 overlay layers merged with the props layer and found.json bound, the space rules of found.json's stored branch, the stored moves and
-placements and the decks. The state equals the B3 boundary dump (tools/layout_dump.gd) field by field; `compare` proves it."""
+placements and the decks. The state equals the B3 boundary dump (FEAT.599, made by the Godot layout before 3l left it) field by field; `compare` proves it."""
 from __future__ import annotations
 
 from bake.layout_py import layout_found, map_catalogue, map_layout, overlay_load, rule_settings, space_rules_load

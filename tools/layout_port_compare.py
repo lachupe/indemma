@@ -1,5 +1,5 @@
 """The layout port's proof (FEAT.599): lay out the map in Python up to a boundary and compare the state with that boundary's dump
-(tools/layout_dump.gd) field by field, exactly. Prints the report and the port's time; exit 0 where nothing differs."""
+(FEAT.599, made by the Godot layout before 3l left it) field by field, exactly. Prints the report and the port's time; exit 0 where nothing differs."""
 from __future__ import annotations
 
 import argparse

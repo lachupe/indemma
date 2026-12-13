@@ -200,7 +200,7 @@ def main(argv=None):
     from bake.layout_py import boundary_dump, exact_compare
     parser = argparse.ArgumentParser(description="Layer 4 of the layout (FEAT.599) from its boundary dump, compared with the next one: "
                                                  "4a settles the spaces (B3 -> B4a), 4b lays them out and places them (B4a -> B4).")
-    parser.add_argument("dumps", help="the folder of the layout boundary dumps (tools/layout_dump.gd)")
+    parser.add_argument("dumps", help="the folder of the layout boundary dumps (FEAT.599, made by the Godot layout before 3l left it)")
     parser.add_argument("--layer", choices=("4a", "4b"), default="4a")
     parser.add_argument("--limit", type=int, default=40)
     a = parser.parse_args(argv)
