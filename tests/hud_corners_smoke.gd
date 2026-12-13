@@ -35,7 +35,9 @@ func words_of(hud: Hud, console: ConsolePanel, name: StringName) -> Rect2:
 		&"top_left": return hud.frame.get_global_rect().merge(hud.info.words_rect())
 		&"log": return HudCorners.log_lines(console)
 		&"command": return console.input_row.get_global_rect()
-		&"clock": return hud.game_clock.get_global_rect().merge(hud.menu.get_global_rect())
+		&"clock":
+			var rect: Rect2 = hud.game_clock.get_global_rect().merge(hud.menu.get_global_rect())
+			return rect.merge(hud.sound_strip.get_global_rect()) if hud.sound_strip.is_visible_in_tree() else rect
 	var words := Rect2()
 	for block: Control in [hud.stats, hud.mode_row, hud.system]:
 		if block.visible:
@@ -200,10 +202,19 @@ func run() -> void:
 					var reads: float = contrast(dim, over_sand(UiTheme.colour(which, &"surface_corner"), alpha))
 					check(reads >= 4.5, "%s %s: the dim words \"%s\" reach 4.5:1 on their ground: %.2f" % [said, which, label.text, reads])
 	await word_width(hud)
-	hud.stats.bind(parts[0], parts[1], parts[2], func(_command: String) -> void: pass, SessionGate.playing_when(func() -> bool: return true))
-	hud.variables.bind(null, null, SessionGate.playing_when(func() -> bool: return true))
+	var group := GroupState.new()
+	hud.add_child(group)
+	var play_gate := SessionGate.playing_when(func() -> bool: return true)
+	hud.stats.bind(parts[0], parts[1], parts[2], func(_command: String) -> void: pass, play_gate)
+	hud.effects.flags.bind(parts[1], parts[0], group, play_gate)
+	hud.effects.bind((parts[0] as CharSheet).affects, hud.spell_buttons, func(_command: String) -> bool: return true, play_gate)
+	group.receive(Protocol.GROUP_SET, [{"id": 1, "name": "Tester", "type": "you", "poison": true}])
+	hud.effects.refresh()
+	hud.variables.bind(null, null, play_gate)
 	hud.variables.refresh()
+	hud.bind_sound(SoundSettings.new())
 	hud.layout(Vector2(1280, 800))
+	await process_frame
 	hud.grounds.refresh()
 	var lower_ground: Dictionary = {}
 	for entry: Dictionary in hud.grounds.shown:
@@ -212,6 +223,26 @@ func run() -> void:
 	check(hud.variables.is_visible_in_tree() and not lower_ground.is_empty()
 		and hud.variables.get_global_rect().end.y <= (lower_ground["block"] as Rect2).position.y + 0.5,
 		"target and door pills stand above the dark lower-right corner block")
+	var poison_cell: Button = hud.effects.trouble_cells.get("poison")
+	var poison_box: StyleBoxFlat = poison_cell.get_theme_stylebox(&"normal") as StyleBoxFlat if poison_cell != null else null
+	check(poison_cell != null and poison_cell.visible and poison_box != null and poison_box.bg_color.a >= 0.7
+		and contrast(poison_cell.get_theme_color(&"font_color"), over_sand(poison_box.bg_color, poison_box.bg_color.a)) >= 4.5,
+		"trouble pill has dark backing and passes contrast over sand")
+	for map_case: Array in [[false, false, "minimap disabled"], [true, true, "large map"]]:
+		hud.minimap.visible = bool(map_case[0])
+		hud.map_large = bool(map_case[1])
+		hud.layout(Vector2(1280, 800))
+		await process_frame
+		hud.grounds.refresh()
+		var clock_ground: Dictionary = {}
+		for entry: Dictionary in hud.grounds.shown:
+			if entry["name"] == &"clock":
+				clock_ground = entry
+		var sound_rect: Rect2 = hud.sound_strip.get_global_rect()
+		check(not clock_ground.is_empty() and hud.sound_strip.is_visible_in_tree()
+			and (clock_ground["block"] as Rect2).encloses(sound_rect)
+			and hud.grounds.alpha_at(sound_rect.get_center()) > 0.0,
+			"%s: clock corner ground covers sound strip: %s in %s" % [map_case[2], sound_rect, clock_ground.get("block", Rect2())])
 	for line: String in figures:
 		print("  ", line)
 	if not exempt.is_empty():

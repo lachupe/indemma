@@ -63,6 +63,7 @@ var always_times: bool = false
 var gutter := TimeGutter.new()
 var split_share: float = SPLIT_SHARE
 var echo_in_log: bool = false
+var show_boards: bool = true
 var clock: Callable = func() -> float: return Time.get_unix_time_from_system()
 var _pending_time: float = 0.0
 const PLACEHOLDER: String = "Enter to type command"
@@ -554,20 +555,21 @@ func write_notice(text: String, color: String = "") -> void:
 	notice_written.emit()
 
 func write_viewed(title: String, text: String) -> void:
-	_ended_at_ga = false
-	if not _pending.is_empty():
-		commit_line()
-	var time: float = now()
-	_main.add("── %s ──" % AnsiText.escape(title), time, "viewed")
-	var colours := AnsiText.new()
-	var body: String = text.replace("\r", "")
-	while body.ends_with("\n"):
-		body = body.left(-1)
-	for line: String in body.split("\n", true):
-		_main.add(colours.to_bbcode(line), time, "viewed")
-	_main.trim(scrollback_lines)
-	if channel == "main":
-		queue_render()
+	if show_boards:
+		_ended_at_ga = false
+		if not _pending.is_empty():
+			commit_line()
+		var time: float = now()
+		_main.add("── %s ──" % AnsiText.escape(title), time, "viewed")
+		var colours := AnsiText.new()
+		var body: String = text.replace("\r", "")
+		while body.ends_with("\n"):
+			body = body.left(-1)
+		for line: String in body.split("\n", true):
+			_main.add(colours.to_bbcode(line), time, "viewed")
+		_main.trim(scrollback_lines)
+		if channel == "main":
+			queue_render()
 	var note: String = "· viewed: %s (whole in the Transcript)" % title
 	write_log_note(note, "", {"plain": note, "text": note, "local": true, "route": "log", "source": "viewer", "tags": ["client"]})
 

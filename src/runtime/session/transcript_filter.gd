@@ -59,6 +59,7 @@ var level_command: String = ""
 
 ## The setting: descriptions are shown in the transcript. False as shipped.
 var shown: bool = false
+var show_boards: bool = true
 ## MMapper.Session.State's `hidden`: the version of the filter, 0 where MMapper has none.
 var hidden: int = 0
 ## Attached to MMapper; and the filter has been asked for on this connection.
@@ -85,6 +86,12 @@ func set_descriptions_shown(on: bool) -> void:
 	shown = on
 	if attached and hidden >= 1:
 		send_filter()
+	changed.emit()
+
+func set_boards_shown(on: bool) -> void:
+	if show_boards == on:
+		return
+	show_boards = on
 	changed.emit()
 
 func send_filter() -> void:

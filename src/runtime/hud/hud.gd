@@ -94,7 +94,6 @@ var frame_effects := CharacterEffects.new()
 var stats := StatsBar.new()
 var messages := FloatingMessages.new()
 var _layout_once := LayoutOnce.new(layout, "hud")
-var _sheet_once := LayoutOnce.new(place_sheet, "sheet")
 var console: ConsolePanel
 var session_open: Callable
 var panels_shown: bool = true
@@ -112,6 +111,12 @@ var top_status_back := PanelContainer.new()
 var top_status := HBoxContainer.new()
 var variables := VariablesLine.new()
 var mode_row: ModeBadges
+var comms_drawer: Control = null
+var skill_intel: Control = null
+var track_pill: Control = null
+var unread_banner: Control = null
+var intel_offset: Vector2 = Vector2.ZERO
+var intel_custom_pos: bool = false
 
 func line_sent(text: String) -> void:
 	var change: Array[String] = CharModes.change_of(text)
@@ -144,7 +149,6 @@ var left_side: Array[Control] = []
 var screen := Vector2.ZERO
 var popup_layer: CanvasLayer
 var windows := WindowPlace.new(self)
-var sheet: SheetHost = null
 
 func _init() -> void:
 	HeldNodes.own(self)
@@ -469,7 +473,7 @@ func settings() -> Dictionary:
 	return {"dock": dock_share, "room_width": room_width_share, "log_width": log_width_share,
 		"room_height": room_height_share, "palette": palette.to_settings(), "ui_scale": String(UiScale.setting_of(get_tree().root)),
 		"room_description": info.description_shown(), "quick_strip": quick_actions_shown(), "hud_panels": panels_shown,
-		"view": kept_view}
+		"view": kept_view, "intel_offset": [intel_offset.x, intel_offset.y], "intel_custom_pos": intel_custom_pos}
 
 func restore_settings(kept: Dictionary) -> void:
 	dock_share = clampf(TypedRead.num(kept, "dock", DOCK_HEIGHT), 0.05, 0.95)
@@ -484,6 +488,14 @@ func restore_settings(kept: Dictionary) -> void:
 	info.set_description_shown(TypedRead.flag(kept, "room_description", false))
 	set_quick_actions_shown(TypedRead.flag(kept, "quick_strip", false))
 	set_panels_shown(TypedRead.flag(kept, "hud_panels", true))
+	var raw_offset: Variant = kept.get("intel_offset", [0.0, 0.0])
+	if raw_offset is Array and (raw_offset as Array).size() >= 2:
+		intel_offset = Vector2(float((raw_offset as Array)[0]), float((raw_offset as Array)[1]))
+	else:
+		intel_offset = Vector2.ZERO
+	intel_custom_pos = TypedRead.flag(kept, "intel_custom_pos", false)
+	if skill_intel != null and skill_intel.has_method("apply_saved_offset"):
+		skill_intel.call("apply_saved_offset", intel_offset, intel_custom_pos)
 	var view: String = TypedRead.text(kept, "view", "world")
 	set_view_mode(view if view in VIEWS else "world")
 
@@ -893,11 +905,59 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 		map_corner.position.y + minf(map_corner.size.y, default_map_side))
 	var free_bottom: float = action_rest_top()
 	free_rect = Rect2(left_edge, top_band, size.x - margin - left_edge, maxf(free_bottom - margin - top_band, 40.0))
+	place_text_overlays(log_right, corner_width, corner_left, bars_top, awareness_right)
 	grounds.refresh()
-	place_sheet()
 	place_door_actions()
 	windows.place_all()
 	laid_out.emit()
+
+func place_text_overlays(log_right: float, corner_width: float, corner_left: float, bars_top: float, awareness_right: float) -> void:
+	var screen_rect := Rect2(Vector2.ZERO, screen)
+	var top_bar_end: float = top_status.get_rect().end.y + EDGE_PAD
+	var pill_bottom: float = strip.position.y - MARGIN if strip.visible else bars_top - MARGIN
+	if is_instance_valid(comms_drawer) and comms_drawer.visible:
+		var drawer_w: float = clampf(corner_width, 320.0, 420.0)
+		var right_edge: float = screen.x - EDGE_PAD
+		var bottom_edge: float = status_corner.rest_top() - MARGIN
+		var top_floor: float = maxf(map_corner.end.y + MARGIN, top_bar_end)
+		var drawer_h: float = clampf(bottom_edge - top_floor, 180.0, 440.0)
+		WindowPlace.apply_class(comms_drawer, Vector2(drawer_w, drawer_h))
+		var fitted_comms: Vector2 = WindowPlace.fit_content(comms_drawer, drawer_h)
+		drawer_w = minf(drawer_w, maxf(fitted_comms.x, 320.0))
+		drawer_h = minf(drawer_h, maxf(fitted_comms.y, 180.0))
+		comms_drawer.position = Vector2(roundf(right_edge - drawer_w), roundf(bottom_edge - drawer_h))
+		comms_drawer.size = Vector2(roundf(drawer_w), roundf(drawer_h))
+	if is_instance_valid(track_pill) and track_pill.visible:
+		var pill_min: Vector2 = track_pill.get_combined_minimum_size()
+		var pill_w: float = minf(pill_min.x, 480.0)
+		var pill_h: float = pill_min.y
+		var pill_x: float = clampf(screen.x * 0.5 - pill_w * 0.5, log_right + MARGIN, maxf(log_right + MARGIN, corner_left - MARGIN - pill_w))
+		track_pill.position = Vector2(roundf(pill_x), roundf(pill_bottom - pill_h))
+		track_pill.size = Vector2(roundf(pill_w), roundf(pill_h))
+		pill_bottom = track_pill.position.y - MARGIN
+	if is_instance_valid(skill_intel) and skill_intel.visible:
+		var avail_w: float = maxf(corner_left - log_right - MARGIN * 2.0, 360.0)
+		WindowPlace.apply_class(skill_intel, Vector2(minf(avail_w, 580.0), 300.0))
+		WindowPlace.fit_content(skill_intel, 260.0)
+		var wanted: Vector2 = skill_intel.call("preferred_hud_size", avail_w) if skill_intel.has_method("preferred_hud_size") else Vector2(minf(avail_w, 540.0), 250.0)
+		var def_x: float = clampf(screen.x * 0.5 - wanted.x * 0.5, log_right + MARGIN, maxf(log_right + MARGIN, corner_left - MARGIN - wanted.x))
+		var def_y: float = maxf(top_bar_end, pill_bottom - wanted.y)
+		var def_rect := Rect2(Vector2(roundf(def_x), roundf(def_y)), wanted.round())
+		if skill_intel.has_method("place_at_default"):
+			skill_intel.call("place_at_default", def_rect, screen_rect)
+		else:
+			skill_intel.position = def_rect.position
+			skill_intel.size = def_rect.size
+	if is_instance_valid(unread_banner) and unread_banner.visible:
+		var right_cap: float = map_corner.position.x - MARGIN if minimap.visible and not map_large else screen.x - EDGE_PAD
+		var max_w: float = maxf(right_cap - awareness_right - MARGIN, 240.0)
+		if unread_banner.has_method("fit_width"):
+			unread_banner.call("fit_width", max_w)
+		var ban_min: Vector2 = unread_banner.get_combined_minimum_size()
+		var ban_w: float = minf(ban_min.x, max_w)
+		var ban_x: float = clampf(screen.x * 0.5 - ban_w * 0.5, awareness_right + MARGIN, maxf(awareness_right + MARGIN, right_cap - ban_w))
+		unread_banner.position = Vector2(roundf(ban_x), roundf(top_bar_end))
+		unread_banner.size = Vector2(roundf(ban_w), roundf(ban_min.y))
 
 func place_transcript(screen_rect: Rect2, left: float, right: float, top: float, bottom: float) -> void:
 	transcript_ground.position = screen_rect.position
@@ -916,7 +976,7 @@ static func sheet_region(size: Vector2, left_edge: float, top: float) -> Rect2:
 func action_rest_top() -> float:
 	var rows: float = 2.0 if cell_row.vertical else 1.0
 	if extra_buttons.visible:
-		rows += 1.0
+		rows += float(extra_buttons.row_count())
 	var resting: float = rows * skill_buttons.cell_side + (rows - 1.0) * skill_buttons.cell_gap + SELECTED_LINE
 	return screen.y - BOTTOM_INSET - resting
 
@@ -958,10 +1018,6 @@ func above_floor(placed: Rect2) -> Rect2:
 		return placed
 	return Rect2(Vector2(placed.position.x, maxf(floor_y - placed.size.y, 0.0)), placed.size)
 
-func place_sheet() -> void:
-	if sheet != null:
-		windows.fill(sheet)
-
 func dialog_region(wanted: Vector2 = Vector2.ZERO, over_roster: bool = false) -> Rect2:
 	return window_area(wanted, over_roster)
 
@@ -998,20 +1054,6 @@ func place_door_actions() -> void:
 	var above: float = minf(area.end.y, anchor.position.y - EDGE_PAD)
 	doors.size = Vector2(width, minf(wanted.y, maxf(above - area.position.y, 0.0)))
 	doors.position = Vector2(maxf(area.position.x, right - doors.size.x), maxf(area.position.y, above - doors.size.y))
-
-func add_sheet_page(title: String, panel: Control, open: Callable, order: int = 100) -> void:
-	if sheet == null:
-		ensure_popup_layer()
-		sheet = SheetHost.new()
-		popup_layer.add_child(sheet)
-		sheet.visibility_changed.connect(func() -> void:
-			if sheet.visible:
-				DialogStack.front(sheet)
-				place_sheet())
-		sheet.minimum_size_changed.connect(func() -> void:
-			if sheet.visible:
-				_sheet_once.request())
-	sheet.add_page(title, panel, open, order)
 
 func place_bars(width: float, middle: float) -> float:
 	var left_size: Vector2 = left_row.get_combined_minimum_size()
@@ -1066,26 +1108,39 @@ func fit_fight_row(room: float, line_room: float = INF) -> float:
 		if row.visible:
 			visible_rows.append(row)
 			total_cells += row.places
+	var chosen_side: float = ActionButtons.CELL_SIZE
+	var chosen_gap: float = ActionButtons.CELL_GAP
 	if total_cells > 0:
 		var full_need: float = float(total_cells) * ActionButtons.CELL_SIZE + float(maxi(total_cells - 1, 0)) * ActionButtons.CELL_GAP
-		var target_side: float = ActionButtons.CELL_SIZE
-		var target_gap: float = ActionButtons.CELL_GAP
 		if room >= full_need:
 			cell_row.vertical = false
 		else:
-			target_gap = ActionButtons.MIN_CELL_GAP
-			var single_fit: float = floorf((room - float(maxi(total_cells - 1, 0)) * target_gap) / float(total_cells))
+			chosen_gap = ActionButtons.MIN_CELL_GAP
+			var single_fit: float = floorf((room - float(maxi(total_cells - 1, 0)) * chosen_gap) / float(total_cells))
 			if single_fit >= ActionButtons.MIN_CELL_SIZE:
 				cell_row.vertical = false
-				target_side = clampf(single_fit, ActionButtons.MIN_CELL_SIZE, ActionButtons.CELL_SIZE)
+				chosen_side = clampf(single_fit, ActionButtons.MIN_CELL_SIZE, ActionButtons.CELL_SIZE)
 			else:
 				cell_row.vertical = true
 				var half_cells: int = maxi(skill_buttons.places if skill_buttons.visible else 0, spell_buttons.places if spell_buttons.visible else 0)
-				var half_fit: float = floorf((room - float(maxi(half_cells - 1, 0)) * target_gap) / float(maxi(half_cells, 1)))
-				target_side = clampf(half_fit, ActionButtons.MIN_CELL_SIZE, ActionButtons.CELL_SIZE)
-		cell_row.add_theme_constant_override("separation", int(target_gap))
+				var half_fit: float = floorf((room - float(maxi(half_cells - 1, 0)) * chosen_gap) / float(maxi(half_cells, 1)))
+				chosen_side = clampf(half_fit, ActionButtons.MIN_CELL_SIZE, ActionButtons.CELL_SIZE)
+		cell_row.add_theme_constant_override("separation", int(chosen_gap))
 		for row: ActionButtons in [skill_buttons, spell_buttons, extra_buttons]:
-			row.set_cell_size(target_side, target_gap)
+			row.set_cell_size(chosen_side, chosen_gap)
+	skill_buttons.set_wrap_columns(0)
+	spell_buttons.set_wrap_columns(0)
+	if extra_buttons.visible:
+		var extra_count: int = extra_buttons.cell_children().size()
+		var extra_need: float = float(extra_count) * chosen_side + float(maxi(extra_count - 1, 0)) * chosen_gap
+		if extra_count > 0 and extra_need > room:
+			var fit_cols: int = maxi(1, int(floorf((room + chosen_gap) / maxf(chosen_side + chosen_gap, 1.0))))
+			var wrap_rows: int = ceili(float(extra_count) / float(fit_cols))
+			extra_buttons.set_wrap_columns(ceili(float(extra_count) / float(wrap_rows)))
+		else:
+			extra_buttons.set_wrap_columns(0)
+	else:
+		extra_buttons.set_wrap_columns(0)
 	var cells: float = cell_row.get_combined_minimum_size().x if cell_row.visible else 0.0
 	if extra_buttons.visible:
 		cells = maxf(cells, extra_buttons.get_combined_minimum_size().x)

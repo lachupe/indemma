@@ -566,6 +566,18 @@ func run() -> void:
 
 	# -- The action model is asked before `stat` goes --
 	await asked()
+	hud.variables.target_value.text = "Tgt: " + "very long orc chieftain name ".repeat(3)
+	hud.variables.door_value.text = "Door: " + VariablesLine.NONE
+	hud.variables.visible = true
+	hud.variables.target_value.visible = true
+	hud.variables.door_value.visible = true
+	var var_w: float = hud.variables.wanted_width(280.0)
+	hud.variables.size = Vector2(var_w, HudStyle.HIT)
+	await settle(2)
+	check(hud.variables.door_value.size.x >= 55.0 and hud.variables.target_value.size.x > hud.variables.door_value.size.x,
+		"long target leaves door placeholder readable: tgt=%.1f door=%.1f" % [
+			hud.variables.target_value.size.x, hud.variables.door_value.size.x])
+	hud.variables.refresh()
 
 	# -- Out of the game again --
 	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "rented", "echo": true}]])

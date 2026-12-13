@@ -26,6 +26,7 @@ static func add_features(explorer: MapExplorer) -> void:
 	char_items.equipment_changed.connect(func(items: Array) -> void: RoomOccupantsBodies.set_player_equipment(explorer.occupants, items, [explorer.ghost], explorer.readers.classifier()))
 	explorer.add_feature(preload("res://src/runtime/hud/character_sheet.gd").new())
 	explorer.add_feature(preload("res://src/runtime/hud/skills_list.gd").new())
+	explorer.add_feature(preload("res://src/runtime/hud/text_dialogs.gd").new())
 	var trade_windows: TradeWindows = preload("res://src/runtime/hud/trade_windows.gd").new()
 	trade_windows.use_state(explorer.readers.trade)
 	explorer.trade_windows = trade_windows
@@ -79,8 +80,11 @@ static func register_settings(explorer: MapExplorer) -> void:
 	store.section(&"hud", Settings.USER, func() -> Dictionary: return explorer.hud.settings(),
 		func(kept: Dictionary) -> void: explorer.hud.restore_settings(kept), PackedStringArray(["quick_actions"]))
 	store.section(&"transcript", Settings.USER,
-		func() -> Dictionary: return {"transcript_descriptions": explorer.session_controller.transcript.shown},
-		func(kept: Dictionary) -> void: explorer.session_controller.transcript.set_descriptions_shown(TypedRead.flag(kept, "transcript_descriptions", false)))
+		func() -> Dictionary: return {"transcript_descriptions": explorer.session_controller.transcript.shown,
+			"transcript_boards": explorer.session_controller.transcript.show_boards},
+		func(kept: Dictionary) -> void:
+			explorer.session_controller.transcript.set_descriptions_shown(TypedRead.flag(kept, "transcript_descriptions", false))
+			explorer.session_controller.transcript.set_boards_shown(TypedRead.flag(kept, "transcript_boards", true)))
 	store.section(&"log", Settings.USER, func() -> Dictionary: return explorer.console.settings(),
 		func(kept: Dictionary) -> void: explorer.console.restore_settings(kept))
 	store.section(&"sky", Settings.USER, func() -> Dictionary: return explorer.lighting.settings(),
