@@ -5,7 +5,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from bake.room_rules.room_facts import wear  # noqa: E402
+from bake.room_rules.room_facts import look, wear  # noqa: E402
 from bake.room_rules.room_facts.layout import WORLD  # noqa: E402
 
 
@@ -94,7 +94,7 @@ class OneBuildingOneWear(unittest.TestCase):
     def test_a_building_with_no_reading_keeps_the_default(self):
         w = World({"1": {}, "2": {}}, houses=[("1", "2")])
         got = worn(w)
-        self.assertEqual({kit for kit, _, _ in got.values()}, {wear.DEFAULT_KIT})
+        self.assertEqual({kit for kit, _, _ in got.values()}, {look.INDOOR_KIT})
 
     def test_the_tint_comes_from_one_room(self):
         w = World({"1": stone("dark"), "2": stone("dark"), "3": stone("pale")}, houses=[("1", "2", "3")])

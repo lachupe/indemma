@@ -183,6 +183,17 @@ class Step(unittest.TestCase):
         os.remove(os.path.join(self.land, "side_banks.json"))
         self.assertEqual(self.run_step()["answered"], 1)
 
+    def test_a_wrong_map_land_is_refused_without_face_questions(self):
+        from bake.layout_py import world_surface
+        self.put(asked_table())
+        path = os.path.join(self.land, "world.json")
+        meta = json.load(open(path))
+        meta["anchors"] = [{"room": "999", "name": "Other Map", "x": 99, "y": 99}]
+        json.dump(meta, open(path, "w"))
+        with self.assertRaises(world_surface.NoLand):
+            self.run_step()
+        self.assertFalse(os.path.exists(self.out))
+
     def test_answers_are_read_from_the_land_and_only_moved_ones_change(self):
         self.put(asked_table())
         first = self.run_step()

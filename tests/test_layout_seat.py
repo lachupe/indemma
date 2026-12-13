@@ -189,10 +189,10 @@ class RoomWays(unittest.TestCase):
         self.assertEqual(ways.room_ways("2", ("down",)), {})
         self.assertEqual(ways.room_ways("2", ("up",))["up"]["at"], [3.0, 4.0])
 
-    def test_way_records_of_another_map_leave_the_ways_to_the_rules(self):
+    def test_way_records_of_another_map_are_refused(self):
         ends = {"1": {"down": record("Cellar", [1.0, 2.0])}, "2": {"up": record("Attic", [3.0, 4.0])}}
-        ways = RuleWays(self.w, None, None, [], None, {}, ends)
-        self.assertEqual(ways.room_ways("1", ("down",)), RULES["1"])
+        with self.assertRaises(placed_ways.WrongRecords):
+            RuleWays(self.w, None, None, [], None, {}, ends)
 
 
 class Commit(unittest.TestCase):

@@ -15,7 +15,7 @@ from bake.room_rules.room_facts import presentation, reads
 from bake.shared import exit_rule, grid, ground_reach, way_shape as ws
 from bake.shared.way_shape import F, fposmod, snapped
 from bake.ways import (inside_stand as stand, kinds, plate_fit, room_clear, room_finish, room_slots as rs, shell_ways,
-                       spiral_ways, wall_depths, way_columns as columns, way_encode, way_lean, well_ways)
+                       spiral_ways, wall_depths, way_columns as columns, way_encode, way_lean, way_records, well_ways)
 
 SIDES = presentation.SIDES
 OFFSETS = columns.OFFSETS
@@ -62,12 +62,17 @@ def ours(ends, catalogue):
     return bool(held) and same * 2 > len(held)
 
 
+WrongRecords = way_records.WrongRecords
+
+
 class Ways:
     def __init__(self, w, land, laid, shell, ground, front=None, ends=None):
         self.w, self.land, self.laid, self.ground = w, land, laid, ground
         self.shell = reads.Keyed(SHELL, {rid: True for rid in shell})
         self.front = front or {}
-        self.ends = ends if ends is not None and ours(ends, w.catalogue) else None
+        if ends is not None and not ours(ends, w.catalogue):
+            raise WrongRecords("way records do not fit this map")
+        self.ends = ends
         self._own, self._pairs, self._depths = {}, {}, {}
 
     def rooms(self):

@@ -262,13 +262,13 @@ class WorldSurface:
         return gv.Bound(self, "height_at", "RefCounted(world_surface.gd)::height_at")
 
     @classmethod
-    def of_folder(cls, folder):
+    def of_folder(cls, folder, require_heights=False):
         made = cls()
-        if not made.load_file(os.path.join(folder, WORLD)):
+        if not made.load_file(os.path.join(folder, WORLD), require_heights=require_heights):
             raise NoLand(made.error)
         return made
 
-    def load_file(self, path):
+    def load_file(self, path, require_heights=False):
         self.loaded, self.notes = False, []
         if not pack_exists(path):
             self.error = "No world surface at %s (tools/world_bake.py makes it)" % path
@@ -301,13 +301,15 @@ class WorldSurface:
         if not self.detail_baked():
             self.error = "%s: height.detail_baked is not set" % path
             return False
-        if not self.load_fine(folder):
+        if not self.load_fine(folder, require_heights=require_heights):
             self.error = "%s: no fine grid (%s)" % (path, self.fine_error or "world.json names no height_fine")
             return False
-        self.load_ownership(folder)
+        if not self.load_ownership(folder):
+            return False
         if not self.load_land_cells(folder) or not self.load_side_banks(folder):
             return False
-        self.load_water(folder)
+        if not self.load_water(folder):
+            return False
         self.loaded = True
         return True
 
@@ -321,7 +323,7 @@ class WorldSurface:
         self.cuts, self.massif_rooms = None, {}
         self.surface_info = self.info.get("surface", {}) if isinstance(self.info.get("surface"), dict) else {}
         if self.width <= 0 or self.height <= 0:
-            return
+            return True
         cells = self.width * self.height
         mask = self.surface_info.get("mask")
         if isinstance(mask, dict) and int(mask.get("width", 0)) == self.width and int(mask.get("height", 0)) == self.height:
@@ -330,12 +332,13 @@ class WorldSurface:
             self.owned_source = "data"
         if self.owned_source != "data":
             self.owned = b""
-            return
+            return True
         self.owned_cells = int(np.frombuffer(self.owned, np.uint8).sum())
         if self.owned_cells == 0:
             self.owned, self.owned_source = b"", "off"
-            return
-        self.load_cuts(folder)
+            return True
+        if not self.load_cuts(folder):
+            return False
         self.load_massifs(folder)
         self.load_faces(folder)
         document = str(self.surface_info.get("document", ""))
@@ -345,6 +348,7 @@ class WorldSurface:
                 self.plates = parsed["plates"]
             if isinstance(parsed, dict):
                 self.read_sockets(parsed.get("sockets"))
+        return True
 
     def read_sockets(self, document):
         self.sockets, self._socket_rooms, self._failed_rooms, self._floor_rooms = [], {}, {}, {}
@@ -398,13 +402,15 @@ class WorldSurface:
         self._sheet_group, self._sheet_parted = gv.PackedInt32Array(), {}
         spec = self.surface_info.get("water")
         if not isinstance(spec, dict):
-            return
+            return True
         doc_path = os.path.join(folder, str(spec.get("file", "water.json")))
         if not pack_exists(doc_path):
-            return
+            self.error = "%s: missing water file %s" % (folder, os.path.basename(doc_path))
+            return False
         doc = pack_of(doc_path)
         if not isinstance(doc, dict):
-            return
+            self.error = "%s: bad water file %s" % (folder, os.path.basename(doc_path))
+            return False
         reaches = doc.get("reaches", [])
         size = len(reaches) + 1
         levels, flows, marsh, sea = [0.0] * size, [gv.Vector2(0.0, 0.0)] * size, bytearray(size), bytearray(size)
@@ -428,11 +434,16 @@ class WorldSurface:
         self._sheet_parted = sheet_apart(self.water_steps)
         count = int(spec.get("runs_count", 0))
         if count <= 0:
-            return
-        with open(os.path.join(folder, str(spec.get("runs", "water.bin"))), "rb") as handle:
+            return True
+        runs_path = os.path.join(folder, str(spec.get("runs", "water.bin")))
+        if not os.path.exists(runs_path):
+            self.error = "%s: missing water runs %s" % (folder, os.path.basename(runs_path))
+            return False
+        with open(runs_path, "rb") as handle:
             raw = zlib.decompress(handle.read())
         if len(raw) != count * 16:
-            return
+            self.error = "%s: truncated water runs %s" % (folder, os.path.basename(runs_path))
+            return False
         runs = np.frombuffer(raw, "<i4")
         chunks = {}
         for k in range(0, len(runs), 4):
@@ -445,9 +456,11 @@ class WorldSurface:
         self._fill_reach_dense()
         sheet = self.surface_info.get("water_sheet")
         if isinstance(sheet, dict):
-            self.load_water_sheet(folder, sheet)
+            if not self.load_water_sheet(folder, sheet):
+                return False
         else:
             self.notes.append("world.json names no water_sheet.bin: the water is drawn flat at its reaches' levels (rebake the world)")
+        return True
 
     def _fill_reach_dense(self):
         for key, runs in self.water_chunks.items():
@@ -460,14 +473,17 @@ class WorldSurface:
     def load_water_sheet(self, folder, spec):
         run_count, points = int(spec.get("runs_count", 0)), int(spec.get("points", 0))
         if run_count <= 0:
-            return
+            return True
         path = os.path.join(folder, str(spec.get("file", "water_sheet.bin")))
+        if not os.path.exists(path):
+            self.error = "%s: missing water sheet %s" % (folder, os.path.basename(path))
+            return False
         size = run_count * SHEET_RUN_BYTES + points * SHEET_POINT_BYTES
         with open(path, "rb") as handle:
             raw = zlib.decompress(handle.read())
         if len(raw) != size:
-            self.notes.append("%s does not inflate to the %d bytes world.json says: the water is drawn flat" % (path, size))
-            return
+            self.error = "%s: water sheet %s inflates to %d bytes, not %d" % (folder, os.path.basename(path), len(raw), size)
+            return False
         heads = np.frombuffer(raw, "<i4", run_count * 4).reshape(run_count, 4)
         values = np.frombuffer(raw, "<f2", points, run_count * SHEET_RUN_BYTES).astype(np.float32)
         dense = {}
@@ -485,6 +501,7 @@ class WorldSurface:
                 first += take
                 length -= take
         self._sheet_dense = {key: gv.PackedFloat32Array(chunk) for key, chunk in dense.items()}
+        return True
 
     def water_level_in(self, i0, i1, j0, j1):
         best = math.nan
@@ -537,16 +554,17 @@ class WorldSurface:
 
     def load_cuts(self, folder):
         spec = self.surface_info.get("cuts")
-        if not isinstance(spec, dict) or self.fine is None or os.environ.get("MUME_CUTS", "").lower() == "off":
-            return
-        if int(spec.get("width", 0)) != self.fine.width or int(spec.get("height", 0)) != self.fine.height:
-            self.notes.append("cuts.bin is not the fine grid's size")
-            return
+        if not isinstance(spec, dict) or os.environ.get("MUME_CUTS", "").lower() == "off":
+            return True
+        if self.fine is None or int(spec.get("width", 0)) != self.fine.width or int(spec.get("height", 0)) != self.fine.height:
+            self.error = "%s: cuts.bin is not the fine grid's size" % folder
+            return False
         image, reason = baked_file(folder, spec, FORMAT["R8"], "cuts.bin")
         if image is None:
-            self.notes.append(reason)
-            return
+            self.error = "%s: bad cuts raster (%s)" % (folder, reason)
+            return False
         self.cuts = image
+        return True
 
     def owns(self, x, y):
         if not self.owned or x < self.west or x > self.east or y < self.south or y > self.north:
@@ -569,7 +587,7 @@ class WorldSurface:
             self.ledges["|".join(rooms)] = course
         self.ledges_shipped = True
 
-    def load_fine(self, folder):
+    def load_fine(self, folder, require_heights=False):
         self.load_ledges(folder)
         self.fine, self.fine_info, self.room_heights, self.space_heights, self.room_fixed = None, {}, {}, {}, {}
         self.fine_error, self.heights_path = "", ""
@@ -591,9 +609,15 @@ class WorldSurface:
             if not isinstance(parsed, dict) or not isinstance(parsed.get("rooms"), dict):
                 self.fine_error = "%s: bad heights record" % self.heights_path
                 return False
+            if require_heights and not parsed["rooms"]:
+                self.fine_error = "no heights rooms at %s" % self.heights_path
+                return False
             self.room_heights = parsed["rooms"]
             self.room_fixed = parsed["fixed"] if isinstance(parsed.get("fixed"), dict) else {}
             self.space_heights = parsed["spaces"] if isinstance(parsed.get("spaces"), dict) else {}
+        elif require_heights:
+            self.fine_error = "no heights record at %s" % self.heights_path
+            return False
         return True
 
     def load_sea_mask(self, folder, classes_path, class_width, class_height):
@@ -635,18 +659,8 @@ class WorldSurface:
         if not anchors:
             return True
         rooms = catalogue.rooms
-        found = 0
-        for anchor in anchors:
-            if not isinstance(anchor, dict):
-                continue
-            rid, name = str(anchor.get("room", "")), str(anchor.get("name", ""))
-            cell = gv.Vector3i(int(anchor.get("x", 0)), int(anchor.get("y", 0)), 0)
-            if rid in rooms and str(rooms[rid]["name"]) == name and gv.Vector3i(*(int(n) for n in rooms[rid]["map_position_enu"][:3])) == cell:
-                found += 1
-                continue
-            if any(str(rooms[other]["name"]) == name for other in map_layout.rooms_at(layout, map_layout.WORLD, cell)):
-                found += 1
-        return found * 10 >= len(anchors) * 7
+        by_id = {rid: (str(r["name"]), tuple(int(n) for n in r["map_position_enu"][:3])) for rid, r in rooms.items()}
+        return anchors_fit(anchors, by_id, lambda cell: [str(rooms[other]["name"]) for other in map_layout.rooms_at(layout, map_layout.WORLD, gv.Vector3i(*cell))])
 
     def contains(self, x, y):
         return self.west <= x <= self.east and self.south <= y <= self.north
@@ -660,6 +674,37 @@ class WorldSurface:
         for value in block.astype(np.float32).ravel().tolist():
             total += value
         return total / (per * per)
+
+
+def anchors_fit(anchors, rooms_by_id, names_at):
+    if not anchors:
+        return True
+    found = 0
+    for anchor in anchors:
+        if not isinstance(anchor, dict):
+            continue
+        rid, name = str(anchor.get("room", "")), str(anchor.get("name", ""))
+        cell = (int(anchor.get("x", 0)), int(anchor.get("y", 0)), 0)
+        entry = rooms_by_id.get(rid)
+        if entry is not None and entry[0] == name and entry[1] == cell:
+            found += 1
+            continue
+        if name in names_at(cell):
+            found += 1
+    return found * 10 >= len(anchors) * 7
+
+
+def fits_rooms(meta, mm):
+    anchors = meta.get("anchors", []) if isinstance(meta, dict) else []
+    if not anchors:
+        return True
+    by_id, by_cell = {}, {}
+    for rid, room in mm.items():
+        pos = tuple(int(n) for n in room["at"][:3])
+        name = str(room.get("name", ""))
+        by_id[str(rid)] = (name, pos)
+        by_cell.setdefault(pos, set()).add(name)
+    return anchors_fit(anchors, by_id, lambda cell: by_cell.get(cell, ()))
 
 
 def sheet_groups(reaches, steps):

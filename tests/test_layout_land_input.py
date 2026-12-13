@@ -134,6 +134,46 @@ class Reader(unittest.TestCase):
         with self.assertRaises(ws.NoLand):
             ws.WorldSurface.of_folder(self.tmp.name)
 
+    def test_missing_or_corrupt_cuts_water_and_6e_heights_raise_no_land(self):
+        heights = {"rooms": {"5": {"floor": 3, "land": True}}}
+        no_heights = made_land(os.path.join(self.tmp.name, "e_no_heights"), owned=[(0, 0)], front={})
+        with self.assertRaises(ws.NoLand):
+            land_input.of_step("6e", no_heights)
+        empty_heights = made_land(os.path.join(self.tmp.name, "e_empty_heights"), owned=[(0, 0)], heights={"rooms": {}}, front={})
+        with self.assertRaises(ws.NoLand):
+            land_input.of_step("6e", empty_heights)
+        bad_cuts = made_land(os.path.join(self.tmp.name, "bad_cuts"), owned=[(0, 0)], heights=heights, front={})
+        meta = json.load(open(os.path.join(bad_cuts, "world.json")))
+        meta["surface"]["cuts"] = {"file": "missing_cuts.bin", "width": 560, "height": 24, "format": "R8"}
+        json.dump(meta, open(os.path.join(bad_cuts, "world.json"), "w"))
+        godot_variant.twin_all(bad_cuts, skip=("side_banks.json",))
+        ws.pack_cached.cache_clear()
+        with self.assertRaises(ws.NoLand):
+            ws.WorldSurface.of_folder(bad_cuts)
+        bad_water = made_land(os.path.join(self.tmp.name, "bad_water"), owned=[(0, 0)],
+                              water=([{"id": 1, "level": 1.0}], [[0, 0, 1, 1]]), heights=heights, front={})
+        os.remove(os.path.join(bad_water, "water.json"))
+        os.remove(godot_variant.twin_path(os.path.join(bad_water, "water.json")))
+        ws.pack_cached.cache_clear()
+        with self.assertRaises(ws.NoLand):
+            ws.WorldSurface.of_folder(bad_water)
+        short_water = made_land(os.path.join(self.tmp.name, "short_water"), owned=[(0, 0)],
+                                water=([{"id": 1, "level": 1.0}], [[0, 0, 1, 1]]), heights=heights, front={})
+        with open(os.path.join(short_water, "water.bin"), "wb") as handle:
+            handle.write(zlib.compress(b"short"))
+        ws.pack_cached.cache_clear()
+        with self.assertRaises(ws.NoLand):
+            ws.WorldSurface.of_folder(short_water)
+        bad_sheet = made_land(os.path.join(self.tmp.name, "bad_sheet"), owned=[(0, 0)],
+                              water=([{"id": 1, "level": 1.0}], [[0, 0, 1, 1]]), heights=heights, front={})
+        meta = json.load(open(os.path.join(bad_sheet, "world.json")))
+        meta["surface"]["water_sheet"] = {"file": "missing_sheet.bin", "runs_count": 1, "points": 1}
+        json.dump(meta, open(os.path.join(bad_sheet, "world.json"), "w"))
+        godot_variant.twin_all(bad_sheet, skip=("side_banks.json",))
+        ws.pack_cached.cache_clear()
+        with self.assertRaises(ws.NoLand):
+            ws.WorldSurface.of_folder(bad_sheet)
+
 
 if __name__ == "__main__":
     unittest.main()

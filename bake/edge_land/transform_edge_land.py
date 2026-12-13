@@ -84,7 +84,11 @@ def run_step(store, map_path, land, out, stage, say=print, ask=None):
     from bake.shared import keys as keys_mod
     from bake.shared.dirty import Dirty
     from bake.shared.store import canon, load
-    keys = {str(i): k for i, k in keys_mod.overlay_keys(room_reading.load(map_path)).items()}
+    mm = room_reading.load(map_path)
+    keys = {str(i): k for i, k in keys_mod.overlay_keys(mm).items()}
+    meta = as_folder(land).meta
+    if not world_surface.fits_rooms(meta, mm):
+        raise world_surface.NoLand("land at %s does not fit this map" % land)
     d = Dirty(NAME, inputs(stage), store=store)
     pieces = {(kind, key): load(data) for kind in edge_pieces.KINDS for key, data in d.all_bytes(kind).items()}
     if not pieces:
@@ -94,7 +98,7 @@ def run_step(store, map_path, land, out, stage, say=print, ask=None):
     faces = [q for q in questions if land_answers.kind_of(q) == land_ask.FACE]
     asked_of_land = [q for q in questions if land_answers.kind_of(q) != land_ask.FACE]
     if asked_of_land:
-        box = as_folder(land).meta["box"]
+        box = meta["box"]
         answers = land_answers.of_land(asked_of_land, box, land_cells_step.read_tiles(stage, d.all_bytes(land_cells_step.kind(stage))),
                                        side_banks.read_rows(stage, d.all_bytes(side_banks.kind(stage))))
     else:
