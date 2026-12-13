@@ -38,6 +38,18 @@ func run() -> void:
 	check(ruby["params"]["style"] == "gem" and red.r > 0.8 and red.g < 0.4, "used as light, a red ruby: a red gem (%s)" % ruby)
 	var belt: Dictionary = CarriedLight.of([{"name": "a brass lantern", "slot": "belt"}], sorter)
 	check(belt["params"].get("at") == "belt", "a lantern on the belt hangs at the belt (%s)" % belt)
+	var lit_torch: Dictionary = CarriedLight.of([{"name": "a wooden torch", "slot": "held", "flags": ["it is lit"]}], sorter)
+	var torch_c: Color = CarriedLight.light_color(lit_torch)
+	var ruby_c: Color = CarriedLight.light_color(ruby)
+	var staff_c: Color = CarriedLight.light_color(staff)
+	check(torch_c.r > 0.9 and torch_c.g > 0.5 and torch_c.b < 0.4, "carried lit torch tints lantern warm fiery orange: %s" % torch_c)
+	check(CarriedLight.light_color(torch).r < 0.0, "unlit carried torch returns default sentinel color")
+	check(ruby_c.r > 0.9 and ruby_c.g < 0.55 and ruby_c.b < 0.5, "carried red ruby tints lantern ruby red: %s" % ruby_c)
+	check(staff_c.b > staff_c.r, "carried magic staff tints lantern cool arcane blue: %s" % staff_c)
+	check(CarriedLight.light_color({}).r < 0.0, "no carried light returns default sentinel color")
+	var glow_mat: StandardMaterial3D = EntityView.BodyProps.material(Color(1.0, 0.22, 0.18), true)
+	check(glow_mat.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED and glow_mat.emission_enabled and glow_mat.emission_energy_multiplier > 1.5,
+		"glowing carried light material emits real HDR glow instead of unshaded clamping")
 	# MUME's words on its light sources (the census of the kept logs, <storage>/cities-icons/fix844-light-study.md): lit, unlit
 	# (snuffed, out of oil), covered; a red ruby on the belt lights by its glowing aura; a staff held and lit.
 	var lines: Array = [
