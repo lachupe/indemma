@@ -206,17 +206,19 @@ class FarLevels(unittest.TestCase):
 
     def lost_cover_cell(self, world):
         reads = world.reads()
-        key = fl.tiles_of(all_land())[0]
-        c0, c1, r0, r1 = fl.cell_rect(fl.LEVELS[key[0]], key[1], key[2], cf.REACH)
-        before = fl.cover_pictures(world.window, key)
-        for j, i in [(r0 - world.window.top, i) for i in range(c0, c1)] + [(j, c0) for j in range(r0, r1)]:
-            j, i = j, i - world.window.left
-            if not (0 <= j < world.window.base.shape[0] and 0 <= i < world.window.base.shape[1]):
-                continue
-            edited = world.copy()
-            edited.window.base[j, i] ^= 0xFF
-            if fl.cover_pictures(edited.window, key) == before and edited.reads().window(key) != reads.window(key):
-                return j, i
+        window = world.window
+        for key in fl.tiles_of(all_land()):
+            c0, c1, r0, r1 = fl.cell_rect(fl.LEVELS[key[0]], key[1], key[2], cf.REACH)
+            ring = [(r, c) for c in range(c0, c1) for r in (r0, r1 - 1)] + [(r, c) for r in range(r0, r1) for c in (c0, c1 - 1)]
+            before = fl.cover_pictures(window, key)
+            for r, c in ring:
+                j, i = r - window.top, c - window.left
+                if not (0 <= j < window.base.shape[0] and 0 <= i < window.base.shape[1]):
+                    continue
+                edited = world.copy()
+                edited.window.base[j, i] ^= 0xFF
+                if fl.cover_pictures(edited.window, key) == before and edited.reads().window(key) != reads.window(key):
+                    return j, i
         self.fail("no cover cell inside a tile's window and outside its pictures")
 
     def test_an_edit_draws_exactly_the_tiles_whose_shader_inputs_changed_and_incremental_equals_cold(self):
