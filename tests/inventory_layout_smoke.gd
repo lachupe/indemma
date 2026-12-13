@@ -153,7 +153,7 @@ func sheet_by_task() -> void:
 	check((sheet.bodies["progress"] as Control).global_position.y < (sheet.bodies["fight"] as Control).global_position.y,
 		"progress above combat and vitals")
 	for part: String in ["wounds", "effects"]:
-		check((sheet.bodies["person"] as Control).is_ancestor_of(sheet.bodies[part]), "%s stands in effects and details" % part)
+		check((sheet.effects_card as Control).is_ancestor_of(sheet.bodies[part]), "%s stands in effects and details" % part)
 	check(sheet.burden_comfort is Label, "burden keeps its comfort line")
 	# Data, not prose (S1-S3, S5): pools and progress are Meters, OB to Armour tiles, the rest key/value rows.
 	for pool: String in ["hp", "mana", "mp", "xp", "tp"]:

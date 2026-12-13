@@ -83,6 +83,8 @@ var copy_all_button := Button.new()
 var compare_button := Button.new()
 var abilities_details := VBoxContainer.new()
 var progress_split := BoxContainer.new()
+var effects_card: PanelContainer
+var scroll_body: ScrollContainer
 var _compare_nodes: Array[Control] = []
 var headings: Dictionary = {}
 var dots: Dictionary = {}
@@ -121,6 +123,7 @@ func _init() -> void:
 	freshness_line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	freshness_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	freshness_line.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	freshness_line.clip_text = true
 	freshness_line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	freshness_line.mouse_filter = Control.MOUSE_FILTER_STOP
 	freshness_line.visible = false
@@ -132,9 +135,9 @@ func _init() -> void:
 	page.add_child(head)
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", HudStyle.GAP)
-	var body: ScrollContainer = HudStyle.scroll_body(column)
-	body.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
-	page.add_child(body)
+	scroll_body = HudStyle.scroll_body(column)
+	scroll_body.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
+	page.add_child(scroll_body)
 	column.add_child(build_lead())
 	column.add_child(build_progress_card())
 	mid_columns.name = "MidColumns"
@@ -184,6 +187,7 @@ func build_lead() -> Control:
 	name_line.add_child(lead)
 	title_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	title_line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	title_line.clip_text = true
 	title_line.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title_line.visible = false
 	name_line.add_child(title_line)
@@ -201,7 +205,8 @@ func build_lead() -> Control:
 	renown_row.add_child(renown_cap)
 	renown_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	renown_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	renown_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	renown_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	renown_label.custom_minimum_size.x = 120.0
 	renown_label.mouse_filter = Control.MOUSE_FILTER_STOP
 	renown_row.add_child(renown_label)
 	identity.add_child(renown_row)
@@ -248,10 +253,15 @@ func set_compare_open(open: bool) -> void:
 
 func build_abilities_section(side: VBoxContainer) -> void:
 	_compare_nodes.clear()
-	var strip := HBoxContainer.new()
+	var strip := HFlowContainer.new()
 	strip.name = "AbilitiesStrip"
-	strip.add_theme_constant_override("separation", HudStyle.GAP)
-	add_dot(strip, "abilities", "Abilities")
+	strip.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	strip.add_theme_constant_override("h_separation", HudStyle.GAP)
+	strip.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
+	var dot_wrap := HBoxContainer.new()
+	dot_wrap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	add_dot(dot_wrap, "abilities", "Abilities")
+	strip.add_child(dot_wrap)
 	for ability: String in ABILITIES:
 		var item := HBoxContainer.new()
 		item.name = "Ability%s" % ability.to_upper()
@@ -361,8 +371,6 @@ func build_progress_card() -> Control:
 		var meter := Meter.new(pair[2])
 		meter.name = "Meter%s" % str(pair[0]).capitalize()
 		meter.bar.custom_minimum_size.x = 64.0
-		meter.word.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
-		meter.word.clip_text = true
 		meter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(meter)
 		meters[str(pair[0])] = meter
@@ -462,7 +470,9 @@ func build_combat_and_vitals(side: VBoxContainer) -> void:
 		var key_name: String = str(item[1])
 		pair_grid.add_child(HudStyle.text(key_name, HudStyle.SMALL_SIZE, &"text_dim"))
 		var val_label := HudStyle.text(NONE, HudStyle.SMALL_SIZE, &"text")
+		val_label.clip_text = true
 		val_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		val_label.custom_minimum_size.x = 36.0
 		val_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		pair_grid.add_child(val_label)
 		if group_id == "fight":
@@ -508,7 +518,9 @@ func build_combat_and_vitals(side: VBoxContainer) -> void:
 	for key_name: String in ["Hunger", "Thirst"]:
 		needs_row.add_child(HudStyle.text(key_name, HudStyle.SMALL_SIZE, &"text_dim"))
 		var val_label := HudStyle.text(NONE, HudStyle.SMALL_SIZE, &"text")
+		val_label.clip_text = true
 		val_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		val_label.custom_minimum_size.x = 36.0
 		val_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		needs_row.add_child(val_label)
 		need_vals[key_name] = val_label
@@ -534,7 +546,9 @@ func build_right_cards(side: VBoxContainer) -> void:
 	for key_name: String in ["Climb", "Sneak"]:
 		move_row.add_child(HudStyle.text(key_name, HudStyle.SMALL_SIZE, &"text_dim"))
 		var val_label := HudStyle.text(NONE, HudStyle.SMALL_SIZE, &"text")
+		val_label.clip_text = true
 		val_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		val_label.custom_minimum_size.x = 36.0
 		val_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		move_row.add_child(val_label)
 		skill_vals[key_name] = val_label
@@ -543,6 +557,7 @@ func build_right_cards(side: VBoxContainer) -> void:
 	side.add_child(lang_card)
 
 	var detail_card := PanelContainer.new()
+	effects_card = detail_card
 	detail_card.name = "DetailsCard"
 	detail_card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 8.0, true))
 	detail_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -588,6 +603,7 @@ func build_right_cards(side: VBoxContainer) -> void:
 	for sense_key: String in ["Vision", "Hearing", "Smell"]:
 		senses_grid.add_child(HudStyle.text(sense_key, HudStyle.SMALL_SIZE, &"text_dim"))
 		var sense_val := HudStyle.text(NONE, HudStyle.SMALL_SIZE, &"text")
+		sense_val.clip_text = true
 		sense_val.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 		sense_val.custom_minimum_size.x = 36.0
 		sense_val.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -707,8 +723,24 @@ func fit_width(width: float) -> void:
 	custom_minimum_size.x = wide
 	fit_room(Vector2(wide, 0.0))
 
+func side_by_side_need(box: BoxContainer) -> float:
+	var need: float = 0.0
+	var count: int = 0
+	for child: Node in box.get_children():
+		var control := child as Control
+		if control == null or not control.visible:
+			continue
+		need += control.get_combined_minimum_size().x
+		count += 1
+	if count > 1:
+		need += float(box.get_theme_constant("separation")) * float(count - 1)
+	return need
+
 func fit_room(room_now: Vector2) -> void:
-	var folded: bool = room_now.x > 0.0 and room_now.x < 2.0 * COLUMN_LEAST + 64.0
+	var pair_need: float = 2.0 * COLUMN_LEAST + 64.0
+	for box: BoxContainer in [columns, mid_columns, progress_split]:
+		pair_need = maxf(pair_need, side_by_side_need(box) + HudStyle.WINDOW_MARGIN * 2.0 + 16.0)
+	var folded: bool = room_now.x > 0.0 and room_now.x < pair_need
 	columns.vertical = folded
 	mid_columns.vertical = folded
 	progress_split.vertical = folded
@@ -959,6 +991,14 @@ func show_progress(pool: String, now: Variant, to: Variant, share: float, level:
 	var words: String = number(now)
 	if to is float or to is int:
 		words += " · %s to %s" % [number(to), str(level + 1) if level >= 0 else "next"]
+	var font: Font = meter.figures.get_theme_font(&"font")
+	var font_size: int = meter.figures.get_theme_font_size(&"font_size")
+	var wanted_x: float = ceilf(font.get_string_size(words, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x) + 4.0
+	meter.figures.clip_text = true
+	meter.figures.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	meter.figures.custom_minimum_size.x = minf(wanted_x, 190.0)
+	meter.tooltip_text = words
+	meter.figures.tooltip_text = words if wanted_x > 190.0 else ""
 	meter.figures.text = words
 
 static func compared(given: Variant, now: Variant) -> StringName:

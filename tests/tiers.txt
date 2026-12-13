@@ -898,3 +898,5 @@ rescue_call_smoke fast
 keymap_overlay_smoke fast
 account_roster_smoke fast
 roster_view_smoke fast
+wave4_dialogs_smoke fast
+wave4_text_core_smoke fast

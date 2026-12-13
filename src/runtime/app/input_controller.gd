@@ -295,7 +295,13 @@ func window(args: String) -> String:
 				var script: Script = feature.get_script()
 				if script != null and script.resource_path.get_file() == file and feature.has_method("toggle"):
 					feature.call("toggle")
-		_: return "map, inventory, sheet, skills, keys, keymap, settings, grid or line"
+		"news", "reader", "comms", "intel":
+			var method_name: String = {"news": "toggle_news", "reader": "toggle_reader", "comms": "toggle_comms", "intel": "toggle_intel"}.get(which, "")
+			for feature: Node in ports.ui.features:
+				var script: Script = feature.get_script()
+				if script != null and script.resource_path.get_file() == "text_dialogs.gd" and feature.has_method(method_name):
+					feature.call(method_name)
+		_: return "map, inventory, sheet, skills, news, reader, comms, intel, keys, keymap, settings, grid or line"
 	return ""
 
 ## #dev editor|mobs|collector: a developer's window, only while the Developer menu is on.

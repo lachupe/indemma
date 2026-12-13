@@ -1,0 +1,345 @@
+class_name SkillIntelState
+extends Node
+
+signal track_room_updated(tracks: Array[Dictionary], raw_lines: PackedStringArray)
+signal hunting_changed(active: bool, info: Dictionary)
+signal locate_updated(rows: Array[Dictionary], disc_text: String)
+signal scout_updated(direction: String, lines: PackedStringArray, source: String)
+signal custom_line_added(entry: Dictionary)
+signal cleared
+
+const DIRECTIONS: PackedStringArray = ["north", "east", "south", "west", "up", "down"]
+const SHORT_DIRS: Dictionary = {"n": "north", "e": "east", "s": "south", "w": "west", "u": "up", "d": "down"}
+
+var default_clock := SessionClock.new()
+var clock: Callable = default_clock.wall:
+	set(value):
+		clock = value
+		custom_feed.clock = value
+
+var room_tracks: Array[Dictionary] = []
+var track_raw: PackedStringArray = []
+var hunting: Dictionary = {"active": false, "target": "", "direction": "", "note": "", "lost": false, "arrived": false}
+var locate_rows: Array[Dictionary] = []
+var locate_disc: String = ""
+var scout_direction: String = ""
+var scout_lines: PackedStringArray = []
+var scout_source: String = ""
+var custom_pattern: String = ""
+var custom_feed := TextFeed.new()
+
+var _mode: String = ""
+var _mode_arg: String = ""
+var _buf: PackedStringArray = []
+
+func _init() -> void:
+	name = "SkillIntelState"
+	custom_feed.clock = clock
+
+func forget() -> void:
+	var was_hunting: bool = bool(hunting.get("active", false))
+	room_tracks.clear()
+	track_raw.clear()
+	hunting = {"active": false, "target": "", "direction": "", "note": "", "lost": false, "arrived": false}
+	locate_rows.clear()
+	locate_disc = ""
+	scout_direction = ""
+	scout_lines.clear()
+	scout_source = ""
+	_mode = ""
+	_mode_arg = ""
+	_buf.clear()
+	custom_feed.clear()
+	if was_hunting:
+		hunting_changed.emit(false, hunting.duplicate())
+	cleared.emit()
+
+func set_custom_pattern(pattern: String) -> void:
+	custom_pattern = pattern.strip_edges()
+
+func stop_hunting() -> void:
+	var was: bool = bool(hunting.get("active", false))
+	hunting = {"active": false, "target": "", "direction": "", "note": "", "lost": false, "arrived": false}
+	if was:
+		hunting_changed.emit(false, hunting.duplicate())
+
+func note_command(raw_command: String) -> void:
+	var trimmed: String = raw_command.strip_edges()
+	var lower: String = trimmed.to_lower()
+	var words: PackedStringArray = lower.split(" ", false)
+	if words.is_empty():
+		return
+	var head: String = words[0]
+	var rest: String = trimmed.substr(trimmed.find(" ") + 1).strip_edges() if trimmed.find(" ") >= 0 else ""
+	if head == "track" or head == "tr":
+		_buf.clear()
+		if words.size() == 1:
+			_mode = "track_room"
+			_mode_arg = ""
+		else:
+			_mode = "track_hunt"
+			_mode_arg = rest
+			hunting["active"] = true
+			hunting["target"] = rest
+			hunting["lost"] = false
+			hunting["arrived"] = false
+		return
+	if head == "pursue" or head == "pur":
+		_buf.clear()
+		_mode = "track_hunt"
+		if words.size() > 1:
+			_mode_arg = rest
+			hunting["target"] = rest
+		elif str(hunting.get("target", "")).is_empty():
+			hunting["target"] = _mode_arg
+		hunting["active"] = true
+		return
+	if (head == "cast" or head == "c") and lower.contains("locate"):
+		_buf.clear()
+		if lower.contains("locate life"):
+			_mode = "locate_life"
+		else:
+			_mode = "locate_obj"
+		_mode_arg = rest
+		return
+	if head == "locate":
+		_buf.clear()
+		_mode = "locate_life" if lower.begins_with("locate life") else "locate_obj"
+		_mode_arg = rest
+		return
+	if head == "scout" or head == "sc":
+		_buf.clear()
+		_mode = "scout"
+		var dir: String = words[1] if words.size() > 1 else ""
+		_mode_arg = str(SHORT_DIRS.get(dir, dir))
+		return
+	if head == "where":
+		_buf.clear()
+		_mode = "where"
+		_mode_arg = ""
+		return
+	if head == "who":
+		_buf.clear()
+		_mode = "who"
+		_mode_arg = ""
+
+func feed_terminal(text: String, go_ahead: bool = false) -> void:
+	var clean: String = AnsiText.strip(text).replace("\r", "")
+	if clean.is_empty() and not go_ahead:
+		return
+	for raw: String in clean.split("\n", true):
+		var trimmed: String = raw.strip_edges()
+		if trimmed.is_empty():
+			continue
+		if not custom_pattern.is_empty() and trimmed.to_lower().contains(custom_pattern.to_lower()):
+			var custom_entry: Dictionary = custom_feed.push({
+				"plain": trimmed,
+				"bbcode": AnsiText.escape(trimmed),
+				"pattern": custom_pattern,
+			}, false)
+			custom_line_added.emit(custom_entry)
+		if _looks_like_prompt(trimmed):
+			_flush_mode()
+			continue
+		var track_hit: Dictionary = parse_track_line(trimmed)
+		if not track_hit.is_empty():
+			if _mode == "track_room":
+				_buf.append(trimmed)
+				continue
+			if _mode == "track_hunt":
+				_apply_hunt_track(track_hit, trimmed)
+				continue
+		if _mode == "track_hunt" and _try_hunt_status_line(trimmed):
+			continue
+		if not _mode.is_empty():
+			_buf.append(raw if _mode == "locate_obj" else trimmed)
+	if go_ahead and not _mode.is_empty():
+		_flush_mode()
+
+func _flush_mode() -> void:
+	if _mode == "track_room":
+		var parsed: Array[Dictionary] = []
+		var raw_copy: PackedStringArray = _buf.duplicate()
+		for line: String in raw_copy:
+			var row: Dictionary = parse_track_line(line)
+			if not row.is_empty():
+				parsed.append(row)
+		if not parsed.is_empty() or _said_no_tracks(raw_copy):
+			room_tracks = parsed
+			track_raw = raw_copy
+			track_room_updated.emit(room_tracks.duplicate(), track_raw)
+	elif _mode == "track_hunt":
+		for line: String in _buf:
+			var hit: Dictionary = parse_track_line(line)
+			if not hit.is_empty():
+				_apply_hunt_track(hit, line)
+			else:
+				_try_hunt_status_line(line)
+	elif _mode == "locate_life":
+		var rows: Array[Dictionary] = []
+		for line: String in _buf:
+			var row: Dictionary = parse_locate_life_line(line)
+			if not row.is_empty():
+				rows.append(row)
+		if not rows.is_empty():
+			locate_rows = rows
+			locate_updated.emit(locate_rows.duplicate(), locate_disc)
+	elif _mode == "locate_obj":
+		if not _buf.is_empty():
+			locate_disc = "\n".join(_buf)
+			locate_updated.emit(locate_rows.duplicate(), locate_disc)
+	elif _mode in ["scout", "where", "who"]:
+		if not _buf.is_empty():
+			scout_source = _mode
+			scout_direction = _mode_arg
+			scout_lines = _buf.duplicate()
+			scout_updated.emit(scout_direction, scout_lines, scout_source)
+	_mode = ""
+	_buf.clear()
+
+func _apply_hunt_track(track_hit: Dictionary, raw: String) -> void:
+	var target_name: String = _mode_arg if not _mode_arg.is_empty() else str(track_hit.get("target", ""))
+	hunting = {
+		"active": true,
+		"target": target_name,
+		"direction": str(track_hit.get("direction", "")),
+		"note": raw,
+		"lost": false,
+		"arrived": false,
+	}
+	hunting_changed.emit(true, hunting.duplicate())
+
+func _try_hunt_status_line(trimmed: String) -> bool:
+	var lower: String = trimmed.to_lower()
+	if lower.contains("lost the trail") or lower.contains("find no tracks") or lower.contains("no tracks of"):
+		hunting["active"] = true
+		hunting["lost"] = true
+		hunting["arrived"] = false
+		hunting["direction"] = ""
+		hunting["note"] = trimmed
+		hunting_changed.emit(true, hunting.duplicate())
+		return true
+	if lower.contains("right here") or lower.contains("same room") or lower.contains("ends here"):
+		hunting["active"] = true
+		hunting["lost"] = false
+		hunting["arrived"] = true
+		hunting["direction"] = ""
+		hunting["note"] = trimmed
+		hunting_changed.emit(true, hunting.duplicate())
+		return true
+	var dir: String = _extract_direction(lower)
+	if not dir.is_empty() and (lower.contains("trail") or lower.contains("tracks") or lower.contains("leading") or lower.contains("lead")):
+		hunting["active"] = true
+		hunting["lost"] = false
+		hunting["arrived"] = false
+		hunting["direction"] = dir
+		hunting["note"] = trimmed
+		hunting_changed.emit(true, hunting.duplicate())
+		return true
+	return false
+
+static func _said_no_tracks(lines: PackedStringArray) -> bool:
+	for line: String in lines:
+		var lower: String = line.to_lower()
+		if lower.contains("no tracks") or lower.contains("can't track") or lower.contains("cannot track"):
+			return true
+	return false
+
+static func parse_track_line(line: String) -> Dictionary:
+	var trimmed: String = line.strip_edges()
+	var lower: String = trimmed.to_lower()
+	var smell: bool = lower.contains("smell")
+	var target: String = ""
+	for marker: String in ["you smell some tracks of ", "you smell tracks of ", "you see some tracks of ", "you see tracks of ", "tracks of "]:
+		var idx: int = lower.find(marker)
+		if idx >= 0:
+			var rest: String = trimmed.substr(idx + marker.length())
+			target = _cut_before_leading(rest)
+			break
+	if target.is_empty() and lower.contains("sense a trail"):
+		target = "quarry"
+	if target.is_empty():
+		return {}
+	var dir: String = _extract_direction(lower)
+	if dir.is_empty():
+		return {}
+	var freshness: String = ""
+	var open_p: int = trimmed.find("(")
+	var close_p: int = trimmed.find(")", open_p + 1) if open_p >= 0 else -1
+	if open_p >= 0 and close_p > open_p:
+		freshness = trimmed.substr(open_p + 1, close_p - open_p - 1).strip_edges()
+	return {
+		"target": target,
+		"keyword": extract_keyword(target),
+		"direction": dir,
+		"freshness": freshness,
+		"smell": smell,
+		"raw": trimmed,
+	}
+
+static func parse_locate_life_line(line: String) -> Dictionary:
+	var trimmed: String = line.strip_edges()
+	if trimmed.is_empty():
+		return {}
+	var lower: String = trimmed.to_lower()
+	if lower.begins_with("you feel") or lower.begins_with("you concentrate"):
+		return {}
+	var sep: int = trimmed.find(" - ")
+	var name_part: String = ""
+	var loc_part: String = ""
+	if sep > 0:
+		name_part = trimmed.left(sep).strip_edges()
+		loc_part = trimmed.substr(sep + 3).strip_edges()
+	else:
+		for connector: String in [" is at ", " is in ", " at ", " in "]:
+			var at: int = lower.find(connector)
+			if at > 0:
+				name_part = trimmed.left(at).strip_edges()
+				loc_part = trimmed.substr(at + connector.length()).strip_edges().trim_suffix(".")
+				break
+	if name_part.is_empty() or loc_part.is_empty():
+		return {}
+	return {
+		"name": name_part,
+		"keyword": extract_keyword(name_part),
+		"location": loc_part,
+		"raw": trimmed,
+	}
+
+static func extract_keyword(phrase: String) -> String:
+	var clean: String = phrase.strip_edges().to_lower()
+	for article: String in ["some ", "a ", "an ", "the "]:
+		if clean.begins_with(article):
+			clean = clean.substr(article.length()).strip_edges()
+			break
+	var paren: int = clean.find("(")
+	if paren >= 0:
+		clean = clean.left(paren).strip_edges()
+	var parts: PackedStringArray = clean.split(" ", false)
+	if parts.is_empty():
+		return ""
+	var last_word: String = parts[-1].trim_suffix(".").trim_suffix(",").trim_suffix("!")
+	return last_word
+
+static func _cut_before_leading(text: String) -> String:
+	var lower: String = text.to_lower()
+	var best: int = text.length()
+	for marker: String in [" leading ", " lead ", " heading ", " head ", " going "]:
+		var idx: int = lower.find(marker)
+		if idx >= 0 and idx < best:
+			best = idx
+	return text.left(best).strip_edges()
+
+static func _extract_direction(lower: String) -> String:
+	for dir: String in DIRECTIONS:
+		if lower.contains(" " + dir) or lower.begins_with(dir + " "):
+			return dir
+	return ""
+
+static func _looks_like_prompt(trimmed: String) -> bool:
+	if trimmed.length() < 2 or trimmed.length() > 80:
+		return false
+	if not trimmed.ends_with(">"):
+		return false
+	return trimmed.find("HP:") >= 0 or trimmed.find("Mana:") >= 0 or trimmed.find("Move:") >= 0 \
+		or trimmed.begins_with("o ") or trimmed.begins_with("* ") or trimmed.begins_with(")") or trimmed.begins_with("!")

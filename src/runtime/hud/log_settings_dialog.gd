@@ -126,6 +126,9 @@ func fill_transcript() -> void:
 	check("descriptions", "Room descriptions", descriptions.shown, func(on: bool) -> void:
 		descriptions.set_descriptions_shown(on)
 		changed.emit())
+	check("show_boards", "Show boards & viewed texts", descriptions.show_boards, func(on: bool) -> void:
+		descriptions.set_boards_shown(on)
+		changed.emit())
 
 func fill_rules(rules: CommandEngine) -> void:
 	var table := LogRulesTable.new()

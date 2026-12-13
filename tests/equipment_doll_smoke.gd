@@ -255,39 +255,42 @@ func run() -> void:
 		doll.set_body("")
 		check(doll.figure == null, "no body, no figure")
 
-	var sheet := SheetHost.new()
-	root.add_child(sheet)
+	var popup_hud := Hud.new()
+	root.add_child(popup_hud)
+	await process_frame
 	var first := PanelContainer.new()
 	var second := PanelContainer.new()
+	HudStyle.window_ground(first, HudStyle.WINDOW_MARGIN)
+	HudStyle.window_ground(second, HudStyle.WINDOW_MARGIN)
+	WindowPlace.set_fill(first)
+	WindowPlace.set_fill(second)
 	first.visible = false
 	second.visible = false
-	var opened: Array[String] = []
-	sheet.add_page("Inventory", second, func() -> void:
-		opened.append("Inventory")
-		first.visible = false
-		second.visible = true, 20)
-	sheet.add_page("Character", first, func() -> void:
-		opened.append("Character")
-		second.visible = false
-		first.visible = true, 10)
-	check(not sheet.visible, "the sheet is away while no page is open")
+	popup_hud.add_popup(first)
+	popup_hud.add_popup(second)
+	DialogStack.join(first, func() -> void: first.visible = false)
+	DialogStack.join(second, func() -> void: second.visible = false)
+	check(not first.visible and not second.visible, "standalone popups start hidden")
 	second.visible = true
-	check(sheet.visible and sheet.tabs.current_tab == 1 and sheet.tabs.get_tab_title(1) == "Inventory", "the inventory opens as a tab of the sheet")
-	sheet.choose(0)
-	check(opened == ["Character"] and first.visible and not second.visible and sheet.tabs.current_tab == 0, "a tab opens its page")
-	first.visible = false
-	check(not sheet.visible, "closing the page puts the sheet away")
+	check(second.visible and second.get_parent().visible and DialogStack.top(popup_hud.get_tree()) == second,
+		"opening inventory popup shows it and puts it on top")
+	first.visible = true
+	check(first.visible and DialogStack.top(popup_hud.get_tree()) == first,
+		"opening character popup raises it above inventory in DialogStack")
+	check(DialogStack.close_top(popup_hud.get_tree()) and not first.visible and second.visible
+		and DialogStack.close_top(popup_hud.get_tree()) and not second.visible,
+		"closing via DialogStack puts top popup away first, then the next")
 	var screen := Vector2(1280, 800)
 	var room := Rect2(0, 120, 380, 420)
 	var log := Rect2(8, 560, 400, 232)
 	for wanted: Vector2 in [Vector2(600, 380), Vector2(820, 600), Vector2(1000, 700)]:
-		var placed: Rect2 = SheetHost.place_in(Hud.sheet_region(screen, maxf(room.end.x, log.end.x), 30.0), wanted)
-		check(not placed.intersects(room), "the sheet %s never covers the room info panel: %s" % [wanted, placed])
+		var placed: Rect2 = WindowPlace.place_in(Hud.sheet_region(screen, maxf(room.end.x, log.end.x), 30.0), wanted)
+		check(not placed.intersects(room), "the popup %s never covers the room info panel: %s" % [wanted, placed])
 		check(placed.size.x >= wanted.x and placed.size.y >= wanted.y, "it is never smaller than it needs")
 		check(not placed.intersects(log) or wanted.y <= 0.0, "nor the log: %s" % placed)
 	var region := Hud.sheet_region(screen, maxf(room.end.x, log.end.x), 30.0)
-	check(SheetHost.place_in(region, Vector2(600, 380)) == region, "a sheet smaller than its room fills it, for the doll")
-	sheet.queue_free()
+	check(WindowPlace.place_in(region, Vector2(600, 380)) == region, "a popup smaller than its room fills it, for the doll")
+	popup_hud.queue_free()
 
 	var info := InfoBar.new()
 	info.size = Vector2(380, 300)
@@ -331,22 +334,12 @@ func run() -> void:
 
 
 func layout_loop() -> void:
-	var sheet := SheetHost.new()
-	root.add_child(sheet)
+	var hud := Hud.new()
+	root.add_child(hud)
+	await process_frame
+	hud.info.show_room("Bree Gate", "")
 	var window := View.new()
-	sheet.add_page("Inventory", window, func() -> void: window.visible = true, 20)
-	var region: Array[Rect2] = [Rect2()]
-	var place_sheet := func() -> void:
-		var placed: Rect2 = SheetHost.place_in(region[0], sheet.get_combined_minimum_size())
-		sheet.position = placed.position
-		sheet.size = placed.size
-	var placing := LayoutOnce.new(place_sheet, "smoke sheet")
-	sheet.minimum_size_changed.connect(func() -> void:
-		if sheet.visible:
-			placing.request())
-	sheet.visibility_changed.connect(func() -> void:
-		if sheet.visible:
-			place_sheet.call())
+	hud.add_popup(window)
 	var resizes: Array[int] = [0]
 	window.doll.resized.connect(func() -> void: resizes[0] += 1)
 	var loot: Array = full_set()
@@ -355,7 +348,8 @@ func layout_loop() -> void:
 	var worst: String = ""
 	for width: int in [420, 500, 640, 700, 760, 820, 900, 980, 1060, 1150, 1300, 1500]:
 		for height: int in [380, 460, 540, 620, 720, 860, 1000]:
-			region[0] = Rect2(400, 40, width, height)
+			root.size = Vector2i(width + 440, height + 80)
+			hud.layout(Vector2(root.size))
 			window.visible = false
 			await process_frame
 			var carried_list: Array = []
@@ -376,7 +370,7 @@ func layout_loop() -> void:
 			check(freed == 0, "%dx%d: no freed cell in the doll's cells" % [width, height])
 			check(window.shows_equipment() and window.shows_carried() and window.doll.size.x >= EquipmentDoll.DESIGN.x * View.DOLL_LEAST - 1.0,
 				"%dx%d: the doll stands beside the carried list (doll %s)" % [width, height, window.doll.size])
-			check(sheet.position.x >= region[0].position.x - 0.5, "%dx%d: the sheet starts in its region" % [width, height])
+			check(window.position.x >= hud.window_left() - 0.5, "%dx%d: the standalone popup starts in its region" % [width, height])
 	check(most <= 6, "a frame resizes the doll a few times at most, not without end: %s" % worst)
 	var head: Control = window.doll.cell("head")
 	var moves: Array[int] = [0]
@@ -387,7 +381,8 @@ func layout_loop() -> void:
 	var after_one: int = moves[0]
 	window.doll.place_cells()
 	check(after_one > 0 and moves[0] == after_one, "one size change places the cells once (%d, then %d)" % [after_one, moves[0]])
-	sheet.queue_free()
+	root.size = Vector2i(1600, 900)
+	hud.queue_free()
 	await process_frame
 
 static func diagonal(falling: bool) -> Texture2D:

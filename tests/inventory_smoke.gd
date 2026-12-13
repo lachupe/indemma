@@ -211,7 +211,7 @@ func run() -> void:
 			char_items_count += 1
 	check(char_items_count == 1, "and only once: %d" % char_items_count)
 	var window: Control = inventory.window
-	check(app.hud.popup_layer.is_ancestor_of(window) and app.hud.sheet == null,
+	check(app.hud.popup_layer.is_ancestor_of(window) and app.hud.windows.taken.has(window),
 		"the window stands standalone in the HUD's popup layer")
 	check(window.is_in_group(HudStyle.WINDOW_GROUP) and window.head.is_ancestor_of(window.room_button),
 		"standalone framed window: its ground and the Room toggle in its head")

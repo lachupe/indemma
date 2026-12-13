@@ -140,6 +140,10 @@ static var player_tree: PackedStringArray = [
 	"HUD › Play online",
 	"HUD › Characters…",
 	"HUD › Profile…",
+	"HUD › News & global boards",
+	"HUD › Room board & reader",
+	"HUD › Communications",
+	"HUD › Track, locate & scout",
 	"HUD › Report a map problem…",
 ]
 

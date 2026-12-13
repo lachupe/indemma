@@ -38,7 +38,7 @@ func process_frame_work(_delta: float) -> void:
 	var lines: Rect2 = log_lines(console) if console != null else Rect2()
 	var now: Array = [screen(), HudStyle.ink(self, &"surface_corner"), lines, console.log_alpha if console != null else 0.0,
 		console.get_global_rect() if console != null and console.is_visible_in_tree() and not console.expanded else Rect2()]
-	for block: Control in [hud.frame, hud.modes, hud.game_clock, hud.menu]:
+	for block: Control in [hud.frame, hud.modes, hud.game_clock, hud.menu, hud.sound_strip]:
 		now.append(block.get_global_rect() if block.is_visible_in_tree() else Rect2())
 	now.append(hud.minimap.get_global_rect() if hud.minimap.is_visible_in_tree() and not hud.map_large else Rect2())
 	now.append(hud.info.words_rect())
@@ -96,6 +96,8 @@ func grounds() -> Array[Dictionary]:
 		list.append({"name": &"lower_right", "corner": Vector2.ONE, "block": block, "rect": box.ground_rect(block, area), "box": box})
 	if hud.game_clock.is_visible_in_tree():
 		var strip: Rect2 = hud.game_clock.get_global_rect().merge(hud.menu.get_global_rect())
+		if hud.sound_strip.is_visible_in_tree():
+			strip = strip.merge(hud.sound_strip.get_global_rect())
 		var tail: Vector2 = CLOCK_TAIL
 		if hud.minimap.is_visible_in_tree() and not hud.map_large and hud.map_corner.has_area():
 			strip = strip.merge(hud.map_corner)

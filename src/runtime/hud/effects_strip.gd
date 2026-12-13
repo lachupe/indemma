@@ -96,6 +96,7 @@ class Mark extends Control:
 			var word_x: float = at.end.x + WORD_GAP
 			if mirrored:
 				word_x = at.position.x - WORD_GAP - font.get_string_size(word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x
+			draw_string_outline(font, Vector2(word_x, baseline), word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, 3, Color(HudStyle.ink(self, &"shadow"), 0.8))
 			draw_string(font, Vector2(word_x, baseline), word, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size, ink)
 
 	static func width_for(button: Button, word_of: String) -> float:
@@ -157,7 +158,7 @@ func _init() -> void:
 	name = "EffectsStrip"
 	HudStyle.on_theme(self, remeasure)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	more = make_cell("More", "+1", false)
+	more = make_cell("More", "+1", false, true)
 	unknown = make_cell("Unknown", StatsBar.UNKNOWN_WORD, false)
 	paint(more, ModeLetters.colour(self, "off"))
 	paint(unknown, ModeLetters.colour(self, ""))
@@ -568,9 +569,12 @@ func trouble_colour(key: String) -> Color:
 	return BUBBLE.lerp(ModeLetters.colour(self, "partial"), clampf((now() - float(began.get(key, -INF))) / BUBBLE_SECONDS, 0.0, 1.0))
 
 
-func make_cell(node: String, word: String, clickable: bool) -> Button:
+func make_cell(node: String, word: String, clickable: bool, pill: bool = false) -> Button:
 	var button := Button.new()
-	HudStyle.status_cell(button, word)
+	if pill:
+		HudStyle.trouble_pill(button, word)
+	else:
+		HudStyle.status_cell(button, word)
 	button.name = node
 	if not clickable:
 		button.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -622,7 +626,7 @@ func refresh() -> void:
 		var key: String = trouble["key"]
 		present[key] = true
 		if not trouble_cells.has(key):
-			var made_cell: Button = make_cell(key.capitalize().replace(" ", ""), "", true)
+			var made_cell: Button = make_cell(key.capitalize().replace(" ", ""), "", true, true)
 			made_cell.pressed.connect(func() -> void: open_card(key))
 			var made := Mark.new()
 			made.mirrored = true

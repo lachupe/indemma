@@ -58,6 +58,7 @@ const CONTAINER: Dictionary[StringName, Array] = {
 ## A fixture's verbs by the item data's names (data/items/categories.json `verbs`): the word, what is sent, the action model's name.
 const FIXTURE_VERBS: Dictionary[StringName, Array] = {
 	&"pray": ["Pray", "pray %s", &"pray"], &"pull": ["Pull", "pull %s", &"pull"], &"push": ["Push", "push %s", &"push"],
+	&"board": ["Read", "look %s", &"look"], &"mail": ["Check mail", "check", &"look"],
 	&"read": ["Read", "read %s", &"look"], &"drink": ["Drink", "drink %s", &"drink"],
 	&"look_in": ["Look in", "look in %s", &"look"], &"open": ["Open", "open %s", &"open"], &"close": ["Close", "close %s", &"close"],
 }
@@ -172,10 +173,13 @@ static func thing(target: String, driving: bool = true, fixture: Dictionary = {}
 			var words: Array = FIXTURE_VERBS.get(StringName(str(id)), [])
 			if words.is_empty():
 				continue
+			var tmpl: String = str(words[1])
 			if target.is_empty():
-				used.append(verb(StringName(str(id)), str(words[0]), LINE, str(words[1]) % "", driving, LINE_HINT % str(words[1]).trim_suffix(" %s") + " · " + NO_WORD))
+				var line_cmd: String = tmpl % "" if tmpl.contains("%s") else tmpl
+				used.append(verb(StringName(str(id)), str(words[0]), LINE, line_cmd, driving, LINE_HINT % tmpl.trim_suffix(" %s") + " · " + NO_WORD))
 			else:
-				used.append(verb(StringName(str(id)), str(words[0]), SEND, str(words[1]) % target, driving, "", words[2]))
+				var send_cmd: String = tmpl % target if tmpl.contains("%s") else tmpl
+				used.append(verb(StringName(str(id)), str(words[0]), SEND, send_cmd, driving, "", words[2]))
 		return used
 	if target.is_empty():
 		return [verb(&"examine", "Examine", LINE, "examine ", driving, LINE_HINT % "examine" + " · " + NO_WORD),

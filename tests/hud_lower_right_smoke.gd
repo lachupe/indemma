@@ -122,12 +122,12 @@ func run() -> void:
 	check((system.get_node("Trading") as Button).disabled and (system.get_node("Inn") as Button).disabled and (system.get_node("Guild") as Button).disabled,
 		"Trading, Inn and Guild follow their menu entry state")
 	var pictured: bool = true
-	for word: String in ["Account", "Profile", "Inventory", "Info", "Trophies", "Trading", "Inn", "Guild"]:
+	for word: String in ["Account", "Profile", "Inventory", "Info", "Trophies", "News", "Comms", "Trading", "Inn", "Guild"]:
 		var button: Button = system.get_node(word)
 		var named: bool = button.tooltip_text.begins_with(word) if not button.disabled else (not button.tooltip_text.is_empty() and button.tooltip_text != word)
 		pictured = pictured and button.icon != null and button.text.is_empty() and named
 		pictured = pictured and button.get_combined_minimum_size().x >= HudStyle.HIT and button.get_combined_minimum_size().y >= HudStyle.HIT
-	check(pictured and system.get_combined_minimum_size().x < 280.0,
+	check(pictured and system.get_combined_minimum_size().x < 300.0,
 		"glyphs named by their tooltips (the reason where off), 24 px targets, a compact strip: %.0f wide" % system.get_combined_minimum_size().x)
 	shop_open[0] = true
 	inn_open[0] = true
