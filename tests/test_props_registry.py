@@ -52,9 +52,6 @@ class RegistryTest(unittest.TestCase):
             self.assertEqual(k, k if ':' in k else pr.norm(k))
 
     def test_the_bakes_outcome_set_is_closed(self):
-        # Every registry decision maps to a declared outcome of bake/props/decide.py, and a reading kind outside the registry
-        # ends as `decided:unregistered`, counted; past data/count_bands.json's band it stops the bake: no reading prop can end
-        # anywhere undeclared.
         from bake.props import decide as pb
         for d in pr.DECISIONS:
             if d not in ('draw', 'alias', 'undecided'):

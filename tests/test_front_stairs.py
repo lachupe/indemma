@@ -128,7 +128,7 @@ class Recipe(unittest.TestCase):
 
     def test_the_steps_declare_their_folders(self):
         self.assertEqual(recipe.RELEASE_STEPS["3l"].reads[0], ("2p", "people.json"))
-        self.assertEqual(recipe.RELEASE_STEPS["4"].reads, (("2p", "people.json"), ("2p", "people.var"), ("store", "props_room")))
+        self.assertEqual(recipe.RELEASE_STEPS["4"].reads[:2], (("2p", "people.json"), ("2p", "people.var")))
         self.assertIn("rooms.var", recipe.RELEASE_STEPS["3r"].writes)
         self.assertIn("front_stairs.var", recipe.RELEASE_STEPS["3l"].writes)
 

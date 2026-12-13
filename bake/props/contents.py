@@ -18,11 +18,9 @@ def load_contents():
     """The fixture lines and the nouns' kinds fill() reads: {'lines': {line: [class, noun, kind]}, 'kinds': {noun: registry key}}."""
     out = {'lines': {}, 'also_props': {}, 'kinds': {}}
     for rel, fields in zip(INPUTS, (('lines', 'also_props'), ('kinds',))):
-        path = os.path.join(rr.ROOT, rel)
-        if os.path.exists(path):
-            with open(path, encoding='utf-8') as f:
-                data = json.load(f)
-                out.update({field: data.get(field, {}) for field in fields})
+        with open(os.path.join(rr.ROOT, rel), encoding='utf-8') as f:
+            data = json.load(f)
+        out.update({field: data[field] for field in fields})
     return out
 
 
