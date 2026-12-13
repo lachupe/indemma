@@ -81,7 +81,7 @@ def _is_number(value):
 
 
 def _named(key, size):
-    return isinstance(key, str) and size < BIG and key != "" and not key.isdigit()
+    return isinstance(key, str) and size < BIG and key.isidentifier()
 
 
 def _get(holder, name):
