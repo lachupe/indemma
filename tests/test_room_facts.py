@@ -138,6 +138,8 @@ def put_layout(store, map_path):
                 tx.remove("layout_room", key, "layout_rooms")
         for key, view in views.items():
             tx.put("layout_room", key, view, "layout_rooms")
+        for key in catalogue.keys.values():
+            tx.put("props_room", key, {}, "props")
 
 
 def run_rooms(store_path, map_path, project, out):
