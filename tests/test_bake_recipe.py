@@ -205,7 +205,8 @@ class StubRelease(unittest.TestCase):
         files.update({
             "map.conf": "MUME_MAP=data/map\n",
             "data/map/map.txt": "",
-            "tools/machine.sh": "NICE=0\n[[ \"${1:-}\" != --export ]] || echo \"SCRATCH=$SCRATCH\"\n",
+            "tools/lib/machine.sh": Path(ROOT, "tools/lib/machine.sh").read_text(),
+            "tools/machine.sh": "source tools/lib/machine.sh\nNICE=0\n[[ \"${1:-}\" != --export ]] || echo \"SCRATCH=$SCRATCH\"\n",
             "tools/godot_slot.sh": "#!/usr/bin/env bash\nexit 1\n",
             "tools/store.sh": "#!/usr/bin/env bash\necho 12 >> \"$STUB_TRACE\"\n",
             "tools/store_paths.py": "import sys\nprint(%r if sys.argv[1] == 'storage' else '/nowhere')\n" % self.storage,
@@ -237,7 +238,7 @@ class StubRelease(unittest.TestCase):
     def release(self, *more, fail=None):
         env = {**os.environ, "SCRATCH": self.scratch, "BAKE_LOCK": os.path.join(self.tmp, "bake.lock"), "MUME_STORAGE": self.storage,
                "STUB_TRACE": self.trace}
-        for name in ("BAKE_LOCK_HELD", "LANDING_QUEUE_HELD", "STUB_FAIL", "MUME_BAKE_STORE"):
+        for name in ("BAKE_LOCK_HELD", "LANDING_QUEUE_HELD", "STUB_FAIL", "MUME_BAKE_STORE", "WORKTREE_READY_SKIP"):
             env.pop(name, None)
         if fail:
             env["STUB_FAIL"] = fail
@@ -267,6 +268,15 @@ class StubRelease(unittest.TestCase):
 class ReleaseScratchAndLogs(StubRelease):
     """A dead run's scratch folder goes before the run starts, and every step's log is kept under <storage>/bake-logs by the run's
     stamp, the newest five folders."""
+
+    def test_unready_checkout_stops_before_steps_after_one_setup_and_recheck(self):
+        setup = Path(self.project, "tools/worktree_setup.sh")
+        setup.write_text('#!/usr/bin/env bash\necho "${1:-setup}" >> "$STUB_TRACE"\necho "missing models"\nexit 3\n')
+        setup.chmod(0o755)
+        done = self.release()
+        self.assertEqual(done.returncode, 75, done.stdout + done.stderr)
+        self.assertIn("missing models", done.stderr)
+        self.assertEqual(self.traced(), ["--check", "setup", "--check"])
 
     def test_a_machine_that_draws_no_far_tiles_is_refused_before_any_step(self):
         with open(os.path.join(self.project, "bake/far/far_levels.py"), "w") as handle:

@@ -2,9 +2,14 @@
 made-up bounds and the shipped catalogue; no room lists, no recorded sizes."""
 from __future__ import annotations
 
+import json
 import os
+import struct
 import sys
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -13,6 +18,52 @@ from bake.planes import building_size as bs  # noqa: E402
 from bake.inputs import folk  # noqa: E402
 
 MADE = [(1.0, 1.0, 1.0), (10.4, 11.1, 8.7), (7.2, 5.52, 5.64), (0.5, 2.0, 0.4), (12.8, 4.4, 6.1), (30.0, 8.0, 2.0)]
+
+
+class ModelFiles(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.file = Path(tmp.name, "assets", "house.glb")
+        self.file.parent.mkdir()
+        self.path = "res://assets/house.glb"
+        self.enterContext(mock.patch.object(bs, "ROOT", tmp.name))
+        self.enterContext(mock.patch.object(bs, "BOUNDS", {}))
+
+    def test_missing_model_names_the_file_and_is_not_cached(self):
+        with self.assertRaises(FileNotFoundError) as error:
+            bs.model_size(self.path)
+        self.assertEqual(error.exception.filename, str(self.file))
+        self.assertNotIn(self.path, bs.BOUNDS)
+
+    def write_model(self, **doc):
+        data = json.dumps({"asset": {"version": "2.0"}, **doc}).encode()
+        data += b" " * (-len(data) % 4)
+        self.file.write_bytes(struct.pack("<4sIII4s", b"glTF", 2, 20 + len(data), len(data), b"JSON") + data)
+
+    def test_empty_scene_has_no_size(self):
+        self.write_model(scenes=[{}])
+        self.assertIsNone(bs.model_size(self.path))
+
+    def test_cached_bounds_do_not_hide_a_missing_model(self):
+        from bake.side_pieces import side_kits
+        self.write_model(scenes=[{"nodes": [0]}], nodes=[{"mesh": 0, "scale": [2, 1, 1]}],
+                         meshes=[{"primitives": [{"attributes": {"POSITION": 0}}]}],
+                         accessors=[{"min": [0, 0, 0], "max": [1, 2, 3]}])
+        self.enterContext(mock.patch.object(side_kits, "HERE", str(self.file.parent.parent)))
+        self.enterContext(mock.patch.object(side_kits, "_BOXES", {}))
+        self.assertEqual(bs.model_size(self.path), (2, 2, 3))
+        self.assertEqual(side_kits.box("house"), ([0, 0, 0], [1, 2, 3]))
+        self.file.unlink()
+        for read, key in ((bs.model_size, self.path), (side_kits.box, "house")):
+            with self.subTest(reader=read), self.assertRaises(FileNotFoundError) as error:
+                read(key)
+            self.assertEqual(error.exception.filename, str(self.file))
+
+    def test_invalid_model_is_not_an_empty_scene(self):
+        self.file.write_bytes(b"broken")
+        with self.assertRaisesRegex(ValueError, "house.glb"):
+            bs.model_size(self.path)
 
 
 class Near(unittest.TestCase):

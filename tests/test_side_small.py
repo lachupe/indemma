@@ -3,6 +3,7 @@
 import random
 import types
 import unittest
+from unittest import mock
 
 import numpy as np
 
@@ -348,12 +349,12 @@ class ModelReach(unittest.TestCase):
         return hold_proofs.holds_cover(sm.model_spans(boxes, {"a": room, "dir_a": side, "key": room + ":" + side + "|"}, g), g.L)
 
     def test_a_round_house_in_the_middle_of_its_rooms_leaves_the_far_side_to_its_words(self):
-        building_size.BOUNDS["res://round.glb"] = self.SIZE
         rooms = {"hall": (0.0, 0.0, 1.0, 1.0), "store": (0.5, 1.0, 1.0, 2.0), "corral": (0.0, 1.0, 0.5, 2.0)}
         edges = [{"key": "hall:north|store:south", "a": "hall", "b": "store", "dir_a": "north", "dir_b": "south", "kind": "opening", "exit_a": True},
                  {"key": "corral:east|store:west", "a": "corral", "b": "store", "dir_a": "east", "dir_b": "west", "kind": "opening", "exit_a": True}]
         over = {r: "building" for r in rooms}
-        boxes = sm.model_boxes(self.world(rooms, {r: "res://round.glb" for r in rooms}), over, edges)
+        with mock.patch.object(sm, "model_size", return_value=self.SIZE):
+            boxes = sm.model_boxes(self.world(rooms, {r: "res://round.glb" for r in rooms}), over, edges)
         self.assertFalse(self.covered(boxes, rooms, "corral", "north"))          # a cell from the drawn house: the corral's own north
         east = self.line(rooms["corral"], "east")       # its side on the house: the drawn model stands on the first 7.3 units, the rest is laid
         spans = sm.model_spans(boxes, {"a": "corral", "dir_a": "east", "key": "corral:east|"}, east)
@@ -368,10 +369,10 @@ class ModelReach(unittest.TestCase):
         self.assertTrue(sm.under_model(north, {"blocker": "palisade", "by": "place"}, over))            # no footprint known: held as before
 
     def test_rooms_no_way_joins_are_two_buildings_each_under_its_own_model(self):
-        building_size.BOUNDS["res://hut.glb"] = (8.0, 4.0, 8.0)
         rooms = {"a": (0.0, 0.0, 1.0, 1.0), "b": (0.0, 1.0, 1.0, 2.0)}
         edges = [{"key": "a:north|b:south", "a": "a", "b": "b", "dir_a": "north", "dir_b": "south", "kind": "closed"}]
-        boxes = sm.model_boxes(self.world(rooms, {"a": "res://hut.glb", "b": "res://hut.glb"}), {"a": "building", "b": "building"}, edges)
+        with mock.patch.object(sm, "model_size", return_value=(8.0, 4.0, 8.0)):
+            boxes = sm.model_boxes(self.world(rooms, {"a": "res://hut.glb", "b": "res://hut.glb"}), {"a": "building", "b": "building"}, edges)
         self.assertTrue(all(self.covered(boxes, rooms, r, s) for r in rooms for s in ("west", "north", "east", "south")))
 
     def test_the_footprint_is_held_to_a_kit_houses_height(self):

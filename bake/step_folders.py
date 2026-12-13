@@ -980,6 +980,11 @@ def release_command(tag, work, map_path=None):
     raise Broke("bake/release.sh --dry-run prints no command for step %s" % tag)
 
 
+def _preflight():
+    command = 'source tools/machine.sh && ready_or_stop "$SCRATCH/step-folders-ready-$$.txt" step_folders'
+    return subprocess.run(["bash", "-c", command], cwd=manifest.PROJECT).returncode
+
+
 def _begin(work, map_path=None):
     os.makedirs(work, exist_ok=True)
     from bake import bake_store_driver
@@ -1030,12 +1035,16 @@ def bake_lock():
         handle.close()
 
 
-def try_all(work, command_of, start=None, stop=None):
+def try_all(work, command_of=None, start=None, stop=None, map_path=None):
     """The release steps from `start` to `stop` (recipe order) in `work`, each through run(): a done step is kept, the first failure or step
     without declared reads and writes stops it. `command_of(tag)` is a step's argv. One line a step; the exit code."""
     try:
         with bake_lock():
+            if status := _preflight():
+                return status
             work = os.path.abspath(work)
+            if command_of is None:
+                _begin(work, map_path)
             if start:
                 forget(work, start)
             steps = order()
@@ -1049,7 +1058,7 @@ def try_all(work, command_of, start=None, stop=None):
                 if not (code.reads or code.writes):
                     say("not converted: %s" % tag)
                     return 1
-                command = command_of(tag)
+                command = command_of(tag) if command_of else release_command(tag, work, map_path)
                 began = time.time()
                 if done(work, tag, command):
                     result = "done, kept"
@@ -1070,6 +1079,8 @@ def try_all(work, command_of, start=None, stop=None):
 def try_step(tag, work, from_run=None, map_path=None):
     try:
         with bake_lock():
+            if status := _preflight():
+                return status
             work = os.path.abspath(work)
             _begin(work, map_path)
             command = release_command(tag, work, map_path)
@@ -1197,14 +1208,7 @@ def main(argv=None):
     if a.what == "try":
         return try_step(a.tag, a.work, a.from_run, a.map)
     if a.what == "try-all":
-        work = os.path.abspath(a.work)
-        try:
-            with bake_lock():
-                _begin(work, a.map)
-                return try_all(work, lambda tag: release_command(tag, work, a.map), a.start, a.stop)
-        except Broke as error:
-            say(str(error))
-            return 1
+        return try_all(a.work, start=a.start, stop=a.stop, map_path=a.map)
     if a.what == "forget":
         try:
             removed = forget(a.work, a.start)

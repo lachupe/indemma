@@ -16,14 +16,13 @@ from __future__ import annotations
 
 import json
 import os
-import struct
 
 import numpy as np
 
 from bake.inputs import folk
 from bake.shared.grid import CELL_UNITS as CELL
 from bake.shared.paths import ROOT
-from bake.shared import code_ran
+from bake.shared import code_ran, glb
 
 NEAR_SHARE = 0.8
 TALLEST = NEAR_SHARE * CELL
@@ -106,34 +105,31 @@ READ = None
 
 
 def model_size(path):
-    """(x, y, z) size of the model file `path` (res://...glb) through its nodes' transforms, as MapRoof.file_parts() reads it; None where unreadable."""
+    """Transformed (x, y, z) size of a GLB scene, or None for a scene without geometry."""
     if READ is not None:
         READ.add(("size", path))
-    if path in BOUNDS:
-        return BOUNDS[path]
-    out = None
-    try:
-        with open(os.path.join(ROOT, str(path).replace("res://", "")), "rb") as handle:
-            data = handle.read()
-        doc = json.loads(data[20:20 + struct.unpack("<I", data[12:16])[0]])
-        lo, hi = np.full(3, 1e9), np.full(3, -1e9)
-        stack = [(i, np.eye(4)) for i in doc["scenes"][doc.get("scene", 0)]["nodes"]]
-        while stack:
-            i, parent = stack.pop()
-            n = doc["nodes"][i]
-            m = parent @ node_matrix(n)
-            for prim in doc["meshes"][n["mesh"]]["primitives"] if "mesh" in n else ():
-                acc = doc["accessors"][prim["attributes"]["POSITION"]]
-                for c in np.array(np.meshgrid(*zip(acc["min"], acc["max"]))).T.reshape(-1, 3):
-                    q = m @ np.append(c, 1.0)
-                    lo, hi = np.minimum(lo, q[:3]), np.maximum(hi, q[:3])
-            stack.extend((c, m) for c in n.get("children", ()))
-        if (hi > lo).all():
-            out = tuple(float(v) for v in hi - lo)
-    except (OSError, ValueError, KeyError, IndexError):
-        out = None
-    BOUNDS[path] = out
-    return out
+    return glb.measure(os.path.join(ROOT, str(path).removeprefix("res://")), path, BOUNDS, _scene_size)
+
+
+def _scene_size(doc):
+    lo, hi = np.full(3, np.inf), np.full(3, -np.inf)
+    scene = doc["scenes"][doc.get("scene", 0)]
+    stack = [(i, np.eye(4)) for i in scene.get("nodes", ())]
+    while stack:
+        i, parent = stack.pop()
+        n = doc["nodes"][i]
+        m = parent @ node_matrix(n)
+        for prim in doc["meshes"][n["mesh"]]["primitives"] if "mesh" in n else ():
+            acc = doc["accessors"][prim["attributes"]["POSITION"]]
+            for c in np.array(np.meshgrid(*zip(acc["min"], acc["max"]))).T.reshape(-1, 3):
+                q = m @ np.append(c, 1.0)
+                lo, hi = np.minimum(lo, q[:3]), np.maximum(hi, q[:3])
+        stack.extend((c, m) for c in n.get("children", ()))
+    if (lo == np.inf).all():
+        return None
+    if not (hi > lo).all():
+        raise ValueError("building model has no three-dimensional bounds")
+    return tuple(float(v) for v in hi - lo)
 
 
 def node_matrix(n):
