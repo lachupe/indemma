@@ -6,6 +6,9 @@ priority: "P2"
 area: "presentation/lighting"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "feat/visuals-poc"
+stage_note: "Step 1 lighting & post-processing pass tuned and ready for gate"
 ---
 
 # FEAT.609 — Visuals 1: Lighting and post-processing pass (AgX, subtle bloom, SSAO/SSR, sky ambient, aerial haze)
@@ -45,7 +48,7 @@ Fact and owner: `render.lighting` (`src/runtime/render/map_lighting.gd`), `rende
 
 Updated: 2026-12-13
 Commit: feat/visuals-poc
-Implemented: `GraphicsSettings` Atmosphere row (`classic` / `enhanced`, Compatibility fallback to `classic`, AgX + subtle HDR bloom + Forward+ SSAO/SSIL/SSR), `MapLighting` sky-driven hemisphere ambient scaled by daylight, soft shadows, warmer lantern/sun contrast, and outdoor aerial depth haze, `LandBake` effective natural land light, `GraphicsDialog` live Atmosphere row, `CaptureConsole` `#graphics atmosphere|land_light`, and smoke coverage in `tests/graphics_settings_smoke.gd` and `tests/lighting_smoke.gd`.
-Validation: `graphics_settings_smoke` (578 checks), `lighting_smoke` (318 checks), `architecture_smoke`, `task_index.py check`, and Forward+ off-screen before/after captures in `<storage>/visuals-poc/` (Bree square day/dusk/wet-dusk/twilight, Bree street wet-dusk, Old East Road golden hour).
-Next action: User review of the before/after captures; decide whether Enhanced stays default on Forward+ or moves to a preset/opt-in before gating and landing.
-Blockers / unverified: Mobile/Compatibility visual capture and `tools/quick_gate.sh` before landing.
+Implemented: `GraphicsSettings` Atmosphere row (`classic` / `enhanced`, `classic` in `Minimum`/`Laptop` presets and on Compatibility, `enhanced` in `Balanced`/`Full`; AgX tone mapping with exposure 0.96 / white 4.5, subtle HDR bloom threshold 1.15, Forward+ SSAO and SSR without SSIL), `MapLighting` daylight-scaled sky ambient (`0.22` night to `0.45` day), soft shadows, warm lantern tint, and outdoor aerial depth haze, `LandBake` effective natural land light, `GraphicsDialog` live Atmosphere row, `CaptureConsole` `#graphics atmosphere|land_light`, `docs/contracts/facts.json` row `render.atmosphere`, and smoke coverage in `tests/graphics_settings_smoke.gd` and `tests/lighting_smoke.gd`.
+Validation: Forward+ off-screen before/after captures in `<storage>/visuals-poc/after-tuned/` verified balanced daylight, twilight, golden hour, and wet-night readability; `facts.py check` clean; `quick_gate.sh` running on HEAD.
+Next action: Hand over `feat/visuals-poc` to Coordinator after `quick_gate.sh` and `handover_check.sh`.
+Blockers / unverified: Mobile/Compatibility visual capture.

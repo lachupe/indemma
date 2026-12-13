@@ -344,7 +344,7 @@ func refresh() -> void:
 	fill("fine", [true, false], ["On", "Off"], GraphicsSettings.ground_fine_in(path))
 	notes["fine"].text = NOTE_FINE if LandBakeScript.available() else NOTE_FINE_COMPATIBILITY
 	notes["land"].text = NOTE_LAND if LandBakeScript.available() else NOTE_LAND_COMPATIBILITY
-	fill("atmosphere", GraphicsSettings.ATMOSPHERE_CHOICES, ["Classic", "Enhanced (POC)"], GraphicsSettings.atmosphere_in(path))
+	fill("atmosphere", GraphicsSettings.ATMOSPHERE_CHOICES, ["Classic", "Enhanced"], GraphicsSettings.atmosphere_in(path))
 	notes["atmosphere"].text = NOTE_ATMOSPHERE if RenderPath.method() != "gl_compatibility" else NOTE_ATMOSPHERE_COMPATIBILITY
 	fill("clouds", GraphicsSettings.SKY_CLOUDS_CHOICES, ["Flat", "Volumetric"], GraphicsSettings.sky_clouds_in(path))
 	notes["clouds"].text = NOTE_CLOUDS if RenderingServer.get_current_rendering_method() != "gl_compatibility" \
@@ -521,6 +521,7 @@ func choose_preset(name: String) -> void:
 	RenderScale.choose(get_viewport(), float(preset["scale"]))
 	shadows_chosen.emit(bool(preset["shadows"]))
 	cascades_chosen.emit(int(preset["cascades"]))
+	lighting_chosen.emit()
 	said.emit("Graphics: %s" % GraphicsSettings.PRESET_NAMES[name])
 
 ## The row `key`'s selected value, for the tests.

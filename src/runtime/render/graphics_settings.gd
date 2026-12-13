@@ -108,22 +108,20 @@ const LAND_LIGHT_DEFAULT: String = "map"
 const ATMOSPHERE_KEY: String = "atmosphere"
 const ATMOSPHERE_CHOICES: Array[String] = ["classic", "enhanced"]
 const ATMOSPHERE_DEFAULT: String = "enhanced"
-const ENHANCED_TONEMAP_EXPOSURE: float = 1.15
-const ENHANCED_TONEMAP_WHITE: float = 6.0
-const ENHANCED_GLOW_INTENSITY: float = 0.42
-const ENHANCED_GLOW_STRENGTH: float = 0.90
-const ENHANCED_GLOW_BLOOM: float = 0.08
-const ENHANCED_GLOW_THRESHOLD: float = 1.05
+const ENHANCED_TONEMAP_EXPOSURE: float = 0.96
+const ENHANCED_TONEMAP_WHITE: float = 4.5
+const ENHANCED_GLOW_INTENSITY: float = 0.34
+const ENHANCED_GLOW_STRENGTH: float = 0.85
+const ENHANCED_GLOW_BLOOM: float = 0.05
+const ENHANCED_GLOW_THRESHOLD: float = 1.15
 const ENHANCED_GLOW_SCALE: float = 2.0
-const ENHANCED_CONTRAST: float = 1.02
-const ENHANCED_SATURATION: float = 1.08
+const ENHANCED_CONTRAST: float = 1.0
+const ENHANCED_SATURATION: float = 1.06
 const ENHANCED_SSAO_RADIUS: float = 1.25
 const ENHANCED_SSAO_INTENSITY: float = 1.85
 const ENHANCED_SSAO_POWER: float = 1.65
 const ENHANCED_SSAO_DETAIL: float = 0.55
 const ENHANCED_SSAO_HORIZON: float = 0.06
-const ENHANCED_SSIL_RADIUS: float = 4.0
-const ENHANCED_SSIL_INTENSITY: float = 0.65
 const ENHANCED_SSR_STEPS: int = 48
 const ENHANCED_SSR_FADE_IN: float = 0.15
 const ENHANCED_SSR_FADE_OUT: float = 1.5
@@ -176,15 +174,15 @@ const PROJECT_SIZE := Vector2i(1280, 800)
 
 const PRESETS: Dictionary[String, Dictionary] = {
 	"minimum": {"scale": 0.5, "fps": 30, "shadows": false, "props": "near", "trees": "light", "tree_shadows": "off",
-		"land": "off", "fine": false, "water": "plain", "clouds": "flat", "cascades": 2, "warm_up": "off",
+		"land": "off", "fine": false, "water": "plain", "clouds": "flat", "atmosphere": "classic", "cascades": 2, "warm_up": "off",
 		"model_textures": "low", "character_textures": "low", "full_textures": false, "land_light": "map",
 		"barrier": "light", "cache_max": 2048},
 	"laptop": {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light", "tree_shadows": "off",
-		"land": "low", "fine": false, "water": "plain", "clouds": "flat", "cascades": 2, "cache_max": 3072},
+		"land": "low", "fine": false, "water": "plain", "clouds": "flat", "atmosphere": "classic", "cascades": 2, "cache_max": 3072},
 	"balanced": {"scale": 0.75, "fps": 60, "shadows": true, "props": "normal", "trees": "full", "tree_shadows": "near",
-		"land": "medium", "fine": true, "water": "low", "clouds": "flat", "cascades": 2, "cache_max": 0},
+		"land": "medium", "fine": true, "water": "low", "clouds": "flat", "atmosphere": "enhanced", "cascades": 2, "cache_max": 0},
 	"full": {"scale": 1.0, "fps": 0, "shadows": true, "props": "far", "trees": "full", "tree_shadows": "all", "land": "high",
-		"fine": true, "water": "high", "clouds": "volumetric", "cascades": 4, "cache_max": 0},
+		"fine": true, "water": "high", "clouds": "volumetric", "atmosphere": "enhanced", "cascades": 4, "cache_max": 0},
 }
 const PRESET_START_ROWS: Array[String] = ["warm_up", "model_textures", "character_textures", "full_textures", "land_light",
 	"barrier"]
@@ -209,7 +207,7 @@ static func store(key: String, value: Variant, path: String = CFG) -> bool:
 	return stored(key, null, path) == value
 
 const START_KEYS: Array[String] = [WARM_KEY, SHADOWS_KEY, PROPS_KEY, TREES_KEY, TREE_SHADOWS_KEY, CASCADES_KEY, LAND_DETAIL_KEY,
-	WATER_KEY, GROUND_FINE_KEY, SKY_CLOUDS_KEY, LAND_LIGHT_KEY, TEXTURES_KEY, CHARACTER_TEXTURES_KEY, BARRIER_DETAIL_KEY,
+	WATER_KEY, GROUND_FINE_KEY, SKY_CLOUDS_KEY, ATMOSPHERE_KEY, LAND_LIGHT_KEY, TEXTURES_KEY, CHARACTER_TEXTURES_KEY, BARRIER_DETAIL_KEY,
 	FULL_TEXTURES_KEY, CACHE_MAX_KEY]
 
 static func forget(key: String, path: String = CFG) -> void:
@@ -577,9 +575,6 @@ static func apply_atmosphere(environment: Environment, mode: String, method: Str
 		environment.ssao_power = ENHANCED_SSAO_POWER
 		environment.ssao_detail = ENHANCED_SSAO_DETAIL
 		environment.ssao_horizon = ENHANCED_SSAO_HORIZON
-		environment.ssil_enabled = true
-		environment.ssil_radius = ENHANCED_SSIL_RADIUS
-		environment.ssil_intensity = ENHANCED_SSIL_INTENSITY
 	return true
 
 static func live_barrier_detail() -> String:
@@ -732,6 +727,7 @@ static func preset_rows(path: String = CFG) -> Dictionary:
 		"tree_shadows": tree_shadows_in(path), "land": str(stored(LAND_DETAIL_KEY, "", path)),
 		"fine": stored(GROUND_FINE_KEY, "", path), "water": str(stored(WATER_KEY, "", path)),
 		"clouds": str(stored(SKY_CLOUDS_KEY, "", path)),
+		"atmosphere": str(stored(ATMOSPHERE_KEY, "", path)),
 		"cascades": cascades_in(path) if not str(stored(CASCADES_KEY, "", path)).is_empty() else "",
 		"warm_up": warm_up_in(path), "model_textures": model_textures_in(path),
 		"character_textures": character_textures_in(path), "full_textures": full_textures_in(path),
@@ -747,6 +743,7 @@ static func preset_of(rows: Dictionary) -> String:
 				and (rows.get("fine", "") is String or rows.get("fine") == preset["fine"]) \
 				and str(rows.get("water", "")) in ["", preset["water"]] \
 				and str(rows.get("clouds", "")) in ["", preset["clouds"]] \
+				and str(rows.get("atmosphere", "")) in ["", preset["atmosphere"]] \
 				and (rows.get("cascades", "") is String or rows.get("cascades") == preset["cascades"]) \
 				and (rows.get("cache_max", "") is String or TypedRead.int_val(rows.get("cache_max")) == int(preset["cache_max"])) \
 				and PRESET_START_ROWS.all(func(row: String) -> bool: return not preset.has(row) or rows.get(row) == preset[row]):
@@ -765,6 +762,7 @@ static func store_preset(name: String, path: String = CFG) -> bool:
 	held = write_land_detail(str(preset["land"]), path) and held
 	held = write_ground_fine(bool(preset["fine"]), path) and held
 	held = write_sky_clouds(str(preset["clouds"]), path) and held
+	held = write_atmosphere(str(preset["atmosphere"]), path) and held
 	held = write_water(str(preset["water"]), path) and held
 	held = write_cascades(int(preset["cascades"]), path) and held
 	held = write_cache_max(int(preset["cache_max"]), path) and held
