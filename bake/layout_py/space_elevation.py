@@ -3,7 +3,6 @@ words of their names and descriptions, the overlay's climbs and hand heights; th
 while it solves (LayoutSeat)."""
 from __future__ import annotations
 
-import functools
 import math
 
 from bake.layout_py import godot_math, ground_choice, layout_seat, map_layout, rect_index, terrain_facts
@@ -849,13 +848,9 @@ class Solver:
         result = group["heights"]
 
         def before(a, b):
-            if float(result[a]) > float(result[b]) or (is_equal_approx(float(result[a]), float(result[b])) and int(a) < int(b)):
-                return -1
-            if float(result[b]) > float(result[a]) or (is_equal_approx(float(result[b]), float(result[a])) and int(b) < int(a)):
-                return 1
-            return 0
+            return float(result[a]) > float(result[b]) or (is_equal_approx(float(result[a]), float(result[b])) and int(a) < int(b))
 
-        rooms = sorted(group["rooms"], key=functools.cmp_to_key(before))
+        rooms = godot_math.sorted_by(group["rooms"], before)
         ridge = group["ridge"]
         for room in rooms:
             height = result[room]
@@ -986,12 +981,10 @@ class Solver:
         def before(a, b):
             low_a, low_b = low_of(a), low_of(b)
             if not is_equal_approx(low_a, low_b):
-                return -1 if low_a < low_b else 1
-            key_a = str(a["lower"]) + "|" + str(a["upper"])
-            key_b = str(b["lower"]) + "|" + str(b["upper"])
-            return -1 if key_a < key_b else 1 if key_b < key_a else 0
+                return low_a < low_b
+            return str(a["lower"]) + "|" + str(a["upper"]) < str(b["lower"]) + "|" + str(b["upper"])
 
-        ledged.sort(key=functools.cmp_to_key(before))
+        ledged = godot_math.sorted_by(ledged, before)
         rule_drawn = 0
         for pair in ledged:
             self.shape_ledge(pair, heights)

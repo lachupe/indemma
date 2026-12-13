@@ -31,7 +31,7 @@ class LayoutBeside:
         return map_layout.beside(self.layout, rid, side)
 
     def beside_stamp(self):
-        return map_layout.beside_stamp(self.layout)
+        return map_layout.version_stamp(self.layout)
 
 
 class Reads:

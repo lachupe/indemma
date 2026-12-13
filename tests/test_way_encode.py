@@ -98,10 +98,6 @@ class Shape(unittest.TestCase):
         self.assertEqual(way_encode.gd_native(native(written)), written)
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class TypedArrays(unittest.TestCase):
     def test_a_list_of_room_names_is_godots_typed_string_array(self):
         named = {"clear_of": Strings(["12", "13"]), "into": ["12"]}
@@ -111,3 +107,7 @@ class TypedArrays(unittest.TestCase):
         back = native(encoded)
         self.assertIsInstance(back["clear_of"], Strings)
         self.assertEqual(way_encode.gd_native(back), encoded)
+
+
+if __name__ == "__main__":
+    unittest.main()

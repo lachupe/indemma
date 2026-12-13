@@ -27,6 +27,7 @@ PALISADE_RING_FAMILIES = ("patch", "enclosed")
 GRID_SIZE = 16.0
 LEVEL_HEIGHT = 4.6
 DIGITS = 14
+MAX_DECIMALS = 32
 
 
 def godot_float(value):
@@ -34,7 +35,7 @@ def godot_float(value):
         return 0.0
     if math.isnan(value) or math.isinf(value):
         return value
-    places = max(1, DIGITS - math.floor(math.log10(abs(value))))
+    places = min(MAX_DECIMALS, max(1, DIGITS - math.floor(math.log10(abs(value)))))
     return float("%.*f" % (places, value))
 
 
@@ -483,10 +484,6 @@ class Readers:
         return kinds.way_of(self.world, rid, direction)
 
 
-def stamp(layout):
-    return layout.version, layout.places.version, layout.surface_version, len(layout.rects.realised), len(layout.lifted.lifts)
-
-
 class LiveRoom(Mapping):
     def __init__(self, emit, rid):
         self.emit, self.rid = emit, rid
@@ -495,7 +492,7 @@ class LiveRoom(Mapping):
     def __getitem__(self, name):
         if not self.emit.holds(self.rid, name):
             raise KeyError(name)
-        now = stamp(self.emit.layout)
+        now = ml.version_stamp(self.emit.layout)
         if now != self.at:
             self.made, self.at = {}, now
         if name not in self.made:
@@ -528,7 +525,7 @@ class LiveSpaces(Mapping):
 class LiveLayout(room_layout.Layout):
     def __init__(self, emit):
         self.emit = emit
-        self.at = stamp(emit.layout)
+        self.at = ml.version_stamp(emit.layout)
         room_layout.Layout.__init__(self, {str(rid): LiveRoom(emit, str(rid)) for rid in emit.catalogue.rooms}, True, False, LiveSpaces(emit.layout))
 
     @property
@@ -548,10 +545,10 @@ class LiveLayout(room_layout.Layout):
         pass
 
     def beside_stamp(self):
-        return ml.beside_stamp(self.emit.layout)
+        return ml.version_stamp(self.emit.layout)
 
     def fresh(self):
-        now = stamp(self.emit.layout)
+        now = ml.version_stamp(self.emit.layout)
         if now != self.at:
             self._spaces, self._frames, self.at = None, None, now
 
