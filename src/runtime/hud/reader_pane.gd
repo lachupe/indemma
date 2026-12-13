@@ -3,11 +3,15 @@ extends VBoxContainer
 
 signal command_requested(command: String)
 signal topic_clicked(topic: String)
+signal step_post_requested(delta: int)
 
 const BODY_FULL_HEIGHT: float = 340.0
+const MAX_AUTO_PAGES: int = 60
 
 var doc_title := HudStyle.label("Select an entry", HudStyle.TITLE_SIZE, &"title")
 var doc_meta := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
+var prev_post_button := Button.new()
+var next_post_button := Button.new()
 var mono_button := Button.new()
 var copy_button := Button.new()
 var up_button := Button.new()
@@ -18,11 +22,15 @@ var see_also_flow := HFlowContainer.new()
 var pager_bar := PanelContainer.new()
 var pager_label := HudStyle.text("", HudStyle.SMALL_SIZE, &"warning")
 var continue_button := Button.new()
+var load_all_button := Button.new()
 var back_button := Button.new()
 var stop_button := Button.new()
 
 var current_doc: Dictionary = {}
 var mono_on: bool = false
+var auto_loading: bool = false
+var _auto_pages_sent: int = 0
+var _nav_position_hint: String = ""
 
 func _init() -> void:
 	name = "ReaderPane"
@@ -47,6 +55,22 @@ func _init() -> void:
 	titles.add_child(doc_title)
 	doc_meta.visible = false
 	titles.add_child(doc_meta)
+
+	HudStyle.window_button(prev_post_button, "◀")
+	prev_post_button.visible = false
+	prev_post_button.disabled = true
+	prev_post_button.custom_minimum_size.x = HudStyle.HIT
+	prev_post_button.tooltip_text = "At first post in list"
+	prev_post_button.pressed.connect(func() -> void: step_post_requested.emit(-1))
+	head.add_child(prev_post_button)
+
+	HudStyle.window_button(next_post_button, "▶")
+	next_post_button.visible = false
+	next_post_button.disabled = true
+	next_post_button.custom_minimum_size.x = HudStyle.HIT
+	next_post_button.tooltip_text = "At last post in list"
+	next_post_button.pressed.connect(func() -> void: step_post_requested.emit(1))
+	head.add_child(next_post_button)
 
 	HudStyle.window_button(mono_button, "Mono")
 	mono_button.toggle_mode = true
@@ -119,17 +143,29 @@ func _init() -> void:
 
 	HudStyle.window_button(continue_button, "Continue", &"primary")
 	continue_button.tooltip_text = "Send Return for the next page"
-	continue_button.pressed.connect(func() -> void: command_requested.emit(""))
+	continue_button.pressed.connect(func() -> void:
+		stop_auto_load()
+		command_requested.emit(""))
 	pager_row.add_child(continue_button)
+
+	HudStyle.window_button(load_all_button, "Load all")
+	load_all_button.toggle_mode = true
+	load_all_button.tooltip_text = "Keep advancing pages automatically"
+	load_all_button.toggled.connect(_on_load_all_toggled)
+	pager_row.add_child(load_all_button)
 
 	HudStyle.window_button(back_button, "Back")
 	back_button.tooltip_text = "Step back one page in MUME pager"
-	back_button.pressed.connect(func() -> void: command_requested.emit("b"))
+	back_button.pressed.connect(func() -> void:
+		stop_auto_load()
+		command_requested.emit("b"))
 	pager_row.add_child(back_button)
 
 	HudStyle.window_button(stop_button, "Stop (q)", &"danger")
 	stop_button.tooltip_text = "Quit the MUME pager"
-	stop_button.pressed.connect(func() -> void: command_requested.emit("q"))
+	stop_button.pressed.connect(func() -> void:
+		stop_auto_load()
+		command_requested.emit("q"))
 	pager_row.add_child(stop_button)
 
 	repaint()
@@ -137,17 +173,7 @@ func _init() -> void:
 func show_document(doc: Dictionary) -> void:
 	current_doc = doc.duplicate(true)
 	doc_title.text = str(doc.get("title", "Document"))
-	var meta_parts: PackedStringArray = []
-	var section: String = str(doc.get("section", ""))
-	if not section.is_empty():
-		meta_parts.append(section.capitalize())
-	var src: String = str(doc.get("source", ""))
-	if not src.is_empty():
-		meta_parts.append(src)
-	if bool(doc.get("paged", false)):
-		meta_parts.append("more pages waiting")
-	doc_meta.text = " · ".join(meta_parts)
-	doc_meta.visible = not doc_meta.text.is_empty()
+	_sync_doc_meta()
 	set_mono(bool(doc.get("mono", false)))
 	body_label.text = AnsiText.escape(str(doc.get("body", "")))
 	_rebuild_see_also(doc.get("see_also", PackedStringArray()))
@@ -157,11 +183,29 @@ func show_document(doc: Dictionary) -> void:
 func show_empty(message: String) -> void:
 	current_doc = {}
 	doc_title.text = message
+	_nav_position_hint = ""
 	doc_meta.visible = false
 	body_label.text = ""
 	see_also_box.visible = false
 	copy_button.disabled = true
 	copy_button.tooltip_text = "No article loaded"
+
+func set_post_nav(show_nav: bool, can_prev: bool, can_next: bool, position_hint: String = "") -> void:
+	prev_post_button.visible = show_nav
+	next_post_button.visible = show_nav
+	prev_post_button.disabled = not can_prev
+	next_post_button.disabled = not can_next
+	prev_post_button.tooltip_text = "Previous post in list" if can_prev else "At first post in list"
+	next_post_button.tooltip_text = "Next post in list" if can_next else "At last post in list"
+	_nav_position_hint = position_hint
+	_sync_doc_meta()
+
+func stop_auto_load() -> void:
+	auto_loading = false
+	_auto_pages_sent = 0
+	load_all_button.set_pressed_no_signal(false)
+	load_all_button.text = "Load all"
+	load_all_button.tooltip_text = "Keep advancing pages automatically"
 
 func set_mono(on: bool) -> void:
 	mono_on = on
@@ -172,18 +216,68 @@ func set_mono(on: bool) -> void:
 	body_label.add_theme_font_override("normal_font", face)
 	body_label.add_theme_font_override("bold_font", bold_face)
 
-func set_pager(active: bool, prompt: String, pct: int, narrow: bool) -> void:
-	pager_bar.visible = active
+func set_pager(active: bool, prompt: String, pct: int, narrow: bool, context_text: String = "") -> void:
 	if not active:
+		stop_auto_load()
+		pager_bar.visible = false
 		return
-	var details: PackedStringArray = ["MUME pager"]
+	pager_bar.visible = true
+	var details: PackedStringArray = [context_text if not context_text.is_empty() else "MUME pager"]
 	if pct >= 0:
 		details.append("%d%%" % pct)
 	if narrow:
 		details.append("narrow prompt")
 	elif not prompt.is_empty():
 		details.append("ready")
+	if auto_loading:
+		if _auto_pages_sent >= MAX_AUTO_PAGES:
+			stop_auto_load()
+			details.append("paused at %d pages" % MAX_AUTO_PAGES)
+		else:
+			details.append("loading…")
+			call_deferred("_step_auto_page")
 	pager_label.text = " · ".join(details)
+	load_all_button.set_pressed_no_signal(auto_loading)
+	load_all_button.text = "Pause" if auto_loading else "Load all"
+	load_all_button.tooltip_text = "Pause automatic paging" if auto_loading else "Keep advancing pages automatically"
+
+func _on_load_all_toggled(on: bool) -> void:
+	if not on:
+		stop_auto_load()
+		return
+	auto_loading = true
+	_auto_pages_sent = 0
+	load_all_button.text = "Pause"
+	load_all_button.tooltip_text = "Pause automatic paging"
+	if pager_bar.visible:
+		_step_auto_page()
+
+func _step_auto_page() -> void:
+	if not auto_loading or not pager_bar.visible:
+		return
+	if _auto_pages_sent >= MAX_AUTO_PAGES:
+		stop_auto_load()
+		return
+	_auto_pages_sent += 1
+	command_requested.emit("")
+
+func _sync_doc_meta() -> void:
+	if current_doc.is_empty():
+		doc_meta.visible = false
+		return
+	var meta_parts: PackedStringArray = []
+	var section: String = str(current_doc.get("section", ""))
+	if not section.is_empty():
+		meta_parts.append(section.capitalize())
+	var src: String = str(current_doc.get("source", ""))
+	if not src.is_empty():
+		meta_parts.append(src)
+	if bool(current_doc.get("paged", false)):
+		meta_parts.append("more pages waiting")
+	if not _nav_position_hint.is_empty():
+		meta_parts.append(_nav_position_hint)
+	doc_meta.text = " · ".join(meta_parts)
+	doc_meta.visible = not doc_meta.text.is_empty()
 
 func scroll_page(direction: int) -> void:
 	var bar: VScrollBar = body_label.get_v_scroll_bar()
@@ -231,3 +325,69 @@ func repaint() -> void:
 	HudStyle.tint(doc_meta, &"text_dim")
 	body_label.add_theme_color_override("default_color", HudStyle.ink(body_label, &"text"))
 	HudStyle.tint(pager_label, &"warning")
+
+static func index_of_post(posts: Array[Dictionary], target_num: int) -> int:
+	if target_num <= 0:
+		return -1
+	for i: int in range(posts.size()):
+		if int(posts[i].get("number", -1)) == target_num:
+			return i
+	return -1
+
+static func post_tooltip(row: Dictionary, unread: bool, kept: bool, archived: bool, seen: bool) -> String:
+	var parts: PackedStringArray = []
+	var author: String = str(row.get("author", "")).strip_edges()
+	if not author.is_empty():
+		parts.append(author)
+	var date_text: String = str(row.get("date", "")).strip_edges()
+	if not date_text.is_empty():
+		parts.append(date_text)
+	if unread:
+		parts.append("unread")
+	if kept:
+		parts.append("kept")
+	if archived:
+		parts.append("archived")
+	elif seen:
+		parts.append("seen")
+	return " · ".join(parts)
+
+static func build_post_button(row: Dictionary, selected_post: int) -> Button:
+	var num: int = int(row.get("number", 0))
+	var unread: bool = bool(row.get("unread", false))
+	var archived: bool = bool(row.get("archived", false))
+	var kept: bool = bool(row.get("kept", false))
+	var seen: bool = bool(row.get("seen", false))
+	var marker: String = "* " if unread else ("# " if kept else ("− " if archived else ""))
+	var is_sel: bool = num == selected_post
+	var btn := Button.new()
+	HudStyle.window_button(btn, "%s#%d %s" % [marker, num, str(row.get("title", ""))], &"primary" if is_sel else &"")
+	if archived and not is_sel:
+		HudStyle.tint(btn, &"text_dim")
+	btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+	btn.clip_text = true
+	btn.tooltip_text = post_tooltip(row, unread, kept, archived, seen)
+	return btn
+
+static func step_post_target(posts: Array[Dictionary], selected_post: int, delta: int) -> int:
+	var idx: int = index_of_post(posts, selected_post)
+	if idx >= 0:
+		var next_idx: int = idx + delta
+		if next_idx >= 0 and next_idx < posts.size():
+			return int(posts[next_idx].get("number", 0))
+		return -1
+	if selected_post > 0:
+		var next_num: int = maxi(1, selected_post + delta)
+		if next_num != selected_post:
+			return next_num
+	return -1
+
+static func sync_pane_nav(target_pane: ReaderPane, posts: Array[Dictionary], selected_post: int) -> void:
+	if selected_post <= 0:
+		target_pane.set_post_nav(false, false, false, "")
+		return
+	var idx: int = index_of_post(posts, selected_post)
+	if idx >= 0:
+		target_pane.set_post_nav(true, idx > 0, idx < posts.size() - 1, "Post %d of %d" % [idx + 1, posts.size()])
+	else:
+		target_pane.set_post_nav(true, selected_post > 1, true, "#%d" % selected_post)
