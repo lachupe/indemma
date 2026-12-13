@@ -108,7 +108,7 @@ def edge_noise(p):
 
 
 def edge_reach(p):
-    n = edge_noise(v2(p[0] * 0.19, p[1] * 0.19)) * 0.7 + edge_noise(v2(r(p[0] * 0.71) + 17.0, r(p[1] * 0.71) + 5.0)) * 0.3
+    n = edge_noise(v2(p[0] * r(0.19), p[1] * r(0.19))) * 0.7 + edge_noise(v2(r(p[0] * r(0.71)) + 17.0, r(p[1] * r(0.71)) + 5.0)) * 0.3
     return EDGE_WANDER * smoothstep(0.18, 0.82, n)
 
 
@@ -234,7 +234,7 @@ def way_share(relief, local, side, ways):
     if off >= WAY_EASE + WAY_WOBBLE:
         return 0.0
     world = v2(relief[0] + local[0], relief[1] + local[1])
-    wobble = (relief_noise(v2(r(world[0] * 0.23) + 41.0, r(world[1] * 0.23) + 13.0)) - 0.5) * 2.0 * WAY_WOBBLE
+    wobble = (relief_noise(v2(r(world[0] * r(0.23)) + 41.0, r(world[1] * r(0.23)) + 13.0)) - 0.5) * 2.0 * WAY_WOBBLE
     held = 1.0 if ways & (1 << ((side + 2) % 4)) else smoothstep(0.0, WAY_START, toward)
     return (1.0 - smoothstep(WAY_LEVEL + wobble, WAY_EASE + wobble, off)) * held
 
@@ -353,7 +353,7 @@ def hill_height(relief, local):
     if len(relief) < 11 or relief[2] < 0.0:
         return 0.0
     world = v2(relief[0] + local[0], relief[1] + local[1])
-    mask = smoothstep(RELIEF_FLAT + relief_noise(v2(world[0] * 0.19, world[1] * 0.19)) * 0.6, RELIEF_FULL, length(local))
+    mask = smoothstep(RELIEF_FLAT + relief_noise(v2(world[0] * r(0.19), world[1] * r(0.19))) * 0.6, RELIEF_FULL, length(local))
     if mask <= 0.0:
         return 0.0
     u = smoothstep(0.0, 1.0, abs(local[0]) / 8.0)
@@ -364,8 +364,8 @@ def hill_height(relief, local):
     rise = relief[2] * (1.0 - u) * (1.0 - v) + across * u * (1.0 - v) + along * (1.0 - u) * v + corner * u * v
     if rise <= 0.0:
         return 0.0
-    swell = relief_noise(v2(world[0] * 0.043, world[1] * 0.043)) * 0.6 + relief_noise(v2(world[0] * 0.11, world[1] * 0.11)) * 0.28 \
-        + relief_noise(v2(world[0] * 0.29, world[1] * 0.29)) * 0.12
+    swell = relief_noise(v2(world[0] * r(0.043), world[1] * r(0.043))) * 0.6 + relief_noise(v2(world[0] * r(0.11), world[1] * r(0.11))) * 0.28 \
+        + relief_noise(v2(world[0] * r(0.29), world[1] * r(0.29))) * 0.12
     shape = 0.05 + smoothstep(0.3, 0.72, swell) * 0.15 + knolls(world)
     return rise * mask * shape * land_fade(relief, local, world) * (1.0 - way_cover(relief, local))
 
