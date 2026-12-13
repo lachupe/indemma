@@ -7,9 +7,9 @@ from __future__ import annotations
 import math
 
 from bake.layout_py import map_layout
+from bake.shared import grid
 
 NONE, SAMPLER, FINE = 0, 1, 2
-LEVEL_HEIGHT = 4.6
 
 
 class LandAsked(NotImplementedError):
@@ -77,7 +77,7 @@ def same_band(layout, a, b):
     lb = lifts.get(b, 0.0)
     if la == lb:
         return True
-    return abs(la - lb) < LEVEL_HEIGHT * 0.5 * min(map_layout.scale_of(layout, a), map_layout.scale_of(layout, b))
+    return abs(la - lb) < grid.LEVEL_HEIGHT * 0.5 * min(map_layout.scale_of(layout, a), map_layout.scale_of(layout, b))
 
 
 def seated_floor(layout, baked, rid):

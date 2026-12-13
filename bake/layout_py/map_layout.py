@@ -11,6 +11,7 @@ from bake.layout_py.godot_values import NULL_CALLABLE, GodotObject, Vector2, Vec
 from bake.room_rules.room_facts import death_kind
 from bake.shared import exit_rule, keys, vocab
 from bake.shared import vec32 as v32
+from bake.shared import grid
 
 WORLD = ""
 RULES = ("displaced",)
@@ -141,8 +142,6 @@ BESIDE_GAP = 0.02
 BESIDE_OVERLAP = 0.25
 RECT_EPSILON = 0.001
 NOBODY = ()
-SIZE = 16.0
-LEVEL_HEIGHT = 4.6
 WATER_TERRAIN = None
 BUILT_OR_DUG = ("CITY", "INDOORS", "TUNNEL", "CAVERN", "UNDERWATER")
 

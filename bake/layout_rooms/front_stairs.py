@@ -14,9 +14,9 @@ from bake.layout_rooms import seat_vertical
 from bake.shared import exit_rule
 from bake.shared import vec32 as v32
 from bake.ways import kinds, way_encode, way_heights, way_records
+from bake.shared import grid
 
 SCHEMA = 1
-GRID_SIZE = 16.0
 
 
 def laid_of(reads, layout, land, positions):
@@ -116,7 +116,7 @@ def inside_block(record, direction, dims, scale, margin):
     box = way_records.stand_box(record, direction, dims, scale)
     if box is None or (box[2] == 0.0 and box[3] == 0.0) or bool(record.get("hand", False)) or at_a_face(record):
         return record
-    half = v32.mul(v32.mul(dims, GRID_SIZE), 0.5)
+    half = v32.mul(v32.mul(dims, grid.CELL_UNITS), 0.5)
     end = v32.add((box[0], box[1]), (box[2], box[3]))
     shift = v32.v2(shift_of(box[0] - margin, end[0] + margin, half[0]), shift_of(box[1] - margin, end[1] + margin, half[1]))
     if shift == (0.0, 0.0):
