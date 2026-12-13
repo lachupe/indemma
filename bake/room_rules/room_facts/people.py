@@ -14,9 +14,7 @@ class People:
         self.rooms = Tracked(rooms)
 
     @classmethod
-    def read(cls, catalogue, path):
-        with open(path, encoding="utf-8") as handle:
-            doc = json.load(handle)
+    def of_doc(cls, catalogue, doc):
         if isinstance(doc.get("rooms"), dict):
             return cls(doc["rooms"])
         people, by = doc.get("people") or {}, doc.get("by") or {}
@@ -26,6 +24,11 @@ class People:
             if rid:
                 rooms[rid] = [str(value), str(by.get(key, ""))]
         return cls(rooms)
+
+    @classmethod
+    def read(cls, catalogue, path):
+        with open(path, encoding="utf-8") as handle:
+            return cls.of_doc(catalogue, json.load(handle))
 
     def of(self, rid):
         found = self.rooms.get(rid)

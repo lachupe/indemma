@@ -222,10 +222,9 @@ class Declared(unittest.TestCase):
                     with open(os.path.join(work, tag, step_folders.LOG)) as log_handle:
                         self.assertEqual(rc, 0, log_handle.read())
                     self.assertTrue(os.path.isfile(os.path.join(work, tag, step_folders.DONE)), tag)
-                self.assertIn("front_stairs.var", os.listdir(os.path.join(work, "6w", "in")))
-                self.assertIn("people.json", os.listdir(os.path.join(work, "6w", "in")))
+                self.assertEqual(os.listdir(os.path.join(work, "6w", "in")), [])
                 self.assertIn("cave_shell.bin", os.listdir(os.path.join(work, "8s", "in")))
-                self.assertIn("front_stairs.var", os.listdir(os.path.join(work, "8s", "in")))
+                self.assertNotIn("front_stairs.var", os.listdir(os.path.join(work, "8s", "in")))
                 self.assertEqual(os.listdir(os.path.join(work, "8w", "in")), [])
                 removed = step_folders.forget(work, "6w")
                 self.assertEqual(removed, ["6w"] + steps[steps.index("7"):steps.index("8s")] + ["8s", "8w"])
@@ -963,22 +962,24 @@ class RoomTilesSteps(unittest.TestCase):
 
 
 class TheLandLayoutReadsTheFilesItNeeds(unittest.TestCase):
-    TWINS = {"people.json": "2p", "front_stairs.json": "3l", "front_stairs.var": "3l"}
+    TWINS = ("people.json", "front_stairs.json", "front_stairs.var", "edges_land.json.gz")
 
-    def test_6e_6w_8s_and_8_link_the_people_and_the_front_stairs_with_their_twin(self):
+    def test_6e_6w_8s_and_8_read_people_and_front_stairs_from_the_store(self):
         for tag in ("6e", "6w", "8s", "8"):
             linked = step_folders.links(tag)
-            for name, producer in self.TWINS.items():
-                self.assertEqual(linked.get(name), producer, "%s: %s" % (tag, name))
+            for name in self.TWINS:
+                self.assertNotIn(name, linked, "%s: %s" % (tag, name))
+            self.assertIn(("store", "people"), recipe.RELEASE_STEPS[tag].reads, tag)
+            self.assertIn(("store", "layout_stair"), recipe.RELEASE_STEPS[tag].reads, tag)
 
     def test_8_takes_its_ways_and_their_twin_from_8w_not_7(self):
         linked = step_folders.links("8")
         self.assertEqual((linked["ways.json.gz"], linked["ways.var"]), ("8w", "8w"))
 
-    def test_6e_and_6w_link_no_runs_folder_and_name_their_land_files(self):
+    def test_6e_and_6w_read_stage_1_land_from_the_store_not_step_5_files(self):
         for tag in ("6e", "6w"):
-            self.assertNotIn("runs", step_folders.links(tag), tag)
-            self.assertNotIn(("5", "*"), recipe.RELEASE_STEPS[tag].reads, tag)
+            self.assertEqual(step_folders.links(tag), {}, tag)
+            self.assertIn(("store", "land_surface.land"), recipe.RELEASE_STEPS[tag].reads, tag)
 
     def test_every_twinned_json_step_declares_its_var_twin_in_its_own_writes(self):
         from bake.shared import godot_variant

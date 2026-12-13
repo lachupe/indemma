@@ -79,8 +79,6 @@ def made_land(folder, owned=(), water=None, steps=(), heights=None, land=None, f
     if ledges:
         json.dump({"ledges": []}, open(os.path.join(folder, "ledges.json"), "w"))
         meta["ledges"] = {"file": "ledges.json", "count": 0}
-    if front is not None:
-        json.dump({"schema": 1, "rooms": front}, open(os.path.join(folder, land_input.FRONT_STAIRS), "w"))
     if shell:
         open(os.path.join(folder, land_input.CAVE_SHELL), "wb").close()
     json.dump(meta, open(os.path.join(folder, "world.json"), "w"))
@@ -132,15 +130,15 @@ class Reader(unittest.TestCase):
 
     def test_the_story_is_the_surfaces_heights_document_shared(self):
         heights = {"rooms": {"5": {"floor": 3, "land": True}}, "fixed": {}, "spaces": {"space:a": {"level": 1.5}}}
-        folder = made_land(os.path.join(self.tmp.name, "land"), owned=[(0, 0)], heights=heights, front={}, shell=True, ledges=True)
-        inputs = land_input.of_step("8", folder)
+        folder = made_land(os.path.join(self.tmp.name, "land"), owned=[(0, 0)], heights=heights, shell=True, ledges=True)
+        inputs = land_input.of_step("8", folder, people={}, front={})
         self.assertIs(inputs.story.data["rooms"], inputs.surface.room_heights)
         self.assertEqual(inputs.surface.room_heights["5"]["floor"], 3.0)
         self.assertEqual(inputs.surface.space_heights, {"space:a": {"level": 1.5}})
         self.assertTrue(inputs.shell)
-        self.assertIsNone(land_input.of_step("6e", folder).story)
-        self.assertFalse(land_input.of_step("6e", folder).shell)
-        self.assertFalse(land_input.of_step("8", folder, heights_on=False).story.loaded)
+        self.assertIsNone(land_input.of_step("6e", folder, people={}, front={}).story)
+        self.assertFalse(land_input.of_step("6e", folder, people={}, front={}).shell)
+        self.assertFalse(land_input.of_step("8", folder, heights_on=False, people={}, front={}).story.loaded)
         self.assertIsNone(inputs.ends)
         self.assertEqual(inputs.front, {})
 
@@ -148,16 +146,18 @@ class Reader(unittest.TestCase):
         from types import SimpleNamespace
         from bake.layout_py import layout_load
         heights = {"rooms": {"5": {"floor": 3, "land": True}}, "fixed": {}, "spaces": {}}
-        no_heights = made_land(os.path.join(self.tmp.name, "no_heights"), owned=[(0, 0)], heights=False, front={}, shell=True, ledges=True)
+        no_heights = made_land(os.path.join(self.tmp.name, "no_heights"), owned=[(0, 0)], heights=False, shell=True, ledges=True)
         with self.assertRaises(ws.NoLand):
-            land_input.of_step("8", no_heights)
-        no_stairs = made_land(os.path.join(self.tmp.name, "no_stairs"), owned=[(0, 0)], heights=heights, shell=True)
+            land_input.of_step("8", no_heights, people={}, front={})
+        ok_land = made_land(os.path.join(self.tmp.name, "ok_land"), owned=[(0, 0)], heights=heights, shell=True)
         with self.assertRaises(ws.NoLand):
-            land_input.of_step("6e", no_stairs)
-        no_shell = made_land(os.path.join(self.tmp.name, "no_shell"), owned=[(0, 0)], heights=heights, front={}, shell=False, ledges=True)
+            land_input.of_step("6e", ok_land, people={})
         with self.assertRaises(ws.NoLand):
-            land_input.of_step("8s", no_shell)
-        self.assertFalse(land_input.of_step("6e", no_shell).shell)
+            land_input.of_step("6e", ok_land, front={})
+        no_shell = made_land(os.path.join(self.tmp.name, "no_shell"), owned=[(0, 0)], heights=heights, shell=False, ledges=True)
+        with self.assertRaises(ws.NoLand):
+            land_input.of_step("8s", no_shell, people={}, front={})
+        self.assertFalse(land_input.of_step("6e", no_shell, people={}, front={}).shell)
         bad_surface = SimpleNamespace(loaded=True, fits=lambda _c, _l: False)
         with self.assertRaises(ws.NoLand):
             layout_load.take_land(None, None, SimpleNamespace(surface=bad_surface, folder=no_shell, story=None))
@@ -168,12 +168,12 @@ class Reader(unittest.TestCase):
 
     def test_missing_or_corrupt_cuts_water_and_6e_heights_raise_no_land(self):
         heights = {"rooms": {"5": {"floor": 3, "land": True}}, "fixed": {}, "spaces": {}}
-        no_heights = made_land(os.path.join(self.tmp.name, "e_no_heights"), owned=[(0, 0)], heights=False, front={})
+        no_heights = made_land(os.path.join(self.tmp.name, "e_no_heights"), owned=[(0, 0)], heights=False)
         with self.assertRaises(ws.NoLand):
-            land_input.of_step("6e", no_heights)
-        empty_heights = made_land(os.path.join(self.tmp.name, "e_empty_heights"), owned=[(0, 0)], heights={"rooms": {}, "fixed": {}, "spaces": {}}, front={})
+            land_input.of_step("6e", no_heights, people={}, front={})
+        empty_heights = made_land(os.path.join(self.tmp.name, "e_empty_heights"), owned=[(0, 0)], heights={"rooms": {}, "fixed": {}, "spaces": {}})
         with self.assertRaises(ws.NoLand):
-            land_input.of_step("6e", empty_heights)
+            land_input.of_step("6e", empty_heights, people={}, front={})
         bad_cuts = made_land(os.path.join(self.tmp.name, "bad_cuts"), owned=[(0, 0)], heights=heights, front={})
         meta = json.load(open(os.path.join(bad_cuts, "world.json")))
         meta["surface"]["cuts"] = {"file": "missing_cuts.bin", "width": 560, "height": 24, "format": "R8"}
@@ -281,17 +281,17 @@ class Reader(unittest.TestCase):
         ws.pack_cached.cache_clear()
         with self.assertRaises(ws.NoLand):
             ws.WorldSurface.of_folder(no_fixed)
-        no_massifs = made_land(os.path.join(self.tmp.name, "no_massifs"), owned=[(0, 0)], heights=heights, front={}, massifs=False)
+        no_massifs = made_land(os.path.join(self.tmp.name, "no_massifs"), owned=[(0, 0)], heights=heights, massifs=False)
         ws.pack_cached.cache_clear()
         with self.assertRaises(ws.NoLand):
-            land_input.of_step("6e", no_massifs)
-        no_ledges = made_land(os.path.join(self.tmp.name, "no_ledges"), owned=[(0, 0)], heights=heights, front={}, shell=True, ledges=False)
+            land_input.of_step("6e", no_massifs, people={}, front={})
+        no_ledges = made_land(os.path.join(self.tmp.name, "no_ledges"), owned=[(0, 0)], heights=heights, shell=True, ledges=False)
         ws.pack_cached.cache_clear()
-        self.assertFalse(land_input.of_step("6e", no_ledges).surface.ledges_shipped)
+        self.assertFalse(land_input.of_step("6e", no_ledges, people={}, front={}).surface.ledges_shipped)
         with self.assertRaises(ws.NoLand):
-            land_input.of_step("8", no_ledges)
+            land_input.of_step("8", no_ledges, people={}, front={})
         for missing_key in ("mask", "document", "water", "cuts", "faces"):
-            folder = made_land(os.path.join(self.tmp.name, "omit_" + missing_key), owned=[(0, 0)], heights=heights, front={})
+            folder = made_land(os.path.join(self.tmp.name, "omit_" + missing_key), owned=[(0, 0)], heights=heights)
             meta = json.load(open(os.path.join(folder, "world.json")))
             del meta["surface"][missing_key]
             json.dump(meta, open(os.path.join(folder, "world.json"), "w"))
@@ -299,13 +299,13 @@ class Reader(unittest.TestCase):
             ws.pack_cached.cache_clear()
             with self.assertRaises(ws.NoLand, msg=missing_key):
                 ws.WorldSurface.of_folder(folder)
-        no_sockets = made_land(os.path.join(self.tmp.name, "no_sockets"), owned=[(0, 0)], heights=heights, front={})
+        no_sockets = made_land(os.path.join(self.tmp.name, "no_sockets"), owned=[(0, 0)], heights=heights)
         json.dump({"plates": {}}, open(os.path.join(no_sockets, "surface.json"), "w"))
         godot_variant.twin_all(no_sockets, skip=("side_banks.json",))
         ws.pack_cached.cache_clear()
         with self.assertRaises(ws.NoLand):
             ws.WorldSurface.of_folder(no_sockets)
-        no_sea_mask = made_land(os.path.join(self.tmp.name, "no_sea_mask"), owned=[(0, 0)], heights=heights, front={}, sea_mask=False)
+        no_sea_mask = made_land(os.path.join(self.tmp.name, "no_sea_mask"), owned=[(0, 0)], heights=heights, sea_mask=False)
         ws.pack_cached.cache_clear()
         with self.assertRaises(ws.NoLand):
             ws.WorldSurface.of_folder(no_sea_mask)

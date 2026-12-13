@@ -28,6 +28,7 @@
     "bake.shared.keys",
     "bake.shared.land_codecs",
     "bake.shared.land_samples",
+    "bake.shared.land_surface_pieces",
     "bake.shared.lexicon",
     "bake.shared.manifest",
     "bake.shared.map_seed",
@@ -503,7 +504,8 @@
     "bake.edges.land_ask": "Asked: the land questions answered as a bake with no land answers them (the edge step's one owner of a land answer)",
     "bake.props.pieces": "rooms_of: the props pieces this step reads from the store as the props layer (the props step's one reader of its pieces)",
     "bake.ways.ground_asks": "GroundAsks: the ground records' way keys (gw, pc) asked of the way rules over the live layout (the ways' one owner)",
-    "bake.layout.baked_layout": "state_of: the land layout's state as BakedLayout keeps it (the layout step's one encoder)"
+    "bake.layout.baked_layout": "state_of: the land layout's state as BakedLayout keeps it (the layout step's one encoder)",
+    "bake.people.people_pieces": "doc_of: the people pieces step 3l reads from the store instead of people.json"
    },
    "rows": {
     "layout_rooms": {
@@ -947,12 +949,15 @@
     "bake.layout.land_layout": "the land stage's layout the ways are placed on: frames, rects, the ground records, the plates (LandLayout)",
     "bake.edges.kit_face": "whether a wall kit of a family exists, the edges' one answer, for a side's depth",
     "bake.edges.land_ask": "the edge step's land answers (land_answer pieces) the rooms' boundary reads when the ways are placed",
+    "bake.edge_land.answered_edges": "load_answered: the edge table answered by stage 1's land, read from the store instead of edges_land.json.gz",
     "bake.side_pieces.leaf_frame": "the heights a leaf is framed at and the leaves left unframed: the way records' frames",
     "bake.side_pieces.yard_kinds": "the built lines of a yard: a way's yard gate stands in one",
     "bake.cave_shell.shell_members": "the cave shell's members' interface (record_of): the shell's rooms are placed by their rock's rule",
     "bake.props.kinds": "the props piece kind a way's room is woken by",
     "bake.props.pieces": "the required props pieces reader: raises NoProps where the props step has not run, never an empty layer",
-    "bake.layout_rooms.transform_layout_rooms": "land_step, baked: the 6w and 8s layout on the step's land, put as the stage's layout pieces (the land layout chain (lay_out: load, place, seat; baked: the records filled and encoded), one owner shared with 3l)"
+    "bake.layout_rooms.transform_layout_rooms": "land_step, baked: the 6w and 8s layout on the step's land, put as the stage's layout pieces (the land layout chain (lay_out: load, place, seat; baked: the records filled and encoded), one owner shared with 3l)",
+    "bake.layout_rooms.stair_pieces": "ids_of: the front stairs pieces read from the store instead of front_stairs.json",
+    "bake.people.people_pieces": "rows_of, doc_of: the people pieces read from the store instead of people.json"
    },
    "code": {
     "way_export": {
@@ -1487,7 +1492,10 @@
     "bake.edges.land_ask": "the edges' own ask of the land (its rows and keys) is the format the land answers",
     "bake.props.kinds": "the props piece kind the face answers are keyed by",
     "bake.props.pieces": "the required props pieces reader: raises NoProps where the props step has not run, never an empty layer",
-    "bake.layout_rooms.transform_layout_rooms": "land_step: the 6e layout on the step's land, its raised faces answered over it (the land layout chain (lay_out: load, place, seat; baked: the records filled and encoded), one owner shared with 3l)"
+    "bake.layout_rooms.transform_layout_rooms": "land_step: the 6e layout on the step's land, its raised faces answered over it (the land layout chain (lay_out: load, place, seat; baked: the records filled and encoded), one owner shared with 3l)",
+    "bake.layout_rooms.kinds": "STAIR: the front stairs piece kind tracked in Dirty inputs",
+    "bake.layout_rooms.stair_pieces": "ids_of: the front stairs pieces read from the store instead of front_stairs.json",
+    "bake.people.people_pieces": "doc_of: the people pieces read from the store instead of people.json"
    },
    "rows": {
     "edge_land": {
@@ -1564,7 +1572,9 @@
    "imports": {
     "bake.layout_rooms.transform_layout_rooms": "place, lay_out, baked: the found land's search and the game's load laid out on the step's land (the land layout chain (lay_out: load, place, seat; baked: the records filled and encoded), one owner shared with 3l)",
     "bake.props.pieces": "rooms_of: the props pieces this step reads from the store as the props layer (the props step's one reader of its pieces)",
-    "bake.ways.way_records": "game_ends: the way records' ends the game's load places the ways by (the ways' one reader of the records file)"
+    "bake.ways.way_records": "game_ends: the way records' ends the game's load places the ways by (the ways' one reader of the records file)",
+    "bake.layout_rooms.stair_pieces": "ids_of: the front stairs pieces read from the store instead of front_stairs.json",
+    "bake.people.people_pieces": "doc_of: the people pieces read from the store instead of people.json"
    },
    "code": {
     "layout": {
