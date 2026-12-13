@@ -1,0 +1,113 @@
+"""The land layout's one reader of a land step's folder (bake/layout_py/world_surface.py, land_input.py): WorldSurface.load_file's rules
+on a made-up land folder.
+
+    python3 -m pytest -q tests/test_layout_land_input.py
+"""
+import json
+import math
+import os
+import sys
+import tempfile
+import unittest
+import zlib
+
+import numpy as np
+
+TESTS = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [os.path.dirname(TESTS), TESTS]
+from bake.land_fixture import TEXELS, write_land  # noqa: E402
+from bake.layout_py import godot_values as gv  # noqa: E402
+from bake.layout_py import land_input  # noqa: E402
+from bake.layout_py import world_surface as ws  # noqa: E402
+from bake.shared import godot_variant  # noqa: E402
+
+BOX = (0, 69, -1, 1)
+
+
+def made_land(folder, owned=(), water=None, steps=(), heights=None):
+    west, east, south, north = BOX
+    wide, deep = east - west + 1, north - south + 1
+    write_land(folder, BOX)
+    meta = json.load(open(os.path.join(folder, "world.json")))
+    coarse = np.zeros((deep * TEXELS, wide * TEXELS), "<f2")
+    with open(os.path.join(folder, "height.bin"), "wb") as handle:
+        handle.write(zlib.compress(coarse.tobytes()))
+    meta["height"] = {"file": "height.bin", "width": wide * TEXELS, "height": deep * TEXELS, "texels_per_room": TEXELS, "detail_baked": True}
+    bits = np.zeros(deep * wide, np.uint8)
+    for x, y in owned:
+        bits[(north - y) * wide + (x - west)] = 1
+    with open(os.path.join(folder, "surface_mask.bin"), "wb") as handle:
+        handle.write(zlib.compress(np.packbits(bits, bitorder="little").tobytes()))
+    meta["surface"] = dict(meta["surface"], mask={"file": "surface_mask.bin", "width": wide, "height": deep})
+    if water is not None:
+        reaches, runs = water
+        doc = {"reaches": reaches, "rooms": {"7": 2}, "steps": list(steps), "decks": {"9": 3}, "waded": ["7"]}
+        json.dump(doc, open(os.path.join(folder, "water.json"), "w"))
+        with open(os.path.join(folder, "water.bin"), "wb") as handle:
+            handle.write(zlib.compress(np.array(runs, "<i4").tobytes()))
+        meta["surface"]["water"] = {"file": "water.json", "runs": "water.bin", "runs_count": len(runs)}
+    if heights is not None:
+        json.dump(heights, open(os.path.join(folder, "heights.json"), "w"))
+    json.dump(meta, open(os.path.join(folder, "world.json"), "w"))
+    godot_variant.twin_all(folder, skip=("side_banks.json",))
+    return folder
+
+
+class Reader(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        ws._CACHED.clear()
+
+    def land(self, **kw):
+        return ws.WorldSurface.of_folder(made_land(os.path.join(self.tmp.name, "land"), **kw))
+
+    def test_a_cell_is_owned_by_its_bit_rows_north_to_south_least_bit_first(self):
+        surface = self.land(owned=[(3, 1), (0, -1), (69, 0)])
+        self.assertEqual(surface.owned_cells, 3)
+        self.assertTrue(surface.owns(3, 1) and surface.owns(0, -1) and surface.owns(69, 0))
+        self.assertFalse(surface.owns(3, 0) or surface.owns(70, 0) or surface.owns(1, 1))
+
+    def test_nothing_owned_reads_no_plates_and_no_cuts(self):
+        surface = self.land()
+        self.assertEqual((surface.owned, surface.owned_source, surface.cuts), (b"", "off", None))
+
+    def test_reach_levels_and_flows_are_float32_rooms_are_ints(self):
+        surface = self.land(owned=[(0, 0)], water=([{"id": 1, "level": 0.1, "flow": [0.3, 0.0]}, {"id": 2, "level": 2.5}], [[0, 0, 1, 2]]))
+        self.assertEqual(surface.water_levels[1], float(np.float32(0.1)))
+        self.assertEqual(surface.water_flows[1].x, float(np.float32(0.3)))
+        self.assertEqual(surface.water_rooms, {"7": 2})
+        self.assertIs(type(surface.water_rooms["7"]), int)
+        self.assertEqual(surface.water_decks, {"9": 3.0})
+        self.assertEqual(surface.water_level_of("7"), 2.5)
+        self.assertTrue(math.isnan(surface.water_level_of("8")))
+
+    def test_a_run_is_cut_at_the_chunk_columns(self):
+        surface = self.land(owned=[(0, 0)], water=([{"id": 1, "level": 1.0}], [[5, 60, 10, 1]]))
+        self.assertEqual(surface.water_chunks, {gv.Vector2i(0, 0): [5, 60, 4, 1], gv.Vector2i(1, 0): [5, 64, 6, 1]})
+        self.assertEqual((surface.reach_at(63, 5), surface.reach_at(69, 5), surface.reach_at(70, 5)), (1, 1, 0))
+
+    def test_a_fall_parts_two_reaches_a_plain_step_joins_them(self):
+        steps = [{"upper": 1, "lower": 2}, {"upper": 2, "lower": 3, "fall": True}]
+        surface = self.land(owned=[(0, 0)], water=([{"id": n, "level": 1.0} for n in (1, 2, 3)], [[0, 0, 1, 1]]), steps=steps)
+        group, parted = surface._sheet_group, surface._sheet_parted
+        self.assertTrue(ws.sheet_joined(1, 2, group, parted))
+        self.assertFalse(ws.sheet_joined(2, 3, group, parted))
+
+    def test_the_story_is_the_surfaces_heights_document_shared(self):
+        heights = {"rooms": {"5": {"floor": 3, "land": True}}, "spaces": {"space:a": {"level": 1.5}}}
+        folder = made_land(os.path.join(self.tmp.name, "land"), owned=[(0, 0)], heights=heights)
+        inputs = land_input.of_step("8", folder)
+        self.assertIs(inputs.story.data["rooms"], inputs.surface.room_heights)
+        self.assertEqual(inputs.surface.room_heights["5"]["floor"], 3.0)
+        self.assertEqual(inputs.surface.space_heights, {"space:a": {"level": 1.5}})
+        self.assertFalse(land_input.of_step("6e", folder).story.loaded)
+        self.assertTrue(inputs.rules)
+
+    def test_a_folder_without_a_world_is_no_land(self):
+        with self.assertRaises(ws.NoLand):
+            ws.WorldSurface.of_folder(self.tmp.name)
+
+
+if __name__ == "__main__":
+    unittest.main()

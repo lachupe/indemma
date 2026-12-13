@@ -8,6 +8,7 @@ image_text(), the name the dumps give an Image (size, format, mipmaps, sha256 of
 only), cover_cells (drawn only), the textures."""
 from __future__ import annotations
 
+import copy
 import hashlib
 import math
 import os
@@ -54,9 +55,19 @@ def image_text(data, width, height, fmt, mipmaps=False):
     return "Image %dx%d format %d mipmaps %s sha256 %s" % (width, height, fmt, "true" if mipmaps else "false", hashlib.sha256(data).hexdigest())
 
 
+_CACHED = {}
+
+
 def pack_of(path):
     twin = godot_variant.twin_path(path)
     return game_file.read_file(twin) if os.path.exists(twin) else None
+
+
+def pack_cached(path):
+    twin = godot_variant.twin_path(path)
+    if twin not in _CACHED:
+        _CACHED[twin] = pack_of(path)
+    return _CACHED[twin]
 
 
 def pack_exists(path):
@@ -221,7 +232,7 @@ class WorldSurface:
         if not pack_exists(path):
             self.error = "No world surface at %s (tools/world_bake.py makes it)" % path
             return False
-        parsed = pack_of(path)
+        parsed = copy.deepcopy(pack_cached(path))
         if not isinstance(parsed, dict) or int(parsed.get("schema", 0)) != SCHEMA:
             self.error = "%s is not a world surface of schema %d" % (path, SCHEMA)
             return False
@@ -536,7 +547,7 @@ class WorldSurface:
         self.fine, self.fine_info = image, spec
         self.heights_path = os.path.join(folder, HEIGHTS)
         if pack_exists(self.heights_path):
-            parsed = pack_of(self.heights_path)
+            parsed = pack_cached(self.heights_path)
             if isinstance(parsed, dict) and isinstance(parsed.get("rooms"), dict):
                 self.room_heights = parsed["rooms"]
                 self.room_fixed = parsed["fixed"] if isinstance(parsed.get("fixed"), dict) else {}
