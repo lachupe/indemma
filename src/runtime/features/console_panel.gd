@@ -8,6 +8,7 @@ signal summoned
 signal notice_written
 signal settings_requested
 signal settings_changed
+signal link_clicked(kind: String, payload: String)
 
 const VISIBLE_LINES: int = 3
 const SCROLLBACK_LINES: int = 1000
@@ -202,6 +203,7 @@ func _ready() -> void:
 		label.scroll_following = true
 		label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 		label.selection_enabled = true
+		label.meta_underlined = false
 		label.focus_mode = Control.FOCUS_NONE
 		label.add_theme_font_override("normal_font", monospace)
 		label.add_theme_font_override("bold_font", HudStyle.monospace(true))
@@ -210,6 +212,7 @@ func _ready() -> void:
 		label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		label.visible = label == transcript
 		label.gui_input.connect(on_label_input.bind(label))
+		label.meta_clicked.connect(_on_meta_clicked)
 		if label == live:
 			divider.name = "SplitDivider"
 			divider.color = Color(HudStyle.ink(null, &"outline"), 0.55)
@@ -566,7 +569,7 @@ func write_viewed(title: String, text: String) -> void:
 		while body.ends_with("\n"):
 			body = body.left(-1)
 		for line: String in body.split("\n", true):
-			_main.add(colours.to_bbcode(line), time, "viewed")
+			_main.add(linkify_bbcode(colours.to_bbcode(line)), time, "viewed")
 		_main.trim(scrollback_lines)
 		if channel == "main":
 			queue_render()
@@ -638,6 +641,10 @@ signal auto_filter_changed
 var _log_all: Array[Dictionary] = []
 var auto_hidden: bool = false
 var auto_hidden_sources: Dictionary[String, bool] = {}
+var _last_log_plain: String = ""
+var _last_log_base: String = ""
+var _last_log_source: String = ""
+var _last_log_count: int = 0
 
 const ECHO_TAG: String = "echo"
 
@@ -683,13 +690,34 @@ func restore_auto_filter(settings: Variant) -> void:
 func write_log(line: String, entry: Dictionary) -> void:
 	if line.is_empty() or not _store.has("log"):
 		return
+	var linked: String = linkify_bbcode(line)
 	var time: float = float(entry.get("received", now()))
-	_log_all.append({"line": line, "entry": entry, "time": time})
+	var plain: String = str(entry.get("plain", "")).strip_edges()
+	if plain.is_empty():
+		plain = strip_bbcode(line).strip_edges()
+	var src: String = str(entry.get("source", ""))
+	var collapsible: bool = not plain.is_empty() and not bool(entry.get("local", false)) and not (ECHO_TAG in entry.get("tags", []))
+	if collapsible and not log_hides(entry) and _store["log"].size() > 0 and plain == _last_log_plain and src == _last_log_source:
+		_last_log_count += 1
+		var collapsed: String = "%s [color=%s]×%d[/color]" % [_last_log_base, HudStyle.markup_colour(&"text_dim"), _last_log_count]
+		_store["log"].set_last(collapsed, time)
+		if not _log_all.is_empty():
+			_log_all[_log_all.size() - 1]["line"] = collapsed
+			_log_all[_log_all.size() - 1]["time"] = time
+		_views["log"].written = false
+		if channel == "log":
+			queue_render()
+		return
+	_log_all.append({"line": linked, "entry": entry, "time": time})
 	if _log_all.size() > scrollback_lines:
 		_log_all = _log_all.slice(_log_all.size() - scrollback_lines)
 	if log_hides(entry):
 		return
-	append_to("log", line, time, str(entry.get("source", "")))
+	_last_log_plain = plain if collapsible else ""
+	_last_log_base = linked
+	_last_log_source = src
+	_last_log_count = 1
+	append_to("log", linked, time, src)
 	log_entries.append(entry)
 	var kept: int = _store["log"].size()
 	if log_entries.size() > kept:
@@ -698,6 +726,7 @@ func write_log(line: String, entry: Dictionary) -> void:
 func refilter_log() -> void:
 	if not _store.has("log"):
 		return
+	_last_log_plain = ""
 	var lines := PackedStringArray()
 	var times := PackedFloat64Array()
 	var kinds := PackedStringArray()
@@ -713,8 +742,8 @@ func refilter_log() -> void:
 	if channel == "log":
 		render()
 
-func log_entry_at(point: Vector2, on: RichTextLabel = null) -> Dictionary:
-	var view: TabView = _views["log"]
+func _line_index_at(tab: String, point: Vector2, on: RichTextLabel = null) -> int:
+	var view: TabView = _views[tab]
 	var label: RichTextLabel = on if on != null else view.label
 	var y: float = point.y + float(label.get_v_scroll_bar().value)
 	var paragraph: int = -1
@@ -724,16 +753,16 @@ func log_entry_at(point: Vector2, on: RichTextLabel = null) -> Dictionary:
 		else:
 			break
 	if paragraph < 0:
-		return {}
-	var log_store: ConsoleLines = _store["log"]
-	var lines: int = log_store.size()
+		return -1
+	var store: ConsoleLines = _store[tab]
+	var lines: int = store.size()
 	var counts: PackedInt32Array = view.paragraphs
 	var first: int = 0
-	if label == live:
+	if label == live and tab == channel:
 		first = _live_first
 		counts = PackedInt32Array()
 		for index: int in range(first, lines):
-			counts.append(log_store.line_at(index).count("\n") + 1)
+			counts.append(store.line_at(index).count("\n") + 1)
 	var line: int = 0
 	var counted: int = 0
 	for index: int in range(counts.size()):
@@ -743,22 +772,156 @@ func log_entry_at(point: Vector2, on: RichTextLabel = null) -> Dictionary:
 			break
 		line = index + 1
 	line += first
-	if line < 0 or line >= lines or log_entries.is_empty():
+	return line if line >= 0 and line < lines else -1
+
+func log_entry_at(point: Vector2, on: RichTextLabel = null) -> Dictionary:
+	var line: int = _line_index_at("log", point, on)
+	if line < 0 or log_entries.is_empty():
 		return {}
+	var lines: int = _store["log"].size()
 	var at_entry: int = line - (lines - log_entries.size())
 	return log_entries[at_entry] if at_entry >= 0 and at_entry < log_entries.size() else {}
 
+func main_entry_at(point: Vector2, on: RichTextLabel = null) -> Dictionary:
+	var line: int = _line_index_at("main", point, on)
+	if line < 0:
+		return {}
+	var raw: String = _store["main"].line_at(line)
+	var plain: String = strip_bbcode(raw).strip_edges()
+	if plain.is_empty():
+		return {}
+	return {"plain": plain, "text": plain, "source": "transcript"}
+
 func on_label_input(event: InputEvent, label: RichTextLabel) -> void:
 	var press := event as InputEventMouseButton
-	if press == null or not press.pressed:
+	if press == null or not press.pressed or press.button_index != MOUSE_BUTTON_RIGHT:
 		return
-	if press.button_index != MOUSE_BUTTON_RIGHT or channel != "log":
+	var entry: Dictionary = {}
+	if channel == "log":
+		entry = log_entry_at(press.position, label)
+		if bool(entry.get("local", false)):
+			var check_plain: String = str(entry.get("plain", ""))
+			if not check_plain.begins_with("· viewed:"):
+				return
+	elif channel == "main":
+		entry = main_entry_at(press.position, label)
+	else:
 		return
-	var entry: Dictionary = log_entry_at(press.position, label)
-	if entry.is_empty() or bool(entry.get("local", false)):
+	if entry.is_empty():
 		return
 	log_menu.emit(entry, press.global_position)
 	label.accept_event()
+
+func _on_meta_clicked(meta: Variant) -> void:
+	var key: String = str(meta)
+	var sep: int = key.find(":")
+	if sep <= 0:
+		return
+	link_clicked.emit(key.left(sep), key.substr(sep + 1))
+
+static func strip_bbcode(bbcode: String) -> String:
+	var out: String = ""
+	var i: int = 0
+	var n: int = bbcode.length()
+	while i < n:
+		var ch: String = bbcode[i]
+		if ch == "[":
+			var close: int = bbcode.find("]", i + 1)
+			if close > i:
+				var tag: String = bbcode.substr(i + 1, close - i - 1)
+				if tag == "lb":
+					out += "["
+				elif tag == "rb":
+					out += "]"
+				i = close + 1
+				continue
+		out += ch
+		i += 1
+	return out
+
+static func linkify_bbcode(bbcode: String) -> String:
+	if bbcode.is_empty():
+		return bbcode
+	var low: String = strip_bbcode(bbcode).to_lower()
+	var board_context: bool = "unread" in low or "post" in low or "board" in low or "new" in low
+	var out: String = ""
+	var in_url: bool = false
+	var i: int = 0
+	var n: int = bbcode.length()
+	while i < n:
+		var open_idx: int = bbcode.find("[", i)
+		var seg_end: int = n if open_idx < 0 else open_idx
+		if seg_end > i:
+			var seg: String = bbcode.substr(i, seg_end - i)
+			out += _linkify_segment(seg, board_context) if not in_url else seg
+		if open_idx < 0:
+			break
+		var close_idx: int = bbcode.find("]", open_idx + 1)
+		if close_idx < 0:
+			out += bbcode.substr(open_idx)
+			break
+		var tag_raw: String = bbcode.substr(open_idx, close_idx - open_idx + 1)
+		var tag_low: String = tag_raw.to_lower()
+		if tag_low.begins_with("[url"):
+			in_url = true
+		elif tag_low == "[/url]":
+			in_url = false
+		out += tag_raw
+		i = close_idx + 1
+	return out
+
+static func _is_alpha(ch: String) -> bool:
+	var c: int = ch.unicode_at(0)
+	return (c >= 65 and c <= 90) or (c >= 97 and c <= 122)
+
+static func _is_alnum(ch: String) -> bool:
+	var c: int = ch.unicode_at(0)
+	return _is_alpha(ch) or (c >= 48 and c <= 57) or ch == "'" or ch == "-"
+
+static func _whole_word_at(s: String, idx: int, word_len: int) -> bool:
+	var left_ok: bool = idx == 0 or not _is_alnum(s.substr(idx - 1, 1))
+	var right_ok: bool = idx + word_len >= s.length() or not _is_alnum(s.substr(idx + word_len, 1))
+	return left_ok and right_ok
+
+static func _linkify_segment(seg: String, board_context: bool) -> String:
+	var out: String = ""
+	var i: int = 0
+	var n: int = seg.length()
+	while i < n:
+		if seg.substr(i).begins_with("News of Arda"):
+			out += "[url=reader:news]News of Arda[/url]"
+			i += 12
+		elif seg.substr(i).begins_with("· viewed: "):
+			var rest: String = seg.substr(i)
+			var nl: int = rest.find("\n")
+			var span: String = rest if nl < 0 else rest.left(nl)
+			out += "[url=reader:viewed]%s[/url]" % span
+			i += span.length()
+		elif seg.substr(i).begins_with("FAQ") and _whole_word_at(seg, i, 3):
+			out += "[url=reader:faq]FAQ[/url]"
+			i += 3
+		elif board_context and seg.substr(i).begins_with("Justice") and _whole_word_at(seg, i, 7):
+			out += "[url=reader:justice]Justice[/url]"
+			i += 7
+		elif seg[i] == "*" and i + 2 < n and _is_alpha(seg.substr(i + 1, 1)):
+			var end_star: int = seg.find("*", i + 2)
+			if end_star > i + 1 and end_star - i - 1 <= 20:
+				var ok: bool = true
+				for k: int in range(i + 1, end_star):
+					if not _is_alnum(seg.substr(k, 1)):
+						ok = false
+						break
+				if ok:
+					var speaker: String = seg.substr(i + 1, end_star - i - 1)
+					out += "[url=tell:%s]*%s*[/url]" % [speaker, speaker]
+					i = end_star + 1
+					continue
+			out += seg[i]
+			i += 1
+		else:
+			out += seg[i]
+			i += 1
+	return out
 
 func write_highlighted(tab: String, text: String, style: Dictionary) -> void:
 	if not _store.has(tab):
@@ -801,7 +964,7 @@ func append_to(tab: String, line: String, time: float = -1.0, kind: String = "mu
 		mark_unread(tab, true)
 
 func commit_line() -> void:
-	_main.add(_pending, _pending_time if _pending_time > 0.0 else now(), "mud")
+	_main.add(linkify_bbcode(_pending), _pending_time if _pending_time > 0.0 else now(), "mud")
 	_pending = ""
 	_pending_time = 0.0
 

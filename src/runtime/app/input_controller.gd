@@ -442,6 +442,10 @@ func row_pressed(kind: StringName, key: Variant, press: InputEventMouseButton) -
 		var figure: int = key
 		if not commands.figure_press(figure, press) and press.button_index == MOUSE_BUTTON_LEFT:
 			select_figure(figure)
+	elif kind == InfoBar.THING and key is int:
+		var thing: int = key
+		if not commands.thing_press(thing, press) and press.button_index == MOUSE_BUTTON_LEFT:
+			row_clicked(kind, key)
 	elif press.button_index == MOUSE_BUTTON_LEFT:
 		row_clicked(kind, key)
 

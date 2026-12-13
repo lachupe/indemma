@@ -26,6 +26,14 @@ func add(line: String, time: float, kind: String = "") -> void:
 	_times.append(time)
 	_kinds.append(kind)
 
+func set_last(line: String, time: float) -> bool:
+	if size() <= 0:
+		return false
+	var last: int = _lines.size() - 1
+	_lines[last] = line
+	_times[last] = time
+	return true
+
 func size() -> int:
 	return _lines.size() - _head
 

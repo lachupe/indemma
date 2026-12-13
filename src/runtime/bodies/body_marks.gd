@@ -15,6 +15,7 @@ var _pulsing: Tween
 var bleed_at: float = 0.0
 var shell_allowed: bool = true
 var _laid: Material = null
+var _hover: Material = null
 var _shell_shown: String = ""
 var _shell_weight: float = 0.0
 var _shelling: Tween
@@ -40,6 +41,7 @@ func forget_body() -> void:
 	_ring_material = null
 	_overlaid.clear()
 	_laid = null
+	_hover = null
 
 func mark(tint: Color) -> void:
 	if not view.stylised:
@@ -173,17 +175,45 @@ func _set_shell(weight: float) -> void:
 	if shell_step() != before:
 		refresh_overlay()
 
+func set_hover(mat: Material) -> void:
+	if _hover == mat:
+		return
+	_hover = mat
+	refresh_overlay()
+
+static func set_prop_overlay(mesh: MeshInstance3D, mat: Material) -> void:
+	if is_instance_valid(mesh):
+		mesh.material_overlay = mat
+
 func layer() -> Material:
 	var colour: Color = overlay_colour()
 	var shell: ShaderMaterial = shell_material()
 	if colour.a < 0.004:
+		if shell == null:
+			return _hover
+		if _hover == null:
+			return shell
+		var combo_raw: Variant = shell.duplicate()
+		if combo_raw is ShaderMaterial:
+			var combo: ShaderMaterial = combo_raw
+			combo.next_pass = _hover
+			return combo
 		return shell
 	if _overlay == null:
 		_overlay = StandardMaterial3D.new()
 		_overlay.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 		_overlay.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
 	_overlay.albedo_color = colour
-	_overlay.next_pass = shell
+	if shell != null and _hover != null:
+		var layered_raw: Variant = shell.duplicate()
+		if layered_raw is ShaderMaterial:
+			var layered: ShaderMaterial = layered_raw
+			layered.next_pass = _hover
+			_overlay.next_pass = layered
+		else:
+			_overlay.next_pass = shell
+	else:
+		_overlay.next_pass = shell if shell != null else _hover
 	return _overlay
 
 func refresh_overlay() -> void:

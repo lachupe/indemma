@@ -654,6 +654,7 @@ static func soft_button(button: Button, text: String, size: int = SMALL_SIZE, ra
 			on_theme(button, HudStyle._follow_variation.bind(button))
 	button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	button.mouse_filter = Control.MOUSE_FILTER_STOP
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	keep_keys_away(button)
 
 const BUTTON_STATES: Array[StringName] = [&"normal", &"hover", &"pressed", &"hover_pressed", &"disabled"]
@@ -682,6 +683,17 @@ static func _follow_variation(button: Button) -> void:
 static func framed_button(button: Button, text: String, size: int = SMALL_SIZE) -> void:
 	soft_button(button, text, size)
 	frame_grounds(button)
+
+static func exit_pill(button: Button, text: String, tone: StringName = &"text") -> void:
+	framed_button(button, text, TINY_SIZE)
+	tint(button, tone)
+	for which: String in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		var box := button.get_theme_stylebox(which) as StyleBoxFlat
+		if box != null:
+			box.content_margin_left = 6.0
+			box.content_margin_right = 6.0
+			box.content_margin_top = 1.0
+			box.content_margin_bottom = 1.0
 
 static func frame_grounds(button: Button) -> void:
 	var ground := StyleBoxFlat.new()

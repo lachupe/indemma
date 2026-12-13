@@ -258,6 +258,7 @@ presentation_smoke@capture capture xvfb --rendering-driver opengl3 -- --capture
 terrain_facts_smoke fast
 door_state_smoke fast
 overlay_source_smoke fast
+wave5_ux_smoke fast
 hover_card_smoke fast
 item_stats_smoke fast
 action_rules_smoke fast

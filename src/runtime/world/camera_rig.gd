@@ -2,12 +2,19 @@ class_name OrbitRig
 extends Node3D
 
 signal room_context_requested(screen_position: Vector2)
+signal middle_clicked(point: Vector2)
 var room_context_enabled: bool = false
-## The pointer held for looking (MouseLook, the explorer's): while it looks the mouse turns the camera with no button held.
 var look: MouseLook = null
 var context_press_active: bool = false
 var context_dragged: bool = false
 var context_motion: float = 0.0
+var touchpad_gestures: bool = true
+var alt_left_orbit: bool = true
+var touchpad_pan_speed: float = 1.0
+var _middle_down: bool = false
+var _middle_dragged: bool = false
+var _middle_at := Vector2.ZERO
+var _alt_orbit_down: bool = false
 const CONTEXT_DRAG_THRESHOLD: float = 6.0
 
 var camera := Camera3D.new()
@@ -401,16 +408,10 @@ func distance_for(size: float) -> float:
 ## a notch out that the land would hold short goes only as far as the land lets the eye go (kept() at the new zoom: a
 ## lift is the land's answer and is seen; a move in is not, and is not taken). A notch in starts from where the eye
 ## stands, what the land took off the zoom dropped first (drop_held()). So no notch is spent where nothing is seen.
-func wheel(out: bool) -> void:
-	_keep_player = true
-	var step: float = pow(0.9, clampf(wheel_zoom_speed, 0.5, 2.0))
-	if not out:
-		drop_held()
-		camera.size = minf(camera.size, maxf(closest(), camera.size * step))
-		return
+func _zoom_out_to(wanted_size: float) -> void:
 	if held():
 		return
-	var size: float = minf(max_zoom, camera.size / step)
+	var size: float = minf(max_zoom, wanted_size)
 	if land.is_valid() and size > camera.size:
 		var target: Vector3 = look_point()
 		var distance: float = distance_for(size)
@@ -418,6 +419,26 @@ func wheel(out: bool) -> void:
 			Vector2(camera.h_offset, camera.v_offset), land, rock, true, keep_nearest_for(third, distance, room_scale), third)
 		size = maxf(camera.size, size * asked.y)
 	camera.size = size
+
+func wheel(out: bool) -> void:
+	_keep_player = true
+	var step: float = pow(0.9, clampf(wheel_zoom_speed, 0.5, 2.0))
+	if not out:
+		drop_held()
+		camera.size = minf(camera.size, maxf(closest(), camera.size * step))
+		return
+	_zoom_out_to(camera.size / step)
+
+func scale_zoom(factor: float) -> void:
+	var clamped_factor: float = clampf(factor, 0.5, 2.0)
+	if is_equal_approx(clamped_factor, 1.0):
+		return
+	_keep_player = true
+	if clamped_factor > 1.0:
+		drop_held()
+		camera.size = minf(camera.size, maxf(closest(), camera.size / clamped_factor))
+		return
+	_zoom_out_to(camera.size / clamped_factor)
 
 ## The closest the wheel takes the camera in the room it is on: third person's about a body length off the figure
 ## (ThirdPersonCamera.CLOSEST), the high view's CLOSEST.
@@ -802,9 +823,21 @@ func turn_by(relative: Vector2) -> void:
 	pitch = clampf(pitch + relative.y * 0.006 * mouse_sensitivity * sy, least_pitch, PITCH_MOST)
 
 func _input(event: InputEvent) -> void:
-	# A press swallowed by UI must not reuse an earlier world-space gesture.
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and event.pressed:
-		context_press_active = false
+	if event is InputEventMouseButton:
+		var button := event as InputEventMouseButton
+		if button.pressed:
+			if button.button_index == MOUSE_BUTTON_RIGHT:
+				context_press_active = false
+			elif button.button_index == MOUSE_BUTTON_MIDDLE:
+				_middle_down = false
+				_middle_dragged = false
+			elif button.button_index == MOUSE_BUTTON_LEFT:
+				_alt_orbit_down = false
+		elif is_inside_tree() and pointer_over_panel(get_viewport()):
+			if button.button_index == MOUSE_BUTTON_MIDDLE:
+				_middle_down = false
+			elif button.button_index == MOUSE_BUTTON_LEFT:
+				_alt_orbit_down = false
 
 ## Whether the pointer stands over a panel or a window of the interface: the control under it stops the mouse, or
 ## stands inside one that does. Godot hands the wheel on through such a control unless it is taken
@@ -822,34 +855,86 @@ static func pointer_over_panel(viewport: Viewport) -> bool:
 		control = control.get_parent() as Control
 	return false
 
+func handle_event(event: InputEvent) -> void:
+	_unhandled_input(event)
+
 func _unhandled_input(event: InputEvent) -> void:
+	if event is InputEventPanGesture:
+		var gesture := event as InputEventPanGesture
+		if touchpad_gestures and (look == null or not look.looking) and not (is_inside_tree() and pointer_over_panel(get_viewport())):
+			pan(-gesture.delta * 28.0 * touchpad_pan_speed)
+			update_camera()
+			if is_inside_tree():
+				get_viewport().set_input_as_handled()
+		return
+	if event is InputEventMagnifyGesture:
+		var magnify := event as InputEventMagnifyGesture
+		if touchpad_gestures and not (is_inside_tree() and pointer_over_panel(get_viewport())):
+			scale_zoom(magnify.factor)
+			update_camera()
+			if is_inside_tree():
+				get_viewport().set_input_as_handled()
+		return
 	if event is InputEventMouseMotion:
 		var mouse := event as InputEventMouseMotion
-		# The pointer held for looking (third person with the mouse turning the camera, FEAT.307): the mouse turns and
-		# tilts as a right drag does, no button held.
 		if look != null and look.looking:
 			turn_by(mouse.relative)
 			update_camera()
-			get_viewport().set_input_as_handled()
+			if is_inside_tree():
+				get_viewport().set_input_as_handled()
 			return
-		# Shift and the left button pan, because a laptop touchpad usually cannot produce a
-		# middle click at all and panning is not optional.
-		if mouse.shift_pressed and (mouse.button_mask & MOUSE_BUTTON_MASK_LEFT):
+		if alt_left_orbit and ((mouse.alt_pressed and (mouse.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0) or _alt_orbit_down):
+			turn_by(mouse.relative)
+			update_camera()
+			if is_inside_tree():
+				get_viewport().set_input_as_handled()
+			return
+		if mouse.shift_pressed and (mouse.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
 			pan(mouse.relative)
 			update_camera()
 			return
-		if mouse.button_mask & MOUSE_BUTTON_MASK_RIGHT:
+		if (mouse.button_mask & MOUSE_BUTTON_MASK_MIDDLE) != 0 or _middle_down:
+			if _middle_down and mouse.position.distance_to(_middle_at) > CONTEXT_DRAG_THRESHOLD:
+				_middle_dragged = true
+			pan(mouse.relative)
+			update_camera()
+			if is_inside_tree():
+				get_viewport().set_input_as_handled()
+			return
+		if (mouse.button_mask & MOUSE_BUTTON_MASK_RIGHT) != 0:
 			if room_context_enabled:
 				if not context_press_active: return
 				context_motion += mouse.relative.length()
 				if context_motion < CONTEXT_DRAG_THRESHOLD: return
 				context_dragged = true
 			turn_by(mouse.relative)
-		elif mouse.button_mask & MOUSE_BUTTON_MASK_MIDDLE:
-			pan(mouse.relative)
 		update_camera()
 	elif event is InputEventMouseButton:
 		var button := event as InputEventMouseButton
+		if button.button_index == MOUSE_BUTTON_MIDDLE:
+			if button.pressed:
+				_middle_down = true
+				_middle_dragged = false
+				_middle_at = button.position
+			elif _middle_down:
+				var bare_click: bool = not _middle_dragged
+				_middle_down = false
+				if bare_click:
+					middle_clicked.emit(button.position)
+			if is_inside_tree():
+				get_viewport().set_input_as_handled()
+			return
+		if button.button_index == MOUSE_BUTTON_LEFT and alt_left_orbit:
+			if button.pressed and button.alt_pressed:
+				_alt_orbit_down = true
+				if is_inside_tree():
+					get_viewport().set_input_as_handled()
+				return
+			if not button.pressed and _alt_orbit_down:
+				_alt_orbit_down = false
+				if is_inside_tree():
+					get_viewport().set_input_as_handled()
+				return
 		if room_context_enabled and button.button_index == MOUSE_BUTTON_RIGHT:
 			if button.pressed:
 				context_press_active = true
@@ -859,12 +944,12 @@ func _unhandled_input(event: InputEvent) -> void:
 				var clicked: bool = context_press_active and not context_dragged
 				context_press_active = false
 				if clicked:
-					get_viewport().set_input_as_handled()
+					if is_inside_tree():
+						get_viewport().set_input_as_handled()
 					room_context_requested.emit(button.position)
 			return
 		if (button.button_index == MOUSE_BUTTON_WHEEL_UP or button.button_index == MOUSE_BUTTON_WHEEL_DOWN) \
 				and is_inside_tree() and pointer_over_panel(get_viewport()):
-			# A notch over a list or a window belongs to it, at its end too (FIX.23).
 			get_viewport().set_input_as_handled()
 			return
 		if button.pressed and (button.button_index == MOUSE_BUTTON_WHEEL_UP or button.button_index == MOUSE_BUTTON_WHEEL_DOWN):

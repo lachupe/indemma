@@ -126,6 +126,9 @@ static var player_tree: PackedStringArray = [
 	"Minimap › View › Nearby view",
 	"Minimap › View › Whole map",
 	"Minimap › View › Face north",
+	"Minimap › Map › Recentre",
+	"Minimap › Map › Large map",
+	"Minimap › Map › Show grid",
 	"Minimap › Map › Find a room…",
 	"Minimap › Map › Go through",
 	"Minimap › Map › Discovery mode",
@@ -558,12 +561,27 @@ func settings_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	settings.close()
 	await settle(1)
 
-func minimap_checks(_menu: EdgeMenu, registry: MenuRegistry) -> void:
+func minimap_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	app.room_menu.show_minimap_context("", Vector2(900, 120))
 	var popup: PopupMenu = app.room_context
 	var texts: PackedStringArray = []
+	var all_texts: PackedStringArray = []
+	var face_menu: PopupMenu = popup
+	var face_at: int = -1
 	for index: int in popup.item_count:
-		texts.append(popup.get_item_text(index))
+		var item_text: String = popup.get_item_text(index)
+		texts.append(item_text)
+		all_texts.append(item_text)
+		var sub: PopupMenu = popup.get_item_submenu_node(index)
+		if sub != null:
+			for sub_index: int in sub.item_count:
+				var sub_text: String = sub.get_item_text(sub_index)
+				all_texts.append(sub_text)
+				if sub_text == "Face north" or sub_text.begins_with("Face north"):
+					face_menu = sub
+					face_at = sub_index
+	if face_at < 0:
+		face_at = texts.find("Face north")
 	check("View" in texts and "Map" in texts, "the minimap's menu has a View and a Map section: %s" % [texts])
 	for line: String in registry.tree(false):
 		if not line.begins_with("Minimap › "):
@@ -571,14 +589,13 @@ func minimap_checks(_menu: EdgeMenu, registry: MenuRegistry) -> void:
 		var entry: MenuRegistry.Entry = registry.find(registry.id_at(line))
 		if entry.kind == MenuRegistry.Kind.PROVIDER:
 			continue
-		check(entry.label in texts, "%s is in the minimap's menu" % line)
-	var at: int = texts.find("Face north")
+		check(entry.label in all_texts or menu.text_of(entry) in all_texts, "%s is in the minimap's menu" % line)
 	var turned: Array[int] = [0]
 	var entry: MenuRegistry.Entry = registry.find(&"view.face_north")
 	var was: Callable = entry.action
 	entry.action = func() -> void: turned[0] += 1
-	if at >= 0:
-		popup.id_pressed.emit(popup.get_item_id(at))
+	if face_at >= 0:
+		face_menu.id_pressed.emit(face_menu.get_item_id(face_at))
 	entry.action = was
 	check(turned[0] == 1, "Face north chosen there turns the view")
 	popup.hide()

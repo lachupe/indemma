@@ -210,8 +210,10 @@ func line_menu() -> void:
 	menu.fill({"seq": 3, "plain": "Kili tells the group 'heal'", "text": "Kili tells the group 'heal'"})
 	var items: Array[String] = []
 	for index: int in menu.item_count:
-		items.append(menu.get_item_text(index))
-	check(items == ["Edit Line Fate…"], "a Log line's menu: Edit Line Fate only: %s" % [items])
+		if not menu.is_item_separator(index):
+			items.append(menu.get_item_text(index))
+	check(items == ["Copy line", "Tell Kili…", "Edit Line Fate…", "Quick Gag line", "Quick Highlight line"],
+		"a Log line's menu offers Copy, contextual action, Fate, Quick Gag and Quick Highlight: %s" % [items])
 	menu.fill({})
 	check(menu.item_count == 0, "off a line, nothing")
 	var label := console.transcript as PassingText
