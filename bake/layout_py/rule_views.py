@@ -3,7 +3,7 @@ dump, so that the layout port asks the one sky rule, the one maze rule and the o
 from __future__ import annotations
 
 from bake.layout_py import map_layout
-from bake.room_rules.room_facts import catalogue as catalogue_mod, maze as maze_mod, sky as sky_mod, trees
+from bake.room_rules.room_facts import catalogue as catalogue_mod, floor as floor_mod, maze as maze_mod, sky as sky_mod, trees
 
 
 class CatalogueView(catalogue_mod.Catalogue):
@@ -32,6 +32,35 @@ class LayoutBeside:
 
     def beside_stamp(self):
         return map_layout.version_stamp(self.layout)
+
+
+class SpacesView:
+    WORLD = map_layout.WORLD
+
+    def __init__(self, layout):
+        self.layout = layout
+
+    def space_of(self, rid):
+        return map_layout.space_of(self.layout, rid)
+
+    def family_of(self, space):
+        frames = self.layout.frames
+        found = frames.spaces[space] if space in frames.spaces else frames.groups.get(space, {})
+        return str(found.get("family", ""))
+
+    def space_rooms(self, space):
+        return [str(room) for rooms in self.layout.frames.cells.get(space, {}).values() for room in rooms]
+
+
+def terrain_reader(catalogue, overlay, layout):
+    """PlaceFloor.terrain_of() over the layout's state as it stands when first asked: the room rules' Floors, made on the first ask."""
+    made = []
+
+    def terrain_of(rid):
+        if not made:
+            made.append(floor_mod.Floors(CatalogueView(catalogue), OverlayView(overlay), SpacesView(layout)))
+        return made[0].terrain_of(rid)
+    return terrain_of
 
 
 class Reads:

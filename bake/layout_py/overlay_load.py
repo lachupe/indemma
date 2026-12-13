@@ -9,7 +9,7 @@ import os
 
 from bake.inputs import overlay_layer
 from bake.layout_py.godot_values import NULL_CALLABLE, GodotObject, Opaque, PackedInt32Array, native, parse_json, read_json
-from bake.layout_py import overlay_schema, space_ids, space_schema
+from bake.layout_py import overlay_check, overlay_schema, space_ids, space_schema
 from bake.layout_py.overlay_schema import GROUPS, SCHEMA, SCHEMA_V3, empty, is_found
 from bake.layout_py.space_ids import bound_key, bound_space_id, stored_key, way_key, way_of
 from bake.room_rules.room_facts import overlay as room_overlay
@@ -157,6 +157,9 @@ def read_file(candidate, path, table, warnings):
         for key, patch in section.items():
             if not isinstance(patch, dict):
                 raise OverlayError("Overlay entry %s/%s must be an object in %s" % (group, key, path))
+            reason = overlay_check.entry_error(group, key, patch, path)
+            if reason:
+                raise OverlayError(reason)
     if os.path.basename(path) == PROPS_FILE:
         rooms = candidate.get("rooms", {})
         for key in list(rooms):

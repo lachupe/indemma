@@ -82,8 +82,8 @@ class Context:
     def __init__(self, layout, catalogue, overlay):
         self.layout = layout
         self.catalogue = catalogue
-        self.over = overlay_reads.OverlayReads(layout, overlay)
         self.view, self.sky, self.mazes = rule_views.sky_and_maze(catalogue, overlay, layout)
+        self.over = overlay_reads.OverlayReads(layout, overlay, self.view, rule_views.terrain_reader(catalogue, overlay, layout))
         self.holes = {cell: True for cell in ml.holes(layout, WORLD)}
         self.claims = {}
         for claim in layout.claimed.rects.get(WORLD, []):

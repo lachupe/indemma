@@ -3,7 +3,7 @@ overlay layers merged with the props layer and found.json bound, the space rules
 placements and the decks. The state equals the B3 boundary dump (FEAT.599, made by the Godot layout before 3l left it) field by field; `compare` proves it."""
 from __future__ import annotations
 
-from bake.layout_py import layout_found, map_catalogue, map_layout, overlay_load, rule_settings, space_rules_load
+from bake.layout_py import layout_found, map_catalogue, map_layout, overlay_load, rule_settings, rule_views, space_rules_load
 
 NOT_LAYOUT = (
     "catalogue.source_path", "catalogue.bake_folder", "catalogue.load_ms", "rules.elapsed_ms", "overlay._resolved_for",
@@ -51,7 +51,7 @@ class FoundDecks(RuntimeError):
 
 def set_decks(layout, catalogue, overlay):
     data = overlay.props["data"]
-    map_layout.set_bridges(layout, layout_found.bridges_among(catalogue, data))
+    map_layout.set_bridges(layout, layout_found.bridges_among(catalogue, data, rule_views.terrain_reader(catalogue, overlay, layout)))
     banks = layout_found.stored_banks(catalogue, overlay.props["found"])
     if banks is None:
         raise FoundDecks("found.json holds no banks for the decks: LayoutLand.find_decks would look for them (run tools/found.gd)")

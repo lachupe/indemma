@@ -9,6 +9,7 @@ from bake.room_rules.room_facts import overlay as room_overlay
 from bake.shared import grid
 
 MAIN_WAY = "front"
+ACCEPTED = "accepted"
 OFFSET = "offset"
 LOOK_DOOR = "door"
 LOOK_NONE = "none"

@@ -18,10 +18,6 @@ SIDES = ("west", "north", "east", "south")
 PROP_FIELDS = ("props", "baked_props", "add", "hand", "remove", "suppress", "fingerprints", "note")
 
 
-class TerrainProps(RuntimeError):
-    pass
-
-
 def found_holds(found):
     if not isinstance(found.get("found"), dict):
         return {"state": "computed", "why": "no found.json", "warn": False}
@@ -32,30 +28,17 @@ def found_holds(found):
     return {"state": ""}
 
 
-def shown_patch(data, catalogue, rid):
-    """The props fields RoomLook.resolve() merges for room `rid`: its region's patch, then its own (MapOverlay.merge_patch). A terrain
-    default that states one is refused: its terrain is PlaceFloor's, which this port does not hold."""
-    for terrain, patch in data["terrain"].items():
-        if isinstance(patch, dict) and any(field in patch for field in PROP_FIELDS):
-            raise TerrainProps("the terrain default %s states props: the layout port reads a room's terrain patch through PlaceFloor" % terrain)
-    room_patch = data["rooms"].get(rid)
-    region = str(room_patch["region"]) if isinstance(room_patch, dict) and "region" in room_patch \
-        else str(data["areas"].get(catalogue.field(rid, "area", ""), {}).get("region", ""))
-    result = {}
-    for patch in (data["regions"].get(region), room_patch):
-        room_overlay.merge_patch(result, patch if patch is not None else {})
-    return result
-
-
-def room_props(data, catalogue, rid):
-    return [name for name, _ in world.items_of(shown_patch(data, catalogue, rid))]
+def room_props(shown, rid):
+    return [name for name, _ in world.items_of(shown.of(rid))]
 
 
 def spans(names):
     return any(world.is_span(world.kind_of(name)) for name in names)
 
 
-def bridges_among(catalogue, data):
+def bridges_among(catalogue, data, terrain_of):
+    """The rooms that hold a span: their props laid through terrain, region and room (RoomLook), the terrain `terrain_of(rid)`."""
+    shown = room_overlay.Inheritance(data, PROP_FIELDS, lambda rid: catalogue.field(rid, "area", ""), terrain_of)
     found = []
     entries = data["rooms"]
     for rid, room in catalogue.rooms.items():
@@ -70,7 +53,7 @@ def bridges_among(catalogue, data):
                     named = str(value.get("prop", "")) if isinstance(value, dict) else str(value)
                     if world.is_span(world.kind_of(named)):
                         may = True
-        if may and spans(room_props(data, catalogue, rid)):
+        if may and spans(room_props(shown, rid)):
             found.append(rid)
     return found
 
