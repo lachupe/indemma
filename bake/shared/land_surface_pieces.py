@@ -6,7 +6,6 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import math
 import os
 import sys
 
@@ -21,16 +20,6 @@ LAND_FILES = (
     "side_banks.var", "surface.var", "surface_mask.bin", "water.bin", "water.var",
     "water_sheet.bin", "world.var",
 )
-
-
-def json_numbers(value):
-    if isinstance(value, float):
-        return int(value) if math.isfinite(value) and value == round(value) and abs(value) < 9.0e15 else value
-    if isinstance(value, dict):
-        return {key: json_numbers(item) for key, item in value.items()}
-    if isinstance(value, list):
-        return [json_numbers(item) for item in value]
-    return value
 
 
 def kind(stage):
@@ -91,7 +80,7 @@ class StoreSurface:
     def read_json(self, name):
         key = name if name.endswith(".var") else godot_variant.twin_path(name)
         if key not in self._json_decoded:
-            self._json_decoded[key] = json_numbers(self.read_var(name))
+            self._json_decoded[key] = godot_variant.whole_numbers(self.read_var(name))
         return self._json_decoded[key]
 
     def sums(self):

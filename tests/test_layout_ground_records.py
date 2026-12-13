@@ -5,7 +5,6 @@ unbaked marsh where there is none. Made-up rooms on a made-up land.
 
     python3 -m unittest tests.test_layout_ground_records
 """
-import json
 import os
 import sys
 import tempfile
@@ -13,11 +12,13 @@ import unittest
 from types import SimpleNamespace
 from unittest import mock
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+TESTS = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [os.path.dirname(TESTS), TESTS]
 
-from bake.layout_py import ground_edges, ground_records, land_read, map_layout
-from bake.layout_py.godot_values import GodotObject, Vector2, Vector3i
-from bake.shared import godot_variant
+import test_layout_land_input as land_test  # noqa: E402
+from bake.layout_py import ground_edges, ground_records, land_read, map_layout, world_surface as ws  # noqa: E402
+from bake.layout_py.godot_values import GodotObject, Vector2, Vector3i  # noqa: E402
+from bake.shared import land_surface_pieces  # noqa: E402
 
 OPEN_SIDE = [Vector2(-ground_edges.LAND_PAST, ground_edges.LAND_PAST)]
 
@@ -86,14 +87,9 @@ class LandSpans(unittest.TestCase):
 class Marshiness(unittest.TestCase):
     def marsh(self, terrain, story):
         layout = laid({"a": (0, 0, terrain)})
-        with tempfile.TemporaryDirectory() as folder:
-            if story is not None:
-                path = os.path.join(folder, "heights.json")
-                with open(path, "w", encoding="utf-8") as handle:
-                    json.dump(story, handle)
-                godot_variant.write_twin(path)
-                layout.ground.land.props["surface"] = SimpleNamespace(heights_path=path)
-            return ground_edges.marshiness(world_of(layout), layout, "a")
+        if story is not None:
+            layout.ground.land.props["surface"] = SimpleNamespace(heights_doc=story)
+        return ground_edges.marshiness(world_of(layout), layout, "a")
 
     def test_the_story_says_a_shallow_rooms_marsh(self):
         self.assertEqual(self.marsh("SHALLOW", {"marshiness": {"a": 0.75}}), 0.75)
@@ -107,13 +103,19 @@ class Marshiness(unittest.TestCase):
     def test_dry_ground_is_no_marsh(self):
         self.assertEqual(self.marsh("FIELD", {"marshiness": {"a": 0.75}}), 0.0)
 
-    def test_a_store_surface_uses_its_loaded_heights_doc(self):
+    def test_a_store_surface_reads_marshiness_from_heights_var(self):
         layout = laid({"a": (0, 0, "SHALLOW")})
-        layout.ground.land.props["surface"] = SimpleNamespace(
-            heights_path="store:land_surface.land/heights.json",
-            heights_doc={"marshiness": {"a": 0.65}},
-        )
-        self.assertEqual(ground_edges.marshiness(world_of(layout), layout, "a"), 0.65)
+        heights = {"rooms": {"a": {"floor": 3, "land": True}}, "fixed": {"a": {"floor": 3.0}},
+                   "spaces": {}, "marshiness": {"a": 0.65}}
+        water = ([{"id": 1, "level": 0.5}], [[0, 0, 1, 1]])
+        with tempfile.TemporaryDirectory() as tmp:
+            folder = land_test.made_land(os.path.join(tmp, "land"), owned=[(0, 0)], water=water, heights=heights)
+            store_path = os.path.join(tmp, "pieces.sqlite")
+            land_surface_pieces.put_folder(store_path, "land", folder)
+            store_surf = land_surface_pieces.open_store("land", store_path)
+            surface = ws.WorldSurface.of_store(store_surf, require_heights=True)
+            layout.ground.land.props["surface"] = surface
+            self.assertEqual(ground_edges.marshiness(world_of(layout), layout, "a"), 0.65)
 
 
 if __name__ == "__main__":

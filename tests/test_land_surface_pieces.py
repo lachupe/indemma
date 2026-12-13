@@ -91,6 +91,12 @@ class LandSurfacePieces(unittest.TestCase):
             {k: type(v) for k, v in store_land.fixed["5"].items()},
             {k: type(v) for k, v in disk_land.fixed["5"].items()},
         )
+        from bake.shared.world_io import WorldFolder
+        disk_wf = WorldFolder(folder).load("heights.json")
+        store_wf = WorldFolder("", surface=store_surf).load("heights.json")
+        self.assertEqual(store_wf, disk_wf)
+        self.assertIs(type(disk_wf["fixed"]["5"]["floor"]), int)
+        self.assertIs(type(store_wf["fixed"]["5"]["floor"]), int)
 
     def test_godot_json_normalisation_matches_parse_json(self):
         import json

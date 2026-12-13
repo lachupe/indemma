@@ -50,16 +50,15 @@ class Land:
         return self._held[name]
 
     def _json(self, name, fallback=None):
-        from bake.shared import land_surface_pieces
         if self._surface is not None:
             if fallback is not None and not self._surface.has_pack(name):
                 return fallback
             return self._surface.read_json(name)
-        from bake.shared import paths
+        from bake.shared import godot_variant, paths
         path = os.path.join(self.folder, name)
         if fallback is not None and not os.path.exists(path):
             return fallback
-        return land_surface_pieces.json_numbers(paths.read_json(path))
+        return godot_variant.whole_numbers(paths.read_json(path))
 
     @property
     def world(self):
