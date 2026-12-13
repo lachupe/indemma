@@ -24,9 +24,15 @@ func read(verbs: Array[Dictionary]) -> PackedStringArray:
 
 func check_verbs() -> void:
 	# FIX.349: a fixture is examined and used by its kind, never got.
-	var board: Array[Dictionary] = SubjectVerbs.thing("board", true, {"fixture": true, "verbs": ["read"]})
-	check(read(board) == PackedStringArray(["Examine", "Read"]) and board[1]["command"] == "read board" and board[1]["kind"] == SubjectVerbs.SEND,
-		"a notice board: Examine and Read, no Get: %s" % [read(board)])
+	var board: Array[Dictionary] = SubjectVerbs.thing("board", true, {"fixture": true, "verbs": ["board"]})
+	check(read(board) == PackedStringArray(["Examine", "Read"]) and board[1]["command"] == "look board" and board[1]["kind"] == SubjectVerbs.SEND,
+		"a notice board: Examine and Read (look board), no Get: %s" % [read(board)])
+	var sign_verbs: Array[Dictionary] = SubjectVerbs.thing("sign", true, {"fixture": true, "verbs": ["read"]})
+	check(read(sign_verbs) == PackedStringArray(["Examine", "Read"]) and sign_verbs[1]["command"] == "read sign",
+		"a sign reads with read sign: %s" % [read(sign_verbs)])
+	var mail_verbs: Array[Dictionary] = SubjectVerbs.thing("mailbox", true, {"fixture": true, "verbs": ["mail"]})
+	check(read(mail_verbs) == PackedStringArray(["Examine", "Check mail"]) and mail_verbs[1]["command"] == "check",
+		"a mailbox checks mail with check: %s" % [read(mail_verbs)])
 	check(read(SubjectVerbs.thing("fountain", true, {"fixture": true, "verbs": ["drink"]})) == PackedStringArray(["Examine", "Drink"])
 		and read(SubjectVerbs.thing("sarcophagus", true, {"fixture": true, "verbs": ["look_in", "open", "close"]})) == PackedStringArray(["Examine", "Look in", "Open", "Close"])
 		and read(SubjectVerbs.thing("fireplace", true, {"fixture": true, "verbs": []})) == PackedStringArray(["Examine"]),

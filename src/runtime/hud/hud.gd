@@ -111,6 +111,12 @@ var top_status_back := PanelContainer.new()
 var top_status := HBoxContainer.new()
 var variables := VariablesLine.new()
 var mode_row: ModeBadges
+var comms_drawer: Control = null
+var skill_intel: Control = null
+var track_pill: Control = null
+var unread_banner: Control = null
+var intel_offset: Vector2 = Vector2.ZERO
+var intel_custom_pos: bool = false
 
 func line_sent(text: String) -> void:
 	var change: Array[String] = CharModes.change_of(text)
@@ -467,7 +473,7 @@ func settings() -> Dictionary:
 	return {"dock": dock_share, "room_width": room_width_share, "log_width": log_width_share,
 		"room_height": room_height_share, "palette": palette.to_settings(), "ui_scale": String(UiScale.setting_of(get_tree().root)),
 		"room_description": info.description_shown(), "quick_strip": quick_actions_shown(), "hud_panels": panels_shown,
-		"view": kept_view}
+		"view": kept_view, "intel_offset": [intel_offset.x, intel_offset.y], "intel_custom_pos": intel_custom_pos}
 
 func restore_settings(kept: Dictionary) -> void:
 	dock_share = clampf(TypedRead.num(kept, "dock", DOCK_HEIGHT), 0.05, 0.95)
@@ -482,6 +488,14 @@ func restore_settings(kept: Dictionary) -> void:
 	info.set_description_shown(TypedRead.flag(kept, "room_description", false))
 	set_quick_actions_shown(TypedRead.flag(kept, "quick_strip", false))
 	set_panels_shown(TypedRead.flag(kept, "hud_panels", true))
+	var raw_offset: Variant = kept.get("intel_offset", [0.0, 0.0])
+	if raw_offset is Array and (raw_offset as Array).size() >= 2:
+		intel_offset = Vector2(float((raw_offset as Array)[0]), float((raw_offset as Array)[1]))
+	else:
+		intel_offset = Vector2.ZERO
+	intel_custom_pos = TypedRead.flag(kept, "intel_custom_pos", false)
+	if skill_intel != null and skill_intel.has_method("apply_saved_offset"):
+		skill_intel.call("apply_saved_offset", intel_offset, intel_custom_pos)
 	var view: String = TypedRead.text(kept, "view", "world")
 	set_view_mode(view if view in VIEWS else "world")
 
@@ -891,10 +905,59 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 		map_corner.position.y + minf(map_corner.size.y, default_map_side))
 	var free_bottom: float = action_rest_top()
 	free_rect = Rect2(left_edge, top_band, size.x - margin - left_edge, maxf(free_bottom - margin - top_band, 40.0))
+	place_text_overlays(log_right, corner_width, corner_left, bars_top, awareness_right)
 	grounds.refresh()
 	place_door_actions()
 	windows.place_all()
 	laid_out.emit()
+
+func place_text_overlays(log_right: float, corner_width: float, corner_left: float, bars_top: float, awareness_right: float) -> void:
+	var screen_rect := Rect2(Vector2.ZERO, screen)
+	var top_bar_end: float = top_status.get_rect().end.y + EDGE_PAD
+	var pill_bottom: float = strip.position.y - MARGIN if strip.visible else bars_top - MARGIN
+	if is_instance_valid(comms_drawer) and comms_drawer.visible:
+		var drawer_w: float = clampf(corner_width, 320.0, 420.0)
+		var right_edge: float = screen.x - EDGE_PAD
+		var bottom_edge: float = status_corner.rest_top() - MARGIN
+		var top_floor: float = maxf(map_corner.end.y + MARGIN, top_bar_end)
+		var drawer_h: float = clampf(bottom_edge - top_floor, 180.0, 440.0)
+		WindowPlace.apply_class(comms_drawer, Vector2(drawer_w, drawer_h))
+		var fitted_comms: Vector2 = WindowPlace.fit_content(comms_drawer, drawer_h)
+		drawer_w = minf(drawer_w, maxf(fitted_comms.x, 320.0))
+		drawer_h = minf(drawer_h, maxf(fitted_comms.y, 180.0))
+		comms_drawer.position = Vector2(roundf(right_edge - drawer_w), roundf(bottom_edge - drawer_h))
+		comms_drawer.size = Vector2(roundf(drawer_w), roundf(drawer_h))
+	if is_instance_valid(track_pill) and track_pill.visible:
+		var pill_min: Vector2 = track_pill.get_combined_minimum_size()
+		var pill_w: float = minf(pill_min.x, 480.0)
+		var pill_h: float = pill_min.y
+		var pill_x: float = clampf(screen.x * 0.5 - pill_w * 0.5, log_right + MARGIN, maxf(log_right + MARGIN, corner_left - MARGIN - pill_w))
+		track_pill.position = Vector2(roundf(pill_x), roundf(pill_bottom - pill_h))
+		track_pill.size = Vector2(roundf(pill_w), roundf(pill_h))
+		pill_bottom = track_pill.position.y - MARGIN
+	if is_instance_valid(skill_intel) and skill_intel.visible:
+		var avail_w: float = maxf(corner_left - log_right - MARGIN * 2.0, 360.0)
+		WindowPlace.apply_class(skill_intel, Vector2(minf(avail_w, 580.0), 300.0))
+		WindowPlace.fit_content(skill_intel, 260.0)
+		var wanted: Vector2 = skill_intel.call("preferred_hud_size", avail_w) if skill_intel.has_method("preferred_hud_size") else Vector2(minf(avail_w, 540.0), 250.0)
+		var def_x: float = clampf(screen.x * 0.5 - wanted.x * 0.5, log_right + MARGIN, maxf(log_right + MARGIN, corner_left - MARGIN - wanted.x))
+		var def_y: float = maxf(top_bar_end, pill_bottom - wanted.y)
+		var def_rect := Rect2(Vector2(roundf(def_x), roundf(def_y)), wanted.round())
+		if skill_intel.has_method("place_at_default"):
+			skill_intel.call("place_at_default", def_rect, screen_rect)
+		else:
+			skill_intel.position = def_rect.position
+			skill_intel.size = def_rect.size
+	if is_instance_valid(unread_banner) and unread_banner.visible:
+		var right_cap: float = map_corner.position.x - MARGIN if minimap.visible and not map_large else screen.x - EDGE_PAD
+		var max_w: float = maxf(right_cap - awareness_right - MARGIN, 240.0)
+		if unread_banner.has_method("fit_width"):
+			unread_banner.call("fit_width", max_w)
+		var ban_min: Vector2 = unread_banner.get_combined_minimum_size()
+		var ban_w: float = minf(ban_min.x, max_w)
+		var ban_x: float = clampf(screen.x * 0.5 - ban_w * 0.5, awareness_right + MARGIN, maxf(awareness_right + MARGIN, right_cap - ban_w))
+		unread_banner.position = Vector2(roundf(ban_x), roundf(top_bar_end))
+		unread_banner.size = Vector2(roundf(ban_w), roundf(ban_min.y))
 
 func place_transcript(screen_rect: Rect2, left: float, right: float, top: float, bottom: float) -> void:
 	transcript_ground.position = screen_rect.position

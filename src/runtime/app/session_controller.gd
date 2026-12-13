@@ -176,13 +176,23 @@ func setup_link() -> void:
 	quiet.may_send = func() -> bool: return sink.driving() and not ports.ui.trade_running()
 	quiet.send_package = sink.send_package
 	quiet.listen(ports.session.link_now())
+	if readers.text_reader != null:
+		ports.ui.add_node(readers.text_reader)
+	if readers.comms_feed != null:
+		ports.ui.add_node(readers.comms_feed)
+	if readers.skill_intel != null:
+		ports.ui.add_node(readers.skill_intel)
 	ports.ui.add_node(transcript)
 	transcript.send_package = sink.send_package
 	transcript.write = func(text: String, color: String) -> void: console.write_to("info", text, color)
 	transcript.level_command = level_request.REQUEST
 	transcript.listen(ports.session.link_now(), quiet)
+	console.show_boards = transcript.show_boards
+	transcript.changed.connect(func() -> void: console.show_boards = transcript.show_boards)
 	if not readers.viewed.viewed.is_connected(console.write_viewed):
 		readers.viewed.viewed.connect(console.write_viewed)
+	if readers.text_reader != null and not readers.viewed.viewed.is_connected(readers.text_reader.on_viewed):
+		readers.viewed.viewed.connect(readers.text_reader.on_viewed)
 	readers.viewed.listen(ports.session.link_now())
 	ports.ui.add_node(important_log)
 	important_log.listen(ports.session.link_now())
@@ -203,6 +213,8 @@ func setup_link() -> void:
 	important_log.availability_changed.connect(console.use_log)
 	console.use_log(important_log.available())
 	important_log.line_added.connect(on_log_line)
+	if readers.comms_feed != null:
+		important_log.watch_line.connect(readers.comms_feed.on_watch_line)
 	setup_gags()
 	level_request.name = "CharLevelRequest"
 	ports.ui.add_node(level_request)
@@ -287,7 +299,10 @@ func setup_link() -> void:
 	room_chars.occupant_added.connect(func(_id: int, _mob: Dictionary) -> void: ports.ui.refresh_present())
 	room_chars.occupant_removed.connect(func(_id: int, _mob: Dictionary) -> void: ports.ui.refresh_present())
 	room_chars.occupant_updated.connect(func(_id: int, _mob: Dictionary, _changed: PackedStringArray) -> void: ports.ui.refresh_present())
-	ports.session.room_objects.objects_changed.connect(func(_items: PackedStringArray) -> void: ports.ui.refresh_present())
+	ports.session.room_objects.objects_changed.connect(func(_items: PackedStringArray) -> void:
+		ports.ui.refresh_present()
+		if readers != null and readers.text_reader != null:
+			readers.text_reader.update_room_fixtures(ports.session.room_objects))
 	ports.ui.set_login_dialog(LoginDialog.new())
 	ports.ui.login_dialog().send = sink.send_login
 	ports.ui.login_dialog().may_send = func() -> bool: return sink.driving()
@@ -324,6 +339,10 @@ func setup_link() -> void:
 			console.write_to("info", text)
 		collector.capture.output_received(text, source, go_ahead)
 		hear_text(text)
+		if readers != null and readers.text_reader != null:
+			readers.text_reader.feed_terminal(text, go_ahead)
+		if readers != null and readers.skill_intel != null:
+			readers.skill_intel.feed_terminal(text, go_ahead)
 		if source in ["mud", "simulated-output"] and commands != null:
 			commands.engine.hear_output(text, go_ahead)
 	)
@@ -622,6 +641,8 @@ func on_speech_heard(element: Dictionary) -> void:
 	console.write_to("comms", XmlStream.text(element))
 	remember_teller(LastTeller.from_speech(element))
 	hud.group_calls().speech(element)
+	if readers != null and readers.comms_feed != null:
+		readers.comms_feed.on_speech(element)
 
 func on_magic_seen(_element: Dictionary) -> void:
 	pass
@@ -630,9 +651,14 @@ func on_channel_text(payload: Dictionary) -> void:
 	note_unread(Protocol.COMM_CHANNEL_TEXT + " " + str(payload.get("channel", "?")))
 	remember_teller(LastTeller.from_channel(payload))
 	hud.group_calls().channel_text(payload)
+	if readers != null and readers.comms_feed != null:
+		readers.comms_feed.on_channel_text(payload)
 
 func on_group_tell(_package: String, payload: Variant) -> void:
-	var speaker: String = TypedRead.text(TypedRead.dict_of(payload), "speaker")
+	var fields: Dictionary = TypedRead.dict_of(payload)
+	var speaker: String = TypedRead.text(fields, "speaker")
+	if readers != null and readers.comms_feed != null:
+		readers.comms_feed.on_group_tell(fields)
 	if not CombatFeed.is_you(speaker) and ports.ui.sound != null and ports.ui.sound.notes != null:
 		ports.ui.sound.notes.group_tell()
 
@@ -784,6 +810,11 @@ func install_sink() -> void:
 		func(text: String) -> void: capture.capture.command_sent(text),
 		func(text: String) -> void: model.line_sent(text),
 		func(text: String) -> void: walking.move_sent(text),
+		func(text: String) -> void:
+			if readers != null and readers.text_reader != null:
+				readers.text_reader.note_command(text)
+			if readers != null and readers.skill_intel != null:
+				readers.skill_intel.note_command(text),
 		func(text: String) -> void:
 			if ui.hud != null:
 				ui.hud.line_sent(text)]

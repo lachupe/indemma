@@ -1,0 +1,188 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+var failed: bool = false
+
+func run() -> void:
+	check_text_feed()
+	check_reader_state()
+	check_comms_feed()
+	check_skill_intel()
+	end_test(1 if failed else 0)
+
+func check_text_feed() -> void:
+	var feed := TextFeed.new()
+	var t: Array[float] = [100.0]
+	feed.clock = func() -> float: return t[0]
+	feed.limit = 3
+	feed.push({"ch": "tell", "text": "one"}, true)
+	t[0] = 105.0
+	feed.push({"ch": "room", "text": "two"}, true)
+	feed.push({"ch": "tell", "text": "three"}, false)
+	feed.push({"ch": "group", "text": "four"}, true)
+	check(feed.count() == 3 and str(feed.entries[0]["text"]) == "two" and int(feed.unread) == 3,
+		"TextFeed caps entries and counts unread")
+	check(feed.filtered(func(item: Dictionary) -> bool: return str(item["ch"]) == "tell").size() == 1,
+		"TextFeed.filtered narrows by predicate")
+	feed.mark_read()
+	check(feed.unread == 0, "TextFeed.mark_read clears unread")
+	feed.clear()
+	check(feed.count() == 0, "TextFeed.clear empties buffer")
+
+func check_reader_state() -> void:
+	var reader := TextReaderState.new()
+	var t: Array[float] = [1000.0]
+	reader.clock = func() -> float: return t[0]
+	var notices: Array = []
+	var opened: Array = []
+	var updated: Array = []
+	var boards: Array = []
+	var pagers: Array = []
+	reader.login_unread_noticed.connect(func(summary: String, counts: Dictionary, primary: String) -> void:
+		notices.append([summary, counts, primary]))
+	reader.document_opened.connect(func(scope: String, doc: Dictionary) -> void:
+		opened.append([scope, doc]))
+	reader.document_updated.connect(func(scope: String, doc: Dictionary) -> void:
+		updated.append([scope, doc]))
+	reader.board_list_updated.connect(func(scope: String, section: String, posts: Array[Dictionary], title: String) -> void:
+		boards.append([scope, section, posts, title]))
+	reader.pager_changed.connect(func(active: bool, prompt: String, pct: int, narrow: bool) -> void:
+		pagers.append([active, prompt, pct, narrow]))
+
+	reader.feed_terminal("Welcome to MUME!\nUnread messages:\n  News of Arda (3)\n  Justice (1)\n  FAQ (2)\n", true)
+	check(reader.total_global_unread() == 6 and notices.size() == 1 and str(notices[0][2]) == "news",
+		"login unread block captures News/Justice/FAQ counts and primary board: %s" % [notices])
+
+	reader.note_command("news")
+	reader.feed_terminal("News of Arda\n142* : Autumn changes (Manwe) [Oct 10]\n141 : Rules update (Varda)\n", true)
+	check(boards.size() == 1 and boards[0][0] == "global" and boards[0][1] == "news" and (boards[0][2] as Array).size() == 2,
+		"global board list parsed cleanly: %s" % [boards])
+
+	reader.note_command("news read 142")
+	reader.feed_terminal("Page 1 title line\nFirst paragraph.\n*** Ret:cont, b:back, r:redisp, q:quit (74%) ***\n", true)
+	check(reader.pager_active and reader.pager_narrow and reader.pager_pct == 74 and opened.size() == 1,
+		"narrow pager prompt detected with 74%% and page 1 opened: pct=%d narrow=%s" % [reader.pager_pct, reader.pager_narrow])
+	reader.note_command("")
+	reader.feed_terminal("Second paragraph.\n*** Return: continue, b: back, r: redisplay, q: quit (100%) ***\n", true)
+	check(reader.pager_active and not reader.pager_narrow and reader.pager_pct == 100 and updated.size() == 1,
+		"wide pager prompt updates active doc cleanly")
+	reader.feed_terminal("Final line.\no HP:Fine Mana:Warm>", true)
+	check(not reader.pager_active and updated.size() == 2 and str((updated[1][1] as Dictionary)["body"]).contains("Final line."),
+		"final chunk finishes pager and appends tail to document")
+
+	reader.on_viewed("Help on Tracking", "Tracking reveals trails.\n\nSee also: hunt, stalk.\n")
+	check(opened.size() == 2 and str(opened[1][0]) == "global" and str((opened[1][1] as Dictionary)["section"]) == "help"
+		and Array((opened[1][1] as Dictionary)["see_also"]) == ["hunt", "stalk"],
+		"ViewedTexts Help routes to help section and extracts See also topics")
+
+	reader.note_command("look board")
+	reader.on_viewed("Board of Bree", "12 : Lost pony (Barliman)")
+	check(str(opened[2][0]) == "room" and str((opened[2][1] as Dictionary)["section"]) == "board",
+		"room board viewing routes to room scope")
+
+	check(TextReaderState.is_monospace_text("+---+\n| X |\n+---+") and not TextReaderState.is_monospace_text("A normal prose paragraph."),
+		"monospace auto-detection distinguishes ASCII maps from prose")
+
+	var ground := GroundItems.new()
+	ground.fixed = FixedObjects.new()
+	ground.take_contents([{"line": "A large bulletin board is mounted here.", "name": "a bulletin board"}])
+	reader.update_room_fixtures(ground)
+	check(bool(reader.room_fixture["available"]) and reader.refresh_command_for_room() == "look board",
+		"room fixture notice board prepares look board command: %s" % reader.refresh_command_for_room())
+	ground.take_contents([{"line": "A brass mailbox stands here.", "name": "a mailbox"}])
+	reader.update_room_fixtures(ground)
+	check(bool(reader.room_fixture["available"]) and reader.refresh_command_for_room() == "check",
+		"room fixture mailbox prepares check command")
+	ground.free()
+	reader.free()
+
+func check_comms_feed() -> void:
+	var comms := CommsFeed.new()
+	var t: Array[float] = [1734115200.0]
+	comms.clock = func() -> float: return t[0]
+	comms.on_speech({
+		"tag": "tell",
+		"category": "communication",
+		"text": "*Elrond* tells you 'Meet at the bridge.'",
+		"children": [{"tag": "player", "text": "*Elrond*"}],
+	})
+	comms.on_speech({
+		"tag": "say",
+		"category": "communication",
+		"text": "*an Orc* says 'Fresh meat!'",
+		"children": [{"tag": "enemy", "text": "*an Orc*"}],
+	})
+	comms.on_speech({
+		"tag": "emote",
+		"category": "communication",
+		"text": "Barliman nods solemnly.",
+		"children": [{"tag": "character", "text": "Barliman"}],
+	})
+	comms.on_group_tell({"speaker": "Gandalf", "text": "Move east now"})
+	comms.on_watch_line("watch", {"text": "A wolf howls nearby."})
+	check(comms.total_unread() == 5 and int(comms.unread_by_channel.get("tell", 0)) == 1
+		and int(comms.unread_by_channel.get("group", 0)) == 1,
+		"CommsFeed counts unread per channel while drawer closed: %s" % [comms.unread_by_channel])
+	check(bool(comms.messages_for("room", true, "Orc")[0]["enemy"]),
+		"CommsFeed flags nested <enemy> tags in room speech")
+	check(comms.messages_for("room", false).size() == 1 and comms.messages_for("room", true).size() == 2,
+		"CommsFeed emote filter hides emotes when off")
+	check(CommsFeed.reply_command("tell", "Elrond", "on my way") == "tell Elrond on my way"
+		and CommsFeed.reply_command("group", "", "ready") == "tell group ready",
+		"CommsFeed formats channel-specific quick replies")
+	comms.set_drawer_open(true)
+	check(comms.total_unread() == 0 and comms.unread_by_channel.is_empty(),
+		"CommsFeed clears unread counts when drawer opens")
+	comms.free()
+
+func check_skill_intel() -> void:
+	var intel := SkillIntelState.new()
+	var room_updates: Array = []
+	var hunt_updates: Array = []
+	var locate_updates: Array = []
+	var scout_updates: Array = []
+	intel.track_room_updated.connect(func(tracks: Array[Dictionary], raw: PackedStringArray) -> void:
+		room_updates.append([tracks, raw]))
+	intel.hunting_changed.connect(func(active: bool, info: Dictionary) -> void:
+		hunt_updates.append([active, info]))
+	intel.locate_updated.connect(func(rows: Array[Dictionary], disc: String) -> void:
+		locate_updates.append([rows, disc]))
+	intel.scout_updated.connect(func(dir: String, lines: PackedStringArray, src: String) -> void:
+		scout_updates.append([dir, lines, src]))
+
+	intel.note_command("track")
+	intel.feed_terminal("You smell some tracks of an Orc leading east (fresh).\nTracks of a wild boar leading west.\no HP:Fine>", true)
+	check(room_updates.size() == 1 and (room_updates[0][0] as Array).size() == 2
+		and bool((room_updates[0][0] as Array)[0]["smell"])
+		and str((room_updates[0][0] as Array)[0]["keyword"]) == "orc"
+		and str((room_updates[0][0] as Array)[1]["keyword"]) == "boar",
+		"bare track parses first-room tracks including Troll smell")
+
+	intel.note_command("track orc")
+	intel.feed_terminal("You sense a trail leading north from here!\n", true)
+	check(room_updates.size() == 1 and hunt_updates.size() == 1 and str((hunt_updates[0][1] as Dictionary)["direction"]) == "north",
+		"targeted track updates hunting pill without reopening room track list")
+	intel.note_command("pursue")
+	intel.feed_terminal("Your quarry is right here!\n", true)
+	check(bool(intel.hunting["arrived"]), "pursue notes arrival in quarry room")
+
+	intel.note_command("cast 'locate life'")
+	intel.feed_terminal("An Orcish scout - East Road\nBill Ferny is in Bree.\n", true)
+	check(locate_updates.size() == 1 and (locate_updates[0][0] as Array).size() == 2
+		and str((locate_updates[0][0] as Array)[0]["keyword"]) == "scout",
+		"locate life extracts target name, keyword and location")
+
+	intel.note_command("cast 'locate' ring")
+	intel.feed_terminal("   +---+\n   | * |\n   +---+\n", true)
+	check(not intel.locate_disc.is_empty() and locate_updates.size() == 2,
+		"locate object captures ASCII vision disc")
+
+	intel.note_command("scout n")
+	intel.feed_terminal("To the north you see two riders.\n", true)
+	check(scout_updates.size() == 1 and scout_updates[0][0] == "north" and scout_updates[0][2] == "scout",
+		"scout captures direction output")
+
+	intel.set_custom_pattern("ringwraith")
+	intel.feed_terminal("You shiver as a Ringwraith passes nearby.\n", true)
+	check(intel.custom_feed.count() == 1, "custom substring filter collects matching lines")
+	intel.free()
