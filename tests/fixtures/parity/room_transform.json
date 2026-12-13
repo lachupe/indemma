@@ -1,5 +1,5 @@
 {
- "about": "Made-up rooms in nested frames (FEAT.599): RectIndex.room_transform (src/shared/map/rect_index.gd), the game's, and its Python mirror bake/layout_py/rect_index.py placed (step 3l and the ways' LandLayout) place them alike. A transform is 12 numbers: the basis by rows, then the origin.",
+ "about": "Made-up rooms in nested frames (FEAT.599): RectIndex.room_transform (src/shared/map/rect_index.gd), the game's, and its Python mirror bake/layout_py/rect_index.py placed (step 3l and the ways' LandLayout) place them alike. A transform is 12 numbers: the basis by its x, y and z axes, then the origin.",
  "spaces": {
   "space:hall": {
    "parent": "",

@@ -11,7 +11,7 @@ func transform_of(numbers: Array) -> Transform3D:
 	var n: Array[float] = []
 	for value: Variant in numbers:
 		n.append(float(value))
-	return Transform3D(Basis(Vector3(n[0], n[3], n[6]), Vector3(n[1], n[4], n[7]), Vector3(n[2], n[5], n[8])), Vector3(n[9], n[10], n[11]))
+	return Transform3D(Basis(Vector3(n[0], n[1], n[2]), Vector3(n[3], n[4], n[5]), Vector3(n[6], n[7], n[8])), Vector3(n[9], n[10], n[11]))
 
 func layout_of(rows: Dictionary) -> MapLayout:
 	var layout: MapLayout = MapCatalogue.new().layout
