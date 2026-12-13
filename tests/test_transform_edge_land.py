@@ -17,6 +17,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT, HERE]
 import test_edge_pieces as made  # noqa: E402
+from bake.props import kinds, pieces  # noqa: E402
 from test_transform_rules import write_inputs  # noqa: E402
 from bake.land_fixture import write_land  # noqa: E402
 from bake.edge_land import transform_edge_land as tel
@@ -150,10 +151,21 @@ class Step(unittest.TestCase):
         finally:
             store.close()
 
-    def put(self, table):
+    def put(self, table, props=True):
         put_table(self.path, self.inputs[0], table)
+        if props:
+            self.put_props({"mume:1": {"baked_props": []}})
         self.store = Store(self.path)
         self.addCleanup(self.store.close)
+
+    def put_props(self, rooms):
+        store = Store(self.path)
+        try:
+            with store.tx() as tx:
+                for key, entry in rooms.items():
+                    tx.put(kinds.ROOM, key, entry, "props")
+        finally:
+            store.close()
 
     def run_step(self, ask=None, stage=STAGE):
         return tel.run_step(self.store, self.inputs[0], self.land, self.out, stage, say=QUIET, ask=ask or given({}))
@@ -211,6 +223,28 @@ class Step(unittest.TestCase):
         again = self.run_step(given({FACE: True}, asked))
         self.assertEqual((len(asked), again["read_back"]), (2, False))
 
+    def test_a_props_edit_asks_the_faces_again(self):
+        self.put(faced_table())
+        asked = []
+        self.run_step(given({FACE: True}, asked))
+        self.put_props({"mume:1": {"baked_props": ["well"]}})
+        again = self.run_step(given({FACE: True}, asked))
+        self.assertEqual((len(asked), again["read_back"]), (2, False))
+
+    def test_a_props_edit_is_an_input_of_the_step(self):
+        self.assertIn(kinds.ROOM, tel.inputs(STAGE))
+
+    def test_a_store_without_props_pieces_is_refused(self):
+        self.put(faced_table(), props=False)
+        with self.assertRaises(pieces.NoProps):
+            self.run_step()
+        self.assertFalse(os.path.exists(self.out))
+
+    def test_the_props_move_the_key(self):
+        one = tel.faces_key("code", self.inputs[0], self.land, [FACE], tel.props_sums({"mume:1": b"a"}))
+        two = tel.faces_key("code", self.inputs[0], self.land, [FACE], tel.props_sums({"mume:1": b"b"}))
+        self.assertNotEqual(one, two)
+
     def test_the_run_manifest_moves_no_key_but_the_planes_report_does(self):
         other = os.path.join(self.tmp.name, "other_land")
         write_land(other, BOX, heights={(4, 0): 1.0}, water={(3, 0): 255})
@@ -219,14 +253,14 @@ class Step(unittest.TestCase):
                 json.dump({"made": seconds, "work": folder}, handle)
             with open(os.path.join(folder, "planes_faces.json"), "w") as handle:
                 json.dump({"tiles": [{"key": "0,0"}]}, handle)
-        key = tel.faces_key("code", self.inputs[0], self.land, [FACE])
-        self.assertEqual(tel.faces_key("code", self.inputs[0], other, [FACE]), key)
+        key = tel.faces_key("code", self.inputs[0], self.land, [FACE], {})
+        self.assertEqual(tel.faces_key("code", self.inputs[0], other, [FACE], {}), key)
         for name, data in (("heights.json", '{"rooms": {}}'), ("planes_faces.json", '{"tiles": [{"key": "0,1"}]}'),
                            ("height_fine.bin", "stage 1 moved")):
             with open(os.path.join(other, name), "w") as handle:
                 handle.write(data)
-            self.assertNotEqual(tel.faces_key("code", self.inputs[0], other, [FACE]), key, name)
-            key = tel.faces_key("code", self.inputs[0], other, [FACE])
+            self.assertNotEqual(tel.faces_key("code", self.inputs[0], other, [FACE], {}), key, name)
+            key = tel.faces_key("code", self.inputs[0], other, [FACE], {})
 
 
 if __name__ == "__main__":

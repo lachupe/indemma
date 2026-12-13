@@ -1279,7 +1279,9 @@
    ],
    "imports": {
     "bake.edges.edge_pieces": "the edges step's interface: the edge table's pieces the land's faces are answered from",
-    "bake.edges.land_ask": "the edges' own ask of the land (its rows and keys) is the format the land answers"
+    "bake.edges.land_ask": "the edges' own ask of the land (its rows and keys) is the format the land answers",
+    "bake.props.kinds": "the props piece kind the face answers are keyed by",
+    "bake.props.pieces": "the required props pieces reader: raises NoProps where the props step has not run, never an empty layer"
    },
    "rows": {
     "edge_land": {

@@ -13,6 +13,8 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
+from unittest import mock  # noqa: E402
+
 from bake import recipe, step_folders  # noqa: E402
 from bake.props import amounts, contents, godot_bridge, kinds, pieces  # noqa: E402
 from bake.shared.store import NoStore, Store  # noqa: E402
@@ -79,6 +81,45 @@ class EveryConsumerWakesOnProps(unittest.TestCase):
                 self.assertTrue(tx.changed(layout_rooms.INPUTS, seen))
             store.close()
 
+    def test_a_props_edit_wakes_the_ways_steps(self):
+        from bake.layout import baked_layout
+        from bake.ways import way_pieces, way_trace
+        for stage in (baked_layout.LAND, baked_layout.SEAT):
+            with tempfile.TemporaryDirectory() as folder:
+                store = Store(os.path.join(folder, "pieces.sqlite"))
+                with store.tx() as tx:
+                    tx.put(PROPS, "mume:1", {"baked_props": []}, "props")
+                    tx.set_step(way_pieces.BY, "code")
+                    seen = tx.step(way_pieces.BY)["seen"]
+                with store.tx() as tx:
+                    tx.put(PROPS, "mume:1", {"baked_props": ["well"]}, "props")
+                    self.assertTrue(tx.changed(way_trace.inputs(stage), seen), stage)
+                store.close()
+
+    def test_a_props_edit_wakes_the_room_it_is_of(self):
+        from bake.layout import baked_layout
+        from bake.ways import way_trace
+
+        class Catalogue:
+            ids = {"mume:1": 7}
+
+        found = way_trace.tokens_of({(PROPS, "mume:1")}, Catalogue(), baked_layout.LAND)
+        self.assertIn("mume:1", found)
+        self.assertIn(way_trace.ROOM + "7", found)
+
+    def test_the_ways_load_no_world_without_props_pieces(self):
+        from bake.ways import land_ways
+
+        class Held:
+            ids = {}
+
+        with tempfile.TemporaryDirectory() as folder:
+            store = Store(os.path.join(folder, "pieces.sqlite"))
+            with store.tx() as tx:
+                with self.assertRaises(pieces.NoProps):
+                    land_ways.world_of(tx, Held())
+            store.close()
+
     def test_a_godot_consumer_holds_the_bridge_code_in_its_static_code_key(self):
         for tag in consumers():
             code = recipe.RELEASE_STEPS[tag]
@@ -100,6 +141,27 @@ class TheTransformersSkipOnTheBridgeToo(unittest.TestCase):
             named.append(module.NAME)
             self.assertTrue(set(godot_bridge.CODE) <= set(manifest.step_row(module.NAME).data), "%s (%s)" % (module.NAME, tag))
         self.assertTrue(named)
+
+
+class ARunWithoutTheStoreFails(unittest.TestCase):
+    def test_a_godot_step_that_reads_props_ends_as_a_failure_with_its_log(self):
+        from bake.shared import manifest, paths
+        with tempfile.TemporaryDirectory() as tmp:
+            project = os.path.join(tmp, "project")
+            work = os.path.join(tmp, "work")
+            os.makedirs(project)
+            os.makedirs(work)
+            steps = {"a": recipe.Code(writes=("one.txt",), files=(recipe.GODOT_RUN,), entry="bake.demo", reads=(("store", PROPS),))}
+            with mock.patch.object(recipe, "RELEASE_STEPS", steps), \
+                    mock.patch.object(manifest, "PROJECT", project), \
+                    mock.patch.dict(os.environ, {paths.STORE_ENV: os.path.join(tmp, "none.sqlite"), "MUME_CACHE": os.path.join(tmp, "cache")}), \
+                    mock.patch.object(step_folders, "step_sums", return_value={"a.sh": "1"}), \
+                    mock.patch.object(step_folders.shutil, "which", return_value="/bin/true"):
+                code = step_folders.run("a", work, ["./run.sh"])
+            self.assertEqual(code, 1)
+            with open(os.path.join(work, "a", step_folders.LOG)) as handle:
+                self.assertIn("props", handle.read())
+            self.assertFalse(os.path.exists(os.path.join(work, "a", step_folders.DONE)))
 
 
 class TheBridge(unittest.TestCase):
