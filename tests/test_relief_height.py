@@ -26,5 +26,14 @@ class ReliefHeightParity(unittest.TestCase):
             self.assertAlmostEqual(got, row["height"], delta=doc["within"], msg="row %d at %s" % (number, row["at"]))
 
 
+class GodotNumbers(unittest.TestCase):
+    def test_a_half_rounds_away_from_zero(self):
+        self.assertEqual([relief_height.roundf(x) for x in (2.5, -2.5, 0.5, 1.4)], [3.0, -3.0, 1.0, 1.0])
+
+    def test_a_vector_constants_numbers_are_float32(self):
+        for number in relief_height.KNOLL_HEIGHT + relief_height.KNOLL_RADIUS:
+            self.assertEqual(relief_height.r(number), number)
+
+
 if __name__ == "__main__":
     unittest.main()
