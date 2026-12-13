@@ -19,7 +19,7 @@ from bake.shared.common import PROJECT
 
 RULES = "data/props/rules.json"
 OBJECTS = "data/items/room_objects.json"
-BUILT = ("INDOORS", "TUNNEL", "CAVERN", "CITY")
+TOWN = "CITY"
 SOURCES = ("name", "contents", "description", "note")
 CONTEXT = 40
 DIRECTION = re.compile(r"(?<![a-z-])(north|south|east|west)(?:ern|wards?)?(?![a-z-])", re.ASCII)
@@ -149,9 +149,13 @@ def exits_towards(catalogue, rid, side):
     return side in exits and "EXIT" in (exits[side] or {}).get("flags", ())
 
 
+def built(terrain):
+    return terrain == TOWN or room_sky.covered(room_sky.terrain_sky(terrain))
+
+
 def applies(rule, terrain):
     indoor = rule["indoor"]
-    if indoor == 1 and terrain not in BUILT:
+    if indoor == 1 and not built(terrain):
         return False
     if indoor == 0 and room_sky.terrain_sky(terrain) != room_sky.OPEN:
         return False
