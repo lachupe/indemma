@@ -29,7 +29,8 @@ Command-line options read by the game (`src/runtime/app/map_explorer.gd`, `src/r
    does (Enter takes the one open), and under Play online a line saying whether MMapper is running; if not, Try again.
 2. **Play online** connects to MMapper, which connects to MUME. When MUME asks for the account name and pass phrase,
    the **login window** asks for them; the pass phrase never reaches the transcript or the command history.
-   "Remember me" lets MMapper keep the login. "Use the terminal" or Escape answers on the command line instead.
+   "Use the terminal" or Escape answers on the command line instead; "Back to login form" at the top brings the window
+   back, and Back on the pass phrase step returns to the start window.
 3. At MUME's account menu the **character window** lists the account's characters by name, level and whether each
    can play now; a click shows the rest (race, profile, where, rent) with Info, and **Play [name]** plays it. Create
    character… at the list's head is its own step. Each character plays its own profile; one without a profile gets one

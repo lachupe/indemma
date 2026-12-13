@@ -17,8 +17,7 @@ extends RefCounted
 # FEAT.219: no map and no UI until a character is in. One state, `in_game`, drives it (MapGate.set_in_game(): the
 # world's view veiled, every in-game panel hidden; everything keeps loading behind). Where the start window is
 # asked for it begins false and turns true offline when a profile is played (or made), online when MMapper's session
-# state says `game` "playing" (SessionState.playing); it falls back to false when the start window comes back. Online,
-# until then, the transcript stands for MUME's login prompts only where MapGate.LOGIN_TRANSCRIPT says. Runs with no start window (the "idle" phase) are in,
+# state says `game` "playing" (SessionState.playing); it falls back to false when the start window comes back. Runs with no start window (the "idle" phase) are in,
 # until a real run (one that keeps its settings: not a test or a capture) hears MMapper's session: then it is logged in
 # (phase "in") like any other, so the gate and the start window after a disconnect hold in every online run, the live
 # driver's --no-profile too (FEAT.237; decided by Fable, 2026-11-12, user asleep). The void (`game` "void", FEAT.195) is
@@ -318,7 +317,6 @@ func back_from_offline() -> void:
 	offline_screen.close()
 	open_start()
 
-## The one state behind the map's drawing (MapGate.set_in_game()). Online and not yet in, the transcript may stand (MapGate.LOGIN_TRANSCRIPT).
 func set_in_game(on: bool) -> void:
 	var entering: bool = on and not in_game
 	in_game = on
@@ -331,10 +329,9 @@ func set_in_game(on: bool) -> void:
 const BUG_KEY_LINE: String = "F11 reports a bug: say what went wrong and press Enter; it goes to the Indemma project with this room."
 const ONLINE_LINE: String = "You are offline. Game › Play online, or a click on the link mark at the top, connects to MUME through MMapper."
 
-## Tells the HUD the state: online and not yet in (connecting, or logged in at MUME's login or account menu), the transcript stands.
 func sync_map() -> void:
 	if ports != null and ports.ui != null and ports.ui.hud != null:
-		ports.ui.hud.gate.set_in_game(in_game, phase in ["connecting", "in"], phase in ["offline", "offline_list"])
+		ports.ui.hud.gate.set_in_game(in_game, phase in ["offline", "offline_list"])
 
 ## The connecting phase's words for the link as it stands.
 func connecting_words() -> String:

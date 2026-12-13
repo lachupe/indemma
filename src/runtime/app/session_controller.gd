@@ -293,10 +293,9 @@ func setup_link() -> void:
 	ports.ui.login_dialog().may_send = func() -> bool: return sink.driving()
 	sink.world_wait = func() -> String: return Contexts.MapContext.wait_words(ports.map.world_ready, ports.map.start_progress)
 	ports.ui.login_dialog().entry_refusal = sink.entry_refusal
-	ports.ui.login_dialog().remember = func(on: bool) -> void:
-		sink.send_package(Protocol.MMAPPER_SESSION_REMEMBER_LOGIN, {"remember": on})
-	ports.ui.login_dialog().built_in = func() -> bool:
-		return LinkChoice.kind_of(ports.session.link_now().current_transport()) == "embedded"
+	ports.ui.login_dialog().closed.connect(func() -> void: hud.gate.set_terminal_login(true))
+	ports.ui.login_dialog().back_pressed.connect(func() -> void: ports.session.link_now().close())
+	hud.gate.login_form_wanted.connect(back_to_login_form)
 	hud.add_popup(ports.ui.login_dialog())
 	lifecycle.on_session_state(SessionLifecycle.Stage.LOGIN, on_login_state)
 	ports.ui.set_account_screen(AccountScreenScript.new())
@@ -717,13 +716,18 @@ func on_login_state(payload: Dictionary) -> void:
 	var state: SessionState = SessionState.of(payload)
 	var away: bool = state.gone() or state.in_game
 	var was: bool = ports.ui.login_dialog().active()
-	ports.ui.login_dialog().note_remember(payload)
 	ports.ui.login_dialog().show_prompt({} if away else login, TypedRead.flag(payload, "echo", true))
+	if not ports.ui.login_dialog().active():
+		hud.gate.set_terminal_login(false)
 	if away or ports.ui.login_dialog().active():
 		_login_ended = false
 	elif was:
 		_login_ended = true
 	update_account_hold()
+
+func back_to_login_form() -> void:
+	hud.gate.set_terminal_login(false)
+	ports.ui.login_dialog().reopen()
 
 func account_gated() -> bool:
 	return ports.ui.login_dialog().active() or _login_ended
@@ -810,6 +814,7 @@ func on_link_state(state: String) -> void:
 		console.write_notice(ports.session.link_now().last_error if not ports.session.link_now().last_error.is_empty() else "Disconnected.", "#ef2929")
 		set_remote_echo(true)
 		ports.ui.login_dialog().end()
+		hud.gate.set_terminal_login(false)
 		_login_ended = false
 		update_account_hold()
 		console.set_read_only(true, "Not connected to MMapper")
