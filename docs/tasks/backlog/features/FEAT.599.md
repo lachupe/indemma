@@ -112,3 +112,14 @@ facts.json rows, the kinds material rule test and Changelog line, try 6w/8w.
 Blockers / unverified: bake/steps/layout_rooms.gd and bake/ways/front_stairs.gd stay: tools/lib/baked_fixture.gd (105 Godot tests)
 and tests/door_local_parity_smoke.gd build their layout pieces with its emit_of/room_of; the bake no longer runs them.
 
+
+Land modes, base (branch feat/layout-land-base, off feat/layout-switch-c; notes workers/wLL0-notes.md, plan workers/layout-land-plan.md):
+the land steps' layouts dumped at every boundary through the observer hook (back with tools/layout_dump.gd until the land switch):
+`--mode=6e|6w|8s|8` lays the map out as edge_land.gd, bake_ways.gd (stage-1 and final land) and the found tool's land verb (search,
+check and load runs) do. The emits equal the steps' Godot output (6e answers 20943 of 20943; 6w and 8s baked_layout pieces 61818,
+only the timings field differs). 6e and 6w are one layout state at every boundary; 8s is 6w's code with cave shells, shipped ledges
+and the final land. Land changes nothing before placement (B3, B4a). The land reader is bake/layout_py/world_surface.py (WorldSurface,
+LandCellFacts, WorldRows, GroundLand: 0 differences against the dumps' L for 6e, 6w, 8s) and land_input.py (each mode's story,
+edge table, rules or records); tests/test_layout_land_input.py.
+Next action: the land groups G1-G8 of workers/layout-land-plan.md (G1, the ground on land, first), then one land switch for 6e, 6w,
+8s and 8.
