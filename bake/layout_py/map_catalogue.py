@@ -9,7 +9,7 @@ import os
 
 from bake.layout_py import godot_math as gm
 from bake.layout_py import map_layout
-from bake.layout_py.godot_values import GodotObject, PackedStringArray, Vector3, Vector3i, native, read_json
+from bake.layout_py.godot_values import GodotObject, PackedStringArray, Vector3, Vector3i, native, load_json
 from bake.shared import exit_rule, keys, map_seed, vec32
 
 MAP_FILE = "map.txt"
@@ -114,7 +114,7 @@ class Catalogue:
         self.fingerprint_census = {}
         self.unresolved_keys = {}
         self.lineage_state, self.lineage_why = "unchecked", ""
-        self.xml_version, self.source_hash, self.source_path = "", "", ""
+        self.xml_version, self.source_path = "", ""
 
     def load_map(self, path):
         self.source_path = path
@@ -123,12 +123,9 @@ class Catalogue:
         for tag, value in map_seed.parse_items(_read(os.path.join(path, MAP_FILE)).decode("utf-8"), MAP_FILE):
             if tag == "version":
                 self.xml_version = value
-        hashing = hashlib.sha256()
-        _hash_file(hashing, MAP_FILE, _read(os.path.join(path, MAP_FILE)))
         markers_path = os.path.join(path, MARKERS_FILE)
         if os.path.isfile(markers_path):
             data = _read(markers_path)
-            _hash_file(hashing, MARKERS_FILE, data)
             for items in map_seed.parse_markers(data.decode("utf-8"), MARKERS_FILE):
                 marker = map_seed.marker(items, marker_at)
                 if "at" in marker:
@@ -137,7 +134,6 @@ class Catalogue:
         names = sorted(name for name in os.listdir(folder) if name.endswith(".txt")) if os.path.isdir(folder) else []
         for name in names:
             data = _read(os.path.join(folder, name))
-            _hash_file(hashing, ROOMS_FOLDER + "/" + name, data)
             block = name[:-len(".txt")]
             for seed_room in map_seed.parse_rooms(data.decode("utf-8"), ROOMS_FOLDER + "/" + name):
                 room = room_of(seed_room)
@@ -147,7 +143,6 @@ class Catalogue:
                 self.index_room(room)
         if not self.rooms:
             raise MapError("The map seed holds no room: " + path)
-        self.source_hash = hashing.hexdigest()
         self.place_mob_marks()
         self.index_fingerprints()
         self.check_lineage()
@@ -223,7 +218,7 @@ class Catalogue:
 
     def check_lineage(self):
         path = os.path.join(self.project, LINEAGE_FILE)
-        record = read_json(path) if os.path.isfile(path) else {}
+        record = load_json(path) if os.path.isfile(path) else {}
         anchors = record.get("anchors", {}) if isinstance(record.get("anchors"), dict) else {}
         if not anchors:
             self.lineage_state, self.lineage_why = "unchecked", "no lineage record"
@@ -272,7 +267,7 @@ class Catalogue:
         for it, WayRecords.mark_laid()); `people` the people step's record (PlacePeople's held record)."""
         made = GodotObject("MapCatalogue", {
             "rooms": self.rooms, "server_ids": self.server_ids, "cells": self.cells, "source_path": self.source_path,
-            "bake_folder": "", "source_hash": self.source_hash, "xml_version": self.xml_version, "error": "", "warnings": self.warnings,
+            "bake_folder": "", "xml_version": self.xml_version, "error": "", "warnings": self.warnings,
             "load_ms": 0, "place_floors": None, "open_skies": {}, "house_floors": {}, "rock_floors": {}, "laid_floors": {},
             "place_floor_lock": native("Mutex"), "_city_streets": None, "_city_lock": native("Mutex"), "markers": self.markers,
             "mob_marks": self.mob_marks, "layout": None, "discovery": None, "discovery_lock": native("Mutex"), "maze": None,

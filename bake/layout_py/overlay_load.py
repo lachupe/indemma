@@ -8,7 +8,7 @@ import copy
 import os
 
 from bake.inputs import overlay_layer
-from bake.layout_py.godot_values import NULL_CALLABLE, GodotObject, Opaque, PackedInt32Array, native, parse_json, read_json
+from bake.layout_py.godot_values import NULL_CALLABLE, GodotObject, Opaque, PackedInt32Array, native, parse_json, load_json
 from bake.layout_py import overlay_check, overlay_schema, space_ids, space_schema
 from bake.layout_py.overlay_schema import GROUPS, SCHEMA, SCHEMA_V3, empty, is_found
 from bake.layout_py.space_ids import bound_key, bound_space_id, stored_key, way_key, way_of
@@ -210,11 +210,11 @@ def note_layer(index_of, paths, path, index, candidate):
             keys.setdefault(key, PackedInt32Array()).append(index)
 
 
-def read_land(catalogue, folder):
+def load_found_land(catalogue, folder):
     path = os.path.join(folder, FOUND_LAND) if folder else ""
     if catalogue is None or not path or not os.path.isfile(path):
         return {}
-    parsed = read_json(path)
+    parsed = load_json(path)
     if not isinstance(parsed, dict) or int(parsed.get("format", 0)) != LAND_FORMAT:
         return {}
     bound = {bound_space_id(str(space), catalogue): value for space, value in parsed.get("spaces", {}).items()}
@@ -244,13 +244,13 @@ def props_candidate(props):
 
 def load_files(catalogue, project, props=None, props_path="", bake_folder=""):
     """OverlayMerge.load_files() over MapOverlay.shipped() (every layer under the edited one: none is edited): the MapOverlay object."""
-    table_doc = read_json(os.path.join(project, SPACE_IDS))
+    table_doc = load_json(os.path.join(project, SPACE_IDS))
     table = table_doc["ids"] if isinstance(table_doc, dict) and isinstance(table_doc.get("ids"), dict) else {}
     merged, under, loaded, found, unplaced, warnings = empty(), empty(), [], {}, {}, []
     index_of, paths = {}, []
     for index, path in enumerate(shipped(props_path if props is not None else "")):
         if path.startswith(RES):
-            candidate = read_json(os.path.join(project, path[len(RES):]))
+            candidate = load_json(os.path.join(project, path[len(RES):]))
         else:
             candidate = props_candidate(props)
         candidate = read_file(candidate, path, table, warnings)
@@ -270,7 +270,7 @@ def load_files(catalogue, project, props=None, props_path="", bake_folder=""):
     revalidate(merged, catalogue, warnings)
     return GodotObject("MapOverlay", {
         "space_ids": None, "data": merged, "base": under, "error": "", "warnings": warnings, "unplaced": unplaced, "compiled": "",
-        "sources": loaded, "found": found, "found_land": read_land(catalogue, bake_folder) if found else {},
+        "sources": loaded, "found": found, "found_land": load_found_land(catalogue, bake_folder) if found else {},
         "provenance_index": index_of, "provenance_paths": paths, "_resolved": {}, "forgotten": 1, "_resolved_for": 0,
         "_memo_owner": MAIN_THREAD, "_warned_sites": {}, "_warned_lock": native("Mutex"), "_map_facts": {}, "_map_facts_stamp": [],
         "_bound": native("WeakRef"), "bound_to": None, "seeding": NULL_CALLABLE, "_warned_unseeded": False, "said": {},

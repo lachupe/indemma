@@ -12,7 +12,7 @@ from bake.shared import grid, ground_reach, vocab
 MOST_FREE = 3
 PIVOT_BARRED = vocab.terrain("pivot_barred")
 BUILT_TERRAIN = ("CITY", "INDOORS")
-SHEER = 0.6
+SHEER_GRADE = 0.6
 GENTLE = 0.16
 SIDES = ml.HORIZONTAL
 OPPOSITE = {"west": "east", "east": "west", "north": "south", "south": "north"}
@@ -60,7 +60,7 @@ def crossing_offset(cell, side, storey):
 
 
 def climbable(rise, free):
-    return abs(rise) <= SHEER * grid.CELL_UNITS * float(max(free, 1))
+    return abs(rise) <= SHEER_GRADE * grid.CELL_UNITS * float(max(free, 1))
 
 
 def own_exits(a, direction, b):

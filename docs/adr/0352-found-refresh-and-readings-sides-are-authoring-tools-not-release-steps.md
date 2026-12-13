@@ -1,8 +1,7 @@
----
-status: accepted
-date: 2026-12-13
----
-# ADR 0352 — Found refresh and readings sides are authoring tools, not release bake steps
+# 0352 — Found refresh and readings sides are authoring tools, not release bake steps
+Status: accepted
+Date: 2026-12-13
+Tags: bake, architecture   Tickets: FEAT.605
 
 ## Context
 

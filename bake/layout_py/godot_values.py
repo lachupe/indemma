@@ -239,7 +239,7 @@ def parse_json(text):
     return json.loads(text, parse_int=float)
 
 
-def read_json(path):
+def load_json(path):
     with open(path, encoding="utf-8") as handle:
         return parse_json(handle.read())
 

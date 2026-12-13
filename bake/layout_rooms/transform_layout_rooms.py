@@ -50,7 +50,7 @@ def produce(map_path, people_path, tx, project=PROJECT, say=print):
     from bake.layout import land_layout
     from bake.layout_py import layout_land, layout_load, layout_spaces, path_rules, relief_scale, rule_views, space_elevation, water_flow
     from bake.layout_py import map_layout as ml
-    from bake.layout_py.godot_values import read_json
+    from bake.layout_py.godot_values import load_json
     from bake.layout_rooms import front_stairs, layout_emit, seat_vertical
     from bake.room_rules.room_facts.catalogue import Catalogue
     from bake.room_rules.room_facts.overlay import Overlay
@@ -61,7 +61,7 @@ def produce(map_path, people_path, tx, project=PROJECT, say=print):
     from bake.ways import ground_placed, placed_ways
     props = props_pieces.rooms_of(tx)
     say("layout_rooms: the layout of the whole map")
-    state = layout_load.load(map_path, project, read_json(people_path), props, PROPS_LAYER)
+    state = layout_load.load(map_path, project, load_json(people_path), props, PROPS_LAYER)
     catalogue, overlay, layout = state.catalogue, state.overlay, state.layout
     ml.put(layout, "_catalogue_ref", catalogue)
     settled = layout_spaces.settle_spaces(layout, state.extra["spaces"], state.rules, state.extra["positions"])

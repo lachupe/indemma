@@ -46,7 +46,7 @@ MIN_DRAWN_STEP = 1.5
 RULE_LEDGES = True
 EASE_RISE = 2.4
 PATTERNS = {
-    "ridge": r"\b(?:edge|ridge|crest|ledge|plateau|top|summit|cliffs?|scarp|bluffs?|rise|hilltop|heights|tableland|shelf)\b",
+    "ridge": r"\b(?:" + "|".join(("edge", "ridge", "crest", "ledge", "plateau", "top", "summit", "cliffs?", "scarp", "bluffs?", "rise", "hilltop", "heights", "tableland", "shelf")) + r")\b",
     "ramp": r"\b(?:ramps?|slopes?|sloping|inclines?|stairs?|steps|stairway|staircase|descends?|ascends?|climbs?)\b",
     "shaft": r"\b(?:shafts?|chimneys?|holes?|pits?|wells?|ladders?|ropes?|crevices?|fissures?|chutes?|trapdoors?)\b",
     "tree": r"\b(?:trees?|branch(?:es)?|boughs?|canopy|treetops?|trunk|flets?|talans?|oak|beech|pine|fir|mallorn|nest)\b",
