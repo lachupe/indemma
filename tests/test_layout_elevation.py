@@ -34,7 +34,7 @@ def made(rooms, overlay_rooms=None, bridges=(), frame=""):
         "ground": obj("GroundChoice", {"land": obj("GroundLand", {"source": 0})}),
         "elevation_groups": [], "elevation_counts": {}, "elevation_version": 0, "version": 0, "apply_ms": {},
     })
-    catalogue = obj("MapCatalogue", {"rooms": rooms, "layout": layout})
+    catalogue = obj("MapCatalogue", {"rooms": rooms, "cells": {}, "layout": layout})
     data = {"rooms": overlay_rooms or {}, "areas": {}, "regions": {}, "terrain": {}}
     overlay = obj("MapOverlay", {"data": data, "found": {}})
     return catalogue, overlay, layout

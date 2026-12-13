@@ -40,7 +40,7 @@ def made(rooms, frame=FRAME, elevation=None, bake_folder=""):
                                   "under": {}, "under_paths": {}, "bridges": {}, "decks": {}, "sampler": NULL_CALLABLE}),
         "ground": obj("GroundChoice", {"land": obj("GroundLand", {"source": 0, "surface": None})}),
     })
-    catalogue = obj("MapCatalogue", {"rooms": rooms, "layout": layout, "bake_folder": bake_folder})
+    catalogue = obj("MapCatalogue", {"rooms": rooms, "cells": {}, "layout": layout, "bake_folder": bake_folder})
     overlay = obj("MapOverlay", {"data": {"rooms": {}, "areas": {}, "regions": {}, "terrain": {}}, "found": {}})
     return catalogue, overlay, layout
 
