@@ -237,6 +237,10 @@
    "code: bake/layout/found_layer.gd, bake/layout/layout_pipeline.gd, bake/layout/overlay_merge.gd, bake/steps/bake_load.gd and 13 more"
   ],
   [
+   "room_tiles_produce",
+   "code: bake/room_tiles/produce.gd, bake/steps/bake_step.gd, data/overlays/readings_light.json, data/overlays/readings_materials.json and 15 more"
+  ],
+  [
    "rooms",
    "code: bake/inputs/ingest.py, bake/inputs/overlay_defaults.py, bake/inputs/reading_store.py, bake/inputs/room_reading.py and 23 more"
   ],
