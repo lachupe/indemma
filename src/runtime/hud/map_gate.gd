@@ -15,6 +15,9 @@ var veil: LogoScreen
 var login_chip := Button.new()
 var hud: Hud
 
+func _init() -> void:
+	HeldNodes.own(self)
+
 func attach(owner_hud: Hud) -> void:
 	if hud != null:
 		return

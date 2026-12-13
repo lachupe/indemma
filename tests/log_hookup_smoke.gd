@@ -87,8 +87,10 @@ func run() -> void:
 	label.gui_input.emit(press)
 	await settle(1)
 	var menu: LogMenu = app.session_controller.log_menu
-	check(menu.visible and menu.entry.get("seq") == 1 and menu.get_item_index(LogMenu.EDIT_FATE) >= 0 and menu.item_count == 1,
-		"a right click opens the Log's menu on that line, with Edit Line Fate")
+	check(menu.visible and menu.entry.get("seq") == 1 and menu.get_item_index(LogMenu.EDIT_FATE) >= 0
+		and menu.get_item_index(LogMenu.COPY) >= 0 and menu.get_item_index(LogMenu.QUICK_GAG) >= 0
+		and menu.get_item_index(LogMenu.QUICK_HIGHLIGHT) >= 0,
+		"a right click opens the Log's menu on that line with Copy, Fate, Gag and Highlight")
 	menu.hide()
 	menu.choose(LogMenu.EDIT_FATE)
 	await settle(1)

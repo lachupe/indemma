@@ -8,6 +8,8 @@ signal row_clicked(kind: StringName, key: Variant)
 signal row_pressed(kind: StringName, key: Variant, press: InputEventMouseButton)
 signal place_verb_pressed(role: String)
 signal details_requested
+signal mode_toggled(modern: bool)
+signal exit_clicked(direction: String, door_name: String, is_door: bool, is_open: bool, button_index: int)
 
 const NOTICE_SECONDS: float = 4.0
 const ID_GAP: float = 8.0
@@ -45,7 +47,9 @@ var room_id_label := HudStyle.label("", HudStyle.TINY_SIZE, Color(HudStyle.ink(n
 var copy_id := Button.new()
 var details_button := Button.new()
 var settings_button := GearButton.new()
+var mode_button := Button.new()
 var settings_popup := PopupPanel.new()
+var modern_box := CheckBox.new()
 var show_id_box := CheckBox.new()
 var show_notices_box := CheckBox.new()
 var show_room_id: bool = true
@@ -55,6 +59,15 @@ var icon_pad := Vector2.ZERO
 const DETAILS_ICON_PATH: String = "res://assets/ui/icons/room_details.svg"
 const COPY_ICON: float = 16.0
 const COPY_ICON_PATH: String = "res://assets/ui/icons/copy.svg"
+const ART_THUMB_SIZE := Vector2(44.0, 28.0)
+var art_thumb := Button.new()
+var art_thumb_tex := TextureRect.new()
+var art_preview := PanelContainer.new()
+var art_preview_tex := TextureRect.new()
+var art_preview_title := HudStyle.text("", HudStyle.SMALL_SIZE, &"title")
+var art_preview_sub := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
+var _place_art: Dictionary = {}
+var place_art := PlaceArt.new()
 var place_mark := TextureRect.new()
 const PLACE_MARK_PATHS: Dictionary = {
 	"Instance": "res://assets/ui/icons/instance.svg",
@@ -68,7 +81,9 @@ var _place_roles: Array[String] = []
 var description := RichTextLabel.new()
 var people_list := RoomList.new()
 var things_list := RoomList.new()
+var peek_badge := HudStyle.text("Holding KP 5 · Classical", HudStyle.TINY_SIZE, &"warning")
 var exits := RichTextLabel.new()
+var modern_exits := HFlowContainer.new()
 var doors := RichTextLabel.new()
 var notes_lines := RoomNotesLines.new()
 var exit_flags := RichTextLabel.new()
@@ -82,7 +97,11 @@ var place_column := VBoxContainer.new()
 var place_labels: Array[Label] = []
 var developer: bool = false
 var autoresize: bool = true
+var modern_mode: bool = false
+var classical_peek: bool = false
 var selection: Callable = Callable()
+var _last_exits: Array[Dictionary] = []
+var _exit_meta_entries: Dictionary[String, Dictionary] = {}
 
 var _notice_left: float = 0.0
 var _details_due: bool = false
@@ -133,6 +152,15 @@ func _init() -> void:
 	settings_button.tooltip_text = "Room info settings"
 	settings_button.pressed.connect(open_settings_popover)
 	name_line.add_child(settings_button)
+	HudStyle.bare_button(mode_button, "Modern", HudStyle.TINY_SIZE)
+	mode_button.name = "RoomViewMode"
+	mode_button.tooltip_text = "Switch room view"
+	mode_button.focus_mode = Control.FOCUS_NONE
+	HudStyle.tint(mode_button, &"text_dim")
+	mode_button.pressed.connect(func() -> void:
+		set_modern_mode(not modern_mode)
+		mode_toggled.emit(modern_mode))
+	name_line.add_child(mode_button)
 	room_id_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	HudStyle.follow(room_id_label, [&"font_color"], func(c: Control) -> Color: return Color(HudStyle.ink(c, &"text_dim"), 0.7))
 	room_id_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -159,6 +187,29 @@ func _init() -> void:
 	place_mark.mouse_filter = Control.MOUSE_FILTER_PASS
 	place_mark.visible = false
 	name_line.add_child(place_mark)
+	HudStyle.framed_button(art_thumb, "", HudStyle.TINY_SIZE)
+	art_thumb.name = "PlaceArtThumb"
+	art_thumb.tooltip_text = "View room artwork"
+	art_thumb.focus_mode = Control.FOCUS_NONE
+	art_thumb.custom_minimum_size = ART_THUMB_SIZE
+	art_thumb.visible = false
+	art_thumb_tex.name = "PlaceArtThumbTex"
+	art_thumb_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art_thumb_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art_thumb_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art_thumb_tex.set_anchors_preset(Control.PRESET_FULL_RECT)
+	art_thumb_tex.offset_left = 1.0
+	art_thumb_tex.offset_top = 1.0
+	art_thumb_tex.offset_right = -1.0
+	art_thumb_tex.offset_bottom = -1.0
+	art_thumb.add_child(art_thumb_tex)
+	art_thumb.mouse_entered.connect(show_art_preview)
+	art_thumb.mouse_exited.connect(hide_art_preview)
+	art_thumb.pressed.connect(func() -> void:
+		hide_art_preview()
+		open_art())
+	name_line.add_child(art_thumb)
+	_build_art_preview()
 	name_line.resized.connect(_place_name_line)
 	column.add_child(name_line)
 	description.bbcode_enabled = false
@@ -186,22 +237,37 @@ func _init() -> void:
 		list.row_clicked.connect(func(kind: StringName, key: Variant) -> void: row_clicked.emit(kind, key))
 		list.row_pressed.connect(func(kind: StringName, key: Variant, press: InputEventMouseButton) -> void: row_pressed.emit(kind, key, press))
 		column.add_child(list)
+	peek_badge.name = "PeekClassicalBadge"
+	peek_badge.visible = false
+	HudStyle.shadowed(peek_badge)
+	column.add_child(peek_badge)
 	for line: RichTextLabel in [exits, doors, notes_lines.drawn, notes_lines.missing, notes_lines.read]:
 		line.bbcode_enabled = true
 		line.fit_content = true
 		line.scroll_active = false
 		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		line.selection_enabled = false
+		line.meta_underlined = false
 		line.mouse_filter = Control.MOUSE_FILTER_PASS
 		line.add_theme_font_override("normal_font", mono)
 		line.add_theme_font_size_override("normal_font_size", EXITS_SIZE if line == exits else DOORS_SIZE)
 		if line == exits:
 			HudStyle.follow(line, [&"default_color"], func(c: Control) -> Color: return HudStyle.ink(c, &"title"))
+			line.meta_clicked.connect(_on_exit_meta_clicked)
 		else:
 			HudStyle.follow(line, [&"default_color"], func(c: Control) -> Color: return Color(HudStyle.ink(c, &"text_dim"), 0.85))
+			if line == doors:
+				line.meta_clicked.connect(_on_exit_meta_clicked)
 		HudStyle.shadowed(line)
 		HudStyle.keep_keys_away(line)
 		column.add_child(line)
+	modern_exits.name = "ModernExits"
+	modern_exits.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	modern_exits.add_theme_constant_override("h_separation", 4)
+	modern_exits.add_theme_constant_override("v_separation", 4)
+	modern_exits.visible = false
+	column.add_child(modern_exits)
+	column.move_child(modern_exits, exits.get_index() + 1)
 	doors.visible = false
 	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	notice.max_lines_visible = 1
@@ -262,15 +328,93 @@ func _build_details() -> void:
 	show_notices_box.button_pressed = show_notices
 	show_notices_box.toggled.connect(set_notices_shown)
 	HudStyle.keep_keys_away(show_notices_box)
+	modern_box.text = "Modern room view"
+	modern_box.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	modern_box.button_pressed = modern_mode
+	modern_box.toggled.connect(func(on: bool) -> void:
+		set_modern_mode(on)
+		mode_toggled.emit(on))
+	HudStyle.keep_keys_away(modern_box)
 	_build_settings_popover()
 	details_host.name = "RoomDetailsHost"
 	details_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	details_host.set_anchors_preset(Control.PRESET_FULL_RECT)
 	details_host.add_child(details)
+	details.set_lightbox_host(details_host)
 	details_host.visible = false
 	details.visibility_changed.connect(_show_details_host)
+	details.lightbox_changed.connect(_show_details_host)
 	details_requested.connect(toggle_details)
 	set_notify_transform(true)
+
+func _build_art_preview() -> void:
+	art_preview.name = "PlaceArtPreview"
+	art_preview.top_level = true
+	art_preview.visible = false
+	art_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	HudStyle.window_ground(art_preview, 8.0)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	art_preview.add_child(col)
+	art_preview_tex.name = "ArtPreviewImage"
+	art_preview_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art_preview_tex.custom_minimum_size = Vector2(280.0, 186.0)
+	art_preview_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art_preview_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	col.add_child(art_preview_tex)
+	art_preview_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(art_preview_title)
+	art_preview_sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(art_preview_sub)
+	add_child(art_preview)
+
+func show_place_art(entry: Dictionary) -> void:
+	_place_art = entry.duplicate() if entry is Dictionary else {}
+	if _place_art.is_empty():
+		_apply_art_texture(null, "")
+		return
+	var key_path: String = TypedRead.text(_place_art, "image")
+	place_art.load_texture(_place_art, func(tex: Texture2D) -> void:
+		if TypedRead.text(_place_art, "image") == key_path:
+			_apply_art_texture(tex, key_path))
+
+func _apply_art_texture(tex: Texture2D, _key_path: String) -> void:
+	if tex != null:
+		_place_art["texture"] = tex
+	art_thumb_tex.texture = tex
+	art_preview_tex.texture = tex
+	art_preview_title.text = str(_place_art.get("title", ""))
+	art_preview_sub.text = str(_place_art.get("subtitle", ""))
+	art_preview_sub.visible = not art_preview_sub.text.is_empty()
+	art_thumb.visible = tex != null
+	if tex == null:
+		hide_art_preview()
+	_place_name_line()
+	update_minimum_size()
+
+func show_art_preview() -> void:
+	if not art_thumb.visible or art_preview_tex.texture == null:
+		return
+	art_preview.reset_size()
+	var extent: Vector2 = art_preview.get_combined_minimum_size()
+	var screen: Vector2 = get_viewport_rect().size if is_inside_tree() else Vector2(1600.0, 900.0)
+	var anchor: Rect2 = art_thumb.get_global_rect()
+	var x: float = clampf(anchor.end.x + 8.0, 8.0, maxf(8.0, screen.x - extent.x - 8.0))
+	if x + extent.x > screen.x - 8.0 or anchor.end.x + 8.0 + extent.x > screen.x - 8.0:
+		x = maxf(8.0, anchor.position.x - extent.x - 8.0)
+	var y: float = clampf(anchor.position.y, 8.0, maxf(8.0, screen.y - extent.y - 8.0))
+	art_preview.position = Vector2(x, y)
+	art_preview.size = extent
+	art_preview.visible = true
+
+func hide_art_preview() -> void:
+	art_preview.visible = false
+
+func open_art() -> void:
+	if RoomDetailsWindow.texture_from(_place_art) != null:
+		details.open_art_lightbox(_place_art)
+	else:
+		open_details()
 
 func set_description_shown(on: bool) -> void:
 	description.visible = on and not _description_words.is_empty()
@@ -295,7 +439,7 @@ func _build_settings_popover() -> void:
 	var head := HudStyle.text("ROOM INFO", HudStyle.TINY_SIZE, &"title")
 	pop_col.add_child(head)
 	pop_col.add_child(HudStyle.rule())
-	for box: CheckBox in [toggle, autoresize_box, show_id_box, show_notices_box]:
+	for box: CheckBox in [toggle, autoresize_box, show_id_box, show_notices_box, modern_box]:
 		pop_col.add_child(box)
 	add_child(settings_popup)
 
@@ -320,6 +464,75 @@ func set_notices_shown(on: bool) -> void:
 		notice.visible = false
 		_notice_left = 0.0
 
+func is_modern_active() -> bool:
+	return modern_mode and not classical_peek
+
+func set_modern_mode(on: bool) -> void:
+	if on == modern_mode:
+		return
+	modern_mode = on
+	modern_box.set_pressed_no_signal(on)
+	_apply_room_view_mode()
+
+func set_classical_peek(active: bool) -> void:
+	if active == classical_peek:
+		return
+	classical_peek = active
+	_apply_room_view_mode()
+
+func _apply_room_view_mode() -> void:
+	var modern: bool = is_modern_active()
+	mode_button.text = "Classic" if modern_mode else "Modern"
+	HudStyle.tint(mode_button, &"accent" if modern_mode else &"text_dim")
+	peek_badge.visible = modern_mode and classical_peek
+	exits.visible = not modern
+	modern_exits.visible = modern
+	if modern:
+		_rebuild_modern_exits()
+	_place_name_line()
+	update_minimum_size()
+
+func _rebuild_modern_exits() -> void:
+	for child: Node in modern_exits.get_children():
+		modern_exits.remove_child(child)
+		child.queue_free()
+	if _last_exits.is_empty():
+		var none := HudStyle.text("No mapped exits", HudStyle.TINY_SIZE, &"text_dim")
+		modern_exits.add_child(none)
+		return
+	for entry: Dictionary in _last_exits:
+		var dir: String = str(entry.get("direction", "")).to_lower()
+		var short_dir: String = str(SHORT.get(dir, dir)).to_upper()
+		var is_door: bool = bool(entry.get("door", false))
+		var opened: bool = bool(entry.get("open", false))
+		var d_name: String = str(entry.get("door_name", "")).strip_edges()
+		var flags_arr: PackedStringArray = entry.get("flags", PackedStringArray())
+		var label_text: String = short_dir
+		if is_door:
+			var door_tag: String = d_name if not d_name.is_empty() else "door"
+			label_text = "%s (%s)" % [short_dir, door_tag] if opened else "%s [%s]" % [short_dir, door_tag]
+		var tone: StringName = &"danger" if "deathtrap" in flags_arr else (&"warning" if _has_warning_flag(flags_arr) else (&"accent" if is_door and not opened else &"text"))
+		var pill := Button.new()
+		pill.name = "ExitPill_" + dir
+		HudStyle.exit_pill(pill, label_text, tone)
+		pill.focus_mode = Control.FOCUS_NONE
+		pill.tooltip_text = "%s · %s" % [dir.capitalize(), ("open " + d_name).strip_edges() if opened else (d_name if is_door and not d_name.is_empty() else ("closed door" if is_door else "exit"))]
+		pill.gui_input.connect(func(ev: InputEvent) -> void:
+			var mb := ev as InputEventMouseButton
+			if mb != null and mb.pressed and mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+				exit_clicked.emit(dir, d_name, is_door, opened, mb.button_index)
+				pill.accept_event())
+		modern_exits.add_child(pill)
+
+func _on_exit_meta_clicked(meta: Variant) -> void:
+	var key: String = str(meta)
+	var parts: PackedStringArray = key.split(":", false, 1)
+	if parts.size() < 2:
+		return
+	var dir: String = parts[1].to_lower()
+	var entry: Dictionary = _exit_meta_entries.get(dir, {"direction": dir, "door": parts[0] == "door", "open": false, "door_name": ""})
+	exit_clicked.emit(dir, str(entry.get("door_name", "")), bool(entry.get("door", false)), bool(entry.get("open", false)), MOUSE_BUTTON_LEFT)
+
 func set_autoresize(on: bool) -> void:
 	autoresize = on
 	autoresize_box.set_pressed_no_signal(on)
@@ -338,8 +551,39 @@ func open_details() -> void:
 	if is_inside_tree():
 		details.open_beside(get_global_rect())
 
+func _with_art_texture(custom_dossier: Dictionary) -> Dictionary:
+	var copy_dossier: Dictionary = custom_dossier.duplicate()
+	var art_var: Variant = copy_dossier.get("art")
+	if art_var is Dictionary:
+		var art_dict: Dictionary = TypedRead.dict_of(art_var).duplicate()
+		if RoomDetailsWindow.texture_from(art_dict) == null:
+			var image_path: String = TypedRead.text(art_dict, "image")
+			var tex: Texture2D = place_art.load_texture(art_dict, func(loaded: Texture2D) -> void:
+				if loaded == null:
+					return
+				var current_art: Variant = details.dossier.get("art")
+				if current_art is Dictionary:
+					var cur_dict: Dictionary = current_art
+					if TypedRead.text(cur_dict, "image") == image_path:
+						cur_dict["texture"] = loaded
+						if details.visible:
+							details.write())
+			if tex != null:
+				art_dict["texture"] = tex
+		copy_dossier["art"] = art_dict
+	return copy_dossier
+
+func open_details_for(custom_dossier: Dictionary) -> void:
+	var copy_dossier: Dictionary = _with_art_texture(custom_dossier)
+	details.visible = true
+	DialogStack.front(details)
+	details.set_developer(developer)
+	details.show_dossier(copy_dossier, true)
+	if is_inside_tree():
+		details.open_beside(get_global_rect())
+
 func _show_details_host() -> void:
-	details_host.visible = details.visible and is_visible_in_tree()
+	details_host.visible = (details.visible or details.lightbox_visible()) and is_visible_in_tree()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED:
@@ -363,6 +607,8 @@ func write_details(force: bool = false) -> void:
 			shown = given
 	if shown.is_empty():
 		shown = basic_dossier()
+	else:
+		shown = _with_art_texture(shown)
 	details.set_developer(developer)
 	details.show_dossier(shown, force and not details.pinned)
 
@@ -562,9 +808,9 @@ func words_rect() -> Rect2:
 		return Rect2()
 	var panel: Rect2 = get_global_rect()
 	var words := Rect2()
-	var parts: Array[Control] = [title, flags, room_id_label, copy_id, place_mark, details_button, settings_button,
-		description, people_list, things_list, exits, doors, notes_lines.drawn, notes_lines.missing,
-		notes_lines.read, exit_flags, notice, controls]
+	var parts: Array[Control] = [title, flags, room_id_label, copy_id, place_mark, art_thumb, details_button, settings_button,
+		mode_button, peek_badge, description, people_list, things_list, exits, modern_exits, doors, notes_lines.drawn,
+		notes_lines.missing, notes_lines.read, exit_flags, notice, controls]
 	for part: Control in parts:
 		if not part.is_visible_in_tree():
 			continue
@@ -786,6 +1032,10 @@ static func thing_name(object: Dictionary) -> String:
 	return AnsiText.strip(str(line)).strip_edges().trim_suffix(".") if line is String else ""
 
 func show_exits(entries: Array[Dictionary], notes: Dictionary = {}, free_travel: bool = false) -> void:
+	_last_exits = entries.duplicate(true)
+	_exit_meta_entries.clear()
+	for entry: Dictionary in entries:
+		_exit_meta_entries[str(entry.get("direction", "")).to_lower()] = entry
 	var line: String = exit_line(entries)
 	exits.text = "Exits: " + (line if not line.is_empty() else ("none" if not entries.is_empty() else "none mapped"))
 	doors.text = door_line(entries)
@@ -793,6 +1043,9 @@ func show_exits(entries: Array[Dictionary], notes: Dictionary = {}, free_travel:
 	exit_flags.text = flag_line(entries)
 	exit_flags.visible = developer and not exit_flags.text.is_empty()
 	notes_lines.show(notes, free_travel, developer)
+	if is_modern_active():
+		_rebuild_modern_exits()
+	_apply_room_view_mode()
 	update_minimum_size()
 
 const SHORT: Dictionary = {"north": "n", "east": "e", "south": "s", "west": "w", "up": "u", "down": "d"}
@@ -804,7 +1057,8 @@ const WARNING_FLAGS: PackedStringArray = ["oneway", "fall", "damage", "noflee", 
 static func exit_line(entries: Array[Dictionary]) -> String:
 	var parts: PackedStringArray = []
 	for entry: Dictionary in entries:
-		var word: String = AnsiText.escape(str(entry["direction"]).to_lower())
+		var dir: String = str(entry["direction"]).to_lower()
+		var word: String = AnsiText.escape(dir)
 		var flags: PackedStringArray = entry.get("flags", PackedStringArray())
 		var colour: Color = HudStyle.ink(null, &"text")
 		var opened: bool = bool(entry.get("open", false))
@@ -812,7 +1066,8 @@ static func exit_line(entries: Array[Dictionary]) -> String:
 			word = ("(%s)" if opened else "[lb]%s[rb]") % word
 		if "deathtrap" in flags:
 			colour = HudStyle.ink(null, &"danger")
-		parts.append(word if colour == HudStyle.ink(null, &"text") else "[color=#%s]%s[/color]" % [colour.to_html(false), word])
+		var coloured: String = word if colour == HudStyle.ink(null, &"text") else "[color=#%s]%s[/color]" % [colour.to_html(false), word]
+		parts.append("[url=exit:%s]%s[/url]" % [AnsiText.escape(dir), coloured])
 	return ", ".join(parts)
 
 static func door_line(entries: Array[Dictionary]) -> String:
@@ -820,10 +1075,17 @@ static func door_line(entries: Array[Dictionary]) -> String:
 	for entry: Dictionary in entries:
 		if not bool(entry.get("door", false)) or not "hidden" in (entry.get("flags", PackedStringArray()) as PackedStringArray):
 			continue
+		var dir: String = str(entry["direction"]).to_lower()
 		var name: String = str(entry.get("door_name", "")).strip_edges()
-		parts.append("%s: %s" % [SHORT.get(str(entry["direction"]), str(entry["direction"])),
-			AnsiText.escape(name if not name.is_empty() else "door")])
+		var display: String = "%s: %s" % [SHORT.get(dir, dir), AnsiText.escape(name if not name.is_empty() else "door")]
+		parts.append("[url=door:%s]%s[/url]" % [AnsiText.escape(dir), display])
 	return ", ".join(parts)
+
+static func _has_warning_flag(flags_arr: PackedStringArray) -> bool:
+	for f: String in flags_arr:
+		if f in WARNING_FLAGS:
+			return true
+	return false
 
 static func flag_line(entries: Array[Dictionary]) -> String:
 	var ways: Dictionary[String, PackedStringArray] = {}

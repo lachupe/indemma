@@ -30,6 +30,7 @@ extends PanelContainer
 
 ## The window was dismissed by ×, Escape or its Details icon.
 signal closed
+signal lightbox_changed
 
 ## Where the window stands from the card's right edge, and its least size.
 const GAP: float = 6.0
@@ -173,6 +174,12 @@ var open_folds: Dictionary[String, bool] = {DEVELOPER_FOLD: true}
 ## The dossier shown (RoomDossier's shape), and the size the user dragged it to (zero for none yet).
 var dossier: Dictionary = {}
 var chosen_size := Vector2.ZERO
+var art_lightbox: PanelContainer = null
+var _lightbox_host: Control = null
+var _lightbox_title: Label = null
+var _lightbox_sub: Label = null
+var _lightbox_tex: TextureRect = null
+var _lightbox_close: Button = null
 
 func _init() -> void:
 	name = "RoomDetailsWindow"
@@ -249,11 +256,87 @@ func _init() -> void:
 
 ## The shared dismissal path. True means this window took the action; callers consume Escape only then.
 func dismiss() -> bool:
+	if close_art_lightbox():
+		return true
 	if not is_visible_in_tree():
 		return false
 	hide()
 	closed.emit()
 	return true
+
+func set_lightbox_host(host: Control) -> void:
+	_lightbox_host = host
+	if art_lightbox != null and is_instance_valid(art_lightbox) and host != null and art_lightbox.get_parent() != host:
+		if art_lightbox.get_parent() != null:
+			art_lightbox.get_parent().remove_child(art_lightbox)
+		host.add_child(art_lightbox)
+
+func lightbox_visible() -> bool:
+	return art_lightbox != null and is_instance_valid(art_lightbox) and art_lightbox.visible
+
+static func texture_from(art: Dictionary) -> Texture2D:
+	var given: Variant = art.get("texture")
+	return given if given is Texture2D else null
+
+func open_art_lightbox(art: Dictionary) -> void:
+	var tex: Texture2D = texture_from(art)
+	if tex == null:
+		return
+	_ensure_lightbox()
+	_lightbox_title.text = str(art.get("title", "Room artwork"))
+	var sub: String = str(art.get("subtitle", ""))
+	var credit: String = str(art.get("credit", ""))
+	_lightbox_sub.text = sub if credit.is_empty() else ("%s · %s" % [sub, credit] if not sub.is_empty() else credit)
+	_lightbox_sub.visible = not _lightbox_sub.text.is_empty()
+	_lightbox_tex.texture = tex
+	var host: Control = _lightbox_host if _lightbox_host != null else self
+	var screen: Vector2 = host.get_viewport_rect().size if host.is_inside_tree() else Vector2(1600.0, 900.0)
+	var box_w: float = minf(800.0, screen.x - 64.0)
+	var box_h: float = minf(600.0, screen.y - 64.0)
+	art_lightbox.size = Vector2(box_w, box_h)
+	art_lightbox.global_position = (screen - art_lightbox.size) * 0.5
+	art_lightbox.visible = true
+	DialogStack.front(art_lightbox)
+	lightbox_changed.emit()
+
+func close_art_lightbox() -> bool:
+	if art_lightbox == null or not is_instance_valid(art_lightbox) or not art_lightbox.visible:
+		return false
+	art_lightbox.hide()
+	lightbox_changed.emit()
+	return true
+
+func _ensure_lightbox() -> void:
+	if art_lightbox != null and is_instance_valid(art_lightbox):
+		return
+	art_lightbox = PanelContainer.new()
+	art_lightbox.name = "RoomArtLightbox"
+	art_lightbox.visible = false
+	art_lightbox.top_level = true
+	art_lightbox.mouse_filter = Control.MOUSE_FILTER_STOP
+	HudStyle.window_ground(art_lightbox, HudStyle.WINDOW_MARGIN)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	art_lightbox.add_child(box)
+	_lightbox_title = HudStyle.help_label("", HudStyle.BODY_SIZE, &"title")
+	_lightbox_sub = HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
+	_lightbox_tex = TextureRect.new()
+	_lightbox_close = HudStyle.close_button()
+	_lightbox_close.name = "Close"
+	_lightbox_close.tooltip_text = "Close artwork"
+	box.add_child(HudStyle.window_head(_lightbox_title, close_art_lightbox, [], _lightbox_close))
+	_lightbox_tex.name = "LightboxImage"
+	_lightbox_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_lightbox_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_lightbox_tex.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_lightbox_tex.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_lightbox_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(_lightbox_tex)
+	_lightbox_sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(_lightbox_sub)
+	var host: Control = _lightbox_host if _lightbox_host != null else self
+	host.add_child(art_lightbox)
+	DialogStack.join(art_lightbox, close_art_lightbox)
 
 ## Fallback for standalone cards; the HUD's early input routing also handles Escape while fields have focus.
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -356,6 +439,10 @@ func write() -> void:
 		empty.mouse_filter = Control.MOUSE_FILTER_PASS
 		groups.add_child(empty)
 		return
+	if not inspect_view:
+		var art: Variant = dossier.get("art")
+		if art is Dictionary and texture_from(art as Dictionary) != null:
+			groups.add_child(_hero_banner(art as Dictionary))
 	var ways: Dictionary = _ways_by_direction(sections)
 	var extras: Dictionary = _inline_additions(sections) if inspect_view else {}
 	if inspect_view:
@@ -397,6 +484,65 @@ func write() -> void:
 			groups.add_child(fold(named, _prose_group(section), fold_words(section)))
 		else:
 			groups.add_child(_prose_group(section, named == "Note"))
+
+func _hero_banner(art: Dictionary) -> Control:
+	var card := PanelContainer.new()
+	card.name = "PlaceArtHero"
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_soft", 0.0, true))
+	card.clip_contents = true
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 0)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.add_child(col)
+	var frame := Control.new()
+	frame.name = "HeroFrame"
+	frame.custom_minimum_size.y = 176.0
+	frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	frame.clip_contents = true
+	frame.mouse_filter = Control.MOUSE_FILTER_STOP
+	frame.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	frame.tooltip_text = "Open full artwork"
+	frame.gui_input.connect(func(ev: InputEvent) -> void:
+		var mb := ev as InputEventMouseButton
+		if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			open_art_lightbox(art)
+			frame.accept_event())
+	col.add_child(frame)
+	var tex := TextureRect.new()
+	tex.name = "HeroImage"
+	tex.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	tex.texture = texture_from(art)
+	tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(tex)
+	var bar := PanelContainer.new()
+	bar.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 8.0, false, 0.85))
+	col.add_child(bar)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	bar.add_child(row)
+	var words := VBoxContainer.new()
+	words.add_theme_constant_override("separation", 0)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(words)
+	var head := HudStyle.text(str(art.get("title", "")), HudStyle.SMALL_SIZE, &"title")
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	words.add_child(head)
+	var sub_text: String = str(art.get("subtitle", ""))
+	if not sub_text.is_empty():
+		var sub := HudStyle.text(sub_text, HudStyle.TINY_SIZE, &"text_dim")
+		sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		words.add_child(sub)
+	var expand := Button.new()
+	expand.name = "ExpandArt"
+	HudStyle.framed_button(expand, "Expand", HudStyle.TINY_SIZE)
+	expand.focus_mode = Control.FOCUS_NONE
+	expand.tooltip_text = "Open full artwork"
+	expand.pressed.connect(func() -> void: open_art_lightbox(art))
+	row.add_child(expand)
+	return card
 
 func _write_inspector(sections: Array, ways: Dictionary, extras: Dictionary) -> void:
 	var dev_part := VBoxContainer.new()

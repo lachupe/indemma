@@ -98,6 +98,7 @@ var group: GroupState = readers.group
 var session_controller: SessionController = SessionController.new(readers, contexts)
 var error_ring: ErrorRing = ErrorRing.new()
 var _error_ring_added: bool = false
+var world_hover := WorldHover.new()
 var mob_db: MobDatabase = readers.mob_db
 var combat_feed: CombatFeed = readers.combat_feed
 var combat := CombatDirector.new()
@@ -302,6 +303,7 @@ func _ready() -> void:
 	rig.land = camera_controller.land_under
 	rig.rock = camera_controller.rock_between
 	rig.room_context_requested.connect(room_menu.show_room_context)
+	rig.middle_clicked.connect(func(_point: Vector2) -> void: camera_controller.reset_view())
 	add_child(actor)
 	actor.configure(Color(0.24, 0.8, 0.82), "")
 	if GraphicsSettings.trial_lantern():
@@ -531,6 +533,36 @@ func flash(text: String) -> void:
 	contexts.ui.tell(text)
 	hud.info.show_notice(text)
 
+func _art_for_room(id: String) -> Dictionary:
+	if catalogue == null or id.is_empty():
+		return {}
+	var room: Dictionary = catalogue.rooms.get(id, {})
+	var server_id: String = str(room.get("server_id", ""))
+	var area_key: String = ZoneBook.key_of(catalogue.field(id, "area", ""))
+	return hud.info.place_art.for_room(id, server_id, zones.book if zones != null else null, area_key)
+
+func _attach_art(dossier: Dictionary, id: String) -> Dictionary:
+	var art: Dictionary = _art_for_room(id)
+	if not art.is_empty():
+		dossier["art"] = art
+	return dossier
+
+func open_room_details_for(id: String) -> void:
+	if catalogue == null or not catalogue.rooms.has(id):
+		return
+	var dossier: Dictionary = _attach_art(RoomDossier.build(dossier_sources(), id), id)
+	hud.info.open_details_for(dossier)
+
+func _on_info_exit_clicked(direction: String, _door_name: String, is_door: bool, is_open: bool, button_index: int) -> void:
+	if direction.is_empty():
+		return
+	if button_index == MOUSE_BUTTON_RIGHT and is_door:
+		commands.run_bound("#way menu " + direction)
+	elif is_door and not is_open:
+		commands.run_bound("#way toggle " + direction)
+	elif button_index == MOUSE_BUTTON_LEFT:
+		commands.run_bound(direction)
+
 func update_room_details(away_first: bool = false) -> void:
 	var no_room: bool = catalogue == null or body_view.current.is_empty() or not catalogue.rooms.has(body_view.current)
 	if not game_away.is_empty() and (away_first or no_room):
@@ -548,6 +580,7 @@ func update_room_details(away_first: bool = false) -> void:
 		hud.info.show_room("Undiscovered", "Not discovered yet.", "", "")
 		hud.info.show_flags(PackedStringArray())
 		hud.info.show_exits([])
+		hud.info.show_place_art({})
 		main_menu.exit_entries = []
 		return
 	var room: Dictionary = catalogue.rooms[body_view.current]
@@ -624,6 +657,7 @@ func update_room_details(away_first: bool = false) -> void:
 	var place_space: String = place[4]
 	hud.info.show_place(place_kind, place_mmapper, place_ours, place_inside, place_space)
 	hud.info.show_flags(room_flags(body_view.current))
+	hud.info.show_place_art(_art_for_room(body_view.current))
 	hud.info.show_exits(exits, RoomNotes.of(catalogue, OverlayKeys.stable_key(catalogue, body_view.current)), navigator.free_travel())
 	main_menu.exit_entries = entries
 	refresh_present()
@@ -667,6 +701,7 @@ func show_mume_room(told: Dictionary) -> void:
 func show_card(title: String, line: String) -> void:
 	hud.info.show_room(title, "", "", "")
 	hud.info.show_flags(PackedStringArray())
+	hud.info.show_place_art({})
 	hud.info.show_exits([])
 	hud.info.exits.text = "" if line.is_empty() else "[color=#%s]%s[/color]" % [HudStyle.ink(hud.info, &"text_dim").to_html(false), line]
 	main_menu.exit_entries = []
@@ -799,6 +834,7 @@ func process_frame_work(delta: float) -> void:
 		if Vector2(ahead.x, ahead.z).length_squared() > 0.0001:
 			hud.minimap.set_compass(fposmod(atan2(ahead.x, -ahead.z), TAU))
 	camera_controller.keep_map_pointer(get_tree())
+	world_hover.update(contexts, commands, thing_card, ground_loot, room_context, camera_controller.look.looking)
 	FrameBudget.end(&"explorer.pointer")
 	if not body_view.current.is_empty():
 		var camera: Camera3D = fps.camera if first_person else rig.camera
@@ -853,6 +889,8 @@ func _exit_tree() -> void:
 	QuitClock.mark("the playground's threads joined")
 	if QuitExit.planned():
 		QuitExit.now(get_tree().root)
+	world_hover.clear()
+	hud.info.place_art.clear_cache()
 	MaterialLibrary.clear()
 
 func setup_ui() -> void:
@@ -862,8 +900,13 @@ func setup_ui() -> void:
 	room_context.window_input.connect(input_controller.popup_input.bind(room_context))
 	add_child(hud)
 	hud.minimap.room_menu_requested.connect(room_menu.show_minimap_context)
+	hud.minimap.room_travel_requested.connect(func(id: String) -> void:
+		if not id.is_empty():
+			commands.run_bound("#travel " + id))
+	hud.minimap.compass_clicked.connect(camera_controller.face_north)
 	hud.minimap.find_requested.connect(main_menu.focus_search)
 	hud.minimap.close_requested.connect(func() -> void: camera_controller.set_large_map(false))
+	room_menu.open_details = open_room_details_for
 	mob_panel.bind(mob_db, occupants.catalogue, room_chars)
 	mob_panel.examine_requested.connect(func(command: String) -> void: console.propose(command))
 	mob_panel.assignment_changed.connect(func(key: String) -> void:
@@ -879,6 +922,11 @@ func setup_ui() -> void:
 	hud.dock_resized.connect(func(_share: float) -> void: remember_settings())
 	hud.info.description_toggled.connect(func(_shown: bool) -> void: remember_settings())
 	hud.info.autoresize_toggled.connect(func(_on: bool) -> void: remember_settings())
+	hud.info.mode_toggled.connect(func(_on: bool) -> void: remember_settings())
+	hud.info.exit_clicked.connect(_on_info_exit_clicked)
+	hud.exits_peek_changed.connect(func(on: bool) -> void:
+		if on:
+			session_controller.run_line("exits"))
 	hud.info.row_pressed.connect(input_controller.row_pressed)
 	hud.add_overlay(thing_card)
 	thing_card.bind(contexts, occupants, combat.targets, session_controller.friends, console.propose)
@@ -889,6 +937,7 @@ func setup_ui() -> void:
 	commands.setup()
 	examine_popup.bind_contexts(contexts)
 	hud.add_overlay(examine_popup)
+	world_hover.attach(hud)
 	zones.setup(hud)
 	thing_card.examine_popup = examine_popup
 	examine_popup.thing_card = thing_card
@@ -897,7 +946,7 @@ func setup_ui() -> void:
 	hud.info.selection = func() -> int: return combat.targets.shown_id()
 	hud.info.set_developer(hud.menu.registry.developer)
 	hud.menu.registry.developer_changed.connect(hud.info.set_developer)
-	hud.info.dossier_source = func() -> Dictionary: return RoomDossier.build(dossier_sources(), body_view.current)
+	hud.info.dossier_source = func() -> Dictionary: return _attach_art(RoomDossier.build(dossier_sources(), body_view.current), body_view.current)
 	session_controller.friends.changed.connect(refresh_present)
 	session_controller.friends.changed.connect(func() -> void:
 		hud.palette.set_side(session_controller.friends.side))

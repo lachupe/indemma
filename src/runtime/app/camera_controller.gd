@@ -22,6 +22,8 @@ var mouse_sensitivity: float = 1.0
 var mouse_invert_x: bool = false
 var mouse_invert_y: bool = false
 var wheel_zoom_speed: float = 1.0
+var touchpad_gestures: bool = true
+var alt_left_orbit: bool = true
 const THIRD_MOUSE_KEY: String = "third_person_mouse"
 var look := MouseLook.new()
 
@@ -287,6 +289,8 @@ func saved_settings() -> Dictionary:
 		"mouse_invert_x": mouse_invert_x,
 		"mouse_invert_y": mouse_invert_y,
 		"wheel_zoom_speed": wheel_zoom_speed,
+		"touchpad_gestures": touchpad_gestures,
+		"alt_left_orbit": alt_left_orbit,
 	}
 	if third_mouse_chosen:
 		saved[THIRD_MOUSE_KEY] = third_mouse_look
@@ -303,6 +307,8 @@ func load_settings(settings: Dictionary) -> void:
 	mouse_invert_x = TypedRead.flag(settings, "mouse_invert_x", false)
 	mouse_invert_y = TypedRead.flag(settings, "mouse_invert_y", false)
 	wheel_zoom_speed = clampf(TypedRead.num(settings, "wheel_zoom_speed", 1.0), 0.5, 2.0)
+	touchpad_gestures = TypedRead.flag(settings, "touchpad_gestures", true)
+	alt_left_orbit = TypedRead.flag(settings, "alt_left_orbit", true)
 	LabelKinds.load_settings(settings)
 	apply_input_settings()
 
@@ -318,6 +324,18 @@ func apply_input_settings() -> void:
 		ports.body.rig.invert_x = mouse_invert_x
 		ports.body.rig.invert_y = mouse_invert_y
 		ports.body.rig.wheel_zoom_speed = wheel_zoom_speed
+		ports.body.rig.touchpad_gestures = touchpad_gestures
+		ports.body.rig.alt_left_orbit = alt_left_orbit
+	if ports.ui != null and ports.ui.hud != null and ports.ui.hud.minimap != null:
+		ports.ui.hud.minimap.touchpad_gestures = touchpad_gestures
+
+func set_touchpad_gestures(on: bool) -> void:
+	touchpad_gestures = on
+	apply_input_settings()
+
+func set_alt_left_orbit(on: bool) -> void:
+	alt_left_orbit = on
+	apply_input_settings()
 
 func set_mouse_sensitivity(value: float) -> void:
 	mouse_sensitivity = clampf(value, 0.25, 2.5)

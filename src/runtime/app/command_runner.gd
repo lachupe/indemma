@@ -62,11 +62,10 @@ const DoorStateScript = preload("res://src/runtime/features/door_state.gd")
 const ASK_OWN: String = "-ask"
 ## What #unslot hands put_slot(): the cell emptied (a bare `#slot N` presses it).
 const EMPTY_SLOT: String = "-empty"
-## Whether the line now running came from a Binding (a key, a click, a menu entry): its outgoing lines are guarded
-## (spec rule 7) and a bare direction is a step (Navigator.move_key()).
 var _bound_run: bool = false
-## The figures' facts of the binding running, for the guard: {} or TargetBar.hit_about().
 var _bound_about: Dictionary = {}
+var _way_menu: PopupMenu = null
+var _way_commands: Array[String] = []
 
 func _init(explorer_ports: Contexts) -> void:
 	HeldNodes.own(self)
@@ -159,6 +158,7 @@ func _init(explorer_ports: Contexts) -> void:
 	add("take", "#take [WORD]: get the clicked loot picture's thing from the ground (`get 2.sword`), or WORD's; with no sure word, `get` on the command line", func(args: String, context: Dictionary) -> void:
 		ground_loot.take(args, context), "Things", "Take")
 	add("examine", "#examine [WORD]: a figure (the clicked one or WORD's) opens its details dialog; a thing of the room is examined as typed", examine, "Things", "Examine")
+	add("way", "#way toggle|menu [DIR]: open or close a door, or open its actions menu", way, "Things", "Door")
 	add("menu", "#menu: the room menu at the pointer", func(_a: String, context: Dictionary) -> void:
 		var point: Vector2 = context.get("point", ports.ui.viewport().get_mouse_position())
 		room_menu.show_room_context(point), "Windows", "Room menu")
@@ -816,11 +816,84 @@ func examine(args: String, context: Dictionary) -> void:
 ## "Right on mob", "Right on player" or "Right on item" run (shipped: #examine). Says whether one
 ## ran; false where nothing is there or the player unbound it, and the room menu follows. A Binding of the player's own
 ## is taken at the press (mouse()).
+func door_menu() -> PopupMenu:
+	return _way_menu
+
+func way(args: String, context: Dictionary) -> void:
+	var words: PackedStringArray = args.strip_edges().to_lower().split(" ", false)
+	var sub: String = words[0] if not words.is_empty() else "toggle"
+	var dir_arg: String = words[1] if words.size() > 1 else ""
+	var dir: String = DoorStateScript.direction_of(dir_arg) if not dir_arg.is_empty() else str(context.get("dir", ""))
+	var door_row_ui: DoorRow = ports.ui.hud.doors if ports.ui.hud != null else null
+	if dir.is_empty() and door_row_ui != null:
+		dir = str(door_row_ui.door().get("dir", ""))
+	var one: Dictionary = {}
+	if door_row_ui != null:
+		for candidate: Dictionary in door_row_ui.doors():
+			if str(candidate.get("dir", "")) == dir:
+				one = candidate
+				break
+	var word: String = DoorRow.word_of(one) if not one.is_empty() else str(context.get("door", ""))
+	if word.is_empty() and session_controller != null and not dir.is_empty():
+		word = session_controller.door_word(dir)
+	if word.is_empty():
+		word = DoorRow.ANY_DOOR
+	var full_door: String = ("%s %s" % [word, dir]).strip_edges()
+	engine.set_var("door", full_door)
+	var state: String = door_row_ui.state_of(one) if (door_row_ui != null and not one.is_empty()) else "closed"
+	if sub == "menu":
+		var raw_point: Variant = context.get("point")
+		var menu_point: Vector2 = raw_point if raw_point is Vector2 else ports.ui.viewport().get_mouse_position()
+		_open_way_menu(one, word, dir, state, menu_point)
+		return
+	var verb: String = "close" if state == "open" else "open"
+	var line: String = ("%s %s %s" % [verb, word, dir]).strip_edges()
+	send_line(line)
+
+func _open_way_menu(one: Dictionary, word: String, dir: String, state: String, point: Vector2) -> void:
+	if ports.ui.hud == null:
+		return
+	if _way_menu == null or not is_instance_valid(_way_menu):
+		_way_menu = PopupMenu.new()
+		_way_menu.name = "WayDoorMenu"
+		_way_menu.id_pressed.connect(_on_way_menu_item)
+		ports.ui.hud.mount(_way_menu, Hud.Mount.ROOT)
+	_way_menu.clear()
+	_way_commands.clear()
+	_way_menu.add_separator("%s (%s)" % [word, dir] if not dir.is_empty() else word)
+	var door_row_ui: DoorRow = ports.ui.hud.doors
+	for action: Dictionary in DoorRow.ACTIONS:
+		var key: String = str(action["key"])
+		if door_row_ui != null:
+			if door_row_ui.needed(action) == ActionFacts.NO or not door_row_ui.stands_at(action, one):
+				continue
+		var cmd: String = str(action["send"]).replace("$door", word).replace("$dir", dir).strip_edges()
+		var item_id: int = _way_commands.size()
+		_way_commands.append(cmd)
+		_way_menu.add_item(str(action["text"]), item_id)
+		var off: bool = (key == "open" and state == "open") or (key == "close" and state in DoorRow.SHUT)
+		_way_menu.set_item_disabled(_way_menu.item_count - 1, off)
+	_way_menu.add_separator("")
+	var set_id: int = _way_commands.size()
+	var full_door: String = ("%s %s" % [word, dir]).strip_edges()
+	_way_commands.append("#var door=" + full_door)
+	_way_menu.add_item("Set as current door", set_id)
+	WindowPlace.menu_at(_way_menu, point)
+
+func _on_way_menu_item(id: int) -> void:
+	if _way_menu != null:
+		_way_menu.hide()
+	if id < 0 or id >= _way_commands.size():
+		return
+	var cmd: String = _way_commands[id]
+	if cmd.is_empty():
+		return
+	run_bound(cmd)
+
 func right_click(point: Vector2) -> bool:
 	var context: Dictionary = {"point": point}
 	var on: String = thing_at(point, false, context)
-	# FEAT.125: a loot picture's, a chest's or a corpse's right click is the shipped Right on item, where it has a word.
-	if on not in ["mob", "player"] and not (on == "item" and not str(context.get("item", "")).is_empty()):
+	if on not in ["mob", "player", "door"] and not (on == "item" and not str(context.get("item", "")).is_empty()):
 		return false
 	var press := InputEventMouseButton.new()
 	press.button_index = MOUSE_BUTTON_RIGHT
@@ -831,6 +904,28 @@ func right_click(point: Vector2) -> bool:
 	ports.ui.viewport().gui_release_focus()
 	run_bound(str(bound[1]), context)
 	return true
+
+func thing_press(thing_index: int, press: InputEventMouseButton) -> bool:
+	var word: String = ""
+	if thing_card != null and thing_card.containers != null and thing_card.containers.contents != null:
+		word = str(thing_card.containers.contents.call("target_for", thing_index))
+		if word.is_empty():
+			var raw_obj: Variant = thing_card.containers.contents.call("object_at", thing_index)
+			var obj: Dictionary = TypedRead.dict_of(raw_obj)
+			word = str(obj.get("target", obj.get("keyword", "")))
+			if word.is_empty():
+				word = InfoBar.thing_name(obj)
+	var context: Dictionary = {"point": ports.ui.viewport().get_mouse_position(), "thing": thing_index, "item": word}
+	for input: String in [InputBindings.of_mouse(press, "item"), InputBindings.of_mouse(press)]:
+		if input.is_empty():
+			continue
+		var bound: Array = mouse_binding(input)
+		if bound[0]:
+			if str(bound[1]).is_empty():
+				return true
+			run_bound(str(bound[1]), context)
+			return true
+	return false
 
 ## A press on the figure `id` away from the scene -- its row in the room info panel (FIX.239) -- runs the Binding the
 ## same button runs on it in the world ("Left on mob", "Right on player", with modifiers), with $mob/$player and the

@@ -13,6 +13,7 @@ var ticks: Dictionary[StringName, CheckBox] = {}
 var reset_button := Button.new()
 
 func _init() -> void:
+	HeldNodes.own(self)
 	name = "InputSettingsPage"
 	add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	add_to_group(SettingsWindow.ROWS_PAGE)
@@ -47,6 +48,17 @@ func bind(reader: Callable, writer: Callable, on_save: Callable) -> void:
 		"Hide the cursor while moving in third person (Esc frees it)",
 		func(pressed: bool) -> void:
 			apply_value(&"third_mouse_look", pressed)
+			save())
+	section("Touchpad & Pan / Orbit")
+	add_tick(&"touchpad_gestures", "Touchpad gestures (two-finger pan & pinch zoom)",
+		"Two-finger drag pans map and minimap; pinch zooms camera",
+		func(pressed: bool) -> void:
+			apply_value(&"touchpad_gestures", pressed)
+			save())
+	add_tick(&"alt_left_orbit", "Orbit camera with Alt + Left drag",
+		"Alternative to Right-drag or Middle-drag on laptop clickpads",
+		func(pressed: bool) -> void:
+			apply_value(&"alt_left_orbit", pressed)
 			save())
 	section("Keyboard & Movement")
 	add_tick(&"relative_keys", "Letters follow the camera",
@@ -111,6 +123,8 @@ func reset_defaults() -> void:
 	apply_value(&"invert_y", false)
 	apply_value(&"wheel_zoom", 1.0)
 	apply_value(&"third_mouse_look", true)
+	apply_value(&"touchpad_gestures", true)
+	apply_value(&"alt_left_orbit", true)
 	apply_value(&"relative_keys", true)
 	refresh()
 	save()
@@ -133,5 +147,9 @@ func refresh() -> void:
 		ticks[&"invert_x"].set_pressed_no_signal(TypedRead.flag(state, &"invert_x", false))
 	if ticks.has(&"third_mouse_look"):
 		ticks[&"third_mouse_look"].set_pressed_no_signal(TypedRead.flag(state, &"third_mouse_look", true))
+	if ticks.has(&"touchpad_gestures"):
+		ticks[&"touchpad_gestures"].set_pressed_no_signal(TypedRead.flag(state, &"touchpad_gestures", true))
+	if ticks.has(&"alt_left_orbit"):
+		ticks[&"alt_left_orbit"].set_pressed_no_signal(TypedRead.flag(state, &"alt_left_orbit", true))
 	if ticks.has(&"relative_keys"):
 		ticks[&"relative_keys"].set_pressed_no_signal(TypedRead.flag(state, &"relative_keys", true))

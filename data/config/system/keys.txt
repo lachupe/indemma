@@ -51,7 +51,7 @@
 #bind Keypad 0=flee
 #bind Shift+Keypad 0=flee
 #bind Alt+Keypad 0=flee
-#bind Keypad 5=escape
+#bind Keypad 5=#peek exits
 #bind Shift+Keypad 5=escape
 #bind Alt+Keypad 5=escape
 # Space flees when let go; held, a left click escapes towards the room clicked instead (and then it does not flee).
@@ -169,6 +169,8 @@
 #bind Double Left on item=#take $item
 # A click on a door's leaf or doorway makes it the current door, as Ctrl+Alt with its keypad direction does (FIX.695).
 #bind Left on door=#var door=$door $dir
+#bind Double Left on door=#way toggle $dir
+#bind Right on door=#way menu $dir
 #bind Double Left on room=#travel $room
 # Prompted bindings: a field opens and Enter runs the command with what was typed as $0.
 #bind Alt+T=#tellto

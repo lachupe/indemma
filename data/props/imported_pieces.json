@@ -12392,6 +12392,66 @@
 			"kit": "feat17-murals",
 			"what": "a window of the bell-tower, looking out on the gloomy hills (5625)",
 			"picture": "evil/murals/east-temple-bell-window"
+		},
+		"vis612_bread_oven_brick": {
+			"path": "res://assets/props/meshy-visuals-b1/Bread_Oven_Brick.glb",
+			"width": 0.8213,
+			"depth": 0.7632,
+			"height": 0.9531,
+			"centre": true,
+			"kit": "visuals-batch1",
+			"item": 6,
+			"what": "a domed clay-plastered brick bread oven with soot-darkened arched mouth, stone chimney flue, and stone plinth base with stacked split firewood in its alcove"
+		},
+		"vis612_butcher_block_cleaver": {
+			"path": "res://assets/props/meshy-visuals-b1/Butcher_Block_Cleaver.glb",
+			"width": 0.7637,
+			"depth": 0.7607,
+			"height": 0.9507,
+			"centre": true,
+			"kit": "visuals-batch1",
+			"item": 5,
+			"what": "a heavy round end-grain oak butcher block bound with a riveted iron hoop on four splayed timber legs, with an iron cleaver embedded in the top"
+		},
+		"vis612_hitching_rail_timber": {
+			"path": "res://assets/props/meshy-visuals-b1/Hitching_Rail_Timber.glb",
+			"width": 0.9561,
+			"depth": 0.1401,
+			"height": 0.5391,
+			"centre": true,
+			"kit": "visuals-batch1",
+			"item": 2,
+			"what": "a weathered oak horse hitching rail on mossy stone post footings with forged iron straps and four hanging iron tie rings"
+		},
+		"vis612_market_stall_canvas": {
+			"path": "res://assets/props/meshy-visuals-b1/Market_Stall_Canvas.glb",
+			"width": 0.9556,
+			"depth": 0.7012,
+			"height": 0.855,
+			"centre": true,
+			"kit": "visuals-batch1",
+			"item": 1,
+			"what": "a medieval timber market stall with draped weathered canvas awning, wooden counter shelf, wicker basket and two wooden crates beneath"
+		},
+		"vis612_produce_crates_baskets": {
+			"path": "res://assets/props/meshy-visuals-b1/Produce_Crates_Baskets.glb",
+			"width": 0.9497,
+			"depth": 0.9438,
+			"height": 0.4136,
+			"centre": true,
+			"kit": "visuals-batch1",
+			"item": 4,
+			"what": "a market display cluster of two slatted oak crates of red apples and purple-top turnips in front of two wicker baskets of cabbages and carrots"
+		},
+		"vis612_woven_rug_floor": {
+			"path": "res://assets/props/meshy-visuals-b1/Woven_Rug_Floor.glb",
+			"width": 0.9487,
+			"depth": 0.5728,
+			"height": 0.0161,
+			"centre": true,
+			"kit": "visuals-batch1",
+			"item": 3,
+			"what": "a flat rustic hand-woven wool floor rug with warm madder-red, ochre and forest-green diamond motifs and short end fringe"
 		}
 	}
 }

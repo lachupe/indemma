@@ -369,13 +369,53 @@ func setup_gags() -> void:
 			commands.engine.remove_rule_of(action)
 	hud.add_popup(fate_dialog)
 	log_menu.edit_fate = func(entry: Variant) -> void: fate_dialog.open_for(entry)
+	log_menu.copy_line = func(text: String) -> void:
+		if not text.is_empty():
+			DisplayServer.clipboard_set(text)
+			console.write_notice("Copied line to clipboard.")
+	log_menu.open_link = _on_console_link
+	log_menu.quick_gag = _quick_gag_line
+	log_menu.quick_highlight = _quick_mark_line
 	fate_dialog.saved.connect(func(lines: PackedStringArray) -> void:
 		console.write_notice("Saved: %s" % ", ".join(lines)))
 	console.auto_filter_changed.connect(ports.ui.remember_settings)
 	console.settings_changed.connect(ports.ui.remember_settings)
+	console.link_clicked.connect(_on_console_link)
 	hud.mount(log_menu, Hud.Mount.ROOT)
 	console.log_menu.connect(log_menu.open_at)
 	setup_log_settings()
+
+func _on_console_link(kind: String, payload: String) -> void:
+	match kind:
+		"reader":
+			for feature: Node in ports.ui.features:
+				var script: Script = feature.get_script()
+				if script != null and script.resource_path.get_file() == "text_dialogs.gd" and feature.has_method("open_news_section"):
+					feature.call("open_news_section", payload)
+					return
+		"tell":
+			if not payload.is_empty():
+				console.propose("tell %s " % payload.to_lower())
+
+func _quick_gag_line(entry: Dictionary) -> void:
+	var plain: String = str(entry.get("plain", entry.get("text", ""))).strip_edges()
+	if plain.is_empty() or commands == null:
+		return
+	commands.engine.run_client("gag", plain)
+	if commands.engine.stopped():
+		fate_dialog.open_for(entry)
+	else:
+		console.write_notice("Gagged: " + plain.left(60))
+
+func _quick_mark_line(entry: Dictionary) -> void:
+	var plain: String = str(entry.get("plain", entry.get("text", ""))).strip_edges()
+	if plain.is_empty() or commands == null:
+		return
+	commands.engine.run_client("mark", "%s=yellow bold" % plain.replace("=", "\\="))
+	if commands.engine.stopped():
+		fate_dialog.open_for(entry)
+	else:
+		console.write_notice("Highlighted: " + plain.left(60))
 
 func setup_log_settings() -> void:
 	console.bind_prompt_light(weather)

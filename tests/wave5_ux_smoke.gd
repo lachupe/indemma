@@ -1,0 +1,280 @@
+# tier: fast
+extends "res://tests/test_support.gd"
+
+var failed: bool = false
+
+func _initialize() -> void:
+	call_deferred("run")
+
+func run() -> void:
+	root.size = Vector2i(1400, 900)
+	var app := load("res://scenes/world.tscn").instantiate() as MapExplorer
+	app.auto_load = false
+	app.persist_settings = false
+	var link := OfflineLink.new()
+	app.link.free()
+	app.link = link
+	root.add_child(app)
+	await settle(5)
+
+	await touchpad_and_middle_checks(app)
+	await minimap_and_compass_checks(app)
+	await world_hover_and_door_checks(app, link)
+	await room_info_and_log_checks(app, link)
+	await place_art_checks(app)
+
+	app.hud.info.place_art.clear_cache()
+	app.hud.minimap.show_map(null, null)
+	app.catalogue = null
+	app.queue_free()
+	await settle(3)
+	if not failed:
+		print("PASS: wave5 UX & UI checks passed")
+	end_test(1 if failed else 0)
+
+func touchpad_and_middle_checks(app: MapExplorer) -> void:
+	var rig: OrbitRig = app.rig
+	var middle_points: Array[Vector2] = []
+	rig.middle_clicked.connect(func(p: Vector2) -> void: middle_points.append(p))
+	var press := InputEventMouseButton.new()
+	press.button_index = MOUSE_BUTTON_MIDDLE
+	press.pressed = true
+	press.position = Vector2(500.0, 400.0)
+	rig.handle_event(press)
+	var rel := InputEventMouseButton.new()
+	rel.button_index = MOUSE_BUTTON_MIDDLE
+	rel.pressed = false
+	rel.position = Vector2(500.0, 400.0)
+	rig.handle_event(rel)
+	check(middle_points.size() == 1, "bare middle click emits middle_clicked: %s" % [middle_points])
+
+	var focus_before: Vector3 = rig.focus
+	rig.handle_event(press)
+	var drag := InputEventMouseMotion.new()
+	drag.button_mask = MOUSE_BUTTON_MASK_MIDDLE
+	drag.position = Vector2(560.0, 440.0)
+	drag.relative = Vector2(60.0, 40.0)
+	rig.handle_event(drag)
+	var rel2 := InputEventMouseButton.new()
+	rel2.button_index = MOUSE_BUTTON_MIDDLE
+	rel2.pressed = false
+	rel2.position = Vector2(560.0, 440.0)
+	rig.handle_event(rel2)
+	check(middle_points.size() == 1 and rig.focus.distance_to(focus_before) > 0.01,
+		"middle drag pans instead of emitting middle_clicked")
+
+	var zoom_before: float = rig.camera.size
+	var mag := InputEventMagnifyGesture.new()
+	mag.factor = 0.85
+	rig.handle_event(mag)
+	check(rig.camera.size != zoom_before, "pinch gesture adjusts camera zoom")
+
+	var page := InputSettingsPage.new()
+	var written: Dictionary = {}
+	page.bind(
+		func() -> Dictionary: return {"touchpad_gestures": true, "alt_left_orbit": false},
+		func(k: StringName, v: Variant) -> void: written[k] = v,
+		func() -> void: pass)
+	root.add_child(page)
+	await settle(2)
+	check(page.ticks[&"touchpad_gestures"].button_pressed and not page.ticks[&"alt_left_orbit"].button_pressed,
+		"InputSettingsPage displays touchpad settings")
+	page.ticks[&"alt_left_orbit"].toggled.emit(true)
+	check(written.get(&"alt_left_orbit", false) == true, "toggling alt_left_orbit writes back cleanly")
+	page.queue_free()
+	await settle(1)
+
+func minimap_and_compass_checks(app: MapExplorer) -> void:
+	var mm: Minimap = app.hud.minimap
+	var map := MapCatalogue.new()
+	for idx: int in range(3):
+		map.index_room({"room_id": str(idx), "server_id": str(100 + idx), "name": "Hall " + str(idx),
+			"map_position_enu": [idx, 0, 0], "fields": {"terrain": ["CITY"]}, "exits": {}})
+	map.rooms["0"]["exits"]["east"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["1"]}
+	map.rooms["1"]["exits"]["west"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["0"]}
+	map.rooms["1"]["exits"]["east"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["2"]}
+	map.rooms["2"]["exits"]["west"] = {"flags": ["EXIT"], "door_flags": [], "door_name": "", "outgoing": ["1"]}
+	bake_made_up(map)
+	mm.show_map(map, null)
+	mm.centre_on("1", "1")
+	await settle(2)
+
+	var r2_center: Vector2 = mm.square("2").get_center()
+	var motion := InputEventMouseMotion.new()
+	motion.position = r2_center
+	mm.feed_event(motion)
+	check(mm.hovered_room() == "2" and mm.mouse_default_cursor_shape == Control.CURSOR_POINTING_HAND,
+		"hovering a minimap room sets hovered_room and pointing hand")
+	var tip: String = mm.tip_at(r2_center)
+	check("Hall 2" in tip and "#" in tip, "minimap tooltip identifies hovered room: %s" % tip)
+
+	var travels: Array[String] = []
+	mm.room_travel_requested.connect(func(id: String) -> void: travels.append(id))
+	var dclick := InputEventMouseButton.new()
+	dclick.button_index = MOUSE_BUTTON_LEFT
+	dclick.pressed = true
+	dclick.double_click = true
+	dclick.position = r2_center
+	mm.feed_event(dclick)
+	check(travels.size() == 1 and not mm.is_dragging(), "double-clicking another room emits travel without arming drag: %s" % [travels])
+
+	var compass_clicks: Array[int] = [0]
+	mm.compass_clicked.connect(func() -> void: compass_clicks[0] += 1)
+	var cp := InputEventMouseButton.new()
+	cp.button_index = MOUSE_BUTTON_LEFT
+	cp.pressed = true
+	cp.position = Vector2(10.0, 10.0)
+	app.hud.compass.feed_event(cp)
+	check(compass_clicks[0] == 1, "clicking CompassIndicator emits compass_clicked")
+
+	var mid_p := InputEventMouseButton.new()
+	mid_p.button_index = MOUSE_BUTTON_MIDDLE
+	mid_p.pressed = true
+	mid_p.position = r2_center
+	mm.feed_event(mid_p)
+	mm.pan = Vector2(2.0, 0.0)
+	var mid_r := InputEventMouseButton.new()
+	mid_r.button_index = MOUSE_BUTTON_MIDDLE
+	mid_r.pressed = false
+	mid_r.position = r2_center
+	mm.feed_event(mid_r)
+	check(mm.pan == Vector2.ZERO, "bare middle-click on minimap recentres")
+
+	app.catalogue = map
+	app.room_menu.show_minimap_context("2", Vector2(700, 120))
+	var menu_labels: Array[String] = []
+	var has_view_sub: bool = false
+	for i: int in app.room_context.item_count:
+		var lbl: String = app.room_context.get_item_text(i)
+		menu_labels.append(lbl)
+		if lbl == "View" and app.room_context.get_item_submenu_node(i) != null:
+			has_view_sub = true
+	check("Go to this room" in menu_labels and "Walk to this room" in menu_labels and "Room details" in menu_labels and has_view_sub,
+		"minimap room menu has Go, Walk, Room details and collapsed View submenu: %s" % [menu_labels])
+	app.room_context.hide()
+
+func world_hover_and_door_checks(app: MapExplorer, link: OfflineLink) -> void:
+	check(app.commands.mouse_binding("Double Left on door") == [true, "#way toggle $dir"]
+		and app.commands.mouse_binding("Right on door") == [true, "#way menu $dir"],
+		"Double Left and Right on door are bound in shipped keys")
+	var wh: WorldHover = app.world_hover
+	var cube := MeshInstance3D.new()
+	cube.mesh = BoxMesh.new()
+	root.add_child(cube)
+	wh.attach(app.hud)
+	wh.highlight_meshes([cube], Color.GOLD, "gate (north · closed)", Vector2(200.0, 200.0))
+	check(cube.material_overlay == wh.material and wh.pill.visible, "WorldHover attaches Option B rim material and shows pill")
+	wh.clear()
+	check(cube.material_overlay == null and not wh.pill.visible, "WorldHover.clear restores mesh overlay and hides pill")
+	cube.queue_free()
+
+	var soft_btn := Button.new()
+	HudStyle.framed_button(soft_btn, "Act")
+	check(soft_btn.mouse_default_cursor_shape == Control.CURSOR_POINTING_HAND, "HudStyle buttons use pointing hand cursor")
+	soft_btn.free()
+
+	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "playing", "echo": true}]])
+	await settle(2)
+	link.sent.clear()
+	app.commands.run_bound("#way toggle north", {"dir": "north", "door": "gate"})
+	check(not link.sent.is_empty() and link.sent.back() == "open gate north", "#way toggle sends open/close: %s" % [link.sent])
+	app.commands.run_bound("#way menu north", {"dir": "north", "door": "gate", "point": Vector2(300.0, 300.0)})
+	var dm: PopupMenu = app.commands.door_menu()
+	check(dm != null and dm.visible and dm.item_count >= 5, "#way menu opens contextual door menu")
+	if dm != null:
+		dm.hide()
+
+func room_info_and_log_checks(app: MapExplorer, link: OfflineLink) -> void:
+	var info: InfoBar = app.hud.info
+	check(not info.modern_mode and info.exits.visible and not info.modern_exits.visible,
+		"Room info defaults to Classical mode")
+	var sample_exits: Array[Dictionary] = [
+		{"direction": "north", "door": true, "door_name": "gate", "open": false, "flags": PackedStringArray(["door"])},
+		{"direction": "east", "door": false, "door_name": "", "open": true, "flags": PackedStringArray([])},
+	]
+	info.show_exits(sample_exits)
+	await settle(2)
+	var clicked_exits: Array = []
+	info.exit_clicked.connect(func(d: String, dn: String, is_d: bool, is_o: bool, btn: int) -> void:
+		clicked_exits.append([d, dn, is_d, is_o, btn]))
+	info.exits.meta_clicked.emit("exit:north")
+	check(clicked_exits.size() == 1 and clicked_exits[0][0] == "north" and clicked_exits[0][2],
+		"Classical exit link emits exit_clicked cleanly")
+
+	info.mode_button.pressed.emit()
+	await settle(2)
+	check(info.modern_mode and info.is_modern_active() and not info.exits.visible and info.modern_exits.visible
+		and info.modern_exits.get_child_count() == 2,
+		"Modern mode shows graphical exit pills")
+	link.sent.clear()
+	var kp5_binding: String = InputBindings.normal(app.hud.bindings.command_for(InputBindings.PLAY, InputBindings.parse_chord("Keypad 5").event()))
+	check(kp5_binding == "#peek exits", "Keypad 5 is bound to #peek exits: %s" % kp5_binding)
+	app.commands.run_bound("#peek exits")
+	await settle(1)
+	check(info.classical_peek and info.peek_badge.visible and info.exits.visible and not info.modern_exits.visible
+		and not link.sent.is_empty() and link.sent.back() == "exits",
+		"Hold KP5 peeks Classical view with badge while Modern is active")
+	app.hud.peeks.tick(7.0)
+	info.set_classical_peek(false)
+	info.set_modern_mode(false)
+
+	var console: ConsolePanel = app.console
+	var linked_hits: Array = []
+	console.link_clicked.connect(func(k: String, p: String) -> void: linked_hits.append([k, p]))
+	var linked_line: String = ConsolePanel.linkify_bbcode("*Kili* whispers: check News of Arda and FAQ today")
+	check("[url=tell:Kili]*Kili*[/url]" in linked_line and "[url=reader:news]News of Arda[/url]" in linked_line
+		and "[url=reader:faq]FAQ[/url]" in linked_line,
+		"ConsolePanel.linkify_bbcode wraps tell, News of Arda and FAQ: %s" % linked_line)
+	console.transcript.meta_clicked.emit("tell:Kili")
+	check(linked_hits.size() == 1 and linked_hits[0] == ["tell", "Kili"], "clicking link emits link_clicked")
+
+	var e1 := {"seq": 10, "plain": "An orc arrives from the east.", "text": "An orc arrives from the east.", "source": "mud", "priority": 2, "route": "log"}
+	console.write_log("An orc arrives from the east.", e1)
+	console.write_log("An orc arrives from the east.", e1.duplicate())
+	console.write_log("An orc arrives from the east.", e1.duplicate())
+	await settle(2)
+	var log_lines: PackedStringArray = console.lines_of("log")
+	check(not log_lines.is_empty() and "×3" in log_lines[log_lines.size() - 1],
+		"repeated Log lines collapse subtly with ×N badge: %s" % [log_lines[log_lines.size() - 1] if not log_lines.is_empty() else ""])
+
+	console.use_log(false)
+	console.write("Galadriel arrives from the west.\n")
+	await settle(2)
+	var main_entry: Dictionary = console.main_entry_at(Vector2(10.0, 10.0), console.transcript)
+	check(not main_entry.is_empty(), "Transcript line lookup resolves entry for LogMenu")
+
+	var lm: LogMenu = app.session_controller.log_menu
+	lm.fill({"plain": "Unread posts on News of Arda", "text": "Unread posts on News of Arda"})
+	check(lm.get_item_index(LogMenu.CONTEXT_ACTION) >= 0 and lm.get_item_text(lm.get_item_index(LogMenu.CONTEXT_ACTION)) == "Open News of Arda",
+		"LogMenu exposes contextual reader action")
+
+func place_art_checks(app: MapExplorer) -> void:
+	var pa: PlaceArt = app.hud.info.place_art
+	var all_rooms: Dictionary = pa.all_curated_rooms()
+	check(all_rooms.size() >= 25, "room_art.json maps >= 25 curated room IDs: %d" % all_rooms.size())
+	var temple: Dictionary = pa.for_room("119746")
+	check(not temple.is_empty() and pa.load_texture(temple) != null,
+		"PlaceArt resolves East Temple main hall and loads its WebP texture")
+	var bm: Dictionary = pa.for_room("24")
+	check(not bm.is_empty() and pa.load_texture(bm) != null,
+		"PlaceArt resolves Blue Mountains King's Hall and loads its WebP texture")
+	var info: InfoBar = app.hud.info
+	info.show_place_art(temple)
+	await settle(2)
+	check(info.art_thumb.visible, "InfoBar shows micro-thumbnail for curated room artwork")
+	info.show_art_preview()
+	check(info.art_preview.visible, "hovering art_thumb displays floating preview card")
+	info.hide_art_preview()
+
+	var dossier: Dictionary = info.basic_dossier()
+	dossier["art"] = temple
+	info.open_details_for(dossier)
+	await settle(2)
+	var hero: Node = info.details.groups.find_child("PlaceArtHero", true, false)
+	check(hero != null, "RoomDetailsWindow renders Hero Banner when room artwork exists")
+	info.details.open_art_lightbox(TypedRead.dict(info.details.dossier, "art"))
+	await settle(2)
+	check(info.details.lightbox_visible(), "RoomDetailsWindow opens Place Art Lightbox")
+	check(info.details.dismiss() and not info.details.lightbox_visible(), "Escape/dismiss closes Lightbox before details window")
+	info.details.dismiss()
+	info.show_place_art({})

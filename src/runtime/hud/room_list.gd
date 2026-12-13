@@ -153,6 +153,7 @@ func point_at(point: Vector2) -> void:
 	if under != hovered:
 		hovered = under
 		_changed()
+	mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if hovered >= 0 else Control.CURSOR_ARROW
 
 func _has_point(point: Vector2) -> bool:
 	if not Rect2(Vector2.ZERO, size).has_point(point):

@@ -1,0 +1,112 @@
+{
+	"_comment": "Improving visuals track (FEAT.612) Meshy prop batch 1: replacing untextured procedural shop props (woven rug, produce crates and baskets, butcher block with cleaver, domed brick bread oven) plus town street props (canvas market stall, timber hitching rail). Concept pictures generated with Gemini Nano Banana 2 (things/prop/* in data/images/library.json); image-to-3D via Meshy meshy-t2.5 and meshy-n1 at 3,000 triangles (90 credits total). Reviewed off screen (front, quarter, back, top) before installation; wired by hand in data/props/rules.json.",
+	"kit": "visuals-batch1",
+	"culture": "mannish",
+	"dest": "assets/props/meshy-visuals-b1",
+	"piece_prefix": "vis612_",
+	"texture": 1024,
+	"class": "prop",
+	"provenance": {
+		"id": "meshy-visuals-batch1-2026-12-13",
+		"name": "Meshy AI: FEAT.612 town street and shop props, batch 1 (market stall, hitching rail, woven rug, produce crates, butcher block, bread oven)",
+		"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription, through its REST API: concept pictures via Gemini Nano Banana 2, models via Meshy image-to-3D (meshy-t2.5, texture meshy-n1)",
+		"url": "https://www.meshy.ai",
+		"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-12-13",
+		"notes": [
+			"SPENT credits: 90 credits for 6 image-to-3D jobs (keep/meshy/vis612-*), 15 credits each; balance 9139 -> 9049. All 6 models reviewed off screen (front, quarter, back, top) and accepted."
+		]
+	},
+	"assign": {},
+	"items": {
+		"1": {
+			"name": "Market_Stall_Canvas",
+			"piece": "market_stall_canvas",
+			"target": [
+				{
+					"hand": "data/props/rules.json kind stall (replaces Kenney stall; also placed in town squares)",
+					"rooms": [
+						"FEAT.612"
+					]
+				}
+			],
+			"what": "a medieval timber market stall with draped weathered canvas awning, wooden counter shelf, wicker basket and two wooden crates beneath",
+			"source_file": {"path": "vis612-01-market-stall-canvas/model.glb", "name": "model.glb", "md5": "4f7ffb3fe70f697bd5da2947c91ec76e", "time": "2026-12-13T21:52:31Z", "bytes": 4097392}
+		},
+		"2": {
+			"name": "Hitching_Rail_Timber",
+			"piece": "hitching_rail_timber",
+			"target": [
+				{
+					"hand": "data/props/rules.json kind hitching_rail (placed outside inns, taverns, and stables)",
+					"rooms": [
+						"FEAT.612"
+					]
+				}
+			],
+			"what": "a weathered oak horse hitching rail on mossy stone post footings with forged iron straps and four hanging iron tie rings",
+			"source_file": {"path": "vis612-02-hitching-rail-timber/model.glb", "name": "model.glb", "md5": "9d840e086422c50275061fb20db9ad60", "time": "2026-12-13T21:54:20Z", "bytes": 3781432}
+		},
+		"3": {
+			"name": "Woven_Rug_Floor",
+			"piece": "woven_rug_floor",
+			"target": [
+				{
+					"hand": "data/props/rules.json kind rug default piece (replaces procedural rug; keeps ornate red carpet appearances)",
+					"rooms": [
+						"FEAT.612"
+					]
+				}
+			],
+			"what": "a flat rustic hand-woven wool floor rug with warm madder-red, ochre and forest-green diamond motifs and short end fringe",
+			"source_file": {"path": "vis612-03-woven-rug-floor/model.glb", "name": "model.glb", "md5": "09cd3dbff4f0dbb2aa0eb80ffc3c268d", "time": "2026-12-13T21:54:53Z", "bytes": 3986828}
+		},
+		"4": {
+			"name": "Produce_Crates_Baskets",
+			"piece": "produce_crates_baskets",
+			"target": [
+				{
+					"hand": "data/props/rules.json kind produce (replaces procedural produce beside the town sack)",
+					"rooms": [
+						"FEAT.612"
+					]
+				}
+			],
+			"what": "a market display cluster of two slatted oak crates of red apples and purple-top turnips in front of two wicker baskets of cabbages and carrots",
+			"source_file": {"path": "vis612-04-produce-crates-baskets/model.glb", "name": "model.glb", "md5": "a011d619df3921da04549deb3869d935", "time": "2026-12-13T21:55:41Z", "bytes": 4273940}
+		},
+		"5": {
+			"name": "Butcher_Block_Cleaver",
+			"piece": "butcher_block_cleaver",
+			"target": [
+				{
+					"hand": "data/props/rules.json kind butcher_block (replaces procedural butcher_block)",
+					"rooms": [
+						"FEAT.612"
+					]
+				}
+			],
+			"what": "a heavy round end-grain oak butcher block bound with a riveted iron hoop on four splayed timber legs, with an iron cleaver embedded in the top",
+			"source_file": {"path": "vis612-05-butcher-block-cleaver/model.glb", "name": "model.glb", "md5": "76b4f5cc50c3e1e2a9ef8332846105ec", "time": "2026-12-13T21:56:29Z", "bytes": 3683168}
+		},
+		"6": {
+			"name": "Bread_Oven_Brick",
+			"piece": "bread_oven_brick",
+			"target": [
+				{
+					"hand": "data/props/rules.json kind bread_oven (replaces procedural bread_oven)",
+					"rooms": [
+						"FEAT.612"
+					]
+				}
+			],
+			"what": "a domed clay-plastered brick bread oven with soot-darkened arched mouth, stone chimney flue, and stone plinth base with stacked split firewood in its alcove",
+			"source_file": {"path": "vis612-06-bread-oven-brick/model.glb", "name": "model.glb", "md5": "50c4533ff12a4775fc81d6acbeb3d020", "time": "2026-12-13T21:57:17Z", "bytes": 3515376}
+		}
+	}
+}

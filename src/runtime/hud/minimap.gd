@@ -4,6 +4,8 @@ extends Control
 
 signal room_menu_requested(id: String, at: Vector2)
 signal room_pressed(id: String)
+signal room_travel_requested(id: String)
+signal compass_clicked
 signal find_requested
 signal close_requested
 signal corner_size_changed
@@ -89,6 +91,11 @@ var _dragging: bool = false
 var _drag_at := Vector2.ZERO
 var _right_at := Vector2.ZERO
 var _right_down: bool = false
+var touchpad_gestures: bool = true
+var _hovered_room: String = ""
+var _middle_down: bool = false
+var _middle_moved: bool = false
+var _middle_at := Vector2.ZERO
 var _ground := Node2D.new()
 var _lines := Node2D.new()
 var _behind_ground := Node2D.new()
@@ -189,6 +196,7 @@ func _init() -> void:
 	add_child(_cache)
 	add_child(_cached)
 	add_child(_marks)
+	mouse_exited.connect(_clear_hover)
 	build_frame()
 	resize_grip.name = "MinimapResize"
 	resize_grip.tooltip_text = "Resize minimap"
@@ -430,9 +438,23 @@ func set_large(on: bool, cell: float = 0.0) -> void:
 
 class CompassIndicator extends Control:
 	var map: Minimap
+	signal clicked
 
 	func _init() -> void:
-		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mouse_filter = Control.MOUSE_FILTER_STOP
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		tooltip_text = "Face north"
+
+	func feed_event(event: InputEvent) -> void:
+		_gui_input(event)
+
+	func _gui_input(event: InputEvent) -> void:
+		var button := event as InputEventMouseButton
+		if button != null and button.pressed and button.button_index == MOUSE_BUTTON_LEFT:
+			clicked.emit()
+			if map != null:
+				map.compass_clicked.emit()
+			accept_event()
 
 	func _draw() -> void:
 		if map != null:
@@ -1020,6 +1042,10 @@ func draw_marks(canvas: CanvasItem) -> void:
 			canvas.draw_string(font, baseline, entry["text"], HORIZONTAL_ALIGNMENT_LEFT, -1, letter, name_ink(style))
 		draw_map_marks(canvas, font, labels)
 		draw_group(canvas, font, type, marks, labels)
+		if not _hovered_room.is_empty() and _hovered_room != body:
+			var hover_box: Rect2 = square(_hovered_room)
+			if hover_box.has_area():
+				canvas.draw_rect(hover_box.grow(1.0), Color(ink(&"focus"), 0.85), false, 1.5)
 		var body_box: Rect2 = square(body)
 		if body_box.has_area():
 			canvas.draw_circle(body_box.get_center(), maxf(2.0, step * 0.34), ink(&"map_body"))
@@ -1481,13 +1507,51 @@ func _get_tooltip(at_position: Vector2) -> String:
 				best = source.name_of(link["to"]) if shows(link["to"]) else "an unknown room"
 				var way: int = source.cell(link["to"]).z - cell.z
 				best = "%s (%s)" % [best, "a level up" if way > 0 else "a level down"]
-	return best
+	if not best.is_empty():
+		return best
+	if not id.is_empty() and source != null:
+		var room_name: String = source.name_of(id) if shows(id) else "Undiscovered"
+		var tag: String = seed_room(id)
+		if tag.is_empty():
+			tag = id
+		return "%s · #%s" % [room_name, tag]
+	return ""
 
+
+func _clear_hover() -> void:
+	if not _hovered_room.is_empty():
+		_hovered_room = ""
+		_marks.queue_redraw()
+	if not _dragging:
+		mouse_default_cursor_shape = Control.CURSOR_ARROW
+
+func hovered_room() -> String:
+	return _hovered_room
+
+func is_dragging() -> bool:
+	return _dragging
+
+func tip_at(point: Vector2) -> String:
+	return _get_tooltip(point)
 
 func seed_room(id: String) -> String:
 	return source.seed_room(id) if source != null and not id.is_empty() else ""
 
+func feed_event(event: InputEvent) -> void:
+	_gui_input(event)
+
 func _gui_input(event: InputEvent) -> void:
+	if event is InputEventPanGesture:
+		if touchpad_gestures:
+			pan_by(-(event as InputEventPanGesture).delta * 20.0)
+			accept_event()
+		return
+	if event is InputEventMagnifyGesture:
+		var magnify := event as InputEventMagnifyGesture
+		if touchpad_gestures and magnify.factor > 0.0:
+			zoom_by(magnify.factor)
+			accept_event()
+		return
 	var button := event as InputEventMouseButton
 	if button != null:
 		if button.button_index == MOUSE_BUTTON_WHEEL_UP or button.button_index == MOUSE_BUTTON_WHEEL_DOWN:
@@ -1496,15 +1560,43 @@ func _gui_input(event: InputEvent) -> void:
 			accept_event()
 			return
 		if button.button_index == MOUSE_BUTTON_LEFT:
+			if button.pressed and large:
+				var axis: Array = needle_axis()
+				if button.position.distance_to(axis[0] as Vector2) <= float(axis[2]) + 6.0:
+					compass_clicked.emit()
+					accept_event()
+					return
 			if button.pressed and take_presses.is_valid() and bool(take_presses.call()):
 				room_pressed.emit(seed_room(room_at(button.position)))
 				accept_event()
 				return
 			if button.pressed and button.double_click:
-				recentre()
+				_dragging = false
+				mouse_default_cursor_shape = Control.CURSOR_ARROW
+				var hit_id: String = room_at(button.position)
+				if not hit_id.is_empty() and hit_id != centre and hit_id != body and shows(hit_id):
+					var travel_target: String = seed_room(hit_id)
+					room_travel_requested.emit(travel_target if not travel_target.is_empty() else hit_id)
+				else:
+					recentre()
+				accept_event()
+				return
 			_dragging = button.pressed
 			_drag_at = button.position
-			mouse_default_cursor_shape = Control.CURSOR_DRAG if _dragging else Control.CURSOR_ARROW
+			mouse_default_cursor_shape = Control.CURSOR_DRAG if _dragging else (Control.CURSOR_POINTING_HAND if not _hovered_room.is_empty() else Control.CURSOR_ARROW)
+			accept_event()
+		elif button.button_index == MOUSE_BUTTON_MIDDLE:
+			if button.pressed:
+				_middle_down = true
+				_middle_moved = false
+				_middle_at = button.position
+				_drag_at = button.position
+				mouse_default_cursor_shape = Control.CURSOR_DRAG
+			elif _middle_down:
+				_middle_down = false
+				if not _middle_moved:
+					recentre()
+				mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if not _hovered_room.is_empty() else Control.CURSOR_ARROW
 			accept_event()
 		elif button.button_index == MOUSE_BUTTON_RIGHT:
 			if button.pressed:
@@ -1526,3 +1618,19 @@ func _gui_input(event: InputEvent) -> void:
 			pan_by(motion.position - _drag_at)
 			_drag_at = motion.position
 		accept_event()
+	elif motion != null and _middle_down:
+		if motion.button_mask & MOUSE_BUTTON_MASK_MIDDLE == 0:
+			_middle_down = false
+			mouse_default_cursor_shape = Control.CURSOR_ARROW
+		else:
+			if motion.position.distance_to(_middle_at) > 4.0:
+				_middle_moved = true
+			pan_by(motion.position - _drag_at)
+			_drag_at = motion.position
+		accept_event()
+	elif motion != null:
+		var over: String = room_at(motion.position)
+		if over != _hovered_room:
+			_hovered_room = over
+			_marks.queue_redraw()
+		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if not over.is_empty() else Control.CURSOR_ARROW

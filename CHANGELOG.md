@@ -6,6 +6,12 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-14 — Fixed orphan Button/Control cleanup when closing InventoryWindow or HUD pages.
+
+## 2026-12-14 — Added touchpad gestures and Alt+Left orbit, Minimap context menu with Walk/Details/Copy #id and clickable Compass, 3D Fresnel hover glow with right/double-click #way door actions, Classical/Modern Room Info toggle with hold KP 5 peek, log links/collapse/context menu, and 22 curated room artworks with preview and lightbox.
+
+## 2026-12-14 — Replaced procedural shop props (woven rug, produce crates, butcher block, bread oven) and Kenney market stall with textured Meshy models and added timber hitching rails outside inns and stables.
+
 ## 2026-12-14 — Town fountains now draw the weathered carved grey stone Meshy model instead of the untextured procedural fountain, and outdoor town streets and squares gain wall-base barrels, crates, benches and carts everywhere.
 
 ## 2026-12-13 — The Prancing Pony Inn and inhabited Meshy town buildings now glow warmly through their windows and dormers at dusk and night, and Mannish town buildings gain raised stone curbs, stone plinths and half-timbered overhanging upper storeys.
@@ -290,9 +296,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-09 — A way up or down has one arrow; a way out of a river carries its arrow on the bank; a pier's way down into the water is a ladder.
 
 ## 2026-12-09 — Cave openings no longer tear at their lip, and a cave's doors and frames stand in an opening of their own width.
-
-## 2026-12-09 — Secret and odd doors (rootdoor, stickywebs, boulders, field gates) look as they are named, fit their opening and open when the exit opens; a door is seen from both of its rooms.
-
-## 2026-12-09 — A neighbour house is no longer drawn as its model and as kit walls at once.
-
-## 2026-12-09 — A building's walls are one kit and one colour, and a side between two rooms is one wall, not two back to back.

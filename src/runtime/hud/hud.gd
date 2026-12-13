@@ -6,6 +6,7 @@ signal dock_resized(share: float)
 signal windows_resized
 signal view_kept
 signal laid_out
+signal exits_peek_changed(active: bool)
 
 const INSET: float = 0.0
 const BOTTOM_INSET: float = 4.0
@@ -239,6 +240,19 @@ func _ready() -> void:
 	add_child(peeks)
 	peeks.add(hints.peek())
 	peeks.add(TimeGutter.peek(func() -> ConsolePanel: return console))
+	var exits_peek := Peeks.Peek.new()
+	exits_peek.name = "exits"
+	exits_peek.show_after = 0.0
+	exits_peek.min_show = 0.0
+	exits_peek.max_show = 6.0
+	exits_peek.spoiled_by_other_key = false
+	exits_peek.show = func() -> void:
+		info.set_classical_peek(true)
+		exits_peek_changed.emit(true)
+	exits_peek.hide = func() -> void:
+		info.set_classical_peek(false)
+		exits_peek_changed.emit(false)
+	peeks.add(exits_peek)
 	hints_layer.add_child(cycle_strip)
 	cycle_strip.follow(bindings.cycles)
 	stats.own_cycles(bindings.cycles)

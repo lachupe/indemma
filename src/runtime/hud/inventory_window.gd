@@ -1387,16 +1387,19 @@ func build_action_bar(column: VBoxContainer) -> void:
 	HudStyle.soft_button(more_button, "More ▾")
 	HudStyle.keep_keys_away(more_button)
 	more_button.pressed.connect(show_actions_menu)
+	more_button.visible = false
+	action_bar.add_child(more_button)
 
 func refresh_action_bar() -> void:
 	for child: Node in action_bar.get_children():
-		action_bar.remove_child(child)
 		if child != more_button:
+			action_bar.remove_child(child)
 			child.queue_free()
 	var chosen: bool = not selected_source.is_empty() and not give_mode()
 	action_bar.visible = chosen
 	custom_row.visible = chosen and controller != null and controller.has_method("run_custom")
 	if not chosen:
+		more_button.visible = false
 		return
 	collect_actions()
 	var ranked: Array[Dictionary] = []
@@ -1411,7 +1414,9 @@ func refresh_action_bar() -> void:
 		HudStyle.keep_keys_away(button)
 		button.pressed.connect(run_quick_action.bind(int(entry["id"]) - 100))
 		action_bar.add_child(button)
-	action_bar.add_child(more_button)
+	if more_button.get_parent() != action_bar:
+		action_bar.add_child(more_button)
+	action_bar.move_child(more_button, -1)
 	more_button.visible = true
 
 func action_rank(action: Dictionary) -> int:

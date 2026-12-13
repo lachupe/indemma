@@ -3,11 +3,17 @@ data/overlays/found.json or data/overlays/readings_sides.json is missing or stal
 header stamps (the rules hash, `layers.rule_inputs`, `layers.layout_inputs`) and its `bake` section's stamp are compared with the
 same fingerprints taken now of the code's rules and the shipped layers (current_stamps()). Never writes any file.
 
+`--status` is the found tool's status: found.json's header and counts, whether it is fresh for the map (check_found()), and the
+last found run's diff (.found/found.diff.json: its entries, the open ones by type, and whether it was made against this found.json).
+readings_sides.json is not read then.
+
     python3 -m bake.layout_py.found_fresh [--map=MAP] [--found=FILE] [--sides=FILE]
+    python3 -m bake.layout_py.found_fresh --status [--map=MAP] [--found=FILE] [--dir=.found]
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import sys
@@ -18,6 +24,7 @@ from bake.shared import paths
 from bake.shared.common import PROJECT
 
 FOUND_PATH = os.path.join(PROJECT, "data", "overlays", "found.json")
+WORK_DIR = os.path.join(PROJECT, ".found")
 SIDES_PATH = os.path.join(PROJECT, "data", "overlays", "readings_sides.json")
 
 
@@ -97,12 +104,100 @@ def check(map_path=None, found_path=FOUND_PATH, sides_path=SIDES_PATH):
     return {"found": found_info, "readings_sides": sides_info}
 
 
+def counts_text(counts):
+    """`{"a": 2, "b": 1}` as "a 2, b 1", the keys sorted; "none" for none."""
+    return ", ".join("%s %s" % (name, counts[name]) for name in sorted(counts)) or "none"
+
+
+def project_path(path):
+    return os.path.join(PROJECT, path[len("res://"):]) if path.startswith("res://") else path
+
+
+def file_md5(path):
+    if not os.path.isfile(path):
+        return ""
+    with open(path, "rb") as handle:
+        return hashlib.md5(handle.read()).hexdigest()
+
+
+def stale_reason(found_path, work_dir):
+    """Why the last run's diff no longer applies to `found_path`, or ""."""
+    record_path = os.path.join(work_dir, "found.run.json")
+    try:
+        with open(record_path, encoding="utf-8") as handle:
+            record = json.load(handle)
+    except OSError:
+        return "no record of the last run at %s: run again" % record_path
+    except ValueError:
+        return "the record of the last run does not read: run again"
+    if not isinstance(record, dict):
+        return "the record of the last run does not read: run again"
+    against = project_path(str(record.get("found", "")))
+    if os.path.abspath(against) != os.path.abspath(found_path):
+        return "the last run was made against %s, not %s: run again" % (record.get("found", ""), found_path)
+    if str(record.get("md5", "")) != file_md5(found_path):
+        return "%s changed since the last run: run again" % found_path
+    return ""
+
+
+def diff_line(found_path, work_dir):
+    diff_path = os.path.join(work_dir, "found.diff.json")
+    if not os.path.isfile(diff_path):
+        return "no run's diff at %s" % diff_path
+    try:
+        with open(diff_path, encoding="utf-8") as handle:
+            entries = json.load(handle)
+    except ValueError:
+        entries = None
+    if not isinstance(entries, list):
+        return "the last run's diff at %s does not read: run again" % diff_path
+    entries = [entry for entry in entries if isinstance(entry, dict)]
+    counts = {}
+    for entry in entries:
+        if "done" not in entry:
+            counts[entry.get("type")] = counts.get(entry.get("type"), 0) + 1
+    stale = stale_reason(found_path, work_dir)
+    return "the last run's diff: %d entries, %d open (%s)%s" % (len(entries), sum(counts.values()), counts_text(counts), "; " + stale if stale else "")
+
+
+def status(map_path, found_path=FOUND_PATH, work_dir=WORK_DIR):
+    """(exit code, lines): found.json's header and counts, fresh for `map_path` or why not (check_found()), the last run's diff.
+    0 fresh; 1 missing or stale."""
+    lines = []
+    code = 0
+    try:
+        with open(found_path, encoding="utf-8") as handle:
+            found = json.load(handle)
+    except OSError:
+        return 1, ["%s: none; run tools/found_refresh.sh" % found_path, diff_line(found_path, work_dir)]
+    except ValueError as error:
+        return 1, ["%s does not read (%s); run tools/found_refresh.sh" % (found_path, error)]
+    top = found.get("found") or {}
+    lines.append("%s: made %s by tool %s, steps %s; %d spaces, %d skies, %d retired, %d held" % (
+        found_path, top.get("made", "?"), top.get("tool", "?"), top.get("steps", "?"), len(found.get("spaces") or {}),
+        len((found.get("facts") or {}).get("sky") or {}), len(found.get("retired") or []), len(found.get("held") or {})))
+    try:
+        check_found(found_path, current_stamps(map_path))
+        lines.append("against %s: fresh" % map_path)
+    except StaleAuthoring as error:
+        lines.append("against %s: stale: %s" % (map_path, error))
+        code = 1
+    lines.append(diff_line(found_path, work_dir))
+    return code, lines
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Read-only freshness check for found.json and readings_sides.json before a release bake.")
     parser.add_argument("--map", default=None)
     parser.add_argument("--found", default=FOUND_PATH)
     parser.add_argument("--sides", default=SIDES_PATH)
+    parser.add_argument("--status", action="store_true", help="the found tool's status: found.json's header, fresh or why not, the last run's diff")
+    parser.add_argument("--dir", default=WORK_DIR, help="the found run's work folder (.found)")
     args = parser.parse_args(argv)
+    if args.status:
+        code, lines = status(args.map or paths.map_path(), args.found, args.dir)
+        print("\n".join(lines))
+        return code
     try:
         info = check(args.map, args.found, args.sides)
     except StaleAuthoring as error:

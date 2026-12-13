@@ -117,6 +117,8 @@ static func register_settings(explorer: MapExplorer) -> void:
 				explorer.account_screen.restore_pins(kept))
 	store.section(&"room_autoresize", Settings.CHARACTER, func() -> Dictionary: return {"room_autoresize": explorer.hud.info.autoresize},
 		func(kept: Dictionary) -> void: explorer.hud.info.set_autoresize(TypedRead.flag(kept, "room_autoresize", true)))
+	store.section(&"room_modern_view", Settings.CHARACTER, func() -> Dictionary: return {"room_modern_view": explorer.hud.info.modern_mode},
+		func(kept: Dictionary) -> void: explorer.hud.info.set_modern_mode(TypedRead.flag(kept, "room_modern_view", false)))
 	store.section(&"minimap", Settings.CHARACTER, explorer.hud.minimap.corner_settings, explorer.hud.minimap.restore_corner_settings)
 	store.section(&"spiders", Settings.CHARACTER, func() -> Dictionary: return {SpiderComfort.PREF: SpiderComfort.ladybirds},
 		func(kept: Dictionary) -> void: explorer.profiles_controller.set_spiders_as_ladybirds(TypedRead.flag(kept, SpiderComfort.PREF, false)))
@@ -130,6 +132,7 @@ static func wire_controllers(explorer: MapExplorer) -> void:
 	explorer.start_controller.loading_panel = explorer.loading_panel
 	explorer.start_controller.guide = explorer.guide
 	explorer.loading_panel.above_of = explorer.hud.fight_row
+	explorer.hud.info.place_art.loader = KitLoad.late
 	explorer.zones.camera = explorer.camera_controller
 	var cameras: CameraController = explorer.camera_controller
 	cameras.walker = explorer.walker

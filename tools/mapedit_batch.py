@@ -14,9 +14,9 @@ hand-line specs (tools/place_by_hand/*.json) applied with every proof the coordi
     ("layer only", "differs": a hand note or another spec) stops the batch unless --allow-drift; --force passes
     `apply --force` on, for a batch whose specs take over entries other specs or hand notes held (reconciled by hand);
  3. the base: `space_dump.gd --all/--nodes/--walker/--discovery`, `room_fingerprint.gd` round the batch's rooms,
-    `arrow_census.gd`, `entrance_census.gd`, `found.gd status`, and captures of the batch's ways in;
+    `arrow_census.gd`, `entrance_census.gd`, the found status (`bake.layout_py.found_fresh --status`), and captures of the batch's ways in;
  4. `place_by_hand.py apply SPEC` for each (its "refused" lines kept), then `place_by_hand.py check SPEC`;
- 5. the same proofs again, each `--against` the base, the arrows and the ways in before and after; `found.gd status`
+ 5. the same proofs again, each `--against` the base, the arrows and the ways in before and after; the found status
     again: a found refresh is needed when the layers' statements or positions it was made with changed in the batch
     (then `found_refresh.sh --dry-run` shows what the refresh would do; found.json is never written here);
  6. captures again (HEAD checked first: a fetch elsewhere must not have moved this checkout), and OUT/review.html.
@@ -77,6 +77,10 @@ def tail(path, lines=12):
 
 def godot(script, *arguments):
     return [os.path.join(ROOT, "run.sh"), "--headless", "--no-header", "--script", script, "--", "--map=" + store_paths.map_path()] + list(arguments)
+
+
+def found_status():
+    return [sys.executable, "-m", "bake.layout_py.found_fresh", "--status", "--map=" + store_paths.map_path()]
 
 
 def git(*arguments):
@@ -151,9 +155,9 @@ def ways_in_of(census):
 
 
 def found_state(log):
-    """The `found status` lines that say whether the layers changed since found.json was made."""
+    """The found status lines that say whether found.json is fresh against the map and the layers."""
     with open(log, errors="replace") as handle:
-        return [line.strip() for line in handle if line.startswith("the shipped") or line.startswith("against")]
+        return [line.strip() for line in handle if line.startswith("against")]
 
 
 def captures(out, rooms, views, label, head):
@@ -222,7 +226,7 @@ def run(spec_paths, options):
                        os.path.join(logs, "space-%s-base.log" % fixture))
         run_logged(godot("tools/room_fingerprint.gd", "--out=" + os.path.join(base, "rooms.json"), *around), os.path.join(logs, "rooms-base.log"))
         run_logged(godot("tools/arrow_census.gd", "--out=" + os.path.join(base, "arrows.json")), os.path.join(logs, "arrows-base.log"))
-        run_logged(godot("tools/found.gd", "status"), os.path.join(logs, "found-base.log"), check=False)
+        run_logged(found_status(), os.path.join(logs, "found-base.log"), check=False)
         capture_rooms = rooms[:int(options.get("--captures", 8))]
         views = options.get("--views", "play,wide")
         shoot = "--no-captures" not in options and capture_rooms
@@ -267,7 +271,7 @@ def run(spec_paths, options):
             if one != two:
                 changed.append({"way": key, "before": one, "after": two})
         report["ways_in"] = changed
-        run_logged(godot("tools/found.gd", "status"), os.path.join(logs, "found-after.log"), check=False)
+        run_logged(found_status(), os.path.join(logs, "found-after.log"), check=False)
         found_before, found_after = found_state(os.path.join(logs, "found-base.log")), found_state(os.path.join(logs, "found-after.log"))
         needed = found_before != found_after
         report["found"] = {"before": found_before, "after": found_after, "refresh_needed": needed}

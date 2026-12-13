@@ -120,6 +120,12 @@ func build_menu() -> void:
 	entries.add(&"view.nearby", "Minimap/View", "Nearby view", camera_controller.nearby_view, 51)
 	entries.add(&"view.whole", "Minimap/View", "Whole map", camera_controller.overview, 52)
 	entries.add(&"view.face_north", "Minimap/View", "Face north", camera_controller.face_north, 53)
+	entries.add(&"map.recentre", "Minimap/Map", "Recentre", func() -> void: ports.ui.hud.minimap.recentre(), 5)
+	entries.add_check(&"map.large", "Minimap/Map", "Large map", camera_controller.toggle_large_map, func() -> bool: return ports.ui.hud.map_large, 7, "#window map")
+	entries.add_check(&"map.grid", "Minimap/Map", "Show grid", func() -> void:
+		ports.map.window().toggle_grid()
+		ports.ui.remember_settings(),
+		func() -> bool: return ports.map.window().grid_enabled, 8, "#window grid")
 	entries.add(&"map.find", "Minimap/Map", "Find a room…", focus_search, 10)
 	entries.add_provider(&"map.exits", "Minimap/Map", "Go through", func() -> Array: return exit_entries, 20)
 	entries.add_check(&"DiscoveryPolicy.of(map)", "Minimap/Map", "Discovery mode", discovery.toggle_discovery, discovery.discovery_enabled, 40)
@@ -471,6 +477,8 @@ func read_input_state() -> Dictionary:
 		&"invert_y": camera_controller.mouse_invert_y,
 		&"invert_x": camera_controller.mouse_invert_x,
 		&"third_mouse_look": camera_controller.third_mouse_look,
+		&"touchpad_gestures": camera_controller.touchpad_gestures,
+		&"alt_left_orbit": camera_controller.alt_left_orbit,
 		&"relative_keys": camera_controller.third_keys.on,
 	}
 
@@ -481,6 +489,8 @@ func write_input_state(key: StringName, value: Variant) -> void:
 		&"invert_y": camera_controller.set_mouse_invert_y(TypedRead.flag_of(value, false))
 		&"invert_x": camera_controller.set_mouse_invert_x(TypedRead.flag_of(value, false))
 		&"third_mouse_look": camera_controller.set_third_mouse_look(TypedRead.flag_of(value, true))
+		&"touchpad_gestures": camera_controller.set_touchpad_gestures(TypedRead.flag_of(value, true))
+		&"alt_left_orbit": camera_controller.set_alt_left_orbit(TypedRead.flag_of(value, true))
 		&"relative_keys": camera_controller.third_keys.on = TypedRead.flag_of(value, true)
 
 func open_map_requests() -> void:
