@@ -458,6 +458,7 @@ def _verify_fine(folder, ledges, pieces, exported=False):
     run("guarantees", lambda: verify_guarantees(folder, expect))
     run("gem_thresholds", lambda: verify_gem_thresholds(folder, expect))
     run("house_faults", lambda: verify_house_faults(folder, expect))
+    run("house_pads", lambda: verify_house_pads(folder, expect))
     run("gem_rims", lambda: verify_gem_rims(folder, expect))
     run("landmarks", lambda: verify_landmarks(folder, expect))
     if pieces is not None and sheets.counts["asked"]:
@@ -486,6 +487,28 @@ def verify_house_faults(folder, expect):
         rows = found[kind]
         # no_model fails on any (ADR 0216: a model is never dropped by a rule; the seat moves it, a hand's `drop` is not a fault)
         expect.count("house_" + kind, len(rows), "houses on the land, %s: %d %s" % (kind, len(rows), ["%s (%s)" % (n, d) for n, d in rows[:6]]))
+
+
+TERRACE_WHY = "a miniature's terrace: flat already"
+
+
+def house_pad_faults(pads):
+    """[(rooms, why)] of the house pads (surface.json `house_pads` list) of a house the map gives a model that was laid no pad: `laid` false for
+    any reason but the miniature's own terrace (bake/surface/house_pads.py lay(): a model whose file was missing at the bake has no size). Pure."""
+    return [(row.get("rooms"), row.get("why") or "not laid") for row in pads if not row.get("laid") and row.get("why") != TERRACE_WHY]
+
+
+def verify_house_pads(folder, expect):
+    """Every house the map gives a model has its pad in the baked surface: a worktree without the store's models baked all of them without one."""
+    path = os.path.join(folder, "surface.json")
+    if not os.path.exists(path):
+        return
+    reads.touch(path)
+    with open(path, encoding="utf-8") as handle:
+        pads = (json.load(handle).get("house_pads") or {}).get("list") or []
+    faults = house_pad_faults(pads)
+    expect(not faults, "houses with a model have their pad: %d of %d without %s" % (len(faults), len(pads), ["%s (%s)" % (r, w) for r, w in faults[:6]]),
+           "house_pads", len(faults))
 
 
 def gem_rim_faults(rows, plates, floors, rims):
