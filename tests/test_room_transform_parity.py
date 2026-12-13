@@ -13,7 +13,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.layout import land_layout  # noqa: E402
 from bake.layout_py import godot_values as gv  # noqa: E402
-from bake.layout_py import rect_index  # noqa: E402
+from bake.layout_py import map_layout, rect_index  # noqa: E402
 from bake.shared import vec32  # noqa: E402
 
 FIXTURE = os.path.join(ROOT, "tests", "fixtures", "parity", "room_transform.json")
@@ -36,6 +36,7 @@ def state(fixture):
     return gv.GodotObject("MapLayout", {
         "rooms": {rid: {} for rid in rooms},
         "grounds": {},
+        "ground": map_layout.ground_choice(map_layout.ground_land()),
         "rects": gv.GodotObject("RoomRects", {"centres": pairs("centre"), "sizes": pairs("size"), "realised": {}, "scales": {}, "authored": {}}),
         "frames": gv.GodotObject("LayoutFrames", {"frame_of": {rid: room["frame"] for rid, room in rooms.items()}, "spaces": spaces,
                                                   "chain": {sid: transform(chain) for sid, chain in fixture["chain"].items()},
