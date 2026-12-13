@@ -62,6 +62,20 @@ class JobsWait(unittest.TestCase):
         self.assertEqual(code, 1, said)
         self.assertIn("FAILED: exit 143", said)
 
+    def test_a_stop_is_passed_to_the_command_and_waited_for(self):
+        ready, flushed = self.tmp / "ready", self.tmp / "flushed"
+        script = f'trap \'sleep 1; echo yes > "{flushed}"; exit 7\' TERM; echo yes > "{ready}"; while :; do sleep 0.1; done'
+        self.tool("job.sh", "start", "stopping", "--", "bash", "-c", script)
+        deadline = time.time() + 20
+        while not ready.exists():
+            self.assertLess(time.time(), deadline)
+            time.sleep(0.05)
+        os.kill(self.pid("stopping"), signal.SIGINT)
+        code, said = self.tool("wait_for.sh", "--poll=1", "stopping")
+        self.assertEqual(code, 1, said)
+        self.assertIn("FAILED: exit 7", said)
+        self.assertTrue(flushed.exists())
+
     def test_a_package_waiting_past_the_wake_wakes_the_waiter_once(self):
         """R7 (Fable's exits3 review, 2026-12-04): a package sat 49 min in the landing queue while the waiter said nothing."""
         storage = self.tmp / "storage"

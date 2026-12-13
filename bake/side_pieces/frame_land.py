@@ -1055,7 +1055,7 @@ def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines
             return side_keys.canon({"rows": rows, "facts": {rid: facts.get(rid) for rid in sorted(rows)}, "kinds": {r: world_kind.get(r) for r in sorted(opens)},
                                     "fronts": fronts, "shell": shell, "mouths": mouths_here, "faces": faces, "plane": shells is not None,
                                     "ways": ways.get(fid, ())})
-        made = memo.by_view("frame_land", {fid: view(fid) for fid in args}, one)
+        made = memo.by_view("frame_land", {fid: view(fid) for fid in args}, lambda fids: {fid: one(fid) for fid in fids})
     else:
         made = {fid: one(fid) for fid in args}
     for fid in sorted(args):

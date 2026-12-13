@@ -1349,6 +1349,9 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
             "bodies": c.bodies, "materials": c.materials, "land": sorted({k for k, e in by_key.items() if k not in city and e.get("kind") in ("closed", "void") and str(e.get("coarse") or "").split(":")[0] in sb.LAND and k not in made_fine and why.get(k) != "foot_unlaid"} | landed), "held": {**held, **stretches.twin_holds(world, sides, by_key, city, pieces, c.lone, held, ceded)}, "ceded": ceded, "over_wall": c.over_wall, "ceded_to": c.ceded_to, "why": why, "interface": sorted(k for k in interface if by_key.get(k, {}).get("kind") in ("closed", "void", "opening", "drawn")), "bridges": list(bridges), "wall_extra": c.wall_extra, "bridge_sides": c.bridge_sides, "entrances": sm.room_units(world, sb.entrances_of(dict(sides, **c.entered), pieces, world.get("models") or frozenset(), {k for k, e in by_key.items() if side_miniature.course_gate(e)})), "lone": c.lone, "inside": sm.seen_inside(world, sm.whole_buildings(c.inside, c.buildings), c.laid_inside), "model_unreached": sorted(c.unreached), "plot_spans": c.plot_spans, "unproven": c.unproven, "handed": c.handed, "joined": c.joined}
 
 
+CENSUS_PART = 64
+
+
 def open_gaps(c, ground, memo=None):
     """side_census.open_gaps() of the pass `c` (run()): with `memo`, each side's measure from the piece store where what it reads is the same
     (census_view(): its frame, scale, pieces, ways near, extra spans and the land tiles under its band), else every side measured."""
@@ -1362,7 +1365,7 @@ def open_gaps(c, ground, memo=None):
     def measure(keys):
         out = census.open_gaps(*args, {k: c.geos[k] for k in keys}, *rest)
         return {k: out.get(k) for k in keys}
-    got = memo.by_view("side_census", views, lambda k: measure([k])[k], common=memo.box_view(ground))
+    got = memo.by_view("side_census", views, measure, common=memo.box_view(ground), part=CENSUS_PART)
     return {k: got[k] for k in c.geos if got[k] is not None}
 
 

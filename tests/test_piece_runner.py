@@ -107,6 +107,47 @@ class Runner(unittest.TestCase):
         with self.assertRaises(BrokenProcessPool):
             list(piece_runner.imap(fn, range(16), 4))
 
+    def test_a_stop_takes_every_result_finished_in_a_worker_and_ends_the_rest(self):
+        import time
+        took, stopped = [], []
+
+        def fn(k):
+            time.sleep({0: 0, 1: 0.2, 2: 0.2, 3: 60}[k])
+            return -k
+
+        def take(k, value):
+            if not stopped:
+                stopped.append(k)
+                time.sleep(1.5)
+                raise KeyboardInterrupt
+            took.append((k, value))
+        began = time.monotonic()
+        with self.assertRaises(KeyboardInterrupt):
+            piece_runner.as_done(fn, range(4), 4, take, min_items=2)
+        self.assertLess(time.monotonic() - began, 20)
+        self.assertEqual(sorted(took), [(0, 0), (1, -1), (2, -2)])
+
+    def test_a_worker_ends_on_a_stop_whatever_its_step_installed(self):
+        import signal
+        from bake.shared import dirty
+        before = {s: signal.getsignal(s) for s in (signal.SIGINT, signal.SIGTERM)}
+        self.addCleanup(lambda: [signal.signal(s, h) for s, h in before.items()])
+        dirty.stop_on()
+        got = list(piece_runner.imap(lambda k: (signal.getsignal(signal.SIGINT), signal.getsignal(signal.SIGTERM)), range(4), 2,
+                                     isolate=True))
+        self.assertEqual(set(got), {(signal.SIG_DFL, signal.SIG_DFL)})
+
+    def test_an_error_in_take_is_not_taken_again(self):
+        took = []
+
+        def take(k, value):
+            if k == 0:
+                raise ValueError("take of 0")
+            took.append(k)
+        with self.assertRaises(ValueError):
+            piece_runner.as_done(lambda k: k, [0], 4, take, min_items=1, isolate=True)
+        self.assertEqual(took, [])
+
     def test_workers_for_budget(self):
         with mock.patch.dict(os.environ, {piece_runner.ENV: ""}), mock.patch.object(piece_runner, "jobs", return_value=12), \
                 mock.patch.object(piece_runner, "_mem_available_mb", return_value=piece_runner.RESERVE_MB + 2000):

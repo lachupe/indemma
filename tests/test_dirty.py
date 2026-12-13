@@ -111,20 +111,21 @@ class DirtySet(unittest.TestCase):
     def stopped(self, code="c1"):
         d = self.dirty(code)
         d.put("out", "x", b"x1")
-        self.assertTrue(d.checkpoint())
+        self.assertTrue(d.checkpoint(0))
         d.put("out", "y", b"y1")
+        self.assertFalse(d.checkpoint())
         d.close()
 
     def test_a_stopped_run_keeps_its_checkpoint_and_the_next_extends_it(self):
         self.stopped()
         self.assertEqual(self.store.reader().get_bytes("out", "x"), b"x1")
-        self.assertIsNone(self.store.reader().get_bytes("out", "y"))
+        self.assertEqual(self.store.reader().get_bytes("out", "y"), b"y1")
         self.assertEqual(self.store.reader().step("s")["code"], None)
         d = self.dirty()
         self.assertTrue(d.resuming)
         self.assertIs(d.keys("edge"), ALL)
-        self.assertEqual(d.resumed("out"), {"x"})
-        d.put("out", "y", b"y1")
+        self.assertEqual(d.resumed("out"), {"x", "y"})
+        d.put("out", "z", b"z1")
         d.done()
         self.assertEqual(self.held_rows(), (0, 0))
         d = self.dirty()
@@ -147,7 +148,7 @@ class DirtySet(unittest.TestCase):
         self.assertFalse(d.resuming)
         self.assertEqual(d.resumed("out"), set())
         d.put("out", "z", b"z1")
-        d.checkpoint()
+        d.checkpoint(0)
         self.assertEqual(self.held_rows(), (1, 1))
         d.close()
 
@@ -160,6 +161,19 @@ class DirtySet(unittest.TestCase):
         d.done()
         self.assertEqual(self.held_rows(), (0, 0))
 
+    def test_a_hold_of_other_code_is_recomputed_as_a_clean_run(self):
+        d = self.dirty("c1")
+        d.put("out", "x", b"a")
+        d.done()
+        d = self.dirty("c2")
+        d.put("out", "x", b"b")
+        d.checkpoint(0)
+        d.close()
+        d = self.dirty("c1")
+        self.assertFalse(d.resuming)
+        self.assertIs(d.keys("edge"), ALL)
+        self.assertEqual(d.resumed("out"), set())
+
     def test_forget_drops_the_checkpoint(self):
         self.stopped()
         with self.store.tx() as tx:
@@ -170,13 +184,160 @@ class DirtySet(unittest.TestCase):
     def test_checkpoints_count_in_done(self):
         d = self.dirty()
         d.put("out", "x", b"x1")
-        d.checkpoint()
+        d.checkpoint(0)
         d.put("out", "y", b"y1")
         self.assertEqual(d.done()["changed"], 2)
 
 
 if __name__ == "__main__":
     unittest.main()
+
+
+STOPPED_STEP = """
+import os, sys, time
+sys.path.insert(0, {root!r})
+from tests.step_codes import codes
+from bake.shared import dirty
+from bake.shared.store import Store
+dirty.HOLD_S = 3600.0
+store = Store({path!r})
+with codes({{"s": "c1"}}):
+    d = dirty.Dirty("s", [], store=store)
+try:
+    for n in range(5):
+        d.put("out", str(n), b"v%d" % n)
+        d.checkpoint()
+    print("ready", os.getpid(), flush=True)
+    time.sleep(600)
+finally:
+    d.close()
+"""
+
+RUNNER = """
+import os, signal, subprocess, sys
+sys.path.insert(0, {root!r})
+from bake import step_folders
+with step_folders.bake_lock():
+    child = step_folders.start_step([sys.executable, "-c", {script!r}], stdout=subprocess.PIPE, text=True)
+    print(child.stdout.readline().strip(), flush=True)
+    step_folders.wait_stopping(child)
+"""
+
+
+def _sigint_ignored():
+    import signal
+    signal.signal(signal.SIGINT, signal.SIG_IGN)
+
+
+def _ended(pid):
+    try:
+        with open("/proc/%d/stat" % pid) as handle:
+            return handle.read().rpartition(")")[2].split()[0] == "Z"
+    except FileNotFoundError:
+        return True
+
+
+class StoppedRun(unittest.TestCase):
+    """A step stopped by SIGINT or SIGTERM, or through the runner, commits every result it finished, the ones its last checkpoint() left
+    waiting too; the next run takes them up. A job's bash starts its command with SIGINT ignored (tools/job.sh): the stop works the same."""
+
+    def setUp(self):
+        from unittest import mock
+        self.tmp = tempfile.TemporaryDirectory()
+        self.path = os.path.join(self.tmp.name, "p.sqlite")
+        store_mod.Store(self.path).close()
+        self.lock = os.path.join(self.tmp.name, "bake.lock")
+        env = {k: v for k, v in os.environ.items() if k != "BAKE_LOCK_HELD"}
+        env["BAKE_LOCK"] = self.lock
+        patch = mock.patch.dict(os.environ, env, clear=True)
+        patch.start()
+        self.addCleanup(patch.stop)
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def step(self):
+        return STOPPED_STEP.format(root=ROOT, path=self.path)
+
+    def runner(self):
+        return RUNNER.format(root=ROOT, script=self.step())
+
+    def started(self, script, detached=False):
+        import subprocess
+        child = subprocess.Popen([sys.executable, "-c", script], stdout=subprocess.PIPE, text=True, cwd=ROOT,
+                                 preexec_fn=_sigint_ignored if detached else None)
+        said = child.stdout.readline().split()
+        self.assertEqual(said[0], "ready")
+        store = store_mod.Store(self.path)
+        try:
+            self.assertEqual(store.reader().keys("out"), ["0"])
+        finally:
+            store.close()
+        return child, int(said[1])
+
+    def kept_every_key(self):
+        store = store_mod.Store(self.path)
+        try:
+            self.assertEqual(store.reader().keys("out"), ["0", "1", "2", "3", "4"])
+            with codes({"s": "c1"}):
+                d = Dirty("s", [], store=store)
+            self.assertTrue(d.resuming)
+            self.assertEqual(d.resumed("out"), {"0", "1", "2", "3", "4"})
+            d.close()
+        finally:
+            store.close()
+
+    def stop(self, sig, script, detached=False):
+        child, _step = self.started(script, detached)
+        child.send_signal(sig)
+        child.wait(timeout=60)
+        self.kept_every_key()
+
+    def test_sigint_keeps_every_finished_key(self):
+        import signal
+        self.stop(signal.SIGINT, self.step())
+
+    def test_sigterm_keeps_every_finished_key(self):
+        import signal
+        self.stop(signal.SIGTERM, self.step())
+
+    def test_sigint_stops_a_step_that_inherited_it_ignored(self):
+        import signal
+        self.stop(signal.SIGINT, self.step(), detached=True)
+
+    def test_the_runner_stopped_hands_the_stop_to_the_step(self):
+        import signal
+        self.stop(signal.SIGINT, self.runner())
+
+    def test_a_detached_runner_hands_sigterm_to_the_step(self):
+        import signal
+        self.stop(signal.SIGTERM, self.runner(), detached=True)
+
+    def test_a_detached_runner_hands_sigint_to_the_step(self):
+        import signal
+        self.stop(signal.SIGINT, self.runner(), detached=True)
+
+    def test_a_hangup_of_the_runner_stops_the_step(self):
+        import signal
+        self.stop(signal.SIGHUP, self.runner(), detached=True)
+
+    def test_a_runner_killed_hard_ends_its_step_which_holds_the_lock_till_it_ended(self):
+        import fcntl
+        import time
+        child, step = self.started(self.runner(), detached=True)
+        child.kill()
+        child.wait(timeout=60)
+        with open(self.lock, "a") as handle:
+            deadline = time.monotonic() + 60
+            while True:
+                try:
+                    fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+                    break
+                except BlockingIOError:
+                    self.assertLess(time.monotonic(), deadline, "the step never ended")
+                    time.sleep(0.05)
+            self.assertTrue(_ended(step))
+        self.kept_every_key()
 
 
 class TransformerSkip(unittest.TestCase):

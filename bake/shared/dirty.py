@@ -17,8 +17,8 @@ step ran, not its import graph; every piece names the step's one code set, so ev
 `ALL` is a sentinel, not a list: write `d.keys_or_all(kind)` to get the list of every live key when it is ALL. The cursor is the store's
 seq when the Dirty was made (what the step read), not the seq of done(): a change another step commits during the compute stays dirty
 for the next run. A put or removal of a kind another step owns raises WrongOwner at once (the guard of bake/shared/store.py); two writes of one
-(kind, key) with different bytes raise SecondWrite at done(). Nothing is written before done() or checkpoint(); a step that fails leaves
-the cursor. done() says the step's one line (line()) unless the owner of the Dirty says it with its own counts (`own_line`).
+(kind, key) with different bytes raise SecondWrite at done(). Nothing is written before done(), checkpoint() or the close() of a run that
+checkpointed; a step that fails leaves the cursor. done() says the step's one line (line()) unless the owner of the Dirty says it with its own counts (`own_line`).
 Inputs are only read: a step lists the kinds it reads in `input_kinds` and writes its own kinds.
 
 The user (2026-12-13): "every step is RESUMABLE", "Partial results have to be extended, not thrown out". checkpoint() commits the puts
@@ -26,10 +26,17 @@ and removals so far with the code the run has run so far (the store's `held` row
 Dirty of the step takes them up when that code is unchanged and no input kind moved since the stopped run read the store: it starts
 from the stopped run's cursor and code state (ALL stays ALL), and resumed(kind) are the keys the stopped run finished, which the step
 does not compute again. Otherwise the step's pieces are a mix of two runs, so the run is ALL and the held keys are dropped at its first
-commit. done() ends the hold. A step commits each result as it is done: nothing finished is lost.
+commit. done() ends the hold. Commits are batched by time (HOLD_S); close() of a stopped run commits the rest, so only a hard kill loses
+the last few seconds of results. A stop is SIGINT or SIGTERM (stop_on()); the runner (bake/step_folders.py) hands its own stop to the step
+as SIGTERM.
 """
 from __future__ import annotations
 
+import ctypes
+import os
+import signal
+import threading
+import time
 import weakref
 
 from bake.shared import code_ran
@@ -49,6 +56,43 @@ class _All:
 
 
 ALL = _All()
+HOLD_S = 5.0
+
+
+def _stop(signum, frame):
+    raise KeyboardInterrupt("signal %d" % signum)
+
+
+def stop_on(signals=(signal.SIGINT, signal.SIGTERM)):
+    """Each of `signals` raises KeyboardInterrupt in this process, whatever disposition it inherited (bash starts a detached job's commands
+    with SIGINT ignored), so a stopped step runs its close() and flushes what it finished. A handler the process set itself stays."""
+    if threading.current_thread() is not threading.main_thread():
+        return
+    for signum in signals:
+        if signal.getsignal(signum) in (signal.SIG_DFL, signal.SIG_IGN, signal.default_int_handler):
+            signal.signal(signum, _stop)
+
+
+PR_SET_PDEATHSIG = 1
+_PRCTL = ctypes.CDLL(None, use_errno=True).prctl
+
+
+def die_with_parent(signum, parent):
+    """This process gets `signum` the moment its parent `parent` (a pid) ends, however it ends (Linux prctl PR_SET_PDEATHSIG), and ends at
+    once when that parent is gone already: a bake step and its pool's workers never outlive the process that started them. Called in a
+    forked child before anything else, so it imports and looks up nothing (a fork of a threaded process may hold the import lock)."""
+    if _PRCTL(PR_SET_PDEATHSIG, signum, 0, 0, 0) != 0:
+        raise OSError(ctypes.get_errno(), "prctl(PR_SET_PDEATHSIG) failed")
+    if os.getppid() != parent:
+        os._exit(1)
+
+
+def as_worker(parent):
+    """A pool's forked worker (bake/shared/piece_runner.py): it holds nothing to commit, so a stop (SIGINT, SIGTERM) ends it at once
+    whatever handler it inherited from its step (stop_on()), and it dies with its step `parent`."""
+    for signum in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(signum, signal.SIG_DFL)
+    die_with_parent(signal.SIGKILL, parent)
 
 
 class Dirty:
@@ -76,7 +120,7 @@ class Dirty:
         self.puts, self.removals = {}, {}
         self.counts = {"changed": 0, "same": 0, "removed": 0}
         self._held = {}
-        self._held_key, self._drop_held = None, False
+        self._held_key, self._drop_held, self._holding, self._last = None, False, False, None
         self.resuming = False
         held = db.execute("SELECT code, seen, read, whole FROM held WHERE name=?", (step,)).fetchone()
         if held is not None:
@@ -153,18 +197,25 @@ class Dirty:
             tx.remove(kind, key, self.step)
         if self._drop_held:
             tx.db.execute("DELETE FROM held_key WHERE name=?", (self.step,))
-            self._drop_held = False
 
-    def _count(self, tx):
+    def _count(self, puts):
         for name in self.counts:
-            self.counts[name] += tx.puts.get(name, 0)
+            self.counts[name] += puts.get(name, 0)
         self.puts, self.removals = {}, {}
 
-    def checkpoint(self):
-        """Commit the puts and removals so far, and the code run so far, as this run's held pieces (module doc); not the cursor. Returns
-        True when it committed."""
+    def checkpoint(self, every=None):
+        """Commit the puts and removals so far, and the code run so far, as this run's held pieces (module doc); not the cursor. At most one
+        commit in `every` seconds (None: HOLD_S; 0: now); what waits is committed by the next one, by close() when the run stops (an
+        error, SIGINT, SIGTERM) or by done(). Returns True when it committed."""
+        if not self._holding:
+            self._holding = True
+            stop_on()
+        now = time.monotonic()
+        if self._last is not None and now - self._last < (HOLD_S if every is None else every):
+            return False
         if not self.puts and not self.removals and self._held_key is not None and not self._drop_held:
             return False
+        self._last = now
         with self.store.tx() as tx:
             keys = sorted(self.puts)
             gone = sorted(self.removals)
@@ -175,9 +226,10 @@ class Dirty:
             key = state.partition("|")[0]
             if self._held_key and self._held_key not in (key, self._row_key, self.code.key):
                 code_ran.drop(tx, self.step, self._held_key)
-            self._held_key = key
             tx.db.execute("INSERT OR REPLACE INTO held VALUES (?,?,?,?,?)", (self.step, state, self.cursor, self.read_seq, int(bool(self.all))))
-            self._count(tx)
+            got = dict(tx.puts)
+        self._count(got)
+        self._held_key, self._drop_held = key, False
         for kind, key in keys:
             self._held.setdefault(kind, set()).add(key)
         for kind, key in gone:
@@ -197,7 +249,8 @@ class Dirty:
             tx.db.execute("DELETE FROM held WHERE name=?", (self.step,))
             tx.db.execute("DELETE FROM held_key WHERE name=?", (self.step,))
             tx.db.execute("INSERT OR REPLACE INTO step VALUES (?,?,?)", (self.step, state, self.read_seq))
-            self._count(tx)
+            got = dict(tx.puts)
+        self._count(got)
         counts = dict(self.counts)
         if not self.own_line:
             from bake.shared.common import log
@@ -222,6 +275,9 @@ class Dirty:
         return base.current
 
     def close(self):
+        """End the run; a run that holds (checkpoint()) and stopped before done() commits what it finished first."""
+        if self._holding and (self.puts or self.removals):
+            self.checkpoint(0)
         self._end()
         if self._own:
             self.store.close()

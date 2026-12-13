@@ -98,8 +98,11 @@ class PaintPieces:
     def finish(self):
         counts = self.rec.finish(self.outcomes)
         self.say("  paint tiles (pieces, %s): put %s" % (self.step, counts))
-        self.rec.close()
         return counts
+
+    def close(self):
+        """End the run: a stopped one commits the tiles it painted (TileRecords.close())."""
+        self.rec.close()
 
 
 def tile_bytes(paint, ways):
