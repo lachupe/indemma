@@ -1,5 +1,4 @@
-"""settle_surface() (height-field SPEC section 2, step 2a): Settling, the bridges' decks and banks, and the census check
-against the layout (rect_parity()). The client's own settle_surface(), held_bank() and settle_bridges() are gone; these are the only ones.
+"""settle_surface() (height-field SPEC section 2, step 2a): Settling, the bridges' decks and banks. The client's own settle_surface(), held_bank() and settle_bridges() are gone; these are the only ones.
 
 Moved verbatim from tools/world_bake.py (docs/tasks/optimize/PLAN.md B4), which re-exports every name."""
 from __future__ import annotations
@@ -13,9 +12,7 @@ import numpy as np
 
 from bake.shared import exit_rule, vocab
 from bake.shared.common import WATER_TERRAINS
-from bake.land.fine import stamped_rooms
 from bake.shared.grid import STEP_MAX
-from bake.inputs.rect_points import rect_of
 
 
 # --- settle_surface() (height-field SPEC section 2, step 2a) --------------------------------------------
@@ -29,7 +26,7 @@ from bake.inputs.rect_points import rect_of
 # rule, with the constants of MapLayout. What the layout finds out rather than works out -- the rivers under the bridges
 # (place_under_bridges()), the decks (find_decks()), the bridges (bridges_among()), the vessels and the bridges a hand
 # stood over dry land, the deathtraps, the water whose words say the sea's, the spaces that hold a bank of a bridge --
-# comes from the layout through bake/inputs/bake_facts_step.py (settle_input pieces).
+# comes from the layout through bake/room_rules/settle_input.py (the layout step's and the room facts' pieces).
 
 BRIDGE_CLEARANCE = 5.0
 BRIDGE_CLEARANCE_MIN = 1.5            # a deck stands at its banks' level; over the water it clears this much at least (round 3)
@@ -54,7 +51,7 @@ OFFSETS = {"west": (-1, 0), "north": (0, 1), "east": (1, 0), "south": (0, -1)}
 
 class Settling:
     """The facts settle_surface() reads, over the map's rooms: terrain and exits from the map (`rooms`), where each stands
-    (`cell`), and the layout's finds (`facts`, a bake/inputs/bake_facts_step.py file)."""
+    (`cell`), and the layout's finds (`facts`, a bake/room_rules/settle_input.py file)."""
 
     def __init__(self, rooms, cell, facts, land_of_cell):
         self.rooms = rooms
@@ -490,32 +487,6 @@ def land_means(coarse, box, texels, width):
             return 0.0
         return float(flat[j0:j0 + texels, i0:i0 + texels].sum()) / (texels * texels)
     return land
-
-
-def rect_parity(rooms, in_spaces, realised, census_doc, restoried=frozenset()):
-    """The bake's rects against the layout's (step 4's `census_storyoff` pieces): every room the census puts in the
-    world frame on storey 0 against rect_of() here. {"compared", "different", "not_in_the_census", "census_only", "first"}.
-    `restoried`: the rooms the story moved between storeys (storeys_dropped, a hand statement's storey), which the census of
-    the shipped layers has on the other storey: left out of both sides."""
-    from bake.shared import step_pieces
-    census = census_doc["rooms"]
-    compared, different, first = 0, 0, []
-    stamped = set(stamped_rooms(rooms, in_spaces, realised)) - restoried
-    seen = set()
-    for key, entry in census.items():
-        if entry.get("frame") != "" or entry["cell"][2] != 0 or key in restoried:
-            continue
-        seen.add(key)
-        if key not in rooms:
-            continue
-        compared += 1
-        ours = stamped_rooms({key: rooms[key]}, in_spaces, realised).get(key, rect_of(rooms[key]))
-        if any(abs(a - b) > 0.001 for a, b in zip(ours, entry["rect"])):
-            different += 1
-            if len(first) < 20:
-                first.append({"room": key, "bake": [round(v, 4) for v in ours], "layout": entry["rect"]})
-    return {"census": step_pieces.label(step_pieces.CENSUS), "compared": compared, "different": different,
-            "not_in_the_census": len(stamped - seen), "census_only": len(seen - stamped), "first": first}
 
 
 def settling_of(settle, rooms, coarse, box, texels, width, held=()):

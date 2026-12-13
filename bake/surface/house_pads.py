@@ -8,7 +8,7 @@ terrain and in general misbehaves" (west of 692).
 
 The rule, one place for it:
   - a room of the world's land a hand stands a building model over (its `house_model`, MapLayout.house_floor(), handed by
-    bake/inputs/bake_facts_step.py as settle `house_floors`) changes the land's HEIGHT only: its plate becomes a flat pad at the room's floor
+    bake/room_rules/settle_input.py as settle `house_floors`) changes the land's HEIGHT only: its plate becomes a flat pad at the room's floor
     (a "socket" plate, held flat by the planes as a gem's bed: planes_faces.classify(), tools/room_planes.py), and the surface eases the
     land round its rim as round any plate. Nothing of the house's own is drawn under the model (MapRoof: no turf apron, no floor plate);
   - a house is the edge table's house record (edges.json.gz `houses`, fact house.front: its rooms, model and front, the window's own; FIX.934
