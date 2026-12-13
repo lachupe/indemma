@@ -356,7 +356,7 @@ phase_found() {
   (( code == 0 )) || fail "found diff has flagged entries past the band (found-run.log)"
   found review > /dev/null 2>&1; found accept --all > /dev/null 2>&1
   found "--map=$map" bake-input > /dev/null 2>&1 || fail "found bake-input"
-  found "--map=$map" status > "$log_dir/found-status.log" 2>&1 || fail "found status"
+  python3 -m bake.layout_py.found_fresh --status "--map=$map" > "$log_dir/found-status.log" 2>&1 || fail "found status"
   git add data/overlays/found.json && git -c user.email=lachupe@gmail.com commit -q -m "found.json refreshed for package $name" || step "found unchanged"
 }
 phase_preflight() {

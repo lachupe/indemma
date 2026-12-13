@@ -348,7 +348,7 @@ push); `--no-found` and `--no-push` leave steps out.
 5. `python3 -m bake.tools.verify <release folder> --ledges`: also fails where ledges were planned and none shipped, or where
    the count shipped plus the courses left to ladders (`world.json` `ledges.left_to_ladders`, a stretch steeper than a lane) is not
    the count planned (`bake/tools/verify.py ledge_faults()`; made-up cases in `--check`).
-6. `found land` (`python3 -m bake.layout.transform_layout step --map=MAP --in=LAND_DIR --out=DIR`: one Godot run, `tools/found.gd ... land --emit=FILE --out=DIR` on the bake's
+6. `found land` (`python3 -m bake.layout.transform_layout step --map=MAP --in=LAND_DIR --out=DIR`, Python (`bake/layout_py/found_tool.py`) on the bake's
    folder, also in a trial): the placement answers (each space's
    fit; a way's spots are the way records'), searched on the new land from found.json, written as `found_land.json` into the bake's folder (a bake OUTPUT
    of the world pack; BAKE.16 step 1). The same run lays the map out as the game draws it and hands that layout over as Godot binary; the
