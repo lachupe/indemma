@@ -30,6 +30,15 @@ class DirtySet(unittest.TestCase):
         with codes({"s": code}):
             return Dirty("s", kinds, self.store)
 
+    def test_a_failed_start_leaves_no_step_record_running(self):
+        from unittest import mock
+        from bake.shared import code_ran, manifest
+        before = list(code_ran._STACK)
+        with mock.patch.object(manifest, "static_code", side_effect=RuntimeError("no row")):
+            with self.assertRaises(RuntimeError):
+                Dirty("s", ["edge"], self.store)
+        self.assertEqual(code_ran._STACK, before)
+
     def test_new_step_is_all_and_runs(self):
         d = self.dirty()
         self.assertIs(d.keys("edge"), ALL)
