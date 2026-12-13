@@ -466,10 +466,10 @@ def bridge_at(ctx, cell, storey):
 
 
 def cell_free(ctx, at, storey):
-    layout = ctx.layout
     cell = Vector3i(at[0], at[1], storey)
     if cell in ctx.free:
         return ctx.free[cell]
+    layout = ctx.layout
     found = ml.cell_free(layout, WORLD, cell) and cell not in ctx.holes
     if found:
         square = rx.cell_rect(cell)
