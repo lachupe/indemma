@@ -139,6 +139,7 @@
     "bake.room_rules.room_facts.wear",
     "bake.room_rules.room_facts.words",
     "bake.room_rules.room_facts.world",
+    "bake.room_rules.settle_input",
     "bake.room_rules.side_records",
     "bake.room_rules.side_records.boundary",
     "bake.room_rules.side_records.door_models",
@@ -250,8 +251,7 @@
   "facts": {
    "modules": [
     "bake.facts.terrain_facts",
-    "bake.facts.transform_facts",
-    "bake.inputs.bake_facts_step"
+    "bake.facts.transform_facts"
    ],
    "imports": {
     "bake.layout_rooms.kinds": "the layout step's interface: the layout_elevation piece kind, its meta key and the producer schema step 1t reads the elevation records by and refuses an older one"
@@ -279,11 +279,6 @@
      "stop": [
       "world_bake"
      ]
-    },
-    "bake_facts": {
-     "python": [
-      "bake.inputs.bake_facts_step"
-     ]
     }
    },
    "rows": {
@@ -308,14 +303,10 @@
     },
     "terrain_facts": {
      "code": "terrain_facts"
-    },
-    "bake_facts": {
-     "code": "bake_facts"
     }
    },
    "entry": [
     "bake.inputs.area_masks",
-    "bake.inputs.bake_facts_step",
     "bake.facts.terrain_facts",
     "relief_read"
    ]

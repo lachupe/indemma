@@ -15,6 +15,7 @@ sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import status  # noqa: E402
 import status_messages  # noqa: E402
 import status_store  # noqa: E402
+import status_wake  # noqa: E402
 from tests.git_store_support import disable_git_store_maintenance  # noqa: E402
 
 NOW = status_store.moment("2026-12-09T12:00:00Z")
@@ -97,6 +98,9 @@ class Commands(unittest.TestCase):
             subprocess.run(["git", "-C", str(self.store), "config", key, value], check=True)
         for pid, ident, name in (("1", "s-tools", "Tools"), ("2", "s-other", "Sounds")):
             (self.sessions / f"{pid}.json").write_text(json.dumps({"sessionId": ident, "name": name, "pid": 0}))
+        (self.store / "machines").mkdir()
+        (self.store / "machines" / "one.json").write_text(json.dumps({"machine": "one", "sessions": [
+            {"id": "s-tools", "name": "Tools"}, {"id": "s-other", "name": "Sounds"}]}))
 
     def env(self, ident: str) -> dict:
         return {"INDEMMA_STATUS_REPO": str(self.store), "INDEMMA_MACHINE": "one", "INDEMMA_SESSIONS_DIR": str(self.sessions),
@@ -122,12 +126,13 @@ class Commands(unittest.TestCase):
         told = self.run_as("s-other", "notes", "board").stdout
         self.assertIn("Tools: slice 2 handed over; next the page", told)
 
-    def test_the_hook_prints_the_unread_messages_and_nothing_when_there_are_none(self):
-        self.assertEqual(self.run_as("s-other", "beat").stdout, "")
+    def test_the_hook_prints_the_unread_messages_and_only_the_waiter_line_when_there_are_none(self):
+        alone = status_wake.WAITER_LINE + "\n"
+        self.assertEqual(self.run_as("s-other", "beat").stdout, alone)
         self.run_as("s-tools", "say", "--to=all", "main is red")
         self.assertIn("main is red", self.run_as("s-other", "beat").stdout)
         self.run_as("s-other", "ack", "--all")
-        self.assertEqual(self.run_as("s-other", "beat").stdout, "")
+        self.assertEqual(self.run_as("s-other", "beat").stdout, alone)
 
     def test_the_user_can_answer_a_question_and_the_answer_reaches_the_asker(self):
         asked = self.run_as("s-tools", "ask", "--to=user", "--options=Publish|Wait", "--topic=release", "Ship today?")

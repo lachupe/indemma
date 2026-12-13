@@ -263,6 +263,43 @@
    "state": "settled"
   },
   {
+   "id": "ground.palette",
+   "sees": "the ground colour a terrain gives a room, a ground cell or the map where no overlay ground_color stands over it",
+   "stage": "1-2 hand and found layer",
+   "owner": "data/vocab/ground_colours.json",
+   "record": "",
+   "readers": [
+    "bake/shared/vocab.py",
+    "src/shared/core/vocab.gd",
+    "bake/layout_py/ground_edges.py",
+    "bake/ground/ground_edges.gd",
+    "bake/ground/ground_model.gd",
+    "src/shared/rooms/room_floor.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\"FIELD\"\\s*:\\s*\"6a7357\"",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1134 (the palette copied in GroundKinds, RoomFloor and ground_edges.py)"
+    },
+    {
+     "pattern": "\"73796c\"",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1134 (the colour of no terrain copied as a literal default)"
+    }
+   ],
+   "guards": [
+    "tests/test_vocab_parity.py",
+    "tests/vocab_parity_smoke.gd"
+   ],
+   "drawn_check": "tests/room_materials_smoke.gd (a paved street room's ground is the palette's CITY colour, a field room's its FIELD)",
+   "ticket": "FIX.1134",
+   "state": "settled"
+  },
+  {
    "id": "room.sky",
    "sees": "the sky over a room: open, roofed or underground (walls, lid, backdrop, props follow it)",
    "stage": "2 found layer",
@@ -315,7 +352,6 @@
       "bake/land/story.py",
       "bake/surface/surface_io.py",
       "bake/surface/surface_plates.py",
-      "src/shared/rooms/room_floor.gd",
       "bake/rooms/complex_rule.gd",
       "src/shared/map/height/ground_height.gd",
       "src/shared/map/map_layout.gd",
@@ -2561,7 +2597,7 @@
     "tests/way_openings_smoke.gd"
    ],
    "drawn_check": "bake/tools/vertical_ways_census.py (holds_nowhere: the plated ways whose plate holds no opening, read from the records)",
-   "ticket": "FIX.731: the small kind's reach is WayRules.small_plate_reach() (the one owner of way sizes), emitted by step 3l (layout_land) and handed to the planes stage in settle_input way_down_reach (bake/inputs/bake_facts_step.py)",
+   "ticket": "FIX.731: the small kind's reach is WayRules.small_plate_reach() (the one owner of way sizes), emitted by step 3l (layout_land) and handed to the planes stage in settle_input way_down_reach (bake/room_rules/settle_input.py)",
    "state": "settled"
   },
   {
@@ -3144,7 +3180,7 @@
    "readers": [
     "bake/surface/house_pads.py",
     "bake/steps/layout_rooms.gd",
-    "bake/inputs/bake_facts_step.py",
+    "bake/room_rules/settle_input.py",
     "src/runtime/rooms/map_roof.gd",
     "src/runtime/rooms/map_room_view.gd",
     "src/runtime/rooms/room_exits.gd",
@@ -4139,7 +4175,7 @@
    "sees": "whether a room is a deck over water and its deck's height (S8)",
    "stage": "2 found layer",
    "owner": "bake/rooms/map_presentation.gd:deck_over_water",
-   "record": "settle_input `deck_fronts` (bake/inputs/bake_facts_step.py from step 3r room_fact), put on the rooms as `deck_front` (bake/land/fine.py attach_deck_fronts()); data/world/water.json `deck_fronts` for the frames (bake/side_pieces/frame_land.py with_decks())",
+   "record": "the settle input's `deck_fronts` (bake/room_rules/settle_input.py from step 3r room_fact), put on the rooms as `deck_front` (bake/land/fine.py attach_deck_fronts()); data/world/water.json `deck_fronts` for the frames (bake/side_pieces/frame_land.py with_decks())",
    "readers": [
     "bake/water/water_verdict.py",
     "bake/water/water_bake.py",
@@ -4692,7 +4728,7 @@
    "sees": "the model a building drawn where it stands is asked to take (its rooms under one model): the census's or a hand's line, else the one chooser's by words; whether it stands is the house record's (fact house.front: door_models.standing(), a doorway on every exit side)",
    "stage": "3 bake Python",
    "owner": "bake/room_rules/side_records/door_models.py:building_model",
-   "record": "data/world/edges.json.gz#houses `model` (the house record, fact house.front) and rooms.json `house_model`; settle_input `house_floors` (emitted by step 3l layout_rooms.gd from MapLayout.house_floor() and reshaped by bake/inputs/bake_facts_step.py) lists only the rooms the layout stands on the land under a house, no model: bake/land/fine.py attach_house_floors marks them `house_floor`, bake/surface/house_pads.py lays a pad for a house record alone",
+   "record": "data/world/edges.json.gz#houses `model` (the house record, fact house.front) and rooms.json `house_model`; settle_input `house_floors` (emitted by step 3l layout_rooms.gd from MapLayout.house_floor() and reshaped by bake/room_rules/settle_input.py) lists only the rooms the layout stands on the land under a house, no model: bake/land/fine.py attach_house_floors marks them `house_floor`, bake/surface/house_pads.py lays a pad for a house record alone",
    "readers": [
     "src/runtime/rooms/map_roof.gd",
     "bake/edges/edge_table.gd",
@@ -4788,7 +4824,7 @@
     "src/shared/map/map_overlay.gd:house_models",
     "bake/layout/space_entries.gd",
     "bake/steps/layout_rooms.gd",
-    "bake/inputs/bake_facts_step.py",
+    "bake/room_rules/settle_input.py",
     "tools/house_waves.py:names_a_model"
    ],
    "mirrors": [],
@@ -9104,7 +9140,7 @@
    "record": "the layout itself (RoomPlaces.local, RoomRects.sizes and centres; the baked layout's pieces) and MapLayout.storey_rule {storeys, dropped, squeezed, occupied}, handed to the bake's story as the settle input's `storeys` and reported in heights.json (rooms[].storey/reason/origin/was, storeys_dropped, squeezed, occupied)",
    "readers": [
     "bake/steps/layout_rooms.gd",
-    "bake/inputs/bake_facts_step.py",
+    "bake/room_rules/settle_input.py",
     "bake/land/story.py",
     "src/shared/map/height_story.gd"
    ],
@@ -9370,6 +9406,48 @@
    ],
    "drawn_check": "tests/test_status_board.py (the slices and each lost-items rule are computed from the events alone; the board's text names what they found); tests/test_status_messages.py (a message said by one session is in the receiver's inbox and in the hook's output until it is acknowledged)",
    "ticket": "FEAT.583",
+   "state": "settled"
+  },
+  {
+   "id": "status.receivers",
+   "sees": "which names a board message reaches: a session's name, session id, latest hello role, machine, `all` and `user`; and which of them a session, role or machine holds now (sessions seen in the last 36 hours, the machine snapshot's name winning)",
+   "stage": "status board",
+   "owner": "tools/status_messages.py:answers_to",
+   "record": "",
+   "readers": [
+    "tools/status_messages.py:held_names",
+    "tools/status_messages.py:Messages",
+    "tools/status.py:say",
+    "tools/status_wake.py:directed"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_messages.py",
+    "tests/test_status_wake.py"
+   ],
+   "drawn_check": "tests/test_status_wake.py (HeldNames: a renamed or silent session's old name is not a receiver; Say: an unknown receiver is refused with the list)",
+   "ticket": "FEAT.608",
+   "state": "settled"
+  },
+  {
+   "id": "status.waiter",
+   "sees": "whether a session has a live board waiter: its PID and process start time in the state store's .git/waiters/<session>",
+   "stage": "status board",
+   "owner": "tools/status_wake.py:record",
+   "record": "<state store>/.git/waiters/<session>",
+   "readers": [
+    "tools/status_wake.py:waiting",
+    "tools/status_wake.py:wait",
+    "tools/status.py:beat"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_wake.py"
+   ],
+   "drawn_check": "tests/test_status_wake.py (Waiter: the record names a live process only; Beat: the turn-start output and the Stop decision follow it)",
+   "ticket": "FEAT.608",
    "state": "settled"
   },
   {
@@ -10488,7 +10566,7 @@
    "readers": [
     "bake/rooms/room_look.gd",
     "bake/steps/layout_rooms.gd",
-    "bake/inputs/bake_facts_step.py",
+    "bake/room_rules/settle_input.py",
     "bake/ground/ground_choice.gd",
     "bake/edges/edge_ways.gd",
     "src/runtime/rooms/map_room_view.gd"

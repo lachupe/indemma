@@ -1,6 +1,5 @@
 """The small inputs of the land stages as pieces of the store (FEAT.517 slice): the relief reading stamped with the map (step 1r, kind
-`relief`, one piece an area), the readings' facts (step 2's own kind `fact`), the settle input and the story-off census (step 4, kinds
-`settle_input` and `census_storyoff`, one piece a section reshaped from step 3l and 3r pieces). Each kind has one writer;
+`relief`, one piece an area), and the readings' facts (step 2's own kind `fact`). Each kind has one writer;
 steps 5 and 7 read them here, no file passes between the steps.
 
     put_sections(tx, kind, doc, by)   a document's sections put read-on-write, a section gone removed
@@ -16,8 +15,6 @@ import hashlib
 
 RELIEF = "relief"
 FACT = "fact"
-SETTLE = "settle_input"
-CENSUS = "census_storyoff"
 TERRAIN_FACT = "terrain_fact"
 TERRAIN_FACT_AREA = "terrain_fact_area"
 

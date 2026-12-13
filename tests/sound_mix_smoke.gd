@@ -144,6 +144,7 @@ func check_row() -> void:
 		var strip: Rect2 = Rect2(hud.sound_strip.position, hud.sound_strip.size)
 		check(hud.sound_strip.visible and strip.end.x <= hud.menu.position.x and strip.end.y <= hud.map_corner.position.y,
 			"at %s the strip stands in the row over the minimap, left of the menu glyphs: %s" % [screen, strip])
-		check(hud.compass.position.x + hud.compass.size.x <= strip.position.x, "at %s the compass stands left of the strip" % [screen])
+		check(hud.map_corner.encloses(hud.compass.get_rect()) and hud.compass.position.y >= strip.end.y,
+			"at %s the compass sits inside the minimap below the strip" % [screen])
 		hud.queue_free()
 		await settle()

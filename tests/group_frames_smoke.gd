@@ -101,15 +101,15 @@ func run() -> void:
 	check(worded.hp.estimated and worded.hp.word == "Wounded" and worded.hp.figures.is_empty() and worded.portrait.race == "dwarf",
 		"MUME's word alone over a hatched estimate, and the race's head where it is known")
 	check(first.portrait.race.is_empty(), "and the plain head where it is not")
-	var group_end: float = hud.compass.position.x - Hud.REGION_GAP
+	var group_end: float = hud.map_corner.position.x - Hud.REGION_GAP
 	check(near(column.position.y, hud.top_status.get_rect().end.y + Hud.EDGE_PAD, 0.5)
 		and near(column.position.x, maxf(frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP, 0.5)
 		and near(column.column_width, group_end - column.position.x, 0.5)
-		and hud.compass.position.x < hud.map_corner.position.x
+		and hud.map_corner.encloses(hud.compass.get_global_rect())
 		and worded.get_global_rect().end.x <= group_end + 1.0
 		and not first.get_global_rect().intersects(frame.get_rect()) and not first.get_global_rect().intersects(hud.compass.get_global_rect())
 		and near(first.size.x, GroupFrames.CARD_WIDTH, 0.5),
-		"right of the player's frame, under the top status row, a region's gap from it, short of the compass and the minimap: %s, %s"
+		"right of the player's frame, under the top status row, a region's gap from it, short of the minimap: %s, %s"
 		% [column.get_rect(), first.get_global_rect()])
 	check(near(first.position.y, worded.position.y, 0.5) and first.get_rect().end.x + GroupFrames.CARD_GAP <= worded.position.x + 0.5, "side by side")
 	var tips: bool = false

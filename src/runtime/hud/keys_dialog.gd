@@ -36,7 +36,7 @@ const TRIGGER_MODES: Array[String] = ["", "press", "release", "hold"]
 const TRIGGER_LABELS: Array[String] = ["Auto", "On press", "On release", "Hold"]
 const BUILTIN_VARS: PackedStringArray = ["target", "door", "mob", "player", "item", "follower", "me", "0", "1", "2"]
 const SIDE_BY_SIDE: float = 600.0
-const COMMAND_LINES: int = 5
+const COMMAND_LINES: int = 4
 
 var engine: CommandEngine = null
 var bindings: InputBindings = null
@@ -154,7 +154,7 @@ func master_column() -> VBoxContainer:
 	search.add_child(new_button)
 	list.name = "Rules"
 	list.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	list.custom_minimum_size.y = HudStyle.LIST_ROW * WindowPlace.LEAST_ROWS
+	list.custom_minimum_size.y = HudStyle.LIST_ROW * (WindowPlace.LEAST_ROWS - 1)
 	for at: int in range(ON_COLUMN):
 		list.set_column_clip_content(at, true)
 	list.item_selected.connect(func() -> void:
@@ -468,12 +468,11 @@ static func joined(text: String) -> String:
 	for line: String in text.split("\n"):
 		if not line.strip_edges().is_empty():
 			steps.append(line.strip_edges())
-	var out: String = ""
-	for at: int in range(steps.size()):
-		if at > 0:
-			out += " " if steps[at - 1].ends_with("{") or steps[at].begins_with("}") else "; "
-		out += steps[at]
-	return out
+	if steps.is_empty():
+		return ""
+	if steps.size() == 1:
+		return steps[0]
+	return "\n  " + "\n  ".join(steps) + "\n"
 
 func refresh() -> void:
 	var slots_tab: bool = tab == "slots"

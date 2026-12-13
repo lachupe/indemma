@@ -140,7 +140,7 @@ static func dressing_job(room: MapRoomView, catalogue: MapCatalogue, patch: Dict
 	job.overlay = overlay
 	job.patch = patch
 	job.features_on = overlay != null and features_wanted()
-	job.ground_tint = Color(str(patch.get("ground_color", RoomFloor.COLORS.get(room.terrain, RoomFloor.COLOUR_NONE))))
+	job.ground_tint = Color(str(patch.get("ground_color", Vocab.ground_colour(room.terrain))))
 	room.tree_mood = job.site.mood
 	room.tree_species = job.site.species
 	FrameBudget.end(&"dress.gather")

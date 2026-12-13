@@ -140,7 +140,7 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	region = overlay.region_of(catalogue, id)
 	vegetation = clampf(float(patch.get("vegetation", 1.0)), 0.0, 4.0)
 	variant = TerrainPlacing.variant_of(catalogue, id, terrain, patch)
-	_tint = Color(str(patch.get("ground_color", RoomFloor.COLORS.get(terrain, RoomFloor.COLOUR_NONE))))
+	_tint = Color(str(patch.get("ground_color", Vocab.ground_colour(terrain))))
 	var colours: Array = Palette.for_room(patch)
 	lamp_source = RoomLamps.source(patch)
 	kit_tint = colours[0]

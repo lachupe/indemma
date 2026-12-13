@@ -18,9 +18,11 @@ var discovery: DiscoveryController
 var third_keys: ThirdPersonKeys
 var third_mouse_look: bool = true
 var third_mouse_chosen: bool = false
+var mouse_sensitivity: float = 1.0
+var mouse_invert_x: bool = false
+var mouse_invert_y: bool = false
+var wheel_zoom_speed: float = 1.0
 const THIRD_MOUSE_KEY: String = "third_person_mouse"
-## The pointer held for looking (FEAT.307), the body's (BodyContext.look): first person's eyes and third person's camera
-## turn with the mouse while it looks.
 var look := MouseLook.new()
 
 func _init(explorer_ports: Contexts) -> void:
@@ -267,7 +269,14 @@ static func third_walk_most(base: float, walking: StringName = WALK_CAMERA_DEFAU
 	return base * (1.0 + (normal - 1.0) * TypedRead.num_of(WALK_CAMERA.get(walking, 1.0)))
 
 func saved_settings() -> Dictionary:
-	var saved: Dictionary = {"relative_keys": third_keys.on, "walking_camera": String(walk_camera)}
+	var saved: Dictionary = {
+		"relative_keys": third_keys.on,
+		"walking_camera": String(walk_camera),
+		"mouse_sensitivity": mouse_sensitivity,
+		"mouse_invert_x": mouse_invert_x,
+		"mouse_invert_y": mouse_invert_y,
+		"wheel_zoom_speed": wheel_zoom_speed,
+	}
 	if third_mouse_chosen:
 		saved[THIRD_MOUSE_KEY] = third_mouse_look
 	return saved.merged(LabelKinds.saved())
@@ -277,7 +286,41 @@ func load_settings(settings: Dictionary) -> void:
 	walk_camera = walk_camera_in(settings.get("walking_camera", ""))
 	third_mouse_chosen = settings.has(THIRD_MOUSE_KEY)
 	third_mouse_look = TypedRead.flag(settings, THIRD_MOUSE_KEY, true)
+	mouse_sensitivity = clampf(TypedRead.num(settings, "mouse_sensitivity", 1.0), 0.25, 2.5)
+	mouse_invert_x = TypedRead.flag(settings, "mouse_invert_x", false)
+	mouse_invert_y = TypedRead.flag(settings, "mouse_invert_y", false)
+	wheel_zoom_speed = clampf(TypedRead.num(settings, "wheel_zoom_speed", 1.0), 0.5, 2.0)
 	LabelKinds.load_settings(settings)
+	apply_input_settings()
+
+func apply_input_settings() -> void:
+	if ports == null or ports.body == null:
+		return
+	if ports.body.fps != null:
+		ports.body.fps.mouse_sensitivity = mouse_sensitivity
+		ports.body.fps.invert_x = mouse_invert_x
+		ports.body.fps.invert_y = mouse_invert_y
+	if ports.body.rig != null:
+		ports.body.rig.mouse_sensitivity = mouse_sensitivity
+		ports.body.rig.invert_x = mouse_invert_x
+		ports.body.rig.invert_y = mouse_invert_y
+		ports.body.rig.wheel_zoom_speed = wheel_zoom_speed
+
+func set_mouse_sensitivity(value: float) -> void:
+	mouse_sensitivity = clampf(value, 0.25, 2.5)
+	apply_input_settings()
+
+func set_mouse_invert_x(on: bool) -> void:
+	mouse_invert_x = on
+	apply_input_settings()
+
+func set_mouse_invert_y(on: bool) -> void:
+	mouse_invert_y = on
+	apply_input_settings()
+
+func set_wheel_zoom_speed(value: float) -> void:
+	wheel_zoom_speed = clampf(value, 0.5, 2.0)
+	apply_input_settings()
 
 ## The walking camera a settings file keeps ("walking_camera"), normal where it names none of WALK_CAMERA's.
 static func walk_camera_in(saved: Variant) -> StringName:

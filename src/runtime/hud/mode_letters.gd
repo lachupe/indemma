@@ -79,10 +79,7 @@ var answer: Callable
 var model: ActionModel
 ## The actions whose refusal ends R's wait: whichever of them the click sent, MUME's answer is about the mount.
 const RIDE_ACTIONS: PackedStringArray = ["ride", "lead", "dismount"]
-## Letter -> its button.
 var buttons: Dictionary = {}
-## Letter -> the "·" before its cell (none before the first).
-var dots: Dictionary = {}
 ## Key -> {"at": seconds, "serial": the key's serial when sent}.
 var pending: Dictionary = {}
 ## Whether the character has ridden since it came into the game: there is a mount to take again.
@@ -96,14 +93,8 @@ func _init() -> void:
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_theme_constant_override("separation", 0)
 	for letter: String in LETTERS:
-		if not buttons.is_empty():
-			var dot: Label = HudStyle.status_dot()
-			add_child(dot)
-			dots[letter] = dot
 		var button := Button.new()
-		HudStyle.status_cell(button, str(LETTERS[letter][2]))
-		# One letter in a HIT-wide cell (FIX.452): centred, so the dots between the letters stay even.
-		button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+		HudStyle.prompt_letter_cell(button, str(LETTERS[letter][2]))
 		button.name = "Mode" + letter
 		button.pressed.connect(func() -> void: press(letter))
 		add_child(button)
@@ -111,10 +102,9 @@ func _init() -> void:
 	fit()
 	visible = false
 
-## Gives every cell the width of its word, measured with its own font.
 func fit() -> void:
 	for letter: String in LETTERS:
-		HudStyle.status_width(buttons[letter], PackedStringArray([str(LETTERS[letter][2])]))
+		HudStyle.prompt_letter_width(buttons[letter], PackedStringArray([str(LETTERS[letter][2])]))
 
 func repaint() -> void:
 	if not buttons.is_empty():
@@ -262,8 +252,6 @@ func refresh() -> void:
 		button.modulate = waiting_fade(awaiting)
 		# Hidden only while hidden, and last: it has nothing to click, and nothing stands after it to move.
 		button.visible = letter != "H" or state("H") == "on"
-		if dots.has(letter):
-			(dots[letter] as Label).visible = button.visible
 
 ## "on", "partial" (s, c, r), "off" or "" while unknown.
 func state(letter: String) -> String:

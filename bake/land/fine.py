@@ -341,12 +341,12 @@ def _overlap(a, b):
 def natural_places(rooms):
     """{room id: the terrain its floor is laid as} of the natural places: the client's (PlaceFloor, the one owner of the rule:
     INDOORS under rock, a cave's mouth in the open, a built name under a stated open sky, a way over the water), as
-    bake/inputs/bake_facts_step.py hands them and attach_natural() put them on the rooms (`natural`). No copy of the rule here (BAKE.5)."""
+    bake/room_rules/settle_input.py hands them and attach_natural() put them on the rooms (`natural`). No copy of the rule here (BAKE.5)."""
     return {room_id: room["natural"] for room_id, room in rooms.items() if room.get("natural")}
 
 
 def attach_natural(rooms, settle):
-    """Put the client's natural places (bake_facts_step.py's `natural`) on `rooms` as each room's `natural`. Returns how many; 0
+    """Put the client's natural places (settle_input.py's `natural`) on `rooms` as each room's `natural`. Returns how many; 0
     without a settle input (the bake then lays every room as its map terrain)."""
     if not settle:
         return 0
@@ -360,7 +360,7 @@ def attach_natural(rooms, settle):
 
 
 def attach_deck_fronts(rooms, settle):
-    """Put the client's deck rooms (bake_facts_step.py's `deck_fronts`: MapPresentation.waterfront_deck(), the one owner of room.deck, FIX.807)
+    """Put the client's deck rooms (settle_input.py's `deck_fronts`: MapPresentation.waterfront_deck(), the one owner of room.deck, FIX.807)
     on `rooms` as each room's `deck_front` (MapPresentation.deck_over_water(): pier, jetty, dock, landing, vessel or wharf). Returns how
     many; 0 without a settle input. A settle input made before the key stops the bake (ValueError): every deck would vanish silently."""
     if not settle:

@@ -75,16 +75,15 @@ class EdgesWriteNone(unittest.TestCase):
 
 
 class Recipe(unittest.TestCase):
-    def test_the_layout_step_writes_the_front_stairs_and_the_edges_and_bake_facts_name_none(self):
+    def test_the_layout_step_writes_the_front_stairs_and_the_edges_name_none(self):
         work = "/w"
         steps = recipe.inputs(MAP, work)
         titles = [title for _, title, _ in steps]
         layout = steps[[t.startswith("rooms layout") for t in titles].index(True)]
         self.assertIn("--front-stairs=%s" % recipe.step_file(work, "3l", "front_stairs.json"), layout[2])
         self.assertIn("--people=%s" % recipe.step_in(work, "3l", "people.json"), layout[2])
-        for name in ("edges", "bake facts"):
-            words = steps[[t.startswith(name) for t in titles].index(True)][2]
-            self.assertFalse(any(word.startswith(("MUME_WORLD_FINE=", "--front-stairs")) for word in words), words)
+        words = steps[[t.startswith("edges") for t in titles].index(True)][2]
+        self.assertFalse(any(word.startswith(("MUME_WORLD_FINE=", "--front-stairs")) for word in words), words)
 
     def test_the_layout_step_takes_the_recipes_words(self):
         argv = [a for _, t, a in recipe.inputs(MAP, "/w") if t.startswith("rooms layout")][0]
@@ -101,9 +100,9 @@ class Recipe(unittest.TestCase):
 
     def test_the_steps_declare_their_folders(self):
         self.assertEqual(recipe.RELEASE_STEPS["3l"].reads[0], ("2p", "people.json"))
-        self.assertIn(("store", "layout_room"), recipe.RELEASE_STEPS["4"].reads)
-        self.assertIn(("store", "room_fact"), recipe.RELEASE_STEPS["4"].reads)
-        self.assertNotIn(recipe.GODOT_RUN, recipe.RELEASE_STEPS["4"].files)
+        for tag in ("5", "7"):
+            self.assertIn(("store", "layout_room"), recipe.RELEASE_STEPS[tag].reads, tag)
+            self.assertIn(("store", "room_fact"), recipe.RELEASE_STEPS[tag].reads, tag)
         self.assertIn("rooms.var", recipe.RELEASE_STEPS["3r"].writes)
         self.assertIn("front_stairs.var", recipe.RELEASE_STEPS["3l"].writes)
 

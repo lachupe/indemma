@@ -44,22 +44,18 @@ var item_database: ItemDatabase = null
 
 const TITLE_WORDS: String = "Equipment & inventory"
 const COINS: Array[String] = ["gold", "silver", "copper"]
-## The page's own heading, shown in give mode only ("Give to Linn"): otherwise the sheet's tab names the page (FEAT.234).
-var title := HudStyle.label(TITLE_WORDS, HudStyle.TITLE_SIZE, &"title")
-## Who the window gives to while in give mode: {id (the Room.Chars id), name, word (what the command names them by)};
-## empty outside it.
+var title := HudStyle.label(TITLE_WORDS, HudStyle.WINDOW_SIZE, &"title")
 var give_to: Dictionary = {}
-## Give mode's strip under the head: what to click, the coins the player has, and the amount asked for one kind.
 var give_bar := HBoxContainer.new()
 var give_coin_buttons := HBoxContainer.new()
 var give_amount := LineEdit.new()
 var give_ask := HBoxContainer.new()
-## Give mode's Give (coins), and the receipt beside it (FEAT.433): a gift pending, given, given in part or refused.
 var give_coins_button := Button.new()
 var give_receipt := ActionReceipt.new()
 var _give_coin: String = ""
-## The page's head actions, which the sheet takes into its head (SheetHost.add_page(); FEAT.234).
+var head: HBoxContainer
 var head_actions := HBoxContainer.new()
+var close_button := Button.new()
 var doll: EquipmentDoll
 var equipment_note := HudStyle.label("", HudStyle.TINY_SIZE, &"text_dim")
 ## The doll's cells (EquipmentDoll.cells).
@@ -177,14 +173,15 @@ func _init(sorter: ItemClassifier = null, kept: Model = null) -> void:
 	doll = EquipmentDoll.new(classifier)
 	doll.attach(self)
 	equipment_cells = doll.cells
-	# A page of the sheet (SheetHost): its ground, tabs and "×" frame this (FEAT.234, decided by Fable 2026-11-12).
-	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
+	WindowPlace.set_fill(self)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 6)
+	column.add_theme_constant_override("separation", HudStyle.GAP)
 	add_child(column)
-	title.visible = false
-	column.add_child(title)
-	column.add_child(head_actions)
+	head_actions.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	close_button.name = "CloseButton"
+	head = HudStyle.window_head(title, func() -> void: closed.emit(), [head_actions] as Array[Control], close_button)
+	column.add_child(head)
 	room_button.text = "Room ▸"
 	room_button.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	room_button.toggle_mode = true
@@ -366,7 +363,6 @@ func leave_give() -> void:
 	give_to = {}
 	_give_coin = ""
 	title.text = TITLE_WORDS
-	title.visible = false
 	give_bar.visible = false
 	give_ask.visible = false
 	give_receipt.clear()
@@ -442,7 +438,7 @@ func fit_doll() -> void:
 	var extra: float = columns - doll_least - _info_side.get_combined_minimum_size().x
 	if extra <= 1.0:
 		return
-	var share: float = clampf((wanted - doll_least) / extra, 0.05, 0.97)
+	var share: float = clampf(wanted / columns, 0.05, 0.97)
 	var ratio: float = share / (1.0 - share)
 	if absf(ratio - _doll_side.size_flags_stretch_ratio) > 0.01:
 		_doll_side.size_flags_stretch_ratio = ratio
@@ -511,7 +507,7 @@ func build_info_side() -> Control:
 		_prefs.save("user://inventory_ui.cfg"))
 	toolbar.add_child(view_button)
 	stack_button.text = "Stacked"
-	stack_button.tooltip_text = "Group matching items; dragging moves the whole stack, Shift+drag asks how many"
+	stack_button.tooltip_text = "Group matching items (Shift+drag asks how many)"
 	stack_button.pressed.connect(func() -> void:
 		storage.stack_mode = not storage.stack_mode
 		ground_browser.stack_mode = storage.stack_mode
@@ -560,6 +556,7 @@ func build_info_side() -> Control:
 	ground_restore.pressed.connect(restore_ground)
 	tools.add_child(ground_restore)
 	actions_button.text = "Actions…"
+	actions_button.tooltip_text = "Actions for the selected item"
 	actions_button.disabled = true
 	actions_button.pressed.connect(show_actions_menu)
 	tools.add_child(actions_button)
@@ -589,6 +586,7 @@ func build_info_side() -> Control:
 	var ground_header := HBoxContainer.new()
 	ground_panel.add_child(ground_header)
 	ground_toggle.name = "GroundDrawer"
+	ground_toggle.text = "Ground"
 	ground_toggle.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	ground_toggle.toggle_mode = true
 	ground_toggle.button_pressed = true

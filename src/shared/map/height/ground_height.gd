@@ -825,7 +825,7 @@ func land_cell(id: String) -> bool:
 	return is_equal_approx(MapLayout.room_scale(map, id), 1.0 if relief >= 1.0 - ReliefMaths.NONE_EPSILON else relief)
 
 func ground_colour(id: String) -> Color:
-	return _record(id).get("gc", Color(GroundKinds.COLOUR_NONE))
+	return _record(id).get("gc", Color(Vocab.ground_colour_none()))
 
 func ground_type(id: String) -> int:
 	return int(_record(id).get("gt", 0))

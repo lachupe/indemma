@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)
 from bake.land import water_falls
 from bake.land import story
+from bake.room_rules import settle_input
 from bake.land import solve_regions
 from bake.land import arda_cache
 from bake.land import fit_stage, land_stage, read_stage, solve_stage, window_regions as window_regions_module
@@ -106,7 +107,8 @@ class Fixture:
                       mock.patch.object(solve_stage, "window_regions", cls.window_regions), mock.patch.object(world_bake, "main", cls.main),
                       mock.patch.object(world_bake, "log", lambda *a: None), mock.patch.object(arda_cache, "log", lambda *a: None),
                       *(mock.patch.object(stage, "log", lambda *a: None) for stage in (read_stage, fit_stage, solve_stage, land_stage)),
-                      mock.patch.object(hand_layer_files, "OVERLAYS", cls.overlays)):
+                      mock.patch.object(hand_layer_files, "OVERLAYS", cls.overlays),
+                      mock.patch.object(settle_input, "document", lambda *a, **k: {"natural": {}, "house_floors": [], "deck_fronts": {}})):
             patch.start()
             cls.addClassCleanup(patch.stop)
 
@@ -149,12 +151,10 @@ class Fixture:
         found = os.path.join(work, "found.json")
         from bake.edges import edge_pieces
         from bake.people import people_pieces, transform_people
-        from bake.shared import step_pieces
         from bake.shared.store import Store, store_path
         store = Store(store_path())
         try:
             with store.tx() as tx:
-                step_pieces.put_sections(tx, step_pieces.SETTLE, {"natural": {}, "house_floors": [], "deck_fronts": {}}, "bake_facts")
                 for key, val in (("order", []), ("kit_table", {}), ("models_inside", {}), ("houses", []), ("unplaced", []),
                                  ("meta", {"schema": 1, "rooms": 0, "sides_schema": 1})):
                     tx.put(edge_pieces.TABLE, key, val, "edges")
@@ -162,7 +162,7 @@ class Fixture:
         finally:
             store.close()
         write_json(found, cls.found)
-        argv = ["--map", cls.map, "--arda", cls.arda, "--found", found, "--no-census", "--story-passes", str(len(PASSES)),
+        argv = ["--map", cls.map, "--arda", cls.arda, "--found", found, "--story-passes", str(len(PASSES)),
                 "--tile-pieces", "land",
                 "--readings", "off", "--story-cache", story_cache, "--out", os.path.join(work, "land")]
         arda_cache._MEMORY.clear()

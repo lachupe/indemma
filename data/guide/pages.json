@@ -111,7 +111,7 @@
       "picture": "res://assets/guide/three_ways_to_see.webp",
       "settings": [
         {
-          "choices": "Settings/Interface & HUD/New characters start in"
+          "choices": "Settings/Camera & View/New characters start in"
         },
         {
           "tick": "view.third_mouse_look"

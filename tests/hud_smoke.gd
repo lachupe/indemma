@@ -184,7 +184,7 @@ func layout_checks(hud: Hud, screen: Vector2) -> void:
 		"drawn under the transcript, whose layer is drawn over the frame's")
 	var group: GroupFrames = hud.group
 	check(group.position == Vector2(maxf(frame.get_rect().end.x, hud.room_panel_rect().end.x) + Hud.REGION_GAP, hud.top_status.get_rect().end.y + Hud.EDGE_PAD)
-		and near(group.column_width, maxf(hud.map_corner.position.x - 56.0 - Hud.REGION_GAP - group.position.x, 0.0), 0.5),
+		and near(group.column_width, maxf(hud.map_corner.position.x - Hud.REGION_GAP - group.position.x, 0.0), 0.5),
 		"the group's place runs across the top from the frame's right to the minimap's left: %s, %f wide" % [group.position, group.column_width])
 	check(hud.bars.position.x >= console.get_rect().end.x and near(hud.bars.get_rect().end.y, screen.y - Hud.BOTTOM_INSET, 0.5)
 		and not hud.bars.get_rect().intersects(console.get_rect()) and hud.stats.visible and hud.skill_buttons.visible and not hud.target.visible,

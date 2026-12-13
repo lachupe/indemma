@@ -1,20 +1,6 @@
 class_name Vocab
 extends RefCounted
 
-# The vocabularies the client and the Python tools share, read from data/vocab/*.json (ARCH.6): the terrain kinds (named sets of
-# MMapper terrain names) and the step words (what the words of a room say about how high a way up or down is). bake/shared/vocab.py reads
-# the same files; tests/test_vocab_parity.py and tests/vocab_parity_smoke.gd compare the readers with the files. A file that cannot
-# be read is an error, not an empty set: a set emptied by a missing file would change what the world draws. The files are read once
-# per process (JsonFile.fixed(); no static variable here), so a hot path may ask on every call; the arrays returned are the
-# caller's own.
-#
-#   Vocab.terrain("enclosed")       Array[String], in the file's order
-#   Vocab.step_rows("elevation")    [[word, step, pattern]] strongest first (MapElevation's STEP_WORDS table)
-#   Vocab.step_default("elevation")
-#   Vocab.directions(4)             Array[String]: the first 4 of directions.json's order (the compass); no count: all six
-#   Vocab.letters()                 Dictionary[String, String]: {name: letter}, in that order
-#   Vocab.opposite()                Dictionary[String, String]: {name: opposite name}
-
 const DIR: String = "res://data/vocab/"
 
 static func table(name: String) -> Dictionary:
@@ -33,6 +19,15 @@ static func terrain(kind: String) -> Array[String]:
 	for name: Variant in names:
 		out.append(str(name))
 	return out
+
+static func ground_colours() -> Dictionary:
+	return TypedRead.dict(table("ground_colours"), "colours")
+
+static func ground_colour(terrain: String) -> String:
+	return str(ground_colours().get(terrain, ground_colour_none()))
+
+static func ground_colour_none() -> String:
+	return str(table("ground_colours").get("none", ""))
 
 static func step_rows(which: String) -> Array:
 	var out: Array = []

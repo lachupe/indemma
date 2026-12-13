@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-12
+checked: 2026-12-13
 ---
 # The status board
 
@@ -105,8 +105,8 @@ a click on the record's own priority takes a pending request back. Pick order fo
 and each session's backlog sort by it.
 
 Quick message: each session card has a one-line box; Enter or Send posts a plain message (not a question) to that
-session through the same path as the form below, and "sent" shows beside it. No answer is needed; the session reads it
-at its next turn, when its hooks run `tools/status.py beat`, which prints its unread messages.
+session through the same path as the form below, and "sent" shows beside it. No answer is needed; the session's waiter
+wakes it within about a minute (see "Waking a session").
 
 Sending: the form takes To (a session's name, a role, a machine or `all`; the list suggests the known ones), an optional
 topic and about, and the text. Every entry on the served page carries its own reply field; a question waiting on you also has one button per option and **You decide**, each sending the answer at once (the Answer button still opens the long form). Reply on an entry answers in its thread (the receiver is its author); Answer on a
@@ -124,7 +124,7 @@ message another session sent it, and each tool call as one folded line (name and
 result, cut at 800 characters). Thinking, signatures, hooks, system reminders and subagent work are not shown. The view
 polls every 4 seconds (10 for a transcript read over ssh) and follows new lines while you are at the bottom; scrolled
 up, it stays where you are. The box at the bottom sends the session a board message (the same `/say` post as the form);
-the session reads it at its next turn, since nothing from outside starts one. **Open in Claude** links to
+the session's waiter wakes it (see "Waking a session"). **Open in Claude** links to
 `https://claude.ai/code/<session_...>`, the Remote Control id the session's record holds (`bridgeSessionId`, carried in
 the machine snapshot as `bridge`); there you can type a prompt that starts a turn.
 
@@ -180,7 +180,7 @@ answer in event order closes it and both responses are shown.
 
 Answer a message with `reply ID TEXT` (a question with `answer ID TEXT`), never with a new `say` that names the ID in its text: only a reply joins the thread on the page's Communication tab, and a `say` starts a thread of its own. Use the printed ID to reply to a message, note, question or response. When replying to someone else, the reply goes
 to that entry's author. A follow-up to your own entry goes to its original audience, which is `all` for status notes.
-`inbox` and the session hooks show addressed
+`inbox` shows addressed
 open questions until answered and unread messages or replies for seven days. A directed message is read after its
 first acknowledgement. Broadcasts are acknowledged per session. `ack` records reading and leaves a question open.
 The `lost` command lists directed questions that have awaited an answer for half an hour and directed messages,
@@ -192,6 +192,39 @@ entries by topic or sender, including the responses to every matching entry. Use
 
 The channel between the machines (`tools/channel.sh`) and SendMessage stay in use until these have run for a day on
 both machines.
+
+## Waking a session
+
+FEAT.608 ([ADR 0353](../adr/0353-a-session-keeps-a-board-waiter-and-cannot-stop-with-a-message-unread.md)). The hooks
+show the board only when a session takes a turn, and a session at its prompt takes none. So each session keeps a waiter:
+
+    tools/status.py wait [--minutes=110]
+
+It ends as soon as a message or question addressed to this session by name, role, machine or session id arrives (a
+broadcast to `all` never ends it), prints it, and the end of the background command starts the session's next turn.
+Messages already unread when it started do not end it. After `--minutes` without one it prints `status: no message;
+run the waiter again`. It checks every 20 seconds and pulls the state store at most once a minute per machine (a stamp
+in the store's `.git`). Its record, `<store>/.git/waiters/<session>` (PID and the process's start time), tells the
+hooks whether the session has a live waiter; a newer waiter for the same session makes the older one end.
+
+- **A Claude session** starts it as a background command (`run_in_background`, timeout 7200000 ms) and starts it again
+  each time it ends.
+- **A session without background commands** (Neon/agy, Codex) runs `tools/status.py wait --minutes=5` between steps and
+  never sleeps longer than 5 minutes in one command, so neither the board nor the user waits longer than that.
+
+The hooks enforce it:
+
+- **Turn start** (`SessionStart`, `UserPromptSubmit`): messages to this session first, in full; broadcasts of the
+  last 6 hours in full; older unread broadcasts as one count line; then, when no waiter runs, the line that says to
+  start one.
+- **Turn end** (`Stop`): Claude Code shows a Stop hook's output to the model only when the hook blocks the stop, so
+  `beat` blocks it, with the reason, when a message to this session is unread or no waiter runs. It never blocks a
+  stop Claude Code is already continuing because of a Stop hook (`stop_hook_active`), so a session gets one reminder,
+  not a loop. Broadcasts never block.
+
+`say` and `ask` refuse a receiver no session holds now and list the ones that exist: each session's current name (the
+machine snapshot's, else its latest event's), its latest `hello` role and its session id, for sessions seen in the last
+36 hours, plus every machine, `all` and `user`. A session renamed since keeps no old name.
 
 ## State notes of a session
 
@@ -233,8 +266,8 @@ it failed. A machine writes only its own files, so a rebase on another machine's
 Every event carries the time, the machine, the session that ran the tool, and the branch and commit of the folder it
 ran in. A tool run in a repository whose origin is not the project's writes nothing.
 
-The snapshot is written by `tools/status.py beat`, which the session hooks call when a session starts, when the user
-sends a prompt and when a turn ends (`tools/status.py setup --hooks` adds them to the settings of the folder the sessions start in); it writes at
+The snapshot is written by `tools/status.py beat`, which the session hooks call when a session starts, when a turn
+starts and when a turn ends (`tools/status.py setup --hooks` adds them to the settings of the folder the sessions start in); it writes at
 most once in two minutes and lists the worktrees at most once in half an hour.
 
 ## A new machine

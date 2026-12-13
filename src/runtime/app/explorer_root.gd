@@ -103,8 +103,7 @@ static func register_settings(explorer: MapExplorer) -> void:
 		func(kept: Dictionary) -> void: explorer.window.set_grid_mode(MapWindow.grid_mode_of(kept.get("room_grid", false))))
 	store.section(&"renderer", Settings.USER, func() -> Dictionary: return {"renderer": explorer.renderer_choice},
 		func(kept: Dictionary) -> void: explorer.renderer_choice = RendererChoice.normal(kept.get("renderer", "auto")))
-	store.section(&"link", Settings.USER, func() -> Dictionary: return {"link": explorer.link_setting},
-		func(kept: Dictionary) -> void: explorer.link_setting = TypedRead.text(kept, "link", ""))
+	store.section(&"link", Settings.USER, explorer.connection_settings, explorer.restore_connection_settings)
 	store.section(&"roster_pins", Settings.USER,
 		func() -> Dictionary: return explorer.account_screen.pin_settings() if explorer.account_screen != null else {},
 		func(kept: Dictionary) -> void:
