@@ -28,7 +28,7 @@ func _init() -> void:
 	visible = false
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", 8)
+	column.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
 	add_child(column)
 	tabs.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	tabs.tab_alignment = TabBar.ALIGNMENT_LEFT

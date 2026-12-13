@@ -756,7 +756,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	top_status_back.size = Vector2(top_status.size.x + 20.0, top_status.size.y + 2.0)
 	var corner_buttons: Vector2 = menu.get_combined_minimum_size()
 	menu.size = Vector2(corner_buttons.x, maxf(GAME_TIME_HEIGHT, corner_buttons.y))
-	game_clock.size = Vector2(game_clock.get_combined_minimum_size().x, GAME_TIME_HEIGHT)
+	game_clock.size = Vector2(game_clock.get_combined_minimum_size().x, menu.size.y)
 	game_clock.position = Vector2(size.x - EDGE_PAD - game_clock.size.x, 2.0)
 	menu.position = Vector2(game_clock.position.x - EDGE_PAD - corner_buttons.x, 2.0)
 	pregame_bar.size = Vector2(pregame_bar.get_combined_minimum_size().x, maxf(GAME_TIME_HEIGHT, pregame_bar.get_combined_minimum_size().y))
@@ -934,7 +934,6 @@ func window_left() -> float:
 			left = maxf(left, panel.get_rect().end.x)
 	if base.visible and frame.is_visible_in_tree():
 		left = maxf(left, frame.get_rect().end.x)
-	left = maxf(left, room_panel_rect().end.x)
 	if console != null and log_layer.visible and console.is_visible_in_tree() and not transcript_mode():
 		left = maxf(left, console.get_rect().end.x)
 	var members: Rect2 = group_rect()

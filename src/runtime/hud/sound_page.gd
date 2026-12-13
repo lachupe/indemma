@@ -1,11 +1,13 @@
 class_name SoundPage
 extends VBoxContainer
 
-const SLIDER_WIDTH: float = 200.0
+const SLIDER_WIDTH: float = 176.0
+const READOUT_WIDTH: float = 40.0
 
 var settings: SoundSettings = null
 var ticks: Dictionary[StringName, CheckBox] = {}
 var sliders: Dictionary[StringName, HSlider] = {}
+var readouts: Dictionary[StringName, Label] = {}
 var choices: Dictionary[StringName, OptionButton] = {}
 
 func _init() -> void:
@@ -13,19 +15,26 @@ func _init() -> void:
 	add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	add_to_group(SettingsWindow.ROWS_PAGE)
 
+func section(words: String) -> void:
+	if get_child_count() > 0:
+		var gap := Control.new()
+		gap.custom_minimum_size.y = float(HudStyle.GAP_GROUP)
+		add_child(gap)
+	HudStyle.group_heading(self, words)
+
 func bind(source: SoundSettings) -> void:
 	settings = source
-	HudStyle.group_heading(self, "Sound")
-	tick(SoundSettings.MUTE, "Mute", "Every sound off; the strip over the minimap has the same switch")
+	section("Sound")
+	tick(SoundSettings.MUTE, "Mute", "Every sound off; the Sound button over the minimap has the same switch")
 	slider(SoundSettings.MASTER, "Volume")
-	HudStyle.group_heading(self, "Music")
+	section("Music")
 	tick(SoundSettings.MUSIC_ON, "Music", "Each area's own music")
 	slider(SoundSettings.MUSIC, "Music volume")
 	slider(SoundSettings.MUSIC_FADE, "Music fade", "Seconds one area's music takes to turn into the next", 1.0)
-	HudStyle.group_heading(self, "Ambience")
+	section("Ambience")
 	tick(SoundSettings.AMBIENCE_ON, "Ambience", "The sound of the land and the room")
 	slider(SoundSettings.AMBIENCE, "Ambience volume")
-	HudStyle.group_heading(self, "Effects")
+	section("Effects")
 	tick(SoundSettings.EFFECTS_ON, "Effects", "Fights, spells and doors")
 	slider(SoundSettings.EFFECTS, "Effects volume", "Fights, spells and doors, from where they happen")
 	tick(SoundSettings.STEPS_ON, "Footsteps", "Steps by the ground, hooves, wading and swimming")
@@ -46,7 +55,13 @@ func tick(key: StringName, words: String, note: String = "") -> void:
 	add_child(SettingsWindow.row(words, box, note))
 	ticks[key] = box
 
+static func slider_text(key: StringName, at: float) -> String:
+	return "%d s" % roundi(at) if key == SoundSettings.MUSIC_FADE else "%d%%" % roundi(at * 100.0)
+
 func slider(key: StringName, words: String, note: String = "", step: float = 0.01) -> void:
+	var holder := HBoxContainer.new()
+	holder.name = String(key) + "Holder"
+	holder.add_theme_constant_override("separation", HudStyle.GAP)
 	var bar := HSlider.new()
 	var span: Vector2 = SoundSettings.range_of(key)
 	bar.name = String(key)
@@ -55,10 +70,20 @@ func slider(key: StringName, words: String, note: String = "", step: float = 0.0
 	bar.step = step
 	bar.custom_minimum_size = Vector2(SLIDER_WIDTH, HudStyle.HIT)
 	HudStyle.keep_keys_away(bar)
-	bar.value_changed.connect(func(at: float) -> void: settings.set_value(key, at, false))
+	var readout: Label = HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
+	readout.name = String(key) + "Value"
+	readout.custom_minimum_size.x = READOUT_WIDTH
+	readout.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	readout.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	bar.value_changed.connect(func(at: float) -> void:
+		readout.text = slider_text(key, at)
+		settings.set_value(key, at, false))
 	bar.drag_ended.connect(func(_moved: bool) -> void: settings.store(key))
-	add_child(SettingsWindow.row(words, bar, note))
+	holder.add_child(bar)
+	holder.add_child(readout)
+	add_child(SettingsWindow.row(words, holder, note))
 	sliders[key] = bar
+	readouts[key] = readout
 
 func choice(key: StringName, words: String, labels: PackedStringArray, note: String = "") -> void:
 	var pick := OptionButton.new()
@@ -77,6 +102,9 @@ func refresh() -> void:
 	for key: StringName in ticks:
 		ticks[key].set_pressed_no_signal(settings.on(key))
 	for key: StringName in sliders:
-		sliders[key].set_value_no_signal(settings.level(key))
+		var at: float = settings.level(key)
+		sliders[key].set_value_no_signal(at)
+		if readouts.has(key):
+			readouts[key].text = slider_text(key, at)
 	for key: StringName in choices:
 		choices[key].select(SoundSettings.choices_of(key).find(settings.choice(key)))

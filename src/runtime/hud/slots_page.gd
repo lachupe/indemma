@@ -32,14 +32,21 @@ var _group := ButtonGroup.new()
 func _init() -> void:
 	name = "SlotsPage"
 	add_theme_constant_override("separation", HudStyle.GAP)
-	HudStyle.group_heading(self, "Action bar slots: click a slot to put a skill, a spell, an alias or a command in it")
+	HudStyle.group_heading(self, "Action bar slots")
+	var slots_note: Label = HudStyle.text("Click a slot to assign a skill, spell, alias or command.", HudStyle.TINY_SIZE, &"text_dim")
+	slots_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	add_child(slots_note)
 	cells.name = "Cells"
 	cells.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	add_child(cells)
+	var detail_card := PanelContainer.new()
+	detail_card.name = "SlotDetailCard"
+	detail_card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 8.0, true))
+	add_child(detail_card)
 	var detail := VBoxContainer.new()
 	detail.name = "SlotDetail"
-	detail.add_theme_constant_override("separation", HudStyle.GAP_ROW)
-	add_child(detail)
+	detail.add_theme_constant_override("separation", HudStyle.GAP)
+	detail_card.add_child(detail)
 	detail_title.name = "SlotTitle"
 	detail.add_child(detail_title)
 	var line := HBoxContainer.new()
@@ -86,7 +93,10 @@ func _init() -> void:
 	for control: Control in [holds, label_field, command_field, ask_field]:
 		control.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	HudStyle.keep_keys_away(holds)
-	HudStyle.group_heading(self, "Quick actions (#quick): text-first, over the cells")
+	var quick_gap := Control.new()
+	quick_gap.custom_minimum_size.y = float(HudStyle.GAP_ROW)
+	add_child(quick_gap)
+	HudStyle.group_heading(self, "Quick actions")
 	quick_list.name = "QuickActions"
 	quick_list.add_theme_constant_override("separation", HudStyle.GAP_LIST_ROW)
 	add_child(quick_list)

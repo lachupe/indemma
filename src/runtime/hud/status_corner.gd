@@ -52,6 +52,14 @@ func hold(system_row: SystemButtons, mode_words: ModeBadges, figure_row: StatsBa
 		if row.get_parent() != null:
 			row.get_parent().remove_child(row)
 		rows.add_child(row)
+	if selection != null and not selection.refreshed.is_connected(place_selection):
+		selection.refreshed.connect(place_selection)
+
+func place_selection() -> void:
+	if selection == null or not selection.visible or not _area.has_area():
+		return
+	var width: float = clampf(_area.size.x, minf(LEAST_WIDTH, _area.size.x), _area.size.x)
+	set_row(selection, _area.end.x, selection.position.y, selection.wanted_width(width), selection.size.y)
 
 func place_rows(area: Rect2) -> void:
 	_area = area
@@ -86,7 +94,8 @@ func place_rows(area: Rect2) -> void:
 		widest = maxf(widest, figures_width)
 	if selection.visible:
 		var selection_height: float = maxf(ROW, selection.get_combined_minimum_size().y)
-		set_row(selection, right, foot - selection_height, width, selection_height)
+		var selection_width: float = selection.wanted_width(width)
+		set_row(selection, right, foot - selection_height, selection_width, selection_height)
 	_rest_top = INF
 	for row: Control in [system, modes, rule, figures, selection]:
 		if row.visible:

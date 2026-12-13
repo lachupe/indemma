@@ -83,6 +83,8 @@ static func window_ground(window: Control, margin: float) -> StyleBoxFlat:
 	return box
 
 static func _draw_window_ornaments(window: Control) -> void:
+	if window.get_theme_stylebox(&"panel") is StyleBoxEmpty:
+		return
 	var kind: int = ornament_kind(window)
 	if kind == UiTheme.ORNAMENT_OFF:
 		return
@@ -135,9 +137,9 @@ static func _draw_window_ornaments(window: Control) -> void:
 
 const WINDOW_SIZE: int = 16
 const WINDOW_MARGIN: float = 12.0
-const COMPACT_WIDTH := Vector2(320.0, 400.0)
-const LIST_WIDTH := Vector2(480.0, 640.0)
-const WORKSPACE_WIDTH := Vector2(720.0, 920.0)
+const COMPACT_WIDTH := Vector2(320.0, 440.0)
+const LIST_WIDTH := Vector2(480.0, 880.0)
+const WORKSPACE_WIDTH := Vector2(720.0, 1160.0)
 const NARROW_WIDTH: float = 680.0
 const HIT: float = 24.0
 const ROW: float = 20.0
@@ -214,7 +216,7 @@ static func draw_rule_beside(part: Control, above: bool) -> void:
 	part.draw.connect(func() -> void:
 		var holder := part.get_parent() as VBoxContainer
 		var gap: float = float(holder.get_theme_constant(&"separation")) if holder != null else float(GAP)
-		var y: float = -roundf(gap * 0.5) - 1.0 if above else part.size.y + roundf(gap * 0.5)
+		var y: float = -roundf(gap * 0.5) - 1.0 if above else part.size.y + roundf(gap * 0.35)
 		var rule_col: Color = ink(part, &"rule")
 		var kind: int = ornament_kind(part)
 		if above or kind == UiTheme.ORNAMENT_OFF or part.size.x < 120.0:
@@ -223,26 +225,26 @@ static func draw_rule_beside(part: Control, above: bool) -> void:
 		var mid: float = roundf(part.size.x * 0.5)
 		var cy: float = y + 0.5
 		if kind == UiTheme.ORNAMENT_SHADOW:
-			var clear: float = 11.0
+			var clear: float = 10.0
 			part.draw_rect(Rect2(0.0, y, maxf(mid - clear, 0.0), 1.0), rule_col)
 			part.draw_rect(Rect2(mid + clear, y, maxf(part.size.x - mid - clear, 0.0), 1.0), rule_col)
 			var core: Color = ink(part, &"ornament_dark").lerp(ink(part, &"danger"), 0.22)
 			part.draw_colored_polygon(PackedVector2Array([
-				Vector2(mid, cy - 2.5),
-				Vector2(mid + 8.0, cy),
-				Vector2(mid, cy + 2.5),
-				Vector2(mid - 8.0, cy),
+				Vector2(mid, cy - 2.0),
+				Vector2(mid + 7.0, cy),
+				Vector2(mid, cy + 2.0),
+				Vector2(mid - 7.0, cy),
 			]), Color(core, 0.80))
 		else:
-			var clear: float = 8.0
+			var clear: float = 7.0
 			part.draw_rect(Rect2(0.0, y, maxf(mid - clear, 0.0), 1.0), rule_col)
 			part.draw_rect(Rect2(mid + clear, y, maxf(part.size.x - mid - clear, 0.0), 1.0), rule_col)
 			var metal: Color = free_peoples_metal(part)
 			part.draw_colored_polygon(PackedVector2Array([
-				Vector2(mid, cy - 3.0),
-				Vector2(mid + 4.0, cy),
-				Vector2(mid, cy + 3.0),
-				Vector2(mid - 4.0, cy),
+				Vector2(mid, cy - 2.0),
+				Vector2(mid + 3.5, cy),
+				Vector2(mid, cy + 2.0),
+				Vector2(mid - 3.5, cy),
 			]), Color(metal, 0.78)))
 
 static func window_button(button: Button, words: String, role: StringName = &"", action: Callable = Callable(),

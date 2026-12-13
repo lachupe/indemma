@@ -601,7 +601,8 @@ func check_narrow_price() -> void:
 	row = shop.stock_item(470)
 	check(not shop.narrowed and row.get_text(4) == "≤" and row.get_text(5) == "4" and shop.stock.get_column_title(7) == "Price"
 		and shop.stock.get_column_title(5) == "", "wide: the ceiling's mark and the coins again, under one head")
-	check(shop.custom_minimum_size.y == roundf(800.0 * 0.8), "one height for the window whatever the tab (SH4): %s" % shop.custom_minimum_size.y)
+	check(shop.custom_minimum_size.y == roundf(800.0 * float(WindowPlace.CLASSES[&"workspace"]["tall"])),
+		"one height for the window whatever the tab (SH4): %s" % shop.custom_minimum_size.y)
 	feature.close_all()
 
 # -- Yours ----------------------------------------------------------------------------------------

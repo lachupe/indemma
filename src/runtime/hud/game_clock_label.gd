@@ -17,6 +17,7 @@ func _init() -> void:
 	name = "GameClock"
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	add_theme_constant_override("outline_size", 4)
 	HudStyle.tint(self, &"text")

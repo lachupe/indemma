@@ -96,15 +96,15 @@ static var player_tree: PackedStringArray = [
 	"Settings › Gameplay & Discovery › Examine automatically › Examine doors automatically",
 	"Settings › Gameplay & Discovery › Examine automatically › Examine mobs automatically",
 	"Settings › Gameplay & Discovery › Examine automatically › Examine items and objects automatically",
-	"Settings › Gameplay & Discovery › Lightning flashes › Flashes",
-	"Settings › Gameplay & Discovery › Lightning flashes › Soft flashes",
-	"Settings › Gameplay & Discovery › Lightning flashes › No flashes",
-	"Settings › Gameplay & Discovery › Ground mist › Ground mist",
-	"Settings › Gameplay & Discovery › Ground mist › Faint ground mist",
-	"Settings › Gameplay & Discovery › Ground mist › No ground mist",
-	"Settings › Gameplay & Discovery › Spell effects › Spell effects",
-	"Settings › Gameplay & Discovery › Spell effects › Reduced spell effects",
-	"Settings › Gameplay & Discovery › Spell effects › No spell effects",
+	"Settings › Gameplay & Discovery › Lightning flashes › Full",
+	"Settings › Gameplay & Discovery › Lightning flashes › Soft",
+	"Settings › Gameplay & Discovery › Lightning flashes › Off",
+	"Settings › Gameplay & Discovery › Ground mist › On",
+	"Settings › Gameplay & Discovery › Ground mist › Faint",
+	"Settings › Gameplay & Discovery › Ground mist › Off",
+	"Settings › Gameplay & Discovery › Spell effects › Full",
+	"Settings › Gameplay & Discovery › Spell effects › Reduced",
+	"Settings › Gameplay & Discovery › Spell effects › Off",
 	"Settings › Gameplay & Discovery › Spiders as ladybirds",
 	"Settings › Gameplay & Discovery › Mobs where they belong",
 	"Settings › Gameplay & Discovery › Offline doors stop steps",
@@ -262,8 +262,12 @@ static var moves: Array = [
 	["Game › Rules › Import", "#import"],
 	["Game › Rules › Export", "#export"],
 	["Game › Rules › Reload", "#reload"],
-	["Game › Lightning flashes › ", "Settings › Gameplay & Discovery › Lightning flashes › "],
-	["Game › Ground mist › ", "Settings › Gameplay & Discovery › Ground mist › "],
+	["Game › Lightning flashes › Flashes", "Settings › Gameplay & Discovery › Lightning flashes › Full"],
+	["Game › Lightning flashes › Soft flashes", "Settings › Gameplay & Discovery › Lightning flashes › Soft"],
+	["Game › Lightning flashes › No flashes", "Settings › Gameplay & Discovery › Lightning flashes › Off"],
+	["Game › Ground mist › Ground mist", "Settings › Gameplay & Discovery › Ground mist › On"],
+	["Game › Ground mist › Faint ground mist", "Settings › Gameplay & Discovery › Ground mist › Faint"],
+	["Game › Ground mist › No ground mist", "Settings › Gameplay & Discovery › Ground mist › Off"],
 	["Game › Key hints › ", "Settings › Interface & HUD › Key hints › "],
 	["Developer › Collect descriptions", "Settings › Gameplay & Discovery › Examine automatically › Careful"],
 	["Game › Capture everything MUME sends", "Settings › Profiles & Data › Capture everything MUME sends"],
@@ -734,9 +738,11 @@ func help_checks(registry: MenuRegistry, _keys: InputBindings) -> void:
 		and page.foot.help.text.contains("right drag orbits") and page.foot.help.text.contains("ghost"),
 		"its Bindings tab shows the list, and at its foot the mouse, Escape and ghost help")
 	check(page.foot.grid.get_child_count() == InputBindings.NATIVE.size() * 2, "and the fixed inputs, each with what it does")
-	for what: String in ["Export", "Reload"]:
+	for what: String in ["Reload", "Reset"]:
 		var button: Button = page.find_child("Rules" + what, true, false) as Button
 		check(button != null and button.is_visible_in_tree(), "the footer's rules files: %s" % what)
+	var ai_setup: Button = page.find_child("AiSetup", true, false) as Button
+	check(ai_setup != null and ai_setup.is_visible_in_tree(), "the footer opens AI Setup & Convert…")
 	var copy_reset: Button = settings.find_child("CopyReset", true, false) as Button
 	check(copy_reset != null and copy_reset.is_visible_in_tree(), "the Settings head opens Copy / Reset Char…")
 	page.tabs.current_tab = KeysDialog.TABS.find("aliases")
