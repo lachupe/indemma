@@ -1027,7 +1027,6 @@ def selftest():
     bad, notes = check_hand({'schema': 1, 'facts': [], 'veto': ['nope'], 'height': {}}, set(by_id), set(k.values()))
     check(not bad and notes, 'an unknown veto is a note')
     check(check_hand({'schema': 2}, set(), set())[0], 'wrong schema is a problem')
-    # elevation records
     records = [{'upper': '2', 'lower': '1', 'group_kind': 'terrain', 'word': 'cliff', 'step': 3.0, 'found': 'cliff',
                 'where': 'the names'}, {'upper': '5', 'lower': '4', 'group_kind': 'shaft', 'word': 'slope', 'step': 4.6,
                                          'found': 'hole', 'where': 'x'}]
@@ -1035,10 +1034,8 @@ def selftest():
     ids = {f['id']: f for f in more['facts']}
     check(ids.get('me:%s>%s' % (k[1], k[2]), {}).get('kind') == 'rise', 'MapElevation terrain pair is a rise')
     check(ids.get('me:%s>%s' % (k[4], k[5]), {}).get('kind') == 'storey', 'MapElevation shaft is a storey')
-    # same inputs, same output
     again, _ = generate(mm, k, masks, [cfg], hand, bake, None, 'a' * 40)
     check(json.dumps(again, sort_keys=True) == json.dumps(data, sort_keys=True), 'deterministic')
-    # an area kept when another is regenerated
     kept, _ = generate(mm, k, masks, [], hand, bake, None, 'a' * 40, previous=data)
     check(len(kept['facts']) == len(data['facts']), 'regenerating no area keeps the facts there are')
     for line in failures:

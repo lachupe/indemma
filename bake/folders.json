@@ -209,6 +209,13 @@
     }
    },
    "rows": {
+    "area_masks": {
+     "code": "area_masks",
+     "data": [
+      "data/world/pandora_areas.json",
+      "data/vocab/directions.json"
+     ]
+    },
     "facts": {
      "code": "facts",
      "data": [

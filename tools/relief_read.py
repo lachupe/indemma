@@ -2967,8 +2967,6 @@ def main(argv=None):
         sys.exit(restamp(args.reading, args.out, recipe, map_seed.file_name(map_path), map_sha, by_key, masks))
     if args.area not in masks:
         sys.exit("no area mask %s (release step 1m)" % args.area)
-    # A draft area's reading and layers are dry runs; an area that is no draft ships them (the layers under
-    # data/overlays, MapOverlay.DEFAULTS).
     draft = bool(masks[args.area].get("draft", True))
     mask = {by_key[k] for k in masks[args.area]["mask"]}
     own = set(mask)

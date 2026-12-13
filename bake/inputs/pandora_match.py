@@ -895,7 +895,7 @@ def main(argv=None):
     if not a.area and not a.all:
         ap.error('name an area with --area=<name>, or --all')
     if not a.out and not a.dry:
-        ap.error('--out=<file> (the bake makes it as step 1m: python3 -m bake.step_folders try 1m)')
+        ap.error('--out=<file> (or --dry)')
     for path in (a.map, a.pandora):
         if not os.path.exists(path):
             print('missing %s (the Pandora file: see the head of this script)' % path, file=sys.stderr)

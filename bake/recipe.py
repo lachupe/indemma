@@ -131,7 +131,7 @@ ROOM_TILES_READS = tuple(("7", name) for name in (
 RELEASE_STEPS = {
     "1": Code(godot=FOUND, files=("tools/found_refresh.sh", GODOT_RUN), always=FOUND_WRITES),
     "1s": Code(python=("readings_sides",), always=FOUND_WRITES),
-    "1m": Code(python=("bake.inputs.area_masks",), entry="bake.inputs.area_masks", sources=True,
+    "1m": Code(rows=("area_masks",), entry="bake.inputs.area_masks",
                reads=(("store", "room.pm"),), writes=(("store", "area_mask"),)),
     "1t": Code(python=("bake.facts.terrain_facts",), godot=("tools/terrain_facts.gd",), files=(GODOT_RUN,), entry="bake.facts.terrain_facts",
                sources=True, data=(FACTS_HAND,),

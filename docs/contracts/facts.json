@@ -769,6 +769,7 @@
     "bake/edges/doorways.py",
     "bake/land/settle.py",
     "bake/shared/keys.py",
+    "bake/inputs/area_masks.py",
     "bake/inputs/pandora_match.py",
     "bake/inputs/room_reading.py"
    ],

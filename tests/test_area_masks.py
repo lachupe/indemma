@@ -101,6 +101,10 @@ class Faults(unittest.TestCase):
                 self.assertIn(why, piece["message"])
                 self.assertTrue(area_masks.failures({"hills": piece}))
 
+    def test_a_check_without_its_room_names_the_one_room_its_exit_leads_to(self):
+        piece = self.piece(area(stop={"max_rooms": 2}, checks=[{"id": "top", "from": "mm:3", "exit": "e"}]))
+        self.assertIn("top: the traversal does not reach mm:4", piece["message"])
+
     def test_a_draft_keeps_its_faults_and_fails_nothing(self):
         piece = self.piece(dict(area(), anchors=[], draft=True))
         self.assertEqual((piece["ok"], piece["draft"]), (False, True))
@@ -111,6 +115,7 @@ class Faults(unittest.TestCase):
         pieces = area_masks.build(mm, keys_of(mm), [area()])
         self.assertEqual(area_masks.unknown_rooms(pieces, keys_of(mm).values()), [])
         self.assertEqual(area_masks.unknown_rooms(pieces, ["mm:0", "mm:1"]), ["hills"])
+        self.assertEqual(area_masks.unknown_rooms(pieces, [k for k in keys_of(mm).values() if k != "mm:0"]), ["hills"])
 
 
 class Pieces(unittest.TestCase):
@@ -159,6 +164,15 @@ class Pieces(unittest.TestCase):
         self.ingest(graph())
         self.run_step([area("hills"), area("road", anchors=[{"from": "mm:1", "exit": "w", "room": "mm:0"}])])
         self.run_step([area("hills")])
+        self.assertEqual(sorted(area_masks.read(self.store.reader())), ["hills"])
+
+    def test_the_bakes_begin_keeps_the_pieces_of_a_recipe_writer(self):
+        from bake import bake_store_driver
+        self.assertTrue(bake_store_driver.recipe_writer(area_masks.NAME))
+        self.ingest(graph())
+        self.run_step([area("hills")])
+        with self.store.tx() as tx:
+            tx.drop_orphan_kinds(bake_store_driver.recipe_writer)
         self.assertEqual(sorted(area_masks.read(self.store.reader())), ["hills"])
 
     def test_a_fault_puts_nothing(self):

@@ -40,7 +40,7 @@ leave behind. The bake that turns some of it into land is in [bake-pipeline.md](
 | `data/world/readings/ceilings.json`, `place-apply/` | Ceiling proposals; place-reading batch tables |
 | `data/overlays/readings_*.json`, `relief_*.json`, `pandora_seed.json`, `places_envelopes.json` | Generated shipped layers |
 | `data/overlays/found.json` | The found layer |
-| `data/world/{pandora_areas,pandora_match,terrain_facts,terrain_facts_hand,relief,relief_hand,relief_reading_sides}.json` | Areas, matches, facts, the relief reading and hand files |
+| `data/world/{pandora_areas,terrain_facts,terrain_facts_hand,relief,relief_hand,relief_reading_sides}.json` | Areas, facts, the relief reading and hand files (the area masks are step 1m's pieces) |
 | `data/world/reading_facts.json` | Readings' facts map-wide, gitignored, made before every bake |
 
 ## Room readings

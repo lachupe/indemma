@@ -9,7 +9,7 @@ Writes one `area_mask` piece per area, keyed by its name: name, kind, step, draf
 the hand list after), border (the rooms next to the mask, by MMapper id), entries, ok and, when not ok, problems and message. An area
 that is not a draft fails the step when its mask is empty, when it names a room the map does not hold, when an anchor's exit does not
 lead to its room or when a check's room is not reached; a draft keeps its problems in its piece and is never applied unless named.
-Steps 1t, 1r, 5 and 7 read the pieces through read()."""
+Steps 1t, 1r, 5 and 7 read the pieces through load() (read() on a transaction)."""
 from __future__ import annotations
 
 import argparse
@@ -21,7 +21,7 @@ import sys
 from bake.shared import exit_rule
 from bake.shared.paths import ROOT
 
-NAME = "areas"
+NAME = "area_masks"
 KIND = "area_mask"
 SIX = frozenset("nesudw")
 AREAS = os.path.join(ROOT, "data", "world", "pandora_areas.json")
@@ -120,12 +120,12 @@ class AreaGraph:
         for row in cfg.get("checks", []):
             label = row.get("id", "check")
             try:
-                self.way(row, label)
+                _, _, b = self.way(row, label)
             except ValueError as error:
                 problems.append(str(error))
                 continue
-            if self.room(row["room"]) not in inside:
-                problems.append("%s: the traversal does not reach %s" % (label, row["room"]))
+            if b not in inside:
+                problems.append("%s: the traversal does not reach %s" % (label, self.keys[b]))
         out["rooms"] = len(order)
         out["mask"] = [self.keys[m] for m in order]
         out["border"] = [self.keys[m] for m in sorted({b for a in order for b in self.adj[a]} - inside)]
@@ -188,9 +188,11 @@ def load(store_file=None):
 
 
 def unknown_rooms(pieces, keys):
-    """The areas whose mask or border names a key the map does not hold: pieces made from another map."""
+    """The areas whose mask, border or ways in name a key the map does not hold: pieces made from another map."""
     held = set(keys)
-    return sorted(name for name, piece in pieces.items() if any(k not in held for k in piece["mask"] + piece["border"]))
+    return sorted(name for name, piece in pieces.items()
+                  if any(k not in held for k in piece.get("mask", ()) + piece.get("border", ())
+                         + [row[end] for row in piece.get("entries", ()) for end in ("from", "room")]))
 
 
 def run(store, areas, say=print):
