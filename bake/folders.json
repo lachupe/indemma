@@ -433,6 +433,7 @@
   },
   "layout_rooms": {
    "modules": [
+    "bake.layout_rooms.seat_vertical",
     "bake.layout_rooms.transform_layout_rooms"
    ],
    "imports": {},
