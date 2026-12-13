@@ -334,6 +334,12 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 				camera_controller.walk_camera = walking
 				ports.ui.remember_settings(),
 			func() -> bool: return camera_controller.walk_camera == walking, 25)
+	for framing: StringName in CameraController.HIGH_FRAMINGS:
+		var chosen_framing: StringName = framing
+		entries.add_radio(StringName("view.high_framing.%s" % chosen_framing), camera_tab + "/High view framing",
+			CameraController.HIGH_FRAMING_NAMES[chosen_framing], func() -> void:
+				camera_controller.set_high_framing(chosen_framing),
+			func() -> bool: return camera_controller.high_framing == chosen_framing, 27)
 	entries.add_check(&"view.orthographic", camera_tab, "Orthographic view", ports.body.rig.toggle_projection,
 		func() -> bool: return ports.body.rig.camera.projection == Camera3D.PROJECTION_ORTHOGONAL, 30)
 	entries.add_separator(camera_tab, 40, "World display")

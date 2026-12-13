@@ -6,6 +6,8 @@ priority: "P2"
 area: "presentation/world"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "feat/visuals-356"
 ---
 
 # FEAT.613 — Visuals 5: Town ground macro-variation, organic road/plaza borders and puddle pooling
@@ -37,8 +39,8 @@ Fact and owner: `world.terrain_shader` (`src/runtime/world/shaders/terrain_body.
 ## Handoff / resume
 
 Updated: 2026-12-13
-Commit: feat/visuals-poc
-Implemented: Ticket filed.
-Validation: none yet
-Next action: Start after FEAT.609-611.
+Commit: feat/visuals-356
+Implemented: Added world-continuous cobblestone mineral macro-variation, patchy mortar moss, damp patches, wall-base grime (`RoomMaterials.dress_floor_walls` passing `wall_grime_sides` to all `CITY` floors), feathered organic road-to-plaza borders, and translucent dark stone-hollow rain puddles with mirror-flat normals and subtle Fresnel sky reflections in `ground_cover.gdshaderinc` and `terrain_body.gdshaderinc`; registered `world.town_ground`.
+Validation: `architecture_smoke.gd` (46 checks), Forward+ Bree captures across dry day, wet day, twilight and wet night (0 shader errors).
+Next action: Land `feat/visuals-356` via Coordinator.
 Blockers / unverified: none
