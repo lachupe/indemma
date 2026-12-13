@@ -31,12 +31,14 @@ class SurfaceWorld:
 
 class Land:
     def __init__(self, folder):
-        self.folder = folder
+        from bake.shared import land_surface_pieces
+        self._surface = folder if isinstance(folder, land_surface_pieces.StoreSurface) else None
+        self.folder = "" if self._surface is not None else folder
         self._held = {}
 
     @classmethod
-    def of_surface(cls, surface):
-        made = cls(surface.bake_dir)
+    def of_surface(cls, surface, source):
+        made = cls(source)
         made._held["world"] = SurfaceWorld(surface)
         cuts = surface.cuts
         made._held["cuts"] = None if cuts is None else np.frombuffer(cuts.data, np.uint8).reshape(cuts.height, cuts.width)
@@ -48,6 +50,10 @@ class Land:
         return self._held[name]
 
     def _json(self, name, fallback=None):
+        if self._surface is not None:
+            if fallback is not None and not self._surface.has_pack(name):
+                return fallback
+            return self._surface.read_var(name)
         from bake.shared import paths
         path = os.path.join(self.folder, name)
         if fallback is not None and not os.path.exists(path):
@@ -56,7 +62,9 @@ class Land:
 
     @property
     def world(self):
-        from bake.shared.world_io import as_folder
+        from bake.shared.world_io import WorldFolder, as_folder
+        if self._surface is not None:
+            return self._once("world", lambda: WorldFolder("", surface=self._surface))
         return self._once("world", lambda: as_folder(self.folder))
 
     @property
@@ -96,6 +104,8 @@ class Land:
 
     @property
     def ledges_shipped(self):
+        if self._surface is not None:
+            return self._surface.has_pack("ledges.json")
         return os.path.exists(os.path.join(self.folder, "ledges.json"))
 
     @property

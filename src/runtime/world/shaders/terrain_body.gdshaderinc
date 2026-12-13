@@ -50,6 +50,7 @@ uniform sampler2D culture_floor_picture : filter_linear_mipmap, repeat_enable, h
 // The sides -- west, north, east, south -- a grand floor's room has a wall along (RoomMaterials.dress_culture_floor(), 1 closed, 0 an exit or
 // none): the grand floor lays a border course of one slab along each (dwarven_grand()). All zero: no border, the field only.
 uniform vec4 floor_walls = vec4(0.0);
+uniform vec4 wall_grime_sides = vec4(0.0);
 const int CULTURE_FLOOR_PICTURE = 1;
 const int CULTURE_FLOOR_DWARVEN = 2;   // the common floor: straight courses of mixed rectangles (dwarven_tiles())
 const int CULTURE_FLOOR_DWARVEN_GRAND = 3;   // the great halls: stack-bond slabs, inlay lines (dwarven_grand())
@@ -382,9 +383,14 @@ vec3 street_stones(vec2 p, vec2 sp, int kind, vec3 wear, vec3 colour, float pixe
 	vec2 stones_slope;
 	vec4 look = road_stones_look(sp, kind, wear, pixel, stones_slope);
 	stones_out = vec3(stones_slope, look.a);
-	// the look is a factor on a linear colour (the land's ways lay it so); the floor's colour is sRGB, so it takes the factor's sRGB
-	// equal (about its 1/2.2 power): laid straight on, the faces came out twice as bright and the joints black (the first trial)
-	return colour * pow(max(look.rgb, vec3(0.0)), vec3(1.0 / 2.2)) * (0.95 + road_fbm(p * 3.0, pixel) * 0.1);
+	float macro = noise(p * 0.13 + vec2(4.7, 11.3));
+	float damp_patch = smoothstep(0.45, 0.82, noise(p * 0.31 + vec2(23.1, 7.9)));
+	vec3 mineral = mix(vec3(0.95, 0.96, 1.02), vec3(1.05, 1.01, 0.94), macro);
+	vec3 stone = colour * mineral * pow(max(look.rgb, vec3(0.0)), vec3(1.0 / 2.2)) * (0.94 + road_fbm(p * 3.0, pixel) * 0.12);
+	float joint_moss = smoothstep(0.58, 0.84, noise(p * 0.24 + vec2(17.3, 9.1))) * (1.0 - smoothstep(0.28, 0.58, look.a));
+	stone = mix(stone, stone * vec3(0.76, 0.88, 0.68), joint_moss * 0.42);
+	stone *= mix(1.0, 0.88, damp_patch * 0.45);
+	return stone;
 }
 // Setts in a town street (a floor of cobbles, a paved road over a paved room), fieldstones on a paved road through the country
 // (a road of the paved style over any other ground): round, irregular, earth and moss between.
@@ -2046,9 +2052,9 @@ void fragment() {
 			nearest += (road_line_ragged(p, partner_style, pixel) - road_line_ragged(p, style, pixel)) * partner_share;
 		}
 	}
-	// A town street ends at a clean edge, a track in country at a ragged one.
-	float street_edge = 1.0 - smoothstep(-0.03, 0.02 + pixel * 1.5, nearest);
-	float track_edge = 1.0 - smoothstep(-0.05, 0.16, nearest);
+	float edge_wobble = (road_fbm(p * 1.6, pixel) - 0.5) * 0.38 + (noise(p * 4.2) - 0.5) * 0.14;
+	float street_edge = 1.0 - smoothstep(-0.18, 0.14 + pixel * 1.5, nearest + edge_wobble);
+	float track_edge = 1.0 - smoothstep(-0.22, 0.24, nearest + edge_wobble * 0.85);
 	float road = style > 2.5 ? street_edge : track_edge;
 	if (partner_share > 0.0) {
 		road = mix(road, partner_style > 2.5 ? street_edge : track_edge, partner_share);
@@ -2091,10 +2097,22 @@ void fragment() {
 			}
 		}
 	}
-	// Water stands in the ruts once the ground is soaked; GroundCover says how wet it is.
 	road_water *= smoothstep(0.3, 0.8, cover.w) * road;
-	surface = mix(surface, vec3(0.15, 0.17, 0.2), road_water * 0.75);
+	surface = mix(surface, surface * 0.42 + vec3(0.03, 0.04, 0.055), road_water * 0.82);
 	vec3 albedo = mix(ground, surface, road);
+	if (terrain_type == 3 && wall_grime_sides != vec4(0.0)) {
+		vec2 wall_extent = 8.0 * room_scale;
+		vec4 from_wall = vec4(real.x + wall_extent.x, real.y + wall_extent.y, wall_extent.x - real.x, wall_extent.y - real.y);
+		float grime_wobble = (noise(p * 0.72 + vec2(3.1, 8.7)) - 0.5) * 0.45;
+		float nearest_wall = 100.0;
+		for (int side = 0; side < 4; side++) {
+			if (body_pick4(wall_grime_sides, side) > 0.5) {
+				nearest_wall = min(nearest_wall, body_pick4(from_wall, side));
+			}
+		}
+		float wall_grime = 1.0 - smoothstep(0.05, 1.35, nearest_wall + grime_wobble);
+		albedo *= mix(vec3(1.0), vec3(0.76, 0.78, 0.73), wall_grime * 0.65);
+	}
 #ifdef CLIFF
 	// The cliff's rock on the upper floor's edge and its scree round its foot (cliff_band, scree_band above).
 	{
@@ -2114,21 +2132,24 @@ void fragment() {
 	specular = mix(specular, 0.18, sea * open_water);
 	roughness = mix(roughness, 0.08, road_water);
 	specular = mix(specular, 0.55, road_water);
-	// a street's worn crowns a little glossy (street_stones()' height): the stones' tops catch the light, their joints stay matt
-	float crowns = smoothstep(0.72, 0.95, mix(street_relief.z, road_relief.z, road)) * (1.0 - open_water);
-	roughness = mix(roughness, 0.62, crowns * 0.7);
-	specular = mix(specular, 0.3, crowns);
+	float stone_height = mix(street_relief.z, road_relief.z, road);
+	float crowns = smoothstep(0.72, 0.95, stone_height) * (1.0 - open_water);
+	roughness = mix(roughness, 0.58, crowns * 0.75);
+	specular = mix(specular, 0.34, crowns);
 	float wet = cover.w * (1.0 - open_water);
 	float frost = cover.y;
-	// Snow lies on ground, and on water only once it is frozen hard.
 	float snow = cover.x * mix(1.0, smoothstep(0.7, 0.95, cover.z), open_water);
-	// Wet, frost and snow, laid as the land lays them on the rooms it holds (ground_cover.gdshaderinc's lay_cover()).
 	float puddle;
 	float lying;
 	albedo = lay_cover(albedo, p, snow, frost, wet, open_water, road, puddle, lying);
 	if (wet > 0.001) {
-		roughness = mix(mix(roughness, 0.45, wet), 0.05, puddle);
-		specular = mix(specular, 0.6, puddle);
+		if (terrain_type == 3 || (road > 0.2 && style > 2.5)) {
+			float hollow = 1.0 - smoothstep(0.32, 0.68, stone_height);
+			float hollow_pool = hollow * smoothstep(0.35, 0.85, wet) * smoothstep(0.32, 0.65, noise(p * 0.42 + vec2(5.3, 13.7))) * 0.38;
+			puddle = clamp(puddle + hollow_pool, 0.0, 1.0);
+		}
+		roughness = mix(mix(roughness, 0.36, wet), 0.04, puddle);
+		specular = mix(mix(specular, 0.46, wet), 0.72, puddle);
 	}
 	if (frost > 0.001) {
 		roughness = mix(roughness, 0.7, frost * 0.5);
@@ -2138,24 +2159,23 @@ void fragment() {
 		specular = mix(specular, 0.3, lying);
 	}
 	NORMAL = land_normal;
-	// The street's stones tilt the normal by their height's slope (street_stones()): the floor's own, a paved road's over it; none
-	// on water, and under snow lying.
-	vec2 stones_slope = mix(street_relief.xy, road_relief.xy, road) * (1.0 - open_water) * (1.0 - road_water) * (1.0 - lying);
+	vec2 stones_slope = mix(street_relief.xy, road_relief.xy, road) * (1.0 - open_water) * (1.0 - road_water) * (1.0 - lying) * (1.0 - puddle * 0.92);
 	if (dot(stones_slope, stones_slope) > 1e-8) {
 		vec3 lifted = normalize((INV_VIEW_MATRIX * vec4(land_normal, 0.0)).xyz + vec3(stones_slope.x, 0.0, stones_slope.y));
 		NORMAL = normalize((VIEW_MATRIX * vec4(lifted, 0.0)).xyz);
 	}
 	if (open_water > 0.001) {
-		// The ripples tilt the water's normal, which is what the sun glints on, and at a glancing angle
-		// the water shows the sky -- the way a river reads as water from its bank.
-		// Water lies level, whatever its floor does to meet the rooms beside it: the gentle slopes that join a
-		// river's rooms at their heights caught the sun and drew the rooms' edges on the water as bands.
 		vec3 lifted = normalize(vec3(-water_slope.x, 1.0, -water_slope.y));
 		vec3 turned = normalize((VIEW_MATRIX * (MODEL_MATRIX * vec4(lifted, 0.0))).xyz);
 		NORMAL = normalize(mix(NORMAL, turned, open_water));
 		float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
 		float fresnel = pow(1.0 - facing, 5.0);
 		albedo = mix(albedo, water_sky * 0.9, clamp(fresnel * mix(0.75, 0.88, calm), 0.0, 0.8) * open_water * (1.0 - foam) * (1.0 - sea));
+	}
+	if (puddle > 0.001 && open_water < 0.99) {
+		float facing = clamp(dot(NORMAL, VIEW), 0.0, 1.0);
+		float fresnel = pow(1.0 - facing, 4.0);
+		albedo = mix(albedo, water_sky * 0.50, clamp(fresnel * 0.38, 0.0, 0.38) * puddle * (1.0 - open_water));
 	}
 	ALBEDO = to_output(albedo);
 	ROUGHNESS = roughness;

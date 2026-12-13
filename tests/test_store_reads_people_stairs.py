@@ -31,7 +31,10 @@ class Stored(unittest.TestCase):
             for key, value in PEOPLE.items():
                 tx.put(people_pieces.KIND, key, value, transform_people.NAME)
             tx.set_step(transform_people.NAME, "code")
-        self.assertEqual(people_pieces.ids_of(self.store.reader()), folk.ids_of(transform_people.document(PEOPLE, [])))
+        doc = transform_people.document(PEOPLE, [])
+        self.assertEqual(people_pieces.ids_of(self.store.reader()), folk.ids_of(doc))
+        built = people_pieces.doc_of(self.store.reader())
+        self.assertEqual((built["people"], built["ids"], built["by"]), (doc["people"], doc["ids"], doc["by"]))
 
     def test_a_store_the_people_step_never_ran_on_is_an_error_not_no_people(self):
         with self.assertRaises(people_pieces.NoPeople):

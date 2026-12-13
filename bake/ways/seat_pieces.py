@@ -111,13 +111,13 @@ def decided(tx, ways, shell_ends, say=print):
     return made
 
 
-def seat(store, map_folder, world, edges, say=print):
+def seat(store, map_folder, world, say=print):
     from bake.layout import baked_layout
     from bake.ways import land_ways
-    made = land_ways.laid_out(store, map_folder, world, edges, say, baked_layout.SEAT, STEP)
+    made = land_ways.laid_out(store, map_folder, world, say=say, stage=baked_layout.SEAT, mode=STEP)
     doc = way_records.taken(store, "shell")
     with store.tx() as tx:
-        ways = land_ways.ways_of(tx, made, world, baked_layout.SEAT)
+        ways = land_ways.ways_of(tx, made, baked_layout.SEAT)
         return len(decided(tx, ways, doc["ends"], say).ground)
 
 
@@ -126,7 +126,7 @@ def main(argv=None):
                                      description="The ground ends seated on the final land (its layout laid out in Python "
                                      "and put as the seat stage's layout pieces, the ends decided in Python) and every end's heights over the "
                                      "records through the cave shell, put as pieces (way_ground_seat, way_height).")
-    for name in ("map", "world", "edges"):
+    for name in ("map", "world"):
         parser.add_argument("--" + name, required=True)
     parser.add_argument("--store", default=None)
     from bake.layout_rooms import transform_layout_rooms
@@ -137,8 +137,8 @@ def main(argv=None):
     from bake.shared.store import Store, store_path
     store = Store(a.store or store_path())
     try:
-        seat(store, a.map, a.world, a.edges)
-    except (ValueError, way_records.NoWayBake, world_surface.NoLand, pieces.NoProps) as error:
+        seat(store, a.map, a.world)
+    except (ValueError, way_records.NoWayBake, world_surface.NoLand, pieces.NoProps, LookupError) as error:
         print(error, file=sys.stderr)
         return 1
     finally:

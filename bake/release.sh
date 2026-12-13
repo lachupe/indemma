@@ -196,19 +196,19 @@ while IFS=$'\t' read -r tag title line; do
 done < <(python3 -m bake.recipe inputs "--map=$map" "--work=$work")
 bake_command 5 release-land "--out=$(out_of 5)"
 step 5 "land bake (stage 1, no ledges)" "${command[@]}"
-step 6e "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.edge_land.transform_edge_land "--map=$map" "--land=$(in_of 6e)" --stage=land "--out=$(out_of 6e edges_land.json.gz)"
+step 6e "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.edge_land.transform_edge_land "--map=$map" --stage=land
 step 6c "the cave shell's rooms and frames, as pieces" python3 -m bake.cave_shell.shell_members "--map=$map"
 step 6w "the land's layout, then every way end and ledge course decided on it, as pieces" python3 -m bake.ways.land_ways \
-  "--map=$map" "--land=$(in_of 6w)" "--edges=$(in_of 6w edges_land.json.gz)"
+  "--map=$map"
 bake_command 7 release-world "--out=$(out_of 7)"
 step 7 "world bake (stage 2, the ledges notched)" "${command[@]}"
 step 7p "the paint on the final plates and the walks' ends on the final land" python3 -m bake.paint.paint_stage "--in=$(in_of 7p)" "--out=$(out_of 7p)"
 step 7v "the ways through a gem's ring gate, as pieces" python3 -m bake.ways.gate_pieces "--world=$(in_of 7v)"
 step 7c "the cover map, the ground field and the world's final world.json" python3 -m bake.surface.cover_stage "--in=$(in_of 7c)" "--out=$(out_of 7c)" "--map=$map"
 step 7s "the side pieces, the frames' land, the way walls and the hand receipts" python3 -m bake.side_pieces.side_pieces "--map=$map" "--in=$(in_of 7s)" "--out=$(out_of 7s)"
-step 7k "the cave shell and the play zones" env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 -m bake.cave_shell.step "--out=$(out_of 7k)" "--edges=$(in_of 7k edges.json.gz)" "--map=$map" --zones
+step 7k "the cave shell and the play zones" env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 -m bake.cave_shell.step "--out=$(out_of 7k)" "--edges-piece=world" "--map=$map" --zones
 step 8s "the ground ways seated on the final land (its layout, the ends decided on it) and every way's heights, as pieces" python3 -m bake.ways.seat_pieces \
-  "--map=$map" "--world=$(in_of 8s)" "--edges=$(in_of 8s edges_land.json.gz)"
+  "--map=$map" "--world=$(in_of 8s)"
 step 8w "the game's way records from the pieces" python3 -m bake.ways.way_export export "--out=$(out_of 8w)"
 step 8 "found land (the placement answers searched on the land, the game's layout into the store)" python3 -m bake.layout.transform_layout step "--map=$map" "--in=$(in_of 8)" "--out=$(out_of 8)"
 step 8o "who draws the ground at every point" python3 -m bake.ground_owners.ground_owners "--in=$(in_of 8o)" "--out=$(out_of 8o)"

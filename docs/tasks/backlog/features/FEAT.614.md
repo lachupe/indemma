@@ -1,11 +1,15 @@
 ---
 id: "FEAT.614"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "presentation/camera"
 renamed_from: []
 owner: "unassigned"
+landed: "5909c3f711c1 2026-12-13"
+stage: "shots"
+branch: "feat/visuals-356"
+stage_note: "landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.614 — Visuals 6: Oblique 3/4 town camera framing and diagonal default yaw
@@ -36,8 +40,8 @@ Fact and owner: `world.camera` (`src/runtime/world/camera_rig.gd`).
 ## Handoff / resume
 
 Updated: 2026-12-13
-Commit: feat/visuals-poc
-Implemented: Ticket filed.
-Validation: none yet
-Next action: Evaluate default pitch/yaw and wall-fade behavior in Bree once FEAT.609-610 land.
+Commit: feat/visuals-356
+Implemented: Added selectable High View framing presets (`Classic north` and `Oblique 3/4` at 0.60 rad pitch, 0.49 rad diagonal yaw, 22.0 zoom) in `CameraController` + `OrbitRig.align_yaw()`, persisted in user settings (`high_framing`), exposed via `#view oblique` and `Settings > Camera > High view framing`, verified smooth `SightClear` sight-line clearing at oblique pitch; registered `camera.high_framing`.
+Validation: `landscape_view_rules_smoke.gd` (450 checks), `architecture_smoke.gd` (46 checks), Forward+ Oblique 3/4 Bree captures (0 shader errors).
+Next action: Land `feat/visuals-356` via Coordinator.
 Blockers / unverified: none

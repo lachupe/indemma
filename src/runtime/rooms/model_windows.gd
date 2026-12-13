@@ -1,0 +1,98 @@
+class_name ModelWindows
+extends RefCounted
+
+const WINDOW_SHADER: Shader = preload("res://src/runtime/world/shaders/window_glow.gdshader")
+const REACH: float = 115.0
+
+const SPECS: Dictionary[String, Array] = {
+	"prancing_pony_inn.glb": [
+		[-13.60, 2.90, 3.68, 1.25, 1.22, 0.0],
+		[-10.28, 2.90, 3.68, 1.25, 1.22, 0.0],
+		[-6.85, 2.90, 3.68, 1.25, 1.22, 0.0],
+		[-3.50, 2.90, 3.68, 1.25, 1.22, 0.0],
+		[6.38, 2.90, 3.68, 1.25, 1.22, 0.0],
+		[10.00, 2.90, 3.68, 1.25, 1.22, 0.0],
+		[13.38, 2.90, 3.68, 1.25, 1.22, 0.0],
+		[-13.60, 6.32, 3.68, 1.25, 1.26, 0.0],
+		[-10.28, 6.32, 3.68, 1.25, 1.26, 0.0],
+		[-6.92, 6.32, 3.68, 1.25, 1.26, 0.0],
+		[-3.52, 6.32, 3.68, 1.25, 1.26, 0.0],
+		[6.32, 6.32, 3.68, 1.25, 1.26, 0.0],
+		[9.95, 6.32, 3.68, 1.25, 1.26, 0.0],
+		[13.35, 6.32, 3.68, 1.25, 1.26, 0.0],
+		[-8.49, 9.22, 2.74, 1.06, 1.06, 0.0],
+		[0.54, 9.18, 2.74, 1.06, 1.06, 0.0],
+		[9.65, 9.18, 2.74, 1.06, 1.06, 0.0],
+		[15.66, 2.89, -2.70, 1.25, 1.22, PI * 0.5],
+		[15.66, 6.35, -2.74, 1.25, 1.26, PI * 0.5],
+		[-15.66, 2.82, -2.74, 1.25, 1.22, -PI * 0.5],
+		[-15.66, 6.22, -2.85, 1.25, 1.26, -PI * 0.5],
+	],
+	"timbered_house.glb": [
+		[-2.02, 3.10, 2.18, 1.10, 1.15, 0.0],
+		[1.96, 3.04, 2.18, 1.10, 1.15, 0.0],
+		[-2.45, 6.26, 2.18, 1.10, 1.15, 0.0],
+		[2.12, 6.42, 2.18, 1.10, 1.15, 0.0],
+	],
+	"village_house_timber_mannish.glb": [
+		[-2.30, 1.62, 2.38, 0.88, 0.92, 0.0],
+		[1.60, 1.62, 2.38, 0.88, 0.92, 0.0],
+		[-0.36, 3.94, 2.52, 0.86, 0.90, 0.0],
+	],
+	"hobbit_stone_cottage.glb": [
+		[-3.45, 2.68, 3.74, 0.85, 0.85, 0.0],
+		[-1.25, 2.48, 3.68, 0.85, 0.85, 0.0],
+		[2.42, 2.18, 3.68, 0.85, 0.85, 0.0],
+		[3.47, 2.78, 3.78, 0.85, 0.85, 0.0],
+	],
+	"hobbit_thatched_cottage.glb": [
+		[-2.05, 1.75, 2.98, 0.82, 0.82, 0.0],
+		[-0.84, 2.04, 3.24, 0.86, 0.86, 0.0],
+		[1.25, 1.94, 3.04, 0.86, 0.86, 0.0],
+	],
+}
+
+static func specs_for(path: String) -> Array:
+	var file: String = path.get_file().to_lower()
+	return SPECS.get(file, [])
+
+static func attach(icon: Node3D, path: String, seat: Transform3D, record: Dictionary) -> void:
+	if icon == null or path.is_empty():
+		return
+	var panes: Array = specs_for(path)
+	if panes.is_empty():
+		return
+	var title: String = str(record.get("name", "")).to_lower()
+	var lively: bool = false
+	for word: String in RoomWindows.LIVELY_WORDS:
+		if title.contains(word) or path.to_lower().contains(word):
+			lively = true
+			break
+	var chance: float = 0.86 if lively else 0.72
+	var to_local: Transform3D = seat * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
+	var batch := MultiMesh.new()
+	batch.transform_format = MultiMesh.TRANSFORM_3D
+	batch.use_custom_data = true
+	batch.mesh = ShapeLibrary.make_quad(Vector2.ONE)
+	batch.instance_count = panes.size()
+	var seed_key: String = str(record.get("id", path.get_file()))
+	for i: int in range(panes.size()):
+		var entry: Array = TypedRead.arr_of(panes[i])
+		var raw_pos := Vector3(TypedRead.num_of(entry[0]), TypedRead.num_of(entry[1]), TypedRead.num_of(entry[2]))
+		var sx: float = TypedRead.num_of(entry[3])
+		var sy: float = TypedRead.num_of(entry[4])
+		var raw_yaw: float = TypedRead.num_of(entry[5])
+		var raw_xform := Transform3D(Basis(Vector3.UP, raw_yaw) * Basis.from_scale(Vector3(sx, sy, 1.0)), raw_pos)
+		batch.set_instance_transform(i, to_local * raw_xform)
+		var rng := RandomNumberGenerator.new()
+		rng.seed = ("%s|mwin|%d" % [seed_key, i]).hash()
+		var lit: float = 1.0 if rng.randf() <= chance else 0.0
+		var warm: float = rng.randf()
+		batch.set_instance_custom_data(i, Color(lit, warm, 0.0, 0.0))
+	var view := MultiMeshInstance3D.new()
+	view.name = "ModelWindowPanes"
+	view.multimesh = batch
+	view.material_override = MaterialLibrary.shaded(WINDOW_SHADER)
+	DrawReach.none(view)
+	DrawReach.camera_end(view, REACH)
+	icon.add_child(view)

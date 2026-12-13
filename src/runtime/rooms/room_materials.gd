@@ -40,6 +40,7 @@ static func dress(view: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 	if not dress_floor(view, catalogue):
 		dress_street(view, str(overlay.resolve(catalogue, view.id).get("street_floor", "")))
 	dress_culture_floor(view, catalogue, str(own.get("floor_look", "")))
+	dress_floor_walls(view, catalogue)
 	dress_walls(view, catalogue, overlay, own)
 
 ## The room's `materials`, from its own entry, or {}.
@@ -141,6 +142,13 @@ static func dress_culture_floor(view: MapRoomView, catalogue: MapCatalogue, vari
 
 ## The sides -- west, north, east, south -- of a room with no exit through them (1 closed, 0 an exit: open, door or gate), as the ground
 ## shader's `floor_walls`: where a floor's border course runs (FEAT.317). Whoever draws the wall; one rule, from the room's exits.
+static func dress_floor_walls(view: MapRoomView, catalogue: MapCatalogue) -> void:
+	var surface: MeshInstance3D = view.get_node_or_null(FLOOR_NODE) as MeshInstance3D
+	var material: ShaderMaterial = surface.material_override as ShaderMaterial if surface != null else null
+	if material == null or int(material.get_shader_parameter("terrain_type")) != GroundKinds.TYPES["CITY"]:
+		return
+	material.set_shader_parameter("wall_grime_sides", closed_sides(catalogue, view.id))
+
 static func closed_sides(catalogue: MapCatalogue, id: String) -> Vector4:
 	var exits: Dictionary = catalogue.exits_of(id)
 	var sides: Array[float] = [0.0, 0.0, 0.0, 0.0]

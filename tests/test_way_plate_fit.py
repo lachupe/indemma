@@ -82,10 +82,6 @@ class PlateFit(unittest.TestCase):
         self.assertTrue(plate_fit.clear_at(fitted, fitted["at"]))
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class PlateKernel(unittest.TestCase):
     def cases(self):
         import random
@@ -112,3 +108,28 @@ class PlateKernel(unittest.TestCase):
                     found += 1
                     self.assertEqual((type(got[0]), float(got[0]), float(got[1])), (type(want[0]), float(want[0]), float(want[1])))
         self.assertGreater(found, 20)
+
+    def test_the_kernel_goes_on_past_a_spot_the_people_refuse(self):
+        from unittest import mock
+        searched = 0
+        for plate, outline, spot, room, half, placed in self.cases():
+            seen = []
+
+            def refuse_three(people, p):
+                seen.append((float(p[0]), float(p[1])))
+                return len(seen) % 4 == 0
+            with mock.patch.object(plate_fit, "clear_at", refuse_three):
+                want = plate_fit.nearest_opening_loop(plate, outline, spot, room, half, placed)
+                asked = list(seen)
+                seen.clear()
+                got = plate_fit.nearest_opening(plate, outline, spot, room, half, placed)
+            self.assertEqual(seen, asked)
+            self.assertEqual(want is None, got is None)
+            if want is not None:
+                searched += 1
+                self.assertEqual((float(got[0]), float(got[1])), (float(want[0]), float(want[1])))
+        self.assertGreater(searched, 10)
+
+
+if __name__ == "__main__":
+    unittest.main()

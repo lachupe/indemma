@@ -435,7 +435,7 @@ def settle_of(catalogue, layout):
 
 class Readers:
     def __init__(self, catalogue, overlay, layout):
-        self.layout = layout
+        self.layout, self.world = layout, None
         self.view = rule_views.Reads(catalogue, overlay, layout).catalogue
 
     def raised_face(self, rid, side):

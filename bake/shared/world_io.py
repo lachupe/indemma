@@ -20,6 +20,7 @@ write them (deflate: bake/common.write_deflated, zlib level 9; height_fine.bin: 
 height_fine.codec says)."""
 from __future__ import annotations
 
+import collections
 import gzip
 import hashlib
 import json
@@ -65,6 +66,53 @@ def stored_meta(stage):
         return meta_of(store.reader(), stage)
     finally:
         store.close()
+
+
+EDGES = "edges.json.gz"
+EDGES_KIND = "world_edges"
+EDGES_BY = "land.world_edges"
+
+
+EdgesPiece = collections.namedtuple("EdgesPiece", "stage")
+EdgesPiece.__doc__ = "The edge table step 7 put for its stage (put_edges()), named where a reader takes a table's path: read with edge_table()."
+
+
+def edges_kind(stage):
+    return "%s.%s" % (EDGES_KIND, stage)
+
+
+def put_edges(store, data, stage):
+    """edges.json.gz's bytes as the world bake of stage `stage` leaves them, one piece: what release steps 7s, 7k and 8o read in place of
+    the edge table in step 7's folder."""
+    with store.tx() as tx:
+        tx.put_bytes(edges_kind(stage), EDGES, bytes(data), EDGES_BY)
+        return dict(tx.puts)
+
+
+def edges_of(reader, stage):
+    """The edges.json.gz bytes put_edges() put for `stage`; raises LookupError where the world bake has not put them."""
+    data = reader.get_bytes(edges_kind(stage), EDGES)
+    if data is None:
+        raise LookupError("no %s piece in the store: the world bake of stage %s has not put its edge table" % (edges_kind(stage), stage))
+    return bytes(data)
+
+
+def parse_edges(data):
+    """The edge table of edges.json.gz's bytes."""
+    return json.loads(gzip.decompress(data).decode("utf-8"))
+
+
+def edge_table(source):
+    """The edge table of `source`: an EdgesPiece (the bake's piece store) or a finished folder's edges.json.gz path."""
+    if isinstance(source, EdgesPiece):
+        from bake.shared.store import Store, store_path
+        store = Store(store_path(), create=False)
+        try:
+            return parse_edges(edges_of(store.reader(), source.stage))
+        finally:
+            store.close()
+    with gzip.open(source, "rt", encoding="utf-8") as handle:
+        return json.load(handle)
 
 
 def inflate(path):
@@ -187,13 +235,14 @@ class WorldFolder:
     a release step's pair: read from `folder` (its in/), written into `out` (its out/), a file written read back from what was written.
     With `meta`, world.json's bytes (meta_of()): the world.json read until one is written into `out`."""
 
-    def __init__(self, folder, held=False, out=None, meta=None):
+    def __init__(self, folder, held=False, out=None, meta=None, surface=None):
         self.folder = os.fspath(folder)
         self.out = os.fspath(out) if out else self.folder
         self._cache = {}
         self._parsed = {}
         self._held = {} if held else None
         self._meta = None if meta is None else bytes(meta)
+        self._surface = surface
 
     def __fspath__(self):
         return self.folder
@@ -212,6 +261,8 @@ class WorldFolder:
             return self._held[name] is not None
         if self._given(name):
             return True
+        if self._surface is not None:
+            return self._surface.exists(name) or self._surface.has_pack(name)
         return os.path.exists(self.path(name))
 
     has = exists
@@ -223,6 +274,8 @@ class WorldFolder:
             return self._held[name]
         if self._given(name):
             return self._meta
+        if self._surface is not None:
+            return self._surface.read_bytes(name)
         with open(self.path(name), "rb") as handle:
             return handle.read()
 
@@ -303,6 +356,9 @@ class WorldFolder:
 
     def load(self, name):
         """A JSON file parsed afresh (a copy to change and write back)."""
+        if self._surface is not None:
+            import copy
+            return copy.deepcopy(self._surface.read_var(name))
         return json.loads(self.read_bytes(name))
 
     def parsed(self, name):

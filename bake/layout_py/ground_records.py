@@ -40,7 +40,6 @@ class Grounds:
     def __init__(self, reads, layout, w=None, laid=None):
         self.reads, self.layout, self.w, self.laid = reads, layout, w, laid
         self.view = reads.catalogue
-        self.at = map_layout.version_stamp(layout)
         self.shapes, self.facts, self.floors = {}, {}, {}
         self.asks = {"f": self.floor, "g": self.under, "e": self.lift, "rl": self.relief, "ed": self.edge, "rf": self.plain,
                      "ls": self.land_sides, "s": self.scale, "h": self.holds, "x": self.off_land, "w": self.built, "q": self.on_grid,
@@ -62,9 +61,6 @@ class Grounds:
     def asking(self, w, laid):
         self.w, self.laid = w, laid
         return self
-
-    def current(self):
-        return self.at == map_layout.version_stamp(self.layout)
 
     def value(self, rid, key):
         return self.asks[key](rid)
