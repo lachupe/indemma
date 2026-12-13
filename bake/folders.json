@@ -69,15 +69,6 @@
    ]
   },
   {
-   "name": "layout_py",
-   "modules": [
-    "bake.layout_py",
-    "bake.layout_py.boundary_dump",
-    "bake.layout_py.exact_compare",
-    "bake.layout_py.godot_values"
-   ]
-  },
-  {
    "name": "inputs",
    "modules": [
     "bake.inputs",
@@ -142,6 +133,21 @@
     "bake.room_rules.side_records.geometry",
     "bake.room_rules.side_records.side_records",
     "bake.room_rules.wall_kits"
+   ]
+  },
+  {
+   "name": "layout_py",
+   "modules": [
+    "bake.layout_py",
+    "bake.layout_py.boundary_dump",
+    "bake.layout_py.exact_compare",
+    "bake.layout_py.godot_values",
+    "bake.layout_py.layout_reads",
+    "bake.layout_py.overlay_reads",
+    "bake.layout_py.path_rules",
+    "bake.layout_py.prove_paths",
+    "bake.layout_py.rule_views",
+    "bake.layout_py.water_flow"
    ]
   },
   {
