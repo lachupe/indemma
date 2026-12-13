@@ -294,6 +294,40 @@ class Step(unittest.TestCase):
         self.assertIn(tel.ASKED, digest)
         self.assertNotIn("land_if", table)
 
+    def test_changed_face_rule_reanswers_and_records_rule(self):
+        from unittest import mock
+        from bake.shared import code_ran, manifest
+        self.put(faced_table())
+        self.run_step(given({FACE: True}))
+        store = Store(self.path)
+        try:
+            with store.tx() as tx:
+                old = code_ran.keep(tx, tel.NAME, {"bake/layout_py/map_presentation.py": "old rule bytes"})
+                tx.set_step(tel.NAME, old + "|" + manifest.static_code(tel.NAME))
+        finally:
+            store.close()
+        asked = []
+
+        def fake_ask(questions, map_path, land, props):
+            asked.append(list(questions))
+            code_ran.saw({os.path.join(ROOT, "bake/layout_py/map_presentation.py")})
+            return {FACE: False}
+
+        with mock.patch.object(code_ran, "step", side_effect=lambda name: code_ran.Run(name, spooled=False, boundary=True)):
+            result = self.run_step(fake_ask)
+            self.assertFalse(result["read_back"])
+            self.assertEqual(asked, [[FACE]])
+            second = self.run_step(fake_ask)
+            self.assertTrue(second["read_back"])
+            self.assertEqual(len(asked), 1)
+        store = Store(self.path)
+        try:
+            self.assertIs(store.reader().get(tel.ANSWER, FACE), False)
+            new_code = store.reader().step(tel.NAME)["code"].partition("|")[0]
+            self.assertIn("bake/layout_py/map_presentation.py", code_ran.load(store.reader(), tel.NAME, new_code))
+        finally:
+            store.close()
+
 
 if __name__ == "__main__":
     unittest.main()

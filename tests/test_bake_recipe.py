@@ -459,6 +459,22 @@ class Tiers(unittest.TestCase):
         with self.assertRaises(ValueError):
             recipe.command("nope", MAP, "/o")
 
+    def test_step_8_and_6e_use_manifest_rows_and_overlay_sky_edit_moves_step_8_fingerprint(self):
+        from bake import step_folders
+        from bake.shared import manifest
+        self.assertIn("layout", recipe.RELEASE_STEPS["8"].rows)
+        self.assertIn("edge_land", recipe.RELEASE_STEPS["6e"].rows)
+        overlay_rel = next(rel for rel in manifest.step_row("layout").data if rel.endswith("_overlay.json"))
+        with tempfile.TemporaryDirectory() as tmp:
+            full = Path(tmp, overlay_rel)
+            full.parent.mkdir(parents=True, exist_ok=True)
+            full.write_text('{"rooms": {"mume:1": {"sky": "open"}}}\n', encoding="utf-8")
+            with mock.patch.object(manifest, "PROJECT", tmp):
+                before = step_folders.step_sums("8", python=False)
+                full.write_text('{"rooms": {"mume:1": {"sky": "indoor"}}}\n', encoding="utf-8")
+                after = step_folders.step_sums("8", python=False)
+        self.assertNotEqual(before[overlay_rel], after[overlay_rel])
+
 
 class OneResolver(unittest.TestCase):
     def test_arda_prefers_the_store_checkout(self):

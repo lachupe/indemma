@@ -104,8 +104,12 @@ def seated(state, map_path, people_path, props, project=PROJECT, land=None):
     positions = {rid: tuple(rooms.rooms[rid]["coord"]) for rid in rooms.keys}
     ground = land_layout.Land(land.folder) if land is not None else land_layout.SampledLand(no_land())
     made = Laid(state, readers, emit, world, rooms, ground, positions)
+    shell = ()
+    if land is not None and land.shell:
+        from bake.layout_py import map_elevation
+        shell = map_elevation.shell_store(catalogue).owned
     front, ends = (land.front, land.ends) if land is not None else ({}, None)
-    seat_vertical.commit_seat(layout, overlay, placed_ways.Ways(world, land_ask.Live(layout), ways_laid(made), [], ground_placed.Ground(), front, ends))
+    seat_vertical.commit_seat(layout, overlay, placed_ways.Ways(world, land_ask.Live(layout), ways_laid(made), shell, ground_placed.Ground(), front, ends))
     return made
 
 

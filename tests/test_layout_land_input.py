@@ -24,7 +24,7 @@ from bake.shared import godot_variant  # noqa: E402
 BOX = (0, 69, -1, 1)
 
 
-def made_land(folder, owned=(), water=None, steps=(), heights=None, land=None):
+def made_land(folder, owned=(), water=None, steps=(), heights=None, land=None, front=None, shell=False):
     west, east, south, north = BOX
     wide, deep = east - west + 1, north - south + 1
     write_land(folder, BOX, heights=land)
@@ -48,6 +48,10 @@ def made_land(folder, owned=(), water=None, steps=(), heights=None, land=None):
         meta["surface"]["water"] = {"file": "water.json", "runs": "water.bin", "runs_count": len(runs)}
     if heights is not None:
         json.dump(heights, open(os.path.join(folder, "heights.json"), "w"))
+    if front is not None:
+        json.dump({"schema": 1, "rooms": front}, open(os.path.join(folder, land_input.FRONT_STAIRS), "w"))
+    if shell:
+        open(os.path.join(folder, land_input.CAVE_SHELL), "wb").close()
     json.dump(meta, open(os.path.join(folder, "world.json"), "w"))
     godot_variant.twin_all(folder, skip=("side_banks.json",))
     return folder
@@ -96,15 +100,35 @@ class Reader(unittest.TestCase):
 
     def test_the_story_is_the_surfaces_heights_document_shared(self):
         heights = {"rooms": {"5": {"floor": 3, "land": True}}, "spaces": {"space:a": {"level": 1.5}}}
-        folder = made_land(os.path.join(self.tmp.name, "land"), owned=[(0, 0)], heights=heights)
+        folder = made_land(os.path.join(self.tmp.name, "land"), owned=[(0, 0)], heights=heights, front={}, shell=True)
         inputs = land_input.of_step("8", folder)
         self.assertIs(inputs.story.data["rooms"], inputs.surface.room_heights)
         self.assertEqual(inputs.surface.room_heights["5"]["floor"], 3.0)
         self.assertEqual(inputs.surface.space_heights, {"space:a": {"level": 1.5}})
+        self.assertTrue(inputs.shell)
         self.assertIsNone(land_input.of_step("6e", folder).story)
+        self.assertFalse(land_input.of_step("6e", folder).shell)
         self.assertFalse(land_input.of_step("8", folder, heights_on=False).story.loaded)
         self.assertIsNone(inputs.ends)
         self.assertEqual(inputs.front, {})
+
+    def test_missing_required_release_inputs_raise_no_land(self):
+        from types import SimpleNamespace
+        from bake.layout_py import layout_load
+        heights = {"rooms": {"5": {"floor": 3, "land": True}}}
+        no_heights = made_land(os.path.join(self.tmp.name, "no_heights"), owned=[(0, 0)], front={}, shell=True)
+        with self.assertRaises(ws.NoLand):
+            land_input.of_step("8", no_heights)
+        no_stairs = made_land(os.path.join(self.tmp.name, "no_stairs"), owned=[(0, 0)], heights=heights, shell=True)
+        with self.assertRaises(ws.NoLand):
+            land_input.of_step("6e", no_stairs)
+        no_shell = made_land(os.path.join(self.tmp.name, "no_shell"), owned=[(0, 0)], heights=heights, front={}, shell=False)
+        with self.assertRaises(ws.NoLand):
+            land_input.of_step("8s", no_shell)
+        self.assertFalse(land_input.of_step("6e", no_shell).shell)
+        bad_surface = SimpleNamespace(loaded=True, fits=lambda _c, _l: False)
+        with self.assertRaises(ws.NoLand):
+            layout_load.take_land(None, None, SimpleNamespace(surface=bad_surface, folder=no_shell, story=None))
 
     def test_a_folder_without_a_world_is_no_land(self):
         with self.assertRaises(ws.NoLand):

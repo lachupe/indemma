@@ -19,14 +19,15 @@ from collections import namedtuple
 from bake.layout_py import godot_values as gv
 from bake.layout_py import world_surface as ws
 
-Mode = namedtuple("Mode", "story rules edges game_overlay")
-MODES = {"6e": Mode(False, False, False, False), "6w": Mode(True, True, True, False), "8s": Mode(True, True, True, False),
-         "8": Mode(True, False, False, True)}
+Mode = namedtuple("Mode", "story rules edges game_overlay shell")
+MODES = {"6e": Mode(False, False, False, False, False), "6w": Mode(True, True, True, False, False),
+         "8s": Mode(True, True, True, False, True), "8": Mode(True, False, False, True, True)}
 EDGES = "edges_land.json.gz"
 FRONT_STAIRS = "front_stairs.json"
 PEOPLE = "people.json"
+CAVE_SHELL = "cave_shell.bin"
 SCHEMA = 1
-Inputs = namedtuple("Inputs", "mode folder surface story edge_table ends front people")
+Inputs = namedtuple("Inputs", "mode folder surface story edge_table ends front people shell")
 
 
 class NotALandStep(ValueError):
@@ -38,8 +39,15 @@ def of_step(mode, folder, edges=None, heights_on=True, ends=None):
         raise NotALandStep("%r is not a land mode of the layout (%s)" % (mode, ", ".join(MODES)))
     held = MODES[mode]
     surface = ws.WorldSurface.of_folder(folder)
-    return Inputs(mode, folder, surface, story_of(folder, heights_on) if held.story else None, edge_table(edges or os.path.join(folder, EDGES)) if held.edges else {},
-                  None if held.rules else ends, front_stairs(folder), os.path.join(folder, PEOPLE))
+    if not surface.loaded:
+        raise ws.NoLand(surface.error or ("%s: land did not load" % folder))
+    if held.shell and not os.path.exists(os.path.join(folder, CAVE_SHELL)):
+        raise ws.NoLand("no %s at %s" % (CAVE_SHELL, folder))
+    story = story_of(folder, heights_on) if held.story else None
+    if held.story and heights_on and not surface.room_heights:
+        raise ws.NoLand("no heights rooms at %s" % os.path.join(folder, ws.HEIGHTS))
+    return Inputs(mode, folder, surface, story, edge_table(edges or os.path.join(folder, EDGES)) if held.edges else {},
+                  None if held.rules else ends, front_stairs(folder), os.path.join(folder, PEOPLE), held.shell)
 
 
 def height_story(data, path, loaded):
@@ -50,8 +58,12 @@ def story_of(folder, on):
     if not on:
         return height_story({}, "", False)
     path = os.path.join(folder, ws.HEIGHTS)
+    if not ws.pack_exists(path):
+        raise ws.NoLand("no heights record at %s" % path)
     parsed = ws.pack_cached(path)
-    return height_story(parsed, path, True) if isinstance(parsed, dict) else height_story({}, path, False)
+    if not isinstance(parsed, dict) or not isinstance(parsed.get("rooms"), dict):
+        raise ws.NoLand("%s has no rooms section" % path)
+    return height_story(parsed, path, True)
 
 
 def edge_table(path):
@@ -72,4 +84,8 @@ def schema_part(path, part):
 
 
 def front_stairs(folder):
-    return schema_part(os.path.join(folder, FRONT_STAIRS), "rooms") or {}
+    path = os.path.join(folder, FRONT_STAIRS)
+    rooms = schema_part(path, "rooms")
+    if rooms is None:
+        raise ws.NoLand("no front stairs record at %s" % path)
+    return rooms

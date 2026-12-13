@@ -103,7 +103,7 @@ def run_step(store, map_path, land, out, stage, say=print, ask=None):
     from bake.shared import manifest
     props = d.all_bytes(props_kinds.ROOM)
     key = canon(faces_key(manifest.static_code(NAME), map_path, land, faces, props_sums(props)))
-    read_back = d.get_bytes(ASKED, FACES) == key and all(q in held for q in faces)
+    read_back = not d.all and d.get_bytes(ASKED, FACES) == key and all(q in held for q in faces)
     if read_back:
         answers.update({q: load(held[q]) for q in faces})
     elif faces:

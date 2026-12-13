@@ -3,7 +3,7 @@ overlay layers merged with the props layer and found.json bound, the space rules
 placements and the decks. The state equals the B3 boundary dump (FEAT.599, made by the Godot layout before 3l left it) field by field; `compare` proves it."""
 from __future__ import annotations
 
-from bake.layout_py import layout_found, layout_land, map_catalogue, map_layout, overlay_load, rule_settings, rule_views, space_rules_load
+from bake.layout_py import layout_found, layout_land, map_catalogue, map_layout, overlay_load, rule_settings, rule_views, space_rules_load, world_surface
 
 NOT_LAYOUT = (
     "catalogue.source_path", "catalogue.bake_folder", "catalogue.load_ms", "rules.elapsed_ms", "overlay._resolved_for",
@@ -71,6 +71,7 @@ def set_decks(layout, catalogue, overlay):
 
 def take_land(layout, catalogue, land):
     surface = land.surface
-    if surface.loaded and surface.fits(catalogue, layout):
-        layout_land.set_land(layout, surface.sampler())
+    if not surface.loaded or not surface.fits(catalogue, layout):
+        raise world_surface.NoLand("land at %s does not fit this map" % land.folder)
+    layout_land.set_land(layout, surface.sampler())
     map_layout.put(layout, "story", land.story)

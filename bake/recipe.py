@@ -198,7 +198,7 @@ RELEASE_STEPS = {
                writes=("rooms.json.gz", "rooms.var", ("store", "room_fact"), ("store", "room_fact_reads"), ("store", "rooms.code"))),
     "5": Code(sources=True, python=("world_bake",), entry="world_bake", reads=BAKE_READS + EDGE_READS,
               writes=LAND_FILES + tuple(("store", kind) for kind in LAND_KINDS + (snapshots.STORE_KIND,) + surface_resume.STORE_KINDS)),
-    "6e": Code(sources=True, python=("bake.edge_land.transform_edge_land",), data=("data/world/rule_settings.json",), entry="bake.edge_land.transform_edge_land",
+    "6e": Code(sources=True, rows=("edge_land",), entry="bake.edge_land.transform_edge_land",
                reads=tuple(("5", name) for name in WAY_LAND_FILES) + LAND_LAYOUT_READS + tuple(("store", kind) for kind in ("edge", "door", "exit_door", "side_row", "frame", "world_moved", "model", "edge_land", "edge_table", "land_cells.land", "side_bank.land", "props_room")),
                writes=("edges_land.json.gz",) + tuple(("store", kind) for kind in ("land_answer", "land_asked", "edge_land.code"))),
     "6c": Code(sources=True,
@@ -242,7 +242,7 @@ RELEASE_STEPS = {
     "8w": Code(rows=("way_export",), entry="bake.ways.way_export",
                reads=tuple(("store", kind) for kind in WAY_STAGE_KINDS + seat_pieces.KINDS),
                writes=(WAYS_RECORDS, "ways.var")),
-    "8": Code(sources=True, python=("bake.layout.transform_layout",), data=("data/world/rule_settings.json",), entry="bake.layout.transform_layout",
+    "8": Code(sources=True, rows=("layout",), entry="bake.layout.transform_layout",
               reads=world_files(WORLD_FILES) + (("8w", WAYS_RECORDS), ("8w", "ways.var")) + LAND_LAYOUT_READS + (("store", "props_room"),),
               writes=("found_land.json", "overlay.var") + tuple(("store", kind) for kind in LAYOUT_KINDS)),
     "8o": Code(

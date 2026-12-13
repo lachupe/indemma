@@ -588,10 +588,12 @@ class WorldSurface:
         self.heights_path = os.path.join(folder, HEIGHTS)
         if pack_exists(self.heights_path):
             parsed = pack_cached(self.heights_path)
-            if isinstance(parsed, dict) and isinstance(parsed.get("rooms"), dict):
-                self.room_heights = parsed["rooms"]
-                self.room_fixed = parsed["fixed"] if isinstance(parsed.get("fixed"), dict) else {}
-                self.space_heights = parsed["spaces"] if isinstance(parsed.get("spaces"), dict) else {}
+            if not isinstance(parsed, dict) or not isinstance(parsed.get("rooms"), dict):
+                self.fine_error = "%s: bad heights record" % self.heights_path
+                return False
+            self.room_heights = parsed["rooms"]
+            self.room_fixed = parsed["fixed"] if isinstance(parsed.get("fixed"), dict) else {}
+            self.space_heights = parsed["spaces"] if isinstance(parsed.get("spaces"), dict) else {}
         return True
 
     def load_sea_mask(self, folder, classes_path, class_width, class_height):
