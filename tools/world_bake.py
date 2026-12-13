@@ -559,6 +559,7 @@ def write_stage(ctx):
     mark("write_fine")
     if finished and not args.tail_steps:
         hand_receipts.write(args.out, finished.get("receipts") or {})
+    if finished:
         with open(os.path.join(args.out, "unstacked_ups.json"), "w") as handle:
             json.dump({"schema": 1, "made": datetime.date.today().isoformat(), "tool": "tools/world_bake.py",
                        "what": "SPEC section 4: every way up or down between two rooms of the world frame that is not stacked (the two rects share "
