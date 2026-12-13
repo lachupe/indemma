@@ -87,3 +87,13 @@ Next action: GroundChoice.ground_shape/relief/edge + TerrainFacts.land_edge/flat
 stairs differ: foot_by land vs plane), then GroundEdges.cell_grounds (grounds_differ), the sky cache check, the chain in produce(),
 the deletions and the try 3l proof.
 Blockers / unverified: none; the step is still Godot's until the switch.
+
+Front stairs (branch feat/layout-switch-stairs, off feat/layout-switch, notes workers/wSWa-notes.md): the front stairs equal Godot's,
+all 766 (layout_stair 0 differences from B9f, front_stairs.json byte-equal; the .var differs only in Godot writing schema as a
+float). The 3l ground is bake/layout_py/ground_choice.py's Records: GroundChoice's records (f, g, e, rl, ed, s, h, q, S, bf, fd)
+answered live over the layout state (ground_shape, TerrainFacts.land_edge/floor_grid/flat_relief, FaceDepth in
+bake/layout_py/face_depth.py), given to the way rules by front_stairs.laid_of; any other record raises Unported, land LandAsked.
+LandLayout's transforms are now vec32's float32 as RectIndex (one pair two storeys apart through a doubled frame measured
+differently), and a way's crossed rooms are Godot's Array[String]. The emit and the seat proofs are unchanged.
+Next action: GroundEdges.cell_grounds (grounds_differ), the sky cache check, the chain in produce() (it builds the ways over
+front_stairs.laid_of after 9f), the deletions and the try 3l proof.
