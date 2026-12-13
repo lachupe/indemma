@@ -23,7 +23,15 @@ func run() -> void:
 		push_error("far_tiles: drawn on %s, the far levels are drawn on %s (LandTable.FAR_METHOD, bake/land_table.py)" % [method, LandTable.FAR_METHOD])
 		done(2)
 		return
+	var driver: String = "%s %s" % [RenderingServer.get_video_adapter_name(), RenderingServer.get_video_adapter_api_version()]
+	var named := FileAccess.open(jobs.path_join("driver.json"), FileAccess.WRITE)
+	named.store_string(JSON.stringify({"driver": driver}))
+	named.close()
 	var tiles: Array = (order as Dictionary).get("tiles", []) as Array
+	if tiles.is_empty():
+		print("far_tiles: 0 tiles in 0.0 s on %s" % driver)
+		done(0)
+		return
 	var passes: int = 0
 	for tile: Variant in tiles:
 		passes = maxi(passes, int((tile as Dictionary)["passes"]))
@@ -33,10 +41,6 @@ func run() -> void:
 		push_error("far_tiles: %s" % why)
 		done(1)
 		return
-	var driver: String = "%s %s" % [RenderingServer.get_video_adapter_name(), RenderingServer.get_video_adapter_api_version()]
-	var named := FileAccess.open(jobs.path_join("driver.json"), FileAccess.WRITE)
-	named.store_string(JSON.stringify({"driver": driver}))
-	named.close()
 	var started: int = Time.get_ticks_msec()
 	for tile: Variant in tiles:
 		var row: Dictionary = tile
