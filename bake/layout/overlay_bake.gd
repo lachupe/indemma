@@ -7,22 +7,16 @@ static func state_of(overlay: MapOverlay, catalogue: MapCatalogue) -> Dictionary
 	ids.sort()
 	var sources: Array = []
 	for path: String in overlay.sources:
-		sources.append(stable_path(path))
+		sources.append(path)
 	var warnings: Array = []
 	warnings.assign(overlay.warnings)
 	var paths: Array = []
 	for path: String in overlay.provenance_paths:
-		paths.append(stable_path(path))
+		paths.append(path)
 	return {"version": OverlayCompiled.VERSION, "room_ids": ids, "data": overlay.data, "sources": sources, "found": overlay.found, "found_land": overlay.found_land,
 		"unplaced": overlay.unplaced, "warnings": warnings,
 		"provenance_index": overlay.provenance_index, "provenance_paths": paths}
 
-
-static func stable_path(path: String) -> String:
-	var props: String = BakeFolder.props()
-	if not props.is_empty() and path == props:
-		return "res://data/overlays/" + OverlaySchema.PROPS_FILE
-	return path
 
 
 static func unplaced_lines(unplaced: Dictionary) -> PackedStringArray:

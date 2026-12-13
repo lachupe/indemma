@@ -946,5 +946,6 @@
  "src/runtime/ground/room_ground_facts.gd": "src/shared/ground/room_ground_facts.gd",
  "src/runtime/rooms/frame_land_file.gd": "src/shared/map/frame_land_file.gd",
  "src/runtime/rooms/room_sink.gd": "src/shared/rooms/room_sink.gd",
- "src/runtime/rooms/ground_producer.gd": "src/shared/rooms/ground_producer.gd"
+ "src/runtime/rooms/ground_producer.gd": "src/shared/rooms/ground_producer.gd",
+ "tests/test_props_bridge.py": "tests/test_props_readers.py"
 }

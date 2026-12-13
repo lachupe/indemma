@@ -145,8 +145,7 @@ class Declaration(unittest.TestCase):
                      "bake/planes/planes_faces.py", "bake/shared/story_sweeps.c", "bake/shared/mountain_kernels.cpp", "data/sides/barrier_words.json",
                      "data/world/readings/bree.jsonl.gz"):
             self.assertTrue(bake_inputs.is_bake(path, triggers), path)
-        # BAKE.10 G1: the Godot reach is its own kind, not a bake trigger
-        for path in ("bake/ground/ground_ways.gd", "bake/steps/bake_load.gd", "src/shared/map/map_overlay.gd", "project.godot"):
+        for path in ("bake/room_tiles/room_emit.gd", "bake/steps/bake_step.gd", "src/shared/map/map_overlay.gd", "project.godot"):
             self.assertFalse(bake_inputs.is_bake(path, triggers), path)
             self.assertEqual(bake_inputs.kind_of_path(path, triggers), "godot", path)
         for path in ("data/world/exits.json", "data/world/world.json", "data/world/height_fine.bin", "bake/needs.py", "bake/tools/verify.py",

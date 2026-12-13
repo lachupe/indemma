@@ -59,7 +59,6 @@ const PAINT_ENV: String = "MUME_LAND_PAINT"
 const GROUND_SURFACE_ENV: String = "MUME_GROUND_SURFACE"
 const WATER_ENV: String = "MUME_WATER"
 const UNBAKED_ENV: String = "INDEMMA_UNBAKED"
-const PROPS_ENV: String = "INDEMMA_PROPS"
 ## Every environment variable that changes which bake files are read or drawn, and what it does.
 const ENVIRONMENT: Dictionary[String, String] = {
 	WORLD_FINE_ENV: "a trial bake's folder: every bake file is read from it instead of data/world",
@@ -69,11 +68,7 @@ const ENVIRONMENT: Dictionary[String, String] = {
 	GROUND_SURFACE_ENV: "off: the land without the ground pictures (LandBind.ground_maps())",
 	WATER_ENV: "off: draw no water; sheets: the sheets without the falls (WaterReaches)",
 	UNBAKED_ENV: "the bake folder of a map that has none (the tests' made-up maps read the bake's empty room row file from it)",
-	PROPS_ENV: "the props layer a bake step reads, made from the props pieces in the step's own tmp (bake/props/pieces.py); none when unset",
 }
-
-static func props() -> String:
-	return OS.get_environment(PROPS_ENV)
 
 ## The trial bake's folder, MUME_WORLD_FINE as given; "" when unset.
 static func trial() -> String:
