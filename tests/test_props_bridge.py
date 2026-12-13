@@ -57,7 +57,7 @@ class MissingIsAnError(unittest.TestCase):
 
 class EveryConsumerWakesOnProps(unittest.TestCase):
     def test_there_are_consumers(self):
-        self.assertTrue({"3", "3r", "3l", "6e", "6w", "8s", "8", "8t"} <= set(consumers()), consumers())
+        self.assertTrue({"3", "3r", "3l", "6e", "6w", "8s", "8"} <= set(consumers()), consumers())
 
     def test_a_transformer_that_reads_the_pieces_lists_them_in_its_inputs(self):
         for tag in consumers():

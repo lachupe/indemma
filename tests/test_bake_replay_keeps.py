@@ -46,7 +46,7 @@ class Keeps(unittest.TestCase):
         self.assertIsNone(tile_keep.resume_of(args()))
 
     def test_the_release_recipe_keeps_in_stage_ones_folder_and_reads_in_stage_twos(self):
-        common = dict(arda="a", front_stairs="f", people="p")
+        common = dict(arda="a")
         land = recipe.command("release-land", "map", "out", **common)
         world = recipe.command("release-world", "map", "out", **common)
         self.assertIn("--keep-store", land)

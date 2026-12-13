@@ -55,8 +55,8 @@ for tag in 1m 1r 2 2p props 3l 1t 3 3r 4; do
 done
 # The Arda inputs: the one resolver (tools/store_paths.py arda)
 arda="$(python3 tools/store_paths.py arda)"
-mapfile -t command < <(python3 -m bake.recipe command quick "--map=$map" "--arda=$arda" "--people=$work/2p/out/people.json" \
-  "--front-stairs=$work/3l/out/front_stairs.json" "--out=$work/world")
+mapfile -t command < <(python3 -m bake.recipe command quick "--map=$map" "--arda=$arda" \
+  "--out=$work/world")
 env "MUME_BAKE_STORE=$work.store/pieces.sqlite" "${command[@]}" > "$work/bake.log" 2>&1 \
   || { echo "height_quick_world: FAILED: world_bake.py --surface quick ($work/bake.log)" >&2; exit 1; }
 # The two bakes share the story: the rooms' floors are the release's, but for the few the rivers' drain after the solve
