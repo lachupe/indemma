@@ -5,8 +5,9 @@ from __future__ import annotations
 
 from bake.layout_py import rule_views
 from bake.layout_py.godot_values import Vector3
-from bake.layout_py.layout_reads import LayoutReads, SIDES
-from bake.ways import vec32 as v32
+from bake.layout_py import map_layout
+from bake.layout_py.map_layout import HORIZONTAL as SIDES
+from bake.shared import vec32 as v32
 
 WATERY = ("WATER", "SHALLOW", "RAPIDS", "UNDERWATER")
 PACE = {"RAPIDS": 1.8, "WATER": 1.0, "SHALLOW": 0.55, "UNDERWATER": 0.45}
@@ -67,7 +68,8 @@ def passed_to(beside, direction, weight):
 
 
 def solve(catalogue, layout):
-    reads = LayoutReads(layout)
+    if map_layout.has_land(layout):
+        raise map_layout.Unported("water flow over land")
     view = rule_views.CatalogueView(catalogue)
     water = {rid: True for rid in catalogue.rooms if view.field(rid, "terrain", "") in WATERY}
     near = {rid: {} for rid in water}
@@ -79,7 +81,7 @@ def solve(catalogue, layout):
                     near[rid][other] = way
                     if rid not in near[other]:
                         near[other][rid] = v32.neg(way)
-            for other in reads.beside(rid, side):
+            for other in map_layout.beside(layout, rid, side):
                 if other in water and other != rid and other not in near[rid]:
                     near[rid][other] = way
     direction, weight, agreed = {}, {}, {}
@@ -131,7 +133,7 @@ def solve(catalogue, layout):
         terrain = view.field(rid, "terrain", "")
         opened = 0
         for side in range(4):
-            for other in reads.beside(rid, side):
+            for other in map_layout.beside(layout, rid, side):
                 if other in water:
                     opened += 1
                     break

@@ -7,9 +7,9 @@ import math
 
 from bake.layout_py import overlay_reads, rule_views
 from bake.layout_py.godot_values import GodotObject, Vector2i, Vector3i
-from bake.layout_py.layout_reads import LayoutReads, OFFSETS, SIDES, Unported, WORLD, cell_rect, expand_to, rects_overlap, same_band_by
-from bake.room_rules.side_records.geometry import line_hash
-from bake.ways import vec32 as v32
+from bake.layout_py import map_layout as ml, rect_index as rx
+from bake.layout_py.map_layout import OFFSETS, Unported, WORLD
+from bake.shared import vec32 as v32
 
 MOST_FREE = 3
 PIVOT_BARRED = ("WATER", "RAPIDS", "SHALLOW", "UNDERWATER", "CITY", "INDOORS")
@@ -17,6 +17,7 @@ BUILT_TERRAIN = ("CITY", "INDOORS")
 SHEER = 0.6
 GENTLE = 0.16
 GRID_SIZE = 16.0
+SIDES = ml.HORIZONTAL
 OPPOSITE = {"west": "east", "east": "west", "north": "south", "south": "north"}
 X, W, K, UNDER = "X", "W", "K", "UNDER"
 NO_PIVOT = ""
@@ -48,7 +49,7 @@ def signi(value):
     return (value > 0) - (value < 0)
 
 
-def side_of(step):
+def step_side(step):
     for side in range(4):
         if OFFSETS[side][0] == step[0] and OFFSETS[side][1] == step[1]:
             return side
@@ -58,7 +59,7 @@ def side_of(step):
 def crossing_offset(cell, side, storey):
     column = cell[0] + (1 if side == 2 else 0)
     row = cell[1] + (1 if side == 1 else 0)
-    return line_hash(side % 2, column, row, storey) - 0.5
+    return rx.line_hash(side % 2, column, row, storey) - 0.5
 
 
 def climbable(rise, free):
@@ -80,33 +81,29 @@ def way_back(catalogue, origin, direction, target):
 class Context:
     def __init__(self, layout, catalogue, overlay):
         self.layout = layout
-        self.reads = LayoutReads(layout)
         self.catalogue = catalogue
-        self.over = overlay_reads.OverlayReads(overlay, self.reads)
-        self.view, self.sky, self.mazes = rule_views.sky_and_maze(catalogue, overlay, self.reads)
-        self.holes = {cell: True for cell in self.reads.holes(WORLD)}
+        self.over = overlay_reads.OverlayReads(layout, overlay)
+        self.view, self.sky, self.mazes = rule_views.sky_and_maze(catalogue, overlay, layout)
+        self.holes = {cell: True for cell in ml.holes(layout, WORLD)}
         self.claims = {}
         for claim in layout.claimed.rects.get(WORLD, []):
             self.claims.setdefault(int(claim["level"]), []).append(claim["rect"])
         self.free, self.covered, self.bridges = {}, {}, {}
-
-    def targets(self, rid, direction):
-        return self.view.targets(rid, direction)
 
 
 def find_all(layout, catalogue, overlay, surface=None):
     if surface is not None:
         raise Unported("a land surface in the path rules")
     ctx = Context(layout, catalogue, overlay)
-    reads = ctx.reads
+    layout = ctx.layout
     found = {}
     rooms = catalogue.rooms
     for rid, room in rooms.items():
         exits = room["exits"]
-        if not exits or reads.frame_of(rid) != WORLD:
+        if not exits or ml.frame_of(layout, rid) != WORLD:
             continue
-        here = reads.cell_of(rid)
-        unit = unit_room(reads, rid, here)
+        here = ml.cell_of(layout, rid)
+        unit = unit_room(layout, rid, here)
         for side in range(4):
             direction = SIDES[side]
             entry = exits.get(direction)
@@ -120,8 +117,8 @@ def find_all(layout, catalogue, overlay, surface=None):
                 if to == rid or to not in rooms:
                     continue
                 if unit:
-                    there = reads.cell_of(to)
-                    if tuple(a - b for a, b in zip(there, here)) == tuple(OFFSETS[side]) and unit_room(reads, to, there) and reads.same_band(rid, to):
+                    there = ml.cell_of(layout, to)
+                    if tuple(a - b for a, b in zip(there, here)) == tuple(OFFSETS[side]) and unit_room(layout, to, there) and ml.same_band(layout, rid, to):
                         continue
                 key = rid + "|" + direction
                 if key in found and not found[key].steep:
@@ -174,57 +171,56 @@ def register_paths(layout):
     land = layout.land
     land.under_paths.clear()
     land.river_cells.clear()
-    reads = LayoutReads(layout)
     for record in layout.paths.values():
         if not record.river:
             continue
         if record.kind == UNDER:
-            if record.pivot and not reads.river_under(record.pivot):
+            if record.pivot and not ml.river_under(layout, record.pivot):
                 land.under_paths[record.pivot] = [record.props["from"], record.to]
         elif record.kind == W and record.props["from"] in layout.rooms:
-            storey = reads.cell_of(record.props["from"])[2]
+            storey = ml.cell_of(layout, record.props["from"])[2]
             for cell in record.cells:
                 land.river_cells[Vector3i(cell[0], cell[1], storey)] = record.props["from"]
 
 
-def unit_room(reads, rid, cell):
-    sizes, centres = reads.rects.sizes, reads.rects.centres
+def unit_room(layout, rid, cell):
+    sizes, centres = layout.rects.sizes, layout.rects.centres
     if rid in sizes and tuple(sizes[rid]) != (1.0, 1.0):
         return False
     return rid not in centres or tuple(centres[rid]) == (float(cell[0]), float(cell[1]))
 
 
-def ordinary_step(reads, a, b, side):
-    here, there = reads.cell_of(a), reads.cell_of(b)
-    return tuple(p - q for p, q in zip(there, here)) == tuple(OFFSETS[side]) and unit_room(reads, a, here) and unit_room(reads, b, there) \
-        and reads.same_band(a, b)
+def ordinary_step(layout, a, b, side):
+    here, there = ml.cell_of(layout, a), ml.cell_of(layout, b)
+    return tuple(p - q for p, q in zip(there, here)) == tuple(OFFSETS[side]) and unit_room(layout, a, here) and unit_room(layout, b, there) \
+        and ml.same_band(layout, a, b)
 
 
 def classify(ctx, a, direction, b):
-    reads = ctx.reads
+    layout = ctx.layout
     side = SIDES.index(direction) if direction in SIDES else -1
     if side < 0:
         return "frame"
-    if reads.frame_of(a) != WORLD or reads.frame_of(b) != WORLD:
+    if ml.frame_of(layout, a) != WORLD or ml.frame_of(layout, b) != WORLD:
         return "frame"
-    if ordinary_step(reads, a, b, side) or reads.adjacent(a, b, side):
+    if ordinary_step(layout, a, b, side) or rx.adjacent(layout, a, b, side):
         return "step"
     if ctx.mazes.is_maze(a) or ctx.mazes.is_maze(b):
         return "maze"
-    if reads.deathtrap(a) or reads.deathtrap(b):
+    if ml.deathtrap(layout, a) or ml.deathtrap(layout, b):
         return "death"
-    if reads.storey_of(a) != reads.storey_of(b) or not reads.same_band(a, b) or not same_band_by(reads.raise_of(a), reads.raise_of(b)):
+    if ml.storey_of(layout, a) != ml.storey_of(layout, b) or not ml.same_band(layout, a, b) or not rx.same_band(ml.raise_of(layout, a), ml.raise_of(layout, b)):
         return "storey"
     if under_cover(ctx, a) or under_cover(ctx, b):
         return "cover"
-    storey = reads.storey_of(a)
-    cell_a, cell_b = reads.cell_of(a), reads.cell_of(b)
+    storey = ml.storey_of(layout, a)
+    cell_a, cell_b = ml.cell_of(layout, a), ml.cell_of(layout, b)
     here, there = cell2(cell_a[0], cell_a[1]), cell2(cell_b[0], cell_b[1])
     g = cell2(OFFSETS[side][0], OFFSETS[side][1])
     delta = minus(there, here)
-    rise = reads.room_floor(b) - reads.room_floor(a)
+    rise = ml.room_floor(layout, b) - ml.room_floor(layout, a)
     step = plus(here, g)
-    if reads.water(a) and reads.water(b) and delta == times(g, 2):
+    if ml.water(layout, a) and ml.water(layout, b) and delta == times(g, 2):
         bridge = bridge_at(ctx, step, storey)
         if bridge:
             return record(ctx, UNDER, a, direction, b, [], bridge, [here, step, there], rise, True)
@@ -235,7 +231,7 @@ def classify(ctx, a, direction, b):
         beyond = plus(step, delta)
         if cell_free(ctx, beyond, storey):
             return record(ctx, X, a, direction, b, [step, beyond], NO_PIVOT, [here, step, beyond, there], rise, False, not climbable(rise, 2))
-        open_id = open_room(ctx, beyond, storey, [side_of(negated(delta)), side_of(negated(g))], own_exits(a, direction, b))
+        open_id = open_room(ctx, beyond, storey, [step_side(negated(delta)), step_side(negated(g))], own_exits(a, direction, b))
         if not open_id:
             return "X-D"
         return record(ctx, X, a, direction, b, [step], open_id, [here, step, beyond, there], rise, False, not climbable(rise, 1))
@@ -245,11 +241,11 @@ def classify(ctx, a, direction, b):
             return "behind"
         if cell_free(ctx, step, storey):
             return record(ctx, W, a, direction, b, [step], NO_PIVOT, [here, step, there], rise, both_water(ctx, a, b), not climbable(rise, 1))
-        pivot = open_room(ctx, step, storey, [side_of(negated(g)), side_of(aside)], own_exits(a, direction, b))
+        pivot = open_room(ctx, step, storey, [step_side(negated(g)), step_side(aside)], own_exits(a, direction, b))
         if not pivot:
             return "K-S"
-        first = reads.room_floor(pivot) - reads.room_floor(a)
-        second = reads.room_floor(b) - reads.room_floor(pivot)
+        first = ml.room_floor(layout, pivot) - ml.room_floor(layout, a)
+        second = ml.room_floor(layout, b) - ml.room_floor(layout, pivot)
         return record(ctx, K, a, direction, b, [], pivot, [here, step, there], rise, False,
                       abs(first) > GENTLE * GRID_SIZE or abs(second) > GENTLE * GRID_SIZE)
     course = said_cells(ctx, a, direction, here, there, storey)
@@ -264,16 +260,16 @@ def classify(ctx, a, direction, b):
 
 
 def record(ctx, kind, a, direction, b, cells, pivot, through, rise, river, steep=False):
-    reads = ctx.reads
+    layout = ctx.layout
     crossings = []
-    storey = reads.storey_of(a)
+    storey = ml.storey_of(layout, a)
     straight = said_straight(ctx, a, direction, b)
     for index in range(len(through) - 1):
-        crossed = side_of(minus(through[index + 1], through[index]))
+        crossed = step_side(minus(through[index + 1], through[index]))
         crossings.append(GodotObject("", {"cell": through[index], "side": crossed,
                                           "offset": 0.0 if straight else crossing_offset(through[index], crossed, storey)}))
     made = GodotObject("PathRecord", {"kind": kind, "from": a, "to": b, "dir": direction, "cells": list(cells), "pivot": pivot,
-                                      "crossings": crossings, "enter_side": side_of(minus(through[-2], through[-1])), "rise": rise,
+                                      "crossings": crossings, "enter_side": step_side(minus(through[-2], through[-1])), "rise": rise,
                                       "river": river, "steep": steep, "climb": {}})
     if steep:
         made.props["climb"] = climb_of(ctx, made, through)
@@ -281,25 +277,25 @@ def record(ctx, kind, a, direction, b, cells, pivot, through, rise, river, steep
 
 
 def sideways_climb(ctx, a, direction, b):
-    reads = ctx.reads
-    if reads.frame_of(a) != WORLD or reads.frame_of(b) != WORLD:
+    layout = ctx.layout
+    if ml.frame_of(layout, a) != WORLD or ml.frame_of(layout, b) != WORLD:
         return "frame"
-    cell_a, cell_b = reads.cell_of(a), reads.cell_of(b)
+    cell_a, cell_b = ml.cell_of(layout, a), ml.cell_of(layout, b)
     offset = tuple(p - q for p, q in zip(cell_b, cell_a))
     aside = max(abs(offset[0]), abs(offset[1]))
-    if offset[2] != 0 or reads.storey_of(a) != reads.storey_of(b) or not reads.same_band(a, b):
+    if offset[2] != 0 or ml.storey_of(layout, a) != ml.storey_of(layout, b) or not ml.same_band(layout, a, b):
         return "storey"
     if aside > MOST_FREE or abs(offset[0]) + abs(offset[1]) <= 1:
         return "step"
-    if ground_ways_applies(reads, a, b):
+    if ground_ways_applies(layout, a, b):
         return "ground"
     if ctx.mazes.is_maze(a) or ctx.mazes.is_maze(b):
         return "maze"
-    if reads.deathtrap(a) or reads.deathtrap(b):
+    if ml.deathtrap(layout, a) or ml.deathtrap(layout, b):
         return "death"
     if under_cover(ctx, a) or under_cover(ctx, b):
         return "cover"
-    storey = reads.storey_of(a)
+    storey = ml.storey_of(layout, a)
     here, there = cell2(cell_a[0], cell_a[1]), cell2(cell_b[0], cell_b[1])
     axes = [cell2(signi(offset[0]), 0), cell2(0, signi(offset[1]))]
     if abs(offset[1]) > abs(offset[0]):
@@ -311,7 +307,7 @@ def sideways_climb(ctx, a, direction, b):
         if not course:
             continue
         through = [here] + list(course) + [there]
-        return record(ctx, W, a, direction, b, course, NO_PIVOT, through, reads.room_floor(b) - reads.room_floor(a), False, True)
+        return record(ctx, W, a, direction, b, course, NO_PIVOT, through, ml.room_floor(layout, b) - ml.room_floor(layout, a), False, True)
     return "W"
 
 
@@ -335,56 +331,56 @@ def span_in(rect, start, end):
     return v32.r(first), v32.r(last)
 
 
-def crosses_room(reads, rid, far):
-    frame = reads.frame_of(rid)
-    start = v32.center(reads.rect_of(rid))
-    end = v32.center(reads.rect_of(far))
-    leaves = span_in(reads.rect_of(rid), start, end)[1]
-    enters = span_in(reads.rect_of(far), start, end)[0]
+def crosses_room(layout, rid, far):
+    frame = ml.frame_of(layout, rid)
+    start = v32.center(ml.rect_of(layout, rid))
+    end = v32.center(ml.rect_of(layout, far))
+    leaves = span_in(ml.rect_of(layout, rid), start, end)[1]
+    enters = span_in(ml.rect_of(layout, far), start, end)[0]
     least = PIECE_CROSS / GRID_SIZE
     run = v32.distance(start, end)
-    reach = v32.grow(expand_to((start[0], start[1], 0.0, 0.0), end), least)
-    lo = min(reads.storey_of(rid), reads.storey_of(far))
-    hi = max(reads.storey_of(rid), reads.storey_of(far))
+    reach = v32.grow(rx.expand_to((start[0], start[1], 0.0, 0.0), end), least)
+    lo = min(ml.storey_of(layout, rid), ml.storey_of(layout, far))
+    hi = max(ml.storey_of(layout, rid), ml.storey_of(layout, far))
     for storey in range(lo, hi + 1):
-        for other in reads.taken_by(reach, frame, storey, (rid, far)):
-            inside = span_in(reads.rect_in(other, frame), start, end)
+        for other in ml.taken_by(layout, reach, frame, storey, (rid, far)):
+            inside = span_in(rx.rect_in(layout, other, frame), start, end)
             if (min(inside[1], enters) - max(inside[0], leaves)) * run > least:
                 return True
     return False
 
 
-def ground_ways_applies(reads, rid, far):
-    if not far or far == rid or far not in reads.rooms or rid not in reads.rooms:
+def ground_ways_applies(layout, rid, far):
+    if not far or far == rid or far not in layout.rooms or rid not in layout.rooms:
         return False
-    if reads.frame_of(rid) != reads.frame_of(far):
+    if ml.frame_of(layout, rid) != ml.frame_of(layout, far):
         return False
-    if (reads.realised(rid) or reads.realised(far)) and not (reads.realised(rid) and reads.realised(far) and reads.space_of(rid) == reads.space_of(far)):
+    if (ml.realised(layout, rid) or ml.realised(layout, far)) and not (ml.realised(layout, rid) and ml.realised(layout, far) and ml.space_of(layout, rid) == ml.space_of(layout, far)):
         return False
-    a, b = reads.rect_of(rid), reads.rect_of(far)
+    a, b = ml.rect_of(layout, rid), ml.rect_of(layout, far)
     a_end, b_end = v32.end(a), v32.end(b)
     if v32.intersects(a, b) and not (a_end[0] <= b[0] + 0.001 or b_end[0] <= a[0] + 0.001 or a_end[1] <= b[1] + 0.001 or b_end[1] <= a[1] + 0.001):
         return False
     centre_a, centre_b = v32.center(a), v32.center(b)
     apart = v32.sub(centre_b, centre_a)
-    return max(abs(apart[0]), abs(apart[1])) <= REACH_CELLS and not crosses_room(reads, rid, far)
+    return max(abs(apart[0]), abs(apart[1])) <= REACH_CELLS and not crosses_room(layout, rid, far)
 
 
 def climb_of(ctx, made, through):
-    reads = ctx.reads
+    layout = ctx.layout
     last = len(through) - 1
     pivot_cell = Vector2i(1 << 30, 1 << 30)
     if made.pivot != NO_PIVOT:
-        cell = reads.cell_of(made.pivot)
+        cell = ml.cell_of(layout, made.pivot)
         pivot_cell = cell2(cell[0], cell[1])
     rooms, heights = [], []
-    floor_a, floor_b = reads.room_floor(made.props["from"]), reads.room_floor(made.to)
+    floor_a, floor_b = ml.room_floor(layout, made.props["from"]), ml.room_floor(layout, made.to)
     for index in range(len(through)):
         t = float(index) / float(last)
         room = made.props["from"] if index == 0 else made.to if index == last else made.pivot if through[index] == pivot_cell else ""
         rooms.append(room)
         if room:
-            heights.append(reads.room_floor(room))
+            heights.append(ml.room_floor(layout, room))
         else:
             heights.append(floor_a + (floor_b - floor_a) * t + 0.0)
     best, steepest = -1, -1.0
@@ -428,27 +424,30 @@ def said_straight(ctx, a, direction, b):
         return True
     back = ctx.over.path_course(b)
     for side in back:
-        if str(back[side]) == "straight" and a in ctx.targets(b, str(side)):
+        if str(back[side]) == "straight" and a in ml.of_room(ctx.layout, b, str(side)):
             return True
     return False
 
 
 def both_water(ctx, a, b):
-    return ctx.reads.water(a) and ctx.reads.water(b)
+    layout = ctx.layout
+    return ml.water(layout, a) and ml.water(layout, b)
 
 
 def under_cover(ctx, rid):
+    layout = ctx.layout
     if rid in ctx.covered:
         return ctx.covered[rid]
-    found = ctx.reads.terrain_of(rid) == "UNDERWATER" or ctx.sky.sky(rid) != OPEN_SKY
+    found = ml.terrain_of(layout, rid) == "UNDERWATER" or ctx.sky.sky(rid) != OPEN_SKY
     ctx.covered[rid] = found
     return found
 
 
 def is_bridge(ctx, rid):
+    layout = ctx.layout
     if rid in ctx.bridges:
         return ctx.bridges[rid]
-    found = ctx.reads.is_deck(rid)
+    found = ml.is_deck(layout, rid)
     if not found:
         for prop in ctx.over.room_props(rid):
             if overlay_reads.is_span(overlay_reads.kind_of(prop)):
@@ -459,21 +458,23 @@ def is_bridge(ctx, rid):
 
 
 def bridge_at(ctx, cell, storey):
-    for rid in ctx.reads.rooms_at(WORLD, Vector3i(cell[0], cell[1], storey)):
-        if not ctx.reads.water(rid) and not ctx.reads.deathtrap(rid) and is_bridge(ctx, rid):
+    layout = ctx.layout
+    for rid in ctx.layout.rooms_at(WORLD, Vector3i(cell[0], cell[1], storey)):
+        if not ml.water(layout, rid) and not ml.deathtrap(layout, rid) and is_bridge(ctx, rid):
             return rid
     return ""
 
 
 def cell_free(ctx, at, storey):
+    layout = ctx.layout
     cell = Vector3i(at[0], at[1], storey)
     if cell in ctx.free:
         return ctx.free[cell]
-    found = ctx.reads.cell_free(WORLD, cell) and cell not in ctx.holes
+    found = ml.cell_free(layout, WORLD, cell) and cell not in ctx.holes
     if found:
-        square = cell_rect(cell)
+        square = rx.cell_rect(cell)
         for rect in ctx.claims.get(storey, ()):
-            if rects_overlap(rect, square):
+            if rx.rects_overlap(rect, square):
                 found = False
                 break
     ctx.free[cell] = found
@@ -481,15 +482,15 @@ def cell_free(ctx, at, storey):
 
 
 def open_room(ctx, at, storey, sides, own):
-    reads = ctx.reads
+    layout = ctx.layout
     cell = Vector3i(at[0], at[1], storey)
-    there = reads.rooms_at(WORLD, cell)
+    there = layout.rooms_at(WORLD, cell)
     if len(there) != 1:
         return ""
     rid = str(there[0])
-    if reads.cell_of(rid) != cell or reads.deathtrap(rid) or reads.terrain_of(rid) in PIVOT_BARRED or under_cover(ctx, rid):
+    if ml.cell_of(layout, rid) != cell or ml.deathtrap(layout, rid) or ml.terrain_of(layout, rid) in PIVOT_BARRED or under_cover(ctx, rid):
         return ""
-    if is_bridge(ctx, rid) or reads.covered(WORLD, cell) or reads.fronts_from(rid) or reads.side_doors_of(rid):
+    if is_bridge(ctx, rid) or ml.covered(layout, WORLD, cell) or ml.fronts_from(layout, rid) or ml.side_doors_of(layout, rid):
         return ""
     for side in sides:
         if banded(ctx, rid, side, own):
@@ -498,17 +499,17 @@ def open_room(ctx, at, storey, sides, own):
 
 
 def banded(ctx, rid, side, own):
-    reads = ctx.reads
+    layout = ctx.layout
     name = SIDES[side]
     back = SIDES[(side + 2) % 4]
     if stated(ctx, rid, name) or door_in(ctx, rid, name, own):
         return True
-    for other in reads.beside(rid, side):
+    for other in ml.beside(layout, rid, side):
         other = str(other)
         if stated(ctx, other, back) or door_in(ctx, other, back, own):
             return True
         entry = ctx.catalogue.rooms[other]["exits"].get(back, {})
-        if reads.terrain_of(other) in BUILT_TERRAIN and "EXIT" not in entry.get("flags", []):
+        if ml.terrain_of(layout, other) in BUILT_TERRAIN and "EXIT" not in entry.get("flags", []):
             return True
     return False
 

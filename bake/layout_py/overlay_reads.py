@@ -52,9 +52,8 @@ def check_scope(overlay):
 
 
 class OverlayReads:
-    def __init__(self, overlay, reads):
-        self.overlay = overlay
-        self.reads = reads
+    def __init__(self, layout, overlay):
+        self.layout = layout
         self.rooms = overlay.data["rooms"]
         self.empty = {}
         check_scope(overlay)
@@ -73,7 +72,7 @@ class OverlayReads:
         side = side_of(name)
         if not side or kind_of(name) not in DOORWAY_KINDS:
             return False
-        for portal in self.reads.doors.portals_from.get(rid, ()):
+        for portal in self.layout.doors.portals_from.get(rid, ()):
             if str(portal.get("dir", "")) == side and str(portal.get("look", "")) == "model" and str(portal.get("icon", "")) != "path":
                 return True
         return False
