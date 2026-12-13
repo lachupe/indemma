@@ -189,7 +189,9 @@
     "bake.facts.transform_facts",
     "bake.inputs.bake_facts_step"
    ],
-   "imports": {},
+   "imports": {
+    "bake.layout_rooms.transform_layout_rooms": "the layout step's interface: the layout_elevation piece kind, its meta key and the producer schema step 1t reads the elevation records by and refuses an older one"
+   },
    "code": {
     "facts": {
      "python": [
@@ -1220,6 +1222,7 @@
   },
   "far": {
    "modules": [
+    "bake.far.far_geometry",
     "bake.far.far_levels",
     "bake.far.far_levels_file",
     "bake.far.far_packed",
