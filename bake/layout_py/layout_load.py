@@ -3,7 +3,7 @@ overlay layers merged with the props layer and found.json bound, the space rules
 placements and the decks. The state equals the B3 boundary dump (FEAT.599, made by the Godot layout before 3l left it) field by field; `compare` proves it."""
 from __future__ import annotations
 
-from bake.layout_py import layout_found, map_catalogue, map_layout, overlay_load, rule_settings, space_rules_load
+from bake.layout_py import layout_found, layout_land, map_catalogue, map_layout, overlay_load, rule_settings, space_rules_load
 
 NOT_LAYOUT = (
     "catalogue.source_path", "catalogue.bake_folder", "catalogue.load_ms", "rules.elapsed_ms", "overlay._resolved_for",
@@ -19,12 +19,14 @@ class State:
         self.layout, self.catalogue, self.overlay, self.rules, self.extra = layout, catalogue, overlay, rules, extra
 
 
-def load(map_path, project, people, props=None, props_path="", bake_folder=""):
+def load(map_path, project, people, props=None, props_path="", bake_folder="", land=None):
     """Layers 1-3 over the map seed `map_path`: `people` the people step's record, `props` the props pieces ({overlay key: entry}, None
-    for no props layer) and `props_path` the name the props layer is known by (MapOverlay.sources)."""
+    for no props layer) and `props_path` the name the props layer is known by (MapOverlay.sources). `land` a land step's inputs
+    (land_input.of_step): its edge table installed, its land taken where it fits the map (LayoutLand.set_land) and its story held, as
+    LayoutPipeline.load lays the map out for 6e, 6w, 8s and 8; None for 3l, which reads no land."""
     catalogue = map_catalogue.Catalogue(project)
     catalogue.load_map(map_path)
-    made = catalogue.godot(people)
+    made = catalogue.godot(people, land.edge_table if land is not None else None)
     layout = made.props["layout"]
     overlay = overlay_load.load_files(catalogue, project, props, props_path, bake_folder)
     overlay.props["bound_to"] = made
@@ -34,6 +36,8 @@ def load(map_path, project, people, props=None, props_path="", bake_folder=""):
     made.props["rock_floors"] = overlay_load.rock_floors(data)
     made.props["laid_floors"] = overlay_load.laid_floors(data)
     set_decks(layout, catalogue, overlay)
+    if land is not None:
+        take_land(layout, made, land)
     settings = rule_settings.load_file(project)
     made.props["rule_settings"] = settings
     rules = space_rules_load.for_load(catalogue, overlay, settings, project)
@@ -45,14 +49,17 @@ def load(map_path, project, people, props=None, props_path="", bake_folder=""):
     return State(layout, made, overlay, rules, extra)
 
 
-class FoundDecks(RuntimeError):
-    pass
-
-
 def set_decks(layout, catalogue, overlay):
     data = overlay.props["data"]
     map_layout.set_bridges(layout, layout_found.bridges_among(catalogue, data))
     banks = layout_found.stored_banks(catalogue, overlay.props["found"])
     if banks is None:
-        raise FoundDecks("found.json holds no banks for the decks: LayoutLand.find_decks would look for them (run tools/found.gd)")
+        banks = layout_land.bank_pairs(layout)
     map_layout.set_decks(layout, layout_found.decks_among(catalogue, data, banks))
+
+
+def take_land(layout, catalogue, land):
+    surface = land.surface
+    if surface.loaded and surface.fits(catalogue, layout):
+        layout_land.set_land(layout, surface.sampler())
+    map_layout.put(layout, "story", land.story)

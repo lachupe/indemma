@@ -7,6 +7,9 @@ import numpy as np
 from bake.shared import land_codecs
 from bake.shared.world_io import as_folder, read_raster
 
+PER = 8
+CELL = 16.0
+
 
 def load_fine(world):
     return as_folder(world).fine
@@ -53,18 +56,48 @@ def load_cuts(world):
 
 
 def sample_drawn(fine, cuts, box, east, north):
-    """The land as drawn at one point (GroundHeight.at(): the checkerboard triangles, a cut's own side); sample() is bilinear across a cut."""
+    """The land as drawn at one point (GroundHeight.land_at_point(): the checkerboard triangles, a cut's own side, 0 off the grid);
+    sample() is bilinear across a cut."""
     return float(sample_drawn_many(fine, cuts, box, np.array([east], np.float64), np.array([north], np.float64))[0])
 
 
 def sample_drawn_many(fine, cuts, box, east, north):
-    """sample_drawn() at arrays of points (the one owner of the drawn land)."""
+    """sample_drawn() at arrays of points in cells (the one owner of the drawn land, GroundHeight.land_at_point() bit for bit: the
+    fine index rounded to float32 as Godot's Vector2 holds it, 0 off the grid)."""
     shape, east, north = np.shape(east), np.ravel(east).astype(np.float64), np.ravel(north).astype(np.float64)
     rows, columns = fine.shape
-    fx = ((east - (box["west"] - 0.5)) * 8 - 0.5).astype(np.float32).astype(np.float64)
-    fy = (((box["north"] + 0.5) - north) * 8 - 0.5).astype(np.float32).astype(np.float64)
-    cx, cy = np.floor(fx).astype(np.int64), np.floor(fy).astype(np.int64)
-    tx, ty = fx - cx, fy - cy
+    west, top = box["west"], box["north"]
+    fx = ((east - (west - 0.5)) * PER - 0.5).astype(np.float32).astype(np.float64)
+    fy = (((top + 0.5) - north) * PER - 0.5).astype(np.float32).astype(np.float64)
+    cx, cy = np.floor(fx), np.floor(fy)
+    heights = _drawn(fine, cuts, cx.astype(np.int64), cy.astype(np.int64), fx - cx, fy - cy)
+    off = (east < west - 0.5) | (east > west + columns // PER - 0.5) | (north > top + 0.5) | (north < top - rows // PER + 1 - 0.5)
+    return np.where(off, 0.0, heights).reshape(shape)
+
+
+def lattice(fine, cuts, box, origin, step, count):
+    """GroundHeight.lattice() on the fine grid: count x count points from `origin` (world x, z) every `step`, rows by z, as float32
+    (the fine index in float64 and its fraction rounded to float32, as Godot's lattice reads it; 0 off the grid)."""
+    rows, columns = fine.shape
+    west, top = box["west"], box["north"]
+    k = np.arange(count, dtype=np.float64)
+    east = (float(origin[0]) + k * step) / CELL
+    north = -(float(origin[1]) + k * step) / CELL
+    px = (east - (west - 0.5)) * PER - 0.5
+    py = ((top + 0.5) - north) * PER - 0.5
+    cx, cy = np.floor(px), np.floor(py)
+    tx = (px - cx).astype(np.float32).astype(np.float64)
+    ty = (py - cy).astype(np.float32).astype(np.float64)
+    inside_x = (east >= west - 0.5) & (east <= west + columns // PER - 0.5)
+    inside_y = (north <= top + 0.5) & (north >= top - rows // PER + 0.5)
+    grid = (np.repeat(cy, count), np.tile(cx, count), np.repeat(ty, count), np.tile(tx, count))
+    heights = _drawn(fine, cuts, grid[1].astype(np.int64), grid[0].astype(np.int64), grid[3], grid[2])
+    inside = np.repeat(inside_y, count) & np.tile(inside_x, count)
+    return np.where(inside, heights, 0.0).astype(np.float32)
+
+
+def _drawn(fine, cuts, cx, cy, tx, ty):
+    rows, columns = fine.shape
     x0, x1, y0, y1 = (np.clip(v, 0, n - 1) for v, n in ((cx, columns), (cx + 1, columns), (cy, rows), (cy + 1, rows)))
     h00, h10, h01, h11 = (fine[y, x].astype(np.float64) for y, x in ((y0, x0), (y0, x1), (y1, x0), (y1, x1)))
     even = ((cx + cy) & 1) == 0
@@ -72,4 +105,23 @@ def sample_drawn_many(fine, cuts, box, east, north):
                    np.where(tx + ty <= 1.0, h00 + tx * (h10 - h00) + ty * (h01 - h00), h11 + (1 - tx) * (h01 - h11) + (1 - ty) * (h10 - h11)))
     if cuts is not None:
         tri = land_codecs.split_heights(tri, (h00, h10, h01, h11), *(cuts[y, x].astype(np.int64) for y, x in ((y0, x0), (y0, x1), (y1, x0))), tx, ty)
-    return np.asarray(tri, np.float64).reshape(shape)
+    return np.asarray(tri, np.float64)
+
+
+def sampled_at(sampler, x, z):
+    """GroundHeight.land_at_point() over a sampler of whole cells (Source.SAMPLER): the cells' heights bilinearly, a cell's own at
+    its corner."""
+    cell_x, cell_y = x / CELL, -z / CELL
+    i0, j0 = math.floor(cell_x), math.floor(cell_y)
+    fx, fy = cell_x - i0, cell_y - j0
+    if fx < 0.0001 and fy < 0.0001:
+        return float(sampler(i0, j0))
+    if fx > 0.9999 and fy > 0.9999:
+        return float(sampler(i0 + 1, j0 + 1))
+    low = _lerp(float(sampler(i0, j0)), float(sampler(i0 + 1, j0)), fx)
+    high = _lerp(float(sampler(i0, j0 + 1)), float(sampler(i0 + 1, j0 + 1)), fx)
+    return _lerp(low, high, fy)
+
+
+def _lerp(a, b, t):
+    return a + (b - a) * t

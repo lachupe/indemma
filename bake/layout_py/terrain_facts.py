@@ -139,15 +139,8 @@ def bank_sides(layout, rid):
     return bits
 
 
-def is_fixed(layout, rid):
-    surface = layout.ground.land.surface
-    if surface is None:
-        return False
-    raise map_layout.Unported("GroundHeight.is_fixed reads the land surface: the land steps' (6w, 8s)")
-
-
 def grid_floor(layout, rid):
-    return map_layout.frame_of(layout, rid) == map_layout.WORLD and not is_fixed(layout, rid) and not map_layout.realised(layout, rid) \
+    return map_layout.frame_of(layout, rid) == map_layout.WORLD and not ground_choice.is_fixed(layout, rid) and not map_layout.realised(layout, rid) \
         and map_layout.storey_of(layout, rid) == 0 and map_layout.dims_of(layout, rid) == map_layout.ONE \
         and elevation_read.whole_cells(layout, rid)
 

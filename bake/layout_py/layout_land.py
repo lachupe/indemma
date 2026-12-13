@@ -4,10 +4,11 @@ import copy
 import math
 
 from bake.layout_py import godot_math as gm
-from bake.layout_py import ground_choice, layout_placement, layout_seat, map_layout, rect_index
+from bake.layout_py import ground_choice, land_read, layout_placement, layout_seat, map_layout, rect_index
 from bake.layout_py import map_layout as ml
 from bake.layout_py.map_layout import put
 from bake.layout_py.space_elevation import snappedf
+from bake.shared import vec32 as v32
 from bake.room_rules.room_facts import words
 
 
@@ -258,15 +259,200 @@ def apply_elevation(layout, solved):
     layout.apply_ms["stand"] = 0.0
 
 
-def space_level(ground_layout, sid):
-    land = ground_layout.ground.land
-    if land.surface is None or land.source != ground_choice.FINE:
+def use_land(layout, sampler):
+    map_layout.put(layout.land, "sampler", sampler)
+    land_read.sync_ground(layout)
+
+
+def set_land(layout, sampler):
+    land_read.take_land(layout, sampler)
+
+
+UNDER_LAND = ("TUNNEL", "CAVERN", "UNDERWATER")
+LAND_ROOM_SCALE = 0.3
+
+
+def _fine_surface(layout):
+    land = layout.ground.land
+    return land.surface if land.surface is not None and land.source == ground_choice.FINE else None
+
+
+def baked_level(layout, rid):
+    surface = _fine_surface(layout)
+    if surface is None:
         return math.nan
-    raise ground_choice.LandAsked("a baked surface's space levels are the land steps' (LayoutLand.space_level)")
+    entry = surface.room_heights.get(rid)
+    return float(entry["level"]) if isinstance(entry, dict) and "level" in entry else math.nan
 
 
-def space_meets(ground_layout, sid):
-    land = ground_layout.ground.land
-    if land.surface is None or land.source != ground_choice.FINE:
+def space_level(layout, sid):
+    surface = _fine_surface(layout)
+    if surface is None:
+        return math.nan
+    entry = surface.space_heights.get(str(sid))
+    return float(entry["level"]) if isinstance(entry, dict) and "level" in entry else math.nan
+
+
+def space_meets(layout, sid):
+    surface = _fine_surface(layout)
+    if surface is None:
         return []
-    raise ground_choice.LandAsked("a baked surface's space meets are the land steps' (LayoutLand.space_meets)")
+    entry = surface.space_heights.get(str(sid))
+    return entry.get("meets", []) if isinstance(entry, dict) and isinstance(entry.get("meets"), list) else []
+
+
+def baked_floor(layout, rid):
+    if not map_layout.realised(layout, rid) or math.isnan(baked_level(layout, rid)):
+        return math.nan
+    entry = layout.ground.land.surface.room_heights[rid]
+    return float(entry.get("stand", entry["floor"]))
+
+
+def miniature_on_land(layout, space):
+    from bake.layout_py import space_nesting, space_schema, storeys
+    if not map_layout.miniature_space(layout, space):
+        return False
+    if map_layout.frame_of(layout, space_schema.front_room(map_layout.space(layout, space))) != map_layout.WORLD:
+        return False
+    nested = [space]
+    k = 0
+    while k < len(nested):
+        here = nested[k]
+        k += 1
+        if storeys.members_at(layout, here, int(map_layout.space(layout, here).get("front_level", 0)) - 1):
+            return False
+        for other in space_nesting.nested_in(layout, here):
+            if other not in nested:
+                nested.append(other)
+    return True
+
+
+def ground_cells(layout, space, cells):
+    if str(map_layout.space(layout, space).get("display", "")) != "miniature":
+        return list(cells)
+    return cells_taken(cells, room_rects(layout, space))
+
+
+def cells_taken(cells, rects):
+    taken = {}
+    for rect in rects:
+        for cell in rect_index.rect_cells(rect, 0):
+            taken[(cell[0], cell[1])] = True
+    return [cell for cell in cells if (cell[0], cell[1]) in taken]
+
+
+def room_rects(layout, space):
+    from bake.layout_py import space_nesting
+    rects = []
+    nested = [space]
+    k = 0
+    while k < len(nested):
+        here = nested[k]
+        k += 1
+        placed = map_layout.space(layout, here).get("transform", gm.IDENTITY)
+        for rid in map_layout.space(layout, here).get("members", []):
+            rid = str(rid)
+            if rid not in layout.rooms:
+                continue
+            if map_layout.realised(layout, rid):
+                rects.append(map_layout.rect_of(layout, rid))
+                continue
+            if here != space:
+                continue
+            authored = rect_index.authored_rect(layout, rid)
+            end = v32.end(authored)
+            low, high = (math.inf, math.inf), (-math.inf, -math.inf)
+            for corner in ((authored[0], authored[1]), end, (authored[0], end[1]), (end[0], authored[1])):
+                at = gm.transform_xform(placed, v32.v3(corner[0] * map_layout.SIZE, 0.0, -corner[1] * map_layout.SIZE))
+                flat = v32.div(v32.v2(at[0], -at[2]), map_layout.SIZE)
+                low = (min(low[0], flat[0]), min(low[1], flat[1]))
+                high = (max(high[0], flat[0]), max(high[1], flat[1]))
+            rects.append(gm.rect2(low, v32.sub(high, low)))
+        for other in space_nesting.nested_in(layout, here):
+            if other not in nested:
+                nested.append(other)
+    return rects
+
+
+def land_rooms(layout, space):
+    record = map_layout.space(layout, space)
+    said = str(record.get("entry", {}).get("land", ""))
+    if said == "rooms":
+        return True
+    if said == "seat" or not record:
+        return False
+    if "land_rooms_by_rule" not in record:
+        record["land_rooms_by_rule"] = land_rooms_by_rule(layout, space)
+    return bool(record["land_rooms_by_rule"])
+
+
+def land_rooms_by_rule(layout, space):
+    record = map_layout.space(layout, space)
+    if float(record.get("scale", 1.0)) < LAND_ROOM_SCALE or "model" in record.get("entry", {}):
+        return False
+    if record.get("parent", map_layout.WORLD) != map_layout.WORLD or bool(record.get("inside", False)) \
+            or str(record.get("level", {}).get("floor", "")) != "cells" or not miniature_on_land(layout, space):
+        return False
+    members = record.get("members", [])
+    rects = []
+    for member in members:
+        room = str(member)
+        if map_layout.terrain_of(layout, room) in UNDER_LAND or map_layout.frame_of(layout, room) != map_layout.WORLD \
+                or map_layout.storey_of(layout, room) != 0:
+            return False
+        rect = v32.grow(map_layout.rect_of(layout, room), -0.01)
+        for other in rects:
+            if v32.intersects(other, rect):
+                return False
+        if not map_layout.is_free(layout, rect, map_layout.WORLD, 0, members):
+            return False
+        rects.append(rect)
+    return bool(rects)
+
+
+def miniature_ground(layout, record):
+    from bake.shared import vocab
+    stated = str(record.get("entry", {}).get("ground", ""))
+    if stated:
+        return stated
+    counts = {}
+    best = "FIELD"
+    for member in record.get("members", []):
+        rid = str(member)
+        if rid not in layout.rooms:
+            continue
+        terrain = map_layout.terrain_of(layout, rid)
+        if terrain in map_layout.BUILT_OR_DUG or terrain in vocab.terrain("water"):
+            continue
+        counts[terrain] = counts.get(terrain, 0) + 1
+        if counts[terrain] > counts.get(best, 0):
+            best = terrain
+    return best
+
+
+def land_across(layout, rid, direction):
+    for other in map_layout.of_room(layout, rid, direction):
+        if other != rid and not map_layout.water(layout, other) and not map_layout.deathtrap(layout, other):
+            return other
+    return ""
+
+
+def bank_pairs(layout):
+    result = {}
+    for rid in layout.rooms:
+        if not map_layout.water(layout, rid) or map_layout.deathtrap(layout, rid):
+            continue
+        pairs = []
+        for side in (0, 1):
+            one = land_across(layout, rid, map_layout.HORIZONTAL[side])
+            other = land_across(layout, rid, map_layout.HORIZONTAL[side + 2])
+            if not one or not other:
+                continue
+            roads = 0
+            for direction in (map_layout.HORIZONTAL[side], map_layout.HORIZONTAL[side + 2]):
+                if "ROAD" in layout.rooms[rid]["exits"].get(direction, {}).get("flags", []):
+                    roads += 1
+            pairs.append([one, other, roads])
+        if pairs:
+            result[rid] = pairs
+    return result

@@ -3,7 +3,7 @@ from __future__ import annotations
 import math
 
 from bake.layout_py import godot_math as gm
-from bake.layout_py import ground_choice, map_layout
+from bake.layout_py import map_layout
 from bake.layout_py.godot_values import Vector3i
 from bake.room_rules.side_records.geometry import godot_round, line_hash
 from bake.shared import vec32 as v32
@@ -262,6 +262,7 @@ def open_lift(layout, rid):
 
 
 def room_transform(layout, rid, active="", origin=gm.ZERO3I):
+    from bake.layout_py import ground_choice
     frame = map_layout.frame_of(layout, rid)
     cell = map_layout.cell_of(layout, rid)
     if frame == active:

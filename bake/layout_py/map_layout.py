@@ -380,6 +380,11 @@ def kept(layout, id):
     return isinstance(entry, dict) and bool(entry.get("keep", False))
 
 
+def hand_built_floor(layout, id):
+    entry = layout.places.hand.get(id)
+    return isinstance(entry, dict) and bool(entry.get("built_floor", False))
+
+
 def terrain_of(layout, id):
     fields = layout.rooms[id].get("fields", {})
     return str(fields["terrain"][0]) if "terrain" in fields else "FIELD"

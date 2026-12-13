@@ -24,10 +24,10 @@ from bake.shared import godot_variant  # noqa: E402
 BOX = (0, 69, -1, 1)
 
 
-def made_land(folder, owned=(), water=None, steps=(), heights=None):
+def made_land(folder, owned=(), water=None, steps=(), heights=None, land=None):
     west, east, south, north = BOX
     wide, deep = east - west + 1, north - south + 1
-    write_land(folder, BOX)
+    write_land(folder, BOX, heights=land)
     meta = json.load(open(os.path.join(folder, "world.json")))
     coarse = np.zeros((deep * TEXELS, wide * TEXELS), "<f2")
     with open(os.path.join(folder, "height.bin"), "wb") as handle:
@@ -101,7 +101,8 @@ class Reader(unittest.TestCase):
         self.assertIs(inputs.story.data["rooms"], inputs.surface.room_heights)
         self.assertEqual(inputs.surface.room_heights["5"]["floor"], 3.0)
         self.assertEqual(inputs.surface.space_heights, {"space:a": {"level": 1.5}})
-        self.assertFalse(land_input.of_step("6e", folder).story.loaded)
+        self.assertIsNone(land_input.of_step("6e", folder).story)
+        self.assertFalse(land_input.of_step("8", folder, heights_on=False).story.loaded)
         self.assertTrue(inputs.rules)
 
     def test_a_folder_without_a_world_is_no_land(self):

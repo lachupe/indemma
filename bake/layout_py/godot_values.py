@@ -251,6 +251,24 @@ def native(kind):
 NULL_CALLABLE = Opaque("callable", "null::null")
 
 
+class Bound(Opaque):
+    def __new__(cls, target, method, text):
+        made = super().__new__(cls, "callable", text)
+        made.target, made.method = target, method
+        return made
+
+    def __call__(self, *arguments):
+        return getattr(self.target, self.method)(*arguments)
+
+    def get_object(self):
+        return self.target
+
+
+def dumped(value):
+    view = getattr(value, "dumped", None)
+    return view() if callable(view) and not isinstance(value, type) else value
+
+
 def float_text(value):
     if math.isnan(value):
         return "nan"

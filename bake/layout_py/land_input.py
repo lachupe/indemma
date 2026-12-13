@@ -24,7 +24,6 @@ EDGES = "edges_land.json.gz"
 WAYS = "ways.json.gz"
 PEOPLE = "people.json"
 Inputs = namedtuple("Inputs", "mode folder surface story edge_table rules people")
-HeightStory = namedtuple("HeightStory", "data path loaded")
 
 
 class NotALandStep(ValueError):
@@ -36,16 +35,20 @@ def of_step(mode, folder, edges=None, heights_on=True):
         raise NotALandStep("%r is not a land mode of the layout (%s)" % (mode, ", ".join(MODES)))
     held = MODES[mode]
     surface = ws.WorldSurface.of_folder(folder)
-    return Inputs(mode, folder, surface, story_of(folder, held.story and heights_on), edge_table(edges or os.path.join(folder, EDGES)) if held.edges else {},
+    return Inputs(mode, folder, surface, story_of(folder, heights_on) if held.story else None, edge_table(edges or os.path.join(folder, EDGES)) if held.edges else {},
                   held.rules or not way_records_present(folder), os.path.join(folder, PEOPLE))
+
+
+def height_story(data, path, loaded):
+    return gv.GodotObject("HeightStory", {"data": data, "path": path, "loaded": loaded})
 
 
 def story_of(folder, on):
     if not on:
-        return HeightStory({}, "", False)
+        return height_story({}, "", False)
     path = os.path.join(folder, ws.HEIGHTS)
     parsed = ws.pack_cached(path)
-    return HeightStory(parsed, path, True) if isinstance(parsed, dict) else HeightStory({}, path, False)
+    return height_story(parsed, path, True) if isinstance(parsed, dict) else height_story({}, path, False)
 
 
 def edge_table(path):

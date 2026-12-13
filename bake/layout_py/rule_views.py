@@ -3,7 +3,7 @@ dump, so that the layout port asks the one sky rule, the one maze rule and the o
 from __future__ import annotations
 
 from bake.layout_py import map_layout
-from bake.room_rules.room_facts import catalogue as catalogue_mod, maze as maze_mod, sky as sky_mod, trees
+from bake.room_rules.room_facts import catalogue as catalogue_mod, floor as floor_mod, maze as maze_mod, sky as sky_mod, trees
 
 
 class CatalogueView(catalogue_mod.Catalogue):
@@ -33,6 +33,18 @@ class LayoutBeside:
     def beside_stamp(self):
         return map_layout.version_stamp(self.layout)
 
+    WORLD = map_layout.WORLD
+
+    def space_of(self, rid):
+        return map_layout.space_of(self.layout, rid)
+
+    def family_of(self, space):
+        return str(map_layout.space(self.layout, space).get("family", ""))
+
+    def space_rooms(self, space):
+        cells = self.layout.frames.cells.get(space, {})
+        return [str(room) for rooms in cells.values() for room in rooms]
+
 
 class Reads:
     def __init__(self, catalogue, overlay, layout):
@@ -41,8 +53,23 @@ class Reads:
         self.layout = LayoutBeside(layout)
         self.sky = sky_mod.Sky(self.catalogue, self.overlay, self.layout)
 
+    @property
+    def floors(self):
+        return floors_of(self.catalogue.state, self.layout.layout, self.catalogue)
+
     def up_a_tree(self, rid):
         return trees.up_a_tree(self.catalogue, self.overlay, rid)
+
+
+def floors_of(catalogue, layout, view=None):
+    """PlaceFloor's table of a catalogue (floor.Floors), made once and held where MapCatalogue holds it (place_floors)."""
+    held = catalogue.props.get("place_floors")
+    if isinstance(held, floor_mod.Floors):
+        return held
+    made = floor_mod.Floors.held(view or CatalogueView(catalogue), LayoutBeside(layout), catalogue.rock_floors, catalogue.open_skies,
+                                 catalogue.laid_floors)
+    catalogue.props["place_floors"] = made
+    return made
 
 
 def sky_and_maze(catalogue, overlay, layout):

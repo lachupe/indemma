@@ -99,6 +99,9 @@ class Image:
         self.data, self.width, self.height, self.format, self.mipmaps = data, width, height, fmt, mipmaps
         self.text = image_text(data, width, height, fmt, mipmaps)
 
+    def dumped(self):
+        return gv.native(self.text)
+
     def halves(self):
         return np.frombuffer(self.data, "<f2").reshape(self.height, self.width)
 
@@ -125,6 +128,9 @@ class LandCellFacts:
         if image is None:
             return None, reason
         return cls(west, north, wide, deep, image.data), ""
+
+    def dumped(self):
+        return gv.native("held land_cell_facts.gd")
 
     def at(self, x, y):
         i, j = x - self.west, self.north - y
@@ -155,6 +161,40 @@ class WorldRows:
             return None
         return made
 
+    def dumped(self):
+        return gv.native("held world_rows.gd")
+
+    def has(self, table, key):
+        held = self._tables.get(table)
+        return held is not None and key in held.index
+
+    def row(self, table, key):
+        held = self._tables.get(table)
+        if held is None or key not in held.index:
+            return {}
+        return self._row(held, int(held.index[key]))
+
+    def value(self, table, key, field):
+        held = self._tables.get(table)
+        if held is None:
+            raise NoLand("WorldRows %s: the file holds no table %s" % (self.path, table))
+        if key in held.index:
+            found = self._row(held, int(held.index[key]))
+            if field in found:
+                return found[field]
+        if field not in held.defaults:
+            raise NoLand("WorldRows %s: table %s: a row asked for %s, which neither the row nor its defaults hold" % (self.path, table, field))
+        return held.defaults[field]
+
+    def _row(self, held, at):
+        start, end = held.starts[at], held.starts[at + 1]
+        if held.deflated:
+            data = zlib.decompress(held.bytes[start + 4:end])
+        else:
+            data = held.bytes[start:end]
+        decoded = game_file.decode(data)
+        return decoded if isinstance(decoded, dict) else {}
+
     def fill(self, doc):
         self._head = doc.get("head", {})
         self._defaults = doc.get("defaults", {})
@@ -172,7 +212,7 @@ class WorldRows:
 
 class GroundLand:
     def __init__(self):
-        self.source, self.surface, self.sampler, self.image, self.cuts = NO_LAND, None, None, None, None
+        self.source, self.surface, self.sampler, self.image, self.cuts = NO_LAND, None, gv.NULL_CALLABLE, None, None
         self.per, self.west, self.north, self.wide, self.deep = 1, 0, 0, 0, 0
         self.holder, self.cells, self.banks = None, None, None
 
@@ -188,11 +228,11 @@ class GroundLand:
         return made
 
     @classmethod
-    def of_sampler(cls, surface):
+    def of_sampler(cls, reads):
         made = cls()
-        if surface is not None:
-            made.source, made.sampler = SAMPLER, surface.height_at
-            made.facts_of(surface)
+        if reads != gv.NULL_CALLABLE:
+            made.source, made.sampler = SAMPLER, reads
+            made.facts_of(reads.get_object())
         return made
 
     def facts_of(self, land):
@@ -219,6 +259,12 @@ class WorldSurface:
         self.water_falls, self._sheet_group, self._sheet_parted = [], gv.PackedInt32Array(), {}
         self._reach_dense, self._sheet_dense = {}, {}
         self.ledges, self.ledges_shipped = {}, False
+
+    def dumped(self):
+        return gv.native("held world_surface.gd")
+
+    def sampler(self):
+        return gv.Bound(self, "height_at", "RefCounted(world_surface.gd)::height_at")
 
     @classmethod
     def of_folder(cls, folder):

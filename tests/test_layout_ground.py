@@ -9,10 +9,16 @@ from bake.layout import land_layout
 from bake.layout_py import face_depth, ground_choice, map_elevation, map_layout, rule_views, space_elevation, terrain_facts
 from bake.layout_rooms import front_stairs
 from bake.ways import way_encode, way_heights
-from bake.layout_py.godot_values import NULL_CALLABLE, GodotObject, Vector3i
+from bake.layout_py import world_surface
+from bake.layout_py.godot_values import NULL_CALLABLE, Bound, GodotObject, Vector3i
 from bake.shared import relief_height
 
 FRAME = "space:t"
+
+
+class Cells:
+    def height_at(self, x, y):
+        return 10.0 * x + y
 
 
 def room(rid, x, y, terrain, exits=None, storey=0):
@@ -31,11 +37,12 @@ def made(rooms, frame=FRAME, elevation=None, bake_folder=""):
     obj = GodotObject
     layout = obj("MapLayout", {
         "rooms": rooms, "cells": cells, "_world_cells": {} if frame else cells, "paths_drawn": False,
+        "version": 0, "surface_version": 0, "elevation_version": 0,
         "frames": obj("LayoutFrames", {"spaces": {}, "frame_of": dict.fromkeys(rooms, frame) if frame else {},
                                        "cells": {frame: cells} if frame else {}, "chain": {}, "groups": {}, "group_of": {},
                                        "fronts_from": {}, "order": []}),
         "rects": obj("RoomRects", {"sizes": {}, "centres": {}, "scales": {}, "realised": {}, "authored": {}}),
-        "places": obj("RoomPlaces", {"local": {}, "hand": {}}),
+        "places": obj("RoomPlaces", {"local": {}, "hand": {}, "version": 0}),
         "lifted": obj("RoomLifts", {"lifts": {}, "subs": {}}),
         "claimed": obj("SpaceClaims", {"cells": {}}),
         "doors": obj("SpaceDoors", {"front_ways": {}}),
@@ -178,11 +185,12 @@ class GroundShape(unittest.TestCase):
         catalogue, overlay, layout = made(square("FIELD", "FIELD"))
         self.assertEqual(terrain_facts.land_edge(view_of(catalogue, overlay, layout), layout, "c"), [])
 
-    def test_land_under_the_layout_is_refused(self):
+    def test_a_sampled_land_is_read_at_the_cell_corners_and_between_them(self):
         catalogue, overlay, layout = made(square("FIELD", "FIELD"), frame="")
-        layout.ground.land.props["source"] = ground_choice.SAMPLER
-        with self.assertRaises(ground_choice.LandAsked):
-            terrain_facts.land_edge(view_of(catalogue, overlay, layout), layout, "c")
+        layout.ground.props["land"] = world_surface.GroundLand.of_sampler(Bound(Cells(), "height_at", "RefCounted(cells)::height_at"))
+        self.assertEqual(ground_choice.lattice(layout, (0.0, 0.0), 16.0, 2), [0.0, 10.0, -1.0, 9.0])
+        self.assertEqual(ground_choice.land_at_point(layout, 8.0, -8.0), 5.5)
+        self.assertEqual(ground_choice.at_cell(layout, (1, 1, 0)), 11.0)
 
 
 class GroundRecords(unittest.TestCase):

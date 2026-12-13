@@ -95,11 +95,7 @@ class Land:
 
     def at(self, x, z):
         from bake.shared import land_samples
-        east, north = x / CELL, -z / CELL
-        box = self.box
-        if east < box["west"] - 0.5 or east > box["east"] + 0.5 or north > box["north"] + 0.5 or north < box["south"] - 0.5:
-            return 0.0
-        return land_samples.sample_drawn(self.fine, self.cuts, box, east, north)
+        return land_samples.sample_drawn(self.fine, self.cuts, self.box, x / CELL, -z / CELL)
 
 
 class SampledLand(Land):
@@ -119,22 +115,10 @@ class SampledLand(Land):
         return float(rows[row][column])
 
     def at(self, x, z):
+        from bake.shared import land_samples
         if not self.cells.get("rows"):
             return 0.0
-        cell_x, cell_y = x / CELL, -z / CELL
-        i0, j0 = math.floor(cell_x), math.floor(cell_y)
-        fx, fy = cell_x - i0, cell_y - j0
-        if fx < 0.0001 and fy < 0.0001:
-            return self._cell(i0, j0)
-        if fx > 0.9999 and fy > 0.9999:
-            return self._cell(i0 + 1, j0 + 1)
-        low = _lerp(self._cell(i0, j0), self._cell(i0 + 1, j0), fx)
-        high = _lerp(self._cell(i0, j0 + 1), self._cell(i0 + 1, j0 + 1), fx)
-        return _lerp(low, high, fy)
-
-
-def _lerp(a, b, t):
-    return a + (b - a) * t
+        return land_samples.sampled_at(self._cell, x, z)
 
 
 def _cell_text(cell):

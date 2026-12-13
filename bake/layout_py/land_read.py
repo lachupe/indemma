@@ -1,8 +1,78 @@
-"""LandRead (src/shared/map/land_read.gd) over the layout state: the bridges, the border ways and the ledges the elevation wrote, and
-the land cells, of which step 3l has none."""
+"""LandRead (src/shared/map/land_read.gd) over the layout state: the land the layout stands on (the sampler, the ground's land and
+its cell facts and side banks), the bridges, the border ways and the ledges the elevation wrote."""
 from __future__ import annotations
 
-from bake.layout_py import map_layout
+from bake.layout_py import ground_choice, map_layout
+from bake.layout_py import world_surface as ws
+from bake.layout_py.godot_values import Color
+
+SIDE_BANKS = "side_banks.json"
+BANKS = "banks"
+NO_KIND = Color(0.0, 0.0, 0.0, 0.0)
+
+
+class ClassesUnread(NotImplementedError):
+    pass
+
+
+def land_kind(layout, cell):
+    surface = layout.land.sampler.get_object() if map_layout.has_land(layout) else None
+    if surface is None or not hasattr(surface, "class_at"):
+        if isinstance(surface, ws.WorldSurface):
+            raise ClassesUnread("LandRead.land_kind reads the classes image, which world_surface.py does not read (drawn only)")
+        return NO_KIND
+    return surface.class_at(cell[0], cell[1])
+
+
+def cell_facts(layout):
+    if not ground_choice.has_land(layout):
+        return None
+    return layout.ground.land.cells
+
+
+def cell_sea(layout, cell):
+    facts = cell_facts(layout)
+    return facts is not None and facts.sea(cell[0], cell[1])
+
+
+def cell_land(layout, cell):
+    facts = cell_facts(layout)
+    return facts is not None and facts.land(cell[0], cell[1])
+
+
+def side_bank(layout, rid, side):
+    if not ground_choice.has_land(layout):
+        return ""
+    banks = layout.ground.land.banks
+    if banks is None or not banks.has(BANKS, rid):
+        return ""
+    return str(banks.value(BANKS, rid, "sides")[side])
+
+
+def land_sampler(layout):
+    return layout.land.sampler
+
+
+def sync_ground(layout):
+    sampler = layout.land.sampler
+    held = sampler.get_object() if map_layout.has_land(layout) else None
+    if isinstance(held, ws.WorldSurface):
+        ground_choice.attach(layout, held)
+    else:
+        ground_choice.attach_sampler(layout, sampler)
+
+
+def take_land(layout, sampler):
+    map_layout.put(layout.land, "sampler", sampler)
+    sync_ground(layout)
+    map_layout.put(layout, "surface_version", layout.surface_version + 1)
+
+
+def deck_banks(layout, rid):
+    if not map_layout.is_deck(layout, rid):
+        return []
+    banks = layout.land.decks[rid][0]
+    return [str(banks[0]), str(banks[1])]
 
 
 def under_bridge(layout, rid):
@@ -43,8 +113,3 @@ def border_way(layout, rid, direction):
 def has_ledge(layout, rid):
     return rid in layout.land.ledge_rooms
 
-
-def cell_land(layout, cell):
-    if not map_layout.has_land(layout):
-        return False
-    raise map_layout.Unported("LandRead.cell_land reads the land's cell facts: the land steps' (6w, 8s)")
