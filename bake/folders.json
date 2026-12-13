@@ -43,6 +43,7 @@
     "bake.shared.snapshots",
     "bake.shared.solver",
     "bake.shared.stage_clocks",
+    "bake.shared.step_pieces",
     "bake.shared.step_record",
     "bake.shared.step_rows",
     "bake.shared.steps",
@@ -70,6 +71,7 @@
    "name": "inputs",
    "modules": [
     "bake.inputs",
+    "bake.inputs.bake_facts_step",
     "bake.inputs.bed_cells_fault",
     "bake.inputs.core_claims",
     "bake.inputs.curtain_spec",
@@ -204,6 +206,14 @@
     "relief": {
      "python": [
       "relief_read"
+     ],
+     "stop": [
+      "world_bake"
+     ]
+    },
+    "bake_facts": {
+     "python": [
+      "bake.inputs.bake_facts_step"
      ]
     }
    },
@@ -216,10 +226,22 @@
       "data/vocab/landform_words.json",
       "data/world/bake.json"
      ]
+    },
+    "relief": {
+     "code": "relief"
+    },
+    "bake_facts": {
+     "code": "bake_facts",
+     "godot": [
+      "tools/found.gd",
+      "bake/steps/found_tool.gd",
+      "bake/steps/bake_facts.gd"
+     ]
     }
    },
    "entry": [
     "bake.inputs.pandora_match",
+    "bake.inputs.bake_facts_step",
     "relief_read"
    ]
   },

@@ -66,34 +66,31 @@ def compile_world(rooms, bridges=(), surface=None, open_sides=None, not_canyon=(
     return doc
 
 
-def bridges_of(settle_path):
-    """{room id} drawn as a bridge or a deck by a settle file (bake_facts.gd's `bridges`, `decks`), or empty without one."""
-    if not settle_path:
+def bridges_of(settle):
+    """{room id} drawn as a bridge or a deck by step 4's settle input (bake_facts.gd's `bridges`, `decks`), or empty without one."""
+    if not settle:
         return set()
-    with open(settle_path) as handle:
-        doc = json.load(handle)
-    return {str(i) for i in doc.get('bridges') or ()} | {str(i) for i in doc.get('decks') or {}}
+    return {str(i) for i in settle.get('bridges') or ()} | {str(i) for i in settle.get('decks') or {}}
 
 
-def surface_of(settle_path):
-    """{room id} the settle file lays on the land (bake_facts.gd's `surface_ids`), None without one."""
-    if not settle_path:
+def surface_of(settle):
+    """{room id} step 4's settle input lays on the land (bake_facts.gd's `surface_ids`), None without one."""
+    if not settle:
         return None
-    with open(settle_path) as handle:
-        return {str(i) for i in json.load(handle).get('surface_ids') or ()}
+    return {str(i) for i in settle.get('surface_ids') or ()}
 
 
-def compile_into(map_path, out, settle_path=None, spaces=None, found=None, allow_stale=False):
+def compile_into(map_path, out, settle=None, spaces=None, found=None, allow_stale=False):
     """The bake's call (world_bake.py, at the start of every run): the objects for the map into OUT/landform_groups.json and
     OUT/room_land.json.gz, which bake/land/landform_field.py reads in every stage after; their inputs are the manifest's (bake/needs.py), the
-    settle's bridges among them (`settle_path`), and the drawn layout the bake stamps (`spaces`, `found`: world_bake's --spaces and
+    settle's bridges among them (`settle`), and the drawn layout the bake stamps (`spaces`, `found`: world_bake's --spaces and
     --found, bake/inputs/spaces.py client_spaces())."""
     from bake.land import landform_field
     from bake.inputs.hand_readers import read_land_extras
     from bake.side_plan.open_sides import hand_open_sides
     rooms = land_world.load(map_path)
     layout = land_world.read_drawn(map_path, spaces, found, allow_stale)
-    doc = compile_world(rooms, bridges_of(settle_path), surface_of(settle_path), hand_open_sides()[0], read_land_extras()['not_canyon'],
+    doc = compile_world(rooms, bridges_of(settle), surface_of(settle), hand_open_sides()[0], read_land_extras()['not_canyon'],
                         not_crest=read_land_extras()['not_crest'], layout=layout)
     os.makedirs(out, exist_ok=True)
     dump(os.path.join(out, landform_field.GROUPS), doc)
@@ -112,14 +109,16 @@ def main(argv=None):
     ap.add_argument('--map', default=None)
     ap.add_argument('--out', required=True)
     ap.add_argument('--calibration', default=None, help='JSON rows (data/vocab/land_calibration.json)')
-    ap.add_argument('--settle', default=None, help="a settle file (the bake's): its bridges and decks span canyons")
+    ap.add_argument('--no-settle', action='store_true', help='leave out the settle_input pieces from the store')
     ap.add_argument('--spaces', default=None, help="a `found bake-input` file: the drawn layout (default: found.json's `bake`)")
     a = ap.parse_args(argv)
+    from bake.shared import step_pieces
     from bake.inputs.hand_readers import read_land_extras
     from bake.side_plan.open_sides import hand_open_sides
     rooms = land_world.load(a.map)
     layout = land_world.read_drawn(a.map, a.spaces)
-    doc = compile_world(rooms, bridges_of(a.settle), surface_of(a.settle), hand_open_sides()[0], read_land_extras()['not_canyon'],
+    settle = None if a.no_settle else (step_pieces.document(step_pieces.SETTLE) or None)
+    doc = compile_world(rooms, bridges_of(settle), surface_of(settle), hand_open_sides()[0], read_land_extras()['not_canyon'],
                         not_crest=read_land_extras()['not_crest'], layout=layout)
     inputs = dict(INPUTS)
     inputs['map'] = a.map or land_world.store_paths.map_path()

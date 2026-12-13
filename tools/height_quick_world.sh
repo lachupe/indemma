@@ -59,10 +59,9 @@ for tag in 1m 1t 1r 2 2p 3l 3 4; do
 done
 # The Arda inputs: the one resolver (tools/store_paths.py arda)
 arda="$(python3 tools/store_paths.py arda)"
-mapfile -t command < <(python3 -m bake.recipe command quick "--map=$map" "--arda=$arda" "--settle=$work/4/out/settle_input.json" \
-  "--census=$work/4/out/census_storyoff.json" "--readings=$work/2/out/reading_facts.json" "--people=$work/2p/out/people.json" \
+mapfile -t command < <(python3 -m bake.recipe command quick "--map=$map" "--arda=$arda" "--people=$work/2p/out/people.json" \
   "--edges=$work/3/out/edges.json.gz" "--front-stairs=$work/3l/out/front_stairs.json" "--pandora-match=$work/1m/out/pandora_match.json" \
-  "--facts=$work/1t/out/terrain_facts.json" "--relief=$work/1r/out/relief.json" "--out=$work/world")
+  "--facts=$work/1t/out/terrain_facts.json" "--out=$work/world")
 "${command[@]}" > "$work/bake.log" 2>&1 \
   || { echo "height_quick_world: FAILED: world_bake.py --surface quick ($work/bake.log)" >&2; exit 1; }
 # The two bakes share the story: the rooms' floors are the release's, but for the few the rivers' drain after the solve

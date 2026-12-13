@@ -37,11 +37,7 @@ def room(name, terrain, exits, sky=None):
 class NaturalPlaces(unittest.TestCase):
     def test_the_bake_reads_the_clients_table(self):
         rooms = {"1": room("Animal Pen", "INDOORS", []), "2": room("Hills", "HILLS", []), "7658": room("A Washed-out Trail", "SHALLOW", [])}
-        with tempfile.TemporaryDirectory() as folder:
-            settle = os.path.join(folder, "settle_input.json")
-            with open(settle, "w") as handle:
-                json.dump({"natural": {"1": "HILLS", "7658": "FIELD", "999": "FIELD"}}, handle)
-            self.assertEqual(attach_natural(rooms, settle), 2, "a room the map lacks is left")
+        self.assertEqual(attach_natural(rooms, {"natural": {"1": "HILLS", "7658": "FIELD", "999": "FIELD"}}), 2, "a room the map lacks is left")
         self.assertEqual(natural_places(rooms), {"1": "HILLS", "7658": "FIELD"})
         self.assertEqual(attach_natural({}, None), 0)
 

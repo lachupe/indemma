@@ -225,11 +225,13 @@ class MapStamps(unittest.TestCase):
                 self.assertLess(steps.index(tag), steps.index(reader))
 
     def test_the_world_bake_and_the_later_stamps_read_them_from_their_own_in(self):
-        flags = {"pandora_match.json": "--pandora-match", "terrain_facts.json": "--facts", "relief.json": "--relief"}
+        flags = {"pandora_match.json": "--pandora-match", "terrain_facts.json": "--facts"}
         for reader in ("5", "7"):
             words = self.commands[reader][0]
             for name, flag in flags.items():
                 self.assertEqual(words[words.index(flag) + 1], "%s/%s/in/%s" % (WORK, reader, name), (reader, flag))
+            for kind in ("relief", "fact", "settle_input", "census_storyoff"):
+                self.assertIn(("store", kind), recipe.RELEASE_STEPS[reader].reads, (reader, kind))
         for reader in ("1t", "1r"):
             self.assertIn("--match=%s/%s/in/pandora_match.json" % (WORK, reader), self.commands[reader][0])
 

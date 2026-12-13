@@ -83,21 +83,22 @@ def makers(kind, key, value):
 def export(tx, got, out, say=print):
     facts = [v for _k, v in sorted(tx.all(OUTPUT).items())]
     data = document(facts)
-    write(data, out)
+    if out is not None:
+        write(data, out)
     info = got.notes.get(NAME) or {"counts": {}, "contradictions": []}
     for line, n in data["counts"].items():
         say("%-28s %d" % (line, n))
     for line, n in sorted(info["counts"].items()):
         say("reading: %-40s %d" % (line, n))
     say("%d contradictions (queue)" % len(info["contradictions"]))
-    say("reading facts: %d -> %s" % (len(facts), out))
+    say("reading facts: %d -> %s" % (len(facts), out or "store"))
     return len(facts)
 
 
 def main(argv=None):
     from bake.inputs import transform
-    return transform.main(sys.modules[__name__], "The room readings' height facts of every room on the piece store: reading_facts.json.",
-                          None, argv)
+    return transform.main(sys.modules[__name__], "The room readings' height facts of every room on the piece store.",
+                          False, argv)
 
 
 if __name__ == "__main__":

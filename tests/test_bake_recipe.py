@@ -59,10 +59,10 @@ class ReleaseDryRun(unittest.TestCase):
         cls.steps, cls.every, cls.tags = dry_run()
 
     def recipe_of(self, tag, tier, out, **more):
-        return recipe.command(tier, MAP, out, arda=store_paths.arda(), settle=into(tag, "settle_input.json"), census=into(tag, "census_storyoff.json"),
-                              edges=into(tag, "edges.json.gz"), readings=into(tag, "reading_facts.json"), people=into(tag, "people.json"),
+        return recipe.command(tier, MAP, out, arda=store_paths.arda(),
+                              edges=into(tag, "edges.json.gz"), people=into(tag, "people.json"),
                               front_stairs=into(tag, "front_stairs.json"), pandora_match=into(tag, "pandora_match.json"),
-                              facts=into(tag, "terrain_facts.json"), relief=into(tag, "relief.json"), **more)
+                              facts=into(tag, "terrain_facts.json"), **more)
 
     def test_stage_one_and_two_are_the_recipes(self):
         self.assertEqual(after(self.steps[5], "python3"), self.recipe_of("5", "release-land", out_of("5"), keep=out_of("5", "keep")))
@@ -105,11 +105,9 @@ class ReleaseDryRun(unittest.TestCase):
         self.assertEqual(by["reading facts"][:3], ["python3", "-m", "bake.facts.transform_facts"])
         self.assertEqual(by["rooms layout"][:3], ["python3", "-m", "bake.layout_rooms.transform_layout_rooms"])
         self.assertEqual(by["rooms"][:3], ["python3", "-m", "bake.rooms.transform_rooms"])
-        self.assertTrue(all(word in by["bake facts"] for word in ("tools/found.gd", "bake-input")))
+        self.assertEqual(by["bake facts"][:3], ["python3", "-m", "bake.inputs.bake_facts_step"])
         self.assertNotIn("env", by["bake facts"])
         self.assertIn("--people=%s" % into("4", "people.json"), by["bake facts"])
-        self.assertIn("--facts=%s" % out_of("4", "settle_input.json"), by["bake facts"])
-        self.assertIn("--census=%s" % out_of("4", "census_storyoff.json"), by["bake facts"])
         self.assertIn("--people=%s" % into("3l", "people.json"), by["rooms layout"])
         self.assertIn("--front-stairs=%s" % out_of("3l", "front_stairs.json"), by["rooms layout"])
         self.assertIn("--out=%s" % out_of("3r", "rooms.json.gz"), by["rooms"])
@@ -393,15 +391,15 @@ class ReleaseResume(StubRelease):
 
 
 class Tiers(unittest.TestCase):
-    steps = dict(edges="/e", people="/p", front_stairs="/f", readings="/r", pandora_match="/m", facts="/t", relief="/l")
-    paths = dict(steps, arda="/a", settle="/s", census="/c", workers=8, dump="/d/inputs.pkl", keep="/k")
+    steps = dict(edges="/e", people="/p", front_stairs="/f", pandora_match="/m", facts="/t")
+    paths = dict(steps, arda="/a", workers=8, dump="/d/inputs.pkl", keep="/k")
 
     def test_release_stage_two_ships_the_ledges_from_the_notch(self):
-        two = recipe.command("release-world", MAP, "/o", arda="/a", settle="/s", census="/c", snapshot_run="/run", keep="/k", **self.steps)
+        two = recipe.command("release-world", MAP, "/o", arda="/a", snapshot_run="/run", keep="/k", **self.steps)
         self.assertIn("--ledges", two)
         self.assertFalse(two[two.index("--ledges") + 1].endswith(".json"))
         self.assertEqual(two[two.index("--from-stage") + 1], "fine_field")
-        one = recipe.command("release-land", MAP, "/o", arda="/a", settle="/s", census="/c", keep="/k", **self.steps)
+        one = recipe.command("release-land", MAP, "/o", arda="/a", keep="/k", **self.steps)
         self.assertNotIn("--ledges", one)
 
     def test_baseline_tiers_keep_their_flags(self):
@@ -411,18 +409,17 @@ class Tiers(unittest.TestCase):
         self.assertIn("--surface-dump", fast)
         self.assertEqual(full[full.index("--surface") + 1], "release")
         self.assertIn("--planes-faces=all", full)
-        self.assertNotIn("--ledges", full)   # written down: the baseline's reference is one stage (docs/current/bake-pipeline.md)
+        self.assertNotIn("--ledges", full)
 
-    def test_quick_reads_the_readings_it_is_given(self):
-        quick = recipe.command("quick", MAP, "/o", arda="/a", settle="/s", census="/c", **self.steps)
-        self.assertEqual(quick[quick.index("--readings") + 1], "/r")
+    def test_quick_runs_with_quick_surface(self):
+        quick = recipe.command("quick", MAP, "/o", arda="/a", **self.steps)
         self.assertEqual(quick[quick.index("--surface") + 1], "quick")
 
     def test_every_tier_takes_the_steps_files_and_has_no_default(self):
         for tier in recipe.TIERS:
             argv = recipe.command(tier, MAP, "/o", **self.paths)
-            self.assertEqual([argv[argv.index(flag) + 1] for flag in ("--edges", "--people", "--front-stairs", "--readings", "--pandora-match", "--facts", "--relief")],
-                             ["/e", "/p", "/f", "/r", "/m", "/t", "/l"])
+            self.assertEqual([argv[argv.index(flag) + 1] for flag in ("--edges", "--people", "--front-stairs", "--pandora-match", "--facts")],
+                             ["/e", "/p", "/f", "/m", "/t"])
             for left in self.steps:
                 with self.assertRaises(ValueError, msg=(tier, left)):
                     recipe.command(tier, MAP, "/o", **dict(self.paths, **{left: None}))

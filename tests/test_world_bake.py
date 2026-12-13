@@ -413,21 +413,17 @@ class ReliefLook(unittest.TestCase):
         data = {"area": "made-up", "inputs": {"map": {"sha1": "abc"}}, "rooms": {"mume:1": {"height": 5.0}},
                 "ring": [{"room": "mume:2", "height": 4.0}], "climbs": [{"upper": "mume:1", "lower": "mume:2"}],
                 "cues": [{"at": [3, 4], "height": 9.0, "kind": "high", "room": "mume:1"}]}
-        with tempfile.TemporaryDirectory() as folder:
-            path = os.path.join(folder, "relief.json")
-            with open(path, "w") as handle:
-                json.dump(data, handle)
-            ids = {"mume:1": "1", "mume:2": "2"}
-            got = world_bake.load_relief(path, "made-up", "abc", ids)
-            self.assertEqual(got["heights"], {"1": 5.0})
-            self.assertEqual(got["ring"], {"2": 4.0})
-            self.assertEqual(got["climbs"], {frozenset(("1", "2"))})
-            self.assertEqual(got["cues"][0]["at"], (3, 4))
-            for name, sha, known in (("another", "abc", ids), ("made-up", "other-map", ids), ("made-up", "abc", {"mume:1": "1"})):
-                with self.assertRaises(SystemExit):
-                    world_bake.load_relief(path, name, sha, known)
+        ids = {"mume:1": "1", "mume:2": "2"}
+        got = world_bake.load_relief("made-up", "abc", ids, data=data)
+        self.assertEqual(got["heights"], {"1": 5.0})
+        self.assertEqual(got["ring"], {"2": 4.0})
+        self.assertEqual(got["climbs"], {frozenset(("1", "2"))})
+        self.assertEqual(got["cues"][0]["at"], (3, 4))
+        for name, sha, known in (("another", "abc", ids), ("made-up", "other-map", ids), ("made-up", "abc", {"mume:1": "1"})):
             with self.assertRaises(SystemExit):
-                world_bake.load_relief(os.path.join(folder, "none.json"), "made-up", "abc", ids)
+                world_bake.load_relief(name, sha, known, data=data)
+        with self.assertRaises(SystemExit):
+            world_bake.load_relief("made-up", "abc", ids, data={})
 
     def summit_case(self, cue, hard=(), soft=None, region=None):
         # 40 x 40 cells at 2 texels: a flat land at 10; the heightmap has a ridge running north-south 3 cells east
@@ -657,17 +653,11 @@ class ReliefLand(unittest.TestCase):
                           "mume:3": {"height": 7.0, "area": "hills", "zone": {"floor": 6.0, "summit": 20.0}}},
                 "ring": [{"room": "mume:2", "height": 4.0}], "climbs": [],
                 "cues": [{"at": [3, 4], "height": 9.0, "kind": "high", "room": "mume:1"}]}
-        with tempfile.TemporaryDirectory() as folder:
-            path = os.path.join(folder, "relief.json")
-            with open(path, "w") as handle:
-                json.dump(data, handle)
-            ids = {"mume:1": "1", "mume:2": "2", "mume:3": "3"}
-            got = world_bake.load_relief(path, "made-up", "abc", ids, ["hills"])
-            # read with other areas than the recipe's relief_with (a re-solve that forgot --with, the map of 2026-11-25), or the
-            # recipe names one the reading was not read with: refused, never stood half a zone
-            for also in ((), ["hills", "dales"]):
-                with self.assertRaises(SystemExit):
-                    world_bake.load_relief(path, "made-up", "abc", ids, also)
+        ids = {"mume:1": "1", "mume:2": "2", "mume:3": "3"}
+        got = world_bake.load_relief("made-up", "abc", ids, ["hills"], data=data)
+        for also in ((), ["hills", "dales"]):
+            with self.assertRaises(SystemExit):
+                world_bake.load_relief("made-up", "abc", ids, also, data=data)
         self.assertEqual(got["heights"], {"1": 5.0})                    # the area's own rooms
         self.assertEqual(got["ring"], {"2": 4.0, "3": 7.0})             # held outside its mask: the ring, and the hills' room
         self.assertEqual(got["with"], {"3": "hills"})

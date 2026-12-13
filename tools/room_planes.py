@@ -272,15 +272,15 @@ def pcg(parts, n, x0, tol=1e-10, most=20000):
     return x, most_it, worst
 
 
-def story_orders(map_path, reading_path=None):
+def story_orders(map_path, readings=None):
     """The orders the story solve holds (bake.land.readings.exit_orders(), the one reader load_reading_facts() shares):
-    the readings' unheld orders of the exit tier (`reading_path`, the bake's --readings FILE) and the hand's orders (terrain_facts_hand.json,
-    any tier), less the hand's veto, as (lower, upper, amount) by room id. [] without the map or the readings' file (None: readings off);
-    a fact naming a room not on the map is skipped."""
+    the readings' unheld orders of the exit tier (step 2's `fact` pieces when `readings` is True or "store", or a list in tests)
+    and the hand's orders (terrain_facts_hand.json, any tier), less the hand's veto, as (lower, upper, amount) by room id.
+    [] without the map or with readings off; a fact naming a room not on the map is skipped."""
     from bake.land.readings import exit_orders
-    if not map_path or not reading_path or not os.path.exists(map_path) or not os.path.exists(reading_path):
+    if not map_path or not os.path.exists(map_path) or readings in (None, False, "off"):
         return []
-    return exit_orders(map_path, reading_path)
+    return exit_orders(map_path, None if readings in (True, "store") else readings)
 
 
 # A free room's plane falls at most this toward a portal's door at the side (units over the half cell): under the cave mouths' LIP (bake/

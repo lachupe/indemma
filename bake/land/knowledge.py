@@ -235,7 +235,7 @@ def load_layer(rooms, map_path, wanted, paths, recipe):
                  "border": {id_of[k] for k in area.get("border", []) if k in id_of},
                  "facts": [], "pins": {}, "veto": set(), "settings": layer_settings(recipe, name)}
         if entry["kind"] == "surface" and entry["settings"]["prior"] == "relief":
-            entry["relief"] = load_relief(paths["relief"], name, match["map"]["sha1"], id_of, entry["settings"]["relief_with"])
+            entry["relief"] = load_relief(name, match["map"]["sha1"], id_of, entry["settings"]["relief_with"])
         taken, held = area_facts(generated, name)
         for raw in taken:
             fact = fact_of(raw)
@@ -308,22 +308,23 @@ def relief_problem(data, path, name, id_of, also=()):
     return ""
 
 
-def load_relief(path, name, map_sha1, id_of, also=()):
-    """The relief reading of one area as the bake takes it ("prior": "relief"): {"heights": {room id: height} of
-    the rooms it read, "ring": the same of its ring outside the mask, "climbs": the exits it lists as climbs (as
-    frozensets of two room ids), "cues": its high and low points beside rooms, "file", "sha1"}. Refused, loudly,
-    when the file is another area's, was read from another map, names a room this map has not (a rekey), or was
-    read with other areas than `also` (bake.json's relief_with): a stale reading would stand rooms where they no longer are."""
-    try:
-        with open(path, encoding="utf-8") as handle:
-            data = json.load(handle)
-    except (OSError, ValueError) as error:
-        sys.exit("the relief reading %s cannot be read (%s): %s asks for \"prior\": \"relief\"" % (path, error, name))
-    problem = relief_problem(data, path, name, id_of, also)
+def load_relief(name, map_sha1, id_of, also=(), data=None):
+    """The relief reading of one area as the bake takes it ("prior": "relief"), from step 1r's `relief` piece (or `data` in tests):
+    {"heights": {room id: height} of the rooms it read, "ring": the same of its ring outside the mask, "climbs": the exits it lists as
+    climbs (as frozensets of two room ids), "cues": its high and low points beside rooms, "file", "sha1"}. Refused, loudly, when the
+    piece is missing, is another area's, was read from another map, names a room this map has not (a rekey), or was read with other
+    areas than `also` (bake.json's relief_with): a stale reading would stand rooms where they no longer are."""
+    from bake.shared import step_pieces
+    where = step_pieces.label(step_pieces.RELIEF)
+    if data is None:
+        data = step_pieces.relief(name)
+    if not data:
+        sys.exit("no relief piece for %s in %s: %s asks for \"prior\": \"relief\" (release step 1r)" % (name, where, name))
+    problem = relief_problem(data, where, name, id_of, also)
     if problem:
         sys.exit(problem)
     if data.get("inputs", {}).get("map", {}).get("sha1") != map_sha1:
-        sys.exit("the relief reading %s was made from another map: release step 1r stamps it (tools/relief_read.py --restamp)" % path)
+        sys.exit("the relief reading %s was made from another map: release step 1r stamps it (tools/relief_read.py --restamp)" % where)
     ring = {id_of[row["room"]]: float(row["height"]) for row in data.get("ring", [])}
     ring.update({id_of[key]: float(room["height"]) for key, room in data["rooms"].items() if room.get("area")})
     return {"heights": {id_of[key]: float(room["height"]) for key, room in data["rooms"].items() if not room.get("area")},
@@ -332,7 +333,6 @@ def load_relief(path, name, map_sha1, id_of, also=()):
             "climbs": {frozenset((id_of[c["upper"]], id_of[c["lower"]])) for c in data.get("climbs", [])},
             "cues": [{"at": (int(c["at"][0]), int(c["at"][1])), "height": float(c["height"]), "kind": c["kind"],
                       "room": c.get("room"), "room_id": id_of.get(c.get("room"))} for c in data.get("cues", [])],
-            # The reading's frame at each room: the zone's floor and summit level there (relief_land()).
             "frame": {id_of[key]: (float(room["zone"]["floor"]), float(room["zone"]["summit"]))
                       for key, room in data["rooms"].items() if isinstance(room.get("zone"), dict) and "floor" in room["zone"]},
-            "file": os.path.basename(path), "sha1": sha1_of(path), "schema": data.get("schema")}
+            "file": where, "sha1": step_pieces.digest(data), "schema": data.get("schema")}

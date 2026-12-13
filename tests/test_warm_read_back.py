@@ -162,13 +162,19 @@ class Fixture:
         with open(twin_of(people), "w") as handle:
             handle.write(json.dumps(cls.people, sort_keys=True))
         write_json(stairs, {})
-        write_json(settle, {"natural": {}, "house_floors": [], "deck_fronts": {}})
+        from bake.shared import step_pieces
+        from bake.shared.store import Store, store_path
+        store = Store(store_path())
+        try:
+            with store.tx() as tx:
+                step_pieces.put_sections(tx, step_pieces.SETTLE, {"natural": {}, "house_floors": [], "deck_fronts": {}}, "bake_facts")
+        finally:
+            store.close()
         write_json(found, cls.found)
-        argv = ["--map", cls.map, "--arda", cls.arda, "--settle", settle, "--found", found, "--story-passes", str(len(PASSES)),
+        argv = ["--map", cls.map, "--arda", cls.arda, "--found", found, "--story-passes", str(len(PASSES)),
                 "--edges", os.path.join(work, "edges.json.gz"), "--front-stairs", stairs, "--people", people, "--tile-pieces", "land",
                 "--readings", "off", "--story-cache", story_cache, "--out", os.path.join(work, "land"),
-                "--pandora-match", os.path.join(work, "pandora_match.json"), "--facts", os.path.join(work, "terrain_facts.json"),
-                "--relief", os.path.join(work, "relief.json")]
+                "--pandora-match", os.path.join(work, "pandora_match.json"), "--facts", os.path.join(work, "terrain_facts.json")]
         arda_cache._MEMORY.clear()
         cls.seen = []
         cls.recording_after_windows = []
