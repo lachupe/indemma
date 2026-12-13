@@ -152,10 +152,21 @@ class Step(unittest.TestCase):
         finally:
             store.close()
 
-    def put(self, table, props=True):
+    def put(self, table, props=True, people=True, stairs=True):
+        from bake.layout_rooms import transform_layout_rooms
+        from bake.people import transform_people
         put_table(self.path, self.inputs[0], table)
         if props:
             self.put_props({"mume:1": {"baked_props": []}})
+        store = Store(self.path)
+        try:
+            with store.tx() as tx:
+                if people:
+                    tx.set_step(transform_people.NAME, "code")
+                if stairs:
+                    tx.set_step(transform_layout_rooms.NAME, "code")
+        finally:
+            store.close()
         self.store = Store(self.path)
         self.addCleanup(self.store.close)
 
@@ -251,6 +262,18 @@ class Step(unittest.TestCase):
         with self.assertRaises(pieces.NoProps):
             self.run_step()
         self.assertFalse(os.path.exists(self.out))
+
+    def test_a_store_without_people_step_is_refused(self):
+        from bake.people import people_pieces
+        self.put(faced_table(), people=False)
+        with self.assertRaises(people_pieces.NoPeople):
+            self.run_step()
+
+    def test_a_store_without_stairs_step_is_refused(self):
+        from bake.layout_rooms import stair_pieces
+        self.put(faced_table(), stairs=False)
+        with self.assertRaises(stair_pieces.NoStairs):
+            self.run_step()
 
     def test_the_props_move_the_key(self):
         one = tel.faces_key("code", self.inputs[0], self.land, [FACE], tel.props_sums({"mume:1": b"a"}))

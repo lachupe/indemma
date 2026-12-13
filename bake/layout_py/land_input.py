@@ -21,8 +21,6 @@ from bake.layout_py import world_surface as ws
 Mode = namedtuple("Mode", "story rules edges game_overlay shell ledges")
 MODES = {"6e": Mode(False, False, False, False, False, False), "6w": Mode(True, True, True, False, False, False),
          "8s": Mode(True, True, True, False, True, True), "8": Mode(True, False, False, True, True, True)}
-FRONT_STAIRS = "front_stairs.json"
-PEOPLE = "people.json"
 CAVE_SHELL = "cave_shell.bin"
 SCHEMA = 1
 Inputs = namedtuple("Inputs", "mode folder surface story edge_table ends front people shell")
@@ -32,7 +30,7 @@ class NotALandStep(ValueError):
     pass
 
 
-def of_step(mode, folder, edges=None, heights_on=True, ends=None):
+def of_step(mode, folder, edges=None, heights_on=True, ends=None, people=None, front=None):
     if mode not in MODES:
         raise NotALandStep("%r is not a land mode of the layout (%s)" % (mode, ", ".join(MODES)))
     held = MODES[mode]
@@ -41,9 +39,13 @@ def of_step(mode, folder, edges=None, heights_on=True, ends=None):
         raise ws.NoLand(surface.error or ("%s: land did not load" % folder))
     if held.shell and not os.path.exists(os.path.join(folder, CAVE_SHELL)):
         raise ws.NoLand("no %s at %s" % (CAVE_SHELL, folder))
+    if not isinstance(people, dict):
+        raise ws.NoLand("no people record (run step 2p first)")
+    if not isinstance(front, dict):
+        raise ws.NoLand("no front stairs record (run step 3l first)")
     story = story_of(folder, heights_on) if held.story else None
     return Inputs(mode, folder, surface, story, edge_table(edges) if held.edges else {},
-                  None if held.rules else ends, front_stairs(folder), os.path.join(folder, PEOPLE), held.shell)
+                  None if held.rules else ends, front, people, held.shell)
 
 
 def height_story(data, path, loaded):
@@ -66,18 +68,3 @@ def edge_table(table):
     if not isinstance(table, dict) or not isinstance(table.get("sides"), dict) or not isinstance(table.get("doors"), dict):
         raise ws.NoLand("edge table has no sides or doors section (run step 6e first)")
     return table
-
-
-def schema_part(path, part):
-    parsed = ws.pack_cached(path) if ws.pack_exists(path) else None
-    if not isinstance(parsed, dict) or int(parsed.get("schema", 0)) != SCHEMA or not isinstance(parsed.get(part), dict):
-        return None
-    return parsed[part]
-
-
-def front_stairs(folder):
-    path = os.path.join(folder, FRONT_STAIRS)
-    rooms = schema_part(path, "rooms")
-    if rooms is None:
-        raise ws.NoLand("no front stairs record at %s" % path)
-    return rooms

@@ -81,7 +81,7 @@ class Recipe(unittest.TestCase):
         titles = [title for _, title, _ in steps]
         layout = steps[[t.startswith("rooms layout") for t in titles].index(True)]
         self.assertIn("--front-stairs=%s" % recipe.step_file(work, "3l", "front_stairs.json"), layout[2])
-        self.assertIn("--people=%s" % recipe.step_in(work, "3l", "people.json"), layout[2])
+        self.assertFalse(any(word.startswith("--people") for word in layout[2]), layout[2])
         words = steps[[t.startswith("edges") for t in titles].index(True)][2]
         self.assertFalse(any(word.startswith(("MUME_WORLD_FINE=", "--front-stairs")) for word in words), words)
 
@@ -89,17 +89,23 @@ class Recipe(unittest.TestCase):
         argv = [a for _, t, a in recipe.inputs(MAP, "/w") if t.startswith("rooms layout")][0]
         self.assertEqual(argv[:3], ["python3", "-m", "bake.layout_rooms.transform_layout_rooms"])
         taken = transform_layout_rooms.words(argv[3:])
-        self.assertEqual((taken.front_stairs, taken.people, taken.map), (recipe.step_file("/w", "3l", "front_stairs.json"), recipe.step_in("/w", "3l", "people.json"), MAP))
+        self.assertEqual((taken.front_stairs, taken.map), (recipe.step_file("/w", "3l", "front_stairs.json"), MAP))
 
-    def test_the_layout_step_refuses_a_run_without_the_people(self):
+    def test_the_layout_step_refuses_a_run_without_front_stairs_or_people_pieces(self):
+        from bake.people import people_pieces
         with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
-            transform_layout_rooms.words(["--map=" + MAP, "--front-stairs=/w/3l/out/front_stairs.json"])
-        with self.assertRaises(SystemExit) as raised:
-            transform_layout_rooms.main(["--map=" + MAP, "--people=/w/3l/in/people.json", "--front-stairs=/w/3l/out/front_stairs.json"])
-        self.assertIn("is not a file", str(raised.exception))
+            transform_layout_rooms.words(["--map=" + MAP])
+        with tempfile.TemporaryDirectory() as tmp:
+            store = Store(os.path.join(tmp, "s.sqlite"))
+            try:
+                with self.assertRaises(people_pieces.NoPeople):
+                    people_pieces.doc_of(store.reader())
+            finally:
+                store.close()
 
     def test_the_steps_declare_their_folders(self):
-        self.assertEqual(recipe.RELEASE_STEPS["3l"].reads[0], ("2p", "people.json"))
+        self.assertIn(("store", "people"), recipe.RELEASE_STEPS["3l"].reads)
+        self.assertNotIn(("2p", "people.json"), recipe.RELEASE_STEPS["3l"].reads)
         for tag in ("5", "7"):
             self.assertIn(("store", "layout_room"), recipe.RELEASE_STEPS[tag].reads, tag)
             self.assertIn(("store", "room_fact"), recipe.RELEASE_STEPS[tag].reads, tag)

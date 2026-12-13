@@ -163,7 +163,7 @@ class TheCheck(unittest.TestCase):
         from bake.layout import transform_layout
         with tempfile.TemporaryDirectory() as folder:
             with self.assertRaises(transform_layout.NoLandHere):
-                transform_layout.produce("unused.mm2", folder, os.path.join(folder, "out"), {})
+                transform_layout.produce("unused.mm2", folder, os.path.join(folder, "out"), {}, {}, {})
 
 
 class TheGameOverlay(unittest.TestCase):

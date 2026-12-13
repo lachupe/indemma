@@ -156,7 +156,6 @@ PAINT_KINDS = tuple("paint.world." + part for part in FIELD_PARTS) + (paint_file
 COVER_KINDS = tuple("cover_field.world." + part for part in FIELD_PARTS)
 SIDE_READS = ("height_fine.bin", "height.bin", "classes.bin", "cuts.bin", "water_sheet.bin", "heights.json", "edges.json.gz", "sides.json",
               "surface.json", "mouth_seats.json", "planes_faces.json", "side_land.json", "water.json", "sea_mask.bin", landform_field.GROUPS, landform_field.ROOMS)
-LAND_LAYOUT_READS = (("2p", "people.json"), ("3l", "front_stairs.json"), ("3l", "front_stairs.var"))
 RELEASE_FILES = (("2p", "people.json"), ("2p", "people.var"), ("3r", "rooms.json.gz"), ("3r", "rooms.var"), ("3l", "front_stairs.json"),
                  ("3l", "front_stairs.var")) + world_files(WORLD_FILES) + (("8w", WAYS_RECORDS), ("8w", "ways.var"), ("8", "*"), ("8o", "*"),
                  ("8i", "*"), ("8x", "*"), ("8f", "*"), ("8te", "room_tiles.bin"))
@@ -184,7 +183,7 @@ RELEASE_STEPS = {
                   reads=store_reads(transform_props),
                   writes=tuple(("store", kind) for kind in props_kinds.KINDS + ("props.code",))),
     "3l": Code(sources=True, python=("bake.layout_rooms.transform_layout_rooms",), data=("data/world/rule_settings.json",), entry="bake.layout_rooms.transform_layout_rooms",
-               reads=(("2p", "people.json"), ("2p", "people.var")) + store_reads(transform_layout_rooms),
+               reads=store_reads(transform_layout_rooms),
                writes=("front_stairs.json", "front_stairs.var", ("store", "layout_room"), ("store", "layout_space"), ("store", "layout_stair"), ("store", "layout_storey"), ("store", "layout_land"), ("store", "layout_elevation"), ("store", "layout_rooms.code"))),
     "1t": Code(rows=("terrain_facts",), entry="bake.facts.terrain_facts",
                sources=True, data=(FACTS_HAND,),
@@ -199,7 +198,7 @@ RELEASE_STEPS = {
     "5": Code(sources=True, python=("world_bake",), entry="world_bake", reads=BAKE_READS + EDGE_READS,
               writes=LAND_FILES + tuple(("store", kind) for kind in LAND_KINDS + (snapshots.STORE_KIND,) + surface_resume.STORE_KINDS)),
     "6e": Code(sources=True, rows=("edge_land",), entry="bake.edge_land.transform_edge_land",
-               reads=tuple(("5", name) for name in WAY_LAND_FILES) + LAND_LAYOUT_READS + tuple(("store", kind) for kind in ("edge", "door", "exit_door", "side_row", "frame", "world_moved", "model", "edge_land", "edge_table", "land_cells.land", "side_bank.land", "props_room")),
+               reads=tuple(("5", name) for name in WAY_LAND_FILES) + tuple(("store", kind) for kind in ("edge", "door", "exit_door", "side_row", "frame", "world_moved", "model", "edge_land", "edge_table", "land_cells.land", "side_bank.land", "props_room", "people", "layout_stair")),
                writes=tuple(("store", kind) for kind in ("land_answer", "land_asked", "edge_land.code"))),
     "6c": Code(sources=True,
                rows=("cave_shell_members",), entry="bake.cave_shell.shell_members",
@@ -207,7 +206,7 @@ RELEASE_STEPS = {
                writes=(("store", "shell_room"), ("store", "shell_frame"))),
     "6w": Code(sources=True, rows=("way_land",), entry="bake.ways.land_ways",
                reads=tuple(("5", name) for name in WAY_LAND_FILES)
-               + LAND_LAYOUT_READS + EDGE_LAND_READS
+               + EDGE_LAND_READS + (("store", "layout_stair"),)
                + tuple(("store", kind) for kind in WAY_BASE_KINDS if ("store", kind) not in EDGE_LAND_READS),
                writes=tuple(("store", baked_layout.kind_of(kind, baked_layout.LAND)) for kind in baked_layout.KINDS)
                + tuple(("store", kind) for kind in way_pieces.KINDS + (way_pieces.READS, code_ran.kind_of(way_pieces.BY)))),
@@ -235,7 +234,7 @@ RELEASE_STEPS = {
                writes=TAIL_FILES["7k"] + tuple(("store", kind) for kind in shell_pieces.KINDS)),
     "8s": Code(sources=True, rows=("way_seat",), entry="bake.ways.seat_pieces",
                reads=world_files(WAY_SEAT_FILES)
-               + LAND_LAYOUT_READS + EDGE_LAND_READS
+               + EDGE_LAND_READS + (("store", "layout_stair"),)
                + tuple(("store", kind) for kind in WAY_BASE_KINDS + WAY_STAGE_KINDS if ("store", kind) not in EDGE_LAND_READS),
                writes=tuple(("store", baked_layout.kind_of(kind, baked_layout.SEAT)) for kind in baked_layout.KINDS)
                + tuple(("store", kind) for kind in seat_pieces.KINDS + (seat_pieces.READS, code_ran.kind_of(seat_pieces.BY)))),
@@ -243,7 +242,7 @@ RELEASE_STEPS = {
                reads=tuple(("store", kind) for kind in WAY_STAGE_KINDS + seat_pieces.KINDS),
                writes=(WAYS_RECORDS, "ways.var")),
     "8": Code(sources=True, rows=("layout",), entry="bake.layout.transform_layout",
-              reads=world_files(WORLD_FILES) + (("8w", WAYS_RECORDS), ("8w", "ways.var")) + LAND_LAYOUT_READS + (("store", "props_room"),),
+              reads=world_files(WORLD_FILES) + (("8w", WAYS_RECORDS), ("8w", "ways.var"), ("store", "props_room"), ("store", "people"), ("store", "layout_stair")),
               writes=("found_land.json", "overlay.var") + tuple(("store", kind) for kind in LAYOUT_KINDS)),
     "8o": Code(
         python=("bake.ground_owners.ground_owners",),
@@ -334,7 +333,7 @@ def inputs(map, work):
     terrain_facts = [PYTHON, "-m", "bake.facts.terrain_facts", "--all", "--map=%s" % map]
     edges = [PYTHON, "-m", "bake.edges.transform_edges", "--map=%s" % map]
     people = [PYTHON, "-m", "bake.people.transform_people", "--map=%s" % map, "--out=%s" % people_file(work)]
-    layout_rooms = [PYTHON, "-m", "bake.layout_rooms.transform_layout_rooms", "--map=%s" % map, "--people=%s" % step_in(work, "3l", "people.json"),
+    layout_rooms = [PYTHON, "-m", "bake.layout_rooms.transform_layout_rooms", "--map=%s" % map,
                     "--front-stairs=%s" % step_file(work, "3l", "front_stairs.json")]
     rooms = [PYTHON, "-m", "bake.rooms.transform_rooms", "--map=%s" % map, "--out=%s" % step_file(work, "3r", "rooms.json.gz")]
     props = [PYTHON, "-m", "bake.props.transform_props", "--map=%s" % map]

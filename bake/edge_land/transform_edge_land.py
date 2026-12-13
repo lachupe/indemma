@@ -22,6 +22,8 @@ from bake.shared.common import PROJECT
 from bake.edge_land import answers as land_answers
 from bake.edge_land.answered_edges import ANSWER, ASKED, FACES, NoAlternative, UnlistedAnswer, answered
 from bake.edges import land_ask
+from bake.layout_rooms import kinds as layout_kinds, stair_pieces
+from bake.people import people_pieces
 from bake.props import kinds as props_kinds, pieces as props_pieces
 from bake.edge_land.land_cells import NoLand
 from bake.edge_land.side_banks import NoBanks
@@ -31,7 +33,7 @@ from bake.shared.gzip_io import gzip_writer
 
 NAME = "edge_land"
 def inputs(stage):
-    return edge_pieces.KINDS + (land_cells_step.kind(stage), side_banks.kind(stage), props_kinds.ROOM)
+    return edge_pieces.KINDS + (land_cells_step.kind(stage), side_banks.kind(stage), props_kinds.ROOM, people_pieces.KIND, layout_kinds.STAIR)
 
 
 class AnswersFailed(Exception):
@@ -40,13 +42,13 @@ class AnswersFailed(Exception):
         self.code = 1
 
 
-def faces_of(questions, map_path, land, props):
+def faces_of(questions, map_path, land, props, people, front):
     """{question: answer} of the face questions on stage 1's land `land`: the 6e layout on it (transform_layout_rooms.land_step) asked
     whether each side shows a raised face (answers.faces)."""
     if not questions:
         return {}
     from bake.layout_rooms import transform_layout_rooms
-    state = transform_layout_rooms.land_step("6e", map_path, land, props).state
+    state = transform_layout_rooms.land_step("6e", map_path, land, props, people, front).state
     return land_answers.faces(state.catalogue, state.overlay, state.layout, questions)
 
 
@@ -67,13 +69,22 @@ def props_sums(held):
     return {key: hashlib.sha256(data).hexdigest() for key, data in sorted(held.items())}
 
 
-def faces_key(code, map_path, land, questions, props):
+def piece_sums(held):
+    import hashlib
+    return {key: hashlib.sha256(data).hexdigest() for key, data in sorted(held.items())}
+
+
+def faces_key(code, map_path, land, questions, props, people=None, stairs=None):
     """What the face answers are answers of: the step's data files (manifest.static_code(); a change of its Python empties the held answers, Dirty), the bake's input sums with the map's, the land's content
-    (land_sums()), the props pieces the rooms are laid out with (props_sums()), and the face questions."""
+    (land_sums()), the props, people and front-stairs pieces the rooms are laid out with, and the face questions."""
     from bake.shared import manifest
     from bake import bake_inputs
-    return manifest.key({"code": code, "inputs": bake_inputs.input_sums({"map": map_path}), "land": land_sums(land), "props": props,
-                         "questions": questions})
+    body = {"code": code, "inputs": bake_inputs.input_sums({"map": map_path}), "land": land_sums(land), "props": props, "questions": questions}
+    if people is not None:
+        body["people"] = people
+    if stairs is not None:
+        body["stairs"] = stairs
+    return manifest.key(body)
 
 
 def run_step(store, map_path, land, out, stage, say=print, ask=None):
@@ -105,13 +116,18 @@ def run_step(store, map_path, land, out, stage, say=print, ask=None):
         answers = {}
     held = d.all_bytes(ANSWER)
     from bake.shared import manifest
+    reader = store.reader()
+    people = people_pieces.doc_of(reader)
+    front = stair_pieces.ids_of(reader, {k: i for i, k in keys.items()})
     props = d.all_bytes(props_kinds.ROOM)
-    key = canon(faces_key(manifest.static_code(NAME), map_path, land, faces, props_sums(props)))
+    key = canon(faces_key(manifest.static_code(NAME), map_path, land, faces, props_sums(props),
+                          piece_sums(d.all_bytes(people_pieces.KIND)), piece_sums(d.all_bytes(layout_kinds.STAIR))))
     read_back = not d.all and d.get_bytes(ASKED, FACES) == key and all(q in held for q in faces)
     if read_back:
         answers.update({q: load(held[q]) for q in faces})
     elif faces:
-        answers.update((ask or faces_of)(faces, map_path, land, {k: load(v) for k, v in props.items()}))
+        loaded_props = {k: load(v) for k, v in props.items()}
+        answers.update(ask(faces, map_path, land, loaded_props) if ask else faces_of(faces, map_path, land, loaded_props, people, front))
     missing = [q for q in questions if q not in answers]
     if missing:
         raise AnswersFailed(missing)
@@ -160,7 +176,7 @@ def main(argv=None):
     try:
         run_step(store, a.map, a.land, a.out, a.stage)
     except (AnswersFailed, NoAlternative, UnlistedAnswer, land_answers.NotAQuestion, NoLand, NoBanks, world_surface.NoLand,
-                props_pieces.NoProps) as error:
+                props_pieces.NoProps, people_pieces.NoPeople, stair_pieces.NoStairs) as error:
         print("edge_land: %s; nothing put, no file written" % error, file=sys.stderr)
         return getattr(error, "code", 1)
     finally:

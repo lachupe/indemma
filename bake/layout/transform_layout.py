@@ -20,12 +20,11 @@ class NoLandHere(ValueError):
     pass
 
 
-def produce(map_path, input_dir, out, props, project=PROJECT):
+def produce(map_path, input_dir, out, props, people, front, project=PROJECT):
     """The found tool's `land` verb on the step's in/ folder (found_tool.land): the placement answers searched on its land, checked,
     written as found_land.json with overlay.var into `out`; the game's load laid out on the land through the seat (lay_out), its records
     filled and encoded (baked()). Returns the baked state."""
     from bake.layout_py import found_tool, land_input, layout_land, overlay_load
-    from bake.layout_py.godot_values import load_json
     from bake.layout_rooms import transform_layout_rooms as chain
     from bake.ways import way_records
     try:
@@ -34,7 +33,7 @@ def produce(map_path, input_dir, out, props, project=PROJECT):
         raise NoLandHere("found land: %s" % error) from error
     if ends is None:
         raise NoLandHere("found land: no way records in %s" % input_dir)
-    land = land_input.of_step(MODE, input_dir, ends=ends)
+    land = land_input.of_step(MODE, input_dir, ends=ends, people=people, front=front)
     found_path = os.path.join(project, overlay_load.FOUND_LAYER[len(overlay_load.RES):])
 
     def relayout(state):
@@ -49,7 +48,7 @@ def produce(map_path, input_dir, out, props, project=PROJECT):
         baked["state"] = chain.baked(chain.lay_out(map_path, land.people, props, chain.PROPS_LAYER, project, land, state))
         return state
 
-    found_tool.land(map_path, project, load_json(land.people), found_path, input_dir, out, relayout, load, props, chain.PROPS_LAYER, land)
+    found_tool.land(map_path, project, land.people, found_path, input_dir, out, relayout, load, props, chain.PROPS_LAYER, land)
     return baked["state"]
 
 
@@ -62,10 +61,17 @@ def put(store, state, stage=baked_layout.WORLD):
 
 def run_step(store, map_path, input_dir, out, say=print, state=None):
     if state is None:
+        from bake.inputs import room_reading
+        from bake.layout_rooms import stair_pieces
+        from bake.people import people_pieces
         from bake.props import pieces
+        from bake.shared import keys as keys_mod
+        ids = {k: str(i) for i, k in keys_mod.overlay_keys(room_reading.load(map_path)).items()}
         with store.tx() as tx:
             props = pieces.rooms_of(tx)
-        state = produce(map_path, input_dir, out, props)
+            people = people_pieces.doc_of(tx)
+            front = stair_pieces.ids_of(tx, ids)
+        state = produce(map_path, input_dir, out, props, people, front)
     counts = put(store, state)
     say("layout: %d pieces of %d rooms; %d changed, %d the same, %d removed" % (
         counts["pieces"], len(state.get("room_ids", [])), counts["changed"], counts["same"], counts["removed"]))
@@ -144,7 +150,7 @@ def main(argv=None):
         else:
             export(store, a.out)
     except (NoLandHere, world_surface.NoLand, way_records.WrongRecords, found_tool.PlacementCheckFailed, layout_found.NotAFoundLayer, pieces.NoProps,
-            baked_layout.NotALayout, game_file.NotDecoded, layout_rows.NotNative) as error:
+            baked_layout.NotALayout, game_file.NotDecoded, layout_rows.NotNative, LookupError) as error:
         print("layout: %s; nothing put, no file written" % error, file=sys.stderr)
         return getattr(error, "code", 1)
     finally:

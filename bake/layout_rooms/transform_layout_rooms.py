@@ -29,7 +29,7 @@ REACH = WHOLE_MAP
 SKIPPABLE = True
 INPUTS = ("room", "exit", "cell", "entry", "people", "props_room")
 PROPS_LAYER = "store:props_room"
-RUN = {"map": None, "people": None}
+RUN = {"map": None}
 
 
 class LandFolderNotEmpty(RuntimeError):
@@ -66,16 +66,15 @@ def place(state, surface=None):
     return state
 
 
-def lay_out(map_path, people_path, props, props_layer, project=PROJECT, land=None, state=None):
+def lay_out(map_path, people, props, props_layer, project=PROJECT, land=None, state=None):
     """Layers 1-9 of the layout over the map seed: the load (layout_load.load; `land` a land step's inputs, land_input.of_step, None for
     3l's no land; `state` an already loaded state, the found tool's), place(), then the vertical seat over the way rules on the live
     state."""
     from bake.layout_py import layout_load
-    from bake.layout_py.godot_values import load_json
     if state is None:
-        state = layout_load.load(map_path, project, load_json(people_path), props, props_layer, land=land)
+        state = layout_load.load(map_path, project, people, props, props_layer, land=land)
     place(state, land.surface if land is not None else None)
-    return seated(state, map_path, people_path, props, project, land)
+    return seated(state, map_path, people, props, project, land)
 
 
 def ways_laid(made):
@@ -86,7 +85,7 @@ def ways_laid(made):
     return front_stairs.laid_of(rule_views.Reads(state.catalogue, state.overlay, state.layout), state.layout, made.land, made.positions)
 
 
-def seated(state, map_path, people_path, props, project=PROJECT, land=None):
+def seated(state, map_path, people, props, project=PROJECT, land=None):
     from bake.edges import land_ask
     from bake.layout import land_layout
     from bake.layout_rooms import layout_emit, seat_vertical
@@ -99,7 +98,7 @@ def seated(state, map_path, people_path, props, project=PROJECT, land=None):
     rooms = Catalogue.read(map_path)
     readers = layout_emit.Readers(catalogue, overlay, layout)
     emit = layout_emit.Emit(catalogue, overlay, readers)
-    world = World(rooms, Overlay.load(rooms, project, props=props), People.read(rooms, people_path), layout_emit.LiveLayout(emit))
+    world = World(rooms, Overlay.load(rooms, project, props=props), People.of_doc(rooms, people), layout_emit.LiveLayout(emit))
     world.prepare()
     positions = {rid: tuple(rooms.rooms[rid]["coord"]) for rid in rooms.keys}
     ground = land_layout.Land(land.folder) if land is not None else land_layout.SampledLand(no_land())
@@ -126,24 +125,26 @@ def baked(made):
     return baked_layout.state_of(state.catalogue, state.layout)
 
 
-def land_step(mode, map_path, folder, props, project=PROJECT, edges=None):
+def land_step(mode, map_path, folder, props, people, front, project=PROJECT, edges=None):
     """A land step's layout (6e, 6w, 8s) on its own in/ folder `folder` (land_input.of_step: the land, the story, the edge table where the
     mode reads one, the way records' ends, the front stairs and the people record), laid out through the seat."""
     from bake.layout_py import land_input
-    land = land_input.of_step(mode, folder, edges)
+    land = land_input.of_step(mode, folder, edges=edges, people=people, front=front)
     return lay_out(map_path, land.people, props, PROPS_LAYER, project, land)
 
 
-def produce(map_path, people_path, tx, project=PROJECT, say=print):
+def produce(map_path, tx, project=PROJECT, say=print):
     from bake.edges import land_ask
     from bake.layout_py import map_layout as ml
     from bake.layout_rooms import front_stairs, layout_emit
+    from bake.people import people_pieces
     from bake.shared import plate_rim
     from bake.props import pieces as props_pieces
     from bake.ways import ground_placed, placed_ways
     props = props_pieces.rooms_of(tx)
+    people = people_pieces.doc_of(tx)
     say("layout_rooms: the layout of the whole map")
-    made = lay_out(map_path, people_path, props, PROPS_LAYER, project)
+    made = lay_out(map_path, people, props, PROPS_LAYER, project)
     catalogue, overlay, layout = made.state.catalogue, made.state.overlay, made.state.layout
     stairs = front_stairs.made(placed_ways.Ways(made.world, land_ask.Asked({}), ways_laid(made), [], ground_placed.Ground(), {}), layout,
                                plate_rim.HOLE_MARGIN)
@@ -179,7 +180,7 @@ def all_calls(got):
 
 
 def compute(calls, tx, got):
-    made = produce(RUN["map"], RUN["people"], tx, got.project)
+    made = produce(RUN["map"], tx, got.project)
     keys = {str(i): k for i, k in got.keys.items()}
     return {piece: value for piece, value in pieces(made, keys).items() if calls.intersection(makers(piece[0], piece[1], value))}
 
@@ -223,11 +224,10 @@ def seeded(argv):
 def words(argv=None):
     from bake.inputs import transform
     parser = transform.arguments("The layout facts the room rules read, one layout_room piece a room.", "")
-    parser.add_argument("--people", default=None, help="the people step's record: the step's in/people.json (required)")
     parser.add_argument("--front-stairs", default=None, help="where front_stairs.json and its twin are written: the step's out/front_stairs.json (required)")
     taken = parser.parse_args(argv)
-    if not taken.people or not taken.front_stairs:
-        parser.error("--people=FILE and --front-stairs=FILE are required: the step reads its in/ and writes its out/")
+    if not taken.front_stairs:
+        parser.error("--front-stairs=FILE is required: the step writes its out/")
     return taken
 
 
@@ -237,9 +237,7 @@ def main(argv=None):
     from bake.shared.store import Store, store_path
     seeded(argv)
     a = words(argv)
-    if not os.path.isfile(a.people):
-        raise SystemExit("layout_rooms: --people=%s is not a file: the people step's record is this step's input" % a.people)
-    RUN.update(map=a.map or paths.map_path(), people=a.people)
+    RUN.update(map=a.map or paths.map_path())
     store = Store(a.store or store_path())
     try:
         transform.run(sys.modules[__name__], store, RUN["map"], a.front_stairs or "", a.readings, ingest=not a.no_ingest)
