@@ -7,9 +7,8 @@ import hashlib
 import math
 import os
 
-from bake.layout_py import godot_math as gm
-from bake.layout_py import map_layout
-from bake.layout_py.godot_values import GodotObject, PackedStringArray, Vector3, Vector3i, native, load_json
+from bake.layout_py import edge_doors, godot_math as gm, map_layout
+from bake.layout_py.godot_values import GodotObject, PackedStringArray, Vector3, Vector3i, load_json, native
 from bake.shared import exit_rule, keys, map_seed, vec32
 
 MAP_FILE = "map.txt"
@@ -255,6 +254,12 @@ class Catalogue:
             return key
         return self.unresolved(key, "not a room key (FIX.915: only mume:<server id> and mm:<MMapper id> name rooms; rewrite an old one with tools/fix915_rekey.py)")
 
+    def stable_key(self, rid):
+        if rid not in self.rooms:
+            return ""
+        server = str(self.rooms[rid].get("server_id", ""))
+        return SERVER_PREFIX + server if server else keys.unserved_key(rid)
+
     def unresolved(self, key, why):
         self.unresolved_keys[key] = why
         return ""
@@ -262,9 +267,10 @@ class Catalogue:
     def field(self, rid, key, fallback=""):
         return str(self.rooms[rid]["fields"].get(key, [fallback])[0])
 
-    def godot(self, people):
-        """The MapCatalogue object as LayoutPipeline.load() leaves it after the parse (MapCatalogue.sibling()'s fields, the layout made
-        for it, WayRecords.mark_laid()); `people` the people step's record (PlacePeople's held record)."""
+    def godot(self, people, edge_table=None):
+        """The MapCatalogue object as LayoutPipeline.load() leaves it after the parse (EdgeDoors.install() of `edge_table` when given,
+        MapCatalogue.sibling()'s fields, the layout made for it, WayRecords.mark_laid()); `people` the people step's record (PlacePeople's
+        held record)."""
         made = GodotObject("MapCatalogue", {
             "rooms": self.rooms, "server_ids": self.server_ids, "cells": self.cells, "source_path": self.source_path,
             "bake_folder": "", "xml_version": self.xml_version, "error": "", "warnings": self.warnings,
@@ -277,6 +283,8 @@ class Catalogue:
             "_by_fingerprint_for": -1, "_fingerprint_lock": native("Mutex"), "_derived": {}, "_memo_lock": native("Mutex"),
             "rule_settings": None})
         made.props["layout"] = map_layout.new(made)
+        if edge_table:
+            edge_doors.install(made, edge_table)
         for meta in LAID_METAS:
             made.meta[meta] = True
         made.meta["place_people"] = people

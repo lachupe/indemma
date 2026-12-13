@@ -55,6 +55,8 @@ var pieces: Array[MeshInstance3D] = []
 var faded: bool = false
 var extent := AABB()
 var earthen: bool = false
+var model_path: String = ""
+var model_seat := Transform3D.IDENTITY
 
 const ENTRANCE_PIECE: String = "entrance_piece"
 const ENTRANCE_TALL: String = "entrance_tall"
@@ -183,12 +185,14 @@ func attach_inhabited_porch(icon_kind: String, record: Dictionary) -> void:
 	if str(record.get("kind", "")) == "barrow":
 		return
 	var title: String = str(record.get("name", "")).to_lower()
-	var model_path: String = str(record.get("model", "")).to_lower()
+	var lower_model: String = str(record.get("model", "")).to_lower()
 	for bad: String in RoomWindows.UNINHABITED_WORDS:
-		if title.contains(bad) or model_path.contains(bad):
+		if title.contains(bad) or lower_model.contains(bad):
 			return
 	var y: float = clampf(extent.size.y * 0.35, 1.8, 2.8)
 	PropLights.attach_porch(self, Vector3(extent.get_center().x, extent.position.y + y, extent.position.z - 0.35))
+	if not model_path.is_empty():
+		ModelWindows.attach(self, model_path, model_seat, record)
 
 func build_model(path: String, across: float, deep: float, tallest: float = INF) -> bool:
 	return place_model(path, across, deep, tallest, 0.0, false, "Model")
@@ -245,6 +249,8 @@ func place_model(path: String, across: float, deep: float, tallest: float, aside
 		var piece: MeshInstance3D = add_piece(each[0], seat * (each[1] as Transform3D), model_material(each[2]), label)
 		piece.set_meta("faded_material", MaterialLibrary.see_through(each[2], FADE_OPACITY, true, HouseDoor.of_house(self))); piece.set_meta(HouseDoor.LEAF, each[3])
 	set_meta("model", path)
+	model_path = path
+	model_seat = seat
 	return true
 
 var model_look: Dictionary = {}

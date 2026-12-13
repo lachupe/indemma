@@ -263,9 +263,10 @@ func view(args: String) -> String:
 		"next": camera_controller.cycle_view(1)
 		"prev", "previous": camera_controller.cycle_view(-1)
 		"high": camera_controller.focus_room()
+		"oblique": camera_controller.oblique_view()
 		"third": camera_controller.third_person()
 		"first": camera_controller.first_person_view()
-		_: return "next, prev, first, third or high"
+		_: return "next, prev, first, third, high or oblique"
 	return ""
 
 ## #turn left|right: a quarter turn of the orbit camera, eased (FEAT.292).

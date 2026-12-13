@@ -443,6 +443,11 @@ def kept(layout, id):
     return isinstance(entry, dict) and bool(entry.get("keep", False))
 
 
+def hand_built_floor(layout, id):
+    entry = layout.places.hand.get(id)
+    return isinstance(entry, dict) and bool(entry.get("built_floor", False))
+
+
 def terrain_of(layout, id):
     fields = layout.rooms[id].get("fields", {})
     return str(fields["terrain"][0]) if "terrain" in fields else "FIELD"
@@ -688,6 +693,7 @@ def holes(layout, frame):
     spaces = layout.frames.spaces
     candidates = {}
     if frame != WORLD and str(spaces.get(frame, {}).get("icon", "")) == "ship":
+        layout.claimed.holes[frame] = []
         return []
     if frame == WORLD:
         for name, record in spaces.items():
@@ -734,7 +740,8 @@ def holes(layout, frame):
         if flanks >= 2 and not cell[2] < ground and settled(layout, cell, frame):
             found.append(cell)
     found.sort()
-    return found
+    layout.claimed.holes[frame] = found
+    return list(found)
 
 
 def around_cell(layout, rid, dx, dy):
@@ -773,3 +780,7 @@ def footprint_level(layout, cell):
     if name is None or name not in layout.frames.spaces:
         return math.nan
     return float(layout.frames.spaces[name].get("land", math.nan))
+
+
+from bake.layout_py import rect_index
+from bake.layout_py import rect_index as rx

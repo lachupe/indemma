@@ -179,12 +179,14 @@ def modelled_rooms(buildings):
     return found
 
 
-def read(input_dir, store):
+def read(input_dir, store, stage="world"):
     from bake.layout import baked_layout
+    from bake.shared import world_io
     from bake.side_pieces import frame_land_file
 
-    layout = baked_layout.read(store.reader(), LAYOUT_FIELDS)["layout"]
-    table = paths.read_json(os.path.join(input_dir, "edges.json.gz"))
+    reader = store.reader()
+    layout = baked_layout.read(reader, LAYOUT_FIELDS)["layout"]
+    table = world_io.parse_edges(world_io.file_of(reader, world_io.EDGES, stage))
     frames = plain(layout["frames"])
     rects = plain(layout["rects"])
     claimed = plain(layout["claimed"])
@@ -453,6 +455,9 @@ def main(argv=None):
         record = compose(read(args.input_dir, store))
     except FileNotFoundError as error:
         print("ground_owners: missing input: %s" % error.filename, file=sys.stderr)
+        return 1
+    except LookupError as error:
+        print("ground_owners: missing input: %s" % error, file=sys.stderr)
         return 1
     finally:
         store.close()

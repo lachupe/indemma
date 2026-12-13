@@ -275,22 +275,23 @@ static func _lay_out(result: LayoutResult, opts: Options) -> void:
 		push_warning("found.json, the placements: %s; %s" % [placed["state"], placed["why"]])
 	layout.found_placed = {"fits": placed["fits"]} if placed["state"] == "stored" else {}
 	result.placed = {"state": placed["state"], "why": placed["why"]}
-	if opts.hand_spaces:
-		LayoutSpaces.apply_spaces(layout, overlay.spaces(), rules, OverlayPositions.room_positions(overlay))
-	else:
-		LayoutSpaces.apply_spaces(layout, {}, rules, {})
+	var section: Dictionary = overlay.spaces() if opts.hand_spaces else {}
+	var positions: Dictionary = OverlayPositions.room_positions(overlay) if opts.hand_spaces else {}
+	LayoutSpaces.apply_spaces(layout, section, rules, positions)
 	ReliefScale.apply(layout, overlay)
 	result.base_moved = layout.places.base_moved.duplicate()
 	result.timings["rules_ms"] = roundi(rules.elapsed_ms)
 	_end(result, "spaces", "spaces_ms", at)
 	at = _begin("elevation")
-	GroundChoice.write_elevation(layout, SpaceElevation.solve(catalogue, overlay, layout, parallel))
+	var solved: Dictionary = SpaceElevation.solve(catalogue, overlay, layout, parallel)
+	GroundChoice.write_elevation(layout, solved)
 	_end(result, "elevation", "elevation_ms", at)
 	at = Time.get_ticks_usec()
 	PathRules.find_all(layout, catalogue, overlay, result.surface)
 	result.timings["paths_ms"] = _ms_since(at)
 	at = _begin("water")
-	WaterFlow.give_paces(layout, WaterFlow.paces(catalogue, overlay))
+	var paces: Dictionary = WaterFlow.paces(catalogue, overlay)
+	WaterFlow.give_paces(layout, paces)
 	WaterFlow.field(catalogue, layout)
 	_end(result, "water", "water_ms", at)
 	_check(result, opts)

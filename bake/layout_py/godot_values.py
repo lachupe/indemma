@@ -251,6 +251,24 @@ def native(kind):
 NULL_CALLABLE = Opaque("callable", "null::null")
 
 
+class Bound(Opaque):
+    def __new__(cls, target, method, text):
+        made = super().__new__(cls, "callable", text)
+        made.target, made.method = target, method
+        return made
+
+    def __call__(self, *arguments):
+        return getattr(self.target, self.method)(*arguments)
+
+    def get_object(self):
+        return self.target
+
+
+def dumped(value):
+    view = getattr(value, "dumped", None)
+    return view() if callable(view) and not isinstance(value, type) else value
+
+
 def float_text(value):
     if math.isnan(value):
         return "nan"
@@ -263,7 +281,8 @@ def float_text(value):
 
 
 def var_to_str(value, typed=None):
-    """GDScript's var_to_str() of a value of the JSON kinds (int, float, String, Array): `typed` names a typed array's element type."""
+    """GDScript's var_to_str() of a value of the JSON kinds (int, float, String, Array, Dictionary with its keys sorted): `typed` names a typed
+    array's element type."""
     if isinstance(value, bool):
         return "true" if value else "false"
     if isinstance(value, int):
@@ -275,6 +294,10 @@ def var_to_str(value, typed=None):
     if isinstance(value, list):
         body = "[" + ", ".join(var_to_str(item) for item in value) + "]"
         return "%s(%s)" % (typed, body) if typed else body
+    if isinstance(value, dict):
+        if not value:
+            return "{}"
+        return "{\n" + ",\n".join("%s: %s" % (var_to_str(key), var_to_str(value[key])) for key in sorted(value, key=str)) + "\n}"
     raise TypeError("no var_to_str for %r" % type(value))
 
 
@@ -285,18 +308,89 @@ def godot_str(value):
     return str(value)
 
 
-def json_stringify(value):
-    """GDScript's JSON.stringify(value, "", true) of a value of the JSON kinds as the overlay holds them (numbers float)."""
+JSON_DIGITS = 14
+JSON_FULL_DIGITS = 17
+MAX_DECIMALS = 32
+JSON_ESCAPES = (("\\", "\\\\"), ("\b", "\\b"), ("\f", "\\f"), ("\n", "\\n"), ("\r", "\\r"), ("\t", "\\t"), ("\v", "\\v"), ("\"", "\\\""))
+
+
+def num_text(value, decimals):
+    if math.isnan(value):
+        return "nan"
+    if math.isinf(value):
+        return "-inf" if value < 0 else "inf"
+    text = "%.*f" % (min(decimals, MAX_DECIMALS), value)
+    if "." in text:
+        text = text.rstrip("0").rstrip(".")
+    return text
+
+
+def json_float(value, full_precision=False):
+    if value == 0.0:
+        return "0.0"
+    digits = JSON_FULL_DIGITS if full_precision else JSON_DIGITS
+    text = num_text(value, max(1, digits - math.floor(math.log10(abs(value)))))
+    return text if "." in text or not math.isfinite(value) else text + ".0"
+
+
+def json_escape(text):
+    for plain, escaped in JSON_ESCAPES:
+        text = text.replace(plain, escaped)
+    return text
+
+
+def stringify(value, indent="", sort_keys=True, full_precision=False, numbers_as_float=False):
+    """Godot's JSON.stringify(value, indent, sort_keys, full_precision) of a value of the JSON kinds."""
+    out = []
+    _stringify(value, indent, 0, sort_keys, full_precision, numbers_as_float, out)
+    return "".join(out)
+
+
+def _stringify(value, indent, depth, sort_keys, full_precision, numbers_as_float, out):
+    colon, end = (": ", "\n") if indent else (":", "")
     if value is None:
-        return "null"
-    if isinstance(value, bool):
-        return "true" if value else "false"
-    if isinstance(value, (int, float)):
-        return godot_str(float(value))
-    if isinstance(value, str):
-        return json.dumps(value, ensure_ascii=False)
-    if isinstance(value, (list, tuple)):
-        return "[" + ",".join(json_stringify(item) for item in value) + "]"
+        out.append("null")
+    elif isinstance(value, bool):
+        out.append("true" if value else "false")
+    elif isinstance(value, int):
+        out.append(json_float(float(value), full_precision) if numbers_as_float else str(value))
+    elif isinstance(value, float):
+        out.append(json_float(value, full_precision))
+    elif isinstance(value, str):
+        out.append("\"" + json_escape(value) + "\"")
+    elif isinstance(value, (list, tuple)):
+        if not value:
+            out.append("[]")
+            return
+        out.append("[" + end)
+        for index, item in enumerate(value):
+            if index:
+                out.append("," + end)
+            out.append(indent * (depth + 1))
+            _stringify(item, indent, depth + 1, sort_keys, full_precision, numbers_as_float, out)
+        out.append(end + indent * depth + "]")
+    elif isinstance(value, dict):
+        if not value:
+            out.append("{}")
+            return
+        out.append("{" + end)
+        keys = sorted(value, key=str) if sort_keys else list(value)
+        for index, key in enumerate(keys):
+            if index:
+                out.append("," + end)
+            out.append(indent * (depth + 1) + "\"" + json_escape(str(key)) + "\"" + colon)
+            _stringify(value[key], indent, depth + 1, sort_keys, full_precision, numbers_as_float, out)
+        out.append(end + indent * depth + "}")
+    else:
+        raise TypeError("no JSON text for %r" % type(value))
+
+
+def whole_numbers(value):
+    """JsonFile.whole_numbers(): a copy with every exactly whole finite float below 9e15 an int."""
+    if isinstance(value, float):
+        return int(value) if math.isfinite(value) and value == round(value) and abs(value) < 9.0e15 else value
     if isinstance(value, dict):
-        return "{" + ",".join(json.dumps(str(key), ensure_ascii=False) + ":" + json_stringify(value[key]) for key in sorted(value, key=str)) + "}"
-    raise TypeError("no JSON.stringify for %r" % type(value))
+        return {key: whole_numbers(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [whole_numbers(item) for item in value]
+    return value

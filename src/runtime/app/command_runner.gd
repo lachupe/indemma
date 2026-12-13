@@ -126,7 +126,7 @@ func _init(explorer_ports: Contexts) -> void:
 		var why: String = ports.ui.hud.set_view_mode(args.strip_edges().to_lower()) if ports.ui.hud != null else "no HUD"
 		if not why.is_empty():
 			engine.said.emit("#mode: " + why, true), "Windows", "View mode")
-	add("view", "#view next|prev|first|third|high: the camera's view",func(args: String, _c: Dictionary) -> void:
+	add("view", "#view next|prev|first|third|high|oblique: the camera's view",func(args: String, _c: Dictionary) -> void:
 		var why: String = input_controller.view(args)
 		if not why.is_empty():
 			engine.said.emit("#view: " + why, true), "Camera", "View")

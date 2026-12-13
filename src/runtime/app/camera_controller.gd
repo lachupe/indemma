@@ -203,6 +203,16 @@ const WALK_CAMERA_NAMES: Dictionary[StringName, String] = {&"off": "Off", &"gent
 const WALK_CAMERA_DEFAULT: StringName = &"normal"
 ## The walking camera chosen (WALK_CAMERA's keys); the settings file's "walking_camera".
 var walk_camera: StringName = WALK_CAMERA_DEFAULT
+const HIGH_FRAMINGS: Dictionary[StringName, Dictionary] = {
+	&"classic": {"pitch": 0.8, "zoom": 21.0, "yaw": 0.0},
+	&"oblique": {"pitch": 0.60, "zoom": 22.0, "yaw": 0.49},
+}
+const HIGH_FRAMING_NAMES: Dictionary[StringName, String] = {
+	&"classic": "Classic north",
+	&"oblique": "Oblique 3/4",
+}
+const HIGH_FRAMING_DEFAULT: StringName = &"classic"
+var high_framing: StringName = HIGH_FRAMING_DEFAULT
 const PRESETS: Dictionary[StringName, Vector2] = {HIGH_VIEW: Vector2(0.8, 21.0), THIRD_PERSON: Vector2(0.27, 36.0)}
 ## What stands between the map camera and the figure, left out (the palette shaders' globals; the explorer sends them
 ## each frame, SightClear.send()).
@@ -274,6 +284,7 @@ func saved_settings() -> Dictionary:
 	var saved: Dictionary = {
 		"relative_keys": third_keys.on,
 		"walking_camera": String(walk_camera),
+		"high_framing": String(high_framing),
 		"mouse_sensitivity": mouse_sensitivity,
 		"mouse_invert_x": mouse_invert_x,
 		"mouse_invert_y": mouse_invert_y,
@@ -288,6 +299,8 @@ func saved_settings() -> Dictionary:
 func load_settings(settings: Dictionary) -> void:
 	third_keys.on = TypedRead.flag(settings, "relative_keys", true)
 	walk_camera = walk_camera_in(settings.get("walking_camera", ""))
+	high_framing = high_framing_in(settings.get("high_framing", ""))
+	_poses[HIGH_VIEW] = high_preset()
 	third_mouse_chosen = settings.has(THIRD_MOUSE_KEY)
 	third_mouse_look = TypedRead.flag(settings, THIRD_MOUSE_KEY, true)
 	mouse_sensitivity = clampf(TypedRead.num(settings, "mouse_sensitivity", 1.0), 0.25, 2.5)
@@ -345,6 +358,34 @@ static func walk_camera_in(saved: Variant) -> StringName:
 	var named := StringName(str(saved))
 	return named if WALK_CAMERA.has(named) else WALK_CAMERA_DEFAULT
 
+static func high_framing_in(saved: Variant) -> StringName:
+	var named := StringName(str(saved))
+	return named if HIGH_FRAMINGS.has(named) else HIGH_FRAMING_DEFAULT
+
+func high_preset() -> Vector2:
+	var spec: Dictionary = HIGH_FRAMINGS.get(high_framing, HIGH_FRAMINGS[HIGH_FRAMING_DEFAULT])
+	return Vector2(TypedRead.num(spec, "pitch"), TypedRead.num(spec, "zoom"))
+
+func high_yaw() -> float:
+	var spec: Dictionary = HIGH_FRAMINGS.get(high_framing, HIGH_FRAMINGS[HIGH_FRAMING_DEFAULT])
+	return TypedRead.num(spec, "yaw")
+
+func preset_for(which: StringName) -> Vector2:
+	return high_preset() if which == HIGH_VIEW else PRESETS[which]
+
+func set_high_framing(which: StringName) -> void:
+	var chosen: StringName = high_framing_in(which)
+	high_framing = chosen
+	_poses[HIGH_VIEW] = high_preset()
+	if mode() == HIGH_VIEW or (mode() == THIRD_PERSON and _covered):
+		put_view(_poses[HIGH_VIEW])
+	ports.ui.remember_settings()
+
+func oblique_view() -> void:
+	high_framing = &"oblique"
+	set_view_mode(HIGH_VIEW, true)
+	ports.ui.remember_settings()
+
 ## The high view (View > High view; Escape's view in it): chosen, and put back as made.
 func focus_room() -> void:
 	set_view_mode(HIGH_VIEW, true)
@@ -368,12 +409,12 @@ func set_view_mode(which: StringName, as_made: bool = false) -> void:
 		set_first_person(true)
 	elif from == FIRST_PERSON:
 		if as_made:
-			_poses[which] = PRESETS[which]
+			_poses[which] = preset_for(which)
 		set_first_person(false, which)
 	else:
 		ports.body.set_view_mode(which)
 		if as_made:
-			_poses[which] = PRESETS[which]
+			_poses[which] = preset_for(which)
 		put_view(_poses[which])
 	if from != mode():
 		ports.ui.remember_settings()
@@ -425,7 +466,7 @@ func put_view(pose: Vector2, keep_turn: bool = false) -> void:
 	_zoom_shown = ports.body.rig.camera.size
 	ports.body.rig.camera.h_offset = 0.0
 	if mode() == HIGH_VIEW and not keep_turn:
-		ports.body.rig.align_north()
+		ports.body.rig.align_yaw(high_yaw())
 	if not ports.body_view.current.is_empty(): ports.body.rig.follow(ports.body.ghost if ports.body_view.peeking else ports.body.actor, true)
 	ports.body.rig.update_camera()
 	_pose_saved = shown_pose()
@@ -460,7 +501,7 @@ func shown_pose() -> Vector2:
 
 ## The zoom Escape puts back (InputController.view_at_rest()).
 func chosen_base() -> float:
-	return PRESETS[orbit_mode()].y
+	return preset_for(orbit_mode()).y
 
 ## Whether the body's room is under a roof or the ground, or in an instance: where third person stands at the high
 ## view's tilt (FEAT.291; FEAT.293 decides more).

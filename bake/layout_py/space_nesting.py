@@ -88,3 +88,45 @@ def footprints_overlap(layout, other, cell, rect):
         theirs = gm.rect2(gm.sub2(fit["at"], half), gm.mul2(half, 2.0))
     shared = gm.rect_intersection(gm.rect_intersection(rect, theirs), square)
     return gm.rect_area(shared) > 0.001
+
+
+def space_ids(layout):
+    return sorted(str(space) for space in layout.frames.spaces)
+
+
+def members_of(layout, frame):
+    return [str(room) for room in ml.space(layout, frame).get("members", [])]
+
+
+def floor_in_frame(layout, id, space):
+    return rect_index.room_transform(layout, id, space, gm.ZERO3I)[10]
+
+
+def is_ship(layout, id):
+    return str(ml.space(layout, id).get("icon", "")) == "ship"
+
+
+def is_wreck(layout, id):
+    return is_ship(layout, id) and str(ml.space(layout, id).get("kind", "")) == "wreck"
+
+
+def house_apart(layout, space):
+    record = layout.frames.spaces.get(space)
+    return isinstance(record, dict) and bool(record.get("entry", {}).get("house_apart", False))
+
+
+def hole_key(cell):
+    return "hole:%d:%d:%d" % (cell[0], cell[1], cell[2])
+
+
+def nested_in(layout, frame):
+    claimed = layout.claimed
+    if claimed.nested_version != layout.version or claimed.nested_count != len(layout.frames.spaces):
+        index = {}
+        for space in space_ids(layout):
+            parent = str(layout.frames.spaces[space].get("parent", ""))
+            index.setdefault(parent, []).append(space)
+        ml.put(claimed, "nested", index)
+        ml.put(claimed, "nested_version", layout.version)
+        ml.put(claimed, "nested_count", len(layout.frames.spaces))
+    return claimed.nested.get(frame, [])

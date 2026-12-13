@@ -212,6 +212,12 @@ class Placed(unittest.TestCase):
             turned = dict(way, facing=facing + 180.0)
             self.assertLess(placed_ways.run_toward(way, "up", laid, "1", far) * placed_ways.run_toward(turned, "up", laid, "1", far), 0.0)
 
+    def test_way_records_for_another_map_raise_wrong_records(self):
+        cat = type("C", (), {"rooms": {"1": {"exits": {}}}, "exits": staticmethod(lambda rid: {})})()
+        w = type("W", (), {"catalogue": cat})()
+        with self.assertRaises(placed_ways.WrongRecords):
+            placed_ways.Ways(w, None, None, (), None, ends={"999": {"up": {"at": [0.0, 0.0]}}})
+
 
 class Numbers(unittest.TestCase):
     def test_a_float_is_written_as_godot_writes_it(self):

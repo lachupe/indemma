@@ -3,7 +3,6 @@ from __future__ import annotations
 import argparse
 import hashlib
 import os
-import subprocess
 import sys
 
 from bake.layout import baked_layout, layout_rows, room_rows
@@ -14,36 +13,43 @@ NAME = baked_layout.WRITER
 KINDS = baked_layout.KINDS
 EXPORT = "baked_export"
 OUT = "layout.var"
-PRODUCER = "tools/found.gd"
-VERBS = ("land", "layout")
+MODE = "8"
 
 
-class ProducerFailed(Exception):
-    def __init__(self, code):
-        super().__init__("the layout producer (%s) exited %d" % (PRODUCER, code))
-        self.code = code
+class NoLandHere(ValueError):
+    pass
 
 
-def producer(map_path, input_dir, out, emit, verb):
-    return ["env", "MUME_WORLD_FINE=%s" % os.path.abspath(input_dir), "./run.sh", "--headless", "--no-header", "--script", PRODUCER, "--",
-            "--map=%s" % map_path, "--emit=%s" % emit, "--out=%s" % os.path.abspath(out), verb]
-
-
-def produce(map_path, input_dir, out, verb="land", scratch=None, project=PROJECT):
-    from bake.shared import paths
-    folder = os.path.join(scratch or paths.scratch(), "layout")
-    os.makedirs(folder, exist_ok=True)
-    emit = os.path.join(folder, "%d.emit" % os.getpid())
-    if os.path.exists(emit):
-        os.remove(emit)
-    status = subprocess.call(producer(map_path, input_dir, out, emit, verb), cwd=project)
+def produce(map_path, input_dir, out, props, people, front, project=PROJECT):
+    """The found tool's `land` verb on the step's in/ folder (found_tool.land): the placement answers searched on its land, checked,
+    written as found_land.json with overlay.var into `out`; the game's load laid out on the land through the seat (lay_out), its records
+    filled and encoded (baked()). Returns the baked state."""
+    from bake.layout_py import found_tool, land_input, layout_land, overlay_load
+    from bake.layout_rooms import transform_layout_rooms as chain
+    from bake.ways import way_records
     try:
-        if status != 0 or not os.path.isfile(emit):
-            raise ProducerFailed(status or 1)
-        return game_file.read_file(emit)
-    finally:
-        if os.path.exists(emit):
-            os.remove(emit)
+        ends = way_records.game_ends(input_dir)
+    except ValueError as error:
+        raise NoLandHere("found land: %s" % error) from error
+    if ends is None:
+        raise NoLandHere("found land: no way records in %s" % input_dir)
+    land = land_input.of_step(MODE, input_dir, ends=ends, people=people, front=front)
+    found_path = os.path.join(project, overlay_load.FOUND_LAYER[len(overlay_load.RES):])
+
+    def relayout(state):
+        if not land.surface.fits(state.catalogue, state.layout):
+            raise NoLandHere("found land: no baked land for this map in %s (world.json made for another map)" % input_dir)
+        layout_land.use_land(state.layout, land.surface.sampler())
+        return chain.place(state)
+
+    baked = {}
+
+    def load(state):
+        baked["state"] = chain.baked(chain.lay_out(map_path, land.people, props, chain.PROPS_LAYER, project, land, state))
+        return state
+
+    found_tool.land(map_path, project, land.people, found_path, input_dir, out, relayout, load, props, chain.PROPS_LAYER, land)
+    return baked["state"]
 
 
 def put(store, state, stage=baked_layout.WORLD):
@@ -53,9 +59,19 @@ def put(store, state, stage=baked_layout.WORLD):
     return dict(counts, pieces=count)
 
 
-def run_step(store, map_path, input_dir, out, verb="land", say=print, state=None):
+def run_step(store, map_path, input_dir, out, say=print, state=None):
     if state is None:
-        state = produce(map_path, input_dir, out, verb)
+        from bake.inputs import room_reading
+        from bake.layout_rooms import stair_pieces
+        from bake.people import people_pieces
+        from bake.props import pieces
+        from bake.shared import keys as keys_mod
+        ids = {k: str(i) for i, k in keys_mod.overlay_keys(room_reading.load(map_path)).items()}
+        with store.tx() as tx:
+            props = pieces.rooms_of(tx)
+            people = people_pieces.doc_of(tx)
+            front = stair_pieces.ids_of(tx, ids)
+        state = produce(map_path, input_dir, out, props, people, front)
     counts = put(store, state)
     say("layout: %d pieces of %d rooms; %d changed, %d the same, %d removed" % (
         counts["pieces"], len(state.get("room_ids", [])), counts["changed"], counts["same"], counts["removed"]))
@@ -102,14 +118,13 @@ def pack(emit, out):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python3 -m bake.layout.transform_layout",
-                                     description="The baked layout: the found land producer's layout into the piece store, and the game's "
+                                     description="The baked layout: the found land's layout into the piece store, and the game's "
                                      "layout.var from the pieces (FEAT.586).")
     sub = parser.add_subparsers(dest="what", required=True)
-    step = sub.add_parser("step", help="the producer on the bake folder's land, its layout put as pieces")
+    step = sub.add_parser("step", help="the placement answers and the game's layout on the step's land, the layout put as pieces")
     step.add_argument("--map", default=None)
-    step.add_argument("--in", dest="input_dir", required=True, help="the bake folder the layout is laid out on, read only")
-    step.add_argument("--out", required=True, help="the folder the producer writes found_land.json and overlay.var into")
-    step.add_argument("--verb", choices=VERBS, default="land", help="land: the placement answers too (found_land.json); layout: the layout alone")
+    step.add_argument("--in", dest="input_dir", required=True, help="the step's in/ folder the layout is laid out on, read only")
+    step.add_argument("--out", required=True, help="the folder found_land.json and overlay.var are written into")
     step.add_argument("--store", default=None)
     out = sub.add_parser("export", help="layout.var, the game's row file of the pieces (bake/layout/layout_rows.py), and room_rows.bin, into --out")
     out.add_argument("--out", required=True)
@@ -117,19 +132,25 @@ def main(argv=None):
     packed = sub.add_parser("pack", help="a fixture: a producer's emitted layout as the game's layout.var, through the pieces' form, no store")
     packed.add_argument("emit")
     packed.add_argument("out")
+    from bake.layout_rooms import transform_layout_rooms
+    transform_layout_rooms.seeded(argv)
     a = parser.parse_args(argv)
     if a.what == "pack":
         pack(a.emit, a.out)
         return 0
+    from bake.layout_py import found_tool, layout_found, world_surface
+    from bake.props import pieces
     from bake.shared import paths
     from bake.shared.store import Store, store_path
+    from bake.ways import way_records
     store = Store(a.store or store_path())
     try:
         if a.what == "step":
-            run_step(store, a.map or paths.map_path(), a.input_dir, a.out, a.verb)
+            run_step(store, a.map or paths.map_path(), a.input_dir, a.out)
         else:
             export(store, a.out)
-    except (ProducerFailed, baked_layout.NotALayout, game_file.NotDecoded, layout_rows.NotNative) as error:
+    except (NoLandHere, world_surface.NoLand, way_records.WrongRecords, found_tool.PlacementCheckFailed, layout_found.NotAFoundLayer, pieces.NoProps,
+            baked_layout.NotALayout, game_file.NotDecoded, layout_rows.NotNative, LookupError) as error:
         print("layout: %s; nothing put, no file written" % error, file=sys.stderr)
         return getattr(error, "code", 1)
     finally:

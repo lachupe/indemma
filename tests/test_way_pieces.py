@@ -83,8 +83,6 @@ class Folder:
         os.makedirs(self.world)
         with gzip.open(self.seated, "wt", encoding="utf-8") as handle:
             json.dump(SEAT_DOC, handle)
-        with open(os.path.join(self.world, "surface.json"), "w", encoding="utf-8") as handle:
-            json.dump({"sockets": {"list": SOCKETS}}, handle)
         self.store = Store(os.path.join(self.dir, "pieces.sqlite"))
         test.addCleanup(self.store.close)
 
@@ -93,7 +91,7 @@ class Folder:
         with self.store.tx() as tx:
             way_pieces.put(tx, copy.deepcopy(self.base["ends"]), copy.deepcopy(self.base["sides"]["rows"]), {})
             tx.set_step(way_pieces.BY, "ran")
-        gate_pieces.step(self.store, self.world, say=lambda _m: None)
+        gate_pieces.step(self.store, copy.deepcopy(SOCKETS), say=lambda _m: None)
         with self.store.tx() as tx:
             wall_pieces.put(tx, json.loads(json.dumps(answers)))
             shell_pieces.put(tx, seated, widths, crossings)
@@ -198,22 +196,15 @@ class Pieces(unittest.TestCase):
     def test_the_gates_need_the_way_bake(self):
         folder = Folder(self)
         with self.assertRaises(way_records.NoWayBake):
-            gate_pieces.step(folder.store, folder.world, say=lambda _m: None)
+            gate_pieces.step(folder.store, copy.deepcopy(SOCKETS), say=lambda _m: None)
         folder.bake()
         before = folder.store.reader().all(gate_pieces.KIND)
         self.assertTrue(before)
         with folder.store.tx() as tx:
             tx.forget([way_pieces.BY])
         with self.assertRaises(way_records.NoWayBake):
-            gate_pieces.step(folder.store, folder.world, say=lambda _m: None)
+            gate_pieces.step(folder.store, copy.deepcopy(SOCKETS), say=lambda _m: None)
         self.assertEqual(folder.store.reader().all(gate_pieces.KIND), before)
-
-    def test_the_gates_need_the_surface(self):
-        folder = Folder(self)
-        folder.bake()
-        os.remove(os.path.join(folder.world, "surface.json"))
-        with self.assertRaises(FileNotFoundError):
-            gate_pieces.step(folder.store, folder.world, say=lambda _m: None)
 
     def test_the_shell_reads_no_records_only_where_no_store_is_named(self):
         folder = Folder(self)

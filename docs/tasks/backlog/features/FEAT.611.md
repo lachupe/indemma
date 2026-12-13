@@ -1,11 +1,15 @@
 ---
 id: "FEAT.611"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "presentation/materials"
 renamed_from: []
 owner: "unassigned"
+landed: "5909c3f711c1 2026-12-13"
+stage: "shots"
+branch: "feat/visuals-356"
+stage_note: "landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.611 — Visuals 3: PBR roughness and specular variation in palette.gdshader
@@ -37,8 +41,8 @@ Fact and owner: `render.materials` (`src/runtime/render/material_library.gd`).
 ## Handoff / resume
 
 Updated: 2026-12-13
-Commit: feat/visuals-poc
-Implemented: Ticket filed.
-Validation: none yet
-Next action: Start after FEAT.609/FEAT.610.
+Commit: feat/visuals-356
+Implemented: Passed authored `base_roughness` and `base_metallic` through `Palette.shade()` / `SHARED_PARAMETERS`, added `palette_pbr()` in `palette.gdshaderinc` (material-kind roughness/specular separation for slate, shingles, thatch, stone/paving, iron/timber/plaster, plus sky-exposed rain wetness via existing `cover_map`/`cover_land` with zero extra samplers), enabled PBR output in `palette.gdshader` and `palette_both.gdshader`, enabled gentle specular in `side_piece.gdshader`, registered `render.palette_pbr`.
+Validation: `material_library_smoke.gd` (54 checks), `architecture_smoke.gd` (46 checks), Forward+ Bree captures (0 shader errors).
+Next action: Land `feat/visuals-356` via Coordinator.
 Blockers / unverified: none

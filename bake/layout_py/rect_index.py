@@ -3,7 +3,7 @@ from __future__ import annotations
 import math
 
 from bake.layout_py import godot_math as gm
-from bake.layout_py import ground_choice, map_layout
+from bake.layout_py import map_layout
 from bake.layout_py.godot_values import Vector3i
 from bake.room_rules.side_records.geometry import line_hash
 from bake.shared import vec32 as v32
@@ -379,3 +379,43 @@ def drawn_across(layout, origin, target, side):
     return clear_between(layout, shown, level, leave, enter, v32.mul(out, WALK_ASIDE), except_) \
         or clear_between(layout, shown, level, leave, enter, v32.mul(v32.neg(out), WALK_ASIDE), except_)
 
+
+
+def near_point(layout, point, radius, frame, storey):
+    found = []
+    index = map_layout.index_of(layout, frame)
+    if not index:
+        return found
+    middle = cell_at(point, storey)
+    reach = gm.mul2(gm.ONE2, radius)
+    box = gm.rect2(gm.sub2(point, reach), gm.mul2(reach, 2.0))
+    rings = gm.ceili(radius + 0.5)
+    for ring in range(rings + 1):
+        for y in range(-ring, ring + 1):
+            for x in range(-ring, ring + 1):
+                if max(abs(x), abs(y)) != ring:
+                    continue
+                for room in index.get(Vector3i(middle[0] + x, middle[1] + y, middle[2]), ()):
+                    if room not in found and gm.rect_intersects(map_layout.rect_of(layout, room), box):
+                        found.append(room)
+    return found
+
+
+def below(layout, id):
+    if not layout.frames.frame_of and not layout.places.local:
+        p = layout.rooms[id]["map_position_enu"]
+        return layout.cells.get(Vector3i(int(p[0]), int(p[1]), int(p[2]) - 1), [])
+    if id in layout.rects.realised:
+        return stacked_on(layout, id, -1)
+    cell = map_layout.cell_of(layout, id)
+    return map_layout.rooms_at(layout, map_layout.frame_of(layout, id), Vector3i(cell[0], cell[1], cell[2] - 1))
+
+
+def stacked_on(layout, id, step):
+    found = []
+    space = map_layout.space_of(layout, id)
+    storey = int(layout.lifted.subs.get(id, 0)) + step
+    for other in map_layout.taken_by(layout, map_layout.rect_of(layout, id), map_layout.frame_of(layout, id), map_layout.storey_of(layout, id), [id]):
+        if map_layout.space_of(layout, other) == space and int(layout.lifted.subs.get(other, 0)) == storey:
+            found.append(other)
+    return found

@@ -764,6 +764,10 @@ func warm_lights_checks(lighting: MapLighting, catalogue: MapCatalogue) -> void:
 	check(RoomWindows.inhabited(catalogue, "3"), "an inhabited roofed shop gets night windows")
 	check(not RoomWindows.inhabited(catalogue, "4"), "an underground tunnel never gets night windows")
 	check(not RoomWindows.inhabited(catalogue, "1"), "an open meadow never gets night windows")
+	check(ModelWindows.specs_for("res://assets/town/meshy-mannish/Prancing_Pony_Inn.glb").size() >= 17,
+		"Prancing Pony Inn registers glowing window panes across storeys and dormers")
+	check(ModelWindows.specs_for("res://assets/props/meshy-houses/House_Ruined.glb").is_empty(),
+		"ruined house models receive no glowing window panes")
 	var prop_holder := Node3D.new()
 	root.add_child(prop_holder)
 	PropLights.attach_porch(prop_holder, Vector3.ZERO)

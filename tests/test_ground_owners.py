@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 from bake.ground_owners import ground_owners as owners
 from bake.layout import baked_layout
+from bake.shared import world_io
 from bake.shared.store import Store
 
 
@@ -271,8 +272,8 @@ class StepFolders(unittest.TestCase):
             "box": {"west": 0, "north": 0},
             "surface": {"mask": {"width": 1, "height": 1, "file": "../../data/world/other_mask.bin"}},
         }
+        edges = gzip.compress(b'{"world": {"1": [-0.5, -0.5, 1, 1, 0]}}')
         files = {
-            "edges.json.gz": gzip.compress(b'{"world": {"1": [-0.5, -0.5, 1, 1, 0]}}'),
             "frame_land.bin": b"z" + zlib.compress(b"FLND" + struct.pack("<I", len(frame_header)) + frame_header),
             "heights.json": b'{"fixed": {}}',
             "surface_mask.bin": zlib.compress(b"\x01"),
@@ -300,6 +301,7 @@ class StepFolders(unittest.TestCase):
                 with store.tx() as tx:
                     for (kind, key), value in baked_layout.split(state).items():
                         tx.put(kind, key, value, "layout")
+                world_io.put_files(store, {world_io.EDGES: edges}, "world")
             finally:
                 store.close()
 
@@ -319,6 +321,16 @@ class StepFolders(unittest.TestCase):
                             self.assertEqual(list(output.iterdir()), [])
                         finally:
                             link.symlink_to(Path("../../7/out") / name)
+                store = Store(store_path)
+                try:
+                    with store.tx() as tx:
+                        tx.remove(world_io.piece_kind(world_io.EDGES, "world"), world_io.EDGES, world_io.piece_by(world_io.EDGES))
+                finally:
+                    store.close()
+                with redirect_stderr(StringIO()) as errors:
+                    self.assertEqual(owners.main(args), 1)
+                self.assertIn(world_io.piece_kind(world_io.EDGES, "world"), errors.getvalue())
+                self.assertEqual(list(output.iterdir()), [])
 
 
 if __name__ == "__main__":

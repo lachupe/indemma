@@ -367,7 +367,10 @@ func fold_look() -> void:
 	pace_weight = 0.0
 
 func align_north() -> void:
-	yaw = 0.0
+	align_yaw(0.0)
+
+func align_yaw(angle: float) -> void:
+	yaw = angle
 	update_camera()
 
 func toggle_projection() -> void:

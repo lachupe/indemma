@@ -1,11 +1,15 @@
 ---
 id: "FEAT.613"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "presentation/world"
 renamed_from: []
 owner: "unassigned"
+landed: "5909c3f711c1 2026-12-13"
+stage: "shots"
+branch: "feat/visuals-356"
+stage_note: "landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.613 — Visuals 5: Town ground macro-variation, organic road/plaza borders and puddle pooling
@@ -37,8 +41,8 @@ Fact and owner: `world.terrain_shader` (`src/runtime/world/shaders/terrain_body.
 ## Handoff / resume
 
 Updated: 2026-12-13
-Commit: feat/visuals-poc
-Implemented: Ticket filed.
-Validation: none yet
-Next action: Start after FEAT.609-611.
+Commit: feat/visuals-356
+Implemented: Added world-continuous cobblestone mineral macro-variation, patchy mortar moss, damp patches, wall-base grime (`RoomMaterials.dress_floor_walls` passing `wall_grime_sides` to all `CITY` floors), feathered organic road-to-plaza borders, and translucent dark stone-hollow rain puddles with mirror-flat normals and subtle Fresnel sky reflections in `ground_cover.gdshaderinc` and `terrain_body.gdshaderinc`; registered `world.town_ground`.
+Validation: `architecture_smoke.gd` (46 checks), Forward+ Bree captures across dry day, wet day, twilight and wet night (0 shader errors).
+Next action: Land `feat/visuals-356` via Coordinator.
 Blockers / unverified: none

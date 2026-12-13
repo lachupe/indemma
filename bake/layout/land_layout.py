@@ -23,7 +23,9 @@ VERTICAL = ("up", "down")
 
 class Land:
     def __init__(self, folder):
-        self.folder = folder
+        from bake.shared import land_surface_pieces
+        self._surface = folder if isinstance(folder, land_surface_pieces.StoreSurface) else None
+        self.folder = "" if self._surface is not None else folder
         self._held = {}
 
     def _once(self, name, make):
@@ -32,6 +34,10 @@ class Land:
         return self._held[name]
 
     def _json(self, name, fallback=None):
+        if self._surface is not None:
+            if fallback is not None and not self._surface.has_pack(name):
+                return fallback
+            return self._surface.read_var(name)
         from bake.shared import paths
         path = os.path.join(self.folder, name)
         if fallback is not None and not os.path.exists(path):
@@ -40,7 +46,9 @@ class Land:
 
     @property
     def world(self):
-        from bake.shared.world_io import as_folder
+        from bake.shared.world_io import WorldFolder, as_folder
+        if self._surface is not None:
+            return self._once("world", lambda: WorldFolder("", surface=self._surface))
         return self._once("world", lambda: as_folder(self.folder))
 
     @property
@@ -80,6 +88,8 @@ class Land:
 
     @property
     def ledges_shipped(self):
+        if self._surface is not None:
+            return self._surface.has_pack("ledges.json")
         return os.path.exists(os.path.join(self.folder, "ledges.json"))
 
     @property
@@ -96,11 +106,7 @@ class Land:
 
     def at(self, x, z):
         from bake.shared import land_samples
-        east, north = x / CELL, -z / CELL
-        box = self.box
-        if east < box["west"] - 0.5 or east > box["east"] + 0.5 or north > box["north"] + 0.5 or north < box["south"] - 0.5:
-            return 0.0
-        return land_samples.sample_drawn(self.fine, self.cuts, box, east, north)
+        return land_samples.sample_drawn(self.fine, self.cuts, self.box, x / CELL, -z / CELL)
 
 
 class SampledLand(Land):
@@ -120,22 +126,10 @@ class SampledLand(Land):
         return float(rows[row][column])
 
     def at(self, x, z):
+        from bake.shared import land_samples
         if not self.cells.get("rows"):
             return 0.0
-        cell_x, cell_y = x / CELL, -z / CELL
-        i0, j0 = math.floor(cell_x), math.floor(cell_y)
-        fx, fy = cell_x - i0, cell_y - j0
-        if fx < 0.0001 and fy < 0.0001:
-            return self._cell(i0, j0)
-        if fx > 0.9999 and fy > 0.9999:
-            return self._cell(i0 + 1, j0 + 1)
-        low = _lerp(self._cell(i0, j0), self._cell(i0 + 1, j0), fx)
-        high = _lerp(self._cell(i0, j0 + 1), self._cell(i0 + 1, j0 + 1), fx)
-        return _lerp(low, high, fy)
-
-
-def _lerp(a, b, t):
-    return a + (b - a) * t
+        return land_samples.sampled_at(self._cell, x, z)
 
 
 def _cell_text(cell):

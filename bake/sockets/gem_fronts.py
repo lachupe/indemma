@@ -17,9 +17,6 @@ call restore() with that file's rows, so a gem that failed keeps the old pieces 
 fallback itself (GemStand.fronts(), LocalSpaceRoot.configure_portal())."""
 from __future__ import annotations
 
-import json
-import os
-
 from bake.sockets import socket_bed, socket_fit
 from bake.inputs import hand_layers
 
@@ -104,18 +101,9 @@ def drawn_gems(surface):
     return {str(r.get("id")) for r in sockets.get("list") or () if r.get("laid") and r.get("drawn")}
 
 
-def read_surface(out_dir):
-    """surface.json of folder `out_dir`, None without it."""
-    try:
-        with open(os.path.join(out_dir, "surface.json"), encoding="utf-8") as handle:
-            return json.load(handle)
-    except (OSError, ValueError):
-        return None
-
-
 def after_fit(edges, surface):
     """The fit check's verdict on the edges of `edges` (in place), for the bake's readers after the surface (`surface`: surface.json's
-    document, read_surface()): a gem the check failed keeps the old pieces where socket_fit.FAILED_KEEPS_OLD says so. Returns how many
+    document, bake.shared.world_io.surface_of()): a gem the check failed keeps the old pieces where socket_fit.FAILED_KEEPS_OLD says so. Returns how many
     edges were given back."""
     drawn = drawn_gems(surface)
     if drawn is None or not socket_fit.FAILED_KEEPS_OLD:

@@ -159,24 +159,24 @@ from the cold proof of the tail split on 12-13; steps ported off Godot on 12-13 
 | 2 | reading facts | Python | 14 s | store `room.pm`, `reading` | store `fact` |
 | 2p | people | Python | 6 s | store `room.rr`, `entry` | `people.json`/`.var` **E**; store `people` |
 | props | props decisions | Python | 22-26 s | store `room.rr`, `reading`, `entry`, `people` | store `props_room`, `props_room_why`, `props_report` |
-| 3l | rooms layout, no land | Python (`bake/layout_py`) | about 60 s | 2p files; store room, exit, cell, entry, people, props | `front_stairs.json`/`.var` **E**; store `layout_*` (6 kinds) |
+| 3l | rooms layout, no land | Python (`bake/layout_py`) | about 60 s | store room, exit, cell, entry, people, props | `front_stairs.json`/`.var` **E**; store `layout_*` (6 kinds) |
 | 1t | terrain facts | Python | 2.4 s (95 s as Godot) | store `area_mask`, `layout_elevation`; the facts hand file | store `terrain_fact`, `terrain_fact_area` |
-| 3 | edges | Python | 813 s | store room, exit, cell, entry, people, `layout_room`, `layout_space`, props | `edges.json.gz`/`.var` **I**; 14 store kinds |
+| 3 | edges | Python | 813 s | store room, exit, cell, entry, people, `layout_room`, `layout_space`, props | 14 store kinds |
 | 3r | rooms | Python, forked | 45-53 s | store room, exit, cell, entry, people, `layout_room`, props | `rooms.json.gz`/`.var` **E**; store `room_fact`, `room_fact_reads` |
-| 5 | land, stage 1 | Python, forked tiles | 745 s | 3's file; store masks, facts, relief, settle, census, `layout_room`, `people`, `layout_stair` | 52 land files (about 4.5 GB), `runs/`, `keep/` **I**; land kinds |
-| 6e | edges on the land | Python + Godot (`bake/steps/edge_land.gd`) | 93 s | 5's land files, 2p/3r/3l files; edge kinds, stage-1 cells and banks, props | `edges_land.json.gz` **I**; store `land_answer`, `land_asked` |
-| 6c | cave shell members | Python | 8 s | 6e's table | store `shell_room`, `shell_frame` |
-| 6w | ways on the land | Python + Godot (`bake/steps/bake_ways.gd`) | 228-240 s | 5's land files, 6e's table, 2p/3r/3l files; store rooms, land answers, shell, props | store `land.baked_*`, `way_end`, `way_side`, `ledge_course` |
-| 7 | world, stage 2 | Python, forked tiles | 415 s | 5's `runs/` and `keep/`, 6e's table; store as 5, plus shell, ledges, way ends, land planes | the world's base files **E** but those a tail step writes (no `world.json`/`.var`, no `corridors.bin`); world kinds, `world_meta.world` |
+| 5 | land, stage 1 | Python, forked tiles | 745 s | store masks, facts, relief, settle, census, `layout_room`, `people`, `layout_stair`, edge kinds | store `land_surface.land`, land kinds, snapshot, resume |
+| 6e | edges on the land | Python (`bake/layout_py`) | ~150 s | store `land_surface.land`, edge kinds, stage-1 cells and banks, props, `people`, `layout_stair` | store `land_answer`, `land_asked` |
+| 6c | cave shell members | Python | 8 s | store answered edge kinds | store `shell_room`, `shell_frame` |
+| 6w | ways on the land | Python (`bake/layout_py`) | ~430 s | store `land_surface.land`, answered edge kinds, rooms, shell, props, `people`, `layout_stair` | store `land.baked_*`, `way_end`, `way_side`, `ledge_course` |
+| 7 | world, stage 2 | Python, forked tiles | 415 s | store as 5, plus answered edge kinds, snapshot, resume, shell, ledges, way ends, land planes | the world's base files **E** but those a tail step writes (no `world.json`/`.var`, no `corridors.bin`); world kinds, `world_meta.world` |
 | 7p | paint | Python | 29 s | 7's world files; store `world_meta.world`, surface inputs, constraints | `paint.bin`, `paint_ways.bin`, `corridors.bin` **E**; paint tiles |
-| 7v | ring gates | Python | 1 s | 7's `surface.json`; store way ends, sides | store `way_gate` |
+| 7v | ring gates | Python | 1 s | store `surface_doc.world`, way ends, sides | store `way_gate` |
 | 7c | cover and ground field | Python | 55 s | 7's files; store `world_meta.world`, paint entry, cover tiles | `cover.bin`/`.json`, `ground_field.bin`, final `world.json`/`.var` **E** |
-| 7s | side pieces | Python | 99 s | 7's files; store `world_meta.world`, shell, receipt book, side keys | `side_pieces.bin`, `side_ways.json.gz`, `frame_land.bin`, `hand_receipts.json` **E**; side kinds, `way_wall` |
-| 7k | cave shell, play zones | Python, forked | 270 s (30 s replay) | 7's `edges.json.gz`; store way ends, sides, gates, walls | `cave_shell.bin`, `play_zones*.json`, `play_zones.var` **E**; shell way kinds |
-| 8s | ways seated | Python + Godot (`bake_ways.gd`) | 201-227 s | the final world files, 6e's table, 2p/3r/3l files; store as 6w plus the stage kinds | store `seat.baked_*`, `way_ground_seat`, `way_height` |
+| 7s | side pieces | Python | 99 s | 7's files; store `world_meta.world`, `world_edges.world`, shell, receipt book, side keys | `side_pieces.bin`, `side_ways.json.gz`, `frame_land.bin`, `hand_receipts.json` **E**; side kinds, `way_wall` |
+| 7k | cave shell, play zones | Python, forked | 270 s (30 s replay) | store `world_edges.world`, way ends, sides, gates, walls | `cave_shell.bin`, `play_zones*.json`, `play_zones.var` **E**; shell way kinds |
+| 8s | ways seated | Python (`bake/layout_py`) | ~290 s | the final world files (incl. `cave_shell.bin`); store answered edge kinds, `people`, `layout_stair`, rooms, shell, props, stage kinds | store `seat.baked_*`, `way_ground_seat`, `way_height` |
 | 8w | way records | Python | 6-10 s | store way kinds | `ways.json.gz`/`.var` **E** |
-| 8 | found land, layout | Python + Godot (`tools/found.gd land`) | 102-121 s | every world file, 8w, 2p/3r/3l files; props | `found_land.json`, `overlay.var` **E**; store `baked_layout`, `baked_ground`, `baked_room`, `baked_space` |
-| 8o | ground owners | Python | 5 s | world files; store baked layout | `ground_owners.json.gz` **E** |
+| 8 | found land, layout | Python (`bake/layout_py`) | ~125 s | every world file, 8w, 2p/3l files; props | `found_land.json`, `overlay.var` **E**; store `baked_layout`, `baked_ground`, `baked_room`, `baked_space` |
+| 8o | ground owners | Python | 5 s | world files; store `world_edges.world`, baked layout | `ground_owners.json.gz` **E** |
 | 8i | land inputs | Python | 10-13 s | world files; store baked layout | `land_inputs.bin` **E**; store tiles |
 | 8x | layout export | Python | 8-10 s | store baked layout | `layout.var`, `room_rows.bin` **E**; store `baked_export` |
 | 8g | far rasters | Godot (`bake/steps/far_rasters.gd`) | 4 s; 170 s with a cold Godot start | world files; store baked layout | store `far_rasters.layer`, `.meta` |
@@ -189,8 +189,7 @@ from the cold proof of the tail split on 12-13; steps ported off Godot on 12-13 
 | 11 | place | Python | small | every release file, 9, 10 | `data/world/` |
 | 12 | store push | shell | ~34 s (12-04) | `data/world/` | the store's world pack |
 
-In numbers (main, 12-13): 36 steps; 9 start Godot (1, 3l, 6e, 6w, 8s, 8, 8g, 8f, 8t); 13 write only pieces; 20 still write
-files, of which 3, 5 and 6e write only intermediates; 4 are outside the folder rule (1, 1s, 11, 12).
+In numbers (main, 12-13): 34 release steps; 3 start Godot (8g, 8f, 8t — kept by decision for shaders/GPU); 1 and 1s are authoring tools outside the release (ADR 0352); 11 and 12 are outside the folder rule.
 
 ## 3. The steps
 
@@ -248,10 +247,8 @@ none. A transformer run by hand without `--no-ingest` ingests again: correct, bu
 
 - **Does**: which people built each room (`bake/people/transform_people.py`, rules `bake/inputs/folk.py`; ADR 0231).
 - **Reads**: `room.rr`, `entry` (the overlays' per-room sections, regions, cultures, sizes).
-- **Writes**: `people.json`/`.var` (the game reads it) and `people` pieces. 3l, 6e, 6w, 8s and 8 read the
-  file; props, 3, 3r and both land stages read the pieces (`bake/people/people_pieces.py`).
+- **Writes**: `people.json`/`.var` (the game reads it) and `people` pieces. Every downstream step (props, 3l, 3, 3r, 5, 6e, 6w, 7, 8s, 8) reads the pieces (`bake/people/people_pieces.py`).
 - **Redo**: per room: a changed room or per-room entry wakes that room; any other changed entry wakes every room.
-- **Trap**: the same answer as a file and as pieces, because the Godot steps and the land stages still read the file.
 
 ### props: which props every room gets
 
@@ -260,8 +257,7 @@ none. A transformer run by hand without `--no-ingest` ingests again: correct, bu
 - **Reads**: `room.rr`, `reading`, `entry`, `people`; the props data files named in `bake/folders.json` row `props`.
 - **Writes**: `props_room` (what the overlay holds), `props_room_why` (why), one `props_report`. No file: step 8 merges the
   pieces into the game's `overlay.var`.
-- **Hard part**: Godot steps cannot read the store. A Godot step that declares `props_room` gets the pieces written as a
-  props layer file into its own `tmp/` (`bake/props/godot_bridge.py`, named by `INDEMMA_PROPS`; `bake/step_folders.py:973`).
+- **Hard part**: every reader of `props_room` is a Python step; the Godot steps (8g, 8f, 8t) read no props pieces.
 - **Redo**: whole map (`SKIPPABLE`), read-on-write: about 22 s, 3 s when unchanged.
 - **Traps**: the tag has no number; it runs between 2p and 3l. Seven later steps read the props pieces (3l, 3, 3r, 6e, 6w, 8s, 8); 8t reads them inside 8's `overlay.var`.
 - **Tickets**: FEAT.606.
@@ -273,8 +269,7 @@ none. A transformer run by hand without `--no-ingest` ingests again: correct, bu
   size, storey...), `layout_space`, `layout_stair` (exported as `front_stairs.json`), `layout_storey`, `layout_land`,
   `layout_elevation`.
 - **Reads**: room, exit, cell, entry, people and props pieces; the shipped overlay layers, found.json.
-- **Writes**: read by 1t, 3, 3r, 5 and 7 (5 and 7 read the front stairs as `layout_stair` pieces,
-  `bake/layout_rooms/stair_pieces.py`); the file `front_stairs.json` by 6e, 6w, 8s and 8.
+- **Writes**: read by 1t, 3, 3r, 5, 6e, 6w, 7, 8s and 8 through the store (`layout_room`, `layout_space`, `layout_stair` via `bake/layout_rooms/stair_pieces.py`); `front_stairs.json`/`.var` exported for the game release.
 - **Hard part**: the layout is the largest body of game code the bake depends on (frames, spaces, storeys, settle, front
   stairs). The port reproduces Godot's float32 maths (`bake/shared/vec32.py`), its sort (`godot_math.GodotSort`) and its JSON
   float printing; it was proved equal to Godot at every layer boundary (B3-B10) and on the whole output. It reads every
@@ -351,10 +346,10 @@ One run of `tools/world_bake.py` (tier `release-land`: `--lean-land --snapshots 
 ### 6e: the edges on the land
 
 - **Does**: answers the edge table's land questions with this bake's stage-1 land (`bake/edge_land/transform_edge_land.py`):
-  banks, land and sea from the `side_bank` and `land_cells` pieces; rock faces by a Godot layout on that land
-  (`bake/steps/edge_land.gd`, `MapPresentation.raised_face`), asked only when the face questions or the land moved
-  (`faces_key()`, `:137`).
-- **Writes**: `edges_land.json.gz`, the answered table, read by 6c, 6w, 7 and 8s; `land_answer`, `land_asked`.
+  banks, land and sea from the `side_bank` and `land_cells` pieces; rock faces by the Python layout on `land_surface.land`
+  (`bake/layout_py`, `MapPresentation.raised_face`), asked when the code, face questions or land moved
+  (`faces_key()`, `:70`, guarded by `Dirty`).
+- **Writes**: `land_answer`, `land_asked` (read by 6c, 6w, 7 and 8s via `answered_edges.load_answered()`; no `edges_land.json.gz`).
 - **Redo**: the questions whose answer moved pick the records that change (`pick()`, `:77`).
 - **Trap**: the answers come from stage 1's land and are used on stage 2's; where a bank or shore sits, a notch can make
   them differ.
@@ -368,13 +363,13 @@ One run of `tools/world_bake.py` (tier `release-land`: `--lean-land --snapshots 
 
 ### 6w: the ways on the land
 
-- **Does**: one Godot run lays the map out on stage 1's land (`bake/steps/bake_ways.gd`) and hands the layout over; Python
+- **Does**: Python (`bake/layout_py` via `bake/layout_rooms/transform_layout_rooms.py`) lays the map out on stage 1's land,
   puts it as `land.baked_*` pieces and decides every room's way ends, the side ways and the ledges' zigzag courses
   (`bake/ways/land_ways.py`, `bake/ways/ledge_courses.py`).
 - **Writes**: `way_end`, `way_side`, `ledge_course`, `way_reads`, read by 7 (the notches), 7v, 7k, 8s and 8w.
 - **Hard part**: ledges must be planned on real land, and their notches then change that land. This is why there are two
   land stages.
-- **Redo**: per room from `way_reads`; the Godot layout runs whole each time.
+- **Redo**: per room from `way_reads`; the layout runs whole in Python each time.
 - **Tickets**: FEAT.599 (the land-mode layout port), FEAT.586.
 
 ### 7: the world, stage 2
@@ -387,13 +382,16 @@ One run of `tools/world_bake.py` (tier `release-land`: `--lean-land --snapshots 
   With `--tail-steps` it then puts the surface's inputs and the story's receipt book into the store for 7p and 7s
   (`tail_pieces()`, `tools/world_bake.py:759`) and stops.
 - **Writes**: the world's base files (all of stage 1's names again, `STAGE_TWO_FILES`), the shipped edge table as
-  `edges.json.gz` (6e's answered one), world kinds. Its `world.json` goes into the store as `world_meta.world`
-  (`world_io.put_meta()`) and leaves the folder with its twin: 7p, 7c and 7s read it through `WorldFolder(meta=...)`,
-  and 7c writes the world's final pair. `corridors.bin` (the surface's rows its planes stage walks) leaves it too: 7p
-  writes the release's one, on the final land.
+  `edges.json.gz` (6e's answered one), world kinds. Its `world.json`, `surface.json` and edge table go into the store
+  as `world_meta.world`, `surface_doc.world` and `world_edges.world` (`world_io.put_files()`, one API for all three).
+  `world.json` leaves the folder with its twin: 7p, 7c and 7s read it through `WorldFolder(given=...)`, and 7c writes
+  the world's final pair. `surface.json` stays in the folder as the game's end result; 7p and 7s read the piece through
+  `WorldFolder(given=...)`, 7v through `world_io.file_of()`. The edge table stays in the folder for step 8 and the
+  release; 7s (`WorldFolder(given=...)`), 7k (`--edges-piece=world`) and 8o read the piece. `corridors.bin` (the
+  surface's rows its planes stage walks) leaves the folder too: 7p writes the release's one, on the final land.
 - **Redo**: planes tiles keyed by their inputs; a world tile with no piece of its own reads the land stage's (`planes.land.*`).
 - **Traps**: the read-back needs both stages to plan the same ridges (both read the same desolation record). 7k reads
-  `("7", "edges.json.gz")`, which is 6e's table, not 3's.
+  `world_edges.world`, which is 6e's table, not 3's.
 - **Tickets**: FEAT.107 (the resume), FEAT.604 (the tail split), FEAT.586 (keep and runs into the store: branches
   `feat/bake-586-step5-keep`, `feat/bake-586-step5-handoffs`).
 
@@ -403,7 +401,7 @@ Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
 
 - **7p paint** (`bake/paint/paint_stage.py`): the constraints are made again from the pickled surface inputs, each plate
   moved to where the planes stage left it, the paint made on them; `corridors.bin` gets the final floors. Per paint tile.
-- **7v ring gates** (`bake/ways/gate_pieces.py`): the ways through a gem's ring gate, from `surface.json`'s sockets.
+- **7v ring gates** (`bake/ways/gate_pieces.py`): the ways through a gem's ring gate, from the sockets of surface.json's piece `surface_doc.world`.
 - **7c cover** (`bake/surface/cover_stage.py`): each open room's ground from its reading, filled from its neighbours and its
   area's vote, spread to cells, voted regionally (FEAT.290); then the ground field per tile (PERF.62), and the final
   `world.json`/`.var`.
@@ -418,8 +416,8 @@ Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
 
 ### 8s: the ways seated
 
-- **Does**: the same Godot layout as 6w, now on the final land with the cave shells and the shipped ledges
-  (`bake/ways/seat_pieces.py`); Python seats the ground ways and decides every way's heights.
+- **Does**: the same Python land layout as 6w, now on the final land with the cave shells (`cave_shell.bin`) and the shipped
+  ledges (`bake/ways/seat_pieces.py`); Python seats the ground ways and decides every way's heights.
 - **Writes**: `seat.baked_*`, `way_ground_seat`, `way_height`, read by 8w.
 - **Trap**: `put()` refuses when the ways over the ground differ between the two lands (`bake/ways/seat_pieces.py:23`).
 
@@ -430,10 +428,10 @@ Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
 
 ### 8: found land and the layout
 
-- **Does**: one Godot run of `tools/found.gd land` on the final world (`bake/layout/transform_layout.py:32`): searches each
-  space's seat on the new land (`found_land.json`), lays the map out as the game draws it and hands the layout over; Python
-  puts it as `baked_layout`, `baked_ground`, `baked_room` and `baked_space` pieces. It also writes the game's `overlay.var`,
-  the props merged in.
+- **Does**: Python (`bake/layout/transform_layout.py`, `bake/layout_py/found_tool.py`) on the final world: searches each
+  space's seat on the new land (`found_land.json`), checks read-back from stored form, lays the map out with the game's
+  overlay stack and puts `baked_layout`, `baked_ground`, `baked_room` and `baked_space` pieces, plus `overlay.var` with
+  props merged in. (`tools/found.gd land` is retired.)
 - **Why**: a placement that depends on the land is a bake output, never an input of the next bake (BAKE.16).
 - **Hard part**: three layouts in one run (search, check, load); the load uses the game's whole overlay stack.
 - **Tickets**: FEAT.599 (the port), FEAT.586.
@@ -545,14 +543,12 @@ the overlay layers' provenance.
 
 The plan and the tickets are in [the bake track](../plan/bake-track.md); this is only where things stand.
 
-- **On main** (the batch `feat/bake-batch-a`, landed 12-13): off Godot are 1m (FEAT.607), 1t (FEAT.598), 4 (FEAT.600) and
-  props (FEAT.606); step 7's tail is split into 7p, 7v, 7c, 7s and 7k (FEAT.604) with resumable checkpoints; 8f redraws by
-  the shader's bytes and the driver (FEAT.602, ADR 0350), fed by the new 8g.
-- **Still Godot on main**: 1, 3l, 6e, 6w, 8s and 8 (the layout: FEAT.599, FEAT.601), and 8g, 8f, 8t (kept by decision).
-- **In branches**: 3l in Python with the front stairs and the sky cache (`feat/layout-switch-c`, after its Codex round); the
-  land-mode layout port for 6e, 6w, 8s and 8 (`feat/layout-land-base` and the `feat/layout-land-g*` groups; plan
-  `<storage>/bake-split/workers/layout-land-plan.md`); step 5's and 7's hand-offs into the store (`feat/bake-586-*`).
-- **Still writing files that other steps read**: 2p, 3l, 3, 3r, 5, 6e, 7 and the tail (FEAT.586).
+- **On main** (12-13): off Godot are 1m (FEAT.607), 1t (FEAT.598), 4 folded into 5/7 (FEAT.600/586), props (FEAT.606),
+  1/1s out of release (FEAT.605, ADR 0352), 3l, 6e, 6w, 8s and 8 (FEAT.599, FEAT.601); step 7's tail is split into 7p,
+  7v, 7c, 7s and 7k (FEAT.604) with resumable checkpoints; 8f redraws by the shader's bytes and the driver (FEAT.602,
+  ADR 0350), fed by 8g.
+- **Still Godot on main**: 8g, 8f, 8t only (kept by decision for shaders/GPU).
+- **Still writing files that other steps read**: 3r (`rooms.var` for Godot 8t), 7 and the tail (`7p`/`7c`/`7s`/`7k`, plus `8w`'s `ways.json.gz`/`.var` for 8 and 8t) (FEAT.586). 2p, 3l, 5 and 6e hand off through the piece store only.
 
 ## Stale places in older docs
 

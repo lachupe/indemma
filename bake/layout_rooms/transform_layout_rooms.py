@@ -29,7 +29,7 @@ REACH = WHOLE_MAP
 SKIPPABLE = True
 INPUTS = ("room", "exit", "cell", "entry", "people", "props_room")
 PROPS_LAYER = "store:props_room"
-RUN = {"map": None, "people": None}
+RUN = {"map": None}
 
 
 class LandFolderNotEmpty(RuntimeError):
@@ -45,44 +45,111 @@ def no_land():
     return folder
 
 
-def produce(map_path, people_path, tx, project=PROJECT, say=print):
-    from bake.edges import land_ask
-    from bake.layout import land_layout
-    from bake.layout_py import layout_land, layout_load, layout_spaces, path_rules, relief_scale, rule_views, space_elevation, water_flow
+class Laid:
+    def __init__(self, state, readers, emit, world, rooms, land, positions):
+        self.state, self.readers, self.emit, self.world, self.rooms, self.land, self.positions = state, readers, emit, world, rooms, land, positions
+
+
+def place(state, surface=None):
+    """Layers 4-8 of a loaded state (LayoutPipeline._lay_out): the spaces, relief and elevation, the paths (on `surface`, a land step's
+    WorldSurface, None where the load holds none) and the water."""
+    from bake.layout_py import layout_land, layout_spaces, path_rules, relief_scale, space_elevation, water_flow
     from bake.layout_py import map_layout as ml
-    from bake.layout_py.godot_values import load_json
-    from bake.layout_rooms import front_stairs, layout_emit, seat_vertical
-    from bake.room_rules.room_facts.catalogue import Catalogue
-    from bake.room_rules.room_facts.overlay import Overlay
-    from bake.room_rules.room_facts.people import People
-    from bake.room_rules.room_facts.world import World
-    from bake.shared import plate_rim
-    from bake.props import pieces as props_pieces
-    from bake.ways import ground_placed, placed_ways
-    props = props_pieces.rooms_of(tx)
-    say("layout_rooms: the layout of the whole map")
-    state = layout_load.load(map_path, project, load_json(people_path), props, PROPS_LAYER)
     catalogue, overlay, layout = state.catalogue, state.overlay, state.layout
     ml.put(layout, "_catalogue_ref", catalogue)
     settled = layout_spaces.settle_spaces(layout, state.extra["spaces"], state.rules, state.extra["positions"])
     layout_spaces.lay_out_spaces(layout, settled["holder"], state.rules, settled)
     relief_scale.apply(layout, overlay)
     layout_land.apply_elevation(layout, space_elevation.solve(catalogue, overlay, layout))
-    path_rules.find_all(layout, catalogue, overlay)
+    path_rules.find_all(layout, catalogue, overlay, surface)
     water_flow.lay_water(catalogue, overlay, layout)
+    return state
+
+
+def lay_out(map_path, people, props, props_layer, project=PROJECT, land=None, state=None):
+    """Layers 1-9 of the layout over the map seed: the load (layout_load.load; `land` a land step's inputs, land_input.of_step, None for
+    3l's no land; `state` an already loaded state, the found tool's), place(), then the vertical seat over the way rules on the live
+    state."""
+    from bake.layout_py import layout_load
+    if state is None:
+        state = layout_load.load(map_path, project, people, props, props_layer, land=land)
+    place(state, land.surface if land is not None else None)
+    return seated(state, map_path, people, props, project, land)
+
+
+def ways_laid(made):
+    """The way rules' LandLayout over the live state of `made` (front_stairs.laid_of)."""
+    from bake.layout_py import rule_views
+    from bake.layout_rooms import front_stairs
+    state = made.state
+    return front_stairs.laid_of(rule_views.Reads(state.catalogue, state.overlay, state.layout), state.layout, made.land, made.positions)
+
+
+def seated(state, map_path, people, props, project=PROJECT, land=None):
+    from bake.edges import land_ask
+    from bake.layout import land_layout
+    from bake.layout_rooms import layout_emit, seat_vertical
+    from bake.room_rules.room_facts.catalogue import Catalogue
+    from bake.room_rules.room_facts.overlay import Overlay
+    from bake.room_rules.room_facts.people import People
+    from bake.room_rules.room_facts.world import World
+    from bake.ways import ground_placed, placed_ways
+    catalogue, overlay, layout = state.catalogue, state.overlay, state.layout
     rooms = Catalogue.read(map_path)
     readers = layout_emit.Readers(catalogue, overlay, layout)
     emit = layout_emit.Emit(catalogue, overlay, readers)
-    world = World(rooms, Overlay.load(rooms, project, props=props), People.read(rooms, people_path), layout_emit.LiveLayout(emit))
+    world = World(rooms, Overlay.load(rooms, project, props=props), People.of_doc(rooms, people), layout_emit.LiveLayout(emit))
     world.prepare()
     positions = {rid: tuple(rooms.rooms[rid]["coord"]) for rid in rooms.keys}
-    land = land_layout.SampledLand(no_land())
-    laid = land_layout.LandLayout.of_state(layout, land, positions)
-    seat_vertical.commit_seat(layout, overlay, placed_ways.Ways(world, land_ask.Asked({}), laid, [], ground_placed.Ground(), {}))
-    laid = front_stairs.laid_of(rule_views.Reads(catalogue, overlay, layout), layout, land, positions)
-    stairs = front_stairs.made(placed_ways.Ways(world, land_ask.Asked({}), laid, [], ground_placed.Ground(), {}), layout, plate_rim.HOLE_MARGIN)
-    readers.attach(world)
-    views, spaces = emit.rooms()
+    ground = land_layout.Land(land.source) if land is not None else land_layout.SampledLand(no_land())
+    made = Laid(state, readers, emit, world, rooms, ground, positions)
+    shell = ()
+    if land is not None and land.shell:
+        from bake.layout_py import map_elevation
+        shell = map_elevation.shell_store(catalogue).owned
+    front, ends = (land.front, land.ends) if land is not None else ({}, None)
+    seat_vertical.commit_seat(layout, overlay, placed_ways.Ways(world, land_ask.Live(layout), ways_laid(made), shell, ground_placed.Ground(), front, ends))
+    return made
+
+
+def baked(made):
+    """The layout's records of itself after the seat (layout_facts.fill, LayoutFacts.fill) over the live state of `made`, then the state as
+    BakedLayout keeps it (baked_layout.state_of): what a land step puts as its layout pieces."""
+    from bake.layout import baked_layout
+    from bake.layout_py import layout_facts, rule_views
+    from bake.ways import ground_asks
+    state = made.state
+    made.readers.attach(made.world)
+    reads = rule_views.Reads(state.catalogue, state.overlay, state.layout)
+    layout_facts.fill(layout_facts.Facts(reads, made.world, state.catalogue, state.overlay, state.layout), ground_asks.GroundAsks(ways_laid(made)))
+    return baked_layout.state_of(state.catalogue, state.layout)
+
+
+def land_step(mode, map_path, folder, props, people, front, project=PROJECT, edges=None):
+    """A land step's layout (6e, 6w, 8s) on its own in/ folder `folder` (land_input.of_step: the land, the story, the edge table where the
+    mode reads one, the way records' ends, the front stairs and the people record), laid out through the seat."""
+    from bake.layout_py import land_input
+    land = land_input.of_step(mode, folder, edges=edges, people=people, front=front)
+    return lay_out(map_path, land.people, props, PROPS_LAYER, project, land)
+
+
+def produce(map_path, tx, project=PROJECT, say=print):
+    from bake.edges import land_ask
+    from bake.layout_py import map_layout as ml
+    from bake.layout_rooms import front_stairs, layout_emit
+    from bake.people import people_pieces
+    from bake.shared import plate_rim
+    from bake.props import pieces as props_pieces
+    from bake.ways import ground_placed, placed_ways
+    props = props_pieces.rooms_of(tx)
+    people = people_pieces.doc_of(tx)
+    say("layout_rooms: the layout of the whole map")
+    made = lay_out(map_path, people, props, PROPS_LAYER, project)
+    catalogue, overlay, layout = made.state.catalogue, made.state.overlay, made.state.layout
+    stairs = front_stairs.made(placed_ways.Ways(made.world, land_ask.Asked({}), ways_laid(made), [], ground_placed.Ground(), {}), layout,
+                               plate_rim.HOLE_MARGIN)
+    made.readers.attach(made.world)
+    views, spaces = made.emit.rooms()
     return layout_emit.godot_json({"schema": SCHEMA, "paths_drawn": layout.paths_drawn, "has_elevation": ml.has_elevation(layout), "spaces": spaces,
                                    "rooms": views, "front_stairs": stairs, "settle": layout_emit.settle_of(catalogue, layout),
                                    "elevation": layout_emit.elevation_of(layout)})
@@ -113,7 +180,7 @@ def all_calls(got):
 
 
 def compute(calls, tx, got):
-    made = produce(RUN["map"], RUN["people"], tx, got.project)
+    made = produce(RUN["map"], tx, got.project)
     keys = {str(i): k for i, k in got.keys.items()}
     return {piece: value for piece, value in pieces(made, keys).items() if calls.intersection(makers(piece[0], piece[1], value))}
 
@@ -148,14 +215,19 @@ def export(tx, got, out, say=print):
     return count
 
 
+def seeded(argv):
+    """A layout step's command run again under PYTHONHASHSEED=0 (the layout's sets in one order every run), unless called with words."""
+    if argv is None and os.environ.get("PYTHONHASHSEED") != "0":
+        os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, PYTHONHASHSEED="0"))
+
+
 def words(argv=None):
     from bake.inputs import transform
     parser = transform.arguments("The layout facts the room rules read, one layout_room piece a room.", "")
-    parser.add_argument("--people", default=None, help="the people step's record: the step's in/people.json (required)")
     parser.add_argument("--front-stairs", default=None, help="where front_stairs.json and its twin are written: the step's out/front_stairs.json (required)")
     taken = parser.parse_args(argv)
-    if not taken.people or not taken.front_stairs:
-        parser.error("--people=FILE and --front-stairs=FILE are required: the step reads its in/ and writes its out/")
+    if not taken.front_stairs:
+        parser.error("--front-stairs=FILE is required: the step writes its out/")
     return taken
 
 
@@ -163,12 +235,9 @@ def main(argv=None):
     from bake.inputs import transform
     from bake.shared import paths
     from bake.shared.store import Store, store_path
-    if argv is None and os.environ.get("PYTHONHASHSEED") != "0":
-        os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, PYTHONHASHSEED="0"))
+    seeded(argv)
     a = words(argv)
-    if not os.path.isfile(a.people):
-        raise SystemExit("layout_rooms: --people=%s is not a file: the people step's record is this step's input" % a.people)
-    RUN.update(map=a.map or paths.map_path(), people=a.people)
+    RUN.update(map=a.map or paths.map_path())
     store = Store(a.store or store_path())
     try:
         transform.run(sys.modules[__name__], store, RUN["map"], a.front_stairs or "", a.readings, ingest=not a.no_ingest)

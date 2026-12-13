@@ -18,11 +18,7 @@ const DEFAULTS: Array[String] = [OverlaySchema.FOUND_LAYER, REGIONS, OverlaySche
 	OverlaySchema.READINGS_PLACES_OVER_LAYER]
 
 static func shipped() -> Array[String]:
-	var layers: Array[String] = DEFAULTS.duplicate()
-	var props: String = BakeFolder.props()
-	if not props.is_empty():
-		layers.insert(layers.find(OverlaySchema.READINGS_SIDES_LAYER) + 1, props)
-	return layers
+	return DEFAULTS.duplicate()
 
 const LAYERS_PAGE: String = "res://docs/current/overlay-layers.md"
 static func layers_page() -> String:
