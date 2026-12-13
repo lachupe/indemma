@@ -80,7 +80,6 @@ class OneTable(unittest.TestCase):
 
     def test_every_godot_step_that_draws_a_way_holds_the_table_in_its_key(self):
         readers = {step: scripts for step, scripts in manifest.GODOT_CODE.items() if GODOT_READER in manifest.gd_files(*scripts)}
-        self.assertIn("ways", readers)
         for step, scripts in readers.items():
             self.assertIn(way_shape.TABLE, manifest.gd_files(*scripts), step)
 

@@ -68,7 +68,7 @@ def props_sums(held):
 
 
 def faces_key(code, map_path, land, questions, props):
-    """What the face answers are answers of: the step's code (manifest.step_code(): its Python graph and data files), the bake's input sums with the map's, the land's content
+    """What the face answers are answers of: the step's data files (manifest.static_code(); a change of its Python empties the held answers, Dirty), the bake's input sums with the map's, the land's content
     (land_sums()), the props pieces the rooms are laid out with (props_sums()), and the face questions."""
     from bake.shared import manifest
     from bake import bake_inputs
@@ -102,7 +102,7 @@ def run_step(store, map_path, land, out, stage, say=print, ask=None):
     held = d.all_bytes(ANSWER)
     from bake.shared import manifest
     props = d.all_bytes(props_kinds.ROOM)
-    key = canon(faces_key(manifest.step_code(NAME), map_path, land, faces, props_sums(props)))
+    key = canon(faces_key(manifest.static_code(NAME), map_path, land, faces, props_sums(props)))
     read_back = d.get_bytes(ASKED, FACES) == key and all(q in held for q in faces)
     if read_back:
         answers.update({q: load(held[q]) for q in faces})

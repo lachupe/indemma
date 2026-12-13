@@ -106,7 +106,6 @@ static func apply_spaces(layout: MapLayout, section: Dictionary, rules: SpaceRul
 		layout.doors.set_front_way(record["id"], record["front"])
 		record["frame"] = LayoutPlacement.frame_numbers(layout, record)
 	settle_groups(layout, groups, holder)
-	LayoutPipeline.observe("B4a", null, [["holder", holder], ["groups", groups]])
 	var settled_ms: float = (Time.get_ticks_usec() - started) / 1000.0
 	if layout.frames.spaces.is_empty():
 		RoomPositions.place_by_hand(layout)

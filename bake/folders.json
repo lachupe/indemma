@@ -56,7 +56,6 @@
     "bake.shared.surface_math",
     "bake.shared.surface_pieces",
     "bake.shared.surface_rank",
-    "bake.shared.godot_read",
     "bake.shared.relief_height",
     "bake.shared.surface_recipe",
     "bake.shared.surface_resume",
@@ -482,7 +481,8 @@
       "data/vocab/room_words.json",
       "data/world/rule_settings.json",
       "data/folk_sizes.json",
-      "data/model_doors.json"
+      "data/model_doors.json",
+      "data/props/way_shapes.json"
      ]
     }
    }
