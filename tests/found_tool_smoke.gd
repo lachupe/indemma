@@ -309,7 +309,8 @@ func refresh_leg(map_path: String) -> void:
 		var stable: String = OverlayKeys.stable_key(reader.catalogue, str(id))
 		both[stable.get_slice(":", 0)] = true
 		check(reader.room_key(stable) == stable and reader.grid_cell(stable) != FoundTool.NO_CELL, "a layer's key %s is the room's" % stable)
-	check(both.has("mume") and both.has("mm") and reader.room_key("mume:no-such-room").is_empty(), "keys by the game's id and by MMapper id both (ADR 0255), and none for a room the map lacks: %s" % [both.keys()])
+	check(both.has("mume") and both.has("mm") and reader.room_key("mume:no-such-room").is_empty(),
+		"keys by the game's id and by MMapper id both (ADR 0255), and none for a room the map lacks: %s" % [both.keys()])
 	check(tool_run(["refresh", "--since=" + since])[0]["code"] == FoundTool.DONE, "the first refresh after the accept is done")
 	var read_errors: Array[String] = []
 	check((FoundLayer.read(found_path, read_errors).get("facts", {}) as Dictionary).has("masonry"), "and it brought the run's facts in")
