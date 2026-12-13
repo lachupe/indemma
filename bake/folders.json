@@ -479,7 +479,9 @@
     "bake.layout_rooms.seat_vertical",
     "bake.layout_rooms.transform_layout_rooms"
    ],
-   "imports": {},
+   "imports": {
+    "bake.ways.plate_fit": "WayRules.small_plate_reach: the reach of the small way plates, recorded in the layout's settle section (the ways' one owner of the plate fit)"
+   },
    "rows": {
     "layout_rooms": {
      "python": [
