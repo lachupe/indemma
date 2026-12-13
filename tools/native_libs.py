@@ -37,7 +37,7 @@ LIBS = (('band_body', 'band_body'), ('mumecore_godot', 'mumecore_godot'))
 # The libraries linked with a checkout outside this repository, and the function that keys it.
 CORE_LIB = 'mumecore_godot'
 # Libraries renamed or dropped (FEAT.427, the core's wrapper): restore removes them from native/bin.
-OLD_LIBS = ('mume_core',)
+OLD_LIBS = ('mume_core', 'gag_index')
 
 
 def git(*args, text=True, check=True):
