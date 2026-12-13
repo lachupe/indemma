@@ -19,7 +19,7 @@ leave behind. The bake that turns some of it into land is in [bake-pipeline.md](
 | `tools/reading_targets.py`, `tools/sides_findings.py` | The rooms worth a sides reading and why; findings checked against neighbours |
 | `tools/proofreading_rules_probe.gd`, `tools/proofreading_rules.py` | Today's rules' answers per room; joined with the readings into disagreement classes |
 | `tools/readings_*.py` | Generators of the `data/overlays/readings_*.json` layers; `readings_dryrun_*.py` and `readings_stats.py` write reports only |
-| `bake/facts/terrain_facts.py`, `tools/terrain_facts.gd` | The bake's knowledge layer: facts on rooms' heights; MapElevation's word records dumped headless |
+| `bake/facts/terrain_facts.py` | The bake's knowledge layer (step 1t): facts on rooms' heights from area masks (1m) and `layout_elevation` pieces (3l) |
 | `tools/pandora_match.py`, `tools/pandora_place.py` | Pandora rooms matched to MMapper's; an area's first positions seeded from Pandora |
 | `tools/pandora_spaces.py`, `bake/tools/pandora_survey.py` | The client's layout ported to Python (place readings use it), a survey of the Pandora map |
 | `tools/relief_read.py`, `tools/relief_show.py`, `tools/relief_reading_sides.py` | The relief reading, its pictures, and the readings' side cues for it |
@@ -121,7 +121,7 @@ The bake calls these facts its knowledge layer.
 in world units, `sigma`, `source`, `evidence`, `rev` and `area`.
 
 - Sources: `room_desc` (the bake's `slope_cues()`, name lifts, word lists, and MapElevation's word records from
-  `tools/terrain_facts.gd`; sigma 1.5). Pandora gives no fact (it seeds positions only, below).
+  step 3l `layout_elevation` pieces; sigma 1.5). Pandora gives no fact (it seeds positions only, below).
 - `data/world/terrain_facts_hand.json` is the user's: `height` pins, `veto` of a fact id, own `facts`. The tool never writes it.
 - The readings' facts of every room (`reading_facts()`, area `*`) are the bake's reading facts step on the piece store:
   `bake/facts/transform_facts.py` writes `data/world/reading_facts.json` for the bake's first solve (no `map` stamp, no `rev`; ADR 0256).

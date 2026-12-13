@@ -49,15 +49,14 @@ rm -rf "$work" "$work.try-logs" "$work.store"
 mkdir -p "$work" "$work.try-logs" "$work.store"
 began=$(date +%s)
 echo "height_quick_world: baking the quick surface into $dir (logs in $work)"
-for tag in 1m 1t 1r 2 2p props 3l 3 3r 4; do
+for tag in 1m 1r 2 2p props 3l 1t 3 3r 4; do
   env "MUME_BAKE_STORE=$work.store/pieces.sqlite" python3 -m bake.step_folders try "$tag" "--work=$work" "--map=$map" > "$work.try-logs/step$tag.try.log" 2>&1 \
     || { echo "height_quick_world: FAILED: step $tag ($work/$tag/step.log, $work.try-logs/step$tag.try.log)" >&2; exit 1; }
 done
 # The Arda inputs: the one resolver (tools/store_paths.py arda)
 arda="$(python3 tools/store_paths.py arda)"
 mapfile -t command < <(python3 -m bake.recipe command quick "--map=$map" "--arda=$arda" "--people=$work/2p/out/people.json" \
-  "--edges=$work/3/out/edges.json.gz" "--front-stairs=$work/3l/out/front_stairs.json" \
-  "--facts=$work/1t/out/terrain_facts.json" "--out=$work/world")
+  "--edges=$work/3/out/edges.json.gz" "--front-stairs=$work/3l/out/front_stairs.json" "--out=$work/world")
 env "MUME_BAKE_STORE=$work.store/pieces.sqlite" "${command[@]}" > "$work/bake.log" 2>&1 \
   || { echo "height_quick_world: FAILED: world_bake.py --surface quick ($work/bake.log)" >&2; exit 1; }
 # The two bakes share the story: the rooms' floors are the release's, but for the few the rivers' drain after the solve

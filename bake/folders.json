@@ -240,6 +240,9 @@
     "relief": {
      "code": "relief"
     },
+    "terrain_facts": {
+     "code": "terrain_facts"
+    },
     "bake_facts": {
      "code": "bake_facts"
     }
@@ -247,6 +250,7 @@
    "entry": [
     "bake.inputs.area_masks",
     "bake.inputs.bake_facts_step",
+    "bake.facts.terrain_facts",
     "relief_read"
    ]
   },
