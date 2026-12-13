@@ -135,6 +135,77 @@ def bake_folder():
 SEATED = ("arrow_off", "arrive_off")
 
 
+class InsideBlockAndArrival(unittest.TestCase):
+    def in_block(self, box, dims):
+        from bake.shared import grid, plate_rim
+        half_x = dims[0] * grid.CELL_UNITS * 0.5 + 0.001
+        half_y = dims[1] * grid.CELL_UNITS * 0.5 + 0.001
+        return (box is not None and (box[2] != 0.0 or box[3] != 0.0)
+                and box[0] - plate_rim.HOLE_MARGIN >= -half_x and box[0] + box[2] + plate_rim.HOLE_MARGIN <= half_x
+                and box[1] - plate_rim.HOLE_MARGIN >= -half_y and box[1] + box[3] + plate_rim.HOLE_MARGIN <= half_y)
+
+    def check_arrival(self, record, direction):
+        import math
+        from bake.shared import grid
+        from bake.ways import way_encode
+        off = record.get(way_encode.ARRIVE_OFF) or []
+        self.assertEqual(len(off), 2, record)
+        arrive = (float(off[0]), float(off[1]))
+        mouth = (float(record["arrow_off"][0]), float(record["arrow_off"][1]))
+        self.assertLessEqual(math.hypot(arrive[0] - mouth[0], arrive[1] - mouth[1]), way_encode.ARRIVE_MOST + 0.01)
+        for key in (("footprint_off", "opening_off") if direction == "down" else ("footprint_off",)):
+            box = record[key]
+            in_box = float(box[0]) <= arrive[0] < float(box[2]) and float(box[1]) <= arrive[1] < float(box[3])
+            self.assertFalse(in_box, (direction, key, arrive, box))
+        at_x = float(record["at"][0]) + arrive[0]
+        at_y = float(record["at"][1]) + arrive[1]
+        self.assertLessEqual(max(abs(at_x), abs(at_y)), grid.CELL_UNITS * 0.5)
+
+    def test_default_front_stair_moves_footing_margin_inside_block_and_has_valid_arrival(self):
+        from bake.layout_rooms import front_stairs
+        from bake.shared import plate_rim
+        from bake.ways import way_encode, way_records
+        cases = (
+            ("up", [5.6, 4.5], (1.0, 1.0), 1.0),
+            ("down", [-5.6, -4.5], (1.0, 1.0), 1.0),
+            ("up", [7.2, 4.5], (2.0, 1.0), 1.0),
+            ("down", [-7.0, 6.5], (1.0, 2.0), 0.7),
+        )
+        for direction, at, dims, scale in cases:
+            spot = way_encode.encode(direction, {"at": at, "facing": 0.0 if direction == "up" else 180.0,
+                                                 "way": "stairs", "placed_by": "default"})
+            self.check_arrival(spot, direction)
+            moved = front_stairs.inside_block(spot, direction, dims, scale, plate_rim.HOLE_MARGIN)
+            self.assertTrue(self.in_block(way_records.stand_box(moved, direction, dims, scale), dims),
+                            (direction, at, moved["at"], dims))
+
+    def test_default_stair_with_tree_support_moves_inward_with_support(self):
+        from bake.layout_rooms import front_stairs
+        from bake.shared import plate_rim
+        from bake.ways import way_encode, way_records
+        tree = way_encode.encode("up", {"at": [5.6, 4.5], "facing": 0.0, "way": "ladder", "placed_by": "default",
+                                        "support": {"kind": "tree", "of": "the tree the room stands up in"}})
+        climbed = front_stairs.inside_block(tree, "up", (1.0, 1.0), 1.0, plate_rim.HOLE_MARGIN)
+        self.assertTrue(self.in_block(way_records.stand_box(climbed, "up", (1.0, 1.0), 1.0), (1.0, 1.0)))
+        self.assertEqual(climbed["support"], tree["support"])
+
+    def test_default_stair_at_a_face_keeps_its_spot(self):
+        from bake.layout_rooms import front_stairs
+        from bake.shared import plate_rim
+        from bake.ways import way_encode
+        face = way_encode.encode("up", {"at": [5.6, 4.5], "facing": 0.0, "way": "climb", "placed_by": "default",
+                                        "support": {"kind": "face", "at": [8.0, 4.5], "normal": [-1.0, 0.0], "side": 1}})
+        self.assertTrue(front_stairs.at_a_face(face))
+        self.assertEqual(front_stairs.inside_block(face, "up", (1.0, 1.0), 1.0, plate_rim.HOLE_MARGIN)["at"], face["at"])
+
+    def test_hand_stair_keeps_its_spot(self):
+        from bake.layout_rooms import front_stairs
+        from bake.shared import plate_rim
+        from bake.ways import way_encode
+        hand = way_encode.encode("up", {"at": [5.6, 4.5], "facing": 0.0, "way": "stairs", "by_hand": True})
+        self.assertEqual(front_stairs.inside_block(hand, "up", (1.0, 1.0), 1.0, plate_rim.HOLE_MARGIN)["at"], hand["at"])
+
+
 class OneAnswer(unittest.TestCase):
     def test_every_front_room_has_way_records_equal_to_the_file(self):
         folder = bake_folder()
