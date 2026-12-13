@@ -23,20 +23,12 @@ def put(store, state, stage=baked_layout.LAND):
         return dict(tx.puts, pieces=count)
 
 
-def world_of(made):
-    from bake.layout_rooms import layout_emit
-    from bake.room_rules.room_facts.world import World
-    world = World(made.rooms, made.world.overlay, made.world.people, layout_emit.LiveLayout(made.emit))
-    world.prepare()
-    return world
-
-
 def ways_of(tx, made, land, stage=baked_layout.LAND):
     """The way rules of a land step over the context its layout `made` (transform_layout_rooms.Laid) holds: its catalogue, overlay,
     people and land, and a World of its own over the layout it laid out (the stage's own views, the geometry LandLayout reads)."""
     stairs = os.path.join(land, "front_stairs.json")
     front = paths.read_json(stairs).get("rooms") or {}
-    return ways_on(tx, world_of(made), made.land, front, stage)
+    return ways_on(tx, made.stage_world(), made.land, front, stage)
 
 
 def ways_on(tx, world, land, front, stage=baked_layout.LAND):

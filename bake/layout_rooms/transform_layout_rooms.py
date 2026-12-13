@@ -50,6 +50,15 @@ class Laid:
         self.state, self.readers, self.emit, self.world, self.rooms, self.land, self.positions = state, readers, emit, world, rooms, land, positions
         self.held = None
 
+    def stage_world(self):
+        """A fresh World of the room rules over the layout this Laid laid out (its live views), with its catalogue, overlay and people:
+        what the step's final way decisions read beside their LandLayout of the same stage."""
+        from bake.layout_rooms import layout_emit
+        from bake.room_rules.room_facts.world import World
+        world = World(self.rooms, self.world.overlay, self.world.people, layout_emit.LiveLayout(self.emit))
+        world.prepare()
+        return world
+
     def views(self):
         """The room rules' reads and the ground records of the live state, one pair a layout version: kept while the version holds, made
         again when it moves (the seat)."""
