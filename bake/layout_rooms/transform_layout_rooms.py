@@ -58,8 +58,9 @@ def lay_out(map_path, people_path, props, props_layer, project=PROJECT, land=Non
     from bake.layout import land_layout
     from bake.layout_py import layout_land, layout_load, layout_spaces, path_rules, relief_scale, space_elevation, water_flow
     from bake.layout_py import map_layout as ml
+    from bake.layout_py import rule_views
     from bake.layout_py.godot_values import read_json
-    from bake.layout_rooms import layout_emit, seat_vertical
+    from bake.layout_rooms import front_stairs, layout_emit, seat_vertical
     from bake.room_rules.room_facts.catalogue import Catalogue
     from bake.room_rules.room_facts.overlay import Overlay
     from bake.room_rules.room_facts.people import People
@@ -82,7 +83,7 @@ def lay_out(map_path, people_path, props, props_layer, project=PROJECT, land=Non
     world.prepare()
     positions = {rid: tuple(rooms.rooms[rid]["coord"]) for rid in rooms.keys}
     ground = land_layout.Land(land.folder) if land is not None else land_layout.SampledLand(no_land())
-    laid = land_layout.LandLayout.of_state(layout, ground, positions)
+    laid = front_stairs.laid_of(rule_views.Reads(catalogue, overlay, layout), layout, ground, positions)
     front, ends = (land.front, land.ends) if land is not None else ({}, None)
     seat_vertical.commit_seat(layout, overlay, placed_ways.Ways(world, land_ask.Live(layout), laid, [], ground_placed.Ground(), front, ends))
     return Laid(state, readers, emit, world, rooms, ground, positions)
