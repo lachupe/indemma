@@ -127,6 +127,16 @@ class Runner(unittest.TestCase):
         self.assertLess(time.monotonic() - began, 20)
         self.assertEqual(sorted(took), [(0, 0), (1, -1), (2, -2)])
 
+    def test_a_worker_ends_on_a_stop_whatever_its_step_installed(self):
+        import signal
+        from bake.shared import dirty
+        before = {s: signal.getsignal(s) for s in (signal.SIGINT, signal.SIGTERM)}
+        self.addCleanup(lambda: [signal.signal(s, h) for s, h in before.items()])
+        dirty.stop_on()
+        got = list(piece_runner.imap(lambda k: (signal.getsignal(signal.SIGINT), signal.getsignal(signal.SIGTERM)), range(4), 2,
+                                     isolate=True))
+        self.assertEqual(set(got), {(signal.SIG_DFL, signal.SIG_DFL)})
+
     def test_an_error_in_take_is_not_taken_again(self):
         took = []
 

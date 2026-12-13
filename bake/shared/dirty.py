@@ -87,6 +87,14 @@ def die_with_parent(signum, parent):
         os._exit(1)
 
 
+def as_worker(parent):
+    """A pool's forked worker (bake/shared/piece_runner.py): it holds nothing to commit, so a stop (SIGINT, SIGTERM) ends it at once
+    whatever handler it inherited from its step (stop_on()), and it dies with its step `parent`."""
+    for signum in (signal.SIGINT, signal.SIGTERM):
+        signal.signal(signum, signal.SIG_DFL)
+    die_with_parent(signal.SIGKILL, parent)
+
+
 class Dirty:
     def __init__(self, step, input_kinds, store=None, own_line=False):
         from bake.shared import manifest
