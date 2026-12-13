@@ -27,8 +27,7 @@ extends SceneTree
 # `client_drawn_sides N of M closed`: the closed sides no final drawer owns (every category but OWNED), whose share of the closed sides
 # tests/side_drawer_ratchet_smoke.gd holds under its frozen ceiling (only falls, to 0 at S4). The sides WITH an exit (an entrance's side) are counted apart, by the same drawers
 # (`ways`): what slice S2 moved to the bake. --out writes {category: {count, by_place: {place: count}, examples}, "ways": {category: count},
-# "client_drawn_sides": N, "closed_sides": M, "kit_walls": {causes, doubles, plate_bare, ways_kit, after}} (tools/kit_census.gd: the kit walls on the land), "frames": {rooms, closed,
-# exits, stretches, faces, doors, ways_kit, models, storeys, picks} (tools/frame_census.gd: the sides of local and small rooms), "old_builders":
+# "client_drawn_sides": N, "closed_sides": M, "old_builders":
 # {class: count} of every side, closed or a way, the room's own builders draw (none), "all_sides".
 
 const MapReportTool = preload("res://tools/map_report.gd")
@@ -70,14 +69,6 @@ func _initialize() -> void:
 		line.append("%s %d" % [drawer, int(ways.get(drawer, 0))])
 	print("ways (sides with an exit): " + ", ".join(line))
 	print("old builders (outside a city's own sides) on %d of %d sides, closed and ways: %s" % [old_share_count(report), int(report["all_sides"]), report["old_builders"]])
-	var kits: Dictionary = KitCensus.kit_walls(catalogue, overlay, report)   # S3.3 step A: kit walls on the land (tools/kit_census.gd)
-	report["kit_walls"] = kits
-	for text: String in KitCensus.lines(kits):
-		print(text)
-	var framed: Dictionary = FrameCensus.frames(catalogue, overlay)   # S3.4 step A: local and small rooms' sides (tools/frame_census.gd)
-	report["frames"] = framed
-	for text: String in FrameCensus.lines(framed):
-		print(text)
 	var out: String = HeadlessWorld.argument("out")
 	if not out.is_empty():
 		var file: FileAccess = FileAccess.open(out, FileAccess.WRITE)
@@ -106,7 +97,7 @@ static func census(catalogue: MapCatalogue, overlay: MapOverlay, listed: bool = 
 	var report: Dictionary = {}
 	var rows: Array[PackedStringArray] = []
 	var old_rows: Array[PackedStringArray] = []
-	var edges: EdgeWays = EdgeWays.owner_for(catalogue, overlay) if listed else null
+	var edges: BakedEdges = BakedEdges.of(catalogue) if listed else null
 	for drawer: String in SidePieces.DRAWERS:
 		report[drawer] = {"count": 0, "by_place": {"land": 0, "small": 0, "local": 0}, "examples": []}
 	var ways: Dictionary = {}
@@ -124,7 +115,7 @@ static func census(catalogue: MapCatalogue, overlay: MapOverlay, listed: bool = 
 			var drawer: String = SidePieces.drawer_of(catalogue, id, side)
 			var row: Dictionary = report[drawer]
 			if listed and not drawer in OWNED:
-				var record: EdgeWay = edges.baked_record(id, Grid.SIDES[side]) if edges.baked_loaded() else null
+				var record: EdgeWay = edges.record(id, Grid.SIDES[side]) if edges != null and edges.loaded() else null
 				rows.append(PackedStringArray([id, Grid.SIDES[side], drawer, place, str(catalogue.layout.frame_of(id)), record.key if record != null else ""]))
 			row["count"] = int(row["count"]) + 1
 			(row["by_place"] as Dictionary)[place] = int((row["by_place"] as Dictionary)[place]) + 1
