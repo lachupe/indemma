@@ -52,8 +52,25 @@ See `tools/lib/props_dump.gd`, `tools/props_bake.sh` and [PERF.36, Ownership](..
 ## Handoff / resume
 
 Updated: 2026-12-13
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: start when the track takes it
-Blockers / unverified: none
+Commit: branch feat/bake-606-props (worker w606; the owner reads the SHA from `git ls-remote origin feat/bake-606-props`)
+Implemented: release step `props` (tag `props`, after 2p, before 3l): `bake/props/` (decide.py is the old tools/props_bake.py plan(); word_rules.py is
+the Python port of RoomProps.derive()/derive_variant(), checked against the Godot dump of all 30,057 rooms: 0 differing; transform_props.py is the
+transformer, whole-map reach; pieces `props_room`, `props_room_why`, `props_report`; pieces.py reads them). Registered in recipe.py, folders.json,
+release.sh. Removed: data/overlays/props.json.gz, tools/props_bake.{py,sh}, tools/bake_props.gd, tools/lib/props_dump.gd, tools/props_files.py, the
+layer from ingest, overlay_defaults.DEFAULTS and bake_inputs.INPUTS, the rebuild-and-commit in land.sh, phase_props in land_package.sh and
+tests/test_props_layer_fresh.py (replaced by tests/test_props_step.py: registration, declared reads and data, freshness through the pieces).
+Overlay.load(props=) lays the pieces after readings_sides.json for steps 3, 3r, 6w and 8s (they declare props_room in their reads). The Godot steps
+(3l, 4, 6e, 6w, 8s, 8, 8t) are handed the pieces as a layer in their own tmp/ (step_folders.run sets INDEMMA_PROPS, bake/props/pieces.py
+write_layer(), MapOverlay.shipped()); the game reads them in overlay.var (step 8). Tools that read the layer read the pieces (pieces.load()).
+Validation: the decoded props.json.gz as the reference: per-room props, variants, removals and hand overrides equal (30,057 rooms, 30,420 items, 0
+differing). A removed rule moved 30 pieces; an unchanged run computes nothing (3 s against 22 s). Rule tests: tests/test_props_step.py.
+Next action: the owner's merge with perf/36-props (see below), one bake, then `RoomProps.derive()` in Godot (bake/rooms/room_props.gd) stays only as
+the Godot test fixtures' stand-in (tests/props_layer_fixture.gd): retire it when those take the pieces.
+Blockers / unverified: the Godot readers still need the layer file until FEAT.602/603 port them (it is made in the step's tmp/ from the pieces, never
+kept); step 1 (found, outside the folder rule) reads no props layer now: its `facts.sky` is an input of this step, so found is judged on the last
+committed props no longer (FEAT.605 owns found).
+
+perf/36-props (read, not edited): its 8t producer reads props through the overlay (MapProps), not a file; what must change there: nothing reads
+data/overlays/props.json.gz; 8t keeps `("store", "props_room")` in its reads (ROOM_TILES_READS) so Godot gets INDEMMA_PROPS and a changed room's
+props change its `overlay` bytes (bake/room_tiles/produce.py stamps) and so only that room's tile; if its prop rows become a kind, they take
+their items from props_room pieces and decide nothing again.
