@@ -57,8 +57,21 @@ def load_cuts(world):
 
 def sample_drawn(fine, cuts, box, east, north):
     """The land as drawn at one point (GroundHeight.land_at_point(): the checkerboard triangles, a cut's own side, 0 off the grid);
-    sample() is bilinear across a cut."""
-    return float(sample_drawn_many(fine, cuts, box, np.array([east], np.float64), np.array([north], np.float64))[0])
+    sample() is bilinear across a cut. sample_drawn_many()'s arithmetic on Python floats; a point whose quad holds a cut byte is
+    sample_drawn_many()'s, the one owner of the cut."""
+    rows, columns = fine.shape
+    west, top = box["west"], box["north"]
+    if east < west - 0.5 or east > west + columns // PER - 0.5 or north > top + 0.5 or north < top - rows // PER + 1 - 0.5:
+        return 0.0
+    fx = float(np.float32((east - (west - 0.5)) * PER - 0.5))
+    fy = float(np.float32(((top + 0.5) - north) * PER - 0.5))
+    cx, cy = math.floor(fx), math.floor(fy)
+    x0, x1 = min(max(cx, 0), columns - 1), min(max(cx + 1, 0), columns - 1)
+    y0, y1 = min(max(cy, 0), rows - 1), min(max(cy + 1, 0), rows - 1)
+    if cuts is not None and (cuts.item(y0, x0) or cuts.item(y0, x1) or cuts.item(y1, x0)):
+        return float(sample_drawn_many(fine, cuts, box, np.array([east], np.float64), np.array([north], np.float64))[0])
+    return _triangle(fine.item(y0, x0), fine.item(y0, x1), fine.item(y1, x0), fine.item(y1, x1), fx - cx, fy - cy,
+                     ((cx + cy) & 1) == 0, _pick)
 
 
 def sample_drawn_many(fine, cuts, box, east, north):
@@ -100,12 +113,19 @@ def _drawn(fine, cuts, cx, cy, tx, ty):
     rows, columns = fine.shape
     x0, x1, y0, y1 = (np.clip(v, 0, n - 1) for v, n in ((cx, columns), (cx + 1, columns), (cy, rows), (cy + 1, rows)))
     h00, h10, h01, h11 = (fine[y, x].astype(np.float64) for y, x in ((y0, x0), (y0, x1), (y1, x0), (y1, x1)))
-    even = ((cx + cy) & 1) == 0
-    tri = np.where(even, np.where(tx >= ty, h00 + tx * (h10 - h00) + ty * (h11 - h10), h00 + ty * (h01 - h00) + tx * (h11 - h01)),
-                   np.where(tx + ty <= 1.0, h00 + tx * (h10 - h00) + ty * (h01 - h00), h11 + (1 - tx) * (h01 - h11) + (1 - ty) * (h10 - h11)))
+    tri = _triangle(h00, h10, h01, h11, tx, ty, ((cx + cy) & 1) == 0, np.where)
     if cuts is not None:
         tri = land_codecs.split_heights(tri, (h00, h10, h01, h11), *(cuts[y, x].astype(np.int64) for y, x in ((y0, x0), (y0, x1), (y1, x0))), tx, ty)
     return np.asarray(tri, np.float64)
+
+
+def _triangle(h00, h10, h01, h11, tx, ty, even, pick):
+    return pick(even, pick(tx >= ty, h00 + tx * (h10 - h00) + ty * (h11 - h10), h00 + ty * (h01 - h00) + tx * (h11 - h01)),
+                pick(tx + ty <= 1.0, h00 + tx * (h10 - h00) + ty * (h01 - h00), h11 + (1 - tx) * (h01 - h11) + (1 - ty) * (h10 - h11)))
+
+
+def _pick(chosen, then, other):
+    return then if chosen else other
 
 
 def sampled_at(sampler, x, z):

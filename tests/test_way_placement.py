@@ -25,6 +25,9 @@ class FlatLand:
     def at(self, x, z):
         return 0.0
 
+    def at_many(self, xs, zs):
+        return [0.0 for _ in xs]
+
 
 def laid_out(rooms, frames=None, held=(), floors=None, fixed=()):
     positions, cells, by_frame = {}, {}, {}

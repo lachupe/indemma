@@ -277,7 +277,7 @@ class WorldRows:
         held = self._tables[table] if table in self._tables else None
         if held is None or key not in held.index:
             return {}
-        return self._row(held, int(held.index[key]))
+        return dict(self._row(held, int(held.index[key])))
 
     def value(self, table, key, field):
         if table not in self._tables:
@@ -292,13 +292,20 @@ class WorldRows:
         return held.defaults[field]
 
     def _row(self, held, at):
+        kept = held.kept.get(at)
+        if kept is not None:
+            return kept
         start, end = held.starts[at], held.starts[at + 1]
         if held.deflated:
             data = zlib.decompress(held.bytes[start + 4:end])
         else:
             data = held.bytes[start:end]
         decoded = game_file.decode(data)
-        return decoded if isinstance(decoded, dict) else {}
+        found = decoded if isinstance(decoded, dict) else {}
+        while len(held.kept) >= held.bound:
+            del held.kept[next(iter(held.kept))]
+        held.kept[at] = found
+        return found
 
     def fill(self, doc, required_tables=()):
         self._head = req(doc, "head", dict, self.path)

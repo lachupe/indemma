@@ -374,10 +374,23 @@ def write_store(path, header, blob):
 def read_store(path):
     with open(path, "rb") as handle:
         data = handle.read()
-    if data[:4] != MAGIC:
-        raise ValueError("%s is not a tile store" % path)
-    length = struct.unpack_from("<I", data, 4)[0]
+    length = _header_length(path, data)
     return json.loads(data[HEAD:HEAD + length]), HEAD + length, data
+
+
+def read_header(path):
+    with open(path, "rb") as handle:
+        length = _header_length(path, handle.read(HEAD))
+        text = handle.read(length)
+    if len(text) != length:
+        raise ValueError("%s: a header past the file's end" % path)
+    return text, HEAD + length
+
+
+def _header_length(path, head):
+    if head[:4] != MAGIC:
+        raise ValueError("%s is not a tile store" % path)
+    return struct.unpack_from("<I", head, 4)[0]
 
 
 def section(data, start, row):

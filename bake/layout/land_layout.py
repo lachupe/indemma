@@ -3,6 +3,8 @@ from __future__ import annotations
 import math
 import os
 
+import numpy as np
+
 from bake.layout import baked_layout
 from bake.layout.layout_rows import f32
 from bake.layout_py import map_layout, rect_index
@@ -21,12 +23,26 @@ RECT_EPSILON = 0.001
 VERTICAL = ("up", "down")
 
 
+class SurfaceWorld:
+    def __init__(self, surface):
+        self.box = {name: int(value) for name, value in surface.info["box"].items()}
+        self.fine = surface.fine.halves()
+
+
 class Land:
     def __init__(self, folder):
         from bake.shared import land_surface_pieces
         self._surface = folder if isinstance(folder, land_surface_pieces.StoreSurface) else None
         self.folder = "" if self._surface is not None else folder
         self._held = {}
+
+    @classmethod
+    def of_surface(cls, surface, source):
+        made = cls(source)
+        made._held["world"] = SurfaceWorld(surface)
+        cuts = surface.cuts
+        made._held["cuts"] = None if cuts is None else np.frombuffer(cuts.data, np.uint8).reshape(cuts.height, cuts.width)
+        return made
 
     def _once(self, name, make):
         if name not in self._held:
@@ -108,6 +124,11 @@ class Land:
         from bake.shared import land_samples
         return land_samples.sample_drawn(self.fine, self.cuts, self.box, x / CELL, -z / CELL)
 
+    def at_many(self, xs, zs):
+        from bake.shared import land_samples
+        return land_samples.sample_drawn_many(self.fine, self.cuts, self.box, np.asarray(xs, np.float64) / CELL,
+                                              -np.asarray(zs, np.float64) / CELL).tolist()
+
 
 class SampledLand(Land):
     def __init__(self, folder, cells=None):
@@ -130,6 +151,9 @@ class SampledLand(Land):
         if not self.cells.get("rows"):
             return 0.0
         return land_samples.sampled_at(self._cell, x, z)
+
+    def at_many(self, xs, zs):
+        return [self.at(x, z) for x, z in zip(xs, zs)]
 
 
 def _cell_text(cell):
@@ -498,6 +522,11 @@ class LandLayout:
             return self._floor_at(x, z, frame, storey)
         x, z = float(x), float(z)
         return self._checked("land_at", "%r,%r" % (x, z), lambda: self.land.at(x, z))
+
+    def at_many(self, xs, zs):
+        xs, zs = [float(x) for x in xs], [float(z) for z in zs]
+        reads.touch_all(reads.Checked.token("land_at", "%r,%r" % (x, z)) for x, z in zip(xs, zs))
+        return reads.unread(lambda: self.land.at_many(xs, zs))
 
     def _floor_at(self, x, z, frame, storey):
         px, py = x / CELL, -z / CELL
