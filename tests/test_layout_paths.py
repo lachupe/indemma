@@ -24,9 +24,20 @@ def int64_line_hash(kind, column, row, storey):
     return float(h & 0xFFFFFF) / float(0xFFFFFF)
 
 
+class Known:
+    def __init__(self, free):
+        self.free = free
+
+    def __contains__(self, cell):
+        return True
+
+    def __getitem__(self, cell):
+        return (cell[0], cell[1]) in self.free
+
+
 class Stub:
     def __init__(self, free):
-        self.free = {Vector3i(x, y, 0): True for x, y in free}
+        self.free = Known(set(free))
 
 
 class LineHash(unittest.TestCase):
