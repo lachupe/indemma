@@ -52,8 +52,13 @@ Cold times come from [The release steps, one by one](../../../current/bake-pipel
 ## Handoff / resume
 
 Updated: 2026-12-13
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: record the user's boundaries and release tags before splitting step 7
-Blockers / unverified: the user's decision on the cut
+Commit: fix/bake-7tail-review (second round after the Codex review of feat/bake-step7-tail)
+Implemented: steps 7p 7v 7c 7s 7k (feat/bake-step7-tail); this branch: a stopped step keeps its finished work (Dirty.checkpoint(),
+TileRecords.keep(): paint and cover tiles, side keys, frames and census put as each is done, the next run extends them); a missing way
+bake raises (way_records.NoWayBake, 7v and 7k); 7p and 7c declare the room records they read; the runner fails a step that reads an
+undeclared piece kind.
+Validation: 7p..7k cold in a prepared work folder: every out/ file byte-equal to the run before the change; pieces equal except the code
+sets and the memo of model boxes inside frame_storeys:out and side_first:cand (worker order; known before). Rule tests: a stopped
+Dirty, tile step and side pass resume with their finished keys; a moved input, changed code or forget drops the hold.
+Next action: owner merges into the batch and gates it once
+Blockers / unverified: interrupting a real 7p..7k run (only fixtures were stopped)
