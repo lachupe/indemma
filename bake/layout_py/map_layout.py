@@ -145,7 +145,7 @@ BESIDE_OVERLAP = 0.25
 RECT_EPSILON = 0.001
 NOBODY = ()
 WATER_TERRAIN = None
-BUILT_OR_DUG = ("CITY", "INDOORS", "TUNNEL", "CAVERN", "UNDERWATER")
+BUILT_OR_DUG = vocab.terrain("built_or_dug")
 
 
 def frame_of(layout, id):

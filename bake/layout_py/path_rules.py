@@ -10,10 +10,10 @@ from bake.layout_py.godot_values import GodotObject, Vector2i, Vector3i
 from bake.layout_py import map_layout as ml, rect_index as rx
 from bake.layout_py.map_layout import OFFSETS, Unported, WORLD
 from bake.shared import vec32 as v32
-from bake.shared import grid
+from bake.shared import grid, vocab
 
 MOST_FREE = 3
-PIVOT_BARRED = ("WATER", "RAPIDS", "SHALLOW", "UNDERWATER", "CITY", "INDOORS")
+PIVOT_BARRED = vocab.terrain("pivot_barred")
 BUILT_TERRAIN = ("CITY", "INDOORS")
 SHEER = 0.6
 GENTLE = 0.16

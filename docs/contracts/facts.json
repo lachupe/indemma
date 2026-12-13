@@ -2161,7 +2161,9 @@
       "bake/*.py"
      ],
      "allow": [
-      "bake/ways/way_records.py"
+      "bake/ways/way_records.py",
+      "bake/layout_py/space_doors.py",
+      "bake/layout_py/space_rules_load.py"
      ],
      "known": [],
      "removed_by": "FIX.907 slice 1: the rows' face walls, depths and hinge are written by way_records.set_walls() alone, from side_pieces.face_walls() (Fable, 2026-12-04); the edge step's guesses (bake/edges/way_sides.gd face_of()/leaf_of()) go in slice 2 (Caves), with forbids (a) and (c)"
@@ -3186,7 +3188,8 @@
       "tools/*.py"
      ],
      "allow": [
-      "bake/inputs/rect_points.py"
+      "bake/inputs/rect_points.py",
+      "bake/layout_py/map_layout.py"
      ],
      "known": [
       "bake/side_pieces/city_ring.py",
@@ -3201,7 +3204,9 @@
       "bake/*/*.py",
       "tools/*.py"
      ],
-     "allow": [],
+     "allow": [
+      "bake/layout_py/map_layout.py"
+     ],
      "known": [
       "bake/tools/place_walls_census.py"
      ],
@@ -10901,6 +10906,16 @@
     {
      "file": "bake/layout_py/rect_index.py:placed",
      "of": "src/shared/map/rect_index.gd:room_transform",
+     "parity": "tests/test_room_transform_parity.py"
+    },
+    {
+     "file": "bake/layout_py/map_layout.py:rect_of",
+     "of": "src/shared/map/map_layout.gd:rect_of",
+     "parity": "tests/test_room_transform_parity.py"
+    },
+    {
+     "file": "bake/layout_py/map_layout.py:cell_of",
+     "of": "src/shared/map/map_layout.gd:cell_of",
      "parity": "tests/test_room_transform_parity.py"
     }
    ],

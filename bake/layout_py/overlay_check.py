@@ -12,7 +12,7 @@ from bake.layout_py import godot_math as gm
 from bake.layout_py import map_layout, space_ids, space_schema
 from bake.layout_py.godot_values import godot_str
 from bake.room_rules.room_facts import world
-from bake.shared import code_ran, grid, keys, way_shape
+from bake.shared import code_ran, grid, keys, vocab, way_shape
 from bake.shared.common import PROJECT
 
 RES = "res://"
@@ -25,8 +25,7 @@ POSITION_REACH = 100000.0
 FOOTPRINT_REACH = 256.0
 INT64 = 2 ** 63 - 1
 
-TERRAINS = ("FIELD", "FOREST", "HILLS", "WATER", "ROAD", "MOUNTAINS", "INDOORS", "CITY", "BRUSH", "SHALLOW", "TUNNEL", "CAVERN",
-            "UNDERWATER", "RAPIDS")
+TERRAINS = vocab.terrain("every")
 FIELDS = {
     "region": "name", "biome": "name", "masonry": "masonry", "culture": "culture", "ground_color": "color", "palette": "color",
     "saturation": "scale", "environment": "environment", "sky": "sky", "look_sky": "sky", "building": "flag", "road_style": "road_style",

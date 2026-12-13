@@ -10,9 +10,9 @@ from bake.layout_py import map_layout as ml
 from bake.layout_py import overlay_schema
 from bake.layout_py import space_schema
 from bake.layout_py.godot_values import Vector2
-from bake.shared import grid
+from bake.shared import grid, vocab
 
-SIDE_DOOR_TERRAINS = ("TUNNEL", "CAVERN", "INDOORS")
+SIDE_DOOR_TERRAINS = vocab.terrain("side_door_dug")
 SIDE_DOOR_GROUNDS = ("FIELD", "FOREST", "HILLS", "MOUNTAINS", "BRUSH", "ROAD", "SHALLOW", "CITY", "WATER", "RAPIDS")
 MARKER = "waymark"
 ONE_BUILDING = 2
