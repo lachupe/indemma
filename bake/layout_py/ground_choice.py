@@ -307,8 +307,10 @@ def stand_height(layout, rid):
 
 
 def raise_of(layout, rid):
-    if not math.isnan(fine_floor(layout, rid)):
-        return 0.0
+    return 0.0 if not math.isnan(fine_floor(layout, rid)) else _lift(layout, rid)
+
+
+def _lift(layout, rid):
     lifts = layout.lifted.lifts
     if lifts and rid in lifts:
         return lifts[rid]
@@ -381,20 +383,23 @@ def _stood(layout, rid):
     return seated_floor(layout, layout_land.baked_floor(layout, rid), rid)
 
 
-def ground_under(layout, rid):
+def floor_and_under(layout, rid):
     drawn = fine_floor(layout, rid)
     if not math.isnan(drawn):
-        return drawn
+        return drawn, drawn
     stood = _stood(layout, rid)
-    return land_under(layout, rid) if math.isnan(stood) else stood - raise_of(layout, rid)
+    if math.isnan(stood):
+        under = land_under(layout, rid)
+        return under + _lift(layout, rid), under
+    return stood, stood - _lift(layout, rid)
+
+
+def ground_under(layout, rid):
+    return floor_and_under(layout, rid)[1]
 
 
 def room_floor(layout, rid):
-    drawn = fine_floor(layout, rid)
-    if not math.isnan(drawn):
-        return drawn
-    stood = _stood(layout, rid)
-    return land_under(layout, rid) + raise_of(layout, rid) if math.isnan(stood) else stood
+    return floor_and_under(layout, rid)[0]
 
 
 def relative_elevation(layout, rid, in_town):

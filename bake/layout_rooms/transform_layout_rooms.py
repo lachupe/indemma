@@ -48,6 +48,17 @@ def no_land():
 class Laid:
     def __init__(self, state, readers, emit, world, rooms, land, positions):
         self.state, self.readers, self.emit, self.world, self.rooms, self.land, self.positions = state, readers, emit, world, rooms, land, positions
+        self.held = None
+
+    def views(self):
+        """The room rules' reads and the ground records of the live state, one pair a layout version: kept while the version holds, made
+        again when it moves (the seat)."""
+        from bake.layout_py import ground_records, rule_views
+        if self.held is None or not self.held[1].grounds.current():
+            state = self.state
+            reads = rule_views.Reads(state.catalogue, state.overlay, state.layout)
+            self.held = (reads, ground_records.Records(reads, state.layout))
+        return self.held
 
 
 def place(state, surface=None):
@@ -79,11 +90,9 @@ def lay_out(map_path, people_path, props, props_layer, project=PROJECT, land=Non
 
 
 def ways_laid(made):
-    """The way rules' LandLayout over the live state of `made` (front_stairs.laid_of)."""
-    from bake.layout_py import rule_views
-    from bake.layout_rooms import front_stairs
-    state = made.state
-    return front_stairs.laid_of(rule_views.Reads(state.catalogue, state.overlay, state.layout), state.layout, made.land, made.positions)
+    """The way rules' LandLayout over the live state of `made`, on its ground records of the layout version (Laid.views)."""
+    from bake.layout import land_layout
+    return land_layout.LandLayout.of_state(made.state.layout, made.land, made.positions, made.views()[1])
 
 
 def seated(state, map_path, people_path, props, project=PROJECT, land=None):
@@ -117,12 +126,13 @@ def baked(made):
     """The layout's records of itself after the seat (layout_facts.fill, LayoutFacts.fill) over the live state of `made`, then the state as
     BakedLayout keeps it (baked_layout.state_of): what a land step puts as its layout pieces."""
     from bake.layout import baked_layout
-    from bake.layout_py import layout_facts, rule_views
+    from bake.layout_py import layout_facts
     from bake.ways import ground_asks
     state = made.state
     made.readers.attach(made.world)
-    reads = rule_views.Reads(state.catalogue, state.overlay, state.layout)
-    layout_facts.fill(layout_facts.Facts(reads, made.world, state.catalogue, state.overlay, state.layout), ground_asks.GroundAsks(ways_laid(made)))
+    asks = ground_asks.GroundAsks(ways_laid(made))
+    reads, records = made.views()
+    layout_facts.fill(layout_facts.Facts(reads, made.world, state.catalogue, state.overlay, state.layout), asks, records.grounds)
     return baked_layout.state_of(state.catalogue, state.layout)
 
 

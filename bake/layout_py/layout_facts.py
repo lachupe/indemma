@@ -311,11 +311,11 @@ FILLS = {"space_grounds": space_grounds, "storeys": storeys, "buildings": buildi
 BEFORE_WATER = ("space_grounds", "storeys", "buildings", "space_facts", "forest")
 
 
-def fill(f, asks):
+def fill(f, asks, grounds=None):
     """LayoutFacts.fill over `f`: the ground records first (ground_records.records, the way keys asked of `asks`), each record of FILLS in
     GDScript's order, the water flow solved into the layout's meta between the forest and the sea levels, the room rows last."""
     layout = f.layout
-    ml.put(layout, "grounds", ground_records.records(f.reads, layout, f.w, asks))
+    ml.put(layout, "grounds", ground_records.records(f.reads, layout, f.w, asks, grounds))
     ml.put(layout, "ground_rows", None)
     for name in BEFORE_WATER:
         ml.put(layout, name, FILLS[name](f))
