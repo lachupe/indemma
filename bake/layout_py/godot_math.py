@@ -3,7 +3,6 @@ toward zero, posmod, round half away from zero), Vector2/Vector3/Rect2/Basis/Tra
 and the text str() gives a value. A GDScript `float` is a double: a component read out of a vector is a double from there on."""
 from __future__ import annotations
 
-import functools
 import math
 
 from bake.layout_py.godot_values import Basis, Rect2, Transform3D, Vector2, Vector2i, Vector3, Vector3i
@@ -95,13 +94,152 @@ def is_zero_approx32(a):
 
 
 def sorted_by(items, before):
-    def cmp(a, b):
-        if before(a, b):
-            return -1
-        if before(b, a):
-            return 1
-        return 0
-    return sorted(items, key=functools.cmp_to_key(cmp))
+    values = list(items)
+    GodotSort(before).sort(values)
+    return values
+
+
+class GodotSort:
+    THRESHOLD = 16
+
+    def __init__(self, before):
+        self.less = before
+
+    def sort(self, a):
+        if len(a) > 0:
+            self.introsort(a, 0, len(a), self.bitlog(len(a)) * 2)
+            self.final_insertion_sort(a, 0, len(a))
+
+    @staticmethod
+    def bitlog(n):
+        k = 0
+        while n != 1:
+            n >>= 1
+            k += 1
+        return k
+
+    def median_of_3(self, x, y, z):
+        less = self.less
+        if less(x, y):
+            if less(y, z):
+                return y
+            if less(x, z):
+                return z
+            return x
+        if less(x, z):
+            return x
+        if less(y, z):
+            return z
+        return y
+
+    def push_heap(self, a, first, hole, top, value):
+        parent = (hole - 1) // 2
+        while hole > top and self.less(a[first + parent], value):
+            a[first + hole] = a[first + parent]
+            hole = parent
+            parent = (hole - 1) // 2
+        a[first + hole] = value
+
+    def adjust_heap(self, a, first, hole, length, value):
+        top = hole
+        second = 2 * hole + 2
+        while second < length:
+            if self.less(a[first + second], a[first + second - 1]):
+                second -= 1
+            a[first + hole] = a[first + second]
+            hole = second
+            second = 2 * (second + 1)
+        if second == length:
+            a[first + hole] = a[first + second - 1]
+            hole = second - 1
+        self.push_heap(a, first, hole, top, value)
+
+    def pop_heap_to(self, a, first, last, result, value):
+        a[result] = a[first]
+        self.adjust_heap(a, first, 0, last - first, value)
+
+    def pop_heap(self, a, first, last):
+        self.pop_heap_to(a, first, last - 1, last - 1, a[last - 1])
+
+    def make_heap(self, a, first, last):
+        if last - first < 2:
+            return
+        length = last - first
+        parent = (length - 2) // 2
+        while True:
+            self.adjust_heap(a, first, parent, length, a[first + parent])
+            if parent == 0:
+                return
+            parent -= 1
+
+    def partial_sort(self, a, first, last, middle):
+        self.make_heap(a, first, middle)
+        for i in range(middle, last):
+            if self.less(a[i], a[first]):
+                self.pop_heap_to(a, first, middle, i, a[i])
+        while middle - first > 1:
+            self.pop_heap(a, first, middle)
+            middle -= 1
+
+    def partitioner(self, a, first, last, pivot):
+        start, end = first, last
+        while True:
+            while self.less(a[first], pivot):
+                if first == end - 1:
+                    break
+                first += 1
+            last -= 1
+            while self.less(pivot, a[last]):
+                if last == start:
+                    break
+                last -= 1
+            if not first < last:
+                return first
+            a[first], a[last] = a[last], a[first]
+            first += 1
+
+    def introsort(self, a, first, last, depth):
+        while last - first > self.THRESHOLD:
+            if depth == 0:
+                self.partial_sort(a, first, last, last)
+                return
+            depth -= 1
+            cut = self.partitioner(a, first, last, self.median_of_3(a[first], a[first + (last - first) // 2], a[last - 1]))
+            self.introsort(a, cut, last, depth)
+            last = cut
+
+    def unguarded_linear_insert(self, a, last, value):
+        after = last - 1
+        while self.less(value, a[after]):
+            if after == 0:
+                break
+            a[last] = a[after]
+            last = after
+            after -= 1
+        a[last] = value
+
+    def linear_insert(self, a, first, last):
+        value = a[last]
+        if self.less(value, a[first]):
+            for i in range(last, first, -1):
+                a[i] = a[i - 1]
+            a[first] = value
+        else:
+            self.unguarded_linear_insert(a, last, value)
+
+    def insertion_sort(self, a, first, last):
+        if first == last:
+            return
+        for i in range(first + 1, last):
+            self.linear_insert(a, first, i)
+
+    def final_insertion_sort(self, a, first, last):
+        if last - first > self.THRESHOLD:
+            self.insertion_sort(a, first, first + self.THRESHOLD)
+            for i in range(first + self.THRESHOLD, last):
+                self.unguarded_linear_insert(a, i, a[i])
+        else:
+            self.insertion_sort(a, first, last)
 
 
 def v2(x, y):
