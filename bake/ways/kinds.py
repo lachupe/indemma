@@ -12,7 +12,8 @@ import re
 
 from bake.shared import code_ran, vocab, way_shape
 from bake.shared.common import PROJECT
-from bake.room_rules.room_facts import presentation, words
+from bake.layout_py import godot_math as gm
+from bake.room_rules.room_facts import look, presentation, words
 
 RULES = "data/props/ways.json"
 OWN_KIND = {"ledge": "slope"}
@@ -20,6 +21,9 @@ NATURAL_LAND = ("FOREST", "HILLS", "MOUNTAINS", "FIELD", "BRUSH", "SHALLOW")
 BUILT_TERRAINS = ("CITY", "INDOORS", "ROAD")
 OPPOSITE = {"up": "down", "down": "up"}
 LONGEST_SENTENCE = 160
+SAID_MATERIALS = ("wood", "stone", "iron")
+STONE_WALLS = ("dressed_stone", "rough_stone", "hewn_rock", "living_rock", "marble", "brick")
+WOOD_WALLS = ("timber", "living_wood")
 DIRECTION_REACH = 48
 DIRECTION = re.compile(r"(?<![a-z-])(north|south|east|west)(?:ern|wards?)?(?![a-z-])", re.ASCII)
 CLAUSE_CUTS = (", ", "; ", " while ", " whereas ", " but ")
@@ -152,7 +156,8 @@ def derive(w, rid, direction):
         result["sentence"] = sentence
         where = "this room" if best["room"] == rid else "the room " + ("above" if direction == "up" else "below")
         result["evidence"] = "“%s” in the %s of %s" % (shown, best["where"], where)
-        result["material"] = material_for(best["kind"], said_material(sentence), terrains)
+        said = said_of_kind(candidates, best)
+        result["material"] = material_for(best["kind"], said if said else built_of(w, rid, direction), terrains)
         lowered = sentence.lower()
         found = table["kinds"][best["priority"]][1].search(lowered)
         sides = directions_near(lowered, found) if found else []
@@ -192,7 +197,7 @@ def derive(w, rid, direction):
         result["origin"] = "terrain"
         result["evidence"] = "the words say nothing; the default for %s" % " and ".join(terrains)
     result["kind"] = kind if kind in way_shape.names("kinds") else "stairs"
-    result["material"] = material_for(result["kind"], "", terrains)
+    result["material"] = material_for(result["kind"], built_of(w, rid, direction), terrains)
     return result
 
 
@@ -239,12 +244,43 @@ def terrains_of(w, rid, direction):
     return result
 
 
-def said_material(sentence):
-    for material in ("wood", "stone"):
-        pattern = rules()["materials"].get(material)
-        if pattern is not None and pattern.search(words.normalize(sentence)):
-            return material
+def said_of_kind(candidates, best):
+    same = gm.sorted_by([candidate for candidate in candidates if candidate["kind"] == best["kind"]], better)
+    for candidate in same:
+        said = said_material(candidate["sentence"], candidate["match"])
+        if said:
+            return said
     return ""
+
+
+def said_material(sentence, named):
+    said = words.normalize(sentence)
+    at = max(said.find(named), 0)
+    nearest, nearest_gap = "", len(said) + 1
+    for material in SAID_MATERIALS:
+        pattern = rules()["materials"].get(material)
+        if pattern is None:
+            continue
+        for found in pattern.finditer(said):
+            gap = abs(found.start() - at)
+            if gap < nearest_gap:
+                nearest_gap, nearest = gap, material
+    return nearest
+
+
+def built_of(w, rid, direction):
+    found = ""
+    for room in (rid, far_end(w, rid, direction)):
+        if not room or room not in w.catalogue.rooms:
+            continue
+        resolved = w.resolve(room)
+        materials = resolved.get("materials")
+        walls = str(materials.get("walls", "")) if isinstance(materials, dict) else ""
+        if walls in STONE_WALLS or (not walls and str(resolved.get("masonry", "")) in look.MASONRY):
+            return "stone"
+        if walls in WOOD_WALLS:
+            found = "wood"
+    return found
 
 
 def material_for(kind, said, terrains):
@@ -257,7 +293,7 @@ def material_for(kind, said, terrains):
     if kind == "tree":
         return "bark"
     if kind in ("stairs", "winding"):
-        if said in ("wood", "stone"):
+        if said in SAID_MATERIALS:
             return said
         return "wood" if "INDOORS" in terrains and not underground and "CITY" not in terrains else "stone"
     if kind in ("climb", "hole") and not built:
