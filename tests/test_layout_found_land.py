@@ -162,9 +162,10 @@ class TheCheck(unittest.TestCase):
 
 class TheGameOverlay(unittest.TestCase):
     def test_the_game_overlay_is_laid_last_and_out_of_its_shipped_place(self):
-        layers = overlay_load.stack(overlay_load.GAME_OVERLAY)
-        self.assertEqual(layers[-1], overlay_load.GAME_OVERLAY)
-        self.assertEqual(layers.count(overlay_load.GAME_OVERLAY), 1)
+        target = overlay_load.shipped()[0]
+        layers = overlay_load.stack(target)
+        self.assertEqual(layers[-1], target)
+        self.assertEqual(layers.count(target), 1)
         self.assertNotIn(overlay_load.FOUND_LAYER, found_tool.tool_layers())
 
     def test_overlay_var_is_godots_file_typed_room_ids_four_kib_blocks_and_the_magic_at_the_end(self):

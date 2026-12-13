@@ -13,16 +13,16 @@ from bake.layout_py import map_layout
 from bake.layout_py import godot_math as gm
 from bake.layout_py import world_surface as ws
 from bake.layout_py.godot_values import Rect2, Vector2, Vector3
-from bake.shared import grid, land_samples, plate_rim as plate_rims
+from bake.shared import grid, land_samples, plate_rim as plate_rims, vocab
 from bake.shared import vec32 as v32
 
 NONE, SAMPLER, FINE = ws.NO_LAND, ws.SAMPLER, ws.FINE
-SIZE = 16.0
+SIZE = grid.CELL_UNITS
 DECK_WATER_REACH = 4.0
 LIFT_OFF_LAND = 0.25
 EDGE_INSET = 3.0
 RIM_INSET = 0.3
-PLATE_TERRAINS = ("INDOORS", "TUNNEL", "CAVERN", "UNDERWATER")
+PLATE_TERRAINS = vocab.terrain("enclosed")
 NO_RECT = Rect2(0.0, 0.0, 0.0, 0.0)
 
 
@@ -154,7 +154,8 @@ def plate_rect(layout, rid):
     return map_layout.rect_of(layout, rid)
 
 
-def plate_rects(layout, frame=map_layout.WORLD, storey=0):
+def plate_rects(layout, frame=None, storey=0):
+    frame = map_layout.WORLD if frame is None else frame
     result = {}
     for rid in layout.rooms:
         if map_layout.frame_of(layout, rid) != frame or map_layout.storey_of(layout, rid) != storey:
@@ -195,13 +196,15 @@ def lands_at(layout, xs, zs):
     return land_samples.sample_drawn_many(_fine(land), _cuts(land), _box(land), east, north).tolist()
 
 
-def at(layout, x, z, frame=map_layout.WORLD, storey=0):
+def at(layout, x, z, frame=None, storey=0):
+    frame = map_layout.WORLD if frame is None else frame
     if frame != map_layout.WORLD:
         return _floor_at(layout, x, z, frame, storey)
     return land_at_point(layout, x, z)
 
 
-def at_local(layout, xz, origin, frame=map_layout.WORLD, storey=0):
+def at_local(layout, xz, origin, frame=None, storey=0):
+    frame = map_layout.WORLD if frame is None else frame
     return at(layout, xz[0] + origin[0] * SIZE, xz[1] - origin[1] * SIZE, frame, storey)
 
 
@@ -327,29 +330,6 @@ def plate_rim(layout, rid):
         return {}
     centre = plate["c"]
     return {"centre": v32.mul(v32.v2(float(centre[0]), float(centre[1])), SIZE), "radii": [v32.r(radius) for radius in plate["rim"]]}
-
-
-def edge_point(layout, rid, side):
-    rect = map_layout.rect_of(layout, rid)
-    offset = v32.v2(map_layout.OFFSETS[side][0], map_layout.OFFSETS[side][1]) if 0 <= side < 4 else (0.0, 0.0)
-    heading = offset if offset != (0.0, 0.0) else (1.0, 0.0)
-    reach = math.inf
-    if abs(heading[0]) > 0.0001:
-        reach = min(reach, rect[2] * 0.5 / abs(heading[0]))
-    if abs(heading[1]) > 0.0001:
-        reach = min(reach, rect[3] * 0.5 / abs(heading[1]))
-    reach *= SIZE
-    on_land = land_holds(layout, rid)
-    start = v32.mul(v32.center(rect), SIZE)
-    plate = plate_rim(layout, rid) if on_land else {}
-    if plate:
-        start = plate["centre"]
-        reach = min(reach - RIM_INSET, plate_rims.radius_toward(plate["radii"], plate_rims.angle_of(heading[0], heading[1])) - RIM_INSET)
-    else:
-        reach -= EDGE_INSET
-    point = v32.add(start, v32.mul(heading, max(reach, 0.0)))
-    height = at(layout, point[0], -point[1]) if on_land else stand_height(layout, rid)
-    return Vector3(*v32.v3(point[0], height, -point[1]))
 
 
 def water_near(layout, x, z, reach):

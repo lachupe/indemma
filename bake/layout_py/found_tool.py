@@ -2,7 +2,7 @@
 land from found.json's spaces and moves (the search: the map laid out as a load lays it out, found.json read back as written, the
 placements searched), kept for the spaces found.json holds (FoundMatch.placements under their portable ids), checked by laying the map out
 again from the answers as found_land.json keeps them (the check: every fit to the bit the search's), written as found_land.json, and the
-map laid out as the game draws it (the game's overlay, the answers) for overlay.var and the layout's emit.
+map laid out with the game's overlay and the answers for overlay.var and the layout's emit.
 
 The layers this reads: the found tool's overlay is the shipped layers but found.json, every one under the edited one (found_tool.gd
 _init, load_map), found.json laid on it as lay_out_from() lays it; the game's load is OverlayMerge.stack(the game's overlay). The layout

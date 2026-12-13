@@ -207,7 +207,7 @@ RELEASE_STEPS = {
                rows=("cave_shell_members",), entry="bake.cave_shell.shell_members",
                reads=EDGE_LAND_READS,
                writes=(("store", "shell_room"), ("store", "shell_frame"))),
-    "6w": Code(sources=True, rows=("way_land",), data=("data/world/rule_settings.json",), entry="bake.ways.land_ways",
+    "6w": Code(sources=True, rows=("way_land",), entry="bake.ways.land_ways",
                reads=tuple(("5", name) for name in WAY_LAND_FILES)
                + LAND_LAYOUT_READS + (("6e", "edges_land.json.gz"),)
                + tuple(("store", kind) for kind in WAY_BASE_KINDS),
@@ -235,7 +235,7 @@ RELEASE_STEPS = {
     "7k": Code(sources=True, rows=("cave_shell_ways",), python=("bake.cave_shell.step",), entry="bake.cave_shell.step",
                reads=(("7", "edges.json.gz"),) + tuple(("store", kind) for kind in (way_pieces.END, way_pieces.SIDE, gate_pieces.KIND, wall_pieces.KIND)),
                writes=TAIL_FILES["7k"] + tuple(("store", kind) for kind in shell_pieces.KINDS)),
-    "8s": Code(sources=True, rows=("way_seat",), data=("data/world/rule_settings.json",), entry="bake.ways.seat_pieces",
+    "8s": Code(sources=True, rows=("way_seat",), entry="bake.ways.seat_pieces",
                reads=world_files(WAY_SEAT_FILES)
                + LAND_LAYOUT_READS + (("6e", "edges_land.json.gz"),)
                + tuple(("store", kind) for kind in WAY_BASE_KINDS + WAY_STAGE_KINDS),

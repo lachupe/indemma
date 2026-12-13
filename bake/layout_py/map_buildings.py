@@ -107,11 +107,7 @@ def domes(w, rooms):
 
 
 def house_record(w, plan):
-    for room in plan.get("rooms", []):
-        model = door_models.building_model(w, str(room))
-        if model:
-            return {"rooms": plan["rooms"], "model": model, "front": plan.get("front", [])}
-    return {}
+    return door_models.house_record(w, plan)
 
 
 def roof_facts(w, rooms_of, rooms, cells, around):

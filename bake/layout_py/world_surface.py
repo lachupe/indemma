@@ -18,7 +18,7 @@ from types import SimpleNamespace
 import numpy as np
 
 from bake.layout_py import godot_values as gv
-from bake.shared import game_file, godot_variant, vec32
+from bake.shared import code_ran, game_file, godot_variant, vec32, world_io
 from bake.shared.fineio import decode_fine
 
 SCHEMA = 1
@@ -55,19 +55,14 @@ def image_text(data, width, height, fmt, mipmaps=False):
     return "Image %dx%d format %d mipmaps %s sha256 %s" % (width, height, fmt, "true" if mipmaps else "false", hashlib.sha256(data).hexdigest())
 
 
-_CACHED = {}
-
-
 def pack_of(path):
     twin = godot_variant.twin_path(path)
     return game_file.read_file(twin) if os.path.exists(twin) else None
 
 
+@code_ran.memo(key=lambda path: godot_variant.twin_path(path))
 def pack_cached(path):
-    twin = godot_variant.twin_path(path)
-    if twin not in _CACHED:
-        _CACHED[twin] = pack_of(path)
-    return _CACHED[twin]
+    return pack_of(path)
 
 
 def pack_exists(path):
@@ -330,8 +325,7 @@ class WorldSurface:
         cells = self.width * self.height
         mask = self.surface_info.get("mask")
         if isinstance(mask, dict) and int(mask.get("width", 0)) == self.width and int(mask.get("height", 0)) == self.height:
-            with open(os.path.join(folder, str(mask.get("file", "surface_mask.bin"))), "rb") as handle:
-                raw = np.frombuffer(zlib.decompress(handle.read()), np.uint8)
+            raw = np.frombuffer(world_io.inflate(os.path.join(folder, str(mask.get("file", "surface_mask.bin")))), np.uint8)
             self.owned = np.unpackbits(raw, bitorder="little")[:cells].astype(np.uint8).tobytes()
             self.owned_source = "data"
         if self.owned_source != "data":

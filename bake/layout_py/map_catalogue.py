@@ -258,7 +258,7 @@ class Catalogue:
         if rid not in self.rooms:
             return ""
         server = str(self.rooms[rid].get("server_id", ""))
-        return SERVER_PREFIX + server if server else LINEAGE_PREFIX + rid
+        return SERVER_PREFIX + server if server else keys.unserved_key(rid)
 
     def unresolved(self, key, why):
         self.unresolved_keys[key] = why

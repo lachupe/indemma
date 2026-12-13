@@ -283,3 +283,11 @@ def standing(w, rid):
 
 def standing_model(w, rid):
     return standing(w, rid)["model"]
+
+
+def house_record(w, plan):
+    for room in plan.get("rooms", []):
+        model = building_model(w, str(room))
+        if model:
+            return {"rooms": plan["rooms"], "model": model, "front": plan.get("front", [])}
+    return {}

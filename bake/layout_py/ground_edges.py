@@ -626,10 +626,8 @@ def space_records(w, view, layout):
     memo, result = {}, {}
     standing = {str(found["space"]): found["terrain"] for found in layout_land.standing_miniatures(layout)}
     for space in space_nesting.space_ids(layout):
-        record = {}
+        record = {"on": True} if stands_on_land(layout, space) else {}
         held = map_layout.space(layout, space)
-        if stands_on_land(layout, space):
-            record["on"] = True
         if not map_layout.miniature_space(layout, space) and held.get("parent", map_layout.WORLD) == map_layout.WORLD \
                 and not foot_read.cuts_land(layout, space):
             record["may_own"] = True

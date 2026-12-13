@@ -4,11 +4,11 @@ import math
 
 import numpy as np
 
-from bake.shared import land_codecs
+from bake.shared import grid, land_codecs
 from bake.shared.world_io import as_folder, read_raster
 
 PER = 8
-CELL = 16.0
+CELL = grid.CELL_UNITS
 
 
 def load_fine(world):
