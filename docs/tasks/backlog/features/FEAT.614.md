@@ -1,13 +1,15 @@
 ---
 id: "FEAT.614"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "presentation/camera"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "5909c3f711c1 2026-12-13"
+stage: "shots"
 branch: "feat/visuals-356"
+stage_note: "landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.614 — Visuals 6: Oblique 3/4 town camera framing and diagonal default yaw
