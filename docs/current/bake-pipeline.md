@@ -215,7 +215,7 @@ A join case: `MUME_BAKE_JOIN_CASE=<new folder>` on a bake makes the planes stage
 | Layout census | `tools/found.gd bake-input --census=FILE` (story off, the same start), as `--census` | heights.json `parity` |
 | Ledge courses | the `ledge_course` pieces of release step 6w (`bake/ways/ledge_courses.py`), read with `--ledges` (optional) | `surface_bake.notch_ledges()` |
 | Reading facts | `data/world/reading_facts.json` from `bake/facts/transform_facts.py` (the piece store, ADR 0256; gitignored, made before a bake), or `--readings FILE` | `load_reading_facts()`, `room_planes.story_orders()` |
-| Knowledge layer | `data/world/{pandora_areas,terrain_facts_hand,relief}.json`, release steps 1m (`pandora_match.json`), 1t (`terrain_facts.json`) and 1r (the stamped `relief.json`); `bake.json` `facts.areas` | `load_layer()`. Pandora's two files give only the areas' room masks (where the hand's `terrain_facts_hand` lines attach) and no height; `relief.json`, the relief READING, is the Misty block's height prior (`prior: relief`) |
+| Knowledge layer | `data/world/{pandora_areas,terrain_facts_hand,relief}.json`, release steps 1m (the `area_mask` pieces), 1t (`terrain_facts.json`) and 1r (the stamped `relief.json`); `bake.json` `facts.areas` | `load_layer()`. The areas' room masks come from MMapper's graph alone (bake/inputs/area_masks.py, FEAT.607; where the hand's `terrain_facts_hand` lines attach), no height and no Pandora map; `relief.json`, the relief READING, is the Misty block's height prior (`prior: relief`) |
 | Hand statements | `data/overlays/heights_hand.json` (`--statements`) | `story_begin()`, `pf.HOLD` |
 | Hand land | `data/overlays/{rivers_hand,land_hand,sea_sides_hand,massifs}.json`, `data/overlays/readings.json` (side facts' hand cliffs) | `bake/land/hand.py`, `massifs.py`, `side_facts.py` |
 | Feature catalogue | `data/world/features.json.gz` | `land_features.py` |
@@ -378,9 +378,9 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 
 | Step | What it does | Engine | Reads (steps; store kinds) | Writes | Run |
 |---|---|---|---|---|---|
-| 1m | the Pandora match of this map | Python | map | pandora_match.json | 5.1 s |
-| 1t | terrain facts of this map and match | Godot | 1m | terrain_facts.json | 95.5 s |
-| 1r | the relief reading stamped with this map | Python | 1m | relief.json | 3.3 s |
+| 1m | the area masks on MMapper's graph (FEAT.607) | Python | store room.pm | store area_mask | 0.8 s (measured outside the runner) |
+| 1t | terrain facts of this map and its area masks | Godot | 1m (store) | terrain_facts.json | 95.5 s |
+| 1r | the relief reading stamped with this map | Python | 1m (store) | relief.json | 3.3 s |
 | 2 | reading facts: what each room's text says | Python | store 2 | reading_facts.json, 2 kinds | 14.0 s |
 | 2p | people: who built each room | Python | store 2 | people.json/var, 2 kinds | 6.2 s |
 | 3l | rooms layout: the layout the room facts read; front stairs | Godot | 2p; store 1 | front_stairs.json/var, 4 kinds | 93.5 s |
@@ -416,7 +416,7 @@ verified.json, and the pieces pushed with the store (step 12).
 
 ```
 map -> bake begin (cell, room, exit, reading into the store)
-  1m -> 1t, 1r          2p -> 3l, 4          2, 3, 3r (store)
+  1m (store) -> 1t, 1r  2p -> 3l, 4          2, 3, 3r (store)
   1m 1r 1t 2 2p 3 3l 4 -> 5 (land) -> 6e -> 6c
                                  5, 6e -> 6w
   1m..6e -> 7 (world) -> 8s, 8o, 8i, 8f
@@ -437,11 +437,12 @@ the release (11 copies from its `in/`, the one copy) or push. Nothing under `dat
 verify, `bake/place.py` copies the release's files into a `.next` folder inside `data/world` (emptied first) and renames them in one by
 one, `manifest.json` and `verified.json` last (`verified.json` of the old world goes first): a world stopped half way has no stamp, which
 `tools/store_check.py world-pending` refuses. No derived file is made outside a step (the user, 12-12: "You have a slice in time ... you
-check it out and build baked world out of it"): the knowledge layer's map-bound files are steps 1m (the Pandora match), 1t (the terrain
-facts, their Godot on the step's own `in/`, so of this commit and not of the last release) and 1r (the relief reading, a committed reading,
-stamped with this map), each declaring its sources (`Code.sources`: the map, the Pandora map, files under the project; their bytes are part
-of `done.json`, so a map edit runs them again); steps 5 and 7 read the three from their `in/`. The match and the facts ship in the store's
-world pack and are not committed. A run that ends well removes its scratch folder; a failed one is kept for its resume
+check it out and build baked world out of it"): step 1m puts the area masks into the store (`area_mask` pieces, from
+MMapper's graph and `pandora_areas.json` alone, FEAT.607; no step reads the Pandora map), and the knowledge layer's map-bound files are steps
+1t (the terrain facts, their Godot on the step's own `in/`, so of this commit and not of the last release) and 1r (the relief reading, a
+committed reading, stamped with this map), each declaring its sources (`Code.sources`: the map, files under the project; their bytes are part
+of `done.json`, so a map edit runs them again); 1t, 1r, 5 and 7 read the masks from the store, steps 5 and 7 the two files from their `in/`.
+The facts ship in the store's world pack and are not committed. A run that ends well removes its scratch folder; a failed one is kept for its resume
 (below), and never places or pushes. Every step's log is kept in `<storage>/bake-logs/<stamp>-<target>/` (the newest five), on success
 and failure; a run the kernel killed leaves its scratch folder, which the next release removes under the bake lock before it starts.
 

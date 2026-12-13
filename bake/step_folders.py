@@ -12,7 +12,7 @@ its folder or anything under data/, left an undeclared name in out/ or missed a 
 (the store's journal since prepare), or (a Python step, from its record, bake/shared/step_record.py) read a file of <work> outside its
 folder or a release output under data/world. done() says whether a step's done.json still holds: its code sums and knobs are today's,
 its arguments the same, the steps it reads are the runs it read, the piece kinds it read are at the seqs it read, its sources
-(Code.sources: bake_inputs.INPUTS, the inputs its command names, the map and the Pandora map; Code.data: more files) the bytes it read. A step done is not run
+(Code.sources: bake_inputs.INPUTS, the inputs its command names and the map; Code.data: more files) the bytes it read. A step done is not run
 again; --from=TAG removes TAG's folder and every later one (forget()). Steps 1, 1s, 11 and 12 are outside the rule (OUTSIDE): they
 write committed files under data/, the store push, or place the release (11, the one copy); they run in their folder, unchecked.
 
@@ -527,7 +527,7 @@ def step_names(work):
 
 def _command_arguments(argv, work):
     """{name: path} of the inputs step `argv` (held, `<work>` for the work folder) names (bake_inputs.ARGUMENT_INPUTS, --name=VALUE or
-    --name VALUE, the last one given, relative to the project), the map (default paths.map_path()) and the Pandora map filled."""
+    --name VALUE, the last one given, relative to the project) and the map (default paths.map_path()) filled."""
     from bake import bake_inputs
     words = [word.replace("<work>", os.path.realpath(work)) for word in argv or ()]
     given = {}

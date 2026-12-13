@@ -2,19 +2,19 @@
 """The bake's knowledge layer: facts about the heights of rooms (docs/current/map-knowledge.md, "Terrain facts").
 Not the TerrainFacts class of bake/ground/terrain_facts.gd.
 
-An AREA is a parameter: one entry of data/world/pandora_areas.json, matched by tools/pandora_match.py into
-the match (release step 1m; the mask only: Pandora seeds positions, it gives no fact; the user, 2026-11-01).
+An AREA is a parameter: one entry of data/world/pandora_areas.json, resolved on MMapper's graph into its mask by release
+step 1m (bake/inputs/area_masks.py, pieces of the store; Pandora seeds positions, it gives no fact; the user, 2026-11-01).
 The tool turns what its sources know into
 facts about MMapper's rooms and writes terrain_facts.json (release step 1t; generated, never edited by hand); the user's
 file data/world/terrain_facts_hand.json is only read, never written.
 
-  python3 -m bake.facts.terrain_facts --area=noc --match=M --out=F    one area; the other areas already in F are kept
-  python3 -m bake.facts.terrain_facts --all --match=M --out=F         every area of pandora_areas.json that the match holds (the bake's step 1t)
+  python3 -m bake.facts.terrain_facts --area=noc --out=F    one area; the other areas already in F are kept
+  python3 -m bake.facts.terrain_facts --all --out=F         every area of pandora_areas.json with a mask in the store (the bake's step 1t)
   python3 -m bake.facts.terrain_facts --area=noc --report   also print the counts, the sign conflicts and the validation
-  python3 -m bake.facts.terrain_facts --selftest            a made-up map and match; needs no file
+  python3 -m bake.facts.terrain_facts --selftest            a made-up map and masks; needs no file
   The readings' facts of every room of the map (reading_facts(), area "*") are the bake's reading facts step on the piece store:
   bake/facts/transform_facts.py (ADR 0256).
-  options: --map=adra.xml --match=... --areas=... --out=... --hand=... --bake=data/world/bake.json --dry
+  options: --map=adra.xml --areas=... --out=... --hand=... --bake=data/world/bake.json --dry
            --elevation=run|off|FILE   MapElevation's word records: run tools/terrain_facts.gd headless (default),
                                       skip them, or read a dump already made
 
@@ -38,13 +38,14 @@ import sys
 import tempfile
 
 from bake.shared import exit_rule  # noqa: E402
-from bake.inputs import pandora_match as pm  # noqa: E402  (the key rule, the map reader, the file hashes)
+from bake.inputs import area_masks, pandora_survey  # noqa: E402
+from bake.shared import keys as room_keys  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
 from bake.shared import lexicon, slope_words, vocab  # noqa: E402
 from bake.inputs import landform_facts as lf  # noqa: E402  (relief rows and landform verdicts: the audit's C1 and F2)
 from bake.inputs.room_reading import STOREY_STANCES  # noqa: E402
 
-ROOT = pm.ROOT
+ROOT = store_paths.ROOT
 SCHEMA = 1
 KINDS = ('rise', 'peak', 'valley', 'river', 'storey')
 SOURCES = ('room_desc', 'reading')
@@ -861,9 +862,9 @@ def run_elevation(map_path, mask_ids, label):
 
 # --- One run ---------------------------------------------------------------------------------------------------
 
-def generate(mm, keys, match, configs, hand, bake_path, records, rev_map, previous=None, selected=None,
+def generate(mm, keys, masks, configs, hand, bake_path, records, rev_map, previous=None, selected=None,
              readings=None):
-    """The whole output for `configs` (a list of area entries) from the map, the match and the readers.
+    """The whole output for `configs` (a list of area entries) from the map, the area masks {name: piece} and the readers.
     Returns (data, report) where report carries counts, conflicts and the validation. `readings` ({MMapper id:
     reading}, load_readings()) is used only for an area whose entry says "readings": "soft" (TODO Y.1); every other
     area's output is what it was without the source."""
@@ -879,11 +880,10 @@ def generate(mm, keys, match, configs, hand, bake_path, records, rev_map, previo
                 seen_ids[f['id']] = f['area']
     for cfg in configs:
         name = cfg['name']
-        area = match['areas'].get(name)
+        area = masks.get(name)
         if area is None or not area.get('ok'):
             report['problems' if not cfg.get('draft') else 'notes'].append(
-                '%s: %s' % (name, 'not in the match file (run pandora_match.py --area=%s)' % name if area is None
-                            else area.get('message', 'refused')))
+                '%s: %s' % (name, 'no area mask (release step 1m)' if area is None else area.get('message', 'faulty')))
             continue
         rev_m = 'map sha1:%s' % rev_map[:8]
         skipped = {}
@@ -928,14 +928,13 @@ def generate(mm, keys, match, configs, hand, bake_path, records, rev_map, previo
     facts.sort(key=lambda f: f['id'])
     hand_veto = set(hand.get('veto', [])) if isinstance(hand, dict) else set()
     for name in areas:
-        mask = set(match['areas'][name]['mask']) if name in match['areas'] else None
+        mask = set(masks[name]['mask']) if name in masks else None
         if mask is not None:
             conflicts = sign_conflicts([f for f in facts if f['area'] == name], hand_veto)
             areas[name]['conflicts'] = len(conflicts)
             report.setdefault('conflicts', {})[name] = conflicts
     keyset = set(keys.values())
-    masks = {n: set(match['areas'][n]['mask']) for n in areas if n in match['areas']}
-    report['problems'] += validate(facts, keyset, masks)
+    report['problems'] += validate(facts, keyset, {n: set(masks[n]['mask']) for n in areas if n in masks})
     bad, notes = check_hand(hand, {f['id'] for f in facts}, keyset)
     report['problems'] += bad
     report['notes'] += notes
@@ -984,20 +983,10 @@ def synthetic():
         5: room('Attic', 'Dusty.', 'INDOORS', 9, 0, 0, {'d': [4]}, '105'),
         6: room('Outside', 'Beyond the area.', 'FIELD', 0, -1, 0, {'n': [1]}, '106'),
     }
-    keys = pm.overlay_keys(mm)
+    keys = room_keys.overlay_keys(mm)
     k = {i: keys[i] for i in mm}
-    rooms = {
-        k[1]: {'pd': 11, 'conf': 'high', 'pd_at': [0, 0, 0], 'agree': 'n'},
-        k[2]: {'pd': 12, 'conf': 'high', 'pd_at': [0, 2, 2], 'agree': 'sn'},
-        k[3]: {'pd': 13, 'conf': 'high', 'pd_at': [0, 4, 0], 'agree': 's'},
-        k[4]: {'pd': 14, 'conf': 'high', 'pd_at': [18, 0, 0], 'agree': 'u'},
-        k[5]: {'pd': 15, 'conf': 'high', 'pd_at': [18, 0, 4], 'agree': 'd'},
-        k[6]: {'pd': 16, 'conf': 'high', 'pd_at': [0, -2, 0], 'agree': 'n'},
-    }
-    match = {'areas': {'tiny': {'name': 'tiny', 'ok': True, 'draft': False, 'step': 2.0,
-                                'mask': [k[i] for i in range(1, 6)], 'border': [k[6]]}},
-             'rooms': rooms}
-    return mm, k, match
+    masks = {'tiny': {'name': 'tiny', 'ok': True, 'draft': False, 'step': 2.0, 'mask': [k[i] for i in range(1, 6)], 'border': [k[6]]}}
+    return mm, k, masks
 
 
 def selftest():
@@ -1006,11 +995,11 @@ def selftest():
     def check(ok, what):
         if not ok:
             failures.append(what)
-    mm, k, match = synthetic()
+    mm, k, masks = synthetic()
     cfg = {'name': 'tiny', 'step': 2.0}
     bake = os.path.join(ROOT, 'data/world/bake.json')
     hand = {'schema': 1, 'facts': [], 'veto': [], 'height': {}}
-    data, report = generate(mm, k, match, [cfg], hand, bake, None, 'a' * 40)
+    data, report = generate(mm, k, masks, [cfg], hand, bake, None, 'a' * 40)
     by_id = {f['id']: f for f in data['facts']}
     check(not report['problems'], 'problems: %s' % report['problems'])
     check(not [f for f in data['facts'] if f['source'] not in SOURCES or f['id'].startswith('pd:')],
@@ -1038,19 +1027,16 @@ def selftest():
     bad, notes = check_hand({'schema': 1, 'facts': [], 'veto': ['nope'], 'height': {}}, set(by_id), set(k.values()))
     check(not bad and notes, 'an unknown veto is a note')
     check(check_hand({'schema': 2}, set(), set())[0], 'wrong schema is a problem')
-    # elevation records
     records = [{'upper': '2', 'lower': '1', 'group_kind': 'terrain', 'word': 'cliff', 'step': 3.0, 'found': 'cliff',
                 'where': 'the names'}, {'upper': '5', 'lower': '4', 'group_kind': 'shaft', 'word': 'slope', 'step': 4.6,
                                          'found': 'hole', 'where': 'x'}]
-    more, _ = generate(mm, k, match, [cfg], hand, bake, records, 'a' * 40)
+    more, _ = generate(mm, k, masks, [cfg], hand, bake, records, 'a' * 40)
     ids = {f['id']: f for f in more['facts']}
     check(ids.get('me:%s>%s' % (k[1], k[2]), {}).get('kind') == 'rise', 'MapElevation terrain pair is a rise')
     check(ids.get('me:%s>%s' % (k[4], k[5]), {}).get('kind') == 'storey', 'MapElevation shaft is a storey')
-    # same inputs, same output
-    again, _ = generate(mm, k, match, [cfg], hand, bake, None, 'a' * 40)
+    again, _ = generate(mm, k, masks, [cfg], hand, bake, None, 'a' * 40)
     check(json.dumps(again, sort_keys=True) == json.dumps(data, sort_keys=True), 'deterministic')
-    # an area kept when another is regenerated
-    kept, _ = generate(mm, k, match, [], hand, bake, None, 'a' * 40, previous=data)
+    kept, _ = generate(mm, k, masks, [], hand, bake, None, 'a' * 40, previous=data)
     check(len(kept['facts']) == len(data['facts']), 'regenerating no area keeps the facts there are')
     for line in failures:
         print('FAIL ' + line)
@@ -1068,7 +1054,6 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--map', default=store_paths.map_path())
     ap.add_argument('--areas', default=os.path.join(ROOT, 'data/world/pandora_areas.json'))
-    ap.add_argument('--match')
     ap.add_argument('--out')
     ap.add_argument('--hand', default=None, help='the hand facts (default data/world/terrain_facts_hand.json, bake.inputs.hand_layers)')
     ap.add_argument('--bake', default=os.path.join(ROOT, 'data/world/bake.json'))
@@ -1085,8 +1070,8 @@ def main(argv=None):
         return 1 if selftest() else 0
     if not a.area and not a.all:
         ap.error('name an area with --area=<name>, or --all')
-    if not a.match or not a.out:
-        ap.error('--match=<file> --out=<file> (the bake makes it as step 1t: python3 -m bake.step_folders try 1t)')
+    if not a.out:
+        ap.error('--out=<file> (the bake makes it as step 1t: python3 -m bake.step_folders try 1t)')
     if not os.path.exists(a.map):
         print('missing map %s' % a.map, file=sys.stderr)
         return 2
@@ -1097,23 +1082,21 @@ def main(argv=None):
         if not configs:
             print('no area %r in %s' % (a.area, a.areas), file=sys.stderr)
             return 2
-    with open(a.match, encoding='utf-8') as handle:
-        match = json.load(handle)
     from bake.inputs import hand_layers
     hand = hand_layers.read(a.hand or "facts")
-    mm = pm.load_mmapper(a.map)
-    rev_map = pm.file_hash(a.map, 'sha1')
-    keys = pm.overlay_keys(mm)
-    if match['map']['sha1'] != rev_map:
-        print('the match file was made from another map (%s...), not %s: run pandora_match.py again' % (
-            match['map']['sha1'][:8], a.map), file=sys.stderr)
+    mm = pandora_survey.load_mmapper(a.map)
+    rev_map = room_keys.file_hash(a.map, 'sha1')
+    keys = room_keys.overlay_keys(mm)
+    masks, problem = area_masks.load_for_map(mm, keys)
+    if problem:
+        print(problem, file=sys.stderr)
         return 2
     ids_of = {keys[i]: i for i in mm}
     records = None
     if a.elevation != 'off':
         if a.elevation == 'run':
-            wanted = sorted({ids_of[key] for c in configs if c['name'] in match['areas']
-                             for key in match['areas'][c['name']].get('mask', []) if key in ids_of})
+            wanted = sorted({ids_of[key] for c in configs if c['name'] in masks
+                             for key in masks[c['name']].get('mask', []) if key in ids_of})
             records = run_elevation(a.map, wanted, a.area or 'all')
             if records is None:
                 return 2
@@ -1129,7 +1112,7 @@ def main(argv=None):
     readings = None
     if any(c.get('readings') in READING_MODES for c in configs):
         readings = load_readings(mm, a.readings)
-    data, report = generate(mm, keys, match, configs, hand, a.bake, records, rev_map, previous,
+    data, report = generate(mm, keys, masks, configs, hand, a.bake, records, rev_map, previous,
                             readings=readings)
     if not a.dry:
         write(data, a.out)

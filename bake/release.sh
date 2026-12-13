@@ -174,7 +174,7 @@ bake_command() {
   mapfile -t command < <(python3 -m bake.recipe command "$tier" "--map=$map" "--settle=$(in_of "$tag" settle_input.json)" \
     "--census=$(in_of "$tag" census_storyoff.json)" "--edges=$(in_of "$tag" edges.json.gz)" "--people=$(in_of "$tag" people.json)" "--arda=$arda" \
     "--front-stairs=$(in_of "$tag" front_stairs.json)" "--readings=$(in_of "$tag" reading_facts.json)" \
-    "--pandora-match=$(in_of "$tag" pandora_match.json)" "--facts=$(in_of "$tag" terrain_facts.json)" "--relief=$(in_of "$tag" relief.json)" "$@")
+    "--facts=$(in_of "$tag" terrain_facts.json)" "--relief=$(in_of "$tag" relief.json)" "$@")
 }
 
 if (( run )); then

@@ -26,7 +26,6 @@ from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1
 
 MAP = store_paths.map_path()
 FACTS = os.path.join(ROOT, "data/world/terrain_facts.json")
-MATCH = os.path.join(ROOT, "data/world/pandora_match.json")
 
 
 def room(name, terrain, x, y, exs, server, desc=""):
@@ -215,15 +214,16 @@ class NoChange(unittest.TestCase):
 
 
 @unittest.skipUnless(os.path.exists(MAP), "needs the map %s" % MAP)
-@unittest.skipUnless(os.path.exists(MATCH), "needs the world's pandora_match.json (step 1m's, in the world pack)")
 class MistyBlock(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        from bake.inputs import pandora_match as pm
-        cls.mm = pm.load_mmapper(MAP)
-        cls.keys = pm.overlay_keys(cls.mm)
-        with open(MATCH, encoding="utf-8") as handle:
-            mask = json.load(handle)["areas"]["misty-block"]["mask"]
+        from bake.inputs import pandora_survey
+        from bake.shared import keys as room_keys
+        cls.mm = pandora_survey.load_mmapper(MAP)
+        cls.keys = room_keys.overlay_keys(cls.mm)
+        from bake.inputs import area_masks
+        config = next(cfg for cfg in area_masks.configs() if cfg["name"] == "misty-block")
+        mask = area_masks.build(cls.mm, cls.keys, [config])["misty-block"]["mask"]
         readings = tf.load_readings(cls.mm, os.path.join(ROOT, "data/world/readings"))
         facts, cls.info = tf.reading_facts(mask, cls.mm, cls.keys, readings, "rev", "misty-block")
         cls.by_id = {f["id"]: f for f in facts}

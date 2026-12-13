@@ -47,7 +47,7 @@ class Keeps(unittest.TestCase):
 
     def test_the_release_recipe_keeps_in_stage_ones_folder_and_reads_in_stage_twos(self):
         common = dict(settle="s", census="c", arda="a", snapshot_run="r", edges="e", front_stairs="f", people="p", readings="g",
-                      pandora_match="m", facts="t", relief="rl")
+                      facts="t", relief="rl")
         land = recipe.command("release-land", "map", "out", keep="5/out/keep", **common)
         world = recipe.command("release-world", "map", "out", keep="7/in/keep", **common)
         self.assertEqual(land[land.index("--keep") + 1], "5/out/keep")

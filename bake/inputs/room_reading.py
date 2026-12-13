@@ -75,7 +75,7 @@ import re
 import sys
 
 from bake.shared import exit_rule
-from bake.inputs import pandora_match as pm  # noqa: E402
+from bake.shared import keys as room_keys  # noqa: E402
 from bake.shared import mapxml, vocab  # noqa: E402
 
 from bake.shared.paths import ROOT  # noqa: E402
@@ -150,7 +150,7 @@ def prompt_text(path=PROMPT_FILE):
 
 
 def load(path):
-    """Every room, with the fields pandora_match's keys need (name, desc, terrain, server, exs, xf) and the rest."""
+    """Every room, with the fields the overlay keys need (name, desc, terrain, server, exs, xf) and the rest."""
     rooms = {}
     for r in mapxml.rooms_of(path):
         exs, xf, door, dflags = {}, {}, {}, {}
@@ -361,7 +361,7 @@ def cmd_prepare_supplement(a, mm, keys, index):
     os.makedirs(os.path.join(a.out_dir, 'out'), exist_ok=True)
     prompt, text = prompt_version(), prompt_text(SUPPLEMENT_PROMPT)
     manifest = {'schema': SCHEMA, 'mode': 'supplement', 'prompt': prompt, 'batch': a.batch_supplement,
-                'reader_model': a.model_id, 'map': {'file': os.path.basename(a.map), 'sha1': pm.file_hash(a.map, 'sha1')},
+                'reader_model': a.model_id, 'map': {'file': os.path.basename(a.map), 'sha1': room_keys.file_hash(a.map, 'sha1')},
                 'batches': [], 'text_hash': {}}
     near = neighbours(mm)
     for area, ids in sorted(areas(mm).items(), key=lambda item: (-len(item[1]), item[0])):
@@ -668,7 +668,7 @@ def cmd_prepare_sides(a, mm, keys, index):
     os.makedirs(os.path.join(a.out_dir, 'out'), exist_ok=True)
     prompt, text = prompt_version(SIDES_PROMPT), prompt_text(SIDES_PROMPT)
     manifest = {'schema': SCHEMA, 'mode': 'sides', 'prompt': prompt, 'batch': a.batch_sides,
-                'reader_model': a.model_id, 'map': {'file': os.path.basename(a.map), 'sha1': pm.file_hash(a.map, 'sha1')},
+                'reader_model': a.model_id, 'map': {'file': os.path.basename(a.map), 'sha1': room_keys.file_hash(a.map, 'sha1')},
                 'batches': [], 'text_hash': {}}
     for n, part in enumerate(cut(order, a.batch_sides), 1):
         name = 'sides.%03d' % n
@@ -766,7 +766,7 @@ def cut(ids, size):
 
 
 def by_key(mm):
-    keys = pm.overlay_keys(mm)
+    keys = room_keys.overlay_keys(mm)
     return keys, {k: i for i, k in keys.items()}
 
 
@@ -1134,7 +1134,7 @@ def cmd_prepare(a):
         else:
             seed = index[a.seed]
             ids = select(mm, keys, seed, a.count, area_of(mm, seed) if a.same_area else None)
-        batch = {'schema': SCHEMA, 'map': {'file': os.path.basename(a.map), 'sha1': pm.file_hash(a.map, 'sha1')},
+        batch = {'schema': SCHEMA, 'map': {'file': os.path.basename(a.map), 'sha1': room_keys.file_hash(a.map, 'sha1')},
                  'rooms': [record(mm, keys, i) for i in ids]}
         with open(a.out, 'w', encoding='utf-8') as f:
             json.dump(batch, f, ensure_ascii=False, indent=1)
@@ -1162,7 +1162,7 @@ def cmd_prepare(a):
     os.makedirs(os.path.join(a.out_dir, 'out'), exist_ok=True)
     manifest = {'schema': SCHEMA, 'prompt': prompt, 'batch': a.batch, 'batch_indoor': a.batch_indoor or a.batch,
                 'reader_model': a.model_id,
-                'map': {'file': os.path.basename(a.map), 'sha1': pm.file_hash(a.map, 'sha1')}, 'batches': []}
+                'map': {'file': os.path.basename(a.map), 'sha1': room_keys.file_hash(a.map, 'sha1')}, 'batches': []}
     kinds = [k for k in ('outdoor', 'indoor') if a.only in ('all', k)]
     hashes = {}
     cards = {row['area']: lore_card(row['area'], a.lore) for row in rows}
@@ -1687,7 +1687,7 @@ def cmd_store(a):
 def write_index(out_dir, map_path, prompt):
     """index.json of a readings directory: per area file its rooms, readers and prompt versions."""
     summary = {'schema': SCHEMA, 'prompt': prompt, 'map': {'file': os.path.basename(map_path),
-               'sha1': pm.file_hash(map_path, 'sha1')}, 'areas': {}}
+               'sha1': room_keys.file_hash(map_path, 'sha1')}, 'areas': {}}
     for path in sorted(glob.glob(os.path.join(out_dir, '*.jsonl.gz'))):
         readers, prompts, count = collections.Counter(), collections.Counter(), 0
         for _, _, line in read_lines([path]):

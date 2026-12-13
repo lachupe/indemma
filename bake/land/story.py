@@ -556,9 +556,9 @@ def story_hold_steps(moved, shifts, steps, inequalities, held, unions, base, fre
 
 def overlay_ids(rooms, map_path):
     """{overlay key (`mume:<server id>`, `fp:<fingerprint>`): MMapper id} of the rooms of `rooms` (room_keys.overlay_keys())."""
-    from bake.inputs import pandora_match
+    from bake.inputs import pandora_survey
     from bake.shared import keys as room_keys
-    keys = room_keys.overlay_keys(pandora_match.load_mmapper(map_path))
+    keys = room_keys.overlay_keys(pandora_survey.load_mmapper(map_path))
     return {key: str(i) for i, key in keys.items() if str(i) in rooms}
 
 

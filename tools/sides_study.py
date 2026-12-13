@@ -86,7 +86,8 @@ def claim_held(reason, detail, sr):
 
 def main(argv=None):
     import feature_catalogue as fc
-    from bake.inputs import pandora_match as pm
+    from bake.inputs import pandora_survey
+    from bake.shared import keys as room_keys
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--map", default=store_paths.map_path())
     ap.add_argument("--keys", required=True)
@@ -97,10 +98,10 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--disagree", type=int, default=0, help="print N catalogue entries the reader does not back")
     a = ap.parse_args(argv)
-    mm = pm.load_mmapper(a.map)
-    rk = pm.overlay_keys(mm)
+    mm = pandora_survey.load_mmapper(a.map)
+    rk = room_keys.overlay_keys(mm)
     by_rk = {k: i for i, k in rk.items()}
-    ck = pm.overlay_keys(mm)
+    ck = room_keys.overlay_keys(mm)
     sides = fc.load_sides(mm, os.path.join(ROOT, "data", "world", "readings", "sides"), a.map)
     ids = [by_rk[k.strip()] for k in open(a.keys) if k.strip() in by_rk]
     control = {by_rk[k.strip()] for k in open(a.control) if k.strip() in by_rk} if a.control else set()

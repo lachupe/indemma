@@ -17,7 +17,7 @@ THE TIER is chosen by rule, not by a list (tests/test_preflight.py holds the rul
   beside checks of committed files is split in two (tests/test_house_walls.py and tests/test_house_walls_baked.py).
 
 MAP-BOUND FILES (made from one map; a new map needs each made again, COORDINATOR-TODO "The new map", 2026-11-25):
-  the Pandora match and the terrain facts are the release's steps 1m and 1t, made from the map in every bake, and the relief reading's map
+  the area masks (pieces) and the terrain facts are the release's steps 1m and 1t, made from the map in every bake, and the relief reading's map
   stamp is step 1r's; checked here: data/world/relief.json against this map as step 1r checks it (knowledge.relief_area_problem() and relief_problem(): its area one of pandora_areas.json's,
   bake.json's relief_with, every room a room of this map);
   keyed by room (every key a room of this map): data/door_reads.json, data/sides/barrier_words.json, data/overlays/readings_places.json;
@@ -100,7 +100,7 @@ def map_bound(map_path, root=ROOT, tier=None):
     except SystemExit as refusal:
         return [(room_keys.LINEAGE_PATH, str(refusal.code))]
     from bake.land import knowledge
-    from bake.inputs import pandora_match
+    from bake.inputs import pandora_survey
     problems = []
 
     def load(rel):
@@ -111,7 +111,7 @@ def map_bound(map_path, root=ROOT, tier=None):
             problems.append((rel, "cannot be read: %s" % error))
             return None
 
-    mm = pandora_match.load_mmapper(map_path)
+    mm = pandora_survey.load_mmapper(map_path)
     keys = room_keys.overlay_keys(mm)
     id_of = {key: i for i, key in keys.items()}
     relief, recipe, areas = load(RELIEF), load("data/world/bake.json"), load(AREAS)

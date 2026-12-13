@@ -210,8 +210,9 @@ class Declared(unittest.TestCase):
 
 
 class MapStamps(unittest.TestCase):
-    """The knowledge layer's map-bound files (the Pandora match, the terrain facts, the relief reading's stamp) are steps of the bake made from
-    this commit's sources; the steps that read them take them from their in/, and none is committed or read from data/world."""
+    """The area masks (step 1m, pieces made on MMapper's graph) and the knowledge layer's map-bound files (the terrain facts, the relief
+    reading's stamp) are steps of the bake made from this commit's sources; the steps that read the files take them from their in/, the
+    masks from the store, and none is committed or read from data/world. No step reads the Pandora map (FEAT.607)."""
 
     @classmethod
     def setUpClass(cls):
@@ -226,25 +227,35 @@ class MapStamps(unittest.TestCase):
                 self.assertEqual(step_folders.links(reader).get(name), tag, (reader, name))
                 self.assertLess(steps.index(tag), steps.index(reader))
 
+    def test_the_area_masks_are_pieces_of_step_1m_read_by_1t_1r_5_and_7(self):
+        steps = step_folders.order()
+        self.assertEqual(recipe.RELEASE_STEPS["1m"].writes, (("store", "area_mask"),))
+        for reader in ("1t", "1r", "5", "7"):
+            self.assertIn(("store", "area_mask"), recipe.RELEASE_STEPS[reader].reads, reader)
+            self.assertLess(steps.index("1m"), steps.index(reader))
+
     def test_the_world_bake_and_the_later_stamps_read_them_from_their_own_in(self):
-        flags = {"pandora_match.json": "--pandora-match", "terrain_facts.json": "--facts", "relief.json": "--relief"}
+        flags = {"terrain_facts.json": "--facts", "relief.json": "--relief"}
         for reader in ("5", "7"):
             words = self.commands[reader][0]
             for name, flag in flags.items():
                 self.assertEqual(words[words.index(flag) + 1], "%s/%s/in/%s" % (WORK, reader, name), (reader, flag))
-        for reader in ("1t", "1r"):
-            self.assertIn("--match=%s/%s/in/pandora_match.json" % (WORK, reader), self.commands[reader][0])
+        for reader in ("1m", "1t", "1r", "5", "7"):
+            self.assertFalse([word for word in self.commands[reader][0] if "pandora_match" in word or word.startswith("--match")], reader)
 
-    def test_a_change_of_their_code_or_of_the_pandora_map_is_a_bake_change(self):
+    def test_a_change_of_their_code_is_a_bake_change_and_the_pandora_map_is_none(self):
         from bake import bake_inputs, needs
-        for tag, _name in recipe.MAP_STAMPS:
+        from bake.shared import manifest
+        for tag in ("1m",) + tuple(tag for tag, _name in recipe.MAP_STAMPS):
             code = recipe.RELEASE_STEPS[tag]
+            python = list(code.python) + [entry for name in code.rows for entry in manifest.step_row(name).python]
             files = list(code.godot) + [os.path.join("tools", module + ".py") if "." not in module else module.replace(".", "/") + ".py"
-                                        for module in code.python]
+                                        for module in python]
+            self.assertTrue(files, tag)
             for rel in files:
                 self.assertNotEqual(bake_inputs.kind_of_path(rel), "not", (tag, rel))
-        self.assertIn("arg:pandora", needs.now("/nowhere/map.xml")["inputs"])
-        self.assertIn("pandora", needs.HELD_ARGUMENTS)
+        self.assertNotIn("arg:pandora", needs.now("/nowhere/map.xml")["inputs"])
+        self.assertNotIn("pandora", needs.HELD_ARGUMENTS)
 
     def test_no_release_output_is_committed(self):
         tracked = set(subprocess.run(["git", "ls-files", "data/world"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.split())
@@ -437,7 +448,7 @@ class Runner(unittest.TestCase):
         self.assertIn("its sources changed", step_folders.why_not(self.work, "a", first["a"]))
         self.assertIn("its sources changed", step_folders.why_not(self.work, "a"))
 
-    def test_a_changed_pandora_map_runs_a_step_with_sources(self):
+    def test_the_pandora_map_is_no_source_of_any_step(self):
         pandora = os.path.join(self.tmp, "pandora.xml")
         with open(pandora, "w") as handle:
             handle.write("<map/>\n")
@@ -450,7 +461,7 @@ class Runner(unittest.TestCase):
             self.assertEqual(step_folders.why_not(self.work, "a", first["a"]), "")
             with open(pandora, "a") as handle:
                 handle.write("<room/>\n")
-            self.assertIn("its sources changed", step_folders.why_not(self.work, "a", first["a"]))
+            self.assertEqual(step_folders.why_not(self.work, "a", first["a"]), "")
 
     def test_a_changed_code_sum_runs_the_step_and_every_step_reading_what_changed(self):
         self.run_all()

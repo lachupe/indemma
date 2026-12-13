@@ -255,7 +255,6 @@ def argument_parser():
     parser.add_argument("--settle", default=None, metavar="FILE", help="what `bake/steps/bake_facts.gd` wrote: the layout's finds that settle_surface()'s rules need (rivers under bridges, decks, vessels, deathtraps, ...). With it the floors the fine grid stamps are settled by those rules (height-field step 2a)")
     parser.add_argument("--areas", default=None, help="the areas of the knowledge layer to apply, by name, with commas (default: every area of pandora_areas.json that is not a draft; 'none' for none). A draft area is applied only when named, and never into data/world")
     parser.add_argument("--pandora-areas", default=os.path.join(PROJECT, "data", "world", "pandora_areas.json"))
-    parser.add_argument("--pandora-match", required=True, help="the Pandora match of this map (release step 1m)")
     parser.add_argument("--facts", required=True, help="the terrain facts of this map (release step 1t)")
     parser.add_argument("--facts-hand", default=hand_layer_files.path_of("facts"))
     parser.add_argument("--relief", required=True, help="the relief reading an area with \"prior\": \"relief\" takes its rooms' heights from, stamped with this map (release step 1r)")
@@ -358,10 +357,9 @@ def shipped_edges(args):
 
 
 def manifest_arguments(args):
-    """The arguments naming an input (bake_inputs.ARGUMENT_INPUTS) as this run resolved them, read_stage's default (Arda) and the Pandora
-    map its pandora_match was made from filled."""
+    """The arguments naming an input (bake_inputs.ARGUMENT_INPUTS) as this run resolved them, read_stage's default (Arda) filled."""
     named = {name: getattr(args, name, None) for name in bake_inputs.ARGUMENT_INPUTS}
-    return dict(named, arda=named.get("arda") or store_paths.arda(), pandora=store_paths.pandora())
+    return dict(named, arda=named.get("arda") or store_paths.arda())
 
 
 def run_stages(ctx, stages, run):

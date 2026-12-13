@@ -58,9 +58,9 @@ def read_reading_facts(map_path, path, hand_path=None):
     from bake.inputs import hand_layers
     hand = hand_layers.read(hand_path or "facts")
     veto = set(hand.get("veto") or [])
-    from bake.inputs import pandora_match
+    from bake.inputs import pandora_survey
     from bake.shared import keys as room_keys
-    keys = room_keys.overlay_keys(pandora_match.load_mmapper(map_path))
+    keys = room_keys.overlay_keys(pandora_survey.load_mmapper(map_path))
     return data, hand, veto, {key: str(i) for i, key in keys.items()}
 
 

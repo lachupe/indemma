@@ -61,7 +61,7 @@ class ReleaseDryRun(unittest.TestCase):
     def recipe_of(self, tag, tier, out, **more):
         return recipe.command(tier, MAP, out, arda=store_paths.arda(), settle=into(tag, "settle_input.json"), census=into(tag, "census_storyoff.json"),
                               edges=into(tag, "edges.json.gz"), readings=into(tag, "reading_facts.json"), people=into(tag, "people.json"),
-                              front_stairs=into(tag, "front_stairs.json"), pandora_match=into(tag, "pandora_match.json"),
+                              front_stairs=into(tag, "front_stairs.json"),
                               facts=into(tag, "terrain_facts.json"), relief=into(tag, "relief.json"), **more)
 
     def test_stage_one_and_two_are_the_recipes(self):
@@ -419,7 +419,7 @@ class ReleaseResume(StubRelease):
 
 
 class Tiers(unittest.TestCase):
-    steps = dict(edges="/e", people="/p", front_stairs="/f", readings="/r", pandora_match="/m", facts="/t", relief="/l")
+    steps = dict(edges="/e", people="/p", front_stairs="/f", readings="/r", facts="/t", relief="/l")
     paths = dict(steps, arda="/a", settle="/s", census="/c", workers=8, dump="/d/inputs.pkl", keep="/k")
 
     def test_release_stage_two_ships_the_ledges_from_the_notch(self):
@@ -447,8 +447,8 @@ class Tiers(unittest.TestCase):
     def test_every_tier_takes_the_steps_files_and_has_no_default(self):
         for tier in recipe.TIERS:
             argv = recipe.command(tier, MAP, "/o", **self.paths)
-            self.assertEqual([argv[argv.index(flag) + 1] for flag in ("--edges", "--people", "--front-stairs", "--readings", "--pandora-match", "--facts", "--relief")],
-                             ["/e", "/p", "/f", "/r", "/m", "/t", "/l"])
+            self.assertEqual([argv[argv.index(flag) + 1] for flag in ("--edges", "--people", "--front-stairs", "--readings", "--facts", "--relief")],
+                             ["/e", "/p", "/f", "/r", "/t", "/l"])
             for left in self.steps:
                 with self.assertRaises(ValueError, msg=(tier, left)):
                     recipe.command(tier, MAP, "/o", **dict(self.paths, **{left: None}))
