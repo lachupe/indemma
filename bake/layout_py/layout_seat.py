@@ -10,6 +10,7 @@ from bake.layout_py import map_layout as ml
 from bake.layout_py import rect_index
 from bake.layout_py import storeys
 from bake.layout_py.godot_values import Vector2
+from bake.shared import grid
 
 
 def unrealise(layout):
@@ -75,15 +76,15 @@ def realise(layout):
             rect = rect_index.authored_rect(layout, room)
             cell = authored["cell"]
             middle = gm.rect_center(rect)
-            at = gm.transform_xform(into, gm.v3(middle[0] * ml.SIZE, cell[2] * ml.LEVEL_HEIGHT + ground_choice.entrance_lift(layout, room),
-                                                -middle[1] * ml.SIZE))
+            at = gm.transform_xform(into, gm.v3(middle[0] * grid.CELL_UNITS, cell[2] * grid.LEVEL_HEIGHT + ground_choice.entrance_lift(layout, room),
+                                                -middle[1] * grid.CELL_UNITS))
             basis = gm.transform_basis(into)
             east = gm.basis_xform(basis, gm.v3(rect.w, 0.0, 0.0))
             north = gm.basis_xform(basis, gm.v3(0.0, 0.0, -rect.h))
             size = gm.v2(abs(east[0]) + abs(north[0]), abs(east[2]) + abs(north[2]))
-            centre = gm.v2(at[0] / ml.SIZE, -at[2] / ml.SIZE)
+            centre = gm.v2(at[0] / grid.CELL_UNITS, -at[2] / grid.CELL_UNITS)
             storey = drawn["storey"]
-            floor_height = at[1] - storey * ml.LEVEL_HEIGHT
+            floor_height = at[1] - storey * grid.LEVEL_HEIGHT
             scale = gm.clampf(own_scale * height, 0.01, 1.0)
             at_cell = rect_index.centre_cell(centre, storey)
             places.local[room] = at_cell

@@ -39,8 +39,12 @@ def layout_path(name):
 
 
 def make_layout(map_folder, name, people):
-    from bake.props import pieces
-    made = transform_layout_rooms.produce(os.path.abspath(map_folder), people, pieces.load(), ROOT)
+    from bake.shared.store import Store, store_path
+    store = Store(store_path(), create=False)
+    try:
+        made = transform_layout_rooms.produce(os.path.abspath(map_folder), people, store.reader(), ROOT)
+    finally:
+        store.close()
     out = layout_path(name)
     with open(out, "w", encoding="utf-8") as handle:
         json.dump(made, handle)

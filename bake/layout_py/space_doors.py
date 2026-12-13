@@ -10,6 +10,7 @@ from bake.layout_py import map_layout as ml
 from bake.layout_py import overlay_schema
 from bake.layout_py import space_schema
 from bake.layout_py.godot_values import Vector2
+from bake.shared import grid
 
 SIDE_DOOR_TERRAINS = ("TUNNEL", "CAVERN", "INDOORS")
 SIDE_DOOR_GROUNDS = ("FIELD", "FOREST", "HILLS", "MOUNTAINS", "BRUSH", "ROAD", "SHALLOW", "CITY", "WATER", "RAPIDS")
@@ -65,7 +66,7 @@ def inner_footprint(layout, id, side):
         if space_schema.front_side(record) == side and bool(record.get("inside", False)) and record["display"] != "hidden" \
                 and not space_schema.door_only(record):
             fit = record["front_fit"]
-            return {"space": space, "at": gm.neg2(fit["toward"]), "size": gm.mul2(fit["size"], ml.SIZE)}
+            return {"space": space, "at": gm.neg2(fit["toward"]), "size": gm.mul2(fit["size"], grid.CELL_UNITS)}
     return {}
 
 
@@ -117,7 +118,7 @@ def hand_front(direction, at, size):
     if isinstance(size, Vector2):
         width = size[0] if across_x else size[1]
         depth = size[1] if across_x else size[0]
-        if width > 0.0 and depth > 0.0 and width < ml.SIZE and depth < ml.SIZE:
+        if width > 0.0 and depth > 0.0 and width < grid.CELL_UNITS and depth < grid.CELL_UNITS:
             out["width"] = snappedf(width, 0.01)
             out["depth"] = snappedf(depth, 0.01)
     return out
@@ -272,9 +273,9 @@ def list_portals(layout, only=()):
                     said_at = None
                     said_size = None
                     if "at" in stated:
-                        said_at = gm.mul2(gm.sub2(fit["at"], ml.centre_of(layout, outside)), ml.SIZE)
+                        said_at = gm.mul2(gm.sub2(fit["at"], ml.centre_of(layout, outside)), grid.CELL_UNITS)
                     if "size" in stated and not bool(stated.get("claim", False)):
-                        said_size = gm.mul2(fit["size"], ml.SIZE)
+                        said_size = gm.mul2(fit["size"], grid.CELL_UNITS)
                     said_front = hand_front(direction, said_at, said_size)
                     if said_front:
                         portal["hand_front"] = said_front
@@ -296,7 +297,7 @@ def list_portals(layout, only=()):
                     portal["facing"] = door["hand_facing"]
                 door_size = None
                 if "hand_at" in door:
-                    door_at = gm.mul2(gm.sub2(door["hand_at"], ml.centre_of(layout, outside)), ml.SIZE)
+                    door_at = gm.mul2(gm.sub2(door["hand_at"], ml.centre_of(layout, outside)), grid.CELL_UNITS)
                 else:
                     door_at = room_positions.hand_exit_at(layout, outside, direction)
                 if "size" in door:

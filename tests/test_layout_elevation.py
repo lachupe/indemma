@@ -27,12 +27,12 @@ def made(rooms, overlay_rooms=None, bridges=(), frame=""):
         "frames": obj("LayoutFrames", {"spaces": {}, "frame_of": dict.fromkeys(rooms, frame) if frame else {}, "cells": {}, "chain": {}, "groups": {}, "group_of": {},
                                        "fronts_from": {}, "order": []}),
         "rects": obj("RoomRects", {"sizes": {}, "centres": {}, "scales": {}, "realised": {}, "authored": {}}),
-        "places": obj("RoomPlaces", {"local": {}}),
+        "places": obj("RoomPlaces", {"local": {}, "version": 0}),
         "lifted": obj("RoomLifts", {"lifts": {}, "subs": {}}),
         "land": obj("LandState", {"elevation": {}, "elevation_records": {}, "border_ways": {}, "ledge_rooms": {}, "under": {},
                                   "bridges": dict.fromkeys(bridges, True), "bank_words": None, "way_words": None}),
         "ground": obj("GroundChoice", {"land": obj("GroundLand", {"source": 0})}),
-        "elevation_groups": [], "elevation_counts": {}, "elevation_version": 0, "version": 0, "apply_ms": {},
+        "elevation_groups": [], "elevation_counts": {}, "elevation_version": 0, "version": 0, "surface_version": 0, "apply_ms": {},
     })
     catalogue = obj("MapCatalogue", {"rooms": rooms, "cells": {}, "layout": layout})
     data = {"rooms": overlay_rooms or {}, "areas": {}, "regions": {}, "terrain": {}}

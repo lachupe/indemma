@@ -16,6 +16,7 @@ from bake.room_rules.room_facts import layout as room_layout
 from bake.shared import exit_rule, plate_rim
 from bake.ways import kinds, plate_fit
 from bake.shared import vec32 as v32
+from bake.shared import grid
 
 SCHEMA = 14
 SIDES = ("west", "north", "east", "south")
@@ -24,8 +25,6 @@ VERTICAL = ("up", "down")
 STACK_REACH = 3
 UNDER_DECK_LEAST = 1.2
 PALISADE_RING_FAMILIES = ("patch", "enclosed")
-GRID_SIZE = 16.0
-LEVEL_HEIGHT = 4.6
 DIGITS = 14
 MAX_DECIMALS = 32
 

@@ -8,6 +8,7 @@ from bake.layout_py.godot_values import Vector3i
 from bake.room_rules.side_records.geometry import godot_round, line_hash
 from bake.shared import vec32 as v32
 from bake.layout_py.godot_values import Rect2, Vector2, Vector3, Vector3i
+from bake.shared import grid
 
 
 def delving(record):
@@ -21,8 +22,6 @@ def delving(record):
 RECT_EPSILON = 0.001
 BESIDE_GAP = 0.02
 BESIDE_OVERLAP = 0.25
-SIZE = 16.0
-LEVEL_HEIGHT = 4.6
 
 
 def authored_rect(layout, id):
@@ -98,7 +97,7 @@ def stands_across(rect, other, side):
 
 
 def same_band(a, b):
-    return abs(a - b) < LEVEL_HEIGHT * 0.5
+    return abs(a - b) < grid.LEVEL_HEIGHT * 0.5
 
 
 def enter(cells, id, under):
@@ -124,7 +123,7 @@ def leave(cells, id, under):
 
 
 def units(cell):
-    return Vector3(gm.r(cell[0] * SIZE), gm.r(cell[2] * LEVEL_HEIGHT), gm.r(-cell[1] * SIZE))
+    return Vector3(gm.r(cell[0] * grid.CELL_UNITS), gm.r(cell[2] * grid.LEVEL_HEIGHT), gm.r(-cell[1] * grid.CELL_UNITS))
 
 
 def frame_in(layout, frame, outer):
@@ -149,12 +148,11 @@ def joined(layout, a, b):
             return True
     return False
 
-GRID_SIZE = 16.0
-WALK_REACH = GRID_SIZE
+WALK_REACH = grid.CELL_UNITS
 WALK_FACING = 0.7
 WALK_SAMPLE = 1.0
 WALK_ASIDE = 0.25
-WALK_RISE = 2.0 * LEVEL_HEIGHT
+WALK_RISE = 2.0 * grid.LEVEL_HEIGHT
 FRONT_CLEAR = 0.0001
 
 
@@ -253,7 +251,7 @@ def size_offset(layout, rid):
         return (0.0, 0.0, 0.0)
     cell = map_layout.cell_of(layout, rid)
     centre = layout.rects.centres[rid]
-    return v32.v3((centre[0] - cell[0]) * GRID_SIZE, 0.0, -(centre[1] - cell[1]) * GRID_SIZE)
+    return v32.v3((centre[0] - cell[0]) * grid.CELL_UNITS, 0.0, -(centre[1] - cell[1]) * grid.CELL_UNITS)
 
 
 def open_lift(layout, rid):
@@ -266,8 +264,8 @@ def room_transform(layout, rid, active="", origin=gm.ZERO3I):
     cell = map_layout.cell_of(layout, rid)
     if frame == active:
         step = gm.sub3i(cell, origin)
-        return gm.transform(size_basis(layout, rid), gm.add3(gm.v3(step[0] * GRID_SIZE, step[2] * LEVEL_HEIGHT + ground_choice.room_floor(layout, rid),
-                                                                 -step[1] * GRID_SIZE), size_offset(layout, rid)))
+        return gm.transform(size_basis(layout, rid), gm.add3(gm.v3(step[0] * grid.CELL_UNITS, step[2] * grid.LEVEL_HEIGHT + ground_choice.room_floor(layout, rid),
+                                                                 -step[1] * grid.CELL_UNITS), size_offset(layout, rid)))
     shift = gm.transform(gm.IDENTITY_BASIS, gm.mul3(units(origin), -1.0))
     own = gm.transform(size_basis(layout, rid), gm.add3(gm.add3(units(cell), size_offset(layout, rid)), gm.mul3(gm.UP, open_lift(layout, rid))))
     return gm.transform_mul(gm.transform_mul(shift, frame_in(layout, frame, active)), own)
@@ -298,29 +296,29 @@ def way_stretch(layout, rid, side):
 
 
 def door_local(layout, rid, side):
-    door = v32.mul(v32.mul(side_normal(side), GRID_SIZE), 0.5)
+    door = v32.mul(v32.mul(side_normal(side), grid.CELL_UNITS), 0.5)
     if rid not in layout.rects.sizes:
         return door
     stretches = len(map_layout.edge_cells(layout, rid, side))
-    along = ((way_stretch(layout, rid, side) + 0.5) / stretches - 0.5) * GRID_SIZE
+    along = ((way_stretch(layout, rid, side) + 0.5) / stretches - 0.5) * grid.CELL_UNITS
     return v32.add(door, v32.v3(0.0, 0.0, -along) if side % 2 == 0 else v32.v3(along, 0.0, 0.0))
 
 
 def footprint_holds(record, at):
     centre = record.get("footprint_centre", (math.inf, math.inf, math.inf))
     fit = record.get("front_fit")
-    size = v32.mul(tuple(fit["size"]), GRID_SIZE) if isinstance(fit, dict) and "size" in fit else (0.0, 0.0)
-    if not (abs(at[0] - centre[0]) <= size[0] * 0.5 and abs(at[2] - centre[2]) <= size[1] * 0.5 and abs(at[1] - centre[1]) < LEVEL_HEIGHT * 0.5):
+    size = v32.mul(tuple(fit["size"]), grid.CELL_UNITS) if isinstance(fit, dict) and "size" in fit else (0.0, 0.0)
+    if not (abs(at[0] - centre[0]) <= size[0] * 0.5 and abs(at[2] - centre[2]) <= size[1] * 0.5 and abs(at[1] - centre[1]) < grid.LEVEL_HEIGHT * 0.5):
         return False
     if "cells" not in record:
         return True
-    column = (math.floor(at[0] / GRID_SIZE + 0.5), math.floor(-at[2] / GRID_SIZE + 0.5))
+    column = (math.floor(at[0] / grid.CELL_UNITS + 0.5), math.floor(-at[2] / grid.CELL_UNITS + 0.5))
     return any(cell[0] == column[0] and cell[1] == column[1] for cell in record["cells"])
 
 
 def stands_at(layout, frame, level, at, except_, masses):
-    cell = Vector3i(math.floor(at[0] / GRID_SIZE + 0.5), math.floor(-at[2] / GRID_SIZE + 0.5), level)
-    point = v32.v2(at[0] / GRID_SIZE, -at[2] / GRID_SIZE)
+    cell = Vector3i(math.floor(at[0] / grid.CELL_UNITS + 0.5), math.floor(-at[2] / grid.CELL_UNITS + 0.5), level)
+    point = v32.v2(at[0] / grid.CELL_UNITS, -at[2] / grid.CELL_UNITS)
     for room in map_layout.rooms_at(layout, frame, cell):
         if str(room) not in except_ and not map_layout.deathtrap(layout, str(room)) \
                 and v32.has_point(v32.grow(rect_in(layout, str(room), frame), FRONT_CLEAR), point):
@@ -331,7 +329,7 @@ def stands_at(layout, frame, level, at, except_, masses):
         record = layout.frames.spaces[space]
         if record["display"] == "miniature":
             local = v32.transform_xform(v32.transform_affine_inverse(tuple(record["transform"])), at)
-            if stands_at(layout, space, godot_round(local[1] / LEVEL_HEIGHT), local, except_, map_layout.holes(layout, space)):
+            if stands_at(layout, space, godot_round(local[1] / grid.LEVEL_HEIGHT), local, except_, map_layout.holes(layout, space)):
                 return True
         elif footprint_holds(record, at) and str(map_layout.front_way(layout, space).get("to", "")) not in except_:
             return True
@@ -364,7 +362,7 @@ def drawn_across(layout, origin, target, side):
     if v32.length(gap) > WALK_REACH + 0.01:
         return False
     on_floor = v32.transform_xform(v32.transform_affine_inverse(here), enter)
-    within = abs(on_floor[0]) <= GRID_SIZE * 0.5 + 0.01 and abs(on_floor[2]) <= GRID_SIZE * 0.5 + 0.01
+    within = abs(on_floor[0]) <= grid.CELL_UNITS * 0.5 + 0.01 and abs(on_floor[2]) <= grid.CELL_UNITS * 0.5 + 0.01
     if v32.dot(gap, out) < -0.01 and not within:
         return False
     level = map_layout.cell_of(layout, origin)[2]

@@ -148,6 +148,7 @@
     "bake.layout_py.godot_math",
     "bake.layout_py.godot_values",
     "bake.layout_py.ground_choice",
+    "bake.layout_py.ground_records",
     "bake.layout_py.ground_edges",
     "bake.layout_py.land_input",
     "bake.layout_py.land_read",
@@ -243,7 +244,7 @@
     "bake.inputs.bake_facts_step"
    ],
    "imports": {
-    "bake.layout_rooms.transform_layout_rooms": "the layout step's interface: the layout_elevation piece kind, its meta key and the producer schema step 1t reads the elevation records by and refuses an older one"
+    "bake.layout_rooms.kinds": "the layout step's interface: the layout_elevation piece kind, its meta key and the producer schema step 1t reads the elevation records by and refuses an older one"
    },
    "code": {
     "facts": {
@@ -480,6 +481,7 @@
   "layout_rooms": {
    "modules": [
     "bake.layout_rooms.front_stairs",
+    "bake.layout_rooms.kinds",
     "bake.layout_rooms.layout_emit",
     "bake.layout_rooms.seat_vertical",
     "bake.layout_rooms.transform_layout_rooms"

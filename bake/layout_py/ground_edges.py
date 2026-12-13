@@ -10,6 +10,7 @@ from bake.layout_py import godot_math as gm
 from bake.layout_py.godot_values import Vector2, Vector3i
 from bake.room_rules.room_facts import water
 from bake.shared import vec32 as v32
+from bake.shared import grid
 
 SHALLOW = water.TYPES["SHALLOW"]
 STREET_KINDS = (water.PAVING, water.BARE_EARTH, water.BARE_SAND)
@@ -158,8 +159,8 @@ def ground_rects(w, layout, rid):
     rects, grounds = [], []
     for _, theirs, ground in found[:GROUND_RECTS]:
         end = gm.rect_end(theirs)
-        rects.append((v32.r((theirs[0] - centre[0]) * map_layout.SIZE), v32.r(-(end[1] - centre[1]) * map_layout.SIZE),
-                      v32.r((end[0] - centre[0]) * map_layout.SIZE), v32.r(-(theirs[1] - centre[1]) * map_layout.SIZE)))
+        rects.append((v32.r((theirs[0] - centre[0]) * grid.CELL_UNITS), v32.r(-(end[1] - centre[1]) * grid.CELL_UNITS),
+                      v32.r((end[0] - centre[0]) * grid.CELL_UNITS), v32.r(-(theirs[1] - centre[1]) * grid.CELL_UNITS)))
         grounds.append(ground_cell(ground))
     return {"rects": rects, "grounds": grounds}
 
