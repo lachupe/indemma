@@ -9,7 +9,7 @@ Writes one `area_mask` piece per area, keyed by its name: name, kind, step, draf
 the hand list after), border (the rooms next to the mask, by MMapper id), entries, ok and, when not ok, problems and message. An area
 that is not a draft fails the step when its mask is empty, when it names a room the map does not hold, when an anchor's exit does not
 lead to its room or when a check's room is not reached; a draft keeps its problems in its piece and is never applied unless named.
-Steps 1t, 1r, 5 and 7 read the pieces through load() (read() on a transaction)."""
+Steps 1t, 1r, 5 and 7 read the pieces through load_for_map() (read() on a transaction)."""
 from __future__ import annotations
 
 import argparse
@@ -190,22 +190,21 @@ def load(store_file=None):
 
 
 def graph_digest(mm, keys):
-    """Digest of the map graph fields AreaGraph reads: room keys, area, terrain, coords and exits."""
+    """Digest of every room field AreaGraph reads: MMapper id, key, area, terrain, coords, raw exits and exit flags."""
     h = hashlib.sha256()
-    for i, key in sorted(keys.items(), key=lambda kv: kv[1]):
+    for i in sorted(mm):
         room = mm[i]
-        flags = room.get("xf", {})
-        exits = sorted((d, sorted(keys[t] for t in targets if t in keys))
-                       for d, targets in room.get("exs", {}).items() if d in SIX and exit_rule.is_exit(flags.get(d, ())))
-        h.update(json.dumps([key, room.get("area", ""), room.get("terrain", ""), room.get("x"), room.get("y"), exits],
+        exs = sorted((d, list(targets)) for d, targets in room.get("exs", {}).items())
+        xf = sorted((d, sorted(flags)) for d, flags in room.get("xf", {}).items())
+        h.update(json.dumps([i, keys[i], room.get("area", ""), room.get("terrain", ""), room.get("x"), room.get("y"), exs, xf],
                             separators=(",", ":")).encode("utf-8"))
         h.update(b"\n")
     return h.hexdigest()
 
 
 def load_for_map(mm, keys, store_file=None):
-    """(pieces, problem) for `mm`/`keys` from the piece store: verifies the store exists, `room.pm` has not moved since step 1m ran,
-    the graph digest matches this map and every room named by a mask exists on this map."""
+    """(pieces, problem) for `mm`/`keys` from the piece store: verifies the store exists, step 1m's graph digest matches this map
+    and every room named by a mask exists on this map (reads only `area_mask` pieces and step 1m's digest)."""
     from bake.shared.store import NoStore, Store, store_path
     try:
         store = Store(store_file or store_path(), create=False)
@@ -215,7 +214,7 @@ def load_for_map(mm, keys, store_file=None):
         tx = store.reader()
         state = tx.step(NAME)
         pieces = read(tx)
-        if state["code"] is None or tx.changed(("room.pm",), state["seen"]) or state["code"] != graph_digest(mm, keys):
+        if state["code"] is None or state["code"] != graph_digest(mm, keys):
             return {}, "the area masks were made from another map: release step 1m makes them from the map"
     finally:
         store.close()

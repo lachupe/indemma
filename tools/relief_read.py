@@ -2797,6 +2797,7 @@ def restamp(reading, out, recipe, file, sha, known, masks):
         data = json.load(handle)
     area = data.get("area")
     problem = (knowledge.relief_area_problem(data, reading, masks, "the area masks (release step 1m)")
+               or ("" if masks[area].get("ok", True) else "%s: %s" % (area, masks[area].get("message", "faulty")))
                or knowledge.relief_problem(data, reading, area, known, knowledge.layer_settings(recipe, area)["relief_with"]))
     if problem:
         return problem
