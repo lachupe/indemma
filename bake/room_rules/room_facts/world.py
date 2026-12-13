@@ -6,11 +6,10 @@ import json
 import os
 
 from bake.shared.common import PROJECT
-from bake.room_rules.room_facts import floor, look, maze, overlay as overlay_mod, people as people_mod, sky as sky_mod
+from bake.room_rules.room_facts import floor, look, maze, overlay as overlay_mod, people as people_mod, sky as sky_mod, trees
 from bake.shared import code_ran
 
 PROP_RULES = "data/props/rules.json"
-FOUND_TREES = "aloft"
 
 
 @code_ran.memo()
@@ -41,18 +40,9 @@ class World:
         self.maze = maze.Maze(catalogue, self.sky, self.facts)
         self._looks = {}
         self._wears = {}
-        self._trees = None
 
     def up_a_tree(self, rid):
-        from bake.room_rules.room_facts import reads
-        if self._trees is None:
-            self._trees = self._found_trees()
-        reads.touch(rid)
-        return rid in self._trees
-
-    def _found_trees(self):
-        keys = (self.overlay.found.get("facts") or {}).get(FOUND_TREES) or ()
-        return {self.catalogue.room_of_key(str(key)) for key in keys} - {""}
+        return trees.up_a_tree(self.catalogue, self.overlay, rid)
 
     def look_on(self, rid, side):
         from bake.room_rules.side_records import boundary
@@ -67,7 +57,6 @@ class World:
     def prepare(self):
         self.floors.table()
         self.sky.prepare()
-        self._trees = self._found_trees()
 
     def resolve(self, rid):
         from bake.room_rules.room_facts import reads

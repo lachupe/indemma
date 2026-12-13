@@ -120,6 +120,13 @@ def grow(rect2, by):
     return r(rect2[0] - b), r(rect2[1] - b), r(rect2[2] + r(b * 2.0)), r(rect2[3] + r(b * 2.0))
 
 
+def expand(rect2, point):
+    ex, ey = end(rect2)
+    left, top = min(rect2[0], point[0]), min(rect2[1], point[1])
+    right, bottom = max(ex, point[0]), max(ey, point[1])
+    return left, top, r(right - left), r(bottom - top)
+
+
 def merge(a, b):
     ax, ay = end(a)
     bx, by = end(b)

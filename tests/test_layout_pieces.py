@@ -175,5 +175,21 @@ class Runs(unittest.TestCase):
         self.assertEqual(self.read(self.stairs_file("a")), self.read(self.stairs_file("b")))
 
 
+class Freshness(unittest.TestCase):
+    def test_every_house_model_a_layer_names_is_in_the_steps_key(self):
+        from bake.inputs.overlay_defaults import DEFAULTS
+        from bake.room_rules.room_facts import overlay
+        from bake.shared import manifest
+        named = set()
+        for rel in DEFAULTS:
+            layer = overlay.read_layer(os.path.join(ROOT, rel))
+            for entry in (layer.get("rooms") or {}).values():
+                model = entry.get("house_model") if isinstance(entry, dict) else None
+                if isinstance(model, str) and model.startswith("res://"):
+                    named.add(model[len("res://"):])
+        keyed = set(manifest.step_row(T.NAME).data)
+        self.assertEqual(sorted(named - keyed), [], "a house model the layout checks for is not in its step's data, so a skipped run misses it")
+
+
 if __name__ == "__main__":
     unittest.main()

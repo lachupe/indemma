@@ -161,14 +161,6 @@ WALK_RISE = 2.0 * grid.LEVEL_HEIGHT
 FRONT_CLEAR = 0.0001
 
 
-def expand_to(rect, point):
-    begin_x, begin_y = rect[0], rect[1]
-    end_x, end_y = v32.end(rect)
-    begin_x, begin_y = min(begin_x, point[0]), min(begin_y, point[1])
-    end_x, end_y = max(end_x, point[0]), max(end_y, point[1])
-    return begin_x, begin_y, v32.r(end_x - begin_x), v32.r(end_y - begin_y)
-
-
 def pick_room(layout, point, frame, storey, prefer=""):
     first = ""
     for room in map_layout.index_of(layout, frame).get(cell_at(point, storey), map_layout.NOBODY):

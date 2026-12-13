@@ -2446,13 +2446,41 @@
    "state": "settled"
   },
   {
+   "id": "space.display",
+   "sees": "how a space is shown from the hand's words: a portal (written instance), a miniature, hidden, a group, or a legend's home (a front way whose look is a door); the found answer's Portal display (BakeAnswer.portal_display) is its own fact",
+   "stage": "shared layout",
+   "owner": "src/shared/map/space_schema.gd:said_display",
+   "record": "",
+   "readers": [],
+   "mirrors": [
+    {
+     "file": "bake/layout_py/space_schema.py:said_display",
+     "of": "src/shared/map/space_schema.gd:said_display",
+     "parity": "tests/test_bake_spaces.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/space_schema_predicates_smoke.gd"
+   ],
+   "drawn_check": "tests/big_places_smoke.gd: the legends' homes of Rivendell laid out by the game's layout are recorded legendhome under their parent, each a door in its anchor's side",
+   "ticket": "FEAT.599",
+   "state": "settled"
+  },
+  {
    "id": "tree.canopy",
    "sees": "which room draws a tree's leaves",
    "stage": "2 found layer",
    "owner": "bake/rooms/room_facts.gd:canopy_of",
    "record": "data/overlays/found.json#bake.aloft",
    "readers": [],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "bake/room_rules/room_facts/trees.py:up_a_tree",
+     "of": "bake/rooms/room_facts.gd:up_a_tree",
+     "parity": "tests/test_room_facts.py"
+    }
+   ],
    "forbid": [],
    "guards": [
     "tests/test_one_canopy_rule.py"

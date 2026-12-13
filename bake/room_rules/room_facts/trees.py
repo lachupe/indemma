@@ -2,7 +2,7 @@
 from the forest floor (a FOREST room a FOREST room's way up leads to, its name not the land rising or the forest floor)."""
 from __future__ import annotations
 
-from bake.room_rules.room_facts import words
+from bake.room_rules.room_facts import reads, words
 
 
 def said_up_a_tree(overlay, rid):
@@ -12,21 +12,27 @@ def said_up_a_tree(overlay, rid):
     return said if isinstance(said, bool) else None
 
 
-def climbed(catalogue):
-    kept = catalogue.__dict__.get("_climbed")
+def climbs(catalogue):
+    kept = catalogue.__dict__.get("_climbs")
     if kept is None:
-        kept = catalogue.__dict__["_climbed"] = set()
-        for rid in catalogue.rooms:
-            if catalogue.field(rid, "terrain", "") != "FOREST":
-                continue
-            for target in catalogue.targets(rid, "up"):
-                if catalogue.field(target, "terrain", "") == "FOREST":
-                    kept.add(target)
+        kept = catalogue.__dict__["_climbs"] = reads.unread(lambda: index_climbs(catalogue))
     return kept
 
 
+def index_climbs(catalogue):
+    found, sources = set(), {}
+    for rid in catalogue.rooms:
+        for target in catalogue.targets(rid, "up"):
+            sources.setdefault(target, []).append(rid)
+            if catalogue.field(rid, "terrain", "") == "FOREST" and catalogue.field(target, "terrain", "") == "FOREST":
+                found.add(target)
+    return found, sources
+
+
 def climbed_into_tree(catalogue, rid):
-    if rid not in climbed(catalogue):
+    found, sources = climbs(catalogue)
+    reads.touch_all(sources.get(rid, ()))
+    if rid not in found:
         return False
     name = words.room_words(catalogue, rid)["name"]
     if words.rx("room_facts.LAND_RISE_NAME").search(name) is not None or words.rx("room_facts.NOT_UP_A_TREE").search(name) is not None:
@@ -35,6 +41,7 @@ def climbed_into_tree(catalogue, rid):
 
 
 def up_a_tree(catalogue, overlay, rid):
+    reads.touch(rid)
     said = said_up_a_tree(overlay, rid)
     if said is not None:
         return said
