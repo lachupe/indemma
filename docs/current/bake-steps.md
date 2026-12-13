@@ -182,7 +182,7 @@ from the cold proof of the tail split on 12-13; steps ported off Godot on 12-13 
 | 8x | layout export | Python | 8-10 s | store baked layout | `layout.var`, `room_rows.bin` **E**; store `baked_export` |
 | 8g | far rasters | Godot (`bake/steps/far_rasters.gd`) | 4 s; 170 s with a cold Godot start | world files; store baked layout | store `far_rasters.layer`, `.meta` |
 | 8f | far levels | Python + Godot (`bake/steps/far_tiles.gd`) | 368-1055 s | world files; store layout, land tiles, rasters | `far_levels.0-3.bin` **E**; tile kinds |
-| 8t | room tiles produced | Godot shards (`bake/room_tiles/produce.gd`) | 177 s | world files, 8's `overlay.var`, 8x, 3r, 8w, features; props | store `room_tiles.in`, `.ground`, `.trees`, `.file` |
+| 8t | room tiles produced | Godot shards (`bake/room_tiles/produce.gd`) | 177 s | world files, 8's `overlay.var` (the props in it), 8x, 3r, 8w, features | store `room_tiles.in`, `.ground`, `.trees`, `.file` |
 | 8tp | room tiles packed | Python | 38 s | store room tile kinds | store `room_tiles.tile`, `.tile_of` |
 | 8te | room tiles export | Python | 1 s | store room tile kinds | `room_tiles.bin` **E** |
 | 9 | manifest | Python | 7 s | every release file | `manifest.json` **E** |
@@ -264,7 +264,7 @@ none. A transformer run by hand without `--no-ingest` ingests again: correct, bu
 - **Hard part**: Godot steps cannot read the store. A Godot step that declares `props_room` gets the pieces written as a
   props layer file into its own `tmp/` (`bake/props/godot_bridge.py`, named by `INDEMMA_PROPS`; `bake/step_folders.py:973`).
 - **Redo**: whole map (`SKIPPABLE`), read-on-write: about 22 s, 3 s when unchanged.
-- **Traps**: the tag has no number; it runs between 2p and 3l. Eight later steps read props (3l, 3, 3r, 6e, 6w, 8s, 8, 8t).
+- **Traps**: the tag has no number; it runs between 2p and 3l. Seven later steps read the props pieces (3l, 3, 3r, 6e, 6w, 8s, 8); 8t reads them inside 8's `overlay.var`.
 - **Tickets**: FEAT.606.
 
 ### 3l: the rooms layout, no land
@@ -481,7 +481,7 @@ Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
   whose stamp differs from their `room_tiles.in` piece are produced (`kept_stamps()`, `:23`).
 - **8tp** (`bake/room_tiles/packed.py`): packs only the tiles that hold a changed room.
 - **8te** (`bake/room_tiles/export.py`): `room_tiles.bin`, written only when the pieces' digest changed.
-- **Traps**: 8t reads the props twice: through the bridge and inside 8's `overlay.var`. Godot by decision; moving it off
+- **Traps**: 8t reads the props only inside 8's `overlay.var` (no bridge). Godot by decision; moving it off
   Godot is a C++ core, its own ticket. The file format: appendix.
 - **Tickets**: PERF.36, FEAT.603.
 
@@ -507,7 +507,7 @@ why it exists today, and whether it is still needed.
 | 6e, 6w, 8s and 8 each run the Godot layout | the layout is game code; each step needs it on a land | No: 6e and 6w lay out the same state on the same land (the land plan's dumps: every boundary equal); 8s and 8 both use the final land. Two runs would do. |
 | Godot steps kept (8g, 8f, 8t) | the game runs the same code live (GroundRaster, the land shader, RoomFloor) | Yes, by decision: one owner beats a Python twin. |
 | Files beside pieces | the migration (FEAT.586): Godot reads files, the land stages read files | No: two truths for one fact. 2p, 3, 3l and 3r write both; 5 writes 4.5 GB of intermediates. |
-| The props bridge | Godot steps cannot read the store | Only while a Godot step reads props. 8t stays Godot, so the bridge stays unless 8t reads props from 8's `overlay.var` (a file it already reads). |
+| The props bridge | Godot steps cannot read the store | Only while a Godot step reads props: 6e, 6w, 8s and 8 (8t reads them in 8's `overlay.var`). |
 | Three code keys | the runner, `needs.py` and the transformers each grew their own | One would do (candidate 6). |
 | File caches with their own keys | speed before the store existed: story cache, Arda cache, surface keep, snapshot runs, call caches | ADR 0328 says no; being moved into pieces (FEAT.586). |
 | The sandbox (bwrap) and folder checks | steps read each other's scratch and the last release | Yes. They cost 0.4-5 s a step and have caught real breaks. |
@@ -541,8 +541,8 @@ why it exists today, and whether it is still needed.
 6. **One code key.** Let the runner's `done.json` use the recorded code sets (`code_ran`) that `Dirty` uses, and derive
    `STEP_CODE` from the same, or the reverse. Why: today a step can be "done" by one key and dirty by another, and every new
    step is declared in five places. Effort: large. Risk: high (a wrong key silently reuses stale results).
-7. **Drop the props bridge for 8t now.** 8t reads `overlay.var`, which 8 writes with the props in it; read them from there
-   and delete the bridge with the last ported layout step. Effort: small. Risk: low.
+7. **Drop the props bridge for 8t.** Done: 8t reads the props in 8's `overlay.var`; the bridge goes with the last ported
+   layout step.
 8. **Files only at the end.** Stop writing `people.json`, `rooms.json.gz`, `front_stairs.json` and `edges.json.gz` for
    other steps once their readers read pieces; keep only the game's exports. Effort: per reader, part of FEAT.586. Risk: low
    per step.
