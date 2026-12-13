@@ -53,8 +53,12 @@ Cold times come from [The release steps, one by one](../../../current/bake-pipel
 ## Handoff / resume
 
 Updated: 2026-12-13
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: start when the track takes it
+Commit: branch feat/layout-py-base (wL0, the base of the layer workers)
+Implemented: the base for a parallel port of 3l. `tools/layout_dump.gd` (throwaway, deleted at the switch) writes 3l's no-land
+layout state at each layer boundary (B3, B4a, B4, B6, B8, B9, B9f, B10); `bake/layout_py/` loads them (godot_values,
+boundary_dump) and compares a port's state exactly by field (exact_compare); `bake/ways/vec32.py` gained Basis and Transform3D,
+bit-exact against Godot on a fixture.
+Validation: the harness's emit gives the 3l pieces of the Godot reference with 0 differences; two runs differ only in timings
+and memory stamps; every dump reads back and writes again with 0 differences; tests/test_layout_py.py.
+Next action: six layer workers per the plan (the test machine's storage, bake-split/workers/layout-plan.md), then the switch.
 Blockers / unverified: none
