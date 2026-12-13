@@ -180,7 +180,7 @@ class GroundShape(unittest.TestCase):
 
     def test_land_under_the_layout_is_refused(self):
         catalogue, overlay, layout = made(square("FIELD", "FIELD"), frame="")
-        layout.ground.land.source = ground_choice.SAMPLER
+        layout.ground.land.props["source"] = ground_choice.SAMPLER
         with self.assertRaises(ground_choice.LandAsked):
             terrain_facts.land_edge(view_of(catalogue, overlay, layout), layout, "c")
 
