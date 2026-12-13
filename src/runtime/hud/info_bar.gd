@@ -44,6 +44,12 @@ var cover := Rect2()
 var room_id_label := HudStyle.label("", HudStyle.TINY_SIZE, Color(HudStyle.ink(null, &"text_dim"), 0.7))
 var copy_id := Button.new()
 var details_button := Button.new()
+var settings_button := GearButton.new()
+var settings_popup := PopupPanel.new()
+var show_id_box := CheckBox.new()
+var show_notices_box := CheckBox.new()
+var show_room_id: bool = true
+var show_notices: bool = true
 const DETAILS_ICON: float = 16.0
 var icon_pad := Vector2.ZERO
 const DETAILS_ICON_PATH: String = "res://assets/ui/icons/room_details.svg"
@@ -123,6 +129,10 @@ func _init() -> void:
 	icon_pad = HudStyle.pad_to_hit(details_button, Vector2(DETAILS_ICON, DETAILS_ICON))
 	details_button.pressed.connect(func() -> void: details_requested.emit())
 	name_line.add_child(details_button)
+	settings_button.name = "RoomSettings"
+	settings_button.tooltip_text = "Room info settings"
+	settings_button.pressed.connect(open_settings_popover)
+	name_line.add_child(settings_button)
 	room_id_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	HudStyle.follow(room_id_label, [&"font_color"], func(c: Control) -> Color: return Color(HudStyle.ink(c, &"text_dim"), 0.7))
 	room_id_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -213,7 +223,6 @@ func _init() -> void:
 	set_description_shown(false)
 
 func _build_details() -> void:
-	var box: VBoxContainer = details.footer
 	exit_flags.bbcode_enabled = true
 	exit_flags.fit_content = true
 	exit_flags.scroll_active = false
@@ -230,21 +239,30 @@ func _build_details() -> void:
 		place_column.add_child(line)
 		place_labels.append(line)
 	place_column.visible = false
-	toggle.text = "Description in the room"
+	toggle.text = "Show room description"
 	toggle.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	toggle.toggled.connect(func(on: bool) -> void:
 		set_description_shown(on)
 		description_toggled.emit(on))
 	HudStyle.keep_keys_away(toggle)
-	box.add_child(toggle)
-	autoresize_box.text = "Autoresize: grow downward with what the room holds"
+	autoresize_box.text = "Auto-resize panel height"
 	autoresize_box.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	autoresize_box.button_pressed = autoresize
 	autoresize_box.toggled.connect(func(on: bool) -> void:
 		set_autoresize(on)
 		autoresize_toggled.emit(on))
 	HudStyle.keep_keys_away(autoresize_box)
-	box.add_child(autoresize_box)
+	show_id_box.text = "Show room number & copy icon"
+	show_id_box.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	show_id_box.button_pressed = show_room_id
+	show_id_box.toggled.connect(set_room_id_shown)
+	HudStyle.keep_keys_away(show_id_box)
+	show_notices_box.text = "Show arrival & departure notices"
+	show_notices_box.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	show_notices_box.button_pressed = show_notices
+	show_notices_box.toggled.connect(set_notices_shown)
+	HudStyle.keep_keys_away(show_notices_box)
+	_build_settings_popover()
 	details_host.name = "RoomDetailsHost"
 	details_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	details_host.set_anchors_preset(Control.PRESET_FULL_RECT)
@@ -264,6 +282,43 @@ var _shown_description: bool = false
 
 func description_shown() -> bool:
 	return _shown_description
+
+func _build_settings_popover() -> void:
+	settings_popup.name = "RoomSettingsPopover"
+	settings_popup.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	var pop_panel := PanelContainer.new()
+	HudStyle.window_ground(pop_panel, 10.0)
+	settings_popup.add_child(pop_panel)
+	var pop_col := VBoxContainer.new()
+	pop_col.add_theme_constant_override("separation", 6)
+	pop_panel.add_child(pop_col)
+	var head := HudStyle.text("ROOM INFO", HudStyle.TINY_SIZE, &"title")
+	pop_col.add_child(head)
+	pop_col.add_child(HudStyle.rule())
+	for box: CheckBox in [toggle, autoresize_box, show_id_box, show_notices_box]:
+		pop_col.add_child(box)
+	add_child(settings_popup)
+
+func open_settings_popover() -> void:
+	var rect: Rect2 = settings_button.get_global_rect()
+	settings_popup.reset_size()
+	var size_now: Vector2i = Vector2i(settings_popup.get_contents_minimum_size().ceil())
+	var pos := Vector2i(int(rect.position.x), int(rect.end.y + 4.0))
+	settings_popup.popup(Rect2i(pos, size_now))
+
+func set_room_id_shown(on: bool) -> void:
+	show_room_id = on
+	show_id_box.set_pressed_no_signal(on)
+	room_id_label.visible = on and not _map_id.is_empty()
+	copy_id.visible = on and not _map_id.is_empty()
+	_place_name_line()
+
+func set_notices_shown(on: bool) -> void:
+	show_notices = on
+	show_notices_box.set_pressed_no_signal(on)
+	if not on:
+		notice.visible = false
+		_notice_left = 0.0
 
 func set_autoresize(on: bool) -> void:
 	autoresize = on
@@ -380,8 +435,8 @@ func show_room(room_name: String, text: String, map_id: String = "", server_id: 
 	description.visible = _shown_description and not _description_words.is_empty()
 	_refresh_description()
 	room_id_label.text = "" if map_id.is_empty() else "#" + map_id
-	room_id_label.visible = not map_id.is_empty()
-	copy_id.visible = not map_id.is_empty()
+	room_id_label.visible = show_room_id and not map_id.is_empty()
+	copy_id.visible = show_room_id and not map_id.is_empty()
 	_place_name_line()
 	write_details()
 
@@ -507,7 +562,7 @@ func words_rect() -> Rect2:
 		return Rect2()
 	var panel: Rect2 = get_global_rect()
 	var words := Rect2()
-	var parts: Array[Control] = [title, flags, room_id_label, copy_id, place_mark, details_button,
+	var parts: Array[Control] = [title, flags, room_id_label, copy_id, place_mark, details_button, settings_button,
 		description, people_list, things_list, exits, doors, notes_lines.drawn, notes_lines.missing,
 		notes_lines.read, exit_flags, notice, controls]
 	for part: Control in parts:
@@ -804,6 +859,8 @@ func exits_text() -> String:
 	return "\n".join(shown)
 
 func show_notice(text: String, seconds: float = NOTICE_SECONDS) -> void:
+	if not show_notices and not text.is_empty():
+		return
 	notice.text = text
 	notice.visible = not text.is_empty()
 	notice.modulate.a = 1.0

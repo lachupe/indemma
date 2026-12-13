@@ -29,7 +29,7 @@ static func attach(hud: Hud) -> FrameStats:
 
 func _init() -> void:
 	name = "FrameStats"
-	mouse_filter = Control.MOUSE_FILTER_IGNORE
+	mouse_filter = Control.MOUSE_FILTER_PASS
 	vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	HudStyle.shadowed(self)
@@ -68,11 +68,21 @@ func process_frame_work(_delta: float) -> void:
 	if not visible or now - _written_ms < REFRESH_MS:
 		return
 	_written_ms = now
-	text = line(_frames)
+	text = compact_line(_frames)
+	tooltip_text = line(_frames)
 	var longest: float = 0.0
 	for frame: Vector2 in _frames:
 		longest = maxf(longest, frame.y)
 	HudStyle.tint(self, &"warning" if longest > LONG_MS else &"text")
+
+static func compact_line(frames: Array[Vector2]) -> String:
+	if frames.is_empty():
+		return ""
+	var total: float = 0.0
+	for frame: Vector2 in frames:
+		total += frame.y
+	var mean: float = total / frames.size()
+	return "%.0f fps · %.1f ms" % [1000.0 / mean if mean > 0.0 else 0.0, mean]
 
 ## The line for `frames` ([ended at, took] each): frames a second, mean, shortest and longest frame time.
 static func line(frames: Array[Vector2]) -> String:
