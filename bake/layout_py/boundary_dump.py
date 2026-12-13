@@ -73,8 +73,13 @@ def to_tree(boundary):
 
 
 def write(path, boundary):
-    with _open(path, "wt") as handle:
-        json.dump(to_tree(boundary), handle, separators=(",", ":"), allow_nan=False)
+    from bake.shared.gzip_io import gzip_writer
+    if path.endswith(".gz"):
+        with gzip_writer(path, "wt") as handle:
+            json.dump(to_tree(boundary), handle, separators=(",", ":"), allow_nan=False)
+    else:
+        with open(path, "wt", encoding="utf-8") as handle:
+            json.dump(to_tree(boundary), handle, separators=(",", ":"), allow_nan=False)
 
 
 def main(argv=None):
