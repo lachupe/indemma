@@ -519,9 +519,13 @@ class Packed(list):
     pass
 
 
+class Strings(list):
+    pass
+
+
 def native(value):
     """A value of Godot's JSON.from_native() (WayRecords.encode()'s `place`) as plain Python: Vector3 a tuple, PackedVector3Array a list of
-    tuples, a Dictionary a dict, "s:"/"f:"/"i:" strings their values."""
+    tuples, an Array[String] a Strings list, a Dictionary a dict, "s:"/"f:"/"i:" strings their values."""
     if isinstance(value, dict) and "type" in value and "args" in value:
         kind, args = value["type"], value["args"]
         if kind in ("Vector2", "Vector3"):
@@ -532,6 +536,8 @@ def native(value):
             return Packed(tuple(flat[i:i + step]) for i in range(0, len(flat), step))
         if kind == "Dictionary":
             return {native(args[i]): native(args[i + 1]) for i in range(0, len(args) - 1, 2)}
+        if kind == "Array" and value.get("elem_type") == "String":
+            return Strings(native(a) for a in args)
         return [native(a) for a in args]
     if isinstance(value, list):
         return [native(a) for a in value]

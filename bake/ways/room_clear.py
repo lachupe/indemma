@@ -6,6 +6,7 @@ import math
 
 from bake.shared import grid, way_shape as ws
 from bake.ways import room_slots as rs, shell_ways, way_columns as columns
+from bake.ways.way_records import Strings
 
 PIECE_CROSS = 0.3
 ENCLOSE_SLACK = 0.01
@@ -76,7 +77,7 @@ def crossed_rooms(laid, rid, direction, anchor, far=""):
         shared = intersection(piece, laid.rect_of(other))
         if shared[2] > least and shared[3] > least:
             found.append(other)
-    return found
+    return Strings(found)
 
 
 def clear_of_rooms(laid, rid, ways, depths_of, doorways, fars):
