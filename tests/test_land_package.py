@@ -23,6 +23,8 @@ STUBS = {
     "tools/land.sh": STEP.format(name="land", body='[[ ! -e "$STUB_LAND_RED" ]]'),
     "tools/publish_pending.sh": STEP.format(name="publish", body='echo "publish: nothing to send"'),
     "tools/worktree_setup.sh": "#!/usr/bin/env bash\n",
+    "bake/layout_py/__init__.py": "",
+    "bake/layout_py/found_fresh.py": 'print("against the map: fresh")\n',
 }
 BANDS = 'import sys\nprint("ok:   " + sys.argv[-1].split("=", 1)[1])\n'
 
