@@ -5,7 +5,8 @@ from __future__ import annotations
 import math
 
 from bake.layout_py import godot_math as gm
-from bake.layout_py import ground_choice, rect_index
+from bake.layout_py import ground_choice as choice
+from bake.layout_py import rect_index
 from bake.layout_py import rect_index as rx
 from bake.layout_py.godot_values import NULL_CALLABLE, GodotObject, Vector2, Vector3i, native
 from bake.room_rules.room_facts import death_kind
@@ -262,7 +263,7 @@ class Reads:
         return self.layout.rects.centres.get(rid)
 
     def room_floor(self, rid):
-        return ground_choice.room_floor(self.layout, rid)
+        return choice.room_floor(self.layout, rid)
 
     def open_lift(self, rid):
         return rect_index.open_lift(self.layout, rid)
@@ -313,14 +314,13 @@ def is_free(layout, rect, frame, storey, except_=(), lift=None):
     index = index_of(layout, frame)
     if not index:
         return True
-    from bake.layout_py import ground_choice
     for cell in rect_index.rect_cells(rect, storey):
         there = index.get(cell)
         if there is None:
             continue
         for room in there:
             if room not in except_ and rect_index.rects_overlap(rect_index.rect_in(layout, room, frame), rect) \
-                    and (lift is None or rect_index.same_band(ground_choice.raise_of(layout, room), lift)):
+                    and (lift is None or rect_index.same_band(choice.raise_of(layout, room), lift)):
                 return False
     return True
 
@@ -493,7 +493,6 @@ def beside(layout, id, side):
     if not frames.frame_of and not layout.places.local and not rects.sizes and not rects.centres:
         p = layout.rooms[id]["map_position_enu"]
         return layout.cells.get(gm.add3i(Vector3i(int(p[0]), int(p[1]), int(p[2])), OFFSETS[side]), [])
-    from bake.layout_py import ground_choice
     index = index_of(layout, frame_of(layout, id))
     rect = rect_of(layout, id)
     found = []
@@ -505,7 +504,7 @@ def beside(layout, id, side):
         for room in there:
             other = rect_of(layout, room)
             if room != id and room not in found and rect_index.stands_across(rect, other, side) \
-                    and (not banded or ground_choice.same_band(layout, id, room)) and (not banded or not rect_index.rects_overlap(rect, other)):
+                    and (not banded or choice.same_band(layout, id, room)) and (not banded or not rect_index.rects_overlap(rect, other)):
                 found.append(room)
     return found
 
