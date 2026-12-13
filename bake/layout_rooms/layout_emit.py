@@ -14,7 +14,7 @@ from bake.layout_py import ground_edges, map_buildings, map_presentation, rule_v
 from bake.layout_py.godot_values import GodotObject, Vector3i
 from bake.room_rules.room_facts import layout as room_layout
 from bake.shared import exit_rule, plate_rim
-from bake.ways import plate_fit
+from bake.ways import kinds, plate_fit
 from bake.shared import vec32 as v32
 
 SCHEMA = 14
@@ -483,7 +483,7 @@ class Readers:
         self.unported("GroundEdges.cell_grounds")
 
     def way_of(self, rid, direction):
-        self.unported("RoomWays.way_of")
+        return kinds.way_of(self.world, rid, direction)
 
 
 def stamp(layout):

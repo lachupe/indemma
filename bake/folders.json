@@ -481,6 +481,7 @@
     "bake.layout_rooms.transform_layout_rooms"
    ],
    "imports": {
+    "bake.ways.kinds": "RoomWays.way_of: the kind of a room's way up or down the layout records (the ways' one owner of the way kinds)",
     "bake.ways.plate_fit": "WayRules.small_plate_reach: the reach of the small way plates, recorded in the layout's settle section (the ways' one owner of the plate fit)"
    },
    "rows": {
