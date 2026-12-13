@@ -71,6 +71,13 @@
    ]
   },
   {
+   "name": "tiles",
+   "modules": [
+    "bake.tiles",
+    "bake.tiles.pack"
+   ]
+  },
+  {
    "name": "inputs",
    "modules": [
     "bake.inputs",
@@ -212,13 +219,6 @@
     "bake.sockets.gem_nodes",
     "bake.sockets.socket_bed",
     "bake.sockets.socket_fit"
-   ]
-  },
-  {
-   "name": "tiles",
-   "modules": [
-    "bake.tiles",
-    "bake.tiles.pack"
    ]
   }
  ],

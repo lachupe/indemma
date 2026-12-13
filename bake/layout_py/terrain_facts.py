@@ -1,11 +1,16 @@
-"""TerrainFacts (bake/ground/terrain_facts.gd): a room's relief row, the hills around it and the lift MapElevation gives it, as the
-layout asks it with no land (step 3l): its grid floor flat over no land, no eased edge (the land steps' eased edges raise here)."""
+"""TerrainFacts (bake/ground/terrain_facts.gd): a room's relief row, the hills around it and the lift MapElevation gives it, the land
+cells and sides round a world room, and the edge a room eases onto the land, read over the layout state (step 3l has no land: its grid
+floors are flat and nothing eases)."""
 from __future__ import annotations
 
-from bake.layout_py import elevation_read, ground_choice, land_read, map_elevation, map_layout
+import math
+
+from bake.layout_py import elevation_read, godot_math, ground_choice, land_read, map_elevation, map_layout, rect_index
+from bake.layout_py.godot_values import Vector3i
 from bake.room_rules.room_facts import presentation
 from bake.shared import exit_rule
 from bake.shared import relief_height as rm
+from bake.shared import surface_rank
 from bake.shared import vec32 as v32
 
 RELIEF_HEIGHT = {"HILLS": 3.4, "MOUNTAINS": 4.6}
@@ -13,6 +18,8 @@ RELIEF_TERRAINS = ("FIELD", "FOREST", "BRUSH", "ROAD", "HILLS", "MOUNTAINS")
 WAY_COUNTRY = ("HILLS", "MOUNTAINS")
 EASE_TERRAINS = ("FIELD", "FOREST", "BRUSH", "HILLS", "MOUNTAINS", "ROAD")
 SIZE = rm.SIZE
+NONE, MERGED, FACED = 0, 1, 2
+EASE_LEAST = 0.4
 
 
 def relief_of(view, layout, rid, hills=True):
@@ -49,16 +56,42 @@ def relief_of(view, layout, rid, hills=True):
     return result
 
 
+def side_bit(side):
+    offset = map_layout.OFFSETS[side]
+    return 1 << ((offset[1] + 1) * 3 + (offset[0] + 1))
+
+
+def open_land(layout, cell):
+    return not map_layout.rooms_at(layout, map_layout.WORLD, cell) and not map_layout.covered(layout, map_layout.WORLD, cell) \
+        and land_read.cell_land(layout, cell)
+
+
 def land_cells_round(layout, rid):
-    if not map_layout.has_land(layout):
+    if not map_layout.has_land(layout) or map_layout.frame_of(layout, rid) != map_layout.WORLD or not elevation_read.whole_cells(layout, rid) \
+            or map_layout.dims_of(layout, rid) != map_layout.ONE:
         return 0
-    raise map_layout.Unported("TerrainFacts.land_cells_round reads the land: the land steps' (6w, 8s)")
+    cell = map_layout.cell_of(layout, rid)
+    bits = 0
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            if (dx != 0 or dy != 0) and open_land(layout, Vector3i(cell[0] + dx, cell[1] + dy, cell[2])):
+                bits |= 1 << ((dy + 1) * 3 + (dx + 1))
+    return bits
 
 
 def land_sides_round(layout, rid):
-    if not map_layout.has_land(layout):
+    if not map_layout.has_land(layout) or map_layout.frame_of(layout, rid) != map_layout.WORLD \
+            or (elevation_read.whole_cells(layout, rid) and map_layout.dims_of(layout, rid) == map_layout.ONE):
         return 0
-    raise map_layout.Unported("TerrainFacts.land_sides_round reads the land: the land steps' (6w, 8s)")
+    rect = map_layout.rect_of(layout, rid)
+    storey = map_layout.storey_of(layout, rid)
+    bits = 0
+    for side in range(4):
+        for there in rect_index.rect_cells(rect_index.side_strip(rect, side), storey):
+            if open_land(layout, there):
+                bits |= side_bit(side)
+                break
+    return bits
 
 
 def way_sides(view, layout, rid):
@@ -110,7 +143,7 @@ def around_relief(view, layout, rid, dx, dy):
     return rooms_relief(view, elevation_read.rooms_holding(layout, frame, map_layout.storey_of(layout, rid), point))
 
 
-def cell_relief(view, layout, cell, frame=map_layout.WORLD):
+def cell_relief(view, layout, cell, frame):
     return rooms_relief(view, map_layout.rooms_at(layout, frame, cell))
 
 
@@ -139,6 +172,33 @@ def bank_sides(layout, rid):
     return bits
 
 
+def land_side(view, layout, rid, side):
+    if elevation_read.on_grid(layout, rid):
+        return NONE
+    beside = godot_math.add3i(map_layout.cell_of(layout, rid), map_layout.OFFSETS[side])
+    if map_layout.rooms_at(layout, map_layout.WORLD, beside) or map_layout.covered(layout, map_layout.WORLD, beside) \
+            or not math.isnan(map_layout.footprint_level(layout, beside)):
+        return NONE
+    if abs(ground_choice.raise_of(layout, rid)) > elevation_read.SAME:
+        return FACED
+    if elevation_read.water_level(layout, rid):
+        return MERGED
+    step = abs((ground_choice.at_cell(layout, beside) - ground_choice.ground_under(layout, rid)) * 0.5)
+    return FACED if step > map_elevation.CLIFF else MERGED
+
+
+def land_sides(view, layout, rid):
+    merged, faced = 0, 0
+    open_bits = land_cells_round(layout, rid)
+    for side in range(4):
+        kind = land_side(view, layout, rid, side)
+        if kind == MERGED:
+            merged |= side_bit(side) & open_bits
+        elif kind == FACED:
+            faced |= side_bit(side)
+    return merged, faced
+
+
 def grid_floor(layout, rid):
     return map_layout.frame_of(layout, rid) == map_layout.WORLD and not ground_choice.is_fixed(layout, rid) and not map_layout.realised(layout, rid) \
         and map_layout.storey_of(layout, rid) == 0 and map_layout.dims_of(layout, rid) == map_layout.ONE \
@@ -146,15 +206,26 @@ def grid_floor(layout, rid):
 
 
 def may_ease(view, layout, rid):
-    if view.field(rid, "terrain", "FIELD") not in EASE_TERRAINS or not map_layout.has_land(layout):
+    if view.field(rid, "terrain", "FIELD") not in EASE_TERRAINS or not map_layout.has_land(layout) \
+            or map_layout.frame_of(layout, rid) != map_layout.WORLD or map_layout.realised(layout, rid) or elevation_read.on_grid(layout, rid):
         return False
-    raise map_layout.Unported("TerrainFacts.may_ease reads the land: the land steps' (6w, 8s)")
+    cell = map_layout.cell_of(layout, rid)
+    return elevation_read.rects_equal_approx(map_layout.rect_of(layout, rid), rect_index.cell_rect(cell)) \
+        and not land_read.under_bridge(layout, rid) and not map_layout.is_bridge(layout, rid) \
+        and abs(ground_choice.raise_of(layout, rid)) <= elevation_read.SAME and len(map_layout.rooms_at(layout, map_layout.WORLD, cell)) == 1
+
+
+def eases_whole(view, layout, rid):
+    if not may_ease(view, layout, rid):
+        return False
+    return all(land_side(view, layout, rid, side) != FACED for side in range(4))
 
 
 def eases(view, layout, rid):
     if not may_ease(view, layout, rid):
         return False
-    raise map_layout.Unported("TerrainFacts.eases reads the land: the land steps' (6w, 8s)")
+    merged, faced = land_sides(view, layout, rid)
+    return faced == 0 or merged != 0
 
 
 def land_edge(view, layout, rid):
@@ -166,7 +237,66 @@ def land_edge(view, layout, rid):
 def eased_edge(view, layout, rid):
     if not eases(view, layout, rid):
         return []
-    raise map_layout.Unported("TerrainFacts.eased_edge reads the land: the land steps' (6w, 8s)")
+    bits = land_cells_round(layout, rid)
+    mask = 0
+    merged, faced = land_sides(view, layout, rid)
+    alone = faced != 0
+    if alone:
+        bits &= merged
+        mask = faced
+    if bits == 0:
+        return []
+    cell = map_layout.cell_of(layout, rid)
+    for dy in (-1, 0, 1):
+        for dx in (-1, 0, 1):
+            if dx == 0 and dy == 0:
+                continue
+            k = (dy + 1) * 3 + (dx + 1)
+            there = Vector3i(cell[0] + dx, cell[1] + dy, cell[2])
+            if dx == 0 or dy == 0:
+                ledged = ledge_between(layout, cell, there)
+            else:
+                ledged = ledge_between(layout, there, Vector3i(cell[0] + dx, cell[1], cell[2])) \
+                    or ledge_between(layout, there, Vector3i(cell[0], cell[1] + dy, cell[2]))
+            if ledged:
+                mask |= 1 << k
+                continue
+            for other in map_layout.rooms_at(layout, map_layout.WORLD, there):
+                if alone or not eases_whole(view, layout, str(other)):
+                    mask |= 1 << k
+                    break
+    floor = ground_choice.room_floor(layout, rid)
+    result = [v32.r(cell[0] * SIZE), v32.r(-cell[1] * SIZE)]
+    far = 0.0
+    points = [v32.v2(cell[0] + (-8.0 + rm.EDGE_STEP * i) / SIZE, cell[1] - (-8.0 + rm.EDGE_STEP * j) / SIZE)
+              for j in range(rm.EDGE_LATTICE) for i in range(rm.EDGE_LATTICE)]
+    for height in lands_between(layout, points):
+        target = height - surface_rank.LAND_UNDER + surface_rank.EASE_OVER_LAND - floor
+        far = max(far, abs(target))
+        result.append(v32.r(target))
+    if far < EASE_LEAST:
+        return []
+    result.append(float(bits))
+    result.append(float(mask))
+    return result
+
+
+def lands_between(layout, points):
+    return [v32.r(ground_choice.at(layout, point[0] * SIZE, -point[1] * SIZE)) for point in points]
+
+
+def ledge_between(layout, a, b):
+    step = (b[0] - a[0], b[1] - a[1], b[2] - a[2])
+    toward = next((side for side, offset in enumerate(map_layout.OFFSETS) if tuple(offset) == step), -1)
+    if toward < 0:
+        return False
+    for rid in map_layout.rooms_at(layout, map_layout.WORLD, a):
+        if land_read.climb_side(layout, str(rid)) == toward:
+            return True
+    for rid in map_layout.rooms_at(layout, map_layout.WORLD, b):
+        if land_read.climb_side(layout, str(rid)) == (toward + 2) % 4:
+            return True
+    return False
 
 
 def floor_grid(layout, rid):

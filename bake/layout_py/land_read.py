@@ -1,5 +1,6 @@
 """LandRead (src/shared/map/land_read.gd) over the layout state: the land the layout stands on (the sampler, the ground's land and
-its cell facts and side banks), the bridges, the border ways and the ledges the elevation wrote."""
+its cell facts and side banks), the bridges, the border ways and the ledges the elevation wrote, and the climbs a ledge room's border
+ways give (with RoomFacts.climb_side, bake/rooms/room_facts.gd)."""
 from __future__ import annotations
 
 from bake.layout_py import ground_choice, map_layout
@@ -112,4 +113,25 @@ def border_way(layout, rid, direction):
 
 def has_ledge(layout, rid):
     return rid in layout.land.ledge_rooms
+
+
+def climbs_of(layout, rid):
+    found = []
+    if not has_ledge(layout, rid):
+        return found
+    for direction in ("up", "down"):
+        way = border_way(layout, rid, direction)
+        if bool(way.get("ledge", False)):
+            found.append({"side": int(way["side"]), "to": str(way["to"]), "rise": float(way["rise"]),
+                          "run": float(way.get("run", 0.0)), "along": float(way.get("along", 0.0)), "flank": int(way.get("flank", -1)),
+                          "kind": str(way.get("kind", "path")), "by": str(way.get("by", "")), "why": str(way.get("why", "")),
+                          "lay": str(way.get("lay", "flank")), "lanes": int(way.get("lanes", 1))})
+    return found
+
+
+def climb_side(layout, rid):
+    if not has_ledge(layout, rid):
+        return -1
+    found = climbs_of(layout, rid)
+    return int(found[0].get("side", -1)) if found else -1
 
