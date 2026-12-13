@@ -31,6 +31,7 @@ def load(map_path, project, people, props=None, props_path="", bake_folder="", l
     catalogue = map_catalogue.Catalogue(project)
     catalogue.load_map(map_path)
     made = catalogue.godot(people, land.edge_table if land is not None else None)
+    made.props["bake_folder"] = bake_folder or (land.folder if land is not None else "")
     layout = made.props["layout"]
     overlay = overlay_load.load_files(catalogue, project, props, props_path, layout_found.read_found_land(catalogue, bake_folder), layers)
     if found is not None:
