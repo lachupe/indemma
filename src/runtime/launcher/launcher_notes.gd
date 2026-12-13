@@ -1,9 +1,9 @@
 class_name LauncherNotes
 extends RefCounted
 
-const TITLE_SIZE: int = 22
-const HEADING_SIZE: int = 18
-const BULLET: String = "  •  "
+const TITLE_SIZE: int = 20
+const HEADING_SIZE: int = 16
+const BULLET: String = "  [color=#b08d56]•[/color]  "
 
 
 static func to_bbcode(text: String) -> String:
@@ -28,11 +28,11 @@ static func _starts_block(line: String) -> bool:
 
 static func _line(line: String) -> String:
 	if line.begins_with("# "):
-		return "[font_size=%d][b]%s[/b][/font_size]" % [TITLE_SIZE, _inline(line.substr(2))]
+		return "[color=#f2e8cf][font_size=%d][b]%s[/b][/font_size][/color]" % [TITLE_SIZE, _inline(line.substr(2))]
 	if line.begins_with("## "):
-		return "\n[font_size=%d][b]%s[/b][/font_size]" % [HEADING_SIZE, _inline(line.substr(3))]
+		return "\n[color=#e3c891][font_size=%d][b]%s[/b][/font_size][/color]" % [HEADING_SIZE, _inline(line.substr(3))]
 	if line.begins_with("### "):
-		return "[b]%s[/b]" % _inline(line.substr(4))
+		return "[color=#e3c891][b]%s[/b][/color]" % _inline(line.substr(4))
 	if line.begins_with("- ") or line.begins_with("* "):
 		return BULLET + _inline(line.substr(2))
 	return _inline(line)

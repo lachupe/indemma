@@ -837,11 +837,8 @@ func register_menu(registry: MenuRegistry) -> void:
 		var role: String = entry[0]
 		registry.add(StringName("character." + str(entry[1]).to_lower()), "Character", str(entry[1]), func() -> void:
 			var keeper: Dictionary = keeper_of(role)
-			if not keeper.is_empty():
-				open_keeper(role, keeper)
-			else:
-				open_place(role),
-			order).when(func() -> bool: return driving() and (not keeper_of(role).is_empty() or role in place_roles()))
+			open_keeper(role, keeper if not keeper.is_empty() else {"name": ""}),
+			order).when(func() -> bool: return driving())
 		order += 10
 
 ## The first keeper of the player's room offered for a role, or {}.

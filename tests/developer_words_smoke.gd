@@ -86,11 +86,13 @@ func run() -> void:
 
 	window.set_developer(true)
 	await process_frame
+	check(window.tab_row.visible and window.offers_json(), "Developer on: shows Overview/Inspector tabs and Copy offers JSON")
+	check(first_words(window).contains("A trail winds through the dust."), "Developer on, Overview opens on the description too")
+	window.select_tab(RoomDetailsWindow.TAB_INSPECTOR)
+	await process_frame
 	var on: String = shown_words(window).to_lower()
 	for word: String in ["Stable key", "MMapper cell", "Room.Chars", "(97017)", "exit flags", "for developers", "Placement"]:
-		check(on.contains(word.to_lower()), "Developer on: room details shows '%s'" % word)
-	check(window.offers_json(), "Developer on: the Copy menu offers JSON")
-	check(first_words(window).contains("A trail winds through the dust."), "Developer on, it opens on the description too")
+		check(on.contains(word.to_lower()), "Developer on (Inspector tab): room details shows '%s'" % word)
 	window.free()
 
 	# The link status in the player's words.

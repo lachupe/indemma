@@ -108,8 +108,8 @@ func run() -> void:
 	check(windows.shop.status.text.contains("There is nobody here to trade with"), "MUME's refusal stands in the window: %s" % windows.shop.status.text)
 	windows.close_all()
 	var registry: MenuRegistry = app.hud.menu.registry
-	check(registry.find(&"character.shop").is_enabled() and not registry.find(&"character.guild").is_enabled(),
-		"Character › Shop is there for the stable too, Guild is not")
+	check(registry.find(&"character.shop").is_enabled() and registry.find(&"character.guild").is_enabled() and registry.find(&"character.inn").is_enabled(),
+		"Character › Shop, Guild and Inn stay clickable while driving for wandering shops and hidden guilds")
 	before = link.packages.size()
 	registry.run(&"character.shop")
 	check(windows.shop.visible and asked(before) == PackedStringArray(["shop.list"]), "and opens the same shop")

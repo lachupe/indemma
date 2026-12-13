@@ -111,7 +111,7 @@ func _ready() -> void:
 	if ctx != null and ctx.ui.hud != null:
 		ctx.ui.hud.add_child(dialog)
 		ctx.ui.hud.add_child(picture_dialog)
-		ctx.ui.hud.menu.registry.add(&"game.data_program", "Game", DataProgramDialog.MENU_WORDS, open_program, 30)
+		ctx.ui.hud.menu.registry.add(&"game.data_program", SettingsWindow.PATH + "/" + SettingsWindow.DATA, DataProgramDialog.MENU_WORDS, open_program, 22)
 		register_picture_settings(ctx.ui.hud.menu.registry)
 	else:
 		add_child(dialog)
