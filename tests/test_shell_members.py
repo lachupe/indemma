@@ -73,11 +73,12 @@ class Readers(unittest.TestCase):
 
     def test_a_world_bake_off_the_release_puts_the_record_in_its_scratch_store(self):
         import world_bake
-        args = types.SimpleNamespace(tile_pieces=None, edge_land=None, edges="edges.json.gz", map="map")
+        table = {"edges": [], "frames": {}}
+        ctx = types.SimpleNamespace(args=types.SimpleNamespace(tile_pieces=None, edge_land=None, map="map"), _edges_table=table)
         with mock.patch.object(shell_members, "members", return_value=(ROOMS, FRAMES)) as made:
-            path, scratch = world_bake.ways_store(args)
+            path, scratch = world_bake.ways_store(ctx)
         try:
-            made.assert_called_once_with("edges.json.gz", "map")
+            made.assert_called_once_with(table, "map")
             self.assertEqual(shell_members.read(path), shell_members.record(ROOMS, FRAMES))
         finally:
             import shutil
@@ -85,9 +86,9 @@ class Readers(unittest.TestCase):
 
     def test_a_release_world_bake_reads_the_steps_record_and_puts_none(self):
         import world_bake
-        args = types.SimpleNamespace(tile_pieces="world", edge_land="edges_land.json.gz", edges=None, map="map")
+        ctx = types.SimpleNamespace(args=types.SimpleNamespace(tile_pieces="world", edge_land="edges_land.json.gz", map="map"))
         with mock.patch.object(shell_members, "members") as made:
-            world_bake.ways_store(args)
+            world_bake.ways_store(ctx)
         made.assert_not_called()
 
     def test_no_step_hands_another_a_shell_file(self):

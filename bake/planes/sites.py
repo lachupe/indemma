@@ -302,15 +302,9 @@ def load_edges(path):
         return json.load(handle)
 
 
-def write(map_path, edges_path, out, say=print):
-    """OUT/sites.json from the edge table at `edges_path` (the bake's --edges); an empty table where there is none."""
-    if isinstance(edges_path, dict):
-        document = build(map_path, edges_path)
-    elif edges_path and os.path.exists(edges_path):
-        document = build(map_path, load_edges(edges_path))
-    else:
-        say("  warning: no %s: sites.json holds no site" % edges_path)
-        document = {"schema": 1, "tool": "bake/planes/sites.py", "census": census({}, {}), "hand_problems": [], "sites": {}, "undecided": {}}
+def write(map_path, edges_table, out, say=print):
+    """OUT/sites.json from the edge table `edges_table` (dict)."""
+    document = build(map_path, edges_table)
     with open(os.path.join(out, FILE), "w", encoding="utf-8") as handle:
         json.dump(document, handle, ensure_ascii=False, separators=(",", ":"), sort_keys=False)
         handle.write("\n")

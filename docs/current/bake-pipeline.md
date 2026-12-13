@@ -385,10 +385,10 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | props | which props every room gets: the readings, the registry, the word rules (a Python port of `RoomProps.derive()`), the flag sets and the hand layers | Python, whole map | store: room.rr, reading, entry, people | 3 piece kinds (`props_room`, `props_room_why`, `props_report`), no file | 22 s whole, 3 s unchanged |
 | 3l | rooms layout: the layout the room facts read; front stairs | Godot | 2p; store 1 | front_stairs.json/var, 5 kinds (`layout_elevation` added, FEAT.598) | 93.5 s |
 | 1t | terrain facts of this map and its area masks | Python | store 1m `area_mask`, 3l `layout_elevation` | store `terrain_fact`, `terrain_fact_area` | measured by the next cold bake (was 95.5 s as Godot) |
-| 3 | edges: every side of every room one edge with its kind | Python | store 7 | edges.json.gz/var, 14 kinds | 812.8 s |
+| 3 | edges: every side of every room one edge with its kind | Python | store 7 | store 14 kinds (no file) | 812.8 s |
 | 3r | rooms: every room's facts | Python, parallel | store 3 | rooms.json.gz/var, 3 kinds | 53.0 s |
 | 4 | bake facts: settle input and census (story off) | Godot | 2p | bake_input, census_storyoff, settle_input | 64.0 s |
-| 5 | land bake, stage 1 (no ledges) | Python, parallel tiles | 1m 1r 1t 2 2p 3 3l 4; store 1 | 52 land files (4.5 GB), 57 kinds | 745.4 s |
+| 5 | land bake, stage 1 (no ledges) | Python, parallel tiles | 2p 3l; store 1m 1r 1t 2 3 4 3l | 52 land files (4.5 GB), 57 kinds | 745.4 s |
 | 6e | edges on the land: the edge table answered by stage 1's land | Godot | 2p 3l 3r 5; store 11 | edges_land.json.gz, 3 kinds | 92.8 s |
 | 6c | the cave shell's rooms and frames | Python | 6e | 2 kinds | 7.7 s |
 | 6w | the land's layout, then every way end and ledge course on it | Godot | 2p 3l 3r 5 6e; store 10 | 9 kinds | 227.6 s |

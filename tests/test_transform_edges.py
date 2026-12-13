@@ -296,10 +296,9 @@ class OneWriter(unittest.TestCase):
         with tempfile.TemporaryDirectory(prefix="edges_store_only_") as tmp:
             given = inputs(os.path.join(tmp, "in"))
             store_path = os.path.join(tmp, "pieces.sqlite")
-            out_dir = os.path.join(tmp, "out")
-            os.makedirs(out_dir)
+            before = set(os.listdir(tmp))
             run(store_path, given, None)
-            self.assertEqual(os.listdir(out_dir), [])
+            self.assertEqual(set(os.listdir(tmp)) - before, {"pieces.sqlite"})
             loaded = edge_pieces.load_table(given[0], store_file=store_path)
             self.assertEqual(edge_pieces.text(loaded), outside(given))
             self.assertEqual(edge_pieces.load_houses(store_file=store_path), loaded["houses"])
@@ -314,6 +313,32 @@ class OneWriter(unittest.TestCase):
                 edge_pieces.load_table(given[0], store_file=store_path)
             with self.assertRaises(LookupError):
                 edge_pieces.load_houses(store_file=store_path)
+
+    def test_world_bake_reads_edges_from_store_and_refuses_when_missing(self):
+        from types import SimpleNamespace
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import world_bake
+        with tempfile.TemporaryDirectory(prefix="wb_edges_") as tmp:
+            given = inputs(os.path.join(tmp, "in"))
+            store_path = os.path.join(tmp, "pieces.sqlite")
+            Store(store_path).close()
+            args = SimpleNamespace(map=given[0], edge_land=None, tile_pieces=None)
+            ctx = SimpleNamespace(args=args)
+            with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": store_path}):
+                with self.assertRaises(LookupError):
+                    world_bake.edges_table_of(ctx)
+                with self.assertRaises(LookupError):
+                    world_bake.edges_houses_of(ctx)
+            run(store_path, given, None)
+            ctx2 = SimpleNamespace(args=args)
+            with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": store_path}):
+                table = world_bake.edges_table_of(ctx2)
+                self.assertEqual(edge_pieces.text(table), outside(given))
+                self.assertIs(world_bake.edges_table_of(ctx2), table)
+                self.assertEqual(world_bake.edges_houses_of(ctx2)["houses"], table["houses"])
+                ctx3 = SimpleNamespace(args=args)
+                self.assertEqual(world_bake.edges_houses_of(ctx3), {"houses": table["houses"]})
+                self.assertIsNotNone(world_bake.edges_digest_of(args))
 
 
 if __name__ == "__main__":

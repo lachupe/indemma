@@ -292,7 +292,7 @@ RELEASE_STEPS = {
 }
 
 
-def command(tier, map, out, *, arda=None, edges=None,
+def command(tier, map, out, *, arda=None,
             label=None, snapshot_run=None, workers=None, dump=None, from_stage=None,
             people=None, front_stairs=None, edge_land=None, keep=None):
     """The argv of one world_bake.py run of `tier` (module doc) into `out`. Paths are written as given; the flags a tier
@@ -305,8 +305,6 @@ def command(tier, map, out, *, arda=None, edges=None,
         raise ValueError("tier %s: no %s (the steps' files the bake reads; no default)" % (tier, ", ".join(missing)))
     release = tier.startswith("release")
     argv = [PYTHON, WORLD_BAKE, "--map", map, "--front-stairs", front_stairs, "--people", people]
-    if edges:
-        argv += ["--edges", edges]
     if tier.startswith("baseline"):
         argv += ["--arda", arda, "--surface-workers", str(workers)]
         argv += (["--surface", "quick", "--story-passes", "1", "--planes-faces", "off", "--surface-dump", dump] if tier == "baseline-fast"
@@ -373,7 +371,7 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="what", required=True)
     one = sub.add_parser("command")
     one.add_argument("tier", choices=TIERS)
-    for name in ("map", "out", "arda", "edges", "label", "snapshot-run", "workers", "dump",
+    for name in ("map", "out", "arda", "label", "snapshot-run", "workers", "dump",
                  "from-stage", "people", "front-stairs", "edge-land", "keep"):
         one.add_argument("--" + name)
     two = sub.add_parser("inputs")
@@ -384,7 +382,7 @@ def main(argv=None):
         stamped.add_argument("--" + name)
     a = parser.parse_args(argv)
     if a.what == "command":
-        lines = command(a.tier, a.map, a.out, arda=a.arda, edges=a.edges,
+        lines = command(a.tier, a.map, a.out, arda=a.arda,
                         label=a.label, snapshot_run=a.snapshot_run, workers=a.workers, dump=a.dump,
                         from_stage=a.from_stage, front_stairs=a.front_stairs,
                         people=a.people, edge_land=a.edge_land, keep=a.keep)
