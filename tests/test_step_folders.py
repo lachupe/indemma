@@ -220,9 +220,9 @@ class Declared(unittest.TestCase):
                         self.assertEqual(rc, 0, log_handle.read())
                     self.assertTrue(os.path.isfile(os.path.join(work, tag, step_folders.DONE)), tag)
                 self.assertIn("front_stairs.var", os.listdir(os.path.join(work, "6w", "in")))
-                self.assertIn("rooms.var", os.listdir(os.path.join(work, "6w", "in")))
+                self.assertIn("people.json", os.listdir(os.path.join(work, "6w", "in")))
                 self.assertIn("cave_shell.bin", os.listdir(os.path.join(work, "8s", "in")))
-                self.assertIn("rooms.var", os.listdir(os.path.join(work, "8s", "in")))
+                self.assertIn("front_stairs.var", os.listdir(os.path.join(work, "8s", "in")))
                 self.assertEqual(os.listdir(os.path.join(work, "8w", "in")), [])
                 removed = step_folders.forget(work, "6w")
                 self.assertEqual(removed, ["6w"] + steps[steps.index("7"):steps.index("8s")] + ["8s", "8w"])
@@ -940,10 +940,10 @@ class RoomTilesSteps(unittest.TestCase):
                 self.assertEqual(step_folders.links("a"), {"f.json": step_folders.DATA})
 
 
-class GodotReadsTheFilesItNeeds(unittest.TestCase):
-    TWINS = {"people.json": "2p", "people.var": "2p", "rooms.json.gz": "3r", "rooms.var": "3r", "front_stairs.json": "3l", "front_stairs.var": "3l"}
+class TheLandLayoutReadsTheFilesItNeeds(unittest.TestCase):
+    TWINS = {"people.json": "2p", "front_stairs.json": "3l", "front_stairs.var": "3l"}
 
-    def test_6e_6w_8s_and_8_link_the_people_rooms_and_stairs_with_their_twins(self):
+    def test_6e_6w_8s_and_8_link_the_people_and_the_front_stairs_with_their_twin(self):
         for tag in ("6e", "6w", "8s", "8"):
             linked = step_folders.links(tag)
             for name, producer in self.TWINS.items():
