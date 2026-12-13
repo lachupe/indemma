@@ -5,14 +5,12 @@ extends SceneTree
 # test loads; this is only its door. Run it under tools/godot_slot.sh.
 #
 #   ./run.sh --headless --no-header --script tools/found.gd -- --map=$(tools/store_paths.py map) run
-#   ./run.sh --headless --no-header --script tools/found.gd -- review [--type=added] [--rule=S-8] [--flag=maze] [--json]
-#   ./run.sh --headless --no-header --script tools/found.gd -- accept 3 7 12 | --all | --unflagged
-#   ./run.sh --headless --no-header --script tools/found.gd -- reject 14 --why="keeps the hand's 7 rooms"
+#   python3 -m bake.layout_py.found_review review | accept | reject    (the review of a run, in Python)
 #   ./run.sh --headless --no-header --script tools/found.gd -- --map=$(tools/store_paths.py map) status
 #   ./run.sh --headless --no-header --script tools/found.gd -- --map=$(tools/store_paths.py map) bake-input [--out=FILE]
 #
 # `run` writes .found/found.next.json and .found/found.diff.json (gitignored) and says when it starts and ends; only
-# accept and reject write data/overlays/found.json (and a rejected new space data/overlays/layout_hand.json). The load does
+# accept and reject (bake.layout_py.found_review) write data/overlays/found.json (and a rejected new space data/overlays/layout_hand.json). The load does
 # not read found.json before R.4's landing 4.
 #
 # The placement answers (each space's fit; a way's spots are the way records', never stored) are step 8's (bake/layout_py/found_tool.py), not
