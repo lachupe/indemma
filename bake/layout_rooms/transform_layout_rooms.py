@@ -56,10 +56,10 @@ def lay_out(map_path, people_path, props, props_layer, project=PROJECT, land=Non
     vertical seat over the way rules on the live state."""
     from bake.edges import land_ask
     from bake.layout import land_layout
-    from bake.layout_py import layout_land, layout_load, layout_spaces, path_rules, relief_scale, space_elevation, water_flow
+    from bake.layout_py import layout_land, layout_load, layout_spaces, path_rules, relief_scale, rule_views, space_elevation, water_flow
     from bake.layout_py import map_layout as ml
     from bake.layout_py.godot_values import read_json
-    from bake.layout_rooms import layout_emit, seat_vertical
+    from bake.layout_rooms import front_stairs, layout_emit, seat_vertical
     from bake.room_rules.room_facts.catalogue import Catalogue
     from bake.room_rules.room_facts.overlay import Overlay
     from bake.room_rules.room_facts.people import People
@@ -82,7 +82,7 @@ def lay_out(map_path, people_path, props, props_layer, project=PROJECT, land=Non
     world.prepare()
     positions = {rid: tuple(rooms.rooms[rid]["coord"]) for rid in rooms.keys}
     ground = land_layout.Land(land.folder) if land is not None else land_layout.SampledLand(no_land())
-    laid = land_layout.LandLayout.of_state(layout, ground, positions)
+    laid = front_stairs.laid_of(rule_views.Reads(catalogue, overlay, layout), layout, ground, positions)
     seat_vertical.commit_seat(layout, overlay, placed_ways.Ways(world, land_ask.Live(layout), laid, [], ground_placed.Ground(), {}))
     return Laid(state, readers, emit, world, rooms, ground, positions)
 
