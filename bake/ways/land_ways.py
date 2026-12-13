@@ -11,7 +11,6 @@ from bake.ways import ledge_courses, way_pieces
 
 STEP = "6w"
 PROSE = ("by", "disagree")
-LAYOUT = "layout_room"
 
 
 class Refused(ValueError):
@@ -24,26 +23,20 @@ def put(store, state, stage=baked_layout.LAND):
         return dict(tx.puts, pieces=count)
 
 
-def world_of(tx, catalogue, overlay):
-    from bake.room_rules.room_facts.layout import Layout
-    from bake.room_rules.room_facts.people import People
+def world_of(made):
+    from bake.layout_rooms import layout_emit
     from bake.room_rules.room_facts.world import World
-    ids = catalogue.ids
-    views = tx.all(LAYOUT)
-    meta = views.pop("meta", {}) or {}
-    layout = Layout({ids[k]: v for k, v in views.items() if k in ids}, bool(meta.get("paths_drawn", True)), bool(meta.get("has_elevation", False)))
-    people = People({ids[k]: [str(v.get("people", "")), str(v.get("by", ""))] for k, v in tx.all("people").items() if k in ids})
-    world = World(catalogue, overlay, people, layout)
+    world = World(made.rooms, made.world.overlay, made.world.people, layout_emit.LiveLayout(made.emit))
     world.prepare()
     return world
 
 
 def ways_of(tx, made, land, stage=baked_layout.LAND):
-    """The way rules of a land step over the context its layout `made` (transform_layout_rooms.Laid) holds: its catalogue, overlay and
-    land, a World of its own."""
+    """The way rules of a land step over the context its layout `made` (transform_layout_rooms.Laid) holds: its catalogue, overlay,
+    people and land, and a World of its own over the layout it laid out (the stage's own views, the geometry LandLayout reads)."""
     stairs = os.path.join(land, "front_stairs.json")
     front = paths.read_json(stairs).get("rooms") or {}
-    return ways_on(tx, world_of(tx, made.rooms, made.world.overlay), made.land, front, stage)
+    return ways_on(tx, world_of(made), made.land, front, stage)
 
 
 def ways_on(tx, world, land, front, stage=baked_layout.LAND):
