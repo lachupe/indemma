@@ -76,7 +76,7 @@ func run() -> void:
 		overlay.hover(cap_of(overlay, empty_id))
 		check(overlay.bar_label.text.ends_with("not bound"), "a free key says so: %s" % overlay.bar_label.text)
 		overlay.hover(null)
-	var mouse: KeymapOverlay.Cap = cap_of(overlay, "Right")
+	var mouse: KeymapOverlay.Cap = cap_of(overlay, "Mouse Right")
 	check(mouse != null and mouse.bound, "the right button is on the mouse, from what the client does with it")
 	var pad: KeymapOverlay.Cap = cap_of(overlay, "Keypad 8")
 	check(pad != null and pad.bound, "Keypad 8 is a key of the pad and is bound")

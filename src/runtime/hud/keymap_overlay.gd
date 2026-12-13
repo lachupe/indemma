@@ -22,39 +22,39 @@ const MOVE_WORDS: Array[String] = ["#walk", "#ghost", "#turn", "#view", "#aim", 
 const SHORT_BY_SECOND: Array[String] = ["#window", "#walk", "#ghost", "#view", "#turn", "#peek", "#mode", "#dev", "#change",
 	"#target", "#select", "#examine"]
 const SHORT_LENGTH: int = 5
-const LABELS: Dictionary = {
-	KEY_QUOTELEFT: "`", KEY_MINUS: "-", KEY_EQUAL: "=", KEY_BRACKETLEFT: "[", KEY_BRACKETRIGHT: "]", KEY_SEMICOLON: ";",
-	KEY_APOSTROPHE: "'", KEY_COMMA: ",", KEY_PERIOD: ".", KEY_SLASH: "/",
+const LABELS: Dictionary[String, String] = {
+	"QuoteLeft": "`", "Minus": "-", "Equal": "=", "BracketLeft": "[", "BracketRight": "]", "Semicolon": ";",
+	"Apostrophe": "'", "Comma": ",", "Period": ".", "Slash": "/", "Escape": "Esc",
 }
-const MOUSE_IDS: Array[String] = ["Left", "Middle", "Right", "Wheel Up", "Wheel Down", "Mouse 4", "Mouse 5"]
+const MOUSE_IDS: Array[String] = ["Mouse Left", "Mouse Middle", "Mouse Right", "Mouse Wheel Up", "Mouse Wheel Down", "Mouse 4", "Mouse 5"]
 const IDLE: String = "Hover a key, or click a line below to find its key."
 const BAR_ENTRIES: int = 2
 
 const MAIN: Array = [
-	[[KEY_ESCAPE, 1.0, "Esc"], 1.0, KEY_F1, KEY_F2, KEY_F3, KEY_F4, 0.5, KEY_F5, KEY_F6, KEY_F7, KEY_F8, 0.5, KEY_F9, KEY_F10, KEY_F11, KEY_F12],
-	[KEY_QUOTELEFT, KEY_1, KEY_2, KEY_3, KEY_4, KEY_5, KEY_6, KEY_7, KEY_8, KEY_9, KEY_0, KEY_MINUS, KEY_EQUAL, [KEY_BACKSPACE, 2.0, "Bksp"]],
-	[[KEY_TAB, 1.5, "Tab"], KEY_Q, KEY_W, KEY_E, KEY_R, KEY_T, KEY_Y, KEY_U, KEY_I, KEY_O, KEY_P, KEY_BRACKETLEFT, KEY_BRACKETRIGHT, [KEY_BACKSLASH, 1.5, "\\"]],
-	[[KEY_CAPSLOCK, 1.75, "Caps"], KEY_A, KEY_S, KEY_D, KEY_F, KEY_G, KEY_H, KEY_J, KEY_K, KEY_L, KEY_SEMICOLON, KEY_APOSTROPHE, [KEY_ENTER, 2.25, "Enter"]],
-	[[KEY_SHIFT, 2.25, "Shift"], KEY_Z, KEY_X, KEY_C, KEY_V, KEY_B, KEY_N, KEY_M, KEY_COMMA, KEY_PERIOD, KEY_SLASH, [KEY_SHIFT, 2.75, "Shift"]],
-	[[KEY_CTRL, 1.5, "Ctrl"], [KEY_META, 1.25, "Meta"], [KEY_ALT, 1.25, "Alt"], [KEY_SPACE, 7.0, "Space"], [KEY_ALT, 1.25, "Alt"], [KEY_META, 1.25, "Meta"], [KEY_CTRL, 1.5, "Ctrl"]],
+	[["Escape", 1.0, "Esc"], 1.0, "F1", "F2", "F3", "F4", 0.5, "F5", "F6", "F7", "F8", 0.5, "F9", "F10", "F11", "F12"],
+	["QuoteLeft", "1", "2", "3", "4", "5", "6", "7", "8", "9", "0", "Minus", "Equal", ["BackSpace", 2.0, "Bksp"]],
+	[["Tab", 1.5, "Tab"], "Q", "W", "E", "R", "T", "Y", "U", "I", "O", "P", "BracketLeft", "BracketRight", ["BackSlash", 1.5, "\\"]],
+	[["CapsLock", 1.75, "Caps"], "A", "S", "D", "F", "G", "H", "J", "K", "L", "Semicolon", "Apostrophe", ["Enter", 2.25, "Enter"]],
+	[["Shift", 2.25, "Shift"], "Z", "X", "C", "V", "B", "N", "M", "Comma", "Period", "Slash", ["Shift", 2.75, "Shift"]],
+	[["Ctrl", 1.5, "Ctrl"], ["Meta", 1.25, "Meta"], ["Alt", 1.25, "Alt"], ["Space", 7.0, "Space"], ["Alt", 1.25, "Alt"], ["Meta", 1.25, "Meta"], ["Ctrl", 1.5, "Ctrl"]],
 ]
 const MAIN_Y: Array[float] = [0.0, 1.5, 2.5, 3.5, 4.5, 5.5]
 const NAV: Array = [
-	[1.5, [[KEY_INSERT, 1.0, "Ins"], [KEY_HOME, 1.0, "Home"], [KEY_PAGEUP, 1.0, "PgUp"]]],
-	[2.5, [[KEY_DELETE, 1.0, "Del"], [KEY_END, 1.0, "End"], [KEY_PAGEDOWN, 1.0, "PgDn"]]],
-	[4.5, [1.0, [KEY_UP, 1.0, "Up"]]],
-	[5.5, [[KEY_LEFT, 1.0, "Lt"], [KEY_DOWN, 1.0, "Dn"], [KEY_RIGHT, 1.0, "Rt"]]],
+	[1.5, [["Insert", 1.0, "Ins"], ["Home", 1.0, "Home"], ["PageUp", 1.0, "PgUp"]]],
+	[2.5, [["Delete", 1.0, "Del"], ["End", 1.0, "End"], ["PageDown", 1.0, "PgDn"]]],
+	[4.5, [1.0, ["Up", 1.0, "Up"]]],
+	[5.5, [["Left", 1.0, "Lt"], ["Down", 1.0, "Dn"], ["Right", 1.0, "Rt"]]],
 ]
 const PAD: Array = [
-	[1.5, [[KEY_NUMLOCK, 1.0, "Num"], [KEY_KP_DIVIDE, 1.0, "/"], [KEY_KP_MULTIPLY, 1.0, "*"], [KEY_KP_SUBTRACT, 1.0, "-"]]],
-	[2.5, [[KEY_KP_7, 1.0, "7"], [KEY_KP_8, 1.0, "8"], [KEY_KP_9, 1.0, "9"], [KEY_KP_ADD, 1.0, "+", 2.0]]],
-	[3.5, [[KEY_KP_4, 1.0, "4"], [KEY_KP_5, 1.0, "5"], [KEY_KP_6, 1.0, "6"]]],
-	[4.5, [[KEY_KP_1, 1.0, "1"], [KEY_KP_2, 1.0, "2"], [KEY_KP_3, 1.0, "3"], [KEY_KP_ENTER, 1.0, "Ent", 2.0]]],
-	[5.5, [[KEY_KP_0, 2.0, "0"], [KEY_KP_PERIOD, 1.0, "."]]],
+	[1.5, [["NumLock", 1.0, "Num"], ["Keypad Divide", 1.0, "/"], ["Keypad Multiply", 1.0, "*"], ["Keypad Subtract", 1.0, "-"]]],
+	[2.5, [["Keypad 7", 1.0, "7"], ["Keypad 8", 1.0, "8"], ["Keypad 9", 1.0, "9"], ["Keypad Add", 1.0, "+", 2.0]]],
+	[3.5, [["Keypad 4", 1.0, "4"], ["Keypad 5", 1.0, "5"], ["Keypad 6", 1.0, "6"]]],
+	[4.5, [["Keypad 1", 1.0, "1"], ["Keypad 2", 1.0, "2"], ["Keypad 3", 1.0, "3"], ["Keypad Enter", 1.0, "Ent", 2.0]]],
+	[5.5, [["Keypad 0", 2.0, "0"], ["Keypad Period", 1.0, "."]]],
 ]
 const MOUSE: Array = [
-	[1.5, [["Left", 1.0, "Lft"], ["Middle", 1.0, "Mid"], ["Right", 1.0, "Rgt"]]],
-	[2.5, [["Wheel Up", 1.5, "Whl Up"], ["Wheel Down", 1.5, "Whl Dn"]]],
+	[1.5, [["Mouse Left", 1.0, "Lft"], ["Mouse Middle", 1.0, "Mid"], ["Mouse Right", 1.0, "Rgt"]]],
+	[2.5, [["Mouse Wheel Up", 1.5, "Whl Up"], ["Mouse Wheel Down", 1.5, "Whl Dn"]]],
 	[3.5, [["Mouse 4", 1.5, "Mse 4"], ["Mouse 5", 1.5, "Mse 5"]]],
 ]
 const NAV_X: float = 15.5
@@ -200,10 +200,10 @@ func place_row(x_units: float, y_units: float, keys: Array) -> void:
 		if item is float:
 			x += float(item)
 			continue
-		var spec: Array = item as Array if item is Array else [item, 1.0, str(LABELS.get(item, InputBindings.key_name(item as Key)))]
+		var spec: Array = item as Array if item is Array else [item, 1.0, str(LABELS.get(item, item))]
 		var width: float = float(spec[1])
 		var tall: float = float(spec[3]) if spec.size() > 3 else 1.0
-		var id: String = str(spec[0]) if spec[0] is String else cap_id(spec[0] as Key, false)
+		var id: String = id_named(str(spec[0]))
 		var cap := Cap.new()
 		cap.id = id
 		cap.name = "Cap " + id
@@ -225,7 +225,17 @@ func relayout() -> void:
 		cap.position = Vector2(cap.grid.position.x * across, cap.grid.position.y * UNIT)
 		cap.size = Vector2(cap.grid.size.x * across - GAP, cap.grid.size.y * UNIT - GAP)
 
-static func cap_id(code: Key, _physical: bool) -> String:
+static func id_named(written: String) -> String:
+	if written in MOUSE_IDS:
+		return written
+	var chord: InputBindings.Chord = InputBindings.parse_chord(written)
+	return written if chord == null else cap_id(chord.keycode)
+
+static func mouse_id(button: MouseButton) -> String:
+	var named: String = str(InputBindings.BUTTON_NAMES[button])
+	return named if named.begins_with("Mouse") else "Mouse " + named
+
+static func cap_id(code: Key) -> String:
 	var named: String = InputBindings.key_name(code)
 	if named.begins_with("Kp "):
 		return "Keypad " + named.trim_prefix("Kp ")
@@ -234,12 +244,12 @@ static func cap_id(code: Key, _physical: bool) -> String:
 static func ids_of(spec: InputBindings.Spec) -> PackedStringArray:
 	var ids := PackedStringArray()
 	if spec.mouse:
-		ids.append(str(InputBindings.BUTTON_NAMES[spec.button]))
+		ids.append(mouse_id(spec.button))
 	elif InputBindings.is_combo(spec):
 		for code: Key in spec.combo:
-			ids.append(cap_id(code, false))
+			ids.append(cap_id(code))
 	else:
-		ids.append(cap_id(spec.chord.keycode, spec.chord.physical))
+		ids.append(cap_id(spec.chord.keycode))
 	return ids
 
 static func first_word(command: String) -> String:
@@ -280,11 +290,12 @@ func collect() -> Array[Dictionary]:
 	for key: String in InputBindings.NATIVE:
 		var context: String = key.get_slice(":", 0)
 		var input: String = key.get_slice(":", 1)
-		if context != InputBindings.PLAY or not input in MOUSE_IDS:
+		var button: String = input.to_lower()
+		if context != InputBindings.PLAY or not InputBindings.BUTTONS.has(button):
 			continue
 		var spec := InputBindings.Spec.new()
 		spec.mouse = true
-		spec.button = InputBindings.BUTTONS[input.to_lower()]
+		spec.button = InputBindings.BUTTONS[button]
 		spec.text = input
 		var made: Dictionary = row_of(context + "|" + input, str(InputBindings.NATIVE[key]), "built in", spec, true)
 		made["input"] = input
