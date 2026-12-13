@@ -168,12 +168,13 @@ def table_pieces(tx):
 
 def export(tx, got, out, say=print):
     pieces = table_pieces(tx)
-    keys = {str(i): k for i, k in got.keys.items()}
-    write(edge_pieces.join(pieces, keys), out)
+    if out:
+        keys = {str(i): k for i, k in got.keys.items()}
+        write(edge_pieces.join(pieces, keys), out)
     if RUN["report"]:
         with open(RUN["report"], "w", encoding="utf-8") as handle:
             handle.write(per_room.report(None, pieces) + "\n")
-    say("edges: %d pieces of the table -> %s and its twin" % (len(pieces), out))
+    say("edges: %d pieces of the table -> %s" % (len(pieces), out + " and its twin" if out else "store"))
     return len(pieces)
 
 

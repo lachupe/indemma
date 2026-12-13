@@ -292,6 +292,29 @@ class OneWriter(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(ROOT, "bake", "steps", "bake_edges.gd")))
         self.assertFalse(hasattr(transform_edges, "producer"))
 
+    def test_store_only_run_writes_no_file_and_loads_exact_table(self):
+        with tempfile.TemporaryDirectory(prefix="edges_store_only_") as tmp:
+            given = inputs(os.path.join(tmp, "in"))
+            store_path = os.path.join(tmp, "pieces.sqlite")
+            out_dir = os.path.join(tmp, "out")
+            os.makedirs(out_dir)
+            run(store_path, given, None)
+            self.assertEqual(os.listdir(out_dir), [])
+            loaded = edge_pieces.load_table(given[0], store_file=store_path)
+            self.assertEqual(edge_pieces.text(loaded), outside(given))
+            self.assertEqual(edge_pieces.load_houses(store_file=store_path), loaded["houses"])
+
+    def test_load_table_and_houses_raise_when_step_3_has_not_run(self):
+        with tempfile.TemporaryDirectory(prefix="edges_empty_store_") as tmp:
+            given = inputs(os.path.join(tmp, "in"))
+            store_path = os.path.join(tmp, "empty.sqlite")
+            store = Store(store_path)
+            store.close()
+            with self.assertRaises(LookupError):
+                edge_pieces.load_table(given[0], store_file=store_path)
+            with self.assertRaises(LookupError):
+                edge_pieces.load_houses(store_file=store_path)
+
 
 if __name__ == "__main__":
     unittest.main()

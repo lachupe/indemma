@@ -164,5 +164,25 @@ def join(pieces, keys):
     return text(table_of(pieces, keys))
 
 
+def load_table(map_path, store_file=None):
+    from bake.inputs import room_reading
+    from bake.shared import keys as room_keys, step_pieces
+    with step_pieces.reader(store_file) as tx:
+        pieces = {(kind, key): value for kind in KINDS for key, value in tx.all(kind).items()}
+    if (TABLE, "meta") not in pieces:
+        raise LookupError("step 3 (edges) has not run")
+    keys = {str(i): k for i, k in room_keys.overlay_keys(room_reading.load(map_path)).items()}
+    return table_of(pieces, keys)
+
+
+def load_houses(store_file=None):
+    from bake.shared import step_pieces
+    with step_pieces.reader(store_file) as tx:
+        houses = tx.get(TABLE, "houses")
+        if houses is None and tx.get(TABLE, "meta") is None:
+            raise LookupError("step 3 (edges) has not run")
+        return houses or []
+
+
 def ungz(data):
     return zlib.decompress(data, 31)

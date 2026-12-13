@@ -791,7 +791,13 @@ def extras(map_path, edges_path, floors, overlays_dir, out_dir):
     the fix (pits verify)."""
     from bake.inputs.spaces import land_floors
     world = load_world(map_path, floors, overlays_dir, None, out_dir)
-    table = read_edges(edges_path)
+    if callable(edges_path):
+        table = edges_path()
+    elif isinstance(edges_path, dict):
+        import copy
+        table = copy.deepcopy(edges_path)
+    else:
+        table = read_edges(edges_path)
     from bake.sockets import gem_fronts
     gem_fronts.apply(table["edges"], gem_fronts.hand_fronts(map_path))
     result = plan(world, table["edges"])
@@ -886,14 +892,22 @@ def main(argv=None):
     return 0
 
 
-def coarse_plan(map_path, edges_path, floors, overlays_dir, out_dir):
+def coarse_plan(map_path, edges_path, floors, overlays_dir, out_dir, edges_digest=None):
     """extras() (world_bake.fine_field_stage), kept: masses.json and the marked edges.json.gz written into `out_dir`, (ridge
     records, report) returned. Stage 2 plans on stage 1's floors: read back."""
-    return call_cache.kept("coarse_bodies", [floors],
-                           [map_path, edges_path] + call_cache.files_under(overlays_dir) + landform_field.land_files(out_dir) + desolation.input_files(map_path),
+    if isinstance(edges_path, str):
+        values = [floors]
+        files = [map_path, edges_path]
+        roots = call_cache.roots(map_path, edges_path, overlays_dir, out_dir)
+    else:
+        values = [floors, edges_digest]
+        files = [map_path]
+        roots = call_cache.roots(map_path, overlays_dir, out_dir)
+    return call_cache.kept("coarse_bodies", values,
+                           files + call_cache.files_under(overlays_dir) + landform_field.land_files(out_dir) + desolation.input_files(map_path),
                            [os.path.join(out_dir, "masses.json"), os.path.join(out_dir, "edges.json.gz")],
                            lambda: extras(map_path, edges_path, floors, overlays_dir, out_dir),
-                           call_cache.roots(map_path, edges_path, overlays_dir, out_dir))
+                           roots)
 
 
 if __name__ == "__main__":

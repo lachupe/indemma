@@ -18,7 +18,8 @@ BY = "cave_shell_members"
 def members(edges_path, map_path=None):
     """({room: frame} of every room the cave shell draws (rooms.frame_rooms() of every frame it bakes), [the frames it bakes (step.wave_frames()),
     in the waves' order]) from this bake's edge table."""
-    table, names = room_data.sources(edges_path, map_path or room_data.default_map())
+    resolved_map = map_path or room_data.default_map()
+    table, names = (edges_path, room_data.read_map(resolved_map)) if isinstance(edges_path, dict) else room_data.sources(edges_path, resolved_map)
     with open(step.PILOT) as handle:
         pilot = json.load(handle)
     forms, chambers = masonry.forms(map_path), masonry.chambers(map_path)

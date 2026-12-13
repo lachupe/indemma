@@ -191,6 +191,8 @@ def edge_houses(path):
     import gzip
     import json
     import os
+    if isinstance(path, dict):
+        return path.get("houses") or []
     if not path or not os.path.exists(path):
         return []
     with gzip.open(path, "rt", encoding="utf-8") as handle:
