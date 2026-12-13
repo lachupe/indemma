@@ -162,6 +162,15 @@ class Record(Fixture):
             held = code_ran.code()
         self.assertEqual(sorted(held), [self.pkg + "/two.py"])
 
+    def test_a_modules_main_guard_is_no_import_time(self):
+        write(self.path("entry"), "from .tables import TABLE\n\n\ndef used():\n    return 1\n\n\ndef main():\n    return TABLE['up']\n\n\n"
+              "if __name__ == \"__main__\":\n    main()\n")
+        entry = __import__(self.pkg + ".entry", fromlist=["used"])
+        with self.step():
+            entry.used()
+            held = code_ran.code()
+        self.assertEqual(sorted(held), [self.pkg + "/entry.py"])
+
     def test_a_lazy_import_that_did_not_run_counts_not_its_package(self):
         write(self.path("lazy_pkg"), "def run(flag):\n    if flag:\n        from . import never\n        return never.VALUE\n    return 0\n")
         lazy = __import__(self.pkg + ".lazy_pkg", fromlist=["run"])

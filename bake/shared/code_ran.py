@@ -644,8 +644,19 @@ def _references(tree):
         for child in ast.iter_child_nodes(node):
             visit(child, scope)
 
-    visit(tree, None)
+    for node in tree.body:
+        if not _main_guard(node):
+            visit(node, None)
     return out
+
+
+def _main_guard(node):
+    """`if __name__ == "__main__":` at a module's top: it runs only when the module is the process's entry, as the frame a record begins under
+    (a caller), never at an import."""
+    test = node.test if isinstance(node, ast.If) else None
+    return (isinstance(test, ast.Compare) and isinstance(test.left, ast.Name) and test.left.id == "__name__" and len(test.ops) == 1
+            and isinstance(test.ops[0], ast.Eq) and len(test.comparators) == 1 and isinstance(test.comparators[0], ast.Constant)
+            and test.comparators[0].value == "__main__")
 
 
 def _is_code(value):
