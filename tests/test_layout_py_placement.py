@@ -1,0 +1,97 @@
+import os
+import random
+import sys
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+
+from bake.layout_py import godot_math as gm
+from bake.layout_py import rect_index, space_doors, storey_rule, storeys
+from bake.layout_py.godot_values import GodotObject, Rect2, Vector2, Vector2i, Vector3i
+
+
+def layout_of(cells, levels=8):
+    rooms = {rid: {"map_position_enu": list(cell), "exits": {}, "fields": {}} for rid, cell in cells.items()}
+    return GodotObject("MapLayout", {"rooms": rooms, "settings": GodotObject("RuleSettings", {"storey_levels": levels})})
+
+
+class GodotMathTest(unittest.TestCase):
+    def test_int_maths_is_gdscripts(self):
+        self.assertEqual(gm.idiv(-3, 2), -1)
+        self.assertEqual(gm.idiv(3, -2), -1)
+        self.assertEqual(gm.posmod(-3, 4), 1)
+        self.assertEqual(gm.roundi(2.5), 3)
+        self.assertEqual(gm.roundi(-2.5), -3)
+
+    def test_sort_custom_orders_a_total_order_as_sorted(self):
+        rng = random.Random(7)
+        for size in (0, 1, 5, 16, 17, 40, 300):
+            values = [rng.randrange(1000) * 1000 + i for i in range(size)]
+            rng.shuffle(values)
+            self.assertEqual(gm.sorted_by(values, lambda a, b: a < b), sorted(values))
+
+    def test_sort_custom_keeps_every_item_under_a_broken_order(self):
+        values = ["%d" % i for i in range(60)] + ["x%d" % i for i in range(20)]
+        mixed = gm.sorted_by(values, lambda a, b: int(a) < int(b) if a.isdigit() and b.isdigit() else a < b)
+        self.assertEqual(sorted(mixed), sorted(values))
+
+
+class RectIndexTest(unittest.TestCase):
+    def test_a_rect_covers_the_cells_its_middle_points_fall_in(self):
+        self.assertEqual(rect_index.rect_cells(Rect2(-0.5, -0.5, 2.0, 1.0), 3), [Vector3i(0, 0, 3), Vector3i(1, 0, 3)])
+        self.assertEqual(rect_index.rect_cells(Rect2(0.1, 0.1, 0.2, 0.2), 0), [Vector3i(0, 0, 0)])
+
+    def test_a_centre_on_a_cell_edge_belongs_to_the_lower_cell(self):
+        self.assertEqual(rect_index.centre_cell(Vector2(0.5, -0.5), 1), Vector3i(0, -1, 1))
+
+    def test_rooms_enter_and_leave_an_index_without_touching_shared_lists(self):
+        shared = ["a"]
+        cells = {Vector3i(0, 0, 0): shared}
+        rect_index.enter(cells, "b", [Vector3i(0, 0, 0)])
+        self.assertEqual(shared, ["a"])
+        self.assertEqual(cells[Vector3i(0, 0, 0)], ["a", "b"])
+        rect_index.leave(cells, "a", [Vector3i(0, 0, 0)])
+        rect_index.leave(cells, "b", [Vector3i(0, 0, 0)])
+        self.assertNotIn(Vector3i(0, 0, 0), cells)
+
+
+class StoreysTest(unittest.TestCase):
+    def test_a_storey_that_does_not_fit_takes_the_nearest_free_level(self):
+        layout = layout_of({"1": (0, 0, 0), "2": (1, 0, 0)})
+        taken = {Vector3i(0, 0, 0): "9", Vector3i(1, 0, 1): "8"}
+        self.assertEqual(storeys.free_offset(layout, ["1", "2"], taken), Vector3i(0, 0, -1))
+
+    def test_ways_out_of_a_storey_bound_its_level(self):
+        layout = layout_of({"1": (0, 0, 0), "2": (5, 5, 0)})
+        cells = {"2": Vector3i(5, 5, 4)}
+        self.assertEqual(storeys.storey_bounds(layout, ["1"], cells, [["1", "2", 1]]), Vector2i(-storeys.UNBOUNDED, 3))
+
+
+class StoreyRuleTest(unittest.TestCase):
+    def frame(self, rooms, z, exits=None):
+        exits = exits or {}
+        catalogue = {rid: {"name": name, "fields": {"terrain": [terrain]}, "exits": exits.get(rid, {}), "map_position_enu": [i, 0, z[rid]]}
+                     for i, (rid, (name, terrain)) in enumerate(rooms.items())}
+        rect = {rid: Rect2(gm.r(i - 0.5), -0.5, 1.0, 1.0) for i, rid in enumerate(rooms)}
+        return storey_rule.Frame(catalogue, {rid: True for rid in rooms}, z, rect)
+
+    def test_a_room_off_the_ground_without_a_reason_stands_on_storey_0(self):
+        decided = storey_rule.decide(self.frame({"1": ("A field", "FIELD")}, {"1": 2}), storey_rule.Given())
+        self.assertEqual([entry["room"] for entry in decided["dropped"]], ["1"])
+
+    def test_words_of_a_treetop_keep_a_room_one_climbs_to(self):
+        rooms = {"1": ("Foot of an oak", "FOREST"), "2": ("On a flet", "FOREST")}
+        exits = {"1": {"up": {"flags": ["EXIT"], "outgoing": ["2"]}}, "2": {"down": {"flags": ["EXIT"], "outgoing": ["1"]}}}
+        decided = storey_rule.decide(self.frame(rooms, {"1": 0, "2": 1}, exits), storey_rule.Given())
+        self.assertEqual(decided["storeys"]["2"]["reason"], "words:flet:name")
+        self.assertEqual(decided["dropped"], [])
+
+
+class SpaceDoorsTest(unittest.TestCase):
+    def test_a_hand_front_is_read_along_the_side_and_snapped(self):
+        self.assertEqual(space_doors.hand_front("north", Vector2(3.333, 8.0), Vector2(4.0, 2.0)), {"along": 3.33, "width": 4.0, "depth": 2.0})
+        self.assertEqual(space_doors.hand_front("up", Vector2(1.0, 1.0), None), {})
+
+
+if __name__ == "__main__":
+    unittest.main()

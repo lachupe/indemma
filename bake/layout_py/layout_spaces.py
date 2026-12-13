@@ -154,7 +154,7 @@ def settle_groups(layout, groups, holder):
 
 
 def lay_out_spaces(layout, holder, rules, settled):
-    from bake.layout_py import layout_land, layout_seat, room_positions, space_nesting, storey_rule
+    from bake.layout_py import storey_rule
     started = settled["started"]
     if not layout.frames.spaces:
         _place_rooms(layout, rules)
@@ -190,26 +190,37 @@ def _place_rooms(layout, rules):
     space_nesting.warn_shared_cells(layout, WORLD, map_layout.index_of(layout, WORLD))
 
 
+RUN_TO_RUN = ("layout._catalogue_ref", "layout.apply_ms", "catalogue.load_ms", "rules.elapsed_ms", "overlay._resolved_for",
+              "overlay._map_facts_stamp", "overlay.sources", "overlay.provenance_paths")
+
+
 def main(argv=None):
     import argparse
     import os
     from bake.layout_py import boundary_dump, exact_compare
-    parser = argparse.ArgumentParser(description="Layer 4a of the layout (FEAT.599): from the B3 dump, settle the spaces and compare with B4a.")
+    parser = argparse.ArgumentParser(description="Layer 4 of the layout (FEAT.599) from its boundary dump, compared with the next one: "
+                                                 "4a settles the spaces (B3 -> B4a), 4b lays them out and places them (B4a -> B4).")
     parser.add_argument("dumps", help="the folder of the layout boundary dumps (tools/layout_dump.gd)")
+    parser.add_argument("--layer", choices=("4a", "4b"), default="4a")
     parser.add_argument("--limit", type=int, default=40)
     a = parser.parse_args(argv)
     began = time.perf_counter()
-    start = boundary_dump.load(boundary_dump.path_of(a.dumps, "B3"))
+    start = boundary_dump.load(boundary_dump.path_of(a.dumps, "B3" if a.layer == "4a" else "B4a"))
     loaded = time.perf_counter()
     layout = start.layout
     put(layout, "_catalogue_ref", start.catalogue)
-    settled = settle_spaces(layout, start.extra["spaces"], start.rules, start.extra["positions"])
+    if a.layer == "4a":
+        settled = settle_spaces(layout, start.extra["spaces"], start.rules, start.extra["positions"])
+        extra, against, ignore = {"holder": settled["holder"], "groups": settled["groups"]}, "B4a", ("layout._catalogue_ref",)
+    else:
+        lay_out_spaces(layout, start.extra["holder"], start.rules, {"started": loaded, "resolved_ms": 0.0, "settled_ms": 0.0})
+        extra, against, ignore = {}, "B4", RUN_TO_RUN
     ran = time.perf_counter()
-    state = {"layout": layout, "catalogue": start.catalogue, "overlay": start.overlay, "rules": start.rules,
-             "extra": {"holder": settled["holder"], "groups": settled["groups"]}}
-    report = exact_compare.compare("B4a", state, boundary_dump.path_of(a.dumps, "B4a"), ignore=("layout._catalogue_ref",), limit=a.limit)
+    state = {"layout": layout, "catalogue": start.catalogue, "overlay": start.overlay, "rules": start.rules, "extra": extra}
+    report = exact_compare.compare(against, state, boundary_dump.path_of(a.dumps, against), ignore=ignore, limit=a.limit)
     print(report)
-    print("load %.1f s, layer 4a %.1f s, compare %.1f s (%s)" % (loaded - began, ran - loaded, time.perf_counter() - ran, os.path.basename(a.dumps)))
+    print("load %.1f s, layer %s %.1f s, compare %.1f s (%s)" % (loaded - began, a.layer, ran - loaded, time.perf_counter() - ran,
+                                                             os.path.basename(a.dumps)))
     return 0 if report.same else 1
 
 
