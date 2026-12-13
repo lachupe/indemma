@@ -568,7 +568,7 @@ class Runner(unittest.TestCase):
                 tx.db.execute("INSERT OR REPLACE INTO step VALUES ('dirty_step', 'c', ?)", (seq,))
         finally:
             held.close()
-        step_folders.forget(self.work, "b")
+        step_folders.forget(self.work, "b", cold=True)
         held = piece_store.Store(store_paths.bake_store())
         try:
             names = [row[0] for row in held.db.execute("SELECT name FROM step ORDER BY name")]
@@ -679,7 +679,7 @@ class Runner(unittest.TestCase):
         record["transformers"], record["seq"] = ["warm"], seq
         with open(os.path.join(self.work, "b", step_folders.DONE), "w") as handle:
             json.dump(record, handle)
-        step_folders.forget(self.work, "b")
+        step_folders.forget(self.work, "b", cold=True)
         held = piece_store.Store(store_paths.bake_store())
         try:
             names = [row[0] for row in held.db.execute("SELECT name FROM step ORDER BY name")]

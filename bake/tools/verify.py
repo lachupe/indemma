@@ -746,7 +746,7 @@ def verify_far_levels(folder, expect, store_file=None):
     _levels, blobs = flf.read(folder)
     path = store_file or store_path()
     kind = "%s.tile" % far_packed.PACKED
-    astray = [far_packed.tile_name(key) for key in sorted(blobs) if tile_pieces.read_piece(path, kind, far_packed.tile_name(key)) != blobs[key]]
+    astray = [flf.tile_name(key) for key in sorted(blobs) if tile_pieces.read_piece(path, kind, flf.tile_name(key)) != blobs[key]]
     expect(not astray, "far levels: %d tiles, %d not the store's %s pieces %s" % (len(blobs), len(astray), kind, astray[:8]), "far_levels")
 
 

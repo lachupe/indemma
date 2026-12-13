@@ -129,11 +129,12 @@ class TileRecords:
     def kind(self, name, step=None):
         return "%s.%s" % (step or self.step, name)
 
-    def plan(self, tiles, rooms=None, ctx=None, tile_in=None, room_rect=None, meets=None, rooms_decide=True):
+    def plan(self, tiles, rooms=None, ctx=None, tile_in=None, room_rect=None, meets=None, rooms_decide=True, notes=()):
         """The dirty tiles ({tile key}) and self.why {tile: [reasons]}. `tiles` [tile key] in order; `rooms`, `ctx`, `tile_in` the records as
         the module doc names them; room_rect(room) -> the room's rectangles grown by the margin (as it was and as it is; empty: unknown ->
         every tile); meets(rects) -> {tile key} those rectangles reach. rooms_decide False: the rooms are recorded and their moves named
-        (self.moved), never a reason a tile is dirty."""
+        (self.moved), never a reason a tile is dirty. `notes`: tile_in parts kept with the tile, never compared (a step's own shortcut to a
+        part it does compare)."""
         self.new = {"room": dict(rooms or {}), "ctx": dict(ctx or {}), "tile_in": dict(tile_in or {})}
         self.tiles = list(tiles)
         why = {t: [] for t in self.tiles}
@@ -170,7 +171,7 @@ class TileRecords:
             if a is None:
                 why[t].append("new tile")
             elif b is not None:
-                parts = sorted(q for q in set(a) | set(b) if q not in LIVE and a.get(q) != b.get(q))
+                parts = sorted(q for q in set(a) | set(b) if q not in LIVE and q not in notes and a.get(q) != b.get(q))
                 if parts:
                     why[t].append("window " + ",".join(parts))
             if t not in self.has_tile:

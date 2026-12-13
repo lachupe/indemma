@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import argparse
+import collections
 import json
 import math
 import os
@@ -22,7 +23,6 @@ from bake.surface import land_table
 from bake.layout import room_rows
 from bake.shared import tile_pieces
 from bake.shared import world_io
-from bake.shared.common import UnionFind
 from bake.shared.tile_pieces import digest_of
 
 STEP = "far_levels"
@@ -30,11 +30,16 @@ DRAWN_BY = "far_levels.drawn_by"
 APRON = 4
 LEVELS = (flf.level(2, 256, 3, APRON), flf.level(8, 256, 3, APRON), flf.level(32, 256, 3, APRON))
 MARGIN_TEXELS = 2
-READ_REACH = 2
-VOLATILE = frozenset(("sha256", "sha1", "bytes", "owned_cells", "runs_count", "points", "falls", "reaches", "steps", "untagged_cuts",
-                      "sea_texels", "classes_sha256", "tiles", "plates", "corridor_count", "steep_walks", "cuts_made"))
-WATER_DRAWN = ("rooms", "waded", "decks")
-WORLD_READ = ("schema", "box", "height", "height_fine", "classes", "surface")
+HEIGHT_RING = 204.0
+CLASS_WANDER = 9.5
+CLASS_WANDER_STEP = 19.0
+FACES_WOBBLE = 15.0
+LAND_REACH = 27.0
+OWNED_REACH = 8.0
+FIELDS_REACH = 26.0
+SEA_LOD_LEAST = 1
+LOD_SLACK = 0.5
+NOTES = ("cover_src",)
 HARNESS = "bake/steps/far_tiles.gd"
 HARNESS_DONE = "^far_tiles: [0-9]+ tiles in "
 HARNESS_BOOT_S = 300
@@ -105,8 +110,42 @@ def cover_pictures(window, key):
     return np.ascontiguousarray(points.reshape(side, side, cover_field.DRAWN_LAYERS, 4).transpose(2, 0, 1, 3)).tobytes()
 
 
-def read_reach(level):
-    return READ_REACH + math.ceil(level["texel"] / CELL)
+def footprint(level, x, s, units):
+    span, pad = span_of(level), level["apron"] * level["texel"] + units + level["texel"]
+    c0 = math.floor((x * span - pad) / CELL + 0.5) - 1
+    c1 = math.floor(((x + 1) * span + pad) / CELL + 0.5) + 2
+    r0 = math.floor((s * span - pad) / CELL + 0.5) - 1
+    r1 = math.floor(((s + 1) * span + pad) / CELL + 0.5) + 2
+    return c0, c1, r0, r1
+
+
+def implicit_lod(unit, texel, wander_step=0.0):
+    rho = math.hypot(texel + wander_step, wander_step) / unit
+    return max(0, math.ceil(math.log2(rho) + LOD_SLACK)) if rho > 0 else 0
+
+
+def mip_reach(unit, lod, size):
+    drift = max(int(n) - (1 << lod) * (int(n) >> lod) for n in size)
+    return ((1.5 * (1 << lod) - 0.5) + drift) * unit
+
+
+def reaches(level, grids):
+    t = float(level["texel"])
+    out = {"height": max(1.5 * t + 8.0, HEIGHT_RING), "faces": FACES_WOBBLE + t, "rows": FIELDS_REACH}
+    if "classes" in grids:
+        g = grids["classes"]
+        unit = CELL / g.per_cell
+        out["classes"] = CLASS_WANDER + mip_reach(unit, implicit_lod(unit, t, CLASS_WANDER_STEP), g.array.shape[:2])
+    if "sea" in grids:
+        g = grids["sea"]
+        unit = CELL / g.per_cell
+        out["sea"] = mip_reach(unit, max(SEA_LOD_LEAST, implicit_lod(unit, t)), g.array.shape[:2])
+    for name in grids:
+        if name.startswith("land."):
+            out[name] = max(LAND_REACH, OWNED_REACH + t)
+        elif name.startswith("fields."):
+            out[name] = FIELDS_REACH
+    return out
 
 
 def plain(value):
@@ -181,80 +220,30 @@ class Rows:
                            for key, (a, b, record) in paths]))
 
 
-class Runs:
-    def __init__(self, runs, values, left, top, per_cell):
-        self.runs = np.asarray(runs, np.int64).reshape(-1, 4)
-        self.values = np.asarray(values)
-        self.starts = np.concatenate([[0], np.cumsum(self.runs[:, 2])[:-1]]).astype(np.int64) if len(self.runs) else np.zeros(0, np.int64)
-        self.left, self.top, self.per_cell = int(left), int(top), int(per_cell)
-
-    def cut(self, rect):
-        c0, c1, r0, r1 = rect
-        f = self.per_cell
-        j0, j1, i0, i1 = (r0 - self.top) * f, (r1 - self.top) * f, (c0 - self.left) * f, (c1 - self.left) * f
-        row, first, length, reach = self.runs.T
-        a, b = np.maximum(first, i0), np.minimum(first + length, i1)
-        at = np.flatnonzero((row >= j0) & (row < j1) & (b > a))
-        n = b[at] - a[at]
-        offsets = np.repeat(self.starts[at] + a[at] - first[at] - (np.cumsum(n) - n), n) + np.arange(int(n.sum()))
-        return row[at] - j0, a[at] - i0, n, reach[at], self.values[offsets]
-
-
-class Water:
-    def __init__(self, doc):
-        reaches = {int(r["id"]): r for r in doc.get("reaches") or []}
-        steps = list(doc.get("steps") or []) + list(doc.get("falls") or [])
-        sets = UnionFind()
-        touching = {}
-        for step in steps:
-            ends = [int(step[k]) for k in ("upper", "lower") if k in step]
-            for end in ends:
-                touching.setdefault(end, []).append(step)
-            if len(ends) == 2 and ends[0] in reaches and ends[1] in reaches:
-                sets.join(ends[0], ends[1])
-        groups = {}
-        for r in reaches:
-            groups.setdefault(sets.find(r), []).append(r)
-        group_sums = {g: digest_of([reaches[r] for r in sorted(members)]) for g, members in groups.items()}
-        self.per = {r: digest_of((reaches[r], touching.get(r, []), group_sums[sets.find(r)])) for r in reaches}
-
-    def digest(self, ids):
-        return digest_of([(int(r), self.per.get(int(r))) for r in sorted(set(int(i) for i in ids) - {0})])
-
-
-def shape_of(value):
-    if isinstance(value, dict):
-        return {k: shape_of(v) for k, v in value.items() if k not in VOLATILE}
-    if isinstance(value, list):
-        return [shape_of(v) for v in value]
-    return value
-
-
 class Reads:
-    def __init__(self, land, cover, grids, sheet=None, rows=None, water=None, shared=None):
-        self.land, self.cover, self.grids, self.sheet, self.rows, self.water = land, cover, grids, sheet, rows, water
+    def __init__(self, land, cover, grids, rows=None, shared=None):
+        self.land, self.cover, self.grids, self.rows = land, cover, grids, rows
         self.shared = dict(shared or {})
 
     def ctx(self):
         return {"levels": digest_of([sorted(level.items()) for level in LEVELS]), "fade": land_table.FAR_FADE, "method": land_table.FAR_METHOD,
-                "field": digest_of((cover_field.VERSION, cover_field.BYTES, cover_field.REACH)), "reach": READ_REACH, **self.shared}
+                "field": digest_of((cover_field.VERSION, cover_field.BYTES, cover_field.REACH)),
+                "bound": digest_of(sorted((name, grid.array.dtype.str, grid.array.shape, grid.left, grid.top, grid.per_cell)
+                                          for name, grid in self.grids.items())), **self.shared}
+
+    def window(self, key):
+        level = LEVELS[key[0]]
+        cover = cover_window(self.cover, cell_rect(level, key[1], key[2], cover_field.REACH))
+        return digest_of((cover.base, cover.accent, cover.region))
 
     def tile(self, key):
         level = LEVELS[key[0]]
-        cover = cover_window(self.cover, cell_rect(level, key[1], key[2], cover_field.REACH))
-        reads = {"cover": digest_of((cover.base, cover.accent, cover.region))}
-        rect = cell_rect(level, key[1], key[2], read_reach(level))
-        cuts = {name: grid.cut(rect) for name, grid in sorted(self.grids.items())}
-        reads.update({name: digest_of(cut) for name, cut in cuts.items()})
-        reach_ids = [np.unique(cuts["water"])] if "water" in cuts else []
-        if self.sheet is not None:
-            sheet = self.sheet.cut(rect)
-            reads["sheet"] = digest_of(sheet)
-            reach_ids.append(np.unique(np.abs(sheet[3])))
+        reach = reaches(level, self.grids)
+        reads = {"cover_src": self.window(key)}
+        for name, grid in sorted(self.grids.items()):
+            reads[name] = digest_of(grid.cut(footprint(level, key[1], key[2], reach[name])))
         if self.rows is not None:
-            reads["rows"] = self.rows.digest(rect)
-        if self.water is not None:
-            reads["reaches"] = self.water.digest(np.concatenate(reach_ids) if reach_ids else [])
+            reads["rows"] = self.rows.digest(footprint(level, key[1], key[2], reach["rows"]))
         return reads
 
 
@@ -270,7 +259,7 @@ def moved_rooms(record):
     return Located(held)
 
 
-def plan_report(record, keys, names, say=print):
+def plan_report(record, keys, names, drivers, say=print):
     dirty = [k for k in keys if names[k] in record.dirty]
     counts = tile_pieces.reason_counts(record)
     moved = getattr(record, "moved", {"ctx": [], "rooms": []})
@@ -278,38 +267,79 @@ def plan_report(record, keys, names, say=print):
         len(dirty), len(keys), "; ".join("%s %d" % kv for kv in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))) or "none"))
     say("far levels plan: changed: ctx %s; %d rooms %s" % (",".join(moved["ctx"]) or "same", len(moved["rooms"]),
                                                          " ".join(moved["rooms"][:40]) + (" ..." if len(moved["rooms"]) > 40 else "")))
+    say("far levels plan: kept tiles by the driver that drew them (a run on another driver draws them all again): %s" % (
+        "; ".join("%s %d" % kv for kv in sorted(collections.Counter(drivers.get(names[k], "none") for k in keys).items())) or "none"))
     rooms = moved_rooms(record)
     for k in dirty:
         level = LEVELS[k[0]]
-        near = sorted({room for room, _ in rooms.meeting(cell_rect(level, k[1], k[2], read_reach(level)))})
+        near = sorted({room for room, _ in rooms.meeting(footprint(level, k[1], k[2], FIELDS_REACH))})
         say("  %s texel %d: %s%s" % (names[k], level["texel"], "; ".join(record.why.get(names[k], [])),
                                     "; rooms changed here: " + " ".join(near) if near else ""))
     return dirty
 
 
+class Field:
+    def __init__(self, reads):
+        self.reads = reads
+
+    def __call__(self, key):
+        return cover_pictures(self.reads.cover, key)
+
+
+def tile_inputs(reads, keys, names, record, field):
+    out = {}
+    for k in keys:
+        now = reads.tile(k)
+        prev = record.prev["tile_in"].get(names[k]) or {}
+        now["field"] = prev["field"] if prev.get("cover_src") == now["cover_src"] and "field" in prev else digest_of(field(k))
+        out[names[k]] = now
+    return out
+
+
+def kept_drivers(record):
+    return record.d.store.reader().all(DRAWN_BY) if record.source == STEP else {}
+
+
+def drawn_of(got, todo):
+    return {k: got[k] for k in todo if k in got and len(got[k]) == drawn_bytes(LEVELS[k[0]])}
+
+
 def draw_step(reads, keys, draw, store=None, say=print, plan_only=False):
-    names = {key: far_packed.tile_name(key) for key in keys}
+    names = {key: flf.tile_name(key) for key in keys}
     record = tile_pieces.TileRecords(STEP, store=store)
     try:
+        field = Field(reads)
         dirty = record.plan([names[k] for k in keys], rooms=reads.rows.seen if reads.rows is not None else {}, ctx=reads.ctx(),
-                            tile_in={names[k]: reads.tile(k) for k in keys}, rooms_decide=False)
+                            tile_in=tile_inputs(reads, keys, names, record, field), rooms_decide=False, notes=NOTES)
+        drivers = kept_drivers(record)
         if plan_only:
-            return plan_report(record, keys, names, say)
+            return plan_report(record, keys, names, drivers, say)
         kept = record.kept_bytes([names[k] for k in keys if names[k] not in dirty])
         todo = [k for k in keys if names[k] not in kept]
         started = time.monotonic()
-        got, driver, failure = draw(reads.cover, todo) if todo else ({}, "", "")
-        drawn = {k: got[k] for k in todo if k in got and len(got[k]) == drawn_bytes(LEVELS[k[0]])}
+        got, driver, failure = draw(field, todo) if todo else ({}, "", "")
+        drawn = drawn_of(got, todo)
+        stale = [k for k in keys if k not in todo and driver and not failure and drivers.get(names[k]) != driver]
+        if stale:
+            say("  far levels: %d kept tiles were drawn on another driver than %s: drawn again" % (len(stale), driver))
+            got, again, failure = draw(field, stale)
+            if again != driver:
+                failure = failure or "the driver changed between two harness runs: %s, then %s" % (driver, again)
+            else:
+                drawn.update(drawn_of(got, stale))
+            todo += stale
         missing = [k for k in todo if k not in drawn]
         replayed = [k for k in keys if k not in todo]
         say("  far levels (pieces, %s): %s, %.1f s drawing" % (STEP, tile_pieces.summary(record, {names[k] for k in todo}, replayed),
                                                                time.monotonic() - started))
         outcomes = {names[k]: zlib.compress(drawn[k], 6) for k in drawn}
         outcomes.update({names[k]: None if record.source == STEP else kept[names[k]] for k in replayed})
+        outcomes.update({names[k]: None if record.source == STEP else kept[names[k]] for k in stale if k not in drawn})
         for k in drawn:
             record.d.put(DRAWN_BY, names[k], driver)
         for k in missing:
-            record.d.remove(DRAWN_BY, names[k])
+            if k not in stale:
+                record.d.remove(DRAWN_BY, names[k])
         record.finish(outcomes)
         if missing:
             raise RuntimeError("far levels: the harness drew %d of %d tiles and stopped (%s); the %d drawn are kept, a rerun draws the %d left"
@@ -363,7 +393,7 @@ class Pieces:
     def shared(self):
         from bake.land_inputs import land_inputs
         return {"land.format": digest_of((land_inputs.FORMAT, land_inputs.VERSION, self.land.box.key(), self.land.said)),
-                "land.palette": digest_of(sorted(self.land.palette.items())), "land.plate_cuts": digest_of(self.land.partial),
+                "land.palette": digest_of(sorted(self.land.palette.items())),
                 "rows.paths_drawn": bool(plain(self.rows.get("paths_drawn", False)))}
 
 
@@ -403,7 +433,7 @@ def harness_tail(run_out, lines=25):
 
 
 def godot_draw(input_dir, inputs, say=print):
-    def draw(window, todo):
+    def draw(field, todo):
         refusal = machine_refusal(len(todo))
         if refusal:
             raise SystemExit(refusal)
@@ -415,9 +445,9 @@ def godot_draw(input_dir, inputs, say=print):
                     handle.write(data)
             rows = []
             for key in todo:
-                name = far_packed.tile_name(key)
+                name = flf.tile_name(key)
                 with open(os.path.join(jobs, "cover_%s.bin" % name), "wb") as handle:
-                    handle.write(cover_pictures(window, key))
+                    handle.write(field(key))
                 rows.append({"name": name, "level": key[0], "x": key[1], "s": key[2], **LEVELS[key[0]]})
             with open(os.path.join(jobs, "jobs.json"), "w") as handle:
                 json.dump({"tiles": rows}, handle)
@@ -442,7 +472,7 @@ def godot_draw(input_dir, inputs, say=print):
                     driver = json.load(handle).get("driver", "")
             drawn = {}
             for key in todo:
-                path = os.path.join(jobs, "drawn_%s.bin" % far_packed.tile_name(key))
+                path = os.path.join(jobs, "drawn_%s.bin" % flf.tile_name(key))
                 if os.path.exists(path):
                     with open(path, "rb") as handle:
                         drawn[key] = handle.read()
@@ -522,41 +552,24 @@ class Handed:
         meta, surface = self.meta, self.meta["surface"]
         per = meta["classes"]["texels_per_room"]
         self.named(meta["height"]["file"])
-        self.named(meta["height_fine"]["file"])
-        self.named(surface["mask"]["file"])
-        self.named(surface["water"]["runs"])
-        fine = meta["height_fine"]["points_per_cell"]
-        return {
+        classes = self.raster(meta["classes"], 4)
+        sea = self.sea()
+        out = {
             "height": Grid(world_io.read_coarse(self.world, meta), self.left, self.top, meta["height"]["texels_per_room"]),
-            "fine": Grid(self.world.fine, self.left, self.top, fine),
-            "classes": Grid(self.raster(meta["classes"], 4), self.left, self.top, per),
-            "sea": Grid(self.sea(), self.left, self.top, per),
+            "classes": Grid(classes, self.left, self.top, per),
             "faces": Grid(self.raster(surface["faces"], 2), self.left, self.top, surface["faces"]["per_cell"]),
-            "owned": Grid(world_io.read_mask(self.world, surface["mask"]), self.left, self.top),
-            "water": Grid(self.world.labels, self.left, self.top, fine),
         }
-
-    def sheet(self):
-        spec = self.meta["surface"]["water_sheet"]
-        raw = zlib.decompress(self.world.read_bytes(self.named(spec["file"])))
-        count = int(spec["runs_count"])
-        runs = np.frombuffer(raw, "<i4", count * 4)
-        values = np.frombuffer(raw, "<f2", int(spec["points"]), count * 16)
-        return Runs(runs, values, self.left, self.top, self.meta["height_fine"]["points_per_cell"])
-
-    def water(self):
-        return self.spec(self.meta["surface"]["water"]["file"])
+        if sea.shape == classes.shape[:2]:
+            out["sea"] = Grid(sea, self.left, self.top, per)
+        return out
 
     def shared(self):
-        water = self.water()
-        return {"spec.world": digest_of(shape_of({k: self.meta[k] for k in WORLD_READ if k in self.meta})),
-                "spec.sea": digest_of(shape_of(self.spec("sea_mask.json"))),
-                "water.drawn": digest_of({k: water.get(k) for k in WATER_DRAWN})}
+        return {"box": digest_of(sorted(self.box.items())), "detail_baked": bool(self.meta["height"].get("detail_baked", False))}
 
 
 def reads_of(handed, pieces, pictures):
-    return Reads(handed.land(), handed.cover(), dict(handed.grids(), **pieces.grids), handed.sheet(), Rows(pieces.rows),
-                 Water(handed.water()), dict(handed.shared(), **pieces.shared(), **pictures))
+    return Reads(handed.land(), handed.cover(), dict(handed.grids(), **pieces.grids), Rows(pieces.rows),
+                 dict(handed.shared(), **pieces.shared(), **pictures))
 
 
 def run(input_dir, out_dir, store=None, map_path=None, say=print, plan_only=False):

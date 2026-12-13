@@ -22,6 +22,10 @@ DRAWN = re.compile(r"far_levels\.\d+\.bin")
 TOLERANCE = 2
 
 
+def tile_name(key):
+    return "%d_%d_%d" % key
+
+
 def level(texel, tile, passes, apron):
     if (tile + 2 * apron) % bc3.BLOCK:
         raise ValueError("a far tile of %d texels and an apron of %d is no whole number of blocks" % (tile, apron))

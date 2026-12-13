@@ -46,13 +46,13 @@ class Drawer:
         self.calls = []
         self.most = most
 
-    def __call__(self, window, todo):
+    def __call__(self, field, todo):
         self.calls.append(list(todo))
         out = {}
         for key in todo[:self.most]:
             level = fl.LEVELS[key[0]]
             side = flf.side_of(level)
-            cover = np.frombuffer(fl.cover_pictures(window, key), np.uint8).reshape(cf.DRAWN_LAYERS, side, side, 4)
+            cover = np.frombuffer(field(key), np.uint8).reshape(cf.DRAWN_LAYERS, side, side, 4)
             out[key] = np.concatenate([cover[k % cf.DRAWN_LAYERS] for k in range(level["passes"])]).tobytes()
         return out, "test driver", "" if self.most is None else "stopped after %d" % self.most
 
@@ -70,30 +70,18 @@ def made_rows():
     return {"rooms": rooms, "feet": feet, "paths": paths, "paths_drawn": True}
 
 
-def made_water():
-    return {"reaches": [{"id": 1, "level": 2.0}, {"id": 2, "level": 1.5}, {"id": 3, "level": 9.0}],
-            "steps": [{"upper": 1, "lower": 2, "drop": 0.5}]}
-
-
 class World:
     def __init__(self, window):
         rng = np.random.default_rng(12)
         cols, rows = BOX["east"] - BOX["west"] + 1, BOX["north"] - BOX["south"] + 1
         self.window = window
         self.height = rng.random((rows * 2, cols * 2)).astype(np.float16)
-        self.labels = np.zeros((rows * 4, cols * 4), np.int32)
-        self.labels[4:12, 4:40] = 1
-        self.labels[180:190, 240:260] = 3
-        self.runs = np.array([[5, 4, 30, 1], [6, 8, 4, -2], [185, 250, 6, 3]], np.int32)
-        self.values = np.arange(40, dtype=np.float16)
         self.rows = made_rows()
-        self.water = made_water()
         self.shared = {"spec.world": "a"}
 
     def reads(self):
         left, top = BOX["west"], -BOX["north"]
-        return fl.Reads(all_land(), self.window, {"height": fl.Grid(self.height, left, top, 2), "water": fl.Grid(self.labels, left, top, 4)},
-                        fl.Runs(self.runs, self.values, left, top, 4), fl.Rows(self.rows), fl.Water(self.water), self.shared)
+        return fl.Reads(all_land(), self.window, {"height": fl.Grid(self.height, left, top, 2)}, fl.Rows(self.rows), self.shared)
 
 
 class FarLevels(unittest.TestCase):
@@ -161,15 +149,11 @@ class FarLevels(unittest.TestCase):
         edits = {
             "cover": lambda w: w.window.base.__setitem__((30, 40), w.window.base[30, 40] ^ 1),
             "height": lambda w: w.height.__setitem__((60, 70), 7.0),
-            "fine water": lambda w: w.labels.__setitem__((100, 100), 2),
-            "sheet": lambda w: w.values.__setitem__(slice(0, 1), 3.0),
             "room": lambda w: w.rows["rooms"]["5"].__setitem__("tt", [0.1, 0.2, 0.3, 1.0]),
             "foot": lambda w: w.rows["feet"]["hall"].__setitem__("kind", 3),
-            "reach": lambda w: w.water["reaches"][2].__setitem__("level", 9.5),
         }
         for name, edit in edits.items():
             world.window = cf.Window(world.window.base.copy(), world.window.accent, world.window.region, world.window.left, world.window.top)
-            world.values = world.values.copy()
             edit(world)
             redrawn = self.redrawn(world)
             self.assertTrue(0 < len(redrawn) < every, "%s: %d of %d tiles" % (name, len(redrawn), every))

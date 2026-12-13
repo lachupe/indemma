@@ -10,10 +10,6 @@ from bake.shared.tile_pieces import digest_of
 PACKED = "far_packed"
 
 
-def tile_name(key):
-    return "%d_%d_%d" % key
-
-
 MIP_RULE = "box 2x2 (sum+2)//4 on the stored bytes, to the last mip the apron holds a whole texel"
 
 
@@ -48,7 +44,7 @@ def pack_drawn(level, raw):
 
 def pack_step(levels, drawn, store=None, say=print):
     keys = sorted(drawn)
-    names = {key: tile_name(key) for key in keys}
+    names = {key: flf.tile_name(key) for key in keys}
     record = tile_pieces.TileRecords(PACKED, store=store)
     try:
         dirty = record.plan([names[k] for k in keys], ctx={"encoder": "%s %d" % (bc3.NAME, bc3.VERSION), "format": flf.VERSION, "mips": MIP_RULE},
