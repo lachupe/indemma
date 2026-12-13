@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import base64
+import json
 import math
 from collections import namedtuple
 
@@ -232,3 +233,53 @@ class Encoder:
 
 def encode(value):
     return Encoder().encode(value)
+
+
+def parse_json(text):
+    return json.loads(text, parse_int=float)
+
+
+def read_json(path):
+    with open(path, encoding="utf-8") as handle:
+        return parse_json(handle.read())
+
+
+def native(kind):
+    return Opaque("native", kind)
+
+
+NULL_CALLABLE = Opaque("callable", "null::null")
+
+
+def float_text(value):
+    if math.isnan(value):
+        return "nan"
+    if math.isinf(value):
+        return "inf" if value > 0 else "inf_neg"
+    if value == 0.0:
+        return "0.0"
+    text = repr(float(value))
+    return text if any(c in text for c in ".eE") else text + ".0"
+
+
+def var_to_str(value, typed=None):
+    """GDScript's var_to_str() of a value of the JSON kinds (int, float, String, Array): `typed` names a typed array's element type."""
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, int):
+        return str(value)
+    if isinstance(value, float):
+        return float_text(value)
+    if isinstance(value, str):
+        return '"' + value.replace("\\", "\\\\").replace('"', '\\"') + '"'
+    if isinstance(value, list):
+        body = "[" + ", ".join(var_to_str(item) for item in value) + "]"
+        return "%s(%s)" % (typed, body) if typed else body
+    raise TypeError("no var_to_str for %r" % type(value))
+
+
+def godot_str(value):
+    """GDScript's str() of a String, int or float."""
+    if isinstance(value, float):
+        return float_text(value) if not value.is_integer() else "%d.0" % value
+    return str(value)

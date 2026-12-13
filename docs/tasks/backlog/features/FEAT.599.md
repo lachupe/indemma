@@ -62,3 +62,7 @@ Validation: the harness's emit gives the 3l pieces of the Godot reference with 0
 and memory stamps; every dump reads back and writes again with 0 differences; tests/test_layout_py.py.
 Next action: six layer workers per the plan (the test machine's storage, bake-split/workers/layout-plan.md), then the switch.
 Blockers / unverified: none
+G1 (layers 1-3, branch feat/layout-g1-map): bake/layout_py map_catalogue, overlay_load, space_rules_load, layout_found, rule_settings,
+layout_load.load() reproduce B3 with 0 differences (tools/layout_port_compare.py, ~6 s); vec32 is bake/shared/vec32.py. Not ported:
+OverlaySchema's patch/space validators, the derive/live branches of SpaceRulesLoad and LayoutLand.find_decks (they raise NotStored /
+FoundDecks), a terrain default that states props (TerrainProps). Notes: bake-split/workers/wG1-notes.md.
