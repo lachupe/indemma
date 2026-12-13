@@ -12,7 +12,7 @@ from bake.layout_py import map_layout as ml
 from bake.layout_py.godot_values import Color, PackedColorArray, PackedStringArray, Vector2, Vector2i
 from bake.room_rules.room_facts import look, presentation, water
 from bake.room_rules.side_records import geometry
-from bake.shared import exit_rule, grid, way_shape
+from bake.shared import exit_rule, grid, vocab, way_shape
 
 NOT_LISTED = -1000000
 CORNER_CLEAR = 0.5
@@ -179,7 +179,7 @@ def foot_rule(layout, space, cells):
     if owned:
         rects = []
     return {"rects": rects, "blend": blend, "paint": not owned and terrain not in UNPAINTED,
-            "colour": ground_edges.colour_of(ground_edges.COLOURS.get(terrain, ground_edges.COLOUR_NONE)),
+            "colour": ground_edges.colour_of(vocab.ground_colour(terrain)),
             "kind": int(water.TYPES.get(terrain, 0)), "terrain": terrain}
 
 
@@ -281,7 +281,7 @@ def road_rooms(f):
 def room_ground(f, key):
     data = f.overlay.data
     terrain = f.w.floors.terrain_of(key)
-    colour = ground_edges.COLOURS.get(terrain, ground_edges.COLOUR_NONE)
+    colour = vocab.ground_colour(terrain)
     style, styled = None, False
     rooms = data.get("rooms")
     own = rooms[key] if isinstance(rooms, dict) and key in rooms else {}
