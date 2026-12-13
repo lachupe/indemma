@@ -194,6 +194,7 @@ func build_collector_entries(entries: MenuRegistry) -> void:
 	var collector: Collector = ports.session.collector
 	var gameplay: String = SettingsWindow.PATH + "/" + SettingsWindow.GAMEPLAY
 	var path: String = gameplay + "/" + COLLECTOR_MENU
+	entries.add_separator(gameplay, 63, "Examine")
 	entries.add_submenu(gameplay, COLLECTOR_MENU, 65)
 	for index: int in Collector.MODES.size():
 		var chosen: String = Collector.MODES[index]
@@ -224,7 +225,7 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 	entries.add_separator(gameplay, COMFORT_ORDER, COMFORT)
 	var effects_menu: String = gameplay + "/" + SPELL_EFFECTS_MENU
 	entries.add_submenu(gameplay, SPELL_EFFECTS_MENU, COMFORT_ORDER + 10)
-	for entry: Array in [["Spell effects", "full"], ["Reduced spell effects", "reduced"], ["No spell effects", "off"]]:
+	for entry: Array in [["Full", "full"], ["Reduced", "reduced"], ["Off", "off"]]:
 		var label: String = entry[0]
 		var chosen: String = entry[1]
 		entries.add_radio(StringName("game.spell_effects." + chosen), effects_menu, label,

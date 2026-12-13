@@ -5,15 +5,15 @@ extends Control
 const CENTRE := Vector2(0.5, 0.47)
 const CENTRE_AXES := Vector2(0.26, 0.28)
 const CENTRE_SOFT: float = 0.15
-const TAIL: float = 48.0
-const TAIL_DOWN: float = 24.0
-const CORNER_TAIL: float = 80.0
+const TAIL: float = 20.0
+const TAIL_DOWN: float = 12.0
+const CORNER_TAIL: float = 24.0
 const KEPT_ACROSS: float = 0.7
 const KEPT_DOWN: float = 0.9
-const FRAME_PAD: float = 24.0
-const LOG_TOP: float = 8.0
+const FRAME_PAD: float = 6.0
+const LOG_TOP: float = 6.0
 const SEAM_HOLD: float = 0.6
-const CLOCK_TAIL: Vector2 = Vector2(40.0, 12.0)
+const CLOCK_TAIL: Vector2 = Vector2(18.0, 8.0)
 const STEPS: int = 16
 
 var hud: Hud

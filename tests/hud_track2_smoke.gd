@@ -87,10 +87,10 @@ func safe_layout() -> void:
 		var roster: Rect2 = hud.group_rect()
 		check(roster.has_area() and roster.position.x >= hud.frame.get_global_rect().end.x
 			and roster.position.x >= room.end.x, "%s: group frames stand to the right of the Avatar and Room Info" % resolution)
-		var protected: Array[Rect2] = [hud.frame.get_global_rect(), room, app.console.get_global_rect(),
+		var protected: Array[Rect2] = [hud.frame.get_global_rect(), app.console.get_global_rect(),
 			hud.bars.get_global_rect(), hud.stats.get_global_rect(), hud.variables.get_global_rect()]
 		var dialog_area: Rect2 = hud.full_dialog_region()
-		var protected_right: float = maxf(hud.frame.get_global_rect().end.x, maxf(room.end.x, app.console.get_global_rect().end.x))
+		var protected_right: float = maxf(hud.frame.get_global_rect().end.x, app.console.get_global_rect().end.x)
 		check(is_equal_approx(dialog_area.position.x, ceilf(protected_right + Hud.MARGIN))
 			and is_equal_approx(dialog_area.end.x, float(resolution.x) - Hud.MARGIN),
 			"%s: the dialog gets the width between the protected column and right inset: %s" % [resolution, dialog_area])

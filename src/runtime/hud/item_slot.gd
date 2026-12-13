@@ -132,7 +132,7 @@ func _draw() -> void:
 	draw_rect(box.grow(-0.5), HudStyle.ink(self, &"focus" if _accepts or selected else &"outline"), false, 1.0)
 	var font: Font = get_theme_default_font()
 	if not mark.is_empty():
-		draw_string(font, Vector2(4.0, HudStyle.TINY_SIZE + 2.0), mark, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.TINY_SIZE, HudStyle.ink(self, &"text_dim"))
+		draw_string(font, Vector2(6.0, HudStyle.TINY_SIZE + 4.0), mark, HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.TINY_SIZE, HudStyle.ink(self, &"text_dim"))
 	if item.is_empty():
 		if outline_texture != null:
 			draw_texture_rect(outline_texture, box.grow(-maxf(6.0, size.x * 0.18)), false, HudStyle.ground(self, &"text", OUTLINE_ALPHA))

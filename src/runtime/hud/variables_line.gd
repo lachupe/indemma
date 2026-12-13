@@ -1,6 +1,8 @@
 class_name VariablesLine
 extends HBoxContainer
 
+signal refreshed
+
 const NONE: String = "—"
 
 var targets: TargetState
@@ -84,3 +86,13 @@ func refresh() -> void:
 	door_value.text = "Door: " + door_now
 	door_value.tooltip_text = door_value.text
 	door_value.disabled = doors == null or not doors.has_door() or not visible
+	refreshed.emit()
+
+func wanted_width(most: float) -> float:
+	var font: Font = target_value.get_theme_font(&"font")
+	var font_size: int = target_value.get_theme_font_size(&"font_size")
+	var sep: float = float(get_theme_constant(&"separation"))
+	var target_w: float = ceilf(font.get_string_size(target_value.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x) + 12.0
+	var door_w: float = ceilf(font.get_string_size(door_value.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x) + 12.0
+	var div_w: float = ceilf(font.get_string_size("|", HORIZONTAL_ALIGNMENT_LEFT, -1.0, font_size).x) + 4.0
+	return minf(most, target_w + door_w + div_w + sep * 2.0)

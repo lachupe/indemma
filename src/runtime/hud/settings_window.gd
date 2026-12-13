@@ -15,7 +15,7 @@ const DATA: String = "Profiles & Data"
 const TABS: PackedStringArray = [INTERFACE, GRAPHICS, SOUND, GAMEPLAY, CLIENT, DATA]
 const RAIL_GROUPS: Dictionary[String, String] = {INTERFACE: "Look & Play", CLIENT: "Built-in client", DATA: "Account"}
 const RAIL_NOTES: Dictionary[String, String] = {CLIENT: "Bindings, Aliases, Actions, Log/Gags, Vars, Slots"}
-const ROW_MOST: float = 680.0
+const ROW_MOST: float = 760.0
 const CONTROL_WIDTH: float = 240.0
 const PREVIEW_WIDTH: float = 176.0
 const KEY_WIDTH: float = 64.0
@@ -48,7 +48,7 @@ var region: Callable
 var title := HudStyle.label("Settings", HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
 var head_actions := HBoxContainer.new()
-var copy_reset_button: Button = HudStyle.window_button(null, "Copy / Reset Char…")
+var copy_reset_button: Button = HudStyle.window_button(null, "Copy / Reset…")
 var tabs := TabContainer.new()
 var rail_frame := PanelContainer.new()
 var rail := VBoxContainer.new()
@@ -252,7 +252,7 @@ func add_page(tab: String, page: Control) -> void:
 	var box := HBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED if page.is_in_group(ROWS_PAGE) else ScrollContainer.SCROLL_MODE_AUTO
 	scroll.remove_child(groups)
 	groups.queue_free()
 	scroll.add_child(box)

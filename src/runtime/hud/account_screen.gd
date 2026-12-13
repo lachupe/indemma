@@ -483,7 +483,10 @@ func fit_room(room: Vector2) -> void:
 	if room.x > 0.0:
 		width = HudStyle.fitted_width(float(workspace["preferred"]), room.x, float(WindowPlace.CLASSES[&"compact"]["least"]))
 	custom_minimum_size.x = width
-	fold(width < maxf(float(workspace["least"]), side_by_side_width()))
+	var folded: bool = width < maxf(float(workspace["least"]), side_by_side_width())
+	fold(folded)
+	if not folded and room.x > 0.0 and get_combined_minimum_size().x > room.x:
+		fold(true)
 
 func side_by_side_width() -> float:
 	var widths: Array[float] = column_widths()
