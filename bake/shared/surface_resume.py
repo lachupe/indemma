@@ -37,8 +37,107 @@ KEEP = 1
 VERSION = b"surface-resume 4"
 
 
+STORE_KINDS = ("land_keep.surface", "land_keep.stamp")
+STORE_BY = "land.keep"
+CHUNK_BYTES = 64 * 1024 * 1024
+
+
 class NotKept(RuntimeError):
     """A step that reads a state only (Keep.fixed) found none under its key: the step before it did not make this state."""
+
+
+class StoreKeep(NamedTuple):
+    slot: str = "surface"
+    fixed: bool = False
+    store_path: str | None = None
+
+    def kind(self):
+        return "land_keep." + self.slot
+
+    def within(self, name):
+        return self._replace(slot=name)
+
+    def load(self, key, parts=None, say=None):
+        from bake.shared import code_ran, paths, reads
+        from bake.shared.store import NoStore, Store
+        kind = self.kind()
+        path = self.store_path or paths.bake_store()
+        try:
+            store = Store(path, create=False)
+        except NoStore:
+            if self.fixed:
+                raise NotKept("store %s holds no %s state under %s" % (path, kind, key[:12]))
+            return None
+        try:
+            tx = store.reader()
+            meta = tx.get(kind, "meta")
+            if not isinstance(meta, dict) or meta.get("key") != key:
+                if parts is not None and say is not None:
+                    before = meta.get("parts") if isinstance(meta, dict) else None
+                    if isinstance(before, dict):
+                        differ = sorted(name for name in set(before) | set(parts) if before.get(name) != parts.get(name))
+                        why = "changed since %s: %s" % (str(meta.get("key", ""))[:12], ", ".join(differ) or "nothing")
+                    else:
+                        why = "nothing kept before"
+                    say("  %s: no state kept under %s; %s" % (self.slot, key[:12], why))
+                state = None
+            else:
+                seen = meta.get("reads")
+                moved = [read[1] for read in seen if not reads.unchanged([read])] if seen else []
+                recorded = meta.get("code")
+                if moved:
+                    if say is not None:
+                        say("  %s: the state under %s read files that changed: %s" % (self.slot, key[:12], ", ".join(moved[:4])))
+                    state = None
+                elif not code_ran.hit(recorded):
+                    if say is not None:
+                        say("  %s: the state under %s was made by other code: %s" % (
+                            self.slot, key[:12], ", ".join(code_ran.changed_files(recorded)[:4]) if recorded else "no code recorded"))
+                    state = None
+                else:
+                    n = int(meta["chunks"])
+                    chunks = []
+                    for i in range(n):
+                        chunk = tx.get_bytes(kind, "pkl:%d" % i)
+                        if chunk is None:
+                            chunks = None
+                            break
+                        chunks.append(chunk)
+                    if chunks is None:
+                        state = None
+                    else:
+                        data = b"".join(chunks)
+                        expected = int(meta.get("bytes", len(data)))
+                        state = pickle.loads(data) if len(data) == expected else None
+        finally:
+            store.close()
+        if state is None and self.fixed:
+            raise NotKept("store %s holds no %s state under %s: stage 1 keeps it (--keep-store), stage 2 reads it only (--kept-store)" % (path, kind, key[:12]))
+        return state
+
+    def save(self, key, state, parts=None, reads=None, code=None):
+        if self.fixed:
+            raise NotKept("store %s is read only (--kept-store): no state is kept there" % self.kind())
+        from bake.shared import paths
+        from bake.shared.store import Store
+        kind = self.kind()
+        data = pickle.dumps(state, protocol=pickle.HIGHEST_PROTOCOL)
+        chunks = [data[i:i + CHUNK_BYTES] for i in range(0, len(data), CHUNK_BYTES)] or [b""]
+        meta = {"key": key, "parts": parts, "reads": reads, "code": code, "chunks": len(chunks), "bytes": len(data)}
+        store = Store(self.store_path or paths.bake_store())
+        try:
+            with store.tx() as tx:
+                tx.put(kind, "meta", meta, STORE_BY)
+                keep_keys = {"meta"}
+                for i, part in enumerate(chunks):
+                    k = "pkl:%d" % i
+                    keep_keys.add(k)
+                    tx.put_bytes(kind, k, part, STORE_BY)
+                for old in tx.keys(kind):
+                    if old not in keep_keys:
+                        tx.remove(kind, old, STORE_BY)
+        finally:
+            store.close()
 
 
 class Keep(NamedTuple):

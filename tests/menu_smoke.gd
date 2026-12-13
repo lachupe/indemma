@@ -738,13 +738,12 @@ func help_checks(registry: MenuRegistry, _keys: InputBindings) -> void:
 		and page.foot.help.text.contains("right drag orbits") and page.foot.help.text.contains("ghost"),
 		"its Bindings tab shows the list, and at its foot the mouse, Escape and ghost help")
 	check(page.foot.grid.get_child_count() == InputBindings.NATIVE.size() * 2, "and the fixed inputs, each with what it does")
-	for what: String in ["Reload", "Reset"]:
-		var button: Button = page.find_child("Rules" + what, true, false) as Button
-		check(button != null and button.is_visible_in_tree(), "the footer's rules files: %s" % what)
+	var reload_btn: Button = page.find_child("RulesReload", true, false) as Button
+	check(reload_btn != null and reload_btn.is_visible_in_tree(), "the footer's rules files: Reload")
 	var ai_setup: Button = page.find_child("AiSetup", true, false) as Button
 	check(ai_setup != null and ai_setup.is_visible_in_tree(), "the footer opens AI Setup & Convert…")
 	var copy_reset: Button = settings.find_child("CopyReset", true, false) as Button
-	check(copy_reset != null and copy_reset.is_visible_in_tree(), "the Settings head opens Copy / Reset Char…")
+	check(copy_reset != null and copy_reset.is_visible_in_tree(), "Client Settings opens Copy / Reset rules…")
 	page.tabs.current_tab = KeysDialog.TABS.find("aliases")
 	await settle(1)
 	check(page.list.is_visible_in_tree() and not page.foot.visible, "Aliases shows its list, no foot")

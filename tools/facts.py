@@ -38,6 +38,7 @@ ROOT = store_paths.ROOT
 REGISTRY = os.path.join("docs", "contracts", "facts.json")
 MAP_PAGE = os.path.join("docs", "architecture", "where-things-are-decided.md")
 SCANNED = ("bake", "tools", "src")
+COMMITTED_LAYERS = "data/overlays/"
 SOURCE = ("*.py", "*.gd")
 # This tool and the registry name every pattern; they are no copy.
 SELF = {"tools/facts.py", "tests/test_fact_owners.py"}
@@ -128,6 +129,9 @@ def problems(root: str = ROOT, registry: dict | None = None) -> list[str]:
             elif ":" in where and where.split(":", 1)[1] not in read(root, file_of(where)):
                 out.append("%s: its %s %s names %s, which the file no longer has" % (ident, what, file_of(where),
                                                                                      where.split(":", 1)[1]))
+        record = (row.get("record") or "").split(" ", 1)[0].split("#", 1)[0].rstrip(",;")
+        if record.startswith(COMMITTED_LAYERS) and not os.path.exists(os.path.join(root, record)):
+            out.append("%s: its record %s does not exist (a layer under %s is a committed file)" % (ident, record, COMMITTED_LAYERS))
         for forbid in row.get("forbid", []):
             found = matches(root, forbid["pattern"], forbid.get("paths"))
             allowed = set(forbid.get("allow", [])) | set(forbid.get("known", []))

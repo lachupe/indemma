@@ -218,7 +218,6 @@ ELVEN_REGIONS = ('grey_havens', 'rivendell', 'lorien', 'valinor')
 ELVEN_WORDS = re.compile(r'\b(?:elf|elves|elven|elvish|eldar|silvan|noldor|sindar)\b')
 HUT_LOOK = {'mannish': 'timber', 'dunland': 'round', 'dwarven': 'stone', 'orc': 'lean_to', 'troll': 'lean_to', 'hobbit': 'shire'}
 ELVEN_PEOPLES = ('elven', 'silvan')
-PEOPLE = None
 STONE_WORDS = re.compile(r'\b(?:stones?|stone-built|stonework|rock)\b')
 LEAN_WORDS = re.compile(r'\b(?:lean-?tos?|of (?:branches|sticks|boughs|hides|skins))\b')
 SEVERAL = re.compile(r'\b(?:huts|hovels|shacks|sheds|cabins|cottages|shanties|houses|dwellings|buildings|structures|barns|stables|'
@@ -258,11 +257,11 @@ def builders(reading):
             yield str(who or ''), str(what or '').lower(), str(row[3])
 
 
-def hut_culture(key):
-    """(culture, why) of a hut, a barn, a stable or a house beside the room of overlay key `key`: the room's people (bake/inputs/folk.py, the one
+def hut_culture(key, people):
+    """(culture, why) of a hut, a barn, a stable or a house beside the room of overlay key `key`: the room's people in `people` (bake/inputs/folk.py, the one
     owner of place.people, O1), as a row of HUT_LOOK (a people with none of its own by its `size_as` row: Dunedain, Rohan, Beorning huts
     are Men's), Men's where none is known. culture None: an elven people's (never drawn)."""
-    people = folk.people_of(key, PEOPLE)
+    people = folk.people_of(key, people)
     if people in ELVEN_PEOPLES:
         return None, 'built by %s: never a hut' % people
     row = people if people in HUT_LOOK else folk.size_as(people) if people else 'mannish'
@@ -364,7 +363,7 @@ def _cities(mm):
     return town_houses.cities(mm)
 
 
-def hut_frontage(p, room, mm, reading, region, cells=None, kind='hut', key='', rid=None):
+def hut_frontage(p, room, mm, reading, region, people, cells=None, kind='hut', key='', rid=None):
     """Where and how a hut the reading sees beside the room stands: {'look', 'side', 'how', 'culture', 'why'}, or
     {'skip': reason}. Only a hut seen beside the room: not one that is the room, nor the room an exit leads to, nor a
     hut room near it (hut_nearby()), nor one far off, nor in a room indoors, on the water or in a street (TownKit's
@@ -381,14 +380,14 @@ def hut_frontage(p, room, mm, reading, region, cells=None, kind='hut', key='', r
         return {'skip': 'the room is the %s itself (%s)' % (kind, room.get('name', ''))}
     said = ' '.join(str(p.get(f, '')) for f in ('what', 'where', 'e')).lower()
     if region in ELVEN_REGIONS:
-        elven = ELVEN_WORDS.search(said) or folk.people_of(key, PEOPLE) in ELVEN_PEOPLES
+        elven = ELVEN_WORDS.search(said) or folk.people_of(key, people) in ELVEN_PEOPLES
         return {'skip': 'an elven region (%s): no mannish huts in elven places%s' % (
             region, '; the words describe an elven structure' if elven else '')}
     city = city_house(mm, rid)
     if city is not None and town_houses.town_house(city[1]) is None:
         return {'skip': 'a room of the city of %s: no cottage in a city, and no town house of its people yet (%s, docs/model-requests.md)' % (
             city[0], town_houses.MODEL_GAPS.get(city[1], city[1]))}
-    culture, why = hut_culture(key)
+    culture, why = hut_culture(key, people)
     if culture is None and city is None:
         return {'skip': 'the words describe an elven structure (%s)' % why}
     if FAR.search(said):
@@ -423,9 +422,9 @@ def hut_frontage(p, room, mm, reading, region, cells=None, kind='hut', key='', r
             'one': city is not None}
 
 
-def frontage(p, room, mm, reading, region, cells=None, kind='hut', key='', rid=None):
+def frontage(p, room, mm, reading, region, people, cells=None, kind='hut', key='', rid=None):
     """Package 5's name for hut_frontage(): a hut, a barn, a stable or a house seen beside the room."""
-    return hut_frontage(p, room, mm, reading, region, cells, kind, key, rid)
+    return hut_frontage(p, room, mm, reading, region, people, cells, kind, key, rid)
 
 
 def hand_rooms(entries):
@@ -561,8 +560,9 @@ def row_value(f):
 class Baker:
     """The bake over one map: the registry, the rules, the hand layers, the regions, and the tallies of the report."""
 
-    def __init__(self, mm, keys, readings, reg, rules, hand=None, regions=None, sets=None, rr7=None, contents=None):
+    def __init__(self, mm, keys, readings, reg, rules, hand=None, regions=None, sets=None, rr7=None, contents=None, people=None):
         self.mm, self.keys, self.readings, self.reg, self.rules = mm, keys, readings, reg, rules
+        self.people = dict(people or {})
         self.contents = contents or {'lines': {}, 'kinds': {}}
         self.contents_filled = collections.Counter()
         self.rr7 = rr7 or {}
@@ -728,7 +728,7 @@ class Baker:
             return
         hut = {}
         if kind in FRONTAGE_KINDS:
-            hut = frontage(p, room, self.mm, ctx['reading'], self.regions.get(ctx['i'], ''), self.cells, kind, ctx['key'], ctx['i'])
+            hut = frontage(p, room, self.mm, ctx['reading'], self.regions.get(ctx['i'], ''), self.people, self.cells, kind, ctx['key'], ctx['i'])
             if 'skip' in hut:
                 decide('placement')
                 self.huts['skipped'].append({'key': ctx['key'], 'name': room.get('name', ''), 'kind': kind, 'quote': quote,
@@ -935,12 +935,13 @@ class Baker:
                     self.words['filled'][kind_of(it['prop'])] -= 1
 
 
-def plan(mm, keys, readings, answers, reg, rules, hand=None, regions=None, sets=None, rr7=None, contents=None):
+def plan(mm, keys, readings, answers, reg, rules, hand=None, regions=None, sets=None, rr7=None, contents=None, people=None):
     """(rooms, report, baked): the layer's rooms (one entry for every room with a stable overlay key), the bake report, and baked: MMapper id -> Room (the diff's input).
-    answers: MMapper id -> the word rules' answer (bake/props/word_rules.py); reg: the registry; rules: data/props/rules.json.
+    answers: MMapper id -> the word rules' answer (bake/props/word_rules.py); reg: the registry; rules: data/props/rules.json; people: {overlay
+    key: the people who built the room} (the store's `people` pieces; a room not in it has none known).
     Raises BakeError on more kinds with no registry row than data/count_bands.json lets warn (unregistered()) or an outcome outside the
     closed set."""
-    baker = Baker(mm, keys, readings, reg, rules, hand, regions, sets, rr7, contents)
+    baker = Baker(mm, keys, readings, reg, rules, hand, regions, sets, rr7, contents, people)
     rooms, baked = {}, {}
     for i in sorted(keys):
         rooms[keys[i]], baked[i] = baker.room(keys[i], i, answers[i])

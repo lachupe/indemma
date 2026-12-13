@@ -25,6 +25,7 @@ the worktree root. Machine limits come from `tools/machine.sh --show`, never fro
 | make a worktree ready; land; write the hand-over line | [landing.md](landing.md) |
 | create or rebuild a task record; roll the CHANGELOG | [landing.md](landing.md#task-records) |
 | refresh found.json; trial or real release bake; compare two bakes | [found-and-bake.md](found-and-bake.md) |
+| understand the release bake: every step, its inputs and outputs, resume, why it is complicated | [bake-steps.md](../current/bake-steps.md) |
 | take in a new map: every map-bound file and the command that remakes it | [new-map-intake.md](new-map-intake.md) |
 | pull, check or push the store; what belongs in `keep/` | [store-and-machine.md](store-and-machine.md) |
 | a library or release checkout; put a model into the release, reserve or retire it (`assets.py`) | [store-and-machine.md](store-and-machine.md#the-library-and-the-release-set-assetspy) |

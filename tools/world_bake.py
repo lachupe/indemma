@@ -231,8 +231,6 @@ def argument_parser():
     parser.add_argument("--found", default=FOUND_PATH, help="the found layer whose `bake` section is read (default: data/overlays/found.json)")
     parser.add_argument("--allow-stale-bake", action="store_true", help="only warn where found.json's `bake` is stamped for other layers than its header's")
     parser.add_argument("--no-census", action="store_true", help="skip the rect parity check against step 4's census_storyoff pieces")
-    parser.add_argument("--edges", required=True, metavar="FILE", help="what the edges step (`python3 -m bake.edges.transform_edges`) wrote: the edge table the coarse bodies read (bake/coarse_plan/coarse_bodies.py)")
-    parser.add_argument("--edge-land", default=None, metavar="FILE", help="stage 2: the edge table answered by stage 1's land (bake/edge_land/transform_edge_land.py), read from fine_field on and shipped in place of --edges")
     parser.add_argument("--people", required=True, metavar="FILE", help="what the release's people step "
                         "(`python3 -m bake.people.transform_people`, O1, ADR 0256) wrote: who built each room; the land's fronts read it")
     parser.add_argument("--front-stairs", required=True, metavar="FILE", help="what the layout step wrote with no land: the placed ways of every space's "
@@ -274,11 +272,14 @@ def argument_parser():
                         "what they read and the code they run, and skip the passes when the key matches (bake/shared/story_cache.py); off: run them every time")
     parser.add_argument("--story-check", action="store_true", help="--story-passes: run the passes even when the story cache has their shifts, and fail unless the bytes are the same")
     parser.add_argument("--snapshots", action="store_true",
-                        help="keep each stage's snapshot in a run folder <storage>/bake-runs/<when>-<label> (bake/shared/snapshots.py; MUME_BAKE_RUNS moves it; nothing prunes it)")
-    parser.add_argument("--snapshot-label", default="bake", metavar="LABEL", help="the run folder's label (default bake)")
+                        help="dev fix-loop tool (not used by any release tier): keep each stage's snapshot in <storage>/bake-runs/<when>-<label> (bake/shared/snapshots.py; MUME_BAKE_RUNS moves it)")
+    parser.add_argument("--snapshot-stage-store", default=None, choices=snapshots.ORDER[:-1], metavar="NAME",
+                        help="put stage NAME's resumable context into the bake store as land_snapshot pieces (no bake-runs/ folder)")
+    parser.add_argument("--snapshot-label", default="bake", metavar="LABEL", help="dev fix-loop tool: the run folder's label (default bake)")
     parser.add_argument("--from-stage", default=None, choices=snapshots.ORDER[1:], metavar="NAME",
-                        help="run from stage NAME on the snapshot of the stage before it (the newest run that has one, or --snapshot-run); no story passes: the snapshot holds their shifts")
-    parser.add_argument("--snapshot-run", default=None, metavar="DIR", help="the run folder --from-stage reads (default: the newest with that snapshot)")
+                        help="run from stage NAME on the snapshot of the stage before it (--snapshot-store, or dev --snapshot-run); no story passes: the snapshot holds their shifts")
+    parser.add_argument("--snapshot-run", default=None, metavar="DIR", help="dev fix-loop tool (not used by any release tier): the run folder --from-stage reads")
+    parser.add_argument("--snapshot-store", action="store_true", help="--from-stage reads the land_snapshot pieces from the bake store instead of a run folder")
     return parser
 
 
@@ -352,7 +353,7 @@ def bake(argv, made):
     ctx.reads = PROCESS_READS
     run = snapshots.Run.new(sys.argv[1:] if argv is None else argv, args.snapshot_label,
                             inputs=bake_inputs.input_sums(manifest_arguments(args))) if args.snapshots else None
-    return run_stages(ctx, STAGES, run)
+    return run_stages(ctx, STAGES, run, sys.argv[1:] if argv is None else argv)
 
 
 def hold_people(args):
@@ -371,8 +372,38 @@ def write_twins(out):
     log("  twins: %d binary twins of the game's JSON files (bake/shared/godot_variant.py)" % len(written))
 
 
-def shipped_edges(args):
-    return args.edge_land or args.edges
+def edges_table_of(ctx):
+    table = getattr(ctx, "_edges_table", None)
+    if table is not None:
+        return table
+    args = ctx.args
+    if getattr(args, "ledges", False):
+        from bake.edge_land import answered_edges
+        table = answered_edges.load_answered(args.map)
+    else:
+        from bake.edges import edge_pieces
+        table = edge_pieces.load_table(args.map)
+    ctx._edges_table = table
+    return table
+
+
+def edges_digest_of(args):
+    from bake.edges import edge_pieces
+    from bake.shared import step_pieces
+    if getattr(args, "ledges", False):
+        from bake.edge_land import answered_edges
+        return step_pieces.kinds_digest(edge_pieces.KINDS + (answered_edges.ANSWER, answered_edges.ASKED))
+    return step_pieces.kinds_digest(edge_pieces.KINDS)
+
+
+def edges_houses_of(ctx):
+    table = getattr(ctx, "_edges_table", None)
+    if table is not None:
+        return table
+    if getattr(ctx.args, "ledges", False):
+        return edges_table_of(ctx)
+    from bake.edges import edge_pieces
+    return {"houses": edge_pieces.load_houses()}
 
 
 def manifest_arguments(args):
@@ -381,21 +412,26 @@ def manifest_arguments(args):
     return dict(named, arda=named.get("arda") or store_paths.arda())
 
 
-def run_stages(ctx, stages, run):
+def run_stages(ctx, stages, run, argv=()):
     """The stages in order; with a snapshot run, each stage's snapshot after it (bake/shared/snapshots.py)."""
     if run is not None:
         log(f"  snapshot run: {run.path}")
     snapshots.ACTIVE = run
+    store_stage = getattr(ctx.args, "snapshot_stage_store", None)
     try:
         for stage in stages:
             began = time.monotonic()
             code = stage(ctx)
             if code is not None:
                 return code
+            name = snapshots.stage_name(stage)
             if run is not None:
-                name = snapshots.stage_name(stage)
                 summary = run.stage(ctx, name, time.monotonic() - began)
                 log("  snapshot %s (%.0fs)" % (name, summary["snapshot_seconds"]))
+            if store_stage and name == store_stage:
+                snap_began = time.monotonic()
+                nbytes, nchunks = snapshots.put_store_snapshot(store_paths.bake_store(), name, ctx, argv)
+                log("  snapshot %s -> store (%d MB in %d chunks, %.1fs)" % (name, nbytes >> 20, nchunks, time.monotonic() - snap_began))
     finally:
         snapshots.ACTIVE = None
     if (write_stage in stages or planes_stage in stages) and not ctx.args.story_shifts_only and os.path.isdir(ctx.args.out):
@@ -409,17 +445,26 @@ def bake_from(args, argv, made):
     """--from-stage NAME: the snapshot of the stage before NAME, then NAME and the stages after it."""
     names = [snapshots.stage_name(stage) for stage in STAGES]
     before = names[names.index(args.from_stage) - 1]
-    parent = snapshots.find(before, args.snapshot_run)
-    if parent is None:
-        sys.exit("no snapshot of stage %s%s (bake once with --snapshots)" % (before, " in " + args.snapshot_run if args.snapshot_run else ""))
-    folder = parent.folder(before)
-    log("from stage %s: the snapshot of %s in %s" % (args.from_stage, before, parent.path))
-    said = snapshots.same_flags(parent.record["argv"])
     asked = snapshots.same_flags(sys.argv[1:] if argv is None else argv)
-    if said != asked:
-        log("  warning: the snapshot was made with %s" % " ".join(said))
-    now_inputs = bake_inputs.input_sums(manifest_arguments(args))
-    ctx = snapshots.load_ctx(BakeContext, args, folder)
+    now_inputs = bake_inputs.input_sums(manifest_arguments(args)) if args.snapshots else None
+    parent = None
+    folder = None
+    if getattr(args, "snapshot_store", False):
+        log("from stage %s: the store snapshot of %s" % (args.from_stage, before))
+        ctx, meta = snapshots.load_store_snapshot(store_paths.bake_store(), before, BakeContext, args)
+        said = snapshots.same_flags(meta.get("argv") or [])
+        if said != asked:
+            log("  warning: the snapshot was made with %s" % " ".join(said))
+    else:
+        parent = snapshots.find(before, args.snapshot_run)
+        if parent is None:
+            sys.exit("no snapshot of stage %s%s (bake once with --snapshots)" % (before, " in " + args.snapshot_run if args.snapshot_run else ""))
+        folder = parent.folder(before)
+        log("from stage %s: the snapshot of %s in %s" % (args.from_stage, before, parent.path))
+        said = snapshots.same_flags(parent.record["argv"])
+        if said != asked:
+            log("  warning: the snapshot was made with %s" % " ".join(said))
+        ctx = snapshots.load_ctx(BakeContext, args, folder)
     rest_stages = names[names.index(args.from_stage):]
     ctx.settle = settle_of(args) if "write" in rest_stages else None
     ctx.census = None if getattr(args, "story_shifts_only", False) or "write" not in rest_stages else census_of(args)
@@ -435,16 +480,18 @@ def bake_from(args, argv, made):
             made.append(store_paths.scratch_dir("planes-faces-"))
             args.surface_dump = os.path.join(made[-1], "surface_inputs.pkl")
         ctx.planes_dump = args.surface_dump
-        kept = os.path.join(parent.folder("fine_field") or "", "surface_inputs.pkl")
+        kept = os.path.join(parent.folder("fine_field") or "", "surface_inputs.pkl") if parent is not None else ""
         if names.index(args.from_stage) > names.index("fine_field"):
-            if not os.path.exists(kept):
-                sys.exit("the run %s kept no surface inputs (bake it with --planes-faces)" % parent.path)
+            if not kept or not os.path.exists(kept):
+                sys.exit("the run %s kept no surface inputs (bake it with --planes-faces)" % (parent.path if parent is not None else "store"))
             shutil.copy2(kept, args.surface_dump)
     if args.from_stage == "planes":
+        if not folder:
+            sys.exit("--from-stage planes requires a run folder snapshot, not --snapshot-store")
         os.makedirs(args.out, exist_ok=True)
         shutil.copytree(os.path.join(folder, "world"), args.out, symlinks=True, dirs_exist_ok=True)
     run = snapshots.Run.new(sys.argv[1:] if argv is None else argv, args.snapshot_label, parent, before, inputs=now_inputs) if args.snapshots else None
-    return run_stages(ctx, STAGES[names.index(args.from_stage):], run)
+    return run_stages(ctx, STAGES[names.index(args.from_stage):], run, sys.argv[1:] if argv is None else argv)
 
 
 def fine_field_stage(ctx):
@@ -460,17 +507,14 @@ def fine_field_stage(ctx):
         log("  warning: no settle_input pieces (step 4): built groups, the rivers under bridges, the banks risen and the decks are not settled; the floors are the land's")
     land_extras = read_land_extras()
     floors_only = bool(args.story_shifts_only and story and not set(story.get("storeys") or ()) & set(story.get("solved") or ()))
-    if floors_only:
-        pass
-    elif os.path.exists(shipped_edges(args)):
-        coarse_ridges, _ = coarse_bodies.coarse_plan(args.map, shipped_edges(args), {str(i): v for i, v in height.items() if isinstance(v, (int, float))}, hand_layer_files.OVERLAYS, args.out)
+    if not floors_only:
+        coarse_ridges, _ = coarse_bodies.coarse_plan(args.map, lambda: edges_table_of(ctx), {str(i): v for i, v in height.items() if isinstance(v, (int, float))}, hand_layer_files.OVERLAYS, args.out, edges_digest_of(args))
         land_extras["ridges"] = list(land_extras["ridges"]) + coarse_ridges; log("  coarse bodies: %d land records" % len(coarse_ridges))
-    else: log("  warning: no %s (tools/edges_bake.sh): no coarse bodies" % shipped_edges(args))  # noqa: E701
     clock.lap("land_extras, coarse_bodies")
     open_sides, sea_rooms = hand_open_sides()
     sea_level = float(heights["height_curve"][0][1])
     solved = {"hand": not args.story_shifts_only, "mode": "off" if args.story_shifts_only else args.surface, "workers": args.surface_workers or configured_workers(), "dump": args.surface_dump, "cache": args.surface_cache, "resume": tile_keep.resume_of(args), "floors_only": floors_only, "land_extras": land_extras, "tile_keep": tile_keep.tile_keep_of(args),
-              "edges": shipped_edges(args), "summits": hand_summits, "rivers": hand_courses, "open_sides": open_sides, "sea_rooms": sea_rooms, "sea_level": sea_level, "sea_cliffs": sorted([r, sd] for r, sd in side_hand.sea_cliffs(args.map)),
+              "edges": None if floors_only else edges_houses_of(ctx), "summits": hand_summits, "rivers": hand_courses, "open_sides": open_sides, "sea_rooms": sea_rooms, "sea_level": sea_level, "sea_cliffs": sorted([r, sd] for r, sd in side_hand.sea_cliffs(args.map)),
               "statements": args.statements, "house_rooms": sorted(solve["house_rooms"]), "bed_floors": {b: row["floor"] for b, row in (solve.get("beds") or {}).items()},
               **landform_field.canyon_inputs(landform_field.load(args.out)), "statement_edges": (story or {}).get("statement_edges") or [], "unions": (story or {}).get("unions") or [],
               "steps": [(u, l, e["need"]) for (u, l), e in ((story or {}).get("needs") or {}).items()],
@@ -708,11 +752,11 @@ def planes_stage(ctx):
     from bake.planes import sites as site_step
     from bake.cave_shell import rooms as shell_rooms
     from bake.rooms import room_floors
-    edges = shipped_edges(args)
-    site_step.write(args.map, edges, args.out, log)
+    edges_data = edges_table_of(ctx)
+    site_step.write(args.map, edges_data, args.out, log)
     if not args.tail_steps:
         play_zones.write(args.out, log)
-    room_floors.write(args.map, shell_rooms.floor_rooms(edges, args.map) if os.path.exists(edges) else None, args.out, log)
+    room_floors.write(args.map, shell_rooms.floor_rooms(edges_data, args.map), args.out, log)
     planes_clock = stage_clocks.Parts()
     if args.planes_faces != "off" and planes_dump:
         import planes_faces_stage
@@ -743,7 +787,7 @@ def planes_stage(ctx):
     from bake.surface import cover_stage
     cover = lambda: cover_stage.run(args.out, args.map, say=log, field_step="cover_field." + args.tile_pieces if getattr(args, "tile_pieces", None) else None)  # noqa: E731
     book = (ctx.finished or {}).get("receipts")
-    store, scratch = ways_store(args)
+    store, scratch = ways_store(ctx)
     ways = store if scratch is None else None
     try:
         ran = stage_clocks.after_planes(planes_clock, args.lean_land, paint, lambda: (side_pieces.after_planes(args.map, args.out, hand_layer_files.OVERLAYS, log, book, bool(getattr(args, "tile_pieces", None)), store), cave_shell.in_bake(args.out, args.map, log, ways)), cover,
@@ -788,7 +832,8 @@ def ledges_of(args):
     return {"planned": ledge_courses.planned(pieces), "kept": ledge_courses.kept(pieces)}
 
 
-def ways_store(args):
+def ways_store(ctx):
+    args = ctx.args
     if getattr(args, "tile_pieces", None):
         return store_paths.bake_store(), None
     from bake.cave_shell import shell_members
@@ -797,7 +842,7 @@ def ways_store(args):
     path = os.path.join(scratch, "pieces.sqlite")
     store = Store(path)
     try:
-        shell_members.put_step(store, shipped_edges(args), args.map)
+        shell_members.put_step(store, edges_table_of(ctx), args.map)
     finally:
         store.close()
     return path, scratch

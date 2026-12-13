@@ -469,18 +469,23 @@ class Houses(unittest.TestCase):
     beside it; in the Shire it is a hobbit-hole whoever the words say built it, never a Man's cottage."""
     DESC = 'A field of barley. To the north lies a small farmhouse.'
 
-    def bake_in(self, region, place='north', what='a small farmhouse', desc=DESC, key='mume:1'):
-        # the room's people is the owner's (bake/inputs/folk.py, O1): the Shire's hobbits, elsewhere Men
-        pb.PEOPLE = {key: 'hobbit' if region == 'shire' else 'mannish'}
-        self.addCleanup(setattr, pb, 'PEOPLE', None)
+    def bake_in(self, region, place='north', what='a small farmhouse', desc=DESC, key='mume:1', people=None):
+        people = people or {key: 'hobbit' if region == 'shire' else 'mannish'}
         mm = {1: {'name': 'Field', 'desc': desc, 'contents': '', 'terrain': 'FIELD'}}
         reading = {'props': [prop('house', 'lies a small farmhouse', what=what, where='to the north')], 'features': [],
                    'exits': {}}
         dump = {1: {'words': [], 'tally': {}, 'variant': -1, 'today': [], 'doors': [], 'open': []}}
         said = {'p0': {'kind': 'house', 'n': 1, 'place': place, 'verdict': 'right'}}
         rooms, report, _ = pb.plan(mm, {1: key}, {key: reading}, dump, REG, RULES, regions={1: region}, sets=SETS,
-                                   rr7={key: said})
+                                   rr7={key: said}, people=people)
         return names(rooms[key]), report
+
+    def test_the_people_reach_the_bake_through_plan_alone(self):
+        self.assertFalse(hasattr(pb, 'PEOPLE'))
+        hobbit, _ = self.bake_in('bree', people={'mume:1': 'hobbit'})
+        mannish, _ = self.bake_in('bree', people={'mume:1': 'mannish'})
+        self.assertNotEqual(hobbit, mannish)
+        self.assertEqual(self.bake_in('bree', people={'mume:1': 'mannish'})[0], mannish)
 
     def test_a_house_seen_far_off_is_not_drawn_anywhere(self):
         for region in ('shire', 'eriador', ''):
@@ -500,15 +505,13 @@ class Houses(unittest.TestCase):
 
     def test_a_shire_house_of_stone_is_the_shires_stone_house_and_men_build_none_there(self):
         self.assertEqual(pb.frontage_look('house', 'hobbit', 'a small stone building', 'k'), 'shire_stone')
-        # the people is the room's (bake/inputs/folk.py, O1): who built it is decided once, never by the hut's own reading here
-        pb.PEOPLE = {'mume:1': 'mannish', 'mume:2': 'hobbit', 'mume:3': 'elven', 'mume:4': 'rohan', 'mume:5': 'silvan'}
-        self.addCleanup(setattr, pb, 'PEOPLE', None)
-        self.assertEqual(pb.hut_culture('mume:1')[0], 'mannish')
-        self.assertEqual(pb.hut_culture('mume:2')[0], 'hobbit')
-        self.assertIsNone(pb.hut_culture('mume:3')[0])
-        self.assertEqual(pb.hut_culture('mume:4')[0], 'mannish', "a Rohan hut is Men's (its size_as row)")
-        self.assertIsNone(pb.hut_culture('mume:5')[0])
-        self.assertEqual(pb.hut_culture('mume:9')[0], 'mannish', "none known: Men's")
+        people = {'mume:1': 'mannish', 'mume:2': 'hobbit', 'mume:3': 'elven', 'mume:4': 'rohan', 'mume:5': 'silvan'}
+        self.assertEqual(pb.hut_culture('mume:1', people)[0], 'mannish')
+        self.assertEqual(pb.hut_culture('mume:2', people)[0], 'hobbit')
+        self.assertIsNone(pb.hut_culture('mume:3', people)[0])
+        self.assertEqual(pb.hut_culture('mume:4', people)[0], 'mannish', "a Rohan hut is Men's (its size_as row)")
+        self.assertIsNone(pb.hut_culture('mume:5', people)[0])
+        self.assertEqual(pb.hut_culture('mume:9', people)[0], 'mannish', "none known: Men's")
         self.assertEqual(pb.frontage_look('house', 'mannish', 'a small farmhouse', 'k') in pb.HOUSE_TIMBER, True)
 
 

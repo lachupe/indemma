@@ -15,6 +15,7 @@ import collections.abc
 import json
 import os
 import pickle
+import shutil
 import zlib
 
 from bake.planes.named import rooms_named
@@ -32,6 +33,9 @@ class NoKeep:
         return None
 
     def save(self, k, outcome, land=None):
+        pass
+
+    def committed(self, k):
         pass
 
 
@@ -275,7 +279,8 @@ class PieceKeep:
         self.say, self.box, self.cells = say, box, [tuple(c) for c in cells]
         self.keys = [tile_key(c) for c in self.cells]
         self.keep = os.path.join(scratch, "tile-pieces")
-        os.makedirs(self.keep, exist_ok=True)
+        shutil.rmtree(self.keep, ignore_errors=True)
+        os.makedirs(self.keep)
         self.rec = tile_pieces.TileRecords(step, base=base, store=store)
         with open(os.path.join(world, "world.json")) as handle:
             meta = json.load(handle)
@@ -359,6 +364,18 @@ class PieceKeep:
     def save(self, k, outcome, land=None):
         if outcome[0] == "solved":
             self._live(k, land, outcome_bytes(outcome[1], outcome[2]))
+
+    def committed(self, k):
+        """Tile k committed into the world (in the parent): an outcome solved in this run is put at once with the land it was solved on
+        (TileRecords.keep()), so a stopped run keeps it and the next run replays it; a replayed tile's piece stands as it is."""
+        path = os.path.join(self.keep, self.keys[k])
+        if not os.path.exists(path + ".pkz"):
+            return
+        with open(path + ".pkz", "rb") as handle:
+            data = handle.read()
+        with open(path + ".live") as handle:
+            live = {q: v for q, v in json.load(handle).items() if v is not None}
+        self.rec.keep(self.keys[k], data, live)
 
     def finish(self, rows):
         """After the tiles (in the parent): every tile's outcome and live part put, the order piece, the cursor; `rows` {k: report row}.

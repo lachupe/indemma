@@ -4558,7 +4558,7 @@
    "sees": "which lines of a room's frozen contents can seed static props. Dropped and portable objects supply no candidates, while fixture and structure evidence can feed the prop rules",
    "stage": "props bake",
    "owner": "data/props/rules.json:frozen_contents",
-   "record": "data/overlays/props.json.gz (a room's baked_props and their evidence)",
+   "record": "piece props_room, key the room's overlay key (bake/props/kinds.py ROOM): its baked_props and their evidence; release step props",
    "readers": [
     "bake/rooms/room_props.gd:prop_texts",
     "bake/props/contents.py:eligible_lines",
@@ -4579,7 +4579,7 @@
    "sees": "the room's prop a thing stands on (a lantern on the cart, a candle on the table): the host its words name, never hung or set along the walls instead",
    "stage": "props bake",
    "owner": "bake/props/decide.py:stand_on",
-   "record": "data/overlays/props.json.gz (a baked prop's `on`)",
+   "record": "piece props_room, key the room's overlay key (bake/props/kinds.py ROOM): a baked prop's `on`",
    "readers": [
     "src/shared/map/overlay_schema.gd",
     "src/runtime/rooms/map_props.gd"
@@ -4614,7 +4614,7 @@
    "sees": "the room a landmark the words see stands in (a well, a fountain, ruins, a tent): the room it is in, never also the room beside it whose words see it through the way",
    "stage": "props bake",
    "owner": "bake/props/decide.py:drop_seen_beyond",
-   "record": "data/overlays/props.json.gz (a room's baked_props)",
+   "record": "piece props_room, key the room's overlay key (bake/props/kinds.py ROOM): its baked_props",
    "readers": [
     "src/shared/map/overlay_schema.gd",
     "src/runtime/rooms/map_props.gd"

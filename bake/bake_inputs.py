@@ -107,7 +107,7 @@ INPUTS.update({os.path.relpath(hand_layer_files.path_of(layer), PROJECT).replace
 INPUTS["data/overlays/readings_sides.json"] = "read"
 INPUTS.update({rel: "read" for rel in step_row("props").data if rel not in INPUTS})
 NOT_READ = tuple(os.path.relpath(hand_layer_files.path_of(layer), PROJECT).replace(os.sep, "/") for layer in NOT_YET_INPUTS)
-ARGUMENT_INPUTS = {"map": "read", "arda": "fit", "edges": "fine_field", "edge_land": "fine_field",
+ARGUMENT_INPUTS = {"map": "read", "arda": "fit",
                    "front_stairs": "planes",
                    "people": "read",
                    "recipe": "read", "found": "read", "spaces": "read", "statements": "solve", "facts_hand": "solve",

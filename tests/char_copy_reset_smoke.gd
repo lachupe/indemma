@@ -75,13 +75,14 @@ func run() -> void:
 
 	var settings := SettingsWindow.new()
 	root.add_child(settings)
-	check(settings.find_child("CopyReset", true, false) != null, "the Settings head opens Copy / Reset Char…")
+	check(settings.find_child("CopyReset", true, false) == null, "Settings global head does not carry CopyReset")
 	settings.queue_free()
 	var keys := KeysDialog.new()
 	root.add_child(keys)
-	for gone: String in ["RulesFolder", "RulesImport", "RulesExport"]:
+	for gone: String in ["RulesFolder", "RulesImport", "RulesExport", "RulesReset"]:
 		check(keys.find_child(gone, true, false) == null, "no %s button" % gone)
 	check(keys.find_child("AiSetup", true, false) != null, "Client Settings surfaces AI Setup & Convert…")
+	check(keys.find_child("CopyReset", true, false) != null, "Client Settings opens unified Copy / Reset rules…")
 	check(not keys.foot.open and not keys.foot.well.visible, "fixed inputs footer starts collapsed")
 	keys.queue_free()
 	dialog.queue_free()

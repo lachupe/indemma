@@ -9,7 +9,9 @@ It runs offline in Python (`tools/world_bake.py` and its modules) on the map, Ar
 writes `data/world/`. This page covers its stages, inputs, outputs, recipes, determinism and timings. How the analysis that
 feeds it is made is in [map-knowledge.md](map-knowledge.md); how the client reads the land is in ground-and-ways.md.
 
-The plain step-by-step description (inputs, outputs, grain, why, time) is in [bake-steps.md](bake-steps.md).
+Start with [the release bake, step by step](bake-steps.md): the runner, every release step (inputs, outputs, the hard
+part, how it redoes an edit), why the bake is as complicated as it is and the simplification candidates. Where this page
+and that one disagree, that one was checked against the code last (2026-12-13; it lists this page's stale places).
 
 ## File map
 
@@ -191,10 +193,10 @@ which check reads it.
 
 ## Stage snapshots
 
-`bake/shared/snapshots.py` (FEAT.94, agent-efficiency plan C). A trial bake with `--snapshots [--snapshot-label=TASK]` keeps, in
-`<storage>/bake-runs/<when>-<label>/` (`MUME_BAKE_RUNS` moves it: release step 5 keeps its run in `5/out/runs/`, step 7 starts from it through its in/, and the release removes them with its folder), after each stage: `summary.json` (stage, seconds, the fields it set, the height field's range),
+`bake/shared/snapshots.py` (FEAT.94, agent-efficiency plan C). A dev trial bake with `--snapshots [--snapshot-label=TASK]` keeps, in
+`<storage>/bake-runs/<when>-<label>/` (`MUME_BAKE_RUNS` moves it), after each stage: `summary.json` (stage, seconds, the fields it set, the height field's range),
 `height.npz` and `ctx.pkl` (the `BakeContext`, a plain pickle: a local function in it is refused); the `fine_field` snapshot keeps the
-surface's inputs, the `write` one the written folder (`world/`). The points inside a stage (`fine_field.stamped`, `planes.*`) keep
+surface's inputs, the `write` one the written folder (`world/`). A release does not write a run folder: step 5 puts its `land` context into the bake store (`--snapshot-stage-store land`, kind `land_snapshot`) and step 7 resumes from it (`--snapshot-store`). The points inside a stage (`fine_field.stamped`, `planes.*`) keep
 the height field only (`snapshots.probe()`). Nothing goes into the repo.
 
 A join case: `MUME_BAKE_JOIN_CASE=<new folder>` on a bake makes the planes stage copy its held world folder there right before the join and write `join_args.pkl` beside it (`planes_faces_stage.write_join_case()`; the join's arguments, `join_args()`); a run knob, no key moves, the bake goes on unchanged. The case is the input of a join run outside a bake.
@@ -333,13 +335,13 @@ push); `--no-found` and `--no-push` leave steps out.
    `bake/edge_land/transform_edge_land.py` (release step 6) answers them: the bank, land and sea questions from the `side_bank` and `land_cells` pieces of
    stage 1 (the planes stage's end puts both, `bake/edge_land/land_cells_step.py` and `bake/edge_land/side_banks.py`, once a stage; `tools/preview_bake.sh`,
    which runs no planes stage, runs `bake.edge_land.side_banks` as its own step), the rock face by Godot (`bake/steps/edge_land.gd`);
-   it writes `edges_land.json.gz`, which the ways, stage 2 and the shipped table read. Before, the step read the last release's land.
+   puts `land_answer` pieces in the store (which steps 6c and 7 read directly) and writes `edges_land.json.gz` for Godot ways (`6w`/`8s`). Before, the step read the last release's land.
    Stage 2's coarse bodies and side plan see the banks and shores stage 1's do not: its surface resume misses where they differ.
 4. The bake in two stages for the ledges (fix10 round 4): stage 1 bakes the land before any notch (into the scratch folder);
    release step 6w (`bake/ways/ledge_courses.py`) plans the ledges' zigzags on that land as `ledge_course` pieces; stage 2 bakes the same inputs again with `--ledges` (a notch under each
    lane, the whole courses shipped as `ledges.json`). Without stage 2's `--ledges` no ledge ships and the client draws a ladder up every
    such face (the releases of 2026-10-22 shipped 0). Stage 2 runs `--from-stage fine_field` on stage 1's `land` snapshot, and both
-   stage 1 keeps its states in its out/ (`--keep`): stage 2 reads back from its in/ (`--kept`, a miss fails it) the stamped grid and the surface up to the notch, the ledges
+   stage 1 keeps its states in the bake store (`--keep-store`, kinds `land_keep.stamp` and `land_keep.surface`): stage 2 reads them back (`--kept-store`, a miss fails it) for the stamped grid and the surface up to the notch, the ledges
    counting only from the notch on (FEAT.107; `bake/shared/surface_resume.py`). The same bytes as the two stages baked whole.
    The read back needs both stages to plan the same ridges: the coarse bodies and the side plan read the desolation record,
    which `bake/surface/desolation.py` `record()` makes from the map, the two readings files and `data/vocab/desolation_words.json`
@@ -384,14 +386,14 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | props | which props every room gets: the readings, the registry, the word rules (a Python port of `RoomProps.derive()`), the flag sets and the hand layers | Python, whole map | store: room.rr, reading, entry, people | 3 piece kinds (`props_room`, `props_room_why`, `props_report`), no file | 22 s whole, 3 s unchanged |
 | 3l | rooms layout: the layout the room facts read; front stairs (the layout port in Python, FEAT.599: bake/layout_py layers 1-9, then layout_emit) | Python, whole map | 2p; store: room, exit, cell, entry, people, props_room | front_stairs.json/var, 6 kinds | 61 s (Godot: 115.9 s) |
 | 1t | terrain facts of this map and its area masks | Python | store 1m `area_mask`, 3l `layout_elevation` | store `terrain_fact`, `terrain_fact_area` | measured by the next cold bake (was 95.5 s as Godot) |
-| 3 | edges: every side of every room one edge with its kind | Python | store 7 | edges.json.gz/var, 14 kinds | 812.8 s |
+| 3 | edges: every side of every room one edge with its kind | Python | store 7 | store 14 kinds (no file) | 812.8 s |
 | 3r | rooms: every room's facts | Python, parallel | store 3 | rooms.json.gz/var, 3 kinds | 53.0 s |
 | 4 | bake facts: settle input and census (story off) | Godot | 2p | bake_input, census_storyoff, settle_input | 64.0 s |
-| 5 | land bake, stage 1 (no ledges) | Python, parallel tiles | 1m 1r 1t 2 2p 3 3l 4; store 1 | 52 land files (4.5 GB), 57 kinds | 745.4 s |
+| 5 | land bake, stage 1 (no ledges) | Python, parallel tiles | 2p 3l; store 1m 1r 1t 2 3 4 3l | 52 land files (4.5 GB), 57 kinds | 745.4 s |
 | 6e | edges on the land: the edge table answered by stage 1's land | Godot | 2p 3l 3r 5; store 11 | edges_land.json.gz, 3 kinds | 92.8 s |
-| 6c | the cave shell's rooms and frames | Python | 6e | 2 kinds | 7.7 s |
+| 6c | the cave shell's rooms and frames | Python | store 3 6e | 2 kinds | 7.7 s |
 | 6w | the land's layout, then every way end and ledge course on it | Godot | 2p 3l 3r 5 6e; store 10 | 9 kinds | 227.6 s |
-| 7 | world bake, stage 2 (the ledges notched): planes and faces; puts the surface's inputs and the story's receipt book for its tail | Python, parallel tiles | 1m-6e; store 27 | the world's base files, its kinds | |
+| 7 | world bake, stage 2 (the ledges notched): planes and faces; puts the surface's inputs and the story's receipt book for its tail | Python, parallel tiles | 2p 3l 5; store 1m 1r 1t 2 3 4 3l 6e 6c 6w | the world's base files, its kinds | |
 | 7p | the paint on the final plates, the walks' ends on the final land | Python | 7; store (surface's inputs, constraints) | paint.bin, paint_ways.bin, corridors.bin; paint.world kinds | |
 | 7v | the ways through a gem's ring gate | Python | 7 (surface.json); store (way ends, sides) | way_gate | |
 | 7c | the cover map, the ground field and the final world.json (the paint's fields merged) | Python | 7; store (paint.world.entry) | cover.bin/json, ground_field.bin, world.json/var; cover_field.world kinds | |

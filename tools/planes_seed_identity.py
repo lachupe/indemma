@@ -3,7 +3,7 @@
 
     python3 tools/planes_seed_identity.py RUN [--cells=X0,X1,Y0,Y1 ...] [--seeds=0,1] [--keep=DIR]
 
-RUN is a snapshot run of a land bake (bake/release.sh keeps it: <trial>/runs/<stamp>-release-land). For each block of --cells (a planes
+RUN is a dev snapshot run of a land bake (`world_bake.py --snapshots`, kept under `<storage>/bake-runs/`). For each block of --cells (a planes
 tile's cells or a block of them, as planes_faces_stage.tiles_of() cuts them; default one block of four tiles) and each seed of --seeds,
 a child process with that PYTHONHASHSEED copies the run's `write` world into a scratch folder, runs the planes stage
 (tools/planes_faces_stage.py run(): the room planes, the tiles, massifs, word cliffs, the join, beds, pits, banks, mouths) over the block
