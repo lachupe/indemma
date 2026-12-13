@@ -9,6 +9,7 @@ import math
 
 from bake.layout_py import godot_math as gm
 from bake.layout_py import map_buildings, rect_index, space_nesting, space_schema
+from bake.layout_py import storeys as storeys_mod
 from bake.layout_py import map_layout as ml
 from bake.layout_py.godot_values import Vector2i
 from bake.room_rules.room_facts import look, presentation, sky as sky_mod
@@ -80,7 +81,7 @@ def ship_children(layout, space):
 def sea_level(f, space, storey):
     layout = f.layout
     water, fronts = [], []
-    for rid in space_nesting.members_at(layout, space, storey):
+    for rid in storeys_mod.members_at(layout, space, storey):
         floor_y = space_nesting.floor_in_frame(layout, rid, space)
         if presentation.open_water(f.w, rid):
             water.append(floor_y)
@@ -99,12 +100,12 @@ def sea_level(f, space, storey):
         under = fronts[len(fronts) // 2] - SEA_DROP
         level = under if math.isnan(level) else min(level, under)
     if math.isnan(level) and space_nesting.is_wreck(layout, space):
-        floors = sorted(space_nesting.floor_in_frame(layout, rid, space) for rid in space_nesting.members_at(layout, space, storey))
+        floors = sorted(space_nesting.floor_in_frame(layout, rid, space) for rid in storeys_mod.members_at(layout, space, storey))
         if floors:
             return floors[len(floors) // 2] + UNDER_SURFACE
     if math.isnan(level) and space_nesting.is_ship(layout, space):
         for up in range(storey + 1, storey + SHIP_STOREYS + 1):
-            if space_nesting.members_at(layout, space, up):
+            if storeys_mod.members_at(layout, space, up):
                 return sea_level(f, space, up)
     return level
 
