@@ -4,7 +4,8 @@ step ... They NEVER read outside of them, they NEVER write outside of them"). Th
 
     <work>/<tag>/in/       relative symlinks to the declared files of earlier steps' out/ (bake/recipe.py Code.reads), read-only
     <work>/<tag>/out/      what the step writes (Code.writes), read-only once the step is checked
-    <work>/<tag>/tmp/      the step's scratch (BAKE_STEP_SCRATCH, bake/shared/paths.py scratch()), removed when the step is checked
+    <work>/<tag>/tmp/      the step's scratch (BAKE_STEP_SCRATCH, bake/shared/paths.py scratch()), removed when the step is checked; a Godot step
+                           that reads the props pieces (props_room in its reads) finds them there as the layer INDEMMA_PROPS names
     <work>/<tag>/step.log  the step's output;  <work>/<tag>/done.json  written last, by rename, when the step held to its folder
 
 prepare() empties the step's folder and links its in/; check() fails, naming the file, when the step changed anything under <work> outside
@@ -43,6 +44,7 @@ import sys
 import time
 
 from bake import recipe
+from bake.props import kinds as props_kinds, pieces
 from bake.shared import common, manifest, paths, reads
 
 STORE = "store"
@@ -61,6 +63,7 @@ KEEP_GOOD = 1
 WORLD = os.path.join(manifest.PROJECT, "data", "world")
 ASSETS = os.path.join(manifest.PROJECT, "assets")
 GODOT_RUN = "run.sh"
+PROPS_ENV = "INDEMMA_PROPS"
 GODOT_CACHE_FILES = frozenset((
     ".gdignore", "extension_list.cfg", "global_script_class_cache.cfg", "import.lock",
     "run-import.log", "scene_groups_cache.cfg", "uid_cache.bin",
@@ -914,6 +917,8 @@ def run(tag, work, command, from_run=None, manual_from=None):
     record_file = os.path.join(tmp, RECORD)
     from bake.shared import step_record
     env.pop(step_record.PARENT, None)
+    if godot and (STORE, props_kinds.ROOM) in code.reads:
+        env[PROPS_ENV] = pieces.write_layer(pieces.load(), os.path.join(tmp, "props"))
     if godot:
         xdg = os.path.join(tmp, "xdg")
         for var, sub in (("XDG_DATA_HOME", "data"), ("XDG_CONFIG_HOME", "config"), ("XDG_CACHE_HOME", "cache"),
