@@ -12,7 +12,7 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.dirname(TESTS), TESTS]
 from bake.layout_py import terrain_facts, land_read, map_elevation  # noqa: E402
 from bake.layout_py import world_surface as ws  # noqa: E402
-from bake.layout_py.godot_values import GodotObject, Opaque, Vector3i  # noqa: E402
+from bake.layout_py.godot_values import NULL_CALLABLE, GodotObject, Opaque, Vector3i  # noqa: E402
 from bake.tiles import pack  # noqa: E402
 from test_layout_elevation import made, room  # noqa: E402
 
@@ -48,6 +48,7 @@ class LandRound(unittest.TestCase):
     def test_no_land_marks_nothing(self):
         rooms = {"1": room("1", 0, "FIELD", "A Field", {})}
         _, _, layout = made(rooms)
+        layout.land.props["sampler"] = NULL_CALLABLE
         self.assertEqual(terrain_facts.land_cells_round(layout, "1"), 0)
         self.assertFalse(land_read.cell_land(layout, Vector3i(1, 0, 0)))
 
