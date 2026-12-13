@@ -2954,10 +2954,9 @@ def main(argv=None):
         map_path = world_bake.default_map()
     rooms = load_map(map_path)
     key_of = room_keys.overlay_keys(rooms)
-    masks = area_masks.load()
-    stale = area_masks.unknown_rooms(masks, key_of.values())
-    if stale:
-        sys.exit("the area masks of %s name rooms this map has not: release step 1m makes them from the map" % ", ".join(stale))
+    masks, problem = area_masks.load_for_map(rooms, key_of)
+    if problem:
+        sys.exit(problem)
     from bake.shared import map_seed
     map_sha = map_seed.file_digest(map_path, "sha1")
     by_key = {k: i for i, k in key_of.items()}
@@ -2965,16 +2964,16 @@ def main(argv=None):
         with open(args.recipe, encoding="utf-8") as handle:
             recipe = json.load(handle)
         sys.exit(restamp(args.reading, args.out, recipe, map_seed.file_name(map_path), map_sha, by_key, masks))
-    if args.area not in masks:
-        sys.exit("no area mask %s (release step 1m)" % args.area)
+    if args.area not in masks or not masks[args.area].get("ok", True):
+        sys.exit("no area mask %s (release step 1m)" % args.area if args.area not in masks else "%s: %s" % (args.area, masks[args.area].get("message", "faulty")))
     draft = bool(masks[args.area].get("draft", True))
     mask = {by_key[k] for k in masks[args.area]["mask"]}
     own = set(mask)
     area_of = {}
     also = [name for name in args.also.split(",") if name] if args.also is not None else list(knowledge.layer_settings(json.load(open(args.recipe)), args.area)["relief_with"])  # load_relief() checks it
     for name in also:
-        if name not in masks:
-            sys.exit("no area mask %s (release step 1m)" % name)
+        if name not in masks or not masks[name].get("ok", True):
+            sys.exit("no area mask %s (release step 1m)" % name if name not in masks else "%s: %s" % (name, masks[name].get("message", "faulty")))
         for key in masks[name]["mask"]:
             if by_key[key] not in mask:
                 area_of[by_key[key]] = name

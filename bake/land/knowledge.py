@@ -203,11 +203,16 @@ def load_layer(rooms, map_path, wanted, paths, recipe, masks=None):
         refuse("%s was made from another map than %s: release step 1t makes it from the map" % (os.path.basename(paths["facts"]), os.path.basename(map_path)))
     from bake.inputs import area_masks, pandora_survey
     from bake.shared import keys as room_keys
-    keys = room_keys.overlay_keys(pandora_survey.load_mmapper(map_path))
-    masks = area_masks.load() if masks is None else masks
-    stale = area_masks.unknown_rooms({name: masks[name] for name in names if name in masks}, keys.values())
-    if stale:
-        refuse("the area masks of %s name rooms this map has not: release step 1m makes them from the map" % ", ".join(stale))
+    mm = pandora_survey.load_mmapper(map_path)
+    keys = room_keys.overlay_keys(mm)
+    if masks is None:
+        masks, problem = area_masks.load_for_map(mm, keys)
+        if problem:
+            refuse(problem)
+    else:
+        stale = area_masks.unknown_rooms({name: masks[name] for name in names if name in masks}, keys.values())
+        if stale:
+            refuse("the area masks of %s name rooms this map has not: release step 1m makes them from the map" % ", ".join(stale))
     key_of = {str(i): key for i, key in keys.items() if str(i) in rooms}
     id_of = {key: i for i, key in key_of.items()}
     layer["key_of"] = key_of

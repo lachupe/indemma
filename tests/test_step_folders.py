@@ -243,10 +243,13 @@ class MapStamps(unittest.TestCase):
 
     def test_a_change_of_their_code_is_a_bake_change_and_the_pandora_map_is_none(self):
         from bake import bake_inputs, needs
+        from bake.shared import manifest
         for tag in ("1m",) + tuple(tag for tag, _name in recipe.MAP_STAMPS):
             code = recipe.RELEASE_STEPS[tag]
+            python = list(code.python) + [entry for name in code.rows for entry in manifest.step_row(name).python]
             files = list(code.godot) + [os.path.join("tools", module + ".py") if "." not in module else module.replace(".", "/") + ".py"
-                                        for module in code.python]
+                                        for module in python]
+            self.assertTrue(files, tag)
             for rel in files:
                 self.assertNotEqual(bake_inputs.kind_of_path(rel), "not", (tag, rel))
         self.assertNotIn("arg:pandora", needs.now("/nowhere/map.xml")["inputs"])

@@ -116,6 +116,15 @@ class Faults(unittest.TestCase):
         self.assertEqual(area_masks.unknown_rooms(pieces, keys_of(mm).values()), [])
         self.assertEqual(area_masks.unknown_rooms(pieces, ["mm:0", "mm:1"]), ["hills"])
         self.assertEqual(area_masks.unknown_rooms(pieces, [k for k in keys_of(mm).values() if k != "mm:0"]), ["hills"])
+        self.assertEqual(area_masks.unknown_rooms({"partial": {"mask": ["mm:1"]}}, ["mm:1"]), [])
+        self.assertEqual(area_masks.unknown_rooms({"partial": {"mask": ["mm:9"]}}, ["mm:1"]), ["partial"])
+
+    def test_a_dangling_exit_target_is_a_fault_not_a_crash(self):
+        mm = graph()
+        mm[0]["exs"]["n"] = [999]
+        piece = area_masks.build(mm, keys_of(mm), [dict(area(), anchors=[{"id": "dangling", "from": "mm:0", "exit": "n"}])])["hills"]
+        self.assertFalse(piece["ok"])
+        self.assertIn("does not lead", piece["message"])
 
 
 class Pieces(unittest.TestCase):
@@ -180,6 +189,21 @@ class Pieces(unittest.TestCase):
         with self.assertRaisesRegex(SystemExit, "the mask is empty"):
             self.run_step([dict(area(), anchors=[])])
         self.assertEqual(area_masks.read(self.store.reader()), {})
+
+    def test_load_for_map_catches_room_additions_exit_edits_and_missing_store(self):
+        mm = graph()
+        self.ingest(mm)
+        self.run_step([area("hills")])
+        pieces, problem = area_masks.load_for_map(mm, keys_of(mm), self.store.path)
+        self.assertEqual(problem, "")
+        self.assertIn("hills", pieces)
+        added = graph()
+        added[7] = room("New", 6, {})
+        self.assertIn("another map", area_masks.load_for_map(added, keys_of(added), self.store.path)[1])
+        edited = graph()
+        edited[4]["xf"] = {}
+        self.assertIn("another map", area_masks.load_for_map(edited, keys_of(edited), self.store.path)[1])
+        self.assertIn("release step 1m", area_masks.load_for_map(mm, keys_of(mm), self.store.path + ".missing")[1])
 
 
 class SeedLayer(unittest.TestCase):

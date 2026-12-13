@@ -14,6 +14,8 @@ from __future__ import annotations
 
 import argparse
 import collections
+import hashlib
+import itertools
 import json
 import os
 import sys
@@ -66,7 +68,7 @@ class AreaGraph:
         a, d = self.room(row["from"]), row["exit"]
         targets = self.mm[a]["exs"].get(d, [])
         b = self.room(row["room"]) if "room" in row else (targets[0] if len(targets) == 1 else None)
-        if b is None or b not in targets:
+        if b is None or b not in targets or b not in self.mm:
             raise ValueError("%s: exit %s of %s (%s) does not lead to %s" % (label, d, row["from"], self.mm[a]["name"], row.get("room")))
         return a, d, b
 
@@ -77,7 +79,7 @@ class AreaGraph:
         for row in cfg.get("entries", []):
             a = self.room(row["room"])
             for b in mm[a]["exs"].get(row["exit"], []):
-                if (a, row["exit"], b) not in ways:
+                if b in mm and (a, row["exit"], b) not in ways:
                     ways.append((a, row["exit"], b))
         closed = {self.room(r) for r in stop.get("rooms", [])} | {a for a, _, _ in ways}
         cut = set()
@@ -102,7 +104,7 @@ class AreaGraph:
                     continue
                 found[b] = found[a] + 1
                 queue.append(b)
-        order = list(found) + [i for i in hand if i not in found]
+        order = list(dict.fromkeys(list(found) + [i for i in hand if i not in found]))
         return order, ways
 
     def area(self, cfg):
@@ -187,12 +189,49 @@ def load(store_file=None):
         store.close()
 
 
+def graph_digest(mm, keys):
+    """Digest of the map graph fields AreaGraph reads: room keys, area, terrain, coords and exits."""
+    h = hashlib.sha256()
+    for i, key in sorted(keys.items(), key=lambda kv: kv[1]):
+        room = mm[i]
+        flags = room.get("xf", {})
+        exits = sorted((d, sorted(keys[t] for t in targets if t in keys))
+                       for d, targets in room.get("exs", {}).items() if d in SIX and exit_rule.is_exit(flags.get(d, ())))
+        h.update(json.dumps([key, room.get("area", ""), room.get("terrain", ""), room.get("x"), room.get("y"), exits],
+                            separators=(",", ":")).encode("utf-8"))
+        h.update(b"\n")
+    return h.hexdigest()
+
+
+def load_for_map(mm, keys, store_file=None):
+    """(pieces, problem) for `mm`/`keys` from the piece store: verifies the store exists, `room.pm` has not moved since step 1m ran,
+    the graph digest matches this map and every room named by a mask exists on this map."""
+    from bake.shared.store import NoStore, Store, store_path
+    try:
+        store = Store(store_file or store_path(), create=False)
+    except NoStore as error:
+        return {}, "%s (release step 1m makes the area masks)" % error
+    try:
+        tx = store.reader()
+        state = tx.step(NAME)
+        pieces = read(tx)
+        if state["code"] is None or tx.changed(("room.pm",), state["seen"]) or state["code"] != graph_digest(mm, keys):
+            return {}, "the area masks were made from another map: release step 1m makes them from the map"
+    finally:
+        store.close()
+    stale = unknown_rooms(pieces, keys.values())
+    if stale:
+        return {}, "the area masks of %s name rooms this map has not: release step 1m makes them from the map" % ", ".join(stale)
+    return pieces, ""
+
+
 def unknown_rooms(pieces, keys):
     """The areas whose mask, border or ways in name a key the map does not hold: pieces made from another map."""
     held = set(keys)
     return sorted(name for name, piece in pieces.items()
-                  if any(k not in held for k in piece.get("mask", ()) + piece.get("border", ())
-                         + [row[end] for row in piece.get("entries", ()) for end in ("from", "room")]))
+                  if any(k not in held for k in itertools.chain(
+                      piece.get("mask") or (), piece.get("border") or (),
+                      (row[end] for row in piece.get("entries") or () for end in ("from", "room")))))
 
 
 def run(store, areas, say=print):
@@ -203,6 +242,7 @@ def run(store, areas, say=print):
         if bad:
             raise SystemExit("area masks: %d problems in areas that are not drafts:\n  %s" % (len(bad), "\n  ".join(bad)))
         changed = put(tx, pieces)
+        tx.set_step(NAME, graph_digest(mm, keys))
     for name, piece in pieces.items():
         say("%s%s: %d rooms, %d on the border%s" % (name, " [draft]" if piece["draft"] else "", piece["rooms"], len(piece["border"]),
                                                     "" if piece["ok"] else "; " + piece["message"]))

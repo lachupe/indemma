@@ -1087,10 +1087,9 @@ def main(argv=None):
     mm = pandora_survey.load_mmapper(a.map)
     rev_map = room_keys.file_hash(a.map, 'sha1')
     keys = room_keys.overlay_keys(mm)
-    masks = area_masks.load()
-    stale = area_masks.unknown_rooms(masks, keys.values())
-    if stale:
-        print('the area masks of %s name rooms this map has not: release step 1m makes them from the map' % ', '.join(stale), file=sys.stderr)
+    masks, problem = area_masks.load_for_map(mm, keys)
+    if problem:
+        print(problem, file=sys.stderr)
         return 2
     ids_of = {keys[i]: i for i in mm}
     records = None
