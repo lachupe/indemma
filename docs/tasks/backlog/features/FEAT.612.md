@@ -6,6 +6,8 @@ priority: "P2"
 area: "presentation/towns"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "feat/visuals-612-4c-props"
 ---
 
 # FEAT.612 — Visuals 4: Bree architectural silhouettes, hero props, curbs and wall-base grounding
@@ -37,8 +39,8 @@ Fact and owner: `rooms.town_kit` (`src/runtime/rooms/town_kit.gd`).
 ## Handoff / resume
 
 Updated: 2026-12-13
-Commit: feat/visuals-poc
-Implemented: Ticket filed.
-Validation: none yet
-Next action: Plan hero Bree facade/prop set after lighting and material slices land.
+Commit: feat/visuals-612-4c-props
+Implemented: Replaced Kenney `fountain_basin` + procedural `fountain_jet` default in `data/props/rules.json` `kinds.fountain` with existing released Meshy model `ks2_fountain_grey_stone_town` (keeping `ulmo` and `white_carved` intact), added global outdoor `CITY` street wall-base clutter rules (`town-square-clutter`, `town-street-clutter`, `town-inn-cart` using installed Meshy barrels, crates, benches, carts), marked `prop:fountain-grey-stone-town` `placed` in `docs/model-requests.md`, and added 26 missing untextured procedural prop replacement & town street prop rows (`prop:market-stall-canvas`, `prop:hitching-rail-timber`, `prop:woven-rug-floor`, etc.) naming each exact `data/props/rules.json` target to replace.
+Validation: Running `tools/quick_gate.sh` and `tools/handover_check.sh`.
+Next action: Land `feat/visuals-612-4c-props` with `--defer-bake` via Coordinator (runtime zero-bake facades & Meshy glowing windows live on `feat/visuals-612-runtime`).
 Blockers / unverified: none

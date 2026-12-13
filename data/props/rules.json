@@ -150,22 +150,20 @@
 			"footprint": 2.1,
 			"pieces": [
 				{
-					"piece": "fountain_basin",
-					"width": 3.2
-				},
-				{
-					"procedural": "fountain_jet"
+					"piece": "ks2_fountain_grey_stone_town",
+					"width": 3.0
 				}
 			],
 			"appearances": {
 				"ulmo": {
-					"_comment": "Rivendell's fountain (8006, by hand in data/overlays/readings.json; docs/statues/prominent-statues.md section 4): the basin huge, the copper Ulmo standing in its middle in place of the post, the water falling from round his foot (RoomObjectView.build_fountain_jet()). `tint` keeps the copper and its verdigris from the square's grey palette.",
-					"of": {
-						"fountain_basin": {
+					"pieces": [
+						{
+							"piece": "fountain_basin",
 							"width": 4.4
-						}
-					},
-					"add": [
+						},
+						{
+							"procedural": "fountain_jet"
+						},
 						{
 							"piece": "memorial_ulmo",
 							"height": 3.2,
@@ -175,20 +173,20 @@
 					]
 				},
 				"grey_stone": {
-					"_comment": "By hand (the Blue Mountains halls, round 4 (FEAT.285, data/props/meshy_kits/bm-halls-1130.json)): the Entranceway: \"A large fountain, made from grey stone, pours water from its centre\" (a kept model, reused).",
-					"of": {
-						"fountain_basin": {
-							"piece": "ks2_fountain_grey_stone_town"
+					"pieces": [
+						{
+							"piece": "ks2_fountain_grey_stone_town",
+							"width": 3.0
 						}
-					}
+					]
 				},
 				"white_carved": {
-					"_comment": "By hand (the Blue Mountains halls, round 4 (FEAT.285, data/props/meshy_kits/bm-halls-1130.json)): Felak Baruk: \"A well-crafted white fountain is here, water pouring forth from it\" (a kept model, reused).",
-					"of": {
-						"fountain_basin": {
-							"piece": "ks2_fountain_white_carved"
+					"pieces": [
+						{
+							"piece": "ks2_fountain_white_carved",
+							"width": 3.0
 						}
-					}
+					]
 				}
 			},
 			"max": 1
@@ -8493,6 +8491,9 @@
 			]
 		},
 		{"id": "arch-ring-desc", "_comment": "MAPEDIT.90 E: a ring of arches the words name, the Mystical Ring's \"circular stone formation\" of \"seven crude arches\" (595).", "props": ["arch_ring"], "description": "\\bcircular stone formation\\b[^.]{0,80}\\.[^.]{0,20}\\b(?:five|six|seven|eight|nine)\\b[^.]{0,20}\\barch(?:es|ways)\\b|\\bring of (?:stone |crude |grey |gray )?arch(?:es|ways)\\b"},
-		{"id": "columns-under-rock", "_comment": "FIX.119: built columns named in the plural under rock (a cavern's or a tunnel's hall: Moria's), where columns-desc does not look, so that the words' arrangement has an item to stand under (PropArrangement). Not what grew (stalagmites, stalactites, natural, formed, basalt, limestone, of rock), a likeness, nor what is gone, fallen or seen elsewhere.", "props": ["column"], "terrain": ["TUNNEL", "CAVERN"], "description": "\\b(?:pillars|columns|colonnades?)\\b", "not": "\\bstalagmites?\\b|\\bstalactites?\\b|\\bnatural(?:ly)?\\b|\\bbasalt\\b|\\blimestone\\b|\\bform(?:s|ed|ing)? (?:[\\w-]+ ){0,3}(?:pillars|columns)\\b|\\b(?:pillars|columns) of (?:rock|ice|salt|smoke|light|fire|basalt)\\b|\\b(?:like|as) (?:[\\w-]+ ){0,3}(?:pillars|columns)\\b|\\b(?:gone are|remains of|once)\\b[^.]{0,80}\\b(?:pillars|columns)\\b|\\bhall filled with\\b|\\bislands? of\\b|\\bplatforms? supported\\b"}
+		{"id": "columns-under-rock", "_comment": "FIX.119: built columns named in the plural under rock (a cavern's or a tunnel's hall: Moria's), where columns-desc does not look, so that the words' arrangement has an item to stand under (PropArrangement). Not what grew (stalagmites, stalactites, natural, formed, basalt, limestone, of rock), a likeness, nor what is gone, fallen or seen elsewhere.", "props": ["column"], "terrain": ["TUNNEL", "CAVERN"], "description": "\\b(?:pillars|columns|colonnades?)\\b", "not": "\\bstalagmites?\\b|\\bstalactites?\\b|\\bnatural(?:ly)?\\b|\\bbasalt\\b|\\blimestone\\b|\\bform(?:s|ed|ing)? (?:[\\w-]+ ){0,3}(?:pillars|columns)\\b|\\b(?:pillars|columns) of (?:rock|ice|salt|smoke|light|fire|basalt)\\b|\\b(?:like|as) (?:[\\w-]+ ){0,3}(?:pillars|columns)\\b|\\b(?:gone are|remains of|once)\\b[^.]{0,80}\\b(?:pillars|columns)\\b|\\bhall filled with\\b|\\bislands? of\\b|\\bplatforms? supported\\b"},
+		{"id": "town-square-clutter", "props": ["barrel", "crate", "bench"], "indoor": false, "terrain": ["CITY"], "name": "\\b(?:square|plaza|green|crossroads?|crossing|courtyard|yard|sign of)\\b", "unless": ["barrel", "crate"]},
+		{"id": "town-street-clutter", "props": ["barrel", "crate"], "indoor": false, "terrain": ["CITY"], "name": "\\b(?:street|lane|alley|road|way|avenue|row|walk)\\b", "unless": ["barrel", "crate"]},
+		{"id": "town-inn-cart", "props": ["cart", "barrel"], "indoor": false, "terrain": ["CITY"], "name": "\\b(?:inn|tavern|pony|stable|smithy|forge|gate|square|sign of)\\b", "unless": ["cart"]}
 	]
 }
