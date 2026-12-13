@@ -35,9 +35,16 @@ Fact and owner: not looked up (`tools/facts.py who loot`, `who ground_loot`)
 
 ## Handoff / resume
 
-Updated: 2026-12-13 CET (Neon, UX & UI track)
-Commit: branch `chore/ux-intake-1213` (intake filing only)
-Implemented: ticket filed and request picture saved to `<keep>/finds/request-pictures/c80006723df9108913ca9c19412384f7.webp`.
-Validation: `tools/task_index.py check`
-Next action: reproduce ground looting failure in `src/runtime/hud/ground_loot.gd`, `src/runtime/hud/loot_dialog.gd`, `src/runtime/app/command_runner.gd`, and `data/config/system/keys.txt`, and fix the root cause.
-Blockers / unverified: none
+Updated: 2026-12-13 CET (mume-b0)
+Commit: Indemma `fix/1129-ground-looting`, indemma-libs `fix/1129-contents-line-container` @ b5fabced6a (land together)
+Implemented: the live test (`<storage>/fix1129-live/`, laptop, Idwar) showed MUME's "On the throne, there are a piece of
+cheese, a torch, ..." in the Halls of Mandos. The libs kept that line as one object; the client drew it as ground loot and
+sent `get torch`, which MUME refuses; a `get torch throne` that worked was not followed (a get from a container never
+changed the room). The user, 2026-12-13: "make throne a container". Now a line of things in or on an object makes that
+object a container whose `holds` are the things (libs, spec); the client keeps `holds` as the container's listing (card,
+Get verbs, inventory tab) and takes a thing off it on MUME's "You get X from the throne"; a take the action rules stop
+says the rule's words in the loot dialog's receipt.
+Validation: libs ctest 32/32 (TestRoomContents thingsOnAFixtureTest); room_contents_smoke, loot_dialog_smoke,
+selection_target_smoke; quick_gate.
+Next action: land both branches together; verify in the Halls of Mandos or any rack room live.
+Blockers / unverified: the driver has no double click (step 4 of the live test not run).

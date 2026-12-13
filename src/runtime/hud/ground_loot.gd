@@ -139,7 +139,12 @@ func take_everything() -> bool:
 ## A take off the floor (SubjectVerbs.pick_up()), asked of the action model, through the one sender; then a quiet look
 ## after it.
 func send_get(command: String) -> bool:
-	if ctx == null or not ctx.commands.press(&"get") or not ctx.commands.send_to_mume(command):
+	if ctx == null:
+		return false
+	if not ctx.commands.press(&"get"):
+		dialog.receipt.refused(ctx.commands.stopped_line())
+		return false
+	if not ctx.commands.send_to_mume(command):
 		return false
 	_look_in = LOOK_AFTER
 	return true

@@ -2009,10 +2009,19 @@ with neither has a null `keyword`; nothing is guessed from a line MUME did not m
 `target` is what a command sent now has to say to reach the object: the keyword numbered among
 the objects before it that answer to it -- by their keyword or a word of their name, a folded
 line counting `count` times -- so `torch` for the first, `2.torch` for the second. It is null
-without a keyword, and for a container's contents shown on a line of their own ("In the rack is
-a cudgel."), which are reached through the container and not counted. MUME's own first keyword
+without a keyword. MUME's own first keyword
 may differ (`stonechest`), and its keyword lists are not published, so the target is a
 display-order candidate (see `targetEvidence` below).
+
+A line that shows what lies in or on another object -- "In the rack is a cudgel.", "On the throne,
+there are a piece of cheese, a torch, and a hunting knife." (the Halls of Mandos, FIX.1129) -- is not
+an object of its own. It makes the object it names (the nearest one before it whose keyword or a
+word of its name is the line's noun) a container, with that noun as its `keyword`, and the
+`<object>` names on the line become that container's `holds`: `[{ "name", "count", "text" }]`,
+in MUME's order, as a look into it would list them. `holds` is left out where the display showed
+nothing in or on the object. Where no earlier object answers to the noun, the line stays an object
+with a null `target`. Things on such a line are taken through their container (`get torch
+throne`), never as `get torch`.
 
 `state` is what replies to the player's commands have shown of a container this session: `open`,
 `locked`, `pickproof` and `empty` are `true` or `false` once a reply said so, and `null` until
