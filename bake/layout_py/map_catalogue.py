@@ -323,6 +323,12 @@ class Catalogue:
             return key
         return self.unresolved(key, "not a room key (FIX.915: only mume:<server id> and mm:<MMapper id> name rooms; rewrite an old one with tools/fix915_rekey.py)")
 
+    def stable_key(self, rid):
+        if rid not in self.rooms:
+            return ""
+        server = str(self.rooms[rid].get("server_id", ""))
+        return SERVER_PREFIX + server if server else LINEAGE_PREFIX + rid
+
     def unresolved(self, key, why):
         self.unresolved_keys[key] = why
         return ""

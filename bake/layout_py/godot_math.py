@@ -30,6 +30,10 @@ def idiv(a, b):
     return q if (a >= 0) == (b >= 0) else -q
 
 
+def snappedf(value, step):
+    return math.floor(value / step + 0.5) * step if step != 0 else value
+
+
 def posmod(a, b):
     value = a % b
     if value != 0 and (value < 0) != (b < 0):

@@ -5,6 +5,7 @@ import math
 from bake.layout_py import godot_math as gm
 from bake.layout_py import ground_choice
 from bake.layout_py import map_layout as ml
+from bake.layout_py import found_match, layout_found
 from bake.layout_py import rect_index, room_positions, rule_settings, space_ids, space_kind, space_nesting, space_schema, storeys
 from bake.layout_py.godot_values import Vector2, Vector2i, Vector3, Vector3i
 from bake.layout_py.map_layout import HORIZONTAL, OFFSETS, WORLD, mmapper_cell, of_room
@@ -744,9 +745,19 @@ def set_door(layout, record, door):
 
 def stored_fit(layout, record, across, widest, deepest):
     placed = layout.found_placed.get("fits", {}).get(str(record["id"]))
-    if placed is None:
+    if not isinstance(placed, dict) or not found_match.placed_holds(layout, record, placed):
         return []
-    raise NotImplementedError("found_placed's stored fits (FoundMatch.placed_holds) are not ported: found.json placed no fit in 3l")
+    fit = placed.get("fit")
+    if not isinstance(fit, list):
+        return []
+    if not fit:
+        return [0] if across <= 0 else []
+    if len(fit) != 4 or not all(layout_found.finite_number(value) for value in fit) or across <= 0:
+        return []
+    left, right, deep, free = (int(value) for value in fit)
+    if left < 0 or right < 0 or left > widest or right > widest or deep < 1 or deep > free or free > deepest:
+        return []
+    return [left, right, deep, free]
 
 
 def stacked(layout, record):

@@ -5,8 +5,6 @@ from __future__ import annotations
 import math
 
 from bake.layout_py import godot_math as gm
-from bake.layout_py import rect_index
-from bake.layout_py import rect_index as rx
 from bake.layout_py.godot_values import NULL_CALLABLE, GodotObject, Vector2, Vector3i, native
 from bake.room_rules.room_facts import death_kind
 from bake.shared import exit_rule, keys, vocab
@@ -711,3 +709,7 @@ def footprint_level(layout, cell):
     if name is None or name not in layout.frames.spaces:
         return math.nan
     return float(layout.frames.spaces[name].get("land", math.nan))
+
+
+from bake.layout_py import rect_index
+from bake.layout_py import rect_index as rx
