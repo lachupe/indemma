@@ -15,7 +15,7 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, ROOT)
 
-from bake.shared import manifest  # noqa: E402
+from bake.shared import manifest, way_shape  # noqa: E402
 from bake import bake_inputs  # noqa: E402
 
 # Dynamic loads in the reach, by file: models, textures, shaders, JSON and scene pieces of assets/ and data/ (no script is loaded by a
@@ -103,7 +103,7 @@ class Reach(unittest.TestCase):
         reach = manifest.godot_reach()
         for rel in ("bake/room_tiles/produce.gd", "bake/steps/far_tiles.gd", "project.godot"):
             self.assertIn(rel, reach)
-        for rel in ("data/vocab/room_words.json", "data/props/rules.json", "data/props/way_shapes.json"):
+        for rel in ("data/vocab/room_words.json", "data/props/rules.json", way_shape.TABLE):
             self.assertIn(rel, reach, "the room tiles and far steps read it")
         self.assertGreater(len(reach), 100, "the one-level rule found 44; the full reach is the layout's whole closure")
         self.assertFalse([r for r in reach if r.startswith("tests/")], "the bake must not reach a test script")
