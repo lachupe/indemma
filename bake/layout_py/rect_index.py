@@ -43,6 +43,10 @@ def cell_rect(cell):
     return (v32.r(cell[0] - 0.5), v32.r(cell[1] - 0.5), 1.0, 1.0)
 
 
+def centre_cell(centre, storey):
+    return Vector3i(math.ceil(centre[0] - 0.5 - RECT_EPSILON), math.ceil(centre[1] - 0.5 - RECT_EPSILON), storey)
+
+
 def cell_at(point, storey):
     return Vector3i(math.floor(point[0] + 0.5), math.floor(point[1] + 0.5), storey)
 

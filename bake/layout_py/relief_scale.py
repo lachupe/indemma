@@ -3,7 +3,7 @@ from __future__ import annotations
 
 import math
 
-from bake.layout_py import map_layout
+from bake.layout_py import map_layout, rect_index
 
 LOWEST = 0.70
 HIGHEST = 1.0
@@ -42,3 +42,14 @@ def apply(layout, overlay):
         rid = str(key)
         if eligible(layout, rid):
             layout.rects.scales[rid] = scale
+
+
+def lone(layout, rid):
+    if rect_index.relief_scale(layout, rid) >= HIGHEST - NONE_EPSILON:
+        return False
+    storey = map_layout.storey_of(layout, rid)
+    for side in range(4):
+        for other in map_layout.beside(layout, rid, side):
+            if rect_index.relief_scale(layout, str(other)) < HIGHEST - NONE_EPSILON and map_layout.storey_of(layout, str(other)) == storey:
+                return False
+    return True

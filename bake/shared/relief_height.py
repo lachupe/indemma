@@ -22,6 +22,7 @@ BANK_AT = LAND_BITS
 BANK_MASK = (1 << 4) - 1
 WAY_AT = BANK_AT + 4
 WAY_MASK = (1 << 4) - 1
+RECT_EPSILON = 0.001
 RELIEF_FLAT = 4.4
 RELIEF_FULL = 7.6
 KNOLL_SHARE = 0.6
@@ -126,6 +127,22 @@ def piece_height(start, end, middle, at_from, at_to, along):
     outward = 1.0 if along >= centre else -1.0
     far = at_to if along >= centre else at_from
     return hermite(middle, far, limited_slope(middle - at_from, at_to - middle) * outward, far - middle, t)
+
+
+def shared_rise(heights):
+    total = 0.0
+    for height in heights:
+        if height < 0.0:
+            return 0.0
+        total += height
+    return total / len(heights)
+
+
+def stretch_height(stretches, along):
+    for stretch in stretches:
+        if stretch[0] - RECT_EPSILON <= along <= stretch[1] + RECT_EPSILON:
+            return piece_height(stretch[0], stretch[1], stretch[2], stretch[3], stretch[4], along)
+    return 0.0
 
 
 def held_side(relief, base, side):
