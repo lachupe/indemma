@@ -7,12 +7,11 @@ record.
 
     mode   story  rules                 edges                      overlay layers         found_land
     6e     off    no way records there  none                       shipped                none
-    6w     on     on                    in/edges_land.json.gz      shipped                none
-    8s     on     on                    in/edges_land.json.gz      shipped                none
+    6w     on     on                    store (answered_edges)     shipped                none
+    8s     on     on                    store (answered_edges)     shipped                none
     8      on     no way records there  none                       the game's overlay     the land verb's answers (found_land.json)"""
 from __future__ import annotations
 
-import gzip
 import os
 from collections import namedtuple
 
@@ -22,7 +21,6 @@ from bake.layout_py import world_surface as ws
 Mode = namedtuple("Mode", "story rules edges game_overlay shell ledges")
 MODES = {"6e": Mode(False, False, False, False, False, False), "6w": Mode(True, True, True, False, False, False),
          "8s": Mode(True, True, True, False, True, True), "8": Mode(True, False, False, True, True, True)}
-EDGES = "edges_land.json.gz"
 FRONT_STAIRS = "front_stairs.json"
 PEOPLE = "people.json"
 CAVE_SHELL = "cave_shell.bin"
@@ -44,7 +42,7 @@ def of_step(mode, folder, edges=None, heights_on=True, ends=None):
     if held.shell and not os.path.exists(os.path.join(folder, CAVE_SHELL)):
         raise ws.NoLand("no %s at %s" % (CAVE_SHELL, folder))
     story = story_of(folder, heights_on) if held.story else None
-    return Inputs(mode, folder, surface, story, edge_table(edges or os.path.join(folder, EDGES)) if held.edges else {},
+    return Inputs(mode, folder, surface, story, edge_table(edges) if held.edges else {},
                   None if held.rules else ends, front_stairs(folder), os.path.join(folder, PEOPLE), held.shell)
 
 
@@ -64,13 +62,9 @@ def story_of(folder, on):
     return height_story(parsed, path, True)
 
 
-def edge_table(path):
-    if not os.path.exists(path):
-        raise ws.NoLand("no edge table at %s (--edges=)" % path)
-    with (gzip.open(path, "rt", encoding="utf-8") if path.endswith(".gz") else open(path, encoding="utf-8")) as handle:
-        table = gv.parse_json(handle.read())
+def edge_table(table):
     if not isinstance(table, dict) or not isinstance(table.get("sides"), dict) or not isinstance(table.get("doors"), dict):
-        raise ws.NoLand("%s has no sides or doors section (bake the edges again)" % path)
+        raise ws.NoLand("edge table has no sides or doors section (run step 6e first)")
     return table
 
 

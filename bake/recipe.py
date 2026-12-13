@@ -200,15 +200,15 @@ RELEASE_STEPS = {
               writes=LAND_FILES + tuple(("store", kind) for kind in LAND_KINDS + (snapshots.STORE_KIND,) + surface_resume.STORE_KINDS)),
     "6e": Code(sources=True, rows=("edge_land",), entry="bake.edge_land.transform_edge_land",
                reads=tuple(("5", name) for name in WAY_LAND_FILES) + LAND_LAYOUT_READS + tuple(("store", kind) for kind in ("edge", "door", "exit_door", "side_row", "frame", "world_moved", "model", "edge_land", "edge_table", "land_cells.land", "side_bank.land", "props_room")),
-               writes=("edges_land.json.gz",) + tuple(("store", kind) for kind in ("land_answer", "land_asked", "edge_land.code"))),
+               writes=tuple(("store", kind) for kind in ("land_answer", "land_asked", "edge_land.code"))),
     "6c": Code(sources=True,
                rows=("cave_shell_members",), entry="bake.cave_shell.shell_members",
                reads=EDGE_LAND_READS,
                writes=(("store", "shell_room"), ("store", "shell_frame"))),
     "6w": Code(sources=True, rows=("way_land",), entry="bake.ways.land_ways",
                reads=tuple(("5", name) for name in WAY_LAND_FILES)
-               + LAND_LAYOUT_READS + (("6e", "edges_land.json.gz"),)
-               + tuple(("store", kind) for kind in WAY_BASE_KINDS),
+               + LAND_LAYOUT_READS + EDGE_LAND_READS
+               + tuple(("store", kind) for kind in WAY_BASE_KINDS if ("store", kind) not in EDGE_LAND_READS),
                writes=tuple(("store", baked_layout.kind_of(kind, baked_layout.LAND)) for kind in baked_layout.KINDS)
                + tuple(("store", kind) for kind in way_pieces.KINDS + (way_pieces.READS, code_ran.kind_of(way_pieces.BY)))),
     "7": Code(sources=True, python=("world_bake",), entry="world_bake",
@@ -235,8 +235,8 @@ RELEASE_STEPS = {
                writes=TAIL_FILES["7k"] + tuple(("store", kind) for kind in shell_pieces.KINDS)),
     "8s": Code(sources=True, rows=("way_seat",), entry="bake.ways.seat_pieces",
                reads=world_files(WAY_SEAT_FILES)
-               + LAND_LAYOUT_READS + (("6e", "edges_land.json.gz"),)
-               + tuple(("store", kind) for kind in WAY_BASE_KINDS + WAY_STAGE_KINDS),
+               + LAND_LAYOUT_READS + EDGE_LAND_READS
+               + tuple(("store", kind) for kind in WAY_BASE_KINDS + WAY_STAGE_KINDS if ("store", kind) not in EDGE_LAND_READS),
                writes=tuple(("store", baked_layout.kind_of(kind, baked_layout.SEAT)) for kind in baked_layout.KINDS)
                + tuple(("store", kind) for kind in seat_pieces.KINDS + (seat_pieces.READS, code_ran.kind_of(seat_pieces.BY)))),
     "8w": Code(rows=("way_export",), entry="bake.ways.way_export",

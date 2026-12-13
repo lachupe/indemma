@@ -127,10 +127,11 @@ def run_step(store, map_path, land, out, stage, say=print, ask=None):
         moved += 1
     resolved, changed = answered(table, answers)
     d.done()
-    edge_pieces_write(resolved, out)
+    if out:
+        edge_pieces_write(resolved, out)
     say("edge_land: %d records asked the land (%d questions, %d faces %s, %d answers moved); %d answered other than no land -> %s" % (
         len(table["land_if"]), len(questions), len(faces), "read back" if read_back or not faces else "laid out", moved,
-        len(changed), out))
+        len(changed), out or "store"))
     return {"asked": len(table["land_if"]), "questions": len(questions), "faces": len(faces), "moved": moved, "answered": len(changed),
             "read_back": read_back}
 
@@ -149,7 +150,7 @@ def main(argv=None):
     parser.add_argument("--map", required=True)
     parser.add_argument("--land", required=True, help="stage 1's land folder (world.json, surface.json, the rasters)")
     parser.add_argument("--stage", required=True, help="the stage of the land's pieces: land (stage 1's), world (the shipped land's)")
-    parser.add_argument("--out", required=True)
+    parser.add_argument("--out", default=None)
     parser.add_argument("--store", default=None)
     from bake.layout_rooms import transform_layout_rooms
     transform_layout_rooms.seeded(argv)

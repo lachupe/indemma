@@ -285,6 +285,14 @@ class Step(unittest.TestCase):
             written = handle.read()
         self.assertEqual(edge_pieces.text(loaded), written)
 
+    def test_run_step_without_out_writes_no_file_and_populates_store(self):
+        self.put(faced_table())
+        res = tel.run_step(self.store, self.inputs[0], self.land, None, STAGE, say=QUIET, ask=given({FACE: True}))
+        self.assertEqual(res["answered"], 2)
+        self.assertFalse(os.path.exists(self.out))
+        loaded = ae.load_answered(self.inputs[0], store_file=self.path)
+        self.assertNotIn("land_if", loaded)
+
     def test_world_bake_stage_two_reads_answered_store_pieces(self):
         from types import SimpleNamespace
         from unittest import mock
