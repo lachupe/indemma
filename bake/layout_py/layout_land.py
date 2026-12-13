@@ -363,8 +363,8 @@ def room_rects(layout, space):
             end = v32.end(authored)
             low, high = (math.inf, math.inf), (-math.inf, -math.inf)
             for corner in ((authored[0], authored[1]), end, (authored[0], end[1]), (end[0], authored[1])):
-                at = gm.transform_xform(placed, v32.v3(corner[0] * map_layout.SIZE, 0.0, -corner[1] * map_layout.SIZE))
-                flat = v32.div(v32.v2(at[0], -at[2]), map_layout.SIZE)
+                at = gm.transform_xform(placed, v32.v3(corner[0] * ground_choice.SIZE, 0.0, -corner[1] * ground_choice.SIZE))
+                flat = v32.div(v32.v2(at[0], -at[2]), ground_choice.SIZE)
                 low = (min(low[0], flat[0]), min(low[1], flat[1]))
                 high = (max(high[0], flat[0]), max(high[1], flat[1]))
             rects.append(gm.rect2(low, v32.sub(high, low)))
