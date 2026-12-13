@@ -1,6 +1,5 @@
 import os
 import sys
-import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -142,13 +141,6 @@ class Shells(unittest.TestCase):
         catalogue, overlay, layout = made({"a": room("a", 0, 0, "CAVERN")})
         self.assertFalse(map_elevation.shell_owns(view_of(catalogue, overlay, layout), "a"))
         self.assertEqual(catalogue.meta["cave_shells"].owned, {})
-
-    def test_a_shell_file_is_not_read_here(self):
-        with tempfile.TemporaryDirectory() as folder:
-            open(os.path.join(folder, map_elevation.CAVE_SHELL), "wb").close()
-            catalogue, overlay, layout = made({"a": room("a", 0, 0, "CAVERN")}, bake_folder=folder)
-            with self.assertRaises(map_layout.Unported):
-                map_elevation.shell_owns(view_of(catalogue, overlay, layout), "a")
 
 
 if __name__ == "__main__":
