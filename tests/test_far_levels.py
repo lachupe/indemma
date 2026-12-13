@@ -257,11 +257,12 @@ class FarLevels(unittest.TestCase):
                 got = Drawer.__call__(self, field, todo)
                 return got if len(self.calls) == 1 else ({}, self.driver, "stopped")
 
+        stopped = Stops(driver="another driver")
         with self.assertRaises(RuntimeError):
-            fl.build(after.reads(), Stops(driver="another driver"), store=self.store, say=lambda line: None)
+            fl.build(after.reads(), stopped, store=self.store, say=lambda line: None)
         whole = Drawer(driver="another driver")
         fl.build(after.reads(), whole, store=self.store, say=lambda line: None)
-        self.assertEqual(sorted(k for call in whole.calls for k in call), sorted(keys))
+        self.assertEqual(sorted(stopped.calls[0] + [k for call in whole.calls for k in call]), sorted(keys))
         self.assertEqual(set(self.store.reader().all(fl.DRAWN_BY).values()), {"another driver"})
 
     def test_every_footprint_holds_the_shaders_farthest_read(self):
