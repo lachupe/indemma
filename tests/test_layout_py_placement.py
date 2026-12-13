@@ -68,21 +68,23 @@ class StoreysTest(unittest.TestCase):
 
 
 class StoreyRuleTest(unittest.TestCase):
-    def frame(self, rooms, z, exits=None):
+    def layout(self, rooms, z, exits=None):
         exits = exits or {}
         catalogue = {rid: {"name": name, "fields": {"terrain": [terrain]}, "exits": exits.get(rid, {}), "map_position_enu": [i, 0, z[rid]]}
                      for i, (rid, (name, terrain)) in enumerate(rooms.items())}
-        rect = {rid: Rect2(gm.r(i - 0.5), -0.5, 1.0, 1.0) for i, rid in enumerate(rooms)}
-        return storey_rule.Frame(catalogue, {rid: True for rid in rooms}, z, rect)
+        empty = lambda cls, *names: GodotObject(cls, {name: {} for name in names})
+        return GodotObject("MapLayout", {"rooms": catalogue, "frames": empty("LayoutFrames", "frame_of", "spaces", "groups"),
+                                         "rects": empty("RoomRects", "sizes", "centres", "realised", "scales", "authored"),
+                                         "places": empty("RoomPlaces", "local")})
 
     def test_a_room_off_the_ground_without_a_reason_stands_on_storey_0(self):
-        decided = storey_rule.decide(self.frame({"1": ("A field", "FIELD")}, {"1": 2}), storey_rule.Given())
+        decided = storey_rule.decide(self.layout({"1": ("A field", "FIELD")}, {"1": 2}), storey_rule.Given())
         self.assertEqual([entry["room"] for entry in decided["dropped"]], ["1"])
 
     def test_words_of_a_treetop_keep_a_room_one_climbs_to(self):
         rooms = {"1": ("Foot of an oak", "FOREST"), "2": ("On a flet", "FOREST")}
         exits = {"1": {"up": {"flags": ["EXIT"], "outgoing": ["2"]}}, "2": {"down": {"flags": ["EXIT"], "outgoing": ["1"]}}}
-        decided = storey_rule.decide(self.frame(rooms, {"1": 0, "2": 1}, exits), storey_rule.Given())
+        decided = storey_rule.decide(self.layout(rooms, {"1": 0, "2": 1}, exits), storey_rule.Given())
         self.assertEqual(decided["storeys"]["2"]["reason"], "words:flet:name")
         self.assertEqual(decided["dropped"], [])
 
