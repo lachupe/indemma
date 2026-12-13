@@ -2789,10 +2789,10 @@ def take_readings(found, rooms, by_key):
     return kept, refused
 
 
-def restamp(reading, out, recipe, file, sha, known, masks):
-    """The reading at `reading` written to `out` with the map digest `sha` of `file`, where its area is one of the area masks `masks`
-    (step 1m's pieces) and knowledge.relief_problem() finds nothing against `recipe`'s relief_with for it and this map's rooms `known`; None
-    when written, else why not."""
+def restamp(reading, recipe, file, sha, known, masks, store_file=None):
+    """The reading at `reading` stamped with the map digest `sha` of `file` and put into the piece store as kind `relief` (keyed by its
+    area, writer `relief`), where its area is one of the area masks `masks` (step 1m's pieces) and knowledge.relief_problem() finds nothing
+    against `recipe`'s relief_with for it and this map's rooms `known`; None when put, else why not."""
     with open(reading, encoding="utf-8") as handle:
         data = json.load(handle)
     area = data.get("area")
@@ -2802,8 +2802,16 @@ def restamp(reading, out, recipe, file, sha, known, masks):
     if problem:
         return problem
     data.setdefault("inputs", {})["map"] = {"file": file, "sha1": sha}
-    write_json(data, out)
-    log("%s: the map's digest %s, %d rooms and %d ring rooms of this map" % (out, sha[:12], len(data.get("rooms", {})), len(data.get("ring", []))))
+    from bake.shared import step_pieces
+    from bake.shared.store import Store, store_path
+    store = Store(store_file or store_path())
+    try:
+        with store.tx() as tx:
+            changed = step_pieces.put_sections(tx, step_pieces.RELIEF, {area: data}, "relief")
+    finally:
+        store.close()
+    log("relief %s: the map's digest %s, %d rooms and %d ring rooms of this map (%d changed)" % (
+        area, sha[:12], len(data.get("rooms", {})), len(data.get("ring", [])), changed))
     return None
 
 
@@ -2913,12 +2921,13 @@ def main(argv=None):
     parser.add_argument("--recipe", default=os.path.join(ROOT, "data", "world", "bake.json"))
     parser.add_argument("--world", default=os.path.join(ROOT, "data", "world"), help="the folder of the shipped land (world.json, height.bin)")
     parser.add_argument("--exits", default=os.path.join(ROOT, "data", "world", "exits.json"))
-    parser.add_argument("--out", default=None, help="the reading written (default data/world/relief.json; --restamp: required, never the reading)")
+    parser.add_argument("--out", default=None, help="the reading written (default data/world/relief.json)")
+    parser.add_argument("--store", default=None, help="the piece store for --restamp (default store_path())")
     parser.add_argument("--sides", nargs="*", default=[], metavar="FILE",
                         help="more sides, generated (tools/relief_reading_sides.py: the room readings' stated rises), in the hand file's form under areas.<area>.sides; the hand's own side on the same two rooms wins")
     parser.add_argument("--restamp", action="store_true",
                         help="the map's digest only: --reading, checked to be read with bake.json's relief_with for its area and to name only rooms of this map, "
-                             "written to --out with this map's digest; nothing is read again (release step 1r)")
+                             "put into the piece store as kind `relief` with this map's digest; nothing is read again (release step 1r)")
     parser.add_argument("--reading", default=os.path.join(ROOT, "data", "world", "relief.json"), help="the reading --restamp stamps")
     parser.add_argument("--world-with-area", action="store_true",
                         help="read although --world's land was baked WITH this area (its ring then comes out empty: a look only, never an output to bake)")
@@ -2938,8 +2947,8 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.area is None and not args.restamp:
         parser.error("--area is required")
-    if args.restamp and (not args.out or os.path.realpath(args.out) == os.path.realpath(args.reading)):
-        parser.error("--restamp writes --out=<file>, never the reading it stamps (release step 1r)")
+    if args.restamp and args.out:
+        parser.error("--restamp puts into the piece store, never --out (release step 1r)")
     args.out = args.out or os.path.join(ROOT, "data", "world", "relief.json")
     from bake.inputs import area_masks
     from bake.shared import keys as room_keys
@@ -2964,7 +2973,7 @@ def main(argv=None):
     if args.restamp:
         with open(args.recipe, encoding="utf-8") as handle:
             recipe = json.load(handle)
-        sys.exit(restamp(args.reading, args.out, recipe, map_seed.file_name(map_path), map_sha, by_key, masks))
+        sys.exit(restamp(args.reading, recipe, map_seed.file_name(map_path), map_sha, by_key, masks, args.store))
     if args.area not in masks or not masks[args.area].get("ok", True):
         sys.exit("no area mask %s (release step 1m)" % args.area if args.area not in masks else "%s: %s" % (args.area, masks[args.area].get("message", "faulty")))
     draft = bool(masks[args.area].get("draft", True))
