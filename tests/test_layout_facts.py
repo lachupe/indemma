@@ -72,7 +72,7 @@ class ForestSeeds(unittest.TestCase):
         self.assertEqual(found["hills"], [])
 
     def test_hills_in_a_filled_region_mark_their_ring(self):
-        f = facts({"1": ("HILLS", 4, 4, 0)}, {"wood": {"filler": {}}}, {"1": "wood"})
+        f = facts({"1": ("HILLS", 4, 4, 0)}, {"wood": {"filler": {"seeds": ["FOREST"]}}}, {"1": "wood"})
         self.assertEqual(len(layout_facts.forest(f)["hills"]), 9)
 
 
