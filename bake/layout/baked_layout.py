@@ -136,7 +136,7 @@ class Encoder:
             return self.dictionary(value, spec)
         if isinstance(value, list):
             item = _sub(spec, ITEM)
-            return [self.value(each, item) for each in value]
+            return [self.value(each, item, cls) for each in value]
         self.refused.append("a value of type %s" % type(value).__name__)
         return None
 
