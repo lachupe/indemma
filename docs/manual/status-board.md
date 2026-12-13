@@ -20,7 +20,7 @@ The board fetches origin and the state store first (`--no-fetch` skips both). It
 - **waits on you** includes questions from sessions addressed to `user` or `all`, tickets with open questions,
   tickets at stage `user`, and tickets with `needs-decision` or an explicit `blocked_on: user` marker. A ticket
   question section with only `None.` is empty.
-- **tickets**: map edits, fixes, features and perf tickets by pipeline stage; in flight are only tickets with a stage, an open ticket without one is *not started* (its own grey column), read from the records on origin/main.
+- **tickets**: map edits, fixes, features and perf tickets by pipeline stage; *Open* counts only records with status `open` and no stage, *Set aside* the stage-less ones that are parked, blocked or wait on review or verification, and under the table *Open tickets* lists the open tickets by priority (40 a kind, a priority choice on each row); in flight are only tickets with a stage, an open ticket without one is *not started* (its own grey column), read from the records on origin/main.
   The three kinds of tested are three columns: `package` (the gate passed), `user` (picture-verified after the
   landing), `closed` (accepted).
 - **machines**: each machine's last snapshot (its place, memory, disk, the running package, the queue, the recorded jobs).
@@ -109,7 +109,7 @@ session through the same path as the form below, and "sent" shows beside it. No 
 at its next turn, when its hooks run `tools/status.py beat`, which prints its unread messages.
 
 Sending: the form takes To (a session's name, a role, a machine or `all`; the list suggests the known ones), an optional
-topic and about, and the text. Reply on an entry answers in its thread (the receiver is its author); Answer on a
+topic and about, and the text. Every entry on the served page carries its own reply field; a question waiting on you also has one button per option and **You decide**, each sending the answer at once (the Answer button still opens the long form). Reply on an entry answers in its thread (the receiver is its author); Answer on a
 question addressed to you closes it. The page writes these through `tools/status_messages.py` (post, respond, ack), the
 functions `say`, `answer`, `reply` and `ack` use, with you as the author (`actor: user`), and the receiver reads them
 with `tools/status.py inbox`. A click on the Acceptance tab is an event (`answered`, `delegated`, `talk`, `verdict`)
@@ -178,7 +178,7 @@ The recipient can answer in free text or use `reply` to ask for clarification wh
 An answer records the sender and time and closes the question. If two machines answer before syncing, the first
 answer in event order closes it and both responses are shown.
 
-Use the printed ID to reply to a message, note, question or response. When replying to someone else, the reply goes
+Answer a message with `reply ID TEXT` (a question with `answer ID TEXT`), never with a new `say` that names the ID in its text: only a reply joins the thread on the page's Communication tab, and a `say` starts a thread of its own. Use the printed ID to reply to a message, note, question or response. When replying to someone else, the reply goes
 to that entry's author. A follow-up to your own entry goes to its original audience, which is `all` for status notes.
 `inbox` and the session hooks show addressed
 open questions until answered and unread messages or replies for seven days. A directed message is read after its
