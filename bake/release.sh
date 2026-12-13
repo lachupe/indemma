@@ -176,12 +176,6 @@ step() {
 
 skip() { echo "[$1] $2: left out ($3)"; }
 
-land_run() {
-  local runs; runs="$(out_of 5 runs)"
-  local found=("$runs"/*/)
-  if [[ -d "${found[0]}" && ${#found[@]} == 1 ]]; then printf '%s/%s' "$(in_of 7 runs)" "$(basename "${found[0]}")"; else printf '%s' "$(in_of 7 runs)/<stage 1's run>"; fi
-}
-
 bake_command() {
   local tag="$1" tier="$2"; shift 2
   mapfile -t command < <(python3 -m bake.recipe command "$tier" "--map=$map" \
@@ -206,12 +200,12 @@ while IFS=$'\t' read -r tag title line; do
   step "$tag" "$title" "${words[@]}"
 done < <(python3 -m bake.recipe inputs "--map=$map" "--work=$work")
 bake_command 5 release-land "--out=$(out_of 5)" "--keep=$(out_of 5 keep)"
-step 5 "land bake (stage 1, no ledges)" env "MUME_BAKE_RUNS=$(out_of 5 runs)" "${command[@]}"
+step 5 "land bake (stage 1, no ledges)" "${command[@]}"
 step 6e "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.edge_land.transform_edge_land "--map=$map" "--land=$(in_of 6e)" --stage=land "--out=$(out_of 6e edges_land.json.gz)"
 step 6c "the cave shell's rooms and frames, as pieces" python3 -m bake.cave_shell.shell_members "--map=$map"
 step 6w "the land's layout (one Godot run), then every way end and ledge course decided on it, as pieces" python3 -m bake.ways.land_ways \
   "--map=$map" "--land=$(in_of 6w)" "--edges=$(in_of 6w edges_land.json.gz)" "--people=$(in_of 6w people.json)"
-bake_command 7 release-world "--out=$(out_of 7)" "--snapshot-run=$(land_run)" "--keep=$(in_of 7 keep)"
+bake_command 7 release-world "--out=$(out_of 7)" "--keep=$(in_of 7 keep)"
 step 7 "world bake (stage 2, the ledges notched)" "${command[@]}"
 step 7p "the paint on the final plates and the walks' ends on the final land" python3 -m bake.paint.paint_stage "--in=$(in_of 7p)" "--out=$(out_of 7p)"
 step 7v "the ways through a gem's ring gate, as pieces" python3 -m bake.ways.gate_pieces "--world=$(in_of 7v)"
