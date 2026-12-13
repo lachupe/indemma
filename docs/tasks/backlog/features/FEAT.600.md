@@ -46,8 +46,8 @@ Cold times come from [The release steps, one by one](../../../current/bake-pipel
 ## Handoff / resume
 
 Updated: 2026-12-13
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: start when the track takes it
+Commit: feat/bake-600-step4
+Implemented: Step 4 (`bake/inputs/bake_facts_step.py`) runs in pure Python with no Godot, reading `layout_room`, `layout_space`, `room_fact`, `people`, `props_room` pieces and writing `settle_input` and `census_storyoff` pieces. Shared `bake/layout_py/storey_rule.py` (reusable by FEAT.599 L4) and `bake/ways/plate_fit.py:small_plate_reach()`. Deleted `bake/steps/bake_facts.gd` and `--facts`/`--census` from `found_tool.gd` while preserving `found bake-input` (`FEAT.605`).
+Validation: 0/23 settle_input key diffs and 0/30,057 census_storyoff room diffs vs Godot reference (9.3s Python vs 64.0s cold Godot); Python unit and contract tests passing.
+Next action: Owner merges into feat/bake-batch-a and runs batch gate + resumed bake.
 Blockers / unverified: none

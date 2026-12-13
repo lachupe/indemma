@@ -109,7 +109,7 @@ class ReleaseDryRun(unittest.TestCase):
         self.assertEqual(by["rooms"][:3], ["python3", "-m", "bake.rooms.transform_rooms"])
         self.assertEqual(by["bake facts"][:3], ["python3", "-m", "bake.inputs.bake_facts_step"])
         self.assertNotIn("env", by["bake facts"])
-        self.assertIn("--people=%s" % into("4", "people.json"), by["bake facts"])
+        self.assertFalse([w for w in by["bake facts"] if w.startswith("--people=")])
         self.assertIn("--people=%s" % into("3l", "people.json"), by["rooms layout"])
         self.assertIn("--front-stairs=%s" % out_of("3l", "front_stairs.json"), by["rooms layout"])
         self.assertIn("--out=%s" % out_of("3r", "rooms.json.gz"), by["rooms"])
