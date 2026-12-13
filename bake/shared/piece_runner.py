@@ -19,7 +19,8 @@ import time
 
 import numpy as np
 
-from bake.shared import code_ran, common, paths
+from bake.shared import code_ran, paths
+from bake.shared.dirty import die_with_parent
 
 STEP_MB = {
     "side_first": 400,
@@ -85,7 +86,7 @@ _IN_WORKER = False
 
 def _enter_worker(job, parent):
     global _JOB, _IN_WORKER
-    common.die_with_parent(signal.SIGKILL, parent)
+    die_with_parent(signal.SIGKILL, parent)
     _JOB, _IN_WORKER = job, True
 
 
@@ -299,7 +300,7 @@ def _poison(grid):
 
 def _enter_in_order(job, parent):
     global _JOB, _IN_WORKER
-    common.die_with_parent(signal.SIGKILL, parent)
+    die_with_parent(signal.SIGKILL, parent)
     _JOB, _IN_WORKER = job, True
     items, compute, grids, check = job
     if check:

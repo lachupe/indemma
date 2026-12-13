@@ -911,9 +911,10 @@ def start_step(command, **popen):
     """The step's process: in its own session (a stop reaches its whole group, and only through the runner), holding the bake lock the
     runner holds (lock_fds(): the lock stays held until the step has ended, even when the runner dies first), and sent SIGTERM the moment
     the runner dies (the step commits what it finished and ends)."""
+    from bake.shared.dirty import die_with_parent
     runner = os.getpid()
     return subprocess.Popen(command, start_new_session=True, pass_fds=lock_fds(),
-                            preexec_fn=lambda: common.die_with_parent(signal.SIGTERM, runner), **popen)
+                            preexec_fn=lambda: die_with_parent(signal.SIGTERM, runner), **popen)
 
 
 def wait_stopping(child):
