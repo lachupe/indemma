@@ -223,13 +223,14 @@ class WorldFolder:
     a release step's pair: read from `folder` (its in/), written into `out` (its out/), a file written read back from what was written.
     With `given`, {name: bytes} (given_of()): each file read from there until one is written into `out`."""
 
-    def __init__(self, folder, held=False, out=None, given=None):
+    def __init__(self, folder, held=False, out=None, given=None, surface=None):
         self.folder = os.fspath(folder)
         self.out = os.fspath(out) if out else self.folder
         self._cache = {}
         self._parsed = {}
         self._held = {} if held else None
         self._given_files = {name: bytes(data) for name, data in (given or {}).items()}
+        self._surface = surface
 
     def __fspath__(self):
         return self.folder
@@ -248,6 +249,8 @@ class WorldFolder:
             return self._held[name] is not None
         if self._given(name):
             return True
+        if self._surface is not None:
+            return self._surface.exists(name) or self._surface.has_pack(name)
         return os.path.exists(self.path(name))
 
     has = exists
@@ -259,6 +262,8 @@ class WorldFolder:
             return self._held[name]
         if self._given(name):
             return self._given_files[name]
+        if self._surface is not None:
+            return self._surface.read_bytes(name)
         with open(self.path(name), "rb") as handle:
             return handle.read()
 
@@ -339,6 +344,9 @@ class WorldFolder:
 
     def load(self, name):
         """A JSON file parsed afresh (a copy to change and write back)."""
+        if self._surface is not None and not self._given(name):
+            import copy
+            return copy.deepcopy(self._surface.read_var(name))
         return json.loads(self.read_bytes(name))
 
     def parsed(self, name):

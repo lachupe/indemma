@@ -152,10 +152,21 @@ class Step(unittest.TestCase):
         finally:
             store.close()
 
-    def put(self, table, props=True):
+    def put(self, table, props=True, people=True, stairs=True):
+        from bake.layout_rooms import transform_layout_rooms
+        from bake.people import transform_people
         put_table(self.path, self.inputs[0], table)
         if props:
             self.put_props({"mume:1": {"baked_props": []}})
+        store = Store(self.path)
+        try:
+            with store.tx() as tx:
+                if people:
+                    tx.set_step(transform_people.NAME, "code")
+                if stairs:
+                    tx.set_step(transform_layout_rooms.NAME, "code")
+        finally:
+            store.close()
         self.store = Store(self.path)
         self.addCleanup(self.store.close)
 
@@ -252,6 +263,18 @@ class Step(unittest.TestCase):
             self.run_step()
         self.assertFalse(os.path.exists(self.out))
 
+    def test_a_store_without_people_step_is_refused(self):
+        from bake.people import people_pieces
+        self.put(faced_table(), people=False)
+        with self.assertRaises(people_pieces.NoPeople):
+            self.run_step()
+
+    def test_a_store_without_stairs_step_is_refused(self):
+        from bake.layout_rooms import stair_pieces
+        self.put(faced_table(), stairs=False)
+        with self.assertRaises(stair_pieces.NoStairs):
+            self.run_step()
+
     def test_the_props_move_the_key(self):
         one = tel.faces_key("code", self.inputs[0], self.land, [FACE], tel.props_sums({"mume:1": b"a"}))
         two = tel.faces_key("code", self.inputs[0], self.land, [FACE], tel.props_sums({"mume:1": b"b"}))
@@ -284,6 +307,24 @@ class Step(unittest.TestCase):
         with gzip.open(self.out, "rb") as handle:
             written = handle.read()
         self.assertEqual(edge_pieces.text(loaded), written)
+
+    def test_run_step_without_out_writes_no_file_and_populates_store(self):
+        self.put(faced_table())
+        res = tel.run_step(self.store, self.inputs[0], self.land, None, STAGE, say=QUIET, ask=given({FACE: True}))
+        self.assertEqual(res["answered"], 2)
+        self.assertFalse(os.path.exists(self.out))
+        loaded = ae.load_answered(self.inputs[0], store_file=self.path)
+        self.assertNotIn("land_if", loaded)
+
+    def test_run_step_reads_land_surface_pieces_from_store_when_land_is_none(self):
+        from bake.shared import godot_variant, land_surface_pieces
+        self.put(faced_table())
+        godot_variant.twin_all(self.land, skip=("side_banks.json",))
+        land_surface_pieces.put_folder(self.path, STAGE, self.land, files=("world.var",))
+        res = tel.run_step(self.store, self.inputs[0], None, None, STAGE, say=QUIET, ask=given({FACE: True}))
+        self.assertEqual(res["answered"], 2)
+        loaded = ae.load_answered(self.inputs[0], store_file=self.path)
+        self.assertNotIn("land_if", loaded)
 
     def test_world_bake_stage_two_reads_answered_store_pieces(self):
         from types import SimpleNamespace

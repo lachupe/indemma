@@ -57,12 +57,8 @@ def put(store, ends, sides):
 
 class LandWays(unittest.TestCase):
     def test_the_side_rows_lose_their_prose(self):
-        folder = tempfile.TemporaryDirectory()
-        self.addCleanup(folder.cleanup)
-        path = os.path.join(folder.name, "edges_land.json.gz")
-        with gzip.open(path, "wt", encoding="utf-8") as handle:
-            json.dump({"sides": {"schema": 1, "rows": {"1:up|2:down": {"kind": "open", "by": "why", "disagree": ["x"], "faces": {}}}}}, handle)
-        self.assertEqual(land_ways.sides_of(path), {"1:up|2:down": {"kind": "open", "faces": {}}})
+        table = {"sides": {"schema": 1, "rows": {"1:up|2:down": {"kind": "open", "by": "why", "disagree": ["x"], "faces": {}}}}}
+        self.assertEqual(land_ways.sides_of(table), {"1:up|2:down": {"kind": "open", "faces": {}}})
 
     def test_an_end_where_the_room_has_no_exit_refuses_the_step(self):
         ways = Ways({"1": {"up": "2"}})

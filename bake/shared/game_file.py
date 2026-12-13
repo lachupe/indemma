@@ -357,9 +357,13 @@ def payload_of(data: bytes) -> bytes:
     return payload
 
 
+def read_bytes(data: bytes):
+    payload = payload_of(data)
+    (length,) = struct.unpack_from("<I", payload, 0)
+    return decode(payload[4:4 + length])
+
+
 def read_file(path: str):
     """The value FileAccess.get_var() reads from the compressed file at `path` (a twin or a row file)."""
     with open(path, "rb") as handle:
-        payload = payload_of(handle.read())
-    (length,) = struct.unpack_from("<I", payload, 0)
-    return decode(payload[4:4 + length])
+        return read_bytes(handle.read())
