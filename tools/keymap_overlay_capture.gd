@@ -38,6 +38,7 @@ func run() -> void:
 		await process_frame
 	var overlay: KeymapOverlay = app.main_menu.keymap
 	overlay.hover(overlay.cap_by_id["F5"][0])
+	print("OVERLAY rect=%s min=%s viewport=%s" % [overlay.get_global_rect(), overlay.get_combined_minimum_size(), root.size])
 	await save("keymap-overlay.png")
 	overlay.hover(null)
 	overlay.filter.text = "slot"

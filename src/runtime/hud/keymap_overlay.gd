@@ -10,7 +10,7 @@ const WORDS: Dictionary[StringName, String] = {
 	&"move": "Movement & View", &"combat": "Combat", &"slots": "Action Slots", &"dialogs": "Dialogs & Utility",
 }
 const TOKENS: Dictionary[StringName, StringName] = {
-	&"move": &"mana", &"combat": &"danger", &"slots": &"warning", &"dialogs": &"accent",
+	&"move": &"mana", &"combat": &"danger", &"slots": &"good", &"dialogs": &"accent",
 }
 const SLOT_WORDS: Array[String] = ["#slot", "#unslot", "#quick"]
 const COMBAT_WORDS: Array[String] = ["kill", "bash", "flee", "rescue", "order", "cast", "backstab", "assist", "wimpy",
@@ -42,7 +42,7 @@ const NAV: Array = [
 	[1.5, [[KEY_INSERT, 1.0, "Ins"], [KEY_HOME, 1.0, "Home"], [KEY_PAGEUP, 1.0, "PgUp"]]],
 	[2.5, [[KEY_DELETE, 1.0, "Del"], [KEY_END, 1.0, "End"], [KEY_PAGEDOWN, 1.0, "PgDn"]]],
 	[4.5, [1.0, [KEY_UP, 1.0, "Up"]]],
-	[5.5, [[KEY_LEFT, 1.0, "Left"], [KEY_DOWN, 1.0, "Down"], [KEY_RIGHT, 1.0, "Right"]]],
+	[5.5, [[KEY_LEFT, 1.0, "Lt"], [KEY_DOWN, 1.0, "Dn"], [KEY_RIGHT, 1.0, "Rt"]]],
 ]
 const PAD: Array = [
 	[1.5, [[KEY_NUMLOCK, 1.0, "Num"], [KEY_KP_DIVIDE, 1.0, "/"], [KEY_KP_MULTIPLY, 1.0, "*"], [KEY_KP_SUBTRACT, 1.0, "-"]]],
@@ -52,7 +52,7 @@ const PAD: Array = [
 	[5.5, [[KEY_KP_0, 2.0, "0"], [KEY_KP_PERIOD, 1.0, "."]]],
 ]
 const MOUSE: Array = [
-	[1.5, [["Left", 1.0, "Left"], ["Middle", 1.0, "Mid"], ["Right", 1.0, "Right"]]],
+	[1.5, [["Left", 1.0, "Lft"], ["Middle", 1.0, "Mid"], ["Right", 1.0, "Rgt"]]],
 	[2.5, [["Wheel Up", 1.5, "Whl Up"], ["Wheel Down", 1.5, "Whl Dn"]]],
 	[3.5, [["Mouse 4", 1.5, "Mse 4"], ["Mouse 5", 1.5, "Mse 5"]]],
 ]
@@ -133,7 +133,7 @@ class Cap extends Control:
 		if bound and not short.is_empty():
 			draw_string(font, Vector2(3.0, size.y - 4.0), short, HORIZONTAL_ALIGNMENT_LEFT, size.x - 5.0, HudStyle.TINY_SIZE, ink)
 		if custom:
-			draw_rect(Rect2(size.x - 7.0, 3.0, 4.0, 4.0), Color(HudStyle.ink(self, &"good"), alpha))
+			draw_rect(Rect2(size.x - 7.0, 3.0, 4.0, 4.0), Color(HudStyle.ink(self, &"title"), alpha))
 
 func _init() -> void:
 	name = "KeymapOverlay"
@@ -369,7 +369,8 @@ func rebuild_legend() -> void:
 		HudStyle.bare_button(line, "%s  %s" % [row["shown"], row["command"]], HudStyle.TINY_SIZE)
 		line.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		line.clip_text = true
-		line.custom_minimum_size.x = 60.0
+		line.custom_minimum_size = Vector2(60.0, 20.0)
+		line.set_meta(HudStyle.WINDOW_TYPED, true)
 		line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		line.name = "Line %d" % index
 		HudStyle.keep_keys_away(line)
