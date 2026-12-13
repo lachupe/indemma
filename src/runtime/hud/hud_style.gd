@@ -751,6 +751,17 @@ static func shadowed(control: Control) -> void:
 
 
 const STATUS_PAD: float = 3.0
+const PROMPT_LETTER_W: float = 18.0
+const PROMPT_LETTER_PAD: float = 2.0
+
+static func prompt_letter_cell(button: Button, text: String) -> void:
+	status_cell(button, text)
+	button.custom_minimum_size = Vector2(PROMPT_LETTER_W, HIT)
+	button.alignment = HORIZONTAL_ALIGNMENT_CENTER
+	for which: String in ["normal", "hover", "pressed", "disabled"]:
+		var box: StyleBox = button.get_theme_stylebox(which)
+		box.content_margin_left = PROMPT_LETTER_PAD
+		box.content_margin_right = PROMPT_LETTER_PAD
 
 static func status_cell(button: Button, text: String) -> void:
 	bare_button(button, text, SMALL_SIZE)
@@ -794,6 +805,16 @@ static func status_dot() -> Label:
 	dot.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	dot.size_flags_vertical = Control.SIZE_FILL
 	return dot
+
+static func prompt_letter_width(button: Button, texts: PackedStringArray) -> float:
+	var font: Font = button.get_theme_font("font")
+	var size: int = button.get_theme_font_size("font_size")
+	var widest: float = 0.0
+	for text: String in texts:
+		widest = maxf(widest, font.get_string_size(text, HORIZONTAL_ALIGNMENT_LEFT, -1, size).x)
+	var width: float = maxf(ceilf(widest) + PROMPT_LETTER_PAD * 2.0, PROMPT_LETTER_W)
+	button.custom_minimum_size.x = width
+	return width
 
 static func status_width(button: Button, texts: PackedStringArray) -> float:
 	var font: Font = button.get_theme_font("font")

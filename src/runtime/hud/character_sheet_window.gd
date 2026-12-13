@@ -74,6 +74,8 @@ var portrait: Control = PortraitScript.new()
 var freshness_line := HudStyle.text("", HudStyle.TINY_SIZE, &"warning")
 var copy_base_button := Button.new()
 var copy_all_button := Button.new()
+var compare_button := Button.new()
+var _compare_nodes: Array[Control] = []
 var headings: Dictionary = {}
 var dots: Dictionary = {}
 var bodies: Dictionary = {}
@@ -123,7 +125,6 @@ func _init() -> void:
 	body.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	page.add_child(body)
 	column.add_child(build_lead())
-	column.add_child(build_abilities_card())
 	column.add_child(build_progress_card())
 	mid_columns.name = "MidColumns"
 	mid_columns.add_theme_constant_override("separation", HudStyle.GAP_COLUMN)
@@ -147,10 +148,14 @@ func build_lead() -> Control:
 	var card := PanelContainer.new()
 	card.name = "LeadCard"
 	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 10.0, true))
+	var stack := VBoxContainer.new()
+	stack.name = "LeadStack"
+	stack.add_theme_constant_override("separation", HudStyle.GAP)
+	card.add_child(stack)
 	var block := HBoxContainer.new()
 	block.name = "LeadBlock"
 	block.add_theme_constant_override("separation", HudStyle.GAP_COLUMN)
-	card.add_child(block)
+	stack.add_child(block)
 	portrait.custom_minimum_size = Vector2(PORTRAIT_SIDE, PORTRAIT_SIDE)
 	portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	block.add_child(portrait)
@@ -209,15 +214,19 @@ func build_lead() -> Control:
 	top_right.add_child(level_card)
 	right_stack.add_child(top_right)
 	block.add_child(right_stack)
+	stack.add_child(HudStyle.rule())
+	build_abilities_section(stack)
 	return card
 
-func build_abilities_card() -> Control:
-	var card := PanelContainer.new()
-	card.name = "AbilitiesCard"
-	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 10.0, true))
-	var side := VBoxContainer.new()
-	side.add_theme_constant_override("separation", HudStyle.GAP)
-	card.add_child(side)
+func set_compare_open(open: bool) -> void:
+	if compare_button.button_pressed != open:
+		compare_button.set_pressed_no_signal(open)
+	compare_button.text = "Hide compare ▴" if open else "Compare ▾"
+	for node: Control in _compare_nodes:
+		node.visible = open
+
+func build_abilities_section(side: VBoxContainer) -> void:
+	_compare_nodes.clear()
 	var head := HBoxContainer.new()
 	head.name = "AbilitiesHeading"
 	head.add_theme_constant_override("separation", HudStyle.GAP)
@@ -226,6 +235,11 @@ func build_abilities_card() -> Control:
 	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	caption.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	head.add_child(caption)
+	compare_button.toggle_mode = true
+	HudStyle.window_button(compare_button, "Compare ▾", &"", func() -> void: set_compare_open(compare_button.button_pressed), HudStyle.TINY_SIZE)
+	compare_button.name = "CompareStats"
+	compare_button.tooltip_text = "Show or hide unmodified, unaffected, and reference abilities"
+	head.add_child(compare_button)
 	HudStyle.window_button(copy_base_button, "Copy base", &"", copy_base_stats, HudStyle.TINY_SIZE)
 	copy_base_button.name = "CopyBaseStats"
 	copy_base_button.tooltip_text = "Copy base abilities to clipboard"
@@ -235,7 +249,6 @@ func build_abilities_card() -> Control:
 	copy_all_button.tooltip_text = "Copy current and comparison abilities to clipboard"
 	head.add_child(copy_all_button)
 	side.add_child(head)
-	side.add_child(HudStyle.rule())
 	ability_grid.name = "AbilityGrid"
 	ability_grid.columns = 1 + ABILITIES.size()
 	ability_grid.add_theme_constant_override("h_separation", HudStyle.GAP_GROUP)
@@ -278,6 +291,7 @@ func build_abilities_card() -> Control:
 		button.custom_minimum_size.x = SET_BUTTON_W
 		add_button(row_head, button, str(SET_BUTTONS[which]), str(SET_REQUESTS[which]))
 		ability_grid.add_child(row_head)
+		_compare_nodes.append(row_head)
 		for ability: String in ABILITIES:
 			var cell := HudStyle.text(NONE, HudStyle.SMALL_SIZE, &"text_dim")
 			cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -285,7 +299,8 @@ func build_abilities_card() -> Control:
 			cell.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			ability_grid.add_child(cell)
 			cells["%s:%s" % [ability, which]] = cell
-	return card
+			_compare_nodes.append(cell)
+	set_compare_open(false)
 
 func build_progress_card() -> Control:
 	var card := PanelContainer.new()

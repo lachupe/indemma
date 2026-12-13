@@ -874,8 +874,6 @@ func drawn(cell: Vector3i) -> String:
 func _draw() -> void:
 	if large:
 		draw_rect(Rect2(Vector2.ZERO, size), ink(&"map_ground"))
-	else:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(ink(&"map_ground"), 0.94))
 
 func draw_tile(canvas: CanvasItem, place: Vector3i, lines: bool, step: float) -> void:
 	if source == null:

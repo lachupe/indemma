@@ -109,7 +109,13 @@ var collector := Collector.new(readers.classifier())
 var scout := ZoneScout.new()
 var mob_panel := MobPanel.new()
 var mmapper_url: String = MumeLink.DEFAULT_URL
+var mmapper_cli_override: bool = false
 var link_setting: String = ""
+var mume_host_setting: String = CoreTransport.DEFAULT_HOST
+var mume_port_setting: int = CoreTransport.DEFAULT_PORT
+var mume_tls_setting: bool = true
+var mmapper_host_setting: String = LinkChoice.DEFAULT_MMAPPER_HOST
+var mmapper_port_setting: int = LinkChoice.DEFAULT_MMAPPER_PORT
 var auto_connect: bool = false
 var remote_echo: bool = true
 var last_remote_position: Dictionary = {}
@@ -208,6 +214,8 @@ func _ready() -> void:
 	session.host_game_away = func() -> String: return game_away
 	session.host_mmapper_url = func() -> String: return mmapper_url
 	session.host_choose_link = choose_link
+	session.host_connection_settings = connection_settings
+	session.host_set_connection_settings = update_connection_settings
 	session.host_profiles = func() -> ProfileStore: return profiles
 	session.host_knowledge = func() -> ProfileKnowledgeScript: return knowledge
 	contexts.host_persist = func() -> bool: return persist_settings
@@ -318,6 +326,7 @@ func _ready() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--mmapper="):
 			mmapper_url = argument.trim_prefix("--mmapper=")
+			mmapper_cli_override = true
 			auto_connect = true
 		elif argument.begins_with("--mobs="):
 			mobs_path = argument.trim_prefix("--mobs=")
@@ -327,7 +336,8 @@ func _ready() -> void:
 	if persist_settings:
 		settings.restore_one(&"link", kept)
 	if link.transport == null and not link is OfflineLink:
-		print(LinkChoice.of(OS.get_cmdline_user_args(), link_setting).apply(link))
+		print(LinkChoice.of(OS.get_cmdline_user_args(), link_setting, OS.has_feature("web"),
+			str(ProjectSettings.get_setting(LinkChoice.DEFAULT_SETTING, "websocket")), connection_defaults()).apply(link))
 	mob_db.persist = persist_settings
 	mob_db.load_file(mobs_path)
 	add_child(mob_db)
@@ -433,8 +443,69 @@ func choose_link(kind: String) -> void:
 	if link.state != "disconnected" or link is OfflineLink:
 		return
 	link_setting = kind
-	print(LinkChoice.picked(OS.get_cmdline_user_args(), kind).apply(link))
+	print(LinkChoice.picked(OS.get_cmdline_user_args(), kind, connection_defaults()).apply(link))
 	hud.link.use(link.current_transport())
+	remember_settings()
+
+func connection_defaults() -> Dictionary:
+	return {
+		"mume_host": mume_host_setting,
+		"mume_port": mume_port_setting,
+		"mume_tls": mume_tls_setting,
+	}
+
+func connection_settings() -> Dictionary:
+	return {
+		"link": link_setting,
+		"mume_host": mume_host_setting,
+		"mume_port": mume_port_setting,
+		"mume_tls": mume_tls_setting,
+		"mmapper_host": mmapper_host_setting,
+		"mmapper_port": mmapper_port_setting,
+	}
+
+func restore_connection_settings(kept: Dictionary) -> void:
+	link_setting = TypedRead.text(kept, "link", "")
+	var m_host: String = TypedRead.text(kept, "mume_host", CoreTransport.DEFAULT_HOST).strip_edges()
+	mume_host_setting = m_host if not m_host.is_empty() else CoreTransport.DEFAULT_HOST
+	mume_port_setting = clampi(TypedRead.int_of(kept, "mume_port", CoreTransport.DEFAULT_PORT), 1, 65535)
+	mume_tls_setting = TypedRead.flag(kept, "mume_tls", true)
+	var ws_host: String = TypedRead.text(kept, "mmapper_host", LinkChoice.DEFAULT_MMAPPER_HOST).strip_edges()
+	mmapper_host_setting = ws_host if not ws_host.is_empty() else LinkChoice.DEFAULT_MMAPPER_HOST
+	mmapper_port_setting = clampi(TypedRead.int_of(kept, "mmapper_port", LinkChoice.DEFAULT_MMAPPER_PORT), 1, 65535)
+	if not mmapper_cli_override:
+		mmapper_url = LinkChoice.mmapper_url_of(mmapper_host_setting, mmapper_port_setting)
+	if link != null and link.state == "disconnected" and not link is OfflineLink:
+		LinkChoice.of(OS.get_cmdline_user_args(), link_setting, OS.has_feature("web"),
+			str(ProjectSettings.get_setting(LinkChoice.DEFAULT_SETTING, "websocket")), connection_defaults()).apply(link)
+		if hud != null:
+			hud.link.use(link.current_transport())
+
+func update_connection_settings(patch: Dictionary) -> void:
+	if patch.has("link"):
+		link_setting = str(patch["link"])
+	if patch.has("mume_host"):
+		var h: String = str(patch["mume_host"]).strip_edges()
+		mume_host_setting = h if not h.is_empty() else CoreTransport.DEFAULT_HOST
+	if patch.has("mume_port"):
+		mume_port_setting = clampi(TypedRead.int_of(patch, "mume_port", mume_port_setting), 1, 65535)
+	if patch.has("mume_tls"):
+		mume_tls_setting = TypedRead.flag(patch, "mume_tls", mume_tls_setting)
+	if patch.has("mmapper_host"):
+		var mh: String = str(patch["mmapper_host"]).strip_edges()
+		mmapper_host_setting = mh if not mh.is_empty() else LinkChoice.DEFAULT_MMAPPER_HOST
+	if patch.has("mmapper_port"):
+		mmapper_port_setting = clampi(TypedRead.int_of(patch, "mmapper_port", mmapper_port_setting), 1, 65535)
+	if not mmapper_cli_override:
+		mmapper_url = LinkChoice.mmapper_url_of(mmapper_host_setting, mmapper_port_setting)
+	if link != null and link.state == "disconnected" and not link is OfflineLink:
+		var chosen: String = link_setting if not link_setting.is_empty() else LinkChoice.kind_of(link.current_transport())
+		LinkChoice.picked(OS.get_cmdline_user_args(), chosen, connection_defaults()).apply(link)
+		if hud != null:
+			hud.link.use(link.current_transport())
+	if start_controller != null and start_controller.phase == "choose":
+		start_controller.show_link()
+		start_controller.look_for_mmapper()
 	remember_settings()
 
 func view_settings() -> Dictionary:

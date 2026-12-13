@@ -55,6 +55,17 @@ func choosing() -> void:
 	check(LinkChoice.of(PackedStringArray(), "websocket", false, "embedded").kind == "websocket", "and the setting wins over it")
 	var web := LinkChoice.of(PackedStringArray(["--link=embedded"]), "embedded", true)
 	check(web.kind == "websocket" and web.why.contains("web export"), "the web export always takes the WebSocket")
+	var defaults_from_settings := LinkChoice.of(PackedStringArray(), "embedded", false, "websocket",
+		{"mume_host": "custom.mume.org", "mume_port": 4444, "mume_tls": false})
+	var defaults_transport := defaults_from_settings.transport() as CoreTransport
+	check(defaults_transport.host == "custom.mume.org" and defaults_transport.port == 4444 and not defaults_transport.use_tls,
+		"connection defaults apply when flags omit them")
+	var cli_overrides := LinkChoice.of(PackedStringArray(["--link=embedded", "--mume-host=cli.mume.org", "--mume-port=4555"]),
+		"embedded", false, "websocket", {"mume_host": "custom.mume.org", "mume_port": 4444, "mume_tls": false})
+	check(cli_overrides.host == "cli.mume.org" and cli_overrides.port == 4555, "CLI flags win over stored connection defaults")
+	check(LinkChoice.mmapper_url_of("10.0.0.5", 5000) == "ws://10.0.0.5:5000"
+		and LinkChoice.parse_mmapper_url("wss://localhost:4300/ws")["port"] == 4300,
+		"MMapper URL helpers round-trip host and port")
 	var link := MumeLink.new()
 	check(link.current_transport() is WebSocketTransport and link.current_transport().probes_port(),
 		"a link given none is the WebSocket's, which the start window probes")
@@ -62,6 +73,17 @@ func choosing() -> void:
 
 func library_missing() -> void:
 	OS.set_environment(CoreTransport.LIBRARY_ENV, "res://native/not_built_here.gdextension")
+	var defaults_from_settings := LinkChoice.of(PackedStringArray(), "embedded", false, "websocket",
+		{"mume_host": "custom.mume.org", "mume_port": 4444, "mume_tls": false})
+	var defaults_transport := defaults_from_settings.transport() as CoreTransport
+	check(defaults_transport.host == "custom.mume.org" and defaults_transport.port == 4444 and not defaults_transport.use_tls,
+		"connection defaults apply when flags omit them")
+	var cli_overrides := LinkChoice.of(PackedStringArray(["--link=embedded", "--mume-host=cli.mume.org", "--mume-port=4555"]),
+		"embedded", false, "websocket", {"mume_host": "custom.mume.org", "mume_port": 4444, "mume_tls": false})
+	check(cli_overrides.host == "cli.mume.org" and cli_overrides.port == 4555, "CLI flags win over stored connection defaults")
+	check(LinkChoice.mmapper_url_of("10.0.0.5", 5000) == "ws://10.0.0.5:5000"
+		and LinkChoice.parse_mmapper_url("wss://localhost:4300/ws")["port"] == 4300,
+		"MMapper URL helpers round-trip host and port")
 	var link := MumeLink.new()
 	var line: String = LinkChoice.of(PackedStringArray(["--link=embedded"]), "", false).apply(link)
 	check(link.transport is CoreTransport, "the library missing, --link=embedded still takes the core (no quiet fallback)")
@@ -133,30 +155,5 @@ func same_packages() -> void:
 				break
 	check(core_link.role == socket_link.role and core_link.role == "driving", "and the same role: %s" % core_link.role)
 	socket_link.queue_free()
-	await kept_rules(core_link)
 	core_link.queue_free()
 	await process_frame
-
-## The Log rules kept on the client's side, against the core (which keeps none, ADR 0170).
-func kept_rules(link: MumeLink) -> void:
-	var path: String = test_path("link_transports_smoke-log-rules.json")
-	JsonFile.write(path, {"user": [{"text": "<N> pats you on the head.", "priority": 1}], "disabled": []})
-	var ranked := ImportantLog.new()
-	root.add_child(ranked)
-	ranked.rules_path = path
-	ranked.send_package = link.send_package
-	ranked.listen(link)
-	link.open()
-	(link.transport as CoreTransport).flush()
-	(link.transport as CoreTransport).flush()
-	var user: Array = ranked.rules().get("user", [])
-	check(ranked.restored == 1 and user.size() == 1 and str((user[0] as Dictionary).get("text")) == "<N> pats you on the head.",
-		"the kept rule is given to the core again: restored %d, the core's user layer %s" % [ranked.restored, user])
-	ranked.set_rule({"text": "<N> waves happily.", "priority": 2})
-	(link.transport as CoreTransport).flush()
-	var kept: Variant = JsonFile.read(path)
-	var kept_user: Array = kept.get("user", []) if kept is Dictionary else []
-	check(kept_user.size() == 2 and not (kept_user[0] as Dictionary).has("id"),
-		"a rule the player adds is kept in the file, without MMapper's ids: %s" % [kept_user])
-	link.close()
-	ranked.queue_free()

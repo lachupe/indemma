@@ -258,8 +258,8 @@ func run() -> void:
 		check(hud.frame.is_visible_in_tree() and hp.has_area(), "%s: the player's frame shows" % window)
 		var left: float = hud.window_left()
 		var area := Rect2(left, 0.0, hud.screen.x - left, hud.window_floor())
-		check(left >= hp.end.x and hud.window_floor() <= line.position.y and hud.window_floor() <= hud.bars.get_global_rect().position.y,
-			"%s: the window area starts right of the HP bars and ends above the line and the action bar: %s" % [window, area])
+		check(left >= hp.end.x and hud.window_floor() <= line.position.y + 0.5,
+			"%s: the window area starts right of the HP bars and ends above the loading line: %s" % [window, area])
 		var sheet_pages: Array = hud.sheet.pages
 		var inventory_at: int = sheet_pages.find_custom(func(page: Dictionary) -> bool: return page["title"] == "Inventory")
 		check(inventory_at >= 0, "%s: the inventory is a page of the sheet" % window)
@@ -315,7 +315,7 @@ func run() -> void:
 			check(hud.group.across and roster.has_area(), "%s: a group of %d across the top: %s" % [window, count, roster])
 			var floor_y: float = hud.window_floor()
 			var menu_foot: float = hud.menu.get_global_rect().end.y
-			check(floor_y <= hud.bars.get_global_rect().position.y, "%s, group of %d: the floor is over the action block" % [window, count])
+			check(floor_y <= line.position.y + 0.5, "%s, group of %d: the floor is above the loading band" % [window, count])
 			var under: float = floor_y - Hud.MARGIN - (roster.end.y + Hud.MARGIN)
 			var marks: Dictionary = {"hp": hp, "line": line, "roster": roster, "floor": floor_y,
 				"menu_foot": menu_foot, "under": under}

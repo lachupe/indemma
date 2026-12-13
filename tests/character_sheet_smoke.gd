@@ -150,6 +150,18 @@ func run() -> void:
 	check(feature.sent == ["info"], "the feature counts it")
 	check(window.part_text("fight").begins_with("OB —  DB —  PB —  Armour —"), "OB and the rest are dashes before a stat: %s" % window.part_text("fight"))
 	check(window.part_text("abilities").contains("Str —"), "abilities are dashes before info")
+	check(not window.compare_button.button_pressed and not (window.cells["dex:unaffected"] as Control).visible,
+		"comparison ability rows start collapsed behind Compare toggle")
+	window.compare_button.button_pressed = true
+	window.compare_button.pressed.emit()
+	await settle()
+	check((window.cells["dex:unaffected"] as Control).visible and window.compare_button.text.begins_with("Hide compare"),
+		"toggling Compare reveals comparison ability rows")
+	window.compare_button.button_pressed = false
+	window.compare_button.pressed.emit()
+	await settle()
+	check(not (window.cells["dex:unaffected"] as Control).visible and window.compare_button.text.begins_with("Compare"),
+		"toggling Compare again collapses comparison rows")
 	check(window.part_text("burden") == "—", "the burden is a dash before info")
 	for part: String in ["fight", "abilities", "progress", "purse", "skills", "effects", "wounds", "burden", "who", "pools"]:
 		check(window.dot_state(part) == "never", "%s's dot is hollow before anything came" % part)

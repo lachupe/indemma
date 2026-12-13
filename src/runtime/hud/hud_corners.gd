@@ -14,7 +14,8 @@ const FRAME_PAD: float = 6.0
 const LOG_TOP: float = 6.0
 const SEAM_HOLD: float = 0.6
 const CLOCK_TAIL: Vector2 = Vector2(18.0, 8.0)
-const STEPS: int = 16
+const MAP_TAIL: Vector2 = Vector2(40.0, 32.0)
+const STEPS: int = 24
 
 var hud: Hud
 var shown: Array[Dictionary] = []
@@ -39,6 +40,7 @@ func process_frame_work(_delta: float) -> void:
 		console.get_global_rect() if console != null and console.is_visible_in_tree() and not console.expanded else Rect2()]
 	for block: Control in [hud.frame, hud.modes, hud.game_clock, hud.menu]:
 		now.append(block.get_global_rect() if block.is_visible_in_tree() else Rect2())
+	now.append(hud.minimap.get_global_rect() if hud.minimap.is_visible_in_tree() and not hud.map_large else Rect2())
 	now.append(hud.info.words_rect())
 	now.append(hud.status_corner.words_rect())
 	if now != _seen:
@@ -94,10 +96,14 @@ func grounds() -> Array[Dictionary]:
 		list.append({"name": &"lower_right", "corner": Vector2.ONE, "block": block, "rect": box.ground_rect(block, area), "box": box})
 	if hud.game_clock.is_visible_in_tree():
 		var strip: Rect2 = hud.game_clock.get_global_rect().merge(hud.menu.get_global_rect())
+		var tail: Vector2 = CLOCK_TAIL
+		if hud.minimap.is_visible_in_tree() and not hud.map_large and hud.map_corner.has_area():
+			strip = strip.merge(hud.map_corner)
+			tail = MAP_TAIL
 		strip = Rect2(strip.position.x, 0.0, area.end.x - strip.position.x, strip.end.y)
 		var box: HudFade = HudStyle.corner_ground(self, Vector2(1.0, 0.0), 0.0, HudFade.CORNER_GROUND_ALPHA,
-			Vector2(HudFade.hold_keeping(strip.size.x / (strip.size.x + CLOCK_TAIL.x), KEPT_ACROSS),
-			HudFade.hold_keeping(strip.size.y / (strip.size.y + CLOCK_TAIL.y), KEPT_DOWN)), CLOCK_TAIL)
+			Vector2(HudFade.hold_keeping(strip.size.x / (strip.size.x + tail.x), KEPT_ACROSS),
+			HudFade.hold_keeping(strip.size.y / (strip.size.y + tail.y), KEPT_DOWN)), tail)
 		list.append({"name": &"clock", "corner": Vector2(1.0, 0.0), "block": strip, "rect": box.ground_rect(strip, area), "box": box})
 	return list
 

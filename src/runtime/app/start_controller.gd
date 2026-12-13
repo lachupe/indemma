@@ -103,12 +103,12 @@ func setup() -> void:
 
 
 func register_proxy(registry: MenuRegistry) -> void:
-	var data: String = SettingsWindow.PATH + "/" + SettingsWindow.DATA
-	registry.add_submenu(data, PROXY_MENU, 18)
+	var target: String = SettingsWindow.PATH + "/" + SettingsWindow.CONNECTION
+	registry.add_submenu(target, PROXY_MENU, 18)
 	var order: int = 0
 	for kind: String in StartScreen.LINK_KINDS:
 		var chosen: String = kind
-		registry.add_radio(StringName("game.proxy." + chosen), data + "/" + PROXY_MENU, PROXY_WORDS[chosen],
+		registry.add_radio(StringName("game.proxy." + chosen), target + "/" + PROXY_MENU, PROXY_WORDS[chosen],
 			func() -> void: choose_link(chosen),
 			func() -> bool: return LinkChoice.kind_of(ports.session.link_now().current_transport()) == chosen, order) \
 			.when(func() -> bool: return proxy_open(chosen), "Only before playing online, and where the built-in core is there.")

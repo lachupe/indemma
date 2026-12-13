@@ -85,8 +85,16 @@ func run() -> void:
 		"three steps check clean: %s" % dialog.syntax_label.text)
 	dialog.save_entry()
 	await settle()
-	check(app.commands.engine.alias_of("prep") == "cast 'armour'; cast 'bless'; cast 'shield'",
-		"the lines are kept as one alias of three steps: %s" % app.commands.engine.alias_of("prep"))
+	check(app.commands.engine.alias_of("prep") == "\n  cast 'armour'\n  cast 'bless'\n  cast 'shield'\n",
+		"the lines are saved as a multi-line brace block: %s" % app.commands.engine.alias_of("prep"))
+	var char_disk: String = IoQueue.read_text(app.commands.engine.character.path)
+	check(char_disk.contains("#alias prep={\n  cast 'armour'\n  cast 'bless'\n  cast 'shield'\n}")
+		or char_disk.contains("#alias prep {\n  cast 'armour'\n  cast 'bless'\n  cast 'shield'\n}"),
+		"character file keeps multi-line brace formatting on disk: %s" % char_disk)
+	var semi := InputProfile.new()
+	var semi_errs: PackedStringArray = semi.read_text("#alias quick_semi={cast 'armour'; cast 'bless'}\n", "semi.txt")
+	check(semi_errs.is_empty() and semi.aliases.get("quick_semi", "") == "cast 'armour'; cast 'bless'",
+		"single-line semicolon syntax still parses cleanly")
 	var at: int = row_named(dialog, "prep")
 	check(at >= 0 and str(dialog.list.get_selected().get_text(1)).begins_with("3 lines"), "its row sums it up as three lines")
 	dialog.pick(at)
@@ -142,6 +150,22 @@ func run() -> void:
 	await settle()
 	check(app.commands.docs_dialog != null and app.commands.docs_dialog.visible
 		and app.commands.docs_dialog.preview.text.length() > 100, "AI Setup & Convert modal opens with conversion prompt")
+	var sample_ai: String = "### `core.txt`\n```core.txt\n#alias aiheal=cast 'cure light'\n```\n### `characters/tester.txt`\n```characters/tester.txt\n#include core\n#bind f2=cast 'heal'\n```\n"
+	var extracted: Array[Dictionary] = ClientDocs.extract_import_files(sample_ai)
+	check(extracted.size() == 2 and extracted[0]["path"] == "core.txt" and extracted[1]["path"] == "characters/tester.txt",
+		"ClientDocs extracts multi-file AI reply blocks: %s" % [extracted])
+	app.commands.docs_dialog.import_input.text = sample_ai
+	app.commands.docs_dialog.update_import_preview()
+	check(not app.commands.docs_dialog.import_apply.disabled and app.commands.docs_dialog.import_summary.text.contains("Syntax OK"),
+		"Import AI Reply preview validates clean blocks: %s" % app.commands.docs_dialog.import_summary.text)
+	app.commands.docs_dialog.apply_import()
+	await settle()
+	check(app.commands.engine.alias_of("aiheal") == "cast 'cure light'" and IoQueue.has_file(app.commands.engine.core.path + ".bak"),
+		"Apply & Reload writes .bak backup, writes core.txt, and reloads rules")
+	app.commands.docs_dialog.import_input.text = "```core.txt\n#if {1} {\nsay bad\n```\n"
+	app.commands.docs_dialog.update_import_preview()
+	check(app.commands.docs_dialog.import_apply.disabled and app.commands.docs_dialog.import_summary.text.contains("errors"),
+		"Import AI Reply rejects syntax errors and reports error count: %s" % app.commands.docs_dialog.import_summary.text)
 	app.commands.docs_dialog.close()
 	app.commands.load_rules("offline-1", "Bereg")
 	dialog.open()

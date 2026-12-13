@@ -10,7 +10,7 @@ static var player_tree: PackedStringArray = [
 	"Game › Guide…",
 	"Game › Log off…",
 	"Game › Exit Indemma",
-	"Settings › Graphics & Camera",
+	"Settings › Graphics",
 	"Settings › Client Settings",
 	"Settings › Log & Transcript",
 	"Settings › Interface & HUD › Palette › Westmarch",
@@ -40,45 +40,43 @@ static var player_tree: PackedStringArray = [
 	"Settings › Interface & HUD › UI scale › 115 %",
 	"Settings › Interface & HUD › UI scale › 130 %",
 	"Settings › Interface & HUD › UI scale › 150 %",
-	"Settings › Interface & HUD › See-through walls",
-	"Settings › Interface & HUD › Exit lines",
-	"Settings › Interface & HUD › Room grid",
-	"Settings › Interface & HUD › Room grid mode › Off",
-	"Settings › Interface & HUD › Room grid mode › Full",
-	"Settings › Interface & HUD › Room grid mode › Soft",
 	"Settings › Interface & HUD › Frame times",
-	"Settings › Interface & HUD › High view",
-	"Settings › Interface & HUD › Third person",
-	"Settings › Interface & HUD › First person",
-	"Settings › Interface & HUD › Letters follow the camera",
-	"Settings › Interface & HUD › Mouse turns the camera in third person",
-	"Settings › Interface & HUD › Orthographic view",
-	"Settings › Interface & HUD › New characters start in › High view",
-	"Settings › Interface & HUD › New characters start in › Third person",
-	"Settings › Interface & HUD › New characters start in › First person",
-	"Settings › Interface & HUD › Walking camera in third person › Off",
-	"Settings › Interface & HUD › Walking camera in third person › Gentle",
-	"Settings › Interface & HUD › Walking camera in third person › Normal",
-	"Settings › Interface & HUD › Labels in third person: Place names › Show",
-	"Settings › Interface & HUD › Labels in third person: Place names › Small",
-	"Settings › Interface & HUD › Labels in third person: Place names › Normal",
-	"Settings › Interface & HUD › Labels in third person: Place names › Large",
-	"Settings › Interface & HUD › Labels in third person: Names of mobs, people and corpses › Show",
-	"Settings › Interface & HUD › Labels in third person: Names of mobs, people and corpses › Small",
-	"Settings › Interface & HUD › Labels in third person: Names of mobs, people and corpses › Normal",
-	"Settings › Interface & HUD › Labels in third person: Names of mobs, people and corpses › Large",
-	"Settings › Interface & HUD › Labels in third person: Names of things on the ground › Show",
-	"Settings › Interface & HUD › Labels in third person: Names of things on the ground › Small",
-	"Settings › Interface & HUD › Labels in third person: Names of things on the ground › Normal",
-	"Settings › Interface & HUD › Labels in third person: Names of things on the ground › Large",
-	"Settings › Interface & HUD › Labels in third person: Words at exits, doors and ways › Show",
-	"Settings › Interface & HUD › Labels in third person: Words at exits, doors and ways › Small",
-	"Settings › Interface & HUD › Labels in third person: Words at exits, doors and ways › Normal",
-	"Settings › Interface & HUD › Labels in third person: Words at exits, doors and ways › Large",
-	"Settings › Interface & HUD › Labels in third person: Walking letters at the exits › Show",
-	"Settings › Interface & HUD › Labels in third person: Walking letters at the exits › Small",
-	"Settings › Interface & HUD › Labels in third person: Walking letters at the exits › Normal",
-	"Settings › Interface & HUD › Labels in third person: Walking letters at the exits › Large",
+	"Settings › Camera & View › High view",
+	"Settings › Camera & View › Third person",
+	"Settings › Camera & View › First person",
+	"Settings › Camera & View › Orthographic view",
+	"Settings › Camera & View › See-through walls",
+	"Settings › Camera & View › Exit lines",
+	"Settings › Camera & View › Room grid",
+	"Settings › Camera & View › Room grid mode › Off",
+	"Settings › Camera & View › Room grid mode › Full",
+	"Settings › Camera & View › Room grid mode › Soft",
+	"Settings › Camera & View › New characters start in › High view",
+	"Settings › Camera & View › New characters start in › Third person",
+	"Settings › Camera & View › New characters start in › First person",
+	"Settings › Camera & View › Walking camera in third person › Off",
+	"Settings › Camera & View › Walking camera in third person › Gentle",
+	"Settings › Camera & View › Walking camera in third person › Normal",
+	"Settings › Camera & View › Labels in third person: Place names › Show",
+	"Settings › Camera & View › Labels in third person: Place names › Small",
+	"Settings › Camera & View › Labels in third person: Place names › Normal",
+	"Settings › Camera & View › Labels in third person: Place names › Large",
+	"Settings › Camera & View › Labels in third person: Names of mobs, people and corpses › Show",
+	"Settings › Camera & View › Labels in third person: Names of mobs, people and corpses › Small",
+	"Settings › Camera & View › Labels in third person: Names of mobs, people and corpses › Normal",
+	"Settings › Camera & View › Labels in third person: Names of mobs, people and corpses › Large",
+	"Settings › Camera & View › Labels in third person: Names of things on the ground › Show",
+	"Settings › Camera & View › Labels in third person: Names of things on the ground › Small",
+	"Settings › Camera & View › Labels in third person: Names of things on the ground › Normal",
+	"Settings › Camera & View › Labels in third person: Names of things on the ground › Large",
+	"Settings › Camera & View › Labels in third person: Words at exits, doors and ways › Show",
+	"Settings › Camera & View › Labels in third person: Words at exits, doors and ways › Small",
+	"Settings › Camera & View › Labels in third person: Words at exits, doors and ways › Normal",
+	"Settings › Camera & View › Labels in third person: Words at exits, doors and ways › Large",
+	"Settings › Camera & View › Labels in third person: Walking letters at the exits › Show",
+	"Settings › Camera & View › Labels in third person: Walking letters at the exits › Small",
+	"Settings › Camera & View › Labels in third person: Walking letters at the exits › Normal",
+	"Settings › Camera & View › Labels in third person: Walking letters at the exits › Large",
 	DISCOVERY + "Discovery mode",
 	DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.DEATHTRAPS],
 	DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.MINIMAP] + " › " + DiscoveryOptions.MINIMAP_NAMES[0],
@@ -108,13 +106,15 @@ static var player_tree: PackedStringArray = [
 	"Settings › Gameplay & Discovery › Spiders as ladybirds",
 	"Settings › Gameplay & Discovery › Mobs where they belong",
 	"Settings › Gameplay & Discovery › Offline doors stop steps",
+	"Settings › Mouse & Controls › Letters follow the camera",
+	"Settings › Mouse & Controls › Mouse turns the camera in third person",
+	"Settings › Connection & Proxy › Proxy › MMapper",
+	"Settings › Connection & Proxy › Proxy › Integrated MMapper core",
 	"Settings › Profiles & Data › Capture everything MUME sends",
 	"Settings › Profiles & Data › Open session logs",
 	"Settings › Profiles & Data › Picture with map requests › Ask each time",
 	"Settings › Profiles & Data › Picture with map requests › Always add a picture of the view",
 	"Settings › Profiles & Data › Picture with map requests › Never add a picture",
-	"Settings › Profiles & Data › Proxy › MMapper",
-	"Settings › Profiles & Data › Proxy › Integrated MMapper core",
 	"Settings › Profiles & Data › Data collection program…",
 	"Settings › Profiles & Data › How map requests work…",
 	"Settings › Profiles & Data › Developer menu",
@@ -253,7 +253,7 @@ static var moves: Array = [
 	["Game › Play online", "HUD › Play online"],
 	["Game › Characters…", "HUD › Characters…"],
 	["Game › Profile…", "HUD › Profile…"],
-	["Game › Graphics…", "Settings › Graphics & Camera"],
+	["Game › Graphics…", "Settings › Graphics"],
 	["Game › HUD palette › Claude", "Settings › Interface & HUD › Palette › Westmarch"],
 	["Game › HUD palette › Classic (cool grey)", "Settings › Interface & HUD › Palette › Westmarch"],
 	["Game › HUD palette › ", "Settings › Interface & HUD › Palette › "],
@@ -276,7 +276,10 @@ static var moves: Array = [
 	["Game › Developer menu", "Settings › Profiles & Data › Developer menu"],
 	["Character › Log off…", "Game › Log off…"],
 	["View › Room view", "Minimap › View › High view"],
-	["View › First-person view", "Settings › Interface & HUD › First person"],
+	["View › First-person view", "Settings › Camera & View › First person"],
+	["View › See-through walls", "Settings › Camera & View › See-through walls"],
+	["View › Exit lines", "Settings › Camera & View › Exit lines"],
+	["View › Orthographic view", "Settings › Camera & View › Orthographic view"],
 	["View › Nearby view", "Minimap › View › Nearby view"],
 	["View › Whole map", "Minimap › View › Whole map"],
 	["View › Face north", "Minimap › View › Face north"],
@@ -302,7 +305,7 @@ const OLD_TO_NEW: Dictionary[String, String] = {
 	"Map › Nearby view": "View › Nearby view",
 	"Map › Whole map": "View › Whole map",
 	"Map › Face north": "View › Face north",
-	"Map › Room grid": "Settings › Interface & HUD › Room grid",
+	"Map › Room grid": "Settings › Camera & View › Room grid",
 	"Map › See-through walls": "View › See-through walls",
 	"Map › Exit lines": "View › Exit lines",
 	"Map › Orthographic view": "View › Orthographic view",
@@ -498,6 +501,13 @@ func settings_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	settings.open(SettingsWindow.GRAPHICS)
 	await settle(1)
 	check(app.main_menu.graphics.is_visible_in_tree() and app.main_menu.graphics.pickers.has("renderer"), "the Graphics tab is the Graphics dialog")
+	settings.open(SettingsWindow.INPUT)
+	await settle(1)
+	check(app.main_menu.input_page.is_visible_in_tree() and app.main_menu.input_page.sliders.has(&"sensitivity"),
+		"the Mouse & Controls tab is the InputSettingsPage")
+	settings.open(SettingsWindow.CONNECTION)
+	await settle(1)
+	check(app.main_menu.connection_page.is_visible_in_tree(), "the Connection & Proxy tab is the ConnectionPage")
 	settings.open(SettingsWindow.CLIENT)
 	await settle(1)
 	check(app.commands.dialog != null and app.commands.dialog.is_visible_in_tree() and settings.pages.get(SettingsWindow.CLIENT) == app.commands.dialog,
@@ -519,7 +529,7 @@ func settings_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 		"Log & Transcript offers descriptions and automatic commands")
 	check(log.size.y > 100.0 and log.rows.size.y > 100.0, "the Log & Transcript rows have room: page %s, rows %s" % [log.size, log.rows.size])
 	log.close()
-	settings.open(SettingsWindow.INTERFACE)
+	settings.open(SettingsWindow.CAMERA)
 	await settle(1)
 	var walls: CheckBox = settings.controls.get(&"view.walls") as CheckBox
 	var before: bool = app.window.transparent_walls if app.window != null else false
@@ -529,6 +539,8 @@ func settings_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 		check(app.window.transparent_walls != before and walls.button_pressed == app.window.transparent_walls, "the See-through walls row switches them")
 		walls.toggled.emit(before)
 		await settle(1)
+	settings.open(SettingsWindow.INTERFACE)
+	await settle(1)
 	var hints: OptionButton = settings.controls.get(&"game.hints.never") as OptionButton
 	check(hints != null and hints.get_item_text(hints.selected) == KeyHints.hold_name(app.hud.hints.hold_seconds),
 		"the Key hints drop-down shows the hold in use")

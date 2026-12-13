@@ -47,9 +47,10 @@ var target: Node3D:
 var yaw: float = 0.0
 var pitch: float = -0.1
 var enabled: bool = false
-## The pointer held for looking (MouseLook, the explorer's, shared with third person): the mouse turns these eyes while it
-## looks and they are enabled.
 var look: MouseLook = null
+var mouse_sensitivity: float = 1.0
+var invert_x: bool = false
+var invert_y: bool = false
 
 func _init() -> void:
 	HeldNodes.own(self)
@@ -81,8 +82,10 @@ func disable() -> void:
 	camera.current = false
 
 func turn(relative: Vector2) -> void:
-	yaw -= relative.x * SENSITIVITY
-	pitch = clampf(pitch - relative.y * SENSITIVITY, -PITCH_LIMIT, PITCH_LIMIT)
+	var sx: float = -1.0 if invert_x else 1.0
+	var sy: float = -1.0 if invert_y else 1.0
+	yaw -= relative.x * SENSITIVITY * mouse_sensitivity * sx
+	pitch = clampf(pitch - relative.y * SENSITIVITY * mouse_sensitivity * sy, -PITCH_LIMIT, PITCH_LIMIT)
 	orient()
 
 func face_north() -> void:

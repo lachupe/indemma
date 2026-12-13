@@ -15,9 +15,9 @@ const ROOM_MIN: float = 340.0
 const ROOM_HEIGHT: float = 0.27
 const ROOM_SHRINK_WAIT: float = 0.45
 const ROOM_SHRINK_SECONDS: float = 0.5
-const LOG_SHARE: float = 0.31
+const LOG_SHARE: float = 0.35
 const LOG_MIN: float = 340.0
-const LOG_MAX: float = 460.0
+const LOG_MAX: float = 556.0
 const REGION_GAP: float = 16.0
 const HERO_SCALE: float = 0.88
 
@@ -918,14 +918,7 @@ func action_rest_top() -> float:
 	return screen.y - BOTTOM_INSET - resting
 
 func window_floor() -> float:
-	var bottom: float = screen.y - WindowPlace.bottom_band()
-	if base.visible and bars.is_visible_in_tree():
-		bottom = minf(bottom, minf(action_rest_top(), bars.position.y))
-	if top.visible and strip.is_visible_in_tree():
-		bottom = minf(bottom, strip.position.y)
-	if base.visible and status_corner.is_visible_in_tree():
-		bottom = minf(bottom, status_corner.rest_top())
-	return bottom
+	return screen.y - maxf(MARGIN, WindowPlace.bottom_band())
 
 func window_left() -> float:
 	var left: float = 0.0
