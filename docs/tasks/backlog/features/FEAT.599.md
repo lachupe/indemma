@@ -107,8 +107,10 @@ SkyRule's memos: the flanks and every answer Godot asks afresh drop when the lay
 (room_facts words.bank_named) for 6w/8s and the layout. Deleted: tools/layout_dump.gd and the LayoutPipeline observer hook.
 Validation: try 3l on the step folders: 0 pieces changed against the Godot-written store (all six kinds), front_stairs.json and
 .var byte-equal to the Godot reference, a second run changes nothing; try-all 3l..4 passes (3 and 3r: 0 changed). 61 s against 115.9 s.
+Codex (one round, HOLD): the port's grid literals now read bake.shared.grid and the storey rule stops on a missing or broken input;
+open from it: OverlaySchema's patch and space validators are not ported, and the palette is not yet one data file.
 Next action: owner review list (workers/wSWc-notes.md "Left"): LandLayout's room_transform copies, the SHOULD-4 duplicates,
-facts.json rows, the kinds material rule test and Changelog line, try 6w/8w.
+facts.json rows, the kinds material rule test and Changelog line, try 6w/8w, the overlay validators.
 Blockers / unverified: bake/steps/layout_rooms.gd and bake/ways/front_stairs.gd stay: tools/lib/baked_fixture.gd (105 Godot tests)
 and tests/door_local_parity_smoke.gd build their layout pieces with its emit_of/room_of; the bake no longer runs them.
 
