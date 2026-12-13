@@ -259,8 +259,7 @@ none. A transformer run by hand without `--no-ingest` ingests again: correct, bu
 - **Reads**: `room.rr`, `reading`, `entry`, `people`; the props data files named in `bake/folders.json` row `props`.
 - **Writes**: `props_room` (what the overlay holds), `props_room_why` (why), one `props_report`. No file: step 8 merges the
   pieces into the game's `overlay.var`.
-- **Hard part**: Godot steps cannot read the store. A Godot step that declares `props_room` gets the pieces written as a
-  props layer file into its own `tmp/` (`bake/props/godot_bridge.py`, named by `INDEMMA_PROPS`; `bake/step_folders.py:973`).
+- **Hard part**: every reader of `props_room` is a Python step; the Godot steps (8g, 8f, 8t) read no props pieces.
 - **Redo**: whole map (`SKIPPABLE`), read-on-write: about 22 s, 3 s when unchanged.
 - **Traps**: the tag has no number; it runs between 2p and 3l. Seven later steps read the props pieces (3l, 3, 3r, 6e, 6w, 8s, 8); 8t reads them inside 8's `overlay.var`.
 - **Tickets**: FEAT.606.

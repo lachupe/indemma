@@ -39,7 +39,6 @@ from bake.layout import baked_layout
 from bake.layout_rooms import transform_layout_rooms
 from bake.people import transform_people
 from bake.props import transform_props
-from bake.props import godot_bridge as props_bridge
 from bake.props import kinds as props_kinds
 from bake.room_rules import settle_input
 from bake.room_tiles import kinds as room_tiles_kinds
@@ -72,7 +71,6 @@ class Code(NamedTuple):
 
 
 GODOT_RUN = "run.sh"
-FOUND = ("tools/found.gd", "bake/steps/found_tool.gd")
 LAYOUT_KINDS = ("baked_layout", "baked_ground", "baked_room", "baked_space")
 TILE_PARTS = ("room", "ctx", "tile_in", "tile", "order", "code")
 TAIL_FILES = {
