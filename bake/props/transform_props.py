@@ -14,6 +14,7 @@ pieces of the rooms it reaches and no others.
 """
 from __future__ import annotations
 
+import argparse
 import json
 import sys
 
@@ -95,7 +96,9 @@ def main(argv=None):
     from bake.shared import paths
     if argv is None:
         argv = sys.argv[1:]
-    RUN["map"] = next((a.split("=", 1)[1] for a in argv if a.startswith("--map=")), None) or paths.map_path()
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("--map", default=None)
+    RUN["map"] = parser.parse_known_args(argv)[0].map or paths.map_path()
     return transform.main(sys.modules[__name__], "Every room's props decided from the readings and the word rules, as pieces.", "", argv)
 
 

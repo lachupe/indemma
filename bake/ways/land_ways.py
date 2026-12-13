@@ -14,7 +14,6 @@ STEP = "6w"
 EMIT = "layout.emit"
 PROSE = ("by", "disagree")
 LAYOUT = "layout_room"
-PROPS = "props_room"
 
 
 class Refused(ValueError):
@@ -37,13 +36,15 @@ def world_of(tx, catalogue, project=None):
     from bake.room_rules.room_facts.layout import Layout
     from bake.room_rules.room_facts.overlay import Overlay
     from bake.room_rules.room_facts.people import People
+    from bake.props import pieces
     from bake.room_rules.room_facts.world import World
     ids = catalogue.ids
     views = tx.all(LAYOUT)
     meta = views.pop("meta", {}) or {}
     layout = Layout({ids[k]: v for k, v in views.items() if k in ids}, bool(meta.get("paths_drawn", True)), bool(meta.get("has_elevation", False)))
     people = People({ids[k]: [str(v.get("people", "")), str(v.get("by", ""))] for k, v in tx.all("people").items() if k in ids})
-    world = World(catalogue, Overlay.load(catalogue, props=tx.all(PROPS)) if project is None else Overlay.load(catalogue, project, props=tx.all(PROPS)), people, layout)
+    props = pieces.rooms_of(tx)
+    world = World(catalogue, Overlay.load(catalogue, props=props) if project is None else Overlay.load(catalogue, project, props=props), people, layout)
     world.prepare()
     return world
 

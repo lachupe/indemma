@@ -21,6 +21,7 @@ from bake.edges import edge_pieces
 from bake.shared.common import PROJECT
 from bake.edge_land import answers as land_answers
 from bake.edges import land_ask
+from bake.props import kinds as props_kinds, pieces as props_pieces
 from bake.edge_land.land_cells import NoLand
 from bake.edge_land.side_banks import NoBanks
 from bake.shared.world_io import as_folder
@@ -31,7 +32,7 @@ ANSWER = "land_answer"
 ASKED = "land_asked"
 FACES = "faces"
 def inputs(stage):
-    return edge_pieces.KINDS + (land_cells_step.kind(stage), side_banks.kind(stage))
+    return edge_pieces.KINDS + (land_cells_step.kind(stage), side_banks.kind(stage), props_kinds.ROOM)
 PRODUCER = "bake/steps/edge_land.gd"
 NO_LAND = {"bank": "", "land": False, "sea": False}
 
@@ -125,12 +126,21 @@ def land_sums(land):
     return {name: sha for name, sha in manifest.tree_sums(land).items() if name not in RUN_RECORDS}
 
 
-def faces_key(code, map_path, land, questions):
+def props_sums(held):
+    """{room key: sha256} of the props pieces' bytes ({key: bytes}); raises NoProps where there is none (the props step has not run)."""
+    import hashlib
+    if not held:
+        raise props_pieces.NoProps("the store holds no props pieces: run the props step")
+    return {key: hashlib.sha256(data).hexdigest() for key, data in sorted(held.items())}
+
+
+def faces_key(code, map_path, land, questions, props):
     """What the face answers are answers of: the step's Godot reach (manifest.static_code()), the bake's input sums with the map's, the land's content
-    (land_sums()), and the face questions."""
+    (land_sums()), the props pieces Godot lays the rooms out with (props_sums()), and the face questions."""
     from bake.shared import manifest
     from bake import bake_inputs
-    return manifest.key({"code": code, "inputs": bake_inputs.input_sums({"map": map_path}), "land": land_sums(land), "questions": questions})
+    return manifest.key({"code": code, "inputs": bake_inputs.input_sums({"map": map_path}), "land": land_sums(land), "props": props,
+                         "questions": questions})
 
 
 def run_step(store, map_path, land, out, stage, scratch=None, say=print, ask=None):
@@ -158,7 +168,7 @@ def run_step(store, map_path, land, out, stage, scratch=None, say=print, ask=Non
         answers = {}
     held = d.all_bytes(ANSWER)
     from bake.shared import manifest
-    key = canon(faces_key(manifest.static_code(NAME), map_path, land, faces))
+    key = canon(faces_key(manifest.static_code(NAME), map_path, land, faces, props_sums(d.all_bytes(props_kinds.ROOM))))
     read_back = d.get_bytes(ASKED, FACES) == key and all(q in held for q in faces)
     if read_back:
         answers.update({q: load(held[q]) for q in faces})
@@ -208,7 +218,8 @@ def main(argv=None):
     store = Store(a.store or store_path())
     try:
         run_step(store, a.map, a.land, a.out, a.stage)
-    except (AnswersFailed, NoAlternative, UnlistedAnswer, land_answers.NotAQuestion, NoLand, NoBanks) as error:
+    except (AnswersFailed, NoAlternative, UnlistedAnswer, land_answers.NotAQuestion, NoLand, NoBanks,
+                props_pieces.NoProps) as error:
         print("edge_land: %s; nothing put, no file written" % error, file=sys.stderr)
         return getattr(error, "code", 1)
     finally:

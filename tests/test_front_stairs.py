@@ -128,7 +128,9 @@ class Recipe(unittest.TestCase):
 
     def test_the_steps_declare_their_folders(self):
         self.assertEqual(recipe.RELEASE_STEPS["3l"].reads[0], ("2p", "people.json"))
-        self.assertEqual(recipe.RELEASE_STEPS["4"].reads[:2], (("2p", "people.json"), ("2p", "people.var")))
+        self.assertIn(("store", "layout_room"), recipe.RELEASE_STEPS["4"].reads)
+        self.assertIn(("store", "room_fact"), recipe.RELEASE_STEPS["4"].reads)
+        self.assertNotIn(recipe.GODOT_RUN, recipe.RELEASE_STEPS["4"].files)
         self.assertIn("rooms.var", recipe.RELEASE_STEPS["3r"].writes)
         self.assertIn("front_stairs.var", recipe.RELEASE_STEPS["3l"].writes)
 

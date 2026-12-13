@@ -13,7 +13,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 sys.path.insert(0, ROOT)
 from bake.props import registry as pr  # noqa: E402
 sys.path.insert(0, ROOT)
-from bake.tools import count_bands  # noqa: E402
+from bake.shared import count_bands  # noqa: E402
 
 
 class RegistryTest(unittest.TestCase):
