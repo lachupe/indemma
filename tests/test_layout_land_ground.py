@@ -91,7 +91,7 @@ class OnLand(unittest.TestCase):
         self.assertEqual((layout.ground._surface_known, layout.ground._surface_version), ({"rc": False}, 1))
 
     def test_a_fixed_floor_comes_before_the_land_and_a_reach_level_after(self):
-        heights = {"rooms": {}, "fixed": {"a": {"floor": 7.25}}}
+        heights = {"rooms": {}, "fixed": {"a": {"floor": 7.25}}, "spaces": {}}
         _, layout = self.laid({"a": room("a", 2, 0, "FIELD"), "b": room("b", 2, 1, "FIELD")}, heights=heights, owned=[(2, 0)])
         self.assertEqual(ground_choice.baked_floor(layout, "a"), 7.25)
         self.assertEqual(ground_choice.fine_floor(layout, "a"), 7.25)
@@ -108,7 +108,7 @@ class OnLand(unittest.TestCase):
         self.assertTrue(ground_choice.waded(layout, "7"))
 
     def test_a_realised_room_not_baked_on_land_has_no_fine_floor(self):
-        heights = {"rooms": {"a": {"floor": 2.0, "land": True}}}
+        heights = {"rooms": {"a": {"floor": 2.0, "land": True}}, "fixed": {}, "spaces": {}}
         _, layout = self.laid({"a": room("a", 2, 0, "FIELD"), "b": room("b", 2, 1, "FIELD")}, heights=heights)
         layout.rects.realised.update({"a": "space:x", "b": "space:x"})
         self.assertEqual(ground_choice.land_room_ids(layout), {"a": True})
@@ -116,7 +116,7 @@ class OnLand(unittest.TestCase):
         self.assertTrue(math.isnan(ground_choice.fine_floor(layout, "b")))
 
     def test_a_space_reads_its_level_and_meets_from_the_heights(self):
-        heights = {"rooms": {"a": {"floor": 2.0, "level": 1.0, "stand": 2.5}}, "spaces": {"space:x": {"level": 1.5, "meets": [["a", 0]]}}}
+        heights = {"rooms": {"a": {"floor": 2.0, "level": 1.0, "stand": 2.5}}, "fixed": {}, "spaces": {"space:x": {"level": 1.5, "meets": [["a", 0]]}}}
         _, layout = self.laid({"a": room("a", 2, 0, "FIELD")}, heights=heights)
         self.assertEqual(layout_land.space_level(layout, "space:x"), 1.5)
         self.assertEqual(layout_land.space_meets(layout, "space:x"), [["a", 0]])

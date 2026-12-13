@@ -38,7 +38,7 @@ def of_step(mode, folder, edges=None, heights_on=True, ends=None):
     if mode not in MODES:
         raise NotALandStep("%r is not a land mode of the layout (%s)" % (mode, ", ".join(MODES)))
     held = MODES[mode]
-    surface = ws.WorldSurface.of_folder(folder, require_heights=heights_on, require_ledges=held.ledges, require_massifs=True)
+    surface = ws.WorldSurface.of_folder(folder, require_heights=heights_on, require_ledges=held.ledges)
     if not surface.loaded:
         raise ws.NoLand(surface.error or ("%s: land did not load" % folder))
     if held.shell and not os.path.exists(os.path.join(folder, CAVE_SHELL)):

@@ -48,7 +48,7 @@ def write_land(folder, box, heights=None, water=None, banks=None, beside=None, s
     with open(os.path.join(folder, "classes.bin"), "wb") as handle:
         handle.write(zlib.compress(classes.tobytes()))
     with open(os.path.join(folder, "surface.json"), "w") as handle:
-        json.dump({"plates": {}, "borders": {"banks": banks or {}}}, handle)
+        json.dump({"plates": {}, "sockets": {"list": [], "floor": []}, "borders": {"banks": banks or {}}}, handle)
     meta = {"schema": 1, "box": {"west": west, "east": east, "south": south, "north": north},
             "height_fine": {"file": "height_fine.bin", "width": wide * PER, "height": deep * PER, "codec": codec, "points_per_cell": PER},
             "classes": {"file": "classes.bin", "width": wide * TEXELS, "height": deep * TEXELS},

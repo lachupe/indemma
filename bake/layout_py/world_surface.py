@@ -46,9 +46,14 @@ BANKS_TABLE = "banks"
 KEPT = 1024
 DEFLATE = "deflate"
 NO_LAND, SAMPLER, FINE = 0, 1, 2
+REQUIRED_SECTIONS = frozenset(("mask", "document", "sockets", "water", "cuts", "faces", "classes", "sea_mask", "massifs", "heights"))
 OPTIONAL_BEFORE_STAGE = frozenset(("ledges",))
 NOT_READ = ("classes", "cover_cells", "shown_classes", "height_texture", "ground_texture", "classes_texture", "sea_mask_texture",
             "faces_texture", "load_ms")
+
+
+def section_optional(name, stage_has):
+    return name in OPTIONAL_BEFORE_STAGE and not stage_has
 
 
 class NoLand(ValueError):
@@ -307,24 +312,23 @@ class WorldSurface:
         return gv.Bound(self, "height_at", "RefCounted(world_surface.gd)::height_at")
 
     @classmethod
-    def of_folder(cls, folder, require_heights=False, require_ledges=False, require_massifs=False):
+    def of_folder(cls, folder, require_heights=False, require_ledges=False):
         made = cls()
-        if not made.load_file(os.path.join(folder, WORLD), require_heights=require_heights,
-                              require_ledges=require_ledges, require_massifs=require_massifs):
+        if not made.load_file(os.path.join(folder, WORLD), require_heights=require_heights, require_ledges=require_ledges):
             raise NoLand(made.error)
         return made
 
-    def load_file(self, path, require_heights=False, require_ledges=False, require_massifs=False):
+    def load_file(self, path, require_heights=False, require_ledges=False):
         self.loaded, self.error, self.notes = False, "", []
         try:
-            self._load(path, require_heights=require_heights, require_ledges=require_ledges, require_massifs=require_massifs)
+            self._load(path, require_heights=require_heights, require_ledges=require_ledges)
         except NoLand as err:
             self.error = str(err)
             return False
         self.loaded = True
         return True
 
-    def _load(self, path, require_heights=False, require_ledges=False, require_massifs=False):
+    def _load(self, path, require_heights=False, require_ledges=False):
         if not pack_exists(path):
             raise NoLand("No world surface at %s (tools/world_bake.py makes it)" % path)
         parsed = copy.deepcopy(pack_cached(path))
@@ -346,15 +350,14 @@ class WorldSurface:
             raise NoLand("%s: height.detail_baked is not set" % path)
         self.baked = baked_file(folder, spec, FORMAT["RH"])
         self.heights = self.baked
-        if "classes" in self.info:
-            class_spec = req(self.info, "classes", dict, path)
-            self.load_sea_mask(folder, os.path.join(folder, req(class_spec, "file", str, path)),
-                               req(class_spec, "width", int, path), req(class_spec, "height", int, path))
+        class_spec = req(self.info, "classes", dict, path)
+        self.load_sea_mask(folder, os.path.join(folder, req(class_spec, "file", str, path)),
+                           req(class_spec, "width", int, path), req(class_spec, "height", int, path))
         self.surface_info = req(self.info, "surface", dict, path)
         self.load_fine(folder, require_heights=require_heights, require_ledges=require_ledges)
         self.load_ownership(folder)
         self.load_cuts(folder)
-        self.load_massifs(folder, required=require_massifs)
+        self.load_massifs(folder)
         self.load_land_cells(folder)
         self.load_side_banks(folder)
         self.load_water(folder)
@@ -367,36 +370,32 @@ class WorldSurface:
         self.sockets, self._socket_rooms, self._failed_rooms, self._floor_rooms = [], {}, {}, {}
         self._faces = None
         cells = self.width * self.height
-        if "mask" in self.surface_info:
-            mask = req(self.surface_info, "mask", dict, folder)
-            mw, mh = req(mask, "width", int, folder), req(mask, "height", int, folder)
-            if mw != self.width or mh != self.height:
-                raise NoLand("%s: ownership mask is %dx%d, not box %dx%d" % (folder, mw, mh, self.width, self.height))
-            mask_path = os.path.join(folder, req(mask, "file", str, folder))
-            if not os.path.exists(mask_path):
-                raise NoLand("%s: missing ownership mask %s" % (folder, os.path.basename(mask_path)))
-            raw = np.frombuffer(world_io.inflate(mask_path), np.uint8)
-            need_bytes = (cells + 7) // 8
-            if len(raw) != need_bytes:
-                raise NoLand("%s: ownership mask inflates to %d bytes, not %d" % (folder, len(raw), need_bytes))
-            self.owned = np.unpackbits(raw, bitorder="little")[:cells].astype(np.uint8).tobytes()
-            self.owned_source = "data"
-            self.owned_cells = int(np.frombuffer(self.owned, np.uint8).sum())
-            if self.owned_cells == 0:
-                self.owned, self.owned_source = b"", "off"
-        if "faces" in self.surface_info:
-            self.load_faces(folder)
-        if "document" in self.surface_info:
-            document = req(self.surface_info, "document", str, folder)
-            doc_path = os.path.join(folder, document)
-            if not pack_exists(doc_path):
-                raise NoLand("%s: missing surface document %s" % (folder, document))
-            parsed = pack_of(doc_path)
-            if not isinstance(parsed, dict):
-                raise NoLand("%s: bad surface document %s" % (folder, document))
-            self.plates = req(parsed, "plates", dict, doc_path)
-            if "sockets" in parsed:
-                self.read_sockets(req(parsed, "sockets", dict, doc_path), doc_path)
+        mask = req(self.surface_info, "mask", dict, folder)
+        mw, mh = req(mask, "width", int, folder), req(mask, "height", int, folder)
+        if mw != self.width or mh != self.height:
+            raise NoLand("%s: ownership mask is %dx%d, not box %dx%d" % (folder, mw, mh, self.width, self.height))
+        mask_path = os.path.join(folder, req(mask, "file", str, folder))
+        if not os.path.exists(mask_path):
+            raise NoLand("%s: missing ownership mask %s" % (folder, os.path.basename(mask_path)))
+        raw = np.frombuffer(world_io.inflate(mask_path), np.uint8)
+        need_bytes = (cells + 7) // 8
+        if len(raw) != need_bytes:
+            raise NoLand("%s: ownership mask inflates to %d bytes, not %d" % (folder, len(raw), need_bytes))
+        self.owned = np.unpackbits(raw, bitorder="little")[:cells].astype(np.uint8).tobytes()
+        self.owned_source = "data"
+        self.owned_cells = int(np.frombuffer(self.owned, np.uint8).sum())
+        if self.owned_cells == 0:
+            self.owned, self.owned_source = b"", "off"
+        self.load_faces(folder)
+        document = req(self.surface_info, "document", str, folder)
+        doc_path = os.path.join(folder, document)
+        if not pack_exists(doc_path):
+            raise NoLand("%s: missing surface document %s" % (folder, document))
+        parsed = pack_of(doc_path)
+        if not isinstance(parsed, dict):
+            raise NoLand("%s: bad surface document %s" % (folder, document))
+        self.plates = req(parsed, "plates", dict, doc_path)
+        self.read_sockets(req(parsed, "sockets", dict, doc_path), doc_path)
 
     def read_sockets(self, document, where="surface.json"):
         self.sockets, self._socket_rooms, self._failed_rooms, self._floor_rooms = [], {}, {}, {}
@@ -450,8 +449,6 @@ class WorldSurface:
         self.water_rooms, self.water_waded, self.water_decks, self.water_steps, self.water_chunks = {}, {}, {}, [], {}
         self.water_falls, self._reach_dense, self._sheet_dense = [], {}, {}
         self._sheet_group, self._sheet_parted = gv.PackedInt32Array(), {}
-        if "water" not in self.surface_info:
-            return
         spec = req(self.surface_info, "water", dict, folder)
         doc_path = os.path.join(folder, req(spec, "file", str, folder))
         if not pack_exists(doc_path):
@@ -593,19 +590,13 @@ class WorldSurface:
         return math.nan if not dense else dense[(j % WATER_CHUNK) * WATER_CHUNK + i % WATER_CHUNK]
 
     def load_faces(self, folder):
-        self._faces = None
-        if "faces" not in self.surface_info:
-            return
-        spec = req(self.surface_info, "faces", dict, folder)
-        self._faces = baked_file(folder, spec, FORMAT["RG8"], "faces.bin")
+        self._faces = baked_file(folder, req(self.surface_info, "faces", dict, folder), FORMAT["RG8"], "faces.bin")
 
-    def load_massifs(self, folder, required=False):
+    def load_massifs(self, folder):
         self.massif_rooms = {}
         path = os.path.join(folder, MASSIFS)
         if not pack_exists(path):
-            if required:
-                raise NoLand("%s: missing required %s" % (folder, MASSIFS))
-            return
+            raise NoLand("%s: missing required %s" % (folder, MASSIFS))
         parsed = pack_of(path)
         rooms = req(parsed, "rooms", dict, path)
         for rid, row in rooms.items():
@@ -615,7 +606,7 @@ class WorldSurface:
 
     def load_cuts(self, folder):
         self.cuts = None
-        if "cuts" not in self.surface_info or os.environ.get("MUME_CUTS", "").lower() == "off":
+        if os.environ.get("MUME_CUTS", "").lower() == "off":
             return
         spec = req(self.surface_info, "cuts", dict, folder)
         if self.fine is None or req(spec, "width", int, folder) != self.fine.width or req(spec, "height", int, folder) != self.fine.height:
@@ -627,13 +618,13 @@ class WorldSurface:
             return False
         return self.owned[(self.north - y) * self.width + (x - self.west)] == 1
 
-    def load_ledges(self, folder, required=False):
+    def load_ledges(self, folder, stage_has=False):
         self.ledges, self.ledges_shipped = {}, False
         path = os.path.join(folder, LEDGES)
         if not pack_exists(path):
-            if required:
-                raise NoLand("%s: missing required %s" % (folder, LEDGES))
-            return
+            if section_optional("ledges", stage_has):
+                return
+            raise NoLand("%s: missing required %s" % (folder, LEDGES))
         parsed = pack_of(path)
         entries = req(parsed, "ledges", list, path)
         for entry in entries:
@@ -645,7 +636,7 @@ class WorldSurface:
         self.ledges_shipped = True
 
     def load_fine(self, folder, require_heights=False, require_ledges=False):
-        self.load_ledges(folder, required=require_ledges or "ledges" in self.info)
+        self.load_ledges(folder, stage_has=require_ledges or "ledges" in self.info)
         self.fine, self.fine_info, self.room_heights, self.space_heights, self.room_fixed = None, {}, {}, {}, {}
         self.fine_error, self.heights_path = "", ""
         spec = req(self.info, "height_fine", dict, folder)
@@ -657,24 +648,23 @@ class WorldSurface:
         self.fine = baked_file(folder, spec, FORMAT["RH"], "height_fine.bin", "zstd")
         self.fine_info = spec
         self.heights_path = os.path.join(folder, HEIGHTS)
-        if pack_exists(self.heights_path):
-            parsed = pack_cached(self.heights_path)
-            rooms = req(parsed, "rooms", dict, self.heights_path)
-            if require_heights and not rooms:
-                self.fine_error = "no heights rooms at %s" % self.heights_path
-                raise NoLand(self.fine_error)
-            self.room_heights = rooms
-            self.room_fixed = req(parsed, "fixed", dict, self.heights_path)
-            self.space_heights = req(parsed, "spaces", dict, self.heights_path)
-        elif require_heights:
+        if not pack_exists(self.heights_path):
             self.fine_error = "no heights record at %s" % self.heights_path
             raise NoLand(self.fine_error)
+        parsed = pack_cached(self.heights_path)
+        rooms = req(parsed, "rooms", dict, self.heights_path)
+        if require_heights and not rooms:
+            self.fine_error = "no heights rooms at %s" % self.heights_path
+            raise NoLand(self.fine_error)
+        self.room_heights = rooms
+        self.room_fixed = req(parsed, "fixed", dict, self.heights_path)
+        self.space_heights = req(parsed, "spaces", dict, self.heights_path)
 
     def load_sea_mask(self, folder, classes_path, class_width, class_height):
         self.sea_mask, self.sea_mask_current = None, False
         spec_path = os.path.join(folder, SEA_MASK)
         if not pack_exists(spec_path):
-            return
+            raise NoLand("%s: missing required %s" % (folder, SEA_MASK))
         spec = pack_of(spec_path)
         if req(spec, "width", int, spec_path) != class_width or req(spec, "height", int, spec_path) != class_height:
             raise NoLand("%s: sea_mask size does not match classes (%dx%d)" % (spec_path, class_width, class_height))
