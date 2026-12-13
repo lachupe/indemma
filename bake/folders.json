@@ -488,7 +488,11 @@
     "bake.ways.way_encode": "WayRecords.encode: the front stairs are stored as the ways' own records (one encoder)",
     "bake.ways.way_heights": "WayHeights.row_of: a front stair's foot and reach, as RoomLayout.placed_ways gives them (one owner)",
     "bake.ways.way_records": "WayRecords.stand_box: a front stair's stand in its room's block (the ways' one reader of a way's shape)",
-    "bake.ways.plate_fit": "WayRules.small_plate_reach: the reach of the small way plates, recorded in the layout's settle section (the ways' one owner of the plate fit)"
+    "bake.ways.plate_fit": "WayRules.small_plate_reach: the reach of the small way plates, recorded in the layout's settle section (the ways' one owner of the plate fit)",
+    "bake.ways.placed_ways": "Ways: the vertical seat and the front stairs place the ways up and down by the way rules (the ways' one owner of a placed way)",
+    "bake.ways.ground_placed": "Ground: the placed ways' ground over the layout, no land (the ways' one owner)",
+    "bake.edges.land_ask": "Asked: the land questions answered as a bake with no land answers them (the edge step's one owner of a land answer)",
+    "bake.props.pieces": "rooms_of: the props pieces this step reads from the store as the props layer (the props step's one reader of its pieces)"
    },
    "rows": {
     "layout_rooms": {
