@@ -50,11 +50,20 @@ static func _stamp(path: String) -> String:
 	return "" if file == null else "%d|%d" % [FileAccess.get_modified_time(path), file.get_length()]
 
 static func _seal(result: BakedMapLoad.Loaded) -> String:
-	if result.catalogue.layout != result.layout:
+	var layout: MapLayout = result.layout
+	if layout == null or result.catalogue.layout != layout:
 		return ""
 	var hashing := HashingContext.new()
 	hashing.start(HashingContext.HASH_SHA256)
-	hashing.update(var_to_bytes(BakedLayout.state_of(result.catalogue, [])))
+	for id: StringName in SpaceRead.space_ids(layout):
+		var record: Dictionary = layout.space(id)
+		hashing.update(("s|%s|%s|%s|%s\n" % [id, record.get("parent", ""), record.get("display", ""), layout.frame_transform(id)]).to_utf8_buffer())
+	var rooms: Array = result.catalogue.rooms.keys()
+	rooms.sort()
+	for room: Variant in rooms:
+		var id: String = str(room)
+		hashing.update(("r|%s|%s|%s|%.3f|%.3f|%s|%s\n" % [id, layout.frame_of(id), layout.cell_of(id), layout.ground.room_floor(id),
+			layout.ground.raise_of(id), layout.is_deck(id), RectIndex.room_transform(layout, id)]).to_utf8_buffer())
 	return hashing.finish().hex_encode()
 
 static func _hold(result: BakedMapLoad.Loaded, key: Array) -> void:
