@@ -74,3 +74,16 @@ bake/layout_rooms/seat_vertical.py asks the ways of the 395 seated spaces; from 
 hand. Integration branch: G3 and G4 merged, the seat driver (seat_vertical, commit_seat) runs B8 -> B9 with 0 differences; on the
 merged tree with G7 too, B3, B4a, B4, B6 (stand and realise included), B8 and B9 are 0 (notes: workers/wG6-notes.md). The ways' World still reads the 3l
 reference pieces as its room_facts Layout: a view of the live state replaces it before the switch.
+
+Switch worker (branch feat/layout-switch, off feat/layout-g6-seat with feat/bake-batch-a merged, notes workers/wSW-notes.md):
+Godot 3l reference of all six kinds kept (workers/wSW-ref, try 3l 115.9 s). bake/layout_rooms/layout_emit.py is the emit in Python,
+one function a field; from B9f it gives every layout_room field but grounds_differ, every layout_space, and the layout_storey,
+layout_land and layout_elevation pieces with 0 differences. Its LiveLayout (the room rules' Layout over the live state, each field
+asked of the emit's function) replaced the reference pieces as the ways' Layout: B8 -> B9 still 0. Ported on the way: MapBuildings
+(bake/layout_py/map_buildings.py), MapPresentation.raised_face (bake/layout_py/map_presentation.py, the one rule for 3l and 6e),
+GroundEdges.cell_room, RectIndex.room_transform in any frame, the ways' material rule as RoomWays decides it since MAPEDIT.1430
+(bake/ways/kinds.py; 8w's way materials change with it), FrontStairs.made (bake/layout_rooms/front_stairs.py).
+Next action: GroundChoice.ground_shape/relief/edge + TerrainFacts.land_edge/flat_relief for the front stairs' heights (213 of 766
+stairs differ: foot_by land vs plane), then GroundEdges.cell_grounds (grounds_differ), the sky cache check, the chain in produce(),
+the deletions and the try 3l proof.
+Blockers / unverified: none; the step is still Godot's until the switch.
