@@ -372,6 +372,7 @@ class WorldSurface:
         self.heights = self.baked = self.ground = self.fine = self.cuts = self.sea_mask = self._faces = None
         self.shown_version, self.preview_ground = 0, False
         self.fine_info, self.room_heights, self.space_heights, self.room_fixed, self.fine_error = {}, {}, {}, {}, ""
+        self.heights_doc = None
         self.owned, self.owned_source, self.owned_cells, self.surface_info, self.plates = b"", "off", 0, {}, {}
         self.sockets, self._socket_rooms, self._failed_rooms, self._floor_rooms = [], {}, {}, {}
         self.side_banks, self.massif_rooms, self.sea_mask_current, self.land_cells, self.notes = None, {}, False, None, []
@@ -734,7 +735,7 @@ class WorldSurface:
         src = _as_source(source)
         self.load_ledges(src, stage_has=require_ledges or "ledges" in self.info)
         self.fine, self.fine_info, self.room_heights, self.space_heights, self.room_fixed = None, {}, {}, {}, {}
-        self.fine_error, self.heights_path = "", ""
+        self.fine_error, self.heights_path, self.heights_doc = "", "", None
         spec = req(self.info, "height_fine", dict, src.label)
         points = req(spec, "points_per_cell", int, src.label) if "points_per_cell" in spec else FINE_PER_CELL
         wide, deep = req(spec, "width", int, src.label), req(spec, "height", int, src.label)
@@ -748,6 +749,7 @@ class WorldSurface:
             self.fine_error = "no heights record at %s" % self.heights_path
             raise NoLand(self.fine_error)
         parsed = src.pack_cached(HEIGHTS)
+        self.heights_doc = parsed
         rooms = req(parsed, "rooms", dict, self.heights_path)
         if require_heights and not rooms:
             self.fine_error = "no heights rooms at %s" % self.heights_path

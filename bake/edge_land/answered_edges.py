@@ -77,3 +77,32 @@ def load_answered(map_path, store_file=None):
             raise LookupError("step 6e (edge_land) has not run")
     resolved, _ = answered(table, answers)
     return resolved
+
+
+def export(map_path, out, store_file=None):
+    import os
+    from bake.shared.gzip_io import gzip_writer
+    resolved = load_answered(map_path, store_file=store_file)
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    temporary = out + ".part"
+    with gzip_writer(temporary, compresslevel=-1) as handle:
+        handle.write(edge_pieces.text(resolved))
+    os.replace(temporary, out)
+    return out
+
+
+def main(argv=None):
+    import argparse
+    import sys
+    parser = argparse.ArgumentParser(description="Export the answered edge table from the piece store.")
+    parser.add_argument("--map", required=True)
+    parser.add_argument("--out", required=True)
+    parser.add_argument("--store", default=None)
+    a = parser.parse_args(argv)
+    export(a.map, a.out, store_file=a.store)
+    return 0
+
+
+if __name__ == "__main__":
+    import sys
+    sys.exit(main())

@@ -346,8 +346,9 @@ class WorldFolder:
         """A JSON file parsed afresh (a copy to change and write back)."""
         if self._surface is not None and not self._given(name):
             import copy
-            return copy.deepcopy(self._surface.read_var(name))
-        return json.loads(self.read_bytes(name))
+            return copy.deepcopy(self._surface.read_json(name))
+        from bake.shared import godot_variant
+        return godot_variant.whole_numbers(json.loads(self.read_bytes(name)))
 
     def parsed(self, name):
         """A JSON file (gzip-deflated when its name ends in .gz) parsed once until it is written or removed: shared, read only (the edge
