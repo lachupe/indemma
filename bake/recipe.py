@@ -175,7 +175,7 @@ RELEASE_STEPS = {
                reads=(("store", "room.rr"), ("store", "entry")), writes=("people.json", "people.var", ("store", "people"), ("store", "people.code"))),
     "props": Code(sources=True, rows=("props",), entry="bake.props.transform_props",
                   reads=(("store", "room.rr"), ("store", "reading"), ("store", "entry"), ("store", "people")),
-                  writes=tuple(("store", kind) for kind in props_kinds.KINDS)),
+                  writes=tuple(("store", kind) for kind in props_kinds.KINDS + ("props.code",))),
     "3l": Code(sources=True, python=("bake.layout_rooms.transform_layout_rooms",), godot=("bake/steps/layout_rooms.gd",), files=(GODOT_RUN,), entry="bake.layout_rooms.transform_layout_rooms",
                reads=(("2p", "people.json"), ("2p", "people.var"), ("store", "entry"), ("store", "props_room")),
                writes=("front_stairs.json", "front_stairs.var", ("store", "layout_room"), ("store", "layout_space"), ("store", "layout_stair"), ("store", "layout_rooms.code"))),

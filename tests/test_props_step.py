@@ -45,7 +45,7 @@ class Registered(unittest.TestCase):
 
     def test_it_reads_pieces_writes_only_its_kinds_and_starts_no_godot(self):
         code = recipe.RELEASE_STEPS["props"]
-        self.assertEqual({entry[1] for entry in code.writes}, set(kinds.KINDS))
+        self.assertEqual({entry[1] for entry in code.writes}, set(kinds.KINDS) | {"props.code"})
         self.assertTrue(all(isinstance(entry, tuple) and entry[0] == "store" for entry in code.writes))
         self.assertEqual(code.godot, ())
         self.assertNotIn(recipe.GODOT_RUN, code.files)
