@@ -19,9 +19,9 @@ from collections import namedtuple
 from bake.layout_py import godot_values as gv
 from bake.layout_py import world_surface as ws
 
-Mode = namedtuple("Mode", "story rules edges game_overlay shell")
-MODES = {"6e": Mode(False, False, False, False, False), "6w": Mode(True, True, True, False, False),
-         "8s": Mode(True, True, True, False, True), "8": Mode(True, False, False, True, True)}
+Mode = namedtuple("Mode", "story rules edges game_overlay shell ledges")
+MODES = {"6e": Mode(False, False, False, False, False, False), "6w": Mode(True, True, True, False, False, False),
+         "8s": Mode(True, True, True, False, True, True), "8": Mode(True, False, False, True, True, True)}
 EDGES = "edges_land.json.gz"
 FRONT_STAIRS = "front_stairs.json"
 PEOPLE = "people.json"
@@ -38,7 +38,7 @@ def of_step(mode, folder, edges=None, heights_on=True, ends=None):
     if mode not in MODES:
         raise NotALandStep("%r is not a land mode of the layout (%s)" % (mode, ", ".join(MODES)))
     held = MODES[mode]
-    surface = ws.WorldSurface.of_folder(folder, require_heights=heights_on)
+    surface = ws.WorldSurface.of_folder(folder, require_heights=heights_on, require_ledges=held.ledges, require_massifs=True)
     if not surface.loaded:
         raise ws.NoLand(surface.error or ("%s: land did not load" % folder))
     if held.shell and not os.path.exists(os.path.join(folder, CAVE_SHELL)):

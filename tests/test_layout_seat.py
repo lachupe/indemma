@@ -178,9 +178,11 @@ class RoomWays(unittest.TestCase):
         self.assertEqual(got["down"]["at"], [-6.5, 6.5])
         self.assertEqual(got["up"], RULES["1"]["up"])
 
-    def test_a_front_stair_of_another_rooms_name_is_not_read(self):
-        ways = RuleWays(self.w, None, None, [], None, {"1": {"down": record("Cellar", [-6.5, 6.5])}})
-        self.assertEqual(ways.room_ways("1", ("down",)), RULES["1"])
+    def test_a_front_stair_of_another_rooms_name_is_refused(self):
+        with self.assertRaises(placed_ways.WrongRecords):
+            RuleWays(self.w, None, None, [], None, {"1": {"down": record("Cellar", [-6.5, 6.5])}})
+        with self.assertRaises(placed_ways.WrongRecords):
+            RuleWays(self.w, None, None, [], None, {"1": {"down": record("Hall", [-6.5, 6.5]), "up": record("Cellar", [0.0, 0.0])}})
 
     def test_the_way_records_alone_place_the_ways_where_they_are_this_maps(self):
         ends = {"1": {"down": record("Hall", [1.0, 2.0])}, "2": {"up": record("Den", [3.0, 4.0])}}

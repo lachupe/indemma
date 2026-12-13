@@ -3,11 +3,15 @@ of 6e, 6w, 8s, 8), with LandCellFacts and WorldRows (the side banks) and GroundL
 layout port: every value as Godot's load leaves it (the .var twins as FileAccess.get_var() decodes them, floats where Godot keeps float32
 as float32), so a port reading it compares exactly with the boundary dumps' L.json (tools/layout_dump.gd --mode=...).
 
+Every section a stage declares is read through req() (raises NoLand on missing key, wrong type, or wrong byte/point count). Only sections
+explicitly listed in OPTIONAL_BEFORE_STAGE (ledges, absent on stage 1 before step 6w plans them) may be absent before their producer runs.
+
 Images are not decoded into Godot images: `fine`, `cuts`, `heights` are numpy arrays (rows north to south) and the Image fields hold
 image_text(), the name the dumps give an Image (size, format, mipmaps, sha256 of its data). Not read: the classes image (mipmapped, drawn
 only), cover_cells (drawn only), the textures."""
 from __future__ import annotations
 
+import array
 import copy
 import hashlib
 import math
@@ -38,15 +42,39 @@ FORMAT = {"R8": 2, "RG8": 3, "RGB8": 4, "RGBA8": 5, "RH": 12}
 TEXEL_BYTES = {2: 1, 3: 2, 4: 3, 5: 4, 12: 2}
 ROWS_FORMAT = "rows"
 ROWS_VERSION = 1
+BANKS_TABLE = "banks"
 KEPT = 1024
 DEFLATE = "deflate"
 NO_LAND, SAMPLER, FINE = 0, 1, 2
+OPTIONAL_BEFORE_STAGE = frozenset(("ledges",))
 NOT_READ = ("classes", "cover_cells", "shown_classes", "height_texture", "ground_texture", "classes_texture", "sea_mask_texture",
             "faces_texture", "load_ms")
 
 
 class NoLand(ValueError):
     pass
+
+
+def req(mapping, key, kind, where):
+    if not isinstance(mapping, dict) or key not in mapping:
+        raise NoLand("%s: missing required %s" % (where, key))
+    value = mapping[key]
+    if kind is int:
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or int(value) != value:
+            raise NoLand("%s: %s must be an int" % (where, key))
+        return int(value)
+    if kind is float:
+        if isinstance(value, bool) or not isinstance(value, (int, float)):
+            raise NoLand("%s: %s must be a number" % (where, key))
+        return float(value)
+    if kind is bool:
+        if not isinstance(value, bool):
+            raise NoLand("%s: %s must be a bool" % (where, key))
+        return value
+    if not isinstance(value, kind):
+        name = kind.__name__ if isinstance(kind, type) else str(kind)
+        raise NoLand("%s: %s must be %s" % (where, key, name))
+    return value
 
 
 def image_text(data, width, height, fmt, mipmaps=False):
@@ -70,23 +98,29 @@ def pack_exists(path):
 
 
 def baked_file(folder, spec, fmt, default_file="", fallback_codec="deflate"):
-    wide, deep = int(spec.get("width", 0)), int(spec.get("height", 0))
-    path = os.path.join(folder, str(spec.get("file", default_file)))
-    per = TEXEL_BYTES.get(fmt, 0)
+    if not isinstance(spec, dict):
+        raise NoLand("%s: raster metadata must be a dict" % folder)
+    wide, deep = req(spec, "width", int, folder), req(spec, "height", int, folder)
+    filename = req(spec, "file", str, folder) if "file" in spec else default_file
+    if not filename:
+        raise NoLand("%s: raster metadata names no file" % folder)
+    path = os.path.join(folder, filename)
+    per = TEXEL_BYTES[fmt] if fmt in TEXEL_BYTES else 0
     if per == 0 or wide <= 0 or deep <= 0:
-        return None, "%s: world.json gives it no usable size or format (%d x %d)" % (path, wide, deep)
-    named = str(spec.get("format", "")).split(",")[0].split(" ")[0]
-    if named in ("R8", "RG8", "RGB8", "RGBA8") and FORMAT[named] != fmt:
-        return None, "%s: world.json says %s, the reader decodes format %d" % (path, named, fmt)
+        raise NoLand("%s: world.json gives it no usable size or format (%d x %d)" % (path, wide, deep))
+    if "format" in spec:
+        named = req(spec, "format", str, path).split(",")[0].split(" ")[0]
+        if named in ("R8", "RG8", "RGB8", "RGBA8") and FORMAT[named] != fmt:
+            raise NoLand("%s: world.json says %s, the reader decodes format %d" % (path, named, fmt))
     if not os.path.exists(path):
-        return None, "Cannot read %s" % path
+        raise NoLand("Cannot read %s" % path)
     with open(path, "rb") as handle:
         packed = handle.read()
-    codec = str(spec.get("codec", fallback_codec))
+    codec = req(spec, "codec", str, path) if "codec" in spec else fallback_codec
     data = decode_fine(packed, codec).tobytes() if codec == "zstd" else zlib.decompress(packed)
     if len(data) != wide * deep * per:
-        return None, "%s inflates to %d bytes, not the %d world.json says (%d x %d)" % (path, len(data), wide * deep * per, wide, deep)
-    return Image(data, wide, deep, fmt), ""
+        raise NoLand("%s inflates to %d bytes, not the %d world.json says (%d x %d)" % (path, len(data), wide * deep * per, wide, deep))
+    return Image(data, wide, deep, fmt)
 
 
 class Image:
@@ -114,15 +148,15 @@ class LandCellFacts:
     @classmethod
     def read(cls, folder, spec, box):
         if not isinstance(spec, dict):
-            return None, "%s: world.json names no land_cells (land_cells.bin, FEAT.586): rebake it" % folder
-        west, north = int(box.get("west", 0)), int(box.get("north", -1))
-        wide, deep = int(box.get("east", -1)) - west + 1, north - int(box.get("south", 0)) + 1
-        if int(spec.get("width", 0)) != wide or int(spec.get("height", 0)) != deep:
-            return None, "%s: land_cells is %d x %d, not the box's %d x %d" % (folder, int(spec.get("width", 0)), int(spec.get("height", 0)), wide, deep)
-        image, reason = baked_file(folder, spec, FORMAT["R8"], LAND_CELLS)
-        if image is None:
-            return None, reason
-        return cls(west, north, wide, deep, image.data), ""
+            raise NoLand("%s: world.json names no land_cells (land_cells.bin, FEAT.586): rebake it" % folder)
+        west, east = req(box, "west", int, folder), req(box, "east", int, folder)
+        south, north = req(box, "south", int, folder), req(box, "north", int, folder)
+        wide, deep = east - west + 1, north - south + 1
+        sw, sh = req(spec, "width", int, folder), req(spec, "height", int, folder)
+        if sw != wide or sh != deep:
+            raise NoLand("%s: land_cells is %d x %d, not the box's %d x %d" % (folder, sw, sh, wide, deep))
+        image = baked_file(folder, spec, FORMAT["R8"], LAND_CELLS)
+        return cls(west, north, wide, deep, image.data)
 
     def dumped(self):
         return gv.native("held land_cell_facts.gd")
@@ -145,34 +179,35 @@ class WorldRows:
         self.path, self.error, self._head, self._defaults, self._tables, self._told = path, "", {}, {}, {}, {}
 
     @classmethod
-    def open(cls, path):
+    def open(cls, path, required_tables=()):
         made = cls(path)
         if not os.path.exists(path):
-            made.error = "WorldRows: no row file %s" % path
-            return None
+            raise NoLand("WorldRows: no row file %s" % path)
         doc = game_file.read_file(path)
-        if not (isinstance(doc, dict) and str(doc.get("format", "")) == ROWS_FORMAT and type(doc.get("version")) is int
-                and doc["version"] == ROWS_VERSION and made.fill(doc)):
-            return None
+        if not isinstance(doc, dict):
+            raise NoLand("WorldRows: %s is not a dict" % path)
+        if req(doc, "format", str, path) != ROWS_FORMAT or req(doc, "version", int, path) != ROWS_VERSION:
+            raise NoLand("WorldRows: %s is not %s v%d" % (path, ROWS_FORMAT, ROWS_VERSION))
+        made.fill(doc, required_tables)
         return made
 
     def dumped(self):
         return gv.native("held world_rows.gd")
 
     def has(self, table, key):
-        held = self._tables.get(table)
+        held = self._tables[table] if table in self._tables else None
         return held is not None and key in held.index
 
     def row(self, table, key):
-        held = self._tables.get(table)
+        held = self._tables[table] if table in self._tables else None
         if held is None or key not in held.index:
             return {}
         return self._row(held, int(held.index[key]))
 
     def value(self, table, key, field):
-        held = self._tables.get(table)
-        if held is None:
+        if table not in self._tables:
             raise NoLand("WorldRows %s: the file holds no table %s" % (self.path, table))
+        held = self._tables[table]
         if key in held.index:
             found = self._row(held, int(held.index[key]))
             if field in found:
@@ -190,19 +225,29 @@ class WorldRows:
         decoded = game_file.decode(data)
         return decoded if isinstance(decoded, dict) else {}
 
-    def fill(self, doc):
-        self._head = doc.get("head", {})
-        self._defaults = doc.get("defaults", {})
-        for name, source in doc.get("tables", {}).items():
-            packed = str(source.get("packed", ""))
+    def fill(self, doc, required_tables=()):
+        self._head = req(doc, "head", dict, self.path)
+        self._defaults = req(doc, "defaults", dict, self.path)
+        tables = req(doc, "tables", dict, self.path)
+        for name, source in tables.items():
+            where = "%s[%s]" % (self.path, name)
+            packed = req(source, "packed", str, where)
             if packed not in ("", DEFLATE):
-                return False
-            starts = source.get("starts", [])
+                raise NoLand("%s: unsupported packing %r" % (where, packed))
+            starts = req(source, "starts", (list, tuple, array.array), where)
+            index = req(source, "index", dict, where)
+            raw = req(source, "bytes", (bytes, bytearray), where)
+            defaults_name = req(source, "defaults", str, where)
+            if defaults_name and defaults_name not in self._defaults:
+                raise NoLand("%s: missing defaults table %r" % (where, defaults_name))
+            nested = req(source, "nested", dict, where)
             self._tables[name] = SimpleNamespace(
-                index=source.get("index", {}), starts=gv.PackedInt64Array(starts), bytes=bytes(source.get("bytes", b"")),
-                defaults=self._defaults.get(str(source.get("defaults", "")), {}), nested=source.get("nested", {}),
+                index=index, starts=gv.PackedInt64Array(starts), bytes=bytes(raw),
+                defaults=self._defaults[defaults_name] if defaults_name else {}, nested=nested,
                 deflated=packed == DEFLATE, sealed=False, kept={}, bound=KEPT)
-        return True
+        for needed in required_tables:
+            if needed not in self._tables:
+                raise NoLand("WorldRows %s: missing required table %s" % (self.path, needed))
 
 
 class GroundLand:
@@ -262,135 +307,140 @@ class WorldSurface:
         return gv.Bound(self, "height_at", "RefCounted(world_surface.gd)::height_at")
 
     @classmethod
-    def of_folder(cls, folder, require_heights=False):
+    def of_folder(cls, folder, require_heights=False, require_ledges=False, require_massifs=False):
         made = cls()
-        if not made.load_file(os.path.join(folder, WORLD), require_heights=require_heights):
+        if not made.load_file(os.path.join(folder, WORLD), require_heights=require_heights,
+                              require_ledges=require_ledges, require_massifs=require_massifs):
             raise NoLand(made.error)
         return made
 
-    def load_file(self, path, require_heights=False):
-        self.loaded, self.notes = False, []
-        if not pack_exists(path):
-            self.error = "No world surface at %s (tools/world_bake.py makes it)" % path
-            return False
-        parsed = copy.deepcopy(pack_cached(path))
-        if not isinstance(parsed, dict) or int(parsed.get("schema", 0)) != SCHEMA:
-            self.error = "%s is not a world surface of schema %d" % (path, SCHEMA)
-            return False
-        self.info = parsed
-        box = self.info.get("box", {})
-        self.west, self.east = int(box.get("west", 0)), int(box.get("east", -1))
-        self.south, self.north = int(box.get("south", 0)), int(box.get("north", -1))
-        self.width, self.height = self.east - self.west + 1, self.north - self.south + 1
-        folder = os.path.dirname(path)
-        self.bake_dir = folder
-        spec = self.info.get("height", {})
-        self.texels = max(int(spec.get("texels_per_room", 1)), 1)
-        if self.width <= 0 or self.height <= 0 or int(spec.get("width", 0)) != self.width * self.texels \
-                or int(spec.get("height", 0)) != self.height * self.texels:
-            self.error = "%s: the height image does not cover the box" % path
-            return False
-        with open(os.path.join(folder, str(spec.get("file", ""))), "rb") as handle:
-            raw = zlib.decompress(handle.read())
-        self.baked = Image(raw, self.width * self.texels, self.height * self.texels, FORMAT["RH"])
-        self.heights = self.baked
-        class_spec = self.info.get("classes", {})
-        if class_spec:
-            self.load_sea_mask(folder, os.path.join(folder, str(class_spec.get("file", ""))), int(class_spec.get("width", 0)),
-                               int(class_spec.get("height", 0)))
-        if not self.detail_baked():
-            self.error = "%s: height.detail_baked is not set" % path
-            return False
-        if not self.load_fine(folder, require_heights=require_heights):
-            self.error = "%s: no fine grid (%s)" % (path, self.fine_error or "world.json names no height_fine")
-            return False
-        if not self.load_ownership(folder):
-            return False
-        if not self.load_cuts(folder):
-            return False
-        if not self.load_land_cells(folder) or not self.load_side_banks(folder):
-            return False
-        if not self.load_water(folder):
+    def load_file(self, path, require_heights=False, require_ledges=False, require_massifs=False):
+        self.loaded, self.error, self.notes = False, "", []
+        try:
+            self._load(path, require_heights=require_heights, require_ledges=require_ledges, require_massifs=require_massifs)
+        except NoLand as err:
+            self.error = str(err)
             return False
         self.loaded = True
         return True
 
+    def _load(self, path, require_heights=False, require_ledges=False, require_massifs=False):
+        if not pack_exists(path):
+            raise NoLand("No world surface at %s (tools/world_bake.py makes it)" % path)
+        parsed = copy.deepcopy(pack_cached(path))
+        if not isinstance(parsed, dict) or req(parsed, "schema", int, path) != SCHEMA:
+            raise NoLand("%s is not a world surface of schema %d" % (path, SCHEMA))
+        self.info = parsed
+        box = req(self.info, "box", dict, path)
+        self.west, self.east = req(box, "west", int, path), req(box, "east", int, path)
+        self.south, self.north = req(box, "south", int, path), req(box, "north", int, path)
+        self.width, self.height = self.east - self.west + 1, self.north - self.south + 1
+        folder = os.path.dirname(path)
+        self.bake_dir = folder
+        spec = req(self.info, "height", dict, path)
+        self.texels = req(spec, "texels_per_room", int, path)
+        if self.texels < 1 or self.width <= 0 or self.height <= 0 or req(spec, "width", int, path) != self.width * self.texels \
+                or req(spec, "height", int, path) != self.height * self.texels:
+            raise NoLand("%s: the height image does not cover the box" % path)
+        if not req(spec, "detail_baked", bool, path):
+            raise NoLand("%s: height.detail_baked is not set" % path)
+        self.baked = baked_file(folder, spec, FORMAT["RH"])
+        self.heights = self.baked
+        if "classes" in self.info:
+            class_spec = req(self.info, "classes", dict, path)
+            self.load_sea_mask(folder, os.path.join(folder, req(class_spec, "file", str, path)),
+                               req(class_spec, "width", int, path), req(class_spec, "height", int, path))
+        self.surface_info = req(self.info, "surface", dict, path)
+        self.load_fine(folder, require_heights=require_heights, require_ledges=require_ledges)
+        self.load_ownership(folder)
+        self.load_cuts(folder)
+        self.load_massifs(folder, required=require_massifs)
+        self.load_land_cells(folder)
+        self.load_side_banks(folder)
+        self.load_water(folder)
+
     def detail_baked(self):
-        spec = self.info.get("height")
-        return isinstance(spec, dict) and bool(spec.get("detail_baked", False))
+        return isinstance(self.info, dict) and "height" in self.info and isinstance(self.info["height"], dict) and "detail_baked" in self.info["height"] and bool(self.info["height"]["detail_baked"])
 
     def load_ownership(self, folder):
         self.owned, self.owned_source, self.owned_cells, self.plates = b"", "off", 0, {}
-        self.sockets, self._socket_rooms, self._failed_rooms = [], {}, {}
-        self.cuts, self.massif_rooms = None, {}
-        self.surface_info = self.info.get("surface", {}) if isinstance(self.info.get("surface"), dict) else {}
-        if self.width <= 0 or self.height <= 0:
-            return True
+        self.sockets, self._socket_rooms, self._failed_rooms, self._floor_rooms = [], {}, {}, {}
+        self._faces = None
         cells = self.width * self.height
-        mask = self.surface_info.get("mask")
-        if isinstance(mask, dict) and int(mask.get("width", 0)) == self.width and int(mask.get("height", 0)) == self.height:
-            raw = np.frombuffer(world_io.inflate(os.path.join(folder, str(mask.get("file", "surface_mask.bin")))), np.uint8)
+        if "mask" in self.surface_info:
+            mask = req(self.surface_info, "mask", dict, folder)
+            mw, mh = req(mask, "width", int, folder), req(mask, "height", int, folder)
+            if mw != self.width or mh != self.height:
+                raise NoLand("%s: ownership mask is %dx%d, not box %dx%d" % (folder, mw, mh, self.width, self.height))
+            mask_path = os.path.join(folder, req(mask, "file", str, folder))
+            if not os.path.exists(mask_path):
+                raise NoLand("%s: missing ownership mask %s" % (folder, os.path.basename(mask_path)))
+            raw = np.frombuffer(world_io.inflate(mask_path), np.uint8)
+            need_bytes = (cells + 7) // 8
+            if len(raw) != need_bytes:
+                raise NoLand("%s: ownership mask inflates to %d bytes, not %d" % (folder, len(raw), need_bytes))
             self.owned = np.unpackbits(raw, bitorder="little")[:cells].astype(np.uint8).tobytes()
             self.owned_source = "data"
-        if self.owned_source != "data":
-            self.owned = b""
-            return True
-        self.owned_cells = int(np.frombuffer(self.owned, np.uint8).sum())
-        if self.owned_cells == 0:
-            self.owned, self.owned_source = b"", "off"
-            return True
-        self.load_massifs(folder)
-        self.load_faces(folder)
-        document = str(self.surface_info.get("document", ""))
-        if document and pack_exists(os.path.join(folder, document)):
-            parsed = pack_of(os.path.join(folder, document))
-            if isinstance(parsed, dict) and isinstance(parsed.get("plates"), dict):
-                self.plates = parsed["plates"]
-            if isinstance(parsed, dict):
-                self.read_sockets(parsed.get("sockets"))
-        return True
+            self.owned_cells = int(np.frombuffer(self.owned, np.uint8).sum())
+            if self.owned_cells == 0:
+                self.owned, self.owned_source = b"", "off"
+        if "faces" in self.surface_info:
+            self.load_faces(folder)
+        if "document" in self.surface_info:
+            document = req(self.surface_info, "document", str, folder)
+            doc_path = os.path.join(folder, document)
+            if not pack_exists(doc_path):
+                raise NoLand("%s: missing surface document %s" % (folder, document))
+            parsed = pack_of(doc_path)
+            if not isinstance(parsed, dict):
+                raise NoLand("%s: bad surface document %s" % (folder, document))
+            self.plates = req(parsed, "plates", dict, doc_path)
+            if "sockets" in parsed:
+                self.read_sockets(req(parsed, "sockets", dict, doc_path), doc_path)
 
-    def read_sockets(self, document):
+    def read_sockets(self, document, where="surface.json"):
         self.sockets, self._socket_rooms, self._failed_rooms, self._floor_rooms = [], {}, {}, {}
-        if not isinstance(document, dict) or not isinstance(document.get("list"), list):
-            return
-        for row in document["list"]:
+        rows = req(document, "list", list, where)
+        for row in rows:
             if not isinstance(row, dict):
-                continue
-            if not bool(row.get("laid", False)) or not bool(row.get("drawn", False)):
-                if str(row.get("fallback", "")) == "old":
-                    for rid in row.get("rooms", {}):
+                raise NoLand("%s: socket entry must be a dict" % where)
+            if not bool(row["laid"] if "laid" in row else False) or not bool(row["drawn"] if "drawn" in row else False):
+                if ("fallback" in row and str(row["fallback"]) == "old") and "rooms" in row:
+                    for rid in req(row, "rooms", dict, where):
                         self._failed_rooms[str(rid)] = row
                 continue
             self.sockets.append(row)
-            for rid in row.get("rooms", {}):
+            for rid in req(row, "rooms", dict, where):
                 self._socket_rooms[str(rid)] = row
-        for row in document.get("floor", []):
-            if isinstance(row, dict) and bool(row.get("drawn", False)):
-                for rid in row.get("rooms", {}):
-                    self._floor_rooms.setdefault(str(rid), []).append(row)
+        if "floor" in document:
+            for row in req(document, "floor", list, where):
+                if not isinstance(row, dict):
+                    raise NoLand("%s: floor socket entry must be a dict" % where)
+                if "drawn" in row and bool(row["drawn"]):
+                    for rid in req(row, "rooms", dict, where):
+                        self._floor_rooms.setdefault(str(rid), []).append(row)
 
     def floor_gem_is_way(self, rid, direction):
-        return any(str(row.get("is_way", "")) == direction for row in self.floor_gems_of(rid))
+        return any("is_way" in row and str(row["is_way"]) == direction for row in self.floor_gems_of(rid))
 
     def floor_gems_of(self, rid):
-        return self._floor_rooms.get(rid, [])
+        return self._floor_rooms[rid] if rid in self._floor_rooms else []
 
     def socket_of(self, rid):
-        return self._socket_rooms.get(rid, {})
+        return self._socket_rooms[rid] if rid in self._socket_rooms else {}
 
     def failed_socket_of(self, rid):
-        return self._failed_rooms.get(rid, {})
+        return self._failed_rooms[rid] if rid in self._failed_rooms else {}
 
     def socket_of_space(self, space):
         for row in self.sockets:
-            if str(row.get("space", "")) == space or space in row.get("also", []):
+            if ("space" in row and str(row["space"]) == space) or ("also" in row and space in row["also"]):
                 return row
         return {}
 
     def atop_floor(self, rid):
         row = self.socket_of(rid)
-        if not row or str(row.get("rooms", {}).get(rid, "")) != "atop" or rid not in row.get("floors", {}):
+        if not row or "rooms" not in row or rid not in row["rooms"] or str(row["rooms"][rid]) != "atop" or "floors" not in row or rid not in row["floors"]:
             return math.nan
         return float(row["floors"][rid])
 
@@ -401,76 +451,67 @@ class WorldSurface:
         self.water_falls, self._reach_dense, self._sheet_dense = [], {}, {}
         self._sheet_group, self._sheet_parted = gv.PackedInt32Array(), {}
         if "water" not in self.surface_info:
-            return True
-        spec = self.surface_info["water"]
-        if not isinstance(spec, dict):
-            self.error = "%s: bad water metadata" % folder
-            return False
-        doc_path = os.path.join(folder, str(spec.get("file", "water.json")))
+            return
+        spec = req(self.surface_info, "water", dict, folder)
+        doc_path = os.path.join(folder, req(spec, "file", str, folder))
         if not pack_exists(doc_path):
-            self.error = "%s: missing water file %s" % (folder, os.path.basename(doc_path))
-            return False
+            raise NoLand("%s: missing water file %s" % (folder, os.path.basename(doc_path)))
         doc = pack_of(doc_path)
-        if (not isinstance(doc, dict)
-                or any(not isinstance(doc.get(k), list) for k in ("reaches", "steps", "waded", "falls"))
-                or any(not isinstance(doc.get(k), dict) for k in ("rooms", "decks"))):
-            self.error = "%s: incomplete water file %s" % (folder, os.path.basename(doc_path))
-            return False
-        reaches = doc["reaches"]
+        reaches = req(doc, "reaches", list, doc_path)
+        rooms = req(doc, "rooms", dict, doc_path)
+        waded = req(doc, "waded", list, doc_path)
+        decks = req(doc, "decks", dict, doc_path)
+        steps = req(doc, "steps", list, doc_path)
+        falls = req(doc, "falls", list, doc_path)
         size = len(reaches) + 1
         levels, flows, marsh, sea = [0.0] * size, [gv.Vector2(0.0, 0.0)] * size, bytearray(size), bytearray(size)
         for reach in reaches:
-            rid = int(reach.get("id", 0))
+            rid = req(reach, "id", int, doc_path)
             if rid <= 0 or rid > len(reaches):
                 continue
-            levels[rid] = vec32.r(float(reach.get("level", 0.0)))
-            flow = reach.get("flow", [0.0, 0.0])
+            levels[rid] = vec32.r(req(reach, "level", float, doc_path))
+            flow = req(reach, "flow", list, doc_path) if "flow" in reach else [0.0, 0.0]
             flows[rid] = gv.Vector2(vec32.r(float(flow[0])), vec32.r(float(flow[1])))
-            marsh[rid] = 1 if bool(reach.get("marsh", False)) else 0
-            sea[rid] = 1 if bool(reach.get("sea", False)) else 0
+            marsh[rid] = 1 if ("marsh" in reach and bool(reach["marsh"])) else 0
+            sea[rid] = 1 if ("sea" in reach and bool(reach["sea"])) else 0
         self.water_levels, self.water_flows = gv.PackedFloat32Array(levels), gv.PackedVector2Array(flows)
         self.water_marsh, self.water_sea = bytes(marsh), bytes(sea)
-        self.water_rooms = {str(room): int(reach) for room, reach in doc["rooms"].items()}
-        self.water_waded = {str(room): True for room in doc["waded"]}
-        self.water_decks = {str(room): float(level) for room, level in doc["decks"].items()}
-        self.water_steps = doc["steps"]
-        self.water_falls = doc["falls"]
+        self.water_rooms = {str(room): int(reach) for room, reach in rooms.items()}
+        self.water_waded = {str(room): True for room in waded}
+        self.water_decks = {str(room): float(level) for room, level in decks.items()}
+        self.water_steps = steps
+        self.water_falls = falls
         self._sheet_group = sheet_groups(len(reaches), self.water_steps)
         self._sheet_parted = sheet_apart(self.water_steps)
-        count = int(spec.get("runs_count", 0))
-        if count <= 0:
+        count = req(spec, "runs_count", int, folder)
+        if count < 0:
+            raise NoLand("%s: negative water runs_count %d" % (folder, count))
+        if count == 0:
             if "water_sheet" in self.surface_info:
-                sheet = self.surface_info["water_sheet"]
-                if not isinstance(sheet, dict) or not self.load_water_sheet(folder, sheet):
-                    self.error = self.error or ("%s: bad water_sheet metadata" % folder)
-                    return False
-            return True
-        runs_path = os.path.join(folder, str(spec.get("runs", "water.bin")))
+                self.load_water_sheet(folder, req(self.surface_info, "water_sheet", dict, folder))
+            return
+        runs_path = os.path.join(folder, req(spec, "runs", str, folder))
         if not os.path.exists(runs_path):
-            self.error = "%s: missing water runs %s" % (folder, os.path.basename(runs_path))
-            return False
+            raise NoLand("%s: missing water runs %s" % (folder, os.path.basename(runs_path)))
         with open(runs_path, "rb") as handle:
             raw = zlib.decompress(handle.read())
         if len(raw) != count * 16:
-            self.error = "%s: truncated water runs %s" % (folder, os.path.basename(runs_path))
-            return False
+            raise NoLand("%s: truncated water runs %s" % (folder, os.path.basename(runs_path)))
         runs = np.frombuffer(raw, "<i4")
         chunks = {}
         for k in range(0, len(runs), 4):
-            row, first, last, reach = int(runs[k]), int(runs[k + 1]), int(runs[k + 1]) + int(runs[k + 2]), int(runs[k + 3])
+            row, first, length, reach = int(runs[k]), int(runs[k + 1]), int(runs[k + 2]), int(runs[k + 3])
+            if length <= 0:
+                raise NoLand("%s: water run has non-positive length %d" % (folder, length))
+            last = first + length
             while first < last:
                 end = min(last, (first // WATER_CHUNK + 1) * WATER_CHUNK)
                 chunks.setdefault(gv.Vector2i(first // WATER_CHUNK, row // WATER_CHUNK), []).extend((row, first, end - first, reach))
                 first = end
         self.water_chunks = {key: gv.PackedInt32Array(values) for key, values in chunks.items()}
         self._fill_reach_dense()
-        sheet = self.surface_info.get("water_sheet")
-        if not isinstance(sheet, dict):
-            self.error = "%s: world.json names no water_sheet" % folder
-            return False
-        if not self.load_water_sheet(folder, sheet):
-            return False
-        return True
+        sheet = req(self.surface_info, "water_sheet", dict, folder)
+        self.load_water_sheet(folder, sheet)
 
     def _fill_reach_dense(self):
         for key, runs in self.water_chunks.items():
@@ -481,23 +522,28 @@ class WorldSurface:
             self._reach_dense[key] = gv.PackedInt32Array(dense)
 
     def load_water_sheet(self, folder, spec):
-        run_count, points = int(spec.get("runs_count", 0)), int(spec.get("points", 0))
-        if run_count <= 0:
-            if self.water_chunks:
-                self.error = "%s: empty water_sheet for wet land" % folder
-                return False
-            return True
-        path = os.path.join(folder, str(spec.get("file", "water_sheet.bin")))
+        run_count = req(spec, "runs_count", int, folder)
+        points = req(spec, "points", int, folder)
+        if run_count < 0 or points < 0:
+            raise NoLand("%s: invalid water_sheet counts (%d runs, %d points)" % (folder, run_count, points))
+        if run_count == 0:
+            if self.water_chunks or points != 0:
+                raise NoLand("%s: empty water_sheet for wet land (%d points)" % (folder, points))
+            return
+        if points <= 0:
+            raise NoLand("%s: water_sheet has %d runs but %d points" % (folder, run_count, points))
+        path = os.path.join(folder, req(spec, "file", str, folder))
         if not os.path.exists(path):
-            self.error = "%s: missing water sheet %s" % (folder, os.path.basename(path))
-            return False
+            raise NoLand("%s: missing water sheet %s" % (folder, os.path.basename(path)))
         size = run_count * SHEET_RUN_BYTES + points * SHEET_POINT_BYTES
         with open(path, "rb") as handle:
             raw = zlib.decompress(handle.read())
         if len(raw) != size:
-            self.error = "%s: water sheet %s inflates to %d bytes, not %d" % (folder, os.path.basename(path), len(raw), size)
-            return False
+            raise NoLand("%s: water sheet %s inflates to %d bytes, not %d" % (folder, os.path.basename(path), len(raw), size))
         heads = np.frombuffer(raw, "<i4", run_count * 4).reshape(run_count, 4)
+        lengths = heads[:, 2]
+        if np.any(lengths <= 0) or int(lengths.sum()) != points:
+            raise NoLand("%s: water sheet run lengths (%d) do not match declared points (%d)" % (folder, int(lengths.sum()), points))
         values = np.frombuffer(raw, "<f2", points, run_count * SHEET_RUN_BYTES).astype(np.float32)
         dense = {}
         at = 0
@@ -505,7 +551,7 @@ class WorldSurface:
             while length > 0:
                 key = gv.Vector2i(first // WATER_CHUNK, row // WATER_CHUNK)
                 take = min(length, (first // WATER_CHUNK + 1) * WATER_CHUNK - first)
-                chunk = dense.get(key)
+                chunk = dense[key] if key in dense else None
                 if chunk is None:
                     chunk = dense[key] = [math.nan] * (WATER_CHUNK * WATER_CHUNK)
                 base = (row % WATER_CHUNK) * WATER_CHUNK + first % WATER_CHUNK
@@ -514,13 +560,13 @@ class WorldSurface:
                 first += take
                 length -= take
         self._sheet_dense = {key: gv.PackedFloat32Array(chunk) for key, chunk in dense.items()}
-        return True
 
     def water_level_in(self, i0, i1, j0, j1):
         best = math.nan
         for cy in range(math.floor(j0 / WATER_CHUNK), math.floor(j1 / WATER_CHUNK) + 1):
             for cx in range(math.floor(i0 / WATER_CHUNK), math.floor(i1 / WATER_CHUNK) + 1):
-                runs = self.water_chunks.get(gv.Vector2i(cx, cy), ())
+                key = gv.Vector2i(cx, cy)
+                runs = self.water_chunks[key] if key in self.water_chunks else ()
                 for k in range(0, len(runs), 4):
                     if runs[k] < j0 or runs[k] > j1 or runs[k + 1] > i1 or runs[k + 1] + runs[k + 2] - 1 < i0:
                         continue
@@ -530,112 +576,99 @@ class WorldSurface:
         return best
 
     def water_level_of(self, rid):
-        reach = int(self.water_rooms.get(rid, 0))
+        reach = int(self.water_rooms[rid]) if rid in self.water_rooms else 0
         return self.water_levels[reach] if 0 < reach < len(self.water_levels) else math.nan
 
     def has_water_sheet(self):
         return bool(self._sheet_dense)
 
     def reach_at(self, i, j):
-        dense = self._reach_dense.get(gv.Vector2i(math.floor(i / WATER_CHUNK), math.floor(j / WATER_CHUNK)))
+        key = gv.Vector2i(math.floor(i / WATER_CHUNK), math.floor(j / WATER_CHUNK))
+        dense = self._reach_dense[key] if key in self._reach_dense else None
         return 0 if not dense else dense[(j % WATER_CHUNK) * WATER_CHUNK + i % WATER_CHUNK]
 
     def sheet_height_at(self, i, j):
-        dense = self._sheet_dense.get(gv.Vector2i(math.floor(i / WATER_CHUNK), math.floor(j / WATER_CHUNK)))
+        key = gv.Vector2i(math.floor(i / WATER_CHUNK), math.floor(j / WATER_CHUNK))
+        dense = self._sheet_dense[key] if key in self._sheet_dense else None
         return math.nan if not dense else dense[(j % WATER_CHUNK) * WATER_CHUNK + i % WATER_CHUNK]
 
     def load_faces(self, folder):
         self._faces = None
-        spec = self.surface_info.get("faces")
-        if not isinstance(spec, dict):
+        if "faces" not in self.surface_info:
             return
-        image, reason = baked_file(folder, spec, FORMAT["RG8"], "faces.bin")
-        if image is None:
-            self.notes.append(reason)
-            return
-        self._faces = image
+        spec = req(self.surface_info, "faces", dict, folder)
+        self._faces = baked_file(folder, spec, FORMAT["RG8"], "faces.bin")
 
-    def load_massifs(self, folder):
+    def load_massifs(self, folder, required=False):
+        self.massif_rooms = {}
         path = os.path.join(folder, MASSIFS)
         if not pack_exists(path):
+            if required:
+                raise NoLand("%s: missing required %s" % (folder, MASSIFS))
             return
         parsed = pack_of(path)
-        if not isinstance(parsed, dict) or not isinstance(parsed.get("rooms"), dict):
-            return
-        for rid, row in parsed["rooms"].items():
-            self.massif_rooms[str(rid)] = str(row.get("style", "sheer")) if isinstance(row, dict) else "sheer"
+        rooms = req(parsed, "rooms", dict, path)
+        for rid, row in rooms.items():
+            if not isinstance(row, dict):
+                raise NoLand("%s: massif room %s must be a dict" % (path, rid))
+            self.massif_rooms[str(rid)] = req(row, "style", str, path) if "style" in row else "sheer"
 
     def load_cuts(self, folder):
         self.cuts = None
-        spec = self.surface_info.get("cuts")
-        if spec is None or os.environ.get("MUME_CUTS", "").lower() == "off":
-            return True
-        if not isinstance(spec, dict):
-            self.error = "%s: bad cuts metadata" % folder
-            return False
-        if self.fine is None or int(spec.get("width", 0)) != self.fine.width or int(spec.get("height", 0)) != self.fine.height:
-            self.error = "%s: cuts.bin is not the fine grid's size" % folder
-            return False
-        image, reason = baked_file(folder, spec, FORMAT["R8"], "cuts.bin")
-        if image is None:
-            self.error = "%s: bad cuts raster (%s)" % (folder, reason)
-            return False
-        self.cuts = image
-        return True
+        if "cuts" not in self.surface_info or os.environ.get("MUME_CUTS", "").lower() == "off":
+            return
+        spec = req(self.surface_info, "cuts", dict, folder)
+        if self.fine is None or req(spec, "width", int, folder) != self.fine.width or req(spec, "height", int, folder) != self.fine.height:
+            raise NoLand("%s: cuts.bin is not the fine grid's size" % folder)
+        self.cuts = baked_file(folder, spec, FORMAT["R8"], "cuts.bin")
 
     def owns(self, x, y):
         if not self.owned or x < self.west or x > self.east or y < self.south or y > self.north:
             return False
         return self.owned[(self.north - y) * self.width + (x - self.west)] == 1
 
-    def load_ledges(self, folder):
+    def load_ledges(self, folder, required=False):
         self.ledges, self.ledges_shipped = {}, False
         path = os.path.join(folder, LEDGES)
         if not pack_exists(path):
+            if required:
+                raise NoLand("%s: missing required %s" % (folder, LEDGES))
             return
         parsed = pack_of(path)
-        if not isinstance(parsed, dict) or not isinstance(parsed.get("ledges"), list):
-            return
-        for entry in parsed["ledges"]:
+        entries = req(parsed, "ledges", list, path)
+        for entry in entries:
             if not isinstance(entry, dict):
-                continue
-            rooms = sorted(entry.get("rooms", []))
-            course = gv.PackedVector3Array(gv.Vector3(*(vec32.r(float(n)) for n in p[:3])) for p in entry.get("course", []))
+                raise NoLand("%s: ledge entry must be a dict" % path)
+            rooms = sorted(req(entry, "rooms", list, path))
+            course = gv.PackedVector3Array(gv.Vector3(*(vec32.r(float(n)) for n in p[:3])) for p in req(entry, "course", list, path))
             self.ledges["|".join(rooms)] = course
         self.ledges_shipped = True
 
-    def load_fine(self, folder, require_heights=False):
-        self.load_ledges(folder)
+    def load_fine(self, folder, require_heights=False, require_ledges=False):
+        self.load_ledges(folder, required=require_ledges or "ledges" in self.info)
         self.fine, self.fine_info, self.room_heights, self.space_heights, self.room_fixed = None, {}, {}, {}, {}
         self.fine_error, self.heights_path = "", ""
-        spec = self.info.get("height_fine")
-        if not isinstance(spec, dict):
-            return False
-        points, wide, deep = int(spec.get("points_per_cell", FINE_PER_CELL)), int(spec.get("width", 0)), int(spec.get("height", 0))
+        spec = req(self.info, "height_fine", dict, folder)
+        points = req(spec, "points_per_cell", int, folder) if "points_per_cell" in spec else FINE_PER_CELL
+        wide, deep = req(spec, "width", int, folder), req(spec, "height", int, folder)
         if points != FINE_PER_CELL or wide != self.width * points or deep != self.height * points:
             self.fine_error = "height_fine does not cover the box at %d points a cell" % FINE_PER_CELL
-            return False
-        image, reason = baked_file(folder, spec, FORMAT["RH"], "height_fine.bin", "zstd")
-        if image is None:
-            self.fine_error = reason
-            return False
-        self.fine, self.fine_info = image, spec
+            raise NoLand("%s: no fine grid (%s)" % (folder, self.fine_error))
+        self.fine = baked_file(folder, spec, FORMAT["RH"], "height_fine.bin", "zstd")
+        self.fine_info = spec
         self.heights_path = os.path.join(folder, HEIGHTS)
         if pack_exists(self.heights_path):
             parsed = pack_cached(self.heights_path)
-            if not isinstance(parsed, dict) or not isinstance(parsed.get("rooms"), dict):
-                self.fine_error = "%s: bad heights record" % self.heights_path
-                return False
-            if require_heights and not parsed["rooms"]:
+            rooms = req(parsed, "rooms", dict, self.heights_path)
+            if require_heights and not rooms:
                 self.fine_error = "no heights rooms at %s" % self.heights_path
-                return False
-            self.room_heights = parsed["rooms"]
-            self.room_fixed = parsed["fixed"] if isinstance(parsed.get("fixed"), dict) else {}
-            self.space_heights = parsed["spaces"] if isinstance(parsed.get("spaces"), dict) else {}
+                raise NoLand(self.fine_error)
+            self.room_heights = rooms
+            self.room_fixed = req(parsed, "fixed", dict, self.heights_path)
+            self.space_heights = req(parsed, "spaces", dict, self.heights_path)
         elif require_heights:
             self.fine_error = "no heights record at %s" % self.heights_path
-            return False
-        return True
+            raise NoLand(self.fine_error)
 
     def load_sea_mask(self, folder, classes_path, class_width, class_height):
         self.sea_mask, self.sea_mask_current = None, False
@@ -643,36 +676,28 @@ class WorldSurface:
         if not pack_exists(spec_path):
             return
         spec = pack_of(spec_path)
-        if not isinstance(spec, dict) or int(spec.get("width", 0)) != class_width or int(spec.get("height", 0)) != class_height:
-            return
-        image, reason = baked_file(folder, spec, FORMAT["R8"])
-        if image is None:
-            self.notes.append(reason)
-            return
-        self.sea_mask = image
+        if req(spec, "width", int, spec_path) != class_width or req(spec, "height", int, spec_path) != class_height:
+            raise NoLand("%s: sea_mask size does not match classes (%dx%d)" % (spec_path, class_width, class_height))
+        self.sea_mask = baked_file(folder, spec, FORMAT["R8"])
+        if not os.path.exists(classes_path):
+            raise NoLand("%s: missing classes file %s" % (folder, os.path.basename(classes_path)))
         with open(classes_path, "rb") as handle:
-            self.sea_mask_current = hashlib.sha256(handle.read()).hexdigest() == str(spec.get("classes_sha256", ""))
+            self.sea_mask_current = hashlib.sha256(handle.read()).hexdigest() == req(spec, "classes_sha256", str, spec_path)
 
     def load_land_cells(self, folder):
-        self.land_cells, reason = LandCellFacts.read(folder, self.info.get("land_cells"), self.info.get("box", {}))
-        if self.land_cells is None:
-            self.error = "%s: no land cells (%s)" % (folder, reason)
-            return False
-        return True
+        self.land_cells = LandCellFacts.read(folder, req(self.info, "land_cells", dict, folder), req(self.info, "box", dict, folder))
 
     def load_side_banks(self, folder):
         path = godot_variant.twin_path(os.path.join(folder, SIDE_BANKS))
-        self.side_banks = WorldRows.open(path)
-        if self.side_banks is None:
-            self.error = "%s: no side banks (%s)" % (folder, os.path.basename(path))
-            return False
-        return True
+        self.side_banks = WorldRows.open(path, required_tables=(BANKS_TABLE,))
 
     def fits(self, catalogue, layout):
         from bake.layout_py import map_layout
         if not self.loaded or catalogue is None:
             return False
-        anchors = self.info.get("anchors", [])
+        if "anchors" not in self.info:
+            return True
+        anchors = req(self.info, "anchors", list, self.bake_dir)
         if not anchors:
             return True
         rooms = catalogue.rooms
@@ -700,9 +725,10 @@ def anchors_fit(anchors, rooms_by_id, names_at):
     for anchor in anchors:
         if not isinstance(anchor, dict):
             continue
-        rid, name = str(anchor.get("room", "")), str(anchor.get("name", ""))
-        cell = (int(anchor.get("x", 0)), int(anchor.get("y", 0)), 0)
-        entry = rooms_by_id.get(rid)
+        rid = str(req(anchor, "room", (str, int), "anchor"))
+        name = req(anchor, "name", str, "anchor")
+        cell = (req(anchor, "x", int, "anchor"), req(anchor, "y", int, "anchor"), 0)
+        entry = rooms_by_id[rid] if rid in rooms_by_id else None
         if entry is not None and entry[0] == name and entry[1] == cell:
             found += 1
             continue
@@ -712,16 +738,18 @@ def anchors_fit(anchors, rooms_by_id, names_at):
 
 
 def fits_rooms(meta, mm):
-    anchors = meta.get("anchors", []) if isinstance(meta, dict) else []
+    if not isinstance(meta, dict) or "anchors" not in meta:
+        return True
+    anchors = req(meta, "anchors", list, "world.json")
     if not anchors:
         return True
     by_id, by_cell = {}, {}
     for rid, room in mm.items():
         pos = tuple(int(n) for n in room["at"][:3])
-        name = str(room.get("name", ""))
+        name = str(room["name"]) if "name" in room else ""
         by_id[str(rid)] = (name, pos)
         by_cell.setdefault(pos, set()).add(name)
-    return anchors_fit(anchors, by_id, lambda cell: by_cell.get(cell, ()))
+    return anchors_fit(anchors, by_id, lambda cell: by_cell[cell] if cell in by_cell else ())
 
 
 def sheet_groups(reaches, steps):
@@ -733,8 +761,8 @@ def sheet_groups(reaches, steps):
             r = parent[r]
         return r
     for step in steps:
-        a, b = int(step.get("upper", 0)), int(step.get("lower", 0))
-        if a <= 0 or b <= 0 or a > reaches or b > reaches or bool(step.get("fall", False)):
+        a, b = req(step, "upper", int, "water.steps"), req(step, "lower", int, "water.steps")
+        if a <= 0 or b <= 0 or a > reaches or b > reaches or ("fall" in step and bool(step["fall"])):
             continue
         ra, rb = root(a), root(b)
         if ra != rb:
@@ -747,8 +775,8 @@ def sheet_groups(reaches, steps):
 def sheet_apart(steps):
     pairs = {}
     for step in steps:
-        if bool(step.get("fall", False)):
-            a, b = int(step.get("upper", 0)), int(step.get("lower", 0))
+        if "fall" in step and bool(step["fall"]):
+            a, b = req(step, "upper", int, "water.steps"), req(step, "lower", int, "water.steps")
             pairs[gv.Vector2i(min(a, b), max(a, b))] = True
     return pairs
 
