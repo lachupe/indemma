@@ -43,11 +43,13 @@ bake of the edit. Record which pieces changed. Timings are advisory.
 
 Cold times come from [The release steps, one by one](../../../current/bake-pipeline.md#the-release-steps-one-by-one-measured-2026-12-12) (2026-12-12).
 
+Scope note (2026-12-13): `tools/found.gd bake-input --out` (which updates `data/overlays/found.json`'s `bake` section) stays until FEAT.605 moves that reader; step 4 no longer runs `found.gd` or writes `bake_input.json`. Single-owner decision (2026-12-13 review): step `3l` (`bake/steps/layout_rooms.gd`) emits the layout's own storey, bridge, deck, under-bridge, afloat/over-by-hand, space claim/level, house_floor, land, and small_plate_reach decisions once as `layout_storey` and `layout_land` pieces; step 4 only reshapes `3l` and `3r` pieces into `settle_input` and `census_storyoff` (no rule decided in step 4).
+
 ## Handoff / resume
 
 Updated: 2026-12-13
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: start when the track takes it
+Commit: fix/bake-600-review
+Implemented: Step `3l` (`bake/steps/layout_rooms.gd`, `bake/layout_rooms/transform_layout_rooms.py`, schema 13) emits Godot's own `layout.storey_rule`, `LayoutLand` (bridges, decks, under, afloat, over_by_hand), `SpaceRead.footprints` claims/levels, `layout.house_floor`, `layout.ground.at_cell`, `WayRules.small_plate_reach`, and `PlateRim.HOLE_MARGIN` once as `layout_storey` and `layout_land` pieces. Step 4 (`bake/inputs/bake_facts_step.py`) runs in pure Python with no Godot and zero rule copies, reading `layout_room`, `layout_storey`, `layout_land`, `room_fact` (failing loudly on any missing input) and writing `settle_input` and `census_storyoff` pieces. Removed the second-owner `bake/layout_py/storey_rule.py` and `plate_fit.small_plate_reach()`, and cleaned up stale `bake_facts.gd` references.
+Validation: Re-ran 3l and 4; verified 0/23 settle_input diffs and 0/30,057 census_storyoff diffs vs Godot reference (cold and with prior data/world present); touched Python unit and contract tests passing.
+Next action: Owner merges into feat/bake-batch-a and runs batch gate + resumed bake.
 Blockers / unverified: none

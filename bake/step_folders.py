@@ -919,7 +919,14 @@ def run(tag, work, command, from_run=None, manual_from=None):
     env.pop(step_record.PARENT, None)
     if godot and (STORE, "props_room") in code.reads:
         from bake.props import godot_bridge, pieces
-        env[PROPS_ENV] = godot_bridge.write(pieces.load(), tmp)
+        from bake.shared.store import NoStore
+        try:
+            env[PROPS_ENV] = godot_bridge.write(pieces.load(), tmp)
+        except (NoStore, pieces.NoProps, godot_bridge.OutsideTheStep) as error:
+            with open(os.path.join(base, LOG), "w") as log:
+                log.write("step %s: %s\n" % (tag, error))
+            say("step %s: %s" % (tag, error))
+            return 1
     if godot:
         xdg = os.path.join(tmp, "xdg")
         for var, sub in (("XDG_DATA_HOME", "data"), ("XDG_CONFIG_HOME", "config"), ("XDG_CACHE_HOME", "cache"),

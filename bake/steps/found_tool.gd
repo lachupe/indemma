@@ -102,14 +102,13 @@ const USAGE_TEXT: String = """Usage: ./run.sh --headless --no-header --script to
   accept N... | --all | --unflagged [--type=T] [--rule=X] [--flag=F]
   reject N... [--type=T] [--rule=X] [--flag=F] [--why=TEXT]
   status                                  (with --map: fresh or stale, and why)
-  bake-input [--out=FILE] [--facts=FILE] [--census=FILE]   (needs --map; the `bake` section of found.json, or the bake's input file;
-                                          --facts the settle input and --census the rect census the bake reads: BakeFacts)
+  bake-input [--out=FILE]                 (needs --map; the `bake` section of found.json, or the bake's input file)
   refresh --since=DIR [--commits=FILE] [--dry-run]   (needs --map; tools/found_refresh.sh is its door)
 See the header of bake/steps/found_tool.gd and the found layer section of docs/current/map-knowledge.md."""
 const NO_EMIT: String = "found %s needs --emit=<the file the layout is handed over as>: python3 -m bake.layout.transform_layout step runs it and puts the layout into the store"
 const NO_OUT: String = "found %s needs --out=<the folder it writes found_land.json and overlay.var into>: the bake folder it reads (MUME_WORLD_FINE) is never written"
 const FLAGS_TAKEN: Array[String] = ["--map=", "--found=", "--spaces=", "--layers=", "--dir=", "--steps=", "--type=",
-	"--rule=", "--flag=", "--why=", "--out=", "--since=", "--commits=", "--facts=", "--census=", "--people=", "--emit="]
+	"--rule=", "--flag=", "--why=", "--out=", "--since=", "--commits=", "--people=", "--emit="]
 const SWITCHES: Array[String] = ["--json", "--all", "--unflagged", "--scores", "--dry-run"]
 
 ## The found file the tool reads and writes. Its keys are bound as a load reads it (FIX.941): OverlayIO.key_source(found_path),
@@ -214,7 +213,7 @@ func main(arguments: PackedStringArray) -> Dictionary:
 		"status":
 			return status(str(options.get("--map", "")))
 		"bake-input":
-			return bake_input(str(options.get("--map", "")), str(options.get("--out", "")), str(options.get("--facts", "")), str(options.get("--census", "")))
+			return bake_input(str(options.get("--map", "")), str(options.get("--out", "")))
 		"refresh":
 			return refresh(str(options.get("--map", "")), str(options.get("--since", "")), str(options.get("--commits", "")), options.has("--dry-run"))
 	return failure("found does not know the command %s.\n%s" % [verb, USAGE_TEXT])
@@ -1265,15 +1264,12 @@ static func without_world(work: Callable) -> Variant:
 	return result
 
 ## `bake-input`: see the header. The answer's text is the file's bytes when --out is given.
-func bake_input(map_path: String, out: String, facts: String = "", census_file: String = "") -> Dictionary:
-	return without_world(_bake_input.bind(map_path, out, facts, census_file))
+func bake_input(map_path: String, out: String = "") -> Dictionary:
+	return without_world(_bake_input.bind(map_path, out))
 
-func _bake_input(map_path: String, out: String, facts: String, census_file: String) -> Dictionary:
+func _bake_input(map_path: String, out: String) -> Dictionary:
 	if map_path.is_empty() or not MapSeed.is_seed(map_path):
 		return failure("found bake-input needs --map=<the MMapper XML map>%s" % ("" if map_path.is_empty() else "; not found: " + map_path))
-	var people: String = BakeLoad.argument("people")
-	if (not facts.is_empty() or not census_file.is_empty()) and (people.is_empty() or not FileAccess.file_exists(people)):
-		return refusal("found bake-input needs --people=<the people step's record, its in/people.json>%s" % ("" if people.is_empty() else "; not found: " + people))
 	var errors: Array[String] = []
 	var stored: Dictionary = FoundLayer.read(found_path, errors)
 	if not errors.is_empty():
@@ -1286,9 +1282,6 @@ func _bake_input(map_path: String, out: String, facts: String, census_file: Stri
 	if not laid.error.is_empty():
 		return refusal("found bake-input could not lay the map out: " + laid.error)
 	say("found bake-input: laid out as a load lays it out in %.1f s" % ((Time.get_ticks_msec() - started) / 1000.0))
-	var made: String = bake_facts(laid, map_path, facts, census_file)
-	if not made.is_empty():
-		return refusal(made)
 	var answer: Dictionary = BakeAnswer.of(laid, map_path)
 	var counted: String = "%d spaces hold %d of %d rooms, %d rooms off MMapper's cell, %d rects, %d paths" % [(answer["spaces"] as Dictionary).size(),
 		int(answer["held"]), int(answer["rooms"]), (answer["positions"] as Dictionary).size(), (answer["rects"] as Dictionary).size(),
@@ -1317,19 +1310,6 @@ func _bake_input(map_path: String, out: String, facts: String, census_file: Stri
 		else "; the header's layout_inputs (%s) are not the layers' (%s): run found again" % [header_layers.get("layout_inputs", "none"), section["layers"]]
 	return {"code": DONE, "out": "found bake-input: %s, into %s (%.1f s)%s\n" % [counted, found_path, (Time.get_ticks_msec() - started) / 1000.0, note], "err": ""}
 
-## The bake's Godot input pass on this layout (BAKE.7, BakeFacts): the settle input into `facts` and the rect census into `census_file`
-## where they are named. "" or why one could not be written.
-func bake_facts(laid: LayoutPipeline.LayoutResult, map_path: String, facts: String, census_file: String) -> String:
-	if not facts.is_empty():
-		var settled: Dictionary = BakeFacts.settle(laid.layout, laid.catalogue, laid.overlay, map_path)
-		if not BakeFacts.write(settled, facts):
-			return "found bake-input: could not write " + facts
-		say("found bake-input: settle input: %s -> %s" % [BakeFacts.summary(settled), facts])
-	if not census_file.is_empty() and not BakeFacts.write(BakeFacts.census(laid.layout, laid.catalogue, map_path), census_file):
-		return "found bake-input: could not write " + census_file
-	return ""
-
-## The header's census of what the file now holds.
 static func recount(found: Dictionary) -> void:
 	var top: Dictionary = found.get_or_add("found", {})
 	var counted: Dictionary = (top.get("census", {}) as Dictionary).duplicate(true)

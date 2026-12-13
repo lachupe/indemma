@@ -566,11 +566,11 @@ def story_begin(rooms, body, left_out, hand_path, elevation_folder=None, id_of_k
                 under_rivers=()):
     """Decides the story before the first solve: which rooms stand on the land, the hand's statements, the elevation entries as steps.
     `body - left_out` is the world frame. `decided`: the layout's storey decision (story_decided()); the rooms of `rooms` stand on the storeys
-    it gave them, so the land is the rooms of storey 0. `fall_cells` (bake_facts.gd's, the client's rule): every room that
+    it gave them, so the land is the rooms of storey 0. `fall_cells` (bake_facts_step.py's, the client's rule): every room that
     steps into a chasm stands its depth over the floor below it (bake/water/falls.py fall_edges()), an inequality as a hand's `above`.
     `water_falls` ((top, foot, drop, basis), FEAT.137 P3: water_falls_of()): the top of each waterfall over its foot by its drop, an
     inequality of the solve (story["water_fall_edges"]; rows in story["water_falls"]). `stand_in`: gem_nodes.rekey_statements(). `way_in`: story_links().
-    `under_rivers`: the rivers under a deck (bake_facts.gd `under`, the settle's: LayoutLand.rivers_under() and hand_river_under()), which
+    `under_rivers`: the rivers under a deck (bake_facts_step.py `under`, the settle's: LayoutLand.rivers_under() and hand_river_under()), which
     share their bridge's cell and so stand off the land: a statement naming one is the keeper's (river_under_kept()), not refused.
     Returns the story dict."""
     world = {i for i in rooms if i in body and i not in left_out}

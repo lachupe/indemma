@@ -29,7 +29,7 @@ from bake.inputs.rect_points import rect_of
 # rule, with the constants of MapLayout. What the layout finds out rather than works out -- the rivers under the bridges
 # (place_under_bridges()), the decks (find_decks()), the bridges (bridges_among()), the vessels and the bridges a hand
 # stood over dry land, the deathtraps, the water whose words say the sea's, the spaces that hold a bank of a bridge --
-# comes from the layout through bake/steps/bake_facts.gd (--settle FILE).
+# comes from the layout through bake/inputs/bake_facts_step.py (settle_input pieces).
 
 BRIDGE_CLEARANCE = 5.0
 BRIDGE_CLEARANCE_MIN = 1.5            # a deck stands at its banks' level; over the water it clears this much at least (round 3)
@@ -54,7 +54,7 @@ OFFSETS = {"west": (-1, 0), "north": (0, 1), "east": (1, 0), "south": (0, -1)}
 
 class Settling:
     """The facts settle_surface() reads, over the map's rooms: terrain and exits from the map (`rooms`), where each stands
-    (`cell`), and the layout's finds (`facts`, a bake/steps/bake_facts.gd file)."""
+    (`cell`), and the layout's finds (`facts`, a bake/inputs/bake_facts_step.py file)."""
 
     def __init__(self, rooms, cell, facts, land_of_cell):
         self.rooms = rooms

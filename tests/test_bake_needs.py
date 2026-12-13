@@ -47,6 +47,19 @@ class NeedsBake(unittest.TestCase):
             self.assertEqual({step for step, _why in needs.needs_bake(tmp, out, seed)}, {"people", "world"})
         self.assertIsNone(needs.needs_bake(ROOT, os.path.join(ROOT, "no-such-folder")))
 
+    def test_a_props_rule_change_is_a_need(self):
+        from bake.shared import manifest as held
+        with tempfile.TemporaryDirectory() as tmp:
+            seed, out = self.project(tmp)
+            self.assertEqual(needs.needs_bake(tmp, out, seed), [])
+            for rel in held.step_row("props").data:
+                self.assertTrue(bake_inputs.is_bake(rel), rel)
+                path = os.path.join(tmp, rel)
+                was = open(path).read()
+                write(path, '{"moved": 1}\n')
+                self.assertTrue(needs.needs_bake(tmp, out, seed), rel)
+                write(path, was)
+
     def test_a_godot_step_change_is_a_need_and_a_version_alone_is_not(self):
         old = {"code": {"edges": "a", "world": "w"}, "code_files": {"edges": {"bake/steps/bake_edges.gd": "1"}, "world": {"bake/x.py": "1"}},
                "inputs": {}, "knobs": {}}

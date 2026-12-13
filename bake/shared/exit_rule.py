@@ -82,3 +82,17 @@ def walk_kind(flags, targets, deathtrap):
     if any(deathtrap(str(t)) for t in targets):
         return "death"
     return "climb" if "CLIMB" in flags else "walk"
+
+
+def exit_of(entry) -> bool:
+    """Whether an exit as the map catalogue holds it (finished flags, ExitRule.exit_of()) is an exit."""
+    return EXIT in entry.get("flags", ())
+
+
+def of_room(rooms, rid, direction) -> list:
+    """The rooms room `rid`'s exit `direction` leads to, over the map catalogue's rooms (ExitRule.of_room()): none for no exit, else its
+    outgoing rooms that are rooms of the map, in order."""
+    entry = rooms[rid].get("exits", {}).get(direction)
+    if not entry or EXIT not in entry.get("flags", ()):
+        return []
+    return [str(t) for t in entry.get("outgoing", ()) if str(t) in rooms]

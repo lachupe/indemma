@@ -94,7 +94,7 @@ static func project_path(path: String) -> String:
 
 static func stack(named: Array[String]) -> Array[String]:
 	var layers: Array[String] = []
-	for path: String in MapOverlay.DEFAULTS:
+	for path: String in MapOverlay.shipped():
 		if not named.has(path):
 			layers.append(path)
 	for path: String in named:

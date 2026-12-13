@@ -48,7 +48,7 @@ from bake.props.where import CORNER, SIDE, SIDES4, UNSAID, WAY_ONLY_KINDS, hang,
 from bake.props.looks import corpse_look, y13_look  # noqa: F401
 from bake.props.water import BANKED_TERRAIN, UNDER_WATER_TERRAIN, WATER_GUARD
 from bake.side_pieces import town_houses
-from bake.tools import count_bands
+from bake.shared import count_bands
 from bake.room_rules import model_pool
 from bake.shared import vocab
 

@@ -68,37 +68,33 @@ class SmallInputsPieces(unittest.TestCase):
             for kind in (step_pieces.RELIEF, step_pieces.FACT, step_pieces.SETTLE, step_pieces.CENSUS):
                 self.assertIn(("store", kind), recipe.RELEASE_STEPS[reader].reads, (reader, kind))
 
-    def test_bake_facts_step_writes_settle_and_census_pieces_and_propagates_failure(self):
-        import json
+    def test_bake_facts_step_writes_settle_and_census_pieces_and_fails_without_inputs(self):
         from unittest import mock
 
-        real_run = bake_facts_step.subprocess.run
+        settle_stub = {"natural": {"1": "HILLS"}, "deck_fronts": {}}
+        census_stub = {"map": "m", "rooms": {"1": {"rect": [0, 0, 1, 1]}}}
 
-        def fake_run(cmd, *a, **kw):
-            if cmd and cmd[0] != "./run.sh":
-                return real_run(cmd, *a, **kw)
-            facts = next(w.split("=", 1)[1] for w in cmd if w.startswith("--facts="))
-            census = next(w.split("=", 1)[1] for w in cmd if w.startswith("--census="))
-            with open(facts, "w", encoding="utf-8") as handle:
-                json.dump({"natural": {"1": "HILLS"}, "deck_fronts": {}}, handle)
-            with open(census, "w", encoding="utf-8") as handle:
-                json.dump({"map": "m", "rooms": {"1": {"rect": [0, 0, 1, 1]}}}, handle)
-            return mock.Mock(returncode=0)
+        with self.assertRaises(LookupError):
+            bake_facts_step.run("map", self.path, say=lambda _: None)
 
-        def fail_run(cmd, *a, **kw):
-            if cmd and cmd[0] != "./run.sh":
-                return real_run(cmd, *a, **kw)
-            return mock.Mock(returncode=3)
+        with self.store.tx() as tx:
+            tx.put("layout_room", "meta", {"paths_drawn": True, "has_elevation": False}, "layout_rooms")
+            tx.put("layout_room", "mume:1", {"frame": "", "cell": [0, 0, 0], "centre": [0.0, 0.0], "size": [1.0, 1.0]}, "layout_rooms")
+            for k in ("storeys", "dropped", "squeezed", "occupied"):
+                tx.put("layout_storey", k, {} if k in ("storeys", "dropped") else [], "layout_rooms")
+            for k, v in (("bridges", []), ("decks", {}), ("under", []), ("afloat", []), ("over_by_hand", []),
+                         ("frames", {}), ("spaces", {}), ("house_floors", []), ("land", {}),
+                         ("way_down_reach", 1.7), ("way_hole_margin", 0.5)):
+                tx.put("layout_land", k, v, "layout_rooms")
+            tx.put("room_fact", "mume:1", {"deathtrap": False, "waded": False, "natural_terrain": "HILLS"}, "rooms")
 
-        with mock.patch.object(bake_facts_step.subprocess, "run", side_effect=fake_run):
-            self.assertEqual(bake_facts_step.run("map", "people.json", self.path, say=lambda _: None), (2, 2))
-            self.assertEqual(bake_facts_step.run("map", "people.json", self.path, say=lambda _: None), (0, 0))
-        self.assertEqual(step_pieces.document(step_pieces.SETTLE, self.path), {"natural": {"1": "HILLS"}, "deck_fronts": {}})
-        self.assertEqual(step_pieces.document(step_pieces.CENSUS, self.path), {"map": "m", "rooms": {"1": {"rect": [0, 0, 1, 1]}}})
-        with mock.patch.object(bake_facts_step.subprocess, "run", side_effect=fail_run):
-            with self.assertRaises(SystemExit) as caught:
-                bake_facts_step.run("map", "people.json", self.path, say=lambda _: None)
-            self.assertEqual(caught.exception.code, 3)
+        fake_cat = mock.Mock(ids={"mume:1": "1"}, rooms={"1": {"name": "Hill", "fields": {}, "exits": {}, "coord": (0, 0, 0)}})
+        with mock.patch.object(bake_facts_step.Catalogue, "read", return_value=fake_cat), \
+                mock.patch.object(bake_facts_step, "build", return_value=(settle_stub, census_stub)):
+            self.assertEqual(bake_facts_step.run("map", self.path, say=lambda _: None), (2, 2))
+            self.assertEqual(bake_facts_step.run("map", self.path, say=lambda _: None), (0, 0))
+        self.assertEqual(step_pieces.document(step_pieces.SETTLE, self.path), settle_stub)
+        self.assertEqual(step_pieces.document(step_pieces.CENSUS, self.path), census_stub)
 
     def test_load_relief_reads_from_store_and_exits_cleanly_without_store(self):
         from unittest import mock

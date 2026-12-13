@@ -8,6 +8,7 @@
     "bake.shared.call_cache",
     "bake.shared.code_ran",
     "bake.shared.common",
+    "bake.shared.count_bands",
     "bake.shared.cover_codecs",
     "bake.shared.ctx",
     "bake.shared.dirty",
@@ -74,7 +75,6 @@
    "modules": [
     "bake.inputs",
     "bake.inputs.area_masks",
-    "bake.inputs.bake_facts_step",
     "bake.inputs.bed_cells_fault",
     "bake.inputs.core_claims",
     "bake.inputs.curtain_spec",
@@ -142,17 +142,36 @@
     "bake.layout_py",
     "bake.layout_py.boundary_dump",
     "bake.layout_py.exact_compare",
+    "bake.layout_py.godot_math",
     "bake.layout_py.godot_values",
+    "bake.layout_py.ground",
+    "bake.layout_py.layout_found",
     "bake.layout_py.layout_land",
+    "bake.layout_py.layout_load",
     "bake.layout_py.layout_placement",
+    "bake.layout_py.layout_seat",
     "bake.layout_py.layout_spaces",
+    "bake.layout_py.map_catalogue",
     "bake.layout_py.map_layout",
+    "bake.layout_py.overlay_load",
+    "bake.layout_py.overlay_reads",
     "bake.layout_py.overlay_schema",
+    "bake.layout_py.path_rules",
+    "bake.layout_py.prove_paths",
     "bake.layout_py.rect_index",
+    "bake.layout_py.room_positions",
     "bake.layout_py.rule_settings",
+    "bake.layout_py.rule_views",
+    "bake.layout_py.space_doors",
     "bake.layout_py.space_entries",
     "bake.layout_py.space_ids",
-    "bake.layout_py.space_schema"
+    "bake.layout_py.space_kind",
+    "bake.layout_py.space_nesting",
+    "bake.layout_py.space_rules_load",
+    "bake.layout_py.space_schema",
+    "bake.layout_py.storey_rule",
+    "bake.layout_py.storeys",
+    "bake.layout_py.water_flow"
    ]
   },
   {
@@ -206,7 +225,8 @@
   "facts": {
    "modules": [
     "bake.facts.terrain_facts",
-    "bake.facts.transform_facts"
+    "bake.facts.transform_facts",
+    "bake.inputs.bake_facts_step"
    ],
    "imports": {},
    "code": {
@@ -260,12 +280,7 @@
      "code": "relief"
     },
     "bake_facts": {
-     "code": "bake_facts",
-     "godot": [
-      "tools/found.gd",
-      "bake/steps/found_tool.gd",
-      "bake/steps/bake_facts.gd"
-     ]
+     "code": "bake_facts"
     }
    },
    "entry": [
@@ -829,7 +844,9 @@
     "bake.edges.land_ask": "the edge step's land answers (land_answer pieces) the rooms' boundary reads when the ways are placed",
     "bake.side_pieces.leaf_frame": "the heights a leaf is framed at and the leaves left unframed: the way records' frames",
     "bake.side_pieces.yard_kinds": "the built lines of a yard: a way's yard gate stands in one",
-    "bake.cave_shell.shell_members": "the cave shell's members' interface (record_of): the shell's rooms are placed by their rock's rule"
+    "bake.cave_shell.shell_members": "the cave shell's members' interface (record_of): the shell's rooms are placed by their rock's rule",
+    "bake.props.kinds": "the props piece kind a way's room is woken by",
+    "bake.props.pieces": "the required props pieces reader: raises NoProps where the props step has not run, never an empty layer"
    },
    "code": {
     "way_export": {
@@ -1291,7 +1308,9 @@
    ],
    "imports": {
     "bake.edges.edge_pieces": "the edges step's interface: the edge table's pieces the land's faces are answered from",
-    "bake.edges.land_ask": "the edges' own ask of the land (its rows and keys) is the format the land answers"
+    "bake.edges.land_ask": "the edges' own ask of the land (its rows and keys) is the format the land answers",
+    "bake.props.kinds": "the props piece kind the face answers are keyed by",
+    "bake.props.pieces": "the required props pieces reader: raises NoProps where the props step has not run, never an empty layer"
    },
    "rows": {
     "edge_land": {
@@ -1444,7 +1463,6 @@
   "bake.tools.closed_opened_census",
   "bake.tools.code_sets",
   "bake.tools.compare",
-  "bake.tools.count_bands",
   "bake.tools.door_shapes_check",
   "bake.tools.doors_census",
   "bake.tools.edges_proof",

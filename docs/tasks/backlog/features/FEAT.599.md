@@ -63,6 +63,11 @@ and memory stamps; every dump reads back and writes again with 0 differences; te
 Next action: six layer workers per the plan (the test machine's storage, bake-split/workers/layout-plan.md), then the switch.
 Blockers / unverified: none
 
+G1 (layers 1-3, branch feat/layout-g1-map): bake/layout_py map_catalogue, overlay_load, space_rules_load, layout_found, rule_settings,
+layout_load.load() reproduce B3 with 0 differences (tools/layout_port_compare.py, ~6 s); vec32 is bake/shared/vec32.py. Not ported:
+OverlaySchema's patch/space validators, the derive/live branches of SpaceRulesLoad and LayoutLand.find_decks (they raise NotStored /
+FoundDecks), a terrain default that states props (TerrainProps). Notes: bake-split/workers/wG1-notes.md.
+
 G6 (layer 9, branch feat/layout-g6-seat): the way-rule half of the vertical seat is ported: LandLayout.of_state reads the live
 layout state for bake/ways (one reader for 3l and 6w/8s), LandLayout.scale_of keeps scale 1 inside an instance as MapLayout does,
 bake/layout_rooms/seat_vertical.py asks the ways of the 395 seated spaces; from B8 their spots equal B9 for all 391 not placed by

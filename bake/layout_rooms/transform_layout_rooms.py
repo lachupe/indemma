@@ -27,8 +27,10 @@ INPUTS = ("room", "exit", "cell", "entry", "people", "props_room")
 OUTPUT = "layout_room"
 SPACE = "layout_space"
 STAIR = "layout_stair"
+STOREY = "layout_storey"
+LAND = "layout_land"
 PRODUCER = "bake/steps/layout_rooms.gd"
-SCHEMA = 12
+SCHEMA = 13
 STAIRS_SCHEMA = 1
 META = "meta"
 RUN = {"map": None, "overlay": None, "people": None}
@@ -95,6 +97,13 @@ def pieces(made, keys):
         raise NotTheEmit("layout_rooms: front stairs of schema %r, expected %d" % (stairs["schema"], STAIRS_SCHEMA))
     for mm_id, ends in stairs["rooms"].items():
         out[(STAIR, keys[mm_id])] = ends
+    settle = made.get("settle")
+    if not isinstance(settle, dict) or not isinstance(settle.get("storeys"), dict) or not isinstance(settle.get("land"), dict):
+        raise NotTheEmit("layout_rooms: missing settle sections (storeys, land)")
+    for section, value in settle["storeys"].items():
+        out[(STOREY, section)] = value
+    for section, value in settle["land"].items():
+        out[(LAND, section)] = value
     return out
 
 
@@ -113,7 +122,7 @@ def compute(calls, tx, got):
 
 
 def makers(kind, key, value):
-    return (META,) if kind in (SPACE, STAIR) else (key,)
+    return (META,) if kind in (SPACE, STAIR, STOREY, LAND) else (key,)
 
 
 def stairs_text(stairs, keys):
@@ -135,7 +144,7 @@ def write_stairs(data, out):
 
 def export(tx, got, out, say=print):
     stairs = dict(tx.all(STAIR))
-    count = len(tx.keys(OUTPUT)) + len(tx.keys(SPACE)) + len(stairs)
+    count = len(tx.keys(OUTPUT)) + len(tx.keys(SPACE)) + len(stairs) + len(tx.keys(STOREY)) + len(tx.keys(LAND))
     if out:
         write_stairs(stairs_text(stairs, got.keys), out)
     say("layout_rooms: %d pieces, the front stairs of %d rooms -> %s" % (count, len(stairs), out))
