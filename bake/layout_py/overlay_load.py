@@ -19,7 +19,6 @@ RES = "res://"
 FOUND_LAYER = "res://data/overlays/found.json"
 READINGS_SIDES_LAYER = "res://data/overlays/readings_sides.json"
 SPACE_IDS = "data/overlays/space_ids.json"
-PROPS_FILE = "props.json.gz"
 SERVER_PREFIX = "mume:"
 LINEAGE_PREFIX = "mm:"
 GAME_OVERLAY = "res://data/world_overlay.json"
@@ -129,8 +128,9 @@ def bind_found(candidate, catalogue):
 
 
 
-def read_file(candidate, path, table, warnings):
-    """OverlayIO.read_file() of a layer already parsed as Godot's JSON parses it (every number a float)."""
+def read_file(candidate, path, table, warnings, props_layer=False):
+    """OverlayIO.read_file() of a layer already parsed as Godot's JSON parses it (every number a float); `props_layer` the props layer
+    (Godot's props.json.gz), whose rooms with no baked props and nothing else are dropped."""
     if not isinstance(candidate, dict):
         raise OverlayError("Invalid overlay JSON: " + path)
     schema = int(candidate.get("schema", candidate.get("schema_version", 0)))
@@ -163,7 +163,7 @@ def read_file(candidate, path, table, warnings):
         for key, patch in section.items():
             if not isinstance(patch, dict):
                 raise OverlayError("Overlay entry %s/%s must be an object in %s" % (group, key, path))
-    if os.path.basename(path) == PROPS_FILE:
+    if props_layer:
         rooms = candidate.get("rooms", {})
         for key in list(rooms):
             entry = rooms[key]
@@ -241,11 +241,9 @@ def load_files(catalogue, project, props=None, props_path="", found_land=None, l
     index_of, paths = {}, []
     paths_read = shipped(props_path if props is not None else "") if layers is None else layers
     for index, path in enumerate(paths_read):
-        if path.startswith(RES):
-            candidate = read_json(os.path.join(project, path[len(RES):]))
-        else:
-            candidate = props_candidate(props)
-        candidate = read_file(candidate, path, table, warnings)
+        props_layer = not path.startswith(RES)
+        candidate = props_candidate(props) if props_layer else read_json(os.path.join(project, path[len(RES):]))
+        candidate = read_file(candidate, path, table, warnings, props_layer)
         if is_found(candidate):
             bind_found(candidate, catalogue)
             note_unplaced(unplaced, path, candidate)
