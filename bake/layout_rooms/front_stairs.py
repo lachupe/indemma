@@ -10,7 +10,7 @@ from bake.layout_py import map_layout as ml
 from bake.layout_rooms import seat_vertical
 from bake.shared import exit_rule
 from bake.shared import vec32 as v32
-from bake.ways import kinds, way_encode
+from bake.ways import kinds, way_encode, way_heights
 
 SCHEMA = 1
 GRID_SIZE = 16.0
@@ -47,15 +47,30 @@ def made(ways, layout, margin):
     return {"schema": SCHEMA, "rooms": rooms}
 
 
+def placed_ways(ways, rid, asked=()):
+    result = dict(ways.placed_ways(rid, asked))
+
+    def anchors(room, direction):
+        return result.get(direction, {}) if room == rid else ways.placed_ways(room, (direction,)).get(direction, {})
+
+    for direction in list(result):
+        row = way_heights.row_of(ways.laid, ways.rooms(), ways.far, rid, direction, anchors)
+        if row:
+            held = dict(result[direction])
+            held.update(row)
+            result[direction] = held
+    return result
+
+
 def room_records(ways, layout, rid, fronts, margin):
-    shown = ways.placed_ways(rid)
+    shown = placed_ways(ways, rid)
     own = {}
     for direction in ("up", "down"):
         if direction not in fronts:
             continue
         anchor = shown.get(direction, {})
         if not anchor:
-            anchor = ways.placed_ways(rid, (direction,)).get(direction, {})
+            anchor = placed_ways(ways, rid, (direction,)).get(direction, {})
         if not anchor:
             continue
         record = way_encode.encode(direction, anchor)
