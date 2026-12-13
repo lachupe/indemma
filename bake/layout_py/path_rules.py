@@ -459,7 +459,7 @@ def is_bridge(ctx, rid):
 
 def bridge_at(ctx, cell, storey):
     layout = ctx.layout
-    for rid in ctx.layout.rooms_at(WORLD, Vector3i(cell[0], cell[1], storey)):
+    for rid in ml.rooms_at(ctx.layout, WORLD, Vector3i(cell[0], cell[1], storey)):
         if not ml.water(layout, rid) and not ml.deathtrap(layout, rid) and is_bridge(ctx, rid):
             return rid
     return ""
@@ -484,7 +484,7 @@ def cell_free(ctx, at, storey):
 def open_room(ctx, at, storey, sides, own):
     layout = ctx.layout
     cell = Vector3i(at[0], at[1], storey)
-    there = layout.rooms_at(WORLD, cell)
+    there = ml.rooms_at(layout, WORLD, cell)
     if len(there) != 1:
         return ""
     rid = str(there[0])
