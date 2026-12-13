@@ -31,6 +31,7 @@ IN_PLACE = "in_place"
 class OverlayError(ValueError):
     pass
 
+MAIN_THREAD = 1
 
 def shipped(props_path=""):
     """MapOverlay.shipped(): the shipped layers, the props layer (its path, where given) right after the sides' readings."""
@@ -268,9 +269,19 @@ def load_files(catalogue, project, props=None, props_path="", bake_folder=""):
         "space_ids": None, "data": merged, "base": under, "error": "", "warnings": warnings, "unplaced": unplaced, "compiled": "",
         "sources": loaded, "found": found, "found_land": read_land(catalogue, bake_folder) if found else {},
         "provenance_index": index_of, "provenance_paths": paths, "_resolved": {}, "forgotten": 1, "_resolved_for": 0,
-        "_memo_owner": 1, "_warned_sites": {}, "_warned_lock": native("Mutex"), "_map_facts": {}, "_map_facts_stamp": [],
+        "_memo_owner": MAIN_THREAD, "_warned_sites": {}, "_warned_lock": native("Mutex"), "_map_facts": {}, "_map_facts_stamp": [],
         "_bound": native("WeakRef"), "bound_to": None, "seeding": NULL_CALLABLE, "_warned_unseeded": False, "said": {},
         "snapshot_of": -1, "looks": NULL_CALLABLE, "look_rule": Opaque("callable", "GDScript::resolve"), "_unbaked_told": False})
+
+
+def claim(overlay):
+    overlay.props["_memo_owner"] = MAIN_THREAD
+
+
+def forget_resolved(overlay):
+    overlay.props["_resolved"].clear()
+    overlay.props["_map_facts"].clear()
+    overlay.props["forgotten"] += 1
 
 
 def open_skies(data):
