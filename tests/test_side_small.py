@@ -355,8 +355,8 @@ class ModelReach(unittest.TestCase):
         over = {r: "building" for r in rooms}
         with mock.patch.object(sm, "model_size", return_value=self.SIZE):
             boxes = sm.model_boxes(self.world(rooms, {r: "res://round.glb" for r in rooms}), over, edges)
-        self.assertFalse(self.covered(boxes, rooms, "corral", "north"))          # a cell from the drawn house: the corral's own north
-        east = self.line(rooms["corral"], "east")       # its side on the house: the drawn model stands on the first 7.3 units, the rest is laid
+        self.assertFalse(self.covered(boxes, rooms, "corral", "north"))
+        east = self.line(rooms["corral"], "east")
         spans = sm.model_spans(boxes, {"a": "corral", "dir_a": "east", "key": "corral:east|"}, east)
         self.assertEqual(len(spans), 1)
         self.assertAlmostEqual(spans[0][0], 0.0)
@@ -365,8 +365,8 @@ class ModelReach(unittest.TestCase):
         north = {"a": "corral", "dir_a": "north", "key": "corral:north|"}
         unreached = set()
         self.assertFalse(sm.under_model(north, {"blocker": "palisade", "by": "place"}, over, reach={("corral", "north"): False}, unreached=unreached))
-        self.assertEqual(unreached, {"corral:north|"})            # listed in the header's `model_unreached`
-        self.assertTrue(sm.under_model(north, {"blocker": "palisade", "by": "place"}, over))            # no footprint known: held as before
+        self.assertEqual(unreached, {"corral:north|"})
+        self.assertTrue(sm.under_model(north, {"blocker": "palisade", "by": "place"}, over))
 
     def test_rooms_no_way_joins_are_two_buildings_each_under_its_own_model(self):
         rooms = {"a": (0.0, 0.0, 1.0, 1.0), "b": (0.0, 1.0, 1.0, 2.0)}

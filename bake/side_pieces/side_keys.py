@@ -300,6 +300,7 @@ class Memo:
         self.deps = {}
         self.land_sign = {}
         self._models = None
+        self._retired = []
 
     def view(self, c, sp):
         """Puts every view piece (side_view), then reads the side_first step's dirty set from them."""
@@ -487,9 +488,17 @@ class Memo:
             from bake.side_pieces import side_kits as sk
             from bake.planes import building_size as bs
             changed = []
+            self._retired = []
             for name, data in sorted(self.store_rows(K_MODELS).items()):
+                if data is None:
+                    continue
                 kind, _, f = name.partition(":")
-                now = sk.box(f) if kind == "box" else bs.model_size(f)
+                try:
+                    now = sk.box(f) if kind == "box" else bs.model_size(f)
+                except FileNotFoundError:
+                    self._retired.append(name)
+                    changed.append(f)
+                    continue
                 if pack(canon(now)) != data:
                     changed.append(f)
             self._models = changed
@@ -509,6 +518,8 @@ class Memo:
                 d.put(K_MODELS, "box:" + f, pack(canon(v)))
             for f, v in sorted(bs.BOUNDS.items()):
                 d.put(K_MODELS, "size:" + f, pack(canon(v)))
+            for name in self._retired:
+                d.remove(K_MODELS, name)
             d.done()
         finally:
             d.close()

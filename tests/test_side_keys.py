@@ -153,12 +153,12 @@ class ModelSizes(unittest.TestCase):
             store = Store(os.path.join(tmp, "p.sqlite"))
             try:
                 memo = side_keys.Memo(store)
-                self.assertFalse(memo.models_changed())          # nothing read before
+                self.assertFalse(memo.models_changed())
                 with store.tx() as tx:
                     tx.put_bytes(side_keys.K_MODELS, "size:res://no/such.glb", side_keys.pack(side_keys.canon([1.0, 2.0, 3.0])), side_keys.MODELS)
-                self.assertTrue(side_keys.Memo(store).models_changed())     # unreadable now (None): not the size it had
-                with store.tx() as tx:
-                    tx.put_bytes(side_keys.K_MODELS, "size:res://no/such.glb", side_keys.pack(side_keys.canon(None)), side_keys.MODELS)
+                retired = side_keys.Memo(store)
+                self.assertTrue(retired.models_changed())
+                retired.finish()
                 self.assertFalse(side_keys.Memo(store).models_changed())
             finally:
                 store.close()
