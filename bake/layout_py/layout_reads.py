@@ -117,8 +117,9 @@ def same_band_by(a, b):
 
 
 class LayoutReads:
-    def __init__(self, layout):
+    def __init__(self, layout, view):
         self.layout = layout
+        self.view = view
         self.rooms = layout.rooms
         self.frames = layout.frames
         self.rects = layout.rects
@@ -129,7 +130,7 @@ class LayoutReads:
         self.doors = layout.doors
         self.world_cells = layout._world_cells
         self.water_terrain = frozenset(vocab.terrain("water"))
-        self._rect, self._beside, self._holes = {}, {}, None
+        self._rect, self._beside, self._holes = {}, {}, {}
         if layout.ground.land.source == SOURCE_FINE:
             raise Unported("a fine land source")
         if layout.land.sampler.kind != "callable" or layout.land.sampler.text != "null::null":
@@ -373,42 +374,6 @@ class LayoutReads:
             return False
         return frame not in self.claimed.cells or cell not in self.claimed.cells[frame]
 
-    def stair_across(self, origin, target, side):
-        if side < 0 or side > 3:
-            return False
-        frame = self.frame_of(origin)
-        if frame == WORLD or self.frame_of(target) != frame or self.realised(origin) or self.realised(target):
-            return False
-        if abs(self.storey_of(target) - self.storey_of(origin)) != 1:
-            return False
-        return stands_across(self.rect_of(origin), self.rect_of(target), side)
-
-    def front_step(self, space, origin, target):
-        front = self.front_way(space)
-        return bool(front) and origin == str(front["room"]) and target == str(front["to"])
-
-    def main_door(self, origin, target):
-        for space in (self.space_of(target), self.space_of(origin)):
-            if self.front_step(space, origin, target) or self.front_step(space, target, origin):
-                return True
-        return False
-
-    def adjacent(self, origin, target, side):
-        if self.frame_of(origin) != self.frame_of(target):
-            return False
-        if target in self.beside(origin, side):
-            return True
-        if self.stair_across(origin, target, side):
-            return True
-        if self.space_of(origin) == self.space_of(target):
-            return False
-        if self.main_door(origin, target):
-            return True
-        if (self.in_open_space(origin) or self.in_open_space(target)) \
-                and tuple(a - b for a, b in zip(self.authored_cell(target), self.authored_cell(origin))) == tuple(OFFSETS[side]):
-            return True
-        raise Unported("RectIndex.drawn_across: rooms of two spaces in one frame")
-
     def mmapper_cell(self, rid):
         p = self.rooms[rid]["map_position_enu"]
         return Vector3i(int(p[0]), int(p[1]), int(p[2]))
@@ -439,7 +404,16 @@ class LayoutReads:
             return False
         return self.drawn_frame(space) != frame and self.frame_of(rid) != frame
 
+    def targets(self, rid, direction):
+        return self.view.targets(rid, direction)
+
     def holes(self, frame):
+        kept = self._holes.get(frame)
+        if kept is None:
+            kept = self._holes[frame] = self._holes_body(frame)
+        return kept
+
+    def _holes_body(self, frame):
         if frame in self.claimed.holes:
             return list(self.claimed.holes[frame])
         spaces = self.frames.spaces
