@@ -6,7 +6,6 @@ from bake.layout_py import ground_choice, layout_placement, layout_seat, map_lay
 from bake.layout_py.map_layout import put
 from bake.layout_py.space_elevation import snappedf
 from bake.room_rules.room_facts import words
-from bake.ways import kinds
 
 
 def clear_elevation(layout):
@@ -38,7 +37,7 @@ def bank_side(layout, rid):
     for room in (rid, str(entry[0])):
         said = layout.rooms[room].get("fields", {}).get("description", []) if room in layout.rooms else []
         text = str(said[0]) if said else ""
-        for sentence in kinds.sentences(text):
+        for sentence in words.way_sentences(text):
             lowered = words.normalize(sentence)
             if land.way_words.search(lowered) is None:
                 continue

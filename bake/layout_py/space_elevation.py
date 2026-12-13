@@ -67,7 +67,6 @@ PATTERNS = {
 SIDES = map_layout.HORIZONTAL
 OPPOSITE = {"west": "east", "east": "west", "north": "south", "south": "north"}
 OPEN, ROOFED, UNDERGROUND = sky_mod.OPEN, sky_mod.ROOFED, sky_mod.UNDERGROUND
-EDGE_SPACE = "".join(chr(c) for c in range(33))
 CMP_EPSILON = 0.00001
 
 
@@ -88,20 +87,16 @@ def clampf(value, low, high):
     return low if value < low else high if value > high else value
 
 
-def strip_edges(text):
-    return text.strip(EDGE_SPACE)
-
-
 def sentences(text):
     result = []
     start = 0
     for i, ch in enumerate(text):
         if ch in ".!?" and (i + 1 >= len(text) or text[i + 1] == " "):
-            piece = strip_edges(text[start:i + 1])
+            piece = words_mod.strip_edges(text[start:i + 1])
             if piece:
                 result.append(piece)
             start = i + 1
-    rest = strip_edges(text[start:])
+    rest = words_mod.strip_edges(text[start:])
     if rest:
         result.append(rest)
     return result

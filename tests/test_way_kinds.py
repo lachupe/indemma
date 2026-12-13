@@ -1,6 +1,6 @@
 import unittest
 
-from bake.room_rules.room_facts import overlay as overlay_mod
+from bake.room_rules.room_facts import overlay as overlay_mod, words
 from bake.room_rules.room_facts.layout import Layout
 from bake.room_rules.room_facts.people import People
 from bake.room_rules.room_facts.world import World
@@ -108,7 +108,7 @@ class WayKinds(unittest.TestCase):
         self.assertEqual(got["sentence"], text)
 
     def test_sentences_split_on_their_ends(self):
-        self.assertEqual(kinds.sentences("One. Two!Three? Four; five\nsix"), ["One.", "Two!Three?", "Four;", "five six"])
+        self.assertEqual(words.way_sentences("One. Two!Three? Four; five\nsix"), ["One.", "Two!Three?", "Four;", "five six"])
 
 
 if __name__ == "__main__":

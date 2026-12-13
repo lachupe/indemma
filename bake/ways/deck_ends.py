@@ -50,7 +50,7 @@ def bank_side(w, laid, rid):
     bank_words, way_words = room_words.settings_rx("bank_words"), room_words.settings_rx("way_words")
     for room in (rid, bridge):
         said = w.catalogue.field(room, "description", "") if room in w.catalogue.rooms else ""
-        for sentence in kinds.sentences(said):
+        for sentence in room_words.way_sentences(said):
             lowered = room_words.normalize(sentence)
             if not way_words.search(lowered):
                 continue
