@@ -340,7 +340,7 @@ class Audit extends RefCounted:
 const AUDIT_TOLERANCE: float = 0.1
 const CLOSERS: Array[String] = ["face", "face lip", "corner lip", "corner mass", "plinth", "abutment", "cave wall", "cave seam",
 	"cave mouth", "frontage", "soil skirt"]
-const NOT_PIECES: Array[String] = ["Ascent", "Descent", "TownProps", "Tree", "TreeCrown", "TreeLeaves", "TreeGround", "Deck",
+const NOT_PIECES: Array[String] = ["Ascent", "Descent", "TownProps", "Tree", "TreeCrown", "TreeLeaves", "Deck",
 	"Marks", "Arrow", "Head", "RoomLamp", "CavePillars", "Props"]
 
 static func piece_class(view: MapRoomView, shape: Node, groups: Dictionary) -> Array:
@@ -838,7 +838,7 @@ static func audit_land(audit: Audit, catalogue: MapCatalogue, index: Dictionary,
 					audit.fault("d", pair[0], absf(diff), "%s s%d %+.2f" % [room_text(catalogue, view.id), side, diff])
 
 static func ground_holder(name: String) -> bool:
-	return name.begins_with("TerrainSurface") or name in ["Plinth", "Face", "FaceLip", "Way", "Abutments", "TreeGround",
+	return name.begins_with("TerrainSurface") or name in ["Plinth", "Face", "FaceLip", "Way", "Abutments",
 		"Ascent", "Descent"] or name.begins_with("PathClimb") or name.begins_with("SteepMark") \
 		or name.begins_with("CornerLip") or name.begins_with("CornerMass")
 
