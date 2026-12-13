@@ -112,20 +112,15 @@ class Recipe(unittest.TestCase):
         with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
             transform_rooms.main(["--map=" + MAP])
 
-    def test_the_land_bake_is_given_the_front_stairs(self):
-        argv = recipe.command("release-land", MAP, "/o", arda="/a",
-                              front_stairs="/w/no_land/front_stairs.json", people="/w/people.json")
-        self.assertEqual(argv[argv.index("--front-stairs") + 1], "/w/no_land/front_stairs.json")
-
 
 class Read(unittest.TestCase):
-    def test_the_bake_reads_the_front_stairs_where_the_layout_step_wrote_them_and_copies_none(self):
+    def test_the_bake_reads_the_front_stairs_as_the_layout_steps_pieces_and_copies_none(self):
         import world_bake
-        with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
-            world_bake.argument_parser().parse_args(["--people=/p"])
-        self.assertFalse(hasattr(world_bake, "hold_front_stairs"))
+        for flag in ("--people=/p", "--front-stairs=/f"):
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                world_bake.argument_parser().parse_args([flag])
         self.assertNotIn("front_stairs.json", recipe.RELEASE_STEPS["5"].writes + recipe.RELEASE_STEPS["7"].writes)
-        self.assertIn(("3l", "front_stairs.json"), recipe.RELEASE_STEPS["5"].reads)
+        self.assertIn(("store", "layout_stair"), recipe.RELEASE_STEPS["5"].reads)
 
 
 def bake_folder():

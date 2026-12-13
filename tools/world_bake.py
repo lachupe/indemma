@@ -231,10 +231,6 @@ def argument_parser():
     parser.add_argument("--found", default=FOUND_PATH, help="the found layer whose `bake` section is read (default: data/overlays/found.json)")
     parser.add_argument("--allow-stale-bake", action="store_true", help="only warn where found.json's `bake` is stamped for other layers than its header's")
     parser.add_argument("--no-census", action="store_true", help="skip the rect parity check against step 4's census_storyoff pieces")
-    parser.add_argument("--people", required=True, metavar="FILE", help="what the release's people step "
-                        "(`python3 -m bake.people.transform_people`, O1, ADR 0256) wrote: who built each room; the land's fronts read it")
-    parser.add_argument("--front-stairs", required=True, metavar="FILE", help="what the layout step wrote with no land: the placed ways of every space's "
-                        "front room and entrance entered up or down; the planes stage makes their rooms' plates where they stand")
     parser.add_argument("--ledges", action="store_true", help="stage 2: notch the land under the whole ledge courses of the bake's store (the "
                         "ledge_course pieces release step 6w put, bake/ways/ledge_courses.py) and ship them (surface_bake.notch_ledges())")
     parser.add_argument("--lean-land", action="store_true", help="release stage 1 (FEAT.223 J3): leave out paint_after_planes and side_pieces.after_planes, whose files "
@@ -357,12 +353,15 @@ def bake(argv, made):
 
 
 def hold_people(args):
-    """The people of every room (O1, place.people): the release's people step wrote them before any Godot step (bake/inputs/folk.py write, from
-    stage 0-2 inputs). Read here before any stage runs, a bake from a stage's snapshot too: a missing record stops the bake (no stage reads
-    "no people"; whether it is current is bake/needs.py's answer). The land's fronts read the same file (--people)."""
-    from bake.inputs import folk
-    people = folk.load_record(args.people)
-    log("  people: %d rooms, the people step's (%s)" % (len(people.get("people") or {}), args.people))
+    """The people of every room (O1, place.people): the release's people step put them in the piece store before any Godot step
+    (bake/people/transform_people.py, from stage 0-2 inputs). Read here before any stage runs, a bake from a stage's snapshot too: no people
+    pieces stop the bake (no stage reads "no people"; whether they are current is bake/needs.py's answer). The land's fronts read the same pieces."""
+    from bake.people import people_pieces
+    try:
+        people = people_pieces.stored_ids(store_paths.bake_store())
+    except people_pieces.NoPeople as error:
+        sys.exit("world bake: %s" % error)
+    log("  people: %d rooms, the people step's pieces" % len(people))
 
 
 def write_twins(out):

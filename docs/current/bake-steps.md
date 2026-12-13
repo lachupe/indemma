@@ -164,7 +164,7 @@ from the cold proof of the tail split on 12-13; steps ported off Godot on 12-13 
 | 3 | edges | Python | 813 s | store room, exit, cell, entry, people, `layout_room`, `layout_space`, props | `edges.json.gz`/`.var` **I**; 14 store kinds |
 | 3r | rooms | Python, forked | 45-53 s | store room, exit, cell, entry, people, `layout_room`, props | `rooms.json.gz`/`.var` **E**; store `room_fact`, `room_fact_reads` |
 | 4 | bake facts | Python | 6.5 s (64 s as Godot) | store `layout_room`, `layout_storey`, `layout_land`, `room_fact` | store `settle_input`, `census_storyoff` |
-| 5 | land, stage 1 | Python, forked tiles | 745 s | 2p, 3, 3l files; store masks, facts, relief, settle, census, `layout_room` | 52 land files (about 4.5 GB), `runs/`, `keep/` **I**; land kinds |
+| 5 | land, stage 1 | Python, forked tiles | 745 s | 3's file; store masks, facts, relief, settle, census, `layout_room`, `people`, `layout_stair` | 52 land files (about 4.5 GB), `runs/`, `keep/` **I**; land kinds |
 | 6e | edges on the land | Python + Godot (`bake/steps/edge_land.gd`) | 93 s | 5's land files, 2p/3r/3l files; edge kinds, stage-1 cells and banks, props | `edges_land.json.gz` **I**; store `land_answer`, `land_asked` |
 | 6c | cave shell members | Python | 8 s | 6e's table | store `shell_room`, `shell_frame` |
 | 6w | ways on the land | Python + Godot (`bake/steps/bake_ways.gd`) | 228-240 s | 5's land files, 6e's table, 2p/3r/3l files; store rooms, land answers, shell, props | store `land.baked_*`, `way_end`, `way_side`, `ledge_course` |
@@ -249,8 +249,8 @@ none. A transformer run by hand without `--no-ingest` ingests again: correct, bu
 
 - **Does**: which people built each room (`bake/people/transform_people.py`, rules `bake/inputs/folk.py`; ADR 0231).
 - **Reads**: `room.rr`, `entry` (the overlays' per-room sections, regions, cultures, sizes).
-- **Writes**: `people.json`/`.var` (the game reads it) and `people` pieces. 3l, 6e, 6w, 8s, 8 and both land stages read the
-  file; props, 3 and 3r read the pieces.
+- **Writes**: `people.json`/`.var` (the game reads it) and `people` pieces. 3l, 6e, 6w, 8s and 8 read the
+  file; props, 3, 3r and both land stages read the pieces (`bake/people/people_pieces.py`).
 - **Redo**: per room: a changed room or per-room entry wakes that room; any other changed entry wakes every room.
 - **Trap**: the same answer as a file and as pieces, because the Godot steps and the land stages still read the file.
 
@@ -274,7 +274,8 @@ none. A transformer run by hand without `--no-ingest` ingests again: correct, bu
   size, storey...), `layout_space`, `layout_stair` (exported as `front_stairs.json`), `layout_storey`, `layout_land`,
   `layout_elevation`.
 - **Reads**: room, exit, cell, entry, people and props pieces; the shipped overlay layers, found.json.
-- **Writes**: read by 1t, 3, 3r, 4, 5 and 7; the front stairs also by 6e, 6w, 8s and 8.
+- **Writes**: read by 1t, 3, 3r, 4, 5 and 7 (5 and 7 read the front stairs as `layout_stair` pieces,
+  `bake/layout_rooms/stair_pieces.py`); the file `front_stairs.json` by 6e, 6w, 8s and 8.
 - **Hard part**: the layout is the largest body of game code the bake depends on (frames, spaces, storeys, settle, front
   stairs). The port reproduces Godot's float32 maths (`bake/shared/vec32.py`), its sort (`godot_math.GodotSort`) and its JSON
   float printing; it was proved equal to Godot at every layer boundary (B3-B10) and on the whole output. It reads every
@@ -346,8 +347,8 @@ One run of `tools/world_bake.py` (tier `release-land`: `--lean-land --snapshots 
   (`bake/surface/surface_bake.py:702`), rivers and lakes, crags and blades; then the planes and faces stage solves the land
   again tile by tile to match the words (cliffs, banks, beds, cave mouths), in a fresh process
   (`tools/planes_faces_stage.py`; tiles in colour order, `tiles_side_by_side`, `:109`).
-- **Reads**: the map, Arda, `bake.json`, `found.json`'s `bake` section, the hand layers, 2p's people, 3's edges, 3l's front
-  stairs; the store's masks, facts, relief, settle, census and `layout_room`.
+- **Reads**: the map, Arda, `bake.json`, `found.json`'s `bake` section, the hand layers, 3's edges; the store's people
+  and front stairs (`people`, `layout_stair`), masks, facts, relief, settle, census and `layout_room`.
 - **Writes**: 52 land files, `runs/` (stage snapshots) and `keep/` (the stamped grid and the surface before the notch);
   land kinds (land blocks, surface tiles, planes tiles, `land_cells.land`, `side_bank.land`...). Read by 6e, 6w and 7.
 - **Hard part**: three story passes (two trials that only shift floors, then the real one) because rivers and decks move

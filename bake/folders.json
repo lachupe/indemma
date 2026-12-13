@@ -312,6 +312,7 @@
   },
   "people": {
    "modules": [
+    "bake.people.people_pieces",
     "bake.people.transform_people"
    ],
    "imports": {},
@@ -484,6 +485,7 @@
     "bake.layout_rooms.front_stairs",
     "bake.layout_rooms.kinds",
     "bake.layout_rooms.layout_emit",
+    "bake.layout_rooms.stair_pieces",
     "bake.layout_rooms.seat_vertical",
     "bake.layout_rooms.transform_layout_rooms"
    ],
