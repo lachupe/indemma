@@ -65,6 +65,10 @@
    "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/coarse_plan/plan_world.py and 65 more"
   ],
   [
+   "planes",
+   "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/coarse_plan/plan_world.py and 67 more"
+  ],
+  [
    "props",
    "code"
   ],
@@ -111,6 +115,10 @@
   [
    "world",
    "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/coarse_plan/coarse_bodies.py and 71 more"
+  ],
+  [
+   "world",
+   "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/coarse_plan/coarse_bodies.py and 72 more"
   ],
   [
    "world",
