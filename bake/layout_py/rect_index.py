@@ -3,6 +3,7 @@ from __future__ import annotations
 import math
 
 from bake.layout_py import godot_math as gm
+from bake.layout_py import map_layout
 from bake.room_rules.side_records.geometry import godot_round, line_hash
 from bake.shared import vec32 as v32
 from bake.layout_py.godot_values import Rect2, Vector2, Vector3, Vector3i
