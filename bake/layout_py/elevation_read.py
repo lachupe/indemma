@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import math
 
-from bake.layout_py import ground_choice, land_read, map_layout, rect_index, space_elevation
+from bake.layout_py import godot_math, ground_choice, land_read, map_layout, rect_index, space_elevation
 from bake.layout_py.godot_values import Vector3i
 from bake.shared import exit_rule, vocab
 from bake.shared import vec32 as v32
@@ -41,7 +41,7 @@ def by_cell(layout, rid):
     frame = map_layout.frame_of(layout, rid)
     for dy in (-1, 0, 1):
         for dx in (-1, 0, 1):
-            for other in map_layout.rooms_at(layout, frame, map_layout.offset_cell(cell, Vector3i(dx, dy, 0))):
+            for other in map_layout.rooms_at(layout, frame, godot_math.add3i(cell, Vector3i(dx, dy, 0))):
                 if not whole_cells(layout, str(other)):
                     return False
     return True
