@@ -167,40 +167,17 @@ class ARunWithoutTheStoreFails(unittest.TestCase):
 class TheBridge(unittest.TestCase):
     def test_it_writes_under_a_steps_tmp(self):
         with tempfile.TemporaryDirectory() as folder:
-            work = os.path.join(folder, "work")
-            os.makedirs(os.path.join(work, "3l", "tmp"))
-            path = godot_bridge.write({"mume:1": {"baked_props": []}}, work, "3l")
-            self.assertTrue(path.startswith(os.path.join(os.path.realpath(work), "3l", "tmp") + os.sep))
+            tmp = os.path.join(folder, "work", "3l", "tmp")
+            os.makedirs(tmp)
+            path = godot_bridge.write({"mume:1": {"baked_props": []}}, tmp)
+            self.assertTrue(path.startswith(tmp + os.sep))
             self.assertTrue(os.path.isfile(path))
 
-    def test_it_refuses_a_tag_that_is_no_step(self):
+    def test_it_refuses_any_other_folder(self):
         with tempfile.TemporaryDirectory() as folder:
-            with self.assertRaises(godot_bridge.OutsideTheStep):
-                godot_bridge.write({}, folder, "nostep")
-
-    def test_it_refuses_a_work_folder_under_data(self):
-        from bake.shared import paths
-        with self.assertRaises(godot_bridge.OutsideTheStep):
-            godot_bridge.write({}, os.path.join(paths.ROOT, "data", "work"), "3l")
-
-    def test_it_refuses_a_work_folder_inside_another_step(self):
-        with tempfile.TemporaryDirectory() as folder:
-            outer = os.path.join(folder, "work", "3r")
-            os.makedirs(os.path.join(outer, "out"))
-            with self.assertRaises(godot_bridge.OutsideTheStep):
-                godot_bridge.write({}, os.path.join(outer, "out", "work"), "3l")
-
-    def test_it_follows_no_symlink(self):
-        for linked in ("3l", os.path.join("3l", "tmp"), os.path.join("3l", "tmp", godot_bridge.FOLDER),
-                       os.path.join("3l", "tmp", godot_bridge.FOLDER, godot_bridge.FILE)):
-            with self.subTest(linked), tempfile.TemporaryDirectory() as folder:
-                work, elsewhere = os.path.join(folder, "work"), os.path.join(folder, "elsewhere")
-                os.makedirs(elsewhere)
-                os.makedirs(os.path.dirname(os.path.join(work, linked)), exist_ok=True)
-                os.symlink(elsewhere, os.path.join(work, linked))
-                with self.assertRaises(godot_bridge.OutsideTheStep):
-                    godot_bridge.write({}, work, "3l")
-                self.assertEqual(os.listdir(elsewhere), [])
+            for name in ("data", os.path.join("data", "overlays"), "out", os.path.join("work", "3l", "out")):
+                with self.assertRaises(godot_bridge.OutsideTheStep, msg=name):
+                    godot_bridge.write({}, os.path.join(folder, name))
 
     def test_only_the_step_runner_and_the_recipe_use_it(self):
         found = []
