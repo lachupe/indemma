@@ -1,11 +1,12 @@
 import os
 import sys
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake.layout_py import path_rules, rect_index, water_flow
+from bake.layout_py import ground_choice, path_rules, rect_index, water_flow
 from bake.layout_py.godot_values import GodotObject, Vector2i, Vector3i
 
 
@@ -121,6 +122,71 @@ class Water(unittest.TestCase):
         self.assertEqual((x, y, strength), (1.0, 0.0, 1.0))
         x, y, strength = water_flow.passed_to({"b": (1.0, 0.0)}, direction, weight)
         self.assertEqual(strength, 0.0)
+
+
+def ground_of(heights):
+    return mock.patch.object(ground_choice, "ground_under", lambda layout, rid: heights[rid])
+
+
+def a_river(rooms):
+    near = {}
+    for index, rid in enumerate(rooms):
+        near[rid] = {}
+        if index > 0:
+            near[rid][rooms[index - 1]] = (-1.0, 0.0)
+        if index + 1 < len(rooms):
+            near[rid][rooms[index + 1]] = (1.0, 0.0)
+    return near
+
+
+class WaterOnLand(unittest.TestCase):
+    def test_the_reach_heights_are_the_mean_ground_of_each_ring_away_from_the_bridge(self):
+        near = a_river(["w2", "w1", "r", "e1", "e2"])
+        with ground_of({"w2": 4.0, "w1": 2.0, "r": 0.0, "e1": -1.0, "e2": -3.0}):
+            self.assertEqual(water_flow.reach_heights(None, near, "w1", "r"), [2.0, 4.0])
+            self.assertEqual(water_flow.reach_heights(None, near, "e1", "r"), [-1.0, -3.0])
+
+    def test_water_under_a_bridge_runs_down_its_course(self):
+        near = a_river(["w2", "w1", "r", "e1", "e2"])
+        with ground_of({"w2": 4.0, "w1": 2.0, "r": 0.0, "e1": -1.0, "e2": -3.0}), \
+                mock.patch.object(water_flow, "course_of", lambda layout, near, rid: ["w1", "e1"]):
+            self.assertEqual(water_flow.under_bridge_way(None, near, {}, "r"), (1.0, 0.0))
+        with ground_of({"w2": -3.0, "w1": -1.0, "r": 0.0, "e1": 2.0, "e2": 4.0}), \
+                mock.patch.object(water_flow, "course_of", lambda layout, near, rid: ["w1", "e1"]):
+            self.assertEqual(water_flow.under_bridge_way(None, near, {}, "r"), (-1.0, 0.0))
+
+    def test_flat_water_under_a_bridge_follows_the_flow_that_passes_it(self):
+        near = a_river(["w1", "r", "e1"])
+        with ground_of({"w1": 0.0, "r": 0.0, "e1": 0.0}), mock.patch.object(water_flow, "course_of", lambda layout, near, rid: ["w1", "e1"]):
+            self.assertEqual(water_flow.under_bridge_way(None, near, {"w1": (-1.0, 0.0)}, "r"), (-1.0, 0.0))
+            self.assertEqual(water_flow.under_bridge_way(None, near, {}, "r"), water_flow.ZERO)
+
+    def test_unseeded_water_falls_toward_lower_water(self):
+        near = a_river(["a", "b", "c"])
+        levels = {"a": 3.0, "b": 2.0, "c": 1.0}
+        direction, weight, agreed = {}, {}, {}
+        with mock.patch.object(water_flow, "water_surface", lambda layout, rid: levels[rid]), \
+                mock.patch.object(water_flow.land_read, "under_bridge", lambda layout, rid: ""):
+            water_flow.flow_over_land(None, dict.fromkeys(near, True), near, direction, weight, agreed)
+        self.assertEqual(direction, {"a": (1.0, 0.0), "b": (1.0, 0.0), "c": (1.0, 0.0)})
+        self.assertEqual(set(weight.values()), {0.6})
+
+    def test_level_water_stays_still(self):
+        near = a_river(["a", "b"])
+        direction = {}
+        with mock.patch.object(water_flow, "water_surface", lambda layout, rid: 1.0), \
+                mock.patch.object(water_flow.land_read, "under_bridge", lambda layout, rid: ""):
+            water_flow.flow_over_land(None, dict.fromkeys(near, True), near, direction, {}, {})
+        self.assertEqual(direction, {})
+
+
+class LandHeight(unittest.TestCase):
+    def test_without_land_on_the_layout_a_path_reads_the_surface_it_was_given(self):
+        class Surface:
+            def height_at(self, x, y):
+                return float(x * 10 + y)
+        with mock.patch.object(ground_choice, "has_land", lambda layout: False):
+            self.assertEqual(ground_choice.cell_middle(None, Vector2i(3, 4), Surface()), 34.0)
 
 
 if __name__ == "__main__":

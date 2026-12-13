@@ -3,7 +3,9 @@ marked FLOW through the water rooms that touch. Vector maths are float32 (bake.w
 floats are. The layout keeps the given paces and the solved field as its metadata, as the dumps hold them."""
 from __future__ import annotations
 
-from bake.layout_py import rule_views
+import math
+
+from bake.layout_py import ground_choice, land_read, layout_land, rule_views
 from bake.layout_py.godot_values import Vector3
 from bake.layout_py import map_layout
 from bake.layout_py.map_layout import HORIZONTAL as SIDES
@@ -15,6 +17,8 @@ WORLD = {"west": (-1.0, 0.0), "north": (0.0, -1.0), "east": (1.0, 0.0), "south":
 PASSED = 0.9
 ALONG = 0.35
 ROUNDS = 400
+FALL = 0.05
+REACH = 6
 ZERO = (0.0, 0.0)
 PACE_META = "water_pace"
 FLOW_META = "water_flow"
@@ -68,8 +72,6 @@ def passed_to(beside, direction, weight):
 
 
 def solve(catalogue, layout):
-    if map_layout.has_land(layout):
-        raise map_layout.Unported("water flow over land")
     view = rule_views.CatalogueView(catalogue)
     water = {rid: True for rid in catalogue.rooms if view.field(rid, "terrain", "") in WATERY}
     near = {rid: {} for rid in water}
@@ -127,6 +129,8 @@ def solve(catalogue, layout):
             weight[rid] = max(settled_weight[rid], 0.05)
             agreed[rid] = settled_agreed[rid]
             frontier.append(rid)
+    if map_layout.has_land(layout):
+        flow_over_land(layout, water, near, direction, weight, agreed)
     given = layout.meta.get(PACE_META, {})
     flows = {}
     for rid in water:
@@ -146,6 +150,109 @@ def solve(catalogue, layout):
         mix = 0.4 + (1.0 - 0.4) * float(agreed.get(rid, 1.0))
         flows[rid] = Vector3(way[0], way[1], v32.r(base * spread * mix))
     return flows
+
+
+def flow_over_land(layout, water, near, direction, weight, agreed):
+    by_land = {}
+    for rid in water:
+        if rid in direction or land_read.under_bridge(layout, rid):
+            continue
+        own = water_surface(layout, rid)
+        down = ZERO
+        for other, way in near[rid].items():
+            down = v32.add(down, v32.mul(way, own - water_surface(layout, other)))
+        if v32.length(down) > FALL:
+            direction[rid] = v32.normalized(down)
+            weight[rid] = 0.6
+            agreed[rid] = 1.0
+            by_land[rid] = True
+    for rid in water:
+        if rid in direction or not land_read.under_bridge(layout, rid):
+            continue
+        way = under_bridge_way(layout, near, direction, rid)
+        if way == ZERO:
+            continue
+        direction[rid] = way
+        weight[rid] = 0.6
+        agreed[rid] = 1.0
+        for other in course_of(layout, near, rid):
+            if land_read.under_bridge(layout, other) or (other in direction and (other not in by_land or v32.dot(direction[other], way) > 0.0)):
+                continue
+            given = passed_to(near[other], direction, weight)
+            total = (given[0], given[1])
+            if given[2] > 0.0 and v32.length(total) > 0.001 and v32.dot(total, way) > 0.0:
+                direction[other] = v32.normalized(total)
+                agreed[other] = min(1.0, v32.length(total) / given[2])
+            else:
+                direction[other] = way
+                agreed[other] = 1.0
+            weight[other] = 0.6
+
+
+def course_of(layout, near, rid):
+    ends = []
+    bank = layout_land.deck_bank(layout, rid)
+    for side in ((bank + 1) % 4, (bank + 3) % 4):
+        for other in map_layout.beside(layout, rid, side):
+            if other in near[rid]:
+                ends.append(other)
+                break
+    return ends
+
+
+def under_bridge_way(layout, near, direction, rid):
+    ends = course_of(layout, near, rid)
+    if len(ends) != 2:
+        return ZERO
+    onward = near[rid][ends[1]]
+    along, heights = [], []
+    for k in range(2):
+        rings = reach_heights(layout, near, ends[k], rid)
+        for step in range(len(rings)):
+            along.append(float(step + 1) * (1.0 if k == 1 else -1.0))
+            heights.append(rings[step])
+    mean_along = mean_height = 0.0
+    for k in range(len(along)):
+        mean_along += along[k] / len(along)
+        mean_height += heights[k] / len(along)
+    spread = together = 0.0
+    for k in range(len(along)):
+        spread += (along[k] - mean_along) * (along[k] - mean_along)
+        together += (along[k] - mean_along) * (heights[k] - mean_height)
+    slope = together / spread if spread > 0.0 else 0.0
+    if abs(slope) * REACH * 2.0 > FALL:
+        return v32.neg(onward) if slope > 0.0 else onward
+    passing = 0.0
+    for end in ends:
+        if end in direction:
+            passing += v32.dot(direction[end], onward)
+    if abs(passing) > 0.001:
+        return onward if passing > 0.0 else v32.neg(onward)
+    return ZERO
+
+
+def reach_heights(layout, near, start, past):
+    seen = {past: True, start: True}
+    ring = [start]
+    result = []
+    while ring and len(result) < REACH:
+        total = 0.0
+        for room in ring:
+            total += ground_choice.ground_under(layout, room)
+        result.append(total / len(ring))
+        following = []
+        for room in ring:
+            for other in near[room]:
+                if other not in seen:
+                    seen[other] = True
+                    following.append(other)
+        ring = following
+    return result
+
+
+def water_surface(layout, rid):
+    level = ground_choice.deck_water(layout, rid)
+    return ground_choice.ground_under(layout, rid) if math.isnan(level) else level
 
 
 def lay_water(catalogue, overlay, layout):
