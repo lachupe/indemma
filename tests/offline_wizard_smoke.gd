@@ -76,7 +76,7 @@ func run() -> void:
 	await settle()
 	check(creation.visible and creation.offline, "New offline character… opens the wizard")
 	creation.name_field.text = "Tuor"
-	pick_in(creation.start_from, "Another profile")
+	pick_in(creation.start_from, "Copy from another character…")
 	pick_in(creation.other_profile, "Idwar")
 	check(creation.record_source() == "idwar", "import from the MUME profile")
 	creation.create_button.pressed.emit()

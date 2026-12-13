@@ -3,6 +3,11 @@ extends PanelContainer
 
 signal play_requested(character: String)
 signal closed
+signal offline_requested
+signal log_out_requested
+signal settings_requested
+signal manage_requested(character: String)
+signal pins_changed
 
 const ProfileStoreScript = preload("res://src/runtime/profile/profile_store.gd")
 
@@ -17,14 +22,42 @@ const SUBRACES: Dictionary = {"dún": "Dúnadan", "roh": "Rohir", "eri": "Eriado
 const CLASSES: Dictionary = {"W": "Warrior", "M": "Mage", "C": "Cleric", "T": "Thief", "R": "Ranger"}
 const PLAYING: StringName = &"good"
 const COLUMN_TITLES: Array[String] = ["Name", "Class and level", "Race", "Last on", "Status"]
-const COLUMN_SORTS: Array[String] = ["alphabetic", "level", "race", "", ""]
 const AGE_UNITS: Dictionary = {"sec": "s", "min": "min", "hour": "h", "hr": "h", "day": "d", "week": "w", "wk": "w",
 	"month": "mo", "mth": "mo", "year": "y", "yr": "y"}
 
 const MENU_WORDS: Array[String] = ["menu", "rented", "quit"]
 
+const OFFLINE_WORDS: String = "Offline Sandbox"
+const ENTER_WORDS: String = "Enter Middle-earth"
+const CREATE_NOTE: String = "New MUME characters are made through MUME's own terminal."
+const VISIBLE_ROWS: int = 11
+const ALL_RACES: String = "All races"
+const ALL_CLASSES: String = "All classes"
+const SIDE_CHIPS: Array[Array] = [["All", &""], ["Free Peoples", RosterView.FREE], ["Dark Side", RosterView.SHADOW]]
+
 var send: Callable
 var note: Callable
+var preview_of: Callable
+var roster := RosterView.new()
+var tab_mume := Button.new()
+var tab_offline := Button.new()
+var offline_button := Button.new()
+var log_out_button := Button.new()
+var settings_button := Button.new()
+var tab_row := HBoxContainer.new()
+var search := LineEdit.new()
+var side_chips: Dictionary[StringName, Button] = {}
+var race_filter := OptionButton.new()
+var class_filter := OptionButton.new()
+var sort_filter := OptionButton.new()
+var filter_row := VBoxContainer.new()
+var chip_row := HBoxContainer.new()
+var pin_button := Button.new()
+var manage_button := Button.new()
+var create_note := HudStyle.text(CREATE_NOTE, HudStyle.TINY_SIZE, &"text_dim")
+var portrait := RosterPreview.new()
+var _race_ids: Array[String] = [RosterView.ALL]
+var _class_ids: Array[String] = [RosterView.ALL]
 var may_send: Callable = func() -> bool: return true
 var profile_of: Callable
 var before_play: Callable
@@ -108,9 +141,9 @@ func _init() -> void:
 	var head_gap := Control.new()
 	head_gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	head_gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	HudStyle.window_button(order_menu, "Order ▾")
+	HudStyle.window_button(order_menu, "MUME order ▾")
 	order_menu.name = "Order"
-	order_menu.tooltip_text = "MUME's other orders for the list"
+	order_menu.tooltip_text = "Ask MUME to list the characters in one of its own orders"
 	order_menu.get_popup().id_pressed.connect(func(id: int) -> void:
 		sort_by(str(order_menu.get_popup().get_item_metadata(order_menu.get_popup().get_item_index(id)))))
 	refresh_account.name = "Refresh"
@@ -118,6 +151,8 @@ func _init() -> void:
 	column.add_child(HudStyle.window_head(title, dismiss, [account_label, head_gap, order_menu, refresh_account] as Array[Control],
 		close_button))
 	title.size_flags_horizontal = Control.SIZE_FILL
+	build_tabs()
+	column.add_child(tab_row)
 	list_page.name = "ListPage"
 	list_page.add_theme_constant_override("separation", HudStyle.GAP)
 	list_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -135,13 +170,15 @@ func _init() -> void:
 	list_pane.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	list_pane.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	body.add_child(list_pane)
+	build_filters()
+	list_pane.add_child(filter_row)
 	list_head = HudStyle.list_head(columns()) as ListRow.Head
-	list_head.sort.connect(func(key: StringName) -> void: sort_by(String(key)))
 	list_pane.add_child(list_head)
 	list_pane.add_child(HudStyle.rule())
 	rows.name = "Rows"
 	rows.add_theme_constant_override("separation", HudStyle.GAP_LIST_ROW)
 	rows_scroll = HudStyle.scroll_body(rows)
+	rows_scroll.custom_minimum_size.y = VISIBLE_ROWS * (HudStyle.LIST_ROW + HudStyle.GAP_LIST_ROW)
 	list_pane.add_child(rows_scroll)
 	list_pane.add_child(empty_label)
 	count_label.name = "Count"
@@ -191,6 +228,108 @@ func _init() -> void:
 	column.add_child(create_foot)
 	build_sorts()
 
+func build_tabs() -> void:
+	tab_row.name = "Tabs"
+	tab_row.add_theme_constant_override("separation", HudStyle.GAP)
+	var group := ButtonGroup.new()
+	for tab: Button in [tab_mume, tab_offline]:
+		tab.toggle_mode = true
+		tab.button_group = group
+	tab_mume.name = "TabMume"
+	tab_offline.name = "TabOffline"
+	HudStyle.window_button(tab_mume, "MUME Account")
+	HudStyle.window_button(tab_offline, OFFLINE_WORDS, &"", func() -> void: offline_requested.emit())
+	tab_mume.set_pressed_no_signal(true)
+	tab_offline.tooltip_text = "Characters of your own, played offline: MUME is not asked"
+	tab_row.add_child(tab_mume)
+	tab_row.add_child(tab_offline)
+	var gap := Control.new()
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	gap.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tab_row.add_child(gap)
+	offline_button.name = "PlayOffline"
+	log_out_button.name = "LogOut"
+	settings_button.name = "Settings"
+	HudStyle.window_button(offline_button, "Play Offline", &"", func() -> void: offline_requested.emit())
+	HudStyle.window_button(log_out_button, "Log out", &"", func() -> void: log_out_requested.emit())
+	HudStyle.window_button(settings_button, "Settings", &"", func() -> void: settings_requested.emit())
+	offline_button.tooltip_text = "Leave MUME and play a sandbox character offline"
+	log_out_button.tooltip_text = "Close the link to MMapper and MUME"
+	for button: Button in [offline_button, log_out_button, settings_button]:
+		tab_row.add_child(button)
+
+func build_filters() -> void:
+	filter_row.name = "Filters"
+	filter_row.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	chip_row.name = "Chips"
+	chip_row.add_theme_constant_override("separation", HudStyle.GAP)
+	search.name = "Search"
+	search.placeholder_text = "Search name, race, place"
+	search.clear_button_enabled = true
+	search.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	search.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	search.text_changed.connect(func(text: String) -> void:
+		roster.query = text
+		build_rows())
+	filter_row.add_child(search)
+	filter_row.add_child(chip_row)
+	var group := ButtonGroup.new()
+	for chip: Array in SIDE_CHIPS:
+		var button := Button.new()
+		button.toggle_mode = true
+		button.button_group = group
+		button.name = "Side_" + str(chip[1])
+		var side_id: StringName = chip[1]
+		HudStyle.window_button(button, str(chip[0]), &"", func() -> void:
+			roster.side = side_id
+			build_rows(), HudStyle.TINY_SIZE)
+		button.set_pressed_no_signal(side_id == &"")
+		side_chips[side_id] = button
+		chip_row.add_child(button)
+	for pair: Array in [[race_filter, "RaceFilter", "Race"], [class_filter, "ClassFilter", "Class or role"], [sort_filter, "SortFilter", "Sort"]]:
+		var dropdown: OptionButton = pair[0]
+		dropdown.name = pair[1]
+		dropdown.tooltip_text = pair[2]
+		dropdown.clip_text = true
+		dropdown.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+		HudStyle.keep_keys_away(dropdown)
+		dropdown.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		chip_row.add_child(dropdown)
+	for sort_id: StringName in RosterView.SORTS:
+		sort_filter.add_item(RosterView.SORT_NAMES[sort_id])
+	race_filter.item_selected.connect(func(index: int) -> void:
+		roster.race = _race_ids[clampi(index, 0, _race_ids.size() - 1)]
+		build_rows())
+	class_filter.item_selected.connect(func(index: int) -> void:
+		roster.klass = _class_ids[clampi(index, 0, _class_ids.size() - 1)]
+		build_rows())
+	sort_filter.item_selected.connect(func(index: int) -> void:
+		roster.sort = RosterView.SORTS[clampi(index, 0, RosterView.SORTS.size() - 1)]
+		build_rows())
+	fill_filter_choices()
+
+func fill_filter_choices() -> void:
+	var every: Array[Dictionary] = all_entries()
+	_race_ids = [RosterView.ALL]
+	race_filter.clear()
+	race_filter.add_item(ALL_RACES)
+	for code: String in RosterView.races_in(every):
+		race_filter.add_item(str(RACES.get(code, code.capitalize())))
+		_race_ids.append(code)
+	_class_ids = [RosterView.ALL]
+	class_filter.clear()
+	class_filter.add_item(ALL_CLASSES)
+	for letter: String in RosterView.classes_in(every):
+		class_filter.add_item(str(CLASSES.get(letter, letter)))
+		_class_ids.append(letter)
+	if not _race_ids.has(roster.race):
+		roster.race = RosterView.ALL
+	if not _class_ids.has(roster.klass):
+		roster.klass = RosterView.ALL
+	race_filter.select(_race_ids.find(roster.race))
+	class_filter.select(_class_ids.find(roster.klass))
+	sort_filter.select(RosterView.SORTS.find(roster.sort))
+
 func build_pane() -> void:
 	details_pane.name = "Selection"
 	details_pane.custom_minimum_size.x = PANE_WIDTH
@@ -201,6 +340,7 @@ func build_pane() -> void:
 	pane_sub.name = "PaneSub"
 	pane_sub.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	details_pane.add_child(pane_sub)
+	details_pane.add_child(portrait)
 	facts = HudStyle.fact_rows([])
 	details_pane.add_child(facts)
 	restriction_line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -229,17 +369,27 @@ func build_pane() -> void:
 	details_pane.add_child(gap)
 	info_selected.name = "InfoSelected"
 	HudStyle.window_button(info_selected, "More from MUME", &"", info_selection)
-	info_selected.size_flags_horizontal = Control.SIZE_SHRINK_END
-	details_pane.add_child(info_selected)
+	pin_button.name = "Pin"
+	HudStyle.window_button(pin_button, "★ Pin to top", &"", toggle_pin)
+	manage_button.name = "ManageProfile"
+	HudStyle.window_button(manage_button, "Manage Profile", &"", func() -> void:
+		if not selected.is_empty():
+			manage_requested.emit(selected))
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", HudStyle.GAP)
+	actions.add_child(pin_button)
+	actions.add_child(manage_button)
+	actions.add_child(info_selected)
+	details_pane.add_child(actions)
+	create_note.name = "CreateNote"
+	create_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	details_pane.add_child(create_note)
 
 func columns(widths: Array[float] = []) -> Array[Dictionary]:
-	var sorts: Array = menu.get("sorts", []) if menu.get("sorts") is Array else []
 	var made: Array[Dictionary] = []
 	for at: int in COLUMN_TITLES.size():
-		var sort: String = COLUMN_SORTS[at]
 		made.append({"title": COLUMN_TITLES[at], "width": widths[at] if at < widths.size() else (0.0 if at == 0 else 72.0),
-			"align": HORIZONTAL_ALIGNMENT_RIGHT if at == 3 else HORIZONTAL_ALIGNMENT_LEFT,
-			"sort_key": StringName(sort) if not sort.is_empty() and sort in sorts and not viewing else &""})
+			"align": HORIZONTAL_ALIGNMENT_RIGHT if at == 3 else HORIZONTAL_ALIGNMENT_LEFT})
 	return made
 
 func bind(router: PackageRouter, sender: Callable, speaking: Callable = Callable()) -> void:
@@ -359,12 +509,12 @@ func sort_by(word: String) -> void:
 	if word.is_empty() or viewing:
 		return
 	send_line("list " + word)
-	list_head.set_sorted(StringName(word) if word in COLUMN_SORTS else &"")
 
 func update_visible() -> void:
 	var show: bool = (game in MENU_WORDS or viewing) and not dismissed and not held
-	for part: Control in [info_selected, play_selected, create_button]:
+	for part: Control in [info_selected, play_selected, create_button, manage_button, tab_row]:
 		part.visible = not viewing and not creating
+	create_note.visible = not viewing
 	order_menu.visible = not viewing and order_menu.get_popup().item_count > 0
 	list_page.visible = not creating
 	list_foot.visible = not creating and not viewing
@@ -378,6 +528,8 @@ func update_visible() -> void:
 		build_rows()
 	else:
 		create_field.release_focus()
+		search.release_focus()
+		portrait.clear()
 
 func set_held(holding: bool) -> void:
 	held = holding
@@ -407,7 +559,7 @@ func send_account() -> void:
 		say_auto("account")
 
 func typing() -> bool:
-	return visible and create_field.is_editing()
+	return visible and (create_field.is_editing() or search.is_editing())
 
 
 func build_sorts() -> void:
@@ -415,8 +567,6 @@ func build_sorts() -> void:
 	popup.clear()
 	for sort: Variant in menu.get("sorts", []):
 		var word: String = str(sort)
-		if word in COLUMN_SORTS:
-			continue
 		popup.add_item(word.capitalize())
 		popup.set_item_metadata(popup.item_count - 1, word)
 	order_menu.visible = not viewing and popup.item_count > 0
@@ -434,7 +584,9 @@ func build_rows() -> void:
 	viewing_line.text = viewing_words()
 	var account: String = str(chars.get("account", ""))
 	account_label.text = "· %s" % account if not account.is_empty() else ""
-	var listed: Array = shown_entries()
+	fill_filter_choices()
+	var listed: Array[Dictionary] = shown_entries()
+	var every: int = all_entries().size()
 	list_head.columns = columns(column_widths())
 	list_head.build()
 	for entry: Dictionary in listed:
@@ -443,29 +595,36 @@ func build_rows() -> void:
 		selected = preselected() if selected.is_empty() else ""
 	show_selection()
 	empty_label.visible = listed.is_empty()
-	if chars.has("chars") and listed.is_empty():
+	if chars.has("chars") and every == 0:
 		empty_label.text = "No characters on this account yet · Create character…"
+	elif every > 0:
+		empty_label.text = "No character matches the search and filters."
 	else:
 		empty_label.text = "Asking MUME…"
-	count_label.text = "%d character%s" % [listed.size(), "" if listed.size() == 1 else "s"]
-	count_label.visible = not listed.is_empty()
+	count_label.text = "%d character%s" % [every, "" if every == 1 else "s"] if listed.size() == every \
+		else "%d of %d characters" % [listed.size(), every]
+	count_label.visible = every > 0
+	tab_mume.text = "MUME Account (%d)" % every if every > 0 else "MUME Account"
 	more_row.visible = paging()
 	if paging():
 		var percent: Variant = chars.get("percent")
-		more_label.text = "MUME's list goes on: %d characters so far%s. More asks MUME for the rest." % [listed.size(),
+		more_label.text = "MUME's list goes on: %d characters so far%s. More asks MUME for the rest." % [every,
 			" (%d %%)" % int(percent) if percent is float or percent is int else ""]
 		var bar: VScrollBar = rows_scroll.get_v_scroll_bar()
 		bar.changed.connect(func() -> void: rows_scroll.scroll_vertical = int(bar.max_value), CONNECT_ONE_SHOT)
 	else:
 		rows_scroll.scroll_vertical = 0
 
-func shown_entries() -> Array[Dictionary]:
+func all_entries() -> Array[Dictionary]:
 	var listed: Array = chars.get("chars", []) if chars.get("chars") is Array else []
-	var shown: Array[Dictionary] = []
+	var every: Array[Dictionary] = []
 	for entry: Variant in listed:
 		if entry is Dictionary:
-			shown.append(entry)
-	return shown
+			every.append(entry)
+	return every
+
+func shown_entries() -> Array[Dictionary]:
+	return roster.filtered(all_entries())
 
 func cells_of(entry: Dictionary) -> Array[String]:
 	return [str(entry.get("name", "")), class_word(entry), race_word(str(entry.get("race", ""))),
@@ -563,15 +722,24 @@ func show_details() -> void:
 		details_pane.add_child(facts)
 		details_pane.move_child(facts, at)
 		restriction_line.visible = false
+		portrait.clear()
+		portrait.visible = false
+		pin_button.disabled = true
+		manage_button.disabled = true
 		return
+	pin_button.disabled = false
+	manage_button.disabled = false
+	pin_button.text = "★ Unpin" if roster.is_pinned(selected) else "★ Pin to top"
+	show_portrait(entry)
 	pane_name.text = selected
 	pane_name.tooltip_text = selected
 	var kind: String = race_word(str(entry.get("race", "")), str(entry.get("sub", "")))
 	var job: String = str(CLASSES.get(str(entry.get("class", "")), ""))
-	pane_sub.text = " · ".join(PackedStringArray([kind, job].filter(func(word: String) -> bool: return not word.is_empty())))
+	var side_word: String = str(RosterView.SIDE_NAMES.get(RosterView.side_of(entry), ""))
+	var level: String = "Level %s" % level_word(entry) if not level_word(entry).is_empty() else ""
+	pane_sub.text = " · ".join(PackedStringArray([kind, side_word, job, level].filter(func(word: String) -> bool: return not word.is_empty())))
 	var stored: String = str(profile_of.call(selected)) if profile_of.is_valid() else ""
 	var rows: Array = [
-		["Level", known(level_word(entry))],
 		["Where", known(str(entry.get("area", "")))],
 		["Last on", known(str(entry.get("logon", "")))],
 		["Rent", known(str(entry.get("rent", "")))],
@@ -586,6 +754,32 @@ func show_details() -> void:
 	restriction_line.text = ("%s must wait %s more before logging in again (its rent)" % [selected, wait_words(wait_left(selected))]) \
 		if waits.has(selected) else ""
 	restriction_line.visible = not restriction_line.text.is_empty()
+
+func show_portrait(entry: Dictionary) -> void:
+	var look: Dictionary = preview_of.call(selected, entry) if preview_of.is_valid() else {}
+	var model: String = str(look.get("model", ""))
+	portrait.visible = not model.is_empty()
+	if model.is_empty():
+		portrait.clear()
+	elif visible:
+		portrait.show_model(model, float(look.get("height", EntityView.HEIGHT)))
+
+func toggle_pin() -> void:
+	if selected.is_empty():
+		return
+	roster.set_pinned(selected, not roster.is_pinned(selected))
+	build_rows()
+	pins_changed.emit()
+	if row_panels.has(selected):
+		rows_scroll.ensure_control_visible(row_panels[selected])
+
+func pin_settings() -> Dictionary:
+	return {"roster_pins": roster.pinned_names()}
+
+func restore_pins(kept: Dictionary) -> void:
+	roster.restore_pinned(kept.get("roster_pins"))
+	if visible:
+		build_rows()
 
 func details_text() -> String:
 	var lines: PackedStringArray = [pane_name.text, pane_sub.text]
@@ -654,7 +848,7 @@ func build_row(entry: Dictionary, index: int) -> ListRow:
 	var playing: bool = bool(entry.get("playing", false))
 	var words: Array[String] = cells_of(entry)
 	var cells: Array = []
-	var name_cell := HudStyle.text(words[0], HudStyle.SMALL_SIZE, &"title")
+	var name_cell := HudStyle.text(("★ " if roster.is_pinned(character) else "") + words[0], HudStyle.SMALL_SIZE, &"title")
 	name_cell.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	name_cell.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	name_cell.tooltip_text = words[0]
@@ -883,10 +1077,10 @@ func process_frame_work(_delta: float) -> void:
 func paint_play() -> void:
 	var playing: bool = not selected.is_empty() and row_panels.has(selected) and bool(row_panels[selected].get_meta("playing", false))
 	_wait_shown = play_wait_words()
-	play_selected.text = "Play %s" % selected if not selected.is_empty() else "Play"
+	play_selected.text = ENTER_WORDS
 	play_selected.disabled = selected.is_empty() or playing
 	play_selected.tooltip_text = ("Choose a character" if selected.is_empty() else "%s is in the game" % selected) \
-		if play_selected.disabled else ""
+		if play_selected.disabled else "Play %s" % selected
 	if not _wait_shown.is_empty() and not playing:
 		play_selected.text = _wait_shown
 		play_selected.disabled = true

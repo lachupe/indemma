@@ -75,20 +75,47 @@ var discovery := DiscoverySection.new()
 var problem := HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
 var create_button := Button.new()
 var back_button := Button.new()
-const STARTS: PackedStringArray = [ProfileStoreScript.START_TEMPLATES, ProfileStoreScript.START_OTHER]
-const START_NAMES: PackedStringArray = ["Built-in templates", "Another profile"]
+const STARTS: PackedStringArray = [ProfileStoreScript.START_TEMPLATES, ProfileStoreScript.START_OTHER, ProfileStoreScript.START_IMPORT]
+const START_NAMES: PackedStringArray = ["Use Core defaults", "Copy from another character…", "Import config…"]
+const RULES_HEADING: String = "Binds, Rules & Aliases"
+const FIRST_LOGIN_FACTS: String = "From MUME; change them in MUME."
+const OFFLINE_SCOPE: String = "Offline Sandbox character: race, sex, side and subrace are yours to choose; nothing is sent to MUME."
+const SAVE_AND_ENTER: String = "Save & Enter World"
+const CAMERA_VIEWS: Array[StringName] = [CameraController.HIGH_VIEW, CameraController.THIRD_PERSON, CameraController.FIRST_PERSON]
 const OFFLINE_NAME_PROMPT: String = "Optional: an offline character may be nameless."
 const NO_CLASS_FILE: String = "None"
 var offline: bool = false
 var template_class := OptionButton.new()
 var _template_class_ids: Array[String] = []
 var _template_controls: Array[Control] = []
+var _look_controls: Array[Control] = []
+var first_login_open_sex: bool = true
+var first_login_open_class: bool = true
+var _import_controls: Array[Control] = []
+var _take_over_controls: Array[Control] = []
 var start_from := OptionButton.new()
 var other_profile := OptionButton.new()
 var _other_slugs: Array[String] = []
 var copies: Dictionary[String, CheckBox] = {}
 var copy_knowledge := CheckBox.new()
 var start_note := HudStyle.label("", HudStyle.TINY_SIZE, &"text_dim")
+var import_path := LineEdit.new()
+var camera_choice := OptionButton.new()
+var palette_choice := OptionButton.new()
+var default_view: StringName = CameraController.HIGH_VIEW
+var first_login: bool = false
+var scope_note := HudStyle.text(OFFLINE_SCOPE, HudStyle.TINY_SIZE, &"text_dim")
+var facts_box := VBoxContainer.new()
+var facts_grid := GridContainer.new()
+var fact_name := HudStyle.text("", HudStyle.SMALL_SIZE, &"text")
+var fact_race := HudStyle.text("", HudStyle.SMALL_SIZE, &"text")
+var fact_subrace := HudStyle.text("", HudStyle.SMALL_SIZE, &"text")
+var fact_side := HudStyle.text("", HudStyle.SMALL_SIZE, &"text")
+var fact_sex := HudStyle.text("", HudStyle.SMALL_SIZE, &"text")
+var fact_class := HudStyle.text("", HudStyle.SMALL_SIZE, &"text")
+var sex_pick := OptionButton.new()
+var class_pick := OptionButton.new()
+var _palette_ids: Array[StringName] = []
 var rules_root: String = ScriptRun.players(InputProfile.ROOT)
 var for_character: String = ""
 var back_cancels: bool = false
@@ -181,6 +208,10 @@ func build_picker() -> void:
 func build_creation() -> void:
 	creation.add_theme_constant_override("separation", HudStyle.GAP)
 	creation_body.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
+	scope_note.name = "ScopeNote"
+	scope_note.visible = false
+	scope_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	creation.add_child(scope_note)
 	creation.add_child(creation_body)
 	stage.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	stage.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -190,6 +221,8 @@ func build_creation() -> void:
 	details.size_flags_stretch_ratio = 2.0
 	creation_body.add_child(details)
 	build_fields(identity)
+	build_first_login_facts()
+	details.add_child(facts_box)
 	details.add_child(identity)
 	options.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
 	options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -222,7 +255,8 @@ func build_creation() -> void:
 	avatar_picker.selected.connect(func(_id: String) -> void: show_body())
 	stage.add_child(avatar_picker)
 	options.add_child(discovery)
-	var start_heading: Control = HudStyle.text("Aliases and bindings", HudStyle.SMALL_SIZE, &"title")
+	build_look_choices()
+	var start_heading: Control = HudStyle.text(RULES_HEADING, HudStyle.SMALL_SIZE, &"title")
 	options.add_child(start_heading)
 	_start_controls.append(start_heading)
 	var grid := GridContainer.new()
@@ -231,7 +265,7 @@ func build_creation() -> void:
 	for words: String in START_NAMES:
 		start_from.add_item(words)
 	start_from.item_selected.connect(func(_index: int) -> void: update_start(true))
-	add_field(grid, "Import from", start_from)
+	add_field(grid, "Start from", start_from)
 	_start_controls.append_array([grid.get_child(grid.get_child_count() - 2), start_from])
 	other_profile.item_selected.connect(func(_index: int) -> void: update_start(true))
 	add_field(grid, "Profile", other_profile)
@@ -258,8 +292,16 @@ func build_creation() -> void:
 		box.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 		HudStyle.keep_keys_away(box)
 	copies[ProfileStoreScript.GROUP_DISCOVERY].toggled.connect(func(_on: bool) -> void: fill_discovery())
-	add_field(grid, "Import", parts)
+	add_field(grid, "Take over", parts)
 	_start_controls.append_array([grid.get_child(grid.get_child_count() - 2), parts])
+	_take_over_controls.append_array([grid.get_child(grid.get_child_count() - 2), parts])
+	import_path.name = "ImportPath"
+	import_path.placeholder_text = "A file of Client commands (import.txt in the config folder)"
+	import_path.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	import_path.text_changed.connect(func(_text: String) -> void: validate())
+	add_field(grid, "Config file", import_path)
+	_import_controls.append_array([grid.get_child(grid.get_child_count() - 2), import_path])
+	_start_controls.append_array(_import_controls)
 	start_note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	grid.add_child(Control.new())
 	grid.add_child(start_note)
@@ -284,6 +326,77 @@ func build_creation() -> void:
 	if gap != null:
 		gap.size_flags_stretch_ratio = 0.01
 	creation.add_child(foot)
+
+func build_first_login_facts() -> void:
+	facts_box.name = "MumeFacts"
+	facts_box.visible = false
+	facts_box.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	facts_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	facts_box.add_child(HudStyle.text(FIRST_LOGIN_FACTS, HudStyle.TINY_SIZE, &"text_dim"))
+	build_fields(facts_grid)
+	facts_box.add_child(facts_grid)
+	sex_pick.add_item("Male")
+	sex_pick.add_item("Female")
+	sex_pick.item_selected.connect(func(index: int) -> void:
+		sex.select(index)
+		refresh_avatars())
+	for row: Array in [["Name", fact_name], ["Race", fact_race], ["Subrace", fact_subrace], ["Side", fact_side],
+			["Sex", fact_sex], ["Class", fact_class]]:
+		add_field(facts_grid, str(row[0]), row[1] as Control)
+	add_field(facts_grid, "Sex", sex_pick)
+	add_field(facts_grid, "Class", class_pick)
+	class_pick.item_selected.connect(func(index: int) -> void:
+		klass.select(index)
+		refresh_avatars())
+
+func build_look_choices() -> void:
+	var heading: Control = HudStyle.text("Camera & Palette", HudStyle.SMALL_SIZE, &"title")
+	options.add_child(heading)
+	var grid := GridContainer.new()
+	build_fields(grid)
+	options.add_child(grid)
+	camera_choice.name = "CameraChoice"
+	palette_choice.name = "PaletteChoice"
+	for view: StringName in CAMERA_VIEWS:
+		camera_choice.add_item(str(CameraController.NAMES[view]))
+	for mode: StringName in HudPalette.ORNAMENT_MODES:
+		palette_choice.add_item(str(HudPalette.ORNAMENT_LABELS[mode]))
+		_palette_ids.append(mode)
+	add_field(grid, "Camera", camera_choice)
+	add_field(grid, "Window ornaments", palette_choice)
+	_look_controls.append_array([heading, grid])
+
+func fill_look_choices() -> void:
+	camera_choice.select(maxi(CAMERA_VIEWS.find(default_view), 0))
+	palette_choice.select(0)
+
+func fill_first_login_facts() -> void:
+	fact_name.text = name_field.text
+	fact_race.text = race.get_item_text(race.selected) if race.selected >= 0 else "—"
+	fact_subrace.text = subrace.get_item_text(subrace.selected) if not subrace.disabled and subrace.selected >= 0 else "—"
+	fact_side.text = side.get_item_text(side.selected) if side.selected >= 0 else "—"
+	for pair: Array in [[sex_pick, sex, fact_sex], [class_pick, klass, fact_class]]:
+		var mirror: OptionButton = pair[0]
+		var source: OptionButton = pair[1]
+		mirror.clear()
+		for at: int in source.item_count:
+			mirror.add_item(source.get_item_text(at))
+		mirror.select(source.selected)
+	_toggle_fact(fact_sex, sex_pick, first_login_open_sex)
+	_toggle_fact(fact_class, class_pick, first_login_open_class)
+	fact_sex.text = sex.get_item_text(maxi(sex.selected, 0))
+	fact_class.text = klass.get_item_text(maxi(klass.selected, 0)) if klass.selected >= 0 else "—"
+
+func _toggle_fact(label: Control, pick_control: Control, open: bool) -> void:
+	label.visible = not open
+	pick_control.visible = open
+	var cells: Array[Node] = facts_grid.get_children()
+	var at: int = cells.find(label)
+	if at > 0:
+		(cells[at - 1] as Control).visible = not open
+	var pick_at: int = cells.find(pick_control)
+	if pick_at > 0:
+		(cells[pick_at - 1] as Control).visible = open
 
 func build_fields(grid: GridContainer) -> void:
 	grid.columns = 2
@@ -432,10 +545,12 @@ func show_creation() -> void:
 	name_field.tooltip_text = ""
 	name_field.placeholder_text = "Your MUME name"
 	create_button.text = "Create profile"
-	for control: Control in _start_controls + _identity_controls:
+	for control: Control in _start_controls + _identity_controls + _look_controls:
 		control.visible = true
 	for control: Control in _fixed_controls:
 		control.visible = false
+	set_first_login(false)
+	scope_note.visible = false
 	preview_turn = PREVIEW_TURN
 	preview_pose = "Stand"
 	title.text = "New profile"
@@ -451,25 +566,41 @@ func show_creation() -> void:
 			dropdown.select(0)
 	fill_races()
 	fill_starts()
+	fill_look_choices()
 	validate()
 	name_field.grab_focus()
 	name_field.edit()
 
-func show_creation_for(character: String, race_id: String = "", class_id: String = "") -> void:
+func set_first_login(on: bool) -> void:
+	first_login = on
+	facts_box.visible = on
+	identity.visible = not on
+
+func show_creation_for(character: String, race_id: String = "", class_id: String = "", subrace_id: String = "", sex_id: String = "") -> void:
 	visible = true
 	show_creation()
 	for_character = character
-	title.text = "New profile for %s" % character
+	title.text = "%s: set up for Indemma" % character
 	back_button.visible = true
 	back_button.text = "Cancel"
+	create_button.text = SAVE_AND_ENTER
 	name_field.text = character
 	if not race_id.is_empty():
 		var race_side: String = str(races.race(race_id).get("side", ""))
 		if not race_side.is_empty():
 			pick("side", race_side)
 		pick("race", race_id)
+		if not subrace_id.is_empty():
+			pick("subrace", subrace_id)
 	if not class_id.is_empty():
 		pick("class", class_id)
+	if not sex_id.is_empty():
+		pick("sex", sex_id)
+	first_login_open_sex = sex_id.is_empty()
+	first_login_open_class = class_id.is_empty()
+	set_first_login(true)
+	fill_first_login_facts()
+	name_field.release_focus()
 	validate()
 
 func back() -> void:
@@ -502,7 +633,8 @@ func show_creation_returning() -> void:
 func show_offline_creation() -> void:
 	show_creation_returning()
 	offline = true
-	title.text = "New offline character"
+	title.text = "New Offline Sandbox character"
+	scope_note.visible = true
 	name_field.placeholder_text = "Optional"
 	create_button.text = "Create and play"
 	fill_starts()
@@ -549,8 +681,13 @@ func update_start(refill: bool = false) -> void:
 		control.visible = start == ProfileStoreScript.START_OTHER and _start_controls[0].visible
 	for control: Control in _template_controls:
 		control.visible = start == ProfileStoreScript.START_TEMPLATES and _start_controls[0].visible
+	for control: Control in _import_controls:
+		control.visible = start == ProfileStoreScript.START_IMPORT and _start_controls[0].visible
 	copy_knowledge.visible = start == ProfileStoreScript.START_OTHER
-	start_note.text = "The ticked parts of the class template, with the shipped keys." if start == ProfileStoreScript.START_TEMPLATES else ""
+	for control: Control in _take_over_controls:
+		control.visible = start != ProfileStoreScript.START_IMPORT and _start_controls[0].visible
+	start_note.text = {ProfileStoreScript.START_TEMPLATES: "The ticked parts of the class template, with the shipped keys.",
+		ProfileStoreScript.START_IMPORT: "The Core defaults first, then the lines of the file."}.get(start, "")
 	start_note.visible = not start_note.text.is_empty() and _start_controls[0].visible
 	if refill:
 		fill_discovery()
@@ -618,7 +755,7 @@ func edit_selected() -> void:
 	pick("subrace", str(profile.get("subrace", "")))
 	pick("class", str(profile.get("class", "")))
 	discovery.show_profile(profile)
-	for control: Control in _start_controls + _other_controls + _identity_controls:
+	for control: Control in _start_controls + _other_controls + _identity_controls + _look_controls:
 		control.visible = false
 	for control: Control in _fixed_controls:
 		control.visible = true
@@ -635,6 +772,8 @@ func identity_words() -> String:
 
 func refresh_avatars() -> void:
 	avatar_picker.configure(values(), avatar_picker.selected_id)
+	if first_login:
+		fill_first_login_facts()
 	show_body()
 
 func ask_delete() -> void:
@@ -739,6 +878,8 @@ func values() -> Dictionary:
 		"model": chosen_body(),
 		"avatar_id": avatar_picker.selected_id,
 		"mode": "explorer" if discovery.enabled() else "cartographer",
+		"view_mode": String(CAMERA_VIEWS[clampi(camera_choice.selected, 0, CAMERA_VIEWS.size() - 1)]),
+		"ornament": String(_palette_ids[clampi(palette_choice.selected, 0, _palette_ids.size() - 1)]) if not _palette_ids.is_empty() else "auto",
 		"discovery": discovery.values(),
 	}
 
@@ -752,6 +893,8 @@ func validate() -> bool:
 		reason = NAME_PROMPT
 	elif reason.is_empty() and chosen_body().is_empty():
 		reason = "This race has no body installed."
+	elif reason.is_empty() and import_problem() != "":
+		reason = import_problem()
 	problem.text = reason
 	problem.add_theme_color_override("font_color", HudStyle.ink(null, &"text_dim") if reason == NAME_PROMPT else HudStyle.ink(null, &"warning"))
 	var fine: bool = reason.is_empty()
@@ -763,6 +906,19 @@ func validate() -> bool:
 			problem.text = OFFLINE_NAME_PROMPT
 		problem.add_theme_color_override("font_color", HudStyle.ink(null, &"text_dim"))
 	return fine
+
+func import_file() -> String:
+	var typed: String = import_path.text.strip_edges()
+	if typed.is_empty():
+		return ""
+	return typed if typed.is_absolute_path() or typed.begins_with("user://") else ConfigTree.folder(rules_root).path_join(typed)
+
+func import_problem() -> String:
+	if start_choice() != ProfileStoreScript.START_IMPORT or not _start_controls[0].visible:
+		return ""
+	if import_path.text.strip_edges().is_empty():
+		return "Name the file to import, or choose Use Core defaults."
+	return "" if FileAccess.file_exists(import_file()) else "No file %s." % import_file().get_file()
 
 func create_profile() -> void:
 	if not visible or not creation.visible or not validate():
@@ -782,6 +938,8 @@ func create_profile() -> void:
 		return
 	var groups: PackedStringArray = groups_ticked()
 	var source: String = record_source()
+	if editing_slug.is_empty() and creation_look_visible():
+		keep_look_choices(profile)
 	if store.persist:
 		start_config(profile, groups, source)
 	if not source.is_empty() and (not groups.is_empty() or copy_knowledge.button_pressed):
@@ -792,6 +950,20 @@ func create_profile() -> void:
 	close()
 	chosen.emit(profile)
 
+func creation_look_visible() -> bool:
+	return not _look_controls.is_empty() and _look_controls[0].visible
+
+func keep_look_choices(profile: Dictionary) -> void:
+	var chosen_values: Dictionary = values()
+	var prefs: Dictionary = TypedRead.dict_of(profile.get("prefs", {})).duplicate(true)
+	if StringName(chosen_values["view_mode"]) != default_view:
+		prefs["view_mode"] = chosen_values["view_mode"]
+	if chosen_values["ornament"] != "auto":
+		prefs["ornament"] = chosen_values["ornament"]
+	if prefs != TypedRead.dict_of(profile.get("prefs", {})):
+		profile["prefs"] = prefs
+		store.save_profile(profile)
+
 func start_config(profile: Dictionary, groups: PackedStringArray, source: String) -> PackedStringArray:
 	var kinds: Array[String] = []
 	var by_group: Dictionary[String, String] = {ProfileStoreScript.GROUP_ALIASES: "aliases", ProfileStoreScript.GROUP_BINDINGS: "bindings",
@@ -799,6 +971,8 @@ func start_config(profile: Dictionary, groups: PackedStringArray, source: String
 	for group: String in by_group:
 		if group in groups:
 			kinds.append(by_group[group])
+	if start_choice() == ProfileStoreScript.START_IMPORT:
+		return ConfigTree.start_character_text(rules_root, ProfileStoreScript.plays_of(profile), FileAccess.get_file_as_string(import_file()))
 	if start_choice() == ProfileStoreScript.START_TEMPLATES:
 		return ConfigTree.start_character(rules_root, ProfileStoreScript.plays_of(profile), current(template_class, _template_class_ids), kinds)
 	var from: String = ProfileStoreScript.plays_of(store.load_profile(source)) if start_choice() == ProfileStoreScript.START_OTHER and not source.is_empty() else ""

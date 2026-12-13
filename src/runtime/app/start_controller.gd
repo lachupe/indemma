@@ -87,6 +87,10 @@ func setup() -> void:
 	offline_screen.back_pressed.connect(back_from_offline)
 	offline_screen.visibility_changed.connect(session_controller.update_account_hold)
 	offline_screen.visibility_changed.connect(hide_link_line)
+	var account: Contexts.AccountScreenScript = ports.ui.account_screen()
+	if account != null:
+		account.offline_requested.connect(offline_from_account)
+		account.log_out_requested.connect(log_out)
 	probe = MmapperProbe.new()
 	# A test run never knocks at the port of an MMapper that may be the player's own.
 	probe.enabled = ports.persist()
@@ -253,6 +257,16 @@ func play_offline() -> void:
 		open_offline_wizard()
 		return
 	offline_screen.open()
+
+## Log out from the character select: the link closes and the start window stands again.
+func log_out() -> void:
+	back_to_start("You logged out.")
+
+## Play Offline from the character select: the same, then the offline list at once where the link is already down.
+func offline_from_account() -> void:
+	back_to_start("You left MUME.")
+	if phase == "choose":
+		play_offline()
 
 ## A stored profile chosen offline: played, in free travel (no link is opened).
 func play_profile_offline(slug: String) -> void:

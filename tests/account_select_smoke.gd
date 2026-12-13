@@ -50,14 +50,14 @@ func run() -> void:
 	await settle()
 	check(screen.visible, "the character select shows at the menu")
 	var play: Button = screen.get("play_selected")
-	check(play.disabled and play.text == "Play", "with nothing selected the Play under the rows is off: '%s'" % play.text)
+	check(play.disabled and play.text == "Enter Middle-earth", "with nothing selected the Play under the rows is off: '%s'" % play.text)
 
 	# -- A click selects --
 	var before: int = link.sent.size()
 	await click_row("Idwar")
 	check(str(screen.get("selected")) == "Idwar", "a click on Idwar's row selects it: '%s'" % screen.get("selected"))
 	check(link.sent.size() == before, "and sends nothing: %s" % [link.sent.slice(before)])
-	check(not play.disabled and play.text == "Play Idwar", "Play under the rows names it: '%s'" % play.text)
+	check(not play.disabled and play.text == "Enter Middle-earth" and play.tooltip_text == "Play Idwar", "Play under the rows names it: '%s'" % play.text)
 	var lit: StyleBoxFlat = ((screen.get("row_panels") as Dictionary)["Idwar"] as Control).get_theme_stylebox("panel") as StyleBoxFlat
 	var plain: StyleBoxFlat = ((screen.get("row_panels") as Dictionary)["Porien"] as Control).get_theme_stylebox("panel") as StyleBoxFlat
 	check(lit != null and plain != null and lit.bg_color != plain.bg_color and lit.border_width_left > 0 and plain.border_width_left == 0,
@@ -82,7 +82,7 @@ func run() -> void:
 	# -- A new list keeps the selection --
 	link.feed([["MMapper.Account.Chars", CHARS]])
 	await settle()
-	check(str(screen.get("selected")) == "Porien" and (screen.get("play_selected") as Button).text == "Play Porien",
+	check(str(screen.get("selected")) == "Porien" and (screen.get("play_selected") as Button).tooltip_text == "Play Porien",
 		"a new list keeps the selection while its character is listed")
 	var shorter: Dictionary = CHARS.duplicate(true)
 	(shorter["chars"] as Array).remove_at(0)

@@ -133,6 +133,7 @@ func open_profiles() -> void:
 	navigator.end_peek()
 	ports.ui.viewport().gui_release_focus()
 	ports.ui.profile_screen().active_slug = str(ports.session.profile().get("slug", ""))
+	ports.ui.profile_screen().default_view = new_character_view
 	ports.ui.profile_screen().open()
 
 const ROW_RACES: Dictionary = {"man": "Man", "elf": "Elf", "dwa": "Dwarf", "hob": "Hobbit", "h-e": "Half-elf",
@@ -215,6 +216,38 @@ func profile_name_for(character: String) -> String:
 	if ports.session.profiles() == null:
 		return ""
 	return str(ports.session.profiles().find_character(character).get("name", ""))
+
+func preview_for(character: String, row: Dictionary) -> Dictionary:
+	var table: ProfileRacesScript = ports.session.race_table()
+	var store: ProfileStore = ports.session.profiles()
+	if table == null or store == null or table.races.is_empty():
+		return {}
+	var profile: Dictionary = store.find_character(character)
+	if profile.is_empty():
+		var race_word: String = str(ROW_RACES.get(str(row.get("race", "")), ""))
+		var subrace_word: String = str(Contexts.AccountScreenScript.SUBRACES.get(str(row.get("sub", "")), ""))
+		profile = mume_facts(race_word, subrace_word, str(ROW_CLASSES.get(str(row.get("class", "")), "")))
+		if not profile.has("race"):
+			return {}
+		profile["sex"] = NEW_SEX
+	return {"model": avatars.body_for(profile), "height": table.height(str(profile.get("race", "")))}
+
+func manage_character(character: String) -> void:
+	var store: ProfileStore = ports.session.profiles()
+	if store == null:
+		return
+	var found: Dictionary = store.find_character(character)
+	if found.is_empty():
+		before_account_play(character, ports.ui.account_screen().row_entry(character))
+		return
+	open_profiles()
+	var screen: ProfileScreenScript = ports.ui.profile_screen()
+	screen.show_picker()
+	var at: int = screen._slugs.find(str(found.get("slug", "")))
+	if at >= 0:
+		screen.list.select(at)
+		screen.update_picker_buttons()
+		screen.edit_selected()
 
 func before_account_play(character: String, row: Dictionary) -> bool:
 	if ports.session.profiles() == null or ports.session.race_table() == null or ports.session.race_table().races.is_empty():
@@ -316,10 +349,12 @@ func apply_appearance(rebody: bool = true) -> void:
 		ports.body.ghost.rebody({"model": model, "height": height, "tint": GHOST_RING}, "")
 
 func view_prefs() -> Dictionary:
-	return {"view_mode": String(ports.body.view_mode()), "camera": camera_controller.saved_view()}
+	return {"view_mode": String(ports.body.view_mode()), "camera": camera_controller.saved_view(),
+		"ornament": String(ports.ui.hud.palette.ornament_mode)}
 
 func restore_view_prefs(prefs: Dictionary) -> void:
 	camera_controller.restore_view(prefs.get("camera"))
+	ports.ui.hud.palette.set_ornament_mode(StringName(TypedRead.text(prefs, "ornament", String(ports.ui.hud.palette.ornament_mode))))
 	var wants: StringName = CameraController.mode_in(prefs, new_character_view)
 	loader_view_mode = null
 	if ports.map.catalogue() != null and not ports.map.loading() and not ports.body_view.current.is_empty():

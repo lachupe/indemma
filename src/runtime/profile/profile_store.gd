@@ -279,6 +279,7 @@ func create_offline(fields: Dictionary) -> Dictionary:
 
 const START_OTHER: String = "other"
 const START_TEMPLATES: String = "templates"
+const START_IMPORT: String = "import"
 ## What is copied, in groups the dialog shows ticked, each uncheckable. The rules' groups are the kinds of line of the
 ## new character's config file (ConfigTree.start_character()); the rest are the profile's own, copied by copy_groups().
 ## Discovery options travel in the dialog's Discovery section, which the group fills from the source. Never copied,
