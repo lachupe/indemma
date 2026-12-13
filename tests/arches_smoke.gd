@@ -47,8 +47,8 @@ func arches_in(view: MapRoomView) -> int:
 func with_prop(overlay: MapOverlay, id: String, prop: String) -> void:
 	overlay.set_room_entry(id, {"props": [{"prop": prop, "origin": "words", "evidence": "test"}]})
 
-func kind(map: MapCatalogue, overlay: MapOverlay, id: String) -> String:
-	return EdgeWays.owner_for(map, BakedFixture.baking(overlay)).record(id, "east").way_kind
+func kind(map: MapCatalogue, id: String) -> String:
+	return BakedEdges.of(map).record(id, "east").way_kind
 
 func run() -> void:
 	var map := MapCatalogue.new()
@@ -80,11 +80,11 @@ func run() -> void:
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges are baked")
 
-	check(kind(map, overlay, plain) == "arch", "an open way whose own side words say an archway is an arch, got '%s'" % kind(map, overlay, plain))
-	check(kind(map, overlay, gateway) == "gateway", "a gateway is a gateway, got '%s'" % kind(map, overlay, gateway))
-	check(kind(map, overlay, away) == "open", "an arch named on another side is no arch, got '%s'" % kind(map, overlay, away))
-	check(kind(map, overlay, door) == "door", "a door called door with arch words is still a door, got '%s'" % kind(map, overlay, door))
-	check(kind(map, overlay, none) == "open", "no words, an open way")
+	check(kind(map, plain) == "arch", "an open way whose own side words say an archway is an arch, got '%s'" % kind(map, plain))
+	check(kind(map, gateway) == "gateway", "a gateway is a gateway, got '%s'" % kind(map, gateway))
+	check(kind(map, away) == "open", "an arch named on another side is no arch, got '%s'" % kind(map, away))
+	check(kind(map, door) == "door", "a door called door with arch words is still a door, got '%s'" % kind(map, door))
+	check(kind(map, none) == "open", "no words, an open way")
 
 	var stone: MapRoomView = built(map, overlay, plain)
 	check(arch_of(stone) != null, "an arch piece stands on a named archway")
@@ -109,7 +109,8 @@ func run() -> void:
 	if WayLid.bars_leaf() != null:
 		check(not bar_view.find_children("Bars*", "MeshInstance3D", true, false).is_empty(), "and the bars are the barred leaf")
 	var door_view: MapRoomView = built(map, overlay, bars_door)
-	check(EdgeWays.look_on(map, BakedFixture.baking(overlay), bars_door, EAST) == "barred", "a portcullis on a way with a door: the barred leaf, got '%s'" % EdgeWays.look_on(map, BakedFixture.baking(overlay), bars_door, EAST))
+	var bars_look: String = str(BakedEdges.door_on(map, bars_door, EAST).get("look", ""))
+	check(bars_look == "barred", "a portcullis on a way with a door: the barred leaf, got '%s'" % bars_look)
 	check(arches_in(door_view) == 0 and loose_ways(door_view) == 0, "and no second prop or arch beside the door")
 	var both: MapRoomView = built(map, overlay, door_words)
 	check(arches_in(both) == 0 and loose_ways(both) == 0, "a door with arch words and an archway prop: the door's doorway, no extra arch")

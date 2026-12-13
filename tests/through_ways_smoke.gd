@@ -55,13 +55,18 @@ func run() -> void:
 	var closed: Dictionary = side(map, overlay, "5", "west")
 	check(not bool(closed["opening"]) and str(closed["kind"]) != "none", "a side with no way out stays closed: %s" % closed)
 
-	var owner: EdgeWays = EdgeWays.owner_for(map, overlay)
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges are baked")
+	var owner: BakedEdges = BakedEdges.of(map)
 	var edge: EdgeWay = owner.record("2", "east")
 	check(edge != null and not EdgeWay.closed(edge.closure_of("2")), "EdgeWay: the instance's field face of 2 east is not closed: %s" %
 		(edge.to_dict() if edge != null else {}))
 
 	var natural_edges: int = 0
-	for each: EdgeWay in owner.all():
+	var seen: Dictionary = {}
+	for id: String in map.rooms:
+		for each: EdgeWay in owner.of_room(id).values():
+			seen[each.key] = each
+	for each: EdgeWay in seen.values():
 		if each.passage == "vertical" or each.b.is_empty() or not each.door.is_empty():
 			continue
 		if not map.field(each.a, "terrain", "") in NATURAL or not map.field(each.b, "terrain", "") in NATURAL:

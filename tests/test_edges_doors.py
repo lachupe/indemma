@@ -125,6 +125,9 @@ class TheNameTheLookIsReadFrom(unittest.TestCase):
 
 class Covers(unittest.TestCase):
     def test_hidden_rock_is_covered_by_rocks_and_a_hanging_by_a_curtain(self):
+        for look, name, cover in (("rock", "looserocks", "rocks"), ("rock", "rubble", "rocks"), ("growth", "lichen", "curtain"),
+                                  ("rock", "crevice", "rocks"), ("growth", "branches", ""), ("ground", "burrow", "")):
+            self.assertEqual(doors.cover_of(look, name), cover, name)
         self.assertEqual(doors.cover_of("rock", "boulder"), "rocks")
         self.assertEqual(doors.cover_of("growth", "ivy"), "curtain")
         self.assertEqual(doors.cover_of("rock", "moss"), "curtain")
