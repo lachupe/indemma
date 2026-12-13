@@ -9,7 +9,7 @@ HEADER = struct.Struct("<4sII")
 CHUNK = struct.Struct("<II")
 
 
-def read_json(handle, size):
+def container_json(handle, size):
     head = handle.read(HEADER.size)
     if len(head) != HEADER.size:
         raise ValueError("file shorter than a GLB header")
@@ -50,7 +50,7 @@ def measure(path, key, cache, bounds):
     with open(path, "rb") as handle:
         if key not in cache:
             try:
-                cache[key] = bounds(read_json(handle, os.fstat(handle.fileno()).st_size))
+                cache[key] = bounds(container_json(handle, os.fstat(handle.fileno()).st_size))
             except (struct.error, ValueError, KeyError, IndexError, TypeError, StopIteration) as error:
                 raise ValueError(f"Cannot measure model {path}: {error}") from error
     return cache[key]
