@@ -10,7 +10,7 @@ import unittest
 
 TESTS = os.path.dirname(os.path.abspath(__file__))
 sys.path[:0] = [os.path.dirname(TESTS), TESTS]
-from bake.layout_py import land_read, map_elevation, terrain_facts  # noqa: E402
+from bake.layout_py import terrain_facts, land_read, map_elevation  # noqa: E402
 from bake.layout_py import world_surface as ws  # noqa: E402
 from bake.layout_py.godot_values import GodotObject, Opaque, Vector3i  # noqa: E402
 from bake.tiles import pack  # noqa: E402
