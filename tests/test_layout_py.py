@@ -143,7 +143,8 @@ class Float32(unittest.TestCase):
             other = vec32.transform(turn, vec32.sub(vec32.mul(point, 0.37), (0.5, 0.0, 0.25)))
             inverse = vec32.transform_affine_inverse(placed)
             rect = vec32.rect((point[0], point[2], 2.5, 1.0 / 3.0))
-            made = {"turn": turn, "scaled": scaled, "turn_inverse": vec32.basis_inverse(turn), "scaled_inverse": vec32.basis_inverse(scaled),
+            tilted = vec32.basis_axis_angle(vec32.div((1.0, 2.0, 2.0), 3.0), radians)
+            made = {"tilted": tilted, "tilted_inverse": vec32.basis_inverse(tilted), "turn": turn, "scaled": scaled, "turn_inverse": vec32.basis_inverse(turn), "scaled_inverse": vec32.basis_inverse(scaled),
                     "xform": vec32.basis_xform(scaled, point), "compose": vec32.transform_mul(placed, other), "affine_inverse": inverse,
                     "inverse_xform": vec32.transform_xform(inverse, point), "normalized": vec32.normalized(point), "length": vec32.length(point),
                     "rect_grow": vec32.grow(rect, 0.37), "rect_center": vec32.center(rect), "rect_end": vec32.end(rect)}

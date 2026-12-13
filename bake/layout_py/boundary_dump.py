@@ -32,7 +32,8 @@ class Boundary:
 
 
 def path_of(folder, name):
-    return os.path.join(folder, name + ".json.gz")
+    packed = os.path.join(folder, name + ".json.gz")
+    return packed if os.path.exists(packed) or not os.path.exists(packed[:-3]) else packed[:-3]
 
 
 def _open(path, mode):

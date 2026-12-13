@@ -5,7 +5,7 @@ import sys
 from collections import Counter
 
 from bake.layout_py import boundary_dump
-from bake.layout_py.godot_values import GodotObject
+from bake.layout_py.godot_values import GodotObject, Opaque
 
 MISSING = object()
 NAMED_UP_TO = 64
@@ -110,13 +110,17 @@ class Walk:
             self.object(mine, theirs, field, path)
         elif isinstance(theirs, dict):
             self.dictionary(mine, theirs, field, path)
+        elif isinstance(theirs, Opaque):
+            if mine != theirs or not isinstance(mine, Opaque):
+                self.report.add(field, path, "missing" if mine is MISSING else "value", mine, theirs)
         elif isinstance(theirs, tuple):
             self.vector(mine, theirs, field, path)
         elif isinstance(theirs, list):
             self.sequence(mine, theirs, field, path)
         elif isinstance(theirs, bool) or isinstance(mine, bool):
             if mine is not theirs:
-                self.report.add(field, path, "value" if isinstance(mine, bool) else "type", mine, theirs)
+                both = isinstance(mine, bool) and isinstance(theirs, bool)
+                self.report.add(field, path, "value" if both else "missing" if mine is MISSING else "type", mine, theirs)
         elif _is_number(theirs):
             self.number(mine, theirs, field, path)
         elif mine != theirs or type(mine) is not type(theirs):
@@ -154,6 +158,9 @@ class Walk:
         if mine is MISSING or mine is None:
             self.report.add(field, path, "missing", mine, theirs)
             return
+        if isinstance(mine, (bool, int, float, str, bytes, list, tuple)):
+            self.report.add(field, path, "type", mine, theirs)
+            return
         if not self._once(mine, theirs, field, path):
             return
         if isinstance(mine, GodotObject) and mine.cls != theirs.cls:
@@ -162,7 +169,7 @@ class Walk:
             self.walk(_get(mine, name), value, field + "." + name, (path, "." + name))
         if isinstance(mine, GodotObject):
             for name in mine.props:
-                if name not in theirs.props:
+                if name not in theirs.props and field + "." + name not in self.ignore:
                     self.report.add(field + "." + name, (path, "." + name), "extra", mine.props[name], MISSING)
         meta = _get(mine, "meta")
         meta = {} if meta is MISSING or meta is None else meta
@@ -193,6 +200,9 @@ class Walk:
             self.report.add(field, path, "order", "#%d %r" % (at, list(mine)[at]), "#%d %r" % (at, list(theirs)[at]))
 
     def vector(self, mine, theirs, field, path):
+        if mine is MISSING:
+            self.report.add(field, path, "missing", mine, theirs)
+            return
         if not isinstance(mine, (tuple, list)) or len(mine) != len(theirs):
             self.report.add(field, path, "type", mine, theirs)
             return

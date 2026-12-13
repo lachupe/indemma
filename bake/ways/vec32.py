@@ -117,25 +117,27 @@ def intersects(a, b):
     return not (a[0] >= bx or ax <= b[0] or a[1] >= by or ay <= b[1])
 
 
+_LIBM = []
+
+
 def _libm():
-    import ctypes
-    import ctypes.util
-    lib = ctypes.CDLL(ctypes.util.find_library("m"))
-    for name in ("cosf", "sinf"):
-        getattr(lib, name).restype = ctypes.c_float
-        getattr(lib, name).argtypes = (ctypes.c_float,)
-    return lib
-
-
-_LIBM = _libm()
+    if not _LIBM:
+        import ctypes
+        import ctypes.util
+        lib = ctypes.CDLL(ctypes.util.find_library("m") or "libm.so.6")
+        for name in ("cosf", "sinf"):
+            getattr(lib, name).restype = ctypes.c_float
+            getattr(lib, name).argtypes = (ctypes.c_float,)
+        _LIBM.append(lib)
+    return _LIBM[0]
 
 
 def cosf(value):
-    return float(_LIBM.cosf(r(value)))
+    return float(_libm().cosf(r(value)))
 
 
 def sinf(value):
-    return float(_LIBM.sinf(r(value)))
+    return float(_libm().sinf(r(value)))
 
 
 def deg_to_rad(degrees):
