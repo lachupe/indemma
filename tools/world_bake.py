@@ -233,6 +233,7 @@ def argument_parser():
     parser.add_argument("--no-census", action="store_true", help="skip the rect parity check against step 4's census_storyoff pieces")
     parser.add_argument("--edges", default=None, metavar="FILE", help="what the edges step (`python3 -m bake.edges.transform_edges`) wrote: the edge table the coarse bodies read (bake/coarse_plan/coarse_bodies.py); omitted reads the store")
     parser.add_argument("--edge-land", default=None, metavar="FILE", help="stage 2: the edge table answered by stage 1's land (bake/edge_land/transform_edge_land.py), read from fine_field on and shipped in place of --edges")
+    parser.add_argument("--edge-land-pieces", action="store_true", help="stage 2: read the answered edge table from step 3 and step 6e store pieces instead of --edge-land")
     parser.add_argument("--people", required=True, metavar="FILE", help="what the release's people step "
                         "(`python3 -m bake.people.transform_people`, O1, ADR 0256) wrote: who built each room; the land's fronts read it")
     parser.add_argument("--front-stairs", required=True, metavar="FILE", help="what the layout step wrote with no land: the placed ways of every space's "
@@ -382,6 +383,9 @@ def load_edges_table(args):
             return None
         with gzip.open(path, "rt", encoding="utf-8") as handle:
             return json.load(handle)
+    if getattr(args, "edge_land_pieces", False):
+        from bake.edge_land import transform_edge_land
+        return transform_edge_land.load_answered(args.map)
     from bake.edges import edge_pieces
     return edge_pieces.load_table(args.map)
 
@@ -489,8 +493,14 @@ def fine_field_stage(ctx):
     else:
         from bake.edges import edge_pieces
         from bake.shared import step_pieces
-        edges_digest = step_pieces.kinds_digest(edge_pieces.KINDS)
-        coarse_ridges, _ = coarse_bodies.coarse_plan(args.map, lambda: edge_pieces.load_table(args.map), {str(i): v for i, v in height.items() if isinstance(v, (int, float))}, hand_layer_files.OVERLAYS, args.out, edges_digest=edges_digest)
+        if getattr(args, "edge_land_pieces", False):
+            from bake.edge_land import transform_edge_land
+            edges_digest = step_pieces.kinds_digest(edge_pieces.KINDS + (transform_edge_land.ANSWER, transform_edge_land.ASKED))
+            edges_loader = lambda: transform_edge_land.load_answered(args.map)
+        else:
+            edges_digest = step_pieces.kinds_digest(edge_pieces.KINDS)
+            edges_loader = lambda: edge_pieces.load_table(args.map)
+        coarse_ridges, _ = coarse_bodies.coarse_plan(args.map, edges_loader, {str(i): v for i, v in height.items() if isinstance(v, (int, float))}, hand_layer_files.OVERLAYS, args.out, edges_digest=edges_digest)
         land_extras["ridges"] = list(land_extras["ridges"]) + coarse_ridges; log("  coarse bodies: %d land records" % len(coarse_ridges))
     clock.lap("land_extras, coarse_bodies")
     open_sides, sea_rooms = hand_open_sides()

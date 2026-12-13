@@ -108,6 +108,7 @@ AREA_READS = (("store", "area_mask"),)
 SMALL_READS = (("store", "terrain_fact"), ("store", "terrain_fact_area"), ("store", "relief"), ("store", "fact"), ("store", "settle_input"), ("store", "census_storyoff"))
 BAKE_READS = AREA_READS + SMALL_READS + (("2p", "people.json"), ("3l", "front_stairs.json"))
 EDGE_READS = tuple(("store", kind) for kind in edge_pieces.KINDS)
+EDGE_LAND_READS = EDGE_READS + (("store", "land_answer"), ("store", "land_asked"))
 FACTS_HAND = os.path.relpath(hand_layer_files.path_of("facts"), PROJECT)
 LAND_FILES = ("classes.bin", "corridors.bin", "cuts.bin", "edges.json.gz", "edges.var", "faces.bin", "far_rivers.bin", "ground.bin", hand_receipts.FILE,
         "height.bin", "height_fine.bin", "heights.json", "heights.var", "land_cells.bin", "landform_groups.json", "manifest.json", "masses.json",
@@ -210,7 +211,7 @@ RELEASE_STEPS = {
                writes=("edges_land.json.gz",) + tuple(("store", kind) for kind in ("land_answer", "land_asked", "edge_land.code"))),
     "6c": Code(sources=True,
                rows=("cave_shell_members",), entry="bake.cave_shell.shell_members",
-               reads=(("6e", "edges_land.json.gz"),),
+               reads=EDGE_LAND_READS,
                writes=(("store", "shell_room"), ("store", "shell_frame"))),
     "6w": Code(sources=True, rows=("way_land",), godot=WAYS, files=(GODOT_RUN,), data=props_bridge.CODE,
                entry="bake.ways.land_ways",
@@ -220,7 +221,7 @@ RELEASE_STEPS = {
                writes=tuple(("store", baked_layout.kind_of(kind, baked_layout.LAND)) for kind in baked_layout.KINDS)
                + tuple(("store", kind) for kind in way_pieces.KINDS + (way_pieces.READS, code_ran.kind_of(way_pieces.BY)))),
     "7": Code(sources=True, python=("world_bake",), entry="world_bake",
-              reads=BAKE_READS + (("5", "runs"), ("5", "keep"), ("6e", "edges_land.json.gz"), ("store", "shell_room"), ("store", "shell_frame"),
+              reads=BAKE_READS + EDGE_LAND_READS + (("5", "runs"), ("5", "keep"), ("store", "shell_room"), ("store", "shell_frame"),
                                   ("store", way_pieces.LEDGE), ("store", way_pieces.END), ("store", way_pieces.SIDE))
               + tuple(("store", kind) for kind in ("layout_room",) + CONSTRAINT_KINDS + tuple("planes.land." + part for part in PLANES_KINDS)),
               writes=STAGE_TWO_FILES + tuple(("store", kind) for kind in WORLD_KINDS)),
@@ -324,7 +325,7 @@ def command(tier, map, out, *, arda=None, edges=None,
         return argv + ["--keep", keep, "--lean-land", "--snapshots", "--snapshot-label", label or "release-land", "--out", out]
     argv += ["--kept", keep]
     argv += ["--ledges", "--tail-steps"]
-    argv += ["--edge-land", edge_land] if edge_land else []
+    argv += ["--edge-land", edge_land] if edge_land else ["--edge-land-pieces"]
     if out:
         argv += ["--out", out]
     return argv + ["--from-stage", from_stage or "fine_field", "--snapshot-run", snapshot_run]

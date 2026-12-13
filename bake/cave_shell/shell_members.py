@@ -72,14 +72,19 @@ def put_step(store, edges_path, map_path=None):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="The rooms the cave shell draws and the frames it bakes, put as pieces (shell_room, shell_frame).")
-    ap.add_argument("--edges", required=True)
+    ap.add_argument("--edges", default=None)
     ap.add_argument("--map", default=None)
     ap.add_argument("--store", default=None)
     args = ap.parse_args(argv)
     from bake.shared.store import Store, store_path
-    store = Store(args.store or store_path())
+    resolved_store = args.store or store_path()
+    edges_source = args.edges
+    if edges_source is None:
+        from bake.edge_land import transform_edge_land
+        edges_source = transform_edge_land.load_answered(args.map or room_data.default_map(), store_file=resolved_store)
+    store = Store(resolved_store)
     try:
-        rooms, frames, moved = put_step(store, args.edges, args.map)
+        rooms, frames, moved = put_step(store, edges_source, args.map)
     finally:
         store.close()
     print("cave shell: %d shell rooms in %d frames; pieces %d changed, %d the same, %d removed" % (

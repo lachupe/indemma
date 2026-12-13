@@ -68,7 +68,7 @@ class ReleaseDryRun(unittest.TestCase):
         self.assertEqual(after(self.steps[5], "python3"), self.recipe_of("5", "release-land", out_of("5"), keep=out_of("5", "keep")))
         self.assertEqual(self.steps[5][:2], ["env", "MUME_BAKE_RUNS=" + out_of("5", "runs")])
         two = self.recipe_of("7", "release-world", out_of("7"), snapshot_run=into("7", "runs") + "/<stage 1's run>",
-                             edge_land=into("7", "edges_land.json.gz"), keep=into("7", "keep"))
+                             keep=into("7", "keep"))
         self.assertEqual(after(self.steps[7], "python3"), two)
         self.assertEqual(self.steps[7][0], "python3", "stage 2 keeps no snapshot run")
 
