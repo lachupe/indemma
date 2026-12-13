@@ -2,136 +2,152 @@ from __future__ import annotations
 
 import os
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, ROOT)
+sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 
 from bake import recipe  # noqa: E402
 from bake.inputs import bake_facts_step  # noqa: E402
-from bake.layout_py import storey_rule  # noqa: E402
 from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
-from bake.room_rules.room_facts.layout import Layout  # noqa: E402
-from bake.room_rules.room_facts.overlay import Overlay  # noqa: E402
-from bake.room_rules.room_facts.people import People  # noqa: E402
-from bake.room_rules.room_facts.world import World  # noqa: E402
-from bake.shared import manifest, plate_rim  # noqa: E402
-from bake.ways import plate_fit  # noqa: E402
+from bake.shared import manifest, step_pieces  # noqa: E402
+from bake.shared.store import Store  # noqa: E402
 
 
-def _room(rid, name, terrain="FIELD", coord=(0, 0, 0), exits=None, desc="", loadflags=()):
+def _make_room(rid, name, desc, terrain, coord, exits=None, loadflag=()):
     fields = {"terrain": [terrain], "description": [desc]}
-    if loadflags:
-        fields["loadflag"] = list(loadflags)
-    ex = {}
-    for d, to in (exits or {}).items():
-        if isinstance(to, dict):
-            ex[d] = to
-        else:
-            ex[d] = {"outgoing": list(to), "door_name": "", "flags": ["EXIT"], "door_flags": [], "fields": {}, "attributes": {"dir": d}}
-    return {"room_id": rid, "server_id": rid, "name": name, "fields": fields, "exits": ex, "coord": coord, "key": "mume:" + rid}
+    if loadflag:
+        fields["loadflag"] = list(loadflag)
+    return {
+        "room_id": rid,
+        "server_id": rid,
+        "name": name,
+        "fields": fields,
+        "exits": {d: {"outgoing": list(t), "door_name": "", "flags": ["EXIT"], "door_flags": [], "fields": {}, "attributes": {"dir": d}}
+                  for d, t in (exits or {}).items()},
+        "coord": coord,
+        "key": "mume:" + rid,
+    }
 
 
-class Step4NoGodot(unittest.TestCase):
-    def test_step_4_starts_no_godot_and_declares_piece_reads(self):
+def _storey_sections():
+    return {
+        "storeys": {"2": "stacked:1"},
+        "dropped": {"3": "word"},
+        "squeezed": ["4"],
+        "occupied": ["5"],
+    }
+
+
+def _land_sections():
+    return {
+        "bridges": ["2"],
+        "decks": {"3": [["1", "2", 0]]},
+        "under": [["6", "2", "1", "3"]],
+        "afloat": ["2"],
+        "over_by_hand": ["3"],
+        "frames": {"1": "space:inn"},
+        "spaces": {"space:inn": {"floor": "room", "land": 0.0, "cells": [[0, 0, 0]], "front_room": "1", "miniature": False}},
+        "house_floors": ["1"],
+        "land": {"1": 0.0, "2": 0.0},
+        "way_down_reach": 1.75,
+        "way_hole_margin": 0.5,
+    }
+
+
+class StepFourContract(unittest.TestCase):
+    def test_step_4_starts_no_godot_and_reads_3l_and_3r_pieces(self):
         code = recipe.RELEASE_STEPS["4"]
         self.assertEqual(code.godot, ())
         self.assertNotIn(recipe.GODOT_RUN, code.files)
-        self.assertEqual(manifest.step_row("bake_facts").godot, ())
-        for kind in ("people", "layout_room", "layout_space", "room_fact", "props_room"):
-            self.assertIn(("store", kind), code.reads)
+        self.assertEqual(code.reads, (("store", "layout_room"), ("store", "layout_storey"), ("store", "layout_land"), ("store", "room_fact")))
         self.assertEqual(code.writes, (("store", "settle_input"), ("store", "census_storyoff")))
         self.assertNotIn("settle", manifest.GODOT_CODE)
         self.assertNotIn("census", manifest.GODOT_CODE)
-
-    def test_small_plate_reach_exceeds_hole_margin(self):
-        reach = plate_fit.small_plate_reach()
-        self.assertGreater(reach, plate_rim.HOLE_MARGIN)
-        self.assertLess(reach, 5.0)
+        self.assertEqual(manifest.STEP_CODE["bake_facts"].godot, ())
+        for kind in ("layout_storey", "layout_land"):
+            self.assertIn(("store", kind), recipe.RELEASE_STEPS["3l"].writes)
 
 
-class StoreyRuleUnit(unittest.TestCase):
-    def test_unreasoned_storey_drops_and_squeezes_into_occupied_cell(self):
-        rooms = {
-            "1": _room("1", "Trail", coord=(0, 0, 0), exits={"west": ["3"]}),
-            "2": _room("2", "High Trail", coord=(0, 0, 1), exits={"east": ["4"]}),
-            "3": _room("3", "West", coord=(-1, 0, 0), exits={"east": ["1"]}),
-            "4": _room("4", "East", coord=(1, 0, 0), exits={"west": ["2"]}),
+class BakeFactsReshape(unittest.TestCase):
+    def test_build_reshapes_3l_and_3r_pieces_into_settle_and_census(self):
+        cat = Catalogue({
+            "1": _make_room("1", "High Waves", "The sea crashes on the shore.", "WATER", (0, 0, 0)),
+            "2": _make_room("2", "Deadly Pit", "A deep chasm yawns below.", "FIELD", (1, 0, 0), loadflag=("DEATHTRAP",)),
+            "3": _make_room("3", "Old Wharf", "Wooden planks over the river.", "CITY", (2, 0, 0)),
+            "4": _make_room("4", "Mini Room", "Inside a miniature.", "INDOORS", (3, 0, 0)),
+        })
+        lrooms = {
+            "1": {"frame": "", "space": "", "cell": [0, 0, 0], "centre": [0.0, 0.0], "size": [1.0, 1.0], "realised": False, "fall_cell": False},
+            "2": {"frame": "", "space": "", "cell": [1, 0, 0], "centre": [1.0, 0.0], "size": [1.0, 1.0], "realised": False, "fall_cell": True},
+            "3": {"frame": "", "space": "", "cell": [2, 0, 0], "centre": [2.0, 0.0], "size": [1.0, 1.0], "realised": False, "fall_cell": False},
+            "4": {"frame": "", "space": "space:mini", "cell": [3, 0, 0], "centre": [3.0, 0.0], "size": [0.5, 0.5], "realised": True, "fall_cell": False},
         }
-        world = set(rooms)
-        z = {rid: r["coord"][2] for rid, r in rooms.items()}
-        rect = {rid: [r["coord"][0] - 0.5, r["coord"][1] - 0.5, 1.0, 1.0] for rid, r in rooms.items()}
-        out = storey_rule.decide(storey_rule.Frame(rooms, world, z, rect), storey_rule.Given())
-        self.assertEqual([d["room"] for d in out["dropped"]], ["2"])
-        self.assertEqual(len(out["squeezed"]), 2)
-        by_room = {row["room"]: row for row in out["squeezed"]}
-        self.assertEqual(by_room["2"]["side"], "east")
-        self.assertEqual(by_room["1"]["side"], "west")
-        self.assertEqual(out["occupied"], [])
-
-    def test_stacked_vertical_pair_stays_on_its_storey_and_holds_group(self):
-        rooms = {
-            "10": _room("10", "Ground", coord=(5, 5, 0), exits={"up": ["11"]}),
-            "11": _room("11", "Canopy", coord=(5, 5, 1), exits={"down": ["10"], "east": ["12"]}),
-            "12": _room("12", "Branch", coord=(6, 5, 1), exits={"west": ["11"]}),
-        }
-        world = set(rooms)
-        z = {rid: r["coord"][2] for rid, r in rooms.items()}
-        rect = {rid: [r["coord"][0] - 0.5, r["coord"][1] - 0.5, 1.0, 1.0] for rid, r in rooms.items()}
-        out = storey_rule.decide(storey_rule.Frame(rooms, world, z, rect), storey_rule.Given())
-        self.assertEqual(out["storeys"]["11"]["reason"], "stacked:10")
-        self.assertEqual(out["storeys"]["12"]["reason"], "group:11")
-        self.assertEqual(out["dropped"], [])
-
-
-class BakeFactsBuild(unittest.TestCase):
-    def test_build_produces_settle_and_census_on_synthetic_map(self):
-        rooms = {
-            "1": _room("1", "West Bank", "FIELD", (0, 0, 0), {"east": ["2"]}),
-            "2": _room("2", "Stone Bridge", "ROAD", (1, 0, 0), {"west": ["1"], "east": ["3"]}),
-            "3": _room("3", "East Bank", "FIELD", (2, 0, 0), {"west": ["2"]}),
-            "4": _room("4", "Under Bridge", "WATER", (1, 0, -1), {"north": ["5"], "south": ["6"]}, desc="The ocean tide flows here."),
-            "5": _room("5", "North River", "WATER", (1, 1, 0), {"south": ["4"]}),
-            "6": _room("6", "South River", "WATER", (1, -1, 0), {"north": ["4"]}),
-            "7": _room("7", "Cliff Fall", "MOUNTAINS", (3, 0, 0), {}, desc="You fall to your death.", loadflags=("DEATHTRAP",)),
-        }
-        cat = Catalogue(rooms)
-        lrooms = {}
-        for rid, r in rooms.items():
-            x, y, z = r["coord"]
-            cell = [1, 0, 0] if rid == "4" else [x, y, z]
-            lrooms[rid] = {
-                "frame": "", "space": "", "cell": cell, "centre": [float(cell[0]), float(cell[1])], "size": [1.0, 1.0],
-                "realised": False, "fall_cell": rid == "7", "under_bridge": "2" if rid == "4" else "",
-                "own_space": {}, "front_way": {}, "parents": [],
-            }
         rfacts = {
-            rid: {
-                "deathtrap": rid == "7",
-                "waded": rid == "5",
-                "natural_terrain": "HILLS" if rid == "1" else "",
-                "waterfront_deck": {"kind": "dock"} if rid == "3" else {},
-                "wharf": False,
-            }
-            for rid in rooms
+            "1": {"deathtrap": False, "waded": True, "natural_terrain": "WATER", "waterfront_deck": {"kind": "pier"}},
+            "2": {"deathtrap": True, "waded": False, "natural_terrain": ""},
+            "3": {"deathtrap": False, "waded": False, "natural_terrain": "", "wharf": True},
+            "4": {"deathtrap": False, "waded": False, "natural_terrain": ""},
         }
-        ovl = Overlay({"rooms": {"2": {"baked_props": [{"prop": "bridge"}]}}, "areas": {}, "regions": {}, "terrain": {}}, {})
-        layout = Layout(lrooms)
-        world = World(cat, ovl, People({}), layout)
-        settle, census = bake_facts_step.build(cat, ovl, world, lrooms, rfacts, "/x/map", found_spaces={}, storey_given=storey_rule.Given())
-        self.assertEqual(settle["map"], "map")
+        storeys = _storey_sections()
+        land = _land_sections()
+        settle, census = bake_facts_step.build(cat, lrooms, rfacts, storeys, land, "/maps/test.xml")
+        self.assertEqual(settle["map"], "test.xml")
+        self.assertEqual(settle["surface_ids"], ["1", "2", "3"])
+        self.assertEqual(settle["deathtraps"], ["2"])
+        self.assertEqual(settle["fall_cells"], ["2"])
+        self.assertEqual(settle["waded"], ["1"])
+        self.assertEqual(settle["sea_rooms"], ["1"])
+        self.assertEqual(settle["natural"], {"1": "WATER"})
+        self.assertEqual(settle["deck_fronts"], {"1": "pier", "3": "wharf"})
+        self.assertEqual(settle["storeys"], storeys)
         self.assertEqual(settle["bridges"], ["2"])
-        self.assertEqual(settle["under"], [["4", "2", "5", "6"]])
-        self.assertEqual(settle["deathtraps"], ["7"])
-        self.assertEqual(settle["fall_cells"], ["7"])
-        self.assertEqual(settle["death_kinds"], {"fire": 0, "water": 0, "fall": 1, "other": 0})
-        self.assertEqual(settle["waded"], ["5"])
-        self.assertEqual(settle["sea_rooms"], ["4"])
-        self.assertEqual(settle["natural"], {"1": "HILLS"})
-        self.assertEqual(settle["deck_fronts"], {"3": "dock"})
-        self.assertEqual(settle["way_hole_margin"], plate_rim.HOLE_MARGIN)
-        self.assertEqual(len(census["rooms"]), len(rooms))
-        self.assertEqual(census["rooms"]["1"]["rect"], [-0.5, -0.5, 1.0, 1.0])
+        self.assertEqual(settle["decks"], land["decks"])
+        self.assertEqual(settle["under"], land["under"])
+        self.assertEqual(settle["afloat"], ["2"])
+        self.assertEqual(settle["over_by_hand"], ["3"])
+        self.assertEqual(settle["spaces"], land["spaces"])
+        self.assertEqual(settle["house_floors"], ["1"])
+        self.assertEqual(settle["way_down_reach"], 1.75)
+        self.assertEqual(settle["way_hole_margin"], 0.5)
+        self.assertEqual(sum(settle["death_kinds"].values()), 1)
+        self.assertEqual(census["map"], "test.xml")
+        self.assertEqual(census["rooms"]["4"]["rect"], [2.75, -0.25, 0.5, 0.5])
+
+    def test_missing_sections_or_pieces_raise_loudly(self):
+        cat = Catalogue({"1": _make_room("1", "Room", "Plain.", "FIELD", (0, 0, 0))})
+        lrooms = {"1": {"frame": "", "space": "", "cell": [0, 0, 0], "centre": [0.0, 0.0], "size": [1.0, 1.0]}}
+        rfacts = {"1": {"deathtrap": False, "waded": False}}
+        bad_storeys = dict(_storey_sections())
+        bad_storeys.pop("occupied")
+        with self.assertRaises(LookupError):
+            bake_facts_step.build(cat, lrooms, rfacts, bad_storeys, _land_sections(), "/m")
+        bad_land = dict(_land_sections())
+        bad_land.pop("house_floors")
+        with self.assertRaises(LookupError):
+            bake_facts_step.build(cat, lrooms, rfacts, _storey_sections(), bad_land, "/m")
+
+    def test_run_requires_meta_storey_land_and_room_fact(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "pieces.sqlite")
+            store = Store(path)
+            try:
+                with store.tx() as tx:
+                    tx.put("layout_room", "mume:1", {"frame": "", "cell": [0, 0, 0], "centre": [0.0, 0.0], "size": [1.0, 1.0]}, "layout_rooms")
+            finally:
+                store.close()
+            with self.assertRaisesRegex(LookupError, "meta"):
+                bake_facts_step.run("/m", path, say=lambda _: None)
+            store = Store(path)
+            try:
+                with store.tx() as tx:
+                    tx.put("layout_room", "meta", {"paths_drawn": True, "has_elevation": False}, "layout_rooms")
+            finally:
+                store.close()
+            with self.assertRaisesRegex(LookupError, "layout_storey"):
+                bake_facts_step.run("/m", path, say=lambda _: None)
 
 
 if __name__ == "__main__":

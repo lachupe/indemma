@@ -31,7 +31,13 @@ def stair(at, name, far):
 def made_for(catalogue_ids, stairs=None):
     return {"schema": T.SCHEMA, "paths_drawn": True, "has_elevation": False, "front_stairs": {"schema": T.STAIRS_SCHEMA, "rooms": stairs or {}},
             "rooms": {str(i): {"frame": "space:inn" if i == 9 else "", "floor": 0.0} for i in catalogue_ids},
-            "spaces": {"space:inn": {"display": "miniature", "members": ["9"]}, "space:mine": {"display": "portal", "members": []}}}
+            "spaces": {"space:inn": {"display": "miniature", "members": ["9"]}, "space:mine": {"display": "portal", "members": []}},
+            "settle": {
+                "storeys": {"storeys": {}, "dropped": {}, "squeezed": [], "occupied": []},
+                "land": {"bridges": [], "decks": {}, "under": [], "afloat": [], "over_by_hand": [],
+                         "frames": {}, "spaces": {}, "house_floors": [], "land": {},
+                         "way_down_reach": 1.7, "way_hole_margin": 0.5},
+            }}
 
 
 class Pieces(unittest.TestCase):
@@ -72,7 +78,10 @@ class Pieces(unittest.TestCase):
             T.RUN.update(map="unused")
             got = mock.Mock(keys={1: "k1"})
             self.assertEqual(set(T.compute({"k1"}, None, got)), {(T.OUTPUT, "k1")})
-            self.assertEqual(set(T.compute({T.META}, None, got)), {(T.OUTPUT, T.META), (T.SPACE, "k1")})
+            meta_pieces = set(T.compute({T.META}, None, got))
+            self.assertTrue({(T.OUTPUT, T.META), (T.SPACE, "k1")}.issubset(meta_pieces))
+            self.assertIn((T.STOREY, "storeys"), meta_pieces)
+            self.assertIn((T.LAND, "bridges"), meta_pieces)
 
 
 class Runs(unittest.TestCase):

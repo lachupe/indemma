@@ -166,13 +166,6 @@
     "bake.tiles",
     "bake.tiles.pack"
    ]
-  },
-  {
-   "name": "layout_py",
-   "modules": [
-    "bake.layout_py",
-    "bake.layout_py.storey_rule"
-   ]
   }
  ],
  "runner": {
@@ -196,10 +189,7 @@
     "bake.facts.transform_facts",
     "bake.inputs.bake_facts_step"
    ],
-   "imports": {
-    "bake.props.pieces": "step 4 reads props_room pieces for bridge and deck detection",
-    "bake.ways.plate_fit": "step 4 exports small_plate_reach as settle_input way_down_reach"
-   },
+   "imports": {},
    "code": {
     "facts": {
      "python": [

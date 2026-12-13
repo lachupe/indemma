@@ -67,14 +67,14 @@ def compile_world(rooms, bridges=(), surface=None, open_sides=None, not_canyon=(
 
 
 def bridges_of(settle):
-    """{room id} drawn as a bridge or a deck by step 4's settle input (bake_facts.gd's `bridges`, `decks`), or empty without one."""
+    """{room id} drawn as a bridge or a deck by step 4's settle input (bake_facts_step.py's `bridges`, `decks`), or empty without one."""
     if not settle:
         return set()
     return {str(i) for i in settle.get('bridges') or ()} | {str(i) for i in settle.get('decks') or {}}
 
 
 def surface_of(settle):
-    """{room id} step 4's settle input lays on the land (bake_facts.gd's `surface_ids`), None without one."""
+    """{room id} step 4's settle input lays on the land (bake_facts_step.py's `surface_ids`), None without one."""
     if not settle:
         return None
     return {str(i) for i in settle.get('surface_ids') or ()}
