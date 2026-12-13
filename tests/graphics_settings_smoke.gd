@@ -509,7 +509,7 @@ func check_menu() -> void:
 		app.queue_free()
 		return
 	check(dialog.pickers.keys() == ["preset", "renderer", "window", "size", "fps", "dim", "scale", "dynamic_scale", "textures", "characters", "full_textures", "warm", "shadows", "cascades", "props", "trees",
-		"tree_shadows", "water", "features", "barrier", "land", "land_mesh", "fine", "clouds", "land_light", "ssao", "ssil", "sdfgi", "sdfgi_occlusion",
+		"tree_shadows", "water", "features", "barrier", "land", "land_mesh", "fine", "atmosphere", "clouds", "land_light", "ssao", "ssil", "sdfgi", "sdfgi_occlusion",
 		"sdfgi_sky", "sdfgi_energy", "ambient_fill"],
 		"its rows: %s" % str(dialog.pickers.keys()))
 	dialog.path = PATH
@@ -589,9 +589,32 @@ func check_menu() -> void:
 	check(not GraphicsSettings.write_land_light("shiny", PATH), "an unoffered land light is refused")
 	dialog.picked("land_light", (dialog.values["land_light"] as Array).find("map"))
 	check(GraphicsSettings.land_light_in(PATH) == "map", "land light Map is stored")
+	check(GraphicsSettings.atmosphere_in(PATH + ".none") == "enhanced", "atmosphere defaults to enhanced in the POC")
+	check(GraphicsSettings.atmosphere_for("enhanced", "gl_compatibility") == "classic"
+		and GraphicsSettings.atmosphere_for("enhanced", "forward_plus") == "enhanced"
+		and GraphicsSettings.atmosphere_for("enhanced", "mobile") == "enhanced", "enhanced atmosphere falls back to classic on Compatibility")
+	check(not GraphicsSettings.write_atmosphere("bloomy", PATH), "an unoffered atmosphere choice is refused")
+	dialog.picked("atmosphere", (dialog.values["atmosphere"] as Array).find("classic"))
+	check(GraphicsSettings.atmosphere_in(PATH) == "classic", "atmosphere Classic is stored")
+	dialog.picked("atmosphere", (dialog.values["atmosphere"] as Array).find("enhanced"))
+	check(GraphicsSettings.atmosphere_in(PATH) == "enhanced", "atmosphere Enhanced is stored")
+	var atmo_env := Environment.new()
+	check(GraphicsSettings.apply_atmosphere(atmo_env, "enhanced", "forward_plus")
+		and atmo_env.tonemap_mode == Environment.TONE_MAPPER_AGX
+		and atmo_env.glow_enabled and atmo_env.ssao_enabled and atmo_env.ssr_enabled,
+		"enhanced atmosphere enables AgX, glow, SSAO and SSR on Forward+")
+	check(GraphicsSettings.apply_atmosphere(atmo_env, "enhanced", "mobile")
+		and atmo_env.tonemap_mode == Environment.TONE_MAPPER_AGX
+		and atmo_env.glow_enabled and not atmo_env.ssr_enabled,
+		"enhanced atmosphere keeps AgX and glow without SSR on Mobile")
+	check(not GraphicsSettings.apply_atmosphere(atmo_env, "classic", "forward_plus")
+		and atmo_env.tonemap_mode == Environment.TONE_MAPPER_LINEAR
+		and not atmo_env.glow_enabled and not atmo_env.ssr_enabled,
+		"classic atmosphere restores linear tone mapping without glow or SSR")
 	var lighting := MapLighting.new()
 	var sky := Environment.new()
 	lighting.environment = sky
+	lighting.atmosphere_enhanced = false
 	lighting.land_natural = true
 	lighting.apply_land_light()
 	check(sky.ambient_light_source == Environment.AMBIENT_SOURCE_BG and sky.ambient_light_sky_contribution > 0.0,

@@ -105,6 +105,29 @@ const SKY_CLOUDS_DEFAULT: String = "flat"
 const LAND_LIGHT_KEY: String = "land_light"
 const LAND_LIGHT_CHOICES: Array[String] = ["map", "natural"]
 const LAND_LIGHT_DEFAULT: String = "map"
+const ATMOSPHERE_KEY: String = "atmosphere"
+const ATMOSPHERE_CHOICES: Array[String] = ["classic", "enhanced"]
+const ATMOSPHERE_DEFAULT: String = "enhanced"
+const ENHANCED_TONEMAP_EXPOSURE: float = 1.15
+const ENHANCED_TONEMAP_WHITE: float = 6.0
+const ENHANCED_GLOW_INTENSITY: float = 0.42
+const ENHANCED_GLOW_STRENGTH: float = 0.90
+const ENHANCED_GLOW_BLOOM: float = 0.08
+const ENHANCED_GLOW_THRESHOLD: float = 1.05
+const ENHANCED_GLOW_SCALE: float = 2.0
+const ENHANCED_CONTRAST: float = 1.02
+const ENHANCED_SATURATION: float = 1.08
+const ENHANCED_SSAO_RADIUS: float = 1.25
+const ENHANCED_SSAO_INTENSITY: float = 1.85
+const ENHANCED_SSAO_POWER: float = 1.65
+const ENHANCED_SSAO_DETAIL: float = 0.55
+const ENHANCED_SSAO_HORIZON: float = 0.06
+const ENHANCED_SSIL_RADIUS: float = 4.0
+const ENHANCED_SSIL_INTENSITY: float = 0.65
+const ENHANCED_SSR_STEPS: int = 48
+const ENHANCED_SSR_FADE_IN: float = 0.15
+const ENHANCED_SSR_FADE_OUT: float = 1.5
+const ENHANCED_SSR_TOLERANCE: float = 0.25
 const TEXTURE_CHOICES: Array[String] = ["high", "low"]
 const TEXTURES_DEFAULT: String = "high"
 ## Graphics > Full-quality textures (FEAT.148; the user, 2026-10-29): off (the default), model pictures are VRAM-compressed with
@@ -484,6 +507,79 @@ static func set_live_land_light(word: String) -> bool:
 	if not word in LAND_LIGHT_CHOICES:
 		return false
 	ProjectSettings.set_setting("%s/%s" % [SECTION, LAND_LIGHT_KEY], word)
+	return true
+
+static func atmosphere_in(path: String = CFG) -> String:
+	return _word(stored(ATMOSPHERE_KEY, ATMOSPHERE_DEFAULT, path), ATMOSPHERE_CHOICES, ATMOSPHERE_DEFAULT)
+
+static func live_atmosphere() -> String:
+	var word: String = _word(live(ATMOSPHERE_KEY, ATMOSPHERE_DEFAULT), ATMOSPHERE_CHOICES, ATMOSPHERE_DEFAULT)
+	return atmosphere_for(word, RenderingServer.get_current_rendering_method())
+
+static func atmosphere_for(word: String, method: String) -> String:
+	return "classic" if method == "gl_compatibility" else _word(word, ATMOSPHERE_CHOICES, ATMOSPHERE_DEFAULT)
+
+static func write_atmosphere(word: String, path: String = CFG) -> bool:
+	return word in ATMOSPHERE_CHOICES and store(ATMOSPHERE_KEY, word, path)
+
+static func set_live_atmosphere(word: String) -> bool:
+	if not word in ATMOSPHERE_CHOICES:
+		return false
+	ProjectSettings.set_setting("%s/%s" % [SECTION, ATMOSPHERE_KEY], word)
+	return true
+
+static func effective_land_light() -> String:
+	var method: String = RenderingServer.get_current_rendering_method()
+	if atmosphere_for(live_atmosphere(), method) == "enhanced":
+		return land_light_for("natural", method)
+	return live_land_light()
+
+static func apply_atmosphere(environment: Environment, mode: String, method: String) -> bool:
+	var on: bool = atmosphere_for(mode, method) == "enhanced"
+	var forward: bool = method == "forward_plus"
+	if not on:
+		environment.tonemap_mode = Environment.TONE_MAPPER_LINEAR
+		environment.tonemap_exposure = 1.0
+		environment.tonemap_white = 1.0
+		environment.glow_enabled = false
+		environment.adjustment_enabled = false
+		environment.ssr_enabled = false
+		return false
+	environment.tonemap_mode = Environment.TONE_MAPPER_AGX
+	environment.tonemap_exposure = ENHANCED_TONEMAP_EXPOSURE
+	environment.tonemap_white = ENHANCED_TONEMAP_WHITE
+	environment.glow_enabled = true
+	environment.glow_normalized = true
+	environment.glow_intensity = ENHANCED_GLOW_INTENSITY
+	environment.glow_strength = ENHANCED_GLOW_STRENGTH
+	environment.glow_bloom = ENHANCED_GLOW_BLOOM
+	environment.glow_hdr_threshold = ENHANCED_GLOW_THRESHOLD
+	environment.glow_hdr_scale = ENHANCED_GLOW_SCALE
+	environment.glow_blend_mode = Environment.GLOW_BLEND_MODE_ADDITIVE
+	environment.set_glow_level(1, 0.2)
+	environment.set_glow_level(2, 0.65)
+	environment.set_glow_level(3, 0.55)
+	environment.set_glow_level(4, 0.25)
+	environment.set_glow_level(5, 0.08)
+	environment.adjustment_enabled = true
+	environment.adjustment_brightness = 1.0
+	environment.adjustment_contrast = ENHANCED_CONTRAST
+	environment.adjustment_saturation = ENHANCED_SATURATION
+	environment.ssr_enabled = forward
+	environment.ssr_max_steps = ENHANCED_SSR_STEPS
+	environment.ssr_fade_in = ENHANCED_SSR_FADE_IN
+	environment.ssr_fade_out = ENHANCED_SSR_FADE_OUT
+	environment.ssr_depth_tolerance = ENHANCED_SSR_TOLERANCE
+	if forward:
+		environment.ssao_enabled = true
+		environment.ssao_radius = ENHANCED_SSAO_RADIUS
+		environment.ssao_intensity = ENHANCED_SSAO_INTENSITY
+		environment.ssao_power = ENHANCED_SSAO_POWER
+		environment.ssao_detail = ENHANCED_SSAO_DETAIL
+		environment.ssao_horizon = ENHANCED_SSAO_HORIZON
+		environment.ssil_enabled = true
+		environment.ssil_radius = ENHANCED_SSIL_RADIUS
+		environment.ssil_intensity = ENHANCED_SSIL_INTENSITY
 	return true
 
 static func live_barrier_detail() -> String:

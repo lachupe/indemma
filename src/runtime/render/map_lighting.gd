@@ -171,7 +171,7 @@ func _ready() -> void:
 	_sun_aim = default_vector
 	_sun_normal_bias = sun.shadow_normal_bias
 	lantern.name = "Lantern"
-	lantern.light_color = Color(1.0, 0.83, 0.60)
+	lantern.light_color = ENHANCED_LANTERN_COLOR if atmosphere_enhanced else CLASSIC_LANTERN_COLOR
 	lantern.omni_range = LANTERN_RANGE
 	lantern.omni_attenuation = 1.4
 	lantern.shadow_enabled = false
@@ -203,9 +203,13 @@ static func lay_cascades(light: DirectionalLight3D, count: int) -> void:
 		if GraphicsSettings.cascades_count(count) == 2 else DirectionalLight3D.SHADOW_PARALLEL_4_SPLITS
 
 func refresh_lighting() -> void:
-	_ambient_scale = GraphicsSettings.apply_lighting(environment, GraphicsSettings.live_lighting(),
-		RenderingServer.get_current_rendering_method())
-	land_natural = GraphicsSettings.live_land_light() == "natural"
+	var method: String = RenderingServer.get_current_rendering_method()
+	_ambient_scale = GraphicsSettings.apply_lighting(environment, GraphicsSettings.live_lighting(), method)
+	atmosphere_enhanced = GraphicsSettings.apply_atmosphere(environment, GraphicsSettings.live_atmosphere(), method)
+	land_natural = GraphicsSettings.effective_land_light() == "natural"
+	sun.shadow_blur = ENHANCED_SHADOW_BLUR if atmosphere_enhanced else 1.0
+	sun.light_angular_distance = ENHANCED_SUN_ANGLE if atmosphere_enhanced else 0.0
+	lantern.light_color = ENHANCED_LANTERN_COLOR if atmosphere_enhanced else CLASSIC_LANTERN_COLOR
 	_applied_at = -INF
 
 func apply_land_light() -> void:
@@ -213,11 +217,29 @@ func apply_land_light() -> void:
 	if environment.ambient_light_source != source:
 		environment.ambient_light_source = source
 	if land_natural:
-		environment.ambient_light_sky_contribution = NATURAL_SKY_SHARE * (1.0 - clampf(_under, 0.0, 1.0))
+		var share: float = lerpf(ENHANCED_SKY_SHARE_NIGHT, ENHANCED_SKY_SHARE_DAY, _daylight) if atmosphere_enhanced else NATURAL_SKY_SHARE
+		environment.ambient_light_sky_contribution = share * (1.0 - clampf(_under, 0.0, 1.0))
+		environment.reflected_light_source = Environment.REFLECTION_SOURCE_BG
 
 var _ambient_scale: float = 1.0
 var land_natural: bool = false
+var atmosphere_enhanced: bool = false
 const NATURAL_SKY_SHARE: float = 0.25
+const ENHANCED_SKY_SHARE_DAY: float = 0.60
+const ENHANCED_SKY_SHARE_NIGHT: float = 0.22
+const ENHANCED_SHADOW_BLUR: float = 2.0
+const ENHANCED_SUN_ANGLE: float = 1.2
+const CLASSIC_LANTERN_COLOR := Color(1.0, 0.83, 0.60)
+const ENHANCED_LANTERN_COLOR := Color(1.0, 0.74, 0.42)
+const ENHANCED_SUN_BOOST: float = 1.20
+const ENHANCED_AMBIENT_DAY: float = 0.88
+const ENHANCED_AMBIENT_DUSK: float = 1.00
+const ENHANCED_LANTERN_BOOST: float = 1.55
+const ENHANCED_HAZE_AERIAL: float = 0.72
+const ENHANCED_INSTANCE_HAZE_BEGIN: float = 24.0
+const ENHANCED_INSTANCE_HAZE_END: float = 210.0
+const ENHANCED_WORLD_HAZE_BEGIN: float = 32.0
+const ENHANCED_WORLD_HAZE_END: float = 280.0
 
 func bind(world_clock: WorldClock, weather_state: WeatherState) -> void:
 	clock = world_clock
@@ -464,7 +486,8 @@ func _state() -> PackedFloat64Array:
 		eye = snappedf(maxf(eye_distance, FOG_EYE), 1.0)
 	var out := PackedFloat64Array([eye, flash, _outside_sun, _outside_share, _sun_aim.x, _sun_aim.y, _sun_aim.z,
 		default_vector.x, default_vector.y, default_vector.z, RenderPath.sun_gain(), hours["daylight"], hours["warmth"],
-		hours["moon"], mix["cloud"], mix["rain"], mix["snow"], mix["storm"], mix["blizzard"], mix["fog"], mix["darkness"]])
+		hours["moon"], mix["cloud"], mix["rain"], mix["snow"], mix["storm"], mix["blizzard"], mix["fog"], mix["darkness"],
+		1.0 if atmosphere_enhanced else 0.0, 1.0 if land_natural else 0.0])
 	for key: String in current:
 		var value: Variant = current[key]
 		if value is Color:
@@ -918,7 +941,8 @@ func apply() -> void:
 	var outside: float = _outside_sun
 	var rock: float = float(shown["sun"])
 	var split: bool = absf(outside - rock) > 0.02
-	sun.light_energy = ((outside if split else rock) + FLASH_SUN * burst) * RenderPath.sun_gain()
+	var open_boost: float = ENHANCED_SUN_BOOST if atmosphere_enhanced and sky == BakedRooms.OPEN else 1.0
+	sun.light_energy = ((outside if split else rock) * open_boost + FLASH_SUN * burst) * RenderPath.sun_gain()
 	sun.light_color = (shown.get("sun_color", SKIES[BakedRooms.OPEN]["sun_color"]) as Color).lerp(SkyModel.FLASH_COLOR, clampf(burst, 0.0, 1.0))
 	var apart: bool = split or _warm_view != null
 	if sun.light_cull_mask != (RenderLayers.EVERY_LAYER & ~RenderLayers.ROCK_LAYER if apart else RenderLayers.EVERY_LAYER):
@@ -937,11 +961,12 @@ func apply() -> void:
 	rock_sun.basis = sun.basis
 	apply_outside(split, outside, rock)
 	environment.ambient_light_color = shown["ambient_color"]
-	environment.ambient_light_energy = float(shown["ambient"]) * _ambient_scale + FLASH_AMBIENT * burst
+	var ambient_factor: float = lerpf(ENHANCED_AMBIENT_DUSK, ENHANCED_AMBIENT_DAY, _daylight) if atmosphere_enhanced and sky == BakedRooms.OPEN else 1.0
+	environment.ambient_light_energy = float(shown["ambient"]) * _ambient_scale * ambient_factor + FLASH_AMBIENT * burst
 	environment.background_color = (shown["background"] as Color).lerp(SkyModel.FLASH_BACKGROUND, 0.5 * burst)
 	apply_land_light()
 	apply_fog()
-	var carried: float = float(shown["lantern"])
+	var carried: float = float(shown["lantern"]) * (ENHANCED_LANTERN_BOOST if atmosphere_enhanced and sky == BakedRooms.OPEN else 1.0)
 	lantern.light_energy = carried if carried > 0.01 else IDLE_ENERGY
 	lantern.omni_attenuation = lerpf(LANTERN_FALLOFF_OPEN, LANTERN_FALLOFF_ROCK, clampf(darkness(), 0.0, 1.0))
 	apply_lamps(_lamp_weight)
@@ -1014,6 +1039,7 @@ func apply_fog() -> void:
 	var mist: float = float(shown.get("mist", 0.0))
 	environment.fog_light_color = shown["fog_color"]
 	environment.fog_sky_affect = 1.0
+	environment.fog_aerial_perspective = 0.0
 	environment.fog_enabled = true
 	environment.fog_height = -1024.0
 	environment.fog_height_density = 0.0
@@ -1033,6 +1059,15 @@ func apply_fog() -> void:
 	if in_instance:
 		environment.fog_mode = Environment.FOG_MODE_DEPTH
 		var deep: bool = over_void and sky == BakedRooms.UNDERGROUND and not looking_out
+		if atmosphere_enhanced and sky == BakedRooms.OPEN and not deep:
+			environment.fog_light_color = shown["horizon"]
+			environment.fog_aerial_perspective = ENHANCED_HAZE_AERIAL
+			environment.fog_depth_begin = eye_distance + ENHANCED_INSTANCE_HAZE_BEGIN
+			environment.fog_depth_end = eye_distance + ENHANCED_INSTANCE_HAZE_END
+			environment.fog_depth_curve = 1.35
+			environment.fog_density = clampf(lerpf(0.45, 0.65, 1.0 - _daylight) * closeness(), 0.0, 1.0)
+			environment.fog_sky_affect = 0.0
+			return
 		environment.fog_depth_begin = eye_distance + Grid.SIZE * (LOOKOUT_FOG_BEGIN if looking_out else (VOID_FOG_BEGIN if deep else INSTANCE_FOG_BEGIN))
 		environment.fog_depth_end = environment.fog_depth_begin + Grid.SIZE * (LOOKOUT_FOG_DEPTH if looking_out else (VOID_FOG_DEPTH if deep else INSTANCE_FOG_DEPTH))
 		environment.fog_depth_curve = 1.4
@@ -1049,5 +1084,17 @@ func apply_fog() -> void:
 		environment.fog_depth_curve = 1.0
 		environment.fog_density = murk.z
 		return
+	if atmosphere_enhanced and sky == BakedRooms.OPEN and density <= 0.0005:
+		var haze: float = lerpf(0.32, 0.55, 1.0 - _daylight) * closeness()
+		if haze > 0.001:
+			environment.fog_mode = Environment.FOG_MODE_DEPTH
+			environment.fog_light_color = shown["horizon"]
+			environment.fog_aerial_perspective = ENHANCED_HAZE_AERIAL
+			environment.fog_depth_begin = eye_distance + ENHANCED_WORLD_HAZE_BEGIN
+			environment.fog_depth_end = eye_distance + ENHANCED_WORLD_HAZE_END
+			environment.fog_depth_curve = 1.4
+			environment.fog_density = haze
+			environment.fog_sky_affect = 0.0
+			return
 	environment.fog_mode = Environment.FOG_MODE_EXPONENTIAL
 	environment.fog_density = density * FOG_EYE / maxf(eye_distance, FOG_EYE) if density > 0.0005 else 0.0
