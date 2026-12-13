@@ -20,6 +20,7 @@ import status_board
 import status_messages
 import status_priority
 import status_store
+import status_transcript
 
 PORT = 8583
 BIND = "127.0.0.1"
@@ -411,12 +412,19 @@ def tag(name: str) -> str:
     return f'<span class="tag">{e(name)}</span> ' if name else ""
 
 
+def output_link(one: dict, live: bool) -> str:
+    ident = str(one.get("id") or "")
+    if not live or not status_transcript.UUID.fullmatch(ident):
+        return ""
+    return f'<a class="output" href="/session/{e(ident)}" target="_blank" rel="noopener">Output</a>'
+
+
 def quick_message(one: dict, live: bool) -> str:
     if not live:
         return ""
-    to = one.get("name") or one.get("id", "")
+    to, name = one.get("id") or one.get("name", ""), one.get("name") or str(one.get("id", ""))[:8]
     return (f'<form class="quick" data-to="{e(to)}" autocomplete="off"><input name="text" maxlength="{MAX_TEXT}" required '
-            f'placeholder="message to {e(to)}, Enter sends" aria-label="message to {e(to)}"><button type="submit">Send</button>'
+            f'placeholder="message to {e(name)}, Enter sends" aria-label="message to {e(name)}"><button type="submit">Send</button>'
             '<span class="said dim" aria-live="polite"></span></form>')
 
 
@@ -437,7 +445,7 @@ def sessions(board: dict, now: datetime.datetime, live: bool = False) -> str:
                 [f'role: {e(one.get("role") or "unknown")}; folder {e(one.get("folder") or "unknown")}; backlog linked by {e(one["link"])}']
         out.append(f'<div class="card"><details id="{key("session", one.get("id") or one.get("name", ""))}"><summary><span class="dot {e(one.get("status", ""))}"></span>{tag(one["tag"])}<b>{e(one.get("name") or one.get("id", "")[:8])}</b> '
                    f'<span class="dim">{e(one.get("status", "?"))} · {e(one["place"])} ({e(one["machine"])})</span> '
-                   f'<a class="output" href="/session/{e(one.get("id", ""))}" target="_blank" rel="noopener">Output</a>'
+                   f'{output_link(one, live)}'
                    f'<div><b>topic</b> {e(one["topic"])}</div><div><b>now</b> {e(one["current"])}</div>'
                    f'<div><b>backlog</b> {backlog}</div>{"".join(backlog_item(t, live) for t in items[:shown])}{more}</summary>'
                    f'<div class="info"><b>whole backlog</b>{whole}{"<br>".join(extra)}</div></details>{quick_message(one, live)}</div>')
@@ -827,17 +835,24 @@ class Source:
         self.extra: list[dict] = []
         self.lock = threading.Lock()
         self.board: tuple[datetime.datetime, dict] | None = None
+        self.lived: tuple[datetime.datetime, dict] | None = None
         self.made: dict[bool, tuple[datetime.datetime, str]] = {}
+
+    def current(self, now: datetime.datetime, force: bool = False) -> dict:
+        if force or not self.board or (now - self.board[0]).total_seconds() >= self.fresh:
+            self.board = (now, self.collect())
+            self.made.clear()
+            self.lived = None
+        if not self.lived or (now - self.lived[0]).total_seconds() >= self.quick:
+            self.lived = (now, self.live(self.board[1]) if self.live else self.board[1])
+        return self.lived[1]
 
     def text(self, force: bool = False, paused: bool = False) -> str:
         with self.lock:
             now = status_store.now()
-            if force or not self.board or (now - self.board[0]).total_seconds() >= self.fresh:
-                self.board = (now, self.collect())
-                self.made.clear()
+            board = self.current(now, force)
             cached = self.made.get(paused)
             if not cached or (now - cached[0]).total_seconds() >= self.quick:
-                board = self.live(self.board[1]) if self.live else self.board[1]
                 known = {same_event(event) for event in board.get("events", [])}
                 self.extra = [event for event in self.extra if same_event(event) not in known]
                 board = {**board, "events": [*board.get("events", []), *self.extra]}
@@ -871,10 +886,9 @@ class Source:
             return (self.board[1] if self.board else {}).get("records", [])
 
     def sessions(self) -> list[dict]:
-        if not self.board:
-            self.text()
         with self.lock:
-            return status_board.sessions_of(self.board[1], status_store.now()) if self.board else []
+            now = status_store.now()
+            return status_board.sessions_of(self.current(now), now)
 
     def accepted(self) -> dict:
         if not self.board:
