@@ -36,9 +36,12 @@ def spans(names):
     return any(world.is_span(world.kind_of(name)) for name in names)
 
 
-def bridges_among(catalogue, data, terrain_of):
-    """The rooms that hold a span: their props laid through terrain, region and room (RoomLook), the terrain `terrain_of(rid)`."""
-    shown = room_overlay.Inheritance(data, PROP_FIELDS, lambda rid: catalogue.field(rid, "area", ""), terrain_of)
+def props_shown(catalogue, data, terrain_of):
+    """A room's props fields laid through its terrain, region and own patch (RoomLook), its terrain `terrain_of(rid)`."""
+    return room_overlay.Inheritance(data, PROP_FIELDS, lambda rid: catalogue.field(rid, "area", ""), terrain_of)
+
+
+def bridges_among(catalogue, data, shown):
     found = []
     entries = data["rooms"]
     for rid, room in catalogue.rooms.items():
@@ -76,8 +79,8 @@ def stored_banks(catalogue, found):
     return ordered if len(ordered) == len(bound) else None
 
 
-def decks_among(catalogue, data, banks):
-    return {str(rid): pairs for rid, pairs in banks.items() if spans(room_props(data, catalogue, str(rid)))}
+def decks_among(banks, shown):
+    return {str(rid): pairs for rid, pairs in banks.items() if spans(room_props(shown, str(rid)))}
 
 
 def cell_of_list(at):

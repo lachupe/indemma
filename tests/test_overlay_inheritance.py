@@ -106,9 +106,12 @@ class Bridges(unittest.TestCase):
 
     def test_a_span_said_by_the_region_or_the_terrain_makes_a_bridge(self):
         by_region = data(regions={"r": {"props": [SPAN]}}, areas={"a": {"region": "r"}})
-        self.assertEqual(layout_found.bridges_among(self.Rooms(), by_region, never), ["1", "2"])
+        rooms = self.Rooms()
+        self.assertEqual(layout_found.bridges_among(rooms, by_region, layout_found.props_shown(rooms, by_region, never)), ["1", "2"])
         by_terrain = data(terrain={"ROAD": {"add": [SPAN]}})
-        self.assertEqual(layout_found.bridges_among(self.Rooms(), by_terrain, {"1": "ROAD", "2": "FIELD", "3": "ROAD"}.get), ["1"])
+        shown = layout_found.props_shown(rooms, by_terrain, {"1": "ROAD", "2": "FIELD", "3": "ROAD"}.get)
+        self.assertEqual(layout_found.bridges_among(rooms, by_terrain, shown), ["1"])
+        self.assertEqual(layout_found.decks_among({"1": [["a", "b", 0]], "2": [["c", "d", 1]]}, shown), {"1": [["a", "b", 0]]})
 
 
 class Terrain(unittest.TestCase):

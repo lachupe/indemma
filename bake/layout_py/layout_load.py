@@ -51,8 +51,9 @@ class FoundDecks(RuntimeError):
 
 def set_decks(layout, catalogue, overlay):
     data = overlay.props["data"]
-    map_layout.set_bridges(layout, layout_found.bridges_among(catalogue, data, rule_views.terrain_reader(catalogue, overlay, layout)))
+    shown = layout_found.props_shown(catalogue, data, rule_views.terrain_reader(catalogue, overlay, layout))
+    map_layout.set_bridges(layout, layout_found.bridges_among(catalogue, data, shown))
     banks = layout_found.stored_banks(catalogue, overlay.props["found"])
     if banks is None:
         raise FoundDecks("found.json holds no banks for the decks: LayoutLand.find_decks would look for them (run tools/found.gd)")
-    map_layout.set_decks(layout, layout_found.decks_among(catalogue, data, banks))
+    map_layout.set_decks(layout, layout_found.decks_among(banks, shown))
