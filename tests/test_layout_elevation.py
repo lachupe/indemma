@@ -16,7 +16,7 @@ def room(rid, x, terrain, name, exits, description="A plain room."):
             "exits": rows, "map_position_enu": [x, 0, 0]}
 
 
-def made(rooms, overlay_rooms=None, bridges=()):
+def made(rooms, overlay_rooms=None, bridges=(), frame=""):
     cells = {}
     for rid, entry in rooms.items():
         p = entry["map_position_enu"]
@@ -24,7 +24,7 @@ def made(rooms, overlay_rooms=None, bridges=()):
     obj = GodotObject
     layout = obj("MapLayout", {
         "rooms": rooms, "cells": cells, "_world_cells": cells,
-        "frames": obj("LayoutFrames", {"spaces": {}, "frame_of": {}, "cells": {}, "chain": {}, "groups": {}, "group_of": {},
+        "frames": obj("LayoutFrames", {"spaces": {}, "frame_of": dict.fromkeys(rooms, frame) if frame else {}, "cells": {}, "chain": {}, "groups": {}, "group_of": {},
                                        "fronts_from": {}, "order": []}),
         "rects": obj("RoomRects", {"sizes": {}, "centres": {}, "scales": {}, "realised": {}, "authored": {}}),
         "places": obj("RoomPlaces", {"local": {}}),
@@ -43,7 +43,7 @@ def made(rooms, overlay_rooms=None, bridges=()):
 class Solve(unittest.TestCase):
     def test_a_ramp_under_rock_rises_half_a_storey(self):
         rooms = {"1": room("1", 0, "TUNNEL", "A Low Tunnel", {"up": "2"}), "2": room("2", 1, "TUNNEL", "A High Tunnel", {"down": "1"})}
-        catalogue, overlay, layout = made(rooms)
+        catalogue, overlay, layout = made(rooms, frame="space:t")
         solved = space_elevation.solve(catalogue, overlay, layout)
         self.assertEqual([group["kind"] for group in solved["groups"]], ["ramp"])
         self.assertEqual(solved["heights"], {"2": space_elevation.RAMP})
@@ -53,7 +53,7 @@ class Solve(unittest.TestCase):
 
     def test_an_indoor_storey_is_left_for_a_space(self):
         rooms = {"1": room("1", 0, "INDOORS", "A Hall", {"up": "2"}), "2": room("2", 1, "INDOORS", "An Attic", {"down": "1"})}
-        catalogue, overlay, layout = made(rooms)
+        catalogue, overlay, layout = made(rooms, frame="space:t")
         solved = space_elevation.solve(catalogue, overlay, layout)
         self.assertEqual([group["kind"] for group in solved["groups"]], ["storey"])
         self.assertFalse(solved["groups"][0]["raised"])
@@ -61,7 +61,7 @@ class Solve(unittest.TestCase):
 
     def test_written_into_the_layout(self):
         rooms = {"1": room("1", 0, "TUNNEL", "A Low Tunnel", {"up": "2"}), "2": room("2", 1, "TUNNEL", "A High Tunnel", {"down": "1"})}
-        catalogue, overlay, layout = made(rooms)
+        catalogue, overlay, layout = made(rooms, frame="space:t")
         solved = space_elevation.solve(catalogue, overlay, layout)
         layout_land.apply_elevation(layout, solved)
         self.assertEqual(layout.land.elevation, {"2": space_elevation.RAMP})
