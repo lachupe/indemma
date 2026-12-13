@@ -269,6 +269,10 @@
    "code: bake/room_tiles/produce.gd, bake/steps/bake_step.gd, data/overlays/readings_light.json, data/overlays/readings_materials.json and 15 more"
   ],
   [
+   "room_tiles_produce",
+   "code: bake/room_tiles/produce.gd, bake/steps/bake_step.gd, data/overlays/readings_light.json, data/overlays/readings_materials.json and 16 more"
+  ],
+  [
    "rooms",
    "code: bake/inputs/ingest.py, bake/inputs/overlay_defaults.py, bake/inputs/reading_store.py, bake/inputs/room_reading.py and 23 more"
   ],
@@ -459,6 +463,10 @@
   [
    "world",
    "input data/overlays/readings_materials.json"
+  ],
+  [
+   "world",
+   "input data/props/imported_pieces.json"
   ],
   [
    "world",
