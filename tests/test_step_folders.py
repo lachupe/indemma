@@ -394,12 +394,12 @@ class Runner(unittest.TestCase):
             handle.write("import sys\nopen(sys.argv[1]).read()\nopen(sys.argv[2], 'w').write('x')\n")
         self.run_all()
         self.steps["c"] = recipe.Code(reads=(("b", "two.txt"),), writes=("three.txt",), entry="foldtest.reader")
-        with mock.patch.dict(os.environ, {"PYTHONPATH": os.path.dirname(os.path.dirname(module))}):
+        with mock.patch.dict(os.environ, {"PYTHONPATH": os.path.dirname(os.path.dirname(module)) + os.pathsep + ROOT}):
             code = step_folders.run("c", self.work, [sys.executable, "-m", "foldtest.reader", os.path.join(self.work, "a", "out", "one.txt"),
                                                      os.path.join(self.work, "c", "out", "three.txt")])
         self.assertEqual(code, 1)
         self.assertIn("work/a/out/one.txt", self.log("c"))
-        with mock.patch.dict(os.environ, {"PYTHONPATH": os.path.dirname(os.path.dirname(module))}):
+        with mock.patch.dict(os.environ, {"PYTHONPATH": os.path.dirname(os.path.dirname(module)) + os.pathsep + ROOT}):
             code = step_folders.run("c", self.work, [sys.executable, "-m", "foldtest.reader", os.path.join(self.work, "c", "in", "two.txt"),
                                                      os.path.join(self.work, "c", "out", "three.txt")])
         self.assertEqual(code, 0, self.log("c"))
