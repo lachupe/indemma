@@ -154,16 +154,21 @@
     "bake.layout_py.map_catalogue",
     "bake.layout_py.map_layout",
     "bake.layout_py.overlay_load",
+    "bake.layout_py.overlay_reads",
     "bake.layout_py.overlay_schema",
+    "bake.layout_py.path_rules",
+    "bake.layout_py.prove_paths",
     "bake.layout_py.rect_index",
     "bake.layout_py.relief_scale",
     "bake.layout_py.room_reads",
     "bake.layout_py.rule_settings",
+    "bake.layout_py.rule_views",
     "bake.layout_py.space_elevation",
     "bake.layout_py.space_entries",
     "bake.layout_py.space_ids",
     "bake.layout_py.space_rules_load",
-    "bake.layout_py.space_schema"
+    "bake.layout_py.space_schema",
+    "bake.layout_py.water_flow"
    ]
   },
   {

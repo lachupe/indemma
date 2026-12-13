@@ -2,18 +2,19 @@
 GroundChoice.of() puts on it, and the writers layers 1-3 call: set_bridges(), set_decks()."""
 from __future__ import annotations
 
-from bake.layout_py import rect_index
-from bake.layout_py.godot_values import NULL_CALLABLE, GodotObject, Transform3D, Vector2, Vector3i, native
+import math
+
+from bake.layout_py import rect_index as rx
+from bake.layout_py.godot_values import NULL_CALLABLE, GodotObject, Transform3D, Vector3i, native
 from bake.room_rules.room_facts import death_kind
-from bake.shared import exit_rule, keys, vec32
+from bake.shared import exit_rule, keys, vocab
+from bake.shared import vec32 as v32
 
 WORLD = ""
 RULES = ("displaced",)
 VERTICAL = ("up", "down")
 HORIZONTAL = ("west", "north", "east", "south")
 OFFSETS = (Vector3i(-1, 0, 0), Vector3i(0, 1, 0), Vector3i(1, 0, 0), Vector3i(0, -1, 0))
-ONE = Vector2(1.0, 1.0)
-IDENTITY = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
 OPPOSITE = {"west": "east", "east": "west", "north": "south", "south": "north", "up": "down", "down": "up"}
 
 
@@ -121,6 +122,21 @@ def reset_doors(doors):
         doors.props[name].clear()
 
 
+LEVEL_HEIGHT = 4.6
+SOURCE_FINE = 2
+TOWN_TERRAIN = ("CITY", "INDOORS", "ROAD")
+SETTLED_TERRAIN = ("CITY",)
+SETTLED_ICONS = ("town", "village")
+SETTLE_REACH = 2
+NO_ROOMS = ()
+ONE = (1.0, 1.0)
+IDENTITY = Transform3D(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0)
+
+
+class Unported(NotImplementedError):
+    pass
+
+
 def frame_of(layout, rid):
     frames = layout.frames
     if not frames.frame_of:
@@ -132,17 +148,308 @@ def frame_of(layout, rid):
 
 
 def space_of(layout, rid):
-    if not layout.frames.frame_of:
-        return WORLD
-    return layout.frames.frame_of.get(rid, WORLD)
-
-
-def group_of(layout, rid):
-    return layout.frames.group_of.get(rid, WORLD) if layout.frames.group_of else WORLD
+    frame_of_room = layout.frames.frame_of
+    return frame_of_room.get(rid, WORLD) if frame_of_room else WORLD
 
 
 def realised(layout, rid):
     return bool(layout.rects.realised) and rid in layout.rects.realised
+
+
+def cell_of(layout, rid):
+    local = layout.places.local
+    if local and rid in local:
+        return local[rid]
+    return mmapper_cell(layout, rid)
+
+
+def storey_of(layout, rid):
+    return cell_of(layout, rid)[2]
+
+
+def index_of(layout, frame):
+    if frame == WORLD:
+        return layout._world_cells
+    return layout.frames.cells.get(frame, {})
+
+
+def rooms_at(layout, frame, cell):
+    return index_of(layout, frame).get(cell, NO_ROOMS)
+
+
+def centre_of(layout, rid):
+    centres = layout.rects.centres
+    if rid in centres:
+        return tuple(centres[rid])
+    cell = cell_of(layout, rid)
+    return float(cell[0]), float(cell[1])
+
+
+def dims_of(layout, rid):
+    return tuple(layout.rects.sizes.get(rid, ONE))
+
+
+def rect_of(layout, rid):
+    size = dims_of(layout, rid)
+    x, y = v32.sub(centre_of(layout, rid), v32.mul(size, 0.5))
+    return x, y, size[0], size[1]
+
+
+def front_way(layout, space):
+    return layout.doors.front_ways.get(space, {})
+
+
+def space(layout, name):
+    if name in layout.frames.spaces:
+        return layout.frames.spaces[name]
+    return layout.frames.groups.get(name, {})
+
+
+def miniature_space(layout, name):
+    if name == WORLD or name not in layout.frames.spaces:
+        return False
+    record = layout.frames.spaces[name]
+    front = front_way(layout, name)
+    return str(record.get("display", "")) == "miniature" and bool(str(front.get("room", ""))) and str(front.get("dir", "")) not in VERTICAL
+
+
+def inside_instance(layout, rid):
+    name = space_of(layout, rid)
+    return name != WORLD and rid not in layout.rects.realised and not miniature_space(layout, name)
+
+
+def scale_of(layout, rid):
+    scales = layout.rects.scales
+    if rid in scales:
+        return scales[rid]
+    if inside_instance(layout, rid):
+        return 1.0
+    size = dims_of(layout, rid)
+    return min(1.0, math.sqrt(size[0] * size[1]))
+
+
+def in_open_space(layout, rid):
+    name = space_of(layout, rid)
+    return name != WORLD and name in layout.frames.spaces and bool(layout.frames.spaces[name].get("open", False))
+
+
+def drawn_frame(layout, name):
+    frame = name
+    if frame in layout.frames.groups:
+        frame = layout.frames.groups[frame]["parent"]
+    steps = 0
+    while frame != WORLD and miniature_space(layout, frame) and steps < 64:
+        frame = layout.frames.spaces[frame]["parent"]
+        steps += 1
+    return frame
+
+
+def terrain_of(layout, rid):
+    fields = layout.rooms[rid].get("fields", {})
+    return str(fields["terrain"][0]) if "terrain" in fields else "FIELD"
+
+
+def water(layout, rid):
+    return terrain_of(layout, rid) in vocab.terrain("water")
+
+
+def covered(layout, frame, cell):
+    return cell in layout.claimed.cells.get(frame, {})
+
+
+def river_under(layout, bridge):
+    for rid, under in layout.land.under.items():
+        if str(under[0]) == bridge:
+            return rid
+    return ""
+
+
+def is_deck(layout, rid):
+    return rid in layout.land.decks and not river_under(layout, rid)
+
+
+def side_doors_of(layout, rid):
+    at = layout.doors.side_doors.get(rid, {})
+    return {side: door for side, door in at.items() if not bool(door.get("marker", False))}
+
+
+def fronts_from(layout, rid):
+    return layout.frames.fronts_from.get(rid, ())
+
+
+def same_band(layout, a, b):
+    lifts = layout.lifted.lifts
+    if not lifts:
+        return True
+    la, lb = lifts.get(a, 0.0), lifts.get(b, 0.0)
+    if la == lb:
+        return True
+    return abs(la - lb) < LEVEL_HEIGHT * 0.5 * min(scale_of(layout, a), scale_of(layout, b))
+
+
+def has_land(layout):
+    sampler = layout.land.sampler
+    return not (sampler.kind == "callable" and sampler.text == "null::null")
+
+
+def beside(layout, rid, side):
+    frames, places, rects = layout.frames, layout.places, layout.rects
+    if not frames.frame_of and not places.local and not rects.sizes and not rects.centres:
+        return layout.cells.get(offset_cell(mmapper_cell(layout, rid), OFFSETS[side]), [])
+    index = index_of(layout, frame_of(layout, rid))
+    rect = rect_of(layout, rid)
+    found = []
+    banded = bool(layout.lifted.lifts)
+    for cell in rx.rect_cells(rx.side_strip(rect, side), storey_of(layout, rid)):
+        if cell not in index:
+            continue
+        for room in index[cell]:
+            other = rect_of(layout, room)
+            if room != rid and room not in found and rx.stands_across(rect, other, side) and (not banded or same_band(layout, rid, room)) \
+                    and (not banded or not rx.rects_overlap(rect, other)):
+                found.append(room)
+    return found
+
+
+def edge_cells(layout, rid, side):
+    if rid not in layout.rects.sizes and rid not in layout.rects.centres:
+        return [offset_cell(cell_of(layout, rid), OFFSETS[side])]
+    return rx.rect_cells(rx.side_strip(rect_of(layout, rid), side), storey_of(layout, rid))
+
+
+def is_free(layout, rect, frame, storey):
+    index = index_of(layout, frame)
+    if not index:
+        return True
+    for cell in rx.rect_cells(rect, storey):
+        for room in index.get(cell, ()):
+            if rx.rects_overlap(rx.rect_in(layout, room, frame), rect):
+                return False
+    return True
+
+
+def taken_by(layout, rect, frame, storey, except_=()):
+    found = []
+    index = index_of(layout, frame)
+    if not index:
+        return found
+    for cell in rx.rect_cells(rect, storey):
+        for room in index.get(cell, ()):
+            if room not in found and room not in except_ and rx.rects_overlap(rx.rect_in(layout, room, frame), rect):
+                found.append(room)
+    return found
+
+
+def cell_free(layout, frame, cell):
+    if not is_free(layout, rx.cell_rect(cell), frame, cell[2]):
+        return False
+    if cell in layout.doors.side_cells.get(frame, {}):
+        return False
+    return frame not in layout.claimed.cells or cell not in layout.claimed.cells[frame]
+
+
+def spaces_over(layout, frame, cell):
+    spaces = layout.frames.spaces
+    found = []
+    claimed = layout.claimed.cells.get(frame, {}).get(cell)
+    if claimed is not None and claimed in spaces and spaces[claimed]["display"] != "hidden":
+        found.append(claimed)
+    for other in layout.claimed.touching.get(frame, {}).get(cell, []):
+        if other not in found and other in spaces and spaces[other]["display"] != "hidden":
+            found.append(other)
+    for room in rooms_at(layout, frame, cell):
+        for name in layout.frames.fronts_from.get(room, []):
+            if name not in found and spaces[name]["parent"] == frame and spaces[name]["display"] != "hidden":
+                found.append(name)
+    return found
+
+
+def house_model(layout, name):
+    record = layout.frames.spaces.get(name)
+    return isinstance(record, dict) and bool(record.get("entry", {}).get("house_model", False))
+
+
+def left_for_another_frame(layout, frame, rid):
+    name = space_of(layout, rid)
+    if name == frame:
+        return False
+    return drawn_frame(layout, name) != frame and frame_of(layout, rid) != frame
+
+
+def settled(layout, cell, frame):
+    city = 0
+    claims = layout.claimed.cells.get(frame, {})
+    for dx in range(-SETTLE_REACH, SETTLE_REACH + 1):
+        for dy in range(-SETTLE_REACH, SETTLE_REACH + 1):
+            near = Vector3i(cell[0] + dx, cell[1] + dy, cell[2])
+            for room in rooms_at(layout, frame, near):
+                if terrain_of(layout, room) in SETTLED_TERRAIN:
+                    city += 1
+                    if dx == 0 and dy == 0 or city >= 2:
+                        return True
+            claimed = claims.get(near)
+            if claimed is not None and str(space(layout, str(claimed)).get("icon", "")) in SETTLED_ICONS:
+                return True
+    return False
+
+
+def holes(layout, frame):
+    if frame in layout.claimed.holes:
+        return list(layout.claimed.holes[frame])
+    spaces = layout.frames.spaces
+    candidates = {}
+    if frame != WORLD and str(spaces.get(frame, {}).get("icon", "")) == "ship":
+        return []
+    if frame == WORLD:
+        for name, record in spaces.items():
+            if record["parent"] == WORLD and not house_model(layout, name):
+                for rid in record["claimed"]:
+                    if left_for_another_frame(layout, frame, rid):
+                        candidates[mmapper_cell(layout, rid)] = True
+    elif frame in spaces and not house_model(layout, frame):
+        for rid in spaces[frame]["claimed"]:
+            if left_for_another_frame(layout, frame, rid):
+                candidates[mmapper_cell(layout, rid)] = True
+    packed, packed_storeys = [], []
+    for group, record in layout.frames.groups.items():
+        if drawn_frame(layout, group) != frame:
+            continue
+        members = record["members"]
+        if not members:
+            continue
+        bounds = rect_of(layout, str(members[0]))
+        for rid in members:
+            bounds = v32.merge(bounds, rect_of(layout, str(rid)))
+        packed.append(bounds)
+        packed_storeys.append(storey_of(layout, str(members[0])))
+    found = []
+    ground = 0 if frame == WORLD else int(space(layout, frame).get("front_level", 0))
+    for cell in candidates:
+        if rooms_at(layout, frame, cell) or covered(layout, frame, cell):
+            continue
+        in_group = False
+        for index in range(len(packed)):
+            in_group = in_group or (packed_storeys[index] == cell[2] and v32.has_point(packed[index], (float(cell[0]), float(cell[1]))))
+        if in_group:
+            continue
+        flanks = 0
+        for side in range(4):
+            beyond = Vector3i(cell[0] + OFFSETS[side][0], cell[1] + OFFSETS[side][1], cell[2] + OFFSETS[side][2])
+            if covered(layout, frame, beyond):
+                flanks += 1
+                continue
+            for rid in rooms_at(layout, frame, beyond):
+                if str(layout.rooms[rid]["fields"].get("terrain", [""])[0]) in TOWN_TERRAIN:
+                    flanks += 1
+                    break
+        if flanks >= 2 and not cell[2] < ground and settled(layout, cell, frame):
+            found.append(cell)
+    found.sort()
+    return found
+
+
+def group_of(layout, rid):
+    return layout.frames.group_of.get(rid, WORLD) if layout.frames.group_of else WORLD
 
 
 def realised_any(layout):
@@ -157,44 +464,8 @@ def cell_minus(a, b):
     return Vector3i(a.x - b.x, a.y - b.y, a.z - b.z)
 
 
-def cell_of(layout, rid):
-    local = layout.places.local
-    if local and rid in local:
-        return local[rid]
-    return mmapper_cell(layout, rid)
-
-
-def storey_of(layout, rid):
-    return cell_of(layout, rid).z
-
-
-def centre_of(layout, rid):
-    centres = layout.rects.centres
-    if rid in centres:
-        return centres[rid]
-    cell = cell_of(layout, rid)
-    return Vector2(float(cell.x), float(cell.y))
-
-
-def dims_of(layout, rid):
-    return layout.rects.sizes.get(rid, ONE)
-
-
-def rect_of(layout, rid):
-    size = dims_of(layout, rid)
-    half = vec32.mul(size, 0.5)
-    position = vec32.sub(centre_of(layout, rid), half)
-    return rect_index.rect(position[0], position[1], size[0], size[1])
-
-
 def cells_under(layout, rid):
-    return rect_index.rect_cells(rect_of(layout, rid), storey_of(layout, rid))
-
-
-def index_of(layout, frame):
-    if frame == WORLD:
-        return layout._world_cells
-    return layout.frames.cells.get(frame, {})
+    return rx.rect_cells(rect_of(layout, rid), storey_of(layout, rid))
 
 
 def own_world_cells(layout):
@@ -203,50 +474,12 @@ def own_world_cells(layout):
     return layout._world_cells
 
 
-def rooms_at(layout, frame, cell):
-    return index_of(layout, frame).get(cell, [])
-
-
-def space(layout, sid):
-    if sid in layout.frames.spaces:
-        return layout.frames.spaces[sid]
-    return layout.frames.groups.get(sid, {})
-
-
-def beside(layout, rid, side, same_band=None):
-    if not layout.frames.frame_of and not layout.places.local and not layout.rects.sizes and not layout.rects.centres:
-        return layout.cells.get(offset_cell(mmapper_cell(layout, rid), OFFSETS[side]), [])
-    index = index_of(layout, frame_of(layout, rid))
-    of = rect_of(layout, rid)
-    found = []
-    banded = bool(layout.lifted.lifts)
-    if banded and same_band is None:
-        raise NotImplementedError("MapLayout.beside on a banded layout needs GroundHeight.same_band")
-    for cell in rect_index.rect_cells(rect_index.side_strip(of, side), storey_of(layout, rid)):
-        if cell not in index:
-            continue
-        for room in index[cell]:
-            other = rect_of(layout, room)
-            if room != rid and room not in found and rect_index.stands_across(of, other, side) \
-                    and (not banded or same_band(rid, room)) and (not banded or not rect_index.rects_overlap(of, other)):
-                found.append(room)
-    return found
-
-
-def front_way(layout, sid):
-    return layout.doors.front_ways.get(sid, {})
-
-
-def miniature_space(layout, sid):
-    if sid == WORLD or sid not in layout.frames.spaces:
-        return False
-    record = layout.frames.spaces[sid]
-    front = front_way(layout, sid)
-    return str(record.get("display", "")) == "miniature" and str(front.get("room", "")) != "" and str(front.get("dir", "")) not in VERTICAL
-
-
 def chain_of(layout, frame):
     return layout.frames.chain.get(frame, IDENTITY)
+def _object(cls, *pairs):
+    return GodotObject(cls, dict(pairs))
+
+
 def _object(cls, *pairs):
     return GodotObject(cls, dict(pairs))
 

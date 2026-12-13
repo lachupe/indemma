@@ -33,19 +33,18 @@ class Overlay:
 class Layout:
     WORLD = map_layout.WORLD
 
-    def __init__(self, state, same_band=None):
+    def __init__(self, state):
         self.state = state
-        self.same_band = same_band
 
     def beside(self, rid, side):
-        return map_layout.beside(self.state, rid, side, self.same_band)
+        return map_layout.beside(self.state, rid, side)
 
 
 class Reads:
-    def __init__(self, catalogue, overlay, layout, same_band=None):
+    def __init__(self, catalogue, overlay, layout):
         self.catalogue = Catalogue(catalogue)
         self.overlay = Overlay(overlay) if overlay is not None else None
-        self.layout = Layout(layout, same_band)
+        self.layout = Layout(layout)
         self.sky = sky_mod.Sky(self.catalogue, self.overlay, self.layout)
 
     def up_a_tree(self, rid):
