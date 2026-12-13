@@ -111,14 +111,14 @@ ARGUMENT_INPUTS = {"map": "read", "arda": "fit", "readings": "solve", "settle": 
                    "front_stairs": "planes",
                    "people": "read",
                    "recipe": "read", "found": "read", "spaces": "read", "statements": "solve", "facts": "solve", "facts_hand": "solve",
-                   "pandora_areas": "solve", "pandora_match": "solve", "relief": "solve", "pandora": "read",
+                   "pandora_areas": "solve", "relief": "solve",
 }
 
 
 def source_arguments(map_path=None):
-    """The arguments every step reads outside the project: the map (default paths.map_path()) and the store's Pandora map."""
+    """The arguments every step reads outside the project: the map (default paths.map_path())."""
     from bake.shared import paths
-    return {"map": map_path or paths.map_path(), "pandora": paths.pandora()}
+    return {"map": map_path or paths.map_path()}
 
 
 @reads.for_caller

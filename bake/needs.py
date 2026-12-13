@@ -19,7 +19,7 @@ from bake import bake_inputs
 
 PROJECT = manifest.PROJECT
 
-HELD_ARGUMENTS = ("map", "pandora")
+HELD_ARGUMENTS = ("map",)
 PINNED_KNOBS = manifest.RUN_KNOBS + ("PYTHONHASHSEED",)
 
 
@@ -42,7 +42,7 @@ def _held(name, recorded):
 
 def readers(name):
     """The steps that read input `name`."""
-    if name in ("arg:map", "arg:pandora"):
+    if name == "arg:map":
         return ["every step"]
     from bake.inputs import folk
     steps = ["world"]

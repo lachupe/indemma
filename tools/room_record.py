@@ -76,10 +76,10 @@ class Sources:
     """Every file the record joins, loaded once."""
 
     def __init__(self, map_path=None):
-        from bake.inputs import pandora_match
+        from bake.inputs import pandora_survey
         from bake.shared import keys as room_keys, paths
         self.map_path = map_path or paths.map_path()
-        self.mm = pandora_match.load_mmapper(self.map_path)
+        self.mm = pandora_survey.load_mmapper(self.map_path)
         self.keys = room_keys.overlay_keys(self.mm)
         self.rr, self.sd = {}, {}      # key -> (area, row)
         for path in sorted(glob.glob(os.path.join(ROOT, 'data/world/readings/*.jsonl.gz'))):

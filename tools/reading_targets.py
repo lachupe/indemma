@@ -370,11 +370,12 @@ def group(reasons):
 
 def context(map_path, readings_dir):
     import gzip
-    from bake.inputs import pandora_match as pm
+    from bake.inputs import pandora_survey
+    from bake.shared import keys as room_keys
     from bake.facts import terrain_facts as tf
-    mm = pm.load_mmapper(map_path)
-    keys = pm.overlay_keys(mm)
-    rkeys = pm.overlay_keys(mm)
+    mm = pandora_survey.load_mmapper(map_path)
+    keys = room_keys.overlay_keys(mm)
+    rkeys = room_keys.overlay_keys(mm)
     readings = tf.load_readings(mm, readings_dir)
     fpath = os.path.join(ROOT, "data", "world", "features.json.gz")
     features = json.load(gzip.open(fpath, "rt"))["rooms"] if os.path.exists(fpath) else {}

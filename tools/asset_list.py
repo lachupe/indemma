@@ -284,9 +284,10 @@ def generate(world, map_path=None, root=ROOT, release="", scan=True):
     uses = Uses(pieces)
     key_to_id = {}
     if map_path and os.path.exists(map_path):
-        from bake.inputs import pandora_match as pm
-        mm = pm.load_mmapper(map_path)
-        key_to_id = {key: str(i) for i, key in pm.overlay_keys(mm).items()}
+        from bake.inputs import pandora_survey
+        from bake.shared import keys as room_keys
+        mm = pandora_survey.load_mmapper(map_path)
+        key_to_id = {key: str(i) for i, key in room_keys.overlay_keys(mm).items()}
     props_uses(uses, read(os.path.join(root, PROPS), {}), read(os.path.join(root, RULES), {}), key_to_id)
     sides = os.path.join(world, "side_pieces.bin")
     if os.path.exists(sides):

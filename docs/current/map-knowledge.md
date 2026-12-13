@@ -140,8 +140,9 @@ relief reading is a reading, not Pandora (below). It is in the store:
 `python3 tools/store_paths.py pandora` (`PANDORA_MAP` overrides).
 
 - `data/world/pandora_areas.json` defines each area on MMapper's graph (anchors, ways in, stop rules, a hand list),
-  with `kind` `local_space` or `surface` and `draft`.
-- `pandora_match.py --area=NAME --report [--holdout]` pairs rooms (unique texts as seeds, then exits) into
+  with `kind` `local_space` or `surface` and `draft`. Release step 1m (`bake/inputs/area_masks.py`, FEAT.607) resolves
+  each area into its rooms on MMapper's graph alone, as `area_mask` pieces of the store; no bake step reads the Pandora map.
+- `pandora_match.py --area=NAME --report [--holdout]` (a tool for the seed layer, outside the bake) pairs rooms (unique texts as seeds, then exits) into
   `pandora_match.json`; it exits 1 when an area that is not a draft is under 70% matched, or an anchor is not matched
   at high through its exit.
 - `pandora_place.py --area=NAME --draft --out=FILE` seeds a local-space area's first positions into a file of its own
@@ -153,8 +154,8 @@ relief reading is a reading, not Pandora (below). It is in the store:
 
 `tools/relief_read.py --area=NAME --arda=DIR --spaces=FILE --report` reads where each outdoor room of an
 area stands between the valley floor and the summit. It is a READING (the room's words against the heightmap), and it
-takes nothing from Pandora: its Pandora inputs (`--facts` slopes, `--pandora-order`) were removed 2026-11-02; only the
-area's room mask still comes from `pandora_match.json`. It uses three contexts per room and exit: the room's text, a zone
+takes nothing from Pandora: its Pandora inputs (`--facts` slopes, `--pandora-order`) were removed 2026-11-02; the
+area's room mask comes from step 1m's `area_mask` pieces. It uses three contexts per room and exit: the room's text, a zone
 model and the bake's heightmap. It solves heights along the trunk (feet, rivers, trails), then hangs the other rooms
 from it and lists the exits that are climbs. Model readings it was given are kept in the output and reused.
 

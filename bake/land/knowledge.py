@@ -151,13 +151,14 @@ def area_facts(generated, name):
     return taken, held
 
 
-def load_layer(rooms, map_path, wanted, paths, recipe):
+def load_layer(rooms, map_path, wanted, paths, recipe, masks=None):
     """The knowledge layer as the bake applies it: {"areas": [area...], "surface": [...], "absent": set of room ids,
     "key_of": {room id: overlay key}, "report": {...}}. `wanted`: the areas' names, None for every area of
     pandora_areas.json that is not a draft, [] for none. An area: name, kind, draft, mask and border (room ids),
     facts (generated and the hand's, by id), pins (room id -> height), veto (fact ids), settings.
-    An area asked for, by name or by the default, that cannot be applied stops the bake: a missing or unreadable file,
-    a match or facts file made from another map, an area the matcher refused. Only --areas=none bakes without the layer."""
+    `masks`: the area masks {name: piece} (bake/inputs/area_masks.py, step 1m's pieces), None to read them from the store.
+    An area asked for, by name or by the default, that cannot be applied stops the bake: a missing or unreadable file, a facts file
+    made from another map, masks naming rooms this map has not, an area step 1m found faulty. Only --areas=none bakes without the layer."""
     layer = {"areas": [], "surface": [], "absent": set(), "key_of": {},
              "report": {"applied": [], "not_applied": {}, "notes": [], "hand_ignored": []}}
     report = layer["report"]
@@ -187,25 +188,26 @@ def load_layer(rooms, map_path, wanted, paths, recipe):
     if not names:
         return layer
     try:
-        with open(paths["match"], encoding="utf-8") as handle:
-            match = json.load(handle)
         with open(paths["facts"], encoding="utf-8") as handle:
             generated = json.load(handle)
     except (OSError, ValueError):
-        refuse("%s or %s cannot be read" % (paths["match"], paths["facts"]))
+        refuse("%s cannot be read" % paths["facts"])
     hand = {}
     try:
         with open(paths["hand"], encoding="utf-8") as handle:
             hand = json.load(handle)
     except (OSError, ValueError):
         report["notes"].append("no hand file at %s" % paths["hand"])
-    if match.get("map", {}).get("sha1") != sha1_of(map_path):
-        refuse("%s was made from another map than %s: release step 1m makes it from the map" % (os.path.basename(paths["match"]), os.path.basename(map_path)))
-    if generated.get("map", {}).get("sha1") != match["map"]["sha1"]:
-        refuse("%s was made from another map than the match: release step 1t makes it from the match" % os.path.basename(paths["facts"]))
-    from bake.inputs import pandora_match
+    map_sha1 = sha1_of(map_path)
+    if generated.get("map", {}).get("sha1") != map_sha1:
+        refuse("%s was made from another map than %s: release step 1t makes it from the map" % (os.path.basename(paths["facts"]), os.path.basename(map_path)))
+    from bake.inputs import area_masks, pandora_survey
     from bake.shared import keys as room_keys
-    keys = room_keys.overlay_keys(pandora_match.load_mmapper(map_path))
+    keys = room_keys.overlay_keys(pandora_survey.load_mmapper(map_path))
+    masks = area_masks.load() if masks is None else masks
+    stale = area_masks.unknown_rooms({name: masks[name] for name in names if name in masks}, keys.values())
+    if stale:
+        refuse("the area masks of %s name rooms this map has not: release step 1m makes them from the map" % ", ".join(stale))
     key_of = {str(i): key for i, key in keys.items() if str(i) in rooms}
     id_of = {key: i for i, key in key_of.items()}
     layer["key_of"] = key_of
@@ -227,15 +229,15 @@ def load_layer(rooms, map_path, wanted, paths, recipe):
         return made
 
     for name in names:
-        config, area = known[name], match.get("areas", {}).get(name)
+        config, area = known[name], masks.get(name)
         if area is None or not area.get("ok"):
-            refuse("%s: %s" % (name, "not in the match file" if area is None else area.get("message", "refused by the matcher")))
+            refuse("%s: %s" % (name, "no area mask (release step 1m)" if area is None else area.get("message", "faulty")))
         entry = {"name": name, "kind": config.get("kind", "surface"), "draft": bool(config.get("draft")),
                  "title": config.get("title", ""), "mask": {id_of[k] for k in area.get("mask", []) if k in id_of},
                  "border": {id_of[k] for k in area.get("border", []) if k in id_of},
                  "facts": [], "pins": {}, "veto": set(), "settings": layer_settings(recipe, name)}
         if entry["kind"] == "surface" and entry["settings"]["prior"] == "relief":
-            entry["relief"] = load_relief(paths["relief"], name, match["map"]["sha1"], id_of, entry["settings"]["relief_with"])
+            entry["relief"] = load_relief(paths["relief"], name, map_sha1, id_of, entry["settings"]["relief_with"])
         taken, held = area_facts(generated, name)
         for raw in taken:
             fact = fact_of(raw)

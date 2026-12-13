@@ -219,9 +219,10 @@ class NoChange(unittest.TestCase):
 class MistyBlock(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        from bake.inputs import pandora_match as pm
-        cls.mm = pm.load_mmapper(MAP)
-        cls.keys = pm.overlay_keys(cls.mm)
+        from bake.inputs import pandora_survey
+        from bake.shared import keys as room_keys
+        cls.mm = pandora_survey.load_mmapper(MAP)
+        cls.keys = room_keys.overlay_keys(cls.mm)
         with open(MATCH, encoding="utf-8") as handle:
             mask = json.load(handle)["areas"]["misty-block"]["mask"]
         readings = tf.load_readings(cls.mm, os.path.join(ROOT, "data/world/readings"))

@@ -70,6 +70,7 @@
    "name": "inputs",
    "modules": [
     "bake.inputs",
+    "bake.inputs.area_masks",
     "bake.inputs.bed_cells_fault",
     "bake.inputs.core_claims",
     "bake.inputs.curtain_spec",
@@ -191,9 +192,9 @@
       "bake.facts.transform_facts"
      ]
     },
-    "pandora_match": {
+    "area_masks": {
      "python": [
-      "bake.inputs.pandora_match"
+      "bake.inputs.area_masks"
      ]
     },
     "terrain_facts": {
@@ -219,7 +220,7 @@
     }
    },
    "entry": [
-    "bake.inputs.pandora_match",
+    "bake.inputs.area_masks",
     "relief_read"
    ]
   },

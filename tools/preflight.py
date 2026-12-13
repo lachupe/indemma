@@ -100,7 +100,8 @@ def map_bound(map_path, root=ROOT, tier=None):
     except SystemExit as refusal:
         return [(room_keys.LINEAGE_PATH, str(refusal.code))]
     from bake.land import knowledge
-    from bake.inputs import pandora_match
+    from bake.inputs import pandora_survey
+    from bake.shared import keys as room_keys
     problems = []
 
     def load(rel):
@@ -111,7 +112,7 @@ def map_bound(map_path, root=ROOT, tier=None):
             problems.append((rel, "cannot be read: %s" % error))
             return None
 
-    mm = pandora_match.load_mmapper(map_path)
+    mm = pandora_survey.load_mmapper(map_path)
     keys = room_keys.overlay_keys(mm)
     id_of = {key: i for i, key in keys.items()}
     relief, recipe, areas = load(RELIEF), load("data/world/bake.json"), load(AREAS)

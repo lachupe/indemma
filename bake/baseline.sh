@@ -104,7 +104,7 @@ bake() {  # bake TIER OUT
   local -a command
   mapfile -t command < <(python3 -m bake.recipe command "baseline-$tier" "--map=$map" "--arda=$arda" "--settle=$inputs/4/out/settle_input.json" \
     "--census=$inputs/4/out/census_storyoff.json" "--readings=$inputs/2/out/reading_facts.json" "--edges=$inputs/3/out/edges.json.gz" \
-    "--people=$inputs/2p/out/people.json" "--front-stairs=$inputs/3l/out/front_stairs.json" "--pandora-match=$inputs/1m/out/pandora_match.json" \
+    "--people=$inputs/2p/out/people.json" "--front-stairs=$inputs/3l/out/front_stairs.json" \
     "--facts=$inputs/1t/out/terrain_facts.json" "--relief=$inputs/1r/out/relief.json" "--workers=$workers" "--dump=$out/inputs.pkl" "--out=$out/world")
   nice -n "$NICE" "${command[@]}" > "$out/bake.log" 2>&1
   code=$?

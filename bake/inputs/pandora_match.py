@@ -6,7 +6,8 @@ The tool pairs rooms of the two maps over the whole world, then keeps the pairs 
 defined on MMapper's graph by data/world/pandora_areas.json (anchors, ways in, a traversal with stop rules, or a
 hand list), not by Pandora's region tags, which were made by hand.
 
-  tools/pandora_match.py --all --out=FILE      every area of the config (the bake's step 1m; a release ships data/world/pandora_match.json)
+  tools/pandora_match.py --all --out=FILE      every area of the config (a tool for the seed layer's regeneration; no bake step reads
+                                               it: release step 1m resolves the areas alone, bake/inputs/area_masks.py)
   tools/pandora_match.py --area=noc --report --out=FILE   one area (the others in FILE are kept), with the report
   tools/pandora_match.py --all --holdout       the hold-out tests on the real maps (hide seeds, match them again)
   tools/pandora_match.py --selftest            a made-up pair of maps: a split, a merge, a moved room; needs no file
@@ -68,6 +69,7 @@ import re
 import statistics
 import sys
 
+from bake.inputs import area_masks  # noqa: E402
 from bake.shared import exit_rule  # noqa: E402
 from bake.inputs.pandora_survey import load_mmapper, load_pandora, key as text_key  # noqa: E402
 from bake.shared import map_seed  # noqa: E402
@@ -436,65 +438,10 @@ class Matcher:
 
 # --- Areas: masks on MMapper's graph -----------------------------------------------------------------------
 
-class Areas:
+class Areas(area_masks.AreaGraph):
     def __init__(self, mm, M, keys):
-        self.mm, self.M, self.keys = mm, M, keys
-        self.by_key = {k: i for i, k in keys.items()}
-
-    def room(self, ref):
-        """A room of the config: an overlay key, `map:<MMapper id>` or a bare MMapper id (not stable across exports)."""
-        if isinstance(ref, int) or str(ref).isdigit() or str(ref).startswith('map:'):
-            i = int(str(ref).replace('map:', ''))
-            if i not in self.mm:
-                raise ValueError('no MMapper room %s' % ref)
-            return i
-        if ref not in self.by_key:
-            raise ValueError('no room keyed %s in this map' % ref)
-        return self.by_key[ref]
-
-    def way(self, row, label):
-        """An anchor or a check: {'from': outside room, 'exit': direction, 'room': the room entered}."""
-        a, d = self.room(row['from']), row['exit']
-        targets = self.mm[a]['exs'].get(d, [])
-        b = self.room(row['room']) if 'room' in row else (targets[0] if len(targets) == 1 else None)
-        if b is None or b not in targets:
-            raise ValueError('%s: exit %s of %s (%s) does not lead to %s' % (label, d, row['from'], self.mm[a]['name'], row.get('room')))
-        return a, d, b
-
-    def mask(self, cfg):
-        """The area's rooms, in the order the traversal found them, and its ways in [(outside, dir, inside)]."""
-        mm, stop = self.mm, cfg.get('stop', {})
-        ways = [self.way(row, row.get('id', 'anchor')) for row in cfg.get('anchors', [])]
-        for row in cfg.get('entries', []):
-            a = self.room(row['room'])
-            for b in mm[a]['exs'].get(row['exit'], []):
-                if (a, row['exit'], b) not in ways:
-                    ways.append((a, row['exit'], b))
-        closed = {self.room(r) for r in stop.get('rooms', [])} | {a for a, _, _ in ways}
-        cut = set()
-        for row in stop.get('exits', []):
-            a = self.room(row['room'])
-            cut |= {frozenset((a, b)) for b in mm[a]['exs'].get(row['exit'], [])}
-        areas, terrain, box = stop.get('areas'), set(stop.get('terrain', [])), stop.get('box')
-        most, far = stop.get('max_rooms', 10 ** 9), stop.get('max_hops', 10 ** 9)
-        hand = [self.room(r) for r in cfg.get('rooms', [])]
-        start = [self.way(row, row.get('id', 'anchor'))[2] for row in cfg.get('anchors', [])]
-        found = {i: 0 for i in start}
-        queue = collections.deque(start)
-        while queue and len(found) < most:
-            a = queue.popleft()
-            if found[a] >= far:
-                continue
-            for b in sorted(self.M.adj[a]):
-                room = mm[b]
-                if (b in found or b in closed or frozenset((a, b)) in cut or len(found) >= most
-                        or (areas is not None and room['area'] not in areas) or room['terrain'] in terrain
-                        or (box and not (box[0] <= room['x'] <= box[1] and box[2] <= room['y'] <= box[3]))):
-                    continue
-                found[b] = found[a] + 1
-                queue.append(b)
-        order = list(found) + [i for i in hand if i not in found]
-        return order, ways
+        super().__init__(mm, keys, M.adj)
+        self.M = M
 
     def check(self, row, match, P, is_anchor=False):
         """One anchor or check: matched at high, through the exit expected, to the Pandora room expected. A check
