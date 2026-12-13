@@ -61,14 +61,14 @@ class ReleaseDryRun(unittest.TestCase):
 
     def recipe_of(self, tag, tier, out, **more):
         return recipe.command(tier, MAP, out, arda=store_paths.arda(),
-                              edges=into(tag, "edges.json.gz"), people=into(tag, "people.json"),
+                              people=into(tag, "people.json"),
                               front_stairs=into(tag, "front_stairs.json"), **more)
 
     def test_stage_one_and_two_are_the_recipes(self):
         self.assertEqual(after(self.steps[5], "python3"), self.recipe_of("5", "release-land", out_of("5"), keep=out_of("5", "keep")))
         self.assertEqual(self.steps[5][:2], ["env", "MUME_BAKE_RUNS=" + out_of("5", "runs")])
         two = self.recipe_of("7", "release-world", out_of("7"), snapshot_run=into("7", "runs") + "/<stage 1's run>",
-                             edge_land=into("7", "edges_land.json.gz"), keep=into("7", "keep"))
+                             keep=into("7", "keep"))
         self.assertEqual(after(self.steps[7], "python3"), two)
         self.assertEqual(self.steps[7][0], "python3", "stage 2 keeps no snapshot run")
 
@@ -420,7 +420,7 @@ class ReleaseResume(StubRelease):
 
 
 class Tiers(unittest.TestCase):
-    steps = dict(edges="/e", people="/p", front_stairs="/f")
+    steps = dict(people="/p", front_stairs="/f")
     paths = dict(steps, arda="/a", workers=8, dump="/d/inputs.pkl", keep="/k")
 
     def test_release_stage_two_ships_the_ledges_from_the_notch(self):
@@ -447,8 +447,9 @@ class Tiers(unittest.TestCase):
     def test_every_tier_takes_the_steps_files_and_has_no_default(self):
         for tier in recipe.TIERS:
             argv = recipe.command(tier, MAP, "/o", **self.paths)
-            self.assertEqual([argv[argv.index(flag) + 1] for flag in ("--edges", "--people", "--front-stairs")],
-                             ["/e", "/p", "/f"])
+            self.assertEqual([argv[argv.index(flag) + 1] for flag in ("--people", "--front-stairs")],
+                             ["/p", "/f"])
+            self.assertNotIn("--edges", argv)
             for left in self.steps:
                 with self.assertRaises(ValueError, msg=(tier, left)):
                     recipe.command(tier, MAP, "/o", **dict(self.paths, **{left: None}))

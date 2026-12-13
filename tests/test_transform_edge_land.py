@@ -262,6 +262,37 @@ class Step(unittest.TestCase):
             self.assertNotEqual(tel.faces_key("code", self.inputs[0], other, [FACE], {}), key, name)
             key = tel.faces_key("code", self.inputs[0], other, [FACE], {})
 
+    def test_load_answered_matches_written_file_and_raises_before_run(self):
+        import gzip
+        self.put(faced_table())
+        with self.assertRaises(LookupError):
+            tel.load_answered(self.inputs[0], store_file=self.path)
+        self.run_step(given({FACE: True}))
+        loaded = tel.load_answered(self.inputs[0], store_file=self.path)
+        with gzip.open(self.out, "rb") as handle:
+            written = handle.read()
+        self.assertEqual(edge_pieces.text(loaded), written)
+
+    def test_world_bake_stage_two_reads_answered_store_pieces(self):
+        from types import SimpleNamespace
+        from unittest import mock
+        sys.path.insert(0, os.path.join(ROOT, "tools"))
+        import world_bake
+        self.put(faced_table())
+        args = SimpleNamespace(map=self.inputs[0], ledges=True, tile_pieces="world")
+        with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": self.path}):
+            with self.assertRaises(LookupError):
+                world_bake.edges_table_of(SimpleNamespace(args=args))
+        self.run_step(given({FACE: True}))
+        ctx = SimpleNamespace(args=args)
+        with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": self.path}):
+            table = world_bake.edges_table_of(ctx)
+            self.assertIs(world_bake.edges_houses_of(ctx), table)
+            digest = world_bake.edges_digest_of(args)
+        self.assertIn(tel.ANSWER, digest)
+        self.assertIn(tel.ASKED, digest)
+        self.assertNotIn("land_if", table)
+
 
 if __name__ == "__main__":
     unittest.main()
