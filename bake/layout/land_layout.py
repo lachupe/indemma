@@ -7,6 +7,7 @@ from bake.layout import baked_layout
 from bake.layout.layout_rows import f32
 from bake.room_rules.room_facts import reads
 from bake.shared import grid, plate_rim, relief_height
+from bake.shared import vec32 as v32
 
 WORLD = ""
 CELL = grid.CELL_UNITS
@@ -453,8 +454,8 @@ class LandLayout:
 
     def surfaced_floor(self, rid, local):
         placed = self.room_transform(rid)
-        x, _, z = transform_point(placed, (local[0], 0.0, local[2]))
-        return self.at(x, z) - placed[1][1]
+        x, _, z = transform_point(placed, v32.v3(local[0], 0.0, local[2]))
+        return self.at(x, z) - placed[10]
 
     def drawn_floor(self, rid, local):
         if self.surfaced(rid):
@@ -504,18 +505,22 @@ class LandLayout:
             steps += 1
         return False
 
+    def size_offset(self, rid):
+        if self._room(rid, "rects/centres") is None:
+            return 0.0, 0.0, 0.0
+        (cx, cy), (x, y, _) = self.centre_of(rid), self.cell_of(rid)
+        return v32.v3((cx - x) * CELL, 0.0, -(cy - y) * CELL)
+
     def room_transform(self, rid, active=WORLD):
-        frame, (x, y, z) = self.frame_of(rid), self.cell_of(rid)
-        w, h = self.dims_of(rid)
-        relief = self.relief_scale(rid)
-        sx, sz = f32(w * relief), f32(h * relief)
-        cx, cy = self.centre_of(rid)
-        offset = ((cx - x) * CELL, (cy - y) * CELL)
-        basis = ((sx, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, sz))
+        frame, cell = self.frame_of(rid), self.cell_of(rid)
+        size = v32.mul(self.dims_of(rid), self.relief_scale(rid))
+        basis = v32.IDENTITY if size == (1.0, 1.0) else v32.basis_scale((size[0], 1.0, size[1]))
+        offset = self.size_offset(rid)
         if frame == active:
-            return basis, (f32(x * CELL + offset[0]), f32(z * grid.LEVEL_HEIGHT + self.room_floor(rid)), f32(-y * CELL - offset[1]))
-        own = (basis, (x * CELL + offset[0], z * grid.LEVEL_HEIGHT + self.open_lift(rid), -y * CELL - offset[1]))
-        return transform_mul(self.frame_in(frame, active), own)
+            return basis + v32.add(v32.v3(cell[0] * CELL, cell[2] * grid.LEVEL_HEIGHT + self.room_floor(rid), -cell[1] * CELL), offset)
+        own = basis + v32.add(v32.add(units(cell), offset), v32.mul(UP, self.open_lift(rid)))
+        shift = v32.IDENTITY + v32.neg(units((0, 0, 0)))
+        return transform_mul(transform_mul(shift, self.frame_in(frame, active)), own)
 
     def plate(self, rid):
         return self._checked("land_plate", rid, lambda: self.land.plates.get(rid))
@@ -583,7 +588,8 @@ class LandLayout:
         return None
 
 
-IDENTITY = (((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)), (0.0, 0.0, 0.0))
+IDENTITY = v32.IDENTITY + (0.0, 0.0, 0.0)
+UP = (0.0, 1.0, 0.0)
 
 
 def token_prefix(kind, stage):
@@ -627,32 +633,23 @@ def state_plain(value, held=None):
 
 
 def transform_of(v):
-    return (tuple(float(n) for n in v[0:3]), tuple(float(n) for n in v[3:6]), tuple(float(n) for n in v[6:9])), \
-        tuple(float(n) for n in v[9:12])
+    return tuple(v32.r(n) for n in v[0:12])
 
 
-def basis_apply(basis, p):
-    return tuple(basis[0][i] * p[0] + basis[1][i] * p[1] + basis[2][i] * p[2] for i in range(3))
+def units(cell):
+    return v32.v3(cell[0] * CELL, cell[2] * grid.LEVEL_HEIGHT, -cell[1] * CELL)
 
 
 def transform_point(t, p):
-    moved = basis_apply(t[0], p)
-    return tuple(f32(moved[i] + t[1][i]) for i in range(3))
+    return v32.transform_xform(t, p)
 
 
 def transform_mul(a, b):
-    return tuple(basis_apply(a[0], column) for column in b[0]), tuple(basis_apply(a[0], b[1])[i] + a[1][i] for i in range(3))
+    return v32.transform_mul(a, b)
 
 
 def transform_inverse(t):
-    (a, d, g), (b, e, h), (c, f, k) = t[0]
-    det = a * (e * k - f * h) - b * (d * k - f * g) + c * (d * h - e * g)
-    rows = ((e * k - f * h, c * h - b * k, b * f - c * e),
-            (f * g - d * k, a * k - c * g, c * d - a * f),
-            (d * h - e * g, b * g - a * h, a * e - b * d))
-    inverse = tuple(tuple(rows[i][j] / det for i in range(3)) for j in range(3))
-    moved = basis_apply(inverse, t[1])
-    return inverse, tuple(-n for n in moved)
+    return v32.transform_affine_inverse(t)
 
 
 def rects_overlap(a, b):
