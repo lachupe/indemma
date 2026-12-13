@@ -105,14 +105,12 @@ class ReleaseDryRun(unittest.TestCase):
         self.assertEqual(by["terrain facts"][:3], ["python3", "-m", "bake.facts.terrain_facts"])
         self.assertEqual(by["rooms"][:3], ["python3", "-m", "bake.rooms.transform_rooms"])
         self.assertNotIn("bake facts", by)
-        self.assertIn("--people=%s" % into("3l", "people.json"), by["rooms layout"])
+        self.assertFalse(any(word.startswith("--people") for word in by["rooms layout"]), by["rooms layout"])
         self.assertIn("--front-stairs=%s" % out_of("3l", "front_stairs.json"), by["rooms layout"])
         self.assertIn("--out=%s" % out_of("3r", "rooms.json.gz"), by["rooms"])
         ways = [words for words in self.every[6] if "bake.ways.land_ways" in words]
-        self.assertEqual(ways, [["python3", "-m", "bake.ways.land_ways", "--map=" + MAP, "--land=" + into("6w"),
-                                 "--edges=" + into("6w", "edges_land.json.gz")]])
-        self.assertEqual(self.every[8][0], ["python3", "-m", "bake.ways.seat_pieces", "--map=" + MAP, "--world=" + into("8s"),
-                                            "--edges=" + into("8s", "edges_land.json.gz")])
+        self.assertEqual(ways, [["python3", "-m", "bake.ways.land_ways", "--map=" + MAP]])
+        self.assertEqual(self.every[8][0], ["python3", "-m", "bake.ways.seat_pieces", "--map=" + MAP, "--world=" + into("8s")])
         self.assertEqual(self.every[8][1], ["python3", "-m", "bake.ways.way_export", "export", "--out=" + out_of("8w")])
 
     def test_the_layout_runs_before_the_edges_and_the_edges_before_the_rooms(self):
@@ -448,7 +446,7 @@ class Tiers(unittest.TestCase):
             argv = recipe.command(tier, MAP, "/o", **self.paths)
             for flag in ("--people", "--front-stairs", "--edges"):
                 self.assertNotIn(flag, argv, (tier, flag))
-        for tag in ("5", "7"):
+        for tag in ("5", "6e", "6w", "7", "8s", "8"):
             reads = recipe.RELEASE_STEPS[tag].reads
             self.assertIn(("store", "people"), reads, tag)
             self.assertIn(("store", "layout_stair"), reads, tag)

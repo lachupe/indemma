@@ -107,7 +107,7 @@ def write_ways(given, emit, folder, land=None):
         try:
             land_ways.put(store, game_file.read_file(emit))
             with store.tx() as tx:
-                land_ways.decided(tx, land_ways.ways_on(tx, world_of(given), land_of(given, folder, land), {}), land_ways.sides_of(edges_file), say=quiet)
+                land_ways.decided(tx, land_ways.ways_on(tx, world_of(given), land_of(given, folder, land), {}), land_ways.sides_of(paths.read_json(edges_file)), say=quiet)
             table = pw.read_edges(edges_file)
             answers, _unseated, _unlaid = side_pieces.face_walls({}, [], way_records.sides(way_records.taken(store, "gates")), {e["key"]: e for e in table["edges"]})
             with store.tx() as tx:
