@@ -156,10 +156,12 @@ class Rows:
         self.rank = {room: int(plain(record.get("k", -1))) for room, record in rooms.items()}
         self.behind = {room: bool(plain(record.get("b", False))) for room, record in rooms.items()}
         drawn = []
+        self.seen = {}
         for room, record in rooms.items():
             box = bounds(record.get("r"))
             if box is not None and int(plain(record.get("z", -1))) == 0:
                 drawn.append((room, box, digest_of({k: v for k, v in record.items() if k != "k"})))
+            self.seen[str(room)] = {"row": digest_of(record), "box": list(box) if box is not None else None}
         self.rooms = Located(drawn)
         feet = section.get(room_rows.FEET) or {}
         self.feet = Located([(space, box, digest_of({k: v for k, v in record.items() if k != "watch"}))
@@ -260,11 +262,39 @@ def drawn_bytes(level):
     return flf.side_of(level) * flf.side_of(level) * 4 * level["passes"]
 
 
-def draw_step(reads, keys, draw, store=None, say=print):
+def moved_rooms(record):
+    held = []
+    for room in getattr(record, "moved", {}).get("rooms", ()):
+        boxes = [r["box"] for r in (record.prev["room"].get(room), record.new["room"].get(room)) if r and r.get("box")]
+        held.extend((room, box, None) for box in boxes)
+    return Located(held)
+
+
+def plan_report(record, keys, names, say=print):
+    dirty = [k for k in keys if names[k] in record.dirty]
+    counts = tile_pieces.reason_counts(record)
+    moved = getattr(record, "moved", {"ctx": [], "rooms": []})
+    say("far levels plan: %d of %d tiles to draw; reasons (tiles each): %s" % (
+        len(dirty), len(keys), "; ".join("%s %d" % kv for kv in sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))) or "none"))
+    say("far levels plan: changed: ctx %s; %d rooms %s" % (",".join(moved["ctx"]) or "same", len(moved["rooms"]),
+                                                         " ".join(moved["rooms"][:40]) + (" ..." if len(moved["rooms"]) > 40 else "")))
+    rooms = moved_rooms(record)
+    for k in dirty:
+        level = LEVELS[k[0]]
+        near = sorted({room for room, _ in rooms.meeting(cell_rect(level, k[1], k[2], read_reach(level)))})
+        say("  %s texel %d: %s%s" % (names[k], level["texel"], "; ".join(record.why.get(names[k], [])),
+                                    "; rooms changed here: " + " ".join(near) if near else ""))
+    return dirty
+
+
+def draw_step(reads, keys, draw, store=None, say=print, plan_only=False):
     names = {key: far_packed.tile_name(key) for key in keys}
     record = tile_pieces.TileRecords(STEP, store=store)
     try:
-        dirty = record.plan([names[k] for k in keys], ctx=reads.ctx(), tile_in={names[k]: reads.tile(k) for k in keys})
+        dirty = record.plan([names[k] for k in keys], rooms=reads.rows.seen if reads.rows is not None else {}, ctx=reads.ctx(),
+                            tile_in={names[k]: reads.tile(k) for k in keys}, rooms_decide=False)
+        if plan_only:
+            return plan_report(record, keys, names, say)
         kept = record.kept_bytes([names[k] for k in keys if names[k] not in dirty])
         todo = [k for k in keys if names[k] not in kept]
         started = time.monotonic()
@@ -291,8 +321,10 @@ def draw_step(reads, keys, draw, store=None, say=print):
         record.close()
 
 
-def build(reads, draw, store=None, say=print):
-    drawn = draw_step(reads, tiles_of(reads.land), draw, store, say)
+def build(reads, draw, store=None, say=print, plan_only=False):
+    drawn = draw_step(reads, tiles_of(reads.land), draw, store, say, plan_only)
+    if plan_only:
+        return drawn
     return far_packed.pack_step(LEVELS, drawn, store, say)
 
 
@@ -527,10 +559,12 @@ def reads_of(handed, pieces, pictures):
                  Water(handed.water()), dict(handed.shared(), **pieces.shared(), **pictures))
 
 
-def run(input_dir, out_dir, store=None, map_path=None, say=print):
+def run(input_dir, out_dir, store=None, map_path=None, say=print, plan_only=False):
     handed = Handed(world_io.WorldFolder(input_dir))
     pieces = Pieces(input_dir, store, map_path)
-    blobs = build(reads_of(handed, pieces, picture_sums()), godot_draw(input_dir, pieces.files, say), store=store, say=say)
+    blobs = build(reads_of(handed, pieces, picture_sums()), godot_draw(input_dir, pieces.files, say), store=store, say=say, plan_only=plan_only)
+    if plan_only:
+        return blobs
     export(out_dir, blobs, say)
 
 
@@ -540,11 +574,17 @@ def main(argv=None):
     parser.add_argument("--out", default=None)
     parser.add_argument("--map", default=None)
     parser.add_argument("--machine", action="store_true", help="draw nothing: exit 1 with one line where this machine draws no far tiles")
+    parser.add_argument("--plan", action="store_true", help="draw and write nothing: list the tiles a run would draw, each with the parts and rooms that changed")
     args = parser.parse_args(argv)
     if args.machine:
         refusal = machine_refusal()
         if refusal:
             raise SystemExit(refusal)
+        return
+    if args.plan:
+        if not args.input_dir:
+            parser.error("--in is required")
+        run(args.input_dir, None, map_path=args.map, plan_only=True)
         return
     if not args.input_dir or not args.out:
         parser.error("--in and --out are required")

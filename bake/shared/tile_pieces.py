@@ -129,10 +129,11 @@ class TileRecords:
     def kind(self, name, step=None):
         return "%s.%s" % (step or self.step, name)
 
-    def plan(self, tiles, rooms=None, ctx=None, tile_in=None, room_rect=None, meets=None):
+    def plan(self, tiles, rooms=None, ctx=None, tile_in=None, room_rect=None, meets=None, rooms_decide=True):
         """The dirty tiles ({tile key}) and self.why {tile: [reasons]}. `tiles` [tile key] in order; `rooms`, `ctx`, `tile_in` the records as
         the module doc names them; room_rect(room) -> the room's rectangles grown by the margin (as it was and as it is; empty: unknown ->
-        every tile); meets(rects) -> {tile key} those rectangles reach."""
+        every tile); meets(rects) -> {tile key} those rectangles reach. rooms_decide False: the rooms are recorded and their moves named
+        (self.moved), never a reason a tile is dirty."""
         self.new = {"room": dict(rooms or {}), "ctx": dict(ctx or {}), "tile_in": dict(tile_in or {})}
         self.tiles = list(tiles)
         why = {t: [] for t in self.tiles}
@@ -146,7 +147,7 @@ class TileRecords:
         moved_ctx = sorted(k for k in set(p["ctx"]) | set(self.new["ctx"]) if p["ctx"].get(k) != self.new["ctx"].get(k))
         if moved_ctx:
             for t in self.tiles:
-                why[t].append("ctx " + ",".join(moved_ctx[:4]))
+                why[t].append("ctx " + ",".join(moved_ctx))
         rects, unknown = [], []
         moved_rooms = sorted(k for k in set(p["room"]) | set(self.new["room"]) if p["room"].get(k) != self.new["room"].get(k))
         import collections
@@ -154,7 +155,7 @@ class TileRecords:
         for k in moved_rooms:
             a, b = p["room"].get(k) or {}, self.new["room"].get(k) or {}
             self.moved_fields.update(q for q in set(a) | set(b) if a.get(q) != b.get(q))
-        for room in moved_rooms:
+        for room in moved_rooms if rooms_decide else ():
             got = room_rect(room) if room_rect else None
             (rects.extend((r, "room " + room) for r in got) if got else unknown.append(room))
         if unknown:
@@ -171,7 +172,7 @@ class TileRecords:
             elif b is not None:
                 parts = sorted(q for q in set(a) | set(b) if q not in LIVE and a.get(q) != b.get(q))
                 if parts:
-                    why[t].append("window " + ",".join(parts[:4]))
+                    why[t].append("window " + ",".join(parts))
             if t not in self.has_tile:
                 why[t].append("no kept outcome")
         self.why = {t: w for t, w in why.items() if w}
@@ -239,10 +240,25 @@ def record(fields):
     return {k: digest_of(v) for k, v in fields.items() if v is not None}
 
 
-def summary(rec, solved, replayed):
-    """One line: why the dirty tiles are dirty (counts by first reason word) and what was replayed."""
+def reason_parts(reason):
+    """A reason as the parts it names: "window a,b" -> ["window a", "window b"], "room X" -> ["room"], "cold (why)" as it is."""
+    head, _, rest = reason.partition(" ")
+    if head in ("window", "ctx") and rest:
+        return ["%s %s" % (head, part) for part in rest.split(",")]
+    if head == "room":
+        return ["room"]
+    return [reason]
+
+
+def reason_counts(rec):
+    """{reason part: tiles} over the dirty tiles, every reason of a tile counted (reason_parts())."""
     import collections
-    reasons = collections.Counter(w.split(" ")[0] for t in rec.dirty for w in rec.why.get(t, [])[:1])
+    return collections.Counter(part for t in rec.dirty for part in sorted({p for w in rec.why.get(t, []) for p in reason_parts(w)}))
+
+
+def summary(rec, solved, replayed):
+    """One line: why the dirty tiles are dirty (tiles per reason part, reason_counts()) and what was replayed."""
+    reasons = reason_counts(rec)
     moved = getattr(rec, "moved", {"ctx": [], "rooms": []})
     return (rec.d.line(len(replayed), len(solved)) + "; %d of %d tiles dirty (%s), %d replayed from %s; changed pieces: %d rooms, ctx %s"
             % (len(solved), len(rec.tiles), ", ".join("%s %d" % kv for kv in sorted(reasons.items())) or "none", len(replayed),
@@ -251,4 +267,5 @@ def summary(rec, solved, replayed):
                if getattr(rec, "moved_fields", None) else ""))
 
 
-__all__ = ["TileRecords", "digest_of", "window_digest", "grid_like", "read_piece", "record", "summary", "canon", "LIVE"]
+__all__ = ["TileRecords", "digest_of", "window_digest", "grid_like", "read_piece", "record", "summary", "reason_parts", "reason_counts", "canon",
+           "LIVE"]
