@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-13 — A fresh worktree no longer stops on a leftover libgag_index.so after the gag library was retired.
+
 ## 2026-12-13 — A call for rescue from your group shows a Rescue button on the quick bar, beside one for the member most hurt
 
 ## 2026-12-13 — Your Log rules (log-rules.json) are now #level lines in your Core file; the MMapper rule editor is gone from the Log menu, and Edit Line Fate… does the same job
@@ -294,5 +296,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-09 — The built-in client keeps powwow syntax; its design for configs, templates, slots and one line engine is written (ADR 0302).
 
 ## 2026-12-09 — The land drawn from the pre-drawn textures uses a smaller shader of its own, which no longer contains the ground cover and road decisions the pre-drawing already made.
-
-## 2026-12-09 — Spell sound moments now say the spell's group and the caster's voice (elven, west, orc, black, fell, plain)
