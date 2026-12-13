@@ -193,6 +193,12 @@ class Accents(unittest.TestCase):
         step = step_of({"1": {}}, terrain="CITY")
         self.assertEqual(accents.accent_at(step, "1", 0, "stone", "town", False, "v:0:0:0", []), "")
 
+    def test_open_water_is_bordered_by_rock_masses(self):
+        self.assertEqual(accents.border_place_of("WATER"), "water")
+        self.assertEqual(accents.border_place_of("RAPIDS"), "water")
+        step = step_of({"1": {}}, terrain="WATER")
+        self.assertEqual(accents.accent_at(step, "1", 2, "hedge", "water", False, "1:2", []), "rocks")
+
     def test_words_put_a_wall_on_the_side_they_name(self):
         self.assertEqual(accents.sides_in("to the north"), [1])
 

@@ -68,7 +68,6 @@ KNOWN_LOCAL_PROFILE = {
     "tools/building_fit_census.gd",
     "tools/crossing_probe.gd",
     "tools/deck_surfaces_probe.gd",
-    "tools/door_objects_census.gd",
     "tools/flicker_census.gd",
     "tools/floating_stones_census.gd",
     "tools/frame_cost_probe.gd",

@@ -150,9 +150,6 @@ func run() -> void:
 				outside += 1
 		check(not natural.out.is_empty() and outside == 0, "%s: the cairns stand on the open stretch only (%d of %d outside)" % [name, outside,
 			natural.out.size()])
-	# the water rule's step and border
-	check(EdgeRules.border_place_of("WATER") == "water" and EdgeRules.border_place_of("RAPIDS") == "water", "open water is bordered")
-	check(EdgeRules.accent_at(null, null, "1", 2, "hedge", "water", false, "1:2", []) == "rocks", "a water room's border is rock masses")
 	check_water_one_way()
 	# the few stones of a closed rim: low, off the line, apart, never a row
 	var most: int = 0
