@@ -1,0 +1,205 @@
+"""The overlay checks (bake/layout_py/overlay_check.py, OverlaySchema.patch_error/space_error as OverlayIO.read_file asks them) on
+made-up entries: each check takes a value the game reads and refuses one it drops, and a layer with a refused entry stops the read
+with the entry's reason."""
+import os
+import sys
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+
+from bake.layout_py import overlay_check as oc
+from bake.layout_py import overlay_load
+from bake.room_rules.room_facts import world
+
+PROP = next(iter(world.prop_rules()["kinds"]))
+PIECE = next(iter(oc.imported_pieces()))
+WAY = next(iter(oc.way_shape.names("kinds")))
+MODEL = next("res://" + os.path.relpath(os.path.join(folder, name), ROOT) for folder, _, names in os.walk(os.path.join(ROOT, "assets"))
+             for name in names if name.endswith(".glb"))
+EXACT = {"prop": PROP, "pieces": [PIECE], "anchor": "floor", "facing": 0.0, "height": 1.0, "tint": "none", "evidence": "seen", "at": [1.0, 2.0]}
+ENVELOPE = {"place": "p", "preset": "cavern", "reach": 10.0, "edge": "dark", "origin": "hand", "evidence": "e"}
+
+PATCH_VALUES = {
+    "color": ("#a0b0c0", "#a0b0c"),
+    "environment": ("interior", "inside"),
+    "sky": ("open", "dark"),
+    "looks_out": ({"side": "all", "sees": ["sea"]}, {"side": "all", "sees": []}),
+    "masonry": ("hewn", "carved"),
+    "town_edge": ("town_wall", "moat"),
+    "elven_roof": ("white_tile", "slate"),
+    "culture": ("hobbit", "goblin"),
+    "road_style": ("paved", "tar"),
+    "streets": ("cobbles", "grass"),
+    "name": ("x", "  "),
+    "text": ("", 1.0),
+    "rise": (20.0, 20.5),
+    "scale": (4.0, -0.1),
+    "variant": (63.0, 64.0),
+    "span": ([1.0, 2.0], [2.0, 1.0]),
+    "names": (["a"], ["a", 1.0]),
+    "flag": (True, 1.0),
+    "filler": ({"band": 2.0, "keep": [0.5], "height": [1.0, 2.0]}, {"band": 6.0}),
+    "land": ({"rock": "abc", "form": {"ridge": 1.0}}, {"form": {"ridge": 3.0}}),
+    "props": ([PROP, {"prop": PROP, "at": [1.0, 1.0], "n": 2.0}], [{"prop": PROP, "at": [9.0, 0.0]}]),
+    "hand_props": ([PROP, EXACT], [dict(EXACT, tint="#+12345")]),
+    "baked_props": ([{"prop": PROP, "amount": "few"}], [{"prop": PROP, "colour": "red"}]),
+    "removals": (["baked:%s#0" % PROP], ["list:%s#0" % PROP]),
+    "fingerprints": ({"reading:x#1": "ab"}, {"reading:x#1": ""}),
+    "places": ({"baked:x#0": {"at": [1.0, 1.0]}, "exit:up": {"reach": 4.0}}, {"exit:up": {"reach": 10.0}}),
+    "boundaries": ({"north": "hedge"}, {"up": "hedge"}),
+    "trodden": ({"east": "dirt"}, {"east": "mud"}),
+    "door_looks": ({"west": "inlay"}, {"west": "glass"}),
+    "door_sizes": ({"west": 0.25}, {"west": 2.5}),
+    "door_leaves": ({"south": "oak"}, {"south": " "}),
+    "side_kinds": ({"north": {"kind": "fence", "gate": True, "seen": True}}, {"north": {"kind": "cliff", "gate": True}}),
+    "ways": ({"up": WAY}, {"up": "no such way"}),
+    "house_model": (MODEL, "res://nothing/here.glb"),
+    "house_in_place": ({"icon": "hut", "with": "a"}, {"icon": "hut", "with": ""}),
+    "built_floor": (None, {"origin": 1.0}),
+    "way_models": ({"down": "x"}, {"down": ""}),
+    "path_course": ({"north": "straight", "east": [[0.0, 1.0]]}, {}),
+    "elevation": (-9.2, 9.3),
+    "climb": ({"rise": 1.0, "kind": "stairs", "lanes": 2.0}, {"rise": 0.1}),
+    "position": ({"at": [1.0, 2.0, 3.0], "origin": "hand"}, {"at": [1.0, 2.0, 65.0]}),
+    "local": ({"space": "s", "at": [1.0, 1.0]}, {"space": "s", "at": [1.0, 1.0], "keep": True}),
+    "size": ({"cells": [0.25, 6.0], "in": "local"}, {"cells": [7.0, 1.0]}),
+    "room_scale": (1.0, 0.0),
+    "relief_scale": (0.7, 0.6),
+    "waterfront": ({"kind": "pier", "water_sides": ["north"]}, {"kind": "pier", "water_sides": "north"}),
+    "reading_kind": ({"kind": "dust", "amount": "few"}, {"kind": "dust", "amount": 1.0}),
+    "mist": ({"density": 0.5, "sides": ["east"]}, {"density": 0.6}),
+    "materials": ({"walls": "brick", "how": {"walls": "stated"}}, {"how": {"walls": "stated"}}),
+    "waterfall": ({"side": "north", "corner": "east", "width": 4.0}, {"side": "north", "corner": "south"}),
+    "envelope": (ENVELOPE, dict(ENVELOPE, reach=100.0)),
+    "lamp": ({"kind": "torch", "from": "above"}, {"kind": "torch", "from": "inside"}),
+    "water_pace": ({"pace": 1.0, "origin": "x"}, 5.0),
+    "landmark": ({"family": "x", "slot": "edge_north"}, {"family": "x", "slot": "middle"}),
+}
+
+SPACE_VALUES = {
+    "name": ("x", ""),
+    "text": ("", 1.0),
+    "family": ("old_keep", "Old"),
+    "keys": (["mume:1", "mm:2", "3"], ["03"]),
+    "key": ("7", "-7"),
+    "rule": ("displaced", "moved"),
+    "display": ("miniature", "portal"),
+    "icon": ("auto", "castle"),
+    "space_scale": (1.0, 1.5),
+    "space_origin": ("pandora", "found"),
+    "state": ("accepted", "maybe"),
+    "terrain": ("CAVERN", "cavern"),
+    "space_kind": ("dark tower", "castle"),
+    "floor": ("cave", "hall"),
+    "heights": ("stated", "free"),
+    "layout": ("over", "under"),
+    "space_ids": (["a"], [" "]),
+    "model": ("built", "res://nothing/here.glb"),
+    "below": ("seen", "gone"),
+    "model_height": (1.0, 0.0),
+    "model_scale": (3.0, 3.5),
+    "model_shift": ([1.0, 2.0], [1.0]),
+    "space_footing": ("cut", "dug"),
+    "model_rim": (0.0, 1.5),
+    "space_flag": (False, "yes"),
+    "town_gate": ("great", "small"),
+    "earthworks": ({"bank": {"line": [[0.0, 0.0], [1.0, 1.0]], "top": 2.0}, "storey": 1.0}, {"bank": {"line": [[0.0, 0.0]], "top": 2.0}}),
+    "frame": ({"base": [1.0, 2.0, 0.0], "toward": [0.0, 1.0, 0.0]}, {"base": [1.5, 2.0, 0.0]}),
+    "space_parent": ("p", 1.0),
+    "space_number": (2.0, 2.5),
+    "aliases": (["a"], ["a", ""]),
+    "space_walls": ("dungeon", "stone"),
+    "space_land": ("seat", "land"),
+    "way": ("12 north", "12 inside"),
+    "portals": ({"front": {"at": [1.0, 2.0], "icon": "gate", "sized": 4.0, "sink": 1.0}, "4 up": {"look": "door"}},
+                {"4 up": {"icon": "gate"}}),
+}
+
+
+class PatchChecks(unittest.TestCase):
+    def test_every_patch_kind_takes_a_good_value_and_refuses_a_bad_one(self):
+        self.assertEqual(set(PATCH_VALUES), set(oc.FIELDS.values()))
+        for kind, (good, bad) in PATCH_VALUES.items():
+            with self.subTest(kind=kind):
+                self.assertTrue(oc.valid_value(kind, good), good)
+                self.assertFalse(oc.valid_value(kind, bad), bad)
+
+    def test_an_unknown_kind_is_refused(self):
+        self.assertFalse(oc.valid_value("weather", "rain"))
+
+    def test_a_patch_names_its_first_fault(self):
+        self.assertEqual(oc.patch_error({"note": "n", "sky": "open"}), "")
+        self.assertEqual(oc.patch_error({"note": "n", "colour": "red"}), "Unknown field 'colour'")
+        self.assertEqual(oc.patch_error({"sky": "dark"}), "Invalid value for 'sky'")
+
+    def test_a_hand_list_says_which_line_is_wrong_and_why(self):
+        self.assertEqual(oc.patch_error({"hand": [PROP, {"prop": "no such kind"}]}), "Invalid value for 'hand': hand line 1 is not a valid prop")
+        self.assertEqual(oc.patch_error({"hand": [dict(EXACT, n=2.0)]}), "Invalid value for 'hand': hand line 0: an exact line is one item: no `n`")
+        self.assertEqual(oc.hand_error([dict(EXACT, anchor="roof")]), 'hand line 0: anchor must be one of ["wall", "floor", "ceiling"]')
+        self.assertEqual(oc.hand_error([dict(EXACT, pieces=[1.0])]), "hand line 0: piece 1.0 is not in data/props/imported_pieces.json")
+        self.assertEqual(oc.hand_error([dict(EXACT, at=[9.0, 0.0])]), "hand line 0: `at` lies within 8 of the room's middle")
+        wall = {key: value for key, value in EXACT.items() if key != "at"}
+        wall.update(anchor="wall", side="north", along=0.5, off=17.0, up=1.0)
+        self.assertEqual(oc.hand_error([wall]), "hand line 0: `off` is metres into the room, 0..16")
+
+    def test_numbers_are_numbers_not_flags(self):
+        self.assertFalse(oc.valid_value("scale", True))
+        self.assertFalse(oc.valid_value("variant", False))
+
+    def test_godot_text_rules(self):
+        self.assertTrue(oc.valid_value("color", "abc"))
+        self.assertFalse(oc.valid_value("color", "#abcde"))
+        self.assertTrue(oc.envelope_fault(dict(ENVELOPE, glow={"color": "+12345"})) == "")
+        self.assertFalse(oc.valid_room_key("+5"))
+        self.assertFalse(oc.valid_room_key("99999999999999999999"))
+        self.assertTrue(oc.valid_item_id("reading:x#+1"))
+        self.assertFalse(oc.valid_item_id("spot: a"))
+
+
+class SpaceChecks(unittest.TestCase):
+    def test_every_space_kind_takes_a_good_value_and_refuses_a_bad_one(self):
+        self.assertEqual(set(SPACE_VALUES), set(oc.SPACE_FIELDS.values()))
+        for kind, (good, bad) in SPACE_VALUES.items():
+            with self.subTest(kind=kind):
+                self.assertTrue(oc.valid_space_value(kind, good), good)
+                self.assertFalse(oc.valid_space_value(kind, bad), bad)
+
+    def test_members_belong_to_a_rejection_only(self):
+        self.assertEqual(oc.space_error({"state": "rejected", "members": ["1"]}), "")
+        self.assertTrue(oc.space_error({"members": ["1"]}).startswith("'members' only lists"))
+
+    def test_a_space_names_its_first_fault(self):
+        self.assertEqual(oc.space_error({"name": "x", "walls": "dungeon"}), "")
+        self.assertEqual(oc.space_error({"size": 2.0}), "Unknown field 'size'")
+        self.assertEqual(oc.space_error({"model": "res://x.glb"}), "Invalid value for 'model': res://x.glb is not the res:// path of an existing .glb")
+
+
+class LayerRead(unittest.TestCase):
+    def layer(self, **groups):
+        candidate = {"schema": 4.0, "world": "mume", "terrain": {}, "regions": {}, "areas": {}, "rooms": {}, "spaces": {}}
+        candidate.update(groups)
+        return candidate
+
+    def read(self, candidate):
+        return overlay_load.read_file(candidate, "res://data/overlays/made_up.json", {}, [])
+
+    def test_a_layer_of_valid_entries_is_read(self):
+        read = self.read(self.layer(terrain={"FIELD": {"ground_color": "#808080"}}, regions={"r": {"boundaries": {"north": "hedge"}}},
+                                    rooms={"1": {"path_course": {"east": "straight"}}}))
+        self.assertEqual(read["rooms"]["1"], {"path_course": {"east": "straight"}})
+
+    def test_a_refused_entry_stops_the_read_with_its_reason(self):
+        for groups, said in (
+                ({"rooms": {"1": {"path_course": {"east": "winding"}}}}, "Invalid value for 'path_course' in rooms/1 (res://data/overlays/made_up.json)"),
+                ({"regions": {"r": {"colour": "red"}}}, "Unknown field 'colour' in regions/r (res://data/overlays/made_up.json)"),
+                ({"terrain": {"SWAMP": {"note": "n"}}}, "Unknown terrain 'SWAMP' in res://data/overlays/made_up.json"),
+                ({"spaces": {"s": {"name": "x", "walls": "stone"}}}, "Invalid value for 'walls' in spaces/s (res://data/overlays/made_up.json)")):
+            with self.subTest(groups=groups):
+                with self.assertRaises(overlay_load.OverlayError) as caught:
+                    self.read(self.layer(**groups))
+                self.assertEqual(str(caught.exception), said)
+
+
+if __name__ == "__main__":
+    unittest.main()
