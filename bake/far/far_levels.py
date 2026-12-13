@@ -18,13 +18,9 @@ PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file
 from bake.shared import cover_codecs as cc
 from bake.surface import cover_field
 from bake.far import far_levels_file as flf
-from bake.far import far_packed
-from bake.far import far_rasters
 from bake.far.far_world import FILE_READS, LOADED_UNDRAWN, link_handed
 from bake.surface import land_table
-from bake.layout import room_rows
 from bake.shared import tile_pieces
-from bake.shared import world_io
 from bake.shared.tile_pieces import digest_of
 
 STEP = "far_levels"
@@ -189,6 +185,7 @@ class Located:
 
 class Rows:
     def __init__(self, section):
+        from bake.layout import room_rows
         rooms = section.get(room_rows.ROOMS) or {}
         self.seen = {}
         for room, record in rooms.items():
@@ -326,6 +323,7 @@ def draw_step(reads, keys, draw, store=None, say=print, plan_only=False):
 
 
 def pack(drawn, store=None, say=print):
+    from bake.far import far_packed
     return far_packed.pack_step(LEVELS, drawn, store, say)
 
 
@@ -355,6 +353,7 @@ def machine_refusal(todo=None):
 
 
 def raster_grids(meta, raw):
+    from bake.far import far_rasters
     width, height, per = int(meta["width"]), int(meta["height"]), int(meta["mask_texels"])
     left, top = int(meta["west"]), -int(meta["north"])
     out = {"fields." + name: Grid(np.frombuffer(raw[name], np.uint8).reshape(height, width, far_rasters.DEPTH), left, top)
@@ -366,7 +365,9 @@ def raster_grids(meta, raw):
 
 class Pieces:
     def __init__(self, input_dir, store, map_path=None):
+        from bake.far import far_rasters
         from bake.land_inputs import land_inputs
+        from bake.layout import room_rows
         from bake.shared import paths
         from bake.shared.store import Store, store_path
         source = closing(Store(store_path(), create=False)) if store is None else nullcontext(store)
@@ -474,6 +475,7 @@ class Handed:
         return self.world.json(self.named(name))
 
     def raster(self, spec, depth=None, dtype=np.uint8):
+        from bake.shared import world_io
         self.named(spec["file"])
         return world_io.read_raster(self.world, spec, dtype, depth)
 
@@ -497,6 +499,7 @@ class Handed:
         return Grid((sea.reshape(rows, per, cols, per) < 255).any(axis=(1, 3)), self.left, self.top)
 
     def grids(self):
+        from bake.shared import world_io
         meta, surface = self.meta, self.meta["surface"]
         per = meta["classes"]["texels_per_room"]
         self.named(meta["height"]["file"])
@@ -521,6 +524,7 @@ def reads_of(handed, pieces, pictures):
 
 
 def run(input_dir, out_dir, store=None, map_path=None, say=print, plan_only=False):
+    from bake.shared import world_io
     handed = Handed(world_io.WorldFolder(input_dir))
     pieces = Pieces(input_dir, store, map_path)
     blobs = build(reads_of(handed, pieces, picture_sums()), godot_draw(input_dir, pieces.files, say), store=store, say=say, plan_only=plan_only)
