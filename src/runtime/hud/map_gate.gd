@@ -33,9 +33,8 @@ func attach(owner_hud: Hud) -> void:
 	login_chip.name = "BackToLoginForm"
 	HudStyle.soft_button(login_chip, LOGIN_CHIP_WORDS)
 	login_chip.tooltip_text = "Bring the login window back"
-	login_chip.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE)
+	login_chip.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP, Control.PRESET_MODE_MINSIZE, int(LOGIN_CHIP_TOP))
 	login_chip.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	login_chip.position.y = LOGIN_CHIP_TOP
 	login_chip.visible = false
 	login_chip.pressed.connect(func() -> void: login_form_wanted.emit())
 	hud.top.add_child(login_chip)
