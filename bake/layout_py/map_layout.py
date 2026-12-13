@@ -157,6 +157,14 @@ def realised(layout, id):
     return id in layout.rects.realised
 
 
+def realised_any(layout):
+    return bool(layout.rects.realised)
+
+
+def group_of(layout, id):
+    return layout.frames.group_of.get(id, WORLD) if layout.frames.group_of else WORLD
+
+
 def cell_of(layout, id):
     local = layout.places.local
     if local and id in local:
@@ -232,14 +240,14 @@ def is_free(layout, rect, frame, storey, except_=(), lift=None):
     index = index_of(layout, frame)
     if not index:
         return True
-    from bake.layout_py import ground
+    from bake.layout_py import ground_choice
     for cell in rect_index.rect_cells(rect, storey):
         there = index.get(cell)
         if there is None:
             continue
         for room in there:
             if room not in except_ and rect_index.rects_overlap(rect_index.rect_in(layout, room, frame), rect) \
-                    and (lift is None or rect_index.same_band(ground.raise_of(layout, room), lift)):
+                    and (lift is None or rect_index.same_band(ground_choice.raise_of(layout, room), lift)):
                 return False
     return True
 
@@ -408,7 +416,7 @@ def beside(layout, id, side):
     if not frames.frame_of and not layout.places.local and not rects.sizes and not rects.centres:
         p = layout.rooms[id]["map_position_enu"]
         return layout.cells.get(gm.add3i(Vector3i(int(p[0]), int(p[1]), int(p[2])), OFFSETS[side]), [])
-    from bake.layout_py import ground
+    from bake.layout_py import ground_choice
     index = index_of(layout, frame_of(layout, id))
     rect = rect_of(layout, id)
     found = []
@@ -420,7 +428,7 @@ def beside(layout, id, side):
         for room in there:
             other = rect_of(layout, room)
             if room != id and room not in found and rect_index.stands_across(rect, other, side) \
-                    and (not banded or ground.same_band(layout, id, room)) and (not banded or not rect_index.rects_overlap(rect, other)):
+                    and (not banded or ground_choice.same_band(layout, id, room)) and (not banded or not rect_index.rects_overlap(rect, other)):
                 found.append(room)
     return found
 
@@ -541,40 +549,6 @@ def fronts_from(layout, rid):
     return layout.frames.fronts_from.get(rid, ())
 
 
-def same_band(layout, a, b):
-    lifts = layout.lifted.lifts
-    if not lifts:
-        return True
-    la, lb = lifts.get(a, 0.0), lifts.get(b, 0.0)
-    if la == lb:
-        return True
-    return abs(la - lb) < LEVEL_HEIGHT * 0.5 * min(scale_of(layout, a), scale_of(layout, b))
-
-
-def raise_of(layout, rid):
-    lifts = layout.lifted.lifts
-    if lifts and rid in lifts:
-        return lifts[rid]
-    elevation = layout.land.elevation
-    if not elevation:
-        return 0.0
-    return elevation.get(rid, 0.0)
-
-
-def seated_floor(layout, rid):
-    if not realised(layout, rid):
-        return math.nan
-    drawn = space(layout, space_of(layout, rid)).get("drawn")
-    return float(drawn["ground"]) + raise_of(layout, rid) if isinstance(drawn, dict) else math.nan
-
-
-def room_floor(layout, rid):
-    if layout.ground.land.source == SOURCE_FINE:
-        raise Unported("a fine land source")
-    stood = seated_floor(layout, rid)
-    return 0.0 + raise_of(layout, rid) if math.isnan(stood) else stood
-
-
 def has_land(layout):
     sampler = layout.land.sampler
     return not (sampler.kind == "callable" and sampler.text == "null::null")
@@ -582,7 +556,7 @@ def has_land(layout):
 
 def edge_cells(layout, rid, side):
     if rid not in layout.rects.sizes and rid not in layout.rects.centres:
-        return [cell_of(layout, rid) + OFFSETS[side]]
+        return [gm.add3i(cell_of(layout, rid), OFFSETS[side])]
     return rx.rect_cells(rx.side_strip(rect_of(layout, rid), side), storey_of(layout, rid))
 
 

@@ -3,7 +3,7 @@ from __future__ import annotations
 import math
 
 from bake.layout_py import godot_math as gm
-from bake.layout_py import ground
+from bake.layout_py import ground_choice
 from bake.layout_py import map_layout as ml
 from bake.layout_py import rect_index, room_positions, rule_settings, space_ids, space_kind, space_nesting, space_schema, storeys
 from bake.layout_py.godot_values import Vector2, Vector2i, Vector3, Vector3i
@@ -285,31 +285,18 @@ def put_fit(record, origin, at, size, facing):
     record["front_fit"] = {"at": gm.add2(origin, gm.div2(at, SIZE)), "size": gm.div2(size, SIZE), "facing": facing, "toward": gm.neg2(at)}
 
 
-def stand_spaces(layout):
+def stand_spaces(layout, ground=None):
     chain = layout.frames.chain
     chain.clear()
     chain[ml.WORLD] = gm.IDENTITY
     for id in layout.frames.order:
         record = layout.frames.spaces[id]
-        stand(layout, record)
+        stand(layout, record, ground)
         chain[id] = gm.transform_mul(ml.chain_of(layout, record["parent"]), record["transform"])
 
 
-def space_level(layout, id):
-    land = layout.ground.land
-    if land.surface is None or land.source != ground.FINE:
-        return math.nan
-    raise ground.LandNotPorted("a baked surface's space levels are not ported")
-
-
-def space_meets(layout, id):
-    land = layout.ground.land
-    if land.surface is None or land.source != ground.FINE:
-        return []
-    raise ground.LandNotPorted("a baked surface's space meets are not ported")
-
-
-def stand(layout, record):
+def stand(layout, record, ground=None):
+    from bake.layout_py import layout_land
     level = record.get("level", {})
     if not level:
         return
@@ -317,12 +304,14 @@ def stand(layout, record):
     land = 0.0
     meets = []
     if record["parent"] == ml.WORLD:
-        baked = space_level(layout, record["id"])
+        baked = layout_land.space_level(layout, record["id"])
         land = baked if not math.isnan(baked) else 0.0
-        meets = space_meets(layout, record["id"])
+        meets = layout_land.space_meets(layout, record["id"])
     elif not ml.miniature_space(layout, record["parent"]):
-        land = ground.room_floor(layout, front_room)
+        land = ground_choice.room_floor(layout, front_room)
     relief = 0.0
+    if bool(level["on_ground"]) and ground is not None and not ml.miniature_space(layout, record["parent"]):
+        relief = float(ground(front_room, gm.neg2(record["front_fit"]["toward"])))
     record["land"] = land
     record["meets"] = meets
     record["relief"] = relief
@@ -820,7 +809,7 @@ def place_in_own_cells(layout, record, front):
     land = 0.0
     if parent == ml.WORLD:
         for cell in cells:
-            land += ground.at_cell(layout, cell)
+            land += ground_choice.at_cell(layout, cell)
         land /= len(cells)
     front_units = rect_index.units(front_cell)
     centre = gm.add3(front_units, gm.v3(at[0], 0.0, -at[1]))

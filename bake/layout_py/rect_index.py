@@ -3,7 +3,8 @@ from __future__ import annotations
 import math
 
 from bake.layout_py import godot_math as gm
-from bake.layout_py import map_layout
+from bake.layout_py import ground_choice, map_layout
+from bake.layout_py.godot_values import Vector3i
 from bake.room_rules.side_records.geometry import godot_round, line_hash
 from bake.shared import vec32 as v32
 from bake.layout_py.godot_values import Rect2, Vector2, Vector3, Vector3i
@@ -245,7 +246,7 @@ def size_offset(layout, rid):
 
 def room_transform(layout, rid):
     cell = map_layout.cell_of(layout, rid)
-    origin = v32.add(v32.v3(cell[0] * GRID_SIZE, cell[2] * LEVEL_HEIGHT + map_layout.room_floor(layout, rid), -cell[1] * GRID_SIZE),
+    origin = v32.add(v32.v3(cell[0] * GRID_SIZE, cell[2] * LEVEL_HEIGHT + ground_choice.room_floor(layout, rid), -cell[1] * GRID_SIZE),
                      size_offset(layout, rid))
     return v32.transform(size_basis(layout, rid), origin)
 
@@ -350,3 +351,4 @@ def drawn_across(layout, origin, target, side):
     except_ = [origin, target]
     return clear_between(layout, shown, level, leave, enter, v32.mul(out, WALK_ASIDE), except_) \
         or clear_between(layout, shown, level, leave, enter, v32.mul(v32.neg(out), WALK_ASIDE), except_)
+

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import math
 
-from bake.layout_py import overlay_reads, rule_views
+from bake.layout_py import ground_choice, overlay_reads, rule_views
 from bake.layout_py.godot_values import GodotObject, Vector2i, Vector3i
 from bake.layout_py import map_layout as ml, rect_index as rx
 from bake.layout_py.map_layout import OFFSETS, Unported, WORLD
@@ -118,7 +118,7 @@ def find_all(layout, catalogue, overlay, surface=None):
                     continue
                 if unit:
                     there = ml.cell_of(layout, to)
-                    if tuple(a - b for a, b in zip(there, here)) == tuple(OFFSETS[side]) and unit_room(layout, to, there) and ml.same_band(layout, rid, to):
+                    if tuple(a - b for a, b in zip(there, here)) == tuple(OFFSETS[side]) and unit_room(layout, to, there) and ground_choice.same_band(layout, rid, to):
                         continue
                 key = rid + "|" + direction
                 if key in found and not found[key].steep:
@@ -193,7 +193,7 @@ def unit_room(layout, rid, cell):
 def ordinary_step(layout, a, b, side):
     here, there = ml.cell_of(layout, a), ml.cell_of(layout, b)
     return tuple(p - q for p, q in zip(there, here)) == tuple(OFFSETS[side]) and unit_room(layout, a, here) and unit_room(layout, b, there) \
-        and ml.same_band(layout, a, b)
+        and ground_choice.same_band(layout, a, b)
 
 
 def classify(ctx, a, direction, b):
@@ -209,7 +209,7 @@ def classify(ctx, a, direction, b):
         return "maze"
     if ml.deathtrap(layout, a) or ml.deathtrap(layout, b):
         return "death"
-    if ml.storey_of(layout, a) != ml.storey_of(layout, b) or not ml.same_band(layout, a, b) or not rx.same_band(ml.raise_of(layout, a), ml.raise_of(layout, b)):
+    if ml.storey_of(layout, a) != ml.storey_of(layout, b) or not ground_choice.same_band(layout, a, b) or not rx.same_band(ground_choice.raise_of(layout, a), ground_choice.raise_of(layout, b)):
         return "storey"
     if under_cover(ctx, a) or under_cover(ctx, b):
         return "cover"
@@ -218,7 +218,7 @@ def classify(ctx, a, direction, b):
     here, there = cell2(cell_a[0], cell_a[1]), cell2(cell_b[0], cell_b[1])
     g = cell2(OFFSETS[side][0], OFFSETS[side][1])
     delta = minus(there, here)
-    rise = ml.room_floor(layout, b) - ml.room_floor(layout, a)
+    rise = ground_choice.room_floor(layout, b) - ground_choice.room_floor(layout, a)
     step = plus(here, g)
     if ml.water(layout, a) and ml.water(layout, b) and delta == times(g, 2):
         bridge = bridge_at(ctx, step, storey)
@@ -244,8 +244,8 @@ def classify(ctx, a, direction, b):
         pivot = open_room(ctx, step, storey, [step_side(negated(g)), step_side(aside)], own_exits(a, direction, b))
         if not pivot:
             return "K-S"
-        first = ml.room_floor(layout, pivot) - ml.room_floor(layout, a)
-        second = ml.room_floor(layout, b) - ml.room_floor(layout, pivot)
+        first = ground_choice.room_floor(layout, pivot) - ground_choice.room_floor(layout, a)
+        second = ground_choice.room_floor(layout, b) - ground_choice.room_floor(layout, pivot)
         return record(ctx, K, a, direction, b, [], pivot, [here, step, there], rise, False,
                       abs(first) > GENTLE * GRID_SIZE or abs(second) > GENTLE * GRID_SIZE)
     course = said_cells(ctx, a, direction, here, there, storey)
@@ -283,7 +283,7 @@ def sideways_climb(ctx, a, direction, b):
     cell_a, cell_b = ml.cell_of(layout, a), ml.cell_of(layout, b)
     offset = tuple(p - q for p, q in zip(cell_b, cell_a))
     aside = max(abs(offset[0]), abs(offset[1]))
-    if offset[2] != 0 or ml.storey_of(layout, a) != ml.storey_of(layout, b) or not ml.same_band(layout, a, b):
+    if offset[2] != 0 or ml.storey_of(layout, a) != ml.storey_of(layout, b) or not ground_choice.same_band(layout, a, b):
         return "storey"
     if aside > MOST_FREE or abs(offset[0]) + abs(offset[1]) <= 1:
         return "step"
@@ -307,7 +307,7 @@ def sideways_climb(ctx, a, direction, b):
         if not course:
             continue
         through = [here] + list(course) + [there]
-        return record(ctx, W, a, direction, b, course, NO_PIVOT, through, ml.room_floor(layout, b) - ml.room_floor(layout, a), False, True)
+        return record(ctx, W, a, direction, b, course, NO_PIVOT, through, ground_choice.room_floor(layout, b) - ground_choice.room_floor(layout, a), False, True)
     return "W"
 
 
@@ -374,13 +374,13 @@ def climb_of(ctx, made, through):
         cell = ml.cell_of(layout, made.pivot)
         pivot_cell = cell2(cell[0], cell[1])
     rooms, heights = [], []
-    floor_a, floor_b = ml.room_floor(layout, made.props["from"]), ml.room_floor(layout, made.to)
+    floor_a, floor_b = ground_choice.room_floor(layout, made.props["from"]), ground_choice.room_floor(layout, made.to)
     for index in range(len(through)):
         t = float(index) / float(last)
         room = made.props["from"] if index == 0 else made.to if index == last else made.pivot if through[index] == pivot_cell else ""
         rooms.append(room)
         if room:
-            heights.append(ml.room_floor(layout, room))
+            heights.append(ground_choice.room_floor(layout, room))
         else:
             heights.append(floor_a + (floor_b - floor_a) * t + 0.0)
     best, steepest = -1, -1.0

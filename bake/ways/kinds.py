@@ -19,12 +19,10 @@ OWN_KIND = {"ledge": "slope"}
 NATURAL_LAND = ("FOREST", "HILLS", "MOUNTAINS", "FIELD", "BRUSH", "SHALLOW")
 BUILT_TERRAINS = ("CITY", "INDOORS", "ROAD")
 OPPOSITE = {"up": "down", "down": "up"}
-SENTENCE_ENDS = ".!?;"
 LONGEST_SENTENCE = 160
 DIRECTION_REACH = 48
 DIRECTION = re.compile(r"(?<![a-z-])(north|south|east|west)(?:ern|wards?)?(?![a-z-])", re.ASCII)
 CLAUSE_CUTS = (", ", "; ", " while ", " whereas ", " but ")
-EDGE_SPACE = "".join(chr(c) for c in range(33))
 
 
 @code_ran.memo()
@@ -41,10 +39,6 @@ def rules(project=PROJECT):
 
 def water_and_under():
     return tuple(vocab.terrain("water_and_under"))
-
-
-def strip(text):
-    return text.strip(EDGE_SPACE)
 
 
 def terrain(w, rid, fallback="FIELD"):
@@ -218,7 +212,7 @@ def gather(w, rid, direction, into):
     other_way = presentation.visible_exit(room["exits"].get(OPPOSITE[direction], {}))
     for where in ("name", "description"):
         text = str(room.get("name", "")) if where == "name" else w.catalogue.field(rid, "description", "")
-        for sentence in sentences(text):
+        for sentence in words.way_sentences(text):
             said = words.normalize(sentence)
             says_up = table["up"].search(said) is not None
             says_down = table["down"].search(said) is not None
@@ -232,23 +226,7 @@ def gather(w, rid, direction, into):
                 found = pattern.search(said)
                 if found:
                     into.append({"score": score, "priority": priority, "kind": kind, "room": rid, "where": where,
-                                 "match": found.group(0), "sentence": strip(sentence)})
-
-
-def sentences(text):
-    result = []
-    flat = text.replace("\n", " ")
-    start = 0
-    for i, ch in enumerate(flat):
-        if ch in SENTENCE_ENDS and (i + 1 >= len(flat) or flat[i + 1] == " "):
-            piece = strip(flat[start:i + 1])
-            if piece:
-                result.append(piece)
-            start = i + 1
-    rest = strip(flat[start:])
-    if rest:
-        result.append(rest)
-    return result
+                                 "match": found.group(0), "sentence": words.strip_edges(sentence)})
 
 
 def terrains_of(w, rid, direction):

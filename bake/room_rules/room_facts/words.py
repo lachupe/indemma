@@ -102,6 +102,8 @@ def _is_letter(ch):
 
 _SPACES = re.compile(r"\s+", re.ASCII)
 SEAM = " . "
+EDGE_SPACE = "".join(chr(c) for c in range(33))
+WAY_SENTENCE_ENDS = ".!?;"
 
 
 def normalize(text):
@@ -124,3 +126,23 @@ def room_words(catalogue, rid):
 
 def joined(catalogue, rid):
     return room_words(catalogue, rid)["joined"]
+
+
+def strip_edges(text):
+    return text.strip(EDGE_SPACE)
+
+
+def way_sentences(text):
+    result = []
+    flat = text.replace("\n", " ")
+    start = 0
+    for i, ch in enumerate(flat):
+        if ch in WAY_SENTENCE_ENDS and (i + 1 >= len(flat) or flat[i + 1] == " "):
+            piece = strip_edges(flat[start:i + 1])
+            if piece:
+                result.append(piece)
+            start = i + 1
+    rest = strip_edges(flat[start:])
+    if rest:
+        result.append(rest)
+    return result

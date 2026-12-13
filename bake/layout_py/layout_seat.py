@@ -5,11 +5,11 @@ from __future__ import annotations
 import math
 
 from bake.layout_py import godot_math as gm
-from bake.layout_py import ground
+from bake.layout_py import ground_choice
 from bake.layout_py import map_layout as ml
 from bake.layout_py import rect_index
 from bake.layout_py import storeys
-from bake.layout_py.godot_values import Vector2, Vector3
+from bake.layout_py.godot_values import Vector2
 
 
 def unrealise(layout):
@@ -75,7 +75,7 @@ def realise(layout):
             rect = rect_index.authored_rect(layout, room)
             cell = authored["cell"]
             middle = gm.rect_center(rect)
-            at = gm.transform_xform(into, gm.v3(middle[0] * ml.SIZE, cell[2] * ml.LEVEL_HEIGHT + ground.entrance_lift(layout, room),
+            at = gm.transform_xform(into, gm.v3(middle[0] * ml.SIZE, cell[2] * ml.LEVEL_HEIGHT + ground_choice.entrance_lift(layout, room),
                                                 -middle[1] * ml.SIZE))
             basis = gm.transform_basis(into)
             east = gm.basis_xform(basis, gm.v3(rect.w, 0.0, 0.0))
