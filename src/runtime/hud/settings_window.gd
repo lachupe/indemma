@@ -7,18 +7,27 @@ signal copy_reset_asked
 
 const PATH: String = "Settings"
 const INTERFACE: String = "Interface & HUD"
-const GRAPHICS: String = "Graphics & Camera"
+const GRAPHICS: String = "Graphics"
+const CAMERA: String = "Camera & View"
 const SOUND: String = "Sound & Alerts"
 const GAMEPLAY: String = "Gameplay & Discovery"
+const INPUT: String = "Mouse & Controls"
 const CLIENT: String = "Client Settings"
+const CONNECTION: String = "Connection & Proxy"
 const DATA: String = "Profiles & Data"
-const TABS: PackedStringArray = [INTERFACE, GRAPHICS, SOUND, GAMEPLAY, CLIENT, DATA]
-const RAIL_GROUPS: Dictionary[String, String] = {INTERFACE: "Look & Play", CLIENT: "Built-in client", DATA: "Account"}
+const TABS: PackedStringArray = [INTERFACE, GRAPHICS, CAMERA, SOUND, GAMEPLAY, INPUT, CLIENT, CONNECTION, DATA]
+const RAIL_GROUPS: Dictionary[String, String] = {
+	INTERFACE: "Look",
+	SOUND: "Feel",
+	INPUT: "Input",
+	CLIENT: "Client",
+	CONNECTION: "Account",
+}
 const RAIL_NOTES: Dictionary[String, String] = {CLIENT: "Bindings, Aliases, Actions, Log/Gags, Vars, Slots"}
-const ROW_MOST: float = 960.0
+const ROW_MOST: float = 1400.0
 const CONTROL_WIDTH: float = 260.0
 const PREVIEW_WIDTH: float = 176.0
-const KEY_WIDTH: float = 44.0
+const KEY_WIDTH: float = 28.0
 const RAIL_WIDTH: float = 160.0
 const RAIL_WINDOW: float = 640.0
 const SIZE_CLASS: StringName = &"workspace"
@@ -49,6 +58,7 @@ var title := HudStyle.label("Settings", HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
 var tabs := TabContainer.new()
 var rail_frame := PanelContainer.new()
+var rail_scroll := ScrollContainer.new()
 var rail := VBoxContainer.new()
 var rail_rule: Control = HudStyle.rule(true)
 var rail_buttons: Dictionary[String, Button] = {}
@@ -92,10 +102,16 @@ func _init() -> void:
 	rail_frame.name = "CategoryRailFrame"
 	rail_frame.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 6.0, false))
 	body.add_child(rail_frame)
+	rail_scroll.name = "CategoryRailScroll"
+	rail_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	rail_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	rail_scroll.custom_minimum_size.x = RAIL_WIDTH - 12.0
+	rail_scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	rail_frame.add_child(rail_scroll)
 	rail.name = "CategoryRail"
-	rail.custom_minimum_size.x = RAIL_WIDTH - 12.0
+	rail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	rail.add_theme_constant_override("separation", HudStyle.GAP_LIST_ROW)
-	rail_frame.add_child(rail)
+	rail_scroll.add_child(rail)
 	rail_rule.name = "RailRule"
 	body.add_child(rail_rule)
 	var group := ButtonGroup.new()
@@ -103,7 +119,7 @@ func _init() -> void:
 		if RAIL_GROUPS.has(tab):
 			if rail.get_child_count() > 0:
 				var rail_gap := Control.new()
-				rail_gap.custom_minimum_size.y = 8.0
+				rail_gap.custom_minimum_size.y = 4.0
 				rail.add_child(rail_gap)
 			HudStyle.group_heading(rail, RAIL_GROUPS[tab]).name = "Group" + RAIL_GROUPS[tab].replace(" ", "").replace("&", "")
 		var button := HudStyle.window_button(null, tab, &"", func() -> void: show_category(tab))
@@ -324,7 +340,7 @@ func place() -> void:
 		place.call_deferred()
 
 func fit_rows(width: float) -> void:
-	var page: float = width - 2.0 * HudStyle.WINDOW_MARGIN - HudStyle.GAP_GROUP
+	var page: float = width - 2.0 * HudStyle.WINDOW_MARGIN - 18.0
 	if rail.visible:
 		page -= RAIL_WIDTH + 1.0 + 2.0 * HudStyle.GAP_GROUP
 	var column: float = roundf(clampf(page, 0.0, ROW_MOST))

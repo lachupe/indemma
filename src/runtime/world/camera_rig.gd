@@ -33,6 +33,10 @@ var yaw: float = 0.0
 var pitch: float = 0.8
 var pan_bounds := Rect2(-40, -40, 80, 80)
 var max_zoom: float = 52.0
+var mouse_sensitivity: float = 1.0
+var invert_x: bool = false
+var invert_y: bool = false
+var wheel_zoom_speed: float = 1.0
 ## Where the map camera's pace would have the view look instead of at what it follows, on the
 ## ground, and how much of the view it has: 0 looks at the focus, as the camera always did, and 1 at
 ## `pace_look`. It applies only while following; TravelZoom works both out.
@@ -399,14 +403,14 @@ func distance_for(size: float) -> float:
 ## stands, what the land took off the zoom dropped first (drop_held()). So no notch is spent where nothing is seen.
 func wheel(out: bool) -> void:
 	_keep_player = true
+	var step: float = pow(0.9, clampf(wheel_zoom_speed, 0.5, 2.0))
 	if not out:
 		drop_held()
-		# Never out: a camera already closer than the floor stays where it is.
-		camera.size = minf(camera.size, maxf(closest(), camera.size * 0.9))
+		camera.size = minf(camera.size, maxf(closest(), camera.size * step))
 		return
 	if held():
 		return
-	var size: float = minf(max_zoom, camera.size / 0.9)
+	var size: float = minf(max_zoom, camera.size / step)
 	if land.is_valid() and size > camera.size:
 		var target: Vector3 = look_point()
 		var distance: float = distance_for(size)
@@ -792,8 +796,10 @@ func pan(motion: Vector2) -> void:
 ## Turns and tilts the camera by a mouse movement of `relative` pixels: a right drag, or the mouse held for looking.
 func turn_by(relative: Vector2) -> void:
 	_keep_player = true
-	yaw -= relative.x * 0.008
-	pitch = clampf(pitch + relative.y * 0.006, least_pitch, PITCH_MOST)
+	var sx: float = -1.0 if invert_x else 1.0
+	var sy: float = -1.0 if invert_y else 1.0
+	yaw -= relative.x * 0.008 * mouse_sensitivity * sx
+	pitch = clampf(pitch + relative.y * 0.006 * mouse_sensitivity * sy, least_pitch, PITCH_MOST)
 
 func _input(event: InputEvent) -> void:
 	# A press swallowed by UI must not reuse an earlier world-space gesture.

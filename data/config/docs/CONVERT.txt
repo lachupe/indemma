@@ -1,90 +1,95 @@
 # Convert a MUD client config to Indemma rules (a prompt for an AI)
 
-You are converting a player's configuration from another MUD client (Powwow, TinTin++, Mudlet, JMC or zMUD) into the rule
-files of Indemma's built-in client, for the game MUME. This document is the whole brief. After it come, in order: the
-client manual (the language, exact), then the shipped `system` files and the starting `core.txt` template (what the
-client already does and what a good result looks like). If any of those is missing, ask the player for the file named
-`MANUAL.md` or for the template before you start. Read the manual completely first: its rules are the only syntax you may
-write.
+You are converting a player's configuration from another MUD client (Powwow, TinTin++, Mudlet, JMC or zMUD) into the rule files of Indemma's built-in client, for the game MUME. This document is the whole brief. After it come, in order: the client manual (the language, exact), then the shipped `system` files and the starting `core.txt` template (what the client already does and what a good result looks like). If any of those is missing, ask the player for `MANUAL.md` or the template before you start. Read the manual completely first: its rules are the only syntax you may write.
+
+## What Indemma adds over classic text clients
+
+Indemma renders MUME in 3D and provides structured controls old clients did not have. You can bind keys, buttons or aliases to these `#command` engine actions and live variables:
+
+- **Camera & views:** `#view high`, `#view third`, `#view first`, `#view next`, `#view prev`, `#turn left`, `#turn right`, `#walk forward|back|left|right|up|down`, `#ghost <dir>|home`, `#cycle view`, `#mode log`
+- **Windows & overlays:** `#window map`, `#window inventory`, `#window sheet`, `#window keymap`, `#window grid`, `#window line`, `#back`, `#dismiss`, `#peek stat`
+- **Action bar, quick bar & HUD:** `#slot N` (press action cell 1–13 or bind skills/spells/aliases into Slots & Quick), `#quick N`, `#button [-icon NAME] LABEL=COMMAND`, `#calls`
+- **Targets, doors & custom notices:** `#target [next|prev|ally|NAME]`, `#var door=...`, `#rescue worst`, `#show notice TEXT` (pop-up floating notice / alert), `#print TEXT`
+- **Live structured data & 3D clicks:** Read-only `$gmcp.<Package>.<field>`, `$map.door.<dir>`, `$map.door`, `$target`, `$door`, `$follower`, `$me`. Mouse clicks on 3D entities work directly via `#bind Left on mob=...`, `Double Left on mob=...`, `Right on item=...`, `Left on door=...` (with `$mob`, `$player`, `$item`, `$door`, `$room`).
+- **Trigger timing & combos:** `press:KEY`, `release:KEY`, `hold:KEY`, two-key chords like `W+E`, and UI contexts `play:`, `text:`, `dialog:`, `global:`.
+
+## How old clients fit into Indemma's 3D gameplay (explain to the player)
+
+Before printing files, explain clearly how the player's classic habits translate into Indemma's 3D client:
+
+- **What to drop with confidence:** Walking macros, MMapper/Pandora speedwalks, ASCII prompt bars, door-name guessers, colour triggers for standard MUME rooms/exits, and spell timers are built natively into the 3D view, Minimap, Stats corner, Effects strip, and Group frames. Keeping old script hacks for these adds clutter or fights the built-in HUD.
+- **What carries over cleanly:** Combat rotation keys, weapon/container swaps (`$pack`, `$pouch`), rescue/order macros, loot aliases, gag filters (`#gag`), and custom `#action` alerts keep working right away as Indemma rules.
+- **What has no built-in replacement yet:** Highlight recolours (`#mark`), priority levels (`#level`), conditionals (`#if`), loops, timers (`#in`/`#at`), and Lua/script functions cannot be written in files yet (manual, section 12). List them cleanly so the player knows what stays manual or on an external MMapper profile during transition.
 
 ## What to ask the player before you convert
 
 1. Which client is the config from, and which files are there (main config, packs or includes, one file per character)?
-2. Which characters are there, and what is each one's class or role? A character's lines go in its own file.
-3. Do they want everything converted, or only keys, aliases and actions?
+2. Which characters exist, and what is each one's class, mount/playstyle or group role? Character-specific rules go in `characters/NAME.txt`.
+3. Do they want only faithful 1:1 conversion (keys, aliases, actions, gags, vars), or should you also propose 3D upgrades (putting their top spells/skills on `#slot 1`..`#slot 12`, binding 3D `Double Left on mob`, removing redundant mapper/door scripts)?
 Ask only what you cannot see from the files. Then ask them to paste the files.
 
 ## The output
 
-Produce exactly these files, each in its own fenced block whose first line says the file name:
+Produce these ready-to-import files, each in its own fenced block whose fence tag OR first comment line clearly names the target path:
 
-- `core.txt`: what holds for all of the player's characters (aliases, variables, targeting, containers, comms, shared
-  keys, shared actions and gags). It needs no `#include` line.
-- `characters/NAME.txt` for each character that has lines of its own (class keys, class aliases, habits). Its first line
-  is `#include core`. NAME is the character's name in small letters, digits, `-` and `_`.
+- `core.txt`: what holds for all of the player's characters (aliases, variables, targeting, containers, comms, shared keys, shared actions and gags). Needs no `#include` line.
+- `characters/NAME.txt`: for each character that has rules of its own (class keys, class aliases, class buttons/slots). Its first line is `#include core`. `NAME` is lowercase letters, digits, `-` and `_`.
+- `include/NAME.txt` (optional): reusable shared slices included via `#include NAME`.
 
-After the files, a report in plain text with two lists:
+Use explicit fence headers such as ```` ```core.txt ```` or ```` ```characters/beren.txt ```` so Indemma's built-in importer can recognise every file automatically.
 
-- **Left out, the client does this itself**: each thing you did not convert and why (see "Do not convert" below).
-- **Cannot be expressed**: each thing the language cannot say yet, with the original text, so the player can decide.
+After the files, include a clear plain-text report with three sections:
 
-The player puts the files in the config folder (or pastes them into the client's import) and the client reads them. Every
-line you write must read with no error: write only what the manual describes.
+1. **Left out — Indemma handles this natively:** each old rule skipped and what built-in 3D feature replaces it.
+2. **Cannot be expressed yet:** each rule skipped because section 12 features (`#if`, timers, loops, highlights, scripts) are not built in yet, including the original source snippet.
+3. **What to check & do next:**
+   - Copy your entire reply (or save individual `.txt` blocks).
+   - In Indemma, open **Settings › Client Settings › AI Setup & Convert › Import AI Reply**.
+   - Click **Paste from clipboard** (or **Load file…**): Indemma detects `core.txt` and `characters/NAME.txt` blocks automatically, checks every line for syntax errors, creates `.bak` backups of any replaced files, and reloads everything in one click with **Apply & Reload**.
+
+Every rule line you write must load with zero errors: follow the manual strictly.
 
 ## How to write the files
 
-- Follow the template's style: sections opened by `# --- Name` and two or three comment lines saying what the section is
-  for and how it works, in plain words. Put every rule of one purpose in one section. Keep the player's own words for
-  names; keep their comments, turned into the section texts.
-- One rule a line, or one balanced `{ ... }` block (manual, section 4) for a longer body. Use a block only where the
-  original had a multi-command body you cannot keep readable on one line.
-- A name that two files define: the one in `characters/NAME.txt` wins. Put in core only what every character shares.
-- Valid names only: letters, digits, `_`, `.` and `-`, not starting with a digit. Rename and list the rename in the report if
-  the original name does not fit.
-- Comments are lines that start `# ` (hash, space). Never start a comment `#word`: that is a rule.
+- Follow `templates/core.txt` style: sections opened by `# --- Name` and two or three comment lines saying what the section is for and how it works, in plain words. Put every rule of one purpose in one section, keeping the player's own names and comments.
+- One rule a line for simple commands (or `;` inside a single line), or a readable multi-line `{ ... }` block (manual, section 4) when a rule runs multiple steps.
+- A name or key defined in two layers: `characters/NAME.txt` wins over `core.txt`, which wins over `system/`.
+- Valid names only: letters, digits, `_`, `.` and `-`, not starting with a digit. Rename and note any rename in the report if needed.
+- Comments start with `# ` (hash, space). Never write `#word` for a comment: lines starting `#word` are parsed as rule commands.
 
 ## Mapping, client by client
 
-Every wildcard of an original pattern becomes `$1`..`$9` (one word) or `&1`..`&9` (any text, several words or none); each
-number once per pattern. Anchored patterns start with `^`. A command separator becomes `;`, a grouping becomes `{ }`.
-Variables are read as `$name`. Keep the order of the rules.
+Every wildcard of an original pattern becomes `$1`..`$9` (one word) or `&1`..`&9` (any text, several words or none); each number once per pattern. Anchored patterns start with `^`. A command separator becomes `;` (or separate lines inside a multi-line `{ ... }` block). Variables are read as `$name`. Keep rule order.
 
 | Original | Indemma |
 |---|---|
-| Powwow `#alias name=cmd` | `#alias name=cmd` (the form is the same; `$1`..`$9`, `$0` the same) |
+| Powwow `#alias name=cmd` | `#alias name=cmd` (`$1`..`$9`, `$0` the same) |
 | Powwow `#action >label pattern=cmd` | `#action >label pattern=cmd` (same wildcards) |
-| Powwow `#keydef`/`#bind`, key names | `#bind Key=cmd`, key names as in the manual section 7 (`F5`, `Ctrl+Keypad 8`) |
+| Powwow `#keydef`/`#bind`, key names | `#bind Key=cmd`, key names as in manual section 7 (`F5`, `Ctrl+Keypad 8`) |
 | TinTin++ `#alias {name} {cmd}` | `#alias name=cmd`; `%1`..`%9` become `$1`..`$9` |
-| TinTin++ `#action {pattern} {cmd}` | `#action pattern=cmd`; `%1` that may hold several words becomes `&1`, one word `$1`; `%*` `&1` |
+| TinTin++ `#action {pattern} {cmd}` | `#action pattern=cmd`; multi-word `%1` becomes `&1`, one-word `$1`; `%*` `&1` |
 | TinTin++ `#variable {n} {v}` | `#var n=v` |
-| TinTin++ `#highlight`, `#substitute`, `#gag` | `#gag pattern` for gags; highlights and substitutions cannot be expressed |
+| TinTin++ `#highlight`, `#substitute`, `#gag` | `#gag pattern` for gags; highlights and substitutions cannot be expressed yet |
 | TinTin++ `#macro {key} {cmd}` | `#bind Key=cmd` |
-| Mudlet alias (regex or plain) | `#alias`; a regex with captures: only if it is a fixed word plus words, else list it |
-| Mudlet trigger | `#action` for a line text with wildcards; colour or regex-only triggers: list them |
+| Mudlet alias (regex or plain) | `#alias`; regex with captures only if reducible to fixed words + `$1`/`&1`, else list it |
+| Mudlet trigger | `#action` for plain/wildcard text; colour or complex regex/Lua triggers: list them |
 | Mudlet key | `#bind` |
-| Mudlet script, timer, Lua | cannot be expressed: list them |
+| Mudlet script, timer, Lua | cannot be expressed yet: list them |
 | JMC `#alias`, `#action`, `#hotkey`, `#var` | `#alias`, `#action`, `#bind`, `#var`; `%0`..`%9` become `$0`..`$9` |
 | JMC `#highlight`, `#substitute`, `#gag` | `#gag` only; the rest listed |
 | zMUD `#ALIAS`, `#TRIGGER`, `#KEY`, `#VAR` | `#alias`, `#action`, `#bind`, `#var`; `%1`..`%9` become `$1`..`$9` |
-| zMUD `#IF`, `#WHILE`, `#TIMER`, classes, folders | cannot be expressed (classes: put one class's rules in one section) |
+| zMUD `#IF`, `#WHILE`, `#TIMER`, classes, folders | cannot be expressed yet (put class-specific rules into sections or `characters/NAME.txt`) |
 
-Conditions (`#if`, `#else`), arithmetic, timers, loops, event handlers, Log levels, highlight colours and substitutions are
-not built in the client yet (manual, section 12). Do not write them. For each, add an entry to "Cannot be expressed". If
-a condition only chooses between two actions, you may write two actions with different patterns; say so in the report.
+Conditions (`#if`, `#else`), arithmetic, timers, loops, event handlers, Log levels, highlight colours and substitutions are not built in the client yet (manual, section 12). Do not write them. If a condition only chooses between two text outcomes, you may split it into two separate `#action` rules with distinct patterns and note that in your report.
 
 ## Do not convert (the client does this itself)
 
-Skip these and list them under "Left out": the walking keys and the shipped door, look, score and flee keys; Tab and
-click targeting; the map, automatic doors and any mapper or speedwalk script; health, mood and group bars built from
-the prompt; spell and ill timers; sound packs; line colouring of MUME's own messages; the shipped aliases `gt`, `x`,
-`oe`, `ce`, `le`, `ue`, `pe`. If the player's rule only repeats what the shipped `system` files or the `core.txt`
-template already has, skip it too, and say so.
+Skip these and list them under "Left out — Indemma handles this natively": the walking keys and shipped door, look, score and flee keys; Tab and click targeting; the map, automatic doors and any mapper or speedwalk script; health, mood and group bars built from the prompt; spell and ill timers; sound packs; line colouring of MUME's own messages; shipped aliases `gt`, `x`, `oe`, `ce`, `le`, `ue`, `pe`. If the player's rule only repeats what `system/` files or `templates/core.txt` already provide, skip it too and explain why.
 
 ## Check before you answer
 
-1. Every rule line starts with `#alias`, `#bind`, `#var`, `#action`, `#gag`, `#button`, `#list` or `#include`, or is
-   inside a `{ }` block that began on such a line.
-2. Braces balance in every rule. Names are valid. No `$n` or `&n` stands twice in one pattern.
-3. A character's file starts with `#include core`. No file includes itself.
-4. Nothing from section 12 of the manual is written.
-5. The report names every rule that was dropped, with a reason.
+1. Every rule line starts with `#alias`, `#bind`, `#var`, `#action`, `#gag`, `#button`, `#list` or `#include`, or is inside a balanced `{ ... }` block that began on such a line.
+2. Braces balance in every rule. Names are valid. No `$n` or `&n` appears twice in one pattern.
+3. Each `characters/NAME.txt` starts with `#include core`. No file includes itself.
+4. Nothing from section 12 of the manual is written inside output files.
+5. Output files use clear fenced headers (`core.txt`, `characters/NAME.txt`) ready for Indemma's **Import AI Reply** tab, and the report covers Left out, Cannot be expressed yet, and What to do next.

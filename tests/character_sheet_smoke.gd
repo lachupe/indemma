@@ -116,11 +116,11 @@ func run() -> void:
 		end_test(1)
 		return
 	var window: Control = feature.window
-	check(app.hud.sheet.is_ancestor_of(window) and app.hud.sheet.get_parent() == app.hud.popup_layer,
-		"the window is the first tab of the one sheet, in the HUD's popup layer")
-	check(app.hud.sheet.is_in_group(HudStyle.WINDOW_GROUP) and app.hud.sheet.tabs.get_tab_title(0) == "Character"
-		and app.hud.sheet.head.is_ancestor_of(window.refresh_button),
-		"one framed sheet: its ground, its tabs in the head, the page's Refresh beside them (FEAT.234)")
+	check(app.hud.popup_layer.is_ancestor_of(window) and app.hud.sheet == null,
+		"the window stands standalone in the HUD's popup layer")
+	check(window.is_in_group(HudStyle.WINDOW_GROUP) and window.head.is_ancestor_of(window.refresh_button)
+		and window.head.get_parent().get_parent() == window,
+		"standalone framed window: its ground, head, and Refresh button beside it")
 	check(not window.visible, "closed to begin with")
 	var game_menu: PopupMenu = app.hud.menu.popup_of("Character")
 	var entry: int = -1
@@ -150,6 +150,20 @@ func run() -> void:
 	check(feature.sent == ["info"], "the feature counts it")
 	check(window.part_text("fight").begins_with("OB —  DB —  PB —  Armour —"), "OB and the rest are dashes before a stat: %s" % window.part_text("fight"))
 	check(window.part_text("abilities").contains("Str —"), "abilities are dashes before info")
+	check(not window.compare_button.button_pressed and not window.abilities_details.visible
+		and not (window.cells["dex:unaffected"] as Control).visible,
+		"comparison ability rows start collapsed behind details toggle")
+	window.compare_button.button_pressed = true
+	window.compare_button.pressed.emit()
+	await settle()
+	check(window.abilities_details.visible and (window.cells["dex:unaffected"] as Control).visible
+		and window.copy_all_button.is_visible_in_tree(),
+		"toggling details reveals comparison ability rows and Copy all button")
+	window.compare_button.button_pressed = false
+	window.compare_button.pressed.emit()
+	await settle()
+	check(not window.abilities_details.visible and not (window.cells["dex:unaffected"] as Control).visible,
+		"toggling details again collapses comparison rows")
 	check(window.part_text("burden") == "—", "the burden is a dash before info")
 	for part: String in ["fight", "abilities", "progress", "purse", "skills", "effects", "wounds", "burden", "who", "pools"]:
 		check(window.dot_state(part) == "never", "%s's dot is hollow before anything came" % part)
@@ -214,6 +228,20 @@ func run() -> void:
 	check(progress.contains("XP 45,370,716 · 1,029,284 to level"), "xp from MMapper.Char.Level: %s" % progress)
 	check(progress.contains("TP 271,013 · 0 to level"), "tp from MMapper.Char.Level: %s" % progress)
 	check(window.dot_state("progress") == "fresh", "progress is green")
+
+	var prev_size: Vector2i = root.size
+	root.size = Vector2i(1280, 800)
+	app.hud.layout(Vector2(1280, 800))
+	app.hud.windows.place(window)
+	await settle(3)
+	var sheet_scroll := window.find_child("ScrollBody", true, false) as ScrollContainer
+	check(sheet_scroll != null and not sheet_scroll.get_v_scroll_bar().visible,
+		"at 1280x800 with full data the character sheet fits on one page without vertical scrolling")
+	check(window.get_global_rect().end.y >= app.hud.window_floor() - Hud.MARGIN - 1.0,
+		"at 1280x800 the character sheet extends to the bottom floor: %s" % window.get_global_rect())
+	root.size = prev_size
+	app.hud.layout(Vector2(prev_size))
+	await settle(2)
 
 	# A one-line score after an old stat does not make info's older OB newer.
 	age_by(30.0)

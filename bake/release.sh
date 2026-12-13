@@ -177,7 +177,7 @@ skip() { echo "[$1] $2: left out ($3)"; }
 bake_command() {
   local tag="$1" tier="$2"; shift 2
   mapfile -t command < <(python3 -m bake.recipe command "$tier" "--map=$map" \
-    "--people=$(in_of "$tag" people.json)" "--arda=$arda" "--front-stairs=$(in_of "$tag" front_stairs.json)" "$@")
+    "--arda=$arda" "$@")
 }
 
 if (( run )); then

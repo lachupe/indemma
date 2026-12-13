@@ -162,14 +162,10 @@ func words_rect() -> Rect2:
 	if stat.is_visible_in_tree():
 		return stat.get_global_rect()
 	var words := Rect2()
-	var drawn: Array[Control] = [system, modes, figures, selection]
+	var drawn: Array[Control] = [system, modes, figures]
 	if letters != null and letters.get_parent() == rows:
 		drawn.append(letters)
 	for row: Control in drawn:
 		if row != null and row.is_visible_in_tree():
 			words = row.get_global_rect() if not words.has_area() else words.merge(row.get_global_rect())
-	if troubles != null and troubles.is_visible_in_tree() and troubles.rows_used > 0:
-		var column: Rect2 = troubles.get_global_rect()
-		var used := Rect2(column.position.x, column.end.y - troubles.column_height(), column.size.x, troubles.column_height())
-		words = used if not words.has_area() else words.merge(used)
 	return words

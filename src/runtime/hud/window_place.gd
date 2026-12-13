@@ -14,6 +14,7 @@ const CLASSES: Dictionary[StringName, Dictionary] = {
 const LEAST_ROWS: int = 6
 
 const BOTTOM_BAND: StringName = &"hud_bottom_band"
+const FILL: StringName = &"hud_window_fill"
 
 var hud: Hud
 var taken: Array[Control] = []
@@ -155,6 +156,9 @@ static func hud_of(node: Node) -> Hud:
 func place(panel: Control) -> void:
 	if not is_instance_valid(panel):
 		return
+	if panel.has_meta(FILL):
+		fill(panel)
+		return
 	if hud.screen == Vector2.ZERO and hud.is_inside_tree():
 		hud.layout()
 	HudStyle.window_type(panel)
@@ -179,14 +183,25 @@ func place(panel: Control) -> void:
 	panel.position = placed.position
 	panel.size = placed.size
 
+static func set_fill(panel: Control) -> void:
+	panel.set_meta(FILL, true)
+
 func fill(panel: Control) -> void:
 	if not is_instance_valid(panel):
 		return
+	if hud.screen == Vector2.ZERO and hud.is_inside_tree():
+		hud.layout()
 	HudStyle.window_type(panel)
 	var area: Rect2 = hud.window_area()
+	if panel.has_method(&"fit_room"):
+		panel.call(&"fit_room", area.size)
 	var wanted: Vector2 = fit_content(panel, area.size.y)
 	if not fits(wanted, area) and hud.roster_across():
-		area = low_in(hud.window_area(Vector2.ZERO, true), wanted)
+		var over_area: Rect2 = hud.window_area(Vector2.ZERO, true)
+		if panel.has_method(&"fit_room"):
+			panel.call(&"fit_room", over_area.size)
+		wanted = fit_content(panel, over_area.size.y)
+		area = low_in(over_area, wanted)
 	var placed: Rect2 = hud.above_floor(SheetHost.place_in(area, wanted))
 	panel.position = placed.position
 	panel.size = placed.size

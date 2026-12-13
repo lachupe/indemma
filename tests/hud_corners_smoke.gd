@@ -200,6 +200,18 @@ func run() -> void:
 					var reads: float = contrast(dim, over_sand(UiTheme.colour(which, &"surface_corner"), alpha))
 					check(reads >= 4.5, "%s %s: the dim words \"%s\" reach 4.5:1 on their ground: %.2f" % [said, which, label.text, reads])
 	await word_width(hud)
+	hud.stats.bind(parts[0], parts[1], parts[2], func(_command: String) -> void: pass, SessionGate.playing_when(func() -> bool: return true))
+	hud.variables.bind(null, null, SessionGate.playing_when(func() -> bool: return true))
+	hud.variables.refresh()
+	hud.layout(Vector2(1280, 800))
+	hud.grounds.refresh()
+	var lower_ground: Dictionary = {}
+	for entry: Dictionary in hud.grounds.shown:
+		if entry["name"] == &"lower_right":
+			lower_ground = entry
+	check(hud.variables.is_visible_in_tree() and not lower_ground.is_empty()
+		and hud.variables.get_global_rect().end.y <= (lower_ground["block"] as Rect2).position.y + 0.5,
+		"target and door pills stand above the dark lower-right corner block")
 	for line: String in figures:
 		print("  ", line)
 	if not exempt.is_empty():

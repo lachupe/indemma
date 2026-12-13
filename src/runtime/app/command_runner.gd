@@ -1130,6 +1130,12 @@ func on_dialog_asked(what: String) -> void:
 func open_client_docs() -> void:
 	if docs_dialog == null:
 		docs_dialog = ClientDocsDialog.new()
+		docs_dialog.config_root = func() -> String: return root
+		docs_dialog.imported.connect(func(files: PackedStringArray) -> void:
+			reload(true)
+			if dialog != null:
+				dialog.refresh()
+			ports.ui.console.write_to("info", "Imported config files: %s" % ", ".join(files)))
 		ports.ui.hud.add_popup(docs_dialog)
 		DialogStack.join(docs_dialog, docs_dialog.close)
 	docs_dialog.open()

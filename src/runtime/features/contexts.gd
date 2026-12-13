@@ -71,6 +71,8 @@ class SessionContext extends RefCounted:
 	var host_set_remote_echo: Callable
 	var host_mmapper_url: Callable
 	var host_choose_link: Callable
+	var host_connection_settings: Callable
+	var host_set_connection_settings: Callable
 	var host_profiles: Callable
 	var host_knowledge: Callable
 	var host_race_table: Callable
@@ -143,6 +145,13 @@ class SessionContext extends RefCounted:
 
 	func mmapper_url() -> String:
 		return str(host_mmapper_url.call()) if host_mmapper_url.is_valid() else MumeLink.DEFAULT_URL
+
+	func connection_settings() -> Dictionary:
+		return host_connection_settings.call() if host_connection_settings.is_valid() else {}
+
+	func update_connection_settings(patch: Dictionary) -> void:
+		if host_set_connection_settings.is_valid():
+			host_set_connection_settings.call(patch)
 
 	func knowledge() -> ProfileKnowledgeScript:
 		return host_knowledge.call() if host_knowledge.is_valid() else null

@@ -345,10 +345,10 @@ func run() -> void:
 		hud.bars.size.x])
 	check(narrow.position.x >= (hud.left_row.get_rect().end.x if hud.left_row.visible else 0.0) and narrow.end.x <= hud.bars.size.x + 0.5
 		and narrow.size.x >= hud.fight_row.get_combined_minimum_size().x - 0.5
-		and hud.cell_row.vertical == (ActionButtons.CELL_SIZE * 12.0 + ActionButtons.CELL_GAP * 11.0 > hud.bars.size.x)
+		and not hud.cell_row.vertical
 		and not hud.fight_row.get_global_rect().intersects(hud.effects.get_global_rect()) and not hud.fight_row.get_global_rect().intersects(hud.stats.get_global_rect())
 		and not hud.fight_row.get_global_rect().intersects(console.get_rect()),
-		"at 1280 logical the row (the cells in two rows where one does not fit) is whole and inside the band, with nothing in the right corner, clear of the log and the lower right: %s, %.0f to spare" % [narrow,
+		"at 1280 logical the action bar fits on one scaled row inside the band, clear of the log and lower right: %s, %.0f to spare" % [narrow,
 			hud.bars.size.x - narrow.end.x])
 	hud.layout()
 	await settle(2)
