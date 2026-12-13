@@ -409,7 +409,7 @@ class Commands extends RefCounted:
 	var sink: CommandSink
 	var _send_to_mume: Callable
 	var _press: Callable
-	var _stopped: Callable
+	var stop_reason: Callable
 	var _send_auto: Callable
 	var _run: Callable
 
@@ -424,7 +424,7 @@ class Commands extends RefCounted:
 		return not _press.is_valid() or bool(_press.call(action, target))
 
 	func stopped_line() -> String:
-		return str(_stopped.call()) if _stopped.is_valid() else ""
+		return str(stop_reason.call()) if stop_reason.is_valid() else ""
 
 	func send_to_mume(text: String, echo: bool = true) -> bool:
 		return _send_to_mume.is_valid() and bool(_send_to_mume.call(text, echo))
