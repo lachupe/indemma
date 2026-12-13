@@ -138,7 +138,7 @@ from bake.land import sea_cliffs  # noqa: E402
 from bake.side_plan.open_sides import hand_open_sides  # noqa: E402
 from bake.land.settle import (AFLOAT_DECK, ARCH_LEAST, BANK_SHARE, BRIDGE_CLEARANCE, BRIDGE_CLEARANCE_MIN, BUILT_OR_DUG,  # noqa: E402,F401
                          DIP_REACH, HORIZONTAL, OFFSETS, RIVER_DIP, Settling, VERTICAL, WATER_TERRAINS, deck_bank,
-                         held_bank, land_means, settle_bridges, settle_surface, settling_of)
+                         held_bank, land_means, rect_agreement, settle_bridges, settle_surface, settling_of)
 from bake.land.hand import carve_rivers, course_texels, flows_let_down, hand_floors, hold_summits, keep_statements, level_hand_rivers, read_at_statements, relist_rising, rivers_rising, stamp_hand_summits, water_floors
 from bake.inputs.hand_readers import read_hand_rivers, read_hand_summits, read_land_extras
 from bake.land.story import DIP_LIMIT, DIP_TARGET, DIP_TERRAIN, DIP_WORDS, SET_IN_SIDES, STEP_DRIFT, STEP_ROUNDS, STORY_CAP, STORY_INDOOR, STORY_NEAR, STORY_SLACK, STORY_STEPS, STORY_STOREY, STORY_UPDOWN_GIVE, STORY_UPDOWN_LEAST, STORY_WEIGHT, STORY_WORDS, WALK_FLOOR_RULES, ground_at, overlay_ids, read_elevation_entries, story_begin, story_clues, story_cycles, story_dips, story_document, story_enforce, story_finish, story_floors, story_hand, story_links, story_reaches, story_set_in, story_solve, story_step, story_step_of, unstacked_pairs
@@ -569,6 +569,11 @@ def write_stage(ctx):
         len(final_rising), len(solve["flagged"]), RIVER_TOLERANCE, max([r["by"] for r in final_rising] or [0.0])))
     write_deflated(os.path.join(args.out, "height.bin"), derived.astype("<f2").tobytes())
     surface_entry = write_surface(args.out, fine_extra.get("surface"), box, texels) if fine_extra.get("surface") else None
+    if ctx.settle is not None:
+        from bake.room_rules import settle_input
+        restoried = set(story["storeys"]) | {d["room"] for d in story["dropped"]} | {e["room"] for e in story["squeezed"]} if story else set()
+        agreed = rect_agreement(rooms, in_spaces, spaces_source.get("realised", {}), settle_input.layout_rects(args.map), restoried)
+        log("  the land's rects are 3l's: %d compared, %d laid by 3l and not stamped" % (agreed["compared"], agreed["layout_only"]))
     fine_values = (float(fine.min()), float(fine.max()))
     land_of = {i: e for i, e in (spaces_source.get("land_rooms") or {}).items() if int((spaces_source.get("realised") or {}).get(i, (0, 0, 0, 0, 1))[4]) == 0}
     with open(os.path.join(args.out, "heights.json"), "w") as handle:

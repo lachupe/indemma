@@ -181,7 +181,7 @@ bake_command() {
 }
 
 if (( run )); then
-  python3 -m bake.inputs.found_fresh "--map=$map" || exit 1
+  python3 -m bake.layout_py.found_fresh "--map=$map" || exit 1
   python3 -m bake.bake_store_driver begin "--map=$map" "--work=$work" "--out=$target" || exit 1
 fi
 echo "release bake of $target from $map$( (( run )) || echo ' (a dry run: --run runs it)'), in $work"

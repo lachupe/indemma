@@ -30,6 +30,10 @@
   ],
   [
    "edge_land",
+   "code: bake/edge_land/answered_edges.py, bake/edge_land/land_cells_step.py, bake/edge_land/side_banks.py, bake/edge_land/transform_edge_land.py and 27 more"
+  ],
+  [
+   "edge_land",
    "code: bake/edge_land/land_cells_step.py, bake/edge_land/side_banks.py, bake/edge_land/transform_edge_land.py, bake/edges/edge_pieces.py and 18 more"
   ],
   [
@@ -79,6 +83,10 @@
   [
    "far_tiles",
    "code: bake/steps/bake_step.gd, bake/steps/far_tiles.gd, data/overlays/readings_light.json, data/overlays/readings_materials.json and 13 more"
+  ],
+  [
+   "far_tiles",
+   "code: bake/steps/bake_step.gd, bake/steps/far_tiles.gd, data/overlays/readings_light.json, data/overlays/readings_materials.json and 14 more"
   ],
   [
    "far_tiles",
@@ -146,6 +154,10 @@
   ],
   [
    "planes",
+   "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/coarse_plan/plan_world.py and 152 more"
+  ],
+  [
+   "planes",
    "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/coarse_plan/plan_world.py and 65 more"
   ],
   [
@@ -163,6 +175,10 @@
   [
    "room_tiles_produce",
    "code: bake/ground/ground_edges.gd, bake/ground/ground_model.gd, bake/layout/found_layer.gd, bake/layout/layout_pipeline.gd and 20 more"
+  ],
+  [
+   "room_tiles_produce",
+   "code: bake/ground/ground_edges.gd, bake/ground/ground_model.gd, bake/layout/found_layer.gd, bake/layout/layout_pipeline.gd and 21 more"
   ],
   [
    "room_tiles_produce",
@@ -254,6 +270,10 @@
   ],
   [
    "ways",
+   "code: bake/ground/ground_edges.gd, bake/ground/ground_model.gd, bake/layout/found_layer.gd, bake/layout/layout_pipeline.gd and 21 more"
+  ],
+  [
+   "ways",
    "code: bake/layout/found_layer.gd, bake/layout/layout_pipeline.gd, bake/layout/overlay_merge.gd, bake/steps/bake_load.gd and 13 more"
   ],
   [
@@ -267,6 +287,10 @@
   [
    "world",
    "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/coarse_plan/coarse_bodies.py and 111 more"
+  ],
+  [
+   "world",
+   "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/coarse_plan/coarse_bodies.py and 114 more"
   ],
   [
    "world",

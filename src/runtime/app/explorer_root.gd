@@ -23,7 +23,9 @@ static func add_features(explorer: MapExplorer) -> void:
 	var inventory: Node = preload("res://src/runtime/hud/inventory.gd").new()
 	explorer.add_feature(inventory)
 	var char_items: CharItemsScript = inventory.get("char_items")
-	char_items.equipment_changed.connect(func(items: Array) -> void: RoomOccupantsBodies.set_player_equipment(explorer.occupants, items, [explorer.ghost], explorer.readers.classifier()))
+	char_items.equipment_changed.connect(func(items: Array) -> void:
+		var light: Dictionary = RoomOccupantsBodies.set_player_equipment(explorer.occupants, items, [explorer.ghost], explorer.readers.classifier())
+		explorer.lighting.set_carried_light_color(MapExplorer.CarriedLight.light_color(light)))
 	explorer.add_feature(preload("res://src/runtime/hud/character_sheet.gd").new())
 	explorer.add_feature(preload("res://src/runtime/hud/skills_list.gd").new())
 	explorer.add_feature(preload("res://src/runtime/hud/text_dialogs.gd").new())

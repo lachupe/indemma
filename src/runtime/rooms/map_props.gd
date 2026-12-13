@@ -845,6 +845,7 @@ static func place(group: Node3D, spec: Dictionary, appearance: String, slot: Dic
 	holder.set_meta("pieces", laid)
 	holder.set_meta("tint", tint)
 	PropDetail.apply(holder, extent)
+	PropLights.attach(holder, laid, extent, room)
 	return holder
 
 static func laid_name(piece: Dictionary, node: Node3D, smial: bool) -> String:

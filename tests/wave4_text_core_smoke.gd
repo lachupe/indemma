@@ -80,6 +80,131 @@ func check_reader_state() -> void:
 	check(str(opened[2][0]) == "room" and str((opened[2][1] as Dictionary)["section"]) == "board",
 		"room board viewing routes to room scope")
 
+	var seen_row: Dictionary = TextReaderState.parse_board_post_line("21840+ : Rule clarification (Ilmarin) [Dec 1]")
+	var arch_row: Dictionary = TextReaderState.parse_board_post_line("21001- : Old event (Varda) [2024]")
+	var kept_arch_row: Dictionary = TextReaderState.parse_board_post_line("21002-# : Kept archive (Manwe)")
+	var dash_row: Dictionary = TextReaderState.parse_board_post_line("141 - Re: Legacy hunt topic (Huntar)")
+	check(int(seen_row.get("number", 0)) == 21840 and bool(seen_row.get("seen", false)) and not bool(seen_row.get("unread", false))
+		and int(arch_row.get("number", 0)) == 21001 and bool(arch_row.get("archived", false))
+		and int(kept_arch_row.get("number", 0)) == 21002 and bool(kept_arch_row.get("kept", false)) and bool(kept_arch_row.get("archived", false))
+		and int(dash_row.get("number", 0)) == 141 and str(dash_row.get("title", "")) == "Re: Legacy hunt topic" and str(dash_row.get("author", "")) == "Huntar",
+		"parse_board_post_line extracts seen, archived, kept, and legacy dash formats")
+
+	var opened_before_historic: int = opened.size()
+	reader.global_unread["news"] = 4
+	reader.note_command("news tail 20")
+	reader.feed_terminal("News of Arda\n21004+ : Recent note (Estel)\n", true)
+	check(int(reader.global_unread["news"]) == 4 and str(reader.list_meta_for("global", "news").get("mode", "")) == "tail"
+		and reader.posts_for("global", "news").size() == 1 and opened.size() == opened_before_historic,
+		"news tail parses index without clobbering unread count or creating fake docs")
+
+	reader.note_command("news whole")
+	reader.feed_terminal("News of Arda\n21000- : First old (Varda)\n21001-# : Second old (Manwe)\n*** Return: continue, b: back, r: redisplay, q: quit (50%) ***\n", true)
+	check(reader.pager_active and reader.pager_kind == "board_list" and reader.pager_scope == "global" and reader.pager_section == "news"
+		and bool(reader.list_meta_for("global", "news").get("paging", false))
+		and reader.posts_for("global", "news").size() == 2 and opened.size() == opened_before_historic,
+		"paged news whole streams page 1 rows while board pager stays active")
+	reader.note_command("")
+	reader.feed_terminal("21001-# : Second old (Manwe)\n21002+ : Third entry (Estel)\no HP:Fine Mana:Warm>", true)
+	check(not reader.pager_active and not bool(reader.list_meta_for("global", "news").get("paging", true))
+		and reader.posts_for("global", "news").size() == 3 and opened.size() == opened_before_historic,
+		"paged news whole deduplicates and completes list across pages: %s" % [reader.posts_for("global", "news")])
+
+	reader.note_command("news search ranger")
+	reader.feed_terminal("21005+ : Ranger paths (Halbarad)\n*** Ret:cont, b:back, r:redisp, q:quit (40%) ***\n", true)
+	check(reader.pager_active and reader.posts_for("global", "news").size() == 1,
+		"news search enters paged list capture cleanly")
+	reader.note_command("q")
+	check(not reader.pager_active and not bool(reader.list_meta_for("global", "news").get("paging", true))
+		and reader.posts_for("global", "news").size() == 1,
+		"quitting paged list mid-stream keeps rows loaded so far")
+
+	reader.note_command("news 21005")
+	reader.feed_terminal("Ranger paths body text.\no HP:Fine>", true)
+	check(int(reader.docs_for("global", "news")[0].get("post_number", -1)) == 21005,
+		"reading historic news post stores its post_number on opened document")
+
+	var opened_before_catchup: int = opened.size()
+	reader.note_command("news catchup")
+	reader.feed_terminal("All news messages marked read.\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 0 and opened.size() == opened_before_catchup,
+		"news catchup clears unread count without opening a dummy document")
+
+	reader.note_command("look whole board")
+	reader.feed_terminal("Bree Board\n10- : Old Bree notice (Butterbur)\n12+ : Pony sale (Barliman)\n", true)
+	check(str(reader.list_meta_for("room").get("mode", "")) == "all" and reader.posts_for("room").size() == 2,
+		"look whole board parses room historic listing")
+	reader.note_command("search board pony")
+	reader.feed_terminal("12+ : Pony sale (Barliman)\n", true)
+	check(str(reader.list_meta_for("room").get("mode", "")) == "search" and reader.posts_for("room").size() == 1,
+		"search board updates room list mode and matching posts")
+
+	reader.global_unread["news"] = 2
+	reader.note_command("news")
+	reader.feed_terminal("News of Arda\n300* : Solstice patrol (Elrond)\n301+ : Roads clear (Manwe)\n", true)
+	check(int(reader.global_unread["news"]) == 1, "news listing updates unread count to 1")
+	reader.note_command("news 300")
+	reader.feed_terminal("\u001b[32mGreen patrol report\u001b[0m\nSecond line.\no HP:Fine>", true)
+	var green_doc: Dictionary = reader.docs_for("global", "news")[0]
+	check(int(reader.global_unread["news"]) == 0
+		and bool(reader.posts_for("global", "news")[0].get("seen", false))
+		and not bool(reader.posts_for("global", "news")[0].get("unread", true)),
+		"reading unread post #300 ticks global_unread down in real time and marks post seen")
+	check(str(green_doc.get("ansi", "")).contains("\u001b[32m") and str(green_doc.get("body", "")) == "Green patrol report\nSecond line.",
+		"reader preserves raw ANSI escapes while keeping plain body text clean")
+
+	reader.global_unread["news"] = 1
+	reader.note_command("news next")
+	reader.feed_terminal("Next post body.\no HP:Fine>", true)
+	check(int(reader.global_unread["news"]) == 0, "news next ticks global_unread down cleanly")
+
+	reader.note_command("help subjects")
+	reader.feed_terminal("The following help topics are available:\n  ACCOUNT   ARCHERY   TRACK\n  WEATHER   BOARDS\no HP:Fine>", true)
+	check(Array(reader.help_subjects) == ["account", "archery", "track", "weather", "boards"],
+		"help subjects parses topic tokens: %s" % [reader.help_subjects])
+
+	reader.note_command("help -v track")
+	reader.on_viewed("Help on track", "Tracking notes.")
+	check(str(reader.docs_for("global", "help")[0].get("title", "")) == "Help on track",
+		"help -v strips -v and routes cleanly to help section")
+
+	reader.note_command("rules pk")
+	reader.feed_terminal("No bot fighting allowed.\no HP:Fine>", true)
+	check(str(reader.docs_for("global", "help")[0].get("section", "")) == "help",
+		"rules routes into help section")
+
+	reader.note_command("map global")
+	reader.feed_terminal("~~~ Misty Mountains ~~~\n### Mirkwood ###\no HP:Fine>", true)
+	var map_doc: Dictionary = reader.docs_for("global", "viewed")[0]
+	check(bool(map_doc.get("mono", false)) and str(map_doc.get("title", "")) == "Map: global",
+		"map global routes to Viewed in monospace mode")
+
+	reader.note_command("weather local")
+	reader.feed_terminal("Clouds drift east.\no HP:Fine>", true)
+	check(bool(reader.docs_for("global", "viewed")[0].get("mono", false)),
+		"weather forces monospace alignment")
+
+	reader.note_command("read leather book")
+	reader.feed_terminal("Chapter I of the Kings.\no HP:Fine>", true)
+	check(str(reader.docs_for("global", "viewed")[0].get("title", "")) == "Leather Book",
+		"carried book read routes to Viewed when no room sign matches")
+
+	reader.note_command("look threads")
+	reader.feed_terminal("24* : Root topic (Nob)\n  25+ : Re: Root topic (Strider)\no HP:Fine>", true)
+	check(str(reader.list_meta_for("room").get("mode", "")) == "threads"
+		and int(reader.posts_for("room")[1].get("indent", 0)) >= 2,
+		"look threads records reply indentation")
+	reader.note_command("read 24")
+	reader.feed_terminal("Root topic body.\no HP:Fine>", true)
+	check(not bool(reader.posts_for("room")[0].get("unread", true))
+		and not bool(reader.posts_for("room")[0].get("marked", true))
+		and bool(reader.posts_for("room")[0].get("seen", false)),
+		"reading unread room post clears both unread and marked flags")
+	var docs_before_mark: int = reader.docs_for("room").size()
+	reader.note_command("mark 24")
+	check(bool(reader.posts_for("room")[0].get("marked", false)) and reader.docs_for("room").size() == docs_before_mark,
+		"mark toggles local row flag without opening fake document")
+
 	check(TextReaderState.is_monospace_text("+---+\n| X |\n+---+") and not TextReaderState.is_monospace_text("A normal prose paragraph."),
 		"monospace auto-detection distinguishes ASCII maps from prose")
 

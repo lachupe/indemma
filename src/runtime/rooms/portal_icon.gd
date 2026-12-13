@@ -90,6 +90,7 @@ func build(record: Dictionary, look: Dictionary) -> void:
 	if kind in ["house", "hut", "cave", "door"] and str(record.get("kind", "")) != "barrow" and not smial(record) \
 			and (not hand_hole.is_empty() or (str(record.get("model", "")).is_empty() and home(record))) and build_home(across, deep, hand_hole):
 		refresh_extent()
+		attach_inhabited_porch(kind, record)
 		return
 	var hand_model: String = str(record.get("model", ""))
 	if kind == "cave" and MouthFrame.mouth_model(hand_model):
@@ -103,6 +104,7 @@ func build(record: Dictionary, look: Dictionary) -> void:
 				add_piece(part[0], Transform3D.IDENTITY, part[1], str(part[2]))
 		earthen = not hand_hole.is_empty()
 		refresh_extent()
+		attach_inhabited_porch(kind, record)
 		return
 	var entrance: String = "" if record.has("stairwell") or (kind in ["house", "hut"] and (smial(record) or home(record))) else str(record.get(ENTRANCE_PIECE, ""))
 	if not entrance.is_empty() and build_entrance(entrance, record, across, deep, levels):
@@ -171,6 +173,22 @@ func build(record: Dictionary, look: Dictionary) -> void:
 			else:
 				build_house(across, deep, look)
 	refresh_extent()
+	attach_inhabited_porch(kind, record)
+
+func attach_inhabited_porch(icon_kind: String, record: Dictionary) -> void:
+	if extent.size == Vector3.ZERO or not icon_kind in ["house", "hut", "tower"]:
+		return
+	if bool(record.get("ruin", false)) or bool(record.get("model_ruins", false)) or bool(record.get("dark", false)):
+		return
+	if str(record.get("kind", "")) == "barrow":
+		return
+	var title: String = str(record.get("name", "")).to_lower()
+	var model_path: String = str(record.get("model", "")).to_lower()
+	for bad: String in RoomWindows.UNINHABITED_WORDS:
+		if title.contains(bad) or model_path.contains(bad):
+			return
+	var y: float = clampf(extent.size.y * 0.35, 1.8, 2.8)
+	PropLights.attach_porch(self, Vector3(extent.get_center().x, extent.position.y + y, extent.position.z - 0.35))
 
 func build_model(path: String, across: float, deep: float, tallest: float = INF) -> bool:
 	return place_model(path, across, deep, tallest, 0.0, false, "Model")

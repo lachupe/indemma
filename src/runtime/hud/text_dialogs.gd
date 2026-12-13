@@ -84,6 +84,27 @@ func _ready() -> void:
 			hud.queue_layout())
 		text_reader.global_unread_changed.connect(func(_counts: Dictionary) -> void:
 			hud.system.set_badge("News", text_reader.total_global_unread()))
+		text_reader.document_opened.connect(func(scope: String, doc: Dictionary) -> void:
+			if not _can_auto_open():
+				return
+			var sec: String = str(doc.get("section", "viewed"))
+			var is_view: bool = str(doc.get("source", "")) == "view"
+			if is_view or scope == TextReaderState.SCOPE_ROOM or sec in ["help", "viewed"] or _boards_hidden_in_transcript():
+				if scope == TextReaderState.SCOPE_ROOM:
+					open_reader()
+				else:
+					open_news_section(sec))
+		text_reader.board_list_updated.connect(func(scope: String, section: String, _posts: Array[Dictionary], _title: String) -> void:
+			if not _can_auto_open():
+				return
+			if scope == TextReaderState.SCOPE_ROOM or _boards_hidden_in_transcript():
+				if scope == TextReaderState.SCOPE_ROOM:
+					open_reader()
+				else:
+					open_news_section(section))
+		text_reader.help_subjects_updated.connect(func(_subjects: PackedStringArray) -> void:
+			if _can_auto_open():
+				open_news_section("help"))
 		hud.system.set_badge("News", text_reader.total_global_unread())
 	unread_banner.open_requested.connect(func(sec: String) -> void: open_news_section(sec))
 
@@ -176,6 +197,18 @@ func forget() -> void:
 	skill_intel.close()
 	track_pill.hide()
 	unread_banner.dismiss()
+
+func _can_auto_open() -> bool:
+	if ctx == null:
+		return false
+	if ctx.session.gate != null and ctx.session.gate.in_fight_self():
+		return false
+	return true
+
+func _boards_hidden_in_transcript() -> bool:
+	if ctx == null or ctx.session.readers == null or ctx.session.readers.transcript == null:
+		return false
+	return not ctx.session.readers.transcript.show_boards
 
 func _send(cmd: String) -> void:
 	if ctx == null or not ctx.session.send.is_valid():

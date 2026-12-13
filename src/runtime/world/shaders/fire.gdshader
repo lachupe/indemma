@@ -65,7 +65,7 @@ void fragment() {
 	float heat = clamp(smoothstep(0.0, 0.22, inside) * (1.18 - at.y * 1.1) * (0.65 + torn * 0.55) * mix(0.85, 1.1, body), 0.0, 1.0);
 	vec3 colour = mix(srgb_in(tip.rgb), srgb_in(flame.rgb), smoothstep(0.1, 0.45, heat));
 	colour = mix(colour, srgb_in(core.rgb), smoothstep(0.6, 0.95, heat));
-	ALBEDO = to_output(colour * intensity);
-	// The edges thin out to nothing rather than darken: a flame has no rim.
+	float hdr = OUTPUT_IS_SRGB ? 1.0 : mix(1.25, 2.35, smoothstep(0.35, 0.95, heat));
+	ALBEDO = to_output(colour * intensity * hdr);
 	ALPHA = clamp(shape * smoothstep(0.08, 0.45, heat), 0.0, 1.0) * 0.95;
 }
