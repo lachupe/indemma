@@ -7,7 +7,7 @@ import math
 
 from bake.layout.land_layout import EDGE_INSET, OFFSETS, RIM_INSET
 from bake.shared import grid, plate_rim
-from bake.ways import vec32 as v
+from bake.shared import vec32 as v
 from bake.ways.ground_faces import FLAT, SAMPLE
 from bake.ways.ground_reach import side_toward
 

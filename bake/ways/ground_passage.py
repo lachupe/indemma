@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from bake.shared.way_shape import snapped
 from bake.ways import ground_between, ground_ends, ground_look
-from bake.ways import vec32 as v
+from bake.shared import vec32 as v
 from bake.ways.ground_anchor import local_points
 from bake.ways.ground_ends import CELL, MODEL_GRADE, MODEL_INSET
 from bake.ways.ground_plan import drawer

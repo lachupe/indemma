@@ -62,19 +62,11 @@
     "bake.shared.tile_pieces",
     "bake.shared.touched",
     "bake.shared.vocab",
+    "bake.shared.vec32",
     "bake.shared.volatile",
     "bake.shared.way_shape",
     "bake.shared.words",
     "bake.shared.world_io"
-   ]
-  },
-  {
-   "name": "layout_py",
-   "modules": [
-    "bake.layout_py",
-    "bake.layout_py.boundary_dump",
-    "bake.layout_py.exact_compare",
-    "bake.layout_py.godot_values"
    ]
   },
   {
@@ -142,6 +134,15 @@
     "bake.room_rules.side_records.geometry",
     "bake.room_rules.side_records.side_records",
     "bake.room_rules.wall_kits"
+   ]
+  },
+  {
+   "name": "layout_py",
+   "modules": [
+    "bake.layout_py",
+    "bake.layout_py.boundary_dump",
+    "bake.layout_py.exact_compare",
+    "bake.layout_py.godot_values"
    ]
   },
   {
@@ -807,7 +808,6 @@
     "bake.ways.ground_plan",
     "bake.ways.ledge_course",
     "bake.ways.ledge_courses",
-    "bake.ways.vec32",
     "bake.ways.way_pieces",
     "bake.ways.way_trace"
    ],

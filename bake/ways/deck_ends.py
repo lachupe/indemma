@@ -9,7 +9,7 @@ from bake.room_rules.room_facts import words as room_words
 from bake.shared import vocab
 from bake.shared import way_shape as ws
 from bake.ways import kinds
-from bake.ways import vec32 as v
+from bake.shared import vec32 as v
 from bake.ways.ground_ends import CELL, rect
 
 OFFSETS = ((-1, 0), (0, 1), (1, 0), (0, -1))
