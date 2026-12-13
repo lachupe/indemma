@@ -78,19 +78,6 @@ def side_door(layout, rid, side):
     return {} if bool(door.get("marker", False)) else door
 
 
-def paths_touching(layout, rid):
-    index = layout.props.get("_path_index")
-    if index is None or index[0] is not layout.paths:
-        touching = {}
-        for record in layout.paths.values():
-            for end in (record.props["from"], record.to, record.pivot):
-                if end and record not in touching.setdefault(end, []):
-                    touching[end].append(record)
-        index = (layout.paths, touching)
-        layout.props["_path_index"] = index
-    return index[1].get(rid, [])
-
-
 def footprints(layout, frame):
     return layout.claimed.cells.get(frame, {})
 
@@ -327,7 +314,7 @@ class Emit:
             "side_models": lambda rid: list(ml.side_models_of(layout, rid).keys()),
             "incoming": lambda rid: list(layout.frames.incoming.get(rid, [])),
             "steps": lambda rid: steps_of(catalogue, layout, rid),
-            "paths": lambda rid: [path_view(path) for path in paths_touching(layout, rid)],
+            "paths": lambda rid: [path_view(path) for path in ml.paths_touching(layout, rid)],
             "under": lambda rid: under_of(layout, rid),
             "level": lambda rid: level_of(layout, rid),
             "side_door_inside": lambda rid: sides(lambda side: bool(side_door(layout, rid, side).get("inside", False))),

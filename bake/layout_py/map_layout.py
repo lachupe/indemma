@@ -75,6 +75,16 @@ def build_incoming(layout):
                 incoming.setdefault(target, []).append(room)
 
 
+def paths_touching(layout, rid):
+    touching = layout._path_rooms
+    if not touching and layout.paths:
+        for record in layout.paths.values():
+            for end in (record.props["from"], record.to, record.pivot):
+                if end and record not in touching.setdefault(end, []):
+                    touching[end].append(record)
+    return touching.get(rid, [])
+
+
 def index_world_without(layout, held):
     if not held:
         put(layout, "_world_cells", layout.cells)
