@@ -1,13 +1,15 @@
 ---
 id: "FEAT.612"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "presentation/towns"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "0c6dbdc05709 2026-12-14"
+stage: "shots"
 branch: "feat/visuals-612-4c-props"
+stage_note: "landed 2026-12-14; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.612 — Visuals 4: Bree architectural silhouettes, hero props, curbs and wall-base grounding
