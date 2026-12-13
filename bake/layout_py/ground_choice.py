@@ -1,7 +1,7 @@
 """The floor reads of GroundChoice (bake/ground/ground_choice.gd over src/shared/map/height/ground_height.gd), the layout's own
 ground object `layout.ground`, as the layout step asks them: no land (step 3l lays the map out before the land is drawn), so a floor
 is the drawn space's ground or the elevation, and a room's relief and edge its ground shape. A ground with land (GroundHeight.Source
-SAMPLER or FINE) is refused. `Records` answers the ground records GroundChoice stands in for (f, g, rl, ed, s, S, fd) to the way rules'
+SAMPLER or FINE) is refused. `Records` answers the ground records GroundChoice stands in for (f, g, e, rl, ed, s, h, q, S, bf, fd) to the way rules'
 LandLayout over the layout state."""
 from __future__ import annotations
 
@@ -47,6 +47,12 @@ def land_holds(layout, rid):
             or map_layout.storey_of(layout, rid) != 0:
         return False
     raise LandAsked("GroundChoice.land_holds reads the land surface: the land steps' (6w, 8s)")
+
+
+def baked_floor(layout, rid):
+    if layout.ground.land.source != FINE:
+        return math.nan
+    raise LandAsked("GroundHeight.baked_floor reads the fine land: the land steps' (6w, 8s)")
 
 
 def raise_of(layout, rid):
@@ -162,6 +168,15 @@ class Record(Mapping):
             return None if scale == 1.0 else scale
         if key == "S":
             return surfaced(self.layout, self.rid) or None
+        if key == "h":
+            return land_holds(self.layout, self.rid) or None
+        if key == "q":
+            return terrain_facts.grid_floor(self.layout, self.rid) or None
+        if key == "e":
+            return entrance_lift(self.layout, self.rid) or None
+        if key == "bf":
+            floor = baked_floor(self.layout, self.rid)
+            return None if math.isnan(floor) else floor
         if key == "fd":
             faces = [face_depth.face_depth(self.reads.catalogue, self.layout, self.rid, side) for side in range(4)]
             return faces if any(depth != 0.0 for depth in faces) else None
@@ -184,7 +199,7 @@ class Record(Mapping):
         return True
 
     def __iter__(self):
-        return (key for key in ("f", "g", "rl", "ed", "s", "S", "fd") if key in self)
+        return (key for key in ("f", "g", "e", "rl", "ed", "s", "h", "q", "S", "bf", "fd") if key in self)
 
     def __len__(self):
         return sum(1 for _ in self)
