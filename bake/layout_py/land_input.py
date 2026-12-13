@@ -17,39 +17,59 @@ from collections import namedtuple
 
 from bake.layout_py import godot_values as gv
 from bake.layout_py import world_surface as ws
+from bake.shared import land_surface_pieces
 
 Mode = namedtuple("Mode", "story rules edges game_overlay shell ledges")
 MODES = {"6e": Mode(False, False, False, False, False, False), "6w": Mode(True, True, True, False, False, False),
          "8s": Mode(True, True, True, False, True, True), "8": Mode(True, False, False, True, True, True)}
 CAVE_SHELL = "cave_shell.bin"
 SCHEMA = 1
-Inputs = namedtuple("Inputs", "mode folder surface story edge_table ends front people shell")
+Inputs = namedtuple("Inputs", "mode folder source surface story edge_table ends front people shell")
 
 
 class NotALandStep(ValueError):
     pass
 
 
-def of_step(mode, folder, edges=None, heights_on=True, ends=None, people=None, front=None):
+def of_step(mode, source, edges=None, heights_on=True, ends=None, people=None, front=None):
     if mode not in MODES:
         raise NotALandStep("%r is not a land mode of the layout (%s)" % (mode, ", ".join(MODES)))
     held = MODES[mode]
-    surface = ws.WorldSurface.of_folder(folder, require_heights=heights_on, require_ledges=held.ledges)
+    is_store = isinstance(source, land_surface_pieces.StoreSurface)
+    folder = "" if is_store else source
+    if is_store:
+        surface = ws.WorldSurface.of_store(source, require_heights=heights_on, require_ledges=held.ledges)
+    else:
+        surface = ws.WorldSurface.of_folder(source, require_heights=heights_on, require_ledges=held.ledges)
     if not surface.loaded:
-        raise ws.NoLand(surface.error or ("%s: land did not load" % folder))
-    if held.shell and not os.path.exists(os.path.join(folder, CAVE_SHELL)):
-        raise ws.NoLand("no %s at %s" % (CAVE_SHELL, folder))
+        raise ws.NoLand(surface.error or ("%s: land did not load" % source))
+    if held.shell and (is_store or not os.path.exists(os.path.join(folder, CAVE_SHELL))):
+        raise ws.NoLand("no %s at %s" % (CAVE_SHELL, folder or "store"))
     if not isinstance(people, dict):
         raise ws.NoLand("no people record (run step 2p first)")
     if not isinstance(front, dict):
         raise ws.NoLand("no front stairs record (run step 3l first)")
-    story = story_of(folder, heights_on) if held.story else None
-    return Inputs(mode, folder, surface, story, edge_table(edges) if held.edges else {},
+    if held.story:
+        story = story_of_store(source, heights_on) if is_store else story_of(folder, heights_on)
+    else:
+        story = None
+    return Inputs(mode, folder, source, surface, story, edge_table(edges) if held.edges else {},
                   None if held.rules else ends, front, people, held.shell)
 
 
 def height_story(data, path, loaded):
     return gv.GodotObject("HeightStory", {"data": data, "path": path, "loaded": loaded})
+
+
+def story_of_store(source, on):
+    if not on:
+        return height_story({}, "", False)
+    if not source.has_pack(ws.HEIGHTS):
+        raise ws.NoLand("no heights record in store:land_surface.%s" % source.stage)
+    parsed = source.read_var(ws.HEIGHTS)
+    if not isinstance(parsed, dict) or not isinstance(parsed.get("rooms"), dict):
+        raise ws.NoLand("store:land_surface.%s/heights.var has no rooms section" % source.stage)
+    return height_story(parsed, "store:land_surface.%s/%s" % (source.stage, ws.HEIGHTS), True)
 
 
 def story_of(folder, on):

@@ -28,6 +28,7 @@
     "bake.shared.keys",
     "bake.shared.land_codecs",
     "bake.shared.land_samples",
+    "bake.shared.land_surface_pieces",
     "bake.shared.lexicon",
     "bake.shared.manifest",
     "bake.shared.map_seed",

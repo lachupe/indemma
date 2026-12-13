@@ -35,8 +35,8 @@ def world_of(tx, catalogue, project=None):
     views = tx.all(LAYOUT)
     meta = views.pop("meta", {}) or {}
     layout = Layout({ids[k]: v for k, v in views.items() if k in ids}, bool(meta.get("paths_drawn", True)), bool(meta.get("has_elevation", False)))
-    people = People({ids[k]: [str(v.get("people", "")), str(v.get("by", ""))] for k, v in people_pieces.rows_of(tx).items() if k in ids})
     props = pieces.rooms_of(tx)
+    people = People({ids[k]: [str(v.get("people", "")), str(v.get("by", ""))] for k, v in people_pieces.rows_of(tx).items() if k in ids})
     world = World(catalogue, Overlay.load(catalogue, props=props) if project is None else Overlay.load(catalogue, project, props=props), people, layout)
     world.prepare()
     return world
@@ -140,7 +140,10 @@ def laid_out(store, map_folder, land, edges=None, say=print, stage=baked_layout.
     return counts
 
 
-def step(store, map_folder, land, say=print, project=None):
+def step(store, map_folder, land=None, say=print, project=None):
+    if land is None:
+        from bake.shared import land_surface_pieces
+        land = land_surface_pieces.open_store("land", store.path)
     edges = answered_table(store, map_folder)
     counts = laid_out(store, map_folder, land, edges, say)
     decide(store, map_folder, land, edges, project, say)
@@ -152,8 +155,7 @@ def main(argv=None):
                                      description="The land's layout on stage 1's land (the layout in Python, put as the land stage's "
                                      "layout pieces land.baked_*), then every room's way ends, the side ways and the ledges' courses decided on it, put as "
                                      "pieces (way_end, way_side, ledge_course).")
-    for name in ("map", "land"):
-        parser.add_argument("--" + name, required=True)
+    parser.add_argument("--map", required=True)
     parser.add_argument("--store", default=None)
     from bake.layout_rooms import transform_layout_rooms
     transform_layout_rooms.seeded(argv)
@@ -163,7 +165,7 @@ def main(argv=None):
     from bake.shared.store import Store, store_path
     store = Store(a.store or store_path())
     try:
-        step(store, a.map, a.land)
+        step(store, a.map)
     except (baked_layout.NotALayout, world_surface.NoLand, pieces.NoProps, Refused, LookupError) as error:
         print("ways on the land: %s; nothing put" % error, file=sys.stderr)
         return 1

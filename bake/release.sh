@@ -196,10 +196,10 @@ while IFS=$'\t' read -r tag title line; do
 done < <(python3 -m bake.recipe inputs "--map=$map" "--work=$work")
 bake_command 5 release-land "--out=$(out_of 5)"
 step 5 "land bake (stage 1, no ledges)" "${command[@]}"
-step 6e "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.edge_land.transform_edge_land "--map=$map" "--land=$(in_of 6e)" --stage=land
+step 6e "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.edge_land.transform_edge_land "--map=$map" --stage=land
 step 6c "the cave shell's rooms and frames, as pieces" python3 -m bake.cave_shell.shell_members "--map=$map"
 step 6w "the land's layout, then every way end and ledge course decided on it, as pieces" python3 -m bake.ways.land_ways \
-  "--map=$map" "--land=$(in_of 6w)"
+  "--map=$map"
 bake_command 7 release-world "--out=$(out_of 7)"
 step 7 "world bake (stage 2, the ledges notched)" "${command[@]}"
 step 7p "the paint on the final plates and the walks' ends on the final land" python3 -m bake.paint.paint_stage "--in=$(in_of 7p)" "--out=$(out_of 7p)"

@@ -28,12 +28,14 @@ from bake.props import kinds as props_kinds, pieces as props_pieces
 from bake.edge_land.land_cells import NoLand
 from bake.edge_land.side_banks import NoBanks
 from bake.layout_py import world_surface
+from bake.shared import land_surface_pieces
 from bake.shared.world_io import as_folder
 from bake.shared.gzip_io import gzip_writer
 
 NAME = "edge_land"
 def inputs(stage):
-    return edge_pieces.KINDS + (land_cells_step.kind(stage), side_banks.kind(stage), props_kinds.ROOM, people_pieces.KIND, layout_kinds.STAIR)
+    return edge_pieces.KINDS + (land_cells_step.kind(stage), side_banks.kind(stage), land_surface_pieces.kind(stage),
+                                props_kinds.ROOM, people_pieces.KIND, layout_kinds.STAIR)
 
 
 class AnswersFailed(Exception):
@@ -56,7 +58,9 @@ RUN_RECORDS = ("manifest.json",)
 
 
 def land_sums(land):
-    """Hash the files in the land folder, excluding the run manifest."""
+    """Hash the files in the land folder (or land_surface store pieces), excluding the run manifest."""
+    if isinstance(land, land_surface_pieces.StoreSurface):
+        return land.sums()
     from bake.shared import manifest
     return {name: sha for name, sha in manifest.tree_sums(land).items() if name not in RUN_RECORDS}
 
@@ -97,7 +101,9 @@ def run_step(store, map_path, land, out, stage, say=print, ask=None):
     from bake.shared.store import canon, load
     mm = room_reading.load(map_path)
     keys = {str(i): k for i, k in keys_mod.overlay_keys(mm).items()}
-    meta = as_folder(land).meta
+    if land is None:
+        land = land_surface_pieces.of_reader(store.reader(), stage)
+    meta = land.read_var("world.json") if isinstance(land, land_surface_pieces.StoreSurface) else as_folder(land).meta
     if not world_surface.fits_rooms(meta, mm):
         raise world_surface.NoLand("land at %s does not fit this map" % land)
     d = Dirty(NAME, inputs(stage), store=store)
@@ -164,7 +170,7 @@ def edge_pieces_write(table, out):
 def main(argv=None):
     parser = argparse.ArgumentParser(description="The edge table answered by this bake's stage-1 land (FEAT.517).")
     parser.add_argument("--map", required=True)
-    parser.add_argument("--land", required=True, help="stage 1's land folder (world.json, surface.json, the rasters)")
+    parser.add_argument("--land", default=None, help="land folder override (default: store land_surface.<stage> pieces)")
     parser.add_argument("--stage", required=True, help="the stage of the land's pieces: land (stage 1's), world (the shipped land's)")
     parser.add_argument("--out", default=None)
     parser.add_argument("--store", default=None)
@@ -176,7 +182,7 @@ def main(argv=None):
     try:
         run_step(store, a.map, a.land, a.out, a.stage)
     except (AnswersFailed, NoAlternative, UnlistedAnswer, land_answers.NotAQuestion, NoLand, NoBanks, world_surface.NoLand,
-                props_pieces.NoProps, people_pieces.NoPeople, stair_pieces.NoStairs) as error:
+                props_pieces.NoProps, people_pieces.NoPeople, stair_pieces.NoStairs, LookupError) as error:
         print("edge_land: %s; nothing put, no file written" % error, file=sys.stderr)
         return getattr(error, "code", 1)
     finally:

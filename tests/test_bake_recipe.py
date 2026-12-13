@@ -109,7 +109,7 @@ class ReleaseDryRun(unittest.TestCase):
         self.assertIn("--front-stairs=%s" % out_of("3l", "front_stairs.json"), by["rooms layout"])
         self.assertIn("--out=%s" % out_of("3r", "rooms.json.gz"), by["rooms"])
         ways = [words for words in self.every[6] if "bake.ways.land_ways" in words]
-        self.assertEqual(ways, [["python3", "-m", "bake.ways.land_ways", "--map=" + MAP, "--land=" + into("6w")]])
+        self.assertEqual(ways, [["python3", "-m", "bake.ways.land_ways", "--map=" + MAP]])
         self.assertEqual(self.every[8][0], ["python3", "-m", "bake.ways.seat_pieces", "--map=" + MAP, "--world=" + into("8s")])
         self.assertEqual(self.every[8][1], ["python3", "-m", "bake.ways.way_export", "export", "--out=" + out_of("8w")])
 

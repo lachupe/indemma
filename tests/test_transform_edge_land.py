@@ -316,6 +316,16 @@ class Step(unittest.TestCase):
         loaded = ae.load_answered(self.inputs[0], store_file=self.path)
         self.assertNotIn("land_if", loaded)
 
+    def test_run_step_reads_land_surface_pieces_from_store_when_land_is_none(self):
+        from bake.shared import godot_variant, land_surface_pieces
+        self.put(faced_table())
+        godot_variant.twin_all(self.land, skip=("side_banks.json",))
+        land_surface_pieces.put_folder(self.path, STAGE, self.land, files=("world.var",))
+        res = tel.run_step(self.store, self.inputs[0], None, None, STAGE, say=QUIET, ask=given({FACE: True}))
+        self.assertEqual(res["answered"], 2)
+        loaded = ae.load_answered(self.inputs[0], store_file=self.path)
+        self.assertNotIn("land_if", loaded)
+
     def test_world_bake_stage_two_reads_answered_store_pieces(self):
         from types import SimpleNamespace
         from unittest import mock

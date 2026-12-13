@@ -415,6 +415,10 @@ def run_stages(ctx, stages, run, argv=()):
         snapshots.ACTIVE = None
     if (write_stage in stages or planes_stage in stages) and not ctx.args.story_shifts_only and os.path.isdir(ctx.args.out):
         write_twins(ctx.args.out)
+        if getattr(ctx.args, "tile_pieces", None) == "land":
+            from bake.shared import land_surface_pieces
+            count, changed = land_surface_pieces.put_folder(store_paths.bake_store(), "land", ctx.args.out)
+            log("  land surface pieces: %d files (%d changed) -> store %s" % (count, changed, land_surface_pieces.kind("land")))
         record = bake_inputs.write(ctx.args.out, manifest_arguments(ctx.args), say=log)
         log("  manifest: %d inputs, %d outputs, key %s (bake/shared/manifest.py)" % (len(record["inputs"]), len(record["outputs"]), record["key"][:12]))
     return 0
