@@ -82,7 +82,6 @@ TAIL_FILES = {
     "7k": ("cave_shell.bin", "play_zones_cave.json", "play_zones.json", "play_zones.var"),
 }
 WORLD_OWNER = {name: tag for tag, names in TAIL_FILES.items() for name in names}
-BASE_REWRITTEN = ("corridors.bin",)
 WORLD_META = ("store", world_io.meta_kind("world"))
 
 
@@ -126,7 +125,7 @@ WAY_BASE_KINDS = ("room", "exit", "cell", "entry", "people", "layout_room", "lay
 WAY_STAGE_KINDS = (way_pieces.END, way_pieces.SIDE, gate_pieces.KIND, wall_pieces.KIND) + shell_pieces.KINDS
 WORLD_FILES = LAND_FILES + ("cave_shell.bin", "cover.bin", "cover.json", "frame_land.bin", "ground_field.bin", "ledges.json", "ledges.var", "paint.bin",
                 "paint_ways.bin", "play_zones_cave.json", "side_pieces.bin", "side_ways.json.gz")
-STAGE_TWO_FILES = tuple(name for name in WORLD_FILES if name not in WORLD_OWNER or name in BASE_REWRITTEN)
+STAGE_TWO_FILES = tuple(name for name in WORLD_FILES if name not in WORLD_OWNER)
 BAKE_KINDS = ("land_block", "land_block_stamp", "mountain.code", "mountain_block",
               "surface.code", "surface_blade_band", "surface_border", "surface_corridor", "surface_crag_band", "surface_drain", "surface_fill_hole",
               "surface_lip_line", "surface_plate", "surface_river", "surface_room_cuts", "surface_tile", "water_lines", "water_reach", "water_sheet",

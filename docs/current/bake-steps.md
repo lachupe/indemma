@@ -168,7 +168,7 @@ from the cold proof of the tail split on 12-13; steps ported off Godot on 12-13 
 | 6e | edges on the land | Python + Godot (`bake/steps/edge_land.gd`) | 93 s | 5's land files, 2p/3r/3l files; edge kinds, stage-1 cells and banks, props | `edges_land.json.gz` **I**; store `land_answer`, `land_asked` |
 | 6c | cave shell members | Python | 8 s | 6e's table | store `shell_room`, `shell_frame` |
 | 6w | ways on the land | Python + Godot (`bake/steps/bake_ways.gd`) | 228-240 s | 5's land files, 6e's table, 2p/3r/3l files; store rooms, land answers, shell, props | store `land.baked_*`, `way_end`, `way_side`, `ledge_course` |
-| 7 | world, stage 2 | Python, forked tiles | 415 s | 5's `runs/` and `keep/`, 6e's table; store as 5, plus shell, ledges, way ends, land planes | the world's base files **E** (the tail rewrites some), no `world.json`/`.var`; world kinds, `world_meta.world` |
+| 7 | world, stage 2 | Python, forked tiles | 415 s | 5's `runs/` and `keep/`, 6e's table; store as 5, plus shell, ledges, way ends, land planes | the world's base files **E** but those a tail step writes (no `world.json`/`.var`, no `corridors.bin`); world kinds, `world_meta.world` |
 | 7p | paint | Python | 29 s | 7's world files; store `world_meta.world`, surface inputs, constraints | `paint.bin`, `paint_ways.bin`, `corridors.bin` **E**; paint tiles |
 | 7v | ring gates | Python | 1 s | 7's `surface.json`; store way ends, sides | store `way_gate` |
 | 7c | cover and ground field | Python | 55 s | 7's files; store `world_meta.world`, paint entry, cover tiles | `cover.bin`/`.json`, `ground_field.bin`, final `world.json`/`.var` **E** |
@@ -400,7 +400,8 @@ One run of `tools/world_bake.py` (tier `release-land`: `--lean-land --snapshots 
 - **Writes**: the world's base files (all of stage 1's names again, `STAGE_TWO_FILES`), the shipped edge table as
   `edges.json.gz` (6e's answered one), world kinds. Its `world.json` goes into the store as `world_meta.world`
   (`world_io.put_meta()`) and leaves the folder with its twin: 7p, 7c and 7s read it through `WorldFolder(meta=...)`,
-  and 7c writes the world's final pair.
+  and 7c writes the world's final pair. `corridors.bin` (the surface's rows its planes stage walks) leaves it too: 7p
+  writes the release's one, on the final land.
 - **Redo**: planes tiles keyed by their inputs; a world tile with no piece of its own reads the land stage's (`planes.land.*`).
 - **Traps**: the read-back needs both stages to plan the same ridges (both read the same desolation record). 7k reads
   `("7", "edges.json.gz")`, which is 6e's table, not 3's.

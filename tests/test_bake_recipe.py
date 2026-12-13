@@ -139,7 +139,7 @@ class ReleaseDryRun(unittest.TestCase):
         self.assertLessEqual(set(held.TAIL_FILES), set(tail))
         written = [name for tag in tail for name in step_folders.file_writes(tag)]
         self.assertEqual(len(written), len(set(written)), "two tail steps write one file")
-        self.assertEqual(sorted(set(written) & set(step_folders.file_writes("7"))), sorted(held.BASE_REWRITTEN))
+        self.assertEqual(sorted(set(written) & set(step_folders.file_writes("7"))), [], "step 7 and a tail step write one file")
         for tag in tail:
             self.assertEqual({source for source, _name in held.RELEASE_STEPS[tag].reads} - {"store"}, {"7"}, tag)
         for tag in steps[steps.index("8s"):]:
