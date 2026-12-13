@@ -166,6 +166,18 @@ def expand_to(rect, point):
     return begin_x, begin_y, v32.r(end_x - begin_x), v32.r(end_y - begin_y)
 
 
+def pick_room(layout, point, frame, storey, prefer=""):
+    first = ""
+    for room in map_layout.index_of(layout, frame).get(cell_at(point, storey), map_layout.NOBODY):
+        if not gm.rect_has_point(gm.rect_grow(rect_in(layout, room, frame), 0.0001), point):
+            continue
+        if room == prefer:
+            return prefer
+        if not first:
+            first = room
+    return first
+
+
 def rect_in(layout, rid, frame):
     realised = layout.rects.realised
     if realised and rid in realised and frame != realised[rid]:
