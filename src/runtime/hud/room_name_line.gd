@@ -16,6 +16,7 @@ static func place(bar: InfoBar) -> void:
 	var pad: Vector2 = bar.icon_pad
 	var slot: float = icon + pad.x * 2.0
 	bar.details_button.size = Vector2(slot, icon + pad.y * 2.0)
+	bar.settings_button.size = Vector2(slot, icon + pad.y * 2.0)
 	# The copy icon: its slot, or its word's width (at least a target's) where the artwork is missing.
 	var copy_width: float = InfoBar.COPY_ICON + pad.x * 2.0 if bar.copy_id.icon != null else maxf(ceilf(bar.copy_id.get_theme_font("font").get_string_size(
 		bar.copy_id.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, HudStyle.TINY_SIZE).x) + 1.0, HudStyle.HIT)
@@ -39,7 +40,7 @@ static func place(bar: InfoBar) -> void:
 		after += (to_slot if bar.room_id_label.visible else to_first) + copy_width
 	if bar.place_mark.visible:
 		after += slot
-	after += slot
+	after += slot * 2.0
 	var natural: float = ceilf(font.get_string_size(bar.title.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, InfoBar.NAME_SIZE).x) + 1.0
 	var title_width: float = clampf(natural, 0.0, maxf(bar.name_line.size.x - after, 0.0))
 	bar.title.position = Vector2.ZERO
@@ -65,6 +66,8 @@ static func place(bar: InfoBar) -> void:
 		left += to_first
 	if bar.place_mark.visible:
 		bar.place_mark.size = Vector2(icon, icon)
-		bar.place_mark.position = Vector2(minf(left + pad.x, maxf(bar.name_line.size.x - slot - icon - pad.x, 0.0)), maxf((height - icon) * 0.5, 0.0))
+		bar.place_mark.position = Vector2(minf(left + pad.x, maxf(bar.name_line.size.x - slot * 2.0 - icon - pad.x, 0.0)), maxf((height - icon) * 0.5, 0.0))
 		left += slot
-	bar.details_button.position = Vector2(minf(left, maxf(bar.name_line.size.x - slot, 0.0)), (height - icon) * 0.5 - pad.y)
+	bar.details_button.position = Vector2(minf(left, maxf(bar.name_line.size.x - slot * 2.0, 0.0)), (height - icon) * 0.5 - pad.y)
+	left = bar.details_button.position.x + slot
+	bar.settings_button.position = Vector2(minf(left, maxf(bar.name_line.size.x - slot, 0.0)), (height - icon) * 0.5 - pad.y)

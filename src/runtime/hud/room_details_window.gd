@@ -144,13 +144,18 @@ class FieldRow extends Container:
 
 	var _last_minimum := Vector2(-1.0, -1.0)
 
+const TAB_OVERVIEW: StringName = &"overview"
+const TAB_INSPECTOR: StringName = &"inspector"
+
 var title := HudStyle.label("Room details", HudStyle.WINDOW_SIZE, &"title")
 var pin_button := Button.new()
-## One Copy menu: as text, and as JSON with the Developer menu on (FEAT.437).
 var copy_button := MenuButton.new()
-## FIX.776 R1: without the Developer menu a plain Copy (as text; it says "Copied"), the menu of formats only with it.
 var copy_plain := Button.new()
 var close_button := Button.new()
+var tab_row := HBoxContainer.new()
+var overview_tab := Button.new()
+var inspector_tab := Button.new()
+var active_tab: StringName = TAB_OVERVIEW
 var scroll := ScrollContainer.new()
 ## The dossier as the window draws it: the columns, the groups and the prose, one column down the scroll.
 var groups := VBoxContainer.new()
@@ -207,6 +212,19 @@ func _init() -> void:
 	formats.add_item("Copy as text", COPY_TEXT)
 	formats.add_item("Copy as JSON", COPY_JSON)
 	formats.id_pressed.connect(func(id: int) -> void: copy(id == COPY_JSON))
+	tab_row.name = "DetailTabs"
+	tab_row.add_theme_constant_override("separation", 6)
+	tab_row.visible = false
+	for pair: Array in [[overview_tab, "Overview", TAB_OVERVIEW], [inspector_tab, "Inspector", TAB_INSPECTOR]]:
+		var tab: Button = pair[0]
+		tab.name = str(pair[1]) + "Tab"
+		tab.toggle_mode = true
+		tab.focus_mode = Control.FOCUS_NONE
+		HudStyle.framed_button(tab, str(pair[1]), HudStyle.SMALL_SIZE)
+		var target: StringName = pair[2]
+		tab.pressed.connect(func() -> void: select_tab(target))
+		tab_row.add_child(tab)
+	column.add_child(tab_row)
 	show_formats()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -250,20 +268,36 @@ func show_dossier(shown: Dictionary, force: bool = false) -> void:
 	dossier = shown
 	write()
 
-## The developer sections on or off.
 func set_developer(on: bool) -> void:
 	if on == developer:
 		return
 	developer = on
+	if not developer:
+		active_tab = TAB_OVERVIEW
 	show_formats()
 	write()
 
-## Copy: a plain button (as text) with the Developer menu off; the menu of formats, JSON in it, with it on (FIX.454
-## keeps the file words a developer's; FIX.776 R1: no menu of one live item and a greyed one).
+func select_tab(tab: StringName) -> void:
+	var wanted: StringName = tab if developer else TAB_OVERVIEW
+	if wanted == active_tab:
+		_refresh_tabs()
+		return
+	active_tab = wanted
+	_refresh_tabs()
+	write()
+
+func _refresh_tabs() -> void:
+	tab_row.visible = developer
+	overview_tab.set_pressed_no_signal(active_tab == TAB_OVERVIEW)
+	inspector_tab.set_pressed_no_signal(active_tab == TAB_INSPECTOR)
+	HudStyle.tint(overview_tab, &"title" if active_tab == TAB_OVERVIEW else &"text_dim")
+	HudStyle.tint(inspector_tab, &"title" if active_tab == TAB_INSPECTOR else &"text_dim")
+
 func show_formats() -> void:
 	copy_button.visible = developer
 	copy_plain.visible = not developer
 	copy_plain.text = "Copy"
+	_refresh_tabs()
 
 ## Whether Copy offers JSON now.
 func offers_json() -> bool:
@@ -309,22 +343,24 @@ func write_title() -> void:
 	var named: String = str(dossier.get("name", ""))
 	title.text = ("Room details" if named.is_empty() else named) + ("  (pinned)" if pinned else "")
 
-## The dossier as the window shows it (FEAT.27): the general part first -- MMapper's own data in columns, the exits
-## with their ways per direction, then the note, the description and the saved contents on the width -- and the
-## developer's part behind its divider, in columns of its own.
 func write() -> void:
 	write_title()
+	_refresh_tabs()
 	for child: Node in groups.get_children():
 		groups.remove_child(child)
 		child.queue_free()
-	var sections: Array = dossier.get("sections", []) if developer else player_sections(dossier.get("sections", []))
+	var inspect_view: bool = developer and active_tab == TAB_INSPECTOR
+	var sections: Array = dossier.get("sections", []) if inspect_view else player_sections(dossier.get("sections", []))
 	if sections.is_empty():
 		var empty := HudStyle.label("Nothing known of this room.", TEXT_SIZE, &"text_dim")
 		empty.mouse_filter = Control.MOUSE_FILTER_PASS
 		groups.add_child(empty)
 		return
 	var ways: Dictionary = _ways_by_direction(sections)
-	var extras: Dictionary = _inline_additions(sections) if developer else {}
+	var extras: Dictionary = _inline_additions(sections) if inspect_view else {}
+	if inspect_view:
+		_write_inspector(sections, ways, extras)
+		return
 	var short: Array[Dictionary] = []
 	var wide: Array[Dictionary] = []
 	for section: Variant in sections:
@@ -338,12 +374,10 @@ func write() -> void:
 			short.append(one)
 		else:
 			wide.append(one)
-	# The window opens on the description (FIX.454), then the exits; who is here and the services under them; then the
-	# rest of the short fields, the other prose, and what is drawn, folded (FEAT.437).
 	for title_now: String in ["Description", "Exits"]:
 		for section: Dictionary in wide:
 			if str(section.get("title", "")) == title_now:
-				groups.add_child(_exits_group(section, ways) if title_now == "Exits" else _prose_group(section))
+				groups.add_child(_exits_group(section, ways) if title_now == "Exits" else _prose_group(section, true))
 	var people: Array[Dictionary] = []
 	var rest: Array[Dictionary] = []
 	for section: Dictionary in short:
@@ -362,14 +396,29 @@ func write() -> void:
 		if named in FOLDED_SECTIONS:
 			groups.add_child(fold(named, _prose_group(section), fold_words(section)))
 		else:
-			groups.add_child(_prose_group(section))
-	if not developer:
-		return
-	var developer_part := VBoxContainer.new()
-	developer_part.add_theme_constant_override("separation", 10)
-	developer_part.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	groups.add_child(fold(DEVELOPER_FOLD, developer_part, "", true))
-	_fill_developer(developer_part, sections, extras)
+			groups.add_child(_prose_group(section, named == "Note"))
+
+func _write_inspector(sections: Array, ways: Dictionary, extras: Dictionary) -> void:
+	var dev_part := VBoxContainer.new()
+	dev_part.add_theme_constant_override("separation", 10)
+	dev_part.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	groups.add_child(fold(DEVELOPER_FOLD, dev_part, "", true))
+	_fill_developer(dev_part, sections, extras)
+	var raw_short: Array[Dictionary] = []
+	for section: Variant in sections:
+		if not section is Dictionary:
+			continue
+		var one: Dictionary = section
+		var named: String = str(one.get("title", ""))
+		if bool(one.get("developer", false)) or named == "Ways" or named in DEVELOPER_SECTIONS:
+			continue
+		if named == "Exits":
+			groups.add_child(_exits_group(one, ways))
+		elif named in SHORT_SECTIONS:
+			raw_short.append(one)
+	var columns: Control = _columns(raw_short, extras)
+	if columns != null:
+		groups.add_child(columns)
 
 ## The developer's part, behind its fold (FEAT.437): its short sections in columns, then its long ones.
 func _fill_developer(into: VBoxContainer, sections: Array, extras: Dictionary) -> void:
@@ -404,6 +453,7 @@ func fold(named: String, content: Control, words: String = "", rule: bool = fals
 	head.focus_mode = Control.FOCUS_NONE
 	head.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	HudStyle.bare_button(head, "", NOTE_SIZE if rule else HEADING_SIZE)
+	head.add_theme_stylebox_override("pressed", StyleBoxEmpty.new())
 	HudStyle.tint(head, &"accent" if rule else &"title")
 	var label: String = ("── %s ──" % named) if rule else named.to_upper()
 	var open: bool = bool(open_folds.get(named, false))
@@ -535,9 +585,7 @@ func _field(label: String, value: String, title: String, note: String, value_col
 		box.add_child(under)
 	return box
 
-## The prose (the note, the description, the saved contents) on the window's width (FEAT.27): the words whole and
-## selectable, the meaning of each as the tooltip.
-func _prose_group(section: Dictionary) -> Control:
+func _prose_group(section: Dictionary, proportional: bool = false) -> Control:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 3)
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -556,8 +604,9 @@ func _prose_group(section: Dictionary) -> Control:
 		words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		words.mouse_filter = Control.MOUSE_FILTER_PASS
 		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		words.add_theme_font_override("normal_font", HudStyle.monospace())
-		words.add_theme_font_size_override("normal_font_size", TEXT_SIZE)
+		if not proportional:
+			words.add_theme_font_override("normal_font", HudStyle.monospace())
+		words.add_theme_font_size_override("normal_font_size", HudStyle.BODY_SIZE if proportional else TEXT_SIZE)
 		words.add_theme_color_override("default_color", HudStyle.ink(null, &"text"))
 		words.text = str(one.get("value", ""))
 		var help := HelpBox.new(RoomDossier.help_for(named, str(one.get("label", ""))))
