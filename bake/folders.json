@@ -147,6 +147,7 @@
     "bake.layout_py.godot_math",
     "bake.layout_py.godot_values",
     "bake.layout_py.ground_choice",
+    "bake.layout_py.ground_edges",
     "bake.layout_py.land_read",
     "bake.layout_py.layout_found",
     "bake.layout_py.layout_land",
@@ -157,6 +158,7 @@
     "bake.layout_py.map_catalogue",
     "bake.layout_py.map_elevation",
     "bake.layout_py.map_layout",
+    "bake.layout_py.map_presentation",
     "bake.layout_py.overlay_load",
     "bake.layout_py.overlay_reads",
     "bake.layout_py.overlay_schema",
@@ -471,6 +473,7 @@
   },
   "layout_rooms": {
    "modules": [
+    "bake.layout_rooms.layout_emit",
     "bake.layout_rooms.seat_vertical",
     "bake.layout_rooms.transform_layout_rooms"
    ],
