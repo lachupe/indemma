@@ -574,7 +574,7 @@ class Runner(unittest.TestCase):
                 tx.db.execute("INSERT OR REPLACE INTO step VALUES ('dirty_step', 'c', ?)", (seq,))
         finally:
             held.close()
-        step_folders.forget(self.work, "b")
+        step_folders.forget(self.work, "b", cold=True)
         held = piece_store.Store(store_paths.bake_store())
         try:
             names = [row[0] for row in held.db.execute("SELECT name FROM step ORDER BY name")]
@@ -582,6 +582,30 @@ class Runner(unittest.TestCase):
             held.close()
         self.assertNotIn("dirty_step", names)
         self.assertIn("keepme", names)
+
+    def test_a_restart_keeps_the_reuse_records_and_a_cold_one_forgets_the_owners_of_the_kinds_the_steps_write(self):
+        self.steps["b"] = recipe.Code(reads=(("a", "one.txt"),), writes=("two.txt", ("store", "b_kind")))
+        held = piece_store.Store(store_paths.bake_store())
+        try:
+            with held.tx() as tx:
+                tx.put("b_kind", "k", 1, "b_step")
+                tx.db.execute("INSERT OR REPLACE INTO step VALUES ('b_step', 'c', 0)")
+                tx.db.execute("INSERT OR REPLACE INTO step VALUES ('keepme', 'c', 0)")
+        finally:
+            held.close()
+
+        def names():
+            held = piece_store.Store(store_paths.bake_store())
+            try:
+                return [row[0] for row in held.db.execute("SELECT name FROM step ORDER BY name")]
+            finally:
+                held.close()
+
+        step_folders.forget(self.work, "b")
+        self.assertIn("b_step", names())
+        step_folders.forget(self.work, "b", cold=True)
+        self.assertNotIn("b_step", names())
+        self.assertIn("keepme", names())
 
     def test_a_step_is_not_done_when_a_data_file_it_names_changed(self):
         held = os.path.join(self.tmp, "bands.json")
@@ -685,7 +709,7 @@ class Runner(unittest.TestCase):
         record["transformers"], record["seq"] = ["warm"], seq
         with open(os.path.join(self.work, "b", step_folders.DONE), "w") as handle:
             json.dump(record, handle)
-        step_folders.forget(self.work, "b")
+        step_folders.forget(self.work, "b", cold=True)
         held = piece_store.Store(store_paths.bake_store())
         try:
             names = [row[0] for row in held.db.execute("SELECT name FROM step ORDER BY name")]

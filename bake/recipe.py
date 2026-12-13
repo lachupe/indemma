@@ -96,6 +96,7 @@ FAR_READS = world_files((
     "surface_mask.bin", "height_fine.bin", "world.var", "sea_mask.var", "water.var", "water.json", "land_cells.bin", "side_banks.var",
     "side_banks.json", "cuts.bin", "ledges.json", "ledges.var", "heights.json", "heights.var", "massifs.json", "massifs.var", "surface.json",
     "surface.var"))
+FAR_RASTER_KINDS = ("far_rasters.layer", "far_rasters.meta")
 FOUND_WRITES = "writes the found layer under data/, which has one writer"
 AREA_READS = (("store", "area_mask"),)
 SMALL_READS = (("store", "terrain_fact"), ("store", "terrain_fact_area"), ("store", "relief"), ("store", "fact"), ("store", "settle_input"), ("store", "census_storyoff"))
@@ -254,8 +255,11 @@ RELEASE_STEPS = {
     "8x": Code(data=("data/vocab/", "data/world/map_lineage.json"), python=("bake.layout.transform_layout",), entry="bake.layout.transform_layout",
                reads=tuple(("store", kind) for kind in LAYOUT_KINDS),
                writes=("layout.var", "room_rows.bin", ("store", "baked_export"))),
+    "8g": Code(rows=("far_rasters",), files=(GODOT_RUN,), entry="bake.far.far_rasters",
+               reads=FAR_READS + tuple(("store", kind) for kind in LAYOUT_KINDS),
+               writes=tuple(("store", kind) for kind in FAR_RASTER_KINDS)),
     "8f": Code(rows=("far_levels", "far_packed"), files=(GODOT_RUN,), entry="bake.far.far_levels",
-               reads=GROUND_READS + FAR_READS + tuple(("store", kind) for kind in LAYOUT_KINDS + ("land_inputs.tile",)),
+               reads=GROUND_READS + FAR_READS + tuple(("store", kind) for kind in LAYOUT_KINDS + ("land_inputs.tile",) + FAR_RASTER_KINDS),
                writes=tuple("far_levels.%d.bin" % part for part in range(4)) + tuple(("store", prefix + part) for prefix in ("far_levels.", "far_packed.") for part in TILE_PARTS)
                + (("store", "far_levels." + "drawn_by"),)),
     "8t": Code(rows=("room_tiles",), files=(GODOT_RUN,), data=props_bridge.CODE, entry="bake.room_tiles.produce",
