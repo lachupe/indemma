@@ -127,7 +127,8 @@ func ground_hit(origin: Vector3, direction: Vector3) -> Dictionary:
 	return found
 
 func show_room_context(point: Vector2) -> void:
-	# A figure under the pointer: the "Right on mob/player" Binding, shipped as the details dialog (FEAT.58); no room menu.
+	if ports.ui.hud != null and not ports.ui.hud.gate.in_game:
+		return
 	if commands.right_click(point):
 		return
 	room_id = room_at_screen(point)

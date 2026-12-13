@@ -55,6 +55,9 @@ var top := CanvasLayer.new()
 var info := InfoBar.new()
 var menu := EdgeMenu.new()
 var sound_strip := SoundStrip.new()
+var pregame_bar := HBoxContainer.new()
+var settings_button := Button.new()
+var quit_button := Button.new()
 var menu_back := Panel.new()
 var group_shown: bool = true
 var hints := KeyHints.new()
@@ -288,6 +291,7 @@ func _ready() -> void:
 	top.add_child(strip)
 	top.add_child(game_clock)
 	top.add_child(sound_strip)
+	build_pregame_bar()
 	game_clock.minimum_size_changed.connect(queue_layout)
 	top_status.name = "TopStatus"
 	top_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -307,6 +311,21 @@ func _ready() -> void:
 	layout.call_deferred()
 	add_overlay(info.details_host)
 	add_overlay(HoverCard.new())
+
+func build_pregame_bar() -> void:
+	pregame_bar.name = "PregameBar"
+	pregame_bar.add_theme_constant_override("separation", 4)
+	pregame_bar.visible = false
+	settings_button.name = "SettingsButton"
+	HudStyle.soft_button(settings_button, "Settings")
+	settings_button.pressed.connect(func() -> void: menu.registry.run(&"game.settings"))
+	quit_button.name = "QuitButton"
+	HudStyle.soft_button(quit_button, "Quit")
+	quit_button.pressed.connect(func() -> void: menu.registry.run(&"game.quit"))
+	pregame_bar.add_child(settings_button)
+	pregame_bar.add_child(quit_button)
+	pregame_bar.minimum_size_changed.connect(queue_layout)
+	top.add_child(pregame_bar)
 
 func apply_palette() -> void:
 	palette.apply(get_tree().root if is_inside_tree() else self)
@@ -378,7 +397,7 @@ func bind_console(session: Callable) -> void:
 	refresh_console()
 
 func console_wanted() -> bool:
-	return console != null and (gate.transcript_for_login or panels_shown or view_mode != "world" or console.input.has_focus() or notice_left > 0.0)
+	return console != null and (gate.terminal_login or panels_shown or view_mode != "world" or console.input.has_focus() or notice_left > 0.0)
 
 func set_view_mode(mode: String, keep: bool = true) -> String:
 	if mode not in VIEWS:
@@ -726,17 +745,20 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	game_clock.size = Vector2(game_clock.get_combined_minimum_size().x, GAME_TIME_HEIGHT)
 	game_clock.position = Vector2(size.x - EDGE_PAD - game_clock.size.x, 2.0)
 	menu.position = Vector2(game_clock.position.x - EDGE_PAD - corner_buttons.x, 2.0)
-	sound_strip.size = Vector2(sound_strip.get_combined_minimum_size().x, menu.size.y)
-	sound_strip.position = Vector2(menu.position.x - EDGE_PAD - sound_strip.size.x, menu.position.y)
-	var bar_left_edge: float = sound_strip.position.x if sound_strip.visible else menu.position.x
-	var bar_right_edge: float = game_clock.position.x + game_clock.size.x if game_clock.visible else menu.position.x + menu.size.x
-	var bar_top_edge: float = minf(menu.position.y, game_clock.position.y)
-	var bar_bottom_edge: float = maxf(menu.position.y + menu.size.y, game_clock.position.y + game_clock.size.y)
+	pregame_bar.size = Vector2(pregame_bar.get_combined_minimum_size().x, maxf(GAME_TIME_HEIGHT, pregame_bar.get_combined_minimum_size().y))
+	pregame_bar.position = Vector2(size.x - EDGE_PAD - pregame_bar.size.x, 2.0)
+	var right_group: Rect2 = pregame_bar.get_rect() if pregame_bar.visible else menu.get_rect()
+	sound_strip.size = Vector2(sound_strip.get_combined_minimum_size().x, right_group.size.y)
+	sound_strip.position = Vector2(right_group.position.x - EDGE_PAD - sound_strip.size.x, right_group.position.y)
+	var bar_left_edge: float = sound_strip.position.x if sound_strip.visible else right_group.position.x
+	var bar_right_edge: float = game_clock.position.x + game_clock.size.x if game_clock.visible else right_group.end.x
+	var bar_top_edge: float = minf(right_group.position.y, game_clock.position.y)
+	var bar_bottom_edge: float = maxf(right_group.end.y, game_clock.position.y + game_clock.size.y)
 	if sound_strip.visible:
 		bar_bottom_edge = maxf(bar_bottom_edge, sound_strip.get_rect().end.y)
 	menu_back.position = Vector2(bar_left_edge - 6.0, maxf(bar_top_edge - 1.0, 0.0))
 	menu_back.size = Vector2(maxf(bar_right_edge - bar_left_edge + 12.0, 0.0), bar_bottom_edge - bar_top_edge + 2.0)
-	menu_back.visible = menu.visible or sound_strip.visible or game_clock.visible
+	menu_back.visible = menu.visible or sound_strip.visible or game_clock.visible or pregame_bar.visible
 
 	frame.layout_for(hero_portrait(size.y), hero_bars(size.y))
 	frame_bottom = EDGE_PAD + frame.size.y

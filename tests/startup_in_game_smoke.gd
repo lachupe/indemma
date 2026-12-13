@@ -8,7 +8,7 @@ extends "res://tests/test_support.gd"
 #
 #   - the start window asked for: no map drawn, and the transcript not forced up;
 #   - offline: still not drawn at the list of profiles; drawn once a profile is played;
-#   - online: connecting and a login prompt (`game` "menu") keep it hidden (the log too, unless MapGate.LOGIN_TRANSCRIPT);
+#   - online: connecting and a login prompt (`game` "menu") keep it hidden (the log too);
 #     `game` "playing" draws it; MUME gone brings the start window and the veil back;
 #   - FIX.862: logged in with no map yet, the card leaves "At the menu" once the character is in; its line once;
 #   - FEAT.195: `game` "void" keeps the world and the HUD, the room panel and the pill say the void, tells keep floating;
@@ -77,7 +77,7 @@ func run() -> void:
 	start.open_start()
 	await settle()
 	check(not start.in_game and hidden(hud), "the start window: no map drawn")
-	check(not hud.gate.transcript_for_login, "and the transcript is not forced up offline")
+	check(not hud.gate.terminal_login, "and the transcript is not forced up offline")
 	check(app.loading_panel.get_parent() == hud.popup_layer and start.screen.is_visible_in_tree() and hud.popup_layer.visible,
 		"the start window, and the layer of the profile windows and the loading status, are untouched")
 	check(hud.menu_layer.visible, "the settings layer is untouched")
