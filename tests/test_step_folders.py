@@ -709,6 +709,10 @@ class Runner(unittest.TestCase):
 
 
 class TryAll(Runner):
+    def setUp(self):
+        super().setUp()
+        self.enterContext(mock.patch.object(step_folders, "_preflight", return_value=0))
+
     def run_try_all(self, start=None, stop=None, scripts=None):
         said = io.StringIO()
         with contextlib.redirect_stdout(said):
@@ -1421,6 +1425,48 @@ class GodotReads(unittest.TestCase):
             os.remove(target)
 
 
+class WorktreePreflight(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.work = "--work=" + tmp.name
+        self.enterContext(mock.patch.dict(os.environ, {"BAKE_LOCK": os.path.join(tmp.name, "bake.lock")}))
+        self.enterContext(mock.patch.object(recipe, "RELEASE_STEPS", {"a": recipe.Code(writes=("one",)), "b": recipe.Code(writes=("two",))}))
+        self.begin = self.enterContext(mock.patch.object(step_folders, "_begin"))
+        self.enterContext(mock.patch.object(step_folders, "release_command", return_value=["true"]))
+        self.enterContext(mock.patch.object(step_folders, "done", return_value=False))
+        self.run_step = self.enterContext(mock.patch.object(step_folders, "run", return_value=0))
+
+    def test_not_ready_stops_both_commands_before_ingest_or_forget(self):
+        for args in (["try", "a"], ["try-all", "--from=a"]):
+            with self.subTest(args=args), mock.patch.object(subprocess, "run") as check, mock.patch.object(step_folders, "forget") as forget:
+                check.return_value.returncode = 75
+                self.assertEqual(step_folders.main(args + [self.work]), 75)
+                check.assert_called_once()
+                self.assertEqual(check.call_args.kwargs["cwd"], ROOT)
+                self.begin.assert_not_called()
+                forget.assert_not_called()
+                self.run_step.assert_not_called()
+
+    def test_setup_repairs_the_checkout_once_before_the_whole_run(self):
+        project = self.enterContext(tempfile.TemporaryDirectory())
+        os.makedirs(os.path.join(project, "tools/lib"))
+        for name in ("tools/machine.sh", "tools/lib/machine.sh"):
+            shutil.copyfile(os.path.join(ROOT, name), os.path.join(project, name))
+        setup = os.path.join(project, "tools/worktree_setup.sh")
+        with open(setup, "w") as handle:
+            handle.write('#!/usr/bin/env bash\necho "${1:-setup}" >> calls\nif [[ "$1" == --check ]]; then test -f ready; else touch ready; fi\n')
+        os.chmod(setup, 0o755)
+        with mock.patch.object(manifest, "PROJECT", project), mock.patch.dict(os.environ, {"SCRATCH": project, "WORKTREE_READY_SKIP": ""}), \
+                mock.patch.object(subprocess, "run", wraps=subprocess.run) as check:
+            self.assertEqual(step_folders.main(["try-all", self.work]), 0)
+            check.assert_called_once()
+        with open(os.path.join(project, "calls")) as handle:
+            self.assertEqual(handle.read().splitlines(), ["--check", "setup", "--check"])
+        self.begin.assert_called_once()
+        self.assertEqual(self.run_step.call_count, 2)
+
+
 class BakeLock(unittest.TestCase):
     """try and try-all take the same bake lock release.sh takes (<storage>/bake.lock or BAKE_LOCK) and fail fast if held."""
 
@@ -1431,6 +1477,7 @@ class BakeLock(unittest.TestCase):
         self.work = os.path.join(self.tmp, "work")
         os.makedirs(self.work)
         self.lock = os.path.join(self.tmp, "bake.lock")
+        self.enterContext(mock.patch.object(step_folders, "_preflight", return_value=0))
         self.steps = {"a": recipe.Code(writes=("one.txt",))}
         env = {k: v for k, v in os.environ.items() if k != "BAKE_LOCK_HELD"}
         env.update({"MUME_BAKE_STORE": os.path.join(self.tmp, "store", "pieces.sqlite"), "BAKE_LOCK": self.lock})

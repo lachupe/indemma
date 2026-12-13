@@ -17,6 +17,7 @@
     "bake.shared.game_defaults",
     "bake.shared.game_file",
     "bake.shared.game_rows",
+    "bake.shared.glb",
     "bake.shared.godot_bytes",
     "bake.shared.godot_variant",
     "bake.shared.grid",

@@ -78,6 +78,9 @@ if (( run )) && [[ "${BAKE_LOCK_HELD:-}" != 1 ]]; then
   flock -n 9 || { echo "release.sh: waiting for the bake lock $lock (another bake runs)"; flock 9; }
   export BAKE_LOCK_HELD=1
 fi
+if (( run )); then
+  ready_or_stop "$SCRATCH/release-ready-$$.txt" release.sh || exit $?
+fi
 arda="$(python3 tools/store_paths.py arda)"
 resume_line() {
   local kept="$1" word words=()

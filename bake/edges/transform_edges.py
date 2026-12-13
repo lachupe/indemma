@@ -23,7 +23,7 @@ import sys
 from bake.edges import step as edges
 from bake.edges import edge_pieces
 from bake.inputs import transform
-from bake.shared import game_rows
+from bake.shared import game_rows, piece_runner
 from bake.edges import checks, per_room
 from bake.room_rules.room_facts import reads
 from bake.room_rules.room_facts.catalogue import Catalogue
@@ -118,8 +118,11 @@ def compute(calls, tx, got):
     step = step_of(tx, got)
     before = held(tx)
     changed = changed_since(tx, step.catalogue) if before else per_room.ALL
+    first_run = len(piece_runner.RUNS)
     made = per_room.run(step, before or None, changed)
     checked(step, made.pieces)
+    for line in piece_runner.report(per_room.POOL, since=first_run):
+        print(line)
     return made.pieces
 
 

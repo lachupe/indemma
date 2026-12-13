@@ -297,7 +297,7 @@ def fit_models(fronts, caps=None, measure=None, smials=None, plates=None, cultur
     (PortalIcon.place_model(), BuildingFront.placed_of()). 30 of 141 rows stood wider or deeper than their model by over half a unit
     (the watermill at 9686 E by six), the side pass counting open land beside it closed (FEAT.271 plot). Written to the hand's width and depth,
     as entrance_fronts.fit_fronts() writes a piece's fit. A course gate's hut (no model), a hand that grows its model, a hobbit's house
-    (smial_paths(): stood at its own size), and a model file that does not read keep their box. Pure but for reading the files
+    (smial_paths(): stood at its own size), and a model with no geometry keep their box. Pure but for reading the files
     (`measure`: building_size.model_size)."""
     from bake.planes import entrance_fronts
     caps = hand_caps() if caps is None else caps

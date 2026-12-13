@@ -134,9 +134,13 @@ def _held(run, use, pid):
             _spool(run.spool, use)
 
 
+def _code_key(code):
+    return code.co_filename, code
+
+
 def _ran(run, use, code, pid):
     run.ran.add(use)
-    run.codes.add(code)
+    run.codes[_code_key(code)] = code
     _held(run, use, pid)
 
 
@@ -177,8 +181,9 @@ def _defer(frame):
     if id(frame) not in _PENDING:
         _PENDING[id(frame)] = frame
         code = frame.f_code
-        if code not in _WATCHED:
-            _WATCHED.add(code)
+        key = _code_key(code)
+        if key not in _WATCHED:
+            _WATCHED.add(key)
             monitoring = sys.monitoring
             monitoring.set_local_events(_TOOL[0], code, monitoring.events.PY_RETURN | monitoring.events.PY_YIELD)
 
@@ -197,7 +202,8 @@ def _left(code, offset, value):
 
 def _started(code, offset):
     monitoring = sys.monitoring
-    resumer = code in _RESUMERS
+    key = _code_key(code)
+    resumer = key in _RESUMERS
     if resumer and _PENDING:
         _restart()
     path = code.co_filename
@@ -205,6 +211,8 @@ def _started(code, offset):
         return monitoring.DISABLE
     pid, frame = os.getpid(), None
     for run in receivers():
+        if key in run.codes:
+            continue
         use = _under(run, path)
         if use is None:
             continue
@@ -260,7 +268,7 @@ class Run:
         self.under = tuple(base + os.sep for base in self.root)
         self.files = set()
         self.ran = set()
-        self.codes = set()
+        self.codes = {}
         self.handed = set()
         self.stamps = {}
         self.spooled = spooled
@@ -279,7 +287,7 @@ class Run:
         runner_files()
         frames = _stack(sys._getframe(1))
         self.begun = frozenset((id(f), f.f_code) for f in frames)
-        self.resumers = [f.f_code for f in frames if f.f_code.co_flags & GENERATING]
+        self.resumers = [_code_key(f.f_code) for f in frames if f.f_code.co_flags & GENERATING]
         _RESUMERS.update(self.resumers)
         _STACK.append(self)
         _use_tool()
@@ -301,9 +309,9 @@ class Run:
         if self in _STACK:
             _STACK.remove(self)
             _RESUMERS.subtract(self.resumers)
-            for code in self.resumers:
-                if code in _RESUMERS and _RESUMERS[code] <= 0:
-                    del _RESUMERS[code]
+            for key in self.resumers:
+                if key in _RESUMERS and _RESUMERS[key] <= 0:
+                    del _RESUMERS[key]
             if _STACK:
                 _restart()
             else:
@@ -341,7 +349,7 @@ class Run:
         state = (len(self.files), len(self.ran), len(self.codes))
         if self.closing is not None and self.closing[0] == state:
             return self.closing[1]
-        closed = close(self.ran, self.root, self.codes) | (self.files - self.ran)
+        closed = close(self.ran, self.root, self.codes.values()) | (self.files - self.ran)
         closed = {path for path in closed if path not in runner_files()}
         for path in closed:
             self.stamps.setdefault(path, _stamp(path))
@@ -746,7 +754,7 @@ def _codes_of(value):
 
 def _codes_of_function(value):
     code = getattr(inspect.unwrap(value), "__code__", None) if callable(value) else None
-    return [code] if isinstance(code, types.CodeType) else []
+    return [_code_key(code)] if isinstance(code, types.CodeType) else []
 
 
 _CLOSED = {}
@@ -763,8 +771,8 @@ def close(files, root=ROOTS, codes=()):
     """`files` closed by the import rule in this process (the process that ran the code), `codes` the code objects that ran there: the files under
     `root` as a set. Kept by the files, the codes, the root and the modules loaded, each name with its module object (a memo's fills close the
     same few files thousands of times a step; a module imported, removed or put back since makes another key)."""
-    codes = frozenset(codes)
-    key = (frozenset(files), codes, roots(root), frozenset(sys.modules.items()))
+    codes = tuple(codes)
+    key = (frozenset(files), frozenset(map(_code_key, codes)), roots(root), frozenset(sys.modules.items()))
     held = _CLOSED.get(key)
     if held is None:
         held = _CLOSED[key] = frozenset(_close(files, root, codes))
@@ -790,10 +798,10 @@ def _close(files, root, codes=()):
             if owner.startswith(under) and owner not in out:
                 out.add(owner)
                 queue.append(owner)
-        for code in booted:
-            if code.co_filename.startswith("<"):
+        for filename, code in booted:
+            if filename.startswith("<"):
                 continue
-            held = _real(code.co_filename)
+            held = _real(filename)
             scope = (code.co_firstlineno, code.co_name)
             if held.startswith(under) and scope not in boot[held]:
                 boot[held].add(scope)

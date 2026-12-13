@@ -18,7 +18,7 @@ import time
 
 import numpy as np
 
-from bake.shared import code_ran
+from bake.shared import code_ran, paths
 
 STEP_MB = {
     "side_first": 400,
@@ -28,6 +28,7 @@ STEP_MB = {
     "people": 200,
     "pmap": 1000,
     "rooms": 200,
+    "edges": 1700,
 }
 DEFAULT_MB = 1000
 RESERVE_MB = 3000
@@ -49,12 +50,10 @@ def _mem_available_mb():
 
 
 def jobs():
-    """The cores a step's pieces may take: BAKE_PIECE_WORKERS, else BAKE_JOBS of machine.conf (bake/shared/ctx.py machine_jobs(): all cores)."""
     value = os.environ.get(ENV, "")
-    if value.isdigit():
-        return max(1, int(value))
-    from bake.shared import ctx
-    return ctx.machine_jobs()
+    if not value.isdigit():
+        value = paths.machine("BAKE_JOBS", "")
+    return max(1, int(value)) if value.isdigit() else (os.cpu_count() or 1)
 
 
 def workers_for(step, count=None):
@@ -330,10 +329,9 @@ def in_order(step, items, region, compute, commit, grids, workers=None, check=No
     RUNS.append((step, len(items), n, time.time() - t0, 0))
 
 
-def report(step=None):
-    """`piece runner: STEP K keys on N workers in S s (worker peak M MB)` for this process's runs (of `step`, else all)."""
+def report(step=None, since=0):
     lines = []
-    for name, count, n, seconds, peak in RUNS:
+    for name, count, n, seconds, peak in RUNS[since:]:
         if step is None or name == step:
             lines.append("piece runner: %s %d keys on %d workers in %.1f s (worker peak %d MB)" % (name, count, n, seconds, peak))
     return lines

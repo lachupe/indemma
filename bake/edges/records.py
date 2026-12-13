@@ -329,9 +329,8 @@ class Records:
         made = self.at(rid, direction)
         if made is None:
             return None
-        for edge in reversed(self._now):
-            if self._entry_of.get(id(edge)) is made:
-                return edge
+        if self._now and self._entry_of.get(id(self._now[-1])) is made:
+            return self._now[-1]
         if not self._now or self.earlier(made, self._entry_of[id(self._now[-1])]):
             if made.get("listed", False):
                 self.emitted(made)
