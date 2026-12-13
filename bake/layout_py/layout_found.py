@@ -12,6 +12,7 @@ from bake.layout_py import overlay_load, overlay_schema, space_ids
 from bake.layout_py.godot_values import Vector2, Vector3i, parse_json, read_json, stringify, whole_numbers
 from bake.room_rules.room_facts import overlay as room_overlay, world
 from bake.shared import vec32
+from bake.shared.game_file import Name
 
 DETACHED_RULE = "L-4"
 UNDER_RULE = "L-2b"
@@ -169,7 +170,7 @@ def stored_placements(found_land, moves):
     made_with = str(found_land.get("placements", ""))
     if not made_with:
         return {"state": "computed", "why": "no found_land.json for this map in the bake folder", "warn": False}
-    fits = {str(space): placed for space, placed in found_land.get("spaces", {}).items()
+    fits = {Name(str(space)): placed for space, placed in found_land.get("spaces", {}).items()
             if isinstance(placed, dict) and str(placed.get("by", "")) == "fit"}
     return {"state": "stored", "why": "", "warn": False, "fits": fits}
 
