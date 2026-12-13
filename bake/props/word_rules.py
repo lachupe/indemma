@@ -37,6 +37,22 @@ def compile_pattern(text):
     return re.compile(text, re.ASCII)
 
 
+BRANCH_RESET = "(?|"
+
+
+def compile_appearance(text):
+    """(pattern, reset): a PCRE branch reset group `(?|a(x)|b(x))` (its branches' captures all group 1) as `(?:a(x)|b(x))`, read by capture()."""
+    if text.startswith(BRANCH_RESET):
+        return compile_pattern("(?:" + text[len(BRANCH_RESET):]), True
+    return compile_pattern(text), False
+
+
+def capture(match, reset):
+    if reset:
+        return next((group for group in match.groups() if group is not None), "")
+    return match.group(1) or ""
+
+
 def kind_of(name):
     return name.split("@")[0].split(":")[0]
 
@@ -90,9 +106,11 @@ class Rules:
         for name in rule["props"]:
             if kind_of(str(name)) not in self.kinds:
                 raise ValueError("prop rule %s names unknown kind %s" % (rule["id"], name))
-        for field in ("appearance", "not", "requires"):
+        for field in ("not", "requires"):
             if field in source:
                 rule[field] = compile_pattern(str(source[field]))
+        if "appearance" in source:
+            rule["appearance"], rule["reset"] = compile_appearance(str(source["appearance"]))
         for text_source in SOURCES:
             if text_source in source:
                 rule["patterns"][text_source] = compile_pattern(str(source[text_source]))
@@ -307,7 +325,7 @@ def derive(catalogue, rid, book=None, tally=None):
                 if not appearance and rule["appearance"] is not None:
                     seen = rule["appearance"].search(evidence)
                     if seen is not None:
-                        appearance = seen.group(1) or ""
+                        appearance = capture(seen, rule["reset"])
                 spec = book.kinds[kind]
                 sided = bool(spec.get("sided", False))
                 where = firing[3] if len(firing) > 3 else {}
