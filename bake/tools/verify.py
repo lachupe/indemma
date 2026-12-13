@@ -489,25 +489,26 @@ def verify_house_faults(folder, expect):
         expect.count("house_" + kind, len(rows), "houses on the land, %s: %d %s" % (kind, len(rows), ["%s (%s)" % (n, d) for n, d in rows[:6]]))
 
 
-TERRACE_WHY = "a miniature's terrace: flat already"
-
-
-def house_pad_faults(pads):
-    """[(rooms, why)] of the house pads (surface.json `house_pads` list) of a house the map gives a model that was laid no pad: `laid` false for
-    any reason but the miniature's own terrace (bake/surface/house_pads.py lay(): a model whose file was missing at the bake has no size). Pure."""
-    return [(row.get("rooms"), row.get("why") or "not laid") for row in pads if not row.get("laid") and row.get("why") != TERRACE_WHY]
+def house_pad_faults(doc):
+    """[(rooms, why)] of the house pads (surface.json `house_pads` list) of a house the map gives a model that was laid no pad: `laid` false
+    without the row's own `terrace` mark (bake/surface/house_pads.py lay(): a model whose file was missing at the bake has no size). A document
+    without the report, or a report without its list, is one fault: an omitted report is not an empty one. Pure."""
+    report = doc.get("house_pads") if isinstance(doc, dict) else None
+    pads = report.get("list") if isinstance(report, dict) else None
+    if not isinstance(pads, list):
+        return [(None, "surface.json carries no house_pads list")]
+    return [(row.get("rooms"), row.get("why") or "not laid") for row in pads if not row.get("laid") and not row.get("terrace")]
 
 
 def verify_house_pads(folder, expect):
     """Every house the map gives a model has its pad in the baked surface: a worktree without the store's models baked all of them without one."""
     path = os.path.join(folder, "surface.json")
-    if not os.path.exists(path):
-        return
     reads.touch(path)
     with open(path, encoding="utf-8") as handle:
-        pads = (json.load(handle).get("house_pads") or {}).get("list") or []
-    faults = house_pad_faults(pads)
-    expect(not faults, "houses with a model have their pad: %d of %d without %s" % (len(faults), len(pads), ["%s (%s)" % (r, w) for r, w in faults[:6]]),
+        doc = json.load(handle)
+    faults = house_pad_faults(doc)
+    total = len((doc.get("house_pads") or {}).get("list") or [])
+    expect(not faults, "houses with a model have their pad: %d of %d without %s" % (len(faults), total, ["%s (%s)" % (r, w) for r, w in faults[:6]]),
            "house_pads", len(faults))
 
 

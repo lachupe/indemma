@@ -6,6 +6,7 @@ step ... They NEVER read outside of them, they NEVER write outside of them"). Th
     <work>/<tag>/out/      what the step writes (Code.writes), read-only once the step is checked
     <work>/<tag>/tmp/      the step's scratch (BAKE_STEP_SCRATCH, bake/shared/paths.py scratch()), removed when the step is checked; a Godot step
                            that reads the props pieces (props_room in its reads) finds them there as the layer INDEMMA_PROPS names
+                           (bake/props/godot_bridge.py, transitional until the Godot steps are ported)
     <work>/<tag>/step.log  the step's output;  <work>/<tag>/done.json  written last, by rename, when the step held to its folder
 
 prepare() empties the step's folder and links its in/; check() fails, naming the file, when the step changed anything under <work> outside
@@ -917,8 +918,8 @@ def run(tag, work, command, from_run=None, manual_from=None):
     from bake.shared import step_record
     env.pop(step_record.PARENT, None)
     if godot and (STORE, "props_room") in code.reads:
-        from bake.props import pieces
-        env[PROPS_ENV] = pieces.write_layer(pieces.load(), os.path.join(tmp, "props"))
+        from bake.props import godot_bridge, pieces
+        env[PROPS_ENV] = godot_bridge.write(pieces.load(), tmp)
     if godot:
         xdg = os.path.join(tmp, "xdg")
         for var, sub in (("XDG_DATA_HOME", "data"), ("XDG_CONFIG_HOME", "config"), ("XDG_CACHE_HOME", "cache"),

@@ -26,11 +26,8 @@ class Reader(unittest.TestCase):
         self.assertFalse(water_verdict.is_deck_room(None))
 
     def test_the_settle_facts_put_the_deck_on_the_room(self):
-        path = os.path.join(tempfile.mkdtemp(), "settle.json")
-        with open(path, "w", encoding="utf-8") as handle:
-            json.dump({"deck_fronts": {"5": "pier", "9": "dock"}}, handle)
         rooms = {"5": {"name": "Quay"}, "6": {"name": "A Pier"}}
-        self.assertEqual(fine.attach_deck_fronts(rooms, path), 1)
+        self.assertEqual(fine.attach_deck_fronts(rooms, {"deck_fronts": {"5": "pier", "9": "dock"}}), 1)
         self.assertEqual([i for i in rooms if water_verdict.is_deck_room(rooms[i])], ["5"])
         self.assertEqual(fine.attach_deck_fronts({"5": {}}, None), 0)
 

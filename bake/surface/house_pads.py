@@ -71,6 +71,7 @@ def lay(rooms, plate_by_id, houses, floors, size_of):
             continue
         if any(plate_by_id.get(i, {}).get("kind") == "built" for i in members):
             row["why"] = "a miniature's terrace: flat already"
+            row["terrace"] = True
             continue
         plated = [i for i in members if i in plate_by_id and plate_by_id[i].get("kind") not in ("bridge", "socket")]
         if not plated:

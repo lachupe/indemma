@@ -44,6 +44,7 @@
     "bake.shared.snapshots",
     "bake.shared.solver",
     "bake.shared.stage_clocks",
+    "bake.shared.step_pieces",
     "bake.shared.step_record",
     "bake.shared.step_rows",
     "bake.shared.steps",
@@ -72,6 +73,7 @@
    "modules": [
     "bake.inputs",
     "bake.inputs.area_masks",
+    "bake.inputs.bake_facts_step",
     "bake.inputs.bed_cells_fault",
     "bake.inputs.core_claims",
     "bake.inputs.curtain_spec",
@@ -206,6 +208,14 @@
     "relief": {
      "python": [
       "relief_read"
+     ],
+     "stop": [
+      "world_bake"
+     ]
+    },
+    "bake_facts": {
+     "python": [
+      "bake.inputs.bake_facts_step"
      ]
     }
    },
@@ -225,10 +235,22 @@
       "data/vocab/landform_words.json",
       "data/world/bake.json"
      ]
+    },
+    "relief": {
+     "code": "relief"
+    },
+    "bake_facts": {
+     "code": "bake_facts",
+     "godot": [
+      "tools/found.gd",
+      "bake/steps/found_tool.gd",
+      "bake/steps/bake_facts.gd"
+     ]
     }
    },
    "entry": [
     "bake.inputs.area_masks",
+    "bake.inputs.bake_facts_step",
     "relief_read"
    ]
   },
@@ -258,6 +280,7 @@
     "bake.props.drawn",
     "bake.props.fields",
     "bake.props.flag_sets",
+    "bake.props.godot_bridge",
     "bake.props.kinds",
     "bake.props.looks",
     "bake.props.pieces",
@@ -305,7 +328,9 @@
     "bake.rooms.trail_rooms",
     "bake.rooms.transform_rooms"
    ],
-   "imports": {},
+   "imports": {
+    "bake.props.pieces": "the required props pieces reader: raises NoProps where the props step has not run, never an empty layer"
+   },
    "code": {
     "rooms": {
      "python": [
@@ -368,7 +393,8 @@
     "bake.edges.way_sides"
    ],
    "imports": {
-    "bake.planes.deck_ends": "the doors mark the side line that is a bridge's walked end by the planes' deck end rule (mark_deck_ends): the abutment the planes stage lays"
+    "bake.planes.deck_ends": "the doors mark the side line that is a bridge's walked end by the planes' deck end rule (mark_deck_ends): the abutment the planes stage lays",
+    "bake.props.pieces": "the required props pieces reader: raises NoProps where the props step has not run, never an empty layer"
    },
    "code": {
     "edges": {
@@ -409,6 +435,10 @@
      "godot": [
       "bake/steps/layout_rooms.gd",
       "bake/layout_rooms/transform_layout_rooms.py"
+     ],
+     "data": [
+      "bake/inputs/overlay_layer.py",
+      "bake/props/godot_bridge.py"
      ]
     }
    }
@@ -1250,6 +1280,10 @@
      ],
      "godot": [
       "bake/steps/edge_land.gd"
+     ],
+     "data": [
+      "bake/inputs/overlay_layer.py",
+      "bake/props/godot_bridge.py"
      ]
     },
     "land_cells": {
@@ -1294,6 +1328,10 @@
      "godot": [
       "tools/found.gd",
       "bake/steps/found_tool.gd"
+     ],
+     "data": [
+      "bake/inputs/overlay_layer.py",
+      "bake/props/godot_bridge.py"
      ]
     }
    }

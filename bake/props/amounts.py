@@ -25,9 +25,7 @@ def norm(text):
 
 
 def load_rr7(path=RR7):
-    """{room key: {item id: rr-7 item}} of the props reread ({} where the file is missing)."""
-    if not os.path.exists(path):
-        return {}
+    """{room key: {item id: rr-7 item}} of the props reread; the file must exist."""
     with gzip.open(path, 'rt', encoding='utf-8') as f:
         return {d['key']: d['items'] for d in map(json.loads, f)}
 
