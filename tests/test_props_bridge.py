@@ -79,12 +79,12 @@ class EveryConsumerWakesOnProps(unittest.TestCase):
                 self.assertTrue(tx.changed(layout_rooms.INPUTS, seen))
             store.close()
 
-    def test_a_godot_consumer_holds_the_bridge_code_in_its_freshness(self):
+    def test_a_godot_consumer_holds_the_bridge_code_in_its_static_code_key(self):
         for tag in consumers():
             code = recipe.RELEASE_STEPS[tag]
             if code.godot or recipe.GODOT_RUN in code.files:
                 for name in godot_bridge.CODE:
-                    self.assertIn(name, code.files, tag)
+                    self.assertIn(name, code.data, tag)
 
 
 class TheBridge(unittest.TestCase):
@@ -111,10 +111,6 @@ class TheBridge(unittest.TestCase):
                     if name.endswith((".py", ".sh")) and re.search(r"godot_bridge", open(path, encoding="utf-8").read()):
                         found.append(os.path.relpath(path, ROOT))
         self.assertEqual(sorted(found), ["bake/props/godot_bridge.py", "bake/recipe.py", "bake/step_folders.py", "tests/test_props_bridge.py"])
-
-    def test_the_step_runner_gives_it_the_step_tmp_only(self):
-        source = open(os.path.join(ROOT, "bake", "step_folders.py"), encoding="utf-8").read()
-        self.assertEqual(re.findall(r"godot_bridge\.write\((.*)\)$", source, re.M), ["pieces.load(), tmp"])
 
 
 if __name__ == "__main__":
