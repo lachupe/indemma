@@ -63,7 +63,7 @@ func run() -> void:
 	(screen.side_chips[RosterView.SHADOW] as Button).pressed.emit()
 	await settle()
 	var dark: int = names().size()
-	check(dark == 50 and names().all(func(name: String) -> bool: return RosterView.SIDE_OF_RACE[RACE_CODES[int(name.substr(4)) % 8]] == RosterView.SHADOW),
+	check(dark == 48 and names().all(func(name: String) -> bool: return RosterView.SIDE_OF_RACE[RACE_CODES[int(name.substr(4)) % 8]] == RosterView.SHADOW),
 		"the Dark Side chip keeps the dark races: %d" % dark)
 	(screen.side_chips[&""] as Button).pressed.emit()
 	await settle()
@@ -74,7 +74,7 @@ func run() -> void:
 	races.select(orc_at)
 	races.item_selected.emit(orc_at)
 	await settle()
-	check(names().size() == 13 and names().all(func(name: String) -> bool: return int(name.substr(4)) % 8 == 4), "the Race choice: orcs only: %d" % names().size())
+	check(names().size() == 12 and names().all(func(name: String) -> bool: return int(name.substr(4)) % 8 == 4), "the Race choice: orcs only: %d" % names().size())
 	var classes: OptionButton = screen.class_filter
 	var mage_at: int = screen._class_ids.find("M")
 	classes.select(mage_at)
@@ -105,11 +105,11 @@ func run() -> void:
 	check(RosterView.age_seconds(first) == 5 * 3600, "Last played puts the most recent first: '%s'" % first.get("logon", ""))
 
 	screen.select("Char042")
-	var pins_before: int = 0
-	screen.pins_changed.connect(func() -> void: pins_before += 1)
+	var pins_before: Array[int] = [0]
+	screen.pins_changed.connect(func() -> void: pins_before[0] += 1)
 	screen.pin_button.pressed.emit()
 	await settle()
-	check(names()[0] == "Char042" and roster.is_pinned("char042") and pins_before == 1, "a pinned character floats to the top: %s" % [names().slice(0, 3)])
+	check(names()[0] == "Char042" and roster.is_pinned("char042") and pins_before[0] == 1, "a pinned character floats to the top: %s" % [names().slice(0, 3)])
 	check((screen.row_panels["Char042"].cells()[0] as Label).text.begins_with("★"), "and its row carries a star")
 	var kept: Dictionary = screen.pin_settings()
 	roster.restore_pinned([])

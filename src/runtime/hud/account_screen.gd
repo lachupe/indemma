@@ -774,7 +774,7 @@ func toggle_pin() -> void:
 		rows_scroll.ensure_control_visible(row_panels[selected])
 
 func pin_settings() -> Dictionary:
-	return {"roster_pins": roster.pinned_names()}
+	return {"roster_pins": Array(roster.pinned_names())}
 
 func restore_pins(kept: Dictionary) -> void:
 	roster.restore_pinned(kept.get("roster_pins"))
