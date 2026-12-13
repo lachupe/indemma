@@ -69,7 +69,7 @@ queue it normally with `--bake`.
 
 - One worktree and one branch per ticket or tight package, cut from fresh origin/main. Never merge one worker branch into
   another: `handover_check.sh` names a branch that contains another (CONTAINS), and those land together or not at all.
-- Two branches that will edit the same hot file (`edge_rules.gd`, `building_fronts.py`, a hand spec) go to ONE worker or
+- Two branches that will edit the same hot file (`bake/edges/accents.py`, `building_fronts.py`, a hand spec) go to ONE worker or
   one after the other, the second cut after the first landed. `tools/claim.sh` holds the paths meanwhile.
 - A worker stops at the gate: plain `quick_gate.sh`, then `handover_check.sh`. "NEEDS BAKE: N checks wait for the package's
   bake" is a pass, not a red to argue about. A branch behind main needs no merge when the check says it merges cleanly.

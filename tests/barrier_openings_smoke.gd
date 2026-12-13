@@ -1,20 +1,14 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# Openings in barriers (FEAT.91 package 18), the rule and the pieces, read off BarrierOpening for many seeds, no map:
-#   rule      one opening for every barrier accent (RoomBorders.ACCENTS, a growth side), a way across water open, a door RoomDoors',
-#             a hidden door of natural cover "hidden"; nothing where there is no barrier and no door;
-#   cover     a hidden door of rock is "rocks" (a screen of the barrier's rocks), one of lichen or creepers a "curtain", bushes and
-#             branches keep package 4's screen;
-#   portal    a way into a space is its entrance's: "portal" whatever the barrier, the door or the water;
+# Openings in barriers (FEAT.91 package 18), the pieces, read off BarrierOpening for many seeds, no map:
 #   clear     the way is 2.6 to 3.2 wide (GrowthBarrier.EXIT_GAP), wider for a road; nothing but a step stands in it, and a step is low;
 #   flanks    a gate's, a gateway's, a stile's and a cleft's posts and flanks stand taller than the run (FLANK_RISE);
 #   closes    the run closes in to the flanks (run_gap() past the clear way by FLANK_ROOM), not ACCENT_GAP's hole, where the opening
 #             builds; a door and a gap of growth keep their own;
 #   off line  nothing stands on the cell line (OFF_LINE);
 #   natural   a cleft and a ford are no mirror image: the cleft's two rocks differ and lean, the ford's stones wander;
-#   arch      an archway the words stand on the side is the opening (nothing more built, the run closing in); in a barrier of growth
-#             it is the green arch (the user, 2026-10-25, at 4590), nothing of it in the way under its head.
+#   arch      an archway builds nothing more, the run closing in; the green arch of growth (the user, 2026-10-25, at 4590) leaves its way clear.
 #
 #   ./run.sh --headless --script tests/barrier_openings_smoke.gd
 
@@ -22,26 +16,8 @@ var failed: bool = false
 const TOLERANCE: float = 0.01
 
 func run() -> void:
-	# the rule
-	for accent: String in RoomBorders.ACCENTS:
-		check(not EdgeRules.kind_of(accent, false, "").is_empty(), "the accent %s has an opening" % accent)
-		check(EdgeRules.kind_of(accent, true, "") == "open", "a way from %s across water is open, no barrier across it" % accent)
-		check(EdgeRules.kind_of(accent, true, "door") == "door", "a door through %s is RoomDoors'" % accent)
-		check(EdgeRules.kind_of(accent, false, "hidden") == "hidden", "a hidden door of cover through %s is hidden" % accent)
-	var expected: Dictionary = {"hedge": "gate", "fence": "gateway", "wall": "stile", "rocks": "cleft", "lip": "cleft", "cairns": "cleft",
-		"trees": "gap", "growth": "gap", "reeds": "ford", "city_wall": "stile", "palisade": "gateway"}
-	for accent: String in expected:
-		check_eq(EdgeRules.kind_of(accent, false, ""), expected[accent], "the opening of %s" % accent)
-	check(EdgeRules.kind_of("hedge", true, "hidden", true) == "portal" and BarrierOpening.run_gap("portal", "k", RoomBorders.ACCENT_GAP)
-		== RoomBorders.ACCENT_GAP and BarrierOpening.plan("portal", "k", 1.9).is_empty(), "a way into a space is its entrance's")
-	check(EdgeRules.kind_of("", false, "").is_empty() and EdgeRules.kind_of("", false, "door") == "door", "no barrier: nothing, a door")
-	check(EdgeRules.crosses_water("FIELD", "WATER") and EdgeRules.crosses_water("SHALLOW", "SHALLOW")
-		and not EdgeRules.crosses_water("FIELD", "FOREST") and not EdgeRules.crosses_water("WATER", "RAPIDS"), "water crossings")
-	# the cover of a hidden door
-	for case: Array in [["rock", "looserocks", "rocks"], ["rock", "rubble", "rocks"], ["growth", "lichen", "curtain"],
-			["growth", "ivy", "curtain"], ["rock", "boulder", "rocks"], ["rock", "crevice", "rocks"], ["growth", "bushes", ""], ["growth", "branches", ""], ["ground", "burrow", ""]]:
-		check_eq(EdgeRules.cover_of(case[0], case[1]), case[2], "the cover of a hidden %s door \"%s\"" % [case[0], case[1]])
-	# the pieces
+	check(BarrierOpening.run_gap("portal", "k", RoomBorders.ACCENT_GAP) == RoomBorders.ACCENT_GAP and BarrierOpening.plan("portal", "k", 1.9).is_empty(),
+		"a way into a space is its entrance's")
 	for kind: String in BarrierOpening.BUILT:
 		for n: int in range(60):
 			var key: String = "o%d:%s" % [n, kind]
@@ -88,19 +64,12 @@ func run() -> void:
 				for i: int in range(1, steps.size()):
 					wanders = wanders or absf(steps[i] - steps[0]) > 0.05
 				check(wanders, "%s: the stones on a line" % key)
-	# the kinds built elsewhere keep their own gaps
 	for kind: String in ["door", "gap", ""]:
 		check_eq(BarrierOpening.run_gap(kind, "k", RoomBorders.ACCENT_GAP), RoomBorders.ACCENT_GAP, "the run's gap at a %s" % kind)
 		check(BarrierOpening.plan(kind, "k", 1.9).is_empty(), "no pieces of %s here" % kind)
 	check(BarrierOpening.run_gap("hidden", "k", RoomBorders.ACCENT_GAP) < RoomBorders.ACCENT_GAP, "the run closes on a hidden door's gap")
-	# a doorway the words stand on the side (an archway) is the opening: nothing more built, the run closing in to it; a door or a
-	# way into a space still wins, and with no barrier there is nothing to open
-	check(EdgeRules.kind_of("hedge", false, "", false, true) == "arch" and EdgeRules.kind_of("rocks", true, "", false, true) == "arch"
-		and EdgeRules.kind_of("hedge", false, "door", false, true) == "door" and EdgeRules.kind_of("hedge", false, "", true, true) == "portal"
-		and EdgeRules.kind_of("", false, "", false, true).is_empty(), "an archway on the side is its opening")
 	check(BarrierOpening.plan("arch", "k", 1.9).is_empty() and BarrierOpening.run_gap("arch", "k", RoomBorders.ACCENT_GAP) < RoomBorders.ACCENT_GAP,
 		"an archway's side builds nothing more and closes in to it")
-	# the archway of a barrier of growth is the bake's (arch kind growth); its model:
 	var arch := RoomObjectView.new()
 	arch.build("archway", "growth")
 	var in_way: int = 0
@@ -111,7 +80,6 @@ func run() -> void:
 			continue
 		var bounds: AABB = piece.transform * piece.mesh.get_aabb()
 		top = maxf(top, bounds.end.y)
-		# nothing in the way under the head: the clear way's width, below the beam
 		if bounds.position.x < ObjectBridges.GROWTH_ARCH_CLEAR - 0.1 and bounds.end.x > -ObjectBridges.GROWTH_ARCH_CLEAR + 0.1 \
 				and bounds.position.y < ObjectBridges.GROWTH_ARCH_HEAD - 0.1:
 			in_way += 1

@@ -111,13 +111,13 @@ def decided(tx, ways, shell_ends, say=print):
     return made
 
 
-def seat(store, map_folder, world, say=print, project=None):
+def seat(store, map_folder, world, say=print):
     from bake.layout import baked_layout
     from bake.ways import land_ways
-    land_ways.laid_out(store, map_folder, world, say=say, stage=baked_layout.SEAT, mode=STEP)
+    made = land_ways.laid_out(store, map_folder, world, say=say, stage=baked_layout.SEAT, mode=STEP)
     doc = way_records.taken(store, "shell")
     with store.tx() as tx:
-        ways = land_ways.ways_of(tx, map_folder, world, project, baked_layout.SEAT)
+        ways = land_ways.ways_of(tx, made, baked_layout.SEAT)
         return len(decided(tx, ways, doc["ends"], say).ground)
 
 

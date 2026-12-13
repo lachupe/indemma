@@ -31,8 +31,6 @@ func run_water_consts() -> void:
 	var held: Dictionary = {
 		"SkyRule.WATER_TERRAIN": [SkyRule.WATER_TERRAIN, "water_and_under"],
 		"RoomHedges.HEDGE_WET": [RoomHedges.HEDGE_WET, "water_and_under"],
-		"EdgeRules.WATER": [EdgeRules.WATER, "water_and_under"],
-		"OneWayKind.WATERY": [OneWayKind.WATERY, "water_and_under"],
 		"WaterReaches.REACH_TERRAINS": [load("res://src/runtime/world/water_reaches.gd").REACH_TERRAINS, "water"],
 		"DrawnGround.SWUM_TERRAINS": [DrawnGround.SWUM_TERRAINS, "open_water"],
 		"FleeRisk.WATER": [FleeRisk.WATER, "water_deep_and_under"],

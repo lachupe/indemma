@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-14 — Replaced procedural shop props (woven rug, produce crates, butcher block, bread oven) and Kenney market stall with textured Meshy models and added timber hitching rails outside inns and stables.
+
+## 2026-12-14 — Town fountains now draw the weathered carved grey stone Meshy model instead of the untextured procedural fountain, and outdoor town streets and squares gain wall-base barrels, crates, benches and carts everywhere.
+
 ## 2026-12-13 — The Prancing Pony Inn and inhabited Meshy town buildings now glow warmly through their windows and dormers at dusk and night, and Mannish town buildings gain raised stone curbs, stone plinths and half-timbered overhanging upper storeys.
 
 ## 2026-12-13 — Buildings, roofs and props now show PBR roughness, specular and rain-wet sheen; town streets gain stone macro-variation, mortar moss, wall-base grime, feathered borders and reflective puddles; and Settings > Camera / #view oblique adds an Oblique 3/4 town camera framing preset.
@@ -292,7 +296,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-09 — Secret and odd doors (rootdoor, stickywebs, boulders, field gates) look as they are named, fit their opening and open when the exit opens; a door is seen from both of its rooms.
 
 ## 2026-12-09 — A neighbour house is no longer drawn as its model and as kit walls at once.
-
-## 2026-12-09 — A building's walls are one kit and one colour, and a side between two rooms is one wall, not two back to back.
-
-## 2026-12-09 — Three palettes for the windows and the HUD: Westmarch (the new default), Imladris and Gondor, chosen from preview cards in Settings › Interface and in the guide. Claude and Classic are gone; a saved choice of either becomes Westmarch.

@@ -2283,6 +2283,12 @@
    "props": 1,
    "rooms": 1
   },
+  "hitching_rail": {
+   "decision": "draw",
+   "kind": "hitching_rail",
+   "builder": "props",
+   "words_fill": false
+  },
   "hobbit": {
    "decision": "crowd",
    "why": "creature or person: the live mobs draw it"

@@ -428,7 +428,7 @@ func drawn(map: MapCatalogue) -> void:
 					var drawn: Array[Node] = way.find_children("*", "MeshInstance3D", true, false)
 					if not drawn.is_empty():
 						leaf = drawn[0] as MeshInstance3D
-			if not EdgeWays.door_on(map, app.overlay, "15257", 1).has("leaf"):
+			if not BakedEdges.door_on(map, "15257", 1).has("leaf"):
 				print("Redhorn: no baked door look yet (FEAT.217): 15257's screen is not checked")
 				continue
 			check(leaf != null, "15257's way north is closed by its rock screen (WayObject's cover or leaf)")

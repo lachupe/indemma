@@ -18,8 +18,26 @@ HEIGHT_TOLERANCE = 0.02
 SIDES = ("west", "north", "east", "south")
 
 
+INT64_MAX = (1 << 63) - 1
+INT64_MIN = -(1 << 63)
+
+
+def to_int(text):
+    value, sign, digits = 0, 1, False
+    for ch in str(text):
+        if "0" <= ch <= "9":
+            digits = True
+            value = value * 10 + (ord(ch) - 48)
+        elif ch == "-" and not digits:
+            sign = -1
+    if not digits:
+        return 0
+    signed = value * sign
+    return max(INT64_MIN, min(INT64_MAX, signed))
+
+
 def by_id(rid):
-    return int(rid), rid
+    return to_int(rid), rid
 
 
 def ruined(w, rooms):

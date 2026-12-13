@@ -95,7 +95,7 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 				made.follow("")
 			else:
 				made.configure_portal(catalogue, overlay, portal, buildings, Vector3i.ZERO, layout.frame_of(room))
-			var edge: Dictionary = EdgeWays.portal_on(catalogue, overlay, room, dir, null, str(id))
+			var edge: Dictionary = BakedEdges.portal_on(catalogue, room, dir, str(id))
 			var piece: String = str(edge.get("piece", ""))
 			var shown: PortalIcon = made.icon
 			if piece == "town" and made.get_node_or_null("CityGate") is PortalIcon:

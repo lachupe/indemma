@@ -48,6 +48,9 @@ func made_meta(way: WayObject) -> String:
 			return str(leaf.get_meta("made"))
 	return ""
 
+func look(map: MapCatalogue, id: String) -> String:
+	return str(BakedEdges.door_on(map, id, EAST).get("look", ""))
+
 func run() -> void:
 	var map := MapCatalogue.new()
 	var overlay: MapOverlay = LayoutOrder.empty_overlay()
@@ -72,7 +75,7 @@ func run() -> void:
 		map.rooms[str(int(id) + 1)]["server_id"] = str(int(id) + 1)
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
 	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges and ways are baked")
-	check(EdgeWays.look_on(map, BakedFixture.baking(overlay), curtain, EAST) == "cloth", "A curtain in the words: cloth look, got '%s'" % EdgeWays.look_on(map, BakedFixture.baking(overlay), curtain, EAST))
+	check(look(map, curtain) == "cloth", "A curtain in the words: cloth look, got '%s'" % look(map, curtain))
 	var view: MapRoomView = built(map, overlay, curtain)
 	var way: WayObject = hung(view, doors)
 	check(way.shown == WayObject.LEAF and made_meta(way) == "cloth", "indoors the curtain is a hanging leaf (%s, %s)" % [way.shown, made_meta(way)])
@@ -81,14 +84,14 @@ func run() -> void:
 	check(way.shown == WayObject.NOTHING, "and open, nothing hangs")
 	view.free()
 
-	check(EdgeWays.look_on(map, BakedFixture.baking(overlay), slab, EAST) == "rock", "A slab of rock in a cavern's words: rock look")
+	check(look(map, slab) == "rock", "A slab of rock in a cavern's words: rock look")
 	view = built(map, overlay, slab)
 	check(view.boundary_styles[EAST] == "rock", "its side stays the cavern's rock, no masonry (%s)" % view.boundary_styles[EAST])
 	way = hung(view, doors)
 	check(way.shown == WayObject.LEAF and made_meta(way) == "rock", "and its leaf is rock (%s)" % made_meta(way))
 	view.free()
 
-	check(EdgeWays.look_on(map, BakedFixture.baking(overlay), bars, EAST) == "barred", "Iron bars in the words: barred look")
+	check(look(map, bars) == "barred", "Iron bars in the words: barred look")
 	view = built(map, overlay, bars)
 	way = hung(view, doors)
 	if WayLid.bars_leaf() != null:
@@ -98,9 +101,9 @@ func run() -> void:
 		"and draws no portcullis prop")
 	view.free()
 
-	check(EdgeWays.look_on(map, BakedFixture.baking(overlay), named, EAST) != "cloth" and MapPresentation.door_family("oakdoor").is_empty(), "A name (oakdoor) beats the words")
-	check(EdgeWays.look_on(map, BakedFixture.baking(overlay), other_side, EAST) == "", "Words of another side say nothing of this one")
-	check(EdgeWays.look_on(map, BakedFixture.baking(overlay), handed, EAST) == "rock", "A hand's door_looks beats everything")
+	check(look(map, named) != "cloth" and MapPresentation.door_family("oakdoor").is_empty(), "A name (oakdoor) beats the words")
+	check(look(map, other_side) == "", "Words of another side say nothing of this one")
+	check(look(map, handed) == "rock", "A hand's door_looks beats everything")
 
 	view = built(map, overlay, silent)
 	way = hung(view, doors)
@@ -110,8 +113,8 @@ func run() -> void:
 	check(way.shown == WayObject.COVER, "Discovery on: a hidden door stands covered until found (%s)" % way.shown)
 	DiscoveryPolicy.of(map).learn(silent, "east")
 	check(way.shown == WayObject.LEAF and way.find_child(WayObject.COVER_NODE, true, false) == null, "and found, shows a leaf and no cover (%s)" % way.shown)
-	check(not WayFixture.pieces(way).is_empty() and made_meta(way) != "wall" and str(EdgeWays.door_on(map, BakedFixture.baking(overlay), silent, EAST).get("leaf", "")) != "slab",
-		"A hidden door nothing names in a built wall hangs as the wall's door, no flush slab (%s, %s)" % [made_meta(way), EdgeWays.door_on(map, BakedFixture.baking(overlay), silent, EAST).get("leaf", "")])
+	check(not WayFixture.pieces(way).is_empty() and made_meta(way) != "wall" and str(BakedEdges.door_on(map, silent, EAST).get("leaf", "")) != "slab",
+		"A hidden door nothing names in a built wall hangs as the wall's door, no flush slab (%s, %s)" % [made_meta(way), BakedEdges.door_on(map, silent, EAST).get("leaf", "")])
 	check(not arched(view), "silent hidden in indoors: no arch")
 	view.free()
 	view = built(map, overlay, hedge)
@@ -119,7 +122,7 @@ func run() -> void:
 	DiscoveryPolicy.of(map).learn(hedge, "east")
 	check(way.shown == WayObject.LEAF and made_meta(way).begins_with("growth") and not arched(view), "A hidden door in a hedge is growth with no arch (%s)" % made_meta(way))
 	view.free()
-	check(EdgeWays.look_on(map, BakedFixture.baking(overlay), cave, EAST) == "rock", "A hidden door nothing names in cave rock is rock")
+	check(look(map, cave) == "rock", "A hidden door nothing names in cave rock is rock")
 	view = built(map, overlay, cave)
 	way = hung(view, doors)
 	DiscoveryPolicy.of(map).learn(cave, "east")

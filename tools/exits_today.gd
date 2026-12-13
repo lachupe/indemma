@@ -12,7 +12,7 @@ extends SceneTree
 #   sides:   per side (west north east south), MapPresentation.boundary(): kind, opening, door, mouth, named, bank, sea;
 #            climb_side(); the model standing at a portal's way in there (layout.side_door()), door_only()
 #   exits:   per exit: door name as the client derives it (DoorLook.door_called() for a side, MapPresentation.door_name()
-#            otherwise), door_family(), secret_door(), EdgeRules.hidden_cover(); for up/down RoomWays.way_of()
+#            otherwise), door_family(), secret_door(), the baked door's cover; for up/down RoomWays.way_of()
 #            (kind, origin, material) and layout.way_door()
 #   props:   the room's props on a side (kind[:look]@side) of the doorway kinds and gate-like kinds
 #   portals: layout.portals_from(room): dir, look, icon, model, by, front, inside, space
@@ -73,16 +73,16 @@ func _initialize() -> void:
 			var cover: String = ""
 			if side >= 0:
 				called = DoorLook.door_called(catalogue, overlay, id, side, entry)
-				cover = EdgeWays.hidden_cover(catalogue, overlay, id, side, entry)
+				cover = str(BakedEdges.door_on(catalogue, id, side).get("cover", ""))
 			else:
 				called = MapPresentation.door_name(catalogue, id, direction)
 			var e: Dictionary = {"called": called, "family": MapPresentation.door_family(called),
 				"secret": MapPresentation.secret_door(entry), "cover": cover,
 				"visible": MapPresentation.visible_exit(entry)}
-			# FEAT.158: the one-way's kind, from its one owner (OneWayKind), of the room a step takes; "" both ways.
 			var taken: String = MapPresentation.step_target(catalogue, id, direction)
 			if not taken.is_empty() and taken != id and MapPresentation.one_way(catalogue, id, direction, taken):
-				e["one_way_kind"] = str(OneWayKind.of(catalogue, id, direction, taken).get("kind", ""))
+				var baked: EdgeWay = BakedEdges.of(catalogue).record(id, direction)
+				e["one_way_kind"] = baked.one_way_kind if baked != null else ""
 				e["says_one_way"] = MapPresentation.says_one_way(catalogue, id, direction, taken)
 				# FIX.321: the way back exists but nobody mapped it; said one way before the fix where neither at random nor in a maze.
 				e["back_unmapped"] = MapPresentation.back_unmapped(catalogue, direction, taken)

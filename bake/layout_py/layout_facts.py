@@ -73,12 +73,15 @@ def forest(f):
     return {"seeds": seeds, "voters": list(voters), "hills": list(hills)}
 
 
-def ship_children(layout, space):
-    return [other for other in space_nesting.space_ids(layout) if space_nesting.is_ship(layout, other)
-            and not space_nesting.is_wreck(layout, other) and str(ml.space(layout, other).get("parent", "")) == space]
+def ships_by_parent(layout):
+    ships = {}
+    for other in space_nesting.space_ids(layout):
+        if space_nesting.is_ship(layout, other) and not space_nesting.is_wreck(layout, other):
+            ships.setdefault(str(ml.space(layout, other).get("parent", "")), []).append(other)
+    return ships
 
 
-def sea_level(f, space, storey):
+def sea_level(f, space, storey, ships):
     layout = f.layout
     water, fronts = [], []
     for rid in storeys_mod.members_at(layout, space, storey):
@@ -87,7 +90,7 @@ def sea_level(f, space, storey):
             water.append(floor_y)
         elif presentation.sea_sides(f.w.resolve(rid)) and f.sky(rid) == sky_mod.OPEN:
             fronts.append(floor_y)
-    for ship in ship_children(layout, space):
+    for ship in ships.get(space, ()):
         anchor = str(ml.front_way(layout, ship).get("room", ""))
         if ml.frame_of(layout, anchor) == space and rect_index.authored_cell(layout, anchor)[2] == storey:
             fronts.append(space_nesting.floor_in_frame(layout, anchor, space))
@@ -106,18 +109,18 @@ def sea_level(f, space, storey):
     if math.isnan(level) and space_nesting.is_ship(layout, space):
         for up in range(storey + 1, storey + SHIP_STOREYS + 1):
             if storeys_mod.members_at(layout, space, up):
-                return sea_level(f, space, up)
+                return sea_level(f, space, up, ships)
     return level
 
 
 def sea_levels(f):
-    found = {}
+    found, ships = {}, ships_by_parent(f.layout)
     for space in space_nesting.space_ids(f.layout):
         storeys = {}
         for rid in space_nesting.members_of(f.layout, space):
             storey = rect_index.authored_cell(f.layout, rid)[2]
             if str(storey) not in storeys:
-                storeys[str(storey)] = sea_level(f, space, storey)
+                storeys[str(storey)] = sea_level(f, space, storey, ships)
         storeys = {key: level for key, level in storeys.items() if not math.isnan(level)}
         if storeys:
             found[space] = storeys
@@ -308,11 +311,11 @@ FILLS = {"space_grounds": space_grounds, "storeys": storeys, "buildings": buildi
 BEFORE_WATER = ("space_grounds", "storeys", "buildings", "space_facts", "forest")
 
 
-def fill(f, asks):
+def fill(f, asks, grounds=None):
     """LayoutFacts.fill over `f`: the ground records first (ground_records.records, the way keys asked of `asks`), each record of FILLS in
     GDScript's order, the water flow solved into the layout's meta between the forest and the sea levels, the room rows last."""
     layout = f.layout
-    ml.put(layout, "grounds", ground_records.records(f.reads, layout, f.w, asks))
+    ml.put(layout, "grounds", ground_records.records(f.reads, layout, f.w, asks, grounds))
     ml.put(layout, "ground_rows", None)
     for name in BEFORE_WATER:
         ml.put(layout, name, FILLS[name](f))
