@@ -10,6 +10,7 @@ from collections.abc import Mapping
 
 from bake.layout_py import elevation_read, face_depth, ground_choice, ground_edges, layout_land, map_elevation, map_layout, rect_index
 from bake.layout_py import terrain_facts
+from bake.layout_py.godot_values import PackedFloat32Array, PackedStringArray
 from bake.room_rules.room_facts import water
 from bake.room_rules.side_records import boundary
 from bake.shared import relief_height as rm
@@ -84,14 +85,14 @@ class Grounds:
         return ground_choice.entrance_lift(self.layout, rid) or None
 
     def relief(self, rid):
-        return filled(self.shape(rid)[0])
+        return filled(PackedFloat32Array(self.shape(rid)[0]))
 
     def edge(self, rid):
-        return filled(self.shape(rid)[1])
+        return filled(PackedFloat32Array(self.shape(rid)[1]))
 
     def plain(self, rid):
         plain = terrain_facts.relief_of(self.view, self.layout, rid, False)
-        return None if list(plain) == list(self.shape(rid)[0]) else plain
+        return None if list(plain) == list(self.shape(rid)[0]) else PackedFloat32Array(plain)
 
     def land_sides(self, rid):
         sides = [terrain_facts.land_side(self.view, self.layout, rid, side) for side in range(4)]
@@ -141,7 +142,7 @@ class Grounds:
         return steps if any(steps) else None
 
     def controls(self, rid):
-        return filled(map_elevation.controls(self.view, self.layout, rid))
+        return filled(PackedFloat32Array(map_elevation.controls(self.view, self.layout, rid)))
 
     def banks(self, rid):
         layout = self.layout
@@ -209,7 +210,7 @@ class Grounds:
         return ground_edges.blend_ground(self.world(), self.layout, rid) or None
 
     def around(self, rid):
-        around = [ground_edges.cell_room(self.layout, rid, east, south) for south in (-1, 0, 1) for east in (-1, 0, 1)]
+        around = PackedStringArray(ground_edges.cell_room(self.layout, rid, east, south) for south in (-1, 0, 1) for east in (-1, 0, 1))
         return around if any(around) else None
 
 

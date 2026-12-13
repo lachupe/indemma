@@ -342,7 +342,7 @@ def ground_rects(w, layout, rid):
         rects.append(Vector4(v32.r((theirs[0] - centre[0]) * grid.CELL_UNITS), v32.r(-(end[1] - centre[1]) * grid.CELL_UNITS),
                              v32.r((end[0] - centre[0]) * grid.CELL_UNITS), v32.r(-(theirs[1] - centre[1]) * grid.CELL_UNITS)))
         grounds.append(ground_cell(ground))
-    return {"rects": rects, "grounds": grounds}
+    return {"rects": rects, "grounds": PackedColorArray(grounds)}
 
 
 def cell_grounds(w, layout, rid):
@@ -392,7 +392,7 @@ def cell_grounds(w, layout, rid):
             kind = int(grounds[k][3] + 0.5) - 1
             if (kind not in water.WATER_TYPES or wet) and not colours_equal(grounds[k], grounds[0]):
                 other_ground = True
-    return cells if other_ground else []
+    return PackedColorArray(cells) if other_ground else PackedColorArray()
 
 
 def land_owns_foot(layout, space, cells):

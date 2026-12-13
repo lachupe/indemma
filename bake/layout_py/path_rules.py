@@ -85,7 +85,10 @@ class Context:
         self.catalogue = catalogue
         self.over = overlay_reads.OverlayReads(layout, overlay)
         self.view, self.sky, self.mazes = rule_views.sky_and_maze(catalogue, overlay, layout)
+        kept = WORLD in layout.claimed.holes
         self.holes = {cell: True for cell in ml.holes(layout, WORLD)}
+        if not kept:
+            layout.claimed.holes.pop(WORLD, None)
         self.claims = {}
         for claim in layout.claimed.rects.get(WORLD, []):
             self.claims.setdefault(int(claim["level"]), []).append(claim["rect"])
