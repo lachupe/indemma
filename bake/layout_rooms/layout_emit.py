@@ -464,9 +464,6 @@ class Readers:
         self.world = world
         self.buildings = map_buildings.MapBuildings(world, self.layout)
 
-    def unported(self, what):
-        raise ml.Unported("the layout emit's %s is not ported yet (FEAT.599 switch)" % what)
-
     def stands(self, rid):
         return self.buildings.stands(rid)
 
@@ -480,7 +477,7 @@ class Readers:
         return self.buildings.keeps_inside_of(rid)
 
     def grounds_differ(self, rid):
-        self.unported("GroundEdges.cell_grounds")
+        return bool(ground_edges.cell_grounds(self.world, self.layout, rid))
 
     def way_of(self, rid, direction):
         return kinds.way_of(self.world, rid, direction)
