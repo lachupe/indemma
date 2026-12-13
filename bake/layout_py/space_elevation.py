@@ -6,11 +6,11 @@ from __future__ import annotations
 import functools
 import math
 
-from bake.layout_py import godot_math, ground_choice, layout_seat, map_layout, rect_index
+from bake.layout_py import godot_math, ground_choice, layout_seat, map_layout, rect_index, terrain_facts
 from bake.layout_py.godot_values import PackedStringArray
 from bake.layout_py.room_reads import Reads
 from bake.room_rules.room_facts import sky as sky_mod, words as words_mod
-from bake.shared import grid, vocab, way_shape
+from bake.shared import grid, relief_height, vocab, way_shape
 
 NEAR = 3
 STOREY = grid.LEVEL_HEIGHT
@@ -1091,4 +1091,9 @@ class Solver:
         return self.skies[room]
 
     def ground_at(self, room, at):
-        raise NotImplementedError("SpaceElevation.ground_at needs TerrainFacts.relief_of and MapElevation.controls (not yet ported)")
+        if room not in self.catalogue.rooms:
+            return 0.0
+        if ground_choice.has_land(self.layout) and terrain_facts.grid_floor(self.layout, room):
+            raise ground_choice.LandAsked("SpaceElevation.ground_at on a grid floor reads the land: the land steps' (6w, 8s)")
+        relief = terrain_facts.relief_of(self.reads.catalogue, self.layout, room, not self.reads.sky.indoor(room))
+        return relief_height.relief_height(relief, (at[0], -at[1]))

@@ -1,0 +1,50 @@
+"""LandRead (src/shared/map/land_read.gd) over the layout state: the bridges, the border ways and the ledges the elevation wrote, and
+the land cells, of which step 3l has none."""
+from __future__ import annotations
+
+from bake.layout_py import map_layout
+
+
+def under_bridge(layout, rid):
+    under = layout.land.under
+    return str(under[rid][0]) if rid in under else ""
+
+
+def facing_in(layout, asker, there):
+    under = layout.land.under
+    for room in there:
+        rid = str(room)
+        if rid not in under or str(under[rid][0]) not in there:
+            continue
+        entry = under[rid]
+        if not asker or asker == str(entry[1]) or asker == str(entry[2]):
+            return rid
+        return str(entry[0])
+    if layout.paths_drawn and layout.land.under_paths:
+        for room in there:
+            waters = layout.land.under_paths.get(str(room), [])
+            if not waters:
+                continue
+            if not asker or asker == str(waters[1]):
+                return str(waters[0])
+            if asker == str(waters[0]):
+                return str(waters[1])
+            return str(room)
+    return str(there[0]) if there else ""
+
+
+def border_way(layout, rid, direction):
+    ways = layout.land.border_ways
+    if not ways:
+        return {}
+    return ways.get(rid + ":" + direction, {})
+
+
+def has_ledge(layout, rid):
+    return rid in layout.land.ledge_rooms
+
+
+def cell_land(layout, cell):
+    if not map_layout.has_land(layout):
+        return False
+    raise map_layout.Unported("LandRead.cell_land reads the land's cell facts: the land steps' (6w, 8s)")

@@ -1,6 +1,7 @@
 extends SceneTree
 
 const LayoutRoomsScript = preload("res://bake/steps/layout_rooms.gd")
+const MapElevation = preload("res://bake/ground/map_elevation.gd")
 const SCHEMA: int = 1
 
 var _file: FileAccess = null
@@ -11,6 +12,7 @@ var _failed: bool = false
 var _folder: String = ""
 var _result: LayoutPipeline.LayoutResult = null
 var _unchecked: int = 0
+var _ground: String = ""
 const SAME_CONTENT: int = 8
 
 func _initialize() -> void:
@@ -25,15 +27,17 @@ func run() -> void:
 	var map_path: String = BakeLoad.map_argument()
 	var folder: String = BakeLoad.argument("dump")
 	var people: String = BakeLoad.argument("people")
-	if map_path.is_empty() or folder.is_empty() or not FileAccess.file_exists(people):
-		push_error("layout_dump: --map=SEED --dump=FOLDER --people=FILE (the people step's record, as 3l reads it) [--overlay=FILE] [--emit=FILE]")
+	_ground = BakeLoad.argument("ground")
+	if map_path.is_empty() or (folder.is_empty() and _ground.is_empty()) or not FileAccess.file_exists(people):
+		push_error("layout_dump: --map=SEED --dump=FOLDER | --ground=FILE --people=FILE (the people step's record, as 3l reads it) [--overlay=FILE] [--emit=FILE]")
 		quit(2)
 		return
 	if BakeFolder.story_on() or FileAccess.file_exists(BakeFolder.world_path()) or BakeFolder.trial().is_empty():
 		push_error("layout_dump: run it as 3l runs: MUME_WORLD_FINE=<an empty folder> INDEMMA_HEIGHTS=off")
 		quit(2)
 		return
-	DirAccess.make_dir_recursive_absolute(folder)
+	if not folder.is_empty():
+		DirAccess.make_dir_recursive_absolute(folder)
 	_folder = folder
 	LandAsk.asking({})
 	LayoutPipeline.observer = _observed
@@ -42,6 +46,9 @@ func run() -> void:
 	if not laid.error.is_empty():
 		push_error(laid.error)
 		quit(1)
+		return
+	if not _ground.is_empty():
+		quit(1 if _failed else 0)
 		return
 	var made: Dictionary = LayoutRoomsScript.emit_of(laid.catalogue, laid.overlay)
 	_write(folder.path_join("B10.json"), "B10", [["emit", made]])
@@ -59,10 +66,40 @@ func run() -> void:
 func _observed(boundary: String, result: LayoutPipeline.LayoutResult, extra: Array) -> void:
 	if result != null:
 		_result = result
+	if not _ground.is_empty():
+		if boundary == "B6":
+			_write(_ground, "B6g", [["ground", _ground_answers(_result, extra)]])
+		return
 	_write(_folder.path_join(boundary + ".json"), boundary, _state(_result, extra))
 
 func _state(result: LayoutPipeline.LayoutResult, extra: Array) -> Array:
 	return [["layout", result.layout], ["catalogue", result.catalogue], ["overlay", result.overlay], ["rules", result.rules], ["extra", extra]]
+
+func _ground_answers(result: LayoutPipeline.LayoutResult, extra: Array) -> Dictionary:
+	var catalogue: MapCatalogue = result.catalogue
+	var layout: MapLayout = result.layout
+	var solved: Dictionary = {}
+	for part: Array in extra:
+		if str(part[0]) == "solved":
+			solved = part[1]
+	var ground: Callable = solved["ground"]
+	var asks: Array = []
+	for id: StringName in layout.frames.order:
+		var record: Dictionary = layout.frames.spaces[id]
+		var level: Dictionary = record.get("level", {})
+		if level.is_empty() or not bool(level["on_ground"]) or layout.miniature_space(record["parent"]):
+			continue
+		var front_room: String = str(layout.front_way(id).get("room", ""))
+		var at: Vector2 = -((record["front_fit"] as Dictionary)["toward"] as Vector2)
+		asks.append([str(id), front_room, at, float(ground.call(front_room, at)), float(record.get("relief", 0.0))])
+	var rooms: Dictionary = {}
+	for id: String in catalogue.rooms:
+		var across: Array = []
+		for side: int in range(4):
+			across.append(MapElevation.across(catalogue, id, side))
+		rooms[id] = [TerrainFacts.relief_of(catalogue, id, true), TerrainFacts.relief_of(catalogue, id, false), MapElevation.controls(catalogue, id), across]
+	print("layout_dump: ground answers for %d asks, %d rooms; catalogue.layout is the layout: %s" % [asks.size(), rooms.size(), is_same(catalogue.layout, layout)])
+	return {"asks": asks, "rooms": rooms}
 
 func op_cases() -> Array:
 	var cases: Array = []

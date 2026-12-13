@@ -134,6 +134,7 @@ NOBODY = ()
 SIZE = 16.0
 LEVEL_HEIGHT = 4.6
 WATER_TERRAIN = None
+BUILT_OR_DUG = ("CITY", "INDOORS", "TUNNEL", "CAVERN", "UNDERWATER")
 
 
 def frame_of(layout, id):
@@ -658,3 +659,41 @@ def holes(layout, frame):
             found.append(cell)
     found.sort()
     return found
+
+
+def around_cell(layout, rid, dx, dy):
+    own = cell_of(layout, rid)
+    if rid not in layout.rects.sizes and rid not in layout.rects.centres:
+        return Vector3i(own[0] + dx, own[1] + dy, own[2])
+    rect = rect_of(layout, rid)
+    ex, ey = v32.end(rect)
+    middle = rx.centre_cell(v32.center(rect), own[2])
+    x = math.floor(rect[0] - 0.01 + 0.5) if dx < 0 else math.floor(ex + 0.01 + 0.5) if dx > 0 else middle[0]
+    y = math.floor(rect[1] - 0.01 + 0.5) if dy < 0 else math.floor(ey + 0.01 + 0.5) if dy > 0 else middle[1]
+    return Vector3i(x, y, own[2])
+
+
+def corner_cell(layout, rid, dx, dy, across):
+    own = cell_of(layout, rid)
+    if rid not in layout.rects.sizes and rid not in layout.rects.centres:
+        return Vector3i(own[0] + across[0], own[1] + across[1], own[2])
+    rect = rect_of(layout, rid)
+    ex, ey = v32.end(rect)
+    column = math.floor(rect[0] + 0.01 + 0.5) if dx < 0 else math.floor(ex - 0.01 + 0.5)
+    row = math.floor(rect[1] + 0.01 + 0.5) if dy < 0 else math.floor(ey - 0.01 + 0.5)
+    return Vector3i(column + across[0], row + across[1], own[2])
+
+
+def has_elevation(layout):
+    return bool(layout.land.elevation)
+
+
+def built_or_dug(layout, rid):
+    return terrain_of(layout, rid) in BUILT_OR_DUG
+
+
+def footprint_level(layout, cell):
+    name = layout.claimed.cells.get(WORLD, {}).get(cell)
+    if name is None or name not in layout.frames.spaces:
+        return math.nan
+    return float(layout.frames.spaces[name].get("land", math.nan))
