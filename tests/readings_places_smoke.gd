@@ -103,7 +103,7 @@ func check_hewn(map: MapCatalogue, overlay: MapOverlay) -> void:
 		check(MapPresentation.in_rock(map, overlay, id), "and its sides are rock from both rooms")
 
 func check_over(_light: MapCatalogue, layer: Dictionary) -> void:
-	var result: LayoutPipeline.LayoutResult = ReadonlyWorld.laid(MapSource.require())
+	var result: BakedMapLoad.Loaded = ReadonlyWorld.laid(MapSource.require())
 	check(result.error.is_empty(), "The map lays out: %s" % result.error)
 	if not result.error.is_empty():
 		return

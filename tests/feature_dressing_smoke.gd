@@ -56,7 +56,7 @@ func run() -> void:
 	if path.is_empty():
 		end_test(1)
 		return
-	var laid: LayoutPipeline.LayoutResult = ReadonlyWorld.laid(path)
+	var laid: BakedMapLoad.Loaded = ReadonlyWorld.laid(path)
 	if not check_that(laid.catalogue != null and laid.overlay != null, "The map lays out as the game lays it: " + laid.error):
 		end_test(1)
 		return

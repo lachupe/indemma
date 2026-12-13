@@ -28,7 +28,7 @@ static func least_rise(layout: MapLayout, low: String, high: String) -> float:
 	return LEAST_RISE * minf(layout.scale_of(low), layout.scale_of(high))
 
 func run() -> void:
-	var result: LayoutPipeline.LayoutResult = ReadonlyWorld.laid(MapSource.require())
+	var result: BakedMapLoad.Loaded = ReadonlyWorld.laid(MapSource.require())
 	check(result.error.is_empty(), "the map loads: " + result.error)
 	if not result.error.is_empty():
 		end_test(1)

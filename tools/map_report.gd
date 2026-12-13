@@ -5,8 +5,7 @@ extends SceneTree
 # neighbours, places split in pieces, holes and vacated cells, cells claimed twice, stale and dead
 # hand positions, and the spaces by how they are drawn and which rule found them -- so that the
 # reshaping of the map can be measured and one run diffed against the next. Headless. It loads the
-# map and the overlay stack as the game does when it loads (LayoutPipeline), the rules'
-# spaces from the same cache (user://cache/spaces/).
+# map as the game loads it (HeadlessWorld.load(): the baked world, or the stack baked apart).
 #
 #   ./run.sh --headless --script tools/map_report.gd -- --map=$(tools/store_paths.py map)
 #   ./run.sh --headless --script tools/map_report.gd -- --map=$(tools/store_paths.py map) \
@@ -75,7 +74,7 @@ static func make(arguments: PackedStringArray) -> Dictionary:
 	var catalogue: MapCatalogue = loaded["catalogue"]
 	var report: Dictionary = MapMeasures.measure(catalogue, catalogue.layout, loaded["overlay"], areas)
 	report.merge({"tool": "tools/map_report.gd", "map": map_path.get_file(), "map_sha256": catalogue.source_hash,
-		"map_rooms": catalogue.rooms.size(), "layers": layers, "rules": str((loaded["rules"] as SpaceRules).source),
+		"map_rooms": catalogue.rooms.size(), "layers": layers,
 		"spaces_laid_out": SpaceRead.space_ids(catalogue.layout).size()})
 	var text: String = JSON.stringify(report, "\t", true) + "\n" if as_json else as_text(report, summary)
 	if not out.is_empty():
@@ -86,53 +85,11 @@ static func make(arguments: PackedStringArray) -> Dictionary:
 		file.close()
 	return {"report": report, "text": text, "out": out}
 
-## The map and `layers` laid out as the game lays them out when it loads, by the game's own sequence
-## (LayoutPipeline.load() and commit(), MapExplorer.begin_load()'s order): the catalogue, the layers merged
-## over it in order, the land, the bridges at their banks, the rules' spaces from their cache with the hand's
-## positions, the raised rooms, the water, and the spaces entered by a way up or down seated. The check of the
-## hand's changes is left out: the report measures the stale and dead positions itself, and the pipeline's
-## notice of them would land in the text the tool prints. Main thread. {"catalogue", "overlay", "rules", "result"},
-## or {"error"}. "result" is the pipeline's LayoutResult: it holds the WorldSurface, which the layout's land
-## Callable does not keep alive, so the caller keeps the returned dictionary (or "result") as long as it uses the
-## catalogue, or MapLayout.has_land() turns false.
 static func load_map(map_path: String, layers: Array[String], last_is_edited: bool = true) -> Dictionary:
-	# The pipeline takes the last layer as the one being edited when it is told which file that is.
-	var result: LayoutPipeline.LayoutResult = HeadlessWorld.load(map_path, layers, HeadlessWorld.LAST if last_is_edited else "")
+	var result: BakedMapLoad.Loaded = HeadlessWorld.load(map_path, layers, HeadlessWorld.LAST if last_is_edited else "")
 	if not result.error.is_empty():
 		return {"error": result.error}
-	return {"catalogue": result.catalogue, "overlay": result.overlay, "rules": result.rules, "result": result}
-
-## load_map() of the same map with other `layers`, on `loaded` (a load_map() result) without reading the map again:
-## a sibling of its catalogue, the layers read afresh, laid out by LayoutPipeline.relayout() on its land and caches,
-## the same pipeline the editor lays out by (layout_pipeline_smoke holds it to load()). Main thread. The same keys.
-static func load_map_again(loaded: Dictionary, layers: Array[String]) -> Dictionary:
-	return finish_again(prepare_again(loaded, layers))
-
-## load_map_again()'s part that runs on any thread, several at once: everything but
-## the commit. Call LayoutPipeline.warm() on the main thread before the first. {"catalogue", "overlay", "result"} or
-## {"error"}.
-static func prepare_again(loaded: Dictionary, layers: Array[String]) -> Dictionary:
-	var base: MapCatalogue = loaded["catalogue"]
-	var catalogue: MapCatalogue = base.sibling()
-	var overlay := MapOverlay.new()
-	if not OverlayMerge.load_files(overlay, layers, catalogue, false):
-		return {"error": overlay.error}
-	var options := LayoutPipeline.Options.new()
-	options.check_edits = false
-	options.share_from = base.layout
-	options.surface = (loaded["result"] as LayoutPipeline.LayoutResult).surface
-	var result: LayoutPipeline.LayoutResult = LayoutPipeline.relayout(catalogue, overlay, options)
-	if not result.error.is_empty():
-		return {"error": result.error}
-	return {"catalogue": catalogue, "overlay": overlay, "result": result}
-
-## The main thread's end of prepare_again(): the layout made the catalogue's. load_map()'s keys, or {"error"}.
-static func finish_again(prepared: Dictionary) -> Dictionary:
-	if prepared.has("error"):
-		return prepared
-	var result: LayoutPipeline.LayoutResult = prepared["result"]
-	LayoutPipeline.commit(result)
-	return {"catalogue": prepared["catalogue"], "overlay": prepared["overlay"], "rules": result.rules, "result": result}
+	return {"catalogue": result.catalogue, "overlay": result.overlay, "result": result}
 
 # --- The report as text ------------------------------------------------------------------------------
 
@@ -148,7 +105,7 @@ static func as_text(report: Dictionary, summary: bool = false) -> String:
 	lines.append("  areas: %s" % ("all" if areas.is_empty() else ", ".join(PackedStringArray(areas))))
 	for name: Variant in report.get("unknown_areas", []):
 		lines.append("  no room carries the area %s" % name)
-	lines.append("  the rules' spaces from their %s, %s spaces laid out" % [report.get("rules", "?"), report.get("spaces_laid_out", "?")])
+	lines.append("  %s spaces laid out" % [report.get("spaces_laid_out", "?")])
 	lines.append("")
 	lines.append("Totals")
 	lines.append_array(total_lines(totals))

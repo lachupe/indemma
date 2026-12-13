@@ -25,15 +25,23 @@ static func read(folder: String) -> Dictionary:
 	return value
 
 
+static func made_for(catalogue: MapCatalogue, state: Dictionary) -> bool:
+	var ids: Array = state.get("room_ids", [])
+	return not ids.is_empty() and _known(catalogue, ids) * 2 > ids.size()
+
+
+static func _known(catalogue: MapCatalogue, ids: Array) -> int:
+	return ids.filter(func(id: Variant) -> bool: return catalogue.rooms.has(str(id))).size()
+
+
 static func fill(overlay: MapOverlay, catalogue: MapCatalogue, state: Dictionary) -> String:
 	if state.is_empty():
 		return "no baked overlay (%s): run the bake" % FILE
 	if int(state.get("version", -1)) != VERSION:
 		return "the baked overlay (%s) is version %s, the game reads %d: run the bake" % [FILE, state.get("version"), VERSION]
-	var ids: Array = state.get("room_ids", [])
-	var known: int = ids.filter(func(id: Variant) -> bool: return catalogue.rooms.has(str(id))).size()
-	if ids.is_empty() or known * 2 <= ids.size():
-		return "the baked overlay (%s) was not made for this map (%d of its %d rooms here): run the bake" % [FILE, known, ids.size()]
+	if not made_for(catalogue, state):
+		var ids: Array = state.get("room_ids", [])
+		return "the baked overlay (%s) was not made for this map (%d of its %d rooms here): run the bake" % [FILE, _known(catalogue, ids), ids.size()]
 	overlay.data = state.get("data", OverlaySchema.empty())
 	overlay.base = overlay.data.duplicate(true)
 	overlay.sources.assign(state.get("sources", []))

@@ -13,7 +13,7 @@ func run() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
 		return
-	var result: LayoutPipeline.LayoutResult = ReadonlyWorld.laid(map_path)
+	var result: BakedMapLoad.Loaded = ReadonlyWorld.laid(map_path)
 	check(result.error.is_empty(), "The map loads: %s" % result.error)
 	if not result.error.is_empty():
 		end_test(1)

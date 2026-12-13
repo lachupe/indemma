@@ -650,15 +650,8 @@ func real_map(map_path: String) -> void:
 	if loaded.has("error"):
 		return
 	var catalogue: MapCatalogue = loaded["catalogue"]
-	var overlay: MapOverlay = loaded["overlay"]
 	var layout: MapLayout = catalogue.layout
 	print("Rectangles smoke: %s loaded and laid out in %d ms; the layout %s ms" % [map_path.get_file(), Time.get_ticks_msec() - started, layout.apply_ms])
-	# The layout again, three times, with the rules kept: what laying out costs with the index.
-	var totals: Array[float] = []
-	for attempt: int in range(3):
-		LayoutSpaces.apply_spaces(layout, overlay.spaces(), loaded["rules"], OverlayPositions.room_positions(overlay))
-		totals.append(float(layout.apply_ms.get("total", 0.0)))
-	print("Rectangles smoke: laid out again in %s ms (total)" % [totals])
 	var every: Array = catalogue.rooms.keys()
 	every.sort()
 	var sample: Array = []

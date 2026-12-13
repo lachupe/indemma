@@ -290,7 +290,7 @@ func tones_muted() -> void:
 
 ## On the real map: every cave front is drawn by its baked mouth.
 func real_map() -> void:
-	var laid: LayoutPipeline.LayoutResult = ReadonlyWorld.laid(MapSource.require())
+	var laid: BakedMapLoad.Loaded = ReadonlyWorld.laid(MapSource.require())
 	check(laid.error.is_empty(), "The map is laid out: " + laid.error)
 	if not laid.error.is_empty():
 		return

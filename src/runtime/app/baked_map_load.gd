@@ -7,6 +7,7 @@ const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 class Options:
 	extends RefCounted
 	var surface: WorldSurfaceScript = null
+	var folder: String = ""
 	var progress: StartupMonitor = null
 	var seeding: Callable
 	var ground_prep: Callable
@@ -45,6 +46,8 @@ static func open_map(map_path: String, opts: Options = null) -> Loaded:
 	var parsed: String = BakedWorld.parse(catalogue, map_path, counter)
 	if not parsed.is_empty():
 		return _failed(loaded, progress, "map", parsed)
+	if not opts.folder.is_empty():
+		catalogue.bake_folder = opts.folder
 	loaded.layout = catalogue.layout
 	_end(loaded, progress, "map", "parse_ms", at, {"done": catalogue.rooms.size()})
 	at = _begin(progress, "overlay")
@@ -62,7 +65,7 @@ static func open_map(map_path: String, opts: Options = null) -> Loaded:
 	elif progress != null:
 		progress.skip("land", "kept from the map loaded before in this run")
 	loaded.surface = surface
-	if surface.fits(catalogue):
+	if surface.fits(catalogue) and not str(surface.bake_dir).is_empty():
 		loaded.land_inputs = LandInputsFile.new()
 		var refused: String = loaded.land_inputs.read_in(surface.bake_dir)
 		if not refused.is_empty():

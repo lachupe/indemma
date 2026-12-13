@@ -19,16 +19,16 @@ func expect_script_error(mutation: Callable, what: String) -> void:
 func run() -> void:
 	check(world_readonly and ReadonlyWorld.shared(), "the header `# world: readonly` turns the held world on")
 	ReadonlyWorld.release()
-	var first: LayoutPipeline.LayoutResult = ReadonlyWorld.laid(map_path, layers, surface)
+	var first: BakedMapLoad.Loaded = ReadonlyWorld.laid(map_path, layers, surface)
 	check(first.error.is_empty(), "the fixture is laid out: %s" % first.error)
 	if not first.error.is_empty():
 		end_test(1)
 		return
 	check(is_same(ReadonlyWorld.held(), first), "the world a read-only test loads is the one the process holds")
-	var second: LayoutPipeline.LayoutResult = ReadonlyWorld.laid(map_path, layers, surface)
+	var second: BakedMapLoad.Loaded = ReadonlyWorld.laid(map_path, layers, surface)
 	check(is_same(second, first) and is_same(second.layout, first.layout) and is_same(second.catalogue, first.catalogue),
 		"the next read-only load of the same map and layers is the first's world, not laid out again")
-	var other: LayoutPipeline.LayoutResult = ReadonlyWorld.laid(map_path, layers, FixtureSmoke.fixture_surface())
+	var other: BakedMapLoad.Loaded = ReadonlyWorld.laid(map_path, layers, FixtureSmoke.fixture_surface())
 	check(other.error.is_empty() and not is_same(other, first), "another land lays a world of its own out")
 	first = ReadonlyWorld.laid(map_path, layers, surface)
 	var room: String = str(first.catalogue.rooms.keys()[0])
@@ -46,14 +46,13 @@ func run() -> void:
 	check(not ReadonlyWorld.held_change().is_empty(), "a change of the layout is found at the end of the test that made it")
 	check(ReadonlyWorld.held() == null, "and the changed world is held no more")
 	record["display"] = display
-	var fresh: LayoutPipeline.LayoutResult = ReadonlyWorld.laid(map_path, layers, surface)
+	var fresh: BakedMapLoad.Loaded = ReadonlyWorld.laid(map_path, layers, surface)
 	check(not is_same(fresh, first), "the test after it lays its own world out")
-	var relaid: LayoutPipeline.LayoutResult = LayoutPipeline.relayout(fresh.catalogue, fresh.overlay)
-	LayoutPipeline.commit(relaid)
+	fresh.catalogue.layout = MapLayout.new(fresh.catalogue)
 	check(not ReadonlyWorld.held_change().is_empty() and ReadonlyWorld.held() == null,
 		"laying the held world out again is found at the end of the test that did it")
 	OS.set_environment(ReadonlyWorld.SHARE_ENV, "0")
-	var alone: LayoutPipeline.LayoutResult = ReadonlyWorld.laid(map_path, layers, surface)
+	var alone: BakedMapLoad.Loaded = ReadonlyWorld.laid(map_path, layers, surface)
 	check(ReadonlyWorld.held() == null and not is_same(ReadonlyWorld.laid(map_path, layers, surface), alone),
 		"a test without the header gets a world of its own at every load")
 	OS.set_environment(ReadonlyWorld.SHARE_ENV, "1")

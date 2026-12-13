@@ -111,26 +111,46 @@ static func layers(over: String = "") -> Array[String]:
 
 const LAST: String = "*"
 
-static func load(map_path: String, layers: Array[String], edited: String = "") -> LayoutPipeline.LayoutResult:
+static func load(map_path: String, layers: Array[String], edited: String = "", surface: WorldSurfaceScript = null,
+		seeding: Callable = Callable()) -> BakedMapLoad.Loaded:
 	var laid: Array[String] = layers.duplicate()
-	var editing: bool = not edited.is_empty()
-	if editing and edited != LAST:
-		if not FileAccess.file_exists(edited):
-			laid.erase(edited)
-			editing = false
-		for layer: String in laid:
-			if not FileAccess.file_exists(layer):
-				var missing := LayoutPipeline.LayoutResult.new()
-				missing.error = "Overlay not found: " + layer
-				return missing
-	var options := LayoutPipeline.Options.new()
-	if editing and not laid.is_empty():
-		options.edited_path = laid[laid.size() - 1]
-	options.check_edits = false
-	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, laid, options)
-	if result.error.is_empty():
-		LayoutPipeline.commit(result)
-	return result
+	var editing: bool = not edited.is_empty() and edited != LAST
+	if editing and not FileAccess.file_exists(edited):
+		laid.erase(edited)
+		editing = false
+	for layer: String in laid:
+		if not FileAccess.file_exists(layer):
+			var missing := BakedMapLoad.Loaded.new()
+			missing.error = "Overlay not found: " + layer
+			return missing
+	var options := BakedMapLoad.Options.new()
+	options.surface = surface
+	options.seeding = seeding
+	if shipped(laid):
+		var loaded: BakedMapLoad.Loaded = BakedMapLoad.open_map(map_path, options)
+		if loaded.error.is_empty() or OverlayCompiled.made_for(loaded.catalogue, OverlayCompiled.read(loaded.catalogue.bake_folder)):
+			return committed(loaded)
+	var made: Dictionary = BakedFixture.world(map_path, laid, edited if editing else "")
+	if made.has("error"):
+		var refused := BakedMapLoad.Loaded.new()
+		refused.error = str(made["error"])
+		return refused
+	options.folder = str(made["folder"])
+	return committed(BakedMapLoad.open_map(map_path, options))
+
+static func shipped(laid: Array[String]) -> bool:
+	var given: PackedStringArray = []
+	for layer: String in laid:
+		given.append(ProjectSettings.globalize_path(project_path(layer)).simplify_path())
+	var own: PackedStringArray = []
+	for layer: String in MapOverlay.shipped():
+		own.append(ProjectSettings.globalize_path(layer).simplify_path())
+	return given == own
+
+static func committed(loaded: BakedMapLoad.Loaded) -> BakedMapLoad.Loaded:
+	if loaded.error.is_empty():
+		BakedMapLoad.commit(loaded.overlay)
+	return loaded
 
 
 const FLOOD_MOST: int = 200

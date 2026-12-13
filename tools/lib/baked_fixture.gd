@@ -127,6 +127,42 @@ static func bake(map_path: String, edited_overlay: String, folder: String, layer
 	return ""
 
 
+static func world(map_path: String, layers: Array[String], edited_overlay: String = "") -> Dictionary:
+	var hashing := HashingContext.new()
+	hashing.start(HashingContext.HASH_SHA256)
+	hashing.update(("%s\n%s\n%s\n%s\n%s" % [code_key(), ways_key(), _stamp(map_path), edited_overlay, map_path]).to_utf8_buffer())
+	for layer: String in layers:
+		hashing.update(("\n%s %s" % [layer, FileAccess.get_sha256(layer)]).to_utf8_buffer())
+	var folder: String = OS.get_user_data_dir().path_join(CACHE).path_join("world-" + hashing.finish().hex_encode())
+	if FileAccess.file_exists(OverlayCompiled.path_in(folder)) and FileAccess.file_exists(BakedLayout.path_in(folder)):
+		return {"folder": folder}
+	var making: String = folder + "-%d" % OS.get_process_id()
+	var rules: bool = WayRules.rules_on()
+	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, false, edited_overlay, false, layers)
+	var why: String = laid.error
+	if why.is_empty():
+		DirAccess.make_dir_recursive_absolute(making)
+		why = layout_file(laid.catalogue, making)
+	if why.is_empty():
+		why = overlay_file(laid.overlay, laid.catalogue, making)
+	if why.is_empty():
+		_python(ROOMS_STEP, ["--table=" + _table(laid.catalogue, laid.overlay), "--folder=" + ProjectSettings.globalize_path(making)])
+	WayRules.use_rules(rules)
+	WorldPack.forget()
+	if not why.is_empty():
+		return {"error": why}
+	_settle(making, folder)
+	return {"folder": folder}
+
+
+static func _stamp(path: String) -> String:
+	if DirAccess.dir_exists_absolute(path):
+		var files: Array[String] = []
+		_gather(path, "", files)
+		return _key_of(files)
+	return FileAccess.get_sha256(path) if FileAccess.file_exists(path) else ""
+
+
 static func _write_layout_state(catalogue: MapCatalogue, path: String) -> String:
 	var refused: Array[String] = []
 	var state: Dictionary = BakedLayout.state_of(catalogue, refused)

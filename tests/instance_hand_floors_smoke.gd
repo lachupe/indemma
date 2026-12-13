@@ -18,7 +18,7 @@ const TOLERANCE: float = 0.01
 var failed: bool = false
 
 func run() -> void:
-	var result: LayoutPipeline.LayoutResult = ReadonlyWorld.laid(MapSource.require())
+	var result: BakedMapLoad.Loaded = ReadonlyWorld.laid(MapSource.require())
 	check(result.error.is_empty(), "the map loads: " + result.error)
 	if not result.error.is_empty():
 		end_test(1)

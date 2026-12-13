@@ -1,10 +1,11 @@
 extends RefCounted
 
 const MapSource = preload("res://tests/map_source.gd")
+const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const SHARE_ENV: String = "INDEMMA_SHARE_WORLD"
 
-static var _held: LayoutPipeline.LayoutResult = null
+static var _held: BakedMapLoad.Loaded = null
 static var _held_key: Array = []
 static var _held_seal: String = ""
 
@@ -12,25 +13,19 @@ static var _held_seal: String = ""
 static func shared() -> bool:
 	return OS.get_environment(SHARE_ENV) == "1"
 
-static func laid(map_path: String, layers: Array[String] = [], surface: WorldSurfaceScript = null) -> LayoutPipeline.LayoutResult:
+static func laid(map_path: String, layers: Array[String] = [], surface: WorldSurfaceScript = null) -> BakedMapLoad.Loaded:
 	var read: Array[String] = layers if not layers.is_empty() else MapSource.stack([MapSource.OVERLAY])
 	var key: Array = _key(map_path, read, surface)
 	if shared() and _held != null and _held_key == key:
 		return _held
-	var options := LayoutPipeline.Options.new()
-	options.seeding = RoomSeeding.seeded_items
-	options.check_edits = false
-	options.surface = surface
-	LayoutPipeline.warm()
-	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, read, options)
+	var result: BakedMapLoad.Loaded = HeadlessWorld.load(map_path, read, "", surface, RoomSeeding.seeded_items)
 	if not result.error.is_empty():
 		return result
-	LayoutPipeline.commit(result)
 	if shared():
 		_hold(result, key)
 	return result
 
-static func held() -> LayoutPipeline.LayoutResult:
+static func held() -> BakedMapLoad.Loaded:
 	return _held
 
 static func release() -> void:
@@ -54,10 +49,15 @@ static func _stamp(path: String) -> String:
 	var file := FileAccess.open(path, FileAccess.READ)
 	return "" if file == null else "%d|%d" % [FileAccess.get_modified_time(path), file.get_length()]
 
-static func _seal(result: LayoutPipeline.LayoutResult) -> String:
-	return LayoutPipeline.fingerprint(result) if result.catalogue.layout == result.layout else ""
+static func _seal(result: BakedMapLoad.Loaded) -> String:
+	if result.catalogue.layout != result.layout:
+		return ""
+	var hashing := HashingContext.new()
+	hashing.start(HashingContext.HASH_SHA256)
+	hashing.update(var_to_bytes(BakedLayout.state_of(result.catalogue, [])))
+	return hashing.finish().hex_encode()
 
-static func _hold(result: LayoutPipeline.LayoutResult, key: Array) -> void:
+static func _hold(result: BakedMapLoad.Loaded, key: Array) -> void:
 	if not result.catalogue.rooms.is_read_only():
 		_read_only(result.catalogue.rooms)
 	for table: Dictionary in [result.catalogue.cells, result.catalogue.server_ids, result.catalogue.open_skies,

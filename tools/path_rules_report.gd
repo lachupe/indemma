@@ -27,10 +27,10 @@ func _initialize() -> void:
 		return
 	var catalogue: MapCatalogue = loaded["catalogue"]
 	var overlay: MapOverlay = loaded["overlay"]
-	var result: LayoutPipeline.LayoutResult = loaded["result"]
+	var result: BakedMapLoad.Loaded = loaded["result"]
 	var layout: MapLayout = catalogue.layout
-	print("Path rules on %s: %d ends are paths, worked out in %d ms (%s)" % [map_path.get_file(), layout.paths.size(),
-		int(result.timings.get("paths_ms", -1)), "with the land's classes" if result.surface != null and result.surface.loaded else "no land"])
+	print("Path rules on %s: %d ends are paths (%s)" % [map_path.get_file(), layout.paths.size(),
+		"with the land's classes" if result.surface != null and result.surface.loaded else "no land"])
 	var lines: Node = ExitLines.new()
 	lines._catalogue = catalogue
 	lines._overlay = overlay

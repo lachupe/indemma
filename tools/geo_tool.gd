@@ -57,12 +57,32 @@ static func stack_for(arguments: PackedStringArray) -> Dictionary:
 		named = [HeadlessWorld.project_path(user_overlay())]
 	return {"layers": HeadlessWorld.stack(named), "edited": named[named.size() - 1]}
 
+static func laid_live(map_path_: String, layers_: Array[String], edited_: String) -> LayoutPipeline.LayoutResult:
+	var laid: Array[String] = layers_.duplicate()
+	var editing: bool = not edited_.is_empty()
+	if editing and not FileAccess.file_exists(edited_):
+		laid.erase(edited_)
+		editing = false
+	for layer: String in laid:
+		if not FileAccess.file_exists(layer):
+			var missing := LayoutPipeline.LayoutResult.new()
+			missing.error = "Overlay not found: " + layer
+			return missing
+	var options := LayoutPipeline.Options.new()
+	if editing and not laid.is_empty():
+		options.edited_path = laid[laid.size() - 1]
+	options.check_edits = false
+	var result: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path_, laid, options)
+	if result.error.is_empty():
+		LayoutPipeline.commit(result)
+	return result
+
 func load_world(map_path_: String, layers_: Array[String], edited_: String) -> String:
 	var started: int = Time.get_ticks_msec()
 	map_path = map_path_
 	edited = edited_
 	layers = layers_.duplicate()
-	var result: LayoutPipeline.LayoutResult = HeadlessWorld.load(map_path, layers, edited if not edited.is_empty() else HeadlessWorld.LAST)
+	var result: LayoutPipeline.LayoutResult = laid_live(map_path, layers, edited)
 	if not result.error.is_empty():
 		return result.error
 	surface = result.surface
