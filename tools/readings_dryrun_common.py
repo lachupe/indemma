@@ -155,9 +155,9 @@ TODAY = os.path.join(store_paths.readings_runs(), 'proofreading', 'proposals', '
 
 
 def today(path=TODAY):
-    """tools/bake_props.gd --dump (FEAT.126 stage 2; the old readings_dryrun_today.gd is gone)'s dump (props, door families, side kinds as the game decides them today), by
+    """the Godot word dump of FEAT.126 stage 2 (tools/bake_props.gd, gone with FEAT.606)'s dump (props, door families, side kinds as the game decides them today), by
     MMapper id; {} when it was not made. Make it with:
-      ./run.sh --headless --script tools/bake_props.gd --dump (FEAT.126 stage 2; the old readings_dryrun_today.gd is gone) -- --map=... --rooms=<ids.json> --out=...
+      ./run.sh --headless --script the Godot word dump of FEAT.126 stage 2 (tools/bake_props.gd, gone with FEAT.606) -- --map=... --rooms=<ids.json> --out=...
     """
     if not os.path.exists(path):
         return {}
