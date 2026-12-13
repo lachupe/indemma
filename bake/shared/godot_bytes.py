@@ -10,7 +10,8 @@ value's own; same input, same bytes.
 
 The compressed file is FileAccess.open_compressed(path, READ, COMPRESSION_DEFLATE)'s: the magic `GCPF`, the mode (1, deflate), the
 block size, the whole length, each block's compressed length, then the blocks, each a zlib stream (Compression::MODE_DEFLATE).
-Godot reads the block size from the file, so the blocks are 1 MiB here (Godot's own writer uses 4 KiB).
+Godot reads the block size from the file, so the blocks are 1 MiB here; godot_stored() gives Godot's own writer's bytes (4 KiB blocks, the
+magic again at the end).
 """
 from __future__ import annotations
 
@@ -24,6 +25,7 @@ ENCODE_FLAG_64 = 1 << 16
 MAGIC = b"GCPF"
 MODE_DEFLATE = 1
 BLOCK = 1 << 20
+GODOT_BLOCK = 1 << 12
 LEVEL = 6
 
 
@@ -77,16 +79,20 @@ def walk(value, out: list, kind=None, key=str) -> None:
         raise TypeError(f"no Godot encoding for {type(value).__name__}")
 
 
-def compressed_file(payload: bytes) -> bytes:
-    count = len(payload) // BLOCK + 1
-    blocks = [zlib.compress(payload[i * BLOCK:(i + 1) * BLOCK], LEVEL) for i in range(count)]
-    start = MAGIC + struct.pack("<III", MODE_DEFLATE, BLOCK, len(payload)) + b"".join(struct.pack("<I", len(b)) for b in blocks)
+def compressed_file(payload: bytes, block: int = BLOCK) -> bytes:
+    count = len(payload) // block + 1
+    blocks = [zlib.compress(payload[i * block:(i + 1) * block], LEVEL) for i in range(count)]
+    start = MAGIC + struct.pack("<III", MODE_DEFLATE, block, len(payload)) + b"".join(struct.pack("<I", len(b)) for b in blocks)
     return start + b"".join(blocks)
 
 
-def stored(encoded: bytes) -> bytes:
+def stored(encoded: bytes, block: int = BLOCK) -> bytes:
     """FileAccess.store_var()'s layout of an encoded value (its length, then the encoding) in a compressed file."""
-    return compressed_file(struct.pack("<I", len(encoded)) + encoded)
+    return compressed_file(struct.pack("<I", len(encoded)) + encoded, block)
+
+
+def godot_stored(encoded: bytes) -> bytes:
+    return stored(encoded, GODOT_BLOCK) + MAGIC
 
 
 def write_file(target: str, data: bytes) -> str:

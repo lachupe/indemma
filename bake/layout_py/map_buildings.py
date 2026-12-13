@@ -6,12 +6,14 @@ from __future__ import annotations
 from bake.layout_py import godot_math as gm
 from bake.layout_py import map_layout as ml
 from bake.layout_py import rect_index as rx
-from bake.layout_py import rule_settings, space_schema
+from bake.layout_py import rule_settings, space_nesting, space_schema
+from bake.layout_py.godot_values import Vector3i
 from bake.room_rules.room_facts import presentation, words
 from bake.room_rules.side_records import boundary, door_models
 from bake.shared import exit_rule
 
 RUIN_NAMES = ("ruin", "ruins", "ruined", "roofless")
+UP = Vector3i(0, 0, 1)
 HEIGHT_TOLERANCE = 0.02
 SIDES = ("west", "north", "east", "south")
 
@@ -85,6 +87,77 @@ def house_plan(rooms_of, rooms, cells):
         if str(room) not in own:
             own.append(str(room))
     return {"rooms": own, "front": front_of(rooms_of, rooms, cells, cells)}
+
+
+def domed(w, rid):
+    if rid not in w.catalogue.rooms:
+        return False
+    said = w.resolve(rid).get("dome")
+    if isinstance(said, bool):
+        return said
+    return words.rx("dome_rule.DOME_WORDS").search(words.normalize(words.joined(w.catalogue, rid))) is not None
+
+
+def domes(w, rooms):
+    found = []
+    for room in rooms:
+        if str(room) not in found and domed(w, str(room)):
+            found.append(str(room))
+    return found
+
+
+def house_record(w, plan):
+    return door_models.house_record(w, plan)
+
+
+def roof_facts(w, rooms_of, rooms, cells, around):
+    own, near = [], []
+    for room in rooms:
+        if str(room) not in own:
+            own.append(str(room))
+    for room in around:
+        if str(room) in w.catalogue.rooms and str(room) not in near:
+            near.append(str(room))
+    smial = bool(own) and presentation.is_smial(w, own)
+    house = house_record(w, house_plan(rooms_of, rooms, cells))
+    return {"ways": ways_out(rooms_of, rooms, cells, cells), "smial": smial,
+            "elven_roof": presentation.nearest_named(w, near, lambda room: w.sky.stated(room, "elven_roof")),
+            "culture_around": presentation.nearest_named(w, near, w.people.kit_culture),
+            "house": house, "model_over": smial or bool(str(house.get("model", ""))),
+            "keeps_inside": keeps_inside(w, own), "domes": domes(w, own)}
+
+
+def records(w, layout, rooms):
+    index = MapBuildings(w, layout)
+    keys, clusters = {}, {}
+    for room in rooms:
+        rid = str(room)
+        own = index.key_of(rid)
+        if not own:
+            continue
+        keys[rid] = own
+        if own not in clusters:
+            cluster = dict(index.building(own))
+            cluster["roof"] = roof_facts(w, layout.rooms, cluster["rooms"], cluster["cells"], cluster["rooms"])
+            clusters[own] = cluster
+    return {"keys": keys, "clusters": clusters, "holes": hole_records(w, layout)}
+
+
+def hole_records(w, layout):
+    found = {}
+    for frame in [ml.WORLD] + list(layout.frames.spaces):
+        here = {}
+        for cell in ml.holes(layout, frame):
+            flanking = []
+            for side in range(4):
+                beyond = gm.add3i(cell, ml.OFFSETS[side])
+                for room in ml.taken_by(layout, rx.cell_rect(beyond), frame, beyond[2]):
+                    if room not in flanking:
+                        flanking.append(room)
+            here[space_nesting.hole_key(cell)] = {"flanking": flanking, "roof": roof_facts(w, layout.rooms, [], [cell], flanking)}
+        if here:
+            found[str(frame)] = here
+    return found
 
 
 class MapBuildings:
@@ -349,12 +422,32 @@ class MapBuildings:
 
     def describe(self, key, rooms):
         layout = self.layout
+        frame = ml.space_of(layout, key)
         cells, each = [], []
+        low, high = gm.MAX3I, gm.MIN3I
         for room in rooms:
             for cell in rx.rect_cells(rx.authored_rect(layout, room), rx.authored_cell(layout, room)[2]):
                 each.append(room)
                 cells.append(cell)
-        return {"rooms": each, "cells": cells, "anchor": key, "house": house_plan(layout.rooms, each, cells)}
+                low, high = gm.min3i(low, cell), gm.max3i(high, cell)
+        span = gm.sub3i(high, low)
+        capped = [self.occupied(gm.add3i(cell, UP), frame) for cell in cells]
+        eaves = [[self.eave_reaches(gm.add3i(cell, ml.OFFSETS[side]), cells, frame) for side in range(4)] for cell in cells]
+        return {"rooms": each, "cells": cells, "anchor": key, "ridge_x": span[0] >= span[1], "capped": capped, "eaves": eaves,
+                "house": house_plan(layout.rooms, each, cells)}
+
+    def occupied(self, cell, frame=ml.WORLD):
+        return not ml.is_free(self.layout, rx.cell_rect(cell), frame, cell[2])
+
+    def eave_reaches(self, beside, own, frame=ml.WORLD):
+        if beside in own:
+            return True
+        if self.occupied(gm.add3i(beside, UP), frame):
+            return False
+        return not any(self.stops_eave(room) for room in ml.taken_by(self.layout, rx.cell_rect(beside), frame, beside[2]))
+
+    def stops_eave(self, rid):
+        return self.encloses(rid) or presentation.stands_aloft(self.w, rid)
 
     def building(self, key):
         return self.buildings.get(key, {})

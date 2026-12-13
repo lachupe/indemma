@@ -8,7 +8,8 @@ import copy
 import os
 
 from bake.inputs import overlay_layer
-from bake.layout_py.godot_values import NULL_CALLABLE, GodotObject, Opaque, PackedInt32Array, native, parse_json, load_json
+from bake.layout_py.godot_values import NULL_CALLABLE, GodotObject, Opaque, PackedInt32Array, load_json, native, parse_json, stringify
+from bake.layout_py import godot_math as gm
 from bake.layout_py import overlay_check, overlay_schema, space_ids, space_schema
 from bake.layout_py.overlay_schema import GROUPS, SCHEMA, SCHEMA_V3, empty, is_found
 from bake.layout_py.space_ids import bound_key, bound_space_id, stored_key, way_key, way_of
@@ -18,11 +19,9 @@ RES = "res://"
 FOUND_LAYER = "res://data/overlays/found.json"
 READINGS_SIDES_LAYER = "res://data/overlays/readings_sides.json"
 SPACE_IDS = "data/overlays/space_ids.json"
-PROPS_FILE = "props.json.gz"
 SERVER_PREFIX = "mume:"
 LINEAGE_PREFIX = "mm:"
-FOUND_LAND = "found_land.json"
-LAND_FORMAT = 1
+GAME_OVERLAY = "res://data/world_overlay.json"
 SKY_OPEN = "open"
 NATURAL = "natural"
 IN_PLACE = "in_place"
@@ -32,6 +31,12 @@ class OverlayError(ValueError):
     pass
 
 MAIN_THREAD = 1
+
+def stack(edited, props_path=""):
+    """OverlayMerge.stack(): the shipped layers but `edited`, then `edited` last."""
+    layers = [path for path in shipped(props_path) if path != edited]
+    return layers + [edited] if edited else layers
+
 
 def shipped(props_path=""):
     """MapOverlay.shipped(): the shipped layers, the props layer (its path, where given) right after the sides' readings."""
@@ -123,8 +128,9 @@ def bind_found(candidate, catalogue):
 
 
 
-def read_file(candidate, path, table, warnings):
-    """OverlayIO.read_file() of a layer already parsed as Godot's JSON parses it (every number a float)."""
+def read_file(candidate, path, table, warnings, props_layer=False):
+    """OverlayIO.read_file() of a layer already parsed as Godot's JSON parses it (every number a float); `props_layer` the props layer
+    (Godot's props.json.gz), whose rooms with no baked props and nothing else are dropped."""
     if not isinstance(candidate, dict):
         raise OverlayError("Invalid overlay JSON: " + path)
     schema = int(candidate.get("schema", candidate.get("schema_version", 0)))
@@ -160,7 +166,7 @@ def read_file(candidate, path, table, warnings):
             reason = overlay_check.entry_error(group, key, patch, path)
             if reason:
                 raise OverlayError(reason)
-    if os.path.basename(path) == PROPS_FILE:
+    if props_layer:
         rooms = candidate.get("rooms", {})
         for key in list(rooms):
             entry = rooms[key]
@@ -210,18 +216,6 @@ def note_layer(index_of, paths, path, index, candidate):
             keys.setdefault(key, PackedInt32Array()).append(index)
 
 
-def load_found_land(catalogue, folder):
-    path = os.path.join(folder, FOUND_LAND) if folder else ""
-    if catalogue is None or not path or not os.path.isfile(path):
-        return {}
-    parsed = load_json(path)
-    if not isinstance(parsed, dict) or int(parsed.get("format", 0)) != LAND_FORMAT:
-        return {}
-    bound = {bound_space_id(str(space), catalogue): value for space, value in parsed.get("spaces", {}).items()}
-    result = dict(parsed)
-    result["spaces"] = bound
-    return result
-
 
 def revalidate(data, catalogue, warnings):
     for rid, entry in data["rooms"].items():
@@ -242,18 +236,18 @@ def props_candidate(props):
     return parse_json(overlay_layer.text(overlay_layer.layer(comment=None, rooms=props)))
 
 
-def load_files(catalogue, project, props=None, props_path="", bake_folder=""):
-    """OverlayMerge.load_files() over MapOverlay.shipped() (every layer under the edited one: none is edited): the MapOverlay object."""
+def load_files(catalogue, project, props=None, props_path="", found_land=None, layers=None):
+    """OverlayMerge.load_files() over `layers` (MapOverlay.shipped() where None), every layer under the edited one (a bake's load names
+    none edited, the game's overlay included): the MapOverlay object. `found_land` the bound found_land.json (layout_found.read_found_land), kept where found.json is."""
     table_doc = load_json(os.path.join(project, SPACE_IDS))
     table = table_doc["ids"] if isinstance(table_doc, dict) and isinstance(table_doc.get("ids"), dict) else {}
     merged, under, loaded, found, unplaced, warnings = empty(), empty(), [], {}, {}, []
     index_of, paths = {}, []
-    for index, path in enumerate(shipped(props_path if props is not None else "")):
-        if path.startswith(RES):
-            candidate = load_json(os.path.join(project, path[len(RES):]))
-        else:
-            candidate = props_candidate(props)
-        candidate = read_file(candidate, path, table, warnings)
+    paths_read = shipped(props_path if props is not None else "") if layers is None else layers
+    for index, path in enumerate(paths_read):
+        props_layer = not path.startswith(RES)
+        candidate = props_candidate(props) if props_layer else load_json(os.path.join(project, path[len(RES):]))
+        candidate = read_file(candidate, path, table, warnings, props_layer)
         if is_found(candidate):
             bind_found(candidate, catalogue)
             note_unplaced(unplaced, path, candidate)
@@ -270,7 +264,7 @@ def load_files(catalogue, project, props=None, props_path="", bake_folder=""):
     revalidate(merged, catalogue, warnings)
     return GodotObject("MapOverlay", {
         "space_ids": None, "data": merged, "base": under, "error": "", "warnings": warnings, "unplaced": unplaced, "compiled": "",
-        "sources": loaded, "found": found, "found_land": load_found_land(catalogue, bake_folder) if found else {},
+        "sources": loaded, "found": found, "found_land": (found_land or {}) if found else {},
         "provenance_index": index_of, "provenance_paths": paths, "_resolved": {}, "forgotten": 1, "_resolved_for": 0,
         "_memo_owner": MAIN_THREAD, "_warned_sites": {}, "_warned_lock": native("Mutex"), "_map_facts": {}, "_map_facts_stamp": [],
         "_bound": native("WeakRef"), "bound_to": None, "seeding": NULL_CALLABLE, "_warned_unseeded": False, "said": {},
@@ -316,3 +310,37 @@ def house_models(data, catalogue, project):
         elif "house_in_place" in entry and str(rid) in catalogue.rooms:
             out[str(rid)] = IN_PLACE
     return out
+
+
+def portable_key(key, catalogue):
+    """OverlayKeys.portable_key(): a map id with no MUME id as its lineage key (`mm:<id>`), any other key as it is."""
+    if catalogue is None or key not in catalogue.rooms or str(catalogue.rooms[key].get("server_id", "")):
+        return key
+    return catalogue.stable_key(key)
+
+
+def portable_space_id(space, catalogue):
+    return space_ids.map_space_id(space, lambda part: portable_key(part, catalogue))
+
+
+def same(a, b):
+    """OverlayIO.same(): numbers equal within Godot's is_equal_approx, arrays and dictionaries item by item, anything else by kind and value."""
+    numbers = (int, float)
+    if isinstance(a, numbers) and isinstance(b, numbers) and not isinstance(a, bool) and not isinstance(b, bool):
+        return gm.is_equal_approx(float(a), float(b))
+    if isinstance(a, list) and isinstance(b, list):
+        return len(a) == len(b) and all(same(x, y) for x, y in zip(a, b))
+    if isinstance(a, dict) and isinstance(b, dict):
+        return len(a) == len(b) and all(key in b and same(item, b[key]) for key, item in a.items())
+    return type(a) is type(b) and a == b
+
+
+def inline(value):
+    """OverlayIO.inline(): one line of JSON, the keys sorted, ", " and ": " between."""
+    if isinstance(value, dict):
+        if not value:
+            return "{}"
+        return "{" + ", ".join("%s: %s" % (stringify(str(key)), inline(value[key])) for key in sorted(value, key=str)) + "}"
+    if isinstance(value, list):
+        return "[" + ", ".join(inline(item) for item in value) + "]"
+    return stringify(value)

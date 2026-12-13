@@ -1641,7 +1641,7 @@
    "sees": "the ends over the ground seated on the final land and every drawn end's heights between its floors",
    "stage": "3 bake Python",
    "owner": "bake/ways/seat_pieces.py:put",
-   "record": "pieces way_ground_seat and way_height (key room), release step 8s from bake_ways.gd --seat=ground; laid by way_records.lay_seats(), put_heights()",
+   "record": "pieces way_ground_seat and way_height (key room), release step 8s; laid by way_records.lay_seats(), put_heights()",
    "readers": [
     "bake/ways/way_records.py:taken",
     "bake/ways/way_export.py:export"
@@ -2933,7 +2933,8 @@
    "readers": [
     "src/shared/map/map_overlay.gd",
     "bake/steps/bake_answer.gd",
-    "bake/surface/road_surfaces.py:recorded_streets"
+    "bake/surface/road_surfaces.py:recorded_streets",
+    "bake/layout_py/ground_model.py:room_ground"
    ],
    "mirrors": [],
    "forbid": [
@@ -6184,6 +6185,7 @@
     "tools/dressing_census.gd",
     "bake/rooms/material_rule.gd",
     "bake/ground/ground_model.gd:room_ground",
+    "bake/layout_py/ground_model.py:room_ground",
     "bake/ground/ground_edges.gd:street_kind",
     "src/runtime/rooms/room_materials.gd:dress_piece",
     "bake/steps/bake_answer.gd"
@@ -6830,6 +6832,7 @@
    "record": "data/world/edges.json.gz#houses ({rooms, model, front {room, dir, to, door}}: EdgeTable.house_records(), every building's DoorLook.house_record() of its MapBuildings.house_plan() (rooms and front over all its rooms and storeys), its rooms in id order), read by bake/room_rules/model_doors.py Faces (the model face a way meets, and so its drawer, bake/ways/way_records.py set_walls()); the window's and a miniature's lids carry the same plan (MapBuildings.on_level()) and complete it alike and MapRoof.entrance() turns the model to its front; every room of every record is in edges.json.gz#models (EdgeTable.building_models()); bake/side_pieces/side_small.py building_of() keys each room by its record's first room (data/world/side_pieces.bin header inside_only); bake/surface/surface_io.py edge_houses() hands the records to bake/surface/house_pads.py lay() (surface.json house_pads)",
    "readers": [
     "bake/rooms/map_buildings.gd",
+    "bake/layout_py/map_buildings.py",
     "src/runtime/rooms/map_roof.gd",
     "bake/edges/edge_table.gd",
     "bake/room_rules/model_doors.py",
@@ -7704,7 +7707,7 @@
     "bake/ways/front_stairs.gd",
     "bake/layout_rooms/transform_layout_rooms.py",
     "bake/layout/room_layout.gd",
-    "bake/steps/bake_ways.gd",
+    "bake/layout_py/land_input.py",
     "bake/ways/way_records.py",
     "tools/world_bake.py"
    ],
@@ -9104,7 +9107,7 @@
    "id": "layout.placement",
    "sees": "where every room and space stands: frames, cells, rectangles and scales, storeys and lifts, spaces and their transforms, portals and fronts, decks and bridges, elevation, trodden paths, water flow, fall cells",
    "stage": "bake (found land, release step 8)",
-   "owner": "bake/steps/found_tool.gd:hand_layout",
+   "owner": "bake/layout_py/found_tool.py:land",
    "record": "the piece store's kinds baked_layout, baked_room, baked_space and baked_ground (BakedLayout.state_of() handed over by LayoutEmit.write(), put by bake/layout/transform_layout.py step, the pieces' form bake/layout/baked_layout.py); the game reads data/world/layout.var, the export of those pieces (bake/layout/transform_layout.py export), binary only",
    "readers": [
     "src/shared/map/baked_layout.gd",
@@ -9808,7 +9811,18 @@
     "src/runtime/world/world_terrain.gd",
     "src/runtime/rooms/barrier_opening.gd"
    ],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "bake/layout_py/ground_model.py",
+     "of": "bake/ground/ground_model.gd",
+     "parity": "tests/test_ground_model.py"
+    },
+    {
+     "file": "bake/layout_py/road_offsets.py",
+     "of": "src/shared/map/road_offsets.gd",
+     "parity": "tests/test_ground_model.py"
+    }
+   ],
    "forbid": [
     {
      "pattern": "ground\\.(tile_ground|secret_sides|road_offsets|road_cell|road_snapshot)\\(|GroundTable\\.listed_storey|foot_rule\\(",
@@ -9825,6 +9839,8 @@
     }
    ],
    "guards": [
+    "tests/test_ground_model.py",
+    "tests/road_offsets_parity_smoke.gd",
     "tests/test_baked_layout_pieces.py",
     "tests/ground_build_smoke.gd",
     "tests/path_land_smoke.gd",
@@ -10017,7 +10033,8 @@
     "src/runtime/world/place_envelope.gd",
     "src/runtime/rooms/room_ways_builder.gd",
     "src/runtime/world/world_terrain.gd",
-    "src/shared/map/foot_read.gd"
+    "src/shared/map/foot_read.gd",
+    "bake/layout_py/foot_read.py:under_land"
    ],
    "mirrors": [
     {

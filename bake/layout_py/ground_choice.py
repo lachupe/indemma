@@ -1,60 +1,314 @@
-"""The floor reads of GroundChoice (bake/ground/ground_choice.gd over src/shared/map/height/ground_height.gd), the layout's own
-ground object `layout.ground`, as the layout step asks them: no land (step 3l lays the map out before the land is drawn), so a floor
-is the drawn space's ground or the elevation. A ground with land (GroundHeight.Source SAMPLER or FINE) is refused. The ground records
-GroundChoice stands in for are ground_records.py's."""
+"""GroundHeight (src/shared/map/height/ground_height.gd) and GroundChoice (bake/ground/ground_choice.gd) over the layout state: the
+layout's own ground object `layout.ground`, whose `land` is a world_surface.GroundLand (no land in 3l; the step's fine land, Source FINE,
+in 6e, 6w, 8s and 8). The land as drawn is bake/shared/land_samples' (the one owner of GroundHeight.land_at_point); a floor is the land's
+where the land holds the room, the drawn space's ground or the elevation elsewhere; a room's relief and edge its ground shape. The ground
+records GroundChoice stands in for are ground_records.py's."""
 from __future__ import annotations
 
 import math
 
-from bake.layout_py import map_layout
-from bake.shared import grid
+import numpy as np
 
-NONE, SAMPLER, FINE = 0, 1, 2
+from bake.layout_py import map_layout
+from bake.layout_py import godot_math as gm
+from bake.layout_py import world_surface as ws
+from bake.layout_py.godot_values import Rect2, Vector2, Vector3
+from bake.shared import grid, land_samples, plate_rim as plate_rims, vocab
+from bake.shared import vec32 as v32
+
+NONE, SAMPLER, FINE = ws.NO_LAND, ws.SAMPLER, ws.FINE
+SIZE = grid.CELL_UNITS
+DECK_WATER_REACH = 4.0
+LIFT_OFF_LAND = 0.25
+EDGE_INSET = 3.0
+RIM_INSET = 0.3
+PLATE_TERRAINS = vocab.terrain("enclosed")
+NO_RECT = Rect2(0.0, 0.0, 0.0, 0.0)
 
 
 class LandAsked(NotImplementedError):
     pass
 
 
+def land_of(layout):
+    return layout.ground.land
+
+
 def has_land(layout):
-    return layout.ground.land.source != NONE
+    return land_of(layout).source != NONE
 
 
-def _no_land(layout):
-    if has_land(layout):
-        raise LandAsked("the layout port reads no land: GroundHeight with a land source is the land steps' (6w, 8s)")
+def has_fine(layout):
+    return land_of(layout).source == FINE
 
 
-def at_cell(layout, cell):
-    _no_land(layout)
-    return 0.0
+def has_grid(layout):
+    return land_of(layout).source == FINE
 
 
-def lattice(layout, origin, step, count):
-    _no_land(layout)
-    return [0.0] * (count * count)
+def hold(layout, held):
+    ground = layout.ground
+    map_layout.put(ground, "land", held if held is not None else ws.GroundLand())
+    map_layout.put(ground, "_land_rooms_of", None)
+
+
+def attach(layout, surface):
+    hold(layout, ws.GroundLand.of_surface(surface))
+
+
+def attach_sampler(layout, sampler):
+    hold(layout, ws.GroundLand.of_sampler(sampler))
+
+
+def owns(layout, cell):
+    land = land_of(layout)
+    return land.source == FINE and land.surface is not None and land.surface.owns(cell[0], cell[1])
 
 
 def owns_any(layout):
-    return layout.ground.land.source == FINE and layout.ground.land.surface is not None \
-        and layout.ground.land.surface.owned_cells > 0
+    land = land_of(layout)
+    return land.source == FINE and land.surface is not None and land.surface.owned_cells > 0
 
 
-def land_holds(layout, rid):
-    if not owns_any(layout) or rid not in layout.rooms or map_layout.frame_of(layout, rid) != map_layout.WORLD \
-            or map_layout.storey_of(layout, rid) != 0:
+def massif_style(layout, rid):
+    surface = land_of(layout).surface
+    return str(surface.massif_rooms.get(rid, "")) if surface is not None else ""
+
+
+def is_fixed(layout, rid):
+    surface = land_of(layout).surface
+    return surface is not None and rid in surface.room_fixed
+
+
+def deck_arch(layout, rid):
+    surface = land_of(layout).surface
+    fixed = surface.room_fixed.get(rid) if surface is not None else None
+    return float(fixed.get("arch", 0.0)) if isinstance(fixed, dict) else 0.0
+
+
+def baked_land_room(layout, rid):
+    land = land_of(layout)
+    if land.surface is None or land.source != FINE:
+        return rid in layout.ground._land_rooms
+    entry = land.surface.room_heights.get(rid)
+    return isinstance(entry, dict) and bool(entry.get("land", False))
+
+
+def land_room_ids(layout):
+    ground = layout.ground
+    land = ground.land
+    if land.surface is None or land.source != FINE:
+        return ground._land_rooms
+    if ground._land_rooms_of is not land.surface:
+        rooms = {}
+        for rid, entry in land.surface.room_heights.items():
+            if isinstance(entry, dict) and bool(entry.get("land", False)):
+                rooms[str(rid)] = True
+        map_layout.put(ground, "_land_rooms", rooms)
+        map_layout.put(ground, "_land_rooms_of", land.surface)
+    return ground._land_rooms
+
+
+def surface_answer(layout, version, key, compute):
+    ground = layout.ground
+    if version != ground._surface_version:
+        map_layout.put(ground, "_surface_known", {})
+        map_layout.put(ground, "_surface_version", version)
+    known = ground._surface_known.get(key)
+    if known is not None:
+        return bool(known)
+    answer = bool(compute())
+    if version == ground._surface_version:
+        ground._surface_known[key] = answer
+    return answer
+
+
+def _on_world_floor(layout, rid):
+    return owns_any(layout) and rid in layout.rooms and map_layout.frame_of(layout, rid) == map_layout.WORLD \
+        and map_layout.storey_of(layout, rid) == 0
+
+
+def land_under_lift(layout, rid):
+    if not _on_world_floor(layout, rid):
         return False
-    raise LandAsked("GroundChoice.land_holds reads the land surface: the land steps' (6w, 8s)")
+    return surface_answer(layout, layout.version, "l" + rid,
+                          lambda: off_land(layout, rid) and owns(layout, map_layout.cell_of(layout, rid)))
+
+
+def land_under_deck(layout, rid):
+    if not _on_world_floor(layout, rid):
+        return False
+    return surface_answer(layout, layout.version, "d" + rid,
+                          lambda: is_fixed(layout, rid) and owns(layout, map_layout.cell_of(layout, rid)))
+
+
+def land_draws(layout, rid):
+    return land_holds(layout, rid) or land_under_deck(layout, rid) or land_under_lift(layout, rid)
+
+
+def plate_rect(layout, rid):
+    if rid not in layout.rooms:
+        return NO_RECT
+    if map_layout.frame_of(layout, rid) == map_layout.WORLD and (map_layout.storey_of(layout, rid) != 0 or land_draws(layout, rid)):
+        return NO_RECT
+    return map_layout.rect_of(layout, rid)
+
+
+def plate_rects(layout, frame=None, storey=0):
+    frame = map_layout.WORLD if frame is None else frame
+    result = {}
+    for rid in layout.rooms:
+        if map_layout.frame_of(layout, rid) != frame or map_layout.storey_of(layout, rid) != storey:
+            continue
+        rect = plate_rect(layout, rid)
+        if rect[2] > 0.0 and rect[3] > 0.0:
+            result[rid] = rect
+    return result
+
+
+def _fine(land):
+    return land.image.halves()
+
+
+def _cuts(land):
+    return None if land.cuts is None else land.cuts.bytes2d()[:, :, 0]
+
+
+def _box(land):
+    return {"west": land.west, "north": land.north}
+
+
+def land_at_point(layout, x, z):
+    land = land_of(layout)
+    if land.source == NONE:
+        return 0.0
+    if land.source == SAMPLER:
+        return land_samples.sampled_at(land.sampler, x, z)
+    return land_samples.sample_drawn(_fine(land), _cuts(land), _box(land), x / SIZE, -z / SIZE)
+
+
+def lands_at(layout, xs, zs):
+    land = land_of(layout)
+    if land.source != FINE:
+        return [land_at_point(layout, x, z) for x, z in zip(xs, zs)]
+    east = np.asarray(xs, np.float64) / SIZE
+    north = -np.asarray(zs, np.float64) / SIZE
+    return land_samples.sample_drawn_many(_fine(land), _cuts(land), _box(land), east, north).tolist()
+
+
+def at(layout, x, z, frame=None, storey=0):
+    frame = map_layout.WORLD if frame is None else frame
+    if frame != map_layout.WORLD:
+        return _floor_at(layout, x, z, frame, storey)
+    return land_at_point(layout, x, z)
+
+
+def at_local(layout, xz, origin, frame=None, storey=0):
+    frame = map_layout.WORLD if frame is None else frame
+    return at(layout, xz[0] + origin[0] * SIZE, xz[1] - origin[1] * SIZE, frame, storey)
+
+
+def at_cell(layout, cell):
+    return at(layout, cell[0] * SIZE, -cell[1] * SIZE)
+
+
+def cell_middle(layout, cell, fallback=None):
+    if fallback is not None and not has_land(layout):
+        return fallback.height_at(cell[0], cell[1])
+    return at_cell(layout, (cell[0], cell[1], 0))
+
+
+def _floor_at(layout, x, z, frame, storey):
+    point = v32.v2(x / SIZE, -z / SIZE)
+    for rid in map_layout.space(layout, frame).get("members", []):
+        rid = str(rid)
+        if map_layout.frame_of(layout, rid) == frame and map_layout.storey_of(layout, rid) == storey \
+                and v32.has_point(map_layout.rect_of(layout, rid), point):
+            return room_floor(layout, rid)
+    return math.nan
+
+
+def lattice(layout, origin, step, count):
+    land = land_of(layout)
+    if land.source != FINE:
+        return [v32.r(land_at_point(layout, origin[0] + i * step, origin[1] + j * step)) for j in range(count) for i in range(count)]
+    return land_samples.lattice(_fine(land), _cuts(land), _box(land), origin, step, count).astype(np.float64).tolist()
+
+
+def _middle(layout, rid):
+    return v32.center(map_layout.rect_of(layout, rid))
 
 
 def baked_floor(layout, rid):
-    if layout.ground.land.source != FINE:
+    land = land_of(layout)
+    if land.source != FINE or map_layout.frame_of(layout, rid) != map_layout.WORLD:
         return math.nan
-    raise LandAsked("GroundHeight.baked_floor reads the fine land: the land steps' (6w, 8s)")
+    surface = land.surface
+    fixed = surface.room_fixed.get(rid) if surface is not None else None
+    if isinstance(fixed, dict) and "floor" in fixed:
+        return float(fixed["floor"])
+    if surface is not None and not math.isnan(surface.atop_floor(rid)):
+        return surface.atop_floor(rid)
+    if surface is not None and rid in surface.water_decks:
+        return float(surface.water_decks[rid])
+    storey = map_layout.storey_of(layout, rid)
+    if storey == 0:
+        level = reach_level(layout, rid)
+        if not math.isnan(level):
+            return level
+        middle = _middle(layout, rid)
+        return at(layout, middle[0] * SIZE, -middle[1] * SIZE)
+    entry = surface.room_heights.get(rid) if surface is not None else None
+    if isinstance(entry, dict) and "floor" in entry and int(entry.get("storey", 0)) == storey:
+        return float(entry["floor"])
+    return math.nan
+
+
+def waded(layout, rid):
+    land = land_of(layout)
+    return land.surface is not None and land.source == FINE and rid in land.surface.water_waded
+
+
+def reach_level(layout, rid):
+    land = land_of(layout)
+    if land.surface is None or land.source != FINE:
+        return math.nan
+    return land.surface.water_level_of(rid)
+
+
+def reach_of(layout, rid):
+    land = land_of(layout)
+    if land.surface is None or land.source != FINE:
+        return 0
+    return int(land.surface.water_rooms.get(rid, 0))
+
+
+def fine_floor(layout, rid):
+    if land_of(layout).source != FINE:
+        return math.nan
+    if map_layout.realised(layout, rid) and not baked_land_room(layout, rid):
+        return math.nan
+    drawn = baked_floor(layout, rid)
+    if math.isnan(drawn):
+        return math.nan
+    storey = map_layout.storey_of(layout, rid)
+    return drawn - storey * grid.LEVEL_HEIGHT if storey != 0 else drawn
+
+
+def land_under(layout, rid):
+    if not has_land(layout) or map_layout.frame_of(layout, rid) != map_layout.WORLD:
+        return 0.0
+    middle = _middle(layout, rid)
+    return at(layout, middle[0] * SIZE, -middle[1] * SIZE)
+
+
+def stand_height(layout, rid):
+    return room_floor(layout, rid) + map_layout.storey_of(layout, rid) * grid.LEVEL_HEIGHT
 
 
 def raise_of(layout, rid):
-    _no_land(layout)
+    if not math.isnan(fine_floor(layout, rid)):
+        return 0.0
     lifts = layout.lifted.lifts
     if lifts and rid in lifts:
         return lifts[rid]
@@ -64,9 +318,44 @@ def raise_of(layout, rid):
     return elevation.get(rid, 0.0)
 
 
-def land_under(layout, rid):
-    _no_land(layout)
-    return 0.0
+def band_lift(layout, rid):
+    lifts = layout.lifted.lifts
+    return lifts.get(rid, 0.0) if lifts else 0.0
+
+
+def plate_rim(layout, rid):
+    surface = land_of(layout).surface
+    plate = surface.plates.get(rid) if surface is not None else None
+    if not isinstance(plate, dict) or "rim" not in plate or "c" not in plate or len(plate["rim"]) != plate_rims.BEARINGS:
+        return {}
+    centre = plate["c"]
+    return {"centre": v32.mul(v32.v2(float(centre[0]), float(centre[1])), SIZE), "radii": [v32.r(radius) for radius in plate["rim"]]}
+
+
+def water_near(layout, x, z, reach):
+    land = land_of(layout)
+    if land.surface is None or land.source != FINE or not land.surface.water_chunks:
+        return math.nan
+    per = float(land.per)
+    ci = gm.roundi((x / SIZE - (land.west - 0.5)) * per - 0.5)
+    cj = gm.roundi(((land.north + 0.5) + z / SIZE) * per - 0.5)
+    r = math.ceil(reach / (SIZE / per))
+    return land.surface.water_level_in(ci - r, ci + r, cj - r, cj + r)
+
+
+def deck_water_of(layout, rid):
+    if map_layout.frame_of(layout, rid) != map_layout.WORLD:
+        return math.nan
+    middle = _middle(layout, rid)
+    return water_near(layout, middle[0] * SIZE, -middle[1] * SIZE, DECK_WATER_REACH)
+
+
+def deck_water(layout, rid):
+    surface = land_of(layout).surface
+    if not map_layout.is_deck(layout, rid) and not (surface is not None and rid in surface.water_decks):
+        return math.nan
+    level = deck_water_of(layout, rid)
+    return level if not math.isnan(level) else land_under(layout, rid)
 
 
 def same_band(layout, a, b):
@@ -87,14 +376,24 @@ def seated_floor(layout, baked, rid):
     return float(drawn["ground"]) + raise_of(layout, rid) if isinstance(drawn, dict) else math.nan
 
 
+def _stood(layout, rid):
+    from bake.layout_py import layout_land
+    return seated_floor(layout, layout_land.baked_floor(layout, rid), rid)
+
+
 def ground_under(layout, rid):
-    stood = seated_floor(layout, math.nan, rid)
+    drawn = fine_floor(layout, rid)
+    if not math.isnan(drawn):
+        return drawn
+    stood = _stood(layout, rid)
     return land_under(layout, rid) if math.isnan(stood) else stood - raise_of(layout, rid)
 
 
 def room_floor(layout, rid):
-    _no_land(layout)
-    stood = seated_floor(layout, math.nan, rid)
+    drawn = fine_floor(layout, rid)
+    if not math.isnan(drawn):
+        return drawn
+    stood = _stood(layout, rid)
     return land_under(layout, rid) + raise_of(layout, rid) if math.isnan(stood) else stood
 
 
@@ -116,19 +415,60 @@ def entrance_lift(layout, rid):
 
 
 
+def _miniature_on_land(layout, space):
+    from bake.layout_py import layout_land
+    return layout_land.miniature_on_land(layout, space)
+
+
+def off_land(layout, rid):
+    return map_layout.realised(layout, rid) and abs(float(layout.lifted.lifts.get(rid, 0.0))) > LIFT_OFF_LAND \
+        and _miniature_on_land(layout, map_layout.space_of(layout, rid)) and not baked_land_room(layout, rid)
+
+
 def own_ground(layout, rid):
     if map_layout.frame_of(layout, rid) != map_layout.WORLD or map_layout.storey_of(layout, rid) != 0:
         return False
     if not map_layout.realised(layout, rid):
         return True
-    raise map_layout.Unported("GroundChoice.own_ground of a realised room (LayoutLand.miniature_on_land, off_land)")
+    return _miniature_on_land(layout, map_layout.space_of(layout, rid)) and not off_land(layout, rid)
 
 
 def house(catalogue, layout, rid):
-    return rid in catalogue.house_floors and rid in layout.rooms and own_ground(layout, rid)
+    return catalogue is not None and rid in catalogue.house_floors and rid in layout.rooms and own_ground(layout, rid)
 
 
-def surfaced(layout, rid):
-    if not land_holds(layout, rid):
+def _floors(layout):
+    from bake.layout_py import rule_views
+    return rule_views.floors_of(map_layout.catalogue(layout), layout)
+
+
+def built_by_rule(layout, rid):
+    if map_layout.hand_built_floor(layout, rid):
+        return True
+    if house(map_layout.catalogue(layout), layout, rid):
         return False
-    raise LandAsked("GroundChoice.surfaced over land the room holds: the land steps' (6w, 8s)")
+    if map_layout.terrain_of(layout, rid) not in PLATE_TERRAINS:
+        return False
+    return not _floors(layout).natural_terrain(rid)
+
+
+def built(layout, rid):
+    return built_by_rule(layout, rid)
+
+
+def land_holds(layout, rid):
+    if not _on_world_floor(layout, rid):
+        return False
+
+    def holds():
+        cell = map_layout.cell_of(layout, rid)
+        if baked_land_room(layout, rid):
+            return owns(layout, cell) and not built(layout, rid)
+        if map_layout.realised(layout, rid) and not _miniature_on_land(layout, map_layout.space_of(layout, rid)):
+            return False
+        if off_land(layout, rid):
+            return False
+        return owns(layout, cell) and not is_fixed(layout, rid) and not built(layout, rid)
+    return surface_answer(layout, layout.version, "r" + rid, holds)
+
+

@@ -30,6 +30,10 @@ NAME = "ways.json.gz"
 SCHEMA = 1
 
 
+class WrongRecords(ValueError):
+    pass
+
+
 def path_in(world_dir):
     return os.path.join(world_dir, NAME)
 
@@ -41,6 +45,19 @@ def read(path):
     if not isinstance(doc, dict) or doc.get("schema") != SCHEMA or not isinstance(doc.get("ends"), dict):
         raise ValueError("%s: not a way records file of schema %d" % (path, SCHEMA))
     return doc
+
+
+def game_ends(world_dir):
+    """The records' ends as the game reads them (WayRecords: the file's binary twin, Godot's types), None where `world_dir` holds no records
+    file (the way rules place the ways); a ValueError where it is not one of SCHEMA."""
+    from bake.layout_py import world_surface
+    path = path_in(world_dir)
+    if not world_surface.pack_exists(path):
+        return None
+    doc = world_surface.pack_cached(path)
+    if not isinstance(doc, dict) or int(doc.get("schema", 0)) != SCHEMA or not isinstance(doc.get("ends"), dict):
+        raise ValueError("%s: not a way records file of schema %d" % (path, SCHEMA))
+    return doc["ends"]
 
 
 def plain(doc):

@@ -1,0 +1,532 @@
+{
+ "_comment": "Road offsets of made-up road snapshots, and path offset bytes: RoadOffsets.offsets (src/shared/map/road_offsets.gd) and GroundModel.path_offset_byte (bake/ground/ground_model.gd) give these, as the layout port's bake/layout_py/road_offsets.py and ground_model.py do (tests/test_ground_model.py, tests/road_facts_smoke.gd). A crossing is [x, y] or null (not asked).",
+ "offsets": [
+  {
+   "name": "nobody beside: every side at its middle",
+   "rect": [
+    -0.5,
+    -0.5,
+    1,
+    1
+   ],
+   "dims": [
+    1,
+    1
+   ],
+   "sides": [
+    {
+     "next": [],
+     "targets": [],
+     "secret": false,
+     "back": [],
+     "crossing": []
+    },
+    {
+     "next": [],
+     "targets": [],
+     "secret": false,
+     "back": [],
+     "crossing": []
+    },
+    {
+     "next": [],
+     "targets": [],
+     "secret": false,
+     "back": [],
+     "crossing": []
+    },
+    {
+     "next": [],
+     "targets": [],
+     "secret": false,
+     "back": [],
+     "crossing": []
+    }
+   ],
+   "enabled": false,
+   "secrets": {},
+   "bytes": [
+    128,
+    128,
+    128,
+    128
+   ]
+  },
+  {
+   "name": "the way west crosses 0.2 north of the middle",
+   "rect": [
+    -0.5,
+    -0.5,
+    1,
+    1
+   ],
+   "dims": [
+    1,
+    1
+   ],
+   "sides": [
+    {
+     "next": [
+      "2"
+     ],
+     "targets": [
+      "2"
+     ],
+     "secret": false,
+     "back": [
+      1
+     ],
+     "crossing": [
+      [
+       -0.5,
+       0.2
+      ]
+     ]
+    },
+    {
+     "next": [],
+     "targets": [],
+     "secret": false,
+     "back": [],
+     "crossing": []
+    },
+    {
+     "next": [],
+     "targets": [],
+     "secret": false,
+     "back": [],
+     "crossing": []
+    },
+    {
+     "next": [],
+     "targets": [],
+     "secret": false,
+     "back": [],
+     "crossing": []
+    }
+   ],
+   "enabled": false,
+   "secrets": {},
+   "bytes": [
+    77,
+    128,
+    128,
+    128
+   ]
+  },
+  {
+   "name": "a way back alone leads: its crossing",
+   "rect": [
+    -0.5,
+    -0.5,
+    1,
+    1
+   ],
+   "dims": [
+    1,
+    1
+   ],
+   "sides": [
+    {
+     "next": [],
+     "targets": [],
+     "secret": false,
+     "back": [],
+     "crossing": []
+    },
+    {
+     "next": [
+      "3",
+      "4"
+     ],
+     "targets": [],
+     "secret": false,
+     "back": [
+      0,
+      1
+     ],
+     "crossing": [
+      null,
+      [
+       0.3,
+       0.5
+      ]
+     ]
+    },
+    {
+     "next": [],
+     "targets": [],
+     "secret": false,
+     "back": [],
+     "crossing": []
+    },
+    {
+     "next": [],
+     "targets": [],
+     "secret": false,
+     "back": [],
+     "crossing": []
+    }
+   ],
+   "enabled": false,
+   "secrets": {},
+   "bytes": [
+    128,
+    205,
+    128,
+    128
+   ]
+  },
+  {
+   "name": "an unasked crossing leaves the middle",
+   "rect": [
+    -0.5,
+    -0.5,
+    1,
+    1
+   ],
+   "dims": [
+    1,
+    1
+   ],
+   "sides": [
+    {
+     "next": [],
+     "targets": [],
+     "secret": false,
+     "back": [],
+     "crossing": []
+    },
+    {
+     "next": [],
+     "targets": [],
+     "secret": false,
+     "back": [],
+     "crossing": []
+    },
+    {
+     "next": [
+      "5"
+     ],
+     "targets": [
+      "5"
+     ],
+     "secret": false,
+     "back": [
+      1
+     ],
+     "crossing": [
+      null
+     ]
+    },
+    {
+     "next": [],
+     "targets": [],
+     "secret": false,
+     "back": [],
+     "crossing": []
+    }
+   ],
+   "enabled": false,
+   "secrets": {},
+   "bytes": [
+    128,
+    128,
+    128,
+    128
+   ]
+  },
+  {
+   "name": "a wide room's crossing past the clamp",
+   "rect": [
+    0,
+    0,
+    2,
+    1
+   ],
+   "dims": [
+    2,
+    1
+   ],
+   "sides": [
+    {
+     "next": [],
+     "targets": [],
+     "secret": false,
+     "back": [],
+     "crossing": []
+    },
+    {
+     "next": [
+      "6"
+     ],
+     "targets": [
+      "6"
+     ],
+     "secret": false,
+     "back": [
+      0
+     ],
+     "crossing": [
+      [
+       1.9,
+       1.0
+      ]
+     ]
+    },
+    {
+     "next": [],
+     "targets": [],
+     "secret": false,
+     "back": [],
+     "crossing": []
+    },
+    {
+     "next": [],
+     "targets": [],
+     "secret": false,
+     "back": [],
+     "crossing": []
+    }
+   ],
+   "enabled": false,
+   "secrets": {},
+   "bytes": [
+    128,
+    255,
+    128,
+    128
+   ]
+  },
+  {
+   "name": "a secret way not found is no partner",
+   "rect": [
+    -0.5,
+    -0.5,
+    1,
+    1
+   ],
+   "dims": [
+    1,
+    1
+   ],
+   "sides": [
+    {
+     "next": [
+      "2"
+     ],
+     "targets": [
+      "2"
+     ],
+     "secret": true,
+     "back": [
+      3
+     ],
+     "crossing": [
+      [
+       -0.5,
+       0.3
+      ]
+     ]
+    },
+    {
+     "next": [],
+     "targets": [],
+     "secret": false,
+     "back": [],
+     "crossing": []
+    },
+    {
+     "next": [],
+     "targets": [],
+     "secret": false,
+     "back": [],
+     "crossing": []
+    },
+    {
+     "next": [],
+     "targets": [],
+     "secret": false,
+     "back": [],
+     "crossing": []
+    }
+   ],
+   "enabled": true,
+   "secrets": {},
+   "bytes": [
+    128,
+    128,
+    128,
+    128
+   ]
+  },
+  {
+   "name": "a secret way found is the partner",
+   "rect": [
+    -0.5,
+    -0.5,
+    1,
+    1
+   ],
+   "dims": [
+    1,
+    1
+   ],
+   "sides": [
+    {
+     "next": [
+      "2"
+     ],
+     "targets": [
+      "2"
+     ],
+     "secret": true,
+     "back": [
+      3
+     ],
+     "crossing": [
+      [
+       -0.5,
+       0.3
+      ]
+     ]
+    },
+    {
+     "next": [],
+     "targets": [],
+     "secret": false,
+     "back": [],
+     "crossing": []
+    },
+    {
+     "next": [],
+     "targets": [],
+     "secret": false,
+     "back": [],
+     "crossing": []
+    },
+    {
+     "next": [],
+     "targets": [],
+     "secret": false,
+     "back": [],
+     "crossing": []
+    }
+   ],
+   "enabled": true,
+   "secrets": {
+    "1": {
+     "west": true
+    }
+   },
+   "bytes": [
+    51,
+    128,
+    128,
+    128
+   ]
+  },
+  {
+   "name": "the far room's secret way back found",
+   "rect": [
+    -0.5,
+    -0.5,
+    1,
+    1
+   ],
+   "dims": [
+    1,
+    1
+   ],
+   "sides": [
+    {
+     "next": [],
+     "targets": [],
+     "secret": false,
+     "back": [],
+     "crossing": []
+    },
+    {
+     "next": [],
+     "targets": [],
+     "secret": false,
+     "back": [],
+     "crossing": []
+    },
+    {
+     "next": [],
+     "targets": [],
+     "secret": false,
+     "back": [],
+     "crossing": []
+    },
+    {
+     "next": [
+      "7"
+     ],
+     "targets": [],
+     "secret": false,
+     "back": [
+      3
+     ],
+     "crossing": [
+      [
+       -0.1,
+       -0.5
+      ]
+     ]
+    }
+   ],
+   "enabled": true,
+   "secrets": {
+    "7": {
+     "north": true
+    }
+   },
+   "bytes": [
+    128,
+    128,
+    128,
+    102
+   ]
+  }
+ ],
+ "path_bytes": [
+  {
+   "side": 0,
+   "offset": 0.1,
+   "width": 1.6,
+   "byte": 102
+  },
+  {
+   "side": 1,
+   "offset": 0.1,
+   "width": 1.6,
+   "byte": 154
+  },
+  {
+   "side": 2,
+   "offset": -0.2,
+   "width": 1.6,
+   "byte": 179
+  },
+  {
+   "side": 3,
+   "offset": 0.5,
+   "width": 1.6,
+   "byte": 235
+  },
+  {
+   "side": 1,
+   "offset": 0.5,
+   "width": 3.6,
+   "byte": 219
+  },
+  {
+   "side": 0,
+   "offset": -0.45,
+   "width": 15.0,
+   "byte": 128
+  }
+ ]
+}

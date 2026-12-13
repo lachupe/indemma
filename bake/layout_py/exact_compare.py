@@ -5,7 +5,7 @@ import sys
 from collections import Counter
 
 from bake.layout_py import boundary_dump
-from bake.layout_py.godot_values import GodotObject, Opaque
+from bake.layout_py.godot_values import GodotObject, Opaque, dumped
 
 MISSING = object()
 NAMED_UP_TO = 64
@@ -111,6 +111,7 @@ class Walk:
         elif isinstance(theirs, dict):
             self.dictionary(mine, theirs, field, path)
         elif isinstance(theirs, Opaque):
+            mine = dumped(mine)
             if mine != theirs or not isinstance(mine, Opaque):
                 self.report.add(field, path, "missing" if mine is MISSING else "value", mine, theirs)
         elif isinstance(theirs, tuple):

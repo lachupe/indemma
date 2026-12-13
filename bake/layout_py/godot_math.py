@@ -21,6 +21,7 @@ UP = Vector3(0.0, 1.0, 0.0)
 ZERO3I = Vector3i(0, 0, 0)
 ONE3I = Vector3i(1, 1, 1)
 MAX3I = Vector3i(2147483647, 2147483647, 2147483647)
+MIN3I = Vector3i(-2147483648, -2147483648, -2147483648)
 IDENTITY_BASIS = Basis(*vec32.IDENTITY)
 IDENTITY = Transform3D(*vec32.IDENTITY, 0.0, 0.0, 0.0)
 
@@ -28,6 +29,10 @@ IDENTITY = Transform3D(*vec32.IDENTITY, 0.0, 0.0, 0.0)
 def idiv(a, b):
     q = abs(a) // abs(b)
     return q if (a >= 0) == (b >= 0) else -q
+
+
+def snappedf(value, step):
+    return math.floor(value / step + 0.5) * step if step != 0 else value
 
 
 def posmod(a, b):

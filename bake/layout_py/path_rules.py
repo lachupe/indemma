@@ -6,8 +6,8 @@ from __future__ import annotations
 from bake.layout_py import ground_choice, overlay_reads, rule_views
 from bake.layout_py.godot_values import GodotObject, Vector2i, Vector3i
 from bake.layout_py import map_layout as ml, rect_index as rx
-from bake.layout_py.map_layout import OFFSETS, Unported, WORLD
-from bake.shared import grid, ground_reach, vocab
+from bake.layout_py.map_layout import OFFSETS, WORLD
+from bake.shared import grid, ground_reach, vec32 as v32, vocab
 
 MOST_FREE = 3
 PIVOT_BARRED = vocab.terrain("pivot_barred")
@@ -76,12 +76,16 @@ def way_back(catalogue, origin, direction, target):
 
 
 class Context:
-    def __init__(self, layout, catalogue, overlay):
+    def __init__(self, layout, catalogue, overlay, surface=None):
         self.layout = layout
+        self.surface = surface
         self.catalogue = catalogue
         self.view, self.sky, self.mazes = rule_views.sky_and_maze(catalogue, overlay, layout)
         self.over = overlay_reads.OverlayReads(layout, overlay, self.view, rule_views.terrain_reader(catalogue, overlay, layout))
+        kept = WORLD in layout.claimed.holes
         self.holes = {cell: True for cell in ml.holes(layout, WORLD)}
+        if not kept:
+            layout.claimed.holes.pop(WORLD, None)
         self.claims = {}
         for claim in layout.claimed.rects.get(WORLD, []):
             self.claims.setdefault(int(claim["level"]), []).append(claim["rect"])
@@ -89,9 +93,7 @@ class Context:
 
 
 def find_all(layout, catalogue, overlay, surface=None):
-    if surface is not None:
-        raise Unported("a land surface in the path rules")
-    ctx = Context(layout, catalogue, overlay)
+    ctx = Context(layout, catalogue, overlay, surface)
     layout = ctx.layout
     found = {}
     rooms = catalogue.rooms
@@ -341,6 +343,10 @@ class Reach:
         return False
 
 
+def land_height(ctx, cell):
+    return ground_choice.cell_middle(ctx.layout, cell, ctx.surface)
+
+
 def climb_of(ctx, made, through):
     layout = ctx.layout
     last = len(through) - 1
@@ -350,6 +356,9 @@ def climb_of(ctx, made, through):
         pivot_cell = cell2(cell[0], cell[1])
     rooms, heights = [], []
     floor_a, floor_b = ground_choice.room_floor(layout, made.props["from"]), ground_choice.room_floor(layout, made.to)
+    land = ctx.surface is not None and ctx.surface.loaded and ctx.surface.heights is not None
+    land_a = land_height(ctx, through[0]) if land else 0.0
+    land_b = land_height(ctx, through[last]) if land else 0.0
     for index in range(len(through)):
         t = float(index) / float(last)
         room = made.props["from"] if index == 0 else made.to if index == last else made.pivot if through[index] == pivot_cell else ""
@@ -357,7 +366,8 @@ def climb_of(ctx, made, through):
         if room:
             heights.append(ground_choice.room_floor(layout, room))
         else:
-            heights.append(floor_a + (floor_b - floor_a) * t + 0.0)
+            bend = land_height(ctx, through[index]) - (land_a + (land_b - land_a) * t) if land else 0.0
+            heights.append(floor_a + (floor_b - floor_a) * t + bend)
     best, steepest = -1, -1.0
     for index in range(last):
         if not rooms[index] and not rooms[index + 1]:

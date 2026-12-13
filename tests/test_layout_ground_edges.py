@@ -1,6 +1,7 @@
 """GroundEdges.cell_grounds over the live layout state (bake/layout_py/ground_edges.py, FEAT.599): a room's nine ground cells are kept
 only when a blending neighbour's ground differs from its own; water beside a dry room, a street side a wall closes and a room that blends
-with nothing keep none; a world room's empty neighbour asks the feet of spaces, which are not ported. Made-up rooms in a made-up frame.
+with nothing keep none; a world room's empty neighbour takes the ground of a space's foot there that meets it. Made-up rooms in a
+made-up frame.
 
     python3 -m unittest tests.test_layout_ground_edges
 """
@@ -94,10 +95,9 @@ class CellGrounds(unittest.TestCase):
         rooms = {"a": (0, 0, "INDOORS"), "b": (1, 0, "FIELD")}
         self.assertEqual(self.grounds(rooms, {"b": BROWN}, {"b": 0}), [])
 
-    def test_a_world_room_beside_no_room_asks_the_unported_feet(self):
+    def test_a_world_room_beside_no_room_and_no_foot_keeps_none(self):
         rooms = {"a": (0, 0, "FIELD")}
-        with self.assertRaises(map_layout.Unported):
-            self.grounds(rooms, {}, {"a": 0}, frame=map_layout.WORLD)
+        self.assertEqual(self.grounds(rooms, {}, {"a": 0}, frame=map_layout.WORLD), [])
 
 
 if __name__ == "__main__":

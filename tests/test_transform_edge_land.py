@@ -2,7 +2,7 @@
 reproducible"): the edge step's table, whose records asked the land (`land_if`), answered by a land's answers: a record whose answers
 are all "no land" stays, one whose answers match an alternative takes it and its side row, the answered table has no `land_if` and its
 counts follow; the answers are pieces of the step's own kind and the change log names only those that moved. The bank and sea answers
-are read from a land folder; the face answers are given (bake/steps/edge_land.gd asks them of stage 1's land in a bake) and asked again
+are read from a land folder; the face answers are given (faces_of() lays the 6e layout out on stage 1's land in a bake) and asked again
 only when the face questions or the land moved.
 
     python3 -m unittest tests.test_transform_edge_land
@@ -128,7 +128,7 @@ def faced_table():
 
 
 def given(answers, asked=None):
-    def ask(questions, map_path, land, scratch):
+    def ask(questions, map_path, land, props):
         if asked is not None:
             asked.append(sorted(questions))
         return dict(answers)
@@ -182,6 +182,17 @@ class Step(unittest.TestCase):
         os.remove(os.path.join(self.land, "land_cells.bin"))
         os.remove(os.path.join(self.land, "side_banks.json"))
         self.assertEqual(self.run_step()["answered"], 1)
+
+    def test_a_wrong_map_land_is_refused_without_face_questions(self):
+        from bake.layout_py import world_surface
+        self.put(asked_table())
+        path = os.path.join(self.land, "world.json")
+        meta = json.load(open(path))
+        meta["anchors"] = [{"room": "999", "name": "Other Map", "x": 99, "y": 99}]
+        json.dump(meta, open(path, "w"))
+        with self.assertRaises(world_surface.NoLand):
+            self.run_step()
+        self.assertFalse(os.path.exists(self.out))
 
     def test_answers_are_read_from_the_land_and_only_moved_ones_change(self):
         self.put(asked_table())
@@ -293,6 +304,40 @@ class Step(unittest.TestCase):
         self.assertIn(tel.ANSWER, digest)
         self.assertIn(tel.ASKED, digest)
         self.assertNotIn("land_if", table)
+
+    def test_changed_face_rule_reanswers_and_records_rule(self):
+        from unittest import mock
+        from bake.shared import code_ran, manifest
+        self.put(faced_table())
+        self.run_step(given({FACE: True}))
+        store = Store(self.path)
+        try:
+            with store.tx() as tx:
+                old = code_ran.keep(tx, tel.NAME, {"bake/layout_py/map_presentation.py": "old rule bytes"})
+                tx.set_step(tel.NAME, old + "|" + manifest.static_code(tel.NAME))
+        finally:
+            store.close()
+        asked = []
+
+        def fake_ask(questions, map_path, land, props):
+            asked.append(list(questions))
+            code_ran.saw({os.path.join(ROOT, "bake/layout_py/map_presentation.py")})
+            return {FACE: False}
+
+        with mock.patch.object(code_ran, "step", side_effect=lambda name: code_ran.Run(name, spooled=False, boundary=True)):
+            result = self.run_step(fake_ask)
+            self.assertFalse(result["read_back"])
+            self.assertEqual(asked, [[FACE]])
+            second = self.run_step(fake_ask)
+            self.assertTrue(second["read_back"])
+            self.assertEqual(len(asked), 1)
+        store = Store(self.path)
+        try:
+            self.assertIs(store.reader().get(tel.ANSWER, FACE), False)
+            new_code = store.reader().step(tel.NAME)["code"].partition("|")[0]
+            self.assertIn("bake/layout_py/map_presentation.py", code_ran.load(store.reader(), tel.NAME, new_code))
+        finally:
+            store.close()
 
 
 if __name__ == "__main__":

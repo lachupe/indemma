@@ -1,6 +1,5 @@
 import os
 import sys
-import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -9,10 +8,16 @@ from bake.layout import land_layout
 from bake.layout_py import face_depth, ground_choice, ground_records, map_elevation, map_layout, rule_views, space_elevation, terrain_facts
 from bake.layout_rooms import front_stairs
 from bake.ways import way_encode, way_heights
-from bake.layout_py.godot_values import NULL_CALLABLE, GodotObject, Vector3i
+from bake.layout_py import world_surface
+from bake.layout_py.godot_values import NULL_CALLABLE, Bound, GodotObject, Vector3i
 from bake.shared import relief_height
 
 FRAME = "space:t"
+
+
+class Cells:
+    def height_at(self, x, y):
+        return 10.0 * x + y
 
 
 def room(rid, x, y, terrain, exits=None, storey=0):
@@ -31,6 +36,7 @@ def made(rooms, frame=FRAME, elevation=None, bake_folder=""):
     obj = GodotObject
     layout = obj("MapLayout", {
         "rooms": rooms, "cells": cells, "_world_cells": {} if frame else cells, "paths_drawn": False,
+        "version": 0, "surface_version": 0, "elevation_version": 0,
         "frames": obj("LayoutFrames", {"spaces": {}, "frame_of": dict.fromkeys(rooms, frame) if frame else {},
                                        "cells": {frame: cells} if frame else {}, "chain": {}, "groups": {}, "group_of": {},
                                        "fronts_from": {}, "order": []}),
@@ -136,13 +142,6 @@ class Shells(unittest.TestCase):
         self.assertFalse(map_elevation.shell_owns(view_of(catalogue, overlay, layout), "a"))
         self.assertEqual(catalogue.meta["cave_shells"].owned, {})
 
-    def test_a_shell_file_is_not_read_here(self):
-        with tempfile.TemporaryDirectory() as folder:
-            open(os.path.join(folder, map_elevation.CAVE_SHELL), "wb").close()
-            catalogue, overlay, layout = made({"a": room("a", 0, 0, "CAVERN")}, bake_folder=folder)
-            with self.assertRaises(map_layout.Unported):
-                map_elevation.shell_owns(view_of(catalogue, overlay, layout), "a")
-
 
 if __name__ == "__main__":
     unittest.main()
@@ -179,11 +178,12 @@ class GroundShape(unittest.TestCase):
         catalogue, overlay, layout = made(square("FIELD", "FIELD"))
         self.assertEqual(terrain_facts.land_edge(view_of(catalogue, overlay, layout), layout, "c"), [])
 
-    def test_land_under_the_layout_is_refused(self):
+    def test_a_sampled_land_is_read_at_the_cell_corners_and_between_them(self):
         catalogue, overlay, layout = made(square("FIELD", "FIELD"), frame="")
-        layout.ground.land.props["source"] = ground_choice.SAMPLER
-        with self.assertRaises(ground_choice.LandAsked):
-            terrain_facts.land_edge(view_of(catalogue, overlay, layout), layout, "c")
+        layout.ground.props["land"] = world_surface.GroundLand.of_sampler(Bound(Cells(), "height_at", "RefCounted(cells)::height_at"))
+        self.assertEqual(ground_choice.lattice(layout, (0.0, 0.0), 16.0, 2), [0.0, 10.0, -1.0, 9.0])
+        self.assertEqual(ground_choice.land_at_point(layout, 8.0, -8.0), 5.5)
+        self.assertEqual(ground_choice.at_cell(layout, (1, 1, 0)), 11.0)
 
 
 class GroundRecords(unittest.TestCase):
@@ -194,10 +194,10 @@ class GroundRecords(unittest.TestCase):
         self.assertTrue(record.get("q"))
         self.assertEqual(record.get("rl"), ground_records.ground_shape(reads_of(catalogue, overlay, layout), layout, "c")[0])
 
-    def test_a_record_the_layout_never_asks_is_refused(self):
+    def test_a_record_of_the_room_rules_asked_with_no_world_is_refused(self):
         catalogue, overlay, layout = made(square("FIELD", "FIELD"), frame="")
         record = ground_records.Records(reads_of(catalogue, overlay, layout), layout)["c"]
-        with self.assertRaises(map_layout.Unported):
+        with self.assertRaises(ground_records.Unasked):
             record.get("gc")
 
     def test_a_way_down_on_an_outdoor_grid_room_stands_on_the_land(self):

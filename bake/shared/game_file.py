@@ -28,6 +28,7 @@ PACKED_KINDS = {kind: (code, order) for code, (kind, order) in PACKED.items()}
 ROWS_FORMAT = "rows"
 ROWS_VERSION = 1
 DEFLATE = "deflate"
+TYPED_BUILTIN = 1 << 16
 LEVEL = godot_bytes.LEVEL
 BLOCK = godot_bytes.BLOCK
 write_file = godot_bytes.write_file
@@ -109,6 +110,18 @@ class Strings(tuple):
     KIND = 34
 
 
+class Typed(list):
+    def __init__(self, items=(), kind=STRING):
+        super().__init__(items)
+        self.kind = kind
+
+
+class TypedDict(dict):
+    def __init__(self, items=(), key=NIL, value=NIL):
+        super().__init__(items)
+        self.key, self.value = key, value
+
+
 FIXED = {kind.KIND: kind for kind in (Vec2, Vec2i, Rect, Vec3, Vec3i, Vec4, Transform, Colour)}
 FLAT = {kind.KIND: kind for kind in (Vec2s, Vec3s, Colours)}
 NATIVE = (Name, Int, Fixed, Flat, Strings)
@@ -131,6 +144,17 @@ def _native(value, out: list) -> bool:
             out.append(godot_bytes.pad(data))
     elif isinstance(value, Name):
         out.append(godot_bytes.text(STRING_NAME, value))
+    elif isinstance(value, Typed):
+        out.append(struct.pack("<III", ARRAY | TYPED_BUILTIN, value.kind, len(value)))
+        for item in value:
+            godot_bytes.walk(item, out, _native, _key)
+    elif isinstance(value, TypedDict):
+        kinds = [kind for kind in (value.key, value.value) if kind != NIL]
+        flags = (TYPED_BUILTIN if value.key != NIL else 0) | (TYPED_BUILTIN << 2 if value.value != NIL else 0)
+        out.append(struct.pack("<I%dI" % (len(kinds) + 1), DICTIONARY | flags, *kinds, len(value)))
+        for name, item in value.items():
+            godot_bytes.walk(_key(name), out, _native, _key)
+            godot_bytes.walk(item, out, _native, _key)
     elif isinstance(value, int):
         if -(1 << 31) <= value < (1 << 31):
             out.append(struct.pack("<Ii", INT, value))
@@ -243,11 +267,18 @@ def decode(data: bytes):
             made, end = text(at)
             return Name(made), end
         if kind == DICTIONARY:
-            if flags:
-                raise NotDecoded("a typed Dictionary at byte %d" % (at - 4))
+            if flags & ~5:
+                raise NotDecoded("a Dictionary typed by a class at byte %d" % (at - 4))
+            typed = []
+            for side in (1, 4):
+                if flags & side:
+                    typed.append(unpack("<I", data, at)[0])
+                    at += 4
+                else:
+                    typed.append(NIL)
             (count,) = unpack("<I", data, at)
             at += 4
-            out = {}
+            out = TypedDict(key=typed[0], value=typed[1]) if flags else {}
             for _ in range(count & 0x7FFFFFFF):
                 key, at = value(at)
                 if not isinstance(key, (str, Fixed, int)) or isinstance(key, bool):
@@ -255,11 +286,15 @@ def decode(data: bytes):
                 out[key], at = value(at)
             return out, at
         if kind == ARRAY:
+            if flags & ~1:
+                raise NotDecoded("an Array typed by a class at byte %d" % (at - 4))
             if flags:
-                raise NotDecoded("a typed Array at byte %d" % (at - 4))
+                out = Typed(kind=unpack("<I", data, at)[0])
+                at += 4
+            else:
+                out = []
             (count,) = unpack("<I", data, at)
             at += 4
-            out = []
             for _ in range(count & 0x7FFFFFFF):
                 item, at = value(at)
                 out.append(item)

@@ -127,7 +127,7 @@ Validation: B3, B4a, B4, B6, B8, B9 0 differences; produce() against the Godot r
 front_stairs.json byte-equal; tests/test_overlay_check.py, tests/test_overlay_inheritance.py.
 Next action: the rooms step's own layer read (room_facts overlay.read_layer) does not check; it reads the layers 3l checked.
 
-Review fixes (w3lfix, on feat/layout-3l-ready, 2026-12-13): one tree rule, room_facts trees.up_a_tree (RoomFacts.up_a_tree's port),
+Review fixes (w3lfix, on feat/layout-3l-ready, 2026-12-13, merged to main): one tree rule, room_facts trees.up_a_tree (RoomFacts.up_a_tree's port),
 answers the elevation solver, the vertical seat, the front stairs and the buildings alike (World.up_a_tree no longer reads found.json
 facts.aloft, so an overlay up_a_tree edit holds without a found refresh); one ground reach rule, bake/shared/ground_reach.py in Godot's
 float32, for the paths and the placed ways (bake/ways/ground_reach.py deleted); the house model files 3l checks are in its step row's
@@ -135,3 +135,7 @@ data, so a skipped run cannot miss one; exit_rule keeps one exit_of and of_room;
 SpaceSchema.said_display (fact space.display). 3l's Python changes way materials on purpose (MAPEDIT.1430/1433: 275 rooms and 308 ways
 in 6w/8w, three ways gain into_rooms). Validation: produce() against the Godot reference 0 differences in all six kinds,
 front_stairs.json byte-equal. Tickets: FIX.1133 (prop selection), FIX.1134 (ground palette).
+
+Land modes & switch (feat/layout-land-base -> feat/layout-land-switch-final; notes workers/wSWITCH-notes.md, plan workers/layout-land-plan.md):
+6e, 6w, 8s and 8 switched off Godot onto bake/layout_py (WorldSurface, LandCellFacts, WorldRows, GroundLand, land_input.of_step,
+found_tool, layout_facts, baked_layout). Deleted bake_ways.gd, edge_land.gd and layout_dump.gd.

@@ -9,7 +9,7 @@ from bake.layout_py import godot_math as gm
 from bake.layout_py import map_layout as ml
 from bake.layout_py import rect_index
 from bake.layout_py import space_schema
-from bake.layout_py.godot_values import Rect2, Vector2, Vector3i, json_stringify
+from bake.layout_py.godot_values import Rect2, Vector2, Vector3i, stringify
 
 BUILDING_TERRAIN = "INDOORS"
 MEET_SIDES = (1, 2)
@@ -29,9 +29,9 @@ def inputs_fingerprint(data):
             continue
         for field in INPUT_FIELDS:
             if field in room:
-                lines.append("r|%s|%s=%s" % (id, field, json_stringify(room[field])))
+                lines.append("r|%s|%s=%s" % (id, field, stringify(room[field], numbers_as_float=True)))
     for id, space in (data.get("spaces") or {}).items():
-        lines.append("s|%s=%s" % (id, json_stringify(space)))
+        lines.append("s|%s=%s" % (id, stringify(space, numbers_as_float=True)))
     lines.sort()
     return hashlib.md5("|".join(lines).encode("utf-8")).hexdigest()[:12]
 
