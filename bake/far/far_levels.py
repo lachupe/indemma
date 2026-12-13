@@ -377,9 +377,10 @@ class Pieces:
             meta, raw = far_rasters.read(handle)
         self.rows = state[room_rows.SECTION]
         box = self.land.box
-        if (int(meta["west"]), int(meta["north"])) != (box.west, box.north):
-            raise RuntimeError("far levels: the far rasters are of the box at %s, %s, the land's at %d, %d: step 8g runs again"
-                               % (meta["west"], meta["north"], box.west, box.north))
+        held = tuple(int(meta[k]) for k in ("west", "north", "width", "height"))
+        if held != (box.west, box.north, box.wide, box.deep):
+            raise RuntimeError("far levels: the far rasters are of the box %s, the land's is %s: step 8g runs again"
+                               % (held, (box.west, box.north, box.wide, box.deep)))
         self.grids = {"land." + name: Grid(image, box.west, -box.north) for name, image in images.items()}
         self.grids.update(raster_grids(meta, raw))
         self.files = dict(far_rasters.files(meta, raw), **{land_inputs.FILE: land_inputs.file_bytes(self.land, images)})
