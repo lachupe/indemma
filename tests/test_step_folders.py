@@ -844,6 +844,25 @@ class Ingest(unittest.TestCase):
             self.assertEqual(begin.call_count, 2)
 
 
+class BeginIsWrittenByRename(unittest.TestCase):
+    def test_a_work_folder_linked_by_cp_al_keeps_its_own_begin(self):
+        from bake import bake_store_driver
+        from bake.shared.store import Store
+        with tempfile.TemporaryDirectory() as tmp:
+            first, copy = os.path.join(tmp, "first"), os.path.join(tmp, "copy")
+            os.makedirs(os.path.join(first, ".store"))
+            with open(os.path.join(first, ".store", "begin.json"), "w") as handle:
+                json.dump({"seq": -1}, handle)
+            subprocess.run(["cp", "-al", first, copy], check=True)
+            with mock.patch.object(bake_store_driver, "_store", lambda: Store(os.path.join(tmp, "pieces.sqlite"))), \
+                    mock.patch("bake.inputs.ingest.ingest"), mock.patch.object(bake_store_driver, "store_path", lambda: os.path.join(tmp, "pieces.sqlite")):
+                bake_store_driver.begin("/nowhere/map", copy, "/nowhere/out")
+            with open(os.path.join(first, ".store", "begin.json")) as handle:
+                self.assertEqual(json.load(handle), {"seq": -1})
+            with open(os.path.join(copy, ".store", "begin.json")) as handle:
+                self.assertEqual(json.load(handle)["map"], "/nowhere/map")
+
+
 class NineWritesTheManifestOnly(unittest.TestCase):
     def test_step_nine_declares_and_writes_manifest_json_alone(self):
         self.assertEqual(recipe.RELEASE_STEPS["9"].writes, ("manifest.json",))
