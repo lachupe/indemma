@@ -8,7 +8,7 @@ from __future__ import annotations
 import math
 
 from bake.layout_py import godot_math as gm
-from bake.layout_py import map_buildings, rect_index, space_nesting, space_schema
+from bake.layout_py import ground_edges, map_buildings, rect_index, space_nesting, space_schema
 from bake.layout_py import storeys as storeys_mod
 from bake.layout_py import map_layout as ml
 from bake.layout_py.godot_values import Vector2i
@@ -295,8 +295,12 @@ def space_facts(f):
     return found
 
 
+def space_grounds(f):
+    return ground_edges.space_records(f.w, f.reads.catalogue, f.layout)
+
+
 def buildings(f):
     return map_buildings.records(f.w, f.layout, f.catalogue.rooms)
 
 
-FILLS = {"storeys": storeys, "buildings": buildings, "space_facts": space_facts, "forest": forest, "sea_levels": sea_levels}
+FILLS = {"space_grounds": space_grounds, "storeys": storeys, "buildings": buildings, "space_facts": space_facts, "forest": forest, "sea_levels": sea_levels}

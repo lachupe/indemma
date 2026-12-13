@@ -110,6 +110,11 @@ def is_wreck(layout, id):
     return is_ship(layout, id) and str(ml.space(layout, id).get("kind", "")) == "wreck"
 
 
+def house_apart(layout, space):
+    record = layout.frames.spaces.get(space)
+    return isinstance(record, dict) and bool(record.get("entry", {}).get("house_apart", False))
+
+
 def hole_key(cell):
     return "hole:%d:%d:%d" % (cell[0], cell[1], cell[2])
 

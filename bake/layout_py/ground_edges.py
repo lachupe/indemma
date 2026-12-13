@@ -11,13 +11,19 @@ import math
 from bake.layout_py import elevation_read, foot_read, ground_choice, land_read, layout_land, map_layout, map_presentation, rect_index
 from bake.layout_py import godot_math as gm
 from bake.layout_py import world_surface as ws
-from bake.layout_py.godot_values import Color, Vector2, Vector3i
+from bake.layout_py import space_nesting, terrain_facts
+from bake.layout_py.godot_values import Color, PackedColorArray, PackedFloat32Array, Vector2, Vector2i, Vector3i, Vector4
+from bake.shared import relief_height
+from bake.shared.game_file import Name
 from bake.room_rules.room_facts import presentation, water
 from bake.room_rules.side_records import boundary
 from bake.shared import vec32 as v32
 from bake.shared import grid
 
 SHALLOW = water.TYPES["SHALLOW"]
+NO_OWNER, ROOM, FOOT, OPEN = 0, 1, 2, 3
+STRAIGHT, GROUND, LAND = 0, 1, 2
+NO_CELL = Color(0.0, 0.0, 0.0, 0.0)
 STREET_KINDS = (water.PAVING, water.BARE_EARTH, water.BARE_SAND)
 GROUND_RECTS = 16
 GROUND_REACH = 0.45
@@ -387,3 +393,260 @@ def cell_grounds(w, layout, rid):
             if (kind not in water.WATER_TYPES or wet) and not colours_equal(grounds[k], grounds[0]):
                 other_ground = True
     return cells if other_ground else []
+
+
+def land_owns_foot(layout, space, cells):
+    if layout.ground is None or not ground_choice.owns_any(layout) or map_layout.miniature_space(layout, space) \
+            or map_layout.space(layout, space).get("parent", map_layout.WORLD) != map_layout.WORLD or foot_read.cuts_land(layout, space):
+        return False
+    if space_nesting.house_apart(layout, space):
+        return True
+    asked = list(cells) or [cell for cell, held in footprints(layout, map_layout.WORLD).items() if str(held) == space]
+    if not asked:
+        return False
+    return all(cell[2] == 0 and ground_choice.owns(layout, Vector2i(cell[0], cell[1])) for cell in asked)
+
+
+def owner(layout, cell, memo):
+    if "claimed" not in memo:
+        memo["claimed"] = footprints(layout, map_layout.WORLD)
+        memo["on_land"] = {}
+    space = memo["claimed"].get(cell)
+    if space is not None and not land_owns_foot(layout, str(space), [cell]):
+        key = Name(str(space))
+        on_land = memo["on_land"]
+        if key not in on_land:
+            on_land[key] = stands_on_land(layout, key)
+        if not on_land[key] and layout_land.ground_cells(layout, key, [cell]):
+            return [FOOT, key]
+    room = ground_room(layout, map_layout.WORLD, cell)
+    if room:
+        return [ROOM, room]
+    if land_read.cell_land(layout, cell):
+        return [OPEN, ""]
+    return [NO_OWNER, ""]
+
+
+def land_sides_of(layout, cell, claimed):
+    sides = [0.0, 0.0, 0.0, 0.0]
+    for side in range(4):
+        offset = map_layout.OFFSETS[side]
+        beyond = gm.add3i(cell, offset)
+        held = claimed.get(beyond)
+        if held is not None and lays_ground(layout, str(held), beyond):
+            continue
+        normal = Vector2(float(offset[0]), float(offset[1]))
+        along = Vector2(abs(normal[1]), abs(normal[0]))
+        open_ = True
+        for share in (-0.25, 0.0, 0.25):
+            at = gm.add2(gm.add2(Vector2(float(cell[0]), float(cell[1])), gm.mul2(normal, 0.5 + elevation_read.PROBE)), gm.mul2(along, share))
+            if elevation_read.rooms_holding(layout, map_layout.WORLD, cell[2], at) \
+                    or not land_read.cell_land(layout, rect_index.cell_at(at, cell[2])):
+                open_ = False
+                break
+        if open_:
+            sides[side] = 1.0
+    return Vector4(*sides)
+
+
+def feet_meet(w, layout, a, b):
+    if a == b:
+        return True
+    if foot_ground(w, layout, a) is None or foot_ground(w, layout, b) is None:
+        return False
+    return abs(float(map_layout.space(layout, a).get("land", 0.0)) - float(map_layout.space(layout, b).get("land", 0.0))) <= JOIN_GAP
+
+
+def grounds_blend(w, layout, rid, space):
+    return water.blend_kind(w, rid) >= 0 and foot_ground(w, layout, space) is not None
+
+
+def room_join(w, layout, rid, cell, side, across, memo):
+    if land_read.climb_side(layout, rid) == side:
+        return STRAIGHT
+    if across[0] == ROOM and str(across[1]) != rid and land_read.climb_side(layout, str(across[1])) == (side + 2) % 4:
+        return STRAIGHT
+    if across[0] == ROOM:
+        other = str(across[1])
+        if other == rid:
+            return GROUND
+        there = map_layout.rooms_at(layout, map_layout.WORLD, gm.add3i(cell, map_layout.OFFSETS[side]))
+        if other and not map_layout.water(layout, other) and land_read.under_bridge(layout, other) \
+                and land_read.facing_in(layout, rid, there) != other:
+            return STRAIGHT
+        mine, theirs = water.blend_kind(w, rid), water.blend_kind(w, other)
+        if mine < 0 or theirs < 0:
+            return STRAIGHT
+        if (mine in STREET_KINDS or theirs in STREET_KINDS) \
+                and not paving_open(w, layout, rid, (-1, 0, 1, 0)[side], (0, -1, 0, 1)[side], other):
+            return STRAIGHT
+        return GROUND
+    if across[0] == FOOT:
+        space = str(across[1])
+        return GROUND if room_meets_foot(layout, rid, space) and grounds_blend(w, layout, rid, space) else STRAIGHT
+    if across[0] == OPEN:
+        key = "spans|" + rid
+        if key not in memo:
+            memo[key] = land_spans(w, layout, rid, water.ground_type(w, rid), lies_open(w, layout, rid))
+        stretches = memo[key][side]
+        if not stretches:
+            return STRAIGHT
+        rect = map_layout.rect_of(layout, rid)
+        centre = gm.rect_center(rect)
+        if side % 2 == 1:
+            low = (float(cell[0]) - 0.5 - centre[0]) / rect[2] * grid.CELL_UNITS
+            high = (float(cell[0]) + 0.5 - centre[0]) / rect[2] * grid.CELL_UNITS
+        else:
+            low = -(float(cell[1]) + 0.5 - centre[1]) / rect[3] * grid.CELL_UNITS
+            high = -(float(cell[1]) - 0.5 - centre[1]) / rect[3] * grid.CELL_UNITS
+        return LAND if any(stretch[1] > low + 0.01 and stretch[0] < high - 0.01 for stretch in stretches) else STRAIGHT
+    return STRAIGHT
+
+
+def foot_join(w, layout, space, cell, side, across, memo):
+    if across[0] == OPEN:
+        if not foot_read.blends_with_land(layout, space):
+            return STRAIGHT
+        if "claimed" not in memo:
+            memo["claimed"] = footprints(layout, map_layout.WORLD)
+        return LAND if land_sides_of(layout, cell, memo["claimed"])[side] > 0.5 else STRAIGHT
+    if across[0] == ROOM:
+        rid = str(across[1])
+        return GROUND if room_meets_foot(layout, rid, space) and grounds_blend(w, layout, rid, space) else STRAIGHT
+    if across[0] == FOOT:
+        other = str(across[1])
+        return GROUND if other == space or feet_meet(w, layout, space, other) else STRAIGHT
+    return STRAIGHT
+
+
+def join(w, layout, cell, side, memo):
+    here = owner(layout, cell, memo)
+    beyond = gm.add3i(cell, map_layout.OFFSETS[side])
+    across = owner(layout, beyond, memo)
+    if here[0] == ROOM:
+        return room_join(w, layout, str(here[1]), cell, side, across, memo)
+    if here[0] == FOOT:
+        return foot_join(w, layout, str(here[1]), cell, side, across, memo)
+    if here[0] == OPEN:
+        if across[0] in (ROOM, FOOT):
+            return join(w, layout, beyond, (side + 2) % 4, memo)
+        if across[0] == OPEN:
+            return LAND
+    return STRAIGHT
+
+
+def room_side_level(w, view, layout, rid, cell, side, along, memo):
+    offset = map_layout.OFFSETS[side]
+    normal = Vector2(float(offset[0]), float(offset[1]))
+    step = gm.v2(along / grid.CELL_UNITS, 0.0) if side % 2 == 1 else gm.v2(0.0, -along / grid.CELL_UNITS)
+    point = gm.add2(gm.add2(Vector2(float(cell[0]), float(cell[1])), gm.mul2(normal, 0.5)), step)
+    rect = map_layout.rect_of(layout, rid)
+    centre = gm.rect_center(rect)
+    local = gm.v2((point[0] - centre[0]) / rect[2] * grid.CELL_UNITS, -(point[1] - centre[1]) / rect[3] * grid.CELL_UNITS)
+    key = "relief|" + rid
+    if key not in memo:
+        edge = terrain_facts.land_edge(view, layout, rid)
+        relief = terrain_facts.relief_of(view, layout, rid)
+        memo[key] = [terrain_facts.flat_relief(view, layout, rid) if not len(relief) and len(edge) else relief, edge]
+    return ground_choice.room_floor(layout, rid) + relief_height.ground_height(memo[key][0], memo[key][1], local)
+
+
+def join_level(w, view, layout, cell, side, along, memo):
+    here = owner(layout, cell, memo)
+    if here[0] != FOOT or join(w, layout, cell, side, memo) != GROUND:
+        return math.nan
+    across = owner(layout, gm.add3i(cell, map_layout.OFFSETS[side]), memo)
+    level = float(map_layout.space(layout, str(here[1])).get("land", 0.0))
+    if across[0] == FOOT:
+        if str(across[1]) == str(here[1]):
+            return math.nan
+        return (level + float(map_layout.space(layout, str(across[1])).get("land", 0.0))) * 0.5
+    if across[0] == ROOM:
+        return room_side_level(w, view, layout, str(across[1]), cell, side, along, memo)
+    return math.nan
+
+
+def foot_cell_grounds(w, layout, space, cell, memo):
+    own = foot_ground(w, layout, space)
+    if own is None:
+        return PackedColorArray()
+    cells = PackedColorArray()
+    other_ground = False
+    for south in range(-1, 2):
+        for east in range(-1, 2):
+            ground = own
+            if east != 0 or south != 0:
+                there = owner(layout, gm.add3i(cell, Vector3i(east, -south, 0)), memo)
+                ground = None
+                if there[0] == FOOT:
+                    if feet_meet(w, layout, space, str(there[1])):
+                        ground = foot_ground(w, layout, str(there[1]))
+                elif there[0] == ROOM:
+                    rid = str(there[1])
+                    if room_meets_foot(layout, rid, space) and water.blend_kind(w, rid) >= 0:
+                        ground = blend_ground(w, layout, rid)
+            if not ground:
+                cells.append(NO_CELL)
+                continue
+            colour, kind = ground[1], int(ground[0])
+            cells.append(Color(colour[0], colour[1], colour[2], v32.r(float(kind + 1) + float(ground[2]) * 0.4)))
+            if kind in water.WATER_TYPES:
+                continue
+            if kind != int(own[0]) or not colours_equal(colour, own[1]) or not gm.is_equal_approx(float(ground[2]), float(own[2])):
+                other_ground = True
+    return cells if other_ground else PackedColorArray()
+
+
+def rim_of(w, view, layout, space, cell, claimed, memo):
+    sides = land_sides_of(layout, cell, claimed)
+    owners, joins, levels, rooms = [], [], [], []
+    for side in range(4):
+        across = owner(layout, gm.add3i(cell, map_layout.OFFSETS[side]), memo)
+        joined = join(w, layout, cell, side, memo)
+        level, room = PackedFloat32Array(), PackedFloat32Array()
+        if sides[side] <= 0.5:
+            for k in range(foot_read.RIM_STEPS + 1):
+                along = -8.0 + 16.0 * k / foot_read.RIM_STEPS
+                if joined == GROUND:
+                    level.append(v32.r(join_level(w, view, layout, cell, side, along, memo)))
+                elif int(across[0]) == ROOM:
+                    room.append(v32.r(room_side_level(w, view, layout, str(across[1]), cell, side, along, memo)))
+        owners.append(across)
+        joins.append(joined)
+        levels.append(level)
+        rooms.append(room)
+    return {"s": sides, "o": owners, "j": joins, "l": levels, "r": rooms, "g": foot_cell_grounds(w, layout, space, cell, memo)}
+
+
+def space_records(w, view, layout):
+    claimed = footprints(layout, map_layout.WORLD)
+    feet = {}
+    for cell, held in claimed.items():
+        feet.setdefault(str(held), []).append(cell)
+    memo, result = {}, {}
+    standing = {str(found["space"]): found["terrain"] for found in layout_land.standing_miniatures(layout)}
+    for space in space_nesting.space_ids(layout):
+        record = {}
+        held = map_layout.space(layout, space)
+        if stands_on_land(layout, space):
+            record["on"] = True
+        if not map_layout.miniature_space(layout, space) and held.get("parent", map_layout.WORLD) == map_layout.WORLD \
+                and not foot_read.cuts_land(layout, space):
+            record["may_own"] = True
+        if space_nesting.house_apart(layout, space):
+            record["apart"] = True
+        if str(held.get("display", "")) == "miniature":
+            taken = []
+            for rect in layout_land.room_rects(layout, space):
+                for at in rect_index.rect_cells(rect, 0):
+                    flat = Vector2i(at[0], at[1])
+                    if flat not in taken:
+                        taken.append(flat)
+            record["taken"] = taken
+        if space in standing:
+            record["mg"] = standing[space]
+        if foot_read.blends_with_land(layout, space):
+            record["rim"] = {cell: rim_of(w, view, layout, space, cell, claimed, memo) for cell in feet.get(space, [])}
+        if record:
+            result[space] = record
+    return result
