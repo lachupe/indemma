@@ -6,9 +6,11 @@ import math
 
 from bake.layout_py import godot_math as gm
 from bake.layout_py import rect_index
+from bake.layout_py import rect_index as rx
 from bake.layout_py.godot_values import NULL_CALLABLE, GodotObject, Vector2, Vector3i, native
 from bake.room_rules.room_facts import death_kind
-from bake.shared import exit_rule, keys
+from bake.shared import exit_rule, keys, vocab
+from bake.shared import vec32 as v32
 
 WORLD = ""
 RULES = ("displaced",)
@@ -198,13 +200,6 @@ def rect_of(layout, id):
     return gm.rect2(gm.sub2(centre_of(layout, id), gm.mul2(size, 0.5)), size)
 
 
-def rect_in(layout, id, frame):
-    realised_table = layout.rects.realised
-    if realised_table and id in realised_table and frame != realised_table[id]:
-        return rect_index.authored_rect(layout, id)
-    return rect_of(layout, id)
-
-
 def miniature_space(layout, space):
     spaces = layout.frames.spaces
     if space == WORLD or space not in spaces:
@@ -243,7 +238,7 @@ def is_free(layout, rect, frame, storey, except_=(), lift=None):
         if there is None:
             continue
         for room in there:
-            if room not in except_ and rect_index.rects_overlap(rect_in(layout, room, frame), rect) \
+            if room not in except_ and rect_index.rects_overlap(rect_index.rect_in(layout, room, frame), rect) \
                     and (lift is None or rect_index.same_band(ground.raise_of(layout, room), lift)):
                 return False
     return True
@@ -259,7 +254,7 @@ def taken_by(layout, rect, frame, storey, except_=()):
         if there is None:
             continue
         for room in there:
-            if room not in found and room not in except_ and rect_index.rects_overlap(rect_in(layout, room, frame), rect):
+            if room not in found and room not in except_ and rect_index.rects_overlap(rect_index.rect_in(layout, room, frame), rect):
                 found.append(room)
     return found
 
@@ -513,3 +508,179 @@ def set_decks(layout, decks):
     for rid, pairs in decks.items():
         held[str(rid)] = list(pairs)
     layout.props["surface_version"] += 1
+
+SOURCE_FINE = 2
+SETTLED_TERRAIN = ("CITY",)
+SETTLED_ICONS = ("town", "village")
+SETTLE_REACH = 2
+NO_ROOMS = ()
+ONE = (1.0, 1.0)
+
+
+class Unported(NotImplementedError):
+    pass
+
+
+def river_under(layout, bridge):
+    for rid, under in layout.land.under.items():
+        if str(under[0]) == bridge:
+            return rid
+    return ""
+
+
+def is_deck(layout, rid):
+    return rid in layout.land.decks and not river_under(layout, rid)
+
+
+def side_doors_of(layout, rid):
+    at = layout.doors.side_doors.get(rid, {})
+    return {side: door for side, door in at.items() if not bool(door.get("marker", False))}
+
+
+def fronts_from(layout, rid):
+    return layout.frames.fronts_from.get(rid, ())
+
+
+def same_band(layout, a, b):
+    lifts = layout.lifted.lifts
+    if not lifts:
+        return True
+    la, lb = lifts.get(a, 0.0), lifts.get(b, 0.0)
+    if la == lb:
+        return True
+    return abs(la - lb) < LEVEL_HEIGHT * 0.5 * min(scale_of(layout, a), scale_of(layout, b))
+
+
+def raise_of(layout, rid):
+    lifts = layout.lifted.lifts
+    if lifts and rid in lifts:
+        return lifts[rid]
+    elevation = layout.land.elevation
+    if not elevation:
+        return 0.0
+    return elevation.get(rid, 0.0)
+
+
+def seated_floor(layout, rid):
+    if not realised(layout, rid):
+        return math.nan
+    drawn = space(layout, space_of(layout, rid)).get("drawn")
+    return float(drawn["ground"]) + raise_of(layout, rid) if isinstance(drawn, dict) else math.nan
+
+
+def room_floor(layout, rid):
+    if layout.ground.land.source == SOURCE_FINE:
+        raise Unported("a fine land source")
+    stood = seated_floor(layout, rid)
+    return 0.0 + raise_of(layout, rid) if math.isnan(stood) else stood
+
+
+def has_land(layout):
+    sampler = layout.land.sampler
+    return not (sampler.kind == "callable" and sampler.text == "null::null")
+
+
+def edge_cells(layout, rid, side):
+    if rid not in layout.rects.sizes and rid not in layout.rects.centres:
+        return [cell_of(layout, rid) + OFFSETS[side]]
+    return rx.rect_cells(rx.side_strip(rect_of(layout, rid), side), storey_of(layout, rid))
+
+
+def spaces_over(layout, frame, cell):
+    spaces = layout.frames.spaces
+    found = []
+    claimed = layout.claimed.cells.get(frame, {}).get(cell)
+    if claimed is not None and claimed in spaces and spaces[claimed]["display"] != "hidden":
+        found.append(claimed)
+    for other in layout.claimed.touching.get(frame, {}).get(cell, []):
+        if other not in found and other in spaces and spaces[other]["display"] != "hidden":
+            found.append(other)
+    for room in rooms_at(layout, frame, cell):
+        for name in layout.frames.fronts_from.get(room, []):
+            if name not in found and spaces[name]["parent"] == frame and spaces[name]["display"] != "hidden":
+                found.append(name)
+    return found
+
+
+def house_model(layout, name):
+    record = layout.frames.spaces.get(name)
+    return isinstance(record, dict) and bool(record.get("entry", {}).get("house_model", False))
+
+
+def left_for_another_frame(layout, frame, rid):
+    name = space_of(layout, rid)
+    if name == frame:
+        return False
+    return drawn_frame(layout, name) != frame and frame_of(layout, rid) != frame
+
+
+def settled(layout, cell, frame):
+    city = 0
+    claims = layout.claimed.cells.get(frame, {})
+    for dx in range(-SETTLE_REACH, SETTLE_REACH + 1):
+        for dy in range(-SETTLE_REACH, SETTLE_REACH + 1):
+            near = Vector3i(cell[0] + dx, cell[1] + dy, cell[2])
+            for room in rooms_at(layout, frame, near):
+                if terrain_of(layout, room) in SETTLED_TERRAIN:
+                    city += 1
+                    if dx == 0 and dy == 0 or city >= 2:
+                        return True
+            claimed = claims.get(near)
+            if claimed is not None and str(space(layout, str(claimed)).get("icon", "")) in SETTLED_ICONS:
+                return True
+    return False
+
+
+def holes(layout, frame):
+    if frame in layout.claimed.holes:
+        return list(layout.claimed.holes[frame])
+    spaces = layout.frames.spaces
+    candidates = {}
+    if frame != WORLD and str(spaces.get(frame, {}).get("icon", "")) == "ship":
+        return []
+    if frame == WORLD:
+        for name, record in spaces.items():
+            if record["parent"] == WORLD and not house_model(layout, name):
+                for rid in record["claimed"]:
+                    if left_for_another_frame(layout, frame, rid):
+                        candidates[mmapper_cell(layout, rid)] = True
+    elif frame in spaces and not house_model(layout, frame):
+        for rid in spaces[frame]["claimed"]:
+            if left_for_another_frame(layout, frame, rid):
+                candidates[mmapper_cell(layout, rid)] = True
+    packed, packed_storeys = [], []
+    for group, record in layout.frames.groups.items():
+        if drawn_frame(layout, group) != frame:
+            continue
+        members = record["members"]
+        if not members:
+            continue
+        bounds = rect_of(layout, str(members[0]))
+        for rid in members:
+            bounds = v32.merge(bounds, rect_of(layout, str(rid)))
+        packed.append(bounds)
+        packed_storeys.append(storey_of(layout, str(members[0])))
+    found = []
+    ground = 0 if frame == WORLD else int(space(layout, frame).get("front_level", 0))
+    for cell in candidates:
+        if rooms_at(layout, frame, cell) or covered(layout, frame, cell):
+            continue
+        in_group = False
+        for index in range(len(packed)):
+            in_group = in_group or (packed_storeys[index] == cell[2] and v32.has_point(packed[index], (float(cell[0]), float(cell[1]))))
+        if in_group:
+            continue
+        flanks = 0
+        for side in range(4):
+            beyond = Vector3i(cell[0] + OFFSETS[side][0], cell[1] + OFFSETS[side][1], cell[2] + OFFSETS[side][2])
+            if covered(layout, frame, beyond):
+                flanks += 1
+                continue
+            for rid in rooms_at(layout, frame, beyond):
+                if str(layout.rooms[rid]["fields"].get("terrain", [""])[0]) in TOWN_TERRAIN:
+                    flanks += 1
+                    break
+        if flanks >= 2 and not cell[2] < ground and settled(layout, cell, frame):
+            found.append(cell)
+    found.sort()
+    return found

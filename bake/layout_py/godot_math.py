@@ -362,15 +362,15 @@ def rect2(position, size):
 
 
 def rect_end(rect):
-    return Vector2(r(rect.x + rect.w), r(rect.y + rect.h))
+    return Vector2(r(rect[0] + rect[2]), r(rect[1] + rect[3]))
 
 
 def rect_position(rect):
-    return Vector2(rect.x, rect.y)
+    return Vector2(rect[0], rect[1])
 
 
 def rect_size(rect):
-    return Vector2(rect.w, rect.h)
+    return Vector2(rect[2], rect[3])
 
 
 def rect_center(rect):
@@ -386,7 +386,7 @@ def rect_intersects(a, b):
 
 
 def rect_has_point(rect, point):
-    if point[0] < rect.x or point[1] < rect.y:
+    if point[0] < rect[0] or point[1] < rect[1]:
         return False
     end = rect_end(rect)
     return point[0] < end[0] and point[1] < end[1]
@@ -400,12 +400,12 @@ def rect_intersection(a, b):
     if not rect_intersects(a, b):
         return Rect2(0.0, 0.0, 0.0, 0.0)
     a_end, b_end = rect_end(a), rect_end(b)
-    x, y = max(a.x, b.x), max(a.y, b.y)
+    x, y = max(a[0], b[0]), max(a[1], b[1])
     return Rect2(x, y, r(min(a_end[0], b_end[0]) - x), r(min(a_end[1], b_end[1]) - y))
 
 
 def rect_area(rect):
-    return r(rect.w * rect.h)
+    return r(rect[2] * rect[3])
 
 
 def basis_scale(scale):
