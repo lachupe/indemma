@@ -33,7 +33,8 @@ def dry_run():
     for line in done.stdout.splitlines():
         if line.startswith("["):
             tag = line[1:line.index("]")]
-            number = int(re.match(r"\d+", tag).group(0))
+            leading = re.match(r"\d+", tag)
+            number = int(leading.group(0)) if leading else tag
         elif line.startswith("    nice -n"):
             steps.setdefault(number, shlex.split(line)[3:])
             every.setdefault(number, []).append(shlex.split(line)[3:])

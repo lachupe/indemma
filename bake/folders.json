@@ -268,8 +268,7 @@
     "bake.props.word_rules"
    ],
    "imports": {
-    "bake.side_pieces.town_houses": "the frontage a room's words see beside it stands its people's town house in a city: the one rule of which house, kept by its owner (ADR 0128)",
-    "bake.tools.count_bands": "the counting check of reading kinds with no registry row: the one reader of data/count_bands.json"
+    "bake.side_pieces.town_houses": "the frontage a room's words see beside it stands its people's town house in a city: the one rule of which house, kept by its owner (ADR 0128)"
    },
    "code": {
     "props": {
