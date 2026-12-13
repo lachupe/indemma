@@ -1,23 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The start window (TODO 11.10, docs/current/hud-and-input.md, "Start screen, login and characters"), synthetic: the world scene with no map, a
-# link that records whether it was opened and closed, and a probe that answers when the test says. It checks:
-#
-#   - the start asks on the start window: Log in and Play offline, the probe looking for MMapper; nothing connects;
-#   - MMapper not running: the message and Try again, which looks again; found: "MMapper ready", in the link status's words, whose top line is hidden meanwhile (FIX.471);
-#   - the window takes the world's keys (it counts as a profile window) and holds the login window back;
-#   - Log in opens the link (and only Log in does); Cancel closes it and the choices come back;
-#   - Log in while MMapper is not there looks first and connects only once it answers;
-#   - the window goes when MUME shows its login prompt, and the login window comes;
-#   - Play offline never opens the link;
-#   - the MMapper picker (FEAT.415): a separate MMapper or the built-in core, shown as the link stands, the core disabled
-#     with the reason where its library is missing, a choice going to the explorer only while the choices stand, and the
-#     HUD's link line naming the side.
-#
-#   ./run.sh --headless --script tests/start_screen_smoke.gd
-
-## A probe that answers when the test calls finish().
 class FakeProbe extends MmapperProbe:
 	var asked: int = 0
 
@@ -48,30 +31,40 @@ func run() -> void:
 	await settle(5)
 	start = app.start_controller
 	check(start.screen != null and not start.screen.visible and start.phase == "idle", "a test run makes the window and shows nothing")
-	# The probe the test answers.
 	probe = FakeProbe.new()
 	app.add_child(probe)
 	probe.probed.connect(start.on_probed)
 	start.probe.queue_free()
 	start.probe = probe
 
-	# -- The start asks --
 	app.profiles_controller.choose_profile_at_start(PackedStringArray())
 	await settle()
 	var screen: StartScreen = start.screen
 	check(screen.visible and start.phase == "choose", "with no profile named the start window asks")
-	check(not app.hud.menu.visible and app.hud.sound_strip.visible, "before the game the corner holds the sound buttons alone, no game menu")
+	check(not app.hud.menu.visible and app.hud.sound_strip.visible and app.hud.pregame_bar.visible
+		and app.hud.settings_button.text == "Settings" and app.hud.quit_button.text == "Quit",
+		"before the game the corner holds Sound, Settings and Quit, no game menu")
+	check(not app.hud.top_status.visible, "and no status pills: frame times, link, capture and examine wait for the game")
+	var veil: LogoScreen = app.hud.gate.veil
+	check(veil.mouse_filter == Control.MOUSE_FILTER_STOP and veil.ground.mouse_filter == Control.MOUSE_FILTER_STOP,
+		"the backdrop takes the clicks, so none reaches the world behind it")
+	app.room_menu.show_room_context(Vector2(800, 450))
+	await settle()
+	check(not app.room_context.visible, "a right click before the game opens no room menu")
+	check(screen.title.text == "Indemma" and screen.proxy_pill.visible and screen.proxy_words.text == "Separate MMapper",
+		"the start window is Indemma's, with the proxy in a pill: %s" % screen.proxy_words.text)
+	screen.show_link("embedded", "")
+	check(screen.proxy_words.text == "Built-in core", "the pill follows the proxy chosen: %s" % screen.proxy_words.text)
+	screen.show_link("websocket", "")
 	check(screen.get_parent() is Control and (screen.get_parent() as Control).mouse_filter == Control.MOUSE_FILTER_IGNORE,
 		"the start window takes no clicks outside itself: the corner's buttons and Details stay pressable")
 	check(screen.exit_button.visible and screen.exit_button.text == "Exit", "the start window has Exit")
 	check(screen.log_in_button.visible and screen.offline_button.visible and not screen.cancel_button.visible,
 		"Play online and Play offline stand, Cancel not")
-	# FEAT.436: two choices, each with its outcome; what Play online needs (the picker, the status) inside its own.
 	check(screen.log_in_button.text == "Play online" and screen.online_choice.is_ancestor_of(screen.log_in_button)
 		and screen.online_choice.is_ancestor_of(screen.status) and screen.online_choice.is_ancestor_of(screen.link_picker)
 		and screen.offline_choice.is_ancestor_of(screen.offline_button) and screen.default_button() == screen.log_in_button,
 		"Play online holds the MMapper line and is the default; Play offline is its own choice")
-	# The user, 2026-12-02: the Proxy line first, Play online under it, no subtitle or outcome line.
 	check(screen.link_row.get_index() < screen.log_in_button.get_parent().get_index() and screen.link_picker.get_item_text(0) == "MMapper"
 		and screen.link_picker.get_item_text(1) == "Integrated MMapper core", "Proxy: MMapper / Integrated MMapper core, then Play online")
 	check(probe.asked == 1 and "Looking" in screen.status.text, "the window looks for MMapper: '%s'" % screen.status.text)
@@ -79,7 +72,6 @@ func run() -> void:
 	check(app.profiles_controller.profile_open(), "the window takes the world's keys as the profile screen does")
 	check(app.profile_screen == null or not app.profile_screen.visible, "the profile screen is not asked for")
 
-	# -- MMapper not running --
 	probe.finish(false)
 	await settle()
 	check("not running" in screen.status.text and screen.try_again_button.visible,
@@ -98,7 +90,6 @@ func run() -> void:
 		"one reading of the link: the top line says the same and is hidden behind the start window (FIX.471): %s" % [app.hud.link.reading()])
 	check(link.opened == 0, "looking for MMapper opens no link")
 
-	# -- Log in --
 	screen.log_in_button.pressed.emit()
 	await settle()
 	check(link.opened == 1 and start.phase == "connecting", "Log in opens the link")
@@ -107,7 +98,6 @@ func run() -> void:
 	await settle()
 	check(link.closed_count >= 1 and start.phase == "choose" and screen.log_in_button.visible and screen.exit_button.visible, "Cancel closes the link and the choices come back, with Exit")
 
-	# -- Log in while MMapper is not there yet: looks first --
 	probe.finish(false)
 	await settle()
 	var opened: int = link.opened
@@ -124,7 +114,6 @@ func run() -> void:
 	await settle()
 	check(link.opened == opened + 1 and start.phase == "connecting", "once it answers, the link opens")
 
-	# -- MMapper's state while connecting --
 	link.attached = true
 	link.set_state("connected")
 	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "disconnected", "game": "unknown", "echo": true}]])
@@ -138,7 +127,6 @@ func run() -> void:
 	check(app.login_dialog.visible, "and the login window comes")
 	check(not app.profiles_controller.profile_open(), "the world's keys are free of the start window again")
 
-	# -- Play offline --
 	link.close()
 	await settle()
 	start.open_start()
@@ -150,7 +138,6 @@ func run() -> void:
 	var wizard: bool = app.profile_screen != null and app.profile_screen.visible and app.profile_screen.offline
 	check(start.offline_screen.visible or wizard, "and offers the offline characters, or the wizard when there are none (tests/offline_wizard_smoke.gd)")
 
-	# -- The MMapper picker (FEAT.415) --
 	if wizard:
 		app.profile_screen.back_button.pressed.emit()
 	start.back_from_offline()

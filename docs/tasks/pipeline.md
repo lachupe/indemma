@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); on the user's own word a landed ticket no picture judges goes to `user` by `task_index.py stage ID ask-user --why=...` (ADR 0294); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 53, gate 20, package 0, baking 0, shots 97, live 0, user 9 (179 in flight).
+Counts: fixing 53, gate 21, package 0, baking 0, shots 109, live 0, user 0 (183 in flight).
 
 ## fixing (53) — a worker is on it
 
@@ -62,7 +62,7 @@ Counts: fixing 53, gate 20, package 0, baking 0, shots 97, live 0, user 9 (179 i
 - [MAPEDIT.1302](../../docs/tasks/backlog/mapedits/MAPEDIT.1302.md) the fireplace to the north is BROKEN. we need a proper model and no f… (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
 
-## gate (20) — branch pushed, waiting for or in the quick gate
+## gate (21) — branch pushed, waiting for or in the quick gate
 
 - [FIX.996](../../docs/tasks/backlog/fixes/FIX.996.md) macOS Intel release crashes at start-up in the shader warm-up (SIGILL… (open, P0) — claude/fix-996-patch-draw-bounded-09038f — no note
 - [FEAT.556](../../docs/tasks/backlog/features/FEAT.556.md) A Minimum graphics preset, applied before the first start on fragile… (needs-verification, P1) — claude/youthful-napier-987721 — no note
@@ -79,6 +79,7 @@ Counts: fixing 53, gate 20, package 0, baking 0, shots 97, live 0, user 9 (179 i
 - [FEAT.512](../../docs/tasks/backlog/features/FEAT.512.md) Wimpy from the HP bar: a click on the bar sets wimpy to that level; a… (open, P2) — feat/512-wimpy — no note
 - [FEAT.550](../../docs/tasks/backlog/features/FEAT.550.md) Action sounds: footsteps by ground, water and riding, items and shop,… (open, P2) — feat/step-sounds-550 — no note
 - [FEAT.553](../../docs/tasks/backlog/features/FEAT.553.md) Ambience stingers: a quiet steady bed per biome plus random single so… (open, P2) — feat/bed-stingers-553 — no note
+- [FEAT.597](../../docs/tasks/backlog/features/FEAT.597.md) Copy / Reset Char…: copy another character's rules, reset to a class… (open, P2) — feat/ux-track5a-copy-reset — no note
 - [FIX.808](../../docs/tasks/backlog/fixes/FIX.808.md) What clears between the camera and the figure: one sight rule, not fi… (open, P2) — fix/lane1-small — slice 1 of several: one figure point; the rules themselves remain
 - [PERF.37](../../docs/tasks/backlog/perf/PERF.37.md) Land rings as hollow squares: no coarser ring rasterised and discarde… (needs-verification, P2) — perf/38-far-rings-merged — no note
 - [PERF.38](../../docs/tasks/backlog/perf/PERF.38.md) A light land-shader variant for the live outer rings: one-tap de-tili… (needs-verification, P2) — perf/38-far-rings-merged — no note
@@ -93,7 +94,7 @@ none
 
 none
 
-## shots (97) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (109) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FIX.1087](../../docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it… (needs-verification, P0) — fix/release-map-shape — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1089](../../docs/tasks/backlog/fixes/FIX.1089.md) Tests read maps that never went through the bake: made-up maps and ha… (needs-verification, P0) — fix/release-fixture-bake — landed 2026-12-11, test-only: python3 tools/verify_tickets.py prove FIX.1089 (no pictures)
@@ -119,6 +120,9 @@ none
 - [FIX.1112](../../docs/tasks/backlog/fixes/FIX.1112.md) Character creation: the body is chosen by the avatar picture only; dr… (needs-verification, P1) — no branch — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1116](../../docs/tasks/backlog/fixes/FIX.1116.md) Footsteps not heard on the Road to the Grey Havens (1871) with the fo… (needs-verification, P1) — no branch — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1119](../../docs/tasks/backlog/fixes/FIX.1119.md) Grass cover drawn in square blocks over the fields at Far Downs (2043… (needs-verification, P1) — no branch — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1120](../../docs/tasks/backlog/fixes/FIX.1120.md) A tree's canopy stretched flat and floating over Sandy Ground (1158):… (needs-verification, P1) — no branch — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1121](../../docs/tasks/backlog/fixes/FIX.1121.md) Up in a Tree (1379) has two ground levels: the deck and a dark see-th… (needs-verification, P1) — no branch — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FIX.1130](../../docs/tasks/backlog/fixes/FIX.1130.md) Client Settings UI: overlapping lines, stray footer help wall, offlin… (needs-verification, P1) — no branch — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1353](../../docs/tasks/backlog/mapedits/MAPEDIT.1353.md) make this room an instance, i guess (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1373](../../docs/tasks/backlog/mapedits/MAPEDIT.1373.md) there should be no walls to the south i think. Also there is some str… (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1374](../../docs/tasks/backlog/mapedits/MAPEDIT.1374.md) make the icon smaller a a bit more to the east (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -158,20 +162,29 @@ none
 - [MAPEDIT.1436](../../docs/tasks/backlog/mapedits/MAPEDIT.1436.md) floot tiles? (needs-verification, P1) — no branch — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1437](../../docs/tasks/backlog/mapedits/MAPEDIT.1437.md) if we make this room smaller, there is no need to leave the gap to th… (needs-verification, P1) — no branch — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1438](../../docs/tasks/backlog/mapedits/MAPEDIT.1438.md) and PLEASE remove the archway standing at the side. It is either an a… (needs-verification, P1) — no branch — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [MAPEDIT.1439](../../docs/tasks/backlog/mapedits/MAPEDIT.1439.md) cannot drag torch to mobs (needs-verification, P1) — no branch — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [MAPEDIT.1441](../../docs/tasks/backlog/mapedits/MAPEDIT.1441.md) holding torch in a very wrong way (needs-verification, P1) — no branch — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1442](../../docs/tasks/backlog/mapedits/MAPEDIT.1442.md) UX improve the info side of the chars. Most of the info above is alre… (needs-verification, P1) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.64](../../docs/tasks/backlog/perf/PERF.64.md) Input to send and game output to screen: measured, and never more tha… (needs-verification, P1) — perf/64-input-output-delay — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.78](../../docs/tasks/backlog/perf/PERF.78.md) Cave shell: tasks read back from the piece store, and the largest tas… (needs-verification, P1) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.93](../../docs/tasks/backlog/perf/PERF.93.md) A failed release bake resumes at its failed step (needs-verification, P1) — feat/bake-resume — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.98](../../docs/tasks/backlog/perf/PERF.98.md) House, entrance and landmark models load and draw first: they are see… (needs-verification, P1) — perf/house-models-first — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FEAT.434](../../docs/tasks/backlog/features/FEAT.434.md) Inventory and character sheet laid out by task (dialogs review page 4) (needs-verification, P2) — no branch — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FEAT.456](../../docs/tasks/backlog/features/FEAT.456.md) One line engine: recognise MUME's messages, the player's rules (#acti… (needs-verification, P2) — no branch — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.481](../../docs/tasks/backlog/features/FEAT.481.md) Transcript mode: a full-screen transcript over the room view, the HUD… (needs-verification, P2) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FEAT.483](../../docs/tasks/backlog/features/FEAT.483.md) Rescue from a heard call: a 'Rescue X' pill when a group member or al… (needs-verification, P2) — feat/483-rescue-call-ux — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.493](../../docs/tasks/backlog/features/FEAT.493.md) Theme: one Look owner; three Tolkien palettes and three frame levels,… (needs-verification, P2) — feat/theme-493-s4 — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.520](../../docs/tasks/backlog/features/FEAT.520.md) The fx seam and the first spell looks (client only) (needs-verification, P2) — feat/fx-520 — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FEAT.520 (no pictures)
 - [FEAT.521](../../docs/tasks/backlog/features/FEAT.521.md) The rest of the spell effects that already arrive (client only) (needs-verification, P2) — feat/fx-521 — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FEAT.521 (no pictures)
 - [FEAT.522](../../docs/tasks/backlog/features/FEAT.522.md) The MMapper batch for effect events (MMapper and client decoding) (needs-verification, P2) — no branch — landed 2026-12-10, test-only: python3 tools/verify_tickets.py prove FEAT.522 (no pictures)
 - [FEAT.575](../../docs/tasks/backlog/features/FEAT.575.md) Config on disk: system, templates, core and characters as one folder… (needs-verification, P2) — feat/config-tree-575 — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.577](../../docs/tasks/backlog/features/FEAT.577.md) Shipped templates: Mr. Azazello's, the class variations and a troll's (needs-verification, P2) — feat/templates-577 — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FEAT.579](../../docs/tasks/backlog/features/FEAT.579.md) Player manual for the client language and the prompt that lets an AI… (needs-verification, P2) — no branch — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.581](../../docs/tasks/backlog/features/FEAT.581.md) Spell sound touches on the buses: Elbereth cry, black breath ducking,… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.585](../../docs/tasks/backlog/features/FEAT.585.md) Guide: every slide rewritten from the user's review of 2026-12-09, ne… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FEAT.592](../../docs/tasks/backlog/features/FEAT.592.md) Fight panel: simplify it (needs-verification, P2) — no branch — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FEAT.593](../../docs/tasks/backlog/features/FEAT.593.md) Lines like 'X gives you Y' appear in the inventory window (needs-verification, P2) — no branch — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FEAT.596](../../docs/tasks/backlog/features/FEAT.596.md) High View: double-click a room to walk there by a discovery-safe path (needs-verification, P2) — feat/ux-track3b-highview-walk — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.245](../../docs/tasks/backlog/fixes/FIX.245.md) Props seeded from the map's frozen contents: loose objects left by pl… (needs-verification, P2) — no branch — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1042](../../docs/tasks/backlog/fixes/FIX.1042.md) way_placement_smoke red on main: a stale stacked-pair check and defau… (needs-verification, P2) — fix/1042-codex — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1059](../../docs/tasks/backlog/fixes/FIX.1059.md) One owner of 'this cell touches the true sea': the sea mask's three c… (needs-verification, P2) — fix/1059-codex — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -197,14 +210,6 @@ none
 
 none
 
-## user (9) — waiting for the user's own check
+## user (0) — waiting for the user's own check
 
-- [FEAT.348](../../docs/tasks/backlog/features/FEAT.348.md) Sockets step 2a: exit table, turn auto, gem draft tool (no bake chang… (open, P1) — no branch — no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)
-- [FEAT.360](../../docs/tasks/backlog/features/FEAT.360.md) Miniature wall detectors: four classes counted from the shipped world… (open, P1) — fix/batch-d@ed89f21c9 — verified by shots 2026-11-26: tool feature, needs no look: python3 tools/place_walls_census.py --miniatures --json runs on main a597fd4f1 and reports the four classes over 490 miniatures (la
-- [FEAT.361](../../docs/tasks/backlog/features/FEAT.361.md) Miniature wall detectors as bake-verify warn bands (FEAT.360 classes… (open, P1) — no branch — no room to photograph; tests/code on main, nothing to look at: tick Done (shots-no-room-verdicts-1201)
-- [PERF.52](../../docs/tasks/backlog/perf/PERF.52.md) Profile editor: shader compilation blocks the rendering on Windows (t… (needs-verification, P1) — perf/warm-figures-1205 — acceptance question (needs the user's Windows machine, cold shader cache): does the profile editor still freeze while you pick options?
-- [PERF.53](../../docs/tasks/backlog/perf/PERF.53.md) The GPU works nonstop even when idle (50-60 % of an RTX 5060 Ti at a… (needs-verification, P1) — perf/dim-setting-1205 — acceptance question (needs the user's Windows GPU load; 5060 is the GPU): is the GPU load low when the window is idle or unfocused (Dim when unused 10/30/Off)?
-- [FEAT.441](../../docs/tasks/backlog/features/FEAT.441.md) Indemma: the player-facing places that still say mume3d (window title… (needs-verification, P2) — feat/logo-screen — acceptance question (tests cover the rename tool; the title, launcher, download and About page show only on a release build): do they all say Indemma, never mume3d?
-- [FEAT.501](../../docs/tasks/backlog/features/FEAT.501.md) Minimap: exits between rooms drawn as yellow lines, as MMapper and th… (needs-verification, P2) — no branch — no note
-- [FEAT.558](../../docs/tasks/backlog/features/FEAT.558.md) Release notes (What's new) shown by the launcher while it updates (needs-verification, P2) — claude/feat-release-notes-ec44a5 — no note
-- [PERF.41](../../docs/tasks/backlog/perf/PERF.41.md) one rule for visibility ranges: by size, by preset, following the zoo… (needs-verification, P2) — perf/41-visibility — acceptance question (range rule tested; a lit daylight capture at zoom 21/35/52 is not taken): on Balanced at Fangorn and Bree, are primitives down 20% or more and does nothing vanish when zooming out?
+none

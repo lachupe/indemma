@@ -1,56 +1,7 @@
 class_name SmartPanel
 extends VBoxContainer
 
-# The smart panel (TODO 8.13 steps 4 and 5, docs/current/session-and-protocol.md, "Quick actions and armed actions"; the user: "just keep clicking
-# here and you do the right thing"): one large button with two small alternatives, on the band's upper row at its
-# left end, the followers' orders to its right.
-#
-#     ( armed: Assist Gandalf )                               <- armed actions, outlined pills (a click cancels)
-#   ┌──────────────────────────┐
-#   │ Rescue Gandalf         ◦ │ ( Flee ◦ ) ( Bash Big orc )  <- the large button, why under it; two alternatives
-#   │ wounded · fought by Orc  │
-#   └──────────────────────────┘
-#
-# Which action is offered is the ranking's (data/ui/smart_panel.json, read in its order by ActionModel.ranked() and
-# choose()); this file says what the ranking cannot know from the facts (whom a rescue or an assist would be for,
-# the fight action in slot 1 and its exact target) and shows the answer. With nothing urgent the large button is
-# flat and dim and says the state ("Standing · nothing to do"); it never goes away while a character is in the
-# game, so the eye finds it in the same place.
-#
-# Two things in one node since 2026-10-02 (the user: "hide this panel for the time being ... Or maybe you can draw
-# the quick actions somewhere else, like right below the minimap", and then chose the strip of three cells):
-#   - the quick actions themselves: the ranking taken afresh, the one press, the wait, the arming. They work while
-#     `wanted` (set_wanted()), whoever shows them: the strip under the minimap (QuickStrip, View › Quick actions,
-#     on as shipped), which draws shown_large and shown_alts and calls press_large(), press_alt(), arm() and
-#     cancel() here, so that there is one ranking, one press and one wait; or
-#   - the panel on the band's upper row, drawn only while `band` is set as well (set_band(), Hud.
-#     set_band_panel_shown(); no menu entry: it is kept for its tests and for comparison).
-# With neither wanted nothing is asked of the ranking, the keys and the right click that arms do nothing, and
-# nothing stays armed, since nothing would show it. The band's own buttons ask the model themselves, as before.
-#
-# A press sends at most one command, through the very function the band's own button calls, so there is one
-# implementation, one wait and one question to the action model each:
-#     rescue        TargetBar.press_save() / press_rescue()      assist        TargetBar.request_assist()
-#     flee          TargetBar.press_flee()                       fight         ActionButtons.use() (slot 1)
-#     order.assist  OrderBar.press()                             wake, stand, rest, ride, lead: posture(), here
-#     place         DoorRow.press_place() (step 6: the place action that applies, "Melt the ice")
-# While that action waits for MUME the large button fades and says "… Rescue Gandalf" and takes no click. When
-# MUME answers the ranking is taken afresh, so the next press does the next right thing: Wake, Stand, Assist. A
-# block of the model's is said on the line over the band (ActionNotice), as for any button.
-#
-# Armed (the user, 2026-10-01, option A; MUME's rules forbid scripts that answer what is perceived): arming only
-# makes the panel watch for an action to become possible and light it. The small ring on an alternative, or at
-# the large button's right edge, arms the action it stands by (the ring at the large button and the `smart.arm`
-# key arm the first alternative that is not yet possible); so does a right click on a band button whose action is
-# not possible now. An armed action is an outlined pill over the panel, "armed: Assist Gandalf". The moment the
-# model calls it available it stands on the large button, lit, "Assist Gandalf — NOW", pulsing warm for two
-# seconds, and waits for the press. **Nothing is ever sent from here without a press**: every send is in press(),
-# and press() is called only by a click or a key.
-#
-# The keys (FightKeys: `smart.do`, `smart.alt1`, `smart.alt2`, `smart.arm`, all unbound) call press_large(),
-# press_alt() and arm_first(), which the clicks call; with the quick actions off they do nothing.
 
-## The panel came into view or went out of it: the HUD lays the bottom out again.
 signal shown_changed(on: bool)
 
 const LARGE_SIZE := Vector2(196.0, 34.0)
@@ -65,20 +16,14 @@ const CANCEL_NOTE: String = "click: cancel"
 const WAITING_ALPHA: float = 0.45
 const NOT_YET_ALPHA: float = 0.62
 const FLAT_ALPHA: float = 0.7
-## How long a press waits for MUME where the band keeps no wait of its own.
 const AWAIT_SECONDS: float = 5.0
 const WAITS: Dictionary[String, float] = {"flee": 1.5, "fight": 1.0}
-## MUME's words for a condition that is wounded or worse (CharVitals.HP_WORDS).
 const WOUNDED: PackedStringArray = ["wounded", "bad", "awful", "dying"]
-## What the panel sends itself: the postures no band button has. `lead` is the Dismount offered beside a room that
-## takes no mounts (step 3): it gets the character down and keeps the mount following.
 const POSTURES: PackedStringArray = ["wake", "stand", "rest", "ride", "lead"]
-## Between an alternative's words and its why, where its row asks for both: "Dismount · no riding east".
 const ALT_WHY: String = "%s · %s"
 const ALT_PAD: float = 22.0
 const WARM := Color(0.93, 0.66, 0.36)
 
-## The small ring that arms: empty while not armed, filled while armed.
 class Ring extends Button:
 	var on: bool = false
 
@@ -110,17 +55,13 @@ var group: GroupState
 var send: Callable
 var gate: SessionGate
 var model: ActionModel
-## Whether the quick actions are shown anywhere (the strip under the minimap, or this panel on the band): on as
-## shipped, for the strip. Off, nothing is ranked, pressed or armed.
 var wanted: bool = true
-## Whether the panel itself is drawn on the band's upper row, while wanted.
 var band: bool = false
 
 var pills := HBoxContainer.new()
 var body := PanelContainer.new()
 var row := HBoxContainer.new()
 var large := Button.new()
-## The large button's two lines: the action and whom it is for, and why.
 var title := HudStyle.label("", HudStyle.BODY_SIZE, &"text")
 var why := HudStyle.label("", HudStyle.TINY_SIZE, &"text_dim")
 var large_ring := Ring.new()
@@ -128,13 +69,10 @@ var alts: Array[Button] = []
 var alt_rings: Array[Ring] = []
 var alt_slots: Array[Control] = []
 
-## The ranking as last taken: every offer, the large one and the alternatives.
 var offers: Array[Dictionary] = []
 var shown_large: Dictionary = {}
 var shown_alts: Array[Dictionary] = []
-## The press that waits for MUME's answer: {same, do, words, at, sign, wait}; empty for none.
 var pending: Dictionary = {}
-## How many commands the panel's presses have sent (a press sends one or none).
 var sends: int = 0
 var _used: bool = false
 var _rows: Array[ActionButtons] = []
@@ -218,8 +156,6 @@ func _init() -> void:
 		alt_slots.append(slot)
 	visible = false
 
-## The fight, the way a command goes to MUME, whether a character is in the game, the group; and the HUD the
-## panel stands on, whose fight line, order row and slots it presses.
 func bind(on: Hud, source: TargetState, sender: Callable, session_gate: SessionGate, group_state: GroupState = null) -> void:
 	hud = on
 	targets = source
@@ -229,9 +165,7 @@ func bind(on: Hud, source: TargetState, sender: Callable, session_gate: SessionG
 	target = on.target if on != null else null
 	orders = on.orders if on != null else null
 	doors = on.doors if on != null else null
-	# A right click on a band button whose action is not possible now arms it.
-	if target != null and not target.assist.gui_input.is_connected(on_band_input):
-		target.assist.gui_input.connect(on_band_input.bind("assist"))
+	if target != null and not target.flee.gui_input.is_connected(on_band_input):
 		target.flee.gui_input.connect(on_band_input.bind("flee"))
 		target.buffer.gui_input.connect(on_band_input.bind("rescue"))
 		target.save.gui_input.connect(on_band_input.bind("rescue"))
@@ -240,7 +174,6 @@ func bind(on: Hud, source: TargetState, sender: Callable, session_gate: SessionG
 	_ranked = ""
 	refresh()
 
-## The action model the ranking is the rules of, and every press is asked of (see the head of the file).
 func bind_actions(source: ActionModel) -> void:
 	model = source
 	if model != null and model.ranking.is_empty():
@@ -248,7 +181,6 @@ func bind_actions(source: ActionModel) -> void:
 	_ranked = ""
 	_shown = ""
 
-## The panel on the band's upper row, or only the quick actions behind it (the strip draws them).
 func set_band(on: bool) -> void:
 	if band == on:
 		return
@@ -256,12 +188,9 @@ func set_band(on: bool) -> void:
 	_shown = ""
 	refresh()
 
-## Whether the quick actions are at work now: wanted, a character in the game, the model bound.
 func live() -> bool:
 	return wanted and playing() and model != null
 
-## The quick actions on or off, for whoever shows them. Switched off, what was armed is armed no more: what would
-## say so goes with them.
 func set_wanted(on: bool) -> void:
 	if wanted == on:
 		return
@@ -278,28 +207,22 @@ func playing() -> bool:
 func now() -> float:
 	return model.now() if model != null else Time.get_ticks_msec() / 1000.0
 
-# -- What the ranking cannot know from the facts ------------------------------------------------------------------
 
-## The row and the entry of slot 1, the player's fight action: [row, entry], or [].
 func fight_slot() -> Array:
 	return hud.fight_keys().slot_entry(1) if hud != null else []
 
-## The title of whoever `mob` is fighting, as Room.Chars names it, and whether that is a player: [title, player].
 func opponent_of(chars: RoomChars, id: int) -> Array:
 	if chars == null or not chars.occupants.has(id):
 		return ["", false]
 	var aim: Variant = chars.occupants[id].get("fighting")
 	if (aim is float or aim is int) and chars.occupants.has(int(aim)):
 		return [RoomChars.title(chars.occupants[int(aim)]), RoomChars.is_player(chars.occupants[int(aim)])]
-	# Nobody the ally names: whoever fights the ally.
 	for other: int in chars.occupants:
 		var theirs: Variant = chars.occupants[other].get("fighting")
 		if other != id and (theirs is float or theirs is int) and int(theirs) == id:
 			return [RoomChars.title(chars.occupants[other]), RoomChars.is_player(chars.occupants[other])]
 	return [RoomChars.title({"name": aim}) if aim is String and not CombatFeed.is_you(aim as String) else "", false]
 
-## Whom Assist would help now: the one the fight line names (the figure picked, else the leader) while that one
-## fights, else the first ally in the room who does; the fight line's own where nobody fights. {word, title, id}.
 func assist_whom() -> Dictionary:
 	var named: Dictionary = target.assist_ally()
 	if not named.is_empty() and target.ally_fighting(named):
@@ -311,7 +234,6 @@ func assist_whom() -> Dictionary:
 				return {"word": chars.target_for(id), "title": RoomChars.title(chars.occupants[id]), "id": id}
 	return named
 
-## What the panel hands the ranking beside the facts (ActionModel.ranked()'s `context`).
 func context() -> Dictionary:
 	var found: Dictionary = {"about": {}, "ids": [], "names": []}
 	if targets == null or target == null:
@@ -322,8 +244,6 @@ func context() -> Dictionary:
 		for id: int in chars.occupants:
 			(found["ids"] as Array).append(id)
 			(found["names"] as Array).append(RoomChars.bare_name(chars.occupants[id]).to_lower())
-	# Rescue: the member worst off and being fought (the fight line's Save), else the opponent's buffer when that is
-	# an ally wounded or worse; not yet, the ally the fight line names.
 	var ally: Dictionary = target.assist_ally()
 	var dying: Dictionary = target.saving
 	var condition: String = targets.vitals.buffer_condition().to_lower() if targets.vitals != null and target.in_fight() else ""
@@ -346,7 +266,6 @@ func context() -> Dictionary:
 		about["rescue"] = {"kind": "ally", "id": int(ally["id"])}
 	found["rescue_here"] = found.has("rescue_title")
 	found["rescue_name"] = str(found.get("rescue_title", ""))
-	# Assist.
 	var helped: Dictionary = assist_whom()
 	if not helped.is_empty():
 		var id: int = int(helped.get("id", -1))
@@ -359,7 +278,6 @@ func context() -> Dictionary:
 		found["assist_why"] = ("fighting %s" % against[0]).strip_edges() if bool(found["assist_ready"]) else ""
 		found["assist_versus_player"] = bool(against[1])
 		about["assist"] = target.about(id) if id >= 0 else {"kind": "ally"}
-	# The fight action: slot 1, at the exact target.
 	var slot: Array = fight_slot()
 	if not slot.is_empty():
 		var buttons: ActionButtons = slot[0]
@@ -376,30 +294,25 @@ func context() -> Dictionary:
 		found["fight_aimed"] = aimed and id >= 0 and not aim.is_empty()
 		found["fight_figure"] = id
 		about["fight"] = buttons.about(entry)
-	# The followers' assist.
 	if orders != null:
 		var opponent: int = targets.opponent_id() if target.in_fight() else -1
 		found["order_ready"] = orders.has_followers() and orders.first_does().is_empty() and not orders.command_of("assist").is_empty()
 		found["order_versus_player"] = chars != null and chars.occupants.has(opponent) and RoomChars.is_player(chars.occupants[opponent])
 		about["order"] = OrderBar.ORDER_ABOUT
-	# The place action that applies (step 6, the ranking's row 11): the door row's first, which it shows lit.
-	var place: Dictionary = doors.place_offer(0) if doors != null and doors.visible else {}
+	var place: Dictionary = doors.place_offer(0) if doors != null and doors.has_door() else {}
 	if not place.is_empty() and bool(place["sure"]):
 		found["place_ready"] = true
 		found["place_words"] = str(place["label"])
 		found["place_verb"] = str(place["label"]).get_slice(" ", 0)
 		found["place_why"] = str(place["command"])
 		found["place_name"] = str(place["id"])
-	# Riding beside a room that takes no mounts (step 3): the sides, for "Dismount · no riding east".
 	var noride: PackedStringArray = model.noride_ways() if model != null else PackedStringArray()
 	if not noride.is_empty():
 		found["noride_ahead"] = true
 		found["noride_dirs"] = ", ".join(noride)
 	return found
 
-# -- The ranking, taken afresh ------------------------------------------------------------------------------------
 
-## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(_delta: float) -> void:
 	FrameBudget.begin(&"hud.smart_panel")
 	process_frame_work(_delta)
@@ -425,7 +338,6 @@ func refresh() -> void:
 		return
 	settle_pending()
 	sent_by_hand()
-	# Twice a second at least: the seconds of a bash and of an armed action count down.
 	var given: Dictionary = context()
 	var asked: String = "%d|%d|%s" % [model.revision, int(now() * 2.0), given]
 	if asked != _ranked:
@@ -438,7 +350,6 @@ func refresh() -> void:
 	if show:
 		show_offers()
 
-## The armed actions whose action went by the band's own button or key: armed no more.
 func sent_by_hand() -> void:
 	for entry: Dictionary in model.armed().duplicate():
 		var waits: bool = false
@@ -449,19 +360,13 @@ func sent_by_hand() -> void:
 		if waits:
 			model.disarm(str(entry["key"]), "sent")
 
-# -- Pressing -----------------------------------------------------------------------------------------------------
 
-## A click on the large button, and the `smart.do` key.
 func press_large() -> bool:
 	return press(shown_large) if pending.is_empty() else false
 
-## A click on an alternative, and the `smart.alt1` and `smart.alt2` keys.
 func press_alt(index: int) -> bool:
 	return press(shown_alts[index]) if index >= 0 and index < shown_alts.size() else false
 
-## Does an offer, as the band's own button does: at most one command, and only here. True when one went. Nothing
-## out of the game, with the panel off, for an offer that only says the state or is not yet possible, or while the
-## same action waits for MUME.
 func press(offer: Dictionary) -> bool:
 	if not wanted or not playing() or offer.is_empty() or model == null:
 		return false
@@ -500,7 +405,6 @@ func press(offer: Dictionary) -> bool:
 		sends += 1
 		pending = {"same": ActionModel.same_as(offer), "do": doing, "words": str(offer["words"]), "at": now(),
 			"sign": model.signature(model.current_facts()), "wait": float(WAITS.get(doing, AWAIT_SECONDS))}
-		# Sent by hand: an armed action of this kind for this one is armed no more.
 		for entry: Dictionary in model.armed().duplicate():
 			if str(entry["do"]) == doing and str(entry["name"]) == str(offer["name"]) and int(entry["figure"]) == int(offer["figure"]):
 				model.disarm(str(entry["key"]), "sent")
@@ -508,7 +412,6 @@ func press(offer: Dictionary) -> bool:
 		refresh()
 	return went
 
-## Slot 1's own press (ActionButtons.use(): the exact target, the friends' block, the model's question).
 func use_slot() -> bool:
 	var slot: Array = fight_slot()
 	if slot.is_empty():
@@ -521,16 +424,12 @@ func use_slot() -> bool:
 	buttons.use(slot[1])
 	return _used
 
-## Wake, stand, rest and ride: the panel's own, since no band button sends them. The model is asked first, as by
-## every control (a checked block stops the first press and says why).
 func posture(verb: String) -> bool:
 	if not verb in POSTURES or not send.is_valid() or not model.press(StringName(verb)):
 		return false
 	var went: Variant = send.call(verb)
 	return went == null or bool(went)
 
-## The wait is over when MUME answered: the fight line's or the order row's own wait ended, or for the others a
-## fact or a timed state changed, or the seconds passed.
 func settle_pending() -> void:
 	if pending.is_empty():
 		return
@@ -544,9 +443,7 @@ func settle_pending() -> void:
 		pending = {}
 		_ranked = ""
 
-# -- Arming -------------------------------------------------------------------------------------------------------
 
-## Arms an offer, or says on the line over the band why not. Nothing is sent. Nothing is armed with the panel off.
 func arm(offer: Dictionary) -> bool:
 	if not wanted or model == null or offer.is_empty() or not playing():
 		return false
@@ -557,8 +454,6 @@ func arm(offer: Dictionary) -> bool:
 	refresh()
 	return refused.is_empty()
 
-## The ring at the large button, and the `smart.arm` key: the first alternative that is not yet possible and not
-## armed is armed.
 func arm_first() -> bool:
 	var first: Dictionary = first_armable()
 	return arm(first) if not first.is_empty() else false
@@ -570,7 +465,6 @@ func first_armable() -> Dictionary:
 			return offer
 	return {}
 
-## The ring on an alternative: arms it, or with it armed takes that back.
 func toggle_arm(index: int) -> void:
 	if index >= shown_alts.size() or model == null:
 		return
@@ -580,7 +474,6 @@ func toggle_arm(index: int) -> void:
 	else:
 		arm(shown_alts[index])
 
-## A click on an armed action's pill: armed no more.
 func cancel(key: String) -> void:
 	if model != null and model.disarm(key, "cancel"):
 		_ranked = ""
@@ -592,8 +485,6 @@ func on_alt_input(event: InputEvent, index: int) -> void:
 		arm(shown_alts[index])
 		alts[index].accept_event()
 
-## A right click on a band button (Assist, Flee, the buffer, Save, the followers' Assist): its action, where it is
-## not possible now, is armed.
 func on_band_input(event: InputEvent, doing: String) -> void:
 	var click := event as InputEventMouseButton
 	if click != null and click.pressed and click.button_index == MOUSE_BUTTON_RIGHT:
@@ -605,9 +496,7 @@ func arm_action(doing: String) -> bool:
 			return arm(offer)
 	return false
 
-# -- What it shows ------------------------------------------------------------------------------------------------
 
-## The large button's first line as it stands.
 func large_text() -> String:
 	return title.text
 
@@ -656,7 +545,6 @@ func show_offers() -> void:
 		large.add_theme_stylebox_override(which, style)
 	large.modulate.a = alpha
 	large_ring.visible = not armable.is_empty()
-	# Its keys are unbound until FEAT.370 (place actions in the quick panel); the cells stay clickable.
 	KeyHints.set_hint(large, "")
 	KeyHints.set_hint(large_ring, KeyHints.worded("", ARM_NOTE))
 	for index: int in range(alts.size()):
@@ -666,7 +554,6 @@ func show_offers() -> void:
 		var same: bool = waiting and has and str(pending["same"]) == ActionModel.same_as(offer)
 		alts[index].visible = has
 		alts[index].text = alt_text(offer)
-		# A row that says its why is given the room for it; the others keep the one width.
 		var wide: float = ALT_SIZE.x
 		if has and bool(offer.get("alt_why", false)):
 			var font: Font = alts[index].get_theme_font("font")
@@ -681,19 +568,16 @@ func show_offers() -> void:
 	draw_pills(armed)
 	place_rings()
 
-## What an alternative's small button says: its words, and its why after them where its row asks for that.
 static func alt_text(offer: Dictionary) -> String:
 	var words: String = str(offer.get("words", ""))
 	var reason: String = str(offer.get("why", ""))
 	return ALT_WHY % [words, reason] if bool(offer.get("alt_why", false)) and not reason.is_empty() else words
 
-## "armed: Assist Gandalf", and its seconds in the last ten.
 func pill_text(entry: Dictionary) -> String:
 	var left: float = model.armed_left(str(entry["key"]))
 	var words: String = ARMED_TEXT % str(entry["words"])
 	return "%s · %d" % [words, ceili(left)] if left <= model.armed_countdown else words
 
-## The armed actions, an outlined pill each, over the panel; a click cancels one.
 func draw_pills(armed: Array[Dictionary]) -> void:
 	var wanted: PackedStringArray = []
 	for entry: Dictionary in armed:
@@ -726,13 +610,11 @@ func draw_pills(armed: Array[Dictionary]) -> void:
 			index += 1
 	pills.visible = not armed.is_empty()
 
-## The warm pulse of a lit action: for the model's lit_seconds the large button's own drawing breathes, then stays lit.
 func pulse(lit: bool) -> void:
 	var colour: Color = pulse_colour(lit)
 	if large.self_modulate != colour:
 		large.self_modulate = colour
 
-## What the button of the large offer is drawn through now: white, or within lit_seconds of its lighting the beat.
 func pulse_colour(lit: bool) -> Color:
 	var at: float = float(shown_large.get("lit_at", -1.0))
 	var age: float = now() - at

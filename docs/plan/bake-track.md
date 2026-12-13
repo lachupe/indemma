@@ -70,6 +70,7 @@ itself needs no extra bake.
 | Found, readings’ sides and props decisions | Bake reshaping | FEAT.605, FEAT.606 | — | Migrate the landing paths and committed-layer readers |
 | Far tiles | Bake reshaping | FEAT.602 | — | Replace Godot drawing and compare decoded tiles |
 | Ground and tree production, tile packaging and loading | Bake reshaping with the perf session | FEAT.603, PERF.36 | perf/36-tiles-store | FEAT.603 covers the single producer. PERF.36 owns tile integration, including future props from FEAT.606. |
+| Room build speed: baked prop placement, ground and side layouts read, not worked out per room | Performance track (the laptop, after the split) | PERF.89 in PERF.36, PERF.108; run-time side PERF.102-107, PERF.109 ([room build track](room-build-track.md)) | — | after the split |
 | Cave shell file onto the RTL1 tables | Caves owner | (ticket being filed) | — | open |
 | Landing, packages, the store push | Coordinator | PERF.80 | — | Resume at the failed step |
 | Landing tool faults | Bake reshaping | FIX.1074 (landed); 3 more below | — | open |

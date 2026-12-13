@@ -94,12 +94,17 @@ func click(button: Button) -> Array[String]:
 	button.pressed.emit()
 	return sent.duplicate()
 
+func act(action: Callable) -> Array[String]:
+	sent.clear()
+	action.call()
+	return sent.duplicate()
+
 ## Ten presses of `button`, a tenth of a second apart: what they sent.
-func mash(button: Button) -> Array[String]:
+func mash(action: Callable) -> Array[String]:
 	var all: Array[String] = []
 	for press: int in range(10):
 		clock_now += 0.1
-		all.append_array(click(button))
+		all.append_array(act(action))
 	return all
 
 func build() -> void:
@@ -250,12 +255,12 @@ func tab_gate() -> void:
 	sent.clear()
 	director.targets.cycle()
 	tell()
-	check(director.targets.selected == BOROMIR and sent.is_empty() and bar.hit.text == "Friend: Boromir" and bar.hit.get_theme_color("font_color") == HudStyle.ink(null, &"warning"),
-		"Tab lands on an allied player: picked, nothing sent, and Hit reads '%s' in the warning colour" % bar.hit.text)
-	check(click(bar.hit).is_empty() and notice.shown_text() == "Friend: Boromir" + ActionModel.PAUSE_WORDS and mash(bar.hit).is_empty(),
+	check(director.targets.selected == BOROMIR and sent.is_empty() and bar.target.text == "Friend: Boromir" and bar.target.get_theme_color("font_color") == HudStyle.ink(null, &"warning"),
+		"Tab lands on an allied player: picked, nothing sent, and Hit reads '%s' in the warning colour" % bar.target.text)
+	check(act(bar.press_hit).is_empty() and notice.shown_text() == "Friend: Boromir" + ActionModel.PAUSE_WORDS and mash(bar.press_hit).is_empty(),
 		"Hit at him sends nothing, however often, and the line says why: '%s'" % notice.shown_text())
 	clock_now += 0.6
-	check(click(bar.hit) == ["kill boromir"], "only the deliberate second press sends: %s" % [sent])
+	check(act(bar.press_hit) == ["kill boromir"], "only the deliberate second press sends: %s" % [sent])
 	clock_now += 5.0
 	# The keeper, two presses on, by the attack key's own gate (InputController.play_action(): aim_held(), then the
 	# model's press with what Hit is aimed at).
@@ -263,7 +268,7 @@ func tab_gate() -> void:
 	var landed: Array[int] = tabbed(2)
 	tell()
 	var title: String = RoomChars.title(chars.occupants[KEEPER])
-	check(landed == [BILL, KEEPER] and sent.is_empty() and bar.hit.text == "Do not anger: " + title, "Tab lands on the keeper: picked, nothing sent, '%s'" % bar.hit.text)
+	check(landed == [BILL, KEEPER] and sent.is_empty() and bar.target.text == "Do not anger: " + title, "Tab lands on the keeper: picked, nothing sent, '%s'" % bar.target.text)
 	var held: Array[bool] = []
 	for press: int in range(10):
 		clock_now += 0.1
@@ -279,22 +284,22 @@ func tab_gate() -> void:
 func the_friend() -> void:
 	director.targets.select(WIZARD)
 	bar.refresh()
-	check(bar.hit.text == "Friend: Gandalf" and not bar.hit.disabled and bar.hit.get_theme_color("font_color") == HudStyle.ink(null, &"warning"),
-		"a friend picked by a click: Hit reads '%s', in the warning colour" % bar.hit.text)
-	check(click(bar.hit).is_empty() and notice.shown_text() == "Friend: Gandalf" + ActionModel.PAUSE_WORDS,
+	check(bar.target.text == "Friend: Gandalf" and bar.target.get_theme_color("font_color") == HudStyle.ink(null, &"warning"),
+		"a friend picked by a click: Hit reads '%s', in the warning colour" % bar.target.text)
+	check(act(bar.press_hit).is_empty() and notice.shown_text() == "Friend: Gandalf" + ActionModel.PAUSE_WORDS,
 		"a press sends nothing and the line says why: '%s'" % notice.shown_text())
-	check(mash(bar.hit).is_empty(), "ten presses in a second send nothing")
+	check(mash(bar.press_hit).is_empty(), "ten presses in a second send nothing")
 	clock_now += 0.6
-	check(click(bar.hit) == ["kill gandalf"], "a press after a pause of 0.6 s sends once: %s" % [sent])
-	check(click(bar.hit).is_empty(), "and the next press at once is stopped again")
+	check(act(bar.press_hit) == ["kill gandalf"], "a press after a pause of 0.6 s sends once: %s" % [sent])
+	check(act(bar.press_hit).is_empty(), "and the next press at once is stopped again")
 	clock_now += 1.5
-	check(click(bar.hit).is_empty(), "a press after too long a pause (1.5 s) only begins the wait again")
+	check(act(bar.press_hit).is_empty(), "a press after too long a pause (1.5 s) only begins the wait again")
 	clock_now += 0.5
-	check(click(bar.hit) == ["kill gandalf"], "and one 0.5 s after that sends")
+	check(act(bar.press_hit) == ["kill gandalf"], "and one 0.5 s after that sends")
 	clock_now += 5.0
 	# Fighting the player, a friend is a friend no more.
 	say("Room.Chars.Update", {"id": WIZARD, "fighting": "you"})
-	check(bar.hit.text == TargetBar.HIT_TEXT and click(bar.hit) == ["kill gandalf"], "one who fights the player is hit at once: %s" % bar.hit.text)
+	check(not bar.target.text.begins_with("Friend") and not bar.target.text.begins_with("Do not anger") and act(bar.press_hit) == ["kill gandalf"], "one who fights the player is hit at once: %s" % bar.target.text)
 	say("Room.Chars.Update", {"id": WIZARD, "fighting": null})
 	clock_now += 5.0
 	await settle(1)
@@ -303,19 +308,19 @@ func the_guard() -> void:
 	director.targets.select(GUARD)
 	bar.refresh()
 	var title: String = RoomChars.title(chars.occupants[GUARD])
-	check(bar.hit.text == "Do not anger: " + title and bar.hit.get_theme_color("font_color") == HudStyle.ink(null, &"warning"), "the guard picked: '%s'" % bar.hit.text)
-	check(mash(bar.hit).is_empty() and notice.shown_text() == "Do not anger: %s%s" % [title, ActionModel.PAUSE_WORDS],
+	check(bar.target.text == "Do not anger: " + title and bar.target.get_theme_color("font_color") == HudStyle.ink(null, &"warning"), "the guard picked: '%s'" % bar.target.text)
+	check(mash(bar.press_hit).is_empty() and notice.shown_text() == "Do not anger: %s%s" % [title, ActionModel.PAUSE_WORDS],
 		"ten presses in a second send nothing: '%s'" % notice.shown_text())
 	clock_now += 0.6
-	check(click(bar.hit) == ["kill guard"], "the deliberate second press sends: %s" % [sent])
+	check(act(bar.press_hit) == ["kill guard"], "the deliberate second press sends: %s" % [sent])
 	clock_now += 5.0
 	director.targets.select(BILL)
 	bar.refresh()
-	check(bar.hit.text == "Do not anger: Bill" and click(bar.hit).is_empty(), "a neutral player is not to be angered either")
+	check(bar.target.text == "Do not anger: Bill" and act(bar.press_hit).is_empty(), "a neutral player is not to be angered either")
 	clock_now += 5.0
 	director.targets.select(MAN)
 	bar.refresh()
-	check(bar.hit.text == TargetBar.HIT_TEXT and click(bar.hit) == ["kill 2.man"], "the wild man is hit at once, by his place: %s" % [sent])
+	check(not bar.target.text.begins_with("Friend") and not bar.target.text.begins_with("Do not anger") and act(bar.press_hit) == ["kill 2.man"], "the wild man is hit at once, by his place: %s" % [sent])
 	clock_now += 5.0
 	await settle(1)
 
@@ -342,7 +347,7 @@ func slots_and_orders() -> void:
 	tell()
 	if orders.buttons.has("hit") and orders.visible:
 		var hit: Button = orders.buttons["hit"]
-		check(click(hit).is_empty() and mash(hit).is_empty() and notice.shown_text().begins_with("Do not anger: "),
+		check(click(hit).is_empty() and mash(hit.pressed.emit).is_empty() and notice.shown_text().begins_with("Do not anger: "),
 			"the followers' Hit at the guard sends nothing, however often: '%s'" % notice.shown_text())
 		clock_now += 0.6
 		check(click(hit) == ["order followers hit guard"], "and after a pause it is sent: %s" % [sent])
@@ -361,7 +366,7 @@ func the_hand_list() -> void:
 	director.targets.cycle()
 	check(director.targets.selected == MAN, "and Tab lands on him all the same: %d" % director.targets.selected)
 	tell()
-	check(bar.hit.text == "Friend: Wild man" and click(bar.hit).is_empty(), "and Hit is stopped: '%s'" % bar.hit.text)
+	check(bar.target.text == "Friend: Wild man" and act(bar.press_hit).is_empty(), "and Hit is stopped: '%s'" % bar.target.text)
 	clock_now += 5.0
 	friends.mark("a wild man", FriendRules.ANGER)
 	check(verdict(MAN) == "anger", "Do not anger: marked so")
@@ -372,7 +377,7 @@ func the_hand_list() -> void:
 	friends.mark("a man of the Tower guard", FriendRules.FOE)
 	director.targets.select(GUARD)
 	tell()
-	check(verdict(GUARD) == "" and bar.hit.text == TargetBar.HIT_TEXT and click(bar.hit) == ["kill guard"], "marked never a friend, the guard is hit at once: %s" % [sent])
+	check(verdict(GUARD) == "" and not bar.target.text.begins_with("Friend") and not bar.target.text.begins_with("Do not anger") and act(bar.press_hit) == ["kill guard"], "marked never a friend, the guard is hit at once: %s" % [sent])
 	director.targets.select(-1)
 	director.targets.cycle()
 	check(director.targets.selected == GUARD, "and Tab lands on him, at the head of the room")

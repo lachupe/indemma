@@ -93,12 +93,9 @@ func _read(layer: InputProfile, path: String) -> void:
 	layer.path = path
 	if not has(path):
 		return
-	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null:
-		notices.append("%s: cannot be read (%s)" % [path, error_string(FileAccess.get_open_error())])
-		return
+	var text: String = text_at(path)
 	layer.clear()
-	notices.append_array(layer.read_text(file.get_as_text(), path.get_file()))
+	notices.append_array(layer.read_text(text, path.get_file()))
 
 func laid(core: InputProfile, character: InputProfile) -> Array[InputProfile]:
 	var seen: Dictionary[String, bool] = {}
@@ -187,6 +184,14 @@ static func mirror(user_root: String) -> PackedStringArray:
 		for name: String in files_under(into):
 			if name not in shipped:
 				DirAccess.remove_absolute(into.path_join(name))
+	for name: String in ClientDocs.NAMES:
+		var source: String = ClientDocs.source_of(name)
+		var path: String = folder(user_root).path_join(name)
+		var text: String = FileAccess.get_file_as_string(source)
+		if not FileAccess.file_exists(source) or (has(path) and FileAccess.get_file_as_string(path) == text):
+			continue
+		IoQueue.replace(path, text)
+		written.append(path)
 	return written
 
 static func template_classes() -> PackedStringArray:
@@ -194,6 +199,21 @@ static func template_classes() -> PackedStringArray:
 	for file: String in files_under(TEMPLATES, CHARACTERS):
 		out.append(file.get_file().get_basename())
 	return out
+
+static func start_character_text(user_root: String, character: String, text: String) -> PackedStringArray:
+	var written: PackedStringArray = []
+	if character.is_empty() or ScriptRun.refuses(user_root, "ConfigTree"):
+		return written
+	var core: String = core_path(user_root)
+	if not has(core):
+		IoQueue.replace(core, FileAccess.get_file_as_string(TEMPLATES.path_join(CORE + ".txt")))
+		written.append(core)
+	var into: String = character_path(user_root, character)
+	if has(into):
+		return written
+	IoQueue.replace(into, "#include %s\n" % CORE + text)
+	written.append(into)
+	return written
 
 static func start_character(user_root: String, character: String, class_id: String, kinds: Array[String] = InputProfile.KINDS,
 		from_character: String = "") -> PackedStringArray:
@@ -210,7 +230,7 @@ static func start_character(user_root: String, character: String, class_id: Stri
 	var from: String = character_path(user_root, from_character) if not from_character.is_empty() else ""
 	if from.is_empty() or from == into or not has(from):
 		from = template_path(class_id) if valid(class_id) else ""
-	var body: String = InputProfile.only_kinds(FileAccess.get_file_as_string(from), kinds) if not from.is_empty() and has(from) else ""
+	var body: String = InputProfile.only_kinds(text_at(from), kinds) if not from.is_empty() and has(from) else ""
 	IoQueue.replace(into, "#include %s\n" % CORE + body)
 	written.append(into)
 	return written

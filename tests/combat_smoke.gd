@@ -820,15 +820,6 @@ func state_checks() -> void:
 	actor.set_casting(true)
 	check(director.state_words() == "Casting", director.state_words())
 	actor.set_casting(false)
-	var bar := TargetBar.new()
-	root.add_child(bar)
-	bar.bind(director.targets, func(_text: String) -> bool: return true, SessionGate.playing_when(func() -> bool: return true))
-	vitals.receive("Char.Vitals", {"position": "resting"})
-	await process_frame
-	check(bar.visible and bar.pose.visible and bar.pose.text == "Resting",
-		"the target's line shows the player's state, in its small words")
-	check(bar.pose.get_theme_font_size("font_size") <= HudStyle.SMALL_SIZE, "and small")
-	bar.queue_free()
 	await end_fight(room)
 
 func bash_checks() -> void:

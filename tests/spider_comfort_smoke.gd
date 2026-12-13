@@ -166,7 +166,7 @@ func explorer_checks() -> void:
 	root.add_child(app)
 	await settle(4)
 	var registry: MenuRegistry = app.hud.menu.registry
-	var line: String = "Settings › Comfort › " + SpiderComfort.LABEL
+	var line: String = "Settings › " + SettingsWindow.GAMEPLAY + " › " + SpiderComfort.LABEL
 	check(line in registry.tree() and registry.id_at(line) == &"game.spiders_as_ladybirds", "%s is there" % line)
 	var entry: MenuRegistry.Entry = registry.find(&"game.spiders_as_ladybirds")
 	check(entry != null and not bool(entry.state.call()), "off as shipped")

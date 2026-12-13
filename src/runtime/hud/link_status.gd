@@ -152,7 +152,7 @@ func refresh() -> void:
 	custom_minimum_size.x = ceilf(font.get_string_size(words.text, HORIZONTAL_ALIGNMENT_LEFT, -1, font_size).x \
 		+ dot.get_theme_font("font").get_string_size(dot.text, HORIZONTAL_ALIGNMENT_LEFT, -1, dot.get_theme_font_size("font_size")).x + 4.0)
 	dot.add_theme_color_override("font_color", HudStyle.ink(self, now[1]))
-	words.add_theme_color_override("font_color", HudStyle.ink(self, &"text_dim"))
+	words.add_theme_color_override("font_color", HudStyle.ink(self, &"text" if link_state == "connected" else &"text_dim"))
 
 func _gui_input(event: InputEvent) -> void:
 	var click := event as InputEventMouseButton

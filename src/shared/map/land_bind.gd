@@ -67,7 +67,7 @@ static func room_fields(materials: Array[ShaderMaterial], fields: Texture2DArray
 
 
 static func cells_of(loaded: WorldSurfaceScript) -> Array[Image]:
-	var cells: Array[Image] = loaded.cover_cells if not loaded.cover_cells.is_empty() else CoverCells.of(null, loaded.width, loaded.height)
+	var cells: Array[Image] = loaded.cover_cells if not loaded.cover_cells.is_empty() else CoverCells.blank(loaded.width, loaded.height)
 	return [cells[CoverCells.BASE], cells[CoverCells.REGION]]
 
 

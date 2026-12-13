@@ -29,7 +29,8 @@ Command-line options read by the game (`src/runtime/app/map_explorer.gd`, `src/r
    does (Enter takes the one open), and under Play online a line saying whether MMapper is running; if not, Try again.
 2. **Play online** connects to MMapper, which connects to MUME. When MUME asks for the account name and pass phrase,
    the **login window** asks for them; the pass phrase never reaches the transcript or the command history.
-   "Remember me" lets MMapper keep the login. "Use the terminal" or Escape answers on the command line instead.
+   "Use the terminal" or Escape answers on the command line instead; "Back to login form" at the top brings the window
+   back, and Back on the pass phrase step returns to the start window.
 3. At MUME's account menu the **character window** lists the account's characters by name, level and whether each
    can play now; a click shows the rest (race, profile, where, rent) with Info, and **Play [name]** plays it. Create
    character… at the list's head is its own step. Each character plays its own profile; one without a profile gets one
@@ -58,7 +59,7 @@ no key labels and play has no tooltips except the creature and item cards.
 
 The **Log** shows recent lines flowing up over the command line; **Ctrl+T** opens the full transcript as a large
 reader and closes it again. Scrolling back splits the view: history above, live lines below; Escape joins them.
-The gear left of the command line opens the Log and Transcript settings. A right click on a Log line offers to
+The gear right of the command line opens the Log and Transcript settings. A right click on a Log line offers to
 Gag it, Highlight it or rank it in MMapper.
 
 ## Moving
@@ -180,7 +181,7 @@ exports and reloads them; "Reset all keys to shipped" removes every Binding of y
 
 The button in the top-right corner is the game menu: Settings…, Keys and mouse…, Log off…, Exit client. **Settings** has
 the tabs Graphics, Interface (palette, panels, quick actions, group frames, room description, key hints and the
-views), Discovery, Keys and aliases, Log and Transcript, Comfort (lightning flashes, ground mist, spiders as
+views), Discovery, Keys and aliases, Comfort (lightning flashes, ground mist, spiders as
 ladybirds) and Data and logs (capture, session logs, picture with map requests, mobs where they belong, Developer menu).
 The Developer menu adds the overlay editor (Ctrl+Shift+E), sky previews, the mob panel (Ctrl+Shift+B, with a "Save
 database" button; the mob database also saves itself), the collector and the demo studio to the game menu. Another map

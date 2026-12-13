@@ -22,10 +22,11 @@ const HELP: PackedStringArray = [
 const CONTEXT_WORDS: Dictionary[String, String] = {"play": "play", "text": "typing"}
 
 var head := Button.new()
+var well := PanelContainer.new()
 var body := ScrollContainer.new()
 var grid := GridContainer.new()
 var help := HudStyle.text("", HudStyle.SMALL_SIZE, &"text")
-var open: bool = true
+var open: bool = false
 
 func _init() -> void:
 	name = "KeysFoot"
@@ -34,10 +35,13 @@ func _init() -> void:
 	head.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	head.pressed.connect(func() -> void: set_open(not open))
 	add_child(head)
+	well.name = "Well"
+	well.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 6.0, false))
+	add_child(well)
 	body.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	# Four lines' room, scrolling (ADR 0235: the keys window stands whole beside the minimap at 1280x800).
-	body.custom_minimum_size.y = 96.0
-	add_child(body)
+	body.clip_contents = true
+	body.custom_minimum_size.y = 104.0
+	well.add_child(body)
 	var column := VBoxContainer.new()
 	column.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_theme_constant_override("separation", 8)
@@ -59,9 +63,10 @@ func _init() -> void:
 	help.add_theme_constant_override("line_spacing", 2)
 	help.text = "\n\n".join(HELP)
 	column.add_child(help)
-	set_open(true)
+	set_open(false)
 
 func set_open(on: bool) -> void:
 	open = on
+	well.visible = on
 	body.visible = on
 	head.text = ("▾ " if on else "▸ ") + "Fixed inputs and the mouse (cannot be rebound)"

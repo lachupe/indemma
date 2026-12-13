@@ -7,7 +7,7 @@ import status_store
 
 EVERYONE = "all"
 USER = "user"
-ANSWERS = {"answered": "ANSWER", "delegated": "YOU DECIDE", "verdict": "VERDICT"}
+ANSWERS = {"answered": "ANSWER", "delegated": "YOU DECIDE", "verdict": "VERDICT", "priority": "PRIORITY"}
 KINDS = ("message", *ANSWERS)
 UNANSWERED_MINUTES = 30
 WINDOW_DAYS = 7

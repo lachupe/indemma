@@ -110,7 +110,6 @@ func build() -> void:
 	quiet.may_send = func() -> bool: return false
 	quiet.send_package = func(_package: String, _payload: Variant) -> void: pass
 	quiet.note = func(_text: String) -> void: pass
-	readers.important_log.send_package = quiet.send_package
 	readers.transcript.send_package = quiet.send_package
 	readers.transcript.write = func(_text: String, _color: String) -> void: pass
 	readers.skills.reader = quiet

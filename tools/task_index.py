@@ -10,6 +10,7 @@
     python3 tools/task_index.py new --kind=fix --title="..." --provisional                 # offline: FIX.p-<slug>
     python3 tools/task_index.py assign FIX.p-slug          # a provisional ID becomes the next reserved number
     python3 tools/task_index.py set FIX.12 needs-verification   # status; clears the owner of a finished record
+    python3 tools/task_index.py set FIX.12 --priority=P1   # the priority (tools/status.py priorities --apply writes the page's)
     python3 tools/task_index.py stage FIX.12 gate --branch=fix/x@abc1234 --note="waits for a slot"   # pipeline stage
     python3 tools/task_index.py stage FIX.1 FIX.2 shots    # several IDs at once; `stage ID none` clears it
     python3 tools/task_index.py stage FIX.1 ask-user --why="the user decided 2026-12-08 ..." [--question="..."]   # ADR 0294
@@ -482,6 +483,13 @@ def set_status(root: Path, row: dict, status: str) -> None:
     path.write_text(head + "---" + "\n".join(lines) + "---" + rest)
 
 
+def set_priority(root: Path, row: dict, priority: str) -> None:
+    path = root / row["path"]
+    head, front, rest = path.read_text().split("---", 2)
+    lines = [f"priority: {json.dumps(priority)}" if line.startswith("priority:") else line for line in front.split("\n")]
+    path.write_text(head + "---" + "\n".join(lines) + "---" + rest)
+
+
 class StageRefused(ValueError):
     """A stage move without the evidence a tool wrote (FIX.791)."""
 
@@ -796,6 +804,13 @@ def main() -> None:
         new = assign(ROOT, matched[0], number)
         write_indexes(load(), ROOT, todo=args.rebuild or on_main())
         print(f"{args.id} -> {new}")
+    elif args.command == "set" and args.priority and args.value is None:
+        matched = [r for r in rows if r["id"] == args.id]
+        if len(matched) != 1:
+            parser.error("set ID --priority=PN: one existing ID")
+        set_priority(ROOT, matched[0], args.priority)
+        write_indexes(load(), ROOT, todo=args.rebuild or on_main())
+        print(f"{args.id}: {args.priority}")
     elif args.command == "set":
         matched = [r for r in rows if r["id"] == args.id]
         if len(matched) != 1 or args.value not in STATUSES:

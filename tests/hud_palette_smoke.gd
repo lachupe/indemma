@@ -3,24 +3,6 @@ extends "res://tests/test_support.gd"
 
 const WindowFrameSmoke = preload("res://tests/window_frame_smoke.gd")
 
-# The HUD's palette service (HudPalette, src/runtime/hud/hud_palette.gd; docs/specs/hud-v1.md §3), synthetic, no map:
-#   - the palettes are files (data/ui/themes, UiTheme, FEAT.493); the default is "claude", the user's "Claude" (today's
-#     values kept, 2026-12-03); the HUD shows each file's colours exactly;
-#   - data/ui/metrics.json holds HudStyle's measures;
-#   - HudStyle's and the minimap's constants are the default preset's values, and the project theme
-#     (assets/ui/hud_theme.tres, tools/hud_theme_bake.gd) holds the default's variations;
-#   - the vitals read apart from one another;
-#   - preset, override, clear, reset, each saying `changed`; to_settings() and back; junk settings ignored;
-#   - a palette change reaches a Label under a CanvasLayer through its variation, and the minimap's ink; an apply is
-#     one change of the project theme, however many colours it writes (the boot's 26 s, 2026-10-10);
-#   - the swap (FEAT.493, THEME.md 5.4): HudStyle's helpers given a token show the new palette after a switch; then
-#     the whole HUD with every window, switched through every palette file and back, shows no colour of the palette
-#     before but in the files of STALE_KNOWN (what THEME.md 5.5 slice 3 still has to move);
-#   - the room flow's face (HudStyle.monospace()) is fixed width: an 80-column line of narrow letters is as wide as one
-#     of wide letters, so the room width is 80 columns on every machine (FEAT.238);
-#   - HudIcons finds the generated pictures by the HUD's own words, and they import at most 128 px.
-#
-#   ./run.sh --headless --script tests/hud_palette_smoke.gd
 
 var failed: bool = false
 
@@ -40,7 +22,6 @@ func run() -> void:
 	check(UiTheme.known(&"neon") == &"", "an unknown name is no palette")
 	for which: StringName in UiTheme.names():
 		check(not UiTheme.label(which).is_empty() and not UiTheme.note(which).is_empty(), "%s has a name and a line under it" % which)
-	# The HUD resolves, token for token, what each file says: read here from the file itself, apart from the loader.
 	var schema: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(UiTheme.TOKENS_PATH))
 	for which: StringName in UiTheme.names():
 		var file: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(UiTheme.GAME_THEMES.path_join(String(which) + ".json")))
@@ -56,7 +37,6 @@ func run() -> void:
 				differ.append(token)
 		check(differ.is_empty() and shown.tokens().size() == (schema["tokens"] as Dictionary).size(),
 			"%s: the HUD's colours are its file's, exactly: %s differ" % [which, differ])
-	# metrics.json and HudStyle's constants agree until the constants go (THEME.md 5.5, slices 3 and 9).
 	var measures: Array = [["type.hero", HudStyle.HERO_SIZE], ["type.title", HudStyle.TITLE_SIZE], ["type.body", HudStyle.BODY_SIZE],
 		["type.small", HudStyle.SMALL_SIZE], ["type.tiny", HudStyle.TINY_SIZE], ["window_type.title", HudStyle.WINDOW_TITLE_SIZE],
 		["window_type.body", HudStyle.WINDOW_BODY_SIZE], ["window_type.control", HudStyle.WINDOW_CONTROL_SIZE],
@@ -75,14 +55,12 @@ func run() -> void:
 
 	var palette := HudPalette.new()
 
-	# -- Readable apart --
 	check(hue_apart(palette.colour(&"hp"), palette.colour(&"mana")) > 0.2 and hue_apart(palette.colour(&"mana"), palette.colour(&"moves")) > 0.2
 		and hue_apart(palette.colour(&"hp"), palette.colour(&"moves")) > 0.12, "hit points, mana and moves are apart in hue")
 	check(palette.colour(&"text").get_luminance() > 0.75 and palette.colour(&"text_dim").get_luminance() > 0.5
 		and palette.colour(&"text").get_luminance() > palette.colour(&"text_dim").get_luminance(), "parchment text over warm grey, both light")
 	check(palette.colour(&"surface").r > palette.colour(&"surface").b, "the default ground is warm")
 
-	# -- The project theme holds the default --
 	var theme: Theme = ThemeDB.get_project_theme()
 	check(theme != null, "the project theme is set (project.godot gui/theme/custom)")
 	if theme != null:
@@ -93,7 +71,6 @@ func run() -> void:
 				stale.append(variation)
 		check(stale.is_empty(), "assets/ui/hud_theme.tres is the default preset (else run tools/hud_theme_bake.gd): %s differ" % [stale])
 		check(theme.has_stylebox(&"normal", UiTheme.BUTTON_VARIATION), "the theme has the HUD's button")
-		# FEAT.233: the base controls are the palette's, no Godot default grey.
 		var unthemed: Array = []
 		for pair: Array in [[&"normal", &"Button"], [&"focus", &"Button"], [&"normal", &"OptionButton"], [&"normal", &"MenuButton"],
 				[&"normal", &"LineEdit"], [&"focus", &"LineEdit"], [&"tab_selected", &"TabBar"], [&"tab_selected", &"TabContainer"],
@@ -124,7 +101,6 @@ func run() -> void:
 		var popup := theme.get_stylebox(&"panel", &"PopupMenu") as StyleBoxFlat
 		check(popup != null and popup.bg_color.is_equal_approx(palette.colour(&"surface_window")), "a menu stands on the window ground")
 
-	# -- Changes --
 	var said: Array[int] = [0]
 	palette.changed.connect(func() -> void: said[0] += 1)
 	check(palette.set_preset(&"gondor") and said[0] == 1, "a preset change says so")
@@ -138,6 +114,16 @@ func run() -> void:
 	var again := HudPalette.new()
 	again.from_settings(JSON.parse_string(JSON.stringify(kept)))
 	check(again.preset == UiTheme.DEFAULT and near(again.colour(&"hp"), Color.DARK_RED), "to_settings() and back, through JSON: %s" % [kept])
+	palette.set_side("shadow")
+	check(palette.resolved_ornament() == UiTheme.ORNAMENT_SHADOW, "auto ornaments follow Dark Side character side")
+	palette.set_side("free")
+	check(palette.resolved_ornament() == UiTheme.ORNAMENT_FREE, "auto ornaments follow Free Peoples character side")
+	check(palette.set_ornament_mode(&"off") and palette.resolved_ornament() == UiTheme.ORNAMENT_OFF, "ornaments can be switched off")
+	var kept_orn: Dictionary = palette.to_settings()
+	var again_orn := HudPalette.new()
+	again_orn.from_settings(JSON.parse_string(JSON.stringify(kept_orn)))
+	check(again_orn.ornament_mode == &"off", "ornament mode survives settings round-trip")
+	palette.set_ornament_mode(&"auto")
 	palette.clear_token(&"hp")
 	check(near(palette.colour(&"hp"), UiTheme.colour(UiTheme.DEFAULT, &"hp")), "an override can be taken back")
 	palette.set_preset(&"gondor")
@@ -150,7 +136,6 @@ func run() -> void:
 	again.from_settings("a string")
 	check(again.preset == UiTheme.DEFAULT, "settings that are not a dictionary give the default")
 
-	# -- Live: a label under a CanvasLayer, and the minimap --
 	var layer := CanvasLayer.new()
 	root.add_child(layer)
 	var label: Label = HudStyle.text("Hurt", HudStyle.SMALL_SIZE, &"text_dim")
@@ -176,9 +161,6 @@ func run() -> void:
 	live.reset()
 	live.apply(root)
 	check(near(label.get_theme_color(&"font_color"), UiTheme.colour(UiTheme.DEFAULT, &"text_dim")), "reset brings the default back")
-	# One change of the theme per apply, not one per colour written: every control in the window answers a change of
-	# the project theme, and the start's first apply, one change per write, held the boot splash 26 s of the 30 the
-	# user waited (2026-10-10, "Starting screen took like half a minute without any progress").
 	var project_theme: Theme = ThemeDB.get_project_theme()
 	var changes: Array[int] = [0]
 	var counter := func() -> void: changes[0] += 1
@@ -202,7 +184,6 @@ func run() -> void:
 
 	await swap()
 
-	# -- The pictures --
 	var icons := HudIcons.new()
 	check(icons.ids_of("skill").size() >= 34 and icons.ids_of("spell").size() >= 73 and icons.ids_of("effect").size() >= 22,
 		"the catalogue's skills, spells and effects are all known")
@@ -217,13 +198,18 @@ func run() -> void:
 	check(bash != null and bash.get_width() <= 128 and bash.get_height() <= 128,
 		"the pictures import at most 128 px: %s" % [bash.get_size() if bash != null else "none"])
 
-	# -- The room flow's face is fixed width (FEAT.238) --
 	var mono: Font = HudStyle.monospace()
 	var narrow: float = mono.get_string_size("i".repeat(80), HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.BODY_SIZE).x
 	var wide: float = mono.get_string_size("W".repeat(80), HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.BODY_SIZE).x
 	check(narrow > 0.0 and absf(narrow - wide) < 1.0, "the room flow's face is fixed width: 80 i %.1f px, 80 W %.1f px" % [narrow, wide])
-	check(mono.get_font_name() == "DejaVu Sans Mono" and HudStyle.monospace(true).get_font_name() == "DejaVu Sans Mono",
+	check(mono.get_font_name() == "JetBrains Mono" and HudStyle.monospace(true).get_font_name() == "JetBrains Mono",
 		"the room flow's face ships with the game, Book and Bold: %s" % mono.get_font_name())
+	if theme != null:
+		check(theme.default_font != null and theme.default_font.get_font_name() == "Fira Sans",
+			"the UI default face is Fira Sans: %s" % [theme.default_font.get_font_name() if theme.default_font != null else "none"])
+		var title_font: Font = theme.get_font(&"font", &"HudTitle")
+		check(title_font != null and title_font.get_font_name().begins_with("Spectral"),
+			"titles use Spectral: %s" % [title_font.get_font_name() if title_font != null else "none"])
 	var bold: float = HudStyle.monospace(true).get_string_size("W".repeat(80), HORIZONTAL_ALIGNMENT_LEFT, -1, HudStyle.BODY_SIZE).x
 	check(absf(bold - wide) < 1.0, "its Bold keeps the 80-column width: %.1f px against %.1f px" % [bold, wide])
 
@@ -232,33 +218,19 @@ func run() -> void:
 		print("PASS: the HUD palette: the palette files, the default's constants and theme, changes, settings, live refresh, pictures")
 	end_test(1 if failed else 0)
 
-# -- The swap (FEAT.493, THEME.md 5.4): a palette switch leaves nothing in the one before --
 
-## The files whose controls still show the palette they were built in after a switch (FEAT.493 slice 2's run, claude
-## -> classic -> claude). THEME.md 5.5 slice 3 moves them to tokens and takes each off this list; the helpers
-## (hud_style.gd) are on no list. A file found stale and not listed fails; a listed file found clean is said, to be
-## taken off. All but effects_strip.gd also read HudStyle's fixed colour constants (tests/test_hud_style_contract.py,
-## fixed_colour_constant, holds their count):
-##   console_panel, discovery_section, door_row, info_bar, stats_bar: a label coloured from a constant;
-##   target_bar: its pill's ground made once from ink() and kept;
-##   effects_strip: its cells painted once from ModeLetters.colour() (ink) and kept, no constant.
 const STALE_KNOWN: Array[String] = []
 
-## What the swap reads on a control: its style boxes' grounds and edges, and its words' colours, as resolved.
 const SWAP_BOXES: Array[StringName] = [&"panel", &"normal", &"hover", &"pressed", &"disabled", &"background", &"fill"]
 const SWAP_FONTS: Array[StringName] = [&"font_color", &"default_color"]
 
-## A colour's red, green and blue, for comparing one with a token's whatever alpha a caller gave it.
 func rgb_key(colour: Color) -> String:
 	return "%.3f %.3f %.3f" % [colour.r, colour.g, colour.b]
 
-## The colours of `before` that `after` has nowhere: a control showing one after the switch still shows `before`.
 func gone_colours(before: Dictionary[StringName, Color], after: Dictionary[StringName, Color]) -> Dictionary[String, StringName]:
 	var kept: Dictionary[String, bool] = {}
 	for token: StringName in after:
 		kept[rgb_key(after[token])] = true
-	# A colour Godot's own default theme draws (white words, a focus edge, a TextEdit's ground inside a Tree) says
-	# nothing of the palette before, even where a palette has the same.
 	for colour: Color in godot_colours():
 		kept[rgb_key(colour)] = true
 	var gone: Dictionary[String, StringName] = {}
@@ -268,7 +240,6 @@ func gone_colours(before: Dictionary[StringName, Color], after: Dictionary[Strin
 			gone[key] = token
 	return gone
 
-## Every colour of Godot's default theme: its colours and its flat boxes' grounds and edges.
 func godot_colours() -> Array[Color]:
 	var theme: Theme = ThemeDB.get_default_theme()
 	var colours: Array[Color] = [Color.WHITE, Color.BLACK]
@@ -282,7 +253,6 @@ func godot_colours() -> Array[Color]:
 				colours.append(box.border_color)
 	return colours
 
-## [what, Color] for every colour `control` shows that the swap reads.
 func shown(control: Control) -> Array:
 	var colours: Array = []
 	if control is Label or control is Button or control is RichTextLabel or control is LineEdit:
@@ -301,7 +271,6 @@ func shown(control: Control) -> Array:
 			colours.append([String(item) + " edge", box.border_color])
 	return colours
 
-## The file that built `control`: its own script's, or its nearest scripted parent's.
 func owner_file(control: Node) -> String:
 	var node: Node = control
 	while node != null:
@@ -318,9 +287,6 @@ func collect(folder: String, into: Array[String]) -> void:
 	for sub: String in DirAccess.get_directories_at(folder):
 		collect(folder.path_join(sub), into)
 
-## The helpers first, alone (nothing of the HUD): what each makes from a token shows the new palette after a switch.
-## Then the whole HUD with every window, switched through every palette file and back to the first: no control may
-## show a colour of the palette before, but those of STALE_KNOWN.
 func swap() -> void:
 	var first: StringName = UiTheme.names()[0]
 	var other: StringName = UiTheme.names()[1]

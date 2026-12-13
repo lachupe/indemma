@@ -86,15 +86,16 @@ func explorer_checks() -> void:
 	check(not made.is_empty(), "a profile is made: %s" % store.error)
 	app.profiles_controller.apply_profile(made)
 	await settle(2)
-	check(SettingsWindow.DISCOVERY in SettingsWindow.TABS, "Settings has a Discovery tab")
-	var tab: String = SettingsWindow.PATH + "/" + SettingsWindow.DISCOVERY
+	check(SettingsWindow.GAMEPLAY in SettingsWindow.TABS, "Settings has its Gameplay & Discovery category")
+	var tab: String = SettingsWindow.PATH + "/" + SettingsWindow.GAMEPLAY
 	var labels: Array[String] = []
 	for entry: MenuRegistry.Entry in registry.entries(tab):
 		labels.append(entry.label)
 	var words: Dictionary[String, String] = DiscoveryOptions.LABELS
-	check(labels == ["Discovery", "Discovery mode", words[DiscoveryOptions.DEATHTRAPS], words[DiscoveryOptions.MINIMAP], words[DiscoveryOptions.SECRETS_EARLY],
+	check(labels.slice(0, 9) == ["Discovery", "Discovery mode", words[DiscoveryOptions.DEATHTRAPS], words[DiscoveryOptions.MINIMAP], words[DiscoveryOptions.SECRETS_EARLY],
 			words[DiscoveryOptions.DOOR_NAMES], words[DiscoveryOptions.SIGNS_EARLY], "Signs", words[DiscoveryOptions.PORTAL_SIGNS]],
-		"its rows in order: %s" % [labels])
+		"its Discovery rows lead the category, in order, the Comfort group after them: %s" % [labels])
+	check(labels.find("Comfort") > labels.find(words[DiscoveryOptions.PORTAL_SIGNS]), "the Comfort group follows Discovery's: %s" % [labels])
 	var minimap_choices: Array[String] = []
 	for entry: MenuRegistry.Entry in registry.entries(tab + "/" + DiscoveryOptions.LABELS[DiscoveryOptions.MINIMAP]):
 		minimap_choices.append(entry.label)
@@ -107,7 +108,7 @@ func explorer_checks() -> void:
 	check(discovery.show_deathtraps() and discovery.exit_signs_early() and discovery.secrets_early()
 		and discovery.minimap_mode() == DiscoveryOptions.MINIMAP_EVERYTHING, "and every answer is the whole map's")
 	var window: SettingsWindow = app.main_menu.settings
-	window.open(SettingsWindow.DISCOVERY)
+	window.open(SettingsWindow.GAMEPLAY)
 	await settle(1)
 	var deathtraps := window.controls.get(&"discovery.deathtraps") as CheckBox
 	var picker := window.controls.get(&"discovery.minimap.discovered") as OptionButton

@@ -137,6 +137,14 @@ func run() -> void:
 		check(WayObject.open_at(hedge, "west"), "the leaf of room 5 stands open")
 	await type("close w")
 	check(not doors.is_open(doors.room, "west"), "and `close w` shuts it")
+	var listening_ways: int = 0
+	for connection: Dictionary in doors.changed.get_connections():
+		if (connection["callable"] as Callable).get_object() is WayObject:
+			listening_ways += 1
+	var built_ways: int = 0
+	for built: MapRoomView in app.window.views.values():
+		built_ways += WayObject.of_view(built).size()
+	check(built_ways > 0 and listening_ways == 0, "the built ways (%d) take their room's door changes alone, none hears every change (%d)" % [built_ways, listening_ways])
 
 	print("offline_doors_smoke: %s" % ("FAIL" if failed else "PASS"))
 	end_test(1 if failed else 0)

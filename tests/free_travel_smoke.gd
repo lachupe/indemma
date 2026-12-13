@@ -19,6 +19,10 @@ var link: OfflineLink
 func _initialize() -> void:
 	call_deferred("run")
 
+class ShutDoors extends OfflineDoors:
+	func blocks(_from: String, _direction: String) -> bool:
+		return true
+
 func state(game: String, upstream: String = "connected") -> void:
 	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": upstream, "game": game, "echo": true}]])
 
@@ -26,6 +30,193 @@ func state(game: String, upstream: String = "connected") -> void:
 func moves_sent(before: int) -> Array[String]:
 	return link.sent.slice(before).filter(func(text: String) -> bool:
 		return text in ["north", "south", "east", "west", "up", "down", "n", "s", "e", "w", "u", "d"])
+
+func three_away(map: MapCatalogue, from: String) -> String:
+	var seen: Dictionary = {from: true}
+	var level: Array[String] = [from]
+	for depth: int in range(3):
+		var next: Array[String] = []
+		for at: String in level:
+			for direction: String in KnownRoute.ORDER:
+				for into: String in map.known_targets(at, direction):
+					if not seen.has(into):
+						seen[into] = true
+						next.append(into)
+		level = next
+	for id: String in level:
+		if KnownRoute.way(map, from, id).size() == 3:
+			return id
+	return ""
+
+func travel(goal: String) -> int:
+	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
+	await settle()
+	var before: int = link.sent.size()
+	app.session_controller.submit_typed("#travel " + goal)
+	await settle()
+	return before
+
+func travel_checks() -> void:
+	var goal: String = three_away(app.catalogue, "1")
+	check(not goal.is_empty(), "a room three steps from room 1")
+	if goal.is_empty():
+		return
+	var walk: Array[PackedStringArray] = KnownRoute.walk(app.catalogue, "1", goal)
+	var before: int = await travel(goal)
+	check_eq(", ".join(moves_sent(before)), walk[0][0], "a travel sends its first step only")
+	for room: String in walk[1]:
+		app.session_controller.on_remote_position(position_at(app.catalogue, room))
+		await settle()
+	check_eq(", ".join(moves_sent(before)), ", ".join(walk[0]), "and each next step once the body arrives, three rooms")
+	check(not app.navigator.route.active() and app.body_view.body_room == goal, "the walk ends where it was asked")
+	before = await travel(goal)
+	link.feed([["MMapper.Char.Refused", {"action": "", "reason": "door-closed", "text": "The door seems to be closed.", "dir": "e"}]])
+	await settle()
+	check(not app.navigator.route.active() and app.navigator.route.stopped == "The door seems to be closed.", "a refusal stops it")
+	app.session_controller.on_remote_position(position_at(app.catalogue, walk[1][0]))
+	await settle()
+	check_eq(moves_sent(before).size(), 1, "and nothing more is sent")
+	before = await travel(goal)
+	app.input_controller.escape()
+	check(not app.navigator.route.active() and app.navigator.route.stopped == Navigator.ESCAPE, "Escape stops it")
+	before = await travel(goal)
+	link.feed([["Char.Vitals", {"opponent": "an orc"}]])
+	await settle()
+	check(not app.navigator.route.active() and app.navigator.route.stopped == Navigator.FIGHT, "a fight stops it")
+	link.feed([["Char.Vitals", {"opponent": null}]])
+	await settle()
+	before = await travel(goal)
+	app.navigator.move_key("north", false)
+	check(not app.navigator.route.active() and app.navigator.route.stopped == Navigator.BY_HAND, "a step by hand stops it")
+	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
+	await settle()
+	await unplaced_checks(goal)
+	spoiler_checks()
+	await engaged_checks(goal)
+	await replan_checks(goal)
+	await protocol_checks(goal)
+
+func unplaced_checks(goal: String) -> void:
+	app.body_view.confirm_body(false)
+	var before: int = link.sent.size()
+	app.session_controller.submit_typed("#travel " + goal)
+	await settle()
+	check(moves_sent(before).is_empty() and not app.navigator.route.active(), "a spirit's travel sends nothing and arms nothing: %s" % [link.sent.slice(before)])
+	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
+	await settle()
+	link.driving = false
+	before = link.sent.size()
+	app.session_controller.submit_typed("#travel " + goal)
+	await settle()
+	check(moves_sent(before).is_empty() and not app.navigator.route.active(), "observing, travel arms nothing")
+	link.driving = true
+
+func shut_door_checks(goal: String) -> void:
+	var real: OfflineDoors = app.session_controller.offline_doors
+	app.session_controller.offline_doors = ShutDoors.new(app.contexts, real.doors_of, real.say)
+	app.navigator.doors_block = true
+	check(app.navigator.request_room("1", true), "the body is put in room 1")
+	await settle(5)
+	app.session_controller.submit_typed("#travel " + goal)
+	await settle(5)
+	check(not app.navigator.route.active() and app.navigator.route.stopped == Navigator.BLOCKED and app.body_view.body_room == "1", "a shut door stops an offline walk where it stands")
+	app.navigator.doors_block = false
+	app.session_controller.offline_doors = real
+
+func spoiler_checks() -> void:
+	var policy: DiscoveryPolicy = DiscoveryPolicy.of(app.catalogue)
+	policy.configure(app.catalogue, {"rooms": {"mume:" + str(app.catalogue.rooms["1"]["server_id"]): {"src": "live", "last": 1}}}, true)
+	var told: String = app.navigator.travel_command("5")
+	var room_name: String = str(app.catalogue.rooms["5"].get("name", ""))
+	check(not app.catalogue.mapped("5") and not room_name.is_empty() and not told.contains(room_name) and told.contains("not been discovered"), "travel to an undiscovered room does not name it: %s" % told)
+	policy.configure(app.catalogue, {}, false)
+
+func engaged_checks(goal: String) -> void:
+	var held: ActionFacts = app.session_controller.actions.current_facts()
+	held.pinned = ActionFacts.YES
+	var told: String = app.navigator.travel_command(goal)
+	check(not told.is_empty() and not app.navigator.route.active(), "a character held by an attacker is not walked: %s" % told)
+	held.pinned = ActionFacts.NO
+	await travel(goal)
+	var before: int = link.sent.size()
+	app.session_controller.on_remote_position(position_at(app.catalogue, app.navigator.route.rooms[0]))
+	link.feed([["Char.Vitals", {"opponent": "an orc"}]])
+	await settle()
+	check(moves_sent(before).is_empty() and app.navigator.route.stopped == Navigator.FIGHT, "a fight begun with the step ends the walk before the next move: %s" % [link.sent.slice(before)])
+	link.feed([["Char.Vitals", {"opponent": null}]])
+	await settle()
+	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
+	await settle()
+
+func replan_checks(goal: String) -> void:
+	var before: int = await travel(goal)
+	var rooms: PackedStringArray = app.navigator.route.rooms.duplicate()
+	var told: String = app.navigator.travel_command(goal)
+	check(not told.is_empty() and moves_sent(before).size() == 1 and app.navigator.route.rooms == rooms, "a second travel while a step is in flight sends nothing and keeps the walk: %s" % told)
+	check(not app.navigator.route.plan(app.catalogue, "1", "no-such-room") and app.navigator.route.rooms == rooms, "a plan that finds no way leaves the walk standing")
+	app.navigator.stop_route(Navigator.ESCAPE)
+
+func protocol_checks(goal: String) -> void:
+	check_eq(app.commands.mouse_binding("Double Left on room"), [true, "#travel $room"], "a double click on a room is bound to #travel")
+	var before: int = await travel(goal)
+	link.feed([["MMapper.Char.Refused", {"action": "", "reason": "queued", "text": "You are busy.", "dir": ""}]])
+	await settle()
+	check(app.navigator.route.active() and moves_sent(before).size() == 1, "a queued command does not stop the walk")
+	var away: String = "5" if app.navigator.route.rooms[0] != "5" else "3"
+	app.session_controller.on_remote_position(position_at(app.catalogue, away))
+	await settle()
+	check(not app.navigator.route.active() and app.navigator.route.stopped == RouteWalk.AWAY, "arriving in another room ends it as having gone another way")
+	await travel(goal)
+	app.session_controller.submit_typed("w")
+	await settle()
+	check(not app.navigator.route.active() and app.navigator.route.stopped == Navigator.BY_HAND, "a step typed on the command line ends it")
+	link.feed([["Char.Vitals", {"opponent": "an orc"}]])
+	await settle()
+	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
+	await settle()
+	before = link.sent.size()
+	app.session_controller.submit_typed("#travel " + goal)
+	await settle()
+	check(moves_sent(before).is_empty() and not app.navigator.route.active(), "travel is refused while fighting")
+	link.feed([["Char.Vitals", {"opponent": null}]])
+	await settle()
+
+func offline_checks(goal: String) -> void:
+	check(app.navigator.request_room("1", true), "the body is put in room 1")
+	await settle(5)
+	var before: int = link.sent.size()
+	app.session_controller.submit_typed("#travel " + goal)
+	await settle(30)
+	check(app.body_view.body_room == goal and not app.navigator.route.active() and moves_sent(before).is_empty(), "offline, travel walks the whole way and sends nothing: %s" % app.body_view.body_room)
+
+func cancel_checks(map_path: String) -> void:
+	var goal: String = three_away(app.catalogue, "1")
+	await travel(goal)
+	check(app.navigator.route.active(), "a walk is armed")
+	app.session_controller.on_you_died()
+	check(not app.navigator.route.active() and app.navigator.route.stopped == Navigator.DIED, "a death ends it")
+	await travel(goal)
+	var next: String = app.navigator.route.rooms[0]
+	check(app.navigator.request_room(next, true), "the walk's next room is chosen by hand")
+	await settle()
+	check(not app.navigator.route.active() and app.navigator.route.stopped == Navigator.RELOCATED, "a room chosen by hand ends it, though it is the walk's next room")
+	await travel(goal)
+	state("rented")
+	await settle()
+	check(not app.navigator.route.active() and app.navigator.route.stopped == Navigator.LEFT_GAME, "leaving the game ends it")
+	state("playing")
+	link.feed([["Char.Name", {"name": "Idwar", "fullname": "Idwar"}]])
+	await settle()
+	await travel(goal)
+	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
+	var deadline: int = Time.get_ticks_msec() + 60000
+	while app.navigator.route.stopped.is_empty() and Time.get_ticks_msec() < deadline:
+		await process_frame
+	await settle(5)
+	check(not app.navigator.route.active() and app.navigator.route.stopped == Navigator.RELOADED, "a map loaded again ends it")
+	await travel(goal)
+	app.session_controller.on_link_state("disconnected")
+	check(not app.navigator.route.active() and app.navigator.route.stopped == Navigator.LINK_DOWN, "a link that goes down ends it")
 
 func run() -> void:
 	var map_path: String = real_map_path()
@@ -74,7 +265,7 @@ func run() -> void:
 	check(app.contexts.ui.notice().begins_with("Your corpse: ") and app.contexts.ui.notice().ends_with("1 step: w"), "the corpse's room and the way back: %s" % app.contexts.ui.notice())
 	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
 	check(app.contexts.ui.notice() == "Your corpse is here." and app.session_controller._corpse_room.is_empty(), "and at the corpse: %s" % app.contexts.ui.notice())
-	check(CorpseRoute.short(PackedStringArray(["east", "east", "east", "north", "west", "west"])) == "3e n 2w", "a walk written short")
+	check(KnownRoute.short(PackedStringArray(["east", "east", "east", "north", "west", "west"])) == "3e n 2w", "a walk written short")
 	app.session_controller.step_cautions._ahead.clear()
 		# G.12: riding into a room no mount enters is warned of.
 	var ridable_before: Array = app.catalogue.rooms["5"]["fields"].get("ridable", [""])
@@ -125,6 +316,7 @@ func run() -> void:
 	check(app.session_controller.step_cautions._ahead.size() == 1, "a new room answers one step, its repeat none: %s" % [app.session_controller.step_cautions._ahead])
 	app.session_controller.on_remote_position(position_at(app.catalogue, "1"))
 	await settle()
+	await travel_checks()
 
 	# -- Rented: free travel --
 	state("rented")
@@ -149,6 +341,9 @@ func run() -> void:
 	check(app.navigator.request_room("1", true) and app.body_view.current == "1" and moves_sent(before).is_empty(),
 		"and a room chosen is gone to: %s" % app.body_view.current)
 	await settle(5)
+
+	await offline_checks(three_away(app.catalogue, "1"))
+	await shut_door_checks(three_away(app.catalogue, "1"))
 
 	# -- A typed step: MUME's account menu hears it; with MUME gone it walks --
 	before = link.sent.size()
@@ -183,4 +378,5 @@ func run() -> void:
 	app.navigator.move_key("south", false)
 	await settle()
 	check(moves_sent(before) == ["south"], "the key is MUME's again: %s" % [link.sent.slice(before)])
+	await cancel_checks(map_path)
 	end_test(0)

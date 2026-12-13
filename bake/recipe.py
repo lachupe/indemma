@@ -271,8 +271,7 @@ RELEASE_STEPS = {
                writes=tuple(("store", kind) for kind in FAR_RASTER_KINDS)),
     "8f": Code(rows=("far_levels", "far_packed"), files=(GODOT_RUN,), entry="bake.far.far_levels",
                reads=GROUND_READS + FAR_READS + tuple(("store", kind) for kind in LAYOUT_KINDS + ("land_inputs.tile",) + FAR_RASTER_KINDS),
-               writes=tuple("far_levels.%d.bin" % part for part in range(4)) + tuple(("store", prefix + part) for prefix in ("far_levels.", "far_packed.") for part in TILE_PARTS)
-               + (("store", "far_levels." + "drawn_by"),)),
+               writes=tuple("far_levels.%d.bin" % part for part in range(4)) + tuple(("store", prefix + part) for prefix in ("far_levels.", "far_packed.") for part in TILE_PARTS)),
     "8t": Code(rows=("room_tiles",), files=(GODOT_RUN,), data=props_bridge.CODE, entry="bake.room_tiles.produce",
                reads=ROOM_TILES_READS, writes=tuple(("store", kind) for kind in (room_tiles_kinds.IN, room_tiles_kinds.GROUND, room_tiles_kinds.TREES, room_tiles_kinds.FILE))),
     "8tp": Code(rows=("room_tiles_packed",), entry="bake.room_tiles.packed",

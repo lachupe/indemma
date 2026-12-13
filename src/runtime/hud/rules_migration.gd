@@ -11,6 +11,17 @@ const MARK_INCLUDES: String = "rules-migrated-feat394"
 const MOVED_TO: String = "aza"
 const MARK_TELL_NOTICE: String = "rules-migrated-fix698"
 const HIGHLIGHTS: String = "highlights.txt"
+const HIGHLIGHTS_STATE: String = "highlights-state.json"
+const MARK_MARKS: String = "rules-migrated-feat456-marks"
+const MARKS_REPORT: String = "highlights-migration-report.txt"
+const MARKS_HEADING: String = "# Marks, from highlights.txt (FEAT.456): the last matching mark wins, so these stand in the opposite order"
+const LOG_RULES: String = "log-rules.json"
+const MARK_LEVELS: String = "rules-migrated-feat456-levels"
+const LEVELS_REPORT: String = "log-rules-migration-report.txt"
+const LEVELS_HEADING: String = "# Log levels, from log-rules.json (FEAT.456): the last matching rule wins"
+const MOST_CHOICES: int = 16
+const HIGHLIGHT_SEPARATOR: String = " => "
+const CONDITION_SEPARATOR: String = " @ "
 const TELL_NOTICE: String = "* tells you * => green bold notice"
 const TELL_PULSE: String = "* tells you * => green bold pulse"
 const OLD_GAGS_STATE: String = "gags-state.json"
@@ -115,6 +126,8 @@ static func run(root: String) -> PackedStringArray:
 		said.append_array(migrate_includes(root))
 		said.append_array(ConfigMove.run(root))
 	said.append_array(migrate_tell_notice(root))
+	said.append_array(migrate_highlights(root))
+	said.append_array(migrate_log_rules(root))
 	return said
 
 static func flat_passes(root: String) -> PackedStringArray:
@@ -139,10 +152,10 @@ static func flat_passes(root: String) -> PackedStringArray:
 			if made == text:
 				continue
 			if not FileAccess.file_exists(path + ".bak"):
-				AtomicFile.write_text(path + ".bak", text)
-			AtomicFile.write_text(path, made)
+				put(path + ".bak", text)
+			put(path, made)
 			said.append("%s: %s (the file before: %s.bak)" % [name, pass_info[2], name])
-		AtomicFile.write_text(mark, "Rules rewritten once: %s.\n" % pass_info[2])
+		put(mark, "Rules rewritten once: %s.\n" % pass_info[2])
 	return said
 
 static func migrate_tell_notice(root: String) -> PackedStringArray:
@@ -156,9 +169,9 @@ static func migrate_tell_notice(root: String) -> PackedStringArray:
 		var at: int = lines.find(TELL_NOTICE)
 		if at >= 0:
 			lines[at] = TELL_PULSE
-			AtomicFile.write_text(path, "\n".join(lines))
+			put(path, "\n".join(lines))
 			said.append("%s: a tell glows in the Log and floats above the action bar, without a second notice beside your frame" % HIGHLIGHTS)
-	AtomicFile.write_text(mark, "Rules rewritten once: the starter tell Highlight's notice became a pulse.\n")
+	put(mark, "Rules rewritten once: the starter tell Highlight's notice became a pulse.\n")
 	return said
 
 static func migrate_includes(root: String) -> PackedStringArray:
@@ -175,11 +188,11 @@ static func migrate_includes(root: String) -> PackedStringArray:
 		var before: String = FileAccess.get_file_as_string(into) if FileAccess.file_exists(into) else ""
 		if not ("#include %s" % MOVED_TO) in before.split("\n"):
 			if not before.is_empty() and not FileAccess.file_exists(into + ".bak"):
-				AtomicFile.write_text(into + ".bak", before)
-			AtomicFile.write_text(into, "#include %s\n%s" % [MOVED_TO, before])
+				put(into + ".bak", before)
+			put(into, "#include %s\n%s" % [MOVED_TO, before])
 			said.append("%s: #include %s added: the shipped defaults that were the user's own habits live in the include file %s"
 				% [into.get_file(), MOVED_TO, MOVED_TO] + (" now (the file before: %s.bak)" % into.get_file() if not before.is_empty() else " now"))
-	AtomicFile.write_text(mark, "Rules rewritten once: #include %s for a folder in use before FEAT.394.\n" % MOVED_TO)
+	put(mark, "Rules rewritten once: #include %s for a folder in use before FEAT.394.\n" % MOVED_TO)
 	return said
 
 static func migrate_gags(root: String) -> PackedStringArray:
@@ -199,10 +212,10 @@ static func migrate_gags(root: String) -> PackedStringArray:
 			var before: String = FileAccess.get_file_as_string(into) if FileAccess.file_exists(into) else ""
 			if not before.is_empty() and not before.ends_with("\n"):
 				before += "\n"
-			AtomicFile.write_text(into, before + "# The Gags of gags.txt (FEAT.368)\n" + "\n".join(lines) + "\n")
+			put(into, before + "# The Gags of gags.txt (FEAT.368)\n" + "\n".join(lines) + "\n")
 			said.append("%s: the Gag list's rules are #gag lines in %s now (the list before: %s.bak)" % [OLD_GAGS, into.get_file(), OLD_GAGS])
 		DirAccess.rename_absolute(old, old + ".bak")
-	AtomicFile.write_text(mark, "Rules rewritten once: gags.txt became #gag actions.\n")
+	put(mark, "Rules rewritten once: gags.txt became #gag actions.\n")
 	return said
 
 static func gag_lines(text: String, off: Array) -> PackedStringArray:
@@ -216,7 +229,7 @@ static func gag_lines(text: String, off: Array) -> PackedStringArray:
 		if body.begins_with("[") and body.ends_with("]"):
 			group = body.substr(1, body.length() - 2).strip_edges()
 			continue
-		var patterns: PackedStringArray = ActionPattern.from_gag_rule(body)
+		var patterns: PackedStringArray = patterns_of_gag_rule(body)
 		if patterns.is_empty():
 			out.append("# not migrated (FEAT.368: powwow's patterns have no regex or colour condition): %s" % body)
 			continue
@@ -229,3 +242,281 @@ static func gag_lines(text: String, off: Array) -> PackedStringArray:
 			out.append(InputProfile.action_line({"label": label, "pattern": pattern, "commands": "", "gag": true,
 				"on": not (group in off)}))
 	return out
+
+
+static func patterns_of_gag_rule(rule: String) -> PackedStringArray:
+	var body: String = rule.strip_edges()
+	if body.is_empty() or body.begins_with("re:") or body.contains(CONDITION_SEPARATOR):
+		return PackedStringArray()
+	var made: PackedStringArray = ["^"]
+	var slot: int = 0
+	var at: int = 0
+	while at < body.length():
+		var c: String = body[at]
+		var add: PackedStringArray = []
+		if c == "\\" and at + 1 < body.length():
+			add.append(literal_piece(body[at + 1]))
+			at += 2
+		elif c == "*" or (c == "%" and at + 1 < body.length() and body[at + 1] in ["w", "d"]):
+			slot += 1
+			if slot > 9:
+				return PackedStringArray()
+			add.append(("&%d" if c == "*" else "$%d") % slot)
+			at += 1 if c == "*" else 2
+		elif c == "{":
+			var close: int = body.find("}", at)
+			if close < 0:
+				return PackedStringArray()
+			for option: String in body.substr(at + 1, close - at - 1).split("|"):
+				var written: String = ""
+				for character: String in option:
+					written += literal_piece(character)
+				add.append(written)
+			at = close + 1
+		else:
+			add.append(literal_piece(c))
+			at += 1
+		var grown: PackedStringArray = []
+		for start: String in made:
+			for piece: String in add:
+				grown.append(start + piece)
+		if grown.size() > MOST_CHOICES:
+			return PackedStringArray()
+		made = grown
+	return made
+
+static func literal_piece(c: String) -> String:
+	return "\\" + c if c in ["\\", "$", "&"] else c
+
+static func placeholder_slot(rule: String, placeholder: int) -> int:
+	var seen: int = 0
+	var slot: int = 0
+	var at: int = 0
+	while at < rule.length():
+		var c: String = rule[at]
+		if c == "\\":
+			at += 2
+			continue
+		if c == "*" or (c == "%" and at + 1 < rule.length() and rule[at + 1] in ["w", "d"]):
+			seen += 1
+			slot += 1
+			at += 1 if c == "*" else 2
+		elif c == "{":
+			seen += 1
+			var close: int = rule.find("}", at)
+			if seen == placeholder:
+				return -1
+			at = close + 1 if close > at else rule.length()
+			continue
+		else:
+			at += 1
+			continue
+		if seen == placeholder:
+			return slot
+	return -1
+
+static func mark_lines_of(text: String, off: Array) -> Dictionary:
+	var groups: Array[PackedStringArray] = []
+	var report: PackedStringArray = []
+	var group: String = ""
+	var used: Dictionary[String, int] = {}
+	for raw: String in text.split("\n"):
+		var body: String = raw.strip_edges()
+		if body.is_empty() or body.begins_with("#"):
+			continue
+		if body.begins_with("[") and body.ends_with("]"):
+			group = body.substr(1, body.length() - 2).strip_edges()
+			continue
+		var cut: int = body.rfind(HIGHLIGHT_SEPARATOR)
+		if cut <= 0:
+			report.append("not migrated, no style after \" => \": %s" % body)
+			continue
+		var rule: String = body.substr(0, cut).strip_edges()
+		var style: String = body.substr(cut + HIGHLIGHT_SEPARATOR.length()).strip_edges()
+		if rule.contains(CONDITION_SEPARATOR):
+			report.append("not migrated, it used a colour condition (the part's colour in MUME's own text): %s" % body)
+			continue
+		if rule.begins_with("re:"):
+			report.append("not migrated, it was a regular expression: %s" % body)
+			continue
+		var patterns: PackedStringArray = patterns_of_gag_rule(rule)
+		if patterns.is_empty():
+			report.append("not migrated, no pattern could be made of it: %s" % body)
+			continue
+		var part: String = ""
+		var words: String = style
+		var colon: int = style.rfind(":")
+		if colon >= 0:
+			part = style.substr(0, colon).strip_edges()
+			words = style.substr(colon + 1)
+		var colour: String = ""
+		var bold: bool = false
+		var attention: int = 1
+		var valid: bool = true
+		for word: String in words.to_lower().split(" ", false):
+			if LineFates.PALETTE.has(word) and colour.is_empty():
+				colour = word
+			elif word == "bold":
+				bold = true
+			elif LineFates.ATTENTION.has(word):
+				attention = maxi(attention, int(LineFates.ATTENTION[word]))
+			else:
+				valid = false
+		if not valid or (colour.is_empty() and not bold):
+			report.append("not migrated, the style is not one: %s" % body)
+			continue
+		var slot: int = 0
+		var part_text: String = ""
+		if part.length() == 2 and part[0] == "$" and part[1] >= "1" and part[1] <= "9":
+			slot = placeholder_slot(rule, int(part[1]))
+			if slot < 0:
+				report.append("migrated without its part, the part was a {a|b} choice: %s" % body)
+		elif not part.is_empty():
+			part_text = part
+		var label: String = ""
+		if group in off:
+			var name: String = InputProfile.slug(group)
+			if CommandEngine.valid_name(name):
+				used[name] = int(used.get(name, 0)) + 1
+				label = "-" + (name if used[name] == 1 else "%s.%d" % [name, used[name]])
+		var written: PackedStringArray = []
+		for pattern: String in patterns:
+			var one: Dictionary = {"label": label.trim_prefix("-"), "pattern": pattern, "commands": "", "on": not label.begins_with("-"),
+				"gag": false, "rule": "mark", "colour": colour, "bold": bold, "attention": attention,
+				"part_slot": maxi(slot, 0), "part_text": part_text}
+			written.append(InputProfile.action_line(one))
+		groups.append(written)
+	groups.reverse()
+	var lines: PackedStringArray = []
+	for written: PackedStringArray in groups:
+		lines.append_array(written)
+	return {"lines": lines, "report": report}
+
+static func migrate_highlights(root: String) -> PackedStringArray:
+	var said: PackedStringArray = []
+	var mark: String = root.path_join(MARK_MARKS)
+	if FileAccess.file_exists(mark) or not DirAccess.dir_exists_absolute(root):
+		return said
+	var old: String = root.path_join(HIGHLIGHTS)
+	if FileAccess.file_exists(old):
+		var off: Array = []
+		var state_path: String = root.path_join(HIGHLIGHTS_STATE)
+		var state: Variant = JsonFile.read(state_path) if FileAccess.file_exists(state_path) else null
+		if state is Dictionary:
+			off = (state as Dictionary).get("off", [])
+		var made: Dictionary = mark_lines_of(FileAccess.get_file_as_string(old), off)
+		var lines: PackedStringArray = made["lines"]
+		var report: PackedStringArray = made["report"]
+		if not lines.is_empty():
+			var into: String = ConfigTree.core_path(root)
+			var before: String = FileAccess.get_file_as_string(into) if FileAccess.file_exists(into) else ""
+			if not before.is_empty() and not FileAccess.file_exists(into + ".bak"):
+				put(into + ".bak", before)
+			if not before.is_empty() and not before.ends_with("\n"):
+				before += "\n"
+			DirAccess.make_dir_recursive_absolute(into.get_base_dir())
+			put(into, before + "\n" + MARKS_HEADING + "\n" + "\n".join(lines) + "\n")
+			said.append("%s: its %d Highlights are #mark lines in %s now, the last matching one winning (the list before: %s.bak)" % [
+				HIGHLIGHTS, lines.size(), into.get_file(), HIGHLIGHTS])
+		if not report.is_empty():
+			put(root.path_join(MARKS_REPORT), "Highlights that could not become #mark lines (the list before: %s.bak):\n%s\n" % [
+				HIGHLIGHTS, "\n".join(report)])
+			said.append("%s: %d Highlights were not migrated, they are listed in %s" % [HIGHLIGHTS, report.size(), MARKS_REPORT])
+		DirAccess.rename_absolute(old, old + ".bak")
+		if FileAccess.file_exists(state_path):
+			DirAccess.rename_absolute(state_path, state_path + ".bak")
+	put(mark, "Rules rewritten once: highlights.txt became #mark lines.\n")
+	return said
+
+static func put(path: String, text: String) -> void:
+	AtomicFile.write_text(path, text)
+
+static func pattern_of_template(template: String) -> String:
+	var out: String = "^"
+	var slot: int = 0
+	var at: int = 0
+	while at < template.length():
+		var c: String = template[at]
+		var named: String = template.substr(at, 3)
+		if c == "\\" and at + 1 < template.length():
+			out += literal_piece(template[at + 1])
+			at += 2
+		elif named in ["<N>", "<O>", "<Q>", "<#>"] or c == "*":
+			slot += 1
+			if slot > 9:
+				return ""
+			out += ("$%d" if named == "<#>" else "&%d") % slot
+			at += 1 if c == "*" else 3
+		else:
+			out += literal_piece(c)
+			at += 1
+	return out
+
+static func level_lines_of(kept: Dictionary) -> Dictionary:
+	var lines: PackedStringArray = []
+	var report: PackedStringArray = []
+	for rule: Variant in kept.get("user", []):
+		if not rule is Dictionary:
+			continue
+		var fields: Dictionary = rule
+		var shown: String = JSON.stringify(fields)
+		var priority: int = TypedRead.int_of(fields, "priority", -1)
+		var tags: Array = fields.get("tags", []) if fields.get("tags") is Array else []
+		var why: String = ""
+		if priority < 0 or priority > 10:
+			why = "no level from 0 to 10"
+		elif not str(fields.get("regex", "")).is_empty():
+			why = "it was a regular expression"
+		elif not (fields.get("when", {}) as Dictionary).is_empty() or not (fields.get("notTags", []) as Array).is_empty():
+			why = "it had a condition (in a fight, in a group, the race, the hit points, tags that must be absent)"
+		elif str(fields.get("route", "log")) != "log":
+			why = "it showed the line on the screen as well, which a level cannot say"
+		elif not str(fields.get("text", "")).strip_edges().is_empty() and not tags.is_empty():
+			why = "it asked for both words and tags"
+		if why.is_empty():
+			var text: String = str(fields.get("text", "")).strip_edges()
+			if not text.is_empty():
+				var pattern: String = pattern_of_template(text)
+				if pattern.is_empty():
+					why = "it had more than nine placeholders"
+				else:
+					lines.append(InputProfile.action_line({"label": "", "pattern": pattern, "commands": "", "on": true, "gag": false,
+						"rule": "gag" if priority == 0 else "level", "level": priority}))
+			elif tags.size() == 1 and LineFates.is_kind_id(str(tags[0])):
+				lines.append(InputProfile.action_line({"label": "", "pattern": str(tags[0]), "commands": "", "on": true, "gag": false,
+					"rule": "level", "level": priority}))
+			else:
+				why = "it named tags that are no kind of line the engine knows"
+		if not why.is_empty():
+			report.append("not migrated, %s: %s" % [why, shown])
+	for id: Variant in kept.get("disabled", []):
+		report.append("not migrated, a shipped rule you switched off (%s): #level KIND=N sets a kind of line again" % str(id))
+	return {"lines": lines, "report": report}
+
+static func migrate_log_rules(root: String) -> PackedStringArray:
+	var said: PackedStringArray = []
+	var mark: String = root.path_join(MARK_LEVELS)
+	if FileAccess.file_exists(mark) or not DirAccess.dir_exists_absolute(root):
+		return said
+	var old: String = root.path_join(LOG_RULES)
+	if FileAccess.file_exists(old):
+		var data: Variant = JsonFile.read(old)
+		var made: Dictionary = level_lines_of(data if data is Dictionary else {})
+		var lines: PackedStringArray = made["lines"]
+		var report: PackedStringArray = made["report"]
+		if not lines.is_empty():
+			var into: String = ConfigTree.core_path(root)
+			var before: String = FileAccess.get_file_as_string(into) if FileAccess.file_exists(into) else ""
+			if not before.is_empty() and not FileAccess.file_exists(into + ".bak"):
+				put(into + ".bak", before)
+			if not before.is_empty() and not before.ends_with("\n"):
+				before += "\n"
+			DirAccess.make_dir_recursive_absolute(into.get_base_dir())
+			put(into, before + "\n" + LEVELS_HEADING + "\n" + "\n".join(lines) + "\n")
+			said.append("%s: its %d Log rules are #level lines in %s now (the file before: %s.bak)" % [LOG_RULES, lines.size(), into.get_file(), LOG_RULES])
+		if not report.is_empty():
+			put(root.path_join(LEVELS_REPORT), "Log rules that could not become #level lines (the file before: %s.bak):\n%s\n" % [LOG_RULES, "\n".join(report)])
+			said.append("%s: %d Log rules were not migrated, they are listed in %s" % [LOG_RULES, report.size(), LEVELS_REPORT])
+		DirAccess.rename_absolute(old, old + ".bak")
+	put(mark, "Rules rewritten once: log-rules.json became #level lines.\n")
+	return said

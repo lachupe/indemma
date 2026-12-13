@@ -16,8 +16,8 @@ const PAGES: Dictionary[String, String] = {
 	"loop": "#audio {loop} {ID}: the sound ID looping until #audio {stop} {ID}; up to 4 sounds can loop at once",
 	"stop": "#audio {stop} {ID|all}: the sound ID stopped, or every sound a command started",
 	"list": "#audio {list} [{TEXT}]: the catalogue's ids (those holding TEXT), with what each is, whether it has a file and whether it sounds now",
-	"volume": "#audio {volume} {master|music|ambience|effects|notify} {0-100}: a volume, as Settings › Sound sets it",
-	"mute": "#audio {mute} {all|music|ambience|effects|notify}: every sound, the music, the ambience, the effects or the notifications off, as Settings › Sound does",
+	"volume": "#audio {volume} {master|music|ambience|effects|notify} {0-100}: a volume, as Settings › Sound & Alerts sets it",
+	"mute": "#audio {mute} {all|music|ambience|effects|notify}: every sound, the music, the ambience, the effects or the notifications off, as Settings › Sound & Alerts does",
 	"unmute": "#audio {unmute} {all|music|ambience|effects|notify}: on again",
 }
 

@@ -6,6 +6,72 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-13 — A deleted or changed native library descriptor no longer makes the baked room tiles read as stale, so rooms are not produced at run time after native library work.
+
+## 2026-12-13 — The graphical Keymap overlay (Game › Keymap… or #window keymap) displays every bound keyboard, numpad and mouse input live with search, click-to-highlight and direct link to Client Settings.
+
+## 2026-12-13 — Tickets: file FIX.1129, FIX.1130, and FIX.1131 from player intake.
+
+## 2026-12-13 — A keymap overlay (Game > Keymap…, the ? key) draws the keyboard, number pad and mouse with what each key does, and a legend below.
+
+## 2026-12-13 — The startup test plays an offline character again, so it checks the start and in-game windows instead of failing on an empty list
+
+## 2026-12-13 — internal
+
+## 2026-12-13 — internal
+
+## 2026-12-13 — The login's "Use the terminal" now opens the command line with a way back to the form; "Remember me" is removed for now; nothing before the game reacts to right clicks; the start screen shows only Sound, Settings and Quit at the top.
+
+## 2026-12-13 — The character select handles accounts of a hundred characters with search, side, race and class filters, sorting and pins, and a first login shows MUME's facts read only beside every Indemma choice.
+
+## 2026-12-13 — A change to the UI theme no longer makes the baked room tiles read as stale, so rooms are no longer produced at run time after UI work.
+
+## 2026-12-13 — New worktrees no longer stop on the retired gag native library
+
+## 2026-12-13 — The status page's session output finds new sessions at once and keeps working while the board tab is closed
+
+## 2026-12-13 — A fresh worktree no longer stops on a leftover libgag_index.so after the gag library was retired.
+
+## 2026-12-13 — A call for rescue from your group shows a Rescue button on the quick bar, beside one for the member most hurt
+
+## 2026-12-13 — Your Log rules (log-rules.json) are now #level lines in your Core file; the MMapper rule editor is gone from the Log menu, and Edit Line Fate… does the same job
+
+## 2026-12-13 — The Log & Transcript settings hold one table of your gags, Log levels and marks with an On switch, Edit and Remove for each, and a Log line's menu has one Edit Line Fate… entry
+
+## 2026-12-13 — Gags, Log levels and highlights now share one engine: #level and #mark join #gag, and the Log menu's Gag and Highlight open one Edit Line Fate dialog (your highlights.txt moved into #mark lines in your Core file, the old file kept as .bak)
+
+## 2026-12-13 — Client Settings rework notes recorded on its tickets.
+
+## 2026-12-13 — Client Settings opens from the capture tool and the menu under its new name.
+
+## 2026-12-13 — Client Settings is one master-detail editor with six sub-tabs, a multi-line command editor with a live syntax check, and a Slots & Quick tab that replaces the skill picker popup.
+
+## 2026-12-13 — Settings are now seven categories in three groups; Comfort lives under Gameplay & Discovery, keys and aliases under Client Settings.
+
+## 2026-12-13 — The client ships a manual and a prompt that lets an AI convert a Powwow, TinTin++, Mudlet, JMC or zMUD setup into your rules files.
+
+## 2026-12-13 — Aliases, keys and actions can be written over several lines in { } blocks, and saving from the editor keeps your comments.
+
+## 2026-12-13 — Interface ships Spectral, Fira Sans, and JetBrains Mono, lifts Westmarch/Imladris/Gondor with distinct surface tiers, adds subtle character-aware Free Peoples and Dark Side engraved window ornaments (toggleable in Settings > Interface > Window ornaments), backs the top-right menu strip, fixes the Settings rail highlight, and expands the Settings workspace.
+
+## 2026-12-13 — Double-click a room to walk there by the shortest way you know, stopping on a fight, a refusal, a movement key or Escape
+
+## 2026-12-13 — Double-click a room to walk there step by step by the shortest way your character knows; a fight, a refusal, a step by hand or Escape stops the walk.
+
+## 2026-12-13 — A change to a native C++ library no longer counts as bake code, so UI and engine-library work never needs a world bake.
+
+## 2026-12-12 — The facts table lists the ticket priority and the page's priority requests
+
+## 2026-12-12 — The status page keeps what you opened across refreshes, lets you set P0-P3 on any ticket row, and sends a quick message from each session card
+
+## 2026-12-12 — The status page shows each session's live output in its own tab, with a message box and an Open in Claude link
+
+## 2026-12-12 — Sessions hand ticket changes over at once and list a track's tickets in its goals row, so the status board shows them
+
+## 2026-12-12 — On the status page, what you accept or answer leaves the open list at once and waits in a folded 'You decided' list until it closes
+
+## 2026-12-12 — The status page shows a one-click #goto chip and the pictures for each ticket, tags sessions and senders laptop or arch, and hides sessions silent for over 36 hours
+
 ## 2026-12-12 — The status page fetches pictures from the test machine again, and its acceptance list matches what waits on you
 
 ## 2026-12-12 — The status page has tabs (tickets and machines first; acceptance, communication, landings, tracks and topics) and you can read and send board messages from it
@@ -230,70 +296,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-09 — The game no longer stalls every five seconds while connected (the ping was a whole process start); no font asks the system for a glyph any more.
 
 ## 2026-12-09 — Text never waits for the system's fonts any more (part of the Fornost gate freeze).
-
-## 2026-12-09 — The game no longer starts a ping process while connected: no more stutter or music dropouts every five seconds.
-
-## 2026-12-09 — The game no longer stutters every five seconds while connected (the link-quality ping).
-
-## 2026-12-09 — Halls, caves, streets and forests give fights, spells and footsteps their own echo.
-
-## 2026-12-09 — The unused TinTin++ reader is removed from the client.
-
-## 2026-12-09 — Footsteps by the ground, hooves when riding, wading and swimming sounds.
-
-## 2026-12-09 — Fights, spells and casting have sounds; your character cries out when hit.
-
-## 2026-12-09 — The client's config levels are system, core and character (ADR 0305).
-
-## 2026-12-09 — The client design now has gags as Log level 0 and configs as system, core, player and character files (ADR 0304).
-
-## 2026-12-09 — Fight sounds remade after the first listen: real sword clashes and shield blocks, heavier blows, a breaking sound for a hit that shatters, and a sound for a group tell
-
-## 2026-12-09 — Fights now sound: swings, hits, parries, blocks and dodges from where they happen, damage on you, and a ping for a tell while you are idle
-
-## 2026-12-09 — The built-in client keeps powwow syntax; its design for configs, templates, slots and one line engine is written (ADR 0302).
-
-## 2026-12-09 — The land drawn from the pre-drawn textures uses a smaller shader of its own, which no longer contains the ground cover and road decisions the pre-drawing already made.
-
-## 2026-12-09 — Spell sound moments now say the spell's group and the caster's voice (elven, west, orc, black, fell, plain)
-
-## 2026-12-09 — Bug hunt, client fixes (FIX.1011, FIX.1009, FIX.1007)
-
-- The freeze on entering Fornost's gate room is fixed: a door button whose colour two rules kept rewriting looped forever.
-- A fresh install no longer lets you log in while the first shader compile is unfinished (the empty world); a start that was killed no longer counts as warmed up.
-- The Mobs panel no longer calls a model made for a mob a hand's choice.
-- Tests: a broken or runaway test ends in seconds, tests no longer share one user folder, and a busy test machine no longer fails a gate.
-
-## 2026-12-09 — Tickets for the empty world during the first shader compile, and for music that stutters.
-
-## 2026-12-08 — Walls, towers and city walls no longer come out plain white when their models finish loading after the place is drawn.
-
-## 2026-12-08 — Walking and discovering rooms no longer redraws the whole land round the camera: only the part a change reaches is drawn again, nearest first.
-
-## 2026-12-08 — The acceptance round's verdicts are applied, and 44 new reports are packed for debugging.
-
-## 2026-12-08 — A ticket for gates that fail only because the test machine is busy.
-
-## 2026-12-08 — The white-walls regression ticket has its second place, Tharbad's south gate.
-
-## 2026-12-08 — Two tickets: far walls lit white in the Blue Mountains halls, and the profile list's Role column.
-
-## 2026-12-08 — Fourteen landed fixes wait for the user's acceptance without pictures.
-
-## 2026-12-08 — The 0.2.0 notes no longer promise more for older Macs than was tested.
-
-## 2026-12-08 — Old GPUs is listed among the unfinished topics, with its hand-over.
-
-## 2026-12-08 — The 0.2.0 thank-you says what really happened.
-
-## 2026-12-08 — The launcher's What's new text no longer breaks its sentences in the middle.
-
-## 2026-12-08 — A ticket asks for city and special-place ambience in the sound system.
-
-## 2026-12-08 — The 0.2.0 release has its What's new text for players.
-
-## 2026-12-08 — Each release can now carry a plain-words "What's new" that the launcher shows while it updates (FEAT.558)
-
-## 2026-12-08 — The shader warm-up at start compiles only the shaders the first view needs; the rest follow while you play.
-
-## 2026-12-08 — The launcher has a Graphics panel: pick the preset and the start settings before Play; it is pre-selected for your graphics card and opens by itself after a start that did not finish.

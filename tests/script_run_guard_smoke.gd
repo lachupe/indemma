@@ -36,20 +36,12 @@ func run() -> void:
 	check(ConfigTree.mirror(probe).is_empty(), "nor the mirror of the shipped files")
 	FileAccess.open(probe.path_join("aliases.txt"), FileAccess.WRITE).store_string("#do x\n")
 	check(RulesMigration.run(probe).is_empty(), "RulesMigration rewrites nothing in the player's folder")
-	var rules := LineRuleList.new()
-	rules.folder = probe
-	rules.file_name = "highlights.txt"
-	rules.state_name = "highlights-state.json"
-	rules.write_file("# probe\n")
-	rules.save_state()
-	rules.free()
 	check(ProfileStore.touches_users_profiles(ProfileStore.DEFAULT_ROOT), "ProfileStore keeps nothing in the player's profiles")
 	OS.unset_environment(ScriptRun.PLAYERS_ROOT_ENV)
 	check_eq(Array(DirAccess.get_files_at(probe)), ["aliases.txt"], "the player's folder holds only what the test wrote itself")
 	check(DirAccess.get_directories_at(probe).is_empty(), "and no folder")
 	DirAccess.remove_absolute(probe.path_join("aliases.txt"))
 	DirAccess.remove_absolute(probe)
-	# The scratch folder players() made (LineRuleList.new() asks it too): empty, since every write was refused.
 	DirAccess.remove_absolute(moved.trim_suffix("/"))
 	if failed:
 		print("script run guard FAILED")

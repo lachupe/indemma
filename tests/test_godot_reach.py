@@ -64,6 +64,22 @@ class Reach(unittest.TestCase):
             reach = manifest.gd_files("tools/entry.gd", root=root)
             self.assertEqual(reach, ["src/deep.gd", "src/hub_a.gd", "src/hub_b.gd", "src/hub_z.gd", "src/leaf.gd", "src/log.gd", "tools/entry.gd"])
 
+    def test_a_boot_resource_counts_only_by_the_scripts_it_carries(self):
+        with tempfile.TemporaryDirectory() as root:
+            def put(rel, text):
+                os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
+                with open(os.path.join(root, rel), "w") as handle:
+                    handle.write(text)
+            put("tools/entry.gd", "extends SceneTree\n")
+            put("project.godot", "[application]\n\nboot_splash/image=\"res://assets/splash.png\"\n\n[gui]\n\n"
+                "theme/custom=\"res://assets/theme.tres\"\n")
+            put("assets/splash.png", "png")
+            put("assets/theme.tres", "[gd_resource type=\"Theme\" format=3]\n\n[resource]\ndefault_font_size = 14\n")
+            self.assertEqual(manifest.gd_files("tools/entry.gd", root=root), ["tools/entry.gd"])
+            put("assets/theme.tres", "[gd_resource type=\"Theme\" format=3]\n\n[ext_resource type=\"Script\" path=\"res://src/themed.gd\" id=\"1\"]\n")
+            put("src/themed.gd", "extends RefCounted\n")
+            self.assertEqual(manifest.gd_files("tools/entry.gd", root=root), ["src/themed.gd", "tools/entry.gd"])
+
     def test_the_reach_holds_the_data_files_a_script_names(self):
         """A data file a reached script reads by a res:// literal is in the reach (review 2026-11-10 item 2: a word table's edit had landed
         with no bake); a folder by its files, a file of data/world/ the bake does not write; a bake output and a literal in a comment are

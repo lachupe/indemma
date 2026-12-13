@@ -23,6 +23,14 @@ main="$(cd "$(git rev-parse --git-common-dir)/.." && pwd)"
 # sums, BAKE.17: a count passed a data/world of another release). A first Godot run in a worktree makes its own near-empty
 # .godot/imported (1,112 of 32,368 files on 2026-10-21) and every smoke then fails with thousands of "Cannot open file
 # res://.godot/imported/..." errors; a pack not pulled fails tests with FileNotFoundError (data/world/height.bin).
+extension_list() {
+  local file folder
+  while IFS= read -r file; do
+    folder="$(dirname "$file")"
+    while [[ "$folder" != . && ! -e "$folder/.gdignore" ]]; do folder="$(dirname "$folder")"; done
+    if [[ "$folder" == . ]]; then echo "res://$file"; fi
+  done < <(git ls-files '*.gdextension' | sort)
+}
 count_files() { [[ -d "$1" ]] && find -L "$1" -type f 2>/dev/null | wc -l || echo 0; }
 missing_list() {
   local missing=() want have pack folder
@@ -40,6 +48,7 @@ missing_list() {
       world="$(python3 tools/store_check.py world-ready 2>/dev/null)" || missing+=("${world:-the world pack (tools/store_check.py world-ready failed)}")
     fi
   fi
+  [[ "$(extension_list)" == "$(cat .godot/extension_list.cfg 2>/dev/null)" ]] || missing+=(".godot/extension_list.cfg as the project's .gdextension files")
   local lib
   # A library renamed or dropped (tools/native_libs.py OLD_LIBS, FEAT.427) may still be in the main checkout: not missing.
   local old
@@ -96,4 +105,5 @@ elif [[ -d "$main/.godot" ]]; then
   done
   echo "Filled the missing files of .godot/imported from $main/.godot"
 fi
+mkdir -p .godot && extension_list > .godot/extension_list.cfg
 python3 tools/native_libs.py restore || echo "native libraries: the GDScript fallback is used (native/README.md)" >&2

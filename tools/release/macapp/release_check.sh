@@ -73,7 +73,7 @@ release_of() { python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["
 start_app first
 grep -q "^launcher: step RESTARTING" "$work/first.log" || { echo "release_check: the app did not start the installed launcher" >&2; exit 1; }
 [[ "$(installed)" == "$(release_of r1)" ]] || { echo "release_check: installed $(installed), not $(release_of r1)" >&2; exit 1; }
-for file in indemma launcher libband_body.dylib libgag_index.dylib libmumecore_godot.dylib override.cfg indemma.pck launcher.pck launcher.cfg; do
+for file in indemma launcher libband_body.dylib libmumecore_godot.dylib override.cfg indemma.pck launcher.pck launcher.cfg; do
   [[ -s "$root/$file" ]] || { echo "release_check: $file is not installed" >&2; exit 1; }
 done
 [[ -x "$root/indemma" && -x "$root/launcher" ]] || { echo "release_check: the engine is not executable" >&2; exit 1; }

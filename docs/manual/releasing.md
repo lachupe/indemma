@@ -133,8 +133,8 @@ deployment target and builder.sh's bytes. A run takes it from `actions/cache` (t
 at once (`qt-store`). The libraries' key uses the builder key where Linux and Windows use the image digest; every part
 of it is in the repository, so the test machine can key and fetch the macOS libraries on Linux.
 
-`native.sh --platform=macos` (on a Mac; elsewhere only the store's copy) builds `libband_body.dylib`,
-`libgag_index.dylib` and `libmumecore_godot.dylib`, each one universal file, stripped and ad-hoc signed, with
+`native.sh --platform=macos` (on a Mac; elsewhere only the store's copy) builds `libband_body.dylib` and
+`libmumecore_godot.dylib`, each one universal file, stripped and ad-hoc signed, with
 `-ffile-prefix-map` (no build folder in the bytes), SOURCE_DATE_EPOCH, QT_RCC_SOURCE_DATE_OVERRIDE and ZERO_AR_DATE
 (FIX.802). Apple's linker has no `--exclude-libs`, so each CMakeLists exports the entry symbol alone
 (`-exported_symbol`): no Qt or godot-cpp symbol meets Godot's. `native_store.py check --platform=macos` reads Mach-O

@@ -6,7 +6,7 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-blocked_on: "user"
+blocked_on: ""
 ---
 
 # FIX.892 — A rock's top stacked over its foot draws no rock: the cell's land should rise from the foot to the top (22650, 17792; FIX.568 follow-up)
@@ -52,3 +52,7 @@ The question: Should a stacked outdoor room "on top of" a rock make its cell's l
 The user's words (tools/accept.py, 2026-12-08-2309.json):
 
 > Lets go for the model, i think. It feels like our terrain mechanics here are too brittle
+
+## Coordinator's decision 2026-12-12
+
+The user handed the call to the coordinator ("YOU DECIDE", 2026-12-12) and had already leaned to the model on 2026-12-08 ("Lets go for the model, i think. It feels like our terrain mechanics here are too brittle"). Decision: a rock model, not a raised cell. A placed rock (reuse first, else a model request row) stands on the foot room's cell, its top at the stacked room's floor; the sheer sides are the model's, the descent side (22650: west) gets the model's walkable slope. The rule covers every stacked outdoor room whose words put it on a rock (22650 over 9108, 17792 over 10287); tree tops stay out. No change to the planes stage. Next: the place-assets owner picks or requests the rock model.

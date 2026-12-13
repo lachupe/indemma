@@ -1,11 +1,14 @@
 ---
 id: "FEAT.579"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+landed: "0760357d5de6 2026-12-13"
+stage: "shots"
+stage_note: "landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.579 — Player manual for the client language and the prompt that lets an AI convert another client's config

@@ -1,7 +1,7 @@
-"""The props pieces (release step props) stand a landmark the words see through a way in the room beyond only
+"""The released props (release step props, as overlay.var holds them) stand a landmark the words see through a way in the room beyond only
 (FIX.465, bake/props/decide.py Baker.seen_beyond(); the registry row prop.room's check of what is drawn): no room's landmark of a kind
 (LANDMARK_PLACES, one a room) placed on a side whose way leads to a room that stands the same kind of its own, not placed back
-towards it. The pieces are what the overlay is made of, item by item.
+towards it.
 """
 # reads: world
 import gzip
@@ -14,7 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 sys.path.insert(0, ROOT)  # the project, for the package bake
 from bake.props import decide as pb  # noqa: E402
-from bake.props import pieces  # noqa: E402
+from bake.props import released  # noqa: E402
 from bake.props.where import where_of  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 
@@ -29,9 +29,7 @@ class SeenBeyondLayer(unittest.TestCase):
             self.skipTest('no map here')
         if not path or not os.path.exists(path):
             self.skipTest('no map here')
-        layer = {'rooms': pieces.load()}
-        if not layer['rooms']:
-            self.skipTest('the store holds no props pieces here (release step props)')
+        layer = {'rooms': released.rooms()}
         with open(pb.RULES, encoding='utf-8') as f:
             kinds = json.load(f)['kinds']
         mm = pb.rr.load(path)

@@ -234,36 +234,71 @@ class FarLevels(unittest.TestCase):
         self.assertEqual(sorted(self.redrawn(after)), sorted(stopped.calls[0][3:]))
         self.assertEqual(self.redrawn(after), [])
 
-    def test_another_driver_draws_every_tile_again_and_never_mixes(self):
+    def cold_on(self, world, driver):
+        from bake.shared import store as store_mod
+        return fl.build(world.reads(), Drawer(driver=driver), store=store_mod.Store(os.path.join(self.tmp.name, "cold-%s.sqlite" % len(driver))),
+                        say=lambda line: None)
+
+    def test_another_driver_at_planning_draws_every_tile_again_though_no_input_changed(self):
         world = World(self.window)
         keys = fl.tiles_of(all_land())
         fl.build(world.reads(), Drawer(), store=self.store, say=lambda line: None)
-        after = world.copy()
-        after.cell("fields.grounds", BOX["west"] + 10, BOX["north"] - 10)[...] = 1
         other = Drawer(driver="another driver")
-        fl.build(after.reads(), other, store=self.store, say=lambda line: None)
-        self.assertEqual(sorted(other.calls[0] + other.calls[1]), sorted(keys))
-        self.assertEqual(self.redrawn(after), [])
+        blobs = fl.build(world.reads(), other, store=self.store, say=lambda line: None)
+        self.assertEqual([sorted(call) for call in other.calls], [sorted(keys)])
+        self.assertEqual(blobs, self.cold_on(world, "another driver"))
+        again = Drawer(driver="another driver")
+        fl.build(world.reads(), again, store=self.store, say=lambda line: None)
+        self.assertEqual(again.calls, [])
 
-    def test_a_store_drawn_on_two_drivers_is_drawn_again_whole(self):
+    def test_the_plan_on_another_driver_lists_every_tile_and_writes_nothing(self):
+        world = World(self.window)
+        keys = fl.tiles_of(all_land())
+        fl.build(world.reads(), Drawer(), store=self.store, say=lambda line: None)
+        seq = self.store.db.execute("SELECT value FROM meta WHERE name='seq'").fetchone()
+        said = []
+        self.assertEqual(fl.build(world.reads(), Drawer(), store=self.store, say=said.append, plan_only=True), [])
+        said = []
+        dirty = fl.build(world.reads(), Drawer(driver="another driver"), store=self.store, say=said.append, plan_only=True)
+        self.assertEqual(sorted(dirty), sorted(keys))
+        self.assertIn("ctx driver %d" % len(keys), said[0])
+        self.assertIn("draws on another driver; the kept tiles were drawn on test driver", "\n".join(said))
+        self.assertEqual(self.store.db.execute("SELECT value FROM meta WHERE name='seq'").fetchone(), seq)
+
+    def test_a_failed_draw_that_wrote_every_tile_on_a_new_driver_keeps_no_old_tile_beside_them(self):
+        world = World(self.window)
+        fl.build(world.reads(), Drawer(), store=self.store, say=lambda line: None)
+
+        class Fails(Drawer):
+            def __call__(self, field, todo):
+                got, drew, _ = Drawer.__call__(self, field, todo)
+                return got, drew, "the harness exited 1"
+
+        with self.assertRaises(RuntimeError) as failed:
+            fl.build(world.reads(), Fails(driver="another driver"), store=self.store, say=lambda line: None)
+        self.assertIn("the harness exited 1", str(failed.exception))
+        rerun = Drawer(driver="another driver")
+        blobs = fl.build(world.reads(), rerun, store=self.store, say=lambda line: None)
+        self.assertEqual(rerun.calls, [])
+        self.assertEqual(blobs, self.cold_on(world, "another driver"))
+
+    def test_a_draw_on_another_driver_than_planned_keeps_none_of_its_tiles(self):
         world = World(self.window)
         keys = fl.tiles_of(all_land())
         fl.build(world.reads(), Drawer(), store=self.store, say=lambda line: None)
         after = world.copy()
         after.cell("fields.grounds", BOX["west"] + 10, BOX["north"] - 10)[...] = 1
-
-        class Stops(Drawer):
-            def __call__(self, field, todo):
-                got = Drawer.__call__(self, field, todo)
-                return got if len(self.calls) == 1 else ({}, self.driver, "stopped")
-
-        stopped = Stops(driver="another driver")
+        want = self.expected(world, after, keys)
+        with self.assertRaises(RuntimeError) as failed:
+            fl.build(after.reads(), Drawer(drew="a swapped driver"), store=self.store, say=lambda line: None)
+        self.assertIn("drew on a swapped driver, the run was planned on test driver", str(failed.exception))
+        self.assertEqual(sorted(self.redrawn(after)), want)
         with self.assertRaises(RuntimeError):
-            fl.build(after.reads(), stopped, store=self.store, say=lambda line: None)
-        whole = Drawer(driver="another driver")
-        fl.build(after.reads(), whole, store=self.store, say=lambda line: None)
-        self.assertEqual(sorted(stopped.calls[0] + [k for call in whole.calls for k in call]), sorted(keys))
-        self.assertEqual(set(self.store.reader().all(fl.DRAWN_BY).values()), {"another driver"})
+            fl.build(after.reads(), Drawer(driver="another driver", drew="a swapped driver", most=2), store=self.store, say=lambda line: None)
+        rerun = Drawer(driver="another driver")
+        blobs = fl.build(after.reads(), rerun, store=self.store, say=lambda line: None)
+        self.assertEqual(sorted(rerun.calls[0]), sorted(keys))
+        self.assertEqual(blobs, self.cold_on(after, "another driver"))
 
     def test_every_footprint_holds_the_shaders_farthest_read(self):
         shader = {2: {"height": 203.7, "classes": 133.5, "sea": 20, "faces": 17, "land.rock": 27, "land.owned": 10, "fields.grounds": 25.8,
@@ -351,39 +386,74 @@ class FarLevels(unittest.TestCase):
         finally:
             far_packed.MIP_RULE, far_packed.pack_drawn = rule, pack
 
-    def test_the_harness_runs_on_the_table_method_with_time_for_every_tile(self):
+    def harness(self, status, driver="test driver"):
+        seen = []
+
+        def call(command, cwd=None, env=None):
+            jobs = next(part.split("=", 1)[1] for part in command if part.startswith("--jobs="))
+            seen.append((command, env, json_tiles(command)))
+            if driver:
+                with open(os.path.join(jobs, "driver.json"), "w") as handle:
+                    json.dump({"driver": driver}, handle)
+            return 0 if seen[-1][2] == 0 else status
+        return seen, call
+
+    def test_the_harness_names_the_driver_first_then_draws_on_the_table_method_with_time_for_every_tile(self):
         first = self.build(self.window, Drawer())
         edited = cf.Window(self.window.base.copy(), self.window.accent, self.window.region, self.window.left, self.window.top)
         edited.base[30, 40] = edited.base[30, 40] ^ 1
-        seen = []
-        allows, call = fl.machine_allows, fl.subprocess.call
-        fl.machine_allows = lambda: True
-        fl.subprocess.call = lambda command, cwd=None, env=None: seen.append((command, env, json_tiles(command))) or 7
+        seen, call = self.harness(7)
+        allows, real = fl.machine_allows, fl.subprocess.call
+        fl.machine_allows, fl.subprocess.call = lambda: True, call
         try:
             with self.assertRaises(RuntimeError):
-                self.build(edited, fl.godot_draw(self.tmp.name, {}))
+                self.build(edited, fl.GodotDraw(self.tmp.name, {}))
         finally:
-            fl.machine_allows, fl.subprocess.call = allows, call
+            fl.machine_allows, fl.subprocess.call = allows, real
         self.assertTrue(first)
-        self.assertEqual(len(seen), 1)
-        command, env, todo = seen[0]
+        self.assertEqual([todo for _, _, todo in seen][0], 0)
+        self.assertEqual(len(seen), 2)
+        command, env, todo = seen[1]
         self.assertIn("--method=" + land_table.FAR_METHOD, command)
         self.assertGreater(todo, 0)
         self.assertGreaterEqual(int(env["GODOT_SLOT_TIMEOUT"]), fl.harness_seconds(todo))
         self.assertIn("--timeout=%d" % fl.harness_seconds(todo), command)
 
-    def test_a_machine_without_far_tiles_replays_and_fails_only_on_a_tile_to_draw(self):
-        first = self.build(self.window, Drawer())
+    def test_a_plan_asks_the_harness_for_the_driver_once_and_draws_nothing(self):
+        self.build(self.window, Drawer())
+        seen, call = self.harness(0, driver="another driver")
+        allows, real = fl.machine_allows, fl.subprocess.call
+        fl.machine_allows, fl.subprocess.call = lambda: True, call
+        try:
+            dirty = fl.build(World(self.window).reads(), fl.GodotDraw(self.tmp.name, {}), store=self.store, say=lambda line: None, plan_only=True)
+        finally:
+            fl.machine_allows, fl.subprocess.call = allows, real
+        self.assertEqual([todo for _, _, todo in seen], [0])
+        self.assertEqual(sorted(dirty), sorted(fl.tiles_of(all_land())))
+
+    def test_a_harness_that_names_no_driver_stops_the_step_before_it_plans(self):
+        seen, call = self.harness(0, driver="")
+        allows, real = fl.machine_allows, fl.subprocess.call
+        fl.machine_allows, fl.subprocess.call = lambda: True, call
+        try:
+            with self.assertRaises(RuntimeError) as failed:
+                self.build(self.window, fl.GodotDraw(self.tmp.name, {}))
+        finally:
+            fl.machine_allows, fl.subprocess.call = allows, real
+        self.assertIn("no GPU driver", str(failed.exception))
+        self.assertEqual(self.store.db.execute("SELECT COUNT(*) FROM step WHERE name=?", (fl.STEP,)).fetchone()[0], 0)
+
+    def test_a_machine_without_far_tiles_refuses_in_one_line_before_it_plans(self):
+        self.build(self.window, Drawer())
         allows = fl.machine_allows
         fl.machine_allows = lambda: False
         try:
-            self.assertEqual(self.build(self.window, fl.godot_draw(self.tmp.name, {})), first)
-            edited = cf.Window(self.window.base.copy(), self.window.accent, self.window.region, self.window.left, self.window.top)
-            edited.base[30, 40] = edited.base[30, 40] ^ 1
-            with self.assertRaises(SystemExit) as failed:
-                self.build(edited, fl.godot_draw(self.tmp.name, {}))
-            self.assertIn(fl.MACHINE_KEY, str(failed.exception))
-            self.assertEqual(len(str(failed.exception).splitlines()), 1)
+            for plan_only in (False, True):
+                with self.assertRaises(SystemExit) as failed:
+                    fl.build(World(self.window).reads(), fl.GodotDraw(self.tmp.name, {}), store=self.store, say=lambda line: None,
+                             plan_only=plan_only)
+                self.assertIn(fl.MACHINE_KEY, str(failed.exception))
+                self.assertEqual(len(str(failed.exception).splitlines()), 1)
         finally:
             fl.machine_allows = allows
 
