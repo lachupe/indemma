@@ -111,11 +111,19 @@ class Dirty:
         self._read = Tx(db, 0)
         self.run = code_ran.step(step)
         self.run.__enter__()
-        static = manifest.static_code(step)
+        self._ended = weakref.finalize(self, self.run.__exit__, None, None, None)
+        try:
+            self._begin(step, row, db, manifest.static_code(step))
+        except BaseException:
+            self._ended()
+            if self._own:
+                self.store.close()
+            raise
+
+    def _begin(self, step, row, db, static):
         self.code = code_ran.Kept(self._read, step, row[0] if row else None, static)
         self.all = not self.code.current
         self._row_key = self.code.key
-        self._ended = weakref.finalize(self, self.run.__exit__, None, None, None)
         self._changed = None
         self.puts, self.removals = {}, {}
         self.counts = {"changed": 0, "same": 0, "removed": 0}

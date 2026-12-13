@@ -575,6 +575,8 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
             order.before(k)
         try:
             _commit(k, outcome, t, solved, began)
+            if "failed" not in rows[k]:
+                kept.committed(k)
         finally:
             if order is not None:
                 order.after(k)
