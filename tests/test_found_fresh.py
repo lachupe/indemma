@@ -81,5 +81,51 @@ class FoundFreshTests(unittest.TestCase):
             self.assertEqual(found_fresh.main(["--map=m", "--found=" + self.found, "--sides=" + self.sides]), 1)
 
 
+class FoundStatusTests(unittest.TestCase):
+    """The found tool's status in Python (`--status`): header counts, fresh or why not, and the last run's diff."""
+
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.found = os.path.join(self.tmp.name, "found.json")
+        self.work = os.path.join(self.tmp.name, "work")
+        os.makedirs(self.work)
+
+    def write(self, path, data):
+        with open(path, "w", encoding="utf-8") as handle:
+            json.dump(data, handle)
+
+    def status(self, now=NOW):
+        with mock.patch("bake.layout_py.found_fresh.current_stamps", return_value=now):
+            return found_fresh.status("m", self.found, self.work)
+
+    def test_a_fresh_file_says_its_counts_and_fresh(self):
+        self.write(self.found, valid_found(facts={"sky": {"mume:1": "open"}}, retired=["x"], held={}))
+        code, lines = self.status()
+        self.assertEqual(code, 0)
+        self.assertIn("1 spaces, 1 skies, 1 retired, 0 held", lines[0])
+        self.assertEqual(lines[1], "against m: fresh")
+        self.assertTrue(lines[2].startswith("no run's diff at "))
+
+    def test_a_stale_or_missing_file_is_refused_with_why(self):
+        self.write(self.found, valid_found())
+        code, lines = self.status(dict(NOW, rule_inputs="b"))
+        self.assertEqual(code, 1)
+        self.assertTrue(lines[1].startswith("against m: stale: ") and "rule_inputs" in lines[1], lines)
+        os.remove(self.found)
+        code, lines = self.status()
+        self.assertEqual(code, 1)
+        self.assertIn("none", lines[0])
+
+    def test_the_last_run_s_diff_counts_open_entries_and_says_when_it_is_stale(self):
+        self.write(self.found, valid_found())
+        self.write(os.path.join(self.work, "found.diff.json"), [{"n": 1, "type": "added"}, {"n": 2, "type": "sky"},
+                                                                {"n": 3, "type": "added", "done": "accepted"}])
+        self.write(os.path.join(self.work, "found.run.json"), {"found": self.found, "md5": found_fresh.file_md5(self.found)})
+        self.assertEqual(self.status()[1][2], "the last run's diff: 3 entries, 2 open (added 1, sky 1)")
+        self.write(self.found, valid_found(held={"a": 1}))
+        self.assertTrue(self.status()[1][2].endswith("changed since the last run: run again"), self.status()[1][2])
+
+
 if __name__ == "__main__":
     unittest.main()
