@@ -253,17 +253,26 @@ def plan_report(record, keys, names, drivers, say=print):
 class Field:
     def __init__(self, reads):
         self.reads = reads
+        self.digests = {}
 
     def __call__(self, key):
-        return cover_pictures(self.reads.cover, key)
+        made = cover_pictures(self.reads.cover, key)
+        self.digests[key] = digest_of(made)
+        return made
+
+    def digest(self, key):
+        return self.digests[key] if key in self.digests else digest_of(self(key))
 
 
 def tile_inputs(reads, keys, names, record, field):
     out = {}
     for k in keys:
         now = reads.tile(k)
-        prev = record.prev["tile_in"].get(names[k]) or {}
-        now["field"] = prev["field"] if prev.get("cover_src") == now["cover_src"] and "field" in prev else digest_of(field(k))
+        prev = record.prev["tile_in"].get(names[k])
+        if prev is not None and prev.get("cover_src") == now["cover_src"] and "field" in prev:
+            now["field"] = prev["field"]
+        elif prev is not None and names[k] in record.has_tile:
+            now["field"] = field.digest(k)
         out[names[k]] = now
     return out
 
@@ -317,6 +326,7 @@ def draw_step(reads, keys, draw, store=None, say=print, plan_only=False):
         outcomes = {names[k]: zlib.compress(drawn[k], 6) for k in drawn}
         outcomes.update({names[k]: None if record.source == STEP else kept[names[k]] for k in replayed})
         for k in drawn:
+            record.new["tile_in"][names[k]]["field"] = field.digest(k)
             record.d.put(DRAWN_BY, names[k], driver)
         for k in missing:
             record.d.remove(DRAWN_BY, names[k])
