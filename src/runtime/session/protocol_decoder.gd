@@ -67,7 +67,7 @@ const ITEM: Dictionary = {"count": WHOLE, "index": WHOLE, "twoHanded": FLAG, "na
 const ITEMS: Array = [LIST, {}, ITEM, 0]
 ## A thing on the ground of a room (MMapper.Room.Contents).
 const ROOM_OBJECT: Dictionary = {"index": WHOLE, "count": WHOLE, "container": FLAG, "name": TEXT, "line": TEXT,
-	"keyword": TEXT, "items": ITEMS}
+	"keyword": TEXT, "items": ITEMS, "holds": ITEMS}
 
 ## Package -> the shape of its body (FIX.839: every field a reader casts or walks is named here, so a wrong type is
 ## dropped, or a null taken out, at the edge and never meets int(), float(), bool() or a loop in a reader). A shape is

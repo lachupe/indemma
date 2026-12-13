@@ -51,7 +51,7 @@ from bake.shared import common, manifest, paths, reads
 
 STORE = "store"
 DATA = "data"
-OUTSIDE = ("1", "1s", "11", "12")
+OUTSIDE = ("11", "12")
 DONE = "done.json"
 BEFORE = ".before.json"
 LOG = "step.log"

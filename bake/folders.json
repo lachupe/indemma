@@ -81,6 +81,7 @@
     "bake.inputs.ditch_spec",
     "bake.inputs.drawn_rooms",
     "bake.inputs.folk",
+    "bake.inputs.found_fresh",
     "bake.inputs.hand_layers",
     "bake.inputs.hand_readers",
     "bake.inputs.hand_receipts",
@@ -951,14 +952,14 @@
     "bake.play_zones"
    ],
    "imports": {
-    "bake.edge_land.transform_edge_land": "the edge_land step's answered edge table loader (load_answered): step 6c reads the answered table from store pieces",
     "bake.edges.edge_index": "the edge table's index by room (edges_by_room, edges_of_rows): the edges step's one indexing of its table, read by the shell's rooms and by the frames' ways out",
     "bake.land.face_line": "the one natural face line: the shell's wander follows it",
     "bake.side_pieces.ruined_kits": "the kit a ruined room wears: the shell keeps a ruined kit's broken walls",
     "bake.side_pieces.shell_rock": "the frame land's rule of the shell's rock (shell_rock, FIX.652): the shell's surround plane and the frame's land are one rule, and the ways out of a frame (frame_ways_out, outside_box)",
     "bake.side_pieces.walk_step": "the walk rule: the shell's ramps are no steeper than a walk",
     "bake.ways.way_records": "the ways step's interface: the cave shell reads and seats the way records (the one reader and adjuster of ways.json.gz)",
-    "bake.ways.shell_pieces": "the ways step's pieces: the shell puts its seated spots, windows and crossings as its own kinds (one writer a kind)"
+    "bake.ways.shell_pieces": "the ways step's pieces: the shell puts its seated spots, windows and crossings as its own kinds (one writer a kind)",
+    "bake.edge_land.answered_edges": "the edge_land step's answered edge table (load_answered): step 6c reads the answered table from store pieces, without the producer's code"
    },
    "rows": {
     "cave_shell_members": {
@@ -1285,6 +1286,7 @@
    "modules": [
     "bake.edge_land",
     "bake.edge_land.answers",
+    "bake.edge_land.answered_edges",
     "bake.edge_land.land_cells",
     "bake.edge_land.land_cells_step",
     "bake.edge_land.side_banks",

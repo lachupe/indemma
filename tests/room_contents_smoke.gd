@@ -175,6 +175,23 @@ func looked_checks() -> void:
 	link.receive(CONTAINER_FRAME)
 	link.receive(CONTENTS_FRAME)
 	check(contents.looked.is_empty(), "and a new room display")
+	link.receive('MMapper.Room.Contents {"serverId":123251,"seen":true,"entered":true,"objects":['
+		+ '{"index":0,"line":"The throne of Mandos can be seen in the largest cavern.","name":"throne of Mandos","count":1,'
+		+ '"container":true,"keyword":"throne","target":"throne","holds":[{"name":"piece of cheese","count":1,"text":"piece of cheese"},'
+		+ '{"name":"torch","count":1,"text":"torch"}]}]}')
+	var throne: Dictionary = contents.looked_into(0)
+	check((throne.get("items", []) as Array).size() == 2 and str(throne.get("target", "")) == "throne",
+		"what a room display shows on a fixture is that container's listing")
+	link.receive('MMapper.Char.Item {"action":"get","item":"a torch","container":"the throne of Mandos","text":"You get a torch from the throne of Mandos."}')
+	throne = contents.looked_into(0)
+	check((throne.get("items", []) as Array).size() == 1 and str(throne["items"][0]["name"]) == "piece of cheese",
+		"a get off it takes that thing off its listing: %s" % [throne])
+	link.receive('MMapper.Room.Contents {"serverId":123251,"seen":true,"entered":false,"objects":['
+		+ '{"index":0,"line":"The throne of Mandos can be seen in the largest cavern.","name":"throne of Mandos","count":1,'
+		+ '"container":true,"keyword":"throne","target":"throne","holds":[{"name":"piece of cheese","count":1,"text":"piece of cheese"},'
+		+ '{"name":"torch","count":1,"text":"torch"}]}]}')
+	check((contents.looked_into(0).get("items", []) as Array).size() == 1,
+		"a state change that is no new display does not bring back what was taken")
 	contents.free()
 	link.free()
 

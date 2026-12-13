@@ -6,7 +6,7 @@ bake/edges/edge_pieces.py kind edge_land) answered by THIS bake's stage-1 land, 
 A river's bank, the land and the sea at a cell are read from the store's `side_bank` and `land_cells` pieces of stage S
 (bake/edge_land/answers.py) every run (the land folder gives the box and Godot's land); a rock face is the layout's on that land, asked of Godot (bake/steps/edge_land.gd) only when the face questions or the land moved
 (faces_key(); piece ASKED/"faces"). The answers are pieces of kind `land_answer` (question -> answer): the change log names the
-questions whose answer moved, and the records they pick are the only ones that change (pick()).
+questions whose answer moved, and the records they pick are the only ones that change (answered_edges.pick()).
 """
 from __future__ import annotations
 
@@ -20,6 +20,7 @@ from bake.edge_land import land_cells_step, side_banks
 from bake.edges import edge_pieces
 from bake.shared.common import PROJECT
 from bake.edge_land import answers as land_answers
+from bake.edge_land.answered_edges import ANSWER, ASKED, FACES, NoAlternative, UnlistedAnswer, answered
 from bake.edges import land_ask
 from bake.props import kinds as props_kinds, pieces as props_pieces
 from bake.edge_land.land_cells import NoLand
@@ -28,28 +29,15 @@ from bake.shared.world_io import as_folder
 from bake.shared.gzip_io import gzip_writer
 
 NAME = "edge_land"
-ANSWER = "land_answer"
-ASKED = "land_asked"
-FACES = "faces"
 def inputs(stage):
     return edge_pieces.KINDS + (land_cells_step.kind(stage), side_banks.kind(stage), props_kinds.ROOM)
 PRODUCER = "bake/steps/edge_land.gd"
-NO_LAND = {"bank": "", "land": False, "sea": False}
 
 
 class AnswersFailed(Exception):
     def __init__(self, code):
         super().__init__("the land's answers (bake/steps/edge_land.gd) exited %d" % code)
         self.code = code
-
-
-class NoAlternative(ValueError):
-    """A record's land answers pick an alternative whose key is not the record's: the table's order would break (the step stops)."""
-
-
-def no_land_answer(question):
-    kind = question.split("|", 1)[0]
-    return question.endswith("|1") if kind == "face" else NO_LAND[kind]
 
 
 def faces_of(questions, map_path, land, scratch):
@@ -67,54 +55,6 @@ def faces_of(questions, map_path, land, scratch):
         raise AnswersFailed(status or 1)
     with open(out) as handle:
         return json.load(handle)
-
-
-class UnlistedAnswer(ValueError):
-    """The land's answers to a record's questions are neither an alternative's nor among those under which the table's record stands
-    (`base`): the producer and the land disagree on what an answer can be (the step stops)."""
-
-
-def pick(entry, answers):
-    """The alternative of one land_if entry {"questions", "if", "base"} the answers choose: (record, row), or None where they are all
-    "no land" or `base` lists them (the table's record stands). Answers listed nowhere raise UnlistedAnswer."""
-    said = {q: answers[q] for q in entry["questions"] if answers[q] != no_land_answer(q)}
-    if not said:
-        return None
-    for alternative in entry["if"]:
-        if alternative["answers"] == said:
-            return alternative["record"], alternative["row"]
-    if said in entry["base"]:
-        return None
-    raise UnlistedAnswer("edge_land: %s" % ", ".join("%s=%r" % kv for kv in sorted(said.items())))
-
-
-def answered(table, answers):
-    """The edge table `table` (parsed, with `land_if`) with each record the land's `answers` pick replaced, its side row with it, and no
-    `land_if`. Returns (table, [edge keys replaced])."""
-    out = dict(table)
-    out["edges"] = list(table["edges"])
-    rows = dict(table["sides"]["rows"])
-    changed = []
-    at = {record["key"]: n for n, record in enumerate(out["edges"])}
-    for key, entry in sorted(table.get("land_if", {}).items()):
-        chosen = pick(entry, answers)
-        if chosen is None:
-            continue
-        record, row = chosen
-        if record["key"] != key:
-            raise NoAlternative("edge_land: %s answered as %s" % (key, record["key"]))
-        out["edges"][at[key]] = record
-        if row:
-            rows[key] = row
-        else:
-            rows.pop(key, None)
-        changed.append(key)
-    counts = {}
-    for record in out["edges"]:
-        counts[record["kind"]] = counts.get(record["kind"], 0) + 1
-    out.update(counts=counts, sides=dict(table["sides"], rows=rows))
-    out.pop("land_if", None)
-    return out, changed
 
 
 RUN_RECORDS = ("manifest.json",)
@@ -204,17 +144,6 @@ def edge_pieces_write(table, out):
     with gzip_writer(temporary, compresslevel=-1) as handle:
         handle.write(edge_pieces.text(table))
     os.replace(temporary, out)
-
-
-def load_answered(map_path, store_file=None):
-    from bake.shared import step_pieces
-    table = edge_pieces.load_table(map_path, store_file=store_file)
-    with step_pieces.reader(store_file) as tx:
-        answers = tx.all(ANSWER)
-        if not answers and tx.get(ASKED, FACES) is None:
-            raise LookupError("step 6e (edge_land) has not run")
-    resolved, _ = answered(table, answers)
-    return resolved
 
 
 def main(argv=None):
