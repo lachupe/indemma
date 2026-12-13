@@ -23,25 +23,24 @@ extends HBoxContainer
 
 const ENTRIES: Array = [
 	["Account", &"game.characters"],
+	["Profile", &"game.profile"],
 	["Inventory", &"character.inventory"],
 	["Info", &"character.sheet"],
 	["Skills", &"character.skills"],
+	["Trophies", &"character.trophies"],
 	["Trading", &"character.shop"],
 	["Inn", &"character.inn"],
 	["Guild", &"character.guild"],
 ]
-## Each button's glyph, by its name.
-const GLYPHS: Dictionary = {"Account": "account", "Inventory": "inventory", "Info": "info", "Skills": "skills",
-	"Trading": "trading", "Inn": "inn", "Guild": "guild"}
+const GLYPHS: Dictionary = {"Account": "account", "Profile": "profile", "Inventory": "inventory", "Info": "info", "Skills": "skills",
+	"Trophies": "trophies", "Trading": "trading", "Inn": "inn", "Guild": "guild"}
 const GLYPH_PATH: String = "res://assets/ui/icons/system/%s.svg"
-## Why a button is off where its entry gives no reason of its own.
-const OFF_REASONS: Dictionary = {"Trading": "No shop in this room", "Inn": "No inn in this room",
-	"Guild": "No guild in this room"}
+const OFF_REASONS: Dictionary = {"Trading": "Not connected to MUME", "Inn": "Not connected to MUME",
+	"Guild": "Not connected to MUME"}
 const OFF_REASON: String = "Not available here"
 const ICON_SIDE: float = 16.0
-## The button's square (HudStyle.HIT, guide 5.7).
 const SIDE: float = HudStyle.HIT
-const MORE: Array = [&"character.trophies", &"game.profile", &"character.log_off"]
+const MORE: Array = []
 const REFRESH_SECONDS: float = 0.5
 
 var registry: MenuRegistry
@@ -73,6 +72,7 @@ func _init() -> void:
 	more.tooltip_text = "More"
 	more.custom_minimum_size = Vector2(SIDE, SIDE)
 	more.name = "More"
+	more.visible = false
 	more.pressed.connect(open_more)
 	add_child(more)
 	menu.name = "SystemMenu"

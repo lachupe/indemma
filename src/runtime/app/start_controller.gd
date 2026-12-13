@@ -87,6 +87,10 @@ func setup() -> void:
 	offline_screen.back_pressed.connect(back_from_offline)
 	offline_screen.visibility_changed.connect(session_controller.update_account_hold)
 	offline_screen.visibility_changed.connect(hide_link_line)
+	var account: Contexts.AccountScreenScript = ports.ui.account_screen()
+	if account != null:
+		account.offline_requested.connect(offline_from_account)
+		account.log_out_requested.connect(log_out)
 	probe = MmapperProbe.new()
 	# A test run never knocks at the port of an MMapper that may be the player's own.
 	probe.enabled = ports.persist()
@@ -100,11 +104,12 @@ func setup() -> void:
 
 
 func register_proxy(registry: MenuRegistry) -> void:
-	registry.add_submenu("Game", PROXY_MENU, 25)
+	var data: String = SettingsWindow.PATH + "/" + SettingsWindow.DATA
+	registry.add_submenu(data, PROXY_MENU, 18)
 	var order: int = 0
 	for kind: String in StartScreen.LINK_KINDS:
 		var chosen: String = kind
-		registry.add_radio(StringName("game.proxy." + chosen), "Game/" + PROXY_MENU, PROXY_WORDS[chosen],
+		registry.add_radio(StringName("game.proxy." + chosen), data + "/" + PROXY_MENU, PROXY_WORDS[chosen],
 			func() -> void: choose_link(chosen),
 			func() -> bool: return LinkChoice.kind_of(ports.session.link_now().current_transport()) == chosen, order) \
 			.when(func() -> bool: return proxy_open(chosen), "Only before playing online, and where the built-in core is there.")
@@ -253,6 +258,16 @@ func play_offline() -> void:
 		open_offline_wizard()
 		return
 	offline_screen.open()
+
+## Log out from the character select: the link closes and the start window stands again.
+func log_out() -> void:
+	back_to_start("You logged out.")
+
+## Play Offline from the character select: the same, then the offline list at once where the link is already down.
+func offline_from_account() -> void:
+	back_to_start("You left MUME.")
+	if phase == "choose":
+		play_offline()
 
 ## A stored profile chosen offline: played, in free travel (no link is opened).
 func play_profile_offline(slug: String) -> void:

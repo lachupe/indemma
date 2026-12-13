@@ -102,7 +102,7 @@ def entries(lines) -> list[dict]:
             found.append({"kind": "mark", "id": ident, "at": at, "text": "the conversation was compacted here"})
         elif kind == "assistant":
             for n, one in enumerate(blocks(message.get("content"))):
-                if one.get("type") == "text" and str(one.get("text", "")).strip():
+                if one.get("type") == "text" and isinstance(one.get("text"), str) and one["text"].strip():
                     found.append({"kind": "reply", "id": f"{ident}.{n}", "at": at, "text": cut(one["text"], TEXT_CUT)})
                 elif one.get("type") == "tool_use":
                     name = str(one.get("name") or "tool")
@@ -115,14 +115,14 @@ def entries(lines) -> list[dict]:
             for one in blocks(content):
                 if one.get("type") == "tool_result" and str(one.get("tool_use_id")) in tools:
                     tool = tools[str(one.get("tool_use_id"))]
-                    tool["result"], tool["error"] = cut(plain_text(one.get("content")), RESULT_CUT), bool(one.get("is_error"))
+                    tool["result"], tool["error"] = cut(REMINDER.sub("", plain_text(one.get("content"))).strip(), RESULT_CUT), bool(one.get("is_error"))
             text = said_by_user(plain_text([b for b in blocks(content) if b.get("type") != "tool_result"]))
             if not text:
                 continue
-            peer = PEER.search(text)
-            if peer:
-                found.append({"kind": "peer", "id": ident, "at": at, "who": peer.group(1), "text": cut(peer.group(2), PEER_CUT)})
-            elif not row.get("isMeta"):
+            peers = list(PEER.finditer(text)) if row.get("isMeta") else []
+            for n, peer in enumerate(peers):
+                found.append({"kind": "peer", "id": f"{ident}.{n}", "at": at, "who": peer.group(1), "text": cut(peer.group(2), PEER_CUT)})
+            if not peers and not row.get("isMeta"):
                 found.append({"kind": "prompt", "id": ident, "at": at, "text": cut(text, TEXT_CUT)})
     return found[-SHOWN:]
 
@@ -152,16 +152,30 @@ def tail_lines(data: bytes, whole: bool) -> list[str]:
 
 
 def local_tail(config: Path, ident: str) -> list[str] | None:
-    found = sorted(config.glob(f"projects/*/{ident}.jsonl"), key=lambda p: p.stat().st_mtime, reverse=True)
-    if not found:
+    if not UUID.fullmatch(ident):
         return None
-    with found[0].open("rb") as handle:
-        size = handle.seek(0, 2)
-        handle.seek(max(0, size - TAIL_BYTES))
-        return tail_lines(handle.read(), size <= TAIL_BYTES)
+    root = (config / "projects").resolve()
+    found = []
+    for path in config.glob(f"projects/*/{ident}.jsonl"):
+        try:
+            if path.is_file() and path.resolve().is_relative_to(root):
+                found.append((path.stat().st_mtime, path))
+        except OSError:
+            continue
+    for _, path in sorted(found, reverse=True):
+        try:
+            with path.open("rb") as handle:
+                size = handle.seek(0, 2)
+                handle.seek(max(0, size - TAIL_BYTES))
+                return tail_lines(handle.read(), size <= TAIL_BYTES)
+        except OSError:
+            continue
+    return None
 
 
 def remote_tail(host: str, ident: str, run=subprocess.run) -> list[str] | None:
+    if not UUID.fullmatch(ident):
+        return None
     try:
         done = run(["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=8", host, REMOTE % (shlex.quote(ident), TAIL_BYTES)],
                    capture_output=True, timeout=REMOTE_SECONDS)
@@ -260,7 +274,7 @@ def view(one: dict, data: dict, token: str, poll: int) -> str:
         "<!doctype html>", '<html lang="en"><head><meta charset="utf-8">',
         '<meta name="viewport" content="width=device-width, initial-scale=1">',
         f'<meta name="page-token" content="{e(token)}">', f"<title>{e(name)} · output</title><style>{STYLE}</style></head>",
-        f'<body data-key="{e(data["key"])}" data-poll="{poll}" data-to="{e(name)}">',
+        f'<body data-key="{e(data["key"])}" data-poll="{poll}" data-to="{e(one.get("id") or name)}">',
         f'<header><div class="row"><h1>{e(name)}</h1><span class="dim">{e(one.get("status") or "?")} · {e(one.get("place") or "unknown")}'
         f' ({e(one.get("machine") or "?")})</span>{opened}<a href="/#sessions">the board</a>'
         f'<span id="state" class="dim">{data["count"]} entries</span></div></header>',
