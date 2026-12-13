@@ -11,7 +11,7 @@ edited by hand; it replaces the hand-kept "built, not used" page. Written to <st
 Exit 0 whatever the list says (ADR 0152: a report never fails a landing); 2 only when an input is missing.
 
 Where each room's pieces come from (the bake's outputs; FEAT.398 step 1):
-  props      data/overlays/props.json.gz (every room's prop kinds and looks, the props bake) through data/props/rules.json (each kind's
+  props      the props pieces (every room's prop kinds and looks, release step props) through data/props/rules.json (each kind's
              `pieces`, their `any` lists and the kind's `appearances`). A kind's lone piece is `drawn`; one of an `any` list, or a piece of
              an appearance the room's look does not name (a culture's, a facet's), is `may`: the game picks it by a hash of the room and
              slot, the room's culture and the item's state (PropLooks.any_piece()), which no output records.

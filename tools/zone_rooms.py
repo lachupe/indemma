@@ -6,7 +6,7 @@ hand lines it already has, in one file a curator reads as a book before dressing
     python3 tools/zone_rooms.py --rooms 22,25,113426            map ids, any area
     python3 tools/zone_rooms.py --areas                          every area and its room count
 
-Reads the store's current map (bake/shared/paths.py map_path), the baked props (data/overlays/props.json.gz) and the readings
+Reads the store's current map (bake/shared/paths.py map_path), the props pieces (release step props) and the readings
 overlay (data/overlays/readings.json). Writes DIR/cards.md (one card a room) and DIR/rooms.json (the same, for scripts),
 default under storage/ (bake/shared/paths.py storage(): remade by a command, never committed). Map ids are the export's own
 (the numbers capture views use); keys are the overlays' (mume:<server id>, else fp:<fingerprint>).

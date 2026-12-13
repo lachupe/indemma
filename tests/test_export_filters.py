@@ -1,6 +1,6 @@
 """Every data file the game names by a res:// constant is packed by every export preset.
 
-A preset packs a non-resource file only where its include_filter names it, so a new kind of file (props.json.gz,
+A preset packs a non-resource file only where its include_filter names it, so a new kind of file (a gzipped layer,
 2026-11-07: the release started with "Decompression failed" and no baked props) went missing from every release while
 the editor runs found it. A bake output the game reads from its binary twin (bake/shared/godot_variant.py TWINNED) counts as its twin.
 This reads the res://data/... string constants in src/ and holds each against each preset's
@@ -53,7 +53,7 @@ def shipped_data_files():
 
 class ExportFilters(unittest.TestCase):
     def test_gzipped_layers_are_found(self):
-        self.assertIn("data/overlays/props.json.gz", shipped_data_files())
+        self.assertTrue([path for path in shipped_data_files() if path.endswith(".gz")])
 
     def test_every_preset_packs_every_named_data_file(self):
         missing = []
