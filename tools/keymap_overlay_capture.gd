@@ -44,4 +44,14 @@ func run() -> void:
 	overlay.filter.text = "slot"
 	overlay.filter.text_changed.emit("slot")
 	await save("keymap-overlay-filter.png")
+	root.size = Vector2i(1920, 1080)
+	overlay.filter.text = ""
+	overlay.filter.text_changed.emit("")
+	overlay.close()
+	await process_frame
+	overlay.open()
+	await process_frame
+	overlay.hover(overlay.cap_by_id["F5"][0])
+	print("OVERLAY1920 rect=%s" % overlay.get_global_rect())
+	await save("keymap-overlay-1920.png")
 	quit(0)

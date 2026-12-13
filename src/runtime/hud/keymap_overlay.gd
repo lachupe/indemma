@@ -4,6 +4,7 @@ extends PanelContainer
 signal edit_requested
 
 const UNIT: float = 30.0
+const LEAST_UNIT: float = 22.0
 const GAP: float = 2.0
 const CATEGORIES: Array[StringName] = [&"move", &"combat", &"slots", &"dialogs"]
 const WORDS: Dictionary[StringName, String] = {
@@ -96,6 +97,7 @@ class Cap extends Control:
 	var dim: bool = false
 	var lit: bool = false
 	var custom: bool = false
+	var grid := Rect2()
 
 	func _init() -> void:
 		mouse_filter = Control.MOUSE_FILTER_STOP
@@ -154,10 +156,12 @@ func _init() -> void:
 	HudStyle.window_button(edit_button, "Edit bindings…", &"", edit)
 	column.add_child(HudStyle.window_head(title, close, [filter, edit_button] as Array[Control], close_button))
 	board.name = "Keyboard"
-	board.custom_minimum_size = Vector2(WIDTH_UNITS, HEIGHT_UNITS) * UNIT
-	board.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	board.custom_minimum_size = Vector2(WIDTH_UNITS * LEAST_UNIT, HEIGHT_UNITS * UNIT)
+	board.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	column.add_child(board)
 	build_keyboard()
+	board.resized.connect(relayout)
+	relayout()
 	bar.name = "HoverBar"
 	bar.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 6.0, true))
 	bar_label.name = "HoverText"
@@ -204,8 +208,7 @@ func place_row(x_units: float, y_units: float, keys: Array) -> void:
 		cap.id = id
 		cap.name = "Cap " + id
 		cap.key_label = str(spec[2])
-		cap.position = Vector2(x, y_units) * UNIT
-		cap.size = Vector2(width * UNIT - GAP, tall * UNIT - GAP)
+		cap.grid = Rect2(x, y_units, width, tall)
 		cap.entered.connect(hover)
 		cap.left.connect(func(_cap: Cap) -> void: hover(null))
 		cap.picked.connect(pick_cap)
@@ -215,6 +218,12 @@ func place_row(x_units: float, y_units: float, keys: Array) -> void:
 			cap_by_id[id] = []
 		cap_by_id[id].append(cap)
 		x += width
+
+func relayout() -> void:
+	var across: float = maxf(board.size.x, WIDTH_UNITS * LEAST_UNIT) / WIDTH_UNITS
+	for cap: Cap in caps:
+		cap.position = Vector2(cap.grid.position.x * across, cap.grid.position.y * UNIT)
+		cap.size = Vector2(cap.grid.size.x * across - GAP, cap.grid.size.y * UNIT - GAP)
 
 static func cap_id(code: Key, _physical: bool) -> String:
 	var named: String = InputBindings.key_name(code)
