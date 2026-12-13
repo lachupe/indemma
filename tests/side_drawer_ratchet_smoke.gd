@@ -29,7 +29,7 @@ func run() -> void:
 	if ways == null or not ways.loaded() or SidePieces.of(ways) == null:
 		skip("no baked edge table or side_pieces.bin")
 		return
-	var report: Dictionary = Census.census(loaded["catalogue"], loaded["overlay"])
+	var report: Dictionary = Census.census(loaded["catalogue"])
 	var ceiling: float = float((JsonFile.read(RATCHET) as Dictionary).get("client_drawn_share_max", 0.0))
 	var now: int = int(report["client_drawn_sides"])
 	var closed: int = int(report["closed_sides"])

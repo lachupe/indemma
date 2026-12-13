@@ -45,10 +45,9 @@ func _initialize() -> void:
 		quit(1)
 		return
 	var catalogue: MapCatalogue = loaded["catalogue"]
-	var overlay: MapOverlay = loaded["overlay"]
 	var sides_out: String = HeadlessWorld.argument("sides")
 	var old_out: String = HeadlessWorld.argument("old")
-	var report: Dictionary = census(catalogue, overlay, not sides_out.is_empty() or not old_out.is_empty())
+	var report: Dictionary = census(catalogue, not sides_out.is_empty() or not old_out.is_empty())
 	if not old_out.is_empty() and not write_rows(old_out, report["old_sides"]):
 		quit(1)
 		return
@@ -93,7 +92,7 @@ static func write_rows(path: String, rows: Array) -> bool:
 
 ## {drawer: {count, by_place, examples}} over every closed side of `catalogue`'s rooms: a side is closed where the room has no exit that way.
 ## `listed`: also `client_sides`, a row [room, side, drawer, place, frame, edge key] for each closed side no OWNED drawer draws.
-static func census(catalogue: MapCatalogue, overlay: MapOverlay, listed: bool = false) -> Dictionary:
+static func census(catalogue: MapCatalogue, listed: bool = false) -> Dictionary:
 	var report: Dictionary = {}
 	var rows: Array[PackedStringArray] = []
 	var old_rows: Array[PackedStringArray] = []
