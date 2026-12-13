@@ -8,7 +8,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 from bake.layout_py import boundary_dump, exact_compare, godot_values as gv
-from bake.ways import vec32
+from bake.shared import vec32
 
 OPS = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "layout_py", "godot_ops.json")
 

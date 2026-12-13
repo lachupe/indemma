@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 
 from bake.ways import ground_piece, ledge_course
-from bake.ways import vec32 as v
+from bake.shared import vec32 as v
 from bake.ways.ground_faces import FLAT, SAMPLE
 from bake.ways.way_records import Packed
 
