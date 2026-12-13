@@ -20,6 +20,7 @@ write them (deflate: bake/common.write_deflated, zlib level 9; height_fine.bin: 
 height_fine.codec says)."""
 from __future__ import annotations
 
+import collections
 import gzip
 import hashlib
 import json
@@ -65,6 +66,53 @@ def stored_meta(stage):
         return meta_of(store.reader(), stage)
     finally:
         store.close()
+
+
+EDGES = "edges.json.gz"
+EDGES_KIND = "world_edges"
+EDGES_BY = "land.world_edges"
+
+
+EdgesPiece = collections.namedtuple("EdgesPiece", "stage")
+EdgesPiece.__doc__ = "The edge table step 7 put for its stage (put_edges()), named where a reader takes a table's path: read with edge_table()."
+
+
+def edges_kind(stage):
+    return "%s.%s" % (EDGES_KIND, stage)
+
+
+def put_edges(store, data, stage):
+    """edges.json.gz's bytes as the world bake of stage `stage` leaves them, one piece: what release steps 7s, 7k and 8o read in place of
+    the edge table in step 7's folder."""
+    with store.tx() as tx:
+        tx.put_bytes(edges_kind(stage), EDGES, bytes(data), EDGES_BY)
+        return dict(tx.puts)
+
+
+def edges_of(reader, stage):
+    """The edges.json.gz bytes put_edges() put for `stage`; raises LookupError where the world bake has not put them."""
+    data = reader.get_bytes(edges_kind(stage), EDGES)
+    if data is None:
+        raise LookupError("no %s piece in the store: the world bake of stage %s has not put its edge table" % (edges_kind(stage), stage))
+    return bytes(data)
+
+
+def parse_edges(data):
+    """The edge table of edges.json.gz's bytes."""
+    return json.loads(gzip.decompress(data).decode("utf-8"))
+
+
+def edge_table(source):
+    """The edge table of `source`: an EdgesPiece (the bake's piece store) or a finished folder's edges.json.gz path."""
+    if isinstance(source, EdgesPiece):
+        from bake.shared.store import Store, store_path
+        store = Store(store_path(), create=False)
+        try:
+            return parse_edges(edges_of(store.reader(), source.stage))
+        finally:
+            store.close()
+    with gzip.open(source, "rt", encoding="utf-8") as handle:
+        return json.load(handle)
 
 
 def inflate(path):

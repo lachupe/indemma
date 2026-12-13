@@ -136,7 +136,7 @@ class ReleaseDryRun(unittest.TestCase):
         self.assertEqual(len(written), len(set(written)), "two tail steps write one file")
         self.assertEqual(sorted(set(written) & set(step_folders.file_writes("7"))), [], "step 7 and a tail step write one file")
         for tag in tail:
-            self.assertEqual({source for source, _name in held.RELEASE_STEPS[tag].reads} - {"store"}, {"7"}, tag)
+            self.assertLessEqual({source for source, _name in held.RELEASE_STEPS[tag].reads} - {"store"}, {"7"}, tag)
         for tag in steps[steps.index("8s"):]:
             for name, source in step_folders.links(tag).items():
                 if name in held.WORLD_FILES and source in ["7"] + tail:

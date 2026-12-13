@@ -84,6 +84,7 @@ TAIL_FILES = {
 }
 WORLD_OWNER = {name: tag for tag, names in TAIL_FILES.items() for name in names}
 WORLD_META = ("store", world_io.meta_kind("world"))
+WORLD_EDGES = ("store", world_io.edges_kind("world"))
 
 
 def world_file(name):
@@ -96,7 +97,7 @@ def world_files(names):
     return tuple(world_file(name) for name in names)
 
 
-GROUND_READS = world_files(("edges.json.gz", "frame_land.bin", "heights.json", "surface_mask.bin", "world.json"))
+GROUND_READS = world_files(("frame_land.bin", "heights.json", "surface_mask.bin", "world.json"))
 FAR_READS = world_files((
     "world.json", "height.bin", "classes.bin", "sea_mask.json", "sea_mask.bin", "faces.bin", "water.bin", "water_sheet.bin", "cover.bin",
     "surface_mask.bin", "height_fine.bin", "world.var", "sea_mask.var", "water.var", "water.json", "land_cells.bin", "side_banks.var",
@@ -151,11 +152,11 @@ SIDE_KINDS = ("frame_land.code", "frame_land:out", "frame_land_view.code", "fram
               "side_view:global", "side_view:key", "side_view:land", "side_view:world")
 FIELD_PARTS = ("code", "ctx", "room", "tile", "tile_in")
 WORLD_KINDS = stage_kinds("world") + tuple("planes.world." + part for part in PLANES_KINDS) + (
-    constraint_pieces.inputs_kind("world"), hand_receipts.book_kind("world"), world_io.meta_kind("world"))
+    constraint_pieces.inputs_kind("world"), hand_receipts.book_kind("world"), world_io.meta_kind("world"), world_io.edges_kind("world"))
 CONSTRAINT_KINDS = (constraint_pieces.PLATE, constraint_pieces.CUTS, constraint_pieces.CORRIDOR, constraint_pieces.LIP, constraint_pieces.FILL)
 PAINT_KINDS = tuple("paint.world." + part for part in FIELD_PARTS) + (paint_files.ENTRY % "world",)
 COVER_KINDS = tuple("cover_field.world." + part for part in FIELD_PARTS)
-SIDE_READS = ("height_fine.bin", "height.bin", "classes.bin", "cuts.bin", "water_sheet.bin", "heights.json", "edges.json.gz", "sides.json",
+SIDE_READS = ("height_fine.bin", "height.bin", "classes.bin", "cuts.bin", "water_sheet.bin", "heights.json", "sides.json",
               "surface.json", "mouth_seats.json", "planes_faces.json", "side_land.json", "water.json", "sea_mask.bin", landform_field.GROUPS, landform_field.ROOMS)
 GODOT_PEOPLE_ROOMS_STAIRS = (("2p", "people.json"), ("2p", "people.var"), ("3r", "rooms.json.gz"), ("3r", "rooms.var"), ("3l", "front_stairs.json"),
                              ("3l", "front_stairs.var"))
@@ -230,11 +231,11 @@ RELEASE_STEPS = {
                + tuple(("store", kind) for kind in (paint_files.ENTRY % "world",) + COVER_KINDS),
                writes=TAIL_FILES["7c"] + tuple(("store", kind) for kind in COVER_KINDS)),
     "7s": Code(sources=True, rows=("side_view",), entry="bake.side_pieces.side_pieces", data=(side_pieces.SEAT_RATCHET,),
-               reads=tuple(("7", name) for name in SIDE_READS) + (WORLD_META,)
+               reads=tuple(("7", name) for name in SIDE_READS) + (WORLD_META, WORLD_EDGES)
                + tuple(("store", kind) for kind in ("shell_room", "shell_frame", hand_receipts.book_kind("world")) + SIDE_KINDS),
                writes=TAIL_FILES["7s"] + tuple(("store", kind) for kind in SIDE_KINDS + (wall_pieces.KIND,))),
     "7k": Code(sources=True, rows=("cave_shell_ways",), python=("bake.cave_shell.step",), entry="bake.cave_shell.step",
-               reads=(("7", "edges.json.gz"),) + tuple(("store", kind) for kind in (way_pieces.END, way_pieces.SIDE, gate_pieces.KIND, wall_pieces.KIND)),
+               reads=(WORLD_EDGES,) + tuple(("store", kind) for kind in (way_pieces.END, way_pieces.SIDE, gate_pieces.KIND, wall_pieces.KIND)),
                writes=TAIL_FILES["7k"] + tuple(("store", kind) for kind in shell_pieces.KINDS)),
     "8s": Code(sources=True, rows=("way_seat",), godot=WAYS, files=(GODOT_RUN,), data=props_bridge.CODE, entry="bake.ways.seat_pieces",
                reads=world_files(WAY_SEAT_FILES)
@@ -251,7 +252,7 @@ RELEASE_STEPS = {
     "8o": Code(
         python=("bake.ground_owners.ground_owners",),
         entry="bake.ground_owners.ground_owners",
-        reads=GROUND_READS + (("store", "baked_layout"), ("store", "baked_ground"), ("store", "baked_room"),
+        reads=GROUND_READS + (WORLD_EDGES, ("store", "baked_layout"), ("store", "baked_ground"), ("store", "baked_room"),
                ("store", "baked_space")),
         writes=("ground_owners.json.gz",),
     ),
