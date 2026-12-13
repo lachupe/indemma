@@ -4,7 +4,9 @@ extends PanelContainer
 const SAVE_NAME: String = "indemma-ai-guide.md"
 
 var title := HudStyle.label("AI Setup & Convert", HudStyle.WINDOW_SIZE, &"title")
-var intro := HudStyle.label("Copy or save Indemma's AI prompt and built-in client manual. Paste it into your AI assistant alongside your powwow, TinTin++, Mudlet, or JMC config to convert your rules step by step.", HudStyle.SMALL_SIZE, &"text_dim")
+var intro := HudStyle.label(
+	"Copy or save Indemma's AI prompt and built-in client manual. Paste it into your AI assistant alongside your powwow, TinTin++, Mudlet, or JMC config to convert your rules step by step.",
+	HudStyle.SMALL_SIZE, &"text_dim")
 var preview := TextEdit.new()
 var copy_button := Button.new()
 var save_button := Button.new()
@@ -63,17 +65,13 @@ func copy_bundle() -> void:
 	HudStyle.tint(note, &"good")
 
 func ask_save() -> void:
-	saver.popup_centered_ratio(0.6)
+	WindowPlace.popup(saver, Vector2i(720, 520))
 
 func save_bundle(path: String) -> void:
 	var text: String = ClientDocs.bundle()
-	var err: Error = AtomicFile.write_text(path, text)
-	if err == OK:
-		note.text = "Saved %s (%d characters)." % [path.get_file(), text.length()]
-		HudStyle.tint(note, &"good")
-	else:
-		note.text = "Could not save %s (%s)." % [path.get_file(), error_string(err)]
-		HudStyle.tint(note, &"warning")
+	IoQueue.replace(path, text)
+	note.text = "Saved %s (%d characters)." % [path.get_file(), text.length()]
+	HudStyle.tint(note, &"good")
 
 func close() -> void:
 	visible = false
