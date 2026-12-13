@@ -3,10 +3,12 @@ the lift controls of its relief row (controls, by cell or by point along its sid
 from __future__ import annotations
 
 import math
+import os
 
 from bake.layout_py import elevation_read as er
 from bake.layout_py import ground_choice, land_read, map_layout, rect_index, relief_scale
 from bake.layout_py import space_elevation
+from bake.layout_py.godot_values import GodotObject
 from bake.shared import exit_rule, grid, way_shape
 from bake.shared import relief_height as rm
 from bake.shared import vec32 as v32
@@ -19,6 +21,9 @@ ROCK_FACE_TERRAIN = ("MOUNTAINS",)
 ROCK_FACE = 2.0 * CLIFF
 FACE_CLEAR = 0.3
 SIZE = rm.SIZE
+SHELLS_META = "cave_shells"
+CAVE_SHELL = "cave_shell.bin"
+UNBAKED_ENV = "INDEMMA_UNBAKED"
 EDGE_INDEX = (3, 7, 5, 1)
 CORNERS = ((3, 7, 6, 0, 1), (5, 7, 8, 2, 1), (5, 1, 2, 2, 3), (3, 1, 0, 0, 3))
 
@@ -74,11 +79,20 @@ def face_step(layout, rid, other):
     return ROCK_FACE if rock else LAND_FACE
 
 
+def shell_store(catalogue):
+    store = catalogue.meta.get(SHELLS_META)
+    if store is not None:
+        return store
+    folder = catalogue.bake_folder or os.environ.get(UNBAKED_ENV, "")
+    if folder and os.path.exists(os.path.join(folder, CAVE_SHELL)):
+        raise map_layout.Unported("TileStore.read of %s: the cave shells are made after the layout (6e)" % CAVE_SHELL)
+    store = GodotObject("TileStore", {"owned": {}, "path": ""})
+    catalogue.meta[SHELLS_META] = store
+    return store
+
+
 def shell_owns(view, rid):
-    store = view.state.meta.get("cave_shells")
-    if store is None:
-        raise map_layout.Unported("WayRules.shell_owns would read the cave shells file (TileStore.of): no store on the catalogue")
-    return rid in store.owned
+    return rid in shell_store(view.state).owned
 
 
 def holds_level(view, layout, rid):
