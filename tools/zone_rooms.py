@@ -24,6 +24,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake.shared import keys, paths  # noqa: E402
+from bake.props import pieces as props_pieces  # noqa: E402
 from bake.inputs.pandora_survey import load_mmapper  # noqa: E402
 ROOT = paths.ROOT
 
@@ -71,7 +72,7 @@ def main(argv=None):
         ap.error('give --area or --rooms (or --areas to list them)')
     wanted = set(a.rooms.split(',')) if a.rooms else None
     room_keys = keys.overlay_keys(mm)
-    baked = json.load(gzip.open(os.path.join(ROOT, 'data/overlays/props.json.gz')))['rooms']
+    baked = props_pieces.load()
     readings = json.load(open(os.path.join(ROOT, 'data/overlays/readings.json'), encoding='utf-8'))['rooms']
     rooms = []
     for i, r in mm.items():

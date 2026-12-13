@@ -148,7 +148,7 @@ var _parsed_path: String = ""
 func _init() -> void:
 	# The hand's shipped layers: found.json is among MapOverlay.DEFAULTS since R.4's landing 4, and is what the tool
 	# writes, never a layer it reads its statements, its rejections or its reserved ids from.
-	layer_paths.assign(MapOverlay.DEFAULTS.filter(func(path: String) -> bool: return path != FoundLayer.PATH))
+	layer_paths.assign(MapOverlay.shipped().filter(func(path: String) -> bool: return path != FoundLayer.PATH))
 
 func next_path() -> String:
 	return work_dir + "/found.next.json"

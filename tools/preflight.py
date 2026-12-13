@@ -62,7 +62,6 @@ def baked_names():
     from bake.shared import manifest
     names = set(manifest.OUTPUTS) | {os.path.basename(p) for p in manifest.RELEASE_COMMITS if "found.json" not in p}
     names |= {n for extras in manifest.PACK_EXTRAS.values() for n in extras}
-    names.add("props.json.gz")
     names.discard("store.json")   # data/store.json: the store's record, not a baked file a test reads
     return sorted(names)
 

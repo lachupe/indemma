@@ -44,11 +44,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT, HERE]
 from bake.shared.gzip_io import gzip_writer  # noqa: E402
+from bake.props import pieces as props_pieces  # noqa: E402
 
 SCHEMA = 1
 PIECES = "data/props/imported_pieces.json"
 RULES = "data/props/rules.json"
-PROPS = "data/overlays/props.json.gz"
 SIDE_DRAW = "src/runtime/world/side_draw.gd"
 UNUSED = ("rule-only", "unused")
 STATUSES = ("drawn", "may", "named", "rule-only", "unused")
@@ -288,7 +288,7 @@ def generate(world, map_path=None, root=ROOT, release="", scan=True):
         from bake.shared import keys as room_keys
         mm = pandora_survey.load_mmapper(map_path)
         key_to_id = {key: str(i) for i, key in room_keys.overlay_keys(mm).items()}
-    props_uses(uses, read(os.path.join(root, PROPS), {}), read(os.path.join(root, RULES), {}), key_to_id)
+    props_uses(uses, {"rooms": props_pieces.load()}, read(os.path.join(root, RULES), {}), key_to_id)
     sides = os.path.join(world, "side_pieces.bin")
     if os.path.exists(sides):
         with open(os.path.join(root, SIDE_DRAW), encoding="utf-8") as handle:

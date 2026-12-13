@@ -23,7 +23,8 @@ from bake.shared.gzip_io import gzip_writer
 
 NAME = "rooms"
 REACH = PER_CALL
-INPUTS = ("room", "exit", "cell", "entry", "people", "layout_room")
+PROPS = "props_room"
+INPUTS = ("room", "exit", "cell", "entry", "people", "layout_room", PROPS)
 OUTPUT = "room_fact"
 READS = "room_fact_reads"
 LAYOUT = "layout_room"
@@ -98,7 +99,7 @@ def world_of(tx, got, project=None):
     meta = views.pop("meta", {}) or {}
     layout = Layout({ids[k]: v for k, v in views.items() if k in ids}, bool(meta.get("paths_drawn", True)), bool(meta.get("has_elevation", False)))
     people = People({ids[k]: [str(v.get("people", "")), str(v.get("by", ""))] for k, v in tx.all("people").items() if k in ids})
-    world = World(catalogue, Overlay.load(catalogue, got.project if project is None else project), people, layout)
+    world = World(catalogue, Overlay.load(catalogue, got.project if project is None else project, props=tx.all(PROPS)), people, layout)
     world.prepare()
     return world
 
