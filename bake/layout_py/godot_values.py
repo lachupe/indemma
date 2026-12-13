@@ -66,11 +66,12 @@ PACKED_ITEM = {"pv2": (Vector2, 2), "pv3": (Vector3, 3), "pc": (Color, 4)}
 
 
 class GodotObject:
-    __slots__ = ("cls", "props")
+    __slots__ = ("cls", "props", "meta")
 
-    def __init__(self, cls, props=None):
+    def __init__(self, cls, props=None, meta=None):
         self.cls = cls
         self.props = {} if props is None else props
+        self.meta = {} if meta is None else meta
 
     def __getattr__(self, name):
         try:
@@ -88,7 +89,7 @@ class DuplicateKey(ValueError):
 
 def number(value):
     if isinstance(value, dict):
-        return {"nan": math.nan, "inf": math.inf, "-inf": -math.inf}[value["f"]]
+        return {"nan": math.nan, "inf": math.inf, "-inf": -math.inf, "-0": -0.0}[value["f"]]
     return value
 
 
@@ -119,7 +120,8 @@ class Decoder:
             return made
         if "a" in tree:
             made = []
-            self.table[tree["id"]] = made
+            if "id" in tree:
+                self.table[tree["id"]] = made
             made.extend(self.decode(item) for item in tree["a"])
             return made
         if "o" in tree:
@@ -127,6 +129,8 @@ class Decoder:
             self.table[tree["id"]] = made
             for name, value in tree["p"]:
                 made.props[name] = self.decode(value)
+            for name, value in tree.get("m", []):
+                made.meta[name] = self.decode(value)
             return made
         if "f" in tree:
             return number(tree)
@@ -150,9 +154,6 @@ class Decoder:
 
 def decode(tree):
     return Decoder().decode(tree)
-
-
-BIG = 64
 
 
 class Encoder:
@@ -189,31 +190,27 @@ class Encoder:
             if value.tag in ("pf32", "pf64"):
                 return {value.tag: [self.real(float(v)) for v in value]}
             return {value.tag: list(value)}
-        if isinstance(value, GodotObject):
+        if isinstance(value, (GodotObject, dict, list)):
             seen = self._seen(value)
             if seen is not None:
                 return {"ref": seen}
+        if isinstance(value, GodotObject):
             made = {"id": self._take(value), "o": value.cls}
             made["p"] = [[name, self.encode(item)] for name, item in value.props.items()]
+            made["m"] = [[name, self.encode(item)] for name, item in value.meta.items()]
             return made
         if isinstance(value, dict):
-            if len(value) >= BIG:
-                seen = self._seen(value)
-                if seen is not None:
-                    return {"ref": seen}
-                made = {"id": self._take(value)}
-                made["d"] = [[self.encode(k), self.encode(v)] for k, v in value.items()]
-                return made
-            return {"d": [[self.encode(k), self.encode(v)] for k, v in value.items()]}
+            if not value:
+                return {"d": []}
+            made = {"id": self._take(value)}
+            made["d"] = [[self.encode(k), self.encode(v)] for k, v in value.items()]
+            return made
         if isinstance(value, list):
-            if len(value) >= BIG:
-                seen = self._seen(value)
-                if seen is not None:
-                    return {"ref": seen}
-                made = {"id": self._take(value)}
-                made["a"] = [self.encode(item) for item in value]
-                return made
-            return [self.encode(item) for item in value]
+            if not value:
+                return []
+            made = {"id": self._take(value)}
+            made["a"] = [self.encode(item) for item in value]
+            return made
         raise TypeError("no Godot value for %r" % type(value))
 
     @staticmethod
@@ -222,6 +219,8 @@ class Encoder:
             return {"f": "nan"}
         if math.isinf(value):
             return {"f": "inf" if value > 0 else "-inf"}
+        if value == 0.0 and math.copysign(1.0, value) < 0:
+            return {"f": "-0"}
         return value
 
 

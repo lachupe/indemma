@@ -5,9 +5,10 @@ import sys
 from collections import Counter
 
 from bake.layout_py import boundary_dump
-from bake.layout_py.godot_values import BIG, GodotObject
+from bake.layout_py.godot_values import GodotObject
 
 MISSING = object()
+NAMED_UP_TO = 64
 
 
 class Field:
@@ -81,12 +82,12 @@ def _is_number(value):
 
 
 def _named(key, size):
-    return isinstance(key, str) and size < BIG and key.isidentifier()
+    return isinstance(key, str) and size < NAMED_UP_TO and key.isidentifier()
 
 
 def _get(holder, name):
     if isinstance(holder, GodotObject):
-        return holder.props.get(name, MISSING)
+        return holder.meta if name == "meta" and "meta" not in holder.props else holder.props.get(name, MISSING)
     if isinstance(holder, dict):
         return holder.get(name, MISSING)
     return getattr(holder, name, MISSING)
@@ -98,6 +99,8 @@ class Walk:
         self.ignore = frozenset(ignore)
         self.seen = set()
         self.kept = []
+        self.theirs_of = {}
+        self.mine_of = {}
 
     def walk(self, mine, theirs, field, path):
         if field in self.ignore:
@@ -121,6 +124,8 @@ class Walk:
     def number(self, mine, theirs, field, path):
         if not _is_number(mine):
             self.report.add(field, path, "type", mine, theirs)
+        elif mine == theirs == 0 and math.copysign(1.0, mine) != math.copysign(1.0, theirs):
+            self.report.add(field, path, "value", mine, theirs)
         elif mine != theirs and not (mine != mine and theirs != theirs):
             if isinstance(mine, float) or isinstance(theirs, float):
                 if math.isfinite(mine) and math.isfinite(theirs):
@@ -130,19 +135,25 @@ class Walk:
             else:
                 self.report.add(field, path, "value", mine, theirs)
 
-    def _once(self, mine, theirs):
+    def _once(self, mine, theirs, field, path):
         key = (id(mine), id(theirs))
         if key in self.seen:
             return False
         self.seen.add(key)
         self.kept.append((mine, theirs))
+        if theirs or isinstance(theirs, GodotObject):
+            paired = self.theirs_of.setdefault(id(mine), id(theirs))
+            partner = self.mine_of.setdefault(id(theirs), id(mine))
+            if paired != id(theirs) or partner != id(mine):
+                self.report.add(field, path, "sharing", "shared" if paired != id(theirs) else "a copy",
+                                "a copy" if paired != id(theirs) else "shared")
         return True
 
     def object(self, mine, theirs, field, path):
         if mine is MISSING or mine is None:
             self.report.add(field, path, "missing", mine, theirs)
             return
-        if not self._once(mine, theirs):
+        if not self._once(mine, theirs, field, path):
             return
         if isinstance(mine, GodotObject) and mine.cls != theirs.cls:
             self.report.add(field, path, "class", mine.cls, theirs.cls)
@@ -152,12 +163,16 @@ class Walk:
             for name in mine.props:
                 if name not in theirs.props:
                     self.report.add(field + "." + name, (path, "." + name), "extra", mine.props[name], MISSING)
+        meta = _get(mine, "meta")
+        meta = {} if meta is MISSING or meta is None else meta
+        if theirs.meta or meta:
+            self.dictionary(meta, theirs.meta, field + ".@meta", (path, ".@meta"))
 
     def dictionary(self, mine, theirs, field, path):
         if not isinstance(mine, dict):
             self.report.add(field, path, "missing" if mine is MISSING else "type", mine, theirs)
             return
-        if not self._once(mine, theirs):
+        if not self._once(mine, theirs, field, path):
             return
         size = len(theirs)
         for key, value in theirs.items():
@@ -190,10 +205,14 @@ class Walk:
         if not isinstance(mine, (list, tuple)):
             self.report.add(field, path, "missing" if mine is MISSING else "type", mine, theirs)
             return
+        tag = getattr(type(mine), "tag", None)
+        if tag is not None and tag != getattr(type(theirs), "tag", None):
+            self.report.add(field, path, "type", type(mine).__name__, type(theirs).__name__)
+            return
         if len(mine) != len(theirs):
             self.report.add(field, path, "len", len(mine), len(theirs))
             return
-        if not self._once(mine, theirs):
+        if not self._once(mine, theirs, field, path):
             return
         child = field + "[]"
         for index, (p, q) in enumerate(zip(mine, theirs)):

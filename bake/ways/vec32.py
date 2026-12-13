@@ -54,9 +54,10 @@ def lerp(a, b, weight):
 
 
 def dot(a, b):
-    total = 0.0
-    for p, q in zip(a, b):
-        total = r(total + r(p * q))
+    products = [r(p * q) for p, q in zip(a, b)]
+    total = products[0]
+    for product in products[1:]:
+        total = r(total + product)
     return total
 
 

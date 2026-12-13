@@ -3,12 +3,12 @@ extends SceneTree
 const LayoutRoomsScript = preload("res://bake/steps/layout_rooms.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const SCHEMA: int = 1
-const BIG: int = 64
 
 var _file: FileAccess = null
 var _objects: Dictionary = {}
-var _big: Array = []
+var _containers: Dictionary = {}
 var _next: int = 0
+var _failed: bool = false
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -17,12 +17,13 @@ func run() -> void:
 	var ops: String = BakeLoad.argument("ops")
 	if not ops.is_empty():
 		_write(ops, "ops", [["ops", op_cases()]])
-		quit(0)
+		quit(1 if _failed else 0)
 		return
 	var map_path: String = BakeLoad.map_argument()
 	var folder: String = BakeLoad.argument("dump")
-	if map_path.is_empty() or folder.is_empty():
-		push_error("layout_dump: --map=SEED --dump=FOLDER [--people=FILE] [--emit=FILE]")
+	var people: String = BakeLoad.argument("people")
+	if map_path.is_empty() or folder.is_empty() or not FileAccess.file_exists(people):
+		push_error("layout_dump: --map=SEED --dump=FOLDER --people=FILE (the people step's record, as 3l reads it) [--overlay=FILE] [--emit=FILE]")
 		quit(2)
 		return
 	if BakeFolder.story_on() or FileAccess.file_exists(BakeFolder.world_path()) or BakeFolder.trial().is_empty():
@@ -41,10 +42,13 @@ func run() -> void:
 	var emit: String = BakeLoad.argument("emit")
 	if not emit.is_empty():
 		var file := FileAccess.open(emit, FileAccess.WRITE)
-		file.store_string(JSON.stringify(made))
-		file.close()
+		if file == null or not file.store_string(JSON.stringify(made)):
+			push_error("layout_dump: cannot write " + emit)
+			_failed = true
+		if file != null:
+			file.close()
 	print("layout_dump: %d rooms -> %s" % [(made["rooms"] as Dictionary).size(), folder])
-	quit(0)
+	quit(1 if _failed else 0)
 
 func laid_out(map_path: String, folder: String) -> LayoutPipeline.LayoutResult:
 	WayRules.use_rules(not WayRecords.present(BakeFolder.folder()))
@@ -52,7 +56,8 @@ func laid_out(map_path: String, folder: String) -> LayoutPipeline.LayoutResult:
 	opts.check_edits = false
 	opts.apply_story = false
 	opts.plan_ledges = false
-	var stack: Array[String] = MapOverlay.shipped()
+	var edited: String = BakeLoad.argument("overlay")
+	var stack: Array[String] = OverlayMerge.stack(edited) if not edited.is_empty() else MapOverlay.shipped()
 	var result := LayoutPipeline.LayoutResult.new()
 	result.catalogue = MapCatalogue.new()
 	result.overlay = RoomLook.adopt(MapOverlay.new())
@@ -107,8 +112,8 @@ func laid_out(map_path: String, folder: String) -> LayoutPipeline.LayoutResult:
 	PathRules.find_all(layout, catalogue, overlay, result.surface)
 	var paces: Dictionary = WaterFlow.paces(catalogue, overlay)
 	WaterFlow.give_paces(layout, paces)
-	WaterFlow.field(catalogue, layout)
-	_write(folder.path_join("B8.json"), "B8", _state(result, [["paces", paces]]))
+	var flows: Dictionary = WaterFlow.field(catalogue, layout)
+	_write(folder.path_join("B8.json"), "B8", _state(result, [["paces", paces], ["flows", flows]]))
 	result.overlay.claim()
 	result.overlay.forget_resolved()
 	var seated: int = LayoutSeat.seat_vertical(result.layout, result.catalogue, result.overlay, result.vertical)
@@ -263,7 +268,7 @@ func _state(result: LayoutPipeline.LayoutResult, extra: Array) -> Array:
 func op_cases() -> Array:
 	var cases: Array = []
 	var angles: Array[float] = [0.0, 90.0, 180.0, 270.0, 33.3, -47.25, 123.456, 1.0e-3]
-	var points: Array[Vector3] = [Vector3(1.5, -2.25, 3.0), Vector3(0.1, 0.2, 0.3), Vector3(-123.456, 7.0, 1.0e-4), Vector3(1.0 / 3.0, 2.0 / 3.0, -5.0 / 7.0)]
+	var points: Array[Vector3] = [Vector3(1.5, -2.25, 3.0), Vector3(0.1, 0.2, 0.3), Vector3(-123.456, 7.0, 1.0e-4), Vector3(1.0 / 3.0, 2.0 / 3.0, -5.0 / 7.0), Vector3(-0.0, -0.0, -0.0)]
 	for degrees: float in angles:
 		var radians: float = deg_to_rad(degrees)
 		var turn := Basis(Vector3.UP, -radians)
@@ -282,9 +287,10 @@ func _write(path: String, boundary: String, parts: Array) -> void:
 	_file = FileAccess.open(path, FileAccess.WRITE)
 	if _file == null:
 		push_error("layout_dump: cannot write " + path)
+		_failed = true
 		return
 	_objects = {}
-	_big = []
+	_containers = {}
 	_next = 0
 	var started: int = Time.get_ticks_msec()
 	_file.store_string("{\"schema\":%d,\"boundary\":%s,\"godot\":%s,\"parts\":[" % [SCHEMA, JSON.stringify(boundary), JSON.stringify(Engine.get_version_info()["string"])])
@@ -295,7 +301,12 @@ func _write(path: String, boundary: String, parts: Array) -> void:
 		_put(parts[index][1])
 		_file.store_string("]")
 	_file.store_string("]}\n")
+	var error: Error = _file.get_error()
 	_file.close()
+	if error != OK:
+		push_error("layout_dump: writing %s failed (%s)" % [path, error_string(error)])
+		_failed = true
+		return
 	print("layout_dump: %s -> %s (%d ms)" % [boundary, path, Time.get_ticks_msec() - started])
 
 func _num(value: float) -> String:
@@ -303,6 +314,8 @@ func _num(value: float) -> String:
 		return "{\"f\":\"nan\"}"
 	if is_inf(value):
 		return "{\"f\":\"inf\"}" if value > 0.0 else "{\"f\":\"-inf\"}"
+	if value == 0.0 and 1.0 / value < 0.0:
+		return "{\"f\":\"-0\"}"
 	return JSON.stringify(value, "", false, true)
 
 func _nums(values: Array) -> String:
@@ -318,12 +331,21 @@ func _nums(values: Array) -> String:
 func _tag(name: String, values: Array) -> void:
 	_file.store_string("{\"%s\":%s}" % [name, _nums(values)])
 
-func _seen(container: Variant) -> int:
-	for entry: Array in _big:
+func _known(container: Variant) -> int:
+	var bucket: Array = _containers.get(hash(container), [])
+	for entry: Array in bucket:
 		if is_same(entry[0], container):
 			var id: int = entry[1]
 			return id
 	return -1
+
+func _take(container: Variant) -> int:
+	var key: int = hash(container)
+	if not _containers.has(key):
+		_containers[key] = []
+	(_containers[key] as Array).append([container, _next])
+	_next += 1
+	return _next - 1
 
 func _put(value: Variant) -> void:
 	match typeof(value):
@@ -424,17 +446,14 @@ func _put(value: Variant) -> void:
 			_file.store_string("{\"unknown\":%s}" % JSON.stringify(type_string(typeof(value))))
 
 func _put_dictionary(value: Dictionary) -> void:
-	var big: bool = value.size() >= BIG
-	if big:
-		var seen: int = _seen(value)
-		if seen >= 0:
-			_file.store_string("{\"ref\":%d}" % seen)
-			return
-		_big.append([value, _next])
-		_file.store_string("{\"id\":%d,\"d\":[" % _next)
-		_next += 1
-	else:
-		_file.store_string("{\"d\":[")
+	if value.is_empty():
+		_file.store_string("{\"d\":[]}")
+		return
+	var seen: int = _known(value)
+	if seen >= 0:
+		_file.store_string("{\"ref\":%d}" % seen)
+		return
+	_file.store_string("{\"id\":%d,\"d\":[" % _take(value))
 	var first: bool = true
 	for key: Variant in value:
 		if not first:
@@ -448,22 +467,19 @@ func _put_dictionary(value: Dictionary) -> void:
 	_file.store_string("]}")
 
 func _put_array(value: Array) -> void:
-	var big: bool = value.size() >= BIG
-	if big:
-		var seen: int = _seen(value)
-		if seen >= 0:
-			_file.store_string("{\"ref\":%d}" % seen)
-			return
-		_big.append([value, _next])
-		_file.store_string("{\"id\":%d,\"a\":[" % _next)
-		_next += 1
-	else:
-		_file.store_string("[")
+	if value.is_empty():
+		_file.store_string("[]")
+		return
+	var seen: int = _known(value)
+	if seen >= 0:
+		_file.store_string("{\"ref\":%d}" % seen)
+		return
+	_file.store_string("{\"id\":%d,\"a\":[" % _take(value))
 	for index: int in range(value.size()):
 		if index > 0:
 			_file.store_string(",")
 		_put(value[index])
-	_file.store_string("]}" if big else "]")
+	_file.store_string("]}")
 
 func _put_object(value: Object) -> void:
 	if value == null:
@@ -499,5 +515,14 @@ func _put_object(value: Object) -> void:
 		first = false
 		_file.store_string("[%s," % JSON.stringify(str(field)))
 		_put(value.get(field))
+		_file.store_string("]")
+	_file.store_string("],\"m\":[")
+	var meta_first: bool = true
+	for meta: StringName in value.get_meta_list():
+		if not meta_first:
+			_file.store_string(",")
+		meta_first = false
+		_file.store_string("[%s," % JSON.stringify(str(meta)))
+		_put(value.get_meta(meta))
 		_file.store_string("]")
 	_file.store_string("]}")

@@ -54,6 +54,39 @@ class Values(unittest.TestCase):
             gv.decode(tree)
 
 
+class Sharing(unittest.TestCase):
+    def test_small_shared_containers_and_cycles_stay_one(self):
+        front = {"room": "1", "dir": "north"}
+        ring = ["x"]
+        ring.append(ring)
+        layout = gv.GodotObject("MapLayout", {"spaces": {"s": {"front": front}}, "front_ways": {"s": front}, "ring": ring},
+                                {"water_flow": {"flows": {"1": gv.Vector2(0.5, -0.0)}}})
+        again = gv.decode(gv.encode(layout))
+        self.assertIs(again.spaces["s"]["front"], again.front_ways["s"])
+        self.assertIs(again.ring[1], again.ring)
+        self.assertEqual(again.meta["water_flow"]["flows"]["1"], gv.Vector2(0.5, 0.0))
+        self.assertEqual(math.copysign(1.0, again.meta["water_flow"]["flows"]["1"].y), -1.0)
+        self.assertTrue(exact_compare.compare("B4", {"layout": again}, {"layout": layout}).same)
+
+    def test_a_copy_where_godot_shares_is_a_difference(self):
+        front = {"room": "1", "dir": "north"}
+        dump = gv.decode(gv.encode(gv.GodotObject("MapLayout", {"spaces": {"s": front}, "front_ways": {"s": front}})))
+        mine = gv.GodotObject("MapLayout", {"spaces": {"s": dict(front)}, "front_ways": {"s": dict(front)}})
+        report = exact_compare.compare("B4", {"layout": mine}, {"layout": dump})
+        self.assertEqual(report.count, 1, str(report))
+        self.assertEqual(report.fields["layout.front_ways.s"].kinds["sharing"], 1)
+
+    def test_types_meta_and_signed_zero_are_compared(self):
+        dump = gv.GodotObject("L", {"heights": gv.PackedFloat32Array([1.0]), "zero": 0.0}, {"water_flow": {"a": 1}})
+        mine = gv.GodotObject("L", {"heights": gv.PackedFloat64Array([1.0]), "zero": -0.0}, {})
+        report = exact_compare.compare("B8", {"layout": mine}, {"layout": dump})
+        self.assertEqual(report.fields["layout.heights"].kinds["type"], 1)
+        self.assertEqual(report.fields["layout.zero"].kinds["value"], 1)
+        self.assertEqual(report.fields["layout.@meta.water_flow"].kinds["missing"], 1)
+        self.assertTrue(exact_compare.compare("B8", {"layout": {"heights": [1.0], "zero": 0.0, "meta": {"water_flow": {"a": 1}}}},
+                                              {"layout": dump}).same)
+
+
 class Compare(unittest.TestCase):
     def test_differences_are_reported_by_field_with_sizes(self):
         dump = boundary_dump.from_tree(godot_tree())
