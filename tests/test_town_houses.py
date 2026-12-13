@@ -1,7 +1,7 @@
 """No small cottages in cities (FEAT.116, ADR 0128; bake/side_pieces/town_houses.py) on synthetic maps: rules any correct map satisfies.
 
 The contract: a city is a settlement of at least CITY_MIN street rooms joined by exits (and the rooms of its area off those streets); in a city no
-builder stands a cottage: the frontage (tools/props_bake.py) stands its people's town house or nothing, a settlement's row (bake/side_pieces/side_houses.py)
+builder stands a cottage: the frontage (bake/props/decide.py) stands its people's town house or nothing, a settlement's row (bake/side_pieces/side_houses.py)
 is never laid there, and a people with no town house has a row in docs/model-requests.md.
 
     python3 -m unittest tests.test_town_houses
@@ -91,7 +91,7 @@ class TownHouses(unittest.TestCase):
 
 class InACity(unittest.TestCase):
     def setUp(self):
-        import props_bake
+        from bake.props import decide as props_bake
         self.pb = props_bake
         # the made-up city's people: its own record, never the shipped data/world/people.json (bake/inputs/folk.py, place.people, O1)
         saved = props_bake.PEOPLE

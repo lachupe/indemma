@@ -16,7 +16,7 @@
 #   1. the landing worktree (LAND_WORKTREE, default ../indemma-landing beside the shared checkout; made once with
 #      tools/worktree_setup.sh, then reused, so that data/world's outputs stay and the bake's stage 2 starts where it can)
 #      goes to a fresh branch land/NAME on origin/main;
-#   2. each origin/BRANCH is merged. Conflicts in props.json.gz (main's kept), the hand layers (tools/hand_merge.py), ticket
+#   2. each origin/BRANCH is merged. Conflicts in the hand layers (tools/hand_merge.py), ticket
 #      records and task views (tools/merge_task_views.py) and those git rerere replays are resolved by script; any other
 #      conflict DROPS that branch (named in the log);
 #   3. tools/sync_checkout.sh brings the store and the import along; tools/hand_ids.py check (no id twice);
@@ -30,7 +30,6 @@
 #      side rules with the package's code on the kept release's world (Fable's exits3 review R4). A red here needs no bake to show,
 #      so the package fails before one (s1126a, 2026-11-26: two such reds came only after a 33-min bake, a resume each);
 #   5c. the band dry run: data/count_bands.json rows the package changed, judged on today's shipped world (a warning, bake/tools/band_dry_run.py);
-#   5b. the props layer is baked here when the world needs no bake but the layer is stale (branches need not carry it);
 #   6. tools/land.sh --session=Coordinator --gate --bake: it decides whether a bake is needed (bake/needs.py), bakes when it
 #      is, runs the quick gate once and lands. No full tests: those are the verifier's, when the user asks for it.
 #      A red gate whose new reds belong to some branches (tools/package_culprit.py) drops them; the same package resumes
@@ -238,7 +237,6 @@ if (( ! continuing )); then
     for f in "${conflicted[@]}"; do
       case "$f" in
         docs/contracts/facts.json|docs/architecture/where-things-are-decided.md) facts=1 ;;
-        data/overlays/props.json.gz) git checkout -q --ours "$f" && git add "$f" || resolved=0 ;;
         docs/adr/INDEX.md) python3 tools/adr_index.py merge >> "$log_dir/merge.log" 2>&1 && git add "$f" || resolved=0 ;;
         data/overlays/*_hand.json) python3 tools/hand_merge.py "$f" >> "$log_dir/merge.log" 2>&1 && git add "$f" || resolved=0 ;;
         *) if python3 tools/merge_task_views.py is-view "$f"; then git checkout -q --ours "$f" && git add "$f" && views=1 || resolved=0
@@ -378,14 +376,6 @@ phase_preflight() {
   fi
   (( code == 0 )) || fail "preflight (preflight.log)"
 }
-phase_props() {
-  if [[ -f bake/needs.py && -f tests/test_props_layer_fresh.py ]] && python3 -m bake.needs > /dev/null 2>&1 \
-     && ! python3 -m unittest tests.test_props_layer_fresh > "$log_dir/props-fresh.log" 2>&1; then
-    step "props layer stale and no world bake to renew it: tools/props_bake.sh"
-    tools/props_bake.sh > "$log_dir/props-bake.log" 2>&1 || fail "props bake (props-bake.log)"
-    git add data/overlays/props.json.gz && git -c user.email=lachupe@gmail.com commit -q -m "Props layer baked for package $name" || step "props layer unchanged"
-  fi
-}
 phase_bands() {
   (( ! resume )) && [[ -f bake/tools/band_dry_run.py ]] && ! git diff --quiet "$base" HEAD -- data/count_bands.json || return 0
   step "band dry run: the changed verify limits against today's world (bands-dry-run.log)"
@@ -478,7 +468,7 @@ phase_land() {
 
 phase=facts; phase_facts
 phase=publish; phase_publish
-for p in sync specs found preflight props bands land; do run_phase "$p"; done
+for p in sync specs found preflight bands land; do run_phase "$p"; done
 rm -f "$log_dir/failed-phase"
 room_prints_after
 step "LANDED $(git rev-parse --short HEAD)${dropped:+; dropped: ${dropped[*]}}"

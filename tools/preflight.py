@@ -12,7 +12,7 @@ before tools/land.sh and its bake, so a red that needs no bake costs a minute, n
 
 THE TIER is chosen by rule, not by a list (tests/test_preflight.py holds the rule):
   a tests/test_*.py module is in it when its code names committed data (data/..., tools/place_by_hand, docs/tasks), names no file the
-  bake writes (bake/shared/manifest.py OUTPUTS, RELEASE_COMMITS' readings_sides.json, PACK_EXTRAS, props.json.gz) and runs none of the gate or
+  bake writes (bake/shared/manifest.py OUTPUTS, RELEASE_COMMITS' readings_sides.json, PACK_EXTRAS) and runs none of the gate or
   landing scripts (those test the machinery that is running, and the branch's own gate ran them). A module with a check of the baked world
   beside checks of committed files is split in two (tests/test_house_walls.py and tests/test_house_walls_baked.py).
 
@@ -62,7 +62,6 @@ def baked_names():
     from bake.shared import manifest
     names = set(manifest.OUTPUTS) | {os.path.basename(p) for p in manifest.RELEASE_COMMITS if "found.json" not in p}
     names |= {n for extras in manifest.PACK_EXTRAS.values() for n in extras}
-    names.add("props.json.gz")
     names.discard("store.json")   # data/store.json: the store's record, not a baked file a test reads
     return sorted(names)
 

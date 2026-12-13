@@ -36,7 +36,7 @@ static func load(map_path: String, story: bool, plan_ledges: bool, edited_overla
 	options.plan_ledges = plan_ledges
 	options.edge_table = edges
 	options.found_land = found_land
-	var stack: Array[String] = layers.duplicate() if not layers.is_empty() else OverlayMerge.stack(edited_overlay) if not edited_overlay.is_empty() else MapOverlay.DEFAULTS.duplicate()
+	var stack: Array[String] = layers.duplicate() if not layers.is_empty() else OverlayMerge.stack(edited_overlay) if not edited_overlay.is_empty() else MapOverlay.shipped()
 	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, stack, options)
 	if laid.error.is_empty():
 		LayoutPipeline.commit(laid)

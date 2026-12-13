@@ -85,7 +85,6 @@ INPUTS = {
     "data/overlays/pandora_seed.json": "read",
     "data/overlays/relief_climbs.json": "read",
     "data/overlays/relief_scale.json": "read",
-    "data/overlays/props.json.gz": "read",
     "data/overlays/readings_light.json": "read",
     "data/overlays/readings_mist.json": "read",
     "data/overlays/readings_ground.json": "read",

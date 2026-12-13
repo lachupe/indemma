@@ -3,7 +3,6 @@ the reading's own words (closed_fields); the props reread's answer (tools/props_
 over it where it answered (item_fields). The props bake (tools/props_bake.py) writes them into the layer's items."""
 import re
 
-# The closed vocabulary of the reading's fields (DESIGN 3.2); the first pass fills them from words, `unknown` otherwise.
 MATERIALS = ('dressed_stone', 'rough_stone', 'living_rock', 'marble', 'brick', 'timber', 'living_wood', 'wicker', 'iron',
              'bronze', 'bone', 'earth', 'crystal', 'ice', 'cloth', 'unknown')
 MAKES = ('built', 'carved', 'natural', 'grown', 'unknown')
@@ -12,7 +11,6 @@ STATES = ('whole', 'worn', 'ruined', 'broken')
 DEFAULT_FIELDS = ('unknown', 'normal', 'whole')
 
 
-# --- The first pass of the closed fields (script first, stage 4's reread second) ------------------------------------------
 MATERIAL_WORDS = (
     ('living_wood', r'living (?:tree|wood)|grown|growing|intertwin\w*|woven (?:branch|bough|tree)\w*|stooped trees?'),
     ('marble', r'marble|alabaster'),

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""FEAT.126 stage 3: the before/after table of the sample rooms, from two props dumps (tools/bake_props.gd --dump --rooms=...):
+"""FEAT.126 stage 3: the before/after table of the sample rooms, from two props dumps (the Godot word dump, gone with FEAT.606):
 what each room shows before (the base checkout's room_items: the word rules, the old readings layer, the hand layers) and
 after (this branch: the props layer, the hand layers), as kinds, counts and sides.
 

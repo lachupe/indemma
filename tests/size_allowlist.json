@@ -128,7 +128,7 @@
   "tests/architecture_smoke.gd": 863,
   "tools/side_kinds.py": 804,
   "bake/layout/space_elevation.gd": 1385,
-  "tools/props_bake.py": 1166,
+  "bake/props/decide.py": 998,
   "bake/water/water_verdict.py": 999,
   "bake/inputs/pandora_match.py": 1016,
   "bake/mountain/field.py": 861

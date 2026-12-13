@@ -283,8 +283,8 @@
     "bake/rooms/wall_kit_rule.gd",
     "tools/land_trench.py",
     "tools/land_world.py",
-    "tools/props_bake.py",
-    "tools/props_contents.py",
+    "bake/props/decide.py",
+    "bake/props/contents.py",
     "tools/readings_cloud/find_candidates.py",
     "tools/readings_instances_group.py",
     "tools/readings_light.py",
@@ -324,7 +324,7 @@
       "tools/kit_census.gd",
       "tools/mm2_xml.py",
       "tools/place_culture.py",
-      "tools/props_flag_sets.py",
+      "bake/props/flag_sets.py",
       "tools/room_notes.py",
       "bake/tools/separator_audit.py",
       "src/shared/map/height/ground_kinds.gd",
@@ -4540,8 +4540,8 @@
    "record": "data/overlays/props.json.gz (a room's baked_props and their evidence)",
    "readers": [
     "bake/rooms/room_props.gd:prop_texts",
-    "tools/props_contents.py:eligible_lines",
-    "tools/props_bake.py:Baker"
+    "bake/props/contents.py:eligible_lines",
+    "bake/props/decide.py:Baker"
    ],
    "mirrors": [],
    "forbid": [],
@@ -4557,7 +4557,7 @@
    "id": "prop.on",
    "sees": "the room's prop a thing stands on (a lantern on the cart, a candle on the table): the host its words name, never hung or set along the walls instead",
    "stage": "props bake",
-   "owner": "tools/props_bake.py:stand_on",
+   "owner": "bake/props/decide.py:stand_on",
    "record": "data/overlays/props.json.gz (a baked prop's `on`)",
    "readers": [
     "src/shared/map/overlay_schema.gd",
@@ -4575,7 +4575,7 @@
       "src/shared/rooms/*.gd"
      ],
      "allow": [
-      "tools/props_bake.py"
+      "bake/props/decide.py"
      ],
      "known": [],
      "removed_by": "FIX.786 (one writer from the start)"
@@ -4592,7 +4592,7 @@
    "id": "prop.room",
    "sees": "the room a landmark the words see stands in (a well, a fountain, ruins, a tent): the room it is in, never also the room beside it whose words see it through the way",
    "stage": "props bake",
-   "owner": "tools/props_bake.py:drop_seen_beyond",
+   "owner": "bake/props/decide.py:drop_seen_beyond",
    "record": "data/overlays/props.json.gz (a room's baked_props)",
    "readers": [
     "src/shared/map/overlay_schema.gd",
@@ -4774,7 +4774,7 @@
     "bake/planes/building_fronts.py:pick",
     "bake/planes/entrance_fronts.py:piece_of_way",
     "bake/side_pieces/side_houses.py:record",
-    "tools/props_bake.py:frontage_look"
+    "bake/props/decide.py:frontage_look"
    ],
    "mirrors": [
     {
@@ -4791,7 +4791,7 @@
       "bake/planes/entrance_fronts.py",
       "bake/side_pieces/side_houses.py",
       "bake/side_pieces/town_houses.py",
-      "tools/props_bake.py",
+      "bake/props/decide.py",
       "tools/house_*.py"
      ],
      "allow": [],
@@ -4816,7 +4816,7 @@
       "bake/planes/entrance_fronts.py",
       "bake/side_pieces/side_houses.py",
       "bake/side_pieces/town_houses.py",
-      "tools/props_bake.py"
+      "bake/props/decide.py"
      ],
      "allow": [],
      "known": [],
@@ -6026,7 +6026,7 @@
    "record": "data/world/people.json",
    "readers": [
     "bake/planes/building_fronts.py",
-    "tools/props_bake.py",
+    "bake/props/decide.py",
     "tools/house_waves.py",
     "tools/world_bake.py:hold_people",
     "bake/recipe.py:inputs",
@@ -8756,7 +8756,6 @@
     "tools/lib/job.sh",
     "tools/landing_queue.py",
     "tools/preview_bake.sh",
-    "tools/props_bake.sh",
     "bake/release.sh",
     "tools/status.py",
     "tools/coordinator_status.sh",

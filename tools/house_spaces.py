@@ -19,6 +19,7 @@ ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT, HERE]
 
 import gem_spec  # noqa: E402
+from bake.props import pieces as props_pieces  # noqa: E402
 
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
 PILOT = {"11344", "11230", "11331", "11360", "11394", "11404"}       # wave 0
@@ -281,7 +282,7 @@ def drop_outside_copies(spec):
     import place_by_hand as hand
     from bake.shared import mapxml, paths
     rooms = mapxml.read_map(paths.map_path())
-    props = json.load(gzip.open(os.path.join(ROOT, "data", "overlays", "props.json.gz")))["rooms"]
+    props = props_pieces.load()
     with open(hand.LAYER, encoding="utf-8") as handle:
         layer = json.load(handle)
     changed = 0

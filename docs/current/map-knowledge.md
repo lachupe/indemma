@@ -104,7 +104,7 @@ reading below them. Paths are `OverlaySchema.*_LAYER`.
 | Layer | Tool | Reads |
 |---|---|---|
 | `readings_sides.json` | `readings_sides.py` (rebuilt by every release bake) | readings' `blocked` rows, the baked land |
-| `props.json.gz` (FEAT.126; replaced `readings_props.json`) | `props_bake.py` (`tools/props_bake.sh`) | the readings' props, features and exits decided through the props registry; the `bake_props.gd --dump` word dump; read by the client as `OverlaySchema.PROPS_LAYER` |
+| the props (FEAT.126, FEAT.606; replaced `props.json.gz`) | release step `props` (`bake/props/transform_props.py`): pieces `props_room`, no file | the readings' props, features and exits decided through the props registry and the word rules (`bake/props/word_rules.py`); the overlay lays them after `readings_sides.json` (`Overlay.load(props=)`); a Godot step reads them as the layer `INDEMMA_PROPS` names, made in its own tmp; the game reads them in `overlay.var` |
 | `readings_water.json`, `_skies`, `_light`, `_mist`, `_ground`, `_place`, `_materials`, `_climbs` | `readings_<name>.py` | stored readings; `_skies` also the proofreading `classes.json` |
 | `readings_ceilings.json` | `readings_ceilings.py` | `data/world/readings/ceilings.json` |
 | `readings_places.json`, `readings_places_over.json` | `readings_places.py` | place readings, `places_accept.json` |

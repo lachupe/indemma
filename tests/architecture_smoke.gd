@@ -89,7 +89,6 @@ const HEIGHT_IMPL: Array = [
 	"res://src/runtime/world/figure_walk.gd",
 ]
 const OWNER_DIRS: Dictionary[String, Array] = {
-	"props_derive": ["res://tools/lib/props_dump.gd"],
 	"explorer_reach": ["res://src/runtime/app/map_explorer.gd", "res://src/runtime/app/explorer_root.gd"],
 	"height_source": HEIGHT_IMPL,
 	"gpu_readback": ["res://src/runtime/core/gpu_readback.gd"],

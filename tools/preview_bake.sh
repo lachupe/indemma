@@ -120,7 +120,7 @@ for name in "${want[@]}"; do
     edges) edges=1 ;;
     sides) sides=1 ;;
     play) play=1 ;;
-    props) echo "preview_bake.sh: props is not previewable: tools/props_bake.sh writes data/overlays/props.json.gz and the client has no scratch override for it" >&2; exit 2 ;;
+    props) echo "preview_bake.sh: props is release step props (bake/release.sh), pieces in the store, not a preview step" >&2; exit 2 ;;
     *) echo "preview_bake.sh: unknown step $name (edges, sides, play, land)" >&2; exit 2 ;;
   esac
 done
@@ -264,7 +264,7 @@ restore_found() { [[ -n "$found_back" && -f "$found_back" ]] && cp -f "$found_ba
 # (the play step alone moves no room: no refresh for it)
 if (( ! nobake && ! only_verify )) && (( land || edges || sides )); then
   fbase="$(git merge-base HEAD origin/main 2>/dev/null)"
-  fx=(':(exclude)data/overlays/found.json' ':(exclude)data/overlays/props.json.gz')
+  fx=(':(exclude)data/overlays/found.json')
   if { [[ -n "$fbase" ]] && git diff --name-only "$fbase" -- data/overlays "${fx[@]}" | grep -q .; } \
      || git status --porcelain -- data/overlays "${fx[@]}" | grep -q .; then
     if ! git diff --quiet -- data/overlays/found.json; then

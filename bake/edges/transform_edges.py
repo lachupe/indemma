@@ -36,8 +36,8 @@ NAME = "edges"
 FILE = "edges.json.gz"
 REACH = transform.WHOLE_MAP
 SKIPPABLE = True
-LAYOUT, LAYOUT_SPACE, META = "layout_room", "layout_space", "meta"
-INPUTS = ("room", "exit", "cell", "entry", "people", LAYOUT, LAYOUT_SPACE)
+LAYOUT, LAYOUT_SPACE, META, PROPS = "layout_room", "layout_space", "meta", "props_room"
+INPUTS = ("room", "exit", "cell", "entry", "people", LAYOUT, LAYOUT_SPACE, PROPS)
 OUTPUT = "edge"
 KINDS = per_room.KINDS
 RETIRED = ("front_stair", "edge_rank", "edge_view", "edge_named")
@@ -69,7 +69,7 @@ def makers(kind, key, value):
 def tokens_of(changed, catalogue):
     found = set()
     for kind, key in changed:
-        if kind in ("room", "people"):
+        if kind in ("room", "people", PROPS):
             found.add(key)
         elif kind == "exit":
             found.add(key.rsplit(":", 2)[0])
@@ -97,7 +97,7 @@ def step_of(tx, got):
     layout = Layout({ids[k]: v for k, v in views.items() if k in ids}, bool(meta.get("paths_drawn", True)), bool(meta.get("has_elevation", False)),
                     tx.all(LAYOUT_SPACE))
     people = People({ids[k]: [str(v.get("people", "")), str(v.get("by", ""))] for k, v in tx.all("people").items() if k in ids})
-    step = edges.Step(catalogue, Overlay.load(catalogue, got.project), people, layout)
+    step = edges.Step(catalogue, Overlay.load(catalogue, got.project, props=tx.all(PROPS)), people, layout)
     step.prepare()
     return step
 

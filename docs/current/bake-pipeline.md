@@ -383,6 +383,7 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 1r | the relief reading stamped with this map | Python | 1m (store) | relief.json | 3.3 s |
 | 2 | reading facts: what each room's text says | Python | store 2 | reading_facts.json, 2 kinds | 14.0 s |
 | 2p | people: who built each room | Python | store 2 | people.json/var, 2 kinds | 6.2 s |
+| props | which props every room gets: the readings, the registry, the word rules (a Python port of `RoomProps.derive()`), the flag sets and the hand layers | Python, whole map | store: room.rr, reading, entry, people | 3 piece kinds (`props_room`, `props_room_why`, `props_report`), no file | 22 s whole, 3 s unchanged |
 | 3l | rooms layout: the layout the room facts read; front stairs | Godot | 2p; store 1 | front_stairs.json/var, 4 kinds | 93.5 s |
 | 3 | edges: every side of every room one edge with its kind | Python | store 7 | edges.json.gz/var, 14 kinds | 812.8 s |
 | 3r | rooms: every room's facts | Python, parallel | store 3 | rooms.json.gz/var, 3 kinds | 53.0 s |
@@ -515,7 +516,7 @@ What it bakes (by default what `bake/needs.py` says, or `--steps=`):
 | land (any input: a hand layer, `layout_hand.json`, a height statement; bake code) | `release.sh --run --out=OUT --no-verify`, placed into OUT | **By the store.** Every stage runs; the tiled steps inside it compute only the parts whose inputs changed (FEAT.517). The inputs (reading facts, the Godot settle and census, the edge table), the ledges, found land and the manifest run every time and map-wide. |
 | edges (the edge step's code, a door or side kind) | `python3 -m bake.edges.transform_edges` into OUT (the Python step on the piece store, ADR 0257 and 0295; `tools/edges_bake.sh` runs the same by hand), then the shipped land's coarse marks carried onto it (`python3 -m bake.coarse_plan.coarse_bodies carry`) | **Yes, per change** (FEAT.517 C): the step reads the `layout_room` and `layout_space` pieces the rooms layout wrote and decides again only the records an edit reaches (the room, the cells around it, its exits' targets and sources, the rooms sharing a record; `bake/edges/per_room.py`). Each record keeps the reads it made, so a changed input wakes the records that read it and no others. A new store, a code key change or a change to a layer section that no room owns runs the whole map. The store's journal names the pieces that changed. |
 | sides (side rules, `bake/side_*`) | `python3 -m bake.side_pieces.side_compose` and `bake.side_pieces.side_pieces` on OUT's edge table | **No**: map-wide, about a minute. It composes on heights.json's floors (the release, inside the land bake, on the fine grid's), so its `side_pieces.bin` is close to, not byte-equal with, a release's. |
-| props | refused: `props_bake.sh` writes `data/overlays` | — |
+| props | refused: it is release step `props` (`bake/props/`, FEAT.606), pieces in the store; no preview of its own | — |
 
 `--area=NAME` (an MMapper `<area>`, its rooms) names the capture's rooms; it narrows no step. A light preview (edges, sides) keeps the shipped land and its coarse bodies: an edit that
 must move land (a body, a height, a moved room) needs the land step, which `bake/needs.py` picks for any input.

@@ -4,7 +4,7 @@ src/runtime/rooms/room_doors.gd's leaves, in one area. Nothing is written but th
 
 For every exit of the area that MMapper marks HIDDEN, it sets the reading's `exits.<dir>.door` ({look, material},
 basis, quote) beside the family the game gives the door today (MapPresentation.door_family() from the door's name;
-tools/bake_props.gd --dump (FEAT.126 stage 2; the old readings_dryrun_today.gd is gone)'s dump). The reading's words go through a keyword list onto the families the client
+the Godot word dump of FEAT.126 stage 2 (tools/bake_props.gd, gone with FEAT.606)'s dump). The reading's words go through a keyword list onto the families the client
 builds: rock (a boulder, a slab of rock), growth (a clump of scrub, a hedge), ground (a turf mound with a dark mouth:
 docs/current/room-rendering.md, "Doors"), wall (a slab of the wall), cloth, furniture, built ("": the
 kit's own leaf in grey stone). Precedence (docs/current/room-rendering.md, "Doors"'s order): a hand `door_looks` entry, then the

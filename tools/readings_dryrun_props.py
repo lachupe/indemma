@@ -3,7 +3,7 @@
 is written but the tables.
 
 Per room it sets the reading's props beside what the room shows today (MapOverlay.room_items(), from
-tools/bake_props.gd --dump (FEAT.126 stage 2; the old readings_dryrun_today.gd is gone)'s dump: P-1's word rules plus the overlay layers, without the seeded accents):
+the Godot word dump of FEAT.126 stage 2 (tools/bake_props.gd, gone with FEAT.606)'s dump: P-1's word rules plus the overlay layers, without the seeded accents):
   covered        the kind is in the room today: nothing to do (P-1 and the reading agree)
   span           a bridge: data/overlays/readings.json's bridge survey (hand) decides spans, never a reading
   add            a kind the client knows (data/props/rules.json, or an alias of one) that the room lacks today: an `add`

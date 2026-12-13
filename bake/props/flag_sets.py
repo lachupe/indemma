@@ -11,8 +11,6 @@ by a hash of the room's key and the flag, so the choice is stable per room.
 import collections
 import hashlib
 
-# Under a roof, or a city's room: the map does not say which city rooms have a roof, and a flagged shop, inn or guild
-# in a city is a building (rules.json's `indoor: true` reads the same).
 ROOFED = {'INDOORS', 'TUNNEL', 'CAVERN', 'CITY'}
 
 

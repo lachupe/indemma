@@ -85,7 +85,7 @@ func run() -> void:
 			rooms[key] = rows
 			room_ids[key] = id
 		view.free()
-	var table: Dictionary = {"schema": SCHEMA, "made": {"props": FileAccess.get_sha256("res://data/overlays/props.json.gz"), "code": code_hash()}, "room_ids": room_ids, "rooms": rooms}
+	var table: Dictionary = {"schema": SCHEMA, "made": {"props": (FileAccess.get_sha256(BakeFolder.props()) if not BakeFolder.props().is_empty() else ""), "code": code_hash()}, "room_ids": room_ids, "rooms": rooms}
 	var out: String = HeadlessWorld.argument("out", default_out())
 	DirAccess.make_dir_recursive_absolute(out.get_base_dir())
 	var file := FileAccess.open(out, FileAccess.WRITE)

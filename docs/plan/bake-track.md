@@ -97,6 +97,7 @@ reads layout, overlay and way binaries. Check both sides in `bake/recipe.py` bef
 | 1r | relief | Python | 3 s | + | - | + | - | - | + | + | Read area pieces (FEAT.607) and pass relief through the store (FEAT.586) | open |
 | 2 | reading facts | Python | 14 s | + | ~ | + | + | - | + | + | Both stages read `fact` pieces (FEAT.586) | open |
 | 2p | people | Python | 6 s | + | ~ | + | + | - | + | + | Migrate stage and layout readers to `people` pieces (FEAT.586) | open |
+| props | props decisions | Python | 22 s | + | + | + | + | + | + | + | FEAT.606: pieces only; Godot steps are handed the pieces as a layer in their own tmp until they are ported | holds |
 | 3l | rooms layout | Python + Godot | 94 s | ~ | ~ | + | + | - | + | + | FEAT.599 covers no-land layout, front stairs and the shared raised-face rule | open |
 | 3 | edges | Python | 813 s | + | ~ | + | + | - | + | + | Both stages read edge pieces (FEAT.586). Parallelize the cold calculation (PERF.110). | open |
 | 3r | rooms | Python | 53 s | + | ~ | + | + | - | + | + | Move room readers to `room_fact` pieces (FEAT.586) | open |

@@ -8,7 +8,7 @@ import os
 
 from bake.shared import paths
 from bake.shared.common import PROJECT
-from bake.inputs.overlay_defaults import DEFAULTS, FOUND, GROUPS, HAND, PROPS
+from bake.inputs.overlay_defaults import DEFAULTS, FOUND, GROUPS, HAND, PROPS_AFTER
 from bake.inputs.spaces import found_read
 
 HOUSE_MODEL_BY_HAND = "house_model_by_hand"
@@ -96,12 +96,6 @@ def read_layer(path):
         for key in list(rooms):
             if isinstance(rooms[key], dict):
                 rooms[key] = room_from_v3(rooms[key])
-    if os.path.basename(path) == os.path.basename(PROPS):
-        rooms = candidate.get("rooms") or {}
-        for key in list(rooms):
-            entry = rooms[key]
-            if len(entry) == 1 and isinstance(entry.get("baked_props"), list) and not entry["baked_props"]:
-                del rooms[key]
     return candidate
 
 
@@ -197,6 +191,13 @@ def layer(target, addition):
             target[group][key] = existing
 
 
+def props_layer(props):
+    """The props pieces as a layer: every room's entry but the ones that hold no prop and nothing else (OverlayIO drops those too)."""
+    rooms = {key: entry for key, entry in props.items()
+             if not (len(entry) == 1 and isinstance(entry.get("baked_props"), list) and not entry["baked_props"])}
+    return {"schema": SCHEMA, "rooms": rooms}
+
+
 class Overlay:
     def __init__(self, data, found):
         from bake.room_rules.room_facts.reads import Tracked
@@ -204,7 +205,9 @@ class Overlay:
         self.data, self.found = data, found
 
     @classmethod
-    def load(cls, catalogue, project=PROJECT, layers=DEFAULTS):
+    def load(cls, catalogue, project=PROJECT, layers=DEFAULTS, props=None):
+        """The layers laid over each other, lowest first. `props`: {overlay key: entry} of the props pieces (bake/props/kinds.py ROOM), laid in
+        as the layer after PROPS_AFTER; None for none."""
         data, found = empty(), {}
         for rel in layers:
             candidate = read_layer(os.path.join(project, rel))
@@ -216,6 +219,10 @@ class Overlay:
             for rid, line in candidate["rooms"].items():
                 if isinstance(line, dict) and "house_model" in line:
                     data["rooms"][rid][HOUSE_MODEL_BY_HAND] = rel == HAND
+            if rel == PROPS_AFTER and props is not None:
+                held = props_layer(props)
+                bind_rooms(held, catalogue)
+                layer(data, held)
         return cls(data, found)
 
     def rooms(self):
