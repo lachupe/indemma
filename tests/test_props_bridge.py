@@ -101,7 +101,7 @@ class EveryConsumerWakesOnProps(unittest.TestCase):
         from bake.ways import way_trace
 
         class Catalogue:
-            ids = {"mume:1": 7}
+            ids = {"mume:1": "7"}
 
         found = way_trace.tokens_of({(PROPS, "mume:1")}, Catalogue(), baked_layout.LAND)
         self.assertIn("mume:1", found)
@@ -160,7 +160,7 @@ class ARunWithoutTheStoreFails(unittest.TestCase):
                 code = step_folders.run("a", work, ["./run.sh"])
             self.assertEqual(code, 1)
             with open(os.path.join(work, "a", step_folders.LOG)) as handle:
-                self.assertIn("props", handle.read())
+                self.assertIn("no piece store", handle.read())
             self.assertFalse(os.path.exists(os.path.join(work, "a", step_folders.DONE)))
 
 
