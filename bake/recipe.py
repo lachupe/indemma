@@ -191,7 +191,7 @@ RELEASE_STEPS = {
                writes=("front_stairs.json", "front_stairs.var", ("store", "layout_room"), ("store", "layout_space"), ("store", "layout_stair"), ("store", "layout_storey"), ("store", "layout_land"), ("store", "layout_elevation"), ("store", "layout_rooms.code"))),
     "1t": Code(rows=("terrain_facts",), entry="bake.facts.terrain_facts",
                sources=True, data=(FACTS_HAND,),
-               reads=AREA_READS + (("store", "layout_elevation"),),
+               reads=AREA_READS + (("store", "layout_room"), ("store", "layout_elevation")),
                writes=(("store", "terrain_fact"), ("store", "terrain_fact_area"))),
     "3": Code(sources=True, python=("bake.edges.transform_edges",), entry="bake.edges.transform_edges",
               reads=store_reads(transform_edges) + tuple(("store", kind) for kind in transform_edges.RETIRED),
