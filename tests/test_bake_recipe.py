@@ -213,7 +213,7 @@ class StubRelease(unittest.TestCase):
         self.scratch = os.path.join(self.tmp, "scratch")
         self.storage = os.path.join(self.tmp, "storage")
         self.trace = os.path.join(self.tmp, "trace.txt")
-        real = ("bake/release.sh", "bake/step_folders.py", "bake/shared/__init__.py", "bake/shared/reads.py", "bake/shared/store.py", "bake/shared/step_record.py", "bake/shared/manifest.py", "bake/shared/paths.py", "bake/shared/common.py",
+        real = ("bake/release.sh", "bake/step_folders.py", "bake/shared/__init__.py", "bake/shared/reads.py", "bake/shared/store.py", "bake/shared/step_record.py", "bake/shared/manifest.py", "bake/shared/paths.py", "bake/shared/common.py", "bake/shared/dirty.py",
                 "bake/shared/vocab.py", "bake/shared/code_ran.py", "bake/shared/step_rows.py", "bake/shared/godot_bytes.py", "bake/shared/godot_variant.py", "bake/folders.json")
         files = {name: Path(ROOT, name).read_text() for name in real}
         files.update({"data/vocab/" + name: Path(ROOT, "data/vocab", name).read_text() for name in os.listdir(os.path.join(ROOT, "data/vocab"))})
