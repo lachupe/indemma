@@ -194,10 +194,10 @@ class GroundRecords(unittest.TestCase):
         self.assertTrue(record.get("q"))
         self.assertEqual(record.get("rl"), ground_records.ground_shape(reads_of(catalogue, overlay, layout), layout, "c")[0])
 
-    def test_a_record_the_layout_never_asks_is_refused(self):
+    def test_a_record_of_the_room_rules_asked_with_no_world_is_refused(self):
         catalogue, overlay, layout = made(square("FIELD", "FIELD"), frame="")
         record = ground_records.Records(reads_of(catalogue, overlay, layout), layout)["c"]
-        with self.assertRaises(map_layout.Unported):
+        with self.assertRaises(ground_records.Unasked):
             record.get("gc")
 
     def test_a_way_down_on_an_outdoor_grid_room_stands_on_the_land(self):
