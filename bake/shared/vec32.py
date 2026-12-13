@@ -1,5 +1,6 @@
 """Godot's Vector2/Vector3 maths in float32 (real_t), as the ground ways' GDScript ran it: every component is a float32 value held in a
-Python float, every operation rounded back to float32 as the engine's float arithmetic does (one rounding of an exact double result)."""
+Python float, every operation rounded back to float32 as the engine's float arithmetic does (one rounding of an exact double result);
+and Math::round (std::round: half away from zero, exact) and Math::snapped on doubles, as GDScript's round() and snappedf() run."""
 from __future__ import annotations
 
 import math
@@ -16,6 +17,22 @@ def r(value):
         return _PACK.unpack(_PACK.pack(value))[0]
     except OverflowError:
         return math.copysign(math.inf, value)
+
+
+def roundf(x):
+    if math.isnan(x) or math.isinf(x):
+        return x
+    size = abs(x)
+    whole = math.floor(size)
+    return math.copysign(float(whole + 1 if size - whole >= 0.5 else whole), x)
+
+
+def roundi(x):
+    return int(roundf(x))
+
+
+def snappedf(value, step):
+    return math.floor(value / step + 0.5) * step if step != 0 else value
 
 
 def v3(x, y, z):

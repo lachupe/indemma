@@ -7,9 +7,8 @@ import math
 
 import numpy as np
 
-from bake.layout_py import godot_math as gm
 from bake.room_rules.room_facts.layout import WORLD
-from bake.shared import vocab
+from bake.shared import vec32, vocab
 
 BUILT_OR_DUG = vocab.terrain("built_or_dug")
 
@@ -144,8 +143,8 @@ def crossing_shift(w, a, b, side, line, shared):
     if reach <= 0.0:
         return 0.0
     middle = (float(shared[0]) + float(shared[1])) * 0.5
-    column = gm.roundi(line + 0.5) if side % 2 == 0 else gm.roundi(middle)
-    row = gm.roundi(middle) if side % 2 == 0 else gm.roundi(line + 0.5)
+    column = vec32.roundi(line + 0.5) if side % 2 == 0 else vec32.roundi(middle)
+    row = vec32.roundi(middle) if side % 2 == 0 else vec32.roundi(line + 0.5)
     return (line_hash(side % 2, column, row, layout.storey_of(a)) * 2.0 - 1.0) * reach / float(GRID_SIZE)
 
 
