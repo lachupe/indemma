@@ -7,7 +7,6 @@ from bake.layout_py import godot_math as gm
 from bake.layout_py import ground_choice, land_read, layout_placement, layout_seat, map_layout, rect_index
 from bake.layout_py import map_layout as ml
 from bake.layout_py.map_layout import put
-from bake.layout_py.space_elevation import snappedf
 from bake.shared import vec32 as v32
 from bake.room_rules.room_facts import words
 

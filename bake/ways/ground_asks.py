@@ -6,7 +6,8 @@ from __future__ import annotations
 from bake.layout_py import godot_values as gv
 from bake.layout_py import map_layout
 from bake.room_rules.room_facts import presentation, words
-from bake.ways import ground_look, ground_reach, ledge_courses
+from bake.shared import ground_reach
+from bake.ways import ground_look, ledge_courses
 
 
 class GroundAsks:
