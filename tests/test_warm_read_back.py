@@ -150,7 +150,7 @@ class Fixture:
         work = tempfile.mkdtemp(prefix="release-bake.", dir=cls.scratch)
         found = os.path.join(work, "found.json")
         from bake.edges import edge_pieces
-        from bake.people import people_pieces, transform_people
+        from bake.people import transform_people
         from bake.shared.store import Store, store_path
         store = Store(store_path())
         try:
@@ -158,7 +158,7 @@ class Fixture:
                 for key, val in (("order", []), ("kit_table", {}), ("models_inside", {}), ("houses", []), ("unplaced", []),
                                  ("meta", {"schema": 1, "rooms": 0, "sides_schema": 1})):
                     tx.put(edge_pieces.TABLE, key, val, "edges")
-                tx.put(people_pieces.KIND, "lineage:1", {"people": "", "by": "none", "id": "1"}, transform_people.NAME)
+                tx.set_step(transform_people.NAME, "ran")
         finally:
             store.close()
         write_json(found, cls.found)

@@ -6,15 +6,17 @@ KIND = "people"
 
 
 class NoPeople(LookupError):
-    """The store holds no people piece: the people step (2p) has not run."""
+    """The people step (2p) has not run on the store."""
 
 
 def ids_of(reader):
-    """{MMapper id (str): people} of every room's people piece in `reader` (a store or its reader); raises NoPeople where there is none."""
-    rows = reader.all(KIND)
-    if not rows:
-        raise NoPeople("the store holds no %s pieces: run the people step (bake.people.transform_people) first" % KIND)
-    return {str(row["id"]): row["people"] for row in rows.values()}
+    """{MMapper id (str): people} of every room's people piece in `reader` (a store or its reader): empty where the map knows no
+    people. Raises NoPeople where the people step has not run (its completion record, not its pieces: a room with no known
+    people has no piece)."""
+    from bake.people.transform_people import NAME
+    if reader.step(NAME)["code"] is None:
+        raise NoPeople("the people step (bake.people.transform_people) has not run on this store")
+    return {str(row["id"]): row["people"] for row in reader.all(KIND).values()}
 
 
 def stored_ids(path=None):

@@ -3,11 +3,15 @@ pieces (3l: `layout_room`, `layout_storey`, `layout_land`) and the room facts (3
 process that reads it; no step between writes it.
 
     build(catalogue, lrooms, rfacts, storey_sections, land_sections, map_path)   the document from the pieces, by MMapper id
-    document(map_path, store_file=None)                                           the document of the map from the store"""
+    document(map_path, store_file=None)                                           the document of the map from the store
+    layout_rects(map_path, store_file=None)                                       where 3l draws each room, by MMapper id"""
 from __future__ import annotations
 
 import os
 
+import numpy as np
+
+F = np.float32
 KINDS = ("layout_room", "layout_storey", "layout_land", "room_fact")
 WORLD = ""
 STOREY_SECTIONS = ("storeys", "dropped", "squeezed", "occupied")
@@ -94,10 +98,7 @@ def build(catalogue, lrooms, rfacts, storey_sections, land_sections, map_path):
 
 
 def _read(tx):
-    raw_layout = tx.all("layout_room")
-    if "meta" not in raw_layout:
-        raise NoSettleInput("settle input: the store holds no layout_room pieces with their meta (run step 3l)")
-    raw_layout.pop("meta")
+    raw_layout = _layout_rooms(tx)
     storey_sections = tx.all("layout_storey")
     land_sections = tx.all("layout_land")
     if not storey_sections or not land_sections:
@@ -108,16 +109,20 @@ def _read(tx):
     return raw_layout, storey_sections, land_sections, raw_facts
 
 
+def _store_pieces(store_file, read):
+    from bake.shared.store import Store, store_path
+    store = Store(store_file or store_path(), create=False)
+    try:
+        return read(store.reader())
+    finally:
+        store.close()
+
+
 def document(map_path, store_file=None):
     """build() of the map at `map_path` from the store's pieces (`store_file`, else the checkout's)."""
     from bake.room_rules.room_facts.catalogue import Catalogue
-    from bake.shared.store import Store, store_path
     map_path = os.path.abspath(map_path)
-    store = Store(store_file or store_path(), create=False)
-    try:
-        raw_layout, storey_sections, land_sections, raw_facts = _read(store.reader())
-    finally:
-        store.close()
+    raw_layout, storey_sections, land_sections, raw_facts = _store_pieces(store_file, _read)
     catalogue = Catalogue.read(map_path)
     ids = catalogue.ids
     lrooms = {ids[k]: v for k, v in raw_layout.items() if k in ids}
@@ -127,3 +132,28 @@ def document(map_path, store_file=None):
     if any(rid not in rfacts for rid in catalogue.rooms):
         raise NoSettleInput("settle input: room_fact pieces miss %d map rooms (run step 3r)" % sum(rid not in rfacts for rid in catalogue.rooms))
     return build(catalogue, lrooms, rfacts, storey_sections, land_sections, map_path)
+
+
+def layout_rect(lr):
+    """[west, south, width, height] in cells of a layout_room piece: its centre less half its size, in float32 as 3l lays out."""
+    cx, cy = F(lr["centre"][0]), F(lr["centre"][1])
+    w, h = F(lr["size"][0]), F(lr["size"][1])
+    return [float(F(cx - F(w * F(0.5)))), float(F(cy - F(h * F(0.5)))), float(lr["size"][0]), float(lr["size"][1])]
+
+
+def _layout_rooms(tx):
+    raw_layout = tx.all("layout_room")
+    if "meta" not in raw_layout:
+        raise NoSettleInput("settle input: the store holds no layout_room pieces with their meta (run step 3l)")
+    raw_layout.pop("meta")
+    return raw_layout
+
+
+def layout_rects(map_path, store_file=None):
+    """{MMapper id: {"frame", "cell", "rect"}} of 3l's layout_room pieces: the frame and cell 3l lays each room in, and
+    the rectangle it draws it over (layout_rect())."""
+    from bake.room_rules.room_facts.catalogue import Catalogue
+    raw_layout = _store_pieces(store_file, _layout_rooms)
+    ids = Catalogue.read(os.path.abspath(map_path)).ids
+    return {ids[k]: {"frame": str(lr["frame"]), "cell": [int(c) for c in lr["cell"][:3]], "rect": layout_rect(lr)}
+            for k, lr in raw_layout.items() if k in ids}
