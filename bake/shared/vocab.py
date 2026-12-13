@@ -5,6 +5,8 @@ the same files' reader (in the bake package so that a gate's scratch copy of too
     vocab.terrain("enclosed")        # a tuple of MMapper terrain names, in the file's order
     vocab.step_rows("elevation")     # [(word, step, compiled pattern)] strongest first; MapElevation.STEP_WORDS' table
     vocab.directions(4) / letters() / names() / opposite(4, as_letters=True)    # the six ways of directions.json
+    vocab.ground_colour("FIELD")    # a terrain's ground colour (RGB hex), ground_colours.json's `none` for a terrain it does not name
+    vocab.ground_colours()          # {terrain: colour} of ground_colours.json
 """
 import json
 import os
@@ -23,6 +25,16 @@ def table(name):
 def terrain(kind):
     """The terrain names of the named set `kind` of terrain_kinds.json, in the file's order."""
     return tuple(table("terrain_kinds")[kind])
+
+
+def ground_colours():
+    """{terrain: RGB hex} of ground_colours.json."""
+    return table("ground_colours")["colours"]
+
+
+def ground_colour(terrain):
+    """The ground colour of `terrain`, ground_colours.json's `none` where the table names no such terrain."""
+    return ground_colours().get(terrain, table("ground_colours")["none"])
 
 
 def step_rows(which):

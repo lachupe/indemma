@@ -336,14 +336,20 @@ func _season(args: PackedStringArray) -> String:
 	_ground()
 	return ""
 
-## `#graphics ROW VALUE`: a Lighting row (GraphicsSettings.LIGHTING_ROWS, FEAT.373) for this run only, nothing written:
-## on/off for the switches, a number for the strength and the fill; drawn at once (MapLighting.refresh_lighting()).
 func _graphics(args: PackedStringArray) -> String:
 	if args.size() != 2:
 		return "#graphics needs a row and a value"
-	var value: Variant = args[1].to_float() if args[1].is_valid_float() else {"on": true, "off": false}.get(args[1], null)
-	if value == null or not GraphicsSettings.set_live_lighting(args[0], value):
-		return "#graphics: no row %s with the value %s (rows: %s)" % [args[0], args[1], ", ".join(GraphicsSettings.LIGHTING_ROWS)]
+	var ok: bool = false
+	if args[0] == GraphicsSettings.ATMOSPHERE_KEY:
+		ok = GraphicsSettings.set_live_atmosphere(args[1])
+	elif args[0] == GraphicsSettings.LAND_LIGHT_KEY:
+		ok = GraphicsSettings.set_live_land_light(args[1])
+	else:
+		var value: Variant = args[1].to_float() if args[1].is_valid_float() else {"on": true, "off": false}.get(args[1], null)
+		ok = value != null and GraphicsSettings.set_live_lighting(args[0], value)
+	if not ok:
+		return "#graphics: no row %s with the value %s (rows: %s, %s, %s)" % [args[0], args[1],
+			", ".join(GraphicsSettings.LIGHTING_ROWS), GraphicsSettings.ATMOSPHERE_KEY, GraphicsSettings.LAND_LIGHT_KEY]
 	app.lighting.refresh_lighting()
 	for step: int in range(3):
 		app.lighting.advance(30.0)

@@ -49,7 +49,7 @@ rm -rf "$work" "$work.try-logs" "$work.store"
 mkdir -p "$work" "$work.try-logs" "$work.store"
 began=$(date +%s)
 echo "height_quick_world: baking the quick surface into $dir (logs in $work)"
-for tag in 1m 1r 2 2p props 3l 1t 3 3r 4; do
+for tag in 1m 1r 2 2p props 3l 1t 3 3r; do
   env "MUME_BAKE_STORE=$work.store/pieces.sqlite" python3 -m bake.step_folders try "$tag" "--work=$work" "--map=$map" > "$work.try-logs/step$tag.try.log" 2>&1 \
     || { echo "height_quick_world: FAILED: step $tag ($work/$tag/step.log, $work.try-logs/step$tag.try.log)" >&2; exit 1; }
 done

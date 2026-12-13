@@ -222,7 +222,7 @@ func run() -> void:
 	for id: String in ["21", "22", "23"]:
 		var ground: Array = map.layout.room_rows.tile_ground(id)
 		var terrain: String = map.field(id, "terrain", "FIELD")
-		check((ground[0] as Color).is_equal_approx(Color(str(GroundKinds.COLOURS[terrain]))) and not reddish(ground[0]),
+		check((ground[0] as Color).is_equal_approx(Color(Vocab.ground_colour(terrain))) and not reddish(ground[0]),
 			"A deathtrap's ground is its terrain's, no red: %s is %s" % [id, (ground[0] as Color).to_html(false)])
 	check(layout.room_rows.listed_storey("21") == GroundKinds.NOT_LISTED and layout.room_rows.listed_storey("1") == 0,
 		"No level of the world lists a deathtrap")
