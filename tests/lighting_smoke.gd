@@ -743,3 +743,52 @@ func atmosphere_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: 
 	check(not lighting.atmosphere_enhanced and lighting.environment.tonemap_mode == Environment.TONE_MAPPER_LINEAR
 		and is_zero_approx(lighting.environment.fog_density),
 		"switching back to classic restores linear tone mapping and clear open fog")
+	warm_lights_checks(lighting, catalogue)
+
+func warm_lights_checks(lighting: MapLighting, catalogue: MapCatalogue) -> void:
+	for sample: Array in [
+		[["rustic_lamp_post"], "street"],
+		[["bmh_wall_lantern"], "wall_lantern"],
+		[["bmh_stone_bowl_lamp"], "stone_bowl"],
+		[["bmh_gem_chandelier"], "chandelier"],
+		[["bmh_dwarven_torch_bracket"], "torch"],
+		[["made_torch_sconce"], "torch"],
+		[["night_brazier"], "brazier"],
+		[["rustic_campfire"], "campfire"],
+		[["single_hearth_stone"], "hearth"],
+		[["decor_candlestick_brass_tall"], "candle"],
+	]:
+		var pieces: Array[String] = []
+		pieces.assign(sample[0])
+		check(PropLights.kind_of(pieces) == str(sample[1]), "PropLights maps %s to %s" % [sample[0], sample[1]])
+	check(RoomWindows.inhabited(catalogue, "3"), "an inhabited roofed shop gets night windows")
+	check(not RoomWindows.inhabited(catalogue, "4"), "an underground tunnel never gets night windows")
+	check(not RoomWindows.inhabited(catalogue, "1"), "an open meadow never gets night windows")
+	var prop_holder := Node3D.new()
+	root.add_child(prop_holder)
+	PropLights.attach_porch(prop_holder, Vector3.ZERO)
+	var porch_lamp: OmniLight3D = prop_holder.get_node("PropLamp") as OmniLight3D
+	check(porch_lamp != null and bool(porch_lamp.get_meta("prop_lamp", false)) and bool(porch_lamp.get_meta("night_only", false)),
+		"porch light registers as a night-only prop lamp")
+	var clock := WorldClock.new()
+	clock.set_preview(22.0, 0.5)
+	lighting.bind(clock, null)
+	lighting.carry(Vector3.ZERO)
+	GraphicsSettings.set_live_atmosphere("enhanced")
+	lighting.refresh_lighting()
+	for step: int in range(20):
+		lighting.advance(0.5)
+	check(porch_lamp.light_energy > 0.5 and porch_lamp.visible, "enhanced forward+ lights night-only prop lamps at night")
+	clock.set_preview(12.5, 0.0)
+	for step: int in range(20):
+		lighting.advance(0.5)
+	check(is_zero_approx(porch_lamp.light_energy) and not porch_lamp.visible, "night-only prop lamps turn off at midday")
+	clock.set_preview(22.0, 0.5)
+	GraphicsSettings.set_live_atmosphere("classic")
+	lighting.refresh_lighting()
+	for step: int in range(20):
+		lighting.advance(0.5)
+	check(is_zero_approx(porch_lamp.light_energy) and not porch_lamp.visible, "classic atmosphere keeps prop lamps off")
+	lighting.bind(null, null)
+	clock.free()
+	prop_holder.free()

@@ -56,16 +56,23 @@ def run_toward(anchor, direction, laid, rid, far):
     return float((head[0] - foot[0]) * toward[0] + (-(head[2] - foot[2])) * toward[1])
 
 
-def ours(ends, catalogue):
-    if not isinstance(ends, dict) or not ends:
-        return False
-    for rid, own in ends.items():
+def check_records(records, catalogue, label, allow_empty=False):
+    if not isinstance(records, dict) or (not allow_empty and not records):
+        raise WrongRecords("%s do not fit this map" % label)
+    for rid, own in records.items():
         if rid not in catalogue.rooms or not isinstance(own, dict) or not own:
-            return False
+            raise WrongRecords("%s do not fit this map: room %s" % (label, rid))
         name = catalogue.name(rid)
         for direction, record in own.items():
-            if direction not in ("up", "down") or not isinstance(record, dict) or str(record.get("room_name", "")) != name:
-                return False
+            if direction not in ("up", "down") or not isinstance(record, dict) or "room_name" not in record or str(record["room_name"]) != name:
+                raise WrongRecords("%s do not fit this map: room %s %s" % (label, rid, direction))
+
+
+def ours(ends, catalogue):
+    try:
+        check_records(ends, catalogue, "way records", allow_empty=False)
+    except WrongRecords:
+        return False
     return True
 
 
@@ -76,9 +83,11 @@ class Ways:
     def __init__(self, w, land, laid, shell, ground, front=None, ends=None):
         self.w, self.land, self.laid, self.ground = w, land, laid, ground
         self.shell = reads.Keyed(SHELL, {rid: True for rid in shell})
+        if front is not None:
+            check_records(front, w.catalogue, "front stair records", allow_empty=True)
         self.front = front or {}
-        if ends is not None and not ours(ends, w.catalogue):
-            raise WrongRecords("way records do not fit this map")
+        if ends is not None:
+            check_records(ends, w.catalogue, "way records", allow_empty=False)
         self.ends = ends
         self._own, self._pairs, self._depths = {}, {}, {}
 
@@ -290,7 +299,7 @@ class Ways:
     def recorded(self, own, rid, asked):
         exits = self.w.catalogue.exits_of(rid)
         return {direction: way_encode.decode(own[direction], direction) for direction in ("down", "up")
-                if direction in own and (exit_rule.exit_of(exits.get(direction, {})) or direction in asked)}
+                if direction in own and ((direction in exits and exit_rule.exit_of(exits[direction])) or direction in asked)}
 
     def room_ways(self, rid, asked=()):
         if self.ends is not None:
@@ -302,10 +311,7 @@ class Ways:
 
     def front_of(self, rid):
         reads.touch(reads.Checked.token(FRONT, rid))
-        own = reads.unread(lambda: self.front.get(rid)) or {}
-        if not own or str(next(iter(own.values())).get("room_name", "")) != self.w.catalogue.name(rid):
-            return {}
-        return own
+        return reads.unread(lambda: self.front[rid] if rid in self.front else {})
 
     def records(self, rid):
         laid = self.laid

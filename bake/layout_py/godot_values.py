@@ -339,26 +339,26 @@ def json_escape(text):
     return text
 
 
-def stringify(value, indent="", sort_keys=True, full_precision=False):
+def stringify(value, indent="", sort_keys=True, full_precision=False, numbers_as_float=False):
     """Godot's JSON.stringify(value, indent, sort_keys, full_precision) of a value of the JSON kinds."""
     out = []
-    _stringify(value, indent, 0, sort_keys, full_precision, out)
+    _stringify(value, indent, 0, sort_keys, full_precision, numbers_as_float, out)
     return "".join(out)
 
 
-def _stringify(value, indent, depth, sort_keys, full_precision, out):
+def _stringify(value, indent, depth, sort_keys, full_precision, numbers_as_float, out):
     colon, end = (": ", "\n") if indent else (":", "")
     if value is None:
         out.append("null")
     elif isinstance(value, bool):
         out.append("true" if value else "false")
     elif isinstance(value, int):
-        out.append(str(value))
+        out.append(json_float(float(value), full_precision) if numbers_as_float else str(value))
     elif isinstance(value, float):
         out.append(json_float(value, full_precision))
     elif isinstance(value, str):
         out.append("\"" + json_escape(value) + "\"")
-    elif isinstance(value, list):
+    elif isinstance(value, (list, tuple)):
         if not value:
             out.append("[]")
             return
@@ -367,7 +367,7 @@ def _stringify(value, indent, depth, sort_keys, full_precision, out):
             if index:
                 out.append("," + end)
             out.append(indent * (depth + 1))
-            _stringify(item, indent, depth + 1, sort_keys, full_precision, out)
+            _stringify(item, indent, depth + 1, sort_keys, full_precision, numbers_as_float, out)
         out.append(end + indent * depth + "]")
     elif isinstance(value, dict):
         if not value:
@@ -379,7 +379,7 @@ def _stringify(value, indent, depth, sort_keys, full_precision, out):
             if index:
                 out.append("," + end)
             out.append(indent * (depth + 1) + "\"" + json_escape(str(key)) + "\"" + colon)
-            _stringify(value[key], indent, depth + 1, sort_keys, full_precision, out)
+            _stringify(value[key], indent, depth + 1, sort_keys, full_precision, numbers_as_float, out)
         out.append(end + indent * depth + "}")
     else:
         raise TypeError("no JSON text for %r" % type(value))

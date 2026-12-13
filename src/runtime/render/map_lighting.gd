@@ -171,7 +171,7 @@ func _ready() -> void:
 	_sun_aim = default_vector
 	_sun_normal_bias = sun.shadow_normal_bias
 	lantern.name = "Lantern"
-	lantern.light_color = ENHANCED_LANTERN_COLOR if atmosphere_enhanced else CLASSIC_LANTERN_COLOR
+	lantern.light_color = _effective_lantern_color()
 	lantern.omni_range = LANTERN_RANGE
 	lantern.omni_attenuation = 1.4
 	lantern.shadow_enabled = false
@@ -209,8 +209,23 @@ func refresh_lighting() -> void:
 	land_natural = GraphicsSettings.effective_land_light() == "natural"
 	sun.shadow_blur = ENHANCED_SHADOW_BLUR if atmosphere_enhanced else 1.0
 	sun.light_angular_distance = ENHANCED_SUN_ANGLE if atmosphere_enhanced else 0.0
-	lantern.light_color = ENHANCED_LANTERN_COLOR if atmosphere_enhanced else CLASSIC_LANTERN_COLOR
+	lantern.light_color = _effective_lantern_color()
 	_applied_at = -INF
+
+func _effective_lantern_color() -> Color:
+	if _carried_color.r >= 0.0:
+		return _carried_color
+	return ENHANCED_LANTERN_COLOR if atmosphere_enhanced else CLASSIC_LANTERN_COLOR
+
+func set_carried_light_color(color: Color) -> void:
+	_carried_color = color
+	lantern.light_color = _effective_lantern_color()
+
+var _carried_color := Color(-1.0, -1.0, -1.0)
+var _night_glow: float = -1.0
+
+static func night_glow_of(daylight: float) -> float:
+	return 1.0 - smoothstep(0.15, 0.72, daylight)
 
 func apply_land_light() -> void:
 	var source: int = Environment.AMBIENT_SOURCE_BG if land_natural else Environment.AMBIENT_SOURCE_COLOR
@@ -863,6 +878,8 @@ func apply_lamps(weight: float) -> void:
 		_lamps_seen = 0
 		return
 	var outside: float = lerpf(MOUTH_LIGHT_OUTSIDE, 1.0, _under)
+	var night: float = night_glow_of(_daylight)
+	var prop_lights_on: bool = atmosphere_enhanced and RenderingServer.get_current_rendering_method() == "forward_plus"
 	var lamps: Array[Node] = get_tree().get_nodes_in_group(RenderLayers.LAMP_GROUP)
 	_lamps_seen = lamps.size()
 	for node: Node in lamps:
@@ -870,6 +887,11 @@ func apply_lamps(weight: float) -> void:
 		if lamp == null or not lamp.is_inside_tree():
 			continue
 		var wanted: float = float(lamp.get_meta("energy", 0.0)) * (1.0 if bool(lamp.get_meta("whole_place", false)) else lamp_share(lamp.global_position))
+		if bool(lamp.get_meta("prop_lamp", false)):
+			if not prop_lights_on:
+				wanted = 0.0
+			elif bool(lamp.get_meta("night_only", false)):
+				wanted *= night
 		if bool(lamp.get_meta("daylight", false)):
 			wanted *= _daylight * outside
 			lamp.light_color = _daylight_color
@@ -970,6 +992,10 @@ func apply() -> void:
 	lantern.light_energy = carried if carried > 0.01 else IDLE_ENERGY
 	lantern.omni_attenuation = lerpf(LANTERN_FALLOFF_OPEN, LANTERN_FALLOFF_ROCK, clampf(darkness(), 0.0, 1.0))
 	apply_lamps(_lamp_weight)
+	var night_now: float = snappedf(night_glow_of(_daylight), 0.01)
+	if not is_equal_approx(night_now, _night_glow):
+		_night_glow = night_now
+		RenderingServer.global_shader_parameter_set("night_glow", night_now)
 	apply_sky(burst)
 	apply_water_sky()
 	applied += 1

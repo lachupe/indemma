@@ -18,7 +18,7 @@ In practice:
 ## Decision
 
 1. **Remove steps `1` and `1s` from the release bake**: delete `"1"` and `"1s"` from `bake/recipe.py` `RELEASE_STEPS`, remove them from `bake/step_folders.py` `OUTSIDE`, and remove the step `1`/`1s` block and dead `--no-found` flag from `bake/release.sh` and `tools/land.sh`.
-2. **Run a fast read-only freshness preflight at release start**: before `bake_store_driver begin`, `bake/release.sh --run` executes `python3 -m bake.inputs.found_fresh --map="$map"`, which refuses to start if `data/overlays/found.json` is missing, lacks `bake`, has a stale `bake.layers` stamp, or carries baked land/placement data, or if `data/overlays/readings_sides.json` disagrees with `bake/inputs/readings_sides.py build()`.
+2. **Run a fast read-only freshness preflight at release start**: before `bake_store_driver begin`, `bake/release.sh --run` executes `python3 -m bake.layout_py.found_fresh --map="$map"`, which refuses to start if `data/overlays/found.json` is missing, lacks `bake`, has a stale `bake.layers` stamp, was made from other inputs than now (its header's rules hash, `rule_inputs` and `layout_inputs` against the same fingerprints taken of the code and the shipped layers; Codex review 2026-12-13), or carries baked land/placement data, or if `data/overlays/readings_sides.json` disagrees with `bake/inputs/readings_sides.py build()`.
 3. **Keep `tools/found_refresh.sh` and `tools/readings_sides.py` as authoring tools**: authors and `tools/land_package.sh` continue running them before committing changes to map/overlays; they are not part of the release bake.
 
 ## Consequences

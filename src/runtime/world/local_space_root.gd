@@ -788,6 +788,8 @@ func build_shell() -> void:
 	var moved: Vector2 = record.get("model_shift", Vector2.ZERO)
 	made.position += Vector3(moved.x, 0.0, moved.y)
 	made.set_meta("shell", true)
+	made.refresh_extent()
+	made.attach_inhabited_porch(str(record.get("icon", record.get("family", "house"))), record)
 	shell = made
 
 func under_shell_ground() -> Node3D:

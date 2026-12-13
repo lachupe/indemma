@@ -2,19 +2,38 @@
 their hand sizes."""
 from __future__ import annotations
 
+import hashlib
 import math
 
 from bake.layout_py import godot_math as gm
 from bake.layout_py import map_layout as ml
 from bake.layout_py import rect_index
 from bake.layout_py import space_schema
-from bake.layout_py.godot_values import Rect2, Vector2, Vector3i
+from bake.layout_py.godot_values import Rect2, Vector2, Vector3i, stringify
 
 BUILDING_TERRAIN = "INDOORS"
 MEET_SIDES = (1, 2)
 LINE_SEED = "pandora"
 DETACHED_RULE = "L-4"
 UNDER_RULE = "L-2b"
+INPUT_FIELDS = ("position", "local", "size", "scale")
+
+
+def inputs_fingerprint(data):
+    """RoomPositions.inputs_fingerprint(): the hash of the hand positions, sizes and spaces of the merged layers `data` the layout's
+    moves read; found.json's header `layers.layout_inputs` and its `bake` section's stamp."""
+    lines = []
+    rooms = data.get("rooms") or {}
+    for id, room in rooms.items():
+        if not isinstance(room, dict):
+            continue
+        for field in INPUT_FIELDS:
+            if field in room:
+                lines.append("r|%s|%s=%s" % (id, field, stringify(room[field], numbers_as_float=True)))
+    for id, space in (data.get("spaces") or {}).items():
+        lines.append("s|%s=%s" % (id, stringify(space, numbers_as_float=True)))
+    lines.sort()
+    return hashlib.md5("|".join(lines).encode("utf-8")).hexdigest()[:12]
 
 
 def hand_size_line(layout, id, frame):
