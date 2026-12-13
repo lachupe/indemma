@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); on the user's own word a landed ticket no picture judges goes to `user` by `task_index.py stage ID ask-user --why=...` (ADR 0294); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 54, gate 21, package 0, baking 0, shots 111, live 0, user 0 (186 in flight).
+Counts: fixing 54, gate 21, package 0, baking 0, shots 113, live 0, user 0 (188 in flight).
 
 ## fixing (54) — a worker is on it
 
@@ -95,7 +95,7 @@ none
 
 none
 
-## shots (111) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (113) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FIX.1087](../../docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it… (needs-verification, P0) — fix/release-map-shape — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1089](../../docs/tasks/backlog/fixes/FIX.1089.md) Tests read maps that never went through the bake: made-up maps and ha… (needs-verification, P0) — fix/release-fixture-bake — landed 2026-12-11, test-only: python3 tools/verify_tickets.py prove FIX.1089 (no pictures)
@@ -188,6 +188,8 @@ none
 - [FEAT.592](../../docs/tasks/backlog/features/FEAT.592.md) Fight panel: simplify it (needs-verification, P2) — no branch — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.593](../../docs/tasks/backlog/features/FEAT.593.md) Lines like 'X gives you Y' appear in the inventory window (needs-verification, P2) — no branch — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.596](../../docs/tasks/backlog/features/FEAT.596.md) High View: double-click a room to walk there by a discovery-safe path (needs-verification, P2) — feat/ux-track3b-highview-walk — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FEAT.609](../../docs/tasks/backlog/features/FEAT.609.md) Visuals 1: Lighting and post-processing pass (AgX, subtle bloom, SSAO… (needs-verification, P2) — feat/visuals-poc — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [FEAT.610](../../docs/tasks/backlog/features/FEAT.610.md) Visuals 2: Warm town street lighting, torches, campfires, carried lig… (needs-verification, P2) — feat/visuals-610-warm-lights — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.245](../../docs/tasks/backlog/fixes/FIX.245.md) Props seeded from the map's frozen contents: loose objects left by pl… (needs-verification, P2) — no branch — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1042](../../docs/tasks/backlog/fixes/FIX.1042.md) way_placement_smoke red on main: a stale stacked-pair check and defau… (needs-verification, P2) — fix/1042-codex — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1059](../../docs/tasks/backlog/fixes/FIX.1059.md) One owner of 'this cell touches the true sea': the sea mask's three c… (needs-verification, P2) — fix/1059-codex — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply

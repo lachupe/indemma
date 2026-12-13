@@ -407,7 +407,7 @@ def _verify_fine(folder, ledges, pieces, exported=False):
                "floors", wrong)
 
     def ledges_parity():
-        world, heights_json = w.world(), w.heights()
+        world = w.world()
         shipped = 0
         if os.path.exists(os.path.join(folder, "ledges.json")):
             with open(os.path.join(folder, "ledges.json")) as handle:
@@ -417,10 +417,6 @@ def _verify_fine(folder, ledges, pieces, exported=False):
         entry = world.get("ledges") or {}
         expect(not bad, "ledges: %d shipped of %s planned (%d left to ladders)%s %s" % (
             shipped, entry.get("planned"), entry.get("left_to_ladders", 0), "" if in_file is None else ", the store's courses %d" % in_file, bad), "ledges")
-        parity = heights_json.get("parity")
-        if parity:
-            expect(parity["different"] == 0, "rect parity: %d different of %d compared (bake-only %d, census-only %d)" % (
-                parity["different"], parity["compared"], parity["not_in_the_census"], parity["census_only"]), "parity")
 
 
     def statements():

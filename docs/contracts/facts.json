@@ -263,6 +263,43 @@
    "state": "settled"
   },
   {
+   "id": "ground.palette",
+   "sees": "the ground colour a terrain gives a room, a ground cell or the map where no overlay ground_color stands over it",
+   "stage": "1-2 hand and found layer",
+   "owner": "data/vocab/ground_colours.json",
+   "record": "",
+   "readers": [
+    "bake/shared/vocab.py",
+    "src/shared/core/vocab.gd",
+    "bake/layout_py/ground_edges.py",
+    "bake/ground/ground_edges.gd",
+    "bake/ground/ground_model.gd",
+    "src/shared/rooms/room_floor.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\"FIELD\"\\s*:\\s*\"6a7357\"",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1134 (the palette copied in GroundKinds, RoomFloor and ground_edges.py)"
+    },
+    {
+     "pattern": "\"73796c\"",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1134 (the colour of no terrain copied as a literal default)"
+    }
+   ],
+   "guards": [
+    "tests/test_vocab_parity.py",
+    "tests/vocab_parity_smoke.gd"
+   ],
+   "drawn_check": "tests/room_materials_smoke.gd (a paved street room's ground is the palette's CITY colour, a field room's its FIELD)",
+   "ticket": "FIX.1134",
+   "state": "settled"
+  },
+  {
    "id": "room.sky",
    "sees": "the sky over a room: open, roofed or underground (walls, lid, backdrop, props follow it)",
    "stage": "2 found layer",
@@ -315,7 +352,6 @@
       "bake/land/story.py",
       "bake/surface/surface_io.py",
       "bake/surface/surface_plates.py",
-      "src/shared/rooms/room_floor.gd",
       "bake/rooms/complex_rule.gd",
       "src/shared/map/height/ground_height.gd",
       "src/shared/map/map_layout.gd",
@@ -2561,7 +2597,7 @@
     "tests/way_openings_smoke.gd"
    ],
    "drawn_check": "bake/tools/vertical_ways_census.py (holds_nowhere: the plated ways whose plate holds no opening, read from the records)",
-   "ticket": "FIX.731: the small kind's reach is WayRules.small_plate_reach() (the one owner of way sizes), emitted by step 3l (layout_land) and handed to the planes stage in settle_input way_down_reach (bake/inputs/bake_facts_step.py)",
+   "ticket": "FIX.731: the small kind's reach is WayRules.small_plate_reach() (the one owner of way sizes), emitted by step 3l (layout_land) and handed to the planes stage in settle_input way_down_reach (bake/room_rules/settle_input.py)",
    "state": "settled"
   },
   {
@@ -3143,7 +3179,7 @@
    "readers": [
     "bake/surface/house_pads.py",
     "bake/steps/layout_rooms.gd",
-    "bake/inputs/bake_facts_step.py",
+    "bake/room_rules/settle_input.py",
     "src/runtime/rooms/map_roof.gd",
     "src/runtime/rooms/map_room_view.gd",
     "src/runtime/rooms/room_exits.gd",
@@ -4138,7 +4174,7 @@
    "sees": "whether a room is a deck over water and its deck's height (S8)",
    "stage": "2 found layer",
    "owner": "bake/rooms/map_presentation.gd:deck_over_water",
-   "record": "settle_input `deck_fronts` (bake/inputs/bake_facts_step.py from step 3r room_fact), put on the rooms as `deck_front` (bake/land/fine.py attach_deck_fronts()); data/world/water.json `deck_fronts` for the frames (bake/side_pieces/frame_land.py with_decks())",
+   "record": "the settle input's `deck_fronts` (bake/room_rules/settle_input.py from step 3r room_fact), put on the rooms as `deck_front` (bake/land/fine.py attach_deck_fronts()); data/world/water.json `deck_fronts` for the frames (bake/side_pieces/frame_land.py with_decks())",
    "readers": [
     "bake/water/water_verdict.py",
     "bake/water/water_bake.py",
@@ -4361,7 +4397,7 @@
   },
   {
    "id": "collector.mode",
-   "sees": "whether and how the client examines on its own: Disabled, Developer, Careful (Shunned for 90 s after a fight), and its per-kind switches (exits, doors, mobs, items and objects), on the top-bar pill and in Game › Examine automatically",
+   "sees": "whether and how the client examines on its own: Disabled, Developer, Careful (Shunned for 90 s after a fight), and its per-kind switches (exits, doors, mobs, items and objects), on the top-bar pill and in Game \u203a Examine automatically",
    "stage": "6 game",
    "owner": "src/runtime/features/collector.gd:set_mode",
    "record": "map-loader.json collect {mode, last, kinds}",
@@ -4691,7 +4727,7 @@
    "sees": "the model a building drawn where it stands is asked to take (its rooms under one model): the census's or a hand's line, else the one chooser's by words; whether it stands is the house record's (fact house.front: door_models.standing(), a doorway on every exit side)",
    "stage": "3 bake Python",
    "owner": "bake/room_rules/side_records/door_models.py:building_model",
-   "record": "data/world/edges.json.gz#houses `model` (the house record, fact house.front) and rooms.json `house_model`; settle_input `house_floors` (emitted by step 3l layout_rooms.gd from MapLayout.house_floor() and reshaped by bake/inputs/bake_facts_step.py) lists only the rooms the layout stands on the land under a house, no model: bake/land/fine.py attach_house_floors marks them `house_floor`, bake/surface/house_pads.py lays a pad for a house record alone",
+   "record": "data/world/edges.json.gz#houses `model` (the house record, fact house.front) and rooms.json `house_model`; settle_input `house_floors` (emitted by step 3l layout_rooms.gd from MapLayout.house_floor() and reshaped by bake/room_rules/settle_input.py) lists only the rooms the layout stands on the land under a house, no model: bake/land/fine.py attach_house_floors marks them `house_floor`, bake/surface/house_pads.py lays a pad for a house record alone",
    "readers": [
     "src/runtime/rooms/map_roof.gd",
     "bake/edges/edge_table.gd",
@@ -4787,7 +4823,7 @@
     "src/shared/map/map_overlay.gd:house_models",
     "bake/layout/space_entries.gd",
     "bake/steps/layout_rooms.gd",
-    "bake/inputs/bake_facts_step.py",
+    "bake/room_rules/settle_input.py",
     "tools/house_waves.py:names_a_model"
    ],
    "mirrors": [],
@@ -5238,7 +5274,7 @@
   },
   {
    "id": "hud.peek",
-   "sees": "what a held key shows, after how long, for how long at least and at most, and whether another key spoils it (Alt's reveal: the key hints after Game › Key hints' time; AltGr shows nothing; Keypad Enter held: MUME's stat in the lower right, FEAT.479)",
+   "sees": "what a held key shows, after how long, for how long at least and at most, and whether another key spoils it (Alt's reveal: the key hints after Game \u203a Key hints' time; AltGr shows nothing; Keypad Enter held: MUME's stat in the lower right, FEAT.479)",
    "stage": "6 game",
    "owner": "src/runtime/hud/peeks.gd",
    "record": "data/config/system/keys.txt",
@@ -5267,7 +5303,7 @@
   },
   {
    "id": "console.line",
-   "sees": "each line of the Transcript (Main and its sorted tabs) and the Log, with the time it arrived beside it: the times at the lines' left while Alt is held or always (the setting Log and Transcript › Always show times)",
+   "sees": "each line of the Transcript (Main and its sorted tabs) and the Log, with the time it arrived beside it: the times at the lines' left while Alt is held or always (the setting Log and Transcript \u203a Always show times)",
    "stage": "6 game",
    "owner": "src/runtime/features/console_lines.gd",
    "record": "",
@@ -5901,7 +5937,7 @@
     "tests/test_entry_gate_contract.py",
     "tests/shader_warmup_smoke.gd"
    ],
-   "drawn_check": "tests/account_screen_smoke.gd (Play wired to MapContext.world_ready(), and in tests/login_dialog_smoke.gd the login window's pass phrase; off and 'Preparing the world · N %' while it says no, nothing played meanwhile; on again once ready)",
+   "drawn_check": "tests/account_screen_smoke.gd (Play wired to MapContext.world_ready(), and in tests/login_dialog_smoke.gd the login window's pass phrase; off and 'Preparing the world \u00b7 N %' while it says no, nothing played meanwhile; on again once ready)",
    "ticket": "FIX.821",
    "state": "settled"
   },
@@ -7577,7 +7613,7 @@
   },
   {
    "id": "launcher.fresh_start",
-   "sees": "what a first start depends on and what the launcher's \"Reset to a fresh start…\" (and --wipe-settings / --wipe-game) deletes: the shared user folder's contents (its packs/ only with the game, never a file the running launcher holds open, its own log: LauncherWipe.own_open_files()), the pre-rename folder, the launcher's settings; with the game, the release's files but the launcher's program, its manifest, .previous/ and .update/ (not the lock)",
+   "sees": "what a first start depends on and what the launcher's \"Reset to a fresh start\u2026\" (and --wipe-settings / --wipe-game) deletes: the shared user folder's contents (its packs/ only with the game, never a file the running launcher holds open, its own log: LauncherWipe.own_open_files()), the pre-rename folder, the launcher's settings; with the game, the release's files but the launcher's program, its manifest, .previous/ and .update/ (not the lock)",
    "stage": "launcher",
    "owner": "src/runtime/launcher/launcher_wipe.gd:targets",
    "record": "",
@@ -8650,7 +8686,7 @@
   },
   {
    "id": "view.new_character",
-   "sees": "the view a character's profile starts in when it keeps no view of its own (a new profile): Settings › Interface › New characters start in (High view, Third person, First person; High view as shipped), which the newcomer guide's views page writes through the same registry entries; a profile with a view of its own keeps it",
+   "sees": "the view a character's profile starts in when it keeps no view of its own (a new profile): Settings \u203a Interface \u203a New characters start in (High view, Third person, First person; High view as shipped), which the newcomer guide's views page writes through the same registry entries; a profile with a view of its own keeps it",
    "stage": "game runtime",
    "owner": "src/runtime/app/profiles_controller.gd:restore_view_prefs",
    "record": "user://map-loader.json view.new_characters (Settings section view, fact settings.store); a profile's prefs.view_mode once it has played",
@@ -9101,7 +9137,7 @@
    "record": "the layout itself (RoomPlaces.local, RoomRects.sizes and centres; the baked layout's pieces) and MapLayout.storey_rule {storeys, dropped, squeezed, occupied}, handed to the bake's story as the settle input's `storeys` and reported in heights.json (rooms[].storey/reason/origin/was, storeys_dropped, squeezed, occupied)",
    "readers": [
     "bake/steps/layout_rooms.gd",
-    "bake/inputs/bake_facts_step.py",
+    "bake/room_rules/settle_input.py",
     "bake/land/story.py",
     "src/shared/map/height_story.gd"
    ],
@@ -10513,7 +10549,7 @@
    "readers": [
     "bake/rooms/room_look.gd",
     "bake/steps/layout_rooms.gd",
-    "bake/inputs/bake_facts_step.py",
+    "bake/room_rules/settle_input.py",
     "bake/ground/ground_choice.gd",
     "bake/edges/edge_ways.gd",
     "src/runtime/rooms/map_room_view.gd"
@@ -10729,7 +10765,7 @@
   },
   {
    "id": "item.replies",
-   "sees": "the item replies box under the inventory: which lines MUME's item events and closed container listings give, how a run of the same line collapses (×N), a refusal's colour, and the Open offer for a closed container",
+   "sees": "the item replies box under the inventory: which lines MUME's item events and closed container listings give, how a run of the same line collapses (\u00d7N), a refusal's colour, and the Open offer for a closed container",
    "stage": "game runtime",
    "owner": "src/runtime/hud/item_feedback.gd:add",
    "record": "",
@@ -10804,7 +10840,7 @@
   },
   {
    "id": "room.prompt_light",
-   "sees": "MUME’s light glyph shown at the start of the command row: sun, artificial light, darkness or moonlight, empty until known",
+   "sees": "MUME\u2019s light glyph shown at the start of the command row: sun, artificial light, darkness or moonlight, empty until known",
    "stage": "game runtime",
    "owner": "src/runtime/session/weather_state.gd:light_symbol",
    "record": "WeatherState.light, from Char.Vitals",
@@ -10844,7 +10880,7 @@
    "sees": "the Stats header reads the current target and current door from TargetState and DoorRow; stat peek temporarily replaces the header along with the other Stats rows",
    "stage": "game runtime",
    "owner": "src/runtime/hud/variables_line.gd:refresh",
-   "record": "TargetState.target_id() and DoorRow.selection_text(), with the player’s explicit $door selection",
+   "record": "TargetState.target_id() and DoorRow.selection_text(), with the player\u2019s explicit $door selection",
    "readers": [
     "src/runtime/hud/status_corner.gd"
    ],
@@ -10910,7 +10946,7 @@
   },
   {
    "id": "hud.rescue_offers",
-   "sees": "the two rescue buttons on the quick action bar: 'Rescue X · asked' for the room's ally whom a heard rescue call names (a group member's or a same-side player's in the room 'resc', 'rescue me', or a member's 'resc Tipp'), standing the banner's seconds, and 'Rescue X · hurt' for Save's pick (TargetBar.saving while Save shows); a click runs #rescue WORD or #rescue worst, which share the rescue's one wait for MUME's answer; nothing is sent without the click (no PK switch yet: FEAT.490)",
+   "sees": "the two rescue buttons on the quick action bar: 'Rescue X \u00b7 asked' for the room's ally whom a heard rescue call names (a group member's or a same-side player's in the room 'resc', 'rescue me', or a member's 'resc Tipp'), standing the banner's seconds, and 'Rescue X \u00b7 hurt' for Save's pick (TargetBar.saving while Save shows); a click runs #rescue WORD or #rescue worst, which share the rescue's one wait for MUME's answer; nothing is sent without the click (no PK switch yet: FEAT.490)",
    "stage": "game runtime",
    "owner": "src/runtime/hud/rescue_offers.gd:asked",
    "record": "data/ui/group_calls.json calls[].names",
@@ -11113,6 +11149,68 @@
    "drawn_check": "tests/stairs_smoke.gd (each kind and material builds its way in the room's view)",
    "ticket": "FEAT.599 (MAPEDIT.1430, MAPEDIT.1433)",
    "state": "open"
+  },
+  {
+   "id": "render.atmosphere",
+   "sees": "whether the world renders with Classic linear lighting or Enhanced AgX tone mapping, subtle HDR bloom, Forward+ SSAO/SSR, sky ambient, soft shadows and outdoor aerial haze",
+   "stage": "runtime: lighting",
+   "owner": "src/runtime/render/graphics_settings.gd:apply_atmosphere",
+   "record": "user://renderer.cfg [indemma] atmosphere",
+   "readers": [
+    "src/runtime/render/map_lighting.gd",
+    "src/runtime/world/land_bake.gd",
+    "src/runtime/hud/graphics_dialog.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/graphics_settings_smoke.gd",
+    "tests/lighting_smoke.gd"
+   ],
+   "drawn_check": "tests/lighting_smoke.gd (atmosphere_checks applies Enhanced and Classic to MapLighting.environment and verifies tone mapping, glow, sky ambient and haze)",
+   "ticket": "FEAT.609",
+   "state": "settled"
+  },
+  {
+   "id": "render.prop_lights",
+   "sees": "which placed light props (street lamps, Blue Mountains lanterns, cave torches, braziers, campfires, hearths, candles and inhabited porch lanterns) carry HDR flames, glow orbs and Forward+ warm OmniLight3D pools",
+   "stage": "runtime: lighting",
+   "owner": "src/runtime/rooms/prop_lights.gd:attach",
+   "record": "PropLamp OmniLight3D meta (prop_lamp, night_only, energy) and LampGlow instance shader parameters",
+   "readers": [
+    "src/runtime/rooms/map_props.gd",
+    "src/runtime/rooms/portal_icon.gd",
+    "src/runtime/world/local_space_root.gd",
+    "src/runtime/render/map_lighting.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/lighting_smoke.gd",
+    "tests/carried_light_smoke.gd"
+   ],
+   "drawn_check": "tests/lighting_smoke.gd (warm_lights_checks verifies PropLights mapping and MapLighting night-only and Classic prop_lamp gating)",
+   "ticket": "FEAT.610",
+   "state": "settled"
+  },
+  {
+   "id": "render.room_windows",
+   "sees": "which inhabited roofed rooms place exterior mullioned windows that glow warm amber at dusk and night and stay dark reflective glass by day",
+   "stage": "runtime: rooms",
+   "owner": "src/runtime/rooms/room_windows.gd:build",
+   "record": "RoomWindowFrames and RoomWindowPanes MultiMeshInstance3D driven by global shader uniform night_glow",
+   "readers": [
+    "src/runtime/rooms/map_room_view.gd",
+    "src/runtime/rooms/portal_icon.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/lighting_smoke.gd"
+   ],
+   "drawn_check": "tests/lighting_smoke.gd (warm_lights_checks verifies RoomWindows.inhabited on roofed, underground and open rooms)",
+   "ticket": "FEAT.610",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

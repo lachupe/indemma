@@ -236,13 +236,13 @@ static func skin_bounds(skeleton: Skeleton3D, place: Transform3D, carries: Calla
 
 static func material(tint: Color, glowing: bool = false) -> StandardMaterial3D:
 	var made := StandardMaterial3D.new()
-	made.albedo_color = tint
+	made.albedo_color = Color.BLACK if glowing else tint
 	made.roughness = 0.8
 	if glowing:
-		made.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+		made.disable_ambient_light = true
 		made.emission_enabled = true
 		made.emission = tint
-		made.emission_energy_multiplier = 1.6
+		made.emission_energy_multiplier = 1.6 if RenderPath.srgb_output() else 2.6
 	return made
 
 ## The shared material for `tint`: see _shared. Never to be changed by its taker.

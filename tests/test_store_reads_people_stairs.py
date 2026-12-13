@@ -30,11 +30,17 @@ class Stored(unittest.TestCase):
         with self.store.tx() as tx:
             for key, value in PEOPLE.items():
                 tx.put(people_pieces.KIND, key, value, transform_people.NAME)
+            tx.set_step(transform_people.NAME, "code")
         self.assertEqual(people_pieces.ids_of(self.store.reader()), folk.ids_of(transform_people.document(PEOPLE, [])))
 
-    def test_no_people_pieces_is_an_error_not_no_people(self):
+    def test_a_store_the_people_step_never_ran_on_is_an_error_not_no_people(self):
         with self.assertRaises(people_pieces.NoPeople):
             people_pieces.ids_of(self.store.reader())
+
+    def test_a_map_with_no_known_people_reads_as_no_people(self):
+        with self.store.tx() as tx:
+            tx.set_step(transform_people.NAME, "code")
+        self.assertEqual(people_pieces.ids_of(self.store.reader()), {})
 
     def test_the_stair_pieces_read_as_the_files_rooms(self):
         with self.store.tx() as tx:

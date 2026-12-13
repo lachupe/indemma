@@ -217,7 +217,7 @@ func check_streets() -> void:
 	overlay.set_room_entry("47", entry({"floor": "earth", "how": {"floor": "stated"}}))
 	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
 	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
-	var paving: String = str(GroundKinds.COLOURS["CITY"])
+	var paving: String = Vocab.ground_colour("CITY")
 	var floors: String = seed_floors("streets", {"41": "cobbles", "46": "broken", "47": "earth"})
 	var wanted: Dictionary = {"40": ["earth", MaterialRule.STREET_COLOURS["earth"], "dirt", 2], "41": ["cobbles", "", "", 4], "42": ["", "", "", 0],
 		"43": ["", "", "", 0], "44": ["sand", "112233", "gravel", 8], "45": ["", "", "", 0], "46": ["broken", "", "", 9],
@@ -350,7 +350,7 @@ func streets_drawn(map: MapCatalogue, overlay: MapOverlay, paving: String, wante
 			"Room %s resolves to a street of '%s', ground %s, roads %s: %s %s %s" % [id, row[0], row[1], row[2], patch.get("street_floor", ""),
 				patch.get("ground_color", ""), patch.get("road_style", "")])
 		var tile: Array = map.layout.room_rows.tile_ground(id)
-		var colour: String = str(row[1]) if not str(row[1]).is_empty() else (paving if id != "45" else str(GroundKinds.COLOURS["FIELD"]))
+		var colour: String = str(row[1]) if not str(row[1]).is_empty() else (paving if id != "45" else Vocab.ground_colour("FIELD"))
 		check((tile[0] as Color).is_equal_approx(Color(colour)), "and its tile on the distant map is that colour: %s, %s" % [tile[0], Color(colour)])
 		var view := MapRoomView.new()
 		root.add_child(view)

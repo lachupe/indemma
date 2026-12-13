@@ -94,7 +94,7 @@ class ReleaseDryRun(unittest.TestCase):
 
     def test_the_inputs_are_the_recipes(self):
         made = recipe.inputs(MAP, WORK)
-        self.assertEqual(len(made), 8)
+        self.assertEqual(len(made), 7)
         for argv in [argv for _, _, argv in made]:
             self.assertTrue(any(argv in [[w for w in after(words, argv[0]) if w != "--no-ingest"] for words in commands if argv[0] in words] for commands in self.every.values()))
         by = {title.split(":")[0]: argv for _, title, argv in made}
@@ -104,9 +104,7 @@ class ReleaseDryRun(unittest.TestCase):
         self.assertEqual(by["rooms layout"][:3], ["python3", "-m", "bake.layout_rooms.transform_layout_rooms"])
         self.assertEqual(by["terrain facts"][:3], ["python3", "-m", "bake.facts.terrain_facts"])
         self.assertEqual(by["rooms"][:3], ["python3", "-m", "bake.rooms.transform_rooms"])
-        self.assertEqual(by["bake facts"][:3], ["python3", "-m", "bake.inputs.bake_facts_step"])
-        self.assertNotIn("env", by["bake facts"])
-        self.assertFalse([w for w in by["bake facts"] if w.startswith("--people=")])
+        self.assertNotIn("bake facts", by)
         self.assertIn("--people=%s" % into("3l", "people.json"), by["rooms layout"])
         self.assertIn("--front-stairs=%s" % out_of("3l", "front_stairs.json"), by["rooms layout"])
         self.assertIn("--out=%s" % out_of("3r", "rooms.json.gz"), by["rooms"])
@@ -123,7 +121,6 @@ class ReleaseDryRun(unittest.TestCase):
         self.assertLess(order.index("rooms layout"), order.index("terrain facts"))
         self.assertLess(order.index("rooms layout"), order.index("edges"))
         self.assertLess(order.index("edges"), order.index("rooms"))
-        self.assertLess(order.index("rooms"), order.index("bake facts"))
 
     def test_every_step_runs_under_its_tag_in_the_tables_order(self):
         self.assertEqual(self.tags, [tag for tag in recipe.RELEASE_STEPS if tag not in ("1", "1s", "12")])
@@ -191,7 +188,7 @@ def value(name):
 if __name__ == "__main__":
     what = sys.argv[1]
     if what == "inputs":
-        for tag in ("2", "2p", "3l", "3", "3r", "4"):
+        for tag in ("2", "2p", "3l", "3", "3r"):
             print("%%s\\tinput %%s\\tpython3 -m bake.s_%%s" %% (tag, tag, tag))
     elif what == "command":
         print("\\n".join(["python3", "-m", "bake.s_5" if sys.argv[2] == "release-land" else "bake.s_7", "--out=" + value("--out")]))
@@ -231,7 +228,7 @@ class StubRelease(unittest.TestCase):
             "bake/tools/__init__.py": "",
             "bake/room_tiles/__init__.py": "",
             "bake/bake_store_driver.py": "",
-            "bake/inputs/found_fresh.py": "",
+            "bake/layout_py/found_fresh.py": "",
             "bake/stub.py": STUB,
             "bake/recipe.py": STUB_RECIPE,
         })

@@ -68,6 +68,7 @@ func run() -> void:
 	check(not OverlaySchema.patch_error({"sky": "cellar"}).is_empty(), "An unknown sky is rejected")
 	check(BakedRooms.sky(catalogue, "9") == BakedRooms.UNDERGROUND, "An authored sky wins")
 
+	GraphicsSettings.set_live_atmosphere("classic")
 	var lighting := MapLighting.new()
 	root.add_child(lighting)
 	await process_frame
@@ -154,6 +155,7 @@ func run() -> void:
 	gloom_checks(lighting, catalogue, overlay)
 	backdrop_checks(lighting, catalogue, overlay)
 	await shadow_checks(lighting, catalogue, overlay)
+	atmosphere_checks(lighting, catalogue, overlay)
 
 	var horizon := MapHorizon.new()
 	horizon.set_darkness(0.75, Vector3(3.0, 0.0, 5.0), 200.0)
@@ -716,3 +718,77 @@ func backdrop_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: Ma
 	check(steady, "sky: the backdrop and the dome only ever move towards the open sky")
 	check(travelled[travelled.size() - 1] > 0.95 and presence[presence.size() - 1] > 0.95,
 		"sky: within two seconds the open sky is there: %.2f, dome %.2f" % [travelled[travelled.size() - 1], presence[presence.size() - 1]])
+
+func atmosphere_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: MapOverlay) -> void:
+	GraphicsSettings.set_live_atmosphere("enhanced")
+	lighting.refresh_lighting()
+	lighting.enter(catalogue, overlay, "1", true)
+	lighting.frame(20.0)
+	lighting.advance(0.0)
+	check(lighting.atmosphere_enhanced and lighting.land_natural, "enhanced atmosphere enables natural sky-lit ground")
+	check(lighting.environment.tonemap_mode == Environment.TONE_MAPPER_AGX and lighting.environment.glow_enabled,
+		"enhanced atmosphere runs AgX and subtle HDR glow")
+	check(lighting.environment.ambient_light_source == Environment.AMBIENT_SOURCE_BG
+		and lighting.environment.ambient_light_sky_contribution > MapLighting.NATURAL_SKY_SHARE,
+		"enhanced atmosphere raises sky ambient contribution outdoors")
+	check(lighting.environment.fog_mode == Environment.FOG_MODE_DEPTH
+		and lighting.environment.fog_aerial_perspective > 0.0 and lighting.environment.fog_density > 0.0,
+		"enhanced atmosphere adds subtle aerial depth haze outdoors")
+	lighting.enter(catalogue, overlay, "4", true)
+	check(lighting.environment.fog_aerial_perspective == 0.0 and lighting.environment.fog_density > 0.0,
+		"underground keeps rock haze rules under enhanced atmosphere")
+	GraphicsSettings.set_live_atmosphere("classic")
+	lighting.refresh_lighting()
+	lighting.enter(catalogue, overlay, "1", true)
+	check(not lighting.atmosphere_enhanced and lighting.environment.tonemap_mode == Environment.TONE_MAPPER_LINEAR
+		and is_zero_approx(lighting.environment.fog_density),
+		"switching back to classic restores linear tone mapping and clear open fog")
+	warm_lights_checks(lighting, catalogue)
+
+func warm_lights_checks(lighting: MapLighting, catalogue: MapCatalogue) -> void:
+	for sample: Array in [
+		[["rustic_lamp_post"], "street"],
+		[["bmh_wall_lantern"], "wall_lantern"],
+		[["bmh_stone_bowl_lamp"], "stone_bowl"],
+		[["bmh_gem_chandelier"], "chandelier"],
+		[["bmh_dwarven_torch_bracket"], "torch"],
+		[["made_torch_sconce"], "torch"],
+		[["night_brazier"], "brazier"],
+		[["rustic_campfire"], "campfire"],
+		[["single_hearth_stone"], "hearth"],
+		[["decor_candlestick_brass_tall"], "candle"],
+	]:
+		var pieces: Array[String] = []
+		pieces.assign(sample[0])
+		check(PropLights.kind_of(pieces) == str(sample[1]), "PropLights maps %s to %s" % [sample[0], sample[1]])
+	check(RoomWindows.inhabited(catalogue, "3"), "an inhabited roofed shop gets night windows")
+	check(not RoomWindows.inhabited(catalogue, "4"), "an underground tunnel never gets night windows")
+	check(not RoomWindows.inhabited(catalogue, "1"), "an open meadow never gets night windows")
+	var prop_holder := Node3D.new()
+	root.add_child(prop_holder)
+	PropLights.attach_porch(prop_holder, Vector3.ZERO)
+	var porch_lamp: OmniLight3D = prop_holder.get_node("PropLamp") as OmniLight3D
+	check(porch_lamp != null and bool(porch_lamp.get_meta("prop_lamp", false)) and bool(porch_lamp.get_meta("night_only", false)),
+		"porch light registers as a night-only prop lamp")
+	var clock := WorldClock.new()
+	clock.set_preview(22.0, 0.5)
+	lighting.bind(clock, null)
+	lighting.carry(Vector3.ZERO)
+	GraphicsSettings.set_live_atmosphere("enhanced")
+	lighting.refresh_lighting()
+	for step: int in range(20):
+		lighting.advance(0.5)
+	check(porch_lamp.light_energy > 0.5 and porch_lamp.visible, "enhanced forward+ lights night-only prop lamps at night")
+	clock.set_preview(12.5, 0.0)
+	for step: int in range(20):
+		lighting.advance(0.5)
+	check(is_zero_approx(porch_lamp.light_energy) and not porch_lamp.visible, "night-only prop lamps turn off at midday")
+	clock.set_preview(22.0, 0.5)
+	GraphicsSettings.set_live_atmosphere("classic")
+	lighting.refresh_lighting()
+	for step: int in range(20):
+		lighting.advance(0.5)
+	check(is_zero_approx(porch_lamp.light_energy) and not porch_lamp.visible, "classic atmosphere keeps prop lamps off")
+	lighting.bind(null, null)
+	clock.free()
+	prop_holder.free()

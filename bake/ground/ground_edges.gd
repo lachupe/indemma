@@ -296,13 +296,13 @@ static func ground_type(catalogue: MapCatalogue, id: String) -> int:
 
 static func ground_colour(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Color:
 	var terrain: String = PlaceFloor.terrain_of(catalogue, id)
-	var colour := Color(str(overlay.resolve(catalogue, id).get("ground_color", GroundKinds.COLOURS.get(terrain, GroundKinds.COLOUR_NONE))))
+	var colour := Color(str(overlay.resolve(catalogue, id).get("ground_color", Vocab.ground_colour(terrain))))
 	if terrain != "SHALLOW" and ground_type(catalogue, id) == GroundKinds.TYPES["SHALLOW"]:
 		var terrains: Dictionary = overlay.terrains()
 		var own: Dictionary = terrains.get(terrain, {})
-		if colour.is_equal_approx(Color(str(own.get("ground_color", GroundKinds.COLOURS.get(terrain, GroundKinds.COLOUR_NONE))))):
+		if colour.is_equal_approx(Color(str(own.get("ground_color", Vocab.ground_colour(terrain))))):
 			var shallows: Dictionary = terrains.get("SHALLOW", {})
-			colour = Color(str(shallows.get("ground_color", GroundKinds.COLOURS.get("SHALLOW", GroundKinds.COLOUR_NONE))))
+			colour = Color(str(shallows.get("ground_color", Vocab.ground_colour("SHALLOW"))))
 	return colour
 
 
@@ -515,7 +515,7 @@ static func foot_ground(catalogue: MapCatalogue, overlay: MapOverlay, space: Str
 	var kind: int = int(GroundKinds.TYPES.get(terrain, 0))
 	if not kind in GroundKinds.BLENDED_TYPES:
 		return []
-	var fallback: String = str(GroundKinds.COLOURS.get(terrain, GroundKinds.COLOUR_NONE))
+	var fallback: String = Vocab.ground_colour(terrain)
 	var colour := Color(fallback) if FootRead.stated_ground(record) or overlay == null or outside.is_empty() \
 		else Color(str(overlay.resolve(catalogue, outside).get("ground_color", fallback)))
 	return [kind, colour, 0.0]

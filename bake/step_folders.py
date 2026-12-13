@@ -917,12 +917,14 @@ def start_step(command, **popen):
                             preexec_fn=lambda: die_with_parent(signal.SIGTERM, runner), **popen)
 
 
-def wait_stopping(child):
+def wait_stopping(child, ready=None):
     """The step's exit code. Stopped (SIGINT, SIGTERM or SIGHUP, whatever disposition the runner inherited), the runner hands SIGTERM to
     the step's process group and waits, so the step commits what it finished (bake/shared/dirty.py close()); a second stop kills it."""
     from bake.shared.dirty import stop_on
     stop_on((signal.SIGINT, signal.SIGTERM, signal.SIGHUP))
     try:
+        if ready is not None:
+            ready()
         return child.wait()
     except KeyboardInterrupt:
         try:

@@ -228,8 +228,7 @@ sys.path.insert(0, {root!r})
 from bake import step_folders
 with step_folders.bake_lock():
     child = step_folders.start_step([sys.executable, "-c", {script!r}], stdout=subprocess.PIPE, text=True)
-    print(child.stdout.readline().strip(), flush=True)
-    step_folders.wait_stopping(child)
+    step_folders.wait_stopping(child, ready=lambda: print(child.stdout.readline().strip(), flush=True))
 """
 
 

@@ -66,7 +66,7 @@ and that one disagree, that one was checked against the code last (2026-12-13; i
 | `tools/side_facts.py`, `tools/land_features.py`, `tools/massifs.py`, `tools/word_cliffs.py` | Side facts from words, catalogue land features, hand massifs and up/down steps, word cliffs: the stage's extra terms |
 | `bake/land/sea.py`, `tools/side_kinds.py`, `tools/readings_sides.py` | Stages of the planes stage on the bake's own land (BAKE.12, BAKE.16): the sea mask from this bake's classes, the side kinds (`side_kinds.json` in the out folder, the faces' families and the rock barrier masses read it) ; `readings_sides.json` is an input built from clean inputs alone (the readings, the hand layers, the found layer's skies; no land) before the bake, at release step 1 or by `tools/readings_sides.py` on a branch: every layout reads it |
 | `tools/height_quick_world.sh` | The quick bake beside `data/world`, for the `@quick` test variants |
-| `bake/inputs/bake_facts_step.py` (step 4) | Python reshaper writing `settle_input` and `census_storyoff` pieces from step `3l` and `3r` pieces (no Godot) |
+| `bake/room_rules/settle_input.py` | the settle input steps 5 and 7 make in process from step `3l` and `3r` pieces (no step between) |
 | `bake/room_tiles/` (`step.py`, `produce.gd`, `rooms.py`) | The room tiles step (8t, PERF.36): each drawn room's ground by the game's producer, stamped, packed into `room_tiles.bin` |
 | `tools/bake_probe.gd` | Measures room building (not a bake step) |
 | `data/world/bake.json` | The recipe: sources, box, named places, rivers, roads, coast, heights, facts, palette; input only, no bake writes it (BAKE.3) |
@@ -213,8 +213,7 @@ A join case: `MUME_BAKE_JOIN_CASE=<new folder>` on a bake makes the planes stage
 | The map | `--map`, default `default_map()`: `map.conf`, which is `store_paths.map_path()` (`MUME_MAP`, else the store's `maps/current.txt`) | `read_map()` |
 | Arda: `arda-dem/` and `me-gis/` | The store's `arda/`, copied by `tools/store.sh pull` to `bake.json`'s `default_root` beside the main checkout; `--arda DIR` overrides | `arda_dem()`, `read_shp()` |
 | The client's spaces, positions, rects, paths | `data/overlays/found.json` section `bake` (`found bake-input`); `--spaces FILE` wins | `client_spaces()`, `bake_paths()` |
-| Settle finds | `settle_input` pieces written by step 4 (`bake/inputs/bake_facts_step.py`) from step `3l` and `3r` pieces | `fine_stage()`, story |
-| Layout census | `census_storyoff` pieces written by step 4 (`bake/inputs/bake_facts_step.py`) from step `3l` pieces | heights.json `parity` |
+| Settle finds | the settle input made by `bake/room_rules/settle_input.py` from step `3l` and `3r` pieces | `fine_stage()`, story |
 | Ledge courses | the `ledge_course` pieces of release step 6w (`bake/ways/ledge_courses.py`), read with `--ledges` (optional) | `surface_bake.notch_ledges()` |
 | Reading facts | `data/world/reading_facts.json` from `bake/facts/transform_facts.py` (the piece store, ADR 0256; gitignored, made before a bake), or `--readings FILE` | `load_reading_facts()`, `room_planes.story_orders()` |
 | Knowledge layer | `data/world/{pandora_areas,terrain_facts_hand,relief}.json`, release steps 1m (`area_mask` pieces), 1t (`terrain_fact` and `terrain_fact_area` pieces from 1m masks and 3l `layout_elevation`, no Godot) and 1r (`relief` pieces); `bake.json` `facts.areas` | `load_layer()`. The areas' room masks come from MMapper's graph alone (bake/inputs/area_masks.py, FEAT.607; where the hand's `terrain_facts_hand` lines attach), no height and no Pandora map; `relief.json`, the relief READING, is the Misty block's height prior (`prior: relief`) |
@@ -325,7 +324,7 @@ push); `--no-found` and `--no-push` leave steps out.
 
 1. The found layer fresh for the change (`tools/found_refresh.sh --map=MAP`, by the found layer's owner).
 2. The readings' facts (`bake/facts/transform_facts.py` on the piece store, ADR 0256; a trial writes them into its scratch folder).
-3. Step 4 (`bake/inputs/bake_facts_step.py`): reshapes step `3l` and `3r` pieces into `settle_input` and `census_storyoff` store pieces in Python (no Godot).
+3. The settle input: steps 5 and 7 make it from step `3l` and `3r` pieces (`bake/room_rules/settle_input.py`); no step writes it.
 4. The edge step is Python (ADR 0295): `bake/edges/transform_edges.py` with `bake/edges/per_room.py`. It runs after the rooms layout step, reads the
    layout pieces and writes `edges.json.gz`; there is no Godot producer. The Godot steps after it read a door's look through
    `src/shared/map/edge_doors.gd`.
@@ -371,7 +370,7 @@ two-stage recipe is `release.sh`'s, and no check runs it yet.
 ### The release steps, one by one (measured 2026-12-12)
 
 Every step runs in its own folder under the work folder (ADR 0346): it reads only its `in/` (links to earlier steps' `out/`) and the
-piece kinds it declares, and writes only its `out/` and the kinds it owns (one writer per kind). Data only goes forward. Found refresh (`tools/found_refresh.sh`) and `tools/readings_sides.py` are authoring tools run before committing (ADR 0352); `release.sh --run` checks both read-only via `bake.inputs.found_fresh` before `begin`. Steps 11 (place into `data/world`) and 12 (push the store) are outside the folder rule.
+piece kinds it declares, and writes only its `out/` and the kinds it owns (one writer per kind). Data only goes forward. Found refresh (`tools/found_refresh.sh`) and `tools/readings_sides.py` are authoring tools run before committing (ADR 0352); `release.sh --run` checks both read-only via `bake.layout_py.found_fresh` before `begin` (found.json's stamps against the rules hash and the shipped layers' fingerprints taken now). Steps 11 (place into `data/world`) and 12 (push the store) are outside the folder rule.
 
 Times: the cold bake of 2026-12-12 (`bake.step_folders try-all`, an empty store, arch, 3898 s in all). "Run" is the step's own command;
 the folder check after it is 0.4-5 s. A Godot step's time includes its wait for a Godot slot.
@@ -387,8 +386,7 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 1t | terrain facts of this map and its area masks | Python | store 1m `area_mask`, 3l `layout_elevation` | store `terrain_fact`, `terrain_fact_area` | measured by the next cold bake (was 95.5 s as Godot) |
 | 3 | edges: every side of every room one edge with its kind | Python | store 7 | store 14 kinds (no file) | 812.8 s |
 | 3r | rooms: every room's facts | Python, parallel | store 3 | rooms.json.gz/var, 3 kinds | 53.0 s |
-| 4 | bake facts: settle input and census (story off) | Godot | 2p | bake_input, census_storyoff, settle_input | 64.0 s |
-| 5 | land bake, stage 1 (no ledges) | Python, parallel tiles | 2p 3l; store 1m 1r 1t 2 3 4 3l | 52 land files (4.5 GB), 57 kinds | 745.4 s |
+| 5 | land bake, stage 1 (no ledges) | Python, parallel tiles | 2p 3l; store 1m 1r 1t 2 3 3l 3r | 52 land files (4.5 GB), 57 kinds | 745.4 s |
 | 6e | edges on the land: the edge table answered by stage 1's land | Godot | 2p 3l 3r 5; store 11 | edges_land.json.gz, 3 kinds | 92.8 s |
 | 6c | the cave shell's rooms and frames | Python | store 3 6e | 2 kinds | 7.7 s |
 | 6w | the land's layout, then every way end and ledge course on it | Godot | 2p 3l 3r 5 6e; store 10 | 9 kinds | 227.6 s |

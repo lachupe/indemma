@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-13 — Towns, Blue Mountains halls, caves and camps now cast warm amber street, lantern, torch, campfire and porch pools at dusk and underground on Enhanced Forward+, inhabited buildings glow with mullioned windows at night, and carried light sources emit HDR glow and tint the player light pool.
+
+## 2026-12-13 — Graphics > Atmosphere (Enhanced) adds filmic AgX tone mapping, subtle HDR bloom, contact shadows, wet reflections, sky-tinted natural ambient and outdoor aerial depth haze on Balanced/Full presets while keeping Minimum/Laptop and Compatibility on Classic.
+
 ## 2026-12-13 — Board messages now wake a waiting session: `tools/status.py wait`, a Stop hook that will not end a turn with a message unread, and refused unknown receivers.
 
 ## 2026-12-13 — Things lying on a throne, in a rack or on any other fixture are listed under it and taken from it, and the loot dialog says why a take was not sent.
@@ -292,7 +296,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-09 — The big cave systems and ruined cities now sound alike all through: what is heard throughout the Troll Caves, Fornost or the Dwarven Halls reaches every room of them.
 
 ## 2026-12-09 — Many more rooms now sound of what their words and their neighbours describe: streams and rapids, wind on exposed hills, birds and insects in the woods, echoes through whole cave systems, wolves where they howl, voices and forges in towns.
-
-## 2026-12-09 — Bake: the edge step runs in Python room by room, and the game reads only baked records
-
-## 2026-12-09 — Rivers and streams sound like running water now, not like the sea.

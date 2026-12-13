@@ -306,6 +306,7 @@ func _ready() -> void:
 	actor.configure(Color(0.24, 0.8, 0.82), "")
 	if GraphicsSettings.trial_lantern():
 		actor.set_carried_light(CarriedLight.TRIAL)
+		lighting.set_carried_light_color(CarriedLight.light_color(CarriedLight.TRIAL))
 	actor.visible = false
 	add_child(ghost)
 	ghost.configure(Color(0.62, 0.9, 1.0), "")

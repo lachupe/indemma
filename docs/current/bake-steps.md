@@ -39,7 +39,7 @@ four steps (`3` edges, `5` and `7` the two land stages, `8f` the far levels).
 ```
 found_fresh (read-only freshness check on found.json and readings_sides.json, ADR 0352)
 begin (the map, overlays, readings into the store)
-  1m 1r 2 2p props 3l 1t 3 3r 4          inputs: facts, people, props, the layout with no land, edges, rooms
+  1m 1r 2 2p props 3l 1t 3 3r            inputs: facts, people, props, the layout with no land, edges, rooms
   5                                       land, stage 1 (no ledges)
   6e 6c 6w                                planned on stage 1's land: edge answers, cave shell members, ways and ledges
   7 7p 7v 7c 7s 7k                        world, stage 2 (ledges notched), then its tail
@@ -163,7 +163,6 @@ from the cold proof of the tail split on 12-13; steps ported off Godot on 12-13 
 | 1t | terrain facts | Python | 2.4 s (95 s as Godot) | store `area_mask`, `layout_elevation`; the facts hand file | store `terrain_fact`, `terrain_fact_area` |
 | 3 | edges | Python | 813 s | store room, exit, cell, entry, people, `layout_room`, `layout_space`, props | `edges.json.gz`/`.var` **I**; 14 store kinds |
 | 3r | rooms | Python, forked | 45-53 s | store room, exit, cell, entry, people, `layout_room`, props | `rooms.json.gz`/`.var` **E**; store `room_fact`, `room_fact_reads` |
-| 4 | bake facts | Python | 6.5 s (64 s as Godot) | store `layout_room`, `layout_storey`, `layout_land`, `room_fact` | store `settle_input`, `census_storyoff` |
 | 5 | land, stage 1 | Python, forked tiles | 745 s | 3's file; store masks, facts, relief, settle, census, `layout_room`, `people`, `layout_stair` | 52 land files (about 4.5 GB), `runs/`, `keep/` **I**; land kinds |
 | 6e | edges on the land | Python + Godot (`bake/steps/edge_land.gd`) | 93 s | 5's land files, 2p/3r/3l files; edge kinds, stage-1 cells and banks, props | `edges_land.json.gz` **I**; store `land_answer`, `land_asked` |
 | 6c | cave shell members | Python | 8 s | 6e's table | store `shell_room`, `shell_frame` |
@@ -190,7 +189,7 @@ from the cold proof of the tail split on 12-13; steps ported off Godot on 12-13 
 | 11 | place | Python | small | every release file, 9, 10 | `data/world/` |
 | 12 | store push | shell | ~34 s (12-04) | `data/world/` | the store's world pack |
 
-In numbers (main, 12-13): 37 steps; 9 start Godot (1, 3l, 6e, 6w, 8s, 8, 8g, 8f, 8t); 13 write only pieces; 20 still write
+In numbers (main, 12-13): 36 steps; 9 start Godot (1, 3l, 6e, 6w, 8s, 8, 8g, 8f, 8t); 13 write only pieces; 20 still write
 files, of which 3, 5 and 6e write only intermediates; 4 are outside the folder rule (1, 1s, 11, 12).
 
 ## 3. The steps
@@ -274,7 +273,7 @@ none. A transformer run by hand without `--no-ingest` ingests again: correct, bu
   size, storey...), `layout_space`, `layout_stair` (exported as `front_stairs.json`), `layout_storey`, `layout_land`,
   `layout_elevation`.
 - **Reads**: room, exit, cell, entry, people and props pieces; the shipped overlay layers, found.json.
-- **Writes**: read by 1t, 3, 3r, 4, 5 and 7 (5 and 7 read the front stairs as `layout_stair` pieces,
+- **Writes**: read by 1t, 3, 3r, 5 and 7 (5 and 7 read the front stairs as `layout_stair` pieces,
   `bake/layout_rooms/stair_pieces.py`); the file `front_stairs.json` by 6e, 6w, 8s and 8.
 - **Hard part**: the layout is the largest body of game code the bake depends on (frames, spaces, storeys, settle, front
   stairs). The port reproduces Godot's float32 maths (`bake/shared/vec32.py`), its sort (`godot_math.GodotSort`) and its JSON
@@ -323,17 +322,6 @@ none. A transformer run by hand without `--no-ingest` ingests again: correct, bu
   `room_fact_reads` (each room's reads).
 - **Redo**: per room: a room wakes when anything in its `room_fact_reads` changed, when a room it leads to or from changed,
   or when a section no room owns changed (`wakes()`, `:45`). Woken rooms run in chunks on the fork pool.
-
-### 4: the bake facts
-
-- **Does**: reshapes 3l's and 3r's pieces into the two documents the land stages read: the settle input (natural places,
-  house floors, decks, bridges, deathtraps of the land rooms) and the census (each room's frame, cell and rectangle)
-  (`bake/inputs/bake_facts_step.py`).
-- **Writes**: `settle_input` and `census_storyoff` sections, read by 5 and 7.
-- **Hard part**: rectangles are computed in float32 (`_rect_of`, `:21`) to equal what Godot computed before.
-- **Redo**: whole map every run (6.5 s), sections put read-on-write.
-- **Trap**: it decides nothing. The owner's rule of 12-13: 3l emits storey decisions, bridges and decks; step 4 only reshapes.
-- **Tickets**: FEAT.600.
 
 ### 5: the land, stage 1
 
@@ -535,9 +523,8 @@ why it exists today, and whether it is still needed.
 4. **The file caches into the store.** The story cache, the Arda cache, the surface keep, the snapshot runs, the
    `bake-calls`/`bake-tasks` call caches: each has its own key and its own folder. Why: ADR 0328 decision 3; each is a place
    a stale result can hide. Effort: medium; in progress on the FEAT.586 branches. Risk: medium (resume must stay byte-equal).
-5. **Fold step 4 into its readers.** It only reshapes 3l's and 3r's pieces. Why: one step, two kinds and a float32 copy
-   less; with 3l in Python, the census parity check it feeds also loses its reason (it compared Godot's rects with the
-   bake's). Effort: small. Risk: low.
+5. **Fold step 4 into its readers.** Done: steps 5 and 7 make the settle input from 3l's and 3r's pieces
+   (`bake/room_rules/settle_input.py`); the census and its rect parity check are gone.
 6. **One code key.** Let the runner's `done.json` use the recorded code sets (`code_ran`) that `Dirty` uses, and derive
    `STEP_CODE` from the same, or the reverse. Why: today a step can be "done" by one key and dirty by another, and every new
    step is declared in five places. Effort: large. Risk: high (a wrong key silently reuses stale results).

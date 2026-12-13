@@ -254,7 +254,7 @@ class MapStamps(unittest.TestCase):
         for reader in ("5", "7"):
             words = self.commands[reader][0]
             self.assertNotIn("--facts", words)
-            for kind in ("terrain_fact", "terrain_fact_area", "relief", "fact", "settle_input", "census_storyoff"):
+            for kind in ("terrain_fact", "terrain_fact_area", "relief", "fact", "layout_room", "layout_storey", "layout_land", "room_fact"):
                 self.assertIn(("store", kind), recipe.RELEASE_STEPS[reader].reads, (reader, kind))
         for reader in ("1m", "1t", "1r", "5", "7"):
             self.assertFalse([word for word in self.commands[reader][0] if "pandora_match" in word or word.startswith("--match")], reader)
