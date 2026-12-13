@@ -94,6 +94,26 @@ def space_ids(layout):
     return sorted(str(space) for space in layout.frames.spaces)
 
 
+def members_of(layout, frame):
+    return [str(room) for room in ml.space(layout, frame).get("members", [])]
+
+
+def floor_in_frame(layout, id, space):
+    return rect_index.room_transform(layout, id, space, gm.ZERO3I)[10]
+
+
+def is_ship(layout, id):
+    return str(ml.space(layout, id).get("icon", "")) == "ship"
+
+
+def is_wreck(layout, id):
+    return is_ship(layout, id) and str(ml.space(layout, id).get("kind", "")) == "wreck"
+
+
+def hole_key(cell):
+    return "hole:%d:%d:%d" % (cell[0], cell[1], cell[2])
+
+
 def nested_in(layout, frame):
     claimed = layout.claimed
     if claimed.nested_version != layout.version or claimed.nested_count != len(layout.frames.spaces):

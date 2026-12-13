@@ -68,6 +68,18 @@ def under_roof(kit):
     return wall_kits.under_roof(kit)
 
 
+INDOOR_LOOKS = {"hobbit": "timber", "silvan": "timber", "trollish": "rough"}
+INDOOR_KIT = "mannish"
+
+
+def built_of(culture, roofed, stated=""):
+    if stated == "dungeon":
+        return ["", ""]
+    if culture in INDOOR_LOOKS:
+        return ["", INDOOR_LOOKS[culture]]
+    return [under_roof(INDOOR_KIT) if roofed else INDOOR_KIT, ""]
+
+
 def masonry_of(materials, culture, rock_or_region=True):
     if not isinstance(materials, dict):
         return ""
