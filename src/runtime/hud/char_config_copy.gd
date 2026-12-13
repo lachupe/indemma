@@ -32,5 +32,6 @@ static func restart(user_root: String, character: String, class_id: String, from
 		DirAccess.remove_absolute(into)
 	for path: String in ConfigTree.start_character(user_root, character, class_id, InputProfile.KINDS, from_character):
 		if path == into:
+			IoQueue.settle(into)
 			written.append(path)
 	return written

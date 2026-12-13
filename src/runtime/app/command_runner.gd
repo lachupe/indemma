@@ -37,12 +37,14 @@ var tellers: PackedStringArray = []
 var holding: HeldKeys.Hold = null
 var dialog: KeysDialog = null
 var copy_reset: CharCopyResetDialog = null
+var docs_dialog: ClientDocsDialog = null
 ## Opens the editor where it stands: the Settings window's Keys and aliases tab (MainMenu.build_places()).
 var open_keys: Callable
 ## The rules' folder: Godot's user folder, a test's, or a script run's scratch one (ScriptRun, FIX.697).
 var root: String = ScriptRun.players(InputProfile.ROOT)
 ## The character whose profile is laid ("" for none) and what loading said, once.
 var character_name: String = ""
+var character_display_name: String = ""
 ## What the last load of the profiles found wrong, shown in the window.
 var problems: PackedStringArray = []
 ## The figure picked when $target was last set by the player: a pick since makes $target the game's again.
@@ -948,9 +950,12 @@ static func over_gui(viewport: Viewport) -> bool:
 
 # -- Profiles ------------------------------------------------------------------------------------------------------
 
-func load_rules(character: String) -> void:
+func load_rules(character: String, display_name: String = "") -> void:
 	var switched: bool = character != character_name
 	character_name = character
+	character_display_name = display_name.strip_edges()
+	if character_display_name.is_empty() and not character.is_empty():
+		character_display_name = "Offline" if character.begins_with(ProfileStore.OFFLINE_PREFIX) else character.capitalize()
 	for line: String in RulesMigration.run(root):
 		ports.ui.console.write_to("info", "Rules: " + line, "#c4a000")
 	if not _mirrored:
@@ -968,6 +973,8 @@ func load_rules(character: String) -> void:
 	_stamps = rules_stamps()
 	for line: String in problems:
 		ports.ui.console.write_to("info", "Rules: " + line, "#c4a000")
+	if dialog != null:
+		dialog.character_label = character_display_name
 
 func lay_bindings() -> PackedStringArray:
 	var resolver: InputBindings = bindings()
@@ -1103,6 +1110,7 @@ func keys_page() -> KeysDialog:
 		dialog.bindings = ports.ui.hud.bindings
 		dialog.asked.connect(on_dialog_asked)
 	dialog.engine = engine
+	dialog.character_label = character_display_name
 	dialog.slots_page.bind(cell_rows(), engine, ports.ui.hud.bindings, ports.ui.hud.quick)
 	return dialog
 
@@ -1113,10 +1121,32 @@ func open_slot(number: int) -> void:
 
 func on_dialog_asked(what: String) -> void:
 	match what:
+		"ai_docs": open_client_docs()
 		"copy_reset": open_copy_reset()
 		"export": export_file("")
 		"reload": reload(true)
 		"reset": reset_bindings()
+
+func open_client_docs() -> void:
+	if docs_dialog == null:
+		docs_dialog = ClientDocsDialog.new()
+		ports.ui.hud.add_popup(docs_dialog)
+		DialogStack.join(docs_dialog, docs_dialog.close)
+	docs_dialog.open()
+
+func character_labels() -> Dictionary:
+	var labels: Dictionary = {}
+	var store: ProfileStore = ports.session.profiles() if ports != null and ports.session != null else null
+	if store == null:
+		return labels
+	for entry: Dictionary in store.list():
+		var slug: String = str(entry.get("slug", ""))
+		var full: Dictionary = store.load_profile(slug)
+		var key: String = InputProfile.slug(ProfileStore.plays_of(full) if not full.is_empty() else slug)
+		if key.is_empty():
+			continue
+		labels[key] = MainMenu.display_name_of(full if not full.is_empty() else entry)
+	return labels
 
 func open_copy_reset() -> void:
 	if copy_reset == null:
@@ -1124,13 +1154,15 @@ func open_copy_reset() -> void:
 		ports.ui.hud.add_popup(copy_reset)
 		DialogStack.join(copy_reset, copy_reset.close)
 		copy_reset.chosen.connect(restart_character)
-	copy_reset.open(engine.character.character, CharConfigCopy.characters(root), ConfigTree.template_classes())
+	copy_reset.open(engine.character.character, CharConfigCopy.characters(root), ConfigTree.template_classes(),
+		character_display_name, character_labels())
 
 func restart_character(class_id: String, from_character: String) -> void:
 	var played: String = engine.character.character
+	var shown_played: String = character_display_name if not character_display_name.is_empty() else played.capitalize()
 	var written: PackedStringArray = CharConfigCopy.restart(root, played, class_id, from_character)
 	if written.is_empty():
-		copy_reset.done("Nothing changed: %s's rules cannot be written here." % played.capitalize())
+		copy_reset.done("Nothing changed: %s's rules cannot be written here." % shown_played)
 		return
 	reload(true)
 	if dialog != null:

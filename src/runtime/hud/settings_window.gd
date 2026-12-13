@@ -84,6 +84,7 @@ func _init() -> void:
 	tabs.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	tabs.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	tabs.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 	HudStyle.keep_keys_away(tabs)
 	tabs.get_tab_bar().focus_mode = Control.FOCUS_NONE
 	tabs.tabs_visible = false
@@ -107,6 +108,10 @@ func _init() -> void:
 	var group := ButtonGroup.new()
 	for tab: String in TABS:
 		if RAIL_GROUPS.has(tab):
+			if rail.get_child_count() > 0:
+				var rail_gap := Control.new()
+				rail_gap.custom_minimum_size.y = 8.0
+				rail.add_child(rail_gap)
 			HudStyle.group_heading(rail, RAIL_GROUPS[tab]).name = "Group" + RAIL_GROUPS[tab].replace(" ", "").replace("&", "")
 		var button := HudStyle.window_button(null, tab, &"", func() -> void: show_category(tab))
 		button.name = tab
@@ -225,10 +230,28 @@ func add_page(tab: String, page: Control) -> void:
 	if groups == null:
 		return
 	pages[tab] = page
+	var scroll: ScrollContainer = groups.get_parent() as ScrollContainer
+	if tab == CLIENT and scroll != null and scroll.get_parent() == tabs:
+		var at: int = scroll.get_index()
+		tabs.remove_child(scroll)
+		scroll.queue_free()
+		var holder := MarginContainer.new()
+		holder.name = tab
+		holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		holder.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		if page.get_parent() != null:
+			page.get_parent().remove_child(page)
+		page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		page.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		holder.add_child(page)
+		tabs.add_child(holder)
+		tabs.move_child(holder, at)
+		_boxes[tab] = holder
+		page.visible = true
+		return
 	var box := HBoxContainer.new()
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	box.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var scroll: ScrollContainer = groups.get_parent()
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 	scroll.remove_child(groups)
 	groups.queue_free()

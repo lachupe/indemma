@@ -463,7 +463,7 @@ func open_keymap() -> void:
 
 func load_key_layers() -> void:
 	var chosen: Dictionary = key_profile()
-	commands.load_rules("" if chosen.is_empty() else plays_of(chosen))
+	commands.load_rules("" if chosen.is_empty() else plays_of(chosen), "" if chosen.is_empty() else display_name_of(chosen))
 	lay_keys(chosen)
 
 func lay_keys(chosen: Dictionary) -> void:
@@ -513,6 +513,15 @@ func key_profile() -> Dictionary:
 
 static func plays_of(profile: Dictionary) -> String:
 	return ProfileStore.plays_of(profile).to_lower()
+
+static func display_name_of(profile: Dictionary) -> String:
+	var named: String = str(profile.get("name", "")).strip_edges()
+	var slug: String = str(profile.get("slug", "")).strip_edges()
+	if not named.is_empty() and named != ProfileStore.NAMELESS:
+		return named
+	if slug.begins_with(ProfileStore.OFFLINE_PREFIX):
+		return "Offline"
+	return ProfileStore.plays_of(profile)
 
 func completion_words() -> PackedStringArray:
 	var words: PackedStringArray = []

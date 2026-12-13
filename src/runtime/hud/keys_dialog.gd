@@ -6,7 +6,7 @@ const _TradeWindow = preload("res://src/runtime/hud/trade_window.gd")
 signal asked(what: String)
 
 const TABS: Array[String] = ["bindings", "aliases", "actions", "gags", "vars", "slots"]
-const TAB_WORDS: Array[String] = ["Bindings", "Aliases", "Actions", "Log, Gags & Marks", "Variables", "Slots & Quick"]
+const TAB_WORDS: Array[String] = ["Bindings", "Aliases", "Actions", "Gags & Marks", "Variables", "Slots & Quick"]
 const KIND_WORDS: Dictionary[String, String] = {"bindings": "binding", "aliases": "alias", "actions": "action", "gags": "gag",
 	"vars": "variable"}
 const COLUMNS: Dictionary[String, Array] = {
@@ -32,11 +32,12 @@ const NEW_NOTES: Dictionary[String, String] = {
 const INPUT_HINTS: Dictionary[String, String] = {"bindings": "Key or click (or Press…)", "aliases": "Alias name",
 	"vars": "Variable name", "actions": "[>label] pattern", "gags": "[>label] pattern"}
 const LAYER_FILTERS: Array[String] = ["all", "char", "core"]
-const SIDE_BY_SIDE: float = 720.0
-const COMMAND_LINES: int = 6
+const SIDE_BY_SIDE: float = 600.0
+const COMMAND_LINES: int = 5
 
 var engine: CommandEngine = null
 var bindings: InputBindings = null
+var character_label: String = ""
 var picked: Array = []
 var shown: Array[Array] = []
 
@@ -124,6 +125,7 @@ func master_column() -> VBoxContainer:
 	master.name = "Master"
 	master.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	master.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	master.size_flags_stretch_ratio = 1.05
 	master.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	var search := HBoxContainer.new()
 	search.add_theme_constant_override("separation", HudStyle.GAP)
@@ -166,6 +168,7 @@ func detail_column() -> VBoxContainer:
 	detail.name = "Detail"
 	detail.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	detail.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	detail.size_flags_stretch_ratio = 1.0
 	detail.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	var head := HBoxContainer.new()
 	head.add_theme_constant_override("separation", HudStyle.GAP)
@@ -245,21 +248,51 @@ func detail_column() -> VBoxContainer:
 	return detail
 
 func footer() -> HBoxContainer:
-	var files: Array[Button] = []
-	var reset: Array[Button] = []
-	for entry: Array in [["Export", "export"], ["Reload", "reload"],
-			["Reset all keys to shipped", "reset"]]:
+	var made := HBoxContainer.new()
+	made.add_theme_constant_override("separation", HudStyle.GAP)
+	var ai_button: Button = HudStyle.window_button(null, "AI Setup & Convert…", &"primary", func() -> void:
+		asked.emit("ai_docs"))
+	ai_button.name = "AiSetup"
+	ai_button.tooltip_text = "Copy or save an AI prompt and language guide to convert your powwow, TinTin++, Mudlet, or JMC settings"
+	made.add_child(ai_button)
+	var gap := Control.new()
+	gap.name = "Gap"
+	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	made.add_child(gap)
+	for entry: Array in [["Reload", "reload"], ["Reset all keys to shipped", "reset"]]:
 		var what: String = entry[1]
 		var button: Button = HudStyle.window_button(null, entry[0], &"danger" if what == "reset" else &"", func() -> void:
 			asked.emit(what)
 			refresh())
 		button.name = "Rules" + what.to_pascal_case()
-		(reset if what == "reset" else files).append(button)
-	var made: HBoxContainer = HudStyle.window_foot(files, reset)
-	var words: Label = HudStyle.text("Rules files:", HudStyle.SMALL_SIZE, &"text_dim")
-	made.add_child(words)
-	made.move_child(words, made.get_node("Gap").get_index() + 1)
+		made.add_child(button)
 	return made
+
+func played_label() -> String:
+	if engine == null or engine.character.character.is_empty():
+		return ""
+	var chosen: String = character_label.strip_edges()
+	if not chosen.is_empty():
+		return chosen
+	var raw: String = engine.character.character
+	if raw.begins_with(ProfileStore.OFFLINE_PREFIX):
+		return "Offline"
+	return raw
+
+func shown_source(origin: String) -> String:
+	if origin.begins_with("character:"):
+		var slug: String = origin.trim_prefix("character:")
+		if engine != null and slug == engine.character.character and not played_label().is_empty():
+			return played_label()
+		if slug.begins_with(ProfileStore.OFFLINE_PREFIX):
+			return "Offline"
+		return slug
+	return source_words(origin)
+
+func shown_profile(origin: String) -> String:
+	if origin.begins_with("character:"):
+		return "the Character profile (%s)" % shown_source(origin)
+	return profile_words(origin)
 
 func fit_room(room: Vector2) -> void:
 	fit_width(room.x)
@@ -272,9 +305,10 @@ func fit_width(width: float) -> void:
 func open() -> void:
 	capturing = false
 	var played: bool = engine != null and not engine.character.character.is_empty()
+	var label: String = played_label()
 	layer_picker.set_item_disabled(1, not played)
-	layer_picker.set_item_text(1, engine.character.character if played else "Character")
-	layer_buttons["char"].text = engine.character.character if played else "Char"
+	layer_picker.set_item_text(1, label if played else "Character")
+	layer_buttons["char"].text = label if played else "Char"
 	layer_buttons["char"].disabled = not played
 	if not played and layer_filter == "char":
 		set_layer_filter("all")
@@ -436,7 +470,7 @@ func refresh() -> void:
 	if bindings != null and binding_tab:
 		for entry: Dictionary in bindings.taken():
 			if str(entry["layer"]) != "system":
-				layers.append("%s: %s, was %s (%s)" % [entry["input"], entry["by"], entry["from"], source_words(str(entry["layer"]))])
+				layers.append("%s: %s, was %s (%s)" % [entry["input"], entry["by"], entry["from"], shown_source(str(entry["layer"]))])
 	layers_note.text = "Your bindings over the shipped ones: " + " · ".join(layers) if not layers.is_empty() else ""
 	layers_note.visible = not layers.is_empty()
 	foot.visible = binding_tab
@@ -495,7 +529,7 @@ func fill_table() -> void:
 		var action: Dictionary = row[4] if row.size() > 4 and row[4] is Dictionary else {}
 		var off: bool = not action.is_empty() and not bool(action.get("on", true))
 		item.set_text(1, summary(command) if not command.is_empty() or tab != "bindings" else "(unbound)")
-		item.set_text(2, source_words(str(row[3])))
+		item.set_text(2, shown_source(str(row[3])))
 		item.set_tooltip_text(0, str(row[0]))
 		item.set_tooltip_text(1, "\n".join(lines_of(command)))
 		if not str(action.get("label", "")).is_empty():
@@ -607,7 +641,7 @@ func pick(index: int) -> void:
 	show_conflict()
 	check_syntax()
 	if not own(str(row[3])) and tab != "bindings" and str(row[3]) != "this session":
-		note.text = "From %s: Save puts your own copy in %s; the shipped line stays as it is." % [source_words(str(row[3])),
+		note.text = "From %s: Save puts your own copy in %s; the shipped line stays as it is." % [shown_source(str(row[3])),
 			layer_picker.get_item_text(layer_picker.selected)]
 
 func select_index(index: int) -> void:
@@ -651,7 +685,7 @@ func check_syntax() -> void:
 	if tab == "slots":
 		return
 	if problems.is_empty():
-		var where: String = "core.txt" if layer_picker.selected == 0 else "characters/%s.txt" % InputProfile.slug(layer_picker.get_item_text(1))
+		var where: String = "Core rules" if layer_picker.selected == 0 else "%s's rules" % layer_picker.get_item_text(1)
 		syntax_label.text = "Syntax OK · saves to %s" % where
 		HudStyle.tint(syntax_label, &"good")
 	else:
@@ -852,12 +886,12 @@ func show_state() -> void:
 			for entry: Dictionary in bindings.taken():
 				if str(entry["input"]) == named and str(entry["by"]) == str(row[2]):
 					over = ", over the inherited %s" % str(entry["from"])
-		state_label.text = "Editing %s: yours, in %s%s." % [named, profile_words(origin), over]
+		state_label.text = "Editing %s: yours, in %s%s." % [named, shown_profile(origin), over]
 	elif origin == "this session":
 		state_label.text = "Editing %s: made this session; Save keeps it in %s." % [named, where]
 	else:
 		state_label.text = "Editing %s: inherited from %s; Save makes your own copy in %s, over it." % [named,
-			source_words(origin), where]
+			shown_source(origin), where]
 
 func show_conflict() -> void:
 	var written: String = input_field.text.strip_edges()
@@ -875,5 +909,5 @@ func owner_of(written: String) -> String:
 	var bound: Array = engine.effective_bindings().get(key, ["", ""])
 	var command: String = str(bound[0])
 	if not command.is_empty() and command != wanted and command != mine:
-		return command + " (" + source_words(str(bound[1])) + ")"
+		return command + " (" + shown_source(str(bound[1])) + ")"
 	return ""
