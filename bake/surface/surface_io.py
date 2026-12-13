@@ -187,14 +187,8 @@ def surface_entrances(spaces):
     return found
 
 
-def edge_houses(path):
-    import gzip
-    import json
-    import os
-    if not path or not os.path.exists(path):
-        return []
-    with gzip.open(path, "rt", encoding="utf-8") as handle:
-        return json.load(handle).get("houses") or []
+def edge_houses(table):
+    return (table or {}).get("houses") or []
 
 
 def surface_stage(solved, rooms, specs, info, fixed, deathtraps, realised, in_spaces, coarse, water, box, texels, fine, detail):

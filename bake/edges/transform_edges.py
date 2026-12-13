@@ -1,7 +1,7 @@
-"""Transformer `edges` (FEAT.516, ADR 0257; per change FEAT.517 C): the edge step's table (borders design §1/§7) decided in Python
-(bake/edges/, the per-room run bake/edges/per_room.py) as pieces of the store, and the one writer of the step's edges.json.gz, the export.
+"""Transformer `edges` (FEAT.516, ADR 0257; per change FEAT.517 C; store-only FEAT.586): the edge step's table (borders design §1/§7) decided in Python
+(bake/edges/, the per-room run bake/edges/per_room.py) as pieces of the store (edge_pieces.KINDS); no release file is written.
 
-    python3 -m bake.edges.transform_edges --map=M [--out=FILE] [--report=FILE] [--store=P] [--readings=DIR] [--no-ingest]
+    python3 -m bake.edges.transform_edges --map=M [--report=FILE] [--store=P] [--readings=DIR] [--no-ingest]
 
 The user (2026-12-05): "Transformers shall be allowed to read inputs they need and write outputs they deem as changed. Change log will
 show what changes." / "we expect the blast radius of changes to be rational and small".
@@ -168,12 +168,13 @@ def table_pieces(tx):
 
 def export(tx, got, out, say=print):
     pieces = table_pieces(tx)
-    keys = {str(i): k for i, k in got.keys.items()}
-    write(edge_pieces.join(pieces, keys), out)
+    if out:
+        keys = {str(i): k for i, k in got.keys.items()}
+        write(edge_pieces.join(pieces, keys), out)
     if RUN["report"]:
         with open(RUN["report"], "w", encoding="utf-8") as handle:
             handle.write(per_room.report(None, pieces) + "\n")
-    say("edges: %d pieces of the table -> %s and its twin" % (len(pieces), out))
+    say("edges: %d pieces of the table -> %s" % (len(pieces), out + " and its twin" if out else "store"))
     return len(pieces)
 
 
