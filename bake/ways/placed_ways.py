@@ -2,6 +2,9 @@
 every room (bake_ways.gd records): over the rooms rules' World (the words, kinds, boundaries), the land's answers to the boundaries'
 questions, the land stage's layout (LandLayout), the cave shell's rooms and the front stairs' records of the layout step.
 
+A room's ways as the layout asks them (RoomLayout.placed_ways, room_ways): the rules' with the step's front stairs (`front`) laid over
+them, or the way records alone (`ends`) where they are this map's (WayRecords.ours, records_apply).
+
 The ground ways (a way laid over the land between its two rooms) come from `ground`: ground.placed(ways, rid, direction, far, way,
 laid_model, deck, point, doorways) answers the room's end of a ground way, a side passage or a climb at the side, or {} for none."""
 from __future__ import annotations
