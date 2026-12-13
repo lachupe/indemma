@@ -801,20 +801,29 @@ def planes_stage(ctx):
 
 
 def tail_pieces(args, planes_dump, book):
-    """--tail-steps: what release steps 7p and 7s read from this stage, put into the piece store: the surface's inputs as pickled
-    (constraint_pieces.put_inputs()) and the story's receipt book (hand_receipts.put_book())."""
+    """--tail-steps: what release steps 7p, 7c and 7s read from this stage, put into the piece store: the surface's inputs as pickled
+    (constraint_pieces.put_inputs()), the story's receipt book (hand_receipts.put_book()) and world.json (world_io.put_meta()), which
+    then leaves the folder with its twin: release step 7c writes the world's final pair."""
+    from bake.shared import godot_variant, world_io
     from bake.shared.store import Store
     from bake.surface import constraint_pieces
     if not (planes_dump and os.path.exists(planes_dump)):
         sys.exit("--tail-steps: no surface inputs were pickled (%s); release step 7p reads them" % planes_dump)
     with open(planes_dump, "rb") as handle:
         pickled = handle.read()
+    meta_path = os.path.join(args.out, world_io.META)
+    with open(meta_path, "rb") as handle:
+        meta = handle.read()
     store = Store(store_paths.bake_store())
     try:
         moved = constraint_pieces.put_inputs(store, pickled, args.tile_pieces)
         hand_receipts.put_book(store, book or hand_receipts.new_book(), args.tile_pieces)
+        world_io.put_meta(store, meta, args.tile_pieces)
     finally:
         store.close()
+    for name in (world_io.META, godot_variant.twin_name(world_io.META)):
+        if os.path.exists(os.path.join(args.out, name)):
+            os.remove(os.path.join(args.out, name))
     log("  tail steps: the surface's inputs (%d MB, %s) and the receipt book (%d receipts) put for release steps 7p and 7s" % (
         len(pickled) >> 20, "changed" if moved["changed"] else "the same", len(book or {})))
 

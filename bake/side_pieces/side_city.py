@@ -167,10 +167,9 @@ def interface_keys(world, edges):
     return near_keys(world, edges) - city_keys(world, edges) - closed - doors
 
 
-def town_cells(world_json_path):
-    """The land cells a town miniature stands on (world.json doors.list, icon town or village): {(x, y)}. Empty when the file has none."""
-    with open(world_json_path, encoding="utf-8") as handle:
-        doors = (json.load(handle).get("doors") or {}).get("list") or ()
+def town_cells(meta):
+    """The land cells a town miniature stands on (world.json `meta` doors.list, icon town or village): {(x, y)}. Empty when it has none."""
+    doors = (meta.get("doors") or {}).get("list") or ()
     return {(int(c[0]), int(c[1])) for d in doors if d.get("icon") in TOWN_ICONS for c in d.get("cells") or ()}
 
 
@@ -178,7 +177,8 @@ def footprints(world, out_dir):
     """Reads what stands on the land on its own footprint into `world`: the town miniatures' cells (town_cells(), world.json) and the drawn gems
     that draw their own sides (gem_sides(), surface.json `sockets`, FEAT.287)."""
     import os
-    world["town_cells"] = town_cells(os.path.join(out_dir, "world.json"))
+    from bake.shared import world_io
+    world["town_cells"] = town_cells(world_io.as_folder(out_dir).meta)
     world["gem_sides"] = gem_sides(os.path.join(out_dir, "surface.json"))
     world["gem_rings"] = gem_rings(os.path.join(out_dir, "surface.json"))
 

@@ -898,11 +898,11 @@ def sea_fronts(table, fid, facts=None, folder=None, ends=None):
 
 def sea_mask(folder):
     """(sea mask bool array, world.json box, texels a room) of the bake's world in `folder`, None where it has none."""
-    meta_path = os.path.join(folder, "world.json")
-    if not (os.path.exists(os.path.join(folder, sea_cells.MASK_FILE)) and os.path.exists(meta_path)):
+    from bake.shared import world_io
+    world = world_io.as_folder(folder)
+    if not (world.exists(sea_cells.MASK_FILE) and world.exists(world_io.META)):
         return None
-    with open(meta_path, encoding="utf-8") as handle:
-        meta = json.load(handle)
+    meta = world.meta
     spec = meta.get("classes") or {}
     box = meta.get("box") or {}
     if not spec or not box:

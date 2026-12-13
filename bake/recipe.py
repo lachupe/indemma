@@ -43,7 +43,7 @@ from bake.props import godot_bridge as props_bridge
 from bake.props import kinds as props_kinds
 from bake.room_tiles import kinds as room_tiles_kinds
 from bake.rooms import transform_rooms
-from bake.shared import code_ran, hand_layer_files, snapshots, surface_resume
+from bake.shared import code_ran, hand_layer_files, snapshots, surface_resume, world_io
 from bake.shared.common import PROJECT
 from bake.shared.manifest import WAYS_RECORDS
 from bake.side_pieces import side_pieces
@@ -82,7 +82,8 @@ TAIL_FILES = {
     "7k": ("cave_shell.bin", "play_zones_cave.json", "play_zones.json", "play_zones.var"),
 }
 WORLD_OWNER = {name: tag for tag, names in TAIL_FILES.items() for name in names}
-BASE_REWRITTEN = ("corridors.bin", "world.json", "world.var")
+BASE_REWRITTEN = ("corridors.bin",)
+WORLD_META = ("store", world_io.meta_kind("world"))
 
 
 def world_file(name):
@@ -150,12 +151,12 @@ SIDE_KINDS = ("frame_land.code", "frame_land:out", "frame_land_view.code", "fram
               "side_view:global", "side_view:key", "side_view:land", "side_view:world")
 FIELD_PARTS = ("code", "ctx", "room", "tile", "tile_in")
 WORLD_KINDS = stage_kinds("world") + tuple("planes.world." + part for part in PLANES_KINDS) + (
-    constraint_pieces.inputs_kind("world"), hand_receipts.book_kind("world"))
+    constraint_pieces.inputs_kind("world"), hand_receipts.book_kind("world"), world_io.meta_kind("world"))
 CONSTRAINT_KINDS = (constraint_pieces.PLATE, constraint_pieces.CUTS, constraint_pieces.CORRIDOR, constraint_pieces.LIP, constraint_pieces.FILL)
 PAINT_KINDS = tuple("paint.world." + part for part in FIELD_PARTS) + (paint_files.ENTRY % "world",)
 COVER_KINDS = tuple("cover_field.world." + part for part in FIELD_PARTS)
-SIDE_READS = ("world.json", "height_fine.bin", "height.bin", "classes.bin", "cuts.bin", "water_sheet.bin", "heights.json", "edges.json.gz", "sides.json",
-              "surface.json", "mouth_seats.json", "planes_faces.json", "side_land.json", "side_kinds.json", "water.json", "sea_mask.bin", landform_field.GROUPS, landform_field.ROOMS)
+SIDE_READS = ("height_fine.bin", "height.bin", "classes.bin", "cuts.bin", "water_sheet.bin", "heights.json", "edges.json.gz", "sides.json",
+              "surface.json", "mouth_seats.json", "planes_faces.json", "side_land.json", "water.json", "sea_mask.bin", landform_field.GROUPS, landform_field.ROOMS)
 GODOT_PEOPLE_ROOMS_STAIRS = (("2p", "people.json"), ("2p", "people.var"), ("3r", "rooms.json.gz"), ("3r", "rooms.var"), ("3l", "front_stairs.json"),
                              ("3l", "front_stairs.var"))
 RELEASE_FILES = (("2p", "people.json"), ("2p", "people.var"), ("3r", "rooms.json.gz"), ("3r", "rooms.var"), ("3l", "front_stairs.json"),
@@ -221,18 +222,18 @@ RELEASE_STEPS = {
               + tuple(("store", kind) for kind in ("layout_room",) + CONSTRAINT_KINDS + tuple("planes.land." + part for part in PLANES_KINDS)),
               writes=STAGE_TWO_FILES + tuple(("store", kind) for kind in WORLD_KINDS)),
     "7p": Code(sources=True, rows=("paint",), entry="bake.paint.paint_stage",
-               reads=tuple(("7", name) for name in ("world.json", "surface.json", "surface_mask.bin", "heights.json", "height_fine.bin"))
+               reads=tuple(("7", name) for name in ("surface.json", "surface_mask.bin", "heights.json", "height_fine.bin")) + (WORLD_META,)
                + tuple(("store", kind) for kind in (constraint_pieces.inputs_kind("world"),) + CONSTRAINT_KINDS + PAINT_KINDS),
                writes=TAIL_FILES["7p"] + tuple(("store", kind) for kind in PAINT_KINDS)),
     "7v": Code(rows=("way_gates",), entry="bake.ways.gate_pieces",
                reads=(("7", "surface.json"), ("store", way_pieces.END), ("store", way_pieces.SIDE)),
                writes=(("store", gate_pieces.KIND),)),
     "7c": Code(sources=True, python=("bake.surface.cover_stage",), rows=("cover_field",), entry="bake.surface.cover_stage",
-               reads=tuple(("7", name) for name in ("world.json", "heights.json", "planes_faces.json"))
+               reads=tuple(("7", name) for name in ("heights.json", "planes_faces.json")) + (WORLD_META,)
                + tuple(("store", kind) for kind in (paint_files.ENTRY % "world",) + COVER_KINDS),
                writes=TAIL_FILES["7c"] + tuple(("store", kind) for kind in COVER_KINDS)),
     "7s": Code(sources=True, rows=("side_view",), entry="bake.side_pieces.side_pieces", data=(side_pieces.SEAT_RATCHET,),
-               reads=tuple(("7", name) for name in SIDE_READS)
+               reads=tuple(("7", name) for name in SIDE_READS) + (WORLD_META,)
                + tuple(("store", kind) for kind in ("shell_room", "shell_frame", hand_receipts.book_kind("world")) + SIDE_KINDS),
                writes=TAIL_FILES["7s"] + tuple(("store", kind) for kind in SIDE_KINDS + (wall_pieces.KIND,))),
     "7k": Code(sources=True, rows=("cave_shell_ways",), python=("bake.cave_shell.step",), entry="bake.cave_shell.step",
