@@ -11270,6 +11270,44 @@
    "drawn_check": "tests/landscape_view_rules_smoke.gd (checks high_framing_in resolution and SightClear smooth radius at Oblique 3/4 pitch)",
    "ticket": "FEAT.614",
    "state": "settled"
+  },
+  {
+   "id": "render.model_windows",
+   "sees": "which inhabited Meshy town and village building models attach glowing mullioned window panes at dusk and night",
+   "stage": "runtime: rooms",
+   "owner": "src/runtime/rooms/model_windows.gd:attach",
+   "record": "ModelWindowPanes MultiMeshInstance3D driven by global shader uniform night_glow",
+   "readers": [
+    "src/runtime/rooms/portal_icon.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/lighting_smoke.gd"
+   ],
+   "drawn_check": "tests/lighting_smoke.gd (warm_lights_checks verifies ModelWindows.specs_for on Prancing_Pony_Inn vs House_Ruined)",
+   "ticket": "FEAT.612",
+   "state": "settled"
+  },
+  {
+   "id": "rooms.town_facades",
+   "sees": "how inhabited Mannish roofed rooms facing open streets attach runtime stone plinths, raised curbs, half-timbered upper bays and upper-storey windows",
+   "stage": "runtime: rooms",
+   "owner": "src/runtime/rooms/town_facades.gd:build",
+   "record": "TownFacadeStone, TownFacadePlaster and TownFacadeTimber MultiMeshInstance3D batches",
+   "readers": [
+    "src/runtime/rooms/map_room_view.gd",
+    "src/runtime/rooms/room_windows.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/architecture_smoke.gd",
+    "tests/lighting_smoke.gd"
+   ],
+   "drawn_check": "tests/lighting_smoke.gd (warm_lights_checks verifies inhabited room eligibility and window glow; visually verified on Forward+ Bree captures)",
+   "ticket": "FEAT.612",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {
