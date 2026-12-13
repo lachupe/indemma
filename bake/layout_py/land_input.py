@@ -54,7 +54,7 @@ def of_step(mode, source, edges=None, heights_on=True, ends=None, people=None, f
     else:
         story = None
     return Inputs(mode, folder, source, surface, story, edge_table(edges) if held.edges else {},
-                  None if held.rules else ends, front, people, held.shell)
+                  None if held.rules else ends, gv.as_godot_json(front), people, held.shell)
 
 
 def height_story(data, path, loaded):
@@ -87,4 +87,4 @@ def story_of(folder, on):
 def edge_table(table):
     if not isinstance(table, dict) or not isinstance(table.get("sides"), dict) or not isinstance(table.get("doors"), dict):
         raise ws.NoLand("edge table has no sides or doors section (run step 6e first)")
-    return table
+    return gv.as_godot_json(table)

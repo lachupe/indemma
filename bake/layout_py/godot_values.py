@@ -385,12 +385,17 @@ def _stringify(value, indent, depth, sort_keys, full_precision, numbers_as_float
         raise TypeError("no JSON text for %r" % type(value))
 
 
-def whole_numbers(value):
-    """JsonFile.whole_numbers(): a copy with every exactly whole finite float below 9e15 an int."""
-    if isinstance(value, float):
-        return int(value) if math.isfinite(value) and value == round(value) and abs(value) < 9.0e15 else value
+from bake.shared.godot_variant import whole_numbers  # noqa: E402
+
+
+def as_godot_json(value):
+    """Match Godot's JSON.parse_string / parse_json(parse_int=float): every int (not bool) as float."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, int):
+        return float(value)
     if isinstance(value, dict):
-        return {key: whole_numbers(item) for key, item in value.items()}
+        return {key: as_godot_json(item) for key, item in value.items()}
     if isinstance(value, list):
-        return [whole_numbers(item) for item in value]
+        return [as_godot_json(item) for item in value]
     return value

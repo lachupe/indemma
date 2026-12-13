@@ -11235,6 +11235,31 @@
    "drawn_check": "tests/lighting_smoke.gd (warm_lights_checks verifies inhabited room eligibility and window glow; visually verified on Forward+ Bree captures)",
    "ticket": "FEAT.612",
    "state": "settled"
+  },
+  {
+   "id": "land.surface_pieces",
+   "sees": "the land surface rasters and binary variant tables stored as piece kinds land_surface.land (stage 1, 17 files) and land_surface.world (stage 2 preview, with ledges.var when present), decoded through godot_variant.whole_numbers so store and folder reads produce identical number types",
+   "stage": "5 land",
+   "owner": "bake/shared/land_surface_pieces.py:put_folder",
+   "record": "store kinds land_surface.land (written by tools/world_bake.py at step 5) and land_surface.world (written by bake/shared/land_surface_pieces.py CLI in tools/preview_bake.sh)",
+   "readers": [
+    "bake/edge_land/transform_edge_land.py",
+    "bake/layout/land_layout.py",
+    "bake/layout_py/land_input.py",
+    "bake/layout_py/world_surface.py",
+    "bake/shared/world_io.py",
+    "bake/ways/land_ways.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_land_surface_pieces.py",
+    "tests/test_layout_ground_records.py",
+    "tests/test_transform_edge_land.py"
+   ],
+   "drawn_check": "tests/test_layout_ground_records.py (marshiness read through WorldSurface.of_store on a real StoreSurface) and tests/test_land_surface_pieces.py (folder and store WorldSurface/Land/WorldFolder parity)",
+   "ticket": "FEAT.586",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

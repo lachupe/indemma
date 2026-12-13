@@ -10,7 +10,6 @@ import math
 
 from bake.layout_py import elevation_read, foot_read, ground_choice, land_read, layout_land, map_layout, map_presentation, rect_index
 from bake.layout_py import godot_math as gm
-from bake.layout_py import world_surface as ws
 from bake.layout_py import space_nesting, terrain_facts
 from bake.layout_py.godot_values import Color, PackedColorArray, PackedFloat32Array, Vector2, Vector2i, Vector3i, Vector4
 from bake.shared import relief_height
@@ -85,8 +84,10 @@ def colours_equal(a, b):
 
 def story(layout):
     surface = layout.ground.land.surface
-    path = getattr(surface, "heights_path", "") if surface is not None else ""
-    return ws.pack_cached(path) if path and ws.pack_exists(path) else None
+    if surface is None:
+        return None
+    doc = getattr(surface, "heights_doc", None)
+    return doc if isinstance(doc, dict) else None
 
 
 def marshiness(w, layout, rid):

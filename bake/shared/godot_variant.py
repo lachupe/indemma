@@ -16,6 +16,7 @@ from __future__ import annotations
 
 import gzip
 import json
+import math
 import os
 
 from bake.shared import godot_bytes
@@ -39,6 +40,17 @@ def twin_name(name: str) -> str:
 
 def twin_path(path: str) -> str:
     return os.path.join(os.path.dirname(path), twin_name(path))
+
+
+def whole_numbers(value):
+    """JsonFile.whole_numbers(): a copy with every exactly whole finite float below 9e15 an int."""
+    if isinstance(value, float):
+        return int(value) if math.isfinite(value) and value == round(value) and abs(value) < 9.0e15 else value
+    if isinstance(value, dict):
+        return {key: whole_numbers(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [whole_numbers(item) for item in value]
+    return value
 
 
 def encode(value) -> bytes:

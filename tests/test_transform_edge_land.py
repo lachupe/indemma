@@ -143,14 +143,17 @@ class Step(unittest.TestCase):
         self.land = os.path.join(self.tmp.name, "land")
         self.path = os.path.join(self.tmp.name, "s.sqlite")
         self.write_land()
-        self.out = os.path.join(self.tmp.name, "land.json.gz")
 
     def write_land(self, banks=None, height=1.0):
+        from bake.shared import godot_variant, land_surface_pieces
         store = Store(self.path)
         try:
             write_land(self.land, BOX, heights={(4, 0): height}, water={(3, 0): 255}, banks=banks, store=store, stage=STAGE)
         finally:
             store.close()
+        godot_variant.twin_all(self.land, skip=("side_banks.json",))
+        files = [name for name in sorted(os.listdir(self.land)) if name.endswith((".bin", ".var"))]
+        land_surface_pieces.put_folder(self.path, STAGE, self.land, files=files)
 
     def put(self, table, props=True, people=True, stairs=True):
         from bake.layout_rooms import transform_layout_rooms
@@ -180,13 +183,12 @@ class Step(unittest.TestCase):
             store.close()
 
     def run_step(self, ask=None, stage=STAGE):
-        return tel.run_step(self.store, self.inputs[0], self.land, self.out, stage, say=QUIET, ask=ask or given({}))
+        return tel.run_step(self.store, self.inputs[0], stage, say=QUIET, ask=ask or given({}))
 
     def test_a_land_without_its_pieces_is_refused(self):
         self.put(asked_table())
-        with self.assertRaises(NoLand):
+        with self.assertRaises(LookupError):
             self.run_step(stage="unbaked")
-        self.assertFalse(os.path.exists(self.out))
 
     def test_the_pieces_are_the_answers_not_the_files_of_the_folder(self):
         self.put(asked_table())
@@ -196,23 +198,25 @@ class Step(unittest.TestCase):
 
     def test_a_wrong_map_land_is_refused_without_face_questions(self):
         from bake.layout_py import world_surface
+        from bake.shared import godot_variant, land_surface_pieces
         self.put(asked_table())
         path = os.path.join(self.land, "world.json")
         meta = json.load(open(path))
         meta["anchors"] = [{"room": "999", "name": "Other Map", "x": 99, "y": 99}]
         json.dump(meta, open(path, "w"))
+        godot_variant.twin_all(self.land, skip=("side_banks.json",))
+        files = [name for name in sorted(os.listdir(self.land)) if name.endswith((".bin", ".var"))]
+        land_surface_pieces.put_folder(self.path, STAGE, self.land, files=files)
         with self.assertRaises(world_surface.NoLand):
             self.run_step()
-        self.assertFalse(os.path.exists(self.out))
 
     def test_answers_are_read_from_the_land_and_only_moved_ones_change(self):
         self.put(asked_table())
         first = self.run_step()
         self.assertEqual((first["questions"], first["moved"], first["answered"]), (2, 2, 1))
-        with open(self.out, "rb") as handle:
-            written = json.loads(edge_pieces.ungz(handle.read()))
+        loaded = ae.load_answered(self.inputs[0], store_file=self.path)
         expected, _ = ae.answered(asked_table(), {SEA: True, BANK: ""})
-        self.assertEqual(written, json.loads(edge_pieces.text(expected)))
+        self.assertEqual(json.loads(edge_pieces.text(loaded)), json.loads(edge_pieces.text(expected)))
         self.write_land(banks={"3": {"e": "cut"}})
         again = self.run_step()
         self.assertEqual(again["moved"], 1)
@@ -230,13 +234,11 @@ class Step(unittest.TestCase):
         self.put(faced_table())
         asked = []
         first = self.run_step(given({FACE: True}, asked))
-        with open(self.out, "rb") as handle:
-            written = handle.read()
+        before = edge_pieces.text(ae.load_answered(self.inputs[0], store_file=self.path))
         again = self.run_step(given({FACE: False}, asked))
         self.assertEqual(asked, [[FACE]])
         self.assertEqual((first["read_back"], again["read_back"], again["moved"], again["answered"]), (False, True, 0, 2))
-        with open(self.out, "rb") as handle:
-            self.assertEqual(handle.read(), written)
+        self.assertEqual(edge_pieces.text(ae.load_answered(self.inputs[0], store_file=self.path)), before)
 
     def test_a_changed_land_asks_the_faces_again(self):
         self.put(faced_table())
@@ -261,7 +263,6 @@ class Step(unittest.TestCase):
         self.put(faced_table(), props=False)
         with self.assertRaises(pieces.NoProps):
             self.run_step()
-        self.assertFalse(os.path.exists(self.out))
 
     def test_a_store_without_people_step_is_refused(self):
         from bake.people import people_pieces
@@ -276,55 +277,39 @@ class Step(unittest.TestCase):
             self.run_step()
 
     def test_the_props_move_the_key(self):
-        one = tel.faces_key("code", self.inputs[0], self.land, [FACE], tel.props_sums({"mume:1": b"a"}))
-        two = tel.faces_key("code", self.inputs[0], self.land, [FACE], tel.props_sums({"mume:1": b"b"}))
+        from bake.shared import land_surface_pieces
+        land = land_surface_pieces.open_store(STAGE, self.path)
+        one = tel.faces_key("code", self.inputs[0], land, [FACE], tel.props_sums({"mume:1": b"a"}), {}, {})
+        two = tel.faces_key("code", self.inputs[0], land, [FACE], tel.props_sums({"mume:1": b"b"}), {}, {})
         self.assertNotEqual(one, two)
 
-    def test_the_run_manifest_moves_no_key_but_the_planes_report_does(self):
-        other = os.path.join(self.tmp.name, "other_land")
-        write_land(other, BOX, heights={(4, 0): 1.0}, water={(3, 0): 255})
-        for folder, seconds in ((self.land, 1.5), (other, 9.25)):
-            with open(os.path.join(folder, "manifest.json"), "w") as handle:
-                json.dump({"made": seconds, "work": folder}, handle)
-            with open(os.path.join(folder, "planes_faces.json"), "w") as handle:
-                json.dump({"tiles": [{"key": "0,0"}]}, handle)
-        key = tel.faces_key("code", self.inputs[0], self.land, [FACE], {})
-        self.assertEqual(tel.faces_key("code", self.inputs[0], other, [FACE], {}), key)
-        for name, data in (("heights.json", '{"rooms": {}}'), ("planes_faces.json", '{"tiles": [{"key": "0,1"}]}'),
-                           ("height_fine.bin", "stage 1 moved")):
-            with open(os.path.join(other, name), "w") as handle:
-                handle.write(data)
-            self.assertNotEqual(tel.faces_key("code", self.inputs[0], other, [FACE], {}), key, name)
-            key = tel.faces_key("code", self.inputs[0], other, [FACE], {})
+    def test_a_changed_land_piece_moves_the_faces_key(self):
+        from bake.shared import land_surface_pieces
+        one = land_surface_pieces.StoreSurface(STAGE, {"world.var": b"a", "height_fine.bin": b"1"})
+        same = land_surface_pieces.StoreSurface(STAGE, {"world.var": b"a", "height_fine.bin": b"1"})
+        moved = land_surface_pieces.StoreSurface(STAGE, {"world.var": b"a", "height_fine.bin": b"2"})
+        key = tel.faces_key("code", self.inputs[0], one, [FACE], {}, {}, {})
+        self.assertEqual(tel.faces_key("code", self.inputs[0], same, [FACE], {}, {}, {}), key)
+        self.assertNotEqual(tel.faces_key("code", self.inputs[0], moved, [FACE], {}, {}, {}), key)
 
-    def test_load_answered_matches_written_file_and_raises_before_run(self):
+    def test_load_answered_and_export_match_and_raise_before_run(self):
         import gzip
         self.put(faced_table())
         with self.assertRaises(LookupError):
             ae.load_answered(self.inputs[0], store_file=self.path)
         self.run_step(given({FACE: True}))
         loaded = ae.load_answered(self.inputs[0], store_file=self.path)
-        with gzip.open(self.out, "rb") as handle:
+        out = os.path.join(self.tmp.name, "exported.json.gz")
+        ae.export(self.inputs[0], out, store_file=self.path)
+        with gzip.open(out, "rb") as handle:
             written = handle.read()
         self.assertEqual(edge_pieces.text(loaded), written)
 
-    def test_run_step_without_out_writes_no_file_and_populates_store(self):
-        self.put(faced_table())
-        res = tel.run_step(self.store, self.inputs[0], self.land, None, STAGE, say=QUIET, ask=given({FACE: True}))
-        self.assertEqual(res["answered"], 2)
-        self.assertFalse(os.path.exists(self.out))
-        loaded = ae.load_answered(self.inputs[0], store_file=self.path)
-        self.assertNotIn("land_if", loaded)
-
-    def test_run_step_reads_land_surface_pieces_from_store_when_land_is_none(self):
-        from bake.shared import godot_variant, land_surface_pieces
-        self.put(faced_table())
-        godot_variant.twin_all(self.land, skip=("side_banks.json",))
-        land_surface_pieces.put_folder(self.path, STAGE, self.land, files=("world.var",))
-        res = tel.run_step(self.store, self.inputs[0], None, None, STAGE, say=QUIET, ask=given({FACE: True}))
-        self.assertEqual(res["answered"], 2)
-        loaded = ae.load_answered(self.inputs[0], store_file=self.path)
-        self.assertNotIn("land_if", loaded)
+    def test_cli_refuses_land_and_out_file_overrides(self):
+        with self.assertRaises(SystemExit):
+            tel.main(["--map=" + self.inputs[0], "--stage=" + STAGE, "--land=" + self.land])
+        with self.assertRaises(SystemExit):
+            tel.main(["--map=" + self.inputs[0], "--stage=" + STAGE, "--out=" + os.path.join(self.tmp.name, "ignored.json.gz")])
 
     def test_world_bake_stage_two_reads_answered_store_pieces(self):
         from types import SimpleNamespace
