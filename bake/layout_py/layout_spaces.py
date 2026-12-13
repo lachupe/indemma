@@ -1,0 +1,180 @@
+from __future__ import annotations
+
+import sys
+import time
+
+from bake.layout_py import layout_land, layout_placement, map_layout, space_entries, space_schema
+from bake.layout_py.map_layout import WORLD, put
+from bake.room_rules.room_facts.death_kind import death_kind
+
+GROUND_CHOICE = "GroundChoice"
+
+
+class NoGroundChoice(TypeError):
+    pass
+
+
+def mark_falls(layout):
+    layout.falls.clear()
+    for rid in layout.rooms:
+        if map_layout.deathtrap(layout, rid) and death_kind(map_layout.death_words(layout, rid)) == "fall":
+            layout.falls[rid] = True
+
+
+def _by_size(record):
+    return len(record["claimed"]), str(record["id"])
+
+
+def settle_spaces(layout, section, rules=None, positions=None):
+    started = time.perf_counter()
+    if getattr(layout.ground, "cls", None) != GROUND_CHOICE:
+        raise NoGroundChoice("the layout's ground is not a GroundChoice (GroundChoice.of() makes it before the spaces)")
+    positions = {} if positions is None else positions
+    mark_falls(layout)
+    map_layout.reset_frames(layout.frames)
+    map_layout.reset_rects(layout.rects)
+    map_layout.reset_lifts(layout.lifted)
+    map_layout.reset_places(layout.places, positions)
+    map_layout.reset_claims(layout.claimed)
+    map_layout.reset_doors(layout.doors)
+    layout.land.under.clear()
+    layout.frames.order.clear()
+    layout_land.clear_elevation(layout)
+    map_layout.index_world_without(layout, {})
+    layout.warnings.clear()
+    layout.superseded.clear()
+    layout.rejected.clear()
+    layout.in_world.clear()
+    put(layout, "version", layout.version + 1)
+    put(layout, "derived", {})
+    put(layout, "rules_census", {})
+    put(layout, "rules_dropped", [])
+    put(layout, "rules_source", "")
+    if rules is not None:
+        put(layout, "derived", space_entries.rules_entries(rules.entries))
+        put(layout, "rules_census", rules.census)
+        put(layout, "rules_dropped", rules.dropped)
+        put(layout, "rules_source", rules.source)
+    names = {}
+    for rid in layout.derived:
+        names[str(rid)] = True
+    for key, value in section.items():
+        if isinstance(value, dict):
+            names[str(key)] = True
+    candidates = []
+    for key in sorted(names):
+        rid = str(key)
+        hand = section.get(rid, {})
+        hand = hand if isinstance(hand, dict) else {}
+        record = space_entries.resolve_entry(layout, rid, hand, layout.derived.get(rid, {}))
+        if record:
+            candidates.append(record)
+    candidates = space_entries.give_way(layout, candidates)
+    groups = [record for record in candidates if str(record["entry"].get("display", "")) == "group"]
+    for record in groups:
+        candidates.remove(record)
+    resolved_ms = (time.perf_counter() - started) * 1000.0
+    candidates.sort(key=_by_size)
+    holder = {}
+    for _attempt in range(len(candidates) + 1):
+        holder.clear()
+        by_id = {}
+        for record in candidates:
+            by_id[record["id"]] = record
+            own = []
+            for room in record["claimed"]:
+                if room not in holder:
+                    holder[room] = record["id"]
+                    own.append(room)
+            record["members"] = own
+        dropped = []
+        unsettled = {}
+        for record in candidates:
+            if not space_entries.settle_front(layout, record, holder):
+                dropped.append(record)
+                unsettled[record["id"]] = True
+        for record in candidates:
+            record["parent"] = space_entries.parent_of(layout, record, holder, by_id)
+        for record in candidates:
+            if record["id"] in unsettled:
+                continue
+            seen = {record["id"]: True}
+            up = record["parent"]
+            circular = False
+            while up != WORLD:
+                if up in seen:
+                    circular = True
+                    break
+                seen[up] = True
+                up = str(by_id.get(up, {}).get("parent", WORLD))
+            if circular:
+                layout.warnings.append("Space %s is entered from inside itself" % record["id"])
+                dropped.append(record)
+        for record in candidates:
+            if record["id"] not in unsettled and not any(record is gone for gone in dropped) \
+                    and layout_placement.stands_in_world(layout, record, holder):
+                dropped.append(record)
+                layout.in_world.append(record["id"])
+        if not dropped:
+            break
+        for record in dropped:
+            candidates.remove(record)
+    for record in candidates:
+        layout.frames.spaces[record["id"]] = record
+        layout.doors.front_ways[record["id"]] = record["front"]
+        record["frame"] = layout_placement.frame_numbers(layout, record)
+    settle_groups(layout, groups, holder)
+    settled_ms = (time.perf_counter() - started) * 1000.0
+    return {"holder": holder, "groups": groups, "started": started, "resolved_ms": resolved_ms, "settled_ms": settled_ms}
+
+
+def settle_groups(layout, groups, holder):
+    groups.sort(key=_by_size)
+    for record in groups:
+        stored = record.get("entry", {}).get("parent")
+        parent = str(stored) if isinstance(stored, str) else holder.get(space_schema.front_into(record), WORLD)
+        members = []
+        names = {}
+        for room in record["claimed"]:
+            if holder.get(room, WORLD) == parent and room not in layout.frames.group_of:
+                members.append(room)
+                name = str(layout.rooms[room].get("name", ""))
+                names[name] = names.get(name, 0) + 1
+        if not members:
+            layout.warnings.append("Group %s: every room it names is another group's or another space's" % record["id"])
+            continue
+        record["members"] = members
+        record["parent"] = parent
+        record["display"] = "group"
+        record["display_by"] = "hand"
+        record["name"] = str(record["entry"].get("name", layout_placement.most_common(names)))
+        layout.frames.groups[record["id"]] = record
+        for room in members:
+            layout.frames.group_of[room] = record["id"]
+
+
+def main(argv=None):
+    import argparse
+    import os
+    from bake.layout_py import boundary_dump, exact_compare
+    parser = argparse.ArgumentParser(description="Layer 4a of the layout (FEAT.599): from the B3 dump, settle the spaces and compare with B4a.")
+    parser.add_argument("dumps", help="the folder of the layout boundary dumps (tools/layout_dump.gd)")
+    parser.add_argument("--limit", type=int, default=40)
+    a = parser.parse_args(argv)
+    began = time.perf_counter()
+    start = boundary_dump.load(boundary_dump.path_of(a.dumps, "B3"))
+    loaded = time.perf_counter()
+    layout = start.layout
+    put(layout, "_catalogue_ref", start.catalogue)
+    settled = settle_spaces(layout, start.extra["spaces"], start.rules, start.extra["positions"])
+    ran = time.perf_counter()
+    state = {"layout": layout, "catalogue": start.catalogue, "overlay": start.overlay, "rules": start.rules,
+             "extra": {"holder": settled["holder"], "groups": settled["groups"]}}
+    report = exact_compare.compare("B4a", state, boundary_dump.path_of(a.dumps, "B4a"), ignore=("layout._catalogue_ref",), limit=a.limit)
+    print(report)
+    print("load %.1f s, layer 4a %.1f s, compare %.1f s (%s)" % (loaded - began, ran - loaded, time.perf_counter() - ran, os.path.basename(a.dumps)))
+    return 0 if report.same else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
