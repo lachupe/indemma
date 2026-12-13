@@ -8,10 +8,11 @@ import os
 from bake.layout_py import elevation_read as er
 from bake.layout_py import ground_choice, land_read, map_layout, rect_index, relief_scale
 from bake.layout_py import space_elevation
-from bake.layout_py.godot_values import GodotObject
+from bake.layout_py.godot_values import GodotObject, PackedStringArray, parse_json
 from bake.shared import exit_rule, grid, way_shape
 from bake.shared import relief_height as rm
 from bake.shared import vec32 as v32
+from bake.tiles import pack
 
 STOREY = grid.LEVEL_HEIGHT
 CLIFF = 5.0
@@ -80,14 +81,29 @@ def face_step(layout, rid, other):
 
 def shell_store(catalogue):
     store = catalogue.meta.get(SHELLS_META)
-    if store is not None:
-        return store
-    folder = catalogue.bake_folder
-    if folder and os.path.exists(os.path.join(folder, CAVE_SHELL)):
-        raise map_layout.Unported("TileStore.read of %s: the cave shells are made after the layout (6e)" % CAVE_SHELL)
-    store = GodotObject("TileStore", {"owned": {}, "path": ""})
-    catalogue.meta[SHELLS_META] = store
+    if store is None:
+        store = catalogue.meta[SHELLS_META] = tile_store(os.path.join(catalogue.bake_folder, CAVE_SHELL) if catalogue.bake_folder else "")
     return store
+
+
+def tile_store(path):
+    props = {"frames": {}, "rooms": {}, "code": {}, "owned": {}, "path": "", "start": 0, "tile": 128.0, "materials": [], "doors": {},
+             "frame_of": {}, "rock_of": {}, "formation_kinds": [], "layers": [""], "variant": False, "strings": PackedStringArray(),
+             "tile_rows": b"", "room_rows": b"", "ask_rows": b"", "_warned": {}, "_fields": {}, "_tiles": {}, "_tile_order": PackedStringArray()}
+    if path and os.path.exists(path):
+        _, start, data = pack.read_store(path)
+        header = parse_json(data[pack.HEAD:start].decode("utf-8"))
+        props.update(frames=header.get("frames", {}), rooms=header.get("rooms", {}), code=header.get("code", {}),
+                     tile=float(header.get("tile", 128.0)), materials=header.get("materials", []),
+                     formation_kinds=header.get("formations", []), layers=header.get("layers", [""]), path=path, start=start)
+        for frame, record in props["frames"].items():
+            for room in record.get("rooms", []):
+                props["owned"][str(room)] = True
+                props["rock_of"][str(room)] = str(record.get("rock", ""))
+                props["frame_of"][str(room)] = frame
+            for key, door in record.get("doors", {}).items():
+                props["doors"].setdefault(key, door)
+    return GodotObject("TileStore", props)
 
 
 def shell_owns(view, rid):
