@@ -408,7 +408,7 @@ func build_places(menu: EdgeMenu) -> void:
 	graphics.embed(settings.close)
 	settings.add_page(SettingsWindow.GRAPHICS, graphics)
 	input_page = InputSettingsPage.new()
-	input_page.bind(camera_controller, ports.ui.remember_settings)
+	input_page.bind(read_input_state, write_input_state, ports.ui.remember_settings)
 	settings.add_page(SettingsWindow.INPUT, input_page)
 	if ports.ui.sound != null:
 		var sound_page := SoundPage.new()
@@ -457,6 +457,25 @@ func build_places(menu: EdgeMenu) -> void:
 				and frame.portrait.get_rect().has_point(click.position):
 			ports.ui.hud.menu.registry.run(&"game.profile"))
 	ports.ui.hud.link.pressed.connect(func() -> void: ports.ui.hud.menu.registry.run(&"game.link"))
+
+func read_input_state() -> Dictionary:
+	return {
+		&"sensitivity": camera_controller.mouse_sensitivity,
+		&"wheel_zoom": camera_controller.wheel_zoom_speed,
+		&"invert_y": camera_controller.mouse_invert_y,
+		&"invert_x": camera_controller.mouse_invert_x,
+		&"third_mouse_look": camera_controller.third_mouse_look,
+		&"relative_keys": camera_controller.third_keys.on,
+	}
+
+func write_input_state(key: StringName, value: Variant) -> void:
+	match key:
+		&"sensitivity": camera_controller.set_mouse_sensitivity(TypedRead.num_of(value, 1.0))
+		&"wheel_zoom": camera_controller.set_wheel_zoom_speed(TypedRead.num_of(value, 1.0))
+		&"invert_y": camera_controller.set_mouse_invert_y(TypedRead.flag_of(value, false))
+		&"invert_x": camera_controller.set_mouse_invert_x(TypedRead.flag_of(value, false))
+		&"third_mouse_look": camera_controller.set_third_mouse_look(TypedRead.flag_of(value, true))
+		&"relative_keys": camera_controller.third_keys.on = TypedRead.flag_of(value, true)
 
 func open_map_requests() -> void:
 	if map_requests == null:

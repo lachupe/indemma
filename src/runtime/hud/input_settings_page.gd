@@ -4,7 +4,8 @@ extends VBoxContainer
 const SLIDER_WIDTH: float = 176.0
 const READOUT_WIDTH: float = 44.0
 
-var controller: CameraController = null
+var read_state: Callable = Callable()
+var write_state: Callable = Callable()
 var remember: Callable = Callable()
 var sliders: Dictionary[StringName, HSlider] = {}
 var readouts: Dictionary[StringName, Label] = {}
@@ -23,43 +24,36 @@ func section(words: String) -> void:
 		add_child(gap)
 	HudStyle.group_heading(self, words)
 
-func bind(camera: CameraController, on_save: Callable) -> void:
-	controller = camera
+func bind(reader: Callable, writer: Callable, on_save: Callable) -> void:
+	read_state = reader
+	write_state = writer
 	remember = on_save
 	section("Mouse")
 	add_slider(&"sensitivity", "Mouse sensitivity", 0.25, 2.5, 0.05,
 		"Applies to first-person look and third-person orbit",
-		func(value: float) -> void:
-			if controller != null:
-				controller.set_mouse_sensitivity(value))
+		func(value: float) -> void: apply_value(&"sensitivity", value))
 	add_tick(&"invert_y", "Invert vertical look (Y)", "Push mouse forward to look up",
 		func(pressed: bool) -> void:
-			if controller != null:
-				controller.set_mouse_invert_y(pressed)
-				save())
+			apply_value(&"invert_y", pressed)
+			save())
 	add_tick(&"invert_x", "Invert horizontal look (X)", "",
 		func(pressed: bool) -> void:
-			if controller != null:
-				controller.set_mouse_invert_x(pressed)
-				save())
+			apply_value(&"invert_x", pressed)
+			save())
 	add_slider(&"wheel_zoom", "Mouse wheel zoom speed", 0.5, 2.0, 0.1,
 		"How quickly each scroll notch zooms the map camera",
-		func(value: float) -> void:
-			if controller != null:
-				controller.set_wheel_zoom_speed(value))
+		func(value: float) -> void: apply_value(&"wheel_zoom", value))
 	add_tick(&"third_mouse_look", "Mouse turns the camera in third person",
 		"Hide the cursor while moving in third person (Esc frees it)",
 		func(pressed: bool) -> void:
-			if controller != null:
-				controller.set_third_mouse_look(pressed)
-				save())
+			apply_value(&"third_mouse_look", pressed)
+			save())
 	section("Keyboard & Movement")
 	add_tick(&"relative_keys", "Letters follow the camera",
 		"W/A/S/D walk relative to camera heading instead of compass north",
 		func(pressed: bool) -> void:
-			if controller != null:
-				controller.third_keys.on = pressed
-				save())
+			apply_value(&"relative_keys", pressed)
+			save())
 	var spacer := Control.new()
 	spacer.custom_minimum_size.y = float(HudStyle.GAP)
 	add_child(spacer)
@@ -67,6 +61,10 @@ func bind(camera: CameraController, on_save: Callable) -> void:
 	reset_button.name = "ResetInputDefaults"
 	add_child(SettingsWindow.row("", reset_button))
 	refresh()
+
+func apply_value(key: StringName, value: Variant) -> void:
+	if write_state.is_valid():
+		write_state.call(key, value)
 
 func add_slider(key: StringName, words: String, least: float, most: float, step_by: float, note: String, on_change: Callable) -> void:
 	var holder := HBoxContainer.new()
@@ -108,32 +106,32 @@ func save() -> void:
 		remember.call()
 
 func reset_defaults() -> void:
-	if controller != null:
-		controller.set_mouse_sensitivity(1.0)
-		controller.set_mouse_invert_x(false)
-		controller.set_mouse_invert_y(false)
-		controller.set_wheel_zoom_speed(1.0)
-		controller.set_third_mouse_look(true)
-		controller.third_keys.on = true
+	apply_value(&"sensitivity", 1.0)
+	apply_value(&"invert_x", false)
+	apply_value(&"invert_y", false)
+	apply_value(&"wheel_zoom", 1.0)
+	apply_value(&"third_mouse_look", true)
+	apply_value(&"relative_keys", true)
 	refresh()
 	save()
 
 func refresh() -> void:
-	if controller == null:
+	if not read_state.is_valid():
 		return
-	var sens: float = controller.mouse_sensitivity
+	var state: Dictionary = read_state.call()
+	var sens: float = TypedRead.num(state, &"sensitivity", 1.0)
 	if sliders.has(&"sensitivity"):
 		sliders[&"sensitivity"].set_value_no_signal(sens)
 		readouts[&"sensitivity"].text = "%d%%" % roundi(sens * 100.0)
-	var zoom: float = controller.wheel_zoom_speed
+	var zoom: float = TypedRead.num(state, &"wheel_zoom", 1.0)
 	if sliders.has(&"wheel_zoom"):
 		sliders[&"wheel_zoom"].set_value_no_signal(zoom)
 		readouts[&"wheel_zoom"].text = "%d%%" % roundi(zoom * 100.0)
 	if ticks.has(&"invert_y"):
-		ticks[&"invert_y"].set_pressed_no_signal(controller.mouse_invert_y)
+		ticks[&"invert_y"].set_pressed_no_signal(TypedRead.flag(state, &"invert_y", false))
 	if ticks.has(&"invert_x"):
-		ticks[&"invert_x"].set_pressed_no_signal(controller.mouse_invert_x)
+		ticks[&"invert_x"].set_pressed_no_signal(TypedRead.flag(state, &"invert_x", false))
 	if ticks.has(&"third_mouse_look"):
-		ticks[&"third_mouse_look"].set_pressed_no_signal(controller.third_mouse_look)
+		ticks[&"third_mouse_look"].set_pressed_no_signal(TypedRead.flag(state, &"third_mouse_look", true))
 	if ticks.has(&"relative_keys"):
-		ticks[&"relative_keys"].set_pressed_no_signal(controller.third_keys.on)
+		ticks[&"relative_keys"].set_pressed_no_signal(TypedRead.flag(state, &"relative_keys", true))
