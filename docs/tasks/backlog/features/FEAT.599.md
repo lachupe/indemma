@@ -114,3 +114,15 @@ facts.json rows, the kinds material rule test and Changelog line, try 6w/8w, the
 Blockers / unverified: bake/steps/layout_rooms.gd and bake/ways/front_stairs.gd stay: tools/lib/baked_fixture.gd (105 Godot tests)
 and tests/door_local_parity_smoke.gd build their layout pieces with its emit_of/room_of; the bake no longer runs them.
 
+
+Overlay check and look inheritance (D3, branch feat/layout-overlay-resolve, off feat/layout-switch-c; notes workers/wD3-notes.md):
+no Python owner checked the shipped layers (the game checks them in GDScript; tools/place_envelopes.py held a copy of the envelope
+check). bake/layout_py/overlay_check.py is now the one owner of OverlaySchema.patch_error/space_error and the terrain names;
+overlay_load.read_file() stops a layer on the first refused entry with OverlayIO's text; place_envelopes imports its envelope check.
+A room's look fields come through one resolver, room_facts overlay.Inheritance (RoomLook.compose's terrain, region, room merge,
+also used by room_facts look.resolve): the paths (overlay_reads), the bridges and the decks (layout_found) read path_course,
+boundaries and props inherited, the terrain PlaceFloor.terrain_of over the layout (rule_views.terrain_reader, room_facts Floors),
+asked only where a terrain patch states a read field. ScopeError and TerrainProps are gone.
+Validation: B3, B4a, B4, B6, B8, B9 0 differences; produce() against the Godot reference 0 differences in all six kinds,
+front_stairs.json byte-equal; tests/test_overlay_check.py, tests/test_overlay_inheritance.py.
+Next action: the rooms step's own layer read (room_facts overlay.read_layer) does not check; it reads the layers 3l checked.
