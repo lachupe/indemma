@@ -93,12 +93,9 @@ func _read(layer: InputProfile, path: String) -> void:
 	layer.path = path
 	if not has(path):
 		return
-	var file := FileAccess.open(path, FileAccess.READ)
-	if file == null:
-		notices.append("%s: cannot be read (%s)" % [path, error_string(FileAccess.get_open_error())])
-		return
+	var text: String = text_at(path)
 	layer.clear()
-	notices.append_array(layer.read_text(file.get_as_text(), path.get_file()))
+	notices.append_array(layer.read_text(text, path.get_file()))
 
 func laid(core: InputProfile, character: InputProfile) -> Array[InputProfile]:
 	var seen: Dictionary[String, bool] = {}
@@ -233,7 +230,7 @@ static func start_character(user_root: String, character: String, class_id: Stri
 	var from: String = character_path(user_root, from_character) if not from_character.is_empty() else ""
 	if from.is_empty() or from == into or not has(from):
 		from = template_path(class_id) if valid(class_id) else ""
-	var body: String = InputProfile.only_kinds(FileAccess.get_file_as_string(from), kinds) if not from.is_empty() and has(from) else ""
+	var body: String = InputProfile.only_kinds(text_at(from), kinds) if not from.is_empty() and has(from) else ""
 	IoQueue.replace(into, "#include %s\n" % CORE + body)
 	written.append(into)
 	return written

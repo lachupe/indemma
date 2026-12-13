@@ -1,11 +1,14 @@
 ---
 id: "FIX.1130"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "386573bf0a47 2026-12-13"
+stage: "shots"
+stage_note: "landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1130 — Client Settings UI: overlapping lines, stray footer help wall, offline-1 label, and class preset reset
@@ -41,9 +44,9 @@ Fact and owner: not looked up (`tools/facts.py who keys_dialog`, `who config_tre
 
 ## Handoff / resume
 
-Updated: 2026-12-13 CET (Neon, UX & UI track)
-Commit: branch `chore/ux-intake-1213` (intake filing only)
-Implemented: ticket filed and request picture saved to `<keep>/finds/request-pictures/70ae4f2a654a62e5dee50b29583209e7.webp`.
-Validation: `tools/task_index.py check`
-Next action: capture a live Vulkan screenshot of Settings › Client Settings on `origin/main` to confirm every overlapping/stray element visually, then fix all four items in `KeysDialog` / `KeysFoot` / `SettingsWindow` / `CharCopyResetDialog`.
+Updated: 2026-12-13 CET (neon, UX & UI track)
+Commit: branch `fix/1130-client-settings-ui` (Fixes: FIX.1130 + W2.5a)
+Implemented: (1) Fixed `IoQueue` race condition in `ConfigTree._read()` (`text_at()` instead of `FileAccess.open()`), `ConfigTree.start_character()`, and `CharConfigCopy.restart()` (`IoQueue.settle()`), so Mage/Warrior template reset immediately loads clean starter rules; (2) Wired real profile display name (`MainMenu.display_name_of()` -> `CommandRunner.character_display_name` -> `KeysDialog.character_label` + `CharCopyResetDialog`), eliminating raw `offline-1` labels everywhere; (3) Fixed `SettingsWindow` left-rail group spacing, removed redundant `TabContainer` panel border and outer `ScrollContainer` around `Client Settings`, lowered `SIDE_BY_SIDE` to `600 px`, shortened tab 4 to `Gags & Marks`; (4) Collapsed `KeysFoot` by default in a clipped well, removed legacy `Rules files: Export` clutter, and added `W2.5a` `AI Setup & Convert…` primary button + `ClientDocsDialog` modal (`Copy AI Prompt & Docs` + `Save indemma-ai-guide.md…`).
+Validation: `facts.py check` (329 rows, 0 problems), `char_copy_reset_smoke` (26/26), `settings_window_smoke` (46/46), `client_settings_smoke` (42/42), `keys_capture_smoke` (18/18), `client_manual_smoke` (60/60), `quick_gate.sh`, plus live Vulkan screenshots visually verified.
+Next action: land `fix/1130-client-settings-ui` via Coordinator.
 Blockers / unverified: none

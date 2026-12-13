@@ -29,18 +29,20 @@ func run() -> void:
 	check_eq(CharConfigCopy.characters(rules), PackedStringArray(["idwar", "woland"]), "the characters with a config file")
 
 	var written: PackedStringArray = CharConfigCopy.restart(rules, "Idwar", "", "Woland")
-	IoQueue.settle(rules)
 	check_eq(written, PackedStringArray([CharConfigCopy.backup_path(idwar_path), idwar_path]), "the .bak is written before the file")
 	check_eq(ConfigTree.text_at(CharConfigCopy.backup_path(idwar_path)), before, "the .bak holds the file as it was")
 	var copied: InputProfile = laid_clean(rules, "Idwar")
 	check(copied.aliases.has("prep") and not copied.aliases.has("tt") and copied.includes.has(ConfigTree.CORE),
-		"copied from Woland: his lines, Idwar's own gone, the Core still included: %s" % ConfigTree.text_at(idwar_path))
+		"copied from Woland without manual settle: his lines, Idwar's own gone, the Core still included: %s" % ConfigTree.text_at(idwar_path))
 	check_eq(CharConfigCopy.characters(rules), PackedStringArray(["idwar", "woland"]), "a .bak is never read as a character")
 
 	var copied_text: String = ConfigTree.text_at(idwar_path)
 	var class_id: String = ConfigTree.template_classes()[0]
 	CharConfigCopy.restart(rules, "Idwar", class_id)
 	check_eq(ConfigTree.text_at(CharConfigCopy.backup_path(idwar_path)), copied_text, "each change keeps the file before it")
+	var reset_profile: InputProfile = laid_clean(rules, "Idwar")
+	check(reset_profile.includes.has(ConfigTree.CORE) and (not reset_profile.bindings.is_empty() or not reset_profile.aliases.is_empty()),
+		"resetting to %s immediately reads back its template rules without manual settle" % class_id)
 	ConfigTree.start_character(rules, "Fresh", class_id)
 	check_eq(ConfigTree.text_at(idwar_path), ConfigTree.text_at(ConfigTree.character_path(rules, "Fresh")),
 		"reset to the class starter the new-character wizard writes")
@@ -65,6 +67,9 @@ func run() -> void:
 	dialog.reset_button.pressed.emit()
 	dialog.wipe_button.pressed.emit()
 	check_eq(asked, [["", "woland"], [class_id, ""], ["", ""]], "copy, reset and wipe ask for what they say")
+	dialog.open("offline-1", CharConfigCopy.characters(rules), ConfigTree.template_classes(), "Bereg", {"woland": "Woland"})
+	check(dialog.title.text.contains("Bereg") and not dialog.title.text.to_lower().contains("offline-1"),
+		"offline profile displays its human name, never offline-1: %s" % dialog.title.text)
 	dialog.open("", CharConfigCopy.characters(rules), ConfigTree.template_classes())
 	check(dialog.copy_button.disabled and dialog.reset_button.disabled and dialog.wipe_button.disabled, "with no character played nothing can be pressed")
 
@@ -74,8 +79,10 @@ func run() -> void:
 	settings.queue_free()
 	var keys := KeysDialog.new()
 	root.add_child(keys)
-	for gone: String in ["RulesFolder", "RulesImport"]:
+	for gone: String in ["RulesFolder", "RulesImport", "RulesExport"]:
 		check(keys.find_child(gone, true, false) == null, "no %s button" % gone)
+	check(keys.find_child("AiSetup", true, false) != null, "Client Settings surfaces AI Setup & Convert…")
+	check(not keys.foot.open and not keys.foot.well.visible, "fixed inputs footer starts collapsed")
 	keys.queue_free()
 	dialog.queue_free()
 	await settle()

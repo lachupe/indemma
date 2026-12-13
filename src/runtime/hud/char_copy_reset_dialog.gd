@@ -27,6 +27,9 @@ func _init() -> void:
 	column.add_theme_constant_override("separation", HudStyle.GAP)
 	add_child(column)
 	column.add_child(HudStyle.window_head(title, close, [], close_button))
+	var head_gap := Control.new()
+	head_gap.custom_minimum_size.y = 4.0
+	column.add_child(head_gap)
 	for label: Label in [intro, note]:
 		label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	column.add_child(intro)
@@ -61,7 +64,8 @@ func pick(picker: OptionButton, ids: PackedStringArray, copying: bool) -> void:
 	var id: String = ids[picker.selected]
 	chosen.emit("" if copying else id, id if copying else "")
 
-func open(played: String, characters: PackedStringArray, class_ids: PackedStringArray) -> void:
+func open(played: String, characters: PackedStringArray, class_ids: PackedStringArray,
+		display_label: String = "", other_labels: Dictionary = {}) -> void:
 	character = played
 	var own: String = InputProfile.slug(played)
 	_other_ids = []
@@ -69,12 +73,13 @@ func open(played: String, characters: PackedStringArray, class_ids: PackedString
 	for id: String in characters:
 		if id != own:
 			_other_ids.append(id)
-			others.add_item(id.capitalize())
+			var shown_other: String = str(other_labels.get(id, "")).strip_edges()
+			others.add_item(shown_other if not shown_other.is_empty() else id.capitalize())
 	_class_ids = class_ids.duplicate()
 	classes.clear()
 	for id: String in _class_ids:
 		classes.add_item(id.capitalize() + " starter")
-	var label: String = played.capitalize()
+	var label: String = display_label.strip_edges() if not display_label.strip_edges().is_empty() else played.capitalize()
 	title.text = "Copy / Reset Character (%s)" % label if not played.is_empty() else "Copy / Reset Character"
 	intro.text = ("Replaces %s's own rules; the file before is kept as a .bak backup first." % label) if not played.is_empty() else NO_CHARACTER
 	wipe_button.text = "Wipe %s's overrides (keep System + Core)" % label if not played.is_empty() else "Wipe overrides"

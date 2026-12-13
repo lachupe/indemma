@@ -136,6 +136,19 @@ func run() -> void:
 	await settle()
 	check(skills.entry_at(2).is_empty(), "Clear slot empties it")
 	check(page.quick_list.get_child_count() > 0, "the quick actions are listed as text, or what makes them")
+	var ai_button: Button = dialog.find_child("AiSetup", true, false) as Button
+	check(ai_button != null and not dialog.foot.open, "AI Setup button is present and fixed-input help starts collapsed")
+	ai_button.pressed.emit()
+	await settle()
+	check(app.commands.docs_dialog != null and app.commands.docs_dialog.visible
+		and app.commands.docs_dialog.preview.text.length() > 100, "AI Setup & Convert modal opens with conversion prompt")
+	app.commands.docs_dialog.close()
+	app.commands.load_rules("offline-1", "Bereg")
+	dialog.open()
+	await settle()
+	check(dialog.layer_buttons["char"].text == "Bereg" and dialog.layer_picker.get_item_text(1) == "Bereg"
+		and not dialog.syntax_label.text.contains("offline-1"),
+		"offline character shows display name Bereg instead of offline-1: %s / %s" % [dialog.layer_buttons["char"].text, dialog.syntax_label.text])
 	settings.close()
 	app.queue_free()
 	await settle(2)
