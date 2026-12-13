@@ -10,7 +10,8 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-import props_registry as pr  # noqa: E402
+sys.path.insert(0, ROOT)
+from bake.props import registry as pr  # noqa: E402
 sys.path.insert(0, ROOT)
 from bake.tools import count_bands  # noqa: E402
 
@@ -51,10 +52,10 @@ class RegistryTest(unittest.TestCase):
             self.assertEqual(k, k if ':' in k else pr.norm(k))
 
     def test_the_bakes_outcome_set_is_closed(self):
-        # Every registry decision maps to a declared outcome of tools/props_bake.py, and a reading kind outside the registry
+        # Every registry decision maps to a declared outcome of bake/props/decide.py, and a reading kind outside the registry
         # ends as `decided:unregistered`, counted; past data/count_bands.json's band it stops the bake: no reading prop can end
         # anywhere undeclared.
-        import props_bake as pb
+        from bake.props import decide as pb
         for d in pr.DECISIONS:
             if d not in ('draw', 'alias', 'undecided'):
                 self.assertIn('decided:' + d, pb.OUTCOMES, d)

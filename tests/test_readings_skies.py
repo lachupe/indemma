@@ -5,7 +5,7 @@ Synthetic classes pin what each group writes, the hold on sky and environment un
 the SUNDEATH guard, the reading that no longer says so, and readings.json (Map Editing's A1) winning; the shipped layer
 is checked for what it holds since the user's decision of 2026-10-04: skies and environments, none for a room SKY_HELD
 keeps back, a note on every room. Also the Y.4 guard that keeps a tree
-out of any room under a roof or rock (bake/inputs/sky.py; tools/props_bake.py).
+out of any room under a roof or rock (bake/inputs/sky.py; bake/props/decide.py).
 """
 # reads: world
 import gzip
@@ -17,8 +17,9 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import readings_skies as rs  # noqa: E402
-import props_bake as rp  # noqa: E402
 sys.path.insert(0, ROOT)
+from bake.props import decide as rp  # noqa: E402
+from bake.props import pieces  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 from bake.inputs import room_reading as rr  # noqa: E402
 from bake.inputs import sky as room_sky  # noqa: E402
@@ -196,8 +197,9 @@ class TreesUnderARoof(unittest.TestCase):
             self.skipTest('no map here')
         skies = room_sky.Skies.for_map(rr.load(path))
         ids = {key: i for i, key in skies.keys.items()}
-        with gzip.open(os.path.join(ROOT, 'data', 'overlays', 'props.json.gz'), 'rt', encoding='utf-8') as handle:
-            rooms = json.load(handle)['rooms']
+        rooms = pieces.load()
+        if not rooms:
+            self.skipTest('the store holds no props pieces here (release step props)')
         bad = []
         for key, entry in rooms.items():
             if key not in ids or not room_sky.covered(skies.of(ids[key])):

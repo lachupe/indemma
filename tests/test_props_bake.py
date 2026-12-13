@@ -1,4 +1,4 @@
-"""The props bake (FEAT.126 stage 2, tools/props_bake.py) on synthetic rooms: the precedence of the reading over the
+"""The props decisions (FEAT.126 stage 2, bake/props/decide.py) on synthetic rooms: the precedence of the reading over the
 word rules, the closed outcome set, a doorway resolved once, an exit archway becoming the side's opening, and the ported
 rules of the old readings layer (where a prop stands, the Y.13 looks, frontage). Rules any correct data meets, not today's map."""
 # reads: world
@@ -9,10 +9,11 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
+sys.path.insert(0, ROOT)
 import json  # noqa: E402
-import props_bake as pb  # noqa: E402
-import props_registry as pr  # noqa: E402
-import props_flag_sets as pfs  # noqa: E402
+from bake.props import decide as pb  # noqa: E402
+from bake.props import registry as pr  # noqa: E402
+from bake.props import flag_sets as pfs  # noqa: E402
 import props_reread as rr7  # noqa: E402
 
 REG = pr.load()
@@ -347,14 +348,6 @@ class Fields(unittest.TestCase):
             self.assertIn(f.get('state', 'whole'), pb.STATES)
         self.assertEqual(pb.closed_fields({'what': 'nothing at all'}), {})
         self.assertEqual(pb.closed_fields({'what': 'a massive marble column'})['material'], 'marble')
-
-    def test_the_layer_header_holds_the_digest_of_the_inputs(self):
-        d = pb.inputs_digest(None)
-        self.assertEqual(len(d['digest']), 64)
-        self.assertIn('data/props/registry.json', d['files'])
-        layer = pb.layer({}, {'items': 0, 'items by origin / source / builder': {}}, d)
-        self.assertEqual(layer['inputs'], d)
-        self.assertIn('NO props until the next bake', ' '.join(layer['_comment']))
 
 
 class Ported(unittest.TestCase):
@@ -786,7 +779,7 @@ class ContentsSource(unittest.TestCase):
         self.assertIn('lamp', names(entry))
 
     def test_the_shipped_contents_kinds_are_drawn_registry_kinds(self):
-        data = __import__("props_contents").load_contents()
+        data = __import__("bake.props.contents", fromlist=["load_contents"]).load_contents()
         self.assertGreater(len(data['lines']), 100)   # the shipped list is not empty
         for noun, key in data['kinds'].items():
             self.assertIn(key, REG, 'contents_kinds.json maps %r to %r: no such registry row' % (noun, key))
