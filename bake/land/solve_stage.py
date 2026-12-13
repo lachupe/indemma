@@ -65,7 +65,7 @@ def solve_stage(ctx, region=None):
             pass
         recipe.setdefault("facts", {}).setdefault("areas", {}).setdefault(area_name, {})[setting] = value
     layer = load_layer(rooms, args.map, wanted, {"areas": args.pandora_areas,
-                                                 "facts": args.facts, "hand": args.facts_hand, "relief": args.relief}, recipe)
+                                                 "facts": args.facts, "hand": args.facts_hand}, recipe)
     drafts = [area["name"] for area in layer["areas"] if area["draft"]]
     if drafts and os.path.realpath(args.out) == os.path.realpath(os.path.join(PROJECT, "data", "world")):
         sys.exit("%s is a draft: its land is never written into data/world; name another --out" % ", ".join(drafts))
@@ -77,14 +77,11 @@ def solve_stage(ctx, region=None):
     id_of_key = None
     if not args.no_story:
         id_of_key = keys_of
-        settle_doc = {}
-        if args.settle:
-            with open(args.settle) as handle:
-                settle_doc = json.load(handle)
+        settle_doc = getattr(ctx, "settle", None) or {}
         story = story_begin(rooms, solve_body, solve_out, args.statements, hand_layer_files.OVERLAYS, id_of_key,
                             settle_doc.get("storeys"), settle_doc.get("fall_cells") or [], [(f["top"], f["foot"], f["drop"], f["basis"]) for f in water_falls.bake_water_falls(rooms, id_of_key)], [t["members"] for t in landform_field.load(args.out).canyons], stand_in=stand_in, way_in=way_in,
                             under_rivers={str(row[0]) for row in settle_doc.get("under") or []})
-        if args.settle:
+        if settle_doc:
             story["settle_floors"] = set(settle_doc.get("bridges") or []) | set(settle_doc.get("decks") or {})
         log("  the story: %d ways up and down in the world frame (%d stacked), %d rooms off storey 0 for a reason, %d put on storey 0, "
             "%d statements, %d chasm edges, %d waterfall edges, %d elevation steps (%d unpaired); %d rooms squeezed into halves, %d kept for an occupied cell" % (
@@ -110,10 +107,9 @@ def solve_stage(ctx, region=None):
         if reading_options["mode"] == "off" and "mode" not in overrides:
             reading_options["mode"] = "soft"
         if reading_options["mode"] != "off":
-            path = args.readings
-            readings = gem_nodes.rekey_facts(load_reading_facts(rooms, args.map, path, args.facts_hand, reading_options), stand_in)
+            readings = gem_nodes.rekey_facts(load_reading_facts(rooms, args.map, None, args.facts_hand, reading_options), stand_in)
             log("  the readings' heights in the first solve: %d facts of %s, mode %s, weight %g, anchor %g, cap %g" % (
-                len(readings["facts"]), path, reading_options["mode"], reading_options["weight"], reading_options["anchor"],
+                len(readings["facts"]), readings["report"]["file"], reading_options["mode"], reading_options["weight"], reading_options["anchor"],
                 reading_options["cap"]))
     clock.lap("readings_load")
     rh_clock, story_clock = stage_clocks.Laps(), stage_clocks.Laps()
