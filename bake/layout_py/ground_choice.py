@@ -32,6 +32,20 @@ def at_cell(layout, cell):
     return 0.0
 
 
+def cell_middle(layout, cell, fallback=None):
+    if fallback is not None and not has_land(layout):
+        return fallback.height_at(cell[0], cell[1])
+    return at_cell(layout, (cell[0], cell[1], 0))
+
+
+def deck_water(layout, rid):
+    surface = layout.ground.land.surface
+    if not map_layout.is_deck(layout, rid) and not (surface is not None and rid in surface.water_decks):
+        return math.nan
+    level = deck_water_of(layout, rid)
+    return level if not math.isnan(level) else land_under(layout, rid)
+
+
 def lattice(layout, origin, step, count):
     _no_land(layout)
     return [0.0] * (count * count)
