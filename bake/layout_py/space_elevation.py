@@ -8,7 +8,7 @@ import math
 
 from bake.layout_py import godot_math, ground_choice, layout_seat, map_layout, rect_index, terrain_facts
 from bake.layout_py.godot_values import PackedStringArray
-from bake.layout_py.room_reads import Reads
+from bake.layout_py.rule_views import Reads
 from bake.room_rules.room_facts import sky as sky_mod, words as words_mod
 from bake.shared import grid, relief_height, vocab, way_shape
 
