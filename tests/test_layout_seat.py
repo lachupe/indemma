@@ -137,5 +137,19 @@ class SeatWays(unittest.TestCase):
         self.assertEqual(seat_vertical.resolve_vertical(ways, ["space:cellar"]), {"space:cellar": {"outside": {}}})
 
 
+class Commit(unittest.TestCase):
+    def test_the_commit_forgets_the_overlays_memo_and_seats_nothing_without_a_vertical_front(self):
+        from bake.layout_py import overlay_load
+        state = live_state()
+        state.props["frames"].props["order"] = ["space:hut", "space:hall"]
+        state.props["version"] = 3
+        overlay = gv.GodotObject("MapOverlay", {"_resolved": {"1": []}, "_map_facts": {"1": []}, "forgotten": 1, "_memo_owner": 0})
+        laid = land_layout.LandLayout.of_state(state, land_layout.SampledLand(""), POSITIONS)
+        self.assertEqual(seat_vertical.commit_seat(state, overlay, Ways(laid, {}, set())), 0)
+        self.assertEqual((overlay.props["_resolved"], overlay.props["_map_facts"], overlay.props["forgotten"]), ({}, {}, 2))
+        self.assertEqual(overlay.props["_memo_owner"], overlay_load.MAIN_THREAD)
+        self.assertEqual(state.props["version"], 3)
+
+
 if __name__ == "__main__":
     unittest.main()
