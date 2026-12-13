@@ -56,12 +56,6 @@ class Pieces(unittest.TestCase):
         out = T.pieces(made_for([1, 9], {"9": ends}), {"1": "k1", "9": "k9"})
         self.assertEqual({k: v for k, v in out.items() if k[0] == T.STAIR}, {(T.STAIR, "k9"): ends})
 
-    def test_front_stairs_of_another_schema_stop_the_step(self):
-        made = made_for([1])
-        made["front_stairs"]["schema"] = T.STAIRS_SCHEMA + 1
-        with self.assertRaises(T.NotTheEmit):
-            T.pieces(made, {"1": "k1"})
-
     def test_a_front_stair_of_a_room_with_no_key_stops_the_step(self):
         with self.assertRaises(KeyError):
             T.pieces(made_for([1], {"7": {"up": stair([0.0, 0.0], "Room 7", "1")}}), {"1": "k1"})

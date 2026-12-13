@@ -53,7 +53,7 @@ def no_land():
     return folder
 
 
-def produce(map_path, people_path, props, project=PROJECT, say=print):
+def produce(map_path, people_path, tx, project=PROJECT, say=print):
     from bake.edges import land_ask
     from bake.layout import land_layout
     from bake.layout_py import layout_land, layout_load, layout_spaces, path_rules, relief_scale, rule_views, space_elevation, water_flow
@@ -65,7 +65,9 @@ def produce(map_path, people_path, props, project=PROJECT, say=print):
     from bake.room_rules.room_facts.people import People
     from bake.room_rules.room_facts.world import World
     from bake.shared import plate_rim
+    from bake.props import pieces as props_pieces
     from bake.ways import ground_placed, placed_ways
+    props = props_pieces.rooms_of(tx)
     say("layout_rooms: the layout of the whole map")
     state = layout_load.load(map_path, project, read_json(people_path), props, PROPS_LAYER)
     catalogue, overlay, layout = state.catalogue, state.overlay, state.layout
@@ -119,8 +121,7 @@ def all_calls(got):
 
 
 def compute(calls, tx, got):
-    from bake.props import pieces as props_pieces
-    made = produce(RUN["map"], RUN["people"], props_pieces.rooms_of(tx), got.project)
+    made = produce(RUN["map"], RUN["people"], tx, got.project)
     keys = {str(i): k for i, k in got.keys.items()}
     return {piece: value for piece, value in pieces(made, keys).items() if calls.intersection(makers(piece[0], piece[1], value))}
 
