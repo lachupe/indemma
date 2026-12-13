@@ -32,6 +32,7 @@ as SIGTERM.
 """
 from __future__ import annotations
 
+import ctypes
 import os
 import signal
 import threading
@@ -73,14 +74,14 @@ def stop_on(signals=(signal.SIGINT, signal.SIGTERM)):
 
 
 PR_SET_PDEATHSIG = 1
+_PRCTL = ctypes.CDLL(None, use_errno=True).prctl
 
 
 def die_with_parent(signum, parent):
     """This process gets `signum` the moment its parent `parent` (a pid) ends, however it ends (Linux prctl PR_SET_PDEATHSIG), and ends at
-    once when that parent is gone already: a bake step and its pool's workers never outlive the process that started them."""
-    import ctypes
-    libc = ctypes.CDLL(None, use_errno=True)
-    if libc.prctl(PR_SET_PDEATHSIG, signum, 0, 0, 0) != 0:
+    once when that parent is gone already: a bake step and its pool's workers never outlive the process that started them. Called in a
+    forked child before anything else, so it imports and looks up nothing (a fork of a threaded process may hold the import lock)."""
+    if _PRCTL(PR_SET_PDEATHSIG, signum, 0, 0, 0) != 0:
         raise OSError(ctypes.get_errno(), "prctl(PR_SET_PDEATHSIG) failed")
     if os.getppid() != parent:
         os._exit(1)
