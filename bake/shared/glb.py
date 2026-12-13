@@ -32,14 +32,25 @@ def read_json(handle, size):
     body = handle.read(length)
     if len(body) != length:
         raise ValueError(f"JSON chunk short read: {len(body)} of {length} bytes")
+    position = HEADER.size + CHUNK.size + length
+    while position < size:
+        tail = handle.read(CHUNK.size)
+        if len(tail) != CHUNK.size:
+            raise ValueError(f"chunk header at {position} is cut short")
+        extent, _kind = CHUNK.unpack(tail)
+        position += CHUNK.size
+        if extent > size - position:
+            raise ValueError(f"chunk at {position} declares {extent} bytes, {size - position} remain")
+        handle.seek(extent, os.SEEK_CUR)
+        position += extent
     return json.loads(body)
 
 
 def measure(path, key, cache, bounds):
-    if key not in cache:
-        try:
-            with open(path, "rb") as handle:
+    with open(path, "rb") as handle:
+        if key not in cache:
+            try:
                 cache[key] = bounds(read_json(handle, os.fstat(handle.fileno()).st_size))
-        except (struct.error, ValueError, KeyError, IndexError, TypeError, StopIteration) as error:
-            raise ValueError(f"Cannot measure model {path}: {error}") from error
+            except (struct.error, ValueError, KeyError, IndexError, TypeError, StopIteration) as error:
+                raise ValueError(f"Cannot measure model {path}: {error}") from error
     return cache[key]
