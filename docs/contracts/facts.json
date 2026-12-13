@@ -5851,6 +5851,29 @@
    "state": "settled"
   },
   {
+   "id": "start.pregame_hud",
+   "sees": "what of the HUD shows before a character is in the game: the backdrop veil taking every click (no room menu, no click reaching the world), the corner with Sound, Settings and Quit only (no status pills, no game menu, no clock), and the transcript only while the login is answered on the command line (\"Use the terminal\" or Escape, with the Back to login form chip) until the login ends or the character is in",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/map_gate.gd:refresh",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/hud.gd",
+    "src/runtime/app/session_controller.gd",
+    "src/runtime/app/start_controller.gd",
+    "src/runtime/app/room_menu.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/start_screen_smoke.gd",
+    "tests/login_dialog_smoke.gd",
+    "tests/startup_in_game_smoke.gd"
+   ],
+   "drawn_check": "tests/start_screen_smoke.gd (the start window: Sound, Settings and Quit, no status pills, the veil stops clicks, no room menu); tests/login_dialog_smoke.gd (Use the terminal and Escape: the transcript expanded and focused with the chip; the chip brings the window back)",
+   "ticket": "W2.1",
+   "state": "settled"
+  },
+  {
    "id": "start.held_kinds",
    "sees": "which shader kinds a start compiles and when: a kind whose Graphics feature is off never; the load's hold only what the first view needs (no kind bound to a place, no heavy kind on an adapter with no clean start on record), light before heavy, heavy ones alone; the tail the rest, the start room's place first (the twins, this machine's record newest first, the project's other shaders' sources last)",
    "stage": "game runtime",

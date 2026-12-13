@@ -1,11 +1,13 @@
 ---
 id: "FIX.1128"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "34d1afa5d9c6 2026-12-13"
+proven: "48b1c5f81864 2026-12-13 startup_in_game_smoke"
 ---
 
 # FIX.1128 — startup_in_game_smoke red on main: start window at the corner, 640x934, and the in-game checks after it
@@ -50,12 +52,18 @@ records a main gate result once this lands, so handover_check has main's result 
   (`<storage>/tmp/startup_smoke_main.log`).
 - The gag_index GDExtension load errors in that log come from a stale `.godot` cache copied from the main checkout, not
   from git: ignore them.
+- Cause, 2026-12-13: FEAT.595 (cb260b1f93) split the profile list into MUME characters and offline characters
+  (ProfileStore.offline_only, ADR 0333) and moved the other offline tests to `create_offline`; this smoke still made its
+  character with `create`, so the offline list was empty, Play did nothing (phase stayed `offline_list`), and every later
+  check, the window places included, ran on a game that never started. The guessed Wave 1 layout cause was wrong.
+- Fix: the smoke makes an offline character for its offline part (`create_offline`), beside the MUME profile its online
+  part logs in as. No check changed; 0 failed on main 2cffd4f4c5.
 
 ## Handoff / resume
 
 Updated: 2026-12-13 CET
-Commit: none
-Implemented: nothing; ticket only
-Validation: smoke red on main c514aca7f0, 83 checks
-Next action: a UI worker finds the HUD layout rule Wave 1 changed and fixes the side that broke
-Blockers / unverified: the cause above is a guess from the failing check names
+Commit: fix/1128-startup-offline-char
+Implemented: the smoke plays an offline character offline
+Validation: startup_in_game_smoke 0 failed checks (was 83) on main 2cffd4f4c5
+Next action: none
+Blockers / unverified: none

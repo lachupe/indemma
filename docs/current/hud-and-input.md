@@ -405,11 +405,16 @@ rows 20 (FIX.452; `tests/hud_targets_smoke.gd`).
 2. `LoginDialog` appears while `MMapper.Session.State` carries `login`: the name, then the pass phrase masked. Each
    answer is sent only on Continue (the name) or Log in (the pass phrase), or Enter, one field at a time in a
    vertical form (FEAT.436), through `SessionController.send_login()` with `secret`, which bypasses the
-   transcript, history and capture; the field and its undo history are wiped. "Remember me" sends
-   `MMapper.Session.RememberLogin`; MMapper keeps the login, the client keeps nothing (the built-in core for this run only,
-   a separate MMapper as its auto-login in its settings and the keychain; the line beside the box says which, FEAT.436).
-   The pass phrase field is labelled from MUME's prompt: "Account pass phrase" or "Character password". Escape or "Use the terminal"
-   leaves it to the command line.
+   transcript, history and capture; the field and its undo history are wiped. There is no "Remember me" for now (the
+   user, 2026-12-13, W2.1): the client never sends `MMapper.Session.RememberLogin`, and the pass phrase line says it is
+   not shown, kept or logged. The pass phrase step shows the account's name in a badge, with Back (the link closes and
+   the start window comes back), Use the terminal and Log in. The pass phrase field is labelled from MUME's prompt:
+   "Account pass phrase" or "Character password". Escape or "Use the terminal" leaves it to the command line:
+   `MapGate.terminal_login` brings up the transcript expanded with the command line focused, and a "Back to login form"
+   chip at the top reopens the window; it ends with the login or once a character is in.
+   Before a character is in, the backdrop takes every click (no room menu), and the top right holds only Sound,
+   Settings and Quit; the status pills wait for the game. The start window is titled Indemma, with the proxy chosen
+   (Separate MMapper or Built-in core) in a pill beside the title.
 3. `AccountScreen` is MUME's account menu while `game` is `menu`, `rented` or `quit`: rows from `MMapper.Account.Chars`,
    Play (`play <name>`), Info, sorts, Create character; it answers MUME's pager itself. Each row names the stored
    profile for that character; one with none gets a profile made first.
