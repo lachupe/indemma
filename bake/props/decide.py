@@ -1,21 +1,18 @@
-#!/usr/bin/env python3
-"""The props bake (FEAT.126 stage 2): every room's props decided once, from the whole reading, into data/overlays/props.json.gz.
+"""The props decisions (FEAT.126 stage 2, FEAT.606): every room's props decided once, from the whole reading.
 
-Written from the earlier readings props tool (Y.4), which only added a slice beside the word rules. This one decides, and the
-decisions it used to hold in lists (ALIAS, BOUNDARY, CREATURE, RACKS, leads_somewhere) are the registry's now
-(data/props/registry.json, tools/props_registry.py): a kind's row says whether it is drawn (and by which builder),
-aliased, another system's, the crowd's, loose, left out for a reason, or waits for the reread.
+The decisions it used to hold in lists (ALIAS, BOUNDARY, CREATURE, RACKS, leads_somewhere) are the registry's
+(data/props/registry.json, bake/props/registry.py): a kind's row says whether it is drawn (and by which builder),
+aliased, another system's, the crowd's, loose, left out for a reason, or waits for the reread. Release step `props`
+(bake/props/transform_props.py) runs plan() and stores the answer as pieces; no file is written here.
 
-Per room (every room of the release map has an entry, an empty list included: "absent" means only "a room the bake never
-saw", and such a room gets NO props until the next bake, FEAT.126 Q3 -- the client has no word rules of its own):
+Per room (every room of the release map has an entry, an empty list included):
   1. what the reading names wins: its props, its prop-naming feature rows (`row:<category>.<sub>`) and its exit kinds
      (`exit:<kind>`: an archway or doorway exit is the side's opening). Each carries the reading's count, place and a
      first pass of material, make, size and state from its words (the reread, stage 4, fills the rest);
-  2. what the word rules (RoomProps.derive(), run by `tools/bake_props.gd --dump`) name that the reading does not is kept
+  2. what the word rules (bake/props/word_rules.py, the port of RoomProps.derive()) name that the reading does not is kept
      as `origin: words` only where the registry row of the kind says `words_fill: true` (none does: Q1 answered "reading
      only + features"); a room no reading covers gets no props (Q3);
-     where both name a kind the words' record rides on the reading's item as `also`. FEAT.126 Q1 is open: the switch
-     is that registry field, and the report counts the word-filled items per kind;
+     where both name a kind the words' record rides on the reading's item as `also`;
   2b. the game's own flags (MMapper mob and load flags: the shops, inns, guilds, stables, mail, clocks, herbs) add the
      furniture set the registry's `flag_sets` gives the flag, `origin: flag` with the flag as its provenance (the
      user, 2026-10-31: "use flags for shops, herbs and similar to add furniture"); the reading wins (no kind it already
@@ -25,52 +22,38 @@ saw", and such a room gets NO props until the next bake, FEAT.126 Q3 -- the clie
      is the door's;
   4. max_props counts what is left, the reading's items first (an opening is a side's, not counted).
 Every reading prop, row and exit ends in exactly one OUTCOME from a closed set (`drawn:<builder>` or `decided:<why>`);
-an outcome outside the set, or a kind with no registry row, stops the bake (non-zero exit).
+an outcome outside the set, or a kind with no registry row, stops the bake (BakeError).
 
 The props reread (stage 4b, data/props/readings_rr7.jsonl.gz) decides each reading prop, row and catch-all it answered:
-its kind and verdict (tools/props_amounts.py reread_decision), its closed fields ride on the item (with_reread). What it
+its kind and verdict (bake/props/amounts.py reread_decision), its closed fields ride on the item (with_reread). What it
 did not answer keeps Y.4b's guard (`decided:unverified`) and the catch-alls' `decided:reread`.
-
-  tools/props_bake.sh [--report=DIR]                       the whole run: the word dump, then this tool
-  python3 tools/props_bake.py --dump=<dump.json> [--map=...] [--out=data/overlays/props.json.gz] [--report=DIR] [--dry-run]
-
-The layer is NOT loaded by the client yet (stage 3). Its header holds a digest of every input (`inputs`).
 """
-import argparse
 import collections
-import hashlib
 import json
 import os
 import re
 import sys
 
-sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]  # the project (the package bake), then tools/
-from bake.shared import exit_rule  # noqa: E402
-from bake.inputs import folk  # noqa: E402
-from bake.inputs import room_reading as rr  # noqa: E402
-from bake.inputs import sky as room_sky  # noqa: E402
-import props_flag_sets as pfs  # noqa: E402
-from props_amounts import AMOUNT_RANK, amount_word, load_rr7, merge_count, with_amount  # noqa: E402,F401
-from props_amounts import REREAD_TALLIES, reread_decision, with_reread  # noqa: E402
-from props_fields import MAKES, MATERIALS, SIZES, STATES, closed_fields, item_fields  # noqa: E402,F401
-from bake.inputs import overlay_layer  # noqa: E402
-import props_registry as pr  # noqa: E402
-from props_drawn import drawn_building  # noqa: E402
-import props_contents as pc  # noqa: E402
-from props_files import load_dump, write_gz  # noqa: E402,F401
-from props_where import CORNER, SIDE, SIDES4, UNSAID, WAY_ONLY_KINDS, hang, norm, where_of  # noqa: E402,F401
-from props_looks import corpse_look, y13_look  # noqa: E402,F401
-from props_water import BANKED_TERRAIN, UNDER_WATER_TERRAIN, WATER_GUARD  # noqa: E402
+from bake.shared import exit_rule
+from bake.inputs import folk
+from bake.inputs import room_reading as rr
+from bake.inputs import sky as room_sky
+from bake.props import flag_sets as pfs
+from bake.props.amounts import AMOUNT_RANK, amount_word, load_rr7, merge_count, with_amount  # noqa: F401
+from bake.props.amounts import REREAD_TALLIES, reread_decision, with_reread
+from bake.props.fields import MAKES, MATERIALS, SIZES, STATES, closed_fields, item_fields  # noqa: F401
+from bake.props import registry as pr
+from bake.props.drawn import drawn_building
+from bake.props import contents as pc
+from bake.props.where import CORNER, SIDE, SIDES4, UNSAID, WAY_ONLY_KINDS, hang, norm, where_of  # noqa: F401
+from bake.props.looks import corpse_look, y13_look  # noqa: F401
+from bake.props.water import BANKED_TERRAIN, UNDER_WATER_TERRAIN, WATER_GUARD
 from bake.side_pieces import town_houses
 from bake.tools import count_bands
 from bake.room_rules import model_pool
-from bake.shared import paths as store_paths, vocab  # noqa: E402
+from bake.shared import vocab
 
-LAYER = os.path.join(rr.ROOT, 'data', 'overlays', 'props.json.gz')   # gzipped: 12 MB as text, 1.8 MB packed (the stage-3 client reads gz)
 RULES = pr.RULES
-REGIONS = os.path.join(rr.ROOT, 'data', 'overlays', 'regions.json')
-WORD_RULE_INPUTS = ('data/props/rules.json', 'data/vocab/room_words.json', 'data/props/amount_words.json')
-# The shipped hand layers over the props (MapOverlay.DEFAULTS): the bake only reports what a hand entry overrides.
 HAND_LAYERS = ('readings.json', 'layout_hand.json', 'relief_climbs.json', 'relief_scale.json')
 TOOL = 'reading'
 
@@ -476,24 +459,22 @@ def frontage(p, room, mm, reading, region, cells=None, kind='hut', key='', rid=N
 
 
 
-def hand_rooms(paths):
-    """Overlay key -> {'add': layer, 'props': layer, 'suppress': set} from the shipped hand layers' rooms."""
+def hand_rooms(entries):
+    """Overlay key -> {'add': layer, 'props': layer, 'suppress': set, 'roofed': layer} from the hand layers' room entries: `entries` is
+    {entry piece key: room entry} of the layers HAND_LAYERS names (bake/inputs/ingest.py: `<file>#rooms#<key>`)."""
     out = {}
-    for path in paths:
-        if not os.path.exists(path):
-            continue
-        rooms = json.load(open(path, encoding='utf-8')).get('rooms', {})
-        for key, entry in (rooms.items() if isinstance(rooms, dict) else ()):
-            if not isinstance(entry, dict):
+    for name in HAND_LAYERS:
+        prefix = 'data/overlays/%s#rooms#' % name
+        for piece, entry in sorted(entries.items()):
+            if not piece.startswith(prefix) or not isinstance(entry, dict):
                 continue
-            seen = out.setdefault(key, {'suppress': set()})
+            seen = out.setdefault(piece[len(prefix):], {'suppress': set()})
             for field in ('add', 'props'):
                 if entry.get(field):
-                    seen[field] = os.path.basename(path)
+                    seen[field] = name
             seen['suppress'].update(str(s) for s in entry.get('suppress') or [])
-            # A hand that roofs the room (Map Editing's A1 town roofs in readings.json: "roofed and indoors").
             if entry.get('environment') == 'interior' or entry.get('sky') in ('roofed', 'underground'):
-                seen['roofed'] = os.path.basename(path)
+                seen['roofed'] = name
     return out
 
 
@@ -517,52 +498,6 @@ RACK_WORDS = {'bow_rack': re.compile(r'\b(?:bows?|quivers?|arrows?)\b'),
               'weapon_rack': re.compile(r'\b(?:weapons?|arms|armou?r|spears?|swords?|axes?|polearms?|pikes?|halberds?|'
                                         r'maces?|blades?|shields?|backswords?|shortswords?|longspears?)\b'),
               'tool_rack': re.compile(r'\btools?\b|\b(?:shovels?|rakes?|saws?|hammers?|picks?)\b')}
-
-
-def code_files(root=None):
-    """The props bake's own code (tools/props_bake.py and every tools/props_*.py it imports, followed through their imports), as
-    repo paths: an input of the layer as the data is (inputs_digest()), so a change of the bake's rules alone makes the layer stale
-    and the package bakes it again (tools/land_package.sh 5b, land.sh). Read from the files' import lines, never from sys.modules
-    (a test run imports more). FIX.465: a rule added to the bake alone never reached the shipped layer."""
-    root = root or rr.ROOT
-    found, todo = set(), ['props_bake']
-    while todo:
-        name = todo.pop()
-        rel = os.path.join('tools', name + '.py')
-        if name in found or not os.path.exists(os.path.join(root, rel)):
-            continue
-        found.add(name)
-        with open(os.path.join(root, rel), encoding='utf-8') as f:
-            todo.extend(re.findall(r'^\s*(?:from|import)\s+(props_\w+)', f.read(), re.M))
-    return sorted(os.path.join('tools', n + '.py') for n in found)
-
-
-def inputs_digest(map_path, readings_dir=None, root=None):
-    """The header's digest of every input: {'digest', 'files': {name: sha256}} over the readings, the reread (once it
-    exists), the registry, the word rules' inputs, the regions, the hand layers, the bake's own code (code_files()) and the map."""
-    root = root or rr.ROOT
-    readings_dir = readings_dir or rr.READINGS
-    files = {}
-
-    def add(name, path):
-        h = hashlib.sha256()
-        with open(path, 'rb') as f:
-            for chunk in iter(lambda: f.read(1 << 20), b''):
-                h.update(chunk)
-        files[name] = h.hexdigest()
-    for path in rr.reading_files([readings_dir]):
-        add(os.path.relpath(path, root), path)
-    for rel in ('data/props/registry.json', 'data/props/readings_rr7.jsonl.gz', 'data/overlays/regions.json') + \
-            WORD_RULE_INPUTS + pc.INPUTS + tuple('data/overlays/' + n for n in HAND_LAYERS):
-        if os.path.exists(os.path.join(root, rel)):
-            add(rel, os.path.join(root, rel))
-    for rel in code_files(root):
-        add(rel, os.path.join(root, rel))
-    if map_path and os.path.exists(map_path):
-        from bake.shared import map_seed
-        files['map:' + map_seed.file_name(map_path)] = map_seed.file_digest(map_path)
-    total = hashlib.sha256(json.dumps(files, sort_keys=True).encode()).hexdigest()
-    return {'digest': total, 'files': files}
 
 
 def aliases_of(reg):
@@ -726,18 +661,18 @@ class Baker:
         return kind
 
     # -- one room ----------------------------------------------------------------------------------------------------
-    def room(self, key, i, dump):
-        """(entry, Room) for the room `key` (MMapper id i); `dump` is the word dump's entry for it ({} when missing)."""
+    def room(self, key, i, answer):
+        """(entry, Room) for the room `key` (MMapper id i); `answer` is the word rules' answer for it (bake/props/word_rules.py room())."""
         r = Room()
         reading = self.readings.get(key)
         room = self.mm[i]
         seen = self.hand.get(key, {})
         contents_lines = list(pc.eligible_lines(room.get('contents') or '', self.contents['lines'], self.contents.get('also_props', ())))
-        ctx = {'key': key, 'i': i, 'room': room, 'reading': reading or {}, 'seen': seen, 'dump': dump,
-               'doors': set(dump.get('doors', ())), 'open': set(dump.get('open', ())), 'r': r,
+        ctx = {'key': key, 'i': i, 'room': room, 'reading': reading or {}, 'seen': seen, 'answer': answer,
+               'doors': set(answer.get('doors', ())), 'open': set(answer.get('open', ())), 'r': r,
                'words': norm(' '.join([room.get('desc', ''), *contents_lines])), 'contents_lines': contents_lines,
-               'word_sides': {w['kind']: w['side'] for w in dump.get('words', ()) if w.get('side')},
-               'doorway_tally': any(k.startswith('doorway:') and not k.endswith('on its side') for k in dump.get('tally', {}))}
+               'word_sides': {w['kind']: w['side'] for w in answer.get('words', ()) if w.get('side')},
+               'doorway_tally': any(k.startswith('doorway:') and not k.endswith('on its side') for k in answer.get('tally', {}))}
         if reading:
             said = self.rr7.get(key, {})
             for n, p in enumerate(reading.get('props') or []):
@@ -765,7 +700,7 @@ class Baker:
             self.items_by[(it['origin'], it['source'], it['builder'])] += 1
         stand_on(r.items, self.tops, self.aliases)
         entry = {'baked_props': [{k: v for k, v in it.items() if not k.startswith('_')} for it in r.items]}
-        variant = dump.get('variant', -1)
+        variant = answer.get('variant', -1)
         if isinstance(variant, int) and variant >= 0:
             entry['variant'] = variant
         return entry, r
@@ -963,7 +898,7 @@ class Baker:
     def fill_words(self, ctx, read):
         """The word rules' records the reading did not name: kept as `origin: words` where the registry says so."""
         r, seen = ctx['r'], ctx['seen']
-        for w in ctx['dump'].get('words', ()):
+        for w in ctx['answer'].get('words', ()):
             kind, side = w['kind'], w.get('side', '')
             have = next((it for it in r.items if kind_of(it['prop']) == kind
                          and (it['origin'] == 'reading' or it['prop'].split('@')[-1] == side)), None)
@@ -1047,22 +982,18 @@ class Baker:
                     self.words['filled'][kind_of(it['prop'])] -= 1
 
 
-def plan(mm, keys, readings, dump, reg, rules, hand=None, regions=None, sets=None, rr7=None, contents=None):
+def plan(mm, keys, readings, answers, reg, rules, hand=None, regions=None, sets=None, rr7=None, contents=None):
     """(rooms, report, baked): the layer's rooms (one entry for every room with a stable overlay key), the bake report, and baked: MMapper id -> Room (the diff's input).
-    dump: MMapper id -> the word dump's entry (tools/bake_props.gd --dump); reg: the registry; rules: data/props/rules.json.
+    answers: MMapper id -> the word rules' answer (bake/props/word_rules.py); reg: the registry; rules: data/props/rules.json.
     Raises BakeError on more kinds with no registry row than data/count_bands.json lets warn (unregistered()) or an outcome outside the
     closed set."""
     baker = Baker(mm, keys, readings, reg, rules, hand, regions, sets, rr7, contents)
-    rooms, baked, unseen = {}, {}, 0
+    rooms, baked = {}, {}
     for i in sorted(keys):
-        key = keys[i]
-        if i not in dump:
-            unseen += 1
-            continue
-        rooms[key], baked[i] = baker.room(key, i, dump[i])
+        rooms[keys[i]], baked[i] = baker.room(keys[i], i, answers[i])
     baker.drop_seen_beyond(rooms, baked)
     unregistered(baker.unregistered)
-    return rooms, baker.report(len(rooms), unseen), baked
+    return rooms, baker.report(len(rooms)), baked
 
 
 def unregistered(kinds):
@@ -1073,10 +1004,10 @@ def unregistered(kinds):
     if verdict == 'fail':
         raise BakeError(line)
     if verdict == 'warn':
-        print('props_bake: ' + line, file=sys.stderr)
+        print('props: ' + line, file=sys.stderr)
 
 
-def _report(self, n_rooms, unseen):
+def _report(self, n_rooms):
     """The bake report: every outcome counted, by category and by registry key; the words' fill and drop counts."""
     def table(counter):
         return dict(sorted(counter.items(), key=lambda kv: (-kv[1], str(kv[0]))))
@@ -1085,7 +1016,6 @@ def _report(self, n_rooms, unseen):
         raise BakeError('outcomes outside the declared set: %s' % bad)
     return {
         'rooms baked': n_rooms,
-        'rooms missing from the word dump, not baked': unseen,
         'outcomes, reading props': table(self.outcomes['prop']),
         'outcomes, feature rows': table(self.outcomes['row']),
         'outcomes, exit kinds': table(self.outcomes['exit']),
@@ -1113,143 +1043,3 @@ def _report(self, n_rooms, unseen):
 
 
 Baker.report = _report
-
-
-# --- The layer, the diff against today, the command -----------------------------------------------------------------------
-def layer(rooms, report, inputs):
-    return overlay_layer.layer(
-        comment=[
-            'GENERATED by tools/props_bake.py (FEAT.126 stage 2) from the stored room readings, the props registry and '
-            "the word rules' dump. Never edit by hand: run tools/props_bake.sh; put a correction in readings.json.",
-            'One entry for EVERY room of the release map, an empty list included. A room with no entry is a room the bake '
-            'never saw (newer than the map): it gets NO props until the next bake (FEAT.126 Q3; the client has no word rules '
-            'of its own).',
-            'baked_props: {prop: kind[:look][@side], origin: reading|flag|words, builder, source, evidence, n, where, material, '
-            'make, size, state (each only when not unknown/normal/whole), also, rule}. origin flag = the furniture set of a game '
-            'flag (registry flag_sets; rule names the flag); the reading wins where it names the kind; the word rules place nothing in a read room (FEAT.126 Q1: reading and features only), and a room with no reading gets no props (Q3). '
-            
-            'The props reread (data/props/readings_rr7.jsonl.gz) decides what it answered; its items end their evidence '
-            'with [rr-7] (or [rr-7: kind] where it re-kinded). `inputs` is the digest of every input; '
-            'tests/test_props_layer_fresh.py compares it with the current inputs.',
-            'Items: %d; by origin: %s.' % (report['items'], dict(_by_origin(report))),
-        ],
-        rooms=rooms, inputs=inputs)
-
-
-def _by_origin(report):
-    out = collections.Counter()
-    for k, v in report['items by origin / source / builder'].items():
-        out[k.split(' / ')[0]] += v
-    return out
-
-
-def diff(mm, keys, baked, dump, hand):
-    """The bake against today's rooms (the dump's `today`: the word rules plus every shipped layer, the earlier layer
-    included, without the seeded accents), by reason. Only the word rules' and the reading layer's items are compared; a
-    hand entry, the rug and the accents are not the bake's. Returns the report and the rows (reason, id, key, name, kind)."""
-    rooms_by, items_by, added_kind = collections.defaultdict(set), collections.Counter(), collections.Counter()
-    rows, changed, same = [], set(), 0
-    for i, r in sorted(baked.items()):
-        today = [(kind_of(t['prop']), t['prop'].split('@')[-1] if '@' in t['prop'] else '', t['origin'])
-                 for t in dump[i].get('today', ()) if t.get('origin') in ('words', 'reading')]
-        now = [(kind_of(it['prop']), it['prop'].split('@')[-1] if '@' in it['prop'] else '', it['origin'], it['source'])
-               for it in r.items]
-        outcomes = collections.defaultdict(list)
-        for at, kind in r.kinds.items():
-            outcomes[kind].append(r.records[at][2])
-        dropped = dict(r.dropped)
-        hand_props = bool(hand.get(keys[i], {}).get('props'))
-        found = []
-        if hand_props:
-            found.append(('a hand `props` list owns the room (the bake is unseen there)', ''))
-        else:
-            now_kinds = {n[0] for n in now}
-            today_kinds = {t[0] for t in today}
-            for n in now:
-                if n[0] not in today_kinds:
-                    found.append(('added from %s%s' % (n[3], ' (words)' if n[2] == 'words' else ''), n[0]))
-                    added_kind['%s: %s' % (n[3], n[0])] += 1
-            for t in today:
-                if t[0] in now_kinds:
-                    continue
-                outs = [o for o in outcomes.get(t[0], ()) if not o.startswith('drawn:')]
-                if outs:
-                    why = 'the reading names it: %s' % outs[0]
-                elif t[0] in dropped:
-                    why = 'words dropped: %s' % dropped[t[0]]
-                elif t[2] == 'reading':
-                    why = 'in the old readings layer, not reproduced'
-                else:
-                    why = 'words, not reproduced'
-                found.append(('removed: ' + why, t[0]))
-            for n in now:
-                for t in today:
-                    if n[0] == t[0] and n[1] != t[1] and n[0] in today_kinds:
-                        found.append(('moved to another side', n[0]))
-                        break
-        if not found:
-            same += 1
-            continue
-        changed.add(i)
-        for reason, kind in found:
-            rooms_by[reason].add(i)
-            items_by[reason] += 1
-            rows.append((reason, i, keys[i], mm[i].get('name', ''), kind))
-    report = {'rooms compared': len(baked), 'rooms unchanged': same, 'rooms that change': len(changed),
-              'rooms by reason': {k: len(v) for k, v in sorted(rooms_by.items(), key=lambda kv: -len(kv[1]))},
-              'items by reason': dict(items_by.most_common()),
-              'added items by source and kind': dict(added_kind.most_common())}
-    return report, rows
-
-
-def write_reports(folder, report, diff_report, rows):
-    os.makedirs(folder, exist_ok=True)
-    for name, data in (('bake-report.json', report), ('diff-report.json', diff_report)):
-        with open(os.path.join(folder, name), 'w', encoding='utf-8') as f:
-            json.dump(data, f, ensure_ascii=False, indent=1)
-    with open(os.path.join(folder, 'diff-rooms.tsv'), 'w', encoding='utf-8') as f:
-        f.write('reason\tid\tkey\tname\tkind\n')
-        for row in rows:
-            f.write('\t'.join(str(c) for c in row) + '\n')
-
-
-def main():
-    ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
-    ap.add_argument('--map', default=store_paths.map_path())
-    ap.add_argument('--readings', default=rr.READINGS)
-    ap.add_argument('--dump', required=True, help="tools/bake_props.gd --dump's file")
-    ap.add_argument('--out', default=LAYER)
-    ap.add_argument('--report', default='', help='folder for the bake report and the diff against today')
-    ap.add_argument('--dry-run', action='store_true', help='write no layer')
-    a = ap.parse_args()
-    mm = room_sky.stamp(rr.load(a.map))
-    keys, _ = rr.by_key(mm)
-    readings = rr.stored_readings([a.readings])
-    reg = pr.load()
-    with open(RULES, encoding='utf-8') as f:
-        rules = json.load(f)
-    overlays = os.path.join(rr.ROOT, 'data', 'overlays')
-    hand = hand_rooms([os.path.join(overlays, n) for n in HAND_LAYERS])
-    area_region = {area: str(v.get('region', '')) for area, v in json.load(open(REGIONS, encoding='utf-8'))
-                   .get('areas', {}).items() if isinstance(v, dict)}
-    index = {k: i for i, k in keys.items()}
-    regions = {i: area_region.get(rr.area_of(mm, i), '') for k, i in index.items() if k in readings}
-    dump = load_dump(a.dump)
-    try:
-        rooms, report, baked = plan(mm, keys, readings, dump, reg, rules, hand, regions, pr.flag_sets(), load_rr7(), pc.load_contents())
-    except BakeError as e:
-        print('props_bake: %s' % e, file=sys.stderr)
-        sys.exit(1)
-    diff_report, rows = diff(mm, keys, baked, dump, hand)
-    print(json.dumps({'bake': {k: v for k, v in report.items() if k.startswith('outcomes') or k in ('rooms baked', 'items')},
-                      'diff': diff_report}, ensure_ascii=False, indent=1))
-    if a.report:
-        write_reports(a.report, report, diff_report, rows)
-    if a.dry_run:
-        return
-    write_gz(a.out, layer(rooms, report, inputs_digest(a.map, a.readings)))
-    print('wrote', a.out, '(%d rooms)' % len(rooms))
-
-
-if __name__ == '__main__':
-    main()

@@ -7,7 +7,7 @@ import sys
 
 from bake.inputs import room_reading as rr
 from bake.inputs import sky as room_sky
-import props_registry as pr
+from bake.props import registry as pr
 
 EXCLUDED_AREAS = ('Valinor',)
 
