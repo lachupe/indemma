@@ -89,9 +89,11 @@ class LiveAndBaked(unittest.TestCase):
 
     def test_a_room_inside_an_instance_keeps_its_scale(self):
         self.assertEqual(self.live.scale_of("4"), 1.0)
-        self.assertEqual(self.live.scale_of("3"), 0.5)
+        self.assertEqual(self.live.scale_of("3"), 1.0)
+        self.assertEqual(self.live.scale_of("2"), 0.5)
         self.assertTrue(self.live.inside_instance("4"))
-        self.assertFalse(self.live.inside_instance("3"))
+        self.assertTrue(self.live.inside_instance("3"))
+        self.assertFalse(self.live.inside_instance("2"))
         self.assertFalse(self.live.miniature_space("space:cellar"))
         self.assertTrue(self.live.miniature_space("space:hall"))
 
