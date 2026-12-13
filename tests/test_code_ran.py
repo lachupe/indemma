@@ -84,6 +84,24 @@ class Fixture(unittest.TestCase):
 
 
 class Record(Fixture):
+    def test_equal_functions_in_different_files_keep_both_files_and_their_imports(self):
+        for name, value in (("left", 1), ("right", 2)):
+            write(self.path(name + "_data"), "VALUE = %d\n" % value)
+            write(self.path(name), "from .%s_data import VALUE\n\ndef get():\n    return VALUE\n" % name)
+        left = __import__(self.pkg + ".left", fromlist=["get"]).get
+        right = __import__(self.pkg + ".right", fromlist=["get"]).get
+        self.assertEqual(left.__code__, right.__code__)
+        files = {self.path("left"), self.path("right")}
+        for get, source in ((left, "left_data"), (right, "right_data")):
+            self.assertEqual(code_ran.close(files, self.root, [get.__code__]), files | {self.path(source)})
+        with self.step() as record:
+            self.assertEqual((left(), right()), (1, 2))
+            held = record.code()
+        self.assertEqual(self.names(record), ["left.py", "right.py"])
+        self.assertEqual(sorted(os.path.basename(path) for path in held), ["left.py", "left_data.py", "right.py", "right_data.py"])
+        self.rewrite("right", "return VALUE", "return VALUE + 1")
+        self.assertFalse(code_ran.unchanged(held, self.root))
+
     def test_a_function_run_inside_the_record_is_held_and_a_module_only_imported_is_not(self):
         with self.step() as record:
             self.story.run(1)
@@ -143,6 +161,24 @@ class Record(Fixture):
             two.used()
             held = code_ran.code()
         self.assertEqual(sorted(held), [self.pkg + "/two.py"])
+
+    def test_a_modules_main_guard_is_no_import_time(self):
+        write(self.path("entry"), "from .tables import TABLE\n\n\ndef used():\n    return 1\n\n\ndef main():\n    return TABLE['up']\n\n\n"
+              "if __name__ == \"__main__\":\n    main()\n")
+        entry = __import__(self.pkg + ".entry", fromlist=["used"])
+        with self.step():
+            entry.used()
+            held = code_ran.code()
+        self.assertEqual(sorted(held), [self.pkg + "/entry.py"])
+
+    def test_a_main_guards_else_is_import_time(self):
+        write(self.path("guarded"), "from .tables import TABLE\n\n\ndef used():\n    return SCALE\n\n\n"
+              "if __name__ == \"__main__\":\n    pass\nelse:\n    SCALE = TABLE['up']\n")
+        guarded = __import__(self.pkg + ".guarded", fromlist=["used"])
+        with self.step():
+            guarded.used()
+            held = code_ran.code()
+        self.assertEqual(sorted(held), [self.pkg + "/guarded.py", self.pkg + "/tables.py"])
 
     def test_a_lazy_import_that_did_not_run_counts_not_its_package(self):
         write(self.path("lazy_pkg"), "def run(flag):\n    if flag:\n        from . import never\n        return never.VALUE\n    return 0\n")
@@ -357,6 +393,41 @@ class Record(Fixture):
         self.assertEqual(self.names(record), ["uses.py"])
         self.assertIn(self.pkg + "/tables.py", held)
 
+    def test_a_class_read_only_for_its_values_holds_its_module(self):
+        write(self.path("kinds"), "import dataclasses\n\n\n@dataclasses.dataclass\nclass Limits:\n    top: int = 5\n")
+        write(self.path("reads"), "from . import kinds\n\n\ndef top():\n    return kinds.Limits().top\n")
+        reads = __import__(self.pkg + ".reads", fromlist=["top"])
+        with self.step():
+            reads.top()
+            held = code_ran.code()
+        self.assertIn(self.pkg + "/kinds.py", held)
+        self.rewrite("kinds", "top: int = 5", "top: int = 6")
+        self.assertFalse(code_ran.unchanged(held, self.root))
+
+    def test_a_value_a_module_re_exports_holds_the_module_that_made_it(self):
+        write(self.path("relay"), "from .tables import TABLE\n")
+        write(self.path("reader"), "from . import relay\n\n\ndef rate():\n    return relay.TABLE['up']\n")
+        reader = __import__(self.pkg + ".reader", fromlist=["rate"])
+        with self.step():
+            reader.rate()
+            held = code_ran.code()
+        self.assertIn(self.pkg + "/tables.py", held)
+        self.rewrite("tables", "2.0", "3.0")
+        self.assertFalse(code_ran.unchanged(held, self.root))
+
+    def test_a_function_a_module_level_makers_call_runs_at_import_holds_what_it_calls(self):
+        write(self.path("fourth"), "def deep():\n    return {'up': 1}\n")
+        write(self.path("third"), "from . import fourth\n\n\ndef inner():\n    return fourth.deep()\n\n\ndef make():\n    return inner()\n")
+        write(self.path("user"), "from . import third\n\nBUILT = third.make()\n")
+        write(self.path("consumer"), "from . import user\n\n\ndef rate():\n    return user.BUILT['up']\n")
+        consumer = __import__(self.pkg + ".consumer", fromlist=["rate"])
+        with self.step():
+            consumer.rate()
+            held = code_ran.code()
+        self.assertIn(self.pkg + "/fourth.py", held)
+        self.rewrite("fourth", "'up': 1", "'up': 2")
+        self.assertFalse(code_ran.unchanged(held, self.root))
+
     def test_a_close_kept_from_before_an_import_sees_the_new_module(self):
         write(self.path("lazy"), "def rate():\n    from . import later\n    return later.TABLE['up']\n")
         write(self.path("later"), "TABLE = {'up': 1.0}\n")
@@ -475,8 +546,6 @@ STATE_NOT_MEMOS = {
     ("bake/land/reads_before_windows.py", "_BEFORE_WINDOWS"): "the frozen reads of one context, replaced when the context changes",
     ("bake/room_rules/room_facts/reads.py", "_STACK"): "the stack of the room whose facts are read",
     ("bake/surface/cover_field.py", "SOLVING"): "the window handed to the tile jobs",
-    ("bake/planes/building_size.py", "BOUNDS"): "the model sizes a side piece's key records and replays (side_keys.register()); the file that fills them is the one that reads them: model_size() starts on every call",
-    ("bake/side_pieces/side_kits.py", "_BOXES"): "the model boxes a side piece's key records and replays (side_keys.register()); the file that fills them is the one that reads them: box() starts on every call",
     ("bake/side_pieces/side_kits.py", "LOOKS"): "the look rows of one run",
     ("bake/side_pieces/side_kits.py", "TABLE"): "the kit table of the edge file in hand",
 }

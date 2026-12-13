@@ -109,14 +109,18 @@ ORDERS = (BAKE_ORDER, ("people", "facts"), ("people", "facts", "people"))
 
 
 def run(store_path, inputs, out, people=transform_people, facts=transform_facts, order=BAKE_ORDER):
-    """The steps in `order` on one store; each writes its file into `out`. Returns {step: the counts of its last run}."""
+    """The steps in `order` on one store; people writes its file and facts' store pieces are dumped into `out` for comparison. Returns {step: the counts of its last run}."""
+    from bake.shared import step_pieces
     steps = {people.NAME: (people, FILES[0]), facts.NAME: (facts, FILES[1])}
     store = Store(store_path)
     try:
         counts = {}
         for name in order:
             T, file = steps[name]
-            counts[T.NAME] = transform.run(T, store, inputs[0], os.path.join(out, file), inputs[1], inputs[2], say=QUIET)
+            counts[T.NAME] = transform.run(T, store, inputs[0], os.path.join(out, file) if T is people else None, inputs[1], inputs[2], say=QUIET)
+        os.makedirs(out, exist_ok=True)
+        with open(os.path.join(out, FILES[1]), "w", encoding="utf-8") as handle:
+            json.dump(transform_facts.document(step_pieces.reading_facts(store_path)), handle, sort_keys=True)
         return counts
     finally:
         store.close()
@@ -303,7 +307,7 @@ class OneWriter(unittest.TestCase):
     """Principle 1 (ratchet 0): people.json and reading_facts.json are written by the transformers' exports only; the old whole-map
     writers stay deleted. By the syntax tree: a call to write_people or readings_everywhere, or an open() for writing of a path
     naming either file, outside the two transformers."""
-    WRITERS = {os.path.join("bake", "people", "transform_people.py"), os.path.join("bake", "facts", "transform_facts.py")}
+    WRITERS = {os.path.join("bake", "people", "transform_people.py")}
     OLD = ("write_people", "readings_everywhere")
 
     def offenders(self):

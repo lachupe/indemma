@@ -24,9 +24,10 @@ def read_stage(ctx):
     log("reading %s" % args.map)
     rooms = read_map(args.map)
     log("  %d rooms (%.0fs)" % (len(rooms), time.time() - started))
-    log("  %d natural places, the client's (--settle)" % attach_natural(rooms, args.settle))
-    log("  %d house floors, the client's (--settle)" % attach_house_floors(rooms, args.settle))
-    log("  %d deck rooms, the client's (--settle)" % attach_deck_fronts(rooms, args.settle))
+    settle = getattr(ctx, "settle", None)
+    log("  %d natural places, the client's (settle_input)" % attach_natural(rooms, settle))
+    log("  %d house floors, the client's (settle_input)" % attach_house_floors(rooms, settle))
+    log("  %d deck rooms, the client's (settle_input)" % attach_deck_fronts(rooms, settle))
     log("reading the local spaces and where the rooms stand (%s)" % (
         "from %s" % args.spaces if args.spaces else "found.json's bake"))
     spaces_source = {}

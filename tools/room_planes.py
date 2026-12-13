@@ -272,17 +272,19 @@ def pcg(parts, n, x0, tol=1e-10, most=20000):
     return x, most_it, worst
 
 
-def story_orders(map_path, reading_path=None):
+def story_orders(map_path, readings=None):
     """The orders the story solve holds (bake.land.readings.exit_orders(), the one reader load_reading_facts() shares):
-    the readings' unheld orders of the exit tier (`reading_path`, the bake's --readings FILE; None: data/world/reading_facts.json) and
-    the hand's orders (terrain_facts_hand.json, any tier), less the hand's veto, as (lower, upper, amount) by room id. [] without the map
-    or the readings' file; a fact naming a room not on the map is skipped."""
-    from bake.shared import hand_layer_files
+    the readings' unheld orders of the exit tier (step 2's `fact` pieces when `readings` is True or "store", or a list in tests)
+    and the hand's orders (terrain_facts_hand.json, any tier), less the hand's veto, as (lower, upper, amount) by room id.
+    [] without the map or with readings off; a fact naming a room not on the map is skipped."""
     from bake.land.readings import exit_orders
-    reading = reading_path or os.path.join(hand_layer_files.WORLD, "reading_facts.json")
-    if not map_path or not os.path.exists(map_path) or not os.path.exists(reading):
+    if not map_path or not os.path.exists(map_path) or readings in (None, False, "off"):
         return []
-    return exit_orders(map_path, reading)
+    if readings in (True, "store"):
+        return exit_orders(map_path)
+    if isinstance(readings, str):
+        raise ValueError("story_orders: readings must be 'store', 'off', or a list of facts, not %r" % (readings,))
+    return exit_orders(map_path, readings)
 
 
 # A free room's plane falls at most this toward a portal's door at the side (units over the half cell): under the cave mouths' LIP (bake/

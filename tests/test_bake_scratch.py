@@ -35,7 +35,7 @@ class Scratch(unittest.TestCase):
         import planes_faces_stage as stage
         seen = []
 
-        def failing(world, inputs, map_path, block, size, say, readings, scratch, statements=None, keep=None, footprints=None):
+        def failing(world, inputs, map_path, block, size, say, readings, scratch, statements=None, keep=None, footprints=None, people=None, front_stairs=None):
             seen.append(scratch)
             os.environ["PF_OUT"] = scratch
             with open(os.path.join(scratch, "descs.pkl"), "w") as out:
@@ -83,7 +83,7 @@ class Scratch(unittest.TestCase):
         dead = self._folder("planes_faces_dead", {"pid": 2 ** 22 + 12345, "start": "1"})
         seen = []
 
-        def looking(world, inputs, map_path, block, size, say, readings, scratch, statements=None, keep=None, footprints=None):
+        def looking(world, inputs, map_path, block, size, say, readings, scratch, statements=None, keep=None, footprints=None, people=None, front_stairs=None):
             seen.append(os.path.exists(os.path.join(scratch, store_paths.OWNER_FILE)))
 
         with mock.patch.object(stage, "run_in", looking):

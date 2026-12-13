@@ -106,7 +106,7 @@ def stairs_outside_block(entry, plate, stairs, wbox, margin):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("world")
-    ap.add_argument("--margin", type=float, default=0.5, help="the game's footing margin (RoomGround.HOLE_MARGIN, bake_facts.gd way_hole_margin)")
+    ap.add_argument("--margin", type=float, default=0.5, help="the game's footing margin (RoomGround.HOLE_MARGIN, bake_facts_step.py way_hole_margin)")
     ap.add_argument("--json", default=None, help="write the per-room rows here")
     ap.add_argument("--rooms", default=None, help="only these rooms of the unheld, comma separated")
     a = ap.parse_args(argv)
@@ -118,7 +118,7 @@ def main(argv=None):
     rooms = json.load(open(os.path.join(world, "heights.json")))["rooms"]
     plates = json.load(open(os.path.join(world, "surface.json")))["plates"]
     wbox = json.load(open(os.path.join(world, "world.json")))["box"]
-    stairs_of = way_records.front_stair_boxes(world)
+    stairs_of = way_records.front_stair_boxes(world, os.path.join(world, way_records.FRONT_STAIRS))
     with open(os.path.join(world, way_records.FRONT_STAIRS), encoding="utf-8") as handle:
         at_face = {k for k, own in (json.load(handle).get("rooms") or {}).items()
                    if any(isinstance(end.get("support"), dict) and "at" in end["support"] for end in own.values())}

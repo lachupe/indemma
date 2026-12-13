@@ -1,7 +1,7 @@
 """The two rules that keep a room's number from the room graph off land solved apart from it, and the check that keeps the class
 from coming back (FIX.266, FIX.267; MAPEDIT.91 8343 Animal Pen, MAPEDIT.92 7658 A Washed-out Trail), on made-up rooms:
 
-  - natural_places(): the client's table (PlaceFloor, through bake/steps/bake_facts.gd `natural`), no copy of the rule in the bake
+  - natural_places(): the client's table (PlaceFloor, through bake/inputs/bake_facts_step.py `natural`), no copy of the rule in the bake
     (BAKE.5; the rule's own checks are tests/place_floor_smoke.gd);
   - water_bodies() and real_fall(): a step between two reaches of water no exit joins is a fall, one down a river's course is not;
   - held_over_drops: a floor plate a cell's width over the land beside it fails, a room of water ramped under its level by another
@@ -37,11 +37,7 @@ def room(name, terrain, exits, sky=None):
 class NaturalPlaces(unittest.TestCase):
     def test_the_bake_reads_the_clients_table(self):
         rooms = {"1": room("Animal Pen", "INDOORS", []), "2": room("Hills", "HILLS", []), "7658": room("A Washed-out Trail", "SHALLOW", [])}
-        with tempfile.TemporaryDirectory() as folder:
-            settle = os.path.join(folder, "settle_input.json")
-            with open(settle, "w") as handle:
-                json.dump({"natural": {"1": "HILLS", "7658": "FIELD", "999": "FIELD"}}, handle)
-            self.assertEqual(attach_natural(rooms, settle), 2, "a room the map lacks is left")
+        self.assertEqual(attach_natural(rooms, {"natural": {"1": "HILLS", "7658": "FIELD", "999": "FIELD"}}), 2, "a room the map lacks is left")
         self.assertEqual(natural_places(rooms), {"1": "HILLS", "7658": "FIELD"})
         self.assertEqual(attach_natural({}, None), 0)
 

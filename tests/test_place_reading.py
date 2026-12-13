@@ -376,11 +376,15 @@ class TextSheet(unittest.TestCase):
         self.assertEqual(prs.moved(a, a), [])
 
 
+MATCH = os.path.join(ROOT, "data", "world", "pandora_match.json")
+
+
 @unittest.skipUnless(os.path.exists(MAP), "no map at %s" % MAP)
+@unittest.skipUnless(os.path.exists(MATCH), "needs the world's pandora_match.json (step 1m's, in the world pack)")
 class OnTheMap(unittest.TestCase):
     def test_the_stored_readings_hold(self):
         a = type("A", (), {"map": MAP, "found": os.path.join(ROOT, "data", "overlays", "found.json"),
-                           "match": os.path.join(ROOT, "data", "world", "pandora_match.json")})()
+                           "match": MATCH})()
         mm, keys, index, found, match = pr.loaded(a)
         stored = pr.stored_of(pr.READINGS)
         places = {name[:-5]: store_paths.read_json(os.path.join(pr.PLACES, name))["space"] for name in sorted(os.listdir(pr.PLACES))
@@ -408,7 +412,7 @@ class OnTheMap(unittest.TestCase):
         import shutil
         import tempfile
         a = type("A", (), {"map": MAP, "found": os.path.join(ROOT, "data", "overlays", "found.json"),
-                           "match": os.path.join(ROOT, "data", "world", "pandora_match.json")})()
+                           "match": MATCH})()
         world = pr.loaded(a)
         with tempfile.TemporaryDirectory() as folder:
             for place in ("farm-house-11588525", "an-untidy-kitchen-625429"):

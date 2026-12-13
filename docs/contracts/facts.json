@@ -283,8 +283,8 @@
     "bake/rooms/wall_kit_rule.gd",
     "tools/land_trench.py",
     "tools/land_world.py",
-    "tools/props_bake.py",
-    "tools/props_contents.py",
+    "bake/props/decide.py",
+    "bake/props/contents.py",
     "tools/readings_cloud/find_candidates.py",
     "tools/readings_instances_group.py",
     "tools/readings_light.py",
@@ -324,7 +324,7 @@
       "tools/kit_census.gd",
       "tools/mm2_xml.py",
       "tools/place_culture.py",
-      "tools/props_flag_sets.py",
+      "bake/props/flag_sets.py",
       "tools/room_notes.py",
       "bake/tools/separator_audit.py",
       "src/shared/map/height/ground_kinds.gd",
@@ -769,6 +769,7 @@
     "bake/edges/doorways.py",
     "bake/land/settle.py",
     "bake/shared/keys.py",
+    "bake/inputs/area_masks.py",
     "bake/inputs/pandora_match.py",
     "bake/inputs/room_reading.py"
    ],
@@ -2530,7 +2531,7 @@
     "tests/way_openings_smoke.gd"
    ],
    "drawn_check": "bake/tools/vertical_ways_census.py (holds_nowhere: the plated ways whose plate holds no opening, read from the records)",
-   "ticket": "FIX.731: the small kind's reach is WayRules.small_plate_reach() (the one owner of way sizes), handed to the planes stage in the settle input (bake_facts.gd way_down_reach)",
+   "ticket": "FIX.731: the small kind's reach is WayRules.small_plate_reach() (the one owner of way sizes), emitted by step 3l (layout_land) and handed to the planes stage in settle_input way_down_reach (bake/inputs/bake_facts_step.py)",
    "state": "settled"
   },
   {
@@ -2975,6 +2976,25 @@
    "state": "settled"
   },
   {
+   "id": "space.elevation_word",
+   "sees": "which word of a room's name or description says a way climbs or drops, and by how much (MapElevation's word records)",
+   "stage": "3l",
+   "owner": "bake/steps/layout_rooms.gd:elevation_of",
+   "record": "step 3l `layout_elevation` pieces {lower|upper: {lower, upper, group_kind, word, step, found, where}}",
+   "readers": [
+    "bake/facts/terrain_facts.py:elevation_facts"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_terrain_facts.py",
+    "tests/test_layout_pieces.py"
+   ],
+   "drawn_check": "tests/test_terrain_facts.py (step 1t reads the word records only from step 3l's layout_elevation pieces, and refuses a 3l that did not write the producer schema)",
+   "ticket": "FEAT.598",
+   "state": "settled"
+  },
+  {
    "id": "space.level",
    "sees": "how high a space or a lifted room stands",
    "stage": "2-4",
@@ -3092,7 +3112,8 @@
    "record": "",
    "readers": [
     "bake/surface/house_pads.py",
-    "bake/steps/bake_facts.gd",
+    "bake/steps/layout_rooms.gd",
+    "bake/inputs/bake_facts_step.py",
     "src/runtime/rooms/map_roof.gd",
     "src/runtime/rooms/map_room_view.gd",
     "src/runtime/rooms/room_exits.gd",
@@ -4084,7 +4105,7 @@
    "sees": "whether a room is a deck over water and its deck's height (S8)",
    "stage": "2 found layer",
    "owner": "bake/rooms/map_presentation.gd:deck_over_water",
-   "record": "settle_input.json `deck_fronts` (bake/steps/bake_facts.gd), put on the rooms as `deck_front` (bake/land/fine.py attach_deck_fronts()); data/world/water.json `deck_fronts` for the frames (bake/side_pieces/frame_land.py with_decks())",
+   "record": "settle_input `deck_fronts` (bake/inputs/bake_facts_step.py from step 3r room_fact), put on the rooms as `deck_front` (bake/land/fine.py attach_deck_fronts()); data/world/water.json `deck_fronts` for the frames (bake/side_pieces/frame_land.py with_decks())",
    "readers": [
     "bake/water/water_verdict.py",
     "bake/water/water_bake.py",
@@ -4539,8 +4560,8 @@
    "record": "data/overlays/props.json.gz (a room's baked_props and their evidence)",
    "readers": [
     "bake/rooms/room_props.gd:prop_texts",
-    "tools/props_contents.py:eligible_lines",
-    "tools/props_bake.py:Baker"
+    "bake/props/contents.py:eligible_lines",
+    "bake/props/decide.py:Baker"
    ],
    "mirrors": [],
    "forbid": [],
@@ -4556,7 +4577,7 @@
    "id": "prop.on",
    "sees": "the room's prop a thing stands on (a lantern on the cart, a candle on the table): the host its words name, never hung or set along the walls instead",
    "stage": "props bake",
-   "owner": "tools/props_bake.py:stand_on",
+   "owner": "bake/props/decide.py:stand_on",
    "record": "data/overlays/props.json.gz (a baked prop's `on`)",
    "readers": [
     "src/shared/map/overlay_schema.gd",
@@ -4574,7 +4595,7 @@
       "src/shared/rooms/*.gd"
      ],
      "allow": [
-      "tools/props_bake.py"
+      "bake/props/decide.py"
      ],
      "known": [],
      "removed_by": "FIX.786 (one writer from the start)"
@@ -4591,7 +4612,7 @@
    "id": "prop.room",
    "sees": "the room a landmark the words see stands in (a well, a fountain, ruins, a tent): the room it is in, never also the room beside it whose words see it through the way",
    "stage": "props bake",
-   "owner": "tools/props_bake.py:drop_seen_beyond",
+   "owner": "bake/props/decide.py:drop_seen_beyond",
    "record": "data/overlays/props.json.gz (a room's baked_props)",
    "readers": [
     "src/shared/map/overlay_schema.gd",
@@ -4637,7 +4658,7 @@
    "sees": "the model a building drawn where it stands is asked to take (its rooms under one model): the census's or a hand's line, else the one chooser's by words; whether it stands is the house record's (fact house.front: door_models.standing(), a doorway on every exit side)",
    "stage": "3 bake Python",
    "owner": "bake/room_rules/side_records/door_models.py:building_model",
-   "record": "data/world/edges.json.gz#houses `model` (the house record, fact house.front) and rooms.json `house_model`; the settle file's house_floors (bake/steps/bake_facts.gd) lists only the rooms the layout stands on the land under a house (MapLayout.house_floor()), no model: bake/land/fine.py attach_house_floors marks them `house_floor`, bake/surface/house_pads.py lays a pad for a house record alone",
+   "record": "data/world/edges.json.gz#houses `model` (the house record, fact house.front) and rooms.json `house_model`; settle_input `house_floors` (emitted by step 3l layout_rooms.gd from MapLayout.house_floor() and reshaped by bake/inputs/bake_facts_step.py) lists only the rooms the layout stands on the land under a house, no model: bake/land/fine.py attach_house_floors marks them `house_floor`, bake/surface/house_pads.py lays a pad for a house record alone",
    "readers": [
     "src/runtime/rooms/map_roof.gd",
     "bake/edges/edge_table.gd",
@@ -4732,7 +4753,8 @@
     "bake/edges/door_look.gd:building_model",
     "src/shared/map/map_overlay.gd:house_models",
     "bake/layout/space_entries.gd",
-    "bake/steps/bake_facts.gd",
+    "bake/steps/layout_rooms.gd",
+    "bake/inputs/bake_facts_step.py",
     "tools/house_waves.py:names_a_model"
    ],
    "mirrors": [],
@@ -4773,7 +4795,7 @@
     "bake/planes/building_fronts.py:pick",
     "bake/planes/entrance_fronts.py:piece_of_way",
     "bake/side_pieces/side_houses.py:record",
-    "tools/props_bake.py:frontage_look"
+    "bake/props/decide.py:frontage_look"
    ],
    "mirrors": [
     {
@@ -4790,7 +4812,7 @@
       "bake/planes/entrance_fronts.py",
       "bake/side_pieces/side_houses.py",
       "bake/side_pieces/town_houses.py",
-      "tools/props_bake.py",
+      "bake/props/decide.py",
       "tools/house_*.py"
      ],
      "allow": [],
@@ -4815,7 +4837,7 @@
       "bake/planes/entrance_fronts.py",
       "bake/side_pieces/side_houses.py",
       "bake/side_pieces/town_houses.py",
-      "tools/props_bake.py"
+      "bake/props/decide.py"
      ],
      "allow": [],
      "known": [],
@@ -6074,7 +6096,7 @@
    "record": "data/world/people.json",
    "readers": [
     "bake/planes/building_fronts.py",
-    "tools/props_bake.py",
+    "bake/props/decide.py",
     "tools/house_waves.py",
     "tools/world_bake.py:hold_people",
     "bake/recipe.py:inputs",
@@ -8804,7 +8826,6 @@
     "tools/lib/job.sh",
     "tools/landing_queue.py",
     "tools/preview_bake.sh",
-    "tools/props_bake.sh",
     "bake/release.sh",
     "tools/status.py",
     "tools/coordinator_status.sh",
@@ -9046,7 +9067,8 @@
    "owner": "bake/layout/storey_rule.gd:decide",
    "record": "the layout itself (RoomPlaces.local, RoomRects.sizes and centres; the baked layout's pieces) and MapLayout.storey_rule {storeys, dropped, squeezed, occupied}, handed to the bake's story as the settle input's `storeys` and reported in heights.json (rooms[].storey/reason/origin/was, storeys_dropped, squeezed, occupied)",
    "readers": [
-    "bake/steps/bake_facts.gd",
+    "bake/steps/layout_rooms.gd",
+    "bake/inputs/bake_facts_step.py",
     "bake/land/story.py",
     "src/shared/map/height_story.gd"
    ],
@@ -9655,7 +9677,7 @@
   },
   {
    "id": "land.room_rows",
-   "sees": "each world room's ground on the land (its tint, kind, road widths, secret sides, road offsets and their found-state snapshot, rect and rank), the spaces' feet on the land and the trodden paths: one record set the game's GroundRaster and the far tiles' harness both draw from; the far tiles draw through the same GroundRaster with GroundSight.far(): every room visited but those behind a secret way (the room's \"b\": its part of the room graph over open exits is not the largest of the parts its secret exits join, MapPresentation.secret_door the one secret test), no secret found (secret sides' roads zeroed, sensitive offsets at the not-found state, paths through a secret door hidden), a space's foot drawn unless its way in is secret (the foot's \"hidden\"); so no secret's row reaches a far tile (tests/far_ground_secrets_smoke.gd)",
+   "sees": "each world room's ground on the land (its tint, kind, road widths, secret sides, road offsets and their found-state snapshot, rect and rank), the spaces' feet on the land and the trodden paths: one record set the game's GroundRaster and the far rasters' harness (step 8g, bake/steps/far_rasters.gd; the far tiles bind what it stored) both draw from; the far tiles draw through the same GroundRaster with GroundSight.far(): every room visited but those behind a secret way (the room's \"b\": its part of the room graph over open exits is not the largest of the parts its secret exits join, MapPresentation.secret_door the one secret test), no secret found (secret sides' roads zeroed, sensitive offsets at the not-found state, paths through a secret door hidden), a space's foot drawn unless its way in is secret (the foot's \"hidden\"); so no secret's row reaches a far tile (tests/far_ground_secrets_smoke.gd)",
    "stage": "3 bake step layout",
    "owner": "bake/ground/ground_model.gd:room_rows",
    "record": "the layout producer's room_rows section (baked_room / baked_space pieces), exported to room_rows.bin beside layout.var (bake/layout/room_rows.py)",
@@ -9669,6 +9691,7 @@
     "src/shared/map/ground_path.gd",
     "src/shared/map/ground_sight.gd",
     "src/shared/map/ground_raster.gd",
+    "bake/steps/far_rasters.gd",
     "src/runtime/world/ground_discovery.gd",
     "src/runtime/world/map_horizon.gd",
     "src/runtime/world/world_terrain.gd",
@@ -10414,7 +10437,8 @@
    "record": "data/world/rooms.json.gz rooms.*.floor_terrain, natural_terrain, natural_ground",
    "readers": [
     "bake/rooms/room_look.gd",
-    "bake/steps/bake_facts.gd",
+    "bake/steps/layout_rooms.gd",
+    "bake/inputs/bake_facts_step.py",
     "bake/ground/ground_choice.gd",
     "bake/edges/edge_ways.gd",
     "src/runtime/rooms/map_room_view.gd"

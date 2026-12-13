@@ -730,7 +730,7 @@ def floor_models(rooms, names):
     return out
 
 
-def load(frame: str, edges_path="data/world/edges.json.gz", map_path=None, pilot_path="data/cave_shell_pilot.json", ways=None) -> Place:
+def load(frame: str, edges_path, map_path=None, pilot_path="data/cave_shell_pilot.json", ways=None) -> Place:
     table, names = sources(edges_path, map_path or default_map())
     rows = table["frames"][frame]["rooms"]
     with open(pilot_path) as handle:

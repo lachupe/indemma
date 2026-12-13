@@ -72,18 +72,20 @@ def rows_document_file(doc: dict, packed: str = "") -> bytes:
     return game_file.rows_file(game_file.json_parsed(doc["head"]), game_file.json_parsed(doc["defaults"]), tables)
 
 
-def write(path: str, doc=None) -> str:
-    """The file the game reads for the bake's JSON file `path`, written beside it: a row file for a table of records (FILES), else
-    its twin."""
+def write(path: str, doc=None, into=None) -> str:
+    """The file the game reads for the bake's JSON file `path`, written beside it (or in the folder `into`): a row file for a table of
+    records (FILES), else its twin."""
     name = os.path.basename(path)
     if name not in FILES:
-        return godot_variant.write_twin(path, doc)
-    return game_file.write_file(godot_variant.twin_path(path), file_of(name, doc if doc is not None else godot_variant.json_value(path)))
+        return godot_variant.write_twin(path, doc, into)
+    target = os.path.join(into, godot_variant.twin_name(path)) if into else godot_variant.twin_path(path)
+    return game_file.write_file(target, file_of(name, doc if doc is not None else godot_variant.json_value(path)))
 
 
-def write_all(folder: str) -> list:
-    rows = [write(os.path.join(folder, name)) for name in FILES if os.path.exists(os.path.join(folder, name))]
-    return godot_variant.twin_all(folder, FILES) + rows
+def write_all(folder: str, into=None) -> list:
+    """The game's file of every JSON file of `folder` it reads, beside it or in the folder `into`; the files written."""
+    rows = [write(os.path.join(folder, name), into=into) for name in FILES if os.path.exists(os.path.join(folder, name))]
+    return godot_variant.twin_all(folder, FILES, into) + rows
 
 
 def holds(path: str) -> bool:

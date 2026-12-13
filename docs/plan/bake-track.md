@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-11
+checked: 2026-12-13
 ---
 # The Bake track
 
@@ -26,13 +26,19 @@ are optimized to be inhested by the game. Either as a full file, or to be able t
 temporary outputs in json or bin / some steps are still godot, we are in the process of migrating. / all code responsible for one
 specific step is as independent as possible."
 
+FEAT.586 requires a release bake that starts no Godot. Each Python step reads declared sources and upstream pieces
+and writes its own pieces directly to the store. A step can run and resume by name. An edit recomputes only the pieces it reaches and unchanged
+inputs require no computation. Files exist only as end results. Final exporters write only the game's binaries, with
+no JSON twins. A folder check (ADR 0346) establishes isolation during migration. It still allows file handoffs.
+
 ## 2. Rules every worker gets
 
 1. The goal above, verbatim, and [AGENTS.md](../../AGENTS.md): no comments in code, root causes only, tests guard rules not map state.
-2. A step is single: its own release tag, its own row in `bake/folders.json`, its own record in `bake/step_run.py`, its own dirty set
-   ([ADR 0314](../adr/0314-each-bake-step-owns-a-code-folder-and-each-kept-piece-is-keyed-by-the.md),
-   ADR 0324 (lands with pkg28)).
-3. A step writes pieces; one owner per piece kind; it never rewrites another step's output. Only the exporters at the end write files.
+2. Give each step its own release tag, code in `bake/folders.json`, declared reads and writes in `bake/recipe.py`,
+   run folder and record (`bake/step_folders.py`), and dirty set
+   ([ADR 0314](../adr/0314-each-bake-step-owns-a-code-folder-and-each-kept-piece-is-keyed-by-the.md), ADR 0324).
+3. One step owns each piece kind. Move the producer and its consumers together. Delete the intermediate file,
+   its declarations and any parallel cache. An exporter skips unchanged pieces.
 4. A step still in Godot hands over only inside `paths.handover(step)` (made at its start, gone at its end). Godot writes no store.
 5. No second key scheme: no file cache with its own freshness rule, no input-file hash beside the step's record.
 6. Workers never bake ([ADR 0140](../adr/0140-one-builder-batched-bakes.md)). One branch per piece of work, finished whole, checked
@@ -41,67 +47,96 @@ specific step is as independent as possible."
 7. Before a ported rule lands, its old copy is deleted in the same branch; a contract test or facts row forbids it coming back.
 8. After a landing, the owner removes its worktrees, branches and scratch, and marks its rows here.
 
+### Validation for the conversion batch
+
+Use the tag commands in each ticket on prepared scratch inputs. Set `work` to the run root containing the
+earlier step folders, with the same map and piece store. A single `try` runs ingest and the named command.
+It does not build missing predecessors. A valid completion record can skip the command, so check the log
+and use a fresh target for cold comparisons. On unchanged replay keep the same inputs and completed state.
+The coordinator collects the whole-map comparisons, replay and edit proofs for the batch. The folder landing
+itself needs no extra bake.
+
 ## 3. Owners and main topics
 
 | Topic | Owner session | Tickets | Branch | State |
 |---|---|---|---|---|
-| The store, step rules, code folders and code sets | Bake reshaping | PERF.91, PERF.79, ADR 0314/0324 | main; perf/pkg28-cold | PERF.91 landed; code sets in pkg28 |
-| Planes and faces speed | Bake reshaping | PERF.76, PERF.77 | perf/pkg28-cold | in pkg28 (bake failed verify: cause being found) |
-| Ways and layout to Python, way facts as pieces | Bake reshaping | FEAT.586 | feat/ways-store | in progress, one branch to the end |
-| Stages 1 and 2 into steps, file caches into the store | Bake reshaping | (to file) | — | after the ways and layout port |
-| Room tiles on the store (ground, trees, props) | perf session | PERF.36 (with PERF.89, PERF.13) | perf/36-tiles-store | in progress |
+| Store ownership, journal and parity | Bake reshaping | FEAT.517 | — | Guard and per-kind reporting in place. The file wrapper plan is superseded. |
+| Step folders, code sets and unchanged-input replay | Bake reshaping | PERF.91, PERF.79, ADR 0314/0324/0346 | feat/step-folders-int | Folder checks for the 26 measured steps. Prove replay as each step moves. |
+| Planes and faces speed | Bake reshaping | PERF.76, PERF.77 | — | Tile replay exists. Global passes have separate performance work. |
+| Direct piece reads and writes, cache removal and final binary exports | Bake reshaping | FEAT.586 | — | Open across both land stages and their consumers |
+| Area masks, terrain facts and story-off inputs | Bake reshaping | FEAT.607, FEAT.598, FEAT.600 | — | Remove the Pandora map dependency and the remaining Godot calculations |
+| Layout, ways, edges and raised faces | Bake reshaping | FEAT.599, FEAT.601, PERF.110 | feat/ways-store | Ways landed. FEAT.599 owns the shared face rule and FEAT.601 its use on land. PERF.110 covers the cold edge run. |
+| Independent land steps | Bake reshaping | FEAT.586 (stage 1), FEAT.604 (stage 2) | — | Stage 2 boundaries await the user |
+| Found, readings’ sides and props decisions | Bake reshaping | FEAT.605, FEAT.606 | — | Migrate the landing paths and committed-layer readers |
+| Far tiles | Bake reshaping | FEAT.602 | — | Replace Godot drawing and compare decoded tiles |
+| Ground and tree production, tile packaging and loading | Bake reshaping with the perf session | FEAT.603, PERF.36 | perf/36-tiles-store | FEAT.603 covers the single producer. PERF.36 owns tile integration, including future props from FEAT.606. |
 | Room build speed: baked prop placement, ground and side layouts read, not worked out per room | Performance track (the laptop, after the split) | PERF.89 in PERF.36, PERF.108; run-time side PERF.102-107, PERF.109 ([room build track](room-build-track.md)) | — | after the split |
 | Cave shell file onto the RTL1 tables | Caves owner | (ticket being filed) | — | open |
-| Landing, packages, the store push | Coordinator | — | — | pkg28 running, pkg29 next |
+| Landing, packages, the store push | Coordinator | PERF.80 | — | Resume at the failed step |
 | Landing tool faults | Bake reshaping | FIX.1074 (landed); 3 more below | — | open |
 | Piece kinds declared per step, story cache, sea cells | Bug Fixes | FIX.990, FIX.982, FIX.1059 | fix/990-codex, fix/982-codex, fix/1059-codex | pkg29 |
-| way_rules.gd and ground_ways.gd fixes in flight | Bug Fixes, laptop | FIX.1042, FIX.1024 | fix/1042-codex | land first; then only the ways port touches those files |
+| Way rule fixes | Bug Fixes | FIX.1042, FIX.1024 | fix/1042-codex | Coordinate with the layout port |
 
-## 4. Status, step by step (2026-12-11)
+## 4. Status, step by step (2026-12-12)
 
-Goal points: **P** Python · **D** intermediates in the store only · **R** resumable · **E** per edit · **X** binary export only at
-the end · **I** code independent. `+` holds, `~` partly, `-` not yet. First state from the review of 2026-12-11
-(`<storage>/bake-review-1211/REVIEW.md`).
+The [release step measurements](../current/bake-pipeline.md#the-release-steps-one-by-one-measured-2026-12-12)
+cover 26 steps from 1m through 10. Run times are rounded command times in a 3898 s cold `try-all` from an empty store.
+The measured run skipped 1 and 1s. A default release enables both. The landing uses `--no-found` and skips both.
 
-| Tag | Step | Owner | P | D | R | E | X | I | Work that closes it | State |
-|---|---|---|---|---|---|---|---|---|---|---|
-| begin | ingest | R | + | + | + | + | + | + | — | holds |
-| 1 | found pass 1 (Godot found tool) | R | - | - | - | - | - | + | ways and layout port (the found derive, F22) | in progress, feat/ways-store |
-| 1s | readings' sides | R | + | - | - | - | - | + | pieces instead of the committed JSON | open |
-| 2 | reading facts | R | + | ~ | + | + | - | + | stages read `fact` pieces, not `reading_facts.json` | open |
-| 2p | people | R | + | ~ | + | + | - | + | stages read `people` pieces, not `people.json` | open |
-| 3l | rooms layout (Godot) | R | - | ~ | ~ | - | - | + | ways and layout port; Godot hand-over home | in progress, feat/ways-store |
-| 3 | edges | R | + | ~ | + | + | - | + | stages read `edge` pieces, not `edges.json.gz` | open |
-| 3r | rooms | R | + | ~ | + | + | - | + | stages read `room_fact` pieces | open |
-| 4 | bake facts (Godot) | R | - | - | - | - | - | + | ways and layout port | in progress, feat/ways-store |
-| 5 | stage 1, land (`tools/world_bake.py`) | R | + | ~ | - | ~ | - | ~ | file caches into the store; stage split into steps | open |
-| 6e | edges on the land | R | ~ | + | + | ~ | - | + | reads land pieces, not stage 1's folder | open |
-| 6c | cave shell's rooms | R | + | - | ~ | - | - | + | a piece, not `shell_rooms.json` | open |
-| 6w, 6m | ledges and way records (Godot), put in place | R | - | - | - | - | - | ~ | ways and layout port; way facts as pieces, one export | in progress, feat/ways-store |
-| 7 | stage 2, world | R | + | ~ | - | ~ | - | ~ | file caches into the store; stage split; ledges in one pass | open |
-| 8s, 8r | ways seated | R | ~ | + | ~ | - | - | + | seat in Python (W8) | partly: seat pieces and the hand-over home on feat/ways-store |
-| 8 | found land, layout into the store (Godot) | R | - | ~ | ~ | ~ | + | + | ways and layout port | in progress, feat/ways-store |
-| 8o | ground owners | R | + | - | ~ | - | - | + | pieces, binary export | open |
-| 8i | land's inputs | R | + | + | + | + | + | + | — | holds |
-| 8x | layout export | R | + | + | + | ~ | + | + | — | holds |
-| 8f | far levels (Godot draws dirty tiles) | R | ~ | + | + | + | + | + | — | holds (Godot draws only) |
-| 8t | room tiles | P | - | - | - | - | ~ | + | pieces `room_tiles.*`, 8t/8tp, exporter at the end, RTL1 tables | in progress, perf/36-tiles-store |
-| 9 | manifest and binary twins | R | + | ~ | + | - | - | + | exporters from pieces, not twins of JSON | open |
-| 10 | verify | R | + | + | + | + | + | + | — | holds (a check) |
+**P** Python · **D** intermediate outputs in the piece store · **R** resumable · **E** per edit · **X** binary export
+only at the end · **I** independent code · **F** folder checks (ADR 0346). `+` holds, `~` partial, `-` open.
+D tracks the measured output migration. A step with D marked `+` can still read upstream files. For example, 8t
+reads layout, overlay and way binaries. Check both sides in `bake/recipe.py` before declaring a migration complete.
 
+| Tag | Step | Engine | Run | P | D | R | E | X | I | F | Work that closes it | State |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| begin | ingest | Python | — | + | + | + | + | + | + | + | — | holds |
+| 1 | found pass 1 (Godot found tool) | Godot | not run | - | - | - | - | - | + | - | FEAT.605 moves derivation into the release and preserves the designated found writer | open; outside the folder rule |
+| 1s | readings' sides | Python | not run | + | - | - | - | - | + | - | FEAT.605 moves sides and readers to pieces, including landings | open; outside the folder rule |
+| 1m | Pandora match | Python | 5 s | + | - | + | - | - | + | + | FEAT.607 computes area masks and borders from MMapper alone for 1t, 1r, 5 and 7 | open |
+| 1t | terrain facts | Python + Godot | 96 s | ~ | - | + | - | - | + | + | FEAT.598 ports elevation and moves the Python facts and both stage readers to pieces | open |
+| 1r | relief | Python | 3 s | + | - | + | - | - | + | + | Read area pieces (FEAT.607) and pass relief through the store (FEAT.586) | open |
+| 2 | reading facts | Python | 14 s | + | ~ | + | + | - | + | + | Both stages read `fact` pieces (FEAT.586) | open |
+| 2p | people | Python | 6 s | + | ~ | + | + | - | + | + | Migrate stage and layout readers to `people` pieces (FEAT.586) | open |
+| props | props decisions | Python | 22 s | + | + | + | + | + | + | + | FEAT.606: pieces only; Godot steps are handed the pieces as a layer in their own tmp until they are ported | holds |
+| 3l | rooms layout | Python + Godot | 94 s | ~ | ~ | + | + | - | + | + | FEAT.599 covers no-land layout, front stairs and the shared raised-face rule | open |
+| 3 | edges | Python | 813 s | + | ~ | + | + | - | + | + | Both stages read edge pieces (FEAT.586). Parallelize the cold calculation (PERF.110). | open |
+| 3r | rooms | Python | 53 s | + | ~ | + | + | - | + | + | Move room readers to `room_fact` pieces (FEAT.586) | open |
+| 4 | bake facts | Godot | 64 s | - | - | + | - | - | + | + | FEAT.600 supplies story-off settle and census pieces to both stages | open |
+| 5 | stage 1, land (`tools/world_bake.py`) | Python | 745 s | + | ~ | + | ~ | - | ~ | + | FEAT.586 moves inputs, caches and results to pieces and splits the stage. PERF.79 checks replay. | open |
+| 6e | edges on the land | Python + Godot | 93 s | ~ | ~ | + | + | - | + | + | FEAT.601 uses FEAT.599’s rule for uncached faces and migrates resolved edge readers | open |
+| 6c | cave shell's rooms | Python | 8 s | + | + | + | ~ | + | + | + | Read resolved edges as pieces (FEAT.601) | partly |
+| 6w | ledges and way ends | Python + Godot | 228 s | ~ | + | + | + | + | + | + | FEAT.599 ports stage 1 layout. Consume resolved edge pieces (FEAT.601). | partly |
+| 7 | stage 2, world | Python | 645 s | + | ~ | + | ~ | - | ~ | + | FEAT.586 removes file dependencies. PERF.79 checks replay. FEAT.604 splits the command. | split blocked on user |
+| 8s | ways seated | Python + Godot | 201 s | ~ | + | + | + | + | + | + | FEAT.599 ports final-land layout and preserves way seating | partly |
+| 8w | way records | Python | 6 s | + | + | + | ~ | ~ | + | + | Move readers to way pieces and export the game binary only at the end (FEAT.586) | partly |
+| 8 | found land, layout into the store | Python + Godot | 102 s | ~ | ~ | + | ~ | ~ | + | + | FEAT.599 covers placement search and read-back, layout and overlay pieces | open |
+| 8o | ground owners | Python | 5 s | + | - | + | - | - | + | + | FEAT.586 moves ground ownership to pieces | open |
+| 8i | land's inputs | Python | 10 s | + | + | + | + | ~ | + | + | Consume land pieces and defer binary export (FEAT.586) | partly |
+| 8x | layout export | Python | 8 s | + | + | + | ~ | ~ | + | + | Move 8t to pieces and defer layout export (FEAT.599) | partly |
+| 8f | far levels (Godot draws dirty tiles) | Python + Godot | 368 s | ~ | + | + | + | ~ | + | + | FEAT.602 replaces drawing and checks decoded BC3 results against Godot | partly |
+| 8t | room tiles | Python + Godot | 177 s | ~ | + | + | + | + | + | + | FEAT.603 and PERF.36 keep one producer and replace its freshness stamp | partly |
+| 8tp | room tiles packed | Python | 38 s | + | + | + | + | + | + | + | — | holds |
+| 8te | room tiles export | Python | 1 s | + | + | + | + | + | + | + | — | holds |
+| 9 | manifest and binary twins | Python | 7 s | + | ~ | + | - | - | + | + | FEAT.586 exports only final game binaries from pieces | open |
+| 10 | verify | Python | 48 s | + | + | + | + | + | + | + | FEAT.586 verifies pieces and final binary exports | partly |
+
+All 26 measured steps passed the folder checks. **21 wrote files**, including exporters and verification.
+Five wrote pieces only (6c, 6w, 8s, 8t, 8tp). **15 of the 26** show D as partial or open. The two skipped
+steps are additional work. Nine commands involved Godot (1t, 3l, 4, 6e, 6w, 8s, 8, 8f, 8t), accounting for
+23.7 minutes including Python work and slot waits. Props (FEAT.606) has no release tag yet.
 
 ### Work, in order
 
-| # | Work | Owner | Branch or ticket | State |
-|---|---|---|---|---|
-| 1 | Room tiles onto the store (8t, 8tp, export; trees, then props) | P | perf/36-tiles-store | in progress |
-| 2 | One hand-over home for Godot steps (`paths.handover`), ignored by the read recorder | R | feat/ways-store 8e4851ea6e | done on the branch |
-| 3 | Ways and layout to Python, way facts as per-room pieces, one export of the game's file | R | feat/ways-store | in progress |
-| 4 | Stages 1 and 2 read pieces, not the JSON exports | R | — | open |
-| 5 | File caches into the store (cave shell tasks, coarse bodies, side plan, story shifts, stamp and constraints) | R | — | open |
-| 6 | Stages 1 and 2 split into release steps; ledges in one pass | R | — | open |
-| 7 | File keep and resume file sums deleted; every game file exported from pieces | R | — | open |
-| — | Each step owns a code folder; a code set holds the code that ran and decides output (ADR 0314, 0324) | R | PERF.91 (main); perf/pkg28-cold | PERF.91 done; code sets in pkg28 |
+| Work | Owner | Tickets | State |
+|---|---|---|---|
+| Put way and room-tile results in the store | Bake reshaping and perf session | FEAT.586, PERF.36 | Ways, ground and trees have pieces. Their producers still read files. |
+| Replace generated layer inputs and the map match | Bake reshaping | FEAT.605, FEAT.606, FEAT.607 | Preserve found approval and hand overrides. Migrate readers with the writers. |
+| Port shared layout and elevation, terrain facts, census and land faces | Bake reshaping | FEAT.599, FEAT.598, FEAT.600, FEAT.601 | Coordinate the shared calculations. PERF.110 covers cold edge performance. |
+| Move both land stages and remaining file caches to pieces | Bake reshaping | FEAT.586, PERF.79 | Use FEAT.517’s journal to check changed pieces and PERF.79 to measure unchanged replay. |
+| Split the land stages into independent release steps | Bake reshaping | FEAT.586, FEAT.604 | Stage 2 waits for the user's decision. Preserve selective tile replay. |
+| Replace Godot drawing and room production | Bake reshaping and perf session | FEAT.602, FEAT.603, PERF.36 | Verify against the original render and decoded room results. |
+| Finish exporters and checks | Bake reshaping | FEAT.586 | Remove intermediate file reads and resume dependencies. Export game binaries only. |
 
 ## 5. Cleanup first, per session
 
@@ -121,33 +156,36 @@ Each owner removes what it left and marks the row. The census of 2026-12-11 (`<s
 | Coordinator | the failed bake runs kept in the storage scratch (bake-failed); the rest of the census | open |
 | Each other session | its rows of the census | open |
 
-Code and data to clean (Bake reshaping unless named): the five file caches (cave shell tasks, coarse bodies, side plan, story
-shifts, stamp and constraints) into the store; JSON hand-offs between steps (14 files, `bake/release.sh` paths) replaced by pieces;
-`inputs/bake_input.json` (written, read by nothing) deleted; the room tiles' JSON lines (perf session, with perf/36-tiles-store).
+FEAT.586 moves remaining caches for coarse bodies, side plans, story shifts and surface state to the store.
+Coordinate cave shell task storage with PERF.78.
+Remove each file handoff together with its consumer reads. FEAT.600 deletes the unused `bake_input.json`.
 
 ## 6. No sudden files
 
-The contract: every file the bake writes is declared by exactly one step row (`bake/folders.json`, `bake/shared/manifest.py`
-OUTPUTS); a step writes no file outside its declared outputs and `paths.handover(step)`; `data/world` holds only declared outputs.
-A check fails on any file a step writes or `data/world` holds that no row declares (to build: Bake reshaping, open). Until the
-check exists, a worker lists every file its step writes in its hand-over.
+During migration, `bake/recipe.py` declares each tag's files and piece kinds. `bake/folders.json` describes code ownership.
+For steps under the folder rule, `bake/step_folders.py` checks missing or extra outputs and undeclared piece writes.
+`bake/shared/manifest.py` lists release outputs. A declared file still needs migration if another step consumes it.
+Keep the release output list separate from authored inputs in `data/world`. Each handover lists the files
+its step still writes. FEAT.586 closes when only final game binaries are exported.
 
 ## 7. How a worker finds its part
 
-Its topic's row in section 3 names the owner and branch; its step's row in section 4 says what is missing; the ticket's
-Handoff says where the last worker stopped; the owner's state note (named in the brief) has the exact next step.
+Look up the session in **Owners and main topics** and the missing work in **Status, step by step**.
+The ticket's **Handoff / resume** records where the last worker stopped.
 
 ## 8. Landing side (Coordinator)
 
-Packages now: pkg28 (perf/pkg28-cold + fix/mandos-room, cold bake, failed verify, resume by hand after the fix); pkg29 (FIX.990,
+The earlier package notes cover pkg28 (perf/pkg28-cold + fix/mandos-room, cold bake, failed verify) and pkg29 (FIX.990,
 FIX.1059, FIX.982, FIX.1042, FIX.1024, release map shape fixes, one small map edit as the proof that a small edit bakes only what it
 touches). Rules for a bake package: hand over "PLEASE LAND branch @ SHA" after quick_gate and handover_check, read back from origin;
 say NEEDS BAKE and which steps; one package, one bake; a map change carries its readings refresh and facts rows; new modules are listed
-in `bake/folders.json`; on a first failure the coordinator lands by hand and the tool is fixed after. Open tool faults (Bake
+in `bake/folders.json`. On failure the coordinator resumes the package. Earlier tool faults (Bake
 reshaping): sync_checkout fails on a map-changing branch before its bake; land.sh under package_locks.sh deadlocks without
 GODOT_SLOT_PACKAGE; land.sh --name refuses "/" and queued --after-package waiters are not ordered.
 
-## 9. Open tickets of the track (sorted 2026-12-10)
+## 9. Open tickets of the track
+
+Inventory from 2026-12-10, extended with FEAT.598–607 and PERF.110 on 2026-12-13.
 
 ### Process, docs, registry (77)
 
@@ -182,7 +220,7 @@ GODOT_SLOT_PACKAGE; land.sh --name refuses "/" and queued --after-package waiter
 - FIX.445 (P2, open): Bake process: data files the Godot steps read are not stale inputs, and baked portal fields are dropped
 - FIX.472 (P2, open): Live-play manual: run.sh timeout kills the driver; --no-profile skips the character's aliases
 - FIX.502 (P2, open): Found rules' keep/cave merge ("one place found in 2 pieces") flips on unrelated hand edits
-- FIX.563 (P2, open): found refresh on the ThinkPad: written_layers reads a gzipped layer as text; refusal over the last found.json commits
+- FIX.563 (P2, open): found refresh on the test machine: written_layers reads a gzipped layer as text; refusal over the last found.json commits
 - FIX.605 (P2, open): Store files differ from asset-provenance.json hashes: 17 installed files (ruined wall kits and others) not pushed or not recorded
 - FIX.683 (P2, open): verify_tickets room picker reads a file:line number as a room (FIX.317 'world_terrain.gdshader:646' -> room 646)
 - FIX.737 (P2, open): Review every verify warning and counting limit (data/count_bands.json): which still mean a defect, which are stale, and lower or close each
@@ -286,8 +324,8 @@ GODOT_SLOT_PACKAGE; land.sh --name refuses "/" and queued --after-package waiter
 - FIX.723 (P2, open): A worktree's setup takes a new store pack from a main checkout that has not pulled it (emaceart, 0 of 431)
 - FIX.769 (P2, open): store.sh pull leaves files a new pack version dropped: take them away (kept set first)
 - FIX.786 (P2, open): props_smoke red on main: a lamp hung in a cave room read against the flat grid, not the shell's floor it stands on (116785)
-- FIX.812 (P2, open): MMapper test TestClient::defaultCharacterEncodingIsUtf8 reads the real user config (~/.config/MUME); a test must not
-- FIX.891 (P2, open): tools/remote_gate.sh cannot run on the test machine: its test checkout ~/mume/indemma-tests does not exist
+- FIX.812 (P2, open): MMapper test TestClient::defaultCharacterEncodingIsUtf8 reads the real user config; a test must not
+- FIX.891 (P2, open): tools/remote_gate.sh cannot run on the test machine: its test checkout does not exist
 - FIX.899 (P2, open): Gate tokens: a FIFO in quick_gate.sh, at most 3 worktrees gating at once, 1 while a package gates
 - FIX.901 (P2, open): Gate slot rules A, B, C (Fable test-startup)
 - FIX.968 (P2, open): Map tier: six reds new since v0.0.1 (kraken pin, geo_tool keys, eagle width, portal on water, sea floor waves, stacked ways)
@@ -306,22 +344,33 @@ GODOT_SLOT_PACKAGE; land.sh --name refuses "/" and queued --after-package waiter
 - FIX.718 (P3, open): MMapper TestClient::defaultCharacterEncodingIsUtf8 reads the user's real config
 - FIX.770 (P3, needs-verification): indemma-libs Debug build does not link: _GLIBCXX_DEBUG only in mumecore, not mumetext/mumesync
 
-### Bake pipeline and speed (30)
+### Bake pipeline and speed (41)
 
 - FEAT.586 (P0, open): The bake is Python: every Godot step ported, steps talk through the store, the last step writes the game's binaries
 - PERF.48 (P0, open): The world bake much faster: cave shell pooled, exact savings, empty-reach landings bake nothing, content keys, C++ where it keeps bytes
 - PERF.51 (P0, open): The overlay is merged once, not in every Godot
 - FEAT.360 (P1, open): Miniature wall detectors: four classes counted from the shipped world (batch D1)
 - FEAT.361 (P1, open): Miniature wall detectors as bake-verify warn bands (FEAT.360 classes a-d into data/count_bands.json)
-- FEAT.516 (P1, open): Piece store slice 2: edges as pieces, edges.json.gz from one Python exporter, the rooms mode and edges_merge deleted (option A)
-- FEAT.517 (P1, open): Every bake step's output in the piece store: cold store bake == plain bake, the change log per kind
+- FEAT.516 (P1, open) — Edge pieces and the original exporter. FEAT.586 replaces the remaining file handoff.
+- FEAT.517 (P1, open) — Piece store ownership, parity and the change log per kind
 - FEAT.518 (P1, open): Heights on a 1/1024 grid, local re-solve, per-part stops and a tolerance compare: the spread of a height edit stops under a threshold
+- [FEAT.598](../tasks/backlog/features/FEAT.598.md) (P1, open) — Terrain facts in Python from elevation records and area pieces (1t)
+- [FEAT.599](../tasks/backlog/features/FEAT.599.md) (P1, open) — One Python layout for 3l, 6w, 8s and 8
+- [FEAT.600](../tasks/backlog/features/FEAT.600.md) (P1, open) — Story-off settle input and rectangle census as pieces (4)
+- [FEAT.601](../tasks/backlog/features/FEAT.601.md) (P1, open) — Answer uncached land faces in Python (6e)
+- [FEAT.603](../tasks/backlog/features/FEAT.603.md) (P1, open) — One ground and tree producer for room tiles (8t)
+- [PERF.110](../tasks/backlog/perf/PERF.110.md) (P1, open) — Parallelize the cold edge calculation in step 3
 - PERF.76 (P1, open): Planes and faces follow the 8-cell tile decision (ADR 0261): stage 2 redoes what the ledges touch, not 59 of 62 tiles
 - PERF.77 (P1, open): Planes and faces: the whole-map passes after the tiles run per piece on the pool, not on one core
 - PERF.78 (P1, open): Cave shell: tasks read back from the piece store, and the largest tasks split
 - PERF.79 (P1, open): A bake with unchanged inputs replays in seconds: stage 1 and stage 2 still take 15 minutes
 - PERF.80 (P1, open): A package resume re-runs only what its fix touched, not preflight and the whole gate
 - PERF.82 (P1, open): A landing imports only when something to import changed; a text-only landing waits for no Godot slot
+- [FEAT.602](../tasks/backlog/features/FEAT.602.md) (P2, open) — Draw far tiles without Godot (8f)
+- [FEAT.604](../tasks/backlog/features/FEAT.604.md) (P2, blocked on user) — Split stage 2 into independently resumable release steps
+- [FEAT.605](../tasks/backlog/features/FEAT.605.md) (P2, open) — Bring found refresh and readings’ sides into the piece store (1 and 1s)
+- [FEAT.606](../tasks/backlog/features/FEAT.606.md) (P2, open) — Move the existing props writer into the release recipe
+- [FEAT.607](../tasks/backlog/features/FEAT.607.md) (P2, open) — Build area masks from MMapper without the Pandora map (1m)
 - FEAT.150 (P2, open): PERF S1: LandBake re-bakes only the chunks a change touches (PERF.1 narrowed)
 - FEAT.163 (P2, open): Incremental release bake: start at the earliest changed stage, re-solve only the touched tiles
 - FEAT.180 (P2, open): FEAT.126 rr-8: a full fresh reread of whole rooms with a refined prompt

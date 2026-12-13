@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """The feature catalogue's land features for the planes-and-faces stage, as a command (the library is bake/planes/land_features.py).
 
-  tools/land_features.py [--map=MAP] [--features=FILE] [--rooms=ID,ID,...] [--sure-only] [--no-side-facts] [--out=FILE]
+  tools/land_features.py [--map=MAP] [--features=FILE] [--rooms=ID,ID,...] [--sure-only] [--no-side-facts] [--out=FILE] --world=DIR
 
 Prints the counts of what the catalogue adds, and for each room named its walls, shapes and the side facts that keep them off."""
 import argparse
@@ -16,6 +16,7 @@ import feature_catalogue  # noqa: E402
 from bake.surface import surface_bake as sb
 from bake.surface import constraint_pieces  # noqa: E402
 from bake.planes.land_features import build  # noqa: E402
+from bake.land import landform_field  # noqa: E402
 
 
 def sides_read_ids(mm, map_path):
@@ -25,8 +26,8 @@ def sides_read_ids(mm, map_path):
 
 def catalogue(map_path, side_facts, features_path=None, canyons=None):
     """bake.planes.land_features.build() with the map's sides readings (what the stage asks)."""
-    from bake.inputs import pandora_match
-    mm = pandora_match.load_mmapper(map_path)
+    from bake.inputs import pandora_survey
+    mm = pandora_survey.load_mmapper(map_path)
     return build(map_path, features_path, side_facts, mm=mm, read=sides_read_ids(mm, map_path), canyons=canyons)
 
 
@@ -49,14 +50,16 @@ def main(argv=None):
     ap.add_argument("--sure-only", action="store_true", help="no candidates, not even of unread rooms")
     ap.add_argument("--no-side-facts", action="store_true", help="do not leave tools/side_facts.py's sides alone (a count only)")
     ap.add_argument("--out", default=None)
+    ap.add_argument("--world", required=True, help="the world folder holding the compiled land objects")
     a = ap.parse_args(argv)
     have = {}
     if not a.no_side_facts:
         from bake.side_plan import side_facts
         have, _c = side_facts.facts_for_map(a.map)
-    from bake.inputs import pandora_match as pm
-    mm = pm.load_mmapper(a.map)
-    lf = build(a.map, a.features, have, mm=mm, read=sides_read_ids(mm, a.map), use_candidates=not a.sure_only)
+    from bake.inputs import pandora_survey
+    mm = pandora_survey.load_mmapper(a.map)
+    lf = build(a.map, a.features, have, mm=mm, read=sides_read_ids(mm, a.map), use_candidates=not a.sure_only,
+               canyons=landform_field.canyon_rooms(landform_field.load(a.world)))
     rep = lf["report"]
     for k, v in rep["counts"].items():
         print("%-64s %d" % (k, v))

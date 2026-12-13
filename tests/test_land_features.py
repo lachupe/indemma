@@ -46,7 +46,7 @@ class Synthetic(unittest.TestCase):
             json.dump(cat, fh)
         try:
             mm = {i: room(x, d) for i, (x, _e, d) in rooms.items()}
-            return lf.build('unused.xml', fh.name, side_facts, mm=mm, read=set(read), use_candidates=use_candidates)
+            return lf.build('unused.xml', fh.name, side_facts, mm=mm, read=set(read), use_candidates=use_candidates, canyons=set())
         finally:
             os.unlink(fh.name)
 

@@ -1,11 +1,14 @@
 ---
 id: "FIX.1121"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+landed: "c834b757cf84 2026-12-13"
+stage: "shots"
+stage_note: "landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1121 — Up in a Tree (1379) has two ground levels: the deck and a dark see-through sheet under it

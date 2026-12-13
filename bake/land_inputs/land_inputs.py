@@ -382,8 +382,10 @@ def file_bytes(inputs, images):
     return godot_bytes.stored(game_file.encode(game_value(inputs, images), native=True))
 
 
-def export(world, inputs, images, say=print):
-    world.write_bytes(FILE, file_bytes(inputs, images))
+def export(out_dir, inputs, images, say=print):
+    os.makedirs(out_dir, exist_ok=True)
+    with open(os.path.join(out_dir, FILE), "wb") as handle:
+        handle.write(file_bytes(inputs, images))
     say("  land inputs: %s (%d x %d cells, rock %s, %d plate cuts, %d held until their floor draws)" % (
         FILE, inputs.box.wide, inputs.box.deep, "yes" if inputs.said else "none", len(inputs.partial), len(inputs.held)))
 
@@ -455,12 +457,12 @@ def plates_of(owners):
     return plates, held
 
 
-def read_inputs(release, store, map_path):
+def read_inputs(input_dir, store, map_path):
     from bake.ground_owners import ground_owners
     from bake.layout import baked_layout
     from bake.shared import world_io
     from bake.inputs import room_reading as rr
-    world = world_io.WorldFolder(release)
+    world = world_io.WorldFolder(input_dir)
     meta = world.json("world.json")
     box = Box.of(meta["box"])
     layout = baked_layout.read(store.reader(), LAYOUT_FIELDS)["layout"]
@@ -469,12 +471,12 @@ def read_inputs(release, store, map_path):
     overlay = regions.load()
     ranges, spots = hand_reads()
     mask = world_io.read_mask(world, meta["surface"]["mask"])
-    plates, held = plates_of(ground_owners.read(release, store))
-    return world, Inputs(box, world_rooms(layout, mm, keys, overlay), overlay, ranges, spots, mask, plates, held)
+    plates, held = plates_of(ground_owners.read(input_dir, store))
+    return Inputs(box, world_rooms(layout, mm, keys, overlay), overlay, ranges, spots, mask, plates, held)
 
 
-def from_pieces(release, store, map_path):
-    _world, inputs = read_inputs(release, store, map_path)
+def from_pieces(input_dir, store, map_path):
+    inputs = read_inputs(input_dir, store, map_path)
     pieces = {}
     for tile in tiles_of(inputs.box):
         data = tile_pieces.read_piece(store.path, "%s.tile" % STEP, tile_name(tile))
@@ -484,21 +486,21 @@ def from_pieces(release, store, map_path):
     return inputs, assemble(inputs, pieces)
 
 
-def run(release, store=None, map_path=None, say=print):
+def run(input_dir, out_dir, store=None, map_path=None, say=print):
     from bake.shared import paths
     from bake.shared.store import Store, store_path
     store = store if store is not None else Store(store_path())
-    world, inputs = read_inputs(release, store, map_path or paths.map_path())
-    export(world, inputs, build(inputs, store, say), say)
-    world.flush()
+    inputs = read_inputs(input_dir, store, map_path or paths.map_path())
+    export(out_dir, inputs, build(inputs, store, say), say)
 
 
 def main(argv=None):
-    parser = argparse.ArgumentParser(description="python3 -m bake.land_inputs.land_inputs RELEASE: the land's inputs computed once in the bake: country, regions' rock, owned, palette")
-    parser.add_argument("release")
+    parser = argparse.ArgumentParser(description="python3 -m bake.land_inputs.land_inputs --in=DIR --out=DIR: the land's inputs computed once in the bake: country, regions' rock, owned, palette")
+    parser.add_argument("--in", dest="input_dir", required=True)
+    parser.add_argument("--out", required=True)
     parser.add_argument("--map", default=None)
     args = parser.parse_args(argv)
-    run(args.release, map_path=args.map)
+    run(args.input_dir, args.out, map_path=args.map)
 
 
 if __name__ == "__main__":

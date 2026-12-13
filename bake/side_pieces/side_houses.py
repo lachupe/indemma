@@ -69,9 +69,10 @@ def held_rooms(map_path, overlays_dir):
     members = {k for s in HELD_SPACES for k in (spaces.get(s) or {}).get("members") or ()}
     if not members:
         return set()
-    from bake.inputs import pandora_match as pm
-    mm = pm.load_mmapper(map_path)
-    return {str(i) for i, key in pm.overlay_keys(mm).items() if key in members}
+    from bake.inputs import pandora_survey
+    from bake.shared import keys as room_keys
+    mm = pandora_survey.load_mmapper(map_path)
+    return {str(i) for i, key in room_keys.overlay_keys(mm).items() if key in members}
 
 
 def city_rooms(map_path):

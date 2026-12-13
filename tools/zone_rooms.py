@@ -6,7 +6,7 @@ hand lines it already has, in one file a curator reads as a book before dressing
     python3 tools/zone_rooms.py --rooms 22,25,113426            map ids, any area
     python3 tools/zone_rooms.py --areas                          every area and its room count
 
-Reads the store's current map (bake/shared/paths.py map_path), the baked props (data/overlays/props.json.gz) and the readings
+Reads the store's current map (bake/shared/paths.py map_path), the props pieces (release step props) and the readings
 overlay (data/overlays/readings.json). Writes DIR/cards.md (one card a room) and DIR/rooms.json (the same, for scripts),
 default under storage/ (bake/shared/paths.py storage(): remade by a command, never committed). Map ids are the export's own
 (the numbers capture views use); keys are the overlays' (mume:<server id>, else fp:<fingerprint>).
@@ -24,6 +24,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from bake.shared import keys, paths  # noqa: E402
+from bake.props import released as props_released  # noqa: E402
 from bake.inputs.pandora_survey import load_mmapper  # noqa: E402
 ROOT = paths.ROOT
 
@@ -71,7 +72,7 @@ def main(argv=None):
         ap.error('give --area or --rooms (or --areas to list them)')
     wanted = set(a.rooms.split(',')) if a.rooms else None
     room_keys = keys.overlay_keys(mm)
-    baked = json.load(gzip.open(os.path.join(ROOT, 'data/overlays/props.json.gz')))['rooms']
+    baked = props_released.rooms()
     readings = json.load(open(os.path.join(ROOT, 'data/overlays/readings.json'), encoding='utf-8'))['rooms']
     rooms = []
     for i, r in mm.items():

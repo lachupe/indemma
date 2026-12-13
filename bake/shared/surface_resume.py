@@ -3,9 +3,9 @@ stage 2 does not stamp the rooms nor solve the surface again (FEAT.107).
 
 A release bakes twice (bake/release.sh): stage 1 the land without ledges, stage 2 the same inputs with the ledges' courses the
 client planned on stage 1's land. The courses count only in surface_bake.build()'s notch (notch_ledges(), after the crags and the blades)
-and in what follows it, so everything build() does before the notch is the same in both stages: about 120 s of stage 2. A release (world_bake.py --tile-pieces) keeps that state in bake/shared/paths.py bake_keep(), beside the
-checkout's piece store, and reads it back when the key matches: stage 2 of the same release, and every later bake of the same inputs; then
-runs the notch and the rest as before. fine_stage.fine_stamp() (the rooms stamped, settled, the hand's floors, the mountains' field: about
+and in what follows it, so everything build() does before the notch is the same in both stages: about 120 s of stage 2. Stage 1 (step 5, world_bake.py --keep) keeps that state in its
+out/keep and stage 2 (step 7, --kept) reads it back from its in/keep when the key matches (Keep: a miss fails stage 2, which never makes
+stage 1's state again); then runs the notch and the rest as before. fine_stage.fine_stamp() (the rooms stamped, settled, the hand's floors, the mountains' field: about
 60 s) is kept the same way in DIR/stamp. The bytes are the same: the state is a pickle of exact values (the grid in float32, the cut bits,
 the water, the held points, the tiles' stats and the fork context surface_bake's modules read, the SurfaceContext), restored into the same objects.
 
@@ -25,6 +25,7 @@ import json
 import os
 import pickle
 import sys
+from typing import NamedTuple
 
 import numpy as np
 
@@ -34,6 +35,31 @@ PROJECT = os.path.dirname(os.path.dirname(HERE))
 TOOLS = os.path.join(PROJECT, "tools")
 KEEP = 1
 VERSION = b"surface-resume 4"
+
+
+class NotKept(RuntimeError):
+    """A step that reads a state only (Keep.fixed) found none under its key: the step before it did not make this state."""
+
+
+class Keep(NamedTuple):
+    """Where a release step keeps its states (tile_keep.resume_of()): stage 1 in its out/ (`fixed` False: it makes and keeps them), stage 2
+    from its in/ (`fixed`: it reads them only, and a miss is NotKept, never stage 1's work made again)."""
+    folder: str
+    fixed: bool = False
+
+    def within(self, name):
+        return self._replace(folder=os.path.join(self.folder, name))
+
+    def load(self, key, parts=None, say=None):
+        state = load(self.folder, key, parts, say)
+        if state is None and self.fixed:
+            raise NotKept("%s holds no state under %s: stage 1 keeps it (world_bake.py --keep), stage 2 reads it only (--kept)" % (self.folder, key[:12]))
+        return state
+
+    def save(self, key, state, parts=None, reads=None, code=None):
+        if self.fixed:
+            raise NotKept("%s is read only (--kept): no state is kept there" % self.folder)
+        save(self.folder, key, state, parts, reads=reads, code=code)
 
 
 def parts_of(inputs, mode, tiles):

@@ -34,6 +34,7 @@ import hashlib
 import json
 import math
 import pickle
+import time
 
 import numpy as np
 
@@ -300,6 +301,7 @@ class Memo:
         self.deps = {}
         self.land_sign = {}
         self._models = None
+        self._retired = []
 
     def view(self, c, sp):
         """Puts every view piece (side_view), then reads the side_first step's dirty set from them."""
@@ -373,21 +375,37 @@ class Memo:
         register(props, models)
         return sf.renumber_looks(out, looks)
 
+    def _held(self, d, kind):
+        """The keys a stopped run of `d`'s step finished (Dirty.resumed()), none when a model's size changed (who read which is not kept)."""
+        return set() if self.models_changed() else d.resumed(kind)
+
+    def _fresh(self, d, kind, step, todo, fn):
+        """{key: fn(key)} for `todo`, each put as `kind` as it comes and committed (Dirty.checkpoint()): a stopped run keeps them."""
+        fresh = {}
+        started = time.monotonic()
+
+        def take(k, data):
+            fresh[k] = data
+            d.put(kind, k, data)
+            d.checkpoint()
+        piece_runner.as_done(fn, todo, piece_runner.workers_for(step, len(todo)), take, step)
+        self.report.setdefault("by_view", {})[step] = "%d computed, %.1f s" % (len(todo), time.monotonic() - started)
+        return fresh
+
     def first(self, c, sp, keys):
         """{key: candidates(c, key)} for `keys` in order: computed for the dirty ones, the rest from the store."""
         d = Dirty(FIRST, VIEW_KINDS, store=self.store)
         try:
-            dirty = self._dirty(d, keys)
+            dirty = self._dirty(d, keys) - self._held(d, K_FIRST)
             kept = d.all_bytes(K_FIRST)
             out = {}
-            fresh = piece_runner.compute(FIRST, [k for k in keys if k in dirty or kept.get(k) is None], lambda k: self._compute(sp, c, k))
+            fresh = self._fresh(d, K_FIRST, FIRST, [k for k in keys if k in dirty or kept.get(k) is None], lambda k: self._compute(sp, c, k))
             for k in keys:
-                data = kept.get(k) if k not in dirty else None
-                if data is None:
-                    data = fresh[k]
-                    d.put(K_FIRST, k, data)
+                data = fresh.get(k)
+                if data is not None:
                     self.report["computed_first"] += 1
                 else:
+                    data = kept[k]
                     self.report["kept_first"] += 1
                 out[k] = self._use(data)
             for k in sorted(set(kept) - set(keys)):
@@ -414,18 +432,17 @@ class Memo:
         d = Dirty(LAID, VIEW_KINDS + (K_GIVEN,), store=self.store)
         try:
             moved = d.keys(K_GIVEN)
-            dirty = self._dirty(d, sorted(given)) | (set(given) if moved is ALL else set(moved))
+            dirty = (self._dirty(d, sorted(given)) | (set(given) if moved is ALL else set(moved))) - self._held(d, K_LAID)
             kept = d.all_bytes(K_LAID)
             out = {}
-            fresh = piece_runner.compute(LAID, [k for k in sorted(given) if k in dirty or kept.get(k) is None],
-                                         lambda k: self._compute(sp, c, k, given[k]))
+            fresh = self._fresh(d, K_LAID, LAID, [k for k in sorted(given) if k in dirty or kept.get(k) is None],
+                                lambda k: self._compute(sp, c, k, given[k]))
             for k in sorted(given):
-                data = kept.get(k) if k not in dirty else None
-                if data is None:
-                    data = fresh[k]
-                    d.put(K_LAID, k, data)
+                data = fresh.get(k)
+                if data is not None:
                     self.report["computed_laid"] += 1
                 else:
+                    data = kept[k]
                     self.report["kept_laid"] += 1
                 out[k] = self._use(data)
             for k in sorted(set(kept) - set(given)):
@@ -435,11 +452,12 @@ class Memo:
             d.close()
         return out
 
-    def by_view(self, step, views, compute=None, compute_many=None, common=None):
+    def by_view(self, step, views, compute, common=None, part=1):
         """{key: value} for every key of `views` ({key: the canon() of what the call for `key` reads}): computed again where its view changed
         (step `step`_view's kind `step`_view:in, read by step `step`, whose kind `step`:out holds the pickled values), every key where
-        `common` (the bytes of what every call reads) changed. `compute(key)` one at a time, or `compute_many([keys])` -> {key: value} (a
-        pool). The frames' land (frame_land.make_all()) and the frames' storeys (side_frames.lay_storeys()) run through this."""
+        `common` (the bytes of what every call reads) changed. `compute(keys)` -> {key: value} for `part` keys at a time, in the pool,
+        each part put as it is done. The frames' land (frame_land.make_all()), the frames' storeys (side_frames.lay_storeys()) and the
+        sides' census (parts of CENSUS_PART: a call has a cost of its own) run through this."""
         vstep, vkind, okind = step + "_view", step + "_view:in", step + ":out"
         ckind = step + "_view:common"
         v = Dirty(vstep, [], store=self.store)
@@ -456,27 +474,29 @@ class Memo:
         d = Dirty(step, [vkind, ckind], store=self.store)
         try:
             moved, moved_common = d.keys(vkind), d.keys(ckind)
-            dirty = set(views) if moved is ALL or moved_common or self.models_changed() else set(moved)
+            dirty = (set(views) if moved is ALL or moved_common or self.models_changed() else set(moved)) - self._held(d, okind)
             kept = d.all_bytes(okind)
             todo = [k for k in sorted(views) if k in dirty or k not in kept]
-            if compute_many is not None:
-                fresh = compute_many(todo) if todo else {}
-            else:
-                fresh = piece_runner.compute(step, todo, compute)
+            fresh = {}
+            started = time.monotonic()
+            parts = [tuple(todo[at:at + part]) for at in range(0, len(todo), part)]
+
+            def take(_keys, values):
+                for k, value in values.items():
+                    fresh[k] = pack(pickle.dumps(value, protocol=PICKLE))
+                    d.put(okind, k, fresh[k])
+                d.checkpoint()
+            piece_runner.as_done(compute, parts, piece_runner.workers_for(step, len(parts)), take, step)
             out = {}
             for k in sorted(views):
-                if k in fresh:
-                    data = pack(pickle.dumps(fresh[k], protocol=PICKLE))
-                    d.put(okind, k, data)
-                else:
-                    data = kept[k]
-                out[k] = pickle.loads(unpack(data))
+                out[k] = pickle.loads(unpack(fresh[k] if k in fresh else kept[k]))
             for k in sorted(set(kept) - set(views)):
                 d.remove(okind, k)
             d.done()
         finally:
             d.close()
-        self.report.setdefault("by_view", {})[step] = "%d computed, %d from the store" % (len(todo), len(views) - len(todo))
+        self.report.setdefault("by_view", {})[step] = "%d computed, %d from the store, %.1f s" % (len(todo), len(views) - len(todo),
+                                                                                                    time.monotonic() - started)
         return out
 
     def models_changed(self):
@@ -487,9 +507,17 @@ class Memo:
             from bake.side_pieces import side_kits as sk
             from bake.planes import building_size as bs
             changed = []
+            self._retired = []
             for name, data in sorted(self.store_rows(K_MODELS).items()):
+                if data is None:
+                    continue
                 kind, _, f = name.partition(":")
-                now = sk.box(f) if kind == "box" else bs.model_size(f)
+                try:
+                    now = sk.box(f) if kind == "box" else bs.model_size(f)
+                except FileNotFoundError:
+                    self._retired.append(name)
+                    changed.append(f)
+                    continue
                 if pack(canon(now)) != data:
                     changed.append(f)
             self._models = changed
@@ -509,6 +537,8 @@ class Memo:
                 d.put(K_MODELS, "box:" + f, pack(canon(v)))
             for f, v in sorted(bs.BOUNDS.items()):
                 d.put(K_MODELS, "size:" + f, pack(canon(v)))
+            for name in self._retired:
+                d.remove(K_MODELS, name)
             d.done()
         finally:
             d.close()

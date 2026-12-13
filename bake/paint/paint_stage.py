@@ -1,7 +1,8 @@
 """The paint after the planes stage (BAKE.3 step 2b): paint.bin and paint_ways.bin made on the final plates, and corridors.bin written from the
 final land, each once.
 
-    python3 bake/paint/paint_stage.py WORLD --inputs SURFACE_INPUTS.pkl
+    python3 bake/paint/paint_stage.py WORLD --inputs SURFACE_INPUTS.pkl                     in place (a world bake without release steps)
+    python3 -m bake.paint.paint_stage --in=IN --out=OUT [--stage=world]                     release step 7p (inputs from the piece store)
 
 The surface (tools/surface_bake.py) makes the plates, the walks and the cuts, and the planes stage (tools/planes_faces_stage.py) moves the plates'
 middles and stands to its cores and lets the land follow. The paint used to be made with the surface and held against the planes stage by
@@ -11,7 +12,7 @@ alone (the planes stage reads and changes it), and this runs after the planes st
 middle `c`, its eight radii `r`), the paint is made on them, and the floors the walks end at and the z of their lines are read from the final
 land (corridors.bin, which the planes stage reads as the surface made it, is written again here, the one place that sets its heights).
 
-It reads and writes WORLD through one held WorldFolder and flushes once: paint.bin, paint_ways.bin, corridors.bin, world.json."""
+It reads and writes through one held WorldFolder and flushes once: paint.bin, paint_ways.bin, corridors.bin, and world.json in place."""
 from __future__ import annotations
 
 import argparse
@@ -31,7 +32,7 @@ from bake.shared import ctx  # noqa: E402
 from bake.shared.common import log  # noqa: E402
 from bake.shared.ctx import tiles_of  # noqa: E402
 from bake.shared.grid import FINE  # noqa: E402
-from bake.surface.paint_files import write_paint  # noqa: E402
+from bake.surface.paint_files import merge_entry, put_entry, write_paint  # noqa: E402
 from bake.surface.corridor_rows import corridor_rows
 from bake.surface.owned_cells import owned_cells  # noqa: E402
 from bake.shared.surface_recipe import UNIT  # noqa: E402
@@ -101,20 +102,19 @@ def final_corridors(C, world, rows):
     return changed
 
 
-def run(folder, inputs_path, say=log, workers=None, store_step=None):
-    """The stage on the world folder `folder`; returns its report {plates_moved, corridors_new_ends, paint: stats}."""
+def run(folder, inputs, say=log, workers=None, store_step=None, out=None):
+    """The stage on the world folder `folder`, its files written into `out` (`folder` unless given); returns its report {plates_moved,
+    corridors_new_ends, paint: stats, entry: world.json `surface.paint`'s fields it sets (merge_entry())}. Without `out` it writes world.json
+    with them (paint_files.merge_entry()); with `out` (a release step) world.json is the cover step's, which merges them."""
     from bake.paint import surface_paint
     from bake.surface import constraint_pieces
     from bake.shared.common import Clock
     clock = Clock()
     t0 = time.time()
-    with open(inputs_path, "rb") as handle:
-        inputs = pickle.load(handle)
-    clock.lap("inputs pickle")
     workers = workers or ctx.machine_workers()
     C = constraint_pieces.constraints(inputs, workers, say, "paint_stage")
     clock.lap("build_constraints")
-    world = WorldFolder(folder, held=True)
+    world = WorldFolder(folder, held=True, out=out)
     meta = world.load("world.json")
     surface = world.load("surface.json")
     C.owned = owned_cells(C)
@@ -130,13 +130,12 @@ def run(folder, inputs_path, say=log, workers=None, store_step=None):
     clock.lap("paint_layers")
     if paint is None:
         say("paint after the planes: nothing owned, no paint")
-        return {"plates_moved": len(moved), "corridors_new_ends": 0, "paint": None}
-    entry = write_paint(world, {"paint": paint["paint"], "ways": paint["ways"], "cells": paint["cells"], "stats": paint["stats"]})
-    here = meta["surface"]["paint"]
-    for key in ("points", "ways"):
-        here[key] = entry[key]
-    here.update({"written": True, "file": "paint.bin", "cells": paint["cells"], "stats": paint["stats"]})
-    world.dump("world.json", meta, indent="\t", ensure_ascii=False)
+        return {"plates_moved": len(moved), "corridors_new_ends": 0, "paint": None, "entry": {}}
+    written = write_paint(world, {"paint": paint["paint"], "ways": paint["ways"], "cells": paint["cells"], "stats": paint["stats"]})
+    entry = {"points": written["points"], "ways": written["ways"], "written": True, "file": "paint.bin", "cells": paint["cells"], "stats": paint["stats"]}
+    if out is None:
+        merge_entry(meta, entry)
+        world.dump("world.json", meta, indent="\t", ensure_ascii=False)
     clock.lap("write_paint")
     rows = corridor_rows(C)
     new_ends = final_corridors(C, world, rows)
@@ -147,16 +146,49 @@ def run(folder, inputs_path, say=log, workers=None, store_step=None):
     say(clock.line("paint_stage"))
     say("paint after the planes: %d plates moved by the planes stage, paint over %s cells, %d walks' ends at the final floors, in %.0fs; written once: %s" % (
         len(moved), paint["cells"], new_ends, time.time() - t0, ", ".join(names)))
-    return {"plates_moved": len(moved), "corridors_new_ends": new_ends, "paint": paint["stats"]}
+    return {"plates_moved": len(moved), "corridors_new_ends": new_ends, "paint": paint["stats"], "entry": entry}
+
+
+def release(in_dir, out_dir, stage, say=log):
+    """Release step 7p: the surface's inputs from the piece store (put by the world bake), the world read from `in_dir`, paint.bin,
+    paint_ways.bin and corridors.bin written into `out_dir`, world.json's fields put back as a piece (paint_files.put_entry())."""
+    from bake.shared.store import Store, store_path
+    from bake.surface import constraint_pieces
+    path = store_path()
+    constraint_pieces.announce({"store": path})
+    store = Store(path, create=False)
+    try:
+        inputs = constraint_pieces.inputs_of(store.reader(), stage)
+    finally:
+        store.close()
+    report = run(in_dir, inputs, say=say, store_step="paint." + stage, out=out_dir)
+    store = Store(path)
+    try:
+        put_entry(store, stage, report["entry"])
+    finally:
+        store.close()
+    return report
 
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("world")
-    ap.add_argument("--inputs", required=True, help="the surface's inputs the bake pickled (--surface-dump)")
+    ap.add_argument("world", nargs="?", help="a world folder read and written in place, with --inputs")
+    ap.add_argument("--inputs", help="the surface's inputs the bake pickled (--surface-dump)")
     ap.add_argument("--tiles-store", default=None, metavar="STEP", help="the paint tiles as pieces of STEP in the piece store (bake/paint/paint_tiles.py, FEAT.517)")
+    ap.add_argument("--in", dest="in_dir", help="release step 7p: the step's in/ folder (the surface's inputs from the piece store)")
+    ap.add_argument("--out", help="release step 7p: the step's out/ folder")
+    ap.add_argument("--stage", default="world", help="release step 7p: the bake stage whose pieces it reads and writes")
     a = ap.parse_args(argv)
-    run(a.world, a.inputs, store_step=a.tiles_store)
+    if a.in_dir:
+        if not a.out or a.world or a.inputs:
+            ap.error("--in goes with --out, without WORLD or --inputs")
+        release(a.in_dir, a.out, a.stage)
+        return 0
+    if not (a.world and a.inputs):
+        ap.error("WORLD and --inputs, or --in and --out")
+    with open(a.inputs, "rb") as handle:
+        inputs = pickle.load(handle)
+    run(a.world, inputs, store_step=a.tiles_store)
     return 0
 
 

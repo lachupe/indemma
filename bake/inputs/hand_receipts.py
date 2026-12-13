@@ -1,7 +1,8 @@
 """A hand row's receipt (FIX.832, Fable H2, registry row `hand.receipt`): every hand row ends each bake with exactly one answer.
 
     note(book, file, row, field, verdict, why="")    # the one writer: a reader of a hand row calls it where it uses the row
-    write(folder, book)                               # data/world/hand_receipts.json (the bake's write stage)
+    write(folder, book)                               # data/world/hand_receipts.json (the bake's write stage, or release step 7s)
+    put_book(store, book, stage) / book_of(reader, stage)   # the story's book as a piece, world bake to release step 7s
     elevation_receipts(book, entries, floors)         # the rooms' `elevation` lines, after the story's floors are read back
     set_in_receipts(book, raw, results)               # the heights' `set_in` statements
 
@@ -63,6 +64,23 @@ def write(folder, book):
                    "counts": counts(book), "receipts": receipts(book)}, handle, separators=(",", ":"))
         handle.write("\n")
     return path
+
+
+def book_kind(stage):
+    return "hand_receipts." + stage
+
+
+def put_book(store, book, stage):
+    """The story's book of world bake stage `stage` as one piece (release step 7s answers the hand lines' sides in it and writes the file)."""
+    with store.tx() as tx:
+        tx.put(book_kind(stage), "book", book, "land." + stage)
+
+
+def book_of(reader, stage):
+    book = reader.get(book_kind(stage), "book")
+    if book is None:
+        raise LookupError("no %s piece in the store: the world bake of stage %s has not put its receipt book" % (book_kind(stage), stage))
+    return book
 
 
 def elevation_receipts(book, entries, floors):

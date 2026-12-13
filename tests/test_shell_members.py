@@ -104,6 +104,12 @@ class Readers(unittest.TestCase):
                                 found.append(os.path.relpath(path, ROOT))
         self.assertEqual(found, [])
 
+    def test_cave_shell_step_requires_edges_and_never_falls_back_to_data_world(self):
+        from bake.cave_shell import step
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaises(ValueError):
+                step.run(folder)
+
 
 if __name__ == "__main__":
     unittest.main()

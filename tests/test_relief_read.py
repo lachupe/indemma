@@ -916,6 +916,9 @@ if __name__ == "__main__":
     unittest.main()
 
 
+MASKS = {"a": {"mask": []}}
+
+
 class Restamp(unittest.TestCase):
     def reading(self, folder, rooms, ring, with_=()):
         import json
@@ -925,26 +928,51 @@ class Restamp(unittest.TestCase):
                        "rooms": {key: {"height": 1.0} for key in rooms}, "ring": [{"room": key, "height": 2.0} for key in ring]}, handle)
         return path
 
-    def test_a_reading_of_this_maps_rooms_takes_the_digest_and_keeps_its_content(self):
-        import json
+    def test_a_reading_of_this_maps_rooms_is_put_into_the_store_with_the_digest_and_its_content(self):
         import tempfile
+        from bake.shared import step_pieces
         with tempfile.TemporaryDirectory() as folder:
             path = self.reading(folder, ["mm:1", "mume:2"], ["mm:3"])
-            self.assertIsNone(rr.restamp(path, "a", "map", "f" * 40, {"mm:1": 1, "mume:2": 2, "mm:3": 3}, []))
+            store_file = os.path.join(folder, "pieces.sqlite")
             with open(path, encoding="utf-8") as handle:
-                data = json.load(handle)
+                before = handle.read()
+            self.assertIsNone(rr.restamp(path, {}, "map", "f" * 40, {"mm:1": 1, "mume:2": 2, "mm:3": 3}, MASKS, store_file))
+            data = step_pieces.relief("a", store_file)
             self.assertEqual(data["inputs"]["map"], {"file": "map", "sha1": "f" * 40})
             self.assertEqual(sorted(data["rooms"]), ["mm:1", "mume:2"])
             self.assertEqual(data["ring"], [{"room": "mm:3", "height": 2.0}])
+            with open(path, encoding="utf-8") as handle:
+                self.assertEqual(handle.read(), before)
 
-    def test_a_reading_naming_a_room_this_map_has_not_or_read_with_other_areas_is_left(self):
+    def test_a_reading_naming_a_room_this_map_has_not_or_read_with_other_areas_is_not_put(self):
         import tempfile
         with tempfile.TemporaryDirectory() as folder:
             path = self.reading(folder, ["mm:1"], ["mm:9"])
-            with open(path, encoding="utf-8") as handle:
-                before = handle.read()
-            self.assertIn("names rooms this map has not", rr.restamp(path, "a", "map", "f" * 40, {"mm:1": 1}, []))
-            self.assertIn("relief_with", rr.restamp(path, "a", "map", "f" * 40, {"mm:1": 1, "mm:9": 9}, ["b"]))
-            self.assertIn("not of b", rr.restamp(path, "b", "map", "f" * 40, {"mm:1": 1, "mm:9": 9}, []))
-            with open(path, encoding="utf-8") as handle:
-                self.assertEqual(handle.read(), before)
+            store_file = os.path.join(folder, "pieces.sqlite")
+            self.assertIn("names rooms this map has not", rr.restamp(path, {}, "map", "f" * 40, {"mm:1": 1}, MASKS, store_file))
+            recipe = {"facts": {"areas": {"a": {"relief_with": ["b"]}}}}
+            self.assertIn("relief_with", rr.restamp(path, recipe, "map", "f" * 40, {"mm:1": 1, "mm:9": 9}, MASKS, store_file))
+            self.assertFalse(os.path.exists(store_file))
+
+    def test_a_restamp_with_out_is_refused_before_anything_is_read(self):
+        import contextlib
+        import io
+        with self.assertRaises(SystemExit) as caught, contextlib.redirect_stderr(io.StringIO()) as err:
+            rr.main(["--restamp", "--out=/x/relief.json"])
+        self.assertEqual(caught.exception.code, 2)
+        self.assertIn("never --out", err.getvalue())
+
+    def test_a_reading_of_an_area_with_no_mask_or_of_none_is_not_put(self):
+        import json
+        import tempfile
+        with tempfile.TemporaryDirectory() as folder:
+            path = self.reading(folder, ["mm:1"], [])
+            store_file = os.path.join(folder, "pieces.sqlite")
+            for area in ("b", None):
+                with open(path, encoding="utf-8") as handle:
+                    data = json.load(handle)
+                data["area"] = area
+                with open(path, "w", encoding="utf-8") as handle:
+                    json.dump(data, handle)
+                self.assertIn("no area of the area masks", rr.restamp(path, {}, "map", "f" * 40, {"mm:1": 1}, MASKS, store_file) or "", area)
+            self.assertFalse(os.path.exists(store_file))

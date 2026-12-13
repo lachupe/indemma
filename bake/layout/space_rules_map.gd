@@ -289,7 +289,7 @@ const DEATH_KINDS: Array[String] = ["fire", "water", "fall", "other"]
 # (the lists: data/vocab/room_words.json, "space_rules_map.DEATH_FIRE", "DEATH_WATER", "DEATH_FALL", in the order of DEATH_KINDS)
 
 ## What a deathtrap's words say kills there, one of DEATH_KINDS (FEAT.91 packages 5 and 20, the user: "deathtraps ... usually are
-## also falls"). The one rule of the falls: fall_cell() here, MapLayout.fall_cell() and the bake's `falls` (bake/steps/bake_facts.gd,
+## also falls"). The one rule of the falls: fall_cell() here, MapLayout.fall_cell() and the bake's `falls` (bake/inputs/bake_facts_step.py,
 ## which the bake's drops (bake/side_plan/side_facts.py death_facts()) and the story's fall edges read) all ask it.
 static func death_kind(words: String) -> String:
 	var rules: Array[RegEx] = [WordLists.rx("space_rules_map.DEATH_FIRE"), WordLists.rx("space_rules_map.DEATH_WATER"), WordLists.rx("space_rules_map.DEATH_FALL")]

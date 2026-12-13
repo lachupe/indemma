@@ -36,7 +36,7 @@ SCHEMA = 1
 
 
 
-from bake.shared import common, step_rows  # noqa: E402
+from bake.shared import common, reads, step_rows  # noqa: E402
 
 _DECLARED = step_rows.read(PROJECT)
 NO_BYTES = step_rows.runner(_DECLARED)
@@ -45,8 +45,6 @@ CODE = {name: tuple(record["python"]) for name, record in _CODES.items()}
 CODE_STOP = {name: tuple(record.get("stop", ())) + ("bake.needs",) + NO_BYTES for name, record in _CODES.items()}
 GODOT_CODE = {
     "layout_rooms": ("bake/steps/layout_rooms.gd", "bake/layout_rooms/transform_layout_rooms.py"),
-    "settle": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
-    "census": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
     "edge_land": ("bake/steps/edge_land.gd", "bake/edge_land/transform_edge_land.py", "bake/edges/edge_pieces.py", "bake/shared/store.py", "bake/shared/dirty.py",
                   "bake/edge_land/answers.py", "bake/edge_land/land_cells.py", "bake/edge_land/land_cells_step.py", "bake/edge_land/side_banks.py", "bake/shape_checks.py", "bake/shared/land_codecs.py", "bake/shared/world_io.py",
                   "bake/shared/fineio.py"),
@@ -54,6 +52,7 @@ GODOT_CODE = {
     # every way through a side (WaySides) of the edge table
     "ways": ("bake/steps/bake_ways.gd", "bake/ways/way_rules.gd", "src/shared/map/way_records.gd"),
     "far_tiles": ("bake/steps/far_tiles.gd",),
+    "far_rasters": ("bake/steps/far_rasters.gd",),
     "room_tiles_produce": ("bake/room_tiles/produce.gd",),
 }
 
@@ -187,6 +186,7 @@ def static_code(step, project=PROJECT):
         return ""
     parts = godot_sums(row.godot, project=project) if row.godot else {}
     for rel in row.data:
+        reads.touch(os.path.join(project, rel))
         parts[rel] = _code_sha(os.path.join(project, rel))
     return key(parts)
 
@@ -197,6 +197,7 @@ def _row_code(row, root, project):
         return python
     parts = godot_sums(row.godot, project=project) if row.godot else {}
     for rel in row.data:
+        reads.touch(os.path.join(project, rel))
         parts[rel] = _code_sha(os.path.join(project, rel))
     parts["python"] = python
     return key(parts)
@@ -210,14 +211,17 @@ KNOBS = (
     "PF_WORD_CLIFFS",
     "PLACE_BY_HAND_LAYER", "SHAPE_LAND_ONLY", "PYTHONHASHSEED", "MUME_BAKE_ARDA_CACHE", "MUME_BAKE_CALL_CACHE",
     "MUME_BAKE_TRACE", "MUME_BAKE_RUNS", "MUME_BAKE_SNAPSHOT_RUN", "MUME_BAKE_JOIN_CASE",
+    "BAKE_LOCK", "BAKE_LOCK_HELD", "BAKE_STEP_SCRATCH",
 )
 # The knobs that change how a bake runs, not what it makes (workers, traces, caches keyed by their own inputs, where snapshots go, the C
 # kernels with their Python twins), not recorded: two bakes of the same inputs differ by none of them (BAKE.17: a release's run folder
 # made the same bake's manifest.json differ). PYTHONHASHSEED stays: every entry pins it to 0.
 RUN_KNOBS = ("BAKE_WORKERS", "BAKE_JOBS", "MUME_BAKE_TRACE", "MUME_BAKE_RUNS", "MUME_BAKE_SNAPSHOT_RUN", "MUME_BAKE_ARDA_CACHE",
-             "MUME_BAKE_CALL_CACHE", "MUME_BAKE_NATIVE", "MUME_PLANES_IN_PROCESS", "MUME_BAKE_JOIN_CASE")
+             "MUME_BAKE_CALL_CACHE", "MUME_BAKE_NATIVE", "MUME_PLANES_IN_PROCESS", "MUME_BAKE_JOIN_CASE", "BAKE_LOCK", "BAKE_LOCK_HELD",
+             "BAKE_STEP_SCRATCH")
 
 # name -> (kept: "world" the store's world pack, "git" committed, "bake" only in the bake's folder; whether the client loads it)
+WAYS_RECORDS = "ways.json.gz"
 OUTPUTS = {
     "classes.bin": ("world", True),
     "cuts.bin": ("world", True),
@@ -307,6 +311,7 @@ RELEASE_COMMITS = ("data/store.json", "data/overlays/found.json", "data/overlays
 PACK_EXTRAS = {"world": ("reading_targets.json",)}
 
 
+@reads.for_caller
 def outputs_off(folder, outputs):
     """The outputs of manifest.json (name: {sha256}) that a folder does not hold as recorded: "name missing" or "name" for a wrong sum.
     An output kept "bake" (side_kinds.json: not in the store, not committed) is skipped when absent, its sum still checked when present."""
@@ -700,7 +705,8 @@ def code_keys():
     return keys
 
 
-def stamp_code(project=PROJECT):
+@reads.for_caller
+def stamp_code(manifest_path):
     """What the quick world's stamp (height_quick_world.sh) holds of the code: the Python steps' code keys, and for each Godot step not its
     script keys but the output it made, as the release's manifest records it (the `arg:settle|census|ledges` input sums of
     data/world/manifest.json, `missing` where it has none). Freshness follows the outputs (FIX.358: a Godot change that
@@ -709,7 +715,7 @@ def stamp_code(project=PROJECT):
     changes its sum and the stamp."""
     keys = {step: code_key(*entries, stop=CODE_STOP.get(step, ())) for step, entries in CODE.items()}
     try:
-        with open(os.path.join(project, "data", "world", "manifest.json")) as handle:
+        with open(manifest_path) as handle:
             held = json.load(handle).get("inputs", {})
     except (OSError, ValueError):
         held = {}
@@ -806,6 +812,7 @@ def gd_code(text):
     return "\n".join(line for line in (line.rstrip() for line in kept.splitlines()) if line)
 
 
+@reads.for_caller
 def file_sha(path):
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
@@ -814,6 +821,7 @@ def file_sha(path):
     return digest.hexdigest()
 
 
+@reads.for_caller
 def tree_sums(path):
     """{relative name: sha256} of every file under a folder (or the file itself under "")."""
     if os.path.isfile(path):

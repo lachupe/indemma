@@ -61,18 +61,18 @@ def json_value(path: str):
     return paths.read_json(path)
 
 
-def write_twin(path: str, value=None) -> str:
-    """Writes the twin of the JSON file `path` (its value `value` when the caller has it, else read from `path`), beside it and
-    renamed into place. Returns the twin's path."""
+def write_twin(path: str, value=None, into=None) -> str:
+    """Writes the twin of the JSON file `path` (its value `value` when the caller has it, else read from `path`), beside it (or in the
+    folder `into`) and renamed into place. Returns the twin's path."""
     if value is None:
         value = json_value(path)
-    return godot_bytes.write_file(twin_path(path), file_bytes(value))
+    return godot_bytes.write_file(os.path.join(into, twin_name(path)) if into else twin_path(path), file_bytes(value))
 
 
-def twin_all(folder: str, skip=()) -> list:
+def twin_all(folder: str, skip=(), into=None) -> list:
     """The twin of every TWINNED file `folder` holds whose name is not in `skip` (bake/shared/game_rows.py passes its row files, which it
-    writes itself); the twins written."""
-    return [write_twin(os.path.join(folder, name)) for name in TWINNED
+    writes itself), beside it or in the folder `into`; the twins written."""
+    return [write_twin(os.path.join(folder, name), into=into) for name in TWINNED
             if name not in skip and os.path.exists(os.path.join(folder, name))]
 
 

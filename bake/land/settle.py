@@ -29,7 +29,7 @@ from bake.inputs.rect_points import rect_of
 # rule, with the constants of MapLayout. What the layout finds out rather than works out -- the rivers under the bridges
 # (place_under_bridges()), the decks (find_decks()), the bridges (bridges_among()), the vessels and the bridges a hand
 # stood over dry land, the deathtraps, the water whose words say the sea's, the spaces that hold a bank of a bridge --
-# comes from the layout through bake/steps/bake_facts.gd (--settle FILE).
+# comes from the layout through bake/inputs/bake_facts_step.py (settle_input pieces).
 
 BRIDGE_CLEARANCE = 5.0
 BRIDGE_CLEARANCE_MIN = 1.5            # a deck stands at its banks' level; over the water it clears this much at least (round 3)
@@ -54,7 +54,7 @@ OFFSETS = {"west": (-1, 0), "north": (0, 1), "east": (1, 0), "south": (0, -1)}
 
 class Settling:
     """The facts settle_surface() reads, over the map's rooms: terrain and exits from the map (`rooms`), where each stands
-    (`cell`), and the layout's finds (`facts`, a bake/steps/bake_facts.gd file)."""
+    (`cell`), and the layout's finds (`facts`, a bake/inputs/bake_facts_step.py file)."""
 
     def __init__(self, rooms, cell, facts, land_of_cell):
         self.rooms = rooms
@@ -492,13 +492,13 @@ def land_means(coarse, box, texels, width):
     return land
 
 
-def rect_parity(rooms, in_spaces, realised, census_path, restoried=frozenset()):
-    """The bake's rects against the layout's (a census of tools/arrow_census.gd): every room the census puts in the
+def rect_parity(rooms, in_spaces, realised, census_doc, restoried=frozenset()):
+    """The bake's rects against the layout's (step 4's `census_storyoff` pieces): every room the census puts in the
     world frame on storey 0 against rect_of() here. {"compared", "different", "not_in_the_census", "census_only", "first"}.
     `restoried`: the rooms the story moved between storeys (storeys_dropped, a hand statement's storey), which the census of
     the shipped layers has on the other storey: left out of both sides."""
-    with open(census_path) as handle:
-        census = json.load(handle)["rooms"]
+    from bake.shared import step_pieces
+    census = census_doc["rooms"]
     compared, different, first = 0, 0, []
     stamped = set(stamped_rooms(rooms, in_spaces, realised)) - restoried
     seen = set()
@@ -514,15 +514,14 @@ def rect_parity(rooms, in_spaces, realised, census_path, restoried=frozenset()):
             different += 1
             if len(first) < 20:
                 first.append({"room": key, "bake": [round(v, 4) for v in ours], "layout": entry["rect"]})
-    return {"census": os.path.basename(census_path), "compared": compared, "different": different,
+    return {"census": step_pieces.label(step_pieces.CENSUS), "compared": compared, "different": different,
             "not_in_the_census": len(stamped - seen), "census_only": len(seen - stamped), "first": first}
 
 
-def settling_of(path, rooms, coarse, box, texels, width, held=()):
-    """The Settling over the bake's rooms and final coarse surface, from a bake/steps/bake_facts.gd file (`--settle`). `held`: the rooms of a
+def settling_of(settle, rooms, coarse, box, texels, width, held=()):
+    """The Settling over the bake's rooms and final coarse surface, from step 4's `settle_input` pieces. `held`: the rooms of a
     house model (bake/land/house_solve.py), which the layout draws as an instance and the land still settles as its own."""
-    with open(path) as handle:
-        facts = json.load(handle)
+    facts = dict(settle)
     facts["surface_ids"] = sorted({str(i) for i in facts["surface_ids"] if str(i) in rooms} | {str(i) for i in held if str(i) in rooms}, key=int)
     cell = {str(i): (rooms[str(i)]["x"], rooms[str(i)]["y"], rooms[str(i)]["z"]) for i in facts["surface_ids"]}
     return Settling(rooms, cell, facts, land_means(coarse, box, texels, width))

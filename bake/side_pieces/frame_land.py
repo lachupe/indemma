@@ -960,7 +960,7 @@ def faces_of(height, water, source, order, facts, rows, bodies):
 
 
 def with_decks(facts, folder):
-    """`facts` with each room the client draws as a deck over water marked `deck_front` (water.json `deck_fronts` in `folder`: bake_facts.gd's,
+    """`facts` with each room the client draws as a deck over water marked `deck_front` (water.json `deck_fronts` in `folder`: bake_facts_step.py's,
     MapPresentation.deck_over_water(), room.deck's one owner, FIX.807), a copy; `facts` as they are without the file. A water.json made
     before the key stops the bake (ValueError): every frame's deck would vanish silently."""
     path = os.path.join(folder, "water.json") if folder else None
@@ -1055,7 +1055,7 @@ def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines
             return side_keys.canon({"rows": rows, "facts": {rid: facts.get(rid) for rid in sorted(rows)}, "kinds": {r: world_kind.get(r) for r in sorted(opens)},
                                     "fronts": fronts, "shell": shell, "mouths": mouths_here, "faces": faces, "plane": shells is not None,
                                     "ways": ways.get(fid, ())})
-        made = memo.by_view("frame_land", {fid: view(fid) for fid in args}, one)
+        made = memo.by_view("frame_land", {fid: view(fid) for fid in args}, lambda fids: {fid: one(fid) for fid in fids})
     else:
         made = {fid: one(fid) for fid in args}
     for fid in sorted(args):
@@ -1168,7 +1168,7 @@ def main(argv=None):
     side_kits.use(table)
     ids = {rid for f in (table.get("frames") or {}).values() for rid in f["rooms"]}
     wanted = wanted_rooms(table)
-    base = pw.load_world(args.map, {rid: 0.0 for rid in ids | wanted}, args.overlays)
+    base = pw.load_world(args.map, {rid: 0.0 for rid in ids | wanted}, args.overlays, None, args.world)
     print(census(run(table, base["rooms"], args.world, base["rooms"], args.out)))
     return 0
 

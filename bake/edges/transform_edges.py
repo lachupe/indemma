@@ -23,10 +23,10 @@ import sys
 from bake.edges import step as edges
 from bake.edges import edge_pieces
 from bake.inputs import transform
-from bake.shared import game_rows
-from bake.shared.common import PROJECT
+from bake.shared import game_rows, piece_runner
 from bake.edges import checks, per_room
 from bake.room_rules.room_facts import reads
+from bake.props import pieces
 from bake.room_rules.room_facts.catalogue import Catalogue
 from bake.room_rules.room_facts.layout import Layout, SPACE
 from bake.room_rules.room_facts.overlay import Overlay
@@ -34,16 +34,16 @@ from bake.room_rules.room_facts.people import People
 from bake.shared.gzip_io import gzip_writer
 
 NAME = "edges"
+FILE = "edges.json.gz"
 REACH = transform.WHOLE_MAP
 SKIPPABLE = True
-LAYOUT, LAYOUT_SPACE, META = "layout_room", "layout_space", "meta"
-INPUTS = ("room", "exit", "cell", "entry", "people", LAYOUT, LAYOUT_SPACE)
+LAYOUT, LAYOUT_SPACE, META, PROPS = "layout_room", "layout_space", "meta", "props_room"
+INPUTS = ("room", "exit", "cell", "entry", "people", LAYOUT, LAYOUT_SPACE, PROPS)
 OUTPUT = "edge"
 KINDS = per_room.KINDS
 RETIRED = ("front_stair", "edge_rank", "edge_view", "edge_named")
 CALL = "map"
 SIDES = ("west", "north", "east", "south")
-OUT = os.path.join(PROJECT, "data", "world", "edges.json.gz")
 RUN = {"map": None, "report": None}
 
 
@@ -70,7 +70,7 @@ def makers(kind, key, value):
 def tokens_of(changed, catalogue):
     found = set()
     for kind, key in changed:
-        if kind in ("room", "people"):
+        if kind in ("room", "people", PROPS):
             found.add(key)
         elif kind == "exit":
             found.add(key.rsplit(":", 2)[0])
@@ -98,7 +98,7 @@ def step_of(tx, got):
     layout = Layout({ids[k]: v for k, v in views.items() if k in ids}, bool(meta.get("paths_drawn", True)), bool(meta.get("has_elevation", False)),
                     tx.all(LAYOUT_SPACE))
     people = People({ids[k]: [str(v.get("people", "")), str(v.get("by", ""))] for k, v in tx.all("people").items() if k in ids})
-    step = edges.Step(catalogue, Overlay.load(catalogue, got.project), people, layout)
+    step = edges.Step(catalogue, Overlay.load(catalogue, got.project, props=pieces.rooms_of(tx)), people, layout)
     step.prepare()
     return step
 
@@ -119,8 +119,11 @@ def compute(calls, tx, got):
     step = step_of(tx, got)
     before = held(tx)
     changed = changed_since(tx, step.catalogue) if before else per_room.ALL
+    first_run = len(piece_runner.RUNS)
     made = per_room.run(step, before or None, changed)
     checked(step, made.pieces)
+    for line in piece_runner.report(per_room.POOL, since=first_run):
+        print(line)
     return made.pieces
 
 
@@ -179,7 +182,7 @@ def main(argv=None):
     from bake.shared.store import Store, store_path
     if argv is None and os.environ.get("PYTHONHASHSEED") != "0":
         os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, PYTHONHASHSEED="0"))
-    parser = transform.arguments("The edge table (every side of every room one edge) on the piece store: edges.json.gz.", OUT)
+    parser = transform.arguments("The edge table (every side of every room one edge) on the piece store: " + FILE + ".", None)
     parser.add_argument("--report", default=None, help="the step's report: edges by kind, the unplaced exits")
     a = parser.parse_args(argv)
     RUN.update(map=a.map or paths.map_path(), report=a.report)

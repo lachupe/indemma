@@ -10,7 +10,7 @@ BAKE = ROOT / "bake"     # the bake's code (ARCH.22b: the package and the Godot 
 
 # The two map loaders of the steps came from src/map, not tools/ (BakeLoad reads the command line for the steps): the tools'
 # conventions held for the four steps that were tools before, and still do; these two never were tools.
-FROM_SRC = ("bake_answer.gd", "bake_load.gd")
+FROM_SRC = ("bake_answer.gd", "bake_load.gd", "bake_step.gd")
 
 
 def sources(pattern):
@@ -31,10 +31,8 @@ class ToolsConventionsTest(unittest.TestCase):
         self.assertEqual(found, [])
 
     def test_no_tool_loops_over_the_command_line_by_hand(self):
-        # HeadlessWorld.argument/flag/list/values/positional; terrain_facts.gd is ARCH.13's file, converted with it
-        left = ("terrain_facts.gd",)
         found = [str(p.relative_to(ROOT)) for p in everywhere("*.gd")
-                 if p.name != "headless_world.gd" and p.name not in left
+                 if p.name != "headless_world.gd"
                  and re.search(r"^\s*for \w+: String in OS\.get_cmdline_user_args\(\):", p.read_text(encoding="utf-8"), re.M)]
         self.assertEqual(found, [])
 

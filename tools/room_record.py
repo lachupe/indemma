@@ -25,6 +25,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake.inputs import hand_layers
 from bake.shared import paths as store_paths  # noqa: E402
+from bake.props import released as props_released  # noqa: E402
 from bake.shared.gzip_io import gzip_writer  # noqa: E402
 ROOT = store_paths.ROOT
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
@@ -76,10 +77,10 @@ class Sources:
     """Every file the record joins, loaded once."""
 
     def __init__(self, map_path=None):
-        from bake.inputs import pandora_match
+        from bake.inputs import pandora_survey
         from bake.shared import keys as room_keys, paths
         self.map_path = map_path or paths.map_path()
-        self.mm = pandora_match.load_mmapper(self.map_path)
+        self.mm = pandora_survey.load_mmapper(self.map_path)
         self.keys = room_keys.overlay_keys(self.mm)
         self.rr, self.sd = {}, {}      # key -> (area, row)
         for path in sorted(glob.glob(os.path.join(ROOT, 'data/world/readings/*.jsonl.gz'))):
@@ -103,7 +104,7 @@ class Sources:
                     if line.strip():
                         row = json.loads(line)
                         self.special.setdefault(row['key'], []).append(row)
-        self.props = json_of(os.path.join(ROOT, 'data/overlays/props.json.gz'), gzip.open)['rooms']
+        self.props = props_released.rooms()
         self.layers = {}
         for name in LAYERS:
             path = os.path.join(ROOT, 'data/overlays/%s%s.json' % ('' if name in ('readings', 'layout_hand', 'places_envelopes') else 'readings_', name))

@@ -156,17 +156,24 @@ class Fixture:
         """One bake as a process of its own would run it: a new scratch folder, nothing held in memory, the reads from the start. The
         handed people file has a twin beside it that no argument names (as rooms.json.gz has rooms.var), which the windows read."""
         work = tempfile.mkdtemp(prefix="release-bake.", dir=cls.scratch)
-        people, stairs, settle, found = (os.path.join(work, *name) for name in (
-            ("people.json",), ("no_land", "front_stairs.json"), ("settle_input.json",), ("found.json",)))
+        people, stairs, found = (os.path.join(work, *name) for name in (
+            ("people.json",), ("no_land", "front_stairs.json"), ("found.json",)))
         write_json(people, cls.people)
         with open(twin_of(people), "w") as handle:
             handle.write(json.dumps(cls.people, sort_keys=True))
         write_json(stairs, {})
-        write_json(settle, {"natural": {}, "house_floors": [], "deck_fronts": {}})
+        from bake.shared import step_pieces
+        from bake.shared.store import Store, store_path
+        store = Store(store_path())
+        try:
+            with store.tx() as tx:
+                step_pieces.put_sections(tx, step_pieces.SETTLE, {"natural": {}, "house_floors": [], "deck_fronts": {}}, "bake_facts")
+        finally:
+            store.close()
         write_json(found, cls.found)
-        argv = ["--map", cls.map, "--arda", cls.arda, "--settle", settle, "--found", found, "--story-passes", str(len(PASSES)),
+        argv = ["--map", cls.map, "--arda", cls.arda, "--found", found, "--no-census", "--story-passes", str(len(PASSES)),
                 "--edges", os.path.join(work, "edges.json.gz"), "--front-stairs", stairs, "--people", people, "--tile-pieces", "land",
-                "--story-cache", story_cache, "--out", os.path.join(work, "land")]
+                "--readings", "off", "--story-cache", story_cache, "--out", os.path.join(work, "land")]
         arda_cache._MEMORY.clear()
         cls.seen = []
         cls.recording_after_windows = []

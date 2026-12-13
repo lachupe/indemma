@@ -37,7 +37,7 @@ LOG_IN_TEXT = re.compile(r'\(([\w.-]+\.log)\)')
 # the logs a retry keeps (land_package.sh keep_log) and the step each run of them writes first: an attempt wrote that log
 WRITERS = {'land.log': 'land.sh --gate', 'preflight.log': 'preflight: tools/preflight.sh', 'publish.log': 'publish: tools/publish_pending.sh'}
 PHASE_LOG = {'merge': 'merge.log', 'sync': 'sync.log', 'specs': 'apply.log', 'found': 'found-run.log',
-             'preflight': 'preflight.log', 'props': 'props-bake.log', 'publish': 'publish.log'}
+             'preflight': 'preflight.log', 'publish': 'publish.log'}
 
 
 def read(path):

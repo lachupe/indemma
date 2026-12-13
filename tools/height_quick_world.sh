@@ -33,7 +33,7 @@ done
 map="$MUME_MAP"
 [[ -f "$map/map.txt" ]] || { echo "height_quick_world.sh: no map at $map (map.conf)" >&2; exit 1; }
 [[ -f data/world/height_fine.bin ]] || { echo "height_quick_world.sh: data/world/height_fine.bin is missing (tools/store.sh pull)" >&2; exit 1; }
-stamp="$(python3 -m bake.bake_inputs stamp --map "$map" data/world/heights.json | cut -c1-16)"
+stamp="$(python3 -m bake.bake_inputs stamp --map "$map" --manifest data/world/manifest.json data/world/heights.json | cut -c1-16)"
 [[ -n "$stamp" ]] || { echo "height_quick_world.sh: no stamp (bake/bake_inputs.py stamp failed)" >&2; exit 1; }
 if (( ! force )) && [[ -f "$dir/quick.stamp" && "$(cat "$dir/quick.stamp")" == "$stamp" && -f "$dir/height_fine.bin" ]]; then
   echo "height_quick_world: $dir is current ($stamp)"
@@ -44,27 +44,20 @@ if (( check )); then
   exit 1
 fi
 work="$dir.work"
-rm -rf "$work"
-mkdir -p "$work"
+chmod -R u+w "$work" "$work.try-logs" "$work.store" 2>/dev/null || true
+rm -rf "$work" "$work.try-logs" "$work.store"
+mkdir -p "$work" "$work.try-logs" "$work.store"
 began=$(date +%s)
 echo "height_quick_world: baking the quick surface into $dir (logs in $work)"
-# The bake's inputs (recipe.py inputs, BAKE.7): the readings' facts map-wide, made anew into the work folder with every rebake (the
-# stamp above covers the readings' code, so a changed reading rebakes the world; the file in data/world is not read, it may be
-# stale), the people of every room (bake/inputs/folk.py, O1), then the story-off settle input and census, one Godot start (INDEMMA_HEIGHTS=off
-# reads no heights.json: the unlifted layout), and the edge table.
-logs=(reading_facts people bake_facts edges)
-number=0
-while IFS=$'\t' read -r _tag title line; do
-  eval "words=($line)"
-  "${words[@]}" > "$work/${logs[$number]}.log" 2>&1 \
-    || { echo "height_quick_world: FAILED: $title ($work/${logs[$number]}.log)" >&2; exit 1; }
-  number=$(( number + 1 ))
-done < <(python3 bake/recipe.py inputs "--map=$map" "--work=$work" "--facts-out=$work/reading_facts.json")
+for tag in 1m 1r 2 2p props 3l 1t 3 3r 4; do
+  env "MUME_BAKE_STORE=$work.store/pieces.sqlite" python3 -m bake.step_folders try "$tag" "--work=$work" "--map=$map" > "$work.try-logs/step$tag.try.log" 2>&1 \
+    || { echo "height_quick_world: FAILED: step $tag ($work/$tag/step.log, $work.try-logs/step$tag.try.log)" >&2; exit 1; }
+done
 # The Arda inputs: the one resolver (tools/store_paths.py arda)
 arda="$(python3 tools/store_paths.py arda)"
-mapfile -t command < <(python3 bake/recipe.py command quick "--map=$map" "--arda=$arda" "--settle=$work/settle_input.json" \
-  "--census=$work/census_storyoff.json" "--readings=$work/reading_facts.json" "--people=$work/people.json" "--out=$work/world")
-"${command[@]}" > "$work/bake.log" 2>&1 \
+mapfile -t command < <(python3 -m bake.recipe command quick "--map=$map" "--arda=$arda" "--people=$work/2p/out/people.json" \
+  "--edges=$work/3/out/edges.json.gz" "--front-stairs=$work/3l/out/front_stairs.json" "--out=$work/world")
+env "MUME_BAKE_STORE=$work.store/pieces.sqlite" "${command[@]}" > "$work/bake.log" 2>&1 \
   || { echo "height_quick_world: FAILED: world_bake.py --surface quick ($work/bake.log)" >&2; exit 1; }
 # The two bakes share the story: the rooms' floors are the release's, but for the few the rivers' drain after the solve
 # lets down by its own amount in each mode (8 rooms, at most 0.34, on 2026-10-17). More, or more than 0.5, is a fault.
@@ -77,8 +70,11 @@ differ = [(round(d, 3), key) for d, key in differ if d > 0.001]
 print("height_quick_world: %d rooms, %d floors differ from the release's: %s" % (len(release), len(differ), differ[:10]))
 sys.exit(1 if len(differ) > 50 or (differ and differ[0][0] > 0.5) or len(quick) != len(release) else 0)
 EOF
-rm -f "$work/reading_facts.json" "$work/people.json"
-mv "$work/settle_input.json" "$work/census_storyoff.json" "$work"/*.log "$work/world/"
+mv "$work"/*.log "$work.try-logs"/*.log "$work/world/"
+rmdir "$work.try-logs"
+rm -rf "$work.store"
+chmod -R u+w "$work"
+find "$work" -mindepth 1 -maxdepth 1 ! -name world -exec rm -rf {} +
 rm -rf "$dir"
 mv "$work/world" "$dir"
 rmdir "$work" 2>/dev/null

@@ -302,11 +302,11 @@ static func bound_land(file: Dictionary, catalogue: MapCatalogue, source: RoomKe
 static func write_land(dir: String, file: Dictionary) -> Error:
 	return JsonFile.write(dir.path_join(LAND_FILE), file)
 
-static func stored_placements(overlay: MapOverlay, moves: Dictionary, live_edits: bool = false, given: Dictionary = {}) -> Dictionary:
+static func stored_placements(overlay: MapOverlay, moves: Dictionary, live_edits: bool = false) -> Dictionary:
 	var state: String = str(moves.get("state", ""))
 	if state != "stored":
 		return {"state": "live" if state == "live" else "computed", "why": "the rule's moves are %s" % state, "warn": false}
-	var land: Dictionary = given if not given.is_empty() else overlay.found_land
+	var land: Dictionary = overlay.found_land
 	var made_with: String = str(land.get("placements", ""))
 	if made_with.is_empty():
 		return {"state": "computed", "why": "no found_land.json for this map in the bake folder", "warn": false}

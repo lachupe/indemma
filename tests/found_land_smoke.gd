@@ -29,10 +29,10 @@ var dir: String = ""
 static func made_up_land(x: int, _y: int) -> float:
 	return 6.0 if x >= 4 else 0.0
 
-func tool_run(words: Array, land: bool = true) -> Array:
+func tool_run(words: Array, land: bool = true, folder: String = "/world") -> Array:
 	var tool := FoundTool.new()
 	tool.echo = false
-	tool.land_dir = dir + "/world"
+	tool.land_dir = dir + folder
 	if land:
 		tool.land_override = made_up_land
 	var arguments: PackedStringArray = base.duplicate()
@@ -65,7 +65,7 @@ func stairwells(land_file: Dictionary) -> Array:
 	return ids
 
 func land_text() -> String:
-	return FileAccess.get_file_as_string(dir + "/world/" + FoundLayer.LAND_FILE)
+	return FileAccess.get_file_as_string(dir + "/out/" + FoundLayer.LAND_FILE)
 
 func land_json() -> Dictionary:
 	return JSON.parse_string(land_text())
@@ -82,7 +82,7 @@ func run() -> void:
 	var spaces_layer: Dictionary = OverlaySchema.empty()
 	check(AtomicFile.write_text(layer_path, OverlayIO.layout(spaces_layer)) == OK, "the spaces layer is written")
 	base = PackedStringArray(["--map=" + map_path, "--found=" + found_path, "--spaces=" + layer_path, "--layers=" + layer_path,
-		"--dir=" + work, "--emit=" + dir + "/layout.emit"])
+		"--dir=" + work, "--emit=" + dir + "/layout.emit", "--out=" + dir + "/out"])
 	# The first run, everything accepted: it reads no land and keeps no answer.
 	var first: Array = tool_run(["run"], false)
 	check(first[0]["code"] == FoundTool.DONE and (first[1] as FoundTool).problems.is_empty(), "the first run is done and its checks hold: %s %s %s" % [
@@ -94,8 +94,7 @@ func run() -> void:
 	for id: Variant in found["spaces"]:
 		kept = kept or (found["spaces"][id] as Dictionary).has("placed")
 	check(not kept and not (found["found"]["layers"] as Dictionary).has("land"), "found.json holds no placement answer and no land stamp: %s" % [found["found"]["layers"]])
-	check(not FileAccess.file_exists(dir + "/world/" + FoundLayer.LAND_FILE), "and no found_land.json is made by a run")
-	# The `land` verb: the answers on the land, into the bake folder.
+	check(not FileAccess.file_exists(dir + "/out/" + FoundLayer.LAND_FILE), "and no found_land.json is made by a run")
 	var landed: Array = tool_run(["land"])
 	check(landed[0]["code"] == FoundTool.DONE, "land is done: %s %s" % [landed[0]["out"], landed[0]["err"]])
 	check((landed[1] as FoundTool).land_holder() != null, "the land was laid under the rooms")
@@ -125,13 +124,13 @@ func run() -> void:
 	var tampered: Dictionary = made.duplicate(true)
 	var old_id: String = OverlayKeys.portable_space_id(str(seated[0]), reader.catalogue)
 	tampered["spaces"][old_id] = {"by": "stairwell", "seat": {"outside_at": [-9.0, -9.0], "exact": ""}, "was": {}}
-	check(JsonFile.write(dir + "/world/" + FoundLayer.LAND_FILE, tampered) == OK, "an old way's spot is written into the file")
+	check(JsonFile.write(dir + "/out/" + FoundLayer.LAND_FILE, tampered) == OK, "an old way's spot is written into the file")
 	var old: LayoutPipeline.LayoutResult = reader.lay_out_from(found.duplicate(true), true, false, tampered)
 	check(old.error.is_empty() and not (old.layout.found_placed as Dictionary).has("seats")
 		and LayoutPipeline.fingerprint(old) == LayoutPipeline.fingerprint(laid), "the old spot is not read: the layout is the same")
 	check(tool_run(["land"])[0]["code"] == FoundTool.DONE and land_text() == bytes, "land makes the file as it was")
 	# The stamp: status names the land the answers were searched on, and never asks for a refresh after the bake.
-	var fresh: Array = tool_run(["status"])
+	var fresh: Array = tool_run(["status"], true, "/out")
 	check(fresh[0]["code"] == FoundTool.DONE and str(fresh[0]["out"]).contains("searched on the land test") and not str(fresh[0]["out"]).contains("after the bake"),
 		"status says the land the answers were searched on: %s" % [fresh[0]["out"]])
 	var other_land: String = dir + "/world2"

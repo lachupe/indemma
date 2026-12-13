@@ -24,7 +24,8 @@ import sys
 import time
 
 from bake.people import transform_people
-from bake.inputs import folk, ingest, pandora_match as pm, room_reading, transform
+from bake.inputs import folk, ingest, pandora_survey, room_reading, transform
+from bake.shared import keys as room_keys
 from bake.shared import paths
 from bake.shared.common import PROJECT
 from bake.inputs.reading_store import load_readings
@@ -48,10 +49,11 @@ def whole(map_path, project, out, readings=READINGS):
     back = {k: i for i, k in keys_mod.overlay_keys(mm).items()}
     people = {k: {"people": v, "by": built["by"][k], "id": str(back[k])} for k, v in built["people"].items()}
     transform_people.dump(transform_people.document(people, built["unseated"]), os.path.join(out, FILES[0]))
-    mp = pm.load_mmapper(map_path)
-    keys = pm.overlay_keys(mp)
+    mp = pandora_survey.load_mmapper(map_path)
+    keys = room_keys.overlay_keys(mp)
     facts, _info = tf.reading_facts(set(keys.values()), mp, keys, load_readings(mp, readings), "", tf.EVERYWHERE)
-    transform_facts.write(transform_facts.document(transform_facts.unstamped(facts)), os.path.join(out, FILES[1]))
+    with open(os.path.join(out, FILES[1]), "w", encoding="utf-8") as handle:
+        json.dump(transform_facts.document(transform_facts.unstamped(facts)), handle, sort_keys=True)
 
 
 BAKE_ORDER = ((transform_facts, FILES[1]), (transform_people, FILES[0]))    # bake/recipe.py inputs()
@@ -59,14 +61,17 @@ OTHER_ORDER = BAKE_ORDER[::-1]
 
 
 def store_run(store_path, map_path, project, out, order=BAKE_ORDER):
+    from bake.shared import step_pieces
     os.makedirs(out, exist_ok=True)
     store = Store(store_path)
     try:
         got = {}
         for T, name in order:
-            got[T.NAME] = transform.run(T, store, map_path, os.path.join(out, name), READINGS, project, say=QUIET)
+            got[T.NAME] = transform.run(T, store, map_path, os.path.join(out, name) if T is transform_people else None, READINGS, project, say=QUIET)
     finally:
         store.close()
+    with open(os.path.join(out, FILES[1]), "w", encoding="utf-8") as handle:
+        json.dump(transform_facts.document(step_pieces.reading_facts(store_path)), handle, sort_keys=True)
     return got
 
 
@@ -189,7 +194,7 @@ def hand_room(d):
 
     def put(doc):
         mm = room_reading.load(paths.map_path())
-        known = set(pm.overlay_keys(mm).values())
+        known = set(room_keys.overlay_keys(mm).values())
         key = next(k for k, v in sorted(doc["rooms"].items()) if "culture" not in v and k in known)
         doc["rooms"][key]["culture"] = "dwarven"
         print("  layout_hand: %s culture dwarven" % key)

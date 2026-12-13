@@ -19,7 +19,6 @@ import os
 import sys
 
 from bake.facts import terrain_facts as T  # noqa: E402  (the rules: reading_facts(), the file's form)
-from bake.shared.common import PROJECT  # noqa: E402
 from bake.inputs.transform import WHOLE_MAP  # noqa: E402
 
 BY = 'bake/facts/terrain_facts.py reading_facts(), every room the mask, area "*"'
@@ -33,7 +32,6 @@ SKIPPABLE = True       # no input piece changed and the code key (below: the rul
 OUTPUT = "fact"
 ## the data tables the rules read besides pieces (the audit of tests/test_transform_rules.py: directions and terrain kinds at import, the
 ## recipe's heights.step_max through bake.shared.grid); they are part of the code key, so an edit to one computes every fact again
-OUT = os.path.join(PROJECT, "data", "world", "reading_facts.json")
 
 
 def all_calls(got):
@@ -62,20 +60,8 @@ def counts_of(facts):
 
 
 def document(facts):
-    """reading_facts.json's document from the facts sorted by id."""
+    """The reading facts' document from the facts sorted by id."""
     return {"schema": T.SCHEMA, "generated_by": BY, "area": T.EVERYWHERE, "what": WHAT, "counts": counts_of(facts), "facts": facts}
-
-
-def write(data, path):
-    """reading_facts.json: the header, then one fact to a line, every object's keys sorted (a piece has no key order of its own;
-    terrain_facts.json keeps terrain_facts.write()). The one writer of the file (tests/test_transform_rules.py)."""
-    head = {k: v for k, v in data.items() if k != "facts"}
-    lines = [json.dumps(head, sort_keys=True)[:-1] + ', "facts": [']
-    lines += [json.dumps(f, sort_keys=True) + ("," if n + 1 < len(data["facts"]) else "") for n, f in enumerate(data["facts"])]
-    lines.append("]}")
-    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as handle:
-        handle.write("\n".join(lines) + "\n")
 
 
 def makers(kind, key, value):
@@ -85,21 +71,20 @@ def makers(kind, key, value):
 def export(tx, got, out, say=print):
     facts = [v for _k, v in sorted(tx.all(OUTPUT).items())]
     data = document(facts)
-    write(data, out)
     info = got.notes.get(NAME) or {"counts": {}, "contradictions": []}
     for line, n in data["counts"].items():
         say("%-28s %d" % (line, n))
     for line, n in sorted(info["counts"].items()):
         say("reading: %-40s %d" % (line, n))
     say("%d contradictions (queue)" % len(info["contradictions"]))
-    say("reading facts: %d -> %s" % (len(facts), out))
+    say("reading facts: %d -> store" % len(facts))
     return len(facts)
 
 
 def main(argv=None):
     from bake.inputs import transform
-    return transform.main(sys.modules[__name__], "The room readings' height facts of every room on the piece store: reading_facts.json.",
-                          OUT, argv)
+    return transform.main(sys.modules[__name__], "The room readings' height facts of every room on the piece store.",
+                          False, argv)
 
 
 if __name__ == "__main__":

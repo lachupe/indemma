@@ -27,7 +27,7 @@ def main(argv=None):
     ap.add_argument("inputs")
     ap.add_argument("--cells", required=True)
     ap.add_argument("--dump", required=True)
-    ap.add_argument("--readings", default=None)
+    ap.add_argument("--readings", default=None, choices=("store", "off"))
     ap.add_argument("--steps", default=None)
     args = ap.parse_args(argv)
     os.environ["PYTHONHASHSEED"] = "0"
@@ -43,7 +43,14 @@ def main(argv=None):
         raise SystemExit("planes_tile_replay.py: no `write` snapshot world in %s" % args.run)
     argv0 = run["argv"]
     map_path = argv0[argv0.index("--map") + 1]
-    readings = args.readings or (argv0[argv0.index("--readings") + 1] if "--readings" in argv0 else None)
+    raw_readings = args.readings
+    if raw_readings is None:
+        if "--readings" in argv0:
+            raw_readings = argv0[argv0.index("--readings") + 1]
+        else:
+            eq = [w.split("=", 1)[1] for w in argv0 if w.startswith("--readings=")]
+            raw_readings = eq[-1] if eq else "store"
+    readings = "off" if raw_readings == "off" else "store"
     cells = tuple(int(v) for v in args.cells.split(","))
     wanted = set(args.steps.split(",")) if args.steps else None
     os.makedirs(args.dump, exist_ok=True)
@@ -68,7 +75,8 @@ def main(argv=None):
     try:
         world = os.path.join(scratch, "world")
         shutil.copytree(world_src[0], world)
-        rep = planes_faces_stage.run(world, args.inputs, map_path, cells, cells[1] - cells[0] + 1, readings=readings)
+        rep = planes_faces_stage.run(world, args.inputs, map_path, cells, cells[1] - cells[0] + 1, readings=readings,
+                                     people=argv0[argv0.index("--people") + 1], front_stairs=argv0[argv0.index("--front-stairs") + 1])
         print("planes_tile_replay: tiles %s, failed %s; arrays in %s" % (len(rep.get("tiles", [])), rep.get("failed"), args.dump))
     finally:
         shutil.rmtree(scratch, ignore_errors=True)

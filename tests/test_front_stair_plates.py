@@ -154,7 +154,7 @@ class Boxes(unittest.TestCase):
                 json.dump({"schema": 1, "rooms": rooms}, handle)
             with gzip.open(os.path.join(folder, "edges.json.gz"), "wt") as handle:
                 json.dump({"world": {"2": [0.0, 0.0, 2.0, 1.0, 0, 0.5]}, "frames": {}}, handle)
-            boxes = W.front_stair_boxes(folder)
+            boxes = W.front_stair_boxes(folder, os.path.join(folder, W.FRONT_STAIRS))
         self.assertEqual(boxes["1"], [(5.4, 5.4, 8.0, 8.0)])
         self.assertEqual(boxes["2"], [(0.0, -0.5, 1.0, 0.5)])
         self.assertNotIn("3", boxes)
@@ -162,7 +162,7 @@ class Boxes(unittest.TestCase):
     def test_a_missing_file_is_an_error_not_no_stairs(self):
         with tempfile.TemporaryDirectory() as folder:
             with self.assertRaises(FileNotFoundError):
-                W.front_stair_boxes(folder)
+                W.front_stair_boxes(folder, os.path.join(folder, W.FRONT_STAIRS))
 
 
 if __name__ == "__main__":

@@ -24,7 +24,6 @@ import os
 
 from bake.side_pieces.leaf_frame import FIELD_GATE_H, FRAME_POST_H, UNFRAMED_LEAVES
 from bake.side_pieces.yard_kinds import YARD_KINDS
-from bake.shared.common import PROJECT
 
 NAME = "ways.json.gz"
 SCHEMA = 1
@@ -263,12 +262,9 @@ GEM_BY = "bake/sockets/socket_bed.py gates_of(): the gem's palisade ring hangs i
 
 
 def sockets_in(world_dir):
-    """The socket rows of `world_dir`'s surface.json (bake/sockets/socket_bed.py), [] where it has none."""
-    path = os.path.join(world_dir, "surface.json")
-    if not os.path.exists(path):
-        return []
-    with open(path, encoding="utf-8") as handle:
-        return list(((json.load(handle).get("sockets") or {}).get("list")) or [])
+    """The socket rows of `world_dir`'s surface.json (bake/sockets/socket_bed.py; the world bake writes its `sockets` always)."""
+    with open(os.path.join(world_dir, "surface.json"), encoding="utf-8") as handle:
+        return list(json.load(handle)["sockets"]["list"])
 
 
 def gated_rows(doc, sockets):
@@ -457,18 +453,16 @@ def walled(doc, answers):
     return n
 
 
-def last_world():
-    last = path_in(os.path.join(PROJECT, "data", "world"))
-    return last if os.path.exists(last) else None
+class NoWayBake(LookupError):
+    """The store holds no run of the way bake (bake/ways/land_ways.py): every later layer reads its records, so none may go on without them."""
 
 
-def base(tx=None):
+def base(tx):
     from bake.ways import way_pieces
-    doc = way_pieces.doc(tx, SCHEMA) if tx is not None else None
-    if doc is not None:
-        return doc
-    last = last_world()
-    return plain(read(last)) if last else None
+    doc = way_pieces.doc(tx, SCHEMA)
+    if doc is None:
+        raise NoWayBake("way records: the way bake (step %s) has not run in this store" % way_pieces.BY)
+    return doc
 
 
 def layers():
@@ -476,11 +470,9 @@ def layers():
     return (("gates", gate_pieces), ("walls", wall_pieces), ("shell", shell_pieces), ("seat", seat_pieces))
 
 
-def taken(store=None, through=None):
-    tx = store.reader() if store is not None else None
+def taken(store, through=None):
+    tx = store.reader()
     doc = base(tx)
-    if doc is None or tx is None:
-        return doc
     for name, module in layers():
         module.lay(doc, tx)
         if name == through:
@@ -488,20 +480,17 @@ def taken(store=None, through=None):
     return doc
 
 
-def opened(store_path):
-    if not store_path or not os.path.isfile(store_path):
+def shell_input(store_path):
+    """The records through the walls of the store at `store_path` (the cave shell's input); None where no store is named (a bake with no
+    ways: the quick tiers)."""
+    if store_path is None:
         return None
     from bake.shared.store import Store
-    return Store(store_path, create=False)
-
-
-def shell_input(store_path):
-    store = opened(store_path)
+    store = Store(store_path, create=False)
     try:
         return taken(store, "walls")
     finally:
-        if store is not None:
-            store.close()
+        store.close()
 
 
 def put_kind(tx, kind, pieces, by):
@@ -587,11 +576,11 @@ def put_heights(doc, heights):
 FRONT_STAIRS = "front_stairs.json"
 
 
-def front_stair_boxes(world_dir):
-    """{room: [(x0, y0, x1, y1)]}: what each front stair of `world_dir`'s front_stairs.json (FrontStairs) stands on, in plan units from its
-    room's middle, read in the room's frame (RoomFrame, the edge table's world rows; a room it does not list one cell at scale 1): a way
-    down's opening, a way up's footprint. A front stair never moves: its room's plate is made where it stands (planes_region.core_holding_stairs())."""
-    path = os.path.join(world_dir, FRONT_STAIRS)
+def front_stair_boxes(world_dir, path):
+    """{room: [(x0, y0, x1, y1)]}: what each front stair of the front_stairs.json at `path` (FrontStairs, the layout step's) stands on, in
+    plan units from its room's middle, read in the room's frame (RoomFrame, the edge table's world rows of `world_dir`; a room it does not
+    list one cell at scale 1): a way down's opening, a way up's footprint. A front stair never moves: its room's plate is made where it
+    stands (planes_region.core_holding_stairs())."""
     with open(path, encoding="utf-8") as handle:
         rooms = json.load(handle).get("rooms") or {}
     with gzip.open(os.path.join(world_dir, "edges.json.gz"), "rt", encoding="utf-8") as handle:

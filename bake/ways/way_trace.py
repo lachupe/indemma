@@ -37,7 +37,8 @@ class Traced:
 
 def inputs(stage):
     from bake.cave_shell import shell_members
-    return ("room", "exit", "cell", "entry", "people", "layout_room", "layout_space", baked_layout.kind_of(baked_layout.ROOM, stage),
+    from bake.props import kinds
+    return ("room", "exit", "cell", "entry", "people", kinds.ROOM, "layout_room", "layout_space", baked_layout.kind_of(baked_layout.ROOM, stage),
             baked_layout.kind_of(baked_layout.GROUND, stage), "land_answer", shell_members.ROOM)
 
 

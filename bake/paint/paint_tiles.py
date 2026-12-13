@@ -61,7 +61,8 @@ class Reader:
 
 
 class PaintPieces:
-    """plan(C, jobs) -> the jobs to paint (the others' blocks in self.replayed); solved(win, paint, ways) for each painted one; finish()."""
+    """plan(C, jobs) -> the jobs to paint (the others' blocks in self.replayed); solved(win, paint, ways) for each painted one, put at once
+    (TileRecords.keep()); finish()."""
 
     def __init__(self, step, say=print, store=None):
         self.step, self.say = step, say
@@ -90,13 +91,18 @@ class PaintPieces:
         return todo
 
     def solved(self, win, paint, ways):
-        self.outcomes[_key(win)] = tile_bytes(paint, ways)
+        key = _key(win)
+        self.outcomes[key] = tile_bytes(paint, ways)
+        self.rec.keep(key, self.outcomes[key])
 
     def finish(self):
         counts = self.rec.finish(self.outcomes)
         self.say("  paint tiles (pieces, %s): put %s" % (self.step, counts))
-        self.rec.close()
         return counts
+
+    def close(self):
+        """End the run: a stopped one commits the tiles it painted (TileRecords.close())."""
+        self.rec.close()
 
 
 def tile_bytes(paint, ways):
