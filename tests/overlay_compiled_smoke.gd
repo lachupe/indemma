@@ -13,7 +13,7 @@ func run() -> void:
 	check(OverlayMerge.load_files(fresh, MapOverlay.DEFAULTS.duplicate(), map, false), "the shipped layers merge: " + fresh.error)
 	var folder: String = test_path("overlay_baked")
 	DirAccess.make_dir_recursive_absolute(folder)
-	check_eq(OverlayBake.write(fresh, map, folder), "", "the bake writes the merged overlay")
+	check_eq(BakedFixture.overlay_file(fresh, map, folder), "", "the bake writes the merged overlay")
 	var baked := MapOverlay.new()
 	check_eq(OverlayCompiled.fill(baked, map, OverlayCompiled.read(folder)), "", "the game fills its overlay from the baked file")
 	var diffs: Array[String] = []

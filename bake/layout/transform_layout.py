@@ -109,8 +109,11 @@ def _exported(tx, world, name):
 
 
 def pack(emit, out):
+    import json
     from bake.shared.store import canon, load
-    pieces = baked_layout.split(game_file.read_file(emit))
+    with open(emit, encoding="utf-8") as handle:
+        raw = json.load(handle)
+    pieces = baked_layout.split(raw)
     state = baked_layout.join({name: load(canon(piece)) for name, piece in pieces.items()})
     room_rows.write(state, os.path.dirname(os.path.abspath(out)))
     return game_file.write_file(out, layout_rows.file_of(state))

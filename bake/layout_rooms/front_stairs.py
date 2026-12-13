@@ -1,4 +1,4 @@
-"""The front stairs of the layout (bake/ways/front_stairs.gd FrontStairs.made): the placed way up or down of every vertically entered
+"""The front stairs of the layout (front_stairs.made): the placed way up or down of every vertically entered
 space's front room and of its entrance's way back, as the way rules place them over the laid-out map (bake/ways/placed_ways.py Ways
 over `laid_of`: LandLayout.of_state with the layout's own ground, GroundChoice's records), encoded as the way records
 (way_encode.encode) and kept inside the room's block."""
