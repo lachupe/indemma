@@ -65,7 +65,7 @@ freeze() {
   cp -r "$map" "$work/$(basename "$map")"
   local tag
   rm -rf "$work.try-logs" "$work.store"; mkdir -p "$work.try-logs" "$work.store"
-  for tag in 1m 1r 2 2p props 3l 1t 3 3r 4; do
+  for tag in 1m 1r 2 2p props 3l 1t 3 3r; do
     nice -n "$NICE" env "MUME_BAKE_STORE=$work.store/pieces.sqlite" python3 -m bake.step_folders try "$tag" "--work=$work" "--map=$work/$(basename "$map")" > "$work.try-logs/step$tag.try.log" 2>&1 \
       || { say "FAILED: step $tag ($work/$tag/step.log, $work.try-logs/step$tag.try.log)" >&2; return 1; }
   done
@@ -78,7 +78,7 @@ Made $(date -Is) by \`bake/baseline.sh freeze\` in $root at commit $(git rev-par
 ($(git log -1 --format=%s HEAD)). Used by \`bake/baseline.sh run|ref|check\` (docs/tasks/optimize/B0.md).
 
 - $(basename "$map"): a copy of $map (map.conf's map).
-- 2/out/reading_facts.json, 4/out/settle_input.json and 4/out/census_storyoff.json: replaced by store pieces from bake.step_folders try 2, 2p, props, 3l, 3, 3r, 4 (step 4 runs in Python from 3l and 3r pieces, no Godot).
+- 2/out/reading_facts.json: replaced by store pieces from bake.step_folders try 2, 2p, props, 3l, 3, 3r; the land stages make the settle input from the 3l and 3r pieces (bake/room_rules/settle_input.py).
 - arda.path: the Arda inputs (arda-dem/, me-gis/) read in place, not copied: $arda.
 - No --ledges (tools/height_quick_world.sh's recipe has none); found.json's \`bake\` section is read from the checkout
   (data/overlays/found.json, tracked), so a check on a branch whose found.json changed is not comparable.

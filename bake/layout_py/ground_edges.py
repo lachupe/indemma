@@ -10,6 +10,7 @@ from bake.layout_py import godot_math as gm
 from bake.layout_py.godot_values import Vector2, Vector3i
 from bake.room_rules.room_facts import water
 from bake.shared import vec32 as v32
+from bake.shared import vocab
 from bake.shared import grid
 
 SHALLOW = water.TYPES["SHALLOW"]
@@ -17,10 +18,6 @@ STREET_KINDS = (water.PAVING, water.BARE_EARTH, water.BARE_SAND)
 GROUND_RECTS = 16
 GROUND_REACH = 0.45
 MARSH_UNBAKED = 0.2
-COLOURS = {"FIELD": "6a7357", "FOREST": "485c45", "BRUSH": "646c55", "HILLS": "717466", "MOUNTAINS": "80827e", "ROAD": "656c5f",
-           "CITY": "807d78", "INDOORS": "7b7368", "TUNNEL": "5e5e5d", "CAVERN": "696870", "WATER": "425154", "SHALLOW": "556361",
-           "UNDERWATER": "303c40", "RAPIDS": "5f6d6b"}
-COLOUR_NONE = "73796c"
 NO_GROUND = (0.0, 0.0, 0.0, 0.0)
 
 
@@ -79,12 +76,12 @@ def marshiness(w, rid):
 
 def ground_colour(w, rid):
     terrain = w.floors.terrain_of(rid)
-    colour = colour_of(w.resolve(rid).get("ground_color", COLOURS.get(terrain, COLOUR_NONE)))
+    colour = colour_of(w.resolve(rid).get("ground_color", vocab.ground_colour(terrain)))
     if terrain != "SHALLOW" and water.ground_type(w, rid) == SHALLOW:
         terrains = w.overlay.data.get("terrain", {})
         own = terrains.get(terrain, {})
-        if colours_equal(colour, colour_of(own.get("ground_color", COLOURS.get(terrain, COLOUR_NONE)))):
-            colour = colour_of(terrains.get("SHALLOW", {}).get("ground_color", COLOURS.get("SHALLOW", COLOUR_NONE)))
+        if colours_equal(colour, colour_of(own.get("ground_color", vocab.ground_colour(terrain)))):
+            colour = colour_of(terrains.get("SHALLOW", {}).get("ground_color", vocab.ground_colour("SHALLOW")))
     return colour
 
 

@@ -1,0 +1,129 @@
+"""The settle input the land stages read (steps 5 and 7, tools/world_bake.py): the settle document reshaped from the layout step's
+pieces (3l: `layout_room`, `layout_storey`, `layout_land`) and the room facts (3r: `room_fact`) in the bake's piece store, in the
+process that reads it; no step between writes it.
+
+    build(catalogue, lrooms, rfacts, storey_sections, land_sections, map_path)   the document from the pieces, by MMapper id
+    document(map_path, store_file=None)                                           the document of the map from the store"""
+from __future__ import annotations
+
+import os
+
+KINDS = ("layout_room", "layout_storey", "layout_land", "room_fact")
+WORLD = ""
+STOREY_SECTIONS = ("storeys", "dropped", "squeezed", "occupied")
+LAND_SECTIONS = ("bridges", "decks", "under", "afloat", "over_by_hand", "frames", "spaces", "house_floors", "land",
+                 "way_down_reach", "way_hole_margin")
+
+
+class NoSettleInput(LookupError):
+    """The store lacks the pieces the settle document is made from: step 3l or 3r has not run."""
+
+
+def _require_sections(found, expected, kind):
+    missing = [name for name in expected if name not in found]
+    if missing:
+        raise NoSettleInput("settle input: %s pieces missing sections %s (run step 3l)" % (kind, ", ".join(missing)))
+
+
+def build(catalogue, lrooms, rfacts, storey_sections, land_sections, map_path):
+    from bake.room_rules.room_facts import presentation as rpres
+    from bake.room_rules.room_facts import death_kind as rdk
+    from bake.shared import vocab
+    _require_sections(storey_sections, STOREY_SECTIONS, "layout_storey")
+    _require_sections(land_sections, LAND_SECTIONS, "layout_land")
+    water_terrains = set(vocab.terrain("water"))
+    cells_of = {}
+    surface_ids = []
+    for rid in catalogue.rooms:
+        lr = lrooms[rid]
+        cells_of[rid] = [int(lr["cell"][0]), int(lr["cell"][1]), int(lr["cell"][2])]
+        if lr["frame"] == WORLD and not lr.get("realised", False):
+            surface_ids.append(rid)
+    deathtraps, fall_cells, sea_rooms, waded = [], [], [], []
+    for rid in surface_ids:
+        rf = rfacts[rid]
+        if rf.get("deathtrap"):
+            deathtraps.append(rid)
+            if lrooms[rid].get("fall_cell"):
+                fall_cells.append(rid)
+        if rf.get("waded"):
+            waded.append(rid)
+        if catalogue.field(rid, "terrain", "FIELD") in water_terrains:
+            if rpres.sea_words(str(catalogue.rooms[rid].get("name", "")), catalogue.field(rid, "description")) > 0:
+                sea_rooms.append(rid)
+    death_kinds = {kind: 0 for kind in rdk.KINDS + (rdk.OTHER,)}
+    for rid in catalogue.rooms:
+        if rfacts[rid].get("deathtrap"):
+            words = rdk.death_words(str(catalogue.rooms[rid].get("name", "")), catalogue.field(rid, "description"))
+            death_kinds[rdk.death_kind(words)] += 1
+    natural, deck_fronts = {}, {}
+    for rid in catalogue.rooms:
+        rf = rfacts[rid]
+        if rf.get("natural_terrain"):
+            natural[rid] = rf["natural_terrain"]
+        wf = rf.get("waterfront_deck")
+        if wf:
+            deck_fronts[rid] = str(wf.get("kind", ""))
+        elif rf.get("wharf"):
+            deck_fronts[rid] = "wharf"
+    return {
+        "schema": 1,
+        "map": os.path.basename(os.path.normpath(map_path)),
+        "surface_ids": surface_ids,
+        "land": land_sections["land"],
+        "under": land_sections["under"],
+        "decks": land_sections["decks"],
+        "bridges": land_sections["bridges"],
+        "afloat": land_sections["afloat"],
+        "over_by_hand": land_sections["over_by_hand"],
+        "deathtraps": deathtraps,
+        "fall_cells": fall_cells,
+        "death_kinds": death_kinds,
+        "sea_rooms": sea_rooms,
+        "waded": waded,
+        "natural": natural,
+        "frames": land_sections["frames"],
+        "spaces": land_sections["spaces"],
+        "cells": cells_of,
+        "house_floors": land_sections["house_floors"],
+        "deck_fronts": deck_fronts,
+        "storeys": {section: storey_sections[section] for section in STOREY_SECTIONS},
+        "way_down_reach": land_sections["way_down_reach"],
+        "way_hole_margin": land_sections["way_hole_margin"],
+    }
+
+
+def _read(tx):
+    raw_layout = tx.all("layout_room")
+    if "meta" not in raw_layout:
+        raise NoSettleInput("settle input: the store holds no layout_room pieces with their meta (run step 3l)")
+    raw_layout.pop("meta")
+    storey_sections = tx.all("layout_storey")
+    land_sections = tx.all("layout_land")
+    if not storey_sections or not land_sections:
+        raise NoSettleInput("settle input: the store holds no layout_storey or layout_land pieces (run step 3l)")
+    raw_facts = tx.all("room_fact")
+    if not raw_facts:
+        raise NoSettleInput("settle input: the store holds no room_fact pieces (run step 3r)")
+    return raw_layout, storey_sections, land_sections, raw_facts
+
+
+def document(map_path, store_file=None):
+    """build() of the map at `map_path` from the store's pieces (`store_file`, else the checkout's)."""
+    from bake.room_rules.room_facts.catalogue import Catalogue
+    from bake.shared.store import Store, store_path
+    map_path = os.path.abspath(map_path)
+    store = Store(store_file or store_path(), create=False)
+    try:
+        raw_layout, storey_sections, land_sections, raw_facts = _read(store.reader())
+    finally:
+        store.close()
+    catalogue = Catalogue.read(map_path)
+    ids = catalogue.ids
+    lrooms = {ids[k]: v for k, v in raw_layout.items() if k in ids}
+    rfacts = {ids[k]: v for k, v in raw_facts.items() if k in ids}
+    if any(rid not in lrooms for rid in catalogue.rooms):
+        raise NoSettleInput("settle input: layout_room pieces miss %d map rooms (run step 3l)" % sum(rid not in lrooms for rid in catalogue.rooms))
+    if any(rid not in rfacts for rid in catalogue.rooms):
+        raise NoSettleInput("settle input: room_fact pieces miss %d map rooms (run step 3r)" % sum(rid not in rfacts for rid in catalogue.rooms))
+    return build(catalogue, lrooms, rfacts, storey_sections, land_sections, map_path)

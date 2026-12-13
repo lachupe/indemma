@@ -1,0 +1,20 @@
+{
+	"about": "The ground colour of each MMapper terrain (`colours`, RGB hex) and of a terrain the table does not name (`none`): one owner for the client (Vocab.ground_colour) and the bake (bake.shared.vocab.ground_colour); a room's overlay `ground_color` stands over it. tests/test_vocab_parity.py and tests/vocab_parity_smoke.gd check both readers.",
+	"colours": {
+		"FIELD": "6a7357",
+		"FOREST": "485c45",
+		"BRUSH": "646c55",
+		"HILLS": "717466",
+		"MOUNTAINS": "80827e",
+		"ROAD": "656c5f",
+		"CITY": "807d78",
+		"INDOORS": "7b7368",
+		"TUNNEL": "5e5e5d",
+		"CAVERN": "696870",
+		"WATER": "425154",
+		"SHALLOW": "556361",
+		"UNDERWATER": "303c40",
+		"RAPIDS": "5f6d6b"
+	},
+	"none": "73796c"
+}
