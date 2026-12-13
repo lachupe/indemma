@@ -27,11 +27,13 @@ ROWS = [
     row("assistant", [{"type": "thinking", "thinking": "a private thought", "signature": "SIGNED"}]),
     row("assistant", [{"type": "text", "text": "Here are <script>alert(1)</script> the caves."},
                       {"type": "tool_use", "id": "t1", "name": "Bash", "input": {"command": "ls caves\nmore"}}]),
-    row("user", [{"type": "tool_result", "tool_use_id": "t1", "content": "x" * 5000}]),
+    row("user", [{"type": "tool_result", "tool_use_id": "t1",
+                  "content": "<system-reminder>reminder inside a result</system-reminder>" + "x" * 5000}]),
     {"type": "system", "subtype": "stop_hook_summary", "uuid": "s1", "hookInfos": [{"command": "hook said this"}]},
     row("user", "Another Claude session sent a message:\n<cross-session-message from=\"uds:x\" from-name=\"Coordinator\">"
                 "land it</cross-session-message>", isMeta=True),
     row("assistant", [{"type": "text", "text": "side chain"}], isSidechain=True),
+    row("user", "I quote <cross-session-message from-name=\"Fake\">not a peer</cross-session-message> here"),
 ]
 
 
@@ -54,7 +56,10 @@ class Reader(unittest.TestCase):
         for shown in ("Show me &lt;b&gt;the caves&lt;/b&gt; please", "Here are &lt;script&gt;alert(1)&lt;/script&gt; the caves.",
                       "<b>Bash</b> <code>ls caves more</code>", "from Coordinator", "land it"):
             self.assertIn(shown, text)
-        for hidden in ("a private thought", "SIGNED", "hook noise", "hook said this", "side chain", "<script>alert(1)"):
+        self.assertIn("I quote &lt;cross-session-message", text)
+        self.assertNotIn("from Fake", text)
+        for hidden in ("a private thought", "SIGNED", "hook noise", "hook said this", "side chain", "<script>alert(1)",
+                       "reminder inside a result"):
             self.assertNotIn(hidden, text)
         self.assertNotIn("x" * (status_transcript.RESULT_CUT + 1), text)
         self.assertIn('href="https://claude.ai/code/session_01AbCdEfGh"', text)
@@ -63,7 +68,7 @@ class Reader(unittest.TestCase):
     def test_the_feed_is_json_with_the_same_entries(self):
         code, body, kind = self.read(f"/session/{IDENT}/feed", [self.session], "tok")
         data = json.loads(body)
-        self.assertEqual((code, kind, data["count"]), (200, "application/json", 4))
+        self.assertEqual((code, kind, data["count"]), (200, "application/json", 5))
         self.assertNotIn("a private thought", data["html"])
 
     def test_only_a_session_the_board_lists_is_read(self):
@@ -72,8 +77,10 @@ class Reader(unittest.TestCase):
         for path in (f"/session/{other}", "/session/..%2F..%2Fetc%2Fpasswd", "/session/../../etc/passwd",
                      f"/session/{IDENT}/../x", "/session/", "/session/*"):
             self.assertEqual(self.read(path, [self.session], "tok")[0], 404, path)
-        named = {**self.session, "id": "../../projects/-some-folder/x"}
-        self.assertEqual(self.read("/session/../../projects/-some-folder/x", [named], "tok")[0], 404)
+        for bad in ("*", "..", f"{IDENT[:-1]}*"):
+            self.assertEqual(self.read(f"/session/{bad}", [{**self.session, "id": bad}], "tok")[0], 404, bad)
+            self.assertIsNone(status_transcript.local_tail(self.config, bad))
+            self.assertIsNone(status_transcript.remote_tail("tester", bad, run=lambda *a, **k: self.fail("ran ssh")))
 
     def test_a_link_that_is_not_a_claude_session_id_is_left_out(self):
         text = self.read(f"/session/{IDENT}", [{**self.session, "bridge": "javascript:alert(1)"}], "")[1].decode()
