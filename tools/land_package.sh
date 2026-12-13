@@ -162,7 +162,7 @@ next_package() {
   line="$(head -n 1 "$queue")"; sed -i 1d "$queue"
   step "next package: $line"
   # shellcheck disable=SC2086
-  (cd "$home" && source tools/lib/detach.sh && detach env -u GODOT_SLOT_PACKAGE -u BAKE_LOCK_HELD tools/land_package.sh $line 7>&- 6>&- > /dev/null 2>&1)
+  (cd "$home" && source tools/lib/detach.sh && detach env -u GODOT_SLOT_PACKAGE -u BAKE_LOCK_HELD tools/land_package.sh $line 7>&- > /dev/null 2>&1)
 }
 phase=start
 fail() {

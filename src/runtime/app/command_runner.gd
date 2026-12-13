@@ -1130,6 +1130,12 @@ func on_dialog_asked(what: String) -> void:
 func open_client_docs() -> void:
 	if docs_dialog == null:
 		docs_dialog = ClientDocsDialog.new()
+		docs_dialog.config_root = func() -> String: return root
+		docs_dialog.imported.connect(func(files: PackedStringArray) -> void:
+			reload(true)
+			if dialog != null:
+				dialog.refresh()
+			ports.ui.console.write_to("info", "Imported config files: %s" % ", ".join(files)))
 		ports.ui.hud.add_popup(docs_dialog)
 		DialogStack.join(docs_dialog, docs_dialog.close)
 	docs_dialog.open()
@@ -1154,6 +1160,14 @@ func open_copy_reset() -> void:
 		ports.ui.hud.add_popup(copy_reset)
 		DialogStack.join(copy_reset, copy_reset.close)
 		copy_reset.chosen.connect(restart_character)
+		copy_reset.bindings_reset_asked.connect(func() -> void:
+			reset_bindings()
+			if dialog != null:
+				dialog.refresh()
+			copy_reset.done("Bindings reset to shipped defaults."))
+		copy_reset.ai_docs_asked.connect(func() -> void:
+			copy_reset.close()
+			open_client_docs())
 	copy_reset.open(engine.character.character, CharConfigCopy.characters(root), ConfigTree.template_classes(),
 		character_display_name, character_labels())
 

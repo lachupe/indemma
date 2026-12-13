@@ -575,13 +575,13 @@ def map_rooms(mm, keys, heights, readings, box, elf, shores_out=None):
 
 
 def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, write=True, rooms_out=None, field_step=None, workers=None, out=None,
-        paint=None):
+        paint=None, meta=None):
     """The cover map of the world folder `world` (a path or a WorldFolder): cover.bin, cover.json and world.json `surface.cover` written where
     `write`, into `out` (a release step's out/; `world` itself unless given). `paint`: the paint's world.json fields to merge
     (paint_files.merge_entry(); None: world.json has them). Returns the census."""
     from bake.inputs import room_reading as rr
     from bake.shared.world_io import WorldFolder, as_folder
-    world = WorldFolder(world, out=out) if out else as_folder(world)
+    world = WorldFolder(world, out=out, meta=meta) if out else as_folder(world)
     meta = world.load("world.json")
     box = meta["box"]
     shape = (box["north"] - box["south"] + 1, box["east"] - box["west"] + 1)
@@ -677,17 +677,19 @@ def ground_field(world, tex, box, step, workers, say):
 
 
 def release(in_dir, out_dir, map_path, stage, say=log):
-    """Release step 7c: the cover map of the world in `in_dir`, the paint's world.json fields from the piece store (the paint step's,
+    """Release step 7c: the cover map of the world in `in_dir` and world.json from the piece store (world_io.meta_of()), the paint's world.json fields from the piece store (the paint step's,
     paint_files.entry_of()), and the world's final world.json and its game twin world.var written into `out_dir` with cover.bin,
     cover.json and ground_field.bin."""
-    from bake.shared import game_rows
+    from bake.shared import game_rows, world_io
     from bake.shared.store import Store, store_path
     store = Store(store_path(), create=False)
     try:
-        paint = paint_files.entry_of(store.reader(), stage)
+        reader = store.reader()
+        paint = paint_files.entry_of(reader, stage)
+        meta = world_io.meta_of(reader, stage)
     finally:
         store.close()
-    census = run(in_dir, map_path, say=say, field_step="cover_field." + stage, out=out_dir, paint=paint)
+    census = run(in_dir, map_path, say=say, field_step="cover_field." + stage, out=out_dir, paint=paint, meta=meta)
     game_rows.write(os.path.join(out_dir, "world.json"))
     return census
 

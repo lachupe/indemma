@@ -402,7 +402,41 @@ def _read_stamped(folder, stamp):
     return read(folder)
 
 
-def _marker(items):
+MARKER_SCALE = (100.0, 100.0, 1.0)
+DIGITS = "0123456789"
+
+
+def is_valid_float(text):
+    begin = 1 if text[:1] in ("+", "-") else 0
+    numbers = exponent = period = sign = exponent_values = False
+    for char in text[begin:]:
+        if char in DIGITS:
+            if exponent:
+                exponent_values = True
+            else:
+                numbers = True
+        elif numbers and not exponent and char == "e":
+            exponent = True
+        elif not period and not exponent and char == ".":
+            period = True
+        elif char in "+-" and exponent and not exponent_values and not sign:
+            sign = True
+        else:
+            return False
+    return numbers
+
+
+def float_of(text, what):
+    if not is_valid_float(text):
+        raise SeedError("%s %r is no number" % (what, text))
+    return float(text.rstrip("+-").rstrip("e"))
+
+
+def _scaled(cell):
+    return [axis / scale for axis, scale in zip(cell, MARKER_SCALE)]
+
+
+def marker(items, place=_scaled):
     out = {"type": "", "class": "", "text": "", "angle": 0.0}
     for tag, value in items:
         if tag in ("type", "class"):
@@ -410,13 +444,12 @@ def _marker(items):
         elif tag == "text":
             out["text"] = value.strip()
         elif tag == "angle":
-            try:
-                out["angle"] = float(value)
-            except ValueError:
-                raise SeedError("a marker's angle %r is no number" % value) from None
+            out["angle"] = float_of(value, "a marker's angle")
         elif tag in ("pos1", "pos2"):
-            x, y, z = (float(n) for n in value.split(" "))
-            out["at" if tag == "pos1" else "to"] = [x / 100.0, y / 100.0, z]
+            axes = value.split(" ")
+            if len(axes) != 3:
+                raise SeedError("a marker's %s %r is no position" % (tag, value))
+            out["at" if tag == "pos1" else "to"] = place(tuple(float_of(axis, "a marker's " + tag) for axis in axes))
     return out
 
 
@@ -432,7 +465,7 @@ def neutral(seed):
                       "exits": [{"dir": e.dir, "to": [t.strip() for t in e.to], "flags": exit_rule.finish_flags([f.strip() for f in e.flags]),
                                  "door_flags": [f.strip() for f in e.door_flags], "door_name": e.door_name or "",
                                  "fields": e.fields()} for e in r.exits]})
-    markers = [_marker(m) for m in seed.markers]
+    markers = [marker(m) for m in seed.markers]
     return {"rooms": rooms, "markers": [m for m in markers if "at" in m]}
 
 

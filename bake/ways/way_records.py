@@ -22,6 +22,7 @@ import json
 import math
 import os
 
+from bake.shared import vec32 as v32
 from bake.side_pieces.leaf_frame import FIELD_GATE_H, FRAME_POST_H, UNFRAMED_LEAVES
 from bake.side_pieces.yard_kinds import YARD_KINDS
 
@@ -236,6 +237,19 @@ def piece_box(direction, anchor, frame):
 def hole_box(anchor, frame, grow=0.0):
     """A way's opening (a way down's RoomLayout.hole_rect(), a way up's in the ceiling) at its spot, in plan units, grown by `grow`."""
     return placed(anchor, "opening_off", frame, grow)
+
+
+def stand_box(record, direction, dims, scale):
+    """WayRecords.stand_box(): the way's stand (a way down's opening, a way up's footprint) in its room's block, from its spot on the
+    room's `dims` and its shape at `scale`, in Godot's float32; None where the record has no shape."""
+    off = record.get("opening_off" if direction == "down" else "footprint_off", [])
+    if len(off) < 4:
+        return None
+    at = record["at"]
+    spot = v32.v2(float(at[0]) * dims[0], float(at[1]) * dims[1])
+    position = v32.add(spot, v32.mul(v32.v2(float(off[0]), float(off[1])), scale))
+    size = v32.mul(v32.v2(float(off[2]) - float(off[0]), float(off[3]) - float(off[1])), scale)
+    return position + size
 
 
 def set_arrow(anchor, frame, point):
@@ -519,9 +533,13 @@ class Packed(list):
     pass
 
 
+class Strings(list):
+    pass
+
+
 def native(value):
     """A value of Godot's JSON.from_native() (WayRecords.encode()'s `place`) as plain Python: Vector3 a tuple, PackedVector3Array a list of
-    tuples, a Dictionary a dict, "s:"/"f:"/"i:" strings their values."""
+    tuples, an Array[String] a Strings list, a Dictionary a dict, "s:"/"f:"/"i:" strings their values."""
     if isinstance(value, dict) and "type" in value and "args" in value:
         kind, args = value["type"], value["args"]
         if kind in ("Vector2", "Vector3"):
@@ -532,6 +550,8 @@ def native(value):
             return Packed(tuple(flat[i:i + step]) for i in range(0, len(flat), step))
         if kind == "Dictionary":
             return {native(args[i]): native(args[i + 1]) for i in range(0, len(args) - 1, 2)}
+        if kind == "Array" and value.get("elem_type") == "String":
+            return Strings(native(a) for a in args)
         return [native(a) for a in args]
     if isinstance(value, list):
         return [native(a) for a in value]
@@ -576,13 +596,11 @@ def put_heights(doc, heights):
 FRONT_STAIRS = "front_stairs.json"
 
 
-def front_stair_boxes(world_dir, path):
-    """{room: [(x0, y0, x1, y1)]}: what each front stair of the front_stairs.json at `path` (FrontStairs, the layout step's) stands on, in
-    plan units from its room's middle, read in the room's frame (RoomFrame, the edge table's world rows of `world_dir`; a room it does not
-    list one cell at scale 1): a way down's opening, a way up's footprint. A front stair never moves: its room's plate is made where it
-    stands (planes_region.core_holding_stairs())."""
-    with open(path, encoding="utf-8") as handle:
-        rooms = json.load(handle).get("rooms") or {}
+def front_stair_boxes(world_dir, rooms):
+    """{room: [(x0, y0, x1, y1)]}: what each front stair of `rooms` ({MMapper id: ends}, the layout step's FrontStairs: its
+    `layout_stair` pieces, bake.layout_rooms.stair_pieces) stands on, in plan units from its room's middle, read in the room's frame
+    (RoomFrame, the edge table's world rows of `world_dir`; a room it does not list one cell at scale 1): a way down's opening, a way
+    up's footprint. A front stair never moves: its room's plate is made where it stands (planes_region.core_holding_stairs())."""
     with gzip.open(os.path.join(world_dir, "edges.json.gz"), "rt", encoding="utf-8") as handle:
         rows = json.load(handle).get("world") or {}
     out = {}

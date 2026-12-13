@@ -838,7 +838,7 @@ def check_hand(hand, ids, keyset):
 
 
 def run_elevation(mask_ids, store_file=None):
-    from bake.layout_rooms import transform_layout_rooms as layout
+    from bake.layout_rooms import kinds as layout
     from bake.shared.store import NoStore, Store, store_path
     try:
         store = Store(store_file or store_path(), create=False)

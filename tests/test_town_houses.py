@@ -93,15 +93,11 @@ class InACity(unittest.TestCase):
     def setUp(self):
         from bake.props import decide as props_bake
         self.pb = props_bake
-        # the made-up city's people: its own record, never the shipped data/world/people.json (bake/inputs/folk.py, place.people, O1)
-        saved = props_bake.PEOPLE
-        props_bake.PEOPLE = {}
-        self.addCleanup(setattr, props_bake, "PEOPLE", saved)
         self.rooms = off(street(th.CITY_MIN), 500, 3, desc="Two small wooden houses stand on the eastern end.")
 
     def frontage(self, rooms, kind="house", rid=500):
         p = {"kind": kind, "what": "two small wooden houses", "where": "on the eastern end"}
-        return self.pb.frontage(p, rooms[rid], rooms, {}, "", None, kind, "mume:1", rid)
+        return self.pb.frontage(p, rooms[rid], rooms, {}, "", {}, None, kind, "mume:1", rid)
 
     def test_a_city_frontage_is_its_town_house_never_a_cottage(self):
         # a people with a town house (none is installed today: Bree's waits for building:town-house-bree-frontage)

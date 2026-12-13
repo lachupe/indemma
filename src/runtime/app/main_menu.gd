@@ -17,6 +17,8 @@ var navigator: Navigator
 var mob_panel: MobPanel
 var settings := SettingsWindow.new()
 var graphics: GraphicsDialog
+var input_page: InputSettingsPage = null
+var connection_page: ConnectionPage = null
 var map_requests: MapRequestsPage = null
 var keymap: KeymapOverlay = null
 
@@ -29,6 +31,8 @@ func release() -> void:
 	profiles_controller = null
 	camera_controller = null
 	input_controller = null
+	input_page = null
+	connection_page = null
 	if commands != null:
 		commands.open_keys = Callable()
 	commands = null
@@ -299,38 +303,58 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 				UiScale.apply(ports.ui.viewport().get_tree().root, setting)
 				ports.ui.remember_settings(),
 			func() -> bool: return UiScale.setting_of(ports.ui.viewport().get_tree().root) == setting)
-	entries.add_separator(interface, 40, "View")
 	entries.add_check(&"view.large_map", interface, "Large map", camera_controller.toggle_large_map, func() -> bool: return ports.ui.hud.map_large, 24, "#window map")
-	entries.add_check(&"view.high", interface, "High view", camera_controller.focus_room,
-		func() -> bool: return ports.body.view_mode() == CameraController.HIGH_VIEW, 51, "#view high")
-	entries.add_check(&"view.third_person", interface, "Third person", camera_controller.third_person,
-		func() -> bool: return ports.body.view_mode() == CameraController.THIRD_PERSON, 51, "#view third")
-	entries.add_check(&"view.first_person", interface, "First person", camera_controller.first_person_view, func() -> bool: return ports.body.first_person(), 51, "#view first")
+	entries.add_check(&"view.large_transcript", interface, "Large transcript", func() -> void:
+		ports.ui.hud.set_view_mode("world" if ports.ui.hud.view_mode == "log" else "log"),
+		func() -> bool: return ports.ui.hud.view_mode == "log", 25, "#mode log")
+	entries.add_check(&"view.transcript_mode", interface, "Transcript mode", func() -> void:
+		ports.ui.hud.set_view_mode("world" if ports.ui.hud.transcript_mode() else "transcript"),
+		func() -> bool: return ports.ui.hud.transcript_mode(), 26, "#cycle view")
+	entries.add_check(&"view.fullscreen", interface, "Full screen", toggle_fullscreen,
+		func() -> bool: return ports.ui.viewport().get_window().mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN], 27)
+	var frame_stats: FrameStats = FrameStats.attach(ports.ui.hud)
+	entries.add_check(&"view.frame_stats", interface, "Frame times", frame_stats.toggle, func() -> bool: return frame_stats.visible, 37)
+	var camera_tab: String = SettingsWindow.PATH + "/" + SettingsWindow.CAMERA
+	entries.add_separator(camera_tab, 10, "Camera")
+	entries.add_check(&"view.high", camera_tab, "High view", camera_controller.focus_room,
+		func() -> bool: return ports.body.view_mode() == CameraController.HIGH_VIEW, 15, "#view high")
+	entries.add_check(&"view.third_person", camera_tab, "Third person", camera_controller.third_person,
+		func() -> bool: return ports.body.view_mode() == CameraController.THIRD_PERSON, 16, "#view third")
+	entries.add_check(&"view.first_person", camera_tab, "First person", camera_controller.first_person_view, func() -> bool: return ports.body.first_person(), 17, "#view first")
 	for start_mode: StringName in CameraController.ORDER:
 		var starts: StringName = start_mode
-		entries.add_radio(StringName("view.new_characters." + String(starts)), interface + "/" + NEW_CHARACTERS_START_IN,
+		entries.add_radio(StringName("view.new_characters." + String(starts)), camera_tab + "/" + NEW_CHARACTERS_START_IN,
 			CameraController.NAMES[starts], func() -> void:
 				profiles_controller.new_character_view = starts
 				ports.ui.remember_settings(),
-			func() -> bool: return profiles_controller.new_character_view == starts, 51)
-	entries.add_check(&"view.relative_keys", interface, "Letters follow the camera", func() -> void:
-		camera_controller.third_keys.on = not camera_controller.third_keys.on
-		ports.ui.remember_settings(),
-		func() -> bool: return camera_controller.third_keys.on, 51)
+			func() -> bool: return profiles_controller.new_character_view == starts, 20)
 	for walking: StringName in CameraController.WALK_CAMERA:
-		entries.add_radio(StringName("view.walking_camera.%s" % walking), interface + "/Walking camera in third person",
+		entries.add_radio(StringName("view.walking_camera.%s" % walking), camera_tab + "/Walking camera in third person",
 			CameraController.WALK_CAMERA_NAMES[walking], func() -> void:
 				camera_controller.walk_camera = walking
 				ports.ui.remember_settings(),
-			func() -> bool: return camera_controller.walk_camera == walking, 51)
-	entries.add_check(&"view.third_mouse_look", interface, "Mouse turns the camera in third person", func() -> void:
-		camera_controller.set_third_mouse_look(not camera_controller.third_mouse_look)
+			func() -> bool: return camera_controller.walk_camera == walking, 25)
+	entries.add_check(&"view.orthographic", camera_tab, "Orthographic view", ports.body.rig.toggle_projection,
+		func() -> bool: return ports.body.rig.camera.projection == Camera3D.PROJECTION_ORTHOGONAL, 30)
+	entries.add_separator(camera_tab, 40, "World display")
+	entries.add_check(&"view.walls", camera_tab, "See-through walls", camera_controller.toggle_walls, func() -> bool: return ports.map.window().transparent_walls, 45)
+	entries.add_check(&"view.exit_lines", camera_tab, "Exit lines", func() -> void: ports.map.window().exit_lines.toggle(),
+		func() -> bool: return ports.map.window().exit_lines.is_shown(), 50)
+	entries.add_check(&"view.grid", camera_tab, "Room grid", func() -> void:
+		ports.map.window().toggle_grid()
 		ports.ui.remember_settings(),
-		func() -> bool: return camera_controller.third_mouse_look, 51)
-	entries.add_separator(interface, 900, LABELS_HEAD)
+		func() -> bool: return ports.map.window().grid_enabled, 55, "#window grid")
+	ports.ui.hud.menu.grid_soft = func() -> bool: return ports.map.window().grid_mode == "soft"
+	entries.add_submenu(camera_tab, "Room grid mode", 60)
+	for mode: String in MapWindow.GRID_MODES:
+		entries.add_radio(StringName("view.grid.%s" % mode), camera_tab + "/Room grid mode", mode.capitalize(), func() -> void:
+			ports.map.window().set_grid_mode(mode)
+			ports.ui.remember_settings(),
+			func() -> bool: return ports.map.window().grid_mode == mode)
+	entries.add_separator(camera_tab, 900, LABELS_HEAD)
 	for kind: StringName in LabelKinds.ORDER:
-		var group: String = interface + "/" + LABELS_HEAD + ": " + LabelKinds.NAMES[kind]
-		entries.add_submenu(interface, LABELS_HEAD + ": " + LabelKinds.NAMES[kind], 901 + LabelKinds.ORDER.find(kind))
+		var group: String = camera_tab + "/" + LABELS_HEAD + ": " + LabelKinds.NAMES[kind]
+		entries.add_submenu(camera_tab, LABELS_HEAD + ": " + LabelKinds.NAMES[kind], 901 + LabelKinds.ORDER.find(kind))
 		entries.add_check(StringName("view.labels.%s" % kind), group, "Show", func() -> void:
 			LabelKinds.set_on(kind, not LabelKinds.is_on(kind))
 			ports.ui.remember_settings(),
@@ -340,32 +364,15 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 				LabelKinds.set_size(kind, size)
 				ports.ui.remember_settings(),
 				func() -> bool: return LabelKinds.size_name(kind) == size, 52)
-	entries.add_check(&"view.large_transcript", interface, "Large transcript", func() -> void:
-		ports.ui.hud.set_view_mode("world" if ports.ui.hud.view_mode == "log" else "log"),
-		func() -> bool: return ports.ui.hud.view_mode == "log", 25, "#mode log")
-	entries.add_check(&"view.transcript_mode", interface, "Transcript mode", func() -> void:
-		ports.ui.hud.set_view_mode("world" if ports.ui.hud.transcript_mode() else "transcript"),
-		func() -> bool: return ports.ui.hud.transcript_mode(), 26, "#cycle view")
-	entries.add_check(&"view.walls", interface, "See-through walls", camera_controller.toggle_walls, func() -> bool: return ports.map.window().transparent_walls, 33)
-	entries.add_check(&"view.exit_lines", interface, "Exit lines", func() -> void: ports.map.window().exit_lines.toggle(),
-		func() -> bool: return ports.map.window().exit_lines.is_shown(), 34)
-	entries.add_check(&"view.grid", interface, "Room grid", func() -> void:
-		ports.map.window().toggle_grid()
+	var input_tab: String = SettingsWindow.PATH + "/" + SettingsWindow.INPUT
+	entries.add_check(&"view.relative_keys", input_tab, "Letters follow the camera", func() -> void:
+		camera_controller.third_keys.on = not camera_controller.third_keys.on
 		ports.ui.remember_settings(),
-		func() -> bool: return ports.map.window().grid_enabled, 35, "#window grid")
-	ports.ui.hud.menu.grid_soft = func() -> bool: return ports.map.window().grid_mode == "soft"
-	entries.add_submenu(interface, "Room grid mode", 36)
-	for mode: String in MapWindow.GRID_MODES:
-		entries.add_radio(StringName("view.grid.%s" % mode), interface + "/Room grid mode", mode.capitalize(), func() -> void:
-			ports.map.window().set_grid_mode(mode)
-			ports.ui.remember_settings(),
-			func() -> bool: return ports.map.window().grid_mode == mode)
-	entries.add_check(&"view.orthographic", interface, "Orthographic view", ports.body.rig.toggle_projection,
-		func() -> bool: return ports.body.rig.camera.projection == Camera3D.PROJECTION_ORTHOGONAL, 55)
-	entries.add_check(&"view.fullscreen", interface, "Full screen", toggle_fullscreen,
-		func() -> bool: return ports.ui.viewport().get_window().mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN], 26)
-	var frame_stats: FrameStats = FrameStats.attach(ports.ui.hud)
-	entries.add_check(&"view.frame_stats", interface, "Frame times", frame_stats.toggle, func() -> bool: return frame_stats.visible, 37)
+		func() -> bool: return camera_controller.third_keys.on, 51)
+	entries.add_check(&"view.third_mouse_look", input_tab, "Mouse turns the camera in third person", func() -> void:
+		camera_controller.set_third_mouse_look(not camera_controller.third_mouse_look)
+		ports.ui.remember_settings(),
+		func() -> bool: return camera_controller.third_mouse_look, 52)
 	entries.add(&"game.keys", SettingsWindow.PATH, SettingsWindow.CLIENT, commands.open_dialog, 30)
 	var log: String = SettingsWindow.PATH + "/" + LogSettingsDialog.TITLE
 	entries.add_check(&"view.transcript_descriptions", log, "Room descriptions in the transcript", func() -> void:
@@ -400,6 +407,9 @@ func build_places(menu: EdgeMenu) -> void:
 		graphics.lighting_chosen.connect(ports.ui.lighting.refresh_lighting)
 	graphics.embed(settings.close)
 	settings.add_page(SettingsWindow.GRAPHICS, graphics)
+	input_page = InputSettingsPage.new()
+	input_page.bind(read_input_state, write_input_state, ports.ui.remember_settings)
+	settings.add_page(SettingsWindow.INPUT, input_page)
 	if ports.ui.sound != null:
 		var sound_page := SoundPage.new()
 		sound_page.bind(ports.ui.sound.settings)
@@ -407,11 +417,18 @@ func build_places(menu: EdgeMenu) -> void:
 	var keys: KeysDialog = commands.keys_page()
 	keys.embed(settings.close)
 	settings.add_page(SettingsWindow.CLIENT, keys)
+	connection_page = ConnectionPage.new()
+	connection_page.bind(ports.session)
+	settings.add_page(SettingsWindow.CONNECTION, connection_page)
 	commands.open_keys = func() -> void: open_settings(SettingsWindow.CLIENT)
 	settings.copy_reset_asked.connect(commands.open_copy_reset)
 	settings.tab_shown.connect(func(tab: String) -> void:
 		if tab == SettingsWindow.GRAPHICS:
 			graphics.open(ports.ui.renderer_choice())
+		elif tab == SettingsWindow.INPUT and input_page != null:
+			input_page.refresh()
+		elif tab == SettingsWindow.CONNECTION and connection_page != null:
+			connection_page.refresh()
 		elif tab == SettingsWindow.CLIENT:
 			commands.keys_page().open())
 	ports.ui.hud.add_overlay(settings)
@@ -440,6 +457,25 @@ func build_places(menu: EdgeMenu) -> void:
 				and frame.portrait.get_rect().has_point(click.position):
 			ports.ui.hud.menu.registry.run(&"game.profile"))
 	ports.ui.hud.link.pressed.connect(func() -> void: ports.ui.hud.menu.registry.run(&"game.link"))
+
+func read_input_state() -> Dictionary:
+	return {
+		&"sensitivity": camera_controller.mouse_sensitivity,
+		&"wheel_zoom": camera_controller.wheel_zoom_speed,
+		&"invert_y": camera_controller.mouse_invert_y,
+		&"invert_x": camera_controller.mouse_invert_x,
+		&"third_mouse_look": camera_controller.third_mouse_look,
+		&"relative_keys": camera_controller.third_keys.on,
+	}
+
+func write_input_state(key: StringName, value: Variant) -> void:
+	match key:
+		&"sensitivity": camera_controller.set_mouse_sensitivity(TypedRead.num_of(value, 1.0))
+		&"wheel_zoom": camera_controller.set_wheel_zoom_speed(TypedRead.num_of(value, 1.0))
+		&"invert_y": camera_controller.set_mouse_invert_y(TypedRead.flag_of(value, false))
+		&"invert_x": camera_controller.set_mouse_invert_x(TypedRead.flag_of(value, false))
+		&"third_mouse_look": camera_controller.set_third_mouse_look(TypedRead.flag_of(value, true))
+		&"relative_keys": camera_controller.third_keys.on = TypedRead.flag_of(value, true)
 
 func open_map_requests() -> void:
 	if map_requests == null:

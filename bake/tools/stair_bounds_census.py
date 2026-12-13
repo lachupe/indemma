@@ -118,10 +118,10 @@ def main(argv=None):
     rooms = json.load(open(os.path.join(world, "heights.json")))["rooms"]
     plates = json.load(open(os.path.join(world, "surface.json")))["plates"]
     wbox = json.load(open(os.path.join(world, "world.json")))["box"]
-    stairs_of = way_records.front_stair_boxes(world, os.path.join(world, way_records.FRONT_STAIRS))
     with open(os.path.join(world, way_records.FRONT_STAIRS), encoding="utf-8") as handle:
-        at_face = {k for k, own in (json.load(handle).get("rooms") or {}).items()
-                   if any(isinstance(end.get("support"), dict) and "at" in end["support"] for end in own.values())}
+        front = json.load(handle).get("rooms") or {}
+    stairs_of = way_records.front_stair_boxes(world, front)
+    at_face = {k for k, own in front.items() if any(isinstance(end.get("support"), dict) and "at" in end["support"] for end in own.values())}
     fine = land_samples.load_fine(world)
     cores = {k: tuple(int(v) for v in e["core"]) for k, e in rooms.items() if e.get("core")}
     rows, table, outside = {}, collections.defaultdict(collections.Counter), collections.Counter()

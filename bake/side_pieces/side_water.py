@@ -147,14 +147,12 @@ def nudge_dry(g, ps, ground, counts=None):
     return ps
 
 
-def sheet_of(path, world, shape):
+def sheet_of(folder, world, shape):
     """The water's sheet over height_fine's points (float16, NaN where no water: a dry point beside the water, reach < 0, counts as none), from
-    water_sheet.bin; None when the folder has none."""
-    ws = (world.get("surface") or {}).get("water_sheet")
-    if not ws or not os.path.exists(path):
-        return None
+    the water_sheet.bin world.json's surface.water_sheet names in `folder` (a world without it is broken: raises)."""
+    ws = world["surface"]["water_sheet"]
     from bake.shared import land_codecs
-    with open(path, "rb") as handle:
+    with open(os.path.join(folder, ws["file"]), "rb") as handle:
         raw = zlib.decompress(handle.read())
     runs, heights = land_codecs.decode_sheet(raw, int(ws["runs_count"]), int(ws["points"]))
     sheet = np.full(shape, np.nan, np.float16)

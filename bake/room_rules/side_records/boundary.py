@@ -60,7 +60,7 @@ class NoLand:
     def sea_at(self, w, rid, side, cell):
         return False
 
-    def bank(self, w, rid, side, neighbours):
+    def bank(self, w, rid, side):
         return ""
 
     def face(self, w, rid, side):

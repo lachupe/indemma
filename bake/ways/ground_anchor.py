@@ -7,7 +7,7 @@ import math
 
 from bake.shared import way_shape as ws
 from bake.shared.way_shape import fposmod, snapped
-from bake.ways import vec32 as v
+from bake.shared import vec32 as v
 from bake.ways.ground_ends import CELL, rect
 from bake.ways.way_records import Packed
 

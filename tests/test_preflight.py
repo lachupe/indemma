@@ -94,7 +94,7 @@ class BakeLineage(unittest.TestCase):
                 mock.patch.object(world_bake, "write_twins", side_effect=AssertionError("wrote bake outputs")):
             for mode in ([], ["--from-stage=planes"]):
                 with self.subTest(mode=mode), self.assertRaisesRegex(SystemExit, "the map is of another lineage"):
-                    given = [f"--{name}={self.root / 'none'}" for name in ("edges", "people", "front-stairs", "facts")]
+                    given = [f"--{name}={self.root / 'none'}" for name in ("people", "front-stairs", "facts-hand")]
                     world_bake.main([f"--map={self.map}", f"--out={self.root / 'out'}", *given, *mode])
 
 

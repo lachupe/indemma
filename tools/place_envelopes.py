@@ -33,7 +33,6 @@ import argparse
 import collections
 import html
 import json
-import math
 import os
 import re
 import sys
@@ -49,20 +48,9 @@ MAP = store_paths.map_path()
 NOTE = 'envelope (tools/place_envelopes.py, FEAT.29)'
 from bake.shared.grid import CELL_UNITS as ROOM  # noqa: E402  (FIX.800: the one home; Grid.SIZE: a room's side in world units)
 
-# OverlaySchema's vocabulary of the field `envelope` (ENVELOPE_*); kept the same there.
-PRESETS = ('cavern', 'hall', 'chasm')
-EDGES = ('dark', 'rock', 'drop')
-DRESSING = ('stalagmite', 'boulder', 'rubble', 'pillar_row', 'water')
-ORIGINS = ('reading', 'hand')
-GLOW_AT = ('middle', 'north', 'east', 'south', 'west', 'northeast', 'northwest', 'southeast', 'southwest', 'below')
-SIDES = ('west', 'north', 'east', 'south')
-SIDE_EDGES = ('wall', 'rim', 'drop', 'open')
-DOORS = ('boulder',)
-RECESSES_MOST = 6
+from bake.layout_py.overlay_check import BOUNDARY_SIDES as SIDES, ENVELOPE_PRESETS as PRESETS  # noqa: E402
+from bake.layout_py.overlay_check import envelope_fault as valid_envelope, envelope_side_fault as valid_side  # noqa: E402
 OFFSETS = {'west': (-1, 0), 'north': (0, 1), 'east': (1, 0), 'south': (0, -1)}
-REACH = (4.0, 96.0)
-PITCH = (4.0, 32.0)
-STRENGTH = (0.0, 2.0)
 
 # The side edge a preset gives an outer side its words say nothing of (the rule; a hand overrides).
 SIDE_DEFAULT = {'cavern': 'open', 'hall': 'open', 'chasm': 'drop'}
@@ -177,82 +165,6 @@ def treated_elsewhere(key, id, brief):
 def load_briefs(path=BRIEFS):
     with open(path, encoding='utf-8') as handle:
         return [json.loads(line) for line in handle if line.strip()]
-
-
-def valid_envelope(value):
-    """The Python mirror of OverlaySchema.valid_value("envelope", ...): '' when valid, else what is wrong."""
-    if not isinstance(value, dict):
-        return 'not an object'
-    allowed = {'place', 'preset', 'reach', 'edge', 'dressing', 'glow', 'pitch', 'mist', 'sides', 'origin', 'evidence'}
-    for part in value:
-        if part not in allowed:
-            return 'unknown part %s' % part
-    if not isinstance(value.get('place'), str) or not value['place']:
-        return 'no place'
-    if value.get('preset') not in PRESETS:
-        return 'preset %r' % value.get('preset')
-    reach = value.get('reach')
-    if isinstance(reach, bool) or not isinstance(reach, (int, float)) or not REACH[0] <= reach <= REACH[1]:
-        return 'reach %r' % reach
-    if value.get('edge') not in EDGES:
-        return 'edge %r' % value.get('edge')
-    dressing = value.get('dressing', [])
-    if not isinstance(dressing, list) or any(item not in DRESSING for item in dressing):
-        return 'dressing %r' % dressing
-    if 'glow' in value:
-        glow = value['glow']
-        if not isinstance(glow, dict) or set(glow) - {'color', 'strength', 'at'}:
-            return 'glow %r' % glow
-        if not isinstance(glow.get('color'), str) or not re.fullmatch(r'[0-9a-fA-F]{6}', glow['color']):
-            return 'glow colour %r' % glow.get('color')
-        strength = glow.get('strength', 1.0)
-        if isinstance(strength, bool) or not isinstance(strength, (int, float)) or not STRENGTH[0] < strength <= STRENGTH[1]:
-            return 'glow strength %r' % strength
-        if glow.get('at', 'middle') not in GLOW_AT:
-            return 'glow at %r' % glow.get('at')
-    if 'pitch' in value:
-        pitch = value['pitch']
-        if isinstance(pitch, bool) or not isinstance(pitch, (int, float)) or not PITCH[0] <= pitch <= PITCH[1]:
-            return 'pitch %r' % pitch
-    if 'mist' in value and not isinstance(value['mist'], bool):
-        return 'mist %r' % value['mist']
-    if 'sides' in value:
-        if not isinstance(value['sides'], dict):
-            return 'sides %r' % value['sides']
-        for side, entry in value['sides'].items():
-            wrong = valid_side(side, entry)
-            if wrong:
-                return wrong
-    if value.get('origin') not in ORIGINS:
-        return 'origin %r' % value.get('origin')
-    if not isinstance(value.get('evidence'), str) or not value['evidence']:
-        return 'no evidence'
-    return ''
-
-
-def valid_side(side, entry):
-    """The Python mirror of OverlaySchema.valid_envelope_side(): '' when valid."""
-    if side not in SIDES or not isinstance(entry, dict) or entry.get('edge') not in SIDE_EDGES:
-        return 'side %s %r' % (side, entry)
-    for part, value in entry.items():
-        if part == 'edge':
-            continue
-        if part == 'recesses':
-            # a whole number, as OverlaySchema reads it (JSON's 2.0 is 2; FIX.800 step 6 found this copy refusing it)
-            if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value) or value != int(value) or not 0 <= value <= RECESSES_MOST:
-                return 'side %s recesses %r' % (side, value)
-        elif part == 'door':
-            if value not in DOORS:
-                return 'side %s door %r' % (side, value)
-        elif part == 'origin':
-            if value not in ORIGINS:
-                return 'side %s origin %r' % (side, value)
-        elif part == 'evidence':
-            if not isinstance(value, str) or not value:
-                return 'side %s evidence' % side
-        else:
-            return 'side %s part %s' % (side, part)
-    return ''
 
 
 def sides_of(preset, id, room, group, rooms, own, place_words):

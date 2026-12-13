@@ -21,6 +21,8 @@ from unittest import mock
 import numpy as np
 
 from bake.edge_land import land_cells_step, side_banks
+from bake.layout_rooms import stair_pieces
+from bake.people import people_pieces
 from bake.planes import planes_faces as pf
 from bake.shared import map_seed, paths
 from bake.shared.world_io import WorldFolder
@@ -102,8 +104,6 @@ class TileReport(unittest.TestCase):
         folder.put_fine(fine, meta)
         folder.dump("world.json", meta)
         folder.dump("heights.json", {"rooms": {r["id"]: {"floor": r["f"], "sides": "FFFF"} for r in rooms}, "fixed": {}})
-        folder.dump("front_stairs.json", {})
-        folder.dump("people.json", {"schema": 1, "people": {}})
         folder.dump("landform_groups.json", {})
         (root / "room_land.json.gz").write_bytes(gzip.compress(b'{"rooms": {}}'))
         (root / "edges.json.gz").write_bytes(gzip.compress(b'{"edges": [], "world": {}}'))
@@ -118,10 +118,11 @@ class TileReport(unittest.TestCase):
               mock.patch.object(time, "time", lambda: next(ticks)),
               mock.patch.object(planes_faces_stage, "bake_jobs", return_value=jobs),
               mock.patch.object(land_cells_step, "run", return_value={}),
-              mock.patch.object(side_banks, "run", return_value=0)):
+              mock.patch.object(side_banks, "run", return_value=0),
+              mock.patch.object(people_pieces, "stored_ids", return_value={}),
+              mock.patch.object(stair_pieces, "stored_ids", return_value={})):
             planes_faces_stage.run_in(str(root), inputs_path, str(map_path), (1, 2, 1, 1), 1, logs.append,
-                                       None, str(scratch), statements=str(statements),
-                                       people=str(root / "people.json"), front_stairs=str(root / "front_stairs.json"))
+                                       None, str(scratch), statements=str(statements))
         return (root / "planes_faces.json").read_bytes(), logs
 
     def test_the_written_report_is_equal_when_the_clock_ticks_at_different_rates(self):

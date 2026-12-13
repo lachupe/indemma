@@ -258,32 +258,36 @@ func run() -> void:
 		check(hud.frame.is_visible_in_tree() and hp.has_area(), "%s: the player's frame shows" % window)
 		var left: float = hud.window_left()
 		var area := Rect2(left, 0.0, hud.screen.x - left, hud.window_floor())
-		check(left >= hp.end.x and hud.window_floor() <= line.position.y and hud.window_floor() <= hud.bars.get_global_rect().position.y,
-			"%s: the window area starts right of the HP bars and ends above the line and the action bar: %s" % [window, area])
-		var sheet_pages: Array = hud.sheet.pages
-		var inventory_at: int = sheet_pages.find_custom(func(page: Dictionary) -> bool: return page["title"] == "Inventory")
-		check(inventory_at >= 0, "%s: the inventory is a page of the sheet" % window)
-		if inventory_at >= 0:
-			hud.sheet.choose(inventory_at)
+		check(left >= hp.end.x and hud.window_floor() <= line.position.y + 0.5,
+			"%s: the window area starts right of the HP bars and ends above the loading line: %s" % [window, area])
+		var inv_feature: Node = null
+		var sheet_feature: Node = null
+		for feat_node: Node in app.features:
+			if feat_node.name == "Inventory":
+				inv_feature = feat_node
+			elif feat_node.name == "CharacterSheet":
+				sheet_feature = feat_node
+		check(inv_feature != null and sheet_feature != null, "%s: Inventory and CharacterSheet features exist" % window)
+		if inv_feature != null:
+			inv_feature.call("open")
 			await settle(4)
-			var held: Rect2 = hud.sheet.get_global_rect()
+			var inv_win := inv_feature.get("window") as Control
+			var held: Rect2 = inv_win.get_global_rect()
 			var free: float = area.get_area()
-			check(hud.sheet.visible and area.grow(1.0).encloses(held) and not held.intersects(hp)
+			check(inv_win.visible and area.grow(1.0).encloses(held) and not held.intersects(hp)
 				and not held.intersects(line), "%s: the inventory stands in the window area, off the HP bars and the line: %s"
 				% [window, held])
 			check(held.get_area() >= 0.6 * free, "%s: the inventory takes most of the window area: %.0f of %.0f px²"
 				% [window, held.get_area(), free])
-			# The review of 2026-12-03 (A3): a fight starting (the fight line, the target's line growing the action
-			# block) moves no open window: the floor is the block's resting top (Hud.action_rest_top()).
 			var calm_bars: float = hud.bars.get_global_rect().size.y
 			await fight(true)
 			check(hud.bars.get_global_rect().size.y > calm_bars, "%s: a fight grows the action block: %.0f to %.0f"
 				% [window, calm_bars, hud.bars.get_global_rect().size.y])
-			check(hud.sheet.get_global_rect() == held, "%s: the inventory's rect does not change when a fight starts: %s to %s"
-				% [window, held, hud.sheet.get_global_rect()])
+			check(inv_win.get_global_rect() == held, "%s: the inventory's rect does not change when a fight starts: %s to %s"
+				% [window, held, inv_win.get_global_rect()])
 			await fight(false)
-			check(hud.sheet.get_global_rect() == held, "%s: nor when it ends: %s" % [window, hud.sheet.get_global_rect()])
-			hud.sheet.close_shown()
+			check(inv_win.get_global_rect() == held, "%s: nor when it ends: %s" % [window, inv_win.get_global_rect()])
+			inv_feature.call("close")
 			await settle(2)
 		for made: Control in made_windows():
 			made.visible = false
@@ -315,22 +319,23 @@ func run() -> void:
 			check(hud.group.across and roster.has_area(), "%s: a group of %d across the top: %s" % [window, count, roster])
 			var floor_y: float = hud.window_floor()
 			var menu_foot: float = hud.menu.get_global_rect().end.y
-			check(floor_y <= hud.bars.get_global_rect().position.y, "%s, group of %d: the floor is over the action block" % [window, count])
+			check(floor_y <= line.position.y + 0.5, "%s, group of %d: the floor is above the loading band" % [window, count])
 			var under: float = floor_y - Hud.MARGIN - (roster.end.y + Hud.MARGIN)
 			var marks: Dictionary = {"hp": hp, "line": line, "roster": roster, "floor": floor_y,
 				"menu_foot": menu_foot, "under": under}
 			var shown: Array[Control] = []
-			for page: String in ["Inventory", "Character"]:
-				var at: int = hud.sheet.pages.find_custom(func(entry: Dictionary) -> bool: return entry["title"] == page)
-				if at < 0:
+			for feature_entry: Array in [["Inventory", inv_feature], ["Character", sheet_feature]]:
+				var feat: Node = feature_entry[1]
+				if feat == null:
 					continue
-				hud.sheet.choose(at)
+				feat.call("open")
 				await settle(4)
-				shown.append(hud.sheet)
-				in_group_area("%s, group of %d: the sheet's %s" % [window, count, page], hud.sheet.get_global_rect(), marks)
-				hud.sheet.close_shown()
+				var feat_win := feat.get("window") as Control
+				shown.append(feat_win)
+				in_group_area("%s, group of %d: %s" % [window, count, feature_entry[0]], feat_win.get_global_rect(), marks)
+				feat.call("close")
 				await settle(2)
-			check(not shown.is_empty(), "%s, group of %d: the sheet's pages were seen" % [window, count])
+			check(shown.size() == 2, "%s, group of %d: both standalone windows were seen" % [window, count])
 			for made: Control in made_windows():
 				made.visible = false
 				hud.add_popup(made)

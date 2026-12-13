@@ -229,29 +229,23 @@ def inside_box(ground, x, y):
     return ground.west - 0.5 <= east <= ground.west + ground.wide - 0.5 and ground.north - ground.deep + 0.5 <= north <= ground.north + 0.5
 
 
-def ground_of(world_json_path, fine_path):
-    """The Ground of a bake folder: world.json's height_fine block and box, height_fine.bin."""
-    from bake.shared import fineio
-    with open(world_json_path, encoding="utf-8") as handle:
-        w = json.load(handle)
+def ground_of(world):
+    """The Ground of a bake folder (a path or a WorldFolder): world.json's height_fine block and box, height_fine.bin, the cuts and the water
+    sheet it names (a bake folder without them is broken: raises)."""
+    from bake.shared import fineio, world_io
+    folder = world_io.as_folder(world)
+    w = folder.meta
     hf = w["height_fine"]
-    flat = fineio.read_fine(fine_path, hf.get("codec", "zstd"), hf["width"] * hf["height"])
+    flat = fineio.read_fine(folder.path("height_fine.bin"), hf.get("codec", "zstd"), hf["width"] * hf["height"])
     per = hf["points_per_cell"]
     box = w["box"]
-    cuts = None
-    cut_path = os.path.join(os.path.dirname(fine_path), "cuts.bin")
-    if os.path.exists(cut_path):
-        import zlib
-        with open(cut_path, "rb") as handle:
-            raw = handle.read()
-        try:
-            raw = zlib.decompress(raw)
-        except zlib.error:
-            pass
-        if len(raw) == hf["width"] * hf["height"]:
-            cuts = np.frombuffer(raw, np.uint8).reshape(hf["height"], hf["width"])
-    sheet = sw.sheet_of(os.path.join(os.path.dirname(fine_path), "water_sheet.bin"), w, (hf["height"], hf["width"]))
-    return Ground(flat.reshape(hf["height"], hf["width"]).astype(np.float32), box["west"], box["north"], hf["width"] // per, hf["height"] // per, per, cuts, sheet)
+    shape = (hf["height"], hf["width"])
+    spec = w["surface"]["cuts"]
+    if (int(spec["height"]), int(spec["width"])) != shape:
+        raise ValueError("%s: cuts %dx%d, height_fine %dx%d" % (folder.path(world_io.META), spec["width"], spec["height"], hf["width"], hf["height"]))
+    cuts = world_io.read_raster(folder, spec)
+    sheet = sw.sheet_of(folder, w, shape)
+    return Ground(flat.reshape(shape).astype(np.float32), box["west"], box["north"], hf["width"] // per, hf["height"] // per, per, cuts, sheet)
 
 
 class Geo:
@@ -1862,14 +1856,17 @@ def cut_of(row, entrances, pieces, depth, gate_cuts=None):
     return None
 
 
-def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, memo=None):
+def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, memo=None, meta=None):
     """The side stage over a world folder `out_dir` (sides.json, edges.json.gz, the final height_fine.bin): (result, framed, report). The ONE
     path: the bake's extras() and the command line (main(), every trial) both run it, so a trial measures what the bake lays (exits3's release
     bake, 2026-12-03: main() built its own world, no plates, way windows, miniatures or canyon dress, and 18 trials passed T10 that the bake
     failed 90 times). `frames_to`: where the frames' land goes (frame_land.bin; `out_dir` unless given). `book`: the bake's hand receipt book
     (bake/inputs/hand_receipts.py, world_bake's story `receipts`), where the hand lines' sides are answered (hand_lines()); a fresh one unless given.
     `memo`: a bake.side_pieces.side_keys.Memo over a piece store (run()): the land pass's keys computed again only where what they read changed.
-    `shell`: the cave shell's record (bake/cave_shell/shell_members.py record_of(), release step 6c's pieces) the frames' land lays the shell's frames by."""
+    `shell`: the cave shell's record (bake/cave_shell/shell_members.py record_of(), release step 6c's pieces) the frames' land lays the shell's frames by.
+    `meta`: world.json's bytes where `out_dir` holds none (release step 7s: world_io.meta_of())."""
+    from bake.shared import world_io
+    folder = world_io.WorldFolder(out_dir, meta=meta)
     with open(os.path.join(out_dir, "heights.json"), encoding="utf-8") as handle:
         heights = json.load(handle)
     floors = drawn_floors(heights["rooms"], fixed=heights.get("fixed"))
@@ -1882,12 +1879,12 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     world["plates"] = sc.load_plates(map_path, world)
     world["vacated"] = {(int(c[0]), int(c[1])) for c in heights.get("vacated") or ()}
     world["way_sides"] = way_records.sides(table)
-    side_miniature.load(world, table, overlays_dir); sc_city.footprints(world, out_dir)
+    side_miniature.load(world, table, overlays_dir); sc_city.footprints(world, folder)
     edges = side_miniature.unbodied(world, portals.split(world, table, table["edges"], world.setdefault("off", portals.land_off(heights["rooms"])), dropped := {}, through := {}))
     edges = [sc.void_way(e) for e in edges]
     with open(os.path.join(out_dir, "sides.json"), encoding="utf-8") as handle:
         doc = json.load(handle)
-    ground = support.of_folder(out_dir)
+    ground = support.of_folder(folder)
     world["landforms"] = {rid: r["landform"] for rid, r in heights["rooms"].items() if r.get("landform")}; world["canyon_walls"] = {rid: r["canyon_walls"] for rid, r in heights["rooms"].items() if r.get("canyon_walls")}
     world["mouth_laid"], world["building_laid"] = sm.mouth_laid_of(out_dir), sm.building_laid_of(out_dir)
     world["takers"] = st.boxes_of(out_dir, world["rooms"])
@@ -1897,7 +1894,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     sf.table_rooms(world, table, map_path, overlays_dir)
     world["open_world"] = True
     result = verify(run(world, edges, doc, ground, flat, bridges_of(world, edges, fixed), sb.lips_of(out_dir), sb.steps_of(out_dir), memo), world, edges, doc, ground)
-    framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (out_dir, frames_to or out_dir), memo, shell)
+    framed = sf.lay_all(map_path, table, overlays_dir, result, world, heights["rooms"], edges, (folder, frames_to or out_dir), memo, shell)
     result["way_through"] = through
     result["face_walls"], result["unseated"], unlaid = face_walls(result, framed, world["way_sides"], {e["key"]: e for e in table["edges"]}, through,
                                                                     model_doors.Faces(table), world.get("mini_rooms"))
@@ -1911,7 +1908,7 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     return result, framed, whole_report(result, framed, table)
 
 
-def extras(map_path, out_dir, overlays_dir, book=None, memo=None, ways_store=None, into=None):
+def extras(map_path, out_dir, overlays_dir, book=None, memo=None, ways_store=None, into=None, meta=None):
     """The bake's call (release step 7s, or world_bake.planes_stage after the last land write): stage() over `out_dir`; writes side_pieces.bin
     and the frames' land into `into` (`out_dir` unless given) and returns the report; the hand lines' sides are noted in `book` (stage()). Stops
     the bake (SystemExit) on a failure of T0, T1, T3, T7, T8, T9 or T10. `memo`: a bake.side_pieces.side_keys.Memo (stage()); after_planes()
@@ -1920,7 +1917,7 @@ def extras(map_path, out_dir, overlays_dir, book=None, memo=None, ways_store=Non
     from bake.shared.store import store_path
     from bake.side_pieces import side_frames as sf
     into = into or out_dir
-    result, framed, text = stage(map_path, out_dir, overlays_dir, shell_members.read(ways_store or store_path()), frames_to=into, book=book, memo=memo)
+    result, framed, text = stage(map_path, out_dir, overlays_dir, shell_members.read(ways_store or store_path()), frames_to=into, book=book, memo=memo, meta=meta)
     if failed(result) or sf.failures(framed):
         sys.stderr.write(text)
         raise SystemExit("side pieces: %d rule failures (%s), %d in frames; see the report above" % (failed(result), "/".join(FAILURES), len(sf.failures(framed))))
@@ -1995,16 +1992,19 @@ def after_planes(map_path, out_dir, overlays_dir, log, book=None, pieces=False, 
 
 
 def release(map_path, in_dir, out_dir, overlays_dir, stage_name, log=print):
-    """Release step 7s: the side stage over the world in `in_dir` (extras(), its checks stop the step), the keys from the piece store, the way
+    """Release step 7s: the side stage over the world in `in_dir` and world.json from the piece store (world_io.meta_of(); extras(), its checks stop the step), the keys from the piece store, the way
     walls put there; side_pieces.bin, side_ways.json.gz and frame_land.bin written into `out_dir`, and hand_receipts.json: the world bake's
     receipt book (hand_receipts.book_of()) with the hand lines' sides answered in it."""
     from bake.side_pieces import side_keys
+    from bake.shared import world_io
     from bake.shared.store import Store, store_path
     path = store_path()
     memo = side_keys.Memo(Store(path))
     try:
-        book = hand_receipts.book_of(memo.store.reader(), stage_name)
-        text = extras(map_path, in_dir, overlays_dir, book, memo, path, into=out_dir)
+        reader = memo.store.reader()
+        book = hand_receipts.book_of(reader, stage_name)
+        meta = world_io.meta_of(reader, stage_name)
+        text = extras(map_path, in_dir, overlays_dir, book, memo, path, into=out_dir, meta=meta)
     finally:
         memo.store.close()
     hand_receipts.write(out_dir, book)

@@ -25,8 +25,10 @@ func run() -> void:
 	hud.minimap.set_compass(PI)
 	north = hud.minimap.needle_axis()[1]
 	check(north.is_equal_approx(Vector2(0.0, 1.0)), "looking south it points down: %s" % north)
-	check(hud.compass.visible and hud.compass.get_rect().end.x < hud.map_corner.position.x,
-		"compass stands left of the minimap")
+	check(hud.compass.visible and hud.map_corner.encloses(hud.compass.get_rect())
+		and hud.compass.position.x < hud.map_corner.position.x + hud.map_corner.size.x * 0.5
+		and hud.compass.position.y < hud.map_corner.position.y + hud.map_corner.size.y * 0.5,
+		"compass sits inside the minimap upper-left corner")
 
 	var link: LinkStatus = hud.link
 	check(link.get_parent() == hud.top_status and link.words.text == "MMapper disconnected", "disconnected to begin with: %s" % link.words.text)

@@ -22,13 +22,11 @@ class PreviewBake(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="preview-test-"))
         self.map = self.use("<map/>\n")
-        self.slots = self.tmp / "slots"           # no package runs here
+        self.slots = self.tmp / "slots"
         self.slots.mkdir()
-        # Every queue and lock the tool reads is the scratch's, never the machine's (FIX.842: a landing package waiting for the real
-        # bake lock failed three of these on every gate): the slots, the jobs, and the bake and props locks with the package's marker.
-        clean = {k: v for k, v in os.environ.items() if not k.startswith(("GODOT_SLOT", "BAKE_LOCK", "PROPS_BAKE_LOCK", "LANDING_QUEUE"))}
+        clean = {k: v for k, v in os.environ.items() if not k.startswith(("GODOT_SLOT", "BAKE_LOCK", "LANDING_QUEUE"))}
         self.env = dict(clean, SCRATCH=str(self.tmp / "scratch"), GODOT_SLOT_DIR=str(self.slots), JOBS_DIR=str(self.tmp / "jobs"),
-                        BAKE_LOCK=str(self.tmp / "bake.lock"), PROPS_BAKE_LOCK=str(self.tmp / "props-bake.lock"), PREVIEW_PACKAGE_WAIT="0")
+                        BAKE_LOCK=str(self.tmp / "bake.lock"), PREVIEW_PACKAGE_WAIT="0")
         self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(self.tmp)]))
 
     def use(self, xml):

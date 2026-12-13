@@ -15,9 +15,9 @@ const ROOM_MIN: float = 340.0
 const ROOM_HEIGHT: float = 0.27
 const ROOM_SHRINK_WAIT: float = 0.45
 const ROOM_SHRINK_SECONDS: float = 0.5
-const LOG_SHARE: float = 0.31
+const LOG_SHARE: float = 0.35
 const LOG_MIN: float = 340.0
-const LOG_MAX: float = 460.0
+const LOG_MAX: float = 556.0
 const REGION_GAP: float = 16.0
 const HERO_SCALE: float = 0.88
 
@@ -59,6 +59,8 @@ var pregame_bar := HBoxContainer.new()
 var settings_button := Button.new()
 var quit_button := Button.new()
 var menu_back := Panel.new()
+var _menu_panel_pregame: StyleBoxFlat
+var _menu_panel_empty := StyleBoxEmpty.new()
 var group_shown: bool = true
 var hints := KeyHints.new()
 var hints_layer := CanvasLayer.new()
@@ -275,7 +277,8 @@ func _ready() -> void:
 	effects.minimum_size_changed.connect(func() -> void: layout())
 	menu_back.name = "MenuBack"
 	menu_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	menu_back.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 0.0, true))
+	_menu_panel_pregame = HudStyle.panel(&"surface_dense", 0.0, true)
+	menu_back.add_theme_stylebox_override("panel", _menu_panel_pregame)
 	menu_layer.add_child(menu_back)
 	menu_layer.add_child(menu)
 	top.add_child(minimap)
@@ -773,6 +776,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	menu_back.position = Vector2(bar_left_edge - 6.0, maxf(bar_top_edge - 1.0, 0.0))
 	menu_back.size = Vector2(maxf(bar_right_edge - bar_left_edge + 12.0, 0.0), bar_bottom_edge - bar_top_edge + 2.0)
 	menu_back.visible = menu.visible or sound_strip.visible or game_clock.visible or pregame_bar.visible
+	menu_back.add_theme_stylebox_override("panel", _menu_panel_empty if game_clock.visible else _menu_panel_pregame)
 
 	frame.layout_for(hero_portrait(size.y), hero_bars(size.y))
 	frame_bottom = EDGE_PAD + frame.size.y
@@ -844,7 +848,7 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	var bars_top: float = bars.position.y if bars.visible else size.y - BOTTOM_INSET
 
 	var group_left: float = awareness_right + REGION_GAP
-	var group_width: float = maxf(map_corner.position.x - 56.0 - REGION_GAP - group_left, 0.0)
+	var group_width: float = maxf(map_corner.position.x - REGION_GAP - group_left, 0.0)
 	var group_top: float = top_status.get_rect().end.y + EDGE_PAD
 	var band_bottom: float = minf(maxf(map_corner.end.y, frame.get_rect().end.y), bars_top - margin) if group.across else bars_top - margin
 	group.place(Vector2(group_left, group_top), group_width, band_bottom, frame.portrait_side)
@@ -867,10 +871,9 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 			true, default_map_side / float(Minimap.RADIUS * 2 + 1) * Minimap.LARGE_SCALE)
 	else:
 		minimap.place(map_corner, false)
-	var row_left: float = sound_strip.position.x if sound_strip.visible else menu.position.x
-	compass.position = Vector2(minf(map_corner.position.x, row_left) - 56.0, 2.0)
-	compass.size = Vector2(50, 50)
-	compass.visible = minimap.visible and not map_large
+	compass.size = Vector2(38.0, 38.0)
+	compass.position = map_corner.position + Vector2(6.0, 6.0)
+	compass.visible = minimap.visible and not map_large and map_corner.size.x >= compass.size.x + 12.0
 	compass.queue_redraw()
 	var strip_top: float = (bars_top if bars.visible else size.y - BOTTOM_INSET) - STRIP_GAP - QuickStrip.HEIGHT
 	strip.place(Rect2(size.x * 0.5 - default_map_side * 0.5, strip_top, default_map_side, QuickStrip.HEIGHT), map_large or covered)
@@ -914,18 +917,11 @@ func action_rest_top() -> float:
 	var rows: float = 2.0 if cell_row.vertical else 1.0
 	if extra_buttons.visible:
 		rows += 1.0
-	var resting: float = rows * ActionButtons.CELL_SIZE + (rows - 1.0) * ActionButtons.CELL_GAP + SELECTED_LINE
+	var resting: float = rows * skill_buttons.cell_side + (rows - 1.0) * skill_buttons.cell_gap + SELECTED_LINE
 	return screen.y - BOTTOM_INSET - resting
 
 func window_floor() -> float:
-	var bottom: float = screen.y - WindowPlace.bottom_band()
-	if base.visible and bars.is_visible_in_tree():
-		bottom = minf(bottom, minf(action_rest_top(), bars.position.y))
-	if top.visible and strip.is_visible_in_tree():
-		bottom = minf(bottom, strip.position.y)
-	if base.visible and status_corner.is_visible_in_tree():
-		bottom = minf(bottom, status_corner.rest_top())
-	return bottom
+	return screen.y - maxf(MARGIN, WindowPlace.bottom_band())
 
 func window_left() -> float:
 	var left: float = 0.0
@@ -1064,9 +1060,32 @@ func place_bars(width: float, middle: float) -> float:
 	return height
 
 func fit_fight_row(room: float, line_room: float = INF) -> float:
-	cell_row.vertical = false
-	if cell_row.get_combined_minimum_size().x > room:
-		cell_row.vertical = true
+	var visible_rows: Array[ActionButtons] = []
+	var total_cells: int = 0
+	for row: ActionButtons in [skill_buttons, spell_buttons]:
+		if row.visible:
+			visible_rows.append(row)
+			total_cells += row.places
+	if total_cells > 0:
+		var full_need: float = float(total_cells) * ActionButtons.CELL_SIZE + float(maxi(total_cells - 1, 0)) * ActionButtons.CELL_GAP
+		var target_side: float = ActionButtons.CELL_SIZE
+		var target_gap: float = ActionButtons.CELL_GAP
+		if room >= full_need:
+			cell_row.vertical = false
+		else:
+			target_gap = ActionButtons.MIN_CELL_GAP
+			var single_fit: float = floorf((room - float(maxi(total_cells - 1, 0)) * target_gap) / float(total_cells))
+			if single_fit >= ActionButtons.MIN_CELL_SIZE:
+				cell_row.vertical = false
+				target_side = clampf(single_fit, ActionButtons.MIN_CELL_SIZE, ActionButtons.CELL_SIZE)
+			else:
+				cell_row.vertical = true
+				var half_cells: int = maxi(skill_buttons.places if skill_buttons.visible else 0, spell_buttons.places if spell_buttons.visible else 0)
+				var half_fit: float = floorf((room - float(maxi(half_cells - 1, 0)) * target_gap) / float(maxi(half_cells, 1)))
+				target_side = clampf(half_fit, ActionButtons.MIN_CELL_SIZE, ActionButtons.CELL_SIZE)
+		cell_row.add_theme_constant_override("separation", int(target_gap))
+		for row: ActionButtons in [skill_buttons, spell_buttons, extra_buttons]:
+			row.set_cell_size(target_side, target_gap)
 	var cells: float = cell_row.get_combined_minimum_size().x if cell_row.visible else 0.0
 	if extra_buttons.visible:
 		cells = maxf(cells, extra_buttons.get_combined_minimum_size().x)

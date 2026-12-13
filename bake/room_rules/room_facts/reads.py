@@ -83,6 +83,10 @@ class Poured:
     def of(self, name, rid, fn):
         return memo(self.held, (name, rid), fn)
 
+    def drop(self, names):
+        for key in [key for key in self.held if key[0] in names]:
+            del self.held[key]
+
 
 class Valued:
     def __init__(self):
@@ -96,6 +100,11 @@ class Valued:
             kept = self.held[token] = (value, frozenset(found))
         touch(token)
         return kept[0]
+
+    def drop(self, names):
+        ends = tuple(":" + name for name in names)
+        for token in [token for token in self.held if token.endswith(ends)]:
+            del self.held[token]
 
 
 def cell_token(cell):

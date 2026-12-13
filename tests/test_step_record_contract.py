@@ -21,8 +21,8 @@ SUBPROCESS = ("run", "Popen", "call", "check_call", "check_output")
 
 
 def dry_run():
-    """{tag: argv} of `release.sh --dry-run --no-found`, the first command of each step."""
-    done = subprocess.run(["bash", os.path.join(ROOT, "bake/release.sh"), "--dry-run", "--no-found", "--no-push", "--map=/nowhere/map.xml"],
+    """{tag: argv} of `release.sh --dry-run`, the first command of each step."""
+    done = subprocess.run(["bash", os.path.join(ROOT, "bake/release.sh"), "--dry-run", "--no-push", "--map=/nowhere/map.xml"],
                           cwd=ROOT, capture_output=True, text=True, check=True)
     out, tag = {}, None
     for line in done.stdout.splitlines():

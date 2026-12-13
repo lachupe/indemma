@@ -405,7 +405,8 @@ static func _write_base_controls(theme: Theme, tokens: Dictionary[StringName, Co
 	theme.set_stylebox(&"up_down_buttons_separator", &"SpinBox", StyleBoxEmpty.new())
 	for type: StringName in [&"TabBar", &"TabContainer"]:
 		var chosen: StyleBoxFlat = _box(theme, &"tab_selected", type, _c(tokens, &"surface_raised"), accent, 0, _radius(&"control"), _pad(&"tab"))
-		chosen.border_width_top = 2
+		chosen.border_width_top = 0
+		chosen.border_width_bottom = 2
 		chosen.corner_radius_bottom_left = 0
 		chosen.corner_radius_bottom_right = 0
 		_box(theme, &"tab_unselected", type, Color.TRANSPARENT, Color.TRANSPARENT, 0, _radius(&"control"), _pad(&"tab"))

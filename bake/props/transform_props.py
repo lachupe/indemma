@@ -67,12 +67,12 @@ def decisions(tx, got, map_path):
     area_region = {piece[len(REGIONS):]: str(v.get("region", "")) for piece, v in entries_of(tx, (REGIONS,)).items() if isinstance(v, dict)}
     readings = tx.all("reading")
     regions = {i: area_region.get(rr.area_of(mm, i), "") for i in got.keys if got.keys[i] in readings}
-    decide.PEOPLE = {key: str(v.get("people", "")) for key, v in tx.all("people").items()}
+    people = {key: str(v.get("people", "")) for key, v in tx.all("people").items()}
     catalogue = Catalogue.read(map_path)
     with open(decide.RULES, encoding="utf-8") as handle:
         rules = json.load(handle)
     return decide.plan(mm, dict(got.keys), readings, word_rules.Answers(catalogue), registry.load(), rules, hand, regions,
-                       registry.flag_sets(), amounts.load_rr7(), contents.load_contents())
+                       registry.flag_sets(), amounts.load_rr7(), contents.load_contents(), people)
 
 
 def compute(calls, tx, got):

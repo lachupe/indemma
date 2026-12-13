@@ -103,7 +103,6 @@ bake() {  # bake TIER OUT
   began=$(date +%s)
   local -a command
   mapfile -t command < <(python3 -m bake.recipe command "baseline-$tier" "--map=$map" "--arda=$arda" \
-    "--people=$inputs/2p/out/people.json" "--front-stairs=$inputs/3l/out/front_stairs.json" \
     "--workers=$workers" "--dump=$out/inputs.pkl" "--out=$out/world")
   cp "$inputs/pieces.sqlite" "$out/pieces.sqlite" || return 1
   nice -n "$NICE" env "MUME_BAKE_STORE=$out/pieces.sqlite" "${command[@]}" > "$out/bake.log" 2>&1

@@ -65,7 +65,7 @@ class RoomKeys(unittest.TestCase):
 
     def test_own_fingerprints_are_the_fixtures(self):
         for room in self.fixture["rooms"]:
-            digest = hashlib.sha256(keys.fingerprint_text(self.mm, room["id"]).encode("utf-8")).hexdigest()[:12]
+            digest = hashlib.sha256(keys.map_fingerprint_text(self.mm, room["id"]).encode("utf-8")).hexdigest()[:12]
             self.assertEqual(room["fingerprint"], digest, room["name"])
 
     def test_the_fixture_holds_each_kind_of_key(self):
@@ -74,11 +74,11 @@ class RoomKeys(unittest.TestCase):
 
     def test_an_exit_the_fingerprint_does_not_see(self):
         # NO_EXIT, and an exit to no room, stay out of the letters or leave the target's name empty.
-        text = keys.fingerprint_text(self.mm, 3)
+        text = keys.map_fingerprint_text(self.mm, 3)
         self.assertEqual("East End\nThe street ends in a field.\n\nROAD\nW\nOld Oak", text)
         # An exit to several rooms names the lowest; one to none has an empty name; NO_EXIT (south) is no letter.
         self.assertEqual("The Fork\nSmoke & ash, <b>soot</b> and \"quotes\" hang here.\n\nFOREST\nE,N,W\nFork Arm\nFork Arm\n",
-                         keys.fingerprint_text(self.mm, 5))
+                         keys.map_fingerprint_text(self.mm, 5))
 
     def test_pandora_match_still_names_them(self):
         from bake.inputs import pandora_match

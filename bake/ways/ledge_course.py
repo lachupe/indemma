@@ -6,7 +6,7 @@ from __future__ import annotations
 import math
 
 from bake.room_rules.model_pool import godot_hash
-from bake.ways import vec32 as v
+from bake.shared import vec32 as v
 
 NAN = float("nan")
 LANE_GRADE = 0.5

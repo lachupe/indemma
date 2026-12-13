@@ -95,7 +95,47 @@ var _behind_ground := Node2D.new()
 var _behind_lines := Node2D.new()
 var _marks := Marks.new()
 var _cache := SubViewport.new()
-var _cached := TextureRect.new()
+var _cached := CachedView.new()
+
+class CachedView extends Control:
+	var texture: Texture2D = null
+	var fade: float = 20.0
+
+	func _init() -> void:
+		resized.connect(queue_redraw)
+
+	func _draw() -> void:
+		if texture == null or size.x <= 0.0 or size.y <= 0.0:
+			return
+		if fade <= 0.5:
+			draw_texture_rect(texture, Rect2(Vector2.ZERO, size), false)
+			return
+		var fx: float = minf(fade, size.x * 0.5)
+		var fy: float = minf(fade, size.y * 0.5)
+		var xs: Array[float] = [0.0, fx * 0.25, fx * 0.5, fx * 0.75, fx, size.x]
+		var ys: Array[float] = [0.0, size.y - fy, size.y - fy * 0.75, size.y - fy * 0.5, size.y - fy * 0.25, size.y]
+		var points := PackedVector2Array()
+		var colours := PackedColorArray()
+		var uvs := PackedVector2Array()
+		for y: float in ys:
+			var uy: float = clampf((size.y - y) / fy, 0.0, 1.0) if fy > 0.0 else 1.0
+			var py: float = smoothstep(0.0, 1.0, uy)
+			for x: float in xs:
+				var ux: float = clampf(x / fx, 0.0, 1.0) if fx > 0.0 else 1.0
+				var m: float = smoothstep(0.0, 1.0, ux) * py
+				points.append(Vector2(x, y))
+				colours.append(Color.WHITE * m)
+				uvs.append(Vector2(x / size.x, y / size.y))
+		var cols: int = xs.size()
+		var indices := PackedInt32Array()
+		for row: int in range(ys.size() - 1):
+			for col: int in range(cols - 1):
+				var a: int = row * cols + col
+				var b: int = a + 1
+				var d: int = a + cols
+				var c: int = d + 1
+				indices.append_array([a, b, d, b, c, d])
+		RenderingServer.canvas_item_add_triangle_array(get_canvas_item(), indices, points, colours, uvs, PackedInt32Array(), PackedFloat32Array(), texture.get_rid())
 
 class TilePart extends Node2D:
 	var map: Minimap
@@ -136,6 +176,7 @@ func _init() -> void:
 	_cached.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_cached.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	_cached.texture = _cache.get_texture()
+	_cached.fade = 20.0
 	var premultiplied := CanvasItemMaterial.new()
 	premultiplied.blend_mode = CanvasItemMaterial.BLEND_MODE_PREMULT_ALPHA
 	_cached.material = premultiplied
@@ -382,6 +423,8 @@ func set_large(on: bool, cell: float = 0.0) -> void:
 		return
 	large = on
 	large_cell = cell
+	_cached.fade = 0.0 if large else 20.0
+	_cached.queue_redraw()
 	_settle = 0.0
 	place_tiles()
 
@@ -397,7 +440,7 @@ class CompassIndicator extends Control:
 
 var compass_indicator: Control
 var compass_bearing: float = 0.0
-const NEEDLE: float = 11.0
+const NEEDLE: float = 9.0
 const NEEDLE_LARGE: float = 15.0
 
 func set_compass(bearing: float) -> void:
@@ -420,7 +463,7 @@ func draw_needle(canvas: CanvasItem, font: Font, centre_at: Vector2 = Vector2.IN
 	var north: Vector2 = axis[1]
 	var length: float = axis[2]
 	var across := Vector2(-north.y, north.x) * length * 0.3
-	canvas.draw_circle(middle, length + 3.0, Color(0.0, 0.0, 0.0, 0.35))
+	canvas.draw_circle(middle, length + 3.0, Color(ink(&"surface_corner"), 0.62))
 	canvas.draw_arc(middle, length + 3.0, 0.0, TAU, 24, Color(ink(&"map_north"), 0.45), 1.0, true)
 	var tip_n: Vector2 = middle + north * length
 	var tip_s: Vector2 = middle - north * length
@@ -428,7 +471,7 @@ func draw_needle(canvas: CanvasItem, font: Font, centre_at: Vector2 = Vector2.IN
 	canvas.draw_colored_polygon(PackedVector2Array([tip_s, middle - across, middle + across]), ink(&"map_body"))
 	canvas.draw_polyline(PackedVector2Array([tip_n, middle + across, tip_s, middle - across, tip_n]), Color(0, 0, 0, 0.8), 1.0, true)
 	var letter: int = 10 if large else 8
-	var at: Vector2 = middle + north * (length + 9.0)
+	var at: Vector2 = middle + north * (length + (9.0 if large else 7.0))
 	var lift: float = (font.get_ascent(letter) - font.get_descent(letter)) * 0.5
 	canvas.draw_string_outline(font, at + Vector2(-letter, lift), "N", HORIZONTAL_ALIGNMENT_CENTER, letter * 2, letter, 3, ink(&"map_rim"))
 	canvas.draw_string(font, at + Vector2(-letter, lift), "N", HORIZONTAL_ALIGNMENT_CENTER, letter * 2, letter, ink(&"map_north"))
@@ -520,6 +563,7 @@ func place_tiles() -> void:
 	if _cache.size != pixels:
 		_cache.size = pixels
 	_cached.size = Vector2(pixels)
+	_cached.queue_redraw()
 	var shown: bool = in_sight()
 	var level: int = source.cell(centre).z if shown else MAIN_LEVEL
 	_ground.visible = shown
@@ -874,8 +918,6 @@ func drawn(cell: Vector3i) -> String:
 func _draw() -> void:
 	if large:
 		draw_rect(Rect2(Vector2.ZERO, size), ink(&"map_ground"))
-	else:
-		draw_rect(Rect2(Vector2.ZERO, size), Color(ink(&"map_ground"), 0.94))
 
 func draw_tile(canvas: CanvasItem, place: Vector3i, lines: bool, step: float) -> void:
 	if source == null:
