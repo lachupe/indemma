@@ -10,7 +10,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 sys.path.insert(0, ROOT)  # the project, for the package bake
 from bake.props import decide as pb  # noqa: E402
-from bake.props import pieces  # noqa: E402
+from bake.props import released  # noqa: E402
 from bake.props import drawn as props_drawn  # noqa: E402
 from bake.props.drawn import drawn_building  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
@@ -49,9 +49,7 @@ class FrontageNeedsNoDrawnBuilding(unittest.TestCase):
         mm = rr.load(path)
         keys, _ = rr.by_key(mm)
         index = {k: i for i, k in keys.items()}
-        rooms = pieces.load()
-        if not rooms:
-            self.skipTest('the store holds no props pieces here (release step props)')
+        rooms = released.rooms()
         bad = []
         for key, entry in rooms.items():
             room = mm.get(index.get(key))

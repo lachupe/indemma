@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT]
 from bake.edges import step as edges
-from bake.props import pieces as props_pieces  # noqa: E402
+from bake.props import released as props_released  # noqa: E402
 from bake.edges import edge_pieces  # noqa: E402
 from bake.edges import per_room, records  # noqa: E402
 from bake.room_rules.room_facts import overlay as overlay_mod  # noqa: E402
@@ -41,7 +41,7 @@ class Inputs:
 
 def read(map_folder, layout, people_path):
     catalogue = Catalogue.read(map_folder)
-    overlay = overlay_mod.Overlay.load(catalogue, props=props_pieces.load())
+    overlay = overlay_mod.Overlay.load(catalogue, props=props_released.rooms())
     people = People.read(catalogue, people_path)
     return Inputs(dict(catalogue.rooms), {group: dict(held) for group, held in overlay.data.items()}, overlay.found, dict(people.rooms),
                   layout["rooms"], layout.get("spaces") or {}, bool(layout.get("paths_drawn", True)), bool(layout.get("has_elevation", False)))

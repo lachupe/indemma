@@ -26,7 +26,7 @@ The ground they stand on is in [ground-and-ways.md](ground-and-ways.md).
 | `src/runtime/features/container_view.gd` | Containers from MUME's live object list (`MMapper.Room.Contents`) |
 | `src/runtime/rooms/prop_tooltip.gd` | Names the prop under the mouse (never its evidence: that is the room's details', ADR 0226) |
 | `src/shared/rooms/nature_kit.gd`, `src/runtime/rooms/town_kit.gd` | The pack pieces kinds are made of (`NatureKit` names, `TownKit` pieces) |
-| `data/overlays/readings.json`, `data/overlays/props.json.gz`, `data/overlays/regions.json` | Shipped layers: hand readings, the props layer (FEAT.126), region accents |
+| `data/overlays/readings.json`, `data/overlays/regions.json` | Shipped layers: hand readings, region accents |
 | `bake/props/` (`transform_props.py`, `decide.py`, `word_rules.py`), `tools/props_census.py` | Release step `props`: decides every room's props from its reading and the word rules into the store as pieces (FEAT.126, FEAT.606); no props layer is written or committed; counts of props over a map |
 | `tools/figures_ground_probe.gd`, `tools/figures_ground_capture.gd` | Where the room's people stand against the drawn ground |
 
@@ -175,10 +175,7 @@ furniture or a hanging, and only a named material (a wooden door, an iron gate) 
 
 ## Keeping and curating props
 
-`tools/bake_props.gd --map=MAP --output=FILE [--report] [--room=REF ...] [--all]` writes what each room's words earn into
-an overlay file: a `props` list (each `{"prop", "origin": "words", "evidence"}`) and a forest's `variant`, keyed by
-`mume:<server id>`. It updates an existing file and touches only `props`, `note`, `variant` and `server_id`; `--all`
-skips rooms marked `curated`. Loaded as an overlay it reproduces the derived result exactly. In the explorer, **Overlay >
+The props step decides what each room's words earn into the piece store (`props_room`, FEAT.606); no file holds them. A bake step reads the pieces (`bake/props/pieces.py`); a tool or test in a checkout reads the props the game draws, the release's `data/world/overlay.var` (`bake/props/released.py`). In the explorer, **Overlay >
 Props in this room** lists what the room earned and why, **Keep room props** writes them into the overlay as the room's
 own entry, and the overlay editor moves, removes and adds props as `place`, `remove` and `hand`.
 

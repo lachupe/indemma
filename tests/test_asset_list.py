@@ -14,6 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 
 import asset_list as al  # noqa: E402
+from bake.shared import godot_variant  # noqa: E402
 
 PIECES = {name: {"path": "res://assets/props/kit/%s.glb" % name, "kit": "kit"} for name in
           ("lone", "any_a", "any_b", "look_stone", "culture_x", "boulder", "wall_mod", "house", "gem", "gem_part", "leaf", "spare", "rule_spare")}
@@ -22,8 +23,9 @@ RULES = {"kinds": {
               "appearances": {"stone": {"piece": "look_stone"}, "dwarven": {"piece": "culture_x"}}},
     "chest": {"pieces": [{"piece": "any_a", "any": ["any_a", {"piece": "any_b", "culture": ["elven"]}]}]},
     "never": {"pieces": [{"piece": "rule_spare"}]}}}
-PROPS = {"rooms": {"r1": {"baked_props": [{"prop": "table"}, {"prop": "chest@north"}]},
-                   "r2": {"baked_props": [{"prop": "table:stone"}]}}}
+OVERLAY = {"data": {"rooms": {"1": {"server_id": "r1", "baked_props": [{"prop": "table"}, {"prop": "chest@north"}]},
+                              "2": {"server_id": "r2", "baked_props": [{"prop": "table:stone"}]}}}}
+R1, R2 = "mume:r1", "mume:r2"
 SIDE_DRAW = 'const MODEL_OF: Dictionary[String, Array] = {\n\t"rock": ["boulder"], # one\n\t"fence": ["any_a", "any_b"],\n}\n'
 
 
@@ -41,11 +43,12 @@ class Fixture(unittest.TestCase):
         put = lambda rel, data: self.put(rel, data)
         put(al.PIECES, {"pieces": PIECES})
         put(al.RULES, RULES)
-        put(al.PROPS, PROPS)
         put(al.SIDE_DRAW, SIDE_DRAW)
         world = os.path.join(self.root, "world")
         os.makedirs(world)
         self.world = world
+        with open(os.path.join(world, "overlay.var"), "wb") as handle:
+            handle.write(godot_variant.file_bytes(OVERLAY))
         side_file(os.path.join(world, "side_pieces.bin"), ["rock", "fence", "kit:x/wall"],
                   {"kit:x/wall": {"path": PIECES["wall_mod"]["path"]}}, ["s1:north|s2:south", "s3:east|"], [(0, 0), (0, 0), (1, 1), (2, 1)])
         put("world/edges.json.gz", {"models": {"h1": PIECES["house"]["path"]},
@@ -78,14 +81,14 @@ class FromOutputs(Fixture):
     def test_props_kinds_through_the_rules(self):
         data = self.generate()
         rooms = data["rooms"]
-        self.assertEqual(rooms["r1"]["lone"], "drawn")              # the kind's lone piece
-        self.assertEqual(rooms["r1"]["any_a"], "may")               # one of an `any` list
-        self.assertEqual(rooms["r1"]["any_b"], "may")
-        self.assertEqual(rooms["r2"]["look_stone"], "drawn")        # the look the room's item names
-        self.assertEqual(rooms["r2"]["lone"], "may")                # swapped by that look
-        self.assertNotIn("look_stone", rooms["r1"])                 # a named look never stands in a room that names none
-        self.assertEqual(rooms["r1"]["culture_x"], "may")           # a culture's appearance may stand in any room of the kind
-        self.assertNotIn("spare", rooms["r1"])                      # a comment's prose names nothing
+        self.assertEqual(rooms[R1]["lone"], "drawn")              # the kind's lone piece
+        self.assertEqual(rooms[R1]["any_a"], "may")               # one of an `any` list
+        self.assertEqual(rooms[R1]["any_b"], "may")
+        self.assertEqual(rooms[R2]["look_stone"], "drawn")        # the look the room's item names
+        self.assertEqual(rooms[R2]["lone"], "may")                # swapped by that look
+        self.assertNotIn("look_stone", rooms[R1])                 # a named look never stands in a room that names none
+        self.assertEqual(rooms[R1]["culture_x"], "may")           # a culture's appearance may stand in any room of the kind
+        self.assertNotIn("spare", rooms[R1])                      # a comment's prose names nothing
 
     def test_sides_portals_sockets_mouths(self):
         data = self.generate()
