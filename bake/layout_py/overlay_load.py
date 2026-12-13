@@ -235,7 +235,7 @@ def revalidate(data, catalogue, warnings):
 
 
 def props_candidate(props):
-    """The props pieces as the props layer file Godot reads (bake/props/godot_bridge.py writes it with bake/inputs/overlay_layer.py)."""
+    """The props pieces as the props layer (bake/inputs/overlay_layer.py), parsed as Godot parses a layer file."""
     return parse_json(overlay_layer.text(overlay_layer.layer(comment=None, rooms=props)))
 
 
