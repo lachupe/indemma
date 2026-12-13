@@ -339,8 +339,8 @@ def ground_rects(w, layout, rid):
     rects, grounds = [], []
     for _, theirs, ground in found[:GROUND_RECTS]:
         end = gm.rect_end(theirs)
-        rects.append((v32.r((theirs[0] - centre[0]) * grid.CELL_UNITS), v32.r(-(end[1] - centre[1]) * grid.CELL_UNITS),
-                      v32.r((end[0] - centre[0]) * grid.CELL_UNITS), v32.r(-(theirs[1] - centre[1]) * grid.CELL_UNITS)))
+        rects.append(Vector4(v32.r((theirs[0] - centre[0]) * grid.CELL_UNITS), v32.r(-(end[1] - centre[1]) * grid.CELL_UNITS),
+                             v32.r((end[0] - centre[0]) * grid.CELL_UNITS), v32.r(-(theirs[1] - centre[1]) * grid.CELL_UNITS)))
         grounds.append(ground_cell(ground))
     return {"rects": rects, "grounds": grounds}
 
