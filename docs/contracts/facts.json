@@ -10520,6 +10520,7 @@
    "owner": "src/shared/map/rect_index.gd:room_transform",
    "record": "",
    "readers": [
+    "src/runtime/world/map_window.gd",
     "src/runtime/world/local_space_root.gd",
     "bake/layout_rooms/layout_emit.py",
     "bake/layout/land_layout.py:room_transform",

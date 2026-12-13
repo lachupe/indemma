@@ -249,5 +249,22 @@ class SeedRooms(unittest.TestCase):
         self.assertEqual(map_import.missing_seeds(map_seed.read(paths.seed_dir()), map_import.mmapper_seeds(source)), [])
 
 
+class Markers(unittest.TestCase):
+    def test_numbers_are_read_as_godots_is_valid_float(self):
+        for good in ("90", "-12.5", "+.5", "5.", "1e3", "1.e-2"):
+            self.assertTrue(map_seed.is_valid_float(good), good)
+        for bad in ("", "-", ".", "nan", "inf", "-inf", "1_0", " 1", "1 ", "1E3", "e3", "0x10", "\u0661"):
+            self.assertFalse(map_seed.is_valid_float(bad), bad)
+
+    def test_a_marker_is_placed_in_cells_and_turned(self):
+        marker = map_seed.marker([("type", "TEXT"), ("angle", "45"), ("pos1", "250 -100 3"), ("text", " Bree ")])
+        self.assertEqual(marker, {"type": "TEXT", "class": "", "text": "Bree", "angle": 45.0, "at": [2.5, -1.0, 3.0]})
+
+    def test_a_bad_angle_or_position_stops_the_read(self):
+        for items in ([("angle", "nan")], [("angle", "1_0")], [("pos1", "1 2")], [("pos2", "1 inf 0")]):
+            with self.assertRaises(SeedError, msg=items):
+                map_seed.marker(items)
+
+
 if __name__ == "__main__":
     unittest.main()
