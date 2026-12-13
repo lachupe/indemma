@@ -378,8 +378,8 @@ def edges_table_of(ctx):
         return table
     args = ctx.args
     if getattr(args, "ledges", False):
-        from bake.edge_land import transform_edge_land
-        table = transform_edge_land.load_answered(args.map)
+        from bake.edge_land import answered_edges
+        table = answered_edges.load_answered(args.map)
     else:
         from bake.edges import edge_pieces
         table = edge_pieces.load_table(args.map)
@@ -391,8 +391,8 @@ def edges_digest_of(args):
     from bake.edges import edge_pieces
     from bake.shared import step_pieces
     if getattr(args, "ledges", False):
-        from bake.edge_land import transform_edge_land
-        return step_pieces.kinds_digest(edge_pieces.KINDS + (transform_edge_land.ANSWER, transform_edge_land.ASKED))
+        from bake.edge_land import answered_edges
+        return step_pieces.kinds_digest(edge_pieces.KINDS + (answered_edges.ANSWER, answered_edges.ASKED))
     return step_pieces.kinds_digest(edge_pieces.KINDS)
 
 
