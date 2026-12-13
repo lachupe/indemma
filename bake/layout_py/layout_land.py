@@ -205,36 +205,15 @@ def stored_under_holds(layout, stored):
     return True
 
 
-def bank_side(layout, rid):
+def deck_bank(layout, rid):
     entry = layout.land.under[rid]
     run = gm.sub3i(map_layout.cell_of(layout, str(entry[2])), map_layout.cell_of(layout, str(entry[1])))
-    candidates = [1, 3]
-    if run.x == 0:
-        candidates = [0, 2]
     ends = [side for side in range(4) if map_layout.of_room(layout, str(entry[0]), map_layout.HORIZONTAL[side])]
-    if not ends:
-        return candidates[0]
-    sides = [side for side in ends if side in candidates]
-    if not sides:
-        sides = ends
-    land = layout.land
-    if land.bank_words is None:
-        put(land, "bank_words", words.settings_rx("bank_words"))
-    if land.way_words is None:
-        put(land, "way_words", words.settings_rx("way_words"))
+    descriptions = []
     for room in (rid, str(entry[0])):
         said = layout.rooms[room].get("fields", {}).get("description", []) if room in layout.rooms else []
-        text = str(said[0]) if said else ""
-        for sentence in words.way_sentences(text):
-            lowered = words.normalize(sentence)
-            if land.way_words.search(lowered) is None:
-                continue
-            for found in land.bank_words.finditer(lowered):
-                name = found.group(1).lower()
-                named = map_layout.HORIZONTAL.index(name) if name in map_layout.HORIZONTAL else -1
-                if named in sides:
-                    return named
-    return sides[0]
+        descriptions.append(str(said[0]) if said else "")
+    return words.bank_named(run.x, ends, descriptions)
 
 
 def bridge_ways(layout):
@@ -243,7 +222,7 @@ def bridge_ways(layout):
         bridge = str(layout.land.under[rid][0])
         if bridge not in layout.rooms:
             continue
-        side = bank_side(layout, rid)
+        side = deck_bank(layout, rid)
         rise = snappedf(ground_choice.room_floor(layout, bridge) - ground_choice.room_floor(layout, rid), 0.01)
         up = bridge in map_layout.of_room(layout, rid, "up")
         if up:

@@ -146,3 +146,27 @@ def way_sentences(text):
     if rest:
         result.append(rest)
     return result
+
+
+BANK_SIDES = ("west", "north", "east", "south")
+
+
+def bank_named(run_x, ends, descriptions):
+    """LayoutLand.bank_side: the side of a river room under a bridge its way up stands on, from the bridge's run (`run_x`, the x the run
+    crosses), the sides the bridge has exits on (`ends`) and the river's and the bridge's descriptions, the bank a way sentence names."""
+    candidates = [0, 2] if run_x == 0 else [1, 3]
+    if not ends:
+        return candidates[0]
+    sides = [side for side in ends if side in candidates] or ends
+    bank_words, way_words = settings_rx("bank_words"), settings_rx("way_words")
+    for said in descriptions:
+        for sentence in way_sentences(said):
+            lowered = normalize(sentence)
+            if not way_words.search(lowered):
+                continue
+            for found in bank_words.finditer(lowered):
+                name = found.group(1).lower()
+                named = BANK_SIDES.index(name) if name in BANK_SIDES else -1
+                if named in sides:
+                    return named
+    return sides[0]

@@ -495,13 +495,43 @@
      "python": [
       "bake.layout_rooms.transform_layout_rooms"
      ],
-     "godot": [
-      "bake/steps/layout_rooms.gd",
-      "bake/layout_rooms/transform_layout_rooms.py"
-     ],
      "data": [
-      "bake/inputs/overlay_layer.py",
-      "bake/props/godot_bridge.py"
+      "data/overlays/found.json",
+      "data/overlays/heights_hand.json",
+      "data/overlays/house_census.json",
+      "data/overlays/layout_hand.json",
+      "data/overlays/pandora_seed.json",
+      "data/overlays/place_culture.json",
+      "data/overlays/places_envelopes.json",
+      "data/overlays/readings_ceilings.json",
+      "data/overlays/readings_climbs.json",
+      "data/overlays/readings_ground.json",
+      "data/overlays/readings.json",
+      "data/overlays/readings_light.json",
+      "data/overlays/readings_materials.json",
+      "data/overlays/readings_mist.json",
+      "data/overlays/readings_place.json",
+      "data/overlays/readings_places.json",
+      "data/overlays/readings_places_over.json",
+      "data/overlays/readings_sides.json",
+      "data/overlays/readings_skies.json",
+      "data/overlays/readings_water.json",
+      "data/overlays/regions.json",
+      "data/overlays/relief_climbs.json",
+      "data/overlays/relief_scale.json",
+      "data/overlays/space_ids.json",
+      "data/props/rules.json",
+      "data/props/wall_kits.json",
+      "data/props/way_shapes.json",
+      "data/props/ways.json",
+      "data/vocab/directions.json",
+      "data/vocab/room_words.json",
+      "data/vocab/space_kinds.json",
+      "data/vocab/step_words.json",
+      "data/vocab/terrain_kinds.json",
+      "data/world/bake.json",
+      "data/world/map_lineage.json",
+      "data/world/rule_settings.json"
      ]
     }
    }

@@ -186,7 +186,7 @@ RELEASE_STEPS = {
     "props": Code(sources=True, rows=("props",), entry="bake.props.transform_props",
                   reads=store_reads(transform_props),
                   writes=tuple(("store", kind) for kind in props_kinds.KINDS + ("props.code",))),
-    "3l": Code(sources=True, python=("bake.layout_rooms.transform_layout_rooms",), godot=("bake/steps/layout_rooms.gd",), files=(GODOT_RUN,), data=props_bridge.CODE, entry="bake.layout_rooms.transform_layout_rooms",
+    "3l": Code(sources=True, python=("bake.layout_rooms.transform_layout_rooms",), entry="bake.layout_rooms.transform_layout_rooms",
                reads=(("2p", "people.json"), ("2p", "people.var")) + store_reads(transform_layout_rooms),
                writes=("front_stairs.json", "front_stairs.var", ("store", "layout_room"), ("store", "layout_space"), ("store", "layout_stair"), ("store", "layout_storey"), ("store", "layout_land"), ("store", "layout_elevation"), ("store", "layout_rooms.code"))),
     "1t": Code(rows=("terrain_facts",), entry="bake.facts.terrain_facts",

@@ -41,24 +41,9 @@ def deck_mode(w, river, bridge):
 
 def bank_side(w, laid, rid):
     bridge, start, finish = (str(part) for part in laid.under(rid)[:3])
-    run_x = laid.cell_of(finish)[0] - laid.cell_of(start)[0]
-    candidates = [0, 2] if run_x == 0 else [1, 3]
     ends = [side for side in range(4) if w.catalogue.targets(bridge, HORIZONTAL[side])]
-    if not ends:
-        return candidates[0]
-    sides = [side for side in ends if side in candidates] or ends
-    bank_words, way_words = room_words.settings_rx("bank_words"), room_words.settings_rx("way_words")
-    for room in (rid, bridge):
-        said = w.catalogue.field(room, "description", "") if room in w.catalogue.rooms else ""
-        for sentence in room_words.way_sentences(said):
-            lowered = room_words.normalize(sentence)
-            if not way_words.search(lowered):
-                continue
-            for found in bank_words.finditer(lowered):
-                named = HORIZONTAL.index(found.group(1).lower()) if found.group(1).lower() in HORIZONTAL else -1
-                if named in sides:
-                    return named
-    return sides[0]
+    descriptions = [w.catalogue.field(room, "description", "") if room in w.catalogue.rooms else "" for room in (rid, bridge)]
+    return room_words.bank_named(laid.cell_of(finish)[0] - laid.cell_of(start)[0], ends, descriptions)
 
 
 def deck_choice(bank, point):
