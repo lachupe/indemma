@@ -146,6 +146,12 @@ commit needs beyond git (store pull, native libraries, Godot import); land.sh, t
 worktree setup call it. `tools/install_hooks.sh` installs `tools/hooks/pre-commit` (conflict markers, files over 95 MB, `*.import`,
 a new `.gd` without `.uid`, edits to CHANGELOG.md, world_overlay.json from a worktree, absolute home-directory paths); not installed by default.
 
+`tools/package_locks.sh COMMAND` (land_package.sh starts itself through it) takes the bake lock (`BAKE_LOCK`, else `<storage>/bake.lock`)
+BEFORE the package marks itself live or holds a slot, then runs COMMAND with `BAKE_LOCK_HELD=1` (bake/release.sh then takes none): a bake
+from outside that holds the lock and needs a Godot slot can never wait for a live package that waits for the lock (2026-11-14/15). While
+it waits it leaves `package-waiting` beside the lock, so a preview started later waits behind it. The lock is the inherited descriptor 7:
+a child that outlives the package closes it (`7>&-`). `PACKAGE_LOCK_WAIT` is the seconds to wait (7200; exit 75 then).
+
 ## MMapper half of a landing
 
 **For**: a task needing an MMapper commit. The record carries one line, `MMapper: <https URL> <branch> <SHA>` (all three; a

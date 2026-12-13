@@ -272,11 +272,14 @@ def argument_parser():
                         "what they read and the code they run, and skip the passes when the key matches (bake/shared/story_cache.py); off: run them every time")
     parser.add_argument("--story-check", action="store_true", help="--story-passes: run the passes even when the story cache has their shifts, and fail unless the bytes are the same")
     parser.add_argument("--snapshots", action="store_true",
-                        help="keep each stage's snapshot in a run folder <storage>/bake-runs/<when>-<label> (bake/shared/snapshots.py; MUME_BAKE_RUNS moves it; nothing prunes it)")
-    parser.add_argument("--snapshot-label", default="bake", metavar="LABEL", help="the run folder's label (default bake)")
+                        help="dev fix-loop tool (not used by any release tier): keep each stage's snapshot in <storage>/bake-runs/<when>-<label> (bake/shared/snapshots.py; MUME_BAKE_RUNS moves it)")
+    parser.add_argument("--snapshot-stage-store", default=None, choices=snapshots.ORDER[:-1], metavar="NAME",
+                        help="put stage NAME's resumable context into the bake store as land_snapshot pieces (no bake-runs/ folder)")
+    parser.add_argument("--snapshot-label", default="bake", metavar="LABEL", help="dev fix-loop tool: the run folder's label (default bake)")
     parser.add_argument("--from-stage", default=None, choices=snapshots.ORDER[1:], metavar="NAME",
-                        help="run from stage NAME on the snapshot of the stage before it (the newest run that has one, or --snapshot-run); no story passes: the snapshot holds their shifts")
-    parser.add_argument("--snapshot-run", default=None, metavar="DIR", help="the run folder --from-stage reads (default: the newest with that snapshot)")
+                        help="run from stage NAME on the snapshot of the stage before it (--snapshot-store, or dev --snapshot-run); no story passes: the snapshot holds their shifts")
+    parser.add_argument("--snapshot-run", default=None, metavar="DIR", help="dev fix-loop tool (not used by any release tier): the run folder --from-stage reads")
+    parser.add_argument("--snapshot-store", action="store_true", help="--from-stage reads the land_snapshot pieces from the bake store instead of a run folder")
     return parser
 
 
@@ -350,7 +353,7 @@ def bake(argv, made):
     ctx.reads = PROCESS_READS
     run = snapshots.Run.new(sys.argv[1:] if argv is None else argv, args.snapshot_label,
                             inputs=bake_inputs.input_sums(manifest_arguments(args))) if args.snapshots else None
-    return run_stages(ctx, STAGES, run)
+    return run_stages(ctx, STAGES, run, sys.argv[1:] if argv is None else argv)
 
 
 def hold_people(args):
@@ -409,21 +412,26 @@ def manifest_arguments(args):
     return dict(named, arda=named.get("arda") or store_paths.arda())
 
 
-def run_stages(ctx, stages, run):
+def run_stages(ctx, stages, run, argv=()):
     """The stages in order; with a snapshot run, each stage's snapshot after it (bake/shared/snapshots.py)."""
     if run is not None:
         log(f"  snapshot run: {run.path}")
     snapshots.ACTIVE = run
+    store_stage = getattr(ctx.args, "snapshot_stage_store", None)
     try:
         for stage in stages:
             began = time.monotonic()
             code = stage(ctx)
             if code is not None:
                 return code
+            name = snapshots.stage_name(stage)
             if run is not None:
-                name = snapshots.stage_name(stage)
                 summary = run.stage(ctx, name, time.monotonic() - began)
                 log("  snapshot %s (%.0fs)" % (name, summary["snapshot_seconds"]))
+            if store_stage and name == store_stage:
+                snap_began = time.monotonic()
+                nbytes, nchunks = snapshots.put_store_snapshot(store_paths.bake_store(), name, ctx, argv)
+                log("  snapshot %s -> store (%d MB in %d chunks, %.1fs)" % (name, nbytes >> 20, nchunks, time.monotonic() - snap_began))
     finally:
         snapshots.ACTIVE = None
     if (write_stage in stages or planes_stage in stages) and not ctx.args.story_shifts_only and os.path.isdir(ctx.args.out):
@@ -437,17 +445,26 @@ def bake_from(args, argv, made):
     """--from-stage NAME: the snapshot of the stage before NAME, then NAME and the stages after it."""
     names = [snapshots.stage_name(stage) for stage in STAGES]
     before = names[names.index(args.from_stage) - 1]
-    parent = snapshots.find(before, args.snapshot_run)
-    if parent is None:
-        sys.exit("no snapshot of stage %s%s (bake once with --snapshots)" % (before, " in " + args.snapshot_run if args.snapshot_run else ""))
-    folder = parent.folder(before)
-    log("from stage %s: the snapshot of %s in %s" % (args.from_stage, before, parent.path))
-    said = snapshots.same_flags(parent.record["argv"])
     asked = snapshots.same_flags(sys.argv[1:] if argv is None else argv)
-    if said != asked:
-        log("  warning: the snapshot was made with %s" % " ".join(said))
-    now_inputs = bake_inputs.input_sums(manifest_arguments(args))
-    ctx = snapshots.load_ctx(BakeContext, args, folder)
+    now_inputs = bake_inputs.input_sums(manifest_arguments(args)) if args.snapshots else None
+    parent = None
+    folder = None
+    if getattr(args, "snapshot_store", False):
+        log("from stage %s: the store snapshot of %s" % (args.from_stage, before))
+        ctx, meta = snapshots.load_store_snapshot(store_paths.bake_store(), before, BakeContext, args)
+        said = snapshots.same_flags(meta.get("argv") or [])
+        if said != asked:
+            log("  warning: the snapshot was made with %s" % " ".join(said))
+    else:
+        parent = snapshots.find(before, args.snapshot_run)
+        if parent is None:
+            sys.exit("no snapshot of stage %s%s (bake once with --snapshots)" % (before, " in " + args.snapshot_run if args.snapshot_run else ""))
+        folder = parent.folder(before)
+        log("from stage %s: the snapshot of %s in %s" % (args.from_stage, before, parent.path))
+        said = snapshots.same_flags(parent.record["argv"])
+        if said != asked:
+            log("  warning: the snapshot was made with %s" % " ".join(said))
+        ctx = snapshots.load_ctx(BakeContext, args, folder)
     rest_stages = names[names.index(args.from_stage):]
     ctx.settle = settle_of(args) if "write" in rest_stages else None
     ctx.census = None if getattr(args, "story_shifts_only", False) or "write" not in rest_stages else census_of(args)
@@ -463,16 +480,18 @@ def bake_from(args, argv, made):
             made.append(store_paths.scratch_dir("planes-faces-"))
             args.surface_dump = os.path.join(made[-1], "surface_inputs.pkl")
         ctx.planes_dump = args.surface_dump
-        kept = os.path.join(parent.folder("fine_field") or "", "surface_inputs.pkl")
+        kept = os.path.join(parent.folder("fine_field") or "", "surface_inputs.pkl") if parent is not None else ""
         if names.index(args.from_stage) > names.index("fine_field"):
-            if not os.path.exists(kept):
-                sys.exit("the run %s kept no surface inputs (bake it with --planes-faces)" % parent.path)
+            if not kept or not os.path.exists(kept):
+                sys.exit("the run %s kept no surface inputs (bake it with --planes-faces)" % (parent.path if parent is not None else "store"))
             shutil.copy2(kept, args.surface_dump)
     if args.from_stage == "planes":
+        if not folder:
+            sys.exit("--from-stage planes requires a run folder snapshot, not --snapshot-store")
         os.makedirs(args.out, exist_ok=True)
         shutil.copytree(os.path.join(folder, "world"), args.out, symlinks=True, dirs_exist_ok=True)
     run = snapshots.Run.new(sys.argv[1:] if argv is None else argv, args.snapshot_label, parent, before, inputs=now_inputs) if args.snapshots else None
-    return run_stages(ctx, STAGES[names.index(args.from_stage):], run)
+    return run_stages(ctx, STAGES[names.index(args.from_stage):], run, sys.argv[1:] if argv is None else argv)
 
 
 def fine_field_stage(ctx):

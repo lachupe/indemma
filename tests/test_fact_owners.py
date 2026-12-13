@@ -96,6 +96,13 @@ class Fixture(unittest.TestCase):
         self.assertEqual(len(found), 1)
         self.assertIn("bake/street.py says it copies a rule", found[0])
 
+    def test_a_record_naming_a_committed_layer_that_is_gone_is_red(self):
+        found = facts.problems(self.root, self.registry(row(record="data/overlays/gone.json.gz (a field)")))
+        self.assertEqual(len(found), 1)
+        self.assertIn("data/overlays/gone.json.gz does not exist", found[0])
+        self.put("data/overlays/here.json", "{}")
+        self.assertEqual(facts.problems(self.root, self.registry(row(record="data/overlays/here.json#rooms (a field)"))), [])
+
     def test_the_unchecked_ceiling_only_falls(self):
         data = self.registry(row(), row(id="room.key"))
         data["unchecked_ceiling"] = 1

@@ -32,6 +32,9 @@ const NEW_NOTES: Dictionary[String, String] = {
 const INPUT_HINTS: Dictionary[String, String] = {"bindings": "Key or click…", "aliases": "Alias name",
 	"vars": "Variable name", "actions": "[>label] pattern", "gags": "[>label] pattern"}
 const LAYER_FILTERS: Array[String] = ["all", "char", "core"]
+const TRIGGER_MODES: Array[String] = ["", "press", "release", "hold"]
+const TRIGGER_LABELS: Array[String] = ["Auto", "On press", "On release", "Hold"]
+const BUILTIN_VARS: PackedStringArray = ["target", "door", "mob", "player", "item", "follower", "me", "0", "1", "2"]
 const SIDE_BY_SIDE: float = 600.0
 const COMMAND_LINES: int = 5
 
@@ -55,6 +58,8 @@ var detail_title := HudStyle.text("", HudStyle.BODY_SIZE, &"title")
 var input_field := LineEdit.new()
 var press_button := Button.new()
 var context_picker := OptionButton.new()
+var trigger_picker := OptionButton.new()
+var combo_hint := HudStyle.text("Tip: use + for two-key combos (e.g. W+E fires when both release).", HudStyle.TINY_SIZE, &"text_dim")
 var command_head := HudStyle.text("Commands: one step a line", HudStyle.TINY_SIZE, &"text_dim")
 var command_field := CodeEdit.new()
 var syntax_label := HudStyle.text("", HudStyle.TINY_SIZE, &"good")
@@ -194,6 +199,11 @@ func detail_column() -> VBoxContainer:
 		context_picker.add_item(context)
 	context_picker.select(InputBindings.CONTEXTS.find(InputBindings.PLAY))
 	names.add_child(context_picker)
+	trigger_picker.name = "TriggerMode"
+	for label: String in TRIGGER_LABELS:
+		trigger_picker.add_item(label)
+	trigger_picker.select(0)
+	names.add_child(trigger_picker)
 	input_field.name = "Name"
 	input_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	input_field.add_theme_font_override(&"font", HudStyle.monospace())
@@ -201,6 +211,9 @@ func detail_column() -> VBoxContainer:
 	press_button.text = "Press…"
 	press_button.pressed.connect(start_capture)
 	names.add_child(press_button)
+	combo_hint.name = "ComboHint"
+	combo_hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	detail.add_child(combo_hint)
 	conflict_label.name = "Conflict"
 	conflict_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	conflict_label.visible = false
@@ -213,6 +226,7 @@ func detail_column() -> VBoxContainer:
 	command_field.custom_minimum_size.y = HudStyle.LIST_ROW * COMMAND_LINES
 	command_field.gutters_draw_line_numbers = true
 	command_field.wrap_mode = TextEdit.LINE_WRAPPING_BOUNDARY
+	command_field.code_completion_enabled = true
 	detail.add_child(command_field)
 	syntax_label.name = "Syntax"
 	syntax_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -222,8 +236,10 @@ func detail_column() -> VBoxContainer:
 		check_syntax())
 	command_field.text_changed.connect(func() -> void:
 		show_conflict()
-		check_syntax())
+		check_syntax()
+		update_completion())
 	context_picker.item_selected.connect(func(_i: int) -> void: show_conflict())
+	trigger_picker.item_selected.connect(func(_i: int) -> void: show_conflict())
 	var edit := HBoxContainer.new()
 	edit.add_theme_constant_override("separation", HudStyle.GAP)
 	detail.add_child(edit)
@@ -240,7 +256,7 @@ func detail_column() -> VBoxContainer:
 	edit.add_child(save_button)
 	note.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	detail.add_child(note)
-	for control: Control in [press_button, context_picker, layer_picker]:
+	for control: Control in [press_button, context_picker, trigger_picker, layer_picker]:
 		control.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 		HudStyle.keep_keys_away(control)
 	for control: Control in [input_field, command_field]:
@@ -256,17 +272,21 @@ func footer() -> HBoxContainer:
 	HudStyle.tint(ai_button, &"accent")
 	ai_button.tooltip_text = "Copy or save an AI prompt and guide to convert your client settings"
 	made.add_child(ai_button)
+	var copy_reset: Button = HudStyle.window_button(null, "Copy / Reset rules…", &"", func() -> void:
+		asked.emit("copy_reset"))
+	copy_reset.name = "CopyReset"
+	copy_reset.tooltip_text = "Copy from another character, reset to a class template, or wipe rules"
+	made.add_child(copy_reset)
 	var gap := Control.new()
 	gap.name = "Gap"
 	gap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	made.add_child(gap)
-	for entry: Array in [["Reload", "reload"], ["Reset all keys to shipped", "reset"]]:
-		var what: String = entry[1]
-		var button: Button = HudStyle.window_button(null, entry[0], &"danger" if what == "reset" else &"", func() -> void:
-			asked.emit(what)
-			refresh())
-		button.name = "Rules" + what.to_pascal_case()
-		made.add_child(button)
+	var reload_button: Button = HudStyle.window_button(null, "Reload files", &"", func() -> void:
+		asked.emit("reload")
+		refresh())
+	reload_button.name = "RulesReload"
+	reload_button.tooltip_text = "Re-read config files edited outside Indemma"
+	made.add_child(reload_button)
 	return made
 
 func played_label() -> String:
@@ -478,6 +498,8 @@ func refresh() -> void:
 	fill_table()
 	input_field.placeholder_text = INPUT_HINTS[tab]
 	context_picker.visible = binding_tab
+	trigger_picker.visible = binding_tab
+	combo_hint.visible = binding_tab
 	press_button.visible = binding_tab
 	reset_button.visible = binding_tab
 	switch_button.visible = tab in ["actions", "gags"]
@@ -600,10 +622,17 @@ func picked_row() -> Array:
 		return []
 	return shown[int(item.get_metadata(0))]
 
+func binding_input_text() -> String:
+	var raw: String = input_field.text.strip_edges()
+	var mode: String = TRIGGER_MODES[trigger_picker.selected] if trigger_picker.selected >= 0 and trigger_picker.selected < TRIGGER_MODES.size() else ""
+	if not mode.is_empty() and not raw.is_empty() and not (raw.begins_with("press:") or raw.begins_with("release:") or raw.begins_with("hold:")):
+		return mode + ":" + raw
+	return raw
+
 func binding_key() -> String:
 	if tab != "bindings" or input_field.text.strip_edges().is_empty():
 		return ""
-	return InputBindings.key_of(InputBindings.CONTEXTS[context_picker.selected] + ":" + input_field.text.strip_edges())
+	return InputBindings.key_of(InputBindings.CONTEXTS[context_picker.selected] + ":" + binding_input_text())
 
 func new_entry() -> void:
 	if tab == "slots":
@@ -615,6 +644,7 @@ func new_entry() -> void:
 	input_field.text = ""
 	command_field.text = ""
 	context_picker.select(InputBindings.CONTEXTS.find(InputBindings.PLAY))
+	trigger_picker.select(0)
 	layer_picker.select(1 if not layer_picker.is_item_disabled(1) else 0)
 	detail_title.text = "New %s" % KIND_WORDS[tab]
 	note.text = NEW_NOTES[tab] + " (%s)" % layer_picker.get_item_text(layer_picker.selected)
@@ -630,12 +660,21 @@ func pick(index: int) -> void:
 		return
 	var row: Array = shown[index]
 	select_index(index)
-	input_field.text = str(row[0])
+	var raw_input: String = str(row[0])
 	if tab == "bindings":
+		var mode_idx: int = 0
+		for at: int in range(1, TRIGGER_MODES.size()):
+			var prefix: String = TRIGGER_MODES[at] + ":"
+			if raw_input.begins_with(prefix):
+				mode_idx = at
+				raw_input = raw_input.trim_prefix(prefix)
+				break
+		trigger_picker.select(mode_idx)
 		context_picker.select(maxi(InputBindings.CONTEXTS.find(str(row[1])), 0))
+	input_field.text = raw_input
 	command_field.text = "\n".join(lines_of(str(row[2]))) if tab not in ["gags", "vars"] else (str(row[2]) if tab == "vars" else "")
 	layer_picker.select(1 if str(row[3]).begins_with("character") and not layer_picker.is_item_disabled(1) else 0)
-	picked = [input_field.text, str(row[1]), command_text()] if tab == "bindings" else []
+	picked = [binding_input_text(), str(row[1]), command_text()] if tab == "bindings" else []
 	save_button.text = "Save"
 	detail_title.text = "Edit %s · %s" % [KIND_WORDS[tab], row[0]]
 	note.text = ""
@@ -680,8 +719,60 @@ func entry_line(removing: bool = false) -> String:
 				return "#gag %s%s" % [layer, name]
 			return "#action %s%s={%s}" % [layer, name.replace("\\=", "=").replace("=", "\\="), commands]
 	var context: String = InputBindings.CONTEXTS[context_picker.selected]
-	var input: String = name if context == InputBindings.PLAY else context + ":" + name
+	var bound: String = binding_input_text()
+	var input: String = bound if context == InputBindings.PLAY else context + ":" + bound
 	return "#unbind %s%s" % [layer, input] if removing else "#bind %s%s={%s}" % [layer, input, commands]
+
+func update_completion() -> void:
+	if tab in ["gags", "vars", "slots"] or not command_field.has_focus():
+		return
+	var line_text: String = command_field.get_line(command_field.get_caret_line())
+	var col: int = mini(command_field.get_caret_column(), line_text.length())
+	var left: String = line_text.substr(0, col)
+	var start: int = col
+	while start > 0 and not left[start - 1] in [" ", "\t", ";", "{", "}", "="]:
+		start -= 1
+	var token: String = left.substr(start)
+	if token.is_empty():
+		command_field.cancel_code_completion()
+		return
+	var added: int = 0
+	if token.begins_with("#"):
+		var needle: String = token.substr(1).to_lower()
+		var names: Dictionary[String, bool] = {}
+		for word: String in CommandEngine.BUILT_INS:
+			names[word] = true
+		if engine != null:
+			for word: String in engine.handlers:
+				names[word] = true
+			for word: String in engine.help:
+				names[word] = true
+		var sorted_cmds: Array = names.keys()
+		sorted_cmds.sort()
+		for word: Variant in sorted_cmds:
+			var cmd: String = str(word)
+			if needle.is_empty() or cmd.begins_with(needle):
+				command_field.add_code_completion_option(CodeEdit.KIND_FUNCTION, "#" + cmd, "#" + cmd)
+				added += 1
+	elif token.begins_with("$"):
+		var needle: String = token.substr(1).to_lower()
+		var vars: Dictionary[String, bool] = {}
+		for v: String in BUILTIN_VARS:
+			vars[v] = true
+		if engine != null:
+			for v: String in engine.effective_vars():
+				vars[v] = true
+		var sorted_vars: Array = vars.keys()
+		sorted_vars.sort()
+		for v: Variant in sorted_vars:
+			var name_v: String = str(v)
+			if needle.is_empty() or name_v.to_lower().begins_with(needle):
+				command_field.add_code_completion_option(CodeEdit.KIND_VARIABLE, "$" + name_v, "$" + name_v)
+				added += 1
+	if added > 0:
+		command_field.update_code_completion_options(false)
+	else:
+		command_field.cancel_code_completion()
 
 func check_syntax() -> void:
 	problems = syntax_problems()
