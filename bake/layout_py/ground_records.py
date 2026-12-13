@@ -2,7 +2,7 @@
 room in GDScript's key order (f, g, e, rl, ed, rf, ls, s, h, x, w, q, H, O, S, st, rg, ac, ct, ab, gw, pc, dk, bf, fd, then
 ground_facts: gc, gt, mh, lo, wg, cg, sp, gr, bg, cr), each key one function of the live state. `Records` answers the same keys live to
 the way rules' LandLayout (the front stairs, 3l); `records` writes them all (the land steps' 9f). The room rules' World `w` (sky, sides,
-grounds) and the way rules' LandLayout `laid` are asked only by the keys that need them."""
+grounds) and the way rules `laid` (the ways step's GroundAsks: gw, pc) are asked only by the keys that need them."""
 from __future__ import annotations
 
 import math
@@ -10,7 +10,7 @@ from collections.abc import Mapping
 
 from bake.layout_py import elevation_read, face_depth, ground_choice, ground_edges, layout_land, map_elevation, map_layout, rect_index
 from bake.layout_py import terrain_facts
-from bake.room_rules.room_facts import presentation, water, words
+from bake.room_rules.room_facts import water
 from bake.room_rules.side_records import boundary
 from bake.shared import relief_height as rm
 
@@ -54,7 +54,7 @@ class Grounds:
 
     def ways(self):
         if self.laid is None:
-            raise Unasked("the ground records' way rules (a LandLayout over the live layout) were not given")
+            raise Unasked("the ground records' way rules (bake/ways/ground_asks.GroundAsks over the live layout) were not given")
         return self.laid
 
     def value(self, rid, key):
@@ -155,26 +155,12 @@ class Grounds:
         return banks if any(banks) else None
 
     def way_sides(self, rid):
-        from bake.ways import ground_reach
-        sides = {}
-        for direction in map_layout.VERTICAL:
-            far = presentation.far_end(self.world(), rid, direction)
-            if ground_reach.applies(self.ways(), rid, far):
-                sides[direction] = ground_reach.side_toward(self.ways(), rid, far)
-        return sides or None
+        return self.ways().way_sides(self.world(), self.layout, rid) or None
 
     def climbs(self, rid):
-        from bake.ways import ground_look, ledge_courses
         if not self.layout.paths_drawn:
             return None
-        found = []
-        for record, way in ledge_courses.climbs(self.ways(), rid):
-            climb = record["climb"]
-            side = int(climb["side"])
-            ground_look.look_of(way, "", words.joined(self.world().catalogue, rid), "%s#%d" % (rid, side))
-            found.append({"side": side, "direction": "up" if float(climb["rise"]) >= 0.0 else "down", "way": way,
-                          "from": record.get("from", ""), "to": record.get("to", ""), "dir": record.get("dir", "")})
-        return found or None
+        return self.ways().climbs(self.world(), rid) or None
 
     def deck(self, rid):
         return layout_land.deck_over(self.layout, rid) or None
