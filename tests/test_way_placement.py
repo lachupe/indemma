@@ -1,4 +1,4 @@
-"""The rules that place a room's ways in it (ways port W6 b2: bake/ways/way_columns.py, ground_reach.py, room_clear.py, inside_stand.py,
+"""The rules that place a room's ways in it (ways port W6 b2: bake/ways/way_columns.py, bake/shared/ground_reach.py, room_clear.py, inside_stand.py,
 way_lean.py, shell_ways.py, spiral_ways.py, placed_ways.py) on made-up rooms laid by a made-up land layout.
 
     python3 -m unittest tests.test_way_placement
@@ -11,7 +11,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.layout import land_layout  # noqa: E402
 from bake.shared import way_shape as ws  # noqa: E402
-from bake.ways import (ground_reach, inside_stand, placed_ways, room_clear, room_slots as rs, shell_ways, spiral_ways,  # noqa: E402
+from bake.shared import ground_reach  # noqa: E402
+from bake.ways import (inside_stand, placed_ways, room_clear, room_slots as rs, shell_ways, spiral_ways,  # noqa: E402
                        way_columns, way_encode, way_lean)
 
 OPEN = [0.3, 0.3, 0.3, 0.3]

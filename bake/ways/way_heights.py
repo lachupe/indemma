@@ -5,8 +5,9 @@ from __future__ import annotations
 
 import math
 
-from bake.layout.land_layout import transform_mul, transform_point
+from bake.layout.land_layout import UP, transform_point
 from bake.shared import grid, way_shape as ws
+from bake.shared import vec32 as v32
 from bake.shared.way_shape import snapped
 from bake.ways import way_encode
 
@@ -102,7 +103,7 @@ def foot(laid, rid, direction, anchor, frame):
     own = laid.frame_of(rid)
     local = laid.room_transform(rid, own)
     point = ws.point(anchor)
-    spot = (float(point[0]), 0.0, float(point[2])) if "at" in anchor and anchor["at"] else (0.0, 0.0, 0.0)
+    spot = v32.v3(point[0], 0.0, point[2]) if "at" in anchor else (0.0, 0.0, 0.0)
     rise, by = 0.0, BY_PLANE
     at = anchor.get("at") or []
     if len(at) > 2:
@@ -113,7 +114,7 @@ def foot(laid, rid, direction, anchor, frame):
         low = lowest_ground(laid, rid, direction, anchor)
         if math.isfinite(low):
             rise, by = low - float(point[1]), BY_LAND
-    placed = transform_point(transform_mul(laid.frame_in(own, frame), local), (spot[0], spot[1] + rise, spot[2]))
+    placed = transform_point(laid.frame_in(own, frame), transform_point(local, v32.add(spot, v32.mul(UP, rise))))
     return {"y": placed[1], "rise": rise, "by": by}
 
 

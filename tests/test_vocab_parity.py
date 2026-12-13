@@ -32,7 +32,8 @@ def source(path):
 class TerrainKinds(unittest.TestCase):
     def test_files_are_well_formed(self):
         kinds = raw("terrain_kinds")
-        for kind in ("enclosed", "enclosed_terrain", "water", "water_and_under", "open_water", "natural", "closed_to_open_door", "rock_look", "surround_skipped"):
+        for kind in ("enclosed", "enclosed_terrain", "water", "water_and_under", "open_water", "natural", "closed_to_open_door", "rock_look", "surround_skipped",
+                     "built_or_dug", "pivot_barred", "side_door_dug", "every"):
             self.assertTrue(kinds[kind], kind)
             self.assertEqual(len(set(kinds[kind])), len(kinds[kind]), kind + " lists a name twice")
             self.assertEqual(vocab.terrain(kind), tuple(kinds[kind]))

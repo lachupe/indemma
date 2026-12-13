@@ -328,8 +328,7 @@ push); `--no-found` and `--no-push` leave steps out.
 3. Step 4 (`bake/inputs/bake_facts_step.py`): reshapes step `3l` and `3r` pieces into `settle_input` and `census_storyoff` store pieces in Python (no Godot).
 4. The edge step is Python (ADR 0295): `bake/edges/transform_edges.py` with `bake/edges/per_room.py`. It runs after the rooms layout step, reads the
    layout pieces and writes `edges.json.gz`; there is no Godot producer. The Godot steps after it read a door's look through
-   `src/shared/map/edge_doors.gd`. The layout step decides a door's look at layout time as a checked mirror of the edge step's rule
-   (`python3 tools/edges_parity.py looks`).
+   `src/shared/map/edge_doors.gd`.
 4. The edge table reads no land (FEAT.517; the user, 2026-12-05: "Lets try to break it and make the map reproducible"): the edge step
    (`bake/edges/transform_edges.py`) loads the map and the overlays only; each record that asks the land (LandAsk: a river's bank, a water room's
    side onto land, a shore onto the sea) is listed under every answer (`land_if`). Stage 1 reads that table; between the stages
@@ -384,7 +383,7 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 2 | reading facts: what each room's text says | Python | store 2 | reading_facts.json, 2 kinds | 14.0 s |
 | 2p | people: who built each room | Python | store 2 | people.json/var, 2 kinds | 6.2 s |
 | props | which props every room gets: the readings, the registry, the word rules (a Python port of `RoomProps.derive()`), the flag sets and the hand layers | Python, whole map | store: room.rr, reading, entry, people | 3 piece kinds (`props_room`, `props_room_why`, `props_report`), no file | 22 s whole, 3 s unchanged |
-| 3l | rooms layout: the layout the room facts read; front stairs | Godot | 2p; store 1 | front_stairs.json/var, 5 kinds (`layout_elevation` added, FEAT.598) | 93.5 s |
+| 3l | rooms layout: the layout the room facts read; front stairs (the layout port in Python, FEAT.599: bake/layout_py layers 1-9, then layout_emit) | Python, whole map | 2p; store: room, exit, cell, entry, people, props_room | front_stairs.json/var, 6 kinds | 61 s (Godot: 115.9 s) |
 | 1t | terrain facts of this map and its area masks | Python | store 1m `area_mask`, 3l `layout_elevation` | store `terrain_fact`, `terrain_fact_area` | measured by the next cold bake (was 95.5 s as Godot) |
 | 3 | edges: every side of every room one edge with its kind | Python | store 7 | store 14 kinds (no file) | 812.8 s |
 | 3r | rooms: every room's facts | Python, parallel | store 3 | rooms.json.gz/var, 3 kinds | 53.0 s |

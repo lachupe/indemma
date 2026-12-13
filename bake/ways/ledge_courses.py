@@ -8,7 +8,7 @@ import math
 
 from bake.layout.land_layout import CELL, OFFSETS
 from bake.ways import ground_between, ledge_course
-from bake.ways import vec32 as v
+from bake.shared import vec32 as v
 
 ACROSS = 4.0
 SNAP = 0.001

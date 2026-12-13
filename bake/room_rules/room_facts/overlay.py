@@ -191,6 +191,47 @@ def layer(target, addition):
             target[group][key] = existing
 
 
+def region_in(data, rid, area):
+    room = data["rooms"].get(rid)
+    if isinstance(room, dict) and "region" in room:
+        return str(room["region"])
+    found = data["areas"].get(area)
+    return str(found.get("region", "")) if isinstance(found, dict) else ""
+
+
+def look_patches(data, rid, area, terrain):
+    """The patches RoomLook.compose() lays for room `rid`, lowest first: its terrain's, its region's, its own (None where there is none)."""
+    return data["terrain"].get(terrain), data["regions"].get(region_in(data, rid, area)), data["rooms"].get(rid)
+
+
+def inherited(patches, fields=None):
+    """The patches laid over each other as RoomLook.compose() lays them (merge_patch, lowest first); only `fields` of each when given."""
+    result = {}
+    for patch in patches:
+        if isinstance(patch, dict):
+            merge_patch(result, patch if fields is None else {field: patch[field] for field in fields if field in patch})
+    return result
+
+
+class Inheritance:
+    """The fields `fields` of a room's look, laid through its terrain, region and own patch (RoomLook.compose()). The room's terrain is
+    `terrain_of(rid)` (PlaceFloor.terrain_of()), asked only when some terrain patch states one of the fields, as only then can it
+    change them."""
+
+    def __init__(self, data, fields, area_of, terrain_of):
+        self.data, self.fields, self.area_of, self.terrain_of = data, tuple(fields), area_of, terrain_of
+        self.by_terrain = any(isinstance(patch, dict) and any(field in patch for field in self.fields) for patch in data["terrain"].values())
+        self.memo = {}
+
+    def of(self, rid):
+        found = self.memo.get(rid)
+        if found is None:
+            terrain = self.terrain_of(rid) if self.by_terrain else None
+            found = inherited(look_patches(self.data, rid, self.area_of(rid), terrain), self.fields)
+            self.memo[rid] = found
+        return found
+
+
 def props_layer(props):
     """The props pieces as a layer: every room's entry but the ones that hold no prop and nothing else (OverlayIO drops those too)."""
     rooms = {key: entry for key, entry in props.items()
@@ -229,10 +270,7 @@ class Overlay:
         return self.data["rooms"]
 
     def region_of(self, catalogue, rid):
-        room = self.data["rooms"].get(rid, {})
-        if "region" in room:
-            return str(room["region"])
-        return str(self.data["areas"].get(catalogue.field(rid, "area"), {}).get("region", ""))
+        return region_in(self.data, rid, catalogue.field(rid, "area"))
 
     def town_edge(self, catalogue, rid):
         found = self.data["areas"].get(catalogue.field(rid, "area"))

@@ -133,13 +133,31 @@ class BakeAnswerContract(unittest.TestCase):
 
     def test_portal_display_has_one_owner(self):
         """BakeAnswer.portal_display() decides a Portal's `display`; Python reads it. A second copy of the rule (a def of the
-        name, or the look-to-display words next to a `look` test) in tools/ is a failure (BAKE.19)."""
+        name, or the look-to-display words next to a `look` test) in tools/ is a failure (BAKE.19). The hand's display words
+        (SpaceSchema.said_display, fact space.display) are another fact: its registered Python mirror says them."""
+        mirrors = {ROOT / mirror["file"].split(":", 1)[0] for row in json.loads((ROOT / "docs" / "contracts" / "facts.json").read_text())["rows"]
+                   if row["id"] == "space.display" for mirror in row["mirrors"]}
         for path in sorted((ROOT / "tools").rglob("*.py")) + sorted((ROOT / "bake").rglob("*.py")):
             text = path.read_text()
             self.assertNotIn("def portal_display", text, "%s decides portal_display; BakeAnswer owns it" % path)
-            if "bake" in path.parts:
+            if "bake" in path.parts and path not in mirrors:
                 self.assertFalse('"miniature"' in text and '"legendhome"' in text and "look" in text,
                                  "%s maps a Portal's look to its display; read the answer's `display`" % path)
+
+
+class SpaceDisplay(unittest.TestCase):
+    """bake/layout_py/space_schema.py says a space's display as SpaceSchema.said_display() does (tests/space_schema_predicates_smoke.gd's cases)."""
+
+    def test_the_hands_display_words_read_as_the_game_reads_them(self):
+        from bake.layout_py import space_schema
+        for layout_word, file_word in space_schema.DISPLAYS.items():
+            self.assertEqual(space_schema.DISPLAYS[space_schema.said_word(file_word)], file_word, layout_word)
+        self.assertEqual(sorted(set(space_schema.DISPLAYS.values())), ["group", "hidden", "instance", "miniature"])
+        self.assertEqual(space_schema.said_display({"display": "instance"}), "portal")
+        self.assertEqual(space_schema.said_display({"display": "miniature"}), "miniature")
+        self.assertEqual(space_schema.said_display({"portals": {"front": {"look": "door"}}, "display": "instance"}), space_schema.LEGEND_HOME)
+        self.assertEqual(space_schema.said_display({}), "")
+        self.assertEqual(space_schema.LEGEND_HOME, "legendhome")
 
 
 if __name__ == "__main__":
