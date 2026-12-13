@@ -56,12 +56,6 @@ class Pieces(unittest.TestCase):
         out = T.pieces(made_for([1, 9], {"9": ends}), {"1": "k1", "9": "k9"})
         self.assertEqual({k: v for k, v in out.items() if k[0] == T.STAIR}, {(T.STAIR, "k9"): ends})
 
-    def test_front_stairs_of_another_schema_stop_the_step(self):
-        made = made_for([1])
-        made["front_stairs"]["schema"] = T.STAIRS_SCHEMA + 1
-        with self.assertRaises(T.NotTheEmit):
-            T.pieces(made, {"1": "k1"})
-
     def test_a_front_stair_of_a_room_with_no_key_stops_the_step(self):
         with self.assertRaises(KeyError):
             T.pieces(made_for([1], {"7": {"up": stair([0.0, 0.0], "Room 7", "1")}}), {"1": "k1"})
@@ -179,6 +173,22 @@ class Runs(unittest.TestCase):
         again = self.run_with(made_for(BASE, {}), self.stairs_file("b"), skippable=True)
         self.assertEqual(again["produced"], 0)
         self.assertEqual(self.read(self.stairs_file("a")), self.read(self.stairs_file("b")))
+
+
+class Freshness(unittest.TestCase):
+    def test_every_house_model_a_layer_names_is_in_the_steps_key(self):
+        from bake.inputs.overlay_defaults import DEFAULTS
+        from bake.room_rules.room_facts import overlay
+        from bake.shared import manifest
+        named = set()
+        for rel in DEFAULTS:
+            layer = overlay.read_layer(os.path.join(ROOT, rel))
+            for entry in (layer.get("rooms") or {}).values():
+                model = entry.get("house_model") if isinstance(entry, dict) else None
+                if isinstance(model, str) and model.startswith("res://"):
+                    named.add(model[len("res://"):])
+        keyed = set(manifest.step_row(T.NAME).data)
+        self.assertEqual(sorted(named - keyed), [], "a house model the layout checks for is not in its step's data, so a skipped run misses it")
 
 
 if __name__ == "__main__":

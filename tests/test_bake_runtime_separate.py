@@ -47,6 +47,8 @@ DECIDING_LEFT = {
     "building.far_size": "DistanceDial: one table of the dial's numbers, read by the placement and the game's far buildings",
     "prop.amount_dial": "PiecePlacer.thinning: the ranks the placement keeps per kind, read by the placement and the game's props",
     "edges.baked_in_use": "BakedEdges: the edge files' reader, read by the placement's side facts in the bake and the game",
+    "room.transform": "RectIndex.room_transform: where a room is drawn in the frame shown, read by the layout in the bake and the game",
+    "space.display": "SpaceSchema.said_display: a space's display from the hand's words, said by the layout in the bake and the game",
 }
 
 

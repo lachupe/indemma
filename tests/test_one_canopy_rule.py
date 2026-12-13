@@ -8,7 +8,9 @@ for the client and not for the bake, and their sides stayed client-drawn. These 
 - no GDScript line outside room_facts.gd asks whether a room is up a tree (stands_aloft()/up_a_tree()) and where it is
   drawn (space_of()/frame_of()/place_of()/MapLayout.WORLD) together;
 - the bake's Godot steps never ask stands_aloft() themselves: what the bake lays is canopy_of()'s CANOPY_BAKE;
-- no Python file of the bake decides a tree room from the readings: bake/side_pieces/side_canopy.py reads found.json `bake.aloft`.
+- no Python file of the bake reads the overlay's `up_a_tree` but the one tree rule, bake/room_rules/room_facts/trees.py (RoomFacts.up_a_tree's
+  port, which the layout and the room rules ask through World.up_a_tree), and the overlay's schema; bake/side_pieces/side_canopy.py reads
+  found.json `bake.aloft`.
 
     python3 -m unittest tests.test_one_canopy_rule
 """
@@ -17,6 +19,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+TREE_READERS = {"bake/room_rules/room_facts/trees.py", "bake/layout_py/overlay_check.py"}
 OWNER = ROOT / "bake" / "rooms" / "room_facts.gd"
 TREE = re.compile(r"\b(?:stands_aloft|up_a_tree)\(")
 PLACE = re.compile(r"\b(?:space_of|frame_of|place_of)\(|\bMapLayout\.WORLD\b")
@@ -53,14 +56,15 @@ class OneCanopyRule(unittest.TestCase):
                     found.append("%s:%d" % (path.relative_to(ROOT), number))
         self.assertEqual(found, [], "the bake's steps ask RoomFacts.canopy_of(), not stands_aloft()")
 
-    def test_the_bake_python_reads_the_export(self):
+    def test_the_bake_python_has_one_tree_rule(self):
         found = []
         for path in sorted((ROOT / "bake").rglob("*.py")):
             for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
                 code = line.split("#", 1)[0]
-                if re.search(r"""['"](?:up_a_tree|aloft_tree)['"]""", code) and path.name != "room_reading.py":
+                if re.search(r"""['"](?:up_a_tree|aloft_tree)['"]""", code) and path.name != "room_reading.py" \
+                        and str(path.relative_to(ROOT)) not in TREE_READERS:
                     found.append("%s:%d" % (path.relative_to(ROOT), number))
-        self.assertEqual(found, [], "a bake Python file decides a tree room itself; read found.json bake.aloft")
+        self.assertEqual(found, [], "a bake Python file decides a tree room itself; ask trees.up_a_tree()")
 
 
 if __name__ == "__main__":

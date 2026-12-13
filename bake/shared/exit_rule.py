@@ -33,6 +33,20 @@ def finish_flags(flags) -> list:
     return list(flags) + [EXIT] if is_exit(flags) else [f for f in flags if f != NO_EXIT]
 
 
+def exit_of(entry) -> bool:
+    """Whether an exit as the map catalogue holds it (finished flags, ExitRule.exit_of()) is an exit; None is none."""
+    return EXIT in ((entry or {}).get("flags") or ())
+
+
+def of_room(rooms, rid, direction) -> list:
+    """The rooms room `rid`'s exit `direction` leads to, over the map catalogue's rooms (ExitRule.of_room()): none for no exit, else its
+    outgoing rooms that are rooms of the map, in order."""
+    entry = (rooms[rid].get("exits") or {}).get(direction) or {}
+    if not exit_of(entry):
+        return []
+    return [str(t) for t in entry.get("outgoing") or () if str(t) in rooms]
+
+
 def unlisted(flags) -> bool:
     """Whether MUME's exits line leaves this exit out (MMapper's NO_MATCH): a hint, the exit stays an exit."""
     return NO_MATCH in (flags or ())
@@ -71,3 +85,4 @@ def walk_kind(flags, targets, deathtrap):
     if any(deathtrap(str(t)) for t in targets):
         return "death"
     return "climb" if "CLIMB" in flags else "walk"
+

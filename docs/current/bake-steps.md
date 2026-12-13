@@ -159,7 +159,7 @@ from the cold proof of the tail split on 12-13; steps ported off Godot on 12-13 
 | 2 | reading facts | Python | 14 s | store `room.pm`, `reading` | store `fact` |
 | 2p | people | Python | 6 s | store `room.rr`, `entry` | `people.json`/`.var` **E**; store `people` |
 | props | props decisions | Python | 22-26 s | store `room.rr`, `reading`, `entry`, `people` | store `props_room`, `props_room_why`, `props_report` |
-| 3l | rooms layout, no land | Godot (`bake/steps/layout_rooms.gd`) | 91-116 s | 2p files; store room, exit, cell, entry, people, props | `front_stairs.json`/`.var` **E**; store `layout_*` (6 kinds) |
+| 3l | rooms layout, no land | Python (`bake/layout_py`) | about 60 s | 2p files; store room, exit, cell, entry, people, props | `front_stairs.json`/`.var` **E**; store `layout_*` (6 kinds) |
 | 1t | terrain facts | Python | 2.4 s (95 s as Godot) | store `area_mask`, `layout_elevation`; the facts hand file | store `terrain_fact`, `terrain_fact_area` |
 | 3 | edges | Python | 813 s | store room, exit, cell, entry, people, `layout_room`, `layout_space`, props | `edges.json.gz`/`.var` **I**; 14 store kinds |
 | 3r | rooms | Python, forked | 45-53 s | store room, exit, cell, entry, people, `layout_room`, props | `rooms.json.gz`/`.var` **E**; store `room_fact`, `room_fact_reads` |
@@ -269,19 +269,23 @@ none. A transformer run by hand without `--no-ingest` ingests again: correct, bu
 
 ### 3l: the rooms layout, no land
 
-- **Does**: lays the whole map out as the game's layout does (`LayoutPipeline`, story off, no land) in one Godot run
-  (`bake/steps/layout_rooms.gd`, started at `bake/layout_rooms/transform_layout_rooms.py:57`), and puts what the room rules
-  read: `layout_room` (frame, cell, centre, size, storey...), `layout_space`, `layout_stair` (exported as
-  `front_stairs.json`), `layout_storey`, `layout_land`, `layout_elevation`.
-- **Reads**: room, exit, cell, entry, people and props pieces; `people.json` (Godot reads the file); props through the bridge.
+- **Does**: lays the whole map out as the game's layout does (no land), in Python (`bake/layout_rooms/transform_layout_rooms.py`
+  over `bake/layout_py`, a port of `LayoutPipeline`), and puts what the room rules read: `layout_room` (frame, cell, centre,
+  size, storey...), `layout_space`, `layout_stair` (exported as `front_stairs.json`), `layout_storey`, `layout_land`,
+  `layout_elevation`.
+- **Reads**: room, exit, cell, entry, people and props pieces; the shipped overlay layers, found.json.
 - **Writes**: read by 1t, 3, 3r, 4, 5 and 7; the front stairs also by 6e, 6w, 8s and 8.
 - **Hard part**: the layout is the largest body of game code the bake depends on (frames, spaces, storeys, settle, front
-  stairs). A Python port must reproduce Godot's float32 maths and its JSON float printing exactly to prove equality.
-- **Redo**: Godot lays out the whole map each time an input moved; the pieces are put read-on-write, so only moved rooms
-  wake 3 and 3r. Skipped when nothing moved.
-- **Traps**: Godot runs with `MUME_WORLD_FINE=<empty folder> INDEMMA_HEIGHTS=off` and refuses to run with land. Raise
-  `SCHEMA` (14) when the emit changes: 1t refuses an older schema.
-- **Tickets**: FEAT.599 (the Python port: done on `feat/layout-switch-c`, not on main).
+  stairs). The port reproduces Godot's float32 maths (`bake/shared/vec32.py`), its sort (`godot_math.GodotSort`) and its JSON
+  float printing; it was proved equal to Godot at every layer boundary (B3-B10) and on the whole output. It reads every
+  layer and stops on the first entry the game would refuse (`bake/layout_py/overlay_check.py`, OverlaySchema's checks). A
+  room's look fields (path course, boundaries, props) come through its terrain, region and own patch, one resolver
+  (`room_facts/overlay.py` Inheritance) for the bridges, the decks and the paths.
+- **Redo**: lays out the whole map each time an input moved (about 60 s); the pieces are put read-on-write, so only moved
+  rooms wake 3 and 3r. Skipped when nothing moved.
+- **Traps**: raise `SCHEMA` when the emit changes: 1t refuses an older schema. The game keeps its own GDScript layout (it
+  runs it live); the Godot smoke tests guard that the two agree.
+- **Tickets**: FEAT.599.
 
 ### 1t: the terrain facts
 

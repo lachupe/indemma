@@ -1,6 +1,6 @@
 import unittest
 
-from bake.room_rules.room_facts import overlay as overlay_mod
+from bake.room_rules.room_facts import overlay as overlay_mod, words
 from bake.room_rules.room_facts.layout import Layout
 from bake.room_rules.room_facts.people import People
 from bake.room_rules.room_facts.world import World
@@ -108,7 +108,39 @@ class WayKinds(unittest.TestCase):
         self.assertEqual(got["sentence"], text)
 
     def test_sentences_split_on_their_ends(self):
-        self.assertEqual(kinds.sentences("One. Two!Three? Four; five\nsix"), ["One.", "Two!Three?", "Four;", "five six"])
+        self.assertEqual(words.way_sentences("One. Two!Three? Four; five\nsix"), ["One.", "Two!Three?", "Four;", "five six"])
+
+
+class WayMaterials(unittest.TestCase):
+    def material(self, rooms, overlay=None):
+        return kinds.way_of(world(rooms, overlay), "1", "up")["material"]
+
+    def test_the_said_material_nearest_the_ways_word_wins(self):
+        self.assertEqual(self.material(pair("A Hall", "A Gallery", "INDOORS", "INDOORS", "Iron stairs rise beside the stone wall.")), "iron")
+        self.assertEqual(self.material(pair("A Hall", "A Gallery", "INDOORS", "INDOORS", "Past the wooden door, stone stairs lead up.")), "stone")
+
+    def test_a_ladder_is_wood_whatever_is_said_beside_it(self):
+        self.assertEqual(self.material(pair("A Cellar", "A Kitchen", "INDOORS", "INDOORS", "An iron ladder leads up by the stone wall.")), "wood")
+
+    def test_unsaid_stairs_are_what_the_walls_are_built_of(self):
+        street = pair("A Street", "A Gallery", "CITY", "CITY")
+        self.assertEqual(self.material(street), "stone")
+        self.assertEqual(self.material(street, {"rooms": {"1": {"materials": {"walls": "timber"}}}}), "wood")
+        self.assertEqual(self.material(street, {"rooms": {"2": {"materials": {"walls": "timber"}}}}), "wood")
+
+    def test_masonry_without_walls_is_stone(self):
+        house = pair("A Room", "A Loft", "INDOORS", "INDOORS")
+        self.assertEqual(self.material(house), "wood")
+        self.assertEqual(self.material(house, {"rooms": {"1": {"masonry": "worked"}}}), "stone")
+
+    def test_stone_walls_at_either_end_beat_timber(self):
+        rooms = pair("A Room", "A Loft", "INDOORS", "INDOORS")
+        overlay = {"rooms": {"1": {"materials": {"walls": "timber"}}, "2": {"materials": {"walls": "dressed_stone"}}}}
+        self.assertEqual(self.material(rooms, overlay), "stone")
+
+    def test_what_is_said_stands_over_the_walls(self):
+        rooms = pair("A Street", "A Gallery", "CITY", "CITY", "Wooden stairs lead up.")
+        self.assertEqual(self.material(rooms, {"rooms": {"1": {"materials": {"walls": "dressed_stone"}}}}), "wood")
 
 
 if __name__ == "__main__":

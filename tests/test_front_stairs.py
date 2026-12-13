@@ -1,5 +1,5 @@
 """The front stairs (FEAT.517 S4b, fact way.front_stair): the placed ways of every space's front room and entrance entered up or down,
-decided once by the layout step with no land (bake/steps/layout_rooms.gd front_stairs_of()), exported by
+decided once by the layout step with no land (bake/layout_rooms/front_stairs.py made()), exported by
 bake/layout_rooms/transform_layout_rooms.py as front_stairs.json where the recipe names it, copied into each stage's folder by the land bake (tools/world_bake.py), and read by every load with land through RoomLayout.placed_ways(). The ways step writes those rooms'
 records as the file says: in a bake folder holding both files, every room of front_stairs.json has way records equal to its entry. A
 front stair never moves (its spot is kept, bake/ways/way_records.py shell_spots()): only its arrow may part from the file, and only where
@@ -74,33 +74,6 @@ class EdgesWriteNone(unittest.TestCase):
         self.assertNotIn(transform_layout_rooms.STAIR, transform_edges.KINDS + transform_edges.RETIRED)
 
 
-class StepKeys(unittest.TestCase):
-    WRITER = "bake/ways/front_stairs.gd"
-
-    def holds(self, scripts):
-        return self.WRITER in manifest.godot_sums(scripts)
-
-    def test_an_edit_of_the_writer_wakes_the_layout_step_and_not_the_edge_step(self):
-        self.assertTrue(self.holds(manifest.GODOT_CODE["layout_rooms"]), "the layout step's key holds no %s" % self.WRITER)
-        self.assertEqual(manifest.STEP_CODE["edges"].godot, (), "the edge step's key holds Godot scripts")
-
-    def test_the_layout_steps_store_key_holds_the_writer(self):
-        self.assertTrue(self.holds(manifest.STEP_CODE["layout_rooms"].godot), "the layout step's store key holds no %s" % self.WRITER)
-
-    def test_needs_names_the_layout_step_for_an_edit_of_the_writer(self):
-        from bake import needs
-        sums = manifest.code_file_sums()
-        keys = manifest.code_keys()
-        old = {"code": dict(keys), "code_files": {step: dict(files) for step, files in sums.items()}, "inputs": {}, "knobs": {}}
-        for step, files in old["code_files"].items():
-            if self.WRITER in files:
-                files[self.WRITER] = "an older sum"
-                old["code"][step] = "an older key"
-        woken = [step for step, _why in needs.differences(old, {"code": keys, "code_files": sums, "inputs": {}, "knobs": {}})]
-        self.assertIn("layout_rooms", woken)
-        self.assertNotIn("edges", woken)
-
-
 class Recipe(unittest.TestCase):
     def test_the_layout_step_writes_the_front_stairs_and_the_edges_and_bake_facts_name_none(self):
         work = "/w"
@@ -138,11 +111,6 @@ class Recipe(unittest.TestCase):
         from bake.rooms import transform_rooms
         with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
             transform_rooms.main(["--map=" + MAP])
-
-    def test_the_layout_producer_is_given_the_people(self):
-        with tempfile.TemporaryDirectory() as tmp, unittest.mock.patch.dict(transform_layout_rooms.RUN, people="/w/people.json", overlay=None), \
-                unittest.mock.patch.object(transform_layout_rooms, "_scratch", lambda name: os.path.join(tmp, name)):
-            self.assertIn("--people=/w/people.json", transform_layout_rooms.producer("/m", "/e"))
 
     def test_the_land_bake_is_given_the_front_stairs(self):
         argv = recipe.command("release-land", MAP, "/o", arda="/a",
