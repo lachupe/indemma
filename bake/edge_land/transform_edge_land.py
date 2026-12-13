@@ -206,6 +206,17 @@ def edge_pieces_write(table, out):
     os.replace(temporary, out)
 
 
+def load_answered(map_path, store_file=None):
+    from bake.shared import step_pieces
+    table = edge_pieces.load_table(map_path, store_file=store_file)
+    with step_pieces.reader(store_file) as tx:
+        answers = tx.all(ANSWER)
+        if not answers and tx.get(ASKED, FACES) is None:
+            raise LookupError("step 6e (edge_land) has not run")
+    resolved, _ = answered(table, answers)
+    return resolved
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="The edge table answered by this bake's stage-1 land (FEAT.517).")
     parser.add_argument("--map", required=True)

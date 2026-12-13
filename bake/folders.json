@@ -949,6 +949,7 @@
     "bake.play_zones"
    ],
    "imports": {
+    "bake.edge_land.transform_edge_land": "the edge_land step's answered edge table loader (load_answered): step 6c reads the answered table from store pieces",
     "bake.edges.edge_index": "the edge table's index by room (edges_by_room, edges_of_rows): the edges step's one indexing of its table, read by the shell's rooms and by the frames' ways out",
     "bake.land.face_line": "the one natural face line: the shell's wander follows it",
     "bake.side_pieces.ruined_kits": "the kit a ruined room wears: the shell keeps a ruined kit's broken walls",
