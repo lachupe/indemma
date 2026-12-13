@@ -70,6 +70,16 @@ found refresh ─► reading facts ─► people ─► bake facts ─► edges
 - **How:** per room, a lookup. No neighbours. **Time:** 1 s.
 - **Why:** doors, walls and houses differ by people; one answer for every later step.
 
+## Rooms layout (3l)
+
+- **Reads:** the map, the shipped overlay layers, found.json, people, the props pieces. **Writes:** the `layout_*` pieces (each
+  room's frame, cell, rect and floor; spaces, stairs, storeys, land, elevation) and `front_stairs.json`.
+- **How:** in Python (`bake/layout_rooms/transform_layout_rooms.py` over `bake/layout_py`): reads every layer and stops on the
+  first entry the game would refuse (`overlay_check.py`, OverlaySchema's checks), lays out spaces, heights and paths, then emits.
+  A room's look fields (path course, boundaries, props) come through its terrain, region and own patch, one resolver
+  (`room_facts/overlay.py` Inheritance) for the bridges, the decks and the paths. **Time:** about 60 s.
+- **Why:** every later room step reads where a room stands from these pieces, not from a layout of its own.
+
 ## Bake facts
 
 - **Reads:** the map, overlays, found.json, people. **Writes:** the settle input (natural places, house floors,

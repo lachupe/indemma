@@ -15,6 +15,7 @@ from bake.shared import vec32 as v32
 from bake.shared import grid
 
 WORLD = ""
+ICONS = ("tower", "gate", "cave", "house", "stair", "shaft", "door", "hut", "dark_tower", "path", "town", "village", "ship", "thicket", "chapel")
 RULES = ("displaced",)
 VERTICAL = ("up", "down")
 HORIZONTAL = ("west", "north", "east", "south")
