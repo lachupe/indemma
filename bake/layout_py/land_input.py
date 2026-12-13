@@ -38,14 +38,12 @@ def of_step(mode, folder, edges=None, heights_on=True, ends=None):
     if mode not in MODES:
         raise NotALandStep("%r is not a land mode of the layout (%s)" % (mode, ", ".join(MODES)))
     held = MODES[mode]
-    surface = ws.WorldSurface.of_folder(folder)
+    surface = ws.WorldSurface.of_folder(folder, require_heights=heights_on)
     if not surface.loaded:
         raise ws.NoLand(surface.error or ("%s: land did not load" % folder))
     if held.shell and not os.path.exists(os.path.join(folder, CAVE_SHELL)):
         raise ws.NoLand("no %s at %s" % (CAVE_SHELL, folder))
     story = story_of(folder, heights_on) if held.story else None
-    if held.story and heights_on and not surface.room_heights:
-        raise ws.NoLand("no heights rooms at %s" % os.path.join(folder, ws.HEIGHTS))
     return Inputs(mode, folder, surface, story, edge_table(edges or os.path.join(folder, EDGES)) if held.edges else {},
                   None if held.rules else ends, front_stairs(folder), os.path.join(folder, PEOPLE), held.shell)
 

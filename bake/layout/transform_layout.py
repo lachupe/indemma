@@ -28,7 +28,13 @@ def produce(map_path, input_dir, out, props, project=PROJECT):
     from bake.layout_py.godot_values import load_json
     from bake.layout_rooms import transform_layout_rooms as chain
     from bake.ways import way_records
-    land = land_input.of_step(MODE, input_dir, ends=way_records.game_ends(input_dir))
+    try:
+        ends = way_records.game_ends(input_dir)
+    except ValueError as error:
+        raise NoLandHere("found land: %s" % error) from error
+    if ends is None:
+        raise NoLandHere("found land: no way records in %s" % input_dir)
+    land = land_input.of_step(MODE, input_dir, ends=ends)
     found_path = os.path.join(project, overlay_load.FOUND_LAYER[len(overlay_load.RES):])
 
     def relayout(state):
@@ -130,13 +136,14 @@ def main(argv=None):
     from bake.props import pieces
     from bake.shared import paths
     from bake.shared.store import Store, store_path
+    from bake.ways import way_records
     store = Store(a.store or store_path())
     try:
         if a.what == "step":
             run_step(store, a.map or paths.map_path(), a.input_dir, a.out)
         else:
             export(store, a.out)
-    except (NoLandHere, world_surface.NoLand, found_tool.PlacementCheckFailed, layout_found.NotAFoundLayer, pieces.NoProps,
+    except (NoLandHere, world_surface.NoLand, way_records.WrongRecords, found_tool.PlacementCheckFailed, layout_found.NotAFoundLayer, pieces.NoProps,
             baked_layout.NotALayout, game_file.NotDecoded, layout_rows.NotNative) as error:
         print("layout: %s; nothing put, no file written" % error, file=sys.stderr)
         return getattr(error, "code", 1)

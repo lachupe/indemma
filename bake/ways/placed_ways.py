@@ -15,7 +15,7 @@ from bake.room_rules.room_facts import presentation, reads
 from bake.shared import exit_rule, grid, ground_reach, way_shape as ws
 from bake.shared.way_shape import F, fposmod, snapped
 from bake.ways import (inside_stand as stand, kinds, plate_fit, room_clear, room_finish, room_slots as rs, shell_ways,
-                       spiral_ways, wall_depths, way_columns as columns, way_encode, way_lean, well_ways)
+                       spiral_ways, wall_depths, way_columns as columns, way_encode, way_lean, way_records, well_ways)
 
 SIDES = presentation.SIDES
 OFFSETS = columns.OFFSETS
@@ -57,9 +57,19 @@ def run_toward(anchor, direction, laid, rid, far):
 
 
 def ours(ends, catalogue):
-    held = [rid for rid in ends if rid in catalogue.rooms]
-    same = sum(1 for rid in held if ends[rid] and str(next(iter(ends[rid].values())).get("room_name", "")) == catalogue.name(rid))
-    return bool(held) and same * 2 > len(held)
+    if not isinstance(ends, dict) or not ends:
+        return False
+    for rid, own in ends.items():
+        if rid not in catalogue.rooms or not isinstance(own, dict) or not own:
+            return False
+        name = catalogue.name(rid)
+        for direction, record in own.items():
+            if direction not in ("up", "down") or not isinstance(record, dict) or str(record.get("room_name", "")) != name:
+                return False
+    return True
+
+
+WrongRecords = way_records.WrongRecords
 
 
 class Ways:
@@ -67,7 +77,9 @@ class Ways:
         self.w, self.land, self.laid, self.ground = w, land, laid, ground
         self.shell = reads.Keyed(SHELL, {rid: True for rid in shell})
         self.front = front or {}
-        self.ends = ends if ends is not None and ours(ends, w.catalogue) else None
+        if ends is not None and not ours(ends, w.catalogue):
+            raise WrongRecords("way records do not fit this map")
+        self.ends = ends
         self._own, self._pairs, self._depths = {}, {}, {}
 
     def rooms(self):
@@ -282,10 +294,8 @@ class Ways:
 
     def room_ways(self, rid, asked=()):
         if self.ends is not None:
-            own = self.ends.get(rid) or {}
-            if not own or rid not in self.rooms() or str(next(iter(own.values())).get("room_name", "")) != self.w.catalogue.name(rid):
-                return {}
-            return self.recorded(own, rid, asked)
+            own = self.ends.get(rid)
+            return self.recorded(own, rid, asked) if own else {}
         result = dict(self.placed_ways(rid, asked))
         result.update(self.recorded(self.front_of(rid), rid, asked))
         return result

@@ -30,6 +30,10 @@ NAME = "ways.json.gz"
 SCHEMA = 1
 
 
+class WrongRecords(ValueError):
+    pass
+
+
 def path_in(world_dir):
     return os.path.join(world_dir, NAME)
 

@@ -159,6 +159,12 @@ class TheCheck(unittest.TestCase):
         self.assertEqual(lines[0], "the fit answers differ")
         self.assertEqual(len(lines), 3)
 
+    def test_step_8_refuses_missing_way_records(self):
+        from bake.layout import transform_layout
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaises(transform_layout.NoLandHere):
+                transform_layout.produce("unused.mm2", folder, os.path.join(folder, "out"), {})
+
 
 class TheGameOverlay(unittest.TestCase):
     def test_the_game_overlay_is_laid_last_and_out_of_its_shipped_place(self):
