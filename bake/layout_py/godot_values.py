@@ -100,10 +100,16 @@ def _float(value):
 class Decoder:
     def __init__(self):
         self.table = {}
+        self.unchecked = set()
+
+    def _unchecked(self, made):
+        if made:
+            self.unchecked.add(id(made))
+        return made
 
     def decode(self, tree):
         if isinstance(tree, list):
-            return [self.decode(item) for item in tree]
+            return self._unchecked([self.decode(item) for item in tree])
         if not isinstance(tree, dict):
             return tree
         if "ref" in tree:
@@ -117,13 +123,13 @@ class Decoder:
                 if key in made:
                     raise DuplicateKey("a Godot dictionary holds two keys Python takes for one: %r" % (key,))
                 made[key] = self.decode(value)
-            return made
+            return made if "id" in tree else self._unchecked(made)
         if "a" in tree:
             made = []
             if "id" in tree:
                 self.table[tree["id"]] = made
             made.extend(self.decode(item) for item in tree["a"])
-            return made
+            return made if "id" in tree else self._unchecked(made)
         if "o" in tree:
             made = GodotObject(tree["o"])
             self.table[tree["id"]] = made

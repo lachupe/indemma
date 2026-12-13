@@ -9,6 +9,8 @@ var _objects: Dictionary = {}
 var _containers: Dictionary = {}
 var _next: int = 0
 var _failed: bool = false
+var _unchecked: int = 0
+const SAME_CONTENT: int = 8
 
 func _initialize() -> void:
 	call_deferred("run")
@@ -292,6 +294,7 @@ func _write(path: String, boundary: String, parts: Array) -> void:
 	_objects = {}
 	_containers = {}
 	_next = 0
+	_unchecked = 0
 	var started: int = Time.get_ticks_msec()
 	_file.store_string("{\"schema\":%d,\"boundary\":%s,\"godot\":%s,\"parts\":[" % [SCHEMA, JSON.stringify(boundary), JSON.stringify(Engine.get_version_info()["string"])])
 	for index: int in range(parts.size()):
@@ -307,7 +310,7 @@ func _write(path: String, boundary: String, parts: Array) -> void:
 		push_error("layout_dump: writing %s failed (%s)" % [path, error_string(error)])
 		_failed = true
 		return
-	print("layout_dump: %s -> %s (%d ms)" % [boundary, path, Time.get_ticks_msec() - started])
+	print("layout_dump: %s -> %s (%d ms, %d containers past %d of the same content not checked for sharing)" % [boundary, path, Time.get_ticks_msec() - started, _unchecked, SAME_CONTENT])
 
 func _num(value: float) -> String:
 	if is_nan(value):
@@ -331,21 +334,35 @@ func _nums(values: Array) -> String:
 func _tag(name: String, values: Array) -> void:
 	_file.store_string("{\"%s\":%s}" % [name, _nums(values)])
 
-func _known(container: Variant) -> int:
-	var bucket: Array = _containers.get(hash(container), [])
+func _known(container: Variant, key: int) -> int:
+	var bucket: Array = _containers.get(key, [])
+	if bucket.size() > SAME_CONTENT:
+		return -2
 	for entry: Array in bucket:
 		if is_same(entry[0], container):
 			var id: int = entry[1]
 			return id
 	return -1
 
-func _take(container: Variant) -> int:
-	var key: int = hash(container)
+func _take(container: Variant, key: int) -> int:
 	if not _containers.has(key):
 		_containers[key] = []
 	(_containers[key] as Array).append([container, _next])
 	_next += 1
 	return _next - 1
+
+func _open(container: Variant, tag: String) -> bool:
+	var key: int = hash(container)
+	var seen: int = _known(container, key)
+	if seen >= 0:
+		_file.store_string("{\"ref\":%d}" % seen)
+		return false
+	if seen == -2:
+		_unchecked += 1
+		_file.store_string("{\"%s\":[" % tag)
+	else:
+		_file.store_string("{\"id\":%d,\"%s\":[" % [_take(container, key), tag])
+	return true
 
 func _put(value: Variant) -> void:
 	match typeof(value):
@@ -449,11 +466,8 @@ func _put_dictionary(value: Dictionary) -> void:
 	if value.is_empty():
 		_file.store_string("{\"d\":[]}")
 		return
-	var seen: int = _known(value)
-	if seen >= 0:
-		_file.store_string("{\"ref\":%d}" % seen)
+	if not _open(value, "d"):
 		return
-	_file.store_string("{\"id\":%d,\"d\":[" % _take(value))
 	var first: bool = true
 	for key: Variant in value:
 		if not first:
@@ -470,11 +484,8 @@ func _put_array(value: Array) -> void:
 	if value.is_empty():
 		_file.store_string("[]")
 		return
-	var seen: int = _known(value)
-	if seen >= 0:
-		_file.store_string("{\"ref\":%d}" % seen)
+	if not _open(value, "a"):
 		return
-	_file.store_string("{\"id\":%d,\"a\":[" % _take(value))
 	for index: int in range(value.size()):
 		if index > 0:
 			_file.store_string(",")

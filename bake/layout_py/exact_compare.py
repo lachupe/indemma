@@ -94,8 +94,9 @@ def _get(holder, name):
 
 
 class Walk:
-    def __init__(self, report, ignore):
+    def __init__(self, report, ignore, unchecked=frozenset()):
         self.report = report
+        self.unchecked = unchecked
         self.ignore = frozenset(ignore)
         self.seen = set()
         self.kept = []
@@ -141,7 +142,7 @@ class Walk:
             return False
         self.seen.add(key)
         self.kept.append((mine, theirs))
-        if theirs or isinstance(theirs, GodotObject):
+        if (theirs or isinstance(theirs, GodotObject)) and id(theirs) not in self.unchecked:
             paired = self.theirs_of.setdefault(id(mine), id(theirs))
             partner = self.mine_of.setdefault(id(theirs), id(mine))
             if paired != id(theirs) or partner != id(mine):
@@ -231,7 +232,7 @@ def compare(boundary, python_state, dump, ignore=(), parts=None, limit=40):
     if isinstance(dump, str):
         dump = boundary_dump.load(dump)
     report = Report(boundary, limit)
-    walk = Walk(report, ignore)
+    walk = Walk(report, ignore, getattr(dump, "unchecked", frozenset()))
     mine = _parts(python_state)
     theirs = _parts(dump)
     for name in parts or list(theirs):

@@ -15,10 +15,11 @@ EXTRA = {"B3": ("moves", "placed", "spaces", "positions"), "B4a": ("holder", "gr
 
 
 class Boundary:
-    def __init__(self, name, parts, godot=""):
+    def __init__(self, name, parts, godot="", unchecked=frozenset()):
         self.name = name
         self.parts = parts
         self.godot = godot
+        self.unchecked = unchecked
 
     def __getattr__(self, name):
         try:
@@ -53,7 +54,7 @@ def from_tree(tree):
         parts[name] = decoder.decode(value)
     if isinstance(parts.get("extra"), list):
         parts["extra"] = {pair[0]: pair[1] for pair in parts["extra"]}
-    return Boundary(tree["boundary"], parts, tree.get("godot", ""))
+    return Boundary(tree["boundary"], parts, tree.get("godot", ""), decoder.unchecked)
 
 
 def load(path):
