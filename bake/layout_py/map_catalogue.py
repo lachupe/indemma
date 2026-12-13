@@ -115,6 +115,27 @@ class Catalogue:
         self.lineage_state, self.lineage_why = "unchecked", ""
         self.xml_version, self.source_path = "", ""
 
+    @classmethod
+    def of_rooms(cls, rooms, project=""):
+        made = cls(project)
+        for rid, room in rooms.items():
+            rid = str(rid)
+            entry = dict(room)
+            entry["room_id"] = rid
+            entry.setdefault("server_id", "")
+            entry.setdefault("name", "")
+            entry.setdefault("map_position_enu", [0, 0, 0])
+            entry.setdefault("fields", {})
+            entry.setdefault("exits", {})
+            made.rooms[rid] = entry
+            sid = str(entry["server_id"])
+            if sid:
+                made.server_ids[sid] = rid
+            pos = entry["map_position_enu"]
+            cell = Vector3i(int(pos[0]), int(pos[1]), int(pos[2]))
+            made.cells.setdefault(cell, []).append(rid)
+        return made
+
     def load_map(self, path):
         self.source_path = path
         if not map_seed.is_seed(path):

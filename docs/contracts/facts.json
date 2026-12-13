@@ -357,7 +357,6 @@
       "src/shared/map/map_layout.gd",
       "bake/rooms/room_props.gd",
       "bake/layout/space_entries.gd",
-      "tools/kit_census.gd",
       "tools/mm2_xml.py",
       "tools/place_culture.py",
       "bake/props/flag_sets.py",
@@ -1781,9 +1780,9 @@
    "sees": "what a way up or down is: its kind (stairs, a winding stair, a ladder, a rope, a slope, a tree, a hole, water ...), where the map said it (the room's words, the terrain, a door's name, a hand's line) and what it is made of: the material the sentences naming its kind say (wood, stone, iron; the word nearest the kind's, RoomWays.said_of_kind()), else what its rooms are built of (walls of stone or rock, a stone masonry: stone; timber: wood; RoomWays.built_of(), MAPEDIT.1430: the carved stair 5614-5625 drawn wood), else its terrain's default; a model standing in for it (an imported piece's `way`, the iron spiral of 5613/5619, MAPEDIT.1433) is the way's, never a floor gem beside it (tests/test_gems.py); one derive, the same from both ends of a way (the pier 110713's way down read the water's own shore as a slope from one end, MAPEDIT.1409)",
    "stage": "4 bake Godot steps",
    "owner": "bake/ways/room_ways.gd:way_of",
-   "record": "the layout room piece's `ways` {up|down: {kind, material, origin, said, evidence}} (bake/steps/layout_rooms.gd room_of(), the first step that needs it); read from it by the edge step (data/world/edges.json.gz, a vertical record's `way`: kind, material, origin) and the rooms step (rooms.json exits `way`, `derived_kind`) through bake/room_rules/room_facts/layout.py way(), which fails the step with the room named where a way up or down has no kind; the ways step writes the same owner's answer into data/world/ways.json.gz#ends `way`",
+   "record": "the layout room piece's `ways` {up|down: {kind, material, origin, said, evidence}} (bake/layout_rooms/layout_emit.py room_of(), the first step that needs it); read from it by the edge step (data/world/edges.json.gz, a vertical record's `way`: kind, material, origin) and the rooms step (rooms.json exits `way`, `derived_kind`) through bake/room_rules/room_facts/layout.py way(), which fails the step with the room named where a way up or down has no kind; the ways step writes the same owner's answer into data/world/ways.json.gz#ends `way`",
    "readers": [
-    "bake/steps/layout_rooms.gd",
+    "bake/layout_rooms/layout_emit.py",
     "bake/room_rules/room_facts/layout.py",
     "bake/edges/step.py",
     "bake/room_rules/room_facts/facts.py",
@@ -3046,7 +3045,7 @@
    "id": "space.elevation_word",
    "sees": "which word of a room's name or description says a way climbs or drops, and by how much (MapElevation's word records)",
    "stage": "3l",
-   "owner": "bake/steps/layout_rooms.gd:elevation_of",
+   "owner": "bake/layout_rooms/layout_emit.py:elevation_of",
    "record": "step 3l `layout_elevation` pieces {lower|upper: {lower, upper, group_kind, word, step, found, where}}",
    "readers": [
     "bake/facts/terrain_facts.py:elevation_facts"
@@ -3179,7 +3178,7 @@
    "record": "",
    "readers": [
     "bake/surface/house_pads.py",
-    "bake/steps/layout_rooms.gd",
+    "bake/layout_rooms/layout_emit.py",
     "bake/room_rules/settle_input.py",
     "src/runtime/rooms/map_roof.gd",
     "src/runtime/rooms/map_room_view.gd",
@@ -3520,7 +3519,6 @@
       "bake/edges/door_look.gd",
       "bake/edges/edge_rules.gd",
       "tools/arrow_census.py",
-      "tools/frame_census.gd",
       "tools/land_looks.py",
       "tools/land_trench.py",
       "tools/proofreading_rules.py",
@@ -4728,7 +4726,7 @@
    "sees": "the model a building drawn where it stands is asked to take (its rooms under one model): the census's or a hand's line, else the one chooser's by words; whether it stands is the house record's (fact house.front: door_models.standing(), a doorway on every exit side)",
    "stage": "3 bake Python",
    "owner": "bake/room_rules/side_records/door_models.py:building_model",
-   "record": "data/world/edges.json.gz#houses `model` (the house record, fact house.front) and rooms.json `house_model`; settle_input `house_floors` (emitted by step 3l layout_rooms.gd from MapLayout.house_floor() and reshaped by bake/room_rules/settle_input.py) lists only the rooms the layout stands on the land under a house, no model: bake/land/fine.py attach_house_floors marks them `house_floor`, bake/surface/house_pads.py lays a pad for a house record alone",
+   "record": "data/world/edges.json.gz#houses `model` (the house record, fact house.front) and rooms.json `house_model`; settle_input `house_floors` (emitted by step 3l bake/layout_rooms/layout_emit.py from MapLayout.house_floor() and reshaped by bake/room_rules/settle_input.py) lists only the rooms the layout stands on the land under a house, no model: bake/land/fine.py attach_house_floors marks them `house_floor`, bake/surface/house_pads.py lays a pad for a house record alone",
    "readers": [
     "src/runtime/rooms/map_roof.gd",
     "bake/edges/edge_table.gd",
@@ -4823,7 +4821,7 @@
     "bake/edges/door_look.gd:building_model",
     "src/shared/map/map_overlay.gd:house_models",
     "bake/layout/space_entries.gd",
-    "bake/steps/layout_rooms.gd",
+    "bake/layout_rooms/layout_emit.py",
     "bake/room_rules/settle_input.py",
     "tools/house_waves.py:names_a_model"
    ],
@@ -6969,7 +6967,7 @@
    "record": "data/world/overlay.var (OverlayBake.write in the found tool's layout hand-over, beside layout.var; read by OverlayCompiled.fill, the game's one overlay load; every key the merge cannot place is printed by the bake)",
    "readers": [
     "src/shared/map/overlay_compiled.gd",
-    "bake/layout/overlay_bake.gd",
+    "bake/layout_py/overlay_bake.py",
     "src/runtime/app/baked_map_load.gd"
    ],
    "mirrors": [],
@@ -7189,8 +7187,8 @@
   {
    "id": "layout.own_size",
    "sees": "which rooms the layout gives a size of their own (RoomRects.sizes: a hand's or a rule's rectangle, even one of 1 x 1): only such a room's side is cut in stretches for its ways' windows (RectIndex.door_local()); a room without one, even standing across two cells on a half-cell centre, has its windows at its sides' middles",
-   "stage": "4 bake Godot steps",
-   "owner": "bake/steps/layout_rooms.gd:room_of",
+   "stage": "3l",
+   "owner": "bake/layout_rooms/layout_emit.py:room_of",
    "record": "the layout step's emit and its `layout_room` pieces (bake/layout_rooms/transform_layout_rooms.py, schema 10): own_size true, absent where the room has none",
    "readers": [
     "bake/room_rules/room_facts/layout.py",
@@ -7200,8 +7198,7 @@
    "mirrors": [],
    "forbid": [],
    "guards": [
-    "tests/test_door_local_parity.py",
-    "tests/door_local_parity_smoke.gd"
+    "tests/test_door_local_parity.py"
    ],
    "drawn_check": "tests/far_ways_smoke.gd (a far way's drawn doorway stands at RectIndex.door_local() of its side, which cuts stretches only for a room with a size of its own)",
    "ticket": "the edges port, full-map cause C: the Python edge step cut an unsized half-cell room's side in two (182 rooms, 160 in space:moria); the layout step now says the fact, no inference from the size",
@@ -7226,7 +7223,6 @@
    "forbid": [],
    "guards": [
     "tests/test_door_local_parity.py",
-    "tests/door_local_parity_smoke.gd",
     "tests/test_edges_sides.py"
    ],
    "drawn_check": "tests/far_ways_smoke.gd: a far way's drawn doorway stands at RectIndex.door_local() of its side",
@@ -7700,11 +7696,10 @@
   {
    "id": "way.front_stair",
    "sees": "where the way into a space entered up or down stands (its front room's way into it, and its entrance's way back): the rules' placement on the map with no land, decided once before stage 1, so the seat (the space's display and fit) and the drawn stair are one answer in every load and the ways step; the front room's other ways are the rules' on the land, like any room's (FIX.960); a spot the rules chose stands with the stair's box the footing margin inside its room's block (FrontStairs.inside_block(), ADR 0287), a hand's spot as the hand set it",
-   "stage": "4 bake Godot steps",
-   "owner": "bake/steps/layout_rooms.gd:front_stairs_of",
+   "stage": "3l",
+   "owner": "bake/layout_rooms/front_stairs.py:made",
    "record": "front_stairs.json (the layout step's export, bake/layout_rooms/transform_layout_rooms.py, from its `layout_stair` pieces; shipped as data/world/front_stairs.json)",
    "readers": [
-    "bake/ways/front_stairs.gd",
     "bake/layout_rooms/transform_layout_rooms.py",
     "bake/layout/room_layout.gd",
     "bake/layout_py/land_input.py",
@@ -7715,19 +7710,16 @@
    "forbid": [
     {
      "pattern": "FrontStairs\\.made\\(",
-     "allow": [
-      "bake/steps/layout_rooms.gd"
-     ],
+     "allow": [],
      "known": [],
      "removed_by": "FEAT.517 the switch, slice 1"
     }
    ],
    "guards": [
     "tests/test_front_stairs.py",
-    "tests/test_layout_pieces.py",
-    "tests/front_stairs_smoke.gd"
+    "tests/test_layout_pieces.py"
    ],
-   "drawn_check": "tests/test_front_stairs.py on a bake folder: every room of front_stairs.json has way records equal to its entry; tests/front_stairs_smoke.gd: every seat of a held front room stands at the file's spot",
+   "drawn_check": "tests/test_front_stairs.py on a bake folder: every room of front_stairs.json has way records equal to its entry",
    "ticket": "FEAT.517 S4b (feat/edges-no-land): the seat of a space entered up or down reads no land; the switch, slice 1: the layout step decides it (the edge step's Python port decides no way), the edge step writes none",
    "state": "settled"
   },
@@ -8596,10 +8588,10 @@
   },
   {
    "id": "house.inside",
-   "sees": "what stands round the body inside a building whose model stands: the model kept (a ruin with its chosen model, roofless; a model that is its rooms' inside, ADR 0093), with no room ceiling, no kit walls seen from inside and no room sides under it; or the model taken off, with the rooms' kit walls seen from inside and their ceilings (FIX.951: the user's ruins stood under a plank ceiling inside, 1020 and 2227); the edge bake reads the same answer from the layout (each room's keeps_inside, bake/steps/layout_rooms.gd): `models_inside` lists the rooms whose model stays, and every face of a room whose model the client takes off is a built kit face (bake/edges/kit_face.py stated()), so the side stage lays inside walls exactly where the client takes the model off (FIX.951 slice B)",
+   "sees": "what stands round the body inside a building whose model stands: the model kept (a ruin with its chosen model, roofless; a model that is its rooms' inside, ADR 0093), with no room ceiling, no kit walls seen from inside and no room sides under it; or the model taken off, with the rooms' kit walls seen from inside and their ceilings (FIX.951: the user's ruins stood under a plank ceiling inside, 1020 and 2227); the edge bake reads the same answer from the layout (each room's keeps_inside, bake/layout_rooms/layout_emit.py): `models_inside` lists the rooms whose model stays, and every face of a room whose model the client takes off is a built kit face (bake/edges/kit_face.py stated()), so the side stage lays inside walls exactly where the client takes the model off (FIX.951 slice B)",
    "stage": "bake (layout: the buildings' roof facts)",
    "owner": "bake/rooms/map_buildings.gd:keeps_inside",
-   "record": "data/world/layout.var buildings.clusters[key].roof.keeps_inside (MapBuildings.roof_facts); data/world layout rooms[id].keeps_inside (bake/steps/layout_rooms.gd), read by the edge step",
+   "record": "data/world/layout.var buildings.clusters[key].roof.keeps_inside (MapBuildings.roof_facts); data/world layout rooms[id].keeps_inside (bake/layout_rooms/layout_emit.py), read by the edge step",
    "readers": [
     "src/runtime/map/building_index.gd",
     "src/runtime/rooms/map_roof.gd",
@@ -9108,7 +9100,7 @@
    "sees": "where every room and space stands: frames, cells, rectangles and scales, storeys and lifts, spaces and their transforms, portals and fronts, decks and bridges, elevation, trodden paths, water flow, fall cells",
    "stage": "bake (found land, release step 8)",
    "owner": "bake/layout_py/found_tool.py:land",
-   "record": "the piece store's kinds baked_layout, baked_room, baked_space and baked_ground (BakedLayout.state_of() handed over by LayoutEmit.write(), put by bake/layout/transform_layout.py step, the pieces' form bake/layout/baked_layout.py); the game reads data/world/layout.var, the export of those pieces (bake/layout/transform_layout.py export), binary only",
+   "record": "the piece store's kinds baked_layout, baked_room, baked_space and baked_ground (encoded by bake/layout/baked_layout.py, put by bake/layout/transform_layout.py step); the game reads data/world/layout.var, the export of those pieces (bake/layout/transform_layout.py export), binary only",
    "readers": [
     "src/shared/map/baked_layout.gd",
     "src/runtime/app/baked_map_load.gd"
@@ -9139,7 +9131,7 @@
    "owner": "bake/layout/storey_rule.gd:decide",
    "record": "the layout itself (RoomPlaces.local, RoomRects.sizes and centres; the baked layout's pieces) and MapLayout.storey_rule {storeys, dropped, squeezed, occupied}, handed to the bake's story as the settle input's `storeys` and reported in heights.json (rooms[].storey/reason/origin/was, storeys_dropped, squeezed, occupied)",
    "readers": [
-    "bake/steps/layout_rooms.gd",
+    "bake/layout_rooms/layout_emit.py",
     "bake/room_rules/settle_input.py",
     "bake/land/story.py",
     "src/shared/map/height_story.gd"
@@ -10565,7 +10557,7 @@
    "record": "data/world/rooms.json.gz rooms.*.floor_terrain, natural_terrain, natural_ground",
    "readers": [
     "bake/rooms/room_look.gd",
-    "bake/steps/layout_rooms.gd",
+    "bake/layout_rooms/layout_emit.py",
     "bake/room_rules/settle_input.py",
     "bake/ground/ground_choice.gd",
     "bake/edges/edge_ways.gd",
@@ -11088,7 +11080,7 @@
      "known": [
       "bake/rooms/map_presentation.gd"
      ],
-     "removed_by": "FEAT.599: the layout's Godot copies (bake/steps/layout_rooms.gd and what it calls) leave with the ruling on the Godot tests' baked fixture (wSWc's open point); 6e (bake/steps/edge_land.gd) asks it until FEAT.601"
+     "removed_by": "FEAT.599: the layout's remaining Godot copies leave once Godot tests stop running LayoutPipeline live"
     }
    ],
    "guards": [
@@ -11156,7 +11148,7 @@
      "known": [
       "bake/ways/room_ways.gd"
      ],
-     "removed_by": "FEAT.599: the layout's Godot copies (bake/steps/layout_rooms.gd and what it calls) leave with the ruling on the Godot tests' baked fixture (wSWc's open point)"
+     "removed_by": "FEAT.599: the layout's remaining Godot copies leave once Godot tests stop running LayoutPipeline live"
     }
    ],
    "guards": [

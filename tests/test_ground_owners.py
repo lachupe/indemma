@@ -301,7 +301,7 @@ class StepFolders(unittest.TestCase):
                 with store.tx() as tx:
                     for (kind, key), value in baked_layout.split(state).items():
                         tx.put(kind, key, value, "layout")
-                world_io.put_edges(store, edges, "world")
+                world_io.put_files(store, {world_io.EDGES: edges}, "world")
             finally:
                 store.close()
 
@@ -324,12 +324,12 @@ class StepFolders(unittest.TestCase):
                 store = Store(store_path)
                 try:
                     with store.tx() as tx:
-                        tx.remove(world_io.edges_kind("world"), world_io.EDGES, world_io.EDGES_BY)
+                        tx.remove(world_io.piece_kind(world_io.EDGES, "world"), world_io.EDGES, world_io.piece_by(world_io.EDGES))
                 finally:
                     store.close()
                 with redirect_stderr(StringIO()) as errors:
                     self.assertEqual(owners.main(args), 1)
-                self.assertIn(world_io.edges_kind("world"), errors.getvalue())
+                self.assertIn(world_io.piece_kind(world_io.EDGES, "world"), errors.getvalue())
                 self.assertEqual(list(output.iterdir()), [])
 
 

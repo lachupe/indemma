@@ -1,5 +1,5 @@
-"""OverlayBake (bake/layout/overlay_bake.gd): the game's merged overlay of a laid-out map, overlay.var (OverlayCompiled.FILE), the state
-FileAccess.store_var() writes of it in Godot's compressed file, byte for byte as Godot writes it (4 KiB blocks)."""
+"""The game's merged overlay of a laid-out map, overlay.var (OverlayCompiled.FILE): the state FileAccess.store_var() writes of it in
+Godot's compressed file, byte for byte as Godot writes it (4 KiB blocks)."""
 from __future__ import annotations
 
 import array

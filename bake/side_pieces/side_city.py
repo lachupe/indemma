@@ -176,33 +176,24 @@ def town_cells(meta):
 def footprints(world, out_dir):
     """Reads what stands on the land on its own footprint into `world`: the town miniatures' cells (town_cells(), world.json) and the drawn gems
     that draw their own sides (gem_sides(), surface.json `sockets`, FEAT.287)."""
-    import os
     from bake.shared import world_io
     world["town_cells"] = town_cells(world_io.as_folder(out_dir).meta)
-    world["gem_sides"] = gem_sides(os.path.join(out_dir, "surface.json"))
-    world["gem_rings"] = gem_rings(os.path.join(out_dir, "surface.json"))
+    sockets = ((world_io.surface_of(out_dir) or {}).get("sockets") or {}).get("list") or ()
+    world["gem_sides"] = gem_sides(sockets)
+    world["gem_rings"] = gem_rings(sockets)
 
 
-def gem_sides(surface_json_path):
+def gem_sides(sockets):
     """The drawn gems that own their sides (surface.json `sockets`, `replaces` sides; FEAT.287, the design note's section 4): [(cells, rooms)],
-    `cells` the gem's listed footprint cells {(x, y)}, `rooms` the rooms on or atop it. Empty when the file has none."""
-    try:
-        with open(surface_json_path, encoding="utf-8") as handle:
-            rows = ((json.load(handle).get("sockets") or {}).get("list")) or ()
-    except OSError:
-        return []
+    `cells` the gem's listed footprint cells {(x, y)}, `rooms` the rooms on or atop it; `sockets` surface.json's `sockets.list` rows."""
     return [({(int(c[0]), int(c[1])) for c in row.get("cells") or ()}, {str(r) for r, place in (row.get("rooms") or {}).items() if place in ("on", "atop")})
-            for row in rows if row.get("laid") and row.get("drawn") and "sides" in (row.get("replaces") or ())]
+            for row in sockets if row.get("laid") and row.get("drawn") and "sides" in (row.get("replaces") or ())]
 
 
-def gem_rings(surface_json_path):
-    """The drawn gems whose ring the side pass lays (city_ring.gem_rings(): a course kind, Bree's hedge; FIX.773), surface.json `sockets` rows."""
+def gem_rings(sockets):
+    """The drawn gems whose ring the side pass lays (city_ring.gem_rings(): a course kind, Bree's hedge; FIX.773) of surface.json's `sockets.list` rows."""
     from bake.side_pieces import city_ring
-    try:
-        with open(surface_json_path, encoding="utf-8") as handle:
-            return city_ring.gem_rings((json.load(handle).get("sockets") or {}).get("list"))
-    except OSError:
-        return []
+    return city_ring.gem_rings(sockets)
 
 
 GEM_MARGIN = 1.0

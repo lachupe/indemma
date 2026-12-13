@@ -631,11 +631,12 @@ def space_records(w, view, layout):
         if space_nesting.house_apart(layout, space):
             record["apart"] = True
         if str(held.get("display", "")) == "miniature":
-            taken = []
+            taken, seen = [], set()
             for rect in layout_land.room_rects(layout, space):
                 for at in rect_index.rect_cells(rect, 0):
                     flat = Vector2i(at[0], at[1])
-                    if flat not in taken:
+                    if flat not in seen:
+                        seen.add(flat)
                         taken.append(flat)
             record["taken"] = taken
         if space in standing:

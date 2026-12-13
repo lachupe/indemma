@@ -40,7 +40,7 @@ class Grounds:
     def __init__(self, reads, layout, w=None, laid=None):
         self.reads, self.layout, self.w, self.laid = reads, layout, w, laid
         self.view = reads.catalogue
-        self.shapes, self.facts = {}, {}
+        self.shapes, self.facts, self.floors = {}, {}, {}
         self.asks = {"f": self.floor, "g": self.under, "e": self.lift, "rl": self.relief, "ed": self.edge, "rf": self.plain,
                      "ls": self.land_sides, "s": self.scale, "h": self.holds, "x": self.off_land, "w": self.built, "q": self.on_grid,
                      "H": self.house, "O": self.own_ground, "S": self.surfaced, "st": self.settled, "rg": self.rings, "ac": self.across,
@@ -58,6 +58,10 @@ class Grounds:
             raise Unasked("the ground records' way rules (bake/ways/ground_asks.GroundAsks over the live layout) were not given")
         return self.laid
 
+    def asking(self, w, laid):
+        self.w, self.laid = w, laid
+        return self
+
     def value(self, rid, key):
         return self.asks[key](rid)
 
@@ -74,12 +78,17 @@ class Grounds:
             self.shapes[rid] = ground_shape(self.reads, self.layout, rid)
         return self.shapes[rid]
 
+    def floor_pair(self, rid):
+        if rid not in self.floors:
+            self.floors[rid] = ground_choice.floor_and_under(self.layout, rid)
+        return self.floors[rid]
+
     def floor(self, rid):
-        return ground_choice.room_floor(self.layout, rid)
+        return self.floor_pair(rid)[0]
 
     def under(self, rid):
-        under = ground_choice.ground_under(self.layout, rid)
-        return None if under == ground_choice.room_floor(self.layout, rid) else under
+        floor, under = self.floor_pair(rid)
+        return None if under == floor else under
 
     def lift(self, rid):
         return ground_choice.entrance_lift(self.layout, rid) or None
@@ -214,8 +223,8 @@ class Grounds:
         return around if any(around) else None
 
 
-def records(reads, layout, w, laid):
-    grounds = Grounds(reads, layout, w, laid)
+def records(reads, layout, w, laid, grounds=None):
+    grounds = Grounds(reads, layout, w, laid) if grounds is None else grounds.asking(w, laid)
     made = {str(rid): grounds.record(str(rid)) for rid in layout.rooms}
     map_layout.holes(layout, map_layout.WORLD)
     for space in layout.frames.spaces:

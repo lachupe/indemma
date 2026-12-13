@@ -223,17 +223,11 @@ class Enclosure(unittest.TestCase):
         self.assertTrue(bare["pieces"].get("g:north|"), "the land's course closes it")
 
     def test_gem_sides_read_only_drawn_rows(self):
-        import json
-        import tempfile
         from bake.side_pieces import side_city
         rows = [{"laid": True, "drawn": True, "replaces": ["sides"], "cells": [[1, 1]], "rooms": {"6": "away"}},
                 {"laid": True, "drawn": False, "replaces": ["sides"], "rooms": {"9": "atop"}},
                 {"laid": True, "drawn": True, "replaces": ["props"], "rooms": {"7": "on"}}]
-        with tempfile.TemporaryDirectory() as d:
-            path = os.path.join(d, "surface.json")
-            with open(path, "w", encoding="utf-8") as handle:
-                json.dump({"sockets": {"list": rows}}, handle)
-            self.assertEqual(side_city.gem_sides(path), [({(1, 1)}, set())])
+        self.assertEqual(side_city.gem_sides(rows), [({(1, 1)}, set())])
 
 
 def camp(north=12.0, table=True, portal=False):

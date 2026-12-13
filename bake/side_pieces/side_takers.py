@@ -31,7 +31,7 @@ import os
 
 from bake.side_pieces import closer_band
 from bake.side_pieces import gap_rule
-from bake.shared import grid
+from bake.shared import grid, world_io
 from bake.side_pieces.yard_kinds import YARD_KINDS
 
 CELL = grid.CELL_UNITS
@@ -129,7 +129,7 @@ def gem_boxes(row, records):
 
 
 def boxes_of(world_dir, rooms):
-    """[(box, taker)] of every laid building front and drawn gem of the bake folder `world_dir` (mouth_seats.json, surface.json), `rooms` the
+    """[(box, taker)] of every laid building front and drawn gem of the bake folder `world_dir` (a path or a WorldFolder: mouth_seats.json, surface.json), `rooms` the
     side pass's world rooms (a front's room rectangle). A front the game stands no model at (`unlaid`, `no_ground`, `with` another) is none;
     a gem gives what it stands (gem_boxes())."""
     from bake.side_pieces import side_small as sm
@@ -145,10 +145,9 @@ def boxes_of(world_dir, rooms):
             box = front_box(sm.rect_cells(rooms[room]), side, float(row.get("along", 0.0)), float(row.get("width", 0.0)),
                             float(row.get("depth", 0.0)), bool(row.get("inside")))
             out.append((box, "front " + key))
-    path = os.path.join(world_dir, "surface.json")
-    if os.path.exists(path):
-        with open(path, encoding="utf-8") as handle:
-            sockets = ((json.load(handle).get("sockets") or {}).get("list")) or ()
+    surface = world_io.surface_of(world_dir)
+    if surface is not None:
+        sockets = (surface.get("sockets") or {}).get("list") or ()
         from bake.sockets import gem_layout
         for row in sockets:
             if row.get("drawn") and row.get("centre") and row.get("size"):

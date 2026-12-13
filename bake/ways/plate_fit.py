@@ -1,10 +1,11 @@
 from __future__ import annotations
 
+import ctypes
 import math
 
 import numpy as np
 
-from bake.shared import plate_rim
+from bake.shared import native, plate_rim
 from bake.shared import way_shape as ws
 from bake.shared.way_shape import F, snapped
 from bake.ways import room_slots as rs
@@ -67,6 +68,24 @@ def clear_at(placed, p):
 
 
 def nearest_opening(plate, outline, spot, room, half, people):
+    kernel = native.plate_fit()
+    if kernel is None:
+        return nearest_opening_loop(plate, outline, spot, room, half, people)
+    c = plate["c"]
+    inward = plate_rim.angle_of(c[0] - spot[0], c[1] - spot[1])
+    reach = float(distance(c, spot)) + room
+    rim = np.ascontiguousarray(plate["r"], np.float64)
+    ring, k, out = ctypes.c_double(HOLE_STEP), ctypes.c_int64(0), (ctypes.c_float * 2)()
+    while kernel(native.ptr(rim), len(rim), c[0], c[1], spot[0], spot[1], outline[0], outline[1], outline[2], outline[3], inward, room, reach,
+                 half, ctypes.byref(ring), ctypes.byref(k), out):
+        p = (F(out[0]), F(out[1]))
+        if not people or clear_at(people, p):
+            return p
+        k.value += 1
+    return None
+
+
+def nearest_opening_loop(plate, outline, spot, room, half, people):
     c = plate["c"]
     inward = plate_rim.angle_of(c[0] - spot[0], c[1] - spot[1])
     reach = float(distance(c, spot)) + room

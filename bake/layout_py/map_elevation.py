@@ -91,8 +91,8 @@ def tile_store(path):
              "frame_of": {}, "rock_of": {}, "formation_kinds": [], "layers": [""], "variant": False, "strings": PackedStringArray(),
              "tile_rows": b"", "room_rows": b"", "ask_rows": b"", "_warned": {}, "_fields": {}, "_tiles": {}, "_tile_order": PackedStringArray()}
     if path and os.path.exists(path):
-        _, start, data = pack.read_store(path)
-        header = parse_json(data[pack.HEAD:start].decode("utf-8"))
+        text, start = pack.read_header(path)
+        header = parse_json(text.decode("utf-8"))
         props.update(frames=header.get("frames", {}), rooms=header.get("rooms", {}), code=header.get("code", {}),
                      tile=float(header.get("tile", 128.0)), materials=header.get("materials", []),
                      formation_kinds=header.get("formations", []), layers=header.get("layers", [""]), path=path, start=start)

@@ -33,7 +33,38 @@ func run() -> void:
 	check(not WayRules.records_apply(made_up), "A catalogue of made-up rooms is no map the bake saw: the rules stand its ways")
 	made_up.set_meta(WayRecords.LAID_MAP, true)
 	check(not WayRules.records_apply(made_up), "Laid out by the pipeline but not the map the records were baked from: still the rules'")
+	front_stairs_read_checks()
 	end_test(1 if failed else 0)
+
+
+func front_stairs_read_checks() -> void:
+	var map: MapCatalogue = made_up_catalogue({"1": {"cell": Vector3i(0, 0, 0), "exits": {"up": "2"}},
+		"2": {"cell": Vector3i(0, 0, 1), "exits": {"down": "1"}}})
+	var overlay := MapOverlay.new()
+	var record: Dictionary = WayRecords.encode("up", {"at": [1.5, -2.25], "facing": 90.0, "way": "ladder", "placed_by": "described"})
+	record["room_name"] = "Room 1"
+	record["far"] = "2"
+	record["keep_spot"] = true
+	map.set_meta(FrontStairsRead.HELD, {"1": {"up": record}, "2": {"down": record.merged({"room_name": "Another room"}, true)}})
+	check(not FrontStairsRead.holds(map, "1"), "A catalogue not laid out as the game lays it reads no front stairs")
+	map.set_meta(WayRecords.LAID_MAP, true)
+	check(FrontStairsRead.holds(map, "1"), "A room of the file is held")
+	check(not FrontStairsRead.holds(map, "2"), "A room whose name is not the file's is not")
+	var ends: Dictionary = FrontStairsRead.ends(map, "1", [])
+	check((ends.get("up", {}) as Dictionary).get("at", []) == [1.5, -2.25] and str((ends["up"] as Dictionary).get("way", "")) == "ladder",
+		"FrontStairsRead.ends() decodes a held room's front stair: %s" % [ends])
+	var placed: Dictionary = RoomLayout.placed_ways(map, overlay, "1")
+	check((placed.get("up", {}) as Dictionary).get("at", []) == [1.5, -2.25] and str((placed["up"] as Dictionary).get("way", "")) == "ladder",
+		"placed_ways() answers a held room from the file: %s" % [placed])
+	var places: Dictionary = RoomLayout.resolve(map, overlay, "1", ["up"])
+	check((places.get("exit:up", {}) as Dictionary).get("at", []) == [1.5, -2.25], "The room's place for its way up is the file's")
+	var below: MapCatalogue = made_up_catalogue({"1": {"cell": Vector3i(0, 0, 0), "exits": {"up": "2", "down": "3"}},
+		"2": {"cell": Vector3i(0, 0, 1), "exits": {"down": "1"}}, "3": {"cell": Vector3i(0, 0, -1), "exits": {"up": "1"}}})
+	below.set_meta(FrontStairsRead.HELD, {"1": {"up": record}})
+	below.set_meta(WayRecords.LAID_MAP, true)
+	var both: Dictionary = RoomLayout.placed_ways(below, overlay, "1")
+	check((both.get("up", {}) as Dictionary).get("at", []) == [1.5, -2.25] and both.has("down"),
+		"A held room's front way is the file's and its other way the rules': %s" % [both])
 
 func mouth_checks(anchor: Dictionary) -> void:
 	for direction: String in ["up", "down"]:

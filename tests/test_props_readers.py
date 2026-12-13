@@ -108,14 +108,10 @@ class EveryConsumerWakesOnProps(unittest.TestCase):
     def test_the_ways_load_no_world_without_props_pieces(self):
         from bake.ways import land_ways
 
-        class Held:
-            ids = {}
-
         with tempfile.TemporaryDirectory() as folder:
             store = Store(os.path.join(folder, "pieces.sqlite"))
-            with store.tx() as tx:
-                with self.assertRaises(pieces.NoProps):
-                    land_ways.world_of(tx, Held())
+            with self.assertRaises(pieces.NoProps):
+                land_ways.laid_out(store, folder, folder, folder)
             store.close()
 
 

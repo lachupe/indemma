@@ -435,7 +435,7 @@ def settle_of(catalogue, layout):
 
 class Readers:
     def __init__(self, catalogue, overlay, layout):
-        self.layout = layout
+        self.layout, self.world = layout, None
         self.view = rule_views.Reads(catalogue, overlay, layout).catalogue
 
     def raised_face(self, rid, side):
@@ -482,11 +482,17 @@ class LiveRoom(Mapping):
             self.made[name] = plain(self.emit.field(self.rid, name))
         return self.made[name]
 
+    def names(self):
+        return (name for name in list(self.emit.fields) + ["own_size", "ways", "grounds_differ"] if self.emit.holds(self.rid, name))
+
     def __iter__(self):
-        return iter([name for name in list(self.emit.fields) + ["own_size", "ways", "grounds_differ"] if self.emit.holds(self.rid, name)])
+        return iter(list(self.names()))
 
     def __len__(self):
-        return sum(1 for _ in self)
+        return sum(1 for _ in self.names())
+
+    def __bool__(self):
+        return any(True for _ in self.names())
 
 
 class LiveSpaces(Mapping):

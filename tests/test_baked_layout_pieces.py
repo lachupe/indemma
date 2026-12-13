@@ -170,15 +170,17 @@ class Step(unittest.TestCase):
             self.assertFalse(T.exported(tx, self.world))
 
     def test_a_fixture_is_packed_through_the_pieces(self):
-        emit = os.path.join(self.tmp.name, "layout.emit")
-        game_file.write_file(emit, godot_variant.file_bytes(state()))
+        emit = os.path.join(self.tmp.name, "layout.json")
+        with open(emit, "w", encoding="utf-8") as handle:
+            json.dump(state(), handle)
         out = T.pack(emit, os.path.join(self.tmp.name, "layout.var"))
         with open(out, "rb") as handle:
             self.assertEqual(handle.read(), layout_rows.file_of(json.loads(json.dumps(state(), sort_keys=True))))
 
     def test_the_room_rows_leave_the_pieces_as_their_own_row_file_beside_the_layout(self):
-        emit = os.path.join(self.tmp.name, "layout.emit")
-        game_file.write_file(emit, godot_variant.file_bytes(state()))
+        emit = os.path.join(self.tmp.name, "layout.json")
+        with open(emit, "w", encoding="utf-8") as handle:
+            json.dump(state(), handle)
         T.pack(emit, os.path.join(self.tmp.name, "layout.var"))
         made = game_file.read_file(os.path.join(self.tmp.name, room_rows.OUT))
         tables = made["tables"]

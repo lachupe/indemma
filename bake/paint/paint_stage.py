@@ -102,7 +102,7 @@ def final_corridors(C, world, rows):
     return changed
 
 
-def run(folder, inputs, say=log, workers=None, store_step=None, out=None, meta=None):
+def run(folder, inputs, say=log, workers=None, store_step=None, out=None, given=None):
     """The stage on the world folder `folder`, its files written into `out` (`folder` unless given); returns its report {plates_moved,
     corridors_new_ends, paint: stats, entry: world.json `surface.paint`'s fields it sets (merge_entry())}. Without `out` it writes world.json
     with them (paint_files.merge_entry()); with `out` (a release step) world.json is the cover step's, which merges them."""
@@ -114,7 +114,7 @@ def run(folder, inputs, say=log, workers=None, store_step=None, out=None, meta=N
     workers = workers or ctx.machine_workers()
     C = constraint_pieces.constraints(inputs, workers, say, "paint_stage")
     clock.lap("build_constraints")
-    world = WorldFolder(folder, held=True, out=out, meta=meta)
+    world = WorldFolder(folder, held=True, out=out, given=given)
     meta = world.load("world.json")
     surface = world.load("surface.json")
     C.owned = owned_cells(C)
@@ -151,7 +151,7 @@ def run(folder, inputs, say=log, workers=None, store_step=None, out=None, meta=N
 
 def release(in_dir, out_dir, stage, say=log):
     """Release step 7p: the surface's inputs from the piece store (put by the world bake), the world read from `in_dir`, paint.bin,
-    paint_ways.bin and corridors.bin written into `out_dir`, world.json from the piece store (world_io.meta_of()), its fields put back as a piece
+    paint_ways.bin and corridors.bin written into `out_dir`, world.json and surface.json from the piece store (world_io.given_of()), its fields put back as a piece
     (paint_files.put_entry())."""
     from bake.shared.store import Store, store_path
     from bake.shared import world_io
@@ -163,7 +163,7 @@ def release(in_dir, out_dir, stage, say=log):
         inputs = constraint_pieces.inputs_of(store.reader(), stage)
     finally:
         store.close()
-    report = run(in_dir, inputs, say=say, store_step="paint." + stage, out=out_dir, meta=world_io.stored_meta(stage))
+    report = run(in_dir, inputs, say=say, store_step="paint." + stage, out=out_dir, given=world_io.stored_given(stage, (world_io.META, world_io.SURFACE)))
     store = Store(path)
     try:
         put_entry(store, stage, report["entry"])

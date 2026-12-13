@@ -513,7 +513,7 @@ if __name__ == "__main__":
     ap.add_argument("--frames", help="a JSON file listing the frames to bake, instead of the waves' (data/cave_shell_waves.json)")
     edges_from = ap.add_mutually_exclusive_group(required=True)
     edges_from.add_argument("--edges", help="the edge table, a finished folder's edges.json.gz")
-    edges_from.add_argument("--edges-piece", help="release step 7k: the edge table the world bake of this stage put in the store (world_io.put_edges())")
+    edges_from.add_argument("--edges-piece", help="release step 7k: the edge table the world bake of this stage put in the store (world_io.put_files())")
     ap.add_argument("--map", help="the map (default: the bake's)")
     ap.add_argument("--ways-store", help="the piece store the way records' layers come from and the shell's way pieces go to (bake/ways/shell_pieces.py)")
     ap.add_argument("--jobs", type=int, help="the pool's processes (default: BAKE_WORKERS, lowered by free memory; 1: in turn)")

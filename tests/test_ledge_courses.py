@@ -40,6 +40,9 @@ class Laid:
     def at(self, x, z):
         return 0.0
 
+    def at_many(self, xs, zs):
+        return [0.0 for _ in xs]
+
 
 class Catalogue:
     def __init__(self, ids):
