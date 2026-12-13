@@ -5,21 +5,10 @@ extends "res://tests/test_support.gd"
 const DISCOVERY: String = "Settings › Gameplay & Discovery › "
 static var player_tree: PackedStringArray = [
 	"Game › Settings…",
-	"Game › Keys and mouse…",
-	"Game › Examine automatically › Disabled",
-	"Game › Examine automatically › Developer",
-	"Game › Examine automatically › Careful",
-	"Game › Examine automatically › Examine exits automatically",
-	"Game › Examine automatically › Examine doors automatically",
-	"Game › Examine automatically › Examine mobs automatically",
-	"Game › Examine automatically › Examine items and objects automatically",
-	"Game › Proxy › MMapper",
-	"Game › Proxy › Integrated MMapper core",
-	"Game › Data collection program…",
-	"Game › How map requests work…",
+	"Game › Client Settings…",
 	"Game › Guide…",
 	"Game › Log off…",
-	"Game › Exit client",
+	"Game › Exit Indemma",
 	"Settings › Graphics & Camera",
 	"Settings › Client Settings",
 	"Settings › Log & Transcript",
@@ -99,6 +88,13 @@ static var player_tree: PackedStringArray = [
 	DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.DOOR_NAMES] + " › " + DiscoveryOptions.DOOR_NAMES_NAMES[1],
 	DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.SIGNS_EARLY],
 	DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.PORTAL_SIGNS],
+	"Settings › Gameplay & Discovery › Examine automatically › Disabled",
+	"Settings › Gameplay & Discovery › Examine automatically › Developer",
+	"Settings › Gameplay & Discovery › Examine automatically › Careful",
+	"Settings › Gameplay & Discovery › Examine automatically › Examine exits automatically",
+	"Settings › Gameplay & Discovery › Examine automatically › Examine doors automatically",
+	"Settings › Gameplay & Discovery › Examine automatically › Examine mobs automatically",
+	"Settings › Gameplay & Discovery › Examine automatically › Examine items and objects automatically",
 	"Settings › Gameplay & Discovery › Lightning flashes › Flashes",
 	"Settings › Gameplay & Discovery › Lightning flashes › Soft flashes",
 	"Settings › Gameplay & Discovery › Lightning flashes › No flashes",
@@ -109,17 +105,23 @@ static var player_tree: PackedStringArray = [
 	"Settings › Gameplay & Discovery › Spell effects › Reduced spell effects",
 	"Settings › Gameplay & Discovery › Spell effects › No spell effects",
 	"Settings › Gameplay & Discovery › Spiders as ladybirds",
+	"Settings › Gameplay & Discovery › Mobs where they belong",
+	"Settings › Gameplay & Discovery › Offline doors stop steps",
 	"Settings › Profiles & Data › Capture everything MUME sends",
 	"Settings › Profiles & Data › Open session logs",
 	"Settings › Profiles & Data › Picture with map requests › Ask each time",
 	"Settings › Profiles & Data › Picture with map requests › Always add a picture of the view",
 	"Settings › Profiles & Data › Picture with map requests › Never add a picture",
-	"Settings › Profiles & Data › Mobs where they belong",
+	"Settings › Profiles & Data › Proxy › MMapper",
+	"Settings › Profiles & Data › Proxy › Integrated MMapper core",
+	"Settings › Profiles & Data › Data collection program…",
+	"Settings › Profiles & Data › How map requests work…",
 	"Settings › Profiles & Data › Developer menu",
 	"Settings › Log & Transcript › Room descriptions in the transcript",
 	"Settings › Log & Transcript › Automatic commands in the Log",
 	"Minimap › View › High view",
 	"Minimap › View › Third person",
+	"Minimap › View › First person",
 	"Minimap › View › Nearby view",
 	"Minimap › View › Whole map",
 	"Minimap › View › Face north",
@@ -178,7 +180,6 @@ const DEVELOPER_TREE: PackedStringArray = [
 	"Developer › Sky › Ground › Frozen water",
 	"Developer › Sky › Ground › Wet ground",
 	"Developer › Mobs",
-	"Developer › Offline doors stop steps",
 	"Developer › Demo studio…",
 ]
 
@@ -247,7 +248,7 @@ const BAR_TREE: PackedStringArray = [
 
 
 static var moves: Array = [
-	["Game › Quit", "Game › Exit client"],
+	["Game › Quit", "Game › Exit Indemma"],
 	["Game › Play online", "HUD › Play online"],
 	["Game › Characters…", "HUD › Characters…"],
 	["Game › Profile…", "HUD › Profile…"],
@@ -263,9 +264,9 @@ static var moves: Array = [
 	["Game › Lightning flashes › ", "Settings › Gameplay & Discovery › Lightning flashes › "],
 	["Game › Ground mist › ", "Settings › Gameplay & Discovery › Ground mist › "],
 	["Game › Key hints › ", "Settings › Interface & HUD › Key hints › "],
-	["Developer › Collect descriptions", "Game › Examine automatically › Careful"],
+	["Developer › Collect descriptions", "Settings › Gameplay & Discovery › Examine automatically › Careful"],
 	["Game › Capture everything MUME sends", "Settings › Profiles & Data › Capture everything MUME sends"],
-	["Game › Mobs where they belong", "Settings › Profiles & Data › Mobs where they belong"],
+	["Game › Mobs where they belong", "Settings › Gameplay & Discovery › Mobs where they belong"],
 	["Game › Open session logs", "Settings › Profiles & Data › Open session logs"],
 	["Game › Developer menu", "Settings › Profiles & Data › Developer menu"],
 	["Character › Log off…", "Game › Log off…"],
@@ -280,7 +281,7 @@ static var moves: Array = [
 	["Map › Load map XML…", "#loadmap"],
 	["Map › In Discovery mode: hidden doors only once found", DISCOVERY + DiscoveryOptions.LABELS[DiscoveryOptions.SECRETS_EARLY]],
 	["Map › ", "Minimap › Map › "],
-	["Help › Keys and mouse…", "Game › Keys and mouse…"],
+	["Help › Keys and mouse…", "Game › Client Settings…"],
 ]
 
 static func moved(line: String) -> String:
@@ -455,8 +456,7 @@ func game_menu_checks(menu: EdgeMenu, registry: MenuRegistry) -> void:
 	for entry: MenuRegistry.Entry in registry.entries("Game"):
 		if entry.kind != MenuRegistry.Kind.SEPARATOR:
 			wanted.append(entry.label)
-	check(texts == wanted and texts.size() == 9, ("it holds Settings…, Keys and mouse…, Examine automatically (FEAT.462), Proxy, "
-		+ "Data collection program… (FEAT.281), How map requests work… (FEAT.463), Guide… (FEAT.442), Log off… and Exit client: %s") % [texts])
+	check(texts == wanted and texts.size() == 5, ("it holds Settings…, Client Settings…, Guide…, Log off… and Exit Indemma: %s") % [texts])
 	check(menu.popup_of("Developer") == null and not "Developer" in texts, "and no Developer submenu while Developer is off")
 	menu.menu_button.pressed.emit()
 	await settle(2)
@@ -579,7 +579,8 @@ func control_checks(registry: MenuRegistry) -> void:
 	check(hud.menu.report_button.tooltip_text.contains("#createticket"), "and its tooltip names #createticket: %s" % hud.menu.report_button.tooltip_text)
 	app.commands.prompt.cancel()
 	var page_entry: MenuRegistry.Entry = registry.find(&"help.map_requests")
-	check(page_entry != null and page_entry.path == "Game" and page_entry.label == MapRequestsPage.MENU_WORDS, "How map requests work… is in the Game menu")
+	check(page_entry != null and page_entry.path == SettingsWindow.PATH + "/" + SettingsWindow.DATA and page_entry.label == MapRequestsPage.MENU_WORDS,
+		"How map requests work… is in Settings › Profiles & Data")
 	registry.run(&"help.map_requests")
 	var page: MapRequestsPage = app.main_menu.map_requests if app.main_menu != null else null
 	check(page != null and page.is_inside_tree() and page.dialog_text.contains("#createticket") and page.dialog_text.contains("Data collection program")

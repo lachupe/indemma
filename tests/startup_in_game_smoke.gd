@@ -72,6 +72,7 @@ func run() -> void:
 
 	app.profiles = ProfileStoreScript.new("user://startup_in_game_smoke_nowhere", false)
 	app.profiles.create({"name": "Idwar", "side": "free", "race": "man", "class": "warrior", "mode": "explorer"})
+	app.profiles.create_offline({"name": "Idwar", "race": "man", "class": "warrior"})
 
 	# -- Offline --
 	start.open_start()

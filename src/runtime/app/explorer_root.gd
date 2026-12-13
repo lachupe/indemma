@@ -105,6 +105,11 @@ static func register_settings(explorer: MapExplorer) -> void:
 		func(kept: Dictionary) -> void: explorer.renderer_choice = RendererChoice.normal(kept.get("renderer", "auto")))
 	store.section(&"link", Settings.USER, func() -> Dictionary: return {"link": explorer.link_setting},
 		func(kept: Dictionary) -> void: explorer.link_setting = TypedRead.text(kept, "link", ""))
+	store.section(&"roster_pins", Settings.USER,
+		func() -> Dictionary: return explorer.account_screen.pin_settings() if explorer.account_screen != null else {},
+		func(kept: Dictionary) -> void:
+			if explorer.account_screen != null:
+				explorer.account_screen.restore_pins(kept))
 	store.section(&"room_autoresize", Settings.CHARACTER, func() -> Dictionary: return {"room_autoresize": explorer.hud.info.autoresize},
 		func(kept: Dictionary) -> void: explorer.hud.info.set_autoresize(TypedRead.flag(kept, "room_autoresize", true)))
 	store.section(&"minimap", Settings.CHARACTER, explorer.hud.minimap.corner_settings, explorer.hud.minimap.restore_corner_settings)

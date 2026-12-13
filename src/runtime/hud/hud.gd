@@ -106,6 +106,7 @@ var marker := TargetMarker.new()
 var system := SystemButtons.new()
 var status_corner := StatusCorner.new()
 var link := LinkStatus.new()
+var top_status_back := PanelContainer.new()
 var top_status := HBoxContainer.new()
 var variables := VariablesLine.new()
 var mode_row: ModeBadges
@@ -293,6 +294,10 @@ func _ready() -> void:
 	top.add_child(sound_strip)
 	build_pregame_bar()
 	game_clock.minimum_size_changed.connect(queue_layout)
+	top_status_back.name = "TopStatusBack"
+	top_status_back.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	top_status_back.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 0.0, true))
+	top.add_child(top_status_back)
 	top_status.name = "TopStatus"
 	top_status.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	top_status.add_theme_constant_override("separation", 12)
@@ -740,6 +745,15 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	var margin: float = MARGIN
 	top_status.size = Vector2(top_status.get_combined_minimum_size().x, GAME_TIME_HEIGHT)
 	top_status.position = Vector2((size.x - top_status.size.x) * 0.5, 2.0)
+	var status_shown: bool = false
+	if top_status.visible:
+		for child: Node in top_status.get_children():
+			if child is Control and (child as Control).visible:
+				status_shown = true
+				break
+	top_status_back.visible = status_shown
+	top_status_back.position = Vector2(top_status.position.x - 10.0, maxf(top_status.position.y - 1.0, 0.0))
+	top_status_back.size = Vector2(top_status.size.x + 20.0, top_status.size.y + 2.0)
 	var corner_buttons: Vector2 = menu.get_combined_minimum_size()
 	menu.size = Vector2(corner_buttons.x, maxf(GAME_TIME_HEIGHT, corner_buttons.y))
 	game_clock.size = Vector2(game_clock.get_combined_minimum_size().x, GAME_TIME_HEIGHT)
