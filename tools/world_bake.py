@@ -782,8 +782,8 @@ def planes_stage(ctx):
 
 def tail_pieces(args, planes_dump, book):
     """--tail-steps: what release steps 7p, 7c and 7s read from this stage, put into the piece store: the surface's inputs as pickled
-    (constraint_pieces.put_inputs()), the story's receipt book (hand_receipts.put_book()) and world.json (world_io.put_meta()), which
-    then leaves the folder with its twin: release step 7c writes the world's final pair. corridors.bin, the surface's rows the planes stage
+    (constraint_pieces.put_inputs()), the story's receipt book (hand_receipts.put_book()), world.json and surface.json (world_io.put_files()).
+    world.json then leaves the folder with its twin: release step 7c writes the world's final pair; surface.json stays, the game's end result. corridors.bin, the surface's rows the planes stage
     walked, leaves it too: release step 7p writes them again on the final land, the one corridors.bin of the release."""
     from bake.shared import godot_variant, world_io
     from bake.shared.store import Store
@@ -792,14 +792,15 @@ def tail_pieces(args, planes_dump, book):
         sys.exit("--tail-steps: no surface inputs were pickled (%s); release step 7p reads them" % planes_dump)
     with open(planes_dump, "rb") as handle:
         pickled = handle.read()
-    meta_path = os.path.join(args.out, world_io.META)
-    with open(meta_path, "rb") as handle:
-        meta = handle.read()
+    files = {}
+    for name in world_io.PIECES:
+        with open(os.path.join(args.out, name), "rb") as handle:
+            files[name] = handle.read()
     store = Store(store_paths.bake_store())
     try:
         moved = constraint_pieces.put_inputs(store, pickled, args.tile_pieces)
         hand_receipts.put_book(store, book or hand_receipts.new_book(), args.tile_pieces)
-        world_io.put_meta(store, meta, args.tile_pieces)
+        world_io.put_files(store, files, args.tile_pieces)
     finally:
         store.close()
     for name in (world_io.META, godot_variant.twin_name(world_io.META), "corridors.bin"):
@@ -840,10 +841,11 @@ def ways_store(ctx):
 
 def vertical_ways_after_planes(out, store_path):
     from bake.shared.store import Store
-    from bake.ways import gate_pieces
+    from bake.shared import world_io
+    from bake.ways import gate_pieces, way_records
     store = Store(store_path)
     try:
-        return gate_pieces.step(store, out, log)
+        return gate_pieces.step(store, way_records.sockets_of(world_io.as_folder(out).load(world_io.SURFACE)), log)
     finally:
         store.close()
 

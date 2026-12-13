@@ -442,14 +442,9 @@ def under_model(key, counts, models=frozenset()):
 
 
 def lips_of(folder):
-    """surface.json's `lips` (bake/surface/ridge_lips.py) of a bake folder, [] when it has none."""
-    import json
-    import os
-    path = os.path.join(folder, "surface.json")
-    if not os.path.exists(path):
-        return []
-    with open(path, encoding="utf-8") as handle:
-        return json.load(handle).get("lips") or []
+    """surface.json's `lips` (bake/surface/ridge_lips.py) of a bake folder (a path or a WorldFolder), [] when it has none."""
+    from bake.shared import world_io
+    return (world_io.surface_of(folder) or {}).get("lips") or []
 
 
 def steps_of(folder):

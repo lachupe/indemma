@@ -275,10 +275,9 @@ GEM_DRAWER = "model:gem:"
 GEM_BY = "bake/sockets/socket_bed.py gates_of(): the gem's palisade ring hangs its own gate leaf on this way (GemStand)"
 
 
-def sockets_in(world_dir):
-    """The socket rows of `world_dir`'s surface.json (bake/sockets/socket_bed.py; the world bake writes its `sockets` always)."""
-    with open(os.path.join(world_dir, "surface.json"), encoding="utf-8") as handle:
-        return list(json.load(handle)["sockets"]["list"])
+def sockets_of(surface):
+    """The socket rows of surface.json's document `surface` (bake/sockets/socket_bed.py; the world bake writes its `sockets` always)."""
+    return list(surface["sockets"]["list"])
 
 
 def gated_rows(doc, sockets):

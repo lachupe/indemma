@@ -169,7 +169,7 @@ from the cold proof of the tail split on 12-13; steps ported off Godot on 12-13 
 | 6w | ways on the land | Python + Godot (`bake/steps/bake_ways.gd`) | 228-240 s | 5's land files, 6e's table, 2p/3r/3l files; store rooms, land answers, shell, props | store `land.baked_*`, `way_end`, `way_side`, `ledge_course` |
 | 7 | world, stage 2 | Python, forked tiles | 415 s | 5's `runs/` and `keep/`, 6e's table; store as 5, plus shell, ledges, way ends, land planes | the world's base files **E** but those a tail step writes (no `world.json`/`.var`, no `corridors.bin`); world kinds, `world_meta.world` |
 | 7p | paint | Python | 29 s | 7's world files; store `world_meta.world`, surface inputs, constraints | `paint.bin`, `paint_ways.bin`, `corridors.bin` **E**; paint tiles |
-| 7v | ring gates | Python | 1 s | 7's `surface.json`; store way ends, sides | store `way_gate` |
+| 7v | ring gates | Python | 1 s | store `surface_doc.world`, way ends, sides | store `way_gate` |
 | 7c | cover and ground field | Python | 55 s | 7's files; store `world_meta.world`, paint entry, cover tiles | `cover.bin`/`.json`, `ground_field.bin`, final `world.json`/`.var` **E** |
 | 7s | side pieces | Python | 99 s | 7's files; store `world_meta.world`, shell, receipt book, side keys | `side_pieces.bin`, `side_ways.json.gz`, `frame_land.bin`, `hand_receipts.json` **E**; side kinds, `way_wall` |
 | 7k | cave shell, play zones | Python, forked | 270 s (30 s replay) | 7's `edges.json.gz`; store way ends, sides, gates, walls | `cave_shell.bin`, `play_zones*.json`, `play_zones.var` **E**; shell way kinds |
@@ -387,9 +387,11 @@ One run of `tools/world_bake.py` (tier `release-land`: `--lean-land --snapshots 
   With `--tail-steps` it then puts the surface's inputs and the story's receipt book into the store for 7p and 7s
   (`tail_pieces()`, `tools/world_bake.py:759`) and stops.
 - **Writes**: the world's base files (all of stage 1's names again, `STAGE_TWO_FILES`), the shipped edge table as
-  `edges.json.gz` (6e's answered one), world kinds. Its `world.json` goes into the store as `world_meta.world`
-  (`world_io.put_meta()`) and leaves the folder with its twin: 7p, 7c and 7s read it through `WorldFolder(meta=...)`,
-  and 7c writes the world's final pair. `corridors.bin` (the surface's rows its planes stage walks) leaves it too: 7p
+  `edges.json.gz` (6e's answered one), world kinds. Its `world.json` and `surface.json` go into the store as
+  `world_meta.world` and `surface_doc.world` (`world_io.put_files()`); `world.json` leaves the folder with its twin: 7p,
+  7c and 7s read it through `WorldFolder(given=...)`, and 7c writes the world's final pair. `surface.json` stays in the
+  folder as the game's end result; 7p and 7s read the piece through `WorldFolder(given=...)`, 7v through
+  `world_io.file_of()`. `corridors.bin` (the surface's rows its planes stage walks) leaves it too: 7p
   writes the release's one, on the final land.
 - **Redo**: planes tiles keyed by their inputs; a world tile with no piece of its own reads the land stage's (`planes.land.*`).
 - **Traps**: the read-back needs both stages to plan the same ridges (both read the same desolation record). 7k reads
@@ -403,7 +405,7 @@ Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
 
 - **7p paint** (`bake/paint/paint_stage.py`): the constraints are made again from the pickled surface inputs, each plate
   moved to where the planes stage left it, the paint made on them; `corridors.bin` gets the final floors. Per paint tile.
-- **7v ring gates** (`bake/ways/gate_pieces.py`): the ways through a gem's ring gate, from `surface.json`'s sockets.
+- **7v ring gates** (`bake/ways/gate_pieces.py`): the ways through a gem's ring gate, from the sockets of surface.json's piece `surface_doc.world`.
 - **7c cover** (`bake/surface/cover_stage.py`): each open room's ground from its reading, filled from its neighbours and its
   area's vote, spread to cells, voted regionally (FEAT.290); then the ground field per tile (PERF.62), and the final
   `world.json`/`.var`.
