@@ -96,9 +96,9 @@ def lay_out(map_path, people, props, props_layer, project=PROJECT, land=None, st
     """Layers 1-9 of the layout over the map seed: the load (layout_load.load; `land` a land step's inputs, land_input.of_step, None for
     3l's no land; `state` an already loaded state, the found tool's), place(), then the vertical seat over the way rules on the live
     state."""
-    from bake.layout_py import layout_load
+    from bake.layout_py import godot_values as gv, layout_load
     if state is None:
-        state = layout_load.load(map_path, project, people, props, props_layer, land=land)
+        state = layout_load.load(map_path, project, gv.as_godot_json(people), props, props_layer, land=land)
     place(state, land.surface if land is not None else None)
     return seated(state, map_path, people, props, project, land)
 

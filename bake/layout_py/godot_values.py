@@ -394,3 +394,16 @@ def whole_numbers(value):
     if isinstance(value, list):
         return [whole_numbers(item) for item in value]
     return value
+
+
+def as_godot_json(value):
+    """Match Godot's JSON.parse_string / parse_json(parse_int=float): every int (not bool) as float."""
+    if isinstance(value, bool):
+        return value
+    if isinstance(value, int):
+        return float(value)
+    if isinstance(value, dict):
+        return {key: as_godot_json(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [as_godot_json(item) for item in value]
+    return value

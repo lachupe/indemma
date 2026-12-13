@@ -4,8 +4,11 @@ step 5 (`tools/world_bake.py --tile-pieces land`, owner `land.land_surface`). Re
 of_reader(reader, stage) -> StoreSurface."""
 from __future__ import annotations
 
+import argparse
 import hashlib
+import math
 import os
+import sys
 
 from bake.shared import game_file, godot_variant, paths
 from bake.shared.store import Store
@@ -18,6 +21,16 @@ LAND_FILES = (
     "side_banks.var", "surface.var", "surface_mask.bin", "water.bin", "water.var",
     "water_sheet.bin", "world.var",
 )
+
+
+def json_numbers(value):
+    if isinstance(value, float):
+        return int(value) if math.isfinite(value) and value == round(value) and abs(value) < 9.0e15 else value
+    if isinstance(value, dict):
+        return {key: json_numbers(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [json_numbers(item) for item in value]
+    return value
 
 
 def kind(stage):
@@ -53,6 +66,7 @@ class StoreSurface:
         self.stage = stage
         self._blobs = dict(blobs)
         self._decoded = {}
+        self._json_decoded = {}
 
     def exists(self, name):
         return name in self._blobs
@@ -73,6 +87,12 @@ class StoreSurface:
                 raise FileNotFoundError("land_surface.%s holds no %s" % (self.stage, key))
             self._decoded[key] = game_file.read_bytes(self._blobs[key])
         return self._decoded[key]
+
+    def read_json(self, name):
+        key = name if name.endswith(".var") else godot_variant.twin_path(name)
+        if key not in self._json_decoded:
+            self._json_decoded[key] = json_numbers(self.read_var(name))
+        return self._json_decoded[key]
 
     def sums(self):
         return {name: hashlib.sha256(data).hexdigest() for name, data in sorted(self._blobs.items())}
@@ -95,3 +115,21 @@ def open_store(stage, store_file=None):
         return of_reader(store.reader(), stage)
     finally:
         store.close()
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Put a land folder's canonical .bin/.var surface files into the piece store.")
+    parser.add_argument("--land", required=True)
+    parser.add_argument("--stage", required=True)
+    parser.add_argument("--store", default=None)
+    a = parser.parse_args(argv)
+    files = list(LAND_FILES)
+    if a.stage == "world" and os.path.isfile(os.path.join(a.land, "ledges.var")):
+        files.append("ledges.var")
+    total, changed = put_folder(a.store or paths.bake_store(), a.stage, a.land, files=tuple(files))
+    print("land_surface.%s: %d pieces (%d changed) from %s" % (a.stage, total, changed, a.land))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

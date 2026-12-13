@@ -82,6 +82,32 @@ class LandSurfacePieces(unittest.TestCase):
         self.assertEqual(store_land.water_rooms, disk_land.water_rooms)
         self.assertEqual(store_land.at(0.0, 0.0), disk_land.at(0.0, 0.0))
         self.assertFalse(store_land.ledges_shipped)
+        self.assertEqual(
+            {k: type(v) for k, v in store_land.box.items()},
+            {k: type(v) for k, v in disk_land.box.items()},
+        )
+        self.assertTrue(all(type(v) is int for v in store_land.box.values()))
+        self.assertEqual(
+            {k: type(v) for k, v in store_land.fixed["5"].items()},
+            {k: type(v) for k, v in disk_land.fixed["5"].items()},
+        )
+
+    def test_godot_json_normalisation_matches_parse_json(self):
+        import json
+        from bake.layout_py import godot_values as gv
+        sample = {"schema": 1, "flag": True, "sides": {"rows": {"1:e": {"a": 1, "at": [0, 1.5], "closed": False}}}}
+        parsed = gv.parse_json(json.dumps(sample))
+        converted = gv.as_godot_json(sample)
+        self.assertEqual(converted, parsed)
+        self.assertIs(type(converted["schema"]), float)
+        self.assertIs(type(converted["flag"]), bool)
+        self.assertIs(type(converted["sides"]["rows"]["1:e"]["a"]), float)
+        self.assertIs(type(converted["sides"]["rows"]["1:e"]["at"][0]), float)
+        self.assertIs(type(converted["sides"]["rows"]["1:e"]["closed"]), bool)
+        out = land_input.edge_table({"sides": {"schema": 2, "rows": {}}, "doors": {"1:e": {"width": 2, "open": True}}})
+        self.assertIs(type(out["sides"]["schema"]), float)
+        self.assertIs(type(out["doors"]["1:e"]["width"]), float)
+        self.assertIs(type(out["doors"]["1:e"]["open"]), bool)
 
 
 if __name__ == "__main__":

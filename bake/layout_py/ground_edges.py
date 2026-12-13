@@ -85,7 +85,12 @@ def colours_equal(a, b):
 
 def story(layout):
     surface = layout.ground.land.surface
-    path = getattr(surface, "heights_path", "") if surface is not None else ""
+    if surface is None:
+        return None
+    doc = getattr(surface, "heights_doc", None)
+    if isinstance(doc, dict):
+        return doc
+    path = getattr(surface, "heights_path", "")
     return ws.pack_cached(path) if path and ws.pack_exists(path) else None
 
 

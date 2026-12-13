@@ -107,6 +107,14 @@ class Marshiness(unittest.TestCase):
     def test_dry_ground_is_no_marsh(self):
         self.assertEqual(self.marsh("FIELD", {"marshiness": {"a": 0.75}}), 0.0)
 
+    def test_a_store_surface_uses_its_loaded_heights_doc(self):
+        layout = laid({"a": (0, 0, "SHALLOW")})
+        layout.ground.land.props["surface"] = SimpleNamespace(
+            heights_path="store:land_surface.land/heights.json",
+            heights_doc={"marshiness": {"a": 0.65}},
+        )
+        self.assertEqual(ground_edges.marshiness(world_of(layout), layout, "a"), 0.65)
+
 
 if __name__ == "__main__":
     unittest.main()
