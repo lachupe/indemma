@@ -12452,6 +12452,56 @@
 			"kit": "visuals-batch1",
 			"item": 3,
 			"what": "a flat rustic hand-woven wool floor rug with warm madder-red, ochre and forest-green diamond motifs and short end fringe"
+		},
+		"vis612_bow_rack_fletcher": {
+			"path": "res://assets/props/meshy-visuals-b2/Bow_Rack_Fletcher.glb",
+			"width": 0.6812,
+			"depth": 0.3291,
+			"height": 0.9531,
+			"centre": true,
+			"kit": "visuals-batch2",
+			"item": 1,
+			"what": "an upright dark oak fletcher's bow rack holding two tall longbows, two recurve bows, and a stitched leather quiver full of feathered arrows"
+		},
+		"vis612_fish_drying_rack": {
+			"path": "res://assets/props/meshy-visuals-b2/Fish_Drying_Rack.glb",
+			"width": 0.9565,
+			"depth": 0.6289,
+			"height": 0.8193,
+			"centre": true,
+			"kit": "visuals-batch2",
+			"item": 5,
+			"what": "a salt-bleached rope-lashed timber A-frame fish-drying rack hung with six salted silver fish and an iron-banded wooden tub of salt beneath"
+		},
+		"vis612_mine_cart_ore": {
+			"path": "res://assets/props/meshy-visuals-b2/Mine_Cart_Ore.glb",
+			"width": 0.9575,
+			"depth": 0.5659,
+			"height": 0.7407,
+			"centre": true,
+			"kit": "visuals-batch2",
+			"item": 4,
+			"what": "a riveted timber mine ore cart on four flanged spoked iron wheels heaped full of rough dark grey iron ore chunks"
+		},
+		"vis612_tool_rack_workshop": {
+			"path": "res://assets/props/meshy-visuals-b2/Tool_Rack_Workshop.glb",
+			"width": 0.8164,
+			"depth": 0.4277,
+			"height": 0.9526,
+			"centre": true,
+			"kit": "visuals-batch2",
+			"item": 2,
+			"what": "a rustic oak workshop A-frame tool rack holding an iron-headed mallet, broad hand saw, blacksmith hammer, iron tongs, and spade"
+		},
+		"vis612_wooden_bunk_barracks": {
+			"path": "res://assets/props/meshy-visuals-b2/Wooden_Bunk_Barracks.glb",
+			"width": 0.9526,
+			"depth": 0.6138,
+			"height": 0.8389,
+			"centre": true,
+			"kit": "visuals-batch2",
+			"item": 3,
+			"what": "a sturdy two-tier iron-bolted oak barracks bunk bed with front wooden ladder, straw mattresses, olive and russet wool blankets, and linen pillows"
 		}
 	}
 }

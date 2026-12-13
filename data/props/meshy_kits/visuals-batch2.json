@@ -1,0 +1,98 @@
+{
+	"_comment": "Improving visuals track (FEAT.612) Meshy prop batch 2: replacing 5 untextured procedural props (fletcher bow rack, workshop tool rack, barracks wooden bunk bed, mine ore cart, fish-drying rack). Concept pictures generated with Gemini Nano Banana 2 (things/prop/* in data/images/library.json); image-to-3D via Meshy meshy-t2.5 and meshy-n1 at 3,000 triangles (105 credits spent including 2 rejected drying-herbs attempts; 5/6 accepted after 4-angle Blender review, with a 6-face spike trimmed from Bow_Rack_Fletcher via cut_box.py). Wired by hand in data/props/rules.json.",
+	"kit": "visuals-batch2",
+	"culture": "mannish",
+	"dest": "assets/props/meshy-visuals-b2",
+	"piece_prefix": "vis612_",
+	"texture": 1024,
+	"class": "prop",
+	"provenance": {
+		"id": "meshy-visuals-batch2-2026-12-13",
+		"name": "Meshy AI: FEAT.612 shop, barracks and mine props, batch 2 (bow rack, tool rack, wooden bunk, mine cart, fish-drying rack)",
+		"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription, through its REST API: concept pictures via Gemini Nano Banana 2, models via Meshy image-to-3D (meshy-t2.5, texture meshy-n1)",
+		"url": "https://www.meshy.ai",
+		"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+		"attribution_required": false,
+		"imported_formats": [
+			"glb",
+			"jpg"
+		],
+		"added": "2026-12-13",
+		"notes": [
+			"SPENT credits: 105 credits for 7 image-to-3D jobs (keep/meshy/vis612-07..12), 15 credits each; balance 9049 -> 8944. 5 models accepted after 4-angle Blender review (Bow_Rack_Fletcher trimmed 6 stray spike faces with cut_box.py, uncut source kept in keep/meshy); drying-herbs-bundle rejected on both attempts and deferred."
+		]
+	},
+	"assign": {},
+	"items": {
+		"1": {
+			"name": "Bow_Rack_Fletcher",
+			"piece": "bow_rack_fletcher",
+			"target": [
+				{
+					"hand": "data/props/rules.json kind bow_rack (replaces procedural bow_rack)",
+					"rooms": [
+						"FEAT.612"
+					]
+				}
+			],
+			"what": "an upright dark oak fletcher's bow rack holding two tall longbows, two recurve bows, and a stitched leather quiver full of feathered arrows",
+			"source_file": {"path": "vis612-08-bow-rack-fletcher/model_clean.glb", "name": "model_clean.glb", "md5": "64f7bda01204b0fde530715cb3235cf8", "time": "2026-12-13T22:44:00Z", "bytes": 3695124}
+		},
+		"2": {
+			"name": "Tool_Rack_Workshop",
+			"piece": "tool_rack_workshop",
+			"target": [
+				{
+					"hand": "data/props/rules.json kind tool_rack default piece (replaces procedural tool_rack beside the pickaxe)",
+					"rooms": [
+						"FEAT.612"
+					]
+				}
+			],
+			"what": "a rustic oak workshop A-frame tool rack holding an iron-headed mallet, broad hand saw, blacksmith hammer, iron tongs, and spade",
+			"source_file": {"path": "vis612-09-tool-rack-workshop/model.glb", "name": "model.glb", "md5": "c09489628f714e5b7debd30c8cbae1e7", "time": "2026-12-13T22:41:20Z", "bytes": 4248852}
+		},
+		"3": {
+			"name": "Wooden_Bunk_Barracks",
+			"piece": "wooden_bunk_barracks",
+			"target": [
+				{
+					"hand": "data/props/rules.json kind bunk default piece (replaces procedural bunk; keeps orcish appearance)",
+					"rooms": [
+						"FEAT.612"
+					]
+				}
+			],
+			"what": "a sturdy two-tier iron-bolted oak barracks bunk bed with front wooden ladder, straw mattresses, olive and russet wool blankets, and linen pillows",
+			"source_file": {"path": "vis612-10-wooden-bunk-barracks/model.glb", "name": "model.glb", "md5": "ecec5d86acca8aae96f6f67b37ecb367", "time": "2026-12-13T22:41:53Z", "bytes": 4029580}
+		},
+		"4": {
+			"name": "Mine_Cart_Ore",
+			"piece": "mine_cart_ore",
+			"target": [
+				{
+					"hand": "data/props/rules.json kind mine_cart (replaces procedural mine_cart)",
+					"rooms": [
+						"FEAT.612"
+					]
+				}
+			],
+			"what": "a riveted timber mine ore cart on four flanged spoked iron wheels heaped full of rough dark grey iron ore chunks",
+			"source_file": {"path": "vis612-11-mine-cart-ore/model.glb", "name": "model.glb", "md5": "2f48c95bc595e90b727fe16e1e66bc00", "time": "2026-12-13T22:42:25Z", "bytes": 4726372}
+		},
+		"5": {
+			"name": "Fish_Drying_Rack",
+			"piece": "fish_drying_rack",
+			"target": [
+				{
+					"hand": "data/props/rules.json kind fish_rack (replaces procedural fish_rack)",
+					"rooms": [
+						"FEAT.612"
+					]
+				}
+			],
+			"what": "a salt-bleached rope-lashed timber A-frame fish-drying rack hung with six salted silver fish and an iron-banded wooden tub of salt beneath",
+			"source_file": {"path": "vis612-12-fish-drying-rack/model.glb", "name": "model.glb", "md5": "3aa52ccd1e955d9778d0424e54838f07", "time": "2026-12-13T22:42:59Z", "bytes": 3722940}
+		}
+	}
+}

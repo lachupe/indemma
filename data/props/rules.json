@@ -3012,13 +3012,14 @@
 		},
 		"mine_cart": {
 			"scatter_max": 3,
-			"_comment": "A mine cart (TODO 3.10), built: an iron-bound tub on four flanged wheels; `rails` on a short run of rails, `loaded` heaped with ore, `wrecked` on its side with a wheel off. No pack has one. Its length is the rails', so it stands like a wagon, lengthwise along a side in a corner square.",
+			"_comment": "A mine cart (TODO 3.10; 2026-12-13 FEAT.612, data/props/meshy_kits/visuals-batch2.json): iron-banded timber mine ore cart on four flanged wheels heaped with ore.",
 			"place": "edge",
 			"footprint": 0.6,
 			"length": 2.4,
 			"pieces": [
 				{
-					"procedural": "mine_cart"
+					"piece": "vis612_mine_cart_ore",
+					"width": 1.65
 				}
 			],
 			"max": 1
@@ -4859,13 +4860,14 @@
 			]
 		},
 		"tool_rack": {
-			"_comment": "Tools the words name standing or hanging about: a rack of shovel, rake, saw and hammer against a wall, a pick at its foot. Also the Meshy kit singles-2026-10-07b's (the dwarven pickaxe at a dwarven tool rack's foot)) Also the Meshy kit singles-2026-10-08's (the stone pick lashed to a haft, in mines and racks of rooms orcs built (as the dwarven pick is the dwarves'))",
+			"_comment": "Tools the words name standing or hanging about: workshop oak A-frame tool rack (2026-12-13 FEAT.612, data/props/meshy_kits/visuals-batch2.json) with a pick at its foot (dwarven or stone pickaxe by culture; smith look uses bmh_smith_tool_board).",
 			"place": "wall",
 			"footprint": 1.0,
 			"max": 1,
 			"pieces": [
 				{
-					"procedural": "tool_rack"
+					"piece": "vis612_tool_rack_workshop",
+					"height": 1.55
 				},
 				{
 					"piece": "pickaxe",
@@ -4959,12 +4961,15 @@
 			]
 		},
 		"fish_rack": {
-			"_comment": "A fishmonger's: fish hung by the tail, a tub of ice.",
+			"_comment": "A fishmonger's: timber A-frame drying rack hung with salted fish and wooden tub beneath (2026-12-13 FEAT.612, data/props/meshy_kits/visuals-batch2.json).",
 			"place": "wall",
 			"footprint": 0.8,
 			"max": 1,
 			"pieces": [
-				{"procedural": "fish_rack"}
+				{
+					"piece": "vis612_fish_drying_rack",
+					"height": 1.55
+				}
 			]
 		},
 		"cloth_bolts": {
@@ -5078,12 +5083,15 @@
 			]
 		},
 		"bow_rack": {
-			"_comment": "A fletcher's or bowyer's rack of bows and a quiver; a ranger's guild's too.",
+			"_comment": "A fletcher's or bowyer's rack of bows and a quiver; a ranger's guild's too (2026-12-13 FEAT.612, data/props/meshy_kits/visuals-batch2.json).",
 			"place": "wall",
 			"footprint": 0.95,
 			"max": 1,
 			"pieces": [
-				{"procedural": "bow_rack"}
+				{
+					"piece": "vis612_bow_rack_fletcher",
+					"height": 1.75
+				}
 			]
 		},
 		"pottery": {
@@ -5280,13 +5288,14 @@
 		},
 		"bunk": {
 			"scatter_max": 6,
-			"_comment": "A two-tier bunk for a barracks or a guardroom.",
+			"_comment": "A two-tier timber bunk bed for a barracks or a guardroom (2026-12-13 FEAT.612, data/props/meshy_kits/visuals-batch2.json; orcish rooms keep orc_bunks).",
 			"place": "wall",
 			"footprint": 1.05,
 			"max": 2,
 			"pieces": [
 				{
-					"procedural": "bunk"
+					"piece": "vis612_wooden_bunk_barracks",
+					"height": 1.85
 				}
 			],
 			"appearances": {
