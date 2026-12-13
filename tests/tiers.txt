@@ -898,3 +898,4 @@ rescue_call_smoke fast
 keymap_overlay_smoke fast
 account_roster_smoke fast
 roster_view_smoke fast
+road_offsets_parity_smoke fast
