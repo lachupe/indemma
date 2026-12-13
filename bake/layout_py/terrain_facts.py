@@ -143,7 +143,7 @@ def around_relief(view, layout, rid, dx, dy):
     return rooms_relief(view, elevation_read.rooms_holding(layout, frame, map_layout.storey_of(layout, rid), point))
 
 
-def cell_relief(view, layout, cell, frame=map_layout.WORLD):
+def cell_relief(view, layout, cell, frame):
     return rooms_relief(view, map_layout.rooms_at(layout, frame, cell))
 
 
