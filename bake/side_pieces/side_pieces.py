@@ -1864,14 +1864,15 @@ def stage(map_path, out_dir, overlays_dir, shell, frames_to=None, book=None, mem
     (bake/inputs/hand_receipts.py, world_bake's story `receipts`), where the hand lines' sides are answered (hand_lines()); a fresh one unless given.
     `memo`: a bake.side_pieces.side_keys.Memo over a piece store (run()): the land pass's keys computed again only where what they read changed.
     `shell`: the cave shell's record (bake/cave_shell/shell_members.py record_of(), release step 6c's pieces) the frames' land lays the shell's frames by.
-    `given`: {name: bytes} of the files `out_dir` holds none of, world.json and surface.json (release step 7s: world_io.given_of())."""
+    `given`: {name: bytes} of the files `out_dir` holds none of, world.json, surface.json and the edge table (release step 7s:
+    world_io.given_of())."""
     from bake.shared import world_io
     folder = world_io.WorldFolder(out_dir, given=given)
     with open(os.path.join(out_dir, "heights.json"), encoding="utf-8") as handle:
         heights = json.load(handle)
     floors = drawn_floors(heights["rooms"], fixed=heights.get("fixed"))
     fixed = heights.get("fixed") or {}
-    table = pw.read_edges(os.path.join(out_dir, "edges.json.gz"))
+    table = world_io.parse_edges(folder.read_bytes(world_io.EDGES))
     sk.use(table)
     from bake.sockets import gem_fronts
     gem_fronts.after_fit(table["edges"], world_io.surface_of(folder))
@@ -1992,7 +1993,7 @@ def after_planes(map_path, out_dir, overlays_dir, log, book=None, pieces=False, 
 
 
 def release(map_path, in_dir, out_dir, overlays_dir, stage_name, log=print):
-    """Release step 7s: the side stage over the world in `in_dir` and world.json and surface.json from the piece store (world_io.given_of(); extras(), its checks stop the step), the keys from the piece store, the way
+    """Release step 7s: the side stage over the world in `in_dir` and world.json, surface.json and the edge table from the piece store (world_io.given_of(); extras(), its checks stop the step), the keys from the piece store, the way
     walls put there; side_pieces.bin, side_ways.json.gz and frame_land.bin written into `out_dir`, and hand_receipts.json: the world bake's
     receipt book (hand_receipts.book_of()) with the hand lines' sides answered in it."""
     from bake.side_pieces import side_keys
@@ -2003,7 +2004,7 @@ def release(map_path, in_dir, out_dir, overlays_dir, stage_name, log=print):
     try:
         reader = memo.store.reader()
         book = hand_receipts.book_of(reader, stage_name)
-        given = world_io.given_of(reader, stage_name)
+        given = world_io.given_of(reader, stage_name, (world_io.META, world_io.SURFACE, world_io.EDGES))
         text = extras(map_path, in_dir, overlays_dir, book, memo, path, into=out_dir, given=given)
     finally:
         memo.store.close()

@@ -21,6 +21,7 @@ func run() -> void:
 	check_portal()
 	check_roof()
 	check_chamber()
+	check_palette_pbr()
 	print("material_library_smoke: ", "FAILED" if failed else "passed")
 	end_test(1 if failed else 0)
 
@@ -241,3 +242,17 @@ func check_chamber() -> void:
 	check(paint != first and paint.shading_mode == BaseMaterial3D.SHADING_MODE_UNSHADED and first.shading_mode == BaseMaterial3D.SHADING_MODE_PER_PIXEL,
 		"an unshaded mark in the colour is another material and leaves the stone lit")
 	holder.free()
+
+func check_palette_pbr() -> void:
+	var iron := MaterialLibrary.standard(Color(0.22, 0.22, 0.24), 0.42, 0, 0.65)
+	var stone := MaterialLibrary.standard(Color(0.50, 0.48, 0.45), 0.90, 0, 0.0)
+	var iron_shaded: ShaderMaterial = Palette.shade(iron, Color.WHITE, 0.5)
+	var stone_shaded: ShaderMaterial = Palette.shade(stone, Color.WHITE, 0.5)
+	check(iron_shaded != stone_shaded, "Palette.shade separates materials with different PBR roughness and metallic")
+	check(is_equal_approx(float(iron_shaded.get_shader_parameter("base_roughness")), 0.42)
+		and is_equal_approx(float(iron_shaded.get_shader_parameter("base_metallic")), 0.65),
+		"Palette.shade passes authored roughness and metallic to palette.gdshader")
+	var faded_iron: ShaderMaterial = Palette.faded(iron_shaded, 0.3)
+	check(is_equal_approx(float(faded_iron.get_shader_parameter("base_roughness")), 0.42)
+		and is_equal_approx(float(faded_iron.get_shader_parameter("base_metallic")), 0.65),
+		"Palette.faded preserves PBR parameters on see-through twins")

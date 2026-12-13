@@ -110,9 +110,9 @@ class ReleaseDryRun(unittest.TestCase):
         self.assertIn("--out=%s" % out_of("3r", "rooms.json.gz"), by["rooms"])
         ways = [words for words in self.every[6] if "bake.ways.land_ways" in words]
         self.assertEqual(ways, [["python3", "-m", "bake.ways.land_ways", "--map=" + MAP, "--land=" + into("6w"),
-                                 "--edges=" + into("6w", "edges_land.json.gz"), "--people=" + into("6w", "people.json")]])
+                                 "--edges=" + into("6w", "edges_land.json.gz")]])
         self.assertEqual(self.every[8][0], ["python3", "-m", "bake.ways.seat_pieces", "--map=" + MAP, "--world=" + into("8s"),
-                                            "--edges=" + into("8s", "edges_land.json.gz"), "--people=" + into("8s", "people.json")])
+                                            "--edges=" + into("8s", "edges_land.json.gz")])
         self.assertEqual(self.every[8][1], ["python3", "-m", "bake.ways.way_export", "export", "--out=" + out_of("8w")])
 
     def test_the_layout_runs_before_the_edges_and_the_edges_before_the_rooms(self):
@@ -458,6 +458,22 @@ class Tiers(unittest.TestCase):
     def test_an_unknown_tier_is_refused(self):
         with self.assertRaises(ValueError):
             recipe.command("nope", MAP, "/o")
+
+    def test_step_8_and_6e_use_manifest_rows_and_overlay_sky_edit_moves_step_8_fingerprint(self):
+        from bake import step_folders
+        from bake.shared import manifest
+        self.assertIn("layout", recipe.RELEASE_STEPS["8"].rows)
+        self.assertIn("edge_land", recipe.RELEASE_STEPS["6e"].rows)
+        overlay_rel = next(rel for rel in manifest.step_row("layout").data if rel.endswith("_overlay.json"))
+        with tempfile.TemporaryDirectory() as tmp:
+            full = Path(tmp, overlay_rel)
+            full.parent.mkdir(parents=True, exist_ok=True)
+            full.write_text('{"rooms": {"mume:1": {"sky": "open"}}}\n', encoding="utf-8")
+            with mock.patch.object(manifest, "PROJECT", tmp):
+                before = step_folders.step_sums("8", python=False)
+                full.write_text('{"rooms": {"mume:1": {"sky": "indoor"}}}\n', encoding="utf-8")
+                after = step_folders.step_sums("8", python=False)
+        self.assertNotEqual(before[overlay_rel], after[overlay_rel])
 
 
 class OneResolver(unittest.TestCase):

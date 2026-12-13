@@ -73,7 +73,6 @@ class Code(NamedTuple):
 
 GODOT_RUN = "run.sh"
 FOUND = ("tools/found.gd", "bake/steps/found_tool.gd")
-WAYS = ("bake/steps/bake_ways.gd", "bake/ways/way_rules.gd", "src/shared/map/way_records.gd")
 LAYOUT_KINDS = ("baked_layout", "baked_ground", "baked_room", "baked_space")
 TILE_PARTS = ("room", "ctx", "tile_in", "tile", "order", "code")
 TAIL_FILES = {
@@ -85,6 +84,7 @@ TAIL_FILES = {
 WORLD_OWNER = {name: tag for tag, names in TAIL_FILES.items() for name in names}
 WORLD_META = ("store", world_io.piece_kind(world_io.META, "world"))
 WORLD_SURFACE = ("store", world_io.piece_kind(world_io.SURFACE, "world"))
+WORLD_EDGES = ("store", world_io.piece_kind(world_io.EDGES, "world"))
 
 
 def world_file(name):
@@ -97,7 +97,7 @@ def world_files(names):
     return tuple(world_file(name) for name in names)
 
 
-GROUND_READS = world_files(("edges.json.gz", "frame_land.bin", "heights.json", "surface_mask.bin", "world.json"))
+GROUND_READS = world_files(("frame_land.bin", "heights.json", "surface_mask.bin", "world.json")) + (WORLD_EDGES,)
 FAR_READS = world_files((
     "world.json", "height.bin", "classes.bin", "sea_mask.json", "sea_mask.bin", "faces.bin", "water.bin", "water_sheet.bin", "cover.bin",
     "surface_mask.bin", "height_fine.bin", "world.var", "sea_mask.var", "water.var", "water.json", "land_cells.bin", "side_banks.var",
@@ -156,10 +156,9 @@ WORLD_KINDS = stage_kinds("world") + tuple("planes.world." + part for part in PL
 CONSTRAINT_KINDS = (constraint_pieces.PLATE, constraint_pieces.CUTS, constraint_pieces.CORRIDOR, constraint_pieces.LIP, constraint_pieces.FILL)
 PAINT_KINDS = tuple("paint.world." + part for part in FIELD_PARTS) + (paint_files.ENTRY % "world",)
 COVER_KINDS = tuple("cover_field.world." + part for part in FIELD_PARTS)
-SIDE_READS = ("height_fine.bin", "height.bin", "classes.bin", "cuts.bin", "water_sheet.bin", "heights.json", "edges.json.gz", "sides.json",
+SIDE_READS = ("height_fine.bin", "height.bin", "classes.bin", "cuts.bin", "water_sheet.bin", "heights.json", "sides.json",
               "mouth_seats.json", "planes_faces.json", "side_land.json", "water.json", "sea_mask.bin", landform_field.GROUPS, landform_field.ROOMS)
-GODOT_PEOPLE_ROOMS_STAIRS = (("2p", "people.json"), ("2p", "people.var"), ("3r", "rooms.json.gz"), ("3r", "rooms.var"), ("3l", "front_stairs.json"),
-                             ("3l", "front_stairs.var"))
+LAND_LAYOUT_READS = (("2p", "people.json"), ("3l", "front_stairs.json"), ("3l", "front_stairs.var"))
 RELEASE_FILES = (("2p", "people.json"), ("2p", "people.var"), ("3r", "rooms.json.gz"), ("3r", "rooms.var"), ("3l", "front_stairs.json"),
                  ("3l", "front_stairs.var")) + world_files(WORLD_FILES) + (("8w", WAYS_RECORDS), ("8w", "ways.var"), ("8", "*"), ("8o", "*"),
                  ("8i", "*"), ("8x", "*"), ("8f", "*"), ("8te", "room_tiles.bin"))
@@ -201,17 +200,16 @@ RELEASE_STEPS = {
                writes=("rooms.json.gz", "rooms.var", ("store", "room_fact"), ("store", "room_fact_reads"), ("store", "rooms.code"))),
     "5": Code(sources=True, python=("world_bake",), entry="world_bake", reads=BAKE_READS + EDGE_READS,
               writes=LAND_FILES + tuple(("store", kind) for kind in LAND_KINDS + (snapshots.STORE_KIND,) + surface_resume.STORE_KINDS)),
-    "6e": Code(sources=True, python=("bake.edge_land.transform_edge_land",), godot=("bake/steps/edge_land.gd",), files=(GODOT_RUN,), data=props_bridge.CODE, entry="bake.edge_land.transform_edge_land",
-               reads=tuple(("5", name) for name in WAY_LAND_FILES) + GODOT_PEOPLE_ROOMS_STAIRS + tuple(("store", kind) for kind in ("edge", "door", "exit_door", "side_row", "frame", "world_moved", "model", "edge_land", "edge_table", "land_cells.land", "side_bank.land", "props_room")),
+    "6e": Code(sources=True, rows=("edge_land",), entry="bake.edge_land.transform_edge_land",
+               reads=tuple(("5", name) for name in WAY_LAND_FILES) + LAND_LAYOUT_READS + tuple(("store", kind) for kind in ("edge", "door", "exit_door", "side_row", "frame", "world_moved", "model", "edge_land", "edge_table", "land_cells.land", "side_bank.land", "props_room")),
                writes=("edges_land.json.gz",) + tuple(("store", kind) for kind in ("land_answer", "land_asked", "edge_land.code"))),
     "6c": Code(sources=True,
                rows=("cave_shell_members",), entry="bake.cave_shell.shell_members",
                reads=EDGE_LAND_READS,
                writes=(("store", "shell_room"), ("store", "shell_frame"))),
-    "6w": Code(sources=True, rows=("way_land",), godot=WAYS, files=(GODOT_RUN,), data=props_bridge.CODE,
-               entry="bake.ways.land_ways",
+    "6w": Code(sources=True, rows=("way_land",), entry="bake.ways.land_ways",
                reads=tuple(("5", name) for name in WAY_LAND_FILES)
-               + GODOT_PEOPLE_ROOMS_STAIRS + (("6e", "edges_land.json.gz"),)
+               + LAND_LAYOUT_READS + (("6e", "edges_land.json.gz"),)
                + tuple(("store", kind) for kind in WAY_BASE_KINDS),
                writes=tuple(("store", baked_layout.kind_of(kind, baked_layout.LAND)) for kind in baked_layout.KINDS)
                + tuple(("store", kind) for kind in way_pieces.KINDS + (way_pieces.READS, code_ran.kind_of(way_pieces.BY)))),
@@ -231,23 +229,23 @@ RELEASE_STEPS = {
                + tuple(("store", kind) for kind in (paint_files.ENTRY % "world",) + COVER_KINDS),
                writes=TAIL_FILES["7c"] + tuple(("store", kind) for kind in COVER_KINDS)),
     "7s": Code(sources=True, rows=("side_view",), entry="bake.side_pieces.side_pieces", data=(side_pieces.SEAT_RATCHET,),
-               reads=tuple(("7", name) for name in SIDE_READS) + (WORLD_META, WORLD_SURFACE)
+               reads=tuple(("7", name) for name in SIDE_READS) + (WORLD_META, WORLD_SURFACE, WORLD_EDGES)
                + tuple(("store", kind) for kind in ("shell_room", "shell_frame", hand_receipts.book_kind("world")) + SIDE_KINDS),
                writes=TAIL_FILES["7s"] + tuple(("store", kind) for kind in SIDE_KINDS + (wall_pieces.KIND,))),
     "7k": Code(sources=True, rows=("cave_shell_ways",), python=("bake.cave_shell.step",), entry="bake.cave_shell.step",
-               reads=(("7", "edges.json.gz"),) + tuple(("store", kind) for kind in (way_pieces.END, way_pieces.SIDE, gate_pieces.KIND, wall_pieces.KIND)),
+               reads=(WORLD_EDGES,) + tuple(("store", kind) for kind in (way_pieces.END, way_pieces.SIDE, gate_pieces.KIND, wall_pieces.KIND)),
                writes=TAIL_FILES["7k"] + tuple(("store", kind) for kind in shell_pieces.KINDS)),
-    "8s": Code(sources=True, rows=("way_seat",), godot=WAYS, files=(GODOT_RUN,), data=props_bridge.CODE, entry="bake.ways.seat_pieces",
+    "8s": Code(sources=True, rows=("way_seat",), entry="bake.ways.seat_pieces",
                reads=world_files(WAY_SEAT_FILES)
-               + GODOT_PEOPLE_ROOMS_STAIRS + (("6e", "edges_land.json.gz"),)
+               + LAND_LAYOUT_READS + (("6e", "edges_land.json.gz"),)
                + tuple(("store", kind) for kind in WAY_BASE_KINDS + WAY_STAGE_KINDS),
                writes=tuple(("store", baked_layout.kind_of(kind, baked_layout.SEAT)) for kind in baked_layout.KINDS)
                + tuple(("store", kind) for kind in seat_pieces.KINDS + (seat_pieces.READS, code_ran.kind_of(seat_pieces.BY)))),
     "8w": Code(rows=("way_export",), entry="bake.ways.way_export",
                reads=tuple(("store", kind) for kind in WAY_STAGE_KINDS + seat_pieces.KINDS),
                writes=(WAYS_RECORDS, "ways.var")),
-    "8": Code(sources=True, python=("bake.layout.transform_layout",), godot=FOUND, files=(GODOT_RUN,), data=props_bridge.CODE, entry="bake.layout.transform_layout",
-              reads=world_files(WORLD_FILES) + (("8w", WAYS_RECORDS), ("8w", "ways.var")) + GODOT_PEOPLE_ROOMS_STAIRS + (("store", "props_room"),),
+    "8": Code(sources=True, rows=("layout",), entry="bake.layout.transform_layout",
+              reads=world_files(WORLD_FILES) + (("8w", WAYS_RECORDS), ("8w", "ways.var")) + LAND_LAYOUT_READS + (("store", "props_room"),),
               writes=("found_land.json", "overlay.var") + tuple(("store", kind) for kind in LAYOUT_KINDS)),
     "8o": Code(
         python=("bake.ground_owners.ground_owners",),

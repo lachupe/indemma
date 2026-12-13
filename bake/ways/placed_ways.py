@@ -2,6 +2,9 @@
 every room (bake_ways.gd records): over the rooms rules' World (the words, kinds, boundaries), the land's answers to the boundaries'
 questions, the land stage's layout (LandLayout), the cave shell's rooms and the front stairs' records of the layout step.
 
+A room's ways as the layout asks them (RoomLayout.placed_ways, room_ways): the rules' with the step's front stairs (`front`) laid over
+them, or the way records alone (`ends`) where they are this map's (WayRecords.ours, records_apply).
+
 The ground ways (a way laid over the land between its two rooms) come from `ground`: ground.placed(ways, rid, direction, far, way,
 laid_model, deck, point, doorways) answers the room's end of a ground way, a side passage or a climb at the side, or {} for none."""
 from __future__ import annotations
@@ -9,10 +12,10 @@ from __future__ import annotations
 import math
 
 from bake.room_rules.room_facts import presentation, reads
-from bake.shared import grid, ground_reach, way_shape as ws
+from bake.shared import exit_rule, grid, ground_reach, way_shape as ws
 from bake.shared.way_shape import F, fposmod, snapped
 from bake.ways import (inside_stand as stand, kinds, plate_fit, room_clear, room_finish, room_slots as rs, shell_ways,
-                       spiral_ways, wall_depths, way_columns as columns, way_encode, way_lean, well_ways)
+                       spiral_ways, wall_depths, way_columns as columns, way_encode, way_lean, way_records, well_ways)
 
 SIDES = presentation.SIDES
 OFFSETS = columns.OFFSETS
@@ -53,11 +56,39 @@ def run_toward(anchor, direction, laid, rid, far):
     return float((head[0] - foot[0]) * toward[0] + (-(head[2] - foot[2])) * toward[1])
 
 
+def check_records(records, catalogue, label, allow_empty=False):
+    if not isinstance(records, dict) or (not allow_empty and not records):
+        raise WrongRecords("%s do not fit this map" % label)
+    for rid, own in records.items():
+        if rid not in catalogue.rooms or not isinstance(own, dict) or not own:
+            raise WrongRecords("%s do not fit this map: room %s" % (label, rid))
+        name = catalogue.name(rid)
+        for direction, record in own.items():
+            if direction not in ("up", "down") or not isinstance(record, dict) or "room_name" not in record or str(record["room_name"]) != name:
+                raise WrongRecords("%s do not fit this map: room %s %s" % (label, rid, direction))
+
+
+def ours(ends, catalogue):
+    try:
+        check_records(ends, catalogue, "way records", allow_empty=False)
+    except WrongRecords:
+        return False
+    return True
+
+
+WrongRecords = way_records.WrongRecords
+
+
 class Ways:
-    def __init__(self, w, land, laid, shell, ground, front=None):
+    def __init__(self, w, land, laid, shell, ground, front=None, ends=None):
         self.w, self.land, self.laid, self.ground = w, land, laid, ground
         self.shell = reads.Keyed(SHELL, {rid: True for rid in shell})
+        if front is not None:
+            check_records(front, w.catalogue, "front stair records", allow_empty=True)
         self.front = front or {}
+        if ends is not None:
+            check_records(ends, w.catalogue, "way records", allow_empty=False)
+        self.ends = ends
         self._own, self._pairs, self._depths = {}, {}, {}
 
     def rooms(self):
@@ -265,12 +296,22 @@ class Ways:
         spiral_ways.lay_ways(self.w, self.laid, rid, result)
         return result
 
+    def recorded(self, own, rid, asked):
+        exits = self.w.catalogue.exits_of(rid)
+        return {direction: way_encode.decode(own[direction], direction) for direction in ("down", "up")
+                if direction in own and ((direction in exits and exit_rule.exit_of(exits[direction])) or direction in asked)}
+
+    def room_ways(self, rid, asked=()):
+        if self.ends is not None:
+            own = self.ends.get(rid)
+            return self.recorded(own, rid, asked) if own else {}
+        result = dict(self.placed_ways(rid, asked))
+        result.update(self.recorded(self.front_of(rid), rid, asked))
+        return result
+
     def front_of(self, rid):
         reads.touch(reads.Checked.token(FRONT, rid))
-        own = reads.unread(lambda: self.front.get(rid)) or {}
-        if not own or str(next(iter(own.values())).get("room_name", "")) != self.w.catalogue.name(rid):
-            return {}
-        return own
+        return reads.unread(lambda: self.front[rid] if rid in self.front else {})
 
     def records(self, rid):
         laid = self.laid

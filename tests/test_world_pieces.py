@@ -61,7 +61,7 @@ class Piece(unittest.TestCase):
     def test_put_and_read_back_byte_for_byte(self):
         moved = world_io.put_files(self.store, given(), "world")
         self.assertEqual(moved["changed"], 2)
-        self.assertEqual(world_io.given_of(self.store.reader(), "world"), given())
+        self.assertEqual(world_io.given_of(self.store.reader(), "world", (world_io.META, world_io.SURFACE)), given())
         self.assertEqual(world_io.put_files(self.store, given(), "world")["same"], 2)
 
     def test_a_stage_without_the_piece_is_refused(self):
@@ -69,7 +69,7 @@ class Piece(unittest.TestCase):
         with self.assertRaises(LookupError):
             world_io.file_of(self.store.reader(), world_io.SURFACE, "world")
         with self.assertRaises(LookupError):
-            world_io.given_of(self.store.reader(), "world")
+            world_io.given_of(self.store.reader(), "world", (world_io.META, world_io.SURFACE))
 
     def test_step_7v_reads_the_sockets_from_the_piece(self):
         world_io.put_files(self.store, given(), "world")

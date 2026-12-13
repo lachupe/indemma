@@ -20,6 +20,7 @@ write them (deflate: bake/common.write_deflated, zlib level 9; height_fine.bin: 
 height_fine.codec says)."""
 from __future__ import annotations
 
+import collections
 import gzip
 import hashlib
 import json
@@ -34,7 +35,8 @@ from bake.shared.grid import FINE
 WATER_RUNS = "water.bin"
 META = "world.json"
 SURFACE = "surface.json"
-PIECES = {META: "world_meta", SURFACE: "surface_doc"}
+EDGES = "edges.json.gz"
+PIECES = {META: "world_meta", SURFACE: "surface_doc", EDGES: "world_edges"}
 
 
 def piece_kind(name, stage):
@@ -46,8 +48,8 @@ def piece_by(name):
 
 
 def put_files(store, files, stage):
-    """The world bake's files of stage `stage` that its release tail reads, {name: bytes} (names of PIECES), each one piece: what steps 7p,
-    7v, 7c and 7s read (WorldFolder(given=...)) in place of the file in step 7's folder."""
+    """The world bake's files of stage `stage` that release steps after it read, {name: bytes} (names of PIECES), each one piece: what
+    steps 7p, 7v, 7c, 7s, 7k and 8o read (WorldFolder(given=...), file_of(), StoredFile) in place of the file in step 7's folder."""
     with store.tx() as tx:
         for name, data in files.items():
             tx.put_bytes(piece_kind(name, stage), name, bytes(data), piece_by(name))
@@ -62,12 +64,12 @@ def file_of(reader, name, stage):
     return bytes(data)
 
 
-def given_of(reader, stage, names=tuple(PIECES)):
+def given_of(reader, stage, names):
     """{name: file_of()} of `names`."""
     return {name: file_of(reader, name, stage) for name in names}
 
 
-def stored_given(stage, names=tuple(PIECES)):
+def stored_given(stage, names):
     """given_of() read from the bake's piece store."""
     from bake.shared.store import Store, store_path
     store = Store(store_path(), create=False)
@@ -82,6 +84,23 @@ def surface_of(folder):
     the side stage reads through."""
     world = as_folder(folder)
     return world.load(SURFACE) if world.exists(SURFACE) else None
+
+
+EdgesPiece = collections.namedtuple("EdgesPiece", "stage")
+EdgesPiece.__doc__ = "The edge table step 7 put for its stage (put_files()), named where a reader takes a table's path: read with edge_table()."
+
+
+def parse_edges(data):
+    """The edge table of edges.json.gz's bytes."""
+    return json.loads(gzip.decompress(data).decode("utf-8"))
+
+
+def edge_table(source):
+    """The edge table of `source`: an EdgesPiece (the bake's piece store) or a finished folder's edges.json.gz path."""
+    if isinstance(source, EdgesPiece):
+        return parse_edges(stored_given(source.stage, (EDGES,))[EDGES])
+    with gzip.open(source, "rt", encoding="utf-8") as handle:
+        return json.load(handle)
 
 
 def inflate(path):

@@ -196,8 +196,11 @@ class Declared(unittest.TestCase):
                 )
             env = {k: v for k, v in os.environ.items() if k != "BAKE_LOCK_HELD"}
             env["MUME_BAKE_STORE"] = store_file
+            env["MUME_CACHE"] = os.path.join(tmp, "cache")
             env["PYTHONPATH"] = os.path.abspath(ROOT)
             with mock.patch.dict(os.environ, env, clear=True), \
+                    mock.patch.object(step_folders, "WORLD", os.path.join(tmp, "world")), \
+                    mock.patch.object(step_folders, "ASSETS", os.path.join(tmp, "assets")), \
                     mock.patch.object(step_folders, "step_sums", return_value={"stub": "1"}), \
                     mock.patch.object(step_folders, "_sources", return_value="src-1"), \
                     mock.patch.object(step_folders, "uses_godot", return_value=False):
@@ -220,9 +223,9 @@ class Declared(unittest.TestCase):
                         self.assertEqual(rc, 0, log_handle.read())
                     self.assertTrue(os.path.isfile(os.path.join(work, tag, step_folders.DONE)), tag)
                 self.assertIn("front_stairs.var", os.listdir(os.path.join(work, "6w", "in")))
-                self.assertIn("rooms.var", os.listdir(os.path.join(work, "6w", "in")))
+                self.assertIn("people.json", os.listdir(os.path.join(work, "6w", "in")))
                 self.assertIn("cave_shell.bin", os.listdir(os.path.join(work, "8s", "in")))
-                self.assertIn("rooms.var", os.listdir(os.path.join(work, "8s", "in")))
+                self.assertIn("front_stairs.var", os.listdir(os.path.join(work, "8s", "in")))
                 self.assertEqual(os.listdir(os.path.join(work, "8w", "in")), [])
                 removed = step_folders.forget(work, "6w")
                 self.assertEqual(removed, ["6w"] + steps[steps.index("7"):steps.index("8s")] + ["8s", "8w"])
@@ -959,10 +962,10 @@ class RoomTilesSteps(unittest.TestCase):
                 self.assertEqual(step_folders.links("a"), {"f.json": step_folders.DATA})
 
 
-class GodotReadsTheFilesItNeeds(unittest.TestCase):
-    TWINS = {"people.json": "2p", "people.var": "2p", "rooms.json.gz": "3r", "rooms.var": "3r", "front_stairs.json": "3l", "front_stairs.var": "3l"}
+class TheLandLayoutReadsTheFilesItNeeds(unittest.TestCase):
+    TWINS = {"people.json": "2p", "front_stairs.json": "3l", "front_stairs.var": "3l"}
 
-    def test_6e_6w_8s_and_8_link_the_people_rooms_and_stairs_with_their_twins(self):
+    def test_6e_6w_8s_and_8_link_the_people_and_the_front_stairs_with_their_twin(self):
         for tag in ("6e", "6w", "8s", "8"):
             linked = step_folders.links(tag)
             for name, producer in self.TWINS.items():
@@ -1565,9 +1568,12 @@ class BakeLock(unittest.TestCase):
         self.enterContext(mock.patch.object(step_folders, "_preflight", return_value=0))
         self.steps = {"a": recipe.Code(writes=("one.txt",))}
         env = {k: v for k, v in os.environ.items() if k != "BAKE_LOCK_HELD"}
-        env.update({"MUME_BAKE_STORE": os.path.join(self.tmp, "store", "pieces.sqlite"), "BAKE_LOCK": self.lock})
+        env.update({"MUME_BAKE_STORE": os.path.join(self.tmp, "store", "pieces.sqlite"), "BAKE_LOCK": self.lock,
+                    "MUME_CACHE": os.path.join(self.tmp, "cache")})
         patches = [mock.patch.dict(os.environ, env, clear=True),
                    mock.patch.object(recipe, "RELEASE_STEPS", self.steps),
+                   mock.patch.object(step_folders, "WORLD", os.path.join(self.tmp, "world")),
+                   mock.patch.object(step_folders, "ASSETS", os.path.join(self.tmp, "assets")),
                    mock.patch.object(step_folders, "step_sums", return_value={"a.sh": "1"})]
         for patch in patches:
             patch.start()

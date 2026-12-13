@@ -467,7 +467,6 @@ command_engine_smoke fast
 connected_profile_smoke fast
 examine_popup_smoke fast
 selection_target_smoke fast
-found_land_smoke fast
 group_asks_smoke fast
 height_story_smoke fast
 storey_rule_smoke fast
@@ -898,5 +897,6 @@ rescue_call_smoke fast
 keymap_overlay_smoke fast
 account_roster_smoke fast
 roster_view_smoke fast
+road_offsets_parity_smoke fast
 wave4_dialogs_smoke fast
 wave4_text_core_smoke fast

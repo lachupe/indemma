@@ -15,9 +15,6 @@ from bake.room_rules import wall_kits
 from bake.room_rules.room_facts import look, reads
 from bake.room_rules.room_facts.layout import WORLD
 
-INDOOR_LOOKS = {"hobbit": "timber", "silvan": "timber", "trollish": "rough"}
-DEFAULT_KIT = "mannish"
-
 
 def own(w, rid, patch, family):
     t = w.catalogue.field(rid, "terrain", "FIELD")
@@ -31,12 +28,8 @@ def own(w, rid, patch, family):
     fallback = family == "worked" and not kit and not wall
     if fallback:
         stated = w.layout.space_walls(rid)
-        if stated == "dungeon":
-            kit, wall = "", ""
-        elif culture in INDOOR_LOOKS:
-            kit, wall = "", INDOOR_LOOKS[culture]
-        else:
-            kit, wall, default = (look.under_roof(DEFAULT_KIT) if roofed else DEFAULT_KIT), "", True
+        kit, wall = look.built_of(culture, roofed, stated)
+        default = bool(kit)
     return {"kit": kit, "look": wall, "roofed": roofed, "walls": stated, "culture": culture, "default": default, "fallback": fallback, "from": rid,
             "hand": bool(look.hand_kit(w.overlay.data["rooms"].get(rid)))}
 

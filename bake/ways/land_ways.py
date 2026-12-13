@@ -3,7 +3,6 @@ from __future__ import annotations
 import argparse
 import collections
 import os
-import subprocess
 import sys
 
 from bake.layout import baked_layout
@@ -11,19 +10,12 @@ from bake.shared import paths
 from bake.ways import ledge_courses, way_pieces
 
 STEP = "6w"
-EMIT = "layout.emit"
 PROSE = ("by", "disagree")
 LAYOUT = "layout_room"
 
 
 class Refused(ValueError):
     pass
-
-
-def command(map_folder, land, edges, emit, people=None):
-    return ["env", "MUME_WORLD_FINE=%s" % land, "./run.sh", "--headless", "--script", "bake/steps/bake_ways.gd", "--", "--map=%s" % map_folder,
-            "--edges=%s" % edges, "--emit=%s" % emit] + (
-        ["--people=%s" % people] if people else [])
 
 
 def put(store, state, stage=baked_layout.LAND):
@@ -120,40 +112,44 @@ def decided(tx, ways, sides, project=None, say=print, stage=baked_layout.LAND):
     return made
 
 
-def laid_out(store, map_folder, land, edges, people=None, say=print, run=subprocess.run, step_tag=STEP, stage=baked_layout.LAND):
-    from bake.shared import game_file
-    with paths.handover(step_tag) as home:
-        emit = os.path.join(home, EMIT)
-        run(command(map_folder, os.path.abspath(land), edges, emit, people), cwd=paths.ROOT, check=True)
-        state = game_file.read_file(emit)
+def laid_out(store, map_folder, land, edges, say=print, stage=baked_layout.LAND, mode=STEP):
+    """The layout of land step `mode` on its in/ folder `land` (transform_layout_rooms.land_step, filled and encoded by baked()), put as
+    the `stage` layout pieces."""
+    from bake.layout_rooms import transform_layout_rooms
+    from bake.props import pieces
+    with store.tx() as tx:
+        props = pieces.rooms_of(tx)
+    state = transform_layout_rooms.baked(transform_layout_rooms.land_step(mode, map_folder, land, props, edges=edges))
     counts = put(store, state, stage)
     say("ways on the %s: its layout, %d pieces of %d rooms; %d changed, %d the same, %d removed" % (
         stage, counts["pieces"], len(state.get("room_ids", [])), counts["changed"], counts["same"], counts["removed"]))
     return counts
 
 
-def step(store, map_folder, land, edges, people=None, say=print, run=subprocess.run, project=None):
-    counts = laid_out(store, map_folder, land, edges, people, say, run)
+def step(store, map_folder, land, edges, say=print, project=None):
+    counts = laid_out(store, map_folder, land, edges, say)
     decide(store, map_folder, land, edges, project, say)
     return counts
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python3 -m bake.ways.land_ways",
-                                     description="The land's layout on stage 1's land (bake_ways.gd, put as the land stage's "
+                                     description="The land's layout on stage 1's land (the layout in Python, put as the land stage's "
                                      "layout pieces land.baked_*), then every room's way ends, the side ways and the ledges' courses decided on it, put as "
                                      "pieces (way_end, way_side, ledge_course).")
     for name in ("map", "land", "edges"):
         parser.add_argument("--" + name, required=True)
-    parser.add_argument("--people", default=None)
     parser.add_argument("--store", default=None)
+    from bake.layout_rooms import transform_layout_rooms
+    transform_layout_rooms.seeded(argv)
     a = parser.parse_args(argv)
-    from bake.shared import game_file
+    from bake.layout_py import world_surface
+    from bake.props import pieces
     from bake.shared.store import Store, store_path
     store = Store(a.store or store_path())
     try:
-        step(store, a.map, a.land, a.edges, a.people)
-    except (subprocess.CalledProcessError, baked_layout.NotALayout, game_file.NotDecoded, Refused) as error:
+        step(store, a.map, a.land, a.edges)
+    except (baked_layout.NotALayout, world_surface.NoLand, pieces.NoProps, Refused) as error:
         print("ways on the land: %s; nothing put" % error, file=sys.stderr)
         return 1
     finally:

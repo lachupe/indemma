@@ -64,8 +64,11 @@ static func build(room: MapRoomView, catalogue: MapCatalogue) -> void:
 	var placements: Array[Dictionary] = []
 	var chance: float = lit_chance(catalogue, room.id)
 	var half: float = Grid.SIZE * 0.5
+	var has_upper: bool = TownFacades.applies(room, catalogue)
 	for side: int in range(4):
-		if not open_outside(catalogue, room.id, side):
+		var closed_open: bool = open_outside(catalogue, room.id, side)
+		var any_open: bool = closed_open or (has_upper and TownFacades.faces_open(catalogue, room.id, side))
+		if not any_open:
 			continue
 		var normal: Vector3 = room.normals[side]
 		var tangent := Vector3(-normal.z, 0.0, normal.x)
@@ -74,12 +77,20 @@ static func build(room: MapRoomView, catalogue: MapCatalogue) -> void:
 			var along: float = OFFSETS_TWO[idx]
 			var spot_in: Vector3 = normal * (half - 0.8) + tangent * along
 			var ground_y: float = DrawnGround.in_room(room, spot_in)
-			var at: Vector3 = normal * (half + WALL_CENTER_OUT) + tangent * along + Vector3.UP * (ground_y + WINDOW_BASE_Y)
-			var rng := RandomNumberGenerator.new()
-			rng.seed = ("%s|win|%d|%d" % [room.id, side, idx]).hash()
-			var lit: float = 1.0 if rng.randf() <= chance else 0.0
-			var warm: float = rng.randf()
-			placements.append({"at": at, "yaw": yaw, "normal": normal, "lit": lit, "warm": warm})
+			if closed_open:
+				var at: Vector3 = normal * (half + WALL_CENTER_OUT) + tangent * along + Vector3.UP * (ground_y + WINDOW_BASE_Y)
+				var rng := RandomNumberGenerator.new()
+				rng.seed = ("%s|win|%d|%d" % [room.id, side, idx]).hash()
+				var lit: float = 1.0 if rng.randf() <= chance else 0.0
+				var warm: float = rng.randf()
+				placements.append({"at": at, "yaw": yaw, "normal": normal, "lit": lit, "warm": warm, "sx": 1.0, "sy": 1.0})
+			if has_upper:
+				var upper_at: Vector3 = normal * (half + WALL_CENTER_OUT + 0.08) + tangent * along + Vector3.UP * (ground_y + 3.48)
+				var rng_up := RandomNumberGenerator.new()
+				rng_up.seed = ("%s|uwin|%d|%d" % [room.id, side, idx]).hash()
+				var lit_up: float = 1.0 if rng_up.randf() <= chance else 0.0
+				var warm_up: float = rng_up.randf()
+				placements.append({"at": upper_at, "yaw": yaw, "normal": normal, "lit": lit_up, "warm": warm_up, "sx": 0.86, "sy": 0.68})
 	if placements.is_empty():
 		return
 	var frame_mesh: BoxMesh = ShapeLibrary.make_box(Vector3(WINDOW_WIDTH + 0.14, WINDOW_HEIGHT + 0.14, FRAME_DEPTH))
@@ -95,12 +106,14 @@ static func build(room: MapRoomView, catalogue: MapCatalogue) -> void:
 	pane_batch.instance_count = placements.size()
 	for i: int in range(placements.size()):
 		var p: Dictionary = placements[i]
-		var basis := Basis(Vector3.UP, float(p["yaw"]))
+		var sx: float = TypedRead.num(p, "sx", 1.0)
+		var sy: float = TypedRead.num(p, "sy", 1.0)
+		var basis := Basis(Vector3.UP, TypedRead.num(p, "yaw", 0.0)) * Basis.from_scale(Vector3(sx, sy, 1.0))
 		var at: Vector3 = p["at"]
 		var normal: Vector3 = p["normal"]
 		frame_batch.set_instance_transform(i, Transform3D(basis, at))
 		pane_batch.set_instance_transform(i, Transform3D(basis, at + normal * (FRAME_DEPTH * 0.5 + 0.015)))
-		pane_batch.set_instance_custom_data(i, Color(float(p["lit"]), float(p["warm"]), 0.0, 0.0))
+		pane_batch.set_instance_custom_data(i, Color(TypedRead.num(p, "lit", 0.0), TypedRead.num(p, "warm", 0.5), 0.0, 0.0))
 	var frames := MultiMeshInstance3D.new()
 	frames.name = "RoomWindowFrames"
 	frames.multimesh = frame_batch

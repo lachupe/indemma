@@ -101,7 +101,7 @@ static var _materials: Dictionary[String, ShaderMaterial] = {}
 const SATURATION_META: StringName = &"palette_saturation"
 ## What a twin (faded(), canopy(), both()) takes over from the palette material it copies.
 const SHARED_PARAMETERS: Array[String] = ["use_texture", "source_texture", "tint", "saturation", "lift", "detail_kind",
-	"use_normal_map", "normal_texture", "normal_depth"]
+	"use_normal_map", "normal_texture", "normal_depth", "base_roughness", "base_metallic"]
 ## The see-through twins (faded()), by the source material's instance id and the opacity.
 static var _faded: Dictionary[String, ShaderMaterial] = {}
 ## How much of a faded wall shows: palette_fade.gdshader's own default.
@@ -136,11 +136,13 @@ static func shade(source: StandardMaterial3D, tint: Color,
 	# dark texture to another's brightness (as_colour()) is over 1.
 	# The source's normal map, where it has one and uses it (palette.gdshaderinc, normal_texture).
 	var normal: Texture2D = source.normal_texture if source != null and source.normal_enabled else null
+	var rough: float = clampf(source.roughness, 0.15, 1.0) if source != null else 0.94
+	var metal: float = clampf(source.metallic, 0.0, 0.85) if source != null else 0.0
 	var cut: bool = source != null and texture != null and source.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-	var key: String = "%s|%s|%.3f|%.3f|%d|%s|%.2f|%s" % [
+	var key: String = "%s|%s|%.3f|%.3f|%d|%s|%.2f|%.2f|%.2f|%s" % [
 		texture.resource_path if texture != null else "flat", str(combined), saturation, lift, detail,
 		normal.resource_path if normal != null else "", source.normal_scale if normal != null else 0.0,
-		str(source.alpha_scissor_threshold) if cut else ""]
+		rough, metal, str(source.alpha_scissor_threshold) if cut else ""]
 	if _materials.has(key):
 		return _materials[key]
 	var material := ShaderMaterial.new()
@@ -158,6 +160,8 @@ static func shade(source: StandardMaterial3D, tint: Color,
 	if normal != null:
 		material.set_shader_parameter("normal_texture", normal)
 		material.set_shader_parameter("normal_depth", source.normal_scale)
+	material.set_shader_parameter("base_roughness", rough)
+	material.set_shader_parameter("base_metallic", metal)
 	_materials[key] = material
 	return material
 

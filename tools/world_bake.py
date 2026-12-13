@@ -782,8 +782,9 @@ def planes_stage(ctx):
 
 def tail_pieces(args, planes_dump, book):
     """--tail-steps: what release steps 7p, 7c and 7s read from this stage, put into the piece store: the surface's inputs as pickled
-    (constraint_pieces.put_inputs()), the story's receipt book (hand_receipts.put_book()), world.json and surface.json (world_io.put_files()).
-    world.json then leaves the folder with its twin: release step 7c writes the world's final pair; surface.json stays, the game's end result. corridors.bin, the surface's rows the planes stage
+    (constraint_pieces.put_inputs()), the story's receipt book (hand_receipts.put_book()), world.json, surface.json and the edge table
+    (world_io.put_files()). world.json then leaves the folder with its twin: release step 7c writes the world's final pair; surface.json and
+    edges.json.gz stay, the game's and step 8's. corridors.bin, the surface's rows the planes stage
     walked, leaves it too: release step 7p writes them again on the final land, the one corridors.bin of the release."""
     from bake.shared import godot_variant, world_io
     from bake.shared.store import Store

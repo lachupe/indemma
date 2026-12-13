@@ -27,6 +27,16 @@ class Floors:
                             and str(e["materials"].get("floor_look", ""))}
         self._table = None
 
+    @classmethod
+    def held(cls, catalogue, layout, rock_floors, open_skies, laid_floors, facts=None):
+        """Floors over a catalogue that already holds its overlay's floor sets (MapCatalogue's rock_floors, open_skies, laid_floors)."""
+        made = cls.__new__(cls)
+        made.catalogue, made.layout = catalogue, layout
+        made.facts = reads.Poured() if facts is None else facts
+        made.rock_floors, made.open_skies, made.laid_floors = set(rock_floors), set(open_skies), set(laid_floors)
+        made._table = None
+        return made
+
     def table(self):
         if self._table is None:
             self._table = self.build()

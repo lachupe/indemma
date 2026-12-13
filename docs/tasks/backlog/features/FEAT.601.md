@@ -54,3 +54,7 @@ Implemented: nothing yet
 Validation: none
 Next action: start when the track takes it
 Blockers / unverified: none
+
+Land base (branch feat/layout-land-base, FEAT.599's land modes): 6e's layout is the land-mode layout 6w lays out (one state at every
+boundary B3..B9f, dumped with --mode=6e); its 20943 face answers from the dump equal the store's. 6e becomes MapPresentation.raised_face
+over the ported land layout (workers/layout-land-plan.md, groups G1-G7), not a separate port.

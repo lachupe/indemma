@@ -1,10 +1,9 @@
-"""FIX.795 (steps 1 and 2): every way up or down is placed ONCE, by the rules (WayRules, run by bake/steps/bake_ways.gd), into the way records
+"""FIX.795 (steps 1 and 2): every way up or down is placed ONCE, by the rules (the ways step, bake/ways/land_ways.py), into the way records
 (data/world/ways.json.gz); the game and the bake's Python stages read them (WayRecords, bake/ways/way_records.py). Forbidden, ratchet 0 (principle
 1: one system, the old paths deleted):
 
   - src/runtime calling the rules (WayRules, GroundWays.plan(), RoomWays' placing functions, the plate search);
-  - any GDScript but WayRules calling the rules' entry (WayRules.placed_ways/placed_own) other than the bake's step and the dispatcher
-    RoomLayout.placed_ways();
+  - any GDScript but WayRules calling the rules' entry (WayRules.placed_ways/placed_own) other than the dispatcher RoomLayout.placed_ways();
   - a second reader of the records file (WayRecords and bake/ways/way_records.py are the two: one per language);
   - Python placing a way: a placement rule's name anywhere under bake/ or tools/ (the mirror that was bake/vertical_ways.py);
   - the old records: the shell header's `ways`, the plates' `openings`, TileStore.way_spot(), RoomGround.opening_spot().
@@ -26,7 +25,6 @@ from bake.ways import way_records  # noqa: E402
 
 RULES = "bake/ways/way_rules.gd"
 DISPATCH = "bake/layout/room_layout.gd"
-BAKE_STEP = "bake/steps/bake_ways.gd"
 
 
 def files(top, ending):
@@ -64,7 +62,7 @@ class OnePlacer(unittest.TestCase):
 
     def test_only_the_bake_step_and_the_dispatcher_enter_the_rules(self):
         entry = re.compile(r"\bWayRules\.(placed_ways|placed_own)\(")
-        found = hits("src", ".gd", entry, (RULES, DISPATCH)) + hits("bake", ".gd", entry, (BAKE_STEP, DISPATCH, RULES)) + hits("tools", ".gd", entry)
+        found = hits("src", ".gd", entry, (RULES, DISPATCH)) + hits("bake", ".gd", entry, (DISPATCH, RULES)) + hits("tools", ".gd", entry)
         self.assertEqual(found, [])
 
     def test_one_reader_of_the_records_file_a_language(self):
@@ -81,7 +79,7 @@ class OnePlacer(unittest.TestCase):
 
     def test_the_fixtures_ways_are_the_python_steps(self):
         step = re.compile(r"\bfunc (file_of|write_gzip|_sides|records)\(|\bPROSE\b|\bWayHeights\.(of_records|put)\(|\bfunc (of_records|put|anchor_of)\(")
-        self.assertEqual([hit for hit in hits("bake", ".gd", step) if hit.startswith((BAKE_STEP + ":", "bake/ways/way_heights.gd:"))], [])
+        self.assertEqual([hit for hit in hits("bake", ".gd", step) if hit.startswith("bake/ways/way_heights.gd:")], [])
         called = re.compile(r"bake_ways\.gd\"\)|\bBAKE_WAYS\b|\bWayHeights\.(of_records|put)\(")
         self.assertEqual(hits("bake", ".gd", called) + hits("tools", ".gd", called) + hits("src", ".gd", called) + hits("tests", ".gd", called), [])
         given = re.compile(r"\bdef (base|taken)\(given|\bdef finish_ways\b|\bdef shell_input\(given")

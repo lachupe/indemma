@@ -4,18 +4,39 @@ the stored placements (FoundLayer.stored_placements) and the hand's positions (O
 from __future__ import annotations
 
 import copy
+import hashlib
 import math
+import os
 
-from bake.layout_py import overlay_load
-from bake.layout_py.godot_values import Vector2, Vector3i
+from bake.layout_py import overlay_load, overlay_schema, space_ids
+from bake.layout_py.godot_values import Vector2, Vector3i, load_json, parse_json, stringify, whole_numbers
 from bake.room_rules.room_facts import overlay as room_overlay, world
 from bake.shared import vec32
+from bake.shared.game_file import Name
 
 DETACHED_RULE = "L-4"
 UNDER_RULE = "L-2b"
 LAST_STEP = 5
 SIDES = ("west", "north", "east", "south")
 PROP_FIELDS = ("props", "baked_props", "add", "hand", "remove", "suppress", "fingerprints", "note")
+
+
+FORMAT = 1
+SECTIONS = ("found", "retired", "spaces", "rooms", "facts", "held", "bake")
+DEPTHS = {"spaces": 1, "rooms": 1, "held": 1, "facts": 2, "bake": 2}
+SEARCHED = {"state": "computed", "why": "found.json not read", "warn": False}
+LAND_FILE = "found_land.json"
+LAND_FORMAT = 1
+LAND_FILES = ("world.var", "height.bin", "height_fine.bin", "heights.var", "ground.bin", "classes.bin")
+
+
+class TerrainProps(RuntimeError):
+    pass
+
+
+class NotAFoundLayer(ValueError):
+    pass
+
 
 
 def found_holds(found):
@@ -140,7 +161,7 @@ def stored_placements(found_land, moves):
     made_with = str(found_land.get("placements", ""))
     if not made_with:
         return {"state": "computed", "why": "no found_land.json for this map in the bake folder", "warn": False}
-    fits = {str(space): placed for space, placed in found_land.get("spaces", {}).items()
+    fits = {Name(str(space)): placed for space, placed in found_land.get("spaces", {}).items()
             if isinstance(placed, dict) and str(placed.get("by", "")) == "fit"}
     return {"state": "stored", "why": "", "warn": False, "fits": fits}
 
@@ -173,3 +194,85 @@ def room_positions(data):
                 if isinstance(placed, dict) and isinstance(placed.get("at"), list) and len(placed["at"]) == 2:
                     result.setdefault(rid, {}).setdefault("exits_at", {})[side] = Vector2(*(vec32.r(float(v)) for v in placed["at"]))
     return result
+
+
+
+def read(path):
+    """FoundLayer.read(): found.json parsed as Godot parses it, {} where there is none. Of FoundLayer.validate() the header, the world, the
+    schema, the format and the sections are checked; each space's and room's fields are not (the found tool checks them on writing)."""
+    if not os.path.isfile(path):
+        return {}
+    with open(path, encoding="utf-8") as handle:
+        try:
+            parsed = parse_json(handle.read())
+        except ValueError as error:
+            raise NotAFoundLayer("Invalid found JSON: %s (%s)" % (path, error)) from None
+    if not isinstance(parsed, dict) or parsed.get("world") != "mume" or parsed.get("schema") not in (overlay_schema.SCHEMA_V3, overlay_schema.SCHEMA) \
+            or not isinstance(parsed.get("found"), dict) or int(parsed["found"].get("format", FORMAT)) > FORMAT \
+            or any(section not in SECTIONS + ("world", "schema") for section in parsed):
+        raise NotAFoundLayer("%s is not a found layer this code reads" % path)
+    return parsed
+
+
+def layout_text(written):
+    """FoundLayer.layout(): the file's text, the keys sorted, spaces, rooms and held one entry a line, facts and bake two levels deep."""
+    data = whole_numbers(written)
+    lines = ["\t%s: %s" % (stringify(str(key)), spread(data[key], DEPTHS.get(str(key), 0), 1)) for key in sorted(data, key=str)]
+    return "{\n" + ",\n".join(lines) + "\n}\n"
+
+
+def spread(value, depth, indent):
+    if depth <= 0 or not isinstance(value, dict) or not value:
+        return overlay_load.inline(value)
+    tabs = "\t" * (indent + 1)
+    parts = ["%s%s: %s" % (tabs, stringify(str(key)), spread(value[key], depth - 1, indent + 1)) for key in sorted(value, key=str)]
+    return "{\n" + ",\n".join(parts) + "\n" + "\t" * indent + "}"
+
+
+def placement_inputs(data):
+    return hashlib.md5(stringify(data, "", True).encode("utf-8")).hexdigest()[:12]
+
+
+def file_md5(path):
+    digest = hashlib.md5()
+    with open(path, "rb") as handle:
+        for block in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def land_stamp(folder):
+    sums = [name + ":" + file_md5(os.path.join(folder, name)) for name in LAND_FILES if os.path.isfile(os.path.join(folder, name))]
+    return hashlib.md5(";".join(sums).encode("utf-8")).hexdigest()[:12] if sums else "none"
+
+
+def land_file(answers, inputs, land):
+    return {"format": LAND_FORMAT, "land": land, "placements": inputs, "spaces": answers}
+
+
+def land_text(file):
+    return stringify(whole_numbers(file), " ", True) + "\n"
+
+
+def write_land(folder, file):
+    path = os.path.join(folder, LAND_FILE)
+    with open(path + ".part", "w", encoding="utf-8", newline="") as handle:
+        handle.write(land_text(file))
+    os.replace(path + ".part", path)
+    return path
+
+
+def bound_land(file, catalogue):
+    result = dict(file)
+    result["spaces"] = {space_ids.bound_space_id(str(space), catalogue): value for space, value in file.get("spaces", {}).items()}
+    return result
+
+
+def read_found_land(catalogue, folder):
+    path = os.path.join(folder, LAND_FILE) if folder else ""
+    if catalogue is None or not path or not os.path.isfile(path):
+        return {}
+    parsed = load_json(path)
+    if not isinstance(parsed, dict) or int(parsed.get("format", 0)) != LAND_FORMAT:
+        return {}
+    return bound_land(parsed, catalogue)

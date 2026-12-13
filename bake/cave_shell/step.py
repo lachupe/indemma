@@ -1,6 +1,7 @@
 """The cave shell's bake step: every place of the waves (data/cave_shell_waves.json) into one file, cave_shell.bin, in a bake folder.
 
-    python3 -m bake.cave_shell.step --out=DIR --edges=FILE [--frames=LIST.json] [--map=...] [--zones]     (--zones: release step 7k)
+    python3 -m bake.cave_shell.step --out=DIR --edges=FILE [--frames=LIST.json] [--map=...]
+    python3 -m bake.cave_shell.step --out=DIR --edges-piece=STAGE --map=... --zones      release step 7k: step 7's edge table from the store
 
 The file: a tile store (bake/tiles/pack.py write_store()), read by TileStore.
 """
@@ -510,7 +511,9 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", required=True)
     ap.add_argument("--frames", help="a JSON file listing the frames to bake, instead of the waves' (data/cave_shell_waves.json)")
-    ap.add_argument("--edges", required=True, help="the edge table")
+    edges_from = ap.add_mutually_exclusive_group(required=True)
+    edges_from.add_argument("--edges", help="the edge table, a finished folder's edges.json.gz")
+    edges_from.add_argument("--edges-piece", help="release step 7k: the edge table the world bake of this stage put in the store (world_io.put_files())")
     ap.add_argument("--map", help="the map (default: the bake's)")
     ap.add_argument("--ways-store", help="the piece store the way records' layers come from and the shell's way pieces go to (bake/ways/shell_pieces.py)")
     ap.add_argument("--jobs", type=int, help="the pool's processes (default: BAKE_WORKERS, lowered by free memory; 1: in turn)")
@@ -522,7 +525,9 @@ if __name__ == "__main__":
     from bake.shared import paths as store_paths
     if args.split_rooms is not None:
         SPLIT_ROOMS = args.split_rooms
-    print(run(args.out, json.load(open(args.frames)) if args.frames else None, args.edges, args.map, args.jobs, args.ways_store or (store_paths.bake_store() if args.zones else None)))
+    from bake.shared import world_io
+    edges = world_io.EdgesPiece(args.edges_piece) if args.edges_piece else args.edges
+    print(run(args.out, json.load(open(args.frames)) if args.frames else None, edges, args.map, args.jobs, args.ways_store or (store_paths.bake_store() if args.zones else None)))
     if args.zones:
         zoned(args.out)
     sys.exit(0)

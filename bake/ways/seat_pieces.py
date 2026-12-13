@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import argparse
-import subprocess
 import sys
 
 from bake.ways import way_records
@@ -112,10 +111,10 @@ def decided(tx, ways, shell_ends, say=print):
     return made
 
 
-def seat(store, map_folder, world, edges, people=None, say=print, project=None):
+def seat(store, map_folder, world, edges, say=print, project=None):
     from bake.layout import baked_layout
     from bake.ways import land_ways
-    land_ways.laid_out(store, map_folder, world, edges, people, say, step_tag=STEP, stage=baked_layout.SEAT)
+    land_ways.laid_out(store, map_folder, world, edges, say, baked_layout.SEAT, STEP)
     doc = way_records.taken(store, "shell")
     with store.tx() as tx:
         ways = land_ways.ways_of(tx, map_folder, world, project, baked_layout.SEAT)
@@ -124,19 +123,22 @@ def seat(store, map_folder, world, edges, people=None, say=print, project=None):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python3 -m bake.ways.seat_pieces",
-                                     description="The ground ends seated on the final land (its layout laid out by bake_ways.gd in the step's hand-over "
-                                     "home and put as the seat stage's layout pieces, the ends decided in Python) and every end's heights over the "
+                                     description="The ground ends seated on the final land (its layout laid out in Python "
+                                     "and put as the seat stage's layout pieces, the ends decided in Python) and every end's heights over the "
                                      "records through the cave shell, put as pieces (way_ground_seat, way_height).")
     for name in ("map", "world", "edges"):
         parser.add_argument("--" + name, required=True)
-    parser.add_argument("--people", default=None)
     parser.add_argument("--store", default=None)
+    from bake.layout_rooms import transform_layout_rooms
+    transform_layout_rooms.seeded(argv)
     a = parser.parse_args(argv)
+    from bake.layout_py import world_surface
+    from bake.props import pieces
     from bake.shared.store import Store, store_path
     store = Store(a.store or store_path())
     try:
-        seat(store, a.map, a.world, a.edges, a.people)
-    except (ValueError, way_records.NoWayBake, subprocess.CalledProcessError) as error:
+        seat(store, a.map, a.world, a.edges)
+    except (ValueError, way_records.NoWayBake, world_surface.NoLand, pieces.NoProps) as error:
         print(error, file=sys.stderr)
         return 1
     finally:

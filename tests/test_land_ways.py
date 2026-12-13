@@ -110,11 +110,6 @@ class LandWays(unittest.TestCase):
         put(store, {"1": {"up": end()}}, {})
         self.assertEqual(sorted(way_records.base(store.reader())["ends"]), ["1"])
 
-    def test_the_godot_run_writes_no_records_file(self):
-        argv = land_ways.command("map", "land", "edges.json.gz", "home/layout.emit", "people.json")
-        self.assertFalse([w for w in argv if w.startswith(("--out=", "--ledges", "--shell"))])
-        self.assertIn("--emit=home/layout.emit", argv)
-
 
 if __name__ == "__main__":
     unittest.main()

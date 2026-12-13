@@ -271,6 +271,10 @@ def ring_gate(w, record):
     return "bronze" if any(room in c.rooms and bronze.search(c.field(room, "description", "")) for room in rooms) else ""
 
 
+def settlement_culture(w, members):
+    return door_models.settlement_culture(w, {"members": members})
+
+
 def merged(bounds, rect):
     if bounds is None:
         return rect

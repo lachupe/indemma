@@ -163,7 +163,7 @@ def release(in_dir, out_dir, stage, say=log):
         inputs = constraint_pieces.inputs_of(store.reader(), stage)
     finally:
         store.close()
-    report = run(in_dir, inputs, say=say, store_step="paint." + stage, out=out_dir, given=world_io.stored_given(stage))
+    report = run(in_dir, inputs, say=say, store_step="paint." + stage, out=out_dir, given=world_io.stored_given(stage, (world_io.META, world_io.SURFACE)))
     store = Store(path)
     try:
         put_entry(store, stage, report["entry"])
