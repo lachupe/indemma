@@ -1,6 +1,10 @@
 from __future__ import annotations
 
 import hashlib
+import math
+
+from bake.layout_py import godot_values as gv
+from bake.shared.game_file import Name
 
 FIELD, ROOM, SPACE, GROUND = "baked_layout", "baked_room", "baked_space", "baked_ground"
 KINDS = (FIELD, GROUND, ROOM, SPACE)
@@ -41,8 +45,156 @@ PATHS = {
 }
 
 
+LAYOUT_FIELDS = (
+    "_world_cells", "frames", "claimed", "places", "lifted", "land", "rects", "derived", "rules_census", "rules_dropped",
+    "rules_source", "found_moves", "found_placed", "fit_answers", "superseded", "rejected", "in_world", "warnings",
+    "version", "surface_version", "elevation_groups", "elevation_counts", "elevation_version", "paths", "paths_drawn", "doors",
+    "repointed_positions", "seat_took_prepared", "falls", "grounds", "space_grounds", "storeys", "buildings", "space_facts", "forest",
+    "sea_levels",
+)
+METAS = ("water_flow", "water_pace")
+CATALOGUE_FIELDS = ("open_skies", "house_floors", "rock_floors", "laid_floors")
+HANDLES = {"LandState": ("sampler", "bank_words", "way_words")}
+CROSSING = "PathRecord.Crossing"
+NAME, TYPED_NAME, TYPED_INT = "n", "N", "I"
+EACH, ITEM, KEY = "*", "[]", "K"
+_PORTAL = {EACH: {ITEM: {"space": NAME}}}
+TYPES = {
+    "MapLayout": {
+        "derived": {EACH: {"parent_id": NAME}}, "superseded": {EACH: TYPED_NAME}, "rejected": {ITEM: TYPED_NAME},
+        "in_world": {ITEM: TYPED_NAME},
+    },
+    "LayoutFrames": {
+        "spaces": {EACH: {"id": NAME, "parent": NAME, "drawn": {"frame": NAME}, "found": {"parent_id": NAME}}},
+        "frame_of": {EACH: TYPED_NAME}, "children": {EACH: {ITEM: NAME}}, "fronts_from": {EACH: {ITEM: NAME}},
+        "groups": {EACH: {"id": NAME, "parent": NAME}}, "group_of": {EACH: TYPED_NAME}, "order": {ITEM: TYPED_NAME},
+        "levels": {ITEM: TYPED_INT},
+    },
+    "SpaceClaims": {
+        "cells": {EACH: {EACH: NAME}}, "touching": {EACH: {EACH: {ITEM: NAME}}}, "rects": {EACH: {ITEM: {"space": NAME}}},
+        "vertical": {EACH: {EACH: NAME}}, "nested": {EACH: {ITEM: NAME}},
+        "held_by": {EACH: {"order": {EACH: TYPED_INT}, "by_room": {EACH: {ITEM: NAME}}}},
+    },
+    "RoomLifts": {"subs": {EACH: TYPED_INT}},
+    "RoomRects": {"realised": {EACH: TYPED_NAME}},
+    "SpaceDoors": {
+        "side_doors": {EACH: {EACH: {"space": NAME}}}, "side_cells": {EACH: {EACH: NAME}},
+        "way_doors": {EACH: {EACH: {"space": NAME}}}, "door_only": {EACH: {EACH: NAME}}, "portals": _PORTAL, "portals_from": _PORTAL,
+    },
+}
+_TUPLES = {gv.Vector2: "v2", gv.Vector2i: "v2i", gv.Vector3: "v3", gv.Vector3i: "v3i", gv.Vector4: "v4", gv.Color: "c", gv.Rect2: "r2",
+           gv.Transform3D: "t3"}
+_PACKED = {gv.PackedStringArray: "ps", gv.PackedInt32Array: "pi", gv.PackedInt64Array: "pi", gv.PackedFloat32Array: "pf",
+           gv.PackedFloat64Array: "pf", gv.PackedVector2Array: "pv2", gv.PackedVector3Array: "pv3", gv.PackedColorArray: "pc"}
+
+
 class NotALayout(ValueError):
     pass
+
+
+def _unfinite(number):
+    return "nan" if math.isnan(number) else "inf" if number > 0.0 else "-inf"
+
+
+def _sub(spec, key):
+    return spec.get(key, spec.get(EACH)) if isinstance(spec, dict) else None
+
+
+class Encoder:
+    def __init__(self):
+        self.seen = {}
+        self.refused = []
+
+    def field(self, name, value, spec):
+        before = len(self.refused)
+        kept = self.value(value, spec)
+        self.refused[before:] = ["%s: %s" % (name, why) for why in self.refused[before:]]
+        return kept
+
+    def value(self, value, spec=None, cls=None):
+        if value is None or isinstance(value, bool):
+            return value
+        if isinstance(value, str):
+            if spec == TYPED_NAME:
+                return Name(value)
+            if spec == NAME or isinstance(value, Name):
+                return {TAG: "n", "v": str(value)}
+            return str(value)
+        if isinstance(value, int):
+            return value if spec == TYPED_INT else {TAG: "i", "v": value}
+        if isinstance(value, float):
+            return value if math.isfinite(value) else {TAG: "f", "v": _unfinite(value)}
+        if isinstance(value, bytes):
+            return {TAG: "pb", "v": list(value)}
+        if type(value) in _TUPLES:
+            return {TAG: _TUPLES[type(value)], "v": list(value)}
+        if type(value) in _PACKED:
+            return self.packed(value)
+        if isinstance(value, gv.GodotObject):
+            return self.object(value, cls)
+        if isinstance(value, dict):
+            return self.dictionary(value, spec)
+        if isinstance(value, list):
+            item = _sub(spec, ITEM)
+            return [self.value(each, item) for each in value]
+        self.refused.append("a value of type %s" % type(value).__name__)
+        return None
+
+    def packed(self, value):
+        tag = _PACKED[type(value)]
+        if tag in ("pv2", "pv3", "pc"):
+            return {TAG: tag, "v": [float(number) for item in value for number in item]}
+        if tag == "pf":
+            return {TAG: tag, "v": [float(number) if math.isfinite(number) else _unfinite(number) for number in value]}
+        return {TAG: tag, "v": list(value)}
+
+    def dictionary(self, value, spec):
+        key_spec = spec.get(KEY) if isinstance(spec, dict) else None
+        plain = all(type(key) is str or (isinstance(key, Name) and key_spec == TYPED_NAME) for key in value) and key_spec != NAME
+        if plain:
+            return {str(key): self.value(item, _sub(spec, key)) for key, item in value.items()}
+        keys, values = [], []
+        for key, item in value.items():
+            keys.append(self.value(key, key_spec))
+            values.append(self.value(item, _sub(spec, key) if isinstance(key, str) else _sub(spec, EACH)))
+        return {TAG: "d", "k": keys, "v": values}
+
+    def object(self, value, cls=None):
+        name = value.cls or cls
+        if not name:
+            self.refused.append("an object of no class")
+            return None
+        spec = TYPES.get(name, {})
+        skip = HANDLES.get(name, ())
+        fields = {}
+        for field, item in value.props.items():
+            if field in skip:
+                continue
+            fields[field] = self.value(item, spec.get(field), CROSSING if field == "crossings" else None)
+        if id(value) not in self.seen:
+            self.seen[id(value)] = (len(self.seen), value)
+        return {TAG: "o", "c": name, "id": self.seen[id(value)][0], "v": fields}
+
+
+def rows_state(rows):
+    held = rows.props
+    return {"rank_count": held["rank_count"], "paths_drawn": held["paths_drawn"], "rooms": held["rooms"], "feet": held["feet"],
+            "paths": {"%06d" % at: path for at, path in enumerate(held["paths"])}}
+
+
+def state_of(catalogue, layout):
+    encoder = Encoder()
+    spec = TYPES["MapLayout"]
+    fields = {name: encoder.field(name, layout.props.get(name), spec.get(name)) for name in LAYOUT_FIELDS}
+    metas = {name: encoder.field(name, layout.meta[name], None) for name in METAS if name in layout.meta}
+    held = {name: encoder.field(name, catalogue.props.get(name), None) for name in CATALOGUE_FIELDS}
+    rooms = catalogue.props["rooms"]
+    rows = encoder.field(ROOM_ROWS, rows_state(layout.props["room_rows"]), None)
+    if encoder.refused:
+        raise NotALayout("the layout cannot be baked: %d values BakedLayout cannot hold: %s" % (
+            len(encoder.refused), "; ".join(encoder.refused[:5])))
+    return {"rooms": len(rooms), "room_ids": sorted(str(rid) for rid in rooms), "layout": fields, "meta": metas, "catalogue": held,
+            ROOM_ROWS: rows}
 
 
 def kind_of(kind, stage):
