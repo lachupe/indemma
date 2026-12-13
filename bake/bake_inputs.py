@@ -24,7 +24,21 @@ import sys
 
 from bake.inputs import hand_layers
 from bake.shared import hand_layer_files, reads
-from bake.shared.manifest import PROJECT, OUTPUTS, SCHEMA, code_file_sums, code_keys, code_trigger_paths, file_sha, key, knobs, godot_reach, release_commits, stamp_code, step_row, tree_sums
+from bake.shared.manifest import PROJECT, OUTPUTS, SCHEMA, STEP_CODE, code_file_sums, code_keys, code_trigger_paths, file_sha, key, knobs, godot_reach, release_commits, stamp_code, step_row, tree_sums
+
+
+def recipe_data():
+    """Every file a release step keys its run on besides its code: each recipe step's Code.data and the data of every step row
+    (manifest.STEP_CODE) the recipe names, a folder ending in `/`."""
+    from bake import recipe
+    out = set()
+    for code in recipe.RELEASE_STEPS.values():
+        out.update(code.data)
+        for name in code.rows:
+            out.update(step_row(name).data)
+    for name in STEP_CODE:
+        out.update(step_row(name).data)
+    return out
 
 
 INPUTS = {
@@ -105,7 +119,7 @@ HAND_STAGES = {"heights": "solve", "land": "read", "rivers": "land", "sea_sides"
 INPUTS.update({os.path.relpath(hand_layer_files.path_of(layer), PROJECT).replace(os.sep, "/"): HAND_STAGES.get(layer, "read") for layer in hand_layer_files.LAYERS
                if layer not in NOT_YET_INPUTS})
 INPUTS["data/overlays/readings_sides.json"] = "read"
-INPUTS.update({rel: "read" for rel in step_row("props").data if rel not in INPUTS})
+INPUTS.update({rel: "read" for rel in sorted(recipe_data()) if rel not in INPUTS})
 NOT_READ = tuple(os.path.relpath(hand_layer_files.path_of(layer), PROJECT).replace(os.sep, "/") for layer in NOT_YET_INPUTS)
 ARGUMENT_INPUTS = {"map": "read", "arda": "fit", "edges": "fine_field", "edge_land": "fine_field",
                    "front_stairs": "planes",

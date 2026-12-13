@@ -47,14 +47,16 @@ class NeedsBake(unittest.TestCase):
             self.assertEqual({step for step, _why in needs.needs_bake(tmp, out, seed)}, {"people", "world"})
         self.assertIsNone(needs.needs_bake(ROOT, os.path.join(ROOT, "no-such-folder")))
 
-    def test_a_props_rule_change_is_a_need(self):
+    def test_a_change_of_any_data_a_step_keys_on_is_a_need(self):
         from bake.shared import manifest as held
+        named = bake_inputs.recipe_data()
+        self.assertTrue(set(held.step_row("props").data) <= named)
         with tempfile.TemporaryDirectory() as tmp:
             seed, out = self.project(tmp)
             self.assertEqual(needs.needs_bake(tmp, out, seed), [])
-            for rel in held.step_row("props").data:
+            for rel in sorted(named):
                 self.assertTrue(bake_inputs.is_bake(rel), rel)
-                path = os.path.join(tmp, rel)
+                path = os.path.join(tmp, rel, "a.jsonl") if rel.endswith("/") else os.path.join(tmp, rel)
                 was = open(path).read()
                 write(path, '{"moved": 1}\n')
                 self.assertTrue(needs.needs_bake(tmp, out, seed), rel)
