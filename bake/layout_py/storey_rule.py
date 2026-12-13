@@ -5,6 +5,7 @@ import math
 import os
 import re
 
+from bake.layout_py import godot_math as gm
 from bake.shared import exit_rule, paths
 
 STATEMENTS_REL = os.path.join("data", "overlays", "heights_hand.json")
@@ -19,7 +20,7 @@ TOUCH = 1e-6
 WORDS = re.compile(
     r"\b(flets?|talans?|tree ?houses?|platforms?|towers?|battlements?|ramparts?|wall ?walk|tree ?tops?|forest canopy|"
     r"top of (?:an? |the )?(?:\w+ ){0,2}tree)\b|\b(?:in|on|up) a tree\b|\bin the branches\b",
-    re.IGNORECASE,
+    re.IGNORECASE | re.ASCII,
 )
 
 
@@ -31,11 +32,12 @@ class Given:
 
 
 class Frame:
-    def __init__(self, rooms, world, z, rect, space_of=None, space_front=None):
+    def __init__(self, rooms, world, z, rect, space_of=None, space_front=None, cells=None):
         self.rooms = rooms
         self.world = world
         self.z = z
         self.rect = rect
+        self.cells = cells if cells is not None else {rid: (*_middle(rect[rid]), z[rid]) for rid in world}
         self.space_of = space_of or {}
         self.space_front = space_front or {}
         self.links = {}
@@ -66,7 +68,7 @@ class Frame:
     def overlap(self, a, b):
         ax, ay, aw, ah = self.rect[a]
         bx, by, bw, bh = self.rect[b]
-        return min(ax + aw, bx + bw) - max(ax, bx) > TOUCH and min(ay + ah, by + bh) - max(ay, by) > TOUCH
+        return min(gm.r(ax + aw), gm.r(bx + bw)) - max(ax, bx) > TOUCH and min(gm.r(ay + ah), gm.r(by + bh)) - max(ay, by) > TOUCH
 
 
 def given(project=None):
@@ -99,18 +101,13 @@ def _middle(rect):
     return (math.floor(rect[0] + rect[2] / 2.0 + 0.5), math.floor(rect[1] + rect[3] / 2.0 + 0.5))
 
 
-def _cell_of(frame, rid):
-    x, y = _middle(frame.rect[rid])
-    return (x, y, frame.z[rid])
-
-
 def _cut_off_ways(frame, rid):
     exits = frame.exits_of(rid)
     for direction in exits:
         for other in frame.targets(rid, str(direction)):
             if other in frame.world and other != rid:
                 return []
-    hx, hy, _hz = _cell_of(frame, rid)
+    hx, hy = frame.cells[rid][0], frame.cells[rid][1]
     ways = []
     for direction in exits:
         for other in frame.targets(rid, str(direction)):
@@ -120,7 +117,7 @@ def _cut_off_ways(frame, rid):
             front = frame.space_front[space]
             if not front or front == rid or front not in frame.world:
                 continue
-            tx, ty, _tz = _cell_of(frame, front)
+            tx, ty = frame.cells[front][0], frame.cells[front][1]
             if max(abs(tx - hx), abs(ty - hy)) <= WAY_IN_REACH:
                 ways.append((str(direction), front))
     return ways
@@ -176,7 +173,7 @@ def _whole(value):
         return False
     if isinstance(value, int):
         return True
-    return isinstance(value, float) and math.isclose(value, round(value), abs_tol=1e-5)
+    return isinstance(value, float) and gm.is_equal_approx(value, gm.roundf(value))
 
 
 def _valid(raw, frame):
@@ -264,7 +261,7 @@ def _groups(frame, from_given, statements, storeys):
     for statement in statements:
         if statement["kind"] == "storey" and int(statement["to"]) == 0:
             out.add(statement["rooms"][0])
-    off = {rid for rid in frame.world if frame.z[rid] != 0 and rid not in out}
+    off = {rid: True for rid in frame.world if frame.z[rid] != 0 and rid not in out}
     joined = {}
     for rid in off:
         for direction in COMPASS:
@@ -310,13 +307,13 @@ def _one_cell(rect):
     return (
         abs(rect[2] - 1.0) < 1e-9
         and abs(rect[3] - 1.0) < 1e-9
-        and abs(rect[0] + 0.5 - round(rect[0] + 0.5)) < 1e-9
-        and abs(rect[1] + 0.5 - round(rect[1] + 0.5)) < 1e-9
+        and abs(rect[0] + 0.5 - gm.roundf(rect[0] + 0.5)) < 1e-9
+        and abs(rect[1] + 0.5 - gm.roundf(rect[1] + 0.5)) < 1e-9
     )
 
 
 def _rect_equal_approx(a, b):
-    return all(abs(x - y) <= 1e-5 for x, y in zip(a, b))
+    return all(gm.is_equal_approx32(x, y) for x, y in zip(a, b))
 
 
 def _compass(frame, rid):
@@ -368,10 +365,10 @@ def _squeeze(frame, storeys, dropped, squeezed, occupied):
             continue
         west, south = mine[0], mine[1]
         halves = {
-            "north": ([west, south + 0.5, 1.0, 0.5], [west, south, 1.0, 0.5]),
-            "south": ([west, south, 1.0, 0.5], [west, south + 0.5, 1.0, 0.5]),
-            "east": ([west + 0.5, south, 0.5, 1.0], [west, south, 0.5, 1.0]),
-            "west": ([west, south, 0.5, 1.0], [west + 0.5, south, 0.5, 1.0]),
+            "north": ([west, gm.r(south + 0.5), 1.0, 0.5], [west, south, 1.0, 0.5]),
+            "south": ([west, south, 1.0, 0.5], [west, gm.r(south + 0.5), 1.0, 0.5]),
+            "east": ([gm.r(west + 0.5), south, 0.5, 1.0], [west, south, 0.5, 1.0]),
+            "west": ([west, south, 0.5, 1.0], [gm.r(west + 0.5), south, 0.5, 1.0]),
         }
         frame.rect[rid] = halves[fit][0]
         frame.rect[occupant] = halves[fit][1]
@@ -395,3 +392,72 @@ def decide(frame, from_given=None):
     kept = {entry["room"] for entry in occupied}
     dropped = [entry for entry in dropped if entry["room"] not in kept]
     return {"storeys": storeys, "dropped": dropped, "squeezed": squeezed, "occupied": occupied}
+
+
+def layout_frame(layout):
+    from bake.layout_py import map_layout as ml
+    from bake.layout_py import space_schema
+    world, z, rect, cells = {}, {}, {}, {}
+    for rid in layout.rooms:
+        if ml.frame_of(layout, rid) == ml.WORLD and not ml.realised(layout, rid):
+            world[rid] = True
+            cells[rid] = ml.cell_of(layout, rid)
+            z[rid] = cells[rid][2]
+            rect[rid] = ml.rect_of(layout, rid)
+    spaces = layout.frames.spaces
+    space_front = {space: space_schema.front_room(record) for space, record in spaces.items()}
+    return Frame(layout.rooms, world, z, rect, layout.frames.frame_of, space_front, cells)
+
+
+def settle(layout, from_given=None):
+    from bake.layout_py import layout_placement
+    from bake.layout_py import layout_seat
+    from bake.layout_py.map_layout import put
+    decided = decide(layout_frame(layout), from_given)
+    moved = apply(layout, decided)
+    put(layout, "storey_rule", decided)
+    if moved > 0:
+        put(layout, "surface_version", layout.surface_version + 1)
+        if layout.frames.spaces:
+            layout_placement.stand_spaces(layout)
+            layout_seat.realise(layout)
+    return moved
+
+
+def apply(layout, decided):
+    moved = 0
+    for entry in decided["dropped"]:
+        moved += _stand(layout, str(entry["room"]), 0, "no reason for storey %d" % int(entry["was"]))
+    for entry in decided["squeezed"]:
+        moved += _halve(layout, str(entry["room"]), entry["rect"])
+    storeys = decided["storeys"]
+    for rid in storeys:
+        moved += _stand(layout, rid, int(storeys[rid]["storey"]), str(storeys[rid]["reason"]))
+    return moved
+
+
+def _stand(layout, rid, storey, evidence):
+    from bake.layout_py import map_layout as ml
+    from bake.layout_py import room_positions
+    from bake.layout_py.godot_values import Vector3i
+    cell = ml.cell_of(layout, rid)
+    if cell[2] == storey:
+        return 0
+    room_positions.move_world_room(layout, rid, Vector3i(cell[0], cell[1], storey),
+                                   {"by": "rule", "rule": "storeys", "evidence": evidence, "from": cell, "anchor": ""},
+                                   layout.rects.centres.get(rid, gm.INF2))
+    return 1
+
+
+def _halve(layout, rid, rect):
+    from bake.layout_py import map_layout as ml
+    from bake.layout_py import rect_index
+    size = gm.v2(float(rect[2]), float(rect[3]))
+    before = ml.cells_under(layout, rid)
+    layout.rects.sizes[rid] = size
+    layout.rects.centres[rid] = gm.v2(float(rect[0]) + size[0] * 0.5, float(rect[1]) + size[1] * 0.5)
+    cells = ml.own_world_cells(layout)
+    now = ml.cells_under(layout, rid)
+    rect_index.leave(cells, rid, [cell for cell in before if cell not in now])
+    rect_index.enter(cells, rid, now)
+    return 1

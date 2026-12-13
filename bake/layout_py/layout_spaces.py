@@ -153,6 +153,43 @@ def settle_groups(layout, groups, holder):
             layout.frames.group_of[room] = record["id"]
 
 
+def lay_out_spaces(layout, holder, rules, settled):
+    from bake.layout_py import layout_land, layout_seat, room_positions, space_nesting, storey_rule
+    started = settled["started"]
+    if not layout.frames.spaces:
+        _place_rooms(layout, rules)
+        put(layout, "surface_version", layout.surface_version + 1)
+        if rules is not None:
+            storey_rule.settle(layout)
+        put(layout, "apply_ms", {"resolve": round(settled["resolved_ms"], 1), "total": round(settled["settled_ms"], 1)})
+        return
+    map_layout.index_world_without(layout, holder)
+    for rid, record in layout.frames.spaces.items():
+        layout_placement.lay_out(layout, record)
+        for room in record["members"]:
+            layout.frames.frame_of[room] = rid
+    _place_rooms(layout, rules)
+    laid_ms = (time.perf_counter() - started) * 1000.0
+    put(layout, "surface_version", layout.surface_version + 1)
+    layout_placement.place_spaces(layout)
+    if rules is not None:
+        storey_rule.settle(layout)
+    total_ms = (time.perf_counter() - started) * 1000.0
+    put(layout, "apply_ms", {"resolve": round(settled["resolved_ms"], 1), "settle": round(settled["settled_ms"] - settled["resolved_ms"], 1),
+                             "lay_out": round(laid_ms - settled["settled_ms"], 1), "place": round(total_ms - laid_ms, 1),
+                             "total": round(total_ms, 1)})
+
+
+def _place_rooms(layout, rules):
+    from bake.layout_py import layout_land, room_positions, space_nesting
+    room_positions.place_by_hand(layout)
+    if rules is not None:
+        room_positions.place_detached(layout)
+    room_positions.apply_world_sizes(layout)
+    layout_land.place_under_bridges(layout)
+    space_nesting.warn_shared_cells(layout, WORLD, map_layout.index_of(layout, WORLD))
+
+
 def main(argv=None):
     import argparse
     import os
