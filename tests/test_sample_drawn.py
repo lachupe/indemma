@@ -59,6 +59,19 @@ class SampleDrawn(unittest.TestCase):
         # the bilinear patch reads across the cut
         self.assertAlmostEqual(land_samples.sample(self.fine, BOX, *inside(2, 3, 0.2, 0.5)), 2.2, places=5)
 
+    def test_one_point_reads_as_the_batch(self):
+        cuts = np.zeros((8, 8), np.uint8)
+        cuts[3, 2] = 1 | (3 << 2)
+        cuts[4, 2] = 1 | (3 << 2)
+        cuts[5, 6] = 2 | (5 << 5)
+        rng = np.random.default_rng(7)
+        east, north = rng.uniform(-1.2, 1.2, 400), rng.uniform(-1.2, 1.2, 400)
+        fine = (self.fine * np.float32(1.37)).astype(np.float16)
+        for given in (None, cuts):
+            many = land_samples.sample_drawn_many(fine, given, BOX, east, north)
+            for k in range(len(east)):
+                self.assertEqual(land_samples.sample_drawn(fine, given, BOX, float(east[k]), float(north[k])), float(many[k]))
+
 
 if __name__ == "__main__":
     unittest.main()
