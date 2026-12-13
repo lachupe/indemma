@@ -4,8 +4,7 @@ extends SceneTree
 # wrong, per area and in total -- jumps, storeys a space could not stack, rooms far from all their
 # neighbours, places split in pieces, holes and vacated cells, cells claimed twice, stale and dead
 # hand positions, and the spaces by how they are drawn and which rule found them -- so that the
-# reshaping of the map can be measured and one run diffed against the next. Headless. It loads the
-# map as the game loads it (HeadlessWorld.load(): the baked world, or the stack baked apart).
+# reshaping of the map can be measured and one run diffed against the next. Headless.
 #
 #   ./run.sh --headless --script tools/map_report.gd -- --map=$(tools/store_paths.py map)
 #   ./run.sh --headless --script tools/map_report.gd -- --map=$(tools/store_paths.py map) \
