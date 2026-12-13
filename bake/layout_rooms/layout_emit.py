@@ -92,28 +92,6 @@ def house_model(layout, space):
     return isinstance(record, dict) and bool(record.get("entry", {}).get("house_model", False))
 
 
-def band_lift(layout, rid):
-    lifts = layout.lifted.lifts
-    return lifts.get(rid, 0.0) if lifts else 0.0
-
-
-def open_lift(layout, rid):
-    return band_lift(layout, rid) if ml.in_open_space(layout, rid) else 0.0
-
-
-def room_transform(layout, rid, active=ml.WORLD, origin=gm.ZERO3I):
-    frame = ml.frame_of(layout, rid)
-    cell = ml.cell_of(layout, rid)
-    if frame == active:
-        step = gm.sub3i(cell, origin)
-        return gm.transform(rx.size_basis(layout, rid), gm.add3(gm.v3(step[0] * GRID_SIZE, step[2] * LEVEL_HEIGHT + ground_choice.room_floor(layout, rid),
-                                                                     -step[1] * GRID_SIZE), rx.size_offset(layout, rid)))
-    between = rx.frame_in(layout, frame, active)
-    shift = gm.transform(gm.IDENTITY_BASIS, gm.mul3(rx.units(origin), -1.0))
-    own = gm.transform(rx.size_basis(layout, rid), gm.add3(gm.add3(rx.units(cell), rx.size_offset(layout, rid)), gm.mul3(gm.UP, open_lift(layout, rid))))
-    return gm.transform_mul(gm.transform_mul(shift, between), own)
-
-
 def flow_of(catalogue, layout, rid):
     flows = water_flow.field(catalogue, layout)
     if rid in flows:
@@ -275,7 +253,7 @@ class Emit:
                 else:
                     adjacent = ml.frame_of(layout, rid) == ml.frame_of(layout, target) \
                         and gm.sub3i(ml.cell_of(layout, target), cell) == Vector3i(0, 0, 1 if direction == "up" else -1)
-                rise = room_transform(layout, target, frame, cell)[10] - room_transform(layout, rid, frame, cell)[10]
+                rise = rx.room_transform(layout, target, frame, cell)[10] - rx.room_transform(layout, rid, frame, cell)[10]
                 each[target] = {"adjacent": adjacent, "rise": rise}
             if each:
                 steps[direction] = each
@@ -288,7 +266,7 @@ class Emit:
         under = list(ml.taken_by(layout, in_space, space, cell[2] - 1))
         level = [[other, ground_choice.room_floor(layout, other)] for other in ml.taken_by(layout, in_space, space, cell[2], [rid])]
         village = settlement_of(layout, rid)
-        placed = room_transform(layout, rid)
+        placed = rx.room_transform(layout, rid)
         front = ml.front_way(layout, space)
         flow = flow_of(self.catalogue, layout, rid)
         plan = readers.plan_of(rid)

@@ -244,11 +244,21 @@ def size_offset(layout, rid):
     return v32.v3((centre[0] - cell[0]) * GRID_SIZE, 0.0, -(centre[1] - cell[1]) * GRID_SIZE)
 
 
-def room_transform(layout, rid):
+def open_lift(layout, rid):
+    lifts = layout.lifted.lifts
+    return lifts.get(rid, 0.0) if lifts and map_layout.in_open_space(layout, rid) else 0.0
+
+
+def room_transform(layout, rid, active="", origin=gm.ZERO3I):
+    frame = map_layout.frame_of(layout, rid)
     cell = map_layout.cell_of(layout, rid)
-    origin = v32.add(v32.v3(cell[0] * GRID_SIZE, cell[2] * LEVEL_HEIGHT + ground_choice.room_floor(layout, rid), -cell[1] * GRID_SIZE),
-                     size_offset(layout, rid))
-    return v32.transform(size_basis(layout, rid), origin)
+    if frame == active:
+        step = gm.sub3i(cell, origin)
+        return gm.transform(size_basis(layout, rid), gm.add3(gm.v3(step[0] * GRID_SIZE, step[2] * LEVEL_HEIGHT + ground_choice.room_floor(layout, rid),
+                                                                 -step[1] * GRID_SIZE), size_offset(layout, rid)))
+    shift = gm.transform(gm.IDENTITY_BASIS, gm.mul3(units(origin), -1.0))
+    own = gm.transform(size_basis(layout, rid), gm.add3(gm.add3(units(cell), size_offset(layout, rid)), gm.mul3(gm.UP, open_lift(layout, rid))))
+    return gm.transform_mul(gm.transform_mul(shift, frame_in(layout, frame, active)), own)
 
 
 def side_normal(side):
@@ -328,10 +338,8 @@ def clear_between(layout, frame, level, start, end, aside, except_):
 
 def drawn_across(layout, origin, target, side):
     shown = map_layout.frame_of(layout, origin)
-    if shown != map_layout.WORLD:
-        raise map_layout.Unported("RectIndex.room_transform of a room drawn in a space")
-    here = room_transform(layout, origin)
-    there = room_transform(layout, target)
+    here = room_transform(layout, origin, shown)
+    there = room_transform(layout, target, shown)
     arrive = (side + 2) % 4
     leave = v32.transform_xform(here, door_local(layout, origin, side))
     enter = v32.transform_xform(there, door_local(layout, target, arrive))
