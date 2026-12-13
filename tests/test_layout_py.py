@@ -120,8 +120,11 @@ class Compare(unittest.TestCase):
         port = Port()
         for name, value in dump.layout.props.items():
             setattr(port, name, value)
+        port.ground = gv.GodotObject("GroundHeight", {"layout": port, "raise": math.nan})
         report = exact_compare.compare("B4", {"layout": port}, dump, parts=["layout"])
         self.assertTrue(report.same, str(report))
+        port.ground = dump.layout.ground
+        self.assertEqual(exact_compare.compare("B4", {"layout": port}, dump, parts=["layout"]).fields["layout.ground.layout"].kinds["sharing"], 1)
 
 
 class Float32(unittest.TestCase):
