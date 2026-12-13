@@ -57,9 +57,16 @@ def run_toward(anchor, direction, laid, rid, far):
 
 
 def ours(ends, catalogue):
-    held = [rid for rid in ends if rid in catalogue.rooms]
-    same = sum(1 for rid in held if ends[rid] and str(next(iter(ends[rid].values())).get("room_name", "")) == catalogue.name(rid))
-    return bool(held) and same * 2 > len(held)
+    if not isinstance(ends, dict) or not ends:
+        return False
+    for rid, own in ends.items():
+        if rid not in catalogue.rooms or not isinstance(own, dict) or not own:
+            return False
+        name = catalogue.name(rid)
+        for direction, record in own.items():
+            if direction not in ("up", "down") or not isinstance(record, dict) or str(record.get("room_name", "")) != name:
+                return False
+    return True
 
 
 WrongRecords = way_records.WrongRecords
@@ -287,10 +294,8 @@ class Ways:
 
     def room_ways(self, rid, asked=()):
         if self.ends is not None:
-            own = self.ends.get(rid) or {}
-            if not own or rid not in self.rooms() or str(next(iter(own.values())).get("room_name", "")) != self.w.catalogue.name(rid):
-                return {}
-            return self.recorded(own, rid, asked)
+            own = self.ends.get(rid)
+            return self.recorded(own, rid, asked) if own else {}
         result = dict(self.placed_ways(rid, asked))
         result.update(self.recorded(self.front_of(rid), rid, asked))
         return result

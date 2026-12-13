@@ -41,11 +41,16 @@ def made_land(folder, owned=(), water=None, steps=(), heights=None, land=None, f
     meta["surface"] = dict(meta["surface"], mask={"file": "surface_mask.bin", "width": wide, "height": deep})
     if water is not None:
         reaches, runs = water
-        doc = {"reaches": reaches, "rooms": {"7": 2}, "steps": list(steps), "decks": {"9": 3}, "waded": ["7"]}
+        doc = {"reaches": reaches, "rooms": {"7": 2}, "steps": list(steps), "decks": {"9": 3}, "waded": ["7"], "falls": []}
         json.dump(doc, open(os.path.join(folder, "water.json"), "w"))
         with open(os.path.join(folder, "water.bin"), "wb") as handle:
             handle.write(zlib.compress(np.array(runs, "<i4").tobytes()))
         meta["surface"]["water"] = {"file": "water.json", "runs": "water.bin", "runs_count": len(runs)}
+        pts = sum(int(run[2]) for run in runs)
+        sheet_bytes = np.array(runs, "<i4").tobytes() + np.zeros(pts, "<f2").tobytes()
+        with open(os.path.join(folder, "water_sheet.bin"), "wb") as handle:
+            handle.write(zlib.compress(sheet_bytes))
+        meta["surface"]["water_sheet"] = {"file": "water_sheet.bin", "runs_count": len(runs), "points": pts}
     if heights is not None:
         json.dump(heights, open(os.path.join(folder, "heights.json"), "w"))
     if front is not None:
@@ -173,6 +178,30 @@ class Reader(unittest.TestCase):
         ws.pack_cached.cache_clear()
         with self.assertRaises(ws.NoLand):
             ws.WorldSurface.of_folder(bad_sheet)
+        empty_owned_cuts = made_land(os.path.join(self.tmp.name, "empty_owned_cuts"), owned=(), heights=heights, front={})
+        meta = json.load(open(os.path.join(empty_owned_cuts, "world.json")))
+        meta["surface"]["cuts"] = {"file": "missing_cuts.bin", "width": 560, "height": 24, "format": "R8"}
+        json.dump(meta, open(os.path.join(empty_owned_cuts, "world.json"), "w"))
+        godot_variant.twin_all(empty_owned_cuts, skip=("side_banks.json",))
+        ws.pack_cached.cache_clear()
+        with self.assertRaises(ws.NoLand):
+            ws.WorldSurface.of_folder(empty_owned_cuts)
+        empty_water = made_land(os.path.join(self.tmp.name, "empty_water"), owned=[(0, 0)],
+                                water=([{"id": 1, "level": 1.0}], [[0, 0, 1, 1]]), heights=heights, front={})
+        json.dump({}, open(os.path.join(empty_water, "water.json"), "w"))
+        godot_variant.twin_all(empty_water, skip=("side_banks.json",))
+        ws.pack_cached.cache_clear()
+        with self.assertRaises(ws.NoLand):
+            ws.WorldSurface.of_folder(empty_water)
+        no_sheet = made_land(os.path.join(self.tmp.name, "no_sheet"), owned=[(0, 0)],
+                             water=([{"id": 1, "level": 1.0}], [[0, 0, 1, 1]]), heights=heights, front={})
+        meta = json.load(open(os.path.join(no_sheet, "world.json")))
+        del meta["surface"]["water_sheet"]
+        json.dump(meta, open(os.path.join(no_sheet, "world.json"), "w"))
+        godot_variant.twin_all(no_sheet, skip=("side_banks.json",))
+        ws.pack_cached.cache_clear()
+        with self.assertRaises(ws.NoLand):
+            ws.WorldSurface.of_folder(no_sheet)
 
 
 if __name__ == "__main__":

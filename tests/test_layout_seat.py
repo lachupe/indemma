@@ -193,6 +193,12 @@ class RoomWays(unittest.TestCase):
         ends = {"1": {"down": record("Cellar", [1.0, 2.0])}, "2": {"up": record("Attic", [3.0, 4.0])}}
         with self.assertRaises(placed_ways.WrongRecords):
             RuleWays(self.w, None, None, [], None, {}, ends)
+        partial_room = {"1": {"down": record("Hall", [1.0, 2.0])}, "2": {"up": record("Attic", [3.0, 4.0])}}
+        with self.assertRaises(placed_ways.WrongRecords):
+            RuleWays(self.w, None, None, [], None, {}, partial_room)
+        partial_dir = {"1": {"down": record("Hall", [1.0, 2.0]), "up": record("Cellar", [3.0, 4.0])}}
+        with self.assertRaises(placed_ways.WrongRecords):
+            RuleWays(self.w, None, None, [], None, {}, partial_dir)
 
 
 class Commit(unittest.TestCase):

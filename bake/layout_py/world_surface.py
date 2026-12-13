@@ -306,6 +306,8 @@ class WorldSurface:
             return False
         if not self.load_ownership(folder):
             return False
+        if not self.load_cuts(folder):
+            return False
         if not self.load_land_cells(folder) or not self.load_side_banks(folder):
             return False
         if not self.load_water(folder):
@@ -337,8 +339,6 @@ class WorldSurface:
         if self.owned_cells == 0:
             self.owned, self.owned_source = b"", "off"
             return True
-        if not self.load_cuts(folder):
-            return False
         self.load_massifs(folder)
         self.load_faces(folder)
         document = str(self.surface_info.get("document", ""))
@@ -400,18 +400,23 @@ class WorldSurface:
         self.water_rooms, self.water_waded, self.water_decks, self.water_steps, self.water_chunks = {}, {}, {}, [], {}
         self.water_falls, self._reach_dense, self._sheet_dense = [], {}, {}
         self._sheet_group, self._sheet_parted = gv.PackedInt32Array(), {}
-        spec = self.surface_info.get("water")
-        if not isinstance(spec, dict):
+        if "water" not in self.surface_info:
             return True
+        spec = self.surface_info["water"]
+        if not isinstance(spec, dict):
+            self.error = "%s: bad water metadata" % folder
+            return False
         doc_path = os.path.join(folder, str(spec.get("file", "water.json")))
         if not pack_exists(doc_path):
             self.error = "%s: missing water file %s" % (folder, os.path.basename(doc_path))
             return False
         doc = pack_of(doc_path)
-        if not isinstance(doc, dict):
-            self.error = "%s: bad water file %s" % (folder, os.path.basename(doc_path))
+        if (not isinstance(doc, dict)
+                or any(not isinstance(doc.get(k), list) for k in ("reaches", "steps", "waded", "falls"))
+                or any(not isinstance(doc.get(k), dict) for k in ("rooms", "decks"))):
+            self.error = "%s: incomplete water file %s" % (folder, os.path.basename(doc_path))
             return False
-        reaches = doc.get("reaches", [])
+        reaches = doc["reaches"]
         size = len(reaches) + 1
         levels, flows, marsh, sea = [0.0] * size, [gv.Vector2(0.0, 0.0)] * size, bytearray(size), bytearray(size)
         for reach in reaches:
@@ -425,15 +430,20 @@ class WorldSurface:
             sea[rid] = 1 if bool(reach.get("sea", False)) else 0
         self.water_levels, self.water_flows = gv.PackedFloat32Array(levels), gv.PackedVector2Array(flows)
         self.water_marsh, self.water_sea = bytes(marsh), bytes(sea)
-        self.water_rooms = {str(room): int(reach) for room, reach in doc.get("rooms", {}).items()}
-        self.water_waded = {str(room): True for room in doc.get("waded", [])}
-        self.water_decks = {str(room): float(level) for room, level in doc.get("decks", {}).items()}
-        self.water_steps = doc.get("steps", [])
-        self.water_falls = doc.get("falls", [])
+        self.water_rooms = {str(room): int(reach) for room, reach in doc["rooms"].items()}
+        self.water_waded = {str(room): True for room in doc["waded"]}
+        self.water_decks = {str(room): float(level) for room, level in doc["decks"].items()}
+        self.water_steps = doc["steps"]
+        self.water_falls = doc["falls"]
         self._sheet_group = sheet_groups(len(reaches), self.water_steps)
         self._sheet_parted = sheet_apart(self.water_steps)
         count = int(spec.get("runs_count", 0))
         if count <= 0:
+            if "water_sheet" in self.surface_info:
+                sheet = self.surface_info["water_sheet"]
+                if not isinstance(sheet, dict) or not self.load_water_sheet(folder, sheet):
+                    self.error = self.error or ("%s: bad water_sheet metadata" % folder)
+                    return False
             return True
         runs_path = os.path.join(folder, str(spec.get("runs", "water.bin")))
         if not os.path.exists(runs_path):
@@ -455,11 +465,11 @@ class WorldSurface:
         self.water_chunks = {key: gv.PackedInt32Array(values) for key, values in chunks.items()}
         self._fill_reach_dense()
         sheet = self.surface_info.get("water_sheet")
-        if isinstance(sheet, dict):
-            if not self.load_water_sheet(folder, sheet):
-                return False
-        else:
-            self.notes.append("world.json names no water_sheet.bin: the water is drawn flat at its reaches' levels (rebake the world)")
+        if not isinstance(sheet, dict):
+            self.error = "%s: world.json names no water_sheet" % folder
+            return False
+        if not self.load_water_sheet(folder, sheet):
+            return False
         return True
 
     def _fill_reach_dense(self):
@@ -473,6 +483,9 @@ class WorldSurface:
     def load_water_sheet(self, folder, spec):
         run_count, points = int(spec.get("runs_count", 0)), int(spec.get("points", 0))
         if run_count <= 0:
+            if self.water_chunks:
+                self.error = "%s: empty water_sheet for wet land" % folder
+                return False
             return True
         path = os.path.join(folder, str(spec.get("file", "water_sheet.bin")))
         if not os.path.exists(path):
@@ -553,9 +566,13 @@ class WorldSurface:
             self.massif_rooms[str(rid)] = str(row.get("style", "sheer")) if isinstance(row, dict) else "sheer"
 
     def load_cuts(self, folder):
+        self.cuts = None
         spec = self.surface_info.get("cuts")
-        if not isinstance(spec, dict) or os.environ.get("MUME_CUTS", "").lower() == "off":
+        if spec is None or os.environ.get("MUME_CUTS", "").lower() == "off":
             return True
+        if not isinstance(spec, dict):
+            self.error = "%s: bad cuts metadata" % folder
+            return False
         if self.fine is None or int(spec.get("width", 0)) != self.fine.width or int(spec.get("height", 0)) != self.fine.height:
             self.error = "%s: cuts.bin is not the fine grid's size" % folder
             return False
