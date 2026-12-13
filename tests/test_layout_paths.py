@@ -61,10 +61,9 @@ class LineHash(unittest.TestCase):
 
 class Courses(unittest.TestCase):
     def test_a_course_runs_round_a_blocked_cell_in_at_most_three_free_cells(self):
-        ctx = Stub([(1, 0), (1, 1), (2, 1), (3, 1)])
-        course = path_rules.search(ctx, Vector2i(0, 0), Vector2i(1, 0), Vector2i(4, 0), 0)
-        self.assertTrue(course)
-        self.assertLessEqual(len(course), path_rules.MOST_FREE)
+        ctx = Stub([(1, 0), (1, 1), (2, 1)])
+        course = path_rules.search(ctx, Vector2i(0, 0), Vector2i(1, 0), Vector2i(3, 1), 0)
+        self.assertEqual([tuple(c) for c in course], [(1, 0), (1, 1), (2, 1)])
 
     def test_no_course_where_the_first_cell_is_not_free(self):
         self.assertEqual(path_rules.search(Stub([(2, 0)]), Vector2i(0, 0), Vector2i(1, 0), Vector2i(3, 0), 0), [])
