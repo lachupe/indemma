@@ -97,3 +97,18 @@ LandLayout's transforms are now vec32's float32 as RectIndex (one pair two store
 differently), and a way's crossed rooms are Godot's Array[String]. The emit and the seat proofs are unchanged.
 Next action: GroundEdges.cell_grounds (grounds_differ), the sky cache check, the chain in produce() (it builds the ways over
 front_stairs.laid_of after 9f), the deletions and the try 3l proof.
+
+Switch, part C (branch feat/layout-switch-c, off feat/layout-switch-stairs with feat/bake-batch-a merged; notes workers/wSWc-notes.md):
+3l runs the Python layout. transform_layout_rooms.produce() chains layout_load (1-3), layout_spaces (4a, 4b), relief_scale + solve +
+apply_elevation (5-6), path_rules + water (7-8), the vertical seat over a World on the live layout (9), the front stairs over the
+layout's own ground (9f), then the emit; the recipe row has no Godot and no props bridge, its data files are named. The sky keeps
+SkyRule's memos: the flanks and every answer Godot asks afresh drop when the layout's versions move, the rest at MapBuildings
+(SkyRule.forget); the chain's sky memos equal both Godot SkyRule instances of B9f on every room both hold. bank_side is one rule
+(room_facts words.bank_named) for 6w/8s and the layout. Deleted: tools/layout_dump.gd and the LayoutPipeline observer hook.
+Validation: try 3l on the step folders: 0 pieces changed against the Godot-written store (all six kinds), front_stairs.json and
+.var byte-equal to the Godot reference, a second run changes nothing; try-all 3l..4 passes (3 and 3r: 0 changed). 61 s against 115.9 s.
+Next action: owner review list (workers/wSWc-notes.md "Left"): LandLayout's room_transform copies, the SHOULD-4 duplicates,
+facts.json rows, the kinds material rule test and Changelog line, try 6w/8w.
+Blockers / unverified: bake/steps/layout_rooms.gd and bake/ways/front_stairs.gd stay: tools/lib/baked_fixture.gd (105 Godot tests)
+and tests/door_local_parity_smoke.gd build their layout pieces with its emit_of/room_of; the bake no longer runs them.
+
