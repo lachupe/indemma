@@ -15,6 +15,7 @@ from bake.surface import cover_field as cf, land_table
 from bake.far import far_levels as fl, far_levels_file as flf, far_packed
 from bake.shared import manifest  # noqa: E402
 from test_cover_field import made_up  # noqa: E402
+from far_draw_fake import Drawer, packet  # noqa: E402
 
 SMALL = (flf.level(16, 8, 2, 4), flf.level(64, 8, 2, 4))
 BOX = {"west": -23, "east": 46, "north": 9, "south": -44}
@@ -40,29 +41,6 @@ def json_tiles(command):
     jobs = next(part.split("=", 1)[1] for part in command if part.startswith("--jobs="))
     with open(os.path.join(jobs, "jobs.json")) as handle:
         return len(json.load(handle)["tiles"])
-
-
-class Drawer:
-    def __init__(self, most=None, driver="test driver"):
-        self.calls = []
-        self.most = most
-        self.driver = driver
-
-    def __call__(self, field, todo):
-        self.calls.append(list(todo))
-        out = {}
-        for key in todo[:self.most]:
-            level = fl.LEVELS[key[0]]
-            seed = int(fl.digest_of(packet(field.reads, key, field))[:16], 16)
-            out[key] = np.random.default_rng(seed).integers(0, 256, fl.drawn_bytes(level), np.uint8).tobytes()
-        return out, self.driver, "" if self.most is None else "stopped after %d" % self.most
-
-
-def packet(reads, key, field=None):
-    level = fl.LEVELS[key[0]]
-    reach = fl.reaches(level, reads.grids)
-    cuts = [(name, grid.cut(fl.footprint(level, key[1], key[2], reach[name])).copy()) for name, grid in sorted(reads.grids.items())]
-    return (field or fl.Field(reads))(key), cuts, sorted(reads.ctx().items())
 
 
 def same_packet(a, b):
