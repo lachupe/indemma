@@ -602,13 +602,75 @@ def source_bytes(path, root=ROOTS):
         return handle.read()
 
 
-KERNEL_SOURCES = (".c", ".cpp", ".h")  # what native.py compiles, in every code key that holds native.py
+_KERNEL_NAMES = {}
+
+
+def _library_call(node):
+    if not isinstance(node, ast.Call) or not node.args or not isinstance(node.args[0], ast.Constant) or not isinstance(node.args[0].value, str):
+        return None
+    func = node.func
+    named = func.id if isinstance(func, ast.Name) else func.attr if isinstance(func, ast.Attribute) else None
+    if named != "library":
+        return None
+    kind = node.args[1].value if len(node.args) > 1 and isinstance(node.args[1], ast.Constant) else "c"
+    return node.args[0].value + (".cpp" if kind == "c++" else ".c")
+
+
+def _kernel_names(path):
+    """What `path` asks of native.py: ("library", source) for each library("NAME") it calls, ("accessor", name) for each native.NAME it
+    reads or imports by name."""
+    stat = os.stat(path)
+    signature = (stat.st_mtime_ns, stat.st_size)
+    held = _KERNEL_NAMES.get(path)
+    if held and held[0] == signature:
+        return held[1]
+    with open(path, "rb") as handle:
+        tree = ast.parse(handle.read(), path)
+    names = set()
+    for node in ast.walk(tree):
+        source = _library_call(node)
+        if source:
+            names.add(("library", source))
+        elif isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "native":
+            names.add(("accessor", node.attr))
+        elif isinstance(node, ast.ImportFrom) and (node.module or "").endswith("native"):
+            names.update(("accessor", alias.name) for alias in node.names)
+    _KERNEL_NAMES[path] = (signature, names)
+    return names
+
+
+def _accessors(native_path):
+    """{function of native.py: the kernel source its library() call compiles}."""
+    with open(native_path, "rb") as handle:
+        tree = ast.parse(handle.read(), native_path)
+    found = {}
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef):
+            sources = {s for s in map(_library_call, ast.walk(node)) if s}
+            if len(sources) == 1 and node.name != "library":
+                found[node.name] = sources.pop()
+    return found
 
 
 def kernels(files):
-    """The C and C++ kernels bake/shared/native.py compiles (story_sweeps.c, mountain_kernels.cpp), when it is among `files`."""
-    return sorted(os.path.join(os.path.dirname(f), k) for f in files if os.path.basename(f) == "native.py"
-                  for k in os.listdir(os.path.dirname(f)) if k.endswith(KERNEL_SOURCES))
+    """The C and C++ kernels of bake/shared/native.py that the modules of `files` load: a native.NAME() accessor's source (story_sweeps.c for
+    native.story_sweeps()) or a library("NAME") call's, when native.py is among `files`. A kernel no module of `files` loads stays out of
+    their key."""
+    natives = [f for f in files if os.path.basename(f) == "native.py"]
+    if not natives:
+        return []
+    folder = os.path.dirname(natives[0])
+    accessors = _accessors(natives[0])
+    sources = set()
+    for path in files:
+        if path in natives:
+            continue
+        for how, name in _kernel_names(path):
+            if how == "library":
+                sources.add(name)
+            elif name in accessors:
+                sources.add(accessors[name])
+    return sorted(os.path.join(folder, s) for s in sources if os.path.exists(os.path.join(folder, s)))
 
 
 def code_and_kernels(*entries, root=ROOTS, stop=()):

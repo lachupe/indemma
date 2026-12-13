@@ -138,6 +138,35 @@ class Declaration(unittest.TestCase):
         kernels = {os.path.basename(k) for k in manifest.kernels(manifest.code_files("world_bake"))}
         self.assertTrue({"story_sweeps.c", "mountain_kernels.cpp"} <= kernels, kernels)
 
+    def test_a_key_holds_only_the_kernels_its_code_loads(self):
+        """A new kernel no module of a step loads leaves that step's key alone: plate_fit.c (e328f03b50) changed the story, mountain and
+        surface keys too while every kernel beside native.py was in every key that held it."""
+        with tempfile.TemporaryDirectory() as tmp:
+            def write(name, text):
+                with open(os.path.join(tmp, name), "w") as handle:
+                    handle.write(text)
+            write("native.py", "def library(name, kind='c'):\n    return name\n\n\ndef one():\n    return library('one')\n\n\n"
+                               "def two():\n    return library('two', 'c++')\n")
+            write("one.c", "int one;\n")
+            write("two.cpp", "int two;\n")
+            write("a.py", "import native\n\n\ndef run():\n    return native.one()\n")
+            write("b.py", "from native import two\n")
+            write("c.py", "from native import library\n\n\ndef run():\n    return library('one')\n")
+            write("d.py", "import native\n\n\ndef run():\n    return native.kernel_status('one')\n")
+            native = os.path.join(tmp, "native.py")
+
+            def held(module):
+                return [os.path.basename(k) for k in manifest.kernels([native, os.path.join(tmp, module)])]
+            self.assertEqual(held("a.py"), ["one.c"])
+            self.assertEqual(held("b.py"), ["two.cpp"])
+            self.assertEqual(held("c.py"), ["one.c"])
+            self.assertEqual(held("d.py"), [])
+            self.assertEqual(manifest.kernels([os.path.join(tmp, "a.py")]), [], "no kernel without native.py")
+            write("three.c", "int three;\n")
+            self.assertEqual(held("a.py"), ["one.c"], "an unrelated new kernel stays out of the key")
+        layout = {os.path.basename(k) for k in manifest.kernels(manifest.code_files(*manifest.CODE["layout"]))}
+        self.assertEqual(layout, {"plate_fit.c"}, "the layout step loads only the plate fit")
+
     def test_the_kind_of_a_change(self):
         triggers = bake_inputs.trigger_paths()
         for path in ("data/overlays/heights_hand.json", "data/overlays/land_hand.json", "data/overlays/found.json", "bake/water/water_bake.py",
