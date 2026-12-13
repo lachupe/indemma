@@ -31357,6 +31357,86 @@
 				"Fetched 2026-12-12 from https://raw.githubusercontent.com/JetBrains/JetBrainsMono/19371302b95d218af43299bce79ddbddd0bc364d/fonts/ttf/ (Regular and Bold static TTFs plus OFL.txt), unchanged.",
 				"Role 3 (monospace) for Log, Transcript, stat peek and client commands (FEAT.596, ADR 0341). The OFL text beside it ships in CREDITS.md."
 			]
+		},
+		{
+			"id": "meshy-visuals-batch1-2026-12-13",
+			"name": "Meshy AI: FEAT.612 town street and shop props, batch 1 (market stall, hitching rail, woven rug, produce crates, butcher block, bread oven)",
+			"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription, through its REST API: concept pictures via Gemini Nano Banana 2, models via Meshy image-to-3D (meshy-t2.5, texture meshy-n1)",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2026-12-13",
+			"notes": [
+				"SPENT credits: 90 credits for 6 image-to-3D jobs (keep/meshy/vis612-*), 15 credits each; balance 9139 -> 9049. All 6 models reviewed off screen (front, quarter, back, top) and accepted.",
+				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/visuals-batch1.json."
+			],
+			"imported": "assets/props/meshy-visuals-b1",
+			"files": [
+				{
+					"path": "assets/props/meshy-visuals-b1/Bread_Oven_Brick.glb",
+					"bytes": 229104,
+					"sha256": "aa61a9563eef493c9865ed22fbd57fc80268d13bddc881369594f3ff701747c0"
+				},
+				{
+					"path": "assets/props/meshy-visuals-b1/Bread_Oven_Brick_Image_0.jpg",
+					"bytes": 128284,
+					"sha256": "f08b0a2f70099dca0773d77bcd7e865e9917edeac6aad66af604001bce7e88b9"
+				},
+				{
+					"path": "assets/props/meshy-visuals-b1/Butcher_Block_Cleaver.glb",
+					"bytes": 235536,
+					"sha256": "b0f54a0aac7b94a0e27ad07a4578542c91cc9ab025b97e80189e6c749b4a7f9d"
+				},
+				{
+					"path": "assets/props/meshy-visuals-b1/Butcher_Block_Cleaver_Image_0.jpg",
+					"bytes": 135932,
+					"sha256": "d9d2e5cade74ce991c3f9bc0e4a4f26f0ab9f948f644151f5fdd71547e917877"
+				},
+				{
+					"path": "assets/props/meshy-visuals-b1/Hitching_Rail_Timber.glb",
+					"bytes": 224080,
+					"sha256": "c1988e420074209653e7cf856c4c61a10b1f8830d971dc6279ff7179fc270666"
+				},
+				{
+					"path": "assets/props/meshy-visuals-b1/Hitching_Rail_Timber_Image_0.jpg",
+					"bytes": 124357,
+					"sha256": "58bf31ed9a301cbd1f30200b5d100691ae74c14fc117cff8dd9b477251405a04"
+				},
+				{
+					"path": "assets/props/meshy-visuals-b1/Market_Stall_Canvas.glb",
+					"bytes": 240136,
+					"sha256": "36fe2970e9936c1872a925bcbc746591921d635098727d63670b6d80bfd18972"
+				},
+				{
+					"path": "assets/props/meshy-visuals-b1/Market_Stall_Canvas_Image_0.jpg",
+					"bytes": 136658,
+					"sha256": "60d3bdc1ce9ee376a1f1b7f45f2124ebb28d334da9bb3707a91b49473d05feed"
+				},
+				{
+					"path": "assets/props/meshy-visuals-b1/Produce_Crates_Baskets.glb",
+					"bytes": 246132,
+					"sha256": "456023114ad5d935685b298a83b00c191494ff019d169c7a59eaf8c8545df934"
+				},
+				{
+					"path": "assets/props/meshy-visuals-b1/Produce_Crates_Baskets_Image_0.jpg",
+					"bytes": 148947,
+					"sha256": "89175857dc78f1a21a42f2bd1a2363d555c307244ea064bb8a480636b5c60a9d"
+				},
+				{
+					"path": "assets/props/meshy-visuals-b1/Woven_Rug_Floor.glb",
+					"bytes": 265464,
+					"sha256": "560c0cd873954cad5c475143b710ad56563f458ed29686039b8612a6794a4ca6"
+				},
+				{
+					"path": "assets/props/meshy-visuals-b1/Woven_Rug_Floor_Image_0.jpg",
+					"bytes": 166113,
+					"sha256": "2952aad9a4f4c682940c1f5726ef22d079929703b66bd6322cfba4231a7078a4"
+				}
+			]
 		}
 	],
 	"_staged": {

@@ -2484,12 +2484,13 @@
 		},
 		"rug": {
 			"scatter_max": 3,
-			"_comment": "By hand (2026-10-16, the Meshy singles of 2026-10-11, data/props/meshy_kits/singles-2026-10-11.json): a rug the words call ornate, rich, fine, elegant, embroidered, luxurious, plush, red, crimson or scarlet (`rug-seen`, `rug-desc`: their `appearance`) is the ornate red and gold carpet laid along the room as the built rug is (3.0 x 2.4); every other rug stays the built one.",
+			"_comment": "By hand (2026-10-16, the Meshy singles of 2026-10-11, data/props/meshy_kits/singles-2026-10-11.json; 2026-12-13 FEAT.612 visuals-batch1.json): a rug the words call ornate, rich, fine, elegant, embroidered, luxurious, plush, red, crimson or scarlet (`rug-seen`, `rug-desc`: their `appearance`) is the ornate red and gold carpet (3.0 x 2.4); every other rug is the woven wool floor rug (`vis612_woven_rug_floor`).",
 			"place": "center",
 			"footprint": 0.0,
 			"pieces": [
 				{
-					"procedural": "rug"
+					"piece": "vis612_woven_rug_floor",
+					"width": 3.0
 				}
 			],
 			"max": 1,
@@ -4012,13 +4013,26 @@
 			]
 		},
 		"stall": {
+			"_comment": "By hand (2026-12-13 FEAT.612, data/props/meshy_kits/visuals-batch1.json): timber market stall with canvas awning replacing the Kenney stall.",
 			"place": "wall",
 			"footprint": 0.9,
 			"max": 1,
 			"pieces": [
 				{
-					"piece": "stall",
+					"piece": "vis612_market_stall_canvas",
 					"height": 2.3
+				}
+			]
+		},
+		"hitching_rail": {
+			"_comment": "By hand (2026-12-13 FEAT.612, data/props/meshy_kits/visuals-batch1.json): weathered oak horse hitching rail with iron rings outside inns, taverns, and stables.",
+			"place": "edge",
+			"footprint": 0.7,
+			"max": 1,
+			"pieces": [
+				{
+					"piece": "vis612_hitching_rail_timber",
+					"width": 2.1
 				}
 			]
 		},
@@ -4891,21 +4905,27 @@
 			}
 		},
 		"butcher_block": {
-			"_comment": "A butcher's: the block and cleaver, hams hanging behind.",
+			"_comment": "A butcher's: heavy round oak chopping block with embedded cleaver (2026-12-13 FEAT.612, data/props/meshy_kits/visuals-batch1.json).",
 			"place": "wall",
 			"footprint": 0.9,
 			"max": 1,
 			"pieces": [
-				{"procedural": "butcher_block"}
+				{
+					"piece": "vis612_butcher_block_cleaver",
+					"height": 1.18
+				}
 			]
 		},
 		"bread_oven": {
-			"_comment": "A baker's: the domed oven, lit, loaves cooling on its base.",
+			"_comment": "A baker's: domed clay-plastered brick bread oven with stone plinth and firewood alcove (2026-12-13 FEAT.612, data/props/meshy_kits/visuals-batch1.json).",
 			"place": "wall",
 			"footprint": 0.9,
 			"max": 1,
 			"pieces": [
-				{"procedural": "bread_oven"}
+				{
+					"piece": "vis612_bread_oven_brick",
+					"height": 2.0
+				}
 			]
 		},
 		"bread_shelf": {
@@ -4931,12 +4951,12 @@
 			}
 		},
 		"produce": {
-			"_comment": "A grocer's or a general store's: baskets heaped with fruit and roots, and a sack (the town pack's, or a crate without it).",
+			"_comment": "A grocer's or a general store's: crates and wicker baskets heaped with fruit and roots (2026-12-13 FEAT.612, data/props/meshy_kits/visuals-batch1.json), and a sack beside.",
 			"place": "wall",
 			"footprint": 1.3,
 			"max": 1,
 			"pieces": [
-				{"procedural": "produce", "dx": -0.3},
+				{"piece": "vis612_produce_crates_baskets", "width": 1.35, "dx": -0.3},
 				{"town": "town_sack", "height": 0.7, "piece": "crate", "dx": 1.05, "dz": 0.05, "yaw": 0.4}
 			]
 		},
@@ -5559,10 +5579,41 @@
 			"props": [
 				"fence_run",
 				"trough",
-				"hay"
+				"hay",
+				"hitching_rail"
 			],
 			"landmark": true,
 			"name": "\\b(?:stables?|barn|stalls?|paddock|corral)\\b"
+		},
+		{
+			"id": "town-inn-hitching",
+			"_comment": "FEAT.612: weathered oak hitching rail along outdoor town rooms outside inns, taverns, or stables.",
+			"props": [
+				"hitching_rail"
+			],
+			"indoor": false,
+			"terrain": [
+				"CITY"
+			],
+			"description": "\\b(?:inn|tavern|pony|stables?|courtyard)\\b",
+			"unless": [
+				"hitching_rail"
+			]
+		},
+		{
+			"id": "town-square-stall",
+			"_comment": "FEAT.612: canvas market stall along outdoor town squares and plazas.",
+			"props": [
+				"stall"
+			],
+			"indoor": false,
+			"terrain": [
+				"CITY"
+			],
+			"name": "\\b(?:square|plaza|green|market|bazaar)\\b",
+			"unless": [
+				"stall"
+			]
 		},
 		{
 			"id": "landing-name",
