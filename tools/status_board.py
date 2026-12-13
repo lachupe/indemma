@@ -241,6 +241,22 @@ def counts(records: list[dict]) -> dict[str, dict[str, int]]:
     return table
 
 
+def not_started(records: list[dict]) -> dict[str, list[dict]]:
+    found = {kind: [] for kind in KINDS}
+    for row in records:
+        if column(row) == "open" and row["status"] == "open":
+            found[row["kind"]].append({**row, "column": "open"})
+    return {kind: sorted(rows, key=ranked) for kind, rows in found.items()}
+
+
+def set_aside(records: list[dict]) -> dict[str, int]:
+    found = dict.fromkeys(KINDS, 0)
+    for row in records:
+        if column(row) == "open" and row["status"] not in ("open", *task_index.FINAL):
+            found[row["kind"]] += 1
+    return found
+
+
 def waits_on_user(records: list[dict]) -> dict[str, list[dict]]:
     active = [r for r in records if r["status"] not in task_index.FINAL]
     return {"questions": [r for r in active if r.get("questions")],
