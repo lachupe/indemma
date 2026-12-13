@@ -35,6 +35,7 @@ from typing import NamedTuple
 from bake.inputs import hand_receipts
 from bake.land import landform_field
 from bake.layout import baked_layout
+from bake.props import godot_bridge as props_bridge
 from bake.props import kinds as props_kinds
 from bake.room_tiles import kinds as room_tiles_kinds
 from bake.shared import code_ran, hand_layer_files
@@ -177,7 +178,7 @@ RELEASE_STEPS = {
     "props": Code(sources=True, rows=("props",), entry="bake.props.transform_props",
                   reads=(("store", "room.rr"), ("store", "reading"), ("store", "entry"), ("store", "people")),
                   writes=tuple(("store", kind) for kind in props_kinds.KINDS + ("props.code",))),
-    "3l": Code(sources=True, python=("bake.layout_rooms.transform_layout_rooms",), godot=("bake/steps/layout_rooms.gd",), files=(GODOT_RUN,), entry="bake.layout_rooms.transform_layout_rooms",
+    "3l": Code(sources=True, python=("bake.layout_rooms.transform_layout_rooms",), godot=("bake/steps/layout_rooms.gd",), files=(GODOT_RUN,), data=props_bridge.CODE, entry="bake.layout_rooms.transform_layout_rooms",
                reads=(("2p", "people.json"), ("2p", "people.var"), ("store", "entry"), ("store", "props_room")),
                writes=("front_stairs.json", "front_stairs.var", ("store", "layout_room"), ("store", "layout_space"), ("store", "layout_stair"), ("store", "layout_rooms.code"))),
     "3": Code(sources=True, python=("bake.edges.transform_edges",), entry="bake.edges.transform_edges",
@@ -186,18 +187,18 @@ RELEASE_STEPS = {
     "3r": Code(sources=True, python=("bake.rooms.transform_rooms", "bake.room_rules.room_facts", "bake.room_rules.side_records"), entry="bake.rooms.transform_rooms",
                reads=(("store", "entry"), ("store", "people"), ("store", "layout_room"), ("store", "props_room")),
                writes=("rooms.json.gz", "rooms.var", ("store", "room_fact"), ("store", "room_fact_reads"), ("store", "rooms.code"))),
-    "4": Code(sources=True, godot=FOUND + ("bake/steps/bake_facts.gd",), files=(GODOT_RUN,), reads=(("2p", "people.json"), ("2p", "people.var"), ("store", "props_room")),
+    "4": Code(sources=True, godot=FOUND + ("bake/steps/bake_facts.gd",), files=(GODOT_RUN,), data=props_bridge.CODE, reads=(("2p", "people.json"), ("2p", "people.var"), ("store", "props_room")),
               writes=("settle_input.json", "census_storyoff.json", "bake_input.json")),
     "5": Code(sources=True, python=("world_bake",), entry="world_bake", reads=BAKE_READS + (("store", "layout_room"),),
               writes=LAND_FILES + ("runs", "keep") + tuple(("store", kind) for kind in LAND_KINDS)),
-    "6e": Code(sources=True, python=("bake.edge_land.transform_edge_land",), godot=("bake/steps/edge_land.gd",), files=(GODOT_RUN,), entry="bake.edge_land.transform_edge_land",
+    "6e": Code(sources=True, python=("bake.edge_land.transform_edge_land",), godot=("bake/steps/edge_land.gd",), files=(GODOT_RUN,), data=props_bridge.CODE, entry="bake.edge_land.transform_edge_land",
                reads=tuple(("5", name) for name in LAND_FILES) + GODOT_PEOPLE_ROOMS_STAIRS + tuple(("store", kind) for kind in ("edge", "door", "exit_door", "side_row", "frame", "world_moved", "model", "edge_land", "edge_table", "land_cells.land", "side_bank.land", "props_room")),
                writes=("edges_land.json.gz",) + tuple(("store", kind) for kind in ("land_answer", "land_asked", "edge_land.code"))),
     "6c": Code(sources=True,
                rows=("cave_shell_members",), entry="bake.cave_shell.shell_members",
                reads=(("6e", "edges_land.json.gz"),),
                writes=(("store", "shell_room"), ("store", "shell_frame"))),
-    "6w": Code(sources=True, rows=("way_land",), godot=WAYS, files=(GODOT_RUN,),
+    "6w": Code(sources=True, rows=("way_land",), godot=WAYS, files=(GODOT_RUN,), data=props_bridge.CODE,
                entry="bake.ways.land_ways",
                reads=tuple(("5", name) for name in WAY_LAND_FILES)
                + GODOT_PEOPLE_ROOMS_STAIRS + (("6e", "edges_land.json.gz"),)
@@ -227,7 +228,7 @@ RELEASE_STEPS = {
     "7k": Code(sources=True, rows=("cave_shell_ways",), python=("bake.cave_shell.step",), entry="bake.cave_shell.step",
                reads=(("7", "edges.json.gz"),) + tuple(("store", kind) for kind in (way_pieces.END, way_pieces.SIDE, gate_pieces.KIND, wall_pieces.KIND)),
                writes=TAIL_FILES["7k"] + tuple(("store", kind) for kind in shell_pieces.KINDS)),
-    "8s": Code(sources=True, rows=("way_seat",), godot=WAYS, files=(GODOT_RUN,), entry="bake.ways.seat_pieces",
+    "8s": Code(sources=True, rows=("way_seat",), godot=WAYS, files=(GODOT_RUN,), data=props_bridge.CODE, entry="bake.ways.seat_pieces",
                reads=world_files(WAY_SEAT_FILES)
                + GODOT_PEOPLE_ROOMS_STAIRS + (("6e", "edges_land.json.gz"),)
                + tuple(("store", kind) for kind in WAY_BASE_KINDS + WAY_STAGE_KINDS),
@@ -236,7 +237,7 @@ RELEASE_STEPS = {
     "8w": Code(rows=("way_export",), entry="bake.ways.way_export",
                reads=tuple(("store", kind) for kind in WAY_STAGE_KINDS + seat_pieces.KINDS),
                writes=(WAYS_RECORDS, "ways.var")),
-    "8": Code(sources=True, python=("bake.layout.transform_layout",), godot=FOUND, files=(GODOT_RUN,), entry="bake.layout.transform_layout",
+    "8": Code(sources=True, python=("bake.layout.transform_layout",), godot=FOUND, files=(GODOT_RUN,), data=props_bridge.CODE, entry="bake.layout.transform_layout",
               reads=world_files(WORLD_FILES) + (("8w", WAYS_RECORDS), ("8w", "ways.var")) + GODOT_PEOPLE_ROOMS_STAIRS + (("store", "props_room"),),
               writes=("found_land.json", "overlay.var") + tuple(("store", kind) for kind in LAYOUT_KINDS)),
     "8o": Code(
@@ -256,7 +257,7 @@ RELEASE_STEPS = {
                reads=GROUND_READS + FAR_READS + tuple(("store", kind) for kind in LAYOUT_KINDS + ("land_inputs.tile",)),
                writes=tuple("far_levels.%d.bin" % part for part in range(4)) + tuple(("store", prefix + part) for prefix in ("far_levels.", "far_packed.") for part in TILE_PARTS)
                + (("store", "far_levels." + "drawn_by"),)),
-    "8t": Code(rows=("room_tiles",), files=(GODOT_RUN,), entry="bake.room_tiles.produce",
+    "8t": Code(rows=("room_tiles",), files=(GODOT_RUN,), data=props_bridge.CODE, entry="bake.room_tiles.produce",
                reads=ROOM_TILES_READS, writes=tuple(("store", kind) for kind in (room_tiles_kinds.IN, room_tiles_kinds.GROUND, room_tiles_kinds.TREES, room_tiles_kinds.FILE))),
     "8tp": Code(rows=("room_tiles_packed",), entry="bake.room_tiles.packed",
                 reads=tuple(("store", kind) for kind in (room_tiles_kinds.IN, room_tiles_kinds.GROUND, room_tiles_kinds.TREES)),

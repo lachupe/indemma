@@ -23,7 +23,7 @@ from bake.inputs.transform import WHOLE_MAP
 NAME = "layout_rooms"
 REACH = WHOLE_MAP
 SKIPPABLE = True
-INPUTS = ("room", "exit", "cell", "entry", "people")
+INPUTS = ("room", "exit", "cell", "entry", "people", "props_room")
 OUTPUT = "layout_room"
 SPACE = "layout_space"
 STAIR = "layout_stair"
