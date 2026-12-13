@@ -652,7 +652,6 @@ arches_smoke fast
 cave_mouths_smoke map
 place_fronts_smoke map
 named_openings_smoke fast
-elven_ways_smoke fast
 earth_bank_smoke fast
 wall_fade_same_smoke fast
 offline_doors_smoke fast
@@ -818,8 +817,6 @@ audio_command_smoke fast
 cast_stance_smoke map own
 start_pick_smoke fast
 edge_faces_discovery_smoke fast
-side_run_facts_smoke fast
-side_run_facts_smoke fast
 cast_stance_smoke map own
 baked_fixture_smoke fast
 system_report_smoke fast

@@ -609,7 +609,7 @@ def frame_rooms(table, rows, names, pilot, forms=None, chambers=None, mine=None)
     return rooms
 
 
-SIDES = ("west", "north", "east", "south")     # Grid.SIDES: the order of a frame row's wall letters (frame_geometry.gd)
+SIDES = ("west", "north", "east", "south")
 KIT_LETTER = "k"           # a row's side letter for a side the kit stage walls (side_frames.COURSE)
 ACROSS = 0.05              # cells past a side a room across is looked for
 SURROUND_FACE = 0.25       # cells a face of the runtime surround's mesh spans (InstanceSurround.TILE 16 units, 4 faces a tile)

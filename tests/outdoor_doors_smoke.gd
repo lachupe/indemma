@@ -94,6 +94,9 @@ func small_map() -> MapCatalogue:
 		door(map, str(int(lid[0]) + 1), "down", str(lid[0]), str(lid[1]), [])
 	return map
 
+func family(map: MapCatalogue, id: String, direction: String) -> String:
+	return str(BakedEdges.of(map).door(id, direction).get("family", ""))
+
 func run() -> void:
 	var map: MapCatalogue = small_map()
 	var overlay := MapOverlay.new()
@@ -115,11 +118,14 @@ func run() -> void:
 		"80": "stone", "90": "fence", "100": "hedge", "110": "stone", "120": "stone", "130": "fence", "140": "stone", "150": "stone",
 		"160": "hedge"}
 	overlay.set_room_entry("210", {"door_looks": {"east": "fence"}})
+	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
+	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
+	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges and ways are baked")
 	check(MapPresentation.door_look(map, BakedFixture.baking(overlay), "210", 2) == "fence" and MapPresentation.door_look(map, BakedFixture.baking(overlay), "211", 0) == "fence"
-		and EdgeWays.door_on(map, BakedFixture.baking(overlay), "210", 2).get("look", "") == "fence",
+		and BakedEdges.door_on(map, "210", 2).get("look", "") == "fence",
 		"A hand's door_looks entry beats a boulder's name, from both rooms and as the edge holds it")
-	check(EdgeWays.family_on(map, BakedFixture.baking(overlay), "220", "up") == "rock" and EdgeWays.family_on(map, BakedFixture.baking(overlay), "221", "down") == "rock"
-		and EdgeWays.family_on(map, BakedFixture.baking(overlay), "224", "up") == "growth" and EdgeWays.family_on(map, BakedFixture.baking(overlay), "222", "up").is_empty(),
+	check(family(map, "220", "up") == "rock" and family(map, "221", "down") == "rock"
+		and family(map, "224", "up") == "growth" and family(map, "222", "up").is_empty(),
 		"The lid of a way up is the edge's door family, from either room: boulder rock, hedge growth, trapdoor a plank lid")
 	for id: String in looks:
 		var far: String = str(int(id) + 1)
@@ -137,19 +143,15 @@ func run() -> void:
 	check(MapPresentation.door_label(MapPresentation.door_entry(map, "20", 2)).is_empty(),
 		"A nameless door has no words over it, whatever it is drawn as")
 
-	var marble_rules: MapOverlay = BakedFixture.baking(overlay)
-	var marble: Dictionary = EdgeWays.door_on(map, marble_rules, "170", 2)
-	check(str(marble.get("named", "")) == "marblegate" and str(marble.get("look", "x")) == "" and str(EdgeWays.door_on(map, marble_rules, "171", 0).get("named", "")) == "marblegate"
-		and str(EdgeWays.door_on(map, marble_rules, "171", 0).get("look", "x")) == "",
+	var marble: Dictionary = BakedEdges.door_on(map, "170", 2)
+	check(str(marble.get("named", "")) == "marblegate" and str(marble.get("look", "x")) == "" and str(BakedEdges.door_on(map, "171", 0).get("named", "")) == "marblegate"
+		and str(BakedEdges.door_on(map, "171", 0).get("look", "x")) == "",
 		"A marblegate's look is its own, not underhill's hole: %s" % [marble])
 	check(str(MapPresentation.boundary(map, BakedFixture.baking(overlay), "170", 2)["kind"]) == "stone" and str(MapPresentation.boundary(map, BakedFixture.baking(overlay), "171", 0)["kind"]) == "stone",
 		"and it stands in dressed stone from both rooms")
 	check(MapPresentation.stone_door("marblegate") and MapPresentation.stone_door("StoneDoor") and not MapPresentation.stone_door("irongate")
 		and not MapPresentation.stone_door("stone") and MapPresentation.built_look("marblegate", "", ["FIELD", "FIELD"]) == ""
 		and MapPresentation.built_look("gate", "", ["FIELD", "FIELD"]) == "fence", "A gate of stone is never a timber gate in a fence")
-	LayoutSpaces.apply_spaces(map.layout, {}, null, {})
-	check_eq(BakedFixture.layout(map, overlay), "", "the made-up map's layout is baked")
-	check_eq(BakedFixture.ways(map, overlay), "", "the made-up map's edges and ways are baked")
 	doors = WayFixture.FakeDoors.new()
 	root.add_child(doors)
 	var said: PackedStringArray = []
@@ -294,11 +296,10 @@ func check_review_doors(map: MapCatalogue, overlay: MapOverlay) -> String:
 	wood.build_map_room(map, overlay, "191")
 	hall.room_build = RoomBuild.new(map, overlay)
 	wood.room_build = RoomBuild.new(map, overlay)
-	var door: Dictionary = EdgeWays.door_on(map, BakedFixture.baking(overlay), "190", 2)
-	check(str(door.get("named", "")) in ["rottingwood", "oldbark"] and str(door.get("look", "")) == "growth"
-		and not str(door.get("leaf", "")) in ["thicket", "branches", "boulder", "heap"]
-		and EdgeWays.door_on(map, BakedFixture.baking(overlay), "191", 0).get("leaf", "") == door.get("leaf", ""),
-		"The tree's door (\"rottingwood\", \"oldbark\") is a built door in the hall's wall, not a clump of growth: %s" % [door.get("leaf", "")])
+	var door: Dictionary = BakedEdges.door_on(map, "190", 2)
+	check(str(door.get("named", "")) in ["rottingwood", "oldbark"] and str(door.get("look", "")) == "growth" and str(door.get("leaf", "")) == "thicket"
+		and BakedEdges.door_on(map, "191", 0).get("leaf", "") == door.get("leaf", ""),
+		"The tree's door (\"rottingwood\", \"oldbark\") is the growth its word names, in the hall's wall too, from both rooms: %s" % [door.get("leaf", "")])
 	hall.room_build = null
 	wood.room_build = null
 	hall.free()
@@ -316,8 +317,8 @@ func check_review_doors(map: MapCatalogue, overlay: MapOverlay) -> String:
 	var rock: WayObject = way_of(map, overlay, "200")
 	DiscoveryPolicy.of(map).learn("200", "east")
 	if not kit.is_empty():
-		check(not str(EdgeWays.door_on(map, BakedFixture.baking(overlay), "200", 2).get("leaf", "")) in ["boulder", "heap", "thicket"],
-			"A door of rock in the dwarven kit's masonry is the wall's own door, a stone leaf: %s on %s" % [EdgeWays.door_on(map, BakedFixture.baking(overlay), "200", 2).get("leaf", ""), kit])
+		check(not str(BakedEdges.door_on(map, "200", 2).get("leaf", "")) in ["boulder", "heap", "thicket"],
+			"A door of rock in the dwarven kit's masonry is the wall's own door, a stone leaf: %s on %s" % [BakedEdges.door_on(map, "200", 2).get("leaf", ""), kit])
 		check(rock.shown == WayObject.LEAF and not WayFixture.pieces(rock).is_empty(), "a leaf stands, seen: not hidden in the wall")
 		said.append("dwarven door (%s)" % kit)
 	else:

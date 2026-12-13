@@ -193,6 +193,31 @@ class Accents(unittest.TestCase):
         step = step_of({"1": {}}, terrain="CITY")
         self.assertEqual(accents.accent_at(step, "1", 0, "stone", "town", False, "v:0:0:0", []), "")
 
+    def test_the_words_name_a_city_wall_or_a_rock_face_on_their_sides(self):
+        west, north, east, south = range(4)
+        wall = "Just to the north of here the city wall stretches some thirty feet into the air above you."
+        self.assertEqual(accents.side_words_accent(wall, north), "city_wall")
+        corner = ("You have now reached the northwestern corner of the once mighty city. The high city wall turns from the east to "
+                  "the south here and to the east you see the back of a small house.")
+        self.assertEqual([accents.side_words_accent(corner, side) for side in (north, west, east)], ["city_wall", "city_wall", ""])
+        rock = "Sheer rock faces of smooth granite rise high to the north and east. A nondescript path leads to the west and south."
+        self.assertEqual([accents.side_words_accent(rock, side) for side in range(4)], ["", "lip", "lip", ""])
+
+    def test_a_palisade_stands_on_the_side_its_words_name_or_else_toward_the_town(self):
+        class Catalogue:
+            rooms = {"1": {"coord": (0, 0, 0)}, "2": {"coord": (1, 0, 0)}}
+            cells = {(1, 0, 0): ["2"]}
+
+            def field(self, rid, name, default=""):
+                return "CITY" if rid == "2" else default
+
+        class World:
+            catalogue = Catalogue()
+        named = "Just to the east, the wooden palisade rises, to protect the inhabitants of Fornost."
+        self.assertEqual([accents.palisade_side(World(), "1", named, side) for side in range(4)], [False, False, True, False])
+        unnamed = "Here, just behind the wooden wall, the scene is quite different. To the north, the old city wall still stands."
+        self.assertEqual([accents.palisade_side(World(), "1", unnamed, side) for side in range(4)], [False, False, True, False])
+
     def test_open_water_is_bordered_by_rock_masses(self):
         self.assertEqual(accents.border_place_of("WATER"), "water")
         self.assertEqual(accents.border_place_of("RAPIDS"), "water")
@@ -237,6 +262,37 @@ class Ways(unittest.TestCase):
         self.assertEqual(kinds.way_kind_of("", True, ""), "open")
         self.assertEqual(kinds.way_kind_of("rocks", True, ""), "open")
 
+    def test_the_kind_of_an_edge_follows_the_order_of_its_facts(self):
+        self.assertEqual(kinds.kind_from()[0], kinds.CLOSED)
+        self.assertEqual(kinds.kind_from(exit=True)[0], kinds.OPEN)
+        self.assertEqual(kinds.kind_from(exit=True, opening=True)[0], kinds.OPENING)
+        self.assertEqual(kinds.kind_from(exit=True, opening=True, through=True)[0], kinds.OPEN)
+        self.assertEqual(kinds.kind_from(exit=True, through=True, void=True)[0], kinds.VOID)
+        self.assertEqual(kinds.kind_from(exit=True, void=True, drawn=True)[0], kinds.DRAWN)
+        self.assertEqual(kinds.kind_from(exit=True, drawn=True, vertical=True)[0], kinds.VERTICAL)
+        self.assertEqual(kinds.kind_from(vertical=True, hand="none")[0], kinds.OPEN)
+        self.assertEqual(kinds.kind_from(hand="closed", exit=True)[0], kinds.CLOSED)
+
+    def test_every_barrier_has_its_opening_and_water_doors_and_spaces_overrule_it(self):
+        expected = {"hedge": "gate", "fence": "gateway", "wall": "stile", "rocks": "cleft", "lip": "cleft", "cairns": "cleft",
+                    "trees": "gap", "growth": "gap", "reeds": "ford", "city_wall": "stile", "palisade": "gateway"}
+        for accent, opening in expected.items():
+            self.assertEqual(kinds.way_kind_of(accent, False, ""), opening, accent)
+            self.assertEqual(kinds.way_kind_of(accent, True, ""), "open", accent)
+            self.assertEqual(kinds.way_kind_of(accent, True, "door"), "door", accent)
+            self.assertEqual(kinds.way_kind_of(accent, False, "hidden"), "hidden", accent)
+        self.assertEqual(kinds.way_kind_of("hedge", True, "hidden", True), "portal")
+        self.assertEqual((kinds.way_kind_of("", False, ""), kinds.way_kind_of("", False, "door")), ("", "door"))
+        self.assertFalse(kinds.crosses_water("FIELD", "FOREST"))
+        self.assertFalse(kinds.crosses_water("WATER", "RAPIDS"))
+
+    def test_an_archway_on_the_side_is_its_opening_unless_a_door_or_a_space_wins(self):
+        self.assertEqual(kinds.way_kind_of("hedge", False, "", False, True), "arch")
+        self.assertEqual(kinds.way_kind_of("rocks", True, "", False, True), "arch")
+        self.assertEqual(kinds.way_kind_of("hedge", False, "door", False, True), "door")
+        self.assertEqual(kinds.way_kind_of("hedge", False, "", True, True), "portal")
+        self.assertEqual(kinds.way_kind_of("", False, "", False, True), "")
+
     def test_a_door_outranks_the_side_it_stands_in(self):
         self.assertEqual(kinds.way_kind_of("hedge", False, "door"), "door")
         self.assertEqual(kinds.way_kind_of("hedge", False, ""), "gate")
@@ -278,6 +334,32 @@ class OneWay(unittest.TestCase):
     def test_a_strong_slide_word_outranks_a_fall(self):
         self.assertTrue(one_way.strong_slide(["scree"]))
         self.assertFalse(one_way.strong_slide(["slope"]))
+
+    def said(self, here="", there="", direction="east", flags=(), reverse="none", deathtrap=False, maze=False,
+             terrain=("FIELD", "FIELD"), dz=0):
+        class Maze:
+            def is_maze(self, origin):
+                return maze
+
+        class World:
+            pass
+        w = World()
+        w.maze = Maze()
+        wa = one_way.words_of(one_way.sentences(here))
+        wb = one_way.words_of(one_way.sentences(there))
+        return one_way.classify(w, "1", direction, flags, reverse, deathtrap, wa, wb, False, dz, False, terrain[0], terrain[1])
+
+    def test_the_words_and_the_rooms_name_the_kind(self):
+        self.assertEqual(self.said("A slippery slope of loose scree runs east.", terrain=("HILLS", "HILLS")), "slide-or-slope")
+        self.assertEqual(self.said("The current sweeps everything east, downstream.", terrain=("WATER", "WATER")), "water-current")
+        self.assertEqual(self.said("A dark chute opens in the floor and leads down.", direction="down", dz=-1), "trapdoor-or-chute")
+        self.assertEqual(self.said("A shimmering portal stands to the east.", terrain=("INDOORS", "INDOORS")), "portal-or-magic")
+        self.assertEqual(self.said(there="Thick undergrowth closes behind you.", terrain=("FIELD", "FOREST")), "growth-closes-behind")
+        self.assertEqual(self.said(maze=True, terrain=("FOREST", "FOREST")), "maze")
+        self.assertEqual(self.said(deathtrap=True), "into-deathtrap")
+        self.assertEqual(self.said(reverse="unmapped"), "reverse-unmapped")
+        self.assertEqual(self.said(reverse="elsewhere"), "bent-way")
+        self.assertEqual(self.said(), "silent")
 
     def test_the_sentence_that_names_the_direction_is_the_cue(self):
         self.assertEqual(one_way.direction_sentences("A dark hall. A chute drops away to the east. Dust.", "east"),

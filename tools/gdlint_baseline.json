@@ -343,9 +343,6 @@
    "max-line-length": 5,
    "unused-argument": 3
   },
-  "bake/edges/edge_ways.gd": {
-   "max-line-length": 1
-  },
   "bake/edges/kit_face.gd": {
    "max-line-length": 1
   },
