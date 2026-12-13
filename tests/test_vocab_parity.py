@@ -247,5 +247,14 @@ class HashNoise(unittest.TestCase):
                         self.assertFalse(all(number in text for number in pair), path + " writes a hash of data/vocab/hash_noise.json out")
 
 
+class GroundColours(unittest.TestCase):
+    def test_reader_is_the_file(self):
+        spec = raw("ground_colours")
+        self.assertEqual(vocab.ground_colours(), spec["colours"])
+        self.assertEqual(vocab.ground_colour("NO_SUCH_TERRAIN"), spec["none"])
+        for name, value in list(spec["colours"].items()) + [("none", spec["none"])]:
+            self.assertRegex(value, r"^[0-9a-f]{6}$", name)
+
+
 if __name__ == "__main__":
     unittest.main()

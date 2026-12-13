@@ -195,7 +195,7 @@ func setup(ring_materials: Array[ShaderMaterial], detail_texels: int, ring_mesh:
 		_slots.append(slots_for(LandRingsScript.inner_half(index)))
 	_ring_mesh = ring_mesh
 	_bake_shader = variant("LAND_BAKE")
-	_sampled_shader = variant("LAND_SAMPLED", GraphicsSettings.live_land_light() == "natural")
+	_sampled_shader = variant("LAND_SAMPLED", GraphicsSettings.effective_land_light() == "natural")
 	_bake_shader.get_rid()
 	_sampled_shader.get_rid()
 	_clock = WorkerClock.new()

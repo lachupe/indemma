@@ -1,4 +1,4 @@
-"""A deck over water is the client's to decide (room.deck, FIX.807): MapPresentation.waterfront_deck() is the one owner, bake_facts_step.py ships
+"""A deck over water is the client's to decide (room.deck, FIX.807): MapPresentation.waterfront_deck() is the one owner, settle_input.py ships
 its rooms as `deck_fronts`, and the bake reads them through water_verdict.is_deck_room() alone, never a name's words (a "wharf" the game draws as
 a stone quay was raised as a pier; a room the reading calls a landing but whose name does not say so got no deck; an indoor landing was
 raised over its water). Rules over synthetic records, and over the shipped world: every deck the bake drew is one the client draws.

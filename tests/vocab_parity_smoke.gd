@@ -138,7 +138,15 @@ func run_old_copies() -> void:
 		failed = true
 		printerr("FAIL ValueHash differs from the copy it replaced: %s" % [wrong.keys()])
 
+func run_ground_colours() -> void:
+	var spec: Dictionary = JsonFile.read(Vocab.DIR + "ground_colours.json") as Dictionary
+	checks_run += 1
+	if Vocab.ground_colours() != spec["colours"] or Vocab.ground_colour_none() != str(spec["none"]) or Vocab.ground_colour("NO_SUCH_TERRAIN") != str(spec["none"]):
+		failed = true
+		printerr("FAIL Vocab ground colours differ from ground_colours.json")
+
 func run() -> void:
+	run_ground_colours()
 	run_old_copies()
 	run_hashes()
 	for kind: String in ["enclosed", "enclosed_terrain", "water", "water_and_under", "open_water", "water_deep_and_under", "natural", "closed_to_open_door", "rock_look", "surround_skipped"]:

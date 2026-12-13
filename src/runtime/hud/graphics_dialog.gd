@@ -72,6 +72,8 @@ const LIGHTING_TAILS: Dictionary[String, String] = {"ssao": "SSAO", "ssil": "SSI
 ## The Land light row (FEAT.382 C): at once; Map only on Compatibility.
 const NOTE_LAND_LIGHT: String = "Natural: the sun and sky light the land, with shadows of trees, houses and figures; Map: the relief-map light"
 const NOTE_LAND_LIGHT_COMPATIBILITY: String = "This renderer draws the land in Map light only"
+const NOTE_ATMOSPHERE: String = "Enhanced: filmic AgX tone mapping, subtle bloom, contact shadows, wet reflections, sky ambient and aerial haze"
+const NOTE_ATMOSPHERE_COMPATIBILITY: String = "This renderer draws Classic atmosphere only"
 const NOTE_LIGHTING_OTHER: String = "This renderer draws none of the lighting rows"
 const NOTE_WITH_WORLD_LIGHT: String = "With World light on"
 const NOTE_LAND_MESH: String = "Ground shape near you: 4x4 keeps cliff edges sharp, Adaptive is sharp only at cliffs, 2x2 and 1x1 are coarser and faster"
@@ -171,6 +173,7 @@ func _init() -> void:
 	add_row("land_mesh", "Land mesh")
 	add_row("fine", "Fine ground")
 	add_heading("Advanced quality")
+	add_row("atmosphere", "Atmosphere")
 	add_row("clouds", "Sky clouds")
 	add_row("land_light", "Land light")
 	for row: String in GraphicsSettings.LIGHTING_ROWS:
@@ -341,6 +344,8 @@ func refresh() -> void:
 	fill("fine", [true, false], ["On", "Off"], GraphicsSettings.ground_fine_in(path))
 	notes["fine"].text = NOTE_FINE if LandBakeScript.available() else NOTE_FINE_COMPATIBILITY
 	notes["land"].text = NOTE_LAND if LandBakeScript.available() else NOTE_LAND_COMPATIBILITY
+	fill("atmosphere", GraphicsSettings.ATMOSPHERE_CHOICES, ["Classic", "Enhanced"], GraphicsSettings.atmosphere_in(path))
+	notes["atmosphere"].text = NOTE_ATMOSPHERE if RenderPath.method() != "gl_compatibility" else NOTE_ATMOSPHERE_COMPATIBILITY
 	fill("clouds", GraphicsSettings.SKY_CLOUDS_CHOICES, ["Flat", "Volumetric"], GraphicsSettings.sky_clouds_in(path))
 	notes["clouds"].text = NOTE_CLOUDS if RenderingServer.get_current_rendering_method() != "gl_compatibility" \
 		else NOTE_CLOUDS_COMPATIBILITY
@@ -492,6 +497,10 @@ func picked(key: String, index: int) -> void:
 		"fine":
 			GraphicsSettings.write_ground_fine(bool(value), path)
 			said.emit("Fine ground: %s. %s" % [pickers[key].get_item_text(index), NOTE_FINE])
+		"atmosphere":
+			GraphicsSettings.write_atmosphere(str(value), path)
+			said.emit("Atmosphere: %s. %s" % [pickers[key].get_item_text(index), notes[key].text])
+			lighting_chosen.emit()
 		"clouds":
 			GraphicsSettings.write_sky_clouds(str(value), path)
 			said.emit("Sky clouds: %s. %s" % [pickers[key].get_item_text(index), notes[key].text])
@@ -512,6 +521,7 @@ func choose_preset(name: String) -> void:
 	RenderScale.choose(get_viewport(), float(preset["scale"]))
 	shadows_chosen.emit(bool(preset["shadows"]))
 	cascades_chosen.emit(int(preset["cascades"]))
+	lighting_chosen.emit()
 	said.emit("Graphics: %s" % GraphicsSettings.PRESET_NAMES[name])
 
 ## The row `key`'s selected value, for the tests.

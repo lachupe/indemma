@@ -1,8 +1,6 @@
 class_name RoomFloor
 extends RefCounted
 
-const COLORS: Dictionary = {"FIELD": "6a7357", "FOREST": "485c45", "BRUSH": "646c55", "HILLS": "717466", "MOUNTAINS": "80827e", "ROAD": "656c5f", "CITY": "807d78", "INDOORS": "7b7368", "TUNNEL": "5e5e5d", "CAVERN": "696870", "WATER": "425154", "SHALLOW": "556361", "UNDERWATER": "303c40", "RAPIDS": "5f6d6b"}
-const COLOUR_NONE: String = "73796c"
 const GROUND_TUCK: float = 0.05
 const STAMP_LENGTH: int = 24
 const LAVA: Color = Color(0.72, 0.24, 0.07)
@@ -52,7 +50,7 @@ func read() -> void:
 	deck_front = BakedRooms.record(catalogue, id, "waterfront_deck")
 	miniature = layout.realised(id)
 	var patch: Dictionary = overlay.resolve(catalogue, id) if overlay != null else {}
-	tint = Color(str(patch.get("ground_color", COLORS.get(terrain, COLOUR_NONE))))
+	tint = Color(str(patch.get("ground_color", Vocab.ground_colour(terrain))))
 	road_data = KnownWays.roads(catalogue, id, knowledge)
 	if not bridge:
 		ground_across = layout.ground.cell_grounds(id)
@@ -153,8 +151,8 @@ func lay(colour: Color, terrain_type: int, height: float, roads: bool, lift: flo
 	if height == 0.0 and roads and terrain_type < GroundKinds.TYPES["WATER"] and terrain_type != GroundKinds.TYPES["CAVERN"] \
 			and sky == BakedRooms.UNDERGROUND and SpaceFloor.cave(layout, id):
 		terrain_type = GroundKinds.TYPES["CAVERN"]
-		if colour.is_equal_approx(Color(str(GroundKinds.COLOURS.get(terrain, GroundKinds.COLOUR_NONE)))):
-			colour = Color(str(GroundKinds.COLOURS["CAVERN"]))
+		if colour.is_equal_approx(Color(Vocab.ground_colour(terrain))):
+			colour = Color(Vocab.ground_colour("CAVERN"))
 	var params: Dictionary = {}
 	key = LAND if terrain_type < GroundKinds.TYPES["WATER"] else WATER
 	params["ground_color"] = colour

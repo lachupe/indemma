@@ -1,0 +1,44 @@
+---
+id: "FEAT.613"
+kind: "feature"
+status: "open"
+priority: "P2"
+area: "presentation/world"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FEAT.613 — Visuals 5: Town ground macro-variation, organic road/plaza borders and puddle pooling
+## Goal and scope
+
+Fifth slice of the [Improving visuals track](../../../plan/visuals-track.md). Break uniform tile repetition and sharp axis-aligned road/plaza boundaries in towns:
+
+- Add macro dampness, moss, wall-base grime, and stone color/size variation noise across town cobblestones in `terrain_body.gdshaderinc`.
+- Soften and organically curve transitions where dirt roads meet cobblestone plazas so streets do not show hard rectangular grid strips.
+- Pool reflective wet puddles in low cobble depressions so SSR and warm lantern reflections (FEAT.609 / FEAT.610) catch naturally across wet streets.
+
+Owned paths: `src/runtime/world/shaders/terrain_body.gdshaderinc`, `src/runtime/world/shaders/ground_cover.gdshaderinc`.
+
+Fact and owner: `world.terrain_shader` (`src/runtime/world/shaders/terrain_body.gdshaderinc`).
+
+## Acceptance
+
+- Town plazas and road junctions blend organically without axis-aligned rectangular seams.
+- Cobblestones show macro dampness, grime along walls/curbs, and natural puddle pooling when wet.
+
+## Validation
+
+- Off-screen Bree captures (`117078`, `117089`) in dry and wet twilight, plus `tools/quick_gate.sh`.
+
+## Decisions and evidence
+
+- 2026-12-13: Split camera framing out to FEAT.614 so all 6 visual gaps have dedicated tickets in `docs/plan/visuals-track.md`.
+
+## Handoff / resume
+
+Updated: 2026-12-13
+Commit: feat/visuals-poc
+Implemented: Ticket filed.
+Validation: none yet
+Next action: Start after FEAT.609-611.
+Blockers / unverified: none
