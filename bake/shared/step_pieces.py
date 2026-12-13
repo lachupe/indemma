@@ -18,6 +18,8 @@ RELIEF = "relief"
 FACT = "fact"
 SETTLE = "settle_input"
 CENSUS = "census_storyoff"
+TERRAIN_FACT = "terrain_fact"
+TERRAIN_FACT_AREA = "terrain_fact_area"
 
 
 def put_sections(tx, kind, doc, by):
@@ -49,6 +51,23 @@ def reading_facts(store_file=None, require_step=False):
         if require_step and not rows and tx.step("facts")["code"] is None:
             raise LookupError("step 2 (facts) has not run")
         return [value for _key, value in sorted(rows.items())]
+
+
+def terrain_facts(store_file=None, require_step=False):
+    with reader(store_file) as tx:
+        areas = dict(sorted(tx.all(TERRAIN_FACT_AREA).items()))
+        rows = tx.all(TERRAIN_FACT)
+        map_sha1 = tx.step("terrain_facts")["code"]
+        if require_step and map_sha1 is None:
+            raise LookupError("step 1t (terrain_facts) has not run")
+    facts = [value for _key, value in sorted(rows.items())]
+    return {
+        "schema": 1,
+        "generated_by": "bake/facts/terrain_facts.py",
+        "map": {"sha1": map_sha1 or ""},
+        "areas": areas,
+        "facts": facts,
+    }
 
 
 def relief(name, store_file=None):

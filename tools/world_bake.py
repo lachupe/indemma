@@ -255,7 +255,6 @@ def argument_parser():
     parser.add_argument("--no-settle", action="store_true", help="skip step 4's settle_input pieces (the floors are the land's)")
     parser.add_argument("--areas", default=None, help="the areas of the knowledge layer to apply, by name, with commas (default: every area of pandora_areas.json that is not a draft; 'none' for none). A draft area is applied only when named, and never into data/world")
     parser.add_argument("--pandora-areas", default=os.path.join(PROJECT, "data", "world", "pandora_areas.json"))
-    parser.add_argument("--facts", required=True, help="the terrain facts of this map (release step 1t)")
     parser.add_argument("--facts-hand", default=hand_layer_files.path_of("facts"))
     parser.add_argument("--set", action="append", default=[], metavar="AREA.KEY=VALUE",
                         help="a setting of the knowledge layer for one area, for this run only (as bake.json's facts.areas.<area>.<key>): --set misty-block.prior=relief")

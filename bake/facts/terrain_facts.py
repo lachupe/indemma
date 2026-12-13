@@ -5,22 +5,21 @@ Not the TerrainFacts class of bake/ground/terrain_facts.gd.
 An AREA is a parameter: one entry of data/world/pandora_areas.json, resolved on MMapper's graph into its mask by release
 step 1m (bake/inputs/area_masks.py, pieces of the store; Pandora seeds positions, it gives no fact; the user, 2026-11-01).
 The tool turns what its sources know into
-facts about MMapper's rooms and writes terrain_facts.json (release step 1t; generated, never edited by hand); the user's
+facts about MMapper's rooms and writes `terrain_fact` and `terrain_fact_area` pieces (release step 1t); the user's
 file data/world/terrain_facts_hand.json is only read, never written.
 
-  python3 -m bake.facts.terrain_facts --area=noc --out=F    one area; the other areas already in F are kept
-  python3 -m bake.facts.terrain_facts --all --out=F         every area of pandora_areas.json with a mask in the store (the bake's step 1t)
-  python3 -m bake.facts.terrain_facts --area=noc --report   also print the counts, the sign conflicts and the validation
-  python3 -m bake.facts.terrain_facts --selftest            a made-up map and masks; needs no file
+  python3 -m bake.facts.terrain_facts --area=noc             one area; the other areas already in the store are kept
+  python3 -m bake.facts.terrain_facts --all                  every area of pandora_areas.json with a mask in the store (the bake's step 1t)
+  python3 -m bake.facts.terrain_facts --area=noc --report    also print the counts, the sign conflicts and the validation
+  python3 -m bake.facts.terrain_facts --selftest             a made-up map and masks; needs no file
   The readings' facts of every room of the map (reading_facts(), area "*") are the bake's reading facts step on the piece store:
   bake/facts/transform_facts.py (ADR 0256).
-  options: --map=adra.xml --areas=... --out=... --hand=... --bake=data/world/bake.json --dry
-           --elevation=run|off|FILE   MapElevation's word records: run tools/terrain_facts.gd headless (default),
-                                      skip them, or read a dump already made
+  options: --map=adra.xml --areas=... --store=... --hand=... --bake=data/world/bake.json --dry
+           --elevation=run|off        MapElevation's word records: read step 3l's layout_elevation pieces (default) or skip them
 
 Sources (sigma in units; the owner of each vertical fact is in docs/current/map-knowledge.md, "Terrain facts"):
   room_desc  (sigma 1.5) the bake's slope_cues() (bake/shared/slope_words.py) as `rise`; the word lists for `peak`, `valley` and `river`
-             (plan 3.1); MapElevation's word records (tools/terrain_facts.gd) as `rise` and `storey`.
+             (plan 3.1); MapElevation's word records (step 3l layout_elevation pieces) as `rise` and `storey`.
   reading    (TODO Y.1, docs/readings-proposals/heights.md; only in an area whose entry says "readings": "soft",
              none today) the room readings' `rises`, `elevation` and `height.drop_below` as `rise`, `peak`,
              `valley` and `storey`, sigma by the reader's basis: stated 0.8, implied 1.2, context 1.5. A context
@@ -33,18 +32,17 @@ import collections
 import json
 import os
 import re
-import subprocess
 import sys
-import tempfile
 
 from bake.shared import exit_rule  # noqa: E402
 from bake.inputs import area_masks, pandora_survey  # noqa: E402
 from bake.shared import keys as room_keys  # noqa: E402
-from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
+from bake.shared import paths as store_paths  # noqa: E402
 from bake.shared import lexicon, slope_words, vocab  # noqa: E402
-from bake.inputs import landform_facts as lf  # noqa: E402  (relief rows and landform verdicts: the audit's C1 and F2)
+from bake.inputs import landform_facts as lf  # noqa: E402
 from bake.inputs.room_reading import STOREY_STANCES  # noqa: E402
 
+NAME = 'terrain_facts'
 ROOT = store_paths.ROOT
 SCHEMA = 1
 KINDS = ('rise', 'peak', 'valley', 'river', 'storey')
@@ -148,7 +146,7 @@ def cue_facts(area, mm, keys, rev):
 
 
 def elevation_facts(records, area, mm, keys, rev):
-    """MapElevation's word records (tools/terrain_facts.gd): an up/down pair of rooms beside each other whose
+    """MapElevation's word records (step 3l layout_elevation pieces): an up/down pair of rooms beside each other whose
     words give a step. terrain, cave and water pairs are land (`rise`, from the lower to the upper room); a ramp,
     a shaft or a tree is a storey the land does not own (`storey`)."""
     facts = {}
@@ -839,25 +837,27 @@ def check_hand(hand, ids, keyset):
     return bad, notes
 
 
-# --- The Godot dump ------------------------------------------------------------------------------------------
-
-def run_elevation(map_path, mask_ids, label):
-    """tools/terrain_facts.gd through the Godot slots, on the map alone (an empty bake folder, no height story, the way rules); the
-    records, or None with the reason printed."""
-    with tempfile.TemporaryDirectory(prefix='terrain_facts_', dir=store_paths.scratch()) as tmp:
-        rooms_file, out, empty = os.path.join(tmp, 'rooms.json'), os.path.join(tmp, 'elevation.json'), os.path.join(tmp, 'no_land')
-        os.makedirs(empty)
-        with open(rooms_file, 'w') as handle:
-            json.dump(sorted(mask_ids), handle)
-        command = ['env', 'MUME_WORLD_FINE=' + empty, 'INDEMMA_HEIGHTS=off', 'tools/godot_slot.sh', './run.sh', '--headless', '--script', 'tools/terrain_facts.gd', '--',
-                   '--map=' + map_path, '--area=' + label, '--rooms=' + rooms_file, '--out=' + out]
-        done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
-        if done.returncode != 0 or not os.path.exists(out):
-            print('terrain_facts.gd failed (%d):\n%s' % (done.returncode, (done.stdout + done.stderr)[-1500:]),
-                  file=sys.stderr)
-            return None
-        with open(out, encoding='utf-8') as handle:
-            return json.load(handle)['records']
+def run_elevation(mask_ids, store_file=None):
+    from bake.layout_rooms import transform_layout_rooms as layout
+    from bake.shared.store import NoStore, Store, store_path
+    try:
+        store = Store(store_file or store_path(), create=False)
+    except NoStore as error:
+        print('terrain_facts: cannot read layout_elevation pieces (%s): run step 3l first' % error, file=sys.stderr)
+        return None
+    try:
+        tx = store.reader()
+        meta = tx.get(layout.OUTPUT, layout.META)
+        raw = tx.all(layout.ELEVATION)
+    finally:
+        store.close()
+    if not isinstance(meta, dict) or meta.get('schema') != layout.SCHEMA:
+        print('terrain_facts: step 3l has not written producer schema %d: run step 3l first' % layout.SCHEMA, file=sys.stderr)
+        return None
+    keep = {str(int(i)) for i in mask_ids} if mask_ids else None
+    records = [rec for rec in raw.values() if not keep or str(rec['lower']) in keep or str(rec['upper']) in keep]
+    records.sort(key=lambda r: (int(r['lower']), int(r['upper'])))
+    return records
 
 
 # --- One run ---------------------------------------------------------------------------------------------------
@@ -943,14 +943,20 @@ def generate(mm, keys, masks, configs, hand, bake_path, records, rev_map, previo
     return data, report
 
 
-def write(data, path):
-    """The output file: the header and the areas table, then one fact to a line (a diff shows a fact at a time)."""
-    head = {k: v for k, v in data.items() if k != 'facts'}
-    lines = [json.dumps(head, sort_keys=True)[:-1] + ', "facts": [']
-    lines += [json.dumps(f) + (',' if n + 1 < len(data['facts']) else '') for n, f in enumerate(data['facts'])]
-    lines.append(']}')
-    with open(path, 'w', encoding='utf-8') as handle:
-        handle.write('\n'.join(lines) + '\n')
+def write_store(data, rev_map, store_file=None):
+    from bake.shared import step_pieces
+    from bake.shared.store import Store, store_path
+    store = Store(store_file or store_path())
+    try:
+        with store.tx() as tx:
+            facts_doc = {f['id']: f for f in data['facts']}
+            areas_doc = dict(data['areas'])
+            facts_changed = step_pieces.put_sections(tx, step_pieces.TERRAIN_FACT, facts_doc, NAME)
+            areas_changed = step_pieces.put_sections(tx, step_pieces.TERRAIN_FACT_AREA, areas_doc, NAME)
+            tx.set_step(NAME, rev_map)
+    finally:
+        store.close()
+    return facts_changed, areas_changed
 
 
 def print_report(data, report):
@@ -1054,10 +1060,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--map', default=store_paths.map_path())
     ap.add_argument('--areas', default=os.path.join(ROOT, 'data/world/pandora_areas.json'))
-    ap.add_argument('--out')
+    ap.add_argument('--store', default=None)
     ap.add_argument('--hand', default=None, help='the hand facts (default data/world/terrain_facts_hand.json, bake.inputs.hand_layers)')
     ap.add_argument('--bake', default=os.path.join(ROOT, 'data/world/bake.json'))
-    ap.add_argument('--elevation', default='run')
+    ap.add_argument('--elevation', default='run', choices=('run', 'off'))
     ap.add_argument('--readings', default=os.path.join(ROOT, 'data/world/readings'),
                     help='the stored room readings, read only for an area whose entry says "readings": "soft"')
     ap.add_argument('--area')
@@ -1070,8 +1076,6 @@ def main(argv=None):
         return 1 if selftest() else 0
     if not a.area and not a.all:
         ap.error('name an area with --area=<name>, or --all')
-    if not a.out:
-        ap.error('--out=<file> (the bake makes it as step 1t: python3 -m bake.step_folders try 1t)')
     if not os.path.exists(a.map):
         print('missing map %s' % a.map, file=sys.stderr)
         return 2
@@ -1087,41 +1091,47 @@ def main(argv=None):
     mm = pandora_survey.load_mmapper(a.map)
     rev_map = room_keys.file_hash(a.map, 'sha1')
     keys = room_keys.overlay_keys(mm)
-    masks, problem = area_masks.load_for_map(mm, keys)
+    masks, problem = area_masks.load_for_map(mm, keys, a.store)
     if problem:
         print(problem, file=sys.stderr)
         return 2
     ids_of = {keys[i]: i for i in mm}
     records = None
     if a.elevation != 'off':
-        if a.elevation == 'run':
-            wanted = sorted({ids_of[key] for c in configs if c['name'] in masks
-                             for key in masks[c['name']].get('mask', []) if key in ids_of})
-            records = run_elevation(a.map, wanted, a.area or 'all')
-            if records is None:
-                return 2
-        else:
-            with open(a.elevation, encoding='utf-8') as handle:
-                records = json.load(handle)['records']
+        wanted = sorted({ids_of[key] for c in configs if c['name'] in masks
+                         for key in masks[c['name']].get('mask', []) if key in ids_of})
+        records = run_elevation(wanted, store_file=a.store)
+        if records is None:
+            return 2
     previous = None
-    if os.path.exists(a.out):
-        with open(a.out, encoding='utf-8') as handle:
-            previous = json.load(handle)
-    if a.all:
-        previous = None
+    if not a.all:
+        from bake.shared import step_pieces
+        from bake.shared.store import NoStore
+        try:
+            previous = step_pieces.terrain_facts(a.store)
+        except NoStore:
+            previous = None
+        if previous and previous['areas'] and previous['map']['sha1'] != rev_map:
+            print('the store holds facts of another map: run --all', file=sys.stderr)
+            return 2
     readings = None
     if any(c.get('readings') in READING_MODES for c in configs):
         readings = load_readings(mm, a.readings)
     data, report = generate(mm, keys, masks, configs, hand, a.bake, records, rev_map, previous,
                             readings=readings)
     if not a.dry:
-        write(data, a.out)
+        facts_changed, areas_changed = write_store(data, rev_map, a.store)
+    else:
+        facts_changed = areas_changed = 0
     if a.report or report['problems']:
         print_report(data, report)
     else:
         for name, info in sorted(report['areas'].items()):
             print('%s%s: %d facts, %d sign conflicts' % (name, ' [draft]' if info['draft'] else '', info['facts'],
                                                          data['areas'][name].get('conflicts', 0)))
+        if not a.dry:
+            print('terrain facts: %d facts (%d changed), %d areas (%d changed)' % (
+                len(data['facts']), facts_changed, len(data['areas']), areas_changed))
     return 1 if report['problems'] else 0
 
 

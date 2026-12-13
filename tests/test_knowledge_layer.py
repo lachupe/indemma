@@ -11,6 +11,7 @@ from pathlib import Path
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
@@ -18,6 +19,7 @@ sys.path[:0] = [ROOT]
 from bake.land.knowledge import load_layer  # noqa: E402
 from bake.shared import map_seed  # noqa: E402
 from bake.shared.common import sha1_of  # noqa: E402
+from bake.shared.store import Store  # noqa: E402
 
 
 class AreasAskedAreApplied(unittest.TestCase):
@@ -31,10 +33,22 @@ class AreasAskedAreApplied(unittest.TestCase):
         self.map = self.root / "map"
         map_seed.write(self.map, map_seed.Seed([], rooms, []))
         self.rooms = {str(room_id): {} for room_id in range(4)}
-        self.paths = {name: str(self.root / f"{name}.json") for name in ("areas", "facts", "hand", "relief")}
+        self.paths = {name: str(self.root / f"{name}.json") for name in ("areas", "hand", "relief")}
         self.write("areas", {"areas": [{"name": "hills", "kind": "surface"}, {"name": "sketch", "kind": "surface", "draft": True}]})
-        self.write("facts", {"map": {"sha1": sha1_of(str(self.map))}, "facts": []})
+        self.store_file = str(self.root / "pieces.sqlite")
+        patch = mock.patch.dict(os.environ, {"MUME_BAKE_STORE": self.store_file})
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.stamp(sha1_of(str(self.map)))
         self.masks = {"hills": {"ok": True, "mask": [map_seed.room_key(0, "100")], "border": []}}
+
+    def stamp(self, sha1):
+        store = Store(self.store_file)
+        try:
+            with store.tx() as tx:
+                tx.set_step("terrain_facts", sha1)
+        finally:
+            store.close()
 
     def write(self, name, data):
         Path(self.paths[name]).write_text(json.dumps(data))
@@ -48,8 +62,14 @@ class AreasAskedAreApplied(unittest.TestCase):
             self.layer(None)
 
     def test_facts_of_another_map_stop_the_default_bake(self):
-        self.write("facts", {"map": {"sha1": "0" * 40}, "facts": []})
+        self.stamp("0" * 40)
         with self.assertRaisesRegex(SystemExit, "made from another map"):
+            self.layer(None)
+
+    def test_a_store_step_1t_has_not_run_in_stops_the_default_bake(self):
+        os.remove(self.store_file)
+        Store(self.store_file).close()
+        with self.assertRaisesRegex(SystemExit, "step 1t"):
             self.layer(None)
 
     def test_an_area_step_1m_found_faulty_stops_the_default_bake(self):

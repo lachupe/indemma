@@ -97,10 +97,9 @@ FAR_READS = world_files((
     "side_banks.json", "cuts.bin", "ledges.json", "ledges.var", "heights.json", "heights.var", "massifs.json", "massifs.var", "surface.json",
     "surface.var"))
 FOUND_WRITES = "writes the found layer under data/, which has one writer"
-MAP_STAMPS = (("1t", "terrain_facts.json"),)
 AREA_READS = (("store", "area_mask"),)
-SMALL_READS = (("store", "relief"), ("store", "fact"), ("store", "settle_input"), ("store", "census_storyoff"))
-BAKE_READS = MAP_STAMPS + AREA_READS + SMALL_READS + (("2p", "people.json"), ("3", "edges.json.gz"), ("3l", "front_stairs.json"))
+SMALL_READS = (("store", "terrain_fact"), ("store", "terrain_fact_area"), ("store", "relief"), ("store", "fact"), ("store", "settle_input"), ("store", "census_storyoff"))
+BAKE_READS = AREA_READS + SMALL_READS + (("2p", "people.json"), ("3", "edges.json.gz"), ("3l", "front_stairs.json"))
 FACTS_HAND = os.path.relpath(hand_layer_files.path_of("facts"), PROJECT)
 LAND_FILES = ("classes.bin", "corridors.bin", "cuts.bin", "edges.json.gz", "edges.var", "faces.bin", "far_rivers.bin", "ground.bin", hand_receipts.FILE,
         "height.bin", "height_fine.bin", "heights.json", "heights.var", "land_cells.bin", "landform_groups.json", "manifest.json", "masses.json",
@@ -152,7 +151,7 @@ SIDE_READS = ("world.json", "height_fine.bin", "height.bin", "classes.bin", "cut
               "surface.json", "mouth_seats.json", "planes_faces.json", "side_land.json", "side_kinds.json", "water.json", "sea_mask.bin", landform_field.GROUPS, landform_field.ROOMS)
 GODOT_PEOPLE_ROOMS_STAIRS = (("2p", "people.json"), ("2p", "people.var"), ("3r", "rooms.json.gz"), ("3r", "rooms.var"), ("3l", "front_stairs.json"),
                              ("3l", "front_stairs.var"))
-RELEASE_FILES = (("1t", "terrain_facts.json"), ("2p", "people.json"), ("2p", "people.var"), ("3r", "rooms.json.gz"), ("3r", "rooms.var"), ("3l", "front_stairs.json"),
+RELEASE_FILES = (("2p", "people.json"), ("2p", "people.var"), ("3r", "rooms.json.gz"), ("3r", "rooms.var"), ("3l", "front_stairs.json"),
                  ("3l", "front_stairs.var")) + world_files(WORLD_FILES) + (("8w", WAYS_RECORDS), ("8w", "ways.var"), ("8", "*"), ("8o", "*"),
                  ("8i", "*"), ("8x", "*"), ("8f", "*"), ("8te", "room_tiles.bin"))
 ROOM_TILES_READS = world_files((
@@ -166,9 +165,6 @@ RELEASE_STEPS = {
     "1s": Code(python=("readings_sides",), always=FOUND_WRITES),
     "1m": Code(rows=("area_masks",), entry="bake.inputs.area_masks",
                reads=(("store", "room.pm"),), writes=(("store", "area_mask"),)),
-    "1t": Code(python=("bake.facts.terrain_facts",), godot=("tools/terrain_facts.gd",), files=(GODOT_RUN,), entry="bake.facts.terrain_facts",
-               sources=True, data=(FACTS_HAND,),
-               reads=AREA_READS, writes=("terrain_facts.json",)),
     "1r": Code(rows=("relief",), entry="relief_read", sources=True,
                reads=AREA_READS, writes=(("store", "relief"),)),
     "2": Code(sources=True, python=("bake.facts.transform_facts",), entry="bake.facts.transform_facts",
@@ -180,7 +176,11 @@ RELEASE_STEPS = {
                   writes=tuple(("store", kind) for kind in props_kinds.KINDS + ("props.code",))),
     "3l": Code(sources=True, python=("bake.layout_rooms.transform_layout_rooms",), godot=("bake/steps/layout_rooms.gd",), files=(GODOT_RUN,), data=props_bridge.CODE, entry="bake.layout_rooms.transform_layout_rooms",
                reads=(("2p", "people.json"), ("2p", "people.var"), ("store", "entry"), ("store", "props_room")),
-               writes=("front_stairs.json", "front_stairs.var", ("store", "layout_room"), ("store", "layout_space"), ("store", "layout_stair"), ("store", "layout_storey"), ("store", "layout_land"), ("store", "layout_rooms.code"))),
+               writes=("front_stairs.json", "front_stairs.var", ("store", "layout_room"), ("store", "layout_space"), ("store", "layout_stair"), ("store", "layout_storey"), ("store", "layout_land"), ("store", "layout_elevation"), ("store", "layout_rooms.code"))),
+    "1t": Code(rows=("terrain_facts",), entry="bake.facts.terrain_facts",
+               sources=True, data=(FACTS_HAND,),
+               reads=AREA_READS + (("store", "layout_elevation"),),
+               writes=(("store", "terrain_fact"), ("store", "terrain_fact_area"))),
     "3": Code(sources=True, python=("bake.edges.transform_edges",), entry="bake.edges.transform_edges",
               reads=tuple(("store", kind) for kind in ("room", "exit", "cell", "entry", "people", "layout_room", "layout_space", "props_room")),
               writes=("edges.json.gz", "edges.var") + tuple(("store", kind) for kind in ("edge", "door", "exit_door", "side_row", "frame", "world_moved", "model", "edge_land", "edge_table", "edge_room", "edge_reads", "edge_kept", "edge_fact", "edges.code"))),
@@ -278,19 +278,17 @@ RELEASE_STEPS = {
 
 def command(tier, map, out, *, arda=None, edges=None,
             label=None, snapshot_run=None, workers=None, dump=None, from_stage=None,
-            people=None, front_stairs=None, edge_land=None, keep=None, facts=None):
+            people=None, front_stairs=None, edge_land=None, keep=None):
     """The argv of one world_bake.py run of `tier` (module doc) into `out`. Paths are written as given; the flags a tier
     does not take are ignored (`workers` and `dump` are the baseline's). `keep`: the release stages' kept states, stage 1's out/ folder it
     writes them into, stage 2's in/ folder it reads them from."""
     if tier not in TIERS:
         raise ValueError("no tier %s: %s" % (tier, ", ".join(TIERS)))
-    missing = [name for name, given in (("edges", edges), ("front_stairs", front_stairs), ("people", people),
-                                        ("facts", facts)) if not given]
+    missing = [name for name, given in (("edges", edges), ("front_stairs", front_stairs), ("people", people)) if not given]
     if missing:
         raise ValueError("tier %s: no %s (the steps' files the bake reads; no default)" % (tier, ", ".join(missing)))
     release = tier.startswith("release")
-    argv = [PYTHON, WORLD_BAKE, "--map", map, "--edges", edges, "--front-stairs", front_stairs, "--people", people,
-            "--facts", facts]
+    argv = [PYTHON, WORLD_BAKE, "--map", map, "--edges", edges, "--front-stairs", front_stairs, "--people", people]
     if tier.startswith("baseline"):
         argv += ["--arda", arda, "--surface-workers", str(workers)]
         argv += (["--surface", "quick", "--story-passes", "1", "--planes-faces", "off", "--surface-dump", dump] if tier == "baseline-fast"
@@ -327,18 +325,15 @@ def step_in(work, tag, name):
 
 
 def stamps(map, work):
-    """The steps that make the knowledge layer's map-bound files from this commit's sources, before every step that reads them:
-    [(tag, title, argv)]. Step 1m puts the area masks into the store; 1t and 1r read them there, 1t writes `work`/1t/out/ and 1r writes `relief` pieces into the store."""
     masks = [PYTHON, "-m", "bake.inputs.area_masks"]
-    facts = [PYTHON, "-m", "bake.facts.terrain_facts", "--all", "--map=%s" % map, "--out=%s" % step_file(work, "1t", "terrain_facts.json")]
     relief = [PYTHON, "tools/relief_read.py", "--restamp", "--map=%s" % map]
     return [("1m", "the area masks on MMapper's graph, as pieces (bake/inputs/area_masks.py)", masks),
-            ("1t", "terrain facts of this map and its area masks (bake/facts/terrain_facts.py)", facts),
             ("1r", "the relief reading stamped with this map (tools/relief_read.py --restamp)", relief)]
 
 
 def inputs(map, work):
     facts = [PYTHON, "-m", "bake.facts.transform_facts", "--map=%s" % map]
+    terrain_facts = [PYTHON, "-m", "bake.facts.terrain_facts", "--all", "--map=%s" % map]
     bake_facts = [PYTHON, "-m", "bake.inputs.bake_facts_step", "--map=%s" % map]
     edges = [PYTHON, "-m", "bake.edges.transform_edges", "--map=%s" % map, "--out=%s" % step_file(work, "3", "edges.json.gz")]
     people = [PYTHON, "-m", "bake.people.transform_people", "--map=%s" % map, "--out=%s" % people_file(work)]
@@ -349,6 +344,7 @@ def inputs(map, work):
     return [("2", "reading facts", facts), ("2p", "people: who built each room (bake/inputs/folk.py)", people),
             ("props", "props: which props every room gets, decided from the readings and the word rules (bake/props/)", props),
             ("3l", "rooms layout: the layout the room facts read (bake/layout_rooms/transform_layout_rooms.py)", layout_rooms),
+            ("1t", "terrain facts: of this map and its area masks (bake/facts/terrain_facts.py)", terrain_facts),
             ("3", "edges: every side one edge with its kind", edges),
             ("3r", "rooms: every room's facts (bake/rooms/transform_rooms.py)", rooms),
             ("4", "bake facts: settle input and census (story off)", bake_facts)]
@@ -360,7 +356,7 @@ def main(argv=None):
     one = sub.add_parser("command")
     one.add_argument("tier", choices=TIERS)
     for name in ("map", "out", "arda", "edges", "label", "snapshot-run", "workers", "dump",
-                 "from-stage", "people", "front-stairs", "edge-land", "keep", "facts"):
+                 "from-stage", "people", "front-stairs", "edge-land", "keep"):
         one.add_argument("--" + name)
     two = sub.add_parser("inputs")
     for name in ("map", "work"):
@@ -373,8 +369,7 @@ def main(argv=None):
         lines = command(a.tier, a.map, a.out, arda=a.arda, edges=a.edges,
                         label=a.label, snapshot_run=a.snapshot_run, workers=a.workers, dump=a.dump,
                         from_stage=a.from_stage, front_stairs=a.front_stairs,
-                        people=a.people, edge_land=a.edge_land, keep=a.keep,
-                        facts=a.facts)
+                        people=a.people, edge_land=a.edge_land, keep=a.keep)
         print("\n".join(lines))
     elif a.what in ("inputs", "stamps"):
         for tag, name, line in (inputs if a.what == "inputs" else stamps)(a.map, a.work):

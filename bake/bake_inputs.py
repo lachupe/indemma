@@ -110,7 +110,7 @@ NOT_READ = tuple(os.path.relpath(hand_layer_files.path_of(layer), PROJECT).repla
 ARGUMENT_INPUTS = {"map": "read", "arda": "fit", "edges": "fine_field", "edge_land": "fine_field",
                    "front_stairs": "planes",
                    "people": "read",
-                   "recipe": "read", "found": "read", "spaces": "read", "statements": "solve", "facts": "solve", "facts_hand": "solve",
+                   "recipe": "read", "found": "read", "spaces": "read", "statements": "solve", "facts_hand": "solve",
                    "pandora_areas": "solve",
 }
 

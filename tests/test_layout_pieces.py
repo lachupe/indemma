@@ -37,7 +37,9 @@ def made_for(catalogue_ids, stairs=None):
                 "land": {"bridges": [], "decks": {}, "under": [], "afloat": [], "over_by_hand": [],
                          "frames": {}, "spaces": {}, "house_floors": [], "land": {},
                          "way_down_reach": 1.7, "way_hole_margin": 0.5},
-            }}
+            },
+            "elevation": [{"lower": "1", "upper": "9", "group_kind": "terrain", "word": "cliff", "step": 3.0,
+                           "found": "cliff", "where": "the names", "sentence": "", "step_by": ""}]}
 
 
 class Pieces(unittest.TestCase):
@@ -46,7 +48,7 @@ class Pieces(unittest.TestCase):
         out = T.pieces(made, {"1": "k1", "9": "k9"})
         self.assertEqual(out[(T.SPACE, "space:inn")], made["spaces"]["space:inn"])
         self.assertEqual(out[(T.SPACE, "space:mine")], made["spaces"]["space:mine"])
-        self.assertEqual(set(out[(T.OUTPUT, T.META)]), {"paths_drawn", "has_elevation"})
+        self.assertEqual(set(out[(T.OUTPUT, T.META)]), {"schema", "paths_drawn", "has_elevation"})
         self.assertEqual(sorted(k for k in out if k[0] == T.OUTPUT), [(T.OUTPUT, "k1"), (T.OUTPUT, "k9"), (T.OUTPUT, T.META)])
 
     def test_a_rooms_front_stair_is_its_own_piece_under_the_rooms_key(self):
@@ -82,6 +84,7 @@ class Pieces(unittest.TestCase):
             self.assertTrue({(T.OUTPUT, T.META), (T.SPACE, "k1")}.issubset(meta_pieces))
             self.assertIn((T.STOREY, "storeys"), meta_pieces)
             self.assertIn((T.LAND, "bridges"), meta_pieces)
+            self.assertIn((T.ELEVATION, "1|9"), meta_pieces)
 
 
 class Runs(unittest.TestCase):

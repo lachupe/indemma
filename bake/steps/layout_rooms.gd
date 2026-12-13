@@ -1,6 +1,6 @@
 extends SceneTree
 
-const SCHEMA: int = 13
+const SCHEMA: int = 14
 const SIDES: Array[String] = ["west", "north", "east", "south"]
 const DIRECTIONS: Array[String] = ["west", "north", "east", "south", "up", "down"]
 const VERTICAL: Array[String] = ["up", "down"]
@@ -66,7 +66,27 @@ static func emit_of(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 			if not spaces.has(str(frame)):
 				spaces[str(frame)] = frame_space(layout, frame)
 	return {"schema": SCHEMA, "paths_drawn": layout.paths_drawn, "has_elevation": layout.has_elevation(), "spaces": spaces, "rooms": rooms,
-		"front_stairs": front_stairs, "settle": settle_of(catalogue, layout)}
+		"front_stairs": front_stairs, "settle": settle_of(catalogue, layout), "elevation": elevation_of(layout)}
+
+
+static func elevation_of(layout: MapLayout) -> Array:
+	var records: Array = []
+	for group: Dictionary in layout.elevation_groups:
+		if not bool(group["raised"]):
+			continue
+		for pair: Dictionary in group["pairs"]:
+			var words: Array = pair.get("words", ["none"])
+			if str(words[0]) == "none":
+				continue
+			var sentence: String = str(pair.get("sentence_lower", ""))
+			if sentence.is_empty():
+				sentence = str(pair.get("sentence_upper", ""))
+			records.append({"upper": str(pair["upper"]), "lower": str(pair["lower"]), "group_kind": str(group["kind"]),
+				"word": str(words[0]), "step": float(pair.get("step", words[1])), "found": str(words[2]),
+				"where": str(words[3]), "sentence": sentence, "step_by": str(pair.get("step_by", ""))})
+	records.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return [int(a["lower"]), int(a["upper"])] < [int(b["lower"]), int(b["upper"])])
+	return records
 
 
 static func settle_of(catalogue: MapCatalogue, layout: MapLayout) -> Dictionary:

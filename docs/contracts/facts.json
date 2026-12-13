@@ -2976,6 +2976,25 @@
    "state": "settled"
   },
   {
+   "id": "space.elevation_word",
+   "sees": "which word of a room's name or description says a way climbs or drops, and by how much (MapElevation's word records)",
+   "stage": "3l",
+   "owner": "bake/steps/layout_rooms.gd:elevation_of",
+   "record": "step 3l `layout_elevation` pieces {lower|upper: {lower, upper, group_kind, word, step, found, where}}",
+   "readers": [
+    "bake/facts/terrain_facts.py:elevation_facts"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_terrain_facts.py",
+    "tests/test_layout_pieces.py"
+   ],
+   "drawn_check": "tests/test_terrain_facts.py (step 1t reads the word records only from step 3l's layout_elevation pieces, and refuses a 3l that did not write the producer schema)",
+   "ticket": "FEAT.598",
+   "state": "settled"
+  },
+  {
    "id": "space.level",
    "sees": "how high a space or a lifted room stands",
    "stage": "2-4",

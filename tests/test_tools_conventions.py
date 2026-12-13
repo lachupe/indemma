@@ -31,10 +31,8 @@ class ToolsConventionsTest(unittest.TestCase):
         self.assertEqual(found, [])
 
     def test_no_tool_loops_over_the_command_line_by_hand(self):
-        # HeadlessWorld.argument/flag/list/values/positional; terrain_facts.gd is ARCH.13's file, converted with it
-        left = ("terrain_facts.gd",)
         found = [str(p.relative_to(ROOT)) for p in everywhere("*.gd")
-                 if p.name != "headless_world.gd" and p.name not in left
+                 if p.name != "headless_world.gd"
                  and re.search(r"^\s*for \w+: String in OS\.get_cmdline_user_args\(\):", p.read_text(encoding="utf-8"), re.M)]
         self.assertEqual(found, [])
 

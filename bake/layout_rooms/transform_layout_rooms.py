@@ -29,8 +29,9 @@ SPACE = "layout_space"
 STAIR = "layout_stair"
 STOREY = "layout_storey"
 LAND = "layout_land"
+ELEVATION = "layout_elevation"
 PRODUCER = "bake/steps/layout_rooms.gd"
-SCHEMA = 13
+SCHEMA = 14
 STAIRS_SCHEMA = 1
 META = "meta"
 RUN = {"map": None, "overlay": None, "people": None}
@@ -89,7 +90,7 @@ def produce(map_path, project=PROJECT, say=print):
 
 def pieces(made, keys):
     out = {(OUTPUT, keys[mm_id]): view for mm_id, view in made["rooms"].items() if mm_id in keys}
-    out[(OUTPUT, META)] = {"paths_drawn": bool(made.get("paths_drawn", True)), "has_elevation": bool(made.get("has_elevation", False))}
+    out[(OUTPUT, META)] = {"schema": SCHEMA, "paths_drawn": bool(made.get("paths_drawn", True)), "has_elevation": bool(made.get("has_elevation", False))}
     for space, record in made.get("spaces", {}).items():
         out[(SPACE, space)] = record
     stairs = made["front_stairs"]
@@ -104,6 +105,11 @@ def pieces(made, keys):
         out[(STOREY, section)] = value
     for section, value in settle["land"].items():
         out[(LAND, section)] = value
+    elev = made.get("elevation")
+    if not isinstance(elev, list):
+        raise NotTheEmit("layout_rooms: missing elevation records")
+    for rec in elev:
+        out[(ELEVATION, "%s|%s" % (rec["lower"], rec["upper"]))] = rec
     return out
 
 
@@ -122,7 +128,7 @@ def compute(calls, tx, got):
 
 
 def makers(kind, key, value):
-    return (META,) if kind in (SPACE, STAIR, STOREY, LAND) else (key,)
+    return (META,) if kind in (SPACE, STAIR, STOREY, LAND, ELEVATION) else (key,)
 
 
 def stairs_text(stairs, keys):
@@ -144,7 +150,7 @@ def write_stairs(data, out):
 
 def export(tx, got, out, say=print):
     stairs = dict(tx.all(STAIR))
-    count = len(tx.keys(OUTPUT)) + len(tx.keys(SPACE)) + len(stairs) + len(tx.keys(STOREY)) + len(tx.keys(LAND))
+    count = len(tx.keys(OUTPUT)) + len(tx.keys(SPACE)) + len(stairs) + len(tx.keys(STOREY)) + len(tx.keys(LAND)) + len(tx.keys(ELEVATION))
     if out:
         write_stairs(stairs_text(stairs, got.keys), out)
     say("layout_rooms: %d pieces, the front stairs of %d rooms -> %s" % (count, len(stairs), out))
