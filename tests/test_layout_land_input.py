@@ -57,7 +57,7 @@ class Reader(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        ws._CACHED.clear()
+        ws.pack_cached.cache_clear()
 
     def land(self, **kw):
         return ws.WorldSurface.of_folder(made_land(os.path.join(self.tmp.name, "land"), **kw))

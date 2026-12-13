@@ -38,7 +38,7 @@ class OnLand(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
-        ws._CACHED.clear()
+        ws.pack_cached.cache_clear()
 
     def surface(self, **kw):
         kw.setdefault("land", {(2, 0): HIGH})
