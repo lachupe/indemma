@@ -17,7 +17,7 @@ from bake.shared.tile_pieces import TileRecords, digest_of, window_digest  # noq
 from tests.step_codes import codes  # noqa: E402
 
 TILES = ["a", "b", "c"]
-RECT = {"a": (0, 9, 0, 9), "b": (10, 19, 0, 9), "c": (20, 29, 0, 9)}       # a tile's rectangle (i0, i1, j0, j1)
+RECT = {"a": (0, 9, 0, 9), "b": (10, 19, 0, 9), "c": (20, 29, 0, 9)}
 
 
 def meets(rects):
@@ -73,7 +73,6 @@ class Records(unittest.TestCase):
         self.assertEqual(dirty, set())
         self.assertEqual(replayed["a"], b"out-a")
         self.assertEqual(self.store.db.execute("SELECT by FROM piece WHERE kind='planes.world.tile' AND key='a'").fetchone()[0], "planes.world")
-        # another code key in the base: every tile solved
         self.assertEqual(self.run_once(step="planes.world2", base="planes.land", code="k9")[0], set(TILES))
 
     def test_live_parts_checked_where_solved(self):
@@ -114,6 +113,15 @@ class Records(unittest.TestCase):
         dirty, replayed, _ = self.run_once(code="k2")
         self.assertEqual(dirty, set())
         self.assertEqual(replayed, {"a": b"new-a", "b": b"new-b", "c": b"new-c"})
+
+    def test_a_hold_of_other_code_makes_the_next_run_solve_every_tile(self):
+        self.run_once()
+        with codes({"s": "k2"}):
+            rec = TileRecords("s", store=self.store)
+        self.plan(rec)
+        rec.keep("a", b"other-a")
+        rec.close()
+        self.assertEqual(self.run_once()[0], set(TILES))
 
     def test_a_first_run_stopped_keeps_its_solved_tiles(self):
         with codes({"s": "k"}):

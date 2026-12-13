@@ -73,7 +73,7 @@ class DirtySet(unittest.TestCase):
 
     def test_cursor_is_the_read_seq_not_done_time(self):
         d = self.dirty()
-        with self.store.tx() as tx:     # another step commits during our compute
+        with self.store.tx() as tx:
             tx.put_bytes("edge", "z", b"9", "ingest")
         d.done()
         self.assertEqual(self.dirty().keys("edge"), ["z"])
@@ -89,7 +89,7 @@ class DirtySet(unittest.TestCase):
         with self.assertRaises(store_mod.WrongOwner):
             other.put("out", "y", b"1")
         with self.assertRaises(store_mod.WrongOwner):
-            self.dirty().put("edge", "a", b"1")      # an input is read only
+            self.dirty().put("edge", "a", b"1")
 
     def test_put_value_and_remove(self):
         d = self.dirty()
@@ -111,7 +111,7 @@ class DirtySet(unittest.TestCase):
     def stopped(self, code="c1"):
         d = self.dirty(code)
         d.put("out", "x", b"x1")
-        self.assertTrue(d.checkpoint(0))
+        self.assertTrue(d.checkpoint())
         d.put("out", "y", b"y1")
         d.close()
 
@@ -147,9 +147,18 @@ class DirtySet(unittest.TestCase):
         self.assertFalse(d.resuming)
         self.assertEqual(d.resumed("out"), set())
         d.put("out", "z", b"z1")
-        d.checkpoint(0)
+        d.checkpoint()
         self.assertEqual(self.held_rows(), (1, 1))
         d.close()
+
+    def test_a_dropped_hold_makes_the_run_all(self):
+        self.dirty("c1").done()
+        self.stopped("c2")
+        d = self.dirty("c1")
+        self.assertFalse(d.resuming)
+        self.assertIs(d.keys("edge"), ALL)
+        d.done()
+        self.assertEqual(self.held_rows(), (0, 0))
 
     def test_forget_drops_the_checkpoint(self):
         self.stopped()
@@ -161,7 +170,7 @@ class DirtySet(unittest.TestCase):
     def test_checkpoints_count_in_done(self):
         d = self.dirty()
         d.put("out", "x", b"x1")
-        d.checkpoint(0)
+        d.checkpoint()
         d.put("out", "y", b"y1")
         self.assertEqual(d.done()["changed"], 2)
 
@@ -232,5 +241,5 @@ class EdgeIndex(unittest.TestCase):
         edges = [{"a": "r%d" % (n % 7), "b": "r%d" % ((n * 3) % 11) if n % 5 else None} for n in range(200)]
         for rows in ({"r1": 1}, {"r2": 1, "r9": 1}, {"zz": 1}, {}):
             self.assertEqual(rooms._edges_of({"edges": edges}, rows), [e for e in edges if e.get("a") in rows or e.get("b") in rows])
-        edges.append({"a": "r1", "b": "r1"})           # the same list grown: indexed again
+        edges.append({"a": "r1", "b": "r1"})
         self.assertEqual(rooms._edges_of({"edges": edges}, {"r1": 1}), [e for e in edges if e.get("a") == "r1" or e.get("b") == "r1"])

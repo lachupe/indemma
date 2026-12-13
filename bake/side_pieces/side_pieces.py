@@ -1362,7 +1362,7 @@ def open_gaps(c, ground, memo=None):
     def measure(keys):
         out = census.open_gaps(*args, {k: c.geos[k] for k in keys}, *rest)
         return {k: out.get(k) for k in keys}
-    got = memo.by_view("side_census", views, compute_many=measure, common=memo.box_view(ground))
+    got = memo.by_view("side_census", views, lambda k: measure([k])[k], common=memo.box_view(ground))
     return {k: got[k] for k in c.geos if got[k] is not None}
 
 

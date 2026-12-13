@@ -12,7 +12,7 @@ from __future__ import annotations
 
 import heapq
 import multiprocessing as mp
-from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, as_completed, wait
 import os
 import time
 
@@ -150,6 +150,30 @@ class pooled:
 
     def imap(self, fn, items, chunksize=None):
         return imap(fn, items, self.workers, self.step, chunk=chunksize, isolate=self.isolate)
+
+
+def as_done(fn, items, workers, step="pmap", isolate=False, min_items=MIN_KEYS):
+    """(item, fn(item)) for every item, each handed back the moment its worker finishes it (in no set order): for a step that puts each
+    result in the store as it comes, so a stopped run keeps every one finished (bake/shared/dirty.py checkpoint()). One item a part; the
+    rest as imap()."""
+    items = list(items)
+    t0 = time.time()
+    if in_worker() or (not isolate and (workers <= 1 or len(items) < min_items)):
+        for item in items:
+            yield item, fn(item)
+        RUNS.append((step, len(items), 1, time.time() - t0, 0))
+        return
+    peak = 0
+    pool = _executor(max(1, min(workers, len(items))), (fn, [[item] for item in items]))
+    try:
+        futures = {pool.submit(_run_chunk, index): index for index in range(len(items))}
+        for future in as_completed(futures):
+            part, mb = future.result()
+            peak = max(peak, mb)
+            yield items[futures[future]], part[0]
+    finally:
+        pool.shutdown(wait=True, cancel_futures=True)
+    RUNS.append((step, len(items), workers, time.time() - t0, peak))
 
 
 def map_ordered(fn, items, workers, step="pmap", min_items=MIN_KEYS):

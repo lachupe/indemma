@@ -25,11 +25,11 @@ The user (2026-12-13): "every step is RESUMABLE", "Partial results have to be ex
 and removals so far with the code the run has run so far (the store's `held` row; the keys in `held_key`), never the cursor. The next
 Dirty of the step takes them up when that code is unchanged and no input kind moved since the stopped run read the store: it starts
 from the stopped run's cursor and code state (ALL stays ALL), and resumed(kind) are the keys the stopped run finished, which the step
-does not compute again. Otherwise the held keys are dropped at its first commit. done() ends the hold.
+does not compute again. Otherwise the step's pieces are a mix of two runs, so the run is ALL and the held keys are dropped at its first
+commit. done() ends the hold. A step commits each result as it is done: nothing finished is lost.
 """
 from __future__ import annotations
 
-import time
 import weakref
 
 from bake.shared import code_ran
@@ -49,7 +49,6 @@ class _All:
 
 
 ALL = _All()
-HOLD_S = 5.0
 
 
 class Dirty:
@@ -77,7 +76,7 @@ class Dirty:
         self.puts, self.removals = {}, {}
         self.counts = {"changed": 0, "same": 0, "removed": 0}
         self._held = {}
-        self._held_key, self._drop_held, self._last_hold = None, False, None
+        self._held_key, self._drop_held = None, False
         self.resuming = False
         held = db.execute("SELECT code, seen, read, whole FROM held WHERE name=?", (step,)).fetchone()
         if held is not None:
@@ -89,7 +88,7 @@ class Dirty:
                 for kind, key in db.execute("SELECT kind, key FROM held_key WHERE name=?", (step,)):
                     self._held.setdefault(kind, set()).add(key)
             else:
-                self._drop_held = True
+                self._drop_held, self.all = True, True
 
     def _moved(self):
         if self._changed is None:
@@ -161,14 +160,10 @@ class Dirty:
             self.counts[name] += tx.puts.get(name, 0)
         self.puts, self.removals = {}, {}
 
-    def checkpoint(self, every=None):
-        """Commit the puts and removals so far, and the code run so far, as this run's held pieces (module doc); not the cursor. `every`:
-        seconds, at most one commit in that time (None: HOLD_S; 0: now). Returns True when it committed."""
-        now = time.monotonic()
-        wait = HOLD_S if every is None else every
-        if self._last_hold is not None and now - self._last_hold < wait:
-            return False
-        if not self.puts and not self.removals and self._last_hold is not None:
+    def checkpoint(self):
+        """Commit the puts and removals so far, and the code run so far, as this run's held pieces (module doc); not the cursor. Returns
+        True when it committed."""
+        if not self.puts and not self.removals and self._held_key is not None and not self._drop_held:
             return False
         with self.store.tx() as tx:
             keys = sorted(self.puts)
@@ -185,7 +180,6 @@ class Dirty:
             self._count(tx)
         for kind, key in keys:
             self._held.setdefault(kind, set()).add(key)
-        self._last_hold = now
         return True
 
     def done(self):

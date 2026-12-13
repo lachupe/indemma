@@ -14,7 +14,6 @@ room's frame (bake/ways/way_records.py RoomFrame, FIX.905).
 
     python3 -m unittest tests.test_way_records_contract
 """
-# reads: world
 import json
 import os
 import re
@@ -152,7 +151,7 @@ class Records(unittest.TestCase):
         self.assertEqual([round(v, 2) for v in way_records.hole_box(a, cell)], [0.8, 1.1, 5.5, 2.9])
 
     def test_a_way_over_the_ground_or_an_arrow_has_no_opening_of_its_own(self):
-        end = {"at": [0.0, 0.0], "facing": 0.0, "size": [2.0, 2.0], "way": "steps", "placed_by": "ground", "ground": True}   # encode() gives it no shape
+        end = {"at": [0.0, 0.0], "facing": 0.0, "size": [2.0, 2.0], "way": "steps", "placed_by": "ground", "ground": True}
         a = way_records.anchor_of(end)
         self.assertIsNone(way_records.hole_box(a, way_records.RoomFrame((0.0, 0.0))))
         self.assertIsNone(way_records.piece_box("down", a, way_records.RoomFrame((0.0, 0.0))))

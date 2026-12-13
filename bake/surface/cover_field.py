@@ -513,7 +513,7 @@ def solve(window, todo, workers, done=None):
     SOLVING["window"] = window
     out = {}
     try:
-        for at, blob in piece_runner.imap(solve_one, todo, workers, step="cover_field", min_items=2):
+        for _at, (at, blob) in piece_runner.as_done(solve_one, todo, workers, step="cover_field", min_items=2):
             out[at] = blob
             if done is not None:
                 done(at, blob)

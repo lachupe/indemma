@@ -132,7 +132,7 @@ def runs_labels(runs, shape, dtype=np.int32, code=None):
     return out
 
 
-RIM_DECIMALS = 2     # a plate's rim is written to 0.01 unit: its readers allow RIM_MARGIN 0.3 (room_ground.gd), a third decimal is only size
+RIM_DECIMALS = 2
 
 
 def rim_rounded(doc):

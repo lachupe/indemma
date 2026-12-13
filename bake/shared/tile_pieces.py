@@ -220,7 +220,7 @@ class TileRecords:
         d.put(self.kind("tile"), tile, outcome)
         d.put(self.kind("tile_in"), tile, dict(self.new["tile_in"].get(tile) or {}, **(live or {})))
         self.kept.add(tile)
-        d.checkpoint(0 if len(self.kept) == 1 else None)
+        d.checkpoint()
 
     def finish(self, outcomes, live=None, order=None, failed=()):
         """Put the step's pieces: `outcomes` {tile: bytes} of every tile that has one (solved here or replayed; None: this step's kept

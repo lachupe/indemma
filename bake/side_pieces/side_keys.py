@@ -51,7 +51,6 @@ MARGIN = 64.0
 PAD = 32.0
 PICKLE = 4
 LEVEL = 3
-PART = 256
 
 
 def pack(data):
@@ -383,7 +382,7 @@ class Memo:
     def _fresh(d, kind, step, todo, fn):
         """{key: fn(key)} for `todo`, each put as `kind` and committed as it comes (Dirty.checkpoint()): a stopped run keeps them."""
         fresh = {}
-        for k, data in zip(todo, piece_runner.imap(fn, todo, piece_runner.workers_for(step, len(todo)), step)):
+        for k, data in piece_runner.as_done(fn, todo, piece_runner.workers_for(step, len(todo)), step):
             fresh[k] = data
             d.put(kind, k, data)
             d.checkpoint()
@@ -449,11 +448,11 @@ class Memo:
             d.close()
         return out
 
-    def by_view(self, step, views, compute=None, compute_many=None, common=None):
+    def by_view(self, step, views, compute, common=None):
         """{key: value} for every key of `views` ({key: the canon() of what the call for `key` reads}): computed again where its view changed
         (step `step`_view's kind `step`_view:in, read by step `step`, whose kind `step`:out holds the pickled values), every key where
-        `common` (the bytes of what every call reads) changed. `compute(key)` one at a time, or `compute_many([keys])` -> {key: value} (a
-        pool). The frames' land (frame_land.make_all()) and the frames' storeys (side_frames.lay_storeys()) run through this."""
+        `common` (the bytes of what every call reads) changed. `compute(key)` runs in the pool, each value put as it is done. The frames'
+        land (frame_land.make_all()), the frames' storeys (side_frames.lay_storeys()) and the sides' census run through this."""
         vstep, vkind, okind = step + "_view", step + "_view:in", step + ":out"
         ckind = step + "_view:common"
         v = Dirty(vstep, [], store=self.store)
@@ -473,13 +472,8 @@ class Memo:
             dirty = (set(views) if moved is ALL or moved_common or self.models_changed() else set(moved)) - self._held(d, okind)
             kept = d.all_bytes(okind)
             todo = [k for k in sorted(views) if k in dirty or k not in kept]
-            if compute_many is not None:
-                parts = [todo[at:at + PART] for at in range(0, len(todo), PART)]
-                made = (kv for part in parts for kv in compute_many(part).items())
-            else:
-                made = zip(todo, piece_runner.imap(compute, todo, piece_runner.workers_for(step, len(todo)), step))
             fresh = {}
-            for k, value in made:
+            for k, value in piece_runner.as_done(compute, todo, piece_runner.workers_for(step, len(todo)), step):
                 fresh[k] = pack(pickle.dumps(value, protocol=PICKLE))
                 d.put(okind, k, fresh[k])
                 d.checkpoint()

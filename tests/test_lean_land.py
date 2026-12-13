@@ -60,11 +60,11 @@ class AfterPlanes(unittest.TestCase):
         book = {}
         with mock.patch.object(world_bake.hand_receipts, "write") as write:
             paint, sides = self.run_stage(False, finished={"receipts": book})
-        self.assertIs(sides.call_args.args[4], book)          # FIX.832 slice c: the one book, passed in, no second record
+        self.assertIs(sides.call_args.args[4], book)
         write.assert_called_once_with("/nowhere/out", book)
         with mock.patch.object(world_bake.hand_receipts, "write") as write:
             self.run_stage(True, finished={"receipts": book})
-        write.assert_not_called()                             # lean stage 1: the story's write stands, the side stage did not run
+        write.assert_not_called()
 
     def test_stage_two_stops_the_release_on_the_side_checks(self):
         failing = mock.Mock(side_effect=SystemExit("side pieces: 1 rule failures (T0/T1/T3/T7/T8/T9), 0 in frames"))
@@ -105,7 +105,7 @@ class StageTwoReplay(unittest.TestCase):
         """A dry run keeps no release, so stage 2 has no touched file and solves every tile (the replay itself is test_bake_touched's)."""
         done = subprocess.run(["bash", os.path.join(ROOT, "bake/release.sh"), "--dry-run", "--no-found", "--no-push", "--map=" + MAP],
                               cwd=ROOT, capture_output=True, text=True, check=True)
-        self.assertNotIn("touched2.json", done.stdout)        # (nothing kept: stage 2 solves every tile)
+        self.assertNotIn("touched2.json", done.stdout)
 
 
 if __name__ == "__main__":
