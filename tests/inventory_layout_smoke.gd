@@ -144,7 +144,7 @@ func sheet_by_task() -> void:
 	# The order: the lead block (who, the pools' meters) across the top, then the columns: the fight and the ability
 	# grid left, progress, skills and the person right; wounds, effects and burden are rows of the fight.
 	var who_y: float = (sheet.bodies["who"] as Control).global_position.y
-	check(absf((sheet.bodies["pools"] as Control).global_position.y - who_y) < 1.0, "the vitals beside who the character is")
+	check((sheet.bodies["pools"] as Control).global_position.y > who_y, "the vitals stand under who the character is")
 	for part: String in ["fight", "abilities", "progress", "skills", "person"]:
 		check((sheet.bodies[part] as Control).global_position.y > who_y + Sheet.PORTRAIT_SIDE - 1.0,
 			"%s stands under the lead block" % part)
@@ -152,8 +152,9 @@ func sheet_by_task() -> void:
 		"the fight, then the abilities")
 	check((sheet.bodies["progress"] as Control).global_position.y < (sheet.bodies["person"] as Control).global_position.y,
 		"progress first, the person last")
-	for part: String in ["wounds", "effects", "burden"]:
+	for part: String in ["wounds", "effects"]:
 		check((sheet.bodies["fight"] as Control).is_ancestor_of(sheet.bodies[part]), "%s is a row of the fight" % part)
+	check((sheet.bodies["fight"] as Control).get_parent().is_ancestor_of(sheet.bodies["burden"]), "burden stands in combat and survival")
 	# Data, not prose (S1-S3, S5): pools and progress are Meters, OB to Armour tiles, the rest key/value rows.
 	for pool: String in ["hp", "mana", "mp", "xp", "tp"]:
 		check(sheet.meters[pool] is Meter, "%s is a Meter" % pool)

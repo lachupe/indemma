@@ -280,14 +280,17 @@ class MapStamps(unittest.TestCase):
 
 
 class Runner(unittest.TestCase):
-    """A made-up recipe of three steps with shell commands, in a work folder of its own and a piece store of its own."""
+    """A made-up recipe of three steps with shell commands, in a work folder, a piece store, a cache and a checkout of its own: what the runner
+    watches outside a step's folder is the test's alone, never a .godot or a cache another run writes meanwhile."""
 
     def setUp(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
         self.tmp = tmp.name
         self.work = os.path.join(self.tmp, "run", "work")
+        self.project = os.path.join(self.tmp, "checkout")
         os.makedirs(self.work)
+        os.makedirs(os.path.join(self.project, "data", "world"))
         self.counter = os.path.join(self.tmp, "counter")
         self.sums = {"a": {"a.sh": "1"}, "b": {"b.sh": "1"}, "c": {"c.sh": "1"}}
         self.steps = {
@@ -296,9 +299,13 @@ class Runner(unittest.TestCase):
             "c": recipe.Code(reads=(("a", "*.txt"), ("b", "two.txt")), writes=("three.txt",)),
         }
         env = {k: v for k, v in os.environ.items() if k != "BAKE_LOCK_HELD"}
-        env.update({"MUME_BAKE_STORE": os.path.join(self.tmp, "store", "pieces.sqlite"), "BAKE_LOCK": os.path.join(self.tmp, "bake.lock")})
+        env.update({"MUME_BAKE_STORE": os.path.join(self.tmp, "store", "pieces.sqlite"), "BAKE_LOCK": os.path.join(self.tmp, "bake.lock"),
+                    "MUME_CACHE": os.path.join(self.tmp, "cache")})
         patches = [mock.patch.dict(os.environ, env, clear=True),
                    mock.patch.object(recipe, "RELEASE_STEPS", self.steps),
+                   mock.patch.object(manifest, "PROJECT", self.project),
+                   mock.patch.object(step_folders, "WORLD", os.path.join(self.project, "data", "world")),
+                   mock.patch.object(step_folders, "ASSETS", os.path.join(self.project, "assets")),
                    mock.patch.object(step_folders, "step_sums", side_effect=lambda tag, python=True: dict(self.sums[tag]))]
         for patch in patches:
             patch.start()
@@ -387,12 +394,12 @@ class Runner(unittest.TestCase):
             handle.write("import sys\nopen(sys.argv[1]).read()\nopen(sys.argv[2], 'w').write('x')\n")
         self.run_all()
         self.steps["c"] = recipe.Code(reads=(("b", "two.txt"),), writes=("three.txt",), entry="foldtest.reader")
-        with mock.patch.dict(os.environ, {"PYTHONPATH": os.path.dirname(os.path.dirname(module))}):
+        with mock.patch.dict(os.environ, {"PYTHONPATH": os.path.dirname(os.path.dirname(module)) + os.pathsep + ROOT}):
             code = step_folders.run("c", self.work, [sys.executable, "-m", "foldtest.reader", os.path.join(self.work, "a", "out", "one.txt"),
                                                      os.path.join(self.work, "c", "out", "three.txt")])
         self.assertEqual(code, 1)
         self.assertIn("work/a/out/one.txt", self.log("c"))
-        with mock.patch.dict(os.environ, {"PYTHONPATH": os.path.dirname(os.path.dirname(module))}):
+        with mock.patch.dict(os.environ, {"PYTHONPATH": os.path.dirname(os.path.dirname(module)) + os.pathsep + ROOT}):
             code = step_folders.run("c", self.work, [sys.executable, "-m", "foldtest.reader", os.path.join(self.work, "c", "in", "two.txt"),
                                                      os.path.join(self.work, "c", "out", "three.txt")])
         self.assertEqual(code, 0, self.log("c"))

@@ -139,6 +139,7 @@
 #bind Shift+I=#window inventory
 #bind P=#window sheet
 #bind Shift+P=#window sheet
+#bind Shift+Slash=#window keymap
 # MUME's stat in the lower right while held, as Keypad Enter (FEAT.479; the user, 2026-12-04: "keep both"). The modes
 # are `#change mood aggressive`, `#change cast quick`, `#change mood next` ..., unbound: the Keys window binds them
 # (FEAT.413). `#change wimpy 999` (flee at the first blow; the hero frame's button after the hit-point bar, FEAT.512)
@@ -168,6 +169,7 @@
 #bind Double Left on item=#take $item
 # A click on a door's leaf or doorway makes it the current door, as Ctrl+Alt with its keypad direction does (FIX.695).
 #bind Left on door=#var door=$door $dir
+#bind Double Left on room=#travel $room
 # Prompted bindings: a field opens and Enter runs the command with what was typed as $0.
 #bind Alt+T=#tellto
 #bind R=#reply

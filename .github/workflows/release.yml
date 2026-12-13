@@ -423,7 +423,7 @@ jobs:
           [[ -d build/Indemma.app ]] || { tail -60 "$RUNNER_TEMP/export.log"; exit 1; }
           find build/Indemma.app -maxdepth 3 | sort
           du -sh build/Indemma.app
-          ls build/Indemma.app/Contents/Frameworks/libband_body.dylib build/Indemma.app/Contents/Frameworks/libgag_index.dylib \
+          ls build/Indemma.app/Contents/Frameworks/libband_body.dylib \
             build/Indemma.app/Contents/Frameworks/libmumecore_godot.dylib
       - name: sign (ad hoc) and verify
         run: |

@@ -54,32 +54,38 @@ func run() -> void:
 		print("PASS: actions, gags and output zones")
 	end_test(1 if failed else 0)
 
+func captured(pattern: String, line: String) -> Dictionary:
+	var fates := LineFates.new()
+	fates.engine.call(&"set_rules", [{"kind": "action", "id": "p", "pattern": pattern}])
+	var fate: Dictionary = fates.evaluate_line(line, "", false, {}, PackedStringArray(), false, true)
+	var fired: Array = fate.get("actions", [])
+	return fired[0]["captures"] if not fired.is_empty() else {}
+
+func gagged(made: CommandEngine, entry: Dictionary) -> bool:
+	return int(made.fate_of_entry(entry).get("level", 2)) == 0
+
 func patterns() -> void:
-	var opened: Dictionary = ActionPattern.compile("^&1 opens the $2.")
-	var found: Dictionary = ActionPattern.captures(opened, "*Dagobert the Stoor Hobbit* opens the door.")
+	var opened: String = "^&1 opens the $2."
+	var found: Dictionary = captured(opened, "*Dagobert the Stoor Hobbit* opens the door.")
 	check(found.get("1") == "*Dagobert the Stoor Hobbit*" and found.get("2") == "door" and found.get("0") == "*Dagobert the Stoor Hobbit* opens the door.",
 		"&1 takes several words, $2 one, $0 the line: %s" % [found])
-	var one: Dictionary = ActionPattern.compile("^$1 opens the $2.")
-	check(ActionPattern.captures(one, "Ragface tells you 'Cthar opens the door.'").is_empty() and not ActionPattern.captures(one, "Cthar opens the gate.").is_empty(),
+	var one: String = "^$1 opens the $2."
+	check(captured(one, "Ragface tells you 'Cthar opens the door.'").is_empty() and not captured(one, "Cthar opens the gate.").is_empty(),
 		"^ holds the pattern to the line's start")
-	check(not ActionPattern.captures(ActionPattern.compile("opens the $1."), "Ragface tells you 'Cthar opens the door.'").is_empty(),
-		"without ^ a pattern may stand anywhere")
-	check(ActionPattern.captures(ActionPattern.compile("^$1 tells you &2"), "Ragface tells you 'i rent'").get("2") == "'i rent'",
-		"&n at the end is the rest of the line")
-	check(ActionPattern.captures(ActionPattern.compile("^$1 opens the"), "Two words opens the door.").is_empty(), "$n is one word")
-	check(not str(ActionPattern.compile("^").error).is_empty() and not str(ActionPattern.compile("$1 and $1").error).is_empty(),
+	check(not captured("opens the $1.", "Ragface tells you 'Cthar opens the door.'").is_empty(), "without ^ a pattern may stand anywhere")
+	check(captured("^$1 tells you &2", "Ragface tells you 'i rent'").get("2") == "'i rent'", "&n at the end is the rest of the line")
+	check(captured("^$1 opens the", "Two words opens the door.").is_empty(), "$n is one word")
+	check(not LineFates.pattern_error("^").is_empty() and not LineFates.pattern_error("$1 and $1").is_empty(),
 		"an empty pattern and a slot twice are refused")
-	check(not ActionPattern.captures(ActionPattern.compile("^Price \\$1 (gold)"), "Price $1 (gold) each").is_empty(), "\\$ is a dollar, and regex marks are text")
-	# Every recorded line: the pattern's verdict is what the words say.
+	check(not captured("^Price \\$1 (gold)", "Price $1 (gold) each").is_empty(), "\\$ is a dollar, and regex marks are text")
 	var hits: int = 0
 	var expected: int = 0
 	for line: String in recorded():
-		# Somewhere after the start " opens the ", then a word holding a "." after its first letter.
 		var at: int = line.find(" opens the ")
 		var word: String = line.substr(at + 11).get_slice(" ", 0) if at >= 0 else ""
 		if word.find(".", 1) >= 0:
 			expected += 1
-		if not ActionPattern.captures(opened, line).is_empty():
+		if not captured(opened, line).is_empty():
 			hits += 1
 	check(expected > 0 and hits == expected, "on %d recorded lines the pattern finds every door opened, and nothing else: %d of %d" % [recorded().size(), hits, expected])
 
@@ -120,7 +126,7 @@ func acceptance_gag_and_zone() -> void:
 	var made: CommandEngine = engine()
 	var feed := ImportantLog.new()
 	root.add_child(feed)
-	feed.gag = made.gags_entry
+	feed.fate = made.fate_of_entry
 	var console := ConsolePanel.new()
 	root.add_child(console)
 	await process_frame
@@ -139,7 +145,7 @@ func acceptance_gag_and_zone() -> void:
 	check(console.all_lines().size() == 1 and console.all_lines()[0].contains("i rent"), "ACCEPTANCE: and present in the Transcript")
 	var echo: Dictionary = log_line("Ragface tells you 'echo'")
 	echo["tags"] = ["echo"]
-	check(not made.gags_entry(echo), "the player's own command in the Log is never gagged")
+	check(not gagged(made, echo), "the player's own command in the Log is never gagged")
 	typed(made, "#gag")
 	check(notes.size() == 1 and notes[0].contains("tells you") and notes[0].contains("1 hits"), "#gag lists the Gags with their hits: %s" % [notes])
 	# Routing: #show, and an action routing the line it matched.
@@ -232,7 +238,7 @@ func built_once() -> void:
 	var before: int = made.actions_builds
 	var started: int = Time.get_ticks_usec()
 	for at: int in 1000:
-		made.gags_entry(log_line("A large rat number %d arrives from the north." % at))
+		gagged(made, log_line("A large rat number %d arrives from the north." % at))
 		made.hear("A large rat number %d arrives from the north." % at)
 	var per_line: float = float(Time.get_ticks_usec() - started) / 1000.0
 	check(made.actions_builds == before, "1000 lines with no edit build the actions no more: %d builds" % [made.actions_builds - before])
@@ -245,15 +251,15 @@ func built_once() -> void:
 	sent.clear()
 	made.hear("A wolf howls.")
 	check(sent.is_empty(), "switched off, it is not heard on the next line")
-	check(not made.gags_entry(log_line("Quux the dog barks.")), "no Gag for the line yet")
+	check(not gagged(made, log_line("Quux the dog barks.")), "no Gag for the line yet")
 	typed(made, "#gag >dog Quux the dog")
-	check(made.gags_entry(log_line("Quux the dog barks.")), "a new Gag gags the next Log line")
+	check(gagged(made, log_line("Quux the dog barks.")), "a new Gag gags the next Log line")
 	made.character = InputProfile.new("Bn")
-	check(made.gags_entry(log_line("Quux the dog barks.")), "a Character profile laid keeps the Core's Gag")
+	check(gagged(made, log_line("Quux the dog barks.")), "a Character profile laid keeps the Core's Gag")
 	var quiet: Dictionary = InputProfile.parse_gag(">-dog Quux the dog")
 	made.character.actions[InputProfile.action_key(quiet)] = quiet
 	made.rules_edited()
-	check(not made.gags_entry(log_line("Quux the dog barks.")), "an edit written into a profile directly is seen after rules_edited()")
+	check(not gagged(made, log_line("Quux the dog barks.")), "an edit written into a profile directly is seen after rules_edited()")
 
 func migration() -> void:
 	var folder: String = ROOT.path_join("migrate")
@@ -278,4 +284,4 @@ func migration() -> void:
 	check(RulesMigration.migrate_gags(folder).is_empty(), "the pass runs once")
 	var made: CommandEngine = engine()
 	made.core = core
-	check(made.gags_entry(log_line("You are hungry.")) and not made.gags_entry(log_line("Grishnakh misses you.")), "a migrated Gag gags; one switched off does not")
+	check(gagged(made, log_line("You are hungry.")) and not gagged(made, log_line("Grishnakh misses you.")), "a migrated Gag gags; one switched off does not")

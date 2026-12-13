@@ -22,5 +22,9 @@ func run() -> void:
 				for x: int in range(shape.x):
 					same = same and image.get_pixel(x, y) == cover.get_pixel(x * CoverCodecs.TEXELS_PER_CELL + texel, y)
 			check(same, "cell layer %d of %s holds each cell's texel %d exactly" % [which, shape, texel])
+	var narrow := Image.create_empty(5 * CoverCodecs.TEXELS_PER_CELL - 1, 4, false, Image.FORMAT_RGBA8)
+	check(CoverCells.of(narrow, 5, 4).is_empty(), "a cover of the wrong size decodes to no layers, never to blank ones")
+	var flat := Image.create_empty(5 * CoverCodecs.TEXELS_PER_CELL, 4, false, Image.FORMAT_RG8)
+	check(CoverCells.of(flat, 5, 4).is_empty(), "a cover of the wrong format decodes to no layers")
 	end_test(1 if failed else 0)
 

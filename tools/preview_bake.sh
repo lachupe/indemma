@@ -170,7 +170,7 @@ cmd_edge_land=(python3 -m bake.edge_land.transform_edge_land "--map=$map" "--lan
 # the shipped land's coarse-body marks onto the edge step's table (the land is not baked again: its bodies stand as shipped)
 cmd_edge_marks=(python3 -m bake.coarse_plan.coarse_bodies carry "$root/data/world/edges.json.gz" "$out/edges.json.gz" "$out/edges.json.gz")
 cmd_compose=(python3 -m bake.side_pieces.side_compose --map "$map" --edges "$out/edges.json.gz" --heights "$out/heights.json" --out "$out/sides.json")
-cmd_shell=(python3 -m bake.cave_shell.shell_members "--edges=$out/edges.json.gz" "--map=$map" "--store=$out/pieces.sqlite")
+cmd_shell=(python3 -m bake.cave_shell.shell_members "--map=$map" "--store=$out/pieces.sqlite")
 cmd_pieces=(python3 -m bake.side_pieces.side_pieces --map "$map" --world "$out" --out "$out/side_pieces.bin" --store "$out/pieces.sqlite")
 cmd_smoke=(tools/godot_slot.sh ./run.sh --quiet --headless --script "tests/$smoke_name.gd" -- "--map=$map")
 cmd_capture=()

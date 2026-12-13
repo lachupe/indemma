@@ -1,11 +1,14 @@
 ---
 id: "FEAT.434"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+landed: "82d26018587e 2026-12-13"
+stage: "shots"
+stage_note: "landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FEAT.434 — Inventory and character sheet laid out by task (dialogs review page 4)

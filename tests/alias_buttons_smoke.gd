@@ -6,7 +6,6 @@ extends "res://tests/test_support.gd"
 #   - the buttons are kept in the profile's buttons.txt in their order, a Character profile's beside the Core's;
 #   - the row's menu moves, edits (through the Prompted field, `label=command` as typed) and removes a button, and
 #     "Add a button…" adds one, `;` and `$` kept as written;
-#   - the Keys and aliases window lists them in a Buttons tab, and its New button makes one with an icon;
 #   - an icon is kept in buttons.txt as `#button -icon NAME label=command` (a line without it reads as ever), drawn
 #     before the label, kept through an edit that renames the button, taken away with `-icon none`;
 #   - FEAT.60 (2026-10-17): the row no longer stands in the HUD (its buttons are cells of the action bar,
@@ -135,21 +134,7 @@ func run() -> void:
 	app.main_menu.keys_follow("Bn")
 	await settle()
 
-	# The window's Buttons tab.
-	app.commands.open_dialog()
-	await settle()
-	var dialog: KeysDialog = app.commands.dialog
-	dialog.tabs.current_tab = KeysDialog.TABS.find("buttons")
-	await settle()
-	var listed: Array = dialog.entries().map(func(entry: Array) -> String: return str(entry[0]))
-	check(listed == ["Peek", "Flee", "Kick", "|rings", "Ring"], "the Keys and aliases window lists them in order: %s" % [listed])
-	dialog.new_entry()
-	check(dialog.new_button.text == "New button" and dialog.input_field.text.is_empty() and dialog.layer_picker.selected == 1
-		and dialog.icon_picker.visible, "New button: empty fields, the character's profile, the icon picker")
-	dialog.input_field.text = "Bash"
-	dialog.command_field.text = "bash $target"
-	dialog.icon_picker.select(dialog.icon_index("bash"))
-	dialog.save_entry()
+	typed("#button -char -icon bash Bash=bash $target")
 	await settle()
 	check(row.buttons.has("Bash") and engine.character.buttons.get("Bash") == "bash $target" and engine.character.button_icons.get("Bash") == "bash",
 		"and makes one, with its icon")
@@ -157,9 +142,6 @@ func run() -> void:
 	check(bash_button != null and bash_button.icon != null and bash_button.text == "Bash", "the icon drawn before the label")
 	var bn_buttons: String = FileAccess.get_file_as_string(ConfigTree.character_path(ROOT, "Bn"))
 	check(bn_buttons.contains("#button -icon bash Bash={bash $target}"), "kept in the character's file with -icon: %s" % bn_buttons)
-	dialog.pick(dialog.entries().map(func(entry: Array) -> String: return str(entry[0])).find("Bash"))
-	check(dialog.icon_picker.selected == dialog.icon_index("bash"), "picking it shows its icon in the picker")
-	dialog.close()
 	# An edit that renames it keeps the icon; -icon none takes it away; an icon not known leaves the label alone.
 	app.commands.ask_button("Bash=bash $target", "-char")
 	app.commands.prompt.submit("Smash=bash $target")

@@ -18,7 +18,9 @@ Read the ticket and its rooms; then one rule, first match wins:
 - **P3**: everything else, ideas and polish; parked until the roadmap reaches it.
 Also set the ticket's goal (the goal row it serves, or none). Map edits follow the same rule; a map edit connected to a bug
 goes with that bug (the user, 2026-11-25). Duplicates and outdated tickets become `superseded` with the reason.
-1. Change records only through `tools/task_index.py` (set, stage), then `rebuild` and `check`.
+1. Change records only through `tools/task_index.py` (`set ID --priority=PN`, `set ID STATUS`, stage), then `rebuild` and `check`.
+   A priority the user set on the status page wins over these rules: `tools/status.py priorities` lists those the records
+   lack, `--apply` writes them (records-only landing); never set such a ticket back without asking.
 2. A whole pass: in batches by area, one branch, a table in the commit body (id, old, new, why); P1 should end small enough
    to read in one screen. Taste calls and anything the user once named: ask, never demote silently.
 3. Report the new counts per priority and per goal.

@@ -51,7 +51,7 @@ from bake.shared import exit_rule  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 from bake.shared import mapxml, vocab  # noqa: E402
 from bake.shared.gzip_io import gzip_writer  # noqa: E402
-from bake.props import pieces as props_pieces  # noqa: E402
+from bake.props import released as props_released  # noqa: E402
 ROOT = store_paths.ROOT
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
@@ -843,7 +843,7 @@ def build(map_path, readings_dir=None, hand_path=None, features_hand=None, props
                     break                                  # one hit per kind and sentence
 
     # merge, clefts' rims, the props drawn, suppressions
-    props = props_pieces.load() if props is None else props
+    props = props_released.rooms() if props is None else props
     out = {}
     id_of = by_key
     for key, entries in cat.rooms.items():

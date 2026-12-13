@@ -32,11 +32,6 @@ func run() -> void:
 	var built: Dictionary = GroundRaster.build(input)
 	var base: GroundRaster.Base = built["base"]
 	var cells: Array[Image] = LandBind.cells_of(surface)
-	for cell: Image in cells:
-		if cell.get_format() != Image.FORMAT_RGBA8 or cell.get_width() != surface.width or cell.get_height() != surface.height:
-			push_error("far_rasters: a cover cells layer is not RGBA8 of %d x %d" % [surface.width, surface.height])
-			done(1)
-			return
 	var layers: Dictionary = {"grounds": base.grounds, "roads": base.roads, "offsets": base.offsets,
 		"cover_base": cells[0].get_data(), "cover_region": cells[1].get_data(), "mask": built["chain"]}
 	for name: String in layers:

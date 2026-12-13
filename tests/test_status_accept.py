@@ -195,9 +195,10 @@ class Pictures(unittest.TestCase):
                 self.assertIsNone(status_accept.picture_bytes("finds/b.png", keep, cache, "arch", run=mock.Mock(side_effect=error)))
 
     def test_the_url_names_a_ticket_and_a_number_never_a_path(self):
-        self.assertEqual(status_accept.picture_name(accepted(), "FIX.9", "1"), "finds/after-pictures/FIX.9/b.webp")
+        records = accepted()["tickets"]
+        self.assertEqual(status_accept.picture_name(records, "FIX.9", "1"), "finds/after-pictures/FIX.9/b.webp")
         for ident, number in (("FIX.9", "2"), ("FIX.9", "-1"), ("FIX.9", "../x"), ("FIX.1", "0")):
-            self.assertIsNone(status_accept.picture_name(accepted(), ident, number))
+            self.assertIsNone(status_accept.picture_name(records, ident, number))
 
 
 class Collect(unittest.TestCase):
@@ -210,7 +211,8 @@ class Collect(unittest.TestCase):
             subprocess.run(["git", "-C", str(root), "add", "."], check=True)
             subprocess.run(["git", "-C", str(root), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"], check=True)
             records = [{"id": "FIX.9", "path": "FIX.9.md", "title": "FIX.9 — the cave mouth", "status": "open", "priority": "P1", "owner": "Caves",
-                        "stage": "user", "stage_note": "landed; the pictures are in keep"},
+                        "stage": "user", "stage_note": "landed; the pictures are in keep", "pictures": status_board.pictures_of(RECORD),
+                        "rooms": ["105752"]},
                        {"id": "FIX.7", "path": "FIX.7.md", "title": "FIX.7 — torch colour", "status": "needs-decision", "priority": "P2",
                         "owner": "Neon", "questions": 1}]
             found = status_accept.collect(root, records, ref="HEAD")
@@ -224,6 +226,7 @@ class Collect(unittest.TestCase):
         self.assertEqual({one["owner"] for one in [*nobody["tickets"], *nobody["questions"]]}, {status_accept.COORDINATOR})
         ticket = found["tickets"][0]
         self.assertEqual([p["name"] for p in ticket["pictures"]], ["finds/after-pictures/FIX.9/a.webp", "finds/after-pictures/FIX.9/b.webp"])
+        self.assertEqual(ticket["rooms"], ["105752"])
         self.assertEqual((ticket["request"], ticket["handoff"]), ("the cave mouth floats", "landed; the pictures are in keep"))
         item = found["questions"][0]["items"][0]
         self.assertEqual((item["id"], item["recommended"]), ("FIX.7?1", "I recommend warm orange."))
@@ -256,6 +259,18 @@ class Drawn(unittest.TestCase):
         self.assertIn("answered", text)
         self.assertIn("accepted", text)
 
+    def test_a_decided_ticket_leaves_the_list_to_look_at_and_the_counts_at_once(self):
+        events = [{"at": "2026-12-12T11:00:00Z", "machine": "m", "kind": "verdict", "ticket": "FIX.9", "verdict": "accepted"}]
+        before = status_page.page(self.board(), NOW, token="t")
+        after = status_page.page(self.board(events), NOW, token="t")
+        self.assertIn("To look at and accept: 1<", before)
+        self.assertIn("To look at and accept: 0<", after)
+        self.assertNotIn("You decided", before)
+        self.assertIn("You decided: 1<", after)
+        left = status_accept.pending(accepted(), events)
+        self.assertEqual([t["id"] for t in left["tickets"]], [])
+        self.assertEqual([t["id"] for t in left["decided"]], ["FIX.9"])
+
     def test_a_ticket_back_at_the_users_look_and_a_new_question_get_their_buttons_again(self):
         events = [{"at": "2026-12-12T10:00:00Z", "machine": "m", "kind": "answered", "ticket": "FIX.7", "question": "FIX.7?1",
                    "asked": "An older question?", "text": "orange"},
@@ -283,7 +298,9 @@ class Served(unittest.TestCase):
             seen.append(data)
             return status_accept.act(data, accepted_now, Path(self.folder.name), write=write)
 
-        board = {"main": "a", "notes": [], "records": [], "branches": [], "machines": [], "events": [], "accept": accepted()}
+        record = {"id": "FIX.9", "kind": "fix", "status": "open", "stage": "user", "priority": "P1", "title": "FIX.9 — the cave mouth",
+                  "pictures": accepted()["tickets"][0]["pictures"][:1]}
+        board = {"main": "a", "notes": [], "records": [record], "branches": [], "machines": [], "events": [], "accept": accepted()}
         pictures = lambda name: (b"IMG", "image/webp") if name.endswith("a.webp") else None
         self.source = status_page.Source(collect=lambda: board, act=act, pictures=pictures, writer=self.rec.write)
         self.server = status_page.server(self.source, "127.0.0.1", 0)

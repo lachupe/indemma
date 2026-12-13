@@ -51,7 +51,7 @@ func _init() -> void:
 	HeldNodes.own(self)
 	visible = false
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
-	column.add_theme_constant_override("separation", HudStyle.GAP)
+	column.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
 	add_child(column)
 	close_button.name = "CloseButton"
 	head_row = HudStyle.window_head(title, func() -> void: closed.emit(), [], close_button)

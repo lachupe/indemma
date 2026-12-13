@@ -220,10 +220,10 @@ func run() -> void:
 	check(str((screen.get("account_label") as Label).text).contains("dmitry"), "the account's name is shown in the head")
 	var play: Button = screen.get("play_selected")
 	screen.call("select", "Gjurza")
-	check(play.disabled and play.text == "Play Gjurza", "the playing character's Play is off")
+	check(play.disabled and play.text == "Enter Middle-earth", "the playing character's Play is off")
 	screen.call("select", "Azazello")
 	var details: String = str(screen.call("details_text"))
-	check(not play.disabled and play.text == "Play Azazello" and details.contains("Orc") and details.contains("Where: DolGldr")
+	check(not play.disabled and play.text == "Enter Middle-earth" and play.tooltip_text == "Play Azazello" and details.contains("Orc") and details.contains("Where: DolGldr")
 		and details.contains("Last on: 7 mths") and details.contains("Delete: retired"),
 		"the others' on, one Play naming it, and the details pane has race, where, last on, retired: %s" % details)
 	var pane: Control = screen.get("details_pane")
@@ -234,10 +234,10 @@ func run() -> void:
 	check(play == foot.get_children().filter(func(child: Node) -> bool: return child is Button and (child as Button).visible).back()
 		and (screen.get("create_button") as Button).get_parent() == foot, "the foot: Create character… apart, Play [name] rightmost")
 	var head: ListRow.Head = screen.get("list_head")
-	check(head.columns.any(func(column: Dictionary) -> bool: return column.get("sort_key") == &"level"),
-		"the column heads sort where the menu names the sort (A4)")
-	head.sort.emit(&"level")
-	check(link.sent.back() == "list level", "a column head sends `list level`: %s" % [link.sent])
+	check(head.columns.all(func(column: Dictionary) -> bool: return column.get("sort_key", &"") == &""),
+		"the column heads do not sort: the Sort choice orders the list here, MUME's own orders are in the MUME order menu")
+	screen.call("sort_by", "level")
+	check(link.sent.back() == "list level", "the MUME order menu sends `list level`: %s" % [link.sent])
 
 	# -- Play waits for the world (ADR 0209 item 3): wired to MapContext.world_ready(), off while the world is prepared --
 	var wired: Callable = screen.get("entry_refusal")
@@ -252,7 +252,7 @@ func run() -> void:
 	check(link.sent.size() == sent_before, "and nothing plays a character meanwhile (a double click, Enter): %s" % [link.sent])
 	ready[0] = true
 	await process_frame
-	check(not play.disabled and play.text == "Play Azazello", "once ready, Play names the character again: %s" % play.text)
+	check(not play.disabled and play.text == "Enter Middle-earth", "once ready, Play is on again: %s" % play.text)
 	screen.set("entry_refusal", wired)
 
 	# -- Play --

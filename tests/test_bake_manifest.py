@@ -301,9 +301,9 @@ class QuickStamp(unittest.TestCase):
 
     def test_no_manifest_is_missing_not_an_error(self):
         with tempfile.TemporaryDirectory() as root:
-            self.assertEqual(manifest.stamp_code(os.path.join(root, "data", "world", "manifest.json"))["godot ledges"], "missing")
-        for step in manifest.GODOT_CODE:
-            self.assertNotIn(step, manifest.stamp_code(os.path.join(root, "data", "world", "manifest.json")))
+            stamp = manifest.stamp_code(os.path.join(root, "data", "world", "manifest.json"))
+        self.assertEqual(stamp["godot ledges"], "missing")
+        self.assertEqual(set(stamp), set(manifest.CODE) | {"godot settle", "godot census", "godot ledges"})
 
 
 class RecipeInputOnly(unittest.TestCase):
