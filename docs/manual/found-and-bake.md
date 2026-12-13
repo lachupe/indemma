@@ -47,7 +47,7 @@ $F review --type=added --rule=S-8 [--flag=maze] [--json]     # the entries, grou
 $F accept 3 7 12          # or: accept --all | --unflagged     WRITES found.json
 $F reject 14 --why="keeps the hand's 7 rooms"                  # a rejected new space goes to spaces.json
 $F --map=$(tools/store_paths.py map) bake-input [--out=FILE]  # what the bake reads of the found layer
-$F --map=$(tools/store_paths.py map) status                    # fresh? exit 0 yes, 1 no (read-only)
+python3 -m bake.layout_py.found_fresh --status               # fresh? exit 0 yes, 1 no (read-only)
 ```
 
 Exit 0 done, 1 refused or not fresh, 2 usage or load. Only `accept` and `reject` write.

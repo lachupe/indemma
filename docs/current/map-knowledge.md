@@ -185,7 +185,7 @@ a load reads it instead of finding again (`SpaceRules.for_load()`, `FoundLayer`)
 
 - `./run.sh --headless --no-header --script tools/found.gd -- --map=MAP <command>`. Commands: `run [--steps=1-5]`
   (keys, facts, sky, space rules, the rules' moves), `review`, `accept`, `reject`, `status`, `bake-input [--out=FILE]`,
-  `refresh --since=DIR`, `land` (after the bake, below).
+  `refresh --since=DIR`. Status by hand: `python3 -m bake.layout_py.found_fresh --status`.
 - found.json sections: `found` (header: tool, rules stamp, layers' hashes, steps, census; no map hash, ADR 0255: the answers apply to
   any map their stable keys bind in, and which answers an edit changes is the found refresh's question, never the load's),
   `spaces`, `rooms` (rule moves with `origin: "rule"`), `facts` (`sky`), `held`, `retired`, `bake`.
@@ -203,11 +203,11 @@ a load reads it instead of finding again (`SpaceRules.for_load()`, `FoundLayer`)
   on 2026-12-06 and is otherwise nightly, and required by the picker when rule code changes). Exit 0 fresh, 1 refused or
   stored != computed (review by hand), 2 usage, 75 no slot. It refuses during a merge: never hand-merge found.json, take
   either side and refresh.
-- **Order with the bake.** found refresh → world bake → `land`. found.json holds nothing that depends on the baked land
+- **Order with the bake.** found refresh → world bake → step 8 (found land). found.json holds nothing that depends on the baked land
   (no `placed`, no `layers.land`), so a bake never makes it stale. The land-dependent answers, each space's fit beside its
   anchor, are `found_land.json` in the bake folder
-  (`BakeFolder.folder()`): a bake output of the world pack (`bake/shared/manifest.py` OUTPUTS), written by the one post-bake Godot
-  step of `release.sh` (`python3 -m bake.layout.transform_layout step --map=MAP --in=LAND_DIR --out=DIR`, which runs `found.gd land`; also in a trial) and read by the game into
+  (`BakeFolder.folder()`): a bake output of the world pack (`bake/shared/manifest.py` OUTPUTS), written by step 8
+  (`python3 -m bake.layout.transform_layout step --map=MAP --in=LAND_DIR --out=DIR`, Python `bake/layout_py/found_tool.py`; also in a trial) and read by the game into
   `MapOverlay.found_land`. Its header names the map, the land searched (`land`) and the layers' statements (`placements`); a
   space's answer holds only while its `was` does, else that space is searched at load, and without the file every space is.
   A way's spots are not among them: the way records (`ways.json.gz`, fact `way.vertical`) are their one place, read alike by a
@@ -283,7 +283,7 @@ What git and the store do not hold, so these steps cannot yet be repeated exactl
 | `tests.test_pandora_{match,place}`, `tests.test_place_reading`, `tests.test_cloud_*` | On demand (`tests/python_on_demand.txt`) |
 | `found_tool_smoke`, `found_ids_smoke`, `found_review_smoke`, `found_stale_smoke`, `rule_settings_smoke`, `terrain_facts_smoke`, `terrain_facts_layer_smoke`, `zone_scout_smoke`, `look_sky_smoke`, `cliff_face_smoke`, `relief_scale_smoke` | fast tier |
 | `found_fresh_smoke`, `found_equivalence_smoke`, `found_live_area_smoke`, `found_land_smoke`, `readings_rule_fixes_smoke`, `readings_places_smoke` | map tier |
-| `./run.sh --headless --no-header --script tools/found.gd -- --map=MAP status` | By hand: fresh or stale, and why |
+| `python3 -m bake.layout_py.found_fresh --status [--map=MAP]` | By hand: fresh or stale, and why |
 
 ## History
 
