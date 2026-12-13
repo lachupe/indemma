@@ -168,7 +168,11 @@ func _num(value: float) -> String:
 func _nums(values: Array) -> String:
 	var parts: PackedStringArray = []
 	for value: Variant in values:
-		parts.append(_num(float(value)) if typeof(value) == TYPE_FLOAT else str(value))
+		if typeof(value) == TYPE_FLOAT:
+			var number: float = value
+			parts.append(_num(number))
+		else:
+			parts.append(str(value))
 	return "[" + ",".join(parts) + "]"
 
 func _tag(name: String, values: Array) -> void:
@@ -177,7 +181,8 @@ func _tag(name: String, values: Array) -> void:
 func _seen(container: Variant) -> int:
 	for entry: Array in _big:
 		if is_same(entry[0], container):
-			return int(entry[1])
+			var id: int = entry[1]
+			return id
 	return -1
 
 func _put(value: Variant) -> void:
@@ -189,7 +194,8 @@ func _put(value: Variant) -> void:
 		TYPE_INT:
 			_file.store_string(str(value))
 		TYPE_FLOAT:
-			_file.store_string(_num(value))
+			var number: float = value
+			_file.store_string(_num(number))
 		TYPE_STRING, TYPE_STRING_NAME:
 			_file.store_string(JSON.stringify(str(value)))
 		TYPE_NODE_PATH:
@@ -226,17 +232,23 @@ func _put(value: Variant) -> void:
 			var b: Basis = value.basis
 			_tag("t3", [b.x.x, b.x.y, b.x.z, b.y.x, b.y.y, b.y.z, b.z.x, b.z.y, b.z.z, value.origin.x, value.origin.y, value.origin.z])
 		TYPE_PACKED_BYTE_ARRAY:
-			_file.store_string("{\"pb\":%s}" % JSON.stringify(Marshalls.raw_to_base64(value)))
+			var raw: PackedByteArray = value
+			_file.store_string("{\"pb\":%s}" % JSON.stringify(Marshalls.raw_to_base64(raw)))
 		TYPE_PACKED_INT32_ARRAY:
-			_tag("pi32", Array(value))
+			var ints32: PackedInt32Array = value
+			_tag("pi32", Array(ints32))
 		TYPE_PACKED_INT64_ARRAY:
-			_tag("pi64", Array(value))
+			var ints64: PackedInt64Array = value
+			_tag("pi64", Array(ints64))
 		TYPE_PACKED_FLOAT32_ARRAY:
-			_tag("pf32", Array(value))
+			var floats32: PackedFloat32Array = value
+			_tag("pf32", Array(floats32))
 		TYPE_PACKED_FLOAT64_ARRAY:
-			_tag("pf64", Array(value))
+			var floats64: PackedFloat64Array = value
+			_tag("pf64", Array(floats64))
 		TYPE_PACKED_STRING_ARRAY:
-			_file.store_string("{\"ps\":%s}" % JSON.stringify(Array(value)))
+			var strings: PackedStringArray = value
+			_file.store_string("{\"ps\":%s}" % JSON.stringify(Array(strings)))
 		TYPE_PACKED_VECTOR2_ARRAY:
 			var flat2: Array = []
 			for item: Vector2 in value:
@@ -253,17 +265,21 @@ func _put(value: Variant) -> void:
 				flat4.append_array([item.r, item.g, item.b, item.a])
 			_tag("pc", flat4)
 		TYPE_DICTIONARY:
-			_put_dictionary(value)
+			var dictionary: Dictionary = value
+			_put_dictionary(dictionary)
 		TYPE_ARRAY:
-			_put_array(value)
+			var array: Array = value
+			_put_array(array)
 		TYPE_OBJECT:
-			_put_object(value)
+			var object: Object = value
+			_put_object(object)
 		TYPE_CALLABLE:
 			_file.store_string("{\"callable\":%s}" % JSON.stringify(str(value)))
 		TYPE_SIGNAL:
 			_file.store_string("{\"signal\":%s}" % JSON.stringify(str(value)))
 		TYPE_RID:
-			_file.store_string("{\"rid\":%d}" % (value as RID).get_id())
+			var rid: RID = value
+			_file.store_string("{\"rid\":%d}" % rid.get_id())
 		_:
 			_file.store_string("{\"unknown\":%s}" % JSON.stringify(type_string(typeof(value))))
 
@@ -318,7 +334,8 @@ func _put_object(value: Object) -> void:
 		return
 	var key: int = value.get_instance_id()
 	if _objects.has(key):
-		_file.store_string("{\"ref\":%d}" % int(_objects[key]))
+		var known: int = _objects[key]
+		_file.store_string("{\"ref\":%d}" % known)
 		return
 	var script: Script = value.get_script()
 	if script == null:
@@ -333,12 +350,14 @@ func _put_object(value: Object) -> void:
 	_file.store_string("{\"id\":%d,\"o\":%s,\"p\":[" % [id, JSON.stringify(name)])
 	var first: bool = true
 	for property: Dictionary in value.get_property_list():
-		if int(property["usage"]) & PROPERTY_USAGE_SCRIPT_VARIABLE == 0:
+		var usage: int = property["usage"]
+		if usage & PROPERTY_USAGE_SCRIPT_VARIABLE == 0:
 			continue
+		var field: StringName = property["name"]
 		if not first:
 			_file.store_string(",")
 		first = false
-		_file.store_string("[%s," % JSON.stringify(str(property["name"])))
-		_put(value.get(property["name"]))
+		_file.store_string("[%s," % JSON.stringify(str(field)))
+		_put(value.get(field))
 		_file.store_string("]")
 	_file.store_string("]}")
