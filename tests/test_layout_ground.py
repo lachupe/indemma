@@ -5,7 +5,10 @@ import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
-from bake.layout_py import map_elevation, map_layout, space_elevation, terrain_facts
+from bake.layout import land_layout
+from bake.layout_py import face_depth, ground_choice, map_elevation, map_layout, rule_views, space_elevation, terrain_facts
+from bake.layout_rooms import front_stairs
+from bake.ways import way_encode, way_heights
 from bake.layout_py.godot_values import NULL_CALLABLE, GodotObject, Vector3i
 from bake.shared import relief_height
 
@@ -142,3 +145,78 @@ class Shells(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def reads_of(catalogue, overlay, layout):
+    return rule_views.Reads(catalogue, overlay, layout)
+
+
+def way_down(way="hole"):
+    return way_encode.decode(way_encode.encode("down", {"at": [0.0, 0.0], "facing": 0.0, "way": way, "placed_by": "default"}), "down")
+
+
+class GroundShape(unittest.TestCase):
+    def test_an_outdoor_grid_room_is_flat_over_its_floor_grid(self):
+        catalogue, overlay, layout = made(square("FIELD", "FIELD"), frame="")
+        relief, edge = ground_choice.ground_shape(reads_of(catalogue, overlay, layout), layout, "c")
+        self.assertEqual(relief[2:11], [0.0] * 9)
+        self.assertEqual(len(relief), 12)
+        self.assertEqual(len(edge), relief_height.GRID_SIZE)
+        self.assertEqual(edge[3:], [0.0] * relief_height.GRID_COUNT ** 2)
+
+    def test_a_raised_grid_room_keeps_its_land_below_its_floor(self):
+        catalogue, overlay, layout = made(square("FIELD", "FIELD"), frame="", elevation={"c": 1.5})
+        edge = terrain_facts.land_edge(view_of(catalogue, overlay, layout), layout, "c")
+        self.assertEqual(edge[2], 1.5)
+        self.assertEqual(set(edge[3:]), {-1.5})
+
+    def test_an_indoor_room_has_no_ground_shape(self):
+        catalogue, overlay, layout = made(square("INDOORS", "INDOORS"), frame="")
+        self.assertEqual(ground_choice.ground_shape(reads_of(catalogue, overlay, layout), layout, "c"), ([], []))
+
+    def test_a_room_off_the_grid_eases_no_edge_without_land(self):
+        catalogue, overlay, layout = made(square("FIELD", "FIELD"))
+        self.assertEqual(terrain_facts.land_edge(view_of(catalogue, overlay, layout), layout, "c"), [])
+
+    def test_land_under_the_layout_is_refused(self):
+        catalogue, overlay, layout = made(square("FIELD", "FIELD"), frame="")
+        layout.ground.land.source = ground_choice.SAMPLER
+        with self.assertRaises(ground_choice.LandAsked):
+            terrain_facts.land_edge(view_of(catalogue, overlay, layout), layout, "c")
+
+
+class GroundRecords(unittest.TestCase):
+    def test_a_record_answers_the_ground_choice(self):
+        catalogue, overlay, layout = made(square("FIELD", "FIELD"), frame="", elevation={"c": 1.5})
+        record = ground_choice.Records(reads_of(catalogue, overlay, layout), layout)["c"]
+        self.assertEqual((record.get("f"), record.get("g", "same"), record.get("s", 1.0), record.get("S", False)), (1.5, 0.0, 1.0, False))
+        self.assertTrue(record.get("q"))
+        self.assertEqual(record.get("rl"), ground_choice.ground_shape(reads_of(catalogue, overlay, layout), layout, "c")[0])
+
+    def test_a_record_the_layout_never_asks_is_refused(self):
+        catalogue, overlay, layout = made(square("FIELD", "FIELD"), frame="")
+        record = ground_choice.Records(reads_of(catalogue, overlay, layout), layout)["c"]
+        with self.assertRaises(map_layout.Unported):
+            record.get("gc")
+
+    def test_a_way_down_on_an_outdoor_grid_room_stands_on_the_land(self):
+        for terrain, by in (("FIELD", way_heights.BY_LAND), ("INDOORS", way_heights.BY_PLANE)):
+            catalogue, overlay, layout = made(square(terrain, terrain), frame="")
+            positions = {rid: tuple(entry["map_position_enu"]) for rid, entry in layout.rooms.items()}
+            laid = front_stairs.laid_of(reads_of(catalogue, overlay, layout), layout, land_layout.SampledLand(""), positions)
+            self.assertEqual(way_heights.foot(laid, "c", "down", way_down(), "")["by"], by, terrain)
+
+
+class FaceDepth(unittest.TestCase):
+    def test_a_raised_neighbour_stands_its_cliff_into_the_room(self):
+        rooms = {"a": room("a", 0, 0, "FIELD"), "b": room("b", 1, 0, "FIELD")}
+        catalogue, overlay, layout = made(rooms, elevation={"b": 3.0})
+        view = view_of(catalogue, overlay, layout)
+        self.assertAlmostEqual(face_depth.face_depth(view, layout, "a", 2), 4.3)
+        self.assertAlmostEqual(face_depth.face_depth(view, layout, "b", 0), 0.6 + 0.25 * 3.0 + 0.3)
+
+    def test_a_low_step_or_nothing_beside_has_no_face(self):
+        rooms = {"a": room("a", 0, 0, "FIELD"), "b": room("b", 1, 0, "FIELD")}
+        catalogue, overlay, layout = made(rooms, elevation={"b": 2.0})
+        view = view_of(catalogue, overlay, layout)
+        self.assertEqual([face_depth.face_depth(view, layout, "a", side) for side in range(4)], [0.0] * 4)

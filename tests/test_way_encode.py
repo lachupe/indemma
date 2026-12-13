@@ -7,7 +7,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.shared import way_shape as ws  # noqa: E402
 from bake.ways import way_encode  # noqa: E402
-from bake.ways.way_records import Packed, native  # noqa: E402
+from bake.ways.way_records import Packed, Strings, native  # noqa: E402
 
 
 def box(off):
@@ -100,3 +100,14 @@ class Shape(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TypedArrays(unittest.TestCase):
+    def test_a_list_of_room_names_is_godots_typed_string_array(self):
+        named = {"clear_of": Strings(["12", "13"]), "into": ["12"]}
+        encoded = way_encode.gd_native(named)
+        self.assertEqual(encoded["args"][1], {"type": "Array", "elem_type": "String", "args": ["s:12", "s:13"]})
+        self.assertEqual(encoded["args"][3], ["s:12"])
+        back = native(encoded)
+        self.assertIsInstance(back["clear_of"], Strings)
+        self.assertEqual(way_encode.gd_native(back), encoded)

@@ -13,7 +13,7 @@ from bake.layout_py import map_layout as ml
 from bake.layout_rooms import seat_vertical
 from bake.shared import exit_rule
 from bake.shared import vec32 as v32
-from bake.ways import kinds, way_encode, way_heights
+from bake.ways import kinds, way_encode, way_heights, way_records
 
 SCHEMA = 1
 GRID_SIZE = 16.0
@@ -89,17 +89,6 @@ def room_records(ways, layout, rid, fronts, margin):
     return own
 
 
-def stand_box(record, direction, dims, scale):
-    off = record.get("opening_off" if direction == "down" else "footprint_off", [])
-    if len(off) < 4:
-        return None
-    at = record["at"]
-    spot = v32.v2(float(at[0]) * dims[0], float(at[1]) * dims[1])
-    position = v32.add(spot, v32.mul(v32.v2(float(off[0]), float(off[1])), scale))
-    size = v32.mul(v32.v2(float(off[2]) - float(off[0]), float(off[3]) - float(off[1])), scale)
-    return position + size
-
-
 def at_a_face(record):
     support = record.get("support")
     return isinstance(support, dict) and "at" in support
@@ -124,7 +113,7 @@ def inward(value, shift):
 
 
 def inside_block(record, direction, dims, scale, margin):
-    box = stand_box(record, direction, dims, scale)
+    box = way_records.stand_box(record, direction, dims, scale)
     if box is None or (box[2] == 0.0 and box[3] == 0.0) or bool(record.get("hand", False)) or at_a_face(record):
         return record
     half = v32.mul(v32.mul(dims, GRID_SIZE), 0.5)
