@@ -10,7 +10,7 @@ from collections.abc import Mapping
 
 from bake.layout_py import elevation_read, face_depth, ground_choice, ground_edges, layout_land, map_elevation, map_layout, rect_index
 from bake.layout_py import terrain_facts
-from bake.room_rules.room_facts import presentation, water
+from bake.room_rules.room_facts import presentation, water, words
 from bake.room_rules.side_records import boundary
 from bake.shared import relief_height as rm
 
@@ -164,13 +164,17 @@ class Grounds:
         return sides or None
 
     def climbs(self, rid):
-        layout = self.layout
-        if not layout.paths_drawn:
+        from bake.ways import ground_look, ledge_courses
+        if not self.layout.paths_drawn:
             return None
-        for record in map_layout.paths_touching(layout, rid):
-            if record.steep and record.climb and str(record.climb.get("room", "")) == rid:
-                raise map_layout.Unported("PathClimbPieces.pieces (a path's climb way over the ground, GroundWays.between): not ported")
-        return None
+        found = []
+        for record, way in ledge_courses.climbs(self.ways(), rid):
+            climb = record["climb"]
+            side = int(climb["side"])
+            ground_look.look_of(way, "", words.joined(self.world().catalogue, rid), "%s#%d" % (rid, side))
+            found.append({"side": side, "direction": "up" if float(climb["rise"]) >= 0.0 else "down", "way": way,
+                          "from": record.get("from", ""), "to": record.get("to", ""), "dir": record.get("dir", "")})
+        return found or None
 
     def deck(self, rid):
         return layout_land.deck_over(self.layout, rid) or None
