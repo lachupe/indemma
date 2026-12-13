@@ -20,16 +20,34 @@ class OutsideTheStep(ValueError):
     pass
 
 
-def write(rooms, step_tmp):
-    """The pieces `rooms` as FILE under `step_tmp`/props (the same bytes for the same pieces); returns its path. `step_tmp` must be a
-    step's `tmp` folder (<work>/<tag>/tmp), never data/."""
-    tmp = os.path.abspath(step_tmp)
-    parts = tmp.split(os.sep)
-    if parts[-1] != "tmp" or "data" in parts[-2:-1]:
-        raise OutsideTheStep("the props bridge is written under a step's tmp/ only, not under %s" % step_tmp)
+def _inside(path, folder):
+    return path == folder or path.startswith(folder + os.sep)
+
+
+def write(rooms, work, tag):
+    """The pieces `rooms` as FILE under step `tag`'s tmp/props in the work folder `work` (<work>/<tag>/tmp, the same bytes for the same
+    pieces); returns its path. Refused (OutsideTheStep): a tag that is no release step, a symlink on the way from the step's folder to
+    the file, a work folder under the project's data/ or inside another step's folder."""
+    from bake import recipe
+    from bake.shared import paths
+    if tag not in recipe.RELEASE_STEPS:
+        raise OutsideTheStep("no release step %s" % tag)
+    real = os.path.realpath(work)
+    if _inside(real, os.path.realpath(os.path.join(paths.ROOT, "data"))):
+        raise OutsideTheStep("the props bridge is never written under data/ (%s)" % work)
+    above = os.path.dirname(real)
+    while above != os.path.dirname(above):
+        if os.path.basename(above) in recipe.RELEASE_STEPS and any(os.path.isdir(os.path.join(above, sub)) for sub in ("in", "out", "tmp")):
+            raise OutsideTheStep("the work folder %s lies inside the step folder %s" % (work, above))
+        above = os.path.dirname(above)
+    step = os.path.join(real, tag)
+    tmp = os.path.join(step, "tmp")
     folder = os.path.join(tmp, FOLDER)
-    os.makedirs(folder, exist_ok=True)
     path = os.path.join(folder, FILE)
+    for link in (step, tmp, folder, path, path + ".part"):
+        if os.path.islink(link):
+            raise OutsideTheStep("the props bridge follows no symlink: %s" % link)
+    os.makedirs(folder, exist_ok=True)
     with gzip_writer(path + ".part", "wt") as handle:
         handle.write(overlay_layer.text(overlay_layer.layer(comment=None, rooms=rooms)))
     os.replace(path + ".part", path)

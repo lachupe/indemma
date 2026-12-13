@@ -974,7 +974,7 @@ def run(tag, work, command, from_run=None, manual_from=None):
         from bake.props import godot_bridge, pieces
         from bake.shared.store import NoStore
         try:
-            env[PROPS_ENV] = godot_bridge.write(pieces.load(), tmp)
+            env[PROPS_ENV] = godot_bridge.write(pieces.load(), work, tag)
         except (NoStore, pieces.NoProps, godot_bridge.OutsideTheStep) as error:
             with open(os.path.join(base, LOG), "w") as log:
                 log.write("step %s: %s\n" % (tag, error))
