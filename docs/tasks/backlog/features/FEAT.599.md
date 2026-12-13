@@ -71,4 +71,6 @@ FoundDecks), a terrain default that states props (TerrainProps). Notes: bake-spl
 G6 (layer 9, branch feat/layout-g6-seat): the way-rule half of the vertical seat is ported: LandLayout.of_state reads the live
 layout state for bake/ways (one reader for 3l and 6w/8s), LandLayout.scale_of keeps scale 1 inside an instance as MapLayout does,
 bake/layout_rooms/seat_vertical.py asks the ways of the 395 seated spaces; from B8 their spots equal B9 for all 391 not placed by
-hand. Next: the seat driver over G3's place_vertical, stand, realise and list_portals, then B9 exact (notes: workers/wG6-notes.md).
+hand. Integration branch: G3 and G4 merged, the seat driver (seat_vertical, commit_seat) runs B8 -> B9 with 0 differences; on the
+merged tree B3, B4a, B4, B8 are 0 and B6's solve fields 0 (notes: workers/wG6-notes.md). The ways' World still reads the 3l
+reference pieces as its room_facts Layout: a view of the live state replaces it before the switch.
