@@ -228,7 +228,7 @@ class StubRelease(unittest.TestCase):
             "bake/tools/__init__.py": "",
             "bake/room_tiles/__init__.py": "",
             "bake/bake_store_driver.py": "",
-            "bake/inputs/found_fresh.py": "",
+            "bake/layout_py/found_fresh.py": "",
             "bake/stub.py": STUB,
             "bake/recipe.py": STUB_RECIPE,
         })

@@ -283,3 +283,20 @@ def godot_str(value):
     if isinstance(value, float):
         return float_text(value) if not value.is_integer() else "%d.0" % value
     return str(value)
+
+
+def json_stringify(value):
+    """GDScript's JSON.stringify(value, "", true) of a value of the JSON kinds as the overlay holds them (numbers float)."""
+    if value is None:
+        return "null"
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, (int, float)):
+        return godot_str(float(value))
+    if isinstance(value, str):
+        return json.dumps(value, ensure_ascii=False)
+    if isinstance(value, (list, tuple)):
+        return "[" + ",".join(json_stringify(item) for item in value) + "]"
+    if isinstance(value, dict):
+        return "{" + ",".join(json.dumps(str(key), ensure_ascii=False) + ":" + json_stringify(value[key]) for key in sorted(value, key=str)) + "}"
+    raise TypeError("no JSON.stringify for %r" % type(value))

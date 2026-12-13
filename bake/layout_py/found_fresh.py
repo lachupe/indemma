@@ -1,7 +1,9 @@
 """Read-only freshness check for authored layers before a release bake (FEAT.605, ADR 0352): refuses to start a bake when
-data/overlays/found.json or data/overlays/readings_sides.json is missing or stale relative to the committed inputs. Never writes any file.
+data/overlays/found.json or data/overlays/readings_sides.json is missing or stale relative to the committed inputs. found.json's
+header stamps (the rules hash, `layers.rule_inputs`, `layers.layout_inputs`) and its `bake` section's stamp are compared with the
+same fingerprints taken now of the code's rules and the shipped layers (current_stamps()). Never writes any file.
 
-    python3 -m bake.inputs.found_fresh [--map=MAP] [--found=FILE] [--sides=FILE]
+    python3 -m bake.layout_py.found_fresh [--map=MAP] [--found=FILE] [--sides=FILE]
 """
 from __future__ import annotations
 
@@ -11,6 +13,7 @@ import os
 import sys
 
 from bake.inputs import readings_sides, spaces
+from bake.layout_py import map_catalogue, overlay_load, room_positions, rule_settings, space_rules_load
 from bake.shared import paths
 from bake.shared.common import PROJECT
 
@@ -22,7 +25,17 @@ class StaleAuthoring(RuntimeError):
     pass
 
 
-def check_found(found_path=FOUND_PATH):
+def current_stamps(map_path, project=PROJECT):
+    """{"rules", "rule_inputs", "layout_inputs"}: the code's rules hash and the shipped layers' fingerprints now, as found.gd stamps them."""
+    catalogue = map_catalogue.Catalogue(project)
+    catalogue.load_map(map_path)
+    data = overlay_load.load_files(catalogue, project).props["data"]
+    return {"rules": rule_settings.stamp(rule_settings.load_file(project), project),
+            "rule_inputs": space_rules_load.fingerprint_of(data),
+            "layout_inputs": room_positions.inputs_fingerprint(data)}
+
+
+def check_found(found_path, current):
     try:
         with open(found_path, encoding="utf-8") as handle:
             found = json.load(handle)
@@ -39,6 +52,13 @@ def check_found(found_path=FOUND_PATH):
         raise StaleAuthoring(
             "%s `bake` section is stale (stamped %r, header layout_inputs %r); run tools/found_refresh.sh"
             % (found_path, stamp, expected)
+        )
+    said = {"rules": str(read["rules"]), "rule_inputs": str(layers.get("rule_inputs", "")), "layout_inputs": expected}
+    moved = [name for name in ("rules", "rule_inputs", "layout_inputs") if said[name] != current[name]]
+    if moved:
+        raise StaleAuthoring(
+            "%s was made from other inputs than the code's and the shipped layers' now (%s); run tools/found_refresh.sh"
+            % (found_path, ", ".join("%s %r, now %r" % (name, said[name], current[name]) for name in moved))
         )
     if "land" in layers:
         raise StaleAuthoring("%s carries a `land` stamp (%r); refresh found.json without baked land" % (found_path, layers["land"]))
@@ -72,7 +92,7 @@ def check_readings_sides(map_path, sides_path=SIDES_PATH):
 
 def check(map_path=None, found_path=FOUND_PATH, sides_path=SIDES_PATH):
     resolved_map = map_path or paths.map_path()
-    found_info = check_found(found_path)
+    found_info = check_found(found_path, current_stamps(resolved_map))
     sides_info = check_readings_sides(resolved_map, sides_path)
     return {"found": found_info, "readings_sides": sides_info}
 
