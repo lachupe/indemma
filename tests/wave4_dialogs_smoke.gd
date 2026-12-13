@@ -5,6 +5,7 @@ var failed: bool = false
 
 func run() -> void:
 	await check_dialogs_and_layouts()
+	await check_text_dialogs_auto_open()
 	end_test(1 if failed else 0)
 
 func check_dialogs_and_layouts() -> void:
@@ -111,16 +112,65 @@ func check_dialogs_and_layouts() -> void:
 		global_reader.board_query.text = "#21001"
 		global_reader.board_go.pressed.emit()
 		check(sent[-1] == "news 21001", "number query emits direct MUME news <N> command: %s" % sent[-1])
-		text_reader.feed_terminal("Body of #21001\no HP:Fine>", true)
+		text_reader.feed_terminal("\u001b[32mBody of #21001\u001b[0m\nFirst map test line.\no HP:Fine>", true)
 		await settle(1)
 		check(global_reader.index_box.get_child_count() == 4,
 			"opening listed post #21001 does not duplicate it in left index: %d" % global_reader.index_box.get_child_count())
+		check((global_reader.index_box.get_child(0) as Button).text.contains("21003"),
+			"Newest sort places highest post #21003 at top: %s" % (global_reader.index_box.get_child(0) as Button).text)
 		check(global_reader.pane.prev_post_button.visible and not global_reader.pane.prev_post_button.disabled
 			and not global_reader.pane.next_post_button.disabled,
 			"selecting #21001 enables prev/next post navigation")
 		global_reader.pane.next_post_button.pressed.emit()
-		check(sent[-1] == "news 21002", "next post arrow opens #21002 with MUME syntax (not news read): %s" % sent[-1])
+		check(sent[-1] == "news 21000", "next post arrow under Newest sort steps down to #21000: %s" % sent[-1])
+		global_reader.sort_button.button_pressed = false
+		await settle(1)
+		check((global_reader.index_box.get_child(0) as Button).text.contains("21000"),
+			"toggling sort off switches list to Oldest first")
+		global_reader.board_query.text = "#21001"
+		global_reader.board_go.pressed.emit()
+		global_reader.pane.next_post_button.pressed.emit()
+		check(sent[-1] == "news 21002", "next post arrow under Oldest sort opens #21002 with MUME syntax: %s" % sent[-1])
+		global_reader.sort_button.button_pressed = true
 
+		check(global_reader.pane.body_label.text.contains("[color="),
+			"ReaderPane renders ANSI escape sequences as rich BBCode color")
+		var before_sz: int = global_reader.pane.body_label.get_theme_font_size("normal_font_size")
+		global_reader.pane.text_size_button.pressed.emit()
+		var mid_sz: int = global_reader.pane.body_label.get_theme_font_size("normal_font_size")
+		global_reader.pane.text_size_button.pressed.emit()
+		global_reader.pane.text_size_button.pressed.emit()
+		var wrapped_sz: int = global_reader.pane.body_label.get_theme_font_size("normal_font_size")
+		check(mid_sz > before_sz and wrapped_sz == before_sz,
+			"Aa button cycles reading font sizes cleanly (%d -> %d -> %d)" % [before_sz, mid_sz, wrapped_sz])
+		global_reader.pane.find_button.button_pressed = true
+		global_reader.pane.set_find_query("map")
+		check(global_reader.pane.find_status.text == "1 / 1" and global_reader.pane.body_label.text.contains("[bgcolor="),
+			"Find highlights matching word and updates hit counter: %s" % global_reader.pane.find_status.text)
+		global_reader.pane.find_close.pressed.emit()
+		check(not global_reader.pane.find_bar.visible and global_reader.pane.find_query.is_empty(),
+			"closing Find bar clears query and hides bar")
+
+		global_reader.select_section("help")
+		await settle(1)
+		global_reader.help_subjects_button.pressed.emit()
+		check(sent[-1] == "help subjects", "Help Subjects button emits help subjects")
+		text_reader.feed_terminal("Topics:\n  TRACK   SCOUT\no HP:Fine>", true)
+		await settle(1)
+		check(not text_reader.help_subjects.is_empty(), "Help subjects populate Help tab")
+		global_reader.help_viewer_button.button_pressed = true
+		global_reader.help_input.text = "track"
+		global_reader.help_go.pressed.emit()
+		check(sent[-1] == "help -v track", "Help -v toggle requests external viewer help")
+
+		global_reader.select_section("viewed")
+		await settle(1)
+		check(global_reader.viewed_row.visible and global_reader.viewed_row.get_child_count() >= 6,
+			"Viewed & Maps section reveals quick command bar")
+		(global_reader.viewed_row.get_child(0) as Button).pressed.emit()
+		check(sent[-1] == "map", "Viewed quick Map button emits map")
+
+		global_reader.select_section("news")
 		global_reader.board_query.text = "ranger"
 		global_reader.board_go.pressed.emit()
 		check(sent[-1] == "news search ranger", "text query emits news search command: %s" % sent[-1])
@@ -138,18 +188,30 @@ func check_dialogs_and_layouts() -> void:
 		await settle(2)
 		check(not room_reader.refresh_button.disabled and room_reader.board_row.visible,
 			"RoomReader Refresh and historic board controls enable once board is present")
+		room_reader.next_unread_button.pressed.emit()
+		check(sent[-1] == "read next", "RoomReader Next unread emits read next")
 		room_reader.refresh_button.pressed.emit()
 		check(sent.size() >= 1 and sent[-1] == "look board", "RoomReader Refresh sends look board: %s" % [sent])
 		room_reader.mode_recent_button.pressed.emit()
 		check(sent[-1] == "tail 20", "RoomReader Recent sends tail 20")
+		room_reader.mode_threads_button.pressed.emit()
+		check(sent[-1] == "look threads", "RoomReader Threads sends look threads")
+		text_reader.feed_terminal("Board\n24+ : Thread root (Nob)\n  25+ : Reply note (Strider)\no HP:Fine>", true)
+		await settle(1)
+		check((room_reader.index_box.get_child(1) as Button).text.contains("↳") and not room_reader.sort_button.visible,
+			"threaded room listing indents replies and preserves server thread order")
 		room_reader.mode_all_button.pressed.emit()
 		check(sent[-1] == "look whole board", "RoomReader All sends look whole board")
 		room_reader.board_query.text = "pony"
 		room_reader.board_go.pressed.emit()
 		check(sent[-1] == "search board pony", "RoomReader text query sends search board")
+		room_reader.viewer_toggle.button_pressed = true
 		room_reader.board_query.text = "#12"
 		room_reader.board_go.pressed.emit()
-		check(sent[-1] == "read 12", "RoomReader number query sends read <N>")
+		check(sent[-1] == "view 12", "RoomReader View toggle switches post reads to view <N>")
+		room_reader.reply_button.pressed.emit()
+		room_reader.mark_button.pressed.emit()
+		check(sent[-1] == "mark 12", "RoomReader Mark button emits mark <N>")
 		room_reader.close()
 
 		comms_feed.on_speech({"tag": "tell", "category": "communication", "text": "*Elrond* tells you 'Ready!'",
@@ -215,8 +277,44 @@ func check_dialogs_and_layouts() -> void:
 		await settle(1)
 		skill_intel.open_disc_button.pressed.emit()
 		await settle(2)
-		check(global_reader.visible and global_reader.active_section == "viewed" and global_reader.pane.mono_on,
-			"Open disc in Reader opens GlobalReader Viewed tab in Mono font")
+		check(global_reader.visible and global_reader.active_section == "viewed"
+			and global_reader.pane.mono_on
+			and global_reader.pane.body_scroll.horizontal_scroll_mode == ScrollContainer.SCROLL_MODE_AUTO,
+			"Open disc in Reader opens GlobalReader Viewed tab in Mono with horizontal scroll")
 
 		hud.queue_free()
 		await settle(3)
+
+func check_text_dialogs_auto_open() -> void:
+	root.size = Vector2i(1600, 900)
+	var hud := Hud.new()
+	root.add_child(hud)
+	var contexts := Contexts.new()
+	var readers: SessionReaders = SessionReaders.build()
+	var vitals: CharVitals = readers.vitals
+	contexts.ui.hud = hud
+	contexts.session.readers = readers
+	contexts.session.gate = SessionGate.over_vitals(func() -> CharVitals: return vitals)
+	var dialogs := TextDialogs.new()
+	dialogs.bind_contexts(contexts)
+	hud.add_child(dialogs)
+	await settle(2)
+
+	readers.text_reader.on_viewed("Ancient Map", "+---+\n| X |\n+---+")
+	await settle(1)
+	check(dialogs.is_news_open() and dialogs.global_reader.active_section == "viewed",
+		"TextDialogs auto-opens viewed text when calm")
+	dialogs.global_reader.close()
+
+	vitals.receive(Protocol.CHAR_VITALS, {"opponent": "an Orc"})
+	readers.text_reader.on_viewed("Scroll", "Fight secret text")
+	await settle(1)
+	check(not dialogs.is_news_open(), "TextDialogs skips auto-opening during active combat")
+
+	vitals.receive(Protocol.CHAR_VITALS, {"opponent": ""})
+	dialogs.ctx = null
+	hud.queue_free()
+	contexts = null
+	readers = null
+	vitals = null
+	await settle(3)

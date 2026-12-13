@@ -14,6 +14,14 @@ const SECTION_LABELS: Dictionary = {
 }
 
 const ROW_PAGE: int = 150
+const VIEWED_QUICK_ACTIONS: Array = [
+	["Map", "map", "Show nearby room ASCII map"],
+	["World map", "map global", "Show global Arda ASCII map"],
+	["Weather", "weather local", "Show local weather report"],
+	["World weather", "weather global", "Show global weather map"],
+	["War", "view war", "Show current War of the Ring page"],
+	["Conquerors", "view conquerors", "Show Conquerors honour roll"],
+]
 
 var title := HudStyle.label("Global Reader", HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
@@ -29,10 +37,15 @@ var board_query := LineEdit.new()
 var board_go := Button.new()
 var help_row := HBoxContainer.new()
 var help_input := LineEdit.new()
+var help_viewer_button := Button.new()
 var help_go := Button.new()
+var help_subjects_button := Button.new()
+var viewed_row := HFlowContainer.new()
 var split := BoxContainer.new()
 var index_col := VBoxContainer.new()
+var index_head := HBoxContainer.new()
 var index_status := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
+var sort_button := Button.new()
 var index_scroll := ScrollContainer.new()
 var index_box := VBoxContainer.new()
 var pane := ReaderPane.new()
@@ -43,6 +56,7 @@ var active_section: String = "news"
 var selected_post: int = -1
 var selected_doc_id: String = ""
 var visible_row_limit: int = ROW_PAGE
+var newest_first: bool = true
 var _scroll_to_selected: bool = false
 
 func _init() -> void:
@@ -129,12 +143,34 @@ func _init() -> void:
 	frame.add_child(help_row)
 	help_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	help_input.placeholder_text = "Help topic…"
+	help_input.tooltip_text = "Type a help topic name to look up"
 	help_input.text_submitted.connect(func(topic: String) -> void: _ask_help(topic))
 	help_row.add_child(help_input)
+	HudStyle.window_button(help_viewer_button, "-v")
+	help_viewer_button.toggle_mode = true
+	help_viewer_button.tooltip_text = "Open help topic via external viewer"
+	help_row.add_child(help_viewer_button)
 	HudStyle.window_button(help_go, "Look up", &"primary")
 	help_go.tooltip_text = "Send help lookup for this topic"
 	help_go.pressed.connect(func() -> void: _ask_help(help_input.text))
 	help_row.add_child(help_go)
+	HudStyle.window_button(help_subjects_button, "Subjects")
+	help_subjects_button.tooltip_text = "List all MUME help subjects"
+	help_subjects_button.pressed.connect(func() -> void: command_requested.emit("help subjects"))
+	help_row.add_child(help_subjects_button)
+
+	viewed_row.name = "ViewedQuickRow"
+	viewed_row.visible = false
+	viewed_row.add_theme_constant_override("h_separation", HudStyle.GAP_ROW)
+	viewed_row.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
+	frame.add_child(viewed_row)
+	for entry: Array in VIEWED_QUICK_ACTIONS:
+		var qbtn := Button.new()
+		HudStyle.window_button(qbtn, str(entry[0]))
+		qbtn.tooltip_text = str(entry[2])
+		var qcmd: String = str(entry[1])
+		qbtn.pressed.connect(func() -> void: command_requested.emit(qcmd))
+		viewed_row.add_child(qbtn)
 
 	split.name = "SplitBody"
 	split.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -148,8 +184,17 @@ func _init() -> void:
 	index_col.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	split.add_child(index_col)
 
+	index_head.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	index_col.add_child(index_head)
+	index_status.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	index_status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	index_col.add_child(index_status)
+	index_head.add_child(index_status)
+	HudStyle.window_button(sort_button, "Newest")
+	sort_button.toggle_mode = true
+	sort_button.button_pressed = true
+	sort_button.tooltip_text = "Show oldest posts first"
+	sort_button.toggled.connect(_on_sort_toggled)
+	index_head.add_child(sort_button)
 
 	index_scroll.name = "IndexScroll"
 	index_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -206,6 +251,9 @@ func bind(source: TextReaderState) -> void:
 		if scope == TextReaderState.SCOPE_GLOBAL and str(doc.get("id", "")) == selected_doc_id:
 			pane.show_document(doc)
 			_sync_post_nav())
+	state.help_subjects_updated.connect(func(_subjects: PackedStringArray) -> void:
+		if active_section == "help":
+			rebuild_index())
 	state.pager_changed.connect(func(active: bool, prompt: String, pct: int, narrow: bool) -> void:
 		if active and state.pager_scope != TextReaderState.SCOPE_GLOBAL:
 			return
@@ -214,6 +262,8 @@ func bind(source: TextReaderState) -> void:
 			var sec_name: String = str(SECTION_LABELS.get(state.pager_section, "Board"))
 			var loaded: int = state.posts_for(TextReaderState.SCOPE_GLOBAL, state.pager_section).size()
 			ctx_label = "Loading %s list · %d posts" % [sec_name, loaded]
+		elif active and state.pager_kind == "help_subjects":
+			ctx_label = "Loading Help subjects · %d topics" % state.help_subjects.size()
 		pane.set_pager(active, prompt, pct, narrow, ctx_label))
 	_sync_section_controls()
 	rebuild_index()
@@ -290,7 +340,7 @@ func rebuild_index() -> void:
 	var posts: Array[Dictionary] = []
 	if active_section in TextReaderState.GLOBAL_BOARDS:
 		list_meta = state.list_meta_for(TextReaderState.SCOPE_GLOBAL, active_section)
-		posts = state.posts_for(TextReaderState.SCOPE_GLOBAL, active_section)
+		posts = _ordered_posts()
 		var shown_count: int = mini(posts.size(), visible_row_limit)
 		for row_idx: int in range(shown_count):
 			var row: Dictionary = posts[row_idx]
@@ -322,6 +372,30 @@ func rebuild_index() -> void:
 		btn.pressed.connect(_select_doc.bind(doc_id, doc))
 		index_box.add_child(btn)
 		rows_added += 1
+	if active_section == "help" and not state.help_subjects.is_empty():
+		var subj_head := HudStyle.text("Help Subjects (%d)" % state.help_subjects.size(), HudStyle.TINY_SIZE, &"text_dim")
+		index_box.add_child(subj_head)
+		var shown_subjs: int = mini(state.help_subjects.size(), visible_row_limit)
+		for si: int in range(shown_subjs):
+			var topic: String = state.help_subjects[si]
+			var tbtn := Button.new()
+			HudStyle.window_button(tbtn, topic)
+			tbtn.alignment = HORIZONTAL_ALIGNMENT_LEFT
+			tbtn.clip_text = true
+			tbtn.tooltip_text = "Open help on %s" % topic
+			tbtn.pressed.connect(func() -> void:
+				help_input.text = topic
+				_ask_help(topic))
+			index_box.add_child(tbtn)
+			rows_added += 1
+		if state.help_subjects.size() > shown_subjs:
+			var more_subj := Button.new()
+			HudStyle.window_button(more_subj, "Show %d more subjects" % mini(ROW_PAGE, state.help_subjects.size() - shown_subjs))
+			more_subj.tooltip_text = "Render more help topics"
+			more_subj.pressed.connect(func() -> void:
+				visible_row_limit += ROW_PAGE
+				rebuild_index())
+			index_box.add_child(more_subj)
 	_update_index_status(posts, docs, list_meta)
 	if rows_added == 0:
 		var note: String = str(list_meta.get("empty_note", ""))
@@ -332,7 +406,7 @@ func rebuild_index() -> void:
 		index_box.add_child(empty)
 	if _scroll_to_selected and selected_btn != null:
 		_scroll_to_selected = false
-		index_scroll.ensure_control_visible.call_deferred(selected_btn)
+		ReaderPane.scroll_if_ancestor.call_deferred(index_scroll, selected_btn)
 
 func _open_post(num: int) -> void:
 	if num <= 0:
@@ -378,10 +452,22 @@ func _submit_board_query() -> void:
 	else:
 		command_requested.emit("%s search %s" % [active_section, clean])
 
+func _ordered_posts() -> Array[Dictionary]:
+	if state == null or not active_section in TextReaderState.GLOBAL_BOARDS:
+		return []
+	return ReaderPane.sort_posts(state.posts_for(TextReaderState.SCOPE_GLOBAL, active_section), newest_first)
+
+func _on_sort_toggled(on: bool) -> void:
+	newest_first = on
+	sort_button.text = "Newest" if on else "Oldest"
+	sort_button.tooltip_text = "Show oldest posts first" if on else "Show newest posts first"
+	rebuild_index()
+	_sync_post_nav()
+
 func _step_post(delta: int) -> void:
 	if state == null or not active_section in TextReaderState.GLOBAL_BOARDS:
 		return
-	var posts: Array[Dictionary] = state.posts_for(TextReaderState.SCOPE_GLOBAL, active_section)
+	var posts: Array[Dictionary] = _ordered_posts()
 	var next_num: int = ReaderPane.step_post_target(posts, selected_post, delta)
 	if next_num <= 0:
 		return
@@ -394,7 +480,7 @@ func _step_post(delta: int) -> void:
 func _ensure_selected_visible() -> void:
 	if state == null or selected_post <= 0 or not active_section in TextReaderState.GLOBAL_BOARDS:
 		return
-	var idx: int = ReaderPane.index_of_post(state.posts_for(TextReaderState.SCOPE_GLOBAL, active_section), selected_post)
+	var idx: int = ReaderPane.index_of_post(_ordered_posts(), selected_post)
 	if idx >= visible_row_limit:
 		visible_row_limit = idx + ROW_PAGE
 
@@ -402,7 +488,7 @@ func _sync_post_nav() -> void:
 	if state == null or not active_section in TextReaderState.GLOBAL_BOARDS or selected_post <= 0:
 		pane.set_post_nav(false, false, false, "")
 		return
-	ReaderPane.sync_pane_nav(pane, state.posts_for(TextReaderState.SCOPE_GLOBAL, active_section), selected_post)
+	ReaderPane.sync_pane_nav(pane, _ordered_posts(), selected_post)
 
 func _update_index_status(posts: Array[Dictionary], docs: Array[Dictionary], list_meta: Dictionary) -> void:
 	if active_section in TextReaderState.GLOBAL_BOARDS:
@@ -418,6 +504,13 @@ func _update_index_status(posts: Array[Dictionary], docs: Array[Dictionary], lis
 			var suffix: String = " · loading…" if paging else ""
 			index_status.text = "%d posts · %s%s" % [posts.size(), mode_label, suffix]
 		index_status.visible = true
+	elif active_section == "help":
+		var subj_count: int = state.help_subjects.size()
+		if subj_count > 0:
+			index_status.text = "%d opened · %d subjects" % [docs.size(), subj_count]
+		else:
+			index_status.text = "%d saved" % docs.size() if not docs.is_empty() else ""
+		index_status.visible = not index_status.text.is_empty()
 	else:
 		index_status.text = "%d saved" % docs.size() if not docs.is_empty() else ""
 		index_status.visible = not index_status.text.is_empty()
@@ -436,6 +529,7 @@ func _sync_section_controls() -> void:
 	next_unread_button.visible = is_board
 	catchup_button.visible = is_board
 	board_row.visible = is_board
+	sort_button.visible = is_board
 	if is_board and state != null:
 		var mode: String = str(state.list_meta_for(TextReaderState.SCOPE_GLOBAL, active_section).get("mode", "unread"))
 		mode_unread_button.set_pressed_no_signal(mode == "unread")
@@ -444,10 +538,16 @@ func _sync_section_controls() -> void:
 	refresh_button.disabled = active_section == "viewed"
 	refresh_button.tooltip_text = "Viewed texts arrive automatically when examined" if refresh_button.disabled else "List entries for %s" % str(SECTION_LABELS.get(active_section, active_section))
 	help_row.visible = active_section == "help"
+	viewed_row.visible = active_section == "viewed"
 
 func _ask_help(topic: String) -> void:
 	var clean: String = topic.strip_edges()
-	command_requested.emit("help" if clean.is_empty() else "help " + clean)
+	if clean.is_empty():
+		command_requested.emit("help")
+	elif help_viewer_button.button_pressed and not clean.begins_with("-"):
+		command_requested.emit("help -v " + clean)
+	else:
+		command_requested.emit("help " + clean)
 
 func repaint() -> void:
 	HudStyle.tint(title, &"title")
