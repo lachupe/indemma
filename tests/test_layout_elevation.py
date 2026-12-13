@@ -46,10 +46,10 @@ class Solve(unittest.TestCase):
         catalogue, overlay, layout = made(rooms, frame="space:t")
         solved = space_elevation.solve(catalogue, overlay, layout)
         self.assertEqual([group["kind"] for group in solved["groups"]], ["ramp"])
-        self.assertEqual(solved["heights"], {"2": space_elevation.RAMP})
+        self.assertEqual(solved["heights"], {"2": space_elevation.snappedf(space_elevation.RAMP, 0.01)})
         self.assertEqual(solved["records"]["2"]["origin"], "rule")
-        self.assertEqual(solved["ways"]["1:up"]["rise"], space_elevation.RAMP)
-        self.assertEqual(solved["ways"]["2:down"]["rise"], -space_elevation.RAMP)
+        self.assertEqual(solved["ways"]["1:up"]["rise"], space_elevation.snappedf(space_elevation.RAMP, 0.01))
+        self.assertEqual(solved["ways"]["2:down"]["rise"], -space_elevation.snappedf(space_elevation.RAMP, 0.01))
 
     def test_an_indoor_storey_is_left_for_a_space(self):
         rooms = {"1": room("1", 0, "INDOORS", "A Hall", {"up": "2"}), "2": room("2", 1, "INDOORS", "An Attic", {"down": "1"})}
@@ -64,7 +64,7 @@ class Solve(unittest.TestCase):
         catalogue, overlay, layout = made(rooms, frame="space:t")
         solved = space_elevation.solve(catalogue, overlay, layout)
         layout_land.apply_elevation(layout, solved)
-        self.assertEqual(layout.land.elevation, {"2": space_elevation.RAMP})
+        self.assertEqual(layout.land.elevation, {"2": space_elevation.snappedf(space_elevation.RAMP, 0.01)})
         self.assertIs(layout.elevation_groups[0], solved["groups"][0])
         self.assertEqual(layout.elevation_version, 1)
 
