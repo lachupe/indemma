@@ -23,9 +23,6 @@ def write(doc, path):
 
 def export(store, out, through=None, say=print):
     doc = way_records.taken(store, through)
-    if doc is None:
-        say("way records: the way bake has not run in this store: no way records written")
-        return None
     write(doc, out)
     say("way records: %d rooms' ends%s -> %s" % (len(doc["ends"]), " through the %s" % through if through else "", out))
     return out
@@ -42,10 +39,10 @@ def main(argv=None):
     from bake.shared.store import Store, store_path
     store = Store(a.store or store_path())
     try:
-        done = export(store, way_records.path_in(a.out))
+        export(store, way_records.path_in(a.out))
     finally:
         store.close()
-    return 0 if done else 1
+    return 0
 
 
 if __name__ == "__main__":

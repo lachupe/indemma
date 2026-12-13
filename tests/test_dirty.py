@@ -105,6 +105,66 @@ class DirtySet(unittest.TestCase):
         with self.assertRaises(KeyError):
             self.dirty().keys("room")
 
+    def held_rows(self):
+        return self.store.db.execute("SELECT COUNT(*) FROM held").fetchone()[0], self.store.db.execute("SELECT COUNT(*) FROM held_key").fetchone()[0]
+
+    def stopped(self, code="c1"):
+        d = self.dirty(code)
+        d.put("out", "x", b"x1")
+        self.assertTrue(d.checkpoint(0))
+        d.put("out", "y", b"y1")
+        d.close()
+
+    def test_a_stopped_run_keeps_its_checkpoint_and_the_next_extends_it(self):
+        self.stopped()
+        self.assertEqual(self.store.reader().get_bytes("out", "x"), b"x1")
+        self.assertIsNone(self.store.reader().get_bytes("out", "y"))
+        self.assertEqual(self.store.reader().step("s")["code"], None)
+        d = self.dirty()
+        self.assertTrue(d.resuming)
+        self.assertIs(d.keys("edge"), ALL)
+        self.assertEqual(d.resumed("out"), {"x"})
+        d.put("out", "y", b"y1")
+        d.done()
+        self.assertEqual(self.held_rows(), (0, 0))
+        d = self.dirty()
+        self.assertFalse(d.resuming)
+        self.assertTrue(d.skip)
+
+    def test_a_moved_input_drops_the_checkpoint(self):
+        self.stopped()
+        with self.store.tx() as tx:
+            tx.put_bytes("edge", "a", b"9", "ingest")
+        d = self.dirty()
+        self.assertFalse(d.resuming)
+        self.assertEqual(d.resumed("out"), set())
+        d.done()
+        self.assertEqual(self.held_rows(), (0, 0))
+
+    def test_changed_code_drops_the_checkpoint(self):
+        self.stopped("c1")
+        d = self.dirty("c2")
+        self.assertFalse(d.resuming)
+        self.assertEqual(d.resumed("out"), set())
+        d.put("out", "z", b"z1")
+        d.checkpoint(0)
+        self.assertEqual(self.held_rows(), (1, 1))
+        d.close()
+
+    def test_forget_drops_the_checkpoint(self):
+        self.stopped()
+        with self.store.tx() as tx:
+            tx.forget(["s"])
+        self.assertEqual(self.held_rows(), (0, 0))
+        self.assertFalse(self.dirty().resuming)
+
+    def test_checkpoints_count_in_done(self):
+        d = self.dirty()
+        d.put("out", "x", b"x1")
+        d.checkpoint(0)
+        d.put("out", "y", b"y1")
+        self.assertEqual(d.done()["changed"], 2)
+
 
 if __name__ == "__main__":
     unittest.main()

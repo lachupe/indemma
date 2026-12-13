@@ -737,11 +737,10 @@ def planes_stage(ctx):
     cover = lambda: cover_stage.run(args.out, args.map, say=log, field_step="cover_field." + args.tile_pieces if getattr(args, "tile_pieces", None) else None)  # noqa: E731
     book = (ctx.finished or {}).get("receipts")
     store, scratch = ways_store(args)
+    ways = store if scratch is None else None
     try:
-        ran = stage_clocks.after_planes(planes_clock, args.lean_land, paint, lambda: (side_pieces.after_planes(args.map, args.out, hand_layer_files.OVERLAYS, log, book, bool(getattr(args, "tile_pieces", None)), store), cave_shell.in_bake(args.out, args.map, log, store)), cover,
-                                        lambda: vertical_ways_after_planes(args.out, store))
-        if scratch is not None and not args.lean_land:
-            ways_export(args.out, store)
+        ran = stage_clocks.after_planes(planes_clock, args.lean_land, paint, lambda: (side_pieces.after_planes(args.map, args.out, hand_layer_files.OVERLAYS, log, book, bool(getattr(args, "tile_pieces", None)), store), cave_shell.in_bake(args.out, args.map, log, ways)), cover,
+                                        (lambda: vertical_ways_after_planes(args.out, ways)) if ways else None)
     finally:
         if scratch is not None:
             shutil.rmtree(scratch, ignore_errors=True)
@@ -803,16 +802,6 @@ def vertical_ways_after_planes(out, store_path):
     store = Store(store_path)
     try:
         return gate_pieces.step(store, out, log)
-    finally:
-        store.close()
-
-
-def ways_export(out, store_path):
-    from bake.shared.store import Store
-    from bake.ways import way_export, way_records
-    store = Store(store_path)
-    try:
-        return way_export.export(store, way_records.path_in(out), say=log)
     finally:
         store.close()
 

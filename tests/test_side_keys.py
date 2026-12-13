@@ -142,6 +142,29 @@ class MemoComputesWhatChanged(unittest.TestCase):
         _, calls = self.run_memo({"near": {"look": "z"}, "far": {"look": "y"}}, raised)
         self.assertEqual(calls, ["far"])
 
+    def test_a_stopped_pass_keeps_the_keys_it_finished(self):
+        fine = np.zeros((160, 320), np.float32)
+        recs = {"near": {"look": "x"}, "far": {"look": "y"}}
+        sk.LOOKS[:] = []
+        c, mod = self.context(recs, fine), self.module()
+        laid = mod.candidates
+
+        def stops(c, key, given=()):
+            if key == "near":
+                raise RuntimeError("stopped")
+            return laid(c, key, given)
+        mod.candidates = stops
+        memo = side_keys.Memo(self.store)
+        memo.view(c, mod)
+        with self.assertRaises(RuntimeError):
+            memo.first(c, mod, sorted(c.geos))
+        self.assertEqual(self.calls, ["far"])
+        sk.LOOKS[:] = []
+        _, calls = self.run_memo(recs, fine)
+        self.assertEqual(calls, ["near"])
+        sk.PROPS.pop("test/near", None)
+        sk.PROPS.pop("test/far", None)
+
 
 
 

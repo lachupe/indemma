@@ -546,6 +546,14 @@ class Runner(unittest.TestCase):
             step_folders.check(self.work, "a", {"reads": [], "kinds": {}, "written": ["undeclared_same_value"]})
         self.assertIn("undeclared_same_value", str(caught.exception))
 
+    def test_a_kind_the_record_says_was_read_and_the_step_does_not_declare_fails(self):
+        step_folders.prepare(self.work, "a", self.command("a"))
+        with open(os.path.join(self.work, "a", "out", "one.txt"), "w") as handle:
+            handle.write("one\n")
+        with self.assertRaises(step_folders.Broke) as caught:
+            step_folders.check(self.work, "a", {"reads": [], "kinds": {"undeclared_read": 0}})
+        self.assertIn("read piece kind undeclared_read, which it does not declare", str(caught.exception))
+
     def test_forget_removes_the_step_rows_of_the_transformers_the_steps_recorded(self):
         held = piece_store.Store(store_paths.bake_store())
         try:

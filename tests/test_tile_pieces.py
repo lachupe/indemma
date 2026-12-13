@@ -92,6 +92,41 @@ class Records(unittest.TestCase):
             rec.d.put("s.tile", "a", b"x")
 
 
+    def plan(self, rec):
+        return rec.plan(TILES, rooms=self.rooms, ctx={"box": "1"}, tile_in=self.tile_in, meets=meets,
+                        room_rect=lambda r: [tuple(x["_rect"]) for x in (self.rooms.get(r), rec.prev["room"].get(r)) if x])
+
+    def test_a_stopped_run_keeps_its_solved_tiles(self):
+        self.run_once()
+        with codes({"s": "k2"}):
+            rec = TileRecords("s", store=self.store)
+        self.assertEqual(self.plan(rec), set(TILES))
+        rec.keep("a", b"new-a")
+        rec.close()
+        with codes({"s": "k2"}):
+            rec = TileRecords("s", store=self.store)
+        self.assertEqual(self.plan(rec), {"b", "c"})
+        self.assertEqual(rec.replay_bytes("a"), b"new-a")
+        rec.keep("b", b"new-b")
+        rec.keep("c", b"new-c")
+        rec.finish({"a": None, "b": b"new-b", "c": b"new-c"})
+        rec.close()
+        dirty, replayed, _ = self.run_once(code="k2")
+        self.assertEqual(dirty, set())
+        self.assertEqual(replayed, {"a": b"new-a", "b": b"new-b", "c": b"new-c"})
+
+    def test_a_first_run_stopped_keeps_its_solved_tiles(self):
+        with codes({"s": "k"}):
+            rec = TileRecords("s", store=self.store)
+        self.plan(rec)
+        rec.keep("b", b"out-b")
+        rec.close()
+        with codes({"s": "k"}):
+            rec = TileRecords("s", store=self.store)
+        self.assertEqual(self.plan(rec), {"a", "c"})
+        rec.close()
+
+
 class Digests(unittest.TestCase):
     def test_exact_and_windowed(self):
         self.assertNotEqual(digest_of(1.0), digest_of(1.0 + 1e-15))

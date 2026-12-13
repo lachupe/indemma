@@ -229,12 +229,14 @@ class Records(unittest.TestCase):
         store_path = os.path.join(folder.name, "empty.sqlite")
         store = Store(store_path)
         self.addCleanup(store.close)
-        self.assertIsNone(way_records.base(store.reader()))
-        self.assertIsNone(way_records.taken(store))
+        with self.assertRaises(way_records.NoWayBake):
+            way_records.base(store.reader())
+        with self.assertRaises(way_records.NoWayBake):
+            way_records.taken(store)
         self.assertFalse(hasattr(way_records, "last_world"))
         out_dir = os.path.join(folder.name, "out")
-        with contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(way_export.main(["export", "--out=" + out_dir, "--store=" + store_path]), 1)
+        with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(way_records.NoWayBake):
+            way_export.main(["export", "--out=" + out_dir, "--store=" + store_path])
         self.assertFalse(os.path.exists(way_records.path_in(out_dir)))
 
     def test_way_export_cli_writes_into_out_folder(self):

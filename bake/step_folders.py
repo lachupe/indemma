@@ -497,7 +497,7 @@ def check(work, tag, record=None, ran=None):
     read_kinds = set(kind_reads(tag))
     if record is not None:
         problems += _record_problems(tag, record)
-        read_kinds |= set(record.get("kinds", {})) - set(written)
+        problems += ["read piece kind %s, which it does not declare" % kind for kind in sorted(set(record.get("kinds", {})) - set(written) - read_kinds)]
     loose = undeclared_data_reads(tag, record) if record is not None else []
     if loose:
         say("step %s read data files its Code.data and sources do not name: %s" % (tag, " ".join(loose[:12])))

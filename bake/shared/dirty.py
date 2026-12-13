@@ -17,12 +17,19 @@ step ran, not its import graph; every piece names the step's one code set, so ev
 `ALL` is a sentinel, not a list: write `d.keys_or_all(kind)` to get the list of every live key when it is ALL. The cursor is the store's
 seq when the Dirty was made (what the step read), not the seq of done(): a change another step commits during the compute stays dirty
 for the next run. A put or removal of a kind another step owns raises WrongOwner at once (the guard of bake/shared/store.py); two writes of one
-(kind, key) with different bytes raise SecondWrite at done(). Nothing is written before done(); a step that fails leaves the cursor.
-done() says the step's one line (line()) unless the owner of the Dirty says it with its own counts (`own_line`).
+(kind, key) with different bytes raise SecondWrite at done(). Nothing is written before done() or checkpoint(); a step that fails leaves
+the cursor. done() says the step's one line (line()) unless the owner of the Dirty says it with its own counts (`own_line`).
 Inputs are only read: a step lists the kinds it reads in `input_kinds` and writes its own kinds.
+
+The user (2026-12-13): "every step is RESUMABLE", "Partial results have to be extended, not thrown out". checkpoint() commits the puts
+and removals so far with the code the run has run so far (the store's `held` row; the keys in `held_key`), never the cursor. The next
+Dirty of the step takes them up when that code is unchanged and no input kind moved since the stopped run read the store: it starts
+from the stopped run's cursor and code state (ALL stays ALL), and resumed(kind) are the keys the stopped run finished, which the step
+does not compute again. Otherwise the held keys are dropped at its first commit. done() ends the hold.
 """
 from __future__ import annotations
 
+import time
 import weakref
 
 from bake.shared import code_ran
@@ -42,6 +49,7 @@ class _All:
 
 
 ALL = _All()
+HOLD_S = 5.0
 
 
 class Dirty:
@@ -60,11 +68,28 @@ class Dirty:
         self._read = Tx(db, 0)
         self.run = code_ran.step(step)
         self.run.__enter__()
-        self.code = code_ran.Kept(self._read, step, row[0] if row else None, manifest.static_code(step))
+        static = manifest.static_code(step)
+        self.code = code_ran.Kept(self._read, step, row[0] if row else None, static)
         self.all = not self.code.current
+        self._row_key = self.code.key
         self._ended = weakref.finalize(self, self.run.__exit__, None, None, None)
         self._changed = None
         self.puts, self.removals = {}, {}
+        self.counts = {"changed": 0, "same": 0, "removed": 0}
+        self._held = {}
+        self._held_key, self._drop_held, self._last_hold = None, False, None
+        self.resuming = False
+        held = db.execute("SELECT code, seen, read, whole FROM held WHERE name=?", (step,)).fetchone()
+        if held is not None:
+            kept = code_ran.Kept(self._read, step, held[0], static)
+            self._held_key = kept.key
+            if kept.current and not any(self._read.moved(kind, held[2], self.read_seq) for kind in self.input_kinds):
+                self.code, self.cursor, self.all = kept, held[1], bool(held[3])
+                self.resuming = True
+                for kind, key in db.execute("SELECT kind, key FROM held_key WHERE name=?", (step,)):
+                    self._held.setdefault(kind, set()).add(key)
+            else:
+                self._drop_held = True
 
     def _moved(self):
         if self._changed is None:
@@ -118,17 +143,66 @@ class Dirty:
         self.puts.pop((kind, key), None)
         self.removals[(kind, key)] = None
 
-    def done(self):
-        """Puts, removals and the cursor in one transaction; returns {"changed", "same", "removed"}."""
-        with self.store.tx() as tx:
-            for (kind, key), data in sorted(self.puts.items()):
-                tx.put_bytes(kind, key, data, self.step)
-            for kind, key in sorted(self.removals):
-                tx.remove(kind, key, self.step)
-            self._end()
-            tx.db.execute("INSERT OR REPLACE INTO step VALUES (?,?,?)", (self.step, self.code.settle(tx, self.run), self.read_seq))
-            counts = dict(tx.puts)
+    def resumed(self, kind):
+        """The keys of `kind` the stopped run this one takes up finished and put (module doc): kept as they are."""
+        return set(self._held.get(kind, ()))
+
+    def _write(self, tx):
+        for (kind, key), data in sorted(self.puts.items()):
+            tx.put_bytes(kind, key, data, self.step)
+        for kind, key in sorted(self.removals):
+            tx.remove(kind, key, self.step)
+        if self._drop_held:
+            tx.db.execute("DELETE FROM held_key WHERE name=?", (self.step,))
+            self._drop_held = False
+
+    def _count(self, tx):
+        for name in self.counts:
+            self.counts[name] += tx.puts.get(name, 0)
         self.puts, self.removals = {}, {}
+
+    def checkpoint(self, every=None):
+        """Commit the puts and removals so far, and the code run so far, as this run's held pieces (module doc); not the cursor. `every`:
+        seconds, at most one commit in that time (None: HOLD_S; 0: now). Returns True when it committed."""
+        now = time.monotonic()
+        wait = HOLD_S if every is None else every
+        if self._last_hold is not None and now - self._last_hold < wait:
+            return False
+        if not self.puts and not self.removals and self._last_hold is not None:
+            return False
+        with self.store.tx() as tx:
+            keys = sorted(self.puts)
+            gone = sorted(self.removals)
+            self._write(tx)
+            tx.db.executemany("INSERT OR IGNORE INTO held_key VALUES (?,?,?)", [(self.step, kind, key) for kind, key in keys])
+            tx.db.executemany("DELETE FROM held_key WHERE name=? AND kind=? AND key=?", [(self.step, kind, key) for kind, key in gone])
+            state = self.code.hold(tx, self.run)
+            key = state.partition("|")[0]
+            if self._held_key and self._held_key not in (key, self._row_key, self.code.key):
+                code_ran.drop(tx, self.step, self._held_key)
+            self._held_key = key
+            tx.db.execute("INSERT OR REPLACE INTO held VALUES (?,?,?,?,?)", (self.step, state, self.cursor, self.read_seq, int(bool(self.all))))
+            self._count(tx)
+        for kind, key in keys:
+            self._held.setdefault(kind, set()).add(key)
+        self._last_hold = now
+        return True
+
+    def done(self):
+        """Puts, removals and the cursor in one transaction, the hold ended; returns {"changed", "same", "removed"} of the run (its
+        checkpoints' too)."""
+        with self.store.tx() as tx:
+            self._write(tx)
+            self._end()
+            state = self.code.settle(tx, self.run)
+            final = state.partition("|")[0]
+            for old in {self._row_key, self._held_key} - {None, "", final, self.code.key}:
+                code_ran.drop(tx, self.step, old)
+            tx.db.execute("DELETE FROM held WHERE name=?", (self.step,))
+            tx.db.execute("DELETE FROM held_key WHERE name=?", (self.step,))
+            tx.db.execute("INSERT OR REPLACE INTO step VALUES (?,?,?)", (self.step, state, self.read_seq))
+            self._count(tx)
+        counts = dict(self.counts)
         if not self.own_line:
             from bake.shared.common import log
             log("  %s %s" % (self.step, self.line(counts.get("same", 0), counts.get("changed", 0))))
