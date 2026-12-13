@@ -68,6 +68,67 @@ class SmallInputsPieces(unittest.TestCase):
             for kind in (step_pieces.RELIEF, step_pieces.FACT, step_pieces.SETTLE, step_pieces.CENSUS):
                 self.assertIn(("store", kind), recipe.RELEASE_STEPS[reader].reads, (reader, kind))
 
+    def test_bake_facts_step_writes_settle_and_census_pieces_and_propagates_failure(self):
+        import json
+        from unittest import mock
+
+        real_run = bake_facts_step.subprocess.run
+
+        def fake_run(cmd, *a, **kw):
+            if cmd and cmd[0] != "./run.sh":
+                return real_run(cmd, *a, **kw)
+            facts = next(w.split("=", 1)[1] for w in cmd if w.startswith("--facts="))
+            census = next(w.split("=", 1)[1] for w in cmd if w.startswith("--census="))
+            with open(facts, "w", encoding="utf-8") as handle:
+                json.dump({"natural": {"1": "HILLS"}, "deck_fronts": {}}, handle)
+            with open(census, "w", encoding="utf-8") as handle:
+                json.dump({"map": "m", "rooms": {"1": {"rect": [0, 0, 1, 1]}}}, handle)
+            return mock.Mock(returncode=0)
+
+        def fail_run(cmd, *a, **kw):
+            if cmd and cmd[0] != "./run.sh":
+                return real_run(cmd, *a, **kw)
+            return mock.Mock(returncode=3)
+
+        with mock.patch.object(bake_facts_step.subprocess, "run", side_effect=fake_run):
+            self.assertEqual(bake_facts_step.run("map", "people.json", self.path, say=lambda _: None), (2, 2))
+            self.assertEqual(bake_facts_step.run("map", "people.json", self.path, say=lambda _: None), (0, 0))
+        self.assertEqual(step_pieces.document(step_pieces.SETTLE, self.path), {"natural": {"1": "HILLS"}, "deck_fronts": {}})
+        self.assertEqual(step_pieces.document(step_pieces.CENSUS, self.path), {"map": "m", "rooms": {"1": {"rect": [0, 0, 1, 1]}}})
+        with mock.patch.object(bake_facts_step.subprocess, "run", side_effect=fail_run):
+            with self.assertRaises(SystemExit) as caught:
+                bake_facts_step.run("map", "people.json", self.path, say=lambda _: None)
+            self.assertEqual(caught.exception.code, 3)
+
+    def test_load_relief_reads_from_store_and_exits_cleanly_without_store(self):
+        from unittest import mock
+        from bake.land import knowledge
+        doc = {"area": "hills", "with": [], "inputs": {"map": {"file": "m", "sha1": "abc"}},
+               "rooms": {"mume:1": {"height": 5.0}}, "ring": [], "climbs": [], "cues": []}
+        with self.store.tx() as tx:
+            step_pieces.put_sections(tx, step_pieces.RELIEF, {"hills": doc}, "relief")
+        with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": self.path}):
+            got = knowledge.load_relief("hills", "abc", {"mume:1": "1"})
+            self.assertEqual(got["heights"], {"1": 5.0})
+            self.assertEqual(got["file"], "store:relief")
+        with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": self.path + ".missing"}):
+            with self.assertRaises(SystemExit):
+                knowledge.load_relief("hills", "abc", {"mume:1": "1"})
+
+    def test_story_cache_base_parts_moves_when_store_pieces_move(self):
+        import argparse
+        from unittest import mock
+        from bake.shared import story_cache
+        args = argparse.Namespace(story_passes=2, no_census=False)
+        with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": self.path}):
+            with self.store.tx() as tx:
+                step_pieces.put_sections(tx, step_pieces.SETTLE, {"natural": {"1": "HILLS"}}, bake_facts_step.NAME)
+            first = story_cache.base_parts(args, {})
+            with self.store.tx() as tx:
+                step_pieces.put_sections(tx, step_pieces.SETTLE, {"natural": {"1": "FIELD"}}, bake_facts_step.NAME)
+            second = story_cache.base_parts(args, {})
+            self.assertNotEqual(first, second)
+
 
 if __name__ == "__main__":
     unittest.main()

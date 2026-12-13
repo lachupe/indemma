@@ -27,7 +27,7 @@ def main(argv=None):
     ap.add_argument("inputs")
     ap.add_argument("--cells", required=True)
     ap.add_argument("--dump", required=True)
-    ap.add_argument("--readings", default=None)
+    ap.add_argument("--readings", default=None, choices=("store", "off"))
     ap.add_argument("--steps", default=None)
     args = ap.parse_args(argv)
     os.environ["PYTHONHASHSEED"] = "0"
@@ -43,7 +43,7 @@ def main(argv=None):
         raise SystemExit("planes_tile_replay.py: no `write` snapshot world in %s" % args.run)
     argv0 = run["argv"]
     map_path = argv0[argv0.index("--map") + 1]
-    readings = args.readings or (argv0[argv0.index("--readings") + 1] if "--readings" in argv0 else None)
+    readings = args.readings or (argv0[argv0.index("--readings") + 1] if "--readings" in argv0 else "store")
     cells = tuple(int(v) for v in args.cells.split(","))
     wanted = set(args.steps.split(",")) if args.steps else None
     os.makedirs(args.dump, exist_ok=True)

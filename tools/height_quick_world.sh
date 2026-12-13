@@ -75,7 +75,6 @@ differ = [(round(d, 3), key) for d, key in differ if d > 0.001]
 print("height_quick_world: %d rooms, %d floors differ from the release's: %s" % (len(release), len(differ), differ[:10]))
 sys.exit(1 if len(differ) > 50 or (differ and differ[0][0] > 0.5) or len(quick) != len(release) else 0)
 EOF
-cp "$work/4/out/settle_input.json" "$work/4/out/census_storyoff.json" "$work/world/"
 mv "$work"/*.log "$work.try-logs"/*.log "$work/world/"
 rmdir "$work.try-logs"
 chmod -R u+w "$work"

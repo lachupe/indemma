@@ -35,7 +35,7 @@ LABEL = "story shifts"
 KEEP = 4
 
 
-NOT_SHAPING = ("out", "preview", "table", "census", "surface_dump", "surface_cache", "surface_workers", "snapshots",
+NOT_SHAPING = ("out", "preview", "table", "no_census", "surface_dump", "surface_cache", "surface_workers", "snapshots",
                "snapshot_label", "snapshot_run", "from_stage", "force", "status", "manifest_only", "story_shifts",
                "story_shifts_out", "story_shifts_only", "story_cache", "story_check", "tile_pieces")
 

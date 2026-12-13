@@ -307,12 +307,12 @@ def bake(argv, made):
     parser = argument_parser()
     args = parser.parse_args(argv)
     keys.require_map_lineage(args.map)
+    if args.from_stage:
+        return bake_from(args, argv, made)
     settle = settle_of(args)
     if not args.story_shifts_only: log("  land objects: %s" % land_compile.compile_into(args.map, args.out, settle, args.spaces, args.found, args.allow_stale_bake))
     if not args.story_shifts_only:
         hold_people(args)
-    if args.from_stage:
-        return bake_from(args, argv, made)
     if args.story_passes > 1 and not args.no_story:
         raw, kept, skip = list(sys.argv[1:] if argv is None else argv), [], False
         for token in raw:
@@ -341,7 +341,7 @@ def bake(argv, made):
         planes_dump = args.surface_dump
     ctx = BakeContext(args, story_shifts, planes_dump)
     ctx.settle = settle
-    ctx.census = census_of(args)
+    ctx.census = None if args.story_shifts_only else census_of(args)
     ctx.reads = PROCESS_READS
     run = snapshots.Run.new(sys.argv[1:] if argv is None else argv, args.snapshot_label,
                             inputs=bake_inputs.input_sums(manifest_arguments(args))) if args.snapshots else None
@@ -414,8 +414,12 @@ def bake_from(args, argv, made):
         log("  warning: the snapshot was made with %s" % " ".join(said))
     now_inputs = bake_inputs.input_sums(manifest_arguments(args))
     ctx = snapshots.load_ctx(BakeContext, args, folder)
-    ctx.settle = settle_of(args)
-    ctx.census = census_of(args)
+    rest_stages = names[names.index(args.from_stage):]
+    ctx.settle = settle_of(args) if any(s in rest_stages for s in ("read", "solve", "land", "fine_field")) else None
+    ctx.census = census_of(args) if "write" in rest_stages else None
+    if not getattr(args, "story_shifts_only", False) and "fine_field" in rest_stages:
+        log("  land objects: %s" % land_compile.compile_into(args.map, args.out, ctx.settle, args.spaces, args.found, args.allow_stale_bake))
+        hold_people(args)
     ctx.reads = PROCESS_READS
     ctx.planes_dump = None
     if args.planes_faces != "off" or args.surface != "off":

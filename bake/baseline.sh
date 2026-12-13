@@ -66,11 +66,11 @@ freeze() {
   local tag
   rm -rf "$work.try-logs"; mkdir -p "$work.try-logs"
   for tag in 1m 1t 1r 2 2p 3l 3 3r 4; do
-    nice -n "$NICE" python3 -m bake.step_folders try "$tag" "--work=$work" "--map=$work/$(basename "$map")" > "$work.try-logs/step$tag.try.log" 2>&1 \
+    nice -n "$NICE" env "MUME_BAKE_STORE=$work/pieces.sqlite" python3 -m bake.step_folders try "$tag" "--work=$work" "--map=$work/$(basename "$map")" > "$work.try-logs/step$tag.try.log" 2>&1 \
       || { say "FAILED: step $tag ($work/$tag/step.log, $work.try-logs/step$tag.try.log)" >&2; return 1; }
   done
   echo "$arda" > "$work/arda.path"
-  ( cd "$work" && sha256sum "$(basename "$map")" 2/out/reading_facts.json 4/out/settle_input.json 4/out/census_storyoff.json > SHA256SUMS )
+  ( cd "$work" && sha256sum "$(basename "$map")" 1m/out/pandora_match.json 1t/out/terrain_facts.json 2p/out/people.json 3l/out/front_stairs.json 3/out/edges.json.gz > SHA256SUMS )
   cat > "$work/README.md" <<EOF
 # Frozen bake inputs $sha8
 
@@ -105,7 +105,7 @@ bake() {  # bake TIER OUT
   mapfile -t command < <(python3 -m bake.recipe command "baseline-$tier" "--map=$map" "--arda=$arda" "--edges=$inputs/3/out/edges.json.gz" \
     "--people=$inputs/2p/out/people.json" "--front-stairs=$inputs/3l/out/front_stairs.json" "--pandora-match=$inputs/1m/out/pandora_match.json" \
     "--facts=$inputs/1t/out/terrain_facts.json" "--workers=$workers" "--dump=$out/inputs.pkl" "--out=$out/world")
-  nice -n "$NICE" "${command[@]}" > "$out/bake.log" 2>&1
+  nice -n "$NICE" env ${inputs:+"MUME_BAKE_STORE=$inputs/pieces.sqlite"} "${command[@]}" > "$out/bake.log" 2>&1
   code=$?
   local wall=$(( $(date +%s) - began ))
   printf 'tier %s\ninputs %s\nworkers %s\ncommit %s\nwall_seconds %s\nexit %s\n' "$tier" "$id" "$workers" "$(git rev-parse HEAD)" "$wall" "$code" > "$out/run.txt"

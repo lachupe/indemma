@@ -315,9 +315,13 @@ def load_relief(name, map_sha1, id_of, also=(), data=None):
     piece is missing, is another area's, was read from another map, names a room this map has not (a rekey), or was read with other
     areas than `also` (bake.json's relief_with): a stale reading would stand rooms where they no longer are."""
     from bake.shared import step_pieces
+    from bake.shared.store import NoStore
     where = step_pieces.label(step_pieces.RELIEF)
     if data is None:
-        data = step_pieces.relief(name)
+        try:
+            data = step_pieces.relief(name)
+        except NoStore as error:
+            sys.exit("the relief reading %s cannot be read (%s): %s asks for \"prior\": \"relief\" (release step 1r)" % (where, error, name))
     if not data:
         sys.exit("no relief piece for %s in %s: %s asks for \"prior\": \"relief\" (release step 1r)" % (name, where, name))
     problem = relief_problem(data, where, name, id_of, also)
