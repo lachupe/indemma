@@ -87,6 +87,21 @@ class EveryConsumerWakesOnProps(unittest.TestCase):
                     self.assertIn(name, code.data, tag)
 
 
+class TheTransformersSkipOnTheBridgeToo(unittest.TestCase):
+    def test_a_transformer_of_a_godot_consumer_keys_its_skip_on_the_bridge_code(self):
+        from bake.shared import manifest
+        named = []
+        for tag in consumers():
+            code = recipe.RELEASE_STEPS[tag]
+            entry = code.entry
+            if not (code.godot and entry and entry.startswith("bake.") and ".transform_" in entry):
+                continue
+            module = importlib.import_module(entry)
+            named.append(module.NAME)
+            self.assertTrue(set(godot_bridge.CODE) <= set(manifest.step_row(module.NAME).data), "%s (%s)" % (module.NAME, tag))
+        self.assertTrue(named)
+
+
 class TheBridge(unittest.TestCase):
     def test_it_writes_under_a_steps_tmp(self):
         with tempfile.TemporaryDirectory() as folder:

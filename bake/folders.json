@@ -413,6 +413,10 @@
      "godot": [
       "bake/steps/layout_rooms.gd",
       "bake/layout_rooms/transform_layout_rooms.py"
+     ],
+     "data": [
+      "bake/inputs/overlay_layer.py",
+      "bake/props/godot_bridge.py"
      ]
     }
    }
@@ -1254,6 +1258,10 @@
      ],
      "godot": [
       "bake/steps/edge_land.gd"
+     ],
+     "data": [
+      "bake/inputs/overlay_layer.py",
+      "bake/props/godot_bridge.py"
      ]
     },
     "land_cells": {
@@ -1298,6 +1306,10 @@
      "godot": [
       "tools/found.gd",
       "bake/steps/found_tool.gd"
+     ],
+     "data": [
+      "bake/inputs/overlay_layer.py",
+      "bake/props/godot_bridge.py"
      ]
     }
    }
