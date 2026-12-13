@@ -653,11 +653,13 @@ def forget(work, start, cold=False):
                 names.update(json.load(handle).get("transformers", ()))
         except (OSError, ValueError):
             pass
-    if cold and names and os.path.isfile(paths.bake_store()):
+    if cold and os.path.isfile(paths.bake_store()):
         held = store.Store(paths.bake_store())
         try:
             with held.tx() as tx:
-                tx.forget(sorted(names))
+                names.update(owner for tag in later for kind in kind_writes(tag) for owner in [tx._owner(kind)] if owner)
+                if names:
+                    tx.forget(sorted(names))
         finally:
             held.close()
     removed = [tag for tag in later if os.path.lexists(folder(work, tag))]
@@ -1215,6 +1217,8 @@ def main(argv=None):
     four = sub.add_parser("sweep")
     four.add_argument("--except", dest="spared", default="")
     a = parser.parse_args(argv)
+    if a.what == "try-all" and a.cold and not a.start:
+        parser.error("try-all --cold needs --from=TAG: the steps whose reuse records it forgets")
     if a.what == "run":
         return run(a.tag, a.work, rest, a.from_run, a.manual_from)
     if a.what == "try":

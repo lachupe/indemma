@@ -73,7 +73,6 @@ class World:
             "faces": (rng.integers(0, 256, (rows * 2, cols * 2, 2), np.uint8), 2),
             "land.country": (rng.integers(0, 256, (rows, cols, 4), np.uint8), 1),
             "land.owned": (rng.integers(0, 256, (rows, cols, 4), np.uint8), 1),
-            "fields.mask": (rng.integers(0, 256, (rows * 2, cols * 2), np.uint8), 2),
         }
         for name in ("grounds", "roads", "offsets", "cover_base", "cover_region"):
             self.arrays["fields." + name] = (rng.integers(0, 256, (rows, cols, 4), np.uint8), 1)
@@ -162,8 +161,7 @@ class FarLevels(unittest.TestCase):
         tint = lambda w: w.rows["rooms"]["5"].__setitem__("tt", [0.1, 0.2, 0.3, 1.0])
         lost, self.unsampled = self.lost_cover_cell(world)
         return [
-            ("a visible room", lambda w: (tint(w), w.cell("fields.grounds", x, y).__setitem__(Ellipsis, 7),
-                                          w.cell("fields.mask", x, y).__setitem__(Ellipsis, 9)), True),
+            ("a visible room", lambda w: (tint(w), w.cell("fields.grounds", x, y).__setitem__(Ellipsis, 7)), True),
             ("a hidden room", lambda w: w.rows["rooms"]["3"].__setitem__("tt", [0.9, 0.1, 0.1, 1.0]), False),
             ("a tint the raster quantizes away", lambda w: w.rows["rooms"]["4"].__setitem__("tt", [0.5, 0.5, 0.5001, 1.0]), False),
             ("the cover", lambda w: w.window.base.__setitem__((30, 40), w.window.base[30, 40] ^ 1), True),
@@ -246,6 +244,42 @@ class FarLevels(unittest.TestCase):
         fl.build(after.reads(), other, store=self.store, say=lambda line: None)
         self.assertEqual(sorted(other.calls[0] + other.calls[1]), sorted(keys))
         self.assertEqual(self.redrawn(after), [])
+
+    def test_a_store_drawn_on_two_drivers_is_drawn_again_whole(self):
+        world = World(self.window)
+        keys = fl.tiles_of(all_land())
+        fl.build(world.reads(), Drawer(), store=self.store, say=lambda line: None)
+        after = world.copy()
+        after.cell("fields.grounds", BOX["west"] + 10, BOX["north"] - 10)[...] = 1
+
+        class Stops(Drawer):
+            def __call__(self, field, todo):
+                got = Drawer.__call__(self, field, todo)
+                return got if len(self.calls) == 1 else ({}, self.driver, "stopped")
+
+        with self.assertRaises(RuntimeError):
+            fl.build(after.reads(), Stops(driver="another driver"), store=self.store, say=lambda line: None)
+        whole = Drawer(driver="another driver")
+        fl.build(after.reads(), whole, store=self.store, say=lambda line: None)
+        self.assertEqual(sorted(k for call in whole.calls for k in call), sorted(keys))
+        self.assertEqual(set(self.store.reader().all(fl.DRAWN_BY).values()), {"another driver"})
+
+    def test_every_footprint_holds_the_shaders_farthest_read(self):
+        shader = {2: {"height": 203.7, "classes": 133.5, "sea": 20, "faces": 17, "land.rock": 27, "land.owned": 10, "fields.grounds": 25.8,
+                      "fields.roads": 24, "fields.cover_region": 16},
+                  8: {"height": 203.7, "classes": 133.5, "sea": 20, "faces": 23, "land.rock": 27, "land.owned": 16, "fields.grounds": 16,
+                      "fields.roads": 24, "fields.cover_region": 16},
+                  32: {"height": 203.7, "classes": 293.5, "sea": 44, "faces": 47, "land.rock": 27, "land.owned": 40, "fields.grounds": 16,
+                       "fields.roads": 24, "fields.cover_region": 16}}
+        unit = fl.CELL / 2
+        grids = {name: fl.Grid(np.zeros((1244, 2644) if name in ("classes", "sea") else (622, 1322), np.uint8), 0, 0,
+                               2 if name in ("classes", "sea") else 1) for name in ("classes", "sea", "land.rock", "land.owned",
+                                                                                     "fields.grounds", "fields.roads", "fields.cover_region")}
+        self.assertEqual(unit, 8.0)
+        for level in self.levels:
+            reach = fl.reaches(level, grids)
+            for name, far in shader[int(level["texel"])].items():
+                self.assertGreaterEqual(reach[name], far, "%s at texel %d" % (name, level["texel"]))
 
     def test_the_plan_names_the_changed_parts_and_rooms_and_writes_nothing(self):
         world = World(self.window)

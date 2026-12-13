@@ -17,6 +17,10 @@ func run() -> void:
 		push_error("far_rasters: %s" % surface.error)
 		done(1)
 		return
+	if surface.cover_cells.is_empty():
+		push_error("far_rasters: no cover cells: cover.bin is missing or unreadable (%s)" % "; ".join(surface.notes))
+		done(1)
+		return
 	var rows: RoomRowsFile = RoomRowsFile.open(jobs)
 	if rows == null:
 		push_error("far_rasters: no room rows in %s" % jobs)

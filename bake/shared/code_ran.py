@@ -645,14 +645,18 @@ def _references(tree):
             visit(child, scope)
 
     for node in tree.body:
-        if not _main_guard(node):
+        if _main_guard(node):
+            visit(node.test, None)
+            for child in node.orelse:
+                visit(child, None)
+        else:
             visit(node, None)
     return out
 
 
 def _main_guard(node):
-    """`if __name__ == "__main__":` at a module's top: it runs only when the module is the process's entry, as the frame a record begins under
-    (a caller), never at an import."""
+    """`if __name__ == "__main__":` at a module's top: its body runs only when the module is the process's entry, as the frame a record begins
+    under (a caller), never at an import; its `else` runs at an import."""
     test = node.test if isinstance(node, ast.If) else None
     return (isinstance(test, ast.Compare) and isinstance(test.left, ast.Name) and test.left.id == "__name__" and len(test.ops) == 1
             and isinstance(test.ops[0], ast.Eq) and len(test.comparators) == 1 and isinstance(test.comparators[0], ast.Constant)

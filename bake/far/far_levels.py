@@ -17,6 +17,7 @@ PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file
 
 from bake.shared import cover_codecs as cc
 from bake.surface import cover_field
+from bake.far import far_geometry as geo
 from bake.far import far_levels_file as flf
 from bake.far.far_world import FILE_READS, LOADED_UNDRAWN, link_handed
 from bake.surface import land_table
@@ -26,7 +27,7 @@ from bake.shared.tile_pieces import digest_of
 STEP = "far_levels"
 DRAWN_BY = "far_levels.drawn_by"
 APRON = 4
-LEVELS = (flf.level(2, 256, 3, APRON), flf.level(8, 256, 3, APRON), flf.level(32, 256, 3, APRON))
+LEVELS = (geo.level(2, 256, 3, APRON), geo.level(8, 256, 3, APRON), geo.level(32, 256, 3, APRON))
 MARGIN_TEXELS = 2
 HEIGHT_RING = 204.0
 CLASS_WANDER = 9.5
@@ -81,7 +82,7 @@ def tiles_of(land):
 
 
 def texel_points(level, x, s):
-    along = (np.arange(flf.side_of(level)) - level["apron"] + 0.5) * level["texel"]
+    along = (np.arange(geo.side_of(level)) - level["apron"] + 0.5) * level["texel"]
     return np.meshgrid(x * span_of(level) + along, s * span_of(level) + along)
 
 
@@ -103,7 +104,7 @@ def cover_pictures(window, key):
     level = LEVELS[key[0]]
     pe, ps = texel_points(level, key[1], key[2])
     cut = cover_window(window, cell_rect(level, key[1], key[2], cover_field.REACH))
-    side = flf.side_of(level)
+    side = geo.side_of(level)
     points = cover_field.at_points(cut, pe, ps, land_table.FAR_FADE).reshape(side, side, cover_field.BYTES)[..., :cover_field.DRAWN_BYTES]
     return np.ascontiguousarray(points.reshape(side, side, cover_field.DRAWN_LAYERS, 4).transpose(2, 0, 1, 3)).tobytes()
 
@@ -219,7 +220,7 @@ class Reads:
 
 
 def drawn_bytes(level):
-    return flf.side_of(level) * flf.side_of(level) * 4 * level["passes"]
+    return geo.side_of(level) * geo.side_of(level) * 4 * level["passes"]
 
 
 def moved_rooms(record):
@@ -271,18 +272,28 @@ def kept_drivers(record):
     return record.d.store.reader().all(DRAWN_BY) if record.source == STEP else {}
 
 
+def mixed(record, names, drivers):
+    kept = [name for name in names if name not in record.dirty]
+    if len({drivers.get(name, "") for name in kept}) > 1:
+        for name in kept:
+            record.why.setdefault(name, []).append("drivers mixed")
+        record.dirty |= set(kept)
+
+
 def drawn_of(got, todo):
     return {k: got[k] for k in todo if k in got and len(got[k]) == drawn_bytes(LEVELS[k[0]])}
 
 
 def draw_step(reads, keys, draw, store=None, say=print, plan_only=False):
-    names = {key: flf.tile_name(key) for key in keys}
+    names = {key: geo.tile_name(key) for key in keys}
     record = tile_pieces.TileRecords(STEP, store=store)
     try:
         field = Field(reads)
         dirty = record.plan([names[k] for k in keys], rooms=reads.rows.seen if reads.rows is not None else {}, ctx=reads.ctx(),
                             tile_in=tile_inputs(reads, keys, names, record, field), rooms_decide=False, notes=NOTES)
         drivers = kept_drivers(record)
+        mixed(record, [names[k] for k in keys], drivers)
+        dirty = record.dirty
         if plan_only:
             return plan_report(record, keys, names, drivers, say)
         kept = record.kept_bytes([names[k] for k in keys if names[k] not in dirty])
@@ -305,12 +316,10 @@ def draw_step(reads, keys, draw, store=None, say=print, plan_only=False):
                                                                time.monotonic() - started))
         outcomes = {names[k]: zlib.compress(drawn[k], 6) for k in drawn}
         outcomes.update({names[k]: None if record.source == STEP else kept[names[k]] for k in replayed})
-        outcomes.update({names[k]: None if record.source == STEP else kept[names[k]] for k in stale if k not in drawn})
         for k in drawn:
             record.d.put(DRAWN_BY, names[k], driver)
         for k in missing:
-            if k not in stale:
-                record.d.remove(DRAWN_BY, names[k])
+            record.d.remove(DRAWN_BY, names[k])
         record.finish(outcomes)
         if missing:
             raise RuntimeError("far levels: the harness drew %d of %d tiles and stopped (%s); the %d drawn are kept, a rerun draws the %d left"
@@ -354,12 +363,10 @@ def machine_refusal(todo=None):
 
 def raster_grids(meta, raw):
     from bake.far import far_rasters
-    width, height, per = int(meta["width"]), int(meta["height"]), int(meta["mask_texels"])
+    width, height = int(meta["width"]), int(meta["height"])
     left, top = int(meta["west"]), -int(meta["north"])
     out = {"fields." + name: Grid(np.frombuffer(raw[name], np.uint8).reshape(height, width, far_rasters.DEPTH), left, top)
            for name in far_rasters.FIELDS}
-    base = np.frombuffer(raw[far_rasters.MASK], np.uint8, far_rasters.mask_bytes(width, height, per))
-    out["fields." + far_rasters.MASK] = Grid(base.reshape(height * per, width * per), left, top, per)
     return out
 
 
@@ -430,7 +437,7 @@ def godot_draw(input_dir, inputs, say=print):
                     handle.write(data)
             rows = []
             for key in todo:
-                name = flf.tile_name(key)
+                name = geo.tile_name(key)
                 with open(os.path.join(jobs, "cover_%s.bin" % name), "wb") as handle:
                     handle.write(field(key))
                 rows.append({"name": name, "level": key[0], "x": key[1], "s": key[2], **LEVELS[key[0]]})
@@ -457,7 +464,7 @@ def godot_draw(input_dir, inputs, say=print):
                     driver = json.load(handle).get("driver", "")
             drawn = {}
             for key in todo:
-                path = os.path.join(jobs, "drawn_%s.bin" % flf.tile_name(key))
+                path = os.path.join(jobs, "drawn_%s.bin" % geo.tile_name(key))
                 if os.path.exists(path):
                     with open(path, "rb") as handle:
                         drawn[key] = handle.read()
