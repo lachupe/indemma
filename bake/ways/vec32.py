@@ -114,3 +114,117 @@ def intersects(a, b):
     ax, ay = end(a)
     bx, by = end(b)
     return not (a[0] >= bx or ax <= b[0] or a[1] >= by or ay <= b[1])
+
+
+def _libm():
+    import ctypes
+    import ctypes.util
+    lib = ctypes.CDLL(ctypes.util.find_library("m"))
+    for name in ("cosf", "sinf"):
+        getattr(lib, name).restype = ctypes.c_float
+        getattr(lib, name).argtypes = (ctypes.c_float,)
+    return lib
+
+
+_LIBM = _libm()
+
+
+def cosf(value):
+    return float(_LIBM.cosf(r(value)))
+
+
+def sinf(value):
+    return float(_LIBM.sinf(r(value)))
+
+
+def deg_to_rad(degrees):
+    return degrees * (math.pi / 180.0)
+
+
+IDENTITY = (1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0)
+
+
+def _row(basis, i):
+    return basis[i], basis[3 + i], basis[6 + i]
+
+
+def _from_rows(rows):
+    return tuple(rows[i][j] for j in range(3) for i in range(3))
+
+
+def basis_scale(scale):
+    x, y, z = (r(v) for v in scale)
+    return x, 0.0, 0.0, 0.0, y, 0.0, 0.0, 0.0, z
+
+
+def basis_axis_angle(axis, angle):
+    ax, ay, az = (r(v) for v in axis)
+    sx, sy, sz = r(ax * ax), r(ay * ay), r(az * az)
+    cosine = cosf(angle)
+    rows = [[0.0] * 3 for _ in range(3)]
+    rows[0][0] = r(sx + r(cosine * r(1.0 - sx)))
+    rows[1][1] = r(sy + r(cosine * r(1.0 - sy)))
+    rows[2][2] = r(sz + r(cosine * r(1.0 - sz)))
+    sine = sinf(angle)
+    t = r(1.0 - cosine)
+    xyzt, zyxs = r(r(ax * ay) * t), r(az * sine)
+    rows[0][1], rows[1][0] = r(xyzt - zyxs), r(xyzt + zyxs)
+    xyzt, zyxs = r(r(ax * az) * t), r(ay * sine)
+    rows[0][2], rows[2][0] = r(xyzt + zyxs), r(xyzt - zyxs)
+    xyzt, zyxs = r(r(ay * az) * t), r(ax * sine)
+    rows[1][2], rows[2][1] = r(xyzt - zyxs), r(xyzt + zyxs)
+    return _from_rows(rows)
+
+
+def basis_xform(basis, vector):
+    return tuple(dot(_row(basis, i), vector) for i in range(3))
+
+
+def basis_mul(a, b):
+    rows = [[0.0] * 3 for _ in range(3)]
+    for i in range(3):
+        left = _row(a, i)
+        for j in range(3):
+            column = b[3 * j:3 * j + 3]
+            rows[i][j] = r(r(r(column[0] * left[0]) + r(column[1] * left[1])) + r(column[2] * left[2]))
+    return _from_rows(rows)
+
+
+def basis_inverse(basis):
+    m = [_row(basis, i) for i in range(3)]
+
+    def cofac(r1, c1, r2, c2):
+        return r(r(m[r1][c1] * m[r2][c2]) - r(m[r1][c2] * m[r2][c1]))
+
+    co = (cofac(1, 1, 2, 2), cofac(1, 2, 2, 0), cofac(1, 0, 2, 1))
+    det = r(r(r(m[0][0] * co[0]) + r(m[0][1] * co[1])) + r(m[0][2] * co[2]))
+    s = r(1.0 / det)
+    rows = [[r(co[0] * s), r(cofac(0, 2, 2, 1) * s), r(cofac(0, 1, 1, 2) * s)],
+            [r(co[1] * s), r(cofac(0, 0, 2, 2) * s), r(cofac(0, 2, 1, 0) * s)],
+            [r(co[2] * s), r(cofac(0, 1, 2, 0) * s), r(cofac(0, 0, 1, 1) * s)]]
+    return _from_rows(rows)
+
+
+def transform(basis, origin):
+    return tuple(basis) + tuple(r(v) for v in origin)
+
+
+def transform_basis(t):
+    return t[:9]
+
+
+def transform_origin(t):
+    return t[9:]
+
+
+def transform_xform(t, vector):
+    return add(basis_xform(t[:9], vector), t[9:])
+
+
+def transform_mul(a, b):
+    return basis_mul(a[:9], b[:9]) + transform_xform(a, b[9:])
+
+
+def transform_affine_inverse(t):
+    inverse = basis_inverse(t[:9])
+    return inverse + basis_xform(inverse, neg(t[9:]))
