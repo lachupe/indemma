@@ -114,7 +114,7 @@ class Grounds:
         return terrain_facts.grid_floor(self.layout, rid) or None
 
     def house(self, rid):
-        return ground_choice.house(self.view, self.layout, rid) or None
+        return ground_choice.house(self.view.state, self.layout, rid) or None
 
     def own_ground(self, rid):
         return ground_choice.own_ground(self.layout, rid) or None
@@ -122,7 +122,7 @@ class Grounds:
     def surfaced(self, rid):
         if not ground_choice.land_holds(self.layout, rid):
             return None
-        if not self.reads.sky.indoor(rid) or self.world().floors.natural_terrain(rid) or ground_choice.house(self.view, self.layout, rid):
+        if not self.reads.sky.indoor(rid) or self.world().floors.natural_terrain(rid) or ground_choice.house(self.view.state, self.layout, rid):
             return True
         return None
 
