@@ -28,9 +28,17 @@ Cold times: docs/current/bake-pipeline.md, The release steps, one by one (2026-1
 
 ## Handoff / resume
 
-Updated: 2026-12-12
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: start when the track takes it
-Blockers / unverified: none
+Updated: 2026-12-13
+Commit: branch perf/110-edges-parallel (code_ran fix, per-room pool, the edges worker budget)
+Implemented: a whole run of bake/edges/per_room.py (cold, code changed) goes per room on piece_runner.compute (a room's unit: the record
+units of the records whose face a is the room, then its room unit; the parent runs frames, facts and sums and checks.found on the records'
+raw edges the units return). Records.record() answers by order (itself in progress, earlier final, later raw), so a forked chunk that
+starts mid-order emits what the in-order run emits. Warm runs keep their one-process path. The root of most of the 813 s was the code
+record, not the step: every memo miss restarted bake/shared/code_ran.py's events and each function's next start walked the stack for every
+record already holding it (each id() also running the read recording's audit hook); _started now skips a record that holds the code.
+Validation: `step_folders try 3` from step 3's rows emptied: ran in 139.7 s (pool 56.1 s on 12 workers, worker peak 1660 MB), against
+811 s on 2026-12-12 and 435 s with the pool before the code_ran fix; edges.json.gz the same bytes as the 12-12 run's, all 343,251 pieces
+the same hashes. tests/test_edges_per_room.py: a pooled whole run equals the run in one process.
+Next action: land with the batch; the release bake confirms the time.
+Blockers / unverified: every builtins.id audit event (deepcopy, id() keys) runs the read recording's Python hook under a step record;
+not measured alone, a ticket if it shows.

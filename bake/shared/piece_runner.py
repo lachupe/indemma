@@ -28,6 +28,7 @@ STEP_MB = {
     "people": 200,
     "pmap": 1000,
     "rooms": 200,
+    "edges": 1700,
 }
 DEFAULT_MB = 1000
 RESERVE_MB = 3000
