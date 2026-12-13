@@ -5,8 +5,14 @@ const BASE: int = 0
 const ACCENT: int = 1
 const REGION: int = 2
 
+static func misfit(cover: Image, width: int, height: int) -> String:
+	if cover.get_width() == width * CoverCodecs.TEXELS_PER_CELL and cover.get_height() == height and cover.get_format() == Image.FORMAT_RGBA8:
+		return ""
+	return "cover.bin is %d x %d texels of format %d, not %d RGBA8 texels a cell of the land's %d x %d cells; no road surfaces nor crop rows" % [
+		cover.get_width(), cover.get_height(), cover.get_format(), CoverCodecs.TEXELS_PER_CELL, width, height]
+
 static func of(cover: Image, width: int, height: int) -> Array[Image]:
-	if cover.get_width() != width * CoverCodecs.TEXELS_PER_CELL or cover.get_height() != height or cover.get_format() != Image.FORMAT_RGBA8:
+	if not misfit(cover, width, height).is_empty():
 		return []
 	return [texel_of_each_cell(cover, BASE, width, height), texel_of_each_cell(cover, ACCENT, width, height),
 		texel_of_each_cell(cover, CoverCodecs.REGION_TEXEL, width, height)]

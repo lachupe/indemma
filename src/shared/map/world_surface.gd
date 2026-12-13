@@ -560,8 +560,7 @@ func load_cover(folder: String) -> void:
 	var image: Image = read["image"]
 	cover_cells = CoverCells.of(image, width, height)
 	if cover_cells.is_empty():
-		note("cover.bin is %d x %d texels, not %d a cell of the land's %d x %d cells; no road surfaces nor crop rows" % [
-			image.get_width(), image.get_height(), CoverCodecs.TEXELS_PER_CELL, width, height])
+		note(CoverCells.misfit(image, width, height))
 
 func load_massifs(folder: String) -> void:
 	var path: String = folder.path_join(BakeFolder.MASSIFS)
