@@ -762,7 +762,7 @@ class AWorldFreshButNotOneVerifiedBake(LandBase):
 
     def test_an_unverified_world_is_baked_with_bake(self):
         done, moved = self.land_with(4, "--bake")
-        self.assertIn("stub release --run --no-found", done.stdout + done.stderr)
+        self.assertIn("stub release --run", done.stdout + done.stderr)
         self.assertIn("world says 4", done.stdout + done.stderr)
         self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
         self.assertFalse(moved)
@@ -778,7 +778,7 @@ class AWorldFreshButNotOneVerifiedBake(LandBase):
     def test_a_kept_bake_is_passed_on_to_the_release(self):
         kept, record = Path(self.tmp.name, "kept"), Path(self.tmp.name, "bake-kept")
         done, moved = self.land_with(4, "--bake", f"--bake-resume={kept}", "--bake-from=6e", f"--bake-record={record}")
-        self.assertIn(f"stub release --run --no-found --resume={kept} --from=6e --kept-record={record}", done.stdout + done.stderr)
+        self.assertIn(f"stub release --run --resume={kept} --from=6e --kept-record={record}", done.stdout + done.stderr)
         self.assertFalse(moved)
 
     def test_a_bake_resume_goes_with_bake(self):

@@ -137,6 +137,29 @@ class Runner(unittest.TestCase):
                                      isolate=True))
         self.assertEqual(set(got), {(signal.SIG_DFL, signal.SIG_DFL)})
 
+    def test_a_steps_own_pool_runs_its_workers_as_workers(self):
+        import signal
+        from bake.shared import dirty
+        before = {s: signal.getsignal(s) for s in (signal.SIGINT, signal.SIGTERM)}
+        self.addCleanup(lambda: [signal.signal(s, h) for s, h in before.items()])
+        dirty.stop_on()
+        with piece_runner.pool(2) as pool:
+            got = {pool.submit(signal.getsignal, s).result() for s in (signal.SIGINT, signal.SIGTERM)}
+        self.assertEqual(got, {signal.SIG_DFL})
+
+    def test_no_bake_module_makes_a_process_pool_of_its_own(self):
+        import re
+        bake = os.path.join(ROOT, "bake")
+        found = []
+        for folder, _dirs, files in os.walk(bake):
+            for name in files:
+                path = os.path.join(folder, name)
+                if name.endswith(".py") and path != os.path.join(bake, "shared", "piece_runner.py"):
+                    with open(path, encoding="utf-8") as handle:
+                        if re.search(r"ProcessPoolExecutor\(|\.Pool\(", handle.read()):
+                            found.append(os.path.relpath(path, ROOT))
+        self.assertEqual(found, [], "a pool outside piece_runner.pool() keeps the step's handlers and outlives it")
+
     def test_an_error_in_take_is_not_taken_again(self):
         took = []
 

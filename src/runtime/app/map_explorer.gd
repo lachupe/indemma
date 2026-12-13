@@ -262,6 +262,7 @@ func _ready() -> void:
 	contexts.commands._send_to_mume = session_controller.sink.send
 	contexts.commands._send_auto = session_controller.sink.send_auto
 	contexts.commands._press = session_controller.actions.press
+	contexts.commands.stop_reason = func() -> String: return str(session_controller.actions.last_notice.get("line", ""))
 	contexts.commands._run = func(command: String) -> void: commands.run(command)
 	contexts.map._catalogue = func() -> MapCatalogue: return catalogue
 	contexts.map._overlay = func() -> MapOverlay: return overlay

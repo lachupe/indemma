@@ -80,13 +80,13 @@ class AfterPlanes(unittest.TestCase):
 
 class Recipe(unittest.TestCase):
     def test_only_stage_one_is_lean(self):
-        common = dict(arda="/a", front_stairs="/f", people="/p", keep="/k")
+        common = dict(arda="/a", front_stairs="/f", people="/p")
         self.assertIn("--lean-land", recipe.command("release-land", MAP, "/o", **common))
         for tier in ("release-world", "baseline-full", "quick"):
-            self.assertNotIn("--lean-land", recipe.command(tier, MAP, "/o", snapshot_run="/r", workers=1, dump="/d", **common))
+            self.assertNotIn("--lean-land", recipe.command(tier, MAP, "/o", workers=1, dump="/d", **common))
 
     def test_release_sh_passes_it_to_stage_one_only(self):
-        done = subprocess.run(["bash", os.path.join(ROOT, "bake/release.sh"), "--dry-run", "--no-found", "--no-push", "--map=" + MAP],
+        done = subprocess.run(["bash", os.path.join(ROOT, "bake/release.sh"), "--dry-run", "--no-push", "--map=" + MAP],
                               cwd=ROOT, capture_output=True, text=True, check=True)
         runs = {}
         tag = None
@@ -102,7 +102,7 @@ class Recipe(unittest.TestCase):
 class StageTwoReplay(unittest.TestCase):
     def test_a_dry_run_with_nothing_kept_replays_no_tile(self):
         """A dry run keeps no release, so stage 2 has no touched file and solves every tile (the replay itself is test_bake_touched's)."""
-        done = subprocess.run(["bash", os.path.join(ROOT, "bake/release.sh"), "--dry-run", "--no-found", "--no-push", "--map=" + MAP],
+        done = subprocess.run(["bash", os.path.join(ROOT, "bake/release.sh"), "--dry-run", "--no-push", "--map=" + MAP],
                               cwd=ROOT, capture_output=True, text=True, check=True)
         self.assertNotIn("touched2.json", done.stdout)
 

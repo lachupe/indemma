@@ -1,4 +1,4 @@
-"""The one lock order (tools/package_locks.sh): a landing package takes the bake and props locks BEFORE it is a package, so that
+"""The one lock order (tools/package_locks.sh): a landing package takes the bake lock BEFORE it is a package, so that
 a bake from outside that holds a lock and needs a Godot slot can never wait for the package while the package waits for the lock
 (2026-11-14 and again 2026-11-15, on a worktree with the holder exception). `sleep` and `sh` stand in for Godot and the bake.
 
@@ -24,13 +24,12 @@ class PackageLocks(unittest.TestCase):
         self.slots = self.root / "slots"
         self.slots.mkdir()
         self.bake = self.root / "bake.lock"
-        self.props = self.root / "props-bake.lock"
         self.conf = self.root / "machine.conf"
         self.conf.write_text("GODOT_SLOTS=1\n")
         self.env = {k: v for k, v in os.environ.items() if not k.startswith(("GODOT_SLOT", "MUME_MACHINE", "STAGGER", "BAKE_LOCK"))}
         self.env.update(GODOT_SLOT_DIR=str(self.slots), MUME_MACHINE_CONF=str(self.conf), GODOT_SLOT_LOAD="100000",
                         GODOT_SLOT_MEM_GB="0", GODOT_SLOT_GB="0", STAGGER="0", GODOT_SLOT_POLL="0.1", GODOT_SLOT_WAIT="30",
-                        BAKE_LOCK=str(self.bake), PROPS_BAKE_LOCK=str(self.props), PACKAGE_LOCK_WAIT="30")
+                        BAKE_LOCK=str(self.bake), PACKAGE_LOCK_WAIT="30")
         self.started = []
 
     def tearDown(self):
@@ -62,7 +61,6 @@ class PackageLocks(unittest.TestCase):
             os.close(fd)
 
     def test_a_package_does_not_go_live_while_a_bake_holds_the_lock_and_that_bake_gets_its_slot(self):
-        # The bake: holds the bake lock (as release.sh --run does) and needs a Godot slot, twice, a pause apart.
         bake = self.start("flock", str(self.bake), "sh", "-c", f"{SLOT} sleep 1; sleep 1; {SLOT} sleep 1")
         deadline = time.time() + 10
         while self.lock_free(self.bake):
@@ -77,19 +75,7 @@ class PackageLocks(unittest.TestCase):
         self.assertEqual(package.returncode, 0, err)
         self.assertIn("waiting for the bake lock", err)
 
-    def test_a_props_bake_in_flight_is_waited_for_too(self):
-        props = self.start("flock", str(self.props), "sleep", "1.5")
-        deadline = time.time() + 10
-        while self.lock_free(self.props):
-            self.assertLess(time.time(), deadline)
-            time.sleep(0.05)
-        package = self.package("0")
-        time.sleep(0.5)
-        self.assertFalse((self.slots / "package").exists())
-        package.communicate(timeout=30)
-        self.assertEqual(package.returncode, 0)
-
-    def test_inside_the_package_the_locks_are_held_and_release_takes_none(self):
+    def test_inside_the_package_the_lock_is_held_and_release_takes_none(self):
         script = f'echo "held=$BAKE_LOCK_HELD"; test -e "{self.slots}/package" && echo marked'
         package = self.start(LOCKS, SLOT, "--package=pkg", "sh", "-c", script)
         out, err = package.communicate(timeout=30)
@@ -97,17 +83,26 @@ class PackageLocks(unittest.TestCase):
         self.assertIn("held=1", out)
         self.assertIn("marked", out)
 
-    def test_an_outsider_cannot_take_either_lock_while_a_package_runs_and_gets_them_after(self):
+    def test_an_outsider_cannot_take_the_lock_while_a_package_runs_and_gets_it_after(self):
         package = self.package("2")
         deadline = time.time() + 10
         while not (self.slots / "package").exists():
             self.assertLess(time.time(), deadline)
             time.sleep(0.05)
         self.assertFalse(self.lock_free(self.bake))
-        self.assertFalse(self.lock_free(self.props))
         package.communicate(timeout=30)
         self.assertTrue(self.lock_free(self.bake))
-        self.assertTrue(self.lock_free(self.props))
+
+    def test_no_tool_takes_a_lock_nothing_else_holds(self):
+        import re
+        found = []
+        for base in ("tools", "bake"):
+            for here, _dirs, files in os.walk(TOOLS.parent / base):
+                for name in files:
+                    path = os.path.join(here, name)
+                    if name.endswith((".sh", ".py")) and re.search(r"props-bake\.lock|PROPS_BAKE_LOCK", open(path, encoding="utf-8").read()):
+                        found.append(os.path.relpath(path, TOOLS.parent))
+        self.assertEqual(found, [], "the props bake is a release step under the bake lock: no props lock")
 
 
 if __name__ == "__main__":

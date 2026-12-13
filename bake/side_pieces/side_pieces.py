@@ -230,28 +230,23 @@ def inside_box(ground, x, y):
 
 
 def ground_of(world_json_path, fine_path):
-    """The Ground of a bake folder: world.json's height_fine block and box, height_fine.bin."""
-    from bake.shared import fineio
+    """The Ground of a bake folder: world.json's height_fine block and box, height_fine.bin, the cuts and the water sheet it names (a bake
+    folder without them is broken: raises)."""
+    from bake.shared import fineio, world_io
     with open(world_json_path, encoding="utf-8") as handle:
         w = json.load(handle)
     hf = w["height_fine"]
     flat = fineio.read_fine(fine_path, hf.get("codec", "zstd"), hf["width"] * hf["height"])
     per = hf["points_per_cell"]
     box = w["box"]
-    cuts = None
-    cut_path = os.path.join(os.path.dirname(fine_path), "cuts.bin")
-    if os.path.exists(cut_path):
-        import zlib
-        with open(cut_path, "rb") as handle:
-            raw = handle.read()
-        try:
-            raw = zlib.decompress(raw)
-        except zlib.error:
-            pass
-        if len(raw) == hf["width"] * hf["height"]:
-            cuts = np.frombuffer(raw, np.uint8).reshape(hf["height"], hf["width"])
-    sheet = sw.sheet_of(os.path.join(os.path.dirname(fine_path), "water_sheet.bin"), w, (hf["height"], hf["width"]))
-    return Ground(flat.reshape(hf["height"], hf["width"]).astype(np.float32), box["west"], box["north"], hf["width"] // per, hf["height"] // per, per, cuts, sheet)
+    folder = os.path.dirname(fine_path)
+    shape = (hf["height"], hf["width"])
+    spec = w["surface"]["cuts"]
+    if (int(spec["height"]), int(spec["width"])) != shape:
+        raise ValueError("%s: cuts %dx%d, height_fine %dx%d" % (world_json_path, spec["width"], spec["height"], hf["width"], hf["height"]))
+    cuts = world_io.read_raster(folder, spec)
+    sheet = sw.sheet_of(folder, w, shape)
+    return Ground(flat.reshape(shape).astype(np.float32), box["west"], box["north"], hf["width"] // per, hf["height"] // per, per, cuts, sheet)
 
 
 class Geo:

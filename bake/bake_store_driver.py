@@ -16,6 +16,7 @@ import sys
 import zlib
 
 from bake.far import far_levels_file as flf
+from bake.shared import paths
 from bake.shared.store import Store, store_path
 
 SKIP_FILES = ("manifest.json", "verified.json", "stage1.began")
@@ -100,8 +101,7 @@ def begin(map_path, work, out, readings=None):
     finally:
         store.close()
     os.makedirs(os.path.join(work, ".store"), exist_ok=True)
-    with open(os.path.join(work, ".store", "begin.json"), "w") as f:
-        json.dump({"seq": seq, "map": map_path, "out": out}, f)
+    paths.write_json(os.path.join(work, ".store", "begin.json"), {"seq": seq, "map": map_path, "out": out})
     print("store: bake begins at seq %d (%s)" % (seq, store_path()))
     if dropped:
         print("store: dropped %d kinds no recipe step writes: %s" % (len(dropped), ", ".join(dropped)))

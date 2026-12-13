@@ -101,6 +101,12 @@ def _executor(workers, job):
                                initargs=(job, os.getpid()))
 
 
+def pool(workers):
+    """A fork pool for a step's own scheduling (a ProcessPoolExecutor): its workers run as_worker(), so a stop ends them and they die with
+    the step, never holding its bake lock."""
+    return ProcessPoolExecutor(max_workers=workers, mp_context=mp.get_context("fork"), initializer=as_worker, initargs=(os.getpid(),))
+
+
 def chunks_of(items, n):
     """Contiguous parts of `items`, about four a worker (a slow part does not hold the others), in order; one item a part when there are few."""
     size = 1 if len(items) <= n * 4 else len(items) // (n * 4) + 1

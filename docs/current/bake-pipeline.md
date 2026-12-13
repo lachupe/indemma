@@ -193,10 +193,10 @@ which check reads it.
 
 ## Stage snapshots
 
-`bake/shared/snapshots.py` (FEAT.94, agent-efficiency plan C). A trial bake with `--snapshots [--snapshot-label=TASK]` keeps, in
-`<storage>/bake-runs/<when>-<label>/` (`MUME_BAKE_RUNS` moves it: release step 5 keeps its run in `5/out/runs/`, step 7 starts from it through its in/, and the release removes them with its folder), after each stage: `summary.json` (stage, seconds, the fields it set, the height field's range),
+`bake/shared/snapshots.py` (FEAT.94, agent-efficiency plan C). A dev trial bake with `--snapshots [--snapshot-label=TASK]` keeps, in
+`<storage>/bake-runs/<when>-<label>/` (`MUME_BAKE_RUNS` moves it), after each stage: `summary.json` (stage, seconds, the fields it set, the height field's range),
 `height.npz` and `ctx.pkl` (the `BakeContext`, a plain pickle: a local function in it is refused); the `fine_field` snapshot keeps the
-surface's inputs, the `write` one the written folder (`world/`). The points inside a stage (`fine_field.stamped`, `planes.*`) keep
+surface's inputs, the `write` one the written folder (`world/`). A release does not write a run folder: step 5 puts its `land` context into the bake store (`--snapshot-stage-store land`, kind `land_snapshot`) and step 7 resumes from it (`--snapshot-store`). The points inside a stage (`fine_field.stamped`, `planes.*`) keep
 the height field only (`snapshots.probe()`). Nothing goes into the repo.
 
 A join case: `MUME_BAKE_JOIN_CASE=<new folder>` on a bake makes the planes stage copy its held world folder there right before the join and write `join_args.pkl` beside it (`planes_faces_stage.write_join_case()`; the join's arguments, `join_args()`); a run knob, no key moves, the bake goes on unchanged. The case is the input of a join run outside a bake.
@@ -341,7 +341,7 @@ push); `--no-found` and `--no-push` leave steps out.
    release step 6w (`bake/ways/ledge_courses.py`) plans the ledges' zigzags on that land as `ledge_course` pieces; stage 2 bakes the same inputs again with `--ledges` (a notch under each
    lane, the whole courses shipped as `ledges.json`). Without stage 2's `--ledges` no ledge ships and the client draws a ladder up every
    such face (the releases of 2026-10-22 shipped 0). Stage 2 runs `--from-stage fine_field` on stage 1's `land` snapshot, and both
-   stage 1 keeps its states in its out/ (`--keep`): stage 2 reads back from its in/ (`--kept`, a miss fails it) the stamped grid and the surface up to the notch, the ledges
+   stage 1 keeps its states in the bake store (`--keep-store`, kinds `land_keep.stamp` and `land_keep.surface`): stage 2 reads them back (`--kept-store`, a miss fails it) for the stamped grid and the surface up to the notch, the ledges
    counting only from the notch on (FEAT.107; `bake/shared/surface_resume.py`). The same bytes as the two stages baked whole.
    The read back needs both stages to plan the same ridges: the coarse bodies and the side plan read the desolation record,
    which `bake/surface/desolation.py` `record()` makes from the map, the two readings files and `data/vocab/desolation_words.json`
@@ -371,8 +371,7 @@ two-stage recipe is `release.sh`'s, and no check runs it yet.
 ### The release steps, one by one (measured 2026-12-12)
 
 Every step runs in its own folder under the work folder (ADR 0346): it reads only its `in/` (links to earlier steps' `out/`) and the
-piece kinds it declares, and writes only its `out/` and the kinds it owns (one writer per kind). Data only goes forward. Steps 1 and 1s
-(found refresh, readings' sides) are outside the rule and not run; 11 places the release into `data/world`, 12 pushes the store.
+piece kinds it declares, and writes only its `out/` and the kinds it owns (one writer per kind). Data only goes forward. Found refresh (`tools/found_refresh.sh`) and `tools/readings_sides.py` are authoring tools run before committing (ADR 0352); `release.sh --run` checks both read-only via `bake.inputs.found_fresh` before `begin`. Steps 11 (place into `data/world`) and 12 (push the store) are outside the folder rule.
 
 Times: the cold bake of 2026-12-12 (`bake.step_folders try-all`, an empty store, arch, 3898 s in all). "Run" is the step's own command;
 the folder check after it is 0.4-5 s. A Godot step's time includes its wait for a Godot slot.

@@ -2,7 +2,7 @@
 # The release bake as one recipe (docs/current/bake-pipeline.md, "The release bake"). It prints each step's command and, with --run,
 # runs it and prints its wall time. It never commits: the last line says what to commit.
 #
-#   bake/release.sh [--run|--dry-run] [--map=MAP] [--out=DIR] [--no-found] [--no-push] [--no-verify] [--work=DIR]
+#   bake/release.sh [--run|--dry-run] [--map=MAP] [--out=DIR] [--no-push] [--no-verify] [--work=DIR]
 #   bake/release.sh --run --resume=DIR [--from=TAG] [the same options]
 #
 #   (none)      a dry run: the steps' commands, nothing run, each under its tag [TAG] (bake/recipe.py RELEASE_STEPS)
@@ -14,9 +14,8 @@
 #   --work=DIR  a dry run's work folder (bake/step_folders.py try reads a step's command from it)
 #   --kept-record=FILE  a failed run writes its kept folder's path into FILE (a package's record); a run that ends well removes FILE
 #   --map=MAP   the map seed folder (default: map.conf's, data/map)
-#   --out=DIR   place the release into DIR instead of data/world: a trial (no found refresh, no store push)
+#   --out=DIR   place the release into DIR instead of data/world: a trial (no store push)
 #   --no-verify leave out the verify: only with --out (tools/preview_bake.sh --verify runs it later on the placed folder)
-#   --no-found  leave out the found refresh (step 1)
 #   --no-push   leave out tools/store.sh push (step 12)
 #
 # Every step runs in its own folder of the work folder (bake/step_folders.py): <work>/<tag>/in/ the links to the earlier steps' files it
@@ -37,7 +36,7 @@ source ./map.conf
 source tools/machine.sh
 pf_set="$(env | sed -n 's/^\(PF_[A-Za-z0-9_]*\|INDEMMA_TREE_TRIAL\)=.*/\1/p' | tr '\n' ' ')"
 [[ -z "$pf_set" ]] || { echo "release.sh: refusing to run with $pf_set set in the environment (unset it; the bake's tuning lives in code)" >&2; exit 5; }
-run=0 map="$MUME_MAP" out="" found=1 push=1 verify=1 resume="" from="" manual="" kept_record="" dry_work=""
+run=0 map="$MUME_MAP" out="" push=1 verify=1 resume="" from="" manual="" kept_record="" dry_work=""
 argv=("$@")
 for argument in "$@"; do
   case "$argument" in
@@ -46,7 +45,6 @@ for argument in "$@"; do
     --no-verify) verify=0 ;;
     --map=*) map="${argument#--map=}" ;;
     --out=*) out="${argument#--out=}" ;;
-    --no-found) found=0 ;;
     --no-push) push=0 ;;
     --resume=*) resume="${argument#--resume=}" ;;
     --from=*) from="${argument#--from=}" ;;
@@ -59,7 +57,7 @@ for argument in "$@"; do
 done
 (( run == 0 )) || [[ -f "$map/map.txt" ]] || { echo "release.sh: no map at $map (map.conf, --map)" >&2; exit 5; }
 trial=0
-if [[ -n "$out" && "$(realpath -m "$out")" != "$(realpath -m data/world)" ]]; then trial=1 found=0 push=0; fi
+if [[ -n "$out" && "$(realpath -m "$out")" != "$(realpath -m data/world)" ]]; then trial=1 push=0; fi
 (( verify || trial )) || { echo "release.sh: --no-verify is for a trial (--out=DIR); a release always verifies" >&2; exit 5; }
 [[ -z "$manual" ]] || [[ -n "$resume" && -n "$from" ]] || { echo "release.sh: --manual goes with --resume=DIR --from=TAG" >&2; exit 5; }
 [[ -z "$from" || -n "$resume" ]] || { echo "release.sh: --from=TAG goes with --resume=DIR" >&2; exit 5; }
@@ -176,12 +174,6 @@ step() {
 
 skip() { echo "[$1] $2: left out ($3)"; }
 
-land_run() {
-  local runs; runs="$(out_of 5 runs)"
-  local found=("$runs"/*/)
-  if [[ -d "${found[0]}" && ${#found[@]} == 1 ]]; then printf '%s/%s' "$(in_of 7 runs)" "$(basename "${found[0]}")"; else printf '%s' "$(in_of 7 runs)/<stage 1's run>"; fi
-}
-
 bake_command() {
   local tag="$1" tier="$2"; shift 2
   mapfile -t command < <(python3 -m bake.recipe command "$tier" "--map=$map" \
@@ -189,13 +181,10 @@ bake_command() {
 }
 
 if (( run )); then
+  python3 -m bake.inputs.found_fresh "--map=$map" || exit 1
   python3 -m bake.bake_store_driver begin "--map=$map" "--work=$work" "--out=$target" || exit 1
 fi
 echo "release bake of $target from $map$( (( run )) || echo ' (a dry run: --run runs it)'), in $work"
-if (( found )); then
-  step 1 "found pass 1" tools/found_refresh.sh "--map=$map"
-  step 1s "found pass 1: the readings' sides on its layer" python3 tools/readings_sides.py "--map=$map"
-else skip 1 "found pass 1" "$( (( trial )) && echo "a trial --out" || echo "--no-found")"; fi
 while IFS=$'\t' read -r tag title line; do
   eval "words=($line)"
   step "$tag" "$title" "${words[@]}"
@@ -205,13 +194,13 @@ while IFS=$'\t' read -r tag title line; do
   case "$tag" in 2|2p|props|3l|3|3r) words+=(--no-ingest) ;; esac
   step "$tag" "$title" "${words[@]}"
 done < <(python3 -m bake.recipe inputs "--map=$map" "--work=$work")
-bake_command 5 release-land "--out=$(out_of 5)" "--keep=$(out_of 5 keep)"
-step 5 "land bake (stage 1, no ledges)" env "MUME_BAKE_RUNS=$(out_of 5 runs)" "${command[@]}"
+bake_command 5 release-land "--out=$(out_of 5)"
+step 5 "land bake (stage 1, no ledges)" "${command[@]}"
 step 6e "edges on the land (the edge table answered by stage 1's land)" python3 -m bake.edge_land.transform_edge_land "--map=$map" "--land=$(in_of 6e)" --stage=land "--out=$(out_of 6e edges_land.json.gz)"
 step 6c "the cave shell's rooms and frames, as pieces" python3 -m bake.cave_shell.shell_members "--map=$map"
 step 6w "the land's layout (one Godot run), then every way end and ledge course decided on it, as pieces" python3 -m bake.ways.land_ways \
   "--map=$map" "--land=$(in_of 6w)" "--edges=$(in_of 6w edges_land.json.gz)" "--people=$(in_of 6w people.json)"
-bake_command 7 release-world "--out=$(out_of 7)" "--snapshot-run=$(land_run)" "--keep=$(in_of 7 keep)"
+bake_command 7 release-world "--out=$(out_of 7)"
 step 7 "world bake (stage 2, the ledges notched)" "${command[@]}"
 step 7p "the paint on the final plates and the walks' ends on the final land" python3 -m bake.paint.paint_stage "--in=$(in_of 7p)" "--out=$(out_of 7p)"
 step 7v "the ways through a gem's ring gate, as pieces" python3 -m bake.ways.gate_pieces "--world=$(in_of 7v)"

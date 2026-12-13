@@ -1154,6 +1154,14 @@ func open_copy_reset() -> void:
 		ports.ui.hud.add_popup(copy_reset)
 		DialogStack.join(copy_reset, copy_reset.close)
 		copy_reset.chosen.connect(restart_character)
+		copy_reset.bindings_reset_asked.connect(func() -> void:
+			reset_bindings()
+			if dialog != null:
+				dialog.refresh()
+			copy_reset.done("Bindings reset to shipped defaults."))
+		copy_reset.ai_docs_asked.connect(func() -> void:
+			copy_reset.close()
+			open_client_docs())
 	copy_reset.open(engine.character.character, CharConfigCopy.characters(root), ConfigTree.template_classes(),
 		character_display_name, character_labels())
 

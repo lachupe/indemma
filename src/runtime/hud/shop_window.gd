@@ -2,6 +2,7 @@ extends "res://src/runtime/hud/trade_window.gd"
 
 
 const ItemCondition = preload("res://src/runtime/hud/item_condition.gd")
+const ItemTooltip = preload("res://src/runtime/hud/item_tooltip.gd")
 const WORN_ON: PackedStringArray = ["arms", "back", "body", "feet", "finger", "hands", "head", "legs", "wrist"]
 const WORN_OTHER: PackedStringArray = ["about body", "across back", "as belt"]
 const WEAPON_KINDS: PackedStringArray = ["slash", "pierce", "crush", "cleave"]
@@ -9,6 +10,8 @@ const WIELDED: PackedStringArray = ["with one hand", "with two hands", "dual"]
 const MOST_AT_ONCE: int = 20
 
 var classifier: ItemClassifier = SessionReaders.bare_classifier()
+var item_stats: ItemStats = null
+var item_database: ItemDatabase = null
 
 var feature: Node = null
 var keeper: String = ""
@@ -33,9 +36,12 @@ var stock := table(STOCK_COLUMNS)
 var long_note := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
 var empty_line := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 var show_box := VBoxContainer.new()
+var show_content := VBoxContainer.new()
+var show_info := VBoxContainer.new()
+var show_keeper_head := HudStyle.text("KEEPER'S DESCRIPTION", HudStyle.TINY_SIZE, &"text_dim")
 var show_pane := HudStyle.text("", HudStyle.SMALL_SIZE, &"text")
-var show_scroll: ScrollContainer = HudStyle.scroll_body(show_pane)
-var show_button := small_button("Ask to see")
+var show_scroll: ScrollContainer = HudStyle.scroll_body(show_content)
+var show_button := small_button("Show me")
 var buy_button := small_button("Buy")
 var buy_total := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 var prices: Dictionary[Vector2i, Array] = {}
@@ -173,14 +179,24 @@ func _init() -> void:
 	var show_card := PanelContainer.new()
 	show_card.name = "DetailsCard"
 	show_card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 10.0, true))
-	show_card.custom_minimum_size.x = 260.0
+	show_card.custom_minimum_size.x = 290.0
 	show_card.visible = false
 	show_box.name = "Details"
 	show_box.add_theme_constant_override("separation", HudStyle.GAP)
 	show_box.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	show_box.visible = false
 	show_box.visibility_changed.connect(func() -> void: show_card.visible = show_box.visible)
+	show_content.name = "DetailContent"
+	show_content.add_theme_constant_override("separation", HudStyle.GAP)
+	show_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	show_info.name = "ItemInfo"
+	show_info.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	show_info.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	show_content.add_child(show_info)
+	show_content.add_child(HudStyle.rule())
+	show_content.add_child(show_keeper_head)
 	show_pane.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	show_content.add_child(show_pane)
 	show_box.add_child(show_scroll)
 	show_button.name = "ShowButton"
 	show_button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
@@ -188,6 +204,9 @@ func _init() -> void:
 	show_box.add_child(show_button)
 	show_card.add_child(show_box)
 	listing.add_child(show_card)
+	visibility_changed.connect(func() -> void:
+		if not visible:
+			clear_show_info())
 	buy_button.name = "BuyButton"
 	buy_button.pressed.connect(buy_chosen)
 	count.name = "BuyCount"
@@ -653,10 +672,40 @@ func shown_for(number: int, text: String) -> void:
 		show_texts[number] = text
 	show_details()
 
+func chosen_stock_row() -> Dictionary:
+	if chosen.is_empty() or state == null:
+		return {}
+	var number: int = int(chosen.get("number", -1))
+	var listing_now: Dictionary = state.lists.get(state.last_query, {}) as Dictionary
+	var rows: Array = listing_now.get("rows", [])
+	for row: Variant in rows:
+		if row is Dictionary and int((row as Dictionary).get("number", -1)) == number:
+			return row as Dictionary
+	return {}
+
+func stats() -> ItemStats:
+	if item_stats == null:
+		item_stats = ItemStats.loaded()
+	return item_stats
+
+func clear_show_info() -> void:
+	for child: Node in show_info.get_children():
+		show_info.remove_child(child)
+		child.queue_free()
+
 func show_details() -> void:
+	clear_show_info()
 	show_box.visible = not chosen.is_empty()
 	if chosen.is_empty():
 		return
+	var row: Dictionary = chosen_stock_row()
+	var item_name: String = str(row.get("name", ""))
+	if not item_name.is_empty():
+		var card: PanelContainer = ItemTooltip.for_item(row, classifier, stats(), item_database)
+		card.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+		card.custom_minimum_size.x = 0.0
+		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		show_info.add_child(card)
 	var said: String = show_texts.get(int(chosen.get("number", -1)), "")
 	show_pane.text = said if not said.is_empty() else "Not seen yet"
 	HudStyle.tint(show_pane, &"text" if not said.is_empty() else &"text_dim")

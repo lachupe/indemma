@@ -95,8 +95,7 @@ func receive(package: String, payload: Variant) -> void:
 		Protocol.MMAPPER_CHAR_CONTAINER:
 			on_char_container(payload)
 		Protocol.MMAPPER_CHAR_ITEM:
-			# Something moved: what a container here was seen to hold may no longer be so.
-			if str((payload as Dictionary).get("action", "")) != "refused":
+			if not take_from_looked(payload) and str((payload as Dictionary).get("action", "")) != "refused":
 				looked.clear()
 			apply_item_event(payload)
 
@@ -113,6 +112,11 @@ func on_contents(payload: Dictionary) -> void:
 		for entry: Variant in listed:
 			if entry is Dictionary:
 				objects.append(_object(entry))
+	for object: Dictionary in objects if entered else []:
+		var holds: Array[Dictionary] = _listed(object.get("holds"))
+		if bool(object.get("container", false)) and not holds.is_empty():
+			looked[int(object["index"])] = {"items": holds, "listingMode": "separate",
+				"target": "" if object.get("target") == null else str(object["target"])}
 	contents_received += 1
 	contents_changed.emit(server_id, objects)
 	show_containers()
@@ -183,6 +187,50 @@ func apply_item_event(event: Dictionary) -> bool:
 	contents_changed.emit(server_id, objects)
 	from_event = false
 	return true
+
+func take_from_looked(event: Dictionary) -> bool:
+	var from: String = "" if event.get("container") == null else str(event.get("container"))
+	var name: String = "" if event.get("item") == null else str(event.get("item"))
+	if str(event.get("action", "")) != "get" or from.is_empty() or name.is_empty():
+		return false
+	var index: int = index_for("", _bare(from))
+	if index < 0 or not looked.has(index):
+		return false
+	var items: Array[Dictionary] = looked[index]["items"]
+	var at: int = _held(items, name)
+	if at < 0:
+		return false
+	var count: int = int(items[at].get("count", 1))
+	if count > 1:
+		items[at]["count"] = count - 1
+	else:
+		items.remove_at(at)
+	from_event = true
+	contents_changed.emit(server_id, objects)
+	from_event = false
+	return true
+
+const ARTICLES: PackedStringArray = ["a ", "an ", "the ", "some "]
+
+static func _bare(phrase: String) -> String:
+	var text: String = phrase.strip_edges().to_lower()
+	for article: String in ARTICLES:
+		if text.begins_with(article):
+			return text.substr(article.length())
+	return text
+
+func _held(items: Array[Dictionary], name: String) -> int:
+	var wanted: String = _bare(name)
+	for place: int in range(items.size()):
+		if _bare(str(items[place].get("name", ""))) == wanted:
+			return place
+	if classifier == null:
+		return -1
+	var word: String = classifier.keyword(name)
+	for place: int in range(items.size()):
+		if classifier.answers(str(items[place].get("name", "")), word):
+			return place
+	return -1
 
 ## The object MUME's reply names: by its whole name, else the first that answers to its keyword. -1 for none.
 func _find(name: String) -> int:
@@ -307,6 +355,7 @@ func _object(entry: Dictionary) -> Dictionary:
 		"selector": entry.get("selector"),
 		"handle": entry.get("handle"),
 		"targetEvidence": entry.get("targetEvidence"),
+		"holds": entry.get("holds", []),
 		"state": state if state is Dictionary else {},
 	}
 

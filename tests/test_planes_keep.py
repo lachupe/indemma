@@ -183,6 +183,18 @@ class Wakes(unittest.TestCase):
         coarse[5, 2] = 1.0
         self.assertEqual(self.dirty(self.inputs(coarse=coarse)), {0})
 
+    def test_a_stopped_run_keeps_the_tiles_it_committed(self):
+        kept = self.keep(self.inputs())
+        for k in (0, 1):
+            kept.save(k, ("solved", {"k": k}, {"k": k}))
+            kept.committed(k)
+        kept.rec.close()
+        again = self.keep(self.inputs())
+        self.assertEqual(set(range(len(TILES))) - again.reuse, {2})
+        self.assertEqual(again.replay(1), ("solved", {"k": 1}, {"k": 1}, None))
+        self.solve_all(again)
+        self.assertEqual(self.dirty(self.inputs()), set())
+
 
 if __name__ == "__main__":
     unittest.main()
