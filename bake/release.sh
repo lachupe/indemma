@@ -203,7 +203,7 @@ step 6w "the land's layout, then every way end and ledge course decided on it, a
 bake_command 7 release-world "--out=$(out_of 7)"
 step 7 "world bake (stage 2, the ledges notched)" "${command[@]}"
 step 7p "the paint on the final plates and the walks' ends on the final land" python3 -m bake.paint.paint_stage "--in=$(in_of 7p)" "--out=$(out_of 7p)"
-step 7v "the ways through a gem's ring gate, as pieces" python3 -m bake.ways.gate_pieces "--world=$(in_of 7v)"
+step 7v "the ways through a gem's ring gate, as pieces" python3 -m bake.ways.gate_pieces --stage=world
 step 7c "the cover map, the ground field and the world's final world.json" python3 -m bake.surface.cover_stage "--in=$(in_of 7c)" "--out=$(out_of 7c)" "--map=$map"
 step 7s "the side pieces, the frames' land, the way walls and the hand receipts" python3 -m bake.side_pieces.side_pieces "--map=$map" "--in=$(in_of 7s)" "--out=$(out_of 7s)"
 step 7k "the cave shell and the play zones" env OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 python3 -m bake.cave_shell.step "--out=$(out_of 7k)" "--edges-piece=world" "--map=$map" --zones

@@ -186,7 +186,7 @@ def read(input_dir, store, stage="world"):
 
     reader = store.reader()
     layout = baked_layout.read(reader, LAYOUT_FIELDS)["layout"]
-    table = world_io.parse_edges(world_io.edges_of(reader, stage))
+    table = world_io.parse_edges(world_io.file_of(reader, world_io.EDGES, stage))
     frames = plain(layout["frames"])
     rects = plain(layout["rects"])
     claimed = plain(layout["claimed"])
