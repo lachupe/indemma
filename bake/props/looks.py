@@ -11,17 +11,11 @@ FROZEN = re.compile(r'\b(?:frozen|ice|icy|iced)\b')
 MURKY = re.compile(r'\b(?:stagnant|murky|algae\w*|brown|foul|slim\w*|scum\w*|mud\w*|muddy|filth\w*|'
                    r'putrid|fetid|stinking|oily)\b')
 WATER_TERRAIN = {'WATER', 'SHALLOW', 'UNDERWATER', 'RAPIDS'}
-# A table the reader saw of stone (FIX.48): the table kind's look of that name (data/props/rules.json, the stone feast
-# table), as the word rules' `appearance` gives it. Read from `what` alone: a `where` "on the stone floor" says nothing.
 TABLE_STONE = re.compile(r'\b(stone|marble|granite|rock)\b')
 
 
-# What lies there for good (FEAT.270 follow-up, the user, 2026-11-15): the look of a corpse prop, chosen from the reader's
-# own words for the thing (its kind, `what`), never a slain mob's corpse (the room's contents carry that) and never gore.
-# Models: corpse:skeleton (a man's bones lying full length), corpse:body (a long-dead body in a torn cloak), corpse:carcass
-# (an old animal carcass, dry hide over a bare ribcage); data/props/rules.json `corpse`.
 CORPSE_SKELETON = re.compile(r'\b(?:skeletons?|bones?|skulls?|remains)\b')
-CORPSE_SKELETON_ONLY = re.compile(r'\b(?:skeletons?|remains)\b')   # the bones kind's own noun "bones" stays its piles and heaps
+CORPSE_SKELETON_ONLY = re.compile(r'\b(?:skeletons?|remains)\b')
 CORPSE_BODY = re.compile(r'\b(?:corpses?|bod(?:y|ies)|cadavers?|dead (?:men|man|dwarf|dwarves|elf|elves|orcs?|hobbits?|travell?ers?|'
                          r'soldiers?|warriors?)|slain)\b')
 CORPSE_CARCASS = re.compile(r'\b(?:carcass(?:es)?|carrion|dead (?:animals?|beasts?|deer|horses?|ponies|ponys?|wolf|wolves|boars?|'
@@ -46,7 +40,7 @@ def corpse_fits(text, kind, context):
         if person or not animal:
             fits.append('skeleton')
         elif not fits:
-            fits.append('bones')   # a skeleton of an animal: no animal skeleton model yet (docs/model-requests.md)
+            fits.append('bones')
     return sorted(fits)
 
 

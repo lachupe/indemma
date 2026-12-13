@@ -20,7 +20,7 @@ import sys
 from bake.inputs import sky as room_sky
 from bake.inputs.transform import WHOLE_MAP
 from bake.props import amounts, contents, decide, registry, word_rules
-from bake.props.kinds import KINDS, REPORT, REPORT_KEY, ROOM, WHY
+from bake.props.kinds import REPORT, REPORT_KEY, ROOM, WHY
 
 NAME = "props"
 INPUTS = ("room.rr", "reading", "entry", "people")

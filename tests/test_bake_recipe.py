@@ -34,7 +34,7 @@ def dry_run():
         if line.startswith("["):
             tag = line[1:line.index("]")]
             leading = re.match(r"\d+", tag)
-            number = int(leading.group(0)) if leading else tag
+            number = int(leading.group(0)) if leading else number
         elif line.startswith("    nice -n"):
             steps.setdefault(number, shlex.split(line)[3:])
             every.setdefault(number, []).append(shlex.split(line)[3:])
@@ -98,11 +98,12 @@ class ReleaseDryRun(unittest.TestCase):
 
     def test_the_inputs_are_the_recipes(self):
         made = recipe.inputs(MAP, WORK)
-        self.assertEqual(len(made), 6)
+        self.assertEqual(len(made), 7)
         for argv in [argv for _, _, argv in made]:
             self.assertTrue(any(argv in [[w for w in after(words, argv[0]) if w != "--no-ingest"] for words in commands if argv[0] in words] for commands in self.every.values()))
         by = {title.split(":")[0]: argv for _, title, argv in made}
         self.assertEqual(by["people"][:3], ["python3", "-m", "bake.people.transform_people"])
+        self.assertEqual(by["props"][:3], ["python3", "-m", "bake.props.transform_props"])
         self.assertEqual(by["reading facts"][:3], ["python3", "-m", "bake.facts.transform_facts"])
         self.assertEqual(by["rooms layout"][:3], ["python3", "-m", "bake.layout_rooms.transform_layout_rooms"])
         self.assertEqual(by["rooms"][:3], ["python3", "-m", "bake.rooms.transform_rooms"])

@@ -29,8 +29,6 @@ its kind and verdict (bake/props/amounts.py reread_decision), its closed fields 
 did not answer keeps Y.4b's guard (`decided:unverified`) and the catch-alls' `decided:reread`.
 """
 import collections
-import json
-import os
 import re
 import sys
 
@@ -57,19 +55,18 @@ RULES = pr.RULES
 HAND_LAYERS = ('readings.json', 'layout_hand.json', 'relief_climbs.json', 'relief_scale.json')
 TOOL = 'reading'
 
-# --- The closed set of outcomes ----------------------------------------------------------------------------------------
 DRAWN = tuple('drawn:' + b for b in pr.BUILDERS)
-DECIDED_WHY = ('crowd', 'loose', 'system', 'skip', 'reread', 'none',  # the registry's decisions
-               'unverified',      # Y.4b's guard dropped it and the reread did not answer it (Q2)
-               'mismap',          # the reread's verdict: the room's words do not support the reader's kind
-               'unquoted',        # the quote is not in the room's words
-               'span',            # a bridge: the hand's survey
-               'hand',            # a hand layer owns the room's props, `add` or the kind
-               'placement',       # cannot stand here (a nest aloft, a pool in water, a tall kind under a roof, frontage not beside)
-               'merged',          # the kind is already in the room from something that outranks it: it rides on that item
-               'doorway_elsewhere',  # the side's door or opening draws it
-               'over_limit',      # past max_props
-               'unregistered')    # no row in the registry yet: drawn nothing, counted (FEAT.358, data/count_bands.json registry_kinds)
+DECIDED_WHY = ('crowd', 'loose', 'system', 'skip', 'reread', 'none',
+               'unverified',
+               'mismap',
+               'unquoted',
+               'span',
+               'hand',
+               'placement',
+               'merged',
+               'doorway_elsewhere',
+               'over_limit',
+               'unregistered')
 OUTCOMES = frozenset(DRAWN + tuple('decided:' + w for w in DECIDED_WHY))
 
 
@@ -83,9 +80,6 @@ def outcome(name):
     return name
 
 
-# Every kind is named by the room's own words (Y.4b, the user on the captures: a skull on a branch read as a signpost, a
-# mailbox as a chest): within NEAR characters of the reader's quote the words say the kind or a close synonym, matched at a
-# word's start (`ruin`: ruined, ruins); a kind without an entry is named by its own name or a registry alias onto it.
 NEAR = 100
 NAMES = {
     'ruins': r'ruin|crumbl|collapsed|foundations|remains',
@@ -184,7 +178,6 @@ NAMES = {
     'pews': r'pews?\b|benche?s?\b',
     'bunk': r'bunks?\b|beds?\b',
     'shield': r'shields?\b',
-    # Y.13's kinds.
     'bones': r'bones?\b|skulls?|skeletons?|remains|ribs?\b|ribcage',
     'corpse': r'corpses?\b|carcass|bod(?:y|ies)\b|cadaver|carrion|remains|skeletons?\b',
     'nest': r'nests?\b|eyrie|aerie|twigs',
@@ -207,49 +200,34 @@ def named(kind, near):
     return re.search(r'\b(?:%s)' % names_kind(kind), near) is not None
 
 
-# Y.13's huts seen beside a room (the user, 2026-10-04: "huts seen beside a room become frontage pieces along its side
-# (culture by region, no mannish huts in elven places)"). A `hut` stands against the side the words name, its back to
-# that side and its front to the room (place `wall` in data/props/rules.json), a prop keeping its evidence like every other.
 HOUSE_KINDS = {'house', 'houses', 'building', 'buildings', 'farmhouse', 'structure', 'dwelling'}
 HUT_WORDS = re.compile(r'\b(?:huts?|hovels?|shacks?|sheds?|cabins?|cottages?|shant(?:y|ies)|lean-?tos?|shelters?|'
                        r'lodges?|refuge|bunkers?)\b')
-# A room an exit leads to that is the hut itself: named for it ("An Old Mountain Hut", "Inside the Shed", "Smuggler's
-# Hovel"), not for something by it ("Field at a Hut", "Path to the Shack").
 HUT_ROOM = re.compile(r'\b(?:huts?|hovels?|shacks?|sheds?|toolshed|cabins?|cottages?|shant(?:y|ies)|lean-?to|'
                       r'shelters?|lodges?|refuge|bunkers?|stonehut|house|home|homestead|farmhouse|quarters|retreat)\b')
-# The same, a hut by name alone (no "Inside ...", house, home or quarters), for a hut room near the room.
 HUT_NAMED = re.compile(r'\b(?:huts?|hovels?|shacks?|sheds?|toolshed|cabins?|cottages?|shant(?:y|ies)|lean-?to|'
                        r'shelters?|lodges?|refuge|stonehut)\b')
 BY_THE_HUT = re.compile(r'\b(?:at|by|before|outside|near|behind|beside|front|to|along|path|trail|field|road|lane|'
                         r'track|yard|garden)\b')
-# Seen far off, not beside the room: the frontage is for what stands at the room's side.
 FAR = re.compile(r'\b(?:far|distance|distant|horizon|afar|faraway|far-off|across the (?:river|valley|plain|plains|lake|'
                  r'water|stream))\b')
 RUINED = re.compile(r'\b(?:ruin\w*|collaps\w*|roofless|burn(?:ed|t)|blackened|decay\w*|rott\w*|dilapidated|derelict|'
                     r'tumbled|caved)\b')
 ELVEN_REGIONS = ('grey_havens', 'rivendell', 'lorien', 'valinor')
 ELVEN_WORDS = re.compile(r'\b(?:elf|elves|elven|elvish|eldar|silvan|noldor|sindar)\b')
-# A people's kind of hut: the appearances of data/props/rules.json `hut` (ObjectDwellings.build_hut()).
 HUT_LOOK = {'mannish': 'timber', 'dunland': 'round', 'dwarven': 'stone', 'orc': 'lean_to', 'troll': 'lean_to', 'hobbit': 'shire'}
-# The peoples whose structures are never drawn as a hut beside a room (no mannish huts in elven places, ADR 0126).
 ELVEN_PEOPLES = ('elven', 'silvan')
-# {overlay key: people} the frontage reads (None: data/world/people.json, bake/inputs/folk.py recorded()); a test sets its own.
 PEOPLE = None
 STONE_WORDS = re.compile(r'\b(?:stones?|stone-built|stonework|rock)\b')
 LEAN_WORDS = re.compile(r'\b(?:lean-?tos?|of (?:branches|sticks|boughs|hides|skins))\b')
-# Several huts seen (a village's, a hold's): one of them a room leaves the others to be drawn.
 SEVERAL = re.compile(r'\b(?:huts|hovels|shacks|sheds|cabins|cottages|shanties|houses|dwellings|buildings|structures|barns|stables|'
                      r'bunkers|lean-?tos)\b')
-ON_WATER = {'UNDERWATER', 'WATER', 'RAPIDS'}   # the water question (room.water, its own row after FIX.800 step 5)
+ON_WATER = {'UNDERWATER', 'WATER', 'RAPIDS'}
 SIDE_EXIT = vocab.letters(4)
-# The places (data/props/rules.json `place`) of a landmark: a thing standing in a room, one a room (`max` 1), that the words of the
-# room beside it may see through the way (Baker.seen_beyond(); FIX.465). Walls, edges and corners run on through rooms.
 LANDMARK_PLACES = ('middle', 'quadrant')
 EXIT_WORD = vocab.names()
 
 
-# Package 5's frontage kinds (frontage()): the words that name a room as the barn, the stable or the house itself,
-# (loose, strict) as HUT_ROOM and HUT_NAMED for the hut.
 FRONTAGE_KINDS = ('hut', 'barn', 'stable', 'house')
 BARN_ROOM = re.compile(r'\b(?:barns?|byres?|hayloft|haylofts|granar(?:y|ies))\b')
 STABLE_ROOM = re.compile(r'\b(?:stables?|stalls?)\b')
@@ -290,7 +268,6 @@ def hut_culture(key):
     return (row if row in HUT_LOOK else 'mannish'), 'the room\'s people (%s)' % (people or 'none known')
 
 
-# MMapper's grid: north is +y, east +x (an exit north leads to y + 1).
 STEP = {'north': (0, 1), 'east': (1, 0), 'south': (0, -1), 'west': (-1, 0)}
 NEAR_STEPS = 3
 NEAR_CELLS = 3
@@ -348,16 +325,8 @@ def hut_look(culture, said):
     return look + ('_ruined' if RUINED.search(said) and look != 'lean_to' else '')
 
 
-# A Man's house in good repair: one of the Meshy mannish cottages (data/props/rules.json `house` timber looks), the
-# same at a place every time, by a hash of its overlay key (the user: variety stable per place; a hand entry wins).
-# Not the moss cottage, kept for real named places (the user, 2026-10-10).
 HOUSE_TIMBER = ('timber', 'timber_cozy')
-# A house in the Shire: a hobbit-hole (data/props/rules.json `house` shire looks, the Shire's hobbit-house models), one
-# of the two holes by the same hash, or the Shire's low stone house under turf where the words say stone or brick; never
-# the small whitewashed cottage that read as a Man's cottage in the Shire's fields (the user, 2026-11-01).
 HOUSE_SHIRE = ('shire', 'shire_hole')
-# A frontage in a city (bake/side_pieces/town_houses.py, FEAT.116, ADR 0128): every kind (a house, a hut, a barn, a stable) is the city's town house at the
-# town's scale (data/props/rules.json `town_<people>` looks: town_houses.TOWN_HOUSES), never a cottage.
 TOWN_LOOK = 'town_%s'
 
 
@@ -377,7 +346,7 @@ def frontage_look(kind, culture, said, key=''):
     look = 'stone' if stone else 'timber'
     if RUINED.search(said):
         return look + '_ruined'
-    if kind == 'house' and look == 'timber':   # a Dunlending house is their longhouse, never Bree's cottage (the user, 2026-11-07)
+    if kind == 'house' and look == 'timber':
         look = 'dunland' if culture == 'dunland' else model_pool.pool_pick(HOUSE_TIMBER, key)
     return look
 
@@ -415,7 +384,7 @@ def hut_frontage(p, room, mm, reading, region, cells=None, kind='hut', key='', r
         return {'skip': 'an elven region (%s): no mannish huts in elven places%s' % (
             region, '; the words describe an elven structure' if elven else '')}
     city = city_house(mm, rid)
-    if city is not None and town_houses.town_house(city[1]) is None:      # ADR 0128: never a cottage in a city to cover a gap
+    if city is not None and town_houses.town_house(city[1]) is None:
         return {'skip': 'a room of the city of %s: no cottage in a city, and no town house of its people yet (%s, docs/model-requests.md)' % (
             city[0], town_houses.MODEL_GAPS.get(city[1], city[1]))}
     culture, why = hut_culture(key)
@@ -447,16 +416,15 @@ def hut_frontage(p, room, mm, reading, region, cells=None, kind='hut', key='', r
             suffix, how = beside[0], 'unnamed: beside the way out on the first side whose way leads to no hut'
         else:
             return {'skip': 'no side named, and every way out leads to a hut'}
-    look = TOWN_LOOK % city[1] if city is not None else frontage_look(kind, culture, said, key)     # a city's: its town house at the town's scale, whatever the words call it
+    look = TOWN_LOOK % city[1] if city is not None else frontage_look(kind, culture, said, key)
     return {'look': look, 'side': suffix, 'how': how, 'culture': culture if city is None else city[1],
             'why': why + (('; several huts' if kind == 'hut' else '; several') if several else ''), 'several': several and city is None,
-            'one': city is not None}     # a city's town house stands alone on its side, at the town's scale (FEAT.116)
+            'one': city is not None}
 
 
 def frontage(p, room, mm, reading, region, cells=None, kind='hut', key='', rid=None):
     """Package 5's name for hut_frontage(): a hut, a barn, a stable or a house seen beside the room."""
     return hut_frontage(p, room, mm, reading, region, cells, kind, key, rid)
-
 
 
 def hand_rooms(entries):
@@ -482,18 +450,9 @@ def kind_of(name):
     return str(name).split('@')[0].split(':')[0]
 
 
-# A tree stands taller than a room's roof: in a room the map types INDOORS, TUNNEL or CAVERN, drawn under a lid or rock, it
-# pokes through (buildings_smoke: Apple's Orchard, 113315, an orchard MMapper types INDOORS). Until such a room's sky is
-# its reading's (TODO Y.8, A3: INDOORS-typed open places), its trees wait. The same where a hand layer roofs the room
-# (environment interior or a roofed sky, Map Editing's A1 town roofs): A Cluttered Observatory (1704, the Grey Havens),
-# a CITY room under a glass ceiling with "a sturdy young tree" on an earthen platform, put its tree 0.81 into the lid of
-# its tower (building 1649, buildings_smoke, 2026-10-04).
 UNDER_A_ROOF_NOT = {'tree'}
 
 
-
-
-# A rack is the rack of what the reading says it holds (Y.13): the registry's row for `rack` lists the kinds.
 RACK_WORDS = {'bow_rack': re.compile(r'\b(?:bows?|quivers?|arrows?)\b'),
               'weapon_rack': re.compile(r'\b(?:weapons?|arms|armou?r|spears?|swords?|axes?|polearms?|pikes?|halberds?|'
                                         r'maces?|blades?|shields?|backswords?|shortswords?|longspears?)\b'),
@@ -532,8 +491,6 @@ def stand_on(items, tops, aliases=None):
             continue
         phrase = ON_PHRASE_END.split(said.group(1), 1)[0]
         hosts = [h for h in items if h is not it and kind_of(h['prop']) in tops and named(kind_of(h['prop']), phrase, aliases)]
-        # Two kinds whose words both name it (a desk: the counter's and the table's): the one the registry itself names so, its own
-        # name or an alias row onto it, else the first in the room's order.
         own = [h for h in hosts if re.search(r'\b(?:%s)s?\b' % '|'.join(re.escape(w) for w in
                                                                   [kind_of(h['prop']).replace('_', ' ')] + list((aliases or {}).get(kind_of(h['prop']), ()))), phrase)]
         if hosts:
@@ -578,15 +535,15 @@ class Room:
 
     def __init__(self):
         self.items = []
-        self.records = []      # [category, registry key, outcome]
-        self.kinds = {}        # record index -> the client kind it stood for (the diff report's reasons)
-        self.dropped = []      # (kind, why) of the word records not kept
+        self.records = []
+        self.kinds = {}
+        self.dropped = []
 
     def record(self, category, key, name):
         self.records.append([category, key, outcome(name)])
         return len(self.records) - 1
 
-    def find_said(self, kind, quote):   # the item of `kind` with no side the same words (`quote`) already made, or None
+    def find_said(self, kind, quote):
         return next((it for it in self.items if quote and kind_of(it['prop']) == kind and '@' not in it['prop'] and any(
             '"%s"' % quote in e for e in [it.get('evidence', '')] + it.get('also', []))), None)
 
@@ -605,19 +562,19 @@ class Baker:
 
     def __init__(self, mm, keys, readings, reg, rules, hand=None, regions=None, sets=None, rr7=None, contents=None):
         self.mm, self.keys, self.readings, self.reg, self.rules = mm, keys, readings, reg, rules
-        self.contents = contents or {'lines': {}, 'kinds': {}}   # load_contents(): the fixture lines and the nouns' kinds (fill_contents)
+        self.contents = contents or {'lines': {}, 'kinds': {}}
         self.contents_filled = collections.Counter()
-        self.rr7 = rr7 or {}     # load_rr7(): the props reread, which decides what it answered (stage 4b)
-        self.reread = collections.defaultdict(collections.Counter)   # reread_decision()'s tallies
+        self.rr7 = rr7 or {}
+        self.reread = collections.defaultdict(collections.Counter)
         self.sets = {k: v for k, v in (sets or {}).items() if not k.startswith('_')}
-        self.flag_items = collections.Counter()      # (flag, kind) -> items the flag sets added
-        self.flag_rooms = collections.Counter()      # flag -> rooms that got at least one item of its set
-        self.flag_skipped = collections.Counter()    # (flag, why) -> set items not added
+        self.flag_items = collections.Counter()
+        self.flag_rooms = collections.Counter()
+        self.flag_skipped = collections.Counter()
         self.hand, self.regions = hand or {}, regions or {}
         self.aliases = aliases_of(reg)
         self.tops = tops_of(reg)
         self.kinds = rules['kinds']
-        self.on_land = {k for k, v in self.kinds.items() if v.get('on_land')}   # the water guard's kinds
+        self.on_land = {k for k, v in self.kinds.items() if v.get('on_land')}
         self.water_guard = {name: collections.Counter() for name in WATER_GUARD}
         self.max_props = int(rules['limits']['max_props'])
         self.cells = collections.defaultdict(list)
@@ -625,19 +582,18 @@ class Baker:
             if room.get('at'):
                 self.cells[tuple(room['at'])].append(room.get('name', ''))
         self.outcomes = {c: collections.Counter() for c in ('prop', 'row', 'exit')}
-        self.by_kind = collections.defaultdict(collections.Counter)   # registry key -> outcome -> count
-        self.unregistered = collections.Counter()    # reading kinds with no registry row -> records (a counting check: unregistered())
+        self.by_kind = collections.defaultdict(collections.Counter)
+        self.unregistered = collections.Counter()
         self.words = {'filled': collections.Counter(), 'unread': collections.Counter(),
                       'dropped': collections.Counter(), 'also': collections.Counter(),
                       'rekinded': collections.Counter()}
         self.huts = {'written': [], 'skipped': []}
-        self.no_gateway = []   # way-only kinds (a portcullis) that hang in no gateway: gateway()
-        self.beyond = []       # things the words see through a way, standing in the room it leads to: seen_beyond()
+        self.no_gateway = []
+        self.beyond = []
         self.where_how = collections.Counter()
         self.skipped_guard = collections.Counter()
         self.items_by = collections.Counter()
 
-    # -- the registry ------------------------------------------------------------------------------------------------
     def row_of(self, key):
         row = self.reg.get(key)
         if row is None:
@@ -660,7 +616,6 @@ class Baker:
             kind = 'hut'
         return kind
 
-    # -- one room ----------------------------------------------------------------------------------------------------
     def room(self, key, i, answer):
         """(entry, Room) for the room `key` (MMapper id i); `answer` is the word rules' answer for it (bake/props/word_rules.py room())."""
         r = Room()
@@ -708,7 +663,7 @@ class Baker:
     def one(self, ctx, category, regkey, p, side=None):
         """Decides one reading prop, row or exit: an item, or its declared outcome."""
         r = ctx['r']
-        if regkey not in self.reg:     # a kind a new map's readings name before its row is decided: nothing drawn, counted (FEAT.358)
+        if regkey not in self.reg:
             self.unregistered[regkey] += 1
             r.record(category, regkey, 'decided:unregistered')
             return
@@ -716,7 +671,7 @@ class Baker:
         said = p.get('_reread')
         pick = regkey.split(':', 1)[-1] if category == 'prop' else regkey
         moved = False
-        if said:   # the reread decides (stage 4b): its kind through the registry, then its verdict
+        if said:
             why, said_end, rekind = reread_decision(said, self.row_of, self.reread, category, regkey, end)
             if why:
                 at = r.record(category, regkey, 'decided:' + why)
@@ -724,7 +679,7 @@ class Baker:
                     r.kinds[at] = rekind
                 return
             moved, end, pick = said_end is not end, said_end, rekind
-            if said.get('place') == 'far':   # the reread saw it far off: neither in the room nor beside it
+            if said.get('place') == 'far':
                 self.reread[REREAD_TALLIES[4]][rekind] += 1
                 r.record(category, regkey, 'decided:placement')
                 return
@@ -743,7 +698,7 @@ class Baker:
         kind = self.pick_kind(pick, end, p.get('what', ''))
         r.kinds[at] = kind
         if not kind:
-            decide('skip')   # a rack of something the client has no rack for
+            decide('skip')
             return
         builder = end['builder']
         spec = self.kinds[kind]
@@ -761,7 +716,7 @@ class Baker:
         if unwritten:
             decide('placement')
             return
-        if kind in self.on_land and room.get('terrain') in UNDER_WATER_TERRAIN:   # the water guard
+        if kind in self.on_land and room.get('terrain') in UNDER_WATER_TERRAIN:
             self.water_guard[WATER_GUARD[0]][kind] += 1
             decide('placement')
             return
@@ -788,7 +743,7 @@ class Baker:
         if doorway:
             suffix = side if category == 'exit' else where_of(p.get('where', ''), True)[0]
             how = 'the exit' if category == 'exit' else 'a side'
-            if kind in WAY_ONLY_KINDS and category != 'exit':   # hangs in its gateway or nowhere, never loose (props_where)
+            if kind in WAY_ONLY_KINDS and category != 'exit':
                 suffix, how, why = hang(ctx, kind, p, quote, suffix, self.no_gateway)
                 if why:
                     decide(why)
@@ -799,12 +754,11 @@ class Baker:
             if suffix and suffix not in ctx['open']:
                 suffix, how = '', 'no way out there: stands free'
             if suffix in ctx['doors']:
-                decide('doorway_elsewhere')   # the door on that side draws it (FIX.68)
+                decide('doorway_elsewhere')
                 return
             if not suffix and ctx['doorway_tally']:
-                decide('doorway_elsewhere')   # the word rules found the way: the exit's own opening draws it
+                decide('doorway_elsewhere')
                 return
-            # (no side: the same words read by a reading's prop and its row are one thing: 121465 Thistle Patch's arch stood twice)
             same = r.find(kind, suffix) if suffix else r.find_said(kind, quote)
         else:
             suffix, how = where_of(p.get('where', ''), bool(spec.get('sided')))
@@ -909,8 +863,6 @@ class Baker:
             row = self.reg.get(kind)
             if row is None or row['decision'] != 'draw':
                 raise BakeError('word rules name %r, which is not a drawn row of the registry' % kind)
-            # FEAT.126 Q1 (answered): the reading and its features are the source; the game's flags come in by
-            # fill_flags (the registry's flag_sets), so a word rule's flag record has already met its item above.
             if not read:
                 self.words['dropped'][(kind, 'a room with no reading gets no props (Q3)')] += 1
                 r.dropped.append((kind, 'unread room'))

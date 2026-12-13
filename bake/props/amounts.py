@@ -10,13 +10,11 @@ import gzip
 import json
 import os
 import re
-import sys
 
 from bake.shared.paths import ROOT  # noqa: E402
 
 RR7 = os.path.join(ROOT, 'data', 'props', 'readings_rr7.jsonl.gz')
 AMOUNT_RANK = {'one': 0, 'few': 1, 'many': 2, 'littered': 3}
-# The words that make a reread's `many` littered (data/props/amount_words.json, an input of the props layer).
 AMOUNT_WORDS = os.path.join(ROOT, 'data', 'props', 'amount_words.json')
 with open(AMOUNT_WORDS, encoding='utf-8') as _f:
     LITTERED = re.compile(r'\b(?:%s)\b' % '|'.join(re.escape(w) for w in sorted(json.load(_f)['littered'], key=len, reverse=True)))
@@ -66,7 +64,6 @@ def merge_count(same, p, category):
         same['amount'] = amount
     if category != 'prop' or same.get('source') != 'prop' or p.get('_same') or same.get('amount') or amount:
         return
-    # The same words quoted twice ("Pale flowers grow here", "Pale flowers") are one thing listed twice.
     said = re.search(r'"([^"]*)"', str(same.get('evidence', '')))
     mine, theirs = norm(str(p.get('e', ''))), norm(said.group(1)) if said else ''
     if mine and theirs and (mine in theirs or theirs in mine):
@@ -76,7 +73,6 @@ def merge_count(same, p, category):
     same['n'] = min(99, int(same.get('n', 1)) + n)
 
 
-# The reread's kinds that are not props: the item is decided with that outcome, not drawn (tools/props_reread.py).
 REREAD_NOT_PROPS = ('crowd', 'loose', 'system', 'none')
 CLOSED_FIELDS = ('material', 'make', 'size', 'state')
 COMPASS = ('north', 'northeast', 'east', 'southeast', 'south', 'southwest', 'west', 'northwest')

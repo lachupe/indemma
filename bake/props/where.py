@@ -7,10 +7,7 @@ import re
 
 SIDES4 = ('north', 'east', 'south', 'west')
 SIDE = re.compile(r'\b(north|east|south|west)(?:ern|wards?)?\b', re.I)
-# A corner by its two sides, "the south-eastern corner", "north-west", "northeast".
 CORNER = re.compile(r'\b(north|south)[- ]?(east|west)(?:ern|wards?)?\b', re.I)
-# A place the prop's name cannot say (PropSlots.toward_slots() takes a side or a corner only): by the thing it is
-# beside, the back or the front of the room, its middle (kept free for the walkable cross), a corner not named.
 UNSAID = re.compile(r'\b(back|rear|front|beside|next to|near|nearby|behind|between|opposite|centre|center|middle|'
                     r'corner|end of|foot of|top of|edge of|entrance|door(?:way)?)\b', re.I)
 
@@ -40,13 +37,8 @@ def norm(text):
     return re.sub(r'[^a-z0-9]+', ' ', (text or '').lower()).strip()
 
 
-# The doorway kinds that are only ever a way's look, never a thing standing in a room (RoomProps.WAY_ONLY_KINDS): a portcullis
-# hangs in its gateway or is not drawn. The bake gives every one it writes its side (gateway()); one with no gateway is a
-# declared outcome, never an unsided item (BakeError).
 WAY_ONLY_KINDS = ('portcullis',)
-# A portcullis the words lay down: fallen, shattered, in pieces on the ground. It hangs in no gateway.
 FALLEN = re.compile(r'\b(shattered|fallen|lies|lying|on the (?:ground|floor)|in (?:\w+ )?pieces|smashed|torn down)\b', re.I)
-# A grate over or under the room: the vertical way's own hatch (its door) is the thing.
 OVERHEAD = re.compile(r'\b(ceiling|above|overhead|roof)\b', re.I)
 UNDERFOOT = re.compile(r'\b(floor|below|beneath|underfoot|down)\b', re.I)
 

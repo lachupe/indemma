@@ -6,13 +6,12 @@ for the prop-naming feature rows, `exit:<kind>` for exit kinds, and every client
 one decision (draw, alias, system, crowd, loose, skip, reread, none, undecided); the file's _comment says what each means.
 tests/test_props_registry.py fails on any reading kind with no row. Nothing at run time reads the registry yet.
 
-  python3 tools/props_registry.py           the decision counts, the reading kinds with no row and the problems
+  python3 -m bake.props.registry            the decision counts, the reading kinds with no row and the problems
 """
 import collections
 import json
 import os
 import re
-import sys
 
 from bake.inputs import room_reading as rr  # noqa: E402
 
@@ -20,7 +19,6 @@ REGISTRY = os.path.join(rr.ROOT, 'data', 'props', 'registry.json')
 RULES = os.path.join(rr.ROOT, 'data', 'props', 'rules.json')
 DECISIONS = ('draw', 'alias', 'system', 'crowd', 'loose', 'skip', 'reread', 'none', 'undecided')
 BUILDERS = ('props', 'opening', 'frontage', 'rug', 'dressing', 'ceiling')
-# The feature rows that can name a prop: every (category, sub) of these categories, and the extra rows.
 ROW_CATEGORIES = ('vegetation', 'forage', 'built')
 EXTRA_ROWS = (('life', 'signs_of_life'), ('relief', 'boulders'), ('relief', 'rock'))
 
