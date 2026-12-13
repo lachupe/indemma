@@ -5,7 +5,7 @@ from __future__ import annotations
 import math
 
 from bake.layout_py import godot_math as gm
-from bake.layout_py import rect_index
+from bake.layout_py import ground_choice, rect_index
 from bake.layout_py import rect_index as rx
 from bake.layout_py.godot_values import NULL_CALLABLE, GodotObject, Vector2, Vector3i, native
 from bake.room_rules.room_facts import death_kind
@@ -218,27 +218,90 @@ def rect_of(layout, id):
     return gm.rect2(gm.sub2(centre_of(layout, id), gm.mul2(size, 0.5)), size)
 
 
+class Reads:
+    __slots__ = ("layout",)
+
+    def __init__(self, layout):
+        self.layout = layout
+
+    def frame_of(self, rid):
+        return frame_of(self.layout, rid)
+
+    def space_of(self, rid):
+        return space_of(self.layout, rid)
+
+    def realised(self, rid):
+        return rid in self.layout.rects.realised
+
+    def cell_of(self, rid):
+        return cell_of(self.layout, rid)
+
+    def dims_of(self, rid):
+        return dims_of(self.layout, rid)
+
+    def scale(self, rid):
+        return self.layout.rects.scales.get(rid)
+
+    def frame_space(self, frame):
+        return self.layout.frames.spaces.get(frame)
+
+    def frame_placing(self, frame):
+        spaces = self.layout.frames.spaces
+        return (spaces[frame]["transform"], spaces[frame]["parent"]) if frame in spaces else None
+
+    def chain_of(self, frame):
+        return chain_of(self.layout, frame)
+
+    def front_way(self, space):
+        return front_way(self.layout, space)
+
+    def relief_scale(self, rid):
+        return rect_index.relief_scale(self.layout, rid)
+
+    def centre(self, rid):
+        return self.layout.rects.centres.get(rid)
+
+    def room_floor(self, rid):
+        return ground_choice.room_floor(self.layout, rid)
+
+    def open_lift(self, rid):
+        return rect_index.open_lift(self.layout, rid)
+
+
 def miniature_space(layout, space):
-    spaces = layout.frames.spaces
-    if space == WORLD or space not in spaces:
+    return miniature_in(Reads(layout), space)
+
+
+def miniature_in(reads, space):
+    if space == WORLD:
         return False
-    record = spaces[space]
-    front = front_way(layout, space)
+    record = reads.frame_space(space)
+    if record is None:
+        return False
+    front = reads.front_way(space)
     return str(record.get("display", "")) == "miniature" and str(front.get("room", "")) != "" and str(front.get("dir", "")) not in VERTICAL
 
 
 def inside_instance(layout, id):
-    space = space_of(layout, id)
-    return space != WORLD and id not in layout.rects.realised and not miniature_space(layout, space)
+    return inside_in(Reads(layout), id)
+
+
+def inside_in(reads, id):
+    space = reads.space_of(id)
+    return space != WORLD and not reads.realised(id) and not miniature_in(reads, space)
 
 
 def scale_of(layout, id):
-    scales = layout.rects.scales
-    if id in scales:
-        return scales[id]
-    if inside_instance(layout, id):
+    return scale_in(Reads(layout), id)
+
+
+def scale_in(reads, id):
+    scale = reads.scale(id)
+    if scale is not None:
+        return scale
+    if inside_in(reads, id):
         return 1.0
-    size = dims_of(layout, id)
+    size = reads.dims_of(id)
     return min(1.0, math.sqrt(size[0] * size[1]))
 
 

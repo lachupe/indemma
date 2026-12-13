@@ -16,10 +16,6 @@ CLIFF_SHOULDER = v32.v2(0.8, 4.0)
 SIDES = map_layout.HORIZONTAL
 
 
-def roundf(value):
-    return math.copysign(math.floor(abs(value) + 0.5), value)
-
-
 def rects_equal_approx(a, b):
     return all(space_elevation.is_equal_approx(p, q) for p, q in zip(a, b))
 
@@ -27,7 +23,7 @@ def rects_equal_approx(a, b):
 def whole_cells(layout, rid):
     rect = map_layout.rect_of(layout, rid)
     for value in (rect[0] + 0.5, rect[1] + 0.5, rect[2], rect[3]):
-        if abs(value - roundf(value)) > 0.001:
+        if abs(value - godot_math.roundf(value)) > 0.001:
             return False
     return True
 

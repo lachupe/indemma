@@ -166,8 +166,6 @@
     "bake.layout_py.overlay_reads",
     "bake.layout_py.overlay_schema",
     "bake.layout_py.path_rules",
-    "bake.layout_py.prove_ground",
-    "bake.layout_py.prove_paths",
     "bake.layout_py.rect_index",
     "bake.layout_py.relief_scale",
     "bake.layout_py.room_positions",

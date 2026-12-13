@@ -88,7 +88,7 @@ RANK = {'high': 2, 'medium': 1, 'low': 0}
 
 # --- Keys: the overlay's, now bake/shared/keys.py (RoomKey, MapCatalogue.index_fingerprints()) -----------------
 
-from bake.shared.keys import LETTER, file_hash, fingerprint_text, overlay_keys  # noqa: E402,F401  (moved to bake/shared/keys.py)
+from bake.shared.keys import LETTER, file_hash, fingerprint_text, map_fingerprint_text, overlay_keys  # noqa: E402,F401  (moved to bake/shared/keys.py)
 
 
 # --- The two maps as the matcher reads them ----------------------------------------------------------------
@@ -857,7 +857,7 @@ def selftest():
           'a hand list is a mask')
     check(keys[200] == 'mume:1200' and keys[201] == 'mm:201' and len(set(keys.values())) == len(keys),
           'rooms are keyed as the overlay keys them (FIX.915: a map id, never the room\'s content)')
-    check(fingerprint_text(mm, 201).endswith('CITY\nE,N,W\nCellar 2\nCellar 5\nCellar 0'), 'the fingerprint is the catalogue\'s text')
+    check(map_fingerprint_text(mm, 201).endswith('CITY\nE,N,W\nCellar 2\nCellar 5\nCellar 0'), 'the fingerprint is the catalogue\'s text')
     check(set(data['rooms']) >= set(cellar['mask']) - set(cellar['unmatched']) and 'mume:1100' in data['rooms']
           and data['rooms']['mume:1200'] == {'pd': 200, 'conf': 'high', 'method': 'seed', 'score': 9.0, 'votes': 3, 'agree': 'neu',
                                              'offset': [-110, -60], 'pd_at': [10, 20, -26]}, 'the output holds the areas\' rooms and their border')

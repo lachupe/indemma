@@ -7,9 +7,10 @@ import hashlib
 import math
 import os
 
+from bake.layout_py import godot_math as gm
 from bake.layout_py import map_layout
 from bake.layout_py.godot_values import GodotObject, PackedStringArray, Vector3, Vector3i, native, read_json
-from bake.shared import exit_rule, map_seed, vec32
+from bake.shared import exit_rule, keys, map_seed, vec32
 
 MAP_FILE = "map.txt"
 MARKERS_FILE = "markers.txt"
@@ -19,7 +20,6 @@ LINEAGE_PREFIX = "mm:"
 LINEAGE_FILE = "data/world/map_lineage.json"
 LINEAGE_MIN_ANCHORS = 8
 LINEAGE_SHARE = 0.75
-FINGERPRINT_LETTERS = {"north": "N", "south": "S", "east": "E", "west": "W", "up": "U", "down": "D"}
 FINGERPRINT_LENGTH = 12
 MARK_REACH = 3.5
 LAID_METAS = ("way_records_map",)
@@ -28,15 +28,6 @@ SEED_EXIT_TAGS = map_seed.SEED_EXIT_TAGS
 
 class MapError(ValueError):
     pass
-
-
-def valid_int(text):
-    body = text[1:] if text[:1] in ("+", "-") else text
-    return body.isdigit() and body.isascii()
-
-
-def round_half_away(value):
-    return int(math.floor(abs(value) + 0.5)) * (1 if value >= 0 else -1)
 
 
 def append_field(fields, key, value):
@@ -87,24 +78,8 @@ def exit_of(seed_exit):
     return entry
 
 
-def marker_of(items):
-    marker = {"type": "", "class": "", "text": "", "angle": 0.0}
-    for tag, value in items:
-        if tag in ("type", "class"):
-            marker[tag] = value
-        elif tag == "angle":
-            try:
-                marker["angle"] = float(value)
-            except ValueError:
-                marker["angle"] = 0.0
-        elif tag == "text":
-            marker["text"] = value.strip()
-        elif tag in ("pos1", "pos2"):
-            axes = value.split(" ")
-            cell = vec32.v3(*(float(axis) for axis in axes)) if len(axes) == 3 else (0.0, 0.0, 0.0)
-            at = (vec32.r(cell[0] / 100.0), vec32.r(cell[1] / 100.0), vec32.r(cell[2] / 1.0))
-            marker["at" if tag == "pos1" else "to"] = Vector3(*at)
-    return marker if "at" in marker else None
+def marker_at(cell):
+    return Vector3(*(vec32.r(vec32.r(axis) / scale) for axis, scale in zip(cell, map_seed.MARKER_SCALE)))
 
 
 def _hash_file(hashing, name, data):
@@ -116,44 +91,6 @@ def _hash_file(hashing, name, data):
 def _read(path):
     with open(path, "rb") as handle:
         return handle.read()
-
-
-def first_target(outgoing):
-    first = ""
-    for target in outgoing:
-        rid = str(target)
-        if first == "" or (valid_int(rid) and valid_int(first) and int(rid) < int(first)) \
-                or (not (valid_int(rid) and valid_int(first)) and rid < first):
-            first = rid
-    return first
-
-
-def first_field(room, key):
-    values = room.get("fields", {}).get(key, [])
-    return str(values[0]) if isinstance(values, list) and values else ""
-
-
-def fingerprint_text(rooms, rid, extended=False):
-    room = rooms[rid]
-    letters, by_letter = [], {}
-    for direction, entry in room.get("exits", {}).items():
-        letter = FINGERPRINT_LETTERS.get(str(direction), "")
-        if not letter or "EXIT" not in entry.get("flags", []):
-            continue
-        letters.append(letter)
-        by_letter[letter] = entry
-    letters.sort()
-    names, descriptions = [], []
-    for letter in letters:
-        target = first_target(by_letter[letter].get("outgoing", []))
-        there = rooms.get(target, {}) if target else {}
-        names.append(str(there.get("name", "")))
-        descriptions.append(first_field(there, "description"))
-    text = "%s\n%s\n%s\n%s\n%s" % (str(room.get("name", "")), first_field(room, "description"), first_field(room, "terrain"),
-                                   ",".join(letters), "\n".join(names))
-    if extended:
-        text += "\n" + "\n".join(descriptions)
-    return text
 
 
 def digest(text):
@@ -193,8 +130,8 @@ class Catalogue:
             data = _read(markers_path)
             _hash_file(hashing, MARKERS_FILE, data)
             for items in map_seed.parse_markers(data.decode("utf-8"), MARKERS_FILE):
-                marker = marker_of(items)
-                if marker is not None:
+                marker = map_seed.marker(items, marker_at)
+                if "at" in marker:
                     self.markers.append(marker)
         folder = os.path.join(path, ROOMS_FOLDER)
         names = sorted(name for name in os.listdir(folder) if name.endswith(".txt")) if os.path.isdir(folder) else []
@@ -205,7 +142,7 @@ class Catalogue:
             for seed_room in map_seed.parse_rooms(data.decode("utf-8"), ROOMS_FOLDER + "/" + name):
                 room = room_of(seed_room)
                 rid = room["room_id"]
-                if not valid_int(block) or int(rid) // map_seed.BLOCK != int(block) or rid in self.rooms:
+                if not keys.is_valid_int(block) or int(rid) // map_seed.BLOCK != int(block) or rid in self.rooms:
                     raise MapError("Missing, invalid or duplicate local room ID: %s (%s)" % (rid, name))
                 self.index_room(room)
         if not self.rooms:
@@ -237,7 +174,7 @@ class Catalogue:
             if mark["class"] != "MOB" or not str(mark["text"]):
                 continue
             at = mark["at"]
-            centre = (round_half_away(at.x), round_half_away(at.y), round_half_away(at.z))
+            centre = (gm.roundi(at.x), gm.roundi(at.y), gm.roundi(at.z))
             best, best_distance = "", MARK_REACH
             for y in range(-reach, reach + 1):
                 for x in range(-reach, reach + 1):
@@ -252,7 +189,7 @@ class Catalogue:
     def room_fingerprint(self, rid):
         known = self.fingerprints.get(rid, "")
         if not known:
-            known = carried_fingerprint(self.rooms[rid]) or digest(fingerprint_text(self.rooms, rid))
+            known = carried_fingerprint(self.rooms[rid]) or digest(keys.fingerprint_text(self.rooms, rid))
             self.fingerprints[rid] = known
         return known
 
@@ -272,7 +209,7 @@ class Catalogue:
                 shared.extend(str(rid) for rid in ids)
         second = {}
         for rid in shared:
-            second.setdefault(digest(fingerprint_text(self.rooms, rid, True)), []).append(rid)
+            second.setdefault(digest(keys.fingerprint_text(self.rooms, rid, True)), []).append(rid)
         extended, ambiguous = 0, []
         for wider, ids in second.items():
             if len(ids) == 1 and wider not in groups:

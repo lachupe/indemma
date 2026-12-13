@@ -5,6 +5,7 @@ import os
 
 from bake.layout import baked_layout
 from bake.layout.layout_rows import f32
+from bake.layout_py import map_layout, rect_index
 from bake.room_rules.room_facts import reads
 from bake.shared import grid, plate_rim, relief_height
 from bake.shared import vec32 as v32
@@ -275,14 +276,12 @@ class LandLayout:
         (cx, cy), (w, h) = self.centre_of(rid), self.dims_of(rid)
         return cx - w * 0.5, cy - h * 0.5, w, h
 
-    def scale_of(self, rid):
+    def scale(self, rid):
         scale = self._room(rid, "rects/scales")
-        if scale is not None:
-            return float(scale)
-        if self.inside_instance(rid):
-            return 1.0
-        w, h = self.dims_of(rid)
-        return min(1.0, math.sqrt(w * h))
+        return None if scale is None else float(scale)
+
+    def scale_of(self, rid):
+        return map_layout.scale_in(self, rid)
 
     def elevation(self, rid):
         return float(self._room(rid, "land/elevation", 0.0))
@@ -356,18 +355,10 @@ class LandLayout:
         return self._checked("paths_touching", rid, lambda: self._touching().get(rid, []))
 
     def miniature_space(self, space):
-        if space == WORLD:
-            return False
-        record = self.frame_space(space)
-        if record is None:
-            return False
-        front = self.front_way(space)
-        return str(record.get("display", "")) == "miniature" and bool(str(front.get("room", ""))) \
-            and str(front.get("dir", "")) not in VERTICAL
+        return map_layout.miniature_in(self, space)
 
     def inside_instance(self, rid):
-        space = self.space_of(rid)
-        return space != WORLD and not self.realised(rid) and not self.miniature_space(space)
+        return map_layout.inside_in(self, rid)
 
     def ledge(self, key):
         return self._checked("land_ledge", key, lambda: self.land.ledges.get(key))
@@ -480,18 +471,12 @@ class LandLayout:
     def open_lift(self, rid):
         return self.lift(rid) if self.in_open_space(rid) else 0.0
 
+    def frame_placing(self, frame):
+        space = self.frame_space(frame)
+        return None if space is None else (transform_of(space["transform"]), str(space.get("parent", WORLD)))
+
     def frame_in(self, frame, outer):
-        placed, up, steps = IDENTITY, frame, 0
-        while up != outer and steps < 64:
-            space = self.frame_space(up)
-            if space is None:
-                break
-            placed = transform_mul(transform_of(space["transform"]), placed)
-            up = str(space.get("parent", WORLD))
-            steps += 1
-        if up == outer:
-            return placed
-        return transform_mul(transform_inverse(self.chain_of(outer)), self.chain_of(frame))
+        return rect_index.frame_placed(self, frame, outer)
 
     def seated_in(self, inner, outer):
         up, steps = inner, 0
@@ -505,22 +490,11 @@ class LandLayout:
             steps += 1
         return False
 
-    def size_offset(self, rid):
-        if self._room(rid, "rects/centres") is None:
-            return 0.0, 0.0, 0.0
-        (cx, cy), (x, y, _) = self.centre_of(rid), self.cell_of(rid)
-        return v32.v3((cx - x) * CELL, 0.0, -(cy - y) * CELL)
+    def centre(self, rid):
+        return self._room(rid, "rects/centres")
 
     def room_transform(self, rid, active=WORLD):
-        frame, cell = self.frame_of(rid), self.cell_of(rid)
-        size = v32.mul(self.dims_of(rid), self.relief_scale(rid))
-        basis = v32.IDENTITY if size == (1.0, 1.0) else v32.basis_scale((size[0], 1.0, size[1]))
-        offset = self.size_offset(rid)
-        if frame == active:
-            return basis + v32.add(v32.v3(cell[0] * CELL, cell[2] * grid.LEVEL_HEIGHT + self.room_floor(rid), -cell[1] * CELL), offset)
-        own = basis + v32.add(v32.add(units(cell), offset), v32.mul(UP, self.open_lift(rid)))
-        shift = v32.IDENTITY + v32.neg(units((0, 0, 0)))
-        return transform_mul(transform_mul(shift, self.frame_in(frame, active)), own)
+        return rect_index.placed(self, rid, active)
 
     def plate(self, rid):
         return self._checked("land_plate", rid, lambda: self.land.plates.get(rid))
@@ -636,20 +610,8 @@ def transform_of(v):
     return tuple(v32.r(n) for n in v[0:12])
 
 
-def units(cell):
-    return v32.v3(cell[0] * CELL, cell[2] * grid.LEVEL_HEIGHT, -cell[1] * CELL)
-
-
 def transform_point(t, p):
     return v32.transform_xform(t, p)
-
-
-def transform_mul(a, b):
-    return v32.transform_mul(a, b)
-
-
-def transform_inverse(t):
-    return v32.transform_affine_inverse(t)
 
 
 def rects_overlap(a, b):

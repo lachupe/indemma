@@ -7,6 +7,7 @@ import math
 
 import numpy as np
 
+from bake.layout_py import godot_math as gm
 from bake.room_rules.room_facts.layout import WORLD
 from bake.shared import vocab
 
@@ -128,10 +129,6 @@ def line_hash(kind, column, row, storey):
     return float(h & 0xFFFFFF) / float(0xFFFFFF)
 
 
-def godot_round(value):
-    return int(math.floor(abs(value) + 0.5)) * (1 if value >= 0 else -1)
-
-
 def crossing_shift(w, a, b, side, line, shared):
     layout = w.layout
     if not unit_room(layout, a) or not unit_room(layout, b):
@@ -147,8 +144,8 @@ def crossing_shift(w, a, b, side, line, shared):
     if reach <= 0.0:
         return 0.0
     middle = (float(shared[0]) + float(shared[1])) * 0.5
-    column = godot_round(line + 0.5) if side % 2 == 0 else godot_round(middle)
-    row = godot_round(middle) if side % 2 == 0 else godot_round(line + 0.5)
+    column = gm.roundi(line + 0.5) if side % 2 == 0 else gm.roundi(middle)
+    row = gm.roundi(middle) if side % 2 == 0 else gm.roundi(line + 0.5)
     return (line_hash(side % 2, column, row, layout.storey_of(a)) * 2.0 - 1.0) * reach / float(GRID_SIZE)
 
 

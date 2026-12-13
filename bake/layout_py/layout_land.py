@@ -7,7 +7,6 @@ from bake.layout_py import godot_math as gm
 from bake.layout_py import ground_choice, layout_placement, layout_seat, map_layout, rect_index
 from bake.layout_py import map_layout as ml
 from bake.layout_py.map_layout import put
-from bake.layout_py.space_elevation import snappedf
 from bake.room_rules.room_facts import words
 
 
@@ -223,7 +222,7 @@ def bridge_ways(layout):
         if bridge not in layout.rooms:
             continue
         side = deck_bank(layout, rid)
-        rise = snappedf(ground_choice.room_floor(layout, bridge) - ground_choice.room_floor(layout, rid), 0.01)
+        rise = gm.snappedf(ground_choice.room_floor(layout, bridge) - ground_choice.room_floor(layout, rid), 0.01)
         up = bridge in map_layout.of_room(layout, rid, "up")
         if up:
             result[rid + ":up"] = {"side": side, "to": bridge, "rise": rise, "joined": True, "up": True}

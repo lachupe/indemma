@@ -40,7 +40,13 @@ def posmod(a, b):
 def roundf(x):
     if math.isnan(x) or math.isinf(x):
         return x
-    return float(math.floor(x + 0.5)) if x >= 0 else -float(math.floor(-x + 0.5))
+    size = abs(x)
+    whole = math.floor(size)
+    return math.copysign(float(whole + 1 if size - whole >= 0.5 else whole), x)
+
+
+def snappedf(value, step):
+    return math.floor(value / step + 0.5) * step if step != 0 else value
 
 
 def roundi(x):
