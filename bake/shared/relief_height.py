@@ -28,7 +28,7 @@ RELIEF_FULL = 7.6
 KNOLL_SHARE = 0.6
 KNOLL_OFFSET = 4.5
 KNOLL_RADIUS = (3.0, 6.5)
-KNOLL_HEIGHT = (0.4, 1.2)
+KNOLL_HEIGHT = (0.4000000059604645, 1.2000000476837158)
 RELIEF_STEP = 1.0
 WAY_LEVEL = 2.3
 WAY_EASE = 5.4
@@ -70,6 +70,10 @@ def smoothstep(a, b, s):
         return (0.0 if s <= a else 1.0) if a <= b else (1.0 if s <= b else 0.0)
     t = min(max((s - a) / (b - a), 0.0), 1.0)
     return t * t * (3.0 - 2.0 * t)
+
+
+def roundf(x):
+    return math.copysign(math.floor(abs(x) + 0.5), x)
 
 
 def lerp(a, b, w):
@@ -335,10 +339,10 @@ def knolls(world):
                 if lattice(seed[0] + 17.0, seed[1] - 5.0) > (KNOLL_SHARE if k == 0 else KNOLL_SHARE * 0.45):
                     continue
                 angle = lattice(seed[0], seed[1] + 41.0) * math.tau
-                spread = math.sqrt(lattice(seed[0] - 23.0, seed[1]))
+                spread = r(math.sqrt(lattice(seed[0] - 23.0, seed[1])))
                 turn = v2(math.cos(angle), math.sin(angle))
                 site = v2(corner[0] + r(r(turn[0] * KNOLL_OFFSET) * spread), corner[1] + r(r(turn[1] * KNOLL_OFFSET) * spread))
-                middle = v2(round(site[0] / SIZE) * SIZE, round(site[1] / SIZE) * SIZE)
+                middle = v2(roundf(site[0] / SIZE) * SIZE, roundf(site[1] / SIZE) * SIZE)
                 room_space = length((r(site[0] - middle[0]), r(site[1] - middle[1]))) - RELIEF_FLAT - 0.6
                 radius = min(lerp(KNOLL_RADIUS[0], KNOLL_RADIUS[1], lattice(seed[0] + 3.0, seed[1] + 7.0)), room_space)
                 if radius < 2.2:
