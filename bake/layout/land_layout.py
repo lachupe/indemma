@@ -191,7 +191,8 @@ class LandLayout:
             for rid, entry in (table or {}).items():
                 rooms.setdefault(rid, {})[path] = state_plain(entry, held)
         fields = {name: state_plain(_state_part(layout, name), held) for name in FIELDS}
-        return cls(reads.Keyed(STATE_ROOM, rooms), reads.Keyed(STATE_GROUND, grounds or {}), fields, land, reads.Tracked(positions))
+        grounds = reads.Keyed(STATE_GROUND, {}) if grounds is None else grounds
+        return cls(reads.Keyed(STATE_ROOM, rooms), grounds, fields, land, reads.Tracked(positions))
 
     def _checked(self, name, argument, fn):
         reads.touch(reads.Checked.token(name, argument))

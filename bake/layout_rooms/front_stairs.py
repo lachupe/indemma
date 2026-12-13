@@ -1,11 +1,14 @@
 """The front stairs of the layout (bake/ways/front_stairs.gd FrontStairs.made): the placed way up or down of every vertically entered
 space's front room and of its entrance's way back, as the way rules place them over the laid-out map (bake/ways/placed_ways.py Ways
-over LandLayout.of_state), encoded as the way records (way_encode.encode) and kept inside the room's block."""
+over `laid_of`: LandLayout.of_state with the layout's own ground, GroundChoice's records), encoded as the way records
+(way_encode.encode) and kept inside the room's block."""
 from __future__ import annotations
 
 import copy
 import math
 
+from bake.layout import land_layout
+from bake.layout_py import ground_choice
 from bake.layout_py import map_layout as ml
 from bake.layout_rooms import seat_vertical
 from bake.shared import exit_rule
@@ -14,6 +17,10 @@ from bake.ways import kinds, way_encode, way_heights
 
 SCHEMA = 1
 GRID_SIZE = 16.0
+
+
+def laid_of(reads, layout, land, positions):
+    return land_layout.LandLayout.of_state(layout, land, positions, ground_choice.Records(reads, layout))
 
 
 def asked_of(laid, layout):

@@ -1,11 +1,14 @@
 """The floor reads of GroundChoice (bake/ground/ground_choice.gd over src/shared/map/height/ground_height.gd), the layout's own
 ground object `layout.ground`, as the layout step asks them: no land (step 3l lays the map out before the land is drawn), so a floor
-is the drawn space's ground or the elevation. A ground with land (GroundHeight.Source SAMPLER or FINE) is refused."""
+is the drawn space's ground or the elevation, and a room's relief and edge its ground shape. A ground with land (GroundHeight.Source
+SAMPLER or FINE) is refused. `Records` answers the ground records GroundChoice stands in for (f, g, rl, ed, s, S) to the way rules'
+LandLayout over the layout state."""
 from __future__ import annotations
 
 import math
+from collections.abc import Mapping
 
-from bake.layout_py import map_layout
+from bake.layout_py import map_layout, rect_index, terrain_facts
 
 NONE, SAMPLER, FINE = 0, 1, 2
 LEVEL_HEIGHT = 4.6
@@ -27,6 +30,23 @@ def _no_land(layout):
 def at_cell(layout, cell):
     _no_land(layout)
     return 0.0
+
+
+def lattice(layout, origin, step, count):
+    _no_land(layout)
+    return [0.0] * (count * count)
+
+
+def owns_any(layout):
+    return layout.ground.land.source == FINE and layout.ground.land.surface is not None \
+        and layout.ground.land.surface.owned_cells > 0
+
+
+def land_holds(layout, rid):
+    if not owns_any(layout) or rid not in layout.rooms or map_layout.frame_of(layout, rid) != map_layout.WORLD \
+            or map_layout.storey_of(layout, rid) != 0:
+        return False
+    raise LandAsked("GroundChoice.land_holds reads the land surface: the land steps' (6w, 8s)")
 
 
 def raise_of(layout, rid):
@@ -102,3 +122,85 @@ def own_ground(layout, rid):
 
 def house(catalogue, layout, rid):
     return rid in catalogue.house_floors and rid in layout.rooms and own_ground(layout, rid)
+
+
+def ground_shape(reads, layout, rid):
+    indoor = reads.sky.indoor(rid)
+    relief = terrain_facts.relief_of(reads.catalogue, layout, rid, not indoor)
+    edge = [] if indoor else terrain_facts.land_edge(reads.catalogue, layout, rid)
+    if not relief and edge:
+        relief = terrain_facts.flat_relief(reads.catalogue, layout, rid)
+    return relief, edge
+
+
+def surfaced(layout, rid):
+    if not land_holds(layout, rid):
+        return False
+    raise LandAsked("GroundChoice.surfaced over land the room holds: the land steps' (6w, 8s)")
+
+
+class Record(Mapping):
+    def __init__(self, reads, layout, rid):
+        self.reads, self.layout, self.rid = reads, layout, rid
+        self.known = {}
+
+    def shape(self):
+        if "rl" not in self.known:
+            self.known["rl"], self.known["ed"] = ground_shape(self.reads, self.layout, self.rid)
+        return self.known
+
+    def value(self, key):
+        if key == "f":
+            return room_floor(self.layout, self.rid)
+        if key == "g":
+            under = ground_under(self.layout, self.rid)
+            return None if under == room_floor(self.layout, self.rid) else under
+        if key in ("rl", "ed"):
+            return self.shape()[key] or None
+        if key == "s":
+            scale = rect_index.relief_scale(self.layout, self.rid)
+            return None if scale == 1.0 else scale
+        if key == "S":
+            return surfaced(self.layout, self.rid) or None
+        raise map_layout.Unported("the 3l ground record's %r (GroundChoice.records) is not ported: step 3l never asks it" % key)
+
+    def __getitem__(self, key):
+        found = self.value(key)
+        if found is None:
+            raise KeyError(key)
+        return found
+
+    def get(self, key, default=None):
+        found = self.value(key)
+        return default if found is None else found
+
+    def __contains__(self, key):
+        return self.value(key) is not None
+
+    def __bool__(self):
+        return True
+
+    def __iter__(self):
+        return (key for key in ("f", "g", "rl", "ed", "s", "S") if key in self)
+
+    def __len__(self):
+        return sum(1 for _ in self)
+
+
+class Records(Mapping):
+    def __init__(self, reads, layout):
+        self.reads, self.layout = reads, layout
+        self.held = {}
+
+    def __getitem__(self, rid):
+        if rid not in self.layout.rooms:
+            raise KeyError(rid)
+        if rid not in self.held:
+            self.held[rid] = Record(self.reads, self.layout, rid)
+        return self.held[rid]
+
+    def __iter__(self):
+        return iter(self.layout.rooms)
+
+    def __len__(self):
+        return len(self.layout.rooms)

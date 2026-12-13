@@ -1,5 +1,5 @@
 """TerrainFacts (bake/ground/terrain_facts.gd): a room's relief row, the hills around it and the lift MapElevation gives it, as the
-layout asks it with no land (step 3l). The land's eased edges and grid floors belong to the land steps and are not here."""
+layout asks it with no land (step 3l): its grid floor flat over no land, no eased edge (the land steps' eased edges raise here)."""
 from __future__ import annotations
 
 from bake.layout_py import elevation_read, ground_choice, land_read, map_elevation, map_layout
@@ -11,6 +11,7 @@ from bake.shared import vec32 as v32
 RELIEF_HEIGHT = {"HILLS": 3.4, "MOUNTAINS": 4.6}
 RELIEF_TERRAINS = ("FIELD", "FOREST", "BRUSH", "ROAD", "HILLS", "MOUNTAINS")
 WAY_COUNTRY = ("HILLS", "MOUNTAINS")
+EASE_TERRAINS = ("FIELD", "FOREST", "BRUSH", "HILLS", "MOUNTAINS", "ROAD")
 SIZE = rm.SIZE
 
 
@@ -149,3 +150,45 @@ def grid_floor(layout, rid):
     return map_layout.frame_of(layout, rid) == map_layout.WORLD and not is_fixed(layout, rid) and not map_layout.realised(layout, rid) \
         and map_layout.storey_of(layout, rid) == 0 and map_layout.dims_of(layout, rid) == map_layout.ONE \
         and elevation_read.whole_cells(layout, rid)
+
+
+def may_ease(view, layout, rid):
+    if view.field(rid, "terrain", "FIELD") not in EASE_TERRAINS or not map_layout.has_land(layout):
+        return False
+    raise map_layout.Unported("TerrainFacts.may_ease reads the land: the land steps' (6w, 8s)")
+
+
+def eases(view, layout, rid):
+    if not may_ease(view, layout, rid):
+        return False
+    raise map_layout.Unported("TerrainFacts.eases reads the land: the land steps' (6w, 8s)")
+
+
+def land_edge(view, layout, rid):
+    if grid_floor(layout, rid):
+        return floor_grid(layout, rid)
+    return eased_edge(view, layout, rid)
+
+
+def eased_edge(view, layout, rid):
+    if not eases(view, layout, rid):
+        return []
+    raise map_layout.Unported("TerrainFacts.eased_edge reads the land: the land steps' (6w, 8s)")
+
+
+def floor_grid(layout, rid):
+    cell = map_layout.cell_of(layout, rid)
+    origin = v32.v2(cell[0] * SIZE, -cell[1] * SIZE)
+    floor = ground_choice.room_floor(layout, rid)
+    result = [origin[0], origin[1], v32.r(floor)]
+    reach = rm.GRID_REACH * rm.RELIEF_STEP
+    heights = ground_choice.lattice(layout, v32.sub(origin, v32.v2(reach, reach)), rm.RELIEF_STEP, rm.GRID_COUNT)
+    result.extend(v32.r(height - floor) for height in heights)
+    return result
+
+
+def flat_relief(view, layout, rid):
+    cell = map_layout.cell_of(layout, rid)
+    result = [v32.r(cell[0] * SIZE), v32.r(-cell[1] * SIZE)] + [0.0] * 9
+    result.append(v32.r(float((land_cells_round(layout, rid) & rm.LAND_MASK) | ((way_sides(view, layout, rid) & rm.WAY_MASK) << rm.WAY_AT))))
+    return result
