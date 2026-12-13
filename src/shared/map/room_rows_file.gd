@@ -72,7 +72,7 @@ func _room(id: String) -> Dictionary:
 
 func tile_ground(id: String) -> Array:
 	var record: Dictionary = _room(id)
-	return [record.get(TINT, Color(GroundKinds.COLOUR_NONE)), int(record.get(KIND, 0)), record.get(WIDTHS, Color(0, 0, 0, 0)),
+	return [record.get(TINT, Color(Vocab.ground_colour_none())), int(record.get(KIND, 0)), record.get(WIDTHS, Color(0, 0, 0, 0)),
 		record.has(SECRET_SIDES)]
 
 
@@ -106,7 +106,7 @@ func foot(space: StringName, drawn: bool) -> Dictionary:
 	var record: Dictionary = feet.get(str(space), {})
 	var cells: Array = record.get("cells", [])
 	return {"space": space, "cells": cells.duplicate(), "rects": record.get("rects", []), "blend": record.get("blend", false),
-		"drawn": drawn, "paint": record.get("paint", false), "colour": record.get("colour", Color(GroundKinds.COLOUR_NONE)),
+		"drawn": drawn, "paint": record.get("paint", false), "colour": record.get("colour", Color(Vocab.ground_colour_none())),
 		"kind": int(record.get("kind", 0)), "beside": record.get("beside", [])}
 
 

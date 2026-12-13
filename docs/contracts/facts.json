@@ -263,6 +263,43 @@
    "state": "settled"
   },
   {
+   "id": "ground.palette",
+   "sees": "the ground colour a terrain gives a room, a ground cell or the map where no overlay ground_color stands over it",
+   "stage": "1-2 hand and found layer",
+   "owner": "data/vocab/ground_colours.json",
+   "record": "",
+   "readers": [
+    "bake/shared/vocab.py",
+    "src/shared/core/vocab.gd",
+    "bake/layout_py/ground_edges.py",
+    "bake/ground/ground_edges.gd",
+    "bake/ground/ground_model.gd",
+    "src/shared/rooms/room_floor.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "\"FIELD\"\\s*:\\s*\"6a7357\"",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1134 (the palette copied in GroundKinds, RoomFloor and ground_edges.py)"
+    },
+    {
+     "pattern": "\"73796c\"",
+     "allow": [],
+     "known": [],
+     "removed_by": "FIX.1134 (the colour of no terrain copied as a literal default)"
+    }
+   ],
+   "guards": [
+    "tests/test_vocab_parity.py",
+    "tests/vocab_parity_smoke.gd"
+   ],
+   "drawn_check": "tests/room_materials_smoke.gd (a paved street room's ground is the palette's CITY colour, a field room's its FIELD)",
+   "ticket": "FIX.1134",
+   "state": "settled"
+  },
+  {
    "id": "room.sky",
    "sees": "the sky over a room: open, roofed or underground (walls, lid, backdrop, props follow it)",
    "stage": "2 found layer",
@@ -315,7 +352,6 @@
       "bake/land/story.py",
       "bake/surface/surface_io.py",
       "bake/surface/surface_plates.py",
-      "src/shared/rooms/room_floor.gd",
       "bake/rooms/complex_rule.gd",
       "src/shared/map/height/ground_height.gd",
       "src/shared/map/map_layout.gd",
