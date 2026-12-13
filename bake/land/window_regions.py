@@ -14,9 +14,14 @@ def window_regions(ctx, rooms, body, solve):
     step = solve_regions.step_of(args)
     if step:
         from bake.inputs import area_masks
+        from bake.shared import step_pieces
         from bake.shared.store import Store, store_path
         store = Store(store_path())
-        shared = dict(window_shared(ctx), area_masks=[(k, bytes(h).hex()) for _kind, k, h in store.reader().hashes((area_masks.KIND,))])
+        shared = dict(
+            window_shared(ctx),
+            area_masks=[(k, bytes(h).hex()) for _kind, k, h in store.reader().hashes((area_masks.KIND,))],
+            small_inputs=step_pieces.kinds_digest((step_pieces.RELIEF, step_pieces.FACT, step_pieces.SETTLE)),
+        )
         kept = {"step": step, "store": store, "keys": solve_regions.window_keys(
             solve_regions.blocks(rooms, body), rooms, body, landform_field.load(args.out), shared,
             hand_layers.solve_rooms(overlay_ids(rooms, args.map)))}

@@ -230,7 +230,7 @@ def argument_parser():
     parser.add_argument("--spaces", default=None, help="the client's spaces as a file of the shape `found bake-input --out=FILE` writes; wins over found.json. Left out: found.json's `bake` section (R.4's landing 7; made by `found bake-input`)")
     parser.add_argument("--found", default=FOUND_PATH, help="the found layer whose `bake` section is read (default: data/overlays/found.json)")
     parser.add_argument("--allow-stale-bake", action="store_true", help="only warn where found.json's `bake` is stamped for other layers than its header's")
-    parser.add_argument("--census", default=None, help="a census of tools/arrow_census.gd: the rects the bake stamps are compared with the layout's (heights.json `parity`)")
+    parser.add_argument("--no-census", action="store_true", help="skip the rect parity check against step 4's census_storyoff pieces")
     parser.add_argument("--edges", required=True, metavar="FILE", help="what the edges step (`python3 -m bake.edges.transform_edges`) wrote: the edge table the coarse bodies read (bake/coarse_plan/coarse_bodies.py)")
     parser.add_argument("--edge-land", default=None, metavar="FILE", help="stage 2: the edge table answered by stage 1's land (bake/edge_land/transform_edge_land.py), read from fine_field on and shipped in place of --edges")
     parser.add_argument("--people", required=True, metavar="FILE", help="what the release's people step "
@@ -244,19 +244,16 @@ def argument_parser():
     parser.add_argument("--tail-steps", action="store_true", help="release stage 2 (FEAT.604): the paint, the ring gates, the cover map, the side "
                         "pieces and the cave shell run as their own release steps (7p 7v 7c 7s 7k): none here, no play_zones.json and no "
                         "hand_receipts.json; the surface's inputs and the story's receipt book are put into the piece store for them")
-    parser.add_argument("--settle", default=None, metavar="FILE", help="what `bake/steps/bake_facts.gd` wrote: the layout's finds that settle_surface()'s rules need (rivers under bridges, decks, vessels, deathtraps, ...). With it the floors the fine grid stamps are settled by those rules (height-field step 2a)")
+    parser.add_argument("--no-settle", action="store_true", help="skip step 4's settle_input pieces (the floors are the land's)")
     parser.add_argument("--areas", default=None, help="the areas of the knowledge layer to apply, by name, with commas (default: every area of pandora_areas.json that is not a draft; 'none' for none). A draft area is applied only when named, and never into data/world")
     parser.add_argument("--pandora-areas", default=os.path.join(PROJECT, "data", "world", "pandora_areas.json"))
     parser.add_argument("--facts", required=True, help="the terrain facts of this map (release step 1t)")
     parser.add_argument("--facts-hand", default=hand_layer_files.path_of("facts"))
-    parser.add_argument("--relief", required=True, help="the relief reading an area with \"prior\": \"relief\" takes its rooms' heights from, stamped with this map (release step 1r)")
     parser.add_argument("--set", action="append", default=[], metavar="AREA.KEY=VALUE",
                         help="a setting of the knowledge layer for one area, for this run only (as bake.json's facts.areas.<area>.<key>): --set misty-block.prior=relief")
     parser.add_argument("--table", default=None, help="also write every solved room's height here, a line '<room id> <height>' each, by id")
-    parser.add_argument("--readings", required=True, metavar="off|FILE",
-                        help="the room readings' heights in the first map-wide solve (TODO Y.1 option A): 'off', or the "
-                             "facts of bake/facts/transform_facts.py (the bake's reading facts step), which switches them on (mode soft "
-                             "where bake.json's heights.readings.mode is off)")
+    parser.add_argument("--readings", default="store", choices=("store", "off"),
+                        help="the room readings' heights in the first map-wide solve (TODO Y.1 option A): 'store' (step 2's fact pieces) or 'off'")
     parser.add_argument("--readings-set", action="append", default=[], metavar="KEY=VALUE",
                         help="a setting of heights.readings for this run only: --readings-set cap=4.6 --readings-set mode=stated")
     parser.add_argument("--statements", default=hand_layer_files.path_of("heights"), help="the hand's height statements (SPEC section 5; default data/overlays/heights_hand.json)")
@@ -286,15 +283,45 @@ def argument_parser():
     return parser
 
 
+def settle_of(args):
+    if getattr(args, "no_settle", False):
+        return None
+    from bake.shared import step_pieces
+    from bake.shared.store import NoStore
+    try:
+        doc = step_pieces.document(step_pieces.SETTLE)
+    except NoStore as error:
+        sys.exit("no settle_input pieces (%s): release step 4 writes them (or pass --no-settle)" % error)
+    if not doc:
+        sys.exit("no settle_input pieces in the store: release step 4 writes them (or pass --no-settle)")
+    return doc
+
+
+def census_of(args):
+    if getattr(args, "no_census", False):
+        return None
+    from bake.shared import step_pieces
+    from bake.shared.store import NoStore
+    try:
+        doc = step_pieces.document(step_pieces.CENSUS)
+    except NoStore as error:
+        sys.exit("no census_storyoff pieces (%s): release step 4 writes them (or pass --no-census)" % error)
+    if not doc:
+        sys.exit("no census_storyoff pieces in the store: release step 4 writes them (or pass --no-census)")
+    return doc
+
+
 def bake(argv, made):
     parser = argument_parser()
     args = parser.parse_args(argv)
     keys.require_map_lineage(args.map)
-    if not args.story_shifts_only: log("  land objects: %s" % land_compile.compile_into(args.map, args.out, args.settle, args.spaces, args.found, args.allow_stale_bake))
-    if not args.story_shifts_only:
-        hold_people(args)
     if args.from_stage:
         return bake_from(args, argv, made)
+    settle = settle_of(args)
+    census = None if args.story_shifts_only else census_of(args)
+    if not args.story_shifts_only: log("  land objects: %s" % land_compile.compile_into(args.map, args.out, settle, args.spaces, args.found, args.allow_stale_bake))
+    if not args.story_shifts_only:
+        hold_people(args)
     if args.story_passes > 1 and not args.no_story:
         raw, kept, skip = list(sys.argv[1:] if argv is None else argv), [], False
         for token in raw:
@@ -321,6 +348,8 @@ def bake(argv, made):
             args.surface_dump = os.path.join(made[-1], "surface_inputs.pkl")
         planes_dump = args.surface_dump
     ctx = BakeContext(args, story_shifts, planes_dump)
+    ctx.settle = settle
+    ctx.census = census
     ctx.reads = PROCESS_READS
     run = snapshots.Run.new(sys.argv[1:] if argv is None else argv, args.snapshot_label,
                             inputs=bake_inputs.input_sums(manifest_arguments(args))) if args.snapshots else None
@@ -392,6 +421,14 @@ def bake_from(args, argv, made):
         log("  warning: the snapshot was made with %s" % " ".join(said))
     now_inputs = bake_inputs.input_sums(manifest_arguments(args))
     ctx = snapshots.load_ctx(BakeContext, args, folder)
+    rest_stages = names[names.index(args.from_stage):]
+    ctx.settle = settle_of(args) if "write" in rest_stages else None
+    ctx.census = None if getattr(args, "story_shifts_only", False) or "write" not in rest_stages else census_of(args)
+    if not getattr(args, "story_shifts_only", False):
+        if "write" in rest_stages:
+            log("  land objects: %s" % land_compile.compile_into(args.map, args.out, ctx.settle, args.spaces, args.found, args.allow_stale_bake))
+        if getattr(args, "people", None):
+            hold_people(args)
     ctx.reads = PROCESS_READS
     ctx.planes_dump = None
     if args.planes_faces != "off" or args.surface != "off":
@@ -419,8 +456,9 @@ def fine_field_stage(ctx):
         ctx.height, ctx.height_report, ctx.solve, ctx.texels, ctx.width, ctx.rows, ctx.surface, ctx.rooms_height, ctx.masks,
         ctx.hand_courses, ctx.hand_summits, ctx.mark)
     water, clock = np.asarray(masks[2], np.float32).reshape(rows, width) / 255.0, stage_clocks.Laps()
-    if not args.settle:
-        log("  warning: no --settle FILE (bake/steps/bake_facts.gd): built groups, the rivers under bridges, the banks risen and the decks are not settled; the floors are the land's")
+    settle = getattr(ctx, "settle", None)
+    if not settle:
+        log("  warning: no settle_input pieces (step 4): built groups, the rivers under bridges, the banks risen and the decks are not settled; the floors are the land's")
     land_extras = read_land_extras()
     floors_only = bool(args.story_shifts_only and story and not set(story.get("storeys") or ()) & set(story.get("solved") or ()))
     if floors_only:
@@ -444,7 +482,7 @@ def fine_field_stage(ctx):
               "miniatures": surface_resume.miniatures_of(spaces), "levels": {"rooms": spaces_source.get("levels") or {}, "spaces": spaces_source.get("space_levels") or {}}}
     detail = float(heights.get("detail", 1.0))
     fine, fine_rooms, fine_overlaps, fine_report, fine_extra, for_surface = fine_stage(
-        rooms, height, rooms_height, surface, water, in_spaces, spaces_source.get("realised", {}), box, texels, width, rows, detail, args.settle, solve["flows"], solved)
+        rooms, height, rooms_height, surface, water, in_spaces, spaces_source.get("realised", {}), box, texels, width, rows, detail, settle, solve["flows"], solved)
     if for_surface is not None:
         fine_extra["surface"] = surface_stage(solved, rooms, for_surface["specs"], fine_rooms, fine_extra["fixed"], for_surface["deathtraps"], spaces_source.get("realised", {}),
                                               in_spaces, for_surface["coarse"], water, box, texels, fine, detail)
@@ -510,8 +548,9 @@ def write_stage(ctx):
         len(final_rising), len(solve["flagged"]), RIVER_TOLERANCE, max([r["by"] for r in final_rising] or [0.0])))
     write_deflated(os.path.join(args.out, "height.bin"), derived.astype("<f2").tobytes())
     surface_entry = write_surface(args.out, fine_extra.get("surface"), box, texels) if fine_extra.get("surface") else None
-    parity = rect_parity(rooms, in_spaces, spaces_source.get("realised", {}), args.census,
-                         set(story["storeys"]) | {d["room"] for d in story["dropped"]} | {e["room"] for e in story["squeezed"]} if story else set()) if args.census else None
+    census = getattr(ctx, "census", None)
+    parity = rect_parity(rooms, in_spaces, spaces_source.get("realised", {}), census,
+                         set(story["storeys"]) | {d["room"] for d in story["dropped"]} | {e["room"] for e in story["squeezed"]} if story else set()) if census else None
     fine_values = (float(fine.min()), float(fine.max()))
     land_of = {i: e for i, e in (spaces_source.get("land_rooms") or {}).items() if int((spaces_source.get("realised") or {}).get(i, (0, 0, 0, 0, 1))[4]) == 0}
     with open(os.path.join(args.out, "heights.json"), "w") as handle:
@@ -680,13 +719,13 @@ def planes_stage(ctx):
         import planes_faces_stage
         footprints = {(int(c[0]), int(c[1])) for space_id, space in spaces.items() if space_id not in land_spaces(ctx.spaces_source)
                       for c in (space.get("footprint") or [])}
-        readings_path = args.readings if args.readings not in (None, "off") else None
+        readings_mode = "store" if args.readings != "off" else None
         with planes_clock.part("planes_faces_stage"):
             if os.environ.get("MUME_PLANES_IN_PROCESS") == "1":
                 report = planes_faces_stage.run(args.out, planes_dump, args.map, planes_faces_stage.MISTY_BLOCK if args.planes_faces == "misty" else None,
-                                                say=log, readings=readings_path, statements=args.statements, keep=tile_keep.planes_keep_of(args), footprints=footprints)
+                                                say=log, readings=readings_mode, statements=args.statements, keep=tile_keep.planes_keep_of(args), footprints=footprints)
             else:
-                report = planes_faces_stage.in_a_process(args, planes_dump, footprints, readings_path)
+                report = planes_faces_stage.in_a_process(args, planes_dump, footprints, readings_mode)
         from bake.planes.planes_guard import failures
         message = failures(report)
         if message:

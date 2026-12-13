@@ -35,7 +35,7 @@ LABEL = "story shifts"
 KEEP = 4
 
 
-NOT_SHAPING = ("out", "preview", "table", "census", "surface_dump", "surface_cache", "surface_workers", "snapshots",
+NOT_SHAPING = ("out", "preview", "table", "no_census", "surface_dump", "surface_cache", "surface_workers", "snapshots",
                "snapshot_label", "snapshot_run", "from_stage", "force", "status", "manifest_only", "story_shifts",
                "story_shifts_out", "story_shifts_only", "story_cache", "story_check", "tile_pieces")
 
@@ -98,10 +98,13 @@ def _area_mask_hashes():
 
 def base_parts(args, arguments, environ=None, project=None):
     """The key's parts but its code: the label, the versions, the arguments, the inputs and the knobs."""
+    from bake.shared import step_pieces
     from bake.shared import manifest, surface_resume
+    pieces = step_pieces.kinds_digest((step_pieces.RELIEF, step_pieces.FACT, step_pieces.SETTLE))
     values = {"passes": args.story_passes - 1, "arguments": arguments_of(args),
               "inputs": input_sums(arguments, getattr(args, "story_shifts", None), project),
               "area_masks": _area_mask_hashes(),
+              "pieces": pieces,
               "knobs": manifest.knobs(environ)}
     return surface_resume.key_parts(LABEL, values)
 

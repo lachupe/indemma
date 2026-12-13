@@ -136,7 +136,7 @@ def main(argv=None):
     store = Store(a.store or store_path())
     try:
         seat(store, a.map, a.world, a.edges, a.people)
-    except (ValueError, subprocess.CalledProcessError) as error:
+    except (ValueError, way_records.NoWayBake, subprocess.CalledProcessError) as error:
         print(error, file=sys.stderr)
         return 1
     finally:

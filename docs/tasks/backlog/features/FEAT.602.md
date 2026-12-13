@@ -49,8 +49,13 @@ Cold times come from [The release steps, one by one](../../../current/bake-pipel
 ## Handoff / resume
 
 Updated: 2026-12-13
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: start when the track takes it
-Blockers / unverified: none
+Branch: feat/bake-602b-draw (w602b)
+Implemented: the verification side only. `bake/far/far_levels_file.py` `hold_blobs()` and `worst_by_pass()` report the worst
+RGBA8 channel per level and pass after BC3 decode (`hold()` reads two folders through them); tests in
+`tests/test_far_levels_file.py` (class Hold) show a missing tile and a channel over `TOLERANCE` fail and a draw at the tolerance holds.
+Not done, by the owner's ruling 2026-12-13: no numpy port of the draw. The LAND_BAKE shader is loaded by the game
+(`src/runtime/world/land_bake.gd`) and GroundRaster is runtime code, so a Python twin would be a second owner of the land's look
+(AGENTS principle 1). 8f stays a Godot step under the folder rule; its "no Godot" goal moves to a C++ core ticket.
+Evidence: the bake build's active shader is about 5030 lines after includes and defines (Forward+, GROUND_SURFACE and
+MOUNTAIN_SURFACE on), with 159 texture reads and 30 derivative calls.
+Validation: `python3 -m pytest -q tests/test_far_levels_file.py tests/test_far_levels.py` on the test machine, 39 passed.

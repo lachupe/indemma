@@ -10,8 +10,7 @@
 #     land1/NAME at SHA, lands from it and removes it. A caller never makes a landing worktree to wait in.
 #
 # THE BAKE: after the merge, bake/needs.py decides. A fresh data/world lands with the gate alone (minutes); one that needs a bake
-# needs `--bake`, which runs the release bake and one commit of its outputs before the gate (else exit 5). The props are release step `props`
-# (bake/props/), pieces: no props layer is baked or committed. `--bake-resume=DIR` continues the failed release bake kept
+# needs `--bake`, which runs the release bake and one commit of its outputs before the gate (else exit 5). `--bake-resume=DIR` continues the failed release bake kept
 # in DIR (bake/release.sh --resume, `--bake-from=TAG` its --from) instead of a fresh one; `--bake-record=FILE` is release.sh's
 # --kept-record: a failed bake writes its kept folder there (land_package.sh's record).
 # WHILE A PACKAGE IS LIVE ONLY TEXT TAKES THE LANDING QUEUE (R2 of Fable's exits3 review, 2026-12-04; the starvation of 11-15,

@@ -1,5 +1,4 @@
 """Filter frozen contents for the props bake and turn classified fixtures into props."""
-from functools import cache
 import json
 import os
 import re
@@ -8,6 +7,7 @@ import sys
 from bake.inputs import room_reading as rr
 from bake.inputs import sky as room_sky
 from bake.props import registry as pr
+from bake.shared import code_ran
 
 EXCLUDED_AREAS = ('Valinor',)
 
@@ -18,15 +18,13 @@ def load_contents():
     """The fixture lines and the nouns' kinds fill() reads: {'lines': {line: [class, noun, kind]}, 'kinds': {noun: registry key}}."""
     out = {'lines': {}, 'also_props': {}, 'kinds': {}}
     for rel, fields in zip(INPUTS, (('lines', 'also_props'), ('kinds',))):
-        path = os.path.join(rr.ROOT, rel)
-        if os.path.exists(path):
-            with open(path, encoding='utf-8') as f:
-                data = json.load(f)
-                out.update({field: data.get(field, {}) for field in fields})
+        with open(os.path.join(rr.ROOT, rel), encoding='utf-8') as f:
+            data = json.load(f)
+        out.update({field: data[field] for field in fields})
     return out
 
 
-@cache
+@code_ran.memo()
 def contents_patterns():
     with open(os.path.join(rr.ROOT, 'data/props/rules.json'), encoding='utf-8') as handle:
         policy = json.load(handle)['frozen_contents']

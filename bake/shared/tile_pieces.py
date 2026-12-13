@@ -228,7 +228,8 @@ class TileRecords:
         digest}} the live parts as read; `order` the order piece's value (None: none); `failed` the tiles with no outcome (their pieces are
         removed, so the next run solves them). Returns Dirty.done()'s counts."""
         d = self.d
-        self._records()
+        if not self.kept:
+            self._records()
         live = live or {}
         for t in self.tiles:
             if t in self.kept:

@@ -59,6 +59,16 @@ class Declared(unittest.TestCase):
                 problems.append(str(error))
         self.assertEqual(problems, [])
 
+    def test_every_transformer_step_declares_the_kinds_its_module_reads(self):
+        import importlib
+        for tag in step_folders.order():
+            entry = recipe.RELEASE_STEPS[tag].entry
+            if not entry or not entry.startswith("bake."):
+                continue
+            inputs = getattr(importlib.import_module(entry), "INPUTS", None)
+            if isinstance(inputs, tuple):
+                self.assertEqual(sorted(set(inputs) - set(step_folders.kind_reads(tag))), [], tag)
+
     def test_every_store_kind_has_one_writing_step(self):
         writers = {}
         for tag in step_folders.order():
@@ -235,18 +245,20 @@ class MapStamps(unittest.TestCase):
             self.assertLess(steps.index("1m"), steps.index(reader))
 
     def test_the_world_bake_and_the_later_stamps_read_them_from_their_own_in(self):
-        flags = {"terrain_facts.json": "--facts", "relief.json": "--relief"}
+        flags = {"terrain_facts.json": "--facts"}
         for reader in ("5", "7"):
             words = self.commands[reader][0]
             for name, flag in flags.items():
                 self.assertEqual(words[words.index(flag) + 1], "%s/%s/in/%s" % (WORK, reader, name), (reader, flag))
+            for kind in ("relief", "fact", "settle_input", "census_storyoff"):
+                self.assertIn(("store", kind), recipe.RELEASE_STEPS[reader].reads, (reader, kind))
         for reader in ("1m", "1t", "1r", "5", "7"):
             self.assertFalse([word for word in self.commands[reader][0] if "pandora_match" in word or word.startswith("--match")], reader)
 
     def test_a_change_of_their_code_is_a_bake_change_and_the_pandora_map_is_none(self):
         from bake import bake_inputs, needs
         from bake.shared import manifest
-        for tag in ("1m",) + tuple(tag for tag, _name in recipe.MAP_STAMPS):
+        for tag in ("1m", "1r") + tuple(tag for tag, _name in recipe.MAP_STAMPS):
             code = recipe.RELEASE_STEPS[tag]
             python = list(code.python) + [entry for name in code.rows for entry in manifest.step_row(name).python]
             files = list(code.godot) + [os.path.join("tools", module + ".py") if "." not in module else module.replace(".", "/") + ".py"

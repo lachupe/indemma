@@ -32,6 +32,7 @@ import collections
 import re
 import sys
 
+from bake.shared import code_ran
 from bake.shared import exit_rule
 from bake.inputs import folk
 from bake.inputs import room_reading as rr
@@ -355,12 +356,12 @@ def city_house(mm, rid):
     """(area, people) of room `rid` where it is a city's (bake/town_houses.cities(), FEAT.116, ADR 0128), else None; the map's cities once per map."""
     if rid is None:
         return None
-    if _CITIES.get('map') is not mm:
-        _CITIES.update(map=mm, rooms=town_houses.cities(mm))
-    return _CITIES['rooms'].get(rid)
+    return _cities(mm).get(rid)
 
 
-_CITIES = {}
+@code_ran.memo(maxsize=1, key=id)
+def _cities(mm):
+    return town_houses.cities(mm)
 
 
 def hut_frontage(p, room, mm, reading, region, cells=None, kind='hut', key='', rid=None):

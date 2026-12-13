@@ -26,6 +26,7 @@ from bake.inputs import transform
 from bake.shared import game_rows, piece_runner
 from bake.edges import checks, per_room
 from bake.room_rules.room_facts import reads
+from bake.props import pieces
 from bake.room_rules.room_facts.catalogue import Catalogue
 from bake.room_rules.room_facts.layout import Layout, SPACE
 from bake.room_rules.room_facts.overlay import Overlay
@@ -97,7 +98,7 @@ def step_of(tx, got):
     layout = Layout({ids[k]: v for k, v in views.items() if k in ids}, bool(meta.get("paths_drawn", True)), bool(meta.get("has_elevation", False)),
                     tx.all(LAYOUT_SPACE))
     people = People({ids[k]: [str(v.get("people", "")), str(v.get("by", ""))] for k, v in tx.all("people").items() if k in ids})
-    step = edges.Step(catalogue, Overlay.load(catalogue, got.project, props=tx.all(PROPS)), people, layout)
+    step = edges.Step(catalogue, Overlay.load(catalogue, got.project, props=pieces.rooms_of(tx)), people, layout)
     step.prepare()
     return step
 

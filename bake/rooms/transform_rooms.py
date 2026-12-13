@@ -20,6 +20,7 @@ from bake.shared import game_rows
 from bake.room_rules.room_facts.layout import WORLD
 from bake.inputs.transform import PER_CALL
 from bake.shared.gzip_io import gzip_writer
+from bake.props import pieces
 
 NAME = "rooms"
 REACH = PER_CALL
@@ -99,7 +100,7 @@ def world_of(tx, got, project=None):
     meta = views.pop("meta", {}) or {}
     layout = Layout({ids[k]: v for k, v in views.items() if k in ids}, bool(meta.get("paths_drawn", True)), bool(meta.get("has_elevation", False)))
     people = People({ids[k]: [str(v.get("people", "")), str(v.get("by", ""))] for k, v in tx.all("people").items() if k in ids})
-    world = World(catalogue, Overlay.load(catalogue, got.project if project is None else project, props=tx.all(PROPS)), people, layout)
+    world = World(catalogue, Overlay.load(catalogue, got.project if project is None else project, props=pieces.rooms_of(tx)), people, layout)
     world.prepare()
     return world
 

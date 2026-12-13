@@ -76,7 +76,7 @@ def run(T, store, map_path, out, readings_dir=None, project=None, say=print, ing
     counts = {"rooms": len(got.keys), "woken": len(calls), "computed": len(produced), "changed": changed}
     say("%s: %s" % (T.NAME, kept.line(max(0, len(got.keys) - len(calls)) if kept.current else 0, len(calls) if not kept.current else 0)))
     say("%s: %d rooms in, %d calls %s, %d outputs computed, %d changed -> %s (%.1fs)" % (
-        T.NAME, counts["rooms"], counts["woken"], why, counts["computed"], counts["changed"], out, time.time() - t0))
+        T.NAME, counts["rooms"], counts["woken"], why, counts["computed"], counts["changed"], out or "store", time.time() - t0))
     return dict(counts, export=result)
 
 
@@ -95,7 +95,8 @@ def compute(T, calls, tx, got):
 def arguments(description, default_out):
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--map", default=None)
-    parser.add_argument("--out", default=default_out, required=default_out is None)
+    if default_out is not False:
+        parser.add_argument("--out", default=default_out, required=default_out is None)
     parser.add_argument("--store", default=None, help="the piece store (default: store_path(), MUME_BAKE_STORE)")
     parser.add_argument("--readings", default=None, help="the stored room readings (default data/world/readings)")
     parser.add_argument("--no-ingest", action="store_true", help="read the inputs, put none: the bake's driver ingested them at its start "
@@ -112,7 +113,7 @@ def main(T, description, default_out, argv=None):
     from bake.shared import paths
     store = Store(a.store or store_path())
     try:
-        run(T, store, a.map or paths.map_path(), a.out, a.readings, ingest=not a.no_ingest)
+        run(T, store, a.map or paths.map_path(), getattr(a, "out", None), a.readings, ingest=not a.no_ingest)
     finally:
         store.close()
     return 0

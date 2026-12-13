@@ -180,6 +180,8 @@ class Dirty:
             self._count(tx)
         for kind, key in keys:
             self._held.setdefault(kind, set()).add(key)
+        for kind, key in gone:
+            self._held.get(kind, set()).discard(key)
         return True
 
     def done(self):

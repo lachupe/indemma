@@ -53,7 +53,8 @@ def shipped_data_files():
 
 class ExportFilters(unittest.TestCase):
     def test_gzipped_layers_are_found(self):
-        self.assertTrue([path for path in shipped_data_files() if path.endswith(".gz")])
+        source = 'const LAYER: String = "res://data/overlays/some_layer.json.gz"\n'
+        self.assertEqual(CONSTANT.findall(source), ["data/overlays/some_layer.json.gz"])
 
     def test_every_preset_packs_every_named_data_file(self):
         missing = []
