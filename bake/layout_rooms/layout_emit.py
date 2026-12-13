@@ -203,102 +203,173 @@ def portal_view(layout, found):
     return portal
 
 
+def parents_of(layout, space):
+    parents = []
+    up = space
+    for _ in range(64):
+        if up == ml.WORLD:
+            break
+        up = parent_of(layout, up)
+        parents.append(str(up))
+    return parents
+
+
+def sides(each):
+    return [each(side) for side in range(4)]
+
+
+def around_of(layout, rid):
+    frame, cell = ml.frame_of(layout, rid), ml.cell_of(layout, rid)
+    return [list(ml.rooms_at(layout, frame, gm.add3i(cell, Vector3i(x, y, 0)))) for y in range(-1, 2) for x in range(-1, 2) if x != 0 or y != 0]
+
+
+def footprint_beside(layout, rid, side):
+    if ml.frame_of(layout, rid) != ml.WORLD:
+        return {}
+    printed = footprints(layout, ml.WORLD).get(gm.add3i(ml.cell_of(layout, rid), ml.OFFSETS[side]))
+    return space_record(layout, str(printed)) if printed is not None else {}
+
+
+def steps_of(catalogue, layout, rid):
+    frame, cell = ml.frame_of(layout, rid), ml.cell_of(layout, rid)
+    steps = {}
+    for direction in DIRECTIONS:
+        side = SIDES.index(direction) if direction in SIDES else -1
+        each = {}
+        for target in exit_rule.of_room(catalogue.rooms, rid, direction):
+            if side >= 0:
+                adjacent = rx.adjacent(layout, rid, target, side)
+            else:
+                adjacent = ml.frame_of(layout, rid) == ml.frame_of(layout, target) \
+                    and gm.sub3i(ml.cell_of(layout, target), cell) == Vector3i(0, 0, 1 if direction == "up" else -1)
+            rise = rx.room_transform(layout, target, frame, cell)[10] - rx.room_transform(layout, rid, frame, cell)[10]
+            each[target] = {"adjacent": adjacent, "rise": rise}
+        if each:
+            steps[direction] = each
+    return steps
+
+
+def eased_of(layout, rid):
+    eased = []
+    for side in range(4):
+        for other in ml.beside(layout, rid, side):
+            if str(other) not in eased and elevation_read.eased_between(layout, rid, str(other)):
+                eased.append(str(other))
+    return eased
+
+
+def under_of(layout, rid):
+    space = ml.space_of(layout, rid)
+    return list(ml.taken_by(layout, rx.rect_in(layout, rid, space), space, ml.cell_of(layout, rid)[2] - 1))
+
+
+def level_of(layout, rid):
+    space = ml.space_of(layout, rid)
+    return [[other, ground_choice.room_floor(layout, other)]
+            for other in ml.taken_by(layout, rx.rect_in(layout, rid, space), space, ml.cell_of(layout, rid)[2], [rid])]
+
+
+def settlement_record(layout, rid):
+    village = settlement_of(layout, rid)
+    return space_record(layout, village) if village != ml.WORLD else {}
+
+
+def world_of(layout, rid):
+    placed = rx.room_transform(layout, rid)
+    return [placed[9], placed[11], placed[0], placed[2], placed[6], placed[8]]
+
+
+def own_record(layout, rid):
+    return ml.space(layout, ml.space_of(layout, rid))
+
+
 class Emit:
     def __init__(self, catalogue, overlay, readers):
         self.catalogue = catalogue
         self.overlay = overlay
         self.layout = catalogue.layout
         self.readers = readers
+        layout, r = self.layout, readers
+        self.fields = {
+            "deck_over": lambda rid: deck_over(layout, rid),
+            "under_bridge": lambda rid: land_read.under_bridge(layout, rid),
+            "river_under": lambda rid: ml.river_under(layout, rid),
+            "deck_banks": lambda rid: deck_banks(layout, rid),
+            "flow": lambda rid: list(flow_of(catalogue, layout, rid)),
+            "by_cell": lambda rid: elevation_read.by_cell(layout, rid),
+            "cell_rooms": lambda rid: [rid if east == 0 and south == 0 else r.cell_room(rid, east, south) for south in range(-1, 2) for east in range(-1, 2)],
+            "settlement": lambda rid: settlement_record(layout, rid),
+            "frame": lambda rid: str(ml.frame_of(layout, rid)),
+            "space": lambda rid: str(ml.space_of(layout, rid)),
+            "family": lambda rid: family_of(layout, ml.space_of(layout, rid)),
+            "walls": lambda rid: str(own_record(layout, rid).get("entry", {}).get("walls", "")),
+            "parents": lambda rid: parents_of(layout, ml.space_of(layout, rid)),
+            "group": lambda rid: str(ml.group_of(layout, rid)),
+            "cell": lambda rid: list(ml.cell_of(layout, rid)),
+            "centre": lambda rid: list(ml.centre_of(layout, rid)),
+            "size": lambda rid: list(ml.dims_of(layout, rid)),
+            "scale": lambda rid: ml.scale_of(layout, rid),
+            "realised": lambda rid: ml.realised(layout, rid),
+            "floor": lambda rid: ground_choice.room_floor(layout, rid),
+            "beside": lambda rid: sides(lambda side: list(ml.beside(layout, rid, side))),
+            "around": lambda rid: around_of(layout, rid),
+            "side_door": lambda rid: sides(lambda side: bool(side_door(layout, rid, side))),
+            "door_only": lambda rid: sides(lambda side: ml.door_only(layout, rid, side)),
+            "outer_portal": lambda rid: sides(lambda side: str(space_doors.outer_portal(layout, rid, side))),
+            "inner_footprint": lambda rid: sides(lambda side: bool(space_doors.inner_footprint(layout, rid, side))),
+            "side_models": lambda rid: list(ml.side_models_of(layout, rid).keys()),
+            "incoming": lambda rid: list(layout.frames.incoming.get(rid, [])),
+            "steps": lambda rid: steps_of(catalogue, layout, rid),
+            "paths": lambda rid: [path_view(path) for path in paths_touching(layout, rid)],
+            "under": lambda rid: under_of(layout, rid),
+            "level": lambda rid: level_of(layout, rid),
+            "side_door_inside": lambda rid: sides(lambda side: bool(side_door(layout, rid, side).get("inside", False))),
+            "homes": lambda rid: sides(lambda side: space_record(layout, ml.door_only(layout, rid, side)) if ml.door_only(layout, rid, side) else {}),
+            "edge_rooms": lambda rid: sides(lambda side: [strs(ml.rooms_at(layout, ml.frame_of(layout, rid), edge)) for edge in ml.edge_cells(layout, rid, side)]),
+            "stacked": lambda rid: sides(lambda side: stacked_rooms(layout, rid, side)),
+            "footprint_beside": lambda rid: sides(lambda side: footprint_beside(layout, rid, side)),
+            "raised_face": lambda rid: sides(lambda side: r.raised_face(rid, side)),
+            "portals": lambda rid: [portal_view(layout, found) for found in layout.doors.portals_from.get(rid, [])],
+            "eased": lambda rid: eased_of(layout, rid),
+            "fall_cell": lambda rid: rid in layout.falls,
+            "authored_storey": lambda rid: rx.authored_cell(layout, rid)[2],
+            "stands": lambda rid: r.stands(rid),
+            "house": lambda rid: strs(r.plan_of(rid).get("rooms", [])),
+            "house_front": lambda rid: house_front_of(r.plan_of(rid)),
+            "house_key": lambda rid: r.key_of(rid),
+            "keeps_inside": lambda rid: r.keeps_inside(rid),
+            "is_deck": lambda rid: ml.is_deck(layout, rid),
+            "fronts_from": lambda rid: rid in layout.frames.fronts_from,
+            "has_side_doors": lambda rid: rid in layout.doors.side_doors,
+            "own_space": lambda rid: space_record(layout, ml.space_of(layout, rid)),
+            "space_door_only": lambda rid: space_schema.door_only(own_record(layout, rid)),
+            "front_way": lambda rid: front_view(ml.front_way(layout, ml.space_of(layout, rid))),
+            "world": lambda rid: world_of(layout, rid),
+        }
+
+    def holds(self, rid, name):
+        if name == "own_size":
+            return rid in self.layout.rects.sizes
+        if name == "ways":
+            return any(direction in self.catalogue.rooms[rid]["exits"] for direction in VERTICAL)
+        if name == "grounds_differ":
+            return ml.frame_of(self.layout, rid) != ml.WORLD
+        return name in self.fields
+
+    def field(self, rid, name):
+        if name == "own_size":
+            return True
+        if name == "ways":
+            return {direction: self.readers.way_of(rid, direction) for direction in VERTICAL if direction in self.catalogue.rooms[rid]["exits"]}
+        if name == "grounds_differ":
+            return self.readers.grounds_differ(rid)
+        return self.fields[name](rid)
 
     def room_of(self, rid):
-        layout, readers = self.layout, self.readers
-        frame = ml.frame_of(layout, rid)
-        space = ml.space_of(layout, rid)
-        cell = ml.cell_of(layout, rid)
-        parents = []
-        up = space
-        for _ in range(64):
-            if up == ml.WORLD:
-                break
-            up = parent_of(layout, up)
-            parents.append(str(up))
-        beside, side_doors, door_only, outer, inner, door_inside, homes, edge_rooms, stacked, printed_beside, raised = ([] for _ in range(11))
-        world_prints = footprints(layout, ml.WORLD) if frame == ml.WORLD else {}
-        for side in range(4):
-            beside.append(list(ml.beside(layout, rid, side)))
-            door = side_door(layout, rid, side)
-            side_doors.append(bool(door))
-            door_inside.append(bool(door.get("inside", False)))
-            only = ml.door_only(layout, rid, side)
-            door_only.append(only)
-            homes.append(space_record(layout, only) if only else {})
-            outer.append(str(space_doors.outer_portal(layout, rid, side)))
-            inner.append(bool(space_doors.inner_footprint(layout, rid, side)))
-            edge_rooms.append([strs(ml.rooms_at(layout, frame, edge)) for edge in ml.edge_cells(layout, rid, side)])
-            stacked.append(stacked_rooms(layout, rid, side))
-            raised.append(readers.raised_face(rid, side))
-            printed = world_prints.get(gm.add3i(cell, ml.OFFSETS[side])) if frame == ml.WORLD else None
-            printed_beside.append(space_record(layout, str(printed)) if printed is not None else {})
-        around = []
-        for y in range(-1, 2):
-            for x in range(-1, 2):
-                if x != 0 or y != 0:
-                    around.append(list(ml.rooms_at(layout, frame, gm.add3i(cell, Vector3i(x, y, 0)))))
-        steps = {}
-        for direction in DIRECTIONS:
-            side = SIDES.index(direction) if direction in SIDES else -1
-            each = {}
-            for target in exit_rule.of_room(self.catalogue.rooms, rid, direction):
-                if side >= 0:
-                    adjacent = rx.adjacent(layout, rid, target, side)
-                else:
-                    adjacent = ml.frame_of(layout, rid) == ml.frame_of(layout, target) \
-                        and gm.sub3i(ml.cell_of(layout, target), cell) == Vector3i(0, 0, 1 if direction == "up" else -1)
-                rise = rx.room_transform(layout, target, frame, cell)[10] - rx.room_transform(layout, rid, frame, cell)[10]
-                each[target] = {"adjacent": adjacent, "rise": rise}
-            if each:
-                steps[direction] = each
-        eased = []
-        for side in range(4):
-            for other in ml.beside(layout, rid, side):
-                if str(other) not in eased and elevation_read.eased_between(layout, rid, str(other)):
-                    eased.append(str(other))
-        in_space = rx.rect_in(layout, rid, space)
-        under = list(ml.taken_by(layout, in_space, space, cell[2] - 1))
-        level = [[other, ground_choice.room_floor(layout, other)] for other in ml.taken_by(layout, in_space, space, cell[2], [rid])]
-        village = settlement_of(layout, rid)
-        placed = rx.room_transform(layout, rid)
-        front = ml.front_way(layout, space)
-        flow = flow_of(self.catalogue, layout, rid)
-        plan = readers.plan_of(rid)
-        cell_rooms = []
-        for south in range(-1, 2):
-            for east in range(-1, 2):
-                cell_rooms.append(rid if east == 0 and south == 0 else readers.cell_room(rid, east, south))
-        record = ml.space(layout, space)
-        view = {"deck_over": deck_over(layout, rid), "under_bridge": land_read.under_bridge(layout, rid), "river_under": ml.river_under(layout, rid),
-                "deck_banks": deck_banks(layout, rid), "flow": [flow[0], flow[1]], "by_cell": elevation_read.by_cell(layout, rid),
-                "cell_rooms": cell_rooms, "settlement": space_record(layout, village) if village != ml.WORLD else {},
-                "frame": str(frame), "space": str(space), "family": family_of(layout, space), "walls": str(record.get("entry", {}).get("walls", "")),
-                "parents": parents, "group": str(ml.group_of(layout, rid)), "cell": [cell[0], cell[1], cell[2]],
-                "centre": list(ml.centre_of(layout, rid)), "size": list(ml.dims_of(layout, rid)), "scale": ml.scale_of(layout, rid),
-                "realised": ml.realised(layout, rid), "floor": ground_choice.room_floor(layout, rid), "beside": beside, "around": around,
-                "side_door": side_doors, "door_only": door_only, "outer_portal": outer, "inner_footprint": inner,
-                "side_models": list(ml.side_models_of(layout, rid).keys()), "incoming": list(layout.frames.incoming.get(rid, [])), "steps": steps,
-                "paths": [path_view(path) for path in paths_touching(layout, rid)], "under": under, "level": level, "side_door_inside": door_inside,
-                "homes": homes, "edge_rooms": edge_rooms, "stacked": stacked, "footprint_beside": printed_beside, "raised_face": raised,
-                "portals": [portal_view(layout, found) for found in layout.doors.portals_from.get(rid, [])], "eased": eased,
-                "fall_cell": rid in layout.falls, "authored_storey": rx.authored_cell(layout, rid)[2], "stands": readers.stands(rid),
-                "house": strs(plan.get("rooms", [])), "house_front": house_front_of(plan), "house_key": readers.key_of(rid),
-                "keeps_inside": readers.keeps_inside(rid), "is_deck": ml.is_deck(layout, rid), "fronts_from": rid in layout.frames.fronts_from,
-                "has_side_doors": rid in layout.doors.side_doors, "own_space": space_record(layout, space),
-                "space_door_only": space_schema.door_only(record), "front_way": front_view(front),
-                "world": [placed[9], placed[11], placed[0], placed[2], placed[6], placed[8]]}
-        if rid in layout.rects.sizes:
-            view["own_size"] = True
-        ways = {direction: readers.way_of(rid, direction) for direction in VERTICAL if direction in self.catalogue.rooms[rid]["exits"]}
-        if ways:
-            view["ways"] = ways
+        view = {name: made(rid) for name, made in self.fields.items()}
+        for name in ("own_size", "ways"):
+            if self.holds(rid, name):
+                view[name] = self.field(rid, name)
         return view
 
     def rooms(self):
@@ -310,7 +381,7 @@ class Emit:
             rooms[rid] = self.room_of(rid)
             frame = ml.frame_of(layout, rid)
             if frame != ml.WORLD:
-                rooms[rid]["grounds_differ"] = self.readers.grounds_differ(rid)
+                rooms[rid]["grounds_differ"] = self.field(rid, "grounds_differ")
                 if str(frame) not in spaces:
                     spaces[str(frame)] = frame_space(layout, frame)
         return rooms, spaces
