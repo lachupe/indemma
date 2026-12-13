@@ -474,3 +474,29 @@ def deck_over(layout, rid):
                 and rect_index.rects_overlap(ml.rect_of(layout, rid), ml.rect_of(layout, other)):
             return other
     return ""
+
+
+def standing_miniatures(layout):
+    from bake.layout_py import foot_read, ground_choice, space_nesting
+    found = []
+    if not layout.frames.spaces:
+        return found
+    rivers = {str(entry[0]): True for entry in layout.land.under.values()}
+    for space in space_nesting.space_ids(layout):
+        if not miniature_on_land(layout, space):
+            continue
+        record = map_layout.space(layout, space)
+        dry = False
+        for member in record.get("members", []):
+            rid = str(member)
+            if rid not in layout.rooms or map_layout.frame_of(layout, rid) != map_layout.WORLD or map_layout.cell_of(layout, rid)[2] != 0:
+                continue
+            if abs(ground_choice.band_lift(layout, rid)) > 0.01 or map_layout.terrain_of(layout, rid) in UNDER_LAND:
+                continue
+            if map_layout.is_deck(layout, rid) or rid in rivers or map_layout.water(layout, rid):
+                continue
+            dry = True
+            break
+        if dry:
+            found.append({"space": space, "rect": foot_read.footprint_rect(layout, space), "terrain": miniature_ground(layout, record)})
+    return found

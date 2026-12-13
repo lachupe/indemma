@@ -271,6 +271,23 @@ def ring_gate(w, record):
     return "bronze" if any(room in c.rooms and bronze.search(c.field(room, "description", "")) for room in rooms) else ""
 
 
+def settlement_culture(w, members):
+    read, given = {}, {}
+    for room in members:
+        if room not in w.catalogue.rooms:
+            continue
+        tally = read if w.people.read_culture(room) else given
+        culture = w.people.kit_culture(room)
+        if culture:
+            tally[culture] = tally.get(culture, 0) + 1
+    tally = read or given
+    most = ""
+    for culture in tally:
+        if not most or tally[culture] > tally[most]:
+            most = culture
+    return most
+
+
 def merged(bounds, rect):
     if bounds is None:
         return rect
