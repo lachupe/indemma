@@ -339,7 +339,6 @@
     "bake.props.drawn",
     "bake.props.fields",
     "bake.props.flag_sets",
-    "bake.props.godot_bridge",
     "bake.props.kinds",
     "bake.props.looks",
     "bake.props.pieces",

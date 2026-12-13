@@ -1,8 +1,7 @@
-"""Rules of the props pieces' readers and of the transitional Godot bridge (bake/props/godot_bridge.py): a missing store, missing pieces or
-missing data is an error, never an empty result; every consumer's freshness holds the props pieces; the bridge file is written only under
-a step's own tmp/ and only the step runner calls it.
+"""Rules of the props pieces' readers: a missing store, missing pieces or missing data is an error, never an empty result; every
+consumer's freshness holds the props pieces.
 
-    python3 -m unittest tests.test_props_bridge
+    python3 -m unittest tests.test_props_readers
 """
 import importlib
 import os
@@ -13,10 +12,9 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from unittest import mock  # noqa: E402
 
-from bake import recipe, step_folders  # noqa: E402
-from bake.props import amounts, contents, godot_bridge, kinds, pieces  # noqa: E402
+from bake import recipe  # noqa: E402
+from bake.props import amounts, contents, kinds, pieces  # noqa: E402
 from bake.shared.store import NoStore, Store  # noqa: E402
 
 PROPS = kinds.ROOM
@@ -119,60 +117,6 @@ class EveryConsumerWakesOnProps(unittest.TestCase):
                 with self.assertRaises(pieces.NoProps):
                     land_ways.world_of(tx, Held())
             store.close()
-
-    def test_a_godot_consumer_holds_the_bridge_code_in_its_static_code_key(self):
-        for tag in consumers():
-            code = recipe.RELEASE_STEPS[tag]
-            if code.godot or recipe.GODOT_RUN in code.files:
-                for name in godot_bridge.CODE:
-                    self.assertIn(name, code.data, tag)
-
-
-class ARunWithoutTheStoreFails(unittest.TestCase):
-    def test_a_godot_step_that_reads_props_ends_as_a_failure_with_its_log(self):
-        from bake.shared import manifest, paths
-        with tempfile.TemporaryDirectory() as tmp:
-            project = os.path.join(tmp, "project")
-            work = os.path.join(tmp, "work")
-            os.makedirs(project)
-            os.makedirs(work)
-            steps = {"a": recipe.Code(writes=("one.txt",), files=(recipe.GODOT_RUN,), entry="bake.demo", reads=(("store", PROPS),))}
-            with mock.patch.object(recipe, "RELEASE_STEPS", steps), \
-                    mock.patch.object(manifest, "PROJECT", project), \
-                    mock.patch.dict(os.environ, {paths.STORE_ENV: os.path.join(tmp, "none.sqlite"), "MUME_CACHE": os.path.join(tmp, "cache")}), \
-                    mock.patch.object(step_folders, "step_sums", return_value={"a.sh": "1"}), \
-                    mock.patch.object(step_folders.shutil, "which", return_value="/bin/true"):
-                code = step_folders.run("a", work, ["./run.sh"])
-            self.assertEqual(code, 1)
-            with open(os.path.join(work, "a", step_folders.LOG)) as handle:
-                self.assertIn("no piece store", handle.read())
-            self.assertFalse(os.path.exists(os.path.join(work, "a", step_folders.DONE)))
-
-
-class TheBridge(unittest.TestCase):
-    def test_it_writes_under_a_steps_tmp(self):
-        with tempfile.TemporaryDirectory() as folder:
-            tmp = os.path.join(folder, "work", "3l", "tmp")
-            os.makedirs(tmp)
-            path = godot_bridge.write({"mume:1": {"baked_props": []}}, tmp)
-            self.assertTrue(path.startswith(tmp + os.sep))
-            self.assertTrue(os.path.isfile(path))
-
-    def test_it_refuses_any_other_folder(self):
-        with tempfile.TemporaryDirectory() as folder:
-            for name in ("data", os.path.join("data", "overlays"), "out", os.path.join("work", "3l", "out")):
-                with self.assertRaises(godot_bridge.OutsideTheStep, msg=name):
-                    godot_bridge.write({}, os.path.join(folder, name))
-
-    def test_only_the_step_runner_and_the_recipe_use_it(self):
-        found = []
-        for base in ("bake", "tools", "tests"):
-            for here, _dirs, files in os.walk(os.path.join(ROOT, base)):
-                for name in files:
-                    path = os.path.join(here, name)
-                    if name.endswith((".py", ".sh")) and re.search(r"godot_bridge", open(path, encoding="utf-8").read()):
-                        found.append(os.path.relpath(path, ROOT))
-        self.assertEqual(sorted(found), ["bake/props/godot_bridge.py", "bake/recipe.py", "bake/step_folders.py", "tests/test_props_bridge.py"])
 
 
 if __name__ == "__main__":

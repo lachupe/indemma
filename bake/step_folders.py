@@ -4,9 +4,7 @@ step ... They NEVER read outside of them, they NEVER write outside of them"). Th
 
     <work>/<tag>/in/       relative symlinks to the declared files of earlier steps' out/ (bake/recipe.py Code.reads), read-only
     <work>/<tag>/out/      what the step writes (Code.writes), read-only once the step is checked
-    <work>/<tag>/tmp/      the step's scratch (BAKE_STEP_SCRATCH, bake/shared/paths.py scratch()), removed when the step is checked; a Godot step
-                           that reads the props pieces (props_room in its reads) finds them there as the layer INDEMMA_PROPS names
-                           (bake/props/godot_bridge.py, transitional until the Godot steps are ported)
+    <work>/<tag>/tmp/      the step's scratch (BAKE_STEP_SCRATCH, bake/shared/paths.py scratch()), removed when the step is checked
     <work>/<tag>/step.log  the step's output;  <work>/<tag>/done.json  written last, by rename, when the step held to its folder
 
 prepare() empties the step's folder and links its in/; check() fails, naming the file, when the step changed anything under <work> outside
@@ -16,8 +14,8 @@ folder or a release output under data/world. done() says whether a step's done.j
 its arguments the same, the steps it reads are the runs it read, the piece kinds it read are at the seqs it read, its sources
 (Code.sources: bake_inputs.INPUTS, the inputs its command names and the map; Code.data: more files) the bytes it read. A step done is not run
 again; --from=TAG removes TAG's folder and every later one (forget()); the store keeps what those steps' transformers recorded, so their next run
-reuses every piece whose inputs did not change; --cold forgets that too (a cold rebuild). Steps 1, 1s, 11 and 12 are outside the rule (OUTSIDE): they
-write committed files under data/, the store push, or place the release (11, the one copy); they run in their folder, unchecked.
+reuses every piece whose inputs did not change; --cold forgets that too (a cold rebuild). Steps 11 and 12 are outside the rule (OUTSIDE): they
+place the release (11, the one copy) or push the store (12); they run in their folder, unchecked.
 
     python3 -m bake.step_folders run TAG --work=DIR [--from-run=KEPT] -- COMMAND...    one step as bake/release.sh runs it
     python3 -m bake.step_folders try TAG --work=DIR [--from-run=KEPT] [--map=MAP]     one step alone, its command release.sh's
@@ -65,7 +63,6 @@ KEEP_GOOD = 1
 WORLD = os.path.join(manifest.PROJECT, "data", "world")
 ASSETS = os.path.join(manifest.PROJECT, "assets")
 GODOT_RUN = "run.sh"
-PROPS_ENV = "INDEMMA_PROPS"
 GODOT_CACHE_FILES = frozenset((
     ".gdignore", "extension_list.cfg", "global_script_class_cache.cfg", "import.lock",
     "run-import.log", "scene_groups_cache.cfg", "uid_cache.bin",
@@ -972,16 +969,6 @@ def run(tag, work, command, from_run=None, manual_from=None):
     record_file = os.path.join(tmp, RECORD)
     from bake.shared import step_record
     env.pop(step_record.PARENT, None)
-    if godot and (STORE, "props_room") in code.reads:
-        from bake.props import godot_bridge, pieces
-        from bake.shared.store import NoStore
-        try:
-            env[PROPS_ENV] = godot_bridge.write(pieces.load(), tmp)
-        except (NoStore, pieces.NoProps, godot_bridge.OutsideTheStep) as error:
-            with open(os.path.join(base, LOG), "w") as log:
-                log.write("step %s: %s\n" % (tag, error))
-            say("step %s: %s" % (tag, error))
-            return 1
     if godot:
         xdg = os.path.join(tmp, "xdg")
         for var, sub in (("XDG_DATA_HOME", "data"), ("XDG_CONFIG_HOME", "config"), ("XDG_CACHE_HOME", "cache"),

@@ -3,7 +3,7 @@ extends RefCounted
 
 
 static func key_source(path: String) -> RoomKey.Source:
-	return RoomKey.Source.SHIPPED if path in MapOverlay.DEFAULTS or (not BakeFolder.props().is_empty() and path == BakeFolder.props()) else RoomKey.Source.OWN
+	return RoomKey.Source.SHIPPED if path in MapOverlay.DEFAULTS else RoomKey.Source.OWN
 
 static func read_file(overlay: MapOverlay, path: String) -> Dictionary:
 	var parsed: Variant = JsonFile.read_quiet(path)
