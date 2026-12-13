@@ -41,8 +41,36 @@ def put(stage, tiles, store, say):
     return out
 
 
+def put_folder(folder, stage, store=None, say=print):
+    world = as_folder(folder)
+    cells = land_cells.LandCells(world)
+    return put(stage, cells.tiles(), store, say)
+
+
 def read_tiles(stage, pieces):
     """The stage's `land_cells` pieces `pieces` {"tx,ty": bytes} (d.all_bytes(kind(stage))), else NoLand."""
     if not pieces:
         raise land_cells.NoLand("no %s pieces (bake/edge_land/land_cells_step.py puts them)" % kind(stage))
     return dict(pieces)
+
+
+def main(argv=None):
+    import argparse
+    parser = argparse.ArgumentParser(prog="python3 -m bake.edge_land.land_cells_step",
+                                     description="Put land_cells.<stage> pieces into the store from a land folder (read only).")
+    parser.add_argument("--land", required=True)
+    parser.add_argument("--stage", required=True)
+    parser.add_argument("--store", default=None)
+    a = parser.parse_args(argv)
+    from bake.shared import paths
+    from bake.shared.store import Store
+    store = Store(a.store or paths.bake_store())
+    try:
+        put_folder(a.land, a.stage, store)
+    finally:
+        store.close()
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

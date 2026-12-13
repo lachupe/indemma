@@ -161,11 +161,13 @@ esac
 # --- the commands ----------------------------------------------------------------------------------------------------------
 logs="$out/logs"
 cmd_land=(bake/release.sh --run "--out=$out" "--map=$map" --no-verify)
-step_folder() { printf '%s\n' python3 -m bake.step_folders try "$1" "--work=$out/steps" "--map=$map"; }
+step_folder() { printf '%s\n' env "MUME_BAKE_STORE=$out/pieces.sqlite" python3 -m bake.step_folders try "$1" "--work=$out/steps" "--map=$map"; }
 mapfile -t cmd_people < <(step_folder 2p)
+mapfile -t cmd_props < <(step_folder props)
 mapfile -t cmd_layout < <(step_folder 3l)
 mapfile -t cmd_edges < <(step_folder 3)
-cmd_side_bank=(python3 -m bake.edge_land.side_banks "--map=$map" "--land=$root/data/world" --stage=world)
+cmd_land_cells=(python3 -m bake.edge_land.land_cells_step "--land=$root/data/world" --stage=world "--store=$out/pieces.sqlite")
+cmd_side_bank=(python3 -m bake.edge_land.side_banks "--map=$map" "--land=$root/data/world" --stage=world "--store=$out/pieces.sqlite")
 cmd_land_surface=(python3 -m bake.shared.land_surface_pieces "--land=$root/data/world" --stage=world "--store=$out/pieces.sqlite")
 cmd_edge_land=(python3 -m bake.edge_land.transform_edge_land "--map=$map" --stage=world "--store=$out/pieces.sqlite")
 cmd_edge_export=(python3 -m bake.edge_land.answered_edges "--map=$map" "--out=$out/edges.json.gz" "--store=$out/pieces.sqlite")
@@ -195,7 +197,7 @@ else echo "preview_bake: bake: ${plan:-nothing} ($reason)"; fi
 if (( dry )); then
   echo "preview_bake: dry run, planned commands (nothing is written):"
   if (( land )); then plain "${cmd_land[@]}"; fi
-  if (( edges )); then plain "${cmd_people[@]}"; plain "${cmd_layout[@]}"; plain "${cmd_edges[@]}"; plain "${cmd_side_bank[@]}"; plain "${cmd_land_surface[@]}"; plain "${cmd_edge_land[@]}"; plain "${cmd_edge_export[@]}"; plain "${cmd_edge_marks[@]}"; fi
+  if (( edges )); then plain "${cmd_people[@]}"; plain "${cmd_props[@]}"; plain "${cmd_layout[@]}"; plain "${cmd_edges[@]}"; plain "${cmd_land_cells[@]}"; plain "${cmd_side_bank[@]}"; plain "${cmd_land_surface[@]}"; plain "${cmd_edge_land[@]}"; plain "${cmd_edge_export[@]}"; plain "${cmd_edge_marks[@]}"; fi
   if (( sides )); then plain "${cmd_compose[@]}"; plain "${cmd_shell[@]}"; plain "${cmd_pieces[@]}"; fi
   [[ -n "$smoke_name" ]] && show "${cmd_smoke[@]}"
   [[ -n "$capture" ]] && { printf '    CAPTURE_VIEWS=%q MUME_WORLD_FINE=%q' "${CAPTURE_VIEWS:-play,wide}" "$out"; printf ' %q' "${cmd_capture[@]}"; echo; }
@@ -304,8 +306,8 @@ if (( land || edges || sides || play )); then
   else
     link_world
     if (( edges )); then
-      run_step people "${cmd_people[@]}"; run_step layout "${cmd_layout[@]}"
-      unlink_output edges.json.gz; run_step edges "${cmd_edges[@]}"; run_step side_bank "${cmd_side_bank[@]}"; run_step land_surface "${cmd_land_surface[@]}"; run_step edge_land "${cmd_edge_land[@]}"; run_step edge_export "${cmd_edge_export[@]}"; run_step edge_marks "${cmd_edge_marks[@]}"; fi
+      run_step people "${cmd_people[@]}"; run_step props "${cmd_props[@]}"; run_step layout "${cmd_layout[@]}"
+      unlink_output edges.json.gz; run_step edges "${cmd_edges[@]}"; run_step land_cells "${cmd_land_cells[@]}"; run_step side_bank "${cmd_side_bank[@]}"; run_step land_surface "${cmd_land_surface[@]}"; run_step edge_land "${cmd_edge_land[@]}"; run_step edge_export "${cmd_edge_export[@]}"; run_step edge_marks "${cmd_edge_marks[@]}"; fi
     if (( sides )); then
       [[ -f "$out/edges.json.gz" && ! -L "$out/edges.json.gz" ]] || echo "preview_bake: sides on the shipped edge table (no edge step in this output)"
       unlink_output sides.json side_pieces.bin side_ways.json.gz frame_land.bin
