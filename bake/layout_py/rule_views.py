@@ -8,6 +8,7 @@ from bake.room_rules.room_facts import catalogue as catalogue_mod, maze as maze_
 
 class CatalogueView(catalogue_mod.Catalogue):
     def __init__(self, catalogue):
+        self.state = catalogue
         self.rooms = {rid: dict(entry, coord=tuple(int(v) for v in entry["map_position_enu"])) for rid, entry in catalogue.rooms.items()}
         self.cells = catalogue.cells
         self.discovery = None
