@@ -1,11 +1,15 @@
 ---
 id: "FEAT.608"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
-owner: "mume-b0"
+owner: "unassigned"
+landed: "7a24580ef1ed 2026-12-13"
+stage: "shots"
+stage_note: "landed 2026-12-13, test-only: python3 tools/verify_tickets.py prove FEAT.608 (no pictures)"
+prove_by: "test_status_wait.py,test_status_wake.py"
 ---
 
 # FEAT.608 — Board messages wake idle sessions: a waiter, a blocking Stop hook, checked receivers, quiet broadcasts
