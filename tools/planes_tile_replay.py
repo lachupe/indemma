@@ -43,7 +43,14 @@ def main(argv=None):
         raise SystemExit("planes_tile_replay.py: no `write` snapshot world in %s" % args.run)
     argv0 = run["argv"]
     map_path = argv0[argv0.index("--map") + 1]
-    readings = args.readings or (argv0[argv0.index("--readings") + 1] if "--readings" in argv0 else "store")
+    raw_readings = args.readings
+    if raw_readings is None:
+        if "--readings" in argv0:
+            raw_readings = argv0[argv0.index("--readings") + 1]
+        else:
+            eq = [w.split("=", 1)[1] for w in argv0 if w.startswith("--readings=")]
+            raw_readings = eq[-1] if eq else "store"
+    readings = "off" if raw_readings == "off" else "store"
     cells = tuple(int(v) for v in args.cells.split(","))
     wanted = set(args.steps.split(",")) if args.steps else None
     os.makedirs(args.dump, exist_ok=True)

@@ -280,7 +280,11 @@ def story_orders(map_path, readings=None):
     from bake.land.readings import exit_orders
     if not map_path or not os.path.exists(map_path) or readings in (None, False, "off"):
         return []
-    return exit_orders(map_path, None if readings in (True, "store") else readings)
+    if readings in (True, "store"):
+        return exit_orders(map_path)
+    if isinstance(readings, str):
+        raise ValueError("story_orders: readings must be 'store', 'off', or a list of facts, not %r" % (readings,))
+    return exit_orders(map_path, readings)
 
 
 # A free room's plane falls at most this toward a portal's door at the side (units over the half cell): under the cave mouths' LIP (bake/

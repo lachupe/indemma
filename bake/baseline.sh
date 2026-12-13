@@ -64,9 +64,9 @@ freeze() {
   say "freezing the bake's inputs at $sha8 into $dir"
   cp -r "$map" "$work/$(basename "$map")"
   local tag
-  rm -rf "$work.try-logs"; mkdir -p "$work.try-logs"
+  rm -rf "$work.try-logs" "$work.store"; mkdir -p "$work.try-logs" "$work.store"
   for tag in 1m 1t 1r 2 2p 3l 3 3r 4; do
-    nice -n "$NICE" env "MUME_BAKE_STORE=$work/pieces.sqlite" python3 -m bake.step_folders try "$tag" "--work=$work" "--map=$work/$(basename "$map")" > "$work.try-logs/step$tag.try.log" 2>&1 \
+    nice -n "$NICE" env "MUME_BAKE_STORE=$work.store/pieces.sqlite" python3 -m bake.step_folders try "$tag" "--work=$work" "--map=$work/$(basename "$map")" > "$work.try-logs/step$tag.try.log" 2>&1 \
       || { say "FAILED: step $tag ($work/$tag/step.log, $work.try-logs/step$tag.try.log)" >&2; return 1; }
   done
   echo "$arda" > "$work/arda.path"
@@ -84,7 +84,7 @@ Made $(date -Is) by \`bake/baseline.sh freeze\` in $root at commit $(git rev-par
   (data/overlays/found.json, tracked), so a check on a branch whose found.json changed is not comparable.
 - SHA256SUMS: the files above. Logs: try-logs/step*.try.log and the step.log in each step folder.
 EOF
-  chmod -R u+w "$work" "$dir" 2>/dev/null; rm -rf "$dir"; mv "$work" "$dir"; mv "$work.try-logs" "$dir/try-logs"
+  chmod -R u+w "$work" "$dir" 2>/dev/null; rm -rf "$dir"; mv "$work" "$dir"; mv "$work.try-logs" "$dir/try-logs"; mv "$work.store/pieces.sqlite" "$dir/pieces.sqlite"; rm -rf "$work.store"
   echo "$sha8" > "$base/CURRENT"
   say "frozen in $(( $(date +%s) - began )) s: $dir"
 }

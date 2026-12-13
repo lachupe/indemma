@@ -293,14 +293,28 @@ def settle_of(args):
     if getattr(args, "no_settle", False):
         return None
     from bake.shared import step_pieces
-    return step_pieces.document(step_pieces.SETTLE) or None
+    from bake.shared.store import NoStore
+    try:
+        doc = step_pieces.document(step_pieces.SETTLE)
+    except NoStore as error:
+        sys.exit("no settle_input pieces (%s): release step 4 writes them (or pass --no-settle)" % error)
+    if not doc:
+        sys.exit("no settle_input pieces in the store: release step 4 writes them (or pass --no-settle)")
+    return doc
 
 
 def census_of(args):
     if getattr(args, "no_census", False):
         return None
     from bake.shared import step_pieces
-    return step_pieces.document(step_pieces.CENSUS) or None
+    from bake.shared.store import NoStore
+    try:
+        doc = step_pieces.document(step_pieces.CENSUS)
+    except NoStore as error:
+        sys.exit("no census_storyoff pieces (%s): release step 4 writes them (or pass --no-census)" % error)
+    if not doc:
+        sys.exit("no census_storyoff pieces in the store: release step 4 writes them (or pass --no-census)")
+    return doc
 
 
 def bake(argv, made):
@@ -415,11 +429,13 @@ def bake_from(args, argv, made):
     now_inputs = bake_inputs.input_sums(manifest_arguments(args))
     ctx = snapshots.load_ctx(BakeContext, args, folder)
     rest_stages = names[names.index(args.from_stage):]
-    ctx.settle = settle_of(args) if any(s in rest_stages for s in ("read", "solve", "land", "fine_field")) else None
+    ctx.settle = settle_of(args) if "write" in rest_stages else None
     ctx.census = census_of(args) if "write" in rest_stages else None
-    if not getattr(args, "story_shifts_only", False) and "fine_field" in rest_stages:
-        log("  land objects: %s" % land_compile.compile_into(args.map, args.out, ctx.settle, args.spaces, args.found, args.allow_stale_bake))
-        hold_people(args)
+    if not getattr(args, "story_shifts_only", False):
+        if "write" in rest_stages:
+            log("  land objects: %s" % land_compile.compile_into(args.map, args.out, ctx.settle, args.spaces, args.found, args.allow_stale_bake))
+        if getattr(args, "people", None):
+            hold_people(args)
     ctx.reads = PROCESS_READS
     ctx.planes_dump = None
     if args.planes_faces != "off" or args.surface != "off":
