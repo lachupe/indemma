@@ -19,6 +19,8 @@ from bake.shared import cover_codecs as cc
 from bake.surface import cover_field
 from bake.far import far_levels_file as flf
 from bake.far import far_packed
+from bake.far import far_rasters
+from bake.far.far_world import FILE_READS, LOADED_UNDRAWN, link_handed
 from bake.surface import land_table
 from bake.layout import room_rows
 from bake.shared import tile_pieces
@@ -131,7 +133,7 @@ def mip_reach(unit, lod, size):
 
 def reaches(level, grids):
     t = float(level["texel"])
-    out = {"height": max(1.5 * t + 8.0, HEIGHT_RING), "faces": FACES_WOBBLE + t, "rows": FIELDS_REACH}
+    out = {"height": max(1.5 * t + 8.0, HEIGHT_RING), "faces": FACES_WOBBLE + t}
     if "classes" in grids:
         g = grids["classes"]
         unit = CELL / g.per_cell
@@ -146,10 +148,6 @@ def reaches(level, grids):
         elif name.startswith("fields."):
             out[name] = FIELDS_REACH
     return out
-
-
-def plain(value):
-    return value["v"] if isinstance(value, dict) and value.get("#") in ("i", "f", "n") else value
 
 
 def places(value):
@@ -192,32 +190,10 @@ class Located:
 class Rows:
     def __init__(self, section):
         rooms = section.get(room_rows.ROOMS) or {}
-        self.rank = {room: int(plain(record.get("k", -1))) for room, record in rooms.items()}
-        self.behind = {room: bool(plain(record.get("b", False))) for room, record in rooms.items()}
-        drawn = []
         self.seen = {}
         for room, record in rooms.items():
             box = bounds(record.get("r"))
-            if box is not None and int(plain(record.get("z", -1))) == 0:
-                drawn.append((room, box, digest_of({k: v for k, v in record.items() if k != "k"})))
             self.seen[str(room)] = {"row": digest_of(record), "box": list(box) if box is not None else None}
-        self.rooms = Located(drawn)
-        feet = section.get(room_rows.FEET) or {}
-        self.feet = Located([(space, box, digest_of({k: v for k, v in record.items() if k != "watch"}))
-                             for space, record in feet.items() for box in [bounds(record)] if box is not None])
-        paths = section.get(room_rows.PATHS) or {}
-        self.paths = Located([(str(key), box, (str(plain(record.get("from", ""))), str(plain(record.get("to", ""))), digest_of(record)))
-                              for key, record in (paths.items() if isinstance(paths, dict) else enumerate(paths))
-                              for box in [bounds(record)] if box is not None])
-
-    def digest(self, rect):
-        rooms = self.rooms.meeting(rect)
-        paths = self.paths.meeting(rect)
-        ranked = {room for room, _ in rooms} | {end for _, (a, b, _) in paths for end in (a, b)}
-        order = {room: n for n, room in enumerate(sorted(ranked, key=lambda room: (self.rank.get(room, -1), room)))}
-        return digest_of(([(room, order[room], record) for room, record in rooms], self.feet.meeting(rect),
-                          [(key, order[a], order[b], self.behind.get(a, False), self.behind.get(b, False), record)
-                           for key, (a, b, record) in paths]))
 
 
 class Reads:
@@ -242,8 +218,6 @@ class Reads:
         reads = {"cover_src": self.window(key)}
         for name, grid in sorted(self.grids.items()):
             reads[name] = digest_of(grid.cut(footprint(level, key[1], key[2], reach[name])))
-        if self.rows is not None:
-            reads["rows"] = self.rows.digest(footprint(level, key[1], key[2], reach["rows"]))
         return reads
 
 
@@ -376,6 +350,16 @@ def machine_refusal(todo=None):
     return "far levels: %s (machine.conf %s=on, a capture-class GPU; tools/machine.sh --show)" % (what, MACHINE_KEY)
 
 
+def raster_grids(meta, raw):
+    width, height, per = int(meta["width"]), int(meta["height"]), int(meta["mask_texels"])
+    left, top = int(meta["west"]), -int(meta["north"])
+    out = {"fields." + name: Grid(np.frombuffer(raw[name], np.uint8).reshape(height, width, far_rasters.DEPTH), left, top)
+           for name in far_rasters.FIELDS}
+    base = np.frombuffer(raw[far_rasters.MASK], np.uint8, far_rasters.mask_bytes(width, height, per))
+    out["fields." + far_rasters.MASK] = Grid(base.reshape(height * per, width * per), left, top, per)
+    return out
+
+
 class Pieces:
     def __init__(self, input_dir, store, map_path=None):
         from bake.land_inputs import land_inputs
@@ -385,16 +369,20 @@ class Pieces:
         with source as handle:
             state = room_rows.read(handle.reader())
             self.land, images = land_inputs.from_pieces(input_dir, handle, map_path or paths.map_path())
+            meta, raw = far_rasters.read(handle)
         self.rows = state[room_rows.SECTION]
         box = self.land.box
+        if (int(meta["west"]), int(meta["north"])) != (box.west, box.north):
+            raise RuntimeError("far levels: the far rasters are of the box at %s, %s, the land's at %d, %d: step 8g runs again"
+                               % (meta["west"], meta["north"], box.west, box.north))
         self.grids = {"land." + name: Grid(image, box.west, -box.north) for name, image in images.items()}
-        self.files = {room_rows.OUT: room_rows.file_of(state), land_inputs.FILE: land_inputs.file_bytes(self.land, images)}
+        self.grids.update(raster_grids(meta, raw))
+        self.files = dict(far_rasters.files(meta, raw), **{land_inputs.FILE: land_inputs.file_bytes(self.land, images)})
 
     def shared(self):
         from bake.land_inputs import land_inputs
         return {"land.format": digest_of((land_inputs.FORMAT, land_inputs.VERSION, self.land.box.key(), self.land.said)),
-                "land.palette": digest_of(sorted(self.land.palette.items())),
-                "rows.paths_drawn": bool(plain(self.rows.get("paths_drawn", False)))}
+                "land.palette": digest_of(sorted(self.land.palette.items()))}
 
 
 def picture_sums(project=PROJECT):
@@ -407,15 +395,6 @@ def picture_sums(project=PROJECT):
             with open(path, "rb") as handle:
                 out["asset." + name] = digest_of(handle.read())
     return out
-
-
-def link_handed(input_dir, jobs):
-    for name in sorted(FILE_READS):
-        os.symlink(os.path.join(os.path.abspath(input_dir), name), os.path.join(jobs, name))
-    for name in sorted(LOADED_UNDRAWN):
-        path = os.path.join(os.path.abspath(input_dir), name)
-        if os.path.exists(path):
-            os.symlink(path, os.path.join(jobs, name))
 
 
 def harness_seconds(tiles):
@@ -478,41 +457,6 @@ def godot_draw(input_dir, inputs, say=print):
                         drawn[key] = handle.read()
             return drawn, driver, failure
     return draw
-
-
-FILE_READS = {
-    "world.json": "tools/world_bake.py and the stages that write their entries: the box and the six files' specs",
-    "height.bin": "tools/world_bake.py",
-    "classes.bin": "tools/world_bake.py",
-    "sea_mask.json": "bake/land/sea.py",
-    "sea_mask.bin": "bake/land/sea.py",
-    "faces.bin": "bake/planes/face_kinds.py",
-    "water.bin": "bake/planes/planes_faces.py",
-    "water_sheet.bin": "bake/water/water_verdict.py",
-    "cover.bin": "bake/surface/cover_stage.py",
-    "surface_mask.bin": "bake/surface/surface_io.py",
-    "height_fine.bin": "the height step (tools/world_bake.py); WorldSurface.load_file opens it; dies in FEAT.586 (land outputs as tile pieces)",
-    "world.var": "world.json's twin (bake/shared/godot_variant.py); WorldSurface.load_file opens it; dies in FEAT.586 (land outputs as tile pieces)",
-    "sea_mask.var": "sea_mask.json's twin (bake/land/sea.py, bake/shared/godot_variant.py); WorldSurface.load_file opens it; dies in FEAT.586",
-    "water.var": "water.json's twin (bake/water/water_model.py, bake/shared/godot_variant.py); WorldSurface.load_file opens it; dies in FEAT.586",
-    "water.json": "bake/water/water_model.py (the water spec); WorldSurface.load_file opens its twin; dies in FEAT.586",
-}
-
-
-LOADED_UNDRAWN = {
-    "land_cells.bin": "WorldSurface.load_land_cells; load_file refuses without it",
-    "side_banks.var": "WorldSurface.load_side_banks; load_file refuses without it",
-    "side_banks.json": "side_banks.var's twin",
-    "cuts.bin": "bake/surface_io.py; WorldSurface.load_cuts",
-    "ledges.json": "WorldSurface.load_ledges",
-    "ledges.var": "ledges.json's twin",
-    "heights.json": "WorldSurface.load_fine (BakeFolder.heights_path)",
-    "heights.var": "heights.json's twin",
-    "massifs.json": "WorldSurface.load_massifs",
-    "massifs.var": "massifs.json's twin",
-    "surface.json": "WorldSurface.load_ownership",
-    "surface.var": "surface.json's twin",
-}
 
 
 class Handed:

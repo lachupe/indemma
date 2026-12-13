@@ -1190,7 +1190,9 @@
    "modules": [
     "bake.far.far_levels",
     "bake.far.far_levels_file",
-    "bake.far.far_packed"
+    "bake.far.far_packed",
+    "bake.far.far_rasters",
+    "bake.far.far_world"
    ],
    "imports": {
     "bake.land_inputs.land_inputs": "far draws the land's pictures from the land inputs' pieces, read back through the owner's from_pieces and file_bytes",
@@ -1202,6 +1204,11 @@
     "far_levels": {
      "python": [
       "bake.far.far_levels"
+     ]
+    },
+    "far_rasters": {
+     "python": [
+      "bake.far.far_rasters"
      ]
     }
    },
@@ -1226,6 +1233,12 @@
      ],
      "callers": [
       "bake.far.far_levels"
+     ]
+    },
+    "far_rasters": {
+     "code": "far_rasters",
+     "godot": [
+      "bake/steps/far_rasters.gd"
      ]
     }
    }

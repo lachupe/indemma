@@ -404,14 +404,15 @@ the folder check after it is 0.4-5 s. A Godot step's time includes its wait for 
 | 8o | who draws the ground at every point | Python | 7; store 4 | ground_owners.json.gz | 4.6 s |
 | 8i | the land's inputs: country, regions' rock, owned cells, palette | Python | 7; store 4 | land_inputs.bin, 6 kinds | 10.3 s |
 | 8x | the game's layout binary from the store | Python | store 4 | layout.var, room_rows.bin, 1 kind | 7.5 s |
-| 8f | the far levels drawn and packed (Godot draws changed tiles) | Godot | 7; store 5 | far_levels.0-3.bin, 13 kinds | 367.9 s |
+| 8g | the far land's ground rasters as the far draw binds them: grounds, roads, offsets, cover cells, room mask (the game's GroundRaster) | Godot | 7; store 4 | 2 kinds | |
+| 8f | the far levels drawn and packed: the planner keys every tile by the bytes the far shader samples in its footprint (the stored rasters, heights, classes, sea mask, faces, land layers, its field picture) and Godot draws only the tiles whose bytes changed or have no kept draw on this driver; `python3 -m bake.far.far_levels --plan --in=DIR` lists them with the parts and rooms that changed, drawing nothing | Godot | 7; store 7 | far_levels.0-3.bin, 13 kinds | 367.9 s |
 | 8t | the rooms' ground and trees produced where their input changed | Godot shards | 3r 7 8 8w 8x, features.json.gz | 4 kinds | 177.0 s |
 | 8tp | the room tiles packed where a room changed | Python | store 3 | 3 kinds | 38.4 s |
 | 8te | room_tiles.bin from the store | Python | store 4 | room_tiles.bin | 0.7 s |
 | 9 | the release's manifest and the game's binary twins of its JSON files | Python | every release file | manifest.json | 6.8 s |
 | 10 | verify the release | Python | every release file, 9; store 7 | verified.json | 47.9 s |
 
-Step 7's tail (7p 7v 7c 7s 7k, FEAT.604) was one step (645.2 s with step 7, cold); each world file's final step is `bake/recipe.py world_file()`. In all: 9 Godot steps (23.7 min), 22 Python steps; 25 steps still write files, 6 write only pieces (6c, 6w, 7v, 8s, 8t, 8tp). The four
+Step 7's tail (7p 7v 7c 7s 7k, FEAT.604) was one step (645.2 s with step 7, cold); each world file's final step is `bake/recipe.py world_file()`. In all: 10 Godot steps, 22 Python steps; 25 steps still write files, 7 write only pieces (6c, 6w, 7v, 8s, 8g, 8t, 8tp). The four
 longest (3, 5, 7, 8f) are two thirds of the bake. The end results: the release files in `data/world` (step 11), manifest.json,
 verified.json, and the pieces pushed with the store (step 12).
 
@@ -420,7 +421,7 @@ map -> bake begin (cell, room, exit, reading into the store)
   1m (store) -> 1t, 1r  2p -> 3l, 4          2, 3, 3r (store)
   1m 1r 1t 2 2p 3 3l 4 -> 5 (land) -> 6e -> 6c
                                  5, 6e -> 6w
-  1m..6e -> 7 (world) -> 8s, 8o, 8i, 8f
+  1m..6e -> 7 (world) -> 8s, 8o, 8i, 8g -> 8f
   8w -> 8 -> 8t (with 3r 7 8x) -> 8tp -> 8te
   all release files -> 9 manifest -> 10 verify -> 11 place into data/world -> 12 store push
 ```
