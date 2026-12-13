@@ -1,14 +1,14 @@
 """The floor reads of GroundChoice (bake/ground/ground_choice.gd over src/shared/map/height/ground_height.gd), the layout's own
 ground object `layout.ground`, as the layout step asks them: no land (step 3l lays the map out before the land is drawn), so a floor
 is the drawn space's ground or the elevation, and a room's relief and edge its ground shape. A ground with land (GroundHeight.Source
-SAMPLER or FINE) is refused. `Records` answers the ground records GroundChoice stands in for (f, g, rl, ed, s, S) to the way rules'
+SAMPLER or FINE) is refused. `Records` answers the ground records GroundChoice stands in for (f, g, rl, ed, s, S, fd) to the way rules'
 LandLayout over the layout state."""
 from __future__ import annotations
 
 import math
 from collections.abc import Mapping
 
-from bake.layout_py import map_layout, rect_index, terrain_facts
+from bake.layout_py import face_depth, map_layout, rect_index, terrain_facts
 
 NONE, SAMPLER, FINE = 0, 1, 2
 LEVEL_HEIGHT = 4.6
@@ -162,6 +162,9 @@ class Record(Mapping):
             return None if scale == 1.0 else scale
         if key == "S":
             return surfaced(self.layout, self.rid) or None
+        if key == "fd":
+            faces = [face_depth.face_depth(self.reads.catalogue, self.layout, self.rid, side) for side in range(4)]
+            return faces if any(depth != 0.0 for depth in faces) else None
         raise map_layout.Unported("the 3l ground record's %r (GroundChoice.records) is not ported: step 3l never asks it" % key)
 
     def __getitem__(self, key):
@@ -181,7 +184,7 @@ class Record(Mapping):
         return True
 
     def __iter__(self):
-        return (key for key in ("f", "g", "rl", "ed", "s", "S") if key in self)
+        return (key for key in ("f", "g", "rl", "ed", "s", "S", "fd") if key in self)
 
     def __len__(self):
         return sum(1 for _ in self)

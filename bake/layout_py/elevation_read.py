@@ -11,6 +11,8 @@ from bake.shared import vec32 as v32
 
 SAME = 0.05
 PROBE = 0.03
+CLIFF_REACH = v32.v3(0.6, 0.2, 4.0)
+CLIFF_SHOULDER = v32.v2(0.8, 4.0)
 SIDES = map_layout.HORIZONTAL
 
 

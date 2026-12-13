@@ -144,6 +144,7 @@
     "bake.layout_py.boundary_dump",
     "bake.layout_py.elevation_read",
     "bake.layout_py.exact_compare",
+    "bake.layout_py.face_depth",
     "bake.layout_py.godot_math",
     "bake.layout_py.godot_values",
     "bake.layout_py.ground_choice",
