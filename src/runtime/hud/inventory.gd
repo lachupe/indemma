@@ -224,8 +224,7 @@ func _ready() -> void:
 	var hud: Hud = ctx.ui.hud
 	if hud != null:
 		bindings = hud.bindings
-		# A tab of the one sheet (P7, FEAT.25), so the doll has room; never over the room info panel.
-		hud.add_sheet_page("Inventory", window, open, 20)
+		hud.add_popup(window)
 		DialogStack.join(window, close)
 		hud.menu.registry.add_check(&"character.inventory", "Character", "Inventory", toggle, is_open, 20, "#window inventory")
 		# Round 4 (the user, 2026-10-11: "remove the inventory button near the log window"): the bag is built but no

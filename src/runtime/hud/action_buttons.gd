@@ -123,8 +123,12 @@ var menu_names: PackedStringArray = []
 
 const CELL_SIZE: float = 42.0
 const CELL_GAP: float = 6.0
+const MIN_CELL_SIZE: float = 32.0
+const MIN_CELL_GAP: float = 4.0
 var cells: bool = false
 var places: int = PLACES
+var cell_side: float = CELL_SIZE
+var cell_gap: float = CELL_GAP
 var icons: HudIcons
 var empties: Array[Button] = []
 
@@ -132,10 +136,27 @@ func use_cells(count: int, library: HudIcons) -> void:
 	cells = true
 	places = count
 	icons = library
-	add_theme_constant_override("separation", int(CELL_GAP))
-	custom_minimum_size = Vector2(0.0, CELL_SIZE)
+	add_theme_constant_override("separation", int(cell_gap))
+	custom_minimum_size = Vector2(0.0, cell_side)
 	load_entries(entries.duplicate())
 	rebuild()
+
+func set_cell_size(side: float, gap: float) -> void:
+	var target_side: float = clampf(floorf(side), MIN_CELL_SIZE, CELL_SIZE)
+	var target_gap: float = clampf(floorf(gap), MIN_CELL_GAP, CELL_GAP)
+	if is_equal_approx(target_side, cell_side) and is_equal_approx(target_gap, cell_gap):
+		return
+	cell_side = target_side
+	cell_gap = target_gap
+	if not cells:
+		return
+	add_theme_constant_override("separation", int(cell_gap))
+	custom_minimum_size = Vector2(0.0, cell_side)
+	var cell_dim := Vector2(cell_side, cell_side)
+	for button: Button in buttons.values():
+		button.custom_minimum_size = cell_dim
+	for empty: Button in empties:
+		empty.custom_minimum_size = cell_dim
 
 func use_pills() -> void:
 	cells = false
@@ -171,7 +192,7 @@ func make_cell(button: Button, entry: Dictionary) -> void:
 	button.expand_icon = true
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button.add_theme_font_size_override("font_size", HudStyle.TINY_SIZE)
-	button.custom_minimum_size = Vector2(CELL_SIZE, CELL_SIZE)
+	button.custom_minimum_size = Vector2(cell_side, cell_side)
 	button.clip_text = true
 	button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	button.tooltip_text = button.text if button.tooltip_text.is_empty() else button.tooltip_text
@@ -192,7 +213,7 @@ func place_empties() -> void:
 		empty.name = "Empty%d" % (index + 1)
 		empty.set_meta(&"place", index)
 		HudStyle.keep_keys_away(empty)
-		empty.custom_minimum_size = Vector2(CELL_SIZE, CELL_SIZE)
+		empty.custom_minimum_size = Vector2(cell_side, cell_side)
 		empty.size_flags_vertical = Control.SIZE_SHRINK_END
 		empty.mouse_filter = Control.MOUSE_FILTER_STOP
 		cell_style(empty, true)

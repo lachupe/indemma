@@ -23,13 +23,15 @@ const SET_REQUESTS: Dictionary = {
 	"unaffected": "info MMAB unaffected %G",
 	"reference": "info MMAB reference %B",
 }
-const COLUMN_LEAST: float = 300.0
-const PORTRAIT_SIDE: float = 64.0
+const COLUMN_LEAST: float = 240.0
+const PORTRAIT_SIDE: float = 52.0
 const SET_BUTTON_W: float = 84.0
 const POOLS: Dictionary = {"hp": ["Hit points", &"hp"], "mana": ["Mana", &"mana"], "mp": ["Moves", &"moves"]}
 const TILES: Array = [["ob", "OB", &"figure_ob"], ["db", "DB", &"figure_db"], ["pb", "PB", &"figure_pb"],
 	["armour", "Armour", &"text_dim"]]
 const PortraitScript = preload("res://src/runtime/hud/avatar_portrait.gd")
+const COPY_ICON: Texture2D = preload("res://assets/ui/icons/copy.svg")
+const DETAILS_ICON: Texture2D = preload("res://assets/ui/icons/room_details.svg")
 
 class Dot extends Control:
 	const TOKENS: Dictionary[String, StringName] = {"fresh": &"good", "aging": &"partial", "stale": &"danger"}
@@ -62,6 +64,9 @@ class Dot extends Control:
 			return
 		draw_circle(centre, 4.0, colour, true, -1.0, true)
 
+var head: HBoxContainer
+var close_button := Button.new()
+var window_title := HudStyle.text("Character", HudStyle.WINDOW_SIZE, &"title")
 var refresh_button := Button.new()
 var head_actions := HBoxContainer.new()
 var status := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
@@ -69,12 +74,15 @@ var lead := HudStyle.text(NONE, HudStyle.WINDOW_SIZE, &"title")
 var lead_line := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
 var title_line := HudStyle.text("", HudStyle.SMALL_SIZE, &"accent")
 var bio_line := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
+var renown_label := HudStyle.text(NONE, HudStyle.SMALL_SIZE, &"accent")
 var level_figure := HudStyle.text(NONE, HudStyle.HERO_SIZE, &"title")
 var portrait: Control = PortraitScript.new()
 var freshness_line := HudStyle.text("", HudStyle.TINY_SIZE, &"warning")
 var copy_base_button := Button.new()
 var copy_all_button := Button.new()
 var compare_button := Button.new()
+var abilities_details := VBoxContainer.new()
+var progress_split := BoxContainer.new()
 var _compare_nodes: Array[Control] = []
 var headings: Dictionary = {}
 var dots: Dictionary = {}
@@ -85,7 +93,7 @@ var tile_figures: Dictionary = {}
 var purse_money := MoneyView.new()
 var burden_pounds := HudStyle.text(NONE, HudStyle.HERO_SIZE, &"title")
 var burden_comfort := HudStyle.text("", HudStyle.SMALL_SIZE, &"text")
-var alignment_label := HudStyle.text(NONE, HudStyle.BODY_SIZE, &"text")
+var alignment_label := HudStyle.text(NONE, HudStyle.SMALL_SIZE, &"text")
 var citizenship_label := HudStyle.text(NONE, HudStyle.SMALL_SIZE, &"text")
 var texts: Dictionary = {}
 var buttons: Dictionary = {}
@@ -102,13 +110,13 @@ var _last_sets: Dictionary = {}
 func _init() -> void:
 	name = "CharacterSheetWindow"
 	visible = false
-	add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
+	WindowPlace.set_fill(self)
 	var page := VBoxContainer.new()
 	page.add_theme_constant_override("separation", HudStyle.GAP)
 	add_child(page)
 	head_actions.alignment = BoxContainer.ALIGNMENT_END
 	head_actions.add_theme_constant_override("separation", HudStyle.GAP)
-	page.add_child(head_actions)
 	freshness_line.name = "Freshness"
 	freshness_line.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	freshness_line.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -119,26 +127,28 @@ func _init() -> void:
 	head_actions.add_child(freshness_line)
 	refresh_button.name = "RefreshButton"
 	add_button(head_actions, refresh_button, "Refresh", REFRESH)
+	close_button.name = "CloseButton"
+	head = HudStyle.window_head(window_title, func() -> void: closed.emit(), [head_actions] as Array[Control], close_button)
+	page.add_child(head)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
+	column.add_theme_constant_override("separation", HudStyle.GAP)
 	var body: ScrollContainer = HudStyle.scroll_body(column)
 	body.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	page.add_child(body)
 	column.add_child(build_lead())
 	column.add_child(build_progress_card())
 	mid_columns.name = "MidColumns"
-	mid_columns.add_theme_constant_override("separation", HudStyle.GAP_COLUMN)
+	mid_columns.add_theme_constant_override("separation", HudStyle.GAP)
 	column.add_child(mid_columns)
 	mid_columns.add_child(build_identity_card())
 	mid_columns.add_child(build_burden_card())
-	column.add_child(build_languages_card())
 	columns.name = "Columns"
-	columns.add_theme_constant_override("separation", HudStyle.GAP_COLUMN)
+	columns.add_theme_constant_override("separation", HudStyle.GAP)
 	column.add_child(columns)
 	var left := add_column()
 	var right := add_column()
 	build_combat_and_vitals(left)
-	build_effects_and_person(right)
+	build_right_cards(right)
 	status.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	status.custom_minimum_size = Vector2(COLUMN_LEAST, 0)
 	status.visible = false
@@ -147,14 +157,14 @@ func _init() -> void:
 func build_lead() -> Control:
 	var card := PanelContainer.new()
 	card.name = "LeadCard"
-	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 10.0, true))
+	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 8.0, true))
 	var stack := VBoxContainer.new()
 	stack.name = "LeadStack"
-	stack.add_theme_constant_override("separation", HudStyle.GAP)
+	stack.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	card.add_child(stack)
 	var block := HBoxContainer.new()
 	block.name = "LeadBlock"
-	block.add_theme_constant_override("separation", HudStyle.GAP_COLUMN)
+	block.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
 	stack.add_child(block)
 	portrait.custom_minimum_size = Vector2(PORTRAIT_SIDE, PORTRAIT_SIDE)
 	portrait.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -182,15 +192,26 @@ func build_lead() -> Control:
 		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		identity.add_child(line)
 	bio_line.visible = false
+	var renown_row := HBoxContainer.new()
+	renown_row.name = "RenownFront"
+	renown_row.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	renown_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var renown_cap := HudStyle.text("Renown", HudStyle.TINY_SIZE, &"text_dim")
+	renown_cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	renown_row.add_child(renown_cap)
+	renown_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	renown_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	renown_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	renown_label.mouse_filter = Control.MOUSE_FILTER_STOP
+	renown_row.add_child(renown_label)
+	identity.add_child(renown_row)
 	block.add_child(identity)
 	bodies["who"] = identity
-	var right_stack := VBoxContainer.new()
-	right_stack.name = "LeadRight"
-	right_stack.add_theme_constant_override("separation", HudStyle.GAP_ROW)
-	right_stack.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var top_right := HBoxContainer.new()
+	top_right.name = "LeadRight"
 	top_right.alignment = BoxContainer.ALIGNMENT_END
 	top_right.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
+	top_right.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	var purse := HBoxContainer.new()
 	purse.name = "Purse"
 	purse.add_theme_constant_override("separation", HudStyle.GAP_ROW)
@@ -212,8 +233,7 @@ func build_lead() -> Control:
 	level_box.add_child(level_figure)
 	level_card.add_child(level_box)
 	top_right.add_child(level_card)
-	right_stack.add_child(top_right)
-	block.add_child(right_stack)
+	block.add_child(top_right)
 	stack.add_child(HudStyle.rule())
 	build_abilities_section(stack)
 	return card
@@ -221,66 +241,79 @@ func build_lead() -> Control:
 func set_compare_open(open: bool) -> void:
 	if compare_button.button_pressed != open:
 		compare_button.set_pressed_no_signal(open)
-	compare_button.text = "Hide compare ▴" if open else "Compare ▾"
+	compare_button.tooltip_text = "Hide stat details" if open else "Show stat details"
+	abilities_details.visible = open
 	for node: Control in _compare_nodes:
 		node.visible = open
 
 func build_abilities_section(side: VBoxContainer) -> void:
 	_compare_nodes.clear()
-	var head := HBoxContainer.new()
-	head.name = "AbilitiesHeading"
-	head.add_theme_constant_override("separation", HudStyle.GAP)
-	add_dot(head, "abilities", "Abilities")
-	var caption := HudStyle.text("ABILITIES", HudStyle.TINY_SIZE, &"text_dim")
-	caption.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	caption.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	head.add_child(caption)
-	compare_button.toggle_mode = true
-	HudStyle.window_button(compare_button, "Compare ▾", &"", func() -> void: set_compare_open(compare_button.button_pressed), HudStyle.TINY_SIZE)
-	compare_button.name = "CompareStats"
-	compare_button.tooltip_text = "Show or hide unmodified, unaffected, and reference abilities"
-	head.add_child(compare_button)
-	HudStyle.window_button(copy_base_button, "Copy base", &"", copy_base_stats, HudStyle.TINY_SIZE)
-	copy_base_button.name = "CopyBaseStats"
-	copy_base_button.tooltip_text = "Copy base abilities to clipboard"
-	head.add_child(copy_base_button)
-	HudStyle.window_button(copy_all_button, "Copy all", &"", copy_all_stats, HudStyle.TINY_SIZE)
-	copy_all_button.name = "CopyAllStats"
-	copy_all_button.tooltip_text = "Copy current and comparison abilities to clipboard"
-	head.add_child(copy_all_button)
-	side.add_child(head)
-	ability_grid.name = "AbilityGrid"
-	ability_grid.columns = 1 + ABILITIES.size()
-	ability_grid.add_theme_constant_override("h_separation", HudStyle.GAP_GROUP)
-	ability_grid.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
-	ability_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	side.add_child(ability_grid)
-	bodies["abilities"] = ability_grid
-	ability_grid.add_child(HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim"))
+	var strip := HBoxContainer.new()
+	strip.name = "AbilitiesStrip"
+	strip.add_theme_constant_override("separation", HudStyle.GAP)
+	add_dot(strip, "abilities", "Abilities")
 	for ability: String in ABILITIES:
-		var col_head := HudStyle.text(ability.to_upper(), HudStyle.TINY_SIZE, &"text_dim")
-		col_head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		col_head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		ability_grid.add_child(col_head)
-	var now_label := HudStyle.text("Current", HudStyle.SMALL_SIZE, &"title")
-	now_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	ability_grid.add_child(now_label)
-	for ability: String in ABILITIES:
-		var stack := HBoxContainer.new()
-		stack.alignment = BoxContainer.ALIGNMENT_CENTER
-		stack.add_theme_constant_override("separation", 4)
-		stack.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var item := HBoxContainer.new()
+		item.name = "Ability%s" % ability.to_upper()
+		item.alignment = BoxContainer.ALIGNMENT_CENTER
+		item.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+		item.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		var cap := HudStyle.text(ability.to_upper(), HudStyle.TINY_SIZE, &"text_dim")
+		cap.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		var cell := HudStyle.text(NONE, HudStyle.TITLE_SIZE, &"title")
 		HudStyle.embolden(cell)
 		cell.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		var mod := HudStyle.text("", HudStyle.TINY_SIZE, &"danger")
 		mod.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		mod.visible = false
-		stack.add_child(cell)
-		stack.add_child(mod)
-		ability_grid.add_child(stack)
+		item.add_child(cap)
+		item.add_child(cell)
+		item.add_child(mod)
+		strip.add_child(item)
 		cells["%s:now" % ability] = cell
 		mod_cells[ability] = mod
+	var actions := HBoxContainer.new()
+	actions.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	HudStyle.icon_button(copy_base_button, COPY_ICON, "Copy base stats")
+	copy_base_button.name = "CopyBaseStats"
+	copy_base_button.pressed.connect(copy_base_stats)
+	actions.add_child(copy_base_button)
+	compare_button.toggle_mode = true
+	HudStyle.icon_button(compare_button, DETAILS_ICON, "Show stat details")
+	compare_button.name = "CompareStats"
+	compare_button.pressed.connect(func() -> void: set_compare_open(compare_button.button_pressed))
+	actions.add_child(compare_button)
+	strip.add_child(actions)
+	side.add_child(strip)
+	bodies["abilities"] = strip
+
+	abilities_details.name = "AbilitiesDetails"
+	abilities_details.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	abilities_details.add_child(HudStyle.rule())
+	var detail_head := HBoxContainer.new()
+	detail_head.add_theme_constant_override("separation", HudStyle.GAP)
+	var detail_cap := HudStyle.text("STAT DETAILS · UNMODIFIED / UNAFFECTED / REFERENCE", HudStyle.TINY_SIZE, &"text_dim")
+	detail_cap.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	detail_cap.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	detail_head.add_child(detail_cap)
+	HudStyle.icon_button(copy_all_button, COPY_ICON, "Copy all stats")
+	copy_all_button.name = "CopyAllStats"
+	copy_all_button.pressed.connect(copy_all_stats)
+	detail_head.add_child(copy_all_button)
+	abilities_details.add_child(detail_head)
+
+	ability_grid.name = "AbilityGrid"
+	ability_grid.columns = 1 + ABILITIES.size()
+	ability_grid.add_theme_constant_override("h_separation", HudStyle.GAP_GROUP)
+	ability_grid.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
+	ability_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	abilities_details.add_child(ability_grid)
+	ability_grid.add_child(HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim"))
+	for ability: String in ABILITIES:
+		var col_head := HudStyle.text(ability.to_upper(), HudStyle.TINY_SIZE, &"text_dim")
+		col_head.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		col_head.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		ability_grid.add_child(col_head)
 	for which: String in CharSheet.ABILITY_SETS:
 		var row_head := HBoxContainer.new()
 		row_head.add_theme_constant_override("separation", HudStyle.GAP_ROW)
@@ -300,64 +333,90 @@ func build_abilities_section(side: VBoxContainer) -> void:
 			ability_grid.add_child(cell)
 			cells["%s:%s" % [ability, which]] = cell
 			_compare_nodes.append(cell)
+	side.add_child(abilities_details)
 	set_compare_open(false)
 
 func build_progress_card() -> Control:
 	var card := PanelContainer.new()
 	card.name = "ProgressCard"
-	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 10.0, true))
-	var side := VBoxContainer.new()
-	side.add_theme_constant_override("separation", HudStyle.GAP)
-	card.add_child(side)
-	add_section(side, "progress", "Progress")
+	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 8.0, true))
+	progress_split.name = "ProgressSplit"
+	progress_split.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
+	card.add_child(progress_split)
+
+	var left := VBoxContainer.new()
+	left.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	left.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	left.custom_minimum_size.x = COLUMN_LEAST
+	progress_split.add_child(left)
+	add_section(left, "progress", "Progress")
 	var grid := GridContainer.new()
 	grid.name = "ProgressMeters"
 	grid.columns = 2
-	grid.add_theme_constant_override("h_separation", HudStyle.GAP_GROUP)
+	grid.add_theme_constant_override("h_separation", HudStyle.GAP)
 	grid.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
 	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for pair: Array in [["xp", "Experience", &"xp"], ["tp", "Travel points", &"accent"]]:
 		grid.add_child(HudStyle.text(str(pair[1]), HudStyle.SMALL_SIZE, &"text_dim"))
 		var meter := Meter.new(pair[2])
 		meter.name = "Meter%s" % str(pair[0]).capitalize()
+		meter.bar.custom_minimum_size.x = 64.0
+		meter.word.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		meter.word.clip_text = true
 		meter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		grid.add_child(meter)
 		meters[str(pair[0])] = meter
-	side.add_child(grid)
+	left.add_child(grid)
 	bodies["progress"] = grid
-	add_rows(side, "progress", ["Played", "Session", "Renown"])
+
+	progress_split.add_child(HudStyle.rule(true))
+
+	var right := VBoxContainer.new()
+	right.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	right.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	right.custom_minimum_size.x = COLUMN_LEAST
+	progress_split.add_child(right)
+	add_section(right, "", "Time")
+	add_rows(right, "progress", ["Played", "Session"])
+	values["progress"]["Renown"] = renown_label
 	return card
 
 func build_identity_card() -> Control:
 	var card := PanelContainer.new()
 	card.name = "AlignmentCitizenshipCard"
-	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 10.0, true))
+	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 8.0, true))
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.custom_minimum_size.x = COLUMN_LEAST
 	var side := VBoxContainer.new()
-	side.add_theme_constant_override("separation", HudStyle.GAP)
+	side.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	card.add_child(side)
 	add_section(side, "", "Alignment & Citizenship")
-	var align_cap := HudStyle.text("Alignment", HudStyle.TINY_SIZE, &"text_dim")
+	var grid := GridContainer.new()
+	grid.columns = 2
+	grid.add_theme_constant_override("h_separation", HudStyle.GAP_GROUP)
+	grid.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
+	grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var align_cap := HudStyle.text("Alignment", HudStyle.SMALL_SIZE, &"text_dim")
 	alignment_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	alignment_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	side.add_child(align_cap)
-	side.add_child(alignment_label)
-	var city_cap := HudStyle.text("Citizenships (welcome in)", HudStyle.TINY_SIZE, &"text_dim")
+	grid.add_child(align_cap)
+	grid.add_child(alignment_label)
+	var city_cap := HudStyle.text("Welcome in", HudStyle.SMALL_SIZE, &"text_dim")
 	citizenship_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	citizenship_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	side.add_child(city_cap)
-	side.add_child(citizenship_label)
+	grid.add_child(city_cap)
+	grid.add_child(citizenship_label)
+	side.add_child(grid)
 	return card
 
 func build_burden_card() -> Control:
 	var card := PanelContainer.new()
 	card.name = "BurdenCard"
-	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 10.0, true))
+	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 8.0, true))
 	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	card.custom_minimum_size.x = COLUMN_LEAST
 	var side := VBoxContainer.new()
-	side.add_theme_constant_override("separation", HudStyle.GAP)
+	side.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	card.add_child(side)
 	add_section(side, "burden", "Carried Weight")
 	HudStyle.embolden(burden_pounds)
@@ -372,77 +431,172 @@ func build_burden_card() -> Control:
 	bodies["burden"] = burden_pounds
 	return card
 
-func build_languages_card() -> Control:
-	var card := PanelContainer.new()
-	card.name = "LanguagesCard"
-	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 10.0, true))
-	var side := VBoxContainer.new()
-	side.add_theme_constant_override("separation", HudStyle.GAP)
-	card.add_child(side)
-	add_section(side, "skills", "Languages and movement", [["Change language", "change language"]])
-	add_rows(side, "skills", ["Speaking", "Languages", "Swim", "Climb", "Sneak"])
-	return card
-
 func build_combat_and_vitals(side: VBoxContainer) -> void:
-	add_section(side, "fight", "Combat & Vitals")
+	var card := PanelContainer.new()
+	card.name = "CombatVitalsCard"
+	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 8.0, true))
+	card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var inner := VBoxContainer.new()
+	inner.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	card.add_child(inner)
+	add_section(inner, "fight", "Combat & Vitals")
 	headings["fight"] = "Fight"
-	var tiles := HFlowContainer.new()
+	var tiles := HBoxContainer.new()
 	tiles.name = "Tiles"
-	tiles.add_theme_constant_override("h_separation", HudStyle.GAP)
-	tiles.add_theme_constant_override("v_separation", HudStyle.GAP)
+	tiles.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	tiles.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for tile: Array in TILES:
 		tile_figures[str(tile[0])] = add_tile(tiles, str(tile[1]), tile[2], false)
-	side.add_child(tiles)
-	var grid := add_rows(side, "fight", ["Wimpy", "Mood", "Alertness", "Affected by", "Condition"])
+	inner.add_child(tiles)
+
+	var pair_grid := GridContainer.new()
+	pair_grid.name = "FightPairs"
+	pair_grid.columns = 4
+	pair_grid.add_theme_constant_override("h_separation", HudStyle.GAP)
+	pair_grid.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
+	pair_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var fight_vals: Dictionary = values.get("fight", {})
+	var pool_vals: Dictionary = values.get("pools", {})
+	for item: Array in [["fight", "Wimpy"], ["fight", "Mood"], ["fight", "Alertness"], ["pools", "Position"]]:
+		var group_id: String = str(item[0])
+		var key_name: String = str(item[1])
+		pair_grid.add_child(HudStyle.text(key_name, HudStyle.SMALL_SIZE, &"text_dim"))
+		var val_label := HudStyle.text(NONE, HudStyle.SMALL_SIZE, &"text")
+		val_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		val_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		pair_grid.add_child(val_label)
+		if group_id == "fight":
+			fight_vals[key_name] = val_label
+		else:
+			pool_vals[key_name] = val_label
+	values["fight"] = fight_vals
+	values["pools"] = pool_vals
+	inner.add_child(pair_grid)
+	var grid := add_rows(inner, "fight", ["Affected by", "Condition"])
 	bodies["fight"] = grid
-	add_section(side, "pools", "Vitals")
+
+	inner.add_child(HudStyle.rule())
+	var vitals_head := HBoxContainer.new()
+	vitals_head.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	add_dot(vitals_head, "pools", "Vitals")
+	vitals_head.add_child(HudStyle.text("VITALS", HudStyle.TINY_SIZE, &"text_dim"))
+	inner.add_child(vitals_head)
 	var pools := GridContainer.new()
 	pools.name = "Pools"
 	pools.columns = 2
-	pools.add_theme_constant_override("h_separation", HudStyle.GAP_GROUP)
+	pools.add_theme_constant_override("h_separation", HudStyle.GAP)
 	pools.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
 	pools.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pools.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 	for pool: String in POOLS:
-		var key := HudStyle.text(str(POOLS[pool][0]), HudStyle.SMALL_SIZE, &"text_dim")
-		pools.add_child(key)
+		pools.add_child(HudStyle.text(str(POOLS[pool][0]), HudStyle.SMALL_SIZE, &"text_dim"))
 		var meter := Meter.new(POOLS[pool][1])
 		meter.name = "Meter%s" % pool.capitalize()
 		meter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		meter.bar.custom_minimum_size.x = 96.0
+		meter.bar.custom_minimum_size.x = 72.0
 		pools.add_child(meter)
 		meters[pool] = meter
-	pools.add_child(HudStyle.text("Position", HudStyle.SMALL_SIZE, &"text_dim"))
-	var position_word := HudStyle.text(NONE, HudStyle.SMALL_SIZE, &"text")
-	position_word.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	position_word.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	pools.add_child(position_word)
-	values["pools"] = {"Position": position_word}
-	side.add_child(pools)
+	inner.add_child(pools)
 	bodies["pools"] = pools
-	add_rows(side, "needs", ["Hunger", "Thirst"])
 
-func build_effects_and_person(side: VBoxContainer) -> void:
-	add_section(side, "person", "Effects, Wounds & Details")
-	var grid := add_rows(side, "person", ["Vision", "Hearing", "Smell", "Sex", "Age", "Height", "Weight", "Alignment", "Welcome in", "War"])
+	var needs_row := GridContainer.new()
+	needs_row.name = "NeedsRows"
+	needs_row.columns = 4
+	needs_row.add_theme_constant_override("h_separation", HudStyle.GAP)
+	needs_row.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
+	needs_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var need_vals: Dictionary = {}
+	for key_name: String in ["Hunger", "Thirst"]:
+		needs_row.add_child(HudStyle.text(key_name, HudStyle.SMALL_SIZE, &"text_dim"))
+		var val_label := HudStyle.text(NONE, HudStyle.SMALL_SIZE, &"text")
+		val_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		val_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		needs_row.add_child(val_label)
+		need_vals[key_name] = val_label
+	values["needs"] = need_vals
+	inner.add_child(needs_row)
+	side.add_child(card)
+
+func build_right_cards(side: VBoxContainer) -> void:
+	var lang_card := PanelContainer.new()
+	lang_card.name = "LanguagesCard"
+	lang_card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 8.0, true))
+	var lang_box := VBoxContainer.new()
+	lang_box.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	lang_card.add_child(lang_box)
+	add_section(lang_box, "skills", "Languages & movement", [["Change language", "change language"]])
+	add_rows(lang_box, "skills", ["Speaking", "Languages", "Swim"])
+	var move_row := GridContainer.new()
+	move_row.columns = 4
+	move_row.add_theme_constant_override("h_separation", HudStyle.GAP)
+	move_row.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
+	move_row.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var skill_vals: Dictionary = values.get("skills", {})
+	for key_name: String in ["Climb", "Sneak"]:
+		move_row.add_child(HudStyle.text(key_name, HudStyle.SMALL_SIZE, &"text_dim"))
+		var val_label := HudStyle.text(NONE, HudStyle.SMALL_SIZE, &"text")
+		val_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		val_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		move_row.add_child(val_label)
+		skill_vals[key_name] = val_label
+	values["skills"] = skill_vals
+	lang_box.add_child(move_row)
+	side.add_child(lang_card)
+
+	var detail_card := PanelContainer.new()
+	detail_card.name = "DetailsCard"
+	detail_card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 8.0, true))
+	detail_card.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	var detail_box := VBoxContainer.new()
+	detail_box.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	detail_card.add_child(detail_box)
+	add_section(detail_box, "person", "Effects, wounds & senses")
+	var status_grid := GridContainer.new()
+	status_grid.name = "EffectsWoundsGrid"
+	status_grid.columns = 2
+	status_grid.add_theme_constant_override("h_separation", HudStyle.GAP)
+	status_grid.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
+	status_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	for part: Array in [["effects", "Effects"], ["wounds", "Wounds"]]:
 		var id: String = part[0]
+		var key_wrap := HBoxContainer.new()
+		key_wrap.add_theme_constant_override("separation", HudStyle.GAP_ROW)
+		var dot := Dot.new()
+		dots[id] = dot
+		headings[id] = str(part[1])
+		key_wrap.add_child(dot)
 		var key := HudStyle.text(str(part[1]), HudStyle.SMALL_SIZE, &"text_dim")
 		key.name = "Key"
+		key_wrap.add_child(key)
 		var value := HudStyle.text(NONE, HudStyle.SMALL_SIZE, &"text")
 		value.name = "Value"
 		value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		value.custom_minimum_size.x = 120.0
+		value.custom_minimum_size.x = 80.0
 		value.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		grid.add_child(key)
-		grid.add_child(value)
-		grid.move_child(value, 0)
-		grid.move_child(key, 0)
-		dots[id] = Dot.new()
-		headings[id] = str(part[1])
-		add_dot_beside(key, id)
+		status_grid.add_child(key_wrap)
+		status_grid.add_child(value)
 		values[id] = {str(part[1]): value}
 		bodies[id] = value
+	detail_box.add_child(status_grid)
+
+	var senses_grid := GridContainer.new()
+	senses_grid.name = "SensesGrid"
+	senses_grid.columns = 6
+	senses_grid.add_theme_constant_override("h_separation", HudStyle.GAP)
+	senses_grid.add_theme_constant_override("v_separation", HudStyle.GAP_ROW)
+	senses_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var person_vals: Dictionary = values.get("person", {})
+	for sense_key: String in ["Vision", "Hearing", "Smell"]:
+		senses_grid.add_child(HudStyle.text(sense_key, HudStyle.SMALL_SIZE, &"text_dim"))
+		var sense_val := HudStyle.text(NONE, HudStyle.SMALL_SIZE, &"text")
+		sense_val.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+		sense_val.custom_minimum_size.x = 36.0
+		sense_val.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		senses_grid.add_child(sense_val)
+		person_vals[sense_key] = sense_val
+	values["person"] = person_vals
+	detail_box.add_child(senses_grid)
+	add_rows(detail_box, "person", ["War"])
+	side.add_child(detail_card)
 
 func add_column() -> VBoxContainer:
 	var side := VBoxContainer.new()
@@ -473,15 +627,6 @@ func add_dot(line: Container, id: String, heading: String) -> void:
 	dots[id] = dot
 	headings[id] = heading
 
-func add_dot_beside(key: Control, id: String) -> void:
-	var dot: Dot = dots[id]
-	dot.set_anchors_preset(Control.PRESET_CENTER_LEFT)
-	dot.offset_left = -12.0
-	dot.offset_right = -2.0
-	dot.offset_top = -5.0
-	dot.offset_bottom = 5.0
-	key.add_child(dot)
-
 func add_rows(side: VBoxContainer, id: String, keys: Array) -> GridContainer:
 	var pairs: Array = []
 	for key: Variant in keys:
@@ -493,7 +638,7 @@ func add_rows(side: VBoxContainer, id: String, keys: Array) -> GridContainer:
 		var value := grid.get_child(row * 2 + 1) as Label
 		value.text_overrun_behavior = TextServer.OVERRUN_NO_TRIMMING
 		value.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-		value.custom_minimum_size.x = 120.0
+		value.custom_minimum_size.x = 80.0
 		held[str(keys[row])] = value
 	values[id] = held
 	side.add_child(grid)
@@ -504,8 +649,9 @@ func add_rows(side: VBoxContainer, id: String, keys: Array) -> GridContainer:
 func add_tile(tiles: Container, name_of: String, token: StringName, words: bool) -> Label:
 	var card := PanelContainer.new()
 	card.name = "Tile%sCard" % name_of
-	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_well", 8.0, true))
-	card.custom_minimum_size.x = 76.0
+	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 4.0, true))
+	card.custom_minimum_size.x = 64.0
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	var box: Control = HudStyle.tile(name_of, NONE)
 	box.name = "Tile%s" % name_of
 	HudStyle.follow(box.get_node(^"Name") as Label, [&"font_color"], func(c: Control) -> Color: return HudStyle.ink(c, token))
@@ -559,9 +705,13 @@ func copy_all_stats() -> void:
 func fit_width(width: float) -> void:
 	var wide: float = minf(WindowPlace.class_width(&"workspace", Vector2(width, 0.0)), width)
 	custom_minimum_size.x = wide
-	var folded: bool = wide < 2.0 * COLUMN_LEAST + HudStyle.GAP_COLUMN
+	fit_room(Vector2(wide, 0.0))
+
+func fit_room(room_now: Vector2) -> void:
+	var folded: bool = room_now.x > 0.0 and room_now.x < 2.0 * COLUMN_LEAST + 64.0
 	columns.vertical = folded
 	mid_columns.vertical = folded
+	progress_split.vertical = folded
 
 func waiting(command: String) -> void:
 	for button: Button in buttons.get(command, []):
@@ -707,11 +857,12 @@ func show_sheet(sheet: CharSheet, vitals: CharVitals, profile: Dictionary, modes
 	var xp_to: Variant = live_or(xp_needed, said.call("neededXp"))
 	var tp_now: Variant = live_or(tp, said.call("tp"))
 	var tp_to: Variant = live_or(tp_needed, said.call("neededTp"))
+	var renown_words: String = "%s%s" % [text(renown), (" (%s wp)" % number(said.call("wp"))) if said.call("wp") != null else ""]
 	var progress: PackedStringArray = [
 		"Level %s" % (str(level) if level >= 0 else NONE),
 		"XP %s · %s to level" % [number(xp_now), number(xp_to)],
 		"TP %s · %s to level" % [number(tp_now), number(tp_to)],
-		"Renown %s%s" % [text(renown), (" (%s wp)" % number(said.call("wp"))) if said.call("wp") != null else ""],
+		"Renown " + renown_words,
 	]
 	var xp_share: float = vitals.xp_progress() if vitals != null else -1.0
 	show_progress("xp", xp_now, xp_to, xp_share, level)
@@ -722,7 +873,9 @@ func show_sheet(sheet: CharSheet, vitals: CharVitals, profile: Dictionary, modes
 	show_progress("tp", tp_now, tp_to, tp_share, level)
 	var gone: Dictionary = sheet.progress() if sheet != null else {}
 	progress.append("Played %s · Session %s" % [text(gone.get("played")), text(gone.get("session"))])
-	put("progress", "Renown", progress[3].trim_prefix("Renown "))
+	renown_label.text = renown_words
+	renown_label.tooltip_text = renown_words if renown_words != NONE else ""
+	HudStyle.tint(renown_label, &"text_dim" if renown_words == NONE else &"accent")
 	put("progress", "Played", text(gone.get("played")))
 	put("progress", "Session", text(gone.get("session")))
 	set_part("progress", progress, dot_of(sheet, "progress"))
@@ -754,15 +907,9 @@ func show_sheet(sheet: CharSheet, vitals: CharVitals, profile: Dictionary, modes
 		"Welcome in %s" % welcome_words,
 		"War %s" % text(war),
 	], dot_of(sheet, "person"))
-	put("person", "Sex", text(about_person.get("sex")))
-	put("person", "Age", text(CharSheet.age_words(about_person.get("age"))))
-	put("person", "Height", text(about_person.get("height")))
-	put("person", "Weight", text(about_person.get("weight")))
 	put("person", "Vision", signed(senses.get("vision")))
 	put("person", "Hearing", signed(senses.get("hearing")))
 	put("person", "Smell", signed(senses.get("smell")))
-	put("person", "Alignment", alignment)
-	put("person", "Welcome in", welcome_words)
 	put("person", "War", text(war))
 	if alert_words == NONE and sensed.get("alertness") != null:
 		put("fight", "Alertness", text(sensed.get("alertness")))
@@ -811,7 +958,7 @@ func show_progress(pool: String, now: Variant, to: Variant, share: float, level:
 	meter.set_value(maxf(share, 0.0) * 100.0, 100.0)
 	var words: String = number(now)
 	if to is float or to is int:
-		words += " · %s to %s" % [number(to), ("level %d" % (level + 1)) if level >= 0 else "level"]
+		words += " · %s to %s" % [number(to), str(level + 1) if level >= 0 else "next"]
 	meter.figures.text = words
 
 static func compared(given: Variant, now: Variant) -> StringName:

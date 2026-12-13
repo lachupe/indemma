@@ -94,9 +94,7 @@ func _ready() -> void:
 	var hud: Hud = ctx.ui.hud
 	if hud != null:
 		bindings = hud.bindings
-		# The first tab of the one sheet (P7, FEAT.25), beside the inventory's.
-		hud.add_sheet_page("Character", window, open, 10)
-		# Escape is Close dialog's, in the order of every dialog's opening (FIX.233): back(), as below.
+		hud.add_popup(window)
 		DialogStack.join(window, back)
 		window.set_meta(DialogStack.KEEPS_LOOK, true)
 		hud.menu.registry.add_check(&"character.sheet", "Character", "Character sheet", toggle, is_open, 10, "#window sheet")

@@ -828,3 +828,60 @@ static func status_width(button: Button, texts: PackedStringArray) -> float:
 
 static func fitted_width(preferred: float, room: float, least: float) -> float:
 	return clampf(room, least, preferred)
+
+static func variable_pill(button: Button, words: String = "") -> void:
+	soft_button(button, words, SMALL_SIZE, 10)
+	_paint_variable_pill(button)
+	on_theme(button, HudStyle._paint_variable_pill.bind(button))
+
+static func _paint_variable_pill(button: Button) -> void:
+	if not is_instance_valid(button):
+		return
+	var ground := StyleBoxFlat.new()
+	ground.bg_color = Color(ink(button, &"surface_dense"), 0.80)
+	ground.border_color = Color(ink(button, &"outline"), 0.72)
+	ground.set_border_width_all(1)
+	ground.set_corner_radius_all(10)
+	ground.content_margin_left = 8.0
+	ground.content_margin_right = 8.0
+	ground.content_margin_top = 2.0
+	ground.content_margin_bottom = 2.0
+	ground.anti_aliasing = true
+	var hover: StyleBoxFlat = ground.duplicate()
+	hover.bg_color = Color(ink(button, &"surface_window"), 0.88)
+	hover.border_color = ink(button, &"focus")
+	var pressed: StyleBoxFlat = hover.duplicate()
+	pressed.bg_color = ink(button, &"button_pressed")
+	var disabled: StyleBoxFlat = ground.duplicate()
+	disabled.bg_color = Color(ink(button, &"surface_dense"), 0.68)
+	disabled.border_color = Color(ink(button, &"outline"), 0.48)
+	for pair: Array in [[&"normal", ground], [&"hover", hover], [&"pressed", pressed], [&"hover_pressed", pressed], [&"disabled", disabled]]:
+		button.add_theme_stylebox_override(pair[0], pair[1])
+	button.add_theme_constant_override("outline_size", 1)
+	button.add_theme_color_override("font_outline_color", ink(button, &"glance_outline"))
+
+static func icon_button(button: Button, icon_texture: Texture2D, tip: String, side: float = HIT) -> Button:
+	if button == null:
+		button = Button.new()
+	framed_button(button, "", SMALL_SIZE)
+	button.tooltip_text = tip
+	button.icon = icon_texture
+	button.expand_icon = false
+	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	button.custom_minimum_size = Vector2(side, side)
+	_paint_icon_button(button)
+	on_theme(button, HudStyle._paint_icon_button.bind(button))
+	return button
+
+static func _paint_icon_button(button: Button) -> void:
+	if not is_instance_valid(button):
+		return
+	var rest: Color = ink(button, &"text")
+	var lit: Color = ink(button, &"focus")
+	button.add_theme_color_override("icon_normal_color", rest)
+	button.add_theme_color_override("icon_focus_color", rest)
+	button.add_theme_color_override("icon_hover_color", lit)
+	button.add_theme_color_override("icon_pressed_color", lit)
+	button.add_theme_color_override("icon_hover_pressed_color", lit)
+	button.add_theme_color_override("icon_disabled_color", Color(ink(button, &"text_dim"), 0.7))
+	frame_grounds(button)

@@ -54,13 +54,6 @@ func run() -> void:
 		await process_frame
 		check_window(id, window)
 		window.free()
-	# The sheet's pages have no frame of their own: the sheet's tabs and "×" are theirs.
-	for page: Control in [load("res://src/runtime/hud/character_sheet_window.gd").new(), load("res://src/runtime/hud/inventory_window.gd").new()]:
-		root.add_child(page)
-		await process_frame
-		check(heads(page).is_empty() and words_close(page).is_empty(),
-			"%s, a page of the sheet, has no head or Close of its own" % page.name)
-		page.free()
 	# The default mark: a ratchet on the feet whose default is not marked, and every Godot dialog's OK marked as it pops up.
 	var ceiling: int = int((JSON.parse_string(FileAccess.get_file_as_string(RATCHET)) as Dictionary)["defaults"]["unmarked"])
 	check(unmarked.size() <= ceiling, "the windows whose default is not marked (ADR 0227, amended) stay within the ceiling %d: %d %s"

@@ -14,7 +14,7 @@ const FRAME_PAD: float = 6.0
 const LOG_TOP: float = 6.0
 const SEAM_HOLD: float = 0.6
 const CLOCK_TAIL: Vector2 = Vector2(18.0, 8.0)
-const MAP_TAIL: Vector2 = Vector2(40.0, 32.0)
+const MAP_TAIL: Vector2 = Vector2(48.0, 40.0)
 const STEPS: int = 24
 
 var hud: Hud

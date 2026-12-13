@@ -16,7 +16,7 @@ var copy_button := Button.new()
 var save_button := Button.new()
 var close_button := Button.new()
 var note := HudStyle.label("", HudStyle.SMALL_SIZE, &"good")
-var saver := FileDialog.new()
+var saver: FileDialog = null
 
 var import_intro := HudStyle.label(
 	"Paste your AI assistant's full reply (with core.txt or characters/NAME.txt blocks) or load a saved file. Indemma validates every rule first and keeps .bak backups of overwritten files.",
@@ -28,7 +28,7 @@ var clear_button := Button.new()
 var import_apply := Button.new()
 var import_summary := HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
 var import_status := HudStyle.label("", HudStyle.SMALL_SIZE, &"good")
-var loader := FileDialog.new()
+var loader: FileDialog = null
 var parsed_files: Array[Dictionary] = []
 
 func _init() -> void:
@@ -39,7 +39,7 @@ func _init() -> void:
 	var column := VBoxContainer.new()
 	column.add_theme_constant_override("separation", HudStyle.GAP)
 	add_child(column)
-	close_button.name = "Close"
+	close_button.name = "CloseButton"
 	column.add_child(HudStyle.window_head(title, close, [], close_button))
 	tabs.name = "GuideTabs"
 	tabs.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -115,19 +115,6 @@ func _init() -> void:
 	import_apply.name = "ImportApply"
 	HudStyle.window_button(import_apply, "Apply & Reload", &"primary", apply_import)
 	import_tab.add_child(HudStyle.window_foot([import_apply] as Array[Button]))
-
-	saver.file_mode = FileDialog.FILE_MODE_SAVE_FILE
-	saver.access = FileDialog.ACCESS_FILESYSTEM
-	saver.current_file = SAVE_NAME
-	saver.add_filter("*.md", "Markdown guide")
-	saver.file_selected.connect(save_bundle)
-	add_child(saver)
-
-	loader.file_mode = FileDialog.FILE_MODE_OPEN_FILE
-	loader.access = FileDialog.ACCESS_FILESYSTEM
-	loader.add_filter("*.md, *.txt", "AI reply or rule files")
-	loader.file_selected.connect(load_import_file)
-	add_child(loader)
 	update_import_preview()
 
 func open(tab_index: int = 0) -> void:
@@ -146,6 +133,14 @@ func copy_bundle() -> void:
 	HudStyle.tint(note, &"good")
 
 func ask_save() -> void:
+	if saver == null:
+		saver = FileDialog.new()
+		saver.file_mode = FileDialog.FILE_MODE_SAVE_FILE
+		saver.access = FileDialog.ACCESS_FILESYSTEM
+		saver.current_file = SAVE_NAME
+		saver.add_filter("*.md", "Markdown guide")
+		saver.file_selected.connect(save_bundle)
+		add_child(saver)
 	WindowPlace.popup(saver, Vector2i(720, 520))
 
 func save_bundle(path: String) -> void:
@@ -159,6 +154,13 @@ func paste_import() -> void:
 	update_import_preview()
 
 func ask_load() -> void:
+	if loader == null:
+		loader = FileDialog.new()
+		loader.file_mode = FileDialog.FILE_MODE_OPEN_FILE
+		loader.access = FileDialog.ACCESS_FILESYSTEM
+		loader.add_filter("*.md, *.txt", "AI reply or rule files")
+		loader.file_selected.connect(load_import_file)
+		add_child(loader)
 	WindowPlace.popup(loader, Vector2i(720, 520))
 
 func load_import_file(path: String) -> void:
@@ -186,6 +188,7 @@ func update_import_preview() -> void:
 		import_summary.text = "No rule files detected yet. Paste fenced core.txt or characters/NAME.txt blocks (or raw #alias/#bind lines)."
 		HudStyle.tint(import_summary, &"text_dim")
 		import_apply.disabled = true
+		import_apply.tooltip_text = "Paste valid rule blocks first"
 		return
 	var lines: PackedStringArray = []
 	var has_errors: bool = false
@@ -200,6 +203,7 @@ func update_import_preview() -> void:
 	import_summary.text = "\n".join(lines)
 	HudStyle.tint(import_summary, &"warning" if has_errors else &"good")
 	import_apply.disabled = has_errors
+	import_apply.tooltip_text = "Fix syntax errors before importing" if has_errors else ""
 
 func apply_import() -> void:
 	update_import_preview()
