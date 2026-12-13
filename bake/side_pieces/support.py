@@ -13,13 +13,11 @@ The rule over a bake's files (nothing hangs) is tools/pieces_hang.py's: python3 
 """
 from __future__ import annotations
 
-import os
-
 
 def of_folder(world_dir):
-    """The support of a bake folder: its drawn land (world.json, height_fine.bin, cuts.bin, water_sheet.bin)."""
+    """The support of a bake folder (a path or a WorldFolder): its drawn land (world.json, height_fine.bin, cuts.bin, water_sheet.bin)."""
     from bake.side_pieces import side_pieces as sp
-    return sp.ground_of(os.path.join(world_dir, "world.json"), os.path.join(world_dir, "height_fine.bin"))
+    return sp.ground_of(world_dir)
 
 
 STACK_GAP = 0.15

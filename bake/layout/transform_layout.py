@@ -25,7 +25,7 @@ def produce(map_path, input_dir, out, props, project=PROJECT):
     written as found_land.json with overlay.var into `out`; the game's load laid out on the land through the seat (lay_out), its records
     filled and encoded (baked()). Returns the baked state."""
     from bake.layout_py import found_tool, land_input, layout_land, overlay_load
-    from bake.layout_py.godot_values import read_json
+    from bake.layout_py.godot_values import load_json
     from bake.layout_rooms import transform_layout_rooms as chain
     from bake.ways import way_records
     land = land_input.of_step(MODE, input_dir, ends=way_records.game_ends(input_dir))
@@ -43,7 +43,7 @@ def produce(map_path, input_dir, out, props, project=PROJECT):
         baked["state"] = chain.baked(chain.lay_out(map_path, land.people, props, chain.PROPS_LAYER, project, land, state))
         return state
 
-    found_tool.land(map_path, project, read_json(land.people), found_path, input_dir, out, relayout, load, props, chain.PROPS_LAYER, land)
+    found_tool.land(map_path, project, load_json(land.people), found_path, input_dir, out, relayout, load, props, chain.PROPS_LAYER, land)
     return baked["state"]
 
 

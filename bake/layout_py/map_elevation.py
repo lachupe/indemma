@@ -7,7 +7,7 @@ import os
 
 from bake.layout_py import elevation_read as er
 from bake.layout_py import ground_choice, land_read, map_layout, rect_index, relief_scale
-from bake.layout_py import space_elevation
+from bake.layout_py import godot_math as gm, space_elevation
 from bake.layout_py.godot_values import GodotObject, PackedStringArray, parse_json
 from bake.shared import exit_rule, grid, way_shape
 from bake.shared import relief_height as rm
@@ -328,7 +328,7 @@ def controls_by_point(view, layout, rid, own, watery):
 
 def knot_height(view, layout, rid, side, line, along, knots, own, watery):
     point = v32.v2(line, along) if side % 2 == 0 else v32.v2(along, line)
-    key = v32.v2(space_elevation.snappedf(point[0], 0.0001), space_elevation.snappedf(point[1], 0.0001))
+    key = v32.v2(gm.snappedf(point[0], 0.0001), gm.snappedf(point[1], 0.0001))
     if key in knots:
         return knots[key]
     frame = map_layout.frame_of(layout, rid)

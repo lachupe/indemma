@@ -12,9 +12,9 @@ from __future__ import annotations
 import math
 
 from bake.room_rules.room_facts import presentation, reads
-from bake.shared import exit_rule, grid, way_shape as ws
+from bake.shared import exit_rule, grid, ground_reach, way_shape as ws
 from bake.shared.way_shape import F, fposmod, snapped
-from bake.ways import (ground_reach, inside_stand as stand, kinds, plate_fit, room_clear, room_finish, room_slots as rs, shell_ways,
+from bake.ways import (inside_stand as stand, kinds, plate_fit, room_clear, room_finish, room_slots as rs, shell_ways,
                        spiral_ways, wall_depths, way_columns as columns, way_encode, way_lean, well_ways)
 
 SIDES = presentation.SIDES

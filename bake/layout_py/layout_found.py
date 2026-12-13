@@ -9,7 +9,7 @@ import math
 import os
 
 from bake.layout_py import overlay_load, overlay_schema, space_ids
-from bake.layout_py.godot_values import Vector2, Vector3i, parse_json, read_json, stringify, whole_numbers
+from bake.layout_py.godot_values import Vector2, Vector3i, load_json, parse_json, stringify, whole_numbers
 from bake.room_rules.room_facts import overlay as room_overlay, world
 from bake.shared import vec32
 from bake.shared.game_file import Name
@@ -38,6 +38,7 @@ class NotAFoundLayer(ValueError):
     pass
 
 
+
 def found_holds(found):
     if not isinstance(found.get("found"), dict):
         return {"state": "computed", "why": "no found.json", "warn": False}
@@ -48,30 +49,20 @@ def found_holds(found):
     return {"state": ""}
 
 
-def shown_patch(data, catalogue, rid):
-    """The props fields RoomLook.resolve() merges for room `rid`: its region's patch, then its own (MapOverlay.merge_patch). A terrain
-    default that states one is refused: its terrain is PlaceFloor's, which this port does not hold."""
-    for terrain, patch in data["terrain"].items():
-        if isinstance(patch, dict) and any(field in patch for field in PROP_FIELDS):
-            raise TerrainProps("the terrain default %s states props: the layout port reads a room's terrain patch through PlaceFloor" % terrain)
-    room_patch = data["rooms"].get(rid)
-    region = str(room_patch["region"]) if isinstance(room_patch, dict) and "region" in room_patch \
-        else str(data["areas"].get(catalogue.field(rid, "area", ""), {}).get("region", ""))
-    result = {}
-    for patch in (data["regions"].get(region), room_patch):
-        room_overlay.merge_patch(result, patch if patch is not None else {})
-    return result
-
-
-def room_props(data, catalogue, rid):
-    return [name for name, _ in world.items_of(shown_patch(data, catalogue, rid))]
+def room_props(shown, rid):
+    return [name for name, _ in world.items_of(shown.of(rid))]
 
 
 def spans(names):
     return any(world.is_span(world.kind_of(name)) for name in names)
 
 
-def bridges_among(catalogue, data):
+def props_shown(catalogue, data, terrain_of):
+    """A room's props fields laid through its terrain, region and own patch (RoomLook), its terrain `terrain_of(rid)`."""
+    return room_overlay.Inheritance(data, PROP_FIELDS, lambda rid: catalogue.field(rid, "area", ""), terrain_of)
+
+
+def bridges_among(catalogue, data, shown):
     found = []
     entries = data["rooms"]
     for rid, room in catalogue.rooms.items():
@@ -86,7 +77,7 @@ def bridges_among(catalogue, data):
                     named = str(value.get("prop", "")) if isinstance(value, dict) else str(value)
                     if world.is_span(world.kind_of(named)):
                         may = True
-        if may and spans(room_props(data, catalogue, rid)):
+        if may and spans(room_props(shown, rid)):
             found.append(rid)
     return found
 
@@ -109,8 +100,8 @@ def stored_banks(catalogue, found):
     return ordered if len(ordered) == len(bound) else None
 
 
-def decks_among(catalogue, data, banks):
-    return {str(rid): pairs for rid, pairs in banks.items() if spans(room_props(data, catalogue, str(rid)))}
+def decks_among(banks, shown):
+    return {str(rid): pairs for rid, pairs in banks.items() if spans(room_props(shown, str(rid)))}
 
 
 def cell_of_list(at):
@@ -281,7 +272,7 @@ def read_found_land(catalogue, folder):
     path = os.path.join(folder, LAND_FILE) if folder else ""
     if catalogue is None or not path or not os.path.isfile(path):
         return {}
-    parsed = read_json(path)
+    parsed = load_json(path)
     if not isinstance(parsed, dict) or int(parsed.get("format", 0)) != LAND_FORMAT:
         return {}
     return bound_land(parsed, catalogue)

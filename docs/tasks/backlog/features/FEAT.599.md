@@ -115,13 +115,27 @@ Blockers / unverified: bake/steps/layout_rooms.gd and bake/ways/front_stairs.gd 
 and tests/door_local_parity_smoke.gd build their layout pieces with its emit_of/room_of; the bake no longer runs them.
 
 
-Land modes, base (branch feat/layout-land-base, off feat/layout-switch-c; notes workers/wLL0-notes.md, plan workers/layout-land-plan.md):
-the land steps' layouts dumped at every boundary through the observer hook (back with tools/layout_dump.gd until the land switch):
-`--mode=6e|6w|8s|8` lays the map out as edge_land.gd, bake_ways.gd (stage-1 and final land) and the found tool's land verb (search,
-check and load runs) do. The emits equal the steps' Godot output (6e answers 20943 of 20943; 6w and 8s baked_layout pieces 61818,
-only the timings field differs). 6e and 6w are one layout state at every boundary; 8s is 6w's code with cave shells, shipped ledges
-and the final land. Land changes nothing before placement (B3, B4a). The land reader is bake/layout_py/world_surface.py (WorldSurface,
-LandCellFacts, WorldRows, GroundLand: 0 differences against the dumps' L for 6e, 6w, 8s) and land_input.py (each mode's story,
-edge table, rules or records); tests/test_layout_land_input.py.
-Next action: the land groups G1-G8 of workers/layout-land-plan.md (G1, the ground on land, first), then one land switch for 6e, 6w,
-8s and 8.
+Overlay check and look inheritance (D3, branch feat/layout-overlay-resolve, off feat/layout-switch-c; notes workers/wD3-notes.md):
+no Python owner checked the shipped layers (the game checks them in GDScript; tools/place_envelopes.py held a copy of the envelope
+check). bake/layout_py/overlay_check.py is now the one owner of OverlaySchema.patch_error/space_error and the terrain names;
+overlay_load.read_file() stops a layer on the first refused entry with OverlayIO's text; place_envelopes imports its envelope check.
+A room's look fields come through one resolver, room_facts overlay.Inheritance (RoomLook.compose's terrain, region, room merge,
+also used by room_facts look.resolve): the paths (overlay_reads), the bridges and the decks (layout_found) read path_course,
+boundaries and props inherited, the terrain PlaceFloor.terrain_of over the layout (rule_views.terrain_reader, room_facts Floors),
+asked only where a terrain patch states a read field. ScopeError and TerrainProps are gone.
+Validation: B3, B4a, B4, B6, B8, B9 0 differences; produce() against the Godot reference 0 differences in all six kinds,
+front_stairs.json byte-equal; tests/test_overlay_check.py, tests/test_overlay_inheritance.py.
+Next action: the rooms step's own layer read (room_facts overlay.read_layer) does not check; it reads the layers 3l checked.
+
+Review fixes (w3lfix, on feat/layout-3l-ready, 2026-12-13, merged to main): one tree rule, room_facts trees.up_a_tree (RoomFacts.up_a_tree's port),
+answers the elevation solver, the vertical seat, the front stairs and the buildings alike (World.up_a_tree no longer reads found.json
+facts.aloft, so an overlay up_a_tree edit holds without a found refresh); one ground reach rule, bake/shared/ground_reach.py in Godot's
+float32, for the paths and the placed ways (bake/ways/ground_reach.py deleted); the house model files 3l checks are in its step row's
+data, so a skipped run cannot miss one; exit_rule keeps one exit_of and of_room; space_schema.py is the registered mirror of
+SpaceSchema.said_display (fact space.display). 3l's Python changes way materials on purpose (MAPEDIT.1430/1433: 275 rooms and 308 ways
+in 6w/8w, three ways gain into_rooms). Validation: produce() against the Godot reference 0 differences in all six kinds,
+front_stairs.json byte-equal. Tickets: FIX.1133 (prop selection), FIX.1134 (ground palette).
+
+Land modes & switch (feat/layout-land-base -> feat/layout-land-switch-final; notes workers/wSWITCH-notes.md, plan workers/layout-land-plan.md):
+6e, 6w, 8s and 8 switched off Godot onto bake/layout_py (WorldSurface, LandCellFacts, WorldRows, GroundLand, land_input.of_step,
+found_tool, layout_facts, baked_layout). Deleted bake_ways.gd, edge_land.gd and layout_dump.gd.

@@ -27,6 +27,11 @@ def built_spaces(project=PROJECT):
     return names("built_spaces", project)
 
 
+def valid_ways(value, project=PROJECT):
+    return isinstance(value, dict) and all(key in ("up", "down") and isinstance(said, str) and said in names("kinds", project)
+                                           for key, said in value.items())
+
+
 def number(name, project=PROJECT):
     return float(table(project)["numbers"][name])
 

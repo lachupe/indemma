@@ -224,7 +224,7 @@ def bridge_ways(layout):
         if bridge not in layout.rooms:
             continue
         side = deck_bank(layout, rid)
-        rise = snappedf(ground_choice.room_floor(layout, bridge) - ground_choice.room_floor(layout, rid), 0.01)
+        rise = gm.snappedf(ground_choice.room_floor(layout, bridge) - ground_choice.room_floor(layout, rid), 0.01)
         up = bridge in map_layout.of_room(layout, rid, "up")
         if up:
             result[rid + ":up"] = {"side": side, "to": bridge, "rise": rise, "joined": True, "up": True}

@@ -3,19 +3,16 @@ the layout state a boundary dump holds. A record is a GodotObject as the dump ho
 exit keys. Rect and vector maths are float32 (bake.ways.vec32); the offsets of crossings are RectIndex.line_hash, the one owner."""
 from __future__ import annotations
 
-import math
-
 from bake.layout_py import ground_choice, overlay_reads, rule_views
 from bake.layout_py.godot_values import GodotObject, Vector2i, Vector3i
 from bake.layout_py import map_layout as ml, rect_index as rx
 from bake.layout_py.map_layout import OFFSETS, WORLD
-from bake.shared import vec32 as v32
-from bake.shared import grid
+from bake.shared import grid, ground_reach, vec32 as v32, vocab
 
 MOST_FREE = 3
-PIVOT_BARRED = ("WATER", "RAPIDS", "SHALLOW", "UNDERWATER", "CITY", "INDOORS")
+PIVOT_BARRED = vocab.terrain("pivot_barred")
 BUILT_TERRAIN = ("CITY", "INDOORS")
-SHEER = 0.6
+SHEER_GRADE = 0.6
 GENTLE = 0.16
 SIDES = ml.HORIZONTAL
 OPPOSITE = {"west": "east", "east": "west", "north": "south", "south": "north"}
@@ -63,7 +60,7 @@ def crossing_offset(cell, side, storey):
 
 
 def climbable(rise, free):
-    return abs(rise) <= SHEER * grid.CELL_UNITS * float(max(free, 1))
+    return abs(rise) <= SHEER_GRADE * grid.CELL_UNITS * float(max(free, 1))
 
 
 def own_exits(a, direction, b):
@@ -83,8 +80,8 @@ class Context:
         self.layout = layout
         self.surface = surface
         self.catalogue = catalogue
-        self.over = overlay_reads.OverlayReads(layout, overlay)
         self.view, self.sky, self.mazes = rule_views.sky_and_maze(catalogue, overlay, layout)
+        self.over = overlay_reads.OverlayReads(layout, overlay, self.view, rule_views.terrain_reader(catalogue, overlay, layout))
         kept = WORLD in layout.claimed.holes
         self.holes = {cell: True for cell in ml.holes(layout, WORLD)}
         if not kept:
@@ -289,7 +286,7 @@ def sideways_climb(ctx, a, direction, b):
         return "storey"
     if aside > MOST_FREE or abs(offset[0]) + abs(offset[1]) <= 1:
         return "step"
-    if ground_ways_applies(layout, a, b):
+    if ground_reach.applies(Reach(layout), a, b):
         return "ground"
     if ctx.mazes.is_maze(a) or ctx.mazes.is_maze(b):
         return "maze"
@@ -313,59 +310,37 @@ def sideways_climb(ctx, a, direction, b):
     return "W"
 
 
-PIECE_CROSS = 0.3
-REACH_CELLS = 2.5
+class Reach:
+    """The layout state as the one ground reach rule (bake/shared/ground_reach.py) reads it; the layout lays no land, so no room's ground
+    is fixed (GroundHeight.is_fixed() with no land surface)."""
 
+    def __init__(self, layout):
+        self.layout = layout
+        self.rooms = layout.rooms
 
-def span_in(rect, start, end):
-    first, last = 0.0, 1.0
-    rect_end = v32.end(rect)
-    for axis in range(2):
-        step = end[axis] - start[axis]
-        low = rect[axis] - start[axis]
-        high = rect_end[axis] - start[axis]
-        if abs(step) < 0.00001:
-            if low > 0.0 or high < 0.0:
-                return 1.0, 0.0
-            continue
-        first = max(first, min(low / step, high / step))
-        last = min(last, max(low / step, high / step))
-    return v32.r(first), v32.r(last)
+    def frame_of(self, rid):
+        return ml.frame_of(self.layout, rid)
 
+    def space_of(self, rid):
+        return ml.space_of(self.layout, rid)
 
-def crosses_room(layout, rid, far):
-    frame = ml.frame_of(layout, rid)
-    start = v32.center(ml.rect_of(layout, rid))
-    end = v32.center(ml.rect_of(layout, far))
-    leaves = span_in(ml.rect_of(layout, rid), start, end)[1]
-    enters = span_in(ml.rect_of(layout, far), start, end)[0]
-    least = PIECE_CROSS / grid.CELL_UNITS
-    run = v32.distance(start, end)
-    reach = v32.grow(rx.expand_to((start[0], start[1], 0.0, 0.0), end), least)
-    lo = min(ml.storey_of(layout, rid), ml.storey_of(layout, far))
-    hi = max(ml.storey_of(layout, rid), ml.storey_of(layout, far))
-    for storey in range(lo, hi + 1):
-        for other in ml.taken_by(layout, reach, frame, storey, (rid, far)):
-            inside = span_in(rx.rect_in(layout, other, frame), start, end)
-            if (min(inside[1], enters) - max(inside[0], leaves)) * run > least:
-                return True
-    return False
+    def realised(self, rid):
+        return ml.realised(self.layout, rid)
 
+    def storey_of(self, rid):
+        return ml.storey_of(self.layout, rid)
 
-def ground_ways_applies(layout, rid, far):
-    if not far or far == rid or far not in layout.rooms or rid not in layout.rooms:
+    def rect_of(self, rid):
+        return ml.rect_of(self.layout, rid)
+
+    def rect_in(self, rid, frame):
+        return rx.rect_in(self.layout, rid, frame)
+
+    def taken_by(self, rect, frame, storey, others=()):
+        return ml.taken_by(self.layout, rect, frame, storey, others)
+
+    def is_fixed(self, rid):
         return False
-    if ml.frame_of(layout, rid) != ml.frame_of(layout, far):
-        return False
-    if (ml.realised(layout, rid) or ml.realised(layout, far)) and not (ml.realised(layout, rid) and ml.realised(layout, far) and ml.space_of(layout, rid) == ml.space_of(layout, far)):
-        return False
-    a, b = ml.rect_of(layout, rid), ml.rect_of(layout, far)
-    a_end, b_end = v32.end(a), v32.end(b)
-    if v32.intersects(a, b) and not (a_end[0] <= b[0] + 0.001 or b_end[0] <= a[0] + 0.001 or a_end[1] <= b[1] + 0.001 or b_end[1] <= a[1] + 0.001):
-        return False
-    centre_a, centre_b = v32.center(a), v32.center(b)
-    apart = v32.sub(centre_b, centre_a)
-    return max(abs(apart[0]), abs(apart[1])) <= REACH_CELLS and not crosses_room(layout, rid, far)
 
 
 def land_height(ctx, cell):

@@ -36,13 +36,13 @@ def path_of(folder, name):
     return packed if os.path.exists(packed) or not os.path.exists(packed[:-3]) else packed[:-3]
 
 
-def _open(path, mode):
-    return gzip.open(path, mode, encoding="utf-8") if path.endswith(".gz") else open(path, mode, encoding="utf-8")
-
-
 def read(path):
-    with _open(path, "rt") as handle:
-        tree = json.load(handle)
+    if path.endswith(".gz"):
+        with gzip.open(path, "rt", encoding="utf-8") as handle:
+            tree = json.load(handle)
+    else:
+        with open(path, "rt", encoding="utf-8") as handle:
+            tree = json.load(handle)
     if tree.get("schema") != SCHEMA:
         raise ValueError("%s: a layout dump of schema %r, expected %d" % (path, tree.get("schema"), SCHEMA))
     return tree
@@ -73,8 +73,13 @@ def to_tree(boundary):
 
 
 def write(path, boundary):
-    with _open(path, "wt") as handle:
-        json.dump(to_tree(boundary), handle, separators=(",", ":"), allow_nan=False)
+    from bake.shared.gzip_io import gzip_writer
+    if path.endswith(".gz"):
+        with gzip_writer(path, "wt") as handle:
+            json.dump(to_tree(boundary), handle, separators=(",", ":"), allow_nan=False)
+    else:
+        with open(path, "wt", encoding="utf-8") as handle:
+            json.dump(to_tree(boundary), handle, separators=(",", ":"), allow_nan=False)
 
 
 def main(argv=None):

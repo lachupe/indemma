@@ -104,14 +104,9 @@ def map_space_id(space, translate):
         return space
     rest, suffix = space[cut + 1:], ""
     mark = rest.rfind("#")
-    if mark >= 0 and _valid_int(rest[mark + 1:]):
+    if mark >= 0 and keys.is_valid_int(rest[mark + 1:]):
         rest, suffix = rest[:mark], rest[mark:]
     return space[:cut + 1] + ">".join(translate(part) for part in rest.split(">")) + suffix
-
-
-def _valid_int(text):
-    body = text[1:] if text[:1] in ("+", "-") else text
-    return body.isdigit() and body.isascii()
 
 
 def bound_space_id(space, catalogue):

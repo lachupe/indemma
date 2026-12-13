@@ -6,9 +6,10 @@ from bake.layout_py import godot_math as gm
 from bake.layout_py import overlay_schema, space_ids
 from bake.layout_py.godot_values import Vector2
 from bake.room_rules.room_facts import overlay as room_overlay
-from bake.shared import grid
+from bake.shared import grid, vocab
 
 MAIN_WAY = "front"
+ACCEPTED = "accepted"
 OFFSET = "offset"
 LOOK_DOOR = "door"
 LOOK_NONE = "none"
@@ -104,7 +105,7 @@ def repoint_room(entry, origin, to):
 
 DISPLAYS = {"portal": "instance", "miniature": "miniature", "hidden": "hidden", "group": "group", "legendhome": "instance"}
 LEGEND_DOOR = "legend_home"
-WATER_GROUNDS = ("WATER", "RAPIDS")
+WATER_GROUNDS = vocab.terrain("open_water")
 HORIZONTAL = ("west", "north", "east", "south")
 VERTICAL = ("up", "down")
 

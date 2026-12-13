@@ -362,18 +362,14 @@ def resolve(catalogue, overlay, people, floors, rid):
     terrain = floors.terrain_of(rid)
     area = catalogue.field(rid, "area")
     name = catalogue.name(rid)
-    room_patch = data["rooms"].get(rid)
-    region = str(room_patch["region"]) if isinstance(room_patch, dict) and "region" in room_patch else str(data["areas"].get(area, {}).get("region", ""))
-    terrain_patch = data["terrain"].get(terrain)
-    region_patch = data["regions"].get(region)
+    patches = overlay_mod.look_patches(data, rid, area, terrain)
+    region_patch, room_patch = patches[1], patches[2]
     builders = people.kit_culture(rid)
     read_builders = people.read_culture(rid)
     area_patch = data["areas"].get(area)
     street = street_floor(terrain, area_patch, room_patch, read_builders)
     complex_ = complex_culture(area_patch) if terrain in WALLED else ""
-    result = {}
-    for patch in (terrain_patch or {}, region_patch or {}, room_patch or {}):
-        overlay_mod.merge_patch(result, patch)
+    result = overlay_mod.inherited(patches)
     merged_masonry = str(result.get("masonry", ""))
     before_lay = copy.deepcopy(result.get("materials"))
     description = catalogue.field(rid, "description")

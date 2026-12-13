@@ -25,9 +25,9 @@ WORK = "/nowhere/work"
 
 
 def dry_run():
-    """{step number: argv} of `release.sh --dry-run --no-found --work=WORK` (the line after each step's title, words as bash quoted them; of a
+    """{step number: argv} of `release.sh --dry-run --work=WORK` (the line after each step's title, words as bash quoted them; of a
     number with more than one command, the first), {step number: [argv, ...]} of every command, and the tags of the steps run, in order."""
-    done = subprocess.run(["bash", os.path.join(ROOT, "bake/release.sh"), "--dry-run", "--no-found", "--no-push", "--map=" + MAP, "--work=" + WORK],
+    done = subprocess.run(["bash", os.path.join(ROOT, "bake/release.sh"), "--dry-run", "--no-push", "--map=" + MAP, "--work=" + WORK],
                           cwd=ROOT, capture_output=True, text=True, check=True)
     steps, every, tags, number, tag = {}, {}, [], None, None
     for line in done.stdout.splitlines():
@@ -60,9 +60,7 @@ class ReleaseDryRun(unittest.TestCase):
         cls.steps, cls.every, cls.tags = dry_run()
 
     def recipe_of(self, tag, tier, out, **more):
-        return recipe.command(tier, MAP, out, arda=store_paths.arda(),
-                              people=into(tag, "people.json"),
-                              front_stairs=into(tag, "front_stairs.json"), **more)
+        return recipe.command(tier, MAP, out, arda=store_paths.arda(), **more)
 
     def test_stage_one_and_two_are_the_recipes(self):
         self.assertEqual(after(self.steps[5], "python3"), self.recipe_of("5", "release-land", out_of("5")))
@@ -139,7 +137,7 @@ class ReleaseDryRun(unittest.TestCase):
         self.assertLessEqual(set(held.TAIL_FILES), set(tail))
         written = [name for tag in tail for name in step_folders.file_writes(tag)]
         self.assertEqual(len(written), len(set(written)), "two tail steps write one file")
-        self.assertEqual(sorted(set(written) & set(step_folders.file_writes("7"))), sorted(held.BASE_REWRITTEN))
+        self.assertEqual(sorted(set(written) & set(step_folders.file_writes("7"))), [], "step 7 and a tail step write one file")
         for tag in tail:
             self.assertEqual({source for source, _name in held.RELEASE_STEPS[tag].reads} - {"store"}, {"7"}, tag)
         for tag in steps[steps.index("8s"):]:
@@ -185,7 +183,7 @@ class Code(NamedTuple):
     data: tuple = ()
     all_code: bool = False
 MODULES = %r
-OUTSIDE = ("1", "1s", "11", "12")
+OUTSIDE = ("11", "12")
 RELEASE_STEPS = {tag: Code(python=(MODULES.get(tag, "bake.s_" + tag),), always="a stub" if tag in OUTSIDE else "") for tag in %r if tag != "12"}
 RELEASE_STEPS = {tag: RELEASE_STEPS.get(tag, Code(files=("tools/store.sh",), always="a stub")) for tag in %r}
 def value(name):
@@ -233,6 +231,7 @@ class StubRelease(unittest.TestCase):
             "bake/tools/__init__.py": "",
             "bake/room_tiles/__init__.py": "",
             "bake/bake_store_driver.py": "",
+            "bake/inputs/found_fresh.py": "",
             "bake/stub.py": STUB,
             "bake/recipe.py": STUB_RECIPE,
         })
@@ -260,7 +259,7 @@ class StubRelease(unittest.TestCase):
             env["STUB_FAIL"] = fail
         if os.path.exists(self.trace):
             os.remove(self.trace)
-        return subprocess.run(["bash", os.path.join(self.project, "bake/release.sh"), "--run", "--no-found", *more],
+        return subprocess.run(["bash", os.path.join(self.project, "bake/release.sh"), "--run", *more],
                               capture_output=True, text=True, env=env, timeout=120)
 
     def traced(self):
@@ -352,7 +351,7 @@ class ReleaseResume(StubRelease):
         self.assertEqual(self.scratch_left(), [])
         failed = self.failed(folder)
         self.assertEqual(failed["tag"], "8o")
-        self.assertEqual(failed["argv"], ["--run", "--no-found", "--kept-record=" + os.path.join(self.tmp, "bake-kept")])
+        self.assertEqual(failed["argv"], ["--run", "--kept-record=" + os.path.join(self.tmp, "bake-kept")])
         self.assertTrue(os.path.isfile(os.path.join(folder, "8", "done.json")) and os.path.isfile(os.path.join(folder, "8o", "step.log")))
         self.assertFalse(os.path.exists(os.path.join(folder, "8o", "done.json")))
 
@@ -419,18 +418,18 @@ class ReleaseResume(StubRelease):
 
 
 class Tiers(unittest.TestCase):
-    steps = dict(people="/p", front_stairs="/f")
-    paths = dict(steps, arda="/a", workers=8, dump="/d/inputs.pkl")
+    steps = dict(arda="/a")
+    paths = dict(steps, workers=8, dump="/d/inputs.pkl")
 
     def test_release_stage_two_ships_the_ledges_from_the_notch(self):
-        two = recipe.command("release-world", MAP, "/o", arda="/a", **self.steps)
+        two = recipe.command("release-world", MAP, "/o", **self.steps)
         self.assertIn("--ledges", two)
         self.assertIn("--snapshot-store", two)
         self.assertNotIn("--snapshot-run", two)
         self.assertIn("--kept-store", two)
         self.assertFalse(two[two.index("--ledges") + 1].endswith(".json"))
         self.assertEqual(two[two.index("--from-stage") + 1], "fine_field")
-        one = recipe.command("release-land", MAP, "/o", arda="/a", **self.steps)
+        one = recipe.command("release-land", MAP, "/o", **self.steps)
         self.assertNotIn("--ledges", one)
         self.assertIn("--keep-store", one)
 
@@ -444,18 +443,20 @@ class Tiers(unittest.TestCase):
         self.assertNotIn("--ledges", full)
 
     def test_quick_runs_with_quick_surface(self):
-        quick = recipe.command("quick", MAP, "/o", arda="/a", **self.steps)
+        quick = recipe.command("quick", MAP, "/o", **self.steps)
         self.assertEqual(quick[quick.index("--surface") + 1], "quick")
 
-    def test_every_tier_takes_the_steps_files_and_has_no_default(self):
+    def test_no_tier_hands_the_bake_a_step_file_it_reads_from_the_store(self):
         for tier in recipe.TIERS:
             argv = recipe.command(tier, MAP, "/o", **self.paths)
-            self.assertEqual([argv[argv.index(flag) + 1] for flag in ("--people", "--front-stairs")],
-                             ["/p", "/f"])
-            self.assertNotIn("--edges", argv)
-            for left in self.steps:
-                with self.assertRaises(ValueError, msg=(tier, left)):
-                    recipe.command(tier, MAP, "/o", **dict(self.paths, **{left: None}))
+            for flag in ("--people", "--front-stairs", "--edges"):
+                self.assertNotIn(flag, argv, (tier, flag))
+        for tag in ("5", "7"):
+            reads = recipe.RELEASE_STEPS[tag].reads
+            self.assertIn(("store", "people"), reads, tag)
+            self.assertIn(("store", "layout_stair"), reads, tag)
+            self.assertNotIn(("2p", "people.json"), reads, tag)
+            self.assertNotIn(("3l", "front_stairs.json"), reads, tag)
 
     def test_an_unknown_tier_is_refused(self):
         with self.assertRaises(ValueError):

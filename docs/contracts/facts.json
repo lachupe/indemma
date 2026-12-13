@@ -2161,7 +2161,9 @@
       "bake/*.py"
      ],
      "allow": [
-      "bake/ways/way_records.py"
+      "bake/ways/way_records.py",
+      "bake/layout_py/space_doors.py",
+      "bake/layout_py/space_rules_load.py"
      ],
      "known": [],
      "removed_by": "FIX.907 slice 1: the rows' face walls, depths and hinge are written by way_records.set_walls() alone, from side_pieces.face_walls() (Fable, 2026-12-04); the edge step's guesses (bake/edges/way_sides.gd face_of()/leaf_of()) go in slice 2 (Caves), with forbids (a) and (c)"
@@ -2444,13 +2446,41 @@
    "state": "settled"
   },
   {
+   "id": "space.display",
+   "sees": "how a space is shown from the hand's words: a portal (written instance), a miniature, hidden, a group, or a legend's home (a front way whose look is a door); the found answer's Portal display (BakeAnswer.portal_display) is its own fact",
+   "stage": "shared layout",
+   "owner": "src/shared/map/space_schema.gd:said_display",
+   "record": "",
+   "readers": [],
+   "mirrors": [
+    {
+     "file": "bake/layout_py/space_schema.py:said_display",
+     "of": "src/shared/map/space_schema.gd:said_display",
+     "parity": "tests/test_bake_spaces.py"
+    }
+   ],
+   "forbid": [],
+   "guards": [
+    "tests/space_schema_predicates_smoke.gd"
+   ],
+   "drawn_check": "tests/big_places_smoke.gd: the legends' homes of Rivendell laid out by the game's layout are recorded legendhome under their parent, each a door in its anchor's side",
+   "ticket": "FEAT.599",
+   "state": "settled"
+  },
+  {
    "id": "tree.canopy",
    "sees": "which room draws a tree's leaves",
    "stage": "2 found layer",
    "owner": "bake/rooms/room_facts.gd:canopy_of",
    "record": "data/overlays/found.json#bake.aloft",
    "readers": [],
-   "mirrors": [],
+   "mirrors": [
+    {
+     "file": "bake/room_rules/room_facts/trees.py:up_a_tree",
+     "of": "bake/rooms/room_facts.gd:up_a_tree",
+     "parity": "tests/test_room_facts.py"
+    }
+   ],
    "forbid": [],
    "guards": [
     "tests/test_one_canopy_rule.py"
@@ -3187,7 +3217,8 @@
       "tools/*.py"
      ],
      "allow": [
-      "bake/inputs/rect_points.py"
+      "bake/inputs/rect_points.py",
+      "bake/layout_py/map_layout.py"
      ],
      "known": [
       "bake/side_pieces/city_ring.py",
@@ -3202,7 +3233,9 @@
       "bake/*/*.py",
       "tools/*.py"
      ],
-     "allow": [],
+     "allow": [
+      "bake/layout_py/map_layout.py"
+     ],
      "known": [
       "bake/tools/place_walls_census.py"
      ],
@@ -10900,6 +10933,160 @@
    "drawn_check": "tests/line_fates_smoke.gd",
    "ticket": "FEAT.456",
    "state": "settled"
+  },
+  {
+   "id": "room.transform",
+   "sees": "where a room is drawn in the frame shown: its cell and storey, its floor in its own frame, its size and centre within its cell, an open space's lift, and the chain of frames (each space's transform up to the frame shown, else the two frames' chains) that carries it there (RectIndex.room_transform)",
+   "stage": "shared layout",
+   "owner": "src/shared/map/rect_index.gd:room_transform",
+   "record": "",
+   "readers": [
+    "src/runtime/world/map_window.gd",
+    "src/runtime/world/local_space_root.gd",
+    "bake/layout_rooms/layout_emit.py",
+    "bake/layout/land_layout.py:room_transform",
+    "bake/ways/way_heights.py"
+   ],
+   "mirrors": [
+    {
+     "file": "bake/layout_py/rect_index.py:placed",
+     "of": "src/shared/map/rect_index.gd:room_transform",
+     "parity": "tests/test_room_transform_parity.py"
+    },
+    {
+     "file": "bake/layout_py/map_layout.py:rect_of",
+     "of": "src/shared/map/map_layout.gd:rect_of",
+     "parity": "tests/test_room_transform_parity.py"
+    },
+    {
+     "file": "bake/layout_py/map_layout.py:cell_of",
+     "of": "src/shared/map/map_layout.gd:cell_of",
+     "parity": "tests/test_room_transform_parity.py"
+    }
+   ],
+   "forbid": [
+    {
+     "pattern": "^def (room_transform|frame_in|frame_placed|size_offset|size_basis|units)\\(",
+     "paths": [
+      "bake/*.py",
+      "tools/*.py"
+     ],
+     "allow": [
+      "bake/layout_py/rect_index.py"
+     ],
+     "known": [],
+     "removed_by": "FEAT.599 D1: LandLayout's own room_transform, frame_in, size_offset and units deleted; it answers the reads of rect_index.placed (map_layout.Reads for the layout state)"
+    }
+   ],
+   "guards": [
+    "tests/test_room_transform_parity.py",
+    "tests/room_transform_parity_smoke.gd",
+    "tests/test_layout_seat.py"
+   ],
+   "drawn_check": "tests/local_spaces_smoke.gd (every room view the window draws stands at RectIndex.room_transform of its frame and origin)",
+   "ticket": "FEAT.599",
+   "state": "settled"
+  },
+  {
+   "id": "room.raised_face",
+   "sees": "whether a side of a room shows a raised face: the step across it is a face and its higher room is not a tree, or with no step the room itself is raised (MapPresentation.raised_face)",
+   "stage": "3l",
+   "owner": "bake/layout_py/map_presentation.py:raised_face",
+   "record": "step 3l `layout_room` pieces `raised_face` [west, north, east, south]",
+   "readers": [
+    "bake/layout_rooms/layout_emit.py",
+    "bake/room_rules/room_facts/layout.py",
+    "bake/room_rules/side_records/boundary.py",
+    "bake/edges/land_ask.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^(static func raised_face\\(|def raised_face\\()",
+     "allow": [
+      "bake/layout_py/map_presentation.py"
+     ],
+     "known": [
+      "bake/rooms/map_presentation.gd"
+     ],
+     "removed_by": "FEAT.599: the layout's Godot copies (bake/steps/layout_rooms.gd and what it calls) leave with the ruling on the Godot tests' baked fixture (wSWc's open point); 6e (bake/steps/edge_land.gd) asks it until FEAT.601"
+    }
+   ],
+   "guards": [
+    "tests/test_edges_records.py",
+    "tests/test_edges_land_if.py"
+   ],
+   "drawn_check": "tests/test_edges_records.py (the edge table the game draws: a side nobody stated under a raised face is rock, one with none stays as it was)",
+   "ticket": "FEAT.599",
+   "state": "open"
+  },
+  {
+   "id": "ground.cell_grounds",
+   "sees": "a room's nine ground cells where its ground blends with a neighbour's: kept only when a blending neighbour's ground differs from its own; water beside a dry room, a street side a wall closes and a room that blends with nothing keep none (GroundEdges.cell_grounds)",
+   "stage": "bake: ground field",
+   "owner": "bake/ground/ground_edges.gd:cell_grounds",
+   "record": "the ground record's `cg` (bake/ground/ground_choice.gd), read by the game's GroundHeight.cell_grounds; step 3l's `layout_room` pieces `grounds_differ`",
+   "readers": [
+    "bake/ground/ground_choice.gd",
+    "src/shared/map/height/ground_height.gd",
+    "bake/layout_rooms/layout_emit.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^(static func cell_grounds\\(|def cell_grounds\\()",
+     "allow": [
+      "bake/ground/ground_edges.gd"
+     ],
+     "known": [
+      "bake/layout_py/ground_edges.py"
+     ],
+     "removed_by": "FEAT.599: the ground step leaves Godot and reads the one Python rule (3l's grounds_differ asks it today)"
+    }
+   ],
+   "guards": [
+    "tests/test_layout_ground_edges.py",
+    "tests/ground_field_smoke.gd"
+   ],
+   "drawn_check": "tests/ground_field_smoke.gd (the game's GroundField draws a room's ground from the nine cells cell_grounds holds)",
+   "ticket": "FEAT.599",
+   "state": "open"
+  },
+  {
+   "id": "way.material",
+   "sees": "what a way up or down is made of: the said material (wood, stone, iron) nearest the words naming its kind, among the sentences of that kind in RoomWays' order; else what its rooms are built of (walls of stone or rock, or no walls and a masonry: stone; timber: wood); then the kind's rule (a ladder or trapdoor is wood, a rope rope, a tree bark, unsaid stairs wood in a house and stone elsewhere) (MAPEDIT.1430, MAPEDIT.1433)",
+   "stage": "3l",
+   "owner": "bake/ways/kinds.py:material_for",
+   "record": "step 3l `layout_room` pieces `ways` {up|down: {material}}; data/world/ways.json.gz#ends `way`",
+   "readers": [
+    "bake/ways/placed_ways.py",
+    "bake/layout_rooms/layout_emit.py",
+    "bake/layout_rooms/front_stairs.py"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "^(static func (said_of_kind|said_material|material_for)\\(|def (said_of_kind|said_material|material_for)\\()",
+     "paths": [
+      "bake/*.py",
+      "bake/*.gd"
+     ],
+     "allow": [
+      "bake/ways/kinds.py"
+     ],
+     "known": [
+      "bake/ways/room_ways.gd"
+     ],
+     "removed_by": "FEAT.599: the layout's Godot copies (bake/steps/layout_rooms.gd and what it calls) leave with the ruling on the Godot tests' baked fixture (wSWc's open point)"
+    }
+   ],
+   "guards": [
+    "tests/test_way_kinds.py",
+    "tests/way_kind_rules_smoke.gd"
+   ],
+   "drawn_check": "tests/stairs_smoke.gd (each kind and material builds its way in the room's view)",
+   "ticket": "FEAT.599 (MAPEDIT.1430, MAPEDIT.1433)",
+   "state": "open"
   }
  ],
  "mirror_phrases": {

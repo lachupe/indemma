@@ -42,14 +42,9 @@ def posmod(a, b):
     return value
 
 
-def roundf(x):
-    if math.isnan(x) or math.isinf(x):
-        return x
-    return float(math.floor(x + 0.5)) if x >= 0 else -float(math.floor(-x + 0.5))
-
-
-def roundi(x):
-    return int(roundf(x))
+roundf = vec32.roundf
+roundi = vec32.roundi
+snappedf = vec32.snappedf
 
 
 def floori(x):

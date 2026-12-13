@@ -14,9 +14,10 @@ from bake.layout_py import rect_index
 from bake.layout_py import room_positions
 from bake.layout_py import space_schema
 from bake.layout_py.godot_values import Vector2i, Vector3i
+from bake.shared import hand_layer_files
 from bake.shared.paths import ROOT as PROJECT
 
-STATEMENTS = "data/overlays/heights_hand.json"
+STATEMENTS = os.path.relpath(hand_layer_files.path_of("heights"), PROJECT).replace(os.sep, "/")
 DECISIONS = "data/world/bake.json"
 COMPASS = ("north", "east", "south", "west")
 OPPOSITE = {"north": "south", "south": "north", "east": "west", "west": "east"}

@@ -10,8 +10,9 @@ from bake.layout_py.godot_values import Vector3
 from bake.layout_py import map_layout
 from bake.layout_py.map_layout import HORIZONTAL as SIDES
 from bake.shared import vec32 as v32
+from bake.shared import vocab
 
-WATERY = ("WATER", "SHALLOW", "RAPIDS", "UNDERWATER")
+WATERY = vocab.terrain("water_and_under")
 PACE = {"RAPIDS": 1.8, "WATER": 1.0, "SHALLOW": 0.55, "UNDERWATER": 0.45}
 WORLD = {"west": (-1.0, 0.0), "north": (0.0, -1.0), "east": (1.0, 0.0), "south": (0.0, 1.0)}
 PASSED = 0.9

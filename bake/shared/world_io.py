@@ -32,6 +32,39 @@ from bake.shared.fineio import decode_fine, encode_fine
 from bake.shared.grid import FINE
 
 WATER_RUNS = "water.bin"
+META = "world.json"
+META_KIND = "world_meta"
+META_BY = "land.world_meta"
+
+
+def meta_kind(stage):
+    return "%s.%s" % (META_KIND, stage)
+
+
+def put_meta(store, data, stage):
+    """world.json's bytes as the world bake of stage `stage` leaves them before its release tail, one piece: what steps 7p, 7c and 7s read
+    (WorldFolder(meta=...)) in place of a world.json in step 7's folder."""
+    with store.tx() as tx:
+        tx.put_bytes(meta_kind(stage), META, bytes(data), META_BY)
+        return dict(tx.puts)
+
+
+def meta_of(reader, stage):
+    """The world.json bytes put_meta() put for `stage`; raises LookupError where the world bake has not put them."""
+    data = reader.get_bytes(meta_kind(stage), META)
+    if data is None:
+        raise LookupError("no %s piece in the store: the world bake of stage %s has not put its world.json" % (meta_kind(stage), stage))
+    return bytes(data)
+
+
+def stored_meta(stage):
+    """meta_of() read from the bake's piece store."""
+    from bake.shared.store import Store, store_path
+    store = Store(store_path(), create=False)
+    try:
+        return meta_of(store.reader(), stage)
+    finally:
+        store.close()
 
 
 def inflate(path):
@@ -151,14 +184,22 @@ def rim_rounded(doc):
 
 class WorldFolder:
     """A baked world folder: each file decoded once, on first use; with `held`, what is written kept in memory until flush(). With `out`,
-    a release step's pair: read from `folder` (its in/), written into `out` (its out/), a file written read back from what was written."""
+    a release step's pair: read from `folder` (its in/), written into `out` (its out/), a file written read back from what was written.
+    With `meta`, world.json's bytes (meta_of()): the world.json read until one is written into `out`."""
 
-    def __init__(self, folder, held=False, out=None):
-        self.folder = folder
-        self.out = out or folder
+    def __init__(self, folder, held=False, out=None, meta=None):
+        self.folder = os.fspath(folder)
+        self.out = os.fspath(out) if out else self.folder
         self._cache = {}
         self._parsed = {}
         self._held = {} if held else None
+        self._meta = None if meta is None else bytes(meta)
+
+    def __fspath__(self):
+        return self.folder
+
+    def _given(self, name):
+        return name == META and self._meta is not None and not (self.out != self.folder and os.path.exists(os.path.join(self.out, name)))
 
     def path(self, name):
         written = os.path.join(self.out, name)
@@ -169,6 +210,8 @@ class WorldFolder:
     def exists(self, name):
         if self._held is not None and name in self._held:
             return self._held[name] is not None
+        if self._given(name):
+            return True
         return os.path.exists(self.path(name))
 
     has = exists
@@ -178,6 +221,8 @@ class WorldFolder:
             if self._held[name] is None:
                 raise FileNotFoundError(self.path(name))
             return self._held[name]
+        if self._given(name):
+            return self._meta
         with open(self.path(name), "rb") as handle:
             return handle.read()
 
@@ -185,7 +230,8 @@ class WorldFolder:
         return self.read_bytes(name).decode("utf-8")
 
     def size(self, name):
-        return len(self.read_bytes(name)) if self._held is not None and name in self._held else os.path.getsize(self.path(name))
+        held = self._held is not None and name in self._held
+        return len(self.read_bytes(name)) if held or self._given(name) else os.path.getsize(self.path(name))
 
     def write_bytes(self, name, data):
         self._cache.clear()

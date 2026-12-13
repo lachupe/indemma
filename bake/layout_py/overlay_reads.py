@@ -1,66 +1,28 @@
 """What the overlay says of one room that paths read (MapOverlay.resolve's path_course and boundaries, room_props), over the overlay
-state a boundary dump holds.
-
-resolve() lays the terrain, region and room patches over each other, then adds look keys of its own. The keys read here are
-room-patch keys: check_scope() refuses an overlay whose terrain, region or area patches carry one, as the one reader would then
-have to lay them."""
+state a boundary dump holds: each field laid through the room's terrain, region and own patch as RoomLook lays them (room_facts
+overlay.Inheritance, the one resolver)."""
 from __future__ import annotations
 
 import hashlib
-import json
-import os
 
-from bake.shared import code_ran
-from bake.shared.common import PROJECT
+from bake.room_rules.room_facts.overlay import Inheritance
+from bake.room_rules.room_facts.world import is_span, kind_of, side_of
 
-PATCH_KEYS = ("path_course", "boundaries", "props", "baked_props", "add", "hand", "remove", "suppress", "place", "fingerprints")
-SECTIONS = ("terrain", "regions", "areas")
-RULES = "data/props/rules.json"
+FIELDS = ("path_course", "boundaries", "props", "baked_props", "add", "hand", "note", "remove", "suppress", "place", "fingerprints")
 DOORWAY_KINDS = ("archway", "portcullis")
 LISTED = "listed"
 NOTE_PREFIX = "props: "
 
 
-class ScopeError(ValueError):
-    pass
-
-
-@code_ran.memo()
-def kinds(project=PROJECT):
-    with open(os.path.join(project, RULES), encoding="utf-8") as handle:
-        return json.load(handle).get("kinds", {})
-
-
-def kind_of(name):
-    return name.split("@")[0].split(":")[0]
-
-
-def side_of(name):
-    parts = name.split("@")
-    return parts[1] if len(parts) > 1 else ""
-
-
-def is_span(kind):
-    return kinds().get(kind, {}).get("place", "") == "span"
-
-
-def check_scope(overlay):
-    for section in SECTIONS:
-        for name, patch in overlay.data[section].items():
-            if isinstance(patch, dict) and any(key in patch for key in PATCH_KEYS):
-                raise ScopeError("the %s patch %s carries a key of a room patch: %s" % (section, name, [k for k in PATCH_KEYS if k in patch]))
-
-
 class OverlayReads:
-    def __init__(self, layout, overlay):
+    def __init__(self, layout, overlay, view, terrain_of):
+        """`view` the room rules' catalogue over the layout's (rule_views.CatalogueView), `terrain_of` PlaceFloor.terrain_of()."""
         self.layout = layout
-        self.rooms = overlay.data["rooms"]
         self.empty = {}
-        check_scope(overlay)
+        self.inherit = Inheritance(overlay.data, FIELDS, lambda rid: view.field(rid, "area"), terrain_of)
 
     def patch_of(self, rid):
-        patch = self.rooms.get(rid)
-        return patch if isinstance(patch, dict) else self.empty
+        return self.inherit.of(rid)
 
     def path_course(self, rid):
         return self.patch_of(rid).get("path_course", self.empty)

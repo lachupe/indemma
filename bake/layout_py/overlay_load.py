@@ -8,9 +8,9 @@ import copy
 import os
 
 from bake.inputs import overlay_layer
-from bake.layout_py.godot_values import NULL_CALLABLE, GodotObject, Opaque, PackedInt32Array, native, parse_json, read_json, stringify
+from bake.layout_py.godot_values import NULL_CALLABLE, GodotObject, Opaque, PackedInt32Array, load_json, native, parse_json, stringify
 from bake.layout_py import godot_math as gm
-from bake.layout_py import overlay_schema, space_ids, space_schema
+from bake.layout_py import overlay_check, overlay_schema, space_ids, space_schema
 from bake.layout_py.overlay_schema import GROUPS, SCHEMA, SCHEMA_V3, empty, is_found
 from bake.layout_py.space_ids import bound_key, bound_space_id, stored_key, way_key, way_of
 from bake.room_rules.room_facts import overlay as room_overlay
@@ -163,6 +163,9 @@ def read_file(candidate, path, table, warnings, props_layer=False):
         for key, patch in section.items():
             if not isinstance(patch, dict):
                 raise OverlayError("Overlay entry %s/%s must be an object in %s" % (group, key, path))
+            reason = overlay_check.entry_error(group, key, patch, path)
+            if reason:
+                raise OverlayError(reason)
     if props_layer:
         rooms = candidate.get("rooms", {})
         for key in list(rooms):
@@ -213,6 +216,7 @@ def note_layer(index_of, paths, path, index, candidate):
             keys.setdefault(key, PackedInt32Array()).append(index)
 
 
+
 def revalidate(data, catalogue, warnings):
     for rid, entry in data["rooms"].items():
         if rid.startswith(SERVER_PREFIX) or stored_key(rid):
@@ -235,14 +239,14 @@ def props_candidate(props):
 def load_files(catalogue, project, props=None, props_path="", found_land=None, layers=None):
     """OverlayMerge.load_files() over `layers` (MapOverlay.shipped() where None), every layer under the edited one (a bake's load names
     none edited, the game's overlay included): the MapOverlay object. `found_land` the bound found_land.json (layout_found.read_found_land), kept where found.json is."""
-    table_doc = read_json(os.path.join(project, SPACE_IDS))
+    table_doc = load_json(os.path.join(project, SPACE_IDS))
     table = table_doc["ids"] if isinstance(table_doc, dict) and isinstance(table_doc.get("ids"), dict) else {}
     merged, under, loaded, found, unplaced, warnings = empty(), empty(), [], {}, {}, []
     index_of, paths = {}, []
     paths_read = shipped(props_path if props is not None else "") if layers is None else layers
     for index, path in enumerate(paths_read):
         props_layer = not path.startswith(RES)
-        candidate = props_candidate(props) if props_layer else read_json(os.path.join(project, path[len(RES):]))
+        candidate = props_candidate(props) if props_layer else load_json(os.path.join(project, path[len(RES):]))
         candidate = read_file(candidate, path, table, warnings, props_layer)
         if is_found(candidate):
             bind_found(candidate, catalogue)

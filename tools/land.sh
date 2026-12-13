@@ -579,7 +579,7 @@ for round in 1 2 3; do
   fi
   # The bake, decided here (the user, 2026-11-07: "land.sh recognizes when baking is required and when not"). bake/needs.py on
   # the merge result is the one answer: fresh (0) lands with the gate alone; anything else needs a bake, which --bake runs here
-  # (bake/release.sh --run --no-found, its own verify at the end, then one commit of what the manifest lists); without --bake it
+  # (bake/release.sh --run, its own verify at the end, then one commit of what the manifest lists); without --bake it
   # stops and says so (exit 5), nothing pushed. Round 1 decides; a later round again only when main brought a bake input.
   if (( round == 1 || replan )) && [[ -f bake/needs.py ]]; then
     stale_map=(); held_map="$(python3 tools/store_paths.py map 2>/dev/null)" && [[ -e "$held_map/map.txt" ]] && stale_map=(--map "$held_map")
@@ -609,7 +609,7 @@ for round in 1 2 3; do
       GATE_PHASE=before run_tests "$base" || { note "tests failed ($result) before the bake; nothing baked, nothing pushed" >&2; exit 1; }
       gated_before_bake=1
       push_args="--take-mine --only=world"
-      release_args=(--run --no-found ${bake_resume:+"--resume=$bake_resume"} ${bake_from:+"--from=$bake_from"} ${bake_manual:+"$bake_manual"} ${bake_record:+"--kept-record=$bake_record"})
+      release_args=(--run ${bake_resume:+"--resume=$bake_resume"} ${bake_from:+"--from=$bake_from"} ${bake_manual:+"$bake_manual"} ${bake_record:+"--kept-record=$bake_record"})
       note "a bake is needed (${stale%%$'\n'*}): bake/release.sh ${release_args[*]}"
       source "$(dirname "${BASH_SOURCE[0]}")/lib/disk_floor.sh"
       disk_floor_ok "$PWD" "the release bake for $branch" || exit 6

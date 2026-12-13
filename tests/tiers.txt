@@ -887,6 +887,7 @@ held_nodes_smoke fast own
 char_moments_smoke fast
 offline_kind_contract_smoke fast
 offline_wizard_smoke fast
+room_transform_parity_smoke fast
 client_settings_smoke fast
 item_condition_smoke fast
 character_sheet_layout_smoke fast

@@ -10,9 +10,9 @@ from bake.layout_py import map_layout as ml
 from bake.layout_py import overlay_schema
 from bake.layout_py import space_schema
 from bake.layout_py.godot_values import Vector2
-from bake.shared import grid
+from bake.shared import grid, vocab
 
-SIDE_DOOR_TERRAINS = ("TUNNEL", "CAVERN", "INDOORS")
+SIDE_DOOR_TERRAINS = vocab.terrain("side_door_dug")
 SIDE_DOOR_GROUNDS = ("FIELD", "FOREST", "HILLS", "MOUNTAINS", "BRUSH", "ROAD", "SHALLOW", "CITY", "WATER", "RAPIDS")
 MARKER = "waymark"
 ONE_BUILDING = 2
@@ -102,10 +102,6 @@ def drawn_look(layout, record, portal, hand):
     return "none"
 
 
-def snappedf(value, step):
-    return math.floor(value / step + 0.5) * step if step != 0 else value
-
-
 def hand_front(direction, at, size):
     side = _find(ml.HORIZONTAL, direction)
     out = {}
@@ -114,13 +110,13 @@ def hand_front(direction, at, size):
     normal = Vector2(float(ml.OFFSETS[side][0]), float(ml.OFFSETS[side][1]))
     across_x = gm.is_zero_approx32(normal[0])
     if isinstance(at, Vector2):
-        out["along"] = snappedf(at[0] if across_x else at[1], 0.01)
+        out["along"] = gm.snappedf(at[0] if across_x else at[1], 0.01)
     if isinstance(size, Vector2):
         width = size[0] if across_x else size[1]
         depth = size[1] if across_x else size[0]
         if width > 0.0 and depth > 0.0 and width < grid.CELL_UNITS and depth < grid.CELL_UNITS:
-            out["width"] = snappedf(width, 0.01)
-            out["depth"] = snappedf(depth, 0.01)
+            out["width"] = gm.snappedf(width, 0.01)
+            out["depth"] = gm.snappedf(depth, 0.01)
     return out
 
 

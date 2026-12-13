@@ -8,7 +8,7 @@ import hashlib
 import json
 import os
 
-from bake.layout_py.godot_values import GodotObject, native, read_json, var_to_str, godot_str
+from bake.layout_py.godot_values import GodotObject, native, load_json, var_to_str, godot_str
 from bake.layout_py.map_layout import catalogue, put
 from bake.room_rules.room_facts import words
 from bake.shared import vocab
@@ -187,7 +187,7 @@ def load_file(project):
     where Godot falls back to the defaults with a pushed error."""
     settings = new()
     path = os.path.join(project, PATH[len("res://"):])
-    apply(settings, read_json(path))
+    apply(settings, load_json(path))
     settings.props["source"] = PATH
     settings.props["_regexes"] = {member: native("RegEx") for member in PATTERNS}
     return settings

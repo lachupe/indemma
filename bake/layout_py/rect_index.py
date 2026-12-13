@@ -5,7 +5,7 @@ import math
 from bake.layout_py import godot_math as gm
 from bake.layout_py import map_layout
 from bake.layout_py.godot_values import Vector3i
-from bake.room_rules.side_records.geometry import godot_round, line_hash
+from bake.room_rules.side_records.geometry import line_hash
 from bake.shared import vec32 as v32
 from bake.layout_py.godot_values import Rect2, Vector2, Vector3, Vector3i
 from bake.shared import grid
@@ -127,18 +127,23 @@ def units(cell):
 
 
 def frame_in(layout, frame, outer):
-    from bake.layout_py import map_layout
+    return frame_placed(map_layout.Reads(layout), frame, outer)
+
+
+def frame_placed(reads, frame, outer):
     placed = gm.IDENTITY
     up = frame
     steps = 0
-    spaces = layout.frames.spaces
-    while up != outer and up in spaces and steps < 64:
-        placed = gm.transform_mul(spaces[up]["transform"], placed)
-        up = spaces[up]["parent"]
+    while up != outer and steps < 64:
+        held = reads.frame_placing(up)
+        if held is None:
+            break
+        placed = gm.transform_mul(held[0], placed)
+        up = held[1]
         steps += 1
     if up == outer:
         return placed
-    return gm.transform_mul(gm.transform_affine_inverse(map_layout.chain_of(layout, outer)), map_layout.chain_of(layout, frame))
+    return gm.transform_mul(gm.transform_affine_inverse(reads.chain_of(outer)), reads.chain_of(frame))
 
 
 def joined(layout, a, b):
@@ -154,14 +159,6 @@ WALK_SAMPLE = 1.0
 WALK_ASIDE = 0.25
 WALK_RISE = 2.0 * grid.LEVEL_HEIGHT
 FRONT_CLEAR = 0.0001
-
-
-def expand_to(rect, point):
-    begin_x, begin_y = rect[0], rect[1]
-    end_x, end_y = v32.end(rect)
-    begin_x, begin_y = min(begin_x, point[0]), min(begin_y, point[1])
-    end_x, end_y = max(end_x, point[0]), max(end_y, point[1])
-    return begin_x, begin_y, v32.r(end_x - begin_x), v32.r(end_y - begin_y)
 
 
 def pick_room(layout, point, frame, storey, prefer=""):
@@ -242,15 +239,21 @@ def relief_scale(layout, rid):
 
 
 def size_basis(layout, rid):
-    size = v32.mul(map_layout.dims_of(layout, rid), relief_scale(layout, rid))
+    return basis_of(map_layout.dims_of(layout, rid), relief_scale(layout, rid))
+
+
+def basis_of(dims, scale):
+    size = v32.mul(dims, scale)
     return v32.IDENTITY if size == (1.0, 1.0) else v32.basis_scale((size[0], 1.0, size[1]))
 
 
 def size_offset(layout, rid):
-    if rid not in layout.rects.centres:
+    return offset_of(layout.rects.centres.get(rid), map_layout.cell_of(layout, rid))
+
+
+def offset_of(centre, cell):
+    if centre is None:
         return (0.0, 0.0, 0.0)
-    cell = map_layout.cell_of(layout, rid)
-    centre = layout.rects.centres[rid]
     return v32.v3((centre[0] - cell[0]) * grid.CELL_UNITS, 0.0, -(centre[1] - cell[1]) * grid.CELL_UNITS)
 
 
@@ -260,16 +263,21 @@ def open_lift(layout, rid):
 
 
 def room_transform(layout, rid, active="", origin=gm.ZERO3I):
-    from bake.layout_py import ground_choice
-    frame = map_layout.frame_of(layout, rid)
-    cell = map_layout.cell_of(layout, rid)
+    return placed(map_layout.Reads(layout), rid, active, origin)
+
+
+def placed(reads, rid, active="", origin=gm.ZERO3I):
+    frame = reads.frame_of(rid)
+    cell = reads.cell_of(rid)
+    basis = basis_of(reads.dims_of(rid), reads.relief_scale(rid))
+    offset = offset_of(reads.centre(rid), cell)
     if frame == active:
         step = gm.sub3i(cell, origin)
-        return gm.transform(size_basis(layout, rid), gm.add3(gm.v3(step[0] * grid.CELL_UNITS, step[2] * grid.LEVEL_HEIGHT + ground_choice.room_floor(layout, rid),
-                                                                 -step[1] * grid.CELL_UNITS), size_offset(layout, rid)))
+        return gm.transform(basis, gm.add3(gm.v3(step[0] * grid.CELL_UNITS, step[2] * grid.LEVEL_HEIGHT + reads.room_floor(rid),
+                                                 -step[1] * grid.CELL_UNITS), offset))
     shift = gm.transform(gm.IDENTITY_BASIS, gm.mul3(units(origin), -1.0))
-    own = gm.transform(size_basis(layout, rid), gm.add3(gm.add3(units(cell), size_offset(layout, rid)), gm.mul3(gm.UP, open_lift(layout, rid))))
-    return gm.transform_mul(gm.transform_mul(shift, frame_in(layout, frame, active)), own)
+    own = gm.transform(basis, gm.add3(gm.add3(units(cell), offset), gm.mul3(gm.UP, reads.open_lift(rid))))
+    return gm.transform_mul(gm.transform_mul(shift, frame_placed(reads, frame, active)), own)
 
 
 def side_normal(side):
@@ -293,7 +301,7 @@ def way_stretch(layout, rid, side):
     for k, cell in enumerate(cells):
         if not [room for room in map_layout.rooms_at(layout, frame, cell) if room != rid]:
             return k
-    return (len(cells) - 1) // 2
+    return gm.idiv(len(cells) - 1, 2)
 
 
 def door_local(layout, rid, side):
@@ -330,7 +338,7 @@ def stands_at(layout, frame, level, at, except_, masses):
         record = layout.frames.spaces[space]
         if record["display"] == "miniature":
             local = v32.transform_xform(v32.transform_affine_inverse(tuple(record["transform"])), at)
-            if stands_at(layout, space, godot_round(local[1] / grid.LEVEL_HEIGHT), local, except_, map_layout.holes(layout, space)):
+            if stands_at(layout, space, gm.roundi(local[1] / grid.LEVEL_HEIGHT), local, except_, map_layout.holes(layout, space)):
                 return True
         elif footprint_holds(record, at) and str(map_layout.front_way(layout, space).get("to", "")) not in except_:
             return True

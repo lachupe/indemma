@@ -45,7 +45,7 @@ CODE = {name: tuple(record["python"]) for name, record in _CODES.items()}
 CODE_STOP = {name: tuple(record.get("stop", ())) + ("bake.needs",) + NO_BYTES for name, record in _CODES.items()}
 GODOT_CODE = {
     "far_tiles": ("bake/steps/far_tiles.gd",),
-    "far_rasters": ("bake/steps/far_rasters.gd",),
+    "far_rasters_produce": ("bake/steps/far_rasters.gd",),
     "room_tiles_produce": ("bake/room_tiles/produce.gd",),
 }
 

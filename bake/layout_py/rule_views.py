@@ -46,6 +46,35 @@ class LayoutBeside:
         return [str(room) for rooms in cells.values() for room in rooms]
 
 
+class SpacesView:
+    WORLD = map_layout.WORLD
+
+    def __init__(self, layout):
+        self.layout = layout
+
+    def space_of(self, rid):
+        return map_layout.space_of(self.layout, rid)
+
+    def family_of(self, space):
+        frames = self.layout.frames
+        found = frames.spaces[space] if space in frames.spaces else frames.groups.get(space, {})
+        return str(found.get("family", ""))
+
+    def space_rooms(self, space):
+        return [str(room) for rooms in self.layout.frames.cells.get(space, {}).values() for room in rooms]
+
+
+def terrain_reader(catalogue, overlay, layout):
+    """PlaceFloor.terrain_of() over the layout's state as it stands when first asked: the room rules' Floors, made on the first ask."""
+    made = []
+
+    def terrain_of(rid):
+        if not made:
+            made.append(floor_mod.Floors(CatalogueView(catalogue), OverlayView(overlay), SpacesView(layout)))
+        return made[0].terrain_of(rid)
+    return terrain_of
+
+
 class Reads:
     def __init__(self, catalogue, overlay, layout):
         self.catalogue = CatalogueView(catalogue)

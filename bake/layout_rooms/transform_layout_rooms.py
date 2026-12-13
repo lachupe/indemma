@@ -71,9 +71,9 @@ def lay_out(map_path, people_path, props, props_layer, project=PROJECT, land=Non
     3l's no land; `state` an already loaded state, the found tool's), place(), then the vertical seat over the way rules on the live
     state."""
     from bake.layout_py import layout_load
-    from bake.layout_py.godot_values import read_json
+    from bake.layout_py.godot_values import load_json
     if state is None:
-        state = layout_load.load(map_path, project, read_json(people_path), props, props_layer, land=land)
+        state = layout_load.load(map_path, project, load_json(people_path), props, props_layer, land=land)
     place(state, land.surface if land is not None else None)
     return seated(state, map_path, people_path, props, project, land)
 

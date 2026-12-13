@@ -47,7 +47,7 @@ MIN_DRAWN_STEP = 1.5
 RULE_LEDGES = True
 EASE_RISE = 2.4
 PATTERNS = {
-    "ridge": r"\b(?:edge|ridge|crest|ledge|plateau|top|summit|cliffs?|scarp|bluffs?|rise|hilltop|heights|tableland|shelf)\b",
+    "ridge": r"\b(?:" + "|".join(("edge", "ridge", "crest", "ledge", "plateau", "top", "summit", "cliffs?", "scarp", "bluffs?", "rise", "hilltop", "heights", "tableland", "shelf")) + r")\b",
     "ramp": r"\b(?:ramps?|slopes?|sloping|inclines?|stairs?|steps|stairway|staircase|descends?|ascends?|climbs?)\b",
     "shaft": r"\b(?:shafts?|chimneys?|holes?|pits?|wells?|ladders?|ropes?|crevices?|fissures?|chutes?|trapdoors?)\b",
     "tree": r"\b(?:trees?|branch(?:es)?|boughs?|canopy|treetops?|trunk|flets?|talans?|oak|beech|pine|fir|mallorn|nest)\b",
@@ -68,10 +68,6 @@ SIDES = map_layout.HORIZONTAL
 OPPOSITE = {"west": "east", "east": "west", "north": "south", "south": "north"}
 OPEN, ROOFED, UNDERGROUND = sky_mod.OPEN, sky_mod.ROOFED, sky_mod.UNDERGROUND
 CMP_EPSILON = 0.00001
-
-
-def snappedf(value, step):
-    return math.floor(value / step + 0.5) * step
 
 
 def is_equal_approx(a, b):
@@ -288,7 +284,7 @@ class Solver:
         side = self.side_between(lower, upper)
         if rise <= SAME or side < 0 or upper in self.of_room(lower, SIDES[side]) or lower in self.of_room(upper, SIDES[(side + 2) % 4]):
             return
-        pair["ledge_shape"] = self.ledge_shape(pair, snappedf(rise, 0.01))
+        pair["ledge_shape"] = self.ledge_shape(pair, godot_math.snappedf(rise, 0.01))
 
     def find_pairs(self):
         layout = self.layout
@@ -664,7 +660,7 @@ class Solver:
             if is_rule_ledge(pair):
                 rise = max(step, MIN_DRAWN_STEP)
                 pair["step_by"] = "a ledge by the map-wide rule (FIX.125): %s, at least %.2f" % (pair["step_by"], MIN_DRAWN_STEP)
-                pair["ledge"]["rise"] = snappedf(rise, 0.01)
+                pair["ledge"]["rise"] = godot_math.snappedf(rise, 0.01)
                 pair["step"] = float(pair["ledge"]["rise"])
                 why.append("the way up from %s to %s is a ledge by the map-wide rule, rising %.2f: a face between them" % (
                     self.room_name(str(pair["lower"])), self.room_name(str(pair["upper"])), float(pair["step"])))
@@ -678,10 +674,10 @@ class Solver:
             if "ledge" in pair and not is_rule_ledge(pair):
                 reach = clampf(MIN_DRAWN_STEP - land, HAND_REACH, HAND_REACH + LEDGE_OVERREACH)
             if "ledge" in pair:
-                pair["wanted"] = snappedf(clampf(pair_step - land, 0.0, reach), 0.01)
+                pair["wanted"] = godot_math.snappedf(clampf(pair_step - land, 0.0, reach), 0.01)
                 pair["against_land"] = reach + land < MIN_STEP
             else:
-                pair["wanted"] = snappedf(max(pair_step - land, 0.0), 0.01)
+                pair["wanted"] = godot_math.snappedf(max(pair_step - land, 0.0), 0.01)
                 pair["against_land"] = float(pair["wanted"]) > HAND_REACH
             if pair_step - land > reach and not bool(pair["against_land"]):
                 why.append("the land under %s stands %.2f over %s, which is up: raised as far as %s, %.2f, and a step of %.2f left" % (
@@ -736,7 +732,7 @@ class Solver:
         lowest = math.inf
         highest = -math.inf
         for room in rooms:
-            result[room] = snappedf(solved[index[room]] - base, 0.01)
+            result[room] = godot_math.snappedf(solved[index[room]] - base, 0.01)
             lowest = min(lowest, float(result[room]))
             highest = max(highest, float(result[room]))
         if not ledged and highest - lowest > TOWER_CLIMB + SAME:
@@ -765,7 +761,7 @@ class Solver:
         for pair in group["pairs"]:
             pair["raised"] = True
             got = float(result[str(pair["upper"])]) - float(result[str(pair["lower"])])
-            pair["got"] = snappedf(got, 0.01)
+            pair["got"] = godot_math.snappedf(got, 0.01)
             if not bool(pair["against_land"]) and abs(got - float(pair["wanted"])) > SAME:
                 why.append("the way up from %s to %s is raised %.2f, not its %.2f: the ways round the group do not close"
                            % (self.room_name(str(pair["lower"])), self.room_name(str(pair["upper"])), got, float(pair["wanted"])))
@@ -1013,7 +1009,7 @@ class Solver:
                 side = self.side_between(source, to)
                 if side < 0:
                     continue
-                border = {"side": side, "to": to, "rise": snappedf(rise, 0.01),
+                border = {"side": side, "to": to, "rise": godot_math.snappedf(rise, 0.01),
                           "joined": to in self.of_room(source, SIDES[side]) or source in self.of_room(to, SIDES[(side + 2) % 4])}
                 if "ledge_shape" in pair and not bool(border["joined"]):
                     for key, value in pair["ledge_shape"].items():
