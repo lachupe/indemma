@@ -18,7 +18,7 @@ In order ([goals.md](goals.md) holds the list of unfinished topics):
    config tree, setup and line engine, the Windows check.
 4. Fast loop (goal 4): the bake in Python with steps that talk through the store and resume alone (FEAT.586, PERF.79,
    PERF.80), then the land stages (PERF.76-78).
-5. Parallel tracks (goals 5-8 in [goals.md](goals.md)): Performance (`room-build-track.md`), UX & UI, Bake reshaping (`bake-track.md`), and Improving visuals ([visuals-track.md](visuals-track.md), FEAT.609-613).
+5. Parallel tracks (goals 5-8 in [goals.md](goals.md)): Performance (`room-build-track.md`), UX & UI, Bake reshaping (`bake-track.md`), and Improving visuals ([visuals-track.md](visuals-track.md), FEAT.609-614).
 
 ## Next
 

@@ -22,7 +22,8 @@ Each slice is one ticket and one branch, gated and pictured before the next buil
 | 2 | FEAT.610 | Warm local town lighting and dusk/night emissive building windows (clustered non-shadow lantern pools on Forward+, emissive window masks driven by daylight) | no |
 | 3 | FEAT.611 | Unlock PBR roughness and specular response in `palette.gdshader` (per-material roughness/ORM maps or procedural micro-roughness, sky radiance grazing on slate, stone, timber, and iron) | no |
 | 4 | FEAT.612 | Town architectural silhouettes, hero props, and wall-to-ground grounding (Bree half-timbered facades with plinths, overhanging upper storeys, gables/dormers, raised curbs, wall-hugging stalls/barrels/carts, textured hero fountain) | yes (layout/props where placed) |
-| 5 | FEAT.613 | Town ground macro-variation and oblique town camera framing (organic plaza/road edges, moss/damp/puddle macro noise, diagonal oblique default town view) | no |
+| 5 | FEAT.613 | Town ground macro-variation, organic road/plaza borders, and puddle pooling (moss/damp/wall-grime noise, curved road transitions, low-spot puddles in `terrain_body.gdshaderinc`) | no |
+| 6 | FEAT.614 | Oblique 3/4 town camera framing and diagonal default yaw (~35-45 deg pitch, ~25-35 deg yaw so facades, lanterns, sky rim, and grazing specular reflections show cleanly) | no |
 
 ## How to verify
 
