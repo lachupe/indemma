@@ -44,7 +44,6 @@ import sys
 import time
 
 from bake import recipe
-from bake.props import kinds as props_kinds, pieces
 from bake.shared import common, manifest, paths, reads
 
 STORE = "store"
@@ -917,7 +916,8 @@ def run(tag, work, command, from_run=None, manual_from=None):
     record_file = os.path.join(tmp, RECORD)
     from bake.shared import step_record
     env.pop(step_record.PARENT, None)
-    if godot and (STORE, props_kinds.ROOM) in code.reads:
+    if godot and (STORE, "props_room") in code.reads:
+        from bake.props import pieces
         env[PROPS_ENV] = pieces.write_layer(pieces.load(), os.path.join(tmp, "props"))
     if godot:
         xdg = os.path.join(tmp, "xdg")
