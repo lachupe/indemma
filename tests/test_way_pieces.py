@@ -195,6 +195,32 @@ class Pieces(unittest.TestCase):
                         found.append(rel)
         self.assertEqual(found, [])
 
+    def test_the_gates_need_the_way_bake(self):
+        folder = Folder(self)
+        with self.assertRaises(way_records.NoWayBake):
+            gate_pieces.step(folder.store, folder.world, say=lambda _m: None)
+        folder.bake()
+        before = folder.store.reader().all(gate_pieces.KIND)
+        self.assertTrue(before)
+        with folder.store.tx() as tx:
+            tx.forget([way_pieces.BY])
+        with self.assertRaises(way_records.NoWayBake):
+            gate_pieces.step(folder.store, folder.world, say=lambda _m: None)
+        self.assertEqual(folder.store.reader().all(gate_pieces.KIND), before)
+
+    def test_the_gates_need_the_surface(self):
+        folder = Folder(self)
+        folder.bake()
+        os.remove(os.path.join(folder.world, "surface.json"))
+        with self.assertRaises(FileNotFoundError):
+            gate_pieces.step(folder.store, folder.world, say=lambda _m: None)
+
+    def test_the_shell_reads_no_records_only_where_no_store_is_named(self):
+        folder = Folder(self)
+        self.assertIsNone(way_records.shell_input(None))
+        with self.assertRaises(way_records.NoWayBake):
+            way_records.shell_input(folder.store.path)
+
 
 if __name__ == "__main__":
     unittest.main()

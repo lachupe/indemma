@@ -14,7 +14,6 @@ room's frame (bake/ways/way_records.py RoomFrame, FIX.905).
 
     python3 -m unittest tests.test_way_records_contract
 """
-# reads: world
 import json
 import os
 import re
@@ -152,7 +151,7 @@ class Records(unittest.TestCase):
         self.assertEqual([round(v, 2) for v in way_records.hole_box(a, cell)], [0.8, 1.1, 5.5, 2.9])
 
     def test_a_way_over_the_ground_or_an_arrow_has_no_opening_of_its_own(self):
-        end = {"at": [0.0, 0.0], "facing": 0.0, "size": [2.0, 2.0], "way": "steps", "placed_by": "ground", "ground": True}   # encode() gives it no shape
+        end = {"at": [0.0, 0.0], "facing": 0.0, "size": [2.0, 2.0], "way": "steps", "placed_by": "ground", "ground": True}
         a = way_records.anchor_of(end)
         self.assertIsNone(way_records.hole_box(a, way_records.RoomFrame((0.0, 0.0))))
         self.assertIsNone(way_records.piece_box("down", a, way_records.RoomFrame((0.0, 0.0))))
@@ -229,12 +228,14 @@ class Records(unittest.TestCase):
         store_path = os.path.join(folder.name, "empty.sqlite")
         store = Store(store_path)
         self.addCleanup(store.close)
-        self.assertIsNone(way_records.base(store.reader()))
-        self.assertIsNone(way_records.taken(store))
+        with self.assertRaises(way_records.NoWayBake):
+            way_records.base(store.reader())
+        with self.assertRaises(way_records.NoWayBake):
+            way_records.taken(store)
         self.assertFalse(hasattr(way_records, "last_world"))
         out_dir = os.path.join(folder.name, "out")
-        with contextlib.redirect_stdout(io.StringIO()):
-            self.assertEqual(way_export.main(["export", "--out=" + out_dir, "--store=" + store_path]), 1)
+        with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(way_records.NoWayBake):
+            way_export.main(["export", "--out=" + out_dir, "--store=" + store_path])
         self.assertFalse(os.path.exists(way_records.path_in(out_dir)))
 
     def test_way_export_cli_writes_into_out_folder(self):

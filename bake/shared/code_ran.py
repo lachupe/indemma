@@ -539,13 +539,17 @@ class Kept:
     def settle(self, tx, run):
         """Keep the code set after `run` (the step's record, ended): the found set joined with what ran when it was current, else what ran. Returns
         the state to store (the step row's code)."""
-        ran = run.code()
-        kept = dict(self.recorded, **ran) if self.current and self.recorded else ran
-        key = keep(tx, self.step, kept) if kept else ""
+        key = self.hold(tx, run).partition("|")[0]
         if self.key and self.key != key:
             drop(tx, self.step, self.key)
         self.key = key
         return key + "|" + self.static
+
+    def hold(self, tx, run):
+        """The state settle() would keep, its set put and nothing dropped: the code of a run still going (the step's checkpoint, bake/shared/dirty.py)."""
+        ran = run.code()
+        kept = dict(self.recorded, **ran) if self.current and self.recorded else ran
+        return (keep(tx, self.step, kept) if kept else "") + "|" + self.static
 
     def line(self, read_back, redone):
         """The step's one line: how many of its pieces were read back and how many were redone for the code, and which files."""

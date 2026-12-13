@@ -32,12 +32,18 @@ import shlex
 import sys
 from typing import NamedTuple
 
+from bake.edges import transform_edges
+from bake.facts import transform_facts
 from bake.inputs import hand_receipts
 from bake.land import landform_field
 from bake.layout import baked_layout
+from bake.layout_rooms import transform_layout_rooms
+from bake.people import transform_people
+from bake.props import transform_props
 from bake.props import godot_bridge as props_bridge
 from bake.props import kinds as props_kinds
 from bake.room_tiles import kinds as room_tiles_kinds
+from bake.rooms import transform_rooms
 from bake.shared import code_ran, hand_layer_files
 from bake.shared.common import PROJECT
 from bake.shared.manifest import WAYS_RECORDS
@@ -142,7 +148,7 @@ SIDE_KINDS = ("frame_land.code", "frame_land:out", "frame_land_view.code", "fram
               "side_census:out", "side_census_view.code", "side_census_view:common", "side_census_view:in", "side_first.code", "side_first:cand",
               "side_laid.code", "side_laid:cand", "side_models.code", "side_models:size", "side_plan.code", "side_plan:given", "side_view.code",
               "side_view:global", "side_view:key", "side_view:land", "side_view:world")
-FIELD_PARTS = ("code", "ctx", "tile", "tile_in")
+FIELD_PARTS = ("code", "ctx", "room", "tile", "tile_in")
 WORLD_KINDS = stage_kinds("world") + tuple("planes.world." + part for part in PLANES_KINDS) + (
     constraint_pieces.inputs_kind("world"), hand_receipts.book_kind("world"))
 CONSTRAINT_KINDS = (constraint_pieces.PLATE, constraint_pieces.CUTS, constraint_pieces.CORRIDOR, constraint_pieces.LIP, constraint_pieces.FILL)
@@ -161,6 +167,11 @@ ROOM_TILES_READS = world_files((
     "sea_mask.var", "side_banks.var", "surface_mask.bin", "surface.var", "water.bin", "water_sheet.bin", "water.var", "world.var")) + (
     ("8x", "layout.var"), ("8x", "room_rows.bin"), ("8", "overlay.var"), ("3r", "rooms.var"), ("8w", "ways.var"),
     ("data", "data/world/features.json.gz"), ("store", "props_room"))
+def store_reads(transformer):
+    """A transformer step's store reads: its module's INPUTS (bake/inputs/transform.py reads every one of them each run)."""
+    return tuple(("store", kind) for kind in transformer.INPUTS)
+
+
 RELEASE_STEPS = {
     "1": Code(godot=FOUND, files=("tools/found_refresh.sh", GODOT_RUN), always=FOUND_WRITES),
     "1s": Code(python=("readings_sides",), always=FOUND_WRITES),
@@ -169,24 +180,24 @@ RELEASE_STEPS = {
     "1r": Code(rows=("relief",), entry="relief_read", sources=True,
                reads=AREA_READS, writes=(("store", "relief"),)),
     "2": Code(sources=True, python=("bake.facts.transform_facts",), entry="bake.facts.transform_facts",
-              reads=(("store", "room.pm"), ("store", "reading")), writes=(("store", "fact"), ("store", "facts.code"))),
+              reads=store_reads(transform_facts), writes=(("store", "fact"), ("store", "facts.code"))),
     "2p": Code(sources=True, python=("bake.people.transform_people",), entry="bake.people.transform_people",
-               reads=(("store", "room.rr"), ("store", "entry")), writes=("people.json", "people.var", ("store", "people"), ("store", "people.code"))),
+               reads=store_reads(transform_people), writes=("people.json", "people.var", ("store", "people"), ("store", "people.code"))),
     "props": Code(sources=True, rows=("props",), entry="bake.props.transform_props",
-                  reads=(("store", "room.rr"), ("store", "reading"), ("store", "entry"), ("store", "people")),
+                  reads=store_reads(transform_props),
                   writes=tuple(("store", kind) for kind in props_kinds.KINDS + ("props.code",))),
     "3l": Code(sources=True, python=("bake.layout_rooms.transform_layout_rooms",), godot=("bake/steps/layout_rooms.gd",), files=(GODOT_RUN,), data=props_bridge.CODE, entry="bake.layout_rooms.transform_layout_rooms",
-               reads=(("2p", "people.json"), ("2p", "people.var"), ("store", "entry"), ("store", "props_room")),
+               reads=(("2p", "people.json"), ("2p", "people.var")) + store_reads(transform_layout_rooms),
                writes=("front_stairs.json", "front_stairs.var", ("store", "layout_room"), ("store", "layout_space"), ("store", "layout_stair"), ("store", "layout_storey"), ("store", "layout_land"), ("store", "layout_elevation"), ("store", "layout_rooms.code"))),
     "1t": Code(rows=("terrain_facts",), entry="bake.facts.terrain_facts",
                sources=True, data=(FACTS_HAND,),
                reads=AREA_READS + (("store", "layout_elevation"),),
                writes=(("store", "terrain_fact"), ("store", "terrain_fact_area"))),
     "3": Code(sources=True, python=("bake.edges.transform_edges",), entry="bake.edges.transform_edges",
-              reads=tuple(("store", kind) for kind in ("room", "exit", "cell", "entry", "people", "layout_room", "layout_space", "props_room")),
-              writes=("edges.json.gz", "edges.var") + tuple(("store", kind) for kind in ("edge", "door", "exit_door", "side_row", "frame", "world_moved", "model", "edge_land", "edge_table", "edge_room", "edge_reads", "edge_kept", "edge_fact", "edges.code"))),
+              reads=store_reads(transform_edges) + tuple(("store", kind) for kind in transform_edges.RETIRED),
+              writes=("edges.json.gz", "edges.var") + tuple(("store", kind) for kind in ("edge", "door", "exit_door", "side_row", "frame", "world_moved", "model", "edge_land", "edge_table", "edge_room", "edge_reads", "edge_kept", "edge_fact", "edges.code") + transform_edges.RETIRED)),
     "3r": Code(sources=True, python=("bake.rooms.transform_rooms", "bake.room_rules.room_facts", "bake.room_rules.side_records"), entry="bake.rooms.transform_rooms",
-               reads=(("store", "entry"), ("store", "people"), ("store", "layout_room"), ("store", "props_room")),
+               reads=store_reads(transform_rooms),
                writes=("rooms.json.gz", "rooms.var", ("store", "room_fact"), ("store", "room_fact_reads"), ("store", "rooms.code"))),
     "4": Code(sources=True, rows=("bake_facts",), entry="bake.inputs.bake_facts_step",
               reads=(("store", "layout_room"), ("store", "layout_storey"), ("store", "layout_land"), ("store", "room_fact")),
@@ -210,7 +221,7 @@ RELEASE_STEPS = {
     "7": Code(sources=True, python=("world_bake",), entry="world_bake",
               reads=BAKE_READS + (("5", "runs"), ("5", "keep"), ("6e", "edges_land.json.gz"), ("store", "shell_room"), ("store", "shell_frame"),
                                   ("store", way_pieces.LEDGE), ("store", way_pieces.END), ("store", way_pieces.SIDE))
-              + tuple(("store", kind) for kind in ("layout_room",) + tuple("planes.land." + part for part in PLANES_KINDS)),
+              + tuple(("store", kind) for kind in ("layout_room",) + CONSTRAINT_KINDS + tuple("planes.land." + part for part in PLANES_KINDS)),
               writes=STAGE_TWO_FILES + tuple(("store", kind) for kind in WORLD_KINDS)),
     "7p": Code(sources=True, rows=("paint",), entry="bake.paint.paint_stage",
                reads=tuple(("7", name) for name in ("world.json", "surface.json", "surface_mask.bin", "heights.json", "height_fine.bin"))

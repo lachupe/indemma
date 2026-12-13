@@ -132,7 +132,7 @@ def runs_labels(runs, shape, dtype=np.int32, code=None):
     return out
 
 
-RIM_DECIMALS = 2     # a plate's rim is written to 0.01 unit: its readers allow RIM_MARGIN 0.3 (room_ground.gd), a third decimal is only size
+RIM_DECIMALS = 2
 
 
 def rim_rounded(doc):
@@ -158,7 +158,7 @@ class WorldFolder:
         self.out = out or folder
         self._cache = {}
         self._parsed = {}
-        self._held = {} if held else None        # name -> the file's bytes, or None: removed
+        self._held = {} if held else None
 
     def path(self, name):
         written = os.path.join(self.out, name)
@@ -166,7 +166,6 @@ class WorldFolder:
             return written
         return os.path.join(self.folder, name)
 
-    # -- the files as stored ---------------------------------------------------------------------------------------------------------
     def exists(self, name):
         if self._held is not None and name in self._held:
             return self._held[name] is not None
@@ -251,7 +250,6 @@ class WorldFolder:
         self._held = {}
         return names
 
-    # -- the files decoded -----------------------------------------------------------------------------------------------------------
     def _once(self, key, make):
         if key not in self._cache:
             self._cache[key] = make()

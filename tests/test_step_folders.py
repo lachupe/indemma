@@ -59,6 +59,16 @@ class Declared(unittest.TestCase):
                 problems.append(str(error))
         self.assertEqual(problems, [])
 
+    def test_every_transformer_step_declares_the_kinds_its_module_reads(self):
+        import importlib
+        for tag in step_folders.order():
+            entry = recipe.RELEASE_STEPS[tag].entry
+            if not entry or not entry.startswith("bake."):
+                continue
+            inputs = getattr(importlib.import_module(entry), "INPUTS", None)
+            if isinstance(inputs, tuple):
+                self.assertEqual(sorted(set(inputs) - set(step_folders.kind_reads(tag))), [], tag)
+
     def test_every_store_kind_has_one_writing_step(self):
         writers = {}
         for tag in step_folders.order():
@@ -551,6 +561,14 @@ class Runner(unittest.TestCase):
         with self.assertRaises(step_folders.Broke) as caught:
             step_folders.check(self.work, "a", {"reads": [], "kinds": {}, "written": ["undeclared_same_value"]})
         self.assertIn("undeclared_same_value", str(caught.exception))
+
+    def test_a_kind_the_record_says_was_read_and_the_step_does_not_declare_fails(self):
+        step_folders.prepare(self.work, "a", self.command("a"))
+        with open(os.path.join(self.work, "a", "out", "one.txt"), "w") as handle:
+            handle.write("one\n")
+        with self.assertRaises(step_folders.Broke) as caught:
+            step_folders.check(self.work, "a", {"reads": [], "kinds": {"undeclared_read": 0}})
+        self.assertIn("read piece kind undeclared_read, which it does not declare", str(caught.exception))
 
     def test_forget_removes_the_step_rows_of_the_transformers_the_steps_recorded(self):
         held = piece_store.Store(store_paths.bake_store())

@@ -506,12 +506,18 @@ def solve_one(at):
     return at, blob_of(tile(SOLVING["window"], at[0], at[1], land_table.NEAR_FADE))
 
 
-def solve(window, todo, workers):
+def solve(window, todo, workers, done=None):
+    """{tile: blob} of the tiles `todo`, each handed to done(tile, blob) as it is solved."""
     if not todo:
         return {}
     SOLVING["window"] = window
+    out = {}
     try:
-        return dict(piece_runner.imap(solve_one, todo, workers, step="cover_field", min_items=2))
+        for _at, (at, blob) in piece_runner.as_done(solve_one, todo, workers, step="cover_field", min_items=2):
+            out[at] = blob
+            if done is not None:
+                done(at, blob)
+        return out
     finally:
         SOLVING.clear()
 
@@ -527,7 +533,7 @@ def build(window, step=None, workers=1, say=print, store=None):
                             tile_in={names[at]: tile_reads(window, at) for at in tiles})
         kept = record.kept_bytes([names[at] for at in tiles if names[at] not in dirty])
         todo = [at for at in tiles if names[at] not in kept]
-        blobs = solve(window, todo, workers)
+        blobs = solve(window, todo, workers, lambda at, blob: record.keep(names[at], blob))
         replayed = [at for at in tiles if at not in blobs]
         say("  ground field (pieces, %s): %s" % (step, tile_pieces.summary(record, {names[at] for at in todo}, replayed)))
         outcomes = {names[at]: blobs[at] for at in todo}
