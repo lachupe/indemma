@@ -28,13 +28,8 @@ extends RefCounted
 #                                   the moves, the rivers and the decks; a difference is a bug, exit 1)
 #                                   A run takes no step that reads the baked land: the placement answers are step 8's
 #                                   (found_land.json, bake/layout_py/found_tool.py), so found.json has no land stamp.
-#   review [--type=T] [--rule=S-8] [--flag=F] [--json]
-#                                   the open entries of the last run's diff, numbered, flagged first in each type
-#   accept N... | --all | --unflagged [--type=T] [--rule=X] [--flag=F]
-#                                   writes the entries' values into found.json (FoundReview.accept())
-#   reject N... [--type=T] [--rule=X] [--flag=F] [--why=TEXT]
-#                                   an added space turned down in data/overlays/layout_hand.json, any other change held in
-#                                   found.json so that the same proposal is not asked again (FoundReview.reject())
+#   review, accept, reject          python3 -m bake.layout_py.found_review (the last run's entries, read and decided in Python);
+#                                   decide() stays here for refresh's accept until refresh is ported
 #   status                          found.json's header, and with --map whether it is fresh for that map, these rules
 #                                   and the shipped layers' statements; the entries of the last run still open. Kept for
 #                                   refresh's last step; the shell asks python3 -m bake.layout_py.found_fresh --status
@@ -89,9 +84,7 @@ const USAGE_TEXT: String = """Usage: ./run.sh --headless --no-header --script to
     [--layers=A,B] [--dir=PATH] [--people=FILE] [--json] COMMAND
   (--people: who built each room, the people step's record, read by PlacePeople; default data/world/people.json)
   run [--steps=1-4|1-5] [--scores]       (needs --map)
-  review [--type=T] [--rule=S-8] [--flag=F] [--json]
-  accept N... | --all | --unflagged [--type=T] [--rule=X] [--flag=F]
-  reject N... [--type=T] [--rule=X] [--flag=F] [--why=TEXT]
+  review | accept | reject                (python3 -m bake.layout_py.found_review)
   status                                  (with --map: fresh or stale, and why)
   bake-input [--out=FILE]                 (needs --map; the `bake` section of found.json, or the bake's input file)
   refresh --since=DIR [--commits=FILE] [--dry-run]   (needs --map; tools/found_refresh.sh is its door)
@@ -145,6 +138,33 @@ func record_path() -> String:
 
 ## Runs the command line `arguments` (the words after --): {"code", "out", "err"}.
 func main(arguments: PackedStringArray) -> Dictionary:
+	var parsed: Dictionary = configure(arguments)
+	if parsed.has("error"):
+		return failure(str(parsed["error"]))
+	var words: PackedStringArray = parsed["words"]
+	var options: Dictionary = parsed["options"]
+	var verb: String = words[0]
+	var rest: PackedStringArray = words.slice(1)
+	match verb:
+		"run":
+			if not rest.is_empty():
+				return failure("found run takes no words: %s" % " ".join(rest))
+			var steps: String = str(options.get("--steps", STEPS))
+			if not steps in ALL_STEPS:
+				return refusal("found run runs steps %s." % " or ".join(ALL_STEPS))
+			return run(str(options.get("--map", "")), steps)
+		"review", "accept", "reject":
+			return failure("found %s moved: run python3 -m bake.layout_py.found_review %s" % [verb, verb])
+		"status":
+			return status(str(options.get("--map", "")))
+		"bake-input":
+			return bake_input(str(options.get("--map", "")), str(options.get("--out", "")))
+		"refresh":
+			return refresh(str(options.get("--map", "")), str(options.get("--since", "")), str(options.get("--commits", "")), options.has("--dry-run"))
+	return failure("found does not know the command %s.\n%s" % [verb, USAGE_TEXT])
+
+## The command line `arguments` read into the tool's paths: {"words", "options"}, or {"error"} where a flag is unknown or no command is given.
+func configure(arguments: PackedStringArray) -> Dictionary:
 	var words: PackedStringArray = []
 	var options: Dictionary = {}
 	for argument: String in arguments:
@@ -160,9 +180,9 @@ func main(arguments: PackedStringArray) -> Dictionary:
 			options[argument] = true
 			known = true
 		if not known:
-			return failure("found does not know %s.\n%s" % [argument, USAGE_TEXT])
+			return {"error": "found does not know %s.\n%s" % [argument, USAGE_TEXT]}
 	if words.is_empty():
-		return failure(USAGE_TEXT)
+		return {"error": USAGE_TEXT}
 	if options.has("--found"):
 		found_path = str(options["--found"])
 	if options.has("--spaces"):
@@ -174,27 +194,7 @@ func main(arguments: PackedStringArray) -> Dictionary:
 		for path: String in str(options["--layers"]).split(",", false):
 			layer_paths.append(path)
 	scores = options.has("--scores")
-	var verb: String = words[0]
-	var rest: PackedStringArray = words.slice(1)
-	match verb:
-		"run":
-			if not rest.is_empty():
-				return failure("found run takes no words: %s" % " ".join(rest))
-			var steps: String = str(options.get("--steps", STEPS))
-			if not steps in ALL_STEPS:
-				return refusal("found run runs steps %s." % " or ".join(ALL_STEPS))
-			return run(str(options.get("--map", "")), steps)
-		"review":
-			return review(options)
-		"accept", "reject":
-			return decide(verb, rest, options)
-		"status":
-			return status(str(options.get("--map", "")))
-		"bake-input":
-			return bake_input(str(options.get("--map", "")), str(options.get("--out", "")))
-		"refresh":
-			return refresh(str(options.get("--map", "")), str(options.get("--since", "")), str(options.get("--commits", "")), options.has("--dry-run"))
-	return failure("found does not know the command %s.\n%s" % [verb, USAGE_TEXT])
+	return {"words": words, "options": options}
 
 static func failure(message: String) -> Dictionary:
 	return {"code": USAGE, "out": "", "err": message}
@@ -925,19 +925,6 @@ static func open_entries(entries: Array[Dictionary], options: Dictionary) -> Arr
 		result.append(change)
 	return result
 
-func review(options: Dictionary) -> Dictionary:
-	var errors: Array[String] = []
-	var entries: Array[Dictionary] = read_entries(errors)
-	if not errors.is_empty():
-		return refusal("\n".join(errors))
-	var open: Array[Dictionary] = open_entries(entries, options)
-	if options.has("--json"):
-		return {"code": DONE, "out": JSON.stringify(open) + "\n", "err": ""}
-	var lines: PackedStringArray = FoundReview.review_lines(open)
-	lines.append("%d open entries (%s) of %d in %s%s" % [open.size(), counts_text(type_counts(open)), entries.size(), diff_path(),
-		"" if stale_reason().is_empty() else "; " + stale_reason()])
-	return {"code": DONE, "out": "\n".join(lines) + "\n", "err": ""}
-
 ## Why the last run's diff no longer applies to the found file on disk, or "".
 func stale_reason() -> String:
 	if not FileAccess.file_exists(record_path()):
@@ -1345,7 +1332,7 @@ func refresh(map_path: String, since: String, commits_path: String, dry: bool) -
 	if not unexplained.is_empty() or (rules_changed and not entries.is_empty()):
 		var why: String = "%d of %d entries are explained by no change to a shipped layer" % [unexplained.size(), entries.size()] if not unexplained.is_empty() \
 			else "the rules changed, so no entry can be told from the rules' own change"
-		out.append("found refresh: REFUSED, %s; found.json is as it was. Review (`found review`), then `accept` or `reject` by hand, `bake-input` and `status`:" % why)
+		out.append("found refresh: REFUSED, %s; found.json is as it was. Review (`python3 -m bake.layout_py.found_review review`), then `accept` or `reject` there by hand, `bake-input` and `status`:" % why)
 		for change: Dictionary in (unexplained if not unexplained.is_empty() else entries).slice(0, CHECK_LINES):
 			out.append("  %4d  %s %s" % [change["n"], change["type"], change["id"]])
 		var others: PackedStringArray = commit_lines(commits, func(name: String) -> bool: return not changed_layers.has(name) and not name.ends_with(".json") or name.ends_with("rule_settings.json"))

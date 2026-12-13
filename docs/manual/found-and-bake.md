@@ -43,9 +43,10 @@ When the refresh refuses, work the entries yourself. One Godot per call, under t
 ```
 F="./run.sh --headless --no-header --script tools/found.gd --"
 $F --map=$(tools/store_paths.py map) run                     # .found/found.next.json and found.diff.json (gitignored)
-$F review --type=added --rule=S-8 [--flag=maze] [--json]     # the entries, grouped, each with its explanation
-$F accept 3 7 12          # or: accept --all | --unflagged     WRITES found.json
-$F reject 14 --why="keeps the hand's 7 rooms"                  # a rejected new space goes to spaces.json
+R="python3 -m bake.layout_py.found_review"
+$R review --type=added --rule=S-8 [--flag=maze] [--json]     # the entries, grouped, each with its explanation
+$R accept 3 7 12          # or: accept --all | --unflagged     WRITES found.json
+$R reject 14 --why="keeps the hand's 7 rooms"                  # a rejected new space goes to layout_hand.json
 $F --map=$(tools/store_paths.py map) bake-input [--out=FILE]  # what the bake reads of the found layer
 python3 -m bake.layout_py.found_fresh --status               # fresh? exit 0 yes, 1 no (read-only)
 ```

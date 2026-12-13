@@ -1,0 +1,27 @@
+{
+	"_comment": ["made up"],
+	"rooms": {},
+	"schema": 3,
+	"spaces": {
+		"space:a-hand": {
+			"name": "A Hand",
+			"rooms": ["mume:3"]
+		},
+		"space:d-new": {
+			"evidence": "the hand's name stays",
+			"origin": "hand",
+			"state": "rejected"
+		},
+		"space:e-new": {
+			"evidence": "the hand's name stays",
+			"name": "E Said",
+			"origin": "hand",
+			"state": "rejected"
+		},
+		"space:z-last": {
+			"name": "Z",
+			"rooms": ["mume:8"]
+		}
+	},
+	"world": "mume"
+}

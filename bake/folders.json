@@ -162,6 +162,7 @@
     "bake.layout_py.found_tool",
     "bake.layout_py.godot_math",
     "bake.layout_py.found_fresh",
+    "bake.layout_py.found_review",
     "bake.layout_py.godot_values",
     "bake.layout_py.ground_choice",
     "bake.layout_py.ground_edges",
