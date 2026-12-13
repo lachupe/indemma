@@ -65,9 +65,9 @@ class ReleaseDryRun(unittest.TestCase):
                               front_stairs=into(tag, "front_stairs.json"), **more)
 
     def test_stage_one_and_two_are_the_recipes(self):
-        self.assertEqual(after(self.steps[5], "python3"), self.recipe_of("5", "release-land", out_of("5"), keep=out_of("5", "keep")))
+        self.assertEqual(after(self.steps[5], "python3"), self.recipe_of("5", "release-land", out_of("5")))
         self.assertEqual(self.steps[5][0], "python3", "stage 1 writes its land snapshot to the store")
-        two = self.recipe_of("7", "release-world", out_of("7"), keep=into("7", "keep"))
+        two = self.recipe_of("7", "release-world", out_of("7"))
         self.assertEqual(after(self.steps[7], "python3"), two)
         self.assertEqual(self.steps[7][0], "python3", "stage 2 keeps no snapshot run")
 
@@ -420,17 +420,19 @@ class ReleaseResume(StubRelease):
 
 class Tiers(unittest.TestCase):
     steps = dict(people="/p", front_stairs="/f")
-    paths = dict(steps, arda="/a", workers=8, dump="/d/inputs.pkl", keep="/k")
+    paths = dict(steps, arda="/a", workers=8, dump="/d/inputs.pkl")
 
     def test_release_stage_two_ships_the_ledges_from_the_notch(self):
-        two = recipe.command("release-world", MAP, "/o", arda="/a", keep="/k", **self.steps)
+        two = recipe.command("release-world", MAP, "/o", arda="/a", **self.steps)
         self.assertIn("--ledges", two)
         self.assertIn("--snapshot-store", two)
         self.assertNotIn("--snapshot-run", two)
+        self.assertIn("--kept-store", two)
         self.assertFalse(two[two.index("--ledges") + 1].endswith(".json"))
         self.assertEqual(two[two.index("--from-stage") + 1], "fine_field")
-        one = recipe.command("release-land", MAP, "/o", arda="/a", keep="/k", **self.steps)
+        one = recipe.command("release-land", MAP, "/o", arda="/a", **self.steps)
         self.assertNotIn("--ledges", one)
+        self.assertIn("--keep-store", one)
 
     def test_baseline_tiers_keep_their_flags(self):
         fast = recipe.command("baseline-fast", MAP, "/o", **self.paths)

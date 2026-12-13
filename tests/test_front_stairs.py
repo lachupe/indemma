@@ -146,7 +146,7 @@ class Recipe(unittest.TestCase):
 
     def test_the_land_bake_is_given_the_front_stairs(self):
         argv = recipe.command("release-land", MAP, "/o", arda="/a",
-                              front_stairs="/w/no_land/front_stairs.json", people="/w/people.json", keep="/w/keep")
+                              front_stairs="/w/no_land/front_stairs.json", people="/w/people.json")
         self.assertEqual(argv[argv.index("--front-stairs") + 1], "/w/no_land/front_stairs.json")
 
 

@@ -342,7 +342,7 @@ push); `--no-found` and `--no-push` leave steps out.
    release step 6w (`bake/ways/ledge_courses.py`) plans the ledges' zigzags on that land as `ledge_course` pieces; stage 2 bakes the same inputs again with `--ledges` (a notch under each
    lane, the whole courses shipped as `ledges.json`). Without stage 2's `--ledges` no ledge ships and the client draws a ladder up every
    such face (the releases of 2026-10-22 shipped 0). Stage 2 runs `--from-stage fine_field` on stage 1's `land` snapshot, and both
-   stage 1 keeps its states in its out/ (`--keep`): stage 2 reads back from its in/ (`--kept`, a miss fails it) the stamped grid and the surface up to the notch, the ledges
+   stage 1 keeps its states in the bake store (`--keep-store`, kinds `land_keep.stamp` and `land_keep.surface`): stage 2 reads them back (`--kept-store`, a miss fails it) for the stamped grid and the surface up to the notch, the ledges
    counting only from the notch on (FEAT.107; `bake/shared/surface_resume.py`). The same bytes as the two stages baked whole.
    The read back needs both stages to plan the same ridges: the coarse bodies and the side plan read the desolation record,
    which `bake/surface/desolation.py` `record()` makes from the map, the two readings files and `data/vocab/desolation_words.json`
