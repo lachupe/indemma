@@ -84,6 +84,24 @@ class Fixture(unittest.TestCase):
 
 
 class Record(Fixture):
+    def test_equal_functions_in_different_files_keep_both_files_and_their_imports(self):
+        for name, value in (("left", 1), ("right", 2)):
+            write(self.path(name + "_data"), "VALUE = %d\n" % value)
+            write(self.path(name), "from .%s_data import VALUE\n\ndef get():\n    return VALUE\n" % name)
+        left = __import__(self.pkg + ".left", fromlist=["get"]).get
+        right = __import__(self.pkg + ".right", fromlist=["get"]).get
+        self.assertEqual(left.__code__, right.__code__)
+        files = {self.path("left"), self.path("right")}
+        for get, source in ((left, "left_data"), (right, "right_data")):
+            self.assertEqual(code_ran.close(files, self.root, [get.__code__]), files | {self.path(source)})
+        with self.step() as record:
+            self.assertEqual((left(), right()), (1, 2))
+            held = record.code()
+        self.assertEqual(self.names(record), ["left.py", "right.py"])
+        self.assertEqual(sorted(os.path.basename(path) for path in held), ["left.py", "left_data.py", "right.py", "right_data.py"])
+        self.rewrite("right", "return VALUE", "return VALUE + 1")
+        self.assertFalse(code_ran.unchanged(held, self.root))
+
     def test_a_function_run_inside_the_record_is_held_and_a_module_only_imported_is_not(self):
         with self.step() as record:
             self.story.run(1)

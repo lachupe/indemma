@@ -11,9 +11,6 @@ from bake.shared.grid import FINE, east_cells, north_cells
 from bake.shared.surface_recipe import OVERLAP_CELLS, TILE_CELLS
 
 
-# =============================================================================================================================
-# The context and the rooms
-# =============================================================================================================================
 class SurfaceContext:
     """Everything the tiles read (set once, then inherited by the forked workers). Its attributes are the surface's own named state
     (surface_bake.build_constraints() sets them); the one way to take the whole of it or put a whole one back is snapshot() and
@@ -67,15 +64,6 @@ def machine_workers():
     import os
     configured = configured_workers()
     return max(1, configured) if configured is not None else (os.cpu_count() or 1)
-
-
-def machine_jobs():
-    """BAKE_JOBS of machine.conf (tools/machine.sh): the processes of the bake's one-core passes run side by side (the planes tiles, the side
-    pieces' frames); default all cores, at least 1."""
-    import os
-    from bake.shared import paths as store_paths
-    value = store_paths.machine("BAKE_JOBS", "")
-    return max(1, int(value)) if value.isdigit() else (os.cpu_count() or 1)
 
 
 def chunks(items, n):
