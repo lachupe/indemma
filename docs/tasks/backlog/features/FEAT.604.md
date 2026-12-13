@@ -54,8 +54,10 @@ Cold times come from [The release steps, one by one](../../../current/bake-pipel
 Updated: 2026-12-13
 Commit: fix/bake-7tail-review (two review rounds after the Codex review of feat/bake-step7-tail; on feat/bake-batch-a 8502e6d42e)
 Implemented: steps 7p 7v 7c 7s 7k (feat/bake-step7-tail); this branch: a stopped step keeps its finished work: each paint and cover
-tile, side key, frame, storey and census side is committed the moment it is done (Dirty.checkpoint(), TileRecords.keep(),
-piece_runner.as_done()); the next run takes the hold up when its code and inputs are unchanged, else runs whole. A missing way bake
+tile, side key, frame, storey and census side is put the moment it is done and committed in batches (Dirty.checkpoint(), at most
+one commit in HOLD_S; TileRecords.keep(), piece_runner.as_done()); a stop commits the rest (fix/bake-step-stop: the runner hands
+SIGINT, SIGTERM or a hangup to the step as SIGTERM, the step holds the bake lock and dies with its runner, and as_done() takes the
+results its workers finished); the next run takes the hold up when its code and inputs are unchanged, else runs whole. A missing way bake
 raises (way_records.NoWayBake, 7v and 7k). Every step declares the piece kinds it reads (transformers from their INPUTS); the runner
 fails one that reads an undeclared kind.
 Validation: 7p..7k cold in a prepared work folder: every out/ file byte-equal to the run before the change (7s 99 s cold, 136 s

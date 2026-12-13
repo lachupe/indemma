@@ -383,10 +383,12 @@ class Memo:
         """{key: fn(key)} for `todo`, each put as `kind` as it comes and committed (Dirty.checkpoint()): a stopped run keeps them."""
         fresh = {}
         started = time.monotonic()
-        for k, data in piece_runner.as_done(fn, todo, piece_runner.workers_for(step, len(todo)), step):
+
+        def take(k, data):
             fresh[k] = data
             d.put(kind, k, data)
             d.checkpoint()
+        piece_runner.as_done(fn, todo, piece_runner.workers_for(step, len(todo)), take, step)
         self.report.setdefault("by_view", {})[step] = "%d computed, %.1f s" % (len(todo), time.monotonic() - started)
         return fresh
 
@@ -478,11 +480,13 @@ class Memo:
             fresh = {}
             started = time.monotonic()
             parts = [tuple(todo[at:at + part]) for at in range(0, len(todo), part)]
-            for _keys, values in piece_runner.as_done(compute, parts, piece_runner.workers_for(step, len(parts)), step):
+
+            def take(_keys, values):
                 for k, value in values.items():
                     fresh[k] = pack(pickle.dumps(value, protocol=PICKLE))
                     d.put(okind, k, fresh[k])
                 d.checkpoint()
+            piece_runner.as_done(compute, parts, piece_runner.workers_for(step, len(parts)), take, step)
             out = {}
             for k in sorted(views):
                 out[k] = pickle.loads(unpack(fresh[k] if k in fresh else kept[k]))

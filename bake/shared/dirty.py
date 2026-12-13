@@ -17,8 +17,8 @@ step ran, not its import graph; every piece names the step's one code set, so ev
 `ALL` is a sentinel, not a list: write `d.keys_or_all(kind)` to get the list of every live key when it is ALL. The cursor is the store's
 seq when the Dirty was made (what the step read), not the seq of done(): a change another step commits during the compute stays dirty
 for the next run. A put or removal of a kind another step owns raises WrongOwner at once (the guard of bake/shared/store.py); two writes of one
-(kind, key) with different bytes raise SecondWrite at done(). Nothing is written before done() or checkpoint(); a step that fails leaves
-the cursor. done() says the step's one line (line()) unless the owner of the Dirty says it with its own counts (`own_line`).
+(kind, key) with different bytes raise SecondWrite at done(). Nothing is written before done(), checkpoint() or the close() of a run that
+checkpointed; a step that fails leaves the cursor. done() says the step's one line (line()) unless the owner of the Dirty says it with its own counts (`own_line`).
 Inputs are only read: a step lists the kinds it reads in `input_kinds` and writes its own kinds.
 
 The user (2026-12-13): "every step is RESUMABLE", "Partial results have to be extended, not thrown out". checkpoint() commits the puts
@@ -27,7 +27,8 @@ Dirty of the step takes them up when that code is unchanged and no input kind mo
 from the stopped run's cursor and code state (ALL stays ALL), and resumed(kind) are the keys the stopped run finished, which the step
 does not compute again. Otherwise the step's pieces are a mix of two runs, so the run is ALL and the held keys are dropped at its first
 commit. done() ends the hold. Commits are batched by time (HOLD_S); close() of a stopped run commits the rest, so only a hard kill loses
-the last few seconds of results.
+the last few seconds of results. A stop is SIGINT or SIGTERM (stop_on()); the runner (bake/step_folders.py) hands its own stop to the step
+as SIGTERM.
 """
 from __future__ import annotations
 
@@ -60,10 +61,14 @@ def _stop(signum, frame):
     raise KeyboardInterrupt("signal %d" % signum)
 
 
-def stop_on_term():
-    """SIGTERM ends the process as SIGINT does (KeyboardInterrupt), so a stopped step runs its close() and flushes what it finished."""
-    if threading.current_thread() is threading.main_thread() and signal.getsignal(signal.SIGTERM) is signal.SIG_DFL:
-        signal.signal(signal.SIGTERM, _stop)
+def stop_on(signals=(signal.SIGINT, signal.SIGTERM)):
+    """Each of `signals` raises KeyboardInterrupt in this process, whatever disposition it inherited (bash starts a detached job's commands
+    with SIGINT ignored), so a stopped step runs its close() and flushes what it finished. A handler the process set itself stays."""
+    if threading.current_thread() is not threading.main_thread():
+        return
+    for signum in signals:
+        if signal.getsignal(signum) in (signal.SIG_DFL, signal.SIG_IGN, signal.default_int_handler):
+            signal.signal(signum, _stop)
 
 
 class Dirty:
@@ -180,7 +185,7 @@ class Dirty:
         error, SIGINT, SIGTERM) or by done(). Returns True when it committed."""
         if not self._holding:
             self._holding = True
-            stop_on_term()
+            stop_on()
         now = time.monotonic()
         if self._last is not None and now - self._last < (HOLD_S if every is None else every):
             return False

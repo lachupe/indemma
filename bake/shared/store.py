@@ -10,8 +10,9 @@ never hashed, never compared as a file. Inputs stay text in git; the ingest (bak
 Tables: `piece` (kind, key) -> hash, canonical value, seq, writer; `step` a transformer's code key and cursor; `journal` every real
 change by hash (D9: hashes, not values; never pruned in this slice); `made` the outputs index (step, call) -> (kind, key); `meta`;
 `held` and `held_key` a stopped run's finished pieces (bake/shared/dirty.py Dirty.checkpoint(): the next run extends them).
-Commits are synchronous=NORMAL under WAL: a killed step loses nothing it committed (a step commits each finished result, bake/shared/dirty.py
-checkpoint()); a power cut may lose the last commits, never the file's consistency, and a bake remakes them.
+Commits are synchronous=NORMAL under WAL: a killed step loses nothing it committed (a step commits its finished results in batches,
+bake/shared/dirty.py checkpoint(), and a stop commits the rest); a power cut may lose the last commits, never the file's consistency, and a
+bake remakes them.
 Where it lives: store_path() (bake/shared/paths.py bake_store(), D3), one store a checkout. `piece` is a rowid table (FEAT.517, Fable's slice 2 review): WITHOUT ROWID
 with values up to a few hundred KB left 176 of 412 MB unused; a store made before keeps its table (both work the same).
 

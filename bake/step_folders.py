@@ -885,16 +885,47 @@ def say(text):
     print(text, flush=True)
 
 
-def _wait_stopping(child):
-    """The step's exit code. Stopped (SIGINT, SIGTERM), the runner hands SIGINT to the step's process group and waits, so the step
-    commits what it finished (bake/shared/dirty.py close()); a second stop kills it."""
-    from bake.shared.dirty import stop_on_term
-    stop_on_term()
+def lock_path():
+    """The shared bake lock's file: BAKE_LOCK, else <storage>/bake.lock (bake/release.sh, tools/package_locks.sh take the same)."""
+    return common.env("BAKE_LOCK") or os.path.join(paths.storage(), "bake.lock")
+
+
+def lock_fds():
+    """The descriptors of this process open on the bake lock: the lock release.sh, package_locks.sh or bake_lock() holds, as inherited."""
+    try:
+        lock = os.stat(lock_path())
+    except OSError:
+        return ()
+    held = []
+    for name in os.listdir("/proc/self/fd"):
+        try:
+            seen = os.fstat(int(name))
+        except OSError:
+            continue
+        if (seen.st_dev, seen.st_ino) == (lock.st_dev, lock.st_ino):
+            held.append(int(name))
+    return tuple(sorted(held))
+
+
+def start_step(command, **popen):
+    """The step's process: in its own session (a stop reaches its whole group, and only through the runner), holding the bake lock the
+    runner holds (lock_fds(): the lock stays held until the step has ended, even when the runner dies first), and sent SIGTERM the moment
+    the runner dies (the step commits what it finished and ends)."""
+    runner = os.getpid()
+    return subprocess.Popen(command, start_new_session=True, pass_fds=lock_fds(),
+                            preexec_fn=lambda: common.die_with_parent(signal.SIGTERM, runner), **popen)
+
+
+def wait_stopping(child):
+    """The step's exit code. Stopped (SIGINT, SIGTERM or SIGHUP, whatever disposition the runner inherited), the runner hands SIGTERM to
+    the step's process group and waits, so the step commits what it finished (bake/shared/dirty.py close()); a second stop kills it."""
+    from bake.shared.dirty import stop_on
+    stop_on((signal.SIGINT, signal.SIGTERM, signal.SIGHUP))
     try:
         return child.wait()
     except KeyboardInterrupt:
         try:
-            os.killpg(child.pid, signal.SIGINT)
+            os.killpg(child.pid, signal.SIGTERM)
             child.wait()
         except KeyboardInterrupt:
             os.killpg(child.pid, signal.SIGKILL)
@@ -975,8 +1006,7 @@ def run(tag, work, command, from_run=None, manual_from=None):
     say("runs: %s" % why)
     began = time.time()
     with open(os.path.join(base, LOG), "w") as log:
-        returncode = _wait_stopping(subprocess.Popen(command, env=env, stdout=log, stderr=subprocess.STDOUT, cwd=manifest.PROJECT,
-                                                     start_new_session=True))
+        returncode = wait_stopping(start_step(command, env=env, stdout=log, stderr=subprocess.STDOUT, cwd=manifest.PROJECT))
     ran = time.time() - began
     if returncode != 0:
         if tag not in OUTSIDE and os.path.isfile(os.path.join(base, BEFORE)):
@@ -1043,23 +1073,24 @@ def _out_size(work, tag):
 
 @contextlib.contextmanager
 def bake_lock():
-    """The shared bake lock release.sh takes (BAKE_LOCK, else <storage>/bake.lock), non-blocking: raises Broke when another bake holds it."""
+    """The shared bake lock release.sh takes (lock_path()), non-blocking: raises Broke when another bake holds it. It is let go by closing,
+    never unlocked: a step still running holds it on (start_step())."""
     if common.env("BAKE_LOCK_HELD") == "1":
         yield
         return
-    lock_path = common.env("BAKE_LOCK") or os.path.join(paths.storage(), "bake.lock")
-    parent = os.path.dirname(os.path.abspath(lock_path))
+    path = lock_path()
+    parent = os.path.dirname(os.path.abspath(path))
     if parent:
         os.makedirs(parent, exist_ok=True)
     try:
-        handle = open(lock_path, "a")
+        handle = open(path, "a")
     except OSError as error:
-        raise Broke("cannot open bake lock %s: %s" % (lock_path, error))
+        raise Broke("cannot open bake lock %s: %s" % (path, error))
     try:
         try:
             fcntl.flock(handle.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
         except BlockingIOError:
-            raise Broke("bake lock %s is held by another bake" % lock_path)
+            raise Broke("bake lock %s is held by another bake" % path)
         previous = common.env("BAKE_LOCK_HELD")
         os.environ["BAKE_LOCK_HELD"] = "1"
         try:
@@ -1069,7 +1100,6 @@ def bake_lock():
                 os.environ.pop("BAKE_LOCK_HELD", None)
             else:
                 os.environ["BAKE_LOCK_HELD"] = previous
-            fcntl.flock(handle.fileno(), fcntl.LOCK_UN)
     finally:
         handle.close()
 

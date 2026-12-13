@@ -14,11 +14,12 @@ import heapq
 import multiprocessing as mp
 from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, as_completed, wait
 import os
+import signal
 import time
 
 import numpy as np
 
-from bake.shared import code_ran, paths
+from bake.shared import code_ran, common, paths
 
 STEP_MB = {
     "side_first": 400,
@@ -82,8 +83,9 @@ _JOB = None
 _IN_WORKER = False
 
 
-def _enter_worker(job):
+def _enter_worker(job, parent):
     global _JOB, _IN_WORKER
+    common.die_with_parent(signal.SIGKILL, parent)
     _JOB, _IN_WORKER = job, True
 
 
@@ -95,7 +97,8 @@ def _run_chunk(index):
 
 
 def _executor(workers, job):
-    return ProcessPoolExecutor(max_workers=workers, mp_context=mp.get_context("fork"), initializer=_enter_worker, initargs=(job,))
+    return ProcessPoolExecutor(max_workers=workers, mp_context=mp.get_context("fork"), initializer=_enter_worker,
+                               initargs=(job, os.getpid()))
 
 
 def chunks_of(items, n):
@@ -152,27 +155,41 @@ class pooled:
         return imap(fn, items, self.workers, self.step, chunk=chunksize, isolate=self.isolate)
 
 
-def as_done(fn, items, workers, step="pmap", isolate=False, min_items=MIN_KEYS):
-    """(item, fn(item)) for every item, each handed back the moment its worker finishes it (in no set order): for a step that puts each
-    result in the store as it comes, so a stopped run keeps every one finished (bake/shared/dirty.py checkpoint()). One item a part; the
-    rest as imap()."""
+def as_done(fn, items, workers, take, step="pmap", isolate=False, min_items=MIN_KEYS):
+    """take(item, fn(item)) for every item, each the moment its worker finishes it (in no set order): for a step that puts each result in
+    the store as it comes, so a stopped run keeps every one finished (bake/shared/dirty.py checkpoint()). When the run ends early (a stop's
+    KeyboardInterrupt, an error in fn or take), the workers are killed and every result they had already finished is taken before the
+    error goes on. One item a part; the rest as imap()."""
     items = list(items)
     t0 = time.time()
     if not items:
         return
     if in_worker() or (not isolate and (workers <= 1 or len(items) < min_items)):
         for item in items:
-            yield item, fn(item)
+            take(item, fn(item))
         RUNS.append((step, len(items), 1, time.time() - t0, 0))
         return
     peak = 0
     pool = _executor(max(1, min(workers, len(items))), (fn, [[item] for item in items]))
+    futures, taken, current = {}, set(), None
     try:
         futures = {pool.submit(_run_chunk, index): index for index in range(len(items))}
         for future in as_completed(futures):
             part, mb = future.result()
             peak = max(peak, mb)
-            yield items[futures[future]], part[0]
+            current = future
+            take(items[futures[future]], part[0])
+            taken.add(future)
+            current = None
+    except BaseException as error:
+        pool.kill_workers()
+        if current is not None and not isinstance(error, KeyboardInterrupt):
+            taken.add(current)
+        for future, index in futures.items():
+            if future not in taken and future.done() and not future.cancelled() and future.exception() is None:
+                taken.add(future)
+                take(items[index], future.result()[0][0])
+        raise
     finally:
         pool.shutdown(wait=True, cancel_futures=True)
     RUNS.append((step, len(items), workers, time.time() - t0, peak))
@@ -280,8 +297,9 @@ def _poison(grid):
     return np.iinfo(grid.dtype).max
 
 
-def _enter_in_order(job):
+def _enter_in_order(job, parent):
     global _JOB, _IN_WORKER
+    common.die_with_parent(signal.SIGKILL, parent)
     _JOB, _IN_WORKER = job, True
     items, compute, grids, check = job
     if check:
@@ -333,7 +351,7 @@ def in_order(step, items, region, compute, commit, grids, workers=None, check=No
     heapq.heapify(queue)
     running, done, committed = {}, {}, 0
     pool = ProcessPoolExecutor(max_workers=n, mp_context=mp.get_context("fork"), initializer=_enter_in_order,
-                               initargs=((items, compute, grids, check),))
+                               initargs=((items, compute, grids, check), os.getpid()))
     try:
         while committed < len(items):
             while queue and len(running) < 2 * n:

@@ -512,11 +512,14 @@ def solve(window, todo, workers, done=None):
         return {}
     SOLVING["window"] = window
     out = {}
+
+    def take(_job, solved):
+        at, blob = solved
+        out[at] = blob
+        if done is not None:
+            done(at, blob)
     try:
-        for _at, (at, blob) in piece_runner.as_done(solve_one, todo, workers, step="cover_field", min_items=2):
-            out[at] = blob
-            if done is not None:
-                done(at, blob)
+        piece_runner.as_done(solve_one, todo, workers, take, step="cover_field", min_items=2)
         return out
     finally:
         SOLVING.clear()

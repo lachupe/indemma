@@ -26,7 +26,10 @@
 # to <scratch>/bake-kept/ (the newest one kept). A failed one is kept with failed.json under <scratch>/bake-failed/ and never places or pushes.
 # Whether a release is needed is bake/needs.py's one answer.
 #
-# Exit: 0 every step ran (or the dry run), 1 a step failed, 5 usage, 75 refused beside a landing package.
+# A stop (SIGTERM, SIGHUP, SIGINT where not ignored) is passed to the running step's runner as SIGTERM and waited for: the step commits what
+# it finished (bake/shared/dirty.py), the run is kept as failed and resumes with --resume. A second stop kills the step.
+#
+# Exit: 0 every step ran (or the dry run), 1 a step failed, 5 usage, 75 refused beside a landing package, 143 stopped.
 set -uo pipefail
 cd "$(dirname "$0")/.."
 export PYTHONHASHSEED=0
@@ -134,6 +137,9 @@ if (( run )); then
     work="$(mktemp -d "$SCRATCH/release-bake.XXXXXX")"
   fi
   trap finish EXIT
+  runner="" stopped=0
+  stop_step() { stopped=1; [[ -n "$runner" ]] || exit 143; kill -TERM "$runner" 2>/dev/null; }
+  trap stop_step TERM INT HUP
 else
   work="${dry_work:-$SCRATCH/release-bake.XXXXXX}"
 fi
@@ -150,8 +156,15 @@ step() {
   (( run )) || return 0
   current_tag="$tag" current_title="$title"
   local start=$(date +%s) code
-  nice -n "$NICE" python3 -m bake.step_folders run "$tag" "--work=$work" ${manual:+"--manual-from=$from"} -- "$@" | sed 's/^/    /'
-  code=${PIPESTATUS[0]}
+  local indent indenter
+  exec {indent}> >(sed 's/^/    /'); indenter=$!
+  nice -n "$NICE" python3 -m bake.step_folders run "$tag" "--work=$work" ${manual:+"--manual-from=$from"} -- "$@" >&"$indent" {indent}>&- &
+  runner=$!
+  exec {indent}>&-
+  while :; do wait "$runner"; code=$?; kill -0 "$runner" 2>/dev/null || break; done
+  runner=""
+  wait "$indenter"
+  (( ! stopped )) || { echo "    STOPPED (exit $code); what it finished is in the store" >&2; exit 143; }
   local wall=$(( $(date +%s) - start ))
   times+=("[$tag] $title: $wall s")
   if (( code != 0 )); then
