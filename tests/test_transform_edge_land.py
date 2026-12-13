@@ -263,11 +263,12 @@ class Step(unittest.TestCase):
             key = tel.faces_key("code", self.inputs[0], other, [FACE], {})
 
     def test_load_answered_matches_written_file_and_raises_before_run(self):
+        import gzip
         self.put(faced_table())
         with self.assertRaises(LookupError):
-            tel.load_answered(self.inputs[0], store_file=self.store_path)
+            tel.load_answered(self.inputs[0], store_file=self.path)
         self.run_step(given({FACE: True}))
-        loaded = tel.load_answered(self.inputs[0], store_file=self.store_path)
+        loaded = tel.load_answered(self.inputs[0], store_file=self.path)
         with gzip.open(self.out, "rb") as handle:
             written = handle.read()
         self.assertEqual(edge_pieces.text(loaded), written)
