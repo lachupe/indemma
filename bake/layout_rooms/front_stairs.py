@@ -8,7 +8,7 @@ import copy
 import math
 
 from bake.layout import land_layout
-from bake.layout_py import ground_choice
+from bake.layout_py import ground_records
 from bake.layout_py import map_layout as ml
 from bake.layout_rooms import seat_vertical
 from bake.shared import exit_rule
@@ -20,7 +20,7 @@ GRID_SIZE = 16.0
 
 
 def laid_of(reads, layout, land, positions):
-    return land_layout.LandLayout.of_state(layout, land, positions, ground_choice.Records(reads, layout))
+    return land_layout.LandLayout.of_state(layout, land, positions, ground_records.Records(reads, layout))
 
 
 def asked_of(laid, layout):

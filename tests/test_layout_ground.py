@@ -6,7 +6,7 @@ import unittest
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 
 from bake.layout import land_layout
-from bake.layout_py import face_depth, ground_choice, map_elevation, map_layout, rule_views, space_elevation, terrain_facts
+from bake.layout_py import face_depth, ground_choice, ground_records, map_elevation, map_layout, rule_views, space_elevation, terrain_facts
 from bake.layout_rooms import front_stairs
 from bake.ways import way_encode, way_heights
 from bake.layout_py.godot_values import NULL_CALLABLE, GodotObject, Vector3i
@@ -158,7 +158,7 @@ def way_down(way="hole"):
 class GroundShape(unittest.TestCase):
     def test_an_outdoor_grid_room_is_flat_over_its_floor_grid(self):
         catalogue, overlay, layout = made(square("FIELD", "FIELD"), frame="")
-        relief, edge = ground_choice.ground_shape(reads_of(catalogue, overlay, layout), layout, "c")
+        relief, edge = ground_records.ground_shape(reads_of(catalogue, overlay, layout), layout, "c")
         self.assertEqual(relief[2:11], [0.0] * 9)
         self.assertEqual(len(relief), 12)
         self.assertEqual(len(edge), relief_height.GRID_SIZE)
@@ -172,7 +172,7 @@ class GroundShape(unittest.TestCase):
 
     def test_an_indoor_room_has_no_ground_shape(self):
         catalogue, overlay, layout = made(square("INDOORS", "INDOORS"), frame="")
-        self.assertEqual(ground_choice.ground_shape(reads_of(catalogue, overlay, layout), layout, "c"), ([], []))
+        self.assertEqual(ground_records.ground_shape(reads_of(catalogue, overlay, layout), layout, "c"), ([], []))
 
     def test_a_room_off_the_grid_eases_no_edge_without_land(self):
         catalogue, overlay, layout = made(square("FIELD", "FIELD"))
@@ -188,14 +188,14 @@ class GroundShape(unittest.TestCase):
 class GroundRecords(unittest.TestCase):
     def test_a_record_answers_the_ground_choice(self):
         catalogue, overlay, layout = made(square("FIELD", "FIELD"), frame="", elevation={"c": 1.5})
-        record = ground_choice.Records(reads_of(catalogue, overlay, layout), layout)["c"]
+        record = ground_records.Records(reads_of(catalogue, overlay, layout), layout)["c"]
         self.assertEqual((record.get("f"), record.get("g", "same"), record.get("s", 1.0), record.get("S", False)), (1.5, 0.0, 1.0, False))
         self.assertTrue(record.get("q"))
-        self.assertEqual(record.get("rl"), ground_choice.ground_shape(reads_of(catalogue, overlay, layout), layout, "c")[0])
+        self.assertEqual(record.get("rl"), ground_records.ground_shape(reads_of(catalogue, overlay, layout), layout, "c")[0])
 
     def test_a_record_the_layout_never_asks_is_refused(self):
         catalogue, overlay, layout = made(square("FIELD", "FIELD"), frame="")
-        record = ground_choice.Records(reads_of(catalogue, overlay, layout), layout)["c"]
+        record = ground_records.Records(reads_of(catalogue, overlay, layout), layout)["c"]
         with self.assertRaises(map_layout.Unported):
             record.get("gc")
 
