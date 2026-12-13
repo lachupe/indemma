@@ -145,11 +145,15 @@
     "bake.layout_py.exact_compare",
     "bake.layout_py.godot_values",
     "bake.layout_py.ground_choice",
+    "bake.layout_py.layout_found",
     "bake.layout_py.layout_land",
+    "bake.layout_py.layout_load",
     "bake.layout_py.layout_placement",
     "bake.layout_py.layout_seat",
     "bake.layout_py.layout_spaces",
+    "bake.layout_py.map_catalogue",
     "bake.layout_py.map_layout",
+    "bake.layout_py.overlay_load",
     "bake.layout_py.overlay_schema",
     "bake.layout_py.rect_index",
     "bake.layout_py.relief_scale",
@@ -158,6 +162,7 @@
     "bake.layout_py.space_elevation",
     "bake.layout_py.space_entries",
     "bake.layout_py.space_ids",
+    "bake.layout_py.space_rules_load",
     "bake.layout_py.space_schema"
    ]
   },

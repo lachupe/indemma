@@ -3,6 +3,7 @@ from __future__ import annotations
 import math
 
 from bake.layout_py.godot_values import PackedStringArray, Vector3i
+from bake.shared import keys
 
 POSITION_STOREYS = 64.0
 REJECTED = "rejected"
@@ -85,3 +86,37 @@ def valid_frame(value):
     toward = value["toward"]
     return isinstance(toward, list) and len(toward) == 3 and all(_whole(axis) for axis in toward) \
         and abs(int(toward[0])) + abs(int(toward[1])) == 1 and int(toward[2]) == 0
+
+
+def stored_key(key):
+    return ":" in key and not key.startswith(keys.SERVER_PREFIX)
+
+
+def bound_key(key, catalogue):
+    if catalogue is None or not stored_key(key):
+        return key
+    return catalogue.room_of_key(key) or key
+
+
+def map_space_id(space, translate):
+    cut = space.find(":")
+    if cut <= 0:
+        return space
+    rest, suffix = space[cut + 1:], ""
+    mark = rest.rfind("#")
+    if mark >= 0 and _valid_int(rest[mark + 1:]):
+        rest, suffix = rest[:mark], rest[mark:]
+    return space[:cut + 1] + ">".join(translate(part) for part in rest.split(">")) + suffix
+
+
+def _valid_int(text):
+    body = text[1:] if text[:1] in ("+", "-") else text
+    return body.isdigit() and body.isascii()
+
+
+def bound_space_id(space, catalogue):
+    return map_space_id(space, lambda part: bound_key(part, catalogue))
+
+
+def way_key(room, direction):
+    return "%s %s" % (room, direction)
