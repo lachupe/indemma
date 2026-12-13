@@ -28,6 +28,9 @@ class MadeLand:
     def at(self, x, z):
         return self.height(x, z)
 
+    def at_many(self, xs, zs):
+        return [self.height(x, z) for x, z in zip(xs, zs)]
+
 
 def cliff(edge, low, high):
     return lambda x, z: high if x >= edge else low

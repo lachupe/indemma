@@ -8,7 +8,7 @@ side may still rise (a face); a walk across a doorway may not ("exits walkable":
 Which pairs: the touching pairs walked by a compass exit (planes_step() `walked`, not a climb: a CLIMB exit is a face one climbs), and
 the compass exits over a gap of at most GAP_MOST cells between the two rooms' map rects (walked_pairs() makes no walk there: an empty
 cell between, 7892 E). A pair whose cores share no row or column (a diagonal offset) has no doorway: its walk is the corridor's.
-A RANDOM or SPECIAL exit (bake/edges/one_way_kind.gd: random-or-special) has no fixed partner and is no walk on the land: only a
+A RANDOM or SPECIAL exit (bake/edges/one_way.py: random-or-special) has no fixed partner and is no walk on the land: only a
 plain way joins two rooms here (B7 step 3: 112463's random north led to 106051, the room south-east of it, over a 13-point gap)."""
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ ACROSS_LEAST = 3        # points across a doorway at least: two cores sharing on
 LINE_MOST = 16          # points between two cores offset on both axes over which their straight walk is held (the census's FAR)
 GAP_MOST = 1.0          # cells between two rooms' rects over which a compass exit is still a doorway (further: a long way, its corridor)
 COMPASS = ("north", "east", "south", "west")
-RANDOM = ("RANDOM", "SPECIAL")          # exit flags with no fixed partner (one_way_kind.gd random-or-special): no walk on the land
+RANDOM = ("RANDOM", "SPECIAL")
 NO_WALK = ("CLIMB",) + RANDOM  # exit flags that make no walk on the land between the two rooms (and no exit at all: exit_rule.is_exit())
 SKIP_CLASS = ("water", "bridge")        # a bank's side on water is the shore's; a bridge's end its abutment's (held_points_step())
 

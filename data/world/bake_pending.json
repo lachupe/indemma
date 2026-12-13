@@ -10,6 +10,18 @@
   ],
   [
    "cave_shell_ways",
+   "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/edge_land/__init__.py and 128 more"
+  ],
+  [
+   "cave_shell_ways",
+   "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/edge_land/__init__.py and 132 more"
+  ],
+  [
+   "cave_shell_ways",
+   "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/edge_land/__init__.py and 135 more"
+  ],
+  [
+   "cave_shell_ways",
    "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/edge_land/__init__.py and 24 more"
   ],
   [
@@ -35,6 +47,10 @@
   [
    "edge_land",
    "code: bake/edge_land/land_cells_step.py, bake/edge_land/side_banks.py, bake/edge_land/transform_edge_land.py, bake/edges/edge_pieces.py and 18 more"
+  ],
+  [
+   "edges",
+   "code: bake/edges/edge_pieces.py, bake/edges/land_ask.py, bake/edges/per_room.py, bake/edges/records.py and 69 more"
   ],
   [
    "edges",
@@ -70,6 +86,10 @@
   ],
   [
    "far_levels",
+   "code: bake/far/far_geometry.py, bake/far/far_levels.py, bake/far/far_levels_file.py, bake/far/far_packed.py and 18 more"
+  ],
+  [
+   "far_levels",
    "code: bake/far/far_geometry.py, bake/far/far_levels.py, bake/far/far_levels_file.py, bake/far/far_packed.py and 9 more"
   ],
   [
@@ -90,6 +110,10 @@
   ],
   [
    "far_tiles",
+   "code: bake/steps/bake_step.gd, bake/steps/far_tiles.gd, data/overlays/readings_light.json, data/overlays/readings_materials.json and 15 more"
+  ],
+  [
+   "far_tiles",
    "code: bake/steps/bake_step.gd, bake/steps/far_tiles.gd, data/overlays/readings_light.json, data/overlays/readings_materials.json and 8 more"
   ],
   [
@@ -99,6 +123,14 @@
   [
    "ground_owners",
    "code: bake/ground_owners/ground_owners.py"
+  ],
+  [
+   "ground_owners",
+   "code: bake/ground_owners/ground_owners.py, bake/layout/baked_layout.py, bake/layout_py/__init__.py, bake/layout_py/godot_values.py and 6 more"
+  ],
+  [
+   "land_inputs",
+   "code: bake/ground_owners/ground_owners.py, bake/inputs/room_reading.py, bake/land_inputs/land_inputs.py, bake/layout/baked_layout.py and 10 more"
   ],
   [
    "land_inputs",
@@ -111,6 +143,18 @@
   [
    "land_inputs",
    "code: bake/ground_owners/ground_owners.py, bake/inputs/room_reading.py, bake/land_inputs/land_inputs.py, bake/shared/tile_pieces.py and 1 more"
+  ],
+  [
+   "layout",
+   "code: bake/cave_shell/__init__.py, bake/cave_shell/aprons.py, bake/cave_shell/checks.py, bake/cave_shell/field.py and 226 more"
+  ],
+  [
+   "layout",
+   "code: bake/cave_shell/__init__.py, bake/cave_shell/aprons.py, bake/cave_shell/checks.py, bake/cave_shell/field.py and 229 more"
+  ],
+  [
+   "layout",
+   "code: bake/cave_shell/__init__.py, bake/cave_shell/aprons.py, bake/cave_shell/checks.py, bake/cave_shell/field.py and 232 more"
   ],
   [
    "layout",
@@ -127,6 +171,10 @@
   [
    "layout_rooms",
    "code: bake/layout/found_layer.gd, bake/layout/layout_pipeline.gd, bake/layout/overlay_merge.gd, bake/layout_rooms/transform_layout_rooms.py and 13 more"
+  ],
+  [
+   "people",
+   "code: bake/inputs/ingest.py, bake/inputs/overlay_defaults.py, bake/inputs/reading_store.py, bake/inputs/room_reading.py and 10 more"
   ],
   [
    "people",
@@ -158,6 +206,14 @@
   ],
   [
    "planes",
+   "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/coarse_plan/plan_world.py and 170 more"
+  ],
+  [
+   "planes",
+   "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/coarse_plan/plan_world.py and 176 more"
+  ],
+  [
+   "planes",
    "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/coarse_plan/plan_world.py and 65 more"
   ],
   [
@@ -173,6 +229,22 @@
    "code"
   ],
   [
+   "room_tiles",
+   "code: bake/shared/game_file.py, bake/shared/godot_bytes.py"
+  ],
+  [
+   "room_tiles_export",
+   "code: bake/tiles/pack.py"
+  ],
+  [
+   "room_tiles_packed",
+   "code: bake/shared/game_file.py, bake/shared/godot_bytes.py"
+  ],
+  [
+   "room_tiles_packed",
+   "code: bake/shared/game_file.py, bake/shared/godot_bytes.py, bake/tiles/pack.py"
+  ],
+  [
    "room_tiles_produce",
    "code: bake/ground/ground_edges.gd, bake/ground/ground_model.gd, bake/layout/found_layer.gd, bake/layout/layout_pipeline.gd and 20 more"
   ],
@@ -182,11 +254,19 @@
   ],
   [
    "room_tiles_produce",
+   "code: bake/ground/ground_edges.gd, bake/ground/ground_model.gd, bake/layout/found_layer.gd, bake/layout/layout_pipeline.gd and 22 more"
+  ],
+  [
+   "room_tiles_produce",
    "code: bake/layout/found_layer.gd, bake/layout/layout_pipeline.gd, bake/layout/overlay_merge.gd, bake/steps/bake_load.gd and 12 more"
   ],
   [
    "room_tiles_produce",
    "code: bake/layout/found_layer.gd, bake/layout/layout_pipeline.gd, bake/layout/overlay_merge.gd, bake/steps/bake_load.gd and 13 more"
+  ],
+  [
+   "room_tiles_produce",
+   "code: bake/room_tiles/produce.gd, bake/steps/bake_step.gd, data/overlays/readings_light.json, data/overlays/readings_materials.json and 15 more"
   ],
   [
    "rooms",
@@ -198,7 +278,23 @@
   ],
   [
    "rooms",
+   "code: bake/inputs/ingest.py, bake/inputs/overlay_defaults.py, bake/inputs/reading_store.py, bake/inputs/room_reading.py and 29 more"
+  ],
+  [
+   "rooms",
    "code: bake/inputs/ingest.py, bake/inputs/overlay_defaults.py, bake/inputs/reading_store.py, bake/inputs/room_reading.py and 9 more"
+  ],
+  [
+   "side_walls",
+   "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/edge_land/__init__.py and 128 more"
+  ],
+  [
+   "side_walls",
+   "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/edge_land/__init__.py and 132 more"
+  ],
+  [
+   "side_walls",
+   "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/edge_land/__init__.py and 135 more"
   ],
   [
    "side_walls",
@@ -218,6 +314,18 @@
   ],
   [
    "way_export",
+   "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/edge_land/__init__.py and 129 more"
+  ],
+  [
+   "way_export",
+   "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/edge_land/__init__.py and 133 more"
+  ],
+  [
+   "way_export",
+   "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/edge_land/__init__.py and 136 more"
+  ],
+  [
+   "way_export",
    "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/edge_land/__init__.py and 25 more"
   ],
   [
@@ -230,6 +338,18 @@
   ],
   [
    "way_gates",
+   "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/edge_land/__init__.py and 128 more"
+  ],
+  [
+   "way_gates",
+   "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/edge_land/__init__.py and 132 more"
+  ],
+  [
+   "way_gates",
+   "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/edge_land/__init__.py and 135 more"
+  ],
+  [
+   "way_gates",
    "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/edge_land/__init__.py and 24 more"
   ],
   [
@@ -242,6 +362,18 @@
   ],
   [
    "way_land",
+   "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/edge_land/__init__.py and 128 more"
+  ],
+  [
+   "way_land",
+   "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/edge_land/__init__.py and 132 more"
+  ],
+  [
+   "way_land",
+   "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/edge_land/__init__.py and 135 more"
+  ],
+  [
+   "way_land",
    "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/edge_land/__init__.py and 24 more"
   ],
   [
@@ -251,6 +383,18 @@
   [
    "way_land",
    "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/edge_land/__init__.py and 59 more"
+  ],
+  [
+   "way_seat",
+   "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/edge_land/__init__.py and 129 more"
+  ],
+  [
+   "way_seat",
+   "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/edge_land/__init__.py and 133 more"
+  ],
+  [
+   "way_seat",
+   "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/edge_land/__init__.py and 136 more"
   ],
   [
    "way_seat",
@@ -291,6 +435,14 @@
   [
    "world",
    "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/coarse_plan/coarse_bodies.py and 114 more"
+  ],
+  [
+   "world",
+   "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/coarse_plan/coarse_bodies.py and 176 more"
+  ],
+  [
+   "world",
+   "code: bake/cave_shell/rooms.py, bake/cave_shell/shell_members.py, bake/cave_shell/step.py, bake/coarse_plan/coarse_bodies.py and 182 more"
   ],
   [
    "world",

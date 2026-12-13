@@ -2,16 +2,13 @@ from __future__ import annotations
 
 import argparse
 import collections
-import os
 import sys
 
 from bake.layout import baked_layout
-from bake.shared import paths
 from bake.ways import ledge_courses, way_pieces
 
 STEP = "6w"
 PROSE = ("by", "disagree")
-LAYOUT = "layout_room"
 
 
 class Refused(ValueError):
@@ -24,31 +21,11 @@ def put(store, state, stage=baked_layout.LAND):
         return dict(tx.puts, pieces=count)
 
 
-def world_of(tx, catalogue, project=None):
-    from bake.people import people_pieces
-    from bake.room_rules.room_facts.layout import Layout
-    from bake.room_rules.room_facts.overlay import Overlay
-    from bake.room_rules.room_facts.people import People
-    from bake.props import pieces
-    from bake.room_rules.room_facts.world import World
-    ids = catalogue.ids
-    views = tx.all(LAYOUT)
-    meta = views.pop("meta", {}) or {}
-    layout = Layout({ids[k]: v for k, v in views.items() if k in ids}, bool(meta.get("paths_drawn", True)), bool(meta.get("has_elevation", False)))
-    props = pieces.rooms_of(tx)
-    people = People({ids[k]: [str(v.get("people", "")), str(v.get("by", ""))] for k, v in people_pieces.rows_of(tx).items() if k in ids})
-    world = World(catalogue, Overlay.load(catalogue, props=props) if project is None else Overlay.load(catalogue, project, props=props), people, layout)
-    world.prepare()
-    return world
-
-
-def ways_of(tx, map_folder, land, project=None, stage=baked_layout.LAND):
-    from bake.layout import land_layout
-    from bake.layout_rooms import stair_pieces
-    from bake.room_rules.room_facts.catalogue import Catalogue
-    world = world_of(tx, Catalogue.read(map_folder), project)
-    front = stair_pieces.ids_of(tx, world.catalogue.ids)
-    return ways_on(tx, world, land_layout.Land(land), front, stage)
+def ways_of(tx, made, stage=baked_layout.LAND):
+    """The way rules of a land step over the context its layout `made` (transform_layout_rooms.Laid) holds: its catalogue, overlay,
+    people, front stairs and land, and a World of its own over the layout it laid out (the stage's own views, the geometry LandLayout
+    reads)."""
+    return ways_on(tx, made.stage_world(), made.land, made.front, stage)
 
 
 def ways_on(tx, world, land, front, stage=baked_layout.LAND):
@@ -89,10 +66,10 @@ def answered_table(store, map_folder):
     return answered_edges.load_answered(map_folder, store_file=store.path)
 
 
-def decide(store, map_folder, land, edges=None, project=None, say=print):
-    sides = sides_of(answered_table(store, map_folder) if edges is None else edges)
+def decide(store, made, edges, project=None, say=print):
+    sides = sides_of(edges)
     with store.tx() as tx:
-        return decided(tx, ways_of(tx, map_folder, land, project), sides, project, say)
+        return decided(tx, ways_of(tx, made), sides, project, say)
 
 
 def decided(tx, ways, sides, project=None, say=print, stage=baked_layout.LAND):
@@ -120,7 +97,7 @@ def decided(tx, ways, sides, project=None, say=print, stage=baked_layout.LAND):
 
 def laid_out(store, map_folder, land, edges=None, say=print, stage=baked_layout.LAND, mode=STEP):
     """The layout of land step `mode` on its in/ folder `land` (transform_layout_rooms.land_step, filled and encoded by baked()), put as
-    the `stage` layout pieces."""
+    the `stage` layout pieces. Returns the layout (transform_layout_rooms.Laid), whose context the step's way decisions keep."""
     from bake.inputs import room_reading
     from bake.layout_rooms import stair_pieces, transform_layout_rooms
     from bake.people import people_pieces
@@ -128,16 +105,16 @@ def laid_out(store, map_folder, land, edges=None, say=print, stage=baked_layout.
     from bake.shared import keys as keys_mod
     if edges is None:
         edges = answered_table(store, map_folder)
-    ids = {k: str(i) for i, k in keys_mod.overlay_keys(room_reading.load(map_folder)).items()}
     with store.tx() as tx:
         props = pieces.rooms_of(tx)
         people = people_pieces.doc_of(tx)
-        front = stair_pieces.ids_of(tx, ids)
-    state = transform_layout_rooms.baked(transform_layout_rooms.land_step(mode, map_folder, land, props, people, front, edges=edges))
+        front = stair_pieces.ids_of(tx, {k: str(i) for i, k in keys_mod.overlay_keys(room_reading.load(map_folder)).items()})
+    made = transform_layout_rooms.land_step(mode, map_folder, land, props, people, front, edges=edges)
+    state = transform_layout_rooms.baked(made)
     counts = put(store, state, stage)
     say("ways on the %s: its layout, %d pieces of %d rooms; %d changed, %d the same, %d removed" % (
         stage, counts["pieces"], len(state.get("room_ids", [])), counts["changed"], counts["same"], counts["removed"]))
-    return counts
+    return made
 
 
 def step(store, map_folder, land=None, say=print, project=None):
@@ -145,9 +122,8 @@ def step(store, map_folder, land=None, say=print, project=None):
         from bake.shared import land_surface_pieces
         land = land_surface_pieces.open_store("land", store.path)
     edges = answered_table(store, map_folder)
-    counts = laid_out(store, map_folder, land, edges, say)
-    decide(store, map_folder, land, edges, project, say)
-    return counts
+    made = laid_out(store, map_folder, land, edges, say)
+    return decide(store, made, edges, project, say)
 
 
 def main(argv=None):

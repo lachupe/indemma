@@ -11,7 +11,7 @@ extends "res://tests/test_support.gd"
 #
 # REWRITTEN 2026-10-18 (tests2) for the one ground: where the surface owns the ground (every outdoor cell since part D) a side's
 # band is not built any more (R2); the land's own relief is the side's border and the kind the words name is the ACCENT that stands
-# on it (RoomBorders.build_land_border(), FEAT.67 C; EdgeRules.ACCENT_OF_STYLE): fence -> fence, hedge/bank/brush/thorns -> hedge,
+# on it (RoomBorders.build_land_border(), FEAT.67 C; accents.ACCENT_OF_STYLE): fence -> fence, hedge/bank/brush/thorns -> hedge,
 # wood_edge -> trees, scree -> rocks, crag/cliff -> lip, ruin_wall/low_wall -> wall. The band-shape checks (a straight run of the
 # band's pieces, a crag's scree at its foot, a bank's mound strip) went with the band; tests/borders_smoke.gd holds the borders' shape
 # (off every cell line, none floating or buried, a gap at every exit).
@@ -58,7 +58,7 @@ const ROOMS: Dictionary = {
 		["116807", "west"]],
 }
 
-## The accent each kind's border is drawn as (EdgeRules.ACCENT_OF_STYLE; a wall on ground too steep for it is cairns, and a fence
+## The accent each kind's border is drawn as (accents.ACCENT_OF_STYLE; a wall on ground too steep for it is cairns, and a fence
 ## on ground too steep is a hedge: RoomBorders.build_land_border()).
 const ACCENT_OF_KIND: Dictionary = {"cliff": ["lip"], "scree": ["rocks"], "thorns": ["hedge"], "brush": ["hedge"], "wood_edge": ["trees"],
 	"fence": ["fence", "hedge"], "ruin_wall": ["wall", "cairns"], "crag": ["lip"], "bank": ["hedge"]}

@@ -7,16 +7,15 @@ import math
 import struct
 
 _PACK = struct.Struct("<f")
+_TO, _FROM = _PACK.pack, _PACK.unpack
 
 
 def r(value):
-    value = float(value)
-    if math.isnan(value) or math.isinf(value):
-        return value
     try:
-        return _PACK.unpack(_PACK.pack(value))[0]
+        rounded = _FROM(_TO(value))[0]
     except OverflowError:
         return math.copysign(math.inf, value)
+    return rounded if rounded == rounded else float(value)
 
 
 def roundf(x):

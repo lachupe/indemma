@@ -652,7 +652,6 @@ arches_smoke fast
 cave_mouths_smoke map
 place_fronts_smoke map
 named_openings_smoke fast
-elven_ways_smoke fast
 earth_bank_smoke fast
 wall_fade_same_smoke fast
 offline_doors_smoke fast
@@ -792,7 +791,6 @@ space_kind_smoke fast
 subviewport_jobs_smoke map
 wimpy_bar_smoke fast
 way_piece_rooms_smoke fast
-front_stairs_smoke map
 world_pack_twins_smoke map
 fx_player_smoke map
 effect_events_smoke fast
@@ -802,7 +800,6 @@ exit_rule_smoke fast
 relief_height_smoke fast
 head_ties_smoke map
 figure_stage_smoke fast
-front_stairs_smoke map
 sound_mix_smoke fast
 material_kinds_smoke fast
 spell_sounds_smoke map
@@ -813,7 +810,6 @@ music_fade_smoke fast
 music_player_smoke fast
 bed_player_smoke fast
 wall_kits_parity_smoke fast
-door_local_parity_smoke fast
 land_bake_levels_smoke fast
 land_rings_smoke fast
 point_sounds_smoke fast
@@ -821,8 +817,6 @@ audio_command_smoke fast
 cast_stance_smoke map own
 start_pick_smoke fast
 edge_faces_discovery_smoke fast
-side_run_facts_smoke fast
-side_run_facts_smoke fast
 cast_stance_smoke map own
 baked_fixture_smoke fast
 system_report_smoke fast

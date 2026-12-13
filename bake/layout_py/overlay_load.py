@@ -262,10 +262,21 @@ def load_files(catalogue, project, props=None, props_path="", found_land=None, l
         layer(merged, candidate)
         loaded.append(path)
     revalidate(merged, catalogue, warnings)
+    return make_overlay(merged, base=under, warnings=warnings, unplaced=unplaced, sources=loaded,
+                        found=found, found_land=(found_land or {}) if found else {},
+                        provenance_index=index_of, provenance_paths=paths)
+
+
+def make_overlay(data, base=None, warnings=None, unplaced=None, sources=None, found=None, found_land=None,
+                 provenance_index=None, provenance_paths=None):
     return GodotObject("MapOverlay", {
-        "space_ids": None, "data": merged, "base": under, "error": "", "warnings": warnings, "unplaced": unplaced, "compiled": "",
-        "sources": loaded, "found": found, "found_land": (found_land or {}) if found else {},
-        "provenance_index": index_of, "provenance_paths": paths, "_resolved": {}, "forgotten": 1, "_resolved_for": 0,
+        "space_ids": None, "data": data, "base": data if base is None else base, "error": "",
+        "warnings": [] if warnings is None else warnings, "unplaced": {} if unplaced is None else unplaced, "compiled": "",
+        "sources": [] if sources is None else sources, "found": {} if found is None else found,
+        "found_land": {} if found_land is None else found_land,
+        "provenance_index": {} if provenance_index is None else provenance_index,
+        "provenance_paths": [] if provenance_paths is None else provenance_paths,
+        "_resolved": {}, "forgotten": 1, "_resolved_for": 0,
         "_memo_owner": MAIN_THREAD, "_warned_sites": {}, "_warned_lock": native("Mutex"), "_map_facts": {}, "_map_facts_stamp": [],
         "_bound": native("WeakRef"), "bound_to": None, "seeding": NULL_CALLABLE, "_warned_unseeded": False, "said": {},
         "snapshot_of": -1, "looks": NULL_CALLABLE, "look_rule": Opaque("callable", "GDScript::resolve"), "_unbaked_told": False})

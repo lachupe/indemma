@@ -343,9 +343,6 @@
    "max-line-length": 5,
    "unused-argument": 3
   },
-  "bake/edges/edge_ways.gd": {
-   "max-line-length": 1
-  },
   "bake/edges/kit_face.gd": {
    "max-line-length": 1
   },
@@ -752,15 +749,8 @@
   "tools/crowd_probe.gd": {
    "duplicated-load": 1
   },
-  "tools/edge_ways_census.gd": {
-   "max-line-length": 1
-  },
   "tools/face_report.gd": {
    "max-line-length": 10
-  },
-  "tools/frame_census.gd": {
-   "max-line-length": 1,
-   "unused-argument": 1
   },
   "tools/land_signatures.gd": {
    "max-line-length": 1

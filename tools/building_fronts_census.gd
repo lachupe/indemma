@@ -61,7 +61,7 @@ static func measure(tree: SceneTree, catalogue: MapCatalogue, overlay: MapOverla
 		var dir: String = str(way.get("dir", ""))
 		if not dir in ["north", "south", "east", "west"] or not catalogue.rooms.has(room) or layout.frame_of(room) != MapLayout.WORLD:
 			continue
-		var portal: Dictionary = EdgeWays.portal_on(catalogue, overlay, room, dir, null, str(id))
+		var portal: Dictionary = BakedEdges.portal_on(catalogue, room, dir, str(id))
 		var piece: String = str(portal.get("piece", ""))
 		if not piece in PIECES or str(portal.get("look", "")) != "model" or (piece == "town" and str(portal.get("model", "")).is_empty()):
 			continue
