@@ -184,8 +184,9 @@ The found tool runs the space rules and the facts once, offline, and keeps what 
 a load reads it instead of finding again (`SpaceRules.for_load()`, `FoundLayer`).
 
 - `./run.sh --headless --no-header --script tools/found.gd -- --map=MAP <command>`. Commands: `run [--steps=1-5]`
-  (keys, facts, sky, space rules, the rules' moves), `review`, `accept`, `reject`, `status`, `bake-input [--out=FILE]`,
-  `refresh --since=DIR`. Status by hand: `python3 -m bake.layout_py.found_fresh --status`.
+  (keys, facts, sky, space rules, the rules' moves), `status`, `bake-input [--out=FILE]`,
+  `refresh --since=DIR`. Review, accept and reject: `python3 -m bake.layout_py.found_review`; status by hand:
+  `python3 -m bake.layout_py.found_fresh --status`.
 - found.json sections: `found` (header: tool, rules stamp, layers' hashes, steps, census; no map hash, ADR 0255: the answers apply to
   any map their stable keys bind in, and which answers an edit changes is the found refresh's question, never the load's),
   `spaces`, `rooms` (rule moves with `origin: "rule"`), `facts` (`sky`), `held`, `retired`, `bake`.
