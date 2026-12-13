@@ -93,7 +93,7 @@ bake() {  # bake TIER OUT
   local tier="$1" out="$2" id inputs map arda began code
   id="$(inputs_id)"
   inputs="$base/inputs-$id"
-  [[ -n "$id" && -f "$inputs/SHA256SUMS" ]] || { say "no frozen inputs ($base/CURRENT; run: bake/baseline.sh freeze)" >&2; return 3; }
+  [[ -n "$id" && -f "$inputs/SHA256SUMS" && -f "$inputs/pieces.sqlite" ]] || { say "no frozen inputs ($base/CURRENT; run: bake/baseline.sh freeze)" >&2; return 3; }
   map="$(ls "$inputs"/*.xml | head -n 1)"
   arda="$(cat "$inputs/arda.path")"
   case "$tier" in fast|full) ;; *) usage ;; esac
@@ -105,7 +105,7 @@ bake() {  # bake TIER OUT
   mapfile -t command < <(python3 -m bake.recipe command "baseline-$tier" "--map=$map" "--arda=$arda" "--edges=$inputs/3/out/edges.json.gz" \
     "--people=$inputs/2p/out/people.json" "--front-stairs=$inputs/3l/out/front_stairs.json" "--pandora-match=$inputs/1m/out/pandora_match.json" \
     "--facts=$inputs/1t/out/terrain_facts.json" "--workers=$workers" "--dump=$out/inputs.pkl" "--out=$out/world")
-  cp "$inputs/pieces.sqlite" "$out/pieces.sqlite"
+  cp "$inputs/pieces.sqlite" "$out/pieces.sqlite" || return 1
   nice -n "$NICE" env "MUME_BAKE_STORE=$out/pieces.sqlite" "${command[@]}" > "$out/bake.log" 2>&1
   code=$?
   local wall=$(( $(date +%s) - began ))

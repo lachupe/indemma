@@ -10,7 +10,7 @@ import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, ROOT)
+sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 from bake import bake_store_driver, recipe  # noqa: E402
 from bake.inputs import bake_facts_step  # noqa: E402
 from bake.shared import step_pieces  # noqa: E402

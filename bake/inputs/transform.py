@@ -95,7 +95,8 @@ def compute(T, calls, tx, got):
 def arguments(description, default_out):
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--map", default=None)
-    parser.add_argument("--out", default=None if default_out is False else default_out, required=default_out is None)
+    if default_out is not False:
+        parser.add_argument("--out", default=default_out, required=default_out is None)
     parser.add_argument("--store", default=None, help="the piece store (default: store_path(), MUME_BAKE_STORE)")
     parser.add_argument("--readings", default=None, help="the stored room readings (default data/world/readings)")
     parser.add_argument("--no-ingest", action="store_true", help="read the inputs, put none: the bake's driver ingested them at its start "
@@ -112,7 +113,7 @@ def main(T, description, default_out, argv=None):
     from bake.shared import paths
     store = Store(a.store or store_path())
     try:
-        run(T, store, a.map or paths.map_path(), a.out, a.readings, ingest=not a.no_ingest)
+        run(T, store, a.map or paths.map_path(), getattr(a, "out", None), a.readings, ingest=not a.no_ingest)
     finally:
         store.close()
     return 0

@@ -324,6 +324,7 @@ def bake(argv, made):
     if args.from_stage:
         return bake_from(args, argv, made)
     settle = settle_of(args)
+    census = None if args.story_shifts_only else census_of(args)
     if not args.story_shifts_only: log("  land objects: %s" % land_compile.compile_into(args.map, args.out, settle, args.spaces, args.found, args.allow_stale_bake))
     if not args.story_shifts_only:
         hold_people(args)
@@ -355,7 +356,7 @@ def bake(argv, made):
         planes_dump = args.surface_dump
     ctx = BakeContext(args, story_shifts, planes_dump)
     ctx.settle = settle
-    ctx.census = None if args.story_shifts_only else census_of(args)
+    ctx.census = census
     ctx.reads = PROCESS_READS
     run = snapshots.Run.new(sys.argv[1:] if argv is None else argv, args.snapshot_label,
                             inputs=bake_inputs.input_sums(manifest_arguments(args))) if args.snapshots else None

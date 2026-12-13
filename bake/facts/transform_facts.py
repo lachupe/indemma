@@ -60,20 +60,8 @@ def counts_of(facts):
 
 
 def document(facts):
-    """reading_facts.json's document from the facts sorted by id."""
+    """The reading facts' document from the facts sorted by id."""
     return {"schema": T.SCHEMA, "generated_by": BY, "area": T.EVERYWHERE, "what": WHAT, "counts": counts_of(facts), "facts": facts}
-
-
-def write(data, path):
-    """reading_facts.json: the header, then one fact to a line, every object's keys sorted (a piece has no key order of its own;
-    terrain_facts.json keeps terrain_facts.write()). The one writer of the file (tests/test_transform_rules.py)."""
-    head = {k: v for k, v in data.items() if k != "facts"}
-    lines = [json.dumps(head, sort_keys=True)[:-1] + ', "facts": [']
-    lines += [json.dumps(f, sort_keys=True) + ("," if n + 1 < len(data["facts"]) else "") for n, f in enumerate(data["facts"])]
-    lines.append("]}")
-    os.makedirs(os.path.dirname(os.path.abspath(path)), exist_ok=True)
-    with open(path, "w", encoding="utf-8") as handle:
-        handle.write("\n".join(lines) + "\n")
 
 
 def makers(kind, key, value):
@@ -83,15 +71,13 @@ def makers(kind, key, value):
 def export(tx, got, out, say=print):
     facts = [v for _k, v in sorted(tx.all(OUTPUT).items())]
     data = document(facts)
-    if out is not None:
-        write(data, out)
     info = got.notes.get(NAME) or {"counts": {}, "contradictions": []}
     for line, n in data["counts"].items():
         say("%-28s %d" % (line, n))
     for line, n in sorted(info["counts"].items()):
         say("reading: %-40s %d" % (line, n))
     say("%d contradictions (queue)" % len(info["contradictions"]))
-    say("reading facts: %d -> %s" % (len(facts), out or "store"))
+    say("reading facts: %d -> store" % len(facts))
     return len(facts)
 
 
