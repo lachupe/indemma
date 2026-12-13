@@ -20,6 +20,7 @@ import test_edge_pieces as made  # noqa: E402
 from bake.props import kinds, pieces  # noqa: E402
 from test_transform_rules import write_inputs  # noqa: E402
 from bake.land_fixture import write_land  # noqa: E402
+from bake.edge_land import answered_edges as ae
 from bake.edge_land import transform_edge_land as tel
 from bake.edges import edge_pieces
 from bake.inputs import room_reading
@@ -83,14 +84,14 @@ def asked_table():
 class Answered(unittest.TestCase):
     def test_no_land_answers_keep_the_table(self):
         t = asked_table()
-        out, changed = tel.answered(t, {SEA: False, BANK: ""})
+        out, changed = ae.answered(t, {SEA: False, BANK: ""})
         self.assertEqual(changed, [])
         self.assertNotIn("land_if", out)
         self.assertEqual(out["edges"], t["edges"])
 
     def test_an_answer_picks_its_record_and_row(self):
         t = asked_table()
-        out, changed = tel.answered(t, {SEA: True, BANK: ""})
+        out, changed = ae.answered(t, {SEA: True, BANK: ""})
         self.assertEqual(changed, ["2:east|3:west"])
         record = next(r for r in out["edges"] if r["key"] == "2:east|3:west")
         self.assertEqual(record["kind"], "opening")
@@ -99,22 +100,22 @@ class Answered(unittest.TestCase):
         self.assertEqual([r["key"] for r in out["edges"]], [r["key"] for r in t["edges"]])
 
     def test_a_combination_under_base_is_the_tables_record(self):
-        out, changed = tel.answered(asked_table(), {SEA: True, BANK: "bar"})
+        out, changed = ae.answered(asked_table(), {SEA: True, BANK: "bar"})
         self.assertEqual(changed, [])
 
     def test_an_answer_nobody_listed_stops(self):
-        with self.assertRaises(tel.UnlistedAnswer):
-            tel.answered(asked_table(), {SEA: True, BANK: "a ford"})
+        with self.assertRaises(ae.UnlistedAnswer):
+            ae.answered(asked_table(), {SEA: True, BANK: "a ford"})
         t = asked_table()
         t["land_if"]["2:east|3:west"]["base"].remove({BANK: "bar"})
-        with self.assertRaises(tel.UnlistedAnswer):
-            tel.answered(t, {SEA: False, BANK: "bar"})
+        with self.assertRaises(ae.UnlistedAnswer):
+            ae.answered(t, {SEA: False, BANK: "bar"})
 
     def test_a_key_the_alternative_does_not_keep_stops(self):
         t = asked_table()
         t["land_if"]["2:east|3:west"]["if"][0]["record"]["key"] = "2:east|"
-        with self.assertRaises(tel.NoAlternative):
-            tel.answered(t, {SEA: True, BANK: ""})
+        with self.assertRaises(ae.NoAlternative):
+            ae.answered(t, {SEA: True, BANK: ""})
 
 
 def faced_table():
@@ -188,7 +189,7 @@ class Step(unittest.TestCase):
         self.assertEqual((first["questions"], first["moved"], first["answered"]), (2, 2, 1))
         with open(self.out, "rb") as handle:
             written = json.loads(edge_pieces.ungz(handle.read()))
-        expected, _ = tel.answered(asked_table(), {SEA: True, BANK: ""})
+        expected, _ = ae.answered(asked_table(), {SEA: True, BANK: ""})
         self.assertEqual(written, json.loads(edge_pieces.text(expected)))
         self.write_land(banks={"3": {"e": "cut"}})
         again = self.run_step()
@@ -266,9 +267,9 @@ class Step(unittest.TestCase):
         import gzip
         self.put(faced_table())
         with self.assertRaises(LookupError):
-            tel.load_answered(self.inputs[0], store_file=self.path)
+            ae.load_answered(self.inputs[0], store_file=self.path)
         self.run_step(given({FACE: True}))
-        loaded = tel.load_answered(self.inputs[0], store_file=self.path)
+        loaded = ae.load_answered(self.inputs[0], store_file=self.path)
         with gzip.open(self.out, "rb") as handle:
             written = handle.read()
         self.assertEqual(edge_pieces.text(loaded), written)

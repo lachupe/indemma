@@ -100,7 +100,7 @@ class Readers(unittest.TestCase):
             with self.assertRaises(LookupError):
                 shell_members.main(["--map=map", "--store=" + store_path])
             table = {"edges": [], "frames": {}}
-            with mock.patch("bake.edge_land.transform_edge_land.load_answered", return_value=table) as loader, \
+            with mock.patch("bake.edge_land.answered_edges.load_answered", return_value=table) as loader, \
                     mock.patch.object(shell_members, "members", return_value=(ROOMS, FRAMES)) as made:
                 self.assertEqual(shell_members.main(["--map=map", "--store=" + store_path]), 0)
             loader.assert_called_once_with("map", store_file=store_path)
