@@ -155,6 +155,7 @@
     "bake.layout_py.layout_placement",
     "bake.layout_py.layout_seat",
     "bake.layout_py.layout_spaces",
+    "bake.layout_py.map_buildings",
     "bake.layout_py.map_catalogue",
     "bake.layout_py.map_elevation",
     "bake.layout_py.map_layout",

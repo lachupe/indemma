@@ -10,7 +10,7 @@ from collections.abc import Mapping
 from bake.layout_py import (elevation_read, ground_choice, land_read, layout_land, map_layout as ml, rect_index as rx, space_doors,
                             space_schema, water_flow)
 from bake.layout_py import godot_math as gm
-from bake.layout_py import ground_edges, map_presentation, rule_views
+from bake.layout_py import ground_edges, map_buildings, map_presentation, rule_views
 from bake.layout_py.godot_values import GodotObject, Vector3i
 from bake.room_rules.room_facts import layout as room_layout
 from bake.shared import exit_rule, plate_rim
@@ -460,20 +460,24 @@ class Readers:
     def cell_room(self, rid, east, south):
         return ground_edges.cell_room(self.layout, rid, east, south)
 
+    def attach(self, world):
+        self.world = world
+        self.buildings = map_buildings.MapBuildings(world, self.layout)
+
     def unported(self, what):
         raise ml.Unported("the layout emit's %s is not ported yet (FEAT.599 switch)" % what)
 
     def stands(self, rid):
-        self.unported("MapBuildings.stands")
+        return self.buildings.stands(rid)
 
     def key_of(self, rid):
-        self.unported("MapBuildings.key_of")
+        return self.buildings.key_of(rid)
 
     def plan_of(self, rid):
-        self.unported("MapBuildings house plan")
+        return self.buildings.plan_of(rid)
 
     def keeps_inside(self, rid):
-        self.unported("MapBuildings.keeps_inside")
+        return self.buildings.keeps_inside_of(rid)
 
     def grounds_differ(self, rid):
         self.unported("GroundEdges.cell_grounds")
