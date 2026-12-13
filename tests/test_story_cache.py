@@ -249,7 +249,7 @@ class Passes(Fixture):
         args = argparse.Namespace(**dict(vars(self.args), story_cache=folder, story_check=check))
         made, said = [], []
         try:
-            with unittest.mock.patch.object(story_cache, "base_parts", lambda a, arguments, real=story_cache.base_parts: real(a, arguments, environ={}, project=self.project)):
+            with unittest.mock.patch.object(story_cache, "base_parts", lambda a, arguments, settle=None, real=story_cache.base_parts: real(a, arguments, environ={}, project=self.project, settle=settle)):
                 path, code = story_cache.run_passes(args, ["--map", "m"], made, main, {}, said.append)
             with open(path, "rb") as handle:
                 return handle.read(), code, len(calls), said

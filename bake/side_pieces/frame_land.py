@@ -960,7 +960,7 @@ def faces_of(height, water, source, order, facts, rows, bodies):
 
 
 def with_decks(facts, folder):
-    """`facts` with each room the client draws as a deck over water marked `deck_front` (water.json `deck_fronts` in `folder`: bake_facts_step.py's,
+    """`facts` with each room the client draws as a deck over water marked `deck_front` (water.json `deck_fronts` in `folder`: settle_input.py's,
     MapPresentation.deck_over_water(), room.deck's one owner, FIX.807), a copy; `facts` as they are without the file. A water.json made
     before the key stops the bake (ValueError): every frame's deck would vanish silently."""
     path = os.path.join(folder, "water.json") if folder else None

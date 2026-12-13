@@ -2561,7 +2561,7 @@
     "tests/way_openings_smoke.gd"
    ],
    "drawn_check": "bake/tools/vertical_ways_census.py (holds_nowhere: the plated ways whose plate holds no opening, read from the records)",
-   "ticket": "FIX.731: the small kind's reach is WayRules.small_plate_reach() (the one owner of way sizes), emitted by step 3l (layout_land) and handed to the planes stage in settle_input way_down_reach (bake/inputs/bake_facts_step.py)",
+   "ticket": "FIX.731: the small kind's reach is WayRules.small_plate_reach() (the one owner of way sizes), emitted by step 3l (layout_land) and handed to the planes stage in settle_input way_down_reach (bake/room_rules/settle_input.py)",
    "state": "settled"
   },
   {
@@ -3143,7 +3143,7 @@
    "readers": [
     "bake/surface/house_pads.py",
     "bake/steps/layout_rooms.gd",
-    "bake/inputs/bake_facts_step.py",
+    "bake/room_rules/settle_input.py",
     "src/runtime/rooms/map_roof.gd",
     "src/runtime/rooms/map_room_view.gd",
     "src/runtime/rooms/room_exits.gd",
@@ -4138,7 +4138,7 @@
    "sees": "whether a room is a deck over water and its deck's height (S8)",
    "stage": "2 found layer",
    "owner": "bake/rooms/map_presentation.gd:deck_over_water",
-   "record": "settle_input `deck_fronts` (bake/inputs/bake_facts_step.py from step 3r room_fact), put on the rooms as `deck_front` (bake/land/fine.py attach_deck_fronts()); data/world/water.json `deck_fronts` for the frames (bake/side_pieces/frame_land.py with_decks())",
+   "record": "the settle input's `deck_fronts` (bake/room_rules/settle_input.py from step 3r room_fact), put on the rooms as `deck_front` (bake/land/fine.py attach_deck_fronts()); data/world/water.json `deck_fronts` for the frames (bake/side_pieces/frame_land.py with_decks())",
    "readers": [
     "bake/water/water_verdict.py",
     "bake/water/water_bake.py",
@@ -4691,7 +4691,7 @@
    "sees": "the model a building drawn where it stands is asked to take (its rooms under one model): the census's or a hand's line, else the one chooser's by words; whether it stands is the house record's (fact house.front: door_models.standing(), a doorway on every exit side)",
    "stage": "3 bake Python",
    "owner": "bake/room_rules/side_records/door_models.py:building_model",
-   "record": "data/world/edges.json.gz#houses `model` (the house record, fact house.front) and rooms.json `house_model`; settle_input `house_floors` (emitted by step 3l layout_rooms.gd from MapLayout.house_floor() and reshaped by bake/inputs/bake_facts_step.py) lists only the rooms the layout stands on the land under a house, no model: bake/land/fine.py attach_house_floors marks them `house_floor`, bake/surface/house_pads.py lays a pad for a house record alone",
+   "record": "data/world/edges.json.gz#houses `model` (the house record, fact house.front) and rooms.json `house_model`; settle_input `house_floors` (emitted by step 3l layout_rooms.gd from MapLayout.house_floor() and reshaped by bake/room_rules/settle_input.py) lists only the rooms the layout stands on the land under a house, no model: bake/land/fine.py attach_house_floors marks them `house_floor`, bake/surface/house_pads.py lays a pad for a house record alone",
    "readers": [
     "src/runtime/rooms/map_roof.gd",
     "bake/edges/edge_table.gd",
@@ -4787,7 +4787,7 @@
     "src/shared/map/map_overlay.gd:house_models",
     "bake/layout/space_entries.gd",
     "bake/steps/layout_rooms.gd",
-    "bake/inputs/bake_facts_step.py",
+    "bake/room_rules/settle_input.py",
     "tools/house_waves.py:names_a_model"
    ],
    "mirrors": [],
@@ -9101,7 +9101,7 @@
    "record": "the layout itself (RoomPlaces.local, RoomRects.sizes and centres; the baked layout's pieces) and MapLayout.storey_rule {storeys, dropped, squeezed, occupied}, handed to the bake's story as the settle input's `storeys` and reported in heights.json (rooms[].storey/reason/origin/was, storeys_dropped, squeezed, occupied)",
    "readers": [
     "bake/steps/layout_rooms.gd",
-    "bake/inputs/bake_facts_step.py",
+    "bake/room_rules/settle_input.py",
     "bake/land/story.py",
     "src/shared/map/height_story.gd"
    ],
@@ -10471,7 +10471,7 @@
    "readers": [
     "bake/rooms/room_look.gd",
     "bake/steps/layout_rooms.gd",
-    "bake/inputs/bake_facts_step.py",
+    "bake/room_rules/settle_input.py",
     "bake/ground/ground_choice.gd",
     "bake/edges/edge_ways.gd",
     "src/runtime/rooms/map_room_view.gd"

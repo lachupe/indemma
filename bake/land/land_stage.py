@@ -25,7 +25,7 @@ CHANGED_TEXEL = 1e-6
 
 
 def fall_cells_of(settle):
-    """The client's fall cells (bake_facts_step.py's `fall_cells`, bake/water/falls.py) from step 4's settle input, empty without one."""
+    """The client's fall cells (settle_input.py's `fall_cells`, bake/water/falls.py) from the settle input, empty without one."""
     return (settle or {}).get("fall_cells") or []
 
 

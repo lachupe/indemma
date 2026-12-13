@@ -67,14 +67,14 @@ def compile_world(rooms, bridges=(), surface=None, open_sides=None, not_canyon=(
 
 
 def bridges_of(settle):
-    """{room id} drawn as a bridge or a deck by step 4's settle input (bake_facts_step.py's `bridges`, `decks`), or empty without one."""
+    """{room id} drawn as a bridge or a deck by the settle input (settle_input.py's `bridges`, `decks`), or empty without one."""
     if not settle:
         return set()
     return {str(i) for i in settle.get('bridges') or ()} | {str(i) for i in settle.get('decks') or {}}
 
 
 def surface_of(settle):
-    """{room id} step 4's settle input lays on the land (bake_facts_step.py's `surface_ids`), None without one."""
+    """{room id} the settle input lays on the land (settle_input.py's `surface_ids`), None without one."""
     if not settle:
         return None
     return {str(i) for i in settle.get('surface_ids') or ()}
@@ -109,10 +109,9 @@ def main(argv=None):
     ap.add_argument('--map', default=None)
     ap.add_argument('--out', required=True)
     ap.add_argument('--calibration', default=None, help='JSON rows (data/vocab/land_calibration.json)')
-    ap.add_argument('--no-settle', action='store_true', help='leave out the settle_input pieces from the store')
+    ap.add_argument('--no-settle', action='store_true', help='leave out the settle input (bake/room_rules/settle_input.py)')
     ap.add_argument('--spaces', default=None, help="a `found bake-input` file: the drawn layout (default: found.json's `bake`)")
     a = ap.parse_args(argv)
-    from bake.shared import step_pieces
     from bake.shared.store import NoStore
     from bake.inputs.hand_readers import read_land_extras
     from bake.side_plan.open_sides import hand_open_sides
@@ -121,12 +120,11 @@ def main(argv=None):
     if a.no_settle:
         settle = None
     else:
+        from bake.room_rules import settle_input
         try:
-            settle = step_pieces.document(step_pieces.SETTLE)
-        except NoStore as error:
-            sys.exit("no settle_input pieces (%s): release step 4 writes them (or pass --no-settle)" % error)
-        if not settle:
-            sys.exit("no settle_input pieces in the store: release step 4 writes them (or pass --no-settle)")
+            settle = settle_input.document(a.map or land_world.store_paths.map_path())
+        except (NoStore, settle_input.NoSettleInput) as error:
+            sys.exit("no settle input (%s); or pass --no-settle" % error)
     doc = compile_world(rooms, bridges_of(settle), surface_of(settle), hand_open_sides()[0], read_land_extras()['not_canyon'],
                         not_crest=read_land_extras()['not_crest'], layout=layout)
     inputs = dict(INPUTS)

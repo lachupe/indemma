@@ -132,7 +132,7 @@ class TerrainFacts(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             store_file = os.path.join(tmp, "pieces.sqlite")
             terrain_facts.write_store(data, "a" * 40, store_file)
-            args = argparse.Namespace(story_passes=2, no_census=False)
+            args = argparse.Namespace(story_passes=2, no_settle=True)
             with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": store_file}):
                 before = story_cache.base_parts(args, {})
                 data2, _ = terrain_facts.generate(mm, k, masks, [{"name": "tiny", "step": 2.0}], hand, bake_path,

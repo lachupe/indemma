@@ -459,7 +459,7 @@ def listed_sides(doc):
 
 def is_deck_room(room):
     """Whether `room` (a room record of the bake: surface_io's map entry, surface_plates.make_rooms()'s, a frame's facts) is drawn as a deck
-    over water: the client's MapPresentation.waterfront_deck() (room.deck's one owner, FIX.807), shipped by bake_facts_step.py as `deck_fronts` and
+    over water: the client's MapPresentation.waterfront_deck() (room.deck's one owner, FIX.807), shipped by settle_input.py as `deck_fronts` and
     put on the room as `deck_front` (fine.attach_deck_fronts(), frame_land.with_decks()). Never a name's words: a wharf the game draws as a
     stone quay is no deck, a landing indoors keeps its walls, and a room the reading calls a landing is one whatever its name."""
     return bool((room or {}).get("deck_front"))
