@@ -49,25 +49,33 @@ def readings_settings(heights, overrides=None):
     return merged
 
 
-def read_reading_facts(map_path, path, hand_path=None):
-    """The one reader of the reading facts (bake/facts/transform_facts.py's export, the bake's --readings FILE) and the hand's facts
+def read_reading_facts(map_path, facts=None, hand_path=None):
+    """The one reader of the reading facts (step 2's `fact` pieces, or `facts` in tests) and the hand's facts
     (terrain_facts_hand.json, through bake.inputs.hand_layers: a broken one stops the bake): (data, hand, veto, id_of), id_of the map's
-    overlay keys to room ids. The file carries no map stamp: a fact naming a room not on the map is skipped and counted."""
-    with open(path, encoding="utf-8") as handle:
-        data = json.load(handle)
+    overlay keys to room ids. The pieces carry no map stamp: a fact naming a room not on the map is skipped and counted."""
     from bake.inputs import hand_layers
+    from bake.shared import step_pieces
+    if facts is None:
+        from bake.shared.store import NoStore
+        try:
+            loaded = step_pieces.reading_facts(require_step=True)
+        except (NoStore, LookupError) as error:
+            sys.exit("no reading facts (%s): release step 2 writes them (or pass --readings=off)" % error)
+        data = {"facts": loaded}
+    else:
+        data = {"facts": list(facts)}
     hand = hand_layers.read(hand_path or "facts")
     veto = set(hand.get("veto") or [])
-    from bake.inputs import pandora_match
+    from bake.inputs import pandora_survey
     from bake.shared import keys as room_keys
-    keys = room_keys.overlay_keys(pandora_match.load_mmapper(map_path))
+    keys = room_keys.overlay_keys(pandora_survey.load_mmapper(map_path))
     return data, hand, veto, {key: str(i) for i, key in keys.items()}
 
 
-def exit_orders(map_path, path, hand_path=None):
+def exit_orders(map_path, facts=None, hand_path=None):
     """The orders the story solve holds (room_planes.story_orders()): the readings' unheld orders of the exit tier and the hand's orders
     (any tier), less the hand's veto, as (lower, upper, amount) by room id: `upper` stands over `lower` by `amount`."""
-    data, hand, veto, id_of = read_reading_facts(map_path, path, hand_path)
+    data, hand, veto, id_of = read_reading_facts(map_path, facts, hand_path)
     out = []
     for f in data.get("facts", []):
         if f.get("kind") == "order" and not f.get("held") and f.get("tier", "exit") == "exit" and str(f.get("id")) not in veto:
@@ -79,11 +87,12 @@ def exit_orders(map_path, path, hand_path=None):
     return out
 
 
-def load_reading_facts(rooms, map_path, path, hand_path, settings):
-    """The readings' facts of the whole map (bake/facts/transform_facts.py's export) as the first solve takes
+def load_reading_facts(rooms, map_path, facts, hand_path, settings):
+    """The readings' facts of the whole map (step 2's `fact` pieces, or `facts` in tests) as the first solve takes
     them: the unheld rises and exit orders, rooms as ids, sorted by id; the hand's `veto` (terrain_facts_hand.json)
     applies to them too. Returns {"settings", "facts", "veto", "report"}."""
-    data, _hand, veto, id_all = read_reading_facts(map_path, path, hand_path)
+    from bake.shared import step_pieces
+    data, _hand, veto, id_all = read_reading_facts(map_path, facts, hand_path)
     id_of = {key: i for key, i in id_all.items() if i in rooms}
     facts, skipped = [], collections.Counter()
     for raw in sorted(data.get("facts", []), key=lambda f: str(f.get("id"))):
@@ -104,7 +113,7 @@ def load_reading_facts(rooms, map_path, path, hand_path, settings):
                       "value": float(raw.get("value") or 0.0), "sigma": float(raw.get("sigma") or 1.0),
                       "basis": raw.get("basis", ""), "rise": raw.get("rise"), "from": raw.get("from", "")})
     return {"settings": settings, "facts": facts, "veto": veto,
-            "report": {"file": os.path.basename(path), "facts": len(facts), "skipped": dict(sorted(skipped.items()))}}
+            "report": {"file": step_pieces.label(step_pieces.FACT), "facts": len(facts), "skipped": dict(sorted(skipped.items()))}}
 
 
 def area_reading_facts(area, readings, rooms):

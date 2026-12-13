@@ -392,7 +392,7 @@ class PythonGraph:
         candidates = [f"{b}/{t}" if b else t for b in bases for t in tails]
         hits = {path for path in candidates if path in self.files or
                 (self.imports_only and (self.root / path).is_file())}
-        if not hits and not level:
+        if not hits and not level and (not parts or parts[0] not in sys.stdlib_module_names):
             hits = {f"{b}/{t}" for b in self.package_dirs for t in tails if f"{b}/{t}" in self.files}
         for path in tuple(hits):
             source = Path(path)

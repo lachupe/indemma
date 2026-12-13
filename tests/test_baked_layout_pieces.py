@@ -101,7 +101,7 @@ class Step(unittest.TestCase):
         self.said = []
 
     def step(self, made):
-        return T.run_step(self.store, "no map", self.world, say=self.said.append, state=made)
+        return T.run_step(self.store, "no map", os.path.join(self.tmp.name, "in"), self.world, say=self.said.append, state=made)
 
     def test_the_step_has_a_code_row(self):
         self.assertIn(T.NAME, manifest.STEP_CODE)
@@ -194,10 +194,21 @@ class Step(unittest.TestCase):
         self.assertIn("room_rows/rooms", pieces[(baked_layout.ROOM, "1")])
         self.assertIn("room_rows/feet", pieces[(baked_layout.SPACE, "space:inn")])
 
-    def test_the_producer_is_handed_a_file_to_emit_and_the_folder_to_lay_out_on(self):
-        words = T.producer("maps/m", self.world, "/scratch/1.emit", "land")
-        self.assertIn("MUME_WORLD_FINE=%s" % os.path.abspath(self.world), words)
-        self.assertEqual(words[-3:], ["--map=maps/m", "--emit=/scratch/1.emit", "land"])
+    def test_the_export_command_writes_its_out_folder_alone(self):
+        self.step(state())
+        out = os.path.join(self.tmp.name, "out")
+        self.store.close()
+        T.main(["export", "--out=" + out, "--store=" + os.path.join(self.tmp.name, "p.sqlite")])
+        self.assertEqual(sorted(os.listdir(out)), sorted([T.OUT, room_rows.OUT]))
+
+    def test_the_step_needs_an_input_and_an_output_folder(self):
+        with self.assertRaises(SystemExit):
+            T.main(["step", "--in=somewhere"])
+
+    def test_the_producer_reads_the_input_folder_and_writes_the_output_folder(self):
+        words = T.producer("maps/m", "in", self.world, "/scratch/1.emit", "land")
+        self.assertIn("MUME_WORLD_FINE=%s" % os.path.abspath("in"), words)
+        self.assertEqual(words[-4:], ["--map=maps/m", "--emit=/scratch/1.emit", "--out=%s" % os.path.abspath(self.world), "land"])
 
 
 class Rows(unittest.TestCase):
@@ -370,7 +381,7 @@ class ReadersLeaveTheStore(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "p.sqlite")
             store = Store(path)
-            T.run_step(store, "no map", tmp, say=lambda _line: None, state=state())
+            T.run_step(store, "no map", tmp, tmp, say=lambda _line: None, state=state())
             store.close()
             reader = Store(path, create=False)
             try:

@@ -31,10 +31,11 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.dirname(HERE))  # the project, for the package bake
-from bake.inputs import pandora_match as pm  # noqa: E402
+from bake.inputs import pandora_survey  # noqa: E402
+from bake.shared import keys as room_keys, paths  # noqa: E402
 from bake.facts import terrain_facts as tf  # noqa: E402
 
-ROOT = pm.ROOT
+ROOT = paths.ROOT
 GRADE = {0.25: 0.75, 0.5: 1.5, 1.0: 4.6}
 # "A bit" (the derived rows' `+~`/`-~`, terrain_facts.compared_rows()) is an upper bound too: at most a walked step a
 # cell of the way's length (relief_read's `step_max`), so three cells of "descended a bit" are at most 7.2.
@@ -161,8 +162,8 @@ def main(argv=None):
     if not a.map:
         import world_bake
         a.map = world_bake.default_map()
-    mm = pm.load_mmapper(a.map)
-    keys = pm.overlay_keys(mm)
+    mm = pandora_survey.load_mmapper(a.map)
+    keys = room_keys.overlay_keys(mm)
     readings = tf.load_readings(mm, a.readings)
     compared = {'added': []}
     if not a.no_compared:
@@ -183,7 +184,7 @@ def main(argv=None):
     out = {'schema': 1, 'generated_by': 'tools/relief_reading_sides.py', 'least': a.least,
            'about': 'GENERATED from the stored room readings (never edited by hand): what they state of a way\'s rise or '
                     'fall, as sides for tools/relief_read.py --sides. The hand\'s file wins on a pair both name.',
-           'map': {'sha1': pm.file_hash(a.map, 'sha1')},
+           'map': {'sha1': room_keys.file_hash(a.map, 'sha1')},
            'compared': [dict(row, room=keys[row['room']], name=mm[row['room']]['name']) for row in compared['added']], 'areas': {}}
     for name in names:
         entry = match['areas'].get(name)

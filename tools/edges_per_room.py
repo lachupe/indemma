@@ -12,6 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT]
 from bake.edges import step as edges
+from bake.props import released as props_released  # noqa: E402
 from bake.edges import edge_pieces  # noqa: E402
 from bake.edges import per_room, records  # noqa: E402
 from bake.room_rules.room_facts import overlay as overlay_mod  # noqa: E402
@@ -38,10 +39,10 @@ class Inputs:
         return Inputs(**held)
 
 
-def read(map_folder, layout):
+def read(map_folder, layout, people_path):
     catalogue = Catalogue.read(map_folder)
-    overlay = overlay_mod.Overlay.load(catalogue)
-    people = People.read(catalogue)
+    overlay = overlay_mod.Overlay.load(catalogue, props=props_released.rooms())
+    people = People.read(catalogue, people_path)
     return Inputs(dict(catalogue.rooms), {group: dict(held) for group, held in overlay.data.items()}, overlay.found, dict(people.rooms),
                   layout["rooms"], layout.get("spaces") or {}, bool(layout.get("paths_drawn", True)), bool(layout.get("has_elevation", False)))
 
@@ -190,8 +191,8 @@ def seconds(fn):
     return found, time.time() - started
 
 
-def measure(map_folder, layout, say=print):
-    inputs = read(map_folder, layout)
+def measure(map_folder, layout, people, say=print):
+    inputs = read(map_folder, layout, people)
     base, whole = seconds(lambda: per_room.run(step_of(inputs)))
     step, made = seconds(lambda: step_of(inputs))
     _order, paired = seconds(lambda: records.Records(step).paired())
@@ -223,10 +224,11 @@ def main(argv=None):
     parser = argparse.ArgumentParser()
     parser.add_argument("map")
     parser.add_argument("--layout", required=True)
+    parser.add_argument("--people", required=True)
     a = parser.parse_args(argv)
     with open(a.layout, encoding="utf-8") as handle:
         layout = json.load(handle)
-    return 0 if measure(a.map, layout) else 1
+    return 0 if measure(a.map, layout, a.people) else 1
 
 
 if __name__ == "__main__":

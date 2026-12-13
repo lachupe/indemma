@@ -6,7 +6,7 @@ const READINGS: String = "res://data/overlays/readings.json"
 const SPACES: String = "res://data/overlays/layout_hand.json"
 const DEFAULTS: Array[String] = [OverlaySchema.FOUND_LAYER, REGIONS, OverlaySchema.PANDORA_SEED_LAYER,
 	OverlaySchema.RELIEF_CLIMBS_LAYER, OverlaySchema.RELIEF_SCALE_LAYER, OverlaySchema.READINGS_SIDES_LAYER,
-	OverlaySchema.PROPS_LAYER, OverlaySchema.READINGS_WATER_LAYER,
+	OverlaySchema.READINGS_WATER_LAYER,
 	OverlaySchema.READINGS_SKIES_LAYER,
 	OverlaySchema.READINGS_PLACES_LAYER,
 	OverlaySchema.READINGS_LIGHT_LAYER,
@@ -16,6 +16,13 @@ const DEFAULTS: Array[String] = [OverlaySchema.FOUND_LAYER, REGIONS, OverlaySche
 	OverlaySchema.READINGS_MATERIALS_LAYER, OverlaySchema.READINGS_CEILINGS_LAYER, OverlaySchema.PLACES_ENVELOPES_LAYER,
 	OverlaySchema.READINGS_CLIMBS_LAYER, READINGS, OverlaySchema.HOUSE_CENSUS_LAYER, SPACES,
 	OverlaySchema.READINGS_PLACES_OVER_LAYER]
+
+static func shipped() -> Array[String]:
+	var layers: Array[String] = DEFAULTS.duplicate()
+	var props: String = BakeFolder.props()
+	if not props.is_empty():
+		layers.insert(layers.find(OverlaySchema.READINGS_SIDES_LAYER) + 1, props)
+	return layers
 
 const LAYERS_PAGE: String = "res://docs/current/overlay-layers.md"
 static func layers_page() -> String:

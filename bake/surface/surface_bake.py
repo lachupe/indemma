@@ -702,8 +702,8 @@ def before_notch(inputs, mode, workers, say, tiles, cache, keep=None):
 def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None, resume=None, keep=None):
     """The surface of the whole map. inputs: see world_bake.surface_inputs(). Returns {"fine" (float16), "cuts" (uint8 bits: 1 cut to the east,
     2 cut to the south), "rock" (rows_t x cols_t x 2 uint8), "owned" (bool cells), "document" (surface.json), "corridors", "timing", "tiles"}.
-    resume: a folder where the state before the ledges' notch is kept by its inputs' hash and read back (bake/shared/surface_resume.py
-    bake/shared/paths.py bake_keep(): a release's stage 2, and every later bake of the same inputs, solves only the notch and what follows it)."""
+    resume: the surface_resume.Keep where the state before the ledges' notch is kept by its inputs' hash (stage 1, in its out/) and read
+    back (stage 2, from its in/: it solves only the notch and what follows it)."""
     C = ctx.fork_context()
     if mode not in ("quick", "release"):
         raise ValueError("mode quick or release")
@@ -712,14 +712,14 @@ def build(inputs, mode="release", workers=None, say=log, tiles=None, cache=None,
     say("the solved surface (%s), %d workers" % (mode, workers))
     parts = surface_resume.parts_of(inputs, mode, tiles) if resume else None
     key = surface_resume.key_of_parts(parts) if resume else None
-    state = surface_resume.load(resume, key, parts, say) if resume else None
+    state = resume.load(key, parts, say) if resume else None
     read_back = state is not None
     if state is None:
         with surface_resume.making("surface state") as (made, record):
             state = before_notch(inputs, mode, workers, say, tiles, cache, keep)
         if resume:
             t = time.time()
-            surface_resume.save(resume, key, dict(state, C=C.snapshot()), parts, reads=reads.data_fingerprint(made), code=record.code())
+            resume.save(key, dict(state, C=C.snapshot()), parts, reads=reads.data_fingerprint(made), code=record.code())
             say("  surface: the state before the notch kept for stage 2 (%s, %.1fs)" % (key[:12], time.time() - t))
     else:
         C.install(state.pop("C"))

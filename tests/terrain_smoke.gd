@@ -1064,7 +1064,6 @@ func check_raised_tree() -> void:
 			for child: Node in view.wall_groups[side].get_children():
 				faces += 1 if child.name == "Face" else 0
 	check(faces == 0, "and no face of earth or leaves stands under it, from it or from the room beside: %d" % faces)
-	var floor_under := up.get_node_or_null("Ground/TreeGround") as MeshInstance3D
 	var tree := up.get_node_or_null("Tree") as MeshInstance3D
 	if tree != null:
 		print("up a tree: 1119 raised %.2f, its tree from %.2f to %.2f, %d faces" % [drop, tree.mesh.get_aabb().position.y, tree.mesh.get_aabb().end.y, faces])

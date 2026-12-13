@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Who draws the ground at every point (fact ground.owner): the one writer of ground_owners.json.gz.
 
-    python3 -m bake.ground_owners.ground_owners --world=DIR [--out=DIR] [--check] [--store=P]
+    python3 -m bake.ground_owners.ground_owners --in=DIR --out=DIR [--check] [--store=P]
 
 The record (schema 1):
 
@@ -147,14 +147,11 @@ class Inputs:
         self.modelled = set(modelled)
 
 
-def owned_reader(world):
-    info = paths.read_json(os.path.join(world, "world.json"))
-    mask = (info.get("surface") or {}).get("mask") or {}
-    box = info.get("box") or {}
-    path = os.path.join(world, str(mask.get("file", "surface_mask.bin")))
-    if not mask or not os.path.exists(path):
-        return lambda cell: False
-    with open(path, "rb") as handle:
+def owned_reader(input_dir):
+    info = paths.read_json(os.path.join(input_dir, "world.json"))
+    mask = info["surface"]["mask"]
+    box = info["box"]
+    with open(os.path.join(input_dir, "surface_mask.bin"), "rb") as handle:
         bits = zlib.decompress(handle.read())
     width, height, west, north = int(mask["width"]), int(mask["height"]), int(box["west"]), int(box["north"])
 
@@ -182,10 +179,12 @@ def modelled_rooms(buildings):
     return found
 
 
-def read(world, store):
+def read(input_dir, store):
     from bake.layout import baked_layout
+    from bake.side_pieces import frame_land_file
+
     layout = baked_layout.read(store.reader(), LAYOUT_FIELDS)["layout"]
-    table = paths.read_json(os.path.join(world, "edges.json.gz"))
+    table = paths.read_json(os.path.join(input_dir, "edges.json.gz"))
     frames = plain(layout["frames"])
     rects = plain(layout["rects"])
     claimed = plain(layout["claimed"])
@@ -215,16 +214,12 @@ def read(world, store):
         raise ValueError("ground_owners: the store's layout holds no ground records (`grounds`): python3 -m bake.layout.transform_layout step puts them")
     holds = [rid for rid, record in grounds.items() if record.get("h")]
     lifted = [rid for rid, record in grounds.items() if record.get("x")]
-    fixed = list((paths.read_json(os.path.join(world, "heights.json")).get("fixed") or {}).keys())
-    lands = set()
-    land_path = os.path.join(world, "frame_land.bin")
-    if os.path.exists(land_path):
-        from bake.side_pieces import frame_land_file
-        with open(land_path, "rb") as handle:
-            lands = frame_land_file.frames_with_land(handle.read())
+    fixed = list((paths.read_json(os.path.join(input_dir, "heights.json")).get("fixed") or {}).keys())
+    with open(os.path.join(input_dir, "frame_land.bin"), "rb") as handle:
+        lands = frame_land_file.frames_with_land(handle.read())
     local = plain(layout["places"]).get("local", {})
     return Inputs(rooms, space_of, frames.get("spaces", {}), {str(frame): held for frame, held in claimed.get("cells", {}).items()}, holds, fixed, lifted,
-                  owned_reader(world), lands, plain(layout.get("space_grounds", {})), {str(rid): tuple(cell) for rid, cell in local.items()},
+                  owned_reader(input_dir), lands, plain(layout.get("space_grounds", {})), {str(rid): tuple(cell) for rid, cell in local.items()},
                   modelled_rooms(plain(layout.get("buildings", {}))))
 
 
@@ -443,8 +438,8 @@ def write(record, folder):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    parser.add_argument("--world", required=True)
-    parser.add_argument("--out", default=None)
+    parser.add_argument("--in", dest="input_dir", required=True)
+    parser.add_argument("--out", required=True)
     parser.add_argument("--check", action="store_true")
     parser.add_argument("--store", default=None)
     args = parser.parse_args(argv)
@@ -455,7 +450,10 @@ def main(argv=None):
         print("ground_owners: %s (python3 -m bake.layout.transform_layout step puts the layout)" % error, file=sys.stderr)
         return 1
     try:
-        record = compose(read(args.world, store))
+        record = compose(read(args.input_dir, store))
+    except FileNotFoundError as error:
+        print("ground_owners: missing input: %s" % error.filename, file=sys.stderr)
+        return 1
     finally:
         store.close()
     broken = faults(record)
@@ -466,7 +464,7 @@ def main(argv=None):
         return 1
     print("ground_owners: %s" % json.dumps(record["counts"], sort_keys=True))
     if not args.check:
-        print("ground_owners: wrote %s" % write(record, args.out or args.world))
+        print("ground_owners: wrote %s" % write(record, args.out))
     return 0
 
 

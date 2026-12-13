@@ -36,6 +36,7 @@ class Ctx:
     started: float = dataclasses.field(default_factory=time.time)
     stage_marks: list = dataclasses.field(default_factory=lambda: [("start", time.monotonic())])
     planes_dump: object = None
+    reads: object = None
     rows: object = None
     width: object = None
     prior: object = None
@@ -70,6 +71,16 @@ class Snapshots(unittest.TestCase):
         self.assertTrue(np.array_equal(back.fine, ctx.fine))
         self.assertEqual(back.fine.dtype, np.float32)
         self.assertAlmostEqual(back.stage_marks[1][1] - back.stage_marks[0][1], 5.0, places=3)
+
+    def test_context_leaves_the_process_recording_and_scratch(self):
+        from bake.shared import reads
+        ctx = Ctx(args=Args(), reads=reads.Recording(), planes_dump="scratch/surface_inputs.pkl")
+        ctx.reads.add("f", __file__)
+        run = snapshots.Run.new(["--out", "x"], "t")
+        run.stage(ctx, "solve", 1.0)
+        back = snapshots.load_ctx(Ctx, Args(), run.folder("solve"))
+        self.assertIsNone(back.reads)
+        self.assertIsNone(back.planes_dump)
 
     def test_pixels_keep_their_image(self):
         import pickle

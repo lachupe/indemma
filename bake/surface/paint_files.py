@@ -1,4 +1,5 @@
 import hashlib
+import json
 import zlib
 
 import numpy as np
@@ -36,3 +37,28 @@ def write_paint(folder, paint):
     entry["what"] = ("Both over the cells `cells` [west, south, east, north] (inclusive), rows north to south: the surface's area and %d cells round it. "
                      "Snow is the shader's (height, slope, aspect); rock is rock.bin's and the cuts'." % PAINT_MARGIN)
     return entry
+
+
+ENTRY = "paint.%s.entry"
+ENTRY_KEY = "surface.paint"
+
+
+def merge_entry(meta, fields):
+    """world.json `meta` with the paint's fields after the planes stage (bake/paint/paint_stage.py run()'s `entry`) in its `surface.paint`: the
+    one place they go in."""
+    meta["surface"]["paint"].update(fields)
+    return meta
+
+
+def put_entry(store, stage, fields):
+    """The paint's world.json fields of world bake stage `stage` as one piece, raw JSON in the paint's order (world.json keeps it), the paint
+    step's (release step 7p); the cover step (7c), world.json's writer, merges them."""
+    with store.tx() as tx:
+        tx.put_bytes(ENTRY % stage, ENTRY_KEY, json.dumps(fields, ensure_ascii=False).encode("utf-8"), "paint." + stage)
+
+
+def entry_of(reader, stage):
+    data = reader.get_bytes(ENTRY % stage, ENTRY_KEY)
+    if data is None:
+        raise LookupError("no %s piece in the store: the paint step has not run" % (ENTRY % stage))
+    return json.loads(data)

@@ -241,7 +241,7 @@ def both_say_hedge(rooms, a, b, side, kinds=("", "")):
     said = [bool(WORDS["hedge"].search(side_sentences(rooms[r].get("text"), d) + " " + (rooms[r].get("name") or "").lower()))
             for r, d in ((a, side), (b, opp))]
     return any(said) and all(said[i] or kinds[i] == "hedge" for i in (0, 1))
-def load_world(map_path, floors, overlays_dir, drawn=None, land_dir=None):
+def load_world(map_path, floors, overlays_dir, drawn, land_dir):
     """The world of the pass from the bake's own files: the MMapper map (cells, terrain, text), `floors` (room id -> floor, and so which rooms
     stand on the world's land: bake/inputs/spaces.py land_floors()), regions.json (region by area, filler, biome), the hand's rooms (land_hand ridges,
     massifs) and the landmarks. `drawn`: the edge bake's `world` (FrameGeometry.world_moved(): the world's rooms the game draws off their MMapper
@@ -277,7 +277,7 @@ def load_world(map_path, floors, overlays_dir, drawn=None, land_dir=None):
                  for lm in hand_layers.read("landmarks").get("landmarks") or []]
     world = make_world(rooms, filler=filler, hand_rooms=hand, landmarks=landmarks, regions=biomes)
     world["desolation"] = desolation.states(desolation.record(map_path)[0])
-    world["hill"] = landform_field.hill_rooms(landform_field.load(land_dir or landform_field.WORLD)) & set(rooms)
+    world["hill"] = landform_field.hill_rooms(landform_field.load(land_dir)) & set(rooms)
     from bake.water import marsh
     world["marsh"] = marsh.marsh_rooms({rid: {"terrain": r["terrain"], "name": r["name"], "desc": r.get("text") or "", "x": r["x"], "y": r["y"],
                                               "z": r["z"]} for rid, r in rooms.items()}) & set(rooms)

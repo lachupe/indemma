@@ -23,7 +23,7 @@ The census (two reds, tests/test_sites.py holds them as counts that may only fal
   lays_nothing   sites the bake lays nothing for today: a place drawn apart (a portal) whose every way in has no mouth stamp
                  (the land step), no model or door (the edge step's look) and is no paint place: an icon on unchanged land.
 
-    python3 -m bake.planes.sites [--map M] [--edges E] [--out FILE]     the table (default: print the census only), from the project
+    python3 -m bake.planes.sites [--map M] --edges E [--out FILE]     the table (default: print the census only), from the project
 """
 from __future__ import annotations
 
@@ -302,13 +302,9 @@ def load_edges(path):
         return json.load(handle)
 
 
-def write(map_path, edges_path, out, say=print):
-    """OUT/sites.json from the edge table at `edges_path` (the bake's --edges); an empty table where there is none."""
-    if os.path.exists(edges_path):
-        document = build(map_path, load_edges(edges_path))
-    else:
-        say("  warning: no %s: sites.json holds no site" % edges_path)
-        document = {"schema": 1, "tool": "bake/planes/sites.py", "census": census({}, {}), "hand_problems": [], "sites": {}, "undecided": {}}
+def write(map_path, edges_table, out, say=print):
+    """OUT/sites.json from the edge table `edges_table` (dict)."""
+    document = build(map_path, edges_table)
     with open(os.path.join(out, FILE), "w", encoding="utf-8") as handle:
         json.dump(document, handle, ensure_ascii=False, separators=(",", ":"), sort_keys=False)
         handle.write("\n")
@@ -323,7 +319,7 @@ def main(argv=None):
     from bake.shared import paths
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("--map", default=paths.map_path())
-    p.add_argument("--edges", default=os.path.join(paths.ROOT, "data", "world", "edges.json.gz"))
+    p.add_argument("--edges", required=True)
     p.add_argument("--out", help="write the table here (a file)")
     a = p.parse_args(argv)
     document = build(a.map, load_edges(a.edges))

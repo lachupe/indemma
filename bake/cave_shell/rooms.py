@@ -533,9 +533,9 @@ def owners(table: dict, names: dict, pilot: dict) -> dict:
     return owned
 
 
-def floor_rooms(edges_path, map_path, pilot_path=None) -> set:
+def floor_rooms(table, map_path, pilot_path=None) -> set:
     """The ids of the rooms whose floor the shell draws itself (a finish of FINISHES): the room floors leave them to it."""
-    table, names = sources(edges_path, map_path)
+    names = read_map(map_path)
     with open(pilot_path or os.path.join(ROOT, "data", "cave_shell_pilot.json"), encoding="utf-8") as handle:
         pilot = json.load(handle)
     return {k for k, (_frame, room) in owners(table, names, pilot).items() if room.owner in FINISHES}
@@ -730,7 +730,7 @@ def floor_models(rooms, names):
     return out
 
 
-def load(frame: str, edges_path="data/world/edges.json.gz", map_path=None, pilot_path="data/cave_shell_pilot.json", ways=None) -> Place:
+def load(frame: str, edges_path, map_path=None, pilot_path="data/cave_shell_pilot.json", ways=None) -> Place:
     table, names = sources(edges_path, map_path or default_map())
     rows = table["frames"][frame]["rooms"]
     with open(pilot_path) as handle:

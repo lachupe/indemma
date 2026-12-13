@@ -183,17 +183,15 @@ class ReadingFacts(Layer):
         from bake.land import readings
         map_path = self.empty_seed()
         fact = {"id": "ro:mume:1>mume:2", "kind": "order", "a": "mume:1", "b": "mume:2", "value": 0.5, "tier": "exit"}
-        reading = self.file({"facts": [fact]}, "reading_facts.json")
-        self.assertEqual(readings.exit_orders(map_path, reading), [])
-        got = readings.load_reading_facts({}, map_path, reading, None, {})
+        self.assertEqual(readings.exit_orders(map_path, [fact]), [])
+        got = readings.load_reading_facts({}, map_path, [fact], None, {})
         self.assertEqual(got["facts"], [])
         self.assertEqual(got["report"]["skipped"], {"a room that is not in the map": 1})
 
     def test_broken_hand_facts_stop_both(self):
         map_path = self.empty_seed()
-        reading = self.file({"facts": []}, "reading_facts.json")
         hand_path = self.file('{"veto": [}', "terrain_facts_hand.json")
-        for reader in self.readers(map_path, reading, hand_path):
+        for reader in self.readers(map_path, [], hand_path):
             with self.assertRaises(SystemExit) as caught:
                 reader()
             self.assertIn("terrain_facts_hand.json: not JSON", str(caught.exception))

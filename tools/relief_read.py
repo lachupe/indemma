@@ -2789,21 +2789,29 @@ def take_readings(found, rooms, by_key):
     return kept, refused
 
 
-def restamp(path, area, file, sha, known, relief_with):
-    """The reading at `path` takes the map digest `sha` of `file`, where it is of `area`, was read with `relief_with` and names only
-    rooms of `known` (what knowledge.load_relief() asks of it); None when written, else why not."""
-    with open(path, encoding="utf-8") as handle:
+def restamp(reading, recipe, file, sha, known, masks, store_file=None):
+    """The reading at `reading` stamped with the map digest `sha` of `file` and put into the piece store as kind `relief` (keyed by its
+    area, writer `relief`), where its area is one of the area masks `masks` (step 1m's pieces) and knowledge.relief_problem() finds nothing
+    against `recipe`'s relief_with for it and this map's rooms `known`; None when put, else why not."""
+    with open(reading, encoding="utf-8") as handle:
         data = json.load(handle)
-    if data.get("area") != area:
-        return "%s is the reading of %s, not of %s" % (path, data.get("area"), area)
-    if sorted(data.get("with") or []) != sorted(relief_with or []):
-        return "%s was read with %s, bake.json's relief_with says %s: read it again" % (path, sorted(data.get("with") or []), sorted(relief_with or []))
-    unknown = sorted(key for key in list(data.get("rooms", {})) + [row["room"] for row in data.get("ring", [])] if key not in known)
-    if unknown:
-        return "%s names rooms this map has not (%s ...): read it again" % (path, ", ".join(unknown[:4]))
+    area = data.get("area")
+    problem = (knowledge.relief_area_problem(data, reading, masks, "the area masks (release step 1m)")
+               or ("" if masks[area].get("ok", True) else "%s: %s" % (area, masks[area].get("message", "faulty")))
+               or knowledge.relief_problem(data, reading, area, known, knowledge.layer_settings(recipe, area)["relief_with"]))
+    if problem:
+        return problem
     data.setdefault("inputs", {})["map"] = {"file": file, "sha1": sha}
-    write_json(data, path)
-    log("%s: the map's digest %s, %d rooms and %d ring rooms of this map" % (path, sha[:12], len(data.get("rooms", {})), len(data.get("ring", []))))
+    from bake.shared import step_pieces
+    from bake.shared.store import Store, store_path
+    store = Store(store_file or store_path())
+    try:
+        with store.tx() as tx:
+            changed = step_pieces.put_sections(tx, step_pieces.RELIEF, {area: data}, "relief")
+    finally:
+        store.close()
+    log("relief %s: the map's digest %s, %d rooms and %d ring rooms of this map (%d changed)" % (
+        area, sha[:12], len(data.get("rooms", {})), len(data.get("ring", [])), changed))
     return None
 
 
@@ -2901,7 +2909,7 @@ def generated_sides(generated, names, by_key, hand_sides):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
-    parser.add_argument("--area", required=True)
+    parser.add_argument("--area", default=None, help="the area to read (required but with --restamp, which takes the reading's own)")
     parser.add_argument("--with", dest="also", default=None,
                         help="areas read and solved TOGETHER with --area (comma-separated): one zone over the masks' union, "
                              "so that the seam between them is a slope of the solve and not a ring; default: bake.json's relief_with")
@@ -2910,15 +2918,17 @@ def main(argv=None):
     parser.add_argument("--spaces", default=None)
     parser.add_argument("--found", default=None, help="the found layer whose `bake` section gives the spaces where --spaces is left out, as the bake reads it (default: data/overlays/found.json)")
     parser.add_argument("--allow-stale-bake", action="store_true", help="only warn where found.json's `bake` is stamped for other layers than its header's")
-    parser.add_argument("--match", default=os.path.join(ROOT, "data", "world", "pandora_match.json"))
     parser.add_argument("--recipe", default=os.path.join(ROOT, "data", "world", "bake.json"))
     parser.add_argument("--world", default=os.path.join(ROOT, "data", "world"), help="the folder of the shipped land (world.json, height.bin)")
     parser.add_argument("--exits", default=os.path.join(ROOT, "data", "world", "exits.json"))
-    parser.add_argument("--out", default=os.path.join(ROOT, "data", "world", "relief.json"))
+    parser.add_argument("--out", default=None, help="the reading written (default data/world/relief.json)")
+    parser.add_argument("--store", default=None, help="the piece store for --restamp (default store_path())")
     parser.add_argument("--sides", nargs="*", default=[], metavar="FILE",
                         help="more sides, generated (tools/relief_reading_sides.py: the room readings' stated rises), in the hand file's form under areas.<area>.sides; the hand's own side on the same two rooms wins")
     parser.add_argument("--restamp", action="store_true",
-                        help="the map's digest only: --out's reading, checked to be of --area, read with bake.json's relief_with and to name only rooms of this map, takes this map's digest; nothing is read again")
+                        help="the map's digest only: --reading, checked to be read with bake.json's relief_with for its area and to name only rooms of this map, "
+                             "put into the piece store as kind `relief` with this map's digest; nothing is read again (release step 1r)")
+    parser.add_argument("--reading", default=os.path.join(ROOT, "data", "world", "relief.json"), help="the reading --restamp stamps")
     parser.add_argument("--world-with-area", action="store_true",
                         help="read although --world's land was baked WITH this area (its ring then comes out empty: a look only, never an output to bake)")
     parser.add_argument("--hand", default=os.path.join(ROOT, "data", "world", "relief_hand.json"),
@@ -2935,7 +2945,13 @@ def main(argv=None):
                         help="write the climbs the ledge can draw as an overlay layer: a DRAFT under data/overlays/drafts/ for a draft area; data/overlays/relief_climbs.json, a shipped layer, for an area that is none")
     parser.add_argument("--climbs-report", default=None, metavar="FILE", help="write what was placed and what was not, and why (JSON)")
     args = parser.parse_args(argv)
-    from bake.inputs import pandora_match as pm
+    if args.area is None and not args.restamp:
+        parser.error("--area is required")
+    if args.restamp and args.out:
+        parser.error("--restamp puts into the piece store, never --out (release step 1r)")
+    args.out = args.out or os.path.join(ROOT, "data", "world", "relief.json")
+    from bake.inputs import area_masks
+    from bake.shared import keys as room_keys
     params = dict(PARAMS)
     for item in args.set:
         name, _, value = item.partition("=")
@@ -2947,35 +2963,33 @@ def main(argv=None):
         import world_bake
         map_path = world_bake.default_map()
     rooms = load_map(map_path)
-    key_of = pm.overlay_keys(rooms)
-    with open(args.match) as handle:
-        match = json.load(handle)
+    key_of = room_keys.overlay_keys(rooms)
+    masks, problem = area_masks.load_for_map(rooms, key_of)
+    if problem:
+        sys.exit(problem)
     from bake.shared import map_seed
     map_sha = map_seed.file_digest(map_path, "sha1")
-    if match["map"]["sha1"] != map_sha:
-        sys.exit("%s was matched on another map" % args.match)
-    if args.area not in match["areas"]:
-        sys.exit("no area %s in %s" % (args.area, args.match))
     by_key = {k: i for i, k in key_of.items()}
     if args.restamp:
-        relief_with = knowledge.layer_settings(json.load(open(args.recipe)), args.area)["relief_with"]
-        sys.exit(restamp(args.out, args.area, map_seed.file_name(map_path), map_sha, by_key, relief_with))
-    # A draft area's reading and layers are dry runs; an area that is no draft ships them (the layers under
-    # data/overlays, MapOverlay.DEFAULTS).
-    draft = bool(match["areas"][args.area].get("draft", True))
-    mask = {by_key[k] for k in match["areas"][args.area]["mask"]}
+        with open(args.recipe, encoding="utf-8") as handle:
+            recipe = json.load(handle)
+        sys.exit(restamp(args.reading, recipe, map_seed.file_name(map_path), map_sha, by_key, masks, args.store))
+    if args.area not in masks or not masks[args.area].get("ok", True):
+        sys.exit("no area mask %s (release step 1m)" % args.area if args.area not in masks else "%s: %s" % (args.area, masks[args.area].get("message", "faulty")))
+    draft = bool(masks[args.area].get("draft", True))
+    mask = {by_key[k] for k in masks[args.area]["mask"]}
     own = set(mask)
     area_of = {}
     also = [name for name in args.also.split(",") if name] if args.also is not None else list(knowledge.layer_settings(json.load(open(args.recipe)), args.area)["relief_with"])  # load_relief() checks it
     for name in also:
-        if name not in match["areas"]:
-            sys.exit("no area %s in %s" % (name, args.match))
-        for key in match["areas"][name]["mask"]:
+        if name not in masks or not masks[name].get("ok", True):
+            sys.exit("no area mask %s (release step 1m)" % name if name not in masks else "%s: %s" % (name, masks[name].get("message", "faulty")))
+        for key in masks[name]["mask"]:
             if by_key[key] not in mask:
                 area_of[by_key[key]] = name
                 mask.add(by_key[key])
     from bake.shared import map_seed
-    inputs = {"map": {"file": map_seed.file_name(map_path), "sha1": map_sha}, "match": {"sha1": sha1_file(args.match)}}
+    inputs = {"map": {"file": map_seed.file_name(map_path), "sha1": map_sha}}
     in_space, body = None, None
     if args.spaces:
         with open(args.spaces) as handle:

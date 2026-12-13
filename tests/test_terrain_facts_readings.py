@@ -180,8 +180,13 @@ class NoChange(unittest.TestCase):
         self.assertEqual([a["name"] for a in areas if "readings" in a], [])
 
     def test_shipped_facts_hold_none(self):
-        with open(os.path.join(ROOT, "data/world/terrain_facts.json"), encoding="utf-8") as handle:
-            facts = json.load(handle)["facts"]
+        from bake.shared import step_pieces
+        from bake.shared.store import NoStore
+        try:
+            facts = step_pieces.terrain_facts(require_step=True)["facts"]
+        except (NoStore, LookupError) as error:
+            self.skipTest("needs the store's terrain_fact pieces (step 1t): %s" % error)
+        self.assertTrue(facts)
         self.assertFalse([f["id"] for f in facts if f["source"] == "reading" or f.get("held")])
 
     def test_an_area_not_switched_on_is_the_same(self):
@@ -215,11 +220,13 @@ class NoChange(unittest.TestCase):
 class MistyBlock(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        from bake.inputs import pandora_match as pm
-        cls.mm = pm.load_mmapper(MAP)
-        cls.keys = pm.overlay_keys(cls.mm)
-        with open(os.path.join(ROOT, "data/world/pandora_match.json"), encoding="utf-8") as handle:
-            mask = json.load(handle)["areas"]["misty-block"]["mask"]
+        from bake.inputs import pandora_survey
+        from bake.shared import keys as room_keys
+        cls.mm = pandora_survey.load_mmapper(MAP)
+        cls.keys = room_keys.overlay_keys(cls.mm)
+        from bake.inputs import area_masks
+        config = next(cfg for cfg in area_masks.configs() if cfg["name"] == "misty-block")
+        mask = area_masks.build(cls.mm, cls.keys, [config])["misty-block"]["mask"]
         readings = tf.load_readings(cls.mm, os.path.join(ROOT, "data/world/readings"))
         facts, cls.info = tf.reading_facts(mask, cls.mm, cls.keys, readings, "rev", "misty-block")
         cls.by_id = {f["id"]: f for f in facts}

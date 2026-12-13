@@ -5,7 +5,7 @@ but the table.
 
 For every quoted `["blocked", side, by, basis, quote]` row on a compass side (north, east, south, west):
   - the side today: an exit (the reading is then wrong or describes the land beyond: listed, not applied) or closed,
-    and the kind MapPresentation.boundary() gives it today (tools/bake_props.gd --dump (FEAT.126 stage 2; the old readings_dryrun_today.gd is gone)'s dump when it was made,
+    and the kind MapPresentation.boundary() gives it today (the Godot word dump of FEAT.126 stage 2 (tools/bake_props.gd, gone with FEAT.606)'s dump when it was made,
     else closed_kind()'s terrain table copied here);
   - the kind the reading's `by` maps to among the four kinds the override knows today (stone, rock, hedge, none),
     and the NEW kind it would want where none fits (cliff, thorns, fence, wood, water);

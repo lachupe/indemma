@@ -18,8 +18,7 @@ import sys
 from bake.inputs import room_reading as rr
 from bake.shared.paths import ROOT
 
-sys.path.insert(0, os.path.join(ROOT, "tools"))
-import props_registry as pr  # noqa: E402
+from bake.props import registry as pr
 
 MATERIAL = re.compile(r'\b(stone|stones|rock|marble|granite|wood|wooden|timber|oak|iron|bronze|brass|silver|gold|golden|'
                       r'clay|brick|bone|bones|crystal|glass|mithril|copper|steel|earth|mud|turf|leather|cloth|wicker|'

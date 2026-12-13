@@ -12,7 +12,7 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
-	var jobs: String = BakeLoad.argument("jobs")
+	var jobs: String = argument("jobs")
 	var order: Variant = null if jobs.is_empty() else JSON.parse_string(FileAccess.get_file_as_string(jobs.path_join("jobs.json")))
 	if not order is Dictionary:
 		push_error("far_tiles: --jobs=DIR with DIR/jobs.json is required")
@@ -23,7 +23,15 @@ func run() -> void:
 		push_error("far_tiles: drawn on %s, the far levels are drawn on %s (LandTable.FAR_METHOD, bake/land_table.py)" % [method, LandTable.FAR_METHOD])
 		done(2)
 		return
+	var driver: String = "%s %s" % [RenderingServer.get_video_adapter_name(), RenderingServer.get_video_adapter_api_version()]
+	var named := FileAccess.open(jobs.path_join("driver.json"), FileAccess.WRITE)
+	named.store_string(JSON.stringify({"driver": driver}))
+	named.close()
 	var tiles: Array = (order as Dictionary).get("tiles", []) as Array
+	if tiles.is_empty():
+		print("far_tiles: 0 tiles in 0.0 s on %s" % driver)
+		done(0)
+		return
 	var passes: int = 0
 	for tile: Variant in tiles:
 		passes = maxi(passes, int((tile as Dictionary)["passes"]))
@@ -33,10 +41,6 @@ func run() -> void:
 		push_error("far_tiles: %s" % why)
 		done(1)
 		return
-	var driver: String = "%s %s" % [RenderingServer.get_video_adapter_name(), RenderingServer.get_video_adapter_api_version()]
-	var named := FileAccess.open(jobs.path_join("driver.json"), FileAccess.WRITE)
-	named.store_string(JSON.stringify({"driver": driver}))
-	named.close()
 	var started: int = Time.get_ticks_msec()
 	for tile: Variant in tiles:
 		var row: Dictionary = tile
@@ -68,22 +72,17 @@ func bind_inputs(jobs: String) -> String:
 	var refused: String = inputs.read_in(jobs)
 	if not refused.is_empty():
 		return refused
-	var rows: RoomRowsFile = RoomRowsFile.open(jobs)
-	if rows == null:
-		return "no room rows in %s" % jobs
-	var table: GroundTable = GroundTable.of_rows(rows)
-	var input: GroundRaster.BaseInput = GroundRaster.input_of(table, GroundInput.of_rows(rows, table), rows, GroundSight.far(rows),
-		Rect2i(surface.west, surface.north, surface.width, surface.height), rows.paths_drawn)
-	var built: Dictionary = GroundRaster.build(input)
-	var base: GroundRaster.Base = built["base"]
-	var chain: PackedByteArray = built["chain"]
-	var mask := Image.create_from_data(surface.width * GroundRaster.MASK_TEXELS, surface.height * GroundRaster.MASK_TEXELS, true,
-		Image.FORMAT_R8, chain)
+	var meta: Variant = JSON.parse_string(FileAccess.get_file_as_string(jobs.path_join("far_rasters.json")))
+	if not meta is Dictionary or int(meta["width"]) != surface.width or int(meta["height"]) != surface.height:
+		return "far_rasters.json does not hold the rasters of the surface's %d x %d cells" % [surface.width, surface.height]
+	var per: int = int(meta["mask_texels"])
+	var chain: PackedByteArray = FileAccess.get_file_as_bytes(jobs.path_join("mask.bin"))
+	var mask := Image.create_from_data(surface.width * per, surface.height * per, true, Image.FORMAT_R8, chain)
 	var noise := ImageTexture.create_from_image(LandBind.noise_image())
 	var land: Texture2DArray = LandBind.land_of(inputs)
 	var mask_texture := ImageTexture.create_from_image(mask)
-	var fields: Texture2DArray = LandBind.fields_of(image_of(base.grounds, surface), image_of(base.roads, surface),
-		image_of(base.offsets, surface), surface)
+	var fields: Texture2DArray = LandBind.fields_of(raster_of(jobs, "grounds", surface), raster_of(jobs, "roads", surface),
+		raster_of(jobs, "offsets", surface), [raster_of(jobs, "cover_base", surface), raster_of(jobs, "cover_region", surface)])
 	held = [surface, noise, land, mask_texture, fields]
 	LandBind.surface(materials, surface, Vector2.ZERO)
 	LandBind.land(materials, surface, noise, inputs.palette)
@@ -110,8 +109,9 @@ func bind_inputs(jobs: String) -> String:
 		RenderingServer.global_shader_parameter_set(name, LandTable.FAR_GLOBALS[name])
 	return ""
 
-func image_of(bytes: PackedByteArray, surface: WorldSurfaceScript) -> Image:
-	return Image.create_from_data(surface.width, surface.height, false, Image.FORMAT_RGBA8, bytes)
+func raster_of(jobs: String, name: String, surface: WorldSurfaceScript) -> Image:
+	return Image.create_from_data(surface.width, surface.height, false, Image.FORMAT_RGBA8,
+		FileAccess.get_file_as_bytes(jobs.path_join("%s.bin" % name)))
 
 func field_of(jobs: String, row: Dictionary, side: int) -> Texture2DArray:
 	var raw: PackedByteArray = FileAccess.get_file_as_bytes(jobs.path_join("cover_%s.bin" % row["name"]))

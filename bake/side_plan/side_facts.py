@@ -291,13 +291,14 @@ def facts_for_map(map_path, readings_dir=None, hand_path=None, statements=None):
     """{room id (str): {letter: fact}} and the counts. `statements`: the hand's height statements (the bake's --statements; None: the
     shipped layer). A fact: {"way": "up"|"down", "height", "angle", "kind", "source", "basis",
     "quote", "sentence", "height_why"}; one per side, the strongest source winning, then the higher height."""
-    from bake.inputs import pandora_match as pm
+    from bake.inputs import pandora_survey
+    from bake.shared import keys as room_keys
     from bake.inputs import reading_store
     readings_dir = readings_dir or os.path.join(ROOT, "data", "world", "readings")
     hand_path = hand_path or os.path.join(ROOT, "data", "overlays", "readings.json")
-    mm = pm.load_mmapper(map_path)
+    mm = pandora_survey.load_mmapper(map_path)
     readings = reading_store.load_readings(mm, readings_dir)
-    keys = pm.overlay_keys(mm)
+    keys = room_keys.overlay_keys(mm)
     by_key = {k: i for i, k in keys.items()}
     hand = json.load(open(hand_path)).get("rooms", {}) if os.path.exists(hand_path) else {}
     from bake.inputs import sky as room_sky

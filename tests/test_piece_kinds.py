@@ -10,7 +10,7 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake import bake_store_driver, recipe, step_run  # noqa: E402
+from bake import bake_store_driver, recipe, step_folders  # noqa: E402
 from bake.inputs import ingest  # noqa: E402
 from bake.shared import manifest, paths  # noqa: E402
 from bake.shared import store as store_mod  # noqa: E402
@@ -19,7 +19,7 @@ from bake.shared import store as store_mod  # noqa: E402
 class RecipeWriters(unittest.TestCase):
     def test_every_step_name_is_a_recipe_writer(self):
         names = [ingest.BY, "verify", "verify.sheet", "planes.land.join.banks", "land.land.trial-a", "solve_regions.land.real"]
-        names += list(manifest.STEP_CODE) + [step_run.step_name(tag) for tag in recipe.RELEASE_STEPS]
+        names += list(manifest.STEP_CODE)
         for name in names:
             self.assertTrue(bake_store_driver.recipe_writer(name), name)
 
@@ -38,7 +38,6 @@ class Drop(unittest.TestCase):
             with store.tx() as tx:
                 tx.put("edge", "e1", {"a": 1}, "edges")
                 tx.put("planes.land.join.banks", "b1", 2, "planes.land.join.banks")
-                tx.put(step_run.kind_of("5"), step_run.KEY, {"record": None}, step_run.step_name("5"))
                 tx.put("retired_kind", "k1", 3, "retired_step")
                 tx.put("retired_kind", "k2", 4, "retired_step")
                 tx.set_made("retired_step", "call", [("retired_kind", "k1")])
@@ -62,7 +61,7 @@ class Drop(unittest.TestCase):
             journal = store.db.execute("SELECT COUNT(*) FROM journal WHERE kind='retired_kind'").fetchone()[0]
         finally:
             store.close()
-        self.assertEqual(kinds, {"edge", "planes.land.join.banks", step_run.kind_of("5")})
+        self.assertEqual(kinds, {"edge", "planes.land.join.banks"})
         self.assertEqual(made, {"edge"})
         self.assertEqual(journal, 2)
 
@@ -115,10 +114,11 @@ class TwoOwners(unittest.TestCase):
 
 
 class RecordedKinds(unittest.TestCase):
-    """Bake reshaping's requirement 2: a kind a recorded release step read or wrote has one writer, a recipe step, or bake begin drops
-    it and every later step runs again. Read on this checkout's own store, read-only; skipped where it has not baked."""
+    """Bake reshaping's requirement 2: a kind a release step declares it reads or writes (bake/recipe.py Code.reads, Code.writes) has
+    one writer, a recipe step, or bake begin drops it and every later step runs again. Read on this checkout's own store, read-only;
+    skipped where it has not baked."""
 
-    def test_every_recorded_kind_has_one_recipe_writer(self):
+    def test_every_declared_kind_has_one_recipe_writer(self):
         path = paths.bake_store()
         if not os.path.isfile(path):
             self.skipTest("this checkout has no piece store")
@@ -130,19 +130,15 @@ class RecordedKinds(unittest.TestCase):
             since = int(begun[0]) if begun else 0
             many = dict(store.db.execute("SELECT kind, group_concat(DISTINCT by) FROM journal WHERE seq>=? GROUP BY kind "
                                          "HAVING COUNT(DISTINCT by)>1", (since,)).fetchall())
-            recorded = set()
-            for tag in recipe.RELEASE_STEPS:
-                row = reader.get(step_run.kind_of(tag), step_run.KEY)
-                if row and row.get("record"):
-                    recorded |= set(row["record"]["kinds"])
+            declared = {kind for tag in recipe.RELEASE_STEPS for kind in step_folders.kind_reads(tag) + step_folders.kind_writes(tag)}
         finally:
             store.close()
-        if not recorded:
-            self.skipTest("no release step has a record in this store")
-        held = sorted(kind for kind in recorded if kind in writers)
+        if not declared:
+            self.skipTest("no release step declares a store kind")
+        held = sorted(kind for kind in declared if kind in writers)
         self.assertEqual({kind: many[kind] for kind in held if kind in many}, {}, "kinds with more than one writer since bake begin")
         self.assertEqual([kind for kind in held if not bake_store_driver.recipe_writer(writers[kind])], [],
-                         "recorded kinds whose writer is no recipe step: bake begin would drop them")
+                         "declared kinds whose writer is no recipe step: bake begin would drop them")
 
 
 if __name__ == "__main__":

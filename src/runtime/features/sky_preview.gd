@@ -98,13 +98,13 @@ static func build(menu: EdgeMenu, clock: WorldClock, weather: WeatherState, ligh
 
 	var comfort: String = SettingsWindow.PATH + "/" + SettingsWindow.GAMEPLAY
 	registry.add_submenu(comfort, FLASHES_MENU, 75)
-	for entry: Array in [["Flashes", "on"], ["Soft flashes", "soft"], ["No flashes", "off"]]:
+	for entry: Array in [["Full", "on"], ["Soft", "soft"], ["Off", "off"]]:
 		var mode: String = entry[1]
 		registry.add_radio(id_of("game.flashes", mode), comfort + "/" + FLASHES_MENU, entry[0], func() -> void: lighting.set_flashes(mode),
 			func() -> bool: return lighting.flashes == mode)
 
 	registry.add_submenu(comfort, GROUND_MIST_MENU, 77)
-	for entry: Array in [["Ground mist", "on"], ["Faint ground mist", "faint"], ["No ground mist", "off"]]:
+	for entry: Array in [["On", "on"], ["Faint", "faint"], ["Off", "off"]]:
 		var strength: String = entry[1]
 		registry.add_radio(id_of("game.ground_mist", strength), comfort + "/" + GROUND_MIST_MENU, entry[0],
 			func() -> void: lighting.set_ground_mist(strength), func() -> bool: return lighting.ground_mist == strength)

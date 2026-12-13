@@ -8,6 +8,8 @@ import zlib
 
 import numpy as np
 
+from bake.far import far_geometry
+from bake.far.far_geometry import side_of, tile_name
 from bake.shared import bc3
 
 MAGIC = b"FARL"
@@ -22,14 +24,14 @@ DRAWN = re.compile(r"far_levels\.\d+\.bin")
 TOLERANCE = 2
 
 
+def whole_blocks(spec_level):
+    if side_of(spec_level) % bc3.BLOCK:
+        raise ValueError("a far tile of %d texels and an apron of %d is no whole number of blocks" % (spec_level["tile"], spec_level["apron"]))
+    return spec_level
+
+
 def level(texel, tile, passes, apron):
-    if (tile + 2 * apron) % bc3.BLOCK:
-        raise ValueError("a far tile of %d texels and an apron of %d is no whole number of blocks" % (tile, apron))
-    return {"texel": float(texel), "tile": int(tile), "passes": int(passes), "apron": int(apron)}
-
-
-def side_of(spec_level):
-    return spec_level["tile"] + 2 * spec_level["apron"]
+    return whole_blocks(far_geometry.level(texel, tile, passes, apron))
 
 
 def tile_of(spec_level, east, south):
@@ -70,6 +72,7 @@ def mips_in(spec_level, data):
 
 
 def blob_of(spec_level, passes):
+    whole_blocks(spec_level)
     if len(passes) != spec_level["passes"] or any(len(p) != pass_bytes(spec_level) for p in passes):
         raise ValueError("a far tile is %d passes of %d bc3 bytes" % (spec_level["passes"], pass_bytes(spec_level)))
     return zlib.compress(b"".join(passes), 9)
@@ -162,20 +165,33 @@ def without_drawn(manifest):
     return dict(manifest, outputs=outputs)
 
 
-def hold(a_folder, b_folder, tolerance=TOLERANCE):
-    levels_a, blobs_a = read(a_folder)
-    levels_b, blobs_b = read(b_folder)
-    if levels_a != levels_b:
-        return False, "the far levels' table differs"
-    if set(blobs_a) != set(blobs_b):
-        return False, "%d far tiles are in one bake only" % len(set(blobs_a) ^ set(blobs_b))
-    worst, differ = 0, 0
-    for key in sorted(blobs_a):
+def worst_by_pass(levels, blobs_a, blobs_b):
+    worst = {(index, bake_pass): 0 for index, spec in enumerate(levels) for bake_pass in range(spec["passes"])}
+    differ = 0
+    for key in sorted(set(blobs_a) & set(blobs_b)):
         if blobs_a[key] == blobs_b[key]:
             continue
         differ += 1
-        spec = levels_a[key[0]]
-        for one, two in zip(passes_of(spec, blobs_a[key]), passes_of(spec, blobs_b[key])):
+        spec = levels[key[0]]
+        for bake_pass, (one, two) in enumerate(zip(passes_of(spec, blobs_a[key]), passes_of(spec, blobs_b[key]))):
             for mip_a, mip_b in zip(mips_in(spec, one), mips_in(spec, two)):
-                worst = max(worst, int(np.abs(mip_a.astype(np.int16) - mip_b.astype(np.int16)).max()))
-    return worst <= tolerance, "%d of %d far tiles differ, by at most %d a channel (tolerance %d)" % (differ, len(blobs_a), worst, tolerance)
+                at = (key[0], bake_pass)
+                worst[at] = max(worst[at], int(np.abs(mip_a.astype(np.int16) - mip_b.astype(np.int16)).max()))
+    return worst, differ
+
+
+def hold_blobs(levels_a, blobs_a, levels_b, blobs_b, tolerance=TOLERANCE):
+    if levels_a != levels_b:
+        return False, "the far levels' table differs", {}
+    if set(blobs_a) != set(blobs_b):
+        return False, "%d far tiles are in one bake only" % len(set(blobs_a) ^ set(blobs_b)), {}
+    worst, differ = worst_by_pass(levels_a, blobs_a, blobs_b)
+    most = max(worst.values(), default=0)
+    said = ", ".join("level %d pass %d: %d" % (index, bake_pass, worst[(index, bake_pass)]) for index, bake_pass in sorted(worst))
+    return most <= tolerance, "%d of %d far tiles differ, by at most %d a channel (tolerance %d; %s)" % (
+        differ, len(blobs_a), most, tolerance, said), worst
+
+
+def hold(a_folder, b_folder, tolerance=TOLERANCE):
+    held, said, _worst = hold_blobs(*read(a_folder), *read(b_folder), tolerance=tolerance)
+    return held, said

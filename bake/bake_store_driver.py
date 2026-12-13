@@ -75,12 +75,11 @@ def first_difference(name, a, b):
 
 
 def recipe_writer(by):
-    """Whether a piece's writer is a step of the recipe: the ingest, a release step's record (step_run.step_name()) or a store name
-    with a row in the step manifest (manifest.code_row(): planes.land.join.banks is planes, land.land.trial-a is land)."""
-    from bake import recipe, step_run
+    """Whether a piece's writer is a step of the recipe: the ingest or a store name with a row in the step manifest
+    (manifest.code_row(): planes.land.join.banks is planes, land.land.trial-a is land)."""
     from bake.inputs import ingest
     from bake.shared import manifest
-    if by == ingest.BY or by in {step_run.step_name(tag) for tag in recipe.RELEASE_STEPS}:
+    if by == ingest.BY:
         return True
     try:
         manifest.code_row(by)

@@ -6,40 +6,41 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "fixing"
+branch: "fix/codex-1109"
+stage_note: "Python checks passed in the uncommitted worktree"
 ---
 
 # FIX.1109 — pandora_match --all fails C2 for creaking-stream (15748687 e -> 953 reaches 1 room of 7); committed pandora_match.json hid it
+
 ## Goal and scope
 
-<Observable behavior; owned paths; relevant contract/design links.>
+Restore the full branch below A Creaking Bridge in the Pandora match so step 1m can regenerate its input successfully.
 
-Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
+The [area definition](../../../../data/world/pandora_areas.json) owns the scope of the match. The [matcher](../../../../bake/inputs/pandora_match.py) uses the shared `exit.is_exit` rule to build the room graph.
 
 ## Acceptance
 
-- <Behavior or invariant distinguishing success.>
-- <Compatibility requirement when relevant.>
+- `python3 -m bake.inputs.pandora_match --all` exits 0 and generates `data/world/pandora_match.json` with C1 and C2 passing.
+- The mask reaches the hut through the connected rooms below the bridge. A synthetic traversal test covers crossing room area labels, following door and climb exits, and excluding the entrance room.
+- Every other area passes with the same report entry.
 
 ## Validation
 
-<Named development check; quick-gate invocation; broader verifier/visual/live
-follow-up if required. NO SLOT is incomplete, never a pass.>
+- `python3 -m bake.inputs.pandora_match --all` exited 0. The output reports seven rooms at 100.0% high or medium with anchors OK. The JSON confirms seven high-confidence matches and C2 passing through the east exit to the hut.
+- `python3 -m unittest -v tests.test_ledge_trail tests.test_terrain_facts_readings tests.test_pandora_match tests.test_room_keys` passed all 41 tests. An existing terrain-facts test emitted an unclosed-file `ResourceWarning`.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
+All seven rooms in the [current map](../../../../data/map/rooms/008.txt) carry the area label `the Misty Mountains`. The old `stop.areas` filter only admitted rooms with an empty label. The matcher seeded the Mountain River directly from C1 and then rejected its west neighbor on the first traversal step.
+
+The bridge's down exit reaches the river, and the landing's east exit reaches the hut. Walking the map graph from the river with the bridge excluded reaches exactly the seven rooms described. A Creaking Bridge is their sole connection to the rest of the map, so the area can use its existing entrance as the boundary. Removing the obsolete label filter lets the existing traversal reach C2.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-<!-- Only when the task needs an MMapper commit: a line `MMapper: <https://github.com/lachupe/MMapper.git> <branch> <SHA>`
-     (all three; a URL, never a remote alias; the only place an MMapper SHA is named). land.sh checks it. -->
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
+Updated 2026-12-12 CET. The area definition, generated match report, synthetic test, and this record are uncommitted on `fix/codex-1109` at base `1e5f1da4b8`.
+
+The matcher and its Python import tests passed against the checked-in map seed. Verification was Python-only. The full step-folder bake remains to be verified during landing.
 
 ## Found 2026-12-12 (Bake split session)
 

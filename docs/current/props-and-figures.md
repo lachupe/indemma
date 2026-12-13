@@ -26,9 +26,8 @@ The ground they stand on is in [ground-and-ways.md](ground-and-ways.md).
 | `src/runtime/features/container_view.gd` | Containers from MUME's live object list (`MMapper.Room.Contents`) |
 | `src/runtime/rooms/prop_tooltip.gd` | Names the prop under the mouse (never its evidence: that is the room's details', ADR 0226) |
 | `src/shared/rooms/nature_kit.gd`, `src/runtime/rooms/town_kit.gd` | The pack pieces kinds are made of (`NatureKit` names, `TownKit` pieces) |
-| `data/overlays/readings.json`, `data/overlays/props.json.gz`, `data/overlays/regions.json` | Shipped layers: hand readings, the props layer (FEAT.126), region accents |
-| `tools/bake_props.gd` | The props bake's word dump (`--dump`): what the word rules say of every room, an input of `props_bake.py` |
-| `tools/props_bake.py` (`tools/props_bake.sh`), `tools/props_census.py` | The props bake: decides every room's props from its reading and writes `data/overlays/props.json.gz`, which the client draws (FEAT.126 stage 3); counts of props over a map |
+| `data/overlays/readings.json`, `data/overlays/regions.json` | Shipped layers: hand readings, region accents |
+| `bake/props/` (`transform_props.py`, `decide.py`, `word_rules.py`), `tools/props_census.py` | Release step `props`: decides every room's props from its reading and the word rules into the store as pieces (FEAT.126, FEAT.606); no props layer is written or committed; counts of props over a map |
 | `tools/figures_ground_probe.gd`, `tools/figures_ground_capture.gd` | Where the room's people stand against the drawn ground |
 
 **Variants (`any`).** A kind's piece may name several models (`any`), one standing per room, slot and piece by a stable hash.
@@ -46,11 +45,11 @@ seeded, flag; or listed), `evidence`, `authored`, `by_hand`, and `at`, `facing`,
 
 The layers, lowest first:
 
-1. **The props layer** (`data/overlays/props.json.gz`, `baked_props` per room; ids `baked:<prop>#n`), unless the room's own entry
-   has `props`, which replace it. `tools/props_bake.py` decided every room's props once, from its reading and the readings'
+1. **The props** (the `props_room` pieces of release step `props`, `baked_props` per room; ids `baked:<prop>#n`), unless the room's own entry
+   has `props`, which replace it. `bake/props/decide.py` decided every room's props once, from its reading and the readings'
    features (the word rules place nothing in a read room; only the game's HERB flag still places herbs). The client draws
    the layer and decides nothing: a room the layer does not hold has no props (FEAT.126 Q3), and the word rules are not run
-   at run time (`RoomProps.derive()` runs only in the bake's dump).
+   at run time (the word rules run only in the bake, `bake/props/word_rules.py`).
 2. **Readers' corrections**: the `add` of `readings.json` puts a kind beside the layer's, replacing one of its kind (a span
    replaces any span). Doorways (an archway, a portcullis, builder `opening`) are read through `MapOverlay.opening_on(room,
    side)` by `EdgeWays` and `BarrierOpening` alike.
@@ -176,10 +175,7 @@ furniture or a hanging, and only a named material (a wooden door, an iron gate) 
 
 ## Keeping and curating props
 
-`tools/bake_props.gd --map=MAP --output=FILE [--report] [--room=REF ...] [--all]` writes what each room's words earn into
-an overlay file: a `props` list (each `{"prop", "origin": "words", "evidence"}`) and a forest's `variant`, keyed by
-`mume:<server id>`. It updates an existing file and touches only `props`, `note`, `variant` and `server_id`; `--all`
-skips rooms marked `curated`. Loaded as an overlay it reproduces the derived result exactly. In the explorer, **Overlay >
+The props step decides what each room's words earn into the piece store (`props_room`, FEAT.606); no file holds them. A bake step reads the pieces (`bake/props/pieces.py`); a tool or test in a checkout reads the props the game draws, the release's `data/world/overlay.var` (`bake/props/released.py`). In the explorer, **Overlay >
 Props in this room** lists what the room earned and why, **Keep room props** writes them into the overlay as the room's
 own entry, and the overlay editor moves, removes and adds props as `place`, `remove` and `hand`.
 
@@ -240,7 +236,7 @@ through `Placement` with `STAND` (`EntityView`). Figures in water swim at the wa
 | `tests/containers_smoke.gd` | Live containers | map |
 | `tests/crowd_smoke.gd`, `tests/group_figures_smoke.gd`, `tests/figure_pool_smoke.gd` | The crowd's places and groups | fast |
 | `tests/occupant_spots_smoke.gd`, `tests/occupant_bodies_smoke.gd`, `tests/figures_ground_smoke.gd` | One figure to a keeper's spot, bodies, figures on the drawn ground | map |
-| `tests/test_props_bake.py` | The props bake: precedence, closed outcomes, doorways | Python, `python3 -m unittest` |
+| `tests/test_props_bake.py`, `tests/test_props_step.py` | The props decisions: precedence, closed outcomes, doorways; the step's pieces, freshness and registration | Python, `python3 -m unittest` |
 
 Tiers are in `tests/tiers.txt` (an unlisted test is map). A worker runs the changed tests through `tools/quick_gate.sh`;
 the verifier runs the tiers.

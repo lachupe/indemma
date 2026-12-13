@@ -88,7 +88,7 @@ climb, ways, props and more. Later layers win; the user's own overlay (edited in
 - `relief_climbs.json`, `relief_scale.json`: the relief reading's climbs and scale.
 
 **Baked, pure precomputed data for drawing**: `data/world/height.bin`, `classes.bin`, `ground.bin`, `world.json` (the
-land), `relief.json` and `terrain_facts.json` (the reading the bake reads).
+land), and `relief.json` (the reading the bake reads); the terrain facts are `terrain_fact` pieces of the store, no file.
 
 The room details window shows, for every field, its value and the layer or hand edit that decided
 it; a value that is only MMapper's own, or a standing rule's, shows no source.

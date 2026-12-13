@@ -52,7 +52,7 @@ for sha in "${bases[@]}"; do
   while read -r path; do
     [[ "$path" == "$found" ]] && continue
     git show "$sha:$path" > "$dir/$(basename "$path")" 2>/dev/null
-  done < <(git ls-tree --name-only "$sha" data/overlays/ | grep -E '\.json(\.gz)?$')     # props.json.gz is a shipped layer too: without it the folder never gives the header's hash
+  done < <(git ls-tree --name-only "$sha" data/overlays/ | grep -E '\.json(\.gz)?$')     
   git log -1 --format='%h %<(60,trunc)%s (%cd)' --date=format:'%Y-%m-%d %H:%M' "$sha" > "$dir/base.txt"
   : > "$dir/commits.tsv"
   while read -r path; do

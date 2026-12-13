@@ -557,7 +557,10 @@ func load_cover(folder: String) -> void:
 	if read["image"] == null:
 		note(str(read["reason"]))
 		return
-	cover_cells = CoverCells.of(read["image"], width, height)
+	var image: Image = read["image"]
+	cover_cells = CoverCells.of(image, width, height)
+	if cover_cells.is_empty():
+		note(CoverCells.misfit(image, width, height))
 
 func load_massifs(folder: String) -> void:
 	var path: String = folder.path_join(BakeFolder.MASSIFS)

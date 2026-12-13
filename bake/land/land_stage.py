@@ -24,12 +24,9 @@ from bake.shared.grid import cell_texels, cell_texels_of, rect_texels
 CHANGED_TEXEL = 1e-6
 
 
-def fall_cells_of(args):
-    """The client's fall cells (bake_facts.gd's `fall_cells`, bake/water/falls.py) from the settle input, empty without one."""
-    if not getattr(args, "settle", None):
-        return []
-    with open(args.settle) as handle:
-        return json.load(handle).get("fall_cells") or []
+def fall_cells_of(settle):
+    """The client's fall cells (bake_facts_step.py's `fall_cells`, bake/water/falls.py) from step 4's settle input, empty without one."""
+    return (settle or {}).get("fall_cells") or []
 
 
 def land_stage(ctx):
@@ -43,7 +40,7 @@ def land_stage(ctx):
         inputs.shaping)
     recipe, arda, areas, height = ctx.recipe, ctx.arda, ctx.layer["surface"], ctx.height
     hand_courses, hand_summits, hand_horns = copy.deepcopy(read_hand_rivers()), read_hand_summits(), horns.read_hand_horns()
-    falls, pieces = fall_cells_of(ctx.args), land_pieces.of(ctx.args)
+    falls, pieces = fall_cells_of(getattr(ctx, "settle", None)), land_pieces.of(ctx.args)
     heights, land_inputs = recipe["heights"], inputs
     height_report, added, coast_carved = {}, {}, None
     if not areas:

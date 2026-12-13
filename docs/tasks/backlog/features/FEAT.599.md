@@ -1,0 +1,60 @@
+---
+id: "FEAT.599"
+kind: "feature"
+status: "open"
+priority: "P1"
+area: "feature"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FEAT.599 — One Python layout for 3l, 6w, 8s and 8
+## Goal and scope
+
+Port the shared Godot layout once for FEAT.586. Keep each mode's inputs and results distinct. Reuse the Python
+way decisions in `bake/ways/land_ways.py` and `seat_pieces.py`. This ticket owns the single Python implementation
+of `MapPresentation.raised_face` for 3l and 6e (FEAT.601). Switch both callers together.
+
+## Acceptance
+
+- **3l, no land (93.5 s cold)** — match room and space layouts, raised faces and front stairs
+  (`layout_room`, `layout_space`, `layout_stair`). Move front-stair readers to pieces.
+- **6w, stage 1 land (227.6 s)** — match the layout before notching, ledge courses and way ends.
+- **8s, final land (201.0 s)** — match the seated layout, ground ends and way heights after notching.
+- **8, final land with way records (102.1 s)** — preserve the placement search, selection of stored spaces
+  and exact read-back check in `bake/steps/found_tool.gd`. Match the answers in `found_land.json`, the full
+  game layout and the decoded merged overlay in `overlay.var`. Reject inconsistent placements.
+- All four steps run without Godot and exchange pieces only. Store placement and overlay results alongside
+  the layout pieces. Migrate downstream readers including 8t. Only final exporters write the game's binaries.
+
+## Validation
+
+Use a prepared scratch run `$work` with its matching store. Before each command bring all preceding steps
+up to date, through 2p, 6c, 7 and 8w respectively, including intervening consumers of the previous result.
+
+```sh
+python3 -m bake.step_folders try 3l --work="$work"
+python3 -m bake.step_folders try 6w --work="$work"
+python3 -m bake.step_folders try 8s --work="$work"
+python3 -m bake.step_folders try 8 --work="$work"
+```
+
+Compare each mode and its outputs above with the corresponding Godot reference on the same map. Test a
+front-stair edit and a placement that fails the read-back check.
+
+Run the Python rule tests and quick gate. For FEAT.586 the coordinator compares a cold release with the same-input
+whole-map reference, replays unchanged inputs with no recomputation, then checks a one-room edit against a clean
+bake of the edit. Record which pieces changed. Timings are advisory.
+
+## Decisions and evidence
+
+Cold times come from [The release steps, one by one](../../../current/bake-pipeline.md#the-release-steps-one-by-one-measured-2026-12-12) (2026-12-12).
+
+## Handoff / resume
+
+Updated: 2026-12-13
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: start when the track takes it
+Blockers / unverified: none

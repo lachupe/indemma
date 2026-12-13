@@ -12,13 +12,14 @@ from __future__ import annotations
 
 import heapq
 import multiprocessing as mp
-from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
+from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, as_completed, wait
 import os
 import time
 
 import numpy as np
 
-from bake.shared import code_ran
+from bake.shared import code_ran, paths
+from bake.shared.dirty import as_worker
 
 STEP_MB = {
     "side_first": 400,
@@ -28,6 +29,7 @@ STEP_MB = {
     "people": 200,
     "pmap": 1000,
     "rooms": 200,
+    "edges": 1700,
 }
 DEFAULT_MB = 1000
 RESERVE_MB = 3000
@@ -49,12 +51,10 @@ def _mem_available_mb():
 
 
 def jobs():
-    """The cores a step's pieces may take: BAKE_PIECE_WORKERS, else BAKE_JOBS of machine.conf (bake/shared/ctx.py machine_jobs(): all cores)."""
     value = os.environ.get(ENV, "")
-    if value.isdigit():
-        return max(1, int(value))
-    from bake.shared import ctx
-    return ctx.machine_jobs()
+    if not value.isdigit():
+        value = paths.machine("BAKE_JOBS", "")
+    return max(1, int(value)) if value.isdigit() else (os.cpu_count() or 1)
 
 
 def workers_for(step, count=None):
@@ -83,8 +83,9 @@ _JOB = None
 _IN_WORKER = False
 
 
-def _enter_worker(job):
+def _enter_worker(job, parent):
     global _JOB, _IN_WORKER
+    as_worker(parent)
     _JOB, _IN_WORKER = job, True
 
 
@@ -96,7 +97,8 @@ def _run_chunk(index):
 
 
 def _executor(workers, job):
-    return ProcessPoolExecutor(max_workers=workers, mp_context=mp.get_context("fork"), initializer=_enter_worker, initargs=(job,))
+    return ProcessPoolExecutor(max_workers=workers, mp_context=mp.get_context("fork"), initializer=_enter_worker,
+                               initargs=(job, os.getpid()))
 
 
 def chunks_of(items, n):
@@ -151,6 +153,46 @@ class pooled:
 
     def imap(self, fn, items, chunksize=None):
         return imap(fn, items, self.workers, self.step, chunk=chunksize, isolate=self.isolate)
+
+
+def as_done(fn, items, workers, take, step="pmap", isolate=False, min_items=MIN_KEYS):
+    """take(item, fn(item)) for every item, each the moment its worker finishes it (in no set order): for a step that puts each result in
+    the store as it comes, so a stopped run keeps every one finished (bake/shared/dirty.py checkpoint()). When the run ends early (a stop's
+    KeyboardInterrupt, an error in fn or take), the workers are killed and every result they had already finished is taken before the
+    error goes on. One item a part; the rest as imap()."""
+    items = list(items)
+    t0 = time.time()
+    if not items:
+        return
+    if in_worker() or (not isolate and (workers <= 1 or len(items) < min_items)):
+        for item in items:
+            take(item, fn(item))
+        RUNS.append((step, len(items), 1, time.time() - t0, 0))
+        return
+    peak = 0
+    pool = _executor(max(1, min(workers, len(items))), (fn, [[item] for item in items]))
+    futures, taken, current = {}, set(), None
+    try:
+        futures = {pool.submit(_run_chunk, index): index for index in range(len(items))}
+        for future in as_completed(futures):
+            part, mb = future.result()
+            peak = max(peak, mb)
+            current = future
+            take(items[futures[future]], part[0])
+            taken.add(future)
+            current = None
+    except BaseException as error:
+        pool.kill_workers()
+        if current is not None and not isinstance(error, KeyboardInterrupt):
+            taken.add(current)
+        for future, index in futures.items():
+            if future not in taken and future.done() and not future.cancelled() and future.exception() is None:
+                taken.add(future)
+                take(items[index], future.result()[0][0])
+        raise
+    finally:
+        pool.shutdown(wait=True, cancel_futures=True)
+    RUNS.append((step, len(items), workers, time.time() - t0, peak))
 
 
 def map_ordered(fn, items, workers, step="pmap", min_items=MIN_KEYS):
@@ -255,8 +297,9 @@ def _poison(grid):
     return np.iinfo(grid.dtype).max
 
 
-def _enter_in_order(job):
+def _enter_in_order(job, parent):
     global _JOB, _IN_WORKER
+    as_worker(parent)
     _JOB, _IN_WORKER = job, True
     items, compute, grids, check = job
     if check:
@@ -308,7 +351,7 @@ def in_order(step, items, region, compute, commit, grids, workers=None, check=No
     heapq.heapify(queue)
     running, done, committed = {}, {}, 0
     pool = ProcessPoolExecutor(max_workers=n, mp_context=mp.get_context("fork"), initializer=_enter_in_order,
-                               initargs=((items, compute, grids, check),))
+                               initargs=((items, compute, grids, check), os.getpid()))
     try:
         while committed < len(items):
             while queue and len(running) < 2 * n:
@@ -330,10 +373,9 @@ def in_order(step, items, region, compute, commit, grids, workers=None, check=No
     RUNS.append((step, len(items), n, time.time() - t0, 0))
 
 
-def report(step=None):
-    """`piece runner: STEP K keys on N workers in S s (worker peak M MB)` for this process's runs (of `step`, else all)."""
+def report(step=None, since=0):
     lines = []
-    for name, count, n, seconds, peak in RUNS:
+    for name, count, n, seconds, peak in RUNS[since:]:
         if step is None or name == step:
             lines.append("piece runner: %s %d keys on %d workers in %.1f s (worker peak %d MB)" % (name, count, n, seconds, peak))
     return lines

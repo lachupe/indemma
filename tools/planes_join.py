@@ -96,13 +96,14 @@ def lower_lone_tops(h, band, relief=2.0):
 
 
 def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_list=(), inputs=None, falls=(), map_path=None, held_faces=(),
-               store=None, store_base=None):
+               people=None, store=None, store_base=None):
     """The tiles' water joined: the steps between reaches side by side that no tile made (a river running from one tile into the next),
     and the bed let down under the water's sheet over the whole map once (water_verdict.sheet_beds()); then the portals' doors' thresholds
     at their rooms' floors (bake/edges/door_sites.py hold(), the water never raised), the last change to the land. `world`: a WorldFolder (the
     stage's, held) or its path. `held_faces`: the tiles' held points of the sharp faces (bake/planes/canyon_planes.py result(): the canyons'
     beds, walls and lips), put back after every pass up to the banks (abrupt_face.Guard), the doors' thresholds let go.
 
+    `people`: {MMapper id: people} of the people step's file (the building fronts' cultures, mouth_land.apply()).
     `store`: the stage's step in the piece store (planes_faces_stage keep["store"]: planes.land, planes.world), None for none. With it the
     passes' objects are pieces (bake/planes/join_pieces.py, kinds `<store>.join.<pass>`; objects in, patches out): an object whose input is
     byte-equal lays its stored patch, else it is computed. `store_base`: the step read where this one has no equal piece (stage 2: stage 1's,
@@ -376,7 +377,7 @@ def join_tiles(pf, sb, world, waded, descs, rooms_seen, reaches_before, door_lis
                     extra={"wet": mouth_wet, "canyon_part": np.where(faces.mask, faces.part, 0).astype(np.int8)})
     house_solve.leave(world)        # FEAT.271: the houses' rooms have held the land to here; their pads are cut on it next, with no room in them
     mouths_report = mouth_land.apply(world, lambda m: print("planes and faces: " + m, flush=True), fine=fine,
-                                     wet=mouth_wet, doors=list(door_list), canyon=faces, pieces=pieces("mouths"))
+                                     wet=mouth_wet, doors=list(door_list), canyon=faces, pieces=pieces("mouths"), people=people)
     guard = mouth_land.Held(world, fine)
     lap("mouth_land")
     meta = world.load("world.json")             # (mouth_land wrote the cuts' and the rock's specs)

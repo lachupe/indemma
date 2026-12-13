@@ -22,6 +22,10 @@ const MOVE_WORDS: Array[String] = ["#walk", "#ghost", "#turn", "#view", "#aim", 
 const SHORT_BY_SECOND: Array[String] = ["#window", "#walk", "#ghost", "#view", "#turn", "#peek", "#mode", "#dev", "#change",
 	"#target", "#select", "#examine"]
 const SHORT_LENGTH: int = 5
+const SHORT_WORDS: Dictionary[String, String] = {
+	"forward": "fwd", "inventory": "inv", "prompt": "ask", "escape": "esc",
+	"keymap": "keys", "pointer": "ptr", "travel": "go", "reveal": "peek",
+}
 const LABELS: Dictionary[String, String] = {
 	"QuoteLeft": "`", "Minus": "-", "Equal": "=", "BracketLeft": "[", "BracketRight": "]", "Semicolon": ";",
 	"Apostrophe": "'", "Comma": ",", "Period": ".", "Slash": "/", "Escape": "Esc",
@@ -131,9 +135,9 @@ class Cap extends Control:
 		draw_rect(rect, ground)
 		draw_rect(rect, edge, false, 2.0 if lit else 1.0)
 		var font: Font = get_theme_default_font()
-		draw_string(font, Vector2(4.0, 12.0), key_label, HORIZONTAL_ALIGNMENT_LEFT, size.x - 6.0, HudStyle.TINY_SIZE, ink)
+		draw_string(font, Vector2(4.0, 13.0), key_label, HORIZONTAL_ALIGNMENT_LEFT, size.x - 8.0, HudStyle.TINY_SIZE, ink)
 		if bound and not short.is_empty():
-			draw_string(font, Vector2(3.0, size.y - 4.0), short, HORIZONTAL_ALIGNMENT_LEFT, size.x - 5.0, HudStyle.TINY_SIZE, ink)
+			draw_string(font, Vector2(4.0, size.y - 4.0), short, HORIZONTAL_ALIGNMENT_LEFT, size.x - 8.0, HudStyle.TINY_SIZE, ink)
 		if custom:
 			draw_rect(Rect2(size.x - 7.0, 3.0, 4.0, 4.0), Color(HudStyle.ink(self, &"title"), alpha))
 
@@ -143,7 +147,7 @@ func _init() -> void:
 	WindowPlace.fit(self, &"workspace", true)
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", HudStyle.GAP)
+	column.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
 	add_child(column)
 	close_button.name = "Close"
 	filter.name = "Filter"
@@ -274,8 +278,10 @@ static func short_of(command: String) -> String:
 	if first in SLOT_WORDS and words.size() > 1:
 		return ("q" if first == "#quick" else "#") + words[1].substr(0, 2)
 	if first in SHORT_BY_SECOND and words.size() > 1:
-		return words[1].to_lower().substr(0, SHORT_LENGTH)
-	return first.lstrip("#").substr(0, SHORT_LENGTH)
+		var second: String = words[1].to_lower()
+		return SHORT_WORDS.get(second, second.substr(0, SHORT_LENGTH))
+	var plain: String = first.lstrip("#")
+	return SHORT_WORDS.get(plain, plain.substr(0, SHORT_LENGTH))
 
 func collect() -> Array[Dictionary]:
 	var out: Array[Dictionary] = []

@@ -1,6 +1,6 @@
 extends SceneTree
 
-const SCHEMA: int = 12
+const SCHEMA: int = 14
 const SIDES: Array[String] = ["west", "north", "east", "south"]
 const DIRECTIONS: Array[String] = ["west", "north", "east", "south", "up", "down"]
 const VERTICAL: Array[String] = ["up", "down"]
@@ -66,7 +66,97 @@ static func emit_of(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 			if not spaces.has(str(frame)):
 				spaces[str(frame)] = frame_space(layout, frame)
 	return {"schema": SCHEMA, "paths_drawn": layout.paths_drawn, "has_elevation": layout.has_elevation(), "spaces": spaces, "rooms": rooms,
-		"front_stairs": front_stairs}
+		"front_stairs": front_stairs, "settle": settle_of(catalogue, layout), "elevation": elevation_of(layout)}
+
+
+static func elevation_of(layout: MapLayout) -> Array:
+	var records: Array = []
+	for group: Dictionary in layout.elevation_groups:
+		if not bool(group["raised"]):
+			continue
+		for pair: Dictionary in group["pairs"]:
+			var words: Array = pair.get("words", ["none"])
+			if str(words[0]) == "none":
+				continue
+			var sentence: String = str(pair.get("sentence_lower", ""))
+			if sentence.is_empty():
+				sentence = str(pair.get("sentence_upper", ""))
+			records.append({"upper": str(pair["upper"]), "lower": str(pair["lower"]), "group_kind": str(group["kind"]),
+				"word": str(words[0]), "step": float(pair.get("step", words[1])), "found": str(words[2]),
+				"where": str(words[3]), "sentence": sentence, "step_by": str(pair.get("step_by", ""))})
+	records.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
+		return [int(a["lower"]), int(a["upper"])] < [int(b["lower"]), int(b["upper"])])
+	return records
+
+
+static func settle_of(catalogue: MapCatalogue, layout: MapLayout) -> Dictionary:
+	var surface_ids: Array = []
+	var land: Dictionary = {}
+	for id: String in catalogue.rooms:
+		if layout.frame_of(id) != MapLayout.WORLD or layout.realised(id):
+			continue
+		surface_ids.append(id)
+		land[id] = layout.ground.at_cell(layout.cell_of(id))
+	var under: Array = []
+	var under_bridges: Dictionary[String, Array] = layout.under_bridges()
+	for id: String in under_bridges:
+		var entry: Array = under_bridges[id]
+		under.append([id, str(entry[0]), str(entry[1]), str(entry[2])])
+	var decks: Dictionary = {}
+	var deck_pairs: Dictionary[String, Array] = layout.deck_pairs()
+	for id: String in deck_pairs:
+		var pairs: Array = []
+		for pair: Variant in deck_pairs[id]:
+			var banks: Array = pair
+			pairs.append([str(banks[0]), str(banks[1]), int(banks[2])])
+		decks[id] = pairs
+	var bridges: Array = []
+	for id: String in layout.bridge_ids():
+		bridges.append(id)
+	var afloat: Array = []
+	var over: Array = []
+	var asked: Dictionary = {}
+	for id: String in bridges:
+		asked[id] = true
+	for id: String in decks:
+		asked[id] = true
+	for id: String in under_bridges:
+		asked[str(under_bridges[id][0])] = true
+	for id: String in asked:
+		if LayoutLand.afloat_by_hand(layout, id):
+			afloat.append(id)
+		if LayoutLand.over_by_hand(layout, id):
+			over.append(id)
+	var frames: Dictionary = {}
+	var spaces: Dictionary = {}
+	for bridge: String in asked:
+		if not catalogue.rooms.has(bridge):
+			continue
+		for direction: String in MapLayout.HORIZONTAL:
+			for bank: String in ExitRule.of_room(layout.rooms, bridge, direction):
+				if layout.frame_of(bank) == MapLayout.WORLD and not layout.realised(bank):
+					continue
+				var space: StringName = layout.space_of(bank)
+				frames[bank] = str(space)
+				if spaces.has(str(space)):
+					continue
+				var record: Dictionary = layout.space(space)
+				var level: Dictionary = record.get("level", {})
+				var cells: Array = []
+				var claims: Dictionary = SpaceRead.footprints(layout, record.get("parent", MapLayout.WORLD))
+				for cell: Variant in claims:
+					if claims[cell] == space:
+						cells.append([(cell as Vector3i).x, (cell as Vector3i).y, (cell as Vector3i).z])
+				spaces[str(space)] = {"floor": str(level.get("floor", "")), "land": float(level.get("land", 0.0)), "cells": cells,
+					"front_room": SpaceSchema.front_room(record), "miniature": layout.miniature_space(space)}
+	var house_floors: Array[String] = []
+	for id: String in surface_ids:
+		if layout.house_floor(id):
+			house_floors.append(id)
+	return {"storeys": layout.storey_rule,
+		"land": {"bridges": bridges, "decks": decks, "under": under, "afloat": afloat, "over_by_hand": over,
+			"frames": frames, "spaces": spaces, "house_floors": house_floors, "land": land,
+			"way_down_reach": WayRules.small_plate_reach(), "way_hole_margin": PlateRim.HOLE_MARGIN}}
 
 static func buildings_of(catalogue: MapCatalogue, overlay: MapOverlay) -> MapBuildings:
 	var buildings := MapBuildings.new()

@@ -4,6 +4,7 @@ The user (2026-12-05): "Transformers shall be allowed to read inputs they need a
 
     python3 -m unittest tests.test_verify_pieces
 """
+import contextlib
 import io
 import json
 import os
@@ -12,9 +13,11 @@ import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
+from unittest import mock
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, ROOT)
+from bake.shared import paths  # noqa: E402
 from bake.tools import verify  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 
@@ -105,6 +108,37 @@ class Verdicts(unittest.TestCase):
         shutil.copytree(self.folder, copy)
         self.folder = copy
         _rec, _out, p = self.verify(self.CHECKS)
+        self.assertEqual(p.reused, ["first", "second", "third"])
+
+    def in_step(self):
+        work = os.path.join(self.tmp, "work")
+        own = os.path.join(work, "10", "in")
+        shutil.copytree(self.folder, own)
+        self.folder = own
+        return self.as_step(os.path.join(work, "10", "tmp"))
+
+    @contextlib.contextmanager
+    def as_step(self, scratch):
+        with mock.patch.dict(os.environ, {"BAKE_STEP_SCRATCH": scratch}), \
+                mock.patch.object(paths, "machine_scratch", lambda: os.path.join(self.tmp, "scratch")):
+            yield
+
+    def test_a_step_does_not_reuse_a_verdict_that_read_another_steps_file(self):
+        step = self.in_step()
+        other = os.path.join(self.tmp, "work", "5", "out", "hand.json")
+        os.makedirs(os.path.dirname(other))
+        shutil.copy(self.outside, other)
+        self.outside = other
+        self.verify(self.CHECKS)
+        with step:
+            _rec, _out, p = self.verify(self.CHECKS)
+        self.assertEqual(p.ran, ["first", "second", "third"])
+
+    def test_a_step_reuses_a_verdict_that_read_outside_the_work_folder(self):
+        step = self.in_step()
+        self.verify(self.CHECKS)
+        with step:
+            _rec, _out, p = self.verify(self.CHECKS)
         self.assertEqual(p.reused, ["first", "second", "third"])
 
     def test_the_same_records_as_the_check_run_whole(self):

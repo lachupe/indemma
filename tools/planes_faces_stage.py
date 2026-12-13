@@ -272,11 +272,11 @@ JOIN_ARGS_FILE = "join_args.pkl"
 JOIN_RUN_ARGS = ("store", "store_base")
 
 
-def join_args(waded, descs, rooms_seen, reaches_before, door_list, inputs, falls, map_path, held_faces, keep=None):
+def join_args(waded, descs, rooms_seen, reaches_before, door_list, inputs, falls, map_path, held_faces, people, keep=None):
     """What the stage gives planes_join.join_tiles() beside the modules and the held folder, by parameter name: the one definition, for
     the call and for a join case (write_join_case()). JOIN_RUN_ARGS are this run's store, no part of a case."""
     return {"waded": waded, "descs": descs, "rooms_seen": rooms_seen, "reaches_before": reaches_before, "door_list": door_list,
-            "inputs": inputs, "falls": falls, "map_path": map_path, "held_faces": held_faces,
+            "inputs": inputs, "falls": falls, "map_path": map_path, "held_faces": held_faces, "people": people,
             "store": (keep or {}).get("store"), "store_base": (keep or {}).get("base")}
 
 
@@ -308,13 +308,14 @@ def write_join_case(case, folder, args):
     return names + [JOIN_ARGS_FILE]
 
 
-def run(world, inputs_path, map_path, block=MISTY_BLOCK, size=TILE_CELLS, say=print, readings=None, statements=None, keep=None, footprints=None):
+def run(world, inputs_path, map_path, block=MISTY_BLOCK, size=TILE_CELLS, say=print, readings=None, statements=None, keep=None, footprints=None,
+        people=None, front_stairs=None):
     """The stage (run_in() below) with its scratch folder, in store_paths.scratch(), removed when it ends."""
     import shutil
     store_paths.sweep_dead_scratch("planes_faces_", say=say); scratch = store_paths.scratch_dir("planes_faces_", owned=True)  # FIX.343
     prior = env("PF_OUT")
     try:
-        return run_in(world, inputs_path, map_path, block, size, say, readings, scratch, statements, keep, footprints)
+        return run_in(world, inputs_path, map_path, block, size, say, readings, scratch, statements, keep, footprints, people, front_stairs)
     finally:
         if prior is None:
             os.environ.pop("PF_OUT", None)
@@ -323,10 +324,14 @@ def run(world, inputs_path, map_path, block=MISTY_BLOCK, size=TILE_CELLS, say=pr
         shutil.rmtree(scratch, ignore_errors=True)
 
 
-def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, statements=None, keep=None, footprints=None):
+def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, statements=None, keep=None, footprints=None, people=None,
+           front_stairs=None):
     """The stage over `block` (cells x0, x1, y0, y1; None: every room's cell) of the world folder `world`, in place. `readings`: the
-    reading facts whose orders the rooms' planes hold (the bake's --readings FILE; None: data/world/reading_facts.json). `statements`:
-    the hand's height statements (the bake's --statements FILE; None: the shipped layer, bake.shared.hand_layer_files.path_of("heights"))."""
+    reading facts whose orders the rooms' planes hold (the bake's --readings FILE; None: none). `statements`: the hand's height
+    statements (the bake's --statements FILE; None: the shipped layer, bake.shared.hand_layer_files.path_of("heights")). `people` and
+    `front_stairs`: the people step's and the layout step's files (the bake's --people and --front-stairs), read where they are."""
+    if not people or not front_stairs:
+        raise ValueError("planes and faces: the people step's file (--people) and the layout step's front stairs (--front-stairs) are inputs")
     from bake.inputs import hand_layers
     from bake.shared import hand_layer_files
     statements = statements or hand_layer_files.path_of("heights")
@@ -351,12 +356,11 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     # the sea the tiles and the word cliffs keep off (planes_faces.load_sea()): this bake's own, from the classes it wrote, never a
     # mask an earlier bake left in `world` (FIX.260: a trial's new folder had none, and the tiles drew a river across the Gulf of Lhun)
     say("planes and faces: the sea before the tiles: %d texels" % write_sea_mask(world, json.load(open(os.path.join(world, "world.json")))["classes"]))
-    pc.sea = pf.load_sea(pc.keep)                   # read once here, before the tiles fork, not in every tile's process
+    pc.sea = pf.load_sea(pc.keep)
     pc.aprons = pf.load_aprons(pc.keep)
     from bake.ways import way_records
-    pc.front_stairs = way_records.front_stair_boxes(world)
-    say("planes and faces: the front stairs of %d rooms (%s): their plates are made where they stand" % (len(pc.front_stairs), way_records.FRONT_STAIRS))
-    # the hand's height statements (the bake's --statements): their rooms keep the floors the bake's story gave them
+    pc.front_stairs = way_records.front_stair_boxes(world, front_stairs)
+    say("planes and faces: the front stairs of %d rooms (%s): their plates are made where they stand" % (len(pc.front_stairs), front_stairs))
     for row in hand_layers.statements(statements):
         pc.hold.update(str(r) for r in row.get("rooms", []))
     # ... and every room the bake's statement rows name (heights.json: a lake's rooms, its neighbours and its shore, which its level is
@@ -704,11 +708,12 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     # the portals' doors (bake/edges/door_sites.py): held at their floors by the join, the last pass that writes the land
     import planes_join
     from bake.edges.door_sites import doors_of
+    from bake.inputs import folk
     door_list = doors_of(inputs.get("entrances"), {s["id"]: s["rect"] for s in inputs["specs"]})
     from bake.sockets import gem_fronts
     gem_fronts.mark_doors(door_list, gem_fronts.hand_fronts(map_path))      # a gem's ways in: their thresholds stop at the side line
     joining = join_args(pc.waded, descs, rooms_seen, reaches_before, door_list, inputs, getattr(sb.ctx.fork_context(), "falls", None) or [], map_path,
-                        held_faces, keep)
+                        held_faces, folk.ids_of(folk.load_record(people)), keep)
     if join_case:
         say("planes and faces: join case: %d files in %s" % (len(write_join_case(join_case, folder, joining)), join_case))
     report["joined"] = planes_join.join_tiles(pf, sb, folder, **joining)
@@ -905,14 +910,15 @@ def in_a_process(args, planes_dump, footprints, readings_path):
         env = dict(os.environ)
         if snapshots.ACTIVE is not None:
             env["MUME_BAKE_SNAPSHOT_RUN"] = snapshots.ACTIVE.path
-        command = [sys.executable, os.path.join(store_paths.HERE, "planes_faces_stage.py"), args.out, "--inputs", planes_dump, "--map", args.map,
-                   "--block", "misty" if args.planes_faces == "misty" else "all", "--bake", "--footprints", foot]
+        from bake.shared import step_record
+        command = step_record.command("planes_faces_stage", args.out, "--inputs", planes_dump, "--map", args.map,
+                                      "--block", "misty" if args.planes_faces == "misty" else "all", "--bake", "--footprints", foot)
         command += ["--readings", readings_path] if readings_path else []
-        command += ["--statements", args.statements]
+        command += ["--statements", args.statements, "--people", args.people, "--front-stairs", args.front_stairs]
         command += tile_keep.planes_flags(args)
         sys.stdout.flush()
         sys.stderr.flush()
-        subprocess.run(command, env=env, check=True)
+        subprocess.run(command, env=env, check=True, cwd=store_paths.ROOT)
     if snapshots.ACTIVE is not None:
         snapshots.ACTIVE.record = snapshots.Run.open(snapshots.ACTIVE.path).record     # the probes the stage's process added
     with open(os.path.join(args.out, "planes_faces.json")) as handle:
@@ -926,9 +932,11 @@ def main(argv):
     ap.add_argument("--map", required=True)
     ap.add_argument("--block", default="misty", help="x0,x1,y0,y1 in cells, 'misty' (the Misty block) or 'all'")
     ap.add_argument("--tile", type=int, default=TILE_CELLS)
-    ap.add_argument("--readings", default=None, help="the reading facts whose orders the planes hold (the bake's --readings FILE)")
+    ap.add_argument("--readings", default=None, choices=("store", "off"), help="the reading facts whose orders the planes hold ('store' or 'off')")
     ap.add_argument("--statements", default=None, help="the hand's height statements (the bake's --statements FILE; default the shipped layer)")
     ap.add_argument("--footprints", default=None, help="a JSON list of the spaces' footprint cells [x, y] (PlanesContext.footprint_cells)")
+    ap.add_argument("--people", required=True, help="the people step's people.json (the bake's --people): the land's fronts read it")
+    ap.add_argument("--front-stairs", required=True, help="the layout step's front_stairs.json (the bake's --front-stairs)")
     ap.add_argument("--tiles-store", default=None, metavar="STEP", help="the tiles' outcomes as pieces of STEP in the piece store (bake/planes/planes_keep.py "
                     "PieceKeep, FEAT.517): solved again where an input piece a tile reads changed")
     ap.add_argument("--tiles-store-base", default=None, metavar="STEP", help="the step whose pieces stand for the last run where STEP has none (stage 2: planes.land)")
@@ -948,7 +956,8 @@ def main(argv):
         if env("MUME_BAKE_SNAPSHOT_RUN"):
             snapshots.ACTIVE = snapshots.Run.open(env("MUME_BAKE_SNAPSHOT_RUN"))
     rep = run(a.world, a.inputs, a.map, block, a.tile, say=say, readings=a.readings, statements=a.statements,
-              keep={"store": a.tiles_store, "base": a.tiles_store_base} if a.tiles_store else None, footprints=footprints)
+              keep={"store": a.tiles_store, "base": a.tiles_store_base} if a.tiles_store else None, footprints=footprints,
+              people=a.people, front_stairs=a.front_stairs)
     return 0 if a.bake else 1 if rep["failed"] else 0
 
 

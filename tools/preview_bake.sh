@@ -10,7 +10,7 @@
 # The land step is bake/release.sh --out (a trial: every step replays from the piece store what did not move). It runs the found
 # refresh only when the branch changed a hand layer (below), never the store push, a census or a suite; the full checks stay with the landing package (or --verify, below).
 #
-#   --steps=LIST  what to bake: edges (the people and rooms layout steps, then the edge step, in the order bake/recipe.py inputs gives), sides (the python side
+#   --steps=LIST  what to bake: edges (the people and rooms layout steps, then the edge step, each in its step folder under OUT/steps by bake.step_folders try), sides (the python side
 #                 pass on it: sides.json and side_pieces.bin, about a minute), land (the whole trial bake, bake/release.sh --out
 #                 --no-verify, which includes edges and sides), play (the play zones alone, bake/play_zones.py: play_zones.json from
 #                 the hand's rows and the cave hook, a second; FEAT.268; land includes it). props is not previewable (it writes data/overlays): refused.
@@ -120,7 +120,7 @@ for name in "${want[@]}"; do
     edges) edges=1 ;;
     sides) sides=1 ;;
     play) play=1 ;;
-    props) echo "preview_bake.sh: props is not previewable: tools/props_bake.sh writes data/overlays/props.json.gz and the client has no scratch override for it" >&2; exit 2 ;;
+    props) echo "preview_bake.sh: props is release step props (bake/release.sh), pieces in the store, not a preview step" >&2; exit 2 ;;
     *) echo "preview_bake.sh: unknown step $name (edges, sides, play, land)" >&2; exit 2 ;;
   esac
 done
@@ -161,21 +161,16 @@ esac
 # --- the commands ----------------------------------------------------------------------------------------------------------
 logs="$out/logs"
 cmd_land=(bake/release.sh --run "--out=$out" "--map=$map" --no-verify)
-cmd_people=() cmd_layout=() cmd_edges=()
-while IFS=$'\t' read -r tag title line; do
-  eval "words=($line)"
-  case "$tag" in
-    2p) cmd_people=("${words[@]}") ;;
-    3l) cmd_layout=("${words[@]}") ;;
-    3) cmd_edges=("${words[@]}") ;;
-  esac
-done < <(python3 bake/recipe.py inputs "--map=$map" "--work=$out/inputs")
+step_folder() { printf '%s\n' python3 -m bake.step_folders try "$1" "--work=$out/steps" "--map=$map"; }
+mapfile -t cmd_people < <(step_folder 2p)
+mapfile -t cmd_layout < <(step_folder 3l)
+mapfile -t cmd_edges < <(step_folder 3)
 cmd_side_bank=(python3 -m bake.edge_land.side_banks "--map=$map" "--land=$root/data/world" --stage=world)
 cmd_edge_land=(python3 -m bake.edge_land.transform_edge_land "--map=$map" "--land=$root/data/world" --stage=world "--out=$out/edges.json.gz")
 # the shipped land's coarse-body marks onto the edge step's table (the land is not baked again: its bodies stand as shipped)
 cmd_edge_marks=(python3 -m bake.coarse_plan.coarse_bodies carry "$root/data/world/edges.json.gz" "$out/edges.json.gz" "$out/edges.json.gz")
 cmd_compose=(python3 -m bake.side_pieces.side_compose --map "$map" --edges "$out/edges.json.gz" --heights "$out/heights.json" --out "$out/sides.json")
-cmd_shell=(python3 -m bake.cave_shell.shell_members "--edges=$out/edges.json.gz" "--map=$map" "--store=$out/pieces.sqlite")
+cmd_shell=(python3 -m bake.cave_shell.shell_members "--map=$map" "--store=$out/pieces.sqlite")
 cmd_pieces=(python3 -m bake.side_pieces.side_pieces --map "$map" --world "$out" --out "$out/side_pieces.bin" --store "$out/pieces.sqlite")
 cmd_smoke=(tools/godot_slot.sh ./run.sh --quiet --headless --script "tests/$smoke_name.gd" -- "--map=$map")
 cmd_capture=()
@@ -269,7 +264,7 @@ restore_found() { [[ -n "$found_back" && -f "$found_back" ]] && cp -f "$found_ba
 # (the play step alone moves no room: no refresh for it)
 if (( ! nobake && ! only_verify )) && (( land || edges || sides )); then
   fbase="$(git merge-base HEAD origin/main 2>/dev/null)"
-  fx=(':(exclude)data/overlays/found.json' ':(exclude)data/overlays/props.json.gz')
+  fx=(':(exclude)data/overlays/found.json')
   if { [[ -n "$fbase" ]] && git diff --name-only "$fbase" -- data/overlays "${fx[@]}" | grep -q .; } \
      || git status --porcelain -- data/overlays "${fx[@]}" | grep -q .; then
     if ! git diff --quiet -- data/overlays/found.json; then
@@ -307,7 +302,6 @@ if (( land || edges || sides || play )); then
   else
     link_world
     if (( edges )); then
-      mkdir -p "$out/inputs/no_land"
       run_step people "${cmd_people[@]}"; run_step layout "${cmd_layout[@]}"
       unlink_output edges.json.gz; run_step edges "${cmd_edges[@]}"; run_step side_bank "${cmd_side_bank[@]}"; run_step edge_land "${cmd_edge_land[@]}"; run_step edge_marks "${cmd_edge_marks[@]}"; fi
     if (( sides )); then

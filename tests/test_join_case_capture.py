@@ -23,7 +23,7 @@ GIVEN_APART = ("pf", "sb", "world")
 
 def made_up_args(keep=None):
     return stage.join_args({"7"}, {"7": "A ford"}, {"7": {"terrain": "shallow"}}, 3, [{"room": "7", "side": "n"}], {"specs": [], "waded": ["7"]},
-                           [("7", "8")], "maps/none.xml", [{"rows": [1, 2]}], keep)
+                           [("7", "8")], "maps/none.xml", [{"rows": [1, 2]}], {"7": "hobbit"}, keep)
 
 
 def held_world(root):
@@ -58,7 +58,7 @@ class OneDefinition(unittest.TestCase):
         self.assertEqual(bound, {"pf": "pf", "sb": "sb", "world": "folder", "waded": {"7"}, "descs": {"7": "A ford"},
                                  "rooms_seen": {"7": {"terrain": "shallow"}}, "reaches_before": 3, "door_list": [{"room": "7", "side": "n"}],
                                  "inputs": {"specs": [], "waded": ["7"]}, "falls": [("7", "8")], "map_path": "maps/none.xml",
-                                 "held_faces": [{"rows": [1, 2]}], "store": store, "store_base": "b"})
+                                 "held_faces": [{"rows": [1, 2]}], "people": {"7": "hobbit"}, "store": store, "store_base": "b"})
 
     def test_no_keep_is_no_store(self):
         args = made_up_args()

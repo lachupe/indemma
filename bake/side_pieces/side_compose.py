@@ -1248,7 +1248,7 @@ def load_plates(map_path, world):
     return {m.id: {"x": m.x, "y": m.y, "z": m.z, "terrain": m.terrain, "name": m.name, "text": m.desc, "deathtrap": "DEATHTRAP" in m.loadflags} for m in mapxml.rooms_of(map_path) if m.id not in world["rooms"]}
 
 
-def land_world(map_path, floors, overlays_dir, table, off=(), land_dir=None):
+def land_world(map_path, floors, overlays_dir, table, off, land_dir):
     """The world the land's side passes compose on: the rooms on the world's land (bake/inputs/spaces.py land_floors(): no local frame of the edge
     table holds them) with their `floors`, each where the game draws it (the table's `world`, FrameGeometry.world_moved()), and the plates.
     `off` (spaces.off_land()): rooms drawn a storey over or under the land, left to the plates but a room up a tree (its canopy at its platform)."""
@@ -1286,8 +1286,8 @@ def main(argv=None):
     here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     parser = argparse.ArgumentParser(description="the fine side composition over data/world/edges.json.gz: a report (and, with --out, sides.json)")
     parser.add_argument("--map", required=True)
-    parser.add_argument("--edges", default=os.path.join(here, "data", "world", "edges.json.gz"))
-    parser.add_argument("--heights", default=os.path.join(here, "data", "world", "heights.json"))
+    parser.add_argument("--edges", required=True)
+    parser.add_argument("--heights", required=True)
     parser.add_argument("--overlays", default=os.path.join(here, "data", "overlays"))
     parser.add_argument("--out", default=None, help="write sides.json here")
     args = parser.parse_args(argv)
@@ -1297,7 +1297,7 @@ def main(argv=None):
     rooms = heights["rooms"]
     table = pw.read_edges(args.edges)
     sk.use(table)
-    world = land_world(args.map, drawn_floors(rooms, fixed=heights.get("fixed")), args.overlays, table, off_land(rooms))
+    world = land_world(args.map, drawn_floors(rooms, fixed=heights.get("fixed")), args.overlays, table, off_land(rooms), os.path.dirname(os.path.abspath(args.edges)))
     world["landforms"] = {rid: r["landform"] for rid, r in rooms.items() if r.get("landform")}
     result = compose(world, portals.split(world, table, off=off_land(rooms) - cn.aloft_rooms()))
     print(report_text(result, table["edges"]))

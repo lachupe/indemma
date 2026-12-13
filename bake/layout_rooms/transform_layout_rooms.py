@@ -23,12 +23,15 @@ from bake.inputs.transform import WHOLE_MAP
 NAME = "layout_rooms"
 REACH = WHOLE_MAP
 SKIPPABLE = True
-INPUTS = ("room", "exit", "cell", "entry", "people")
+INPUTS = ("room", "exit", "cell", "entry", "people", "props_room")
 OUTPUT = "layout_room"
 SPACE = "layout_space"
 STAIR = "layout_stair"
+STOREY = "layout_storey"
+LAND = "layout_land"
+ELEVATION = "layout_elevation"
 PRODUCER = "bake/steps/layout_rooms.gd"
-SCHEMA = 12
+SCHEMA = 14
 STAIRS_SCHEMA = 1
 META = "meta"
 RUN = {"map": None, "overlay": None, "people": None}
@@ -58,9 +61,9 @@ def producer(map_path, emit, looks=None):
         raise ProducerFailed(2)
     cmd = ["env", "MUME_WORLD_FINE=%s" % empty, "INDEMMA_HEIGHTS=off", "tools/godot_slot.sh", "./run.sh", "--headless", "--script", PRODUCER,
            "--", "--map=%s" % map_path, "--emit=%s" % emit]
-    for name in ("overlay", "people"):
-        if RUN.get(name):
-            cmd.append("--%s=%s" % (name, RUN[name]))
+    cmd.append("--people=%s" % RUN["people"])
+    if RUN.get("overlay"):
+        cmd.append("--overlay=%s" % RUN["overlay"])
     if looks:
         cmd.append("--looks=%s" % looks)
     return cmd
@@ -87,7 +90,7 @@ def produce(map_path, project=PROJECT, say=print):
 
 def pieces(made, keys):
     out = {(OUTPUT, keys[mm_id]): view for mm_id, view in made["rooms"].items() if mm_id in keys}
-    out[(OUTPUT, META)] = {"paths_drawn": bool(made.get("paths_drawn", True)), "has_elevation": bool(made.get("has_elevation", False))}
+    out[(OUTPUT, META)] = {"schema": SCHEMA, "paths_drawn": bool(made.get("paths_drawn", True)), "has_elevation": bool(made.get("has_elevation", False))}
     for space, record in made.get("spaces", {}).items():
         out[(SPACE, space)] = record
     stairs = made["front_stairs"]
@@ -95,6 +98,18 @@ def pieces(made, keys):
         raise NotTheEmit("layout_rooms: front stairs of schema %r, expected %d" % (stairs["schema"], STAIRS_SCHEMA))
     for mm_id, ends in stairs["rooms"].items():
         out[(STAIR, keys[mm_id])] = ends
+    settle = made.get("settle")
+    if not isinstance(settle, dict) or not isinstance(settle.get("storeys"), dict) or not isinstance(settle.get("land"), dict):
+        raise NotTheEmit("layout_rooms: missing settle sections (storeys, land)")
+    for section, value in settle["storeys"].items():
+        out[(STOREY, section)] = value
+    for section, value in settle["land"].items():
+        out[(LAND, section)] = value
+    elev = made.get("elevation")
+    if not isinstance(elev, list):
+        raise NotTheEmit("layout_rooms: missing elevation records")
+    for rec in elev:
+        out[(ELEVATION, "%s|%s" % (rec["lower"], rec["upper"]))] = rec
     return out
 
 
@@ -113,7 +128,7 @@ def compute(calls, tx, got):
 
 
 def makers(kind, key, value):
-    return (META,) if kind in (SPACE, STAIR) else (key,)
+    return (META,) if kind in (SPACE, STAIR, STOREY, LAND, ELEVATION) else (key,)
 
 
 def stairs_text(stairs, keys):
@@ -135,10 +150,10 @@ def write_stairs(data, out):
 
 def export(tx, got, out, say=print):
     stairs = dict(tx.all(STAIR))
-    count = len(tx.keys(OUTPUT)) + len(tx.keys(SPACE)) + len(stairs)
+    count = len(tx.keys(OUTPUT)) + len(tx.keys(SPACE)) + len(stairs) + len(tx.keys(STOREY)) + len(tx.keys(LAND)) + len(tx.keys(ELEVATION))
     if out:
         write_stairs(stairs_text(stairs, got.keys), out)
-    say("layout_rooms: %d pieces, the front stairs of %d rooms -> %s" % (count, len(stairs), out or "no file (no --front-stairs)"))
+    say("layout_rooms: %d pieces, the front stairs of %d rooms -> %s" % (count, len(stairs), out))
     return count
 
 
@@ -146,9 +161,12 @@ def words(argv=None):
     from bake.inputs import transform
     parser = transform.arguments("The layout facts the room rules read, one layout_room piece a room.", "")
     parser.add_argument("--overlay", default=None)
-    parser.add_argument("--people", default=None, help="the people step's record (default: the producer's, data/world/people.json)")
-    parser.add_argument("--front-stairs", default=None, help="where front_stairs.json and its twin are written (default: nowhere)")
-    return parser.parse_args(argv)
+    parser.add_argument("--people", default=None, help="the people step's record: the step's in/people.json (required)")
+    parser.add_argument("--front-stairs", default=None, help="where front_stairs.json and its twin are written: the step's out/front_stairs.json (required)")
+    taken = parser.parse_args(argv)
+    if not taken.people or not taken.front_stairs:
+        parser.error("--people=FILE and --front-stairs=FILE are required: the step reads its in/ and writes its out/")
+    return taken
 
 
 def main(argv=None):
@@ -158,6 +176,8 @@ def main(argv=None):
     if argv is None and os.environ.get("PYTHONHASHSEED") != "0":
         os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, PYTHONHASHSEED="0"))
     a = words(argv)
+    if not os.path.isfile(a.people):
+        raise SystemExit("layout_rooms: --people=%s is not a file: the people step's record is this step's input" % a.people)
     RUN.update(map=a.map or paths.map_path(), overlay=a.overlay, people=a.people)
     store = Store(a.store or store_path())
     try:

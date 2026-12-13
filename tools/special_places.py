@@ -835,10 +835,10 @@ def main(argv=None):
                 fh.write(json.dumps(row, ensure_ascii=False) + '\n')
         print('special_places: %d rooms to read in %s' % (len(rows), a.batch_out))
         return 0
-    from bake.inputs import pandora_match as pm
+    from bake.shared import keys as room_keys
     homes = sorted((keys[i], i, r['name'], rr.area_of(mm, i)) for i, r in mm.items()
                    if not rr.blank(r) and legend_home(r))
-    meta = {'map': {'file': map_seed.file_name(a.map), 'sha1': pm.file_hash(a.map, 'sha1')}, 'legend_homes': homes}
+    meta = {'map': {'file': map_seed.file_name(a.map), 'sha1': room_keys.file_hash(a.map, 'sha1')}, 'legend_homes': homes}
     doc = {'schema': 1, 'about': 'FEAT.29 phase 1: the special-places census, written by tools/special_places.py; '
                                  'see docs/special-places.md.',
            'map': meta['map'], 'thresholds': THRESHOLD,

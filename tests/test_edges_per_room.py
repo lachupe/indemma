@@ -9,7 +9,8 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 import edges_per_room as tool  # noqa: E402
 from bake.edges import edge_pieces
 from bake.room_rules import wall_kits  # noqa: E402
-from bake.edges import per_room, records  # noqa: E402
+from bake.edges import per_room, records, transform_edges  # noqa: E402
+from bake.shared import code_ran, piece_runner  # noqa: E402
 from bake.room_rules.room_facts import overlay as overlay_mod, reads  # noqa: E402
 from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
 from bake.room_rules.room_facts.layout import Layout  # noqa: E402
@@ -620,12 +621,14 @@ class TheUnits(unittest.TestCase):
         for rid in rooms:
             self.assertLessEqual(on_room(only, rid), only.records, "room %s is checked and a record of it was not decided" % rid)
 
+    @mock.patch.dict(os.environ, {piece_runner.ENV: "1"})
     def test_a_record_is_decided_once_a_run(self):
         step = tool.step_of(inputs_of(street(6)))
         asked = []
         decide = step.decide
         with mock.patch.object(step, "decide", lambda edge, *more: (asked.append(edge["key"]), decide(edge, *more))[1]):
             per_room.run(step)
+        self.assertTrue(asked)
         self.assertEqual(len(asked), len(set(asked)))
 
 
@@ -687,6 +690,59 @@ class TheNewReads(AnEdit):
         self.assertEqual(only.records, on_room(whole, "5"))
         self.assertIn("5", only.rooms)
 
+    def test_nested_emission_sees_itself_in_progress_earlier_final_and_later_raw(self):
+        held = records.Records(tool.step_of(inputs_of(street(3, 1))))
+        earlier, later = held.paired()[:2]
+        seen = {}
+
+        def phase(entry):
+            return held.record(entry["a"], entry["dir_a"]).get("phase", "raw")
+
+        def lay(edge):
+            edge["phase"] = "in progress"
+            if edge["key"] == later["key"]:
+                seen["later"] = (phase(later), phase(earlier))
+            else:
+                seen["earlier"] = (phase(earlier), phase(later))
+            edge["phase"] = "final"
+
+        with mock.patch.object(held.portals, "lay", lay):
+            self.assertEqual(phase(later), "final")
+        self.assertEqual(seen["earlier"], ("in progress", "raw"))
+        self.assertEqual(seen["later"], ("in progress", "final"))
+
+    def test_a_whole_run_on_the_pool_is_the_run_in_one_process(self):
+        spec = bent_doors()
+        made = []
+        for workers in ("1", "3"):
+            with mock.patch.dict(os.environ, {piece_runner.ENV: workers}):
+                made.append(per_room.run(tool.step_of(inputs_of(spec))))
+        self.assertEqual(made[0].pieces, made[1].pieces)
+        self.assertEqual(made[0].counts(), made[1].counts())
+
+    @mock.patch.dict(os.environ, {"BAKE_JOBS": "2"})
+    def test_default_pool_configuration_adds_no_surface_code_to_edges(self):
+        os.environ.pop(piece_runner.ENV, None)
+        with code_ran.Run("edges", spooled=False, callers=False) as record:
+            self.assertEqual(piece_runner.jobs(), 2)
+            held = record.code()
+        self.assertIn("bake/shared/piece_runner.py", held)
+        self.assertNotIn("bake/shared/ctx.py", held)
+        self.assertNotIn("bake/shared/surface_recipe.py", held)
+
+    @mock.patch.dict(os.environ, {piece_runner.ENV: "1"})
+    def test_a_warm_computation_does_not_report_the_previous_pool(self):
+        inputs = inputs_of(street(3, 1))
+        with mock.patch.object(transform_edges, "step_of", side_effect=lambda tx, got: tool.step_of(inputs)), \
+                mock.patch.object(transform_edges, "held", side_effect=lambda tx: tx), \
+                mock.patch.object(transform_edges, "changed_since", return_value=set()), \
+                mock.patch("builtins.print") as output:
+            pieces = transform_edges.compute(None, {}, None)
+            output.assert_called_once()
+            output.reset_mock()
+            transform_edges.compute(None, pieces, None)
+            output.assert_not_called()
+
     def test_a_memo_of_a_run_holds_nothing_for_the_next_run(self):
         spec = street(10, 1)
         spec["10"]["ways"]["east"] = "99"
@@ -695,8 +751,9 @@ class TheNewReads(AnEdit):
         asked = []
         look = boundary.door_look
         runs = []
-        with mock.patch.object(boundary, "door_look", lambda w, rid, side, named=None: (asked.append((len(runs), rid, side) if named is None else None),
-                                                                                          look(w, rid, side, named))[1]):
+        with mock.patch.dict(os.environ, {piece_runner.ENV: "1"}), \
+                mock.patch.object(boundary, "door_look", lambda w, rid, side, named=None: (asked.append((len(runs), rid, side) if named is None else None),
+                                                                                           look(w, rid, side, named))[1]):
             for _ in range(2):
                 runs.append(None)
                 runs[-1] = per_room.run(step)

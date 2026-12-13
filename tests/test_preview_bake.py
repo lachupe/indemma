@@ -45,7 +45,7 @@ class PreviewBake(unittest.TestCase):
         out = self.tmp / "out"
         code, said = self.run_tool("--steps=edges,sides", "--then=side_draw", f"--out={out}", "--dry-run")
         self.assertEqual(code, 0, said)
-        for part in ("bake.edges.transform_edges", f"{out}/edges.json.gz", "bake.side_pieces.side_compose", "bake.side_pieces.side_pieces", f"{out}/side_pieces.bin",
+        for part in ("bake.step_folders try 3 ", f"{out}/edges.json.gz", "bake.side_pieces.side_compose", "bake.side_pieces.side_pieces", f"{out}/side_pieces.bin",
                      "tests/side_draw_smoke.gd", f"MUME_WORLD_FINE={out}", "preview.stamp", "DRY RUN"):
             self.assertIn(part, said)
         self.assertFalse(out.exists(), "a dry run writes nothing")
@@ -53,7 +53,7 @@ class PreviewBake(unittest.TestCase):
     def test_the_edge_step_never_runs_before_the_people_and_layout_steps(self):
         code, said = self.run_tool("--steps=edges", f"--out={self.tmp / 'o'}", "--dry-run")
         self.assertEqual(code, 0, said)
-        order = [said.index(part) for part in ("bake.people.transform_people", "bake.layout_rooms.transform_layout_rooms", "bake.edges.transform_edges")]
+        order = [said.index(part) for part in ("bake.step_folders try 2p ", "bake.step_folders try 3l ", "bake.step_folders try 3 ")]
         self.assertEqual(order, sorted(order), said)
 
     def test_land_is_the_whole_trial_bake_without_its_verify(self):
@@ -62,7 +62,7 @@ class PreviewBake(unittest.TestCase):
         self.assertEqual(code, 0, said)
         self.assertIn("bake/release.sh --run", said)
         self.assertIn("--no-verify", said)
-        self.assertNotIn("bake.edges.transform_edges", said, "land includes the edges")
+        self.assertNotIn("bake.step_folders try 3 ", said, "land includes the edges")
 
     def test_the_default_output_is_one_per_worktree_in_the_scratch(self):
         code, said = self.run_tool("--steps=sides", "--dry-run")
@@ -74,7 +74,7 @@ class PreviewBake(unittest.TestCase):
         self.assertEqual(code, 0, said)
         self.assertIn("bake: none", said)
         self.assertIn("tests/run_all.sh --tier=map", said)
-        self.assertNotIn("bake.edges.transform_edges", said)
+        self.assertNotIn("bake.step_folders try 3 ", said)
 
     def test_a_capture_is_planned_with_the_scratch_folder(self):
         out = self.tmp / "o"
@@ -98,7 +98,7 @@ class PreviewBake(unittest.TestCase):
         self.assertEqual(code, 2, said)
         code, said = self.run_tool("--steps=edges,sides", f"--out={self.tmp / 'o'}", "--dry-run")
         self.assertEqual(code, 0, said)
-        for part in ("bake.edges.transform_edges", "bake.coarse_plan.coarse_bodies carry", "bake.side_pieces.side_pieces"):
+        for part in ("bake.step_folders try 3 ", "bake.coarse_plan.coarse_bodies carry", "bake.side_pieces.side_pieces"):
             self.assertIn(part, said)
         for part in ("--rooms", "--whole", "edges_merge"):
             self.assertNotIn(part, said)
