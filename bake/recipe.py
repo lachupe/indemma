@@ -200,7 +200,7 @@ RELEASE_STEPS = {
     "5": Code(sources=True, entry="world_bake", reads=BAKE_READS + EDGE_READS,
               writes=LAND_FILES + tuple(("store", kind) for kind in LAND_KINDS + (snapshots.STORE_KIND, land_surface_pieces.kind("land")) + surface_resume.STORE_KINDS)),
     "6e": Code(sources=True, rows=("edge_land",), entry="bake.edge_land.transform_edge_land",
-               reads=tuple(("store", kind) for kind in ("edge", "door", "exit_door", "side_row", "frame", "world_moved", "model", "edge_land", "edge_table", "land_cells.land", "side_bank.land", land_surface_pieces.kind("land"), "props_room", "people", "layout_stair")),
+               reads=tuple(("store", kind) for kind in ("edge", "edge_land", "edge_table", "land_cells.land", "side_bank.land", land_surface_pieces.kind("land"), "props_room", "people", "layout_stair")),
                writes=tuple(("store", kind) for kind in ("land_answer", "land_asked", "edge_land.inputs", "edge_land.code"))),
     "6c": Code(sources=MASONRY,
                rows=("cave_shell_members",), entry="bake.cave_shell.shell_members",

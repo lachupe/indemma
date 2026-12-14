@@ -240,6 +240,16 @@ class Step(unittest.TestCase):
         self.assertEqual((first["read_back"], again["read_back"], again["moved"], again["answered"]), (False, True, 0, 2))
         self.assertEqual(edge_pieces.text(ae.load_answered(self.inputs[0], store_file=self.path)), before)
 
+    def test_land_uses_the_questions_without_joining_or_reloading_all_the_edges(self):
+        from unittest import mock
+        from bake.shared.store import Tx
+        self.put(faced_table())
+        with mock.patch.object(edge_pieces, "join", side_effect=AssertionError("full table")):
+            self.run_step(given({FACE: True}))
+            with mock.patch.object(Tx, "all", autospec=True, side_effect=Tx.all) as calls:
+                self.assertTrue(self.run_step()["read_back"])
+            self.assertEqual({call.args[1] for call in calls.call_args_list}, {edge_pieces.LAND})
+
     def test_a_changed_land_asks_the_faces_again(self):
         self.put(faced_table())
         asked = []

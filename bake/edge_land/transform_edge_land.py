@@ -13,13 +13,12 @@ from __future__ import annotations
 
 import argparse
 import hashlib
-import json
 import sys
 
 from bake.edge_land import land_cells_step, side_banks
 from bake.edges import edge_pieces
 from bake.edge_land import answers as land_answers
-from bake.edge_land.answered_edges import ANSWER, ASKED, FACES, NoAlternative, UnlistedAnswer, answered
+from bake.edge_land.answered_edges import ANSWER, ASKED, FACES, NoAlternative, UnlistedAnswer, pick
 from bake.edges import land_ask
 from bake.layout_rooms import kinds as layout_kinds, stair_pieces
 from bake.people import people_pieces
@@ -34,8 +33,8 @@ FACE_INPUTS = "edge_land.inputs"
 
 
 def inputs(stage):
-    return edge_pieces.KINDS + (land_cells_step.kind(stage), side_banks.kind(stage), land_surface_pieces.kind(stage),
-                                props_kinds.ROOM, people_pieces.KIND, layout_kinds.STAIR)
+    return ("edge", edge_pieces.LAND, edge_pieces.TABLE, land_cells_step.kind(stage), side_banks.kind(stage),
+            land_surface_pieces.kind(stage), props_kinds.ROOM, people_pieces.KIND, layout_kinds.STAIR)
 
 
 class AnswersFailed(Exception):
@@ -75,7 +74,7 @@ def faces_key(data, map_path, land, questions, props, people, stairs):
 
 
 def run_step(store, map_path, stage, say=print, ask=None):
-    """One run: the edge step's table from its pieces; the bank, land and sea answers read from the `side_bank` and `land_cells` pieces of `stage`; the face answers read
+    """One run over the questions emitted by edges; the bank, land and sea answers read from the `side_bank` and `land_cells` pieces of `stage`; the face answers read
     back when faces_key() is the kept one and every face question is held, else answered by `ask` (faces_of()); the answers and
     the key put as pieces with the cursor in one transaction. Returns its counts."""
     from bake.inputs import room_reading
@@ -90,11 +89,10 @@ def run_step(store, map_path, stage, say=print, ask=None):
     if not world_surface.fits_rooms(meta, mm):
         raise world_surface.NoLand("land at store:land_surface.%s does not fit this map" % stage)
     d = Dirty(NAME, inputs(stage), store=store)
-    pieces = {(kind, key): load(data) for kind in edge_pieces.KINDS for key, data in d.all_bytes(kind).items()}
-    if not pieces:
+    if reader.get(edge_pieces.TABLE, "meta") is None:
         raise SystemExit("edge_land: the store holds no edge table (run bake/edges/transform_edges.py first)")
-    table = json.loads(edge_pieces.join(pieces, keys))
-    questions = sorted({q for entry in table["land_if"].values() for q in entry["questions"]})
+    entries = reader.all(edge_pieces.LAND)
+    questions = sorted({q for entry in entries.values() for q in entry["questions"]})
     faces = [q for q in questions if land_answers.kind_of(q) == land_ask.FACE]
     asked_of_land = [q for q in questions if land_answers.kind_of(q) != land_ask.FACE]
     if asked_of_land:
@@ -105,17 +103,18 @@ def run_step(store, map_path, stage, say=print, ask=None):
         answers = {}
     held = d.all_bytes(ANSWER)
     from bake.shared import manifest
-    people = people_pieces.doc_of(reader)
-    front = stair_pieces.ids_of(reader, {k: i for i, k in keys.items()})
-    props = d.all_bytes(props_kinds.ROOM)
-    key = canon(faces_key(manifest.step_data(NAME), map_path, land, faces, props_sums(props),
-                          piece_sums(d.all_bytes(people_pieces.KIND)), piece_sums(d.all_bytes(layout_kinds.STAIR))))
+    versions = reader.seqs((props_kinds.ROOM, people_pieces.KIND, layout_kinds.STAIR))
+    key = canon(faces_key(manifest.step_data(NAME), map_path, land, faces, versions[props_kinds.ROOM],
+                          versions[people_pieces.KIND], versions[layout_kinds.STAIR]))
     read_back = not d.all and d.get_bytes(FACE_INPUTS, FACES) == key and all(q in held for q in faces)
     if read_back:
         answers.update({q: load(held[q]) for q in faces})
-    elif faces:
-        loaded_props = {k: load(v) for k, v in props.items()}
-        answers.update(ask(faces, map_path, land, loaded_props) if ask else faces_of(faces, map_path, land, loaded_props, people, front))
+    else:
+        people = people_pieces.doc_of(reader)
+        front = stair_pieces.ids_of(reader, {k: i for i, k in keys.items()})
+        props = props_pieces.rooms_of(reader)
+        if faces:
+            answers.update(ask(faces, map_path, land, props) if ask else faces_of(faces, map_path, land, props, people, front))
     missing = [q for q in questions if q not in answers]
     if missing:
         raise AnswersFailed(missing)
@@ -130,12 +129,21 @@ def run_step(store, map_path, stage, say=print, ask=None):
     for q in set(held) - set(questions):
         d.remove(ANSWER, q)
         moved += 1
-    _resolved, changed = answered(table, answers)
+    changed = 0
+    for edge, entry in entries.items():
+        chosen = pick(entry, answers)
+        if chosen is None:
+            continue
+        record, _ = chosen
+        source = reader.get("edge", edge)
+        if not source or source["key"] != record["key"]:
+            raise NoAlternative("edge_land: %s answered as %s" % (edge, record["key"]))
+        changed += 1
     d.done()
     say("edge_land: %d records asked the land (%d questions, %d faces %s, %d answers moved); %d answered other than no land -> store" % (
-        len(table["land_if"]), len(questions), len(faces), "read back" if read_back or not faces else "laid out", moved,
-        len(changed)))
-    return {"asked": len(table["land_if"]), "questions": len(questions), "faces": len(faces), "moved": moved, "answered": len(changed),
+        len(entries), len(questions), len(faces), "read back" if read_back or not faces else "laid out", moved,
+        changed))
+    return {"asked": len(entries), "questions": len(questions), "faces": len(faces), "moved": moved, "answered": changed,
             "read_back": read_back}
 
 
