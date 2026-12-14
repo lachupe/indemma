@@ -4,13 +4,15 @@ import os
 import sys
 import tempfile
 import unittest
+from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.room_tiles import export, kinds, packed, produce  # noqa: E402
 from bake.shared import game_file  # noqa: E402
-from bake.shared.store import Store  # noqa: E402
+from bake.shared.store import Store, Tx  # noqa: E402
 from bake.tiles import pack  # noqa: E402
 
 STEP = 0.5 / pack.QUANTUM + 1e-6
@@ -121,6 +123,182 @@ class RoomTilesStore(unittest.TestCase):
         _, _, made = self.bake(self.rooms[:3])
         self.assertIsNone(made.room(13))
         self.assertEqual(len(made.tiles), 3)
+
+    def test_warm_move_undo_and_remove_use_only_the_two_tiles(self):
+        self.bake(self.rooms)
+        original = (Path(self.folder) / kinds.OUT).read_bytes()
+        moved = room("12", (0, 0), self.points["12"], "m12")
+        for changed in [moved, self.rooms[2]]:
+            produce.put_chunk(self.store, [changed], CODE, set(), DATA)
+            read = Tx.get_bytes
+            visits = set()
+
+            def trace(tx, kind, key):
+                if kind in (kinds.IN, kinds.GROUND, kinds.TREES, kinds.TILE_OF):
+                    visits.add(key.split("|")[0])
+                return read(tx, kind, key)
+
+            with patch.object(Tx, "get_bytes", trace), patch.object(Tx, "all_bytes", side_effect=AssertionError), \
+                    patch.object(Tx, "keys", side_effect=AssertionError):
+                self.assertEqual(packed.run(self.store, self.said.append), 2)
+                self.assertEqual(visits, {"10", "12"})
+                visits.clear()
+                self.assertEqual(packed.run(self.store, self.said.append), 0)
+                self.assertFalse(visits)
+            self.assertTrue(export.run(self.store, self.folder, self.said.append))
+            with patch.object(Tx, "hashes", side_effect=AssertionError), patch.object(export, "contents", side_effect=AssertionError):
+                self.assertFalse(export.run(self.store, self.folder, self.said.append))
+        self.assertEqual((Path(self.folder) / kinds.OUT).read_bytes(), original)
+        self.bake(self.rooms[:2] + self.rooms[3:])
+        self.assertEqual(self.store.reader().readers(kinds.TILE_OF, ["world|0|1,0"]), set())
+
+    def test_stop_after_packing_rolls_back_index_and_cursor_then_replays(self):
+        self.bake(self.rooms)
+        moved = room("12", (0, 0), self.points["12"], "m12")
+        produce.put_chunk(self.store, [moved], CODE, set(), DATA)
+        read = self.store.reader()
+        before = read.step(packed.STEP)
+        refresh = Tx.refresh_index
+
+        def stop(tx, *args, **kwargs):
+            refresh(tx, *args, **kwargs)
+            raise InterruptedError
+
+        with patch.object(Tx, "refresh_index", stop), self.assertRaises(InterruptedError):
+            packed.run(self.store, self.said.append)
+        self.assertEqual(read.step(packed.STEP), before)
+        self.assertEqual(read.readers(kinds.TILE_OF, ["world|0|0,0"]), {"10"})
+        self.assertEqual(packed.run(self.store, self.said.append), 2)
+        self.assertEqual(read.readers(kinds.TILE_OF, ["world|0|0,0"]), {"10", "12"})
+        export.run(self.store, self.folder, self.said.append)
+        result = (Path(self.folder) / kinds.OUT).read_bytes()
+        with tempfile.TemporaryDirectory() as folder:
+            fresh = Store(os.path.join(folder, "pieces.sqlite"))
+            self.addCleanup(fresh.close)
+            with patch.object(self, "store", fresh), patch.object(self, "folder", folder):
+                self.bake(self.rooms[:2] + [moved] + self.rooms[3:])
+                self.assertEqual((Path(folder) / kinds.OUT).read_bytes(), result)
+
+    def test_bookkeeping_is_not_a_tile_or_export_input(self):
+        self.bake(self.rooms)
+        row = dict(self.rooms[2], families={"ground": {"stamp": "different"}})
+        produce.put_chunk(self.store, [row], CODE, set(), DATA)
+        self.assertEqual(packed.run(self.store, self.said.append), 0)
+        self.assertFalse(export.run(self.store, self.folder, self.said.append))
+        row["overlay"] = b"x" * 8
+        produce.put_chunk(self.store, [row], CODE, set(), DATA)
+        self.assertEqual(packed.run(self.store, self.said.append), 0)
+        self.assertTrue(export.run(self.store, self.folder, self.said.append))
+        output = Path(self.folder) / kinds.OUT
+        saved = output.read_bytes()
+        output.write_bytes(b"partial")
+        self.assertTrue(export.run(self.store, self.folder, self.said.append))
+        self.assertEqual(output.read_bytes(), saved)
+
+    def test_pre_edit_then_look_edit_undo_interruption_and_recalculate(self):
+        class Shard:
+            returncode = 0
+
+            def poll(self):
+                return self.returncode
+
+        scopes = []
+        stamps = []
+        world = Path(self.folder) / "in"
+        world.mkdir()
+        facts = world / "rooms.var"
+        sample = {row["id"]: dict(row, key="mume:" + row["id"], reads=[row["id"]]) for row in self.rooms}
+        sample["11"]["reads"].append("12")
+
+        def room_fact(tx, rid, lamp):
+            tx.put(produce.FACT, "mume:" + rid, {"id": rid, "look": {"lamp": lamp}}, "rooms")
+
+        def shard(argv, **kwargs):
+            args = dict(word.split("=", 1) for word in argv if "=" in word)
+            folder = Path(args["--out"])
+            request = game_file.decode(Path(args["--stamps"]).read_bytes())
+            scopes.append(request["rooms"])
+            stamps.append(request["stamps"])
+            rows = [sample[key] for key in (request["rooms"] if request["rooms"] is not None else sorted(sample))]
+            (folder / "shard_0_000000.emit").write_bytes(game_file.encode(rows, native=True))
+            (folder / "shard_0.dial").write_text("cd" * 32)
+            return Shard()
+
+        def run():
+            return produce.run(str(world), "map", 1, self.store, self.said.append)
+
+        def edit(lamp):
+            with self.store.tx() as tx:
+                room_fact(tx, "12", lamp)
+            facts.write_bytes(b"edited" if lamp else b"before")
+            sample["12"]["families"] = room("12", (8, 0), self.points["12"] + float(lamp), "b12" if lamp else "a12")["families"]
+
+        with self.store.tx() as tx:
+            for rid in sample:
+                room_fact(tx, rid, False)
+        facts.write_bytes(b"before")
+        with patch.object(produce.subprocess, "Popen", shard), patch.object(kinds, "code_stamp", return_value={"src/x.gd": "ab" * 32}), \
+                patch.object(produce.manifest, "step_data", return_value={}):
+            run()
+            self.assertEqual(scopes, [None])
+            packed.run(self.store, self.said.append)
+            export.run(self.store, self.folder, self.said.append)
+            original = (Path(self.folder) / kinds.OUT).read_bytes()
+            edit(True)
+            cursor = self.store.reader().step(produce.STEP)
+            with patch.object(Tx, "refresh_index", side_effect=InterruptedError), self.assertRaises(InterruptedError):
+                run()
+            self.assertEqual(self.store.reader().step(produce.STEP), cursor)
+            self.assertEqual(self.store.reader().get(kinds.IN, "12|ground")["stamp"], "a12")
+            with patch.object(Tx, "all", side_effect=AssertionError), patch.object(Tx, "keys", side_effect=AssertionError):
+                run()
+                self.assertEqual(scopes[-2:], [["11", "12"], ["11", "12"]])
+                self.assertEqual(set(stamps[-1]), {"11|ground", "12|ground"})
+                self.assertEqual(packed.run(self.store, self.said.append), 1)
+                self.assertEqual(run(), 0)
+                self.assertEqual(len(scopes), 3)
+            export.run(self.store, self.folder, self.said.append)
+            self.assertNotEqual((Path(self.folder) / kinds.OUT).read_bytes(), original)
+            edit(False)
+            run()
+            self.assertEqual(packed.run(self.store, self.said.append), 1)
+            export.run(self.store, self.folder, self.said.append)
+            self.assertEqual((Path(self.folder) / kinds.OUT).read_bytes(), original)
+            (world / "overlay.var").write_bytes(b"untracked change")
+            run()
+            self.assertIsNone(scopes[-1])
+            with patch.object(kinds, "forced", return_value=True):
+                run()
+                self.assertIsNone(scopes[-1])
+                self.assertEqual(stamps[-1], {})
+                self.assertEqual(packed.run(self.store, self.said.append), 4)
+                self.assertTrue(export.run(self.store, self.folder, self.said.append))
+
+    def test_linked_inputs_do_not_read_files_to_rediscover_their_hashes(self):
+        files = {"layout.var": "abc", "rooms.var": "room", "data/world/features.json.gz": "data"}
+        read = self.store.reader()
+        with patch.object(produce.step_record, "input_sums", return_value=files), \
+                patch.object(produce.reads, "file_sha", side_effect=AssertionError):
+            before = produce.proof(read, self.folder, CODE, DATA)
+            files["rooms.var"] = "edit"
+            after = produce.proof(read, self.folder, CODE, DATA)
+            self.assertNotEqual(before, after)
+            self.assertEqual(before.partition(":")[0], after.partition(":")[0])
+            files["layout.var"] = "layout"
+            moved = produce.proof(read, self.folder, CODE, DATA)
+            self.assertNotEqual(after.partition(":")[0], moved.partition(":")[0])
+
+    def test_room_changes_are_conservative_before_advancing_the_cursor(self):
+        with self.store.tx() as tx:
+            produce.finish(tx, produce.STEP, "initial:file", tx.seq_now(), True)
+        with self.store.tx() as tx:
+            self.assertIsNone(produce.select(tx, produce.STEP, "initial:unexplained")[0])
+            self.assertIsNone(produce.select(tx, produce.STEP, "new:file")[0])
+            tx.put(produce.FACT, "new", {"id": "14", "look": {}}, "rooms")
+            self.assertIsNone(produce.select(tx, produce.STEP, "initial:file")[0])
+        with self.store.tx() as tx:
+            tx.remove(produce.FACT, "new", "rooms")
+            self.assertIsNone(produce.select(tx, produce.STEP, "initial:file")[0])
 
     def test_resume_after_a_kill_produces_only_what_is_missing(self):
         produce.put_chunk(self.store, self.rooms[:2], CODE, set(), DATA)
