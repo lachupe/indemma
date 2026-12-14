@@ -11,6 +11,7 @@ deleted.
 """
 import ast
 import glob
+import json
 import os
 import re
 import shutil
@@ -165,6 +166,142 @@ class TransformEdges(unittest.TestCase):
         self.assertFalse([key for key in made.records if MORIA.intersection(per_room.rooms_of_edge(key))], "a record of Moria, far off, woke")
         self.assertTrue(any("mume:109" in per_room.rooms_of_edge(key) for key in made.records))
         self.assertGreater(len(records), 30)
+
+    def test_a_changed_found_fact_skips_edges_and_equals_the_cold_run(self):
+        folder, path = self.copied("fact")
+        given = inputs(os.path.join(folder, "inputs"))
+        found = os.path.join(given[1], "data/overlays/found.json")
+        with open(found, encoding="utf-8") as handle:
+            doc = json.load(handle)
+        doc["facts"] = {"chamber": ["mume:109"], "masonry": {"mume:109": {"drawer": "shell"}}}
+        with open(found, "w", encoding="utf-8") as handle:
+            json.dump(doc, handle)
+        watched = Watched()
+        with mock.patch.object(per_room, "run", watched):
+            run(path, given)
+        cold_store = os.path.join(folder, "cold.sqlite")
+        run(cold_store, given)
+        self.assertEqual(watched.runs, [], "an unread found fact woke edges")
+        self.assertEqual(table_text(path, given), table_text(cold_store, given))
+
+    def test_a_room_leaving_a_space_updates_only_its_records_and_equals_the_cold_run(self):
+        folder = os.path.join(self.tmp, "space_leave")
+        os.makedirs(folder)
+        given = inputs(os.path.join(folder, "inputs"))
+        map_path, project = given
+        hand = os.path.join(project, "data/overlays/layout_hand.json")
+        with open(hand, encoding="utf-8") as handle:
+            doc = json.load(handle)
+        doc["spaces"] = {"space:bree-inn": {"rooms": ["mume:108", "mume:109"], "display": "instance"}}
+        with open(hand, "w", encoding="utf-8") as handle:
+            json.dump(doc, handle)
+        path = os.path.join(folder, "s.sqlite")
+        catalogue = Catalogue.read(map_path)
+        def put_space(store_file, members):
+            store = Store(store_file)
+            try:
+                views = fixture.layout_views(catalogue)
+                for key in members:
+                    views[key] = dict(views[key], space="space:bree-inn", frame="space:bree-inn")
+                with store.tx() as tx:
+                    for key, view in views.items():
+                        tx.put("layout_room", key, view, "layout_rooms")
+                    tx.put("layout_space", "space:bree-inn", {"display": "instance", "members": list(members)}, "layout_rooms")
+                    for key in catalogue.keys.values():
+                        tx.put("props_room", key, {}, "props")
+            finally:
+                store.close()
+        transform_edges.RUN.update(map=map_path)
+        put_space(path, ["mume:108", "mume:109"])
+        store = Store(path)
+        try:
+            transform.run(transform_edges, store, map_path, os.path.join(project, "data/world/readings"), project, say=QUIET)
+        finally:
+            store.close()
+        doc["spaces"]["space:bree-inn"]["rooms"] = ["mume:108"]
+        with open(hand, "w", encoding="utf-8") as handle:
+            json.dump(doc, handle)
+        put_space(path, ["mume:108"])
+        watched = Watched()
+        store = Store(path)
+        try:
+            with mock.patch.object(per_room, "run", watched):
+                transform.run(transform_edges, store, map_path, os.path.join(project, "data/world/readings"), project, say=QUIET)
+        finally:
+            store.close()
+        cold_store = os.path.join(folder, "cold.sqlite")
+        put_space(cold_store, ["mume:108"])
+        store = Store(cold_store)
+        try:
+            transform.run(transform_edges, store, map_path, os.path.join(project, "data/world/readings"), project, say=QUIET)
+        finally:
+            store.close()
+        (whole, made), = watched.runs
+        self.assertFalse(whole, "a room leaving a space ran the whole map")
+        self.assertFalse([key for key in made.records if MORIA.intersection(per_room.rooms_of_edge(key))], "a record of Moria, far off, woke")
+        self.assertEqual(table_text(path, given), table_text(cold_store, given))
+
+    def test_an_instances_hand_mouth_edit_wakes_its_portal_and_equals_the_cold_run(self):
+        from bake.edges import portal_look
+        folder = os.path.join(self.tmp, "hand_mouth")
+        os.makedirs(folder)
+        given = inputs(os.path.join(folder, "inputs"))
+        map_path, project = given
+        inst = os.path.join(project, "data/overlays/instances_hand.json")
+        def write_inst(entrances):
+            with open(inst, "w", encoding="utf-8") as handle:
+                json.dump({"schema": 4, "spaces": {"space:bree-cave": {"entrances": entrances}}}, handle)
+        def read_sites():
+            with open(inst, encoding="utf-8") as handle:
+                return json.load(handle).get("spaces") or {}
+        catalogue = Catalogue.read(map_path)
+        def put_portals(store_file):
+            store = Store(store_file)
+            try:
+                views = fixture.layout_views(catalogue)
+                views["mume:109"] = dict(views["mume:109"], space="space:bree-cave", frame="space:bree-cave")
+                views["mume:107"] = dict(views["mume:107"], portals=[{"dir": "east", "to": "9", "space": "space:bree-cave", "look": "model"}])
+                with store.tx() as tx:
+                    for key, view in views.items():
+                        tx.put("layout_room", key, view, "layout_rooms")
+                    tx.put("layout_space", "space:bree-cave", {"display": "instance", "kind": "cave", "icon": "cave", "members": ["9"]}, "layout_rooms")
+                    for key in catalogue.keys.values():
+                        tx.put("props_room", key, {}, "props")
+            finally:
+                store.close()
+        transform_edges.RUN.update(map=map_path)
+        path = os.path.join(folder, "s.sqlite")
+        put_portals(path)
+        write_inst([{"room": 7, "side": "e", "mouth": "outcrop"}])
+        with mock.patch.object(portal_look, "hand_sites", read_sites):
+            store = Store(path)
+            try:
+                transform.run(transform_edges, store, map_path, os.path.join(project, "data/world/readings"), project, say=QUIET)
+            finally:
+                store.close()
+            before = table_text(path, given)
+            write_inst([{"room": 7, "side": "e", "mouth": "fissure"}])
+            watched = Watched()
+            store = Store(path)
+            try:
+                with mock.patch.object(per_room, "run", watched):
+                    transform.run(transform_edges, store, map_path, os.path.join(project, "data/world/readings"), project, say=QUIET)
+            finally:
+                store.close()
+            cold_store = os.path.join(folder, "cold.sqlite")
+            put_portals(cold_store)
+            store = Store(cold_store)
+            try:
+                transform.run(transform_edges, store, map_path, os.path.join(project, "data/world/readings"), project, say=QUIET)
+            finally:
+                store.close()
+            after = table_text(path, given)
+            cold = table_text(cold_store, given)
+        (whole, made), = watched.runs
+        self.assertFalse(whole, "an instances_hand mouth edit ran the whole map")
+        self.assertFalse([key for key in made.records if MORIA.intersection(per_room.rooms_of_edge(key))], "a record of Moria, far off, woke")
+        self.assertNotEqual(after, before)
+        self.assertEqual(after, cold)
 
     def test_a_new_code_key_runs_the_whole_map(self):
         folder, path = self.copied("code")

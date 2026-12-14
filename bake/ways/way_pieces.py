@@ -20,6 +20,24 @@ def put_reads(tx, held):
     return way_records.put_kind(tx, READS, held, BY)
 
 
+def put_delta(tx, ends, sides, ledges, held, done, gone, update_sides=True, update_ledges=True):
+    from bake.ways import way_records
+    for rid in sorted(done):
+        if rid in ends:
+            tx.put(END, rid, ends[rid], BY)
+        else:
+            tx.remove(END, rid, BY)
+        tx.put(READS, rid, held[rid], BY)
+    for rid in sorted(gone):
+        tx.remove(END, rid, BY)
+        tx.remove(READS, rid, BY)
+    if update_ledges and ledges is not None:
+        way_records.put_kind(tx, LEDGE, ledges, BY)
+    if update_sides:
+        way_records.put_kind(tx, SIDE, sides, BY)
+    return dict(tx.puts)
+
+
 def ledges(tx):
     return tx.all(LEDGE)
 

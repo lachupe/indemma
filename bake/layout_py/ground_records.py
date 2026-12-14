@@ -17,6 +17,7 @@ from bake.shared import relief_height as rm
 
 ORDER = ("f", "g", "e", "rl", "ed", "rf", "ls", "s", "h", "x", "w", "q", "H", "O", "S", "st", "rg", "ac", "ct", "ab", "gw", "pc", "dk",
          "bf", "fd", "gc", "gt", "mh", "lo", "wg", "cg", "sp", "gr", "bg", "cr")
+WAY_KEYS = ("f", "g", "e", "rl", "ed", "s", "h", "x", "w", "q", "S", "bf", "fd")
 
 
 class Unasked(NotImplementedError):
@@ -65,9 +66,9 @@ class Grounds:
     def value(self, rid, key):
         return self.asks[key](rid)
 
-    def record(self, rid):
+    def record(self, rid, keys=ORDER):
         made = {}
-        for key in ORDER:
+        for key in keys:
             found = self.asks[key](rid)
             if found is not None:
                 made[key] = found
@@ -223,12 +224,13 @@ class Grounds:
         return around if any(around) else None
 
 
-def records(reads, layout, w, laid, grounds=None):
+def records(reads, layout, w, laid, grounds=None, keys=ORDER):
     grounds = Grounds(reads, layout, w, laid) if grounds is None else grounds.asking(w, laid)
-    made = {str(rid): grounds.record(str(rid)) for rid in layout.rooms}
-    map_layout.holes(layout, map_layout.WORLD)
-    for space in layout.frames.spaces:
-        map_layout.holes(layout, space)
+    made = {str(rid): grounds.record(str(rid), keys) for rid in layout.rooms}
+    if keys == ORDER:
+        map_layout.holes(layout, map_layout.WORLD)
+        for space in layout.frames.spaces:
+            map_layout.holes(layout, space)
     return made
 
 

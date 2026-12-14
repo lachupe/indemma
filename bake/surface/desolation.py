@@ -210,11 +210,15 @@ def run(mm, keys, readings, materials, say=None, words_path=WORDS):
               "unmapped": sum(unmapped.values()), "unmapped_words": dict(unmapped.most_common(UNMAPPED_LISTED)),
               "pieces": dict(collections.Counter(a for r in records.values() for a, _s in r["pieces"]))}
     if say:
-        say("desolation: %d outdoor rooms; states %s; marks %s; by %s; %d rooms hint a desolation no pattern took" % (
-            len(records), ", ".join("%s %d" % kv for kv in sorted(census["states"].items())),
-            ", ".join("%s %d" % kv for kv in sorted(census["marks"].items())), ", ".join("%s %d" % kv for kv in sorted(census["basis"].items())),
-            census["unmapped"]))
+        say(census_line(census))
     return records, census
+
+
+def census_line(census):
+    return "desolation: %d outdoor rooms; states %s; marks %s; by %s; %d rooms hint a desolation no pattern took" % (
+        census["rooms"], ", ".join("%s %d" % kv for kv in sorted(census["states"].items())),
+        ", ".join("%s %d" % kv for kv in sorted(census["marks"].items())), ", ".join("%s %d" % kv for kv in sorted(census["basis"].items())),
+        census["unmapped"])
 
 
 def states(records):
@@ -230,13 +234,24 @@ def input_files(map_path=None):
 
 @code_ran.memo(key=lambda map_path=None, say=None: os.path.realpath(input_files(map_path)[0]))
 def record(map_path=None, say=None):
+    """run() over the map's rooms, read back (bake/shared/call_cache.py) while the map, the readings, the materials, the words and the code
+    it ran are the same: a function of the map alone, which a hand edit does not touch, made once and not again in every process that asks."""
+    from bake.shared import call_cache
+    files = input_files(map_path)
+    records, census = call_cache.kept("desolation", [], files, [], lambda: _record(files),
+                                      call_cache.roots(map_path=files[0]))
+    if say:
+        say(census_line(census))
+    return records, census
+
+
+def _record(files):
     from bake.surface import road_surfaces
     from bake.surface import cover_stage
     from bake.inputs import room_reading as rr
-    files = input_files(map_path)
     mm = rr.load(files[0])
     keys, _ = rr.by_key(mm)
-    return run(mm, keys, cover_stage.load_readings(cover_stage.READINGS), road_surfaces.load_materials(), say=say)
+    return run(mm, keys, cover_stage.load_readings(cover_stage.READINGS), road_surfaces.load_materials())
 
 
 def ruined(states, rid):

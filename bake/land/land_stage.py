@@ -9,7 +9,7 @@ from PIL import Image
 
 from bake.inputs.hand_readers import read_hand_rivers, read_hand_summits
 from bake.inputs.rect_points import rect_of
-from bake.land import arda_rivers, course_joins, horns, land_lay, land_pieces, valleys
+from bake.land import arda_rivers, course_joins, horns, land_lay, land_pieces, settle_rows, valleys
 from bake.land.area_solve import area_land, changed_by_area, collar_texels, drop_land, raise_land, texel_runs
 from bake.land.hand import carve_rivers, course_texels, level_hand_rivers, stamp_hand_summits
 from bake.land.land_blend import carve_coast, clear_footprint_classes
@@ -24,11 +24,6 @@ from bake.shared.grid import cell_texels, cell_texels_of, rect_texels
 CHANGED_TEXEL = 1e-6
 
 
-def fall_cells_of(settle):
-    """The client's fall cells (settle_input.py's `fall_cells`, bake/water/falls.py) from the settle input, empty without one."""
-    return (settle or {}).get("fall_cells") or []
-
-
 def land_stage(ctx):
     """The coarse land, computed in every pass and written into the context: the areas' land, the ground and the classes, the rivers
     carved, the hand's summits, the coast, the seats and the rivers let down. It reads the stage's record (ctx.land_inputs,
@@ -40,7 +35,7 @@ def land_stage(ctx):
         inputs.shaping)
     recipe, arda, areas, height = ctx.recipe, ctx.arda, ctx.layer["surface"], ctx.height
     hand_courses, hand_summits, hand_horns = copy.deepcopy(read_hand_rivers()), read_hand_summits(), horns.read_hand_horns()
-    falls, pieces = fall_cells_of(getattr(ctx, "settle", None)), land_pieces.of(ctx.args)
+    falls, pieces = settle_rows.solve_part(getattr(ctx, "settle", None)).get("fall_cells") or [], land_pieces.of(ctx.args)
     heights, land_inputs = recipe["heights"], inputs
     height_report, added, coast_carved = {}, {}, None
     if not areas:

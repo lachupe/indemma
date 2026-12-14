@@ -23,7 +23,8 @@ import os
 import pickle
 import weakref
 
-from bake.land import land_pieces
+from bake.land import land_pieces, settle_rows
+from bake.land.window_shared import WITHHELD, Withheld
 from bake.shared import code_ran, reads
 from bake.inputs.rect_points import drawn_cell
 
@@ -106,30 +107,69 @@ def _falls(rows):
     return {layer: row["waterfall"] for layer, row in sorted((rows or {}).items()) if "waterfall" in row}
 
 
-def window_keys(blocks_, rooms, body, land, shared, hand=None):
+def window_keys(blocks_, rooms, body, land, shared, hand=None, part=None, spaces=None, statements=(), linked=()):
     """{block: the sha256 of the values its window's solve is handed}: `shared` (what every window takes whole) and, per room drawn in the
     window, its record, whether the main body holds it, its landform row, the earlier pass's floor shift (`shared["story_shifts"]`;
     whether the pass was handed shifts at all is shared) and what it takes from the hand's layers (hand_of(); `hand`: {room id:
-    {layer: hand_layers.solve_rows() row}}), the libraries' versions (land_pieces.libraries()), plus the landform objects naming one of those rooms.
-    The files the solve reads are not here: Regions keeps them (bake/shared/reads.py)."""
-    shifts, hand = shared.get("story_shifts") or {}, hand or {}
+    {layer: hand_layers.solve_rows() row}}), the libraries' versions (land_pieces.libraries()), plus the landform objects and the settle's
+    chasms (settle_rows.fall_rows()) naming one of those rooms. The settle (`part`: settle_rows.solve_part()) by room (room_rows()): of the
+    window's rooms and of every room tied to one of them (joined(): the story judges a hand statement by every room it names, joins the unions
+    of statements sharing a room, and a gem's bed stands for its spaces' rooms). The spaces (`spaces`: {id: space}) naming one of those rooms or a
+    room their exits lead to (a way into a space is heard through its front room: spaces.cut_off_ways()), each with every space a gem links
+    to it (`linked`: [[space id, ...]], a gem's space and its `also` spaces, gem_nodes.merged_space()), present or not. `statements`: the
+    hand's statements as story_hand() hands them. The files the solve reads are not here: Regions keeps them (bake/shared/reads.py)."""
+    shifts, hand, part, spaces = shared.get("story_shifts") or {}, hand or {}, part or {}, spaces or {}
     common = _sha(dict(shared, story_shifts=shared.get("story_shifts") is not None, libraries=land_pieces.libraries()))
-    body = set(body)
+    body, settled = set(body), settle_rows.room_rows(part)
     room_sha = {i: _sha([r, i in body, land.rows.get(i), shifts.get(i), hand_of(i, r, hand)]) for i, r in rooms.items()}
     objects = [(_ids_of(item), _sha(item)) for name in ("hills", "canyons", "crests", "saddles") for item in (getattr(land, name, None) or [])]
+    falls = [(ids, _sha(group)) for ids, group in settle_rows.fall_rows(part, rooms)]
+    space_groups = joined([[sid] for sid in spaces] + [list(ids) for ids in linked])
+    held = [(set().union(*[_ids_of(spaces.get(sid)) | {str(sid)} for sid in group]), _sha([[sid, spaces.get(sid)] for sid in sorted(group)]))
+            for group in space_groups]
+    tied = joined([set(e["rooms"]) for e in statements] + [set().union(*[(spaces.get(sid) or {}).get("rooms") or () for sid in group])
+                                                          for group in space_groups])
     keys, cells = {}, {i: drawn_cell(r) for i, r in rooms.items()}
     for block in blocks_:
         (bx, by), lo, hi = block, -HALO_CELLS, REGION_CELLS + HALO_CELLS
         inside = {i for i, (x, y) in cells.items() if lo <= x - bx * REGION_CELLS < hi and lo <= y - by * REGION_CELLS < hi}
+        reach = inside | {str(j) for i in inside for _, targets, _ in rooms[i].get("exits") or () for j in targets}
+        named = inside.union(*[group for group in tied if group & inside])
         keys[block] = _sha({"shared": common, "block": list(block), "rooms": [[i, room_sha[i]] for i in sorted(inside)],
-                            "land_objects": [sha for ids, sha in objects if ids & inside]})
+                            "settle": [[i, settled[i]] for i in sorted(named) if i in settled],
+                            "land_objects": [sha for ids, sha in objects if ids & inside],
+                            "falls": [sha for ids, sha in falls if ids & inside],
+                            "spaces": [sha for ids, sha in held if ids & reach]})
     return keys
+
+
+def joined(groups):
+    """`groups` (iterables) with every two sharing a member joined: [set], each member in one."""
+    parent = {}
+
+    def root(x):
+        while parent[x] != x:
+            parent[x] = parent[parent[x]]
+            x = parent[x]
+        return x
+    for group in groups:
+        members = [str(m) for m in group]
+        for m in members:
+            parent.setdefault(m, m)
+        for m in members[1:]:
+            parent[root(m)] = root(members[0])
+    out = {}
+    for m in parent:
+        out.setdefault(root(m), set()).add(m)
+    return [out[k] for k in sorted(out)]
 
 
 def _solve_block(solve_one, ctx, block):
     with open(os.devnull, "w") as quiet, contextlib.redirect_stdout(quiet), reads.recording() as rec:
         mine = copy.copy(ctx)
-        for name in ("rooms", "spaces", "spaces_source", "recipe"):
+        for name in WITHHELD:
+            setattr(mine, name, Withheld(name))
+        for name in ("rooms", "spaces", "recipe"):
             setattr(mine, name, copy.deepcopy(getattr(ctx, name)))
         result = solve_one(mine, block)
     return result, rec.reads

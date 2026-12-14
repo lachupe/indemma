@@ -74,7 +74,7 @@ class NoBytes(unittest.TestCase):
 
     # what a file of the keys' graphs may take from the manifest: records of the bake, never a value a byte is made of
     ALLOWED = {"manifest": {"NO_BYTES", "code_files", "code_key", "source_bytes", "knobs", "PROJECT", "file_sha", "kernels",
-                            "CODE_STOP", "CODE", "step_code", "code_and_kernels", "static_code", "gd_files", "code_sha"},
+                            "CODE_STOP", "CODE", "step_code", "code_and_kernels", "static_code", "step_data", "gd_files", "code_sha"},
                "bake_inputs": {"ARGUMENT_INPUTS", "input_sums", "write"}}
 
     def graphs(self):

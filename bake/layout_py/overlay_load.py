@@ -41,7 +41,7 @@ def stack(edited, props_path=""):
 
 def shipped(props_path=""):
     """MapOverlay.shipped(): the shipped layers, the props layer (its path, where given) right after the sides' readings."""
-    from bake.inputs.overlay_defaults import DEFAULTS as LAYERS
+    from bake.shared.overlay_defaults import DEFAULTS as LAYERS
     layers = [RES + path for path in LAYERS]
     if props_path:
         layers.insert(layers.index(READINGS_SIDES_LAYER) + 1, props_path)

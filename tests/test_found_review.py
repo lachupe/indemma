@@ -1,7 +1,8 @@
-"""The found tool's review in Python (bake/layout_py/found_review.py) writes what the Godot tool writes: tests/data/found_review holds a
-found.json, a run's next file and diff and a hand's spaces layer, and under godot/ the bytes tools/found.gd wrote for `accept --all` and
-for `reject 1 2 3 5 9 13`. Beside the bytes, the rules of a decision: a stale diff, a closed entry and a file that does not check are
-refused, and nothing is written then."""
+"""The found tool's review in Python (bake/layout_py/found_review.py): tests/data/found_review holds a made-up found.json, a run's next file
+and diff and a hand's spaces layer. What a decision does is asserted on those inputs: `accept --all` brings every stored part to what the run
+found and the header with it, `reject` holds what it turns down with the reason and leaves the stored layer as it is. And the rules of a
+decision: a stale diff, a closed entry and a file that does not check are refused, and nothing is written then."""
+import json
 import os
 import shutil
 import tempfile
@@ -11,7 +12,6 @@ from bake.layout_py import found_fresh, found_review
 from bake.shared import found_layer
 
 FIXTURE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "found_review")
-GODOT = os.path.join(FIXTURE, "godot")
 ON = "2026-12-14"
 
 
@@ -37,20 +37,52 @@ class Decide(unittest.TestCase):
         with open(path, encoding="utf-8") as handle:
             return handle.read()
 
-    def assert_as_godot(self, case, files):
-        for name, path in files.items():
-            self.assertEqual(self.read(path), self.read(os.path.join(GODOT, case, name)), name)
+    def load(self, path):
+        return found_review.read_found(path)
 
-    def test_accept_all_writes_what_godot_writes(self):
+    def test_accept_all_brings_the_stored_layer_to_what_the_run_found(self):
+        stored = self.load(self.found)
+        run = self.load(os.path.join(self.work, "found.next.json"))
         said = self.decide("accept", [], all=True)
         self.assertTrue(said.endswith("; 0 open entries left\n"), said)
-        self.assert_as_godot("accept_all", {"found.json": self.found, "found.diff.json": os.path.join(self.work, "found.diff.json")})
+        done = self.load(self.found)
+        self.assertEqual(sorted(done["spaces"]), ["space:a-cave", "space:c-keep", "space:d-new", "space:e-new"], "added in, gone out")
+        self.assertEqual(done["retired"], sorted(set(stored["retired"]) | {"space:b-gone"}))
+        self.assertEqual(done["spaces"]["space:a-cave"]["name"], "A Cave Again")
+        self.assertEqual((done["spaces"]["space:c-keep"]["kind"], done["spaces"]["space:c-keep"]["parent"]), ("house", "space:a-cave"))
+        self.assertEqual(sorted(done["rooms"]), ["mm:200", "mm:300"], "a room moved or found in, a room unmoved out")
+        for family in ("sky", "masonry", "maze", "aloft", "chamber"):
+            expected = run["facts"][family]
+            self.assertEqual(done["facts"][family] if family != "chamber" else sorted(done["facts"][family]), expected if family != "chamber" else sorted(expected), family)
+        self.assertEqual(done["facts"]["sky"], {"mm:400": "open"}, "a sky taken away is gone, one added is in")
+        self.assertEqual(done["found"]["made"], run["found"]["made"])
+        self.assertEqual(done["found"]["layers"], run["found"]["layers"], "every entry decided: the header is the run's")
+        self.assertEqual(done["held"], {})
+        self.assertEqual({entry["done"] for entry in json.loads(self.read(os.path.join(self.work, "found.diff.json")))}, {"accepted"})
+        self.assertEqual(found_review.validate(done), "")
         self.assertEqual(found_fresh.stale_reason(self.found, self.work), "", "the run's record names the file as written")
 
-    def test_reject_writes_what_godot_writes(self):
-        self.decide("reject", [1, 2, 3, 5, 9, 13, 15, 17, 19, 20], why="the hand's name stays")
-        self.assert_as_godot("reject", {"found.json": self.found, "spaces.json": self.spaces,
-                                        "found.diff.json": os.path.join(self.work, "found.diff.json")})
+    def test_reject_holds_what_it_turns_down_and_leaves_the_stored_layer_as_it_is(self):
+        stored = self.load(self.found)
+        why = "the hand's name stays"
+        numbers = [1, 2, 3, 5, 9, 13, 15, 17, 19, 20]
+        self.decide("reject", numbers, why=why)
+        done = self.load(self.found)
+        for part in ("spaces", "facts", "rooms", "retired"):
+            self.assertEqual(done[part], stored[part], part)
+        for part in ("made", "layers", "rules", "steps"):
+            self.assertEqual(done["found"][part], stored["found"][part], "entries are left open: the header's %s stays" % part)
+        held = {(room, kind): record for room, kinds in done["held"].items() for kind, record in kinds.items()}
+        for room, kind in (("mm:3", "maze"), ("mm:51", "masonry"), ("mm:61", "chamber"), ("mm:70", "aloft"), ("mm:400", "sky"), ("mm:107233", "unmoved")):
+            self.assertEqual((held[(room, kind)]["why"], held[(room, kind)]["on"]), (why, ON), (room, kind))
+        diff = {entry["n"]: entry for entry in json.loads(self.read(os.path.join(self.work, "found.diff.json")))}
+        self.assertEqual(sorted(n for n, entry in diff.items() if entry.get("done") == "rejected"), numbers)
+        layer = json.loads(self.read(self.spaces))["spaces"]
+        for added in ("space:d-new", "space:e-new"):
+            self.assertEqual((layer[added]["state"], layer[added]["origin"], layer[added]["evidence"]), ("rejected", "hand", why), added)
+        self.assertEqual(layer["space:e-new"]["name"], "E Said", "what the hand said of it stays")
+        self.assertEqual({id: layer[id] for id in ("space:a-hand", "space:z-last")}, {id: json.loads(self.read(os.path.join(FIXTURE, "spaces.json")))["spaces"][id]
+                                                                                    for id in ("space:a-hand", "space:z-last")}, "the hand's own are untouched")
 
     def test_a_closed_or_unknown_entry_and_a_stale_diff_are_refused_and_nothing_is_written(self):
         self.decide("accept", [13])

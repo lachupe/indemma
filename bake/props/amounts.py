@@ -11,13 +11,22 @@ import json
 import os
 import re
 
-from bake.shared.paths import ROOT  # noqa: E402
+from bake.shared import code_ran
+from bake.shared.paths import ROOT
 
 RR7 = os.path.join(ROOT, 'data', 'props', 'readings_rr7.jsonl.gz')
 AMOUNT_RANK = {'one': 0, 'few': 1, 'many': 2, 'littered': 3}
 AMOUNT_WORDS = os.path.join(ROOT, 'data', 'props', 'amount_words.json')
-with open(AMOUNT_WORDS, encoding='utf-8') as _f:
-    LITTERED = re.compile(r'\b(?:%s)\b' % '|'.join(re.escape(w) for w in sorted(json.load(_f)['littered'], key=len, reverse=True)))
+
+
+@code_ran.memo()
+def littered_words():
+    """The words of amount_words.json that say a mass lies littered, longest first."""
+    with open(AMOUNT_WORDS, encoding='utf-8') as handle:
+        return tuple(sorted(json.load(handle)['littered'], key=len, reverse=True))
+
+
+LITTERED = re.compile(r'\b(?:%s)\b' % '|'.join(re.escape(w) for w in littered_words()))
 
 
 def norm(text):

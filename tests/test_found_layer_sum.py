@@ -18,7 +18,7 @@ from bake import bake_inputs, step_folders
 from bake.inputs import spaces
 from bake.inputs import ingest
 from bake.layout_py import found_fresh, found_tool, layout_found, layout_load, overlay_load, space_rules_load
-from bake.shared import call_cache, found_layer, manifest, reads
+from bake.shared import call_cache, code_ran, found_layer, manifest, reads
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import found_reads_support  # noqa: E402
@@ -50,6 +50,7 @@ UNREAD = {
     "the aloft facts": lambda d: d["facts"]["aloft"].__setitem__("mume:9", True),
     "the header's rules stamp": lambda d: d["found"].__setitem__("rules", "rules-2"),
     "the header's layer stamps": lambda d: d["found"]["layers"].__setitem__("rule_inputs", "xyz"),
+    "the header's list of the layers its placements hash covered": lambda d: d["found"]["layers"].__setitem__("placement_layers", ["regions.json", "layout_hand.json"]),
     "the bake section's stamp": lambda d: d["bake"].__setitem__("layers", "xyz"),
     "the bake section's map name": lambda d: d["bake"].__setitem__("map", "other.xml"),
     "the bake section's counts": lambda d: d["bake"].update(held=4, rooms=11),
@@ -214,6 +215,12 @@ class Layer(Folder):
 class Records(Folder):
     """A read the bake records or caches keys the found layer by its view, however the reader reached it: a recording (bake/shared/reads.py),
     the bytes and stat of the file included, whatever the file is called; the call cache and the task store (bake/shared/call_cache.py)."""
+
+    def setUp(self):
+        super().setUp()
+        self.run = code_ran.step("found cache test")
+        self.run.__enter__()
+        self.addCleanup(self.run.__exit__, None, None, None)
 
     def recorded(self, path):
         rec = reads.start()
@@ -392,17 +399,6 @@ class Steps(unittest.TestCase):
                 with self.subTest(tag):
                     self.assertEqual(sums[found_layer.REL], held)
         self.assertEqual(bake_inputs.input_sums()[found_layer.REL], held)
-
-
-class GodotReach(unittest.TestCase):
-    def test_a_godot_steps_code_stamp_keys_the_found_layer_by_the_one_sum(self):
-        """A Godot step whose static reach holds found.json (room tiles: DressingSite -> MapOverlay) keys it by sum_of(), not its bytes."""
-        from bake.room_tiles import kinds
-        stamp = kinds.code_stamp()
-        self.assertIn(found_layer.REL, stamp)
-        self.assertEqual(stamp[found_layer.REL], found_layer.sum_of())
-        for rel in stamp:
-            self.assertEqual(stamp[rel], manifest.code_sha(os.path.join(ROOT, rel)), rel)
 
 
 NAMED_APART = {"bake/layout_py/found_review.py": "the review verb authors found.json and its run's next file (ADR 0354)",

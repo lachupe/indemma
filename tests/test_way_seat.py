@@ -155,6 +155,47 @@ class FarEnds(unittest.TestCase):
             made = seat_pieces.seated(tx, ways, flipped, False)
         self.assertIn("1", made.woken)
 
+    def test_seat_with_nothing_changed_skips_laid_out_and_world_edit_reruns_it(self):
+        import json
+        from unittest import mock
+        store, folder = store_in(self)
+        given = made_up()
+        run(store, folder, given)
+        world_dir = os.path.join(folder, "world")
+        os.makedirs(world_dir)
+        with open(os.path.join(world_dir, "world.json"), "w", encoding="utf-8") as handle:
+            json.dump({"box": {}}, handle)
+        laid_calls = []
+        def fake_laid_out(st, map_folder, world, edges=None, say=print, stage=baked_layout.SEAT, mode=seat_pieces.STEP):
+            laid_calls.append(world)
+            land_ways.put(st, stage_of(given), stage)
+            return "made"
+        def fake_ways_of(tx, made, stage=baked_layout.SEAT):
+            return land_ways.ways_on(tx, room_facts_fixture.world_of(given), land_layout.SampledLand(folder, given["land"]), {}, stage)
+        with mock.patch.object(land_ways, "laid_out", side_effect=fake_laid_out), \
+                mock.patch.object(land_ways, "ways_of", side_effect=fake_ways_of):
+            first = seat_pieces.seat(store, folder, world_dir, say=lambda _m: None)
+            self.assertEqual(len(laid_calls), 1)
+            with store.tx() as tx:
+                tx.put("entry", "data/overlays/found.json#facts#chamber#1", True, "inputs")
+            second = seat_pieces.seat(store, folder, world_dir, say=lambda _m: None)
+            self.assertEqual(second, first)
+            self.assertEqual(len(laid_calls), 1)
+            with open(os.path.join(world_dir, "world.json"), "w", encoding="utf-8") as handle:
+                json.dump({"box": {"x": 1}}, handle)
+            with mock.patch.object(seat_pieces, "decided", side_effect=ValueError("boom")):
+                with self.assertRaises(ValueError):
+                    seat_pieces.seat(store, folder, world_dir, say=lambda _m: None)
+            self.assertEqual(len(laid_calls), 2)
+            seat_pieces.seat(store, folder, world_dir, say=lambda _m: None)
+            self.assertEqual(len(laid_calls), 3)
+        cold, cold_folder = store_in(self)
+        run(cold, cold_folder, given)
+        with mock.patch.object(land_ways, "laid_out", side_effect=fake_laid_out), \
+                mock.patch.object(land_ways, "ways_of", side_effect=fake_ways_of):
+            seat_pieces.seat(cold, cold_folder, world_dir, say=lambda _m: None)
+        self.assertEqual(pieces(store), pieces(cold))
+
 
 if __name__ == "__main__":
     unittest.main()

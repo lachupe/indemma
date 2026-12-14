@@ -39,7 +39,7 @@ def write_lineage_fixture(root, foreign=True):
 
 
 def copy_lineage_checker(root):
-    for name in ("bake/__init__.py", "bake/shared/__init__.py", "bake/shared/code_ran.py", "bake/shared/step_rows.py", "bake/folders.json", "bake/shared/exit_rule.py", "bake/shared/keys.py",
+    for name in ("bake/__init__.py", "bake/shared/__init__.py", "bake/shared/code_ran.py", "bake/shared/data_sums.py", "bake/shared/found_layer.py", "bake/shared/found_facts.json", "bake/shared/step_rows.py", "bake/folders.json", "bake/shared/exit_rule.py", "bake/shared/keys.py",
                  "bake/shared/map_seed.py", "bake/shared/paths.py", "bake/shared/vocab.py", "tools/preflight.py"):
         dest = Path(root, name)
         dest.parent.mkdir(parents=True, exist_ok=True)
@@ -105,7 +105,6 @@ class Tier(unittest.TestCase):
         cls.tier = preflight.modules(names=cls.names)
 
     def test_no_module_of_the_tier_reads_a_baked_file(self):
-        # read independently of the classifier: every data/world path a module of the tier spells out is no file the bake writes
         spelled = re.compile(r"""data/world/([\w.\-]+)|["']data["'],\s*["']world["'],\s*["']([\w.\-]+)["']""")
         for module in self.tier:
             with open(os.path.join(ROOT, "tests", module), encoding="utf-8") as handle:

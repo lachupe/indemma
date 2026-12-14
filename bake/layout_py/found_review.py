@@ -442,6 +442,8 @@ def decide(verb, numbers, options, found_path, spaces_path, work_dir, on=None):
         if not any(int(change["n"]) == n for change in picked):
             raise Refused("found %s: entry %d is not an open entry%s." % (verb, n, " of that filter" if filtered else ""))
     if not picked:
+        if options.get("allow_empty") and not numbers:
+            return "found %s: 0 open entries (nothing to %s)\n" % (verb, verb)
         raise Refused("found %s: no open entry is named." % verb)
     found = read_found(found_path)
     next_path = os.path.join(work_dir, "found.next.json")
@@ -529,9 +531,10 @@ def main(argv=None):
     parser.add_argument("--json", action="store_true")
     parser.add_argument("--all", action="store_true")
     parser.add_argument("--unflagged", action="store_true")
+    parser.add_argument("--allow-empty", action="store_true")
     args = parser.parse_args(argv)
     options = {name: getattr(args, name) for name in ("type", "rule", "flag", "why") if getattr(args, name) is not None}
-    options.update({name: True for name in ("json", "all", "unflagged") if getattr(args, name)})
+    options.update({name: True for name in ("json", "all", "unflagged", "allow_empty") if getattr(args, name)})
     try:
         if args.verb == "review":
             if args.numbers:

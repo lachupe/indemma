@@ -1,12 +1,15 @@
 """The contracts the bake's executed-code key relies on (tests/import_contracts_support.py), each a ratchet at 0 over the code the release
 steps run (their declared files, bake/ and tools/ alike), each pinned on
 small sources: no module body mutates another project module at import; no module is read by a computed name; a module value comes only
-from an import binding or the module naming itself; every Python process a step starts is step_record.command()'s.
+from an import binding or the module naming itself; every Python process a step starts is step_record.command()'s; no bake module or tools
+library opens a project data file at import before bake.shared.code_ran is loaded (run, each module in a fresh process).
 
     python3 -m unittest tests/test_bake_import_contracts.py
 """
 import os
+import shutil
 import sys
+import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -293,6 +296,47 @@ class PythonStarts(unittest.TestCase):
 
     def test_bake_has_none(self):
         self.assertEqual(support.python_starts(SOURCES, skip=STARTS_OWN_REASON, scope=REACH), [])
+
+
+READ_TABLE = ("import os\nwith open(os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'bake', 'table.json')) as handle:\n"
+              "    handle.read()\n")
+
+
+class ImportReads(unittest.TestCase):
+    """The import data recorder (bake/shared/code_ran.py, its audit hook) sees a module's reads from its own import on, and holds every module
+    under bake/ and every tools library (a tools module some source imports by name) to this contract: a module loaded before it read no
+    data, whatever a process imports first. Every bake module imports."""
+
+    def project(self, **texts):
+        root = os.path.realpath(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, root, True)
+        every = {"bake/__init__.py": "", "bake/shared/__init__.py": "", "bake/shared/code_ran.py": "", "bake/table.json": "{}"}
+        for rel, text in dict(every, **texts).items():
+            os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
+            with open(os.path.join(root, rel), "w") as handle:
+                handle.write(text)
+        return root
+
+    def test_a_read_before_the_recorder_is_loaded_is_said_for_every_module_that_imports_it(self):
+        root = self.project(**{"bake/early.py": READ_TABLE, "bake/late.py": "from bake.shared import code_ran\n" + READ_TABLE,
+                               "bake/user.py": "from bake import early\n", "bake/after.py": "from bake import late, early\n"})
+        said = support.import_reads(root, ["bake.after", "bake.early", "bake.late", "bake.user", "bake.gone"])
+        self.assertEqual(said, {"bake.early": {"read": ["bake/table.json"], "failed": None}, "bake.user": {"read": ["bake/table.json"], "failed": None},
+                                "bake.gone": {"read": [], "failed": "ModuleNotFoundError: No module named 'bake.gone'"}})
+
+    def test_a_tools_library_import_failure_is_reported(self):
+        root = self.project(**{"tools/broken_library.py": "raise ImportError('required dependency missing')\n",
+                               "bake/user.py": "import broken_library\n"})
+        names = support.tools_libraries(root)
+        self.assertEqual(names, ["broken_library"])
+        self.assertEqual(support.import_reads(root, names), {
+            "broken_library": {"read": [], "failed": "ImportError: required dependency missing"}})
+
+    def test_bake_and_the_tools_libraries_have_none(self):
+        bake = support.modules_under(ROOT)
+        said = support.import_reads(ROOT, bake + support.tools_libraries(ROOT))
+        self.assertEqual({name: held["read"] for name, held in said.items() if held["read"]}, {})
+        self.assertEqual({name: held["failed"] for name, held in said.items() if held["failed"]}, {})
 
 
 if __name__ == "__main__":

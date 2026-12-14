@@ -270,7 +270,7 @@ func run(map_path: String, steps: String = STEPS) -> Dictionary:
 		layers_said["layout_inputs"] = RoomPositions.inputs_fingerprint(overlay.data)
 	elif stored_layers.has("layout_inputs"):
 		layers_said["layout_inputs"] = str(stored_layers["layout_inputs"])
-	layers_said["placements"] = FoundLayer.placement_inputs(overlay.data)
+	FoundLayer.stamp_placements(layers_said, overlay.data, layer_paths)
 	next["found"] = FoundLayer.header({"tool": TOOL, "rules": RulesHash.stamp(RuleSettings.of_map(catalogue)),
 		"layers": layers_said, "steps": steps})
 	var moves_ms: int = Time.get_ticks_msec() - moves_started
@@ -1219,14 +1219,13 @@ func refresh(map_path: String, since: String, commits_path: String, dry: bool) -
 	if not errors.is_empty():
 		return refusal("\n".join(errors), "\n".join(out) + "\n")
 	var next: Dictionary = FoundLayer.read(next_path(), errors)
-	# The folder is what found.json was made from, or explains nothing: the header keeps the md5 of every statement
-	# of the layers its run read (`layers.placements`, FoundLayer.placement_inputs()), and the folder's layers must give it.
-	var made_with: String = str(((before.get("found", {}) as Dictionary).get("layers", {}) as Dictionary).get("placements", "")) \
-		if (before.get("found", {}) as Dictionary).get("layers") is Dictionary else ""
+	var made_placements: Dictionary = FoundLayer.placements_made(before)
+	var made_with: String = str(made_placements["inputs"])
 	since = candidates[0]
 	var base_said: String = ""
+	var made_layers: Array[String] = made_placements["layers"]
 	for candidate: String in candidates:
-		var said_there: String = base_placements(candidate)
+		var said_there: String = base_placements(candidate, made_layers)
 		if base_said.is_empty():
 			base_said = said_there
 		if said_there == made_with:
@@ -1238,10 +1237,15 @@ func refresh(map_path: String, since: String, commits_path: String, dry: bool) -
 	var base_label: String = FileAccess.get_file_as_string(since.path_join("base.txt")).strip_edges() if FileAccess.file_exists(since.path_join("base.txt")) else since
 	if base_said != made_with and not entries.is_empty():
 		restore(kept_text)
+		var absent: PackedStringArray = []
+		for name: String in made_layers:
+			if not FileAccess.file_exists(since.path_join(name)):
+				absent.append(name)
 		return refusal("found refresh refused: the layers in %s are not those found.json was made from" % since,
-			"\n".join(out) + "\nfound refresh: REFUSED, the layers in %s (statements %s) are not those found.json was made from (%s): no change can be told since. found.json is as it was; review and accept by hand.\n" % [
-				since, base_said, made_with if not made_with.is_empty() else "none kept"])
-	var changes: Array[Dictionary] = layer_changes(since)
+			"\n".join(out) + "\nfound refresh: REFUSED, the layers in %s (statements %s) are not those found.json was made from (%s): no change can be told since.%s found.json is as it was; review and accept by hand.\n" % [
+				since, base_said, made_with if not made_with.is_empty() else "none kept",
+				"" if absent.is_empty() else " The layers it names that the folder lacks: %s." % ", ".join(absent)])
+	var changes: Array[Dictionary] = layer_changes(since, made_layers)
 	var commits: Dictionary = read_commits(commits_path)
 	var made: String = str((before.get("found", {}) as Dictionary).get("made", "never"))
 	out.append("found refresh: %d open entries (%s); %d changes to the shipped layers since %s (found.json made %s): %s" % [
@@ -1314,38 +1318,53 @@ func restore(text: String) -> void:
 			record["md5"] = file_md5(found_path)
 			AtomicFile.write_text(record_path(), JSON.stringify(record, "\t", true) + "\n")
 
-## FoundLayer.placement_inputs() of the shipped layers as the folder `since` holds them (each under its file name; a
-## layer with no file there left out), read and bound as a run reads them: what a found.json made from them keeps in
-## its header's `layers.placements`. "" where they do not read.
-func base_placements(since: String) -> String:
+func base_placements(since: String, made_layers: Array[String] = []) -> String:
+	var names: Array[String] = made_layers.duplicate()
+	if names.is_empty():
+		for path: String in layer_paths:
+			names.append(path.get_file())
 	var paths: Array[String] = []
-	for path: String in layer_paths:
-		if FileAccess.file_exists(since.path_join(path.get_file())):
-			paths.append(since.path_join(path.get_file()))
+	for name: String in names:
+		if FileAccess.file_exists(since.path_join(name)):
+			paths.append(since.path_join(name))
 	var base := MapOverlay.new()
 	if not OverlayMerge.load_files(base, paths, catalogue, false):
 		return ""
 	return FoundLayer.placement_inputs(base.data)
 
-## What changed in the shipped layers since they stood as the files of the folder `since` say (each under its own file
-## name; a layer with no file there is new): one record an entry of a layer's `rooms` or `spaces` that was added, taken
-## out or says something else, {"layer", "section", "key", "how", "fields", "said", "rooms", "spaces"}: the fields that
-## differ, the entry's evidence or note, the rooms it names by key (the room itself; a space entry's rooms, added and
-## removed rooms, anchor and entrance) and the spaces it names by the id a file writes (the space itself; a `frame`).
-## A change anywhere else in a layer that a load reads (an area's, a region's or a terrain's statement) is one record
-## with `wide`: it reaches rooms no entry names, and explains nothing.
-func layer_changes(since: String) -> Array[Dictionary]:
+func layer_changes(since: String, made_layers: Array[String] = []) -> Array[Dictionary]:
 	var changes: Array[Dictionary] = []
+	var today: Dictionary = {}
 	for path: String in layer_paths:
-		var name: String = path.get_file()
-		var now: Dictionary = read_layer(path)
-		var was: Dictionary = read_layer(since.path_join(name))
+		today[path.get_file()] = path
+	var then: Array[String] = made_layers.duplicate()
+	if then.is_empty():
+		then.assign(today.keys())
+	var names: Array[String] = then.duplicate()
+	for name: Variant in today:
+		if not names.has(str(name)):
+			names.append(str(name))
+	var kept_then: Array[String] = then.filter(func(name: String) -> bool: return today.has(name))
+	var kept_now: Array[String] = []
+	for name: Variant in today:
+		if then.has(str(name)):
+			kept_now.append(str(name))
+	if kept_then != kept_now:
+		changes.append(wide_layer_change("(the list)", "order", "changed"))
+	for name: String in names:
+		var was_listed: bool = then.has(name)
+		var now_listed: bool = today.has(name)
+		if is_generated_layer(name) and was_listed != now_listed:
+			changes.append(wide_layer_change(name, "layer", "added" if now_listed else "taken out"))
+			continue
+		var now: Dictionary = read_layer(str(today[name])) if now_listed else {}
+		var was: Dictionary = read_layer(since.path_join(name)) if was_listed else {}
 		var sections: Dictionary = {}
 		sections.merge(was)
 		sections.merge(now)
-		var names: Array = sections.keys()
-		names.sort()
-		for section: Variant in names:
+		var section_names: Array = sections.keys()
+		section_names.sort()
+		for section: Variant in section_names:
 			if str(section) in UNREAD_SECTIONS or OverlayIO.same(was.get(section), now.get(section)):
 				continue
 			var a: Variant = was.get(section, {})
@@ -1363,6 +1382,9 @@ func layer_changes(since: String) -> Array[Dictionary]:
 				if not OverlayIO.same((a as Dictionary).get(entry_key), (b as Dictionary).get(entry_key)):
 					changes.append(layer_change(name, str(section), str(entry_key), (a as Dictionary).get(entry_key), (b as Dictionary).get(entry_key)))
 	return changes
+
+func wide_layer_change(layer: String, section: String, how: String) -> Dictionary:
+	return {"layer": layer, "section": section, "key": "", "how": how, "fields": [], "said": "", "rooms": [], "spaces": [], "wide": true}
 
 const ENTRY_SECTIONS: Array[String] = ["rooms", "spaces"]
 ## A layer's keys no layout reads: its comment, its format, the world's name, the Pandora tool's own account of its run.

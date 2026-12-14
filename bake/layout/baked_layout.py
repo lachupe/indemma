@@ -52,6 +52,7 @@ LAYOUT_FIELDS = (
     "repointed_positions", "seat_took_prepared", "falls", "grounds", "space_grounds", "storeys", "buildings", "space_facts", "forest",
     "sea_levels",
 )
+WAY_LAYOUT_FIELDS = ("_world_cells", "frames", "claimed", "places", "lifted", "land", "rects", "paths", "paths_drawn", "doors", "grounds")
 METAS = ("water_flow", "water_pace")
 CATALOGUE_FIELDS = ("open_skies", "house_floors", "rock_floors", "laid_floors")
 HANDLES = {"LandState": ("sampler", "bank_words", "way_words")}
@@ -195,6 +196,18 @@ def state_of(catalogue, layout):
             len(encoder.refused), "; ".join(encoder.refused[:5])))
     return {"rooms": len(rooms), "room_ids": sorted(str(rid) for rid in rooms), "layout": fields, "meta": metas, "catalogue": held,
             ROOM_ROWS: rows}
+
+
+def way_state_of(catalogue, layout):
+    encoder = Encoder()
+    spec = TYPES["MapLayout"]
+    fields = {name: encoder.field(name, layout.props.get(name), spec.get(name)) for name in WAY_LAYOUT_FIELDS}
+    rooms = catalogue.props["rooms"]
+    if encoder.refused:
+        raise NotALayout("the layout cannot be baked: %d values BakedLayout cannot hold: %s" % (
+            len(encoder.refused), "; ".join(encoder.refused[:5])))
+    return {"rooms": len(rooms), "room_ids": sorted(str(rid) for rid in rooms), "layout": fields, "meta": {}, "catalogue": {},
+            ROOM_ROWS: {}}
 
 
 def kind_of(kind, stage):

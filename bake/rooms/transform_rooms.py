@@ -18,6 +18,7 @@ import sys
 
 from bake.shared import game_rows
 from bake.room_rules.room_facts.layout import WORLD
+from bake.inputs import ingest
 from bake.inputs.transform import PER_CALL
 from bake.shared.gzip_io import gzip_writer
 from bake.props import pieces
@@ -42,9 +43,14 @@ def _room_key(token, ids):
     return token if token in ids else None
 
 
+reads_piece = ingest.reads_non_fact
+
+
 def wakes(changed, tx, got):
     from bake.room_rules.room_facts.catalogue import Catalogue
     keys = set(got.keys.values())
+    catalogue = Catalogue.read(RUN["map"])
+    layouts = tx.all(LAYOUT)
     tokens, rooms = set(), set()
     for kind, key in changed:
         if kind == "exit":
@@ -53,19 +59,16 @@ def wakes(changed, tx, got):
             tokens.add("cell:" + key)
             continue
         if kind == "entry":
-            parts = key.split("#")
-            if len(parts) >= 3 and parts[1] == "rooms":
-                rooms.add(parts[2])
-                tokens.add(parts[2])
-                continue
-            if len(parts) >= 3 and parts[1] == "spaces":
-                continue
-            return keys
+            entry_rooms, _space = ingest.entry_targets(tx, key, catalogue, layouts)
+            if entry_rooms is None:
+                return keys
+            rooms.update(entry_rooms)
+            tokens.update(entry_rooms)
+            continue
         if kind == LAYOUT and key == "meta":
             return keys
         rooms.add(key)
         tokens.add(key)
-    catalogue = Catalogue.read(RUN["map"])
     by_key = catalogue.ids
     for key in list(rooms):
         rid = by_key.get(key)
@@ -73,7 +76,6 @@ def wakes(changed, tx, got):
             continue
         for direction in catalogue.rooms[rid]["exits"]:
             rooms.update(catalogue.keys[t] for t in catalogue.targets(rid, direction))
-    layouts = tx.all(LAYOUT)
     spaces = {}
     for key, view in layouts.items():
         if isinstance(view, dict) and "space" in view:

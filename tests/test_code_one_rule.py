@@ -76,6 +76,8 @@ class FixtureStep(unittest.TestCase):
         self.a = importlib.import_module(self.name + ".a")
 
     def tearDown(self):
+        self.doCleanups()
+        self.assertIsNone(code_ran.current(), "a test left a record running")
         self.patch.stop()
         self.store.close()
         for name in [n for n in sys.modules if n.startswith(self.name)]:
@@ -185,7 +187,54 @@ class BaseCopy(FixtureStep):
             second.d.done()
             second.d.close()
             self.write("a.py", "from %s import b\n\n\ndef make(key):\n    return key + key + key\n" % self.name)
-            self.assertIsNone(tile_pieces.TileRecords("stage2", base="stage1", store=self.store).source)
+            third = tile_pieces.TileRecords("stage2", base="stage1", store=self.store)
+            self.addCleanup(third.d.close)
+            self.assertIsNone(third.source)
+
+    def table_reader(self):
+        self.write("table.json", '"original"')
+        self.write("a.py", "import json\nimport os\ndef make(key):\n"
+                   "    with open(os.path.join(os.path.dirname(__file__), 'table.json')) as handle:\n"
+                   "        return json.load(handle)\n")
+        importlib.reload(self.a)
+
+    def test_a_recorded_base_table_change_prevents_patch_reuse(self):
+        self.table_reader()
+        with codes({"stage1.solve": "", "stage2.solve": ""}):
+            self.assertEqual(self.solve("stage1"), "original")
+            self.write("table.json", '"changed"')
+            self.assertEqual(self.solve("stage2", "stage1"), "changed")
+
+    def test_a_recorded_base_table_change_prevents_tile_reuse_and_copies_the_data_channel(self):
+        from bake.shared import tile_pieces
+        self.table_reader()
+        with codes({"stage1": "", "stage2": "", "stage3": ""}):
+            first = tile_pieces.TileRecords("stage1", store=self.store)
+            self.a.make("k")
+            first.d.done()
+            first.d.close()
+            second = tile_pieces.TileRecords("stage2", base="stage1", store=self.store)
+            self.assertEqual(second.source, "stage1")
+            second.d.done()
+            second.d.close()
+            self.write("table.json", '"changed"')
+            for base in ("stage1", "stage2"):
+                with self.subTest(base=base):
+                    third = tile_pieces.TileRecords("stage3", base=base, store=self.store)
+                    self.addCleanup(third.d.close)
+                    self.assertIsNone(third.source)
+
+    def test_a_declared_base_table_change_prevents_patch_reuse(self):
+        from bake.shared import manifest
+        from bake.planes import join_pieces
+        table = {"data/table.json": "old"}
+        with codes({"stage1.solve": "", "stage2.solve": ""}), \
+                unittest.mock.patch.object(manifest, "step_data", side_effect=lambda step: table if step == "stage1.solve" else {}):
+            self.solve("stage1")
+            table["data/table.json"] = "new"
+            pieces = join_pieces.Patches("stage2", "solve", base="stage1", store=self.store)
+            self.addCleanup(pieces.d.close)
+            self.assertFalse(pieces.base_ok)
 
 
 class CacheHit(unittest.TestCase):

@@ -31,8 +31,9 @@ class ReadsHole(ValueError):
 
 
 class Traced:
-    def __init__(self, ends, courses, woken, held):
+    def __init__(self, ends, courses, woken, held, gone=(), whole=True):
         self.ends, self.courses, self.woken, self.held = ends, courses, woken, held
+        self.gone, self.whole = set(gone), whole
 
 
 def inputs(stage):
@@ -55,9 +56,11 @@ def sources(ways):
     return held
 
 
-def tokens_of(changed, catalogue, stage):
+def tokens_of(changed, catalogue, stage, tx=None):
+    from bake.inputs import ingest
     land = {baked_layout.kind_of(kind, stage) for kind in (baked_layout.ROOM, baked_layout.GROUND)}
     found = set()
+    layouts = None
     for kind, key in changed:
         if kind in land or kind in ("land_answer", "shell_room"):
             found.add("%s:%s" % (kind, key))
@@ -66,10 +69,15 @@ def tokens_of(changed, catalogue, stage):
         elif kind == "layout_space":
             found.add(SPACE + key)
         elif kind == "entry":
-            parts = key.split("#", 2)
-            if len(parts) != 3 or parts[1] != "rooms":
+            if layouts is None and tx is not None and ingest.space_named(key) is not None:
+                layouts = tx.all("layout_room")
+            rooms, space = ingest.entry_targets(tx, key, catalogue, layouts)
+            if rooms is None:
                 return WHOLE
-            found.update(room_tokens(catalogue, catalogue.keys.get(catalogue.room_of_key(parts[2]), parts[2])))
+            if space is not None:
+                found.add(SPACE + space)
+            for member in rooms:
+                found.update(room_tokens(catalogue, member))
         elif kind == "layout_room" and key == META:
             return WHOLE
         else:
@@ -99,9 +107,11 @@ def kept_reads(catalogue, found, checked, prefixes):
 
 
 def woken(tx, catalogue, checked, kept, stage, state, whole):
+    from bake.inputs import ingest
     if whole:
         return set(catalogue.keys)
-    tokens = tokens_of(tx.changed(inputs(stage), state["seen"]), catalogue, stage)
+    changed = [(kind, key) for kind, key in tx.changed(inputs(stage), state["seen"]) if ingest.reads_non_fact(kind, key)]
+    tokens = tokens_of(changed, catalogue, stage, tx=tx)
     if tokens is WHOLE:
         return set(catalogue.keys)
     found = set()
@@ -150,7 +160,11 @@ def traced(tx, ways, stage, whole):
     prefixes = piece_prefixes(stage)
     state = tx.step(way_pieces.BY)
     kept = {} if whole else tx.all(way_pieces.READS)
-    decide = woken(tx, catalogue, checked, kept, stage, state, whole or not kept)
+    is_whole = whole or not kept
+    gone = set() if is_whole else set(kept) - set(catalogue.keys)
+    decide = woken(tx, catalogue, checked, kept, stage, state, is_whole)
+    if not is_whole and not decide and not gone:
+        return Traced({}, None, set(), {}, set(), False)
     records = {rid: held["records"] for rid, held in kept.items() if rid in catalogue.keys}
     parts = {rid: held["courses"] for rid, held in kept.items() if rid in catalogue.keys}
     found = {}
@@ -168,15 +182,13 @@ def traced(tx, ways, stage, whole):
         rows[rid], heard = heights_of(ways, rid, raw)
         found[rid] = found[rid] | heard
     ends = {}
-    pieces = {rid: value for rid, value in tx.all(way_pieces.END).items() if rid in raw and rid not in done}
+    pieces = {} if is_whole else {rid: value for rid, value in tx.all(way_pieces.END).items() if rid in raw and rid not in done}
     for rid, own in raw.items():
         if rid in done:
             ends[rid] = own
             way_heights.put({rid: own}, {rid: rows[rid]} if rows[rid] else {})
         else:
             ends[rid] = pieces[rid]
-    held = dict((rid, value) for rid, value in kept.items() if rid in catalogue.keys and rid not in done)
-    for rid in done:
-        held[rid] = dict(kept_reads(catalogue, found[rid], checked, prefixes), records=records[rid], courses=parts[rid])
+    held = {rid: dict(kept_reads(catalogue, found[rid], checked, prefixes), records=records[rid], courses=parts[rid]) for rid in done}
     courses = ledge_courses.joined([made for rid in placed_ways.ordered(list(catalogue.keys)) for made in parts.get(rid) or []])
-    return Traced(ends, courses, done, held)
+    return Traced(ends, courses, done, held, gone, is_whole)

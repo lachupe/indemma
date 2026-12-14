@@ -48,7 +48,7 @@ from bake.shared.common import PROJECT
 from bake.shared.manifest import WAYS_RECORDS
 from bake.side_pieces import side_pieces
 from bake.surface import constraint_pieces, paint_files
-from bake.ways import gate_pieces, seat_pieces, shell_pieces, wall_pieces, way_pieces
+from bake.ways import gate_pieces, land_ways, seat_pieces, shell_pieces, wall_pieces, way_pieces
 
 PYTHON = "python3"
 WORLD_BAKE = "tools/world_bake.py"
@@ -113,14 +113,10 @@ LAND_FILES = ("classes.bin", "corridors.bin", "cuts.bin", "edges.json.gz", "edge
         "side_banks.json", "side_banks.var", "side_kinds.json", "side_land.json", "side_probes.json", "sides.json", "sites.json", "steps.json",
         "surface.json", "surface_mask.bin", "surface.var", "unstacked_ups.json", "water.bin", "water.json", "water_sheet.bin", "water.var",
         "world.json", "world.var")
-WAY_LAND_FILES = (
-    "classes.bin", "cuts.bin", "faces.bin", "height.bin", "height_fine.bin", "heights.json", "heights.var", "land_cells.bin",
-    "massifs.var", "sea_mask.bin", "sea_mask.var", "side_banks.var", "surface.json", "surface.var", "surface_mask.bin",
-    "water.bin", "water.json", "water.var", "water_sheet.bin", "world.json", "world.var",
-)
-WAY_SEAT_FILES = WAY_LAND_FILES + ("cave_shell.bin", "cover.bin", "ledges.json", "ledges.var")
-WAY_BASE_KINDS = ("room", "exit", "cell", "entry", "people", "layout_room", "layout_space", "land_answer", "shell_room", "shell_frame", "props_room")
-WAY_STAGE_KINDS = (way_pieces.END, way_pieces.SIDE, gate_pieces.KIND, wall_pieces.KIND) + shell_pieces.KINDS
+WAY_LAND_FILES = land_ways.LAND_FILES
+WAY_SEAT_FILES = land_ways.SEAT_FILES
+WAY_BASE_KINDS = land_ways.WAY_BASE_KINDS
+WAY_STAGE_KINDS = seat_pieces.STAGE_KINDS
 WORLD_FILES = LAND_FILES + ("cave_shell.bin", "cover.bin", "cover.json", "frame_land.bin", "ground_field.bin", "ledges.json", "ledges.var", "paint.bin",
                 "paint_ways.bin", "play_zones_cave.json", "side_pieces.bin", "side_ways.json.gz")
 STAGE_TWO_FILES = tuple(name for name in WORLD_FILES if name not in WORLD_OWNER)

@@ -204,7 +204,7 @@ class StubRelease(unittest.TestCase):
         self.storage = os.path.join(self.tmp, "storage")
         self.trace = os.path.join(self.tmp, "trace.txt")
         real = ("bake/release.sh", "bake/step_folders.py", "bake/shared/__init__.py", "bake/shared/reads.py", "bake/shared/store.py", "bake/shared/step_record.py", "bake/shared/manifest.py", "bake/shared/paths.py", "bake/shared/common.py", "bake/shared/dirty.py",
-                "bake/shared/vocab.py", "bake/shared/code_ran.py", "bake/shared/step_rows.py", "bake/shared/godot_bytes.py", "bake/shared/godot_variant.py", "bake/shared/found_layer.py", "bake/shared/found_facts.json", "bake/folders.json")
+                "bake/shared/vocab.py", "bake/shared/code_ran.py", "bake/shared/call_cache.py", "bake/shared/step_rows.py", "bake/shared/godot_bytes.py", "bake/shared/godot_variant.py", "bake/shared/found_layer.py", "bake/shared/data_sums.py", "bake/shared/overlay_defaults.py", "bake/shared/found_facts.json", "bake/folders.json")
         files = {name: Path(ROOT, name).read_text() for name in real}
         files.update({"data/vocab/" + name: Path(ROOT, "data/vocab", name).read_text() for name in os.listdir(os.path.join(ROOT, "data/vocab"))})
         from bake.shared import manifest
@@ -455,7 +455,7 @@ class Tiers(unittest.TestCase):
         with self.assertRaises(ValueError):
             recipe.command("nope", MAP, "/o")
 
-    def test_step_8_and_6e_use_manifest_rows_and_overlay_sky_edit_moves_step_8_fingerprint(self):
+    def test_step_8_and_6e_use_manifest_rows_and_overlay_sky_edit_moves_step_8_data_key(self):
         from bake import step_folders
         from bake.shared import manifest
         self.assertIn("layout", recipe.RELEASE_STEPS["8"].rows)
@@ -466,9 +466,10 @@ class Tiers(unittest.TestCase):
             full.parent.mkdir(parents=True, exist_ok=True)
             full.write_text('{"rooms": {"mume:1": {"sky": "open"}}}\n', encoding="utf-8")
             with mock.patch.object(manifest, "PROJECT", tmp):
-                before = step_folders.static_sums("8")
+                self.assertNotIn(overlay_rel, step_folders.static_sums("8"))
+                before = step_folders.static_data("8")
                 full.write_text('{"rooms": {"mume:1": {"sky": "indoor"}}}\n', encoding="utf-8")
-                after = step_folders.static_sums("8")
+                after = step_folders.static_data("8")
         self.assertNotEqual(before[overlay_rel], after[overlay_rel])
 
 

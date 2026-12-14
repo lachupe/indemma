@@ -113,16 +113,16 @@ class Dirty:
         self.run.__enter__()
         self._ended = weakref.finalize(self, self.run.__exit__, None, None, None)
         try:
-            self._begin(step, row, db, manifest.static_code(step))
+            self._begin(step, row, db, manifest.static_code(step), manifest.step_data(step))
         except BaseException:
             self._ended()
             if self._own:
                 self.store.close()
             raise
 
-    def _begin(self, step, row, db, static):
-        self.code = code_ran.Kept(self._read, step, row[0] if row else None, static)
-        self.all = not self.code.current
+    def _begin(self, step, row, db, static, data):
+        self.code = code_ran.Kept(self._read, step, row[0] if row else None, static, data)
+        self.all = not self.code.fresh()
         self._row_key = self.code.key
         self._changed = None
         self.puts, self.removals = {}, {}
@@ -132,9 +132,9 @@ class Dirty:
         self.resuming = False
         held = db.execute("SELECT code, seen, read, whole FROM held WHERE name=?", (step,)).fetchone()
         if held is not None:
-            kept = code_ran.Kept(self._read, step, held[0], static)
+            kept = code_ran.Kept(self._read, step, held[0], static, data)
             self._held_key = kept.key
-            if kept.current and not any(self._read.moved(kind, held[2], self.read_seq) for kind in self.input_kinds):
+            if kept.fresh() and not any(self._read.moved(kind, held[2], self.read_seq) for kind in self.input_kinds):
                 self.code, self.cursor, self.all = kept, held[1], bool(held[3])
                 self.resuming = True
                 for kind, key in db.execute("SELECT kind, key FROM held_key WHERE name=?", (step,)):
@@ -271,16 +271,21 @@ class Dirty:
     def line(self, read_back, redone):
         return self.code.line(read_back, redone)
 
-    def code_current(self, step):
-        """Whether step `step` (a base whose pieces this step copies into its own kinds) last ran with the code it has now: its recorded set
-        unchanged and its static key this step's. When it did, its set joins this step's record: a piece copied from it was made by that code."""
+    def base_current(self, step):
+        """Whether step `step` (a base whose pieces this step copies into its own kinds) last ran with its current code and tables. The one freshness owner
+        (Kept.fresh()) validates both channels; a copied piece brings both into the destination record."""
         row = self.store.db.execute("SELECT code FROM step WHERE name=?", (step,)).fetchone()
         if row is None:
             return False
-        base = code_ran.Kept(self._read, step, row[0], self.code.static, join=False)
-        if base.current:
-            self.run.take(base.recorded)
-        return base.current
+        from bake.shared import manifest
+        base = code_ran.Kept(self._read, step, row[0], self.code.static, manifest.step_data(step), join=False)
+        if not base.fresh():
+            return False
+        self.run.take(base.recorded)
+        data = {code_ran.path_of(name): sha for name, sha in base.dynamic.items()}
+        data.update((os.path.join(manifest.PROJECT, name), sha) for name, sha in base.declared.items())
+        code_ran._data_held(self.run, data)
+        return True
 
     def close(self):
         """End the run; a run that holds (checkpoint()) and stopped before done() commits what it finished first."""
