@@ -50,6 +50,20 @@ For the Halls the same split was 0.033 and 0.840 ms. Across 3,050 distinct tiles
 families use different requests. This is a cost distribution across files' contents, independent of how often
 a walk loads them. It is not a frame-time estimate.
 
+## Actual Bree arrival
+
+An external TileStore subclass logged misses through the unchanged tile_at on the world scene. Laptop preset,
+headless, 30 fps cap, local 117089, 106 rooms, the isolated side index from PERF.108, concurrent tests.
+All four tiles that missed for dressing also missed for ground. In both runs the ground request was on the
+main thread, the later geometry plus placements request on a worker. For the player's tile the two misses
+were 33.0 and 41.8 ms with default headless reads. The times overlap other jobs and must not be added as
+blocked time. That run completed with no engine errors. With threaded resource reads forced on, the same
+four duplicates appeared but the dummy renderer logged an invalid RID during roof creation. See PERF.36
+slice 1 for the known headless renderer risk. Do not use that run as a performance comparison.
+
+Dressing only needs the record prefix of geometry plus the placement groups. Make this a separate request to
+the same decoder so a worker does not need to wait for the ground mesh or construct it again.
+
 ## Acceptance
 
 - Give dressing access to the records and placements without constructing any mesh arrays. Preserve section
@@ -73,7 +87,7 @@ and quick_gate. Compare timed cold and warm routes on the test machine then the 
 Updated: 2026-12-14 (Europe/Berlin)
 Commit: docs/bree-detail-delay
 Implemented: measurement only. Probes and logs in `<storage>/perf/bree-detail-1214/`, tiletime.gd, tilerepeat.gd,
-tilerecords.gd and the corresponding side-tile*.log files.
-Validation: same TileStore code as main. The probes called the actual reader without drawing the scene.
-Next action: measure request overlap on the route and isolate the room records in the existing reader.
-Blockers / unverified: the route frequency, laptop cost and native benefit remain unmeasured.
+tilerecords.gd, tileroute.gd and the corresponding side-tile*.log files.
+Validation: same TileStore code as main. Reader timings and two instrumented headless Bree arrivals.
+Next action: isolate the room records in the existing reader and measure repeat arrivals.
+Blockers / unverified: walking frequency, laptop cost and native benefit remain unmeasured.
