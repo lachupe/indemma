@@ -34,6 +34,9 @@ A code key that holds data makes every data edit look like a code change, so the
 piece through that piece's own inputs; a table every piece reads redoes every piece, as it must.
 
 ## Consequences
+- Supersedes in part ADR 0354: Decision 2's "a Godot step's code stamp (room tiles included)" keying found.json by `sum_of()`, and
+  its last Consequences bullet (the Godot steps' reach naming found.json). found.json is an overlay layer: in no code key; the step
+  folders' sums and the bake's input sums still key it by `sum_of()`.
 - The first bake after this runs each keyed step once (its kept state has no data field).
 - land_inputs keys its tiles by the regions' land of its ranges (it read regions.json as a table before).
 - `data/world_overlay.json` (the user's own overlay) stays a table of the layout rows.

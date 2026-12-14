@@ -155,7 +155,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0346 — Every bake step reads only its in/ folder and writes only its out/ folder](0346-every-bake-step-reads-only-its-in-folder-and-writes-only-its-out-folde.md) · accepted · bake, architecture, process
 - [0350 — The far tiles redraw only where the bytes their shader samples changed](0350-the-far-tiles-redraw-only-where-the-bytes-their-shader-samples-changed.md) · accepted · bake, shaders, perf, store
 - [0352 — Found refresh and readings sides are authoring tools, not release bake steps](0352-found-refresh-and-readings-sides-are-authoring-tools-not-release-steps.md) · accepted · bake, architecture
-- [0354 — The bake keys found.json by the data it reads](0354-the-bake-keys-found-json-by-the-data-it-reads.md) · accepted · bake, architecture
+- [0354 — The bake keys found.json by the data it reads](0354-the-bake-keys-found-json-by-the-data-it-reads.md) · accepted; superseded in part by 0356 · bake, architecture
 - [0355 — A release step's freshness counts only the code it ran](0355-a-release-step-s-freshness-counts-only-the-code-it-ran.md) · accepted · bake, perf, architecture
 - [0356 — Data is never code in a step's key](0356-data-is-never-code-in-a-step-s-key.md) · accepted · bake, perf, architecture
 

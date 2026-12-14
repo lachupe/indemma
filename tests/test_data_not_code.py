@@ -105,6 +105,32 @@ class KeptData(unittest.TestCase):
         self.assertFalse(other_code.current)
         self.assertEqual(other_code.why, "the Godot reach")
 
+    def test_a_state_kept_before_the_data_key_is_not_fresh(self):
+        """A `<set>|<static>` state (kept before the data key) of a step with tables runs the step once: its tables count as changed."""
+        state = self.settled({"data/vocab/words.json": "a" * 64})
+        old = state.rpartition("|")[0]
+        with self.store.tx() as tx:
+            kept = code_ran.Kept(tx, "fixture_step", old, "static", {"data/vocab/words.json": "a" * 64})
+        self.assertTrue(kept.current)
+        self.assertFalse(kept.fresh())
+        self.assertEqual(kept.why, "data: data/vocab/words.json")
+
+
+class RoomTilesMigration(unittest.TestCase):
+    def test_a_family_kept_without_a_data_key_is_produced_again(self):
+        """A room_tiles IN record put before the data key (no "data") is no kept stamp: 8t produces that family again."""
+        import tempfile
+        from bake.room_tiles import produce
+        with tempfile.TemporaryDirectory() as folder:
+            store = Store(os.path.join(folder, "pieces.sqlite"))
+            try:
+                with store.tx() as tx:
+                    tx.put(kinds.IN, "10|ground", {"stamp": "a10", "code": "c" * 64}, produce.STEP)
+                    tx.put_bytes(kinds.GROUND, "10", b"made", produce.STEP)
+                self.assertEqual(produce.kept_stamps(store, "c" * 64, "data/world/bake.json=" + "d" * 16), {})
+            finally:
+                store.close()
+
 
 if __name__ == "__main__":
     unittest.main()
