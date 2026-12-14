@@ -8,7 +8,8 @@ import types
 import unittest
 from unittest import mock
 
-from bake.land import solve_regions as sr
+from bake.land import settle_rows, solve_regions as sr
+from bake.land.window_shared import Withheld
 from bake.land import land_pieces
 from bake.shared import code_ran, reads
 from bake.shared.store import Store
@@ -264,3 +265,50 @@ class Merge(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SettleAndSpacesBeyondTheWindow(unittest.TestCase):
+    """What a window's key takes from beyond its rooms: the settle row of a room a hand statement ties to one of its rooms, a chasm naming
+    one of its rooms, a space a gem links to a space it holds; and a field it withholds stops the solve that uses it."""
+
+    def setUp(self):
+        self.rooms = {"1": room(10, 10), "2": room(600, 10), "3": room(11, 10)}
+        self.rooms["3"]["exits"] = [("east", ["4"], [])]
+        self.rooms["4"] = dict(room(12, 10), name="A field", exits=[])
+        for r in self.rooms.values():
+            r.setdefault("name", "A field")
+        self.body = set(self.rooms)
+        self.blocks = sr.blocks(self.rooms, self.body)
+        self.near, self.far = (sr.block_of(self.rooms[i]) for i in ("1", "2"))
+
+    def keys(self, settle=None, spaces=None, statements=(), linked=()):
+        return sr.window_keys(self.blocks, self.rooms, self.body, Land([], {}), {"code": "c"}, settle=settle_rows.solve_part(settle),
+                              spaces=spaces, statements=statements, linked=linked)
+
+    def moved(self, before, after):
+        return sorted(b for b in self.blocks if before[b] != after[b])
+
+    def test_a_statement_ties_a_far_rooms_settle_row_to_the_window(self):
+        tie = [{"rooms": ["1", "2"]}]
+        self.assertEqual(self.moved(self.keys({"under": []}, statements=tie), self.keys({"under": [["2", "x", "y", "z"]]}, statements=tie)),
+                         sorted({self.near, self.far}))
+        self.assertEqual(self.moved(self.keys({"under": []}), self.keys({"under": [["2", "x", "y", "z"]]})), [self.far])
+
+    def test_a_chasm_beyond_the_window_moves_the_window_holding_a_room_it_names(self):
+        self.rooms["4"].update(x=700)
+        self.blocks = sr.blocks(self.rooms, self.body)
+        self.assertIn(self.near, self.moved(self.keys({"fall_cells": []}), self.keys({"fall_cells": ["4"]})))
+
+    def test_a_space_a_gem_links_to_a_space_of_the_window_is_the_windows(self):
+        spaces = {"space:near": {"rooms": {"1"}, "front": "1"}, "space:far": {"rooms": {"2"}, "front": "2"}}
+        linked = [["space:far", "space:near"]]
+        without = {k: v for k, v in spaces.items() if k != "space:far"}
+        self.assertIn(self.near, self.moved(self.keys(spaces=spaces, linked=linked), self.keys(spaces=without, linked=linked)))
+        self.assertNotIn(self.near, self.moved(self.keys(spaces=spaces), self.keys(spaces=without)))
+
+    def test_a_withheld_field_stops_the_solve_that_uses_it(self):
+        held = Withheld("paths")
+        for use in (bool, len, list, lambda v: v or {}, lambda v: v.get("x"), lambda v: "x" in v, lambda v: v == {}):
+            with self.assertRaises(RuntimeError):
+                use(held)
+

@@ -21,10 +21,10 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)
-from bake.land import water_falls
+from bake.land import house_solve, water_falls
 from bake.land import story
 from bake.room_rules import settle_input
-from bake.land import solve_regions
+from bake.land import settle_rows, solve_regions
 from bake.land import arda_cache
 from bake.land import fit_stage, land_stage, read_stage, solve_stage, window_regions as window_regions_module
 from bake.side_plan import side_hand
@@ -64,8 +64,21 @@ def solve_window(ctx, region):
     return {"block": list(region), "shifts": ctx.story_shifts, "rooms": sorted(inside),
             "spots": {i: [ctx.rooms[i]["x"], ctx.rooms[i]["y"]] for i in sorted(inside)},
             "elevation": [row for row in story.read_elevation_entries(overlays) if ids.get(row[1]) in inside],
+            "story": story_of(ctx, region),
+            "houses": sorted(house_solve.held(ctx.spaces or {}, set().union(*[s["rooms"] for s in (ctx.spaces or {}).values()]), set(),
+                                              rooms=copy.deepcopy(ctx.rooms), ids=ids)[0] & inside),
             "falls": [f for f in water_falls.hand_falls(ctx.rooms, ids, path=os.path.join(overlays, "readings.json")) if f["top"] in inside],
             "cliffs": sorted(c for c in side_hand.sea_cliffs(ctx.args.map, overlays) if c[0] in inside)}
+
+
+def story_of(ctx, region):
+    settled = settle_rows.solve_part(getattr(ctx, "settle", None))
+    told = story.story_begin(ctx.rooms, solve_regions.window_body(ctx.rooms, set(ctx.rooms), region), set(), ctx.args.statements,
+                             decided=settled.get("decided"), fall_cells=settled.get("fall_cells") or [],
+                             under_rivers=settled.get("under_rivers") or set())
+    return {"statements": [[row["id"], row["held"], row["why"]] for row in told["statements"]], "unions": told["unions"],
+            "falls": [group["cells"] for ids, group in settle_rows.fall_rows(settled, ctx.rooms)
+                      if ids & {i for i in ctx.rooms if solve_regions.in_window(ctx.rooms[i], region)}]}
 
 
 def write_json(path, value):
@@ -98,6 +111,7 @@ class Fixture:
         cls.overlays = os.path.join(home, "overlays")
         cls.readings = {"rooms": {}}
         cls.found = found_layer()
+        cls.settle = {"natural": {}, "house_floors": [], "deck_fronts": {}}
         write_json(os.path.join(cls.overlays, "readings.json"), cls.readings)
         cls.layout = {"rooms": {}, "spaces": {}}
         write_json(os.path.join(cls.overlays, "layout_hand.json"), cls.layout)
@@ -110,7 +124,7 @@ class Fixture:
                       mock.patch.object(world_bake, "log", lambda *a: None), mock.patch.object(arda_cache, "log", lambda *a: None),
                       *(mock.patch.object(stage, "log", lambda *a: None) for stage in (read_stage, fit_stage, solve_stage, land_stage)),
                       mock.patch.object(hand_layer_files, "OVERLAYS", cls.overlays),
-                      mock.patch.object(settle_input, "document", lambda *a, **k: {"natural": {}, "house_floors": [], "deck_fronts": {}})):
+                      mock.patch.object(settle_input, "document", lambda *a, **k: copy.deepcopy(cls.settle))):
             patch.start()
             cls.addClassCleanup(patch.stop)
 
@@ -281,7 +295,8 @@ class KeyedByValue(Fixture, unittest.TestCase):
     """A window is solved again only when a value its solve takes changed: a hand entry that moves no height (a room's `materials`, a
     layout's `wall_kit`) and a found refresh that rewrites only found.json's header read every window back; an `elevation` (the readings' or
     the layout's), a hand `waterfall`, a sea cliff's `side_kinds` or a room's position in found.json's `bake` solves the windows holding that
-    room, and no other; a house line of the layout's spaces is taken whole by every window."""
+    room, and no other, as does a settle row of one room (its storey, a settle floor), a second room moved in found.json's `bake` and a space
+    (the windows holding its rooms or a room with a way into them). The house lines: HouseLines."""
 
     @classmethod
     def setUpClass(cls):
@@ -293,9 +308,11 @@ class KeyedByValue(Fixture, unittest.TestCase):
         blocks = self.warm["real"][0].blocks
         return sorted({b for b in blocks for n in rooms if solve_regions.in_window({"x": 5 * n, "y": 0}, b)})
 
-    def solving_after(self, readings=None, found=None, layout=None):
-        kept_readings, kept_found, kept_layout = (copy.deepcopy(type(self).readings), copy.deepcopy(type(self).found),
-                                                  copy.deepcopy(type(self).layout))
+    def solving_after(self, readings=None, found=None, layout=None, settle=None):
+        kept_readings, kept_found, kept_layout, kept_settle = (copy.deepcopy(type(self).readings), copy.deepcopy(type(self).found),
+                                                               copy.deepcopy(type(self).layout), copy.deepcopy(type(self).settle))
+        if settle is not None:
+            type(self).settle = settle
         if readings is not None:
             write_json(os.path.join(self.overlays, "readings.json"), readings)
         if layout is not None:
@@ -308,6 +325,7 @@ class KeyedByValue(Fixture, unittest.TestCase):
             write_json(os.path.join(self.overlays, "readings.json"), kept_readings)
             write_json(os.path.join(self.overlays, "layout_hand.json"), kept_layout)
             type(self).found = kept_found
+            type(self).settle = kept_settle
             self.bake()
         for name in PASSES:
             self.assertEqual(edited[name][0].blocks, self.warm[name][0].blocks, name)
@@ -349,10 +367,26 @@ class KeyedByValue(Fixture, unittest.TestCase):
         edited = self.solving_after(layout=dict(self.entry(38, wall_kit="timber"), spaces={}))
         self.assert_solving(edited, [])
 
-    def test_a_house_line_of_the_layout_solves_every_window(self):
-        edited = self.solving_after(layout={"rooms": {}, "spaces": {"s1": {"house_model": "mill", "rooms": ["mm:38"]}}})
-        for name in PASSES:
-            self.assertEqual(edited[name][0].solving, edited[name][0].blocks, name)
+    def test_a_settle_floor_of_one_room_solves_the_windows_holding_it(self):
+        edited = self.solving_after(settle=dict(self.settle, bridges=["38"]))
+        self.assert_solving(edited, self.holding(38))
+
+    def test_a_storey_decision_of_one_room_solves_the_windows_holding_it(self):
+        decided = {"storeys": {"38": {"storey": 1, "was": 0}}, "dropped": [], "squeezed": [], "occupied": []}
+        edited = self.solving_after(settle=dict(self.settle, storeys=decided))
+        self.assert_solving(edited, self.holding(38))
+
+    def test_a_second_room_moved_in_founds_bake_solves_only_its_windows(self):
+        found = found_layer()
+        found["bake"]["positions"]["60"] = [301, 0, 0]
+        edited = self.solving_after(found=found)
+        self.assert_solving(edited, self.holding(60))
+
+    def test_a_space_solves_the_windows_holding_its_rooms_or_a_way_into_them(self):
+        found = found_layer()
+        found["bake"]["spaces"] = {"space:test": {"rooms": ["20"], "front": "19 east", "footprint": [], "portals": []}}
+        edited = self.solving_after(found=found)
+        self.assert_solving(edited, self.holding(19, 20, 21))
 
     def test_a_hand_waterfall_solves_the_windows_holding_its_top_and_the_rooms_beside_it(self):
         edited = self.solving_after(readings=self.entry(1, waterfall={"origin": "hand", "role": "top", "side": "east"}))
@@ -385,6 +419,94 @@ class KeyedByValue(Fixture, unittest.TestCase):
         edited = self.solving_after(found=found_layer(room_one=(7, 0, 0)))
         self.assert_solving(edited, self.holding(1))
         self.assertEqual(edited["real"][1][self.holding(1)[0]]["spots"]["1"], [7, 0])
+
+
+class HouseLines(Fixture, unittest.TestCase):
+    """The layout's house lines reach every window whole (house_solve.lines()): a mill space of rooms 20 and 21, its line naming 20; an edit
+    of `rooms`, `house_join` or `house_apart` changes the rooms the solve holds and solves every window, one of `house_under` solves every window."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.start()
+        cls.found["bake"]["spaces"] = {"space:mill": {"rooms": ["20", "21"], "front": "19 east", "footprint": [], "portals": []}}
+        cls.layout = {"rooms": {}, "spaces": {"space:mill": {"house_model": "mill", "rooms": ["mm:20"]}}}
+        write_json(os.path.join(cls.overlays, "layout_hand.json"), cls.layout)
+        cls.bake()
+        cls.warm = cls.bake()
+
+    solving_after = KeyedByValue.solving_after
+
+    def line(self, **fields):
+        return {"rooms": {}, "spaces": {"space:mill": dict(self.layout["spaces"]["space:mill"], **fields)}}
+
+    def houses(self, edited):
+        return sorted({room for result in edited["real"][1].values() for room in result["houses"]})
+
+    def assert_every_window(self, edited):
+        for name in PASSES:
+            self.assertEqual(edited[name][0].solving, edited[name][0].blocks, name)
+
+    def test_the_line_holds_its_room(self):
+        self.assertEqual(self.houses(self.warm), ["20"])
+
+    def test_an_edit_of_the_lines_rooms(self):
+        edited = self.solving_after(layout=self.line(rooms=["mm:21"]))
+        self.assert_every_window(edited)
+        self.assertEqual(self.houses(edited), ["21"])
+
+    def test_an_edit_of_house_join(self):
+        edited = self.solving_after(layout=self.line(house_join=["mm:21"]))
+        self.assert_every_window(edited)
+        self.assertEqual(self.houses(edited), ["20", "21"])
+
+    def test_an_edit_of_house_apart(self):
+        edited = self.solving_after(layout=self.line(house_apart=True))
+        self.assert_every_window(edited)
+        self.assertEqual(self.houses(edited), [])
+
+    def test_an_edit_of_house_under(self):
+        edited = self.solving_after(layout=self.line(house_under=True))
+        self.assert_every_window(edited)
+        self.assertEqual(self.houses(edited), ["20"])
+
+
+class SettleAcrossWindows(Fixture, unittest.TestCase):
+    """The settle a window's story takes beyond its own rooms: a hand statement joining room 5 (the first window's alone) to room 50 (not in
+    it) is the keeper's in the first window only while 50 is a river under a deck (story.river_under_kept()); a chasm at room 39, outside
+    the first window, names room 38 inside it."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.start()
+        write_json(os.path.join(cls.overlays, "heights_hand.json"), {"statements": [
+            {"id": "HS.1", "kind": "level", "rooms": ["5", "50"], "anchor": "5", "reason": "test", "author": "test", "made": "2026-12-14"}]})
+        cls.bake()
+        cls.warm = cls.bake()
+
+    solving_after = KeyedByValue.solving_after
+
+    def first(self, edited):
+        block = self.warm["real"][0].blocks[0]
+        self.assertFalse(solve_regions.in_window({"x": 250, "y": 0}, block))
+        self.assertFalse(solve_regions.in_window({"x": 195, "y": 0}, block))
+        return block, edited["real"][1][block]["story"]
+
+    def test_a_river_under_a_deck_outside_the_window_solves_the_window_its_statement_reaches(self):
+        block, before = self.first(self.warm)
+        edited = self.solving_after(settle=dict(self.settle, under=[["50", "49", "48", "51"]]))
+        for name in PASSES:
+            self.assertIn(block, edited[name][0].solving, name)
+        _block, after = self.first(edited)
+        self.assertEqual(before["statements"], [["HS.1", False, "not on the land of the world frame"]])
+        self.assertEqual(after["statements"], [["HS.1", True, story.RIVER_UNDER_KEPT]])
+        self.assertEqual(after["unions"], [["5", "50"]])
+
+    def test_a_chasm_outside_the_window_solves_the_window_holding_a_room_it_names(self):
+        block, before = self.first(self.warm)
+        edited = self.solving_after(settle=dict(self.settle, fall_cells=["39"]))
+        for name in PASSES:
+            self.assertIn(block, edited[name][0].solving, name)
+        self.assertEqual((before["falls"], self.first(edited)[1]["falls"]), ([], [["39"]]))
 
 
 class HandedNames(unittest.TestCase):

@@ -4,7 +4,7 @@ import sys
 import time
 
 from bake.inputs.spaces import way_in_of
-from bake.land import house_solve, land_lay, landform_field, sea_cliffs, solve_regions, water_falls
+from bake.land import house_solve, land_lay, landform_field, sea_cliffs, settle_rows, solve_regions, water_falls
 from bake.land.arda import heights_of
 from bake.land.knowledge import LAYER_DEFAULTS, load_layer
 from bake.land.readings import READINGS_DEFAULTS, load_reading_facts, readings_settings
@@ -76,12 +76,12 @@ def solve_stage(ctx, region=None):
     id_of_key = None
     if not args.no_story:
         id_of_key = keys_of
-        settle_doc = getattr(ctx, "settle", None) or {}
+        settled = settle_rows.solve_part(getattr(ctx, "settle", None))
         story = story_begin(rooms, solve_body, solve_out, args.statements, hand_layer_files.OVERLAYS, id_of_key,
-                            settle_doc.get("storeys"), settle_doc.get("fall_cells") or [], [(f["top"], f["foot"], f["drop"], f["basis"]) for f in water_falls.bake_water_falls(rooms, id_of_key)], [t["members"] for t in landform_field.load(args.out).canyons], stand_in=stand_in, way_in=way_in,
-                            under_rivers={str(row[0]) for row in settle_doc.get("under") or []})
-        if settle_doc:
-            story["settle_floors"] = set(settle_doc.get("bridges") or []) | set(settle_doc.get("decks") or {})
+                            settled.get("decided"), settled.get("fall_cells") or [], [(f["top"], f["foot"], f["drop"], f["basis"]) for f in water_falls.bake_water_falls(rooms, id_of_key)], [t["members"] for t in landform_field.load(args.out).canyons], stand_in=stand_in, way_in=way_in,
+                            under_rivers=settled.get("under_rivers") or set())
+        if settled:
+            story["settle_floors"] = settled["floors"]
         log("  the story: %d ways up and down in the world frame (%d stacked), %d rooms off storey 0 for a reason, %d put on storey 0, "
             "%d statements, %d chasm edges, %d waterfall edges, %d elevation steps (%d unpaired); %d rooms squeezed into halves, %d kept for an occupied cell" % (
                 len(story["links"]), story["stacked_links"], len(story["storeys"]), len(story["dropped"]), len(story["statements"]),
