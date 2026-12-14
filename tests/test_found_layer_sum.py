@@ -50,6 +50,7 @@ UNREAD = {
     "the aloft facts": lambda d: d["facts"]["aloft"].__setitem__("mume:9", True),
     "the header's rules stamp": lambda d: d["found"].__setitem__("rules", "rules-2"),
     "the header's layer stamps": lambda d: d["found"]["layers"].__setitem__("rule_inputs", "xyz"),
+    "the header's list of the layers its placements hash covered": lambda d: d["found"]["layers"].__setitem__("placement_layers", ["regions.json", "layout_hand.json"]),
     "the bake section's stamp": lambda d: d["bake"].__setitem__("layers", "xyz"),
     "the bake section's map name": lambda d: d["bake"].__setitem__("map", "other.xml"),
     "the bake section's counts": lambda d: d["bake"].update(held=4, rooms=11),

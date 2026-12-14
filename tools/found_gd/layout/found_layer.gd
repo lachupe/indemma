@@ -288,6 +288,26 @@ static func most_shared(members: Dictionary, sets: Dictionary, candidates: Array
 static func placement_inputs(data: Dictionary) -> String:
 	return JSON.stringify(data, "", true).md5_text().left(12)
 
+const PLACEMENTS: String = "placements"
+const PLACEMENT_LAYERS: String = "placement_layers"
+
+static func stamp_placements(layers: Dictionary, data: Dictionary, paths: Array[String]) -> void:
+	var names: Array[String] = []
+	for path: String in paths:
+		names.append(path.get_file())
+	layers[PLACEMENTS] = placement_inputs(data)
+	layers[PLACEMENT_LAYERS] = names
+
+static func placements_made(file: Dictionary) -> Dictionary:
+	var header: Variant = file.get("found")
+	var layers: Variant = (header as Dictionary).get("layers") if header is Dictionary else null
+	var listed: Variant = (layers as Dictionary).get(PLACEMENT_LAYERS) if layers is Dictionary else null
+	var names: Array[String] = []
+	if listed is Array:
+		for name: Variant in listed:
+			names.append(str(name))
+	return {"inputs": str((layers as Dictionary).get(PLACEMENTS, "")) if layers is Dictionary else "", "layers": names}
+
 const LAND_FILES: Array[String] = ["world.var", "height.bin", "height_fine.bin", "heights.var", "ground.bin", "classes.bin"]
 static func land_stamp(dir: String = "") -> String:
 	if dir.is_empty():
