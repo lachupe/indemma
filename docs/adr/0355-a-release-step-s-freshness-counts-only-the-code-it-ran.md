@@ -42,6 +42,8 @@ counts, nothing else; no correctness hole for speed.
   still reuses every piece whose inputs did not change. NEEDS BAKE answers "new" for every step until that bake; the pending list
   (data/world/bake_pending.json) names steps by row and no longer matches.
 - Reads of project files outside `data/` and `assets/` are still kept only by declaration (`Code.files`, rows' data).
+- Known limit: an import of a name declared `nonlocal` still binds in the importing function's scope, so a sibling closure that reads it
+  can miss its source. No code the release runs does this today; a new use must first be handled in bake/shared/code_ran.py `_bindings()`.
 
 ## Sources
 bake/step_folders.py (`static_sums()`, `ran_moved()`, `why_not()`), bake/shared/step_record.py, bake/shared/code_ran.py, bake/needs.py,
