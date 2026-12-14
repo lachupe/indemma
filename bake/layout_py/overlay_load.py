@@ -14,9 +14,10 @@ from bake.layout_py import overlay_check, overlay_schema, space_ids, space_schem
 from bake.layout_py.overlay_schema import GROUPS, SCHEMA, SCHEMA_V3, empty, is_found
 from bake.layout_py.space_ids import bound_key, bound_space_id, stored_key, way_key, way_of
 from bake.room_rules.room_facts import overlay as room_overlay
+from bake.shared import found_layer
 
 RES = "res://"
-FOUND_LAYER = "res://data/overlays/found.json"
+FOUND_LAYER = RES + found_layer.REL
 READINGS_SIDES_LAYER = "res://data/overlays/readings_sides.json"
 SPACE_IDS = "data/overlays/space_ids.json"
 SERVER_PREFIX = "mume:"
@@ -236,6 +237,11 @@ def props_candidate(props):
     return parse_json(overlay_layer.text(overlay_layer.layer(comment=None, rooms=props)))
 
 
+def layer_json(path):
+    """A shipped layer parsed as Godot parses it; the found layer as the bake reads it (found_layer.load())."""
+    return found_layer.load(path, parse=parse_json) if found_layer.is_found(path) else load_json(path)
+
+
 def load_files(catalogue, project, props=None, props_path="", found_land=None, layers=None):
     """OverlayMerge.load_files() over `layers` (MapOverlay.shipped() where None), every layer under the edited one (a bake's load names
     none edited, the game's overlay included): the MapOverlay object. `found_land` the bound found_land.json (layout_found.read_found_land), kept where found.json is."""
@@ -246,7 +252,7 @@ def load_files(catalogue, project, props=None, props_path="", found_land=None, l
     paths_read = shipped(props_path if props is not None else "") if layers is None else layers
     for index, path in enumerate(paths_read):
         props_layer = not path.startswith(RES)
-        candidate = props_candidate(props) if props_layer else load_json(os.path.join(project, path[len(RES):]))
+        candidate = props_candidate(props) if props_layer else layer_json(os.path.join(project, path[len(RES):]))
         candidate = read_file(candidate, path, table, warnings, props_layer)
         if is_found(candidate):
             bind_found(candidate, catalogue)

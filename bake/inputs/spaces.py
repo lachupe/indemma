@@ -8,6 +8,7 @@ import math
 import os
 import sys
 
+from bake.shared import found_layer
 from bake.shared.common import PROJECT, log
 from bake.inputs.rect_points import rect_of      # a room's rectangle: the bake's one accessor (FIX.800 step 8)
 
@@ -33,29 +34,22 @@ def bake_paths(given, found_path=None):
     return paths
 
 
-FOUND_PATH = os.path.join(PROJECT, "data", "overlays", "found.json")
-FOUND_FACTS = ("masonry", "chamber", "sky", "aloft")
-# found.json holds nothing that depends on the baked land (BAKE.16 step 1): the placement answers, which do, are found_land.json,
-# a bake output step 8 writes after the bake (bake/layout_py/found_tool.py), so no part of found.json is left out of what the
-# bake reads (found_read()).
+FOUND_PATH = found_layer.PATH
 
 
 def found_read(found):
-    """What a bake reads of found.json `found` (the parsed file): its `bake` section and the header's rules and layers (no map hash,
-    ADR 0255: the answers are keyed by stable room keys and hold for any map they bind in). One
-    answer for found_bake() and for the bake's input sum (bake_inputs.input_sums()): a change outside it (the header's `made`, a space's
-    words the bake does not read) is no change of the bake's input."""
+    """The bake stages' shape of found.json `found` (the parsed file, taken as found_layer.view() takes it): its `bake` section, the
+    header's rules and layers (no map hash, ADR 0255: the answers are keyed by stable room keys and hold for any map they bind in), the
+    facts and the spaces. Nothing in it lies outside the view found_layer.sum_of() keys the bake by."""
+    found = found_layer.view(found)
     header = found.get("found") or {}
-    layers = dict(header.get("layers") or {})
-    facts = found.get("facts") or {}
-    return {"bake": found.get("bake") or {}, "rules": header.get("rules", ""), "layers": layers,
-            "facts": {k: facts[k] for k in FOUND_FACTS if k in facts}, "spaces": found.get("spaces") or {}}
+    return {"bake": found.get("bake") or {}, "rules": header.get("rules", ""), "layers": dict(header.get("layers") or {}),
+            "facts": found.get("facts") or {}, "spaces": found.get("spaces") or {}}
 
 
 def found_part(found_path=None):
     """found_read() of the found layer at `found_path` (default FOUND_PATH): the one way a bake stage reads found.json."""
-    with open(found_path or FOUND_PATH) as handle:
-        return found_read(json.load(handle))
+    return found_read(found_layer.load(found_path))
 
 
 def found_bake(map_path, found_path=FOUND_PATH, allow_stale=False):
@@ -68,8 +62,7 @@ def found_bake(map_path, found_path=FOUND_PATH, allow_stale=False):
     the rooms of an old layout. `allow_stale` turns the stamp's refusal into a warning."""
     run_it = "run `./run.sh --headless --no-header --script tools/found.gd -- --map=%s bake-input`" % os.path.abspath(map_path)
     try:
-        with open(found_path) as handle:
-            found = json.load(handle)
+        found = found_layer.load(found_path)
     except (OSError, ValueError) as error:
         sys.exit("cannot read %s (%s); give --spaces FILE" % (found_path, error))
     read = found_read(found)

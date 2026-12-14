@@ -421,7 +421,10 @@ def file_sha(path):
 def digest(kind, path):
     """What a read sees now: a file's sha256, a path's kind and size, a folder's names; "none" where nothing is."""
     if kind == "f":
-        return file_sha(path) if os.path.isfile(path) else "none"
+        if not os.path.isfile(path):
+            return "none"
+        from bake.shared import found_layer
+        return found_layer.sum_of(path) if found_layer.is_found(path) else file_sha(path)
     if kind == "s":
         stamp = _stamp(path)
         if stamp is None:

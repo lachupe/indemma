@@ -34,8 +34,8 @@ LOWER_DARKER = 0.88
 def aloft_rooms(path=None):
     """{room id} of the rooms drawn up a tree: found.json `bake.aloft` (RoomFacts.canopy_of() CANOPY_BAKE, exported by found bake-input).
     Empty for a found.json written before the export: no side is a canopy then, as before."""
-    from bake.shared.common import PROJECT
-    return _aloft_at(path or os.path.join(PROJECT, "data", "overlays", "found.json"))
+    from bake.shared import found_layer
+    return _aloft_at(path or found_layer.PATH)
 
 
 @code_ran.memo()

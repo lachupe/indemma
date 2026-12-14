@@ -20,10 +20,10 @@ import sys
 
 from bake.inputs import readings_sides, spaces
 from bake.layout_py import map_catalogue, overlay_load, room_positions, rule_settings, space_rules_load
-from bake.shared import paths
+from bake.shared import found_layer, paths
 from bake.shared.common import PROJECT
 
-FOUND_PATH = os.path.join(PROJECT, "data", "overlays", "found.json")
+FOUND_PATH = found_layer.PATH
 WORK_DIR = os.path.join(PROJECT, ".found")
 SIDES_PATH = os.path.join(PROJECT, "data", "overlays", "readings_sides.json")
 

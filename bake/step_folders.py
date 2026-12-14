@@ -45,7 +45,7 @@ import sys
 import time
 
 from bake import recipe
-from bake.shared import common, manifest, paths, reads
+from bake.shared import common, found_layer, manifest, paths, reads
 
 STORE = "store"
 DATA = "data"
@@ -123,6 +123,9 @@ def links(tag):
 
 
 def file_sha(path):
+    """A file's sum as a step's key holds it: the found layer by found_layer.sum_of(), any other file by its bytes."""
+    if found_layer.is_found(path):
+        return found_layer.sum_of(path)
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
         for block in iter(lambda: handle.read(1 << 20), b""):

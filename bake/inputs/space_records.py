@@ -10,7 +10,7 @@ ROOT = store_paths.ROOT
 
 def load_spaces():
     """Every space: the found layer's, a hand space's fields over it (layout_hand.json)."""
-    found = found_part(os.path.join(ROOT, 'data', 'overlays', 'found.json'))['spaces']
+    found = found_part()['spaces']
     hand = store_paths.read_json(os.path.join(ROOT, 'data', 'overlays', 'layout_hand.json'))['spaces']
     out = {k: dict(v) for k, v in found.items()}
     for k, v in hand.items():

@@ -22,13 +22,14 @@ from bake.inputs import sky as room_sky
 from bake.inputs.transform import WHOLE_MAP
 from bake.props import amounts, contents, decide, registry, word_rules
 from bake.props.kinds import REPORT, REPORT_KEY, ROOM, WHY
+from bake.shared import found_layer
 
 NAME = "props"
 INPUTS = ("room.rr", "reading", "entry", "people")
 REACH = WHOLE_MAP
 SKIPPABLE = True
 RUN = {"map": None}
-FOUND_SKY = "data/overlays/found.json#facts#sky"
+FOUND_SKY = found_layer.REL + "#facts#sky"
 REGIONS = "data/overlays/regions.json#areas#"
 
 

@@ -70,7 +70,7 @@ import os
 import re
 import sys
 
-from bake.shared import exit_rule  # noqa: E402
+from bake.shared import exit_rule, found_layer  # noqa: E402
 from bake.inputs import drawn_rooms as rd, room_reading as rr  # noqa: E402
 from bake.inputs import landform_facts as lf  # noqa: E402  (relief cliff rows as blocked sides)
 from bake.inputs import overlay_layer  # noqa: E402
@@ -349,7 +349,7 @@ def hand_sides(paths):
     for path in paths:
         if not os.path.exists(path):
             continue
-        rooms = json.load(open(path, encoding='utf-8')).get('rooms', {})
+        rooms = (found_layer.load(path) if found_layer.is_found(path) else store_paths.read_json(path)).get('rooms', {})
         for key, entry in (rooms.items() if isinstance(rooms, dict) else ()):
             for side, kind in ((entry or {}).get('boundaries') or {}).items() if isinstance(entry, dict) else ():
                 out.setdefault(key, {})[side] = (kind, os.path.basename(path))

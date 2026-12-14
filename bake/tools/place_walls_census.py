@@ -57,6 +57,7 @@ import os
 import struct
 import sys
 
+from bake.shared import found_layer
 from bake.side_pieces import side_miniature as smi
 
 from bake.shared.grid import CELL_UNITS as CELL
@@ -1087,8 +1088,7 @@ def run_exit_windows(world, found_path, map_path=""):
     from bake.shared import mapxml
     with gzip.open(os.path.join(world, "edges.json.gz"), "rt", encoding="utf-8") as handle:
         table = json.load(handle)
-    with open(found_path, encoding="utf-8") as handle:
-        found = json.load(handle)
+    found = found_layer.load(found_path)
     head, rec = read_pieces(os.path.join(world, "side_pieces.bin"))
     rooms = list(mapxml.rooms_of(map_path or mapxml.default_map()))
     return exit_windows(table, found, head, rec, {m.id: (m.x, m.y) for m in rooms}, read_ways(world))
@@ -1152,8 +1152,7 @@ def run_miniatures(world, found_path, map_path=""):
     from bake.shared import mapxml
     with gzip.open(os.path.join(world, "edges.json.gz"), "rt", encoding="utf-8") as handle:
         table = json.load(handle)
-    with open(found_path, encoding="utf-8") as handle:
-        found = json.load(handle)
+    found = found_layer.load(found_path)
     head, rec = read_pieces(os.path.join(world, "side_pieces.bin"))
     cells = {m.id: (m.x, m.y) for m in mapxml.rooms_of(map_path or mapxml.default_map())}
     return miniature_census(table, found, head, rec, cells, read_ways(world))
@@ -1392,8 +1391,7 @@ def run(world, map_path, found_path, ring=False, buildings=False):
     from bake.shared import mapxml
     with gzip.open(os.path.join(world, "edges.json.gz"), "rt", encoding="utf-8") as handle:
         table = json.load(handle)
-    with open(found_path, encoding="utf-8") as handle:
-        found = json.load(handle)
+    found = found_layer.load(found_path)
     rooms = list(mapxml.rooms_of(map_path))
     terrain = {m.id: m.terrain for m in rooms}
     area = {m.id: m.area for m in rooms}
@@ -1412,7 +1410,7 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--world", default="")
     ap.add_argument("--map", default="")
-    ap.add_argument("--found", default=os.path.join(store_paths.ROOT, "data", "overlays", "found.json"))
+    ap.add_argument("--found", default=found_layer.PATH)
     ap.add_argument("--out", default="")
     ap.add_argument("--examples", type=int, default=6)
     ap.add_argument("--rooms", default="")

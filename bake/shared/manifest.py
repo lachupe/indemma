@@ -36,7 +36,7 @@ SCHEMA = 1
 
 
 
-from bake.shared import common, reads, step_rows  # noqa: E402
+from bake.shared import common, found_layer, reads, step_rows  # noqa: E402
 
 _DECLARED = step_rows.read(PROJECT)
 NO_BYTES = step_rows.runner(_DECLARED)
@@ -299,7 +299,7 @@ for _name in godot_variant.TWINNED:
     OUTPUTS[_name] = (OUTPUTS[_name][0], False)
 # The outputs only the bake's own checks read, never the client: kept "bake", so never in the store's world pack (tests/test_bake_manifest.py).
 CHECK_ONLY = frozenset({"corridors.bin", "rock.bin", "far_rivers.bin"})
-RELEASE_COMMITS = ("data/store.json", "data/overlays/found.json", "data/overlays/readings_sides.json")
+RELEASE_COMMITS = ("data/store.json", found_layer.REL, "data/overlays/readings_sides.json")
 # Files of the world pack that another tool writes into data/world (not the bake): tools/reading_targets.py.
 PACK_EXTRAS = {"world": ("reading_targets.json",)}
 
@@ -847,9 +847,12 @@ def _project_sha(path):
 
 def _code_sha(path):
     """The sum of one file of a Godot step: project.godot by project_bytes(), a script by gd_code(), a Python module by source_bytes()
-    (its syntax tree without docstrings, as code_key() holds it), any other file by its bytes; "missing" where it is not there."""
+    (its syntax tree without docstrings, as code_key() holds it), the found layer by found_layer.sum_of(), any other file by its bytes;
+    "missing" where it is not there."""
     if not os.path.isfile(path):
         return "missing"
+    if found_layer.is_found(path):
+        return found_layer.sum_of(path)
     if os.path.basename(path) == GODOT_PROJECT:
         return _project_sha(path)
     if path.endswith(".py"):

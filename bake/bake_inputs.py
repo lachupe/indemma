@@ -23,14 +23,13 @@ import os
 import sys
 
 from bake.inputs import hand_layers
-from bake.shared import hand_layer_files, reads
+from bake.shared import found_layer, hand_layer_files, reads
 from bake.shared.manifest import PROJECT, OUTPUTS, SCHEMA, code_file_sums, code_keys, code_trigger_paths, file_sha, key, knobs, godot_reach, release_commits, stamp_code, step_row, tree_sums
 
 
 INPUTS = {
     "data/world/bake.json": "read",                       # the recipe
-    "data/overlays/found.json": "read",                   # the spaces' `bake` section and header, summed by what the bake reads
-                                                           # (PART_SUMS: bake/inputs/spaces.py found_read())
+    found_layer.REL: "read",
     "data/vocab/step_words.json": "read",                  # bake/shared/vocab.py, read when bake/land/story.py and planes_faces.py are imported
     "data/vocab/terrain_kinds.json": "read",               # bake/shared/vocab.py (bake/shared/common.py WATER_TERRAINS, at import)
     "data/vocab/directions.json": "read",                  # bake/shared/vocab.py, at import: the compass of most bake modules and the reading facts'
@@ -123,15 +122,8 @@ def source_arguments(map_path=None):
 
 @reads.for_caller
 def _found_sum(path):
-    """found.json by what the bake reads of it (bake/inputs/spaces.py found_read()): a rewrite that changes only the header's time must leave
-    the bake fresh. A file that is no JSON is summed as bytes."""
-    from bake.inputs.spaces import found_read
-    try:
-        with open(path) as handle:
-            found = json.load(handle)
-    except ValueError:
-        return file_sha(path)
-    return "read:" + key(found_read(found))
+    """found.json by what the bake reads of it, found_layer.sum_of(): a rewrite that changes no part of its view leaves the bake fresh."""
+    return found_layer.sum_of(path)
 
 
 @reads.for_caller
@@ -324,7 +316,7 @@ def main(argv=None):
 
 
 # input -> its sum where the bake reads only a part of the file (the default: the file's sha256); a pattern's sum takes the project
-PART_SUMS = {"data/overlays/found.json": _found_sum, "data/world_overlay.json": _waterfall_sum,
+PART_SUMS = {found_layer.REL: _found_sum, "data/world_overlay.json": _waterfall_sum,
              "data/overlays/readings_water.json": _water_readings_sum}
 PATTERN_SUMS = {"data/overlays/*.json": _hand_sides_sum}
 ARGUMENT_PART_SUMS = {"found": _found_sum}

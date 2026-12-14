@@ -22,12 +22,12 @@ import collections
 import os
 
 from bake.inputs import folk
-from bake.shared import paths
+from bake.shared import found_layer, paths
 from bake.inputs import overlay_defaults
 from bake.shared.common import PROJECT
 
 BY = "ingest"
-FOUND = "data/overlays/found.json"
+FOUND = found_layer.REL
 
 
 OVERLAY_SECTIONS = overlay_defaults.GROUPS
@@ -44,6 +44,9 @@ LAYERS = _layers()
 
 
 def _read(rel, project):
+    if found_layer.is_found(rel):
+        path = os.path.join(project, rel)
+        return found_layer.load(path) if os.path.exists(path) else {}
     if rel.endswith(".gz"):
         path = os.path.join(project, rel)
         return paths.read_json(path) if os.path.exists(path) else {}
