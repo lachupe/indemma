@@ -1,6 +1,8 @@
 """tests/found_reads_support.py finds each way a reader can turn a missing found.json into a value (ADR 0354), on small sources: a reader
 imported under another name, a caller one level up, an existence test of a default path or of a Path, a handler that raises on one
-branch only, an open() of a name bound to the found layer's path; and it leaves a refusal alone.
+branch only, an open() of a name bound to the found layer's path, a method reached through self, its class or an object, a dotted
+`import a.b.c` call, a handler of any exception type, contextlib.suppress(), two functions of one name, and a path spelled by adding
+strings or with a Path `/`; and it leaves a refusal and a source label alone.
 
     python3 -m unittest tests/test_found_reads_support.py
 """
@@ -25,6 +27,10 @@ def sum_of(path=None):
 
 def found(rel, text):
     return support.fallbacks(support.modules_of({ACCESSOR: ACCESSOR_TEXT, "bake/shared/__init__.py": "", rel: text}))
+
+
+def spelt(rel, text):
+    return support.spelled(support.modules_of({ACCESSOR: ACCESSOR_TEXT, "bake/shared/__init__.py": "", rel: text}))
 
 
 def opened(rel, text):
@@ -118,6 +124,100 @@ def key(path):
 ''')
         self.assertEqual(said, [])
 
+    def test_a_method_reached_through_self(self):
+        said = found("bake/j.py", '''
+from bake.shared import found_layer
+class Store:
+    def part(self, path):
+        return found_layer.load(path)["spaces"]
+    def spaces(self, path):
+        try:
+            return self.part(path)
+        except OSError:
+            return {}
+''')
+        self.assertEqual([line.split()[1] for line in said], ["Store.spaces"], said)
+
+    def test_a_method_reached_through_its_class(self):
+        said = found("bake/k.py", '''
+from bake.shared import found_layer
+class Store:
+    @staticmethod
+    def part(path):
+        return found_layer.load(path)
+def spaces(path):
+    try:
+        return Store.part(path)
+    except OSError:
+        return {}
+''')
+        self.assertEqual([line.split()[1] for line in said], ["spaces"], said)
+
+    def test_a_method_reached_through_an_object(self):
+        said = found("bake/l.py", '''
+from bake.shared import found_layer
+class Store:
+    def found_part(self, path):
+        return found_layer.load(path)
+def spaces(store, path):
+    try:
+        return store.found_part(path)
+    except OSError:
+        return {}
+''')
+        self.assertEqual([line.split()[1] for line in said], ["spaces"], said)
+
+    def test_a_dotted_import(self):
+        said = found("bake/m.py", '''
+import bake.shared.found_layer
+def spaces(path):
+    try:
+        return bake.shared.found_layer.load(path)
+    except OSError:
+        return {}
+''')
+        self.assertEqual(len(said), 1, said)
+
+    def test_a_handler_of_any_exception_type(self):
+        said = found("bake/n.py", '''
+from bake.shared import found_layer
+class NoRecord(Exception):
+    pass
+def spaces(path):
+    try:
+        return found_layer.load(path)
+    except NoRecord:
+        return {}
+''')
+        self.assertEqual(len(said), 1, said)
+
+    def test_contextlib_suppress(self):
+        said = found("bake/o.py", '''
+import contextlib
+from bake.shared import found_layer
+def spaces(path):
+    with contextlib.suppress(OSError):
+        return found_layer.load(path)
+    return {}
+''')
+        self.assertEqual(len(said), 1, said)
+
+    def test_two_functions_of_one_name_stay_apart(self):
+        said = found("bake/p.py", '''
+from bake.shared import found_layer
+def spaces(path):
+    def helper(where):
+        return found_layer.load(where)
+    return helper(path)
+def words(path):
+    def helper(where):
+        return {}
+    try:
+        return helper(path)
+    except OSError:
+        return {}
+''')
+        self.assertEqual(said, [])
 
 class Opens(unittest.TestCase):
     def test_an_open_of_a_name_bound_to_the_found_path(self):
@@ -138,6 +238,26 @@ def read(root):
         return handle.read()
 ''')
         self.assertEqual(said, [])
+
+
+class Spelled(unittest.TestCase):
+    def test_strings_added(self):
+        self.assertEqual(len(spelt("tools/q.py", '''
+WHERE = "data/overlays/" + "found" + ".json"
+''')), 1)
+
+    def test_a_path_divided(self):
+        self.assertEqual(len(spelt("tools/r.py", '''
+from pathlib import Path
+def where(root):
+    return Path(root) / "data" / "overlays" / "found.json"
+''')), 1)
+
+    def test_a_source_label_is_no_path(self):
+        self.assertEqual(spelt("tools/s.py", '''
+def label():
+    return {"source": "found.json"}
+'''), [])
 
 
 if __name__ == "__main__":

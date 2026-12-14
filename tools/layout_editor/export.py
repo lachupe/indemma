@@ -116,6 +116,8 @@ def room_mapedits(root, selected, map_rooms, rooms_by_key):
 
 
 def space_names(spaces, hand, root):
+    """(space id, name) of each space: the hand name, else the found layer's, else its display word. The editor reads only
+    spaces[id].name of found.json, which its view carries whole; retired, held, maze and aloft are bake inputs it needs none of."""
     found = found_layer.load(root / found_layer.REL) if (root / found_layer.REL).is_file() else {}
     for space_id, record in spaces.items():
         display = record.get("display", "")

@@ -433,25 +433,11 @@ class OneAccessor(unittest.TestCase):
         self.assertEqual(found_reads_support.opens(modules, {"bake/layout_py/found_review.py"}), [])
 
     def test_no_tool_names_the_found_layer_by_its_path(self):
-        """A ratchet at 0 for tools/: no tool spells found.json's path (`overlays/found.json`, or "found.json" joined onto a folder);
-        each takes found_layer.PATH or REL and reads through found_layer.load() (its view, or document() for an authoring tool)."""
-        offenders = []
-        for base, _dirs, names in os.walk(os.path.join(ROOT, "tools")):
-            for name in sorted(names):
-                if not name.endswith(".py"):
-                    continue
-                path = os.path.join(base, name)
-                rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
-                with open(path, encoding="utf-8") as handle:
-                    tree = ast.parse(handle.read(), path)
-                joined = {id(arg) for node in ast.walk(tree) if isinstance(node, ast.Call) and getattr(node.func, "attr", "") == "join"
-                          for arg in node.args}
-                for node in ast.walk(tree):
-                    if isinstance(node, ast.Constant) and isinstance(node.value, str) and not any(c.isspace() for c in node.value) \
-                            and ("overlays/found.json" in node.value or (node.value == "found.json" and id(node) in joined)):
-                        offenders.append("%s:%d %r" % (rel, node.lineno, node.value[:60]))
-        self.assertEqual(sorted(offenders), [])
-
+        """A ratchet at 0 (tests/found_reads_support.py spelled()): no source in bake/ or tools/ but the accessor spells found.json's path,
+        however it is built (a literal, constants added, an f-string, a join or a Path `/`); each takes found_layer.PATH or REL and reads
+        through found_layer.load() (its view, or document() for an authoring tool)."""
+        modules = found_reads_support.load_modules(ROOT, folders=("bake", "tools"))
+        self.assertEqual(found_reads_support.spelled(modules), [])
 
 if __name__ == "__main__":
     unittest.main()
