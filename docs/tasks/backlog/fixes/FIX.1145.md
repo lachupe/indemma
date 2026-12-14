@@ -1,13 +1,15 @@
 ---
 id: "FIX.1145"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Codex"
-stage: "gate"
+owner: "unassigned"
+landed: "0fc5d52c029f 2026-12-15"
+stage: "shots"
 branch: "fix/ux-review-dec14"
+stage_note: "landed 2026-12-15; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1145 — Keep reader content and communication replies tied to the visible selection and session

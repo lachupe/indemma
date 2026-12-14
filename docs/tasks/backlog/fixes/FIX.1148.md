@@ -1,13 +1,15 @@
 ---
 id: "FIX.1148"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Codex"
-stage: "gate"
+owner: "unassigned"
+landed: "7d4601d88117 2026-12-15"
+stage: "shots"
 branch: "fix/ux-review-dec14"
+stage_note: "landed 2026-12-15; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1148 — Include creature models used by room props in the loading stand-in catalogue

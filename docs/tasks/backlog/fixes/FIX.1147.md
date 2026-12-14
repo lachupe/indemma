@@ -1,13 +1,15 @@
 ---
 id: "FIX.1147"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Codex"
-stage: "gate"
+owner: "unassigned"
+landed: "0fc5d52c029f 2026-12-15"
+stage: "shots"
 branch: "fix/ux-review-dec14"
+stage_note: "landed 2026-12-15; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1147 — Inset the pre-game controls and dismiss Start-up details when opening Settings

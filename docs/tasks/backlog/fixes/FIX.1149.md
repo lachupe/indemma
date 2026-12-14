@@ -1,13 +1,15 @@
 ---
 id: "FIX.1149"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
-owner: "Codex"
-stage: "gate"
+owner: "unassigned"
+landed: "0fc5d52c029f 2026-12-15"
+stage: "shots"
 branch: "fix/ux-review-dec14"
+stage_note: "landed 2026-12-15; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # FIX.1149 — Exercise the current layout loading steps in the Start-up monitor smoke test
