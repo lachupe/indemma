@@ -1306,15 +1306,14 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
     owner's stones are written (commit()), a key that cedes part of its line laid by candidates() round that part. Nothing laid is taken away.
     `memo`: a bake.side_pieces.side_keys.Memo: each key's candidates from the piece store where nothing it reads changed (the same stones, computed once)."""
     c = prepare(world, edges, doc, ground, flat, bridges)
-    P = sys.modules[__name__]
     edges, by_key, sides, geos, pieces, held, why, counts = c.edges, c.by_key, c.sides, c.geos, c.pieces, c.held, c.why, c.counts
     c.over_ways, c.small_gaps = {"over": {}, "twin": {}}, {}
-    R = city_ring.plan_ring(P, world, edges, by_key, geos, ground, c.index, held, counts)
+    R = city_ring.plan_ring(sys.modules[__name__], world, edges, by_key, geos, ground, c.index, held, counts)
     c.towered = city_ring.tower_spans(R, geos); c.tower_gate = frozenset(R["gate_side"]); c.gate_yield = frozenset(R["gate_yield"])
     if memo is not None:
         memo.view(c)
     first = memo.first(c, sorted(geos), candidates) if memo is not None else {k: candidates(c, k) for k in sorted(geos)}
-    placed = city_ring.place_rings(P, R, lambda k: first[k]["stones"] if k in first else (), world, c.city, held, why, counts, c.wall_extra)
+    placed = city_ring.place_rings(sys.modules[__name__], R, lambda k: first[k]["stones"] if k in first else (), world, c.city, held, why, counts, c.wall_extra)
     ringed = placed["owned"] & set(first)
     stones = {k: placed["pieces"][k] if k in ringed else first[k]["stones"] for k in first}
     quiet = {k for k, o in first.items() if not o["stones"] and not o["landed"] and not o["held"]}
@@ -1337,14 +1336,14 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
     for key in sorted(c.tower_gate | set(c.towered)):
         if key in first and first[key]["stones"] and not pieces.get(key) and key not in whole:
             why.setdefault(key, "gate tower")
-    sb.lay_lips(P, lips, ground, c.index, counts, pieces, geos, c.by_kind, c.by_role); sb.lay_steps(P, steps, ground, counts, pieces, geos, c.by_kind, c.by_role, c.index); sk.lay_posts(P, sides, geos, ground, c.index, pieces, c.by_kind, c.by_role, counts, {k: sm.scale_of(world, by_key.get(k) or {"key": k}) for k in pieces}, given); cd.lay(P, world, edges, ground, c.index, counts, pieces, geos, c.by_kind, c.by_role)
+    sb.lay_lips(sys.modules[__name__], lips, ground, c.index, counts, pieces, geos, c.by_kind, c.by_role); sb.lay_steps(sys.modules[__name__], steps, ground, counts, pieces, geos, c.by_kind, c.by_role, c.index); sk.lay_posts(sys.modules[__name__], sides, geos, ground, c.index, pieces, c.by_kind, c.by_role, counts, {k: sm.scale_of(world, by_key.get(k) or {"key": k}) for k in pieces}, given); cd.lay(sys.modules[__name__], world, edges, ground, c.index, counts, pieces, geos, c.by_kind, c.by_role)
     counts["kit_drawn_to_support"] += sk.seat(pieces, ground)
     plan_edges = stretches.edges_of(by_key, dict(pieces, **{k: () for k in ceded}))
     inside_pass = {k: stretches.minus(v, c.to_outside.get(k) or []) for k, v in ceded.items()}
     c.failures["T0"] += [(key, "ceded %.2f-%.2f, its owner laid nothing" % span) for key, span in stretches.unclosed(world["rooms"], plan_edges, pieces, inside_pass, c.ways, c.joined)]
     held.update({k: "model" for k, rec in sides.items() if held.get(rec.get("same_as")) == "model"})
     why.update({k: "aloft_unlaid" for k, rec in sides.items() if rec.get("same_as") and k in by_key and k not in c.city and sm.up_tree(world, by_key[k])})
-    census.mark(P, world, by_key, sides, pieces)
+    census.mark(sys.modules[__name__], world, by_key, sides, pieces)
     interface, city, made_fine, landed = c.interface, c.city, c.made_fine, c.landed
     gate_cuts = {k: r["cut"] for k, r in (R.get("rows") or {}).items() if r.get("gate") and r.get("cut") and (k in ringed or k in (R["result"].get("apart") or {}))}
     return {"gate_cuts": gate_cuts, "past_stretch": past_stretch(pieces, geos, {k: sm.scale_of(world, by_key.get(k) or {"key": k}) for k in pieces}), "open_gaps": open_gaps(c, ground, memo), "pieces": pieces, "ring": ring, "over_ways": c.over_ways["over"], "twin_ways": c.over_ways["twin"], "sides": sides, "geos": geos, "ways": c.ways, "index": c.index, "counts": counts, "failures": c.failures, "by_kind": c.by_kind, "by_role": c.by_role,

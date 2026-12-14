@@ -353,10 +353,12 @@ class Modules:
         self.names = {}
         self.returners = {}
         self.lost = {}
+        self.held_by = {}
         changed = True
         while changed:
             changed = False
             self.lost = {}
+            self.held_by = {}
             for rel, source in sources.items():
                 for node in ast.walk(source.tree):
                     held = self.modules(rel, node)
@@ -489,10 +491,12 @@ class Modules:
         if isinstance(parent, (ast.Assign, ast.AnnAssign)) and parent.value is node:
             targets = parent.targets if isinstance(parent, ast.Assign) else [parent.target]
             if all(isinstance(t, ast.Name) for t in targets):
+                self.held_by[(rel, node.lineno, node.col_offset)] = "a module bound to a name: " + ast.unparse(parent)
                 return any([self._add(self.names, self._key(rel, parent, t.id), held) for t in targets])
         if isinstance(parent, ast.Return):
             scope = self.enclosing(rel, parent)
             if scope is not None and scope in source.tree.body:
+                self.held_by[(rel, node.lineno, node.col_offset)] = "a function returning a module: " + ast.unparse(parent)
                 return self._add(self.returners, (rel, id(scope)), held)
         if isinstance(parent, ast.keyword) and parent.arg is not None:
             call = self.parents[rel].get(id(parent))
@@ -530,9 +534,6 @@ def _parameters(function):
 def dynamic_reads(sources, runners=(), scope=None):
     out = []
     held = Modules(sources, runners)
-    for (rel, line, _column), said in held.lost.items():
-        if _in(rel, scope):
-            out.append("%s:%d %s" % (rel, line, said[:90]))
     for rel, source in sources.items():
         if not _in(rel, scope):
             continue
@@ -558,6 +559,20 @@ def dynamic_reads(sources, runners=(), scope=None):
                 said = ast.unparse(node)
             if said:
                 out.append("%s:%d %s" % (rel, node.lineno, said[:80]))
+    return sorted(set(out))
+
+
+def module_values(sources, runners=(), scope=None):
+    """Where a project module is held as a value but by an import binding or the module naming itself (sys.modules[__name__],
+    type(self).__module__): a name bound to one (`m = x`, `P = sys.modules[__name__]`), a function returning one, one stored in a
+    container or an attribute or handed to a class or a method. A module handed straight to a project function stays allowed: its
+    parameter is followed (Modules)."""
+    held = Modules(sources, runners)
+    out = []
+    for table in (held.held_by, held.lost):
+        for (rel, line, _column), said in table.items():
+            if _in(rel, scope):
+                out.append("%s:%d %s" % (rel, line, said[:90]))
     return sorted(set(out))
 
 
