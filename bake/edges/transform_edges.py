@@ -183,13 +183,13 @@ def main(argv=None):
     from bake.shared.store import Store, store_path
     if argv is None and os.environ.get("PYTHONHASHSEED") != "0":
         os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, PYTHONHASHSEED="0"))
-    parser = transform.arguments("The edge table (every side of every room one edge) on the piece store: " + FILE + ".", None)
+    parser = transform.arguments("The edge table (every side of every room one edge) on the piece store: " + FILE + ".", False)
     parser.add_argument("--report", default=None, help="the step's report: edges by kind, the unplaced exits")
     a = parser.parse_args(argv)
     RUN.update(map=a.map or paths.map_path(), report=a.report)
     store = Store(a.store or store_path())
     try:
-        transform.run(sys.modules[__name__], store, RUN["map"], a.out, a.readings, ingest=not a.no_ingest)
+        transform.run(sys.modules[__name__], store, RUN["map"], None, a.readings, ingest=not a.no_ingest)
     except (edge_pieces.NoRoomKey, NotTheEmit, FaceHole, NoLayout, checks.Problems) as error:
         print("edges: %s; nothing put, no file written" % error, file=sys.stderr)
         return 1
