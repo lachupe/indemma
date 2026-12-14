@@ -53,7 +53,7 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 - [MAPEDIT.1322](docs/tasks/backlog/mapedits/MAPEDIT.1322.md) there is no exit north (open, P1)
 - [MAPEDIT.1324](docs/tasks/backlog/mapedits/MAPEDIT.1324.md) Still no walls covering space left and right from this entrance into the cave (open, P1)
 - [MAPEDIT.1325](docs/tasks/backlog/mapedits/MAPEDIT.1325.md) western room needs to block exitns north and south. This is an instance icon, it has to take care of (open, P1)
-- [MAPEDIT.1328](docs/tasks/backlog/mapedits/MAPEDIT.1328.md) this is top of a burial mound, lets place the room like 1west of this on, some 1U 1W of the lower to (open, P1)
+- [MAPEDIT.1328](docs/tasks/backlog/mapedits/MAPEDIT.1328.md) this is top of a burial mound, lets place the room like 1west of this on, some 1U 1W of the lower to (needs-verification, P1)
 - [MAPEDIT.1329](docs/tasks/backlog/mapedits/MAPEDIT.1329.md) there could be more ruins (open, P1)
 - [MAPEDIT.1330](docs/tasks/backlog/mapedits/MAPEDIT.1330.md) this room must ne higher and actually above previous, its a tower (open, P1)
 - [MAPEDIT.1332](docs/tasks/backlog/mapedits/MAPEDIT.1332.md) move the room next to its western room. also it must be in the same instance as western room (open, P1)
@@ -77,4 +77,4 @@ P0 blocks verification; P1 geometry/editor/presentation; P2 other product work; 
 
 More: `python3 tools/task_index.py list --priority=P1`.
 
-Accounting: 3329 records; blocked=2; done=1987; needs-review=3; needs-verification=139; open=953; parked=20; superseded=225.
+Accounting: 3329 records; blocked=2; done=1987; needs-review=3; needs-verification=140; open=952; parked=20; superseded=225.

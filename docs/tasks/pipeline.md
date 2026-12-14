@@ -4,9 +4,9 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); on the user's own word a landed ticket no picture judges goes to `user` by `task_index.py stage ID ask-user --why=...` (ADR 0294); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 55, gate 21, package 0, baking 0, shots 117, live 0, user 0 (193 in flight).
+Counts: fixing 54, gate 21, package 0, baking 0, shots 118, live 0, user 0 (193 in flight).
 
-## fixing (55) — a worker is on it
+## fixing (54) — a worker is on it
 
 - [FIX.121](../../docs/tasks/backlog/fixes/FIX.121.md) Tall falls outdoors: a flat-topped table with sheer straight faces (open, P1) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.432](../../docs/tasks/backlog/fixes/FIX.432.md) The exit out of 5532 is unrecognisable: only some rock on the ground (open, P1) — no branch — verification 2026-12-01: failed, see the record
@@ -16,7 +16,6 @@ Counts: fixing 55, gate 21, package 0, baking 0, shots 117, live 0, user 0 (193 
 - [MAPEDIT.1299](../../docs/tasks/backlog/mapedits/MAPEDIT.1299.md) well, this is an instance with two entrances, but right now it looks… (open, P1) — no branch — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1320](../../docs/tasks/backlog/mapedits/MAPEDIT.1320.md) 93651 Inside a Small Stone Building (the sentry box on the Road to Th… (open, P1) — fix/sentry-box-93651 — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1322](../../docs/tasks/backlog/mapedits/MAPEDIT.1322.md) there is no exit north (open, P1) — fix/mapedit-1322-north — verification 2026-12-03: failed, see the record
-- [MAPEDIT.1328](../../docs/tasks/backlog/mapedits/MAPEDIT.1328.md) this is top of a burial mound, lets place the room like 1west of this… (open, P1) — mapedit/remeasure-one-room — Verify the prepared burial mound move on the world-stage baseline, then check both rooms and their connecting exit.
 - [FIX.94](../../docs/tasks/backlog/fixes/FIX.94.md) An angular shard at the elven gate's right jamb (open, P2) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.99](../../docs/tasks/backlog/fixes/FIX.99.md) The Hidden Camp's rock cap is not seen from the room it is entered fr… (open, P2) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.226](../../docs/tasks/backlog/fixes/FIX.226.md) A Great Hall (34276): a stretched, shattered rock band between the wa… (open, P2) — no branch — verification 2026-12-01: failed, see the record
@@ -96,7 +95,7 @@ none
 
 none
 
-## shots (117) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
+## shots (118) — landed (its own Fixes: trailer, or tied to a root whose package changed its rooms' print), waiting for off-screen screenshot verification
 
 - [FIX.1087](../../docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it… (needs-verification, P0) — fix/release-map-shape — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1089](../../docs/tasks/backlog/fixes/FIX.1089.md) Tests read maps that never went through the bake: made-up maps and ha… (needs-verification, P0) — fix/release-fixture-bake — landed 2026-12-11, test-only: python3 tools/verify_tickets.py prove FIX.1089 (no pictures)
@@ -127,6 +126,7 @@ none
 - [FIX.1121](../../docs/tasks/backlog/fixes/FIX.1121.md) Up in a Tree (1379) has two ground levels: the deck and a dark see-th… (needs-verification, P1) — no branch — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1129](../../docs/tasks/backlog/fixes/FIX.1129.md) Looting does not work (ground loot / click / dialog) (needs-verification, P1) — no branch — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1130](../../docs/tasks/backlog/fixes/FIX.1130.md) Client Settings UI: overlapping lines, stray footer help wall, offlin… (needs-verification, P1) — no branch — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [MAPEDIT.1328](../../docs/tasks/backlog/mapedits/MAPEDIT.1328.md) this is top of a burial mound, lets place the room like 1west of this… (needs-verification, P1) — mapedit/remeasure-one-room — landed 2026-12-14; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1353](../../docs/tasks/backlog/mapedits/MAPEDIT.1353.md) make this room an instance, i guess (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1373](../../docs/tasks/backlog/mapedits/MAPEDIT.1373.md) there should be no walls to the south i think. Also there is some str… (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1374](../../docs/tasks/backlog/mapedits/MAPEDIT.1374.md) make the icon smaller a a bit more to the east (needs-verification, P1) — no branch — landed 2026-12-09; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply

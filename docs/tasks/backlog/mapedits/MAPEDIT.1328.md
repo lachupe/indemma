@@ -1,16 +1,17 @@
 ---
 id: "MAPEDIT.1328"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "1350e92dc247f7bfcd577faf2e63c8b8"
 requested_at: "2026-12-01T20:35:47Z"
-stage: "fixing"
+landed: "d81a8090bfe0 2026-12-14"
+stage: "shots"
 branch: "mapedit/remeasure-one-room"
-stage_note: "Verify the prepared burial mound move on the world-stage baseline, then check both rooms and their connecting exit."
+stage_note: "landed 2026-12-14; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1328 — this is top of a burial mound, lets place the room like 1west of this on, some 1U 1W of the lower to
