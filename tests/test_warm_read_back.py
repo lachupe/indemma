@@ -21,7 +21,7 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)
-from bake.land import water_falls
+from bake.land import house_solve, water_falls
 from bake.land import story
 from bake.room_rules import settle_input
 from bake.land import solve_regions
@@ -64,6 +64,8 @@ def solve_window(ctx, region):
     return {"block": list(region), "shifts": ctx.story_shifts, "rooms": sorted(inside),
             "spots": {i: [ctx.rooms[i]["x"], ctx.rooms[i]["y"]] for i in sorted(inside)},
             "elevation": [row for row in story.read_elevation_entries(overlays) if ids.get(row[1]) in inside],
+            "houses": sorted(house_solve.held(ctx.spaces or {}, set().union(*[s["rooms"] for s in (ctx.spaces or {}).values()]), set(),
+                                              rooms=copy.deepcopy(ctx.rooms), ids=ids)[0] & inside),
             "falls": [f for f in water_falls.hand_falls(ctx.rooms, ids, path=os.path.join(overlays, "readings.json")) if f["top"] in inside],
             "cliffs": sorted(c for c in side_hand.sea_cliffs(ctx.args.map, overlays) if c[0] in inside)}
 
@@ -283,7 +285,7 @@ class KeyedByValue(Fixture, unittest.TestCase):
     layout's `wall_kit`) and a found refresh that rewrites only found.json's header read every window back; an `elevation` (the readings' or
     the layout's), a hand `waterfall`, a sea cliff's `side_kinds` or a room's position in found.json's `bake` solves the windows holding that
     room, and no other, as does a settle row of one room (its storey, a settle floor), a second room moved in found.json's `bake` and a space
-    (the windows holding its rooms or a room with a way into them); a house line of the layout's spaces is taken whole by every window."""
+    (the windows holding its rooms or a room with a way into them). The house lines: HouseLines."""
 
     @classmethod
     def setUpClass(cls):
@@ -354,11 +356,6 @@ class KeyedByValue(Fixture, unittest.TestCase):
         edited = self.solving_after(layout=dict(self.entry(38, wall_kit="timber"), spaces={}))
         self.assert_solving(edited, [])
 
-    def test_a_house_line_of_the_layout_solves_every_window(self):
-        edited = self.solving_after(layout={"rooms": {}, "spaces": {"s1": {"house_model": "mill", "rooms": ["mm:38"]}}})
-        for name in PASSES:
-            self.assertEqual(edited[name][0].solving, edited[name][0].blocks, name)
-
     def test_a_settle_floor_of_one_room_solves_the_windows_holding_it(self):
         edited = self.solving_after(settle=dict(self.settle, bridges=["38"]))
         self.assert_solving(edited, self.holding(38))
@@ -411,6 +408,55 @@ class KeyedByValue(Fixture, unittest.TestCase):
         edited = self.solving_after(found=found_layer(room_one=(7, 0, 0)))
         self.assert_solving(edited, self.holding(1))
         self.assertEqual(edited["real"][1][self.holding(1)[0]]["spots"]["1"], [7, 0])
+
+
+class HouseLines(Fixture, unittest.TestCase):
+    """The layout's house lines reach every window whole (house_solve.lines()): a mill space of rooms 20 and 21, its line naming 20; an edit
+    of `rooms`, `house_join` or `house_apart` changes the rooms the solve holds and solves every window, one of `house_under` solves every window."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.start()
+        cls.found["bake"]["spaces"] = {"space:mill": {"rooms": ["20", "21"], "front": "19 east", "footprint": [], "portals": []}}
+        cls.layout = {"rooms": {}, "spaces": {"space:mill": {"house_model": "mill", "rooms": ["mm:20"]}}}
+        write_json(os.path.join(cls.overlays, "layout_hand.json"), cls.layout)
+        cls.bake()
+        cls.warm = cls.bake()
+
+    solving_after = KeyedByValue.solving_after
+
+    def line(self, **fields):
+        return {"rooms": {}, "spaces": {"space:mill": dict(self.layout["spaces"]["space:mill"], **fields)}}
+
+    def houses(self, edited):
+        return sorted({room for result in edited["real"][1].values() for room in result["houses"]})
+
+    def assert_every_window(self, edited):
+        for name in PASSES:
+            self.assertEqual(edited[name][0].solving, edited[name][0].blocks, name)
+
+    def test_the_line_holds_its_room(self):
+        self.assertEqual(self.houses(self.warm), ["20"])
+
+    def test_an_edit_of_the_lines_rooms(self):
+        edited = self.solving_after(layout=self.line(rooms=["mm:21"]))
+        self.assert_every_window(edited)
+        self.assertEqual(self.houses(edited), ["21"])
+
+    def test_an_edit_of_house_join(self):
+        edited = self.solving_after(layout=self.line(house_join=["mm:21"]))
+        self.assert_every_window(edited)
+        self.assertEqual(self.houses(edited), ["20", "21"])
+
+    def test_an_edit_of_house_apart(self):
+        edited = self.solving_after(layout=self.line(house_apart=True))
+        self.assert_every_window(edited)
+        self.assertEqual(self.houses(edited), [])
+
+    def test_an_edit_of_house_under(self):
+        edited = self.solving_after(layout=self.line(house_under=True))
+        self.assert_every_window(edited)
+        self.assertEqual(self.houses(edited), ["20"])
 
 
 class HandedNames(unittest.TestCase):
