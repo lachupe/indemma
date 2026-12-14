@@ -760,9 +760,9 @@ class Memos(unittest.TestCase):
 
 class ImportData(Fixture):
     """A value a module's body made from a data file at import is an input of the code that reads it: the data file joins the record, read
-    directly at import or through a memo filled before the import, and a changed data file makes the recorded set stale."""
+    directly at import or through a memo filled before the import. A data change leaves code current and invalidates the data channel."""
 
-    def test_a_data_file_read_at_import_keys_the_code_that_reads_its_value(self):
+    def test_import_data_changes_the_data_channel_only(self):
         table = os.path.join(self.root, self.pkg, "table.json")
         write(table, '{"v": 1}')
         write(self.path("loader"), """\
@@ -802,13 +802,16 @@ class ImportData(Fixture):
             module = __import__(self.pkg + "." + name, fromlist=["get"])
             with self.step() as run:
                 self.assertEqual(module.get(), 1)
-            recorded[name] = run.code()
-            self.assertIn(self.pkg + "/table.json", recorded[name])
-            self.assertTrue(code_ran.unchanged(recorded[name], self.root))
+            recorded[name] = run.code(), run.data_sums()
+            self.assertNotIn(self.pkg + "/table.json", recorded[name][0])
+            self.assertIn(table, recorded[name][1])
+            self.assertTrue(code_ran.unchanged(recorded[name][0], self.root))
         write(table, '{"v": 2}')
         for name in ("direct", "through"):
-            self.assertFalse(code_ran.unchanged(recorded[name], self.root), name)
-            self.assertFalse(code_ran.hit(recorded[name], self.root), name)
+            from bake.shared import call_cache
+            code, data = recorded[name]
+            self.assertTrue(code_ran.unchanged(code, self.root), name)
+            self.assertFalse(all(call_cache.holds(path, sha) for path, sha in data.items()), name)
 
     def write_loader(self):
         write(os.path.join(self.root, self.pkg, "table.json"), '{"v": 1}')
@@ -830,7 +833,8 @@ class ImportData(Fixture):
         loader.load()
         with self.step() as run:
             self.assertEqual(loader.load(), {"v": 1})
-        self.assertIn(self.pkg + "/table.json", run.code())
+        self.assertNotIn(self.pkg + "/table.json", run.code())
+        self.assertIn(os.path.join(self.root, self.pkg, "table.json"), run.data_sums())
 
     def test_a_runner_read_during_an_import_is_no_import_data(self):
         write(os.path.join(self.root, self.pkg, "table.json"), '{"v": 1}')
@@ -884,12 +888,18 @@ class ImportData(Fixture):
             from bake.shared import words
             from bake.shared import code_ran
             files = [os.path.realpath(path) for path in (sys.modules["__main__"].__file__, service_addresses.__file__, words.__file__)]
-            print(json.dumps([sorted(code_ran.close({path})) for path in files] + [code_ran.unchanged(code_ran.sums(code_ran.close({files[0]})))]))
+            out = []
+            for path in files:
+                with code_ran.Run("entry", spooled=False, callers=False) as run:
+                    run.take(code_ran.sums({path}))
+                out.append(run.data_sums())
+            from bake.shared import call_cache
+            print(json.dumps(out + [all(call_cache.holds(path, sha) for path, sha in out[0].items())]))
             """) % (ROOT, ROOT, ROOT)
         done = subprocess.run([sys.executable, "-c", probe], cwd=ROOT, check=True, capture_output=True, text=True)
         script, library, bake, kept = json.loads(done.stdout)
         self.assertIn(os.path.join(os.path.realpath(ROOT), "tools", "store_paths.py") + code_ran.UNKNOWN, script)
-        self.assertEqual([path for path in library + bake if path.endswith(code_ran.UNKNOWN)], [])
+        self.assertEqual([path for path in list(library) + list(bake) if path.endswith(code_ran.UNKNOWN)], [])
         self.assertFalse(kept)
 
 if __name__ == "__main__":

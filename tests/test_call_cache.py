@@ -20,6 +20,9 @@ class CallCacheTest(unittest.TestCase):
         with open(self.src, "w") as handle:
             handle.write("one")
         self.calls = 0
+        self.run = code_ran.step("cache test")
+        self.run.__enter__()
+        self.addCleanup(self.run.__exit__, None, None, None)
 
     def tearDown(self):
         os.environ.pop("MUME_CACHE", None)
@@ -176,9 +179,9 @@ class CallCacheTest(unittest.TestCase):
         self.assertEqual(again.prune(keep_bytes=0), 0)
         with open(self.src, "w") as handle:
             handle.write("changed")
-        self.assertIs(again.load(key), call_cache.MISS)          # the file the task read
+        self.assertIs(again.load(key), call_cache.MISS)
         moved = call_cache.TaskStore(folder, [self.src])
-        self.assertNotEqual(moved.key("task", [b"one", b"two"]), key)      # ... which is a named file of the store too
+        self.assertNotEqual(moved.key("task", [b"one", b"two"]), key)
         self.assertEqual(moved.prune(keep_bytes=0), 1)
 
     def test_another_checkout_never_hits(self):
@@ -191,6 +194,41 @@ class CallCacheTest(unittest.TestCase):
             call_cache.CHECKOUT = held
         self.assertEqual(self.calls, 2)
 
+    def test_memo_data_is_checked_on_call_and_task_cache_hits(self):
+        from unittest import mock
+        with mock.patch.dict(os.environ, {"MUME_BAKE_CALL_CACHE": "on"}):
+            @code_ran.memo()
+            def loaded():
+                with open(self.src) as handle:
+                    return handle.read()
+
+            loaded()
+            calls = []
+            def compute():
+                calls.append(1)
+                return loaded()
+
+            def kept():
+                return call_cache.kept("memo", [], [], [], compute)
+
+            self.assertEqual(kept(), "one")
+            with code_ran.step("call hit") as hit:
+                self.assertEqual(kept(), "one")
+            self.assertIn(self.src, hit.data_sums())
+            self.assertEqual(calls, [1])
+            tasks = call_cache.TaskStore(os.path.join(self.dir, "memo-tasks"))
+            value, files, code = call_cache.recorded(compute)
+            tasks.save("memo", value, files, code)
+            with code_ran.step("task hit") as hit:
+                self.assertEqual(tasks.load("memo"), "one")
+            self.assertIn(self.src, hit.data_sums())
+            with open(self.src, "w") as handle:
+                handle.write("new input")
+            loaded.cache_clear()
+            self.assertEqual(kept(), "new input")
+            self.assertEqual(calls, [1, 1, 1])
+            self.assertIs(tasks.load("memo"), call_cache.MISS)
+
     def test_off_always_runs(self):
         os.environ["MUME_BAKE_CALL_CACHE"] = "off"
         try:
@@ -199,6 +237,41 @@ class CallCacheTest(unittest.TestCase):
         finally:
             os.environ.pop("MUME_BAKE_CALL_CACHE")
         self.assertEqual(self.calls, 2)
+
+
+class CacheEligibility(unittest.TestCase):
+    def test_an_unrecorded_test_cannot_create_call_or_task_entries(self):
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as folder, mock.patch.dict(os.environ, {"MUME_CACHE": folder, "MUME_BAKE_CALL_CACHE": "on"}):
+            calls = []
+            for _ in range(2):
+                self.assertEqual(call_cache.kept("unrecorded", [], [], [], lambda: calls.append(1) or 7), 7)
+            self.assertEqual(calls, [1, 1])
+            self.assertIsNone(call_cache.TaskStore.open("unrecorded"))
+            store = call_cache.TaskStore(os.path.join(folder, "tasks"))
+            store.save("key", 7, [], {"unit.py": "sum"})
+            self.assertFalse(os.path.exists(store.path("key")))
+            self.assertEqual(os.listdir(folder), ["tasks"])
+
+    def test_a_tools_entry_with_unknown_import_data_cannot_use_the_cache(self):
+        from unittest import mock
+        main = os.path.join(code_ran.TOOLS, "unknown_entry.py")
+        with mock.patch.object(sys.modules["__main__"], "__file__", main, create=True), \
+                mock.patch.dict(code_ran.IMPORT_DATA, {main: {main + code_ran.UNKNOWN}}):
+            with code_ran.step("entry"):
+                self.assertFalse(call_cache.enabled())
+
+    def test_an_arbitrary_span_does_not_authorize_cache_writes(self):
+        with code_ran.span("untrusted caller"):
+            self.assertFalse(call_cache.enabled())
+
+    def test_step_and_tools_entries_authorize_caches(self):
+        from unittest import mock
+        with mock.patch.dict(os.environ, {"MUME_BAKE_CALL_CACHE": "on"}):
+            with code_ran.step("release"):
+                self.assertTrue(call_cache.enabled())
+            with mock.patch.object(sys.modules["__main__"], "__file__", os.path.join(code_ran.TOOLS, "example.py"), create=True):
+                self.assertTrue(call_cache.enabled())
 
 
 if __name__ == "__main__":

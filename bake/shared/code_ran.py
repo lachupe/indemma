@@ -17,9 +17,9 @@ step's spool). Records nest: a file joins every record running, except that a st
 holds only the code that made its own pieces). native.library(name) hands its kernel's source to the record (kernel()). A memo (memo()) keeps the
 files its fill ran and hands them to the running record on a hit. A result read back from a cache hands its recorded code (saw()). A file's sum is the
 one it had when it joined the record: a file edited while the record ran is held as CHANGED, which no later sum equals. A set never depends on what
-the process ran before. The data files a module's body read while it was imported (directly or through a memo) join every record that module's
-code joins (IMPORT_DATA, close()): a value made at import from a data file is an input like the code that reads it. A memo's entry keeps the
-data its fill read and hands it on at every hit, to the records running as its code (saw()) and to the module being imported. A read is
+the process ran before. The data files a module's body read while it was imported (directly or through a memo) join the separate data channel of every record
+that module's code joins (IMPORT_DATA, hand_up()). A memo's entry keeps the data its fill read and hands it on at every hit to the records'
+data channel and to the module being imported. Code sets contain only code; a step keys tables beside code and ingests per-room data (ADR 0356). A read is
 the computation's or the runner's by whose(), the one rule bake/shared/reads.py keys by too: the runner's reads are no data of any module.
 The audit hook (_opened()) sees reads from this module's import on, so the import of a module loaded before it is not seen: no module under
 bake/ and no tools library reads data at import before this module is loaded (tests/test_bake_import_contracts.py, ImportReads, a ratchet
@@ -331,10 +331,12 @@ class Run:
     already closed (saw(), a forked worker's spool). `stamps`: each file's (mtime, size) when it joined. `begun`: the stack's frames when it began,
     held while it runs: a function started under it while an import runs is import time."""
 
-    def __init__(self, name, root=ROOTS, spooled=True, boundary=False, callers=True, data=False):
+    def __init__(self, name, root=ROOTS, spooled=True, boundary=False, callers=True, data=False, release=False):
         self.name = name
-        self.data = set() if data else None
+        self.data = set()
+        self.filling = data
         self.boundary = boundary
+        self.release = release
         self.callers = callers
         self.root = tuple(_real(base) for base in roots(root))
         self.under = tuple(base + os.sep for base in self.root)
@@ -362,7 +364,7 @@ class Run:
         self.resumers = [_code_key(f.f_code) for f in frames if f.f_code.co_flags & GENERATING]
         _RESUMERS.update(self.resumers)
         _STACK.append(self)
-        if self.data is not None:
+        if self.filling:
             _FILLS.append(self)
         _use_tool()
         if self.callers:
@@ -407,7 +409,9 @@ class Run:
             finally:
                 os.close(handle)
             for line in data.decode().splitlines():
-                if line and line not in self.files:
+                if line.startswith("data\t"):
+                    self.data.add(line[5:])
+                elif line and line not in self.files:
                     self.files.add(line)
                     self.stamps.setdefault(line, _stamp(line))
 
@@ -428,6 +432,7 @@ class Run:
             return self.closing[1]
         closed = close(self.ran, self.root, self.codes.values()) | (self.files - self.ran)
         closed = {path for path in closed if path not in runner_files()}
+        _data_held(self, {data for path in closed for data in IMPORT_DATA.get(path, ())})
         for path in closed:
             self.stamps.setdefault(path, _stamp(path))
         if os.getpid() != self.owner:
@@ -436,6 +441,9 @@ class Run:
                     for path in closed - run.files:
                         _spool(run.spool, path)
                     run.files.update(closed)
+                    for path in self.data:
+                        _spool(run.spool, "data\t" + path)
+                    run.data.update(self.data)
         self.closing = (state, closed)
         return closed
 
@@ -449,6 +457,19 @@ class Run:
             self.summed = (len(closed), held)
         return dict(self.summed[1])
 
+    def data_sums(self):
+        """The data channel, by absolute path and the sum of what the bake reads; found layers use their view."""
+        from bake.shared import call_cache
+        self.hand_up()
+        return {path: call_cache.read_sha(path) for path in sorted(self.data)}
+
+    def tables(self):
+        """The project data a step keys beside code, excluding per-room inputs."""
+        from bake.shared import call_cache, manifest
+        self.hand_up()
+        return {name_of(path, self.root): call_cache.read_sha(path) for path in sorted(self.data)
+                if path.startswith(self.under) and not manifest.per_room_data(path, self.root[-1])}
+
 
 def step(name, root=ROOTS):
     """The record of a step run in this process, from its entry on. A step record is a boundary: the files an inner step record sees stay out of
@@ -456,9 +477,9 @@ def step(name, root=ROOTS):
     return Run(name, root, boundary=True)
 
 
-def span(name, root=ROOTS):
+def span(name, root=ROOTS, release=False):
     """A record that is not a step (a story pass, a cache's making): it takes the files of every step and span running inside it."""
-    return Run(name, root)
+    return Run(name, root, release=release)
 
 
 def current():
@@ -620,29 +641,39 @@ class Kept:
     key is the same: the code is the one that made its pieces. Data is never code: `data_current` says whether the tables are the same, and a
     step whose tables changed runs (fresh() is False) with its code still current. A step's pieces all name its one set, so a set that changed
     makes all of them redone; a run that redid only some pieces adds its files to the set it found current (settle()), so the set always
-    covers every piece."""
+    covers every piece. A fourth field lists the recorded data paths, so the next run checks their sums before deciding freshness."""
 
     def __init__(self, tx, step_name, state, static="", data=None, join=True):
         self.step, self.static = step_name, static
-        self.data = data_state(data or {})
+        from bake.shared import manifest
+        self.declared = dict(data or {})
         self.new = state is None
         key, _, rest = (state or "").partition("|")
-        held, _, held_data = rest.partition("|")
+        held, _, fields = rest.partition("|")
+        held_data, _, dynamic = fields.partition("|")
+        recorded_data = dict(item.rpartition("=")[::2] for item in held_data.split(",") if item)
+        self.dynamic = manifest.table_sums({name: recorded_data.get(name, "") for name in json.loads(dynamic)} if dynamic else {})
+        self.data = data_state(dict(self.dynamic, **self.declared))
         self.key = key
         self.recorded = load(tx, step_name, key)
-        self.current = not self.new and held == static and bool(self.recorded) and unchanged(self.recorded)
+        self.current = not self.new and bool(dynamic) and held == static and bool(self.recorded) and unchanged(self.recorded)
         self.tables = data_changed(held_data, self.data)
-        self.data_current = not self.new and not self.tables
+        self.data_current = not self.new and not self.tables and not any(name.endswith(UNKNOWN) for name in self.dynamic)
         if self.current and join:
             saw_set(self.recorded)
+            _handed(frozenset(os.path.join(manifest.PROJECT, name) for name in self.dynamic))
         if self.new:
             self.why = "new"
         elif held != static:
             self.why = "the Godot reach"
+        elif not dynamic:
+            self.why = "no data channel recorded"
         elif not self.recorded:
             self.why = "no set kept"
         elif not self.current:
             self.why = ", ".join(changed_files(self.recorded)[:4]) or "none"
+        elif any(name.endswith(UNKNOWN) for name in self.dynamic):
+            self.why = "unknown import data"
         else:
             self.why = "data: " + ", ".join(self.tables[:4]) if self.tables else "none"
 
@@ -659,17 +690,20 @@ class Kept:
     def settle(self, tx, run):
         """Keep the code set after `run` (the step's record, ended): the found set joined with what ran when it was current, else what ran. Returns
         the state to store (the step row's code)."""
-        key = self.hold(tx, run).partition("|")[0]
+        state = self.hold(tx, run)
+        key = state.partition("|")[0]
         if self.key and self.key != key:
             drop(tx, self.step, self.key)
         self.key = key
-        return "%s|%s|%s" % (key, self.static, self.data)
+        return state
 
     def hold(self, tx, run):
         """The state settle() would keep, its set put and nothing dropped: the code of a run still going (the step's checkpoint, bake/shared/dirty.py)."""
         ran = run.code()
         kept = dict(self.recorded, **ran) if self.current and self.recorded else ran
-        return "%s|%s|%s" % (keep(tx, self.step, kept) if kept else "", self.static, self.data)
+        dynamic = dict(self.dynamic if self.current else {}, **run.tables())
+        self.data = data_state(dict(dynamic, **self.declared))
+        return "%s|%s|%s|%s" % (keep(tx, self.step, kept) if kept else "", self.static, self.data, json.dumps(sorted(dynamic)))
 
     def line(self, read_back, redone):
         """The step's one line: how many of its pieces were read back and how many were redone for the code or the data, and which files."""
@@ -680,7 +714,7 @@ class Kept:
 
 IMPORT_DATA = collections.defaultdict(set)
 NOT_DATA = (".py", ".pyc", ".pyi", ".so")
-UNKNOWN = "|import data unknown"
+UNKNOWN = " (import data unknown)"
 TOOLS = os.path.join(os.path.realpath(PROJECT), "tools") + os.sep
 _GENERATION = [0]
 _BODIES = {}
@@ -733,22 +767,29 @@ def _import_data(paths, module):
         _GENERATION[0] += 1
 
 
+def _data_held(run, data):
+    added = set(data) - run.data
+    run.data.update(added)
+    if run.spool is not None and os.getpid() != run.owner:
+        for path in added:
+            _spool(run.spool, "data\t" + path)
+
+
 def _handed(data):
-    """The data files a memo's entry holds, handed on at a fill and at every hit: to the memo fills running, to every record running as the
-    entry's code is (saw()), and to the module being imported (IMPORT_DATA)."""
+    """The data files a memo's entry holds, handed on at a fill and at every hit: to every running record's data
+    channel and to the module being imported (IMPORT_DATA)."""
     if not data:
         return
-    for run in _FILLS:
-        run.data.update(data)
-    saw(data, once=True)
-    if _import_running():
-        _import_data(data, _importing(sys._getframe(1)))
+    module = _importing(sys._getframe(1)) if _import_running() else None
+    for run in _FILLS if module is not None else receivers():
+        _data_held(run, data)
+    _import_data(data, module)
 
 
 def _opened(event, args):
     """A data file the computation opens for reading while a memo fills or a module's body is imported: it joins the memo fills running and
     the module's IMPORT_DATA. The runner's reads (whose()) are no data."""
-    if event != "open" or _MAKING or not (_FILLS or _import_running()):
+    if event != "open" or _MAKING or not (_STACK or _import_running()):
         return
     file, mode, flags = args
     if not isinstance(file, (str, bytes)) or (any(c in mode for c in "wax+") if isinstance(mode, str) else bool(flags & (os.O_WRONLY | os.O_RDWR))):
@@ -760,10 +801,10 @@ def _opened(event, args):
     if whose(caller) == MACHINERY:
         return
     held = {path}
-    for run in _FILLS:
-        run.data.update(held)
-    if _import_running():
-        _import_data(held, _importing(caller))
+    module = _importing(caller) if _import_running() else None
+    for run in _FILLS if module is not None else receivers():
+        _data_held(run, held)
+    _import_data(held, module)
 
 
 def _loaded_before():
@@ -1196,7 +1237,7 @@ def _close(files, root, codes=()):
                 boot[held].add(scope)
                 out.add(held)
                 queue.append(held)
-    return out | {data for path in out if path not in runner for data in IMPORT_DATA.get(path, ()) if data.startswith(under)}
+    return out
 
 
 CacheInfo = collections.namedtuple("CacheInfo", "hits misses maxsize currsize")

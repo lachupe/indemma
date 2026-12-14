@@ -21,12 +21,22 @@ import pickle
 from bake.shared import code_ran
 from bake.shared.common import env, log
 
-VERSION = b"call-cache 2"
+VERSION = b"call-cache 3"
 KEEP = 4
 
 
+def enabled():
+    """Only a recorded release step or a tools entry may use persistent whole-result caches."""
+    import sys
+    main = getattr(sys.modules.get("__main__"), "__file__", "")
+    if main and any(path.endswith(code_ran.UNKNOWN) for path in code_ran.IMPORT_DATA.get(os.path.realpath(main), ())):
+        return False
+    return env("MUME_BAKE_CALL_CACHE", "on") != "off" and (
+        any(run.boundary or run.release for run in code_ran.receivers()) or bool(main) and os.path.realpath(main).startswith(code_ran.TOOLS))
+
+
 def cache_dir(label):
-    if env("MUME_BAKE_CALL_CACHE", "on") == "off":
+    if not enabled():
         return None
     from bake.shared import paths as store_paths
     return store_paths.cache(os.path.join("bake-calls", label))
@@ -61,6 +71,8 @@ def holds(path, sha):
 def read_sha(path):
     """file_sha() of a file a call opened: by the view where the call read it through the found layer's accessor."""
     from bake.shared import found_layer
+    if path.endswith(code_ran.UNKNOWN):
+        return code_ran.UNKNOWN
     return file_sha(path, viewed=os.path.abspath(path) in found_layer.VIEWED)
 
 
@@ -69,7 +81,7 @@ def files_under(folder):
     return sorted(os.path.join(base, name) for base, _dirs, names in os.walk(folder) for name in names if os.path.isfile(os.path.join(base, name)))
 
 
-CHECKOUT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))      # this checkout (worktree): every entry is scoped to it
+CHECKOUT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
 def _base_key(args):
@@ -132,6 +144,7 @@ def kept(label, args, named, outputs, call, roots=None):
         recorded = dict(entry["files"])
         if all(n in recorded and holds(p, recorded[n]) for n, p in named_at.items()) and all(
                 (p := path_of(n)) is not None and holds(p, sha) for n, sha in entry["files"]) and code_ran.hit(entry.get("code")):
+            code_ran._handed(frozenset(path_of(n) for n, _sha in entry["files"]))
             for out, data in zip(outputs, entry["outputs"]):
                 os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
                 with open(out, "wb") as handle:
@@ -143,7 +156,8 @@ def kept(label, args, named, outputs, call, roots=None):
         value = call()
     written = {os.path.abspath(p) for p in outputs}
     handed = {os.path.abspath(p) for p in named}
-    read = {p for p in record.paths if os.path.isfile(p)} - handed
+    inputs = ran.data_sums()
+    read = ({p for p in record.paths if os.path.isfile(p)} | set(inputs)) - handed
     if (read | handed) & written:
         log("  %s: not kept (the call rewrites a file it reads)" % label)
         return value
@@ -165,16 +179,18 @@ def kept(label, args, named, outputs, call, roots=None):
     return value
 
 
-MISS = object()        # TaskStore.load(): no entry
+MISS = object()
 
 
 def recorded(call):
-    """(call()'s value, [(path, sha256)] of the files it opened for reading, the code the step has run so far (code_ran.code(), None when no record
-    runs)): what a task run in a pool's process hands back for TaskStore.save()."""
-    with _Record() as record:
+    """A task's value, data dependencies and recorded code for TaskStore.save(), including import and memo inputs that it did not reopen."""
+    with _Record() as record, code_ran.span("task") as ran:
         value = call()
+    code = ran.code()
+    files = dict(ran.data_sums())
+    files.update((p, read_sha(p)) for p in record.paths if os.path.isfile(p))
     code_ran.settle()
-    return value, sorted((p, read_sha(p)) for p in record.paths if os.path.isfile(p)), code_ran.code()
+    return value, sorted(files.items()), code
 
 
 class TaskStore:
@@ -189,7 +205,7 @@ class TaskStore:
 
     @classmethod
     def open(cls, label, named=()):
-        if env("MUME_BAKE_CALL_CACHE", "on") == "off":
+        if not enabled():
             return None
         from bake.shared import paths as store_paths
         return cls(store_paths.cache(os.path.join("bake-tasks", label)), named)
@@ -228,10 +244,13 @@ class TaskStore:
             return MISS
         if not all(holds(p, sha) for p, sha in entry["files"]) or not code_ran.hit(entry.get("code")):
             return MISS
+        code_ran._handed(frozenset(p for p, _sha in entry["files"]))
         self.used.add(key)
         return entry["value"]
 
     def save(self, key, value, files, code=None):
+        if not enabled():
+            return
         path = self.path(key)
         try:
             partial = "%s.%d.part" % (path, os.getpid())

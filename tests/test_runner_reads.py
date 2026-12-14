@@ -131,6 +131,30 @@ class WhoseRead(unittest.TestCase):
         self.assertEqual([name for name in self.names(recording) if name.endswith(".json")], ["p/data/none.json", "p/data/one.json"])
         self.assertIn(["l", "p/data", reads.digest("l", os.path.join(self.folder, "data"))], recording.fingerprint({self.folder: "p"}))
 
+    def test_json_helpers_attribute_import_and_memo_data_to_their_caller(self):
+        import importlib
+        import uuid
+        sys.path.insert(0, self.folder)
+        self.addCleanup(sys.path.remove, self.folder)
+        for suffix, reader in (("json", "paths.read_json"), ("json.gz", "paths.read_json"), ("json", "paths.file_stamp")):
+            name = "caller_" + uuid.uuid4().hex
+            table = self.write("data/" + name + "." + suffix, "{}")
+            if suffix.endswith("gz"):
+                import gzip
+                with gzip.open(table, "wt") as handle:
+                    handle.write("{}")
+            module_path = self.write(name + ".py", "from bake.shared import paths, code_ran\n"
+                                     "TABLE = " + reader + "(" + repr(table) + ")\n"
+                                     "@code_ran.memo()\ndef load():\n    return " + reader + "(" + repr(table) + ")\n")
+            module = importlib.import_module(name)
+            self.addCleanup(sys.modules.pop, name, None)
+            self.assertIn(table, code_ran.IMPORT_DATA[os.path.realpath(module_path)])
+            module.load()
+            with code_ran.Run("hit", root=self.folder, spooled=False, callers=False) as run:
+                module.load()
+            self.assertIn(table, run.data_sums())
+            self.assertNotIn("data/" + name + "." + suffix, run.code())
+
     def test_a_memo_s_fill_reads_for_the_step_though_the_runner_calls_it(self):
         one = self.write("data/one.json", "{}")
 

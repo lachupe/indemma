@@ -324,11 +324,19 @@ class ImportReads(unittest.TestCase):
         self.assertEqual(said, {"bake.early": {"read": ["bake/table.json"], "failed": None}, "bake.user": {"read": ["bake/table.json"], "failed": None},
                                 "bake.gone": {"read": [], "failed": "ModuleNotFoundError: No module named 'bake.gone'"}})
 
+    def test_a_tools_library_import_failure_is_reported(self):
+        root = self.project(**{"tools/broken_library.py": "raise ImportError('required dependency missing')\n",
+                               "bake/user.py": "import broken_library\n"})
+        names = support.tools_libraries(root)
+        self.assertEqual(names, ["broken_library"])
+        self.assertEqual(support.import_reads(root, names), {
+            "broken_library": {"read": [], "failed": "ImportError: required dependency missing"}})
+
     def test_bake_and_the_tools_libraries_have_none(self):
         bake = support.modules_under(ROOT)
         said = support.import_reads(ROOT, bake + support.tools_libraries(ROOT))
         self.assertEqual({name: held["read"] for name, held in said.items() if held["read"]}, {})
-        self.assertEqual({name: held["failed"] for name, held in said.items() if name in bake}, {})
+        self.assertEqual({name: held["failed"] for name, held in said.items() if held["failed"]}, {})
 
 
 if __name__ == "__main__":

@@ -18,7 +18,7 @@ from bake import bake_inputs, step_folders
 from bake.inputs import spaces
 from bake.inputs import ingest
 from bake.layout_py import found_fresh, found_tool, layout_found, layout_load, overlay_load, space_rules_load
-from bake.shared import call_cache, found_layer, manifest, reads
+from bake.shared import call_cache, code_ran, found_layer, manifest, reads
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import found_reads_support  # noqa: E402
@@ -215,24 +215,11 @@ class Records(Folder):
     """A read the bake records or caches keys the found layer by its view, however the reader reached it: a recording (bake/shared/reads.py),
     the bytes and stat of the file included, whatever the file is called; the call cache and the task store (bake/shared/call_cache.py)."""
 
-    def recorded(self, path):
-        rec = reads.start()
-        try:
-            found_layer.sum_of(path)
-            found_layer.load(path)
-        finally:
-            reads.stop(rec)
-        return rec.fingerprint()
-
-    def assert_holds(self, path, rewrite, change):
-        seen = self.recorded(path)
-        self.assertIn("v", {kind for kind, _name, _sum in seen})
-        self.assertFalse({kind for kind, _name, _sum in seen} & {"f", "s"}, seen)
-        rewrite()
-        self.assertTrue(reads.unchanged(seen, {os.path.abspath(path): path}), seen)
-        self.assertEqual(self.recorded(path), seen)
-        change()
-        self.assertFalse(reads.unchanged(seen, {os.path.abspath(path): path}))
+    def setUp(self):
+        super().setUp()
+        self.run = code_ran.step("found cache test")
+        self.run.__enter__()
+        self.addCleanup(self.run.__exit__, None, None, None)
 
     def test_a_recording_keys_it_by_the_view_bytes_and_stat_included(self):
         self.write(FOUND)
