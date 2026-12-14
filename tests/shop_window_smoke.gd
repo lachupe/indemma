@@ -156,6 +156,7 @@ func run() -> void:
 	check_rows()
 	check_purse()
 	check_buy_and_show()
+	check_late_show()
 	check_filters()
 	check_pieces()
 	check_narrow_price()
@@ -978,3 +979,36 @@ func check_long_and_repeated() -> void:
 	check(root.find_children("ShopWindow*", "", true, false).size() == windows, "and still one shop window")
 	check(trade.operations.size() <= TradeState.OPERATIONS_KEPT, "the finished operations kept are bounded: %d" % trade.operations.size())
 	carry([])
+
+func check_late_show() -> void:
+	open_with(HELMS)
+	shop.choose(513)
+	shop.show_chosen()
+	var request: String = trade.current
+	shop.choose(636)
+	finish("done", {"text": "First description."})
+	check(shop.show_pane.text == "Not seen yet", "Show cannot describe the newly selected row")
+	shop.choose(513)
+	check(shop.show_pane.text == "First description.", "Show follows the requested row")
+	feed("MMapper.Trade.Operation", {"id": request, "action": "shop.show", "status": "done", "text": "Duplicate."})
+	check(shop.show_pane.text == "First description." and shop.mine.is_empty(), "finished operations detach once")
+	var quiet := QuietRead.new()
+	app.add_child(quiet)
+	quiet.playing = true
+	quiet.quiet = 1
+	quiet.send_package = link.send_package
+	feature.ctx.session.quiet = quiet
+	shop.choose(636)
+	check(shop.show_chosen() == "quiet", "Show can use a quiet request")
+	shop.choose(513)
+	quiet.finish({"status": "done", "lines": ["Second description."]})
+	check(shop.show_pane.text == "First description.", "a quiet reply cannot overwrite the visible row")
+	shop.choose(636)
+	check(shop.show_pane.text == "Second description.", "quiet Show remembers its original row")
+	shop.show_chosen()
+	open_with(HELMS)
+	shop.choose(636)
+	quiet.finish({"status": "done", "lines": ["Previous visit."]})
+	check(shop.show_pane.text == "Not seen yet", "a closed visit cannot fill a new shop window")
+	feature.ctx.session.quiet = null
+	quiet.queue_free()

@@ -37,6 +37,7 @@ var important_log: ImportantLog = null
 var transcript: TranscriptFilter = null
 ## MUME's viewer: every viewed text, whole (MMapper.View.Text, FIX.847); the session writes each into the Transcript.
 var viewed: ViewedTexts = ViewedTexts.new()
+var _terminal_tail: String = ""
 var text_reader: TextReaderState = null
 var comms_feed: CommsFeed = null
 var skill_intel: SkillIntelState = null
@@ -63,6 +64,18 @@ var trade: TradeState = null
 var map_match: MapMatch = MapMatch.new()
 ## The clock they share (use_clock()).
 var clock: SessionClock = SessionClock.new()
+
+func feed_terminal(text: String, go_ahead: bool) -> void:
+	var batch: String = _terminal_tail + text
+	var cut: int = batch.length() if go_ahead else batch.rfind("\n") + 1
+	_terminal_tail = batch.substr(cut)
+	if cut == 0 and not go_ahead:
+		return
+	var lines: String = batch.left(cut)
+	if text_reader != null:
+		text_reader.feed_terminal(lines, go_ahead)
+	if skill_intel != null:
+		skill_intel.feed_terminal(lines, go_ahead)
 
 func _init() -> void:
 	HeldNodes.own(self)
@@ -126,6 +139,7 @@ func forget(reason: String) -> void:
 	if reason == IN_VOID:
 		room_contents.forget()
 		return
+	_terminal_tail = ""
 	gmcp.forget()
 	viewed.forget()
 	if text_reader != null:

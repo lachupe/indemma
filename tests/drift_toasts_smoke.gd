@@ -24,6 +24,9 @@ func run() -> void:
 	check_eq(notices.drift(), notices.ROW, "a new toast pushes the older ones down by its row, to rise back")
 	notices.advance(0.1)
 	check(notices.drift() > 0.0 and notices.drift() < notices.ROW, "and they drift up over time, not at once: %s" % [notices.drift()])
+	check(not notices.line_rect(0).intersects(notices.line_rect(1)) and notices.clip_contents,
+		"the sliding rows stay apart and inside the notices area")
+	check_eq(notices.line_at(notices.line_rect(0).get_center()), 0, "the tooltip follows the moving row")
 	notices.advance(EffectNotices.DRIFT_SECONDS)
 	check_eq(notices.drift(), 0.0, "until they stand in their places")
 
@@ -35,5 +38,11 @@ func run() -> void:
 
 	notices.advance(EffectNotices.LIFETIME + EffectNotices.FADE)
 	check(notices.lines.is_empty(), "every toast fades by itself")
+	for key: String in ["strength", "shield", "armour", "bless", "strength", "haste"]:
+		notices.add(key, "gained")
+	check(words(notices).has("Strength gained ×2") and not words(notices).has("Shield gained"),
+		"a burst keeps a refreshed notice ahead of the oldest one")
+	notices.affects.clear()
+	check(notices.lines.is_empty() and not notices.is_processing(), "session changes clear the old character's notices")
 	notices.free()
 	end_test(1 if failed else 0)

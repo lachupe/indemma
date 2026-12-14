@@ -187,7 +187,6 @@ func set_badge(button_name: String, count: int) -> void:
 func repaint() -> void:
 	for child: Node in get_children():
 		if child is Button:
-			HudStyle.frame_grounds(child as Button)
 			if (child as Button).icon != null:
 				tint(child as Button)
 			var badge := child.get_node_or_null("Badge") as BadgeOverlay

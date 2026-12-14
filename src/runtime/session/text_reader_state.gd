@@ -37,6 +37,8 @@ var room_docs: Array[Dictionary] = []
 var room_board_title: String = "Room Board"
 var room_fixture: Dictionary = {"available": false, "label": "", "target": "", "kind": ""}
 
+var dismissed: bool = false
+var page_requested: bool = false
 var pager_active: bool = false
 var pager_prompt: String = ""
 var pager_pct: int = -1
@@ -70,6 +72,8 @@ func _init() -> void:
 	name = "TextReaderState"
 
 func forget() -> void:
+	dismissed = false
+	page_requested = false
 	var had_unread: bool = total_global_unread() > 0
 	var was_paging: bool = pager_active
 	var had_room: bool = bool(room_fixture.get("available", false))
@@ -146,10 +150,18 @@ func refresh_command_for_room() -> String:
 		return "read " + (target if not target.is_empty() else "sign")
 	return "look " + (target if not target.is_empty() else "board")
 
+func awaiting_reply() -> bool:
+	return not _capturing_mode.is_empty() or pager_active
+
+func dismiss_request(scope: String) -> void:
+	if awaiting_reply() and _pending_scope == scope:
+		dismissed = true
+
 func note_command(raw_command: String) -> void:
 	var cmd: String = raw_command.strip_edges()
 	var lower: String = cmd.to_lower()
-	if lower.is_empty() and pager_active:
+	if pager_active and lower in ["", "b", "back", "r", "redisp", "redisplay"]:
+		page_requested = true
 		_clear_captures()
 		return
 	if pager_active and (lower == "q" or lower == "quit"):
@@ -160,9 +172,8 @@ func note_command(raw_command: String) -> void:
 		_list_stream_started = false
 		_clear_captures()
 		return
-	if pager_active and (lower == "b" or lower == "back" or lower == "r" or lower == "redisp" or lower == "redisplay"):
-		_clear_captures()
-		return
+	if not awaiting_reply():
+		dismissed = false
 	var words: PackedStringArray = lower.split(" ", false)
 	if words.is_empty():
 		return
@@ -422,6 +433,8 @@ func _refers_to_room_post(verb: String) -> bool:
 	return verb == "read" and _pending_section not in GLOBAL_BOARDS
 
 func on_viewed(title: String, text: String) -> void:
+	if not awaiting_reply():
+		dismissed = false
 	var clean_title: String = title.strip_edges()
 	var raw_ansi: String = text.replace("\r", "")
 	var body: String = AnsiText.plain(raw_ansi)
@@ -444,6 +457,7 @@ func on_viewed(title: String, text: String) -> void:
 	document_opened.emit(scope, doc)
 
 func add_map_disc(title: String, disc_text: String) -> Dictionary:
+	dismissed = false
 	var clean_title: String = title.strip_edges() if not title.strip_edges().is_empty() else "Locate Vision"
 	var raw_ansi: String = disc_text.replace("\r", "")
 	var clean_body: String = AnsiText.plain(raw_ansi)
@@ -582,6 +596,8 @@ func feed_terminal(text: String, go_ahead: bool = false) -> void:
 	if AnsiText.plain(raw_text).is_empty() and not go_ahead:
 		return
 	var raw_lines: PackedStringArray = raw_text.split("\n", true)
+	if not raw_lines.is_empty() and raw_lines[-1].is_empty():
+		raw_lines.resize(raw_lines.size() - 1)
 	var saw_pager_prompt: bool = false
 	for raw_line: String in raw_lines:
 		var line: String = AnsiText.plain(raw_line)
@@ -657,6 +673,7 @@ func _flush_unread_block() -> void:
 		login_unread_noticed.emit(format_unread_summary(), global_unread.duplicate(), first_unread_board())
 
 func _on_pager_prompt(info: Dictionary) -> void:
+	page_requested = false
 	pager_scope = _pending_scope
 	pager_section = _pending_section
 	pager_kind = "help_subjects" if _capturing_mode == "help_subjects" else ("board_list" if _capturing_mode == "board_list" else "doc")
@@ -755,6 +772,7 @@ func _finish_capture_on_prompt() -> void:
 		document_opened.emit(_pending_scope, doc)
 
 func _end_pager() -> void:
+	page_requested = false
 	var was: bool = pager_active
 	pager_active = false
 	pager_prompt = ""

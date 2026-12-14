@@ -44,6 +44,12 @@ static func swallows_letters(key: InputEventKey) -> bool:
 
 ## Puts `node` on top, as if just opened: for a dialog shown again while it was already up (a new examine in the
 ## examine card, the thing card moved to another subject, a trade window brought forward).
+static func present(node: Control) -> void:
+	if node.visible:
+		DialogStack.raise(node)
+	else:
+		node.show()
+
 static func raise(node: Control) -> void:
 	if node != null:
 		node.set_meta(OPENED, next())

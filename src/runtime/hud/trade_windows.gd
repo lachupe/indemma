@@ -60,6 +60,7 @@ var classifier: ItemClassifier = null
 var room_key: String = ""
 ## Who asked an item's question (offer(), repair()), by the request's id: told the keeper's words.
 var _answers: Dictionary = {}
+var _session: int = 0
 ## MMapper's room flags of a shop (as the minimap and the map's labels read them).
 const SHOP_FLAGS: PackedStringArray = ["SHOP", "FOOD_SHOP", "WEAPON_SHOP", "ARMOUR_SHOP", "PET_SHOP"]
 ## The windows in the order they were opened, the last on top: Escape closes the last.
@@ -197,6 +198,8 @@ func close(window: Control) -> void:
 	# What MMapper has not sent yet for a window no longer open is not wanted.
 	if state.busy() and (window.get("mine") as Dictionary).has(state.current):
 		state.cancel(state.current)
+	if window == shop and ctx != null and ctx.session.quiet != null:
+		ctx.session.quiet.cancel_pending(shop)
 	if not shop.visible:
 		set_process(false)
 
@@ -221,6 +224,9 @@ func typing() -> bool:
 ## The link went away: nothing observed outlives it.
 func forget() -> void:
 	close_all()
+	_answers.clear()
+	_purse_doubted = false
+	_session += 1
 	state.clear()
 
 # -- The room and its keepers ---------------------------------------------------------------------
@@ -393,7 +399,7 @@ func show_item(number: int, on_text: Callable) -> bool:
 			on_text.call("Show: %s." % str(reply.get("reason", reply.get("status", "no answer"))))
 		else:
 			on_text.call("\n".join(lines)),
-		AutoCommands.SOURCE_SHOP, text, true)
+		AutoCommands.SOURCE_SHOP, text, true, shop)
 	return way != QuietRead.Way.NONE
 
 ## An item's question that ended without the keeper's words (refused, stopped, failed, cancelled): its asker hears why.
@@ -438,8 +444,9 @@ func reread_after_deal() -> void:
 ## not known; the purse by a quiet `info` (the character sheet's own read).
 ## Once the shop's list is done (MMapper runs one request at a time, and the quiet reads wait for it) the opening reads go.
 func read_unknowns_later() -> void:
+	var visit: int = shop.visit
 	await get_tree().create_timer(0.6).timeout
-	if shop.visible:
+	if shop.visible and shop.visit == visit:
 		read_unknowns()
 
 func read_unknowns() -> bool:
@@ -461,7 +468,10 @@ func inventory_known() -> bool:
 ## so after a deal the read comes when it has finished.
 func read_purse(after: float = 0.0) -> void:
 	if after > 0.0:
+		var session: int = _session
 		await get_tree().create_timer(after).timeout
+		if session != _session:
+			return
 	if ctx == null or not gate().is_empty() or ctx.session.quiet == null:
 		return
 	ctx.session.quiet.ask("info", Callable(), AutoCommands.SOURCE_CHARACTER_SHEET, "info for the purse")

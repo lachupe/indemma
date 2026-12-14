@@ -2,7 +2,6 @@ class_name CommsDrawer
 extends PanelContainer
 
 signal closed
-signal command_requested(command: String)
 signal opened_changed(open: bool)
 
 const SWITCH_ITEMS: Array = [
@@ -12,6 +11,7 @@ const SWITCH_ITEMS: Array = [
 ]
 const BODY_HEIGHT: float = 220.0
 
+var send_command: Callable
 var title := HudStyle.label("Communications", HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
 var server_button := Button.new()
@@ -65,7 +65,7 @@ func _init() -> void:
 		server_menu.add_item(str(SWITCH_ITEMS[index][0]), index)
 	server_menu.id_pressed.connect(func(id: int) -> void:
 		if id >= 0 and id < SWITCH_ITEMS.size():
-			command_requested.emit(str(SWITCH_ITEMS[id][1])))
+			_send(str(SWITCH_ITEMS[id][1])))
 	add_child(server_menu)
 
 	chips_flow.name = "ChannelChips"
@@ -188,10 +188,7 @@ func bind(source: CommsFeed) -> void:
 	rebuild()
 
 func open() -> void:
-	if visible:
-		DialogStack.raise(self)
-	else:
-		show()
+	DialogStack.present(self)
 	scroll_locked = false
 	_new_below = 0
 	if feed != null:
@@ -267,16 +264,18 @@ func jump_to_latest() -> void:
 		bar.value = maxf(bar.min_value, bar.max_value - bar.page)
 	_sync_controls()
 
+func _send(command: String) -> bool:
+	return send_command.is_valid() and bool(send_command.call(command))
+
 func send_reply() -> void:
 	var text: String = reply_input.text.strip_edges()
 	if text.is_empty():
 		return
 	var cmd: String = CommsFeed.reply_command(active_channel, _recipient, text)
-	if cmd.is_empty():
+	if cmd.is_empty() or not _send(cmd):
 		return
 	reply_input.clear()
 	_sync_reply()
-	command_requested.emit(cmd)
 
 func rebuild() -> void:
 	_sync_controls()

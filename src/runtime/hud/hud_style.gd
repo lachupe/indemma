@@ -31,11 +31,13 @@ class TokenBox extends StyleBoxFlat:
 	var ground_token: StringName = &""
 	var ground_alpha: float = -1.0
 	var edge_token: StringName = &""
+	var edge_alpha: float = -1.0
 
-	func _init(ground: StringName = &"", alpha: float = -1.0, edge: StringName = &"") -> void:
+	func _init(ground: StringName = &"", alpha: float = -1.0, edge: StringName = &"", border_alpha: float = -1.0) -> void:
 		ground_token = ground
 		ground_alpha = alpha
 		edge_token = edge
+		edge_alpha = border_alpha
 		paint()
 		var theme: Theme = ThemeDB.get_project_theme()
 		if theme != null and not (ground.is_empty() and edge.is_empty()):
@@ -50,6 +52,8 @@ class TokenBox extends StyleBoxFlat:
 				bg_color = ground
 		if not edge_token.is_empty():
 			var edge: Color = HudStyle.ink(null, edge_token)
+			if edge_alpha >= 0.0:
+				edge.a = edge_alpha
 			if border_color != edge:
 				border_color = edge
 
@@ -696,25 +700,19 @@ static func exit_pill(button: Button, text: String, tone: StringName = &"text") 
 			box.content_margin_bottom = 1.0
 
 static func frame_grounds(button: Button) -> void:
-	var ground := StyleBoxFlat.new()
-	ground.bg_color = ink(button, &"surface_dense")
-	ground.border_color = ink(button, &"outline")
-	ground.set_border_width_all(1)
-	ground.set_corner_radius_all(3)
 	var side: float = 3.0 if button.icon != null else 7.0
-	ground.content_margin_left = side
-	ground.content_margin_right = side
-	ground.content_margin_top = 2.0
-	ground.content_margin_bottom = 2.0
-	ground.anti_aliasing = true
-	var hover: StyleBoxFlat = ground.duplicate()
-	hover.border_color = ink(button, &"focus")
-	var pressed: StyleBoxFlat = hover.duplicate()
-	pressed.bg_color = ink(button, &"button_pressed")
-	var disabled: StyleBoxFlat = ground.duplicate()
-	disabled.border_color = Color(ground.border_color, 0.35)
-	for pair: Array in [["normal", ground], ["hover", hover], ["pressed", pressed], ["hover_pressed", pressed], ["disabled", disabled]]:
-		button.add_theme_stylebox_override(pair[0], pair[1])
+	for state: StringName in BUTTON_STATES:
+		var pressed: bool = state in [&"pressed", &"hover_pressed"]
+		var border: StringName = &"focus" if pressed or state == &"hover" else &"outline"
+		var box := TokenBox.new(&"button_pressed" if pressed else &"surface_dense", -1.0, border, 0.35 if state == &"disabled" else -1.0)
+		box.set_border_width_all(1)
+		box.set_corner_radius_all(3)
+		box.content_margin_left = side
+		box.content_margin_right = side
+		box.content_margin_top = 2.0
+		box.content_margin_bottom = 2.0
+		box.anti_aliasing = true
+		button.add_theme_stylebox_override(state, box)
 
 const DOUBLE_CLICK_SECONDS: float = 0.3
 
@@ -880,9 +878,9 @@ static func _paint_variable_pill(button: Button, pad_x: float = 8.0, radius: int
 static func icon_button(button: Button, icon_texture: Texture2D, tip: String, side: float = HIT) -> Button:
 	if button == null:
 		button = Button.new()
+	button.icon = icon_texture
 	framed_button(button, "", SMALL_SIZE)
 	button.tooltip_text = tip
-	button.icon = icon_texture
 	button.expand_icon = false
 	button.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	button.custom_minimum_size = Vector2(side, side)
@@ -901,4 +899,3 @@ static func _paint_icon_button(button: Button) -> void:
 	button.add_theme_color_override("icon_pressed_color", lit)
 	button.add_theme_color_override("icon_hover_pressed_color", lit)
 	button.add_theme_color_override("icon_disabled_color", Color(ink(button, &"text_dim"), 0.7))
-	frame_grounds(button)

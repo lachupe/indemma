@@ -44,10 +44,7 @@ func _init() -> void:
 
 func open() -> void:
 	refresh()
-	if visible:
-		DialogStack.raise(self)
-	else:
-		show()
+	DialogStack.present(self)
 	place()
 
 func close() -> void:

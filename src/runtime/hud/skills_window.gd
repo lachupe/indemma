@@ -123,7 +123,7 @@ func bind_skills(source: KnownSkills) -> void:
 			rebuild())
 
 func open() -> void:
-	visible = true
+	DialogStack.present(self)
 	rebuild()
 
 ## Asks MUME for its table again, quietly; the summary says when it could not go.

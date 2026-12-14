@@ -119,7 +119,7 @@ func open() -> void:
 		for other: Node in get_tree().get_nodes_in_group(DIALOGS):
 			if other != self and other.has_method("is_open") and other.call("is_open"):
 				other.call("close")
-	window.visible = true
+	DialogStack.present(window)
 	refresh()
 	_since_redraw = 0.0
 	set_process(true)
@@ -127,6 +127,8 @@ func open() -> void:
 
 func close() -> void:
 	window.visible = false
+	if ctx != null and ctx.session.quiet != null:
+		ctx.session.quiet.cancel_pending(self)
 	set_process(false)
 
 ## Escape on the open sheet: frees the pointer when it is held for looking (MouseLook), else closes.
@@ -185,16 +187,17 @@ func on_vitals() -> void:
 ## window's (it waits for the session's gate, FIX.714).
 func ask(command: String, by_player: bool = true) -> void:
 	if not QUIET_SAID.has(command):
+		if ctx == null or not ctx.session.gate.why_not(SessionGate.SEND).is_empty() or not ctx.commands.send_to_mume(command):
+			window.say("Not sent. Check the connection and session.")
+			return
 		sent.append(command)
-		window.say("Sent `%s`; the sheet follows MUME's reply." % command)
+		window.say("Sent `%s`. The sheet follows MUME's reply." % command)
 		window.waiting(command)
-		if ctx != null:
-			ctx.commands.send_to_mume(command, true)
 		return
 	var reader: QuietRead = ctx.session.quiet if ctx != null else null
 	var way: QuietRead.Way = QuietRead.Way.NONE
 	if reader != null:
-		way = reader.ask(command, Callable(), AutoCommands.SOURCE_CHARACTER_SHEET, QUIET_SAID[command], by_player)
+		way = reader.ask(command, Callable(), AutoCommands.SOURCE_CHARACTER_SHEET, QUIET_SAID[command], by_player, null if by_player else self)
 	if way == QuietRead.Way.NONE:
 		window.say("Not asked: MUME is not connected here, or this client does not drive the session.")
 		return

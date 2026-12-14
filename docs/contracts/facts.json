@@ -11344,6 +11344,107 @@
    "drawn_check": "tests/wave4_dialogs_smoke.gd checks that two matches far apart in one paragraph scroll to opposite ends of the article",
    "ticket": "FIX.1145",
    "state": "settled"
+  },
+  {
+   "id": "hud.notice_row",
+   "sees": "each moving notice has the same bounds for its drawing and its tooltip",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/effect_notices.gd:line_rect",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/hud.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/drift_toasts_smoke.gd",
+    "tests/char_moments_smoke.gd",
+    "tests/hud_lower_right_smoke.gd"
+   ],
+   "drawn_check": "tests/drift_toasts_smoke.gd checks that a burst keeps adjacent notices apart and the pointer follows the moving text",
+   "ticket": "FIX.1151",
+   "state": "settled"
+  },
+  {
+   "id": "reader.window_send",
+   "sees": "text window actions use the session gate and the shared command sender, including pager steps",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/text_dialogs.gd:_try_send",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/global_reader_window.gd",
+    "src/runtime/hud/room_reader_window.gd",
+    "src/runtime/hud/skill_intel_window.gd",
+    "src/runtime/hud/comms_drawer.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/wave4_dialogs_smoke.gd"
+   ],
+   "drawn_check": "tests/wave4_dialogs_smoke.gd checks that the offline link sees one permitted command and refused sends preserve drafts",
+   "ticket": "FIX.1152",
+   "state": "settled"
+  },
+  {
+   "id": "reader.terminal_lines",
+   "sees": "the text and skill readers receive complete MUD lines with partial lines confined to one session",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/session_readers.gd:feed_terminal",
+   "record": "",
+   "readers": [
+    "src/runtime/app/session_controller.gd",
+    "src/runtime/session/text_reader_state.gd",
+    "src/runtime/session/skill_intel_state.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/wave4_dialogs_smoke.gd"
+   ],
+   "drawn_check": "tests/wave4_dialogs_smoke.gd checks that split words and pager prompts survive packet boundaries and local notices",
+   "ticket": "FIX.1152",
+   "state": "settled"
+  },
+  {
+   "id": "console.pending_window",
+   "sees": "a closing window can release its unsent quiet requests without disturbing another owner",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/quiet_read.gd:cancel_pending",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/character_sheet.gd",
+    "src/runtime/hud/inventory.gd",
+    "src/runtime/hud/trade_windows.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/character_sheet_smoke.gd",
+    "tests/quiet_read_smoke.gd"
+   ],
+   "drawn_check": "tests/character_sheet_smoke.gd checks that closing a sheet withdraws held and queued refreshes while another request continues",
+   "ticket": "FIX.1152",
+   "state": "settled"
+  },
+  {
+   "id": "shop.description",
+   "sees": "a Show reply belongs to the requested stock number and shop visit",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/shop_window.gd:shown_for",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/trade_windows.gd",
+    "src/runtime/hud/trade_window.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/shop_window_smoke.gd"
+   ],
+   "drawn_check": "tests/shop_window_smoke.gd checks that switching rows or reopening the shop cannot attach old descriptions to another item",
+   "ticket": "FIX.1152",
+   "state": "settled"
   }
  ],
  "mirror_phrases": {

@@ -124,7 +124,7 @@ func open(tab_index: int = 0) -> void:
 	if tab_index >= 0 and tab_index < tabs.get_tab_count():
 		tabs.current_tab = tab_index
 	update_import_preview()
-	visible = true
+	DialogStack.present(self)
 
 func copy_bundle() -> void:
 	var text: String = ClientDocs.bundle()

@@ -37,6 +37,7 @@ func run() -> void:
 		return ticks[0])
 	var notices := EffectNotices.new()
 	root.add_child(notices)
+	notices.size = Vector2(280, 120)
 	var needs := CharNeeds.new()
 	var gate := SessionGate.new()
 	var fighting: Array[bool] = [false]
@@ -87,6 +88,7 @@ func run() -> void:
 	# Round 4: a notice's tooltip says what its effect is; a wound keeps MMapper's detail.
 	affects.take_package({"affects": [{"name": "armour", "since": 100.0}, {"name": "strength", "since": 102.0, "source": "line"}]})
 	affects.take_package({"affects": [{"name": "armour", "since": 100.0}]})
+	notices.advance(EffectNotices.DRIFT_SECONDS)
 	var row: Vector2 = Vector2(4.0, notices.size.y - 4.0)
 	check(notices.line_at(row) == notices.lines.size() - 1 and notices._get_tooltip(row).begins_with("Strength\nStronger"),
 		"a notice's tooltip names the effect and what it does: %s" % notices._get_tooltip(row))

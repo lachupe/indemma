@@ -285,7 +285,7 @@ func add_page(tab: String, page: Control) -> void:
 func open(tab: String = "") -> void:
 	if not tab.is_empty() and tab in TABS:
 		tabs.current_tab = TABS.find(tab)
-	visible = true
+	DialogStack.present(self)
 	for other: String in TABS:
 		if other != current() and not pages.has(other):
 			build(other)

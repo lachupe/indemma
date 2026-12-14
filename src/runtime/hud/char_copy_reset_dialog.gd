@@ -119,7 +119,7 @@ func open(played: String, characters: PackedStringArray, class_ids: PackedString
 	others.disabled = copy_button.disabled
 	classes.disabled = reset_button.disabled
 	note.text = ""
-	visible = true
+	DialogStack.present(self)
 
 func done(words: String) -> void:
 	note.text = words

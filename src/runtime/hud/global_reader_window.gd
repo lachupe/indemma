@@ -234,6 +234,8 @@ func bind(source: TextReaderState) -> void:
 			rebuild_index()
 			_sync_post_nav())
 	state.document_opened.connect(func(scope: String, doc: Dictionary) -> void:
+		if state.dismissed:
+			return
 		if scope == TextReaderState.SCOPE_GLOBAL:
 			var sec: String = str(doc.get("section", "viewed"))
 			if sec in SECTIONS:
@@ -264,23 +266,19 @@ func bind(source: TextReaderState) -> void:
 func open_section(section: String = "") -> void:
 	if section != active_section and section in SECTIONS:
 		select_section(section)
-		_raise_window()
+		DialogStack.present(self)
 	else:
 		open()
 
-func _raise_window() -> void:
-	if visible:
-		DialogStack.raise(self)
-	else:
-		show()
-
 func open() -> void:
-	_raise_window()
+	DialogStack.present(self)
 	_sync_section_controls()
 	rebuild_index()
 	_sync_post_nav()
 
 func close() -> void:
+	if state != null:
+		state.dismiss_request(TextReaderState.SCOPE_GLOBAL)
 	pane.stop_auto_load()
 	visible = false
 	closed.emit()
@@ -295,6 +293,8 @@ func forget() -> void:
 func select_section(section: String) -> void:
 	if not section in SECTIONS:
 		return
+	if section != active_section and state != null:
+		state.dismiss_request(TextReaderState.SCOPE_GLOBAL)
 	pane.stop_auto_load()
 	active_section = section
 	visible_row_limit = ROW_PAGE
@@ -413,8 +413,6 @@ func rebuild_index() -> void:
 func _open_post(num: int) -> void:
 	if num <= 0:
 		return
-	selected_post = num
-	_sync_post_nav()
 	command_requested.emit("%s %d" % [active_section, num])
 
 func _select_doc(doc: Dictionary) -> void:
@@ -476,9 +474,6 @@ func _step_post(delta: int) -> void:
 	if next_num <= 0:
 		return
 	_scroll_to_selected = true
-	selected_post = next_num
-	_ensure_selected_visible()
-	rebuild_index()
 	_open_post(next_num)
 
 func _ensure_selected_visible() -> void:

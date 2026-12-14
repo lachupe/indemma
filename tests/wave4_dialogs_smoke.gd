@@ -6,6 +6,7 @@ var failed: bool = false
 func run() -> void:
 	await check_dialogs_and_layouts()
 	await check_text_dialogs_auto_open()
+	await check_window_link()
 	end_test(1 if failed else 0)
 
 func check_dialogs_and_layouts() -> void:
@@ -51,7 +52,9 @@ func check_dialogs_and_layouts() -> void:
 		room_reader.command_requested.connect(func(cmd: String) -> void:
 			sent.append(cmd)
 			text_reader.note_command(cmd))
-		comms_drawer.command_requested.connect(func(cmd: String) -> void: sent.append(cmd))
+		comms_drawer.send_command = func(cmd: String) -> bool:
+			sent.append(cmd)
+			return true
 		skill_intel.command_requested.connect(func(cmd: String) -> void: sent.append(cmd))
 		skill_intel.open_disc_requested.connect(func(title: String, disc: String) -> void:
 			text_reader.add_map_disc(title, disc)
@@ -225,6 +228,8 @@ func check_dialogs_and_layouts() -> void:
 		room_reader.board_query.text = "#12"
 		room_reader.board_go.pressed.emit()
 		check(sent[-1] == "view 12", "RoomReader View toggle switches post reads to view <N>")
+		check(room_reader.selected_post != 12, "post actions wait for the article shown")
+		text_reader.on_viewed("Local post", "A letter.")
 		room_reader.reply_button.pressed.emit()
 		room_reader.mark_button.pressed.emit()
 		check(sent[-1] == "mark 12", "RoomReader Mark button emits mark <N>")
@@ -387,4 +392,131 @@ func check_text_dialogs_auto_open() -> void:
 	contexts = null
 	readers = null
 	vitals = null
+	await settle(3)
+
+func check_window_link() -> void:
+	var app := (load("res://scenes/world.tscn") as PackedScene).instantiate() as MapExplorer
+	app.auto_load = false
+	app.persist_settings = false
+	var link := OfflineLink.new()
+	app.link.free()
+	app.link = link
+	root.add_child(app)
+	await settle(5)
+	link.set_state("connected")
+	app.hud.gate.set_in_game(true)
+	link.feed([ProtocolFrames.char_vitals({"hp": 70, "maxhp": 100, "position": "standing"})])
+	app.remote_echo = true
+	var dialogs: TextDialogs
+	for feature: Node in app.features:
+		if feature is TextDialogs:
+			dialogs = feature
+	var reader := dialogs.global_reader
+	var state := app.readers.text_reader
+	link.sent.clear()
+	dialogs.open_news_section("help")
+	reader.help_input.text = "light"
+	reader.help_go.pressed.emit()
+	check(link.sent == ["help light"] and state.awaiting_reply(), "Help reaches the link and arms capture")
+	link.terminal_output.emit("First wo", "mud", false)
+	link.terminal_output.emit("Local mapper notice\n", "mmapper", true)
+	reader.close()
+	link.terminal_output.emit("rd\nSecond line\no HP:Fine>", "mud", true)
+	var docs := state.docs_for("global", "help")
+	check(not reader.visible and docs.size() == 1 and docs[0]["body"] == "First word\nSecond line",
+		"split lines survive local notices and a late answer is saved without reopening Help")
+
+	dialogs.open_news_section("help")
+	reader.help_go.pressed.emit()
+	reader.select_section("news")
+	link.terminal_output.emit("Delayed help\no HP:Fine>", "mud", true)
+	check(reader.active_section == "news" and not state.awaiting_reply(), "late Help cannot switch tabs")
+	reader.mode_all_button.pressed.emit()
+	var page: String = "*** Return: continue, b: back, r: redisplay, q: quit (50%) ***"
+	link.terminal_output.emit("21000- : First post (Varda)\n" + page.left(13), "mud", false)
+	link.terminal_output.emit(page.substr(13), "mud", true)
+	check(state.pager_active and reader.pane.pager_bar.visible, "split pager prompt reaches the News pane")
+	link.sent.clear()
+	reader.pane.continue_button.pressed.emit()
+	reader.pane.continue_button.pressed.emit()
+	reader.pane.stop_button.pressed.emit()
+	check(link.sent == [""] and state.page_requested, "double Continue and Stop cannot spill into play")
+	link.terminal_output.emit("", "mud", true)
+	check(state.page_requested, "a trailing go-ahead alone cannot release an in-flight pager request")
+	link.terminal_output.emit("21001- : Second post (Varda)\n" + page, "mud", true)
+	reader.pane.load_all_button.button_pressed = true
+	check(link.sent == ["", ""], "Load all advances once after the next pager prompt")
+	link.terminal_output.emit("21002- : Third post (Varda)\n" + page, "mud", true)
+	dialogs.open_comms()
+	await settle(2)
+	check(not reader.pane.auto_loading and link.sent.size() == 2, "a covering dialog stops deferred paging")
+	dialogs.comms_drawer.close()
+	reader.pane.stop_button.pressed.emit()
+	check(link.sent == ["", "", "q"] and not state.pager_active, "one Stop releases the pager")
+	reader.close()
+
+	var ground := GroundItems.new()
+	ground.fixed = FixedObjects.new()
+	ground.take_contents([{"line": "A large bulletin board is mounted here.", "name": "a bulletin board"}])
+	state.update_room_fixtures(ground)
+	ground.free()
+	dialogs.open_reader()
+	var room := dialogs.room_reader
+	room.board_query.text = "#24"
+	room.board_go.pressed.emit()
+	room.board_query.text = "#25"
+	room.board_go.pressed.emit()
+	check(link.sent.back() == "read 24" and room.selected_post == -1, "pending article cannot redirect board actions")
+	link.terminal_output.emit("First letter.\no HP:Fine>", "mud", true)
+	check(room.selected_post == 24 and room.pane.current_doc.get("body") == "First letter.", "board actions follow the received post")
+	room.viewer_toggle.button_pressed = true
+	room.board_query.text = "#26"
+	room.board_go.pressed.emit()
+	room.close()
+	link.feed([[Protocol.MMAPPER_VIEW_TEXT, {"title": "Local post", "text": "Second letter."}]])
+	check(link.sent.back() == "view 26" and not room.visible and state.room_docs.size() == 2,
+		"an external viewer response is stored without reopening a dismissed board")
+	dialogs.open_intel("track")
+	dialogs.skill_intel.track_room_button.pressed.emit()
+	dialogs.skill_intel.close()
+	link.terminal_output.emit("You smell some tracks of an or", "mud", false)
+	link.terminal_output.emit("c leading east (fresh).\n", "mud", true)
+	check(link.sent.back() == "track" and app.readers.skill_intel.room_tracks.size() == 1
+		and not dialogs.is_intel_open(), "late Track updates the model and leaves the window closed")
+
+	app.readers.comms_feed.on_speech({"tag": "tell", "text": "Elrond tells you 'Wait!'"})
+	dialogs.open_comms()
+	var drawer := dialogs.comms_drawer
+	drawer.select_channel("tell")
+	drawer.reply_input.text = "private"
+	link.sent.clear()
+	link.driving = false
+	drawer.send_reply()
+	link.driving = true
+	app.remote_echo = false
+	drawer.send_reply()
+	check(link.sent.is_empty() and drawer.reply_input.text == "private", "spectating and password mode preserve the draft")
+	app.remote_echo = true
+	drawer.send_reply()
+	check(link.sent == ["tell Elrond private"] and drawer.reply_input.text.is_empty(), "a permitted retry sends once")
+	drawer.close()
+	dialogs.open_news_section("help")
+	reader.help_go.pressed.emit()
+	link.terminal_output.emit("private partial", "mud", false)
+	link.close()
+	await settle(2)
+	check(not state.awaiting_reply() and state.global_docs.is_empty() and not reader.visible,
+		"disconnect detaches the pending reader and clears its documents")
+	link.attached = true
+	link.set_state("connected")
+	link.feed([ProtocolFrames.char_vitals({"hp": 70, "maxhp": 100, "position": "standing"})])
+	app.remote_echo = true
+	dialogs.open_news_section("help")
+	reader.help_input.text = "sun"
+	reader.help_go.pressed.emit()
+	link.terminal_output.emit("New session.\no HP:Fine>", "mud", true)
+	docs = state.docs_for("global", "help")
+	check(link.sent.count("help sun") == 1 and docs.size() == 1 and docs[0]["body"] == "New session.",
+		"reconnect sends once, with no text carried over")
+	app.queue_free()
 	await settle(3)

@@ -196,6 +196,8 @@ func bind(source: TextReaderState) -> void:
 			rebuild_index()
 			_sync_post_nav())
 	state.document_opened.connect(func(scope: String, doc: Dictionary) -> void:
+		if state.dismissed:
+			return
 		if scope == TextReaderState.SCOPE_ROOM:
 			_select_doc(doc))
 	state.document_updated.connect(func(scope: String, doc: Dictionary) -> void:
@@ -215,15 +217,14 @@ func bind(source: TextReaderState) -> void:
 	rebuild_index()
 
 func open() -> void:
-	if visible:
-		DialogStack.raise(self)
-	else:
-		show()
+	DialogStack.present(self)
 	_sync_fixture()
 	rebuild_index()
 	_sync_post_nav()
 
 func close() -> void:
+	if state != null:
+		state.dismiss_request(TextReaderState.SCOPE_ROOM)
 	pane.stop_auto_load()
 	visible = false
 	closed.emit()
@@ -326,9 +327,6 @@ func rebuild_index() -> void:
 func _open_post(num: int) -> void:
 	if num <= 0:
 		return
-	selected_post = num
-	_sync_post_nav()
-	_sync_post_tools()
 	var verb: String = "view" if viewer_toggle.button_pressed else "read"
 	command_requested.emit("%s %d" % [verb, num])
 
@@ -422,9 +420,6 @@ func _step_post(delta: int) -> void:
 	if next_num <= 0:
 		return
 	_scroll_to_selected = true
-	selected_post = next_num
-	_ensure_selected_visible()
-	rebuild_index()
 	_open_post(next_num)
 
 func _ensure_selected_visible() -> void:
