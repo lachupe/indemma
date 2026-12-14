@@ -1,5 +1,6 @@
 """The layout port's layers 1-3 (bake/layout_py: map_catalogue, overlay_load, space_rules_load, layout_found, rule_settings) on made-up
 fixtures: each rule as the GDScript states it. The whole map's proof is tools/layout_port_compare.py against the B3 dump."""
+import json
 import os
 import sys
 import tempfile
@@ -106,6 +107,26 @@ class Overlay(unittest.TestCase):
         self.assertEqual(sorted(props["rooms"]), ["mume:2"])
         other = overlay_load.read_file(overlay_load.props_candidate(rooms), "res://data/overlays/x.json", {}, [])
         self.assertEqual(sorted(other["rooms"]), ["mume:1", "mume:2"])
+
+    def test_non_default_res_layer_binds_mm_keys_as_own(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            seed(os.path.join(tmp, "map"))
+            catalogue = map_catalogue.Catalogue(tmp)
+            catalogue.load_map(os.path.join(tmp, "map"))
+            os.makedirs(os.path.join(tmp, "data", "overlays"), exist_ok=True)
+            os.makedirs(os.path.join(tmp, "tests"), exist_ok=True)
+            with open(os.path.join(tmp, "data", "overlays", "space_ids.json"), "w", encoding="utf-8") as handle:
+                json.dump({"ids": {}}, handle)
+            layer_doc = {"schema": 4, "world": "mume", "rooms": {"mm:2": {"note": "from-layer"}}}
+            with open(os.path.join(tmp, "data", "overlays", "regions.json"), "w", encoding="utf-8") as handle:
+                json.dump(layer_doc, handle)
+            with open(os.path.join(tmp, "tests", "own_layer.json"), "w", encoding="utf-8") as handle:
+                json.dump(layer_doc, handle)
+            shipped_ov = overlay_load.load_files(catalogue, tmp, layers=["res://data/overlays/regions.json"])
+            self.assertNotIn("2", shipped_ov.props["data"]["rooms"])
+            self.assertIn("mm:2", shipped_ov.props["data"]["rooms"])
+            own_ov = overlay_load.load_files(catalogue, tmp, layers=["res://tests/own_layer.json"])
+            self.assertEqual(own_ov.props["data"]["rooms"].get("2"), {"note": "from-layer"})
 
 
 class SpaceRules(unittest.TestCase):

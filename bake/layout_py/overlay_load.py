@@ -85,36 +85,36 @@ def _merge_ranked(bound, ranks, target, entry, rank):
         bound[target] = entry
 
 
-def bind_spaces(candidate, catalogue):
+def bind_spaces(candidate, catalogue, own=False):
     spaces = candidate.get("spaces", {})
     bound, ranks = {}, {}
-    translate = lambda room: bound_key(room, catalogue)
+    translate = lambda room: bound_key(room, catalogue, own=own)
     for key, value in spaces.items():
         entry = space_keys(value, translate)
         if isinstance(entry.get("parent"), str) and entry["parent"]:
-            entry["parent"] = bound_space_id(entry["parent"], catalogue)
-        target = bound_space_id(key, catalogue)
+            entry["parent"] = bound_space_id(entry["parent"], catalogue, own=own)
+        target = bound_space_id(key, catalogue, own=own)
         _merge_ranked(bound, ranks, target, entry, 1 if target == key else 0)
     candidate["spaces"] = bound
 
 
-def found_room(key, catalogue):
+def found_room(key, catalogue, own=False):
     if key.startswith(SERVER_PREFIX):
         return str(catalogue.server_ids.get(key[len(SERVER_PREFIX):], "")) or key
-    return bound_key(key, catalogue)
+    return bound_key(key, catalogue, own=own)
 
 
-def bind_found(candidate, catalogue):
-    room_overlay.bind_rooms(candidate, catalogue)
-    room = lambda key: found_room(key, catalogue)
+def bind_found(candidate, catalogue, own=False):
+    room_overlay.bind_rooms(candidate, catalogue, own=own)
+    room = lambda key: found_room(key, catalogue, own=own)
     bound = {}
     for space, value in candidate.get("spaces", {}).items():
         entry = space_keys(value, room)
         if isinstance(entry.get("own"), list):
             entry["own"] = [room(key) if isinstance(key, str) else key for key in entry["own"]]
         if isinstance(entry.get("parent"), str) and entry["parent"]:
-            entry["parent"] = bound_space_id(entry["parent"], catalogue)
-        bound[bound_space_id(space, catalogue)] = entry
+            entry["parent"] = bound_space_id(entry["parent"], catalogue, own=own)
+        bound[bound_space_id(space, catalogue, own=own)] = entry
     candidate["spaces"] = bound
     facts = candidate.get("facts", {})
     for fact, value in list(facts.items()):
@@ -244,18 +244,26 @@ def load_files(catalogue, project, props=None, props_path="", found_land=None, l
     merged, under, loaded, found, unplaced, warnings = empty(), empty(), [], {}, {}, []
     index_of, paths = {}, []
     paths_read = shipped(props_path if props is not None else "") if layers is None else layers
-    for index, path in enumerate(paths_read):
-        props_layer = not path.startswith(RES)
-        candidate = props_candidate(props) if props_layer else load_json(os.path.join(project, path[len(RES):]))
+    shipped_defaults = frozenset(shipped())
+    for index, entry in enumerate(paths_read):
+        path, source = entry if isinstance(entry, tuple) else (entry, entry)
+        props_layer = props is not None and path == props_path
+        if props_layer:
+            candidate = props_candidate(props)
+        elif source.startswith(RES):
+            candidate = load_json(os.path.join(project, source[len(RES):]))
+        else:
+            candidate = load_json(source)
         candidate = read_file(candidate, path, table, warnings, props_layer)
+        own = path not in shipped_defaults and not props_layer
         if is_found(candidate):
-            bind_found(candidate, catalogue)
+            bind_found(candidate, catalogue, own=own)
             note_unplaced(unplaced, path, candidate)
             found = candidate
             loaded.append(path)
             continue
-        room_overlay.bind_rooms(candidate, catalogue)
-        bind_spaces(candidate, catalogue)
+        room_overlay.bind_rooms(candidate, catalogue, own=own)
+        bind_spaces(candidate, catalogue, own=own)
         note_unplaced(unplaced, path, candidate)
         layer(under, candidate)
         note_layer(index_of, paths, path, index, candidate)

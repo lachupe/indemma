@@ -92,10 +92,10 @@ def stored_key(key):
     return ":" in key and not key.startswith(keys.SERVER_PREFIX)
 
 
-def bound_key(key, catalogue):
+def bound_key(key, catalogue, own=False):
     if catalogue is None or not stored_key(key):
         return key
-    return catalogue.room_of_key(key) or key
+    return (catalogue.room_of_key(key, own=True) if own else catalogue.room_of_key(key)) or key
 
 
 def map_space_id(space, translate):
@@ -109,8 +109,8 @@ def map_space_id(space, translate):
     return space[:cut + 1] + ">".join(translate(part) for part in rest.split(">")) + suffix
 
 
-def bound_space_id(space, catalogue):
-    return map_space_id(space, lambda part: bound_key(part, catalogue))
+def bound_space_id(space, catalogue, own=False):
+    return map_space_id(space, lambda part: bound_key(part, catalogue, own=own))
 
 
 def way_key(room, direction):
