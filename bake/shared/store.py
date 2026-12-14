@@ -37,8 +37,12 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS piece (kind TEXT NOT NULL, key TEXT NOT NULL, hash BLOB, value BLOB, seq INTEGER NOT NULL, by TEXT NOT NULL,
                                   PRIMARY KEY (kind, key));
 CREATE INDEX IF NOT EXISTS piece_changed ON piece (kind, seq);
+CREATE TABLE IF NOT EXISTS dependency (kind TEXT NOT NULL, token TEXT NOT NULL, key TEXT NOT NULL,
+                                       PRIMARY KEY (kind, token, key)) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS dependency_by_key ON dependency (kind, key);
 CREATE TABLE IF NOT EXISTS step (name TEXT PRIMARY KEY, code TEXT NOT NULL, seen INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS journal (seq INTEGER NOT NULL, kind TEXT NOT NULL, key TEXT NOT NULL, by TEXT NOT NULL, old_hash BLOB, new_hash BLOB);
+CREATE INDEX IF NOT EXISTS journal_since ON journal (seq, kind);
 CREATE TABLE IF NOT EXISTS made (step TEXT NOT NULL, call TEXT NOT NULL, kind TEXT NOT NULL, key TEXT NOT NULL,
                                  PRIMARY KEY (step, call, kind, key)) WITHOUT ROWID;
 CREATE INDEX IF NOT EXISTS made_by_output ON made (step, kind, key);
@@ -270,11 +274,39 @@ class Tx:
         self.puts["removed"] += 1
         return True
 
+    def refresh_index(self, kind, select, rebuild=False):
+        """Apply changed memberships, including removals, inside the producer's transaction."""
+        _note("r", kind)
+        name = "indexed:" + kind
+        row = self.db.execute("SELECT value FROM meta WHERE name=?", (name,)).fetchone()
+        since = row[0] if row and not rebuild else -1
+        if since < 0:
+            self.db.execute("DELETE FROM dependency WHERE kind=?", (kind,))
+        last = self.seqs((kind,))[kind]
+        if last == since:
+            return
+        rows = self.db.execute("SELECT key, value FROM piece WHERE kind=? AND seq>?", (kind, since))
+        for key, data in rows:
+            if since >= 0:
+                self.db.execute("DELETE FROM dependency WHERE kind=? AND key=?", (kind, key))
+            if data is not None:
+                self.db.executemany("INSERT OR IGNORE INTO dependency VALUES (?,?,?)", ((kind, token, key) for token in select(load(data))))
+        self.db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", (name, last))
+
+    def readers(self, kind, tokens):
+        _note("r", kind)
+        return {key for token in tokens for key, in self.db.execute("SELECT key FROM dependency WHERE kind=? AND token=?", (kind, token))}
+
     def writers(self):
-        kinds = [row[0] for row in self.db.execute("SELECT DISTINCT kind FROM piece")]
-        held = {kind: self.db.execute("SELECT by FROM piece WHERE kind=? LIMIT 1", (kind,)).fetchone()[0] for kind in kinds}
-        for step, kind in self.db.execute("SELECT DISTINCT step, kind FROM made"):
-            held.setdefault(kind, step)
+        held = {}
+        row = self.db.execute("SELECT kind, by FROM piece ORDER BY kind LIMIT 1").fetchone()
+        while row:
+            held[row[0]] = row[1]
+            row = self.db.execute("SELECT kind, by FROM piece WHERE kind>? ORDER BY kind LIMIT 1", (row[0],)).fetchone()
+        row = self.db.execute("SELECT step, kind FROM made ORDER BY step, kind LIMIT 1").fetchone()
+        while row:
+            held.setdefault(row[1], row[0])
+            row = self.db.execute("SELECT step, kind FROM made WHERE (step,kind)>(?,?) ORDER BY step,kind LIMIT 1", row).fetchone()
         return held
 
     def drop_orphan_kinds(self, owned):
@@ -284,6 +316,8 @@ class Tx:
         orphans = sorted(kind for kind, by in self.writers().items() if not owned(by))
         self.db.executemany("DELETE FROM made WHERE kind=?", [(kind,) for kind in orphans])
         self.db.executemany("DELETE FROM piece WHERE kind=?", [(kind,) for kind in orphans])
+        self.db.executemany("DELETE FROM dependency WHERE kind=?", [(kind,) for kind in orphans])
+        self.db.executemany("DELETE FROM meta WHERE name=?", [("indexed:" + kind,) for kind in orphans])
         return orphans
 
     def get(self, kind, key):
@@ -301,6 +335,11 @@ class Tx:
         """{key: bytes} of every live piece of a kind."""
         _note("r", kind)
         return {k: bytes(v) for k, v in self.db.execute("SELECT key, value FROM piece WHERE kind=? AND hash IS NOT NULL", (kind,))}
+
+    def layer_keys(self, rel):
+        _note("r", "entry")
+        return [r[0] for r in self.db.execute("SELECT key FROM piece WHERE kind='entry' AND key>=? AND key<? AND hash IS NOT NULL",
+                                             (rel + "#", rel + "$"))]
 
     def keys(self, kind):
         _note("r", kind)

@@ -168,6 +168,10 @@ class Dirty:
     def get_bytes(self, kind, key):
         return self._read.get_bytes(kind, key)
 
+    def readers(self, kind, tokens):
+        """Readers or members at the last completed run, before this run's pending writes and checkpoints."""
+        return self._read.readers(kind, tokens)
+
     def all_bytes(self, kind):
         return self._read.all_bytes(kind)
 
@@ -244,11 +248,14 @@ class Dirty:
             self._held.get(kind, set()).discard(key)
         return True
 
-    def done(self):
+    def done(self, *, indexes=None):
         """Puts, removals and the cursor in one transaction, the hold ended; returns {"changed", "same", "removed"} of the run (its
         checkpoints' too)."""
         with self.store.tx() as tx:
             self._write(tx)
+            for kind, select in (indexes or {}).items():
+                self._owned(kind, "")
+                tx.refresh_index(kind, select, rebuild=self.all)
             self._end()
             state = self.code.settle(tx, self.run)
             final = state.partition("|")[0]
