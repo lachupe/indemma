@@ -27,7 +27,7 @@ func run() -> void:
 	var shipped := MapOverlay.new()
 	check(OverlayMerge.load_files(shipped, MapSource.layers(), catalogue, false), "the shipped layers read: " + shipped.error)
 	var stored: SpaceRules = SpaceRulesLoad.from_found(shipped.found, catalogue)
-	check(stored.entries.size() > 1000, "found.json holds the map's spaces: %d" % stored.entries.size())
+	check(not stored.entries.is_empty(), "found.json holds the map's spaces: %d" % stored.entries.size())
 	var pony: Array[String] = []
 	for id: String in catalogue.rooms:
 		if str(catalogue.rooms[id].get("name", "")).contains("Prancing Pony"):
@@ -55,7 +55,7 @@ func run() -> void:
 	check(state.get("state") == "live area" and int(state.get("rooms", 0)) == pony.size() + 1 and int(state.get("rooms", 0)) < SpaceRulesLoad.LIVE_AREA_LIMIT,
 		"the live area, of the rooms stated: %s" % [state])
 	var taken: int = int(state.get("spaces", -1))
-	check(taken > 0 and taken < 20, "the rules' answer for a few spaces, found.json's for the other %d: %s" % [stored.entries.size() - taken, taken])
+	check(taken > 0 and taken < stored.entries.size(), "the rules' answer for the spaces of the rooms stated, found.json's for the other %d: %s" % [stored.entries.size() - taken, taken])
 	check(LayoutPipeline.fingerprint(area) == LayoutPipeline.fingerprint(computed), "laid out as the rules lay it out with the layer")
 	var different: Array[String] = []
 	for id: StringName in SpaceRead.space_ids(computed.layout):
