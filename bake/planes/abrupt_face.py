@@ -123,16 +123,11 @@ def material(owner, rocks):
     return ROCK, "%s face, the area's rock" % owner
 
 
-def _grid():
-    from bake.planes import planes_faces as pf
-    return pf
-
-
 def plate_sd_at(p, rows, columns):
     """A plate's signed distance (units) at window points (absolute rows, columns) and its gradient (east, north) a unit, as
     face_bands_step()'s np.gradient over the plate's box gives it inside."""
     from bake.surface import surface_plates
-    unit = _grid().UNIT
+    from bake.planes.planes_faces import UNIT as unit
 
     def sd(c, r):
         return surface_plates.plate_sd(p, (c - p["ci"]) * unit, -(r - p["cj"]) * unit)
@@ -148,7 +143,7 @@ def side_strip(pair, box, win, valid_of):
     len} in cells (None: rooms that share no side, no strip); `win` (j0, j1, i0, i1); `valid_of(rows, columns)` the points it may take.
     487's stand, reaching the corner of 488|489, had vetoed 489 Limestone Hills' hill face over the whole north side (round 5)."""
     from bake.shared.grid import east_cells, north_cells
-    fine = _grid().FINE
+    from bake.planes.planes_faces import FINE as fine
     j0, j1, i0, i1 = win
     if pair is None:
         return np.zeros(0, np.int64)
@@ -174,7 +169,7 @@ def pair_points(flat, nearest, ph, pl, kh, pair, box, win):
     """The face pair's points and their distances: (rows, columns in the window, sd to the high and the low stand area, their gradients).
     `flat`: the window points (flat) whose two nearest stand areas are the pair's, clear of a third; `nearest` (k1, sd1, sd2, g1, g2):
     the parting's arrays; `ph`, `pl` the high and low plates (`kh` the high one's index); `pair` the shared side (side_strip())."""
-    reach = _grid().FACE_REACH
+    from bake.planes.planes_faces import FACE_REACH as reach
     k1, sd1, sd2, g1, g2 = nearest
     j0, j1, i0, i1 = win
     W = i1 - i0
@@ -204,7 +199,7 @@ def band(drop, gap, ang):
     the high room (<= 0), room it may take, width its angle asks). The band lies between the two stand areas less a point at each: on
     the low side of the bisector where it fits, reaching over it toward the high room where not, and steeper than its angle where even
     the whole gap is too narrow (round 3); never under a quarter point wide."""
-    unit = _grid().UNIT
+    from bake.planes.planes_faces import UNIT as unit
     room_w = np.maximum(gap - 2.0 * unit, 0.0)
     want = np.maximum(drop / math.tan(math.radians(ang)), unit)
     width = np.maximum(np.minimum(want, room_w), 0.25 * unit)

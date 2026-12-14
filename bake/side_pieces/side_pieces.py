@@ -1312,8 +1312,8 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
     R = city_ring.plan_ring(P, world, edges, by_key, geos, ground, c.index, held, counts)
     c.towered = city_ring.tower_spans(R, geos); c.tower_gate = frozenset(R["gate_side"]); c.gate_yield = frozenset(R["gate_yield"])
     if memo is not None:
-        memo.view(c, P)
-    first = memo.first(c, P, sorted(geos)) if memo is not None else {k: candidates(c, k) for k in sorted(geos)}
+        memo.view(c)
+    first = memo.first(c, sorted(geos)) if memo is not None else {k: candidates(c, k) for k in sorted(geos)}
     placed = city_ring.place_rings(P, R, lambda k: first[k]["stones"] if k in first else (), world, c.city, held, why, counts, c.wall_extra)
     ringed = placed["owned"] & set(first)
     stones = {k: placed["pieces"][k] if k in ringed else first[k]["stones"] for k in first}
@@ -1321,7 +1321,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
     extras = {k: list(o["wall_extra"]) + list(o["ways_on"]) + ([(0.0, o["g"].L)] if o["rec"].get("blocker") == cn.CANOPY else []) for k, o in first.items()}
     rows, given, whole = owners_before(c, stones, {k: first[k]["rec"] for k in first}, ringed, quiet, extras)
     ceded = {k: stretches.spans_of(v) for k, v in rows.items()}
-    laid = memo.laid(c, P, {k: given[k] for k in sorted(first) if k in given and k not in whole and k not in ringed}) if memo is not None else None
+    laid = memo.laid(c, {k: given[k] for k in sorted(first) if k in given and k not in whole and k not in ringed}) if memo is not None else None
     for key in sorted(first):
         if key in whole or key in ringed:
             continue
@@ -1357,15 +1357,15 @@ CENSUS_PART = 64
 def open_gaps(c, ground, memo=None):
     """side_census.open_gaps() of the pass `c` (run()): with `memo`, each side's measure from the piece store where what it reads is the same
     (census_view(): its frame, scale, pieces, ways near, extra spans and the land tiles under its band), else every side measured."""
-    P = sys.modules[__name__]
-    args = (P, c.world, c.by_key, c.sides)
-    rest = (c.pieces, ground, c.index, c.wall_extra, c.held, c.small_gaps)
+    def gaps(geos):
+        return census.open_gaps(sys.modules[__name__], c.world, c.by_key, c.sides, geos, c.pieces, ground, c.index, c.wall_extra, c.held,
+                                c.small_gaps)
     if memo is None:
-        return census.open_gaps(*args, c.geos, *rest)
+        return gaps(c.geos)
     views = {k: census_view(c, k, g, ground, memo.land_sign) for k, g in c.geos.items()}
 
     def measure(keys):
-        out = census.open_gaps(*args, {k: c.geos[k] for k in keys}, *rest)
+        out = gaps({k: c.geos[k] for k in keys})
         return {k: out.get(k) for k in keys}
     got = memo.by_view("side_census", views, measure, common=memo.box_view(ground), part=CENSUS_PART)
     return {k: got[k] for k in c.geos if got[k] is not None}

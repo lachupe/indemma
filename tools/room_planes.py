@@ -921,3 +921,8 @@ UPDOWN_PAIRS = {}       # after solve(): (hi, lo) -> {hi, lo, step, letter (hi's
 ROOMS = {}              # after solve(): the rooms it solved (surface_bake's records: rect, cx, cy, exits, cls)
 LEVELS = {}             # after solve(): room -> (the level of the miniature it is a room of, its floor there or None for a land room or one lifted off its ground, where it stands or None) (FIX.366: heights.json `level`)
 KLASS = {}              # after solve(): their classes (planes_faces.classify(): built, cultivated, natural, water, bridge)
+
+
+def solve_tables():
+    """The tables solve() leaves beside its planes, by name: what a solve read back from the store (bake/planes/join_pieces.py) puts back."""
+    return {"UPDOWN_PAIRS": UPDOWN_PAIRS, "ROOMS": ROOMS, "LEVELS": LEVELS, "KLASS": KLASS}

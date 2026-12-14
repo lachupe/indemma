@@ -1,4 +1,5 @@
-"""The contracts the bake's executed-code key relies on (tests/import_contracts_support.py), each a ratchet at 0 over bake/, each pinned on
+"""The contracts the bake's executed-code key relies on (tests/import_contracts_support.py), each a ratchet at 0 over the code the release
+steps run (their declared files, bake/ and tools/ alike), each pinned on
 small sources: no module body mutates another project module at import; no module is read by a computed name; every Python process a
 step starts is step_record.command()'s.
 
@@ -16,9 +17,15 @@ import import_contracts_support as support  # noqa: E402
 from bake.shared import manifest  # noqa: E402
 
 RUNNER = "bake.shared.reads"
-STEP_RUNNER = {"bake/step_folders.py": "the runner starting the steps themselves (start_step): each step's command is release.sh's"}
+STARTS_OWN_REASON = {
+    "bake/step_folders.py": "the runner starting the steps themselves (start_step): each step's command is release.sh's",
+    "bake/shared/native_cache.py::compiler_version": "the C compiler (CC, CXX or the one on PATH) asked its version: no Python",
+    "bake/shared/native_cache.py::library": "the C compiler (CC, CXX or the one on PATH) building a kernel: no Python",
+}
 LIBRARY = {"bake/x.py": "TABLE = {}\nREG = []\ndef register(fn):\n    REG.append(fn)\n    return fn\n", "bake/__init__.py": "",
            "bake/shared/__init__.py": "", "bake/shared/reads.py": "SEEN = set()\ndef note(fn):\n    SEEN.add(fn)\n    return fn\n"}
+SOURCES = support.load(ROOT, manifest.NO_BYTES)
+REACH = support.steps_reach(ROOT, manifest)
 
 
 def sources(text, rel="bake/y.py"):
@@ -27,6 +34,10 @@ def sources(text, rel="bake/y.py"):
 
 def mutated(text):
     return support.mutations(sources(text), runners=(RUNNER,))
+
+
+def library(**texts):
+    return support.sources_of(dict(LIBRARY, **texts))
 
 
 def dynamic(text):
@@ -53,11 +64,24 @@ class Mutations(unittest.TestCase):
     def test_inside_a_function_or_the_main_block_is_no_import(self):
         self.assertEqual(mutated("from bake.x import TABLE\ndef f():\n    TABLE['k'] = 1\nif __name__ == '__main__':\n    TABLE['k'] = 2\n"), [])
 
+    def test_a_helper_the_import_calls(self):
+        said = mutated("from bake import x\ndef init():\n    x.TABLE['k'] = 1\ninit()\n")
+        self.assertEqual(len(said), 1, said)
+
+    def test_a_name_bound_to_an_imported_table(self):
+        self.assertEqual(len(mutated("from bake import x\ntable = x.TABLE\ntable['k'] = 1\n")), 1)
+
+    def test_an_aliased_setattr(self):
+        self.assertEqual(len(mutated("from bake import x\nfrom builtins import setattr as put\nput(x, 'A', 1)\n")), 1)
+
+    def test_a_helper_the_import_does_not_call_and_a_copy_are_no_import(self):
+        self.assertEqual(mutated("from bake import x\ndef init():\n    x.TABLE['k'] = 1\ntable = dict(x.TABLE)\ntable['k'] = 1\n"), [])
+
     def test_the_runner_machinery_keeps_its_own_tables(self):
         self.assertEqual(mutated("from bake.shared import reads\n@reads.note\ndef f():\n    pass\n"), [])
 
     def test_bake_has_none(self):
-        self.assertEqual(support.mutations(support.load(ROOT, manifest.NO_BYTES), runners=manifest.NO_BYTES), [])
+        self.assertEqual(support.mutations(SOURCES, runners=manifest.NO_BYTES, scope=REACH), [])
 
 
 class DynamicReads(unittest.TestCase):
@@ -80,11 +104,53 @@ class DynamicReads(unittest.TestCase):
         said = dynamic("import sys\ndef f(n):\n    return sys.modules[n], sys.modules.get('bake.shared.reads')\n")
         self.assertEqual(len(said), 1, said)
 
+    def test_sys_and_importlib_through_aliases(self):
+        said = dynamic("import sys as s\nfrom importlib import import_module as load\ndef f(n):\n    return s.modules[n], load(n)\n")
+        self.assertEqual(len(said), 2, said)
+
+    def test_a_module_bound_to_a_name(self):
+        said = dynamic("from bake import x\ndef f(name):\n    m = x\n    return getattr(m, name)\n")
+        self.assertEqual(len(said), 1, said)
+
+    def test_a_module_handed_to_a_function(self):
+        said = support.dynamic_reads(library(**{
+            "bake/y.py": "from bake import x, z\ndef f():\n    return z.read(x, 'TABLE')\n",
+            "bake/z.py": "def read(module, name):\n    return getattr(module, name)\n"}), runners=(RUNNER,))
+        self.assertEqual(len(said), 1, said)
+
+    def test_a_module_a_function_returns(self):
+        said = dynamic("def grid():\n    from bake import x\n    return x\ndef f(name):\n    return getattr(grid(), name)\n")
+        self.assertEqual(len(said), 1, said)
+
+    def test_a_module_naming_itself_handed_on(self):
+        said = support.dynamic_reads(library(**{
+            "bake/y.py": "import sys\nfrom bake import z\ndef f():\n    return z.read(sys.modules[__name__], 'A')\n",
+            "bake/z.py": "def read(module, name):\n    return vars(module)[name]\n"}), runners=(RUNNER,))
+        self.assertEqual(len(said), 1, said)
+
+    def test_a_module_handed_where_no_reader_follows(self):
+        said = dynamic("from bake import x\nclass Box:\n    def __init__(self, m):\n        self.m = m\ndef f():\n    return Box(x), [x]\n")
+        self.assertEqual(len(said), 2, said)
+
+    def test_a_module_handed_on_and_read_by_constant_names_is_no_dynamic_read(self):
+        said = support.dynamic_reads(library(**{
+            "bake/y.py": "from bake import x, z\ndef f():\n    m = x\n    return z.read(m), z.read(module=x)\n",
+            "bake/z.py": "def read(module):\n    return module.TABLE, getattr(module, 'REG')\n"}), runners=(RUNNER,))
+        self.assertEqual(said, [])
+
+    def test_a_local_name_shadowing_an_import_is_no_module(self):
+        self.assertEqual(dynamic("from bake import x\ndef f(x, name):\n    return getattr(x, name), [x]\n"), [])
+
     def test_a_module_naming_itself_is_no_dynamic_read(self):
-        self.assertEqual(dynamic("import sys\nclass A:\n    def f(self):\n        return sys.modules[__name__], sys.modules[type(self).__module__]\n"), [])
+        self.assertEqual(dynamic("import sys\nclass A:\n    def f(self):\n        return sys.modules[__name__].A, getattr(sys.modules[type(self).__module__], 'B')\n"), [])
+
+    def test_an_instance_or_class_module_attribute_is_no_own_name(self):
+        said = dynamic("import sys\nclass A:\n    def f(self):\n        return sys.modules[self.__module__]\n    @classmethod\n"
+                       "    def g(cls):\n        return sys.modules[cls.__module__]\n")
+        self.assertEqual(len(said), 2, said)
 
     def test_bake_has_none(self):
-        self.assertEqual(support.dynamic_reads(support.load(ROOT, manifest.NO_BYTES), runners=manifest.NO_BYTES), [])
+        self.assertEqual(support.dynamic_reads(SOURCES, runners=manifest.NO_BYTES, scope=REACH), [])
 
 
 class PythonStarts(unittest.TestCase):
@@ -101,6 +167,34 @@ class PythonStarts(unittest.TestCase):
     def test_a_restart_that_drops_the_launcher(self):
         self.assertEqual(len(started("import os, sys\ndef f():\n    os.execv(sys.executable, [sys.executable] + sys.argv)\n")), 1)
 
+    def test_an_executable_bound_to_a_name(self):
+        said = started("import subprocess, sys\ndef f():\n    exe = sys.executable\n    subprocess.run([exe, 'child.py'])\n")
+        self.assertEqual(len(said), 1, said)
+
+    def test_an_executable_a_module_constant_holds(self):
+        said = started("import subprocess, sys\nEXE = sys.executable\ndef f():\n    subprocess.run([EXE, 'child.py'])\n")
+        self.assertEqual(len(said), 1, said)
+
+    def test_a_program_given_as_a_parameter(self):
+        said = started("import subprocess\ndef f(program):\n    subprocess.run([program, '--version'])\n")
+        self.assertEqual(len(said), 1, said)
+
+    def test_a_script_run_by_its_shebang(self):
+        self.assertEqual(len(started("import subprocess\ndef f():\n    subprocess.run(['tools/x.py', '--all'])\n")), 1)
+
+    def test_python_through_aliases(self):
+        said = started("import subprocess as sp\nfrom sys import executable as exe\nfrom os import execv as again\n"
+                       "def f():\n    sp.run([exe, 'a.py'])\n    again(exe, [exe, 'a.py'])\n")
+        self.assertEqual(len(said), 2, said)
+
+    def test_the_argv_given_by_keyword(self):
+        said = started("import subprocess, sys\nfrom bake.shared import step_record\n"
+                       "def f():\n    subprocess.run(args=[sys.executable, 'child.py'])\n    subprocess.run(args=step_record.command('bake.x'))\n")
+        self.assertEqual(len(said), 1, said)
+
+    def test_a_restart_with_the_aliased_original_argv_is_its_own(self):
+        self.assertEqual(started("import os, sys as s\ndef f():\n    os.execv(s.executable, [s.executable] + s.orig_argv[1:])\n"), [])
+
     def test_the_launcher_another_program_and_an_own_restart_are_no_start(self):
         said = started("import os, subprocess, sys\nfrom bake.shared import step_record\n"
                        "def f(out):\n    subprocess.run(step_record.command('bake.x', out))\n    subprocess.run(['git', 'rev-parse'])\n"
@@ -109,7 +203,7 @@ class PythonStarts(unittest.TestCase):
         self.assertEqual(said, [])
 
     def test_bake_has_none(self):
-        self.assertEqual(support.python_starts(support.load(ROOT, manifest.NO_BYTES), skip=STEP_RUNNER), [])
+        self.assertEqual(support.python_starts(SOURCES, skip=STARTS_OWN_REASON, scope=REACH), [])
 
 
 if __name__ == "__main__":

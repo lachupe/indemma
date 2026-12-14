@@ -9,11 +9,6 @@ import os
 import numpy as np
 
 
-def _ml():
-    from bake.planes import mouth_land
-    return mouth_land
-
-
 def ring(mask):
     """`mask` and its 4-neighbours (the points at its rim, outside it). Pure."""
     out = mask.copy()
@@ -44,6 +39,7 @@ def runs_of(mask, j0, i0):
 
 def laid_of(path):
     """mouth_seats.json's `laid` at `path` as {(room, side letter): set of (j, i) fine points}, {} without the file (the side bake's read)."""
+    from bake.planes.mouth_land import SIDES
     if not os.path.exists(path):
         return {}
     with open(path, encoding="utf-8") as handle:
@@ -56,7 +52,7 @@ def laid_of(path):
             j, span = run.split(":")
             a, b = span.split("-")
             points.update((int(j), i) for i in range(int(a), int(b)))
-        out[(room, _ml().SIDES.get(side, side))] = points
+        out[(room, SIDES.get(side, side))] = points
     return out
 
 
@@ -64,11 +60,12 @@ def laid_mask(world, shape):
     """Bool over the fine grid of `shape`: every laid mouth's footprint (mouth_seats.json `laid` of the world folder, a WorldFolder or its
     path): the land this stage owns, which the later passes that hold land at a floor (bake/edges/door_sites.py hold()) leave alone."""
     from bake.shared.world_io import as_folder
+    from bake.planes.mouth_land import SEATS
     world = as_folder(world)
     mask = np.zeros(shape, bool)
-    if not world.exists(_ml().SEATS):
+    if not world.exists(SEATS):
         return mask
-    for runs in (world.load(_ml().SEATS).get("laid") or {}).values():
+    for runs in (world.load(SEATS).get("laid") or {}).values():
         for run in runs.split():
             j, span = run.split(":")
             a, b = span.split("-")
@@ -92,7 +89,8 @@ class Held:
         """The decks' clearance as the join ends (deck_roof() of the final plates): the footprint is held under it (mouth_land.under_roof()), the
         decks' rule over a mouth's land under a bridge (116934, 118738 in the bake re-check)."""
         if self.values.size:
-            self.values = _ml().under_roof(self.values.astype(np.float64), roof[self.mask]).astype(self.values.dtype)
+            from bake.planes.mouth_land import under_roof
+            self.values = under_roof(self.values.astype(np.float64), roof[self.mask]).astype(self.values.dtype)
 
     def hold(self, fine, name):
         """Puts the footprint of `fine` (in place) back as it was made; returns and records the points a pass `name` had moved."""
