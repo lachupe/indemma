@@ -137,13 +137,12 @@ def placed(place_bytes, spots):
     return place
 
 
-def frame_prep(frame, edges, map_path, records=None):
-    """{place: the frame as loaded (pickled), info: its header's rock, stone and rooms, doors: as loaded, spots: [(storey, its ways as seated
+def frame_prep(inputs):
+    """The frame of `inputs` (rooms.frame_inputs(): all the load reads, so the task store keys a prep by them) loaded: {place: the frame as loaded (pickled), info: its header's rock, stone and rooms, doors: as loaded, spots: [(storey, its ways as seated
     then)], ways: the header's ways (all seated), secrets: {storey: [its hidden ways' places in place.secrets]}, members: {storey: its shell
     rooms}}."""
-    with open(PILOT) as handle:
-        pilot = json.load(handle)
-    place = room_data.load(frame, edges, map_path, PILOT, records)
+    frame, pilot = inputs["frame"], inputs["pilot"]
+    place = room_data.load_from(inputs)
     stone = tone.stone_of(place.rooms.values())
     rock = pilot.get("rock", {}).get(frame, tone.ICE_ROCK if stone == "ice" else "6a6058")
     for r in place.rooms.values():
@@ -258,9 +257,9 @@ def secret_task(place_bytes, spots, storey, index, aprons):
     return rows, {k: door["clear"] for k, door in place.doors.items() if "clear" in door and k not in before}
 
 
-def whole_task(frame, edges, map_path, records=None):
+def whole_task(inputs):
     """A small frame in one task: frame_prep() and every storey's and hidden way's task in turn; (prep, {storey: (storey_task, [secret_task])})."""
-    prep = frame_prep(frame, edges, map_path, records)
+    prep = frame_prep(inputs)
     done = {}
     for storey, spots in prep["spots"]:
         plans, aprons = plan_task(prep["place"], spots, storey)
@@ -277,7 +276,7 @@ def _call(task):
     return result, time.perf_counter() - started, files, code
 
 
-KEPT_TASKS = (plan_part, tiles_task, openings_task, rooms_part, grown_task, secret_task)
+KEPT_TASKS = (frame_prep, plan_part, tiles_task, openings_task, rooms_part, grown_task, secret_task)
 IMPORT_READS = ("data/vocab/terrain_kinds.json", "data/world/bake.json",
                 "data/folk_sizes.json")
 
@@ -311,10 +310,11 @@ class Bake:
         self.preps, self.storeys, self.secrets, self.wholes, self.plans, self.rooms, self.grown = {}, {}, {}, {}, {}, {}, {}
         self.slowest, self.long = [], []
         for frame in frames:
+            inputs = room_data.frame_inputs(frame, edges, map_path, PILOT, records)
             if sizes.get(frame, 0) >= (SPLIT_ROOMS if split is None else split):
-                self.add((0, -sizes[frame]), ("prep", frame), frame_prep, (frame, edges, map_path, records))
+                self.add((0, -sizes[frame]), ("prep", frame), frame_prep, (inputs,))
             else:
-                self.add((3, -sizes.get(frame, 0)), ("whole", frame), whole_task, (frame, edges, map_path, records))
+                self.add((3, -sizes.get(frame, 0)), ("whole", frame), whole_task, (inputs,))
 
     def add(self, rank, key, fn, args):
         if self.store is not None and fn in KEPT_TASKS:

@@ -20,7 +20,7 @@ from bake.shared.paths import ROOT
 from bake.side_pieces.ruined_kits import RUINED_KITS
 
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
-from bake.shared import code_ran, world_io
+from bake.shared import call_cache, code_ran, world_io
 
 
 @dataclass(frozen=True)
@@ -703,21 +703,32 @@ def closing_sides(rooms, rows, edges, open_over=None) -> list:
     return out
 
 
-def place_voids(frame, rooms, names):
-    """The deathtraps nobody draws whose shaft the place shows (open_shafts()): only there; elsewhere a fall stays closed rock (752's pit,
-    FIX.639's check)."""
-    if frame not in open_shafts():
+def place_voids(frame, rooms, names, shown=None):
+    """The deathtraps nobody draws whose shaft the place shows (open_shafts(), or `shown`: whether it is one of them): only there; elsewhere
+    a fall stays closed rock (752's pit, FIX.639's check)."""
+    if not (frame in open_shafts() if shown is None else shown):
         return []
     return [r for k, r in rooms.items() if not r.shell and "DEATHTRAP" in str((names.get(k) or {}).get("loadflags", ""))]
 
 
-def floor_models(rooms, names):
+def floor_rows(names):
+    """The gems' floor rows over the whole map (socket_bed.floor_rows()): the same for every frame, made once a run."""
     from bake.inputs import hand_layers
     from bake.sockets import socket_bed
     id_of = {"mume:%s" % row["server"]: k for k, row in names.items() if row.get("server")}
+    return socket_bed.floor_rows(hand_layers.gems(), id_of, socket_bed.gem_pieces(), names)
+
+
+def floor_room(row):
+    return next(iter(row["rooms"]), None)
+
+
+def floor_models(rooms, names, rows=None):
+    """[(room, box)] of the floor models on the shell rooms of `rooms`: of `rows` (floor_rows(), or a frame's share of them) or of floor_rows(names)."""
+    from bake.sockets import socket_bed
     out = []
-    for row in socket_bed.floor_rows(hand_layers.gems(), id_of, socket_bed.gem_pieces(), names):
-        k = next(iter(row["rooms"]), None)
+    for row in floor_rows(names) if rows is None else rows:
+        k = floor_room(row)
         if not row.get("drawn") or k not in rooms or not rooms[k].shell:
             continue
         grown = float(row["scale"])
@@ -727,14 +738,61 @@ def floor_models(rooms, names):
     return out
 
 
-def load(frame: str, edges_path, map_path=None, pilot_path="data/cave_shell_pilot.json", ways=None) -> Place:
-    table, names = sources(edges_path, map_path or default_map())
-    rows = table["frames"][frame]["rooms"]
+LOAD_FILES = ("bake/shared/found_facts.json", "data/folk_sizes.json", "data/vocab/directions.json", "data/vocab/landform_words.json",
+              "data/vocab/room_words.json")
+
+
+@code_ran.memo(2)
+def run_sources(edges_path, map_path, pilot_path, ways):
+    """What every frame's inputs are cut from, read once a run: the edge table and the map (sources()), the pilot, the wall art, the masonry's
+    forms and chambers, the open shafts, the ceilings and envelopes, the gems' floor rows, the way records and their index by room, and the
+    sums of LOAD_FILES: the files the load's own readers open (the words, the folk sizes; tests/test_cave_shell_per_room.py holds it to them)."""
+    from bake.cave_shell import masonry
+    table, names = sources(edges_path, map_path)
     with open(pilot_path) as handle:
         pilot = json.load(handle)
-    rooms = frame_rooms(table, rows, names, pilot)
-    mine = _edges_of(table, rows)
-    art = wall_art()
+    return {"table": table, "names": names, "pilot": pilot, "art": wall_art(), "forms": masonry.forms(), "chambers": masonry.chambers(),
+            "shafts": open_shafts(), "ceilings": space.read_rooms(space.CEILING_LAYER), "envelopes": space.read_rooms(space.ENVELOPE_LAYER),
+            "floor_rows": floor_rows(names), "records": way_records(edges_path, ways), "index": side_index(edges_path, ways),
+            "files": {name: call_cache.file_sha(os.path.join(ROOT, name)) for name in LOAD_FILES}}
+
+
+def frame_inputs(frame: str, edges_path, map_path=None, pilot_path="data/cave_shell_pilot.json", ways=None) -> dict:
+    """All load_from() reads of frame `frame`: its rows and the edges that touch them, its rooms' entries of the run's tables (frame_slice.Strict:
+    a lookup past them raises), the pilot whole, whether its shaft shows. The cave shell's task store keys the frame's prep by these."""
+    from bake.cave_shell.frame_slice import Strict
+    from bake.ways import way_records as records
+    run = run_sources(edges_path, map_path or default_map(), pilot_path, ways)
+    table, names = run["table"], run["names"]
+    rows = table["frames"][frame]["rooms"]
+    keys = list(rows)
+    servers = ["mume:" + names.get(k, {}).get("server", "") if names.get(k, {}).get("server", "") else "" for k in keys]
+    out = {"frame": frame, "rows": rows, "mine": _edges_of(table, rows), "pilot": run["pilot"],
+           "doors": Strict("doors", table.get("doors") or {}, ["%s:%s" % (k, d) for k in keys for d in STEP]),
+           "names": Strict("names", names, keys), "art": Strict("wall art", run["art"], keys),
+           "forms": Strict("forms", {k: run["forms"](k) for k in keys}, keys), "chambers": Strict("chambers", {k: run["chambers"](k) for k in keys}, keys),
+           "shown": frame in run["shafts"], "ceilings": Strict("ceilings", run["ceilings"], servers),
+           "envelopes": Strict("envelopes", run["envelopes"], servers),
+           "floor_rows": [row for row in run["floor_rows"] if floor_room(row) in rows], "records": None, "index": None,
+           "files": run["files"]}
+    doc, index = run["records"], run["index"]
+    if doc is not None:
+        sides = {key for k in keys for key in index.get(str(k), ())}
+        out["records"] = {"ends": Strict("way ends", doc["ends"], keys), "sides": {"rows": Strict("way sides", records.sides(doc), sides)}}
+        out["index"] = Strict("way index", index, [str(k) for k in keys])
+    return out
+
+
+def load(frame: str, edges_path, map_path=None, pilot_path="data/cave_shell_pilot.json", ways=None) -> Place:
+    return load_from(frame_inputs(frame, edges_path, map_path, pilot_path, ways))
+
+
+def load_from(inputs) -> Place:
+    """The frame as the shell draws it, from frame_inputs() alone."""
+    frame, rows, mine, names, pilot = inputs["frame"], inputs["rows"], inputs["mine"], inputs["names"], inputs["pilot"]
+    table = {"doors": inputs["doors"]}
+    rooms = frame_rooms(table, rows, names, pilot, inputs["forms"].__getitem__, inputs["chambers"].__getitem__, mine)
+    art = inputs["art"]
     for k, room in rooms.items():
         room.tone = pilot.get("tone", {}).get(k, tone.of_text(names[k].get("desc", "") if k in names else ""))
         room.named_growth = bool(GROWTH_WORDS.search(names[k].get("desc", "") if k in names else ""))
@@ -748,11 +806,10 @@ def load(frame: str, edges_path, map_path=None, pilot_path="data/cave_shell_pilo
     for k, tree in trees.items():
         rooms[k].tree = tree
     place = Place(frame, rooms, top=float(pilot.get("top", 2.6)))
-    place.voids = place_voids(frame, rooms, names)
+    place.voids = place_voids(frame, rooms, names, inputs["shown"])
     place.closings = closing_sides(rooms, rows, mine, place.open_over if place.voids else None)
-    space.fill(place, names, pilot)
-    records = way_records(edges_path, ways)
-    index = side_index(edges_path, ways)
+    space.fill(place, names, pilot, inputs["ceilings"], inputs["envelopes"])
+    records, index = inputs["records"], inputs["index"]
     if records is not None:
         set_crossings(rooms, records, index)
     joined = set()
@@ -790,7 +847,7 @@ def load(frame: str, edges_path, map_path=None, pilot_path="data/cave_shell_pilo
                 other = b if s == "a" else a
                 place.stubs.append((k, STEP[d], way, other))
     spot_ways(place, records, hidden, index)
-    place.floor_models = floor_models(rooms, names)
+    place.floor_models = floor_models(rooms, names, inputs["floor_rows"])
     shell = [r for r in rooms.values() if r.shell]
     for i, a in enumerate(shell):
         for b in shell[i + 1:]:

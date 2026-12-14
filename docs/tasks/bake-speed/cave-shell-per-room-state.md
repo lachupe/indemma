@@ -1,4 +1,4 @@
-# Step 7k per room: state (2026-12-14, WIP, no code yet)
+# Step 7k per room: state (2026-12-14)
 
 Task: 7k (bake/cave_shell/step.py) redoes only the shells and zones whose own inputs changed (sound first), and finds why it ran on one worker.
 
@@ -28,7 +28,19 @@ Task: 7k (bake/cave_shell/step.py) redoes only the shells and zones whose own in
 - tiles_task builds one mesh per storey. A per-room rerun inside a frame needs the mesh split by room, which is a deep change.
 - frame_prep is not stored, so all 602 preps run on every bake (Dol Guldur alone takes 20 s).
 
-## Sound plan (not started)
+## Done (perf/cave-shell-per-room-2)
+
+- frame_prep is a kept task, keyed by rooms.frame_inputs(): the frame's rows and the edges touching them, its rooms' entries of the run's
+  tables (doors, names, wall art, forms, chambers, ceilings, envelopes, way ends and sides, the way index) held in frame_slice.Strict, which
+  raises on any key outside the slice, on a walk and on len; the pilot whole; whether its shaft shows; its share of the gems' floor rows
+  (made once a run, rooms.floor_rows()); the sums of LOAD_FILES (the words and folk sizes the load's readers open).
+- rooms.load() = load_from(frame_inputs()); the run's sources are read once (run_sources()).
+- Whole map: the bytes are identical to the old code (cave_shell.bin, play_zones_cave.json). Warm: 5487 tasks read back, 0 baked, 10 s.
+- tests/test_cave_shell_per_room.py: unchanged means nothing is baked and the bytes equal a cold run; with one room of space:dark-cave moved,
+  only that frame's tasks are baked and the bytes equal a run without the store on the edited table; a fresh-process prep opens no data
+  file outside LOAD_FILES; Strict raises.
+
+## Plan (steps 1 and 3 done)
 
 1. Store frame_prep under a strict per-frame input slice. Mappings over the slice raise on any key outside it, so there is never a silent
    miss. The slice holds:
