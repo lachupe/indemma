@@ -778,7 +778,8 @@ def _parsed(path, module):
 def imported_owners(path, module, modules=None, ran=frozenset(), boot=frozenset()):
     """The modules (their files) whose values `path` (the file of `module`, loaded) reads besides calling their code: the import rule, as
     (owners, booted). `ran`: the (first line, name) of the functions of `path` that ran in the record; `boot`: those that ran at import (a
-    module's or a class's body called them, booted() below). A name `path` imports from module X, or an attribute of an imported module X (or
+    module's or a class's body called them, booted() below). A name bound to a module counts that module however a function of `ran` or `boot`
+    or the body uses it (Phase A records per file, ADR 0355). A name `path` imports from module X, or an attribute of an imported module X (or
     of a class), counts X when it is a value (a constant, a table, an object; not a function, a class or a module) that a function of `ran`
     or of `boot` reads or that the module's body reads. A function or a class the module's body or a `boot` function reads was made before
     the record: its module counts; one they call ran at import, and it is `booted` (_codes_of()), so the closure follows its body as import
@@ -813,19 +814,24 @@ def _from_binding(bound):
 
 
 def _resolve(bound, attrs):
-    """(value, owner, selectors) of a name bound by `bound` read with `attrs`: the value, the module that holds it, and every (module, name)
-    that selected on the way (_from_binding(), and each attribute read from a module), whatever the value turns out to be."""
+    """(value, owner, selectors, reached) of a name bound by `bound` read with `attrs`: the value, the module that holds it, every (module, name)
+    that selected on the way (_from_binding(), and each attribute read from a module), and every module the name and its attributes reach
+    (the bound module itself included), whatever the value turns out to be or whether it is there."""
     if bound[0] == "module":
         value = owner = sys.modules.get(bound[1])
         selectors = []
         if value is None:
-            return _MISSING, None, []
+            return _MISSING, None, [], []
     else:
         value, owner, selectors = _from_binding(bound)
+        if value is _MISSING:
+            return _MISSING, None, [], []
+    reached = []
     for attr in attrs:
         if value is _MISSING:
             break
         if isinstance(value, types.ModuleType):
+            reached.append(value)
             owner = value
             selectors.append((owner, attr))
         elif isinstance(value, type):
@@ -833,22 +839,28 @@ def _resolve(bound, attrs):
         else:
             break
         value = getattr(value, attr, _MISSING)
-    return value, owner, selectors
+    if isinstance(value, types.ModuleType):
+        reached.append(value)
+    return value, owner, selectors, reached
 
 
 def _owner_of(bound, attrs, at_import, called, modules, owners, booted):
-    """The import rule for one binding `bound` of a name read with `attrs` (imported_owners()): every module that selects what it reads on the way
-    (_resolve(): each module an attribute is read from, a module selecting a module included, with the chain of `from X import name` each
-    re-exports through), whatever the value is (one that is not there was bound by an import that did not run: nothing), and the module
-    that makes a value; a function's or a class's own module is recorded when it
-    runs."""
-    value, owner, selectors = _resolve(bound, attrs)
-    if value is _MISSING:
+    """The import rule for one binding `bound` of a name read with `attrs` (imported_owners()): every module the name reaches, however it is used
+    (an argument, a getattr target, an attribute read that finds nothing), with every module that selected it on the way (_resolve(): each
+    module an attribute is read from, with the chain of `from X import name` each re-exports through); then the module that makes a value
+    it reads. A name whose binding is not there was bound by an import that did not run: nothing. A function's or a class's own module is
+    recorded when it runs."""
+    value, owner, selectors, reached = _resolve(bound, attrs)
+    if value is _MISSING and not reached:
         return
+    for module in reached:
+        path = getattr(module, "__file__", None)
+        if path:
+            owners.add(_real(path))
     made = getattr(sys.modules.get(getattr(value, "__module__", None) or ""), "__file__", None) if _is_code(value) else None
     for held in selectors:
         owners.update(_selected(*held, modules) - ({_real(made)} if made else set()))
-    if isinstance(value, types.ModuleType):
+    if value is _MISSING or isinstance(value, types.ModuleType):
         return
     if _is_code(value):
         if not at_import and not isinstance(value, type):

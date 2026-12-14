@@ -259,6 +259,25 @@ class Record(Fixture):
             self.assertFalse(code_ran.unchanged(held, self.root), name)
             write(self.path("tables"), was)
 
+    def test_a_module_a_ran_function_names_counts_however_it_is_used(self):
+        write(self.path("helper"), "def read(module):\n    return module.TABLE['up']\n")
+        forms = (("missing_getattr", "from . import tables\n\n\ndef read():\n    return getattr(tables, 'NOPE', 0)\n"),
+                 ("missing_hasattr", "from . import tables\n\n\ndef read():\n    return hasattr(tables, 'NOPE')\n"),
+                 ("aliased_getattr", "from builtins import getattr as get\nfrom . import tables\n\n\ndef read():\n    return get(tables, 'TABLE')\n"),
+                 ("handed", "from . import helper, tables\n\n\ndef read():\n    return helper.read(tables)\n"))
+        for name, text in forms:
+            write(self.path(name), text)
+            read = __import__(self.pkg + "." + name, fromlist=["read"]).read
+            with self.step():
+                read()
+                held = code_ran.code()
+            self.assertIn(self.pkg + "/tables.py", held, name)
+            with open(self.path("tables")) as handle:
+                was = handle.read()
+            self.rewrite("tables", "2.0", "3.0")
+            self.assertFalse(code_ran.unchanged(held, self.root), name)
+            write(self.path("tables"), was)
+
     def test_a_lazy_import_that_did_not_run_counts_not_its_package(self):
         write(self.path("lazy_pkg"), "def run(flag):\n    if flag:\n        from . import never\n        return never.VALUE\n    return 0\n")
         lazy = __import__(self.pkg + ".lazy_pkg", fromlist=["run"])
@@ -279,7 +298,7 @@ class Record(Fixture):
                 self.story.run(1)
                 ran = code_ran.code()
         self.assertEqual(served, {})
-        self.assertEqual(sorted(ran), [self.pkg + "/steps.py", self.pkg + "/story.py", self.pkg + "/tables.py"])
+        self.assertEqual(sorted(ran), [self.pkg + "/steps.py", self.pkg + "/story.py", self.pkg + "/surface.py", self.pkg + "/tables.py"])
 
     def test_a_function_the_runner_calls_first_and_the_step_calls_later_still_counts(self):
         write(self.path("outer"), "from . import deep\n\n\ndef outer(x):\n    return deep.deep(x)\n")
