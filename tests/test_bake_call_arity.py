@@ -248,6 +248,34 @@ def binding_problem(sig, call):
     return None
 
 
+def follow(module, names, source, depth=0):
+    if depth > 12 or not source.is_module(module):
+        return None
+    if len(names) > 1:
+        deeper = module + "." + names[0]
+        if source.is_module(deeper):
+            return follow(deeper, names[1:], source, depth + 1)
+    tree = source.tree(module)
+    functions, unknown = module_functions(tree, module, source)
+    name = names[0]
+    if len(names) == 1:
+        if name in unknown:
+            return ("unknown", module, name)
+        if name in functions:
+            return ("signature", functions[name], module, name)
+    package = module if source.is_package(module) else module.rpartition(".")[0]
+    imported = origins(tree, package)
+    if name not in imported:
+        return None
+    entry = imported[name]
+    if entry[0] == "module":
+        return follow(entry[1], names[1:], source, depth + 1) if len(names) > 1 else None
+    whole = "%s.%s" % (entry[1], entry[2])
+    if source.is_module(whole):
+        return follow(whole, names[1:], source, depth + 1) if len(names) > 1 else None
+    return follow(entry[1], [entry[2]] + names[1:], source, depth + 1)
+
+
 def problems_in(tree, label, source, package=""):
     found, unresolved = [], []
 
@@ -255,26 +283,17 @@ def problems_in(tree, label, source, package=""):
         target = None
         parts = dotted(call.func)
         if parts and len(parts) > 1 and parts[0] in env[0]:
-            module = ".".join([env[0][parts[0]]] + parts[1:-1])
-            if source.is_module(module):
-                target = (module, parts[-1])
+            target = follow(env[0][parts[0]], parts[1:], source)
         elif parts and len(parts) == 1 and parts[0] in env[1]:
-            target = env[1][parts[0]]
-        if target is None:
+            target = follow(env[1][parts[0]][0], [env[1][parts[0]][1]], source)
+        if target is None or target[0] == "unknown":
+            if target is not None:
+                unresolved.append("%s:%d %s.%s" % (label, call.lineno, target[1], target[2]))
             return
-        module_tree = source.tree(target[0])
-        if module_tree is None:
-            return
-        functions, unknown = module_functions(module_tree, target[0], source)
-        if target[1] in unknown:
-            unresolved.append("%s:%d %s.%s" % (label, call.lineno, target[0], target[1]))
-            return
-        sig = functions.get(target[1])
-        if sig is None:
-            return
+        sig = target[1]
         wrong = binding_problem(sig, call)
         if wrong:
-            found.append("%s:%d %s.%s: %s" % (label, call.lineno, target[0], target[1], wrong))
+            found.append("%s:%d %s.%s: %s" % (label, call.lineno, target[2], target[3], wrong))
 
     def header(node, env):
         items = node.decorator_list + node.args.defaults + [d for d in node.args.kw_defaults if d]
@@ -367,6 +386,9 @@ class Checker(unittest.TestCase):
         @strange
         def wrapped(x):
             return x
+        """, "again": """
+        from lib import pair
+        import lib as inner
         """, "fake": """
         def memo(maxsize=None):
             return lambda fn: (lambda: fn(1))
@@ -397,6 +419,11 @@ class Checker(unittest.TestCase):
         text = ("import lib as l\nf = lambda: l.pair()\ndef g(x=l.pair()) -> l.pair():\n    return x\n"
                 "def h(y: l.pair()):\n    return y\nclass C:\n    y = l.pair()\n")
         self.assertEqual(self.wrong(text), 5)
+
+    def test_a_reexported_function_or_module_is_followed(self):
+        self.assertEqual(self.wrong("import again as a\na.pair()\n"), 1)
+        self.assertEqual(self.wrong("import again as a\na.inner.pair()\n"), 1)
+        self.assertEqual(self.wrong("from again import pair\npair()\n"), 1)
 
     def test_a_method_does_not_see_its_class_names(self):
         self.assertEqual(self.wrong("import lib as l\nclass C:\n    l = None\n    def m(self):\n        return l.pair()\n"), 1)
