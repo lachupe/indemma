@@ -352,6 +352,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0302 — The client language stays powwow form; one line engine in the libraries; config in four layers on disk](0302-the-client-language-stays-powwow-form-one-line-engine-in-the-libraries.md) · accepted · input, ui, log, architecture, client
 - [0304 — A gag is Log level 0; config is system, core, player and character by includes; shipped templates are copied and become the player's](0304-a-gag-is-log-level-0-config-is-system-core-player-and-character-by-inc.md) · accepted · input, ui, log, client
 - [0305 — Config has three levels: system, core and character; a way of playing is an include](0305-config-has-three-levels-system-core-and-character-a-way-of-playing-is.md) · accepted · input, ui, client
+- [0359 — Personal rules are player imports and starter controls are editable](0359-personal-rules-are-player-imports-and-starter-controls-are-editable.md) · accepted · input, ui, client
 - [0307 — A profile has one name: the character's name in MUME](0307-a-profile-has-one-name-the-character-s-name-in-mume.md) · accepted · ui, profile, start-up
 - [0309 — Every MUME character has a profile; MUME's data is its base](0309-every-mume-character-has-a-profile-mume-s-data-is-its-base.md) · accepted · ui, profile, start-up, client
 - [0338 — A new character imports from the built-in templates or another profile; only the shipped keys exist](0338-new-characters-get-the-shipped-keys-only-no-key-layouts-and-no-import.md) · accepted · input, ui, profile, client
@@ -377,7 +378,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **ceilings**: 0186, 0190
 - **channel**: 0201
 - **cities**: 0036, 0105, 0109, 0127, 0128, 0135, 0154, 0167, 0171, 0174
-- **client**: 0223, 0272, 0302, 0304, 0305, 0309, 0338
+- **client**: 0223, 0272, 0302, 0304, 0305, 0309, 0338, 0359
 - **combat**: 0264, 0268, 0275
 - **communication**: 0030
 - **culture**: 0007, 0056, 0074, 0086, 0104, 0126, 0147, 0150, 0166, 0174, 0231
@@ -411,7 +412,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **houses**: 0062, 0079, 0085, 0086, 0126, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0232, 0259
 - **hud**: 0016, 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0194, 0195, 0224, 0225, 0226, 0227, 0235, 0276, 0301
 - **icons**: 0158, 0167, 0171
-- **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0214, 0236, 0238, 0251, 0272, 0277, 0302, 0304, 0305, 0338
+- **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0214, 0236, 0238, 0251, 0272, 0277, 0302, 0304, 0305, 0338, 0359
 - **instances**: 0023, 0044, 0046, 0059, 0085, 0087, 0093, 0099, 0100, 0101, 0109, 0110, 0131, 0138, 0147, 0154, 0155, 0158, 0167, 0171
 - **keys**: 0255
 - **kits**: 0007, 0056, 0095, 0104, 0150, 0166, 0174, 0208, 0218, 0229
@@ -484,7 +485,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **tooling**: 0022, 0143, 0173, 0177, 0178, 0182, 0189, 0193, 0196, 0197, 0198, 0217, 0278, 0282, 0284, 0323
 - **tools**: 0220
 - **tripo**: 0112
-- **ui**: 0011, 0016, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0194, 0195, 0209, 0213, 0214, 0224, 0225, 0226, 0227, 0235, 0236, 0238, 0250, 0276, 0277, 0302, 0304, 0305, 0307, 0309, 0319, 0338
+- **ui**: 0011, 0016, 0113, 0115, 0116, 0117, 0148, 0156, 0159, 0162, 0165, 0184, 0191, 0194, 0195, 0209, 0213, 0214, 0224, 0225, 0226, 0227, 0235, 0236, 0238, 0250, 0276, 0277, 0302, 0304, 0305, 0307, 0309, 0319, 0338, 0359
 - **variety**: 0331
 - **verifier**: 0025
 - **verify**: 0216, 0220, 0222, 0294

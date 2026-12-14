@@ -4,18 +4,16 @@ extends RefCounted
 const MARK: String = "rules-migrated-feat575"
 const OLD_INCLUDES: String = "include"
 const RETIRED: Array[String] = ["aza", "doors", "gear"]
-const ADOPTED: String = "azazello"
 
 static func run(root: String) -> PackedStringArray:
 	var said: PackedStringArray = []
 	var mark: String = root.path_join(MARK)
 	if ConfigTree.has(mark) or not DirAccess.dir_exists_absolute(root) or ScriptRun.refuses(root, "ConfigMove"):
 		return said
-	var adopted: Array[bool] = [false]
 	var owners: Dictionary[String, PackedStringArray] = flat_files(root)
 	for owner: String in owners:
 		var into: String = ConfigTree.core_path(root) if owner.is_empty() else ConfigTree.folder(root).path_join(ConfigTree.CHARACTERS).path_join(owner + ".txt")
-		var text: String = composed(root, owner, owners[owner], adopted)
+		var text: String = composed(root, owner, owners[owner])
 		if not ConfigTree.has(into):
 			IoQueue.replace(into, text)
 		for name: String in owners[owner]:
@@ -30,15 +28,11 @@ static func run(root: String) -> PackedStringArray:
 			var rows: PackedStringArray = []
 			for raw: String in FileAccess.get_file_as_string(old.path_join(name)).split("\n"):
 				var named: String = include_named(raw)
-				rows.append(raw if named.is_empty() else "#include " + mapped(root, named, adopted))
+				if not retired(root, named):
+					rows.append(raw)
 			IoQueue.replace(into, "\n".join(rows))
 		keep(old.path_join(name))
 		said.append("include/%s moved into %s" % [name, into.trim_prefix(root).trim_prefix("/")])
-	if adopted[0]:
-		var into: String = ConfigTree.own_include_path(root, ADOPTED)
-		if not ConfigTree.has(into):
-			IoQueue.replace(into, FileAccess.get_file_as_string(ConfigTree.TEMPLATES.path_join(ConfigTree.CORE + ".txt")))
-		said.append("the shipped include files aza, doors and gear are your own %s now" % into.trim_prefix(root).trim_prefix("/"))
 	IoQueue.replace(mark, "Rules moved once into the config folder: core.txt, characters/NAME.txt, include/NAME.txt.\n")
 	return said
 
@@ -63,13 +57,11 @@ static func include_named(raw: String) -> String:
 	var line: String = raw.strip_edges()
 	return line.trim_prefix("#include").strip_edges() if line.begins_with("#include ") else ""
 
-static func mapped(root: String, named: String, adopted: Array[bool]) -> String:
-	if named in RETIRED and not FileAccess.file_exists(root.path_join(OLD_INCLUDES).path_join(named + ".txt")):
-		adopted[0] = true
-		return ADOPTED
-	return named
+static func retired(root: String, named: String) -> bool:
+	return named in RETIRED and not ConfigTree.has(root.path_join(OLD_INCLUDES).path_join(named + ".txt")) \
+		and not ConfigTree.has(ConfigTree.own_include_path(root, named))
 
-static func composed(root: String, owner: String, files: PackedStringArray, adopted: Array[bool]) -> String:
+static func composed(root: String, owner: String, files: PackedStringArray) -> String:
 	var includes: PackedStringArray = []
 	if not owner.is_empty():
 		includes.append(ConfigTree.CORE)
@@ -83,8 +75,8 @@ static func composed(root: String, owner: String, files: PackedStringArray, adop
 			var named: String = include_named(raw)
 			if named.is_empty():
 				body.append(raw)
-			elif mapped(root, named, adopted) not in includes:
-				includes.append(mapped(root, named, adopted))
+			elif named not in includes and not retired(root, named):
+				includes.append(named)
 		while not body.is_empty() and body[body.size() - 1].strip_edges().is_empty():
 			body.remove_at(body.size() - 1)
 		if not body.is_empty():

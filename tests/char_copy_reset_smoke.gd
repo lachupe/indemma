@@ -41,7 +41,7 @@ func run() -> void:
 	CharConfigCopy.restart(rules, "Idwar", class_id)
 	check_eq(ConfigTree.text_at(CharConfigCopy.backup_path(idwar_path)), copied_text, "each change keeps the file before it")
 	var reset_profile: InputProfile = laid_clean(rules, "Idwar")
-	check(reset_profile.includes.has(ConfigTree.CORE) and (not reset_profile.bindings.is_empty() or not reset_profile.aliases.is_empty()),
+	check(reset_profile.includes.has(ConfigTree.CORE) and not reset_profile.buttons.is_empty(),
 		"resetting to %s immediately reads back its template rules without manual settle" % class_id)
 	ConfigTree.start_character(rules, "Fresh", class_id)
 	check_eq(ConfigTree.text_at(idwar_path), ConfigTree.text_at(ConfigTree.character_path(rules, "Fresh")),

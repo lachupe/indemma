@@ -120,11 +120,13 @@ func faults() -> void:
 
 func writing_back() -> void:
 	var root: String = ROOT.path_join("write")
-	var before: String = "# My core\n#include piece\n\n# --- talk\n#alias gt=tell group $0\n#bind f5=look\n\n# --- fight\n#alias kk=kill $target\n#alias gone=flee\n#button One=one\n#button Two=two\n# the end\n"
+	var before: String = "# My core\n#include piece\n\n# --- talk\n#alias gt=tell group $0\n#bind f5=look\n" \
+		+ "\n# --- fight\n#alias kk=kill $target\n#alias gone=flee\n#button One=one\n#button Two=two\n# the end\n"
 	put(root, "config/core.txt", before)
 	put(root, "config/include/piece.txt", "#alias pp=piece\n")
 	var engine: CommandEngine = engine_at(root)
-	engine.changed.connect(func(_kind: String, layer: InputProfile) -> void: engine.tree.save(layer))
+	var writer: ConfigTree = engine.tree
+	engine.changed.connect(func(_kind: String, layer: InputProfile) -> void: writer.save(layer))
 	engine.run_typed("#alias gt=tell group loud $0")
 	engine.run_typed("#unalias gone")
 	engine.run_typed("#alias fresh=look")
@@ -221,9 +223,7 @@ func move() -> void:
 	check(engine.tree.notices.is_empty() and engine.restack().is_empty(), "the moved tree reads clean: %s" % [engine.tree.notices])
 	check(engine.alias_of("mgoto") == "#goto $1" and engine.has_alias("own") and engine.effective_bindings()["play|F5"][0] == "look"
 		and engine.character.vars.get("pack", "") == "sack" and not engine.gags().is_empty(), "nothing is lost")
-	var template := profile_of(FileAccess.get_file_as_string(ConfigTree.TEMPLATES.path_join("core.txt")))
-	check(not template.aliases.is_empty() and template.aliases.keys().all(func(alias: String) -> bool: return engine.has_alias(alias)),
-		"what a shipped include file gave such a player is still theirs, as a file of their own")
+	check(not engine.core.includes.has("aza") and not engine.has_alias("qd"), "a retired default is never imported on migration")
 	put(root, "aliases.txt", "#alias ghost=boo\n")
 	put(root, "include/ghost.txt", "#alias ghost2=boo\n")
 	check(RulesMigration.run(root).is_empty() and read(root, "aliases.txt") == "#alias ghost=boo\n", "the move runs once")
@@ -251,13 +251,19 @@ func new_character() -> void:
 		var engine: CommandEngine = engine_at(root, "New " + class_id)
 		check(engine.tree.notices.is_empty() and engine.restack().is_empty() and not engine.character.is_empty(),
 			"the %s's files read clean: %s" % [class_id, engine.tree.notices])
+		for layer: InputProfile in engine.own_layers():
+			check(layer.bindings.is_empty() and layer.actions.is_empty() and layer.vars.is_empty(),
+				"new characters inherit the system controls without automation or personal variables")
+		for alias: String in ["a", "cma", "qd", "bb", "tt"]:
+			check(not engine.has_alias(alias), "a fresh character leaves %s to MUME" % alias)
+		check(not engine.character.buttons.is_empty(), "the class offers action bar examples")
 		check(InputBindings.new().lay(engine.own_layers()).is_empty(), "and their keys lay with none refused")
 		check(not written.is_empty() and ConfigTree.start_character(root, "New " + class_id, class_id).is_empty(), "a file that is there is never written over")
 	put(root, "config/core.txt", "#alias kept=mine\n")
-	ConfigTree.start_character(root, "Later", "warrior", ["bindings"])
+	ConfigTree.start_character(root, "Later", "warrior", ["buttons"])
 	var later: String = read(root, "config/characters/later.txt")
 	check(read(root, "config/core.txt") == "#alias kept=mine\n", "a player's own core is never written over")
-	check(later.contains("#bind ") and not later.contains("#alias ") and not later.contains("#button "), "only the kinds chosen are taken: %s" % later)
+	check(later.contains("#button ") and not later.contains("#alias ") and not later.contains("#bind "), "only the kinds chosen are taken: %s" % later)
 	put(root, "config/characters/elder.txt", "#include core\n#alias elder=yes\n#bind F7=say elder\n")
 	ConfigTree.start_character(root, "Heir", "warrior", ["bindings"], "Elder")
 	var heir: String = read(root, "config/characters/heir.txt")
@@ -270,7 +276,7 @@ func shipped_files() -> void:
 	for layer: InputProfile in ConfigTree.system():
 		check(not layer.is_empty(), "the shipped %s holds lines" % layer.name)
 	var folder: String = ConfigTree.SYSTEM.path_join(ConfigTree.INCLUDES)
-	for name: String in DirAccess.get_files_at(folder):
+	for name: String in ConfigTree.files_under(folder):
 		if not name.ends_with(".txt"):
 			continue
 		var layer := InputProfile.new()

@@ -40,7 +40,7 @@
 #bind Alt+D=#ghost right
 #bind Alt+E=#ghost up
 #bind Alt+Q=#ghost down
-# Out of a fight: escape one way with Shift, escape on keypad 5, flee on keypad 0 whatever else is held.
+# Out of a fight: escape one way with Shift, peek at exits on keypad 5, escape with Shift+keypad 5, flee on keypad 0.
 #bind Shift+Keypad 8=escape north
 #bind Shift+Keypad 4=escape west
 #bind Shift+Keypad 2=escape south
@@ -89,6 +89,17 @@
 #bind global:Shift+Tab=#target prev
 #bind global:Ctrl+Tab=#target ally
 #bind text:Tab=#complete
+#bind line:Up=#edit earlier
+#bind line:Down=#edit later
+#bind line:Ctrl+U=#edit clear
+#bind line:Ctrl+W=#edit word
+#bind line:Ctrl+H=#edit backspace
+#bind line:Ctrl+C=#edit copy
+#bind line:Ctrl+V=#edit paste
+#bind Ctrl+C=#edit copy
+#bind Ctrl+V=#edit paste
+#bind global:Shift+PageUp=#edit page-up
+#bind global:Shift+PageDown=#edit page-down
 #bind 1=#slot 1
 #bind 2=#slot 2
 #bind 3=#slot 3
@@ -114,8 +125,7 @@
 #bind Ctrl+F12=order $follower stand
 # The interface.
 #bind Enter=#window line
-# Keypad Enter held shows MUME's `stat` in the lower right, also while typing (FEAT.479; the user: "I had keypad enter
-# for that"): `stat` is asked on the press; it stays at least 3 s, goes on the release, and at most after 8 s.
+# Hold Keypad Enter to see MUME’s stat, even while typing.
 #bind Keypad Enter=#peek stat
 #bind Escape=#back
 #bind V=#view next
@@ -140,23 +150,26 @@
 #bind P=#window sheet
 #bind Shift+P=#window sheet
 #bind Shift+Slash=#window keymap
-# MUME's stat in the lower right while held, as Keypad Enter (FEAT.479; the user, 2026-12-04: "keep both"). The modes
-# are `#change mood aggressive`, `#change cast quick`, `#change mood next` ..., unbound: the Keys window binds them
-# (FEAT.413). `#change wimpy 999` (flee at the first blow; the hero frame's button after the hit-point bar, FEAT.512)
-# ships unbound as well; a click on the hit-point bar sets the wimpy to the hit points under the pointer.
+# Ctrl+P also shows stat.
 #bind Ctrl+P=#peek stat
 #bind Ctrl+Shift+E=#dev editor
 #bind Ctrl+Shift+B=#dev mobs
 #bind dialog:Escape=#dismiss
 #bind text:Escape=#leave
-# The keys and aliases window from anywhere, whatever else is bound (the way back from a binding gone wrong; Settings ›
-# Keys and aliases › Reset to defaults by mouse as well).
+# The keys and aliases window is also reachable by mouse from Settings.
 #bind global:Ctrl+Shift+Escape=#window keys
 # Alt held alone reveals: the times of the Transcript's and the Log's lines at once (FEAT.485), the keys and notes of
 # the HUD's controls after Game › Key hints' time (Peeks; another key spoils it, and AltGr counts for nothing).
 #bind Alt=#peek reveal
 # Ctrl held frees the pointer while the view looks (first person), to click a window.
 #bind hold:Ctrl=#pointer
+# Camera gestures. A tap on the orbit button opens the room menu. The pan button recentres on a tap.
+#bind Mouse Right=#camera orbit
+#bind Mouse Left=#camera primary
+#bind Shift+Mouse Left=#camera pan
+#bind Middle=#camera pan
+#bind Wheel Up=#camera zoom-in
+#bind Wheel Down=#camera zoom-out
 # Clicks on things of the room: one click selects (what the cards show), a double click acts, Right examines.
 #bind Left on mob=#select $mob
 #bind Double Left on mob=#target $mob

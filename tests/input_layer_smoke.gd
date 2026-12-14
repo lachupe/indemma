@@ -1,28 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The input layer of task 9.7 in the explorer, with no map (a link that records what would be sent):
-#   - a typed line goes through Aliases, variables and `;`; a `#` line is a Client command and never reaches MUME;
-#   - Bindings typed with #bind take hold at once: a key bound to a Command runs it through the Aliases, a key bound
-#     to a built-in (`#slot N`) does that, an unbound default does nothing;
-#   - the dispatch regression of 9.7: a skill slot bound to the keypad (read ahead of the GUI) does what its click
-#     does, once, instead of the press being swallowed;
-#   - Escape is three Commands: Dismiss closes the top-most open window only, Leave field leaves the command
-#     line keeping its text, Play escape is `#back`; Ctrl+Shift+Esc always opens the keys window;
-#   - a Prompted binding opens its field, Enter runs the Command with the typed text as $0/$1;
-#   - the Core and Character profiles are files in the rules folder: written by #alias/#bind, read back by #reload,
-#     the character's entries winning, and they follow the character played;
-#   - the user's first live play-test (2026-10-16): a Client command's reply stands in the Log too, as a local line;
-#     a Character profile's files written by hand while the game runs take effect -- read through load_key_layers()
-#     its Alias wins and its Shift+letter Binding fires once, and a later change on disk is read again by itself
-#     within a second or two; the Keys and aliases window's New action adds an Alias and a Binding.
-#   - the free space of the room info panel and of the Log (the compact Log view and the Main transcript) passes the
-#     mouse on to the world: a click, a right click (the room menu), the right and middle drags (orbit, pan) and the
-#     wheel (zoom) under the last line, on the description, under a list's rows; over a line, a row or a long Log's
-#     wheel they stay in the panel (the user, 2026-10-16; FIX.23 for the wheel).
-#
-#   ./run.sh --headless --script tests/input_layer_smoke.gd
-
 const Store = preload("res://src/runtime/profile/profile_store.gd")
 const Rules = preload("res://src/runtime/app/command_runner.gd")
 
@@ -136,6 +114,39 @@ func world_answers(point: Vector2, reaches: bool, where: String) -> void:
 		check(got == [false, false, false, false, false],
 			"%s: they stay in the panel: %s (over %s)" % [where, got, hovered])
 
+func rebind_controls() -> void:
+	var console: ConsolePanel = app.console
+	typed("#bind line:Ctrl+U=#edit word")
+	typed("#bind line:Ctrl+K=#edit clear")
+	typed("#bind Mouse Right=#camera pan")
+	typed("#bind Middle=#camera orbit")
+	typed("#bind Wheel Down=")
+	typed("#reload")
+	console.propose("look east")
+	await settle()
+	await press("Ctrl+U")
+	check(console.input.text == "look ", "a rebound editing shortcut replaces its old command")
+	await press("Ctrl+K")
+	check(console.input.text.is_empty(), "a moved editing command works on its new shortcut")
+	app.get_viewport().gui_release_focus()
+	var point: Vector2 = root.get_visible_rect().size * Vector2(0.6, 0.45)
+	var rig: OrbitRig = app.rig
+	var yaw: float = rig.yaw
+	var focus: Vector3 = rig.focus
+	await drag(point, MOUSE_BUTTON_RIGHT)
+	check(not rig.focus.is_equal_approx(focus) and is_equal_approx(rig.yaw, yaw), "the right drag pans without orbiting")
+	await drag(point, MOUSE_BUTTON_MIDDLE)
+	check(not is_equal_approx(rig.yaw, yaw), "the middle drag now orbits")
+	var size: float = rig.camera.size
+	await mouse_button(point, MOUSE_BUTTON_WHEEL_DOWN, true)
+	await mouse_button(point, MOUSE_BUTTON_WHEEL_DOWN, false)
+	check(is_equal_approx(size, rig.camera.size), "an unbound wheel never zooms")
+	for input: String in ["line:Ctrl+U", "line:Ctrl+K", "Mouse Right", "Middle", "Wheel Down"]:
+		app.commands.engine.reset_binding(InputBindings.key_of(input))
+	await mouse_button(point, MOUSE_BUTTON_WHEEL_DOWN, true)
+	await mouse_button(point, MOUSE_BUTTON_WHEEL_DOWN, false)
+	check(not is_equal_approx(size, rig.camera.size), "reset restores the zoom binding")
+
 func run() -> void:
 	app = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
@@ -155,6 +166,7 @@ func run() -> void:
 	# The free space of the room info panel and the Log passes the mouse on to the world (FEAT, 2026-10-16); first,
 	# while the Log and the transcript hold a line or two.
 	await panels_pass_the_mouse()
+	await rebind_controls()
 
 	# Typed lines.
 	check(typed("look;exits") == ["look", "exits"], "a typed line is split at ; : %s" % [link.sent])
@@ -228,11 +240,25 @@ func run() -> void:
 	check(not settings.visible and not dialog.is_visible_in_tree(), "Dismiss closes the Settings window, the keys tab with it")
 	await press("Ctrl+Shift+Escape")
 	check(dialog.is_visible_in_tree() and settings.current() == SettingsWindow.CLIENT,
-		"Ctrl+Shift+Esc opens the keys tab (the Locked fallback)")
+		"Ctrl+Shift+Esc opens the keys tab by default")
 	await press("Escape")
 	typed("#bind dialog:Escape=")
 	await press("Ctrl+Shift+Escape")
-	check(dialog.is_visible_in_tree(), "whatever is bound: Escape in dialogs unbound, Ctrl+Shift+Esc still opens it")
+	check(dialog.is_visible_in_tree(), "a global shortcut still works with dialog Escape unbound")
+	var page := dialog as KeysDialog
+	page.new_entry()
+	page.start_capture()
+	await press("Ctrl+Shift+Escape")
+	check(not page.capturing and page.input_field.text == "Ctrl+Shift+Escape", "the default settings shortcut can be captured")
+	var clear_row: int = page.shown.find_custom(func(row: Array) -> bool: return row[2] == "#edit clear")
+	check(clear_row >= 0, "the command line shortcut is editable")
+	page.pick(clear_row)
+	page.start_capture()
+	await press("Ctrl+K")
+	check(keys.command_for("line", InputBindings.parse_chord("Ctrl+K").event()) == "#edit clear"
+		and keys.command_for("line", InputBindings.parse_chord("Ctrl+U").event()).is_empty(), "moving a shortcut through the editor replaces the original")
+	app.commands.engine.reset_binding(InputBindings.key_of("line:Ctrl+K"))
+	app.commands.engine.reset_binding(InputBindings.key_of("line:Ctrl+U"))
 	typed("#bind dialog:Escape=#dismiss")
 	typed("#bind dialog:Ctrl+Q=#dismiss")
 	await press("Ctrl+Q")
@@ -262,11 +288,19 @@ func run() -> void:
 	app.profiles_controller.apply_profile(bn)
 	await settle()
 	typed("#alias -char tt=tell $1 from Bn")
-	check(typed("tt al") == ["tell al from Bn"] and FileAccess.get_file_as_string(ConfigTree.character_path(ROOT, "Bn")).begins_with("#include core\n"), "the Character profile's Alias wins: %s" % [link.sent])
+	check(typed("tt al") == ["tell al from Bn"]
+		and FileAccess.get_file_as_string(ConfigTree.character_path(ROOT, "Bn")).begins_with("#include core\n"), "the Character profile's Alias wins: %s" % [link.sent])
 	app.main_menu.keys_follow("Stranger")
 	check(typed("tt al") == ["tell al edited"], "a character with no profile has the Core profile alone: %s" % [link.sent])
 	app.main_menu.keys_follow("Bn")
 	check(typed("tt al") == ["tell al from Bn"], "and Bn's comes back with Bn")
+	write_rules("import.txt", "#alias mylook=look\n#bind F8=mylook\n#list pace=slow,fast\n#button -icon flee Run=flee\n")
+	typed("#import -char import.txt")
+	typed("#reload")
+	var imported: InputProfile = app.commands.engine.character
+	check(imported.buttons.get("Run") == "flee" and imported.button_icons.get("Run") == "flee" and imported.lists.has("pace")
+		and imported.bindings.get("play|F8") == "mylook" and imported.aliases.has("mylook")
+		and imported.aliases.has("tt") and not app.commands.engine.core.aliases.has("mylook"), "character import merges every kind and survives reload")
 	typed("#export")
 	check(FileAccess.get_file_as_string(ConfigTree.folder(ROOT).path_join("export.txt")).contains("#alias tt=tell $1 from Bn"), "#export writes both profiles to one file")
 

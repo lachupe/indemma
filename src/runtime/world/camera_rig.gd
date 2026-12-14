@@ -3,6 +3,8 @@ extends Node3D
 
 signal room_context_requested(screen_position: Vector2)
 signal middle_clicked(point: Vector2)
+## The app maps physical buttons to camera gestures. Preview leaves drag state to unhandled input.
+var map_pointer: Callable
 var room_context_enabled: bool = false
 var look: MouseLook = null
 var context_press_active: bool = false
@@ -828,6 +830,8 @@ func turn_by(relative: Vector2) -> void:
 func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		var button := event as InputEventMouseButton
+		if map_pointer.is_valid():
+			button = map_pointer.call(event, true) as InputEventMouseButton
 		if button.pressed:
 			if button.button_index == MOUSE_BUTTON_RIGHT:
 				context_press_active = false
@@ -862,6 +866,8 @@ func handle_event(event: InputEvent) -> void:
 	_unhandled_input(event)
 
 func _unhandled_input(event: InputEvent) -> void:
+	if map_pointer.is_valid():
+		event = map_pointer.call(event, false) as InputEvent
 	if event is InputEventPanGesture:
 		var gesture := event as InputEventPanGesture
 		if touchpad_gestures and (look == null or not look.looking) and not (is_inside_tree() and pointer_over_panel(get_viewport())):
@@ -892,7 +898,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			if is_inside_tree():
 				get_viewport().set_input_as_handled()
 			return
-		if mouse.shift_pressed and (mouse.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
+		if not map_pointer.is_valid() and mouse.shift_pressed and (mouse.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
 			pan(mouse.relative)
 			update_camera()
 			return

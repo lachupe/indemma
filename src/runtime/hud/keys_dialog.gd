@@ -18,7 +18,7 @@ const RATIOS: Dictionary[String, Array] = {"bindings": [2, 4, 1, 0], "aliases": 
 	"actions": [4, 3, 1, 1], "gags": [5, 2, 1, 1]}
 const ON_COLUMN: int = 3
 const CONTEXT_HEADS: Dictionary[String, String] = {
-	InputBindings.PLAY: "Play", InputBindings.TEXT: "While typing in a field", InputBindings.DIALOG: "In a window",
+	InputBindings.PLAY: "Play", InputBindings.LINE: "Command line", InputBindings.TEXT: "While typing in a field", InputBindings.DIALOG: "In a window",
 	InputBindings.GLOBAL: "Everywhere (before text fields)",
 }
 const COMBOS: String = "combos"
@@ -888,7 +888,7 @@ func start_capture() -> void:
 	capturing = true
 	press_button.text = "Press a key…"
 	save_button.text = "Save"
-	note.text = "The next key or mouse button is taken as the input (Ctrl+Shift+Esc is the window's own)."
+	note.text = "The next key or mouse button is taken as the input."
 
 func _input(event: InputEvent) -> void:
 	if not capturing or not is_visible_in_tree():
@@ -902,9 +902,6 @@ func _input(event: InputEvent) -> void:
 		var written: String = KeysDialog.key_input(key)
 		if written.is_empty():
 			note.text = "That key has no name a binding can use (%s); press another." % KeysDialog.key_label(key)
-			return
-		if written == "Ctrl+Shift+Escape":
-			note.text = "Ctrl+Shift+Esc is the Locked fallback's: it always opens this window. Press another key."
 			return
 		end_capture()
 		take(written)

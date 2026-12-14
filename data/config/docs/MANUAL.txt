@@ -187,20 +187,26 @@ as written until it is run.
 to a command; the shipped ones are in `config/system/keys.txt` and yours win over them.
 
 ```client
-#bind F1=kill $target
-#bind Ctrl+T=#cycle view
-#bind Alt+Keypad Add={stand;ride my}
+#bind F1=#slot 1
+#bind line:Ctrl+K=#edit clear
+#bind Mouse 4=#camera pan
 #bind Double Left on mob=#target $mob
 ```
 
-- An input is written as you say it: `F5`, `Ctrl+Keypad 8`, `Escape`, `Left`, `Right`, `Wheel Up`, `Double Left`,
-  each with `Ctrl`, `Alt`, `Shift`, `Meta`. A click on a thing is written `Left on mob` (also `player`, `item`,
-  `door`, `room`) and the command can read it as `$mob`, `$player`.
-- A context before the input says where it works: `dialog`, `text`, `play` (the default) or `global`.
-- `press:KEY`, `release:KEY` and `hold:KEY` say when it runs. With none, a key runs on press, and on release when a
-  combo such as `W+E` names it.
-- An empty command unbinds a key a lower layer bound. `#unbind INPUT` removes your own line.
-- Keys for camera and windows may not stand on F1 to F12 (those are for play).
+- Open Settings › Client Settings › Bindings. Pick a row, choose **Press…**, press the new key or mouse button
+  and save. You can always get back here with the mouse. Reset restores the shipped binding.
+- Write a key as `F5`, `Ctrl+Keypad 8`, `Escape`, `Left` or `Right`. The two arrows are distinct from
+  `Mouse Left` and `Mouse Right`. Use `Middle`, `Wheel Up`, `Double Left` or `Left on mob` for other mouse inputs.
+  A click can name a player, item, door or room too. Its command can read `$mob`, `$player` and similar variables.
+- The contexts are `play` (the default, including mouse buttons), `dialog`, `line` (command line only),
+  `text` (any text field) and `global`. Plain typing stays available in text fields.
+- Try `#bind line:Ctrl+K=#edit clear`. Other editing commands use `earlier`, `later`, `word`, `backspace`,
+  `copy`, `paste`, `page-up` or `page-down` in place of `clear`.
+- Try `#bind Mouse 4=#camera pan`. Bind `orbit`, `pan` or `primary` (minimap drag) to a mouse button.
+  You can bind `#camera zoom-in` and `#camera zoom-out` to keys as well as the wheel.
+- `press:KEY`, `release:KEY` and `hold:KEY` say when it runs. Without a prefix, a key runs on press, or on release
+  when a combo such as `W+E` names it.
+- `#unbind INPUT` silences the input even if it has a shipped default. An empty binding does the same.
 
 ## 8. Actions and gags
 
@@ -231,7 +237,7 @@ switched off for the session (a loop through MUME's reply). Actions and timers r
   -icon NAME LABEL=COMMAND` names its icon; `#button |NAME` is a section heading.
 - `#list NAME=option, option, ...` gives a key a list to step through: `#bind Ctrl+T=#cycle NAME`.
 - `#slot N` presses cell N of the action bar; `#slot N SKILL` or `#slot N NAME=COMMAND` puts a skill, a spell or a
-  command line there; `#unslot N` empties it. A template binds `F1` to `#slot 1`, and your keys follow a cell's content.
+  command line there; `#unslot N` empties it. The system binds `F1` to `#slot 1`, and your keys follow a cell's content.
 
 ```client
 #button Flee=flee
@@ -244,8 +250,11 @@ switched off for the session (a loop through MUME's reply). Actions and timers r
 ## 10. Importing and exporting
 
 - `#export [FILE]` writes every rule of the character to one file (`export.txt` in the config folder).
-- `#import [-char] [FILE]` reads the `#alias`, `#bind`, `#var`, `#action` and `#gag` lines of FILE (`import.txt` in the
-  config folder) into core.txt, or with `-char` into the character's file; every line it cannot read is listed.
+- `#import [FILE]` merges aliases, bindings, lists, variables, buttons, actions and includes into core.txt.
+  Matching rules are replaced. Use `#import -char FILE` for the current character. The default file is import.txt.
+  For example, put shared.txt and mage.txt in a folder called myrules inside the config folder. Run
+  `#import myrules/shared.txt` once, then `#import -char myrules/mage.txt` while playing your mage.
+  Review files before importing them. Actions can send commands automatically.
 - `#reload` reads the files again after you edit them in a text editor.
 
 ## 11. What the game already does: do not write it again
@@ -253,7 +262,7 @@ switched off for the session (a loop through MUME's reply). Actions and timers r
 The client has these natively, so a converted setup leaves them out:
 
 - Walking keys (keypad by compass, W A S D by the camera), run/sneak toggles, flee, look and score keys, the action bar's
-  keys (1 to 4 and F1 to F12), the map and its automatic doors (`oe n`, `ce n`, `le n`, `ue n`, `pe n` and the
+  keys (1 to 4, F1 to F10 and F12), the map and its automatic doors (`oe n`, `ce n` and the
   Ctrl+keypad door keys; `$map.door.*` names the doors by the Discovery setting).
 - Targeting: Tab, a click on a figure and `#target` set `$target`; the figures, group, health and mood bars, the
   prompt's numbers and the character sheet are read from MUME's own data and shown by windows.
@@ -261,7 +270,7 @@ The client has these natively, so a converted setup leaves them out:
   spell and ill timers, affect icons, sounds and the shipped notices.
 - Mapping and speedwalking: the map is MMapper's. A client-side `#path`, `#map`, `#speedwalk` or room-triggered mapper
   script is not converted.
-- The shipped aliases of `config/system/aliases.txt` (`gt`, `x`, `oe`, `ce`, `le`, `ue`, `pe`).
+- The system aliases `oe` and `ce` open and close a door. A new core adds `gt` for group chat.
 
 ## 12. Planned, not built yet
 

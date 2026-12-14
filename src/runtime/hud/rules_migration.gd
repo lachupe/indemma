@@ -7,8 +7,6 @@ const MARK_CYCLE: String = "rules-migrated-feat478"
 const MARK_STAT: String = "rules-migrated-feat479"
 const MARK_GAGS: String = "rules-migrated-feat368"
 const OLD_GAGS: String = "gags.txt"
-const MARK_INCLUDES: String = "rules-migrated-feat394"
-const MOVED_TO: String = "aza"
 const MARK_TELL_NOTICE: String = "rules-migrated-fix698"
 const HIGHLIGHTS: String = "highlights.txt"
 const HIGHLIGHTS_STATE: String = "highlights-state.json"
@@ -123,7 +121,6 @@ static func run(root: String) -> PackedStringArray:
 	if not FileAccess.file_exists(root.path_join(ConfigMove.MARK)):
 		said.append_array(flat_passes(root))
 		said.append_array(migrate_gags(root))
-		said.append_array(migrate_includes(root))
 		said.append_array(ConfigMove.run(root))
 	said.append_array(migrate_tell_notice(root))
 	said.append_array(migrate_highlights(root))
@@ -172,27 +169,6 @@ static func migrate_tell_notice(root: String) -> PackedStringArray:
 			put(path, "\n".join(lines))
 			said.append("%s: a tell glows in the Log and floats above the action bar, without a second notice beside your frame" % HIGHLIGHTS)
 	put(mark, "Rules rewritten once: the starter tell Highlight's notice became a pulse.\n")
-	return said
-
-static func migrate_includes(root: String) -> PackedStringArray:
-	var said: PackedStringArray = []
-	var mark: String = root.path_join(MARK_INCLUDES)
-	if FileAccess.file_exists(mark) or not DirAccess.dir_exists_absolute(root):
-		return said
-	var in_use: bool = FileAccess.file_exists(root.path_join("profiles/index.json"))
-	for name: String in DirAccess.get_files_at(root):
-		if name.ends_with(".txt") and InputProfile.KINDS.any(func(kind: String) -> bool: return name.begins_with(kind)):
-			in_use = true
-	if in_use:
-		var into: String = root.path_join("aliases.txt")
-		var before: String = FileAccess.get_file_as_string(into) if FileAccess.file_exists(into) else ""
-		if not ("#include %s" % MOVED_TO) in before.split("\n"):
-			if not before.is_empty() and not FileAccess.file_exists(into + ".bak"):
-				put(into + ".bak", before)
-			put(into, "#include %s\n%s" % [MOVED_TO, before])
-			said.append("%s: #include %s added: the shipped defaults that were the user's own habits live in the include file %s"
-				% [into.get_file(), MOVED_TO, MOVED_TO] + (" now (the file before: %s.bak)" % into.get_file() if not before.is_empty() else " now"))
-	put(mark, "Rules rewritten once: #include %s for a folder in use before FEAT.394.\n" % MOVED_TO)
 	return said
 
 static func migrate_gags(root: String) -> PackedStringArray:

@@ -51,7 +51,7 @@ it. The profile's body is the player's figure, at its race's height.
 | Beside your frame | Your group: one frame per member, dimmed when in another room; a right click pins, auto-orders or hides a member |
 | Top right | MUME's time, the magnifier (find a room) and the **game menu**; under them the minimap |
 | Bottom left | The **Log** and the command line. Ride, climb, swim, sneak and hidden show left of `>`; a click toggles one |
-| Bottom middle | The target's line (Flee, Hit), the target and door you have selected, twelve cells for skills and spells (keys 1–4, F1–F12), and a commands row; the followers' orders above when you have any |
+| Bottom middle | The target's line (Flee, Hit), the target and door you have selected, twelve cells for skills and spells (keys 1–4, F1–F10 and F12), and a commands row; the followers' orders above when you have any |
 | Bottom right | System buttons (Account, Inventory, Info, Skills, Trading, Inn, Guild, …), mood, spellcasting effort and alertness, OB/DB/PB, your effects and the notices of them changing |
 
 Holding **Alt** alone for a few seconds shows each control's key and a short note as small bubbles. Buttons carry
@@ -92,15 +92,15 @@ the keys still play while it is open.
 
 | Input | Action |
 |---|---|
-| Left click on a figure, or its row on the room card | Pick it as the target; out of a fight, also open its card |
+| Left click on a figure, or its row on the room card | Select it and open its card. Double click to target it |
 | Right click on a figure | Examine it: the details dialog with its condition, equipment and verbs |
 | Tab / Shift+Tab | Next / previous target in MUME's order (1.orc, 2.orc …, then the next kind); anyone in the room, friends too |
 | Ctrl+Tab | Next ally |
 | Keypad 0 | `flee`, also while typing or with a menu open |
 | F | `flee` |
-| Keypad 5 / Shift + keypad direction | `escape` / `escape` that way |
+| Keypad 5 / Shift + keypad 5 / Shift + keypad direction | Peek at exits / escape / escape that way |
 | Space | A tap flees when let go; held, a click on a neighbouring room escapes that way |
-| 1–4 and F1–F4, F5–F12 | The twelve cells: skills' six, then spells' six |
+| 1–4, F1–F10 and F12 | Use the matching action bar cell. F11 opens a bug report |
 | Shift+F9 | Rescue the group member worst off |
 | Keypad 9 / keypad . | `look` / `score` |
 | Ctrl + keypad direction / Ctrl+Shift + keypad direction | Open / close the door that way by its name (`open $map.door.north north` sends `open gate north`, or `open exit north`); keypad 5 the current door |
@@ -149,33 +149,23 @@ transcript text, Ctrl+V pastes. In the command line Tab completes the word.
   secret door's word, else `exit`; you cannot `#var` them. A door line is a plain line over them:
   `#alias brk=cast quick 'break door' ${map.door.$1} $1` makes `brk w` send `cast quick 'break door' thornyshrubs w`.
   `$door`, the current door, reads as `$map.door` until you set it. The client never refuses a door line.
-- Your config is one folder, `config/` in the game's user folder (`#rules` opens it). Every player has the shipped
-  system level: the keys of this guide and a few aliases (`oe n` opens the door north, `ce`, `le`, `ue`, `pe` close,
-  lock, unlock and pick it, `gt TEXT` tells the group, `x` examines the target). Over it stands `core.txt`, what all
-  your characters share, and over that `characters/NAME.txt`, one character's own lines, which begins with
-  `#include core`. A new player's `core.txt` starts as a copy of the shipped template, Mr.
-  Azazello's own setup in short sections, each opened by a comment saying what it is for (targeting: `tt NAME`, F1
-  kills `$target`; the pack and pouch: `gp THING`, `pp THING`; the `$door` system: `do NAME`, F5 to F8 and Keypad +/-
-  open and close it; equipment swaps, potions, scrolls and herb kits; notices from MUME's lines; the names of herbs,
-  keys and spell words under MUME's lines), and a new warrior's or mage's file as a copy of that class's (its keys on
-  F2 to F4; another class starts with `#include core` alone); both are yours
-  to change. `config/system/` and
-  `config/templates/` are copies of what the release ships, to read: an edit there is lost. A file may take in another
-  with `#include NAME` (`config/include/NAME.txt`); the lines after
-  an `#include` win over the file it names. A line the game writes for you keeps your comments and order. `#include`
-  alone lists the files in effect, lowest first.
+- Open your config folder with `#rules`. Try `oe n` to open a door to the north or `ce n` to close it. The system
+  supplies those two aliases and the starter controls. A new `core.txt` adds `gt ready` to tell your group you are ready.
+  Your characters share that file. Each `characters/NAME.txt` begins with `#include core` and can override it.
+  Mage and warrior starters add two example buttons to the action bar. Drag a button to choose its slot.
+- Put a file of your own in the config folder and use `#import shared.txt` for all characters or
+  `#import -char mage.txt` for just the one you are playing. Matching definitions are replaced. Keep original
+  files outside `system/` and `templates/` because updates refresh those folders. For a shared file you want
+  to edit in place, put it in `include/` and use `#include NAME` without the extension.
 - Prompted bindings open a small field over the command line: **G** group tell, **Alt+T** tell, **R** reply,
   **Alt+N** narrate, **Alt+G** set the target, **Alt+O** set the door, **Alt+P** wimpy.
 - `socials on|quiet|off` and `collect on|off|developer|careful|status` are the client's own.
 
-**Keys and aliases** (game menu › Keys and mouse…, Settings › Keys and aliases, or **Ctrl+Shift+Esc**, which always
-works) has a tab each for Bindings, Aliases, Variables, Actions, Gags and Buttons: a table of what is in effect and where
-each comes from (shipped, `include:NAME`, Core, Character). Bindings are grouped by where they work (in play,
-while typing, in a window, everywhere). Pick a row to change it in the fields below: Save, Unbind, **Press…** (the next
-key or click you press becomes the input) or **Reset to shipped**. Under the Bindings table, the fixed inputs (camera
-drag, wheel, Space held with a click, the text fields' keys) and how the mouse, Escape and the ghost work (Alt with W A S D
-Q E or the keypad looks one room ahead; let go of Alt to come back). The footer opens the rules files' folder, imports,
-exports and reloads them; "Reset all keys to shipped" removes every Binding of your profiles.
+Open **Keys and aliases** from Settings or press **Ctrl+Shift+Esc**. Select a binding and choose **Press…**
+to record a key or mouse button. Save it for all characters or the current one. **Unbind** disables a shortcut
+and **Reset to shipped** restores the default. The command line has its own context so a history key can have
+a different job in play. Search for `#edit` to find these shortcuts or `#camera` to change zoom and drag controls.
+You can reopen the editor from the game menu if you change its shortcut.
 
 ## Menus and settings
 

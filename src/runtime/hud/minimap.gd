@@ -2,6 +2,8 @@ class_name Minimap
 extends Control
 
 
+var pointer := InputBindings.Pointer.new()
+
 signal room_menu_requested(id: String, at: Vector2)
 signal room_pressed(id: String)
 signal room_travel_requested(id: String)
@@ -1646,6 +1648,7 @@ func feed_event(event: InputEvent) -> void:
 	_gui_input(event)
 
 func _gui_input(event: InputEvent) -> void:
+	event = pointer.mapped(event)
 	if event is InputEventPanGesture:
 		if touchpad_gestures:
 			pan_by(-(event as InputEventPanGesture).delta * 20.0)

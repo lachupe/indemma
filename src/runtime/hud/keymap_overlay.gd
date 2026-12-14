@@ -266,7 +266,7 @@ static func category_of(command: String) -> StringName:
 		return &"slots"
 	if word in COMBAT_WORDS:
 		return &"combat"
-	if word in MOVE_WORDS:
+	if word in MOVE_WORDS or word == "#camera":
 		return &"move"
 	return &"dialogs"
 
@@ -292,32 +292,19 @@ func collect() -> Array[Dictionary]:
 		var spec: InputBindings.Spec = InputBindings.parse(str(entry["input"]))
 		if command.is_empty() or spec == null:
 			continue
-		out.append(row_of(str(entry["key"]), command, str(entry["source"]), spec, false))
-	for key: String in InputBindings.NATIVE:
-		var context: String = key.get_slice(":", 0)
-		var input: String = key.get_slice(":", 1)
-		var button: String = input.to_lower()
-		if context != InputBindings.PLAY or not InputBindings.BUTTONS.has(button):
-			continue
-		var spec := InputBindings.Spec.new()
-		spec.mouse = true
-		spec.button = InputBindings.BUTTONS[button]
-		spec.text = input
-		var made: Dictionary = row_of(context + "|" + input, str(InputBindings.NATIVE[key]), "built in", spec, true)
-		made["input"] = input
-		out.append(made)
+		out.append(row_of(str(entry["key"]), command, str(entry["source"]), spec))
 	out.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
 		var order_a: int = CATEGORIES.find(a["category"])
 		var order_b: int = CATEGORIES.find(b["category"])
 		return order_a < order_b or (order_a == order_b and str(a["input"]) < str(b["input"])))
 	return out
 
-func row_of(key: String, command: String, source: String, spec: InputBindings.Spec, native: bool) -> Dictionary:
+func row_of(key: String, command: String, source: String, spec: InputBindings.Spec) -> Dictionary:
 	var input: String = key.substr(key.find("|") + 1)
 	var shown: String = InputBindings.shown_key(key)
 	return {
-		"key": key, "input": input, "shown": shown, "command": command, "source": source, "native": native,
-		"category": category_of(command) if not native else &"move",
+		"key": key, "input": input, "shown": shown, "command": command, "source": source,
+		"category": category_of(command),
 		"ids": ids_of(spec), "plain": not (spec.ctrl or spec.alt or spec.shift or spec.meta),
 		"custom": source.begins_with("character"),
 		"blob": ("%s %s %s" % [shown, command, source]).to_lower(),
@@ -402,8 +389,6 @@ func rebuild_legend() -> void:
 		HudStyle.keep_keys_away(line)
 		if index == pinned_row:
 			HudStyle.tint(line, &"focus")
-		elif bool(row["native"]):
-			HudStyle.tint(line, &"text_dim")
 		line.pressed.connect(pick_row.bind(index))
 		line.mouse_entered.connect(func() -> void: show_row(row))
 		line.mouse_exited.connect(show_bar)
@@ -412,8 +397,6 @@ func rebuild_legend() -> void:
 	count_label.text = "%d of %d inputs" % [shown, rows.size()]
 
 func entry_words(row: Dictionary) -> String:
-	if bool(row["native"]):
-		return "%s: %s  ·  built in" % [row["shown"], row["command"]]
 	return "#bind %s = %s  ·  %s" % [row["shown"], row["command"], row["source"]]
 
 func words_for_cap(id: String) -> String:

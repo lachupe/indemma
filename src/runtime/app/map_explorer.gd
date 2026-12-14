@@ -825,8 +825,8 @@ func process_frame_work(delta: float) -> void:
 			place_labels.frame(camera_controller.far_share(), rig.camera, catalogue.mapped, space_shown, place_of, DiscoveryPolicy.of(catalogue).map_revision)
 	FrameBudget.end(&"explorer.areas")
 	FrameBudget.begin(&"explorer.pointer")
-	if input_controller._right_hold and (not first_person or camera_controller.look.looking or hud.map_large):
-		input_controller._right_hold = false
+	if input_controller._context_button != MOUSE_BUTTON_NONE and (not first_person or camera_controller.look.looking or hud.map_large):
+		input_controller._context_button = MOUSE_BUTTON_NONE
 	hud.minimap.look_towards(fps.bearing() if first_person else NAN)
 	var eye: Camera3D = get_viewport().get_camera_3d()
 	if eye != null:

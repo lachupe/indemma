@@ -1,49 +1,17 @@
 class_name InputBindings
 extends RefCounted
 
-# The one resolver of every input (FEAT.365; docs/tasks/client-language/spec.md, rules 1 and 6): every key, click,
-# menu entry and cell is a Binding to a command line, and the Bindings live only in the config files. The files a
-# character reads and their order are ConfigTree's (system, then core and the character's file by their includes).
-#
-# A later layer takes an input from whoever held it (taken() says whom from); an empty command unbinds it. The
-# resolver answers which command a key press is in a context (command_for(), pad_command(), global_command()), which
-# key a command is on (hint(): exact command after trimming and whitespace normalising, before alias expansion), and
-# what the keys window lists (entries()). It knows no command: `group_of` (CommandRunner's registry) says which group
-# a command's first word is in, for the rules a key table enforced.
-#
-# An input is written as a player says it: "F5", "Ctrl+Keypad 8", "Escape", and for the mouse "Left", "Right",
-# "Middle", "Wheel Up", "Wheel Down", "Wheel Left", "Wheel Right", "Mouse 4", "Mouse 5", each with Ctrl/Alt/Shift/Meta,
-# "Double Left" for a double click, and " on mob" (player, item, door, room) for a click on such a thing, which then
-# carries it as $mob, $player ... A binding is written `[context:]input`, the context one of CONTEXTS ("play" when
-# none is given). "Keypad 0" to "Keypad 9" are read by the key's position (the same with Num Lock off); everything
-# else by the key's meaning on the player's layout. A chord matches only with exactly its modifiers.
-#
-# When a key's command runs (FEAT.478; the user's rule, KeyPresses): on press, unless the key belongs to a bound combo;
-# then on release, and the combo ("W+E", "Shift+W+E": two keys with any modifiers) runs once all its keys are up. An
-# event word before the input overrides the rule: `press:F1` (on press always), `release:Alt` (on its release),
-# `hold:Space` (on press, and its command is told the release: HeldKeys, the Hold's end). A press binding and a
-# release binding of one key are two slots: `hold:Alt` and `release:Alt` stand together.
-#
-# Contexts stack, top-most first: the top-most open dialog, a text field being typed into, play (the 3D view and the
-# HUD over it), global (read ahead of text fields). Keypad play keys are read ahead of the GUI by position, so they
-# work while typing and with a menu open.
-
 const DIALOG: String = "dialog"
 const TEXT: String = "text"
+const LINE: String = "line"
 const PLAY: String = "play"
 const GLOBAL: String = "global"
 ## Top-most first.
-const CONTEXTS: Array[String] = [DIALOG, TEXT, PLAY, GLOBAL]
-
-## The command groups that may never stand on a function key: F1-F12 are for play.
-const NOT_ON_FUNCTION_KEYS: Array[String] = ["Camera", "Windows"]
-## What a text field takes for itself while it is typed into (the command line's own, the engine's LineEdit): no
-## binding may use it.
-const TAKEN_WHILE_TYPING: Array[String] = ["Ctrl+U", "Ctrl+W", "Ctrl+H", "Ctrl+C", "Ctrl+V", "Ctrl+X",
-	"Ctrl+A", "Ctrl+Z", "Ctrl+Y", "Ctrl+Shift+Z", "Ctrl+Backspace", "Ctrl+Delete", "Ctrl+Left", "Ctrl+Right"]
+const CONTEXTS: Array[String] = [DIALOG, LINE, TEXT, PLAY, GLOBAL]
 
 const BUTTONS: Dictionary[String, MouseButton] = {
-	"left": MOUSE_BUTTON_LEFT, "right": MOUSE_BUTTON_RIGHT, "middle": MOUSE_BUTTON_MIDDLE,
+	"left": MOUSE_BUTTON_LEFT, "right": MOUSE_BUTTON_RIGHT,
+	"mouse left": MOUSE_BUTTON_LEFT, "mouse right": MOUSE_BUTTON_RIGHT, "middle": MOUSE_BUTTON_MIDDLE,
 	"wheel up": MOUSE_BUTTON_WHEEL_UP, "wheel down": MOUSE_BUTTON_WHEEL_DOWN,
 	"wheel left": MOUSE_BUTTON_WHEEL_LEFT, "wheel right": MOUSE_BUTTON_WHEEL_RIGHT,
 	"mouse 4": MOUSE_BUTTON_XBUTTON1, "mouse 5": MOUSE_BUTTON_XBUTTON2,
@@ -56,18 +24,6 @@ const BUTTON_NAMES: Dictionary[MouseButton, String] = {
 }
 ## What a click can be on, each carried to the command as the variable of the same name.
 const THINGS: Array[String] = ["mob", "player", "item", "door", "room"]
-
-## Continuous and text-editing input that stays native (spec rule 4): listed read-only in the keys window.
-const NATIVE: Dictionary[String, String] = {
-	"play:Right": "room menu; held, orbit the camera",
-	"play:Middle": "pan the camera",
-	"play:Wheel Up": "zoom in",
-	"play:Wheel Down": "zoom out",
-	"play:Left": "Shift+drag pans; on the minimap, drag pans",
-	"text:Ctrl+U": "clear the line", "text:Ctrl+W": "delete a word", "text:Ctrl+H": "backspace",
-	"text:Up": "earlier commands", "text:Down": "later commands", "text:Ctrl+C": "copy from the transcript",
-	"text:Ctrl+V": "paste", "text:Shift+PageUp": "scroll the transcript back", "text:Shift+PageDown": "scroll the transcript on",
-}
 
 ## One key with its modifiers.
 class Chord extends RefCounted:
@@ -102,9 +58,6 @@ class Chord extends RefCounted:
 	## Whether a key is one of the number pad's (Godot's KEY_KP_* run, Enter included).
 	static func on_keypad(code: Key) -> bool:
 		return code >= KEY_KP_MULTIPLY and code <= KEY_KP_9
-
-	func is_function_key() -> bool:
-		return keycode >= KEY_F1 and keycode <= KEY_F35
 
 	## Whether a press of it would type a character into a field: no Ctrl, Alt or Meta, and a key that prints.
 	func types_a_character() -> bool:
@@ -307,20 +260,20 @@ func on_release_keys() -> Array[Dictionary]:
 				break
 	return out
 
-## Why a binding may not be, "" when it may: a Camera or Windows command on a function key, a key a text field keeps,
-## a key that types a character in a context read while typing (spec rule 6).
 func refusal(key: String, command: String) -> String:
 	var context: String = key.get_slice("|", 0)
 	var input: String = key.substr(key.find("|") + 1)
 	var spec: Spec = parse(input)
-	if spec == null or spec.mouse or is_combo(spec) or command.is_empty():
+	if spec == null or command.is_empty():
 		return ""
-	if spec.chord.text in TAKEN_WHILE_TYPING:
-		return "%s belongs to the command line" % spec.chord.text
-	if context in [TEXT, GLOBAL] and spec.chord.types_a_character():
+	if spec.mouse and context != PLAY:
+		return "Mouse bindings use the Play context"
+	if command in ["#camera primary", "#camera orbit", "#camera pan"] and (not spec.mouse or is_wheel(spec.button) or not spec.on.is_empty()):
+		return "Bind a drag to a mouse button without a target"
+	if spec.mouse or is_combo(spec):
+		return ""
+	if context in [LINE, TEXT, GLOBAL] and spec.chord.types_a_character():
 		return "%s types a character while typing" % spec.chord.text
-	if spec.chord.is_function_key() and group(command) in NOT_ON_FUNCTION_KEYS:
-		return "%s is a function key, which are for play (%s is a %s command)" % [spec.chord.text, first_word(command), group(command)]
 	return ""
 
 ## Whom a key's binding would take the input from in the layers laid: the command there now, "" for none.
@@ -430,6 +383,60 @@ func mouse_binding(input: String) -> Array:
 		return [false, ""]
 	var command: String = _bound[key]["command"]
 	return [true, command if live(command) else ""]
+
+const CAMERA_BUTTONS: Dictionary[String, MouseButton] = {
+	"#camera primary": MOUSE_BUTTON_LEFT, "#camera orbit": MOUSE_BUTTON_RIGHT, "#camera pan": MOUSE_BUTTON_MIDDLE,
+	"#camera zoom-in": MOUSE_BUTTON_WHEEL_UP, "#camera zoom-out": MOUSE_BUTTON_WHEEL_DOWN,
+}
+
+func camera_button(button: InputEventMouseButton) -> MouseButton:
+	var input: String = of_mouse(button)
+	var bound: Array = mouse_binding(input)
+	if not bound[0] and BUTTON_NAMES.has(button.button_index):
+		var plain := InputEventMouseButton.new()
+		plain.button_index = button.button_index
+		bound = mouse_binding(of_mouse(plain))
+	return CAMERA_BUTTONS.get(bound[1], MOUSE_BUTTON_NONE)
+
+static func is_wheel(button: MouseButton) -> bool:
+	return button in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]
+
+class Pointer extends RefCounted:
+	var bindings: InputBindings
+	var held: Dictionary[MouseButton, MouseButton] = {}
+
+	func mapped(event: InputEvent, preview: bool = false) -> InputEvent:
+		if bindings == null:
+			return event
+		if event is InputEventMouseButton:
+			var button := event as InputEventMouseButton
+			var physical: MouseButton = button.button_index
+			var role: MouseButton
+			if not button.pressed and held.has(physical):
+				role = held[physical]
+				if not preview:
+					held.erase(physical)
+			else:
+				role = bindings.camera_button(button)
+				if not preview and button.pressed and not InputBindings.is_wheel(physical):
+					held[physical] = role
+			if role == physical:
+				return button
+			var mapped_button := button.duplicate() as InputEventMouseButton
+			mapped_button.button_index = role
+			return mapped_button
+		if event is InputEventMouseMotion:
+			var motion := event as InputEventMouseMotion
+			var mask: int = 0
+			for physical: MouseButton in held:
+				var role: MouseButton = held[physical]
+				if role != MOUSE_BUTTON_NONE and motion.button_mask & (1 << (physical - 1)):
+					mask |= 1 << (role - 1)
+			if mask != motion.button_mask:
+				var mapped_motion := motion.duplicate() as InputEventMouseMotion
+				mapped_motion.button_mask = mask as MouseButtonMask
+				return mapped_motion
+		return event
 
 ## Who laid a key's binding: "system", "include:NAME", "core", "character:NAME"; "" for none.
 func source_of(key: String) -> String:
@@ -569,8 +576,6 @@ static func _parse_input(written: String) -> Spec:
 		base = base.trim_prefix("double ").strip_edges()
 	if keys_named(parts) >= 2:
 		return parse_combo(parts, spec) if not spec.double and spec.on.is_empty() else null
-	# A bare Left or Right is the arrow key (`Left=#turn left`); a click of those buttons is written with what it was
-	# on ("Left on mob") or as a double click, so the two never share a name.
 	if BUTTONS.has(base) and not (base in ["left", "right"] and not spec.double and spec.on.is_empty()):
 		spec.mouse = true
 		spec.button = BUTTONS[base]
@@ -589,7 +594,6 @@ static func _parse_input(written: String) -> Spec:
 		spec.chord = parse_chord(written)
 		if spec.chord == null:
 			return null
-		# The key's own name, so that "keypad 8" and "Keypad 8" are one binding.
 		var named: String = key_name(spec.chord.keycode)
 		if named.begins_with("Kp "):
 			named = "Keypad " + named.trim_prefix("Kp ")
@@ -650,7 +654,10 @@ static func canonical_of(spec: Spec) -> String:
 	if spec.alt: mods.append("Alt")
 	if spec.shift: mods.append("Shift")
 	if spec.meta: mods.append("Meta")
-	mods.append(("Double " if spec.double else "") + BUTTON_NAMES[spec.button])
+	var prefix: String = "Double " if spec.double else ""
+	if not spec.double and spec.on.is_empty() and spec.button in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+		prefix = "Mouse "
+	mods.append(prefix + BUTTON_NAMES[spec.button])
 	return "+".join(mods) + (" on " + spec.on if not spec.on.is_empty() else "")
 
 ## "context|Canonical input", the key a profile keeps a binding under; "" when the input is none.
@@ -678,9 +685,6 @@ static func of_mouse(event: InputEventMouseButton, on: String = "") -> String:
 	spec.alt = event.alt_pressed
 	spec.meta = event.meta_pressed
 	spec.on = on
-	# A plain Left or Right click has no name of its own: the arrow keys have it.
-	if spec.button in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT] and not spec.double and on.is_empty():
-		return ""
 	return canonical_of(spec)
 
 ## Whether a key press is the input `spec` (a key's, on its press side: a `release:` binding is not).
