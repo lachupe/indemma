@@ -85,7 +85,7 @@ def compute(calls, tx, got):
     return out
 
 
-def export(tx, got, out, say=print):
+def export(tx, got, say=print):
     report = tx.get(REPORT, REPORT_KEY) or {}
     say("props: %d rooms, %d items" % (report.get("rooms baked", 0), report.get("items", 0)))
     return report.get("rooms baked", 0)
@@ -99,7 +99,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument("--map", default=None)
     RUN["map"] = parser.parse_known_args(argv)[0].map or paths.map_path()
-    return transform.main(sys.modules[__name__], "Every room's props decided from the readings and the word rules, as pieces.", "", argv)
+    return transform.main(sys.modules[__name__], "Every room's props decided from the readings and the word rules, as pieces.", argv)
 
 
 if __name__ == "__main__":

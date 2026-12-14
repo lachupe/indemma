@@ -53,8 +53,7 @@ def run(store_path, given):
     store = Store(store_path)
     try:
         fixture.put_layout(store, map_path)
-        counts = transform.run(transform_edges, store, map_path, readings_dir=os.path.join(project, "data/world/readings"),
-                               project=project, say=QUIET)
+        counts = transform.run(transform_edges, store, map_path, os.path.join(project, "data/world/readings"), project, say=QUIET)
         seq = int(store.db.execute("SELECT value FROM meta WHERE name='seq'").fetchone()[0])
     finally:
         store.close()
@@ -294,7 +293,6 @@ class OneWriter(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(ROOT, "bake", "steps", "bake_edges.gd")))
         self.assertFalse(hasattr(transform_edges, "producer"))
         self.assertFalse(hasattr(transform_edges, "write"))
-        self.assertTrue(transform_edges.STORE_ONLY)
 
     def test_store_only_run_writes_no_file_and_loads_exact_table(self):
         with tempfile.TemporaryDirectory(prefix="edges_store_only_") as tmp:

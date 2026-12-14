@@ -108,7 +108,7 @@ class Run(unittest.TestCase):
 
     def run_step(self):
         lines = []
-        counts = transform.run(transform_props, self.store, self.seed, "", self.readings, project=self.project, say=lines.append)
+        counts = transform.run(transform_props, self.store, self.seed, self.readings, project=self.project, say=lines.append)
         with self.store.tx() as tx:
             rooms = {key: tx.get(ROOM, key) for key in tx.keys(ROOM)}
         return counts, rooms

@@ -68,7 +68,7 @@ def makers(kind, key, value):
     return tuple(k for k in (value.get("a"), value.get("b")) if k)
 
 
-def export(tx, got, out, say=print):
+def export(tx, got, say=print):
     facts = [v for _k, v in sorted(tx.all(OUTPUT).items())]
     data = document(facts)
     info = got.notes.get(NAME) or {"counts": {}, "contradictions": []}
@@ -83,8 +83,7 @@ def export(tx, got, out, say=print):
 
 def main(argv=None):
     from bake.inputs import transform
-    return transform.main(sys.modules[__name__], "The room readings' height facts of every room on the piece store.",
-                          False, argv)
+    return transform.main(sys.modules[__name__], "The room readings' height facts of every room on the piece store.", argv)
 
 
 if __name__ == "__main__":

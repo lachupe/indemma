@@ -67,7 +67,9 @@ def store_run(store_path, map_path, project, out, order=BAKE_ORDER):
     try:
         got = {}
         for T, name in order:
-            got[T.NAME] = transform.run(T, store, map_path, os.path.join(out, name) if T is transform_people else None, READINGS, project, say=QUIET)
+            if T is transform_people:
+                transform_people.RUN["out"] = os.path.join(out, name)
+            got[T.NAME] = transform.run(T, store, map_path, READINGS, project, say=QUIET)
     finally:
         store.close()
     with open(os.path.join(out, FILES[1]), "w", encoding="utf-8") as handle:

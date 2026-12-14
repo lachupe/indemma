@@ -381,18 +381,18 @@ class TransformerSkip(unittest.TestCase):
                 return ("x",)
 
             @staticmethod
-            def export(tx, got, out, say=print):
+            def export(tx, got, say=print):
                 return len(tx.keys("o"))
 
         got = mock.Mock(keys={})
         s = store_mod.Store(store_mod.store_path())
         with mock.patch.object(transform.ingest_mod, "ingest", return_value=got), codes({"tt": "c1"}):
-            transform.run(T, s, "m", "o", say=lambda *a: None)
-            transform.run(T, s, "m", "o", say=lambda *a: None)
+            transform.run(T, s, "m", say=lambda *a: None)
+            transform.run(T, s, "m", say=lambda *a: None)
             self.assertEqual(T.computed, 1, "the second run computed nothing")
             with s.tx() as tx:
                 tx.put_bytes("k", "a", b"1", "ingest")
-            transform.run(T, s, "m", "o", say=lambda *a: None)
+            transform.run(T, s, "m", say=lambda *a: None)
             self.assertEqual(T.computed, 2)
         s.close()
 

@@ -232,9 +232,10 @@ def write_stairs(data, out):
     godot_variant.write_twin(out)
 
 
-def export(tx, got, out, say=print):
+def export(tx, got, say=print):
     stairs = dict(tx.all(STAIR))
     count = len(tx.keys(OUTPUT)) + len(tx.keys(SPACE)) + len(stairs) + len(tx.keys(STOREY)) + len(tx.keys(LAND)) + len(tx.keys(ELEVATION))
+    out = RUN.get("front_stairs") or ""
     if out:
         write_stairs(stairs_text(stairs, got.keys), out)
     say("layout_rooms: %d pieces, the front stairs of %d rooms -> %s" % (count, len(stairs), out))
@@ -249,7 +250,7 @@ def seeded(argv):
 
 def words(argv=None):
     from bake.inputs import transform
-    parser = transform.arguments("The layout facts the room rules read, one layout_room piece a room.", "")
+    parser = transform.arguments("The layout facts the room rules read, one layout_room piece a room.")
     parser.add_argument("--front-stairs", default=None, help="where front_stairs.json and its twin are written: the step's out/front_stairs.json (required)")
     taken = parser.parse_args(argv)
     if not taken.front_stairs:
@@ -263,10 +264,10 @@ def main(argv=None):
     from bake.shared.store import Store, store_path
     seeded(argv)
     a = words(argv)
-    RUN.update(map=a.map or paths.map_path())
+    RUN.update(map=a.map or paths.map_path(), front_stairs=a.front_stairs or "")
     store = Store(a.store or store_path())
     try:
-        transform.run(sys.modules[__name__], store, RUN["map"], a.front_stairs or "", a.readings, ingest=not a.no_ingest)
+        transform.run(sys.modules[__name__], store, RUN["map"], a.readings, ingest=not a.no_ingest)
     finally:
         store.close()
     return 0

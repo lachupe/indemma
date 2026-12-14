@@ -53,10 +53,11 @@ class EdgesWriteNone(unittest.TestCase):
 
     def test_the_edge_step_writes_no_front_stairs_file_and_puts_no_stair_piece(self):
         with tempfile.TemporaryDirectory() as tmp:
+            given = edges_test.inputs(os.path.join(tmp, "inputs"))
             store = os.path.join(tmp, "s.sqlite")
-            self.run_edges(tmp, store)
-            for name in ("edges.json.gz", "edges.var", "front_stairs.json"):
-                self.assertFalse(os.path.exists(os.path.join(tmp, name)), name)
+            before = set(os.listdir(tmp))
+            edges_test.run(store, given)
+            self.assertEqual(set(os.listdir(tmp)) - before, {"s.sqlite"})
             self.assertEqual([kind for kind, by in self.kinds(store) if "stair" in kind and by == transform_edges.NAME], [])
 
     def test_the_stair_pieces_the_edge_step_put_before_are_removed_by_its_next_run(self):

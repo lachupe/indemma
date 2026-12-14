@@ -117,7 +117,9 @@ def run(store_path, inputs, out, people=transform_people, facts=transform_facts,
         counts = {}
         for name in order:
             T, file = steps[name]
-            counts[T.NAME] = transform.run(T, store, inputs[0], os.path.join(out, file) if T is people else None, inputs[1], inputs[2], say=QUIET)
+            if T is people:
+                people.RUN["out"] = os.path.join(out, file)
+            counts[T.NAME] = transform.run(T, store, inputs[0], inputs[1], inputs[2], say=QUIET)
         os.makedirs(out, exist_ok=True)
         with open(os.path.join(out, FILES[1]), "w", encoding="utf-8") as handle:
             json.dump(transform_facts.document(step_pieces.reading_facts(store_path)), handle, sort_keys=True)
@@ -234,9 +236,9 @@ class Rules(unittest.TestCase):
         script = ("import os, sys\nopened = []\n"
                   "sys.addaudithook(lambda ev, a: opened.append(a[0]) if ev == 'open' and isinstance(a[0], str) else None)\n"
                   "sys.path[:0] = [%r]\nfrom bake.facts import transform_facts\nfrom bake.inputs import transform\nfrom bake.shared.store import Store\n"
-                  "s = Store(%r)\ntransform.run(transform_facts, s, %r, %r, %r, %r, say=lambda *a: None)\ns.close()\n"
+                  "s = Store(%r)\ntransform.run(transform_facts, s, %r, %r, %r, say=lambda *a: None)\ns.close()\n"
                   "print('\\n'.join(sorted(set(os.path.abspath(p) for p in opened))))\n") % (
-            ROOT, os.path.join(d, "s.sqlite"), self.base[0], os.path.join(d, FILES[1]),
+            ROOT, os.path.join(d, "s.sqlite"), self.base[0],
             self.base[1], self.base[2])
         out = subprocess.run([sys.executable, "-c", script], cwd=d, capture_output=True, text=True, check=True).stdout.split()
         data = [os.path.relpath(p, ROOT).replace(os.sep, "/") for p in out if p.startswith(os.path.join(ROOT, "data") + os.sep)]
