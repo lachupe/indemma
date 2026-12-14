@@ -14,6 +14,8 @@ Kinds (keys by bake.shared.keys.overlay_keys() only):
     reading  the room's stored reading (bake.inputs.reading_store.load_readings()).
     entry    `<file under the project>#<section>#<key>` of the layers in LAYERS: a dict section one piece an entry, a list section
              `#%05d` by index, a scalar `=`; sections starting `_` skipped. Read through the reader the step uses (folk._read()).
+             The found layer's facts one piece a room: `<found.json>#facts#<family>#<room key>`, the fact for keyed families, True for
+             the members of a list family, so a changed fact wakes its room and no other (room_named()).
 The raw room, exit and cell pieces have no reader yet but tests/test_ingest.py: they are the seed (exits review, order step 1).
 """
 from __future__ import annotations
@@ -43,6 +45,29 @@ def _layers():
 LAYERS = _layers()
 
 
+def room_named(entry_key):
+    """The room key a layer entry piece belongs to: `<file>#rooms#<key>`, or the found layer's `#facts#<family>#<key>`; None for any other."""
+    parts = entry_key.split("#", 3)
+    if len(parts) == 3 and parts[1] == "rooms":
+        return parts[2]
+    if len(parts) == 4 and parts[0] == FOUND and parts[1] == "facts":
+        return parts[3]
+    return None
+
+
+def _facts(rel, facts):
+    out = {}
+    for family, members in sorted(facts.items()):
+        if family not in found_layer.FACT_SPEC:
+            raise SystemExit("bake/inputs/ingest.py: %s holds the fact family %r that bake/shared/found_facts.json does not name" % (rel, family))
+        base = "%s#facts#%s#" % (rel, family)
+        if found_layer.FACT_SPEC[family][0] == "list":
+            out.update({base + str(room): True for room in members})
+        else:
+            out.update({base + str(room): value for room, value in members.items()})
+    return out
+
+
 def _read(rel, project):
     if found_layer.is_found(rel):
         path = os.path.join(project, rel)
@@ -64,7 +89,9 @@ def entries(project=PROJECT):
             if section.startswith("_") or (sections is not None and section not in sections):
                 continue
             base = "%s#%s#" % (rel, section)
-            if isinstance(v, dict):
+            if rel == FOUND and section == "facts":
+                out.update(_facts(rel, v))
+            elif isinstance(v, dict):
                 for k, val in v.items():
                     out[base + str(k)] = val
             elif isinstance(v, list):

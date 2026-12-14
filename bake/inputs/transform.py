@@ -19,6 +19,8 @@ A transformer T (a module) declares:
     SKIPPABLE                            optional, True: a WHOLE_MAP step none of whose INPUTS kinds changed since its cursor, with an equal code
                                          key (its STEP_CODE row must then name every data file the rules read), computes nothing and exports (step skip,
                                          FEAT.517 worker D).
+    reads_piece(kind, key)               optional, with SKIPPABLE: whether the step reads that changed piece; a changed piece it does not read
+                                         does not wake it (an `entry` of a layer section it never looks at).
     KINDS, RETIRED                       optional (WHOLE_MAP only): every live piece of these kinds that a computing run does not make again
                                          is removed (the step's own kinds, and the kinds it wrote once and writes no more).
 """
@@ -47,7 +49,7 @@ def run(T, store, map_path, readings_dir=None, project=None, say=print, ingest=T
         state = tx.step(T.NAME)
         with code_ran.step(T.NAME) as run:
             kept = code_ran.Kept(tx, T.NAME, state["code"], manifest.static_code(T.NAME))
-            if kept.current and T.REACH == WHOLE_MAP and getattr(T, "SKIPPABLE", False) and not tx.changed(T.INPUTS, state["seen"]):
+            if kept.current and T.REACH == WHOLE_MAP and getattr(T, "SKIPPABLE", False) and not read_changes(T, tx, state["seen"]):
                 calls, why = set(), "none (step skip: no input piece changed, code key equal)"
             elif not kept.current or T.REACH == WHOLE_MAP:
                 calls = set(T.all_calls(got)) | {r[0] for r in tx.db.execute("SELECT DISTINCT call FROM made WHERE step=?", (T.NAME,))}
@@ -78,6 +80,13 @@ def run(T, store, map_path, readings_dir=None, project=None, say=print, ingest=T
     say("%s: %d rooms in, %d calls %s, %d outputs computed, %d changed (%.1fs)" % (
         T.NAME, counts["rooms"], counts["woken"], why, counts["computed"], counts["changed"], time.time() - t0))
     return dict(counts, export=result)
+
+
+def read_changes(T, tx, seen):
+    """The pieces of T.INPUTS changed since `seen` that T reads: all of them, or those T.reads_piece() takes."""
+    moved = tx.changed(T.INPUTS, seen)
+    reads = getattr(T, "reads_piece", None)
+    return moved if reads is None else [piece for piece in moved if reads(*piece)]
 
 
 def compute(T, calls, tx, got):

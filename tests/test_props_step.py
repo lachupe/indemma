@@ -148,6 +148,15 @@ class Run(unittest.TestCase):
         for key in (KEYS[2], KEYS[3]):
             self.assertEqual(after[key], before[key])
 
+    def test_a_found_fact_that_is_no_sky_computes_nothing_and_a_sky_fact_runs_again(self):
+        self.run_step()
+        self.write_layer("found.json", {"spaces": {}, "facts": {"chamber": [KEYS[1]], "masonry": {KEYS[1]: {"drawer": "shell"}}}})
+        counts, _ = self.run_step()
+        self.assertEqual((counts["woken"], counts["computed"], counts["changed"]), (0, 0, 0), "a chamber and a masonry fact woke the props")
+        self.write_layer("found.json", {"spaces": {}, "facts": {"chamber": [KEYS[1]], "sky": {KEYS[1]: "roofed"}}})
+        counts, _ = self.run_step()
+        self.assertGreater(counts["computed"], 0, "a sky fact is read by the props")
+
     def test_a_room_without_a_reading_gets_no_props_but_a_piece(self):
         self.write_readings([WELL_READING])
         _, rooms = self.run_step()

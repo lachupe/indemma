@@ -22,7 +22,7 @@ import sys
 
 from bake.edges import step as edges
 from bake.edges import edge_pieces
-from bake.inputs import transform
+from bake.inputs import ingest, transform
 from bake.shared import piece_runner
 from bake.edges import checks, per_room
 from bake.room_rules.room_facts import reads
@@ -79,8 +79,8 @@ def tokens_of(changed, catalogue):
             found.add(reads.room_token(SPACE, key))
         elif kind == LAYOUT and key != META:
             found.add(key)
-        elif kind == "entry" and len(key.split("#", 2)) == 3 and key.split("#", 2)[1] == "rooms":
-            named = key.split("#", 2)[2]
+        elif kind == "entry" and ingest.room_named(key) is not None:
+            named = ingest.room_named(key)
             found.add(catalogue.keys.get(catalogue.room_of_key(named), named))
         else:
             return per_room.ALL
