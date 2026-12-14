@@ -619,8 +619,8 @@ def _binding(node, alias, package):
 
 
 def _bindings(tree, package):
-    """The imports of `tree` by the scope that binds them, as _references() names scopes (None: the module, and a class body in it; a function's
-    (first line, name); MAIN), and each function scope's enclosing one: ({scope: {name: [binding, ...]}}, {scope: parent}). A name bound twice in
+    """The imports of `tree` by the scope Python binds them in, as _references() names scopes (None: the module, its main guard and a class
+    body in it; a function's or a lambda's (first line, name)), and each scope's enclosing one, MAIN's the module: ({scope: {name: [binding, ...]}}, {scope: parent}). A name bound twice in
     one scope (two branches, a class body) keeps every binding."""
     out, parents = collections.defaultdict(lambda: collections.defaultdict(list)), {}
 
@@ -647,15 +647,9 @@ def _bindings(tree, package):
         for child in ast.iter_child_nodes(node):
             visit(child, scope)
 
+    parents[MAIN] = None
     for node in tree.body:
-        if _main_guard(node):
-            parents[MAIN] = None
-            for child in node.body:
-                visit(child, MAIN)
-            for child in node.orelse:
-                visit(child, None)
-        else:
-            visit(node, None)
+        visit(node, None)
     return out, parents
 
 
@@ -790,9 +784,9 @@ def imported_owners(path, module, modules=None, ran=frozenset(), boot=frozenset(
 
 def _owner_of(bound, attrs, at_import, called, modules, owners, booted):
     """The import rule for one binding `bound` of a name read with `attrs` (imported_owners()): the module that makes the value it reads, and
-    for a function or a class every module that selects it on the way (the binding's module and the chain of `from X import name` it
-    re-exports through; its own module is recorded when it runs)."""
-    origin = None
+    every module that selects it on the way: each module an attribute is read from (a module selecting a module included) and the chain of
+    `from X import name` each re-exports through; a function's or a class's own module is recorded when it runs."""
+    selectors = []
     if bound[0] == "module":
         owner = value = sys.modules.get(bound[1])
         if owner is None:
@@ -802,13 +796,13 @@ def _owner_of(bound, attrs, at_import, called, modules, owners, booted):
         value = sys.modules.get(bound[1] + "." + bound[2])
         if value is None:
             value = getattr(owner, bound[2], _MISSING) if owner is not None else _MISSING
+            selectors.append((owner, bound[2]))
         if value is _MISSING:
             return
-        origin = (owner, bound[2])
     for attr in attrs:
         if isinstance(value, types.ModuleType):
             owner = value
-            origin = (owner, attr)
+            selectors.append((owner, attr))
         elif isinstance(value, type):
             owner = sys.modules.get(value.__module__, owner)
         else:
@@ -817,16 +811,17 @@ def _owner_of(bound, attrs, at_import, called, modules, owners, booted):
     if value is _MISSING or isinstance(value, types.ModuleType):
         return
     if _is_code(value):
-        if origin is not None:
-            made = getattr(sys.modules.get(getattr(value, "__module__", None) or ""), "__file__", None)
-            owners.update(_selected(*origin, modules) - ({_real(made)} if made else set()))
+        made = getattr(sys.modules.get(getattr(value, "__module__", None) or ""), "__file__", None)
+        for held in selectors:
+            owners.update(_selected(*held, modules) - ({_real(made)} if made else set()))
         if not at_import and not isinstance(value, type):
             return
         owner = sys.modules.get(getattr(value, "__module__", None) or "", owner)
         if called and at_import:
             booted.update(_codes_of(value))
-    elif origin is not None:
-        owners.update(_re_exported(*origin, modules, set()))
+    else:
+        for held in selectors:
+            owners.update(_selected(*held, modules))
     target = getattr(owner, "__file__", None)
     if target:
         owners.add(_real(target))

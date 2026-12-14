@@ -158,7 +158,7 @@ def main(argv=None):
     module.__package__ = "" if "." not in entry else entry if path.endswith("__main__.py") else entry.rpartition(".")[0]
     sys.modules["__main__"] = module
     code_ran.run_main(path)
-    exec(compile(source, path, "exec"), module.__dict__)
+    exec(compile(source, path, "exec", dont_inherit=True), module.__dict__)
 
 if __name__ == "__main__":
     main()

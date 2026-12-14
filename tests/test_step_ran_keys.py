@@ -26,8 +26,14 @@ from {pkg} import helpers, idle, tables, guard
 from {pkg}.tables import LIMIT
 
 
+def typed(x: int) -> None:
+    return None
+
+
 def main(out):
-    value = helpers.used() + LIMIT
+    if typed.__annotations__["x"] is not int:
+        raise SystemExit("the entry inherited the launcher's future flags")
+    value = helpers.used() + LIMIT + late_vals.SCALE
     pid = os.fork()
     if pid == 0:
         from {pkg} import worker
@@ -48,6 +54,7 @@ def main(out):
 
 
 if __name__ == "__main__":
+    from {pkg} import late_vals
     main(sys.argv[1] + guard.SUFFIX)
 """
 FILES = {
@@ -56,6 +63,7 @@ FILES = {
     "idle.py": "def never():\n    return 3\n",
     "tables.py": "LIMIT = 4\n",
     "guard.py": "SUFFIX = ''\n",
+    "late_vals.py": "SCALE = 1\n",
     "worker.py": "def work():\n    return 5\n",
     "fill.py": "def fill(x):\n    return x + 6\n",
     "memo.py": "from bake.shared import code_ran\nfrom . import fill\n\n\n@code_ran.memo()\ndef filled(x):\n    return fill.fill(x)\n",
@@ -146,6 +154,11 @@ class RanKeys(unittest.TestCase):
         self.run_step()
         self.edit("guard.py", "SUFFIX = ''", "SUFFIX = '' + ''")
         self.assertIn(self.name("guard.py"), self.why())
+
+    def test_a_value_a_ran_function_reads_through_an_import_the_main_guard_made_runs_it(self):
+        self.run_step()
+        self.edit("late_vals.py", "SCALE = 1", "SCALE = 12")
+        self.assertIn(self.name("late_vals.py"), self.why())
 
     def test_a_forked_workers_function_counts(self):
         self.run_step()

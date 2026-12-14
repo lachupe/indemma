@@ -208,6 +208,17 @@ class Record(Fixture):
         self.rewrite("relay", "from .impl import f", "from .other_impl import f")
         self.assertFalse(code_ran.unchanged(held, self.root))
 
+    def test_a_module_a_relay_re_exports_holds_the_relay(self):
+        write(self.path("implementation"), "def f():\n    return 1\n")
+        write(self.path("relay"), "from . import implementation as backend\n")
+        write(self.path("via"), "from . import relay\n\n\ndef run():\n    return relay.backend.f()\n")
+        via = __import__(self.pkg + ".via", fromlist=["run"])
+        with self.step():
+            self.assertEqual(via.run(), 1)
+            held = code_ran.code()
+        self.assertIn(self.pkg + "/relay.py", held)
+        self.assertIn(self.pkg + "/implementation.py", held)
+
     def test_a_lazy_import_that_did_not_run_counts_not_its_package(self):
         write(self.path("lazy_pkg"), "def run(flag):\n    if flag:\n        from . import never\n        return never.VALUE\n    return 0\n")
         lazy = __import__(self.pkg + ".lazy_pkg", fromlist=["run"])
