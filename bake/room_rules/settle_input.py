@@ -40,8 +40,8 @@ def build(catalogue, lrooms, rfacts, storey_sections, land_sections, map_path):
     surface_ids = []
     for rid in catalogue.rooms:
         lr = lrooms[rid]
-        cells_of[rid] = [int(lr["cell"][0]), int(lr["cell"][1]), int(lr["cell"][2])]
         if lr["frame"] == WORLD and not lr.get("realised", False):
+            cells_of[rid] = [int(lr["cell"][0]), int(lr["cell"][1]), int(lr["cell"][2])]
             surface_ids.append(rid)
     deathtraps, fall_cells, sea_rooms, waded = [], [], [], []
     for rid in surface_ids:
