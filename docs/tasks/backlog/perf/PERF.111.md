@@ -6,6 +6,9 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "perf/111-visible-props"
+stage_note: "Visible props and prefetch. Matched GPU and laptop timings remain open."
 ---
 
 # PERF.111 — Visible props stay on stand-ins after their models arrive, including the street lamps in Bree
@@ -103,7 +106,13 @@ contribution to the user's run is unknown. The repeat and delayed runs completed
 
 ## Handoff / resume
 
-Updated 2026-12-14 CET. Review only. No client or bake changes. The first implementation step is the two
-controlled regression cases. Keep replacement work in the existing budget with explicit priority for visible
-pieces. PERF.102 (smaller prop jobs) reduces stalls and PERF.36 (baked placement) reduces repeated work.
-Neither alone guarantees that a loaded model reaches a visible node.
+Updated 2026-12-14 CET. Runtime branch `perf/111-visible-props` (initial probe at 08a2c637c8). Direct mesh props now
+redress their own holder through the existing ladder. Cached prefetch lists retain outstanding reads.
+No changes to bake inputs. The kit warmer, delayed lamp, room priority and frame budget tests passed.
+A headless probe (audit.log) saw a stand-in at 1691 ms, the real mesh at 1726 ms and the original holder
+updated at 1779 ms, with 105 rooms still pending. This tests ordering. The earlier GPU run differs in
+renderer and build, so the times cannot establish a speedup. Two general renewal entries remained at
+probe end despite no pending model reads. A separate run during other tests (remaining.log) saw all
+12 lamp posts on real meshes while non-prop doors and bushes still used stand-ins. It ended before
+the whole city had finished. Identify the last two renewal entries in a settled run. The matched
+off-screen walk and actual laptop check remain open. See PERF.112 for fairness across the rest of the frame.
