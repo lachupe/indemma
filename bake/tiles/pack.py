@@ -421,8 +421,16 @@ class RoomsFile:
         return None
 
 
+def stamp_sha(name, value):
+    """The 32 sha256 bytes a stamp row holds: `value` a hex sha256, or a view's sum "read:<sha256>" (bake/shared/found_layer.py)."""
+    sha = value[len("read:"):] if value.startswith("read:") else value
+    if len(sha) != 64 or any(c not in "0123456789abcdef" for c in sha):
+        raise ValueError("room tiles: the stamp of %s is no sha256: %r" % (name, value))
+    return bytes.fromhex(sha)
+
+
 def write_rooms_file(path, stamps, tiles, rooms):
-    """room_tiles.bin (RTL1): binary sorted tables, then the tiles' zstd blocks. `stamps` {name: hex sha256}; `tiles`
+    """room_tiles.bin (RTL1): binary sorted tables, then the tiles' zstd blocks. `stamps` {name: hex sha256 or "read:" sum}; `tiles`
     [(frame, storey, tx, ty, packed bytes, raw size)]; `rooms` [(room id int, tile row, index in tile, families mask, overlay 8 bytes,
     [(ask kind, answer, direction, room id, to id)])]."""
     strings = sorted({name for name in stamps} | {t[0] for t in tiles} | {a[2] for r in rooms for a in r[5]})
@@ -452,7 +460,7 @@ def write_rooms_file(path, stamps, tiles, rooms):
         for kind, answer, direction, room, to in asks:
             ask_rows += ASK_ROW.pack(kind, int(bool(answer)), at[direction], room, to)
         asked += len(asks)
-    stamp_rows = b"".join(STAMP_ROW.pack(at[name], bytes.fromhex(stamps[name])) for name in sorted(stamps))
+    stamp_rows = b"".join(STAMP_ROW.pack(at[name], stamp_sha(name, stamps[name])) for name in sorted(stamps))
     head = ROOMS_HEAD.pack(ROOMS_MAGIC, ROOMS_VERSION, len(strings), len(stamps), len(tiles), len(rooms), asked, len(text))
     with open(path + ".tmp", "wb") as handle:
         handle.write(head + struct.pack("<%dI" % len(offsets), *offsets) + bytes(text) + stamp_rows + bytes(tile_rows) + bytes(room_rows)
