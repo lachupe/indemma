@@ -16,6 +16,8 @@ const RADIUS: int = 8
 const CORNER_SHARE: float = 0.24
 const CORNER_MIN: float = 140.0
 const CORNER_SIZE_KEY: String = "minimap_size"
+const CORNER_WIDTH_KEY: String = "minimap_width"
+const CORNER_HEIGHT_KEY: String = "minimap_height"
 const LARGE_SCALE: float = 1.5
 const TILE: int = 8
 const TILES_KEPT: int = 3
@@ -50,10 +52,12 @@ var centre: String = ""
 var body: String = ""
 var large: bool = false
 var resize_grip := DockGrip.new()
-var _preferred_side: float = 0.0
-var _corner_limit: float = 0.0
+var left_grip := DockGrip.new()
+var bottom_grip := DockGrip.new()
+var _preferred_size := Vector2.ZERO
+var _corner_limit := Vector2.ZERO
 var _resize_from := Vector2.ZERO
-var _side_from: float = 0.0
+var _size_from := Vector2.ZERO
 var _resize_changed: bool = false
 var frame := HBoxContainer.new()
 var frame_place := HudStyle.text("", HudStyle.SMALL_SIZE, &"title")
@@ -206,29 +210,52 @@ func _init() -> void:
 	resize_grip.hide()
 	add_child(resize_grip)
 	resize_grip.drag_started.connect(start_corner_resize)
-	resize_grip.resized_to.connect(drag_corner)
+	resize_grip.resized_to.connect(func(point: Vector2) -> void: drag_corner(point, Vector2(-1, 1)))
 	resize_grip.drag_ended.connect(finish_corner_resize)
+	left_grip.name = "MinimapResizeLeft"
+	left_grip.tooltip_text = "Resize minimap width"
+	left_grip.configure(Vector2(-1, 0))
+	left_grip.hide()
+	add_child(left_grip)
+	left_grip.drag_started.connect(start_corner_resize)
+	left_grip.resized_to.connect(func(point: Vector2) -> void: drag_corner(point, Vector2(-1, 0)))
+	left_grip.drag_ended.connect(finish_corner_resize)
+	bottom_grip.name = "MinimapResizeBottom"
+	bottom_grip.tooltip_text = "Resize minimap height"
+	bottom_grip.configure(Vector2(0, 1))
+	bottom_grip.hide()
+	add_child(bottom_grip)
+	bottom_grip.drag_started.connect(start_corner_resize)
+	bottom_grip.resized_to.connect(func(point: Vector2) -> void: drag_corner(point, Vector2(0, 1)))
+	bottom_grip.drag_ended.connect(finish_corner_resize)
 
 func corner_rect(screen: Vector2, menu_bottom: float, stats_top: float, left: float) -> Rect2:
-	_corner_limit = maxf(minf(screen.x - left, stats_top - menu_bottom), 0.0)
-	var wanted: float = _preferred_side if _preferred_side > 0.0 else default_side(screen.y)
-	var side: float = clampf(wanted, minf(CORNER_MIN, _corner_limit), _corner_limit)
-	return Rect2(screen.x - side, menu_bottom, side, side)
+	_corner_limit = Vector2(maxf(screen.x - left, 0.0), maxf(stats_top - menu_bottom, 0.0))
+	var base: float = default_side(screen.y)
+	var wanted_x: float = _preferred_size.x if _preferred_size.x > 0.0 else base
+	var wanted_y: float = _preferred_size.y if _preferred_size.y > 0.0 else base
+	var width: float = clampf(wanted_x, minf(CORNER_MIN, _corner_limit.x), _corner_limit.x)
+	var height: float = clampf(wanted_y, minf(CORNER_MIN, _corner_limit.y), _corner_limit.y)
+	return Rect2(screen.x - width, menu_bottom, width, height)
 
 static func default_side(height: float) -> float:
 	return maxf(CORNER_MIN, height * CORNER_SHARE)
 
 func start_corner_resize(point: Vector2) -> void:
 	_resize_from = point
-	_side_from = size.x
+	_size_from = size
 	_resize_changed = false
 
-func drag_corner(point: Vector2) -> void:
-	var change: float = (point - _resize_from).dot(Vector2(-0.5, 0.5))
-	var wanted: float = clampf(roundf(_side_from + change), minf(CORNER_MIN, _corner_limit), _corner_limit)
-	if is_equal_approx(wanted, size.x):
+func drag_corner(point: Vector2, axes: Vector2 = Vector2(-1, 1)) -> void:
+	var delta: Vector2 = point - _resize_from
+	var wanted := _size_from
+	if axes.x != 0.0:
+		wanted.x = clampf(roundf(_size_from.x - delta.x), minf(CORNER_MIN, _corner_limit.x), _corner_limit.x)
+	if axes.y != 0.0:
+		wanted.y = clampf(roundf(_size_from.y + delta.y), minf(CORNER_MIN, _corner_limit.y), _corner_limit.y)
+	if wanted.is_equal_approx(size):
 		return
-	_preferred_side = wanted
+	_preferred_size = wanted
 	_resize_changed = true
 	corner_size_changed.emit()
 
@@ -238,17 +265,27 @@ func finish_corner_resize() -> void:
 		corner_size_kept.emit()
 
 func corner_settings() -> Dictionary:
-	return {CORNER_SIZE_KEY: _preferred_side}
+	return {CORNER_WIDTH_KEY: _preferred_size.x, CORNER_HEIGHT_KEY: _preferred_size.y, CORNER_SIZE_KEY: _preferred_size.x}
 
 func restore_corner_settings(kept: Dictionary) -> void:
-	var side: float = TypedRead.num(kept, CORNER_SIZE_KEY, 0.0)
-	_preferred_side = maxf(side, 0.0) if is_finite(side) else 0.0
+	var legacy: float = TypedRead.num(kept, CORNER_SIZE_KEY, 0.0)
+	var fallback: float = maxf(legacy, 0.0) if is_finite(legacy) else 0.0
+	var width: float = TypedRead.num(kept, CORNER_WIDTH_KEY, fallback)
+	var height: float = TypedRead.num(kept, CORNER_HEIGHT_KEY, fallback)
+	_preferred_size = Vector2(maxf(width, 0.0) if is_finite(width) else 0.0, maxf(height, 0.0) if is_finite(height) else 0.0)
 	corner_size_changed.emit()
 
 func place_resize_grip() -> void:
-	resize_grip.visible = not large and size.x >= HudStyle.HIT and size.y >= HudStyle.HIT
+	var shown: bool = not large and size.x >= HudStyle.HIT and size.y >= HudStyle.HIT
+	resize_grip.visible = shown
 	resize_grip.size = Vector2.ONE * HudStyle.HIT
 	resize_grip.position = Vector2(0.0, size.y - resize_grip.size.y)
+	left_grip.visible = shown
+	left_grip.position = Vector2(0.0, 0.0)
+	left_grip.size = Vector2(DockGrip.REACH, maxf(size.y - resize_grip.size.y, 0.0))
+	bottom_grip.visible = shown
+	bottom_grip.position = Vector2(resize_grip.size.x, maxf(size.y - DockGrip.REACH, 0.0))
+	bottom_grip.size = Vector2(maxf(size.x - resize_grip.size.x, 0.0), DockGrip.REACH)
 
 func build_frame() -> void:
 	frame.name = "Frame"
@@ -438,12 +475,20 @@ func set_large(on: bool, cell: float = 0.0) -> void:
 
 class CompassIndicator extends Control:
 	var map: Minimap
+	var hovered: bool = false
 	signal clicked
 
 	func _init() -> void:
+		name = "MinimapCompass"
 		mouse_filter = Control.MOUSE_FILTER_STOP
 		mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		tooltip_text = "Face north"
+		tooltip_text = "Compass · click to face north"
+		mouse_entered.connect(func() -> void:
+			hovered = true
+			queue_redraw())
+		mouse_exited.connect(func() -> void:
+			hovered = false
+			queue_redraw())
 
 	func feed_event(event: InputEvent) -> void:
 		_gui_input(event)
@@ -458,7 +503,55 @@ class CompassIndicator extends Control:
 
 	func _draw() -> void:
 		if map != null:
-			map.draw_needle(self, ThemeDB.fallback_font, size * 0.5)
+			map.draw_compass_dial(self, get_theme_font("font", "Label"), hovered)
+
+func draw_compass_dial(canvas: CanvasItem, font: Font, hovered: bool = false) -> void:
+	var radius: float = minf(canvas.size.x, canvas.size.y) * 0.5
+	if radius < 10.0:
+		return
+	var middle: Vector2 = canvas.size * 0.5
+	var bg: Color = HudStyle.ink(canvas, &"surface_dense")
+	var edge: Color = HudStyle.ink(canvas, &"outline")
+	var accent: Color = HudStyle.ink(canvas, &"accent")
+	var dim: Color = HudStyle.ink(canvas, &"text_dim")
+	var north_ink: Color = HudStyle.ink(canvas, &"danger")
+	var body_ink: Color = ink(&"map_body")
+	canvas.draw_circle(middle, radius - 0.5, Color(bg.r, bg.g, bg.b, 0.96))
+	var bezel: Color = accent if hovered else edge
+	canvas.draw_arc(middle, radius - 1.0, 0.0, TAU, 36, bezel, 1.5, true)
+	canvas.draw_arc(middle, radius - 3.2, 0.0, TAU, 32, Color(accent.r, accent.g, accent.b, 0.55 if hovered else 0.35), 0.8, true)
+	var north := Vector2(-sin(compass_bearing), -cos(compass_bearing))
+	var east := Vector2(-north.y, north.x)
+	for step_index: int in range(8):
+		var a: float = float(step_index) * (TAU / 8.0)
+		var dir: Vector2 = north * cos(a) + east * sin(a)
+		if step_index == 0:
+			continue
+		var major: bool = step_index % 2 == 0
+		var inner_r: float = radius - (5.6 if major else 4.6)
+		var tick_ink: Color = Color(accent.r, accent.g, accent.b, 0.65) if major else Color(dim.r, dim.g, dim.b, 0.4)
+		canvas.draw_line(middle + dir * inner_r, middle + dir * (radius - 3.2), tick_ink, 1.0, true)
+	var needle_n: float = radius - 7.8
+	var needle_s: float = radius - 8.4
+	var wing: float = 3.0
+	var spur: float = radius - 11.4
+	var spur_w: float = 1.6
+	canvas.draw_colored_polygon(PackedVector2Array([
+		middle + east * spur, middle + north * spur_w, middle - east * spur, middle - north * spur_w,
+	]), Color(edge.r, edge.g, edge.b, 0.85))
+	canvas.draw_colored_polygon(PackedVector2Array([
+		middle + north * needle_n, middle + east * wing, middle - east * wing,
+	]), north_ink)
+	canvas.draw_colored_polygon(PackedVector2Array([
+		middle - north * needle_s, middle - east * wing, middle + east * wing,
+	]), Color(body_ink.r, body_ink.g, body_ink.b, 0.78))
+	canvas.draw_circle(middle, 2.0, accent)
+	canvas.draw_circle(middle, 0.9, bg)
+	var letter_size: int = 8
+	var n_at: Vector2 = middle + north * (radius - 4.4)
+	canvas.draw_circle(n_at, 4.2, Color(bg.r, bg.g, bg.b, 0.92))
+	var lift: float = (font.get_ascent(letter_size) - font.get_descent(letter_size)) * 0.5
+	canvas.draw_string(font, n_at + Vector2(-float(letter_size), lift), "N", HORIZONTAL_ALIGNMENT_CENTER, float(letter_size) * 2.0, letter_size, north_ink)
 
 var compass_indicator: Control
 var compass_bearing: float = 0.0

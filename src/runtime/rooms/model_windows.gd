@@ -4,6 +4,14 @@ extends RefCounted
 const WINDOW_SHADER: Shader = preload("res://src/runtime/world/shaders/window_glow.gdshader")
 const REACH: float = 115.0
 
+const ROUND_MODELS: PackedStringArray = [
+	"hobbit_stone_cottage.glb",
+	"hobbit_thatched_cottage.glb",
+	"hobbit_two_wing.glb",
+	"hobbit_low_thatch.glb",
+	"hobbit_hole.glb",
+]
+
 const SPECS: Dictionary[String, Array] = {
 	"prancing_pony_inn.glb": [
 		[-13.60, 2.90, 3.68, 1.25, 1.22, 0.0],
@@ -34,6 +42,12 @@ const SPECS: Dictionary[String, Array] = {
 		[-2.45, 6.26, 2.18, 1.10, 1.15, 0.0],
 		[2.12, 6.42, 2.18, 1.10, 1.15, 0.0],
 	],
+	"tudor_cottage.glb": [
+		[-2.30, 1.95, 2.76, 0.92, 0.98, 0.0],
+		[2.30, 1.95, 2.76, 0.92, 0.98, 0.0],
+		[-1.50, 4.70, 3.17, 0.92, 1.05, 0.0],
+		[1.50, 4.70, 3.17, 0.92, 1.05, 0.0],
+	],
 	"village_house_timber_mannish.glb": [
 		[-2.30, 1.62, 2.38, 0.88, 0.92, 0.0],
 		[1.60, 1.62, 2.38, 0.88, 0.92, 0.0],
@@ -50,6 +64,19 @@ const SPECS: Dictionary[String, Array] = {
 		[-0.84, 2.04, 3.24, 0.86, 0.86, 0.0],
 		[1.25, 1.94, 3.04, 0.86, 0.86, 0.0],
 	],
+	"hobbit_two_wing.glb": [
+		[-3.45, 1.05, 2.28, 0.72, 0.72, 0.0],
+		[-2.50, 1.05, 2.28, 0.72, 0.72, 0.0],
+		[2.50, 1.05, 2.28, 0.72, 0.72, 0.0],
+		[3.45, 1.05, 2.28, 0.72, 0.72, 0.0],
+	],
+	"hobbit_low_thatch.glb": [
+		[-2.15, 1.35, 3.04, 0.80, 0.80, 0.0],
+		[1.35, 1.40, 3.26, 0.98, 0.98, 0.0],
+	],
+	"hobbit_hole.glb": [
+		[1.50, 1.35, 2.38, 0.88, 0.88, 0.0],
+	],
 }
 
 static func specs_for(path: String) -> Array:
@@ -59,7 +86,8 @@ static func specs_for(path: String) -> Array:
 static func attach(icon: Node3D, path: String, seat: Transform3D, record: Dictionary) -> void:
 	if icon == null or path.is_empty():
 		return
-	var panes: Array = specs_for(path)
+	var file: String = path.get_file().to_lower()
+	var panes: Array = SPECS.get(file, [])
 	if panes.is_empty():
 		return
 	var title: String = str(record.get("name", "")).to_lower()
@@ -69,6 +97,7 @@ static func attach(icon: Node3D, path: String, seat: Transform3D, record: Dictio
 			lively = true
 			break
 	var chance: float = 0.86 if lively else 0.72
+	var round_flag: float = 1.0 if file in ROUND_MODELS else 0.0
 	var to_local: Transform3D = seat * Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)
 	var batch := MultiMesh.new()
 	batch.transform_format = MultiMesh.TRANSFORM_3D
@@ -88,7 +117,7 @@ static func attach(icon: Node3D, path: String, seat: Transform3D, record: Dictio
 		rng.seed = ("%s|mwin|%d" % [seed_key, i]).hash()
 		var lit: float = 1.0 if rng.randf() <= chance else 0.0
 		var warm: float = rng.randf()
-		batch.set_instance_custom_data(i, Color(lit, warm, 0.0, 0.0))
+		batch.set_instance_custom_data(i, Color(lit, warm, round_flag, 0.0))
 	var view := MultiMeshInstance3D.new()
 	view.name = "ModelWindowPanes"
 	view.multimesh = batch

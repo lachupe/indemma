@@ -42,10 +42,11 @@ func lit() -> bool:
 
 func _draw() -> void:
 	if corner_marker:
-		var edge := Vector2(0.0, size.y)
-		var length: float = minf(size.x, size.y) * 0.65
-		draw_colored_polygon(PackedVector2Array([edge, edge + Vector2.UP * length, edge + Vector2.RIGHT * length]),
-			HudStyle.ink(self, &"title" if lit() else &"accent"))
+		var origin := Vector2(2.5, size.y - 2.5)
+		var tone: Color = HudStyle.ink(self, &"title" if lit() else &"accent")
+		var ink: Color = Color(tone.r, tone.g, tone.b, 0.95 if lit() else 0.45)
+		for step: float in [4.0, 7.5, 11.0]:
+			draw_line(origin + Vector2(0.0, -step), origin + Vector2(step, 0.0), ink, 1.15, true)
 		return
 	if not lit():
 		return
