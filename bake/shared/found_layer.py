@@ -27,8 +27,14 @@ PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file
 REL = "data/overlays/found.json"
 PATH = os.path.join(PROJECT, REL)
 HEADER = ("format", "steps")
-FACTS = ("chamber", "masonry", "sky")
-OPTIONAL_EMPTY_FACTS = {"sky": {}}
+FACT_SPEC = {
+    "sky": ("keyed", True, True),
+    "masonry": ("keyed", False, True),
+    "maze": ("list", True, False),
+    "aloft": ("list", True, False),
+    "chamber": ("list", False, True),
+}
+FACTS = tuple(sorted(name for name, (_shape, _optional, in_view) in FACT_SPEC.items() if in_view))
 WHOLE = ("rooms", "spaces", "schema", "world")
 BAKE_LEFT_OUT = ("held", "layers", "map", "rooms")
 HEADER_STAMPS = ("layers", "rules")
@@ -47,8 +53,10 @@ def view(doc):
     facts = doc.get("facts")
     if isinstance(facts, dict):
         selected = {name: facts[name] for name in FACTS if name in facts}
-        for name, empty in OPTIONAL_EMPTY_FACTS.items():
-            if selected.get(name) == empty:
+        for name in FACTS:
+            shape, optional, _in_view = FACT_SPEC[name]
+            empty = {} if shape == "keyed" else []
+            if optional and selected.get(name) == empty:
                 selected.pop(name)
         out["facts"] = selected
     return out

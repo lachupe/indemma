@@ -6,15 +6,23 @@ const PATH: String = OverlaySchema.FOUND_LAYER
 const MATCHER_ONLY: Array[String] = ["family_read"]
 const FORMAT: int = 1
 const SECTIONS: Array[String] = ["found", "retired", "spaces", "rooms", "facts", "held", "bake"]
-const FACTS: Dictionary = {"sky": "keyed", "maze": "list", "aloft": "list", "masonry": "keyed", "chamber": "list"}
+const FACTS: Dictionary = {"sky": "keyed", "masonry": "keyed", "maze": "list", "aloft": "list", "chamber": "list"}
 
 const FRONT_SHARE: float = 0.3
 const FRONT_BONUS: float = 0.3
 const PART_SHARE: float = 0.8
 const PART_LEAST: float = 0.3
 
-const TYPES: Array[String] = ["added", "gone", "rooms", "front", "name", "kind", "parent", "said", "moved", "unmoved",
-	"found", "sky", "masonry", "maze", "aloft", "chamber"]
+const CORE_TYPES: Array[String] = ["added", "gone", "rooms", "front", "name", "kind", "parent", "said", "moved", "unmoved", "found"]
+
+static func diff_types() -> Array[String]:
+	var all_types: Array[String] = CORE_TYPES.duplicate()
+	for fact: Variant in FACTS:
+		all_types.append(str(fact))
+	return all_types
+
+static func is_diff_type(type: String) -> bool:
+	return type in CORE_TYPES or FACTS.has(type)
 static func empty(header: Dictionary = {}) -> Dictionary:
 	var top: Dictionary = header.duplicate(true)
 	top["format"] = FORMAT
@@ -87,7 +95,7 @@ static func validate(file: Dictionary) -> String:
 			return "Held %s must be an object" % id
 		for type: Variant in held[id]:
 			var record: Variant = held[id][type]
-			if not str(type) in TYPES or not record is Dictionary or not (record as Dictionary).get("proposed") is String:
+			if not is_diff_type(str(type)) or not record is Dictionary or not (record as Dictionary).get("proposed") is String:
 				return "Held %s/%s must be a diff type and {proposed, why, on}" % [id, type]
 	return ""
 

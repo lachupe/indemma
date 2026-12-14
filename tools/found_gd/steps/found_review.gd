@@ -118,9 +118,10 @@ static func diff(stored: Dictionary, next: Dictionary, matched: Dictionary = {},
 			continue
 		change["hand"] = hand_notes(str(change["id"]), layers)
 		kept.append(change)
+	var type_order: Array[String] = FoundLayer.diff_types()
 	kept.sort_custom(func(a: Dictionary, b: Dictionary) -> bool:
-		var ta: int = FoundLayer.TYPES.find(a["type"])
-		var tb: int = FoundLayer.TYPES.find(b["type"])
+		var ta: int = type_order.find(a["type"])
+		var tb: int = type_order.find(b["type"])
 		if ta != tb:
 			return ta < tb
 		var fa: bool = not (a["flags"] as Array).is_empty()

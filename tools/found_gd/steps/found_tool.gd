@@ -1511,7 +1511,7 @@ func explain(entries: Array[Dictionary], before: Dictionary, next: Dictionary, c
 	var firsts: Dictionary = {}
 	for change: Dictionary in entries:
 		var id: String = str(change["id"])
-		var of_space: bool = not str(change["type"]) in ROOM_TYPES
+		var of_space: bool = not is_room_type(str(change["type"]))
 		var rooms: Array = (rooms_of.get(id, {}) as Dictionary).keys() if of_space else [id]
 		var answer: Dictionary = {"how": "", "by": -1, "said": ""}
 		if of_space and stated_spaces.has(id):
@@ -1571,7 +1571,7 @@ func explain(entries: Array[Dictionary], before: Dictionary, next: Dictionary, c
 		var first: Dictionary = firsts[int(change["n"])]
 		if str(first["how"]).is_empty():
 			continue
-		var space: String = str(change["id"]) if not str(change["type"]) in ROOM_TYPES else str(smallest_holder(rooms_of, str(change["id"])))
+		var space: String = str(change["id"]) if not is_room_type(str(change["type"])) else str(smallest_holder(rooms_of, str(change["id"])))
 		for named: Variant in [space]:
 			(explained_in.get_or_add(str(parent_of.get(named, "")), []) as Array).append([named, int(first["by"])])
 	for named: Dictionary in [stated_spaces, framed]:
@@ -1582,9 +1582,9 @@ func explain(entries: Array[Dictionary], before: Dictionary, next: Dictionary, c
 		var answer: Dictionary = firsts[n]
 		if str(answer["how"]).is_empty() and str(change["type"]) in BESIDE_TYPES:
 			var id: String = str(change["id"])
-			var space: String = id if not str(change["type"]) in ROOM_TYPES else str(smallest_holder(rooms_of, id))
+			var space: String = id if not is_room_type(str(change["type"])) else str(smallest_holder(rooms_of, id))
 			var frame: String = str(parent_of.get(space, "")) if not space.is_empty() else ""
-			var rooms: Array = (rooms_of.get(id, {}) as Dictionary).keys() if not str(change["type"]) in ROOM_TYPES else [id]
+			var rooms: Array = (rooms_of.get(id, {}) as Dictionary).keys() if not is_room_type(str(change["type"])) else [id]
 			for other: Array in explained_in.get(frame, []):
 				if str(other[0]) == space:
 					continue
@@ -1625,9 +1625,11 @@ func cells_apart(a: Array, b: Array, limit: int) -> int:
 			best = mini(best, maxi(absi(cell.x - at.x), absi(cell.y - at.y)))
 	return best
 
-## The diff's types that are a room's, not a space's (FoundReview.diff()).
-const ROOM_TYPES: Array[String] = ["moved", "unmoved", "found", "sky", "masonry", "maze", "aloft", "chamber"]
+const ROOM_MOVE_TYPES: Array[String] = ["moved", "unmoved", "found"]
 const NO_CELL: Vector2i = Vector2i(-999999, -999999)
+
+static func is_room_type(type: String) -> bool:
+	return type in ROOM_MOVE_TYPES or FoundLayer.FACTS.has(type)
 
 ## Where a room (by key) stands on MMapper's grid, east and north; NO_CELL for one the map does not have.
 func grid_cell(room: String) -> Vector2i:
@@ -1650,7 +1652,7 @@ func explained_lines(entries: Array[Dictionary], explained: Dictionary, changes:
 				holder[room] = id
 	var groups: Dictionary = {}
 	for change: Dictionary in entries:
-		var group: String = str(change["id"]) if not str(change["type"]) in ROOM_TYPES else str(holder.get(change["id"], "the world"))
+		var group: String = str(change["id"]) if not is_room_type(str(change["type"])) else str(holder.get(change["id"], "the world"))
 		(groups.get_or_add(group, []) as Array).append(change)
 	var ids: Array = groups.keys()
 	ids.sort()

@@ -1,20 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The found layer's diff and review (docs/current/map-knowledge.md, "The found layer"; FoundReview.diff(), accept(), reject()):
-# synthetic, no map.
-#
-# A run's proposals against the stored file are one entry per change, numbered, in the review's order with the flagged
-# first, each with its hash. Accepting writes the entry's value into the found file: a space added, a gone one retired
-# for good, a field changed, a room moved, a sky set. Rejecting an added space writes `{"state": "rejected", "origin":
-# "hand", "evidence": why}` into the hand's spaces layer, which OverlayIO reads as it reads today's rejections; the next
-# run does not propose it again. Rejecting a change holds its hash in `held`: the same proposal is not asked again, a
-# different one is, and accepting a later proposal clears the hold. A rejected `gone` keeps the space. The diff file
-# reads back as written.
-#
-#   ./run.sh --headless --script tests/found_review_smoke.gd
-
-## Where the test writes: a folder of its own (test_path()), removed at the end.
 var dir: String = ""
 
 var failed: bool = false
@@ -29,7 +15,6 @@ static func space(rooms: Array, anchor: int, name: String, flags: Array = []) ->
 	return {"origin": "rule", "rule": "cave", "rule_id": "S-8", "rooms": keys(rooms), "name": name, "flags": flags,
 		"front": "mume:%d north" % anchor, "evidence": "under rock"}
 
-## The entries of `entries` of `type` about `id`.
 static func of(entries: Array[Dictionary], type: String, id: String) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for change: Dictionary in entries:
@@ -46,8 +31,6 @@ func run() -> void:
 	stored["rooms"] = {"mume:50": {"position": {"at": [1, 2, 0], "origin": "rule", "rule": "L-4", "evidence": "a flet"}}}
 	stored["facts"] = {"sky": {"mume:2": "underground"}}
 
-	# The run: the cave gains a room, the hole is gone, the den is renamed and flagged, a new space, a moved room and a
-	# room taken off its rule's position, a sky changed.
 	var next: Dictionary = FoundLayer.empty({"tool": 1})
 	next["spaces"] = {"cave:mume:1": space([2, 3, 4, 5, 6, 7], 1, "Cave"), "cave:mume:20": space([21, 22, 23], 20, "Lair", ["split place"]),
 		"tower:mume:30": space([31, 32], 30, "Tower")}
@@ -74,7 +57,6 @@ func run() -> void:
 	check(lines.size() == entries.size() + 8 and lines[0] == "added:" and lines[1].begins_with("   1  tower:mume:30"),
 		"the review prints a line per entry under its type: %s" % ["\n".join(lines)])
 
-	# Flagged first within a type.
 	var two: Dictionary = next.duplicate(true)
 	two["spaces"]["cave:mume:2"] = space([40, 41], 2, "Plain")
 	two["spaces"]["cave:mume:3"] = space([42, 43], 3, "Flagged", ["maze"])
@@ -82,14 +64,12 @@ func run() -> void:
 		func(change: Dictionary) -> String: return change["id"])
 	check(added == ["cave:mume:3", "cave:mume:2", "tower:mume:30"], "flagged first among the added: %s" % [added])
 
-	# The diff file reads back.
 	var diff_path: String = dir + "/found.diff.json"
 	check(AtomicFile.write_text(diff_path, FoundReview.diff_text(entries)) == OK, "the diff writes")
 	var errors: Array[String] = []
 	var back: Array[Dictionary] = FoundReview.read_diff(diff_path, errors)
 	check(errors.is_empty() and back.size() == entries.size() and OverlayIO.same(back[2], entries[2]), "the diff reads back as written")
 
-	# Accept: the rooms change, the gone space, what the rules say of the den (its flags), the move, the unmove and the sky.
 	var found: Dictionary = stored.duplicate(true)
 	FoundReview.accept(found, FoundReview.pick(back, [2, 3, 5, 6, 7, 8] as Array[int]))
 	check(found["spaces"]["cave:mume:20"]["flags"] == ["split place"] and found["spaces"]["cave:mume:20"]["name"] == "Den",
@@ -100,7 +80,6 @@ func run() -> void:
 		"accepting moves and unmoves the rooms: %s" % [found["rooms"]])
 	check(found["facts"]["sky"]["mume:2"] == "roofed", "accepting a sky sets it")
 	check(FoundLayer.validate(found).is_empty(), "the accepted file checks: %s" % FoundLayer.validate(found))
-	# A room's facts beside a rule's move (landing 5): one `found` entry each, accepted set or cleared.
 	var facts_before: Dictionary = FoundLayer.empty({"tool": 1})
 	facts_before["rooms"] = {"mume:80": {"found": {"banks": [["mume:81", "mume:82", 1]]}}}
 	var facts_after: Dictionary = FoundLayer.empty({"tool": 1})
@@ -115,7 +94,6 @@ func run() -> void:
 	var unflagged: Array[Dictionary] = FoundReview.pick(entries, [] as Array[int], true)
 	check(unflagged.size() == entries.size() - 2, "--unflagged picks all but the flagged")
 
-	# Reject the added space: the hand's spaces layer turns it down as today, and OverlayIO reads that layer.
 	var spaces_layer: Dictionary = OverlaySchema.empty()
 	FoundReview.reject(found, spaces_layer, FoundReview.pick(back, [1] as Array[int]), "not a tower", "2026-10-02")
 	check(OverlayIO.same(spaces_layer["spaces"]["tower:mume:30"], {"state": "rejected", "origin": "hand", "evidence": "not a tower"}),
@@ -126,7 +104,6 @@ func run() -> void:
 	check(not OverlayIO.read_file(reader, spaces_path).is_empty(), "OverlayIO reads the rejection as it reads today's: %s" % reader.error)
 	check(not found["spaces"].has("tower:mume:30"), "a rejected new space is not stored")
 
-	# Reject the rename: held by its hash, and not asked again.
 	FoundReview.reject(found, spaces_layer, FoundReview.pick(back, [4] as Array[int]), "the den is a den", "2026-10-02")
 	var held: Dictionary = found["held"]["cave:mume:20"]["name"]
 	check(held["proposed"] == of(entries, "name", "cave:mume:20")[0]["hash"] and held["why"] == "the den is a den" and held["on"] == "2026-10-02",
@@ -137,7 +114,6 @@ func run() -> void:
 	var left: Array = again.map(func(change: Dictionary) -> String: return "%s %s" % [change["type"], change["id"]])
 	check(left.is_empty(), "the held rename and the rejected space are not asked again: %s" % [left])
 
-	# A different proposal for the held field is asked again; accepting it clears the hold.
 	var renamed: Dictionary = next.duplicate(true)
 	renamed["spaces"]["cave:mume:20"]["name"] = "Lair of the Wolf"
 	var asked: Array[Dictionary] = FoundReview.diff(found, renamed, matched, shipped)
@@ -146,7 +122,6 @@ func run() -> void:
 	check(found["spaces"]["cave:mume:20"]["name"] == "Lair of the Wolf" and not found["held"].has("cave:mume:20"),
 		"accepting it stores it and clears the hold: %s" % [found["held"]])
 
-	# A rejected gone keeps the space, frozen, and is not asked again.
 	var without: Dictionary = renamed.duplicate(true)
 	without["spaces"].erase("cave:mume:20")
 	var gone: Array[Dictionary] = of(FoundReview.diff(found, without, {}, shipped), "gone", "cave:mume:20")

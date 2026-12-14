@@ -10,7 +10,6 @@ var failed: bool = false
 var dir: String = ""
 var base: PackedStringArray = []
 
-## The tool, quiet, run on `words` after the test's paths: {"code", "out", "err"}, and the tool for what it kept.
 func tool_run(words: Array) -> Array:
 	var tool := FoundTool.new()
 	tool.echo = false
@@ -241,17 +240,6 @@ func run() -> void:
 	print("Found tool smoke: %s (%d checks)" % ["FAIL" if failed else "ok", checks_run])
 	end_test(1 if failed else 0)
 
-## 6. A hand's statement under a stored id (TODO FIX.88), and the refresh (`refresh --since=DIR`, tools/found_refresh.sh's
-## verb), on a found.json and a spaces layer of their own.
-##
-## A stored space's id is not always the one the rules give it today (an overlap kept an older id): here a space is
-## stored as `<id>#2` by hand. A hand's rejection written under that stored id must bind in the run's own reference
-## layout as it binds on a load, or the run fails its own check with nothing proposed (FIX.88: the reference was laid
-## out under the rules' names of the day). The refresh takes the entries that rejection explains, restamps the bake's
-## section and ends fresh; it refuses, and leaves the file's bytes alone, an entry no change to a layer explains, and a
-## folder whose layers are not those found.json was made from; a dry run writes nothing.
-## OverlayIO.patch_text() (ARCH.30): setting one entry of a section leaves every other line byte-equal, whatever numbers the file
-## was written with (162, not 162.0); the entry is laid as layout() lays it, in its sorted place; an empty or missing section.
 func patch_text_leg() -> void:
 	var hand: String = "{\n\t\"rooms\": {},\n\t\"schema\": 4,\n\t\"spaces\": {\n\t\t\"a:1\": {\"state\": \"rejected\"},\n" \
 		+ "\t\t\"c:3\": {\n\t\t\t\"display\": \"portal\",\n\t\t\t\"portals\": {\"main\": {\"at\": [162, 7], \"size\": [2, 1]}}\n\t\t}\n\t},\n" \
@@ -276,8 +264,6 @@ func patch_text_leg() -> void:
 	check(fixture is Dictionary and OverlayIO.layout(fixture) == FileAccess.get_file_as_string("res://tests/fixtures/layer_layout.txt"),
 		"OverlayIO.layout() lays the fixture out as tests/fixtures/layer_layout.txt, the text tools/overlay_layer.py's layout() is tested against")
 
-## OverlayIO.patch_layer() (ARCH.30; save_file's writer of an existing layer): one changed entry, one added, one removed leave every
-## other line as the file has it (162.0 stays); a changed top-level value or a file laid out another way is refused with "".
 func patch_layer_leg(hand: String) -> void:
 	var file: Variant = JSON.parse_string(hand)
 	var layer: Dictionary = (file as Dictionary).duplicate(true)

@@ -22,6 +22,7 @@ import sys
 from bake.inputs import overlay_layer
 from bake.layout_py import found_fresh, layout_found, overlay_check, overlay_load, overlay_schema, space_ids
 from bake.layout_py.godot_values import parse_json, stringify, whole_numbers
+from bake.shared import found_layer
 from bake.shared.common import PROJECT
 
 DONE, REFUSED, USAGE = 0, 1, 2
@@ -29,9 +30,8 @@ TOOL = 1
 SPACES_PATH = os.path.join(PROJECT, "data", "overlays", "layout_hand.json")
 SPACE_TYPES = {"rooms": "rooms", "front": "front", "name": "name", "kind": "kind", "parent": "parent"}
 SAID = "said"
-TYPES = ("added", "gone", "rooms", "front", "name", "kind", "parent", "said", "moved", "unmoved", "found", "sky",
-         "masonry", "maze", "aloft", "chamber")
-FACTS = {"sky": "keyed", "maze": "list", "aloft": "list", "masonry": "keyed", "chamber": "list"}
+FACTS = {name: shape for name, (shape, _optional, _in_view) in found_layer.FACT_SPEC.items()}
+TYPES = ("added", "gone", "rooms", "front", "name", "kind", "parent", "said", "moved", "unmoved", "found") + tuple(found_layer.FACT_SPEC)
 FOUND_SPACE_FIELDS = {
     "rule": "text", "rule_id": "text", "rules": "texts", "kind": "text", "dark": "bool", "flags": "texts",
     "parent": "text", "name_by": "text", "way": "text", "open": "bool", "notes": "list", "depth": "number",
