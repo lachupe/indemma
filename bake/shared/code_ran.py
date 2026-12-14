@@ -19,7 +19,8 @@ files its fill ran and hands them to the running record on a hit. A result read 
 one it had when it joined the record: a file edited while the record ran is held as CHANGED, which no later sum equals. A set never depends on what
 the process ran before. The data files a module's body read while it was imported (directly or through a memo, whose entry keeps the data its
 fill read) join every record that module's code joins (IMPORT_DATA, close()): a value made at import from a data file is an input like the code
-that reads it. bake/__init__.py imports this module first, so the audit hook (_opened()) sees every bake module's import."""
+that reads it. The audit hook (_opened()) runs from this module's import on: the
+loaders that read data at import (bake/shared/vocab.py, every memo) import it first."""
 from __future__ import annotations
 
 import ast
