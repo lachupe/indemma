@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-14 — FIX.1136's text names the X lock file without a machine path.
+
+## 2026-12-14 — Two release-build faults found while building v0.2.2 are tracked (FIX.1135, FIX.1136).
+
 ## 2026-12-14 — The 0.2.2 update has its own What's new text in the launcher.
 
 ## 2026-12-14 — Replaced five more procedural props (bow rack, workshop tool rack, barracks wooden bunk, mine ore cart, fish-drying rack) with textured Meshy models.
@@ -292,7 +296,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-09 — Interface sounds: clicks, windows opening and closing, pages and alerts, with their own switch.
 
 ## 2026-12-09 — Places stacked three storeys in one cell (the fortress and four houses) are entered as instances.
-
-## 2026-12-09 — A door in a timber wall stands in the timber gate, not in a stone arch.
-
-## 2026-12-09 — Under a bridge you swim in the river, not in the road above.
