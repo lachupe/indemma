@@ -1313,7 +1313,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
     c.towered = city_ring.tower_spans(R, geos); c.tower_gate = frozenset(R["gate_side"]); c.gate_yield = frozenset(R["gate_yield"])
     if memo is not None:
         memo.view(c)
-    first = memo.first(c, sorted(geos)) if memo is not None else {k: candidates(c, k) for k in sorted(geos)}
+    first = memo.first(c, sorted(geos), candidates) if memo is not None else {k: candidates(c, k) for k in sorted(geos)}
     placed = city_ring.place_rings(P, R, lambda k: first[k]["stones"] if k in first else (), world, c.city, held, why, counts, c.wall_extra)
     ringed = placed["owned"] & set(first)
     stones = {k: placed["pieces"][k] if k in ringed else first[k]["stones"] for k in first}
@@ -1321,7 +1321,7 @@ def run(world, edges, doc, ground, flat=(), bridges=(), lips=(), steps=(), memo=
     extras = {k: list(o["wall_extra"]) + list(o["ways_on"]) + ([(0.0, o["g"].L)] if o["rec"].get("blocker") == cn.CANOPY else []) for k, o in first.items()}
     rows, given, whole = owners_before(c, stones, {k: first[k]["rec"] for k in first}, ringed, quiet, extras)
     ceded = {k: stretches.spans_of(v) for k, v in rows.items()}
-    laid = memo.laid(c, {k: given[k] for k in sorted(first) if k in given and k not in whole and k not in ringed}) if memo is not None else None
+    laid = memo.laid(c, {k: given[k] for k in sorted(first) if k in given and k not in whole and k not in ringed}, candidates) if memo is not None else None
     for key in sorted(first):
         if key in whole or key in ringed:
             continue

@@ -361,11 +361,10 @@ class Memo:
         return out
 
     @staticmethod
-    def _compute(c, key, given=()):
+    def _compute(candidates, c, key, given=()):
         """candidates(c, key, given) laid alone (isolated()): its output pickled as it returned, its look list, the prop depths it set and the
         model sizes it read (side_kits.PROPS, side_kits.box(), building_size.model_size()): the same bytes in any process, after any other key."""
-        from bake.side_pieces import side_pieces as sp
-        return pack(pickle.dumps(isolated(lambda: sp.candidates(c, key, given)), protocol=PICKLE))
+        return pack(pickle.dumps(isolated(lambda: candidates(c, key, given)), protocol=PICKLE))
 
     @staticmethod
     def _use(data):
@@ -393,14 +392,15 @@ class Memo:
         self.report.setdefault("by_view", {})[step] = "%d computed, %.1f s" % (len(todo), time.monotonic() - started)
         return fresh
 
-    def first(self, c, keys):
-        """{key: candidates(c, key)} for `keys` in order: computed for the dirty ones, the rest from the store."""
+    def first(self, c, keys, candidates):
+        """{key: candidates(c, key)} for `keys` in order: computed for the dirty ones, the rest from the store. `candidates`:
+        side_pieces.candidates."""
         d = Dirty(FIRST, VIEW_KINDS, store=self.store)
         try:
             dirty = self._dirty(d, keys) - self._held(d, K_FIRST)
             kept = d.all_bytes(K_FIRST)
             out = {}
-            fresh = self._fresh(d, K_FIRST, FIRST, [k for k in keys if k in dirty or kept.get(k) is None], lambda k: self._compute(c, k))
+            fresh = self._fresh(d, K_FIRST, FIRST, [k for k in keys if k in dirty or kept.get(k) is None], lambda k: self._compute(candidates, c, k))
             for k in keys:
                 data = fresh.get(k)
                 if data is not None:
@@ -417,9 +417,9 @@ class Memo:
             d.close()
         return out
 
-    def laid(self, c, given):
+    def laid(self, c, given, candidates):
         """{key: candidates(c, key, given[key])} for every key of `given`: computed for a dirty key or one whose `given` changed, the rest
-        from the store."""
+        from the store. `candidates`: side_pieces.candidates."""
         p = Dirty(PLAN, [], store=self.store)
         try:
             old = set(p.all_bytes(K_GIVEN))
@@ -437,7 +437,7 @@ class Memo:
             kept = d.all_bytes(K_LAID)
             out = {}
             fresh = self._fresh(d, K_LAID, LAID, [k for k in sorted(given) if k in dirty or kept.get(k) is None],
-                                lambda k: self._compute(c, k, given[k]))
+                                lambda k: self._compute(candidates, c, k, given[k]))
             for k in sorted(given):
                 data = fresh.get(k)
                 if data is not None:
