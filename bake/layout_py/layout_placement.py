@@ -762,8 +762,8 @@ def stored_fit(layout, record, across, widest, deepest):
 def stacked(layout, record):
     box = record["box"]
     span = gm.add3i(gm.sub3i(box["high"], box["low"]), gm.ONE3I)
-    cells = layout.settings.tower_cells
-    return span[0] <= cells and span[1] <= cells and span[2] >= layout.settings.stacked_storeys
+    cells = rule_settings.of(layout).tower_cells
+    return span[0] <= cells and span[1] <= cells and span[2] >= rule_settings.of(layout).stacked_storeys
 
 
 def place_in_own_cells(layout, record, front):

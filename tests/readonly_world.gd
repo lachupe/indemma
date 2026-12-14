@@ -2,7 +2,6 @@ extends RefCounted
 
 const MapSource = preload("res://tests/map_source.gd")
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
-const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const SHARE_ENV: String = "INDEMMA_SHARE_WORLD"
 
 static var _held: BakedMapLoad.Loaded = null
@@ -13,12 +12,12 @@ static var _held_seal: String = ""
 static func shared() -> bool:
 	return OS.get_environment(SHARE_ENV) == "1"
 
-static func laid(map_path: String, layers: Array[String] = [], surface: WorldSurfaceScript = null) -> BakedMapLoad.Loaded:
+static func laid(map_path: String, layers: Array[String] = []) -> BakedMapLoad.Loaded:
 	var read: Array[String] = layers if not layers.is_empty() else MapSource.stack([MapSource.OVERLAY])
-	var key: Array = _key(map_path, read, surface)
+	var key: Array = _key(map_path, read)
 	if shared() and _held != null and _held_key == key:
 		return _held
-	var result: BakedMapLoad.Loaded = HeadlessWorld.load(map_path, read, "", surface, RoomSeeding.seeded_items)
+	var result: BakedMapLoad.Loaded = HeadlessWorld.load(map_path, read, "", RoomSeeding.seeded_items)
 	if not result.error.is_empty():
 		return result
 	if shared():
@@ -39,8 +38,8 @@ static func held_change() -> String:
 	release()
 	return "the world held read-only was changed (# world: readonly): a test that moves a room, a space or a height, or lays out again, loads a world of its own"
 
-static func _key(map_path: String, layers: Array[String], surface: WorldSurfaceScript) -> Array:
-	var key: Array = [map_path, _stamp(map_path), BakeFolder.folder(), surface]
+static func _key(map_path: String, layers: Array[String]) -> Array:
+	var key: Array = [map_path, _stamp(map_path), BakeFolder.folder()]
 	for layer: String in layers:
 		key.append([layer, _stamp(layer)])
 	return key

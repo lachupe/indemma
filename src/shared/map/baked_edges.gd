@@ -50,7 +50,11 @@ func catalogue_of() -> MapCatalogue:
 
 func read(path: String) -> bool:
 	var catalogue: MapCatalogue = catalogue_of()
-	if catalogue == null or not WorldPack.exists(path):
+	if catalogue == null:
+		return false
+	if not WorldPack.exists(path):
+		refused = "BakedEdges: no edge table at %s: run the bake (a made-up map: BakedFixture.ways())" % path
+		push_error(refused)
 		return false
 	var table: WorldRows = WorldRows.read(WorldPack.twin_of(path))
 	if not table.error.is_empty():
@@ -58,6 +62,8 @@ func read(path: String) -> bool:
 		push_error(refused)
 		return false
 	if TypedRead.int_val(table.head("rooms")) != catalogue.rooms.size():
+		refused = "BakedEdges: the edge table at %s holds %d rooms, the map %d: bake again" % [path, TypedRead.int_val(table.head("rooms")), catalogue.rooms.size()]
+		push_error(refused)
 		return false
 	take(table)
 	return true

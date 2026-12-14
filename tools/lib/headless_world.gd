@@ -111,8 +111,7 @@ static func layers(over: String = "") -> Array[String]:
 
 const LAST: String = "*"
 
-static func load(map_path: String, layers: Array[String], edited: String = "", surface: WorldSurfaceScript = null,
-		seeding: Callable = Callable()) -> BakedMapLoad.Loaded:
+static func load(map_path: String, layers: Array[String], edited: String = "", seeding: Callable = Callable()) -> BakedMapLoad.Loaded:
 	var laid: Array[String] = layers.duplicate()
 	var editing: bool = not edited.is_empty() and edited != LAST
 	if editing and not FileAccess.file_exists(edited):
@@ -124,7 +123,6 @@ static func load(map_path: String, layers: Array[String], edited: String = "", s
 			missing.error = "Overlay not found: " + layer
 			return missing
 	var options := BakedMapLoad.Options.new()
-	options.surface = surface
 	options.seeding = seeding
 	if shipped(laid):
 		var loaded: BakedMapLoad.Loaded = BakedMapLoad.open_map(map_path, options)
