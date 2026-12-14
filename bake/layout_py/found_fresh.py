@@ -143,7 +143,7 @@ def stale_reason(found_path, work_dir):
     if not isinstance(record, dict):
         return "the record of the last run does not read: run again"
     against = project_path(str(record.get("found", "")))
-    if os.path.abspath(against) != os.path.abspath(found_path):
+    if os.path.realpath(against) != os.path.realpath(found_path):
         return "the last run was made against %s, not %s: run again" % (record.get("found", ""), found_path)
     if str(record.get("md5", "")) != file_md5(found_path):
         return "%s changed since the last run: run again" % found_path

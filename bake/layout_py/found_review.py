@@ -1,13 +1,12 @@
-"""The found tool's review of a run in Python (tools/found_gd/steps/found_review.gd, found_tool.gd review() and decide()): the open entries of the last
-run's diff (.found/found.diff.json), the numbered lines a person reads, and accepting or turning down entries into found.json, byte for
-byte as the Godot tool writes them (tests/test_found_review.py holds the two to one fixture).
+"""The found tool's review and decision writer in Python: the open entries of the last run's diff (.found/found.diff.json), the numbered lines
+a person reads, and accepting or turning down entries into found.json.
 
     python3 -m bake.layout_py.found_review review [--type=T] [--rule=S-8] [--flag=F] [--json]
     python3 -m bake.layout_py.found_review accept N... | --all | --unflagged [--type=T] [--rule=X] [--flag=F]
     python3 -m bake.layout_py.found_review reject N... [--type=T] [--rule=X] [--flag=F] [--why=TEXT]
     (each with [--found=FILE] [--spaces=FILE] [--dir=DIR])
 
-`run` still writes the diff (tools/found.gd); refresh accepts through the Godot tool's decide() until it is ported. Exit 0 done, 1 refused,
+`run` still writes the diff (tools/found.gd); refresh, landing, and hand review all accept/reject through this module. Exit 0 done, 1 refused,
 2 a usage error. Only accept and reject write: found.json, the diff's `done` marks, the run record's md5, and for a rejected new space
 the hand's spaces layer (data/overlays/layout_hand.json)."""
 from __future__ import annotations

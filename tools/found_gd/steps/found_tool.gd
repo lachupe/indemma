@@ -21,7 +21,7 @@ const USAGE_TEXT: String = """Usage: ./run.sh --headless --no-header --script to
   (--people: who built each room, the people step's record, read by PlacePeople; default data/world/people.json)
   run [--steps=1-4|1-5] [--scores]       (needs --map)
   review | accept | reject                (python3 -m bake.layout_py.found_review)
-  status                                  (with --map: fresh or stale, and why)
+  status                                  (python3 -m bake.layout_py.found_fresh --status)
   bake-input [--out=FILE]                 (needs --map; the `bake` section of found.json, or the bake's input file)
   refresh --since=DIR [--commits=FILE] [--dry-run]   (needs --map; tools/found_refresh.sh is its door)
 See the found layer section of docs/current/map-knowledge.md."""
@@ -34,6 +34,7 @@ const SWITCHES: Array[String] = ["--json", "--all", "--unflagged", "--scores", "
 var found_path: String = FoundLayer.PATH
 var spaces_path: String = MapOverlay.SPACES
 var layer_paths: Array[String] = []
+var custom_layers: bool = false
 var work_dir: String = WORK_DIR
 ## Whether run() says on the command line when it starts and ends, and what it found, as it goes (off in a test).
 var echo: bool = true
@@ -126,6 +127,7 @@ func configure(arguments: PackedStringArray) -> Dictionary:
 	if options.has("--dir"):
 		work_dir = str(options["--dir"])
 	if options.has("--layers"):
+		custom_layers = true
 		layer_paths.clear()
 		for path: String in str(options["--layers"]).split(",", false):
 			layer_paths.append(path)
@@ -861,14 +863,20 @@ static func open_entries(entries: Array[Dictionary], options: Dictionary) -> Arr
 		result.append(change)
 	return result
 
-func _run_python(args: PackedStringArray) -> Dictionary:
+const PYTHON_RUN: String = "import runpy, sys; sys.path.insert(0, sys.argv[1]); sys.argv = [sys.argv[2]] + sys.argv[3:]; runpy.run_module(sys.argv[0], run_name='__main__')"
+
+func _run_python(module: String, args: PackedStringArray, keep_out: bool = false) -> Dictionary:
+	var command: PackedStringArray = ["-c", PYTHON_RUN, ProjectSettings.globalize_path("res://"), module]
+	command.append_array(args)
 	var out: Array = []
-	var code: int = OS.execute("python3", args, out, true)
+	var code: int = OS.execute("python3", command, out, true)
 	var text: String = "\n".join(out) if not out.is_empty() else ""
+	if keep_out:
+		return {"code": code, "out": text, "err": ""}
 	return {"code": code, "out": text if code == DONE else "", "err": "" if code == DONE else text}
 
 func decide(verb: String, words: PackedStringArray, options: Dictionary) -> Dictionary:
-	var args: PackedStringArray = ["-m", "bake.layout_py.found_review", verb,
+	var args: PackedStringArray = [verb,
 		"--found=" + ProjectSettings.globalize_path(found_path),
 		"--spaces=" + ProjectSettings.globalize_path(spaces_path),
 		"--dir=" + ProjectSettings.globalize_path(work_dir)]
@@ -879,7 +887,7 @@ func decide(verb: String, words: PackedStringArray, options: Dictionary) -> Dict
 		if options.has(flag):
 			args.append(flag)
 	args.append_array(words)
-	return _run_python(args)
+	return _run_python("bake.layout_py.found_review", args)
 
 # --- bake-input (landing 7) ---------------------------------------------------------------------------------------------
 
@@ -1019,20 +1027,17 @@ static func recount(found: Dictionary) -> void:
 # --- status -----------------------------------------------------------------------------------------------------------
 
 func status(map_path: String) -> Dictionary:
-	var args: PackedStringArray = ["-m", "bake.layout_py.found_fresh", "--status",
+	var args: PackedStringArray = ["--status",
 		"--found=" + ProjectSettings.globalize_path(found_path),
 		"--dir=" + ProjectSettings.globalize_path(work_dir)]
 	if not map_path.is_empty():
 		args.append("--map=" + ProjectSettings.globalize_path(map_path))
-	if not layer_paths.is_empty():
+	if custom_layers:
 		var resolved: PackedStringArray = []
 		for path: String in layer_paths:
-			resolved.append(ProjectSettings.globalize_path(path))
+			resolved.append(path if path.begins_with("res://") else ProjectSettings.globalize_path(path))
 		args.append("--layers=" + ",".join(resolved))
-	var out: Array = []
-	var code: int = OS.execute("python3", args, out, true)
-	var text: String = "\n".join(out) if not out.is_empty() else ""
-	return {"code": code, "out": text, "err": ""}
+	return _run_python("bake.layout_py.found_fresh", args, true)
 
 # --- Small helpers ----------------------------------------------------------------------------------------------------
 
