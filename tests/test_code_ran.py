@@ -227,6 +227,29 @@ class Record(Fixture):
         self.assertIn(self.pkg + "/relay.py", held)
         self.assertNotIn(self.pkg + "/__init__.py", held)
 
+    def module_value_fixture(self, reader):
+        write(self.path("impl_vals"), "LIMIT = 3\n")
+        write(self.path("relay_vals"), "from . import impl_vals as backend\n")
+        write(self.path("reader"), reader)
+        run = __import__(self.pkg + ".reader", fromlist=["run"]).run
+        with self.step():
+            self.assertEqual(run(), 3)
+            return code_ran.code()
+
+    @unittest.expectedFailure
+    def test_a_constant_read_through_a_module_alias_is_a_form_rule_d_forbids(self):
+        """`backend = relay.backend; backend.LIMIT`: a module held in a local name. The record cannot follow it; the import contracts' rule (d)
+        (a module value only from an import binding or the module's own self, tests/test_bake_import_contracts.py) reports the form."""
+        held = self.module_value_fixture("from . import relay_vals\n\n\ndef run():\n    backend = relay_vals.backend\n    return backend.LIMIT\n")
+        self.assertIn(self.pkg + "/impl_vals.py", held)
+
+    @unittest.expectedFailure
+    def test_a_constant_read_through_a_module_returning_helper_is_a_form_rule_d_forbids(self):
+        """`_grid().UNIT`: a module returned by a function. The record cannot follow it; rule (d) of the import contracts reports the form."""
+        held = self.module_value_fixture("from . import relay_vals\n\n\ndef _backend():\n    return relay_vals.backend\n\n\n"
+                                         "def run():\n    return _backend().LIMIT\n")
+        self.assertIn(self.pkg + "/impl_vals.py", held)
+
     def test_a_lazy_import_that_did_not_run_counts_not_its_package(self):
         write(self.path("lazy_pkg"), "def run(flag):\n    if flag:\n        from . import never\n        return never.VALUE\n    return 0\n")
         lazy = __import__(self.pkg + ".lazy_pkg", fromlist=["run"])

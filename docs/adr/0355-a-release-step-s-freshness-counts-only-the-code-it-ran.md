@@ -26,6 +26,12 @@ bake, though bake/shared/step_record.py already recorded the code each step ran 
   asked on the edit machine and in landings, which run another Python and numpy build than the test machine that bakes, so counting it
   would report a bake on every ask. A Python or numpy change on the baking machine reruns the steps at its next bake.
 
+- The record is sound only while the bake's code keeps the import contracts, each a ratchet at 0 in tests/test_bake_import_contracts.py:
+  (a) no module body mutates another project module at import; (b) no module is read by a computed name; (c) every Python process a step
+  starts goes through bake/shared/step_record.py `command()`; (d) a module value comes only from an import binding or the module's own
+  self (no module aliases, no functions returning modules, no modules in containers or attributes). The record follows import bindings
+  and attribute reads on them; a form these contracts forbid is not followed (tests/test_code_ran.py pins two as expected misses).
+
 ## Why
 The user's word above: code a step never ran is not its code. The coordinator's rule stands (ADR 0324): code that decides the output
 counts, nothing else; no correctness hole for speed.
