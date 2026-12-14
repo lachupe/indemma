@@ -1629,7 +1629,7 @@ const ROOM_MOVE_TYPES: Array[String] = ["moved", "unmoved", "found"]
 const NO_CELL: Vector2i = Vector2i(-999999, -999999)
 
 static func is_room_type(type: String) -> bool:
-	return type in ROOM_MOVE_TYPES or FoundLayer.FACTS.has(type)
+	return type in ROOM_MOVE_TYPES or FoundLayer.facts_spec().has(type)
 
 ## Where a room (by key) stands on MMapper's grid, east and north; NO_CELL for one the map does not have.
 func grid_cell(room: String) -> Vector2i:

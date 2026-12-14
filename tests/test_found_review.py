@@ -2,9 +2,7 @@
 found.json, a run's next file and diff and a hand's spaces layer, and under godot/ the bytes tools/found.gd wrote for `accept --all` and
 for `reject 1 2 3 5 9 13`. Beside the bytes, the rules of a decision: a stale diff, a closed entry and a file that does not check are
 refused, and nothing is written then."""
-import json
 import os
-import re
 import shutil
 import tempfile
 import unittest
@@ -153,17 +151,6 @@ class Decide(unittest.TestCase):
         self.assertEqual(after, before)
         done = found_review.read_found(self.found)
         self.assertEqual(done["facts"]["maze"], ["mm:3", "mm:5"])
-
-    def test_python_fact_spec_matches_gd_found_layer_facts(self):
-        gd_path = os.path.join(found_layer.PROJECT, "tools", "found_gd", "layout", "found_layer.gd")
-        with open(gd_path, encoding="utf-8") as handle:
-            match = re.search(r"const FACTS:\s*Dictionary\s*=\s*(\{[^\n]+\})", handle.read())
-        self.assertIsNotNone(match, "FoundLayer.FACTS declaration missing in %s" % gd_path)
-        gd_facts = json.loads(match.group(1))
-        py_facts = {name: spec[0] for name, spec in found_layer.FACT_SPEC.items()}
-        self.assertEqual(gd_facts, py_facts)
-        self.assertEqual(list(gd_facts.keys()), list(py_facts.keys()))
-        self.assertEqual(found_review.FACTS, py_facts)
 
 
 if __name__ == "__main__":

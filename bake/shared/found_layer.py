@@ -27,13 +27,16 @@ PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file
 REL = "data/overlays/found.json"
 PATH = os.path.join(PROJECT, REL)
 HEADER = ("format", "steps")
-FACT_SPEC = {
-    "sky": ("keyed", True, True),
-    "masonry": ("keyed", False, True),
-    "maze": ("list", True, False),
-    "aloft": ("list", True, False),
-    "chamber": ("list", False, True),
-}
+FACT_SPEC_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "found_facts.json")
+
+
+def _load_fact_spec():
+    with open(FACT_SPEC_PATH, encoding="utf-8") as handle:
+        raw = json.load(handle)
+    return {name: (str(spec["shape"]), bool(spec["optional"]), bool(spec["in_view"])) for name, spec in raw.items()}
+
+
+FACT_SPEC = _load_fact_spec()
 FACTS = tuple(sorted(name for name, (_shape, _optional, in_view) in FACT_SPEC.items() if in_view))
 WHOLE = ("rooms", "spaces", "schema", "world")
 BAKE_LEFT_OUT = ("held", "layers", "map", "rooms")

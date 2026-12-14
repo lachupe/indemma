@@ -78,8 +78,9 @@ static func diff(stored: Dictionary, next: Dictionary, matched: Dictionary = {},
 		entries.append(proposal(str(key), "found", old_facts, new_facts, new_facts, {"rule_id": rule_id}, said))
 	var facts_before: Dictionary = stored.get("facts", {})
 	var facts_after: Dictionary = next.get("facts", {})
-	for fact: String in FoundLayer.FACTS:
-		if FoundLayer.FACTS[fact] == "keyed":
+	var fact_spec: Dictionary = FoundLayer.facts_spec()
+	for fact: String in fact_spec:
+		if fact_spec[fact] == "keyed":
 			var fact_before: Dictionary = facts_before.get(fact, {})
 			var fact_after: Dictionary = facts_after.get(fact, {})
 			var rooms: Dictionary = {}
@@ -227,9 +228,10 @@ static func accept(found: Dictionary, entries: Array[Dictionary]) -> void:
 		var id: String = change["id"]
 		var value: Variant = change["value"]
 		var kind: String = str(change["type"])
-		if FoundLayer.FACTS.has(kind):
+		var fact_spec: Dictionary = FoundLayer.facts_spec()
+		if fact_spec.has(kind):
 			var facts: Dictionary = found.get_or_add("facts", {})
-			if FoundLayer.FACTS[kind] == "keyed":
+			if fact_spec[kind] == "keyed":
 				var bucket: Dictionary = facts.get_or_add(kind, {})
 				if value == null:
 					bucket.erase(id)
@@ -297,12 +299,13 @@ static func ensure_facts(found: Dictionary, next: Dictionary) -> bool:
 	if next_facts.is_empty():
 		return false
 	var facts: Dictionary = found.get_or_add("facts", {})
+	var fact_spec: Dictionary = FoundLayer.facts_spec()
 	var added: bool = false
 	for fact: Variant in next_facts:
 		var name: String = str(fact)
-		if not FoundLayer.FACTS.has(name) or facts.has(name):
+		if not fact_spec.has(name) or facts.has(name):
 			continue
-		facts[name] = {} if FoundLayer.FACTS[name] == "keyed" else []
+		facts[name] = {} if fact_spec[name] == "keyed" else []
 		added = true
 	return added
 

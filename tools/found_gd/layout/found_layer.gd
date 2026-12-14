@@ -6,7 +6,19 @@ const PATH: String = OverlaySchema.FOUND_LAYER
 const MATCHER_ONLY: Array[String] = ["family_read"]
 const FORMAT: int = 1
 const SECTIONS: Array[String] = ["found", "retired", "spaces", "rooms", "facts", "held", "bake"]
-const FACTS: Dictionary = {"sky": "keyed", "masonry": "keyed", "maze": "list", "aloft": "list", "chamber": "list"}
+const FACTS_PATH: String = "res://bake/shared/found_facts.json"
+static var _facts_cache: Dictionary = {}
+
+static func facts_spec() -> Dictionary:
+	if _facts_cache.is_empty():
+		var parsed: Variant = JsonFile.read(FACTS_PATH)
+		assert(parsed is Dictionary and not (parsed as Dictionary).is_empty(), "Missing or invalid " + FACTS_PATH)
+		var loaded: Dictionary = {}
+		for name: Variant in parsed:
+			var entry: Dictionary = parsed[name]
+			loaded[str(name)] = str(entry["shape"])
+		_facts_cache = loaded
+	return _facts_cache
 
 const FRONT_SHARE: float = 0.3
 const FRONT_BONUS: float = 0.3
@@ -17,12 +29,12 @@ const CORE_TYPES: Array[String] = ["added", "gone", "rooms", "front", "name", "k
 
 static func diff_types() -> Array[String]:
 	var all_types: Array[String] = CORE_TYPES.duplicate()
-	for fact: Variant in FACTS:
+	for fact: Variant in facts_spec():
 		all_types.append(str(fact))
 	return all_types
 
 static func is_diff_type(type: String) -> bool:
-	return type in CORE_TYPES or FACTS.has(type)
+	return type in CORE_TYPES or facts_spec().has(type)
 static func empty(header: Dictionary = {}) -> Dictionary:
 	var top: Dictionary = header.duplicate(true)
 	top["format"] = FORMAT
@@ -100,9 +112,10 @@ static func validate(file: Dictionary) -> String:
 	return ""
 
 static func fact_error(fact: String, value: Variant) -> String:
-	if not FACTS.has(fact):
+	var spec: Dictionary = facts_spec()
+	if not spec.has(fact):
 		return "Unknown fact '%s'" % fact
-	if FACTS[fact] == "list":
+	if spec[fact] == "list":
 		if not value is Array or not (value as Array).all(func(key: Variant) -> bool: return OverlaySchema.valid_room_key(key)):
 			return "Fact '%s' must be a list of room keys" % fact
 		return ""

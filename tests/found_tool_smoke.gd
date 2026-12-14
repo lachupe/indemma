@@ -63,7 +63,7 @@ func run() -> void:
 	var added: Array = entries.filter(func(change: Dictionary) -> bool: return change["type"] == "added")
 	var skies: Array = entries.filter(func(change: Dictionary) -> bool: return change["type"] == "sky")
 	var masonry_entries: Array = entries.filter(func(change: Dictionary) -> bool: return change["type"] == "masonry")
-	check(entries.all(func(change: Dictionary) -> bool: return change["type"] == "added" or FoundLayer.FACTS.has(change["type"]))
+	check(entries.all(func(change: Dictionary) -> bool: return change["type"] == "added" or FoundLayer.facts_spec().has(change["type"]))
 		and not masonry_entries.is_empty(),
 		"against nothing stored the diff is only added spaces and facts (including masonry): %s" % [FoundTool.type_counts(entries)])
 	var ids: Array = added.map(func(change: Dictionary) -> String: return str(change["id"]))
