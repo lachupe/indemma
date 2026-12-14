@@ -121,7 +121,7 @@ func synthetic() -> void:
 				"drawn in the one shared material of the waterfall shader")
 			if material != null:
 				var code: String = material.shader.code
-				var hash_code: String = (load("res://src/runtime/world/shaders/hash_noise.gdshaderinc") as ShaderInclude).code
+				var hash_code: String = (load("res://src/shared/world/shaders/hash_noise.gdshaderinc") as ShaderInclude).code
 				check(not hash_code.contains("sin(") and not code.contains("sin("), "hashed on whole numbers, not by a sine")
 			var arrays: Array = (sheet.mesh as ArrayMesh).surface_get_arrays(0)
 			var points: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]

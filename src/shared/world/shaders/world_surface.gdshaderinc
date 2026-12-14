@@ -1,5 +1,5 @@
 
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 
 uniform sampler2D world_height : filter_linear, repeat_disable;
 uniform vec4 world_box = vec4(0.0, 0.0, 1.0, 1.0);

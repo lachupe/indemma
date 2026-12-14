@@ -1,5 +1,5 @@
-#include "res://src/runtime/world/shaders/land_vertex.gdshaderinc"
-#include "res://src/runtime/world/shaders/water.gdshaderinc"
+#include "res://src/shared/world/shaders/land_vertex.gdshaderinc"
+#include "res://src/shared/world/shaders/water.gdshaderinc"
 
 uniform sampler2D world_classes : filter_linear_mipmap, repeat_disable;
 uniform sampler2D world_sea_mask : hint_default_white, filter_linear_mipmap, repeat_disable;
@@ -15,10 +15,10 @@ global uniform float land_clock;
 uniform vec3 river_color : source_color = vec3(0.13, 0.18, 0.17);
 uniform vec3 road_color : source_color = vec3(0.482, 0.435, 0.341);
 
-#include "res://src/runtime/world/shaders/cover_ground.gdshaderinc"
-#include "res://src/runtime/world/shaders/ground_surface.gdshaderinc"
-#include "res://src/runtime/world/shaders/road_surface.gdshaderinc"
-#include "res://src/runtime/world/shaders/road_wear.gdshaderinc"
+#include "res://src/shared/world/shaders/cover_ground.gdshaderinc"
+#include "res://src/shared/world/shaders/ground_surface.gdshaderinc"
+#include "res://src/shared/world/shaders/road_surface.gdshaderinc"
+#include "res://src/shared/world/shaders/road_wear.gdshaderinc"
 
 uniform int bake_pass = 0;
 #ifdef GROUND_SURFACE
@@ -58,7 +58,7 @@ LandNear land_near_of(CoverMix cm, float wood_class, float road, float marsh) {
 }
 #endif
 
-#include "res://src/runtime/world/shaders/land_finish.gdshaderinc"
+#include "res://src/shared/world/shaders/land_finish.gdshaderinc"
 
 const float ROOM_KIND_STEP = 28.0;
 const float ROAD_STEP = 16.0;
@@ -181,8 +181,8 @@ vec3 face_rock(vec2 xz, float h, float grain) {
 	return soft_face(c * mix(0.9, 1.04, grain), xz, h, 1.0);
 }
 
-#include "res://src/runtime/world/shaders/land_paint.gdshaderinc"
-#include "res://src/runtime/world/shaders/mountain_surface.gdshaderinc"
+#include "res://src/shared/world/shaders/land_paint.gdshaderinc"
+#include "res://src/shared/world/shaders/mountain_surface.gdshaderinc"
 
 void fragment() {
 	vec2 uv = world_uv(world_xz);

@@ -5,7 +5,7 @@ render_mode blend_mix, depth_draw_opaque, cull_back, diffuse_burley;
 // matte StandardMaterial3D taking the instance colour as albedo, an sRGB colour, roughness 1), so a piece near the figure
 // looks as it did, and lowered by the dial (distance_dial.gdshaderinc) far off.
 
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #include "res://src/runtime/world/shaders/distance_dial.gdshaderinc"
 
 void vertex() {

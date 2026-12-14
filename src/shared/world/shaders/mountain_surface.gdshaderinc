@@ -1,7 +1,7 @@
 #ifndef MOUNTAIN_SURFACE_INCLUDED
 #define MOUNTAIN_SURFACE_INCLUDED
 
-#include "res://src/runtime/world/shaders/mountain_rock.gdshaderinc"
+#include "res://src/shared/world/shaders/mountain_rock.gdshaderinc"
 
 #ifdef MOUNTAIN_SURFACE
 

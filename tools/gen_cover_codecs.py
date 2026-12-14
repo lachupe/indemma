@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Writes the client's copies of the cover codecs from bake/shared/cover_codecs.py (FEAT.288): src/shared/map/cover_codecs.gd (class CoverCodecs) and
-src/runtime/world/shaders/cover_codecs.gdshaderinc. The names and tables live in the Python module only; tests/test_cover_codecs.py
+src/shared/world/shaders/cover_codecs.gdshaderinc. The names and tables live in the Python module only; tests/test_cover_codecs.py
 regenerates both and compares them with the files in the tree.
 
   tools/gen_cover_codecs.py            write both files
@@ -18,7 +18,7 @@ from bake.surface import cover_field as cf  # noqa: E402
 from bake.surface import land_table as lt  # noqa: E402
 
 GD_PATH = os.path.join(ROOT, "src", "shared", "map", "cover_codecs.gd")
-INC_PATH = os.path.join(ROOT, "src", "runtime", "world", "shaders", "cover_codecs.gdshaderinc")
+INC_PATH = os.path.join(ROOT, "src", "shared", "world", "shaders", "cover_codecs.gdshaderinc")
 TABLE_PATH = os.path.join(ROOT, "src", "shared", "map", "land_table.gd")
 
 

@@ -5,7 +5,7 @@ shader_type spatial;
 // under the trees; small enough to be hardly there by day.
 render_mode unshaded, shadows_disabled;
 
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 
 uniform vec4 glint : source_color = vec4(0.86, 0.9, 0.6, 1.0);
 // How long a cycle lasts, and what share of it the eyes are open.

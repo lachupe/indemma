@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Writes the client's copies of the land codecs from bake/shared/land_codecs.py (BAKE.20): src/shared/map/land_codecs.gd (class LandCodecs) and
-src/runtime/world/shaders/land_codecs.gdshaderinc. The names live in the Python module only; tests/test_land_codecs.py regenerates both
+src/shared/world/shaders/land_codecs.gdshaderinc. The names live in the Python module only; tests/test_land_codecs.py regenerates both
 and compares them with the files in the tree.
 
   tools/gen_land_codecs.py            write both files
@@ -16,7 +16,7 @@ sys.path.insert(0, os.path.dirname(HERE))
 from bake.shared import land_codecs as lc  # noqa: E402
 
 GD_PATH = os.path.join(ROOT, "src", "shared", "map", "land_codecs.gd")
-INC_PATH = os.path.join(ROOT, "src", "runtime", "world", "shaders", "land_codecs.gdshaderinc")
+INC_PATH = os.path.join(ROOT, "src", "shared", "world", "shaders", "land_codecs.gdshaderinc")
 BANNER = "tools/gen_land_codecs.py from bake/shared/land_codecs.py (BAKE.20); do not edit"
 
 

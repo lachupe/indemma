@@ -5,7 +5,7 @@ extends RefCounted
 # The project runs Forward+ (project.godot) and falls back to Compatibility (OpenGL 3) where Vulkan is missing, and
 # the web export is Compatibility. Compatibility runs a shader's fragment() in sRGB space and encodes each light
 # pass on its own; Forward+ and Mobile (the RenderingDevice renderers) work in linear space and encode once. The
-# colours are authored for sRGB and converted once at the end (src/runtime/world/shaders/colour_space.gdshaderinc): shaders
+# colours are authored for sRGB and converted once at the end (src/shared/world/shaders/colour_space.gdshaderinc): shaders
 # ask OUTPUT_IS_SRGB, sky shaders read the global uniform `linear_output` (project.godot, set by MapLighting), and
 # scripts ask here.
 

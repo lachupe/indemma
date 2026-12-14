@@ -15,7 +15,7 @@ import shader_inputs  # noqa: E402
 
 BINDER = "src/shared/map/land_bind.gd"
 SURFACE = "src/shared/map/world_surface.gd"
-PRODUCER = "src/runtime/world/shaders/world_terrain_bake.gdshader"
+PRODUCER = "src/shared/world/shaders/world_terrain_bake.gdshader"
 RING = {"spacing", "coarse", "ring_half", "skirt_depth", "split_on"}
 OTHERS = {
     "src/shared/map/world_surface.gd": "WorldSurface.bind and bind_faces, which LandBind.surface and LandBind.land call",

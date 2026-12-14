@@ -152,7 +152,7 @@ void vertex() {
 // GroundCover runs, nothing is snowy. Materials are shared across rooms, so the room is found
 // from where the fragment is rather than from a parameter of the material (cover_texel(): the maps and their lookup are
 // ground_cover.gdshaderinc's, which the land's snow reads too).
-#include "res://src/runtime/world/shaders/ground_cover.gdshaderinc"
+#include "res://src/shared/world/shaders/ground_cover.gdshaderinc"
 
 global uniform sampler2D cover_map;
 

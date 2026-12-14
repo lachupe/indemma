@@ -1,7 +1,7 @@
 render_mode blend_mix, depth_draw_never, cull_back, shadows_disabled;
 
-#include "res://src/runtime/world/shaders/world_surface.gdshaderinc"
-#include "res://src/runtime/world/shaders/water.gdshaderinc"
+#include "res://src/shared/world/shaders/world_surface.gdshaderinc"
+#include "res://src/shared/world/shaders/water.gdshaderinc"
 #ifdef WATER_SSR
 #include "res://src/runtime/world/shaders/water_ssr.gdshaderinc"
 #endif

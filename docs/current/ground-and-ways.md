@@ -37,8 +37,8 @@ down over the ground, and exits drawn as trodden paths. This is the runtime half
 | `src/runtime/map/land_paint.gd` | `LandPaint`: the surface's paint (plates, paths, wear, wetness) for the land's shader |
 | `bake/surface/road_surfaces.py`, `data/vocab/road_words.json` | Each road room's surface and condition (FEAT.248), into `cover.bin`'s region texel |
 | `bake/surface/cover_field.py` | The ground field (PERF.62): what the ground is at every point a unit apart (kinds and weights, states, bloom, accents), worked out once from `cover.bin` into `ground_field.bin`; tiles of 16 x 16 cells kept as pieces in the store, a tile made again only where a cell it reads changed |
-| `src/runtime/world/shaders/road_surface.gdshaderinc` | `road_paint()`: a way drawn as its surface, meeting its land; the paint's routes and the rooms' road_line roads call it |
-| `src/runtime/world/shaders/world_surface.gdshaderinc` | The surface's heights for the distant map's tiles and the horizon |
+| `src/shared/world/shaders/road_surface.gdshaderinc` | `road_paint()`: a way drawn as its surface, meeting its land; the paint's routes and the rooms' road_line roads call it |
+| `src/shared/world/shaders/world_surface.gdshaderinc` | The surface's heights for the distant map's tiles and the horizon |
 | `src/runtime/rooms/soil_skirt.gd` | `SoilSkirt`: the curtain of soil under a plate's edge |
 | `data/world/` | Inputs: `world.json`, `height_fine.bin`, `height.bin`, `classes.bin`, `heights.json`, `surface.json`, `water.json`, `ledges.json`, `paint*.bin`, `sea_mask.bin` ([bake-pipeline.md](bake-pipeline.md#outputs-and-their-readers)) |
 | `data/props/ways.json` | The rules that read a way's kind from the rooms' words |

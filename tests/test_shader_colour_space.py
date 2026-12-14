@@ -8,7 +8,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SKIP = {".git", ".godot", "storage", "keep", "node_modules"}
-OWNER = "src/runtime/world/shaders/colour_space.gdshaderinc"
+OWNER = "src/shared/world/shaders/colour_space.gdshaderinc"
 FORBIDDEN = re.compile(
     r"pow\s*\([^;\n]*vec3\s*\(\s*(2\.2|2\.4|1\.0\s*/\s*2\.4|0\.4545\d*)\s*\)"
     r"|\b(0\.04045|0\.0031308|12\.92|1\.055)\b"

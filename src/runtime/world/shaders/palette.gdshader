@@ -6,9 +6,9 @@ render_mode cull_back, diffuse_burley;
 // pass, and the walls only need to be see-through while one is between the camera and the
 // room, which palette_fade.gdshader handles.
 
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #include "res://src/runtime/world/shaders/palette.gdshaderinc"
-#include "res://src/runtime/world/shaders/rock_parallax.gdshaderinc"
+#include "res://src/shared/world/shaders/rock_parallax.gdshaderinc"
 
 // A stone wall's relief (Palette.shade()): how deep its picture's hollows lie, in units; 0 on everything else. Off with Graphics > Fine ground.
 uniform float relief = 0.0;

@@ -4,7 +4,7 @@
 
 // A hash of whole numbers, as the road's: the map positions run into the thousands, where a sine
 // hash loses its fractions and repeats in blocks.
-#include "res://src/runtime/world/shaders/hash_noise.gdshaderinc"
+#include "res://src/shared/world/shaders/hash_noise.gdshaderinc"
 // Value noise with its slope, on the hash above: x the value, y and z how it rises east and south.
 vec3 noise_d(vec2 p) {
 	vec2 i = floor(p);

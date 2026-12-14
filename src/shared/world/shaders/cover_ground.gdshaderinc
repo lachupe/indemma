@@ -1,9 +1,9 @@
 #ifndef COVER_GROUND_INCLUDED
 #define COVER_GROUND_INCLUDED
 
-#include "res://src/runtime/world/shaders/cover_codecs.gdshaderinc"
-#include "res://src/runtime/world/shaders/ground_pictures.gdshaderinc"
-#include "res://src/runtime/world/shaders/ground_field.gdshaderinc"
+#include "res://src/shared/world/shaders/cover_codecs.gdshaderinc"
+#include "res://src/shared/world/shaders/ground_pictures.gdshaderinc"
+#include "res://src/shared/world/shaders/ground_field.gdshaderinc"
 
 const float COVER_ROAD_BLEND = 0.2;
 

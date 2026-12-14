@@ -1,8 +1,8 @@
 render_mode blend_mix, depth_draw_never, cull_disabled, shadows_disabled;
 
-#include "res://src/runtime/world/shaders/water.gdshaderinc"
+#include "res://src/shared/world/shaders/water.gdshaderinc"
 #include "res://src/runtime/world/shaders/sea_noise.gdshaderinc"
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #ifdef WATER_SSR
 #include "res://src/runtime/world/shaders/water_ssr.gdshaderinc"
 uniform sampler2D scene_depth : hint_depth_texture, filter_nearest, repeat_disable;

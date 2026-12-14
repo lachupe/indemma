@@ -12,7 +12,7 @@
 //   COLOR   rg the corner in the piece, 0 to 1 either way; b a seed, 0 to 1; a how strong the fall is (its drop and width)
 shader_type spatial;
 render_mode blend_mix, cull_disabled, depth_draw_never, shadows_disabled, world_vertex_coords;
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 
 uniform vec4 foam : source_color = vec4(0.66, 0.69, 0.68, 1.0);
 uniform vec4 mist : source_color = vec4(0.72, 0.75, 0.76, 1.0);
@@ -28,7 +28,7 @@ varying float puff;
 varying float life;
 
 // The lattice's corners hashed as whole numbers (as waterfall.gdshader's): no sine hash (docs/agent-workflow.md "Machine, data and art operations").
-#include "res://src/runtime/world/shaders/hash_noise.gdshaderinc"
+#include "res://src/shared/world/shaders/hash_noise.gdshaderinc"
 
 float crash_noise(vec2 p) {
 	ivec2 i = ivec2(floor(p));

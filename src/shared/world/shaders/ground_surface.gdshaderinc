@@ -1,7 +1,7 @@
 #ifndef GROUND_SURFACE_INCLUDED
 #define GROUND_SURFACE_INCLUDED
 
-#include "res://src/runtime/world/shaders/ground_pictures.gdshaderinc"
+#include "res://src/shared/world/shaders/ground_pictures.gdshaderinc"
 
 struct GroundPoint {
 	bool on;

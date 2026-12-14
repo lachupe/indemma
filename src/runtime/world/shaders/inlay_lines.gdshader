@@ -4,7 +4,7 @@ shader_type spatial;
 // for the day the trigger is built (the word said in Sindarin, or moonlight on the face; FEAT record in the ticket).
 render_mode blend_mix, cull_disabled, shadows_disabled, depth_draw_opaque;
 
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 
 uniform vec4 line_colour : source_color = vec4(0.84, 0.85, 0.87, 1.0);
 uniform vec4 glow_colour : source_color = vec4(0.82, 0.88, 1.0, 1.0);

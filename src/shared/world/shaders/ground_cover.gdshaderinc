@@ -1,4 +1,4 @@
-#include "res://src/runtime/world/shaders/hash_noise.gdshaderinc"
+#include "res://src/shared/world/shaders/hash_noise.gdshaderinc"
 #ifndef GROUND_COVER_INCLUDED
 #define GROUND_COVER_INCLUDED
 

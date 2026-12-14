@@ -12,7 +12,7 @@ owner: "unassigned"
 ## Goal and scope
 
 The tuning the mountain-surface POC left (branch `poc/mountain-surface`, session mume-00; integrated on
-`terrain/mountain-surface`, 2026-10-22). Owned paths: `src/runtime/world/shaders/mountain_surface.gdshaderinc`,
+`terrain/mountain-surface`, 2026-10-22). Owned paths: `src/shared/world/shaders/mountain_surface.gdshaderinc`,
 `src/runtime/world/shaders/horizon_relief.gdshader`, the mountain part of `src/runtime/world/shaders/world_terrain.gdshader`
 (and `land_paint.gdshaderinc`'s `mountain_says`). The pictures are the store's `mountain` pack
 (`assets/mountain/README.md`); `MUME_MOUNTAIN_SURFACE=off` draws the old look to compare.

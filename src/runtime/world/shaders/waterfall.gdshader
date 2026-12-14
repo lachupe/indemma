@@ -15,7 +15,7 @@
 // Lit, so that it darkens with the night as the water does; no depth write, no shadow.
 shader_type spatial;
 render_mode blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 
 uniform vec4 foam : source_color = vec4(0.64, 0.68, 0.68, 1.0);
 // How fast the water leaves the lip (units a second) and how fast it gains (units a second for each unit fallen, as a square root):
@@ -26,7 +26,7 @@ uniform float opacity = 0.92;
 uniform float lip_band = 0.9;
 
 // The lattice's corners hashed as whole numbers (terrain_body.gdshaderinc's cell_hash()): no sine hash (docs/agent-workflow.md "Machine, data and art operations").
-#include "res://src/runtime/world/shaders/hash_noise.gdshaderinc"
+#include "res://src/shared/world/shaders/hash_noise.gdshaderinc"
 
 float noise(vec2 p) {
 	ivec2 i = ivec2(floor(p));

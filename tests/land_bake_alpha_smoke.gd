@@ -3,8 +3,8 @@ extends "res://tests/test_support.gd"
 
 const SIDE: int = 64
 const CODE: String = """shader_type spatial;
-#include "res://src/runtime/world/shaders/land_bake_blend.gdshaderinc"
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/land_bake_blend.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 uniform sampler2D expected : filter_nearest;
 void fragment() {
 	vec4 e = texelFetch(expected, ivec2(FRAGCOORD.xy), 0);

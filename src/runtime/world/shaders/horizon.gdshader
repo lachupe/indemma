@@ -2,7 +2,7 @@ shader_type spatial;
 render_mode unshaded;
 // The tiles stand on the world surface where one is loaded: each corner at its height over the
 // character's room, eased in past the window (WorldTerrain).
-#include "res://src/runtime/world/shaders/world_surface.gdshaderinc"
+#include "res://src/shared/world/shaders/world_surface.gdshaderinc"
 uniform bool grid_enabled = false;
 // The grid's soft mode (FEAT.385): the same lines, fainter.
 uniform bool grid_soft = false;

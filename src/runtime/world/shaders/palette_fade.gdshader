@@ -6,7 +6,7 @@ render_mode cull_back, diffuse_burley, blend_mix, depth_draw_opaque, depth_prepa
 // without the wall vanishing from the map. depth_prepass_alpha: only the nearest surface of a wall shows, not every layer of
 // its rock behind it added up (a cave kit's wall is many lumps deep: at this opacity four layers read nearly solid).
 
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #include "res://src/runtime/world/shaders/palette.gdshaderinc"
 
 // How much of it shows: a wall's Palette.FADE_OPACITY, or the deck of a bridge over the

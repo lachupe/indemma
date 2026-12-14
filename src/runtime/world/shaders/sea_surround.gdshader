@@ -7,8 +7,8 @@ shader_type spatial;
 // plain smooth material of the sea's colour: still, and glossier than the rooms' sea beside it.
 render_mode cull_back, shadows_disabled;
 
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
-#include "res://src/runtime/world/shaders/water.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/water.gdshaderinc"
 #include "res://src/runtime/world/shaders/sea_noise.gdshaderinc"
 
 // SeaLevel.DEEP_SEA_COLOUR (InstanceSurround.SEA_COLOUR), as the world's deep_sea_color.

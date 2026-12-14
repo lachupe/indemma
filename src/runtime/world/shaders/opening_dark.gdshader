@@ -14,7 +14,7 @@
 // Lit, diffuse only: no shine, no glow; it darkens with the night as the rock round it does.
 shader_type spatial;
 render_mode cull_disabled, specular_disabled;
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #include "res://src/runtime/world/shaders/opening_dark.gdshaderinc"
 
 // The rock round the opening (sRGB, set from a Color): the haze at the rim is tinted by it.

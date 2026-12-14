@@ -22,7 +22,7 @@ session (water-ssr) and are not touched here.
 3. Gerstner-style swell for the sea (`sea_waves()`, used by every sea: world, round an instance, rooms' sea, sheet over a
    sunken room): sharp crests, broad troughs, caps where the trains crowd the water (the Jacobian), not at height alone.
 
-Paths: `src/runtime/world/shaders/water.gdshaderinc`, `water_reach.gdshader`, `world_terrain.gdshader`,
+Paths: `src/shared/world/shaders/water.gdshaderinc`, `water_reach.gdshader`, `world_terrain.gdshader`,
 `src/runtime/render/map_lighting.gd`, `project.godot` (shader global).
 
 ## Acceptance

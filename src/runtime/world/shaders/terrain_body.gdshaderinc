@@ -7,18 +7,18 @@
 
 // Every colour here is authored in sRGB, and turned linear once where it is written, where the renderer wants
 // it (colour_space.gdshaderinc, to_output()).
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
-#include "res://src/runtime/world/shaders/hash_noise.gdshaderinc"
-#include "res://src/runtime/world/shaders/slope_light.gdshaderinc"
-#include "res://src/runtime/world/shaders/ground_cover.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/hash_noise.gdshaderinc"
+#include "res://src/shared/world/shaders/slope_light.gdshaderinc"
+#include "res://src/shared/world/shaders/ground_cover.gdshaderinc"
 // Moving water (and the global sea_noise, which the streets' stones read too): included here, before the floors' patterns.
-#include "res://src/runtime/world/shaders/water.gdshaderinc"
+#include "res://src/shared/world/shaders/water.gdshaderinc"
 #include "res://src/runtime/world/shaders/sea_noise.gdshaderinc"
 // A street's stones (FEAT.248 roads step 2): the land's own height field (road_stones.gdshaderinc), by the world's noise texture.
 vec4 stones_noise(vec2 uv) {
 	return textureLod(sea_noise, fract(uv), 0.0);
 }
-#include "res://src/runtime/world/shaders/road_stones.gdshaderinc"
+#include "res://src/shared/world/shaders/road_stones.gdshaderinc"
 // Graphics > Fine ground (GraphicsSettings.hand_ground_fine()): the streets' parallax near the camera; off (the laptop's preset) they
 // keep their height's normal and joint shading.
 global uniform bool ground_fine;
@@ -1323,8 +1323,8 @@ vec3 water_blend(vec2 q, vec3 own, out float rapids) {
 	rapids /= total;
 	return sum / total;
 }
-#include "res://src/runtime/world/shaders/edge_wander.gdshaderinc"
-#include "res://src/runtime/world/shaders/road_line.gdshaderinc"
+#include "res://src/shared/world/shaders/edge_wander.gdshaderinc"
+#include "res://src/shared/world/shaders/road_line.gdshaderinc"
 // Over how many units in from a side a road goes over to the style the room across draws it in (road_partner_styles):
 // as far as its width goes over to the width the two share (road_line.gdshaderinc).
 const float ROAD_STYLE_BLEND = 4.5;

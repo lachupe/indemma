@@ -203,7 +203,7 @@ edits, new rules or contracts and rebakes get their own scope.
 
 - Never relink onto an existing asset-pack link (`docs/setup.md` has the pack steps). Avoid repeated forced imports or
   manually overwriting source import metadata.
-- Spatial shaders use `src/runtime/world/shaders/colour_space.gdshaderinc`, `srgb_in()` and `to_output()`, and
+- Spatial shaders use `src/shared/world/shaders/colour_space.gdshaderinc`, `srgb_in()` and `to_output()`, and
   `road_hash` rather than sine noise. Set vertex colours' sRGB flag in code-built materials.
 - Cached green is only proof over recorded inputs (`tools/test_cache.py` lists what it excludes); use cold or uncached
   runs when those change. Exit 75 / NO SLOT is incomplete validation, never green.

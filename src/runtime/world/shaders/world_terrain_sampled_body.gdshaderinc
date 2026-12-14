@@ -1,10 +1,10 @@
 #define COVER_TABLES_HELD
-#include "res://src/runtime/world/shaders/land_vertex.gdshaderinc"
-#include "res://src/runtime/world/shaders/cover_codecs.gdshaderinc"
-#include "res://src/runtime/world/shaders/ground_pictures.gdshaderinc"
-#include "res://src/runtime/world/shaders/land_way.gdshaderinc"
-#include "res://src/runtime/world/shaders/land_finish.gdshaderinc"
-#include "res://src/runtime/world/shaders/mountain_rock.gdshaderinc"
+#include "res://src/shared/world/shaders/land_vertex.gdshaderinc"
+#include "res://src/shared/world/shaders/cover_codecs.gdshaderinc"
+#include "res://src/shared/world/shaders/ground_pictures.gdshaderinc"
+#include "res://src/shared/world/shaders/land_way.gdshaderinc"
+#include "res://src/shared/world/shaders/land_finish.gdshaderinc"
+#include "res://src/shared/world/shaders/mountain_rock.gdshaderinc"
 
 #if CURRENT_RENDERER == RENDERER_MOBILE
 #define LAND_SHARES_FROM_MAPS

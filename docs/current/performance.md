@@ -13,9 +13,9 @@ Current state, every load test and every change: [perf/progress.md](../perf/prog
 
 | Path | Role |
 |---|---|
-| `src/runtime/world/shaders/world_terrain_body.gdshaderinc`, `world_terrain_sampled_body.gdshaderinc` | the land producer's shader body (the pictures, run in `LAND_BAKE` by LandBake and the bake's far harness) and the placer's (ring 0's vertex stage, the levels read, the cut-outs, the cutaway, cut faces, the cover and the light live) |
-| `src/runtime/world/shaders/world_terrain_bake.gdshader`, `world_terrain_sampled*.gdshader`, `src/runtime/world/land_materials/*.tres` | the producer and the placer (plain and lit) as files, each with a saved material: the export's shader baker bakes them, `LandBake.variant()` loads them. There is no full land shader (PERF.62) |
-| `src/runtime/world/shaders/mountain_surface.gdshaderinc`, `ground_surface.gdshaderinc` | the rock, scree and snow surface (biplanar); the ground's hex-tiled pictures |
+| `src/shared/world/shaders/world_terrain_body.gdshaderinc`, `world_terrain_sampled_body.gdshaderinc` | the land producer's shader body (the pictures, run in `LAND_BAKE` by LandBake and the bake's far harness) and the placer's (ring 0's vertex stage, the levels read, the cut-outs, the cutaway, cut faces, the cover and the light live) |
+| `src/shared/world/shaders/world_terrain_bake.gdshader`, `world_terrain_sampled*.gdshader`, `src/runtime/world/land_materials/*.tres` | the producer and the placer (plain and lit) as files, each with a saved material: the export's shader baker bakes them, `LandBake.variant()` loads them. There is no full land shader (PERF.62) |
+| `src/shared/world/shaders/mountain_surface.gdshaderinc`, `ground_surface.gdshaderinc` | the rock, scree and snow surface (biplanar); the ground's hex-tiled pictures |
 | `src/runtime/world/world_terrain.gd` | the land node: the 8 rings (`build_rings()`, `follow_point()`), Land mesh (`ring0_cut_frame()`), Land detail (`land_bake_frame()`) |
 | `src/runtime/world/land_bake.gd`, `far_levels_window.gd` | `LandBake`: the land's colour, normal and cover baked into 3 wrap-round near levels round the camera, a chunk a frame (Forward+ and Mobile, Land detail on); `FarLevelsWindow`: the far levels read from the release (PERF.38, PERF.62) |
 | `src/runtime/world/land_rings.gd` | `LandRings`: each ring's spacing, grid, centre, square and hole (rings 1-7 hollow, PERF.37) |

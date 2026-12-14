@@ -4,7 +4,7 @@ render_mode cull_back, diffuse_burley;
 uniform sampler2D sheet : source_color, filter_linear_mipmap_anisotropic, hint_default_white;
 uniform sampler2D rock_map : source_color, filter_linear_mipmap_anisotropic, repeat_enable, hint_default_white;
 
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #include "res://src/runtime/world/shaders/shell_cells.gdshaderinc"
 
 const float ROCK_TILE = 13.0;

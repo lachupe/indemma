@@ -14,10 +14,10 @@ render_mode cull_back, diffuse_burley;
 // and moss (surface_overlays).
 
 #define PALETTE_SURFACES
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #include "res://src/runtime/world/shaders/palette.gdshaderinc"
 #include "res://src/runtime/world/shaders/shell_cells.gdshaderinc"
-#include "res://src/runtime/world/shaders/rock_parallax.gdshaderinc"
+#include "res://src/shared/world/shaders/rock_parallax.gdshaderinc"
 
 // Graphics > Fine ground switches the rock's parallax with the streets'.
 global uniform bool ground_fine;

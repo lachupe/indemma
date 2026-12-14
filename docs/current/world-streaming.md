@@ -316,7 +316,7 @@ Per-room nodes stay the source of truth. What exists:
 The renderer is chosen per adapter before the engine starts. `RendererChoice` writes `user://renderer.cfg` and
 restarts once. The decision record is [renderer-choice.md](../renderer-choice.md). `RenderPath.method()` says which
 renderer runs, `srgb_output()` whether it is Compatibility, and `sun_gain()` gives `SUN_GAIN_RD` = 2.3 on Forward+
-and Mobile. Colours are authored in sRGB and converted once (`src/runtime/world/shaders/colour_space.gdshaderinc`).
+and Mobile. Colours are authored in sRGB and converted once (`src/shared/world/shaders/colour_space.gdshaderinc`).
 
 **Forward+ and Mobile** (`ShaderWarmup`, begun in `StartupWatch.begin_warmup()` beside the loader):
 
