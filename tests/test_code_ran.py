@@ -180,6 +180,126 @@ class Record(Fixture):
             held = code_ran.code()
         self.assertEqual(sorted(held), [self.pkg + "/guarded.py", self.pkg + "/tables.py"])
 
+    def test_a_local_import_of_a_function_that_did_not_run_does_not_hide_the_one_that_ran(self):
+        write(self.path("a_vals"), "LIMIT = 1\n")
+        write(self.path("b_vals"), "LIMIT = 2\n")
+        write(self.path("local"), "def used():\n    from .a_vals import LIMIT\n    return LIMIT\n\n\n"
+              "def idle():\n    from .b_vals import LIMIT\n    return LIMIT\n")
+        __import__(self.pkg + ".b_vals")
+        local = __import__(self.pkg + ".local", fromlist=["used"])
+        with self.step():
+            self.assertEqual(local.used(), 1)
+            held = code_ran.code()
+        self.assertEqual(sorted(held), [self.pkg + "/a_vals.py", self.pkg + "/local.py"])
+        self.rewrite("a_vals", "LIMIT = 1", "LIMIT = 11")
+        self.assertFalse(code_ran.unchanged(held, self.root))
+
+    def test_a_function_called_through_a_re_export_holds_every_module_that_selects_it(self):
+        write(self.path("impl"), "def f():\n    return 1\n")
+        write(self.path("other_impl"), "def f():\n    return 2\n")
+        write(self.path("relay"), "from .impl import f\n")
+        write(self.path("caller"), "from .relay import f\n\n\ndef run():\n    return f()\n")
+        __import__(self.pkg + ".other_impl")
+        caller = __import__(self.pkg + ".caller", fromlist=["run"])
+        with self.step():
+            self.assertEqual(caller.run(), 1)
+            held = code_ran.code()
+        self.assertEqual(sorted(held), [self.pkg + "/caller.py", self.pkg + "/impl.py", self.pkg + "/relay.py"])
+        self.rewrite("relay", "from .impl import f", "from .other_impl import f")
+        self.assertFalse(code_ran.unchanged(held, self.root))
+
+    def test_a_module_a_relay_re_exports_holds_the_relay(self):
+        write(self.path("implementation"), "def f():\n    return 1\n")
+        write(self.path("relay"), "from . import implementation as backend\n")
+        write(self.path("via"), "from . import relay\n\n\ndef run():\n    return relay.backend.f()\n")
+        via = __import__(self.pkg + ".via", fromlist=["run"])
+        with self.step():
+            self.assertEqual(via.run(), 1)
+            held = code_ran.code()
+        self.assertIn(self.pkg + "/relay.py", held)
+        self.assertIn(self.pkg + "/implementation.py", held)
+        self.assertNotIn(self.pkg + "/__init__.py", held)
+        write(self.path("split"), "from . import relay\n\n\ndef run():\n    backend = relay.backend\n    return backend.f()\n")
+        split = __import__(self.pkg + ".split", fromlist=["run"])
+        with self.step():
+            self.assertEqual(split.run(), 1)
+            held = code_ran.code()
+        self.assertIn(self.pkg + "/relay.py", held)
+        self.assertNotIn(self.pkg + "/__init__.py", held)
+
+    def contract_reports(self, reader):
+        sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+        import import_contracts_support as support
+        texts = {"bake/__init__.py": "", "bake/impl_vals.py": "LIMIT = 3\n", "bake/reader.py": reader}
+        return support.module_values(support.sources_of(texts))
+
+    def test_a_constant_read_through_a_module_alias_is_reported_by_the_import_contracts(self):
+        """`backend = impl_vals; backend.LIMIT`: a module held in a local name, which the record cannot follow; rule (d) of the import
+        contracts (tests/test_bake_import_contracts.py) reports the form, so the bake holds none."""
+        said = self.contract_reports("from bake import impl_vals\n\n\ndef run():\n    backend = impl_vals\n    return backend.LIMIT\n")
+        self.assertEqual(len(said), 1, said)
+
+    def test_a_constant_read_through_a_module_returning_helper_is_reported_by_the_import_contracts(self):
+        """`_backend().LIMIT`: a module returned by a function, which the record cannot follow; rule (d) reports the form."""
+        said = self.contract_reports("from bake import impl_vals\n\n\ndef _backend():\n    return impl_vals\n\n\n"
+                                     "def run():\n    return _backend().LIMIT\n")
+        self.assertEqual(len(said), 1, said)
+
+    def test_a_literal_getattr_or_hasattr_reads_the_value_as_the_dotted_name_does(self):
+        for name, body in (("by_getattr", "return getattr(tables, 'TABLE')['up']"), ("by_hasattr", "return hasattr(tables, 'TABLE')")):
+            write(self.path(name), "from . import tables\n\n\ndef read():\n    %s\n" % body)
+            read = __import__(self.pkg + "." + name, fromlist=["read"]).read
+            with self.step():
+                read()
+                held = code_ran.code()
+            self.assertIn(self.pkg + "/tables.py", held, name)
+            with open(self.path("tables")) as handle:
+                was = handle.read()
+            self.rewrite("tables", "2.0", "3.0")
+            self.assertFalse(code_ran.unchanged(held, self.root), name)
+            write(self.path("tables"), was)
+
+    def test_a_module_a_ran_function_names_counts_however_it_is_used(self):
+        write(self.path("helper"), "def read(module):\n    return module.TABLE['up']\n")
+        forms = (("missing_getattr", "from . import tables\n\n\ndef read():\n    return getattr(tables, 'NOPE', 0)\n"),
+                 ("missing_hasattr", "from . import tables\n\n\ndef read():\n    return hasattr(tables, 'NOPE')\n"),
+                 ("aliased_getattr", "from builtins import getattr as get\nfrom . import tables\n\n\ndef read():\n    return get(tables, 'TABLE')\n"),
+                 ("handed", "from . import helper, tables\n\n\ndef read():\n    return helper.read(tables)\n"))
+        for name, text in forms:
+            write(self.path(name), text)
+            read = __import__(self.pkg + "." + name, fromlist=["read"]).read
+            with self.step():
+                read()
+                held = code_ran.code()
+            self.assertIn(self.pkg + "/tables.py", held, name)
+            with open(self.path("tables")) as handle:
+                was = handle.read()
+            self.rewrite("tables", "2.0", "3.0")
+            self.assertFalse(code_ran.unchanged(held, self.root), name)
+            write(self.path("tables"), was)
+
+    def test_a_module_handed_on_brings_the_modules_it_re_exports_from(self):
+        write(self.path("helper"), "def read(module):\n    return module.TABLE['up']\n")
+        write(self.path("relay_table"), "from .tables import TABLE\n")
+        write(self.path("hands"), "from . import helper, relay_table\n\n\ndef read():\n    return helper.read(relay_table)\n")
+        read = __import__(self.pkg + ".hands", fromlist=["read"]).read
+        with self.step():
+            self.assertEqual(read(), 2.0)
+            held = code_ran.code()
+        self.assertIn(self.pkg + "/tables.py", held)
+        self.rewrite("tables", "2.0", "3.0")
+        self.assertFalse(code_ran.unchanged(held, self.root))
+
+    def test_an_import_of_a_name_declared_global_binds_in_the_module(self):
+        write(self.path("late_global"), "tables = None\n\n\ndef initialize():\n    global tables\n    from . import tables\n\n\n"
+              "def read():\n    return tables.TABLE['up']\n")
+        late = __import__(self.pkg + ".late_global", fromlist=["read"])
+        late.initialize()
+        with self.step():
+            self.assertEqual(late.read(), 2.0)
+            held = code_ran.code()
+        self.assertIn(self.pkg + "/tables.py", held)
+
     def test_a_lazy_import_that_did_not_run_counts_not_its_package(self):
         write(self.path("lazy_pkg"), "def run(flag):\n    if flag:\n        from . import never\n        return never.VALUE\n    return 0\n")
         lazy = __import__(self.pkg + ".lazy_pkg", fromlist=["run"])
@@ -200,7 +320,7 @@ class Record(Fixture):
                 self.story.run(1)
                 ran = code_ran.code()
         self.assertEqual(served, {})
-        self.assertEqual(sorted(ran), [self.pkg + "/steps.py", self.pkg + "/story.py", self.pkg + "/tables.py"])
+        self.assertEqual(sorted(ran), [self.pkg + "/steps.py", self.pkg + "/story.py", self.pkg + "/surface.py", self.pkg + "/tables.py"])
 
     def test_a_function_the_runner_calls_first_and_the_step_calls_later_still_counts(self):
         write(self.path("outer"), "from . import deep\n\n\ndef outer(x):\n    return deep.deep(x)\n")

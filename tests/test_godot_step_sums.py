@@ -17,9 +17,9 @@ class GodotStepSums(unittest.TestCase):
         tag = next(tag for tag, code in recipe.RELEASE_STEPS.items()
                    if (code.godot or any(manifest.step_row(r).godot for r in code.rows)) and not code.always)
         with unittest.mock.patch.object(manifest, "godot_engine", return_value="4.7.2.stable"):
-            before = step_folders.step_sums(tag, python=False)
+            before = step_folders.static_sums(tag)
         with unittest.mock.patch.object(manifest, "godot_engine", return_value="4.7.3.stable"):
-            after = step_folders.step_sums(tag, python=False)
+            after = step_folders.static_sums(tag)
         self.assertNotEqual(before, after)
 
     def test_a_built_native_library_is_no_bake_code(self):

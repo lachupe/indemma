@@ -249,11 +249,11 @@ class Declaration(unittest.TestCase):
             record = bake_inputs.write(out, {"map": None}, project=project)
             self.assertEqual(record["undeclared"], ["stray.txt"])
             self.assertIn("height.bin", record["outputs"])
-            self.assertEqual(needs.needs_bake(project, out), [])
+            self.assertEqual(needs.differences(needs.record(out), needs.now(None, project)), [])
             write(os.path.join(out, "height.bin"), "y")
-            self.assertEqual(needs.needs_bake(project, out), [])
+            self.assertEqual(needs.differences(needs.record(out), needs.now(None, project)), [])
             write(os.path.join(project, "data", "overlays", "heights_hand.json"), '{"statements": []}\n')
-            self.assertEqual(needs.needs_bake(project, out), [("world", "input data/overlays/heights_hand.json")])
+            self.assertEqual(needs.differences(needs.record(out), needs.now(None, project)), [("world", "input data/overlays/heights_hand.json")])
 
     def test_a_found_rewrite_of_the_header_time_leaves_the_bake_fresh(self):
         """BAKE.16 step 1: found.json holds no land stamp and no placement answer (found_land.json is a bake output), so only the header's
@@ -277,17 +277,17 @@ class Declaration(unittest.TestCase):
             pass2["found"]["made"] = "2026-10-29T10:15:00"
             pass2["facts"]["unread"] = 2
             write(path, json.dumps(pass2))
-            self.assertEqual(needs.needs_bake(project, out), [])
+            self.assertEqual(needs.differences(needs.record(out), needs.now(None, project)), [])
             self.assertEqual(found_read(found), found_read(pass2))
             bake = json.loads(json.dumps(pass2))
             bake["bake"]["spaces"]["s"] = 2
             write(path, json.dumps(bake))
-            self.assertEqual(needs.needs_bake(project, out), [("world", "input data/overlays/found.json")])
+            self.assertEqual(needs.differences(needs.record(out), needs.now(None, project)), [("world", "input data/overlays/found.json")])
             for part, change in (("spaces", lambda d: d["spaces"]["a"].update(name=2)), ("facts", lambda d: d["facts"]["sky"].update(k="ROOFED"))):
                 read = json.loads(json.dumps(pass2))
                 change(read)
                 write(path, json.dumps(read))
-                self.assertEqual(needs.needs_bake(project, out), [("world", "input data/overlays/found.json")], part)
+                self.assertEqual(needs.differences(needs.record(out), needs.now(None, project)), [("world", "input data/overlays/found.json")], part)
             write(path, json.dumps(bake))
             _bake, said = found_bake("map.xml", path)
             self.assertEqual(said, {"data": found_layer.sum_of(path)})
@@ -320,8 +320,7 @@ class QuickStamp(unittest.TestCase):
             self.project(root, {"settle": "a", "census": "b", "ledges": "c"})
             held = manifest.stamp_code(os.path.join(root, "data", "world", "manifest.json"))
             self.assertEqual([held["godot " + n] for n in ("settle", "census", "ledges")], ["a", "b", "c"])
-            with mock.patch.object(manifest, "code_keys", side_effect=AssertionError("the stamp must not hold the Godot code keys")):
-                self.assertEqual(manifest.stamp_code(os.path.join(root, "data", "world", "manifest.json")), held)
+            self.assertEqual(manifest.stamp_code(os.path.join(root, "data", "world", "manifest.json")), held)
             self.project(root, {"settle": "a", "census": "b", "ledges": "d"})
             self.assertNotEqual(manifest.stamp_code(os.path.join(root, "data", "world", "manifest.json")), held)
 

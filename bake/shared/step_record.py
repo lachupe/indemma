@@ -2,7 +2,8 @@
 
     python3 -m bake.shared.step_record ENTRY ARGS...     the step's Python entry run in this fresh process, its record begun before its imports
 
-The launcher pins the string hash seed, begins the record and runs ENTRY (a module name, a tools/ script by its name) as __main__ with ARGS.
+The launcher pins the string hash seed, begins the record and runs ENTRY (a module name, a tools/ script by its name) as __main__ with ARGS,
+the module kept as sys.modules["__main__"] to the end so the record closes the values it reads (code_ran.run_main()).
 Without MUME_STEP_RECORD (any run but the release's) it only runs ENTRY. With it, the run records its data reads (bake/shared/reads.py, the
 process's own recording, so the entry's imports count), the code it ran (bake/shared/code_ran.py, a span: the files of every step run inside it)
 and the piece kinds it read and wrote (bake/shared/store.py), and at exit writes them as JSON to the file the variable names.
@@ -15,8 +16,8 @@ from __future__ import annotations
 import atexit
 import json
 import os
-import runpy
 import sys
+import types
 
 ENV = "MUME_STEP_RECORD"
 NAMES = "MUME_STEP_NAMES"
@@ -76,6 +77,7 @@ def begin():
     def write():
         reads.stop(reading)
         code = run.code()
+        code[code_ran.INTERPRETER] = code_ran.interpreter()
         run.__exit__(None, None, None)
         recording.__exit__(None, None, None)
         kinds = set(collector.read | collector.written)
@@ -120,6 +122,17 @@ def tool_file(entry):
     return path
 
 
+def entry_file(entry):
+    """The file of module `entry` as `python -m` finds it on sys.path: its .py, or a package's __main__.py."""
+    parts = entry.split(".")
+    for base in sys.path:
+        path = os.path.join(base or os.getcwd(), *parts)
+        for candidate in (path + ".py", os.path.join(path, "__main__.py")):
+            if os.path.isfile(candidate):
+                return os.path.abspath(candidate)
+    raise SystemExit("step_record: no module %s on sys.path" % entry)
+
+
 def main(argv=None):
     words = sys.argv[1:] if argv is None else argv
     if not words:
@@ -127,19 +140,25 @@ def main(argv=None):
     if os.environ.get(SEED) != "0":
         os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, **{SEED: "0"}))
     entry, args = words[0], words[1:]
+    from bake.shared import code_ran
     if "." in entry:
-        from bake.shared import code_ran
         code_ran.run_as_entry(entry)
     begin()
     if "." in entry:
+        path = entry_file(entry)
         sys.argv = [entry] + args
-        runpy.run_module(entry, run_name="__main__", alter_sys=True)
     else:
         path = tool_file(entry)
         sys.argv = [path] + args
         sys.path.insert(0, os.path.dirname(path))
-        runpy.run_path(path, run_name="__main__")
-
+    with open(path, "rb") as handle:
+        source = handle.read()
+    module = types.ModuleType("__main__")
+    module.__file__ = path
+    module.__package__ = "" if "." not in entry else entry if path.endswith("__main__.py") else entry.rpartition(".")[0]
+    sys.modules["__main__"] = module
+    code_ran.run_main(path)
+    exec(compile(source, path, "exec", dont_inherit=True), module.__dict__)
 
 if __name__ == "__main__":
     main()

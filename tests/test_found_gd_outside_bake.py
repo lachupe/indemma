@@ -50,13 +50,14 @@ class FoundGdOutsideBake(unittest.TestCase):
     def test_no_release_step_folder_sums_the_found_tool(self):
         reached = {}
         for tag in step_folders.order():
-            inside = sorted(name for name in step_folders.step_sums(tag) if name.rpartition(":")[2].startswith(FOUND_GD))
+            inside = sorted(name for name in step_folders.static_sums(tag) if name.startswith(FOUND_GD))
             if inside:
                 reached[tag] = inside
         self.assertEqual(reached, {}, "a release step's done.json sums the found tool's scripts")
 
     def test_no_step_code_key_holds_the_found_tool(self):
-        held = {step: sorted(rel for rel in files if rel.startswith(FOUND_GD)) for step, files in manifest.code_file_sums().items()}
+        held = {step: sorted(rel for rel in map(relative, manifest.code_files(*entries, stop=manifest.CODE_STOP[step])) if rel.startswith(FOUND_GD))
+                for step, entries in manifest.CODE.items()}
         self.assertEqual({step: files for step, files in held.items() if files}, {}, "a step's code key holds the found tool's scripts")
         for step in manifest.STEP_CODE:
             row = manifest.step_row(step)

@@ -12,7 +12,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake import recipe, step_folders  # noqa: E402
-from bake.shared import manifest  # noqa: E402
 
 GODOT_ONLY = ("4",)
 
@@ -111,13 +110,6 @@ class Contract(unittest.TestCase):
             else:
                 self.assertIn(tag, GODOT_ONLY, "%s has no entry that records and no reason to always run" % tag)
                 self.assertTrue(code.godot, tag)
-
-    def test_the_entry_is_among_the_steps_python(self):
-        for tag, code in recipe.RELEASE_STEPS.items():
-            if code.entry:
-                rows = [manifest.step_row(name) for name in code.rows]
-                names = set(code.python) | {entry for row in rows for entry in row.python}
-                self.assertIn(code.entry, names, tag)
 
 
 

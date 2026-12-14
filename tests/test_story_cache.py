@@ -1,6 +1,6 @@
 """The story cache (bake/shared/story_cache.py, BAKE.10 step 3): the story passes' shifts kept by the inputs they read, the arguments and
 knobs, and the code they really run. A key that misses a true input hands back stale shifts, so: an edit of a recorded code file or of an
-input tagged read..fine_field misses; an edit of code the passes do not run (the surface's, the planes'), of a later stage's input, of a
+input tagged read..fine_field misses; an edit of a module the passes do not name (the planes'; a module a run function names counts as a file, ADR 0355), of a later stage's input, of a
 docstring, or of where the output goes keeps the key; a value a recorded module reads from another module brings that module in."""
 # reads: world
 # guards: tools/world_bake.py
@@ -91,7 +91,7 @@ class Record(Fixture):
         self.assertEqual(sorted(os.path.basename(p) for p in record.files), ["steps.py", "story.py"])
         code = [os.path.relpath(p, self.root) for p in story_cache.code_of(record.hand_up(), self.root)]
         mine = sorted(os.path.basename(p) for p in code if p.startswith(self.pkg))
-        self.assertEqual(mine, ["steps.py", "story.py", "tables.py"])   # TABLE is a value: its module counts; surface's code never ran
+        self.assertEqual(mine, ["steps.py", "story.py", "surface.py", "tables.py"])
 
     def test_a_second_record_in_the_process_sees_the_files_again(self):
         self.record()
@@ -192,9 +192,8 @@ class Record(Fixture):
     def test_code_the_pass_does_not_run_and_docstrings_keep_the_key(self):
         with tempfile.TemporaryDirectory() as folder:
             key = self.fill(folder)
-            for name in ("surface", "planes"):
-                with open(self.path(name), "a") as handle:
-                    handle.write("\ndef more():\n    return 5\n")
+            with open(self.path("planes"), "a") as handle:
+                handle.write("\ndef more():\n    return 5\n")
             with open(self.path("story")) as handle:
                 text = handle.read()
             with open(self.path("story"), "w") as handle:

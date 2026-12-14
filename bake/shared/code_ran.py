@@ -7,7 +7,8 @@
 A record is the code that decides its step's output (ADR 0324): the files whose function started or resumed while it ran (sys.monitoring PY_START and
 PY_RESUME, each code location once per restart) and the functions on the stack when it began (the callers: they decide what the step is handed; a
 memo's fill takes none). A module's or a class's body is import time, not running, and so is a function started under an import or under the runner
-(bake/folders.json `runner`, runner_files()): neither counts. Every function is switched off at its first start after a restart, counted or not, so a
+(bake/folders.json `runner`, runner_files()): neither counts, except the main guard of the file a process runs as its entry (run_main()). A
+release step's record is its freshness key (ADR 0355, bake/step_folders.py), with its INTERPRETER unit. Every function is switched off at its first start after a restart, counted or not, so a
 call costs O(1): one started under an import or the runner restarts the events when that frame ends (_defer()), and a generator a record began in
 restarts them when it resumes. The bake runs its code in one thread a process. The values a counted function or a module body reads are the import
 rule's (close(): by the functions that ran, never a name a function that did not run reads, never an import that did not run), closed in the process
@@ -66,6 +67,23 @@ def run_as_entry(module):
     if _RUNNER:
         raise RuntimeError("code_ran: run_as_entry(%s) after runner_files()" % module)
     _ENTRY.append(module)
+
+
+MAIN = (0, "__main__")
+_MAIN = set()
+
+
+def run_main(path):
+    """The file this process runs as __main__ (bake/shared/step_record.py): its main guard's body is the step's code, so the file joins every
+    record running and the values that body reads count (MAIN, close())."""
+    held = _real(path)
+    _MAIN.add(held)
+    pid = os.getpid()
+    for run in receivers():
+        use = _under(run, held)
+        if use is not None:
+            run.ran.add(use)
+            _held(run, use, pid)
 
 
 def runner_files():
@@ -437,14 +455,26 @@ def hit(recorded, root=ROOTS):
     return True
 
 
-def changed_files(recorded, root=ROOTS):
-    """The names of `recorded`'s files whose sum differs now (a missing one counts), sorted."""
-    out = []
-    for name, held in recorded.items():
-        path = path_of(name, root)
-        if held == "missing" or not os.path.isfile(path) or _sum_of(path, root) != held:
-            out.append(name)
-    return sorted(out)
+INTERPRETER = "python interpreter"
+
+
+def interpreter():
+    """The interpreter unit of a step's record (INTERPRETER): the Python and numpy versions a code key hashed (manifest.versions())."""
+    from bake.shared import manifest
+    return manifest.versions()
+
+
+def _differs(name, held, root, machine=True):
+    if name == INTERPRETER:
+        return machine and held != interpreter()
+    path = path_of(name, root)
+    return held == "missing" or not os.path.isfile(path) or _sum_of(path, root) != held
+
+
+def changed_files(recorded, root=ROOTS, machine=True):
+    """The names of `recorded`'s files whose sum differs now (a missing one counts), sorted; its INTERPRETER unit when the interpreter differs,
+    unless `machine` is False (NEEDS BAKE, bake/needs.py: the machine that asks is not the one that baked)."""
+    return sorted(name for name, held in recorded.items() if _differs(name, held, root, machine))
 
 
 def kernel(path):
@@ -477,11 +507,7 @@ def sums(files, root=ROOTS):
 
 def unchanged(recorded, root=ROOTS):
     """Whether every file of `recorded` ({file name: sum}) has its sum now; a file that is gone counts as changed."""
-    for name, held in recorded.items():
-        path = path_of(name, root)
-        if held == "missing" or not os.path.isfile(path) or _sum_of(path, root) != held:
-            return False
-    return True
+    return not any(_differs(name, held, root) for name, held in recorded.items())
 
 
 def set_key(recorded):
@@ -576,34 +602,88 @@ def _modules_by_file():
     return out
 
 
+def _binding(node, alias, package):
+    if isinstance(node, ast.Import):
+        if alias.asname:
+            return alias.asname, ("module", alias.name)
+        head = alias.name.split(".")[0]
+        return head, ("module", head)
+    base = node.module or ""
+    if node.level:
+        parts = (package or "").split(".") if package else []
+        if node.level > len(parts):
+            return None
+        parts = parts[:len(parts) - (node.level - 1)]
+        base = ".".join(parts + ([base] if base else []))
+    return (alias.asname or alias.name, ("from", base, alias.name)) if alias.name != "*" else None
+
+
 def _bindings(tree, package):
-    out = {}
-    for node in ast.walk(tree):
-        if isinstance(node, ast.Import):
+    """The imports of `tree` by the scope Python binds them in, as _references() names scopes (None: the module, its main guard and a class
+    body in it; a function's or a lambda's (first line, name)), and each scope's enclosing one, MAIN's the module: ({scope: {name: [binding, ...]}}, {scope: parent}). A name bound twice in
+    one scope (two branches, a class body) keeps every binding. An import of a name a function declares `global` binds in the module."""
+    out, parents = collections.defaultdict(lambda: collections.defaultdict(list)), {}
+
+    def visit(node, scope, declared):
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            inner = (min([node.lineno] + [d.lineno for d in node.decorator_list]), node.name)
+            if inner != scope:
+                parents.setdefault(inner, scope)
+            names = _globals_of(node.body)
+            for child in node.body:
+                visit(child, inner, names)
+            return
+        if isinstance(node, ast.Lambda):
+            inner = (node.lineno, "<lambda>")
+            if inner != scope:
+                parents.setdefault(inner, scope)
+            visit(node.body, inner, frozenset())
+            return
+        if isinstance(node, (ast.Import, ast.ImportFrom)):
             for alias in node.names:
-                if alias.asname:
-                    out[alias.asname] = ("module", alias.name)
-                else:
-                    head = alias.name.split(".")[0]
-                    out[head] = ("module", head)
-        elif isinstance(node, ast.ImportFrom):
-            base = node.module or ""
-            if node.level:
-                parts = (package or "").split(".") if package else []
-                if node.level > len(parts):
-                    continue
-                parts = parts[:len(parts) - (node.level - 1)]
-                base = ".".join(parts + ([base] if base else []))
-            for alias in node.names:
-                if alias.name != "*":
-                    out[alias.asname or alias.name] = ("from", base, alias.name)
-    return out
+                held = _binding(node, alias, package)
+                where = None if held is not None and held[0] in declared else scope
+                if held is not None and held[1] not in out[where][held[0]]:
+                    out[where][held[0]].append(held[1])
+            return
+        for child in ast.iter_child_nodes(node):
+            visit(child, scope, declared)
+
+    parents[MAIN] = None
+    for node in tree.body:
+        visit(node, None, frozenset())
+    return out, parents
+
+
+def _globals_of(body):
+    """The names a function's own body declares `global` (not those of the functions and lambdas inside it)."""
+    names, todo = set(), list(body)
+    while todo:
+        node = todo.pop()
+        if isinstance(node, ast.Global):
+            names.update(node.names)
+        elif not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef)):
+            todo.extend(ast.iter_child_nodes(node))
+    return frozenset(names)
+
+
+def _bound(bindings, name, scope):
+    """The bindings a read of `name` in `scope` sees: those of the innermost scope out from it that binds the name."""
+    held, parents = bindings
+    seen = set()
+    while scope not in seen:
+        if name in held.get(scope, {}):
+            return held[scope][name]
+        seen.add(scope)
+        scope = parents.get(scope)
+    return []
 
 
 def _references(tree):
     """(name, attributes, scope, called) of every name `tree` reads: scope None where the module's or a class's body reads it (import time), else
     the (first line, name) of the innermost function or lambda that reads it, as its code object has them (co_firstlineno, co_name); called
-    when the name is called there (a call's function, a decorator)."""
+    when the name is called there (a call's function, a decorator). getattr, hasattr and setattr with a literal name read as the dotted name
+    (_literal_attribute())."""
     out = []
 
     def chain(node):
@@ -633,6 +713,13 @@ def _references(tree):
                 visit(child, scope)
             return
         if isinstance(node, ast.Call):
+            literal = _literal_attribute(node)
+            name, attrs = chain(node.args[0]) if literal is not None else (None, None)
+            if name is not None:
+                out.append((name, attrs + [literal], scope, called))
+                for child in node.args[1:] + node.keywords:
+                    visit(child, scope)
+                return
             visit(node.func, scope, True)
             for child in node.args + node.keywords:
                 visit(child, scope)
@@ -651,6 +738,8 @@ def _references(tree):
     for node in tree.body:
         if _main_guard(node):
             visit(node.test, None)
+            for child in node.body:
+                visit(child, MAIN)
             for child in node.orelse:
                 visit(child, None)
         else:
@@ -658,9 +747,21 @@ def _references(tree):
     return out
 
 
+ATTRIBUTE_CALLS = ("getattr", "hasattr", "setattr")
+
+
+def _literal_attribute(call):
+    """The attribute name of getattr, hasattr or setattr called with a literal name (`getattr(x, "a")`), read as the dotted `x.a` is; else
+    None."""
+    if (isinstance(call.func, ast.Name) and call.func.id in ATTRIBUTE_CALLS and len(call.args) >= 2 and isinstance(call.args[1], ast.Constant)
+            and isinstance(call.args[1].value, str)):
+        return call.args[1].value
+    return None
+
+
 def _main_guard(node):
-    """`if __name__ == "__main__":` at a module's top: its body runs only when the module is the process's entry, as the frame a record begins
-    under (a caller), never at an import; its `else` runs at an import."""
+    """`if __name__ == "__main__":` at a module's top: its body runs only when the module is the process's entry (scope MAIN, which counts in
+    the file run_main() names), never at an import; its `else` runs at an import."""
     test = node.test if isinstance(node, ast.If) else None
     return (isinstance(test, ast.Compare) and isinstance(test.left, ast.Name) and test.left.id == "__name__" and len(test.ops) == 1
             and isinstance(test.ops[0], ast.Eq) and len(test.comparators) == 1 and isinstance(test.comparators[0], ast.Constant)
@@ -691,7 +792,8 @@ def _parsed(path, module):
 def imported_owners(path, module, modules=None, ran=frozenset(), boot=frozenset()):
     """The modules (their files) whose values `path` (the file of `module`, loaded) reads besides calling their code: the import rule, as
     (owners, booted). `ran`: the (first line, name) of the functions of `path` that ran in the record; `boot`: those that ran at import (a
-    module's or a class's body called them, booted() below). A name `path` imports from module X, or an attribute of an imported module X (or
+    module's or a class's body called them, booted() below). A name bound to a module counts that module however a function of `ran` or `boot`
+    or the body uses it (Phase A records per file, ADR 0355). A name `path` imports from module X, or an attribute of an imported module X (or
     of a class), counts X when it is a value (a constant, a table, an object; not a function, a class or a module) that a function of `ran`
     or of `boot` reads or that the module's body reads. A function or a class the module's body or a `boot` function reads was made before
     the record: its module counts; one they call ran at import, and it is `booted` (_codes_of()), so the closure follows its body as import
@@ -704,64 +806,131 @@ def imported_owners(path, module, modules=None, ran=frozenset(), boot=frozenset(
         at_import = scope is None or scope in boot
         if not at_import and scope not in ran:
             continue
-        bound = bindings.get(name)
-        if bound is None:
+        held = _bound(bindings, name, scope)
+        if not held:
             made = getattr(module, name, _MISSING) if called and at_import and not attrs else _MISSING
             if _is_code(made):
                 booted.update(_codes_of(made))
             continue
-        origin = None
-        if bound[0] == "module":
-            owner = value = sys.modules.get(bound[1])
-            if owner is None:
-                continue
-        else:
-            owner = sys.modules.get(bound[1])
-            value = sys.modules.get(bound[1] + "." + bound[2])
-            if value is None:
-                value = getattr(owner, bound[2], _MISSING) if owner is not None else _MISSING
-            if value is _MISSING:
-                continue
-            origin = (owner, bound[2])
-        for attr in attrs:
-            if isinstance(value, types.ModuleType):
-                owner = value
-                origin = (owner, attr)
-            elif isinstance(value, type):
-                owner = sys.modules.get(value.__module__, owner)
-            else:
-                break
-            value = getattr(value, attr, _MISSING)
-        if value is _MISSING or isinstance(value, types.ModuleType):
-            continue
-        if _is_code(value):
-            if not at_import and not isinstance(value, type):
-                continue
-            owner = sys.modules.get(getattr(value, "__module__", None) or "", owner)
-            if called and at_import:
-                booted.update(_codes_of(value))
-        elif origin is not None:
-            owners.update(_re_exported(*origin, modules, set()))
-        target = getattr(owner, "__file__", None)
-        if target:
-            owners.add(_real(target))
+        for bound in held:
+            _owner_of(bound, attrs, at_import, called, modules, owners, booted)
     return owners, booted
 
 
+def _from_binding(bound):
+    """(value, owner, selectors) of a `from X import name` binding, the one rule of what an import selects: the submodule X.name when the
+    import finds it (no module selects it), else X's attribute `name`, X selecting it ([(X, name)])."""
+    owner = sys.modules.get(bound[1])
+    value = sys.modules.get(bound[1] + "." + bound[2])
+    if value is not None:
+        return value, owner, []
+    return (getattr(owner, bound[2], _MISSING) if owner is not None else _MISSING), owner, [(owner, bound[2])]
+
+
+def _resolve(bound, attrs):
+    """(value, owner, selectors, reached) of a name bound by `bound` read with `attrs`: the value, the module that holds it, every (module, name)
+    that selected on the way (_from_binding(), and each attribute read from a module), and every module the name and its attributes reach
+    (the bound module itself included), whatever the value turns out to be or whether it is there."""
+    if bound[0] == "module":
+        value = owner = sys.modules.get(bound[1])
+        selectors = []
+        if value is None:
+            return _MISSING, None, [], []
+    else:
+        value, owner, selectors = _from_binding(bound)
+        if value is _MISSING:
+            return _MISSING, None, [], []
+    reached = []
+    for attr in attrs:
+        if value is _MISSING:
+            break
+        if isinstance(value, types.ModuleType):
+            reached.append(value)
+            owner = value
+            selectors.append((owner, attr))
+        elif isinstance(value, type):
+            owner = sys.modules.get(value.__module__, owner)
+        else:
+            break
+        value = getattr(value, attr, _MISSING)
+    if isinstance(value, types.ModuleType):
+        reached.append(value)
+    return value, owner, selectors, reached
+
+
+def _owner_of(bound, attrs, at_import, called, modules, owners, booted):
+    """The import rule for one binding `bound` of a name read with `attrs` (imported_owners()): every module the name reaches, however it is used
+    (an argument, a getattr target, an attribute read that finds nothing), with every module that selected it on the way (_resolve(): each
+    module an attribute is read from, with the chain of `from X import name` each re-exports through); then the module that makes a value
+    it reads. A name whose binding is not there was bound by an import that did not run: nothing. A function's or a class's own module is
+    recorded when it runs. A module used as a value, whose read the record cannot resolve, brings every module it re-exports from
+    (_re_exports_of())."""
+    value, owner, selectors, reached = _resolve(bound, attrs)
+    if value is _MISSING and not reached:
+        return
+    for module in reached:
+        path = getattr(module, "__file__", None)
+        if path:
+            owners.add(_real(path))
+    if reached and (value is _MISSING or isinstance(value, types.ModuleType)):
+        owners.update(_re_exports_of(reached[-1], modules, set()))
+    made = getattr(sys.modules.get(getattr(value, "__module__", None) or ""), "__file__", None) if _is_code(value) else None
+    for held in selectors:
+        owners.update(_selected(*held, modules) - ({_real(made)} if made else set()))
+    if value is _MISSING or isinstance(value, types.ModuleType):
+        return
+    if _is_code(value):
+        if not at_import and not isinstance(value, type):
+            return
+        owner = sys.modules.get(getattr(value, "__module__", None) or "", owner)
+        if called and at_import:
+            booted.update(_codes_of(value))
+    target = getattr(owner, "__file__", None)
+    if target:
+        owners.add(_real(target))
+
+
+def _re_exports_of(module, modules, seen):
+    """The files of the modules `module`'s module-level `from X import name` bindings take their names from (_from_binding()), and their
+    re-exports in turn: a module used as a value (handed on, held, read by a name the record cannot see) may be read for any of them."""
+    path = getattr(module, "__file__", None)
+    if not path or not str(path).endswith(".py"):
+        return set()
+    out = set()
+    for name, bounds in _parsed(_real(path), module)[0][0].get(None, {}).items():
+        for bound in bounds:
+            if bound[0] != "from":
+                continue
+            value, _owner, selectors = _from_binding(bound)
+            if isinstance(value, types.ModuleType) and getattr(value, "__file__", None):
+                out.add(_real(value.__file__))
+            for source, held in selectors:
+                if source is not None and getattr(source, "__file__", None):
+                    out |= {_real(source.__file__)} | _re_exported(source, held, modules, seen)
+    return out
+
+
+def _selected(module, name, modules):
+    """The files of the modules a read of `module.name` is selected by: `module` and those it re-exports `name` from."""
+    path = getattr(module, "__file__", None)
+    return ({_real(path)} if path else set()) | _re_exported(module, name, modules, set())
+
+
 def _re_exported(module, name, modules, seen):
-    """The files of the modules `module` imports `name` from, and those they import it from in turn: a value read as `module.name` is made where
-    the chain of `from X import name` ends, not only in `module`."""
+    """The files of the modules `module` imports `name` from by attribute, and those they import it from in turn (_from_binding(): a submodule
+    the import finds is selected by no module): a value read as `module.name` is made where the chain of `from X import name` ends, not only
+    in `module`."""
     path = getattr(module, "__file__", None)
     if not path or (path, name) in seen or not str(path).endswith(".py"):
         return set()
     seen.add((path, name))
-    bound = _parsed(_real(path), module)[0].get(name)
-    if bound is None or bound[0] != "from":
-        return set()
-    source = sys.modules.get(bound[1])
-    if source is None or not getattr(source, "__file__", None):
-        return set()
-    return {_real(source.__file__)} | _re_exported(source, bound[2], modules, seen)
+    out = set()
+    for bound in _parsed(_real(path), module)[0][0].get(None, {}).get(name, ()):
+        if bound[0] == "from":
+            for source, held in _from_binding(bound)[2]:
+                if source is not None and getattr(source, "__file__", None):
+                    out |= {_real(source.__file__)} | _re_exported(source, held, modules, seen)
+    return out
 
 
 def _codes_of(value):
@@ -791,7 +960,7 @@ def close(files, root=ROOTS, codes=()):
     `root` as a set. Kept by the files, the codes, the root and the modules loaded, each name with its module object (a memo's fills close the
     same few files thousands of times a step; a module imported, removed or put back since makes another key)."""
     codes = tuple(codes)
-    key = (frozenset(files), frozenset(map(_code_key, codes)), roots(root), frozenset(sys.modules.items()))
+    key = (frozenset(files), frozenset(map(_code_key, codes)), roots(root), frozenset(sys.modules.items()), frozenset(_MAIN))
     held = _CLOSED.get(key)
     if held is None:
         held = _CLOSED[key] = frozenset(_close(files, root, codes))
@@ -803,6 +972,8 @@ def _close(files, root, codes=()):
     under = tuple(base + os.sep for base in root)
     modules = _modules_by_file()
     scopes = _scopes(codes)
+    for held in _MAIN:
+        scopes[held].add(MAIN)
     boot = collections.defaultdict(set)
     runner = runner_files()
     out = {_real(p) for p in files}
