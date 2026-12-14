@@ -4,6 +4,7 @@ made up (tools/room_fingerprint.gd writes them in a package); plain git in a scr
     python3 -m unittest tests/test_room_changes.py
 """
 import json
+import struct
 import subprocess
 import sys
 import tempfile
@@ -82,6 +83,19 @@ class BakedSides(unittest.TestCase):
         head = {"edges": ["116659:north|", "200:south|201:north"], "meshes": ["rock", "steep_hillside"], "held": held}
         rec = np.array([(m, 0x80, x, 10, 0, 0, 100, 100, (0, 0, 0), e) for m, x, e in pieces], dtype=self.DTYPE)
         return head, rec
+
+    def test_sides_command_reads_the_baked_pieces_without_a_python_path(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            prints = Path(tmp) / "rooms.json"
+            prints.write_text(json.dumps({"116659": ["room"]}))
+            sides = Path(tmp) / "side_pieces.bin"
+            head, rec = self.bin_of([(1, 200, 0)], {})
+            header = json.dumps(head).encode()
+            sides.write_bytes(b"SIDP" + struct.pack("<I", len(header)) + header + rec.tobytes())
+            result = subprocess.run([sys.executable, "-I", str(ROOT / "tools/room_changes.py"), "sides",
+                                     "--print", str(prints), "--bin", str(sides)], cwd=tmp, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            self.assertIn("baked side 116659:north| pieces 1", json.loads(prints.read_text())["116659"][1])
 
     def test_a_sides_only_change_is_a_change(self):
         prints = {"116659": ["room 116659 terrain HILLS"], "200": ["room 200"]}

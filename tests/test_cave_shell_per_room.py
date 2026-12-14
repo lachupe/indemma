@@ -3,7 +3,7 @@ Two frames (chosen(): the smallest under rock, by a rule, never by name) baked w
 nothing is baked again and the bytes are a cold bake's; one room of one frame moved, only that frame's tasks are baked again and the bytes are
 those of a bake without the store on the edited table. An entry of any part of a frame's slice changed for one of its rooms changes that
 frame's key and no other frame's.
-The prep asks nothing past its slice (frame_slice.Strict raises), and opens no data file but LOAD_FILES, whose sums its inputs hold.
+The prep asks nothing past its slice (frame_slice.Strict raises). Its arguments and task entry cover every data file it opens.
 
     python3 -m pytest tests/test_cave_shell_per_room.py
 """
@@ -81,15 +81,16 @@ class PerFrame(unittest.TestCase):
         self.assertEqual(plain, again)
         self.assertEqual(third, (rest[1], own[1]))
 
-    def test_a_prep_opens_no_data_file_but_the_ones_its_inputs_sum(self):
+    def test_a_preps_inputs_and_task_entry_cover_every_data_read(self):
         with tempfile.TemporaryDirectory() as d:
             held = os.path.join(d, "inputs.pkl")
             subprocess.run([sys.executable, "-c", "import pickle, sys\n"
                             "from bake.cave_shell import rooms, step\n"
                             "pickle.dump(rooms.frame_inputs(sys.argv[1], sys.argv[2], None, step.PILOT), open(sys.argv[3], 'wb'))\n",
                             chosen()[0], EDGES, held], cwd=ROOT, check=True, env=dict(os.environ, PYTHONHASHSEED="0", OMP_NUM_THREADS="1"))
-            done = subprocess.run([sys.executable, "-c", "import builtins, os, pickle, sys\n"
+            done = subprocess.run([sys.executable, "-c", "import builtins, json, os, pickle, sys\n"
                                    "from bake.cave_shell import step\n"
+                                   "from bake.shared import call_cache\n"
                                    "inputs = pickle.load(open(sys.argv[1], 'rb'))\n"
                                    "seen, opened = set(), builtins.open\n"
                                    "def watch(file, mode='r', *rest, **more):\n"
@@ -99,13 +100,13 @@ class PerFrame(unittest.TestCase):
                                    "builtins.open = watch\n"
                                    "step.frame_prep(inputs)\n"
                                    "builtins.open = opened\n"
-                                   "print('\\n'.join(sorted(p for p in seen if not p.endswith(('.py', '.pyc', '.so')))))\n"
-                                   "print('KEY ' + ' '.join(sorted(inputs['files'])))\n", held],
+                                   "_, _, files, _ = step._call((step.frame_prep, (inputs,)))\n"
+                                   "sums = list(inputs['files'].items()) + files\n"
+                                   "keyed = {os.path.relpath(p) for p, sha in sums if call_cache.holds(p, sha)}\n"
+                                   "data = {p for p in seen if not p.startswith('..') and not p.endswith(('.py', '.pyc', '.so'))}\n"
+                                   "print(json.dumps(sorted(data - keyed)))\n", held],
                                   cwd=ROOT, check=True, capture_output=True, text=True, env=dict(os.environ, PYTHONHASHSEED="0", OMP_NUM_THREADS="1"))
-        lines = done.stdout.strip().splitlines()
-        keyed = set(lines[-1].split()[1:])
-        outside = [p for p in lines[:-1] if not p.startswith("..") and p not in keyed]
-        self.assertEqual(outside, [], "a data file the prep opens is no part of its inputs (rooms.LOAD_FILES)")
+        self.assertEqual(json.loads(done.stdout.splitlines()[-1]), [], "prep data missing from the task key or entry")
 
     def test_a_changed_entry_of_any_part_of_a_frames_slice_changes_its_key_and_no_other(self):
         from unittest import mock

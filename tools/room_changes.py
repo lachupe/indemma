@@ -38,7 +38,7 @@ import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(ROOT / "tools"))
+sys.path[:0] = [str(ROOT), str(ROOT / "tools")]
 import land_stages  # noqa: E402
 
 
@@ -47,7 +47,6 @@ def git(root: Path, *args: str, check: bool = True) -> subprocess.CompletedProce
 
 
 def changes_dir() -> Path:
-    sys.path.insert(0, str(ROOT))
     from bake.shared import paths  # noqa: PLC0415
     return Path(paths.storage()) / "room-changes"
 
@@ -263,7 +262,6 @@ def side_lines(head: dict, rec, rooms: set[str]) -> dict[str, list[str]]:
 
 def add_sides(print_file: Path, side_bin: Path) -> int:
     """Append each printed room's baked side lines (side_lines()) to its print; the rooms given lines."""
-    sys.path.insert(0, str(ROOT / "tools"))
     from bake.tools import place_walls_census
     prints = json.loads(print_file.read_text())
     head, rec = place_walls_census.read_pieces(str(side_bin))

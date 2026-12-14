@@ -1,0 +1,17 @@
+{
+ "name": "hand-20261214-burial-mound-top",
+ "who": "the user, 2026-12-01 (MAPEDIT.1328, Top of the Burial Mound 3980; single-room remeasure edit, 2026-12-14)",
+ "rooms": [
+  {
+   "room": "map:3980",
+   "frame": "space:a-space-in-fornost-1",
+   "at": [
+    202.0,
+    -10.0,
+    1
+   ],
+   "evidence": "MAPEDIT.1328 (the user, 2026-12-01, at Top of the Burial Mound 3980: \"this is top of a burial mound, lets place the room like 1west of this on, some 1U 1W of the lower toom\"): the mound's top one cell west, from (203,-10) to (202,-10), on its own storey 1, so it stands 1 up and 1 west of The Burial Mound 8168009 (203,-10, storey 0), the room its way down leads to (single-room edit 2026-12-14). Undo: drop this line (spec hand-20261214-burial-mound-top)"
+  }
+ ],
+ "spaces": {}
+}

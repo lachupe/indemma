@@ -94,3 +94,23 @@ Validation: tests/test_bake_replay_keeps.py, test_call_cache.py, test_warm_read_
 Resume: a failed warm bake runs `bake/release.sh --run` again (a package: `tools/land_package.sh --resume NAME`); what it reads back and from where: "Resume of a failed bake" above.
 Next action: the landing's cold + warm release bake shows the table's expected replay; planes and after-planes go to PERF.76/77
 Blockers / unverified: disk (the store folder outlives its worktree: FIX.1049): the kept states take about 1.45 GB a release-baking checkout (surface 777 MB, stamp 228 MB, constraints 2 x ~220 MB, measured on pkg17bake's stage 1); no bake run (workers do not bake); the edge-land key leaves out only manifest.json and planes_faces.json's clocks
+
+## One-room experiment, 2026-12-14
+
+The burial mound move (MAPEDIT.1328) landed at 6e664f4c3c. The 32 completed steps took 1,735.2 seconds compared with 4,118.7 for the earlier tower edit and 3,212.8 for the world-stage baseline. These are step runtimes, excluding checks and push. The mound run was interrupted to fix two broad invalidations. It does not answer the unchanged replay acceptance test.
+
+- Prop decisions (e1e04f4c44) now ignore a placement that leaves the effective hand rules unchanged. Applying and reversing this move on the warmed store triggered zero calls. All 60,115 hashes matched.
+- The far draw (49dfce90be) now keeps temporary renderer outputs through the dependency check. Previously a missing code record forced all 678 tiles cold even with identical input windows. After one recovery draw the real GPU plan named zero of 678 tiles.
+- Layout runs globally. The edge producer reused 30,056 room results, but reconstructed and resubmitted 343,254 records to the store to change three. The next step laid out all 20,944 face answers because the hand placement file is in one shared key. Changing only that file digest reproduced the two journal hashes exactly. Zero answers changed. Room tiles checked 55,590 stamps, produced 101 families in 50 rooms within the rescaled frame and changed five payloads in two rooms.
+- The stage 5 and 7 terrain tile solvers reused all 196 tiles each. The joins still took 89.0 and 86.4 seconds. The extra floor passes and 26.9-second fine stamp were traced to the coordinates of a room in a separate frame. Follow-up branch bake/surface-settle-input at 197f2b1b3d narrows the settlement cells. The real map keys held across the edit and changed for a control move on the surface. Its time saving is unmeasured.
+- A fresh release starts with no completed step records. On resume, a group sequence or output file difference can move a step key even when the terrain is identical. The planes_faces.json reports parsed equal but differed in object member order. Track these separately from real changed content when measuring the next replay.
+
+The test machine has the 32-row timing and change tables under storage/bake-split/mound1328 in comparison.md and change-detection.md, with both sets of step records, controls and why-land.md. Next measure the same release twice with the corrected keys, then skip unchanged work around the tile solvers without losing changes to water, paths and mouths.
+
+## Change queue requirement, 2026-12-14
+
+The user clarified the original queue design in ADR 0256. “So that each next step KNOWS what to do based on the previous steps outputs.” “No scanning, no recalculating to find out that something did not change etc”
+
+Measure this before the work, not only after writing results. A warm consumer with no relevant changes should do zero domain work and enumerate no unchanged inputs to discover that. Use the existing indexed changed keys since the consumer's own cursor. Map them to dependent work through stored reverse reads and scoped membership, including old and new footprints, empty locations, removals and changed neighbours. Feed forward only changed output keys. Keep cache bookkeeping separate from payload dependencies. Advance the cursor atomically with outputs and dependency changes, so interruption and retry lose no work. Keep genuinely global inputs explicit and report their reason.
+
+For the mound case measure inputs visited, calls scheduled, outputs offered to the store and changed values separately. Test the edit, undo, a second unchanged run and a stopped consumer against a clean bake. The next boundary is layout to edges to land. A full table built to determine which three entries moved does not meet the requirement.

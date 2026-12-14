@@ -18,7 +18,7 @@ from bake import bake_inputs, step_folders
 from bake.inputs import spaces
 from bake.inputs import ingest
 from bake.layout_py import found_fresh, found_tool, layout_found, layout_load, overlay_load, space_rules_load
-from bake.shared import call_cache, found_layer, manifest, reads
+from bake.shared import call_cache, code_ran, found_layer, manifest, reads
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import found_reads_support  # noqa: E402
@@ -215,6 +215,12 @@ class Layer(Folder):
 class Records(Folder):
     """A read the bake records or caches keys the found layer by its view, however the reader reached it: a recording (bake/shared/reads.py),
     the bytes and stat of the file included, whatever the file is called; the call cache and the task store (bake/shared/call_cache.py)."""
+
+    def setUp(self):
+        super().setUp()
+        self.run = code_ran.step("found cache test")
+        self.run.__enter__()
+        self.addCleanup(self.run.__exit__, None, None, None)
 
     def recorded(self, path):
         rec = reads.start()

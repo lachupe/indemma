@@ -64,6 +64,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0340 — Status questions, reports and replies share the message log](0340-status-questions-reports-and-replies-share-the-message-log.md) · accepted · process, sessions
 - [0353 — A session keeps a board waiter and cannot stop with a message unread](0353-a-session-keeps-a-board-waiter-and-cannot-stop-with-a-message-unread.md) · accepted · process, sessions
 - [0345 — The status page takes the user's acceptance and messages: clicks are events, records change only by accept apply](0345-the-status-page-takes-the-user-s-acceptance-and-messages.md) · accepted · process, tickets, acceptance, sessions
+- [0358 — Finished track tickets live in a Done archive](0358-finished-track-tickets-live-in-a-done-archive.md) · accepted · process, tickets
 
 ## Bake, data and map truth
 
@@ -156,8 +157,9 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0350 — The far tiles redraw only where the bytes their shader samples changed](0350-the-far-tiles-redraw-only-where-the-bytes-their-shader-samples-changed.md) · accepted · bake, shaders, perf, store
 - [0352 — Found refresh and readings sides are authoring tools, not release bake steps](0352-found-refresh-and-readings-sides-are-authoring-tools-not-release-steps.md) · accepted · bake, architecture
 - [0354 — The bake keys found.json by the data it reads](0354-the-bake-keys-found-json-by-the-data-it-reads.md) · accepted; superseded in part by 0356 · bake, architecture
-- [0355 — A release step's freshness counts only the code it ran](0355-a-release-step-s-freshness-counts-only-the-code-it-ran.md) · accepted · bake, perf, architecture
+- [0355 — A release step's freshness counts only the code it ran](0355-a-release-step-s-freshness-counts-only-the-code-it-ran.md) · accepted; superseded in part by 0357 · bake, perf, architecture
 - [0356 — Data is never code in a step's key](0356-data-is-never-code-in-a-step-s-key.md) · accepted · bake, perf, architecture
+- [0357 — Import and memo inputs use a record's data channel](0357-import-and-memo-inputs-use-a-records-data-channel.md) · accepted · bake, perf, architecture
 
 ## Land, layout and sides
 
@@ -362,11 +364,11 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **acceptance**: 0029, 0063, 0064, 0294, 0345
 - **agents**: 0160, 0206, 0253
 - **animation**: 0208
-- **architecture**: 0001, 0002, 0009, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212, 0213, 0239, 0255, 0256, 0257, 0260, 0262, 0265, 0266, 0272, 0277, 0295, 0300, 0302, 0310, 0313, 0314, 0324, 0328, 0346, 0352, 0354, 0355, 0356
+- **architecture**: 0001, 0002, 0009, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212, 0213, 0239, 0255, 0256, 0257, 0260, 0262, 0265, 0266, 0272, 0277, 0295, 0300, 0302, 0310, 0313, 0314, 0324, 0328, 0346, 0352, 0354, 0355, 0356, 0357
 - **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114
 - **assets**: 0024, 0152, 0153, 0181, 0208, 0254, 0274
 - **audio**: 0213, 0272, 0274, 0276
-- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303, 0310, 0312, 0314, 0324, 0328, 0331, 0346, 0350, 0352, 0354, 0355, 0356
+- **bake**: 0017, 0028, 0033, 0035, 0041, 0042, 0046, 0048, 0049, 0050, 0051, 0070, 0071, 0073, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303, 0310, 0312, 0314, 0324, 0328, 0331, 0346, 0350, 0352, 0354, 0355, 0356, 0357
 - **blue-mountains**: 0087, 0089, 0104, 0157, 0166, 0218
 - **bridges**: 0228, 0249
 - **bugs**: 0019
@@ -439,12 +441,12 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **overlays**: 0010, 0020, 0130, 0232, 0255
 - **palette**: 0301
 - **pandora**: 0004, 0005, 0008, 0020, 0118, 0119
-- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0316, 0317, 0324, 0325, 0328, 0329, 0339, 0350, 0355, 0356
+- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0316, 0317, 0324, 0325, 0328, 0329, 0339, 0350, 0355, 0356, 0357
 - **performance**: 0031, 0078
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
 - **privacy**: 0250, 0296
-- **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0048, 0049, 0051, 0057, 0063, 0064, 0070, 0071, 0073, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0239, 0241, 0253, 0273, 0285, 0290, 0294, 0306, 0323, 0340, 0345, 0346, 0353
+- **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0048, 0049, 0051, 0057, 0063, 0064, 0070, 0071, 0073, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0239, 0241, 0253, 0273, 0285, 0290, 0294, 0306, 0323, 0340, 0345, 0346, 0353, 0358
 - **profile**: 0307, 0309, 0319, 0338
 - **project**: 0192
 - **props**: 0055, 0072, 0091, 0107, 0133, 0210, 0318, 0331
@@ -480,7 +482,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **surface**: 0261
 - **tests**: 0015, 0020, 0021, 0025, 0032, 0037, 0048, 0049, 0063, 0070, 0080, 0118, 0132, 0137, 0149, 0173, 0212, 0218, 0223, 0285, 0290
 - **theme**: 0301
-- **tickets**: 0222, 0294, 0296, 0306, 0345
+- **tickets**: 0222, 0294, 0296, 0306, 0345, 0358
 - **tooling**: 0022, 0143, 0173, 0177, 0178, 0182, 0189, 0193, 0196, 0197, 0198, 0217, 0278, 0282, 0284, 0323
 - **tools**: 0220
 - **tripo**: 0112

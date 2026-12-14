@@ -6,7 +6,7 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCANNED = ("bake", "tools/world_bake.py")
-KEEPS_SIGNATURE = {("bake.shared.code_ran", "memo"), ("bake.shared.reads", "for_caller"), ("functools", "lru_cache"),
+KEEPS_SIGNATURE = {("bake.shared.code_ran", "memo"), ("bake.shared.code_ran", "for_caller"), ("functools", "lru_cache"),
                    ("functools", "cache"), ("contextlib", "contextmanager"), ("builtins", "staticmethod")}
 SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
 

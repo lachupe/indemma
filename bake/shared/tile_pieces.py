@@ -114,7 +114,7 @@ class TileRecords:
         self.source = None
         if not self.d.all or self.d.resuming:
             self.source = step
-        elif base and self.d.code_current(base):
+        elif base and self.d.base_current(base):
             self.source = base
         self.prev = {"room": {}, "ctx": {}, "tile_in": {}}
         if self.source:

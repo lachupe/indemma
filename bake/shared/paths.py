@@ -46,13 +46,12 @@ map (PANDORA_MAP, else maps/pandora-mume-8d2c37dc-2026-10-21-c992f9f4.xml in the
 """
 import gzip, json, os, subprocess, sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # this file is bake/shared/paths.py
-HERE = os.path.join(ROOT, 'tools')  # tools/ (machine.sh)
+from bake.shared import code_ran
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+HERE = os.path.join(ROOT, 'tools')
 STORES = ('meshy', 'images', 'tripo')
-# The keys under which a Meshy catalogue names a source model, by a record (below).
 SOURCE_KEYS = ('source_file', 'from')
-# The keys of data/**/*.json whose string values are read as paths into a store or a folder of the machine (the
-# guard's list, tests/test_store_paths.py). `source` is a provenance row's job folder.
 PATH_KEYS = ('source_file', 'from', 'source', 'path', 'file', 'dir', 'folder', 'store', 'root', 'glb', 'model',
              'image', 'split_dir', 'source_dir', 'out_dir')
 
@@ -64,7 +63,6 @@ def beside_checkout():
                                 capture_output=True, text=True, check=True).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         common = ''
-    # No git (an unpacked copy): the folder above this checkout.
     return os.path.dirname(os.path.dirname(common)) if common else os.path.dirname(ROOT)
 
 
@@ -130,7 +128,7 @@ def _start_time(pid):
             text = handle.read().decode('utf-8', 'replace')
     except OSError:
         return None
-    return text[text.rindex(')') + 2:].split()[19]      # after the command (which may hold spaces): state is field 3
+    return text[text.rindex(')') + 2:].split()[19]
 
 
 def scratch_dir(prefix='scratch-', owned=False):
@@ -273,6 +271,7 @@ def seed_dir():
     return os.path.join(ROOT, 'data', 'map')
 
 
+@code_ran.for_caller
 def _named(path, kind='f'):
     """A read this module makes for its caller, named to the recordings (bake/shared/reads.py touch()): this module is the runner's, whose own
     reads no recording takes. No recording runs where that module is not loaded."""
@@ -280,6 +279,7 @@ def _named(path, kind='f'):
     if reads is not None: reads.touch(path, kind)
 
 
+@code_ran.for_caller
 def read_json(path, missing_ok=False, default=None):
     """The JSON file at `path` (gzip when it ends in .gz), strict: a corrupt file raises, a missing one raises unless `missing_ok`, which gives
     `default` (ARCH.21: the one reader; no tool swallows a bad file)."""
@@ -303,6 +303,7 @@ def write_json(path, data, sort_keys=False):
     os.replace(temporary, path)
 
 
+@code_ran.for_caller
 def require(path, hint='docs/tasks/optimize/PLAN.md M1'):
     """`path` when it exists, else exit with the missing-input sentence (a run input that is not on this machine)."""
     _named(path, 's')
@@ -310,8 +311,6 @@ def require(path, hint='docs/tasks/optimize/PLAN.md M1'):
     return path
 
 
-# Folders of run data read in place from keep/ (the readings runs, the sides runs and relief answers, the fine grids;
-# in the store until 2026-10-29).
 FOLDERS = ('readings-runs', 'readings-sides', 'height-field')
 
 
@@ -332,9 +331,6 @@ def missing_input(path, hint='docs/tasks/optimize/PLAN.md M1'):
     return f'missing input: {path}, see {hint}'
 
 
-# The project's names before Indemma (ADR 0192, FEAT.441; tools/rename_repos.py --names): a folder, a setting or a
-# variable is looked for under its Indemma name first and under the old one where only that one is there, so a machine
-# keeps working until it renames its folders.
 OLD_NAMES = {'indemma': 'mume3d', 'INDEMMA_': 'MUME3D_'}  # rename_repos: keep
 
 
@@ -435,8 +431,6 @@ def downloads():
     return dashed if os.path.isdir(dashed) and not os.path.isdir(plain) else plain
 
 
-# The Pandora map (pandoramapper210_530/mume.xml of 2015) with its 28,160 region entries cut to the 55 distinct ones
-# (each had been saved 512 times over; the rooms are byte for byte the original 8ce36dc8, which stays in the store).
 PANDORA_FILE = 'pandora-mume-8d2c37dc-2026-10-21-c992f9f4.xml'
 
 
@@ -491,6 +485,7 @@ def sources(data, at=''):
         for n, v in enumerate(data): yield from sources(v, f'{at}{n}.')
 
 
+@code_ran.for_caller
 def file_stamp(file):
     """md5, time (modification, ISO 8601 UTC) and bytes of a file: what a record keeps of it."""
     import datetime, hashlib
@@ -515,7 +510,7 @@ def stamped(value, base):
     if os.path.isfile(file):
         record.update(file_stamp(file))
         state = 'same' if all(old.get(k) == record[k] for k in ('md5', 'bytes')) else ('changed' if 'md5' in old else 'new')
-        if state == 'same' and 'time' in old: record['time'] = old['time']   # a copy's time may differ: the first stands
+        if state == 'same' and 'time' in old: record['time'] = old['time']
     else:
         record.update({k: old[k] for k in ('md5', 'time', 'bytes') if k in old})
         state = 'missing'

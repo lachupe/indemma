@@ -29,7 +29,7 @@ they get processed and placed in our ticket system"). No machine keeps a cursor 
 after its ticket file exists (a failed write keeps it); one already filed as a MAPEDIT on any machine (its request_id in
 a committed ticket) is deleted by the next pull. Run from a checkout with main's tickets.
 
-The Worker's address comes from --url, INDEMMA_FINDS_URL or DEFAULT_URL (the deployed Worker); its admin token from
+The Worker's address comes from --url, INDEMMA_FINDS_URL or data/services.json's uploads (the deployed Worker); its admin token from
 INDEMMA_FINDS_ADMIN_TOKEN or the file ~/.config/indemma/finds-admin-token (the user's, never committed). The evidence goes
 to --out (default <keep>/finds/remote, tools/store_paths.py keep):
 
@@ -73,7 +73,6 @@ import service_addresses  # noqa: E402
 import task_index  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 
-DEFAULT_URL = service_addresses.address("uploads")
 TOKEN_FILE = Path(store_paths.user_config("finds-admin-token"))
 PAGE = 500
 DONE_BATCH = 100
@@ -447,7 +446,7 @@ def reject(worker: Worker, records: list[dict], out: Path, reason: str) -> None:
 def main(argv: list[str] | None = None, worker: Worker | None = None, root: Path = ROOT) -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--out", type=Path, default=None)
-    parser.add_argument("--url", default=store_paths.env("FINDS_URL", DEFAULT_URL))
+    parser.add_argument("--url", default=store_paths.env("FINDS_URL") or service_addresses.address("uploads"))
     sub = parser.add_subparsers(dest="command", required=True)
     sub.add_parser("pull", help="store the finds, clear requests already filed, count what waits")
     sub.add_parser("review", help="list the map requests waiting for review")

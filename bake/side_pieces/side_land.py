@@ -578,11 +578,11 @@ def grade_patch(land, way, seed):
 
 
 def grade_task(land, way, pieces):
-    """grade_way() of one way in a worker of grade_all(): ("plain", payload) for a way the walk rule passes or with no `pieces`, else as an
-    object of `pieces` (bake/join_pieces.Patches): ("kept", digest, source, stored bytes) where the way and all it reads in its window are
-    byte-equal, else ("made", digest, None, payload)."""
+    """grade_way() of one way, in a worker of grade_all() or in its own process: ("plain", payload) with no `pieces`, else as an object of
+    `pieces` (bake/join_pieces.Patches): ("kept", digest, source, stored bytes) where the way and all it reads in its window are byte-equal,
+    else ("made", digest, None, payload). Every way is an object, the ones the walk rule passes too: their grading is most of the pass."""
     seed = zlib.crc32(way["key"].encode("utf-8"))
-    if pieces is None or not steep(profile(land, way, HALF_LEN)[1], way_limits(way)[0]):
+    if pieces is None:
         return "plain", None, None, grade_patch(land, way, seed)
     dig = _way_digest(land, way, way_window(land, way))
     source, data = pieces.find(way["key"], dig)
@@ -591,12 +591,18 @@ def grade_task(land, way, pieces):
     return "made", dig, None, grade_patch(land, way, seed)
 
 
+WARM_MISSES = 400
+
+
 def grade_all(land, ways, pieces=None):
-    """Every way, in key order (seeded by its key), on the pool (piece_runner.in_order(): a way reads and sets the land in its window only,
-    way_window()). Returns {by: outcomes by kind (made, wild, water), points, steep: the ways left steep}. `pieces`: bake/join_pieces.Patches:
-    each way left steep by the walk rule an object (grade_task())."""
+    """Every way, in key order (seeded by its key): a way reads and sets the land in its window only (way_window()). Returns {by: outcomes by
+    kind (made, wild, water), points, steep: the ways left steep}. `pieces`: bake/join_pieces.Patches, each way an object (grade_task()).
+    With pieces kept from a run of the same code (Patches.warm()) the ways go one by one here, each kept one laid from its piece and only a
+    way whose window changed graded again; past WARM_MISSES such ways the rest go to the pool. Cold, all of them go to the pool
+    (piece_runner.in_order()). Both orders are the key order, so the land is the same bytes."""
     from bake.shared import piece_runner
     out = {"by": Counter(), "points": 0, "steep": [], "steps": []}
+    order = sorted(ways, key=lambda w_: w_["key"])
     if pieces is not None:
         pieces.preload()
 
@@ -622,8 +628,17 @@ def grade_all(land, ways, pieces=None):
             out["steps"].append(w.pop("steps"))
         if "notch" in w:
             out["steps"].append(w.pop("notch"))
-    piece_runner.in_order("side_land", sorted(ways, key=lambda w_: w_["key"]), lambda w: {"fine": way_window(land, w)},
-                          lambda w: grade_task(land, w, pieces), commit, {"fine": land.fine})
+    rest, made = order if pieces is None or not pieces.warm() else [], 0
+    for at, w in enumerate(order if not rest else ()):
+        task = grade_task(land, w, pieces)
+        commit(w, task)
+        made += task[0] == "made"
+        if made > WARM_MISSES:
+            rest = order[at + 1:]
+            break
+    if rest:
+        piece_runner.in_order("side_land", rest, lambda w: {"fine": way_window(land, w)}, lambda w: grade_task(land, w, pieces), commit,
+                              {"fine": land.fine})
     return out
 
 

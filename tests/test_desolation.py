@@ -1,11 +1,16 @@
 """bake/surface/desolation.py (FEAT.318 step 1): the merge order, the ignore list, the strong-basis yield of the cover state, burned and blighted never
 lent, the road condition floor by surface family, lc3_state kept, the vocab closed. Made-up rooms, no map numbers."""
+import gzip
 import json
 import os
+import shutil
 import sys
+import tempfile
 import unittest
+from unittest import mock
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake.shared import code_ran  # noqa: E402
 from bake.shared import cover_codecs as cc  # noqa: E402
 from bake.surface import cover_stage as cs  # noqa: E402
 from bake.surface import desolation as d  # noqa: E402
@@ -240,6 +245,70 @@ class OneRecord(unittest.TestCase):
                         text = handle.read()
                     found += ["%s: %s" % (os.path.relpath(path, root), word) for word in old if word in text]
         self.assertEqual(found, [])
+
+
+class ReadBack(unittest.TestCase):
+    """record() is a function of the map, the readings, the materials and the words: another process asking with every one of them and the code
+    the same reads it back and runs nothing; a changed room of the map, or changed readings, makes it again."""
+
+    FIXTURE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "fixtures", "parity", "map_seed")
+
+    def setUp(self):
+        self.tmp = tempfile.mkdtemp()
+        self.addCleanup(shutil.rmtree, self.tmp, True)
+        os.environ["MUME_CACHE"] = os.path.join(self.tmp, "cache")
+        self.addCleanup(os.environ.pop, "MUME_CACHE", None)
+        self.map = os.path.join(self.tmp, "map")
+        shutil.copytree(self.FIXTURE, self.map)
+        self.addCleanup(code_ran.clear_memos)
+        run = code_ran.step("desolation read-back")
+        run.__enter__()
+        self.addCleanup(run.__exit__, None, None, None)
+
+    def another_process(self):
+        code_ran.clear_memos()
+        with mock.patch.object(d, "run", wraps=d.run) as ran:
+            records, census = d.record(self.map)
+        return records, census, ran.call_count
+
+    def test_the_same_inputs_read_back_and_run_nothing(self):
+        first, census, ran = self.another_process()
+        self.assertEqual(ran, 1)
+        again, census_again, ran = self.another_process()
+        self.assertEqual(ran, 0)
+        self.assertEqual((again, census_again), (first, census))
+
+    def test_a_changed_room_of_the_map_runs_again(self):
+        self.another_process()
+        rooms = os.path.join(self.map, "rooms")
+        name = sorted(os.listdir(rooms))[0]
+        with open(os.path.join(rooms, name), encoding="utf-8") as handle:
+            text = handle.read()
+        with open(os.path.join(rooms, name), "w", encoding="utf-8") as handle:
+            handle.write(text.replace("\nname ", "\nname Ruined ", 1))
+        _records, _census, ran = self.another_process()
+        self.assertEqual(ran, 1)
+
+    def test_changed_readings_run_again(self):
+        readings = os.path.join(self.tmp, "readings_land.json.gz")
+        with gzip.open(cs.READINGS, "rt", encoding="utf-8") as handle:
+            text = handle.read()
+        with gzip.open(readings, "wt", encoding="utf-8") as handle:
+            handle.write(text)
+        with mock.patch.object(cs, "READINGS", readings):
+            _records, _census, ran = self.another_process()
+            self.assertEqual(ran, 1)
+            with gzip.open(readings, "wt", encoding="utf-8") as handle:
+                handle.write(text + "\n")
+            _records, _census, ran = self.another_process()
+        self.assertEqual(ran, 1)
+
+
+class Materials(unittest.TestCase):
+    def test_a_missing_materials_layer_is_refused(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(FileNotFoundError):
+                rs.load_materials(os.path.join(tmp, "no_materials.json"))
 
 
 if __name__ == "__main__":

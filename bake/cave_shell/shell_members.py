@@ -38,7 +38,8 @@ def record(rooms, frames):
 
 def shell_record(edges_path, map_path=None):
     """{"rooms": the rooms the cave shell draws, sorted, "frames": the frames it bakes in the waves' order} of members()."""
-    return record(*members(edges_path, map_path))
+    from bake.shared import world_io
+    return record(*members(world_io.edge_table(edges_path), map_path))
 
 
 def put(tx, rooms, frames):
@@ -62,8 +63,8 @@ def read(store_path):
         store.close()
 
 
-def put_step(store, edges_path, map_path=None):
-    rooms, frames = members(edges_path, map_path)
+def put_step(store, table, map_path=None):
+    rooms, frames = members(table, map_path)
     with store.tx() as tx:
         before = dict(tx.puts)
         after = put(tx, rooms, frames)

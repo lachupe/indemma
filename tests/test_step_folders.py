@@ -132,11 +132,11 @@ class Declared(unittest.TestCase):
                     problems.append(tag)
         self.assertEqual(problems, [])
 
-    def test_static_sums_hashes_row_data_files_for_ways_and_shell_members(self):
-        self.assertIn("data/cave_shell_waves.json", step_folders.static_sums("6c"))
-        self.assertIn("data/cave_shell_pilot.json", step_folders.static_sums("6c"))
+    def test_static_data_hashes_row_data_files_for_ways_and_shell_members(self):
+        self.assertIn("data/cave_shell_waves.json", step_folders.static_data("6c"))
+        self.assertIn("data/cave_shell_pilot.json", step_folders.static_data("6c"))
         for tag in ("6w", "8s"):
-            sums = step_folders.static_sums(tag)
+            sums = step_folders.static_data(tag)
             self.assertIn("data/props/ways.json", sums, tag)
             self.assertIn("tests/way_plate_ratchet.json", sums, tag)
         with tempfile.TemporaryDirectory() as tmp:
@@ -146,10 +146,10 @@ class Declared(unittest.TestCase):
                 with open(full, "w") as handle:
                     handle.write("v1\n")
             with mock.patch.object(manifest, "PROJECT", tmp):
-                first = step_folders.static_sums("6c")
+                first = step_folders.static_data("6c")
                 with open(os.path.join(tmp, "data/cave_shell_waves.json"), "w") as handle:
                     handle.write("v2\n")
-                second = step_folders.static_sums("6c")
+                second = step_folders.static_data("6c")
             self.assertNotEqual(first["data/cave_shell_waves.json"], second["data/cave_shell_waves.json"])
 
     def test_ways_steps_run_check_and_forget_against_real_recipe_declarations(self):
@@ -887,10 +887,10 @@ class NineWritesTheManifestOnly(unittest.TestCase):
                     bake_inputs.write_release(release, out, project=project)
                 os.makedirs(os.path.join(release, step_folders.DONE_LINKS))
                 with open(os.path.join(release, step_folders.DONE_LINKS, "a.json"), "w") as handle:
-                    json.dump({"format": step_folders.FORMAT, "code": {"x.py": "1"}, "static": {}, "reads": []}, handle)
+                    json.dump({"format": step_folders.FORMAT, "code": {"x.py": "1"}, "static": {}, "data": {"data/t.json": "2"}, "reads": []}, handle)
                 record = bake_inputs.write_release(release, out, project=project)
             self.assertEqual(os.listdir(out), ["manifest.json"])
-            self.assertEqual(record["code"], {"a": {"code": {"x.py": "1"}, "static": {}, "reads": []}})
+            self.assertEqual(record["code"], {"a": {"code": {"x.py": "1"}, "static": {}, "data": {"data/t.json": "2"}, "reads": []}})
 
 
 class VerifyDataFiles(unittest.TestCase):
