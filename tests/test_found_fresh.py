@@ -126,6 +126,38 @@ class FoundStatusTests(unittest.TestCase):
         self.write(self.found, valid_found(held={"a": 1}))
         self.assertTrue(self.status()[1][2].endswith("changed since the last run: run again"), self.status()[1][2])
 
+    def test_no_open_status_fails_on_open_or_corrupt_diff_and_passes_when_clear(self):
+        self.write(self.found, valid_found())
+        self.write(os.path.join(self.work, "found.run.json"), {"found": self.found, "md5": found_fresh.file_md5(self.found)})
+        self.write(os.path.join(self.work, "found.diff.json"), [{"n": 1, "type": "added"}])
+        with mock.patch("bake.layout_py.found_fresh.current_stamps", return_value=NOW):
+            code, _ = found_fresh.status("m", self.found, self.work, allow_open=False)
+            self.assertEqual(code, 1)
+            self.write(os.path.join(self.work, "found.diff.json"), [{"n": 1, "type": "added", "done": "accepted"}])
+            code, _ = found_fresh.status("m", self.found, self.work, allow_open=False)
+            self.assertEqual(code, 0)
+            with open(os.path.join(self.work, "found.diff.json"), "w", encoding="utf-8") as handle:
+                handle.write("{broken")
+            code, _ = found_fresh.status("m", self.found, self.work, allow_open=False)
+            self.assertEqual(code, 1)
+
+    def test_authoring_paths_includes_moved_rules_and_rule_settings(self):
+        paths_list = found_fresh.authoring_paths()
+        for expected in ("data/overlays", "tools/place_by_hand", "tools/found_gd", "tools/found.gd", "data/world/rule_settings.json"):
+            self.assertIn(expected, paths_list)
+        self.assertTrue(any(p.startswith("tools/found_gd/layout/") for p in paths_list))
+        self.assertTrue(any(p.startswith("tools/found_gd/ground/") for p in paths_list))
+
+    def test_accept_allow_empty_succeeds_only_on_valid_empty_diff(self):
+        from bake.layout_py import found_review
+        self.write(self.found, valid_found())
+        self.write(os.path.join(self.work, "found.run.json"), {"found": self.found, "md5": found_fresh.file_md5(self.found)})
+        self.write(os.path.join(self.work, "found.diff.json"), [])
+        self.assertEqual(found_review.main(["accept", "--all", "--allow-empty", "--found=" + self.found, "--dir=" + self.work]), 0)
+        self.assertEqual(found_review.main(["accept", "--all", "--found=" + self.found, "--dir=" + self.work]), 1)
+        os.remove(os.path.join(self.work, "found.diff.json"))
+        self.assertEqual(found_review.main(["accept", "--all", "--allow-empty", "--found=" + self.found, "--dir=" + self.work]), 1)
+
 
 if __name__ == "__main__":
     unittest.main()

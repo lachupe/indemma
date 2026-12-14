@@ -342,7 +342,9 @@ phase_specs() {
 map="$(python3 tools/store_paths.py map)"
 found() { tools/godot_slot.sh ./run.sh --headless --no-header --script tools/found.gd -- "$@"; }
 phase_found() {
-  if ! git diff --name-only "$found_base"...HEAD -- data/overlays tools/place_by_hand tools/found_gd/steps/bake_answer.gd tools/found_gd/steps/found_tool.gd tools/found.gd data/schemas/bake_answer.json src/shared/map | grep -q .; then
+  local triggers=()
+  mapfile -t triggers < <(python3 -m bake.layout_py.found_fresh --authoring-paths) || fail "found authoring paths"
+  if ! git diff --name-only "$found_base"...HEAD -- "${triggers[@]}" | grep -q .; then
     step "found left alone: no map edits and no change to its exports or its rules in the package"
     return 0
   fi
@@ -354,9 +356,9 @@ phase_found() {
   code=$?
   step "$band"
   (( code == 0 )) || fail "found diff has flagged entries past the band (found-run.log)"
-  python3 -m bake.layout_py.found_review accept --all > /dev/null 2>&1
+  python3 -m bake.layout_py.found_review accept --all --allow-empty > "$log_dir/found-accept.log" 2>&1 || fail "found accept (found-accept.log)"
   found "--map=$map" bake-input > /dev/null 2>&1 || fail "found bake-input"
-  python3 -m bake.layout_py.found_fresh --status "--map=$map" > "$log_dir/found-status.log" 2>&1 || fail "found status"
+  python3 -m bake.layout_py.found_fresh --status --no-open "--map=$map" > "$log_dir/found-status.log" 2>&1 || fail "found status (found-status.log)"
   git add data/overlays/found.json && git -c user.email=lachupe@gmail.com commit -q -m "found.json refreshed for package $name" || step "found unchanged"
 }
 phase_preflight() {
