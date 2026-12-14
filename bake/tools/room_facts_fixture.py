@@ -34,6 +34,7 @@ from bake.edges import transform_edges
 from bake.edges import edge_pieces
 from bake.rooms import transform_rooms
 from bake.shared import exit_rule, game_file, game_rows, godot_variant
+from bake.tools import fixture_edges
 from bake.edges import per_room
 from bake.room_rules.room_facts import overlay as overlay_mod
 from bake.room_rules.room_facts.catalogue import Catalogue
@@ -315,7 +316,7 @@ def edge_table(given, land=None):
 
 def write_edges(given, folder, land=None):
     out = os.path.join(folder, transform_edges.FILE)
-    transform_edges.write(edge_pieces.text(edge_table(given, land)), out)
+    fixture_edges.write(edge_pieces.text(edge_table(given, land)), out)
     return out
 
 
@@ -528,7 +529,7 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, expl
     transform_edges.checked(step, edge_out.pieces)
     edges_table = per_room.table_of(step, edge_out.pieces)
     edges_text = edge_pieces.text(edges_table)
-    transform_edges.write(edges_text, os.path.join(folder, transform_edges.FILE))
+    fixture_edges.write(edges_text, os.path.join(folder, transform_edges.FILE))
     if on_land:
         land_in2 = land_input.of_step("8s", selected_land, edges=edges_table, heights_on=story_on, people=people, front=front)
         made2, baked2 = run_pass(land_in2, None, None)

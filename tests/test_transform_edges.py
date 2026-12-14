@@ -47,17 +47,21 @@ def inputs(folder, rooms=None):
     return map_path, project
 
 
-def run(store_path, given, out):
+def run(store_path, given):
     map_path, project = given
     transform_edges.RUN.update(map=map_path)
     store = Store(store_path)
     try:
         fixture.put_layout(store, map_path)
-        counts = transform.run(transform_edges, store, map_path, out, os.path.join(project, "data/world/readings"), project, say=QUIET)
+        counts = transform.run(transform_edges, store, map_path, os.path.join(project, "data/world/readings"), project, say=QUIET)
         seq = int(store.db.execute("SELECT value FROM meta WHERE name='seq'").fetchone()[0])
     finally:
         store.close()
     return counts, seq
+
+
+def table_text(store_path, given):
+    return edge_pieces.text(edge_pieces.load_table(given[0], store_file=store_path))
 
 
 def read(path):
@@ -114,8 +118,8 @@ class TransformEdges(unittest.TestCase):
         cls.tmp = tempfile.mkdtemp(prefix="transform_edges_")
         cls.given = inputs(os.path.join(cls.tmp, "base"))
         cls.store = os.path.join(cls.tmp, "base.sqlite")
-        cls.out = os.path.join(cls.tmp, "base.json.gz")
-        cls.counts, _ = run(cls.store, cls.given, cls.out)
+        cls.counts, _ = run(cls.store, cls.given)
+        cls.base_text = table_text(cls.store, cls.given)
 
     @classmethod
     def tearDownClass(cls):
@@ -128,7 +132,7 @@ class TransformEdges(unittest.TestCase):
         shutil.copy(self.store, path)
         return folder, path
 
-    def untouched(self, path, out):
+    def untouched(self, path):
         store, base = Store(path), Store(self.store)
         try:
             self.assertEqual(Tx(store.db, 0).step("edges"), Tx(base.db, 0).step("edges"))
@@ -137,11 +141,9 @@ class TransformEdges(unittest.TestCase):
         finally:
             store.close()
             base.close()
-        self.assertFalse(os.path.exists(out))
 
-    def test_a_cold_run_puts_the_table_and_exports_the_run_outside_the_store(self):
-        self.assertEqual(edge_pieces.ungz(read(self.out)), outside(self.given))
-        self.assertTrue(os.path.exists(self.out[:-len(".json.gz")] + ".var"))
+    def test_a_cold_run_puts_the_table_matching_the_run_outside_the_store(self):
+        self.assertEqual(self.base_text, outside(self.given))
         self.assertIn("mume:101:west|", held(self.store, "edge"))
         self.assertTrue(held(self.store, per_room.READS))
 
@@ -150,11 +152,11 @@ class TransformEdges(unittest.TestCase):
         given = inputs(os.path.join(folder, "inputs"), renamed(9, "A cosy shop with a low door."))
         watched = Watched()
         with mock.patch.object(per_room, "run", watched):
-            run(path, given, os.path.join(folder, "inc.json.gz"))
-        cold = os.path.join(folder, "cold.json.gz")
-        run(os.path.join(folder, "cold.sqlite"), given, cold)
-        self.assertEqual(read(os.path.join(folder, "inc.json.gz")), read(cold))
-        self.assertEqual(edge_pieces.ungz(read(cold)), outside(given))
+            run(path, given)
+        cold_store = os.path.join(folder, "cold.sqlite")
+        run(cold_store, given)
+        self.assertEqual(table_text(path, given), table_text(cold_store, given))
+        self.assertEqual(table_text(cold_store, given), outside(given))
         (whole, made), = watched.runs
         self.assertFalse(whole)
         records = {key for kind, key in made.pieces if kind == "edge"}
@@ -168,19 +170,19 @@ class TransformEdges(unittest.TestCase):
         folder, path = self.copied("code")
         watched = Watched()
         with mock.patch.object(per_room, "run", watched), mock.patch.object(manifest, "static_code", lambda name, *a, **k: "another"):
-            run(path, self.given, os.path.join(folder, "out.json.gz"))
+            run(path, self.given)
         (whole, made), = watched.runs
         self.assertTrue(whole)
-        self.assertEqual(read(os.path.join(folder, "out.json.gz")), read(self.out))
+        self.assertEqual(table_text(path, self.given), self.base_text)
 
-    def test_an_unchanged_input_runs_nothing_and_exports(self):
+    def test_an_unchanged_input_runs_nothing_and_keeps_the_table(self):
         folder, path = self.copied("same")
         watched = Watched()
         with mock.patch.object(per_room, "run", watched):
-            counts, _ = run(path, self.given, os.path.join(folder, "out.json.gz"))
+            counts, _ = run(path, self.given)
         self.assertEqual(watched.runs, [])
         self.assertEqual(counts["changed"], 0)
-        self.assertEqual(read(os.path.join(folder, "out.json.gz")), read(self.out))
+        self.assertEqual(table_text(path, self.given), self.base_text)
 
     def test_a_failed_check_puts_nothing(self):
         given = inputs(os.path.join(self.tmp, "checks", "inputs"), renamed(9, "A shop again."))
@@ -189,10 +191,9 @@ class TransformEdges(unittest.TestCase):
                                     transform_edges.FaceHole)):
             with self.subTest(check=name):
                 folder, path = self.copied(name)
-                out = os.path.join(folder, "out.json.gz")
                 with patch, self.assertRaises(error):
-                    run(path, given, out)
-                self.untouched(path, out)
+                    run(path, given)
+                self.untouched(path)
 
     def test_the_kinds_it_put_before_are_removed(self):
         folder, path = self.copied("retired")
@@ -204,7 +205,7 @@ class TransformEdges(unittest.TestCase):
         finally:
             store.close()
         given = inputs(os.path.join(folder, "inputs"), renamed(9, "Retired kinds."))
-        run(path, given, os.path.join(folder, "out.json.gz"))
+        run(path, given)
         for kind in transform_edges.RETIRED:
             self.assertEqual(held(path, kind), [], kind)
 
@@ -213,7 +214,7 @@ class TransformEdges(unittest.TestCase):
         report = os.path.join(folder, "report.txt")
         transform_edges.RUN["report"] = report
         try:
-            run(path, self.given, os.path.join(folder, "out.json.gz"))
+            run(path, self.given)
         finally:
             transform_edges.RUN["report"] = None
         self.assertTrue(read(report).startswith(b"edges: "))
@@ -243,7 +244,7 @@ class OneWriter(unittest.TestCase):
     """By the syntax tree (Python) and by the call (GDScript, shell): no open()/gzip.open()/GzipFile() for writing of a path naming
     edges.json.gz outside the two writers; no def or call of merge/carry_marks outside coarse_bodies; no EdgeTable.patch(),
     touched_faces() or --rooms anywhere; no Godot edge producer."""
-    WRITERS = {os.path.join("bake", "edges", "transform_edges.py"), os.path.join("bake", "coarse_plan", "coarse_bodies.py")}
+    WRITERS = {os.path.join("bake", "coarse_plan", "coarse_bodies.py"), os.path.join("bake", "tools", "fixture_edges.py")}
     OPENERS = ("open", "GzipFile")
     DOOR_PATCH = re.compile(r"door_rebake|DoorRebake|edge_patch|door_patch|lay_patch|lay_refit|refit_header|side_refit|PATCH_PATH")
     ROOMS_MODE = re.compile(r"EdgeTable\.(patch|touched_faces)\(|^\s*static func (patch|touched_faces)\(|bake_edges\.gd\b.*--rooms")
@@ -291,13 +292,14 @@ class OneWriter(unittest.TestCase):
     def test_the_godot_producer_stays_deleted(self):
         self.assertFalse(os.path.exists(os.path.join(ROOT, "bake", "steps", "bake_edges.gd")))
         self.assertFalse(hasattr(transform_edges, "producer"))
+        self.assertFalse(hasattr(transform_edges, "write"))
 
     def test_store_only_run_writes_no_file_and_loads_exact_table(self):
         with tempfile.TemporaryDirectory(prefix="edges_store_only_") as tmp:
             given = inputs(os.path.join(tmp, "in"))
             store_path = os.path.join(tmp, "pieces.sqlite")
             before = set(os.listdir(tmp))
-            run(store_path, given, None)
+            run(store_path, given)
             self.assertEqual(set(os.listdir(tmp)) - before, {"pieces.sqlite"})
             loaded = edge_pieces.load_table(given[0], store_file=store_path)
             self.assertEqual(edge_pieces.text(loaded), outside(given))
@@ -329,7 +331,7 @@ class OneWriter(unittest.TestCase):
                     world_bake.edges_table_of(ctx)
                 with self.assertRaises(LookupError):
                     world_bake.edges_houses_of(ctx)
-            run(store_path, given, None)
+            run(store_path, given)
             ctx2 = SimpleNamespace(args=args)
             with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": store_path}):
                 table = world_bake.edges_table_of(ctx2)

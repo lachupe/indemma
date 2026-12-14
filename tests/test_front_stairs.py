@@ -42,7 +42,7 @@ STAIRS = {"2": {"up": stair([5.6, 4.5], "Room 2", "3")}, "3": {"down": stair([-5
 
 class EdgesWriteNone(unittest.TestCase):
     def run_edges(self, tmp, store):
-        edges_test.run(store, edges_test.inputs(os.path.join(tmp, "inputs")), os.path.join(tmp, "out", "edges.json.gz"))
+        edges_test.run(store, edges_test.inputs(os.path.join(tmp, "inputs")))
 
     def kinds(self, store_path):
         store = Store(store_path)
@@ -53,9 +53,11 @@ class EdgesWriteNone(unittest.TestCase):
 
     def test_the_edge_step_writes_no_front_stairs_file_and_puts_no_stair_piece(self):
         with tempfile.TemporaryDirectory() as tmp:
+            given = edges_test.inputs(os.path.join(tmp, "inputs"))
             store = os.path.join(tmp, "s.sqlite")
-            self.run_edges(tmp, store)
-            self.assertEqual(sorted(os.listdir(os.path.join(tmp, "out"))), ["edges.json.gz", "edges.var"])
+            before = set(os.listdir(tmp))
+            edges_test.run(store, given)
+            self.assertEqual(set(os.listdir(tmp)) - before, {"s.sqlite"})
             self.assertEqual([kind for kind, by in self.kinds(store) if "stair" in kind and by == transform_edges.NAME], [])
 
     def test_the_stair_pieces_the_edge_step_put_before_are_removed_by_its_next_run(self):

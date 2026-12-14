@@ -23,7 +23,7 @@ import sys
 from bake.edges import step as edges
 from bake.edges import edge_pieces
 from bake.inputs import transform
-from bake.shared import game_rows, piece_runner
+from bake.shared import piece_runner
 from bake.edges import checks, per_room
 from bake.room_rules.room_facts import reads
 from bake.props import pieces
@@ -31,7 +31,6 @@ from bake.room_rules.room_facts.catalogue import Catalogue
 from bake.room_rules.room_facts.layout import Layout, SPACE
 from bake.room_rules.room_facts.overlay import Overlay
 from bake.room_rules.room_facts.people import People
-from bake.shared.gzip_io import gzip_writer
 
 NAME = "edges"
 FILE = "edges.json.gz"
@@ -150,31 +149,16 @@ def faces_checked(records, rooms):
         raise FaceHole("edges: %d sides of rooms in no record: %s" % (len(holes), ", ".join(holes[:8])))
 
 
-def write(data, out):
-    folder = os.path.dirname(os.path.abspath(out))
-    os.makedirs(folder, exist_ok=True)
-    if os.path.islink(out):
-        os.unlink(out)
-    temporary = out + ".part"
-    with gzip_writer(temporary, compresslevel=-1) as handle:
-        handle.write(data)
-    os.replace(temporary, out)
-    game_rows.write(out)
-
-
 def table_pieces(tx):
     return {(kind, key): value for kind in edge_pieces.KINDS for key, value in tx.all(kind).items()}
 
 
-def export(tx, got, out, say=print):
+def export(tx, got, say=print):
     pieces = table_pieces(tx)
-    if out:
-        keys = {str(i): k for i, k in got.keys.items()}
-        write(edge_pieces.join(pieces, keys), out)
     if RUN["report"]:
         with open(RUN["report"], "w", encoding="utf-8") as handle:
             handle.write(per_room.report(None, pieces) + "\n")
-    say("edges: %d pieces of the table -> %s" % (len(pieces), out + " and its twin" if out else "store"))
+    say("edges: %d pieces of the table -> store" % len(pieces))
     return len(pieces)
 
 
@@ -183,13 +167,13 @@ def main(argv=None):
     from bake.shared.store import Store, store_path
     if argv is None and os.environ.get("PYTHONHASHSEED") != "0":
         os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, PYTHONHASHSEED="0"))
-    parser = transform.arguments("The edge table (every side of every room one edge) on the piece store: " + FILE + ".", False)
+    parser = transform.arguments("The edge table (every side of every room one edge) on the piece store: " + FILE + ".")
     parser.add_argument("--report", default=None, help="the step's report: edges by kind, the unplaced exits")
     a = parser.parse_args(argv)
     RUN.update(map=a.map or paths.map_path(), report=a.report)
     store = Store(a.store or store_path())
     try:
-        transform.run(sys.modules[__name__], store, RUN["map"], None, a.readings, ingest=not a.no_ingest)
+        transform.run(sys.modules[__name__], store, RUN["map"], a.readings, ingest=not a.no_ingest)
     except (edge_pieces.NoRoomKey, NotTheEmit, FaceHole, NoLayout, checks.Problems) as error:
         print("edges: %s; nothing put, no file written" % error, file=sys.stderr)
         return 1
