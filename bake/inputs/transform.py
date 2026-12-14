@@ -15,7 +15,7 @@ A transformer T (a module) declares:
     POOLED                               optional, True: compute() reads `got` only (tx is None) and a call's outputs are its own: the calls run
                                          in forked workers, a part each (bake/shared/piece_runner.py), the parent alone puts
     makers(kind, key, value)             the calls that make an output (the outputs index lists it under each)
-    export(tx, got, out)                 the file the bake reads, from the pieces
+    export(tx, got, out)                 the file the bake reads, from the pieces (or export(tx, got) when STORE_ONLY = True)
     SKIPPABLE                            optional, True: a WHOLE_MAP step none of whose INPUTS kinds changed since its cursor, with an equal code
                                          key (its STEP_CODE row must then name every data file the rules read), computes nothing and exports (step skip,
                                          FEAT.517 worker D).
@@ -37,7 +37,7 @@ PER_CALL = "per call"
 WHOLE_MAP = "whole map"     # the reading facts (ADR 0256: FABLE-REVIEW-S1 F1/F2, the step's old view and its data tables are not pieces)
 
 
-def run(T, store, map_path, out, readings_dir=None, project=None, say=print, ingest=True):
+def run(T, store, map_path, out=None, readings_dir=None, project=None, say=print, ingest=True):
     """One run of transformer T: returns its counts (rooms, woken, computed, outputs changed, the export's own result)."""
     from bake.shared.common import PROJECT
     project = project or PROJECT
@@ -71,7 +71,7 @@ def run(T, store, map_path, out, readings_dir=None, project=None, say=print, ing
                 tx.remove(kind, key, T.NAME)
                 tx.unmake(T.NAME, kind, key)
             changed = sum(tx.puts[k] - before[k] for k in ("changed", "removed"))
-            result = T.export(tx, got, out, say=say)
+            result = T.export(tx, got, say=say) if getattr(T, "STORE_ONLY", False) else T.export(tx, got, out, say=say)
         tx.set_step(T.NAME, kept.settle(tx, run))
     counts = {"rooms": len(got.keys), "woken": len(calls), "computed": len(produced), "changed": changed}
     say("%s: %s" % (T.NAME, kept.line(max(0, len(got.keys) - len(calls)) if kept.current else 0, len(calls) if not kept.current else 0)))
@@ -92,7 +92,7 @@ def compute(T, calls, tx, got):
     return out
 
 
-def arguments(description, default_out):
+def arguments(description, default_out=False):
     parser = argparse.ArgumentParser(description=description)
     parser.add_argument("--map", default=None)
     if default_out is not False:

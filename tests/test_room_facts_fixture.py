@@ -42,7 +42,7 @@ class FixtureSurfaceCuts(unittest.TestCase):
             self.assertIsNotNone(ground.cuts)
             self.assertEqual(int(ground.cuts[2, 3]), 1)
 
-    def test_disk_land_adapter_honors_mume_cuts_off_and_reuses_attached_surface(self):
+    def test_disk_land_adapter_reloads_under_mume_cuts_off_and_keeps_attached_surface_cuts(self):
         land_dir = made_land(os.path.join(self.tmp.name, "land"), land={(2, 0): 3.0})
         with mock.patch.dict(os.environ, {"MUME_CUTS": "on"}):
             with_cuts = room_facts_fixture.land_of({}, self.tmp.name, land=land_dir)

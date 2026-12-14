@@ -36,6 +36,7 @@ NAME = "edges"
 FILE = "edges.json.gz"
 REACH = transform.WHOLE_MAP
 SKIPPABLE = True
+STORE_ONLY = True
 LAYOUT, LAYOUT_SPACE, META, PROPS = "layout_room", "layout_space", "meta", "props_room"
 INPUTS = ("room", "exit", "cell", "entry", "people", LAYOUT, LAYOUT_SPACE, PROPS)
 OUTPUT = "edge"
@@ -153,9 +154,7 @@ def table_pieces(tx):
     return {(kind, key): value for kind in edge_pieces.KINDS for key, value in tx.all(kind).items()}
 
 
-def export(tx, got, out, say=print):
-    if out:
-        raise ValueError("edges: step 3 writes to the store only, not %s" % out)
+def export(tx, got, say=print):
     pieces = table_pieces(tx)
     if RUN["report"]:
         with open(RUN["report"], "w", encoding="utf-8") as handle:
@@ -169,13 +168,13 @@ def main(argv=None):
     from bake.shared.store import Store, store_path
     if argv is None and os.environ.get("PYTHONHASHSEED") != "0":
         os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, PYTHONHASHSEED="0"))
-    parser = transform.arguments("The edge table (every side of every room one edge) on the piece store: " + FILE + ".", False)
+    parser = transform.arguments("The edge table (every side of every room one edge) on the piece store: " + FILE + ".")
     parser.add_argument("--report", default=None, help="the step's report: edges by kind, the unplaced exits")
     a = parser.parse_args(argv)
     RUN.update(map=a.map or paths.map_path(), report=a.report)
     store = Store(a.store or store_path())
     try:
-        transform.run(sys.modules[__name__], store, RUN["map"], None, a.readings, ingest=not a.no_ingest)
+        transform.run(sys.modules[__name__], store, RUN["map"], readings_dir=a.readings, ingest=not a.no_ingest)
     except (edge_pieces.NoRoomKey, NotTheEmit, FaceHole, NoLayout, checks.Problems) as error:
         print("edges: %s; nothing put, no file written" % error, file=sys.stderr)
         return 1

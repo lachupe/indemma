@@ -1719,6 +1719,7 @@
   "bake.tools.door_shapes_check",
   "bake.tools.doors_census",
   "bake.tools.edges_proof",
+  "bake.tools.fixture_edges",
   "bake.tools.ground_census",
   "bake.tools.ground_spikes",
   "bake.tools.influence",

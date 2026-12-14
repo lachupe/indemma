@@ -47,13 +47,14 @@ def inputs(folder, rooms=None):
     return map_path, project
 
 
-def run(store_path, given, out=None):
+def run(store_path, given):
     map_path, project = given
     transform_edges.RUN.update(map=map_path)
     store = Store(store_path)
     try:
         fixture.put_layout(store, map_path)
-        counts = transform.run(transform_edges, store, map_path, out, os.path.join(project, "data/world/readings"), project, say=QUIET)
+        counts = transform.run(transform_edges, store, map_path, readings_dir=os.path.join(project, "data/world/readings"),
+                               project=project, say=QUIET)
         seq = int(store.db.execute("SELECT value FROM meta WHERE name='seq'").fetchone()[0])
     finally:
         store.close()
@@ -219,13 +220,6 @@ class TransformEdges(unittest.TestCase):
             transform_edges.RUN["report"] = None
         self.assertTrue(read(report).startswith(b"edges: "))
 
-    def test_passing_a_file_output_path_is_refused(self):
-        folder, path = self.copied("refused-out")
-        out = os.path.join(folder, "edges.json.gz")
-        with self.assertRaises(ValueError):
-            run(path, self.given, out)
-        self.assertFalse(os.path.exists(out))
-
 
 class StepKey(unittest.TestCase):
     HELD = ("bake/edges/land_ask.py", "bake/edges/land_if.py", "bake/edges/checks.py", "bake/room_rules/wall_kits.py")
@@ -251,7 +245,7 @@ class OneWriter(unittest.TestCase):
     """By the syntax tree (Python) and by the call (GDScript, shell): no open()/gzip.open()/GzipFile() for writing of a path naming
     edges.json.gz outside the two writers; no def or call of merge/carry_marks outside coarse_bodies; no EdgeTable.patch(),
     touched_faces() or --rooms anywhere; no Godot edge producer."""
-    WRITERS = {os.path.join("bake", "coarse_plan", "coarse_bodies.py"), os.path.join("bake", "tools", "room_facts_fixture.py")}
+    WRITERS = {os.path.join("bake", "coarse_plan", "coarse_bodies.py"), os.path.join("bake", "tools", "fixture_edges.py")}
     OPENERS = ("open", "GzipFile")
     DOOR_PATCH = re.compile(r"door_rebake|DoorRebake|edge_patch|door_patch|lay_patch|lay_refit|refit_header|side_refit|PATCH_PATH")
     ROOMS_MODE = re.compile(r"EdgeTable\.(patch|touched_faces)\(|^\s*static func (patch|touched_faces)\(|bake_edges\.gd\b.*--rooms")
@@ -300,13 +294,14 @@ class OneWriter(unittest.TestCase):
         self.assertFalse(os.path.exists(os.path.join(ROOT, "bake", "steps", "bake_edges.gd")))
         self.assertFalse(hasattr(transform_edges, "producer"))
         self.assertFalse(hasattr(transform_edges, "write"))
+        self.assertTrue(transform_edges.STORE_ONLY)
 
     def test_store_only_run_writes_no_file_and_loads_exact_table(self):
         with tempfile.TemporaryDirectory(prefix="edges_store_only_") as tmp:
             given = inputs(os.path.join(tmp, "in"))
             store_path = os.path.join(tmp, "pieces.sqlite")
             before = set(os.listdir(tmp))
-            run(store_path, given, None)
+            run(store_path, given)
             self.assertEqual(set(os.listdir(tmp)) - before, {"pieces.sqlite"})
             loaded = edge_pieces.load_table(given[0], store_file=store_path)
             self.assertEqual(edge_pieces.text(loaded), outside(given))
@@ -338,7 +333,7 @@ class OneWriter(unittest.TestCase):
                     world_bake.edges_table_of(ctx)
                 with self.assertRaises(LookupError):
                     world_bake.edges_houses_of(ctx)
-            run(store_path, given, None)
+            run(store_path, given)
             ctx2 = SimpleNamespace(args=args)
             with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": store_path}):
                 table = world_bake.edges_table_of(ctx2)

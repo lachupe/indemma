@@ -46,11 +46,6 @@ def proof(name, ok, detail=""):
         failures.append(name)
 
 
-def read(path):
-    with open(path, "rb") as handle:
-        return handle.read()
-
-
 def copy_store(src, dst):
     for suffix in ("", "-wal", "-shm"):
         if os.path.exists(dst + suffix):
@@ -65,8 +60,11 @@ def steps(store_path, map_path, work_dir, label):
     store = Store(store_path)
     try:
         for T in STEPS:
-            target = None if T is transform_edges else os.path.join(work_dir, "%s.%s.out" % (label, T.NAME))
-            counts = transform.run(T, store, map_path, target, say=lambda line: None)
+            if T is transform_edges:
+                counts = transform.run(T, store, map_path, say=lambda line: None)
+            else:
+                target = os.path.join(work_dir, "%s.%s.out" % (label, T.NAME))
+                counts = transform.run(T, store, map_path, target, say=lambda line: None)
             say("  %s %s: %s" % (label, T.NAME, json.dumps({k: v for k, v in counts.items() if k != "export"}, sort_keys=True)))
         seq = int(store.db.execute("SELECT value FROM meta WHERE name='seq'").fetchone()[0])
         return store.db.execute("SELECT kind, key, new_hash IS NULL FROM journal WHERE seq=? AND by='edges' ORDER BY kind, key", (seq,)).fetchall()

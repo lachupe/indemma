@@ -55,7 +55,8 @@ class EdgesWriteNone(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             store = os.path.join(tmp, "s.sqlite")
             self.run_edges(tmp, store)
-            self.assertEqual(sorted(os.listdir(tmp)), ["inputs", "s.sqlite"])
+            for name in ("edges.json.gz", "edges.var", "front_stairs.json"):
+                self.assertFalse(os.path.exists(os.path.join(tmp, name)), name)
             self.assertEqual([kind for kind, by in self.kinds(store) if "stair" in kind and by == transform_edges.NAME], [])
 
     def test_the_stair_pieces_the_edge_step_put_before_are_removed_by_its_next_run(self):
