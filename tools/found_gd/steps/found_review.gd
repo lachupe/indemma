@@ -1,13 +1,6 @@
 class_name FoundReview
 extends RefCounted
 
-# The found tool's review of a run (section 4 of docs/current/map-knowledge.md, "The found layer"): the diff from the stored
-# file to a run's answers, the numbered lines a person reads, and accepting or turning down entries into found.json. Only
-# tools/found_gd/steps/found_tool.gd and the found tests call it, so it is not in the game's code (ARCH.16: it was FoundLayer's, which the
-# game loads, and which named SpaceRules to hand the stored spaces on; the game and the review no longer share a file).
-#
-# Threads: nothing here keeps state.
-
 ## The diff types about a space's field, and the field each changes.
 const SPACE_TYPES: Dictionary = {"rooms": "rooms", "front": "front", "name": "name", "kind": "kind", "parent": "parent"}
 

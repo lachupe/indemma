@@ -3,21 +3,6 @@ extends "res://tests/test_support.gd"
 
 const SeedMaps = preload("res://tests/seed_maps.gd")
 
-# The found tool (tools/found.gd over tools/found_gd/steps/found_tool.gd; docs/current/map-knowledge.md, "The found layer"), on the made-up
-# map of tests/local_spaces_maps.gd, synthetic, with a layer of its own as the shipped spaces layer.
-#
-# The first run is a migration: nothing is stored, so every space the rules find is proposed as added under today's id
-# (as a file writes it), with the skies that differ from their terrain's, and the stored form read back and bound as a
-# load binds it gives the rules' own result (the migration check). The files have the found layer's shape: the header
-# with the map's hash and the steps, a line for each space. Accepting everything writes found.json; a second run over
-# it proposes nothing. Then found.json is changed by hand (a space taken out, one renamed, a sky added): the third run
-# proposes the three back; accept and reject refuse a found.json changed since the run; the rename rejected is held,
-# the space rejected is turned down in the spaces layer, the sky accepted; and a fourth run proposes nothing. Status
-# says fresh; the steps and verbs of later landings are refused. Every run takes step 5 (the rule's moves; landing 5),
-# and its check holds: the made-up map laid out from the stored form stands as the rule laid it out.
-#
-#   ./run.sh --headless --script tests/found_tool_smoke.gd
-
 const FoundTool = preload("res://tools/found_gd/steps/found_tool.gd")
 const LocalSpaces = preload("res://tests/local_spaces_maps.gd")
 

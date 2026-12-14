@@ -1,69 +1,5 @@
 extends RefCounted
 
-# The logic of tools/found.gd (docs/current/map-knowledge.md, "The found layer"; TODO R.4): the found tool, which runs the
-# space rules and the facts once, offline, and keeps what they found as shipped data in data/overlays/found.json, so
-# that a load can read it instead of finding it again (landing 4). Only this tool writes found.json; FoundLayer
-# (tools/found_gd/layout/found_layer.gd) holds the file's format, the matcher that keeps a space's id from run to run and the diff.
-#
-#   run [--steps=1-5] [--scores]    steps 1-5 of the design: (1) the keys, every room by the key that outlasts an
-#                                   export (OverlayKeys.stable_key()), every space by today's id as a file writes it
-#                                   (OverlayKeys.portable_space_id()); (2) the facts from words and flags: the maze
-#                                   rooms (any RANDOM exit,
-#                                   the user's definition, 2026-10-01) and the rooms up a tree by their words
-#                                   (E-15's word part); (3) the sky (K-1 to K-4) over MMapper's grid with the shipped
-#                                   layers' statements, kept where it is not the terrain's own; (4) the space rules,
-#                                   SpaceRules.run() unchanged, their finds given their stored ids by the matcher;
-#                                   (5) the rule's moves on MMapper's grid, from one layout of the map with the
-#                                   shipped layers (LayoutPipeline.relayout(), the rules' spaces): L-4's detached
-#                                   groups and L-2's rivers under their bridges as `position`s with `origin: "rule"`,
-#                                   with what the load needs to make them again in the rule's order (`found.move`,
-#                                   `found.under`), and the rooms of water a deck may stand in (`found.banks`).
-#                                   --steps=1-4 leaves the stored moves as they are.
-#                                   Writes .found/found.next.json (the file as it would be with every proposal taken)
-#                                   and .found/found.diff.json (one entry per change), and checks the stored form:
-#                                   read back and bound as a load binds it, it must give the rules' own spaces, rooms,
-#                                   anchors and parents ("the migration check"; any difference is a bug, exit 1),
-#                                   and, with step 5, the map laid out again from the file as written must stand
-#                                   exactly as the rule laid it out ("the step-5 check", LayoutPipeline.fingerprint(),
-#                                   the moves, the rivers and the decks; a difference is a bug, exit 1)
-#                                   A run takes no step that reads the baked land: the placement answers are step 8's
-#                                   (found_land.json, bake/layout_py/found_tool.py), so found.json has no land stamp.
-#   review, accept, reject          python3 -m bake.layout_py.found_review (the last run's entries, read and decided in Python);
-#                                   decide() stays here for refresh's accept until refresh is ported
-#   status                          found.json's header, and with --map whether it is fresh for that map, these rules
-#                                   and the shipped layers' statements; the entries of the last run still open. Kept for
-#                                   refresh's last step; the shell asks python3 -m bake.layout_py.found_fresh --status
-#   bake-input [--out=FILE]         the `bake` section (landing 7, section 7): what tools/world_bake.py reads, and with
-#                                   --out the list its --spaces and the Pandora and relief tools take. The map laid out as a load lays it out (LayoutPipeline.load()
-#                                   over found.json and the shipped layers, the user's overlay never), every space standing
-#                                   in the world with its rule, anchor, rooms and footprint, where the rooms of the world
-#                                   stand off MMapper's cell (`positions`) and the rectangles that are not a cell (`rects`),
-#                                   in the shape the retired `spaces.gd rooms` wrote before landing 8 (map ids), stamped `layers` with the hash of the
-#                                   layers' positions, sizes and spaces (RoomPositions.inputs_fingerprint()). Written into
-#                                   found.json; with --out=FILE, as that file's exact bytes instead (found.json untouched).
-#                                   One load, not a run: a hand's edit to layout_hand.json changes what the bake needs with no
-#                                   rule changing. An `accept` that changes the spaces or the moves clears the stamp, so
-#                                   that the bake refuses the section until this runs again.
-#
-#   refresh --since=DIR[,DIR...] [--dry-run]
-#                                   the whole round after a layer changed, taking nothing it cannot explain: run, every
-#                                   entry with the change to a shipped layer since DIR that explains it, accept (only
-#                                   when all are explained), bake-input, status. tools/found_refresh.sh is its door,
-#                                   which makes DIR from git; refresh() below has the rules of an explanation.
-#
-# The reference a run measures the stored form by is laid out from the run's own spaces under the ids its matcher gave
-# them (matched_rules(), TODO FIX.88): the ids the file holds and a hand's statement names. The step-2 facts
-# (`ways`, `maze`, `aloft`) are in found.next.json but FoundLayer's diff has no entry type for them yet, so no review
-# can accept them and found.json holds the spaces and the skies only.
-#
-# The tool reads the map and the shipped layers (MapOverlay.DEFAULTS but found.json, every file as base) and never the user's overlay:
-# what it finds ships. Steps 1-4 read MMapper's grid alone; step 5 lays the map out through LayoutPipeline.
-# Accept and reject refuse a diff made against another found.json than the one on disk (run again).
-#
-# Paths: --found=PATH (data/overlays/found.json), --spaces=PATH (the layer a rejection is written to,
-# data/overlays/layout_hand.json), --layers=A,B (the shipped layers read; MapOverlay.DEFAULTS), --dir=PATH (res://.found,
-# gitignored). A test gives its own. Exit codes: 0 done; 1 refused or failed; 2 a usage or load error.
-
 const DONE: int = 0
 const REFUSED: int = 1
 const USAGE: int = 2
@@ -88,7 +24,7 @@ const USAGE_TEXT: String = """Usage: ./run.sh --headless --no-header --script to
   status                                  (with --map: fresh or stale, and why)
   bake-input [--out=FILE]                 (needs --map; the `bake` section of found.json, or the bake's input file)
   refresh --since=DIR [--commits=FILE] [--dry-run]   (needs --map; tools/found_refresh.sh is its door)
-See the header of tools/found_gd/steps/found_tool.gd and the found layer section of docs/current/map-knowledge.md."""
+See the found layer section of docs/current/map-knowledge.md."""
 const FLAGS_TAKEN: Array[String] = ["--map=", "--found=", "--spaces=", "--layers=", "--dir=", "--steps=", "--type=",
 	"--rule=", "--flag=", "--why=", "--out=", "--since=", "--commits=", "--people="]
 const SWITCHES: Array[String] = ["--json", "--all", "--unflagged", "--scores", "--dry-run"]

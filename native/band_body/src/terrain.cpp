@@ -1,6 +1,3 @@
-// TerrainFacts.ground_height() and drawn_height() (tools/found_gd/ground/terrain_facts.gd) with what they read of MapElevation
-// (lift_at(), side_lift(), piece_height(), tools/found_gd/ground/map_elevation.gd), and RoomHedges.hedge_noise(): a line-for-line
-// port, the same numbers to the bit. A change there is a change here (tests/native_bands_smoke.gd compares them).
 #include "common.h"
 
 namespace nb {
