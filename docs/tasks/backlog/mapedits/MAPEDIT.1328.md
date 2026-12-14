@@ -114,3 +114,10 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+Outcome 2026-12-14 (branch `mapedit/remeasure-one-room`, single-room remeasure edit):
+- **Change:** `tools/place_by_hand/hand_20261214_burial_mound_top.json` applied to `data/overlays/layout_hand.json` (plus `tools/place_by_hand/applied/hand-20261214-burial-mound-top.json`). Moves `3980` (`mume:203061`, Top of the Burial Mound) in `space:a-space-in-fornost-1` from [203, -10, 1] to [202, -10, 1]: one west and one up of The Burial Mound 3979 (203, -10, 0), the room its way down leads to.
+- **Proof:** `place_by_hand.py check --drift` (spec only), `apply --dry-run`, `apply`, `check` run: zero clashes, stale or lost lines. `place_by_hand_probe.gd --probe` over all 30057 rooms, layer before and after: only 3980 moved; 3979 differs only in its up-exit record; stale, unbound and warnings equal. The one space that differs is `space:a-space-in-fornost-1`: miniature scale 1/11 to 1/12 (box 11 to 12 cells wide), the expected result of the west move. Details: storage/tmp/remeasure/EXPECTED.md.
+- **Whole-room check:** the room is a dead end with one way, down. It now stands a cell west of 3979, so the way down is diagonal (down and east) and `check` lists it as an exit that does not meet; the stair drawing for such ways is FIX.791 and FIX.795 work, as with MAPEDIT.1263. The words of the ticket (one west, 1U 1W of the lower room) are met on the layout; the look waits for the bake.
+- **Undo:** drop `tools/place_by_hand/hand_20261214_burial_mound_top.json` and the line `mume:203061` in `data/overlays/layout_hand.json`.
+- **Visual acceptance:** pending (after bake).
