@@ -178,7 +178,7 @@ def module_functions(tree, module, source):
     return {name: sig for name, sig in functions.items() if name not in rebound}, unknown - rebound
 
 
-def bind_imports(body, env, source, package):
+def bind_imports(body, env, source, package, module=None):
     modules, functions = dict(env[0]), dict(env[1])
     for node in own_statements(body):
         if isinstance(node, ast.Import):
@@ -198,7 +198,7 @@ def bind_imports(body, env, source, package):
                 if source.is_module(whole):
                     modules[local] = whole
                 elif source.is_module(base):
-                    functions[local] = (base, alias.name)
+                    functions[local] = (base, [alias.name])
     for node in own_statements(body):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             modules.pop(node.name, None)
@@ -206,6 +206,30 @@ def bind_imports(body, env, source, package):
         elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
             modules.pop(node.id, None)
             functions.pop(node.id, None)
+    stores = {}
+    for node in own_statements(body):
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+            stores[node.id] = stores.get(node.id, 0) + 1
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            stores[node.name] = stores.get(node.name, 0) + 1
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            for alias in node.names:
+                local = alias.asname or alias.name.split(".")[0]
+                stores[local] = stores.get(local, 0) + 1
+    if module:
+        for node in body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and stores.get(node.name) == 1:
+                functions[node.name] = (module, [node.name])
+    for node in own_statements(body):
+        if not (isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)):
+            continue
+        name, parts = node.targets[0].id, dotted(node.value)
+        if stores.get(name) != 1 or not parts or parts[0] == name:
+            continue
+        if parts[0] in modules:
+            functions[name] = (modules[parts[0]], parts[1:])
+        elif parts[0] in functions:
+            functions[name] = (functions[parts[0]][0], functions[parts[0]][1] + parts[1:])
     return modules, functions
 
 
@@ -267,6 +291,9 @@ def follow(module, names, source, depth=0):
     tree = source.tree(module)
     functions, unknown = module_functions(tree, module, source)
     name = names[0]
+    if any(isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and node.name == name for node in tree.body) \
+            and name not in functions and name not in unknown:
+        return None
     if len(names) == 1:
         if name in unknown:
             return ("unknown", module, name)
@@ -286,7 +313,7 @@ def follow(module, names, source, depth=0):
     return follow(entry[1], [entry[2]] + names[1:], source, depth + 1)
 
 
-def problems_in(tree, label, source, package=""):
+def problems_in(tree, label, source, package="", module=None):
     found, unresolved = [], []
 
     def check(call, env):
@@ -295,7 +322,7 @@ def problems_in(tree, label, source, package=""):
         if parts and len(parts) > 1 and parts[0] in env[0]:
             target = follow(env[0][parts[0]], parts[1:], source)
         elif parts and len(parts) == 1 and parts[0] in env[1]:
-            target = follow(env[1][parts[0]][0], [env[1][parts[0]][1]], source)
+            target = follow(env[1][parts[0]][0], env[1][parts[0]][1], source)
         if target is None or target[0] == "unknown":
             if target is not None:
                 unresolved.append("%s:%d %s.%s" % (label, call.lineno, target[1], target[2]))
@@ -357,7 +384,7 @@ def problems_in(tree, label, source, package=""):
         for child in ast.iter_child_nodes(node):
             visit(child, env)
 
-    module_env = bind_imports(tree.body, ({}, {}), source, package)
+    module_env = bind_imports(tree.body, ({}, {}), source, package, module)
     for statement in tree.body:
         visit(statement, module_env)
     return found, unresolved
@@ -372,7 +399,7 @@ class BakeCallArity(unittest.TestCase):
             relative = os.path.relpath(path, ROOT)
             module = relative[:-3].replace(os.sep, ".")
             package = module[:-len(".__init__")] if module.endswith(".__init__") else module.rpartition(".")[0]
-            wrong, unknown = problems_in(tree, relative, repo, package)
+            wrong, unknown = problems_in(tree, relative, repo, package, module)
             found += wrong
             unresolved += unknown
         self.assertEqual(found, [])
@@ -410,7 +437,7 @@ class Checker(unittest.TestCase):
 
     def problems(self, text):
         source = Sources(dict(self.LIBRARY, user=text))
-        return problems_in(source.tree("user"), "user", source)
+        return problems_in(source.tree("user"), "user", source, "", "user")
 
     def wrong(self, text):
         return len(self.problems(text)[0])
@@ -436,6 +463,11 @@ class Checker(unittest.TestCase):
         self.assertEqual(self.wrong("import again as a\na.inner.pair()\n"), 1)
         self.assertEqual(self.wrong("from again import pair\npair()\n"), 1)
         self.assertEqual(self.wrong("import again as a\na.twin()\n"), 1)
+
+    def test_an_alias_and_an_own_function_are_checked_where_they_are_called(self):
+        self.assertEqual(self.wrong("import lib as l\np = l.pair\np()\n"), 1)
+        self.assertEqual(self.wrong("import lib as l\ndef f():\n    q = l.pair\n    return q()\n"), 1)
+        self.assertEqual(self.wrong("def own(a):\n    return a\nown()\n"), 1)
 
     def test_a_method_does_not_see_its_class_names(self):
         self.assertEqual(self.wrong("import lib as l\nclass C:\n    l = None\n    def m(self):\n        return l.pair()\n"), 1)
