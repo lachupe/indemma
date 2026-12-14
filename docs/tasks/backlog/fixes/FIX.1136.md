@@ -11,7 +11,7 @@ owner: "unassigned"
 # FIX.1136 — build.sh export: xvfb-run -a fails on a stale display lock (exit 1, clean log)
 ## Goal and scope
 
-tools/release/build.sh runs the export under `xvfb-run -a`. `-a` picks the first display without a `/tmp/.X<n>-lock`; a stale lock (dead pid) on :99 made it pick :100, where an orphaned lockless Xvfb from 2026-12-03 still listened. The new Xvfb died at once ("server already running"), Godot ran without it and exited 0 (godot-slots runs.log code=0), and xvfb-run's cleanup `kill` of the dead server failed under `set -e`, exit 1: "build.sh: the export failed" with a clean export.log.
+tools/release/build.sh runs the export under `xvfb-run -a`. `-a` picks the first display without a X display lock file (`.X<n>-lock` in the system temp folder); a stale lock (dead pid) on :99 made it pick :100, where an orphaned lockless Xvfb from 2026-12-03 still listened. The new Xvfb died at once ("server already running"), Godot ran without it and exited 0 (godot-slots runs.log code=0), and xvfb-run's cleanup `kill` of the dead server failed under `set -e`, exit 1: "build.sh: the export failed" with a clean export.log.
 
 Fact and owner: release export (tools/release/build.sh, export_presets.cfg); owner the release role.
 
@@ -22,7 +22,7 @@ Fact and owner: release export (tools/release/build.sh, export_presets.cfg); own
 
 ## Validation
 
-Reproduce: a stale /tmp/.X99-lock and a server on :100 without a lock; build.sh's export must start or say the display failed.
+Reproduce: a stale lock file for display 99 and a server on :100 without a lock; build.sh's export must start or say the display failed.
 
 ## Decisions and evidence
 
