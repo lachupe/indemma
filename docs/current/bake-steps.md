@@ -124,11 +124,14 @@ Three things answer "did this step's code change", and they are not the same:
 
 ### Who calls it
 
-- **A release**: `bake/release.sh --run` (found refresh, every step, verify, place into `data/world`, store push). It
-  commits nothing; its last line names the files to commit (`python3 -m bake.bake_inputs commits`).
-- **A landing**: `tools/land.sh --bake` runs `release.sh --run --no-found` after the merge when `python3 -m bake.needs`
-  says the tree's bake is stale; `--bake-resume`, `--bake-from` and `--bake-manual` pass a resume on; `--defer-bake`
-  records the difference in `data/world/bake_pending.json` and lands without baking. `tools/land_package.sh` uses both.
+- **A release** starts with a read-only check of the found layer and readings' sides. `bake/release.sh --run`
+  runs the steps, verifies the result, places it in `data/world` and pushes the world pack.
+  `python3 -m bake.bake_inputs commits` lists the files for the landing to commit.
+- **A landing** with `tools/land.sh --bake` runs the release after the merge when `python3 -m bake.needs`
+  reports a stale world. The flags `--bake-resume`, `--bake-from` and `--bake-manual` control a resume.
+- **A deferred bake** leaves a temporary record named `bake_pending.json` in `data/world/`.
+  `tools/land.sh --defer-bake` commits the outstanding differences there. The next successful bake landing
+  removes the record in the same commit that updates the world.
 - **A trial**: `release.sh --run --out=DIR` (no found refresh, no push); `tools/preview_bake.sh` runs it with
   `--no-verify`.
 - **Is a bake needed?** `bake/needs.py` compares the world's `manifest.json` with the tree and names the steps each
@@ -157,8 +160,6 @@ from the cold proof of the tail split on 12-13; steps ported off Godot on 12-13 
 
 | Tag | Name | Engine | Cold | Reads | Writes |
 |---|---|---|---|---|---|
-| 1 | found refresh | Godot (`tools/found.gd`) | ~60 s (12-04) | map, overlays, layout code | `data/overlays/found.json` (committed) |
-| 1s | readings' sides | Python | small | map, readings | `data/overlays/readings_sides.json` (committed) |
 | 1m | area masks | Python | 5 s | store `room.pm` | store `area_mask` |
 | 1r | relief stamp | Python | 3 s | store `area_mask`, `data/world/relief.json` | store `relief` |
 | 2 | reading facts | Python | 14 s | store `room.pm`, `reading` | store `fact` |
@@ -213,16 +214,12 @@ readings into the store (kinds `room`, `room.pm`, `room.rr`, `exit`, `cell`, `en
 That is why `release.sh` passes `--no-ingest` to steps 2, 2p, props, 3l, 3 and 3r: they read the ingested pieces and put
 none. A transformer run by hand without `--no-ingest` ingests again: correct, but it moves seqs.
 
-### 1 and 1s: the found refresh and the readings' sides
+### Before the release
 
-- **Does**: 1 brings `data/overlays/found.json` up to date (`tools/found_refresh.sh`): one Godot lays the whole map out as
-  the game does and explains every difference from the stored answer by a hand entry. 1s writes the readings' blocked sides
-  layer (`bake/inputs/readings_sides.py`).
-- **Why**: MMapper gives one cell per room; caves, houses and towns need real places decided once, so that the bake and the
-  game agree. `found.json` holds only what does not depend on the baked land; placements on the land are step 8.
-- **Traps**: both write committed files during a release, so they are outside the folder rule and never checked. Landings
-  pass `--no-found` and skip both; a trial (`--out`) skips them too. `found.json` has one designated writer (AGENTS.md).
-- **Tickets**: FEAT.605 (derive both inside the release, as pieces).
+The former steps 1 and 1s are authoring tools (ADR 0352). The designated writer uses `tools/found_refresh.sh`
+to update `data/overlays/found.json`. The readings tool writes the blocked sides in `data/overlays/readings_sides.json`.
+Both layers are committed inputs. A release or trial runs `python3 -m bake.layout_py.found_fresh` before ingest
+and stops if either layer is stale. Step 8 still decides placements that depend on the baked land.
 
 ### 1m: the area masks
 
@@ -508,7 +505,7 @@ why it exists today, and whether it is still needed.
 | Three code keys | the runner, `needs.py` and the transformers each grew their own | One would do (candidate 6). |
 | File caches with their own keys | speed before the store existed: story cache, Arda cache, surface keep, snapshot runs, call caches | ADR 0328 says no; being moved into pieces (FEAT.586). |
 | The sandbox (bwrap) and folder checks | steps read each other's scratch and the last release | Yes. They cost 0.4-5 s a step and have caught real breaks. |
-| The overlay stack, hand layers, found layer | authored changes are reversible with provenance; MMapper owns the grid | Yes: the product's rule. The found refresh inside the release is not (FEAT.605). |
+| The overlay stack, hand layers, found layer | Authored changes are reversible and traceable. MMapper owns the grid. | Yes. Authoring owns the refresh (ADR 0352). |
 | float32 exactness in ports | a port proves byte equality with the Godot it replaces | Only during the switch. After it, only where the game still computes the same fact live. |
 | Non-release tiers of `world_bake.py` | the baseline, the quick world, the in-process tail | Doubtful: two code paths for one job. |
 | Two incremental frameworks | the transformer driver came first, `Dirty` later | One would do. |
@@ -544,8 +541,6 @@ why it exists today, and whether it is still needed.
    per step.
 9. **One incremental framework.** Express the transformer driver's wakes on `Dirty`, or the reverse. Effort: medium. Risk:
    medium.
-10. **The found refresh out of the release.** Steps 1 and 1s write committed files and every landing skips them; make them
-    a maintenance job and keep the release a function of the tree. Effort: small (FEAT.605 decides how). Risk: low.
 
 Not candidates: the folder rule and its checks (cheap, they find real breaks); the piece store itself; one writer per kind;
 the overlay layers' provenance.
