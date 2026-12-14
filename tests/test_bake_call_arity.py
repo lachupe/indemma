@@ -155,7 +155,18 @@ def own_statements(body):
             stack.extend(ast.iter_child_nodes(node))
 
 
+FUNCTIONS = {}
+EFFECTIVE = {}
+
+
 def module_functions(tree, module, source):
+    key = (id(tree), module)
+    if key not in FUNCTIONS:
+        FUNCTIONS[key] = (tree, module_functions_of(tree, module, source))
+    return FUNCTIONS[key][1]
+
+
+def module_functions_of(tree, module, source):
     package = module if source.is_package(module) else module.rpartition(".")[0]
     imported = origins(tree, package)
     own_names = {node.name for node in tree.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))}
@@ -290,27 +301,59 @@ def follow(module, names, source, depth=0):
             return follow(deeper, names[1:], source, depth + 1)
     tree = source.tree(module)
     functions, unknown = module_functions(tree, module, source)
+    package = module if source.is_package(module) else module.rpartition(".")[0]
     name = names[0]
-    if any(isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)) and node.name == name for node in tree.body) \
-            and name not in functions and name not in unknown:
+    binding = effective(tree, name)
+    if binding is None:
         return None
-    if len(names) == 1:
+    if isinstance(binding, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        if len(names) > 1:
+            return None
         if name in unknown:
             return ("unknown", module, name)
-        if name in functions:
-            return ("signature", functions[name], module, name)
-    package = module if source.is_package(module) else module.rpartition(".")[0]
-    imported = origins(tree, package)
-    if name not in imported:
-        aliased = alias_of(tree, name)
-        return follow(module, aliased + names[1:], source, depth + 1) if aliased else None
-    entry = imported[name]
+        return ("signature", signature_of(binding.args), module, name) if name in functions else None
+    if isinstance(binding, ast.Assign):
+        parts = dotted(binding.value)
+        return follow(module, parts + names[1:], source, depth + 1) if parts and parts[0] != name else None
+    if isinstance(binding, ast.Import):
+        entry = ("module", next(a.name if a.asname else a.name.split(".")[0] for a in binding.names if (a.asname or a.name.split(".")[0]) == name))
+    else:
+        base = absolute(binding.module, binding.level, package)
+        alias = next(a for a in binding.names if (a.asname or a.name) == name)
+        entry = ("name", base, alias.name)
     if entry[0] == "module":
         return follow(entry[1], names[1:], source, depth + 1) if len(names) > 1 else None
     whole = "%s.%s" % (entry[1], entry[2])
     if source.is_module(whole):
         return follow(whole, names[1:], source, depth + 1) if len(names) > 1 else None
     return follow(entry[1], [entry[2]] + names[1:], source, depth + 1)
+
+
+def effective(tree, name):
+    if id(tree) not in EFFECTIVE:
+        EFFECTIVE[id(tree)] = (tree, effective_map(tree))
+    return EFFECTIVE[id(tree)][1].get(name)
+
+
+def effective_map(tree):
+    last, unclear = {}, set()
+    for node in tree.body:
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+            last[node.name] = node
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            for alias in node.names:
+                last[alias.asname or alias.name.split(".")[0]] = node
+        elif isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name):
+            last[node.targets[0].id] = node
+        else:
+            for item in own_statements([node]):
+                if isinstance(item, ast.Name) and isinstance(item.ctx, ast.Store):
+                    unclear.add(item.id)
+                elif isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                    unclear.add(item.name)
+                elif isinstance(item, (ast.Import, ast.ImportFrom)):
+                    unclear.update(alias.asname or alias.name.split(".")[0] for alias in item.names)
+    return {name: (None if isinstance(node, ast.ClassDef) else node) for name, node in last.items() if name not in unclear}
 
 
 def problems_in(tree, label, source, package="", module=None):
@@ -427,6 +470,9 @@ class Checker(unittest.TestCase):
         from lib import pair
         import lib as inner
         twin = inner.pair
+        def pair(a, b, c):
+            return a
+        pair = inner.pair
         """, "fake": """
         def memo(maxsize=None):
             return lambda fn: (lambda: fn(1))
@@ -463,6 +509,8 @@ class Checker(unittest.TestCase):
         self.assertEqual(self.wrong("import again as a\na.inner.pair()\n"), 1)
         self.assertEqual(self.wrong("from again import pair\npair()\n"), 1)
         self.assertEqual(self.wrong("import again as a\na.twin()\n"), 1)
+        self.assertEqual(self.wrong("import again as a\na.pair(1)\n"), 0)
+        self.assertEqual(self.wrong("import again as a\na.pair()\n"), 1)
 
     def test_an_alias_and_an_own_function_are_checked_where_they_are_called(self):
         self.assertEqual(self.wrong("import lib as l\np = l.pair\np()\n"), 1)
