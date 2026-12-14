@@ -836,6 +836,64 @@ class ImportData(Fixture):
         self.assertNotIn(self.pkg + "/table.json", run.code())
         self.assertIn(os.path.join(self.root, self.pkg, "table.json"), run.data_sums())
 
+    def test_unused_import_time_memos_add_nothing_in_either_import_order(self):
+        for order in ("before", "during"):
+            for filling in (False, True):
+                for warm in (False, True):
+                    with self.subTest(order=order, filling=filling, warm=warm):
+                        loader = self.write_loader()
+                        loader.load.cache_clear()
+                        if warm:
+                            loader.load()
+                        name = "unused_%s_%s_%s" % (order, filling, warm)
+                        write(self.path(name), "from .loader import load\nVALUE = load()\n")
+                        if order == "before":
+                            __import__(self.pkg + "." + name)
+                        with code_ran.Run("unused", self.root, callers=False, data=filling) as run:
+                            if order == "during":
+                                __import__(self.pkg + "." + name)
+                        self.assertEqual(run.code(), {})
+                        self.assertEqual(run.data_sums(), {})
+
+    def test_a_memo_carries_its_read_time_sum_when_the_table_changes_before_close(self):
+        from bake.shared import call_cache
+        loader = self.write_loader()
+        table = os.path.join(self.root, self.pkg, "table.json")
+        with code_ran.Run("changed", self.root, callers=False) as run:
+            self.assertEqual(loader.load(), {"v": 1})
+            seen = run.data[table]
+            write(table, '{"v": 2}')
+        self.assertNotEqual(seen, call_cache.read_sha(table))
+        self.assertEqual(run.data[table], seen)
+        self.assertEqual(run.data_sums()[table], code_ran.CHANGED)
+        self.assertEqual(run.tables()[self.pkg + "/table.json"], code_ran.CHANGED)
+
+    def test_a_changed_table_cannot_keep_a_reusable_step_state(self):
+        loader = self.write_loader()
+        table = os.path.join(self.root, self.pkg, "table.json")
+        with self.step() as run:
+            loader.load()
+            write(table, '{"v": 2}')
+        pieces = store.Store(os.path.join(self.root, "pieces.sqlite"))
+        self.addCleanup(pieces.close)
+        with pieces.tx() as tx:
+            state = code_ran.Kept(tx, "changed", None).settle(tx, run)
+            self.assertEqual(state.partition("|")[0], "")
+            self.assertEqual(tx.keys("changed.code"), [])
+
+    def test_fork_handoff_preserves_the_read_time_sum(self):
+        loader = self.write_loader()
+        table = os.path.join(self.root, self.pkg, "table.json")
+        with code_ran.Run("fork", self.root, callers=False) as run:
+            pid = os.fork()
+            if pid == 0:
+                loader.load()
+                code_ran.settle()
+                os._exit(0)
+            self.assertEqual(os.waitpid(pid, 0)[1], 0)
+            write(table, '{"v": 2}')
+        self.assertEqual(run.data_sums()[table], code_ran.CHANGED)
+
     def test_a_runner_read_during_an_import_is_no_import_data(self):
         write(os.path.join(self.root, self.pkg, "table.json"), '{"v": 1}')
         write(self.path("both"), """\

@@ -11,7 +11,7 @@ put. Objects run in today's order, so a changed patch wakes only the later objec
     pieces.put(key, dig, payload)       # the computed object's patch
     pieces.done()                       # keys not seen this run removed; puts and cursor in one transaction
 
-The base step (stage 2 reads stage 1's: the same land wherever no notch lies) is read only under an equal code key. A changed code key
+The base step (stage 2 reads stage 1's: the same land wherever no notch lies) is read only with current code and tables. A changed code key
 (bake/shared/dirty.py ALL) drops every stored patch: the cold join. Clean start: the patches are outcomes keyed by their whole input, never a
 solver's state; patched == whole, bytes (tests/test_join_pieces.py)."""
 from __future__ import annotations
@@ -36,7 +36,7 @@ class Patches:
             return
         from bake.shared.dirty import Dirty
         self.d = Dirty(self.kind, [self.base] if self.base else [], store=store)
-        self.base_ok = bool(self.base) and self.d.code_current(self.base)
+        self.base_ok = bool(self.base) and self.d.base_current(self.base)
 
     def preload(self):
         """Every stored piece of this pass (its own and the base's) read now, so find() needs no store: in a worker of

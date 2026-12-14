@@ -23,10 +23,10 @@ import sys
 import tempfile
 
 from bake.shared import code_ran, common, paths
+from bake.shared.data_sums import SYSTEM
 
 CODE_SPOOL_SUFFIX = ".code-ran"
 IGNORED_SUFFIXES = (".py", ".pyc", ".pyi", ".so", CODE_SPOOL_SUFFIX)
-SYSTEM = ("/proc/", "/sys/", "/dev/")
 REWRITTEN = "rewritten during the run"
 
 _ACTIVE = []

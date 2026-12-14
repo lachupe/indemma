@@ -17,7 +17,8 @@ cache isolation from ordinary test processes, tools-library import failures, and
 
 1. A `code_ran.Run` has separate `files` and `data` channels. Import closure returns code only. The import data of selected
    modules joins `data` when the record closes. Memo fills, memo hits, cache hits, fork spools and launched Python children
-   preserve that separation. Reads of an unused import do not become step data merely because the import ran.
+   preserve that separation. Both the code and data of an import-time memo stay with the import, joining a running record only
+   when it uses that module. Reads of an unused import do not become step data merely because the import ran, in either import order.
 2. A whole-result call cache and TaskStore entry checks code and data independently. The data includes files read during import
    or an earlier memo fill, even where this call opens none. Found layers use `found_layer.sum_of()` of the bake view, including
    when accessed through another path; their bytes and stat are not a second key. Old call-cache entries have another version.
@@ -46,6 +47,19 @@ cache isolation from ordinary test processes, tools-library import failures, and
    the required-input check and file stamping in `paths`. Both read recorders use `whose()`; import and memo reads through
    these helpers belong to the caller, while runner settings and bookkeeping belong to the machinery.
 
+9. A data dependency carries its read-time sum, captured when a file is opened for reading at import or during computation. Import
+   records, memo entries, fork spools and cache hits hand over those versions, never just paths to be summed after consumption.
+   Two observed versions of one input invalidate the record. When a record closes, a current sum differing from its read-time
+   sum marks the result changed: no memo fill or persistent whole-result entry is kept, and no reusable store-step state is kept.
+   A new read of current contents cannot replace the sum carried by an older memo or import value. Found inputs still use their
+   view sum; data_sums.py owns the shared file sums and comparisons. Hashing suppresses recursive recording only after the
+   found accessor has loaded, so its import-time tables are recorded too. A named input first held by bytes can adopt its
+   accessor's view sum only while its original bytes still match. System files are resource telemetry, excluded by the same
+   SYSTEM classification as the read recorder, rather than input versions of the computation.
+10. A base piece may be copied only when Kept.fresh() accepts both the base's code and its tables, including the base's own declared
+    tables, with the base static code matching the destination's. Dirty.base_current() uses that owner for TileRecords and Patches and carries the accepted base dependencies into the
+    destination record, so later table changes also invalidate the destination.
+
 ## Relationship to earlier decisions
 
 Amends ADR 0355's inclusion of imported values in the executed-code key, its blanket byte checks for data, and its record format.
@@ -57,4 +71,7 @@ still owns the distinction between per-room inputs and tables; this decision app
 `tests/test_data_not_code.py` extends the zero ratchet to step-shaped Python records around found and map-seed memos, on fills,
 hits and fork handoff. It checks room edits preserve step keys and table edits keep code current. `tests/test_code_ran.py`,
 `tests/test_call_cache.py`, `tests/test_runner_reads.py` and `tests/test_bake_import_contracts.py` cover the data channel,
-cache eligibility, caller attribution and failed tools imports. No tests were run on the edit machine, by the user's instruction.
+cache eligibility, caller attribution and failed tools imports. The test-machine follow-up adds read-time version changes,
+fork transfer, unused import-time memo fills in both import orders, and call/task cache refusal. tests/test_code_one_rule.py
+checks base-table freshness and dependency transfer for TileRecords and Patches. No tests were run on the edit machine, by the
+user's instruction.

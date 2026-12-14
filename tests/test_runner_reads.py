@@ -18,6 +18,7 @@ ACCESS = {"open", "stat", "lstat", "listdir", "scandir", "walk", "isfile", "isdi
 CODE = "what code is: the files of a code key, a reach or a code set, held by value in the key"
 OWN = "its own records, spools and settings"
 MACHINERY = {
+    "bake/shared/data_sums.py": {name: "the data sum recorder and cache validation" for name in ("_file_sha", "files_under", "holds", "read_sha")},
     "bake/shared/code_ran.py": dict({name: CODE for name in (
         "Run._join_spool", "Run.code", "Run.hand_up", "_close", "_differs", "_held", "_parsed", "_spool", "_stamp", "_sum_of",
         "_guard_lines", "path_of", "runner_files", "sums")}, _opened="the import data recorder: it looks only at a file its caller opened"),
@@ -107,6 +108,19 @@ class WhoseRead(unittest.TestCase):
 
     def names(self, recording):
         return sorted({row[1] for row in recording.fingerprint({self.folder: "p"})})
+
+    def test_resource_measurements_are_no_data_of_memos_or_persistent_calls(self):
+        from bake.shared import call_cache, piece_runner
+        from bake.shared.data_sums import SYSTEM
+
+        @code_ran.memo()
+        def measure():
+            return piece_runner._mem_available_mb(), piece_runner._private_mb()
+
+        with code_ran.step("resources") as run:
+            _value, files, _code = call_cache.recorded(measure)
+        self.assertFalse(any(path.startswith(SYSTEM) for path in run.data_sums()))
+        self.assertFalse(any(path.startswith(SYSTEM) for path, _sha in files))
 
     def test_working_out_a_godot_step_s_code_is_no_read_and_its_sums_hold_the_reach(self):
         """The sums hold the step's code reach; the data file it names is no code (manifest.gd_data())."""

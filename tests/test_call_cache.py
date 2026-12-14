@@ -229,6 +229,90 @@ class CallCacheTest(unittest.TestCase):
             self.assertEqual(calls, [1, 1, 1])
             self.assertIs(tasks.load("memo"), call_cache.MISS)
 
+    def test_a_table_changed_after_memo_fill_is_never_written_to_call_or_task_cache(self):
+        calls = []
+
+        @code_ran.memo()
+        def loaded():
+            with open(self.src) as handle:
+                return handle.read()
+
+        def compute():
+            calls.append(1)
+            value = loaded()
+            with open(self.src, "w") as handle:
+                handle.write("changed")
+            return value
+
+        self.assertEqual(call_cache.kept("changed-memo", [], [], [], compute), "one")
+        folder = call_cache.cache_dir("changed-memo")
+        self.assertEqual(os.listdir(folder), [])
+        self.assertEqual(call_cache.kept("changed-memo", [], [], [], compute), "one")
+        self.assertEqual(calls, [1, 1])
+        tasks = call_cache.TaskStore(os.path.join(self.dir, "changed-tasks"))
+        value, files, code = call_cache.recorded(loaded)
+        tasks.save("changed", value, files, code)
+        self.assertFalse(os.path.exists(tasks.path("changed")))
+        self.assertIs(tasks.load("changed"), call_cache.MISS)
+
+    def test_a_new_read_cannot_relabel_an_old_memo_value(self):
+        @code_ran.memo()
+        def loaded():
+            with open(self.src) as handle:
+                return handle.read()
+
+        self.assertEqual(loaded(), "one")
+        with open(self.src, "w") as handle:
+            handle.write("new")
+
+        def compute():
+            with open(self.src) as handle:
+                handle.read()
+            return loaded()
+
+        self.assertEqual(call_cache.kept("mixed", [], [], [], compute), "one")
+        self.assertEqual(os.listdir(call_cache.cache_dir("mixed")), [])
+        tasks = call_cache.TaskStore(os.path.join(self.dir, "mixed-tasks"))
+        value, files, code = call_cache.recorded(compute)
+        tasks.save("mixed", value, files, code)
+        self.assertFalse(os.path.exists(tasks.path("mixed")))
+
+    def test_a_table_changed_during_a_memo_fill_is_not_memoized(self):
+        @code_ran.memo()
+        def loaded():
+            with open(self.src) as handle:
+                value = handle.read()
+            with open(self.src, "w") as handle:
+                handle.write(value + "!")
+            return value
+
+        self.assertEqual(loaded(), "one")
+        self.assertEqual(loaded.cache_info().currsize, 0)
+        self.assertEqual(loaded(), "one!")
+
+    def test_imported_values_keep_the_read_time_version_for_both_persistent_caches(self):
+        import importlib
+        import shutil
+        from tests import scratch_tree
+        folder = scratch_tree.folder("cache_import_")
+        self.addCleanup(shutil.rmtree, folder)
+        name = os.path.basename(folder)
+        path = os.path.join(folder, "__init__.py")
+        with open(path, "w") as handle:
+            handle.write("with open(%r) as handle:\n    VALUE = handle.read()\ndef get():\n    return VALUE\n" % self.src)
+        module = importlib.import_module(name)
+        self.addCleanup(sys.modules.pop, name)
+        with open(self.src, "w") as handle:
+            handle.write("changed")
+        with code_ran.step("import", (code_ran.PROJECT, self.dir)):
+            self.assertEqual(call_cache.kept("changed-import", [], [], [], module.get), "one")
+            self.assertEqual(os.listdir(call_cache.cache_dir("changed-import")), [])
+            tasks = call_cache.TaskStore(os.path.join(self.dir, "import-tasks"))
+            value, files, code = call_cache.recorded(module.get)
+            tasks.save("import", value, files, code)
+            self.assertFalse(os.path.exists(tasks.path("import")))
+            self.assertIs(tasks.load("import"), call_cache.MISS)
+
     def test_off_always_runs(self):
         os.environ["MUME_BAKE_CALL_CACHE"] = "off"
         try:

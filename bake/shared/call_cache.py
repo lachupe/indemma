@@ -17,11 +17,13 @@ import hashlib
 import json
 import os
 import pickle
+import sys
 
 from bake.shared import code_ran
+from bake.shared.data_sums import SYSTEM, file_sha, files_under, holds, read_sha
 from bake.shared.common import env, log
 
-VERSION = b"call-cache 3"
+VERSION = b"call-cache 4"
 KEEP = 4
 
 
@@ -41,45 +43,6 @@ def cache_dir(label):
     return store_paths.cache(os.path.join("bake-calls", label))
 
 
-def file_sha(path, viewed=False):
-    """The sum a call is keyed by for the file at `path`: the found layer's (bake/shared/found_layer.py sum_of(), its view of the data, ADR 0354)
-    where `path` is the stack's found layer or the call read it as one (`viewed`), else the sha256 of its bytes; a folder (the map seed) by
-    the names and sums of every file under it, so that a call keyed by the folder is keyed by its files even where it read them from a
-    memo of this process and opened none; "missing" where there is none."""
-    from bake.shared import found_layer
-    if viewed or found_layer.is_found(path):
-        return found_layer.sum_of(path) if os.path.isfile(path) else "missing"
-    if os.path.isdir(path):
-        rows = [(os.path.relpath(p, path).replace(os.sep, "/"), file_sha(p)) for p in files_under(path)]
-        return "folder:" + hashlib.sha256(json.dumps(rows).encode()).hexdigest()
-    digest = hashlib.sha256()
-    try:
-        with open(path, "rb") as handle:
-            for block in iter(lambda: handle.read(1 << 20), b""):
-                digest.update(block)
-    except OSError:
-        return "missing"
-    return digest.hexdigest()
-
-
-def holds(path, sha):
-    """Whether the file at `path` still sums to `sha`, as file_sha() summed it: a view's sum ("read:") by the view."""
-    return file_sha(path, viewed=sha.startswith("read:")) == sha
-
-
-def read_sha(path):
-    """file_sha() of a file a call opened: by the view where the call read it through the found layer's accessor."""
-    from bake.shared import found_layer
-    if path.endswith(code_ran.UNKNOWN):
-        return code_ran.UNKNOWN
-    return file_sha(path, viewed=os.path.abspath(path) in found_layer.VIEWED)
-
-
-def files_under(folder):
-    """Every file under `folder`, dotfiles too, sorted."""
-    return sorted(os.path.join(base, name) for base, _dirs, names in os.walk(folder) for name in names if os.path.isfile(os.path.join(base, name)))
-
-
 CHECKOUT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 
@@ -97,11 +60,16 @@ class _Record:
     """The files opened for reading while recording."""
 
     def __enter__(self):
-        self.paths, self._open = set(), builtins.open
+        self.files, self._open = {}, builtins.open
 
         def opened(file, mode="r", *rest, **kwargs):
-            if isinstance(file, (str, bytes, os.PathLike)) and not any(c in str(mode) for c in "wax+"):
-                self.paths.add(os.path.abspath(os.fsdecode(file)))
+            caller = sys._getframe(1)
+            if (not code_ran._MAKING and isinstance(file, (str, bytes, os.PathLike))
+                    and not any(c in str(mode) for c in "wax+") and code_ran.whose(caller) != code_ran.MACHINERY
+                    and not (code_ran._import_running() and code_ran._importing(caller) is not None)):
+                path = os.path.abspath(os.fsdecode(file))
+                if not path.startswith(SYSTEM):
+                    code_ran._merge_data(self.files, code_ran._read_data(path))
             return self._open(file, mode, *rest, **kwargs)
         builtins.open = opened
         return self
@@ -143,7 +111,7 @@ def kept(label, args, named, outputs, call, roots=None):
         recorded = dict(entry["files"])
         if all(n in recorded and holds(p, recorded[n]) for n, p in named_at.items()) and all(
                 (p := path_of(n)) is not None and holds(p, sha) for n, sha in entry["files"]) and code_ran.hit(entry.get("code")):
-            code_ran._handed(frozenset(path_of(n) for n, _sha in entry["files"]))
+            code_ran._handed({path_of(n): sha for n, sha in entry["files"]})
             for out, data in zip(outputs, entry["outputs"]):
                 os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
                 with open(out, "wb") as handle:
@@ -151,16 +119,24 @@ def kept(label, args, named, outputs, call, roots=None):
             os.utime(path)
             log("  %s: read back from the call cache (%s)" % (label, base[:12]))
             return entry["value"]
+    named_sums = {os.path.abspath(p): read_sha(p) for p in named}
     with _Record() as record, code_ran.span("call " + label) as ran:
         value = call()
     written = {os.path.abspath(p) for p in outputs}
     handed = {os.path.abspath(p) for p in named}
-    inputs = ran.data_sums()
-    read = ({p for p in record.paths if os.path.isfile(p)} | set(inputs)) - handed
+    inputs = dict(record.files)
+    named_sums = {p: read_sha(p) if not sha.startswith("read:") and holds(p, sha) else sha
+                  for p, sha in named_sums.items()}
+    code_ran._merge_data(inputs, named_sums)
+    code_ran._merge_data(inputs, ran.data_sums())
+    read = set(inputs) - handed
     if (read | handed) & written:
         log("  %s: not kept (the call rewrites a file it reads)" % label)
         return value
-    files = sorted((n, read_sha(p)) for n, p in named_at.items()) + sorted((name_of(p), read_sha(p)) for p in read)
+    if not all(holds(p, sha) for p, sha in inputs.items()):
+        log("  %s: not kept (data changed while it ran)" % label)
+        return value
+    files = sorted((name_of(p), sha) for p, sha in inputs.items())
     data = []
     for out in outputs:
         with open(out, "rb") as handle:
@@ -186,8 +162,8 @@ def recorded(call):
     with _Record() as record, code_ran.span("task") as ran:
         value = call()
     code = ran.code()
-    files = dict(ran.data_sums())
-    files.update((p, read_sha(p)) for p in record.paths if os.path.isfile(p))
+    files = dict(record.files)
+    code_ran._merge_data(files, ran.data_sums())
     code_ran.settle()
     return value, sorted(files.items()), code
 
@@ -243,12 +219,13 @@ class TaskStore:
             return MISS
         if not all(holds(p, sha) for p, sha in entry["files"]) or not code_ran.hit(entry.get("code")):
             return MISS
-        code_ran._handed(frozenset(p for p, _sha in entry["files"]))
+        code_ran._handed(dict(entry["files"]))
         self.used.add(key)
         return entry["value"]
 
     def save(self, key, value, files, code=None):
-        if not enabled():
+        files = list(files)
+        if not enabled() or not all(holds(p, sha) for p, sha in files):
             return
         path = self.path(key)
         try:

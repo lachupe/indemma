@@ -333,7 +333,7 @@ class Run:
 
     def __init__(self, name, root=ROOTS, spooled=True, boundary=False, callers=True, data=False, release=False):
         self.name = name
-        self.data = set()
+        self.data = {}
         self.filling = data
         self.boundary = boundary
         self.release = release
@@ -410,7 +410,7 @@ class Run:
                 os.close(handle)
             for line in data.decode().splitlines():
                 if line.startswith("data\t"):
-                    self.data.add(line[5:])
+                    _merge_data(self.data, json.loads(line[5:]))
                 elif line and line not in self.files:
                     self.files.add(line)
                     self.stamps.setdefault(line, _stamp(line))
@@ -432,7 +432,8 @@ class Run:
             return self.closing[1]
         closed = close(self.ran, self.root, self.codes.values()) | (self.files - self.ran)
         closed = {path for path in closed if path not in runner_files()}
-        _data_held(self, {data for path in closed for data in IMPORT_DATA.get(path, ())})
+        for path in closed:
+            _data_held(self, IMPORT_DATA.get(path, {}))
         for path in closed:
             self.stamps.setdefault(path, _stamp(path))
         if os.getpid() != self.owner:
@@ -441,9 +442,7 @@ class Run:
                     for path in closed - run.files:
                         _spool(run.spool, path)
                     run.files.update(closed)
-                    for path in self.data:
-                        _spool(run.spool, "data\t" + path)
-                    run.data.update(self.data)
+                    _data_held(run, self.data)
         self.closing = (state, closed)
         return closed
 
@@ -458,16 +457,15 @@ class Run:
         return dict(self.summed[1])
 
     def data_sums(self):
-        """The data channel, by absolute path and the sum of what the bake reads; found layers use their view."""
-        from bake.shared import call_cache
+        """The read-time data sums by absolute path, CHANGED where a version no longer holds; found layers use their view."""
+        from bake.shared.data_sums import holds
         self.hand_up()
-        return {path: call_cache.read_sha(path) for path in sorted(self.data)}
+        return {path: sha if holds(path, sha) else CHANGED for path, sha in sorted(self.data.items())}
 
     def tables(self):
         """The project data a step keys beside code, excluding per-room inputs."""
-        from bake.shared import call_cache, manifest
-        self.hand_up()
-        return {name_of(path, self.root): call_cache.read_sha(path) for path in sorted(self.data)
+        from bake.shared import manifest
+        return {name_of(path, self.root): sha for path, sha in self.data_sums().items()
                 if path.startswith(self.under) and not manifest.per_room_data(path, self.root[-1])}
 
 
@@ -521,10 +519,18 @@ def files_now():
     return sorted(run.files) if run is not None else None
 
 
+def _handoff_receivers(module):
+    if module is None:
+        return receivers()
+    return [run for run in _FILLS if any(frame.f_code.co_name == "<module>" and _real(frame.f_code.co_filename) == module
+                                        for frame in run.begun)]
+
+
 def saw(files, once=False):
     """Code that shaped a result without running here (a result read back): `files`, the files its making ran, join every record running.
     `once` (a frozenset): each record takes it one time, however often a memo hands it over."""
-    for run in receivers():
+    module = _importing(sys._getframe(1)) if _import_running() else None
+    for run in _handoff_receivers(module):
         if once:
             if files in run.handed:
                 continue
@@ -672,9 +678,9 @@ class Kept:
         self.current = not self.new and bool(dynamic) and held == static and bool(self.recorded) and unchanged(self.recorded)
         self.tables = data_changed(held_data, self.data)
         self.data_current = not self.new and not self.tables and not any(name.endswith(UNKNOWN) for name in self.dynamic)
-        if self.current and join:
+        if self.fresh() and join:
             saw_set(self.recorded)
-            _handed(frozenset(path_of(name) for name in self.dynamic))
+            _handed({path_of(name): sha for name, sha in self.dynamic.items()})
         if self.new:
             self.why = "new"
         elif held != static:
@@ -716,7 +722,8 @@ class Kept:
         kept = dict(self.recorded, **ran) if self.current and self.recorded else ran
         dynamic = dict(self.dynamic if self.current else {}, **run.tables())
         self.data = data_state(dict(dynamic, **self.declared))
-        return "%s|%s|%s|%s" % (keep(tx, self.step, kept) if kept else "", self.static, self.data, json.dumps(sorted(dynamic)))
+        valid = CHANGED not in run.data_sums().values()
+        return "%s|%s|%s|%s" % (keep(tx, self.step, kept) if kept and valid else "", self.static, self.data, json.dumps(sorted(dynamic)))
 
     def line(self, read_back, redone):
         """The step's one line: how many of its pieces were read back and how many were redone for the code or the data, and which files."""
@@ -725,7 +732,7 @@ class Kept:
         return "code: %d pieces read back, %d redone for %s (files: %s)" % (read_back, redone, "code" if not self.current else "data", self.why)
 
 
-IMPORT_DATA = collections.defaultdict(set)
+IMPORT_DATA = collections.defaultdict(dict)
 NOT_DATA = (".py", ".pyc", ".pyi", ".so")
 UNKNOWN = " (import data unknown)"
 TOOLS = os.path.join(os.path.realpath(PROJECT), "tools") + os.sep
@@ -774,18 +781,29 @@ def _importing(frame):
     return None
 
 
-def _import_data(paths, module):
-    if module is not None and not paths <= IMPORT_DATA[module]:
-        IMPORT_DATA[module].update(paths)
+def _merge_data(held, data):
+    changed = {}
+    for path, sha in data.items():
+        value = sha if path not in held or held[path] == sha else CHANGED
+        if held.get(path) != value:
+            held[path] = changed[path] = value
+    return changed
+
+
+def _read_data(path):
+    from bake.shared.data_sums import read_sha
+    return {path: read_sha(path)}
+
+
+def _import_data(data, module):
+    if module is not None and _merge_data(IMPORT_DATA[module], data):
         _GENERATION[0] += 1
 
 
 def _data_held(run, data):
-    added = set(data) - run.data
-    run.data.update(added)
-    if run.spool is not None and os.getpid() != run.owner:
-        for path in added:
-            _spool(run.spool, "data\t" + path)
+    added = _merge_data(run.data, data)
+    if added and run.spool is not None and os.getpid() != run.owner:
+        _spool(run.spool, "data\t" + json.dumps(added))
 
 
 def _handed(data):
@@ -794,7 +812,7 @@ def _handed(data):
     if not data:
         return
     module = _importing(sys._getframe(1)) if _import_running() else None
-    for run in _FILLS if module is not None else receivers():
+    for run in _handoff_receivers(module):
         _data_held(run, data)
     _import_data(data, module)
 
@@ -810,12 +828,15 @@ def _opened(event, args):
     path = os.path.abspath(os.fsdecode(file))
     if path.endswith(NOT_DATA) or not os.path.isfile(path):
         return
+    from bake.shared.data_sums import SYSTEM
+    if path.startswith(SYSTEM):
+        return
     caller = sys._getframe(1)
     if whose(caller) == MACHINERY:
         return
-    held = {path}
+    held = _read_data(path)
     module = _importing(caller) if _import_running() else None
-    for run in _FILLS if module is not None else receivers():
+    for run in _handoff_receivers(module):
         _data_held(run, held)
     _import_data(held, module)
 
@@ -827,7 +848,7 @@ def _loaded_before():
     release's code."""
     path = entry_file()
     if path.startswith(TOOLS):
-        IMPORT_DATA[path].add(path + UNKNOWN)
+        IMPORT_DATA[path][path + UNKNOWN] = UNKNOWN
 
 
 def entry_file():
@@ -1283,9 +1304,11 @@ class _Memo:
         with Run(self.__name__, sum((run.root for run in _STACK), ()) or ROOTS, spooled=False, callers=False, data=True) as fill:
             value = self.fn(*args, **kwargs)
         files = frozenset(fill.hand_up())
-        self.entries[key] = ((args, kwargs), value, files, frozenset(fill.data))
+        data = fill.data_sums()
+        if CHANGED not in data.values():
+            self.entries[key] = ((args, kwargs), value, files, data)
         saw(files, once=True)
-        _handed(self.entries[key][3])
+        _handed(data)
         if self.maxsize is not None:
             while len(self.entries) > self.maxsize:
                 self.entries.popitem(last=False)

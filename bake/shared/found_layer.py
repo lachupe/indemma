@@ -31,6 +31,14 @@ PATH = os.path.join(PROJECT, REL)
 HEADER = ("format", "steps")
 FACT_SPEC_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "found_facts.json")
 
+VIEWED = set()
+
+
+def is_found(path):
+    """Whether `path` is a project's found layer."""
+    path = str(path).replace(os.sep, "/")
+    return path == REL or path.endswith("/" + REL)
+
 
 @code_ran.memo()
 def _load_fact_spec():
@@ -44,7 +52,6 @@ FACTS = tuple(sorted(name for name, (_shape, _optional, in_view) in FACT_SPEC.it
 WHOLE = ("rooms", "spaces", "schema", "world")
 BAKE_LEFT_OUT = ("held", "layers", "map", "rooms")
 HEADER_STAMPS = ("layers", "rules")
-VIEWED = set()
 
 
 def view(doc):
@@ -89,21 +96,15 @@ def load(path=None, parse=json.loads, part=view):
     sum_of(), whatever the file is called, never by its bytes or size; VIEWED holds every path read so in this process, for the caches
     that record opens (bake/shared/call_cache.py read_sha())."""
     path = path or PATH
+    VIEWED.add(os.path.abspath(path))
     with open(path, encoding="utf-8") as handle:
         doc = parse(handle.read())
     recorder = _recorder()
     if recorder is not None:
         recorder.viewed(path)
-    VIEWED.add(os.path.abspath(path))
     if not isinstance(doc, dict):
         raise ValueError("%s is no JSON object" % path)
     return part(doc)
-
-
-def is_found(path):
-    """Whether `path` is a project's found layer."""
-    path = str(path).replace(os.sep, "/")
-    return path == REL or path.endswith("/" + REL)
 
 
 def exact(text):
