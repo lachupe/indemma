@@ -64,6 +64,19 @@ func _check_keys() -> void:
 	check(key_mask_changed != key_nested_changed, "land_key hashes nested surface.mask.file binaries")
 	_write_text(dir_a.path_join("water.bin"), "water-2")
 	check(BakedFixture.land_key(dir_a) != key_mask_changed, "land_key hashes nested surface.water.runs binaries")
+	var dir_implicit: String = test_path("land-key-implicit")
+	DirAccess.make_dir_recursive_absolute(dir_implicit)
+	_write_text(dir_implicit.path_join(BakeFolder.WORLD), "{\"height_fine\":{},\"land_cells\":{},\"surface\":{\"mask\":{},\"cuts\":{},\"faces\":{},\"cover\":{},\"water\":{\"runs_count\":1},\"water_sheet\":{\"runs_count\":1}}}")
+	BakedFixture.twin(dir_implicit.path_join(BakeFolder.WORLD))
+	var implicit_files: Array[String] = ["height_fine.bin", "land_cells.bin", "surface_mask.bin", "cuts.bin", "faces.bin", "cover.bin", "water.json", "water.bin", "water_sheet.bin"]
+	for name: String in implicit_files:
+		_write_text(dir_implicit.path_join(name), name + "-1")
+	var key_implicit: String = BakedFixture.land_key(dir_implicit)
+	for name: String in implicit_files:
+		_write_text(dir_implicit.path_join(name), name + "-2")
+		var key_next: String = BakedFixture.land_key(dir_implicit)
+		check(key_next != key_implicit, "land_key hashes implicit fallback %s when world.json omits its filename" % name)
+		key_implicit = key_next
 	var sample: String = dir_a.path_join("sample.txt")
 	_write_text(sample, "one")
 	var hash_one: String = BakedFixture._key_of([sample])
@@ -77,6 +90,18 @@ func _check_keys() -> void:
 	var out_dir: String = test_path("broken-land-out")
 	var err: String = BakedFixture.bake(map_dir, "", out_dir, [], broken_land)
 	check(not err.is_empty() and err.contains("exit"), "broken explicit land fails loudly instead of falling back: %s" % err)
+	var stale_found: String = test_path("stale-found.json")
+	_write_text(stale_found, "{\"schema\":4,\"world\":\"mume\",\"found\":{\"tool\":1,\"rules\":\"stale\"},\"spaces\":{}}")
+	var found_out: String = test_path("derived-found-out")
+	DirAccess.make_dir_recursive_absolute(found_out)
+	var derived: Dictionary = BakedFixture._derive_found(map_dir, "", [stale_found], found_out)
+	check(not derived.has("error"), "custom stale found layer derives cleanly: %s" % str(derived.get("error", "")))
+	var derived_layers: Array = derived.get("layers", [])
+	var temp_found: String = str(derived.get("temp", ""))
+	check(not temp_found.is_empty() and derived_layers.has(temp_found), "derived temp found layer is placed in effective stack")
+	check(not derived_layers.has(stale_found), "custom stale found layer is replaced by role instead of remaining in stack")
+	if not temp_found.is_empty():
+		DirAccess.remove_absolute(temp_found)
 	var bank_map := MapCatalogue.new()
 	check(bank_map.load_map(map_dir), bank_map.error)
 	BakedFixture.land(bank_map.layout, func(_x: int, _y: int) -> float: return 2.0, [], {"1": ["", "", "rock", ""]})

@@ -14,6 +14,44 @@ extends RefCounted
 const SCHEMA: int = 1
 ## The fine grid's points to a cell, across and down (SPEC section 1).
 const FINE_PER_CELL: int = 8
+const DEFAULT_HEIGHT_FINE: String = "height_fine.bin"
+const DEFAULT_SURFACE_MASK: String = "surface_mask.bin"
+const DEFAULT_WATER_DOC: String = "water.json"
+const DEFAULT_WATER_RUNS: String = "water.bin"
+const DEFAULT_WATER_SHEET: String = "water_sheet.bin"
+const DEFAULT_FACES: String = "faces.bin"
+const DEFAULT_COVER: String = "cover.bin"
+const DEFAULT_CUTS: String = "cuts.bin"
+const WORLD_FILE_SLOTS: Array = [
+	["height", "file", ""],
+	["ground", "file", ""],
+	["classes", "file", ""],
+	["height_fine", "file", DEFAULT_HEIGHT_FINE],
+	["land_cells", "file", LandCellFacts.FILE],
+]
+const SURFACE_FILE_SLOTS: Array = [
+	["mask", "file", DEFAULT_SURFACE_MASK],
+	["water", "file", DEFAULT_WATER_DOC],
+	["water", "runs", DEFAULT_WATER_RUNS],
+	["water_sheet", "file", DEFAULT_WATER_SHEET],
+	["faces", "file", DEFAULT_FACES],
+	["cover", "file", DEFAULT_COVER],
+	["cuts", "file", DEFAULT_CUTS],
+]
+
+static func _slot_default(slots: Array, section: String, key: String = "file") -> String:
+	for row: Variant in slots:
+		if str(row[0]) == section and str(row[1]) == key:
+			return str(row[2])
+	return ""
+
+static func _spec_file(spec: Variant, key: String = "file", fallback: String = "") -> String:
+	if not spec is Dictionary:
+		return ""
+	return str((spec as Dictionary).get(key, fallback))
+
+static func _section_file(container: Dictionary, slots: Array, section: String, key: String = "file") -> String:
+	return _spec_file(container.get(section), key, _slot_default(slots, section, key))
 
 var loaded: bool = false
 var error: String = ""
@@ -149,7 +187,7 @@ func load_file(path: String = "") -> bool:
 	if width <= 0 or height <= 0 or int(spec.get("width", 0)) != width * texels or int(spec.get("height", 0)) != height * texels:
 		error = "%s: the height image does not cover the box" % path
 		return false
-	var height_bytes: PackedByteArray = inflate(folder.path_join(str(spec.get("file", ""))), width * texels * height * texels * 2)
+	var height_bytes: PackedByteArray = inflate(folder.path_join(_section_file(info, WORLD_FILE_SLOTS, "height")), width * texels * height * texels * 2)
 	if height_bytes.is_empty():
 		return false
 	baked = Image.create_from_data(width * texels, height * texels, false, Image.FORMAT_RH, height_bytes)
@@ -157,7 +195,7 @@ func load_file(path: String = "") -> bool:
 	# ground.bin is a picture for people (world.json readers ["preview"]); no shader samples it, so the game neither requires nor decodes it.
 	ground = null
 	if preview_ground:
-		var ground_read: Dictionary = BakedFile.read(folder, info.get("ground", {}), BakedFile.RGB8)
+		var ground_read: Dictionary = BakedFile.read(folder, info.get("ground", {}), BakedFile.RGB8, _slot_default(WORLD_FILE_SLOTS, "ground"))
 		if ground_read["image"] == null:
 			note(str(ground_read["reason"]))
 		else:
@@ -167,12 +205,13 @@ func load_file(path: String = "") -> bool:
 	if not class_spec.is_empty():
 		var class_width: int = int(class_spec.get("width", 0))
 		var class_height: int = int(class_spec.get("height", 0))
-		var class_bytes: PackedByteArray = inflate(folder.path_join(str(class_spec.get("file", ""))), class_width * class_height * 4)
+		var class_path: String = folder.path_join(_section_file(info, WORLD_FILE_SLOTS, "classes"))
+		var class_bytes: PackedByteArray = inflate(class_path, class_width * class_height * 4)
 		if class_bytes.is_empty():
 			return false
 		classes = Image.create_from_data(class_width, class_height, false, Image.FORMAT_RGBA8, class_bytes)
 		classes.generate_mipmaps()
-		load_sea_mask(folder, folder.path_join(str(class_spec.get("file", ""))), class_width, class_height)
+		load_sea_mask(folder, class_path, class_width, class_height)
 	# The bake's land is the fine grid with the land's own detail in it (BAKE.15): a folder without them is refused, as a schema
 	# mismatch is, never read as the coarse heights with noise of the client's own.
 	if not detail_baked():
@@ -211,7 +250,7 @@ func load_ownership(folder: String) -> void:
 	owned.resize(cells)
 	var mask: Variant = surface_info.get("mask")
 	if mask is Dictionary and int((mask as Dictionary).get("width", 0)) == width and int((mask as Dictionary).get("height", 0)) == height:
-		var bytes: PackedByteArray = inflate(folder.path_join(str((mask as Dictionary).get("file", "surface_mask.bin"))), (cells + 7) / 8)
+		var bytes: PackedByteArray = inflate(folder.path_join(_section_file(surface_info, SURFACE_FILE_SLOTS, "mask")), (cells + 7) / 8)
 		if not bytes.is_empty():
 			for index: int in range(cells):
 				if (bytes[index >> 3] >> (index & 7)) & 1 == 1:
@@ -346,7 +385,7 @@ func load_water(folder: String) -> void:
 	var spec: Variant = surface_info.get("water")
 	if not spec is Dictionary:
 		return
-	var doc_path: String = folder.path_join(str((spec as Dictionary).get("file", "water.json")))
+	var doc_path: String = folder.path_join(_section_file(surface_info, SURFACE_FILE_SLOTS, "water", "file"))
 	if not WorldPack.exists(doc_path):
 		return
 	var parsed: Variant = WorldPack.read(doc_path)
@@ -378,7 +417,7 @@ func load_water(folder: String) -> void:
 	_sheet_group = WaterSheet.groups(reaches.size(), water_steps)
 	_sheet_parted = WaterSheet.apart(water_steps)
 	var count: int = int((spec as Dictionary).get("runs_count", 0))
-	var bytes: PackedByteArray = inflate(folder.path_join(str((spec as Dictionary).get("runs", "water.bin"))), count * 16) if count > 0 else PackedByteArray()
+	var bytes: PackedByteArray = inflate(folder.path_join(_section_file(surface_info, SURFACE_FILE_SLOTS, "water", "runs")), count * 16) if count > 0 else PackedByteArray()
 	if bytes.is_empty():
 		return
 	var runs: PackedInt32Array = bytes.to_int32_array()
@@ -503,7 +542,7 @@ func load_water_sheet(folder: String, spec: Dictionary) -> void:
 	var points: int = int(spec.get("points", 0))
 	if run_count <= 0:
 		return
-	var path: String = folder.path_join(str(spec.get("file", "water_sheet.bin")))
+	var path: String = folder.path_join(_spec_file(spec, "file", _slot_default(SURFACE_FILE_SLOTS, "water_sheet")))
 	var size: int = run_count * LandCodecs.SHEET_RUN_BYTES + points * LandCodecs.SHEET_POINT_BYTES
 	var bytes: PackedByteArray = BakeFolder.inflate(path, size)
 	if bytes.size() != size:
@@ -538,7 +577,7 @@ func load_faces(folder: String) -> void:
 	var spec: Variant = surface_info.get("faces")
 	if not spec is Dictionary:
 		return
-	var read: Dictionary = BakedFile.read(folder, spec as Dictionary, BakedFile.RG8, "faces.bin")
+	var read: Dictionary = BakedFile.read(folder, spec as Dictionary, BakedFile.RG8, _slot_default(SURFACE_FILE_SLOTS, "faces"))
 	if read["image"] == null:
 		note(str(read["reason"]))
 		return
@@ -553,7 +592,7 @@ func load_cover(folder: String) -> void:
 	var spec: Variant = surface_info.get("cover")
 	if not spec is Dictionary:
 		return
-	var read: Dictionary = BakedFile.read(folder, spec as Dictionary, BakedFile.RGBA8, "cover.bin")
+	var read: Dictionary = BakedFile.read(folder, spec as Dictionary, BakedFile.RGBA8, _slot_default(SURFACE_FILE_SLOTS, "cover"))
 	if read["image"] == null:
 		note(str(read["reason"]))
 		return
@@ -585,7 +624,7 @@ func load_cuts(folder: String) -> void:
 	if wide != fine.get_width() or deep != fine.get_height():
 		note("cuts.bin is %d x %d, not the fine grid's %d x %d" % [wide, deep, fine.get_width(), fine.get_height()])
 		return
-	var read: Dictionary = BakedFile.read(folder, spec as Dictionary, BakedFile.R8, "cuts.bin")
+	var read: Dictionary = BakedFile.read(folder, spec as Dictionary, BakedFile.R8, _slot_default(SURFACE_FILE_SLOTS, "cuts"))
 	if read["image"] == null:
 		note(str(read["reason"]))
 		return
@@ -659,7 +698,7 @@ func read_fine(folder: String, spec: Dictionary) -> Image:
 	if points != FINE_PER_CELL or wide != width * points or deep != height * points:
 		fine_error = "height_fine does not cover the box at %d points a cell" % FINE_PER_CELL
 		return null
-	var read: Dictionary = BakedFile.read(folder, spec, BakedFile.RH, "height_fine.bin", "zstd")
+	var read: Dictionary = BakedFile.read(folder, spec, BakedFile.RH, _slot_default(WORLD_FILE_SLOTS, "height_fine"), "zstd")
 	if read["image"] == null:
 		fine_error = str(read["reason"])
 		return null
@@ -676,7 +715,7 @@ func load_sea_mask(folder: String, classes_path: String, class_width: int, class
 	var spec: Variant = WorldPack.read(spec_path)
 	if not spec is Dictionary or int(spec.get("width", 0)) != class_width or int(spec.get("height", 0)) != class_height:
 		return
-	var read: Dictionary = BakedFile.read(folder, spec, BakedFile.R8)
+	var read: Dictionary = BakedFile.read(folder, spec, BakedFile.R8, _spec_file(spec))
 	if read["image"] == null:
 		note(str(read["reason"]))
 		return
@@ -886,13 +925,32 @@ static func input_files(land_dir: String) -> PackedStringArray:
 	for name: String in [LandCellFacts.FILE, LandRead.SIDE_BANKS]:
 		add_name.call(name)
 	var seen_docs: Dictionary = {}
-	for name: String in [BakeFolder.WORLD, BakeFolder.SEA_MASK]:
-		var doc_path: String = land_dir.path_join(name)
-		if FileAccess.file_exists(WorldPack.twin_of(doc_path)):
-			seen_docs[name] = true
-			var doc: Variant = WorldPack.read(doc_path)
-			if doc is Dictionary or doc is Array:
-				_collect_input_refs(doc, add_name, seen_docs, land_dir)
+	var world_doc_path: String = land_dir.path_join(BakeFolder.WORLD)
+	if FileAccess.file_exists(WorldPack.twin_of(world_doc_path)):
+		seen_docs[BakeFolder.WORLD] = true
+		var world_doc: Variant = WorldPack.read(world_doc_path)
+		if world_doc is Dictionary:
+			var world_dict: Dictionary = world_doc as Dictionary
+			for row: Variant in WORLD_FILE_SLOTS:
+				add_name.call(_section_file(world_dict, WORLD_FILE_SLOTS, str(row[0]), str(row[1])))
+			var surface: Variant = world_dict.get("surface")
+			if surface is Dictionary:
+				var surface_dict: Dictionary = surface as Dictionary
+				for row: Variant in SURFACE_FILE_SLOTS:
+					add_name.call(_section_file(surface_dict, SURFACE_FILE_SLOTS, str(row[0]), str(row[1])))
+				add_name.call(str(surface_dict.get("document", "")))
+				var paint: Variant = surface_dict.get("paint")
+				if paint is Dictionary:
+					add_name.call(_spec_file((paint as Dictionary).get("points"), "file", "paint.bin"))
+					add_name.call(_spec_file((paint as Dictionary).get("ways"), "file", "paint_ways.bin"))
+			_collect_input_refs(world_dict, add_name, seen_docs, land_dir)
+	var sea_doc_path: String = land_dir.path_join(BakeFolder.SEA_MASK)
+	if FileAccess.file_exists(WorldPack.twin_of(sea_doc_path)):
+		seen_docs[BakeFolder.SEA_MASK] = true
+		var sea_doc: Variant = WorldPack.read(sea_doc_path)
+		if sea_doc is Dictionary:
+			add_name.call(_spec_file(sea_doc))
+			_collect_input_refs(sea_doc, add_name, seen_docs, land_dir)
 	var names: Array = seen.keys()
 	names.sort()
 	var out: PackedStringArray = PackedStringArray()

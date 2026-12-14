@@ -244,6 +244,7 @@ def load_files(catalogue, project, props=None, props_path="", found_land=None, l
     merged, under, loaded, found, unplaced, warnings = empty(), empty(), [], {}, {}, []
     index_of, paths = {}, []
     paths_read = shipped(props_path if props is not None else "") if layers is None else layers
+    shipped_defaults = frozenset(shipped())
     for index, entry in enumerate(paths_read):
         path, source = entry if isinstance(entry, tuple) else (entry, entry)
         props_layer = props is not None and path == props_path
@@ -254,7 +255,7 @@ def load_files(catalogue, project, props=None, props_path="", found_land=None, l
         else:
             candidate = load_json(source)
         candidate = read_file(candidate, path, table, warnings, props_layer)
-        own = not path.startswith(RES) and not props_layer
+        own = path not in shipped_defaults and not props_layer
         if is_found(candidate):
             bind_found(candidate, catalogue, own=own)
             note_unplaced(unplaced, path, candidate)

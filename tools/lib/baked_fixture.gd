@@ -34,6 +34,13 @@ static func _layer_pair(path: String) -> Array[String]:
 	return [path, path if path.begins_with("res://") else ProjectSettings.globalize_path(path)]
 
 
+static func _is_found_layer(path: String) -> bool:
+	if path == OverlaySchema.FOUND_LAYER:
+		return true
+	var parsed: Variant = JsonFile.read_quiet(path)
+	return parsed is Dictionary and OverlaySchema.is_found(parsed as Dictionary)
+
+
 static func _derive_found(map_path: String, edited_overlay: String, layers: Array[String], folder: String) -> Dictionary:
 	var stack: Array[String] = layers.duplicate() if not layers.is_empty() else (
 		OverlayMerge.stack(edited_overlay) if not edited_overlay.is_empty() else MapOverlay.shipped())
@@ -74,9 +81,10 @@ static func _derive_found(map_path: String, edited_overlay: String, layers: Arra
 	var effective: Array[String] = []
 	var replaced: bool = false
 	for path: String in stack:
-		if path == OverlaySchema.FOUND_LAYER:
-			effective.append(temp_path)
-			replaced = true
+		if _is_found_layer(path):
+			if not replaced:
+				effective.append(temp_path)
+				replaced = true
 		else:
 			effective.append(path)
 	if not replaced:
