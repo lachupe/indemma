@@ -176,6 +176,7 @@ class Code(NamedTuple):
     sources: bool = False
     data: tuple = ()
 MODULES = %r
+TRANSFORMERS = {}
 OUTSIDE = ("11", "12")
 RELEASE_STEPS = {tag: Code(entry="" if tag in OUTSIDE else MODULES.get(tag, "bake.s_" + tag), always="a stub" if tag in OUTSIDE else "") for tag in %r if tag != "12"}
 RELEASE_STEPS = {tag: RELEASE_STEPS.get(tag, Code(files=("tools/store.sh",), always="a stub")) for tag in %r}
