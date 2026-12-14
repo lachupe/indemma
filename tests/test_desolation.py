@@ -285,6 +285,10 @@ class ReadBack(unittest.TestCase):
         _records, _census, ran = self.another_process()
         self.assertEqual(ran, 1)
 
+    def test_a_missing_materials_layer_is_refused(self):
+        with self.assertRaises(FileNotFoundError):
+            rs.load_materials(os.path.join(self.tmp, "no_materials.json"))
+
     def test_changed_code_runs_again(self):
         self.another_process()
         with mock.patch.object(code_ran, "unchanged", return_value=False):
