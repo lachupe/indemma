@@ -241,6 +241,6 @@ class TaskStore:
         return removed
 
 
-def roots(map_path, edges_path, overlays_dir, out_dir):
+def roots(*, map_path=None, edges_path=None, overlays_dir=None, out_dir=None):
     """The roles of a plan's handed files and folders (kept()'s `roots`)."""
     return {"map": map_path, "edges": edges_path, "overlays": overlays_dir, "out": out_dir}

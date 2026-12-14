@@ -118,7 +118,7 @@ class CallCacheTest(unittest.TestCase):
 
     def test_a_file_under_a_root_goes_by_its_role(self):
         out = os.path.join(self.dir, "world")
-        name_of, path_of = call_cache._names(call_cache.roots("map", "edges", "overlays", out))
+        name_of, path_of = call_cache._names(call_cache.roots(map_path="map", edges_path="edges", overlays_dir="overlays", out_dir=out))
         self.assertEqual(name_of(os.path.join(out, "cover.json")), "out/cover.json")
         self.assertEqual(path_of("out/cover.json"), os.path.join(out, "cover.json"))
         name_of, _ = call_cache._names({"out": out, "other": out})
