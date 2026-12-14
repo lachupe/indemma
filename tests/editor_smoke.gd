@@ -363,7 +363,7 @@ func check_editor(map: MapCatalogue, overlay: MapOverlay, user_file: String, rea
 	editor.place_item("4", "slot:quadrant:nw", {"at": [-1.0, 3.0]}, "Move a slot")
 	room = app.window.views["4"]
 	var found_slot: bool = false
-	for candidate: Dictionary in PropSlots.quadrant_slots(RandomNumberGenerator.new(), PropSlots.QUADRANT, room, "quadrant"):
+	for candidate: Dictionary in PropSlots.quadrant_slots(RandomNumberGenerator.new(), PropSlots.QUADRANT, room.anchors, "quadrant"):
 		found_slot = found_slot or near(candidate["position"], Vector3(-1.0, 0.0, -3.0))
 	check(found_slot, "The rules offer the moved slot to a landmark")
 

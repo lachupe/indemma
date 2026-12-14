@@ -221,7 +221,7 @@ Agreed the file boundary with Bake reshaping. This slice changes the room tile p
 the props_room contract, recipe, queue and step runner alone. PERF.108 covers the separate side index.
 
 Step 8t writes pinned poses and ordered approach and corner candidates into the ground record.
-The room stamp includes the actual plan. The shared producer owns prop.static_slots. It also supplies
+The room stamp includes the actual plan. RoomEmit owns prop.static_slots and uses the shared placement functions. The same functions supply
 the runtime fallback for an absent plan or changes to the openings, anchors, reach or random state.
 A hit resumes the same random sequence. The view keeps the plan past ground attachment. The cache
 keeps its own mesh array slots when RoomSink clears unused material channels on a local copy.

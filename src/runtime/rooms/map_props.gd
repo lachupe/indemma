@@ -159,13 +159,13 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			slot = PropWallArt.fresco_slot(room, sides, taken, toward)
 		if slot.is_empty():
 			var rng := RandomNumberGenerator.new()
-			rng.seed = slot_seed(key, item)
+			rng.seed = PropPlan.slot_seed(key, item)
 			if place_kind == "water":
 				slot = PropSlots.water_slot(room, catalogue, spec, taken, rng)
 			elif item.has("strewn"):
 				slot = PropAmounts.strewn_slot(room, spec, taken, item, key, spaced_memo)
 			else:
-				slot = PropSlots.spaced_slot(room.id, catalogue, overlay, room, sides, kind, spec, taken, rng, slot_seed(key, item), side, toward, spaced_memo)
+				slot = PropSlots.spaced_slot(room.id, catalogue, overlay, room, sides, kind, spec, taken, rng, PropPlan.slot_seed(key, item), side, toward, spaced_memo)
 			var crowded_out: bool = slot.is_empty() and not seeded and place_kind != "water" and not PropAmounts.spare(item)
 			if (bool(spec.get("clears", false)) and (slot.is_empty() or not PropSlots.on_named_side(slot, toward))) or crowded_out:
 				var cleared: Dictionary = PropAmounts.room_for(room, sides, spec, firm, rng, side, toward, item, key, spaced_memo)
@@ -173,7 +173,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 					slot = cleared
 					PropSlots.clear_scatter(room, PropSlots.footprints(spec, slot))
 		if on_host.is_empty():
-			slot = PropLand.off_water(room, catalogue, sides, spec, taken, item, slot, slot_seed(key, item))
+			slot = PropLand.off_water(room, catalogue, sides, spec, taken, item, slot, PropPlan.slot_seed(key, item))
 		if not slot.is_empty() and ((room.bridge and room.deck_front.is_empty() and place_kind != "span" and not bool(item.get("by_hand", false)) \
 				and not PropSlots.on_deck(room, PropSlots.span_slot(room), slot, float(spec.get("footprint", 0.5)))) or (bool(spec.get("closed_only", false)) \
 				and (SidePieces.in_interface(catalogue, room.id, int(slot.get("side", -1))) or SidePieces.drawn_in(catalogue, room.id, int(slot.get("side", -1)))))):
@@ -205,7 +205,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 			group.remove_child(holder)
 			holder.free()
 			var again := RandomNumberGenerator.new()
-			again.seed = slot_seed(key, item)
+			again.seed = PropPlan.slot_seed(key, item)
 			slot = PropSlots.find_slot(room, sides, spec, taken, again, side, toward, true)
 			if slot.is_empty():
 				var alone: Dictionary = standing(PropNames.kinds().get(kind, {}), spec)
@@ -215,7 +215,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 					continue
 				spec = alone
 				place_kind = str(spec.get("place", "edge"))
-				again.seed = slot_seed(key, item)
+				again.seed = PropPlan.slot_seed(key, item)
 				slot = PropSlots.find_slot(room, sides, spec, taken, again, side, toward)
 				if slot.is_empty():
 					fates.erase(str(item["id"]))
@@ -602,9 +602,6 @@ static func reach_ceiling(holder: Node3D, room: MapRoomView, catalogue: MapCatal
 	holder.scale = Vector3(holder.scale.x, holder.scale.y * ratio, holder.scale.z)
 
 const CEILING_INTO: float = 0.15
-
-static func slot_seed(key: String, item: Dictionary) -> int:
-	return PropPlan.slot_seed(key, item)
 
 const MOUNTED_OFF: float = 0.25
 

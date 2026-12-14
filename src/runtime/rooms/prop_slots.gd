@@ -1,7 +1,6 @@
 class_name PropSlots
-extends RefCounted
+extends "res://src/shared/rooms/prop_plan.gd"
 
-const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
 const QUADRANT: float = RoomSpots.QUADRANT
 static func quadrant_reach(radius: float) -> float: return maxf(QUADRANT, (ActiveArea.RADIUS + radius + 0.05) / sqrt(2.0))
 const GAP_STEP: float = 0.5
@@ -65,9 +64,6 @@ static func side_inset(room: MapRoomView, sides: Array[Dictionary], side: int) -
 		return ACCENT_INSET
 	var rough: bool = sides[side]["kind"] != "stone" or not room.cave_sides[side].is_empty() or room.cave
 	return (ROUGH_INSET if rough else WALL_INSET) + ACCENT_INSET * 0.5
-
-static func pinned_slot(at: Array) -> Dictionary:
-	return PropPlan.pinned_slot(at)
 
 static func built_across(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, kind: String, side: int) -> bool:
 	var facing_side: String = BakedRooms.SIDES[(side + 2) % 4]
@@ -154,8 +150,8 @@ static func spaced_spots(id: String, catalogue: MapCatalogue, overlay: MapOverla
 					sides.append(KnownExits.closure_on(catalogue, id, side))
 			var toward: String = "" if bool(spec.get("sided", false)) else PropNames.side_of(name)
 			var rng := RandomNumberGenerator.new()
-			rng.seed = MapProps.slot_seed(key, item)
-			var slot: Dictionary = spaced_slot(id, catalogue, overlay, null, sides, kind, spec, taken, rng, MapProps.slot_seed(key, item),
+			rng.seed = slot_seed(key, item)
+			var slot: Dictionary = spaced_slot(id, catalogue, overlay, null, sides, kind, spec, taken, rng, slot_seed(key, item),
 				-1, toward, memo)
 			if slot.is_empty():
 				continue
@@ -303,14 +299,11 @@ static func usable(room: MapRoomView, candidate: Dictionary, spec: Dictionary, t
 			return false
 	return true
 
-static func facing(direction: Vector3) -> float:
-	return PropPlan.facing(direction)
-
 static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Dictionary,
 		taken: Array[Vector3], rng: RandomNumberGenerator, side: int = -1, toward: String = "", walled: bool = false) -> Dictionary:
 	var place: String = str(spec.get("place", "edge"))
 	if place == "center":
-		var middle: Variant = moved_slot(room, "center")
+		var middle: Variant = moved_slot(room.anchors, "center")
 		return {"position": middle if middle != null else Vector3.ZERO, "yaw": 0.0, "side": -1}
 	if place == "span":
 		return span_slot(room, side)
@@ -324,7 +317,7 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 		"quadrant", "middle":
 			candidates = PropMiddle.slots(room, sides, radius, place, rng)
 		"corner", "approach":
-			candidates = PropPlan.candidates(room.prop_plan if room != null else {}, place == "approach",
+			candidates = planned_candidates(room.prop_plan if room != null else {}, place == "approach",
 				sides, radius, room.anchors if room != null else {}, rng)
 		_:
 			if spec.has("length"):
@@ -444,7 +437,7 @@ static func toward_slots(room: MapRoomView, sides: Array[Dictionary], toward: St
 	var direction: Vector3 = toward_direction(toward)
 	var half: float = Grid.SIZE / 2
 	var corner: bool = absf(direction.x) > 0.01 and absf(direction.z) > 0.01
-	var reach: float = quadrant_reach(radius) if place == "quadrant" else PropPlan.corner_reach(radius)
+	var reach: float = quadrant_reach(radius) if place == "quadrant" else corner_reach(radius)
 	if place in ["quadrant", "corner"] or (corner and place != "wall"):
 		var points: Array[Vector3] = []
 		if corner:
@@ -624,10 +617,6 @@ static func wall_slot(room: MapRoomView, normal: Vector3, offset: float, inset: 
 	slot.merge(more, true)
 	return CaveRoomField.on_wall(room, tangent * offset, normal, slot, keep)
 
-static func quadrant_slots(rng: RandomNumberGenerator, reach: float, room: MapRoomView = null,
-		family: String = "") -> Array[Dictionary]:
-	return PropPlan.quadrant_slots(rng, reach, room.anchors if room != null else {}, family)
-
 static func gap_slots(radius: float) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var half: float = Grid.SIZE / 2 - radius - 0.2
@@ -641,9 +630,6 @@ static func gap_slots(radius: float) -> Array[Dictionary]:
 		var pb: Vector3 = b["position"]
 		return absf(pa.x) + absf(pa.z) > absf(pb.x) + absf(pb.z))
 	return result
-
-static func moved_slot(room: MapRoomView, name: String) -> Variant:
-	return PropPlan.moved_slot(room.anchors, name)
 
 static func edge_slots(rng: RandomNumberGenerator) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -758,6 +744,3 @@ static func ashore(room: MapRoomView, catalogue: MapCatalogue, spec: Dictionary,
 
 static func water_of(layout: MapLayout, id: String) -> float:
 	return layout.deck_water(id) if layout.is_deck(id) else layout.ground.room_floor(id)
-
-static func shuffle(items: Array, rng: RandomNumberGenerator) -> void:
-	PropPlan.shuffle(items, rng)

@@ -23,6 +23,7 @@ func run() -> void:
 	overlay = LayoutOrder.empty_overlay()
 	LayoutSpaces.apply_spaces(catalogue.layout, {}, null, {})
 	check_eq(BakedFixture.layout(catalogue, overlay), "", "the made-up map's layout is baked")
+	check_eq(BakedFixture.ways(catalogue, overlay), "", "the fixture has baked edges and ways")
 	var chosen: Dictionary = {}
 	for id: String in ROOMS:
 		chosen[id] = kind_of(ground_of(id))
@@ -138,14 +139,14 @@ func round_trip(chosen: Dictionary, name: String) -> void:
 		var stored: Dictionary = ground_of(id)
 		same_ground(id, chosen[id], made[id], stored)
 		var sink: RoomSink = stored["sink"]
-		check_eq(sink.prop_plan, PropPlan.produce(catalogue, overlay, id), "%s: static prop placements survive packing" % id)
+		check_eq(sink.prop_plan, RoomEmit.prop_plan(catalogue, overlay, id), "%s: static prop placements survive packing" % id)
 		if name == "room_tiles" and id == "2":
 			check_slots(sink.prop_plan, id)
 	catalogue.set_meta(RoomTiles.META, TileStore.new())
 
 func check_slots(plan: Dictionary, id: String) -> void:
 	var items: Array[Dictionary] = overlay.room_items(catalogue, id, false)
-	var seed_value: int = MapProps.slot_seed(OverlayKeys.stable_key(catalogue, id), items[0])
+	var seed_value: int = PropPlan.slot_seed(OverlayKeys.stable_key(catalogue, id), items[0])
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var saved: Dictionary = plan.get(rng.state, {})
@@ -172,7 +173,7 @@ func check_slots(plan: Dictionary, id: String) -> void:
 			view.anchors.erase("slot:corner:nw")
 			sides[0]["opening"] = not bool(sides[0]["opening"])
 		rng.seed = seed_value
-		var slots: Array[Dictionary] = PropPlan.candidates(plan, true, sides, 0.3, view.anchors, rng)
+		var slots: Array[Dictionary] = PropPlan.planned_candidates(plan, true, sides, 0.3, view.anchors, rng)
 		check(is_same(saved["slots"], slots) == (mode == "baked"), mode + ": reuse only a matching order")
 		rng.seed = seed_value
 		view.prop_plan = {}

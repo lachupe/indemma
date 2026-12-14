@@ -4,39 +4,6 @@ const CORNERS: Array[String] = ["slot:corner:nw", "slot:corner:ne", "slot:corner
 const APPROACH: float = 6.3
 const APPROACH_ASIDE: float = 3.2
 
-static func produce(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Dictionary:
-	if overlay == null:
-		return {}
-	var plan: Dictionary = {}
-	var mask: int = -1
-	var key: String = ""
-	for item: Dictionary in overlay.room_items(catalogue, id, false):
-		if item.has("at"):
-			plan[item["id"]] = {"at": item["at"], "slot": pinned_slot(item["at"])}
-			continue
-		var kind: String = PropNames.kind_of(str(item["prop"]))
-		var spec: Dictionary = PropNames.kinds().get(kind, {})
-		var place: String = str(spec.get("place", ""))
-		if place not in ["approach", "corner"]:
-			continue
-		if key.is_empty():
-			key = OverlayKeys.stable_key(catalogue, id)
-		if place == "approach" and mask < 0:
-			mask = 0
-			var ways: BakedEdges = BakedEdges.of(catalogue)
-			for side: int in range(4):
-				var edge: EdgeWay = ways.record_at(id, side) if ways != null else null
-				if edge != null and bool(edge.closure_of(id).get("opening", false)):
-					mask |= 1 << side
-		var openings: int = mask if place == "approach" else -1
-		var reach: float = corner_reach(float(spec.get("footprint", 0.5)))
-		var rng := RandomNumberGenerator.new()
-		rng.seed = slot_seed(key, item)
-		var start: int = rng.state
-		var slots: Array[Dictionary] = ordered(openings, reach, {}, rng)
-		plan[start] = {"openings": openings, "reach": reach, "slots": slots, "end": rng.state}
-	return plan
-
 static func pinned(plan: Dictionary, item: Dictionary) -> Dictionary:
 	var saved: Dictionary = plan.get(item["id"], {})
 	if saved.get("at") == item["at"]:
@@ -46,7 +13,7 @@ static func pinned(plan: Dictionary, item: Dictionary) -> Dictionary:
 static func corner_reach(radius: float) -> float:
 	return minf(RoomSpots.CORNER, Grid.SIZE / 2 - radius - 0.2)
 
-static func candidates(plan: Dictionary, approach: bool, sides: Array[Dictionary], radius: float,
+static func planned_candidates(plan: Dictionary, approach: bool, sides: Array[Dictionary], radius: float,
 		anchors: Dictionary, rng: RandomNumberGenerator) -> Array[Dictionary]:
 	var openings: int = -1
 	if approach:

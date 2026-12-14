@@ -5617,11 +5617,11 @@
   {
    "id": "prop.static_slots",
    "sees": "the pinned pose or ordered approach and corner candidates for a prop before occupancy, spacing, support and visibility checks",
-   "stage": "shared rule",
-   "owner": "src/shared/rooms/prop_plan.gd:produce",
+   "stage": "bake",
+   "owner": "bake/room_tiles/room_emit.gd:prop_plan",
    "record": "Step 8t stores the plan in the room tile ground record and hashes it into that room's stamp. The same producer computes candidates on demand for missing records or changed geometry, openings, anchor edits and random state.",
    "readers": [
-    "bake/room_tiles/room_emit.gd",
+    "src/shared/rooms/prop_plan.gd",
     "src/shared/rooms/room_sink.gd",
     "src/runtime/rooms/map_terrain.gd",
     "src/runtime/rooms/map_props.gd",
