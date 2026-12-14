@@ -10,7 +10,8 @@ sea_sides_hand.json, data/world/terrain_facts_hand.json (and the `elevation` the
   statements(path)    heights_hand.json's statements (any kind; the story, the floors, the side facts and the planes take views of it).
   landmarks(path)     the landmark registry's entries (landmarks_hand.json, FEAT.137; [] without the file).
   gems(path)          the special places' rows (gems_hand.json, FEAT.287), each held by gem_fault() when the file is read.
-  solve_rows(path)    per room entry of a layer, only the fields the height solve takes (SOLVE_FIELDS); solve_rooms() the same by room id.
+  solve_rows(path)    per room entry of a layer, only the fields the height solve takes (SOLVE_FIELDS); solve_rooms() the same by room id
+                      and layer, over SOLVE_LAYERS.
   path_of(layer)      the shipped file of a layer (LAYERS: "heights", "land", "rivers", "sea_sides", "facts", "layout", "readings", "landmarks", "instances", "gems"); the bake passes its own --statements
                       path on (ctx), so a trial given another file reads no heights_hand.json.
 """
@@ -352,6 +353,7 @@ def _read_at(real, size, mtime, path):
 
 
 SOLVE_FIELDS = ("elevation", "waterfall", "side_kinds")
+SOLVE_LAYERS = ("layout", "readings")
 
 
 def solve_rows(path="readings"):
@@ -368,9 +370,16 @@ def solve_rows(path="readings"):
     return out
 
 
-def solve_rooms(id_of_key, path="readings"):
-    """{room id: its solve_rows() row} of the rooms `id_of_key` ({overlay key: room id}) names: what a height window's key holds per room."""
-    return {id_of_key[key]: row for key, row in solve_rows(path).items() if key in id_of_key}
+def solve_rooms(id_of_key):
+    """{room id: {layer: its solve_rows() row}} over SOLVE_LAYERS (the layers whose room entries the solve takes: the layout's and the readings')
+    of the rooms `id_of_key` ({overlay key: room id}) names: what a height window's key holds per room, the one rule for every such layer
+    (window_leave() leaves each file out of the window's reads)."""
+    out = {}
+    for layer in SOLVE_LAYERS:
+        for key, row in solve_rows(layer).items():
+            if key in id_of_key:
+                out.setdefault(id_of_key[key], {})[layer] = row
+    return out
 
 
 def provenance_ok(entry):
