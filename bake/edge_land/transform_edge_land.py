@@ -64,12 +64,12 @@ def props_sums(held):
     return piece_sums(held)
 
 
-def faces_key(code, map_path, land, questions, props, people, stairs):
-    """What the face answers are answers of: the step's data files (manifest.static_code(); a change of its Python empties the held answers, Dirty), the bake's input sums with the map's, the land's content
+def faces_key(data, map_path, land, questions, props, people, stairs):
+    """What the face answers are answers of: the step's tables (manifest.step_data(); a change of its code empties the held answers, Dirty), the bake's input sums with the map's, the land's content
     (land.sums()), the props, people and front-stairs pieces the rooms are laid out with, and the face questions."""
     from bake.shared import manifest
     from bake import bake_inputs
-    return manifest.key({"code": code, "inputs": bake_inputs.input_sums({"map": map_path}), "land": land.sums(),
+    return manifest.key({"data": data, "inputs": bake_inputs.input_sums({"map": map_path}), "land": land.sums(),
                          "props": props, "people": people, "stairs": stairs, "questions": questions})
 
 
@@ -107,7 +107,7 @@ def run_step(store, map_path, stage, say=print, ask=None):
     people = people_pieces.doc_of(reader)
     front = stair_pieces.ids_of(reader, {k: i for i, k in keys.items()})
     props = d.all_bytes(props_kinds.ROOM)
-    key = canon(faces_key(manifest.static_code(NAME), map_path, land, faces, props_sums(props),
+    key = canon(faces_key(manifest.step_data(NAME), map_path, land, faces, props_sums(props),
                           piece_sums(d.all_bytes(people_pieces.KIND)), piece_sums(d.all_bytes(layout_kinds.STAIR))))
     read_back = not d.all and d.get_bytes(ASKED, FACES) == key and all(q in held for q in faces)
     if read_back:

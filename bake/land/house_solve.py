@@ -45,6 +45,17 @@ def named(line, ids, field="rooms"):
     return {key[4:] if key.startswith("map:") else (ids or {}).get(key) for key in line.get(field) or ()} - {None}
 
 
+HOUSE_FIELDS = ("house_model", "house_apart", "house_under", "house_join", "rooms")
+
+
+def lines(layout=None):
+    """{space id: its line's HOUSE_FIELDS} of the hand layer's spaces whose line says `house_model` or `house_join` (`layout`: the hand layer,
+    default the shipped one): all held() takes of the layer, and what every height window's key holds of its spaces (window_regions())."""
+    said = (hand_layers.read("layout") if layout is None else layout).get("spaces") or {}
+    return {id: {field: entry[field] for field in HOUSE_FIELDS if field in entry} for id, entry in sorted(said.items())
+            if isinstance(entry, dict) and (entry.get("house_model") or entry.get("house_join"))}
+
+
 def held(spaces, left_out, absent, layout=None, rooms=None, ids=None):
     """(the rooms that stay in the solve and shape the land, `spaces` without them (a space left with none is gone: the story and the land must
     not treat it as a place), `left_out` without those rooms): the rooms a hand line marks `house_model` names (`layout`: the hand layer, default the
@@ -52,11 +63,11 @@ def held(spaces, left_out, absent, layout=None, rooms=None, ids=None):
     Only the rooms the line names: a room the found layer puts in the house's space besides them (a loft the rules made a miniature of, reached
     from the house) was never a room of the land and stays out (16852 Inside the Barn: its five roof rooms, held, moved 26 floors by up to 4.8).
     A line that names none (the pilot's mill) holds its space's rooms. `rooms`: the map's, a roof room of a house stood over its house (stand_over())."""
-    said = (hand_layers.read("layout") if layout is None else layout).get("spaces") or {}
-    marked = {id for id, entry in said.items() if isinstance(entry, dict) and entry.get("house_model") and not entry.get("house_apart") and id in spaces}
+    said = lines(layout)
+    marked = {id for id, entry in said.items() if entry.get("house_model") and not entry.get("house_apart") and id in spaces}
     own = {id: (named(said[id], ids) or set(spaces[id]["rooms"])) & set(spaces[id]["rooms"]) for id in marked}
     for id, entry in said.items():
-        if isinstance(entry, dict) and entry.get("house_join") and id in spaces:
+        if entry.get("house_join") and id in spaces:
             own[id] = own.get(id, set()) | (named(entry, ids, "house_join") & set(spaces[id]["rooms"]))
     kept = (set().union(*own.values()) & set(left_out)) - set(absent) if own else set()
     if rooms is not None:

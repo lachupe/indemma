@@ -12,6 +12,9 @@ static func overlay_digest(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 	context.update(var_to_bytes(overlay.resolve(catalogue, id) if overlay != null else {}))
 	return context.finish().slice(0, OVERLAY_BYTES)
 
+static func with_own(stamp: String, own: PackedByteArray) -> String:
+	return stamp + own.hex_encode()
+
 static func dial_digest(catalogue: MapCatalogue) -> String:
 	var context := HashingContext.new()
 	context.start(HashingContext.HASH_SHA256)

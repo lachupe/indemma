@@ -113,16 +113,16 @@ class Dirty:
         self.run.__enter__()
         self._ended = weakref.finalize(self, self.run.__exit__, None, None, None)
         try:
-            self._begin(step, row, db, manifest.static_code(step))
+            self._begin(step, row, db, manifest.static_code(step), manifest.step_data(step))
         except BaseException:
             self._ended()
             if self._own:
                 self.store.close()
             raise
 
-    def _begin(self, step, row, db, static):
-        self.code = code_ran.Kept(self._read, step, row[0] if row else None, static)
-        self.all = not self.code.current
+    def _begin(self, step, row, db, static, data):
+        self.code = code_ran.Kept(self._read, step, row[0] if row else None, static, data)
+        self.all = not self.code.fresh()
         self._row_key = self.code.key
         self._changed = None
         self.puts, self.removals = {}, {}
@@ -132,9 +132,9 @@ class Dirty:
         self.resuming = False
         held = db.execute("SELECT code, seen, read, whole FROM held WHERE name=?", (step,)).fetchone()
         if held is not None:
-            kept = code_ran.Kept(self._read, step, held[0], static)
+            kept = code_ran.Kept(self._read, step, held[0], static, data)
             self._held_key = kept.key
-            if kept.current and not any(self._read.moved(kind, held[2], self.read_seq) for kind in self.input_kinds):
+            if kept.fresh() and not any(self._read.moved(kind, held[2], self.read_seq) for kind in self.input_kinds):
                 self.code, self.cursor, self.all = kept, held[1], bool(held[3])
                 self.resuming = True
                 for kind, key in db.execute("SELECT kind, key FROM held_key WHERE name=?", (step,)):

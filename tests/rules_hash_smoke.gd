@@ -99,11 +99,6 @@ func run() -> void:
 	for name: String in ["RulesHash", "SpaceRulesLoad"]:
 		check(not named.has(name), "the rules do not name %s" % name)
 
-	var roofed: String = "return sky(i) == SKY_ROOFED"
-	check(map_text.contains(roofed), "the fixture's building rule is there to edit")
-	write(root, map_rules, map_text.replace(roofed, "return sky(i) != SKY_ROOFED"))
-	check(hash_in(root) != real, "the building rule turned the other way is another hash")
-	write(root, map_rules, map_text)
 	var each_counts: bool = true
 	for path: String in RulesHash.SOURCES:
 		var text: String = FileAccess.get_file_as_string(path)

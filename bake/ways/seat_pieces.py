@@ -94,11 +94,11 @@ def seated(tx, ways, shell_ends, whole):
 
 def decided(tx, ways, shell_ends, say=print):
     import collections
-    from bake.shared import code_ran, manifest
+    from bake.shared import code_ran
     state = tx.step(BY)
     with code_ran.step(BY) as run:
-        kept = code_ran.Kept(tx, BY, state["code"], manifest.static_code(BY))
-        made = seated(tx, ways, shell_ends, not kept.current)
+        kept = code_ran.Kept.of(tx, BY, state["code"])
+        made = seated(tx, ways, shell_ends, not kept.fresh())
         before = dict(tx.puts)
         new = put(tx, shell_ends, made)
         after = dict(tx.puts)
@@ -106,7 +106,7 @@ def decided(tx, ways, shell_ends, say=print):
     kinds = collections.Counter(made.ground[k][d].get("way", "") for k, d in new)
     say("way records: %d ends over the ground seated on the final land (%s); %d rooms decided of %d (%s); pieces %d changed, %d the same, "
         "%d removed" % (len(new), ", ".join("%s %d" % kv for kv in sorted(kinds.items())), len(made.woken), len(ways.w.catalogue.keys),
-                        "code " + kept.why if not kept.current else "per edit", after["changed"] - before.get("changed", 0),
+                        "code " + kept.why if not kept.fresh() else "per edit", after["changed"] - before.get("changed", 0),
                         after["same"] - before.get("same", 0), after["removed"] - before.get("removed", 0)))
     return made
 

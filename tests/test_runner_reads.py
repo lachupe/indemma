@@ -23,7 +23,7 @@ MACHINERY = {
         "_guard_lines", "path_of", "runner_files", "sums")}, _opened="the import data recorder: it looks only at a file its caller opened"),
     "bake/shared/manifest.py": {name: CODE for name in (
         "_accessors", "code_sha", "_gd_autoloads", "_gd_boot", "_gd_classes", "_kernel_names", "_parse",
-        "_project_sha", "_strip_docstrings", "code_key", "gd_files",
+        "_project_sha", "_strip_docstrings", "code_key", "_gd_reach",
         "godot_file_sums", "kernels", "module_file", "shader_reach", "source_bytes")},
     "bake/shared/paths.py": {name: OWN for name in (
         "_start_time", "arda_pulled", "downloads", "has_arda", "has_store_repo", "main", "scratch_dir", "sibling_checkout", "sweep_dead_scratch",
@@ -109,11 +109,13 @@ class WhoseRead(unittest.TestCase):
         return sorted({row[1] for row in recording.fingerprint({self.folder: "p"})})
 
     def test_working_out_a_godot_step_s_code_is_no_read_and_its_sums_hold_the_reach(self):
+        """The sums hold the step's code reach; the data file it names is no code (manifest.gd_data())."""
         self.project()
         with reads.recording() as recording:
             before = manifest.godot_file_sums(("bake/step.gd",), project=self.folder)
         self.assertEqual(self.names(recording), [])
-        self.assertEqual(sorted(before), ["bake/step.gd", "data/words.json", "project.godot", "src/helper.gd"])
+        self.assertEqual(sorted(before), ["bake/step.gd", "project.godot", "src/helper.gd"])
+        self.assertEqual(manifest.gd_data("bake/step.gd", root=self.folder), ["data/words.json"])
         self.write("tests/other_smoke.gd", "extends Node\nvar changed = 1\n")
         self.assertEqual(manifest.godot_file_sums(("bake/step.gd",), project=self.folder), before)
         self.write("src/helper.gd", "class_name Helper\nvar changed = 1\n")

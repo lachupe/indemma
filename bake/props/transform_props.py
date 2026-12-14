@@ -31,6 +31,12 @@ SKIPPABLE = True
 RUN = {"map": None}
 FOUND_SKY = found_layer.REL + "#facts#sky"
 REGIONS = "data/overlays/regions.json#areas#"
+HAND_ROOMS = tuple("data/overlays/%s#rooms#" % name for name in decide.HAND_LAYERS)
+READ_ENTRIES = HAND_ROOMS + (REGIONS, FOUND_SKY + "#")
+
+
+def reads_piece(kind, key):
+    return kind != "entry" or key.startswith(READ_ENTRIES)
 
 
 def all_calls(got):
@@ -61,9 +67,8 @@ def decisions(tx, got, map_path):
     """(rooms, report, baked) of the map: plan() on the readings, the word rules, the people and the hand layers of the store."""
     from bake.room_rules.room_facts.catalogue import Catalogue
     from bake.inputs import room_reading as rr
-    hand_prefixes = tuple("data/overlays/%s#rooms#" % name for name in decide.HAND_LAYERS)
-    hand = decide.hand_rooms(entries_of(tx, hand_prefixes))
-    skies = tx.get("entry", FOUND_SKY) or {}
+    hand = decide.hand_rooms(entries_of(tx, HAND_ROOMS))
+    skies = {piece[len(FOUND_SKY) + 1:]: sky for piece, sky in entries_of(tx, (FOUND_SKY + "#",)).items()}
     mm = stamped(got.mm_rr, got.keys, skies)
     area_region = {piece[len(REGIONS):]: str(v.get("region", "")) for piece, v in entries_of(tx, (REGIONS,)).items() if isinstance(v, dict)}
     readings = tx.all("reading")

@@ -11,6 +11,7 @@ deleted.
 """
 import ast
 import glob
+import json
 import os
 import re
 import shutil
@@ -165,6 +166,26 @@ class TransformEdges(unittest.TestCase):
         self.assertFalse([key for key in made.records if MORIA.intersection(per_room.rooms_of_edge(key))], "a record of Moria, far off, woke")
         self.assertTrue(any("mume:109" in per_room.rooms_of_edge(key) for key in made.records))
         self.assertGreater(len(records), 30)
+
+    def test_a_changed_found_fact_of_one_room_decides_again_only_the_records_that_read_it(self):
+        folder, path = self.copied("fact")
+        given = inputs(os.path.join(folder, "inputs"))
+        found = os.path.join(given[1], "data/overlays/found.json")
+        with open(found, encoding="utf-8") as handle:
+            doc = json.load(handle)
+        doc["facts"] = {"chamber": ["mume:109"], "masonry": {"mume:109": {"drawer": "shell"}}}
+        with open(found, "w", encoding="utf-8") as handle:
+            json.dump(doc, handle)
+        watched = Watched()
+        with mock.patch.object(per_room, "run", watched):
+            run(path, given)
+        (whole, made), = watched.runs
+        self.assertFalse(whole, "a fact of one room ran the whole map")
+        records = {key for kind, key in made.pieces if kind == "edge"}
+        self.assertTrue(made.records)
+        self.assertLess(len(made.records), len(records))
+        self.assertFalse([key for key in made.records if MORIA.intersection(per_room.rooms_of_edge(key))], "a record of Moria, far off, woke")
+        self.assertTrue(any("mume:109" in per_room.rooms_of_edge(key) for key in made.records))
 
     def test_a_new_code_key_runs_the_whole_map(self):
         folder, path = self.copied("code")

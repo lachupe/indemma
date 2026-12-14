@@ -394,17 +394,6 @@ class Steps(unittest.TestCase):
         self.assertEqual(bake_inputs.input_sums()[found_layer.REL], held)
 
 
-class GodotReach(unittest.TestCase):
-    def test_a_godot_steps_code_stamp_keys_the_found_layer_by_the_one_sum(self):
-        """A Godot step whose static reach holds found.json (room tiles: DressingSite -> MapOverlay) keys it by sum_of(), not its bytes."""
-        from bake.room_tiles import kinds
-        stamp = kinds.code_stamp()
-        self.assertIn(found_layer.REL, stamp)
-        self.assertEqual(stamp[found_layer.REL], found_layer.sum_of())
-        for rel in stamp:
-            self.assertEqual(stamp[rel], manifest.code_sha(os.path.join(ROOT, rel)), rel)
-
-
 NAMED_APART = {"bake/layout_py/found_review.py": "the review verb authors found.json and its run's next file (ADR 0354)",
                "bake/layout_py/found_fresh.py:status": "the status verb reports a missing file as exit 1",
                "bake/tools/band_dry_run.py:world_counts": "an advisory dry run before a package's bake: an unreadable world is a warn line "

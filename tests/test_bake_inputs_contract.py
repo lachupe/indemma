@@ -120,7 +120,7 @@ class InputsAreNotOutputs(unittest.TestCase):
             self.assertIn(rel, bake_inputs.INPUTS)
             self.assertNotIn(rel, bake_inputs.NOT_READ)
             for step, scripts in manifest.GODOT_CODE.items():
-                self.assertIn(rel, manifest.godot_sums(scripts), step)
+                self.assertIn(rel, manifest.gd_data(*scripts), step)
 
 
 if __name__ == "__main__":

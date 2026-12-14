@@ -362,6 +362,24 @@ class Step(unittest.TestCase):
         counts = run_rooms(store, edit, project, os.path.join(self.tmp, "b", "rooms.json.gz"))
         self.assertLess(counts["woken"], len(BASE) // 2)
 
+    def test_a_found_fact_of_one_room_wakes_that_room_and_makes_the_cold_run(self):
+        base = os.path.join(self.tmp, "base")
+        write_map(base, BASE)
+        project = os.path.join(self.tmp, "project")
+        store = os.path.join(self.tmp, "store.sqlite")
+        run_rooms(store, base, project, os.path.join(self.tmp, "a", "rooms.json.gz"))
+        found = os.path.join(project, overlay_mod.FOUND)
+        with open(found, encoding="utf-8") as handle:
+            doc = json.load(handle)
+        doc["facts"] = {"sky": {"mume:109": "roofed"}, "chamber": ["mume:109"]}
+        with open(found, "w", encoding="utf-8") as handle:
+            json.dump(doc, handle)
+        counts = run_rooms(store, base, project, os.path.join(self.tmp, "b", "rooms.json.gz"))
+        run_rooms(os.path.join(self.tmp, "cold.sqlite"), base, project, os.path.join(self.tmp, "c", "rooms.json.gz"))
+        self.assertGreater(counts["woken"], 0)
+        self.assertLess(counts["woken"], len(BASE) // 2, "a fact of one room woke the world")
+        self.assertEqual(self.bytes_of(os.path.join(self.tmp, "b", "rooms.json.gz")), self.bytes_of(os.path.join(self.tmp, "c", "rooms.json.gz")))
+
     def test_an_edit_reaching_far_is_the_cold_run(self):
         rooms = edited()
         rooms[3][3] = "CITY"
