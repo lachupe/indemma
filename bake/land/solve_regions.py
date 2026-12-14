@@ -107,23 +107,23 @@ def _falls(rows):
     return {layer: row["waterfall"] for layer, row in sorted((rows or {}).items()) if "waterfall" in row}
 
 
-def window_keys(blocks_, rooms, body, land, shared, hand=None, settle=None, spaces=None, statements=(), linked=()):
+def window_keys(blocks_, rooms, body, land, shared, hand=None, part=None, spaces=None, statements=(), linked=()):
     """{block: the sha256 of the values its window's solve is handed}: `shared` (what every window takes whole) and, per room drawn in the
     window, its record, whether the main body holds it, its landform row, the earlier pass's floor shift (`shared["story_shifts"]`;
     whether the pass was handed shifts at all is shared) and what it takes from the hand's layers (hand_of(); `hand`: {room id:
     {layer: hand_layers.solve_rows() row}}), the libraries' versions (land_pieces.libraries()), plus the landform objects and the settle's
-    chasms (settle_rows.fall_rows()) naming one of those rooms. The settle (`settle`: settle_rows.solve_part()) by room (room_rows()): of the
-    window's rooms and of every room tied to one of them (ties(): the story judges a hand statement by every room it names, joins the unions
+    chasms (settle_rows.fall_rows()) naming one of those rooms. The settle (`part`: settle_rows.solve_part()) by room (room_rows()): of the
+    window's rooms and of every room tied to one of them (joined(): the story judges a hand statement by every room it names, joins the unions
     of statements sharing a room, and a gem's bed stands for its spaces' rooms). The spaces (`spaces`: {id: space}) naming one of those rooms or a
     room their exits lead to (a way into a space is heard through its front room: spaces.cut_off_ways()), each with every space a gem links
     to it (`linked`: [[space id, ...]], a gem's space and its `also` spaces, gem_nodes.merged_space()), present or not. `statements`: the
     hand's statements as story_hand() hands them. The files the solve reads are not here: Regions keeps them (bake/shared/reads.py)."""
-    shifts, hand, settle, spaces = shared.get("story_shifts") or {}, hand or {}, settle or {}, spaces or {}
+    shifts, hand, part, spaces = shared.get("story_shifts") or {}, hand or {}, part or {}, spaces or {}
     common = _sha(dict(shared, story_shifts=shared.get("story_shifts") is not None, libraries=land_pieces.libraries()))
-    body, settled = set(body), settle_rows.room_rows(settle)
+    body, settled = set(body), settle_rows.room_rows(part)
     room_sha = {i: _sha([r, i in body, land.rows.get(i), shifts.get(i), hand_of(i, r, hand)]) for i, r in rooms.items()}
     objects = [(_ids_of(item), _sha(item)) for name in ("hills", "canyons", "crests", "saddles") for item in (getattr(land, name, None) or [])]
-    falls = [(ids, _sha(group)) for ids, group in settle_rows.fall_rows(settle, rooms)]
+    falls = [(ids, _sha(group)) for ids, group in settle_rows.fall_rows(part, rooms)]
     space_groups = joined([[sid] for sid in spaces] + [list(ids) for ids in linked])
     held = [(set().union(*[_ids_of(spaces.get(sid)) | {str(sid)} for sid in group]), _sha([[sid, spaces.get(sid)] for sid in sorted(group)]))
             for group in space_groups]

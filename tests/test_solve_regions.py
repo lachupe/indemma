@@ -280,7 +280,7 @@ class SettleAndSpacesBeyondTheWindow(unittest.TestCase):
         self.near, self.far = (sr.block_of(self.rooms[i]) for i in ("1", "2"))
 
     def keys(self, settle=None, spaces=None, statements=(), linked=()):
-        return sr.window_keys(self.blocks, self.rooms, self.body, Land([], {}), {"code": "c"}, settle=settle_rows.solve_part(settle),
+        return sr.window_keys(self.blocks, self.rooms, self.body, Land([], {}), {"code": "c"}, part=settle_rows.solve_part(settle),
                               spaces=spaces, statements=statements, linked=linked)
 
     def moved(self, before, after):
