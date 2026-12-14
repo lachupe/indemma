@@ -79,13 +79,13 @@ func run() -> void:
 
 	var map_rules: String = "res://bake/layout/space_rules_map.gd"
 	var map_text: String = FileAccess.get_file_as_string(map_rules)
-	write(root, map_rules, map_text.replace("## Whether a room is the inside of a building", "## Whether a room (said again) is the inside of a building"))
+	var commented: PackedStringArray = map_text.split("\n")
+	commented.insert(1, "## A comment the fixture adds.")
+	write(root, map_rules, "\n".join(commented))
 	check(hash_in(root) == real, "a comment's edit in a rule module leaves the hash")
 	write(root, map_rules, map_text)
 	var drawing: String = FileAccess.get_file_as_string(DRAWING)
-	var eave: String = "func eave_reaches(beside: Vector3i, own: Array[Vector3i], frame: StringName = MapLayout.WORLD) -> bool:"
-	check(drawing.contains(eave), "the fixture's eave function is there to edit")
-	write(root, DRAWING, drawing.replace(eave, eave + "\n\tif own.is_empty():\n\t\treturn false") + "\nconst EAVE_OVERHANG: float = 0.25\n")
+	write(root, DRAWING, drawing + "\nconst EAVE_OVERHANG: float = 0.25\n\nfunc eave_fixture(own: Array[Vector3i]) -> bool:\n\treturn not own.is_empty()\n")
 	check(hash_in(root) == real, "an eave's edit in MapBuildings leaves the hash (the day found.json went stale for one)")
 	write(root, DRAWING, drawing)
 

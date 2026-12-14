@@ -66,6 +66,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path[:0] = [ROOT, HERE]
 from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared import found_layer  # noqa: E402
 from bake.shared import map_seed  # noqa: E402
 from bake.shared import mapxml  # noqa: E402
 import claude_batch  # noqa: E402
@@ -78,7 +79,7 @@ STUDY_PROMPT = os.path.join(PROMPTS, 'study_prompt.md')
 REVIEW_PROMPT = os.path.join(PROMPTS, 'review_prompt.md')
 EXAMPLE = os.path.join(PROMPTS, 'example_blackened_outpost.md')
 FAMILY = os.path.join(HERE, 'meshy', 'family.json')
-FOUND = os.path.join(ROOT, 'data', 'overlays', 'found.json')
+FOUND = found_layer.PATH
 MOBS = os.path.join(ROOT, 'data', 'mobs', 'mobs.json')
 LORE = os.path.join(ROOT, 'data', 'world', 'readings', 'lore')
 # The sweep files a `row:` or `top:` place is looked up in: in the checkout, else on the branch that holds them (REF:PATH).
@@ -562,7 +563,7 @@ def write_job(run, model, effort, system, note, extra=None):
 
 
 def cmd_prepare(a):
-    found = json.load(open(a.found, encoding='utf-8'))
+    found = found_layer.load(a.found)
     rows = gem_spec.gems_rows(a.gems)
     rooms = load_rooms(a.map)
     by_server = {r.server: r.id for r in rooms.values() if r.server}

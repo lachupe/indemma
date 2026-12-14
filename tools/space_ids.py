@@ -18,6 +18,7 @@ import os
 import sys
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared import found_layer  # noqa: E402
 ROOT = store_paths.ROOT
 TABLE = os.path.join(ROOT, "data", "overlays", "space_ids.json")
 HAND = "layout_hand.json"
@@ -124,8 +125,11 @@ def anchor_of(entry, members=(), room=None, key=None, cell_of=None, targets_of=N
 def read_layer(path, ids=None):
     """An overlay layer read, its old ids as the new (translate()); {} where it does not read."""
     try:
-        with open(path, encoding="utf-8") as handle:
-            layer = json.load(handle)
+        if found_layer.is_found(path):
+            layer = found_layer.load(path)
+        else:
+            with open(path, encoding="utf-8") as handle:
+                layer = json.load(handle)
     except (OSError, ValueError):
         return {}
     return translate(layer, ids) if isinstance(layer, dict) else {}

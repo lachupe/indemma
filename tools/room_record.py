@@ -24,6 +24,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake.inputs import hand_layers
+from bake.shared import found_layer
 from bake.shared import paths as store_paths  # noqa: E402
 from bake.props import released as props_released  # noqa: E402
 from bake.shared.gzip_io import gzip_writer  # noqa: E402
@@ -128,7 +129,7 @@ class Sources:
         self.features_by_id = {}
         for fkey, room in json_of(world_file('features.json.gz'), gzip.open)['rooms'].items():
             self.features_by_id[str(room['id'])] = room['features']
-        found = json_of(os.path.join(ROOT, 'data/overlays/found.json'))
+        found = found_layer.load()
         self.spaces = found['spaces']
         self.space_of, self.fronts = collections.defaultdict(list), collections.defaultdict(list)
         for sid, space in sorted(self.spaces.items()):

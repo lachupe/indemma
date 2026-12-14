@@ -41,6 +41,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake.inputs import overlay_layer  # noqa: E402
+from bake.shared import found_layer  # noqa: E402
 import place_reading as pr  # noqa: E402
 import readings_skies  # noqa: E402
 import space_ids  # noqa: E402
@@ -204,8 +205,9 @@ def space_families(overlays=os.path.join(ROOT, 'data', 'overlays')):
     """{space id: its stored `family`} of the found layer's spaces and the hand layer's (FEAT.83), the hand's word over
     the rules'."""
     out = {}
-    for name in ('found.json', space_ids.HAND):
-        for id, entry in store_paths.read_json(os.path.join(overlays, name)).get('spaces', {}).items():
+    found = os.path.join(overlays, os.path.basename(found_layer.REL))
+    for layer in (found_layer.load(found), store_paths.read_json(os.path.join(overlays, space_ids.HAND))):
+        for id, entry in layer.get('spaces', {}).items():
             if entry.get('family'):
                 out[id] = entry['family']
     return out

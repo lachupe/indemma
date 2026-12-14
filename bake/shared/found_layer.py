@@ -20,11 +20,10 @@ import hashlib
 import json
 import math
 import os
+import sys
 from decimal import Decimal
 
-from bake.shared import reads
-from bake.shared.common import PROJECT
-
+PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 REL = "data/overlays/found.json"
 PATH = os.path.join(PROJECT, REL)
 HEADER = ("format", "steps")
@@ -73,7 +72,9 @@ def load(path=None, parse=json.loads, part=view):
     path = path or PATH
     with open(path, encoding="utf-8") as handle:
         doc = parse(handle.read())
-    reads.viewed(path)
+    recorder = _recorder()
+    if recorder is not None:
+        recorder.viewed(path)
     VIEWED.add(os.path.abspath(path))
     if not isinstance(doc, dict):
         raise ValueError("%s is no JSON object" % path)
@@ -111,11 +112,20 @@ def digest(data):
     return "read:" + hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
-@reads.for_caller
+def _recorder():
+    """bake/shared/reads.py where it is loaded, else None: a recording runs only where it is, so the accessor needs the standard library
+    alone (tools/layout_editor/export.py runs without site packages). sum_of() reads for its caller."""
+    reads = sys.modules.get("bake.shared.reads")
+    if reads is not None:
+        reads.for_caller(sum_of)
+    return reads
+
+
 def sum_of(path=None):
     """The found layer's sum by its view, digest() of load() read exactly (exact()); "missing" where there is no file. A file that is no
     JSON object raises."""
     path = path or PATH
+    _recorder()
     if not os.path.isfile(path):
         return "missing"
     return digest(load(path, parse=exact))

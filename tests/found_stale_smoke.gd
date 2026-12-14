@@ -40,11 +40,15 @@ func run() -> void:
 	check(AtomicFile.write_text(layer_path, OverlayIO.layout(OverlaySchema.empty())) == OK, "the spaces layer is written")
 	var arguments: PackedStringArray = ["--map=" + map_path, "--found=" + found_path, "--spaces=" + layer_path,
 		"--layers=" + layer_path, "--dir=" + dir + "/work"]
-	for verb: Array in [["run"], ["accept", "--all"]]:
-		var tool := FoundTool.new()
-		tool.echo = false
-		var answer: Dictionary = tool.main(arguments + PackedStringArray(verb))
-		check(answer["code"] == FoundTool.DONE, "found %s: %s %s" % [verb[0], answer["out"], answer["err"]])
+	var runner := FoundTool.new()
+	runner.echo = false
+	var ran: Dictionary = runner.main(arguments + PackedStringArray(["run"]))
+	check(ran["code"] == FoundTool.DONE, "found run: %s %s" % [ran["out"], ran["err"]])
+	var decider := FoundTool.new()
+	decider.echo = false
+	var parsed: Dictionary = decider.configure(arguments + PackedStringArray(["accept", "--all"]))
+	var accepted: Dictionary = decider.decide("accept", (parsed["words"] as PackedStringArray).slice(1), parsed["options"])
+	check(accepted["code"] == FoundTool.DONE, "found accept --all: %s %s" % [accepted["out"], accepted["err"]])
 	var errors: Array[String] = []
 	var written: Dictionary = FoundLayer.read(found_path, errors)
 	check(errors.is_empty() and (written.get("spaces", {}) as Dictionary).size() >= 5, "found.json holds the made-up map's spaces: %s" % [errors])

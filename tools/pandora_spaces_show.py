@@ -32,6 +32,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__)))) 
 import pandora_place as pp  # noqa: E402
 import pandora_spaces as ps  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
+from bake.shared import found_layer  # noqa: E402
 
 ROOT = store_paths.ROOT
 STOREY_GAP = 1.6
@@ -289,7 +290,7 @@ def main(argv=None):
     ap.add_argument('--spaces', required=True, help="the client's own list (tools/spaces.gd rooms)")
     ap.add_argument('--sheet', required=True, help='the sheets to draw, a JSON list')
     ap.add_argument('--out', required=True)
-    ap.add_argument('--found', default=os.path.join(ROOT, 'data/overlays/found.json'),
+    ap.add_argument('--found', default=found_layer.PATH,
                     help="the found layer: which rooms of a space a smaller space inside it holds")
     a = ap.parse_args(argv)
     match, configs, mm, keys = pp.load(a)
@@ -297,8 +298,7 @@ def main(argv=None):
         dump = json.load(handle)
     held = {}
     if a.found and os.path.exists(a.found):
-        with open(a.found, encoding='utf-8') as handle:
-            held = ps.held_rooms(json.load(handle), keys)
+        held = ps.held_rooms(found_layer.load(a.found), keys)
     with open(a.sheet, encoding='utf-8') as handle:
         sheets = json.load(handle)
     for said in sheets:

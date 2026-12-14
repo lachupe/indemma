@@ -43,6 +43,7 @@ import pandora_spaces as ps  # noqa: E402
 import pandora_spaces_show as show  # noqa: E402
 import place_reading as pr  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
+from bake.shared import found_layer  # noqa: E402
 
 ROOT = store_paths.ROOT
 INK, MUTED, SURFACE = show.INK, show.MUTED, show.SURFACE
@@ -363,7 +364,7 @@ def main(argv=None):
     ap.add_argument('--text', action='store_true', help='print each sheet as text (no picture, no matplotlib)')
     ap.add_argument('--json', help='--text: write the sheets\' rows as JSON as well')
     ap.add_argument('--today', help="a dump of the client's layout: the sky it gives each room today, and (tools/place_reading_today.gd) where it stands")
-    ap.add_argument('--found', default=os.path.join(ROOT, 'data/overlays/found.json'))
+    ap.add_argument('--found', default=found_layer.PATH)
     a = ap.parse_args(argv)
     match, configs, mm, keys = pp.load(a)
     with open(a.spaces, encoding='utf-8') as handle:
@@ -373,8 +374,7 @@ def main(argv=None):
         ap.error('--out=DIR for the sheets, or --text')
     held = {}
     if a.found and os.path.exists(a.found):
-        with open(a.found, encoding='utf-8') as handle:
-            held = ps.held_rooms(json.load(handle), keys)
+        held = ps.held_rooms(found_layer.load(a.found), keys)
     with open(a.sheet, encoding='utf-8') as handle:
         sheets = json.load(handle)
     if a.text:

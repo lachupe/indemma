@@ -41,8 +41,13 @@ store ingest and the layout port opened the file on their own.
    it was baked from, not the stamps; overlay.var carries the view, not the stamps. The view and its stamps travel together: the
    found tool's layer (`overlay_load.lay_found()`, on step 8's path through `found_tool.land()`) is laid only with its stamps,
    as the stack's load lays it.
-5. `tests/test_found_layer_sum.py` checks the rule, and ratchets at 0 forbid any bake string that names the file as a path and any
-   open() of it outside the accessor; the authoring and status verbs read the whole file through `load(part=document)`.
+5. `tests/test_found_layer_sum.py` checks the rule, with ratchets at 0: no bake string names the file as a path; no tool spells its
+   path; no open() in bake/ or tools/ is handed it, by name or through a name bound to it; and no bake reader, at any depth and
+   under any import name, catches a missing file into a value or asks whether it is there but to refuse
+   (`tests/found_reads_support.py`, pinned case by case in `tests/test_found_reads_support.py`). The tools read through
+   `load()` too: its view, or `load(part=document)`, the whole file, for the authoring and status verbs. A tool may treat a missing
+   file as nothing found yet; a bake reader may not. The accessor needs the standard library alone: it records a read only where
+   `bake/shared/reads.py` is loaded, which every recording is.
 
 ## Consequences
 

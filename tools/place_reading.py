@@ -65,6 +65,7 @@ import sys
 
 sys.path[:0] = [os.path.dirname(os.path.dirname(os.path.abspath(__file__))), os.path.dirname(os.path.abspath(__file__))]  # the project (the package bake), then tools/
 from bake.inputs import overlay_layer  # noqa: E402
+from bake.shared import found_layer  # noqa: E402
 from bake.inputs import room_reading as rr  # noqa: E402
 import space_ids  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
@@ -500,8 +501,7 @@ def layer_of(reading, today=None):
 def loaded(a):
     mm = rr.load(a.map)
     keys, index = rr.by_key(mm)
-    with open(a.found, encoding='utf-8') as handle:
-        found = json.load(handle)
+    found = found_layer.load(a.found)
     match = {}
     if a.match and os.path.exists(a.match):
         with open(a.match, encoding='utf-8') as handle:
@@ -677,7 +677,7 @@ def cmd_place(a):
     space = reading['space']
     match, configs, mm, keys = pp.load(a)
     by_key = {k: i for i, k in keys.items()}
-    found = store_paths.read_json(a.found)
+    found = found_layer.load(a.found)
     runs = [] if a.no_runs else [{k: v for k, v in row.items() if k != 'reads'} for row in runs_of(reading)]
     name = next((n for n, cfg in configs.items() if cfg.get('place', {}).get('space') == space and n in match['areas']), None)
     if name:
@@ -823,7 +823,7 @@ def main(argv=None):
     ap.add_argument('reading', nargs='?')
     ap.add_argument('--map', default=store_paths.map_path(),
                     help='the MMapper export; MUME_MAP names it for a machine')
-    ap.add_argument('--found', default=os.path.join(ROOT, 'data', 'overlays', 'found.json'))
+    ap.add_argument('--found', default=found_layer.PATH)
     ap.add_argument('--match', default=os.path.join(ROOT, 'data', 'world', 'pandora_match.json'))
     ap.add_argument('--readings', default=READINGS)
     ap.add_argument('--space')

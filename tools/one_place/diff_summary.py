@@ -4,7 +4,9 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 run = sys.argv[1] if len(sys.argv) > 1 else os.path.join(HERE, '../../.found')
 nxt = json.load(open(os.path.join(run, 'found.next.json')))
 diff = json.load(open(os.path.join(run, 'found.diff.json')))
-old = json.load(open(os.path.join(HERE, '../../data/overlays/found.json')))
+sys.path.insert(0, HERE)
+import mapdata  # noqa: E402
+old = mapdata.found()
 S, O = nxt['spaces'], old['spaces']
 places = []
 for sid, s in S.items():

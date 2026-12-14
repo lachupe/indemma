@@ -19,6 +19,7 @@ import json
 import os
 
 import readings_dryrun_common as c
+from bake.shared import found_layer  # noqa: E402
 
 ACCEPTED = {
     'A1': 'I1 I2 S2 S3', 'A2': 'I3 I4 I5 I10 S10', 'A3': 'I6 I7', 'A4': 'S5 S6 S12', 'A5': 'S14', 'A6': 'I9 S13',
@@ -37,7 +38,7 @@ def main():
     ids = set(w.rooms())
     joined = c.joined(ids)
     cls_id = c.class_ids()
-    found = json.load(open(os.path.join(c.rr.ROOT, 'data', 'overlays', 'found.json'), encoding='utf-8'))
+    found = found_layer.load(part=found_layer.document)
     found_sky = found.get('facts', {}).get('sky', {})
     held = found.get('held') or {}
     hand = json.load(open(os.path.join(c.rr.ROOT, 'data', 'overlays', 'readings.json'), encoding='utf-8'))['rooms']

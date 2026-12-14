@@ -17,8 +17,9 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared import found_layer  # noqa: E402
 ROOT = store_paths.ROOT
-FOUND = os.path.join(ROOT, "data", "overlays", "found.json")
+FOUND = found_layer.PATH
 HAND = os.path.join(ROOT, "data", "overlays", "layout_hand.json")
 
 
@@ -28,8 +29,8 @@ def stored(found=FOUND, hand=HAND):
     for path in (found, hand):
         if not os.path.exists(path):
             continue
-        with open(path, encoding="utf-8") as handle:
-            for id, entry in (json.load(handle).get("spaces") or {}).items():
+        layer = found_layer.load(path) if path == found else store_paths.read_json(path)
+        for id, entry in (layer.get("spaces") or {}).items():
                 if isinstance(entry, dict) and isinstance(entry.get("number"), (int, float)):
                     numbers[id] = int(entry["number"])
     return numbers
@@ -42,8 +43,7 @@ def next_number(found=FOUND, hand=HAND):
 
 def check(found=FOUND, hand=HAND):
     problems = []
-    with open(found, encoding="utf-8") as handle:
-        rules = json.load(handle).get("spaces") or {}
+    rules = found_layer.load(found).get("spaces") or {}
     with open(hand, encoding="utf-8") as handle:
         own = json.load(handle).get("spaces") or {}
     for id in sorted(set(rules) | set(own)):
