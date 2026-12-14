@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from bake.ways import way_records
+from bake.ways import gate_pieces, land_ways, shell_pieces, wall_pieces, way_pieces, way_records
 
 SEAT = "way_ground_seat"
 HEIGHT = "way_height"
@@ -12,20 +12,41 @@ KINDS = (SEAT, HEIGHT)
 BY = "way_seat"
 STEP = "8s"
 ANCHOR = "end"
+STAGE_KINDS = (way_pieces.END, way_pieces.SIDE, gate_pieces.KIND, wall_pieces.KIND) + shell_pieces.KINDS
+SEAT_INPUTS = land_ways.BASE_INPUTS + STAGE_KINDS
 
 
 class Seated:
-    def __init__(self, ground, heights, woken, held):
+    def __init__(self, ground, heights, woken, held, gone=(), whole=True):
         self.ground, self.heights, self.woken, self.held = ground, heights, woken, held
+        self.gone, self.whole = set(gone), whole
 
 
 def put(tx, shell_ends, seated):
     old, new = way_records.ground_ends(shell_ends), way_records.ground_ends(seated.ground)
     if old != new:
         raise ValueError("way records: over the ground on one land only: %s" % sorted(old ^ new)[:20])
-    way_records.put_kind(tx, SEAT, {rid: ground_of(own) for rid, own in seated.ground.items() if ground_of(own)}, BY)
-    way_records.put_kind(tx, HEIGHT, seated.heights, BY)
-    way_records.put_kind(tx, READS, seated.held, BY)
+    if seated.whole:
+        way_records.put_kind(tx, SEAT, {rid: ground_of(own) for rid, own in seated.ground.items() if ground_of(own)}, BY)
+        way_records.put_kind(tx, HEIGHT, seated.heights, BY)
+        way_records.put_kind(tx, READS, seated.held, BY)
+    else:
+        for rid in sorted(seated.woken):
+            own = ground_of(seated.ground.get(rid) or {})
+            if own:
+                tx.put(SEAT, rid, own, BY)
+            else:
+                tx.remove(SEAT, rid, BY)
+            rows = seated.heights.get(rid)
+            if rows:
+                tx.put(HEIGHT, rid, rows, BY)
+            else:
+                tx.remove(HEIGHT, rid, BY)
+            tx.put(READS, rid, seated.held[rid], BY)
+        for rid in sorted(seated.gone):
+            tx.remove(SEAT, rid, BY)
+            tx.remove(HEIGHT, rid, BY)
+            tx.remove(READS, rid, BY)
     return sorted(new)
 
 
@@ -61,11 +82,14 @@ def seated(tx, ways, shell_ends, whole):
     from bake.ways import placed_ways, way_pieces, way_trace
     catalogue = ways.w.catalogue
     state = tx.step(BY)
-    kept = {} if whole else {rid: held for rid, held in tx.all(READS).items() if rid in catalogue.keys}
+    kept_all = {} if whole else tx.all(READS)
+    is_whole = whole or not kept_all
+    gone = set() if is_whole else set(kept_all) - set(catalogue.keys)
+    kept = {rid: held for rid, held in kept_all.items() if rid in catalogue.keys}
     ground = {rid: own for rid, own in tx.all(SEAT).items() if rid in catalogue.keys}
     laid = laid_of(shell_ends, ground)
     checked = reads.Checked(dict(way_trace.sources(ways), **{ANCHOR: laid.get}))
-    decide = way_trace.woken(tx, catalogue, checked, kept, baked_layout.SEAT, state, whole or not kept)
+    decide = way_trace.woken(tx, catalogue, checked, kept, baked_layout.SEAT, state, is_whole)
     decide |= {rid for rid, _d in way_records.ground_ends(shell_ends) ^ way_records.ground_ends(ground) if rid in catalogue.keys}
     decide |= {key for _kind, key in tx.changed((way_pieces.END,), state["seen"]) if key in catalogue.keys}
     found = {}
@@ -81,28 +105,38 @@ def seated(tx, ways, shell_ends, whole):
                 decide |= {other for other, held in kept.items() if checked.token(ANCHOR, rid) in held["checked"]}
     laid = laid_of(shell_ends, ground)
     final = reads.Checked(dict(way_trace.sources(ways), **{ANCHOR: laid.get}))
-    heights = {rid: rows for rid, rows in tx.all(HEIGHT).items() if rid in catalogue.keys and rid not in done}
-    held = {rid: value for rid, value in kept.items() if rid not in done}
+    heights = {rid: rows for rid, rows in tx.all(HEIGHT).items() if rid in catalogue.keys and rid not in done} if is_whole else {}
+    held = {rid: value for rid, value in kept.items() if rid not in done} if is_whole else {}
     prefixes = way_trace.piece_prefixes(baked_layout.SEAT)
     for rid in sorted(done):
         rows, heard = way_trace.heights_of(ways, rid, laid)
         if rows:
             heights[rid] = rows
         held[rid] = way_trace.kept_reads(catalogue, found[rid] | heard, final, prefixes)
-    return Seated(ground, heights, done, held)
+    return Seated(ground, heights, done, held, gone, is_whole)
 
 
-def decided(tx, ways, shell_ends, say=print):
+def decided(tx, ways, shell_ends, say=print, outer_run=None, land_stamp=None):
     import collections
+    from bake.layout import baked_layout
     from bake.shared import code_ran
     state = tx.step(BY)
-    with code_ran.step(BY) as run:
+    def run_body():
         kept = code_ran.Kept.of(tx, BY, state["code"])
         made = seated(tx, ways, shell_ends, not kept.fresh())
         before = dict(tx.puts)
         new = put(tx, shell_ends, made)
         after = dict(tx.puts)
-    tx.set_step(BY, kept.settle(tx, run))
+        return kept, made, before, new, after
+    if outer_run is None:
+        with code_ran.step(BY) as run:
+            kept, made, before, new, after = run_body()
+        settle_run = run
+    else:
+        kept, made, before, new, after = run_body()
+        settle_run = outer_run
+    land_ways.commit_stamp(tx, baked_layout.SEAT, land_stamp)
+    tx.set_step(BY, kept.settle(tx, settle_run))
     kinds = collections.Counter(made.ground[k][d].get("way", "") for k, d in new)
     say("way records: %d ends over the ground seated on the final land (%s); %d rooms decided of %d (%s); pieces %d changed, %d the same, "
         "%d removed" % (len(new), ", ".join("%s %d" % kv for kv in sorted(kinds.items())), len(made.woken), len(ways.w.catalogue.keys),
@@ -113,12 +147,24 @@ def decided(tx, ways, shell_ends, say=print):
 
 def seat(store, map_folder, world, say=print):
     from bake.layout import baked_layout
-    from bake.ways import land_ways
-    made = land_ways.laid_out(store, map_folder, world, say=say, stage=baked_layout.SEAT, mode=STEP)
-    doc = way_records.taken(store, "shell")
+    from bake.shared import code_ran
+    stamp = land_ways.folder_stamp(world, land_ways.SEAT_FILES)
+    stage_kinds = tuple(baked_layout.kind_of(kind, baked_layout.SEAT) for kind in baked_layout.KINDS)
+    kinds = SEAT_INPUTS + stage_kinds
     with store.tx() as tx:
-        ways = land_ways.ways_of(tx, made, baked_layout.SEAT)
-        return len(decided(tx, ways, doc["ends"], say).ground)
+        state = tx.step(BY)
+        kept = code_ran.Kept.of(tx, BY, state["code"])
+        top = baked_layout.Staged(tx, baked_layout.SEAT).get(baked_layout.FIELD, baked_layout.STATE)
+        if kept.fresh() and top is not None and top.get("land_stamp") == stamp and tx.keys(READS) and not land_ways.relevant_changes(tx, kinds, state["seen"]):
+            tx.set_step(BY, state["code"])
+            say("way records: 0 rooms decided (nothing changed); pieces 0 changed, 0 the same, 0 removed")
+            return len(tx.keys(SEAT))
+    with code_ran.step(BY) as run:
+        made = land_ways.laid_out(store, map_folder, world, say=say, stage=baked_layout.SEAT, mode=STEP)
+        doc = way_records.taken(store, "shell")
+        with store.tx() as tx:
+            ways = land_ways.ways_of(tx, made, baked_layout.SEAT)
+            return len(decided(tx, ways, doc["ends"], say, outer_run=run, land_stamp=stamp).ground)
 
 
 def main(argv=None):

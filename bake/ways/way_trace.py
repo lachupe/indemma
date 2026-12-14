@@ -31,8 +31,9 @@ class ReadsHole(ValueError):
 
 
 class Traced:
-    def __init__(self, ends, courses, woken, held):
+    def __init__(self, ends, courses, woken, held, gone=(), whole=True):
         self.ends, self.courses, self.woken, self.held = ends, courses, woken, held
+        self.gone, self.whole = set(gone), whole
 
 
 def inputs(stage):
@@ -159,7 +160,11 @@ def traced(tx, ways, stage, whole):
     prefixes = piece_prefixes(stage)
     state = tx.step(way_pieces.BY)
     kept = {} if whole else tx.all(way_pieces.READS)
-    decide = woken(tx, catalogue, checked, kept, stage, state, whole or not kept)
+    is_whole = whole or not kept
+    gone = set() if is_whole else set(kept) - set(catalogue.keys)
+    decide = woken(tx, catalogue, checked, kept, stage, state, is_whole)
+    if not is_whole and not decide and not gone:
+        return Traced({}, None, set(), {}, set(), False)
     records = {rid: held["records"] for rid, held in kept.items() if rid in catalogue.keys}
     parts = {rid: held["courses"] for rid, held in kept.items() if rid in catalogue.keys}
     found = {}
@@ -177,15 +182,13 @@ def traced(tx, ways, stage, whole):
         rows[rid], heard = heights_of(ways, rid, raw)
         found[rid] = found[rid] | heard
     ends = {}
-    pieces = {rid: value for rid, value in tx.all(way_pieces.END).items() if rid in raw and rid not in done}
+    pieces = {} if is_whole else {rid: value for rid, value in tx.all(way_pieces.END).items() if rid in raw and rid not in done}
     for rid, own in raw.items():
         if rid in done:
             ends[rid] = own
             way_heights.put({rid: own}, {rid: rows[rid]} if rows[rid] else {})
         else:
             ends[rid] = pieces[rid]
-    held = dict((rid, value) for rid, value in kept.items() if rid in catalogue.keys and rid not in done)
-    for rid in done:
-        held[rid] = dict(kept_reads(catalogue, found[rid], checked, prefixes), records=records[rid], courses=parts[rid])
+    held = {rid: dict(kept_reads(catalogue, found[rid], checked, prefixes), records=records[rid], courses=parts[rid]) for rid in done}
     courses = ledge_courses.joined([made for rid in placed_ways.ordered(list(catalogue.keys)) for made in parts.get(rid) or []])
-    return Traced(ends, courses, done, held)
+    return Traced(ends, courses, done, held, gone, is_whole)
