@@ -538,19 +538,42 @@ def load(tx, step_name, key):
     return tx.get(kind_of(step_name), key) if key else None
 
 
-class Kept:
-    """The code state a step keeps in the store: `<set key>|<static key>`, the key of the code set its last run recorded and the key of what no run
-    records (manifest.static_code(): a mixed step's Godot reach). `state` is None for a store that never ran the step. `current`: the recorded
-    set has every sum it had and the static key is the same. A step's pieces all name its one set, so a set that changed makes all of them
-    redone; a run that redid only some pieces adds its files to the set it found current (settle()), so the set always covers every piece."""
+DATA_SUM = 16
 
-    def __init__(self, tx, step_name, state, static="", join=True):
+
+def data_state(parts):
+    """The data field of a step's state: `table=sum` of each table ({table: sha256}), sorted, joined by commas; a sum cut to DATA_SUM."""
+    return ",".join("%s=%s" % (rel, sha[:DATA_SUM]) for rel, sha in sorted(parts.items()))
+
+
+def data_changed(held, now):
+    """The tables whose `table=sum` differs between two data fields (data_state()), sorted: one gone, added or with another sum."""
+    def parts(field):
+        return dict(item.rpartition("=")[::2] for item in field.split(",") if item)
+    old, new = parts(held), parts(now)
+    return sorted(rel for rel in set(old) | set(new) if old.get(rel) != new.get(rel))
+
+
+class Kept:
+    """The code state a step keeps in the store: `<set key>|<static key>|<data>`, the key of the code set its last run recorded, the key of the
+    code no run records (manifest.static_code(): a mixed step's Godot reach) and the step's data key (manifest.step_data(): its tables, each
+    named with its sum). `state` is None for a store that never ran the step. `current`: the recorded set has every sum it had and the static
+    key is the same: the code is the one that made its pieces. Data is never code: `data_current` says whether the tables are the same, and a
+    step whose tables changed runs (fresh() is False) with its code still current. A step's pieces all name its one set, so a set that changed
+    makes all of them redone; a run that redid only some pieces adds its files to the set it found current (settle()), so the set always
+    covers every piece."""
+
+    def __init__(self, tx, step_name, state, static="", data=None, join=True):
         self.step, self.static = step_name, static
+        self.data = data_state(data or {})
         self.new = state is None
-        key, _, held = (state or "").partition("|")
+        key, _, rest = (state or "").partition("|")
+        held, _, held_data = rest.partition("|")
         self.key = key
         self.recorded = load(tx, step_name, key)
         self.current = not self.new and held == static and bool(self.recorded) and unchanged(self.recorded)
+        self.tables = data_changed(held_data, self.data)
+        self.data_current = not self.new and not self.tables
         if self.current and join:
             saw_set(self.recorded)
         if self.new:
@@ -559,8 +582,20 @@ class Kept:
             self.why = "the Godot reach"
         elif not self.recorded:
             self.why = "no set kept"
-        else:
+        elif not self.current:
             self.why = ", ".join(changed_files(self.recorded)[:4]) or "none"
+        else:
+            self.why = "data: " + ", ".join(self.tables[:4]) if self.tables else "none"
+
+    @classmethod
+    def of(cls, tx, step_name, state, join=True):
+        """The Kept of store step `step_name` from its manifest row: its static code key and its data key (bake/shared/manifest.py)."""
+        from bake.shared import manifest
+        return cls(tx, step_name, state, manifest.static_code(step_name), manifest.step_data(step_name), join=join)
+
+    def fresh(self):
+        """Whether the step's pieces were made by this code from these tables: its code current and its data the same."""
+        return self.current and self.data_current
 
     def settle(self, tx, run):
         """Keep the code set after `run` (the step's record, ended): the found set joined with what ran when it was current, else what ran. Returns
@@ -569,18 +604,19 @@ class Kept:
         if self.key and self.key != key:
             drop(tx, self.step, self.key)
         self.key = key
-        return key + "|" + self.static
+        return "%s|%s|%s" % (key, self.static, self.data)
 
     def hold(self, tx, run):
         """The state settle() would keep, its set put and nothing dropped: the code of a run still going (the step's checkpoint, bake/shared/dirty.py)."""
         ran = run.code()
         kept = dict(self.recorded, **ran) if self.current and self.recorded else ran
-        return (keep(tx, self.step, kept) if kept else "") + "|" + self.static
+        return "%s|%s|%s" % (keep(tx, self.step, kept) if kept else "", self.static, self.data)
 
     def line(self, read_back, redone):
-        """The step's one line: how many of its pieces were read back and how many were redone for the code, and which files."""
-        files = "" if self.current or self.new else " (files: %s)" % self.why
-        return "code: %d pieces read back, %d redone for code%s" % (read_back, redone if not self.current else 0, files)
+        """The step's one line: how many of its pieces were read back and how many were redone for the code or the data, and which files."""
+        if self.new or self.fresh():
+            return "code: %d pieces read back, %d redone for code" % (read_back, 0)
+        return "code: %d pieces read back, %d redone for %s (files: %s)" % (read_back, redone, "code" if not self.current else "data", self.why)
 
 
 _REAL = {}

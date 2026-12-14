@@ -12,6 +12,11 @@ static func overlay_digest(catalogue: MapCatalogue, overlay: MapOverlay, id: Str
 	context.update(var_to_bytes(overlay.resolve(catalogue, id) if overlay != null else {}))
 	return context.finish().slice(0, OVERLAY_BYTES)
 
+## A family's stamp with the room's own overlay data (overlay_digest()): an edit of the room's overlay entries redoes its families, and an
+## edit of another room's none (the overlay layers are per-room data, never the step's key).
+static func with_own(stamp: String, own: PackedByteArray) -> String:
+	return stamp + own.hex_encode()
+
 static func dial_digest(catalogue: MapCatalogue) -> String:
 	var context := HashingContext.new()
 	context.start(HashingContext.HASH_SHA256)

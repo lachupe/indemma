@@ -8,7 +8,7 @@ import sys
 import time
 
 from bake.room_tiles import kinds
-from bake.shared import game_file, manifest, paths
+from bake.shared import code_ran, game_file, manifest, paths
 from bake.shared.store import Store, store_path
 
 STEP = "room_tiles"
@@ -20,26 +20,28 @@ def shards_default():
     return max(1, min(SHARDS_MOST, int(paths.machine("GODOT_SLOTS", "1") or 1)))
 
 
-def kept_stamps(store, code):
+def kept_stamps(store, code, data):
+    """{room|family: stamp} of the families made by this code (kinds.code_key()) from these tables (code_ran.data_state() of
+    manifest.step_data()): the producer redoes a family whose stamp is not among them. A table edit redoes every family."""
     with store.tx() as tx:
         held = tx.all(kinds.IN)
         payloads = {kind: set(tx.keys(kind)) for kind in (kinds.GROUND, kinds.TREES)}
     out = {}
     for key, value in held.items():
         kind, name = kinds.payload(key)
-        if value.get("code") == code and name in payloads[kind]:
+        if value.get("code") == code and value.get("data") == data and name in payloads[kind]:
             out[key] = value["stamp"]
     return out
 
 
-def put_chunk(store, rooms, code, seen):
+def put_chunk(store, rooms, code, seen, data):
     produced = 0
     with store.tx() as tx:
         for room in rooms:
             for family, made in sorted(room["families"].items()):
                 key = "%s|%s" % (room["id"], family)
                 seen.add(key)
-                tx.put(kinds.IN, key, {"stamp": made["stamp"], "code": code, "frame": room["frame"], "storey": int(room["storey"]),
+                tx.put(kinds.IN, key, {"stamp": made["stamp"], "code": code, "data": data, "frame": room["frame"], "storey": int(room["storey"]),
                                        "cell": [int(c) for c in room["cell"]], "overlay": bytes(room["overlay"]).hex(),
                                        "asks": [[int(a[0]), bool(a[1]), str(a[2]), str(a[3]), str(a[4])] for a in room["asks"]]}, STEP)
                 if "emit" in made:
@@ -49,12 +51,12 @@ def put_chunk(store, rooms, code, seen):
     return produced
 
 
-def take_chunks(store, folder, code, seen):
+def take_chunks(store, folder, code, seen, data):
     produced = 0
     for path in sorted(glob.glob(os.path.join(folder, "shard_*.emit"))):
         with open(path, "rb") as handle:
             rooms = game_file.decode(handle.read())
-        produced += put_chunk(store, rooms, code, seen)
+        produced += put_chunk(store, rooms, code, seen, data)
         os.remove(path)
     return produced
 
@@ -79,10 +81,11 @@ def run(world, map_path, shards, store, say=print):
     began = time.time()
     stamp = kinds.code_stamp()
     code = kinds.code_key(stamp)
+    data = code_ran.data_state(manifest.step_data(STEP))
     seen, produced = set(), 0
     with paths.handover(STEP) as folder:
         stamps = os.path.join(folder, "stamps.var")
-        kept = kept_stamps(store, code)
+        kept = kept_stamps(store, code, data)
         with open(stamps, "wb") as handle:
             handle.write(game_file.encode(kept, native=True))
         env = dict(os.environ, MUME_WORLD_FINE=os.path.realpath(world))
@@ -92,9 +95,9 @@ def run(world, map_path, shards, store, say=print):
             runs.append((shard, subprocess.Popen(shard_command(map_path, folder, stamps, shard, shards), cwd=manifest.PROJECT, env=env,
                                                  stdout=log, stderr=subprocess.STDOUT), log))
         while any(run.poll() is None for _, run, _ in runs):
-            produced += take_chunks(store, folder, code, seen)
+            produced += take_chunks(store, folder, code, seen, data)
             time.sleep(POLL_S)
-        produced += take_chunks(store, folder, code, seen)
+        produced += take_chunks(store, folder, code, seen, data)
         failed, dial = [], set()
         for shard, run, log in runs:
             log.close()

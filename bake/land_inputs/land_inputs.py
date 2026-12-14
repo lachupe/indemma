@@ -293,7 +293,8 @@ class Inputs:
 
     def ctx(self):
         return {"palette": digest_of(sorted(self.palette.items())), "ranges": digest_of(self.ranges), "spots": digest_of(self.spots),
-                "box": digest_of(self.box.key()), "said": digest_of(self.said)}
+                "box": digest_of(self.box.key()), "said": digest_of(self.said),
+                "range_land": digest_of([sorted(regions.land_of_area(r["area"], self.overlay).items()) for r in self.ranges])}
 
     def reads(self, tile):
         part = tile_box(self.box, tile)

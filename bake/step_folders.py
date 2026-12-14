@@ -157,12 +157,13 @@ def file_sha(path):
 
 def static_sums(tag):
     """{file: sha256} of what no run of step `tag` records (ADR 0355): its Godot scripts' reach (with those of its manifest.STEP_CODE rows, their
-    shaders' includes) with the engine (manifest.godot_sums()), its Code.files and its rows' data files. The Python it runs is its record's."""
+    shaders' includes) with the engine (manifest.godot_sums()) and the data files that reach names (manifest.gd_data()), its Code.files and its
+    rows' data files. The Python it runs is its record's."""
     code = _code(tag)
     rows = [manifest.step_row(name) for name in code.rows]
     godot = tuple(code.godot) + tuple(script for row in rows for script in row.godot)
     sums = manifest.godot_sums(godot) if godot else {}
-    for rel in tuple(code.files) + tuple(rel for row in rows for rel in row.data):
+    for rel in tuple(code.files) + tuple(rel for row in rows for rel in row.data) + (tuple(manifest.gd_data(*godot)) if godot else ()):
         full = os.path.join(manifest.PROJECT, rel)
         if os.path.isdir(full):
             sums.update((rel.rstrip("/") + "/" + name, sha) for name, sha in _tree_sums(full).items())

@@ -94,9 +94,9 @@ class Reach(unittest.TestCase):
             self.assertEqual(manifest.gd_files("tools/entry.gd", root=root), ["src/themed.gd", "tools/entry.gd"])
 
     def test_the_reach_holds_the_data_files_a_script_names(self):
-        """A data file a reached script reads by a res:// literal is in the reach (review 2026-11-10 item 2: a word table's edit had landed
-        with no bake); a folder by its files, a file of data/world/ the bake does not write; a bake output and a literal in a comment are
-        not."""
+        """A data file a reached script reads by a res:// literal is in the reach's data (review 2026-11-10 item 2: a word table's edit had
+        landed with no bake), never its code; a folder by its files, a file of data/world/ the bake does not write; a bake output and a
+        literal in a comment are not."""
         with tempfile.TemporaryDirectory() as root:
             def put(rel, text):
                 os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
@@ -108,9 +108,9 @@ class Reach(unittest.TestCase):
             for rel in ("data/vocab/words.json", "data/vocab/old.json", "data/world/edges.json.gz", "data/world/rule_settings.json",
                         "data/kits/a.json", "data/kits/b/c.json"):
                 put(rel, "{}")
-            reach = manifest.gd_files("tools/entry.gd", root=root)
-            self.assertEqual(reach, ["data/kits/a.json", "data/kits/b/c.json", "data/vocab/words.json", "data/world/rule_settings.json",
-                                     "tools/entry.gd"])
+            self.assertEqual(manifest.gd_files("tools/entry.gd", root=root), ["tools/entry.gd"])
+            self.assertEqual(manifest.gd_data("tools/entry.gd", root=root), ["data/kits/a.json", "data/kits/b/c.json", "data/vocab/words.json",
+                                                                              "data/world/rule_settings.json"])
 
     def test_the_real_reach_is_deep_and_holds_the_entries(self):
         reach = manifest.godot_reach()

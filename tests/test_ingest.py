@@ -94,7 +94,7 @@ class Ingest(unittest.TestCase):
         with open(os.path.join(self.readings, "r.jsonl"), "w") as handle:
             handle.write(json.dumps({"key": "mume:9001", "verdicts": {"elevation": ["high", "stated", "x"]}}) + "\n")
         self.layer({"data/overlays/place_culture.json": {"_doc": "skipped", "rooms": {"mume:9001": {"culture": "elven"}}},
-                    "data/overlays/found.json": {"spaces": {"space:a": {"rooms": ["mume:9001"]}}, "bake": {"not": "read"}},
+                    "data/overlays/found.json": {"spaces": {"space:a": {"rooms": ["mume:9001"]}}, "bake": {"moves": "read"}},
                     "data/overlays/regions.json": {"areas": {"Testland": {"culture": "mannish"}}, "list": [1, 2], "schema": 1}})
         self.store = Store(os.path.join(self.tmp.name, "pieces.sqlite"))
 
@@ -130,6 +130,7 @@ class Ingest(unittest.TestCase):
         self.assertEqual(pieces["entry"], {
             "data/overlays/place_culture.json#rooms#mume:9001": {"culture": "elven"},
             "data/overlays/found.json#spaces#space:a": {"rooms": ["mume:9001"]},
+            "data/overlays/found.json#bake#moves": "read",
             "data/overlays/regions.json#areas#Testland": {"culture": "mannish"},
             "data/overlays/regions.json#list##00000": 1, "data/overlays/regions.json#list##00001": 2,
             "data/overlays/regions.json#schema#=": 1})
@@ -171,16 +172,11 @@ class Ingest(unittest.TestCase):
                                                ("room.rr", "mm:3")])
 
     def test_the_declared_layers_are_what_the_rooms_and_people_steps_read(self):
-        from bake.inputs import overlay_defaults as overlay
-        rooms_layers = set(overlay.DEFAULTS) - {ingest.FOUND}
-        self.assertEqual(set(ingest.LAYERS) - {ingest.FOUND}, rooms_layers | set(folk.INPUTS),
-                         "the ingest holds the rooms step's overlay layers and the people step's inputs, nothing else")
-        for rel in rooms_layers - set(folk.INPUTS):
-            self.assertEqual(ingest.LAYERS[rel], ingest.OVERLAY_SECTIONS, "the rooms step merges %s's overlay sections" % rel)
-        for rel in folk.INPUTS:
-            self.assertIsNone(ingest.LAYERS[rel], "the people step reads every section of %s" % rel)
-        self.assertEqual(set(ingest.LAYERS[ingest.FOUND]), {"spaces", "facts"},
-                         "found.json: hand_space_rooms() reads its spaces, the rooms step its facts (World.up_a_tree)")
+        """Every overlay layer and every input of the people step, each whole: a layer is per-room data, so no section of it is a step's key
+        (bake/shared/manifest.py step_tables())."""
+        from bake.shared import overlay_defaults as overlay
+        self.assertEqual(set(ingest.LAYERS), set(overlay.DEFAULTS) | set(folk.INPUTS),
+                         "the ingest holds the overlay layers and the people step's inputs, nothing else")
 
     def test_every_layer_the_ingest_holds_is_in_the_bakes_key(self):
         from bake import bake_inputs

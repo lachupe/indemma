@@ -1049,5 +1049,6 @@
  "src/runtime/world/shaders/water_level.gdshaderinc": "src/shared/world/shaders/water_level.gdshaderinc",
  "src/runtime/world/shaders/world_surface.gdshaderinc": "src/shared/world/shaders/world_surface.gdshaderinc",
  "src/runtime/world/shaders/world_terrain_bake.gdshader": "src/shared/world/shaders/world_terrain_bake.gdshader",
- "src/runtime/world/shaders/world_terrain_body.gdshaderinc": "src/shared/world/shaders/world_terrain_body.gdshaderinc"
+ "src/runtime/world/shaders/world_terrain_body.gdshaderinc": "src/shared/world/shaders/world_terrain_body.gdshaderinc",
+ "bake/inputs/overlay_defaults.py": "bake/shared/overlay_defaults.py"
 }

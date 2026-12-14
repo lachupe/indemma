@@ -25,24 +25,14 @@ import os
 
 from bake.inputs import folk
 from bake.shared import found_layer, paths
-from bake.inputs import overlay_defaults
+from bake.shared import overlay_defaults
 from bake.shared.common import PROJECT
 
 BY = "ingest"
 FOUND = found_layer.REL
 
 
-OVERLAY_SECTIONS = overlay_defaults.GROUPS
-
-
-def _layers():
-    out = {rel: OVERLAY_SECTIONS for rel in overlay_defaults.DEFAULTS if rel != FOUND}
-    out.update({rel: None for rel in folk.INPUTS})
-    out[FOUND] = ("spaces", "facts")
-    return out
-
-
-LAYERS = _layers()
+LAYERS = tuple(dict.fromkeys(overlay_defaults.DEFAULTS + tuple(folk.INPUTS)))
 
 
 def room_named(entry_key):
@@ -83,10 +73,10 @@ def _read(rel, project):
 def entries(project=PROJECT):
     """{entry key: value} of every layer of LAYERS, read through folk._read() (the people step's reader)."""
     out = {}
-    for rel, sections in LAYERS.items():
+    for rel in LAYERS:
         doc = _read(rel, project)
         for section, v in sorted((doc or {}).items()):
-            if section.startswith("_") or (sections is not None and section not in sections):
+            if section.startswith("_"):
                 continue
             base = "%s#%s#" % (rel, section)
             if rel == FOUND and section == "facts":

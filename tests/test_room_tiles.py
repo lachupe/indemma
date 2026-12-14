@@ -15,6 +15,7 @@ from bake.tiles import pack  # noqa: E402
 
 STEP = 0.5 / pack.QUANTUM + 1e-6
 CODE = "c" * 64
+DATA = "data/world/bake.json=" + "d" * 16
 
 
 def ground_emit(cell, key, points, frame="world", storey=0):
@@ -54,7 +55,7 @@ class RoomTilesStore(unittest.TestCase):
 
     def produce(self, rooms):
         seen = set()
-        produce.put_chunk(self.store, rooms, CODE, seen)
+        produce.put_chunk(self.store, rooms, CODE, seen, DATA)
         produce.sweep(self.store, seen)
         with self.store.tx() as tx:
             tx.put(kinds.FILE, "code", {"src/x.gd": "ab" * 32}, produce.STEP)
@@ -122,14 +123,15 @@ class RoomTilesStore(unittest.TestCase):
         self.assertEqual(len(made.tiles), 3)
 
     def test_resume_after_a_kill_produces_only_what_is_missing(self):
-        produce.put_chunk(self.store, self.rooms[:2], CODE, set())
-        kept = produce.kept_stamps(self.store, CODE)
+        produce.put_chunk(self.store, self.rooms[:2], CODE, set(), DATA)
+        kept = produce.kept_stamps(self.store, CODE, DATA)
         self.assertEqual(kept, {"10|ground": "a10", "10|trees.full": "a10t", "11|ground": "a11"})
-        self.assertEqual(produce.kept_stamps(self.store, "other code"), {})
+        self.assertEqual(produce.kept_stamps(self.store, "other code", DATA), {})
+        self.assertEqual(produce.kept_stamps(self.store, CODE, "data/vocab/x.json=" + "0" * 16), {})
 
     def test_the_stamps_reach_godot_as_variant_bytes(self):
         self.produce(self.rooms)
-        held = game_file.decode(game_file.encode(produce.kept_stamps(self.store, CODE)))
+        held = game_file.decode(game_file.encode(produce.kept_stamps(self.store, CODE, DATA)))
         self.assertEqual(held["13|ground"], "a13")
 
 

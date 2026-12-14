@@ -36,7 +36,7 @@ SCHEMA = 1
 
 
 
-from bake.shared import common, found_layer, reads, step_rows  # noqa: E402
+from bake.shared import common, found_layer, overlay_defaults, reads, step_rows  # noqa: E402
 
 _DECLARED = step_rows.read(PROJECT)
 NO_BYTES = step_rows.runner(_DECLARED)
@@ -172,26 +172,34 @@ def step_code(step, root=ROOTS, project=PROJECT):
 
 
 def static_code(step, project=PROJECT):
-    """The key of what a step reads that no run records: its Godot reach and data files (a mixed step's Godot half, ADR 0314), "" for none.
-    The one static code rule outside NEEDS BAKE; the Python half is bake/shared/code_ran.py's record."""
+    """The key of the code a step runs that no run records: its Godot reach with the engine (a mixed step's Godot half, ADR 0314), "" for none.
+    The one static code rule outside NEEDS BAKE; the Python half is bake/shared/code_ran.py's record. Data is never code: step_data()."""
     _table, row = code_row(step)
-    if not row.godot and not row.data:
-        return ""
-    parts = godot_sums(row.godot, project=project) if row.godot else {}
-    for rel in row.data:
+    return key(godot_sums(row.godot, project=project)) if row.godot else ""
+
+
+def step_tables(step, project=PROJECT):
+    """The tables a step reads, sorted: its row's data files (bake/folders.json) and those its Godot reach names (gd_data()), but the overlay
+    layers (overlay_defaults.DEFAULTS): those are per-room data, read into each room's input pieces (bake/inputs/ingest.py), never a step's key."""
+    _table, row = code_row(step)
+    named = set(row.data) | (set(gd_data(*row.godot, root=project)) if row.godot else set())
+    return sorted(named - set(overlay_defaults.DEFAULTS))
+
+
+def step_data(step, project=PROJECT):
+    """{table: sha} of step_tables(): the step's data key beside its code key (code_ran.Kept): a change runs the step, its code stays current."""
+    parts = {}
+    for rel in step_tables(step, project):
         reads.touch(os.path.join(project, rel))
         parts[rel] = code_sha(os.path.join(project, rel))
-    return key(parts)
+    return parts
 
 
 def _row_code(row, root, project):
     python = code_key(*row.python, root=root, stop=row.stop) if row.python else ""
-    if not row.godot and not row.data:
+    if not row.godot:
         return python
-    parts = godot_sums(row.godot, project=project) if row.godot else {}
-    for rel in row.data:
-        reads.touch(os.path.join(project, rel))
-        parts[rel] = code_sha(os.path.join(project, rel))
+    parts = godot_sums(row.godot, project=project)
     parts["python"] = python
     return key(parts)
 
@@ -439,6 +447,7 @@ _GD_LOAD = re.compile(r'(?:preload|load)\(\s*"res://([^"]+\.(?:gd|c|tscn|tres))"
 _GD_EXTENDS = re.compile(r'^\s*extends\s+"res://([^"]+\.gd)"', re.M)
 _GD_RES = re.compile(r'\bpath="res://([^"]+\.(?:gd|tscn|tres))"')
 _GD_DATA = re.compile(r'"res://(data/[^"]+)"')
+DATA_FOLDER = "data/"
 WORLD_DATA = "data/world"
 
 
@@ -539,18 +548,29 @@ def _gd_boot(root, classes):
 
 
 def gd_files(*scripts, root=PROJECT):
-    """The Godot steps' reach (BAKE.10 C3, G1): the scripts, and every script any of them names, at every level and without a depth
+    """The Godot steps' code reach (BAKE.10 C3, G1): the scripts, and every script any of them names, at every level and without a depth
     limit, sorted (paths under `root`): a class by its class_name (outside comments and strings), an autoload by its name, `extends`
     and preload/load by a res:// literal (a scene or resource by the scripts its `path=` lines name). The autoloads project.godot names
     are entries too (the engine starts them with any script run). This is what the steps run, so a change in it is a change the Godot
-    outputs (settle, census, ledges) may show, so it needs a bake (bake/needs.py). A load by a computed path cannot be followed: tests/test_godot_reach.py forbids it in the reach. The data files a
-    script names by a res://data/ literal are in it too (_GD_DATA), but a bake output (bake_output()): a word table's edit needs a bake."""
+    outputs (settle, census, ledges) may show, so it needs a bake (bake/needs.py). A load by a computed path cannot be followed: tests/test_godot_reach.py
+    forbids it in the reach. A data file is never code: the files the reach names under data/ are gd_data()'s."""
+    return _gd_reach(scripts, root)[0]
+
+
+def gd_data(*scripts, root=PROJECT):
+    """The data files the Godot reach of `scripts` names by a res://data/ literal (_GD_DATA), sorted, but a bake output (bake_output()): an
+    edit of one needs a bake (godot_reach()), and a step keys it as data (step_data()), never as code."""
+    return _gd_reach(scripts, root)[1]
+
+
+def _gd_reach(scripts, root):
     classes = dict(_gd_classes(root))
     autoloads = _gd_autoloads(root)
     for name, rel in autoloads.items():
         classes.setdefault(name, rel)
     boot_scripts, boot_files = _gd_boot(root, classes)
     seen = {rel: True for rel in boot_files if os.path.isfile(os.path.join(root, rel))}
+    data = set()
     stack = list(scripts) + sorted(autoloads.values()) + boot_scripts
     while stack:
         rel = stack.pop()
@@ -567,24 +587,27 @@ def gd_files(*scripts, root=PROJECT):
             continue
         stack += _GD_LOAD.findall(_gd_strip(text, True))
         stack += _GD_EXTENDS.findall(_gd_strip(text, True))
-        for data in _GD_DATA.findall(_gd_strip(text, True)):
-            data = data.rstrip("/")
-            if bake_output(data):
+        for named in _GD_DATA.findall(_gd_strip(text, True)):
+            named = named.rstrip("/")
+            if bake_output(named):
                 continue
-            full = os.path.join(root, data)
+            full = os.path.join(root, named)
             if os.path.isdir(full):
-                seen.update({os.path.relpath(os.path.join(base, name), root).replace(os.sep, "/"): True
-                             for base, _dirs, names in os.walk(full) for name in names})
+                data.update(os.path.relpath(os.path.join(base, name), root).replace(os.sep, "/")
+                            for base, _dirs, names in os.walk(full) for name in names)
             elif os.path.isfile(full):
-                seen[data] = True
+                data.add(named)
         code = _gd_strip(text, False)
         stack += [classes[word] for word in sorted(set(re.findall(r"\b[A-Za-z_]\w+\b", code))) if word in classes]
-    return sorted(seen)
+    data.update(rel for rel in seen if rel.startswith(DATA_FOLDER))
+    return sorted(rel for rel in seen if rel not in data), sorted(data)
 
 
 def godot_reach():
-    """Every path under the project whose change can change what the Godot steps write: _godot_step() of GODOT_CODE's scripts."""
-    return set(_godot_step(sorted({rel for scripts in GODOT_CODE.values() for rel in scripts})))
+    """Every path under the project whose change can change what the Godot steps write: _godot_step() of GODOT_CODE's scripts and the data
+    files they read (gd_data())."""
+    scripts = sorted({rel for scripts in GODOT_CODE.values() for rel in scripts})
+    return set(_godot_step(scripts)) | set(gd_data(*scripts))
 
 
 def versions():

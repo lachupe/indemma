@@ -8,7 +8,7 @@ import os
 
 from bake.shared import found_layer, paths
 from bake.shared.common import PROJECT
-from bake.inputs.overlay_defaults import DEFAULTS, FOUND, GROUPS, HAND, PROPS_AFTER
+from bake.shared.overlay_defaults import DEFAULTS, FOUND, GROUPS, HAND, PROPS_AFTER
 from bake.inputs.spaces import found_read
 
 HOUSE_MODEL_BY_HAND = "house_model_by_hand"

@@ -17,7 +17,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 from bake import bake_inputs, recipe, step_folders  # noqa: E402
-from bake.inputs import ingest, overlay_defaults, transform  # noqa: E402
+from bake.inputs import ingest, transform  # noqa: E402
+from bake.shared import overlay_defaults  # noqa: E402
 from bake.props import kinds, transform_props, word_rules  # noqa: E402
 from bake.props.kinds import REPORT, REPORT_KEY, ROOM, WHY  # noqa: E402
 from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
