@@ -7,8 +7,6 @@ const KEPT_TILES: int = 16
 static func of(catalogue: Object) -> TileStore:
 	return TileStore.held(catalogue, META, BakeFolder.ROOM_TILES)
 
-## Whether the baked room tiles can stand in for producing rooms: the bake's keys own their staleness (8t reruns when its code
-## stamp changes), so a loaded file with rooms is used as it is, in development as in exported builds.
 static func fresh(catalogue: Object) -> bool:
 	return catalogue != null and of(catalogue).room_count() > 0
 
