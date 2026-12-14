@@ -403,6 +403,18 @@ class Modules:
             module = full
         return module
 
+    def imported(self, source, name):
+        """The module the dotted name `name` reaches from an import binding of `source`, through the modules' own imports at any depth
+        (`relay.backend`, where relay holds `from bake import impl as backend`), else None. An outside module keeps its own name."""
+        head, _dot, rest = name.partition(".")
+        if head not in source.imports:
+            return None
+        module, attr = source.imports[head]
+        parts = ([attr] if attr is not None else []) + (rest.split(".") if rest else [])
+        if module not in self.by_module:
+            return source.module_of(ast.parse(name, mode="eval").body)
+        return self._walk(module, parts)
+
     def modules(self, rel, node):
         """The project modules `node` (read, not stored) may hold, as a value; empty when it holds none."""
         source = self.sources[rel]
@@ -419,7 +431,7 @@ class Modules:
                 if held:
                     found = {self._walk(m, rest.split(".") if rest else []) for m in held}
                     return {m for m in found if m is not None}
-            module = source.module_of(node)
+            module = self.imported(source, name) if name else None
             if project(module, self.runners) and not _shadowed(node, self.parents[rel]):
                 return {module}
             return set()

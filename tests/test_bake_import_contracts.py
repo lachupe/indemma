@@ -182,6 +182,20 @@ class ModuleValues(unittest.TestCase):
                                                              "    backend = relay.backend\n    return backend.LIMIT\n"}), runners=(RUNNER,))
         self.assertEqual(len(said), 1, said)
 
+    def test_a_module_another_module_imports_reached_through_it(self):
+        relay = {"bake/impl.py": "LIMIT = 3\n", "bake/relay.py": "from bake import impl as backend\n",
+                 "bake/y.py": "from bake import relay\ndef f():\n    backend = relay.backend\n    return backend.LIMIT\n"
+                              "def g():\n    return relay.backend\n"}
+        said = support.module_values(library(**relay), runners=(RUNNER,))
+        self.assertEqual(len(said), 2, said)
+
+    def test_a_reexported_module_two_deep_and_read_by_a_computed_name(self):
+        relay = {"bake/impl.py": "LIMIT = 3\n", "bake/relay.py": "from bake import impl as backend\n",
+                 "bake/hub.py": "from bake import relay\n",
+                 "bake/y.py": "from bake import hub\nfrom bake.relay import backend as b\ndef f(name):\n"
+                              "    return getattr(hub.relay.backend, name), getattr(b, name)\n"}
+        self.assertEqual(len(support.dynamic_reads(library(**relay), runners=(RUNNER,))), 2)
+
     def test_the_module_itself_bound_to_a_name(self):
         said = held("import sys\ndef f():\n    P = sys.modules[__name__]\n    return P.A\nclass C:\n    def g(self):\n"
                     "        own = sys.modules[type(self).__module__]\n        return own.B\n")
