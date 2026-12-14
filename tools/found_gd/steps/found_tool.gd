@@ -271,6 +271,7 @@ func run(map_path: String, steps: String = STEPS) -> Dictionary:
 	elif stored_layers.has("layout_inputs"):
 		layers_said["layout_inputs"] = str(stored_layers["layout_inputs"])
 	layers_said["placements"] = FoundLayer.placement_inputs(overlay.data)
+	FoundLayer.stamp_placement_layers(layers_said, layer_paths)
 	next["found"] = FoundLayer.header({"tool": TOOL, "rules": RulesHash.stamp(RuleSettings.of_map(catalogue)),
 		"layers": layers_said, "steps": steps})
 	var moves_ms: int = Time.get_ticks_msec() - moves_started
@@ -1225,8 +1226,9 @@ func refresh(map_path: String, since: String, commits_path: String, dry: bool) -
 		if (before.get("found", {}) as Dictionary).get("layers") is Dictionary else ""
 	since = candidates[0]
 	var base_said: String = ""
+	var made_layers: Array[String] = FoundLayer.placement_layers(before)
 	for candidate: String in candidates:
-		var said_there: String = base_placements(candidate)
+		var said_there: String = base_placements(candidate, made_layers)
 		if base_said.is_empty():
 			base_said = said_there
 		if said_there == made_with:
@@ -1314,14 +1316,19 @@ func restore(text: String) -> void:
 			record["md5"] = file_md5(found_path)
 			AtomicFile.write_text(record_path(), JSON.stringify(record, "\t", true) + "\n")
 
-## FoundLayer.placement_inputs() of the shipped layers as the folder `since` holds them (each under its file name; a
-## layer with no file there left out), read and bound as a run reads them: what a found.json made from them keeps in
-## its header's `layers.placements`. "" where they do not read.
-func base_placements(since: String) -> String:
+## FoundLayer.placement_inputs() of the layers as the folder `since` holds them (each under its file name; a layer with
+## no file there left out), read and bound as a run reads them: what a found.json made from them keeps in its header's
+## `layers.placements`. The layers are the ones the header names (`made_layers`, FoundLayer.placement_layers(): the
+## list the run hashed, whatever the shipped list is now), else today's.  "" where they do not read.
+func base_placements(since: String, made_layers: Array[String] = []) -> String:
+	var names: Array[String] = made_layers.duplicate()
+	if names.is_empty():
+		for path: String in layer_paths:
+			names.append(path.get_file())
 	var paths: Array[String] = []
-	for path: String in layer_paths:
-		if FileAccess.file_exists(since.path_join(path.get_file())):
-			paths.append(since.path_join(path.get_file()))
+	for name: String in names:
+		if FileAccess.file_exists(since.path_join(name)):
+			paths.append(since.path_join(name))
 	var base := MapOverlay.new()
 	if not OverlayMerge.load_files(base, paths, catalogue, false):
 		return ""

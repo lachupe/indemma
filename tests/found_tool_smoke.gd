@@ -358,6 +358,7 @@ func refresh_leg(map_path: String) -> void:
 	check(str((found["bake"] as Dictionary).get("layers", "")) == str(found["found"]["layers"]["layout_inputs"])
 		and str(found["found"]["layers"]["placements"]) == FoundLayer.placement_inputs((tool_run(["status"])[1] as FoundTool).overlay.data),
 		"the header is the layers' and the bake's section is stamped with it")
+	check(FoundLayer.placement_layers(found) == ["refresh_spaces.json"], "the header names the layers its placements hash covered: %s" % [FoundLayer.placement_layers(found)])
 	bytes = FileAccess.get_file_as_string(found_path)
 	AtomicFile.write_text(since + "/refresh_spaces.json", rejecting)
 	answer = tool_run(["refresh", "--since=" + since])[0]
@@ -373,6 +374,20 @@ func refresh_leg(map_path: String) -> void:
 	check(answer["code"] == FoundTool.REFUSED and str(answer["out"]).contains("UNEXPLAINED") and str(answer["out"]).contains(gone)
 		and FileAccess.get_file_as_string(found_path) == bytes,
 		"an entry no change to a layer explains is refused, named, and found.json left as it was: %s" % [answer["out"]])
+	var extra_path: String = dir + "/refresh_extra.json"
+	var extra: Dictionary = OverlaySchema.empty()
+	extra["spaces"] = {"space:the-extra-layers-own": {"evidence": "the test's second layer says it", "origin": "hand", "state": "rejected"}}
+	var extra_text: String = OverlayIO.layout(extra)
+	check(AtomicFile.write_text(extra_path, extra_text) == OK and AtomicFile.write_text(since + "/refresh_extra.json", extra_text) == OK,
+		"an older list of the layers has a second layer in it")
+	var older: FoundTool = tool_run(["status", "--layers=%s,%s" % [layer_path, extra_path]])[1]
+	var now_list: FoundTool = tool_run(["status"])[1]
+	var older_said: String = FoundLayer.placement_inputs(older.overlay.data)
+	var older_names: Array[String] = []
+	for path: String in older.layer_paths:
+		older_names.append(path.get_file())
+	check(now_list.base_placements(since) != older_said and now_list.base_placements(since, older_names) == older_said,
+		"a header made with an older list of the layers is read with that list, not today's: %s %s %s" % [now_list.base_placements(since), now_list.base_placements(since, older_names), older_said])
 	AtomicFile.write_text(other + "/refresh_spaces.json", empty_layer)
 	answer = tool_run(["refresh", "--since=" + other])[0]
 	check(answer["code"] == FoundTool.REFUSED and str(answer["out"]).contains("are not those found.json was made from")
