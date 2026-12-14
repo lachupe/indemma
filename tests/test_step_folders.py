@@ -882,8 +882,15 @@ class NineWritesTheManifestOnly(unittest.TestCase):
                 json.dump({"inputs": {}}, handle)
             with open(os.path.join(release, "people.json"), "w") as handle:
                 json.dump({"people": {}}, handle)
-            bake_inputs.write_release(release, out, project=project)
+            with mock.patch.object(step_folders, "recorded_steps", return_value=["a"]):
+                with self.assertRaises(step_folders.Broke):
+                    bake_inputs.write_release(release, out, project=project)
+                os.makedirs(os.path.join(release, step_folders.DONE_LINKS))
+                with open(os.path.join(release, step_folders.DONE_LINKS, "a.json"), "w") as handle:
+                    json.dump({"format": step_folders.FORMAT, "code": {"x.py": "1"}, "static": {}, "reads": []}, handle)
+                record = bake_inputs.write_release(release, out, project=project)
             self.assertEqual(os.listdir(out), ["manifest.json"])
+            self.assertEqual(record["code"], {"a": {"code": {"x.py": "1"}, "static": {}, "reads": []}})
 
 
 class VerifyDataFiles(unittest.TestCase):
