@@ -3,6 +3,8 @@ read-on-write, one reader record_of(); every reader takes them from the store, n
 
     python3 -m unittest tests.test_shell_members
 """
+import gzip
+import json
 import os
 import re
 import sys
@@ -65,6 +67,16 @@ class ShellPieces(unittest.TestCase):
 
 
 class Readers(unittest.TestCase):
+    def test_a_kept_world_and_the_release_use_the_same_edge_table(self):
+        table = {"frames": {"space:deep": {"rooms": {"7": []}}}, "edges": []}
+        with tempfile.TemporaryDirectory() as folder:
+            path = os.path.join(folder, "edges.json.gz")
+            with gzip.open(path, "wt", encoding="utf-8") as handle:
+                json.dump(table, handle)
+            with mock.patch.object(shell_members, "members", return_value=(ROOMS, FRAMES)) as made:
+                self.assertEqual(shell_members.shell_record(path, "map"), shell_members.record(ROOMS, FRAMES))
+            made.assert_called_once_with(table, "map")
+
     def test_the_frames_land_takes_the_record_not_a_folder(self):
         from bake.side_pieces import frame_land
         self.assertFalse(hasattr(frame_land, "shell_of"))
