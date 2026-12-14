@@ -242,7 +242,7 @@ class WholeMap(unittest.TestCase):
         import pickle
         sb, made = self.made_up()
         whole = sb.whole_map_of(planes_keep.TileInputs(made))
-        C = pfs.build_window(pf, planes_keep.TileInputs(made), (20, 35, 5, 20), whole)
+        C = pfs.build_window(planes_keep.TileInputs(made), (20, 35, 5, 20), whole)
         for name in sb.WHOLE_MAP:
             self.assertIs(getattr(C, name), whole[name], name)
         state = sb.window_state(C)

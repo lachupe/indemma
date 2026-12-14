@@ -497,14 +497,14 @@ def base(tx):
 
 def layers():
     from bake.ways import gate_pieces, seat_pieces, shell_pieces, wall_pieces
-    return (("gates", gate_pieces), ("walls", wall_pieces), ("shell", shell_pieces), ("seat", seat_pieces))
+    return (("gates", gate_pieces.lay), ("walls", wall_pieces.lay), ("shell", shell_pieces.lay), ("seat", seat_pieces.lay))
 
 
 def taken(store, through=None):
     tx = store.reader()
     doc = base(tx)
-    for name, module in layers():
-        module.lay(doc, tx)
+    for name, lay in layers():
+        lay(doc, tx)
         if name == through:
             break
     return doc

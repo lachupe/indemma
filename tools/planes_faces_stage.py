@@ -180,9 +180,10 @@ def tiles_side_by_side(tiles, jobs, solve, commit, reach):
     return clock
 
 
-def build_window(pf, inputs, cells, whole):
+def build_window(inputs, cells, whole):
     """The surface's context (the one fork context) of today's bake for a tile's window, which the stage hands to planes_region.run();
     `whole` the whole map's parts (surface_bake.whole_map_of(), made once before the tiles fork)."""
+    from bake.planes import planes_faces as pf
     return sb.build_constraints(pf.sub_inputs(inputs, cells, pf.MARGIN + pf.SUB_EXTRA), 1, lambda m: None, whole=whole)
 
 
@@ -196,11 +197,11 @@ class WindowsAhead:
     returns False when it is not ready yet (the tile builds it itself). `skip`: the tiles replayed, no window needed. The launcher is a
     plain forked process, no pool, whose threads the tiles' own forks would copy mid-lock."""
 
-    def __init__(self, pf, inputs, tiles, jobs, folder, whole, skip=()):
+    def __init__(self, inputs, tiles, jobs, folder, whole, skip=()):
         import multiprocessing
         global _AHEAD
-        self.pf, self.inputs, self.tiles, self.folder, self.whole = pf, inputs, tiles, folder, whole
-        _AHEAD = (pf, inputs, tiles, folder, whole, set(skip))
+        self.inputs, self.tiles, self.folder, self.whole = inputs, tiles, folder, whole
+        _AHEAD = (inputs, tiles, folder, whole, set(skip))
         sys.stdout.flush()
         sys.stderr.flush()
         self.launcher = multiprocessing.get_context("fork").Process(target=_windows_ahead, args=(jobs,), daemon=True)
@@ -228,7 +229,7 @@ _AHEAD = None
 
 def _windows_ahead(jobs):
     """The launcher: tile k's window built in a process of its own, forked from this one (untouched), `jobs` at a time, in the tiles' order."""
-    pf, inputs, tiles, folder, whole, skip = _AHEAD
+    inputs, tiles, folder, whole, skip = _AHEAD
     alive = 0
     for k in range(len(tiles)):
         if k in skip:
@@ -239,7 +240,7 @@ def _windows_ahead(jobs):
         if os.fork() == 0:
             code = 1
             try:
-                C = build_window(pf, inputs, tiles[k][0], whole)
+                C = build_window(inputs, tiles[k][0], whole)
                 path = os.path.join(folder, "window-%03d.pkl" % k)
                 with open(path + ".part", "wb") as handle:
                     pickle.dump(sb.window_state(C), handle, protocol=pickle.HIGHEST_PROTOCOL)
@@ -446,7 +447,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     wdoc_today = pf.load_today(pc.keep)[1]
     water_today = {str(rid): float(wdoc_today["reaches"][k - 1]["level"]) for rid, k in wdoc_today["rooms"].items()}
     from bake.planes import join_pieces
-    pc.global_planes.update(join_pieces.solved_planes(room_planes, keep, inputs, descs, pc.hold,
+    pc.global_planes.update(join_pieces.solved_planes(room_planes.solve, room_planes.solve_tables(), keep, inputs, descs, pc.hold,
                                                       pc.side_facts, say, water_levels=water_today,
                                                       orders=room_planes.story_orders(map_path, readings),
                                                       hill_faces=hill_faces, canyon_walls=canyon_walls))
@@ -551,7 +552,7 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
             C = ahead.take(k) if ahead is not None else False
             built = not C
             if built:
-                C = build_window(pf, tile_inputs, tiles[k][0], whole)
+                C = build_window(tile_inputs, tiles[k][0], whole)
             windowed = time.time()
             rep, res, timing = planes_region.run(pc, C, "T%03d" % k, tile_inputs, descs, today)
             saving = time.time()
@@ -619,11 +620,9 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     jobs = bake_jobs()
     if jobs > 1 and len(tiles) > 1:
         say("planes and faces: the tiles in up to %d processes (BAKE_JOBS), their windows made ahead in %d" % (jobs, max(jobs - 1, 1)))
-        # the bake's objects out of the collector's reach while the tiles fork (gc.freeze(), FEAT.107): a forked process's collections
-        # walked the whole heap the bake built before the stage and copied every page they touched
         import gc
         gc.freeze()
-        ahead = WindowsAhead(pf, tile_inputs, tiles, max(jobs - 1, 1), scratch, whole, skip=kept.reuse)
+        ahead = WindowsAhead(tile_inputs, tiles, max(jobs - 1, 1), scratch, whole, skip=kept.reuse)
         from bake.shared.tile_order import CommitOrder
         keyed = {"water rooms": lambda: pf._live_json(pc.keep, "water.json")["rooms"],
                  "heights fixed": lambda: pf._live_json(pc.keep, "heights.json").get("fixed"),
@@ -960,5 +959,5 @@ def main(argv):
 if __name__ == "__main__":
     if os.environ.get("PYTHONHASHSEED") != "0":
         os.environ["PYTHONHASHSEED"] = "0"
-        os.execv(sys.executable, [sys.executable] + sys.argv)
+        os.execv(sys.executable, [sys.executable] + sys.orig_argv[1:])
     sys.exit(main(sys.argv[1:]))

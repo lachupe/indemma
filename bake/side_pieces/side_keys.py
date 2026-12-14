@@ -303,9 +303,9 @@ class Memo:
         self._models = None
         self._retired = []
 
-    def view(self, c, sp):
+    def view(self, c):
         """Puts every view piece (side_view), then reads the side_first step's dirty set from them."""
-        from bake.side_pieces import side_bodies as sb, side_canopy as cn
+        from bake.side_pieces import side_bodies as sb, side_canopy as cn, side_pieces as sp
         world, ground = c.world, c.ground
         from bake.side_pieces import side_kits as sk
         extra = {"found.aloft": set(cn.aloft_rooms()), "found.model_sides": set(sb.model_sides()), "kit_table": [dict(sk.TABLE)]}
@@ -361,10 +361,10 @@ class Memo:
         return out
 
     @staticmethod
-    def _compute(sp, c, key, given=()):
+    def _compute(candidates, c, key, given=()):
         """candidates(c, key, given) laid alone (isolated()): its output pickled as it returned, its look list, the prop depths it set and the
         model sizes it read (side_kits.PROPS, side_kits.box(), building_size.model_size()): the same bytes in any process, after any other key."""
-        return pack(pickle.dumps(isolated(lambda: sp.candidates(c, key, given)), protocol=PICKLE))
+        return pack(pickle.dumps(isolated(lambda: candidates(c, key, given)), protocol=PICKLE))
 
     @staticmethod
     def _use(data):
@@ -392,14 +392,15 @@ class Memo:
         self.report.setdefault("by_view", {})[step] = "%d computed, %.1f s" % (len(todo), time.monotonic() - started)
         return fresh
 
-    def first(self, c, sp, keys):
-        """{key: candidates(c, key)} for `keys` in order: computed for the dirty ones, the rest from the store."""
+    def first(self, c, keys, candidates):
+        """{key: candidates(c, key)} for `keys` in order: computed for the dirty ones, the rest from the store. `candidates`:
+        side_pieces.candidates."""
         d = Dirty(FIRST, VIEW_KINDS, store=self.store)
         try:
             dirty = self._dirty(d, keys) - self._held(d, K_FIRST)
             kept = d.all_bytes(K_FIRST)
             out = {}
-            fresh = self._fresh(d, K_FIRST, FIRST, [k for k in keys if k in dirty or kept.get(k) is None], lambda k: self._compute(sp, c, k))
+            fresh = self._fresh(d, K_FIRST, FIRST, [k for k in keys if k in dirty or kept.get(k) is None], lambda k: self._compute(candidates, c, k))
             for k in keys:
                 data = fresh.get(k)
                 if data is not None:
@@ -416,9 +417,9 @@ class Memo:
             d.close()
         return out
 
-    def laid(self, c, sp, given):
+    def laid(self, c, given, candidates):
         """{key: candidates(c, key, given[key])} for every key of `given`: computed for a dirty key or one whose `given` changed, the rest
-        from the store."""
+        from the store. `candidates`: side_pieces.candidates."""
         p = Dirty(PLAN, [], store=self.store)
         try:
             old = set(p.all_bytes(K_GIVEN))
@@ -436,7 +437,7 @@ class Memo:
             kept = d.all_bytes(K_LAID)
             out = {}
             fresh = self._fresh(d, K_LAID, LAID, [k for k in sorted(given) if k in dirty or kept.get(k) is None],
-                                lambda k: self._compute(sp, c, k, given[k]))
+                                lambda k: self._compute(candidates, c, k, given[k]))
             for k in sorted(given):
                 data = fresh.get(k)
                 if data is not None:

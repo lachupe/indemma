@@ -1,0 +1,755 @@
+"""The contracts an executed-code key relies on, read statically from the code the release steps run (tests/test_bake_import_contracts.py):
+
+- mutations(): no module body mutates another project module at import. What a module runs at import (its top level outside functions
+  and the `if __name__ == "__main__":` block, and the body of each of its own functions that top level calls, their parameters bound to
+  the arguments it hands) assigns, augments or deletes no attribute or item of a project module or of a name bound to one or to one's
+  attribute (`table = x.TABLE`, `init(x.TABLE)`), calls no setattr/delattr
+  on one, calls no mutating method of one (append, update, register...), and decorates with no function of a project module (which
+  runs it at import with the decorated function in hand).
+- dynamic_reads(): no module is read by a name computed at run time: no `from X import *`, no globals()/locals()/vars() of a module, no
+  getattr/hasattr/setattr/delattr of a module with a computed name, no __import__ or importlib.import_module, no sys.modules lookup but
+  of a module naming itself (`__name__`, `type(self).__module__`: its code has run, so its file joins the record) or of a runner module
+  named by a constant; and no project module handed on as a value (bound to a name, passed, returned or held), where no reader can tell
+  which names are read from it. Functions are matched by what they are, through any alias they are imported as.
+- python_starts(): every Python process a step starts is the argv of bake.shared.step_record.command() itself (named by its identity, not
+  its spelling), or the process starting itself again with sys.executable and its own sys.orig_argv (which keeps the launcher): a start
+  whose program (an exec's or spawn's path, `executable=`, else argv's head) is sys.executable, a python or .py constant, or a value the
+  source does not tell (a parameter, a computed string, a name bound on more than one path or more than once), is reported.
+
+Each is read from the source alone, as far as these rules go; the module's helpers are followed only as named here.
+
+The bake's runner modules (manifest.NO_BYTES: the machinery that records, keys and stores) are left out: their tables are the record's
+own. Project modules are those under bake/ and tools/ (a tools module imported by its bare name, as the steps' sys.path holds it)."""
+from __future__ import annotations
+
+import ast
+import os
+
+STARTS = {"subprocess.run", "subprocess.Popen", "subprocess.call", "subprocess.check_call", "subprocess.check_output", "os.system",
+          "os.popen"}
+EXECS = {"os." + name for name in ("execv", "execve", "execvp", "execvpe", "execl", "execle", "execlp", "execlpe", "spawnv",
+                                   "spawnve", "spawnvp", "spawnvpe")}
+MUTATORS = {"append", "extend", "insert", "update", "setdefault", "add", "discard", "remove", "pop", "popitem", "clear", "register",
+            "__setitem__", "__delitem__"}
+NAMED_READS = {"getattr", "hasattr", "setattr", "delattr"}
+MODULE_LOOKUPS = {"sys.modules.get", "sys.modules.pop", "sys.modules.setdefault"}
+PROJECT_ROOTS = ("bake", "tools")
+
+
+def dotted(node):
+    parts = []
+    while isinstance(node, ast.Attribute):
+        parts.append(node.attr)
+        node = node.value
+    if not isinstance(node, ast.Name):
+        return None
+    parts.append(node.id)
+    return ".".join(reversed(parts))
+
+
+def module_name(rel):
+    return rel[:-3].replace("/", ".").removesuffix(".__init__")
+
+
+class Source:
+    """One parsed source: {local name: (module, attribute or None)} of its imports, a tools module by its full name."""
+
+    def __init__(self, rel, text, known):
+        self.rel = rel
+        self.name = module_name(rel)
+        self.tree = ast.parse(text, rel)
+        self.known = known
+        self.imports = {}
+        self.aliases = {}
+        package = self.name if rel.endswith("__init__.py") else self.name.rpartition(".")[0]
+        for node in ast.walk(self.tree):
+            if isinstance(node, ast.Import):
+                for alias in node.names:
+                    full = self.full(alias.name)
+                    if alias.asname:
+                        self.imports[alias.asname] = (full, None)
+                    else:
+                        head = alias.name.partition(".")[0]
+                        self.imports[head] = (self.full(head), None)
+            elif isinstance(node, ast.ImportFrom):
+                base = node.module or ""
+                if node.level:
+                    parts = package.split(".")
+                    base = ".".join(parts[:len(parts) - node.level + 1] + ([base] if base else []))
+                base = self.full(base)
+                for alias in node.names:
+                    full = base + "." + alias.name
+                    self.imports[alias.asname or alias.name] = (full, None) if full in known else (base, alias.name)
+
+    def full(self, name):
+        """A module's full name: a tools module imported by its bare name (the steps put tools/ on sys.path) is tools.<name>."""
+        head = name.partition(".")[0]
+        if head and head not in PROJECT_ROOTS and not any(k == name or k.startswith(name + ".") for k in self.known if k.partition(".")[0] == head) \
+                and any(k == "tools." + name or k.startswith("tools." + name + ".") for k in self.known):
+            return "tools." + name
+        return name
+
+    def canonical(self, node):
+        """The dotted name `node` is, its head taken through the imports (`s.modules` of `import sys as s` is sys.modules, `load` of
+        `from importlib import import_module as load` is importlib.import_module); a builtin keeps its bare name; else None."""
+        name = dotted(node)
+        if not name:
+            return None
+        head, _dot, rest = name.partition(".")
+        if head not in self.imports:
+            return name
+        module, attr = self.imports[head]
+        full = ".".join(p for p in (module, attr, rest) if p)
+        return full.removeprefix("builtins.")
+
+    def origin(self, node):
+        """The module a name or attribute chain is rooted in by an import or by an alias of one's attribute, else None."""
+        while isinstance(node, (ast.Attribute, ast.Subscript, ast.Call)):
+            node = node.func if isinstance(node, ast.Call) else node.value
+        if isinstance(node, ast.Name):
+            if node.id in self.imports:
+                return self.imports[node.id][0]
+            held = self.aliases.get(node.id)
+            return min(held) if held else None
+        return None
+
+    def is_module(self, node):
+        """Whether `node` names a module: an imported module, or an attribute chain on one that is itself a module."""
+        name = dotted(node)
+        if not name:
+            return False
+        head, _dot, rest = name.partition(".")
+        if head not in self.imports:
+            return False
+        module, attr = self.imports[head]
+        if attr is not None:
+            return module + "." + attr + ("." + rest if rest else "") in self.known
+        return not rest or module + "." + rest in self.known or module not in self.known
+
+    def module_of(self, node):
+        """The full name of the module `node` names (is_module()), else None."""
+        if not self.is_module(node):
+            return None
+        head, _dot, rest = dotted(node).partition(".")
+        module, attr = self.imports[head]
+        return ".".join(p for p in (module, attr, rest) if p)
+
+
+def project(module, runners=()):
+    return module is not None and module.partition(".")[0] in PROJECT_ROOTS and module not in runners
+
+
+def sources_of(texts):
+    known = {module_name(rel) for rel in texts}
+    return {rel: Source(rel, text, known) for rel, text in texts.items()}
+
+
+def load(root, runners=()):
+    """{rel: Source} of every module under bake/ and tools/ (its project modules) but the runner modules `runners` (dotted names)."""
+    texts = {}
+    for folder in PROJECT_ROOTS:
+        for base, _dirs, names in os.walk(os.path.join(root, folder)):
+            for name in names:
+                if name.endswith(".py"):
+                    rel = os.path.relpath(os.path.join(base, name), root).replace(os.sep, "/")
+                    with open(os.path.join(root, rel), encoding="utf-8") as handle:
+                        texts[rel] = handle.read()
+    every = sources_of(texts)
+    return {rel: source for rel, source in every.items() if source.name not in runners}
+
+
+def steps_reach(root, manifest):
+    """The project-relative Python files a release step's run can import: the declared files of every STEP_CODE row."""
+    files = set()
+    for name in manifest.STEP_CODE:
+        for path in manifest.declared_files(name):
+            if path.endswith(".py"):
+                files.add(os.path.relpath(path, root).replace(os.sep, "/"))
+    return files
+
+
+def _in(rel, scope):
+    return scope is None or rel in scope
+
+
+def _top_functions(tree):
+    return {node.name: node for node in tree.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))}
+
+
+def _body_nodes(function):
+    """The nodes a call of `function` runs: its body, but nested functions and lambdas."""
+    stack = list(function.body)
+    while stack:
+        node = stack.pop()
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            stack += node.decorator_list + [d for d in node.args.defaults + node.args.kw_defaults if d is not None]
+            continue
+        if isinstance(node, ast.Lambda):
+            continue
+        yield node
+        stack += list(ast.iter_child_nodes(node))
+
+
+def import_time(tree):
+    """The nodes a module runs at import: its body but function bodies, class method bodies and the main block, and the body of each
+    of its own top-level functions that runs at import, called from there by its name."""
+    stack = list(tree.body)
+    out = []
+    while stack:
+        node = stack.pop()
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            stack += node.decorator_list + [d for d in node.args.defaults + node.args.kw_defaults if d is not None]
+            continue
+        if isinstance(node, ast.Lambda):
+            continue
+        if isinstance(node, ast.If) and ast.unparse(node.test).replace("'", '"') == '__name__ == "__main__"':
+            stack += node.orelse
+            continue
+        out.append(node)
+        stack += list(ast.iter_child_nodes(node))
+    functions = _top_functions(tree)
+    called = set()
+    queue = list(out)
+    while queue:
+        node = queue.pop()
+        if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in functions and node.func.id not in called:
+            called.add(node.func.id)
+            body = list(_body_nodes(functions[node.func.id]))
+            out += body
+            queue += body
+    return out
+
+
+def _aliases(source, nodes, runners):
+    """{name: modules} of the names bound, among `nodes`, to a project module or an attribute or item of one (`table = x.TABLE`), and
+    of the parameters of the module's own helpers that the import calls with one (`init(x.TABLE)`). The sets only grow, so the
+    reading ends however often a name is bound again."""
+    found = {}
+    functions = _top_functions(source.tree)
+    source.aliases = found
+
+    def bind(name, value):
+        if not isinstance(value, (ast.Name, ast.Attribute, ast.Subscript)):
+            return False
+        module = source.origin(value)
+        if not project(module, runners):
+            return False
+        held = found.setdefault(name, set())
+        if module in held:
+            return False
+        held.add(module)
+        return True
+    changed = True
+    while changed:
+        changed = False
+        for node in nodes:
+            if isinstance(node, (ast.Assign, ast.AnnAssign)) and node.value is not None:
+                targets = node.targets if isinstance(node, ast.Assign) else [node.target]
+                for target in targets:
+                    if isinstance(target, ast.Name):
+                        changed |= bind(target.id, node.value)
+            elif isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id in functions \
+                    and node.func.id not in source.imports:
+                function = functions[node.func.id]
+                params = function.args.posonlyargs + function.args.args
+                for param, value in zip(params, node.args):
+                    if isinstance(value, ast.Starred):
+                        break
+                    changed |= bind(param.arg, value)
+                for keyword in node.keywords:
+                    if keyword.arg in _parameters(function):
+                        changed |= bind(keyword.arg, keyword.value)
+    return found
+
+
+def mutations(sources, runners=(), scope=None):
+    out = []
+    for rel, source in sources.items():
+        if not _in(rel, scope):
+            continue
+        decorators = set()
+        for node in ast.walk(source.tree):
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
+                decorators |= {id(d) for d in node.decorator_list}
+        nodes = import_time(source.tree)
+        _aliases(source, nodes, runners)
+        for node in nodes:
+            said = None
+            if isinstance(node, (ast.Assign, ast.AugAssign, ast.AnnAssign, ast.Delete)):
+                targets = node.targets if isinstance(node, (ast.Assign, ast.Delete)) else [node.target]
+                for target in targets:
+                    if isinstance(target, (ast.Attribute, ast.Subscript)) and project(source.origin(target), runners):
+                        said = ast.unparse(target)
+            elif isinstance(node, ast.Call):
+                func = node.func
+                name = source.canonical(func)
+                if name in ("setattr", "delattr") and node.args and project(source.origin(node.args[0]), runners):
+                    said = ast.unparse(node)
+                elif isinstance(func, ast.Attribute) and func.attr in MUTATORS and project(source.origin(func.value), runners):
+                    said = ast.unparse(node)
+            if id(node) in decorators and project(source.origin(node), runners):
+                said = "@" + ast.unparse(node)
+            if said:
+                out.append("%s:%d %s" % (rel, node.lineno, said[:80]))
+        source.aliases = {}
+    return sorted(set(out))
+
+
+def _parents(tree):
+    parents = {}
+    for node in ast.walk(tree):
+        for child in ast.iter_child_nodes(node):
+            parents[id(child)] = node
+    return parents
+
+
+SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
+
+
+def _bound_here(scope):
+    """The names a function, lambda or comprehension binds itself (parameters, stores, loop targets), not by an import; read once a
+    scope."""
+    held = getattr(scope, "bound_names", None)
+    if held is None:
+        held = scope.bound_names = _bound_names(scope)
+    return held
+
+
+def _bound_names(scope):
+    names = set()
+    if isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda)):
+        args = scope.args
+        names |= {a.arg for a in args.posonlyargs + args.args + args.kwonlyargs + [a for a in (args.vararg, args.kwarg) if a is not None]}
+    for sub in ast.walk(scope):
+        if isinstance(sub, ast.Name) and isinstance(sub.ctx, ast.Store):
+            names.add(sub.id)
+    return names
+
+
+def _shadowed(node, parents):
+    """Whether the head name of `node` is bound, in a function or comprehension around it, by something but an import."""
+    while isinstance(node, ast.Attribute):
+        node = node.value
+    head = node.id
+    up = parents.get(id(node))
+    while up is not None:
+        if isinstance(up, SCOPES) and head in _bound_here(up):
+            return True
+        up = parents.get(id(up))
+    return False
+
+
+class Modules:
+    """Where a project module is held as a value, followed through the code: a name bound to one (`m = x`, a parameter a call hands one
+    to, `sys.modules[__name__]`), a top-level function returning one, each with the modules it may be. A module handed anywhere else (a
+    container, an attribute, a class, a method, a starred argument) is a hand-off no reader can follow. Followed over every source, so a
+    module handed from outside the reach is followed into it."""
+
+    def __init__(self, sources, runners):
+        self.sources = sources
+        self.runners = runners
+        self.parents = {rel: _parents(source.tree) for rel, source in sources.items()}
+        self.by_module = {source.name: rel for rel, source in sources.items()}
+        self.names = {}
+        self.returners = {}
+        self.lost = {}
+        changed = True
+        while changed:
+            changed = False
+            self.lost = {}
+            for rel, source in sources.items():
+                for node in ast.walk(source.tree):
+                    held = self.modules(rel, node)
+                    if held:
+                        changed |= self._follow(rel, node, held)
+
+    def enclosing(self, rel, node):
+        up = self.parents[rel].get(id(node))
+        while up is not None and not isinstance(up, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            up = self.parents[rel].get(id(up))
+        return up
+
+    def held(self, rel, node, name):
+        """The modules the name `name` read at `node` may hold: its function's binding, else (where its function binds no such name)
+        the module's own."""
+        held = self.names.get(self._key(rel, node, name))
+        if held:
+            return held
+        scope = self.enclosing(rel, node)
+        if scope is not None and _binds(scope, name):
+            return set()
+        return self.names.get((rel, None, name), set())
+
+    def _key(self, rel, node, name):
+        scope = self.enclosing(rel, node)
+        return rel, id(scope) if scope is not None else None, name
+
+    def _walk(self, module, parts):
+        """The module that `module`.`parts` names, through that module's own imports, else None."""
+        for part in parts:
+            known = self.sources[self.by_module[module]].known if module in self.by_module else ()
+            if module + "." + part in known:
+                module = module + "." + part
+                continue
+            source = self.sources.get(self.by_module.get(module))
+            bound = source.imports.get(part) if source is not None else None
+            if bound is None:
+                return None
+            full = ".".join(p for p in bound if p)
+            if full not in self.by_module:
+                return None
+            module = full
+        return module
+
+    def modules(self, rel, node):
+        """The project modules `node` (read, not stored) may hold, as a value; empty when it holds none."""
+        source = self.sources[rel]
+        if isinstance(node, (ast.Name, ast.Attribute)) and not isinstance(getattr(node, "ctx", None), ast.Load):
+            return set()
+        if isinstance(node, (ast.Name, ast.Attribute)):
+            parent = self.parents[rel].get(id(node))
+            if isinstance(parent, ast.Attribute) and parent.value is node and self.modules(rel, parent):
+                return set()
+            name = dotted(node)
+            if name:
+                head, _dot, rest = name.partition(".")
+                held = self.held(rel, node, head)
+                if held:
+                    found = {self._walk(m, rest.split(".") if rest else []) for m in held}
+                    return {m for m in found if m is not None}
+            module = source.module_of(node)
+            if project(module, self.runners) and not _shadowed(node, self.parents[rel]):
+                return {module}
+            return set()
+        if isinstance(node, ast.Subscript):
+            if source.canonical(node.value) == "sys.modules" and own_module(node.slice) and project(source.name, self.runners):
+                return {source.name}
+            return set()
+        if isinstance(node, ast.Call):
+            return set(self.returners.get(self._callee(rel, node.func), ()))
+        return set()
+
+    def _callee(self, rel, func):
+        """(rel, function id) of the project function a call names, else None: a top-level function of its own source, of an imported
+        module, or of a module a held name holds."""
+        source = self.sources[rel]
+        if isinstance(func, ast.Name) and func.id not in source.imports:
+            found = _top_functions(source.tree).get(func.id)
+            return (rel, id(found)) if found is not None else None
+        name = dotted(func)
+        if not name:
+            return None
+        if "." not in name:
+            module, _dot, function = (source.canonical(func) or "").rpartition(".")
+            other = self.by_module.get(module)
+            found = _top_functions(self.sources[other].tree).get(function) if other is not None else None
+            return (other, id(found)) if found is not None else None
+        head, _dot, rest = name.partition(".")
+        held = self.held(rel, func, head)
+        if held:
+            module_path, _dot, function = rest.rpartition(".")
+            for module in sorted(held):
+                owner = self._walk(module, module_path.split(".") if module_path else [])
+                found = _top_functions(self.sources[self.by_module[owner]].tree).get(function) if owner in self.by_module else None
+                if found is not None:
+                    return self.by_module[owner], id(found)
+            return None
+        module, _dot, function = (source.canonical(func) or "").rpartition(".")
+        other = self.by_module.get(module)
+        if other is None:
+            return None
+        found = _top_functions(self.sources[other].tree).get(function)
+        return (other, id(found)) if found is not None else None
+
+    def _function(self, key):
+        rel, ident = key
+        for node in self.sources[rel].tree.body:
+            if id(node) == ident:
+                return node
+        return None
+
+    def _add(self, table, key, held):
+        before = table.setdefault(key, set())
+        if held <= before:
+            return False
+        before |= held
+        return True
+
+    def _follow(self, rel, node, held):
+        """Records what holding the modules `held` in `node` binds; a hand-off it cannot follow goes to `lost`."""
+        parent = self.parents[rel].get(id(node))
+        source = self.sources[rel]
+        if isinstance(parent, ast.Attribute) and parent.value is node:
+            return False
+        if isinstance(parent, ast.Call) and parent.func is node:
+            return False
+        if isinstance(parent, ast.Call) and parent.args and parent.args[0] is node \
+                and source.canonical(parent.func) in NAMED_READS | {"vars", "dir"}:
+            return False
+        if isinstance(parent, (ast.Assign, ast.AnnAssign)) and parent.value is node:
+            targets = parent.targets if isinstance(parent, ast.Assign) else [parent.target]
+            if all(isinstance(t, ast.Name) for t in targets):
+                return any([self._add(self.names, self._key(rel, parent, t.id), held) for t in targets])
+        if isinstance(parent, ast.Return):
+            scope = self.enclosing(rel, parent)
+            if scope is not None and scope in source.tree.body:
+                return self._add(self.returners, (rel, id(scope)), held)
+        if isinstance(parent, ast.keyword) and parent.arg is not None:
+            call = self.parents[rel].get(id(parent))
+            callee = self._callee(rel, call.func) if isinstance(call, ast.Call) else None
+            function = self._function(callee) if callee else None
+            if function is not None and parent.arg in _parameters(function):
+                return self._add(self.names, (callee[0], id(function), parent.arg), held)
+        if isinstance(parent, ast.Call) and node in parent.args:
+            callee = self._callee(rel, parent.func)
+            function = self._function(callee) if callee else None
+            index = parent.args.index(node)
+            params = function.args.posonlyargs + function.args.args if function is not None else []
+            if function is not None and index < len(params) and not any(isinstance(a, ast.Starred) for a in parent.args[:index + 1]):
+                return self._add(self.names, (callee[0], id(function), params[index].arg), held)
+        self.lost[(rel, node.lineno, node.col_offset)] = "a module handed on where its reads cannot be followed: " + ast.unparse(parent or node)
+        return False
+
+    def is_module(self, rel, node):
+        return bool(self.modules(rel, node))
+
+
+def _binds(function, name):
+    """Whether a function binds `name` itself (a parameter or a store not declared global), shadowing the module's."""
+    declared = getattr(function, "global_names", None)
+    if declared is None:
+        declared = function.global_names = {name for n in ast.walk(function) if isinstance(n, ast.Global) for name in n.names}
+    return name not in declared and name in _bound_here(function)
+
+
+def _parameters(function):
+    args = function.args
+    return {a.arg for a in args.posonlyargs + args.args + args.kwonlyargs}
+
+
+def dynamic_reads(sources, runners=(), scope=None):
+    out = []
+    held = Modules(sources, runners)
+    for (rel, line, _column), said in held.lost.items():
+        if _in(rel, scope):
+            out.append("%s:%d %s" % (rel, line, said[:90]))
+    for rel, source in sources.items():
+        if not _in(rel, scope):
+            continue
+        for node in ast.walk(source.tree):
+            said = None
+            if isinstance(node, ast.ImportFrom) and any(alias.name == "*" for alias in node.names):
+                said = "from %s import *" % node.module
+            elif isinstance(node, ast.Call):
+                name = source.canonical(node.func) or ""
+                args = node.args
+                if name in ("globals", "locals") or (name == "vars" and (not args or held.is_module(rel, args[0]))):
+                    said = ast.unparse(node)
+                elif name in NAMED_READS and len(args) > 1 and held.is_module(rel, args[0]) and not isinstance(args[1], ast.Constant):
+                    said = ast.unparse(node)
+                elif name in ("__import__", "importlib.import_module", "importlib.__import__"):
+                    said = ast.unparse(node)
+                elif name in MODULE_LOOKUPS and not runner_constant(args, runners):
+                    said = ast.unparse(node)
+            elif isinstance(node, ast.Subscript) and source.canonical(node.value) == "sys.modules" \
+                    and not runner_constant([node.slice], runners) and not own_module(node.slice):
+                said = ast.unparse(node)
+            elif isinstance(node, ast.Attribute) and node.attr == "__dict__" and held.is_module(rel, node.value):
+                said = ast.unparse(node)
+            if said:
+                out.append("%s:%d %s" % (rel, node.lineno, said[:80]))
+    return sorted(set(out))
+
+
+def own_module(node):
+    """`__name__` or `type(self).__module__`: a module naming itself, whose code has run."""
+    return ast.unparse(node) in ("__name__", "type(self).__module__")
+
+
+def runner_constant(args, runners):
+    return bool(args) and isinstance(args[0], ast.Constant) and args[0].value in runners
+
+
+LAUNCHER = "bake.shared.step_record.command"
+SEVERAL = object()
+
+
+def _start_call(source, call):
+    """(argv node, program node or None, may be the launcher's, may be an own restart) of a call that starts a process, else None. The
+    program is what runs: an exec's or spawn's path, a subprocess call's `executable=`; None where argv's first element is it."""
+    name = source.canonical(call.func)
+    keyword = {k.arg: k.value for k in call.keywords if k.arg}
+    if name in STARTS:
+        argv = call.args[0] if call.args else keyword.get("args")
+        return argv, keyword.get("executable"), "executable" not in keyword, False
+    if name in EXECS:
+        at = 1 if name.startswith("os.spawn") else 0
+        path = call.args[at] if len(call.args) > at else keyword.get("path") or keyword.get("file")
+        listed = name.rstrip("e").endswith(("v", "vp"))
+        argv = (call.args[at + 1] if len(call.args) > at + 1 else keyword.get("args")) if listed else None
+        return argv, path, False, listed and at == 0
+    return None
+
+
+def _bindings(name, scope):
+    """The nodes that bind `name` in `scope` (not inside its nested functions): assignments of every kind, loop and with targets."""
+    nodes = _body_nodes(scope) if isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef)) else _module_nodes(scope)
+    out = []
+    for sub in nodes:
+        if isinstance(sub, (ast.Assign, ast.AugAssign, ast.AnnAssign, ast.For, ast.AsyncFor, ast.With, ast.AsyncWith, ast.NamedExpr,
+                            ast.comprehension, ast.ExceptHandler, ast.Delete)):
+            if isinstance(sub, ast.ExceptHandler):
+                hit = sub.name == name
+            else:
+                hit = any(isinstance(n, ast.Name) and n.id == name for target in _targets(sub) for n in ast.walk(target))
+            if hit:
+                out.append(sub)
+        elif isinstance(sub, (ast.Import, ast.ImportFrom)) and any((a.asname or a.name.partition(".")[0]) == name for a in sub.names):
+            out.append(sub)
+    return out
+
+
+def _targets(node):
+    """The target expressions a binding statement stores into (not the statements in its body)."""
+    if isinstance(node, (ast.Assign, ast.Delete)):
+        return node.targets
+    if isinstance(node, (ast.AugAssign, ast.AnnAssign, ast.For, ast.AsyncFor, ast.NamedExpr, ast.comprehension)):
+        return [node.target]
+    if isinstance(node, (ast.With, ast.AsyncWith)):
+        return [item.optional_vars for item in node.items if item.optional_vars is not None]
+    return []
+
+
+def _module_nodes(tree):
+    stack = list(tree.body)
+    while stack:
+        node = stack.pop()
+        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Lambda)):
+            continue
+        yield node
+        stack += list(ast.iter_child_nodes(node))
+
+
+def _assigned(name, scope):
+    """The value `name` holds in `scope` when the scope binds it once, by a plain assignment (a list or a call's list it only extends
+    with `+=` keeps its head); SEVERAL where it binds it otherwise or more than once, on whatever path; None where it does not bind it."""
+    found = _bindings(name, scope)
+    if not found:
+        return None
+    plain = [b for b in found if isinstance(b, ast.Assign) and len(b.targets) == 1 and isinstance(b.targets[0], ast.Name)]
+    grown = [b for b in found if isinstance(b, ast.AugAssign) and isinstance(b.op, ast.Add)]
+    if len(plain) != 1 or len(plain) + len(grown) != len(found):
+        return SEVERAL
+    value = plain[0].value
+    if grown and not (isinstance(value, (ast.List, ast.Tuple)) and value.elts or isinstance(value, ast.Call)):
+        return SEVERAL
+    return value
+
+
+def _resolved(node, scope, source, depth=0):
+    """The expression `node` stands for: a name's last assignment in its function, else in its module, else what a project module
+    binds it to; a call of a module function its one return. A name the source binds nowhere (a parameter) stays a name."""
+    if depth > 6 or node is None:
+        return node
+    if isinstance(node, ast.Name):
+        if scope is not source.tree:
+            value = _assigned(node.id, scope)
+            if value is SEVERAL:
+                return None
+            if value is not None:
+                return _resolved(value, scope, source, depth + 1)
+            if _is_parameter(node.id, scope):
+                return node
+        value = _assigned(node.id, source.tree)
+        if value is SEVERAL:
+            return None
+        return _resolved(value, source.tree, source, depth + 1) if value is not None else node
+    if isinstance(node, ast.Call) and isinstance(node.func, ast.Name):
+        function = _top_functions(source.tree).get(node.func.id)
+        if function is not None:
+            returns = [r.value for r in ast.walk(function) if isinstance(r, ast.Return) and r.value is not None]
+            if len(returns) == 1:
+                return _resolved(returns[0], function, source, depth + 1)
+    return node
+
+
+def _is_parameter(name, scope):
+    if not isinstance(scope, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        return False
+    args = scope.args
+    every = args.posonlyargs + args.args + args.kwonlyargs + [a for a in (args.vararg, args.kwarg) if a is not None]
+    return any(a.arg == name for a in every)
+
+
+def _program(argv):
+    """The first element of a resolved argv: a list or tuple's first item, a `+` chain's left end, a command string; else None."""
+    while isinstance(argv, ast.BinOp) and isinstance(argv.op, ast.Add):
+        argv = argv.left
+    if isinstance(argv, (ast.List, ast.Tuple)) and argv.elts:
+        return argv.elts[0]
+    if isinstance(argv, ast.Constant) and isinstance(argv.value, str):
+        return argv
+    return None
+
+
+def python_program(text):
+    """Whether a program or command string starts Python: a python interpreter, or a .py script run by its shebang."""
+    words = text.split()
+    first = words[0] if words else ""
+    return "python" in os.path.basename(first) or first.endswith(".py")
+
+
+def told_program(source, program, scope):
+    """"python", "other" or "untold" for the program element of an argv: a string constant tells, sys.executable is python, anything
+    the source does not resolve to a constant (a parameter, a computed string, a starred list) is untold."""
+    if program is None or isinstance(program, ast.Starred):
+        return "untold"
+    program = _resolved(program, scope, source)
+    if source.canonical(program) == "sys.executable":
+        return "python"
+    if isinstance(program, ast.Constant) and isinstance(program.value, str):
+        return "python" if python_program(program.value) else "other"
+    return "untold"
+
+
+def own_restart(source, argv):
+    """`[sys.executable] + sys.orig_argv[1:]`: the process starting itself again as it was started, launcher included."""
+    if not (isinstance(argv, ast.BinOp) and isinstance(argv.op, ast.Add)):
+        return False
+    left, right = argv.left, argv.right
+    return isinstance(left, ast.List) and len(left.elts) == 1 and source.canonical(left.elts[0]) == "sys.executable" \
+        and isinstance(right, ast.Subscript) and source.canonical(right.value) == "sys.orig_argv" and ast.unparse(right.slice) == "1:"
+
+
+def python_starts(sources, skip=(), scope=None):
+    """The starts of `sources` in `scope` whose program is Python or untold; `skip` holds files ("bake/x.py") and functions
+    ("bake/x.py::name") whose starts are judged by their own reason."""
+    out = []
+    for rel, source in sources.items():
+        if not _in(rel, scope) or rel in skip:
+            continue
+        scopes = [n for n in ast.walk(source.tree) if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef))] + [source.tree]
+        seen = set()
+        for scope_node in scopes:
+            if "%s::%s" % (rel, getattr(scope_node, "name", "")) in skip:
+                seen |= {id(call) for call in ast.walk(scope_node)}
+                continue
+            for call in ast.walk(scope_node):
+                if id(call) in seen or not isinstance(call, ast.Call):
+                    continue
+                started = _start_call(source, call)
+                if started is None:
+                    continue
+                seen.add(id(call))
+                argv_node, program, launcher_ok, restart_ok = started
+                argv = _resolved(argv_node, scope_node, source)
+                if launcher_ok and isinstance(argv, ast.Call) and source.canonical(argv.func) == LAUNCHER:
+                    continue
+                if restart_ok and own_restart(source, argv) and told_program(source, program, scope_node) == "python" \
+                        and source.canonical(_resolved(program, scope_node, source)) == "sys.executable":
+                    continue
+                if program is None:
+                    program = _program(argv) if argv is not None else None
+                if told_program(source, program, scope_node) != "other":
+                    out.append("%s:%d %s" % (rel, call.lineno, ast.unparse(call)[:90]))
+    return sorted(set(out))

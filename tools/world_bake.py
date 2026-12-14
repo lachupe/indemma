@@ -873,5 +873,5 @@ STAGES = (read_stage, fit_stage, solve_stage, land_stage, fine_field_stage, writ
 if __name__ == "__main__":
     if os.environ.get("PYTHONHASHSEED") != "0":
         os.environ["PYTHONHASHSEED"] = "0"
-        os.execv(sys.executable, [sys.executable] + sys.argv)
+        os.execv(sys.executable, [sys.executable] + sys.orig_argv[1:])
     sys.exit(main())

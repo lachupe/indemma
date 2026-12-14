@@ -109,14 +109,14 @@ class MemoComputesWhatChanged(unittest.TestCase):
             sk.PROPS["test/" + key] = 0.5
             p = types.SimpleNamespace(mesh="kit:wall", tint=(look << 8) | 3)
             return {"stones": [p], "rec": c.sides[key], "given": list(given)}
-        return types.SimpleNamespace(candidates=candidates, box_of=sp.box_of, RUIN_MAKE={})
+        return types.SimpleNamespace(candidates=candidates)
 
     def run_memo(self, recs, fine):
         c, mod = self.context(recs, fine), self.module()
         memo = side_keys.Memo(self.store)
-        memo.view(c, mod)
+        memo.view(c)
         del self.calls[:]
-        out = memo.first(c, mod, sorted(c.geos))
+        out = memo.first(c, sorted(c.geos), mod.candidates)
         return out, list(self.calls)
 
     def test_reuse_and_recompute(self):
@@ -155,9 +155,9 @@ class MemoComputesWhatChanged(unittest.TestCase):
             return laid(c, key, given)
         mod.candidates = stops
         memo = side_keys.Memo(self.store)
-        memo.view(c, mod)
+        memo.view(c)
         with self.assertRaises(RuntimeError):
-            memo.first(c, mod, sorted(c.geos))
+            memo.first(c, sorted(c.geos), mod.candidates)
         self.assertEqual(self.calls, ["far"])
         sk.LOOKS[:] = []
         _, calls = self.run_memo(recs, fine)

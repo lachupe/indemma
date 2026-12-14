@@ -3,6 +3,7 @@
 Moved verbatim from tools/surface_bake.py (docs/tasks/optimize/PLAN.md B5), which re-exports every name."""
 from __future__ import annotations
 
+import re
 
 from bake.shared import lexicon, words  # noqa: E402
 from bake.shared.grid import STEP_MAX, UNIT  # noqa: E402,F401  (UNIT: world units between two fine points)
@@ -54,16 +55,11 @@ GORGE_HALF = 6.0
 GORGE_REACH_CELLS = 2.5
 SEED = 7
 
-## What a bridge spans when no water lies beside it (FIX.271, "if there is a bridge, it has to be over something"): a gorge's words, a
-## crevice's, or a dip, gap or depression (116820 On a Bridge: "A steep dip ... A wooden bridge spans the dip").
-BRIDGE_CUT_WORDS = __import__("re").compile(lexicon.canyon_name().pattern + r"|\b(dips?|gaps?|depressions?)\b",
-                                           __import__("re").I)     # (the canyon forms' words: data/vocab/landform_words.json, FEAT.227)
-WATERY_WORDS = __import__("re").compile(r"\b(river|stream|brook|creek|water|rapids|torrent)\b", __import__("re").I)
-ROCK_NAMES = __import__("re").compile(r"\b(ledge|crag|cliff|precipice|scarp|outcrop|shelf)\b", __import__("re").I)   # (shelf: 107789 On a Flat Shelf of Rock, "Nothing grows on the windswept rock")
-# A built room whose words cut it from the mountain's own stone (FIX.627: Durin's Tower 38004, "Carved from the living rock of Zirakzigil",
-# on the summit's seat between the falls either side): its floor is that rock, and the drop beside it the mountain's face, no column.
-CARVED_ROCK = __import__("re").compile(r"\b(carved|cut|hewn|hewed|delved)\s+(?:directly\s+)?(?:from|out of|into)\s+(?:the\s+)?"
-                                       r"(?:living\s+|solid\s+|bare\s+)?(rock|stone)\b", __import__("re").I)
+BRIDGE_CUT_WORDS = re.compile(lexicon.canyon_name().pattern + r"|\b(dips?|gaps?|depressions?)\b", re.I)
+WATERY_WORDS = re.compile(r"\b(river|stream|brook|creek|water|rapids|torrent)\b", re.I)
+ROCK_NAMES = re.compile(r"\b(ledge|crag|cliff|precipice|scarp|outcrop|shelf)\b", re.I)
+CARVED_ROCK = re.compile(r"\b(carved|cut|hewn|hewed|delved)\s+(?:directly\s+)?(?:from|out of|into)\s+(?:the\s+)?"
+                                       r"(?:living\s+|solid\s+|bare\s+)?(rock|stone)\b", re.I)
 
 
 SUMMIT_TOP = 3.0                # units of a hand summit's top held at its height

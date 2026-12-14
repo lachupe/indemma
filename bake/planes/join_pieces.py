@@ -98,17 +98,15 @@ class Patches:
         return "%d/%d kept%s" % (self.hits, self.hits + self.misses, " (%d from the base)" % self.from_base if self.from_base else "")
 
 
-SOLVE_GLOBALS = ("UPDOWN_PAIRS", "ROOMS", "LEVELS", "KLASS")
-
-
-def solved_planes(room_planes, keep, inputs, descs, hold, side_facts, say=print, **kw):
+def solved_planes(solve, tables, keep, inputs, descs, hold, side_facts, say=print, **kw):
     """room_planes.solve() of the planes stage, its result a piece (FEAT.517 R2 A): kind `<store>.room_planes.solve`, key "all", read back
     where the content digest of every argument (content_digest(); of `inputs` the fields the solve reads: it reads them through the
     constraints, which read no constraint_pieces.NOT_READ field, the ledges), the planes' tuning and the stage's code key is equal: this stage's own from the last
     run, else the base step's (stage 2 reads stage 1's: the same solve when the notch left its inputs alone). The piece holds what the solve
-    leaves: its planes, its report, and the module's tables (SOLVE_GLOBALS). `keep` None (no store): solved as always."""
+    leaves: its planes, its report, and the tables `tables` (room_planes.solve_tables(): {name: the table solve() fills}). `solve`:
+    room_planes.solve. `keep` None (no store): solved as always."""
     if not (keep or {}).get("store"):
-        return room_planes.solve(inputs, descs, hold, side_facts, say, **kw)
+        return solve(inputs, descs, hold, side_facts, say, **kw)
     from bake.shared.grid import TUNING
     from bake.surface.constraint_pieces import NOT_READ
     read = {k: v for k, v in inputs.items() if k not in NOT_READ}
@@ -123,14 +121,13 @@ def solved_planes(room_planes, keep, inputs, descs, hold, side_facts, say=print,
             if data is not None:
                 was = pickle.loads(zlib.decompress(data[DIGEST:])).get("parts") or {}
                 say("room planes: not the base's solve: %s differ" % ", ".join(k for k in sorted(parts) if was.get(k) != parts[k]))
-        planes = room_planes.solve(inputs, descs, hold, side_facts, say, **kw)
-        pieces.put("all", dig, {"planes": planes, "report": room_planes.solve.report,
-                                "globals": {name: getattr(room_planes, name) for name in SOLVE_GLOBALS}, "parts": parts})
+        planes = solve(inputs, descs, hold, side_facts, say, **kw)
+        pieces.put("all", dig, {"planes": planes, "report": solve.report, "globals": dict(tables), "parts": parts})
     else:
         planes = got["planes"]
-        room_planes.solve.report = got["report"]
+        solve.report = got["report"]
         for name, value in got["globals"].items():
-            table = getattr(room_planes, name)
+            table = tables[name]
             table.clear()
             table.update(value)
         say("room planes: the solve read back from the store (its inputs byte-equal)")
