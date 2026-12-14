@@ -199,7 +199,7 @@ def kept_world(world, out, store=None):
     side_land.json, side_kinds.json, ...; not in the store's pack) taken from the probe's own store (sides_store(), `store`) where a file
     has the recorded sha256. Returns the outputs still missing."""
     from bake import needs
-    shutil.copytree(world, out, ignore=shutil.ignore_patterns("*.before-pull", "*.part"))
+    shutil.copytree(world, out, copy_function=shutil.copyfile, ignore=shutil.ignore_patterns("*.before-pull", "*.part"))
     record = needs.record(world) or {}
     store = store or sides_store()
     missing = sorted(n for n in record.get("outputs", {}) if not os.path.exists(os.path.join(out, n)))
@@ -209,7 +209,7 @@ def kept_world(world, out, store=None):
         want = (record["outputs"].get(name) or {}).get("sha256")
         path = os.path.join(folder, name) if folder else ""
         if want and os.path.isfile(path) and _sha(path) == want:
-            shutil.copy2(path, os.path.join(out, name))
+            shutil.copyfile(path, os.path.join(out, name))
         else:
             left.append(name)
     return left

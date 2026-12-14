@@ -43,6 +43,22 @@ class KeptWorld(unittest.TestCase):
         with open(os.path.join(folder, name), "wb") as handle:
             handle.write(data)
 
+    def test_probe_can_rewrite_its_copy_of_read_only_release_and_kept_files(self):
+        stored = os.path.join(self.store, "K1")
+        self.put(stored, "sides.json", self.plan)
+        out = os.path.join(self.tmp, "out")
+        inputs = [(self.world, "heights.json", b"{}"), (stored, "sides.json", self.plan)]
+        for folder, name, _ in inputs:
+            os.chmod(os.path.join(folder, name), 0o444)
+        preflight.kept_world(self.world, out, self.store)
+        for folder, name, original in inputs:
+            self.assertTrue(os.stat(os.path.join(out, name)).st_mode & 0o200)
+            self.put(out, name, b"probe")
+            source = os.path.join(folder, name)
+            self.assertFalse(os.stat(source).st_mode & 0o222)
+            with open(source, "rb") as handle:
+                self.assertEqual(handle.read(), original)
+
     def test_a_missing_bake_file_comes_from_the_store_with_the_recorded_bytes(self):
         self.put(os.path.join(self.store, "K1"), "sides.json", self.plan)
         left = preflight.kept_world(self.world, os.path.join(self.tmp, "out"), self.store)
