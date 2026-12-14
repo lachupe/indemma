@@ -1,13 +1,11 @@
 class_name PropSlots
 extends RefCounted
 
-const QUADRANT: float = 4.7
+const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
+const QUADRANT: float = RoomSpots.QUADRANT
 static func quadrant_reach(radius: float) -> float: return maxf(QUADRANT, (ActiveArea.RADIUS + radius + 0.05) / sqrt(2.0))
 const GAP_STEP: float = 0.5
 const CROWN: float = 2.0
-const CORNER: float = 6.3
-const APPROACH: float = 6.3
-const APPROACH_ASIDE: float = 3.2
 const EDGE_NEAR: float = 3.6
 const EDGE_FAR: float = 6.5
 const WALL_INSET: float = 0.75
@@ -69,9 +67,7 @@ static func side_inset(room: MapRoomView, sides: Array[Dictionary], side: int) -
 	return (ROUGH_INSET if rough else WALL_INSET) + ACCENT_INSET * 0.5
 
 static func pinned_slot(at: Array) -> Dictionary:
-	var point := Vector3(float(at[0]), float(at[2]) if at.size() > 2 else 0.0, -float(at[1]))
-	var flat := Vector3(point.x, 0.0, point.z)
-	return {"position": point, "yaw": facing(-flat) if flat.length() > 0.01 else 0.0, "side": -1, "lane_ok": true}
+	return PropPlan.pinned_slot(at)
 
 static func built_across(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverlay, kind: String, side: int) -> bool:
 	var facing_side: String = BakedRooms.SIDES[(side + 2) % 4]
@@ -308,7 +304,7 @@ static func usable(room: MapRoomView, candidate: Dictionary, spec: Dictionary, t
 	return true
 
 static func facing(direction: Vector3) -> float:
-	return atan2(direction.x, direction.z)
+	return PropPlan.facing(direction)
 
 static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Dictionary,
 		taken: Array[Vector3], rng: RandomNumberGenerator, side: int = -1, toward: String = "", walled: bool = false) -> Dictionary:
@@ -322,17 +318,14 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 		return portal_slot(room, side)
 	var candidates: Array[Dictionary] = []
 	var radius: float = float(spec.get("footprint", 0.5))
-	var half: float = Grid.SIZE / 2
 	match place:
 		"wall":
 			candidates = wall_slots(room, sides, rng, bool(spec.get("closed_only", false)))
 		"quadrant", "middle":
 			candidates = PropMiddle.slots(room, sides, radius, place, rng)
-		"corner":
-			candidates = quadrant_slots(rng, minf(CORNER, half - radius - 0.2), room, "corner")
-		"approach":
-			candidates = approach_slots(sides, rng)
-			candidates.append_array(quadrant_slots(rng, minf(CORNER, half - radius - 0.2), room, "corner"))
+		"corner", "approach":
+			candidates = PropPlan.candidates(room.prop_plan if room != null else {}, place == "approach",
+				sides, radius, room.anchors if room != null else {}, rng)
 		_:
 			if spec.has("length"):
 				candidates = long_slots(rng, float(spec["length"]), radius)
@@ -354,7 +347,7 @@ static func find_slot(room: MapRoomView, sides: Array[Dictionary], spec: Diction
 		if walled and not MapProps.walled_slot(room, candidate):
 			continue
 		if usable(room, candidate, spec, taken):
-			return candidate
+			return candidate.duplicate() if place in ["corner", "approach"] else candidate
 	if place == "corner" and bool(spec.get("between_trees", false)):
 		var trunks: Array[Vector3] = []
 		for circle: Vector3 in taken:
@@ -451,7 +444,7 @@ static func toward_slots(room: MapRoomView, sides: Array[Dictionary], toward: St
 	var direction: Vector3 = toward_direction(toward)
 	var half: float = Grid.SIZE / 2
 	var corner: bool = absf(direction.x) > 0.01 and absf(direction.z) > 0.01
-	var reach: float = quadrant_reach(radius) if place == "quadrant" else minf(CORNER, half - radius - 0.2)
+	var reach: float = quadrant_reach(radius) if place == "quadrant" else PropPlan.corner_reach(radius)
 	if place in ["quadrant", "corner"] or (corner and place != "wall"):
 		var points: Array[Vector3] = []
 		if corner:
@@ -633,19 +626,7 @@ static func wall_slot(room: MapRoomView, normal: Vector3, offset: float, inset: 
 
 static func quadrant_slots(rng: RandomNumberGenerator, reach: float, room: MapRoomView = null,
 		family: String = "") -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	for x: float in [-reach, reach]:
-		for z: float in [-reach, reach]:
-			var point := Vector3(x, 0.0, z)
-			var slot: Dictionary = {"position": point, "yaw": facing(-point), "side": -1}
-			if room != null and not family.is_empty():
-				var moved: Variant = moved_slot(room, "%s:%s%s" % [family, "n" if z < 0.0 else "s", "w" if x < 0.0 else "e"])
-				if moved != null:
-					var flat := Vector3((moved as Vector3).x, 0.0, (moved as Vector3).z)
-					slot = {"position": moved, "yaw": facing(-flat) if flat.length() > 0.01 else 0.0, "side": -1, "lane_ok": true}
-			result.append(slot)
-	shuffle(result, rng)
-	return result
+	return PropPlan.quadrant_slots(rng, reach, room.anchors if room != null else {}, family)
 
 static func gap_slots(radius: float) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -662,22 +643,7 @@ static func gap_slots(radius: float) -> Array[Dictionary]:
 	return result
 
 static func moved_slot(room: MapRoomView, name: String) -> Variant:
-	var anchor: Dictionary = room.anchors.get("slot:" + name, {})
-	return WayShape.point(anchor) if bool(anchor.get("by_hand", false)) else null
-
-static func approach_slots(sides: Array[Dictionary], rng: RandomNumberGenerator) -> Array[Dictionary]:
-	var result: Array[Dictionary] = []
-	for side: int in range(4):
-		if not bool(sides[side]["opening"]):
-			continue
-		var normal: Vector3 = BakedRooms.OFFSETS[side]
-		normal = Vector3(normal.x, 0.0, -normal.y)
-		var tangent := Vector3(-normal.z, 0.0, normal.x)
-		for aside: float in [-APPROACH_ASIDE, APPROACH_ASIDE]:
-			var point: Vector3 = normal * APPROACH + tangent * aside
-			result.append({"position": point, "yaw": facing(-point), "side": side})
-	shuffle(result, rng)
-	return result
+	return PropPlan.moved_slot(room.anchors, name)
 
 static func edge_slots(rng: RandomNumberGenerator) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
@@ -794,8 +760,4 @@ static func water_of(layout: MapLayout, id: String) -> float:
 	return layout.deck_water(id) if layout.is_deck(id) else layout.ground.room_floor(id)
 
 static func shuffle(items: Array, rng: RandomNumberGenerator) -> void:
-	for i: int in range(items.size() - 1, 0, -1):
-		var j: int = rng.randi_range(0, i)
-		var swap: Variant = items[i]
-		items[i] = items[j]
-		items[j] = swap
+	PropPlan.shuffle(items, rng)

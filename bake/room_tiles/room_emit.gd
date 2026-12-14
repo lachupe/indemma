@@ -1,6 +1,7 @@
 class_name RoomEmit
 extends RefCounted
 
+const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
 const GROUND: String = "ground"
 const TREES: String = "trees."
 
@@ -10,10 +11,13 @@ static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, know
 	var ground: RoomFloor = RoomFloor.of(catalogue, overlay, id, knowledge)
 	var families: Dictionary = {}
 	if ground.laid:
-		var stamp: String = RoomTileKeys.with_own(ground.stamp(), own)
+		var plan: Dictionary = PropPlan.produce(catalogue, overlay, id)
+		var stamp: String = RoomTileKeys.with_own(ground.stamp(plan), own)
 		families[GROUND] = {"stamp": stamp}
 		if str(stored.get(id + "|" + GROUND, "")) != stamp:
-			families[GROUND]["emit"] = var_to_bytes(ground.produce().to_emit())
+			var sink: RoomSink = ground.produce()
+			sink.prop_plan = plan
+			families[GROUND]["emit"] = var_to_bytes(sink.to_emit())
 	if DressingStore.dressed(catalogue, id, ground.dressed):
 		var kit_was: Variant = ProjectSettings.get_setting(GraphicsWords.KIT_SETTING)
 		for kit: String in DressingStore.TREE_KITS:

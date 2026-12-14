@@ -1,6 +1,7 @@
 class_name MapProps
 extends RefCounted
 
+const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 
 const AfloatBob = preload("res://src/runtime/bodies/afloat_bob.gd")
@@ -153,7 +154,7 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, overlay: MapOverla
 				fates[str(item["id"])] = "an accent covered by the wall art"
 				continue
 		elif fixed:
-			slot = PropSlots.pinned_slot(item["at"])
+			slot = PropPlan.pinned(room.prop_plan, item)
 		elif kind == PropWallArt.MURAL:
 			slot = PropWallArt.fresco_slot(room, sides, taken, toward)
 		if slot.is_empty():
@@ -603,7 +604,7 @@ static func reach_ceiling(holder: Node3D, room: MapRoomView, catalogue: MapCatal
 const CEILING_INTO: float = 0.15
 
 static func slot_seed(key: String, item: Dictionary) -> int:
-	return ("%s:props-v2:%s" % [key, item.get("place_key", item["id"])]).hash()
+	return PropPlan.slot_seed(key, item)
 
 const MOUNTED_OFF: float = 0.25
 

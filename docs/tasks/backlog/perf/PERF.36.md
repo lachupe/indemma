@@ -6,6 +6,9 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "Perf session"
+stage: "gate"
+branch: "perf/36-approach-plans"
+stage_note: "Bake pinned poses and approach and corner lists. Measure after step 8t with the native trial."
 ---
 
 # PERF.36 — Baked room geometry as streamed tiles: one tile store and loader for caves, rooms and interiors
@@ -210,3 +213,28 @@ PERF.23 is answered by it. The user, 2026-12-11, on finding two sessions in the 
 - Trial (whole map, one shard, scratch store): cold produce 593-759 s, packed 64 s, export 2 s, 27.4 MB; no change: produce
   50-86 s (every room gathered, none produced), packed and export nothing; one room changed: 3 families produced, 1 tile
   packed, 50 s in all. Probe: every stored ground and every dressed room (full and light) read; 213/213 place the stored rows.
+
+### Static prop placement plans (2026-12-15, perf/36-approach-plans)
+
+The user asked to start moving more static props and edges to the bake, alongside the C++ trial.
+Agreed the file boundary with Bake reshaping. This slice changes the room tile producer only, leaving
+the props_room contract, recipe, queue and step runner alone. PERF.108 covers the separate side index.
+
+Step 8t writes pinned poses and ordered approach and corner candidates into the ground record.
+The room stamp includes the actual plan. The shared producer owns prop.static_slots. It also supplies
+the runtime fallback for an absent plan or changes to the openings, anchors, reach or random state.
+A hit resumes the same random sequence. The view keeps the plan past ground attachment. The cache
+keeps its own mesh array slots when RoomSink clears unused material channels on a local copy.
+
+Occupancy, spacing between rooms, player knowledge, final model selection, lights, seeded accents
+and node attachment remain live. A wall arrangement can replace a lamp before placement. Do not
+count a planned entry as a displayed model. A full static scene cannot be inferred from these slots.
+
+Test machine, current stored map, headless. Of 125 rooms around Bree, 35 yielded plans (38,116
+uncompressed bytes). All 45 ordered lists, including 17 lamp entries, matched on-demand positions
+and final random state using their actual rule footprints. Twelve sample rooms passed through emission,
+Python packing and Godot reading. Probes in `<storage>/perf/room-decode-1215/`, prop-bree2.gd and
+prop-bench.gd. In the first microbenchmark 500 ten-position lists took 5.50 ms to generate, 5.27 ms
+including decoding stored lists, 1.94 ms reusing already decoded lists. These are tiny costs. Measure
+the total bytes, time to visible detail and blocked frames again after the package rebakes room tiles
+before extending this representation. PERF.113 covers the tile read itself.
