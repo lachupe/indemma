@@ -24,7 +24,18 @@ STUBS = {
     "tools/publish_pending.sh": STEP.format(name="publish", body='echo "publish: nothing to send"'),
     "tools/worktree_setup.sh": "#!/usr/bin/env bash\n",
     "bake/layout_py/__init__.py": "",
-    "bake/layout_py/found_fresh.py": 'print("against the map: fresh")\n',
+    "bake/layout_py/found_fresh.py": (
+        'import sys\n'
+        'if "--authoring-paths" in sys.argv:\n'
+        '    print("\\n".join(("data/overlays", "tools/place_by_hand", "tools/found_gd", "data/world/rule_settings.json")))\n'
+        'else:\n'
+        '    print("against the map: fresh")\n'
+    ),
+    "bake/layout_py/found_review.py": (
+        'import os, sys\n'
+        'if os.path.exists(os.environ.get("STUB_ACCEPT_RED", "")):\n'
+        '    sys.exit(1)\n'
+    ),
 }
 BANDS = 'import sys\nprint("ok:   " + sys.argv[-1].split("=", 1)[1])\n'
 
@@ -63,7 +74,8 @@ class LandPackage(unittest.TestCase):
         self.env.update(GODOT_SLOT_PACKAGE="1", ROLE="integrator", MUME_MACHINE_CONF=str(self.tmp / "machine.conf"),
                         JOBS_DIR=str(self.tmp / "jobs"), LAND_WORKTREE=str(self.wt), STUB_STORAGE=str(self.storage),
                         STUB_MAP=str(self.tmp / "map.xml"), CALLS=str(self.calls), STUB_PREFLIGHT_RED=str(self.tmp / "preflight-red"),
-                        STUB_LAND_RED=str(self.tmp / "land-red"), GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t",
+                        STUB_LAND_RED=str(self.tmp / "land-red"), STUB_ACCEPT_RED=str(self.tmp / "accept-red"),
+                        GIT_AUTHOR_NAME="t", GIT_AUTHOR_EMAIL="t@t",
                         GIT_COMMITTER_NAME="t", GIT_COMMITTER_EMAIL="t@t")
 
     def put(self, repo, name, text):
@@ -149,6 +161,23 @@ class LandPackage(unittest.TestCase):
         self.assertEqual(calls, ["publish", "land"])
         steps = (self.storage / "packages/pkg/steps.log").read_text()
         self.assertEqual(steps.count("RESUME at "), 1, "the hand-over to the merged tree's tool is no new attempt")
+
+    def test_moved_found_rule_or_rule_settings_triggers_phase_found(self):
+        for rel in ("tools/found_gd/layout/example.gd", "data/world/rule_settings.json"):
+            with self.subTest(rel=rel):
+                branch = "feat/" + rel.replace("/", "-").replace(".", "-")
+                self.branch(branch, **{rel: "changed\n"})
+                done, calls = self.run_package("pkg-" + rel.split("/")[-1].split(".")[0], "--alone", branch)
+                self.assertEqual(done.returncode, 0, done.stdout + done.stderr)
+                self.assertIn("found", calls)
+
+    def test_a_failed_found_accept_fails_the_landing(self):
+        self.branch("feat/bad-accept", **{"data/overlays/a.json": "{}\n"})
+        (self.tmp / "accept-red").touch()
+        done, calls = self.run_package("pkg-bad-accept", "--alone", "feat/bad-accept")
+        self.assertEqual(done.returncode, 1, done.stdout + done.stderr)
+        self.assertEqual((self.storage / "packages/pkg-bad-accept/failed-phase").read_text().strip(), "found")
+        self.assertNotIn("preflight", calls)
 
 
 if __name__ == "__main__":

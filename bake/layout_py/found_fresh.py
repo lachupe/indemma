@@ -26,6 +26,17 @@ from bake.shared.common import PROJECT
 FOUND_PATH = found_layer.PATH
 WORK_DIR = os.path.join(PROJECT, ".found")
 SIDES_PATH = os.path.join(PROJECT, "data", "overlays", "readings_sides.json")
+AUTHORING_DIRS = ("data/overlays", "tools/place_by_hand", "tools/found_gd")
+AUTHORING_FILES = ("tools/found.gd", "data/world/rule_settings.json", "data/schemas/bake_answer.json",
+                   "bake/shared/found_facts.json", "bake/shared/found_layer.py", "bake/layout_py/found_review.py")
+
+
+def authoring_paths():
+    from bake.shared import manifest
+    found = set(AUTHORING_DIRS) | set(AUTHORING_FILES)
+    found.update(manifest.gd_files("tools/found.gd"))
+    found.update(manifest.gd_data("tools/found.gd"))
+    return sorted(found)
 
 
 class StaleAuthoring(RuntimeError):
@@ -139,29 +150,34 @@ def stale_reason(found_path, work_dir):
     return ""
 
 
-def diff_line(found_path, work_dir):
+def diff_status(found_path, work_dir):
     diff_path = os.path.join(work_dir, "found.diff.json")
     if not os.path.isfile(diff_path):
-        return "no run's diff at %s" % diff_path
+        return "no run's diff at %s" % diff_path, 0
     try:
         with open(diff_path, encoding="utf-8") as handle:
             entries = json.load(handle)
     except ValueError:
         entries = None
     if not isinstance(entries, list):
-        return "the last run's diff at %s does not read: run again" % diff_path
+        return "the last run's diff at %s does not read: run again" % diff_path, None
     entries = [entry for entry in entries if isinstance(entry, dict)]
     counts = {}
     for entry in entries:
         if "done" not in entry:
             counts[entry.get("type")] = counts.get(entry.get("type"), 0) + 1
     stale = stale_reason(found_path, work_dir)
-    return "the last run's diff: %d entries, %d open (%s)%s" % (len(entries), sum(counts.values()), counts_text(counts), "; " + stale if stale else "")
+    opened = sum(counts.values())
+    return "the last run's diff: %d entries, %d open (%s)%s" % (len(entries), opened, counts_text(counts), "; " + stale if stale else ""), opened
 
 
-def status(map_path, found_path=FOUND_PATH, work_dir=WORK_DIR):
+def diff_line(found_path, work_dir):
+    return diff_status(found_path, work_dir)[0]
+
+
+def status(map_path, found_path=FOUND_PATH, work_dir=WORK_DIR, allow_open=True):
     """(exit code, lines): found.json's header and counts, fresh for `map_path` or why not (check_found()), the last run's diff.
-    0 fresh; 1 missing or stale."""
+    0 fresh; 1 missing, stale, or (with allow_open=False) open/unreadable diff entries."""
     lines = []
     code = 0
     try:
@@ -180,7 +196,10 @@ def status(map_path, found_path=FOUND_PATH, work_dir=WORK_DIR):
     except StaleAuthoring as error:
         lines.append("against %s: stale: %s" % (map_path, error))
         code = 1
-    lines.append(diff_line(found_path, work_dir))
+    line, opened = diff_status(found_path, work_dir)
+    lines.append(line)
+    if not allow_open and (opened is None or opened > 0):
+        code = 1
     return code, lines
 
 
@@ -190,10 +209,15 @@ def main(argv=None):
     parser.add_argument("--found", default=FOUND_PATH)
     parser.add_argument("--sides", default=SIDES_PATH)
     parser.add_argument("--status", action="store_true", help="the found tool's status: found.json's header, fresh or why not, the last run's diff")
+    parser.add_argument("--no-open", action="store_true", help="with --status, exit 1 when the last run's diff holds open or unreadable entries")
+    parser.add_argument("--authoring-paths", action="store_true", help="print the paths whose change triggers an authoring refresh, one a line")
     parser.add_argument("--dir", default=WORK_DIR, help="the found run's work folder (.found)")
     args = parser.parse_args(argv)
+    if args.authoring_paths:
+        print("\n".join(authoring_paths()))
+        return 0
     if args.status:
-        code, lines = status(args.map or paths.map_path(), args.found, args.dir)
+        code, lines = status(args.map or paths.map_path(), args.found, args.dir, allow_open=not args.no_open)
         print("\n".join(lines))
         return code
     try:
