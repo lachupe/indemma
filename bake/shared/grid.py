@@ -9,7 +9,7 @@ import re
 
 import numpy as np
 
-from bake.shared import words
+from bake.shared import code_ran, words
 
 
 def rect_texels(rect, box, texels):
@@ -49,13 +49,18 @@ BAND_OF_KIND = (0, 2, 1, 1)            # flat, slope, steep, cliff: points of ba
 SIDE_LETTERS = "FSTC"
 
 
+@code_ran.memo()
+def shipped_recipe():
+    """The shipped bake.json (RECIPE), parsed once a process."""
+    with open(RECIPE, encoding="utf-8") as handle:
+        return json.load(handle)
+
+
 def limits(recipe=None):
     """The step limits the bake's rules share, read from bake.json's `heights` (the one place they are written; the client's
     map_elevation.gd GRID_WALK / GRID_STEEP and grid.gd LEVEL_HEIGHT mirror them, tests/test_world_bake.py checks it):
     {"step_max", "climb_max", "rough_step_max"}. `recipe` is a parsed bake.json; left out, the shipped one."""
-    if recipe is None:
-        with open(RECIPE, encoding="utf-8") as handle:
-            recipe = json.load(handle)
+    recipe = shipped_recipe() if recipe is None else recipe
     heights = recipe["heights"]
     return {key: float(heights[key]) for key in ("step_max", "climb_max", "rough_step_max")}
 
@@ -63,17 +68,15 @@ def limits(recipe=None):
 def planes_tuning(recipe=None):
     """The planes stage's tuning numbers, bake.json's `planes_tuning` (an input of the bake, recorded with it; BAKE.9: they were read
     from PF_* names in the shell). `recipe` is a parsed bake.json; left out, the shipped one."""
-    if recipe is None:
-        with open(RECIPE, encoding="utf-8") as handle:
-            recipe = json.load(handle)
+    recipe = shipped_recipe() if recipe is None else recipe
     return dict(recipe["planes_tuning"])
 
 
 _LIMITS = limits()
 TUNING = planes_tuning()
-STEP_MAX = _LIMITS["step_max"]         # MapElevation step_max: a drop that needs an exit joining the sides
+STEP_MAX = _LIMITS["step_max"]
 CLIMB_MAX = _LIMITS["climb_max"]
-STEEP_MIN = _LIMITS["rough_step_max"]  # a storey (Grid.LEVEL_HEIGHT)
+STEEP_MIN = _LIMITS["rough_step_max"]
 FLAT_UNDER = 0.05
 CLIFF_WORDS = words.CLIFF_WORDS          # bake/shared/words.py: the sheer words and the overhangs
 CLIFF_WORDS_FROM = 1.5                 # the words only make a cliff of a drop this large

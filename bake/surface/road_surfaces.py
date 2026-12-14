@@ -312,9 +312,10 @@ def cells(placed, roads, shape, spread=SPREAD):
 
 
 def load_materials(path=MATERIALS):
-    """{reading key: materials} of the readings' materials layer."""
-    if not os.path.exists(path):
-        return {}
+    """{reading key: materials} of the readings' materials layer. A missing layer is refused, never read as no materials: the desolation record
+    and the roads keep what they make by their inputs, and a record made without the layer is not the record."""
+    if not os.path.isfile(path):
+        raise FileNotFoundError("the readings' materials layer is missing: %s" % path)
     with open(path, encoding="utf-8") as handle:
         rooms = json.load(handle).get("rooms", {})
     return {k: v.get("materials") or {} for k, v in rooms.items() if isinstance(v, dict)}

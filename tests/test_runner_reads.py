@@ -1,5 +1,5 @@
 """Whose a read is (bake/shared/reads.py, ADR 0324): a read made by the runner (bake/folders.json `runner`) is the machinery's, no recording takes
-it; a runner function that reads for its caller says so (reads.for_caller, reads.touch); a folder a run makes is its own with all under it.
+it; a runner function that reads for its caller says so (code_ran.for_caller, reads.touch); a folder a run makes is its own with all under it.
 Every function of the runner that opens, stats or lists is held here to one of the kinds: a new one in none fails."""
 import ast
 import os
@@ -18,9 +18,10 @@ ACCESS = {"open", "stat", "lstat", "listdir", "scandir", "walk", "isfile", "isdi
 CODE = "what code is: the files of a code key, a reach or a code set, held by value in the key"
 OWN = "its own records, spools and settings"
 MACHINERY = {
-    "bake/shared/code_ran.py": {name: CODE for name in (
+    "bake/shared/data_sums.py": {name: "the data sum recorder and cache validation" for name in ("_file_sha", "files_under", "holds", "read_sha")},
+    "bake/shared/code_ran.py": dict({name: CODE for name in (
         "Run._join_spool", "Run.code", "Run.hand_up", "_close", "_differs", "_held", "_parsed", "_spool", "_stamp", "_sum_of",
-        "path_of", "runner_files", "sums")},
+        "_guard_lines", "path_of", "runner_files", "sums")}, _opened="the import data recorder: it looks only at a file its caller opened"),
     "bake/shared/manifest.py": {name: CODE for name in (
         "_accessors", "code_sha", "_gd_autoloads", "_gd_boot", "_gd_classes", "_kernel_names", "_parse",
         "_project_sha", "_strip_docstrings", "code_key", "_gd_reach",
@@ -44,7 +45,7 @@ def _called(call):
 
 
 def _says(function):
-    """Whether a function says its reads are its caller's: decorated reads.for_caller, or it names them (reads.touch, paths' _named)."""
+    """Whether a function says its reads are its caller's: decorated code_ran.for_caller, or it names them (reads.touch, paths' _named)."""
     for decorator in function.decorator_list:
         if isinstance(decorator, ast.Attribute) and decorator.attr == "for_caller":
             return True
@@ -81,7 +82,7 @@ class EveryRunnerRead(unittest.TestCase):
             named = MACHINERY.get(rel, {})
             unheld += ["%s %s" % (rel, name) for name, says in sorted(found.items()) if not says and name not in named]
             gone += ["%s %s" % (rel, name) for name in sorted(named) if name not in found or found[name]]
-        self.assertEqual(unheld, [], "a runner function reads a file: mark it reads.for_caller or reads.touch() when it reads for its caller, "
+        self.assertEqual(unheld, [], "a runner function reads a file: mark it code_ran.for_caller or reads.touch() when it reads for its caller, "
                                      "else name it in MACHINERY with why its read is nobody's input")
         self.assertEqual(gone, [], "MACHINERY names a function that reads no file any more, or that says its reads are its caller's")
 
@@ -108,6 +109,19 @@ class WhoseRead(unittest.TestCase):
     def names(self, recording):
         return sorted({row[1] for row in recording.fingerprint({self.folder: "p"})})
 
+    def test_resource_measurements_are_no_data_of_memos_or_persistent_calls(self):
+        from bake.shared import call_cache, piece_runner
+        from bake.shared.data_sums import SYSTEM
+
+        @code_ran.memo()
+        def measure():
+            return piece_runner._mem_available_mb(), piece_runner._private_mb()
+
+        with code_ran.step("resources") as run:
+            _value, files, _code = call_cache.recorded(measure)
+        self.assertFalse(any(path.startswith(SYSTEM) for path in run.data_sums()))
+        self.assertFalse(any(path.startswith(SYSTEM) for path, _sha in files))
+
     def test_working_out_a_godot_step_s_code_is_no_read_and_its_sums_hold_the_reach(self):
         """The sums hold the step's code reach; the data file it names is no code (manifest.gd_data())."""
         self.project()
@@ -130,6 +144,30 @@ class WhoseRead(unittest.TestCase):
             paths.read_json(os.path.join(self.folder, "data", "none.json"), missing_ok=True)
         self.assertEqual([name for name in self.names(recording) if name.endswith(".json")], ["p/data/none.json", "p/data/one.json"])
         self.assertIn(["l", "p/data", reads.digest("l", os.path.join(self.folder, "data"))], recording.fingerprint({self.folder: "p"}))
+
+    def test_json_helpers_attribute_import_and_memo_data_to_their_caller(self):
+        import importlib
+        import uuid
+        sys.path.insert(0, self.folder)
+        self.addCleanup(sys.path.remove, self.folder)
+        for suffix, reader in (("json", "paths.read_json"), ("json.gz", "paths.read_json"), ("json", "paths.file_stamp")):
+            name = "caller_" + uuid.uuid4().hex
+            table = self.write("data/" + name + "." + suffix, "{}")
+            if suffix.endswith("gz"):
+                import gzip
+                with gzip.open(table, "wt") as handle:
+                    handle.write("{}")
+            module_path = self.write(name + ".py", "from bake.shared import paths, code_ran\n"
+                                     "TABLE = " + reader + "(" + repr(table) + ")\n"
+                                     "@code_ran.memo()\ndef load():\n    return " + reader + "(" + repr(table) + ")\n")
+            module = importlib.import_module(name)
+            self.addCleanup(sys.modules.pop, name, None)
+            self.assertIn(table, code_ran.IMPORT_DATA[os.path.realpath(module_path)])
+            module.load()
+            with code_ran.Run("hit", root=self.folder, spooled=False, callers=False) as run:
+                module.load()
+            self.assertIn(table, run.data_sums())
+            self.assertNotIn("data/" + name + "." + suffix, run.code())
 
     def test_a_memo_s_fill_reads_for_the_step_though_the_runner_calls_it(self):
         one = self.write("data/one.json", "{}")

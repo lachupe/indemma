@@ -70,13 +70,14 @@ def begin():
     os.environ[PARENT] = parent if child else str(os.getpid())
     recording = store.recording()
     collector = recording.__enter__()
-    run = code_ran.span("release step")
+    run = code_ran.span("release step", release=True)
     run.__enter__()
     _BEGUN.append(run)
 
     def write():
         reads.stop(reading)
         code = run.code()
+        data = run.tables()
         code[code_ran.INTERPRETER] = code_ran.interpreter()
         run.__exit__(None, None, None)
         recording.__exit__(None, None, None)
@@ -86,11 +87,12 @@ def begin():
         if child:
             rows = [[kind, name, list(stamp) if stamp is not None else None] for (kind, name), stamp in reading.reads.items()
                     if not reads.ignored(name, kind)]
-            _append(path + CHILDREN, json.dumps({"reads": rows, "created": sorted(reading.created), "code": code, "kinds": sorted(kinds), "written": sorted(wrote), "transformers": sorted(ran)}))
+            _append(path + CHILDREN, json.dumps({"reads": rows, "created": sorted(reading.created), "code": code, "data": data, "kinds": sorted(kinds), "written": sorted(wrote), "transformers": sorted(ran)}))
             return
         for record in _children(path):
             reading.adopt([(kind, name, tuple(stamp) if stamp is not None else None) for kind, name, stamp in record["reads"]], record["created"])
             _merged_code(code, record["code"])
+            _merged_code(data, record["data"])
             kinds.update(record["kinds"])
             wrote.update(record.get("written", ()))
             ran.update(record.get("transformers", ()))
@@ -104,7 +106,7 @@ def begin():
                 seqs = handle.reader().seqs(sorted(kinds))
             finally:
                 handle.close()
-        record = {"reads": fingerprint, "code": code, "kinds": seqs, "written": sorted(wrote), "transformers": sorted(ran),
+        record = {"reads": fingerprint, "code": code, "data": data, "kinds": seqs, "written": sorted(wrote), "transformers": sorted(ran),
                   "rewritten": sorted({row[1] for row in fingerprint if row[2] == reads.REWRITTEN})}
         with open(path + ".part", "w") as handle:
             json.dump(record, handle, sort_keys=True)

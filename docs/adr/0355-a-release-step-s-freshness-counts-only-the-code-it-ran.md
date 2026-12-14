@@ -1,5 +1,5 @@
 # 0355 — A release step's freshness counts only the code it ran
-Status: accepted
+Status: accepted; superseded in part by [0357](0357-import-and-memo-inputs-use-a-records-data-channel.md) (imported data belongs to the data channel; import contracts and record format amended)
 Date: 2026-12-14   Decided by: the user via the coordinator
 Tags: bake, perf, architecture   Tickets: PERF.91
 

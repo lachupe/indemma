@@ -53,8 +53,8 @@ STORE = "store"
 DATA = "data"
 DONE_SOURCE = "done"
 DONE_LINKS = "done"
-FORMAT = 2
-RAN = ("code", "static", "reads")
+FORMAT = 3
+RAN = ("code", "static", "data", "reads")
 OUTSIDE = ("11", "12")
 DONE = "done.json"
 BEFORE = ".before.json"
@@ -156,20 +156,31 @@ def file_sha(path):
 
 
 def static_sums(tag):
-    """{file: sha256} of what no run of step `tag` records (ADR 0355): its Godot scripts' reach (with those of its manifest.STEP_CODE rows, their
-    shaders' includes) with the engine (manifest.godot_sums()) and the data files that reach names (manifest.gd_data()), its Code.files and its
-    rows' data files. The Python it runs is its record's."""
+    """The code no run records: the Godot reach and declared code files. Tables live beside it in static_data()."""
     code = _code(tag)
     rows = [manifest.step_row(name) for name in code.rows]
     godot = tuple(code.godot) + tuple(script for row in rows for script in row.godot)
     sums = manifest.godot_sums(godot) if godot else {}
-    for rel in tuple(code.files) + tuple(rel for row in rows for rel in row.data) + (tuple(manifest.gd_data(*godot)) if godot else ()):
+    for rel in code.files:
+        if rel.startswith(("data/", "assets/")):
+            continue
         full = os.path.join(manifest.PROJECT, rel)
         if os.path.isdir(full):
             sums.update((rel.rstrip("/") + "/" + name, sha) for name, sha in _tree_sums(full).items())
         else:
             sums[rel] = file_sha(full) if os.path.isfile(full) else "missing"
     return sums
+
+
+def static_data(tag):
+    """The declared tables, excluding the overlay layers and map supplied by per-room ingest."""
+    code = _code(tag)
+    rows = [manifest.step_row(name) for name in code.rows]
+    godot = tuple(code.godot) + tuple(script for row in rows for script in row.godot)
+    named = set(code.data) | {rel for row in rows for rel in row.data}
+    named.update(rel for rel in code.files if rel.startswith(("data/", "assets/")))
+    named.update(manifest.gd_data(*godot) if godot else ())
+    return manifest.table_sums(named)
 
 
 def _tree_sums(root):
@@ -532,10 +543,12 @@ def check(work, tag, record=None, ran=None):
         raise Broke("step %s broke its folder rule:\n  %s" % (tag, "\n  ".join(problems)))
     _read_only(out)
     shutil.rmtree(os.path.join(base, "tmp"), ignore_errors=True)
-    done = {"format": FORMAT, "tag": tag, "code": (record or {}).get("code", {}), "static": static_sums(tag), "knobs": manifest.knobs(),
+    selected_map = _selected_map(before["argv"], work)
+    done = {"format": FORMAT, "tag": tag, "code": (record or {}).get("code", {}), "static": static_sums(tag),
+            "data": dict(static_data(tag), **(record or {}).get("data", {})), "knobs": manifest.knobs(),
             "argv": before["argv"], "sources": _sources(tag, before["argv"], work), "undeclared_data_reads": loose, "inputs": _inputs(work, tag),
             "kinds": _seqs(sorted(read_kinds)), "written": _seqs(written), "transformers": transformers, "seq": before["seq"],
-            "reads": [row for row in (record or {}).get("reads", ()) if row[1].split("/", 1)[0] in READ_ROOTS], "out": _tree_sums(out)}
+            "reads": [row for row in (record or {}).get("reads", ()) if row[1].split("/", 1)[0] in READ_ROOTS and not manifest.per_room_data(row[1], selected_map=selected_map)], "out": _tree_sums(out)}
     if ran is not None:
         done["ran_s"] = round(ran, 1)
     done["key"] = hashlib.sha256(json.dumps({"out": done["out"], "written": done["written"]}, sort_keys=True).encode()).hexdigest()
@@ -563,10 +576,8 @@ def step_names(work):
     return names
 
 
-def _command_arguments(argv, work):
-    """{name: path} of the inputs step `argv` (held, `<work>` for the work folder) names (bake_inputs.ARGUMENT_INPUTS, --name=VALUE or
-    --name VALUE, the last one given, relative to the project) and the map (default paths.map_path()) filled."""
-    from bake import bake_inputs
+def _flags(argv, work, names):
+    """{name: value} of the --name=VALUE or --name VALUE flags of `argv` among `names` (the last one given; `<work>` for the work folder)."""
     words = [word.replace("<work>", os.path.realpath(work)) for word in argv or ()]
     given = {}
     for at, word in enumerate(words):
@@ -574,17 +585,34 @@ def _command_arguments(argv, work):
             continue
         flag, equals, value = word[2:].partition("=")
         name = flag.replace("-", "_")
-        if name not in bake_inputs.ARGUMENT_INPUTS:
+        if name not in names:
             continue
         if not equals:
             if at + 1 >= len(words):
                 continue
             value = words[at + 1]
         given[name] = value
+    return given
+
+
+def _in_project(value):
+    return value if value in (os.devnull, "off") or os.path.isabs(value) else os.path.join(manifest.PROJECT, value)
+
+
+def _command_arguments(argv, work):
+    """{name: path} of the inputs step `argv` (held, `<work>` for the work folder) names (bake_inputs.ARGUMENT_INPUTS, --name=VALUE or
+    --name VALUE, the last one given, relative to the project) and the map (default paths.map_path()) filled."""
+    from bake import bake_inputs
+    given = _flags(argv, work, bake_inputs.ARGUMENT_INPUTS)
     out = bake_inputs.source_arguments(given.pop("map", None) or None)
     out.update(given)
-    return {name: value if value in (os.devnull, "off") or os.path.isabs(value) else os.path.join(manifest.PROJECT, value)
-            for name, value in out.items() if value}
+    return {name: _in_project(value) for name, value in out.items() if value}
+
+
+def _selected_map(argv, work):
+    """The map step `argv` reads: its --map, else paths.map_path(); the runner's own reading of the command, no step module's."""
+    from bake.shared import paths
+    return _in_project(_flags(argv, work, ("map",)).get("map") or paths.map_path())
 
 
 def _sources(tag, argv, work):
@@ -638,7 +666,7 @@ def ran_records(folder):
     for tag in want:
         with open(os.path.join(folder, tag + ".json")) as handle:
             held = json.load(handle)
-        if held.get("format") != FORMAT or not isinstance(held.get("code"), dict) or not isinstance(held.get("static"), dict):
+        if held.get("format") != FORMAT or not isinstance(held.get("code"), dict) or not isinstance(held.get("static"), dict) or not isinstance(held.get("data"), dict):
             raise Broke("%s: the done.json of step %s holds no record of format %d" % (folder, tag, FORMAT))
         out[tag] = ran_of(held)
     return out
@@ -658,6 +686,11 @@ def ran_moved(tag, held, machine=True):
     files += sorted(name for name in set(static) | set(kept) if static.get(name) != kept.get(name))
     if files:
         return "its code changed: %s" % (", ".join(files[:4]) + (" and %d more" % (len(files) - 4) if len(files) > 4 else ""))
+    tables, declared = held.get("data") or {}, static_data(tag)
+    now = dict(code_ran.tables_now({name: sha for name, sha in tables.items() if name not in declared}), **declared)
+    moved = sorted(name for name in set(tables) | set(now) if tables.get(name) != now.get(name))
+    if moved:
+        return "its data changed: %s" % ", ".join(moved[:4])
     paths = read_paths()
     for row in held.get("reads") or ():
         if not reads.unchanged([row], paths):
@@ -1045,7 +1078,7 @@ def run(tag, work, command, from_run=None, manual_from=None):
         return 1
     base = folder(work, tag)
     tmp = os.path.join(base, "tmp")
-    env = dict(os.environ, BAKE_STEP_SCRATCH=tmp)
+    env = dict(os.environ, BAKE_STEP_SCRATCH=tmp, MUME_MAP=_selected_map(command, work))
     if tag not in OUTSIDE:
         env["TMPDIR"] = tmp
         env["SCRATCH"] = tmp
