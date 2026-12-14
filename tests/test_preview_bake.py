@@ -49,10 +49,25 @@ class PreviewBake(unittest.TestCase):
         self.assertFalse(out.exists(), "a dry run writes nothing")
 
     def test_the_edge_step_never_runs_before_the_people_and_layout_steps(self):
-        code, said = self.run_tool("--steps=edges", f"--out={self.tmp / 'o'}", "--dry-run")
+        out = self.tmp / "o"
+        code, said = self.run_tool("--steps=edges", f"--out={out}", "--dry-run")
         self.assertEqual(code, 0, said)
-        order = [said.index(part) for part in ("bake.step_folders try 2p ", "bake.step_folders try 3l ", "bake.step_folders try 3 ")]
+        order = [said.index(part) for part in (
+            "bake.step_folders try 2p ",
+            "bake.step_folders try props ",
+            "bake.step_folders try 3l ",
+            "bake.step_folders try 3 ",
+            "bake.edge_land.land_cells_step ",
+            "bake.edge_land.side_banks ",
+            "bake.shared.land_surface_pieces ",
+            "bake.edge_land.transform_edge_land ",
+            "bake.edge_land.answered_edges ",
+        )]
         self.assertEqual(order, sorted(order), said)
+        store_lines = [line for line in said.splitlines() if "python3 -m bake." in line and "coarse_bodies" not in line]
+        self.assertEqual(len(store_lines), 9, said)
+        for line in store_lines:
+            self.assertIn(f"{out}/pieces.sqlite", line)
 
     def test_land_is_the_whole_trial_bake_without_its_verify(self):
         out = self.tmp / "out"
