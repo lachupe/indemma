@@ -2,6 +2,7 @@
 extends "res://tests/test_support.gd"
 
 const SeedMaps = preload("res://tests/seed_maps.gd")
+const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 
 var failed: bool = false
 
@@ -26,7 +27,7 @@ func run() -> void:
 		OS.set_environment(key, kept)
 	else:
 		OS.unset_environment(key)
-	_check_keys()
+	await _check_keys()
 	end_test(1 if failed else 0)
 
 func _write_text(path: String, text: String) -> void:
@@ -106,6 +107,54 @@ func _check_keys() -> void:
 	check(bank_map.load_map(map_dir), bank_map.error)
 	BakedFixture.land(bank_map.layout, func(_x: int, _y: int) -> float: return 2.0, [], {"1": ["", "", "rock", ""]})
 	check_eq(BakedFixture.layout(bank_map), "", "nonempty sampled side banks round-trip through Python layout hydration")
+	await _check_cuts_and_memory_surface(map_dir, dir_a)
+
+func _flat_surface(level: float) -> WorldSurfaceScript:
+	var surface := WorldSurfaceScript.new()
+	surface.west = -2
+	surface.east = 2
+	surface.south = -2
+	surface.north = 2
+	surface.width = 5
+	surface.height = 5
+	surface.texels = 2
+	var coarse := Image.create_empty(surface.width * 2, surface.height * 2, false, Image.FORMAT_RH)
+	coarse.fill(Color(level, 0.0, 0.0))
+	surface.heights = coarse
+	var fine := Image.create_empty(surface.width * WorldSurfaceScript.FINE_PER_CELL, surface.height * WorldSurfaceScript.FINE_PER_CELL, false, Image.FORMAT_RH)
+	fine.fill(Color(level, 0.0, 0.0))
+	surface.fine = fine
+	surface.loaded = true
+	return surface
+
+func _check_cuts_and_memory_surface(map_dir: String, dir_a: String) -> void:
+	var cuts_kept: String = OS.get_environment(BakeFolder.CUTS_ENV)
+	var cuts_was: bool = OS.has_environment(BakeFolder.CUTS_ENV)
+	OS.unset_environment(BakeFolder.CUTS_ENV)
+	var key_cuts_on: String = BakedFixture.land_key(dir_a)
+	OS.set_environment(BakeFolder.CUTS_ENV, "off")
+	var key_cuts_off: String = BakedFixture.land_key(dir_a)
+	if cuts_was:
+		OS.set_environment(BakeFolder.CUTS_ENV, cuts_kept)
+	else:
+		OS.unset_environment(BakeFolder.CUTS_ENV)
+	check(key_cuts_on != key_cuts_off, "land_key changes when MUME_CUTS toggles")
+	await BakedFixture.within(test_path("no-such-land-folder"), func() -> void:
+		var mem_map := MapCatalogue.new()
+		check(mem_map.load_map(map_dir), mem_map.error)
+		var low_surface: WorldSurfaceScript = _flat_surface(17.5)
+		LandRead.take_land(mem_map.layout, low_surface.height_at)
+		check_eq(BakedFixture.layout(mem_map), "", "in-memory fine surface without bake_dir hydrates without touching BakeFolder.folder()")
+		var low_floor: float = mem_map.layout.ground.room_floor("1")
+		check(is_equal_approx(low_floor, 17.5), "in-memory fine surface height is used (got %s)" % str(low_floor))
+		var high_surface: WorldSurfaceScript = _flat_surface(42.5)
+		LandRead.take_land(mem_map.layout, high_surface.height_at)
+		check_eq(BakedFixture.layout(mem_map), "", "updated in-memory fine surface recomputes layout")
+		var high_floor: float = mem_map.layout.ground.room_floor("1")
+		check(is_equal_approx(high_floor, 42.5), "updated in-memory fine surface height invalidates cache (got %s)" % str(high_floor))
+		high_surface.fine = null
+		var broken_err: String = BakedFixture.layout(mem_map)
+		check(not broken_err.is_empty(), "fine ground with missing surface fine image is refused instead of falling back to BakeFolder.folder()"))
 
 func failing_body(key: String) -> bool:
 	await process_frame

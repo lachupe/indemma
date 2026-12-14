@@ -37,11 +37,21 @@ class Land:
         self._held = {}
 
     @classmethod
-    def of_surface(cls, surface, source):
+    def of_surface(cls, surface, source=""):
         made = cls(source)
         made._held["world"] = SurfaceWorld(surface)
         cuts = surface.cuts
         made._held["cuts"] = None if cuts is None else np.frombuffer(cuts.data, np.uint8).reshape(cuts.height, cuts.width)
+        if not source:
+            made._held["plates"] = dict(surface.plates)
+            made._held["fixed"] = dict(surface.room_fixed)
+            made._held["water"] = {str(k): int(v) for k, v in surface.water_rooms.items()}
+            levels = [f32(float(v)) for v in surface.water_levels]
+            if levels:
+                levels[0] = NAN
+            made._held["levels"] = levels
+            made._held["ledges"] = {k: [(float(p.x), float(p.y), float(p.z)) for p in pts] for k, pts in surface.ledges.items()}
+            made._held["ledges_shipped"] = bool(surface.ledges_shipped)
         return made
 
     def _once(self, name, make):
@@ -104,6 +114,8 @@ class Land:
 
     @property
     def ledges_shipped(self):
+        if "ledges_shipped" in self._held:
+            return self._held["ledges_shipped"]
         if self._surface is not None:
             return self._surface.has_pack("ledges.json")
         return os.path.exists(os.path.join(self.folder, "ledges.json"))

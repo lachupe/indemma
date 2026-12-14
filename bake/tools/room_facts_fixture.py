@@ -21,8 +21,10 @@ from __future__ import annotations
 
 import argparse
 import array
+import base64
 import json
 import os
+import zlib
 
 from bake.side_pieces import side_pieces
 from bake.ways import way_records
@@ -136,6 +138,73 @@ def _decode_encoded(node, objects=None, made=None):
     return _to_gv(layout_rows.native(node, objects), objects, made)
 
 
+def _image_of_doc(spec, fmt):
+    from bake.layout_py import world_surface as ws
+    raw = zlib.decompress(base64.b64decode(spec["data"]))
+    return ws.Image(raw, int(spec["width"]), int(spec["height"]), fmt)
+
+
+def _surface_of_doc(spec):
+    from bake.layout_py import godot_values as gv, world_surface as ws
+    from bake.shared import vec32
+    surface = ws.WorldSurface()
+    surface.west = int(spec["west"])
+    surface.east = int(spec["east"])
+    surface.south = int(spec["south"])
+    surface.north = int(spec["north"])
+    surface.width = int(spec["width"])
+    surface.height = int(spec["height"])
+    surface.texels = max(1, int(spec.get("texels", 1)))
+    surface.info = {"schema": ws.SCHEMA, "box": {"west": surface.west, "east": surface.east, "south": surface.south, "north": surface.north}}
+    surface.fine = _image_of_doc(spec["fine"], ws.FORMAT["RH"])
+    if spec.get("heights"):
+        surface.baked = _image_of_doc(spec["heights"], ws.FORMAT["RH"])
+        surface.heights = surface.baked
+    if spec.get("cuts") and os.environ.get("MUME_CUTS", "").lower() != "off":
+        surface.cuts = _image_of_doc(spec["cuts"], ws.FORMAT["R8"])
+    if spec.get("owned"):
+        surface.owned = zlib.decompress(base64.b64decode(spec["owned"]))
+        surface.owned_source = str(spec.get("owned_source", "data"))
+        surface.owned_cells = int(spec.get("owned_cells", 0))
+    surface.room_heights = dict(spec.get("room_heights") or {})
+    surface.space_heights = dict(spec.get("space_heights") or {})
+    surface.room_fixed = dict(spec.get("room_fixed") or {})
+    surface.plates = dict(spec.get("plates") or {})
+    surface.sockets = list(spec.get("sockets") or [])
+    for row in surface.sockets:
+        if isinstance(row, dict):
+            for rid in (row.get("rooms") or {}):
+                surface._socket_rooms[str(rid)] = row
+    surface.massif_rooms = {str(k): str(v) for k, v in (spec.get("massif_rooms") or {}).items()}
+    surface.ledges_shipped = bool(spec.get("ledges_shipped", False))
+    for key, pts in (spec.get("ledges") or {}).items():
+        surface.ledges[str(key)] = gv.PackedVector3Array(gv.Vector3(*(vec32.r(float(n)) for n in p[:3])) for p in pts)
+    levels = [vec32.r(float(v)) for v in (spec.get("water_levels") or ())]
+    surface.water_levels = gv.PackedFloat32Array(levels)
+    surface.water_rooms = {str(k): int(v) for k, v in (spec.get("water_rooms") or {}).items()}
+    surface.water_waded = {str(k): bool(v) for k, v in (spec.get("water_waded") or {}).items()}
+    surface.water_decks = {str(k): float(v) for k, v in (spec.get("water_decks") or {}).items()}
+    surface.water_steps = list(spec.get("water_steps") or [])
+    surface.water_falls = list(spec.get("water_falls") or [])
+    if levels:
+        surface._sheet_group = ws.sheet_groups(max(0, len(levels) - 1), surface.water_steps)
+        surface._sheet_parted = ws.sheet_apart(surface.water_steps)
+    chunks = {}
+    for entry in (spec.get("water_chunks") or ()):
+        chunks[gv.Vector2i(int(entry[0]), int(entry[1]))] = gv.PackedInt32Array(int(n) for n in entry[2])
+    if chunks:
+        surface.water_chunks = chunks
+        surface._fill_reach_dense()
+    if spec.get("land_cells"):
+        lc = spec["land_cells"]
+        surface.land_cells = ws.LandCellFacts(int(lc["west"]), int(lc["north"]), int(lc["width"]), int(lc["height"]),
+                                              zlib.decompress(base64.b64decode(lc["bits"])))
+    if spec.get("side_banks_path"):
+        surface.side_banks = ws.WorldRows.open(spec["side_banks_path"], required_tables=(ws.BANKS_TABLE,))
+    surface.loaded = True
+    return surface
+
+
 def _hydrate_layout(given, land=None):
     from bake.layout_py import (godot_values as gv, ground_choice, map_catalogue, overlay_load, rule_settings,
                                 world_surface as ws)
@@ -186,6 +255,8 @@ def _hydrate_layout(given, land=None):
         if not surface.load_file(os.path.join(land, "world.json")):
             raise RuntimeError("WorldSurface.load_file(%s) failed: %s" % (land, surface.error))
         ground_choice.attach(layout, surface)
+    elif given.get("surface"):
+        ground_choice.attach(layout, _surface_of_doc(given["surface"]))
     elif given.get("land") and given["land"].get("rows"):
         ground_choice.attach_sampler(layout, GridSampler(given["land"]))
     overlay = overlay_load.make_overlay(overlay_data(given), found=given.get("found") or {})
@@ -257,9 +328,15 @@ def world_of(given, land=None):
     return world
 
 
-def land_of(given, folder, land=None):
+def land_of(given, folder, land=None, surface=None):
     from bake.layout import land_layout
-    return land_layout.Land(land) if land else land_layout.SampledLand(folder, given.get("land"))
+    if land:
+        return land_layout.Land(land)
+    if surface is not None:
+        return land_layout.Land.of_surface(surface, "")
+    if given.get("surface"):
+        return land_layout.Land.of_surface(_surface_of_doc(given["surface"]), "")
+    return land_layout.SampledLand(folder, given.get("land"))
 
 
 def write_overlay(state_path, folder):
@@ -323,7 +400,8 @@ def write_layout(given, folder, land=None):
     reads = rule_views.Reads(catalogue, overlay, layout)
     records = ground_records.Records(reads, layout)
     positions = {rid: tuple(world.catalogue.rooms[rid]["coord"]) for rid in world.catalogue.keys}
-    ground = land_of(given, folder, land)
+    surface = layout.ground.land.surface if (not land and given.get("surface")) else None
+    ground = land_of(given, folder, land, surface=surface)
     asks = ground_asks.GroundAsks(land_layout.LandLayout.of_state(layout, ground, positions, records))
     layout_facts.fill(layout_facts.Facts(reads, world, catalogue, overlay, layout), asks, records.grounds)
     state = baked_layout.state_of(catalogue, layout)

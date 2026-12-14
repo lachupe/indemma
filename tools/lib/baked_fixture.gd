@@ -201,11 +201,15 @@ static func layout(catalogue: MapCatalogue, overlay: MapOverlay = null) -> Strin
 
 static func _layout(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 	var bake_overlay: MapOverlay = baking(overlay)
-	rooms(catalogue, bake_overlay)
 	if catalogue.layout == null:
 		return "the made-up map has no layout to bake"
 	var doc: Dictionary = _edge_doc(catalogue, bake_overlay)
 	var land_dir: String = _fine_land(catalogue)
+	var missing: String = _fine_missing(catalogue, land_dir, doc)
+	if not missing.is_empty():
+		return missing
+	rooms(catalogue, bake_overlay)
+	doc = _edge_doc(catalogue, bake_overlay)
 	var given: String = JSON.stringify(doc, "", true, true)
 	var hashing := HashingContext.new()
 	hashing.start(HashingContext.HASH_SHA256)
@@ -375,7 +379,91 @@ static func _fine_land(catalogue: MapCatalogue) -> String:
 	var surface: Variant = catalogue.layout.ground.land.surface
 	if surface != null and not str(surface.bake_dir).is_empty():
 		return ProjectSettings.globalize_path(str(surface.bake_dir))
-	return ProjectSettings.globalize_path(BakeFolder.folder())
+	return ""
+
+
+static func _fine_missing(catalogue: MapCatalogue, land_dir: String, doc: Dictionary) -> String:
+	if catalogue.layout == null or catalogue.layout.ground == null or not catalogue.layout.ground.has_fine():
+		return ""
+	if land_dir.is_empty() and not doc.has("surface"):
+		return "the layout claims fine land with neither bake_dir nor an attached fine surface"
+	return ""
+
+
+static func _image_doc(image: Image) -> Dictionary:
+	if image == null or image.is_empty():
+		return {}
+	return {
+		"width": image.get_width(),
+		"height": image.get_height(),
+		"data": Marshalls.raw_to_base64(image.get_data().compress(FileAccess.COMPRESSION_DEFLATE)),
+	}
+
+
+static func _surface_doc(layout: MapLayout) -> Dictionary:
+	if layout == null or layout.ground == null or not layout.ground.has_fine():
+		return {}
+	var surface: Variant = layout.ground.land.surface
+	if surface == null or not str(surface.bake_dir).is_empty() or surface.fine == null:
+		return {}
+	var out: Dictionary = {
+		"west": int(surface.west),
+		"east": int(surface.east),
+		"south": int(surface.south),
+		"north": int(surface.north),
+		"width": int(surface.width),
+		"height": int(surface.height),
+		"texels": int(surface.texels),
+		"fine": _image_doc(surface.fine),
+		"room_heights": surface.room_heights,
+		"space_heights": surface.space_heights,
+		"room_fixed": surface.room_fixed,
+		"plates": surface.plates,
+		"sockets": surface.sockets,
+		"massif_rooms": surface.massif_rooms,
+		"ledges_shipped": bool(surface.ledges_shipped),
+		"water_levels": Array(surface.water_levels),
+		"water_rooms": surface.water_rooms,
+		"water_waded": surface.water_waded,
+		"water_decks": surface.water_decks,
+		"water_steps": surface.water_steps,
+		"water_falls": surface.water_falls,
+	}
+	var coarse: Image = surface.baked if surface.baked != null else surface.heights
+	if coarse != null:
+		out["heights"] = _image_doc(coarse)
+	if surface.cuts != null:
+		out["cuts"] = _image_doc(surface.cuts)
+	if not surface.owned.is_empty():
+		out["owned"] = Marshalls.raw_to_base64(surface.owned.compress(FileAccess.COMPRESSION_DEFLATE))
+		out["owned_source"] = str(surface.owned_source)
+		out["owned_cells"] = int(surface.owned_cells)
+	if not surface.ledges.is_empty():
+		var ledges_out: Dictionary = {}
+		for key: Variant in surface.ledges:
+			var pts: Array = []
+			for pt: Vector3 in surface.ledges[key]:
+				pts.append([pt.x, pt.y, pt.z])
+			ledges_out[str(key)] = pts
+		out["ledges"] = ledges_out
+	if not surface.water_chunks.is_empty():
+		var chunks_out: Array = []
+		for key: Variant in surface.water_chunks:
+			var cell: Vector2i = key
+			chunks_out.append([cell.x, cell.y, Array(surface.water_chunks[key])])
+		out["water_chunks"] = chunks_out
+	if surface.land_cells != null:
+		var lc: LandCellFacts = surface.land_cells
+		out["land_cells"] = {
+			"west": lc.west,
+			"north": lc.north,
+			"width": lc.width,
+			"height": lc.height,
+			"bits": Marshalls.raw_to_base64(lc.bits.compress(FileAccess.COMPRESSION_DEFLATE)),
+		}
+	if surface.side_banks != null and not str(surface.side_banks.path).is_empty():
+		out["side_banks_path"] = ProjectSettings.globalize_path(str(surface.side_banks.path))
+	return out
 
 
 static func _land_key(land_dir: String) -> String:
@@ -385,7 +473,7 @@ static func _land_key(land_dir: String) -> String:
 static func land_key(land_dir: String) -> String:
 	var hashing := HashingContext.new()
 	hashing.start(HashingContext.HASH_SHA256)
-	hashing.update(("dir=%s\nstory=%s\n" % [land_dir, str(BakeFolder.story_on())]).to_utf8_buffer())
+	hashing.update(("dir=%s\nstory=%s\ncuts=%s\n" % [land_dir, str(BakeFolder.story_on()), str(BakeFolder.cuts_on())]).to_utf8_buffer())
 	if land_dir.is_empty() or not DirAccess.dir_exists_absolute(land_dir):
 		return hashing.finish().hex_encode()
 	var seen: Dictionary = {}
@@ -451,7 +539,12 @@ static func _table(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 		var sampled: Dictionary = _sampled_land(catalogue.layout)
 		if not sampled.is_empty():
 			doc["land"] = sampled
+		var surface_doc: Dictionary = _surface_doc(catalogue.layout)
+		if not surface_doc.is_empty():
+			doc["surface"] = surface_doc
 	var land_dir: String = _fine_land(catalogue)
+	var missing: String = _fine_missing(catalogue, land_dir, doc)
+	assert(missing.is_empty(), missing)
 	var given: String = JSON.stringify(doc, "", true, true)
 	var hashing := HashingContext.new()
 	hashing.start(HashingContext.HASH_SHA256)
@@ -497,6 +590,9 @@ static func _ways(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
 	var bake_overlay: MapOverlay = baking(overlay if overlay != null else MapOverlay.new())
 	var doc: Dictionary = _edge_doc(catalogue, bake_overlay)
 	var land_dir: String = _fine_land(catalogue)
+	var missing: String = _fine_missing(catalogue, land_dir, doc)
+	if not missing.is_empty():
+		return missing
 	var edge_folder: String = _edge_folder(JSON.stringify(doc, "", true, true), land_dir)
 	var ways_map: String = _ways_map(catalogue, doc)
 	var table: Variant = _json(edge_folder.path_join(BakedEdges.NAME))
@@ -588,6 +684,9 @@ static func _edge_doc(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionar
 	var sampled: Dictionary = _sampled_land(catalogue.layout)
 	if not sampled.is_empty():
 		doc["land"] = sampled
+	var surface_doc: Dictionary = _surface_doc(catalogue.layout)
+	if not surface_doc.is_empty():
+		doc["surface"] = surface_doc
 	return doc
 
 
