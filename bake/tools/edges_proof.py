@@ -59,13 +59,13 @@ def copy_store(src, dst):
             shutil.copy(src + suffix, dst + suffix)
 
 
-def steps(store_path, map_path, out, label):
+def steps(store_path, map_path, work_dir, label):
     transform_layout_rooms.RUN.update(map=map_path, overlay=None, people=None)
     transform_edges.RUN.update(map=map_path)
     store = Store(store_path)
     try:
         for T in STEPS:
-            target = out if T is transform_edges else os.path.join(os.path.dirname(out), "%s.%s.out" % (label, T.NAME))
+            target = None if T is transform_edges else os.path.join(work_dir, "%s.%s.out" % (label, T.NAME))
             counts = transform.run(T, store, map_path, target, say=lambda line: None)
             say("  %s %s: %s" % (label, T.NAME, json.dumps({k: v for k, v in counts.items() if k != "export"}, sort_keys=True)))
         seq = int(store.db.execute("SELECT value FROM meta WHERE name='seq'").fetchone()[0])
@@ -74,8 +74,9 @@ def steps(store_path, map_path, out, label):
         store.close()
 
 
-def compare(name, a, b, what):
-    da, db = edge_pieces.ungz(read(a)), edge_pieces.ungz(read(b))
+def compare(name, map_path, store_a, store_b, what):
+    da = edge_pieces.text(edge_pieces.load_table(map_path, store_file=store_a))
+    db = edge_pieces.text(edge_pieces.load_table(map_path, store_file=store_b))
     proof(name, da == db, "%s, %d bytes" % (what, len(da)))
 
 
@@ -159,12 +160,12 @@ def drop_sentence(room, sentence):
 def edit_proof(work, base_store, name, map_path, what):
     folder = os.path.join(work, name)
     os.makedirs(folder, exist_ok=True)
-    cold, inc = os.path.join(folder, "cold.json.gz"), os.path.join(folder, "inc.json.gz")
-    copy_store(os.path.join(work, "none"), os.path.join(folder, "cold.sqlite"))
-    steps(os.path.join(folder, "cold.sqlite"), map_path, cold, "cold " + name)
-    copy_store(base_store, os.path.join(folder, "inc.sqlite"))
-    moved = steps(os.path.join(folder, "inc.sqlite"), map_path, inc, "incremental " + name)
-    compare("%s: incremental == cold" % name, inc, cold, what)
+    cold_store, inc_store = os.path.join(folder, "cold.sqlite"), os.path.join(folder, "inc.sqlite")
+    copy_store(os.path.join(work, "none"), cold_store)
+    steps(cold_store, map_path, folder, "cold " + name)
+    copy_store(base_store, inc_store)
+    moved = steps(inc_store, map_path, folder, "incremental " + name)
+    compare("%s: incremental == cold" % name, map_path, inc_store, cold_store, what)
     report(moved)
 
 
@@ -179,13 +180,12 @@ def main(argv=None):
     os.makedirs(work, exist_ok=True)
     base_map = a.map or paths.map_path()
     base_store = os.path.join(work, "cold.sqlite")
-    base_export = os.path.join(work, "cold-base.json.gz")
     copy_store(os.path.join(work, "none"), base_store)
-    steps(base_store, base_map, base_export, "cold base")
+    steps(base_store, base_map, work, "cold base")
     if "2" in wanted:
         edit_proof(work, base_store, "2 moved", edited_map(base_map, os.path.join(work, "moved"), move_north), "room %s 1N" % MOVED)
     if "3" in wanted:
-        found = next(word_doors(json.loads(edge_pieces.ungz(read(base_export)))), None)
+        found = next(word_doors(edge_pieces.load_table(base_map, store_file=base_store)), None)
         if found is None:
             proof("3 words: a door read from words", False, "none found")
         else:

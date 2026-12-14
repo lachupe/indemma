@@ -23,7 +23,7 @@ import sys
 from bake.edges import step as edges
 from bake.edges import edge_pieces
 from bake.inputs import transform
-from bake.shared import game_rows, piece_runner
+from bake.shared import piece_runner
 from bake.edges import checks, per_room
 from bake.room_rules.room_facts import reads
 from bake.props import pieces
@@ -31,7 +31,6 @@ from bake.room_rules.room_facts.catalogue import Catalogue
 from bake.room_rules.room_facts.layout import Layout, SPACE
 from bake.room_rules.room_facts.overlay import Overlay
 from bake.room_rules.room_facts.people import People
-from bake.shared.gzip_io import gzip_writer
 
 NAME = "edges"
 FILE = "edges.json.gz"
@@ -150,31 +149,18 @@ def faces_checked(records, rooms):
         raise FaceHole("edges: %d sides of rooms in no record: %s" % (len(holes), ", ".join(holes[:8])))
 
 
-def write(data, out):
-    folder = os.path.dirname(os.path.abspath(out))
-    os.makedirs(folder, exist_ok=True)
-    if os.path.islink(out):
-        os.unlink(out)
-    temporary = out + ".part"
-    with gzip_writer(temporary, compresslevel=-1) as handle:
-        handle.write(data)
-    os.replace(temporary, out)
-    game_rows.write(out)
-
-
 def table_pieces(tx):
     return {(kind, key): value for kind in edge_pieces.KINDS for key, value in tx.all(kind).items()}
 
 
 def export(tx, got, out, say=print):
-    pieces = table_pieces(tx)
     if out:
-        keys = {str(i): k for i, k in got.keys.items()}
-        write(edge_pieces.join(pieces, keys), out)
+        raise ValueError("edges: step 3 writes to the store only, not %s" % out)
+    pieces = table_pieces(tx)
     if RUN["report"]:
         with open(RUN["report"], "w", encoding="utf-8") as handle:
             handle.write(per_room.report(None, pieces) + "\n")
-    say("edges: %d pieces of the table -> %s" % (len(pieces), out + " and its twin" if out else "store"))
+    say("edges: %d pieces of the table -> store" % len(pieces))
     return len(pieces)
 
 

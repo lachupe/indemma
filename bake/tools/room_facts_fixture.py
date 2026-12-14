@@ -34,6 +34,7 @@ from bake.edges import transform_edges
 from bake.edges import edge_pieces
 from bake.rooms import transform_rooms
 from bake.shared import exit_rule, game_file, game_rows, godot_variant
+from bake.shared.gzip_io import gzip_writer
 from bake.edges import per_room
 from bake.room_rules.room_facts import overlay as overlay_mod
 from bake.room_rules.room_facts.catalogue import Catalogue
@@ -313,9 +314,21 @@ def edge_table(given, land=None):
     return per_room.table_of(step, made.pieces)
 
 
+def _write_edges_file(data, out):
+    folder = os.path.dirname(os.path.abspath(out))
+    os.makedirs(folder, exist_ok=True)
+    if os.path.islink(out):
+        os.unlink(out)
+    temporary = out + ".part"
+    with gzip_writer(temporary, compresslevel=-1) as handle:
+        handle.write(data)
+    os.replace(temporary, out)
+    game_rows.write(out)
+
+
 def write_edges(given, folder, land=None):
     out = os.path.join(folder, transform_edges.FILE)
-    transform_edges.write(edge_pieces.text(edge_table(given, land)), out)
+    _write_edges_file(edge_pieces.text(edge_table(given, land)), out)
     return out
 
 
@@ -528,7 +541,7 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, expl
     transform_edges.checked(step, edge_out.pieces)
     edges_table = per_room.table_of(step, edge_out.pieces)
     edges_text = edge_pieces.text(edges_table)
-    transform_edges.write(edges_text, os.path.join(folder, transform_edges.FILE))
+    _write_edges_file(edges_text, os.path.join(folder, transform_edges.FILE))
     if on_land:
         land_in2 = land_input.of_step("8s", selected_land, edges=edges_table, heights_on=story_on, people=people, front=front)
         made2, baked2 = run_pass(land_in2, None, None)
