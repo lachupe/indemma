@@ -645,7 +645,7 @@ class Kept:
 IMPORT_DATA = collections.defaultdict(set)
 NOT_DATA = (".py", ".pyc", ".pyi", ".so")
 UNKNOWN = "|import data unknown"
-TOOLS = os.path.join(PROJECT, "tools") + os.sep
+TOOLS = os.path.join(os.path.realpath(PROJECT), "tools") + os.sep
 _GENERATION = [0]
 _BODIES = {}
 _FOUND = {}
