@@ -68,26 +68,15 @@ def tokens_of(changed, catalogue, stage, tx=None):
         elif kind == "layout_space":
             found.add(SPACE + key)
         elif kind == "entry":
-            if ingest.is_found_fact(key):
-                continue
-            named = ingest.room_named(key)
-            if named is not None:
-                found.update(room_tokens(catalogue, catalogue.keys.get(catalogue.room_of_key(named), named)))
-                continue
-            space = ingest.space_named(key)
+            if layouts is None and tx is not None and ingest.space_named(key) is not None:
+                layouts = tx.all("layout_room")
+            rooms, space = ingest.entry_targets(tx, key, catalogue, layouts)
+            if rooms is None:
+                return WHOLE
             if space is not None:
-                if tx is None:
-                    return WHOLE
-                if layouts is None:
-                    layouts = tx.all("layout_room")
-                members = ingest.space_entry_rooms(tx, key, layouts)
-                if members is None:
-                    return WHOLE
                 found.add(SPACE + space)
-                for member in members:
-                    found.update(room_tokens(catalogue, catalogue.keys.get(catalogue.room_of_key(member), member)))
-                continue
-            return WHOLE
+            for member in rooms:
+                found.update(room_tokens(catalogue, member))
         elif kind == "layout_room" and key == META:
             return WHOLE
         else:
@@ -117,9 +106,11 @@ def kept_reads(catalogue, found, checked, prefixes):
 
 
 def woken(tx, catalogue, checked, kept, stage, state, whole):
+    from bake.inputs import ingest
     if whole:
         return set(catalogue.keys)
-    tokens = tokens_of(tx.changed(inputs(stage), state["seen"]), catalogue, stage, tx=tx)
+    changed = [(kind, key) for kind, key in tx.changed(inputs(stage), state["seen"]) if ingest.reads_non_fact(kind, key)]
+    tokens = tokens_of(changed, catalogue, stage, tx=tx)
     if tokens is WHOLE:
         return set(catalogue.keys)
     found = set()

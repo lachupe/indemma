@@ -49,7 +49,7 @@ def wakes(changed, tx, got):
             calls.add(key)
             continue
         room = ingest.room_named(key)
-        if room is None or ingest.is_found_fact(key):
+        if room is None:
             return all_calls(got) | calls
         calls.add(room)
     return calls

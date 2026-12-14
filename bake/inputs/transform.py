@@ -19,8 +19,8 @@ A transformer T (a module) declares:
     SKIPPABLE                            optional, True: a WHOLE_MAP step none of whose INPUTS kinds changed since its cursor, with an equal code
                                          key (its STEP_CODE row must then name every data file the rules read), computes nothing and exports (step skip,
                                          FEAT.517 worker D).
-    reads_piece(kind, key)               optional, with SKIPPABLE: whether the step reads that changed piece; a changed piece it does not read
-                                         does not wake it (an `entry` of a layer section it never looks at).
+    reads_piece(kind, key)               optional, with SKIPPABLE or PER_CALL: whether the step reads that changed piece; a changed piece it does
+                                         not read does not wake it (an `entry` of a layer section it never looks at).
     KINDS, RETIRED                       optional (WHOLE_MAP only): every live piece of these kinds that a computing run does not make again
                                          is removed (the step's own kinds, and the kinds it wrote once and writes no more).
 """

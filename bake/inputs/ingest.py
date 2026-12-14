@@ -56,43 +56,36 @@ def space_named(entry_key):
     return None
 
 
-def space_rooms(entry):
-    if not isinstance(entry, dict):
-        return set()
-    found = set()
-    for field in ("rooms", "add", "remove"):
-        values = entry.get(field)
-        if isinstance(values, list):
-            found.update(str(v) for v in values if v)
-    for field in ("entrance", "into"):
-        value = entry.get(field)
-        if isinstance(value, str) and value:
-            found.add(value)
-    front = entry.get("front")
-    if isinstance(front, str) and front.strip():
-        found.add(front.strip().split()[0])
-    anchor = entry.get("anchor")
-    if isinstance(anchor, dict):
-        for end in ("room", "to"):
-            value = anchor.get(end)
-            if isinstance(value, str) and value:
-                found.add(value)
-    return found
+def reads_non_fact(kind, key):
+    return not (kind == "entry" and is_found_fact(key))
 
 
 def space_entry_rooms(tx, entry_key, layouts=None):
     space = space_named(entry_key)
     if space is None or tx is None:
         return None
-    entry = tx.get("entry", entry_key)
-    if entry is None:
+    if tx.get("entry", entry_key) is None:
         return None
-    named = space_rooms(entry)
     views = tx.all("layout_room") if layouts is None else layouts
     members = {key for key, view in views.items() if isinstance(view, dict) and view.get("space") == space}
-    if not members and not named and tx.get("layout_space", space) is None:
+    if not members and tx.get("layout_space", space) is None:
         return None
-    return members | named
+    return members
+
+
+def entry_targets(tx, key, catalogue, layouts=None):
+    if is_found_fact(key):
+        return set(), None
+    named = room_named(key)
+    if named is not None:
+        return {catalogue.keys.get(catalogue.room_of_key(named), named)}, None
+    space = space_named(key)
+    if space is not None:
+        members = space_entry_rooms(tx, key, layouts)
+        if members is None:
+            return None, None
+        return {catalogue.keys.get(catalogue.room_of_key(m), m) for m in members}, space
+    return None, None
 
 
 def _facts(rel, facts):

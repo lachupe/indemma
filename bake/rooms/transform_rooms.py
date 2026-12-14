@@ -43,8 +43,7 @@ def _room_key(token, ids):
     return token if token in ids else None
 
 
-def reads_piece(kind, key):
-    return not (kind == "entry" and ingest.is_found_fact(key))
+reads_piece = ingest.reads_non_fact
 
 
 def wakes(changed, tx, got):
@@ -60,25 +59,12 @@ def wakes(changed, tx, got):
             tokens.add("cell:" + key)
             continue
         if kind == "entry":
-            if ingest.is_found_fact(key):
-                continue
-            named = ingest.room_named(key)
-            if named is not None:
-                named = catalogue.keys.get(catalogue.room_of_key(named), named)
-                rooms.add(named)
-                tokens.add(named)
-                continue
-            space = ingest.space_named(key)
-            if space is not None:
-                members = ingest.space_entry_rooms(tx, key, layouts)
-                if members is None:
-                    return keys
-                for member in members:
-                    resolved = catalogue.keys.get(catalogue.room_of_key(member), member)
-                    rooms.add(resolved)
-                    tokens.add(resolved)
-                continue
-            return keys
+            entry_rooms, _space = ingest.entry_targets(tx, key, catalogue, layouts)
+            if entry_rooms is None:
+                return keys
+            rooms.update(entry_rooms)
+            tokens.update(entry_rooms)
+            continue
         if kind == LAYOUT and key == "meta":
             return keys
         rooms.add(key)

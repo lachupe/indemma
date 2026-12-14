@@ -66,8 +66,7 @@ def makers(kind, key, value):
     return (CALL,)
 
 
-def reads_piece(kind, key):
-    return not (kind == "entry" and ingest.is_found_fact(key))
+reads_piece = ingest.reads_non_fact
 
 
 def tokens_of(changed, catalogue, tx=None):
@@ -85,26 +84,14 @@ def tokens_of(changed, catalogue, tx=None):
         elif kind == LAYOUT and key != META:
             found.add(key)
         elif kind == "entry":
-            if ingest.is_found_fact(key):
-                continue
-            named = ingest.room_named(key)
-            if named is not None:
-                found.add(catalogue.keys.get(catalogue.room_of_key(named), named))
-                continue
-            space = ingest.space_named(key)
+            if layouts is None and tx is not None and ingest.space_named(key) is not None:
+                layouts = tx.all(LAYOUT)
+            rooms, space = ingest.entry_targets(tx, key, catalogue, layouts)
+            if rooms is None:
+                return per_room.ALL
             if space is not None:
-                if tx is None:
-                    return per_room.ALL
-                if layouts is None:
-                    layouts = tx.all(LAYOUT)
-                members = ingest.space_entry_rooms(tx, key, layouts)
-                if members is None:
-                    return per_room.ALL
                 found.add(reads.room_token(SPACE, space))
-                for member in members:
-                    found.add(catalogue.keys.get(catalogue.room_of_key(member), member))
-                continue
-            return per_room.ALL
+            found.update(rooms)
         else:
             return per_room.ALL
     return found

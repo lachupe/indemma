@@ -5,7 +5,7 @@ from bake.inputs import hand_layers
 from bake.shared import vocab
 from bake.shared.common import PROJECT
 from bake.edges import door_look, doors
-from bake.room_rules.room_facts import sky, words
+from bake.room_rules.room_facts import reads, sky, words
 from bake.room_rules.side_records import boundary
 
 HOLLOW = r"\b(?:(?:hollow|hole|opening|cavity|knothole)s? (?:in|of|at the (?:foot|base) of) (?:a|an|the|its)? ?(?:\w+ ){0,3}(?:tree|trunk)s?|hollow (?:tree|trunk)s?|(?:inside|within|into) (?:a|an|the) (?:\w+ ){0,3}(?:tree|trunk))\b"
@@ -338,6 +338,7 @@ def hand_sites():
 
 
 def hand_mouth(space, rid, direction):
+    reads.touch(reads.room_token("space", space))
     row = hand_sites().get(space, {})
     if not isinstance(row, dict):
         return ""
