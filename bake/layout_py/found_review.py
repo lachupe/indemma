@@ -14,8 +14,10 @@ from __future__ import annotations
 import argparse
 import copy
 import datetime
+import hashlib
 import json
 import os
+import shutil
 import sys
 
 from bake.inputs import overlay_layer
@@ -26,6 +28,7 @@ from bake.shared.common import PROJECT
 
 DONE, REFUSED, USAGE = 0, 1, 2
 TOOL = 1
+TX_FILE = "found.tx.json"
 SPACES_PATH = os.path.join(PROJECT, "data", "overlays", "layout_hand.json")
 SPACE_TYPES = {"rooms": "rooms", "front": "front", "name": "name", "kind": "kind", "parent": "parent"}
 SAID = "said"
@@ -401,10 +404,81 @@ def patch_text(text, section, entries):
     return "\n".join(result)
 
 
-def write_text(path, text):
-    with open(path + ".part", "w", encoding="utf-8", newline="") as handle:
+def _write_part(path, text):
+    part = path + ".part"
+    with open(part, "w", encoding="utf-8", newline="") as handle:
         handle.write(text)
-    os.replace(path + ".part", path)
+    return part
+
+
+def write_text(path, text):
+    os.replace(_write_part(path, text), path)
+
+
+def _unlink_quiet(path):
+    if path:
+        try:
+            os.remove(path)
+        except FileNotFoundError:
+            pass
+
+
+def _rollback_tx(entries, tx_path):
+    for item in entries:
+        path = item["path"]
+        bak = item.get("bak", "")
+        if item.get("existed"):
+            if bak and os.path.exists(bak):
+                os.replace(bak, path)
+        else:
+            _unlink_quiet(path)
+        _unlink_quiet(path + ".part")
+        _unlink_quiet(bak)
+    _unlink_quiet(tx_path)
+
+
+def recover_tx(work_dir):
+    tx_path = os.path.join(work_dir, TX_FILE)
+    if not os.path.isfile(tx_path):
+        return False
+    with open(tx_path, encoding="utf-8") as handle:
+        entries = json.loads(handle.read())
+    _rollback_tx(entries, tx_path)
+    return True
+
+
+def commit_bundle(files, work_dir):
+    os.makedirs(work_dir, exist_ok=True)
+    tx_path = os.path.join(work_dir, TX_FILE)
+    staged = []
+    manifest = []
+    try:
+        for path, text in files:
+            existed = os.path.isfile(path)
+            bak = path + ".bak" if existed else ""
+            if existed:
+                shutil.copyfile(path, bak)
+            part = _write_part(path, text)
+            staged.append((part, path))
+            manifest.append({"path": path, "bak": bak, "existed": existed})
+        write_text(tx_path, json.dumps(manifest))
+    except Exception:
+        for part, _ in staged:
+            _unlink_quiet(part)
+        for item in manifest:
+            _unlink_quiet(item["bak"])
+        _unlink_quiet(tx_path + ".part")
+        _unlink_quiet(tx_path)
+        raise
+    try:
+        for part, path in staged:
+            os.replace(part, path)
+    except Exception:
+        _rollback_tx(manifest, tx_path)
+        raise
+    _unlink_quiet(tx_path)
+    for item in manifest:
+        _unlink_quiet(item["bak"])
 
 
 def diff_text(entries):
@@ -414,6 +488,7 @@ def diff_text(entries):
 
 
 def review(found_path, work_dir, options):
+    recover_tx(work_dir)
     entries = read_diff(os.path.join(work_dir, "found.diff.json"))
     opened = open_entries(entries, options)
     if options.get("json"):
@@ -427,6 +502,7 @@ def review(found_path, work_dir, options):
 
 def decide(verb, numbers, options, found_path, spaces_path, work_dir, on=None):
     """found_tool.gd decide(): `verb` ("accept" or "reject") of the open entries named; the line said."""
+    recover_tx(work_dir)
     filtered = any(name in options for name in ("type", "rule", "flag"))
     if not numbers and not options.get("all") and not options.get("unflagged") and not filtered:
         raise ValueError("found %s needs entry numbers, --all, --unflagged or a --type, --rule or --flag." % verb)
@@ -500,18 +576,21 @@ def decide(verb, numbers, options, found_path, spaces_path, work_dir, on=None):
     invalid = validate(whole_numbers(found))
     if invalid:
         raise Refused("found %s would write a file that does not check: %s" % (verb, invalid))
-    if spaces_text:
-        write_text(spaces_path, spaces_text)
-    write_text(found_path, layout_found.layout_text(found))
+    found_text = layout_found.layout_text(found)
     for change in entries:
         if change["n"] in done:
             change["done"] = "accepted" if verb == "accept" else "rejected"
-    write_text(diff_path, diff_text(entries))
+    diff_out = diff_text(entries)
     record_path = os.path.join(work_dir, "found.run.json")
     with open(record_path, encoding="utf-8") as handle:
         record = parse_json(handle.read())
-    record["md5"] = found_fresh.file_md5(found_path)
-    write_text(record_path, stringify(record, "\t", True) + "\n")
+    record["md5"] = hashlib.md5(found_text.encode("utf-8")).hexdigest()
+    record_out = stringify(record, "\t", True) + "\n"
+    bundle = []
+    if spaces_text:
+        bundle.append((spaces_path, spaces_text))
+    bundle.extend([(found_path, found_text), (diff_path, diff_out), (record_path, record_out)])
+    commit_bundle(bundle, work_dir)
     return "found %s: %d entries (%s) into %s%s; %d open entries left\n" % (verb, len(picked), counts_text(picked), found_path,
                                                                            " and " + spaces_path if spaces_text else "", left)
 

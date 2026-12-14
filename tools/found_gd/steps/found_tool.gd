@@ -1105,6 +1105,8 @@ func refresh(map_path: String, since: String, commits_path: String, dry: bool) -
 	out.append(str(ran.get("out", "")).strip_edges(false, true))
 	if int(ran["code"]) != DONE:
 		return {"code": int(ran["code"]), "out": "\n".join(out) + "\nfound refresh: refused, the run failed; nothing accepted\n", "err": str(ran.get("err", ""))}
+	var kept_diff: String = FileAccess.get_file_as_string(diff_path()) if FileAccess.file_exists(diff_path()) else ""
+	var kept_record: String = FileAccess.get_file_as_string(record_path()) if FileAccess.file_exists(record_path()) else ""
 	var entries: Array[Dictionary] = open_entries(read_entries(errors), {})
 	if not errors.is_empty():
 		return refusal("\n".join(errors), "\n".join(out) + "\n")
@@ -1175,13 +1177,13 @@ func refresh(map_path: String, since: String, commits_path: String, dry: bool) -
 		var accepted: Dictionary = decide("accept", PackedStringArray(), {"--all": true})
 		out.append(str(accepted.get("out", "")).strip_edges(false, true))
 		if int(accepted["code"]) != DONE:
-			restore(kept_text)
+			restore(kept_text, kept_diff, kept_record)
 			return {"code": int(accepted["code"]), "out": "\n".join(out) + "\nfound refresh: the accept failed; found.json is as it was\n", "err": str(accepted.get("err", ""))}
 	var bake_was: Dictionary = (before.get("bake", {}) as Dictionary).duplicate(true)
 	var baked: Dictionary = bake_input(map_path, "")
 	out.append(str(baked.get("out", "")).strip_edges(false, true))
 	if int(baked["code"]) != DONE:
-		restore(kept_text)
+		restore(kept_text, kept_diff, kept_record)
 		return {"code": int(baked["code"]), "out": "\n".join(out) + "\nfound refresh: bake-input failed; found.json is as it was\n", "err": str(baked.get("err", ""))}
 	var after: Dictionary = FoundLayer.read(found_path, errors)
 	out.append("found refresh: the bake's input (`bake`; no bake is run here): %s" % bake_changes(bake_was, after.get("bake", {})))
@@ -1189,20 +1191,22 @@ func refresh(map_path: String, since: String, commits_path: String, dry: bool) -
 	out.append(str(state.get("out", "")).strip_edges(false, true))
 	var fresh: bool = int(state["code"]) == DONE
 	if not fresh:
-		restore(kept_text)
+		restore(kept_text, kept_diff, kept_record)
 		out.append("found refresh: NOT FRESH after the refresh (see above); found.json is as it was")
 	else:
 		out.append("found refresh: done, found.json is fresh; %s" % ("it is byte for byte as it was" if FileAccess.get_file_as_string(found_path) == kept_text
 			else "it changed: commit it with the layers' change"))
 	return {"code": DONE if fresh else REFUSED, "out": "\n".join(out) + "\n", "err": "" if fresh else "found refresh: not fresh"}
 
-## found.json as it was before a refresh that failed after it wrote: the file's bytes back, and the last run's record
-## no longer naming a file it was not made against.
-func restore(text: String) -> void:
-	if text.is_empty() or FileAccess.get_file_as_string(found_path) == text:
-		return
-	AtomicFile.write_text(found_path, text)
-	if FileAccess.file_exists(record_path()):
+func restore(text: String, diff_kept: String = "", record_kept: String = "") -> void:
+	if not text.is_empty() and FileAccess.get_file_as_string(found_path) != text:
+		AtomicFile.write_text(found_path, text)
+	if not diff_kept.is_empty() and FileAccess.get_file_as_string(diff_path()) != diff_kept:
+		AtomicFile.write_text(diff_path(), diff_kept)
+	if not record_kept.is_empty():
+		if FileAccess.get_file_as_string(record_path()) != record_kept:
+			AtomicFile.write_text(record_path(), record_kept)
+	elif FileAccess.file_exists(record_path()):
 		var record: Variant = JSON.parse_string(FileAccess.get_file_as_string(record_path()))
 		if record is Dictionary:
 			record["md5"] = file_md5(found_path)
