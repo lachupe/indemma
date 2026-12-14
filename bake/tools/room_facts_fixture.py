@@ -22,7 +22,6 @@ from __future__ import annotations
 import argparse
 import array
 import base64
-import gzip
 import json
 import os
 import zlib
@@ -35,6 +34,7 @@ from bake.edges import transform_edges
 from bake.edges import edge_pieces
 from bake.rooms import transform_rooms
 from bake.shared import exit_rule, game_file, game_rows, godot_variant
+from bake.shared.gzip_io import gzip_writer
 from bake.edges import per_room
 from bake.room_rules.room_facts import overlay as overlay_mod
 from bake.room_rules.room_facts.catalogue import Catalogue
@@ -320,7 +320,7 @@ def _write_edges_file(data, out):
     if os.path.islink(out):
         os.unlink(out)
     temporary = out + ".part"
-    with gzip.open(temporary, "wb") as handle:
+    with gzip_writer(temporary, compresslevel=-1) as handle:
         handle.write(data)
     os.replace(temporary, out)
     game_rows.write(out)

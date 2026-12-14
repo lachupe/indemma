@@ -4,6 +4,7 @@ bake/ways/way_export.py alone, from the way bake's file and the pieces laid over
 
     python3 -m unittest tests.test_way_pieces
 """
+import ast
 import copy
 import gzip
 import json
@@ -176,7 +177,8 @@ class Pieces(unittest.TestCase):
 
     def test_no_python_step_writes_the_records_file_but_the_export(self):
         old = re.compile(r"\b(stamp_walls|seat_ground|take_in|walls_in|way_walls)\b|way_records\.write\(")
-        writes = re.compile(r"\bgzip_writer\b|\bwrite_twin\(")
+        writes = re.compile(r"\b(gzip_writer|write_twin)\(")
+        way_target = re.compile(r"way_records\.(path_in|FILE|NAME)\b|ways\.json\.gz")
         found = []
         for top in ("bake", "tools"):
             for base, _dirs, files in os.walk(os.path.join(ROOT, top)):
@@ -189,8 +191,22 @@ class Pieces(unittest.TestCase):
                         text = handle.read()
                     if old.search(text):
                         found.append(rel)
-                    if rel != "bake/ways/way_export.py" and "way_records" in text and writes.search(text) and "path_in(" in text:
-                        found.append(rel)
+                    if rel != "bake/ways/way_export.py" and way_target.search(text) and writes.search(text):
+                        tree = ast.parse(text)
+                        lines = text.splitlines()
+                        top_lines = []
+                        for stmt in tree.body:
+                            if not isinstance(stmt, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef, ast.Import, ast.ImportFrom)) \
+                                    and not (isinstance(stmt, ast.Expr) and isinstance(stmt.value, ast.Constant) and isinstance(stmt.value.value, str)):
+                                top_lines.extend(lines[stmt.lineno - 1:stmt.end_lineno])
+                        top_body = "\n".join(top_lines)
+                        if way_target.search(top_body) and writes.search(top_body):
+                            found.append(rel)
+                        for node in ast.walk(tree):
+                            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                                body = "\n".join(lines[node.lineno - 1:node.end_lineno])
+                                if way_target.search(body) and writes.search(body):
+                                    found.append("%s:%s" % (rel, node.name))
         self.assertEqual(found, [])
 
     def test_the_gates_need_the_way_bake(self):
