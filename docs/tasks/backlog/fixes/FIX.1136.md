@@ -1,0 +1,38 @@
+---
+id: "FIX.1136"
+kind: "fix"
+status: "open"
+priority: "P2"
+area: "fix"
+renamed_from: []
+owner: "unassigned"
+---
+
+# FIX.1136 — build.sh export: xvfb-run -a fails on a stale display lock (exit 1, clean log)
+## Goal and scope
+
+tools/release/build.sh runs the export under `xvfb-run -a`. `-a` picks the first display without a `/tmp/.X<n>-lock`; a stale lock (dead pid) on :99 made it pick :100, where an orphaned lockless Xvfb from 2026-12-03 still listened. The new Xvfb died at once ("server already running"), Godot ran without it and exited 0 (godot-slots runs.log code=0), and xvfb-run's cleanup `kill` of the dead server failed under `set -e`, exit 1: "build.sh: the export failed" with a clean export.log.
+
+Fact and owner: release export (tools/release/build.sh, export_presets.cfg); owner the release role.
+
+## Acceptance
+
+- The export's display does not depend on xvfb-run's lock-only probe: a display that cannot start is reported as such, never as an export failure; a clean export with exit 0 from Godot is not a failure.
+- The same applies to every other tool that runs `xvfb-run -a` (grep the tree).
+
+## Validation
+
+Reproduce: a stale /tmp/.X99-lock and a server on :100 without a lock; build.sh's export must start or say the display failed.
+
+## Decisions and evidence
+
+2026-12-14 v0.2.2 attempts 2-3 (storage/releases/v0.2.2.build.failed3.log, v0.2.2.export.failed3.log). Workaround: the stale :99 lock removed. The orphaned Xvfb :100 (pid 1329959) is still running; nobody claimed it.
+
+## Handoff / resume
+
+Updated: 2026-12-14 Europe/Berlin
+Commit: none
+Implemented: nothing yet
+Validation: none
+Next action: fix as above
+Blockers / unverified: none
