@@ -43,8 +43,9 @@ else
   mapfile -t bases < <(git log -4 --format=%H -- "$found")
 fi
 [[ ${#bases[@]} -gt 0 ]] || { echo "found_refresh.sh: no commit holds $found" >&2; exit 2; }
-# What may change what the tool finds, beside the layers: listed for the reader, with the layers' commits.
-watched=(data/overlays data/world/rule_settings.json src/map tools/found_gd/layout/space_rules.gd src/shared/map/map_layout.gd tools/found_gd/rooms/map_buildings.gd tools/found_gd/ground/map_elevation.gd tools/found_gd/ground/terrain_facts.gd tools/found_gd/ground/layout_land.gd tools/found.gd tools/found_gd/steps/found_tool.gd)
+raw_watched="$(python3 -m bake.layout_py.found_fresh --authoring-paths)" || { echo "found_refresh.sh: cannot list authoring paths" >&2; exit 2; }
+[[ -n "$raw_watched" ]] || { echo "found_refresh.sh: authoring paths list is empty" >&2; exit 2; }
+mapfile -t watched <<< "$raw_watched"
 since=""
 for sha in "${bases[@]}"; do
   dir="$work/${sha:0:10}"
