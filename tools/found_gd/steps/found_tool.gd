@@ -355,11 +355,11 @@ func run(map_path: String, steps: String = STEPS) -> Dictionary:
 	if entries.is_empty() and problems.is_empty() and not first and refresh_header:
 		var was: Dictionary = stored["found"]
 		var now: Dictionary = next["found"]
+		var kept: Dictionary = stored.duplicate(true)
+		var missing_facts: bool = FoundReview.ensure_facts(kept, next)
 		if str(was.get("rules", "")) != str(now.get("rules", "")) or not OverlayIO.same(was.get("layers"), now.get("layers")) \
-				or was.has("map") or not OverlayIO.same(stored.get("facts"), next["facts"]):
-			var kept: Dictionary = stored.duplicate(true)
+				or was.has("map") or missing_facts:
 			kept["found"] = now.duplicate(true)
-			kept["facts"] = (next["facts"] as Dictionary).duplicate(true)
 			recount(kept)
 			if FoundLayer.write(found_path, kept) != OK:
 				return refusal("Could not write " + found_path)
@@ -974,14 +974,18 @@ func decide(verb: String, words: PackedStringArray, options: Dictionary) -> Dict
 		return refusal("The last run's file does not read: %s" % next_path())
 	if found.is_empty():
 		found = FoundLayer.empty({"tool": TOOL})
+	var done: Dictionary = {}
+	for change: Dictionary in picked:
+		done[int(change["n"])] = true
+	var left: int = 0
+	for change: Dictionary in entries:
+		if not change.has("done") and not done.has(int(change["n"])):
+			left += 1
 	var spaces_text: String = ""
 	if verb == "accept":
 		FoundReview.accept(found, picked)
-		# What the bake holds was made from the spaces and the moves as they stood: stale until bake-input runs again.
 		if (found.get("bake", {}) as Dictionary).has("layers") and picked.any(func(change: Dictionary) -> bool: return change["type"] != "sky"):
 			found["bake"]["layers"] = ""
-		# The header is the run's: the map, the rules and the layers the accepted entries were found with.
-		found["found"] = (next["found"] as Dictionary).duplicate(true)
 	else:
 		var why: String = str(options.get("--why", "turned down in review"))
 		var on: String = Time.get_date_string_from_system()
@@ -1000,7 +1004,6 @@ func decide(verb: String, words: PackedStringArray, options: Dictionary) -> Dict
 			var turned_down: Dictionary = {}
 			for change: Dictionary in picked:
 				if change["type"] == "added":
-					# What the layer said of the space already (a hand's name or model over the rules') stays with it.
 					var entry: Dictionary = (said_before.get(change["id"], {}) as Dictionary).duplicate(true) if said_before.get(change["id"]) is Dictionary else {}
 					entry.merge(layer["spaces"][change["id"]], true)
 					turned_down[change["id"]] = entry
@@ -1009,6 +1012,9 @@ func decide(verb: String, words: PackedStringArray, options: Dictionary) -> Dict
 			if not reread is Dictionary or not turned_down.keys().all(func(id: Variant) -> bool:
 					return OverlayIO.same(((reread as Dictionary).get("spaces", {}) as Dictionary).get(id), turned_down[id])):
 				return refusal("found reject could not write the rejections into %s as it is laid out" % spaces_path)
+	if left == 0:
+		FoundReview.ensure_facts(found, next)
+		found["found"] = (next["found"] as Dictionary).duplicate(true)
 	recount(found)
 	var invalid: String = FoundLayer.validate(JsonFile.whole_numbers(found))
 	if not invalid.is_empty():
@@ -1017,19 +1023,14 @@ func decide(verb: String, words: PackedStringArray, options: Dictionary) -> Dict
 		return refusal("Could not write " + spaces_path)
 	if FoundLayer.write(found_path, found) != OK:
 		return refusal("Could not write " + found_path)
-	var done: Dictionary = {}
-	for change: Dictionary in picked:
-		done[int(change["n"])] = true
 	for change: Dictionary in entries:
 		if done.has(int(change["n"])):
 			change["done"] = "accepted" if verb == "accept" else "rejected"
 	if AtomicFile.write_text(diff_path(), FoundReview.diff_text(entries)) != OK:
 		return refusal("Could not write " + diff_path())
-	# The diff now applies to the file as written.
 	var record: Dictionary = JSON.parse_string(FileAccess.get_file_as_string(record_path()))
 	record["md5"] = file_md5(found_path)
 	AtomicFile.write_text(record_path(), JSON.stringify(record, "\t", true) + "\n")
-	var left: int = open_entries(entries, {}).size()
 	return {"code": DONE, "out": "found %s: %d entries (%s) into %s%s; %d open entries left\n" % [verb, picked.size(),
 		counts_text(type_counts(picked)), found_path, " and " + spaces_path if not spaces_text.is_empty() else "", left], "err": ""}
 
@@ -1689,7 +1690,7 @@ func cells_apart(a: Array, b: Array, limit: int) -> int:
 	return best
 
 ## The diff's types that are a room's, not a space's (FoundReview.diff()).
-const ROOM_TYPES: Array[String] = ["moved", "unmoved", "found", "sky"]
+const ROOM_TYPES: Array[String] = ["moved", "unmoved", "found", "sky", "masonry", "maze", "aloft", "chamber"]
 const NO_CELL: Vector2i = Vector2i(-999999, -999999)
 
 ## Where a room (by key) stands on MMapper's grid, east and north; NO_CELL for one the map does not have.

@@ -14,7 +14,7 @@ const PART_SHARE: float = 0.8
 const PART_LEAST: float = 0.3
 
 const TYPES: Array[String] = ["added", "gone", "rooms", "front", "name", "kind", "parent", "said", "moved", "unmoved",
-	"found", "sky"]
+	"found", "sky", "masonry", "maze", "aloft", "chamber"]
 static func empty(header: Dictionary = {}) -> Dictionary:
 	var top: Dictionary = header.duplicate(true)
 	top["format"] = FORMAT
@@ -106,6 +106,8 @@ static func fact_error(fact: String, value: Variant) -> String:
 		var said: Variant = value[key]
 		if fact == "sky" and not said in OverlaySchema.SKY_NAMES:
 			return "Fact 'sky' of %s is not a sky" % key
+		if fact == "masonry" and not said is Dictionary:
+			return "Fact 'masonry' of %s must be an object" % key
 	return ""
 
 static func write(path: String, file: Dictionary) -> Error:

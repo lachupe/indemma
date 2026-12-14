@@ -80,6 +80,57 @@ class Decide(unittest.TestCase):
         self.assertIn("14 open entries", text)
         self.assertEqual(found_review.review(self.found, self.work, {"type": "sky", "json": True}).count('"type":"sky"'), 2)
 
+    def test_partial_accept_holds_header_until_all_entries_decided(self):
+        before = found_review.read_found(self.found)["found"]
+        self.decide("accept", [13])
+        mid = found_review.read_found(self.found)["found"]
+        self.assertEqual(mid["made"], before["made"])
+        self.assertEqual(mid["layers"], before["layers"])
+        self.decide("accept", [], all=True)
+        after = found_review.read_found(self.found)["found"]
+        self.assertEqual(after["made"], "2026-12-13T09:00:00")
+        self.assertEqual(after["layers"]["layout_inputs"], "dddddddddddd")
+
+    def test_all_fact_families_accept_reject_and_validate(self):
+        next_doc = found_review.read_found(os.path.join(self.work, "found.next.json"))
+        next_doc["facts"] = {
+            "aloft": ["mm:20"],
+            "chamber": [],
+            "masonry": {"mm:10": {"cut_kit": "", "drawer": "shell", "finish": "natural", "hewn": False, "masonry": "natural"}},
+            "maze": ["mm:3", "mm:5"],
+            "sky": {"mm:101339": "underground"},
+        }
+        found_review.write_text(os.path.join(self.work, "found.next.json"), found_review.layout_found.layout_text(next_doc))
+        entries = [
+            {"after": next_doc["facts"]["masonry"]["mm:10"], "before": None, "evidence": "", "flags": [], "hand": [],
+             "hash": "aaaaaaaaaaaaaaaa", "id": "mm:10", "n": 1, "rule_id": "", "type": "masonry",
+             "value": next_doc["facts"]["masonry"]["mm:10"]},
+            {"after": True, "before": None, "evidence": "", "flags": [], "hand": [],
+             "hash": "bbbbbbbbbbbbbbbb", "id": "mm:3", "n": 2, "rule_id": "", "type": "maze", "value": True},
+            {"after": None, "before": True, "evidence": "", "flags": [], "hand": [],
+             "hash": "cccccccccccccccc", "id": "mm:5", "n": 3, "rule_id": "", "type": "maze", "value": None},
+            {"after": True, "before": None, "evidence": "", "flags": [], "hand": [],
+             "hash": "dddddddddddddddd", "id": "mm:20", "n": 4, "rule_id": "", "type": "aloft", "value": True},
+            {"after": True, "before": None, "evidence": "", "flags": [], "hand": [],
+             "hash": "eeeeeeeeeeeeeeee", "id": "mm:30", "n": 5, "rule_id": "", "type": "chamber", "value": True},
+        ]
+        found_review.write_text(os.path.join(self.work, "found.diff.json"), found_review.diff_text(entries))
+        self.decide("accept", [1, 2, 3])
+        mid = found_review.read_found(self.found)
+        self.assertEqual(mid["found"]["made"], "2026-12-12T10:30:06")
+        self.assertEqual(mid["facts"]["masonry"]["mm:10"], next_doc["facts"]["masonry"]["mm:10"])
+        self.assertEqual(mid["facts"]["maze"], ["mm:3"])
+        self.decide("reject", [4, 5], why="keep aloft and chamber as stored")
+        done = found_review.read_found(self.found)
+        self.assertEqual(done["found"]["made"], "2026-12-13T09:00:00")
+        self.assertEqual(done["facts"]["aloft"], [])
+        self.assertEqual(done["facts"]["chamber"], [])
+        self.assertEqual(done["held"]["mm:20"]["aloft"]["why"], "keep aloft and chamber as stored")
+        self.assertEqual(done["held"]["mm:30"]["chamber"]["why"], "keep aloft and chamber as stored")
+        bad = found_review.read_found(self.found)
+        bad["facts"]["masonry"]["mm:10"] = "not-a-dict"
+        self.assertTrue(found_review.validate(bad))
+
 
 if __name__ == "__main__":
     unittest.main()

@@ -155,6 +155,48 @@ func run() -> void:
 	check(found["spaces"].has("cave:mume:20") and found["held"]["cave:mume:20"].has("gone"), "a rejected gone keeps the space, held")
 	check(of(FoundReview.diff(found, without, {}, shipped), "gone", "cave:mume:20").is_empty(), "and is not asked again")
 	check(FoundLayer.validate(found).is_empty(), "the file with its holds checks: %s" % FoundLayer.validate(found))
+
+	var all_facts_before: Dictionary = FoundLayer.empty({"tool": 1})
+	all_facts_before["facts"] = {
+		"sky": {"mume:1": "underground"},
+		"masonry": {"mume:2": {"drawer": "shell", "masonry": "natural", "hewn": false, "cut_kit": "", "finish": "natural"}},
+		"maze": ["mume:3"],
+		"aloft": ["mume:4"],
+		"chamber": ["mume:5"],
+	}
+	var all_facts_after: Dictionary = FoundLayer.empty({"tool": 1})
+	all_facts_after["facts"] = {
+		"sky": {"mume:1": "roofed"},
+		"masonry": {
+			"mume:2": {"drawer": "shell", "masonry": "worked", "hewn": true, "cut_kit": "dwarf", "finish": "finished"},
+			"mume:6": {"drawer": "shell", "masonry": "natural", "hewn": false, "cut_kit": "", "finish": "natural"},
+		},
+		"maze": ["mume:7"],
+		"aloft": ["mume:4", "mume:8"],
+		"chamber": [],
+	}
+	var all_facts_diff: Array[Dictionary] = FoundReview.diff(all_facts_before, all_facts_after)
+	var all_facts_order: Array = all_facts_diff.map(func(change: Dictionary) -> String: return "%s %s" % [change["type"], change["id"]])
+	check(all_facts_order == ["sky mume:1", "masonry mume:2", "masonry mume:6", "maze mume:3", "maze mume:7", "aloft mume:8", "chamber mume:5"],
+		"all five fact families diff in TYPES order: %s" % [all_facts_order])
+	var fact_rejected: Array[Dictionary] = of(all_facts_diff, "masonry", "mume:6") + of(all_facts_diff, "aloft", "mume:8")
+	var fact_accepted: Array[Dictionary] = all_facts_diff.filter(func(change: Dictionary) -> bool:
+		return not (change["type"] == "masonry" and change["id"] == "mume:6") and not (change["type"] == "aloft" and change["id"] == "mume:8"))
+	FoundReview.accept(all_facts_before, fact_accepted)
+	FoundReview.reject(all_facts_before, OverlaySchema.empty(), fact_rejected, "hold non-sky facts", "2026-12-14")
+	check(all_facts_before["facts"]["sky"]["mume:1"] == "roofed"
+		and all_facts_before["facts"]["masonry"]["mume:2"]["finish"] == "finished"
+		and not all_facts_before["facts"]["masonry"].has("mume:6")
+		and all_facts_before["facts"]["maze"] == ["mume:7"]
+		and all_facts_before["facts"]["aloft"] == ["mume:4"]
+		and all_facts_before["facts"]["chamber"] == [],
+		"accepted facts apply and rejected masonry/aloft stay held: %s" % [all_facts_before["facts"]])
+	check(FoundReview.diff(all_facts_before, all_facts_after).is_empty(), "held masonry and aloft proposals are not asked again")
+	check(FoundLayer.validate(all_facts_before).is_empty(), "the file with held non-sky facts validates: %s" % FoundLayer.validate(all_facts_before))
+	var bad_masonry: Dictionary = all_facts_before.duplicate(true)
+	bad_masonry["facts"]["masonry"]["mume:2"] = "not-an-object"
+	check(not FoundLayer.validate(bad_masonry).is_empty(), "non-object masonry fact is refused")
+
 	DirAccess.remove_absolute(diff_path)
 	DirAccess.remove_absolute(spaces_path)
 	end_test(1 if failed else 0)

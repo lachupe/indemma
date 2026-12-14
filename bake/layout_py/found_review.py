@@ -29,7 +29,8 @@ TOOL = 1
 SPACES_PATH = os.path.join(PROJECT, "data", "overlays", "layout_hand.json")
 SPACE_TYPES = {"rooms": "rooms", "front": "front", "name": "name", "kind": "kind", "parent": "parent"}
 SAID = "said"
-TYPES = ("added", "gone", "rooms", "front", "name", "kind", "parent", "said", "moved", "unmoved", "found", "sky")
+TYPES = ("added", "gone", "rooms", "front", "name", "kind", "parent", "said", "moved", "unmoved", "found", "sky",
+         "masonry", "maze", "aloft", "chamber")
 FACTS = {"sky": "keyed", "maze": "list", "aloft": "list", "masonry": "keyed", "chamber": "list"}
 FOUND_SPACE_FIELDS = {
     "rule": "text", "rule_id": "text", "rules": "texts", "kind": "text", "dark": "bool", "flags": "texts",
@@ -138,12 +139,21 @@ def accept(found, entries):
                 rooms[id].pop("found", None)
                 if not rooms[id]:
                     rooms.pop(id)
-        elif kind == "sky":
-            sky = found.setdefault("facts", {}).setdefault("sky", {})
-            if value is None:
-                sky.pop(id, None)
+        elif kind in FACTS:
+            facts = found.setdefault("facts", {})
+            if FACTS[kind] == "keyed":
+                bucket = facts.setdefault(kind, {})
+                if value is None:
+                    bucket.pop(id, None)
+                else:
+                    bucket[id] = copy.deepcopy(value)
             else:
-                sky[id] = value
+                bucket = facts.setdefault(kind, [])
+                if value is None or value is False:
+                    bucket[:] = [item for item in bucket if item != id]
+                elif id not in bucket:
+                    bucket.append(id)
+                    bucket.sort()
         elif kind == SAID:
             if not isinstance(spaces.get(id), dict):
                 continue
@@ -165,6 +175,19 @@ def accept(found, entries):
             held[id].pop(change["type"], None)
             if not held[id]:
                 held.pop(id)
+
+
+def ensure_facts(found, nexts):
+    next_facts = nexts.get("facts") or {}
+    if not next_facts:
+        return False
+    facts = found.setdefault("facts", {})
+    added = False
+    for name in next_facts:
+        if name in FACTS and name not in facts:
+            facts[name] = {} if FACTS[name] == "keyed" else []
+            added = True
+    return added
 
 
 def reject(found, spaces_layer, entries, why, on):
@@ -261,6 +284,8 @@ def fact_error(fact, value):
             return "Fact '%s' names %s, not a room key" % (fact, key)
         if fact == "sky" and said not in overlay_check.SKY_NAMES:
             return "Fact 'sky' of %s is not a sky" % key
+        if fact == "masonry" and not isinstance(said, dict):
+            return "Fact 'masonry' of %s must be an object" % key
     return ""
 
 
@@ -428,12 +453,13 @@ def decide(verb, numbers, options, found_path, spaces_path, work_dir, on=None):
         raise Refused("The last run's file does not read: %s" % next_path)
     if not found:
         found = empty_found()
+    done = {int(change["n"]) for change in picked}
+    left = sum(1 for change in entries if "done" not in change and int(change["n"]) not in done)
     spaces_text = ""
     if verb == "accept":
         accept(found, picked)
         if "layers" in (found.get("bake") or {}) and any(change["type"] != "sky" for change in picked):
             found["bake"]["layers"] = ""
-        found["found"] = copy.deepcopy(nexts["found"])
     else:
         why = options.get("why", "turned down in review")
         on = on or datetime.date.today().isoformat()
@@ -466,6 +492,9 @@ def decide(verb, numbers, options, found_path, spaces_path, work_dir, on=None):
                 reread = None
             if not isinstance(reread, dict) or not all(overlay_load.same((reread.get("spaces") or {}).get(id), entry) for id, entry in turned_down.items()):
                 raise Refused("found reject could not write the rejections into %s as it is laid out" % spaces_path)
+    if left == 0:
+        ensure_facts(found, nexts)
+        found["found"] = copy.deepcopy(nexts["found"])
     recount(found)
     invalid = validate(whole_numbers(found))
     if invalid:
@@ -473,7 +502,6 @@ def decide(verb, numbers, options, found_path, spaces_path, work_dir, on=None):
     if spaces_text:
         write_text(spaces_path, spaces_text)
     write_text(found_path, layout_found.layout_text(found))
-    done = {int(change["n"]) for change in picked}
     for change in entries:
         if change["n"] in done:
             change["done"] = "accepted" if verb == "accept" else "rejected"
@@ -483,7 +511,6 @@ def decide(verb, numbers, options, found_path, spaces_path, work_dir, on=None):
         record = parse_json(handle.read())
     record["md5"] = found_fresh.file_md5(found_path)
     write_text(record_path, stringify(record, "\t", True) + "\n")
-    left = len(open_entries(entries, {}))
     return "found %s: %d entries (%s) into %s%s; %d open entries left\n" % (verb, len(picked), counts_text(picked), found_path,
                                                                            " and " + spaces_path if spaces_text else "", left)
 

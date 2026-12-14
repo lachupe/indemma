@@ -100,14 +100,37 @@ static func diff(stored: Dictionary, next: Dictionary, matched: Dictionary = {},
 		var said: String = str((moved_by as Dictionary).get("evidence", "")) if moved_by is Dictionary \
 			else "water with land across two sides: a bridge drawn here stands at its banks"
 		entries.append(proposal(str(key), "found", old_facts, new_facts, new_facts, {"rule_id": rule_id}, said))
-	var sky_before: Dictionary = (stored.get("facts", {}) as Dictionary).get("sky", {})
-	var sky_after: Dictionary = (next.get("facts", {}) as Dictionary).get("sky", {})
-	var rooms: Dictionary = {}
-	rooms.merge(sky_before)
-	rooms.merge(sky_after)
-	for key: Variant in rooms:
-		if not OverlayIO.same(sky_before.get(key), sky_after.get(key)):
-			entries.append(proposal(str(key), "sky", sky_before.get(key), sky_after.get(key), sky_after.get(key), {}, ""))
+	var facts_before: Dictionary = stored.get("facts", {})
+	var facts_after: Dictionary = next.get("facts", {})
+	for fact: String in FoundLayer.FACTS:
+		if FoundLayer.FACTS[fact] == "keyed":
+			var fact_before: Dictionary = facts_before.get(fact, {})
+			var fact_after: Dictionary = facts_after.get(fact, {})
+			var rooms: Dictionary = {}
+			rooms.merge(fact_before)
+			rooms.merge(fact_after)
+			for key: Variant in rooms:
+				var old_val: Variant = sorted_value(fact_before.get(key))
+				var new_val: Variant = sorted_value(fact_after.get(key))
+				if not OverlayIO.same(old_val, new_val):
+					entries.append(proposal(str(key), fact, old_val, new_val, new_val, {}, ""))
+		else:
+			var list_before: Dictionary = {}
+			for key: Variant in (facts_before.get(fact, []) as Array):
+				list_before[str(key)] = true
+			var list_after: Dictionary = {}
+			for key: Variant in (facts_after.get(fact, []) as Array):
+				list_after[str(key)] = true
+			var rooms: Dictionary = {}
+			rooms.merge(list_before)
+			rooms.merge(list_after)
+			for key: Variant in rooms:
+				var had: bool = list_before.has(key)
+				var has_now: bool = list_after.has(key)
+				if had != has_now:
+					var before_val: Variant = true if had else null
+					var after_val: Variant = true if has_now else null
+					entries.append(proposal(str(key), fact, before_val, after_val, after_val, {}, ""))
 	var held: Dictionary = stored.get("held", {})
 	var rejected: Dictionary = rejected_ids(layers)
 	var kept: Array[Dictionary] = []
@@ -264,12 +287,20 @@ static func accept(found: Dictionary, entries: Array[Dictionary]) -> void:
 					(rooms[id] as Dictionary).erase("found")
 					if (rooms[id] as Dictionary).is_empty():
 						rooms.erase(id)
-			"sky":
-				var sky: Dictionary = (found.get_or_add("facts", {}) as Dictionary).get_or_add("sky", {})
+			"sky", "masonry":
+				var bucket: Dictionary = (found.get_or_add("facts", {}) as Dictionary).get_or_add(str(change["type"]), {})
 				if value == null:
-					sky.erase(id)
+					bucket.erase(id)
 				else:
-					sky[id] = value
+					bucket[id] = value.duplicate(true) if (value is Array or value is Dictionary) else value
+			"maze", "aloft", "chamber":
+				var bucket: Array = (found.get_or_add("facts", {}) as Dictionary).get_or_add(str(change["type"]), [])
+				if value == null or (value is bool and not value):
+					while id in bucket:
+						bucket.erase(id)
+				elif not id in bucket:
+					bucket.append(id)
+					bucket.sort()
 			SAID:
 				if not spaces.get(id) is Dictionary:
 					continue
@@ -291,6 +322,21 @@ static func accept(found: Dictionary, entries: Array[Dictionary]) -> void:
 			(held[id] as Dictionary).erase(change["type"])
 			if (held[id] as Dictionary).is_empty():
 				held.erase(id)
+
+
+static func ensure_facts(found: Dictionary, next: Dictionary) -> bool:
+	var next_facts: Dictionary = next.get("facts", {})
+	if next_facts.is_empty():
+		return false
+	var facts: Dictionary = found.get_or_add("facts", {})
+	var added: bool = false
+	for fact: Variant in next_facts:
+		var name: String = str(fact)
+		if not FoundLayer.FACTS.has(name) or facts.has(name):
+			continue
+		facts[name] = {} if FoundLayer.FACTS[name] == "keyed" else []
+		added = true
+	return added
 
 ## Rejecting entries (answer 8): an added space is turned down in the hand's spaces layer `spaces_layer` (as written,
 ## data/overlays/spaces.json) as `{"state": "rejected", "origin": "hand", "evidence": why}`, the form its rejections
