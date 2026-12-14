@@ -79,7 +79,9 @@ func run() -> void:
 
 	var map_rules: String = "res://bake/layout/space_rules_map.gd"
 	var map_text: String = FileAccess.get_file_as_string(map_rules)
-	write(root, map_rules, map_text + "\n## A comment the fixture adds.\n")
+	var commented: PackedStringArray = map_text.split("\n")
+	commented.insert(1, "## A comment the fixture adds.")
+	write(root, map_rules, "\n".join(commented))
 	check(hash_in(root) == real, "a comment's edit in a rule module leaves the hash")
 	write(root, map_rules, map_text)
 	var drawing: String = FileAccess.get_file_as_string(DRAWING)
