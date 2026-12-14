@@ -1,0 +1,25 @@
+{
+ "name": "hand-mapedit.1330-atop-tower",
+ "who": "the user, 2026-12-01 (MAPEDIT.1330)",
+ "rooms": [
+  {
+   "room": "map:11450",
+   "frame": "space:old-guardpost",
+   "at": [
+    235.0,
+    -172.0,
+    1.0
+   ],
+   "size": [
+    1.0,
+    1.0
+   ],
+   "evidence": "MAPEDIT.1330 (the user, 2026-12-01, at Atop the Tower 11450: \"this room must ne higher and actually above previous, its a tower\"): Atop the Tower 11450 moves from [236, -172, 0] (where MAPEDIT.1298 placed it at ground level beside Old Guardpost 11451) to [235, -172, 1] directly above Old Guardpost 11451 in space:old-guardpost, restoring the vertical up/down exit between them. Undo: drop this line"
+  }
+ ],
+ "spaces": {},
+ "watch": [
+  11451,
+  11446
+ ]
+}

@@ -120,3 +120,10 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+Outcome 2026-12-14 (branch `mapedit/1330-atop-the-tower`, neon2):
+- **Change:** Added `tools/place_by_hand/hand_mapedit.1330_atop_tower.json` and applied it to `data/overlays/layout_hand.json` (plus `tools/place_by_hand/applied/hand-mapedit.1330-atop-tower.json`). Moves `11450` (`mume:3038659`, `Atop the Tower`) in `space:old-guardpost` from `[236.0, -172.0, 0.0]` (where `MAPEDIT.1298` placed it on ground level beside `Old Guardpost 11451`) to `[235.0, -172.0, 1.0]` directly above `11451` (`[235.0, -172.0, 0.0]`), restoring the vertical `up`/`down` exit between them.
+- **Proof:** `place_by_hand.py check` shows `11450` at `[235.0, -172.0, 1]` with zero clashes, zero stale/lost lines, and the `11450 <-> 11451` exit meeting vertically; `check --drift` reports `0 entries`; `tests/test_specs_apply.py` passes. Live `LayoutPipeline.load` diff across all 30,057 rooms and 1,425 spaces confirms exactly 1 room moved (`11450`) and 1 space box changed (`space:old-guardpost`: `low (235,-172,0)..high (236,-172,0)` -> `low (235,-172,0)..high (235,-172,1)`, portal `front_fit` unchanged).
+- **Whole-room check:** Position, stacking, and `numenorean`/`worked` masonry match the watchtower; note for visual acceptance after bake that `11450` says `"The top of the tower is not enclosed, but a turretted wall stands on all sides"` (currently baked `sky: roofed`, `kit_roofed: true` from `terrain: INDOORS`, `indoor: false`) and its `down` exit is read as `slope` rather than `11451`'s `"small staircase made of iron"`. Left untouched to keep this a clean 1-room layout edit.
+- **Undo:** drop `tools/place_by_hand/hand_mapedit.1330_atop_tower.json` and restore `mume:3038659` in `data/overlays/layout_hand.json` (or re-apply `hand_mapedit.1298_castle_island_east.json`).
+- **Visual acceptance:** pending (after bake).
