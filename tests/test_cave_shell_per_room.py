@@ -1,6 +1,8 @@
 """Step 7k per frame (bake/cave_shell/step.py frame_prep(), bake/cave_shell/rooms.py frame_inputs()): a frame's prep is kept by its own inputs.
-Two frames baked with the task store from a copy of the edge table: unchanged, nothing is baked again and the bytes are a cold bake's; one
-room of one frame moved, only that frame's tasks are baked again and the bytes are those of a bake without the store on the edited table.
+Two frames (chosen(): the smallest under rock, by a rule, never by name) baked with the task store from a copy of the edge table: unchanged,
+nothing is baked again and the bytes are a cold bake's; one room of one frame moved, only that frame's tasks are baked again and the bytes are
+those of a bake without the store on the edited table. An entry of any part of a frame's slice changed for one of its rooms changes that
+frame's key and no other frame's.
 The prep asks nothing past its slice (frame_slice.Strict raises), and opens no data file but LOAD_FILES, whose sums its inputs hold.
 
     python3 -m pytest tests/test_cave_shell_per_room.py
@@ -17,19 +19,32 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from tests.test_cave_shell_identity import EDGES, SMALL  # noqa: E402
+from tests.test_cave_shell_identity import EDGES  # noqa: E402
 from tests.test_cave_shell_store import bake  # noqa: E402
 
-OTHER = "space:a-dry-cave"
+
+def chosen():
+    """(frame, other frame, its moved room): of the shell's frames under rock (step.under_rock()), fewest rooms first then by name, the first
+    of two rooms or more, the first other, and the frame's first room with a server id."""
+    from bake.cave_shell import step
+    from bake.shared import world_io
+    from bake.shared.mapxml import default_map, read_map
+    table, names = world_io.edge_table(EDGES), read_map(default_map())
+    frames = sorted((len(table["frames"][f]["rooms"]), f) for f in step.wave_frames(table=table)
+                    if f in table["frames"] and step.under_rock(table["frames"][f]))
+    frame = next(f for n, f in frames if n >= 2)
+    other = next(f for _n, f in frames if f != frame)
+    room = next(k for k in sorted(table["frames"][frame]["rooms"]) if (names.get(k) or {}).get("server"))
+    return frame, other, room
 
 
-def table_copy(folder, moved=None):
-    """The edge table written to `folder` (and the way records beside it): `moved` a room of SMALL whose floor rises a quarter unit."""
+def table_copy(folder, frame=None, moved=None):
+    """The edge table written to `folder` (and the way records beside it): `moved` a room of `frame` whose floor rises a quarter unit."""
     from bake.shared import world_io
     from bake.ways import way_records
     table = world_io.edge_table(EDGES)
     if moved is not None:
-        table["frames"][SMALL]["rooms"][moved][5] = float(table["frames"][SMALL]["rooms"][moved][5]) + 0.25
+        table["frames"][frame]["rooms"][moved][5] = float(table["frames"][frame]["rooms"][moved][5]) + 0.25
     path = os.path.join(folder, "edges.json.gz")
     with gzip.open(path, "wt") as handle:
         json.dump(table, handle)
@@ -42,11 +57,10 @@ def table_copy(folder, moved=None):
 @unittest.skipUnless(os.path.exists(EDGES), "no baked edge table (data/world/edges.json.gz)")
 class PerFrame(unittest.TestCase):
     def test_a_moved_room_bakes_its_own_frame_again_and_nothing_else(self):
-        from bake.shared import world_io
-        moved = sorted(world_io.edge_table(EDGES)["frames"][SMALL]["rooms"])[0]
+        frame, other_frame, moved = chosen()
         with tempfile.TemporaryDirectory() as d:
             frames, alone, other = os.path.join(d, "frames.json"), os.path.join(d, "alone.json"), os.path.join(d, "other.json")
-            for path, listed in ((frames, [SMALL, OTHER]), (alone, [SMALL]), (other, [OTHER])):
+            for path, listed in ((frames, [frame, other_frame]), (alone, [frame]), (other, [other_frame])):
                 with open(path, "w") as handle:
                     json.dump(listed, handle)
             tables = os.path.join(d, "tables")
@@ -55,7 +69,7 @@ class PerFrame(unittest.TestCase):
             edges = table_copy(tables)
             cold, first = bake(d, "cold", frames, edges=edges, MUME_CACHE=cache)
             warm, second = bake(d, "warm", frames, edges=edges, MUME_CACHE=cache)
-            edited = table_copy(tables, moved)
+            edited = table_copy(tables, frame, moved)
             plain, _ = bake(d, "plain", frames, edges=edited, MUME_CACHE=cache, MUME_BAKE_CALL_CACHE="off")
             _, own = bake(d, "own", alone, edges=edited, MUME_CACHE=os.path.join(d, "fresh"))
             _, rest = bake(d, "rest", other, edges=edited, MUME_CACHE=os.path.join(d, "fresh-other"))
@@ -73,7 +87,7 @@ class PerFrame(unittest.TestCase):
             subprocess.run([sys.executable, "-c", "import pickle, sys\n"
                             "from bake.cave_shell import rooms, step\n"
                             "pickle.dump(rooms.frame_inputs(sys.argv[1], sys.argv[2], None, step.PILOT), open(sys.argv[3], 'wb'))\n",
-                            SMALL, EDGES, held], cwd=ROOT, check=True, env=dict(os.environ, PYTHONHASHSEED="0", OMP_NUM_THREADS="1"))
+                            chosen()[0], EDGES, held], cwd=ROOT, check=True, env=dict(os.environ, PYTHONHASHSEED="0", OMP_NUM_THREADS="1"))
             done = subprocess.run([sys.executable, "-c", "import builtins, os, pickle, sys\n"
                                    "from bake.cave_shell import step\n"
                                    "inputs = pickle.load(open(sys.argv[1], 'rb'))\n"
@@ -92,6 +106,45 @@ class PerFrame(unittest.TestCase):
         keyed = set(lines[-1].split()[1:])
         outside = [p for p in lines[:-1] if not p.startswith("..") and p not in keyed]
         self.assertEqual(outside, [], "a data file the prep opens is no part of its inputs (rooms.LOAD_FILES)")
+
+    def test_a_changed_entry_of_any_part_of_a_frames_slice_changes_its_key_and_no_other(self):
+        from unittest import mock
+        from bake.cave_shell import rooms, step
+        frame, other, room = chosen()
+        real = rooms.run_sources(EDGES, rooms.default_map(), step.PILOT, None)
+        server = "mume:" + real["names"][room]["server"]
+
+        def keys(run):
+            with mock.patch.object(rooms, "run_sources", lambda *_args: run):
+                return [b"".join(step.task_chunks((rooms.frame_inputs(f, EDGES, None, step.PILOT),))) for f in (frame, other)]
+
+        def entry(part, key, value):
+            run = dict(real, **{part: dict(real[part])})
+            run[part][key] = value
+            return run
+
+        def said(part, value):
+            return dict(real, **{part: lambda k: value if k == room else real[part](k)})
+
+        def ends():
+            run = dict(real, records=dict(real["records"]))
+            run["records"]["ends"] = dict(real["records"]["ends"], **{room: {"up": {"far": "0", "keep_spot": True}}})
+            return run
+
+        changed = {"names": entry("names", room, dict(real["names"][room], desc="a changed word")),
+                   "wall art": entry("art", room, ("north",)), "ceilings": entry("ceilings", server, {"ceiling_rise": 1.5}),
+                   "envelopes": entry("envelopes", server, {"envelope": {"place": "changed"}}),
+                   "doors": dict(real, table=dict(real["table"], doors=dict(real["table"].get("doors") or {}, **{room + ":north": {"leaf": "changed"}}))),
+                   "forms": said("forms", "changed"), "chambers": said("chambers", "changed"),
+                   "shafts": dict(real, shafts=set(real["shafts"]) | {frame}),
+                   "floor rows": dict(real, floor_rows=list(real["floor_rows"]) + [{"rooms": {room: "on"}, "id": "changed"}])}
+        if real["records"] is not None:
+            changed["way ends"] = ends()
+        before = keys(real)
+        for part, run in changed.items():
+            after = keys(run)
+            self.assertNotEqual(after[0], before[0], "%s: an entry of %s changed, its key did not" % (part, frame))
+            self.assertEqual(after[1], before[1], "%s: an entry of %s changed the key of %s" % (part, frame, other))
 
 
 class Slice(unittest.TestCase):
