@@ -20,12 +20,13 @@ class State:
 
 
 def load(map_path, project, people, props=None, props_path="", bake_folder="", land=None, layers=None, found=None, found_land=None,
-         search=False):
+         search=False, found_stamps=None):
     """Layers 1-3 over the map seed `map_path`: `people` the people step's record, `props` the props pieces ({overlay key: entry}, None
     for no props layer) and `props_path` the name the props layer is known by (MapOverlay.sources). `land` a land step's inputs
     (land_input.of_step): its edge table installed, its land taken where it fits the map (LayoutLand.set_land) and its story held, as
     LayoutPipeline.load lays the map out for 6e, 6w, 8s and 8; None for 3l, which reads no land. `layers` the overlay's layers
-    (MapOverlay.shipped() where None); `found` a found layer laid in place of the stack's (the found tool's, parsed, bound here);
+    (MapOverlay.shipped() where None); `found` a found layer's view laid in place of the stack's (the found tool's, parsed, bound here)
+    with its `found_stamps` (found_layer.stamps());
     `found_land` placement answers in place of the bake folder's (unbound, as a found_land file); `search` the placements searched,
     never read (the found tool's search)."""
     catalogue = map_catalogue.Catalogue(project)
@@ -35,7 +36,7 @@ def load(map_path, project, people, props=None, props_path="", bake_folder="", l
     layout = made.props["layout"]
     overlay = overlay_load.load_files(catalogue, project, props, props_path, layout_found.read_found_land(catalogue, bake_folder), layers)
     if found is not None:
-        overlay_load.lay_found(overlay, found, catalogue)
+        overlay_load.lay_found(overlay, found, found_stamps, catalogue)
     if found_land is not None:
         overlay.props["found_land"] = layout_found.bound_land(found_land, catalogue) if found_land else {}
     overlay.props["bound_to"] = made

@@ -180,7 +180,7 @@ def static_code(step, project=PROJECT):
     parts = godot_sums(row.godot, project=project) if row.godot else {}
     for rel in row.data:
         reads.touch(os.path.join(project, rel))
-        parts[rel] = _code_sha(os.path.join(project, rel))
+        parts[rel] = code_sha(os.path.join(project, rel))
     return key(parts)
 
 
@@ -191,7 +191,7 @@ def _row_code(row, root, project):
     parts = godot_sums(row.godot, project=project) if row.godot else {}
     for rel in row.data:
         reads.touch(os.path.join(project, rel))
-        parts[rel] = _code_sha(os.path.join(project, rel))
+        parts[rel] = code_sha(os.path.join(project, rel))
     parts["python"] = python
     return key(parts)
 
@@ -730,8 +730,8 @@ def godot_engine():
 
 
 def godot_file_sums(scripts, skip=(), project=PROJECT):
-    """{file under the project: _code_sha()} of a Godot step's files (_godot_step()) but `skip`."""
-    return {rel: _code_sha(os.path.join(project, rel)) for rel in _godot_step(scripts, project) if rel not in skip}
+    """{file under the project: code_sha()} of a Godot step's files (_godot_step()) but `skip`."""
+    return {rel: code_sha(os.path.join(project, rel)) for rel in _godot_step(scripts, project) if rel not in skip}
 
 
 def godot_sums(scripts, skip=(), project=PROJECT):
@@ -845,7 +845,7 @@ def _project_sha(path):
         return hashlib.sha256(project_bytes(handle.read()).encode("utf-8")).hexdigest()
 
 
-def _code_sha(path):
+def code_sha(path):
     """The sum of one file of a Godot step: project.godot by project_bytes(), a script by gd_code(), a Python module by source_bytes()
     (its syntax tree without docstrings, as code_key() holds it), the found layer by found_layer.sum_of(), any other file by its bytes;
     "missing" where it is not there."""

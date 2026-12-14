@@ -48,7 +48,7 @@ def _read(rel, project):
         path = os.path.join(project, rel)
         if not os.path.exists(path):
             raise SystemExit("bake/inputs/ingest.py: %s is missing: its entries are not erased from the store; run the found refresh" % rel)
-        return found_layer.load(path)
+        return found_layer.canonical(found_layer.load(path))
     if rel.endswith(".gz"):
         path = os.path.join(project, rel)
         return paths.read_json(path) if os.path.exists(path) else {}

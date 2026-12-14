@@ -392,11 +392,8 @@ def model_sides(path=None):
 
 @code_ran.memo()
 def _model_sides_at(path):
-    try:
-        from bake.inputs.spaces import found_part
-        spaces = found_part(path)["bake"].get("spaces") or {}
-    except (OSError, ValueError):
-        spaces = {}
+    from bake.inputs.spaces import found_part
+    spaces = found_part(path)["bake"].get("spaces") or {}
     return {"%s:%s" % (p.get("room"), p.get("dir")) for s in spaces.values() for p in s.get("portals") or () if p.get("look") == "model"}
 
 

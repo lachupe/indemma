@@ -14,7 +14,7 @@ sys.path.insert(0, ROOT)
 from bake.shared import code_ran, manifest, paths, reads  # noqa: E402
 
 ACCESS = {"open", "stat", "lstat", "listdir", "scandir", "walk", "isfile", "isdir", "exists", "lexists", "getsize", "getmtime", "glob", "iglob",
-          "read_json", "file_sha", "tree_sums", "_code_sha", "file_stamp", "_stamp"}
+          "read_json", "file_sha", "tree_sums", "code_sha", "file_stamp", "_stamp"}
 CODE = "what code is: the files of a code key, a reach or a code set, held by value in the key"
 OWN = "its own records, spools and settings"
 MACHINERY = {
@@ -22,7 +22,7 @@ MACHINERY = {
         "Run._join_spool", "Run.code", "Run.hand_up", "_bindings", "_close", "_held", "_parsed", "_spool", "_stamp", "_sum_of", "changed_files",
         "path_of", "runner_files", "sums", "unchanged")},
     "bake/shared/manifest.py": {name: CODE for name in (
-        "_accessors", "_code_sha", "_gd_autoloads", "_gd_boot", "_gd_classes", "_kernel_names", "_parse",
+        "_accessors", "code_sha", "_gd_autoloads", "_gd_boot", "_gd_classes", "_kernel_names", "_parse",
         "_project_sha", "_strip_docstrings", "code_key", "gd_files",
         "godot_file_sums", "kernels", "module_file", "shader_reach", "source_bytes")},
     "bake/shared/paths.py": {name: OWN for name in (

@@ -40,11 +40,8 @@ def aloft_rooms(path=None):
 
 @code_ran.memo()
 def _aloft_at(path):
-    try:
-        from bake.inputs.spaces import found_part
-        return {str(r) for r in found_part(path)["bake"].get("aloft") or ()}
-    except (OSError, ValueError):
-        return set()
+    from bake.inputs.spaces import found_part
+    return {str(r) for r in found_part(path)["bake"].get("aloft") or ()}
 
 
 def leaf_tone(x, y, layer):

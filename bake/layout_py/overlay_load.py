@@ -242,10 +242,11 @@ def found_and_stamps(doc):
     return found_layer.view(doc), found_layer.stamps(doc)
 
 
-def lay_found(overlay, doc, catalogue):
-    """The parsed found layer `doc` laid in place of the stack's (the found tool's): its view bound as the found prop, its stamps beside
-    it as "_found_stamps", carried together as load_files() carries them."""
-    found, stamps = found_and_stamps(doc)
+def lay_found(overlay, found, stamps, catalogue):
+    """A found layer laid in place of the stack's (the found tool's): its view `found` bound as the found prop, its `stamps`
+    (found_layer.stamps() of the same file) beside it as "_found_stamps", carried together as load_files() carries them."""
+    if not isinstance(stamps, dict):
+        raise TypeError("a found layer is laid with its stamps (found_layer.stamps()), not %r" % (stamps,))
     bind_found(found, catalogue)
     overlay.props["found"] = found
     overlay.props["_found_stamps"] = stamps

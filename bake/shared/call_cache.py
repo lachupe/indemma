@@ -116,7 +116,7 @@ def kept(label, args, named, outputs, call, roots=None):
         return call()
     base = _base_key(args)
     name_of, path_of = _names(roots)
-    before = {name_of(os.path.abspath(p)): file_sha(p) for p in named}
+    named_at = {name_of(os.path.abspath(p)): p for p in named}
     for path in sorted(glob.glob(os.path.join(folder, base + "-*.pkl")), key=os.path.getmtime, reverse=True):
         try:
             with open(path, "rb") as handle:
@@ -124,7 +124,7 @@ def kept(label, args, named, outputs, call, roots=None):
         except (OSError, pickle.UnpicklingError, EOFError):
             continue
         recorded = dict(entry["files"])
-        if all(recorded.get(n) == sha for n, sha in before.items()) and all(
+        if all(n in recorded and holds(p, recorded[n]) for n, p in named_at.items()) and all(
                 (p := path_of(n)) is not None and holds(p, sha) for n, sha in entry["files"]) and code_ran.hit(entry.get("code")):
             for out, data in zip(outputs, entry["outputs"]):
                 os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
@@ -141,7 +141,7 @@ def kept(label, args, named, outputs, call, roots=None):
     if (read | handed) & written:
         log("  %s: not kept (the call rewrites a file it reads)" % label)
         return value
-    files = sorted(before.items()) + sorted((name_of(p), read_sha(p)) for p in read)
+    files = sorted((n, read_sha(p)) for n, p in named_at.items()) + sorted((name_of(p), read_sha(p)) for p in read)
     data = []
     for out in outputs:
         with open(out, "rb") as handle:

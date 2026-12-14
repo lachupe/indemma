@@ -36,6 +36,7 @@ class FoundLand(unittest.TestCase):
         states = iter([state({"state": "searched"}), state(placed)])
         fits = iter([searched, checked])
         with mock.patch.object(found_tool.layout_found, "read", return_value=STORED), \
+                mock.patch.object(found_tool.found_layer, "load", return_value={"rules": "", "layers": {}, "bake": ""}), \
                 mock.patch.object(found_tool, "tool_state", side_effect=lambda *a, **k: next(states)), \
                 mock.patch.object(found_tool, "land_file", return_value={"fits": dict(searched)}), \
                 mock.patch.object(found_tool, "game_state", side_effect=lambda *a: state({"state": "stored"})), \

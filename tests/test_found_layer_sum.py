@@ -16,7 +16,7 @@ from unittest import mock
 from bake import bake_inputs, step_folders
 from bake.inputs import spaces
 from bake.inputs import ingest
-from bake.layout_py import found_fresh, layout_found, overlay_load
+from bake.layout_py import found_fresh, found_tool, layout_found, layout_load, overlay_load, space_rules_load
 from bake.shared import call_cache, found_layer, manifest, reads
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -98,7 +98,7 @@ class Folder(unittest.TestCase):
 
     def sums(self):
         """The found layer's sum on every freshness path."""
-        return {"sum_of": found_layer.sum_of(self.path), "manifest": manifest._code_sha(self.path),
+        return {"sum_of": found_layer.sum_of(self.path), "manifest": manifest.code_sha(self.path),
                 "step_folders": step_folders.file_sha(self.path), "reads": reads.digest("v", self.path),
                 "bake_inputs": bake_inputs.input_sums(None, self.project)[found_layer.REL]}
 
@@ -131,6 +131,17 @@ class Layer(Folder):
         with self.subTest("whole numbers written as 1.0"):
             self.write(floats(FOUND))
             self.assertEqual(self.sums(), before)
+        with self.subTest("a whole number past a double's precision, written as a float"):
+            with open(self.path, "w", encoding="utf-8") as handle:
+                handle.write('{"world": "mume", "schema": 4, "bake": {"n": 9007199254740993}}')
+            exact = found_layer.sum_of(self.path)
+            with open(self.path, "w", encoding="utf-8") as handle:
+                handle.write('{"world": "mume", "schema": 4, "bake": {"n": 9007199254740993.0}}')
+            self.assertEqual(found_layer.sum_of(self.path), exact)
+            with open(self.path, "w", encoding="utf-8") as handle:
+                handle.write('{"world": "mume", "schema": 4, "bake": {"n": 9007199254740992}}')
+            self.assertNotEqual(found_layer.sum_of(self.path), exact)
+            self.write(FOUND)
         with self.subTest("a large whole number written as a float"):
             big = copy.deepcopy(FOUND)
             big["bake"]["streets"]["mume:7"] = 10 ** 17
@@ -223,7 +234,8 @@ class Records(Folder):
     def test_the_call_cache_keeps_a_call_across_a_rewrite(self):
         cache = tempfile.mkdtemp(prefix="found-cache-")
         self.addCleanup(shutil.rmtree, cache, True)
-        copy_path = os.path.join(self.project, "copy.json")
+        copy_path = os.path.join(self.project, "step", "in", "found.json")
+        os.makedirs(os.path.dirname(copy_path))
         calls = []
 
         def call():
@@ -231,8 +243,8 @@ class Records(Folder):
             return {"spaces": sorted(found_layer.load(self.path)["spaces"]), "copy": sorted(found_layer.load(copy_path)["spaces"])}
 
         def kept():
-            return call_cache.kept("found-test", ["a"], call_cache.files_under(os.path.dirname(self.path)), [], call,
-                                   {"overlays": os.path.dirname(self.path)})
+            return call_cache.kept("found-test", ["a"], [copy_path] + call_cache.files_under(os.path.dirname(self.path)), [], call,
+                                   {"overlays": os.path.dirname(self.path), "in": os.path.dirname(copy_path)})
         self.write(FOUND)
         with open(copy_path, "w", encoding="utf-8") as handle:
             handle.write(json.dumps(FOUND))
@@ -281,16 +293,47 @@ class Stamps(Folder):
                 with self.assertRaises(found_fresh.StaleAuthoring):
                     found_fresh.check_found(self.path, dict(today, **{name: "other"}))
 
-    def test_the_found_tools_layer_carries_its_stamps(self):
-        overlay = overlay_load.make_overlay({})
-        with mock.patch.object(overlay_load, "bind_found"):
-            overlay_load.lay_found(overlay, copy.deepcopy(FOUND), None)
-        self.assertEqual(overlay.props["found"], found_layer.view(FOUND))
-        self.assertEqual(overlay.props["_found_stamps"], found_layer.stamps(FOUND))
+    def test_step_8s_found_path_carries_the_stamps_to_the_space_rules(self):
+        """found_tool.land() (step 8's found path) lays the file's view with its stamps, so space_rules_load.for_load() reads the
+        rules and the layers the file was made with, never an empty stamp."""
+        self.write(FOUND)
+        laid = []
+
+        class Stop(Exception):
+            pass
+
+        def load(*_args, found=None, found_stamps=None, **_kwargs):
+            overlay = overlay_load.make_overlay({})
+            with mock.patch.object(overlay_load, "bind_found"):
+                overlay_load.lay_found(overlay, found, found_stamps, None)
+            laid.append(overlay)
+            raise Stop()
+        with mock.patch.object(layout_load, "load", side_effect=load), self.assertRaises(Stop):
+            found_tool.land("map.xml", self.project, {}, self.path, "", "", None, None)
+        props = laid[0].props
+        self.assertEqual(props["_found_stamps"], found_layer.stamps(FOUND))
+        self.assertEqual(space_rules_load.check(props["found"], props["_found_stamps"], "rules-1")["state"], "fresh")
+        self.assertEqual(space_rules_load.check(props["found"], props["_found_stamps"], "rules-2")["state"], "rules changed")
+
+    def test_a_found_layer_is_never_laid_without_its_stamps(self):
+        with self.assertRaises(TypeError):
+            overlay_load.lay_found(overlay_load.make_overlay({}), found_layer.view(FOUND), None, None)
 
     def test_a_missing_found_layer_is_refused_not_read_as_empty(self):
         with self.assertRaises(SystemExit):
             ingest._read(found_layer.REL, self.project)
+        from bake.side_pieces import side_bodies, side_canopy, side_miniature
+        for name, read in (("side_miniature", lambda: side_miniature.read_found(os.path.dirname(self.path))),
+                           ("side_canopy", lambda: side_canopy._aloft_at(self.path)),
+                           ("side_bodies", lambda: side_bodies._model_sides_at(self.path))):
+            with self.subTest(name), self.assertRaises(OSError):
+                read()
+
+    def test_the_store_holds_one_value_however_a_number_is_written(self):
+        self.write(FOUND)
+        held = ingest._read(found_layer.REL, self.project)
+        self.write(floats(FOUND))
+        self.assertEqual(json.dumps(ingest._read(found_layer.REL, self.project), sort_keys=True), json.dumps(held, sort_keys=True))
 
     def test_a_bake_section_stamped_for_other_layers_is_refused(self):
         doc = copy.deepcopy(FOUND)
@@ -313,6 +356,17 @@ class Steps(unittest.TestCase):
                 with self.subTest(tag):
                     self.assertEqual(sums[found_layer.REL], held)
         self.assertEqual(bake_inputs.input_sums()[found_layer.REL], held)
+
+
+class GodotReach(unittest.TestCase):
+    def test_a_godot_steps_code_stamp_keys_the_found_layer_by_the_one_sum(self):
+        """A Godot step whose static reach holds found.json (room tiles: DressingSite -> MapOverlay) keys it by sum_of(), not its bytes."""
+        from bake.room_tiles import kinds
+        stamp = kinds.code_stamp()
+        if found_layer.REL in stamp:
+            self.assertEqual(stamp[found_layer.REL], found_layer.sum_of())
+        for rel in stamp:
+            self.assertEqual(stamp[rel], manifest.code_sha(os.path.join(ROOT, rel)), rel)
 
 
 class OneAccessor(unittest.TestCase):

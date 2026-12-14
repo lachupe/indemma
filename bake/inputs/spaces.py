@@ -53,7 +53,7 @@ def found_part(found_path=None):
 def found_bake(map_path, found_path=FOUND_PATH, allow_stale=False):
     """The client's spaces as found.json keeps them (docs/current/map-knowledge.md, "The found layer"): its `bake` section, the
     list `tools/spaces.gd rooms` wrote before R.4's landing 8, made by `found bake-input` from the shipped layers alone, and the sum of
-    the data it was baked from: (answer, {"data": found_layer.digest() of the view}). The stamps judge, they are not recorded.
+    the data it was baked from: (answer, {"data": found_layer.sum_of()}). The stamps judge, they are not recorded.
     Exits, saying what to run, where found.json is missing or holds no `bake`, or holds a `bake` stamped for other layers
     than the header's (an `accept` clears the stamp; a `run`
     that found the layers changed brings the header up to date and leaves the stamp): the land would be baked under
@@ -76,7 +76,7 @@ def found_bake(map_path, found_path=FOUND_PATH, allow_stale=False):
         if not allow_stale:
             sys.exit(message + " (or --allow-stale-bake)")
         log("  warning: " + message)
-    return bake, {"data": found_layer.digest(found)}
+    return bake, {"data": found_layer.sum_of(found_path)}
 
 
 def client_spaces(map_path, given, rooms, found_path=FOUND_PATH, allow_stale=False, source=None):

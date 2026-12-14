@@ -72,12 +72,9 @@ def scale_of_row(row):
 
 
 def read_found(overlays_dir):
-    """found.json of `overlays_dir` as the bake reads it (found_layer.view(); {} without it)."""
+    """found.json of `overlays_dir` as the bake reads it (found_layer.view()); a missing one is refused, never read as empty."""
     from bake.shared import found_layer
-    path = os.path.join(overlays_dir, os.path.basename(found_layer.REL))
-    if not os.path.exists(path):
-        return {}
-    return found_layer.load(path)
+    return found_layer.load(os.path.join(overlays_dir, os.path.basename(found_layer.REL)))
 
 
 def load(world, table, overlays_dir, found=None):

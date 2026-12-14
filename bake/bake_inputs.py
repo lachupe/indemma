@@ -123,8 +123,8 @@ def source_arguments(map_path=None):
 @reads.for_caller
 def _found_sum(path):
     """found.json by what the bake reads of it (bake/shared/found_layer.py): a rewrite that changes no part of its view leaves the bake fresh."""
-    from bake.shared.found_layer import digest, load
-    return digest(load(path))
+    from bake.shared.found_layer import digest, exact, load
+    return digest(load(path, parse=exact))
 
 
 @reads.for_caller

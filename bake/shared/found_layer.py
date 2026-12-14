@@ -20,6 +20,7 @@ import hashlib
 import json
 import math
 import os
+from decimal import Decimal
 
 from bake.shared import reads
 from bake.shared.common import PROJECT
@@ -79,8 +80,16 @@ def is_found(path):
     return path == REL or path.endswith("/" + REL)
 
 
+def exact(text):
+    """The parse sum_of() reads with: every number with a fraction or an exponent a Decimal, exact however long."""
+    return json.loads(text, parse_float=Decimal)
+
+
 def canonical(value):
-    """`value` with every exactly whole finite float an int, of any size: one value however the file writes it (1, 1.0, 1e20)."""
+    """`value` with every exactly whole finite number an int, of any size: one value however the file writes it (1, 1.0, 1e20,
+    9007199254740993.0); any other Decimal the float the bake reads."""
+    if isinstance(value, Decimal):
+        return int(value) if value.is_finite() and value == value.to_integral_value() else float(value)
     if isinstance(value, float):
         return int(value) if math.isfinite(value) and value == math.floor(value) else value
     if isinstance(value, dict):
@@ -98,8 +107,9 @@ def digest(data):
 
 @reads.for_caller
 def sum_of(path=None):
-    """The found layer's sum by its view, digest(load()); "missing" where there is no file. A file that is no JSON object raises."""
+    """The found layer's sum by its view, digest() of load() read exactly (exact()); "missing" where there is no file. A file that is no
+    JSON object raises."""
     path = path or PATH
     if not os.path.isfile(path):
         return "missing"
-    return digest(load(path))
+    return digest(load(path, parse=exact))
