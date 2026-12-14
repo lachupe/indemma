@@ -43,7 +43,7 @@ from bake.props import kinds as props_kinds
 from bake.room_rules import settle_input
 from bake.room_tiles import kinds as room_tiles_kinds
 from bake.rooms import transform_rooms
-from bake.shared import code_ran, hand_layer_files, land_surface_pieces, snapshots, surface_resume, world_io
+from bake.shared import code_ran, found_layer, hand_layer_files, land_surface_pieces, snapshots, surface_resume, world_io
 from bake.shared.common import PROJECT
 from bake.shared.manifest import WAYS_RECORDS
 from bake.side_pieces import side_pieces
@@ -169,7 +169,7 @@ def store_reads(transformer):
 TRANSFORMERS = {module.__name__: module for module in
                 (transform_facts, transform_people, transform_props, transform_layout_rooms, transform_edges, transform_rooms)}
 MAP = ("map",)
-MASONRY = MAP + ("data/overlays/found.json",)
+MASONRY = MAP + (found_layer.REL,)
 
 
 RELEASE_STEPS = {
