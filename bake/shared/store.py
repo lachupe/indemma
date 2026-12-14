@@ -37,9 +37,9 @@ SCHEMA = """
 CREATE TABLE IF NOT EXISTS piece (kind TEXT NOT NULL, key TEXT NOT NULL, hash BLOB, value BLOB, seq INTEGER NOT NULL, by TEXT NOT NULL,
                                   PRIMARY KEY (kind, key));
 CREATE INDEX IF NOT EXISTS piece_changed ON piece (kind, seq);
-CREATE TABLE IF NOT EXISTS dependency (kind TEXT NOT NULL, token TEXT NOT NULL, key TEXT NOT NULL,
-                                       PRIMARY KEY (kind, token, key)) WITHOUT ROWID;
-CREATE INDEX IF NOT EXISTS dependency_by_key ON dependency (kind, key);
+CREATE TABLE IF NOT EXISTS label (id INTEGER PRIMARY KEY, kind TEXT NOT NULL, name TEXT NOT NULL, UNIQUE(kind, name));
+CREATE TABLE IF NOT EXISTS membership (reader INTEGER NOT NULL, source INTEGER NOT NULL, PRIMARY KEY (reader, source)) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS readers_by_source ON membership (source, reader);
 CREATE TABLE IF NOT EXISTS step (name TEXT PRIMARY KEY, code TEXT NOT NULL, seen INTEGER NOT NULL);
 CREATE TABLE IF NOT EXISTS journal (seq INTEGER NOT NULL, kind TEXT NOT NULL, key TEXT NOT NULL, by TEXT NOT NULL, old_hash BLOB, new_hash BLOB);
 CREATE INDEX IF NOT EXISTS journal_since ON journal (seq, kind);
@@ -274,28 +274,46 @@ class Tx:
         self.puts["removed"] += 1
         return True
 
+    def _drop_index(self, kind):
+        self.db.execute("DELETE FROM membership WHERE reader IN (SELECT id FROM label WHERE kind=?)", (kind,))
+        self.db.execute("DELETE FROM label WHERE kind=?", (kind,))
+        self.db.execute("DELETE FROM meta WHERE name IN (?,?)", ("members:" + kind, "direct:" + kind))
+
     def refresh_index(self, kind, select, rebuild=False):
         """Apply changed memberships, including removals, inside the producer's transaction."""
         _note("r", kind)
-        name = "indexed:" + kind
+        name = "members:" + kind
         row = self.db.execute("SELECT value FROM meta WHERE name=?", (name,)).fetchone()
-        since = row[0] if row and not rebuild else -1
-        if since < 0:
-            self.db.execute("DELETE FROM dependency WHERE kind=?", (kind,))
+        direct = select is iter
+        old = self.db.execute("SELECT value FROM meta WHERE name=?", ("direct:" + kind,)).fetchone()
+        since = row[0] if row and old and bool(old[0]) == direct and (not rebuild or direct) else -1
         last = self.seqs((kind,))[kind]
         if last == since:
             return
+        if row and since < 0:
+            self._drop_index(kind)
+        ids = {}
+
+        def number(text):
+            if text not in ids:
+                old = self.db.execute("SELECT id FROM label WHERE kind=? AND name=?", (kind, text)).fetchone() if since >= 0 else None
+                ids[text] = old[0] if old else self.db.execute("INSERT INTO label(kind,name) VALUES (?,?)", (kind, text)).lastrowid
+            return ids[text]
+
         rows = self.db.execute("SELECT key, value FROM piece WHERE kind=? AND seq>?", (kind, since))
         for key, data in rows:
+            reader = number(key)
             if since >= 0:
-                self.db.execute("DELETE FROM dependency WHERE kind=? AND key=?", (kind, key))
+                self.db.execute("DELETE FROM membership WHERE reader=?", (reader,))
             if data is not None:
-                self.db.executemany("INSERT OR IGNORE INTO dependency VALUES (?,?,?)", ((kind, token, key) for token in select(load(data))))
-        self.db.execute("INSERT OR REPLACE INTO meta VALUES (?,?)", (name, last))
+                self.db.executemany("INSERT OR IGNORE INTO membership VALUES (?,?)", ((reader, number(token)) for token in select(load(data))))
+        self.db.executemany("INSERT OR REPLACE INTO meta VALUES (?,?)", ((name, last), ("direct:" + kind, direct)))
 
     def readers(self, kind, tokens):
         _note("r", kind)
-        return {key for token in tokens for key, in self.db.execute("SELECT key FROM dependency WHERE kind=? AND token=?", (kind, token))}
+        query = ("SELECT r.name FROM label s JOIN membership m ON s.id=m.source JOIN label r ON r.id=m.reader "
+                 "WHERE s.kind=? AND s.name=?")
+        return {key for token in tokens for key, in self.db.execute(query, (kind, token))}
 
     def writers(self):
         held = {}
@@ -316,8 +334,8 @@ class Tx:
         orphans = sorted(kind for kind, by in self.writers().items() if not owned(by))
         self.db.executemany("DELETE FROM made WHERE kind=?", [(kind,) for kind in orphans])
         self.db.executemany("DELETE FROM piece WHERE kind=?", [(kind,) for kind in orphans])
-        self.db.executemany("DELETE FROM dependency WHERE kind=?", [(kind,) for kind in orphans])
-        self.db.executemany("DELETE FROM meta WHERE name=?", [("indexed:" + kind,) for kind in orphans])
+        for kind in orphans:
+            self._drop_index(kind)
         return orphans
 
     def get(self, kind, key):
@@ -476,6 +494,7 @@ class Store:
         self.db.execute("PRAGMA busy_timeout=%d" % BUSY_MS)
         self.db.execute("PRAGMA journal_mode=WAL")
         self.db.execute("PRAGMA synchronous=NORMAL")
+        self.db.execute("PRAGMA cache_size=-65536")
         self.db.executescript(SCHEMA)
 
     def close(self):

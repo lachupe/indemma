@@ -20,6 +20,7 @@ reuses every piece whose inputs did not change; --cold forgets that too (a cold 
 place the release (11, the one copy) or push the store (12); they run in their folder, unchecked.
 
     python3 -m bake.step_folders run TAG --work=DIR [--from-run=KEPT] -- COMMAND...    one step as bake/release.sh runs it
+    python3 -m bake.step_folders recalculate --work=DIR (--step TAG | --from TAG) [--map=MAP]
     python3 -m bake.step_folders try TAG --work=DIR [--from-run=KEPT] [--map=MAP]     one step alone, its command release.sh's
     python3 -m bake.step_folders try-all --work=DIR [--map=MAP] [--from=TAG [--cold]] [--to=TAG]    the steps in recipe order, done ones kept, stop at the first failure
     python3 -m bake.step_folders forget --work=DIR --from=TAG [--cold]                TAG's folder and every later one removed
@@ -481,6 +482,8 @@ def undeclared_data_reads(tag, record):
     for _kind, name, _seen in record.get("reads", ()):
         if not isinstance(name, str) or not name.startswith("data/") or name in found:
             continue
+        if code.sources and (name == "data/map" or name.startswith("data/map/")):
+            continue
         named = any(name == held or (held.endswith("/") and (name.startswith(held) or name == held[:-1])) for held in step_data(tag))
         if not named and not (code.sources and _covered_by_inputs(name)):
             found.append(name)
@@ -544,7 +547,7 @@ def check(work, tag, record=None, ran=None):
     _read_only(out)
     shutil.rmtree(os.path.join(base, "tmp"), ignore_errors=True)
     selected_map = _selected_map(before["argv"], work)
-    done = {"format": FORMAT, "tag": tag, "code": (record or {}).get("code", {}), "static": static_sums(tag),
+    done = {"format": FORMAT, "tag": tag, "store": _store_id(work), "code": (record or {}).get("code", {}), "static": static_sums(tag),
             "data": dict(static_data(tag), **(record or {}).get("data", {})), "knobs": manifest.knobs(),
             "argv": before["argv"], "sources": _sources(tag, before["argv"], work), "undeclared_data_reads": loose, "inputs": _inputs(work, tag),
             "kinds": _seqs(sorted(read_kinds)), "written": _seqs(written), "transformers": transformers, "seq": before["seq"],
@@ -622,9 +625,13 @@ def _sources(tag, argv, work):
     if not (code.sources or code.data):
         return None
     sums = {}
-    if code.sources:
+    if code.sources and code.entry not in recipe.TRANSFORMERS:
         from bake import bake_inputs
-        sums = bake_inputs.input_sums(_command_arguments(argv, work))
+        arguments = _command_arguments(argv, work)
+        if isinstance(code.sources, tuple):
+            sums = bake_inputs.input_sums(arguments, names=[name for name in code.sources if name != "map"])
+        else:
+            sums = bake_inputs.input_sums(arguments)
     for rel in code.data:
         path = rel if os.path.isabs(rel) else os.path.join(manifest.PROJECT, rel)
         if os.path.isdir(path):
@@ -699,16 +706,49 @@ def ran_moved(tag, held, machine=True):
 
 
 def _inputs(work, tag):
-    out = {}
+    out, records = {}, {}
     for name, producer in sorted(links(tag).items()):
+        if producer == DATA:
+            continue
+        if producer not in records:
+            records[producer] = _done_record(work, producer)
+        held = records[producer]
         if name.startswith(DONE_LINKS + "/"):
-            out[DONE_SOURCE + ":" + producer] = _ran_sum(_done_record(work, producer))
-    for producer in sorted(set(links(tag).values()) - {DATA}):
-        held = _done_record(work, producer)
-        out[producer] = held["key"] if held else None
+            out[DONE_SOURCE + ":" + producer] = _ran_sum(held)
+        else:
+            out[producer + ":" + name] = held["out"].get(name) if held else None
     for name, path in sorted(data_links(tag).items()):
         out[DATA + ":" + name] = file_sha(path) if os.path.isfile(path) else None
     return out
+
+
+def linked_sums(work, tag):
+    sums = {}
+    for link, value in _inputs(work, tag).items():
+        source, name = link.split(":", 1)
+        if source == DONE_SOURCE:
+            continue
+        if not value or value.startswith("link:"):
+            return None
+        sums[name] = value
+    return sums
+
+
+def _changed_inputs(tag, previous):
+    now = _seqs(sorted(previous))
+    moved = {kind for kind in now if now[kind] != previous[kind]}
+    transformer = recipe.TRANSFORMERS.get(_code(tag).entry)
+    reads_piece = getattr(transformer, "reads_piece", None)
+    if moved and reads_piece and os.path.isfile(paths.bake_store()):
+        from bake.shared.store import Store
+        store = Store(paths.bake_store(), create=False)
+        try:
+            tx = store.reader()
+            moved = {kind for kind in moved if now[kind] < previous[kind] or
+                     any(reads_piece(kind, key) for key in tx.moved(kind, previous[kind], now[kind]))}
+        finally:
+            store.close()
+    return sorted(moved)
 
 
 def why_not(work, tag, argv=None):
@@ -719,6 +759,10 @@ def why_not(work, tag, argv=None):
         return "not done in this folder"
     if held.get("format") != FORMAT:
         return "its done.json is of format %s, not %d" % (held.get("format", 1), FORMAT)
+    if held.get("store") != _store_id(work):
+        return "another piece store"
+    if set(held["kinds"]) != set(kind_reads(tag)) or set(held["written"]) != set(kind_writes(tag)) or set(held["out"]) != set(file_writes(tag)):
+        return "its declared inputs or outputs changed"
     if _code(tag).always:
         return "it always runs: " + _code(tag).always
     if argv is not None and held["argv"] != _normalized(argv, work):
@@ -732,13 +776,13 @@ def why_not(work, tag, argv=None):
         return moved
     now = _inputs(work, tag)
     if held["inputs"] != now:
-        return "a step it reads ran again: %s" % ", ".join(sorted(t for t in now if now[t] != held["inputs"].get(t)))
+        return "linked inputs changed: %s" % ", ".join(sorted(t for t in set(now) | set(held["inputs"]) if now.get(t) != held["inputs"].get(t))[:4])
     wrote = _seqs(sorted(held["written"]))
     if held["written"] != wrote:
         return "piece kinds it wrote changed: %s" % ", ".join(sorted(k for k in wrote if wrote[k] != held["written"][k])[:4])
-    seqs = _seqs(sorted(held["kinds"]))
-    if held["kinds"] != seqs:
-        return "piece kinds it read changed: %s" % ", ".join(sorted(k for k in seqs if seqs[k] != held["kinds"][k])[:4])
+    moved = _changed_inputs(tag, held["kinds"])
+    if moved:
+        return "piece kinds it read changed: %s" % ", ".join(moved[:4])
     missing = [name for name in file_writes(tag) if not os.path.lexists(os.path.join(folder(work, tag), "out", name))]
     if missing:
         return "its out/ lost %s" % ", ".join(missing)
@@ -749,14 +793,14 @@ def done(work, tag, argv=None):
     return not why_not(work, tag, argv)
 
 
-def forget(work, start, cold=False):
+def forget(work, start, cold=False, stop=None):
     """Remove step `start`'s folder and every later step's; `cold`: forget in the store the transformers they ran too (their next run
     starts from nothing). The tags removed."""
     from bake.shared import store
     steps = order()
     if start not in steps:
         raise Broke("no step %s (the steps: %s)" % (start, " ".join(steps)))
-    later = steps[steps.index(start):]
+    later = steps[steps.index(start):steps.index(stop) + 1 if stop else None]
     names = set()
     for tag in later:
         held = _done_record(work, tag)
@@ -1049,7 +1093,7 @@ def wait_stopping(child, ready=None):
         raise
 
 
-def run(tag, work, command, from_run=None, manual_from=None):
+def run(tag, work, command, from_run=None, manual_from=None, recalculate=False):
     """Step `tag` in `work`: nothing when it is done, else prepare(), its command (its output into step.log), check(). The exit code.
     `manual_from` (release.sh --manual): a step before it that finished in this folder is taken as it is, the reason it would run printed."""
     work = os.path.abspath(work)
@@ -1079,12 +1123,21 @@ def run(tag, work, command, from_run=None, manual_from=None):
     base = folder(work, tag)
     tmp = os.path.join(base, "tmp")
     env = dict(os.environ, BAKE_STEP_SCRATCH=tmp, MUME_MAP=_selected_map(command, work))
+    if recalculate:
+        env["MUME_BAKE_CALL_CACHE"] = "off"
+        if code.entry == "world_bake":
+            command = [*command, "--story-cache=off"]
     if tag not in OUTSIDE:
         env["TMPDIR"] = tmp
         env["SCRATCH"] = tmp
     record_file = os.path.join(tmp, RECORD)
     from bake.shared import step_record
     env.pop(step_record.PARENT, None)
+    env.pop(step_record.INPUT_SUMS, None)
+    if code.entry and tag not in OUTSIDE and not from_run:
+        sums = linked_sums(work, tag)
+        if sums is not None:
+            env[step_record.INPUT_SUMS] = json.dumps(sums, sort_keys=True)
     if godot:
         xdg = os.path.join(tmp, "xdg")
         for var, sub in (("XDG_DATA_HOME", "data"), ("XDG_CONFIG_HOME", "config"), ("XDG_CACHE_HOME", "cache"),
@@ -1144,14 +1197,19 @@ def run(tag, work, command, from_run=None, manual_from=None):
     return 0
 
 
-def release_command(tag, work, map_path=None):
-    """Step `tag`'s command as `bake/release.sh --dry-run --work=WORK` prints it."""
+def release_commands(work, map_path=None):
+    """The commands for a release, obtained with one dry run."""
     argv = ["bash", os.path.join(manifest.PROJECT, "bake", "release.sh"), "--dry-run", "--work=" + work, "--no-push"]
     argv += ["--map=" + map_path] if map_path else []
     printed = subprocess.run(argv, cwd=manifest.PROJECT, capture_output=True, text=True, check=True).stdout.splitlines()
-    for at, line in enumerate(printed):
-        if line.startswith("[%s] " % tag) and at + 1 < len(printed) and printed[at + 1].startswith("    nice -n"):
-            return shlex.split(printed[at + 1])[3:]
+    return {line[1:line.index("]")]: shlex.split(printed[at + 1])[3:] for at, line in enumerate(printed[:-1])
+            if line.startswith("[") and "] " in line and printed[at + 1].startswith("    nice -n")}
+
+
+def release_command(tag, work, map_path=None):
+    command = release_commands(work, map_path).get(tag)
+    if command:
+        return command
     raise Broke("bake/release.sh --dry-run prints no command for step %s" % tag)
 
 
@@ -1210,7 +1268,21 @@ def bake_lock():
         handle.close()
 
 
-def try_all(work, command_of=None, start=None, stop=None, map_path=None, cold=False):
+def prerequisites(targets):
+    """Earlier steps needed by the requested range, including transitive file and store inputs."""
+    needed = set(targets)
+    kinds = set()
+    for tag in reversed(order()):
+        if tag in OUTSIDE:
+            continue
+        if tag in needed or kinds.intersection(kind_writes(tag)):
+            needed.add(tag)
+            needed.update(links(tag).values())
+            kinds.update(kind_reads(tag))
+    return [tag for tag in order() if tag in needed and tag not in targets]
+
+
+def try_all(work, command_of=None, start=None, stop=None, map_path=None, cold=False, recalculate=False):
     """The release steps from `start` to `stop` (recipe order) in `work`, each through run(): a done step is kept, the first failure or step
     without declared reads and writes stops it. `command_of(tag)` is a step's argv. One line a step; the exit code."""
     try:
@@ -1218,13 +1290,25 @@ def try_all(work, command_of=None, start=None, stop=None, map_path=None, cold=Fa
             if status := _preflight():
                 return status
             work = os.path.abspath(work)
-            if command_of is None:
-                _begin(work, map_path)
-            if start:
-                forget(work, start, cold)
             steps = order()
             first = steps.index(start) if start else 0
             last = steps.index(stop) + 1 if stop else len(steps)
+            if first >= last:
+                raise Broke("the final step precedes the first step")
+            if command_of is None:
+                commands = release_commands(work, map_path)
+                missing = [tag for tag in steps[:last] if tag not in OUTSIDE and tag not in commands]
+                if missing:
+                    raise Broke("no command for step " + missing[0])
+                command_of = commands.__getitem__
+                _begin(work, map_path)
+            if recalculate:
+                for tag in prerequisites(steps[first:last]):
+                    why = why_not(work, tag, command_of(tag))
+                    if why:
+                        raise Broke("step %s needs a run first (%s). Recalculate --from %s" % (tag, why, tag))
+            if start:
+                forget(work, start, cold, stop if recalculate else None)
             for tag in steps[first:last]:
                 if tag in OUTSIDE:
                     say("step %s: outside the folder rule, not run" % tag)
@@ -1233,13 +1317,13 @@ def try_all(work, command_of=None, start=None, stop=None, map_path=None, cold=Fa
                 if not (code.reads or code.writes):
                     say("not converted: %s" % tag)
                     return 1
-                command = command_of(tag) if command_of else release_command(tag, work, map_path)
+                command = command_of(tag)
                 began = time.time()
                 if done(work, tag, command):
                     result = "done, kept"
                     status = 0
                 else:
-                    status = run(tag, work, command)
+                    status = run(tag, work, command, recalculate=recalculate)
                     result = "passed" if status == 0 else "failed"
                 files, size = _out_size(work, tag)
                 say("step %s: %s, %.0f s, %d files, %d bytes" % (tag, result, time.time() - began, files, size))
@@ -1282,6 +1366,36 @@ def bake_kept(name=""):
     return os.path.join(base, name) if name else base
 
 
+def _store_id(work):
+    try:
+        with open(os.path.join(work, ".store", "begin.json")) as handle:
+            return json.load(handle).get("store")
+    except FileNotFoundError:
+        return None
+
+
+def inherit(work, previous):
+    """Start an empty release from the last successful run. The normal step checks still decide what runs."""
+    identity = _store_id(work)
+    if not identity or identity != _store_id(previous):
+        return
+    for tag in order():
+        if tag in OUTSIDE:
+            continue
+        held = _done_record(previous, tag)
+        if not held or held.get("store") != identity:
+            continue
+        source, target = folder(previous, tag), folder(work, tag)
+        if not os.path.isdir(os.path.join(source, "out")):
+            continue
+        shutil.copytree(os.path.join(source, "out"), os.path.join(target, "out"), symlinks=True)
+        if os.path.isdir(os.path.join(source, "in")):
+            shutil.copytree(os.path.join(source, "in"), os.path.join(target, "in"), symlinks=True)
+        with open(os.path.join(target, LOG), "w") as log:
+            log.write("Inherited from %s\n" % source)
+        shutil.copyfile(os.path.join(source, DONE), os.path.join(target, DONE))
+
+
 def keep_good(work, label):
     """The finished run `work` moved (a rename: its in/ links are relative) to bake_kept(); its new path."""
     work = os.path.realpath(work)
@@ -1293,6 +1407,14 @@ def keep_good(work, label):
     shutil.move(work, dest)
     with contextlib.suppress(FileNotFoundError):
         os.remove(os.path.join(dest, FAILED))
+    identity = _store_id(dest)
+    if identity and os.path.isfile(paths.bake_store()):
+        from bake.shared.store import Store
+        held = Store(paths.bake_store())
+        try:
+            held.db.execute("INSERT OR REPLACE INTO meta SELECT 'last_good', ? FROM meta WHERE name='store_id' AND value=?", (dest, identity))
+        finally:
+            held.close()
     return dest
 
 
@@ -1361,6 +1483,13 @@ def main(argv=None):
         one.add_argument("--from-run", default=None)
         one.add_argument("--map", default=None)
         one.add_argument("--manual-from", default=None)
+    again = sub.add_parser("recalculate")
+    again.add_argument("--work", required=True)
+    again.add_argument("--map")
+    scope = again.add_mutually_exclusive_group(required=True)
+    targets = [name for name in order() if name not in OUTSIDE]
+    scope.add_argument("--step", choices=targets)
+    scope.add_argument("--from", dest="start", choices=targets)
     every = sub.add_parser("try-all")
     every.add_argument("--work", required=True)
     every.add_argument("--map", default=None)
@@ -1382,6 +1511,8 @@ def main(argv=None):
     a = parser.parse_args(argv)
     if a.what == "try-all" and a.cold and not a.start:
         parser.error("try-all --cold needs --from=TAG: the steps whose reuse records it forgets")
+    if a.what == "recalculate":
+        return try_all(a.work, start=a.step or a.start, stop=a.step, map_path=a.map, cold=True, recalculate=True)
     if a.what == "run":
         return run(a.tag, a.work, rest, a.from_run, a.manual_from)
     if a.what == "try":

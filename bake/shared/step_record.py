@@ -21,10 +21,17 @@ import types
 
 ENV = "MUME_STEP_RECORD"
 NAMES = "MUME_STEP_NAMES"
+INPUT_SUMS = "MUME_STEP_INPUT_SUMS"
 PARENT = "MUME_STEP_PARENT"
 CHILDREN = ".children"
 SEED = "PYTHONHASHSEED"
 _BEGUN = []
+
+
+def input_sums():
+    """Linked file names and producer digests for this step, or None outside a recorded handoff."""
+    payload = os.environ.get(INPUT_SUMS)
+    return json.loads(payload) if payload else None
 
 
 def command(entry, *args):

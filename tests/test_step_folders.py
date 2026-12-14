@@ -169,7 +169,7 @@ class Declared(unittest.TestCase):
                         with open(path, "w") as handle:
                             handle.write(name + "\n")
                 with open(os.path.join(work, tag, step_folders.DONE), "w") as handle:
-                    json.dump({"key": "k-" + tag, "seq": seq, "transformers": []}, handle)
+                    json.dump({"out": step_folders._tree_sums(out), "seq": seq, "transformers": []}, handle)
 
             for tag in ("2p", "3l", "3r", "5", "6e"):
                 seed(tag, 0)
@@ -784,6 +784,96 @@ class TryAll(Runner):
         with contextlib.redirect_stdout(said):
             code = step_folders.try_all(self.work, lambda tag: self.command(tag, (scripts or {}).get(tag)), start, stop)
         return code, said.getvalue()
+
+    def test_fresh_run_inherits_completed_outputs_only_from_its_own_store(self):
+        from bake import bake_store_driver
+        with mock.patch("bake.inputs.ingest.ingest"), mock.patch.object(store_paths, "scratch", return_value=self.tmp):
+            def begin():
+                bake_store_driver.begin("map", self.work, self.work)
+            begin()
+            self.run_try_all()
+            self.ran()
+            kept = step_folders.keep_good(self.work, "trial")
+            os.makedirs(self.work)
+            begin()
+            self.assertEqual(self.run_try_all()[0], 0)
+            self.assertEqual(self.ran(), [])
+            self.assertFalse(os.path.samefile(os.path.join(kept, "a/out/one.txt"), os.path.join(self.work, "a/out/one.txt")))
+            step_folders.remove(self.work, "b")
+            begin()
+            self.assertEqual(self.run_try_all()[0], 0)
+            self.assertEqual(self.ran(), ["b"])
+            with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": os.path.join(self.tmp, "other", "pieces.sqlite")}):
+                begin()
+                self.assertEqual(self.run_try_all()[0], 0)
+                self.assertEqual(self.ran(), ["a", "b", "c"])
+
+    def test_a_change_in_the_declared_store_inputs_or_outputs_invalidates_the_step(self):
+        self.run_try_all()
+        self.ran()
+        self.steps["a"] = recipe.Code(reads=(("store", "room"),), writes=("one.txt",))
+        self.run_try_all()
+        self.assertEqual(self.ran(), ["a"])
+        self.steps["a"] = self.steps["a"]._replace(writes=("one.txt", ("store", "other")))
+        self.run_try_all()
+        self.assertEqual(self.ran(), ["a"])
+
+    def test_single_restart_uses_only_its_transitive_inputs_and_bypasses_the_call_cache(self):
+        self.steps["b"] = recipe.Code(writes=("two.txt",))
+        self.steps["c"] = recipe.Code(reads=(("store", "from-a"),), writes=("three.txt",))
+        self.steps["a"] = recipe.Code(writes=("one.txt", ("store", "from-a")))
+        self.assertEqual(step_folders.prerequisites(["c"]), ["a"])
+        self.assertEqual(step_folders.prerequisites(["b"]), [])
+        self.run_try_all()
+        self.ran()
+        self.sums["a"]["a.sh"] = "changed"
+        command = self.command("b", 'test "$MUME_BAKE_CALL_CACHE" = off || exit 1; echo b >> %s; echo two > %s/b/out/two.txt' % (self.counter, self.work))
+        self.assertEqual(step_folders.try_all(self.work, lambda tag: command, "b", "b", cold=True, recalculate=True), 0)
+        self.assertEqual(self.ran(), ["b"])
+
+    def test_step_receives_the_digests_of_its_exact_links_including_committed_data(self):
+        from bake.shared import step_record
+        self.steps["b"] = self.steps["b"]._replace(reads=(("a", "one.txt"), ("data", "data/world/features.json.gz")))
+        data = os.path.join(self.project, "data/world/features.json.gz")
+        with open(data, "wb") as handle:
+            handle.write(b"features")
+        self.run_try_all()
+        sums = step_folders.linked_sums(self.work, "b")
+        self.assertEqual(sums, {"one.txt": step_folders.file_sha(os.path.join(self.work, "a/out/one.txt")),
+                                "features.json.gz": step_folders.file_sha(data)})
+        with mock.patch.dict(os.environ, {step_record.INPUT_SUMS: json.dumps(sums)}):
+            self.assertEqual(step_record.input_sums(), sums)
+            del os.environ[step_record.INPUT_SUMS]
+            self.assertIsNone(step_record.input_sums())
+
+    def test_explicit_recalculation_is_one_step_or_the_suffix_and_never_publishes(self):
+        self.run_try_all()
+        self.ran()
+        with mock.patch.object(step_folders, "_begin"), mock.patch.object(step_folders, "release_commands",
+                                                                          return_value={t: self.command(t) for t in self.steps}):
+            for flag, tags in (("--step", ["b"]), ("--from", ["b", "c"])):
+                self.assertEqual(step_folders.main(["recalculate", "--work", self.work, flag, "b"]), 0)
+                self.assertEqual(self.ran(), tags)
+                self.assertEqual(self.run_try_all()[0], 0)
+                self.assertEqual(self.ran(), [])
+
+    def test_a_restart_refuses_a_stale_predecessor_before_removing_anything(self):
+        self.run_try_all()
+        self.ran()
+        self.sums["a"]["a.sh"] = "2"
+        with mock.patch.object(step_folders, "_begin"), mock.patch.object(step_folders, "release_commands",
+                                                                          return_value={t: self.command(t) for t in self.steps}):
+            self.assertNotEqual(step_folders.main(["recalculate", "--step=b", "--work", self.work]), 0)
+        self.assertEqual(self.ran(), [])
+        self.assertTrue(os.path.isfile(os.path.join(self.work, "b", "done.json")))
+
+    def test_a_file_reader_does_not_run_for_an_unrelated_sibling_output(self):
+        self.steps["a"] = recipe.Code(writes=("one.txt", "extra.bin"))
+        a = self.command("a")[2] + "; echo %s > " + self.work + "/a/out/extra.bin"
+        self.run_all(a=a % "first")
+        self.assertEqual(self.ran(), ["a", "b", "c"])
+        self.run_all(a=a % "second")
+        self.assertEqual(self.ran(), ["a"])
 
     def test_the_steps_run_in_recipe_order_and_a_second_pass_keeps_them(self):
         code, said = self.run_try_all()
@@ -1528,6 +1618,7 @@ class WorktreePreflight(unittest.TestCase):
         self.enterContext(mock.patch.object(recipe, "RELEASE_STEPS", {"a": recipe.Code(writes=("one",)), "b": recipe.Code(writes=("two",))}))
         self.begin = self.enterContext(mock.patch.object(step_folders, "_begin"))
         self.enterContext(mock.patch.object(step_folders, "release_command", return_value=["true"]))
+        self.enterContext(mock.patch.object(step_folders, "release_commands", return_value={"a": ["true"], "b": ["true"]}))
         self.enterContext(mock.patch.object(step_folders, "done", return_value=False))
         self.run_step = self.enterContext(mock.patch.object(step_folders, "run", return_value=0))
 

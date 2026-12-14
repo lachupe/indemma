@@ -442,7 +442,7 @@ MMapper's graph and `pandora_areas.json` alone, FEAT.607; no step reads the Pand
 1t (the terrain facts, Python on the store's pieces, after 3l whose `layout_elevation` pieces it reads) and 1r (the relief reading, a
 committed reading, stamped with this map), each declaring its sources (`Code.sources`: the map, files under the project; their bytes are part
 of `done.json`, so a map edit runs them again); 1t, 1r, 5 and 7 read the masks from the store, steps 5 and 7 the facts (`terrain_fact` pieces) and the relief from the store. 1t refuses a store
-whose 3l did not stamp the producer schema in its `layout_room` meta piece. The facts are pieces of the store, no file, and are not committed. A run that ends well removes its scratch folder; a failed one is kept for its resume
+whose 3l did not stamp the producer schema in its `layout_room` meta piece. The facts are pieces of the store, no file, and are not committed. A successful run moves its scratch folder under `<scratch>/bake-kept`. A failed one is kept for its resume
 (below), and never places or pushes. Every step's log is kept in `<storage>/bake-logs/<stamp>-<target>/` (the newest five), on success
 and failure; a run the kernel killed leaves its scratch folder, which the next release removes under the bake lock before it starts.
 
@@ -452,15 +452,27 @@ The user, 2026-12-09: "Every step is SINGLE, every step is RESUMABLE"; 2026-12-1
 step has a tag, `[TAG]` in the dry run and its folder `<work>/<TAG>/`: `bake/recipe.py` `RELEASE_STEPS`, the one table, in run order,
 each tag with the code its command runs and what it reads and writes.
 
-- **Done.** A step is done when its `done.json` holds: its code sums and knobs are today's, its arguments the same, the steps it reads
-  are the runs it read (their `done.json` key, the sums of their `out/` and the seqs of the piece kinds they wrote), the piece kinds it
-  read are at the seqs it read. A done step is not run again; one that is not runs from an empty folder.
+- **Start or resume.** Use `python3 -m bake.step_folders try-all --work=DIR` to run through verification.
+  Supply `--to=TAG` to stop there. Use the same checkout, piece store, map and work directory to resume.
+  A new empty work directory inherits the last successful run of that store if available. Each step still
+  checks its own inputs and outputs. A directory with any prior progress keeps its own records.
+- **Recalculate one step.** Use `python3 -m bake.step_folders recalculate --work=DIR --step=3` for edges.
+  Only that step loses its completion and transformer records. Downstream records remain, and the next
+  ordinary resume compares the outputs each consumer uses. A stale prerequisite stops the command before
+  it forgets any step.
+- **Recalculate a suffix.** Use `python3 -m bake.step_folders recalculate --work=DIR --from=3` for edges
+  through verification. Recalculation forgets the selected transformer cursors and checkpoints and disables
+  the persistent call cache. It retains the earlier steps' inputs. Neither recalculation command places or
+  pushes a release. After an interruption use ordinary resume, which preserves completed work.
+- **Done.** The receipt records the store identity, declarations, code, data, knobs, arguments, file links
+  and store sequences. A file link depends only on the linked output's digest. The manifest also depends
+  on the earlier steps' code and data records. A transformer can filter changed keys by its declared
+  interests. When the receipt holds, the runner skips starting the command. See ADR 0362.
 - **Kept.** A failed `release.sh --run` moves its work folder into `<scratch>/bake-failed/<when>-<target>/` and writes `failed.json`
   (the failed step, the commit, the argv); its last line prints the resume command. `--kept-record=FILE` also writes the folder's path
   into FILE. Kept runs older than three days, and all but the newest three, go at the next `--run`.
 - **Resumed.** `bake/release.sh --run --resume=DIR [the same options]` runs the steps of DIR again, each skipped when done.
-  `--from=TAG` first removes TAG's folder and every later one (and the store forgets the transformers they ran), so they run from
-  nothing. `--from=TAG --manual` (the operator's override) also takes every step before TAG that finished in DIR as it is, printing the
+  `--from=TAG` removes TAG's folder and the later folders. The store keeps its transformer cursors. `--from=TAG --manual` (the operator's override) also takes every step before TAG that finished in DIR as it is, printing the
   reason it would run again.
 - **Try one step.** `python3 -m bake.step_folders try TAG --work=DIR [--from-run=KEPT]` runs one step as release.sh would, its in/ from
   DIR's earlier steps or, for a first try, from a run kept in the old layout (its `inputs/`, `land/`, `world/`).
