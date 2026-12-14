@@ -28,7 +28,7 @@ def land_kind(layout, cell):
 def cell_facts(layout):
     if not ground_choice.has_land(layout):
         return None
-    return layout.ground.land.cells
+    return layout.ground.land.land_cells
 
 
 def cell_sea(layout, cell):
@@ -44,7 +44,7 @@ def cell_land(layout, cell):
 def side_bank(layout, rid, side):
     if not ground_choice.has_land(layout):
         return ""
-    banks = layout.ground.land.banks
+    banks = layout.ground.land.side_banks
     if banks is None or not banks.has(BANKS, rid):
         return ""
     return str(banks.value(BANKS, rid, "sides")[side])

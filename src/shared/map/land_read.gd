@@ -22,17 +22,17 @@ static func cell_land(layout: MapLayout, cell: Vector3i) -> bool:
 static func side_bank(layout: MapLayout, id: String, side: int) -> String:
 	if not layout.has_land():
 		return ""
-	if layout.ground.land.banks == null:
+	if layout.ground.land.side_banks == null:
 		return ""
-	if not layout.ground.land.banks.has(BANKS, id):
+	if not layout.ground.land.side_banks.has(BANKS, id):
 		return ""
-	var sides: Variant = layout.ground.land.banks.value(BANKS, id, "sides")
+	var sides: Variant = layout.ground.land.side_banks.value(BANKS, id, "sides")
 	return str(sides[side])
 
 static func cell_facts(layout: MapLayout) -> LandCellFacts:
 	if not layout.has_land():
 		return null
-	return layout.ground.land.cells
+	return layout.ground.land.land_cells
 
 static func land_sampler(layout: MapLayout) -> Callable:
 	return layout.land.sampler

@@ -115,6 +115,30 @@ class LandSurfacePieces(unittest.TestCase):
         self.assertIs(type(out["doors"]["1:e"]["width"]), float)
         self.assertIs(type(out["doors"]["1:e"]["open"]), bool)
 
+    def test_ground_land_uses_land_cells_and_side_banks_and_refuses_missing_pieces(self):
+        folder = land_test.made_land(os.path.join(self.tmp.name, "land_facts"))
+        surface = ws.WorldSurface.of_folder(folder)
+        gl = ws.GroundLand.of_surface(surface)
+        self.assertIs(gl.land_cells, surface.land_cells)
+        self.assertIs(gl.side_banks, surface.side_banks)
+        self.assertFalse(hasattr(gl, "cells"))
+        self.assertFalse(hasattr(gl, "banks"))
+        gl_sampler = ws.GroundLand.of_sampler(surface.sampler())
+        self.assertIs(gl_sampler.land_cells, surface.land_cells)
+        self.assertIs(gl_sampler.side_banks, surface.side_banks)
+        missing_cells = ws.WorldSurface.of_folder(folder)
+        missing_cells.land_cells = None
+        with self.assertRaises(ws.NoLand):
+            ws.GroundLand.of_surface(missing_cells)
+        with self.assertRaises(ws.NoLand):
+            ws.GroundLand.of_sampler(missing_cells.sampler())
+        missing_banks = ws.WorldSurface.of_folder(folder)
+        missing_banks.side_banks = None
+        with self.assertRaises(ws.NoLand):
+            ws.GroundLand.of_surface(missing_banks)
+        with self.assertRaises(ws.NoLand):
+            ws.GroundLand.of_sampler(missing_banks.sampler())
+
 
 if __name__ == "__main__":
     unittest.main()

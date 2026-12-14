@@ -25,7 +25,7 @@ def on_land(rooms, land_cells=(), claimed=()):
     for x, y in land_cells:
         bits[(NORTH - y) * WIDE + (x - WEST)] |= ws.LandCellFacts.LAND
     layout.land.props["sampler"] = Opaque("callable", "WorldSurface::height_at")
-    layout.ground.land.props.update(source=2, cells=ws.LandCellFacts(WEST, NORTH, WIDE, DEEP, bytes(bits)), surface=None)
+    layout.ground.land.props.update(source=2, land_cells=ws.LandCellFacts(WEST, NORTH, WIDE, DEEP, bytes(bits)), surface=None)
     layout.props["claimed"] = GodotObject("RoomClaims", {"cells": {"": {Vector3i(x, y, 0): "space:a" for x, y in claimed}}})
     return catalogue, overlay, layout
 

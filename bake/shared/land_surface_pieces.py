@@ -113,7 +113,7 @@ def main(argv=None):
     parser.add_argument("--store", default=None)
     a = parser.parse_args(argv)
     files = list(LAND_FILES)
-    if a.stage == "world" and os.path.isfile(os.path.join(a.land, "ledges.var")):
+    if a.stage == "world":
         files.append("ledges.var")
     total, changed = put_folder(a.store or paths.bake_store(), a.stage, a.land, files=tuple(files))
     print("land_surface.%s: %d pieces (%d changed) from %s" % (a.stage, total, changed, a.land))

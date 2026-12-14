@@ -332,19 +332,25 @@ class WorldRows:
                 raise NoLand("WorldRows %s: missing required table %s" % (self.path, needed))
 
 
+class SampledFacts:
+    def __init__(self, land_cells=None, side_banks=None):
+        self.land_cells = land_cells
+        self.side_banks = side_banks
+
+
 class GroundLand:
     def __init__(self):
         self.source, self.surface, self.sampler, self.image, self.cuts = NO_LAND, None, gv.NULL_CALLABLE, None, None
         self.per, self.west, self.north, self.wide, self.deep = 1, 0, 0, 0, 0
-        self.holder, self.cells, self.banks = None, None, None
+        self.holder, self.land_cells, self.side_banks = None, None, None
 
     @classmethod
     def of_surface(cls, loaded):
         made = cls()
         made.surface = loaded
-        made.facts_of(loaded)
         if loaded is None or not loaded.loaded or loaded.fine is None:
             return made
+        made._take_surface_facts(loaded)
         made.source, made.image, made.cuts, made.per = FINE, loaded.fine, loaded.cuts, FINE_PER_CELL
         made.west, made.north, made.wide, made.deep = loaded.west, loaded.north, loaded.width, loaded.height
         return made
@@ -354,13 +360,23 @@ class GroundLand:
         made = cls()
         if reads != gv.NULL_CALLABLE:
             made.source, made.sampler = SAMPLER, reads
-            made.facts_of(reads.get_object())
+            holder = reads.get_object()
+            made.holder = holder
+            if isinstance(holder, WorldSurface):
+                made._take_surface_facts(holder)
+            elif isinstance(holder, SampledFacts):
+                made.land_cells = holder.land_cells
+                made.side_banks = holder.side_banks
         return made
 
-    def facts_of(self, land):
-        self.holder = land
-        self.cells = getattr(land, "land_cells", None)
-        self.banks = getattr(land, "side_banks", None)
+    def _take_surface_facts(self, surface):
+        self.holder = surface
+        if surface.land_cells is None:
+            raise NoLand("%s: missing required land_cells" % (surface.bake_dir or "WorldSurface"))
+        if surface.side_banks is None:
+            raise NoLand("%s: missing required side_banks" % (surface.bake_dir or "WorldSurface"))
+        self.land_cells = surface.land_cells
+        self.side_banks = surface.side_banks
 
 
 class WorldSurface:

@@ -59,16 +59,11 @@ class Land:
             self._held[name] = make()
         return self._held[name]
 
-    def _json(self, name, fallback=None):
+    def _json(self, name):
         if self._surface is not None:
-            if fallback is not None and not self._surface.has_pack(name):
-                return fallback
             return self._surface.read_json(name)
         from bake.shared import godot_variant, paths
-        path = os.path.join(self.folder, name)
-        if fallback is not None and not os.path.exists(path):
-            return fallback
-        return godot_variant.whole_numbers(paths.read_json(path))
+        return godot_variant.whole_numbers(paths.read_json(os.path.join(self.folder, name)))
 
     @property
     def world(self):
@@ -106,7 +101,7 @@ class Land:
     def ledges(self):
         def courses():
             held = {}
-            for entry in self._json("ledges.json", {}).get("ledges") or []:
+            for entry in self._json("ledges.json").get("ledges") or []:
                 rooms = sorted(str(room) for room in entry.get("rooms") or [])
                 held["|".join(rooms)] = [tuple(float(n) for n in point) for point in entry.get("course") or []]
             return held
@@ -114,11 +109,7 @@ class Land:
 
     @property
     def ledges_shipped(self):
-        if "ledges_shipped" in self._held:
-            return self._held["ledges_shipped"]
-        if self._surface is not None:
-            return self._surface.has_pack("ledges.json")
-        return os.path.exists(os.path.join(self.folder, "ledges.json"))
+        return self._once("ledges_shipped", lambda: "ledges" in self._json("world.json"))
 
     @property
     def water_levels(self):
@@ -142,13 +133,16 @@ class Land:
                                               -np.asarray(zs, np.float64) / CELL).tolist()
 
 
-class SampledLand(Land):
-    def __init__(self, folder, cells=None):
-        Land.__init__(self, folder)
+class SampledLand:
+    def __init__(self, folder="", cells=None):
+        self.folder = folder
         self.cells = cells or {}
-
-    def _json(self, name, fallback=None):
-        return Land._json(self, name, {} if fallback is None else fallback)
+        self.plates = {}
+        self.fixed = {}
+        self.water_rooms = {}
+        self.water_levels = []
+        self.ledges = {}
+        self.ledges_shipped = False
 
     def _cell(self, x, y):
         west, _east, _south, north = self.cells["box"]
