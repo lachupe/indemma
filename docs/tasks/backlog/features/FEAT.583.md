@@ -245,3 +245,16 @@ an order to the coordinator. A session's following tickets are not known to any 
 last event and its last state note. Landings read from history are matched to their changelog line by time and can be
 off by one landing. The topic list itself waits for the user's answer (the proposal of 2026-12-09) and for tickets
 that name their topic.
+
+## Track archive (2026-12-14)
+
+The user requested a Done or Archive subfolder in every track. ADR 0358 records the decision.
+The status page groups final records under Done / Archive automatically, including in topics,
+and keeps reopened records active. Existing final statuses remain the only closure rule.
+The main-track audit found that landing notes and record stages differ: PERF.99 has landed
+but its record is open; UX records still include shots and gate stages; bake records remain
+open or fixing. These were reported without closing tickets on landing evidence alone.
+
+Validation: the 66 existing status board/page tests pass. A rendered-view check covered
+done and superseded placement, active records, empty archives, nested topics and reopening.
+The full landing gate waits outside the queue until the active baseline package finishes.

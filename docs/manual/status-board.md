@@ -92,7 +92,12 @@ sent reads **you**.
 | Acceptance | each ticket at stage `user` with its pictures (click to enlarge; arrow keys, Esc), its hand-over note and Accept / Not yet; each ticket question or decision with its recommended option and You decide / Submit / Do not understand, let's talk |
 | Communication | every message, note, question and response of the board, newest first, as threads (from → to, topic, about, ID, time; long ones open with "more"); your unread ones marked "new", with "Mark N read"; the form that sends as the user |
 | Landings | branches landed per day and the last landings with their changelog lines, beside the queue (waiting, in progress, landed) |
-| Tracks and topics | the tracks and topics of docs/plan/goals.md, each opening into its tickets on a 60-day line, and the session cards with their backlogs |
+| Tracks and topics | the tracks and topics of docs/plan/goals.md, each opening into active tickets on a 60-day line, a collapsible Done / Archive folder for finished tickets, and the session cards with their backlogs |
+
+Every track and topic has a Done / Archive folder, including when empty. Tickets whose record on main is `done` or
+`superseded` appear there automatically; reopening a record returns it to the active list. The totals and progress bar
+include both lists. A landed branch alone does not close a ticket; verification and acceptance still follow the record's
+existing rules. This folder groups the view, without moving or copying ticket files.
 
 Priority: every ticket row (session backlogs, the tickets of a track or topic, Acceptance, the ticket rows of waits on
 you) shows P0 P1 P2 P3 with the record's priority pressed. A click writes one `priority` event as the user, addressed to

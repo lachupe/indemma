@@ -531,9 +531,16 @@ def tracks(board: dict, now: datetime.datetime, live: bool = False) -> str:
         bar = (f'<span class="bar">{marks}</span> '
                f'<span class="dim">{closed} of {len(said)} closed</span>') if said else '<span class="dim">no ticket of its own</span>'
         head = f'<b>{e(track["name"])}</b>' if track["level"] == "goal" else e(track["name"])
-        lanes = "".join(ticket_lane(t, board, now, flights, track["level"] + track["name"], live) for t in said)
+        active = [t for t in said if t["column"] != "closed"]
+        finished = [t for t in said if t["column"] == "closed"]
+        identity = track["level"] + track["name"]
+        lanes = "".join(ticket_lane(t, board, now, flights, identity, live) for t in active)
+        archive = (f'<details class="archive" id="{key("archive", track["level"], track["name"])}">'
+                   f'<summary>Done / Archive <span class="dim">({len(finished)})</span></summary>'
+                   + "".join(ticket_lane(t, board, now, flights, identity, live) for t in finished)
+                   + '</details>')
         return (f'<details class="track" id="{key("track", track["level"], track["name"])}"><summary>{head} '
-                f'<span class="dim">· {e(track["who"])}</span> {bar}</summary><div>{lanes}{inner}</div></details>')
+                f'<span class="dim">· {e(track["who"])}</span> {bar}</summary><div>{lanes}{inner}{archive}</div></details>')
 
     for goal in goals:
         out.append(line(goal, "".join(line(topic) for topic in topics) if goal is home else ""))
