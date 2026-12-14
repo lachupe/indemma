@@ -278,6 +278,28 @@ class Record(Fixture):
             self.assertFalse(code_ran.unchanged(held, self.root), name)
             write(self.path("tables"), was)
 
+    def test_a_module_handed_on_brings_the_modules_it_re_exports_from(self):
+        write(self.path("helper"), "def read(module):\n    return module.TABLE['up']\n")
+        write(self.path("relay_table"), "from .tables import TABLE\n")
+        write(self.path("hands"), "from . import helper, relay_table\n\n\ndef read():\n    return helper.read(relay_table)\n")
+        read = __import__(self.pkg + ".hands", fromlist=["read"]).read
+        with self.step():
+            self.assertEqual(read(), 2.0)
+            held = code_ran.code()
+        self.assertIn(self.pkg + "/tables.py", held)
+        self.rewrite("tables", "2.0", "3.0")
+        self.assertFalse(code_ran.unchanged(held, self.root))
+
+    def test_an_import_of_a_name_declared_global_binds_in_the_module(self):
+        write(self.path("late_global"), "tables = None\n\n\ndef initialize():\n    global tables\n    from . import tables\n\n\n"
+              "def read():\n    return tables.TABLE['up']\n")
+        late = __import__(self.pkg + ".late_global", fromlist=["read"])
+        late.initialize()
+        with self.step():
+            self.assertEqual(late.read(), 2.0)
+            held = code_ran.code()
+        self.assertIn(self.pkg + "/tables.py", held)
+
     def test_a_lazy_import_that_did_not_run_counts_not_its_package(self):
         write(self.path("lazy_pkg"), "def run(flag):\n    if flag:\n        from . import never\n        return never.VALUE\n    return 0\n")
         lazy = __import__(self.pkg + ".lazy_pkg", fromlist=["run"])
