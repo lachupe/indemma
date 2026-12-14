@@ -8,6 +8,7 @@ import tempfile
 import unittest
 
 from bake.layout_py import found_fresh, found_review
+from bake.shared import found_layer
 
 FIXTURE = os.path.join(os.path.dirname(os.path.abspath(__file__)), "data", "found_review")
 GODOT = os.path.join(FIXTURE, "godot")
@@ -47,7 +48,7 @@ class Decide(unittest.TestCase):
         self.assertEqual(found_fresh.stale_reason(self.found, self.work), "", "the run's record names the file as written")
 
     def test_reject_writes_what_godot_writes(self):
-        self.decide("reject", [1, 2, 3, 5, 9, 13], why="the hand's name stays")
+        self.decide("reject", [1, 2, 3, 5, 9, 13, 15, 17, 19, 20], why="the hand's name stays")
         self.assert_as_godot("reject", {"found.json": self.found, "spaces.json": self.spaces,
                                         "found.diff.json": os.path.join(self.work, "found.diff.json")})
 
@@ -77,7 +78,7 @@ class Decide(unittest.TestCase):
     def test_review_lists_the_open_entries_flagged_and_by_type(self):
         text = found_review.review(self.found, self.work, {})
         self.assertTrue(text.startswith("added:\n   1  space:d-new 2 rooms  why 1\n   2  space:e-new 1 rooms [maze]  why 2\n"), text)
-        self.assertIn("14 open entries", text)
+        self.assertIn("20 open entries", text)
         self.assertEqual(found_review.review(self.found, self.work, {"type": "sky", "json": True}).count('"type":"sky"'), 2)
 
     def test_partial_accept_holds_header_until_all_entries_decided(self):
@@ -124,12 +125,32 @@ class Decide(unittest.TestCase):
         done = found_review.read_found(self.found)
         self.assertEqual(done["found"]["made"], "2026-12-13T09:00:00")
         self.assertEqual(done["facts"]["aloft"], [])
-        self.assertEqual(done["facts"]["chamber"], [])
+        self.assertEqual(done["facts"]["chamber"], ["mm:60"])
         self.assertEqual(done["held"]["mm:20"]["aloft"]["why"], "keep aloft and chamber as stored")
         self.assertEqual(done["held"]["mm:30"]["chamber"]["why"], "keep aloft and chamber as stored")
         bad = found_review.read_found(self.found)
         bad["facts"]["masonry"]["mm:10"] = "not-a-dict"
         self.assertTrue(found_review.validate(bad))
+
+    def test_maze_only_accept_leaves_found_layer_sum_unchanged(self):
+        stored = found_review.read_found(self.found)
+        stored["facts"].pop("sky", None)
+        found_review.write_text(self.found, found_review.layout_found.layout_text(stored))
+        self.record()
+        next_doc = found_review.read_found(os.path.join(self.work, "found.next.json"))
+        next_doc["facts"]["sky"] = {}
+        found_review.write_text(os.path.join(self.work, "found.next.json"), found_review.layout_found.layout_text(next_doc))
+        entries = [
+            {"after": True, "before": None, "evidence": "", "flags": [], "hand": [],
+             "hash": "1717171717171717", "id": "mm:3", "n": 1, "rule_id": "", "type": "maze", "value": True},
+        ]
+        found_review.write_text(os.path.join(self.work, "found.diff.json"), found_review.diff_text(entries))
+        before = found_layer.sum_of(self.found)
+        self.decide("accept", [], all=True)
+        after = found_layer.sum_of(self.found)
+        self.assertEqual(after, before)
+        done = found_review.read_found(self.found)
+        self.assertEqual(done["facts"]["maze"], ["mm:3", "mm:5"])
 
 
 if __name__ == "__main__":

@@ -28,6 +28,7 @@ REL = "data/overlays/found.json"
 PATH = os.path.join(PROJECT, REL)
 HEADER = ("format", "steps")
 FACTS = ("chamber", "masonry", "sky")
+OPTIONAL_EMPTY_FACTS = {"sky": {}}
 WHOLE = ("rooms", "spaces", "schema", "world")
 BAKE_LEFT_OUT = ("held", "layers", "map", "rooms")
 HEADER_STAMPS = ("layers", "rules")
@@ -45,7 +46,11 @@ def view(doc):
         out["bake"] = {name: value for name, value in bake.items() if name not in BAKE_LEFT_OUT}
     facts = doc.get("facts")
     if isinstance(facts, dict):
-        out["facts"] = {name: facts[name] for name in FACTS if name in facts}
+        selected = {name: facts[name] for name in FACTS if name in facts}
+        for name, empty in OPTIONAL_EMPTY_FACTS.items():
+            if selected.get(name) == empty:
+                selected.pop(name)
+        out["facts"] = selected
     return out
 
 

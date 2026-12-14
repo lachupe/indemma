@@ -1,14 +1,9 @@
 class_name FoundReview
 extends RefCounted
 
-## The diff types about a space's field, and the field each changes.
 const SPACE_TYPES: Dictionary = {"rooms": "rooms", "front": "front", "name": "name", "kind": "kind", "parent": "parent"}
-
-## The "said" entry: what the rules say of a kept space beside the fields above (its evidence, notes, rules, skies, icon,
-## flags ...), as one value, so that an accept never leaves a space's rooms the rules' new ones and its words their old.
 const SAID: String = "said"
 
-## The fields of a stored space a "said" entry carries: every one but those SPACE_TYPES names.
 static func said_of(space: Dictionary) -> Dictionary:
 	var said: Dictionary = {}
 	for field: Variant in space:
@@ -16,18 +11,8 @@ static func said_of(space: Dictionary) -> Dictionary:
 			said[field] = space[field]
 	return said
 
-## S-16's flags, which a review lists first.
 const FLAGS: Array[String] = ["split place", "single room", "small patch", "opens into a building", "storeys disagree", "maze"]
 
-# --- The file -------------------------------------------------------------------------------------------------------
-
-## What a run proposes: a list of entries, one per change from the stored file `stored` to the run's `next` (its
-## spaces by their matched ids, FoundLayer.renamed()), numbered from 1, in FoundLayer.TYPES order with the flagged first in each type. Each
-## entry has `n`, `id`, `type`, `before`, `after` (for `rooms` the member counts and the keys `added` and `removed`),
-## `value` (what accepting writes), `rule_id`, `flags`, `evidence`, `hand` (what the shipped `layers` say of it, by
-## layer name) and `hash` (of `value`). Left out: a proposal whose hash `held` has for that id and type (a reviewed
-## rejection), and an added space a layer has rejected (`state: "rejected"`). `matched` (FoundMatch.match_ids()) adds where a
-## gone space's rooms went and where a new one split from.
 static func diff(stored: Dictionary, next: Dictionary, matched: Dictionary = {}, layers: Dictionary = {}) -> Array[Dictionary]:
 	var entries: Array[Dictionary] = []
 	var before: Dictionary = stored.get("spaces", {})
@@ -80,8 +65,6 @@ static func diff(stored: Dictionary, next: Dictionary, matched: Dictionary = {},
 		var position: Dictionary = (new_position if new_position != null else old_position) as Dictionary
 		entries.append(proposal(str(key), "moved" if new_position != null else "unmoved", old_position, new_position,
 			new_position, {"rule_id": position.get("rule", "")}, str(position.get("evidence", ""))))
-	# A room's facts the layout reads beside a rule's move (R.4 landing 5): the move's front room and order (`move`), the
-	# bridge a river runs under (`under`), the banks of a room a deck may stand in (`banks`). One entry for the lot.
 	for key: Variant in keys:
 		var old_facts: Variant = (rooms_before.get(key, {}) as Dictionary).get("found")
 		var new_facts: Variant = (rooms_after.get(key, {}) as Dictionary).get("found")
@@ -149,7 +132,6 @@ static func diff(stored: Dictionary, next: Dictionary, matched: Dictionary = {},
 		kept[index]["n"] = index + 1
 	return kept
 
-## One diff entry; `about` is the space (or the room's record) it reads its rule id and flags from.
 static func proposal(id: String, type: String, before: Variant, after: Variant, value: Variant, about: Dictionary, evidence: String) -> Dictionary:
 	var flags: Array = []
 	for flag: Variant in about.get("flags", []):
@@ -158,8 +140,6 @@ static func proposal(id: String, type: String, before: Variant, after: Variant, 
 	return {"n": 0, "id": id, "type": type, "before": before, "after": after, "value": value,
 		"rule_id": str(about.get("rule_id", "")), "flags": flags, "evidence": evidence, "hand": [], "hash": value_hash(value)}
 
-## A value with its lists of keys sorted, so that the same members in another order are the same proposal; a space's
-## entry has its `rooms` and `own` sorted.
 static func sorted_value(value: Variant) -> Variant:
 	if value is Array:
 		var copy: Array = (value as Array).duplicate(true)
@@ -174,11 +154,9 @@ static func sorted_value(value: Variant) -> Variant:
 		return copy
 	return value
 
-## The hash a held rejection is recorded by: of the value written on one line, keys sorted.
 static func value_hash(value: Variant) -> String:
 	return OverlayIO.inline(value).md5_text().left(16)
 
-## The ids a layer has turned down (`state: "rejected"`), over `layers` ({name: file as written}).
 static func rejected_ids(layers: Dictionary) -> Dictionary:
 	var result: Dictionary = {}
 	for name: Variant in layers:
@@ -188,7 +166,6 @@ static func rejected_ids(layers: Dictionary) -> Dictionary:
 				result[str(id)] = true
 	return result
 
-## What each shipped layer says of a space or a room `id`: the fields of its entry, and the rooms placed in its frame.
 static func hand_notes(id: String, layers: Dictionary) -> Array:
 	var notes: Array = []
 	var names: Array = layers.keys()
@@ -204,7 +181,6 @@ static func hand_notes(id: String, layers: Dictionary) -> Array:
 		var framed: int = 0
 		var rooms: Dictionary = layer.get("rooms", {})
 		for key: Variant in rooms:
-			# As written: a `local` of the space (schema 4), or a position or size framed by it (a layer of schema 3).
 			for pair: Array in [["local", "space"], ["position", "frame"], ["size", "frame"]]:
 				var line: Variant = (rooms[key] as Dictionary).get(pair[0]) if rooms[key] is Dictionary else null
 				if line is Dictionary and str((line as Dictionary).get(pair[1], "")) == id:
@@ -214,7 +190,6 @@ static func hand_notes(id: String, layers: Dictionary) -> Array:
 			notes.append("%s: places %d room%s in its frame" % [name, framed, "" if framed == 1 else "s"])
 	return notes
 
-## The review's lines (`found review`): one per entry, flagged first within each type as diff() orders them.
 static func review_lines(entries: Array[Dictionary]) -> PackedStringArray:
 	var lines: PackedStringArray = []
 	var type: String = ""
@@ -237,7 +212,6 @@ static func review_lines(entries: Array[Dictionary]) -> PackedStringArray:
 		lines.append("%4d  %s %s%s  %s%s" % [change["n"], change["id"], what, flags, change["evidence"], hand])
 	return lines
 
-## The entries numbered `numbers`, and with `unflagged` every entry without a flag besides.
 static func pick(entries: Array[Dictionary], numbers: Array[int], unflagged: bool = false) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	for change: Dictionary in entries:
@@ -245,71 +219,71 @@ static func pick(entries: Array[Dictionary], numbers: Array[int], unflagged: boo
 			result.append(change)
 	return result
 
-## Accepting entries writes their `value` into the found file `found`: an added space is stored, a gone one leaves
-## `spaces` and its id goes to `retired` for good, a changed field takes the value (or goes, for none), a moved room
-## takes the position, an unmoved one loses it, a room's `found` facts are set or cleared, a sky is set or cleared. A
-## rejection held for that id and type is dropped, since the stored value is now the proposal.
 static func accept(found: Dictionary, entries: Array[Dictionary]) -> void:
 	var spaces: Dictionary = found.get_or_add("spaces", {})
 	var rooms: Dictionary = found.get_or_add("rooms", {})
 	for change: Dictionary in entries:
 		var id: String = change["id"]
 		var value: Variant = change["value"]
-		match str(change["type"]):
-			"added":
-				spaces[id] = (value as Dictionary).duplicate(true)
-			"gone":
-				spaces.erase(id)
-				var retired: Array = found.get_or_add("retired", [])
-				if not id in retired:
-					retired.append(id)
-					retired.sort()
-			"moved":
-				var room: Dictionary = rooms.get_or_add(id, {})
-				room["position"] = (value as Dictionary).duplicate(true)
-			"unmoved":
-				if rooms.get(id) is Dictionary:
-					(rooms[id] as Dictionary).erase("position")
-					if (rooms[id] as Dictionary).is_empty():
-						rooms.erase(id)
-			"found":
-				if value != null:
-					var facts_of: Dictionary = rooms.get_or_add(id, {})
-					facts_of["found"] = (value as Dictionary).duplicate(true)
-				elif rooms.get(id) is Dictionary:
-					(rooms[id] as Dictionary).erase("found")
-					if (rooms[id] as Dictionary).is_empty():
-						rooms.erase(id)
-			"sky", "masonry":
-				var bucket: Dictionary = (found.get_or_add("facts", {}) as Dictionary).get_or_add(str(change["type"]), {})
+		var kind: String = str(change["type"])
+		if FoundLayer.FACTS.has(kind):
+			var facts: Dictionary = found.get_or_add("facts", {})
+			if FoundLayer.FACTS[kind] == "keyed":
+				var bucket: Dictionary = facts.get_or_add(kind, {})
 				if value == null:
 					bucket.erase(id)
 				else:
 					bucket[id] = value.duplicate(true) if (value is Array or value is Dictionary) else value
-			"maze", "aloft", "chamber":
-				var bucket: Array = (found.get_or_add("facts", {}) as Dictionary).get_or_add(str(change["type"]), [])
+			else:
+				var bucket: Array = facts.get_or_add(kind, [])
 				if value == null or (value is bool and not value):
 					while id in bucket:
 						bucket.erase(id)
 				elif not id in bucket:
 					bucket.append(id)
 					bucket.sort()
-			SAID:
-				if not spaces.get(id) is Dictionary:
-					continue
-				var space: Dictionary = spaces[id]
-				for field: Variant in said_of(space):
-					space.erase(field)
-				for field: Variant in (value as Dictionary):
-					space[field] = value[field].duplicate(true) if (value[field] is Array or value[field] is Dictionary) else value[field]
-			_:
-				if not spaces.get(id) is Dictionary:
-					continue
-				var field: String = SPACE_TYPES[str(change["type"])]
-				if value == null:
-					(spaces[id] as Dictionary).erase(field)
-				else:
-					spaces[id][field] = value.duplicate(true) if (value is Array or value is Dictionary) else value
+		else:
+			match kind:
+				"added":
+					spaces[id] = (value as Dictionary).duplicate(true)
+				"gone":
+					spaces.erase(id)
+					var retired: Array = found.get_or_add("retired", [])
+					if not id in retired:
+						retired.append(id)
+						retired.sort()
+				"moved":
+					var room: Dictionary = rooms.get_or_add(id, {})
+					room["position"] = (value as Dictionary).duplicate(true)
+				"unmoved":
+					if rooms.get(id) is Dictionary:
+						(rooms[id] as Dictionary).erase("position")
+						if (rooms[id] as Dictionary).is_empty():
+							rooms.erase(id)
+				"found":
+					if value != null:
+						var facts_of: Dictionary = rooms.get_or_add(id, {})
+						facts_of["found"] = (value as Dictionary).duplicate(true)
+					elif rooms.get(id) is Dictionary:
+						(rooms[id] as Dictionary).erase("found")
+						if (rooms[id] as Dictionary).is_empty():
+							rooms.erase(id)
+				SAID:
+					if not spaces.get(id) is Dictionary:
+						continue
+					var space: Dictionary = spaces[id]
+					for field: Variant in said_of(space):
+						space.erase(field)
+					for field: Variant in (value as Dictionary):
+						space[field] = value[field].duplicate(true) if (value[field] is Array or value[field] is Dictionary) else value[field]
+				_:
+					if not spaces.get(id) is Dictionary:
+						continue
+					var field: String = SPACE_TYPES[kind]
+					if value == null:
+						(spaces[id] as Dictionary).erase(field)
+					else:
+						spaces[id][field] = value.duplicate(true) if (value is Array or value is Dictionary) else value
 		var held: Dictionary = found.get("held", {})
 		if held.get(id) is Dictionary:
 			(held[id] as Dictionary).erase(change["type"])
@@ -331,11 +305,6 @@ static func ensure_facts(found: Dictionary, next: Dictionary) -> bool:
 		added = true
 	return added
 
-## Rejecting entries (answer 8): an added space is turned down in the hand's spaces layer `spaces_layer` (as written,
-## data/overlays/spaces.json) as `{"state": "rejected", "origin": "hand", "evidence": why}`, the form its rejections
-## have today, so the load needs nothing new; any other entry keeps the stored value and is held in `found`, by id and
-## type, with the proposal's hash, `why` and the date `on`, so that the next run does not ask it again (diff()). A
-## rejected `gone` keeps the space as it was, frozen.
 static func reject(found: Dictionary, spaces_layer: Dictionary, entries: Array[Dictionary], why: String, on: String) -> void:
 	for change: Dictionary in entries:
 		var id: String = change["id"]
@@ -346,14 +315,12 @@ static func reject(found: Dictionary, spaces_layer: Dictionary, entries: Array[D
 		var held: Dictionary = (found.get_or_add("held", {}) as Dictionary).get_or_add(id, {})
 		held[change["type"]] = {"proposed": str(change["hash"]), "why": why, "on": on}
 
-## The diff as `found.diff.json` holds it: a list, an entry to a line.
 static func diff_text(entries: Array[Dictionary]) -> String:
 	var lines: PackedStringArray = []
 	for change: Dictionary in entries:
 		lines.append("\t" + OverlayIO.inline(change))
 	return "[\n" + ",\n".join(lines) + "\n]\n" if not lines.is_empty() else "[]\n"
 
-## A diff written by diff_text(), or [] with the reason in `errors`.
 static func read_diff(path: String, errors: Array[String]) -> Array[Dictionary]:
 	var result: Array[Dictionary] = []
 	var parsed: Variant = JsonFile.read_quiet(path)
@@ -366,5 +333,3 @@ static func read_diff(path: String, errors: Array[String]) -> Array[Dictionary]:
 			change["n"] = int(change.get("n", 0))
 			result.append(change)
 	return result
-
-# --- Step 6: the placement answers (R.4 landing 6) ------------------------------------------------------------------

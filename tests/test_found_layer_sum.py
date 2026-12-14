@@ -153,6 +153,17 @@ class Layer(Folder):
             held = self.sums()
             self.write(floats(big))
             self.assertEqual(self.sums(), held)
+        for name, empty in found_layer.OPTIONAL_EMPTY_FACTS.items():
+            with self.subTest("absent and empty optional fact %s are the same bake data" % name):
+                absent = copy.deepcopy(FOUND)
+                absent["facts"].pop(name, None)
+                self.write(absent)
+                held = self.sums()
+                with_empty = copy.deepcopy(absent)
+                with_empty["facts"][name] = copy.deepcopy(empty)
+                self.write(with_empty)
+                self.assertEqual(self.sums(), held)
+                self.assertEqual(found_layer.view(absent), found_layer.view(with_empty))
 
     def test_a_part_no_step_reads_is_no_change(self):
         self.write(FOUND)
