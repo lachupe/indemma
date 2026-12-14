@@ -864,10 +864,11 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 		var children: Array[int] = []
 		for child: Node in holder.get_children():
 			children.append(child.get_instance_id())
-		var redraw: Callable = redress.bind(holder.get_instance_id(), children, spec, appearance, slot)
+		var redraw: Callable = redress.bind(holder.get_instance_id(), children, spec, appearance, slot, extent.size.y)
 		KitLoad.when_in(paths, room.queue_prop.bind(redraw))
 
-static func redress(room: MapRoomView, id: int, children: Array[int], spec: Dictionary, appearance: String, slot: Dictionary) -> bool:
+static func redress(room: MapRoomView, id: int, children: Array[int], spec: Dictionary, appearance: String,
+		slot: Dictionary, height: float) -> bool:
 	var holder := instance_from_id(id) as Node3D
 	if holder == null or not room.is_ancestor_of(holder) or holder.is_queued_for_deletion():
 		return false
@@ -879,7 +880,6 @@ static func redress(room: MapRoomView, id: int, children: Array[int], spec: Dict
 		var child := instance_from_id(key) as Node
 		holder.remove_child(child)
 		child.queue_free()
-	var previous: AABB = holder.get_meta("extent")
 	dress(holder, spec, appearance, slot, room, false)
 	if slot.has("fresco"):
 		PropWallArt.lay_fresco(holder, float(slot["fresco"]))
@@ -887,7 +887,7 @@ static func redress(room: MapRoomView, id: int, children: Array[int], spec: Dict
 		var extent: AABB = extent_of(holder)
 		if extent.size.y > 0.0:
 			fit_exact(holder, extent)
-			holder.scale *= previous.size.y / extent.size.y
+			holder.scale *= height / extent.size.y
 	var landmark: Array = room.get_meta(DialRanks.LANDMARK, [])
 	if not landmark.is_empty() and (landmark[0] as WeakRef).get_ref() == holder:
 		landmark[3] = holder.find_children("*", "MeshInstance3D", true, false)

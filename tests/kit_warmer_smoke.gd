@@ -1,6 +1,14 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+class RoomWarmer:
+	extends KitWarmer
+
+	var files := PackedStringArray()
+
+	func room_files(_id: String) -> PackedStringArray:
+		return files
+
 class OrderReader:
 	extends KitLoad.Reader
 
@@ -72,14 +80,14 @@ func rooms_before_the_kit(paths: Array[String], reader: OrderReader) -> void:
 	check(warmer.busy() == KitWarmer.IN_FLIGHT_MOST + 2, "what is left waits its turn (%d)" % warmer.busy())
 
 func houses_before_rooms(paths: Array[String], reader: OrderReader) -> void:
-	var warmer := KitWarmer.new()
+	var warmer := RoomWarmer.new()
 	warmer.enabled = true
 	warmer.follow(MapCatalogue.new(), MapOverlay.new())
 	var house_file: String = paths[KitWarmer.IN_FLIGHT_MOST + 1]
 	var room_file: String = paths[KitWarmer.IN_FLIGHT_MOST + 2]
 	warmer.space_files[&"house"] = PackedStringArray([house_file])
 	warmer.want(paths[0])
-	warmer._room_paths["here"] = PackedStringArray([room_file])
+	warmer.files = PackedStringArray([room_file])
 	warmer.want(room_file, true)
 	warmer.scan([&"house"], ["here"], -1)
 	check(not warmer.space_read(&"house"), "a house whose model is not read yet waits")
@@ -91,12 +99,12 @@ func houses_before_rooms(paths: Array[String], reader: OrderReader) -> void:
 	check(warmer.space_read(&"house"), "once its model is in, the house may be placed")
 
 func queued_across_scans(paths: Array[String], reader: OrderReader) -> void:
-	var warmer := KitWarmer.new()
+	var warmer := RoomWarmer.new()
 	warmer.enabled = true
 	warmer.follow(MapCatalogue.new(), MapOverlay.new())
 	var count: int = KitWarmer.IN_FLIGHT_MOST + 3
 	var files := PackedStringArray(paths.slice(0, count))
-	warmer._room_paths["here"] = files
+	warmer.files = files
 	warmer.arrive(["here"])
 	warmer.scan([], ["here"], -1)
 	warmer.scan([&"unseen"], ["here"], Time.get_ticks_usec())
