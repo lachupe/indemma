@@ -1,5 +1,5 @@
 # 0354 — The bake keys found.json by the data it reads
-Status: accepted
+Status: accepted; superseded in part by [0356](0356-data-is-never-code-in-a-step-s-key.md) (Decision 2's Godot code stamp, the last Consequences bullet: found.json is in no code key)
 Date: 2026-12-14
 Tags: bake, architecture
 

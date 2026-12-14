@@ -179,7 +179,7 @@ class Runs(unittest.TestCase):
 
 class Freshness(unittest.TestCase):
     def test_every_house_model_a_layer_names_is_in_the_steps_key(self):
-        from bake.inputs.overlay_defaults import DEFAULTS
+        from bake.shared.overlay_defaults import DEFAULTS
         from bake.room_rules.room_facts import overlay
         from bake.shared import manifest
         named = set()

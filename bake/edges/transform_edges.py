@@ -107,9 +107,9 @@ def held(tx):
 
 
 def changed_since(tx, catalogue):
-    from bake.shared import code_ran, manifest
+    from bake.shared import code_ran
     state = tx.step(NAME)
-    if not code_ran.Kept(tx, NAME, state["code"], manifest.static_code(NAME)).current:
+    if not code_ran.Kept.of(tx, NAME, state["code"]).fresh():
         return per_room.ALL
     return tokens_of(tx.changed(INPUTS, state["seen"]), catalogue)
 

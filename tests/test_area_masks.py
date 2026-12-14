@@ -13,7 +13,8 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake.inputs import area_masks, overlay_defaults  # noqa: E402
+from bake.inputs import area_masks  # noqa: E402
+from bake.shared import overlay_defaults  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 
 

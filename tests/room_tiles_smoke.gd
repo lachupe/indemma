@@ -28,9 +28,38 @@ func run() -> void:
 	check(chosen.values().any(func(k: String) -> bool: return k.begins_with(GroundProducer.LAND))
 		and chosen.values().any(func(k: String) -> bool: return k.begins_with(GroundProducer.WATER)), "land and water grounds are made: %s" % [chosen])
 	round_trip(chosen, "room_tiles")
+	own_data_moves_its_room_only(chosen.keys())
 	print("room_tiles_smoke: %s" % [chosen])
 	print("room_tiles_smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+func stamps_of(ids: Array) -> Dictionary:
+	var knowledge := RecordingKnowledge.new()
+	var out: Dictionary = {}
+	for id: String in ids:
+		var room: Dictionary = RoomEmit.entry(catalogue, overlay, id, knowledge, {})
+		for family: String in room.get("families", {}):
+			out[id + "|" + family] = room["families"][family]["stamp"]
+	return out
+
+func own_data_moves_its_room_only(ids: Array) -> void:
+	var before: Dictionary = stamps_of(ids)
+	var looks: Dictionary = {}
+	for id: String in ids:
+		looks[id] = overlay.resolve(catalogue, id)
+	var edited: String = str(ids[0])
+	(looks[edited] as Dictionary)["note"] = "one room's own data edited"
+	var rule_was: Callable = overlay.look_rule
+	overlay.look_rule = func(_overlay: MapOverlay, _map: MapCatalogue, id: String) -> Dictionary:
+		return (looks.get(id, {}) as Dictionary).duplicate(true)
+	var after: Dictionary = stamps_of(ids)
+	overlay.look_rule = rule_was
+	check_eq(after.keys(), before.keys(), "an overlay edit keeps the rooms' families")
+	for key: String in before:
+		if key.begins_with(edited + "|"):
+			check(after[key] != before[key], "%s: the edited room's family is produced again (its stamp holds its own data)" % key)
+		else:
+			check_eq(after[key], before[key], "%s: another room's family keeps its stamp" % key)
 
 static func kind_of(built: Dictionary) -> String:
 	if built["sink"] == null:

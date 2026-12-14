@@ -4774,7 +4774,7 @@
       "tools/model_census.py",
       "tools/asset_names.py",
       "bake/bake_inputs.py",
-      "bake/inputs/overlay_defaults.py"
+      "bake/shared/overlay_defaults.py"
      ],
      "known": [],
      "removed_by": "FIX.797 H1: the census has one writer, house_waves.write_census(); others read it through the overlay stack or house_waves.read_census()"

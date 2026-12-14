@@ -73,12 +73,12 @@ def decide(store, made, edges, project=None, say=print):
 
 
 def decided(tx, ways, sides, project=None, say=print, stage=baked_layout.LAND):
-    from bake.shared import code_ran, manifest
+    from bake.shared import code_ran
     from bake.ways import way_trace
     state = tx.step(way_pieces.BY)
     with code_ran.step(way_pieces.BY) as run:
-        kept = code_ran.Kept(tx, way_pieces.BY, state["code"], manifest.static_code(way_pieces.BY))
-        made = way_trace.traced(tx, ways, stage, not kept.current)
+        kept = code_ran.Kept.of(tx, way_pieces.BY, state["code"])
+        made = way_trace.traced(tx, ways, stage, not kept.fresh())
         ends = checked(ways, made.ends, say, project)
         before = dict(tx.puts)
         after = way_pieces.put(tx, ends, sides, made.courses)
@@ -89,7 +89,7 @@ def decided(tx, ways, sides, project=None, say=print, stage=baked_layout.LAND):
     by.update("side " + str(row.get("kind", "")) for row in sides.values())
     say("ways on the land: %d rooms decided of %d (%s), %d rooms' ways, %d side ways (%s), %d ledge courses (%d whole); pieces %d changed, "
         "%d the same, %d removed" % (
-            len(made.woken), len(ways.w.catalogue.keys), "code " + kept.why if not kept.current else "per edit", len(ends), len(sides),
+            len(made.woken), len(ways.w.catalogue.keys), "code " + kept.why if not kept.fresh() else "per edit", len(ends), len(sides),
             ", ".join("%s %d" % kv for kv in sorted(by.items())), len(made.courses), sum(1 for c in made.courses.values() if c["whole"]),
             moved["changed"], moved["same"], moved["removed"]))
     return made
