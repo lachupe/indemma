@@ -1219,13 +1219,11 @@ func refresh(map_path: String, since: String, commits_path: String, dry: bool) -
 	if not errors.is_empty():
 		return refusal("\n".join(errors), "\n".join(out) + "\n")
 	var next: Dictionary = FoundLayer.read(next_path(), errors)
-	# The folder is what found.json was made from, or explains nothing: the header keeps the md5 of every statement
-	# of the layers its run read (`layers.placements`, FoundLayer.placement_inputs()), and the folder's layers must give it.
 	var made_placements: Dictionary = FoundLayer.placements_made(before)
 	var made_with: String = str(made_placements["inputs"])
 	since = candidates[0]
 	var base_said: String = ""
-	var made_layers: Array[String] = FoundLayer.placement_layers(before)
+	var made_layers: Array[String] = made_placements["layers"]
 	for candidate: String in candidates:
 		var said_there: String = base_placements(candidate, made_layers)
 		if base_said.is_empty():
@@ -1320,9 +1318,6 @@ func restore(text: String) -> void:
 			record["md5"] = file_md5(found_path)
 			AtomicFile.write_text(record_path(), JSON.stringify(record, "\t", true) + "\n")
 
-## FoundLayer.placement_inputs() of the shipped layers as the folder `since` holds them (each under its file name; a
-## layer with no file there left out), read and bound as a run reads them: what a found.json made from them keeps in
-## its header's `layers.placements`. "" where they do not read.
 func base_placements(since: String, made_layers: Array[String] = []) -> String:
 	var names: Array[String] = made_layers.duplicate()
 	if names.is_empty():
@@ -1337,14 +1332,6 @@ func base_placements(since: String, made_layers: Array[String] = []) -> String:
 		return ""
 	return FoundLayer.placement_inputs(base.data)
 
-## What changed in the shipped layers since they stood as the files of the folder `since` say (each under its own file
-## name; a layer with no file there is new; the layers are the ones found.json's header names with today's, a layer in
-## one list only all added or all taken out, a changed order one `wide` record): one record an entry of a layer's `rooms` or `spaces` that was added, taken
-## out or says something else, {"layer", "section", "key", "how", "fields", "said", "rooms", "spaces"}: the fields that
-## differ, the entry's evidence or note, the rooms it names by key (the room itself; a space entry's rooms, added and
-## removed rooms, anchor and entrance) and the spaces it names by the id a file writes (the space itself; a `frame`).
-## A change anywhere else in a layer that a load reads (an area's, a region's or a terrain's statement) is one record
-## with `wide`: it reaches rooms no entry names, and explains nothing.
 func layer_changes(since: String, made_layers: Array[String] = []) -> Array[Dictionary]:
 	var changes: Array[Dictionary] = []
 	var today: Dictionary = {}

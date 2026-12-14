@@ -33,8 +33,8 @@ func refresh_made_with(found_path: String, names: Array[String], layers: String,
 	var errors: Array[String] = []
 	var found: Dictionary = FoundLayer.read(found_path, errors)
 	var made: Dictionary = (found["found"] as Dictionary)["layers"]
-	made["placements"] = placements if not placements.is_empty() else (tool_run(["status"])[1] as FoundTool).base_placements(since, names)
-	made["placement_layers"] = names
+	made[FoundLayer.PLACEMENTS] = placements if not placements.is_empty() else (tool_run(["status"])[1] as FoundTool).base_placements(since, names)
+	made[FoundLayer.PLACEMENT_LAYERS] = names
 	check(FoundLayer.write(found_path, found) == OK, "found.json is stamped with %s" % [names])
 	return tool_run(["refresh", "--since=" + since, "--dry-run", layers])[0]
 
@@ -367,7 +367,7 @@ func refresh_leg(map_path: String) -> void:
 	check(str((found["bake"] as Dictionary).get("layers", "")) == str(found["found"]["layers"]["layout_inputs"])
 		and str(found["found"]["layers"]["placements"]) == FoundLayer.placement_inputs((tool_run(["status"])[1] as FoundTool).overlay.data),
 		"the header is the layers' and the bake's section is stamped with it")
-	check(FoundLayer.placement_layers(found) == ["refresh_spaces.json"], "the header names the layers its placements hash covered: %s" % [FoundLayer.placement_layers(found)])
+	check(FoundLayer.placements_made(found)["layers"] == ["refresh_spaces.json"], "the header names the layers its placements hash covered: %s" % [FoundLayer.placements_made(found)["layers"]])
 	bytes = FileAccess.get_file_as_string(found_path)
 	AtomicFile.write_text(since + "/refresh_spaces.json", rejecting)
 	answer = tool_run(["refresh", "--since=" + since])[0]

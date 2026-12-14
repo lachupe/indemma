@@ -308,11 +308,6 @@ static func placements_made(file: Dictionary) -> Dictionary:
 			names.append(str(name))
 	return {"inputs": str((layers as Dictionary).get(PLACEMENTS, "")) if layers is Dictionary else "", "layers": names}
 
-static func placement_layers(file: Dictionary) -> Array[String]:
-	var names: Array[String] = []
-	names.assign(placements_made(file)["layers"])
-	return names
-
 const LAND_FILES: Array[String] = ["world.var", "height.bin", "height_fine.bin", "heights.var", "ground.bin", "classes.bin"]
 static func land_stamp(dir: String = "") -> String:
 	if dir.is_empty():
