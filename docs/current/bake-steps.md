@@ -69,10 +69,14 @@ The rule behind this is the user's (ADR 0346): a step reads only its `in/` and t
 its `out/` and the kinds it owns. Data only moves forward. Steps 11 and 12 are outside the rule (`OUTSIDE`): they
 place the release or push the store. Found refresh and `readings_sides.py` are authoring tools outside the release (ADR 0352).
 
-A step's `done.json` holds its code sums (`step_sums()`, `:136`: the import graph of its Python entries, the static reach of
-its Godot scripts with the engine and native libraries, its named files), the knobs, its normalised arguments, the sum of its
-sources, the `done.json` key of every step it reads, the seq of every piece kind it read and wrote, and the sums of its
-`out/`. Its own `key` is the hash of its `out/` sums and written seqs; later steps compare that.
+A step's `done.json` (`"format": 2`) holds the code it ran (`code`: its record's per-file sums from `bake/shared/code_ran.py`,
+the files whose code ran in its process, its forked workers, its memo fills and the Python children it started through the
+launcher, with the interpreter unit; never its import graph, ADR 0355), what no run records (`static`, `static_sums()`: the
+reach of its Godot scripts with the engine and the shaders' includes, its named files and its rows' data), every `data/` and
+`assets/` file it read (`reads`), the knobs, its normalised arguments, the sum of its sources, the `done.json` key of every
+step it reads, the seq of every piece kind it read and wrote, and the sums of its `out/`. `why_not()` checks the code, the
+static sums and the reads with `ran_moved()`, the one check NEEDS BAKE uses too; a `done.json` of another format runs the step.
+Its own `key` is the hash of its `out/` sums and written seqs; later steps compare that.
 
 ### Two levels of reuse
 
@@ -93,9 +97,10 @@ warm start (the user, 2026-12-05). So a warm release is byte-equal to a cold one
 
 Three things answer "did this step's code change", and they are not the same:
 
-- the runner's `step_sums()`: the static import graph (and Godot reach) of the step's entries, for `done.json`;
-- `manifest.STEP_CODE` (`bake/shared/manifest.py:87`), built from `bake/folders.json` rows: a static key per store step name,
-  used by `bake/needs.py` and by the transformer driver (`static_code()`);
+- the runner's `ran_moved()`: the release step's own record of the code it ran (below) plus its static Godot reach, for
+  `done.json` and for `bake/needs.py` (step 9 copies every step's record into `manifest.json`);
+- `manifest.STEP_CODE` (`bake/shared/manifest.py:87`), built from `bake/folders.json` rows: the static Godot reach and data
+  of a store step name, used by the transformer driver (`static_code()`);
 - `bake/shared/code_ran.py`: the files a step really ran, recorded at run time with `sys.monitoring` (ADR 0314, ADR 0324),
   kept as the step's `.code` piece; `Dirty` and the caches key on it.
 
@@ -478,8 +483,9 @@ Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
 
 ### 9, 10, 11, 12: manifest, verify, place, push
 
-- **9** (`bake/bake_inputs.py release`): `manifest.json`, the sums of every input, code file and output. Its code is every
-  step's code (`all_code`).
+- **9** (`bake/bake_inputs.py release`): `manifest.json`, the sums of every input and output and every earlier step's record
+  of the code it ran and the data it read (its `in/done/<tag>.json`, the `("done", "*")` read); it runs again when one of
+  those records moved.
 - **10** (`bake/tools/verify.py`): reads every output back as the game will and checks it (sums, floors, doors, ledges,
   pits, layout, far tiles). Each check's verdict is a piece, reused where the check's code and reads are unchanged. A pass
   writes `verified.json`.

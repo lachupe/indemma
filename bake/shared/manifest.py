@@ -10,8 +10,8 @@ KNOBS    the environment names the bake's code reads (knobs() records the set on
 OUTPUTS  every file a bake writes into its out folder, with where it is kept (`world`: the store's world pack; `git`: committed
          beside it) and whether the client loads it.
 
-A bake writes OUT/manifest.json (write()): every input's sha256, the code's key and each code file's sum, the knobs seen, every
-output's sha256 and bytes. bake/needs.py holds it against the tree (the one NEEDS BAKE answer). Consumers: the quick tile cache (surface_tile), the surface and stamp resume
+A bake writes OUT/manifest.json (write()): every input's sha256, the knobs seen, every output's sha256 and bytes; the release's (step 9)
+also each release step's record of the code it ran (ADR 0355). bake/needs.py holds it against the tree (the one NEEDS BAKE answer). Consumers: the quick tile cache (surface_tile), the surface and stamp resume
 (surface_resume), the Arda cache (arda_cache), gate_auto.kind_of, store_check's world pack, height_quick_world.sh's stamp,
 and bake/needs.py, the one NEEDS BAKE answer."""
 from __future__ import annotations
@@ -377,7 +377,7 @@ def _strip_docstrings(tree):
 
 def normal_tree(tree):
     """What a code key holds of a parsed Python module (source_bytes()): its syntax tree without docstrings, dumped. One owner for the
-    sum code_file_sums() records and the record of a bake."""
+    sum a code record holds of a module (bake/shared/code_ran.py sums())."""
     return ast.dump(_strip_docstrings(tree), annotate_fields=False).encode()
 
 
@@ -587,7 +587,7 @@ def godot_reach():
     return set(_godot_step(sorted({rel for scripts in GODOT_CODE.values() for rel in scripts})))
 
 
-def _versions():
+def versions():
     try:
         import numpy
         return "%s %s" % (sys.version, numpy.__version__)
@@ -696,7 +696,7 @@ def code_key(*entries, root=ROOTS, stop=()):
     if held and held[0] == signature:
         return held[1]
     digest = hashlib.sha256(VERSION)
-    digest.update(_versions().encode() + b"\0")
+    digest.update(versions().encode() + b"\0")
     for path in files:
         data = source_bytes(path, root)
         name = module_name(path, root).encode()
@@ -754,14 +754,6 @@ def code_trigger_paths():
     return paths
 
 
-def code_keys():
-    """{step: key} of every step of CODE and GODOT_CODE."""
-    keys = {step: code_key(*entries, stop=CODE_STOP.get(step, ())) for step, entries in CODE.items()}
-    for step, scripts in GODOT_CODE.items():
-        keys[step] = key(godot_sums(scripts))
-    return keys
-
-
 @reads.for_caller
 def stamp_code(manifest_path):
     """What the quick world's stamp (height_quick_world.sh) holds of the code: the Python steps' code keys, and for each Godot step not its
@@ -779,21 +771,6 @@ def stamp_code(manifest_path):
     for name in ("settle", "census", "ledges"):
         keys["godot " + name] = held.get("arg:" + name, "missing")
     return keys
-
-
-def python_file_sums(*entries, stop=()):
-    """{path under the project: sha256 of what a code key holds of it} of every file of code_and_kernels(entries)."""
-    return {os.path.relpath(f, PROJECT).replace(os.sep, "/"): hashlib.sha256(source_bytes(f)).hexdigest()
-            for f in code_and_kernels(*entries, stop=stop)}
-
-
-def code_file_sums():
-    """{step: {path under the project: sha256 of what its key holds of it}} of every step: bake/needs.py names the code files
-    that changed since a bake by these."""
-    out = {step: python_file_sums(*entries, stop=CODE_STOP.get(step, ())) for step, entries in CODE.items()}
-    for step, scripts in GODOT_CODE.items():
-        out[step] = godot_sums(scripts)
-    return out
 
 
 # =============================================================================================================================

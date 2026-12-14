@@ -387,7 +387,7 @@ class Steps(unittest.TestCase):
         the steps that read the file, and nothing else does."""
         held = found_layer.sum_of()
         for tag in sorted(step_folders.order()):
-            sums = step_folders.step_sums(tag, python=False)
+            sums = step_folders.static_sums(tag)
             if found_layer.REL in sums:
                 with self.subTest(tag):
                     self.assertEqual(sums[found_layer.REL], held)

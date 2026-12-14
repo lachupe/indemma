@@ -143,8 +143,8 @@ class ReleaseDryRun(unittest.TestCase):
     def test_every_steps_code_is_there(self):
         from bake.shared import manifest
         for tag, code in recipe.RELEASE_STEPS.items():
-            for entry in code.python:
-                self.assertIsNotNone(manifest.module_file(entry), (tag, entry))
+            if code.entry:
+                self.assertIsNotNone(manifest.module_file(code.entry), (tag, code.entry))
             for rel in code.godot + code.files:
                 self.assertTrue(os.path.isfile(os.path.join(ROOT, rel)), (tag, rel))
             for row in code.rows:
@@ -176,7 +176,6 @@ class Code(NamedTuple):
     writes: tuple = ()
     sources: bool = False
     data: tuple = ()
-    all_code: bool = False
 MODULES = %r
 OUTSIDE = ("11", "12")
 RELEASE_STEPS = {tag: Code(python=(MODULES.get(tag, "bake.s_" + tag),), always="a stub" if tag in OUTSIDE else "") for tag in %r if tag != "12"}
@@ -468,9 +467,9 @@ class Tiers(unittest.TestCase):
             full.parent.mkdir(parents=True, exist_ok=True)
             full.write_text('{"rooms": {"mume:1": {"sky": "open"}}}\n', encoding="utf-8")
             with mock.patch.object(manifest, "PROJECT", tmp):
-                before = step_folders.step_sums("8", python=False)
+                before = step_folders.static_sums("8")
                 full.write_text('{"rooms": {"mume:1": {"sky": "indoor"}}}\n', encoding="utf-8")
-                after = step_folders.step_sums("8", python=False)
+                after = step_folders.static_sums("8")
         self.assertNotEqual(before[overlay_rel], after[overlay_rel])
 
 

@@ -320,8 +320,7 @@ class QuickStamp(unittest.TestCase):
             self.project(root, {"settle": "a", "census": "b", "ledges": "c"})
             held = manifest.stamp_code(os.path.join(root, "data", "world", "manifest.json"))
             self.assertEqual([held["godot " + n] for n in ("settle", "census", "ledges")], ["a", "b", "c"])
-            with mock.patch.object(manifest, "code_keys", side_effect=AssertionError("the stamp must not hold the Godot code keys")):
-                self.assertEqual(manifest.stamp_code(os.path.join(root, "data", "world", "manifest.json")), held)
+            self.assertEqual(manifest.stamp_code(os.path.join(root, "data", "world", "manifest.json")), held)
             self.project(root, {"settle": "a", "census": "b", "ledges": "d"})
             self.assertNotEqual(manifest.stamp_code(os.path.join(root, "data", "world", "manifest.json")), held)
 

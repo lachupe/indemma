@@ -1,17 +1,18 @@
 """NEEDS BAKE has one answer (bake/needs.py): a bake folder's manifest.json against the tree, as [(step, why)]."""
 import glob
-import json
 import os
 import re
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake import needs
+from bake import needs, recipe
 from bake.inputs import folk
+from bake.shared import code_ran
 from bake.shared import manifest  # noqa: E402
 from bake import bake_inputs  # noqa: E402
 
@@ -35,45 +36,41 @@ class NeedsBake(unittest.TestCase):
         bake_inputs.write(out, {"map": seed}, project=tmp)
         return seed, out
 
+    def inputs(self, tmp, out, seed):
+        return needs.differences(needs.record(out), needs.now(seed, tmp))
+
     def test_needs_bake_one_answer(self):
         with tempfile.TemporaryDirectory() as tmp:
             seed, out = self.project(tmp)
-            self.assertEqual(needs.needs_bake(tmp, out, seed), [])
+            self.assertEqual(self.inputs(tmp, out, seed), [])
             write(os.path.join(seed, "rooms", "1.txt"), "room 1 moved\n")
-            self.assertEqual(needs.needs_bake(tmp, out, seed), [("every step", "input arg:map")])
+            self.assertEqual(self.inputs(tmp, out, seed), [("every step", "input arg:map")])
             write(os.path.join(seed, "rooms", "1.txt"), "room 1\n")
             layer = sorted(r for r in bake_inputs.INPUTS if r in folk.INPUTS)[0]
             write(os.path.join(tmp, layer), '{"rooms": {}}\n')
-            self.assertEqual({step for step, _why in needs.needs_bake(tmp, out, seed)}, {"people", "world"})
+            self.assertEqual({step for step, _why in self.inputs(tmp, out, seed)}, {"people", "world"})
         self.assertIsNone(needs.needs_bake(ROOT, os.path.join(ROOT, "no-such-folder")))
 
     def test_a_props_rule_change_is_a_need(self):
         from bake.shared import manifest as held
         with tempfile.TemporaryDirectory() as tmp:
             seed, out = self.project(tmp)
-            self.assertEqual(needs.needs_bake(tmp, out, seed), [])
+            self.assertEqual(self.inputs(tmp, out, seed), [])
             for rel in held.step_row("props").data:
                 self.assertTrue(bake_inputs.is_bake(rel), rel)
                 path = os.path.join(tmp, rel)
                 was = open(path).read()
                 write(path, '{"moved": 1}\n')
-                self.assertTrue(needs.needs_bake(tmp, out, seed), rel)
+                self.assertTrue(self.inputs(tmp, out, seed), rel)
                 write(path, was)
 
-    def test_a_godot_step_change_is_a_need_and_a_version_alone_is_not(self):
-        old = {"code": {"edges": "a", "world": "w"}, "code_files": {"edges": {"bake/steps/bake_edges.gd": "1"}, "world": {"bake/x.py": "1"}},
-               "inputs": {}, "knobs": {}}
-        new = json.loads(json.dumps(old))
-        new["code"]["edges"] = "b"
-        new["code_files"]["edges"]["bake/steps/bake_edges.gd"] = "2"
-        new["code"]["world"] = "v"
-        self.assertEqual(needs.differences(old, new), [("edges", "code: bake/steps/bake_edges.gd")])
-
-    def test_a_file_leaving_a_step_is_no_need_and_a_file_joining_one_is(self):
-        before = {"code": {"census": "a"}, "code_files": {"census": {"bake/steps/x.gd": "1", "assets/ui/hud_theme.tres": "2"}}, "inputs": {}, "knobs": {}}
-        left = {"code": {"census": "b"}, "code_files": {"census": {"bake/steps/x.gd": "1"}}, "inputs": {}, "knobs": {}}
-        self.assertEqual(needs.differences(before, left), [])
-        self.assertEqual(needs.differences(left, before), [("census", "code: assets/ui/hud_theme.tres")])
+    def test_a_step_without_a_record_is_new_and_another_interpreter_alone_is_no_need(self):
+        steps = {"a": recipe.Code(entry="x"), "m": recipe.Code(reads=(("done", "*"),))}
+        with mock.patch.object(recipe, "RELEASE_STEPS", steps):
+            self.assertEqual(needs.code_differences({"code": {}}), [("a", "new")])
+            self.assertEqual(needs.code_differences({}), [("a", "new")])
+            held = {"code": {code_ran.INTERPRETER: "another python"}, "static": {}, "reads": []}
+            self.assertEqual(needs.code_differences({"code": {"a": held}}), [])
 
     def test_a_deferred_bake_holds_its_differences_and_no_others(self):
         with tempfile.TemporaryDirectory() as tmp:

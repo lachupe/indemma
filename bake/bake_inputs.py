@@ -24,7 +24,7 @@ import sys
 
 from bake.inputs import hand_layers
 from bake.shared import found_layer, hand_layer_files, reads
-from bake.shared.manifest import PROJECT, OUTPUTS, SCHEMA, code_file_sums, code_keys, code_trigger_paths, file_sha, key, knobs, godot_reach, release_commits, stamp_code, step_row, tree_sums
+from bake.shared.manifest import PROJECT, OUTPUTS, SCHEMA, code_trigger_paths, file_sha, key, knobs, godot_reach, release_commits, stamp_code, step_row, tree_sums
 
 
 INPUTS = {
@@ -194,27 +194,29 @@ def input_sums(arguments=None, project=PROJECT):
 
 @reads.for_caller
 def write(out, arguments, say=None, project=PROJECT):
-    """OUT/manifest.json: the inputs' sums, the code's keys, the knobs seen and every output's sha256 and bytes. Files in OUT that
+    """OUT/manifest.json: the inputs' sums, the knobs seen and every output's sha256 and bytes. Files in OUT that
     OUTPUTS does not name are listed under `undeclared` (and said), except in the project's data/world, which holds the hand's
     files, the readings and the play-written exits beside the bake's."""
-    return _write(out, input_sums(arguments, project), [out], say, project)
+    return _write(out, input_sums(arguments, project), {}, [out], say, project)
 
 
 @reads.for_caller
 def write_release(release, out, say=None, project=PROJECT):
     """Release step 9: OUT/manifest.json of the release whose files RELEASE holds (the release steps' files, the world bake's manifest.json
     among them): OUT holds manifest.json alone, the twins are the steps' own. Its inputs
-    are the world bake's manifest's, the bake that read them; the code, the knobs and every output's sum are this run's."""
+    are the world bake's manifest's, the bake that read them; its code is every earlier step's record of the code it ran (RELEASE/done/,
+    bake/step_folders.py ran_of()); the knobs and every output's sum are this run's."""
     path = os.path.join(release, "manifest.json")
     if not os.path.isfile(path):
         raise FileNotFoundError("%s: no manifest.json of the world bake (release step 7)" % release)
     with open(path) as handle:
         inputs = json.load(handle)["inputs"]
-    return _write(out, inputs, [release, out], say, project)
+    from bake import step_folders
+    return _write(out, inputs, step_folders.ran_records(os.path.join(release, step_folders.DONE_LINKS)), [release, out], say, project)
 
 
 @reads.for_caller
-def _write(out, inputs, folders, say, project):
+def _write(out, inputs, code, folders, say, project):
     outputs, undeclared = {}, []
     beside = os.path.realpath(out) == os.path.realpath(os.path.join(project, "data", "world"))
     for name in sorted({name for folder in folders for name in os.listdir(folder)}):
@@ -225,7 +227,7 @@ def _write(out, inputs, folders, say, project):
             outputs[name] = {"sha256": file_sha(path), "bytes": os.path.getsize(path)}
         elif not beside:
             undeclared.append(name)
-    record = {"schema": SCHEMA, "inputs": inputs, "code": code_keys(), "code_files": code_file_sums(), "knobs": knobs(),
+    record = {"schema": SCHEMA, "inputs": inputs, "code": code, "knobs": knobs(),
               "outputs": outputs, "missing": sorted(set(n for n, (k, _r) in OUTPUTS.items() if k == "world") - set(outputs)),
               "undeclared": undeclared}
     record["key"] = key({"inputs": record["inputs"], "code": record["code"]})

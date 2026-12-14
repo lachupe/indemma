@@ -103,7 +103,7 @@ if s.get("fresh"):
     print(""); print("fresh: data/world is current against the tree, nothing to bake"); sys.exit(0)
 steps = {step for step, _why in s.get("needs") or []}
 reason = "; ".join("%s %s" % tuple(pair) for pair in s.get("needs") or []) or "no manifest"
-if steps and steps <= {"edges"}:
+if steps and steps <= {"3"}:
     print("edges,sides"); print("the edge step's code changed")
 else:
     print("land"); print(reason)

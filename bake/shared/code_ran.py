@@ -7,7 +7,8 @@
 A record is the code that decides its step's output (ADR 0324): the files whose function started or resumed while it ran (sys.monitoring PY_START and
 PY_RESUME, each code location once per restart) and the functions on the stack when it began (the callers: they decide what the step is handed; a
 memo's fill takes none). A module's or a class's body is import time, not running, and so is a function started under an import or under the runner
-(bake/folders.json `runner`, runner_files()): neither counts. Every function is switched off at its first start after a restart, counted or not, so a
+(bake/folders.json `runner`, runner_files()): neither counts, except the main guard of the file a process runs as its entry (run_main()). A
+release step's record is its freshness key (ADR 0355, bake/step_folders.py), with its INTERPRETER unit. Every function is switched off at its first start after a restart, counted or not, so a
 call costs O(1): one started under an import or the runner restarts the events when that frame ends (_defer()), and a generator a record began in
 restarts them when it resumes. The bake runs its code in one thread a process. The values a counted function or a module body reads are the import
 rule's (close(): by the functions that ran, never a name a function that did not run reads, never an import that did not run), closed in the process
@@ -66,6 +67,23 @@ def run_as_entry(module):
     if _RUNNER:
         raise RuntimeError("code_ran: run_as_entry(%s) after runner_files()" % module)
     _ENTRY.append(module)
+
+
+MAIN = (0, "__main__")
+_MAIN = set()
+
+
+def run_main(path):
+    """The file this process runs as __main__ (bake/shared/step_record.py): its main guard's body is the step's code, so the file joins every
+    record running and the values that body reads count (MAIN, close())."""
+    held = _real(path)
+    _MAIN.add(held)
+    pid = os.getpid()
+    for run in receivers():
+        use = _under(run, held)
+        if use is not None:
+            run.ran.add(use)
+            _held(run, use, pid)
 
 
 def runner_files():
@@ -437,14 +455,26 @@ def hit(recorded, root=ROOTS):
     return True
 
 
-def changed_files(recorded, root=ROOTS):
-    """The names of `recorded`'s files whose sum differs now (a missing one counts), sorted."""
-    out = []
-    for name, held in recorded.items():
-        path = path_of(name, root)
-        if held == "missing" or not os.path.isfile(path) or _sum_of(path, root) != held:
-            out.append(name)
-    return sorted(out)
+INTERPRETER = "python interpreter"
+
+
+def interpreter():
+    """The interpreter unit of a step's record (INTERPRETER): the Python and numpy versions a code key hashed (manifest.versions())."""
+    from bake.shared import manifest
+    return manifest.versions()
+
+
+def _differs(name, held, root, machine=True):
+    if name == INTERPRETER:
+        return machine and held != interpreter()
+    path = path_of(name, root)
+    return held == "missing" or not os.path.isfile(path) or _sum_of(path, root) != held
+
+
+def changed_files(recorded, root=ROOTS, machine=True):
+    """The names of `recorded`'s files whose sum differs now (a missing one counts), sorted; its INTERPRETER unit when the interpreter differs,
+    unless `machine` is False (NEEDS BAKE, bake/needs.py: the machine that asks is not the one that baked)."""
+    return sorted(name for name, held in recorded.items() if _differs(name, held, root, machine))
 
 
 def kernel(path):
@@ -477,11 +507,7 @@ def sums(files, root=ROOTS):
 
 def unchanged(recorded, root=ROOTS):
     """Whether every file of `recorded` ({file name: sum}) has its sum now; a file that is gone counts as changed."""
-    for name, held in recorded.items():
-        path = path_of(name, root)
-        if held == "missing" or not os.path.isfile(path) or _sum_of(path, root) != held:
-            return False
-    return True
+    return not any(_differs(name, held, root) for name, held in recorded.items())
 
 
 def set_key(recorded):
@@ -651,6 +677,8 @@ def _references(tree):
     for node in tree.body:
         if _main_guard(node):
             visit(node.test, None)
+            for child in node.body:
+                visit(child, MAIN)
             for child in node.orelse:
                 visit(child, None)
         else:
@@ -659,8 +687,8 @@ def _references(tree):
 
 
 def _main_guard(node):
-    """`if __name__ == "__main__":` at a module's top: its body runs only when the module is the process's entry, as the frame a record begins
-    under (a caller), never at an import; its `else` runs at an import."""
+    """`if __name__ == "__main__":` at a module's top: its body runs only when the module is the process's entry (scope MAIN, which counts in
+    the file run_main() names), never at an import; its `else` runs at an import."""
     test = node.test if isinstance(node, ast.If) else None
     return (isinstance(test, ast.Compare) and isinstance(test.left, ast.Name) and test.left.id == "__name__" and len(test.ops) == 1
             and isinstance(test.ops[0], ast.Eq) and len(test.comparators) == 1 and isinstance(test.comparators[0], ast.Constant)
@@ -791,7 +819,7 @@ def close(files, root=ROOTS, codes=()):
     `root` as a set. Kept by the files, the codes, the root and the modules loaded, each name with its module object (a memo's fills close the
     same few files thousands of times a step; a module imported, removed or put back since makes another key)."""
     codes = tuple(codes)
-    key = (frozenset(files), frozenset(map(_code_key, codes)), roots(root), frozenset(sys.modules.items()))
+    key = (frozenset(files), frozenset(map(_code_key, codes)), roots(root), frozenset(sys.modules.items()), frozenset(_MAIN))
     held = _CLOSED.get(key)
     if held is None:
         held = _CLOSED[key] = frozenset(_close(files, root, codes))
@@ -803,6 +831,8 @@ def _close(files, root, codes=()):
     under = tuple(base + os.sep for base in root)
     modules = _modules_by_file()
     scopes = _scopes(codes)
+    for held in _MAIN:
+        scopes[held].add(MAIN)
     boot = collections.defaultdict(set)
     runner = runner_files()
     out = {_real(p) for p in files}

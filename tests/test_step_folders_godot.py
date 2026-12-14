@@ -39,7 +39,7 @@ class ColdGodotUnderBwrap(unittest.TestCase):
             mock.patch.object(recipe, "RELEASE_STEPS", self.steps),
             mock.patch.object(manifest, "PROJECT", self.project),
             mock.patch.object(step_folders, "WORLD", self.world),
-            mock.patch.object(step_folders, "step_sums", side_effect=lambda tag, python=True: dict(self.sums[tag])),
+            mock.patch.object(step_folders, "static_sums", side_effect=lambda tag: dict(self.sums[tag])),
         ]
         for patch in patches:
             patch.start()

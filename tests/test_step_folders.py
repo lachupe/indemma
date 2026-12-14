@@ -92,13 +92,11 @@ class Declared(unittest.TestCase):
                 if producer != step_folders.DATA:
                     self.assertLess(steps.index(producer), steps.index(tag), "step %s reads %s before step %s writes it" % (tag, name, producer))
 
-    def test_the_manifest_step_runs_again_when_any_steps_code_changes(self):
-        sums = step_folders.step_sums("9")
-        self.assertIn("bake/bake_inputs.py", sums)
-        self.assertIn("bake/shared/manifest.py", sums)
-        for step, files in manifest.code_file_sums().items():
-            for rel, sha in files.items():
-                self.assertEqual(sums.get("%s:%s" % (step, rel)), sha, (step, rel))
+    def test_the_manifest_step_links_the_done_record_of_every_earlier_step(self):
+        steps = step_folders.order()
+        linked = {producer for name, producer in step_folders.links("9").items() if name.startswith(step_folders.DONE_LINKS + "/")}
+        self.assertEqual(linked, {tag for tag in steps[:steps.index("9")] if tag not in step_folders.OUTSIDE})
+        self.assertEqual(sorted(step_folders.recorded_steps()), sorted(linked))
 
     def test_every_release_output_has_one_last_writer_and_the_place_step_links_it(self):
         steps = [tag for tag in recipe.RELEASE_STEPS if tag != "11"]
@@ -134,11 +132,11 @@ class Declared(unittest.TestCase):
                     problems.append(tag)
         self.assertEqual(problems, [])
 
-    def test_step_sums_hashes_row_data_files_for_ways_and_shell_members(self):
-        self.assertIn("data/cave_shell_waves.json", step_folders.step_sums("6c", python=False))
-        self.assertIn("data/cave_shell_pilot.json", step_folders.step_sums("6c", python=False))
+    def test_static_sums_hashes_row_data_files_for_ways_and_shell_members(self):
+        self.assertIn("data/cave_shell_waves.json", step_folders.static_sums("6c"))
+        self.assertIn("data/cave_shell_pilot.json", step_folders.static_sums("6c"))
         for tag in ("6w", "8s"):
-            sums = step_folders.step_sums(tag, python=False)
+            sums = step_folders.static_sums(tag)
             self.assertIn("data/props/ways.json", sums, tag)
             self.assertIn("tests/way_plate_ratchet.json", sums, tag)
         with tempfile.TemporaryDirectory() as tmp:
@@ -148,10 +146,10 @@ class Declared(unittest.TestCase):
                 with open(full, "w") as handle:
                     handle.write("v1\n")
             with mock.patch.object(manifest, "PROJECT", tmp):
-                first = step_folders.step_sums("6c", python=False)
+                first = step_folders.static_sums("6c")
                 with open(os.path.join(tmp, "data/cave_shell_waves.json"), "w") as handle:
                     handle.write("v2\n")
-                second = step_folders.step_sums("6c", python=False)
+                second = step_folders.static_sums("6c")
             self.assertNotEqual(first["data/cave_shell_waves.json"], second["data/cave_shell_waves.json"])
 
     def test_ways_steps_run_check_and_forget_against_real_recipe_declarations(self):
@@ -201,7 +199,7 @@ class Declared(unittest.TestCase):
             with mock.patch.dict(os.environ, env, clear=True), \
                     mock.patch.object(step_folders, "WORLD", os.path.join(tmp, "world")), \
                     mock.patch.object(step_folders, "ASSETS", os.path.join(tmp, "assets")), \
-                    mock.patch.object(step_folders, "step_sums", return_value={"stub": "1"}), \
+                    mock.patch.object(step_folders, "static_sums", return_value={"stub": "1"}), \
                     mock.patch.object(step_folders, "_sources", return_value="src-1"), \
                     mock.patch.object(step_folders, "uses_godot", return_value=False):
                 for tag in ("6c", "6w", "8s", "8w"):
@@ -266,7 +264,7 @@ class MapStamps(unittest.TestCase):
         from bake.shared import manifest
         for tag in ("1m", "1r", "1t"):
             code = recipe.RELEASE_STEPS[tag]
-            python = list(code.python) + [entry for name in code.rows for entry in manifest.step_row(name).python]
+            python = [code.entry] + [entry for name in code.rows for entry in manifest.step_row(name).python]
             files = list(code.godot) + [os.path.join("tools", module + ".py") if "." not in module else module.replace(".", "/") + ".py"
                                         for module in python]
             self.assertTrue(files, tag)
@@ -308,7 +306,7 @@ class Runner(unittest.TestCase):
                    mock.patch.object(manifest, "PROJECT", self.project),
                    mock.patch.object(step_folders, "WORLD", os.path.join(self.project, "data", "world")),
                    mock.patch.object(step_folders, "ASSETS", os.path.join(self.project, "assets")),
-                   mock.patch.object(step_folders, "step_sums", side_effect=lambda tag, python=True: dict(self.sums[tag]))]
+                   mock.patch.object(step_folders, "static_sums", side_effect=lambda tag: dict(self.sums[tag]))]
         for patch in patches:
             patch.start()
             self.addCleanup(patch.stop)
@@ -952,7 +950,7 @@ class RoomTilesSteps(unittest.TestCase):
             committed = os.path.join(project, "data", "world", "f.json")
             with open(committed, "w") as handle:
                 handle.write("one")
-            steps = {"a": recipe.Code(python=("x",), reads=(("data", "data/world/f.json"),))}
+            steps = {"a": recipe.Code(reads=(("data", "data/world/f.json"),))}
             with mock.patch.object(recipe, "RELEASE_STEPS", steps), mock.patch.object(manifest, "PROJECT", project):
                 first = step_folders._inputs(tmp, "a")
                 with open(committed, "w") as handle:
@@ -1082,7 +1080,7 @@ class GodotDetection(unittest.TestCase):
             with mock.patch.object(recipe, "RELEASE_STEPS", steps), \
                     mock.patch.object(manifest, "PROJECT", project), \
                     mock.patch.dict(os.environ, {"MUME_CACHE": cache}), \
-                    mock.patch.object(step_folders, "step_sums", return_value={"a.sh": "1"}), \
+                    mock.patch.object(step_folders, "static_sums", return_value={"a.sh": "1"}), \
                     mock.patch.object(shutil, "which", return_value=None):
                 code = step_folders.run("a", work, ["./run.sh"])
             self.assertEqual(code, 1)
@@ -1170,7 +1168,7 @@ class GodotReads(unittest.TestCase):
                    mock.patch.object(manifest, "PROJECT", self.project),
                    mock.patch.object(step_folders, "WORLD", self.world),
                    mock.patch.object(step_folders.paths, "arda", return_value=self.arda_dir),
-                   mock.patch.object(step_folders, "step_sums", side_effect=lambda tag, python=True: dict(self.sums[tag]))]
+                   mock.patch.object(step_folders, "static_sums", side_effect=lambda tag: dict(self.sums[tag]))]
         for patch in patches:
             patch.start()
             self.addCleanup(patch.stop)
@@ -1575,7 +1573,7 @@ class BakeLock(unittest.TestCase):
                    mock.patch.object(recipe, "RELEASE_STEPS", self.steps),
                    mock.patch.object(step_folders, "WORLD", os.path.join(self.tmp, "world")),
                    mock.patch.object(step_folders, "ASSETS", os.path.join(self.tmp, "assets")),
-                   mock.patch.object(step_folders, "step_sums", return_value={"a.sh": "1"})]
+                   mock.patch.object(step_folders, "static_sums", return_value={"a.sh": "1"})]
         for patch in patches:
             patch.start()
             self.addCleanup(patch.stop)

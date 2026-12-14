@@ -2,7 +2,8 @@
 
     python3 -m bake.shared.step_record ENTRY ARGS...     the step's Python entry run in this fresh process, its record begun before its imports
 
-The launcher pins the string hash seed, begins the record and runs ENTRY (a module name, a tools/ script by its name) as __main__ with ARGS.
+The launcher pins the string hash seed, begins the record and runs ENTRY (a module name, a tools/ script by its name) as __main__ with ARGS,
+the module kept as sys.modules["__main__"] to the end so the record closes the values it reads (code_ran.run_main()).
 Without MUME_STEP_RECORD (any run but the release's) it only runs ENTRY. With it, the run records its data reads (bake/shared/reads.py, the
 process's own recording, so the entry's imports count), the code it ran (bake/shared/code_ran.py, a span: the files of every step run inside it)
 and the piece kinds it read and wrote (bake/shared/store.py), and at exit writes them as JSON to the file the variable names.
@@ -13,9 +14,9 @@ CHILDREN twin, and the step merges them into its record when it ends: their read
 from __future__ import annotations
 
 import atexit
+import importlib.util
 import json
 import os
-import runpy
 import sys
 
 ENV = "MUME_STEP_RECORD"
@@ -76,6 +77,7 @@ def begin():
     def write():
         reads.stop(reading)
         code = run.code()
+        code[code_ran.INTERPRETER] = code_ran.interpreter()
         run.__exit__(None, None, None)
         recording.__exit__(None, None, None)
         kinds = set(collector.read | collector.written)
@@ -127,18 +129,27 @@ def main(argv=None):
     if os.environ.get(SEED) != "0":
         os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, **{SEED: "0"}))
     entry, args = words[0], words[1:]
+    from bake.shared import code_ran
     if "." in entry:
-        from bake.shared import code_ran
         code_ran.run_as_entry(entry)
     begin()
     if "." in entry:
+        spec = importlib.util.find_spec(entry)
+        if spec is None:
+            raise SystemExit("step_record: no module %s" % entry)
+        if spec.submodule_search_locations is not None:
+            spec = importlib.util.find_spec(entry + ".__main__")
         sys.argv = [entry] + args
-        runpy.run_module(entry, run_name="__main__", alter_sys=True)
     else:
         path = tool_file(entry)
+        spec = importlib.util.spec_from_file_location("__main__", path)
         sys.argv = [path] + args
         sys.path.insert(0, os.path.dirname(path))
-        runpy.run_path(path, run_name="__main__")
+    module = importlib.util.module_from_spec(spec)
+    module.__name__ = "__main__"
+    sys.modules["__main__"] = module
+    code_ran.run_main(spec.origin)
+    exec(spec.loader.get_code(spec.name), module.__dict__)
 
 
 if __name__ == "__main__":

@@ -10,8 +10,10 @@ step ... They NEVER read outside of them, they NEVER write outside of them"). Th
 prepare() empties the step's folder and links its in/; check() fails, naming the file, when the step changed anything under <work> outside
 its folder or anything under data/, left an undeclared name in out/ or missed a declared one, wrote a piece kind it does not declare
 (the store's journal since prepare), or (a Python step, from its record, bake/shared/step_record.py) read a file of <work> outside its
-folder or a release output under data/world. done() says whether a step's done.json still holds: its code sums and knobs are today's,
-its arguments the same, the steps it reads are the runs it read, the piece kinds it read are at the seqs it read, its sources
+folder or a release output under data/world. done() says whether a step's done.json still holds: the code it ran (its record's per-file
+sums, ADR 0355) and what no run records (static_sums(): its Godot reach, its files) have their sums, every data/ and assets/ file it read
+its bytes, its knobs are today's, its arguments the same, the steps it reads are the runs it read, the piece kinds it read are at the
+seqs it read, its sources
 (Code.sources: bake_inputs.INPUTS, the inputs its command names and the map; Code.data: more files) the bytes it read. A step done is not run
 again; --from=TAG removes TAG's folder and every later one (forget()); the store keeps what those steps' transformers recorded, so their next run
 reuses every piece whose inputs did not change; --cold forgets that too (a cold rebuild). Steps 11 and 12 are outside the rule (OUTSIDE): they
@@ -49,6 +51,10 @@ from bake.shared import common, found_layer, manifest, paths, reads
 
 STORE = "store"
 DATA = "data"
+DONE_SOURCE = "done"
+DONE_LINKS = "done"
+FORMAT = 2
+RAN = ("code", "static", "reads")
 OUTSIDE = ("11", "12")
 DONE = "done.json"
 BEFORE = ".before.json"
@@ -100,9 +106,22 @@ def kind_writes(tag):
     return sorted({entry[1] for entry in _code(tag).writes if not isinstance(entry, str) and entry[0] == STORE})
 
 
+def _done_producers(tag):
+    steps = order()
+    return [step for step in steps[:steps.index(tag)] if step not in OUTSIDE]
+
+
+def recorded_steps():
+    """The steps whose records of the code they ran the release's manifest holds: those the step reading (DONE_SOURCE, ...) links."""
+    for tag in order():
+        if any(source == DONE_SOURCE for source, _name in _code(tag).reads):
+            return _done_producers(tag)
+    return []
+
+
 def links(tag):
     """{name: producer tag} of step `tag`'s in/: its file reads, a name a glob over the producer's declared file writes; a later entry wins
-    a name."""
+    a name. A (DONE_SOURCE, ...) read links every earlier step's done.json as DONE_LINKS/<tag>.json."""
     steps = order()
     out = {}
     for source, pattern in _code(tag).reads:
@@ -110,6 +129,9 @@ def links(tag):
             continue
         if source == DATA:
             out[os.path.basename(pattern)] = DATA
+            continue
+        if source == DONE_SOURCE:
+            out.update(("%s/%s.json" % (DONE_LINKS, producer), producer) for producer in _done_producers(tag))
             continue
         if source not in steps or steps.index(source) >= steps.index(tag):
             raise Broke("step %s reads %s of step %s, which is no earlier step" % (tag, pattern, source))
@@ -133,26 +155,19 @@ def file_sha(path):
     return digest.hexdigest()
 
 
-def step_sums(tag, python=True):
-    """{file: sha256} of the code of one step of recipe.RELEASE_STEPS: its Python entries' import graph (`python`), its Godot scripts' reach (with
-    those of its manifest.STEP_CODE rows) with the engine and the native libraries (manifest.godot_sums()), its files; a step with `all_code`
-    (the manifest's, which records every step's code) also every step's code files as manifest.code_file_sums() names them, `step:file`."""
+def static_sums(tag):
+    """{file: sha256} of what no run of step `tag` records (ADR 0355): its Godot scripts' reach (with those of its manifest.STEP_CODE rows, their
+    shaders' includes) with the engine (manifest.godot_sums()), its Code.files and its rows' data files. The Python it runs is its record's."""
     code = _code(tag)
     rows = [manifest.step_row(name) for name in code.rows]
-    entries = tuple(code.python) + tuple(entry for row in rows for entry in row.python)
     godot = tuple(code.godot) + tuple(script for row in rows for script in row.godot)
-    sums = manifest.python_file_sums(*entries, stop=tuple(m for m in manifest.STOP if m not in entries)) if entries and python else {}
-    if godot:
-        sums.update(manifest.godot_sums(godot))
+    sums = manifest.godot_sums(godot) if godot else {}
     for rel in tuple(code.files) + tuple(rel for row in rows for rel in row.data):
         full = os.path.join(manifest.PROJECT, rel)
         if os.path.isdir(full):
             sums.update((rel.rstrip("/") + "/" + name, sha) for name, sha in _tree_sums(full).items())
         else:
             sums[rel] = file_sha(full) if os.path.isfile(full) else "missing"
-    if code.all_code and python:
-        for step, files in manifest.code_file_sums().items():
-            sums.update(("%s:%s" % (step, rel), sha) for rel, sha in files.items())
     return sums
 
 
@@ -375,7 +390,12 @@ def prepare(work, tag, argv=(), from_run=None):
     watched = []
     committed = data_links(tag)
     for name, producer in sorted(links(tag).items()):
-        target = os.path.join(work, producer, "out", name) if producer != DATA else committed[name]
+        if producer == DATA:
+            target = committed[name]
+        elif name.startswith(DONE_LINKS + "/"):
+            target = os.path.join(work, producer, DONE)
+        else:
+            target = os.path.join(work, producer, "out", name)
         if not os.path.lexists(target) and from_run:
             target = _old_file(from_run, name) or target
             watched.append(target)
@@ -383,8 +403,11 @@ def prepare(work, tag, argv=(), from_run=None):
             continue
         if not os.path.lexists(target):
             raise Broke("step %s reads %s of step %s: there is none at %s" % (tag, name, producer, target))
-        os.symlink(os.path.relpath(target, into), os.path.join(into, name))
-    os.chmod(into, 0o555)
+        link = os.path.join(into, name)
+        os.makedirs(os.path.dirname(link), exist_ok=True)
+        os.symlink(os.path.relpath(target, os.path.dirname(link)), link)
+    for linked, _dirs, _files in os.walk(into):
+        os.chmod(linked, 0o555)
     code = _code(tag)
     godot = tag not in OUTSIDE and uses_godot(code, argv)
     godot_dir = os.path.join(os.path.realpath(manifest.PROJECT), ".godot") if tag not in OUTSIDE else None
@@ -508,10 +531,10 @@ def check(work, tag, record=None, ran=None):
         raise Broke("step %s broke its folder rule:\n  %s" % (tag, "\n  ".join(problems)))
     _read_only(out)
     shutil.rmtree(os.path.join(base, "tmp"), ignore_errors=True)
-    done = {"tag": tag, "code": step_sums(tag), "knobs": manifest.knobs(), "argv": before["argv"], "sources": _sources(tag, before["argv"], work), "undeclared_data_reads": loose, "inputs": _inputs(work, tag),
+    done = {"format": FORMAT, "tag": tag, "code": (record or {}).get("code", {}), "static": static_sums(tag), "knobs": manifest.knobs(),
+            "argv": before["argv"], "sources": _sources(tag, before["argv"], work), "undeclared_data_reads": loose, "inputs": _inputs(work, tag),
             "kinds": _seqs(sorted(read_kinds)), "written": _seqs(written), "transformers": transformers, "seq": before["seq"],
-            "assets": [row for row in (record or {}).get("reads", ()) if row[1].split("/", 1)[0] == "assets"],
-            "out": _tree_sums(out)}
+            "reads": [row for row in (record or {}).get("reads", ()) if row[1].split("/", 1)[0] in READ_ROOTS], "out": _tree_sums(out)}
     if ran is not None:
         done["ran_s"] = round(ran, 1)
     done["key"] = hashlib.sha256(json.dumps({"out": done["out"], "written": done["written"]}, sort_keys=True).encode()).hexdigest()
@@ -520,11 +543,20 @@ def check(work, tag, record=None, ran=None):
     return done
 
 
+READ_ROOTS = ("data", "assets")
+
+
+def read_paths():
+    """{name: path} of the checkout's folders a step's record names its reads under (step_names()): data/ (the release folder data/world
+    among it) and assets/."""
+    return {"data": os.path.dirname(WORLD), "data/world": WORLD, "assets": ASSETS}
+
+
 def step_names(work):
     """{path: name} the step's read record names a file by: the real path of the work folder (a symlinked one must not escape the read
-    check), the release folder of data/world and the checkout's assets."""
+    check), the checkout's data/ with the release folder data/world, and its assets."""
     names = {}
-    for path, label in ((work, "work"), (WORLD, "data/world"), (ASSETS, "assets")):
+    for label, path in [("work", work)] + sorted(read_paths().items()):
         names[os.path.abspath(path)] = label
         names[os.path.realpath(path)] = label
     return names
@@ -586,8 +618,47 @@ def data_links(tag):
     return {os.path.basename(path): os.path.join(manifest.PROJECT, path) for source, path in _code(tag).reads if source == DATA}
 
 
+def ran_of(done):
+    """{part: value} of a done.json's record of what its step ran (RAN): what the release's manifest holds of the step (step 9,
+    bake/bake_inputs.py write_release()) and ran_moved() checks."""
+    return {part: done.get(part) for part in RAN}
+
+
+def ran_records(folder):
+    """{tag: ran_of()} of the done.json files a step's in/ links (DONE_LINKS/<tag>.json in `folder`)."""
+    out = {}
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else ():
+        with open(os.path.join(folder, name)) as handle:
+            out[name[:-len(".json")]] = ran_of(json.load(handle))
+    return out
+
+
+def _ran_sum(done):
+    return hashlib.sha256(json.dumps(ran_of(done), sort_keys=True).encode()).hexdigest() if done else None
+
+
+def ran_moved(tag, held, machine=True):
+    """"" when every part of `held` (a step's ran_of()) holds now, else why not: the files of the code it ran whose sum moved (bake/shared/code_ran.py
+    changed_files(); its interpreter unit only with `machine`), the files no run records (static_sums()), a data/ or assets/ file it read.
+    The one check of a step's code and reads, for its done.json (why_not()) and for the release's manifest (bake/needs.py)."""
+    from bake.shared import code_ran
+    files = code_ran.changed_files(held.get("code") or {}, machine=machine)
+    static, kept = static_sums(tag), held.get("static") or {}
+    files += sorted(name for name in set(static) | set(kept) if static.get(name) != kept.get(name))
+    if files:
+        return "its code changed: %s" % (", ".join(files[:4]) + (" and %d more" % (len(files) - 4) if len(files) > 4 else ""))
+    paths = read_paths()
+    for row in held.get("reads") or ():
+        if not reads.unchanged([row], paths):
+            return "a file it read changed: %s" % row[1]
+    return ""
+
+
 def _inputs(work, tag):
     out = {}
+    for name, producer in sorted(links(tag).items()):
+        if name.startswith(DONE_LINKS + "/"):
+            out[DONE_SOURCE + ":" + producer] = _ran_sum(_done_record(work, producer))
     for producer in sorted(set(links(tag).values()) - {DATA}):
         held = _done_record(work, producer)
         out[producer] = held["key"] if held else None
@@ -602,6 +673,8 @@ def why_not(work, tag, argv=None):
     held = _done_record(work, tag)
     if held is None:
         return "not done in this folder"
+    if held.get("format") != FORMAT:
+        return "its done.json is of format %s, not %d" % (held.get("format", 1), FORMAT)
     if _code(tag).always:
         return "it always runs: " + _code(tag).always
     if argv is not None and held["argv"] != _normalized(argv, work):
@@ -610,13 +683,9 @@ def why_not(work, tag, argv=None):
         return "a knob changed"
     if held.get("sources") != _sources(tag, _normalized(argv, work) if argv is not None else held["argv"], work):
         return "its sources changed (the map, data/ inputs or found.json)"
-    for row in held.get("assets", ()):
-        if not reads.unchanged([row], {"assets": ASSETS}):
-            return "an asset it read changed: %s" % row[1]
-    sums = step_sums(tag)
-    if held["code"] != sums:
-        moved = sorted(name for name in set(sums) | set(held["code"]) if sums.get(name) != held["code"].get(name))
-        return "its code changed: %s" % ", ".join(moved[:4])
+    moved = ran_moved(tag, held)
+    if moved:
+        return moved
     now = _inputs(work, tag)
     if held["inputs"] != now:
         return "a step it reads ran again: %s" % ", ".join(sorted(t for t in now if now[t] != held["inputs"].get(t)))
