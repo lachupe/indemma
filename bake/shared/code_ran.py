@@ -17,7 +17,9 @@ step's spool). Records nest: a file joins every record running, except that a st
 holds only the code that made its own pieces). native.library(name) hands its kernel's source to the record (kernel()). A memo (memo()) keeps the
 files its fill ran and hands them to the running record on a hit. A result read back from a cache hands its recorded code (saw()). A file's sum is the
 one it had when it joined the record: a file edited while the record ran is held as CHANGED, which no later sum equals. A set never depends on what
-the process ran before."""
+the process ran before. The data files a module's body read while it was imported (directly or through a memo, whose entry keeps the data its
+fill read) join every record that module's code joins (IMPORT_DATA, close()): a value made at import from a data file is an input like the code
+that reads it. bake/__init__.py imports this module first, so the audit hook (_opened()) sees every bake module's import."""
 from __future__ import annotations
 
 import ast
@@ -278,8 +280,9 @@ class Run:
     already closed (saw(), a forked worker's spool). `stamps`: each file's (mtime, size) when it joined. `begun`: the stack when it began, each
     frame by (id, code): a function started under it while an import runs is import time."""
 
-    def __init__(self, name, root=ROOTS, spooled=True, boundary=False, callers=True):
+    def __init__(self, name, root=ROOTS, spooled=True, boundary=False, callers=True, data=False):
         self.name = name
+        self.data = set() if data else None
         self.boundary = boundary
         self.callers = callers
         self.root = tuple(_real(base) for base in roots(root))
@@ -581,6 +584,51 @@ class Kept:
         """The step's one line: how many of its pieces were read back and how many were redone for the code, and which files."""
         files = "" if self.current or self.new else " (files: %s)" % self.why
         return "code: %d pieces read back, %d redone for code%s" % (read_back, redone if not self.current else 0, files)
+
+
+IMPORT_DATA = collections.defaultdict(set)
+NOT_DATA = (".py", ".pyc", ".pyi", ".so")
+
+
+def _importing():
+    """The module whose body runs under an import at this moment (its file), None when no import runs: the innermost module body that the
+    import machinery called."""
+    frame = sys._getframe(2)
+    while frame is not None:
+        if frame.f_code.co_name == "<module>" and frame.f_back is not None and frame.f_back.f_code.co_filename.startswith(IMPORTING):
+            path = frame.f_code.co_filename
+            return None if path.startswith("<") else _real(path)
+        frame = frame.f_back
+    return None
+
+
+def _read_data(paths):
+    """Data files a module's import or a memo's fill read (directly, or through a memo it asked): each joins the memo fills running, and the
+    module whose body is being imported keeps them (IMPORT_DATA), so close() hands them to every record that module's code joins. A value
+    made at import from a data file is an input of the code that reads the value, as the code is."""
+    if not paths:
+        return
+    for run in _STACK:
+        if run.data is not None:
+            run.data.update(paths)
+    module = _importing()
+    if module is not None:
+        IMPORT_DATA[module].update(paths)
+
+
+def _opened(event, args):
+    if event != "open" or not args or not isinstance(args[0], (str, bytes)):
+        return
+    mode, flags = args[1], args[2] if len(args) > 2 else 0
+    if (any(c in mode for c in "wax+") if isinstance(mode, str) else bool(flags & (os.O_WRONLY | os.O_RDWR))):
+        return
+    path = os.path.abspath(os.fsdecode(args[0]))
+    if path.endswith(NOT_DATA) or not os.path.isfile(path):
+        return
+    _read_data((path,))
+
+
+sys.addaudithook(_opened)
 
 
 _REAL = {}
@@ -997,7 +1045,7 @@ def _close(files, root, codes=()):
                 boot[held].add(scope)
                 out.add(held)
                 queue.append(held)
-    return out
+    return out | {data for path in out for data in IMPORT_DATA.get(path, ()) if data.startswith(under)}
 
 
 CacheInfo = collections.namedtuple("CacheInfo", "hits misses maxsize currsize")
@@ -1019,13 +1067,15 @@ class _Memo:
             self.entries.move_to_end(key)
             self.hits += 1
             saw(entry[2], once=True)
+            _read_data(entry[3])
             return entry[1]
         self.misses += 1
-        with Run(self.__name__, sum((run.root for run in _STACK), ()) or ROOTS, spooled=False, callers=False) as fill:
+        with Run(self.__name__, sum((run.root for run in _STACK), ()) or ROOTS, spooled=False, callers=False, data=True) as fill:
             value = self.fn(*args, **kwargs)
         files = frozenset(fill.hand_up())
-        self.entries[key] = ((args, kwargs), value, files)
+        self.entries[key] = ((args, kwargs), value, files, frozenset(fill.data))
         saw(files, once=True)
+        _read_data(fill.data)
         if self.maxsize is not None:
             while len(self.entries) > self.maxsize:
                 self.entries.popitem(last=False)

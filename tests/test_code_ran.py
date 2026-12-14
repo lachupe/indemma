@@ -757,6 +757,59 @@ class Memos(unittest.TestCase):
         self.assertEqual(sorted(set(STATE_NOT_MEMOS) - seen), [])
 
 
+class ImportData(Fixture):
+    """A value a module's body made from a data file at import is an input of the code that reads it: the data file joins the record, read
+    directly at import or through a memo filled before the import, and a changed data file makes the recorded set stale."""
+
+    def test_a_data_file_read_at_import_keys_the_code_that_reads_its_value(self):
+        table = os.path.join(self.root, self.pkg, "table.json")
+        write(table, '{"v": 1}')
+        write(self.path("loader"), """\
+            import json
+            import os
+            from bake.shared import code_ran
+
+
+            @code_ran.memo()
+            def load():
+                with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "table.json")) as handle:
+                    return json.load(handle)
+            """)
+        write(self.path("direct"), """\
+            import json
+            import os
+
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "table.json")) as handle:
+                TABLE = json.load(handle)
+
+
+            def get():
+                return TABLE["v"]
+            """)
+        write(self.path("through"), """\
+            from .loader import load
+
+            TABLE = load()
+
+
+            def get():
+                return TABLE["v"]
+            """)
+        __import__(self.pkg + ".loader", fromlist=["load"]).load()
+        recorded = {}
+        for name in ("direct", "through"):
+            module = __import__(self.pkg + "." + name, fromlist=["get"])
+            with self.step() as run:
+                self.assertEqual(module.get(), 1)
+            recorded[name] = run.code()
+            self.assertIn(self.pkg + "/table.json", recorded[name])
+            self.assertTrue(code_ran.unchanged(recorded[name], self.root))
+        write(table, '{"v": 2}')
+        for name in ("direct", "through"):
+            self.assertFalse(code_ran.unchanged(recorded[name], self.root), name)
+            self.assertFalse(code_ran.hit(recorded[name], self.root), name)
+
+
 if __name__ == "__main__":
     unittest.main()
 
