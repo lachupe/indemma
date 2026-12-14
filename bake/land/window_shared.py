@@ -37,7 +37,7 @@ def window_shared(ctx):
     """What every window of the solve is handed whole: every field the stages before it set (Arda's by its key), the arguments' values
     and the environment's knobs, but the rooms and the spaces (PER_WINDOW: per room and per window in solve_regions.window_keys()) and the
     fields the window's solve takes none of (WITHHELD: the trodden paths, the counts of moved and sized rooms and the spaces' source, whose
-    rooms reach it in their records; solve_regions hands the window None for them). Not the code: a window names the code set of the solve
+    rooms reach it in their records; solve_regions hands the window a Withheld for each, whose every use stops the solve). Not the code: a window names the code set of the solve
     that made it (bake/land/solve_regions.py)."""
     out = {"knobs": manifest.knobs()}
     for field in dataclasses.fields(ctx):
