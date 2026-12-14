@@ -9998,6 +9998,11 @@
    ],
    "mirrors": [
     {
+     "file": "native/band_body/src/tile_arrays.cpp",
+     "of": "src/shared/map/tile_store.gd",
+     "parity": "tests/tile_store_smoke.gd"
+    },
+    {
      "file": "bake/tiles/pack.py",
      "of": "src/shared/map/tile_store.gd",
      "parity": "tests/tile_store_smoke.gd"

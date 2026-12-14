@@ -4,6 +4,7 @@ extends RefCounted
 const NAME: String = BakeFolder.CAVE_SHELL
 const HEADER: int = 8
 const MAGIC: String = "TIL1"
+const RECORDS_ONLY: int = -1
 const GEOMETRY: int = 71
 const INSTANCES: int = 73
 const PLACEMENTS: int = 80
@@ -252,14 +253,14 @@ func section(row: Array) -> PackedByteArray:
 func tile_at(row: Array, tags: Array[int] = EVERY_SECTION) -> Dictionary:
 	return decode_tile(section(row), self, tags)
 
-func kept_tile(key: String, row: Array, most: int, tags: Array[int] = EVERY_SECTION) -> Dictionary:
+func kept_tile(key: String, row: Array, most: int, tags: Array[int] = EVERY_SECTION, unpack: Callable = Callable()) -> Dictionary:
 	key += "#" + ",".join(tags)
 	_tiles_lock.lock()
 	var found: Dictionary = _tiles.get(key, {})
 	_tiles_lock.unlock()
 	if not found.is_empty():
 		return found
-	found = tile_at(row, tags)
+	found = decode_tile(section(row), self, tags, unpack)
 	_tiles_lock.lock()
 	if not _tiles.has(key):
 		_tile_order.append(key)
@@ -270,7 +271,8 @@ func kept_tile(key: String, row: Array, most: int, tags: Array[int] = EVERY_SECT
 	_tiles_lock.unlock()
 	return found
 
-static func decode_tile(raw: PackedByteArray, store: TileStore = null, tags: Array[int] = EVERY_SECTION) -> Dictionary:
+static func decode_tile(raw: PackedByteArray, store: TileStore = null, tags: Array[int] = EVERY_SECTION,
+		unpack: Callable = Callable()) -> Dictionary:
 	var out: Dictionary = {}
 	var at: int = 0
 	while at < raw.size():
@@ -287,12 +289,16 @@ static func decode_tile(raw: PackedByteArray, store: TileStore = null, tags: Arr
 			out[KEYS] = keys_of(raw, body, body + length, store)
 			at = body + length
 			continue
+		if tag == GEOMETRY and RECORDS_ONLY in tags and not GEOMETRY in tags:
+			out[GEOMETRY] = geometry(raw, body, body + length, store, true)
+			at = body + length
+			continue
 		if tag in EVERY_SECTION and not tag in tags:
 			at = body + length
 			continue
 		match tag:
 			GEOMETRY:
-				out[GEOMETRY] = geometry(raw, body, body + length, store)
+				out[GEOMETRY] = geometry(raw, body, body + length, store, false, unpack)
 			INSTANCES:
 				out[INSTANCES] = instances(raw, body, body + length, store)
 			PLACEMENTS:
@@ -339,7 +345,8 @@ static func planes(raw: PackedByteArray, at: int, count: int, width: int) -> Pac
 		out[k] = run
 	return out
 
-static func geometry(raw: PackedByteArray, at: int, end: int, store: TileStore) -> Dictionary:
+static func geometry(raw: PackedByteArray, at: int, end: int, store: TileStore, records_only: bool = false,
+		unpack: Callable = Callable()) -> Dictionary:
 	var records: Dictionary = {}
 	var batches: Array = []
 	if at + 4 > end:
@@ -355,6 +362,8 @@ static func geometry(raw: PackedByteArray, at: int, end: int, store: TileStore) 
 		var text: PackedByteArray = raw.slice(at + RECORD_HEAD, at + RECORD_HEAD + length)
 		records[raw.decode_u16(at)] = bytes_to_var(text) if store != null and store.variant else parsed(text)
 		at += RECORD_HEAD + length
+	if records_only:
+		return {"records": records, "batches": batches}
 	while at < end:
 		if at + BATCH_HEAD > end:
 			_fault(store, "a batch's head runs past its section's end")
@@ -384,28 +393,41 @@ static func geometry(raw: PackedByteArray, at: int, end: int, store: TileStore) 
 		if at + points * point_bytes + count_indices * 2 > end:
 			_fault(store, "a batch's points or triangles run past its section's end")
 			break
-		var arrays: Array = []
-		arrays.resize(Mesh.ARRAY_MAX)
-		arrays[Mesh.ARRAY_VERTEX] = positions(raw, at, points, base)
-		arrays[Mesh.ARRAY_NORMAL] = normals(raw, at + points * 6, points)
-		arrays[Mesh.ARRAY_COLOR] = tones(raw, at + points * 8, points)
-		if layer_count > 0:
-			var surfaces: Array[PackedByteArray] = layer_bytes(raw, at + points * 11, points, layer_count)
-			arrays[Mesh.ARRAY_CUSTOM0] = surfaces[0]
-			if layer_count > 4:
-				arrays[Mesh.ARRAY_CUSTOM1] = surfaces[1]
-		if with_uv:
-			arrays[Mesh.ARRAY_TEX_UV] = uvs(raw, at + points * (11 + layer_count), points, uv_base, UV_STEPS)
-		if with_uv2:
-			arrays[Mesh.ARRAY_TEX_UV2] = uvs(raw, at + points * (11 + layer_count + (4 if with_uv else 0)), points, uv2_base, UV2_STEPS)
-		var index: PackedInt32Array = indices(raw, at + points * point_bytes, count_indices, points)
-		if index.size() != count_indices:
+		var arrays: Array
+		if unpack.is_valid():
+			arrays = unpack.call(raw, at, points, count_indices, layer_count, base, flags, uv_base, uv2_base)
+		else:
+			arrays = batch_arrays(raw, at, points, count_indices, layer_count, base, flags, uv_base, uv2_base)
+		if arrays.is_empty():
 			_fault(store, "a batch's triangles name points it does not have")
 			break
-		arrays[Mesh.ARRAY_INDEX] = index
 		batches.append([room, material, arrays])
 		at += points * point_bytes + count_indices * 2
 	return {"records": records, "batches": batches}
+
+static func batch_arrays(raw: PackedByteArray, at: int, points: int, count_indices: int, layer_count: int,
+		base: Vector3i, flags: int, uv_base: Vector2i, uv2_base: Vector2i) -> Array:
+	var with_uv: bool = flags & HAS_UV != 0
+	var with_uv2: bool = flags & HAS_UV2 != 0
+	var arrays: Array = []
+	arrays.resize(Mesh.ARRAY_MAX)
+	arrays[Mesh.ARRAY_VERTEX] = positions(raw, at, points, base)
+	arrays[Mesh.ARRAY_NORMAL] = normals(raw, at + points * 6, points)
+	arrays[Mesh.ARRAY_COLOR] = tones(raw, at + points * 8, points)
+	if layer_count > 0:
+		var surfaces: Array[PackedByteArray] = layer_bytes(raw, at + points * 11, points, layer_count)
+		arrays[Mesh.ARRAY_CUSTOM0] = surfaces[0]
+		if layer_count > 4:
+			arrays[Mesh.ARRAY_CUSTOM1] = surfaces[1]
+	if with_uv:
+		arrays[Mesh.ARRAY_TEX_UV] = uvs(raw, at + points * (11 + layer_count), points, uv_base, UV_STEPS)
+	if with_uv2:
+		arrays[Mesh.ARRAY_TEX_UV2] = uvs(raw, at + points * (11 + layer_count + (4 if with_uv else 0)), points, uv2_base, UV2_STEPS)
+	var index: PackedInt32Array = indices(raw, at + points * (11 + layer_count + (4 if with_uv else 0) + (4 if with_uv2 else 0)), count_indices, points)
+	if index.size() != count_indices:
+		return []
+	arrays[Mesh.ARRAY_INDEX] = index
+	return arrays
 
 static func positions(raw: PackedByteArray, at: int, points: int, base: Vector3i) -> PackedVector3Array:
 	var out := PackedVector3Array()

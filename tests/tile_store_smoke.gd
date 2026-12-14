@@ -121,6 +121,7 @@ func decodes_what_python_packed(folder: String) -> void:
 	check_eq(store.material_key(1), "sample|b", "the header's materials name a batch's material")
 	var tile: Dictionary = store.tile_at(store.frames["space:sample"]["storeys"]["0"]["0,0"])
 	check(tile.has(TileStore.GEOMETRY) and tile.has(TileStore.INSTANCES) and tile.has(TileStore.PLACEMENTS), "a tile holds its three sections")
+	check_room_reads(store, store.frames["space:sample"]["storeys"]["0"]["0,0"], tile)
 	var geometry: Dictionary = tile[TileStore.GEOMETRY]
 	check_eq(JSON.stringify(geometry["records"][3]), JSON.stringify(expected["records"]["3"]), "a room's record in the geometry header reads back")
 	var got: Array = geometry["batches"]
@@ -198,6 +199,38 @@ func decodes_what_python_packed(folder: String) -> void:
 		worker.append(TileStore.decode_tile(store.section(store.frames["space:sample"]["storeys"]["0"]["0,0"]), store)))
 	WorkerThreadPool.wait_for_task_completion(task)
 	check(worker.size() == 1 and ((worker[0] as Dictionary)[TileStore.GEOMETRY]["batches"] as Array).size() == got.size(), "a worker reads and decodes the tile")
+
+func check_room_reads(store: TileStore, row: Array, tile: Dictionary) -> void:
+	var tags: Array[int] = [TileStore.RECORDS_ONLY, TileStore.PLACEMENTS]
+	for first: bool in [true, false]:
+		var key: String = str(first)
+		if first:
+			store.kept_tile(key, row, 4, [TileStore.GEOMETRY])
+		var dressing: Dictionary = store.kept_tile(key, row, 4, tags)
+		var ground: Dictionary = store.kept_tile(key, row, 4, [TileStore.GEOMETRY])
+		check(dressing[TileStore.GEOMETRY]["records"] == tile[TileStore.GEOMETRY]["records"] and
+			dressing[TileStore.PLACEMENTS] == tile[TileStore.PLACEMENTS], "dressing keeps all records and placement groups")
+		check((dressing[TileStore.GEOMETRY]["batches"] as Array).is_empty() and
+			ground[TileStore.GEOMETRY] == tile[TileStore.GEOMETRY], "only ground decodes mesh batches in either request order")
+	var body: Object = BandBodies.native_if_wanted()
+	if body == null:
+		return
+	check(body.has_method(&"tile_arrays"), "the native library includes the mesh decoder")
+	if not body.has_method(&"tile_arrays"):
+		return
+	var unpack := Callable(body, &"tile_arrays")
+	var raw: PackedByteArray = store.section(row)
+	var result: Array = []
+	var task: int = WorkerThreadPool.add_task(func() -> void:
+		result.append(TileStore.decode_tile(raw, store, TileStore.EVERY_SECTION, unpack)))
+	WorkerThreadPool.wait_for_task_completion(task)
+	check(result.size() == 1 and var_to_bytes(result[0]) == var_to_bytes(tile), "worker native arrays match the script byte for byte")
+	for sample: PackedByteArray in [batch(3, [0, 1, 2]), batch(3, [0, 1, 4]), batch(3, [0, 1, 2]).slice(0, 30)]:
+		var script: Dictionary = TileStore.decode_tile(sample)
+		var native: Dictionary = TileStore.decode_tile(sample, null, TileStore.EVERY_SECTION, unpack)
+		check(var_to_bytes(script) == var_to_bytes(native), "valid and malformed batches have the same outcome")
+	var short: Array = unpack.call(PackedByteArray(), 0, 3, 3, 0, Vector3i.ZERO, 0, Vector2i.ZERO, Vector2i.ZERO)
+	check(short.is_empty(), "native input bounds are checked before reading")
 
 func run() -> void:
 	var errors := Errors.new()

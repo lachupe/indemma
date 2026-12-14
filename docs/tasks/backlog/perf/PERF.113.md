@@ -6,6 +6,9 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "perf/113-tile-decode"
+stage_note: "Trial native mesh unpack and skip dressing meshes. Laptop and repeated route timings outstanding."
 ---
 
 # PERF.113 — Decode each room tile section once and measure native unpacking on the existing workers
@@ -82,12 +85,29 @@ the same decoder so a worker does not need to wait for the ground mesh or constr
 Run tile_store_smoke, room_tiles_smoke, room_tiles_map_smoke and dressing_rows_smoke, the packer parity tests
 and quick_gate. Compare timed cold and warm routes on the test machine then the laptop.
 
+## Native trial (2026-12-15, ADR 0361)
+
+RoomTiles requests the record prefix plus placements for dressing, skipping every mesh. Ground can
+pass the Fast rooms callable to TileStore. The numeric mirror in native/band_body/src/tile_arrays.cpp
+reads a validated batch. Disabled or missing native support keeps the script decoder. No wire change.
+The requests still have separate cache entries and can decompress the same tile and read the header
+twice. This trial leaves scheduling, scene attachment and concurrent misses alone.
+
+The test machine compared 3,051 stored tiles and 11,288 batches byte for byte, zero differences.
+31 paired decodes per case, warm file, medians in milliseconds, independent of earlier runs.
+
+| Room | Geometry script | Geometry native | Dressing before | Dressing records and placements |
+|---|---:|---:|---:|---:|
+| Bree 117089 | 9.282 | 0.404 | 9.863 | 0.669 |
+| Halls 85 | 0.517 | 0.064 | 0.557 | 0.068 |
+
+One off-screen Bree pair, load to settled 21.05 s before, 20.75 s after. This is inconclusive.
+
 ## Handoff / resume
 
-Updated: 2026-12-14 (Europe/Berlin)
-Commit: docs/bree-detail-delay
-Implemented: measurement only. Probes and logs in `<storage>/perf/bree-detail-1214/`, tiletime.gd, tilerepeat.gd,
-tilerecords.gd, tileroute.gd and the corresponding side-tile*.log files.
-Validation: same TileStore code as main. Reader timings and two instrumented headless Bree arrivals.
-Next action: isolate the room records in the existing reader and measure repeat arrivals.
-Blockers / unverified: walking frequency, laptop cost and native benefit remain unmeasured.
+Updated: 2026-12-15 (Europe/Berlin)
+Commit: perf/113-tile-decode
+Implemented: record-only reads and the optional numeric mirror. Probes in `<storage>/perf/room-decode-1215/`.
+Validation: tile_store, room_tiles and dressing_rows smokes, parity.gd and the off-screen pair.
+Next action: measure nearby detail and blocked frames on repeated routes after bake integration.
+Blockers / unverified: laptop, walking, concurrent misses and end-to-end benefit.
