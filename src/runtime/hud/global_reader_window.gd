@@ -238,15 +238,8 @@ func bind(source: TextReaderState) -> void:
 			var sec: String = str(doc.get("section", "viewed"))
 			if sec in SECTIONS:
 				active_section = sec
-			selected_doc_id = str(doc.get("id", ""))
-			var post_num: int = int(doc.get("post_number", -1))
-			if post_num > 0:
-				selected_post = post_num
-			_ensure_selected_visible()
 			_sync_section_controls()
-			rebuild_index()
-			pane.show_document(doc)
-			_sync_post_nav())
+			_select_doc(doc))
 	state.document_updated.connect(func(scope: String, doc: Dictionary) -> void:
 		if scope == TextReaderState.SCOPE_GLOBAL and str(doc.get("id", "")) == selected_doc_id:
 			pane.show_document(doc)
@@ -269,15 +262,20 @@ func bind(source: TextReaderState) -> void:
 	rebuild_index()
 
 func open_section(section: String = "") -> void:
-	if not section.is_empty() and section in SECTIONS:
-		active_section = section
-	open()
+	if section != active_section and section in SECTIONS:
+		select_section(section)
+		_raise_window()
+	else:
+		open()
 
-func open() -> void:
+func _raise_window() -> void:
 	if visible:
 		DialogStack.raise(self)
 	else:
 		show()
+
+func open() -> void:
+	_raise_window()
 	_sync_section_controls()
 	rebuild_index()
 	_sync_post_nav()
@@ -287,24 +285,29 @@ func close() -> void:
 	visible = false
 	closed.emit()
 
+func forget() -> void:
+	close()
+	board_query.clear()
+	help_input.clear()
+	pane.forget()
+	select_section("news")
+
 func select_section(section: String) -> void:
 	if not section in SECTIONS:
 		return
 	pane.stop_auto_load()
 	active_section = section
-	selected_doc_id = ""
-	selected_post = -1
 	visible_row_limit = ROW_PAGE
 	_sync_section_controls()
-	rebuild_index()
 	if state != null:
 		var docs: Array[Dictionary] = state.docs_for(TextReaderState.SCOPE_GLOBAL, active_section)
 		if not docs.is_empty():
-			selected_doc_id = str(docs[0].get("id", ""))
-			selected_post = int(docs[0].get("post_number", -1))
-			pane.show_document(docs[0])
-		else:
-			pane.show_empty("No entries in %s yet" % str(SECTION_LABELS[active_section]))
+			_select_doc(docs[0])
+			return
+	selected_doc_id = ""
+	selected_post = -1
+	pane.show_empty("Select a post" if active_section in TextReaderState.GLOBAL_BOARDS else "No entries in %s yet" % str(SECTION_LABELS[active_section]))
+	rebuild_index()
 	_sync_post_nav()
 
 func refresh_section() -> void:
@@ -319,8 +322,7 @@ func refresh_section() -> void:
 		else:
 			command_requested.emit(active_section)
 	elif active_section == "help":
-		var topic: String = help_input.text.strip_edges()
-		command_requested.emit("help" if topic.is_empty() else "help " + topic)
+		_ask_help(help_input.text)
 
 func fit_room(room: Vector2) -> void:
 	split.vertical = room.x < HudStyle.NARROW_WIDTH
@@ -369,7 +371,7 @@ func rebuild_index() -> void:
 		HudStyle.window_button(btn, str(doc.get("title", "Document")), &"primary" if doc_id == selected_doc_id else &"")
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.clip_text = true
-		btn.pressed.connect(_select_doc.bind(doc_id, doc))
+		btn.pressed.connect(_select_doc.bind(doc))
 		index_box.add_child(btn)
 		rows_added += 1
 	if active_section == "help" and not state.help_subjects.is_empty():
@@ -415,9 +417,11 @@ func _open_post(num: int) -> void:
 	_sync_post_nav()
 	command_requested.emit("%s %d" % [active_section, num])
 
-func _select_doc(doc_id: String, doc: Dictionary) -> void:
-	selected_doc_id = doc_id
+func _select_doc(doc: Dictionary) -> void:
+	selected_doc_id = str(doc.get("id", ""))
 	selected_post = int(doc.get("post_number", -1))
+	_ensure_selected_visible()
+	rebuild_index()
 	pane.show_document(doc)
 	_sync_post_nav()
 

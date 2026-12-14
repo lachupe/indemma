@@ -29,7 +29,7 @@ const NEW_NOTES: Dictionary[String, String] = {
 	"actions": "New action: [>label] the pattern ($1 one word, &1 any text, ^ the line's start), then the commands; Save keeps it.",
 	"gags": "New gag: [>label] the pattern; lines that match stay out of the Log (the Transcript keeps them).",
 }
-const INPUT_HINTS: Dictionary[String, String] = {"bindings": "Key or click…", "aliases": "Alias name",
+const INPUT_HINTS: Dictionary[String, String] = {"bindings": "Key…", "aliases": "Alias name",
 	"vars": "Variable name", "actions": "[>label] pattern", "gags": "[>label] pattern"}
 const LAYER_FILTERS: Array[String] = ["all", "char", "core"]
 const TRIGGER_MODES: Array[String] = ["", "press", "release", "hold"]
@@ -88,7 +88,7 @@ func _init() -> void:
 	WindowPlace.fit(self, &"workspace", true)
 	HudStyle.window_ground(self, HudStyle.WINDOW_MARGIN)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", HudStyle.GAP)
+	column.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	add_child(column)
 	close_button.name = "Close"
 	_head = HudStyle.window_head(title, close, [], close_button)
@@ -97,12 +97,15 @@ func _init() -> void:
 	body.name = "MasterDetail"
 	body.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	body.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
-	column.add_child(body)
+	var workspace := VBoxContainer.new()
+	workspace.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	column.add_child(HudStyle.scroll_body(workspace))
+	workspace.add_child(body)
 	body.add_child(master_column())
 	body.add_child(detail_column())
 	slots_page.visible = false
 	slots_page.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	column.add_child(slots_page)
+	workspace.add_child(slots_page)
 	column.add_child(foot)
 	column.add_child(footer())
 	resized.connect(func() -> void: fit_width(size.x))
@@ -135,7 +138,8 @@ func master_column() -> VBoxContainer:
 	var search := HBoxContainer.new()
 	search.add_theme_constant_override("separation", HudStyle.GAP)
 	master.add_child(search)
-	filter.placeholder_text = "Filter by name or command"
+	filter.placeholder_text = "Filter…"
+	filter.tooltip_text = "Filter by name or command"
 	filter.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	filter.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	filter.text_changed.connect(func(_t: String) -> void: refresh())

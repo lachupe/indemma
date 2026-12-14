@@ -19,6 +19,7 @@ var stat := StatPeek.new()
 var rule: Control = HudStyle.rule()
 var _top: float = 0.0
 var _rest_top: float = INF
+var _window_top: float = INF
 var _left: float = 0.0
 var _area := Rect2()
 
@@ -92,14 +93,15 @@ func place_rows(area: Rect2) -> void:
 	if figures.visible:
 		foot = figures.position.y - GROUP_GAP
 		widest = maxf(widest, figures_width)
+	var selection_height: float = maxf(ROW, selection.get_combined_minimum_size().y)
 	if selection.visible:
-		var selection_height: float = maxf(ROW, selection.get_combined_minimum_size().y)
 		var selection_width: float = selection.wanted_width(width)
 		set_row(selection, right, foot - selection_height, selection_width, selection_height)
 	_rest_top = INF
 	for row: Control in [system, modes, rule, figures, selection]:
 		if row.visible:
 			_rest_top = minf(_rest_top, row.position.y)
+	_window_top = _rest_top if selection.held_back or is_inf(_rest_top) else roundf(foot - selection_height)
 	_left = right - widest
 
 func place_upper(top_edge: float) -> void:
@@ -142,6 +144,9 @@ func set_row(row: Control, right: float, top: float, width: float, height: float
 
 func top() -> float:
 	return _top
+
+func window_top() -> float:
+	return _window_top
 
 func rest_top() -> float:
 	return _rest_top

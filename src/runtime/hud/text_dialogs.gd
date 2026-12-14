@@ -102,8 +102,8 @@ func _ready() -> void:
 					open_reader()
 				else:
 					open_news_section(section))
-		text_reader.help_subjects_updated.connect(func(_subjects: PackedStringArray) -> void:
-			if _can_auto_open():
+		text_reader.help_subjects_updated.connect(func(subjects: PackedStringArray) -> void:
+			if not subjects.is_empty() and _can_auto_open():
 				open_news_section("help"))
 		hud.system.set_badge("News", text_reader.total_global_unread())
 	unread_banner.open_requested.connect(func(sec: String) -> void: open_news_section(sec))
@@ -191,8 +191,8 @@ func open_intel(tab: String = "") -> void:
 		ctx.ui.hud.queue_layout()
 
 func forget() -> void:
-	global_reader.close()
-	room_reader.close()
+	global_reader.forget()
+	room_reader.forget()
 	comms_drawer.close()
 	skill_intel.close()
 	track_pill.hide()

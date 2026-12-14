@@ -44,6 +44,27 @@ func run() -> void:
 	check(not app.hud.menu.visible and app.hud.sound_strip.visible and app.hud.pregame_bar.visible
 		and app.hud.settings_button.text == "Settings" and app.hud.quit_button.text == "Quit",
 		"before the game the corner holds Sound, Settings and Quit, no game menu")
+	var corner: Rect2 = app.hud.menu_back.get_global_rect()
+	for control: Control in [app.hud.sound_strip, app.hud.settings_button, app.hud.quit_button]:
+		var rect: Rect2 = control.get_global_rect()
+		check(corner.encloses(rect.grow(3.0)) and absf(rect.get_center().y - corner.get_center().y) <= 0.5,
+			"%s has room inside the frame and is centred vertically: %s in %s" % [control.name, rect, corner])
+	var loading: LoadingPanel = app.loading_panel
+	app.startup.start_run("demo.xml")
+	loading.details_button.pressed.emit()
+	await settle()
+	check(loading.details.is_visible_in_tree(), "the startup details open over the start screen")
+	app.hud.settings_button.pressed.emit()
+	await settle()
+	check(app.main_menu.settings.is_visible_in_tree() and not loading.details.visible
+		and loading.details_button.is_visible_in_tree() and loading.details_button.text == "Details",
+		"Settings dismisses the details and leaves their button on the loading line")
+	app.main_menu.settings.close()
+	loading.details_button.pressed.emit()
+	await settle()
+	check(loading.details.is_visible_in_tree(), "the details can be reopened after Settings")
+	loading.details_button.pressed.emit()
+	await settle()
 	check(not app.hud.top_status.visible, "and no status pills: frame times, link, capture and examine wait for the game")
 	var veil: LogoScreen = app.hud.gate.veil
 	check(veil.mouse_filter == Control.MOUSE_FILTER_STOP and veil.ground.mouse_filter == Control.MOUSE_FILTER_STOP,

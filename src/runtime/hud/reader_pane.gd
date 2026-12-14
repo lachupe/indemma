@@ -42,7 +42,7 @@ var mono_on: bool = false
 var auto_loading: bool = false
 var find_query: String = ""
 var _text_size_idx: int = 0
-var _match_lines: PackedInt32Array = []
+var _match_offsets: PackedInt32Array = []
 var _match_idx: int = -1
 var _auto_pages_sent: int = 0
 var _nav_position_hint: String = ""
@@ -270,16 +270,18 @@ func show_document(doc: Dictionary) -> void:
 		body_scroll.scroll_vertical = 0
 		body_scroll.scroll_horizontal = 0
 
+func forget() -> void:
+	set_pager(false, "", -1, false)
+	show_empty("Select an entry")
+	_rebuild_see_also(PackedStringArray())
+
 func show_empty(message: String) -> void:
 	current_doc = {}
+	toggle_find_bar(false)
 	doc_title.text = message
 	_nav_position_hint = ""
 	doc_meta.visible = false
-	_match_lines.clear()
-	_match_idx = -1
-	find_status.text = ""
-	_sync_find_buttons()
-	body_label.text = ""
+	doc_meta.text = ""
 	body_label.custom_minimum_size.x = 0.0
 	see_also_box.visible = false
 	copy_button.disabled = true
@@ -336,13 +338,13 @@ func set_find_query(query: String) -> void:
 	find_query = query
 	_match_idx = 0
 	_render_body()
-	_scroll_to_match()
+	_scroll_to_match.call_deferred()
 
 func step_find_match(delta: int) -> void:
-	if _match_lines.is_empty():
+	if _match_offsets.is_empty():
 		return
-	_match_idx = (_match_idx + delta + _match_lines.size()) % _match_lines.size()
-	find_status.text = "%d / %d" % [_match_idx + 1, _match_lines.size()]
+	_match_idx = (_match_idx + delta + _match_offsets.size()) % _match_offsets.size()
+	find_status.text = "%d / %d" % [_match_idx + 1, _match_offsets.size()]
 	_scroll_to_match()
 
 func _sync_body_width() -> void:
@@ -366,7 +368,7 @@ func _render_body() -> void:
 	var raw_ansi: String = str(current_doc.get("ansi", plain_body))
 	var clean_q: String = find_query.strip_edges()
 	if clean_q.is_empty() or plain_body.is_empty():
-		_match_lines.clear()
+		_match_offsets.clear()
 		_match_idx = -1
 		find_status.text = ""
 		_sync_find_buttons()
@@ -376,10 +378,10 @@ func _render_body() -> void:
 	var q_len: int = clean_q.length()
 	var bg: String = HudStyle.markup_colour(&"accent")
 	var fg: String = HudStyle.markup_colour(&"surface_window")
-	_match_lines.clear()
+	_match_offsets.clear()
 	var out_lines: PackedStringArray = []
-	for li: int in range(plain_body.split("\n", true).size()):
-		var line_text: String = plain_body.split("\n", true)[li]
+	var line_start: int = 0
+	for line_text: String in plain_body.split("\n", true):
 		var low_line: String = line_text.to_lower()
 		var pos: int = 0
 		var built: String = ""
@@ -391,34 +393,32 @@ func _render_body() -> void:
 			built += AnsiText.escape(line_text.substr(pos, found - pos))
 			var hit: String = AnsiText.escape(line_text.substr(found, q_len))
 			built += "[bgcolor=%s][color=%s]%s[/color][/bgcolor]" % [bg, fg, hit]
-			_match_lines.append(li)
+			_match_offsets.append(line_start + found)
 			pos = found + q_len
 		out_lines.append(built)
+		line_start += line_text.length() + 1
 	body_label.text = "\n".join(out_lines)
-	if _match_lines.is_empty():
+	if _match_offsets.is_empty():
 		_match_idx = -1
 		find_status.text = "No matches"
 	else:
-		_match_idx = clampi(_match_idx, 0, _match_lines.size() - 1)
-		find_status.text = "%d / %d" % [_match_idx + 1, _match_lines.size()]
+		_match_idx = clampi(_match_idx, 0, _match_offsets.size() - 1)
+		find_status.text = "%d / %d" % [_match_idx + 1, _match_offsets.size()]
 	_sync_find_buttons()
 
 func _sync_find_buttons() -> void:
-	var has_hits: bool = not _match_lines.is_empty()
+	var has_hits: bool = not _match_offsets.is_empty()
 	find_prev.disabled = not has_hits
 	find_next.disabled = not has_hits
 	find_prev.tooltip_text = "Previous search match" if has_hits else "No matches to step"
 	find_next.tooltip_text = "Next search match" if has_hits else "No matches to step"
 
 func _scroll_to_match() -> void:
-	if _match_lines.is_empty() or _match_idx < 0:
+	if _match_offsets.is_empty() or _match_idx < 0:
 		return
-	var bar: VScrollBar = body_scroll.get_v_scroll_bar()
-	if bar == null:
-		return
-	var total_lines: int = maxi(1, str(current_doc.get("body", "")).split("\n", true).size() - 1)
-	var ratio: float = clampf(float(_match_lines[_match_idx]) / float(total_lines), 0.0, 1.0)
-	bar.value = ratio * maxf(bar.min_value, bar.max_value - bar.page)
+	var line: int = body_label.get_character_line(_match_offsets[_match_idx])
+	if line >= 0:
+		body_scroll.scroll_vertical = floori(body_label.get_line_offset(line))
 
 func set_pager(active: bool, prompt: String, pct: int, narrow: bool, context_text: String = "") -> void:
 	if not active:

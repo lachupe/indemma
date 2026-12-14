@@ -281,51 +281,19 @@ func note_command(raw_command: String) -> void:
 		_clear_captures()
 		return
 	if head == "check":
-		if pager_active:
-			_end_pager()
-		_pending_scope = SCOPE_ROOM
-		_pending_section = "mailbox"
-		_pending_title = "Mailbox"
-		_pending_list_mode = "unread"
-		_pending_list_label = "Inbox"
-		_pending_post_number = -1
-		_active_doc_id = ""
-		_capturing_mode = "board_list"
-		_list_stream_started = false
-		_clear_captures()
+		_begin_room_list("mailbox", "unread", "Inbox")
 		return
 	if head == "tail":
-		if pager_active:
-			_end_pager()
-		var is_mail: bool = str(room_fixture.get("kind", "")) == "mailbox"
-		_pending_scope = SCOPE_ROOM
-		_pending_section = "mailbox" if is_mail else "board"
-		_pending_title = str(room_fixture.get("label", "Mailbox" if is_mail else "Room Board"))
-		_pending_list_mode = "tail"
-		_pending_list_label = "Recent (%s)" % words[1] if (words.size() >= 2 and words[1].is_valid_int()) else "Recent"
-		_pending_post_number = -1
-		_active_doc_id = ""
-		_capturing_mode = "board_list"
-		_list_stream_started = false
-		_clear_captures()
+		var section: String = "mailbox" if room_fixture.get("kind") == "mailbox" else "board"
+		var count: String = " (%s)" % words[1] if words.size() >= 2 and words[1].is_valid_int() else ""
+		_begin_room_list(section, "tail", "Recent" + count)
 		return
 	if head == "search" and words.size() >= 2 and (_matches_any(words, BOARD_KEYWORDS) or bool(room_fixture.get("available", false))):
-		if pager_active:
-			_end_pager()
 		var room_query: String = rest
 		if words.size() >= 3 and _matches_any(PackedStringArray([words[1]]), BOARD_KEYWORDS):
 			var sp_idx: int = rest.find(" ")
 			room_query = rest.substr(sp_idx + 1).strip_edges() if sp_idx >= 0 else rest
-		_pending_scope = SCOPE_ROOM
-		_pending_section = "board"
-		_pending_title = str(room_fixture.get("label", "Room Board"))
-		_pending_list_mode = "search"
-		_pending_list_label = "Search: %s" % room_query if not room_query.is_empty() else "Search"
-		_pending_post_number = -1
-		_active_doc_id = ""
-		_capturing_mode = "board_list"
-		_list_stream_started = false
-		_clear_captures()
+		_begin_room_list("board", "search", "Search: %s" % room_query if not room_query.is_empty() else "Search")
 		return
 	if head == "mark" or head == "unmark":
 		if pager_active:
@@ -345,31 +313,10 @@ func note_command(raw_command: String) -> void:
 		return
 	if head == "look" or head == "l" or head == "examine" or head == "ex" or head == "exa":
 		if "threads" in words or "thread" in words:
-			if pager_active:
-				_end_pager()
-			_pending_scope = SCOPE_ROOM
-			_pending_section = "board"
-			_pending_title = str(room_fixture.get("label", "Room Board"))
-			_pending_list_mode = "threads"
-			_pending_list_label = "Threads"
-			_pending_post_number = -1
-			_active_doc_id = ""
-			_capturing_mode = "board_list"
-			_list_stream_started = false
-			_clear_captures()
+			_begin_room_list("board", "threads", "Threads")
 		elif _matches_any(words, BOARD_KEYWORDS):
-			if pager_active:
-				_end_pager()
-			_pending_scope = SCOPE_ROOM
-			_pending_section = "board"
-			_pending_title = str(room_fixture.get("label", "Room Board"))
-			_pending_list_mode = "all" if ("whole" in words or "all" in words) else "unread"
-			_pending_list_label = "All" if _pending_list_mode == "all" else "Unread"
-			_pending_post_number = -1
-			_active_doc_id = ""
-			_capturing_mode = "board_list"
-			_list_stream_started = false
-			_clear_captures()
+			var whole: bool = "whole" in words or "all" in words
+			_begin_room_list("board", "all" if whole else "unread", "All" if whole else "Unread")
 		elif "books" in words or "bookshelf" in words or "shelves" in words:
 			if pager_active:
 				_end_pager()
@@ -393,36 +340,31 @@ func note_command(raw_command: String) -> void:
 			_list_stream_started = false
 			_clear_captures()
 		elif _matches_any(words, MAIL_KEYWORDS):
-			if pager_active:
-				_end_pager()
-			_pending_scope = SCOPE_ROOM
-			_pending_section = "mailbox"
-			_pending_title = "Mailbox"
-			_pending_list_mode = "sent" if "sent" in words else "unread"
-			_pending_list_label = "Sent" if "sent" in words else "Inbox"
-			_pending_post_number = -1
-			_active_doc_id = ""
-			_capturing_mode = "board_list"
-			_list_stream_started = false
-			_clear_captures()
+			var sent: bool = "sent" in words
+			_begin_room_list("mailbox", "sent" if sent else "unread", "Sent" if sent else "Inbox")
+		return
+	if head in ["read", "view"] and rest.is_valid_int() and _refers_to_room_post(head):
+		if pager_active:
+			_end_pager()
+		_pending_scope = SCOPE_ROOM
+		_pending_section = _room_post_section()
+		_pending_post_number = int(rest)
+		_pending_title = _resolve_post_title(SCOPE_ROOM, _pending_section, rest)
+		_active_doc_id = ""
+		_capturing_mode = "doc"
+		_list_stream_started = false
+		_clear_captures()
 		return
 	if head == "read":
 		if pager_active:
 			_end_pager()
 		if rest.is_valid_int():
 			_pending_post_number = int(rest)
-			if _pending_section in GLOBAL_BOARDS and _pending_scope == SCOPE_GLOBAL:
-				_pending_title = _resolve_post_title(SCOPE_GLOBAL, _pending_section, rest)
-			else:
-				_pending_scope = SCOPE_ROOM
-				if _pending_section != "mailbox":
-					_pending_section = "board"
-				_pending_title = _resolve_post_title(SCOPE_ROOM, _pending_section, rest)
+			_pending_title = _resolve_post_title(SCOPE_GLOBAL, _pending_section, rest)
 		elif words.size() >= 2 and words[1] in ["next", "last", "forward", "origin", "thread"]:
 			_pending_post_number = -1
 			_pending_scope = SCOPE_ROOM
-			if _pending_section != "mailbox":
-				_pending_section = "board"
+			_pending_section = _room_post_section()
 			_pending_was_next = words[1] == "next"
 			_pending_title = "Board: " + rest
 		elif _matches_any(words, SIGN_KEYWORDS) or (bool(room_fixture.get("available", false)) and str(room_fixture.get("kind", "")) == "sign"):
@@ -443,23 +385,41 @@ func note_command(raw_command: String) -> void:
 	if head == "view" and words.size() > 1:
 		if pager_active:
 			_end_pager()
-		if rest.is_valid_int() and _pending_scope == SCOPE_ROOM:
-			_pending_post_number = int(rest)
-			if _pending_section != "mailbox":
-				_pending_section = "board"
-			_pending_title = _resolve_post_title(SCOPE_ROOM, _pending_section, rest)
-		else:
-			_pending_scope = SCOPE_GLOBAL
-			_pending_section = "viewed"
-			_pending_post_number = -1
-			_pending_title = rest.capitalize()
-			_pending_force_mono = lower.contains("war") or lower.contains("conquer") or lower.contains("wiz") or lower.contains("explor")
+		_pending_scope = SCOPE_GLOBAL
+		_pending_section = "viewed"
+		_pending_post_number = -1
+		_pending_title = rest.capitalize()
+		_pending_force_mono = lower.contains("war") or lower.contains("conquer") or lower.contains("wiz") or lower.contains("explor")
 		_capturing_mode = "doc"
 		_clear_captures()
 		return
 	if head == "locate" or (head == "cast" or head == "c") and lower.contains("locate"):
 		_pending_scope = SCOPE_GLOBAL
 		_pending_section = "viewed"
+
+func _begin_room_list(section: String, mode: String, label: String) -> void:
+	if pager_active:
+		_end_pager()
+	_pending_scope = SCOPE_ROOM
+	_pending_section = section
+	_pending_title = "Mailbox" if section == "mailbox" else str(room_fixture.get("label", "Room Board"))
+	_pending_list_mode = mode
+	_pending_list_label = label
+	_pending_post_number = -1
+	_active_doc_id = ""
+	_capturing_mode = "board_list"
+	_list_stream_started = false
+	_clear_captures()
+
+func _room_post_section() -> String:
+	if room_fixture.get("available"):
+		return "mailbox" if room_fixture.get("kind") == "mailbox" else "board"
+	return "mailbox" if _pending_section == "mailbox" else "board"
+
+func _refers_to_room_post(verb: String) -> bool:
+	if room_fixture.get("kind") in ["notice board", "mailbox"] or _pending_scope == SCOPE_ROOM:
+		return true
+	return verb == "read" and _pending_section not in GLOBAL_BOARDS
 
 func on_viewed(title: String, text: String) -> void:
 	var clean_title: String = title.strip_edges()
@@ -602,6 +562,18 @@ func update_room_fixtures(objects: GroundItems) -> void:
 					next = {"available": true, "label": label, "target": target, "kind": kind_name}
 					break
 	if next != room_fixture:
+		room_posts.clear()
+		room_board_title = "Room Board"
+		room_list_meta = _default_list_meta("unread", "Inbox" if next["kind"] == "mailbox" else "Unread")
+		for doc: Dictionary in room_docs:
+			doc["post_number"] = -1
+		if _pending_scope == SCOPE_ROOM:
+			_end_pager()
+			_pending_post_number = -1
+			_pending_section = ""
+			_capturing_mode = ""
+			_list_stream_started = false
+			_clear_captures()
 		room_fixture = next
 		room_board_changed.emit(bool(next["available"]), str(next["label"]), str(next["target"]), str(next["kind"]))
 

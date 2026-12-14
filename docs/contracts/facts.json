@@ -9509,16 +9509,18 @@
   },
   {
    "id": "hud.startup_details_place",
-   "sees": "where the start-up details stand: above every window, in the middle when nothing stands there, else at the right of the window in the middle",
+   "sees": "opening Settings dismisses Start-up details and keeps the progress line available. When requested, details appear above windows, centred or beside the window in the middle if space permits",
    "stage": "game runtime",
    "owner": "src/runtime/hud/loading_panel.gd:details_corner",
    "record": "not kept: computed from the windows on the screen at each place()",
    "readers": [
+    "src/runtime/app/explorer_root.gd",
     "src/runtime/hud/loading_panel.gd"
    ],
    "mirrors": [],
    "forbid": [],
    "guards": [
+    "tests/start_screen_smoke.gd",
     "tests/startup_monitor_smoke.gd"
    ],
    "drawn_check": "tests/startup_monitor_smoke.gd (the details draw above the windows and the line; with a window in the middle they stand to its right, clear of it, and return once it is gone)",
@@ -11267,6 +11269,80 @@
    ],
    "drawn_check": "tests/test_layout_ground_records.py (marshiness read through WorldSurface.of_store on a real StoreSurface) and tests/test_land_surface_pieces.py (folder and store WorldSurface/Land/WorldFolder parity)",
    "ticket": "FEAT.586",
+   "state": "settled"
+  },
+  {
+   "id": "hud.reply_destination",
+   "sees": "the Comms prefix and the command sent for a draft address the same recipient",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/comms_feed.gd:reply_prefix",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/comms_drawer.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/wave4_dialogs_smoke.gd"
+   ],
+   "drawn_check": "tests/wave4_dialogs_smoke.gd checks that incoming tells and channel switches preserve the displayed recipient and the emitted command",
+   "ticket": "FIX.1145",
+   "state": "settled"
+  },
+  {
+   "id": "reader.room_posts",
+   "sees": "numbered posts belong to the current room board or mailbox and saved texts lose their post actions on a fixture change",
+   "stage": "game runtime",
+   "owner": "src/runtime/session/text_reader_state.gd:update_room_fixtures",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/room_reader_window.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/wave4_dialogs_smoke.gd"
+   ],
+   "drawn_check": "tests/wave4_dialogs_smoke.gd checks that switching fixtures removes old post actions even when a saved document is selected",
+   "ticket": "FIX.1145",
+   "state": "settled"
+  },
+  {
+   "id": "reader.active_section",
+   "sees": "the selected global tab, article, index highlight and post navigation refer to one section",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/global_reader_window.gd:select_section",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/text_dialogs.gd",
+    "src/runtime/hud/reader_pane.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/wave4_dialogs_smoke.gd"
+   ],
+   "drawn_check": "tests/wave4_dialogs_smoke.gd checks that a shortcut from News to Help clears the old selection and the session reset clears both readers",
+   "ticket": "FIX.1145",
+   "state": "settled"
+  },
+  {
+   "id": "reader.find_position",
+   "sees": "Find takes the reader to the rendered line of each match in wrapped text",
+   "stage": "game runtime",
+   "owner": "src/runtime/hud/reader_pane.gd:_scroll_to_match",
+   "record": "",
+   "readers": [
+    "src/runtime/hud/global_reader_window.gd",
+    "src/runtime/hud/room_reader_window.gd"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/wave4_dialogs_smoke.gd"
+   ],
+   "drawn_check": "tests/wave4_dialogs_smoke.gd checks that two matches far apart in one paragraph scroll to opposite ends of the article",
+   "ticket": "FIX.1145",
    "state": "settled"
   }
  ],

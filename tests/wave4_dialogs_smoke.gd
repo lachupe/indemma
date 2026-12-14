@@ -151,6 +151,20 @@ func check_dialogs_and_layouts() -> void:
 		check(not global_reader.pane.find_bar.visible and global_reader.pane.find_query.is_empty(),
 			"closing Find bar clears query and hides bar")
 
+		var article: String = "Needle at the start. " + "A very long paragraph. ".repeat(200) + "Needle at the end."
+		global_reader.pane.show_document({"id": "wrapped", "body": article})
+		global_reader.pane.toggle_find_bar(true)
+		global_reader.pane.set_find_query("needle")
+		await settle(4)
+		global_reader.pane.step_find_match(1)
+		var bar: VScrollBar = global_reader.pane.body_scroll.get_v_scroll_bar()
+		check(bar.value > 0 and bar.value + bar.page >= bar.max_value - 1.0,
+			"Find scrolls to the last wrapped line even when both hits share a paragraph")
+		global_reader.pane.step_find_match(-1)
+		check(bar.value == 0, "Previous match returns to the start of the paragraph")
+		global_reader.open_section("help")
+		check(global_reader.pane.current_doc.is_empty() and global_reader.selected_post == -1,
+			"opening Help through a shortcut drops the News post and navigation")
 		global_reader.select_section("help")
 		await settle(1)
 		global_reader.help_subjects_button.pressed.emit()
@@ -163,6 +177,8 @@ func check_dialogs_and_layouts() -> void:
 		global_reader.help_go.pressed.emit()
 		check(sent[-1] == "help -v track", "Help -v toggle requests external viewer help")
 
+		global_reader.refresh_button.pressed.emit()
+		check(sent[-1] == "help -v track", "Help refresh respects the viewer setting")
 		global_reader.select_section("viewed")
 		await settle(1)
 		check(global_reader.viewed_row.visible and global_reader.viewed_row.get_child_count() >= 6,
@@ -212,6 +228,27 @@ func check_dialogs_and_layouts() -> void:
 		room_reader.reply_button.pressed.emit()
 		room_reader.mark_button.pressed.emit()
 		check(sent[-1] == "mark 12", "RoomReader Mark button emits mark <N>")
+		for verb: String in ["read", "view"]:
+			text_reader.note_command("news 25")
+			text_reader.feed_terminal("Global article.\no HP:Fine>", true)
+			text_reader.note_command(verb + " 24")
+			if verb == "view":
+				text_reader.on_viewed("Local post", "Room article.")
+			else:
+				text_reader.feed_terminal("Room article.\no HP:Fine>", true)
+			check(room_reader.selected_post == 24 and room_reader.pane.current_doc.get("body") == "Room article.",
+				"%s by number belongs to this board after reading global news" % verb)
+		var mail := GroundItems.new()
+		mail.fixed = FixedObjects.new()
+		mail.take_contents([{"line": "A brass mailbox stands here.", "name": "a mailbox"}])
+		text_reader.update_room_fixtures(mail)
+		mail.free()
+		check(text_reader.posts_for("room").is_empty() and not room_reader.catchup_post_button.visible
+			and room_reader.selected_post == -1 and room_reader.board_query.text.is_empty(),
+			"moving to a mailbox drops board commands, numbers and query")
+		(room_reader.index_box.get_child(0) as Button).pressed.emit()
+		check(room_reader.selected_post == -1 and not room_reader.catchup_post_button.visible,
+			"reading saved text cannot address the new mailbox by an old board number")
 		room_reader.close()
 
 		comms_feed.on_speech({"tag": "tell", "category": "communication", "text": "*Elrond* tells you 'Ready!'",
@@ -232,6 +269,27 @@ func check_dialogs_and_layouts() -> void:
 		comms_drawer.reply_input.text = "Almost there"
 		comms_drawer.send_reply()
 		check(sent[-1] == "tell Elrond Almost there", "CommsDrawer quick reply sends tell: %s" % sent[-1])
+		comms_drawer.reply_input.insert_text_at_caret("Private reply")
+		comms_feed.on_speech({"tag": "tell", "text": "Beren tells you 'Wait!'"})
+		check(comms_drawer.reply_prefix.text == "tell Elrond", "an incoming tell cannot redirect a draft")
+		comms_drawer.select_channel("room")
+		check(comms_drawer.reply_input.text.is_empty(), "a private draft does not follow a switch to public speech")
+		comms_drawer.select_channel("tell")
+		comms_drawer.send_reply()
+		check(sent[-1] == "tell Elrond Private reply" and comms_drawer.reply_prefix.text == "tell Beren",
+			"send uses the displayed recipient and the next draft follows the latest tell")
+		comms_drawer.select_channel("watched")
+		comms_feed.on_watch_line("Elrond", {"text": "Elrond has arrived."})
+		comms_drawer.reply_input.text = "Hello"
+		comms_drawer.send_reply()
+		check(comms_drawer.reply_prefix.text == "tell Elrond" and sent[-1] == "tell Elrond Hello",
+			"Watched labels the actual outbound tell")
+		comms_drawer.reply_input.text = "Unsent"
+		comms_feed.forget()
+		comms_feed.on_speech({"tag": "say", "text": "Beren says 'Hello'"})
+		comms_drawer.select_channel("tell")
+		check(comms_drawer.reply_input.text.is_empty() and comms_drawer.send_button.disabled,
+			"session reset drops drafts and room speech cannot become the default tell target")
 		comms_drawer.close()
 
 		intel_state.note_command("track")
@@ -312,6 +370,18 @@ func check_text_dialogs_auto_open() -> void:
 	check(not dialogs.is_news_open(), "TextDialogs skips auto-opening during active combat")
 
 	vitals.receive(Protocol.CHAR_VITALS, {"opponent": ""})
+	dialogs.global_reader.board_query.text = "private query"
+	dialogs.global_reader.pane.toggle_find_bar(true)
+	dialogs.global_reader.pane.set_find_query("secret")
+	readers.text_reader.note_command("read 12")
+	readers.text_reader.feed_terminal("A private note.\no HP:Fine>", true)
+	readers.forget(SessionReaders.LEFT_GAME)
+	dialogs.forget()
+	dialogs.toggle_news()
+	dialogs.open_reader()
+	check(dialogs.global_reader.pane.current_doc.is_empty() and dialogs.global_reader.board_query.text.is_empty()
+		and dialogs.global_reader.pane.find_query.is_empty() and dialogs.room_reader.pane.current_doc.is_empty()
+		and dialogs.room_reader.selected_post == -1, "reopening after a session change exposes no old document, query or post")
 	dialogs.ctx = null
 	hud.queue_free()
 	contexts = null
