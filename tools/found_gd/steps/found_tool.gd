@@ -1363,12 +1363,12 @@ func layer_changes(since: String, made_layers: Array[String] = []) -> Array[Dict
 		if then.has(str(name)):
 			kept_now.append(str(name))
 	if kept_then != kept_now:
-		changes.append(wide_layer_change("the order of the layers", "changed"))
+		changes.append(wide_layer_change("(the list)", "order", "changed"))
 	for name: String in names:
 		var was_listed: bool = then.has(name)
 		var now_listed: bool = today.has(name)
 		if is_generated_layer(name) and was_listed != now_listed:
-			changes.append(wide_layer_change(name, "added" if now_listed else "taken out"))
+			changes.append(wide_layer_change(name, "layer", "added" if now_listed else "taken out"))
 			continue
 		var now: Dictionary = read_layer(str(today[name])) if now_listed else {}
 		var was: Dictionary = read_layer(since.path_join(name)) if was_listed else {}
@@ -1396,8 +1396,8 @@ func layer_changes(since: String, made_layers: Array[String] = []) -> Array[Dict
 					changes.append(layer_change(name, str(section), str(entry_key), (a as Dictionary).get(entry_key), (b as Dictionary).get(entry_key)))
 	return changes
 
-func wide_layer_change(layer: String, how: String) -> Dictionary:
-	return {"layer": layer, "section": "", "key": "", "how": how, "fields": [], "said": "", "rooms": [], "spaces": [], "wide": true}
+func wide_layer_change(layer: String, section: String, how: String) -> Dictionary:
+	return {"layer": layer, "section": section, "key": "", "how": how, "fields": [], "said": "", "rooms": [], "spaces": [], "wide": true}
 
 const ENTRY_SECTIONS: Array[String] = ["rooms", "spaces"]
 ## A layer's keys no layout reads: its comment, its format, the world's name, the Pandora tool's own account of its run.
