@@ -76,6 +76,8 @@ class FixtureStep(unittest.TestCase):
         self.a = importlib.import_module(self.name + ".a")
 
     def tearDown(self):
+        self.doCleanups()
+        self.assertIsNone(code_ran.current(), "a test left a record running")
         self.patch.stop()
         self.store.close()
         for name in [n for n in sys.modules if n.startswith(self.name)]:
@@ -185,7 +187,9 @@ class BaseCopy(FixtureStep):
             second.d.done()
             second.d.close()
             self.write("a.py", "from %s import b\n\n\ndef make(key):\n    return key + key + key\n" % self.name)
-            self.assertIsNone(tile_pieces.TileRecords("stage2", base="stage1", store=self.store).source)
+            third = tile_pieces.TileRecords("stage2", base="stage1", store=self.store)
+            self.addCleanup(third.d.close)
+            self.assertIsNone(third.source)
 
     def table_reader(self):
         self.write("table.json", '"original"')
