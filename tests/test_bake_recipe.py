@@ -166,7 +166,6 @@ def step(name):
 STUB_RECIPE = """import sys
 from typing import NamedTuple
 class Code(NamedTuple):
-    python: tuple = ()
     godot: tuple = ()
     files: tuple = ()
     rows: tuple = ()
@@ -178,7 +177,7 @@ class Code(NamedTuple):
     data: tuple = ()
 MODULES = %r
 OUTSIDE = ("11", "12")
-RELEASE_STEPS = {tag: Code(python=(MODULES.get(tag, "bake.s_" + tag),), always="a stub" if tag in OUTSIDE else "") for tag in %r if tag != "12"}
+RELEASE_STEPS = {tag: Code(entry="" if tag in OUTSIDE else MODULES.get(tag, "bake.s_" + tag), always="a stub" if tag in OUTSIDE else "") for tag in %r if tag != "12"}
 RELEASE_STEPS = {tag: RELEASE_STEPS.get(tag, Code(files=("tools/store.sh",), always="a stub")) for tag in %r}
 def value(name):
     return [w.split("=", 1)[1] for w in sys.argv if w.startswith(name + "=")][0]
