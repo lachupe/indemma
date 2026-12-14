@@ -543,7 +543,8 @@ func count_all() -> Dictionary:
 	for path: String in scripts() + family_files():
 		var text := FileAccess.get_file_as_string(path)
 		var number := 0
-		var family_only: bool = not path.begins_with("res://src/") and not (path.begins_with("res://tools/") and path.ends_with(".gd"))
+		var found_gd: bool = path.begins_with("res://tools/found_gd/")
+		var family_only: bool = not path.begins_with("res://src/") and not (path.begins_with("res://tools/") and not found_gd and path.ends_with(".gd"))
 		for line: String in text.split("\n"):
 			number += 1
 			if line.strip_edges().begins_with("#"):
@@ -551,7 +552,7 @@ func count_all() -> Dictionary:
 			for kind: String in KINDS:
 				if family_only and kind != "space_family" and not (kind == REACH and path.ends_with(".gd")) \
 						and not (kind in TEST_KINDS and path.begins_with("res://tests/") and path.ends_with(".gd")) \
-						and not (kind == "map_bake_read" and path.begins_with("res://bake/") and path.ends_with(".gd")):
+						and not (kind == "map_bake_read" and (path.begins_with("res://bake/") or found_gd) and path.ends_with(".gd")):
 					continue
 				if OWNERS.get(kind, "") == path:
 					continue
