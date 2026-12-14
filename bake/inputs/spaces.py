@@ -195,8 +195,9 @@ WAY_IN_REACH = 3        # cells: a space's front room stands for it to a room th
 
 
 def way_in_of(spaces):
-    """{room of a space: the space's front room} of spaces_of()'s spaces: the front room stands for the space on the land."""
-    return {r: space["front"] for space in spaces.values() if space.get("front") for r in space["rooms"]}
+    """{room of a space: the space's front room} of spaces_of()'s spaces: the front room stands for the space on the land. A room in two
+    spaces takes the front of the one whose id sorts last, whatever order the spaces come in."""
+    return {r: spaces[sid]["front"] for sid in sorted(spaces) if spaces[sid].get("front") for r in spaces[sid]["rooms"]}
 
 
 def cut_off_ways(rooms, inside, way_in):

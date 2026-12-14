@@ -1,7 +1,7 @@
 """What the height solve takes of the client's settle input (bake/room_rules/settle_input.py document()), and the same values by room.
 
-solve_part() is the one reader the solve takes them from (solve_stage(): the story's storey decision, its chasms, its rivers under a deck,
-its settle floors); room_rows() and fall_rows() hand a height window's key (solve_regions.window_keys()) exactly those values, by the rooms
+solve_part() is the one reader the solve and the land stage take them from (solve_stage(): the story's storey decision, its chasms, its
+rivers under a deck, its settle floors; land_stage(): the chasms); tests/test_settle_reads.py holds bake/land to it; room_rows() and fall_rows() hand a height window's key (solve_regions.window_keys()) exactly those values, by the rooms
 they name: no window is keyed by the settle whole."""
 from __future__ import annotations
 

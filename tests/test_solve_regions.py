@@ -263,8 +263,6 @@ class Merge(unittest.TestCase):
         self.assertEqual(list(sr.in_key_order({"b": 1, "a": 2}, ["a", "b"])), ["a", "b"])
 
 
-if __name__ == "__main__":
-    unittest.main()
 
 
 class SettleAndSpacesBeyondTheWindow(unittest.TestCase):
@@ -312,3 +310,6 @@ class SettleAndSpacesBeyondTheWindow(unittest.TestCase):
             with self.assertRaises(RuntimeError):
                 use(held)
 
+
+if __name__ == "__main__":
+    unittest.main()
