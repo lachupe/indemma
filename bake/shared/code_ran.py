@@ -668,7 +668,8 @@ def _bound(bindings, name, scope):
 def _references(tree):
     """(name, attributes, scope, called) of every name `tree` reads: scope None where the module's or a class's body reads it (import time), else
     the (first line, name) of the innermost function or lambda that reads it, as its code object has them (co_firstlineno, co_name); called
-    when the name is called there (a call's function, a decorator)."""
+    when the name is called there (a call's function, a decorator). getattr, hasattr and setattr with a literal name read as the dotted name
+    (_literal_attribute())."""
     out = []
 
     def chain(node):
@@ -698,6 +699,13 @@ def _references(tree):
                 visit(child, scope)
             return
         if isinstance(node, ast.Call):
+            literal = _literal_attribute(node)
+            name, attrs = chain(node.args[0]) if literal is not None else (None, None)
+            if name is not None:
+                out.append((name, attrs + [literal], scope, called))
+                for child in node.args[1:] + node.keywords:
+                    visit(child, scope)
+                return
             visit(node.func, scope, True)
             for child in node.args + node.keywords:
                 visit(child, scope)
@@ -723,6 +731,18 @@ def _references(tree):
         else:
             visit(node, None)
     return out
+
+
+ATTRIBUTE_CALLS = ("getattr", "hasattr", "setattr")
+
+
+def _literal_attribute(call):
+    """The attribute name of getattr, hasattr or setattr called with a literal name (`getattr(x, "a")`), read as the dotted `x.a` is; else
+    None."""
+    if (isinstance(call.func, ast.Name) and call.func.id in ATTRIBUTE_CALLS and len(call.args) >= 2 and isinstance(call.args[1], ast.Constant)
+            and isinstance(call.args[1].value, str)):
+        return call.args[1].value
+    return None
 
 
 def _main_guard(node):

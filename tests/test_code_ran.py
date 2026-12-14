@@ -245,6 +245,20 @@ class Record(Fixture):
                                      "def run():\n    return _backend().LIMIT\n")
         self.assertEqual(len(said), 1, said)
 
+    def test_a_literal_getattr_or_hasattr_reads_the_value_as_the_dotted_name_does(self):
+        for name, body in (("by_getattr", "return getattr(tables, 'TABLE')['up']"), ("by_hasattr", "return hasattr(tables, 'TABLE')")):
+            write(self.path(name), "from . import tables\n\n\ndef read():\n    %s\n" % body)
+            read = __import__(self.pkg + "." + name, fromlist=["read"]).read
+            with self.step():
+                read()
+                held = code_ran.code()
+            self.assertIn(self.pkg + "/tables.py", held, name)
+            with open(self.path("tables")) as handle:
+                was = handle.read()
+            self.rewrite("tables", "2.0", "3.0")
+            self.assertFalse(code_ran.unchanged(held, self.root), name)
+            write(self.path("tables"), was)
+
     def test_a_lazy_import_that_did_not_run_counts_not_its_package(self):
         write(self.path("lazy_pkg"), "def run(flag):\n    if flag:\n        from . import never\n        return never.VALUE\n    return 0\n")
         lazy = __import__(self.pkg + ".lazy_pkg", fromlist=["run"])
