@@ -137,7 +137,11 @@ static func world(map_path: String, layers: Array[String], edited_overlay: Strin
 	var folder: String = OS.get_user_data_dir().path_join(CACHE).path_join("world-" + hashing.finish().hex_encode())
 	if _whole_world(folder):
 		return {"folder": folder}
-	_remove_tree(folder)
+	var stale: String = folder + "-stale-%d" % OS.get_process_id()
+	if DirAccess.rename_absolute(folder, stale) == OK:
+		if _whole_world(stale) and DirAccess.rename_absolute(stale, folder) == OK:
+			return {"folder": folder}
+		_remove_tree(stale)
 	var making: String = folder + "-%d" % OS.get_process_id()
 	var why: String = bake(map_path, edited_overlay, making, layers)
 	if not why.is_empty():
@@ -704,9 +708,7 @@ static func _edge_folder(given: String, land_dir: String = "") -> String:
 
 static func _settle(making: String, folder: String) -> void:
 	if DirAccess.rename_absolute(making, folder) != OK:
-		for name: String in DirAccess.get_files_at(making):
-			DirAccess.remove_absolute(making.path_join(name))
-		DirAccess.remove_absolute(making)
+		_remove_tree(making)
 
 
 static func _edges_refused(catalogue: MapCatalogue) -> String:

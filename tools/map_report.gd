@@ -57,8 +57,8 @@ static func make(arguments: PackedStringArray) -> Dictionary:
 		file.close()
 	return {"report": report, "text": text, "out": out}
 
-static func load_map(map_path: String, layers: Array[String], last_is_edited: bool = true) -> Dictionary:
-	var result: BakedMapLoad.Loaded = HeadlessWorld.load(map_path, layers, HeadlessWorld.LAST if last_is_edited else "")
+static func load_map(map_path: String, layers: Array[String]) -> Dictionary:
+	var result: BakedMapLoad.Loaded = HeadlessWorld.load(map_path, layers)
 	if not result.error.is_empty():
 		return {"error": result.error}
 	return {"catalogue": result.catalogue, "overlay": result.overlay, "result": result}

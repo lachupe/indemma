@@ -65,7 +65,7 @@ static func open_map(map_path: String, opts: Options = null) -> Loaded:
 	elif progress != null:
 		progress.skip("land", "kept from the map loaded before in this run")
 	loaded.surface = surface
-	if surface.fits(catalogue) and not str(surface.bake_dir).is_empty():
+	if surface.fits(catalogue):
 		loaded.land_inputs = LandInputsFile.new()
 		var refused: String = loaded.land_inputs.read_in(surface.bake_dir)
 		if not refused.is_empty():
