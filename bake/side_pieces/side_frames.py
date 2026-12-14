@@ -1006,7 +1006,7 @@ def write(path, result, framed=()):
     return data
 
 
-CLOSED, JOINED, KIT, PLAIN = 1, 2, 4, 8
+EDGE_CLOSED, EDGE_JOINED, EDGE_KIT, EDGE_PLAIN = 1, 2, 4, 8
 
 
 def wall_spans(kit, entrance):
@@ -1015,7 +1015,7 @@ def wall_spans(kit, entrance):
         spans = [(-half + i * sk.SEGMENT, -half + (i + 1) * sk.SEGMENT, "wall") for i in range(int(grid.CELL_UNITS / sk.SEGMENT))]
     else:
         way = str(entrance[3]).removeprefix("kit:") if kit and len(entrance) > 3 else ""
-        width = sk.WAY_GAP if kit else (0.0 if entrance[2] == "model" else float(entrance[1]))
+        width = sk.WAY_GAP if kit else (0.0 if entrance[2] == "model" else float(np.float32(entrance[1])))
         gap = width / 2
         spans = [(-half, -gap, "wall"), (-gap, gap, "gate" if way not in ("", "-") else "gap"), (gap, half, "wall")]
     return [{"kind": kind, "from": start, "to": end, "face": half - sk.FACE_DEPTH, "top": sk.LOOK_SIZE[1]} for start, end, kind in spans]
@@ -1026,9 +1026,9 @@ def side_index(edges, roles, tiles, rec, entrances, held, room_drawn):
     from bake.side_pieces.side_stretches import KIT_ROLES
 
     courses = {"core", "hero", "cover", "small", "filler", "kit_plain"} | KIT_ROLES
-    bits = np.array([CLOSED | (JOINED if r not in courses else 0) | (KIT if r in KIT_ROLES else 0) |
-                     (PLAIN if r == "kit_plain" else 0) for r in roles], np.uint8)
-    flags = np.full(len(edges), CLOSED, np.uint8)
+    bits = np.array([EDGE_CLOSED | (EDGE_JOINED if r not in courses else 0) | (EDGE_KIT if r in KIT_ROLES else 0) |
+                     (EDGE_PLAIN if r == "kit_plain" else 0) for r in roles], np.uint8)
+    flags = np.full(len(edges), EDGE_CLOSED, np.uint8)
     for i, key in enumerate(edges):
         if held.get(key) in room_drawn:
             flags[i] = 0
@@ -1040,14 +1040,14 @@ def side_index(edges, roles, tiles, rec, entrances, held, room_drawn):
         stop = start + count
         tile = rec[start:stop]
         tile_edges.append(np.unique(tile["edge"]).tolist())
-        walls = tile[(pieces[start:stop] & (KIT | PLAIN)) != 0]
+        walls = tile[(pieces[start:stop] & (EDGE_KIT | EDGE_PLAIN)) != 0]
         for edge, z, h in zip(walls["edge"].tolist(), walls["z"].tolist(), walls["h"].tolist()):
             profile = profiles[edge]
             profile[storey, z] = max(profile.get((storey, z), 0), h)
     shapes, layouts, lookup = [], [], {}
     walls = [-1] * len(edges)
     for edge, profile in profiles.items():
-        spans = wall_spans(flags[edge] & KIT, entrances.get(edges[edge]))
+        spans = wall_spans(flags[edge] & EDGE_KIT, entrances.get(edges[edge]))
         if spans not in shapes:
             shapes.append(spans)
         layout = (shapes.index(spans), tuple((storey, z, h) for (storey, z), h in sorted(profile.items())))

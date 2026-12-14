@@ -43,11 +43,11 @@ and shared mounting spans. The tallest module at each distinct base is sufficien
 which bases count. Test the change with the same piece bytes in both readers.
 
 Measured on the test machine with a scratch copy of the world file, five headless reads per revision, no GPU tour.
-The median fell from 292 to 126 ms for 713,270 records. Record, edge flag and ordered room index hashes matched.
-So did heights at nine floors for all 20,642 wall edges. The compressed file grew from 9,754,672 to 9,898,070
+The median fell from 292 to 150 ms for 713,270 records (126 ms in an earlier run). Record, edge flag and ordered room index hashes matched.
+So did heights at nine floors and the rendered mounting span values for all 20,642 wall edges. The compressed file grew from 9,754,672 to 9,898,109
 bytes. These are startup measurements, independent of placement and time until the last lamp appears.
-Reproduction material in `<storage>/perf/bree-detail-1214/` (index.py, index-check.gd, side-final.log).
-The side draw smoke reports a mesh readback from its front_share check on both revisions.
+Reproduction material in `<storage>/perf/bree-detail-1214/` (index.py, index-check.gd, side-checked.log, spans.gd).
+The first gate caught a flag shadowing the kit letter. The corrected export preserves all four kitless cases and rounds a plain opening like the original Vector2. The stored world lacks the new field. To exercise the new reader, the isolated test folder references the same files with only the index added to the existing side file, with the original payload intact. The side draw smoke reports a mesh readback from its front_share check on both revisions.
 
 ## Handoff / resume
 

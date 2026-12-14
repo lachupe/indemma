@@ -374,7 +374,7 @@ class SideIndex(unittest.TestCase):
         index = head["side_index"]
         key = "h0r0:east|h0r1:west"
         edge = head["edges"].index(key)
-        self.assertEqual(index["flags"][edge], sf.CLOSED | sf.JOINED | sf.KIT)
+        self.assertEqual(index["flags"][edge], sf.EDGE_CLOSED | sf.EDGE_JOINED | sf.EDGE_KIT)
         shape, levels = index["layouts"][index["walls"][edge]]
         spans = index["shapes"][shape]
         self.assertEqual([s["kind"] for s in spans], ["wall", "gate", "wall"])
@@ -405,6 +405,7 @@ class SideIndex(unittest.TestCase):
 
     def test_model_and_open_ways(self):
         self.assertEqual(sf.wall_spans(False, [0, 8, "model"])[1]["to"], 0)
+        self.assertEqual(sf.wall_spans(False, [0, 2.4, "door"])[1]["to"], float(np.float32(1.2)))
         gap = sf.wall_spans(True, [0, 2, "door", "-"])[1]
         self.assertEqual((gap["kind"], gap["to"]), ("gap", sk.WAY_GAP / 2))
 
