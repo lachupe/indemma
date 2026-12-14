@@ -36,7 +36,7 @@ SCHEMA = 1
 
 
 
-from bake.shared import common, found_layer, reads, step_rows  # noqa: E402
+from bake.shared import code_ran, common, found_layer, reads, step_rows  # noqa: E402
 
 _DECLARED = step_rows.read(PROJECT)
 NO_BYTES = step_rows.runner(_DECLARED)
@@ -304,7 +304,7 @@ RELEASE_COMMITS = ("data/store.json", found_layer.REL, "data/overlays/readings_s
 PACK_EXTRAS = {"world": ("reading_targets.json",)}
 
 
-@reads.for_caller
+@code_ran.for_caller
 def outputs_off(folder, outputs):
     """The outputs of manifest.json (name: {sha256}) that a folder does not hold as recorded: "name missing" or "name" for a wrong sum.
     An output kept "bake" (side_kinds.json: not in the store, not committed) is skipped when absent, its sum still checked when present."""
@@ -754,7 +754,7 @@ def code_trigger_paths():
     return paths
 
 
-@reads.for_caller
+@code_ran.for_caller
 def stamp_code(manifest_path):
     """What the quick world's stamp (height_quick_world.sh) holds of the code: the Python steps' code keys, and for each Godot step not its
     script keys but the output it made, as the release's manifest records it (the `arg:settle|census|ledges` input sums of
@@ -849,7 +849,7 @@ def gd_code(text):
     return "\n".join(line for line in (line.rstrip() for line in kept.splitlines()) if line)
 
 
-@reads.for_caller
+@code_ran.for_caller
 def file_sha(path):
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
@@ -858,7 +858,7 @@ def file_sha(path):
     return digest.hexdigest()
 
 
-@reads.for_caller
+@code_ran.for_caller
 def tree_sums(path):
     """{relative name: sha256} of every file under a folder (or the file itself under "")."""
     if os.path.isfile(path):

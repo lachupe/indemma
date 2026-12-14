@@ -23,6 +23,8 @@ import os
 import sys
 from decimal import Decimal
 
+from bake.shared import code_ran
+
 PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 REL = "data/overlays/found.json"
 PATH = os.path.join(PROJECT, REL)
@@ -30,6 +32,7 @@ HEADER = ("format", "steps")
 FACT_SPEC_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "found_facts.json")
 
 
+@code_ran.memo()
 def _load_fact_spec():
     with open(FACT_SPEC_PATH, encoding="utf-8") as handle:
         raw = json.load(handle)
@@ -130,18 +133,15 @@ def digest(data):
 
 def _recorder():
     """bake/shared/reads.py where it is loaded, else None: a recording runs only where it is, so the accessor needs the standard library
-    alone (tools/layout_editor/export.py runs without site packages). sum_of() reads for its caller."""
-    reads = sys.modules.get("bake.shared.reads")
-    if reads is not None:
-        reads.for_caller(sum_of)
-    return reads
+    alone (tools/layout_editor/export.py runs without site packages)."""
+    return sys.modules.get("bake.shared.reads")
 
 
+@code_ran.for_caller
 def sum_of(path=None):
     """The found layer's sum by its view, digest() of load() read exactly (exact()); "missing" where there is no file. A file that is no
     JSON object raises."""
     path = path or PATH
-    _recorder()
     if not os.path.isfile(path):
         return "missing"
     return digest(load(path, parse=exact))

@@ -1,5 +1,5 @@
 """Whose a read is (bake/shared/reads.py, ADR 0324): a read made by the runner (bake/folders.json `runner`) is the machinery's, no recording takes
-it; a runner function that reads for its caller says so (reads.for_caller, reads.touch); a folder a run makes is its own with all under it.
+it; a runner function that reads for its caller says so (code_ran.for_caller, reads.touch); a folder a run makes is its own with all under it.
 Every function of the runner that opens, stats or lists is held here to one of the kinds: a new one in none fails."""
 import ast
 import os
@@ -20,7 +20,7 @@ OWN = "its own records, spools and settings"
 MACHINERY = {
     "bake/shared/code_ran.py": dict({name: CODE for name in (
         "Run._join_spool", "Run.code", "Run.hand_up", "_close", "_differs", "_held", "_parsed", "_spool", "_stamp", "_sum_of",
-        "path_of", "runner_files", "sums")}, _opened="the import data recorder: it looks only at a file its caller opened"),
+        "_guard_lines", "path_of", "runner_files", "sums")}, _opened="the import data recorder: it looks only at a file its caller opened"),
     "bake/shared/manifest.py": {name: CODE for name in (
         "_accessors", "code_sha", "_gd_autoloads", "_gd_boot", "_gd_classes", "_kernel_names", "_parse",
         "_project_sha", "_strip_docstrings", "code_key", "gd_files",
@@ -44,7 +44,7 @@ def _called(call):
 
 
 def _says(function):
-    """Whether a function says its reads are its caller's: decorated reads.for_caller, or it names them (reads.touch, paths' _named)."""
+    """Whether a function says its reads are its caller's: decorated code_ran.for_caller, or it names them (reads.touch, paths' _named)."""
     for decorator in function.decorator_list:
         if isinstance(decorator, ast.Attribute) and decorator.attr == "for_caller":
             return True
@@ -81,7 +81,7 @@ class EveryRunnerRead(unittest.TestCase):
             named = MACHINERY.get(rel, {})
             unheld += ["%s %s" % (rel, name) for name, says in sorted(found.items()) if not says and name not in named]
             gone += ["%s %s" % (rel, name) for name in sorted(named) if name not in found or found[name]]
-        self.assertEqual(unheld, [], "a runner function reads a file: mark it reads.for_caller or reads.touch() when it reads for its caller, "
+        self.assertEqual(unheld, [], "a runner function reads a file: mark it code_ran.for_caller or reads.touch() when it reads for its caller, "
                                      "else name it in MACHINERY with why its read is nobody's input")
         self.assertEqual(gone, [], "MACHINERY names a function that reads no file any more, or that says its reads are its caller's")
 

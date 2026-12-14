@@ -278,14 +278,11 @@ def _call(task):
 
 
 KEPT_TASKS = (plan_part, tiles_task, openings_task, rooms_part, grown_task, secret_task)
-IMPORT_READS = ("data/vocab/terrain_kinds.json", "data/world/bake.json",
-                "data/folk_sizes.json")
 
 
 def open_store():
     """The cave shell's task store, or None (MUME_BAKE_CALL_CACHE=off)."""
-    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    return call_cache.TaskStore.open("cave-shell", [os.path.join(root, name) for name in IMPORT_READS])
+    return call_cache.TaskStore.open("cave-shell")
 
 
 def task_chunks(args):
@@ -301,8 +298,8 @@ class Bake:
     mesh, one storey), openings_task() (halls, doors' clearance, plain windows), rooms_part()s (ROOMS_PART rooms each: zones and fields,
     joined in the rooms' order) and grown_task() (formations), and each hidden way's secret_task(). A smaller frame is one whole_task().
     No float crosses a task but by pickle, which is exact, so the file is the same however the tasks are cut and in whatever order they end.
-    The store keeps every task of KEPT_TASKS by its arguments, the files its modules read when imported (IMPORT_READS) and, in the entry,
-    the files and code it ran: an unchanged frame's tasks are read back, a changed one's are baked again."""
+    The store keeps every task of KEPT_TASKS by its arguments and, in the entry, the files and code it ran (the code's import data with it,
+    bake/shared/code_ran.py IMPORT_DATA): an unchanged frame's tasks are read back, a changed one's are baked again."""
 
     def __init__(self, frames, sizes, edges, map_path, split=None, store=None, records=None):
         self.edges, self.map_path = edges, map_path

@@ -1,12 +1,14 @@
 """The cave shell's task store (bake/cave_shell/step.py, bake/shared/call_cache.py TaskStore; bake-speed 2026-12-03): a bake with the store writes the
-bytes of a bake without it, cold and warm; a warm bake bakes no kept task again; and the key names every data file the step's
-modules read when they are imported (a task cannot record those).
+bytes of a bake without it, cold and warm; a warm bake bakes no kept task again; and every kept task's code set holds the data files the
+step's modules read when they are imported (a task cannot record those).
 
     python3 -m pytest tests/test_cave_shell_store.py
 """
 # reads: world
+import glob
 import json
 import os
+import pickle
 import re
 import subprocess
 import sys
@@ -63,7 +65,9 @@ class Store(unittest.TestCase):
         self.assertEqual(second, (first[1], 0))
         self.assertEqual(fourth, (third[1], 0))
 
-    def test_the_key_names_every_data_file_the_steps_modules_read_when_imported(self):
+    @unittest.skipUnless(os.path.exists(EDGES), "no baked edge table (data/world/edges.json.gz)")
+    def test_every_kept_task_holds_the_data_files_the_steps_modules_read_when_imported(self):
+        """A task cannot record what its modules read when they were imported: the code set it keeps holds them (code_ran.IMPORT_DATA)."""
         probe = ("import builtins, os, sys\n"
                  "seen, opened = [], builtins.open\n"
                  "def watch(file, mode='r', *rest, **more):\n"
@@ -76,13 +80,22 @@ class Store(unittest.TestCase):
                  "runner = code_ran.runner_files()\n"
                  "root = os.getcwd() + os.sep\n"
                  "print('\\n'.join(sorted({p[len(root):] for p, by in seen if p.startswith(root) and by not in runner\n"
-                 "                          and not p.endswith(('.py', '.pyc', '.so'))})))\n"
-                 "print('KEY ' + ' '.join(step.IMPORT_READS))\n")
+                 "                          and not p.endswith(('.py', '.pyc', '.so'))})))\n")
         done = subprocess.run([sys.executable, "-c", probe], cwd=ROOT, check=True, capture_output=True, text=True, env=dict(os.environ, OMP_NUM_THREADS="1"))
-        lines = done.stdout.strip().splitlines()
-        named = set(lines[-1].split()[1:])
-        self.assertEqual(set(lines[:-1]) - named, set(), "the cave shell's imports read data files its task store's key does not name (step.IMPORT_READS); the runner's own reads "
-                         "(bake/folders.json `runner`) decide no task's value")
+        read = set(done.stdout.split())
+        self.assertTrue(read)
+        with tempfile.TemporaryDirectory() as d:
+            frames = os.path.join(d, "frames.json")
+            with open(frames, "w") as handle:
+                json.dump([SMALL], handle)
+            cache = os.path.join(d, "cache")
+            bake(d, "cold", frames, MUME_CACHE=cache)
+            entries = glob.glob(os.path.join(cache, "bake-tasks", "cave-shell", "*.pkl"))
+            self.assertTrue(entries)
+            for path in entries:
+                with open(path, "rb") as handle:
+                    code = pickle.load(handle)["code"]
+                self.assertEqual(read - set(code), set(), os.path.basename(path))
 
 
 if __name__ == "__main__":

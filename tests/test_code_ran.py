@@ -3,6 +3,7 @@ memo hides code from a record."""
 import ast
 import json
 import os
+import subprocess
 import sys
 import tempfile
 import textwrap
@@ -808,6 +809,88 @@ class ImportData(Fixture):
         for name in ("direct", "through"):
             self.assertFalse(code_ran.unchanged(recorded[name], self.root), name)
             self.assertFalse(code_ran.hit(recorded[name], self.root), name)
+
+    def write_loader(self):
+        write(os.path.join(self.root, self.pkg, "table.json"), '{"v": 1}')
+        write(self.path("loader"), """\
+            import json
+            import os
+            from bake.shared import code_ran
+
+
+            @code_ran.memo()
+            def load():
+                with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "table.json")) as handle:
+                    return json.load(handle)
+            """)
+        return __import__(self.pkg + ".loader", fromlist=["load"])
+
+    def test_a_memo_filled_before_a_record_and_hit_inside_it_hands_the_record_its_data(self):
+        loader = self.write_loader()
+        loader.load()
+        with self.step() as run:
+            self.assertEqual(loader.load(), {"v": 1})
+        self.assertIn(self.pkg + "/table.json", run.code())
+
+    def test_a_runner_read_during_an_import_is_no_import_data(self):
+        write(os.path.join(self.root, self.pkg, "table.json"), '{"v": 1}')
+        write(self.path("both"), """\
+            import os
+            from bake.shared import code_ran, step_rows
+
+            FOLDERS = step_rows.read(code_ran.PROJECT)
+            with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "table.json")) as handle:
+                TABLE = handle.read()
+            """)
+        __import__(self.pkg + ".both")
+        held = code_ran.IMPORT_DATA[self.path("both")]
+        self.assertIn(os.path.join(self.root, self.pkg, "table.json"), held)
+        self.assertNotIn(os.path.join(code_ran.PROJECT, "bake", "folders.json"), held)
+
+    def test_the_entrys_body_is_import_time_and_its_main_guard_is_not(self):
+        for name in ("table", "other"):
+            write(os.path.join(self.root, self.pkg, name + ".json"), '{"v": 1}')
+        entry = self.path("entry")
+        write(entry, """\
+            import os
+
+            HERE = os.path.dirname(os.path.abspath(__file__))
+            with open(os.path.join(HERE, "table.json")) as handle:
+                TABLE = handle.read()
+
+            if __name__ == "__main__":
+                with open(os.path.join(HERE, "other.json")) as handle:
+                    OTHER = handle.read()
+            """)
+        self.addCleanup(self.forget_main, entry)
+        code_ran.run_main(entry)
+        with open(entry) as handle:
+            exec(compile(handle.read(), entry, "exec"), {"__name__": "__main__", "__file__": entry})
+        held = code_ran.IMPORT_DATA[entry]
+        self.assertIn(os.path.join(self.root, self.pkg, "table.json"), held)
+        self.assertNotIn(os.path.join(self.root, self.pkg, "other.json"), held)
+
+    def forget_main(self, entry):
+        code_ran._MAIN.discard(entry)
+        code_ran._BODIES.pop(entry, None)
+        code_ran._FOUND.pop(entry, None)
+
+    def test_a_project_module_loaded_before_the_recorder_is_held_unknown_and_a_bake_module_by_the_contract(self):
+        probe = textwrap.dedent("""\
+            import json, os, sys
+            sys.path[:0] = [%r, os.path.join(%r, "tools")]
+            import service_addresses
+            from bake.shared import words
+            from bake.shared import code_ran
+            tool, bake = (os.path.realpath(m.__file__) for m in (service_addresses, words))
+            print(json.dumps([sorted(code_ran.close({tool})), sorted(code_ran.close({bake})),
+                              code_ran.unchanged(code_ran.sums(code_ran.close({tool})))]))
+            """) % (ROOT, ROOT)
+        done = subprocess.run([sys.executable, "-c", probe], cwd=ROOT, check=True, capture_output=True, text=True)
+        tool, bake, kept = json.loads(done.stdout)
+        self.assertIn(os.path.join(os.path.realpath(ROOT), "tools", "service_addresses.py") + code_ran.UNKNOWN, tool)
+        self.assertEqual([path for path in bake if path.endswith(code_ran.UNKNOWN)], [])
+        self.assertFalse(kept)
 
 
 if __name__ == "__main__":

@@ -16,14 +16,21 @@
   whose program (an exec's or spawn's path, `executable=`, else argv's head) is sys.executable, a python or .py constant, or a value the
   source does not tell (a parameter, a computed string, a name bound on more than one path or more than once), is reported.
 
-Each is read from the source alone, as far as these rules go; the module's helpers are followed only as named here.
+Each is read from the source alone, as far as these rules go; the module's helpers are followed only as named here. One is run, not read:
+
+- import_reads(): no module opens a project data file at import before bake.shared.code_ran is loaded, each module imported in a fresh
+  process: the import data recorder (code_ran's audit hook) sees every data file a module's body reads, whichever module a process imports
+  first.
 
 The bake's runner modules (manifest.NO_BYTES: the machinery that records, keys and stores) are left out: their tables are the record's
 own. Project modules are those under bake/ and tools/ (a tools module imported by its bare name, as the steps' sys.path holds it)."""
 from __future__ import annotations
 
 import ast
+import json
 import os
+import subprocess
+import sys
 
 STARTS = {"subprocess.run", "subprocess.Popen", "subprocess.call", "subprocess.check_call", "subprocess.check_output", "os.system",
           "os.popen"}
@@ -156,6 +163,78 @@ def load(root, runners=()):
                         texts[rel] = handle.read()
     every = sources_of(texts)
     return {rel: source for rel, source in every.items() if source.name not in runners}
+
+
+IMPORT_READS_DRIVER = r"""
+import importlib, json, os, sys
+root = os.path.realpath(sys.argv[1])
+jobs = int(sys.argv[2])
+names = json.loads(sys.stdin.read())
+sys.path[:0] = [root, os.path.join(root, "tools")]
+try:
+    import numpy
+except ImportError:
+    pass
+seen = []
+
+
+def hook(event, args):
+    if event != "open" or "bake.shared.code_ran" in sys.modules or not isinstance(args[0], (str, bytes)):
+        return
+    mode, flags = args[1], args[2]
+    if any(c in mode for c in "wax+") if isinstance(mode, str) else flags & (os.O_WRONLY | os.O_RDWR):
+        return
+    path = os.path.realpath(os.fsdecode(args[0]))
+    if path.startswith(root + os.sep) and not path.endswith((".py", ".pyc", ".pyi", ".so")) and os.path.isfile(path):
+        seen.append(os.path.relpath(path, root).replace(os.sep, "/"))
+
+
+sys.addaudithook(hook)
+found, running, todo = {}, {}, sorted(names, reverse=True)
+while todo or running:
+    while todo and len(running) < jobs:
+        name = todo.pop()
+        read, write = os.pipe()
+        pid = os.fork()
+        if pid == 0:
+            os.close(read)
+            quiet = os.open(os.devnull, os.O_WRONLY)
+            os.dup2(quiet, 1)
+            os.dup2(quiet, 2)
+            try:
+                importlib.import_module(name)
+            except BaseException:
+                pass
+            os.write(write, json.dumps(sorted(set(seen))).encode())
+            os._exit(0)
+        os.close(write)
+        running[pid] = (name, read)
+    pid, _status = os.wait()
+    name, read = running.pop(pid)
+    data = b"".join(iter(lambda: os.read(read, 1 << 16), b""))
+    os.close(read)
+    if data and data != b"[]":
+        found[name] = json.loads(data)
+print(json.dumps(found, sort_keys=True))
+"""
+
+
+def modules_under(root, folder="bake"):
+    """The dotted names of every module under `folder` of `root`."""
+    out = []
+    for base, _dirs, names in os.walk(os.path.join(root, folder)):
+        for name in names:
+            if name.endswith(".py"):
+                out.append(module_name(os.path.relpath(os.path.join(base, name), root).replace(os.sep, "/")))
+    return sorted(out)
+
+
+def import_reads(root, names, jobs=4):
+    """{module: [the project data files (under `root`, no code) it opened before bake.shared.code_ran was loaded]} of the modules `names`, each
+    imported in a process forked from one that imported nothing of the project; a module that read none is left out."""
+    done = subprocess.run([sys.executable, "-c", IMPORT_READS_DRIVER, root, str(jobs)], input=json.dumps(sorted(names)), cwd=root, check=True,
+                          capture_output=True, text=True, env=dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1"))
+    return json.loads(done.stdout)
 
 
 def steps_reach(root, manifest):

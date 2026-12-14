@@ -65,7 +65,8 @@ def read_sha(path):
 
 
 def files_under(folder):
-    return [p for p in sorted(glob.glob(os.path.join(folder, "**", "*"), recursive=True)) if os.path.isfile(p)]
+    """Every file under `folder`, dotfiles too, sorted."""
+    return sorted(os.path.join(base, name) for base, _dirs, names in os.walk(folder) for name in names if os.path.isfile(os.path.join(base, name)))
 
 
 CHECKOUT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))      # this checkout (worktree): every entry is scoped to it

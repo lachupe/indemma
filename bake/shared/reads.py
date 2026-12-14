@@ -8,8 +8,9 @@ fingerprints as REWRITTEN, which nothing equals: a result made from a file this 
 is its own, not an input, neither read nor REWRITTEN: one whose first access is a write, and one absent at the recording's first look and
 there at a later look or at the end (a child process wrote it). A file there at the first look that changed stays REWRITTEN. A read made by the runner (bake/folders.json `runner`,
 code_ran.runner_files(): the code that runs, records or stores a step, ADR 0324) is the machinery's, not the computation's: the nearest frame of
-the read that is neither a library's nor this module's says whose it is. A runner function that reads for its caller says so: for_caller()
-(its reads are its caller's, the next frame out decides) or touch() (it names the path). tests/test_runner_reads.py holds every file access of the
+the read that is neither a library's nor this module's says whose it is (code_ran.whose(), the one rule, which the import data recorder keys
+by too). A runner function that reads for its caller says so: code_ran.for_caller() (its reads are its caller's, the next frame out decides)
+or touch() (it names the path). tests/test_runner_reads.py holds every file access of the
 runner to one of the two or to the machinery, by name.
 """
 from __future__ import annotations
@@ -21,7 +22,7 @@ import os
 import sys
 import tempfile
 
-from bake.shared import common, paths
+from bake.shared import code_ran, common, paths
 
 CODE_SPOOL_SUFFIX = ".code-ran"
 IGNORED_SUFFIXES = (".py", ".pyc", ".pyi", ".so", CODE_SPOOL_SUFFIX)
@@ -229,46 +230,12 @@ def _add(kind, path):
 
 
 _SELF = os.path.realpath(__file__)
-_LIBRARIES = tuple(sorted({os.path.abspath(p) + os.sep for p in (sys.prefix, sys.base_prefix, sys.exec_prefix, os.path.dirname(os.__file__)) if p}))
-_RUNNER = []
-_WHOSE = {}
-_NOBODY, _MACHINERY, _COMPUTATION = 0, 1, 2
-_FOR_CALLER = set()
-
-
-def for_caller(function):
-    """A runner function that reads for its caller (a sum of the files it is handed): its reads are the caller's, the next frame out decides."""
-    _FOR_CALLER.add(function.__code__)
-    return function
-
-
-def _whose(filename):
-    if filename.startswith("<") or filename.startswith(_LIBRARIES):
-        return _NOBODY
-    full = os.path.realpath(filename)
-    if full == _SELF:
-        return _NOBODY
-    return _MACHINERY if _RUNNER and full in _RUNNER[0] else _COMPUTATION
 
 
 def _read(kind, path):
-    """A read by the code running now, unless the runner made it: the nearest frame that is no library's and not this module's decides."""
-    frame = sys._getframe(1)
-    while frame is not None:
-        code = frame.f_code
-        if code in _FOR_CALLER:
-            frame = frame.f_back
-            continue
-        filename = code.co_filename
-        whose = _WHOSE.get(filename)
-        if whose is None:
-            whose = _WHOSE[filename] = _whose(filename)
-        if whose == _MACHINERY:
-            return
-        if whose == _COMPUTATION:
-            break
-        frame = frame.f_back
-    _add(kind, path)
+    """A read by the code running now, unless the runner made it (code_ran.whose(), this module's frames nobody's)."""
+    if code_ran.whose(sys._getframe(1), _SELF) != code_ran.MACHINERY:
+        _add(kind, path)
 
 
 def _wrote(path):
@@ -324,8 +291,7 @@ def _stat(path, *a, **k):
 def start():
     """A Recording of every read from now until stop() (nested recordings each hold the inner reads too)."""
     if not _HOOKED:
-        from bake.shared import code_ran
-        _RUNNER.append(code_ran.runner_files())
+        code_ran.runner_files()
         sys.addaudithook(_audit)
         _HOOKED.append(True)
     rec = Recording()
