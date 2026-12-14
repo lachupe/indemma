@@ -20,7 +20,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 TREE_READERS = {"bake/room_rules/room_facts/trees.py", "bake/layout_py/overlay_check.py"}
-OWNER = ROOT / "bake" / "rooms" / "room_facts.gd"
+OWNER = ROOT / "tools" / "found_gd" / "rooms" / "room_facts.gd"
 TREE = re.compile(r"\b(?:stands_aloft|up_a_tree)\(")
 PLACE = re.compile(r"\b(?:space_of|frame_of|place_of)\(|\bMapLayout\.WORLD\b")
 

@@ -40,7 +40,7 @@ static func make(arguments: PackedStringArray) -> Dictionary:
 	for layer: String in layers:
 		if not FileAccess.file_exists(layer):
 			return {"error": "Overlay not found: " + layer}
-	var loaded: Dictionary = load_map(map_path, layers, not overlays.is_empty())
+	var loaded: Dictionary = load_map(map_path, layers)
 	if loaded.has("error"):
 		return loaded
 	var catalogue: MapCatalogue = loaded["catalogue"]

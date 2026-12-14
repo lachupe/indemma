@@ -1691,7 +1691,9 @@
      "allow": [
       "src/shared/map/way_records.gd"
      ],
-     "known": [],
+     "known": [
+      "tools/found_gd/ways/way_heights.gd"
+     ],
      "removed_by": "hunt ways 2026-12-09 (FIX.795 step 2: the bake's cave shell writes a way up's floor_rise into its record, bake/cave_shell/ways.py floor_rises(); the game's re-seat on its own floor read, CaveShellWays, deleted)"
     },
     {
@@ -9747,7 +9749,9 @@
       "bake/steps/*",
       "tools/found_gd/steps/*"
      ],
-     "allow": [],
+     "allow": [
+      "tools/found_gd/ground/ground_model.gd"
+     ],
      "known": [],
      "removed_by": "PERF.62 (piece A, inputs baked: the room rows read from room_rows.bin, never from the ground records or the layout)"
     }
@@ -11061,7 +11065,8 @@
      "pattern": "^(static func (said_of_kind|said_material|material_for)\\(|def (said_of_kind|said_material|material_for)\\()",
      "paths": [
       "bake/*.py",
-      "bake/*.gd"
+      "bake/*.gd",
+      "tools/found_gd/*.gd"
      ],
      "allow": [
       "bake/ways/kinds.py"
