@@ -1,0 +1,7 @@
+{
+	"sky": {"shape": "keyed", "optional": true, "in_view": true},
+	"masonry": {"shape": "keyed", "optional": false, "in_view": true},
+	"maze": {"shape": "list", "optional": true, "in_view": false},
+	"aloft": {"shape": "list", "optional": true, "in_view": false},
+	"chamber": {"shape": "list", "optional": false, "in_view": true}
+}

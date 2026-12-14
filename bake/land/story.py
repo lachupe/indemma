@@ -183,9 +183,6 @@ def story_hand(path, rooms):
 
 
 def story_storey(raw, rooms):
-    """A hand `storey` statement (heights_hand.json; the editor's `mstorey N`, FEAT.81): {id, kind "storey", rooms [X], storey N, reason,
-    author, made}: room X stands on storey N of the world frame, whatever MMapper's storey or the layers say (the layout's storey rule, tools/found_gd/layout/storey_rule.gd, gives it that
-    storey with the reason `hand:<id>`, never dropped to the land). ([entry], []) or ([], [the refused row])."""
     entry = {"id": str(raw.get("id", "")), "kind": "storey", "rooms": [str(r) for r in (raw.get("rooms") or [])], "to": raw.get("storey"),
              "by_at_least": None, "storey": True, "reason": str(raw.get("reason") or ""), "author": str(raw.get("author") or ""),
              "made": str(raw.get("made") or ""), "request": str(raw.get("request") or "")}
@@ -220,8 +217,6 @@ def story_ledge(raw, rooms, path):
 
 
 def story_decided(decided):
-    """The layout's storey decision (tools/found_gd/layout/storey_rule.gd, the settle input's `storeys`) as the story holds it: (storeys {id: {"storey",
-    "reason", "origin", "was"}}, dropped, squeezed, occupied). The rooms already stand where it puts them: the story reads it, it moves none."""
     decided = decided or {}
     storeys = {str(i): dict(entry, storey=int(entry["storey"]), was=int(entry["was"])) for i, entry in (decided.get("storeys") or {}).items()}
     dropped = [dict(entry, room=str(entry["room"]), was=int(entry["was"])) for entry in decided.get("dropped") or []]

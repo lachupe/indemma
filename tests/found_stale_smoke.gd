@@ -3,26 +3,6 @@ extends "res://tests/test_support.gd"
 
 const SeedMaps = preload("res://tests/seed_maps.gd")
 
-# Where a load takes the spaces from (SpaceRulesLoad.for_load(), LayoutPipeline's "spaces" stage; docs/current/map-knowledge.md, "The found layer"),
-# on the made-up map of tests/local_spaces_maps.gd, synthetic, with a found.json the found tool makes for
-# it (tools/found_gd/steps/found_tool.gd: run, accept --all) and a layer of its own as the shipped spaces layer:
-#
-# - fresh, the stored spaces are read ("stored") and the layout is the rules' own: the same fingerprint as a load that
-#   computes (Options.use_found off);
-# - the map edited (another file, its hash another: ADR 0255, "We should never reference the map hash"): the stored spaces
-#   still, quietly ("stored"), the same fingerprint; the header names no map;
-# - a header made by other rules: the stored spaces still, said aloud ("rules changed");
-# - no found layer: the rules' path, quietly;
-# - the shipped layers stating a sky otherwise than found.json was made with: the stored spaces still, said aloud
-#   ("layers changed", TODO 2.22: found.json is frozen base data), laid out as the stored load;
-# - an edited layer stating one: the same by default; with Options.live_edits (the editor's relayout) the live area,
-#   the rules' answer where the statement reaches and found.json's elsewhere, and the computed fingerprint with that
-#   layer;
-# - a hand's entry asking for a rules' space found.json does not hold: the stored spaces, its id said in `why`;
-#   it and an own space whose rooms the map lacks are SpaceRulesLoad.unbound_entries() (FIX.660); `members` only on a rejection.
-#
-#   ./run.sh --headless --script tests/found_stale_smoke.gd
-
 const FoundTool = preload("res://tools/found_gd/steps/found_tool.gd")
 const LocalSpaces = preload("res://tests/local_spaces_maps.gd")
 

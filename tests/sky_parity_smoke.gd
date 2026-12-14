@@ -1,11 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# FIX.800 step 5: the game's SkyRule.terrain_sky() (what the found layer leaves out of `facts.sky`, tools/found_gd/steps/found_tool.gd) answers the
-# rows of tests/fixtures/parity/terrain_sky.json as bake/inputs/sky.py does (tests/test_sky_parity.py).
-#
-#   ./run.sh --headless --script tests/sky_parity_smoke.gd
-
 const FIXTURE: String = "res://tests/fixtures/parity/terrain_sky.json"
 
 var failed: bool = false

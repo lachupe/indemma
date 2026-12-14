@@ -153,6 +153,22 @@ class Layer(Folder):
             held = self.sums()
             self.write(floats(big))
             self.assertEqual(self.sums(), held)
+        for name, (shape, optional, in_view) in found_layer.FACT_SPEC.items():
+            empty = {} if shape == "keyed" else []
+            with self.subTest("absence semantics of fact %s" % name):
+                absent = copy.deepcopy(FOUND)
+                absent["facts"].pop(name, None)
+                self.write(absent)
+                held = self.sums()
+                with_empty = copy.deepcopy(absent)
+                with_empty["facts"][name] = copy.deepcopy(empty)
+                self.write(with_empty)
+                if optional or not in_view:
+                    self.assertEqual(self.sums(), held)
+                    self.assertEqual(found_layer.view(absent), found_layer.view(with_empty))
+                else:
+                    self.assertNotEqual(self.sums()["sum_of"], held["sum_of"])
+                    self.assertNotEqual(found_layer.view(absent), found_layer.view(with_empty))
 
     def test_a_part_no_step_reads_is_no_change(self):
         self.write(FOUND)

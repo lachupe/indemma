@@ -6,7 +6,12 @@
 		}
 	},
 	"facts": {
-		"maze": ["mm:5"],
+		"aloft": ["mm:70"],
+		"chamber": ["mm:60", "mm:61"],
+		"masonry": {
+			"mm:51": {"cut_kit": "dwarf", "drawer": "shell", "finish": "finished", "hewn": true, "masonry": "worked"}
+		},
+		"maze": ["mm:3"],
 		"sky": {
 			"mm:400": "open"
 		}

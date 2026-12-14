@@ -6,6 +6,10 @@
 		}
 	},
 	"facts": {
+		"chamber": ["mm:60"],
+		"masonry": {
+			"mm:50": {"cut_kit": "", "drawer": "shell", "finish": "natural", "hewn": false, "masonry": "natural"}
+		},
 		"maze": ["mm:5"],
 		"sky": {
 			"mm:101339": "underground"

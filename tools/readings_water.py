@@ -56,7 +56,6 @@ from bake.shared import paths as store_paths  # noqa: E402
 from bake.shared import vocab  # noqa: E402
 
 LAYER = os.path.join(rr.ROOT, 'data', 'overlays', 'readings_water.json')
-# WaterFlow.PACE, tools/found_gd/ground/water_flow.gd.
 PACE = {'RAPIDS': 1.8, 'WATER': 1.0, 'SHALLOW': 0.55, 'UNDERWATER': 0.45}
 READ = {'still': 0.15, 'slow': 0.6, 'fast': 1.4, 'torrent': 2.0}
 FASTER = ('fast', 'torrent')

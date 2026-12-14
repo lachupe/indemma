@@ -18,19 +18,6 @@ from bake.shared.common import WATER_TERRAINS
 from bake.shared.grid import STEP_MAX
 
 
-# --- settle_surface() (height-field SPEC section 2, step 2a) --------------------------------------------
-#
-# The client stood every room of the world's land on the land under its cell, then settled it (src/shared/map/map_layout.gd
-# arch_of(), tools/found_gd/ground/layout_land.gd deck_bank(); this module's settle_surface(), held_bank(), settle_bridges() are the rule now): what is built or dug stands flat as a group,
-# a river under a bridge lies RIVER_DIP under the water either side of it with the water on its course let down
-# less and less out to DIP_REACH rooms, the bridge stands over it by BRIDGE_CLEARANCE and the banks it joins rise by
-# BANK_SHARE of what the deck rose by, a vessel afloat lies AFLOAT_DECK over its river, a bridge in its river's own cell
-# stands over the water at its banks, and every other bridge between its banks. The rules are the same here, rule for
-# rule, with the constants of MapLayout. What the layout finds out rather than works out -- the rivers under the bridges
-# (place_under_bridges()), the decks (find_decks()), the bridges (bridges_among()), the vessels and the bridges a hand
-# stood over dry land, the deathtraps, the water whose words say the sea's, the spaces that hold a bank of a bridge --
-# comes from the layout through bake/room_rules/settle_input.py (the layout step's and the room facts' pieces).
-
 class RectsDisagree(RuntimeError):
     """The land's rects (found.json's bake section) are not the layout's (3l's layout_room pieces)."""
 
@@ -528,11 +515,3 @@ def settling_of(settle, rooms, coarse, box, texels, width, held=()):
     facts["surface_ids"] = sorted({str(i) for i in facts["surface_ids"] if str(i) in rooms} | {str(i) for i in held if str(i) in rooms}, key=int)
     cell = {str(i): (rooms[str(i)]["x"], rooms[str(i)]["y"], rooms[str(i)]["z"]) for i in facts["surface_ids"]}
     return Settling(rooms, cell, facts, land_means(coarse, box, texels, width))
-
-
-# The floor by the PLACE kind (tools/found_gd/rooms/place_floor.gd, PlaceFloor; root B, review 2026-10-18 point 7, the user: "It is indoors, but this
-# means some sort of rock, under rock cave etc."): a room the map calls INDOORS is a built floor only in a settlement or a building --
-# its name names a built thing, or more of its compass ways lead to a town's rooms (CITY) than to the land. Elsewhere on the world's
-# grid it is under rock or sheltered: a natural place, its floor the land's (the terrain most of its ways lead to, else the one its
-# name says, else rock), on the surface with no plate. A cavern's or a tunnel's room the sun reaches (a mouth in the open) is natural
-# ground too, keeping its terrain. The same rule as the client's, so both agree.
