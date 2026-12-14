@@ -211,7 +211,7 @@ def outside_none(found=None, hand=None):
     from bake.inputs.spaces import found_part
     found = found or found_layer.PATH
     hand = hand or os.path.join(ROOT, "data", "overlays", "layout_hand.json")
-    layers = [found_part(found)["spaces"] if os.path.exists(found) else {}]
+    layers = [found_part(found)["spaces"]]
     if os.path.exists(hand):
         with open(hand, encoding="utf-8") as handle:
             layers.append(json.load(handle).get("spaces") or {})

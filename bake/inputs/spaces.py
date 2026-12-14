@@ -17,15 +17,13 @@ def bake_paths(given, found_path=None):
     """The client's trodden paths (`found bake-input`'s `paths`, docs/current/ground-and-ways.md, "Trodden paths" P5) from `given` (a file in the
     shape `--out=FILE` writes) or found.json's `bake` section, whose staleness client_spaces() already judged: a list
     of {"kind", "from", "to" (map ids), "cells" (the free cells in order, (x, y) tuples), "river", "steep"}, sorted
-    by key. Empty where there are none (an older bake section): the bake is then what it was without them."""
-    try:
-        if given:
-            with open(given) as handle:
-                answer = json.load(handle)
-        else:
-            answer = found_part(found_path)["bake"]
-    except (OSError, ValueError):
-        return []
+    by key. Empty where there are none (an older bake section): the bake is then what it was without them. A missing or unreadable
+    file is refused."""
+    if given:
+        with open(given) as handle:
+            answer = json.load(handle)
+    else:
+        answer = found_part(found_path)["bake"]
     paths = []
     for _key, entry in sorted((answer.get("paths") or {}).items()):
         paths.append({"kind": str(entry.get("kind", "")), "from": str(entry.get("from", "")), "to": str(entry.get("to", "")),

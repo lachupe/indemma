@@ -50,6 +50,11 @@ def view(doc):
     return out
 
 
+def document(doc):
+    """The whole parsed found layer `doc`, as the authoring and status verbs read it (they write or report the file; the bake reads view())."""
+    return doc
+
+
 def stamps(doc):
     """The validity stamps of the parsed found layer `doc`: the header's "rules" and "layers", and "bake", the bake section's layer stamp."""
     header = doc.get("found") if isinstance(doc.get("found"), dict) else {}
@@ -60,8 +65,9 @@ def stamps(doc):
 
 
 def load(path=None, parse=json.loads, part=view):
-    """`part` (view(), or stamps()) of the found layer at `path` (default PATH), its text parsed by `parse` (the layout port passes
-    Godot's parser); a ValueError where it is no JSON object. A recording holds the read as the view's (reads kind "v"): keyed by its
+    """`part` (view(), stamps() or document()) of the found layer at `path` (default PATH), its text parsed by `parse` (the layout port
+    passes Godot's parser); an OSError where there is no file and a ValueError where it is no JSON object: a reader refuses either,
+    never reads it as empty (tests/test_found_layer_sum.py holds every reader to that). A recording holds the read as the view's (reads kind "v"): keyed by its
     sum_of(), whatever the file is called, never by its bytes or size; VIEWED holds every path read so in this process, for the caches
     that record opens (bake/shared/call_cache.py read_sha())."""
     path = path or PATH

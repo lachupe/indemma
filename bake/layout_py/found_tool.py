@@ -99,8 +99,6 @@ def land(map_path, project, people, found_path, land_dir, out_dir, relayout, loa
     """The `land` verb: found_land.json and overlay.var into `out_dir`; the game's load (committed) handed back for its emit. `inputs` the
     step's land inputs the game's load lays the map out on (land_input.of_step, mode 8)."""
     stored = layout_found.read(found_path)
-    if not stored:
-        raise layout_found.NotAFoundLayer("found land: %s does not exist; run found first." % found_path)
     stamps = found_layer.load(found_path, part=found_layer.stamps)
     search = tool_state(map_path, project, people, stored, stamps, props, props_path)
     searched = relayout(search)

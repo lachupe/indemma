@@ -26,7 +26,9 @@ store ingest and the layout port opened the file on their own.
    code stamp (`manifest.code_sha()`, room tiles included), the step folders' sums, the bake's input sums, a recorded read, the call cache and the task store
    (`bake/shared/call_cache.py`) all key found.json by it. A read through `load()` is recorded as the view's (`reads` kind "v"), whatever
    the file is called, and stands for its bytes and its stat. A file that is no JSON object is refused, not summed by its bytes; a
-   missing one is refused by every reader (the store ingest, the side readers), never read as empty; the store holds the canonical
+   missing or unreadable one is refused by every reader, never read as empty: `load()` raises and no bake function catches that into a
+   value or asks first whether the file is there (a ratchet at 0 in `tests/test_found_layer_sum.py`, beside a test that runs each
+   reader on a missing file; the authoring and status verbs are named apart); the store holds the canonical
    view, so a number written otherwise stores the same entry.
 3. Left out of the view, so no change of the bake's input: the header's `made`, `tool` and `census`, the review state `held` and
    `retired`, the facts no step reads (`maze`, `aloft`), the bake section's map name and counts, the text's layout and key order, a
@@ -39,8 +41,8 @@ store ingest and the layout port opened the file on their own.
    it was baked from, not the stamps; overlay.var carries the view, not the stamps. The view and its stamps travel together: the
    found tool's layer (`overlay_load.lay_found()`, on step 8's path through `found_tool.land()`) is laid only with its stamps,
    as the stack's load lays it.
-5. `tests/test_found_layer_sum.py` checks the rule, and a ratchet at 0 forbids any bake string that names the file as a path outside
-   the accessor.
+5. `tests/test_found_layer_sum.py` checks the rule, and ratchets at 0 forbid any bake string that names the file as a path and any
+   open() of it outside the accessor; the authoring and status verbs read the whole file through `load(part=document)`.
 
 ## Consequences
 

@@ -347,7 +347,7 @@ def hand_sides(paths):
     """Overlay key -> {side name: (kind, layer file)} from the shipped hand layers' rooms."""
     out = {}
     for path in paths:
-        if not os.path.exists(path):
+        if not os.path.exists(path) and not found_layer.is_found(path):
             continue
         rooms = (found_layer.load(path) if found_layer.is_found(path) else store_paths.read_json(path)).get('rooms', {})
         for key, entry in (rooms.items() if isinstance(rooms, dict) else ()):

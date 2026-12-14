@@ -162,10 +162,7 @@ def _hand_sides_sum(project):
     folder = os.path.join(project, "data", "overlays")
     paths = [p for p in sorted(glob.glob(os.path.join(folder, "*.json")))
              if os.path.relpath(p, project).replace(os.sep, "/") != "data/overlays/readings_sides.json"]
-    try:
-        return "sides:" + key({k: {side: list(v) for side, v in sorted(sides.items())} for k, sides in hand_sides(paths).items()})
-    except ValueError:
-        return key(tree_sums(folder))
+    return "sides:" + key({k: {side: list(v) for side, v in sorted(sides.items())} for k, sides in hand_sides(paths).items()})
 
 
 @reads.for_caller

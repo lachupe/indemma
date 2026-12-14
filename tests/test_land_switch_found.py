@@ -64,9 +64,8 @@ class FoundLand(unittest.TestCase):
         self.assertEqual((len(self.loaded), len(self.overlays)), (1, 1))
 
     def test_no_found_layer_is_refused(self):
-        with mock.patch.object(found_tool.layout_found, "read", return_value={}):
-            with self.assertRaises(found_tool.layout_found.NotAFoundLayer):
-                found_tool.land("map", "project", {}, "found.json", "land", self.out, None, None)
+        with self.assertRaises(found_tool.layout_found.NotAFoundLayer):
+            found_tool.land("map", "project", {}, os.path.join(self.tmp.name, "found.json"), "land", self.out, None, None)
 
 
 if __name__ == "__main__":

@@ -319,14 +319,30 @@ class Stamps(Folder):
         with self.assertRaises(TypeError):
             overlay_load.lay_found(overlay_load.make_overlay({}), found_layer.view(FOUND), None, None)
 
-    def test_a_missing_found_layer_is_refused_not_read_as_empty(self):
-        with self.assertRaises(SystemExit):
-            ingest._read(found_layer.REL, self.project)
+    def test_every_reader_refuses_a_missing_found_layer(self):
+        """Each bake reader of the found layer, handed a path where there is none, refuses: none reads it as empty."""
+        from bake.cave_shell import masonry
+        from bake.planes import entrance_fronts
         from bake.side_pieces import side_bodies, side_canopy, side_miniature
-        for name, read in (("side_miniature", lambda: side_miniature.read_found(os.path.dirname(self.path))),
-                           ("side_canopy", lambda: side_canopy._aloft_at(self.path)),
-                           ("side_bodies", lambda: side_bodies._model_sides_at(self.path))):
-            with self.subTest(name), self.assertRaises(OSError):
+        from bake.surface import road_surfaces
+        hand = os.path.join(self.project, "no-hand.json")
+        readers = {
+            "found_layer.load": lambda: found_layer.load(self.path),
+            "spaces.found_part": lambda: spaces.found_part(self.path),
+            "spaces.bake_paths": lambda: spaces.bake_paths(None, self.path),
+            "layout_found.read": lambda: layout_found.read(self.path),
+            "ingest._read": lambda: ingest._read(found_layer.REL, self.project),
+            "side_miniature.read_found": lambda: side_miniature.read_found(os.path.dirname(self.path)),
+            "side_canopy._aloft_at": lambda: side_canopy._aloft_at(self.path),
+            "side_bodies._model_sides_at": lambda: side_bodies._model_sides_at(self.path),
+            "road_surfaces.recorded_streets": lambda: road_surfaces.recorded_streets(self.path),
+            "entrance_fronts.outside_none": lambda: entrance_fronts.outside_none(self.path, hand),
+            "masonry.recorded": lambda: masonry.recorded(self.path),
+            "readings_sides.hand_sides": lambda: __import__("bake.inputs.readings_sides", fromlist=["x"]).hand_sides([self.path]),
+            "found_fresh.check_found": lambda: found_fresh.check_found(self.path, {}),
+        }
+        for name, read in readers.items():
+            with self.subTest(name), self.assertRaises((OSError, SystemExit, layout_found.NotAFoundLayer, found_fresh.StaleAuthoring)):
                 read()
 
     def test_the_store_holds_one_value_however_a_number_is_written(self):
@@ -363,10 +379,62 @@ class GodotReach(unittest.TestCase):
         """A Godot step whose static reach holds found.json (room tiles: DressingSite -> MapOverlay) keys it by sum_of(), not its bytes."""
         from bake.room_tiles import kinds
         stamp = kinds.code_stamp()
-        if found_layer.REL in stamp:
-            self.assertEqual(stamp[found_layer.REL], found_layer.sum_of())
+        self.assertIn(found_layer.REL, stamp)
+        self.assertEqual(stamp[found_layer.REL], found_layer.sum_of())
         for rel in stamp:
             self.assertEqual(stamp[rel], manifest.code_sha(os.path.join(ROOT, rel)), rel)
+
+
+FOUND_READERS = {"found_part", "found_read", "read_found", "found_bake"}
+ACCESSOR_CALLS = {("found_layer", "load"), ("layout_found", "read")}
+AUTHORING = {"bake/layout_py/found_review.py": "the review verb authors found.json and its run's next file (ADR 0354)",
+             "bake/layout_py/found_fresh.py:status": "the status verb reports a missing file as exit 1"}
+
+
+def reads_found(call):
+    func = call.func
+    if isinstance(func, ast.Attribute) and isinstance(func.value, ast.Name) and (func.value.id, func.attr) in ACCESSOR_CALLS:
+        return True
+    return (func.attr if isinstance(func, ast.Attribute) else getattr(func, "id", None)) in FOUND_READERS
+
+
+def refuses(node):
+    return any(isinstance(x, ast.Raise) or (isinstance(x, ast.Call) and (getattr(x.func, "attr", None) or getattr(x.func, "id", None)) == "exit")
+               for x in ast.walk(node))
+
+
+class NoFallback(unittest.TestCase):
+    def test_no_reader_turns_a_missing_found_layer_into_empty(self):
+        """A ratchet at 0: in bake code, a function that reads the found layer neither catches the read's failure into a value (a handler
+        that does not raise or exit) nor asks whether the file it reads is there (exists/isfile of the path it hands the reader) but to
+        refuse (a test that names found_layer.is_found() keeps the found layer out of its skip). The authoring and status verbs
+        (AUTHORING) report on the file, they do not feed the bake."""
+        offenders = []
+        for base, _dirs, names in os.walk(os.path.join(ROOT, "bake")):
+            for name in sorted(n for n in names if n.endswith(".py")):
+                path = os.path.join(base, name)
+                rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+                if rel == ACCESSOR or rel in AUTHORING:
+                    continue
+                with open(path, encoding="utf-8") as handle:
+                    tree = ast.parse(handle.read(), path)
+                for fn in ast.walk(tree):
+                    if not isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)) or "%s:%s" % (rel, fn.name) in AUTHORING:
+                        continue
+                    calls = [x for s in fn.body for x in ast.walk(s) if isinstance(x, ast.Call) and reads_found(x)]
+                    if not calls:
+                        continue
+                    handed = {ast.unparse(c.args[0]) for c in calls if c.args}
+                    for node in (x for s in fn.body for x in ast.walk(s)):
+                        if isinstance(node, ast.Try) and any(isinstance(c, ast.Call) and reads_found(c) for s in node.body for c in ast.walk(s)):
+                            offenders += ["%s:%d %s catches the read" % (rel, h.lineno, fn.name) for h in node.handlers if not refuses(h)]
+                        if isinstance(node, (ast.If, ast.IfExp)) and "is_found" not in ast.unparse(node.test) \
+                                and not refuses(node.body if isinstance(node.body, ast.AST) else ast.Module(node.body, [])):
+                            for c in ast.walk(node.test):
+                                if isinstance(c, ast.Call) and getattr(c.func, "attr", None) in ("exists", "isfile") and c.args \
+                                        and ast.unparse(c.args[0]) in handed:
+                                    offenders.append("%s:%d %s asks whether %s is there" % (rel, node.lineno, fn.name, ast.unparse(c.args[0])))
+        self.assertEqual(offenders, [])
 
 
 class OneAccessor(unittest.TestCase):
@@ -389,6 +457,24 @@ class OneAccessor(unittest.TestCase):
                 if isinstance(node, ast.Constant) and isinstance(node.value, str) and id(node) not in docstrings \
                         and "found.json" in node.value and not any(c.isspace() for c in node.value):
                     offenders.append("%s:%d %r" % (rel, node.lineno, node.value[:60]))
+        self.assertEqual(offenders, [])
+
+    def test_no_bake_code_opens_the_found_layer_but_the_accessor(self):
+        """A ratchet at 0: no open() in bake/ or tools/world_bake.py is handed the found layer's path (a name that speaks of it:
+        found_layer.PATH, FOUND_PATH, found_path, ...) but in the accessor: every reader goes through load()."""
+        files = [os.path.join(base, name) for base, _dirs, names in os.walk(os.path.join(ROOT, "bake")) for name in names if name.endswith(".py")]
+        files.append(os.path.join(ROOT, "tools", "world_bake.py"))
+        offenders = []
+        for path in sorted(files):
+            rel = os.path.relpath(path, ROOT).replace(os.sep, "/")
+            if rel == ACCESSOR or rel in AUTHORING:
+                continue
+            with open(path, encoding="utf-8") as handle:
+                tree = ast.parse(handle.read(), path)
+            for node in ast.walk(tree):
+                if isinstance(node, ast.Call) and getattr(node.func, "id", getattr(node.func, "attr", None)) == "open" and node.args \
+                        and "found" in ast.unparse(node.args[0]).lower():
+                    offenders.append("%s:%d open(%s)" % (rel, node.lineno, ast.unparse(node.args[0])))
         self.assertEqual(offenders, [])
 
 

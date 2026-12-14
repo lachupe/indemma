@@ -44,12 +44,9 @@ def current_stamps(map_path, project=PROJECT):
 
 def check_found(found_path, current):
     try:
-        with open(found_path, encoding="utf-8") as handle:
-            found = json.load(handle)
+        found = found_layer.load(found_path, part=found_layer.document)
     except (OSError, ValueError) as error:
         raise StaleAuthoring("cannot read %s (%s); run tools/found_refresh.sh" % (found_path, error))
-    if not isinstance(found, dict):
-        raise StaleAuthoring("%s is no JSON object; run tools/found_refresh.sh" % found_path)
     bake = spaces.found_read(found)["bake"]
     if not bake.get("spaces") and not bake.get("positions"):
         raise StaleAuthoring("%s has no `bake` section; run tools/found_refresh.sh" % found_path)
@@ -168,8 +165,7 @@ def status(map_path, found_path=FOUND_PATH, work_dir=WORK_DIR):
     lines = []
     code = 0
     try:
-        with open(found_path, encoding="utf-8") as handle:
-            found = json.load(handle)
+        found = found_layer.load(found_path, part=found_layer.document)
     except OSError:
         return 1, ["%s: none; run tools/found_refresh.sh" % found_path, diff_line(found_path, work_dir)]
     except ValueError as error:
