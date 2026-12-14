@@ -45,6 +45,13 @@ static func over_town(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapL
 				continue
 			if not town_under(catalogue, overlay, layout, room).is_empty():
 				return true
+			for foot: String in ExitRule.of_room(catalogue.rooms, room, "down"):
+				if layout.frame_of(foot) != frame or layout.storey_of(foot) != storey - 1:
+					continue
+				if layout.realised(foot) or layout.deathtrap(foot) or SkyRule.on(catalogue, overlay, layout).sky(foot) == SkyRule.UNDERGROUND:
+					continue
+				if room in ExitRule.of_room(catalogue.rooms, foot, "up") and not town_under(catalogue, overlay, layout, foot, 0).is_empty():
+					return true
 			for under: Variant in RectIndex.below(layout, room):
 				var lower: String = str(under)
 				if layout.realised(lower) or SkyRule.on(catalogue, overlay, layout).sky(lower) == SkyRule.UNDERGROUND:
@@ -58,10 +65,10 @@ static func over_town(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapL
 						return true
 	return false
 
-static func town_under(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, id: String) -> Array[String]:
+static func town_under(catalogue: MapCatalogue, overlay: MapOverlay, layout: MapLayout, id: String, offset: int = 1) -> Array[String]:
 	var found: Array[String] = []
 	var frame: StringName = layout.frame_of(id)
-	for other: String in RectIndex.near_point(layout, layout.centre_of(id), OVER_TOWN_CELLS, frame, layout.storey_of(id) - 1):
+	for other: String in RectIndex.near_point(layout, layout.centre_of(id), OVER_TOWN_CELLS, frame, layout.storey_of(id) - offset):
 		if not layout.realised(other) and street(catalogue, layout, other) \
 				and SkyRule.on(catalogue, overlay, layout).sky(other) == SkyRule.OPEN:
 			found.append(other)
