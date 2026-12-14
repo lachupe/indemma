@@ -63,6 +63,7 @@ OTHER_ORDER = BAKE_ORDER[::-1]
 def store_run(store_path, map_path, project, out, order=BAKE_ORDER):
     from bake.shared import step_pieces
     os.makedirs(out, exist_ok=True)
+    saved_out = transform_people.RUN["out"]
     store = Store(store_path)
     try:
         got = {}
@@ -71,6 +72,7 @@ def store_run(store_path, map_path, project, out, order=BAKE_ORDER):
                 transform_people.RUN["out"] = os.path.join(out, name)
             got[T.NAME] = transform.run(T, store, map_path, READINGS, project, say=QUIET)
     finally:
+        transform_people.RUN["out"] = saved_out
         store.close()
     with open(os.path.join(out, FILES[1]), "w", encoding="utf-8") as handle:
         json.dump(transform_facts.document(step_pieces.reading_facts(store_path)), handle, sort_keys=True)

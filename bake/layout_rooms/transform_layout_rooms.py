@@ -29,7 +29,7 @@ REACH = WHOLE_MAP
 SKIPPABLE = True
 INPUTS = ("room", "exit", "cell", "entry", "people", "props_room")
 PROPS_LAYER = "store:props_room"
-RUN = {"map": None}
+RUN = {"map": None, "front_stairs": ""}
 
 
 class LandFolderNotEmpty(RuntimeError):
