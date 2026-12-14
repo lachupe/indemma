@@ -9,7 +9,7 @@ a bake-only change).
 
 ## Landed on main
 
-- FEAT.86 mountain surface (src/runtime/world/shaders/mountain_surface.gdshaderinc): triplanar rock, strata, snow by
+- FEAT.86 mountain surface (src/shared/world/shaders/mountain_surface.gdshaderinc): triplanar rock, strata, snow by
   prominence; FEAT.87 mountain shape (bake/mountain.py): the mountain share by height over the valley floor and
   area, ridged relief, erosion, cliffs (always on), rock masses instead of haystack domes, SKIRT (the relief never
   undercuts a room's rect); bake/doors.py (one door API; hold() keeps each threshold at its room's floor).

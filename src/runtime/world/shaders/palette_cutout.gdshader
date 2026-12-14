@@ -5,7 +5,7 @@ render_mode cull_disabled, diffuse_burley;
 // Stylized Nature MegaKit's flowering bush, drawn from both faces, a texel under the cut-off left out. Alpha scissor
 // stays in the opaque pass. The face turned away is lit as the one turned towards it.
 
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #include "res://src/runtime/world/shaders/palette.gdshaderinc"
 
 uniform float alpha_cut : hint_range(0.0, 1.0) = 0.5;

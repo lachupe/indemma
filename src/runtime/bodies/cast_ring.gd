@@ -72,7 +72,7 @@ const SPAN: float = 4.0
 const SHADER_CODE: String = """
 shader_type spatial;
 render_mode unshaded, depth_test_disabled, cull_disabled, shadows_disabled;
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 
 uniform float progress = 0.0;
 uniform vec4 arc : source_color = vec4(0.86, 0.8, 0.62, 0.92);

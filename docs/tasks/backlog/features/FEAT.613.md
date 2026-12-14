@@ -21,7 +21,7 @@ Fifth slice of the [Improving visuals track](../../../plan/visuals-track.md). Br
 - Soften and organically curve transitions where dirt roads meet cobblestone plazas so streets do not show hard rectangular grid strips.
 - Pool reflective wet puddles in low cobble depressions so SSR and warm lantern reflections (FEAT.609 / FEAT.610) catch naturally across wet streets.
 
-Owned paths: `src/runtime/world/shaders/terrain_body.gdshaderinc`, `src/runtime/world/shaders/ground_cover.gdshaderinc`.
+Owned paths: `src/runtime/world/shaders/terrain_body.gdshaderinc`, `src/shared/world/shaders/ground_cover.gdshaderinc`.
 
 Fact and owner: `world.terrain_shader` (`src/runtime/world/shaders/terrain_body.gdshaderinc`).
 

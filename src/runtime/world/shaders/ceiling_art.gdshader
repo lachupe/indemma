@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode blend_mix, cull_disabled, depth_draw_opaque;
 
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 
 uniform sampler2D art : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform float tile = 16.0;

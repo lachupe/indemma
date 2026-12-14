@@ -12,7 +12,7 @@ COVER_BIN_READERS = {
 TEXEL_LAYOUT = {
     "src/shared/map/cover_cells.gd",
     "src/shared/map/cover_codecs.gd",
-    "src/runtime/world/shaders/cover_codecs.gdshaderinc",
+    "src/shared/world/shaders/cover_codecs.gdshaderinc",
 }
 SOURCES = (".gd", ".gdshader", ".gdshaderinc")
 

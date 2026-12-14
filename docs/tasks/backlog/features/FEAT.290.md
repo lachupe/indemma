@@ -15,7 +15,7 @@ Linked: FEAT.288 (phases 0 and 2: codecs, the 28-layer ground array), FEAT.196. 
 (knowledge repo: proposals/land-cover-render-2026-11-15/DESIGN.md sections 4-6, 10, 13): every outdoor room's ground drawn by its
 own words. Phase 1: `bake/cover_stage.py` (planes stage, after the paint) writes `cover.bin` + `cover.json` from the lc-3 reading
 (`data/overlays/readings_land.json.gz`); elf lands in `data/vocab/cover_areas.json`. Phase 3: the land shader reads it
-(`src/runtime/world/shaders/cover_ground.gdshaderinc`, `ground_surface.gdshaderinc`, `world_terrain.gdshader`, `land_paint.gdshaderinc`).
+(`src/shared/world/shaders/cover_ground.gdshaderinc`, `ground_surface.gdshaderinc`, `world_terrain.gdshader`, `land_paint.gdshaderinc`).
 
 ## Acceptance
 

@@ -1,4 +1,4 @@
-"""The look of the land cover (FEAT.290; bake/shared/cover_codecs.py, src/runtime/world/shaders/cover_ground.gdshaderinc): rules any correct cover
+"""The look of the land cover (FEAT.290; bake/shared/cover_codecs.py, src/shared/world/shaders/cover_ground.gdshaderinc): rules any correct cover
 satisfies, on the tables and on a made-up cover map, never a map's numbers.
 
   - every cover colour's luminance lies in a band round the land's grass (a photo picture is far lighter than the stylised palette);

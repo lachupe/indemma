@@ -9,7 +9,7 @@ vec4 stones_noise(vec2 uv) {
 	return textureLod(noise_map, uv, 0.0);
 }
 
-#include "res://src/runtime/world/shaders/road_stones.gdshaderinc"
+#include "res://src/shared/world/shaders/road_stones.gdshaderinc"
 const int ROAD_STONES_GRAIN_LAYER = COVER_LAYER_GRANITE;
 const float ROAD_STONES_GRAIN_SCALE = 2.2;
 const float ROAD_STONES_GRAIN = 0.45;

@@ -1,8 +1,8 @@
 shader_type spatial;
 render_mode blend_add, depth_draw_never, cull_disabled, unshaded, shadows_disabled, world_vertex_coords;
 
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
-#include "res://src/runtime/world/shaders/hash_noise.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/hash_noise.gdshaderinc"
 
 uniform vec4 colour : source_color = vec4(0.8, 0.86, 0.95, 1.0);
 uniform float strength = 1.0;

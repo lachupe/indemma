@@ -24256,7 +24256,7 @@
 				}
 			],
 			"notes": [
-				"The 1K-JPG zips are kept in ../assets/downloads/ambientcg-mountain-2026-10-21/ (FETCHED.md there). Packed for the land's shader (src/runtime/world/shaders/mountain_surface.gdshaderinc): colour + displacement in one picture, two normal maps' x and y in one; assets/mountain/README.md names the channels.",
+				"The 1K-JPG zips are kept in ../assets/downloads/ambientcg-mountain-2026-10-21/ (FETCHED.md there). Packed for the land's shader (src/shared/world/shaders/mountain_surface.gdshaderinc): colour + displacement in one picture, two normal maps' x and y in one; assets/mountain/README.md names the channels.",
 				"Branch poc/mountain-surface: a proof of concept; 7.5 MB, a candidate for the store before landing."
 			]
 		},
@@ -24408,7 +24408,7 @@
 				}
 			],
 			"notes": [
-				"The 1K-JPG zips are kept in ../assets/downloads/ambientcg-ground-2026-10-22/ and ../assets/downloads/ambientcg-ground2-2026-10-22/ (FETCHED.md in each). Packed by assets/ground/pack_ground.py into two layered pictures (twelve layers of 1024 stacked, lossy WebP q92): colour + displacement, NormalGL x, y + ambient occlusion; assets/ground/README.md names the layers and channels. Read by src/runtime/world/shaders/ground_surface.gdshaderinc.",
+				"The 1K-JPG zips are kept in ../assets/downloads/ambientcg-ground-2026-10-22/ and ../assets/downloads/ambientcg-ground2-2026-10-22/ (FETCHED.md in each). Packed by assets/ground/pack_ground.py into two layered pictures (twelve layers of 1024 stacked, lossy WebP q92): colour + displacement, NormalGL x, y + ambient occlusion; assets/ground/README.md names the layers and channels. Read by src/shared/world/shaders/ground_surface.gdshaderinc.",
 				"The pictures travel in the store's ground pack (tools/store_check.py PACKS; the integrator pushes it with tools/store.sh push --only=ground)."
 			]
 		},

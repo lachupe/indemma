@@ -1,7 +1,7 @@
 
 const float EDGE_WANDER = 3.6;
 
-#include "res://src/runtime/world/shaders/hash_noise.gdshaderinc"
+#include "res://src/shared/world/shaders/hash_noise.gdshaderinc"
 
 float edge_noise(vec2 p) {
 	vec2 i = floor(p);

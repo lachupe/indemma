@@ -7,7 +7,7 @@ shader_type spatial;
 // Every flame with this material moves out of step with the next, from where it stands.
 render_mode blend_mix, depth_draw_never, cull_disabled, unshaded, shadows_disabled;
 
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 
 // How fast the fire rises through the flame, and how bright it is drawn.
 uniform float speed = 1.0;

@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode cull_disabled, specular_disabled;
 
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #include "res://src/runtime/world/shaders/distance_dial.gdshaderinc"
 
 uniform vec2 reach = vec2(40.0, 72.0);

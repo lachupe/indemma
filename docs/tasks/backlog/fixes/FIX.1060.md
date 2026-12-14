@@ -20,7 +20,7 @@ target. The bytes the producer writes do not land: measured with `tests/land_bak
 bytes written through `to_output()` with the bake's own viewport and blend), worst byte off (4, 4, 4, 47) in
 (r, g, b, a). The near passes' packed bytes (`land_near_bytes()`: ground and road layer ids, weights) go the same path
 on today's main, so on Mobile the near detail can read wrong layer ids. Owned paths: `src/runtime/world/land_bake.gd`
-(`available()`), `src/runtime/world/shaders/world_terrain_body.gdshaderinc`.
+(`available()`), `src/shared/world/shaders/world_terrain_body.gdshaderinc`.
 
 Fact and owner: none (renderer capability); LandBake.available() decides where LandBake runs.
 

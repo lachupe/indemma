@@ -12,7 +12,7 @@
 // Lit, so that it darkens with the room's light as the rock does; no depth write, no shadow of its own.
 shader_type spatial;
 render_mode blend_mix, cull_disabled, depth_draw_never, shadows_disabled;
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 
 uniform float amount : hint_range(0.0, 1.0) = 0.5;
 // Frost and rime; the thick ice's own colour.
@@ -23,7 +23,7 @@ varying vec3 world_pos;
 varying vec3 world_normal;
 
 // The lattice's corners hashed as whole numbers (hash_noise.gdshaderinc's cell_hash()): no sine hash.
-#include "res://src/runtime/world/shaders/hash_noise.gdshaderinc"
+#include "res://src/shared/world/shaders/hash_noise.gdshaderinc"
 
 float ice_noise(vec2 p) {
 	ivec2 i = ivec2(floor(p));

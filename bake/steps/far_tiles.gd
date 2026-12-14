@@ -1,6 +1,6 @@
 extends "res://bake/steps/bake_step.gd"
 
-const PRODUCER: Shader = preload("res://src/runtime/world/shaders/world_terrain_bake.gdshader")
+const PRODUCER: Shader = preload("res://src/shared/world/shaders/world_terrain_bake.gdshader")
 const FIELD_PICTURES: int = 5
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 

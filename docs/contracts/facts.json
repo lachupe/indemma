@@ -7240,8 +7240,8 @@
    "readers": [
     "src/runtime/world/ground_textures.gd:update_detail",
     "src/runtime/world/world_terrain.gd:push_cuts",
-    "src/runtime/world/shaders/land_vertex.gdshaderinc",
-    "src/runtime/world/shaders/land_finish.gdshaderinc"
+    "src/shared/world/shaders/land_vertex.gdshaderinc",
+    "src/shared/world/shaders/land_finish.gdshaderinc"
    ],
    "mirrors": [],
    "forbid": [
@@ -9916,7 +9916,7 @@
      "pattern": "\\b(WARP_TABLE|EDGE_GRAIN_AMP|EDGE_GRAIN_SCALE)\\b",
      "allow": [
       "src/shared/map/cover_codecs.gd",
-      "src/runtime/world/shaders/cover_codecs.gdshaderinc",
+      "src/shared/world/shaders/cover_codecs.gdshaderinc",
       "bake/shared/cover_codecs.py",
       "bake/surface/cover_field.py",
       "tools/gen_cover_codecs.py"
@@ -10633,12 +10633,12 @@
    "id": "shader.colour_space",
    "sees": "every shader converts sRGB colours to linear output (or keeps sRGB under Compatibility OUTPUT_IS_SRGB) through one include",
    "stage": "world rendering",
-   "owner": "src/runtime/world/shaders/colour_space.gdshaderinc:to_output",
+   "owner": "src/shared/world/shaders/colour_space.gdshaderinc:to_output",
    "record": "",
    "readers": [
     "src/runtime/world/shaders/cover_clutter.gdshader",
     "src/runtime/world/shaders/cave_formation.gdshader",
-    "src/runtime/world/shaders/world_terrain_body.gdshaderinc"
+    "src/shared/world/shaders/world_terrain_body.gdshaderinc"
    ],
    "mirrors": [],
    "forbid": [],
@@ -11175,7 +11175,7 @@
    "record": "wall_grime_sides uniform from RoomMaterials.dress_floor_walls and lay_cover puddle pooling in ground_cover.gdshaderinc",
    "readers": [
     "src/runtime/rooms/room_materials.gd",
-    "src/runtime/world/shaders/ground_cover.gdshaderinc"
+    "src/shared/world/shaders/ground_cover.gdshaderinc"
    ],
    "mirrors": [],
    "forbid": [],

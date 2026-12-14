@@ -9,7 +9,7 @@ render_mode cull_back, diffuse_burley;
 // as untextured primitives beside the textured rock and grass of the land (the user, 2026-10-25: "This exits down,
 // they lack some texture"). Without the pack (`pictured` false) rock and gravel are the palette shader's.
 
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #include "res://src/runtime/world/shaders/palette.gdshaderinc"
 
 // 0 rock (the land's rock picture), 1 gravel (its scree picture: earth and stones on grass), 2 timber (streaks).

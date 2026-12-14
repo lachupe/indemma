@@ -11,7 +11,7 @@ render_mode cull_back, diffuse_burley;
 // in the world in the transparent pass (see palette.gdshader).
 
 #define PALETTE_CROWN
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #include "res://src/runtime/world/shaders/palette.gdshaderinc"
 
 // Light through the leaves (FEAT.382 A): thin leaves glow a little when the sun is behind them (Godot's BACKLIGHT, which

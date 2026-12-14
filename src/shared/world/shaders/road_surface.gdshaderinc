@@ -41,7 +41,7 @@ int road_fallback(bool paving, bool stones) {
 	return paving ? COVER_ROAD_SETTS : (stones ? COVER_ROAD_STONY : COVER_ROAD_DIRT);
 }
 
-#include "res://src/runtime/world/shaders/land_way.gdshaderinc"
+#include "res://src/shared/world/shaders/land_way.gdshaderinc"
 
 float road_condition_row(int condition, int column) {
 	return cover_table(COVER_ROAD_CONDITION_ROW, clamp(condition, 0, 3) * COVER_ROAD_CONDITION_WIDTH + column);

@@ -5,7 +5,7 @@ render_mode cull_disabled, diffuse_burley;
 // its round door, which are the outside of the house from the lane and the way out from within, where
 // only their backs face the room. The face turned away is lit as the one turned towards it.
 
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #include "res://src/runtime/world/shaders/palette.gdshaderinc"
 
 void fragment() {

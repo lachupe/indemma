@@ -1,7 +1,7 @@
 shader_type spatial;
 render_mode unshaded, blend_add, depth_draw_never, cull_back, shadows_disabled;
 
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 
 uniform vec4 rim_color : source_color = vec4(0.95, 0.78, 0.35, 1.0);
 uniform float rim_power : hint_range(0.5, 6.0) = 2.2;

@@ -2,7 +2,7 @@
 
 Status: PLAN, 2026-10-21, branch `poc/mountain-surface`. The user, after the mountain-surface POC: "Can we add more
 textures like this for other terrains and room types?" Nothing below is built. The POC's
-`src/runtime/world/shaders/mountain_surface.gdshaderinc` shows what works: a CC0 picture (colour + height, normal map),
+`src/shared/world/shaders/mountain_surface.gdshaderinc` shows what works: a CC0 picture (colour + height, normal map),
 greyed and pitched to the palette's colour, sampled in world space with noise-mixed scales, its normal bending the
 land's own relief light (the land and the room floors are drawn unshaded and lit by `slope_light` / `lit_as_rooms`).
 

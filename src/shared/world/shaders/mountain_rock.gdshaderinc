@@ -4,8 +4,8 @@
 #if CURRENT_RENDERER != RENDERER_COMPATIBILITY
 #define MOUNTAIN_SURFACE
 
-#include "res://src/runtime/world/shaders/rock_parallax.gdshaderinc"
-#include "res://src/runtime/world/shaders/ground_pictures.gdshaderinc"
+#include "res://src/shared/world/shaders/rock_parallax.gdshaderinc"
+#include "res://src/shared/world/shaders/ground_pictures.gdshaderinc"
 
 uniform bool mountain_surface_on = false;
 

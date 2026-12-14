@@ -8,8 +8,8 @@ render_mode unshaded, cull_disabled, shadows_disabled;
 
 // The ranges and the landmarks stand on the world surface where one is loaded, as the distant map's
 // tiles do (WorldTerrain).
-#include "res://src/runtime/world/shaders/world_surface.gdshaderinc"
-#include "res://src/runtime/world/shaders/slope_light.gdshaderinc"
+#include "res://src/shared/world/shaders/world_surface.gdshaderinc"
+#include "res://src/shared/world/shaders/slope_light.gdshaderinc"
 
 // What the open sky's light is doing to the country, as for the distant map (MapLighting.tint()).
 uniform vec3 sky_tint = vec3(1.0);

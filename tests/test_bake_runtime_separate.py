@@ -29,6 +29,7 @@ FACT_FORMATS = {
     "exit.far": "reader: MMapper's exit targets as the map file writes them",
     "map.bake_folder": "location: the folder of the loaded map's own baked files",
     "tiles.store": "format: the baked tile store (TIL1) and its one reader",
+    "shader.colour_space": "format: the shaders' sRGB-to-output colour encoding, one include for the bake's land and the game",
 }
 
 DECIDING_LEFT = {

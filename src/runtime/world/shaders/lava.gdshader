@@ -5,7 +5,7 @@
 // plates run on from one room of a pool into the next.
 shader_type spatial;
 render_mode unshaded, cull_back, shadows_disabled;
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 
 uniform vec4 hot : source_color = vec4(1.0, 0.66, 0.2, 1.0);
 uniform vec4 glow : source_color = vec4(0.82, 0.17, 0.03, 1.0);
@@ -16,7 +16,7 @@ uniform float drift = 0.12;
 varying vec3 world;
 
 // The lattice's corners hashed as whole numbers (terrain_body.gdshaderinc's cell_hash()): no sine hash (docs/agent-workflow.md "Machine, data and art operations").
-#include "res://src/runtime/world/shaders/hash_noise.gdshaderinc"
+#include "res://src/shared/world/shaders/hash_noise.gdshaderinc"
 
 float noise(vec2 p) {
 	ivec2 i = ivec2(floor(p));

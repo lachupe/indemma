@@ -1,14 +1,6 @@
 class_name RenderPath
 extends RefCounted
 
-# Which renderer draws the game, for the few places whose numbers depend on it (docs/current/world-streaming.md, "Start-up, renderers and the shader warm-up").
-# The project runs Forward+ (project.godot) and falls back to Compatibility (OpenGL 3) where Vulkan is missing, and
-# the web export is Compatibility. Compatibility runs a shader's fragment() in sRGB space and encodes each light
-# pass on its own; Forward+ and Mobile (the RenderingDevice renderers) work in linear space and encode once. The
-# colours are authored for sRGB and converted once at the end (src/runtime/world/shaders/colour_space.gdshaderinc): shaders
-# ask OUTPUT_IS_SRGB, sky shaders read the global uniform `linear_output` (project.godot, set by MapLighting), and
-# scripts ask here.
-
 ## The RenderingDevice renderers' sun against Compatibility's: without Compatibility's separately encoded sun pass a
 ## sunlit floor came out about a quarter darker (P1's captures). Tuned off screen (2026-09-30, CHANGELOG) between
 ## the plains room band (2.2 matched it, 2.4 was 2 % over) and the Bree street's (2.4 matched, 2.2 was 4 % under).

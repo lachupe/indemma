@@ -1,6 +1,6 @@
 # Ground surface textures (POC, branch terrain/plains, 2026-10-22, rounds 1 and 2; 28 layers since FEAT.288, 2026-11-15)
 
-Read by `src/runtime/world/shaders/ground_surface.gdshaderinc` (the land's grass, brush, forest floor, marsh, shore, stony
+Read by `src/shared/world/shaders/ground_surface.gdshaderinc` (the land's grass, brush, forest floor, marsh, shore, stony
 ground and the ways' earth and gravel), Forward+ and Mobile
 only. Bound by `WorldTerrain.ground_surface_maps()` (`GROUND_MAPS`); `MUME_GROUND_SURFACE=off` draws the old flat
 colours to compare.

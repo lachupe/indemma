@@ -1,5 +1,5 @@
 """The land's byte codecs, named once (BAKE.20): what the bytes of classes.bin, cuts.bin and faces.bin mean. Every Python writer and
-reader imports these names; the client's GDScript (src/shared/map/land_codecs.gd) and the terrain shader (src/runtime/world/shaders/land_codecs.gdshaderinc)
+reader imports these names; the client's GDScript (src/shared/map/land_codecs.gd) and the terrain shader (src/shared/world/shaders/land_codecs.gdshaderinc)
 are generated from this file by tools/gen_land_codecs.py, and tests/test_land_codecs.py regenerates both and compares them.
 
 classes.bin, RGBA8: blue is water (the sea and lakes WATER_SEA / WATER_LAKE, rivers WATER_RIVER, 0 on land), red forest, green marsh,

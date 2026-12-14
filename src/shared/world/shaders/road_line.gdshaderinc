@@ -9,7 +9,7 @@ vec4 road_set4(vec4 v, int i, float x) {
 	return vec4(i == 0 ? x : v.x, i == 1 ? x : v.y, i == 2 ? x : v.z, i == 3 ? x : v.w);
 }
 
-#include "res://src/runtime/world/shaders/hash_noise.gdshaderinc"
+#include "res://src/shared/world/shaders/hash_noise.gdshaderinc"
 
 float road_line_noise(vec2 p) {
 	vec2 i = floor(p);

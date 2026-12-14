@@ -8,9 +8,9 @@ render_mode cull_back, diffuse_burley;
 // the textured cliffs of the land (the user, 2026-10-23: "pale grey-white rock lids"). Without the pack
 // (`rock_textured` false) it is the palette shader. ALPHA is left alone, as there.
 
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 #include "res://src/runtime/world/shaders/palette.gdshaderinc"
-#include "res://src/runtime/world/shaders/rock_parallax.gdshaderinc"
+#include "res://src/shared/world/shaders/rock_parallax.gdshaderinc"
 
 // Graphics > Fine ground switches the rock's parallax with the streets'.
 global uniform bool ground_fine;

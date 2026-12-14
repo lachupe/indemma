@@ -125,7 +125,7 @@ class Codecs(unittest.TestCase):
         self.assertGreater(sum(1 for c in fixture["cases"] for v in c["h"] if v is not None), 300)
 
     def test_literals_are_written_once(self):
-        owners = {"bake/shared/land_codecs.py", "tools/gen_land_codecs.py", "src/shared/map/land_codecs.gd", "src/runtime/world/shaders/land_codecs.gdshaderinc",
+        owners = {"bake/shared/land_codecs.py", "tools/gen_land_codecs.py", "src/shared/map/land_codecs.gd", "src/shared/world/shaders/land_codecs.gdshaderinc",
                   "src/shared/map/baked_file.gd"}
         pattern = re.compile(r"200\.0 / 255|>> 2\) & 7|>> 5\) & 7|FAMILY_STEP\s*=\s*\d|VARIANT_STEP\s*=\s*\d")
         found = []

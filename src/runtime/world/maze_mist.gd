@@ -457,7 +457,7 @@ func place_sides_of(id: String) -> Array[Dictionary]:
 ## world space drifting slowly apart, and breathing a little.
 const SHADER: String = """shader_type spatial;
 render_mode unshaded, cull_disabled, depth_draw_never, blend_mix, shadows_disabled, fog_disabled;
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 
 uniform vec4 colour : source_color = vec4(0.83, 0.86, 0.87, 1.0);
 uniform float opacity = 0.5;
@@ -474,7 +474,7 @@ uniform float shimmer = 0.0;
 
 varying vec3 world;
 
-#include "res://src/runtime/world/shaders/hash_noise.gdshaderinc"
+#include "res://src/shared/world/shaders/hash_noise.gdshaderinc"
 
 float noise(vec2 p) {
 	ivec2 i = ivec2(floor(p));

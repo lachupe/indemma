@@ -5,7 +5,7 @@
 // Every colour here is authored in sRGB, as the Compatibility renderer runs a sky shader, and turned linear once
 // at the end on Forward+ and Mobile, which read the sky's COLOR as linear (colour_space.gdshaderinc).
 #define COLOUR_SPACE_SKY
-#include "res://src/runtime/world/shaders/colour_space.gdshaderinc"
+#include "res://src/shared/world/shaders/colour_space.gdshaderinc"
 
 // The sky over open ground. SkyDome sets every value from MapLighting, once a frame; nothing
 // here runs on the shader's own clock, so a captured frame is the frame the game showed.

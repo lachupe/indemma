@@ -1459,7 +1459,7 @@
       "bake/steps/far_tiles.gd"
      ],
      "shader_reach": [
-      "src/runtime/world/shaders/world_terrain_bake.gdshader"
+      "src/shared/world/shaders/world_terrain_bake.gdshader"
      ]
     },
     "far_packed": {
