@@ -841,3 +841,61 @@ func bind(material: ShaderMaterial) -> void:
 func detail_baked() -> bool:
 	var spec: Variant = info.get("height")
 	return spec is Dictionary and bool((spec as Dictionary).get("detail_baked", false))
+
+
+static func _collect_input_refs(value: Variant, add_name: Callable, seen_docs: Dictionary, land_dir: String) -> void:
+	if value is Dictionary:
+		var dict: Dictionary = value as Dictionary
+		for field: String in ["file", "document", "runs"]:
+			var ref: Variant = dict.get(field)
+			if ref is String and not (ref as String).is_empty():
+				var name: String = ref as String
+				add_name.call(name)
+				if name.ends_with(".json") and not seen_docs.has(name):
+					seen_docs[name] = true
+					var doc_path: String = land_dir.path_join(name)
+					if FileAccess.file_exists(WorldPack.twin_of(doc_path)):
+						var doc: Variant = WorldPack.read(doc_path)
+						if doc is Dictionary or doc is Array:
+							_collect_input_refs(doc, add_name, seen_docs, land_dir)
+		for inner: Variant in dict.values():
+			if inner is Dictionary or inner is Array:
+				_collect_input_refs(inner, add_name, seen_docs, land_dir)
+	elif value is Array:
+		for inner: Variant in value as Array:
+			if inner is Dictionary or inner is Array:
+				_collect_input_refs(inner, add_name, seen_docs, land_dir)
+
+
+static func input_files(land_dir: String) -> PackedStringArray:
+	if land_dir.is_empty() or not DirAccess.dir_exists_absolute(land_dir):
+		return PackedStringArray()
+	var seen: Dictionary = {}
+	var add_name: Callable = func(name: String) -> void:
+		if name.is_empty():
+			return
+		var path: String = land_dir.path_join(name)
+		if FileAccess.file_exists(path):
+			seen[name] = true
+		if name.ends_with(".json") or name.ends_with(".json.gz"):
+			var twin_name: String = WorldPack.twin_of(name)
+			if FileAccess.file_exists(land_dir.path_join(twin_name)):
+				seen[twin_name] = true
+	for name: String in BakeFolder.NAMED:
+		add_name.call(name)
+	for name: String in [LandCellFacts.FILE, LandRead.SIDE_BANKS]:
+		add_name.call(name)
+	var seen_docs: Dictionary = {}
+	for name: String in [BakeFolder.WORLD, BakeFolder.SEA_MASK]:
+		var doc_path: String = land_dir.path_join(name)
+		if FileAccess.file_exists(WorldPack.twin_of(doc_path)):
+			seen_docs[name] = true
+			var doc: Variant = WorldPack.read(doc_path)
+			if doc is Dictionary or doc is Array:
+				_collect_input_refs(doc, add_name, seen_docs, land_dir)
+	var names: Array = seen.keys()
+	names.sort()
+	var out: PackedStringArray = PackedStringArray()
+	for name: Variant in names:
+		out.append(str(name))
+	return out

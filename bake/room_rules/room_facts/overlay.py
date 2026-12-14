@@ -114,11 +114,11 @@ def _stored_key(key):
     return ":" in key and not key.startswith(SERVER_PREFIX)
 
 
-def bind_rooms(candidate, catalogue):
+def bind_rooms(candidate, catalogue, own=False):
     def bound_key(key):
         if not _stored_key(key):
             return key
-        found = catalogue.room_of_key(key)
+        found = catalogue.room_of_key(key, own=True) if own else catalogue.room_of_key(key)
         return found or key
 
     bound, ranks = {}, {}

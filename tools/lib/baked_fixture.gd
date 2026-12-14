@@ -4,6 +4,8 @@ extends RefCounted
 const ROOMS_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake.tools import room_facts_fixture; sys.exit(room_facts_fixture.main(sys.argv[2:]))"
 const LAYOUT_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake.layout import transform_layout; sys.exit(transform_layout.main(sys.argv[2:]))"
 const LAND_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake import land_fixture; sys.exit(land_fixture.main(sys.argv[2:]))"
+const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
+const FoundToolScript = preload("res://bake/steps/found_tool.gd")
 const LAND_MARGIN: int = 16
 
 
@@ -56,14 +58,15 @@ static func _derive_found(map_path: String, edited_overlay: String, layers: Arra
 	var header: Dictionary = FoundLayer.header({"tool": 1, "rules": stamp, "layers": {"rule_inputs": fp}})
 	var found_file: Dictionary = FoundLayer.empty(header)
 	var spaces: Dictionary = found_file["spaces"]
+	var tool := FoundToolScript.new()
+	tool.catalogue = map
+	var today: Dictionary = {}
 	for id: StringName in rules.entries:
-		var entry: Dictionary = (rules.entries[id] as Dictionary).duplicate(true)
-		entry["rooms"] = entry.get("members", [])
-		entry.erase("members")
-		entry["parent"] = str(entry.get("parent_id", ""))
-		entry.erase("parent_id")
-		entry.erase("origin")
-		spaces[str(id)] = entry
+		today[str(id)] = tool.portable_id(str(id))
+	for id: StringName in rules.entries:
+		var space: Dictionary = tool.stored_space(rules.entries[id] as Dictionary, today)
+		space.erase("family_read")
+		spaces[today[str(id)]] = space
 	var temp_path: String = folder.path_join("fixture-found-%d.json" % OS.get_process_id())
 	var wrote: Error = FoundLayer.write(temp_path, found_file)
 	if wrote != OK:
@@ -371,29 +374,6 @@ static func _land_key(land_dir: String) -> String:
 	return land_key(land_dir)
 
 
-static func _collect_refs(value: Variant, add_name: Callable, seen_docs: Dictionary, land_dir: String) -> void:
-	if value is Dictionary:
-		var dict: Dictionary = value as Dictionary
-		for field: String in ["file", "document"]:
-			var ref: Variant = dict.get(field)
-			if ref is String and not (ref as String).is_empty():
-				var name: String = ref as String
-				add_name.call(name)
-				if name.ends_with(".json") and not seen_docs.has(name):
-					seen_docs[name] = true
-					var doc_path: String = land_dir.path_join(name)
-					var doc: Variant = WorldPack.read(doc_path) if FileAccess.file_exists(WorldPack.twin_of(doc_path)) else _json(doc_path)
-					if doc is Dictionary or doc is Array:
-						_collect_refs(doc, add_name, seen_docs, land_dir)
-		for inner: Variant in dict.values():
-			if inner is Dictionary or inner is Array:
-				_collect_refs(inner, add_name, seen_docs, land_dir)
-	elif value is Array:
-		for inner: Variant in value as Array:
-			if inner is Dictionary or inner is Array:
-				_collect_refs(inner, add_name, seen_docs, land_dir)
-
-
 static func land_key(land_dir: String) -> String:
 	var hashing := HashingContext.new()
 	hashing.start(HashingContext.HASH_SHA256)
@@ -412,22 +392,13 @@ static func land_key(land_dir: String) -> String:
 			var twin_path: String = land_dir.path_join(twin_name)
 			if FileAccess.file_exists(twin_path):
 				seen[twin_name] = twin_path
-	for name: String in BakeFolder.NAMED:
-		add_name.call(name)
-	for name: String in [BakeFolder.WAYS, BakeFolder.PEOPLE, BakeFolder.FRONT_STAIRS, BakeFolder.CAVE_SHELL,
-			LandCellFacts.FILE, LandRead.SIDE_BANKS]:
+	for name: String in WorldSurfaceScript.input_files(land_dir):
+		seen[name] = land_dir.path_join(name)
+	for name: String in [BakeFolder.WAYS, BakeFolder.PEOPLE, BakeFolder.FRONT_STAIRS, BakeFolder.CAVE_SHELL]:
 		add_name.call(name)
 	for name: String in DirAccess.get_files_at(land_dir):
 		if name.ends_with(".json"):
 			add_name.call(name)
-	var seen_docs: Dictionary = {}
-	for name: String in [BakeFolder.WORLD, BakeFolder.SEA_MASK]:
-		var doc_path: String = land_dir.path_join(name)
-		if FileAccess.file_exists(doc_path) or FileAccess.file_exists(WorldPack.twin_of(doc_path)):
-			seen_docs[name] = true
-			var doc: Variant = WorldPack.read(doc_path) if FileAccess.file_exists(WorldPack.twin_of(doc_path)) else _json(doc_path)
-			if doc is Dictionary or doc is Array:
-				_collect_refs(doc, add_name, seen_docs, land_dir)
 	var names: Array = seen.keys()
 	names.sort()
 	for name: Variant in names:
