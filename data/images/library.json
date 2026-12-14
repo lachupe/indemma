@@ -1,6 +1,6 @@
 {
  "store": "storage/images",
- "count": 1063,
+ "count": 1068,
  "images": [
   {
    "id": "angmar/buildings/dark-fortress-tower",
@@ -19638,6 +19638,35 @@
    ]
   },
   {
+   "id": "things/prop/bow-rack-fletcher",
+   "file": "bow-rack-fletcher.png",
+   "sha256": "f3955f54299624f181a763fb7a950707152c86591e14419fbb3550c294c09ef8",
+   "made": "2026-12-13",
+   "provider": "gemini",
+   "model": "nano-banana-2",
+   "how": "import",
+   "prompt": "",
+   "settings": {},
+   "from": [],
+   "subject": "prop:bow-rack-fletcher",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "vis612-08-bow-rack-fletcher",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a27190-5a87-7451-b3b5-6c298cc31bff",
+     "credits": 15,
+     "at": "2026-12-13 23:40"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-13-visuals-batch2-inbox/02-bow-rack-fletcher.png"
+   ]
+  },
+  {
    "id": "things/prop/bread-oven-brick",
    "file": "bread-oven-brick.png",
    "sha256": "13e83c1e0587295aa5a41cdf4b26df749464f66d1e2fa261bafc5d3db48d9f43",
@@ -19941,6 +19970,35 @@
      "credits": 15,
      "at": "2026-11-05 16:14"
     }
+   ]
+  },
+  {
+   "id": "things/prop/fish-drying-rack",
+   "file": "fish-drying-rack.png",
+   "sha256": "4271a077f97900b7c2496e9c1f41571d5695e0a0f8866d134b4458ae2f32999f",
+   "made": "2026-12-13",
+   "provider": "gemini",
+   "model": "nano-banana-2",
+   "how": "import",
+   "prompt": "",
+   "settings": {},
+   "from": [],
+   "subject": "prop:fish-drying-rack",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "vis612-12-fish-drying-rack",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a27192-59a4-7047-9eea-a9cdb7ee3972",
+     "credits": 15,
+     "at": "2026-12-13 23:42"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-13-visuals-batch2-inbox/06-fish-drying-rack.png"
    ]
   },
   {
@@ -20314,6 +20372,35 @@
    ]
   },
   {
+   "id": "things/prop/mine-cart-ore",
+   "file": "mine-cart-ore.png",
+   "sha256": "fa3026397197fe48c9aa02f66ab007d209ed32ebcddd6bc2d69484f688429995",
+   "made": "2026-12-13",
+   "provider": "gemini",
+   "model": "nano-banana-2",
+   "how": "import",
+   "prompt": "",
+   "settings": {},
+   "from": [],
+   "subject": "prop:mine-cart-ore",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "vis612-11-mine-cart-ore",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a27191-d9da-7722-bdab-95aaa44722f9",
+     "credits": 15,
+     "at": "2026-12-13 23:42"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-13-visuals-batch2-inbox/05-mine-cart-ore.png"
+   ]
+  },
+  {
    "id": "things/prop/produce-crates-baskets",
    "file": "produce-crates-baskets.png",
    "sha256": "40943f48f3a984469468859856256ade61bceb1068dfb4afff673b69c14445f8",
@@ -20593,6 +20680,35 @@
    ]
   },
   {
+   "id": "things/prop/tool-rack-workshop",
+   "file": "tool-rack-workshop.png",
+   "sha256": "29b8a2ce591b7525037b1a0713afbcc33ba59ff129d9b32a92f6c0ed892575d4",
+   "made": "2026-12-13",
+   "provider": "gemini",
+   "model": "nano-banana-2",
+   "how": "import",
+   "prompt": "",
+   "settings": {},
+   "from": [],
+   "subject": "prop:tool-rack-workshop",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "vis612-09-tool-rack-workshop",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a27190-da65-73d3-b47b-ccb52de4afa6",
+     "credits": 15,
+     "at": "2026-12-13 23:41"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-13-visuals-batch2-inbox/03-tool-rack-workshop.png"
+   ]
+  },
+  {
    "id": "things/prop/trail-step-module",
    "file": "trail-step-module.png",
    "sha256": "590b089479fcd24a1be47095a2ddfdb990d49b58fac885842947ffa9b501a6cf",
@@ -20621,6 +20737,35 @@
    ],
    "kept_at": [
     "indemma-image-prompts/docs/image-batches/urgent-inbox/009-trail-step-module.png"
+   ]
+  },
+  {
+   "id": "things/prop/wooden-bunk-barracks",
+   "file": "wooden-bunk-barracks.png",
+   "sha256": "47c9e2cbbe9e47d880aa03c492cf5b97358d7ec08c7b76f33144f104d6e96fd3",
+   "made": "2026-12-13",
+   "provider": "gemini",
+   "model": "nano-banana-2",
+   "how": "import",
+   "prompt": "",
+   "settings": {},
+   "from": [],
+   "subject": "prop:wooden-bunk-barracks",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "vis612-10-wooden-bunk-barracks",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a27191-595b-765f-9f75-434df0eab3c5",
+     "credits": 15,
+     "at": "2026-12-13 23:41"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-13-visuals-batch2-inbox/04-wooden-bunk-barracks.png"
    ]
   },
   {

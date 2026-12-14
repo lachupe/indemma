@@ -31437,6 +31437,76 @@
 					"sha256": "2952aad9a4f4c682940c1f5726ef22d079929703b66bd6322cfba4231a7078a4"
 				}
 			]
+		},
+		{
+			"id": "meshy-visuals-batch2-2026-12-13",
+			"name": "Meshy AI: FEAT.612 shop, barracks and mine props, batch 2 (bow rack, tool rack, wooden bunk, mine cart, fish-drying rack)",
+			"author": "generated with Meshy AI (meshy.ai) on the user's paid subscription, through its REST API: concept pictures via Gemini Nano Banana 2, models via Meshy image-to-3D (meshy-t2.5, texture meshy-n1)",
+			"url": "https://www.meshy.ai",
+			"license": "Meshy terms: output of a paid plan belongs to the subscriber (licence: the user checks before publication)",
+			"attribution_required": false,
+			"imported_formats": [
+				"glb",
+				"jpg"
+			],
+			"added": "2026-12-13",
+			"notes": [
+				"SPENT credits: 105 credits for 7 image-to-3D jobs (keep/meshy/vis612-07..12), 15 credits each; balance 9049 -> 8944. 5 models accepted after 4-angle Blender review (Bow_Rack_Fletcher trimmed 6 stray spike faces with cut_box.py, uncut source kept in keep/meshy); drying-herbs-bundle rejected on both attempts and deferred.",
+				"Split, finished and registered by tools/meshy_kit/install.py from data/props/meshy_kits/visuals-batch2.json."
+			],
+			"imported": "assets/props/meshy-visuals-b2",
+			"files": [
+				{
+					"path": "assets/props/meshy-visuals-b2/Bow_Rack_Fletcher.glb",
+					"bytes": 207968,
+					"sha256": "da6abc070cf1f15ecfaff28cc77c2b5ca59f085a9471efc85f68c169b9ae9b50"
+				},
+				{
+					"path": "assets/props/meshy-visuals-b2/Bow_Rack_Fletcher_Image_0.jpg",
+					"bytes": 106879,
+					"sha256": "612ac264f32ac1b06a0e1aa001a0d755a773a361b874da8dd7ea35b853b52561"
+				},
+				{
+					"path": "assets/props/meshy-visuals-b2/Fish_Drying_Rack.glb",
+					"bytes": 215540,
+					"sha256": "8eed9c339158e15a7f9127df8f61202cdd57efb8ed36f869a132362cbeb070e8"
+				},
+				{
+					"path": "assets/props/meshy-visuals-b2/Fish_Drying_Rack_Image_0.jpg",
+					"bytes": 130285,
+					"sha256": "0fa1c2ead8c1be5823d3a5c3c4aa5ef32d8038fcac296b941484766160af0522"
+				},
+				{
+					"path": "assets/props/meshy-visuals-b2/Mine_Cart_Ore.glb",
+					"bytes": 262332,
+					"sha256": "d85705bb24dcd1a4b768134990cb40a99c2f87062a3b922e5a28f126477511dd"
+				},
+				{
+					"path": "assets/props/meshy-visuals-b2/Mine_Cart_Ore_Image_0.jpg",
+					"bytes": 155285,
+					"sha256": "1fea40fd77ff40d1af176796eb8d3b56e2b665e274a6967d24d6478ed9e52c78"
+				},
+				{
+					"path": "assets/props/meshy-visuals-b2/Tool_Rack_Workshop.glb",
+					"bytes": 243304,
+					"sha256": "854f7105117f5efc6d66b90ba5772d558d8dba50bcea57bbbd609fb4db8a50a4"
+				},
+				{
+					"path": "assets/props/meshy-visuals-b2/Tool_Rack_Workshop_Image_0.jpg",
+					"bytes": 143022,
+					"sha256": "993e5af5e08eb7fc095ee6878a2342dfc8e2a8839436a177fcad66d64901d195"
+				},
+				{
+					"path": "assets/props/meshy-visuals-b2/Wooden_Bunk_Barracks.glb",
+					"bytes": 226508,
+					"sha256": "de89f50f0de7fcf6c76d8cfe61741999554b51a000aa9d65c3808429f9fcaeab"
+				},
+				{
+					"path": "assets/props/meshy-visuals-b2/Wooden_Bunk_Barracks_Image_0.jpg",
+					"bytes": 125792,
+					"sha256": "2ade6b96ddd5204b950acc7af049a638ce20097726ca0708cfdd5e01f4fb7604"
+				}
+			]
 		}
 	],
 	"_staged": {

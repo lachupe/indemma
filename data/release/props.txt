@@ -2419,6 +2419,16 @@ meshy-visuals-b1/Produce_Crates_Baskets.glb
 meshy-visuals-b1/Produce_Crates_Baskets_Image_0.jpg
 meshy-visuals-b1/Woven_Rug_Floor.glb
 meshy-visuals-b1/Woven_Rug_Floor_Image_0.jpg
+meshy-visuals-b2/Bow_Rack_Fletcher.glb
+meshy-visuals-b2/Bow_Rack_Fletcher_Image_0.jpg
+meshy-visuals-b2/Fish_Drying_Rack.glb
+meshy-visuals-b2/Fish_Drying_Rack_Image_0.jpg
+meshy-visuals-b2/Mine_Cart_Ore.glb
+meshy-visuals-b2/Mine_Cart_Ore_Image_0.jpg
+meshy-visuals-b2/Tool_Rack_Workshop.glb
+meshy-visuals-b2/Tool_Rack_Workshop_Image_0.jpg
+meshy-visuals-b2/Wooden_Bunk_Barracks.glb
+meshy-visuals-b2/Wooden_Bunk_Barracks_Image_0.jpg
 meshy-ways/Way_Cave_Cleft_Tall.glb
 meshy-ways/Way_Cave_Cleft_Tall_Image_0.jpg
 meshy-ways/Way_Cave_Mouth_Narrow.glb

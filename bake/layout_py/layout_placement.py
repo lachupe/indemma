@@ -831,8 +831,8 @@ def place_in_own_cells(layout, record, front):
 
 
 def place(layout, record):
-    from bake.layout_py import space_doors
-    settings = layout.settings
+    from bake.layout_py import rule_settings, space_doors
+    settings = rule_settings.of(layout)
     entry = record["entry"]
     front = ml.front_way(layout, record["id"])
     front_room = str(front["room"])

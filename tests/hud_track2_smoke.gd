@@ -146,10 +146,13 @@ func resize_and_reload() -> void:
 	app.settings.restore(Settings.CHARACTER, first.get("prefs", {}))
 	var minimap: Minimap = hud.minimap
 	var before: Rect2 = minimap.get_global_rect()
-	await drag_resize(Vector2(-70.0, 70.0))
+	await drag_resize(Vector2(-120.0, 40.0))
 	var larger: Rect2 = minimap.get_global_rect()
-	check(larger.size.x > before.size.x and larger.end.x == before.end.x and larger.position.y == before.position.y
-		and is_equal_approx(larger.size.x, larger.size.y), "the grip changes size while the top-right corner stays anchored")
+	check(larger.size.x > before.size.x and larger.size.y > before.size.y and larger.size.x > larger.size.y
+		and larger.end.x == before.end.x and larger.position.y == before.position.y,
+		"the grip resizes width and height independently into a non-square while staying top-right anchored")
+	check(hud.map_corner.encloses(hud.compass.get_rect()),
+		"the Westmarch compass dial stays cleanly inside the resized non-square minimap")
 	check_map_bounds()
 	IoQueue.flush_shared()
 	var reload: ProfileStore = PROFILE_STORE.new()
@@ -166,7 +169,7 @@ func resize_and_reload() -> void:
 
 	root.size = SIZES[0]
 	await settle(3)
-	await drag_resize(Vector2(-700.0, 180.0))
+	await drag_resize(Vector2(-700.0, 600.0))
 	check_map_bounds()
 	var largest: Rect2 = minimap.get_global_rect()
 	var column: Rect2 = hud.effects.get_global_rect()
@@ -182,15 +185,17 @@ func resize_and_reload() -> void:
 	stat.close()
 	await settle(4)
 	check(minimap.get_global_rect() == largest, "closing the peek restores the preferred corner size")
-	await drag_resize(Vector2(450.0, -450.0))
+	await drag_resize(Vector2(900.0, -600.0))
 	check_map_bounds()
-	check(is_equal_approx(minimap.size.x, Minimap.CORNER_MIN) and minimap.size.x < largest.size.x
-		and minimap.resize_grip.is_visible_in_tree(),
+	check(is_equal_approx(minimap.size.x, Minimap.CORNER_MIN) and is_equal_approx(minimap.size.y, Minimap.CORNER_MIN)
+		and minimap.size.x < largest.size.x and minimap.resize_grip.is_visible_in_tree(),
 		"the minimum remains large enough to catch the grip again")
 	hud.set_map_large(true)
-	check(not minimap.resize_grip.is_visible_in_tree(), "the expanded map has no corner resize grip")
+	check(not minimap.resize_grip.is_visible_in_tree() and not minimap.left_grip.is_visible_in_tree()
+		and not minimap.bottom_grip.is_visible_in_tree(), "the expanded map has no corner or edge resize grips")
 	hud.set_map_large(false)
-	check(minimap.resize_grip.is_visible_in_tree(), "the corner resize grip returns")
+	check(minimap.resize_grip.is_visible_in_tree() and minimap.left_grip.is_visible_in_tree()
+		and minimap.bottom_grip.is_visible_in_tree(), "the corner and edge resize grips return")
 
 func check_map_bounds() -> void:
 	var map: Rect2 = hud.minimap.get_global_rect()

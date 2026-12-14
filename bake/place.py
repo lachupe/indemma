@@ -8,6 +8,7 @@ TARGET's files that OUTPUTS does not name stay.
 """
 from __future__ import annotations
 
+import argparse
 import os
 import shutil
 import sys
@@ -44,12 +45,12 @@ def place(release, target):
 
 
 def main(argv=None):
-    argv = list(sys.argv[1:] if argv is None else argv)
-    if len(argv) != 2:
-        print(__doc__.split("\n")[0], file=sys.stderr)
-        return 5
-    placed = place(argv[0], argv[1])
-    print("place: %d files of %s into %s" % (len(placed), argv[0], argv[1]))
+    parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
+    parser.add_argument("release")
+    parser.add_argument("target")
+    a = parser.parse_args(argv)
+    placed = place(a.release, a.target)
+    print("place: %d files of %s into %s" % (len(placed), a.release, a.target))
     return 0
 
 

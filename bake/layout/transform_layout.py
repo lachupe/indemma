@@ -108,15 +108,19 @@ def _exported(tx, world, name):
     return sha.hexdigest() == held["file"]
 
 
-def pack(emit, out):
-    import json
+def pack_state(raw, out):
     from bake.shared.store import canon, load
-    with open(emit, encoding="utf-8") as handle:
-        raw = json.load(handle)
     pieces = baked_layout.split(raw)
     state = baked_layout.join({name: load(canon(piece)) for name, piece in pieces.items()})
     room_rows.write(state, os.path.dirname(os.path.abspath(out)))
     return game_file.write_file(out, layout_rows.file_of(state))
+
+
+def pack(emit, out):
+    import json
+    with open(emit, encoding="utf-8") as handle:
+        raw = json.load(handle)
+    return pack_state(raw, out)
 
 
 def main(argv=None):

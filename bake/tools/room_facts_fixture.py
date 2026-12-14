@@ -21,8 +21,10 @@ from __future__ import annotations
 
 import argparse
 import array
+import base64
 import json
 import os
+import zlib
 
 from bake.side_pieces import side_pieces
 from bake.ways import way_records
@@ -40,10 +42,19 @@ from bake.room_rules.room_facts.people import People
 from bake.room_rules.room_facts.world import World
 
 
+class _SampledHolder:
+    def __init__(self, land_cells, side_banks):
+        self.land_cells = land_cells
+        self.side_banks = side_banks
+
+
 class GridSampler:
     def __init__(self, cells):
-        self.west, _east, _south, self.north = cells["box"]
+        self.west, self.east, self.south, self.north = cells["box"]
         self.rows = cells["rows"]
+        self.land_folder = cells.get("land_folder") or ""
+        self.banks = cells.get("banks")
+        self._holder = None
 
     def __call__(self, x, y):
         row, col = self.north - y, x - self.west
@@ -52,7 +63,19 @@ class GridSampler:
         return float(self.rows[row][col])
 
     def get_object(self):
-        return None
+        if self._holder is None and (self.land_folder or self.banks is not None):
+            from bake.layout_py import world_surface as ws
+            land_cells = None
+            if self.land_folder:
+                box = {"west": self.west, "east": self.east, "south": self.south, "north": self.north}
+                spec = {"file": ws.LAND_CELLS, "width": self.east - self.west + 1, "height": self.north - self.south + 1}
+                land_cells = ws.LandCellFacts.read(self.land_folder, spec, box)
+            side_banks = None
+            if self.banks is not None:
+                encoded = game_file.read_bytes(game_rows.file_of(ws.SIDE_BANKS, {"schema": 1, ws.BANKS_TABLE: self.banks}))
+                side_banks = ws.WorldRows.from_doc(encoded, "sampled_side_banks", required_tables=(ws.BANKS_TABLE,))
+            self._holder = _SampledHolder(land_cells, side_banks)
+        return self._holder
 
 
 def _to_gv(value, objects, made):
@@ -115,6 +138,73 @@ def _decode_encoded(node, objects=None, made=None):
     return _to_gv(layout_rows.native(node, objects), objects, made)
 
 
+def _image_of_doc(spec, fmt):
+    from bake.layout_py import world_surface as ws
+    raw = zlib.decompress(base64.b64decode(spec["data"]))
+    return ws.Image(raw, int(spec["width"]), int(spec["height"]), fmt)
+
+
+def _surface_of_doc(spec):
+    from bake.layout_py import godot_values as gv, world_surface as ws
+    from bake.shared import vec32
+    surface = ws.WorldSurface()
+    surface.west = int(spec["west"])
+    surface.east = int(spec["east"])
+    surface.south = int(spec["south"])
+    surface.north = int(spec["north"])
+    surface.width = int(spec["width"])
+    surface.height = int(spec["height"])
+    surface.texels = max(1, int(spec.get("texels", 1)))
+    surface.info = {"schema": ws.SCHEMA, "box": {"west": surface.west, "east": surface.east, "south": surface.south, "north": surface.north}}
+    surface.fine = _image_of_doc(spec["fine"], ws.FORMAT["RH"])
+    if spec.get("heights"):
+        surface.baked = _image_of_doc(spec["heights"], ws.FORMAT["RH"])
+        surface.heights = surface.baked
+    if spec.get("cuts") and os.environ.get("MUME_CUTS", "").lower() != "off":
+        surface.cuts = _image_of_doc(spec["cuts"], ws.FORMAT["R8"])
+    if spec.get("owned"):
+        surface.owned = zlib.decompress(base64.b64decode(spec["owned"]))
+        surface.owned_source = str(spec.get("owned_source", "data"))
+        surface.owned_cells = int(spec.get("owned_cells", 0))
+    surface.room_heights = dict(spec.get("room_heights") or {})
+    surface.space_heights = dict(spec.get("space_heights") or {})
+    surface.room_fixed = dict(spec.get("room_fixed") or {})
+    surface.plates = dict(spec.get("plates") or {})
+    surface.sockets = list(spec.get("sockets") or [])
+    for row in surface.sockets:
+        if isinstance(row, dict):
+            for rid in (row.get("rooms") or {}):
+                surface._socket_rooms[str(rid)] = row
+    surface.massif_rooms = {str(k): str(v) for k, v in (spec.get("massif_rooms") or {}).items()}
+    surface.ledges_shipped = bool(spec.get("ledges_shipped", False))
+    for key, pts in (spec.get("ledges") or {}).items():
+        surface.ledges[str(key)] = gv.PackedVector3Array(gv.Vector3(*(vec32.r(float(n)) for n in p[:3])) for p in pts)
+    levels = [vec32.r(float(v)) for v in (spec.get("water_levels") or ())]
+    surface.water_levels = gv.PackedFloat32Array(levels)
+    surface.water_rooms = {str(k): int(v) for k, v in (spec.get("water_rooms") or {}).items()}
+    surface.water_waded = {str(k): bool(v) for k, v in (spec.get("water_waded") or {}).items()}
+    surface.water_decks = {str(k): float(v) for k, v in (spec.get("water_decks") or {}).items()}
+    surface.water_steps = list(spec.get("water_steps") or [])
+    surface.water_falls = list(spec.get("water_falls") or [])
+    if levels:
+        surface._sheet_group = ws.sheet_groups(max(0, len(levels) - 1), surface.water_steps)
+        surface._sheet_parted = ws.sheet_apart(surface.water_steps)
+    chunks = {}
+    for entry in (spec.get("water_chunks") or ()):
+        chunks[gv.Vector2i(int(entry[0]), int(entry[1]))] = gv.PackedInt32Array(int(n) for n in entry[2])
+    if chunks:
+        surface.water_chunks = chunks
+        surface._fill_reach_dense()
+    if spec.get("land_cells"):
+        lc = spec["land_cells"]
+        surface.land_cells = ws.LandCellFacts(int(lc["west"]), int(lc["north"]), int(lc["width"]), int(lc["height"]),
+                                              zlib.decompress(base64.b64decode(lc["bits"])))
+    if spec.get("side_banks_path"):
+        surface.side_banks = ws.WorldRows.open(spec["side_banks_path"], required_tables=(ws.BANKS_TABLE,))
+    surface.loaded = True
+    return surface
+
+
 def _hydrate_layout(given, land=None):
     from bake.layout_py import (godot_values as gv, ground_choice, map_catalogue, overlay_load, rule_settings,
                                 world_surface as ws)
@@ -165,6 +255,8 @@ def _hydrate_layout(given, land=None):
         if not surface.load_file(os.path.join(land, "world.json")):
             raise RuntimeError("WorldSurface.load_file(%s) failed: %s" % (land, surface.error))
         ground_choice.attach(layout, surface)
+    elif given.get("surface"):
+        ground_choice.attach(layout, _surface_of_doc(given["surface"]))
     elif given.get("land") and given["land"].get("rows"):
         ground_choice.attach_sampler(layout, GridSampler(given["land"]))
     overlay = overlay_load.make_overlay(overlay_data(given), found=given.get("found") or {})
@@ -236,9 +328,15 @@ def world_of(given, land=None):
     return world
 
 
-def land_of(given, folder, land=None):
+def land_of(given, folder, land=None, surface=None):
     from bake.layout import land_layout
-    return land_layout.Land(land) if land else land_layout.SampledLand(folder, given.get("land"))
+    if land:
+        return land_layout.Land(land)
+    if surface is not None:
+        return land_layout.Land.of_surface(surface, "")
+    if given.get("surface"):
+        return land_layout.Land.of_surface(_surface_of_doc(given["surface"]), "")
+    return land_layout.SampledLand(folder, given.get("land"))
 
 
 def write_overlay(state_path, folder):
@@ -255,7 +353,7 @@ def write_overlay(state_path, folder):
     return overlay_bake.write(overlay, catalogue, folder)
 
 
-def write_ways(given, emit, folder, land=None):
+def _write_ways_state(layout_state, world, land, folder):
     import shutil
     import tempfile
     from bake.shared import paths
@@ -263,18 +361,13 @@ def write_ways(given, emit, folder, land=None):
     from bake.ways import land_ways, wall_pieces, way_export
     quiet = lambda _m: None
     edges_file = os.path.join(folder, transform_edges.FILE)
-    if emit:
-        with open(emit, encoding="utf-8") as handle:
-            layout_state = json.load(handle)
-    else:
-        layout_state = given["layout_state"]
     scratch = tempfile.mkdtemp(prefix="fixture-ways-", dir=paths.scratch())
     try:
         store = Store(os.path.join(scratch, "pieces.sqlite"))
         try:
             land_ways.put(store, layout_state)
             with store.tx() as tx:
-                land_ways.decided(tx, land_ways.ways_on(tx, world_of(given, land), land_of(given, folder, land), {}),
+                land_ways.decided(tx, land_ways.ways_on(tx, world, land, {}),
                                   land_ways.sides_of(paths.read_json(edges_file)), say=quiet)
             table_doc = pw.read_edges(edges_file)
             answers, _unseated, _unlaid = side_pieces.face_walls({}, [], way_records.sides(way_records.taken(store, "gates")),
@@ -288,6 +381,152 @@ def write_ways(given, emit, folder, land=None):
     finally:
         shutil.rmtree(scratch, ignore_errors=True)
     return godot_variant.twin_path(out)
+
+
+def write_ways(given, emit, folder, land=None):
+    if emit:
+        with open(emit, encoding="utf-8") as handle:
+            layout_state = json.load(handle)
+    else:
+        layout_state = given["layout_state"]
+    return _write_ways_state(layout_state, world_of(given, land), land_of(given, folder, land), folder)
+
+
+def write_layout(given, folder, land=None):
+    from bake.layout import baked_layout, land_layout, transform_layout
+    from bake.layout_py import ground_records, layout_facts, rule_views
+    from bake.ways import ground_asks
+    catalogue, overlay, layout, _emit, world = _hydrate_layout(given, land)
+    reads = rule_views.Reads(catalogue, overlay, layout)
+    records = ground_records.Records(reads, layout)
+    positions = {rid: tuple(world.catalogue.rooms[rid]["coord"]) for rid in world.catalogue.keys}
+    surface = layout.ground.land.surface if (not land and given.get("surface")) else None
+    ground = land_of(given, folder, land, surface=surface)
+    asks = ground_asks.GroundAsks(land_layout.LandLayout.of_state(layout, ground, positions, records))
+    layout_facts.fill(layout_facts.Facts(reads, world, catalogue, overlay, layout), asks, records.grounds)
+    state = baked_layout.state_of(catalogue, layout)
+    os.makedirs(folder, exist_ok=True)
+    return transform_layout.pack_state(state, os.path.join(folder, transform_layout.OUT))
+
+
+def _select_land(rooms, land_dir, explicit):
+    from bake.layout_py import world_surface as ws
+    if not land_dir:
+        return None
+    world_path = os.path.join(land_dir, ws.WORLD)
+    if not ws.pack_exists(world_path):
+        if explicit:
+            raise ws.NoLand("%s: missing %s" % (land_dir, ws.WORLD))
+        return None
+    info = ws.pack_cached(world_path)
+    if not isinstance(info, dict):
+        raise ws.NoLand("%s: unreadable %s" % (land_dir, ws.WORLD))
+    anchors = info.get("anchors") or []
+    if anchors:
+        by_id = {rid: (str(r["name"]), tuple(int(n) for n in r["coord"][:3])) for rid, r in rooms.rooms.items()}
+        by_cell = {}
+        for r in rooms.rooms.values():
+            by_cell.setdefault(tuple(int(n) for n in r["coord"][:3]), []).append(str(r["name"]))
+        if not ws.anchors_fit(anchors, by_id, lambda cell: by_cell.get(cell, [])):
+            if explicit:
+                raise ws.NoLand("land at %s does not fit this map" % land_dir)
+            return None
+    return land_dir
+
+
+def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, explicit_land=False, story_on=True, project=None):
+    from bake.edges import land_ask
+    from bake.layout import land_layout, transform_layout
+    from bake.layout_py import (godot_values as gv, land_input, layout_load, map_elevation, map_layout as ml,
+                                overlay_bake, overlay_load, world_surface as ws)
+    from bake.layout_rooms import layout_emit, seat_vertical, transform_layout_rooms as chain
+    from bake.room_rules.room_facts import catalogue as cat_mod
+    from bake.shared import keys as keys_mod, map_seed
+    from bake.shared.common import PROJECT
+    from bake.ways import ground_placed, placed_ways
+    project = project or PROJECT
+    seed = map_seed.read(map_path)
+    rooms = Catalogue({str(r.id): cat_mod.room_of(r) for r in sorted(seed.rooms, key=lambda r: r.id)})
+    selected_land = _select_land(rooms, land_dir, explicit_land)
+    on_land = selected_land is not None
+    people = {}
+    front = {}
+    ends_pass1 = None
+    land_in1 = None
+    if on_land:
+        people_path = os.path.join(selected_land, "people.json")
+        if not ws.pack_exists(people_path):
+            raise ws.NoLand("no people record at %s" % people_path)
+        people = ws.pack_cached(people_path)
+        front_path = os.path.join(selected_land, "front_stairs.json")
+        if not ws.pack_exists(front_path):
+            raise ws.NoLand("no front stairs record at %s" % front_path)
+        front = ws.pack_cached(front_path)
+        ends_pass1 = way_records.game_ends(selected_land)
+        land_in1 = land_input.of_step("8", selected_land, heights_on=story_on, ends=ends_pass1, people=people, front=front)
+        ground = land_layout.Land.of_surface(land_in1.surface, selected_land)
+    else:
+        ground = land_layout.SampledLand(chain.no_land())
+    if layers:
+        layer_stack = [tuple(entry) if isinstance(entry, (list, tuple)) else entry for entry in layers]
+    elif edited:
+        display, source = edited
+        layer_stack = [p for p in overlay_load.shipped() if p != display] + [(display, source)]
+    else:
+        layer_stack = overlay_load.shipped()
+    positions = {rid: tuple(rooms.rooms[rid]["coord"]) for rid in rooms.keys}
+
+    def run_pass(land_in, edge_table_gv, ends):
+        pass_people = land_in.people if land_in is not None else {}
+        pass_front = land_in.front if land_in is not None else {}
+        state = layout_load.load(map_path, project, pass_people, bake_folder=land_in.folder if land_in is not None else "",
+                                 land=land_in, layers=layer_stack, edge_table=edge_table_gv)
+        chain.place(state, land_in.surface if land_in is not None else None)
+        readers = layout_emit.Readers(state.catalogue, state.overlay, state.layout)
+        emit = layout_emit.Emit(state.catalogue, state.overlay, readers)
+        world = World(rooms, overlay_mod.Overlay(state.overlay.props["data"], state.overlay.props["found"]),
+                      People.of_doc(rooms, pass_people), layout_emit.LiveLayout(emit))
+        world.prepare()
+        made = chain.Laid(state, readers, emit, world, rooms, ground, positions)
+        made.front = pass_front
+        shell = map_elevation.shell_store(state.catalogue).owned if (land_in is not None and land_in.shell) else ()
+        seat_vertical.commit_seat(state.layout, state.overlay,
+                                  placed_ways.Ways(world, land_ask.Live(state.layout), chain.ways_laid(made), shell,
+                                                   ground_placed.Ground(), pass_front, ends))
+        return made, chain.baked(made)
+
+    made1, baked1 = run_pass(land_in1, None, ends_pass1)
+    os.makedirs(folder, exist_ok=True)
+    transform_layout.pack_state(baked1, os.path.join(folder, transform_layout.OUT))
+    overlay_bake.write(made1.state.overlay, made1.state.catalogue, folder)
+    world1 = made1.stage_world()
+    made1.readers.attach(world1)
+    rooms_doc = {"schema": transform_rooms.SCHEMA, "rooms": {rid: transform_rooms.one(world1, rid)[0] for rid in world1.catalogue.rooms}}
+    transform_rooms.write(rooms_doc, os.path.join(folder, "rooms.json.gz"))
+    game_rows.write_all(folder)
+    bad = [rid for rid in rooms.rooms if not keys_mod.is_valid_int(rid)]
+    if bad:
+        raise ValueError("the edge step reads MMapper's integer room ids, not %s" % bad[:5])
+    views, spaces = made1.emit.rooms()
+    layout1 = Layout(layout_emit.godot_json(views), bool(made1.state.layout.paths_drawn),
+                     ml.has_elevation(made1.state.layout), layout_emit.godot_json(spaces))
+    step = edges.Step(rooms, overlay_mod.Overlay(made1.state.overlay.props["data"], made1.state.overlay.props["found"]),
+                      People.of_doc(rooms, people), layout1)
+    step.prepare()
+    edge_out = per_room.run(step)
+    transform_edges.checked(step, edge_out.pieces)
+    edges_table = per_room.table_of(step, edge_out.pieces)
+    edges_text = edge_pieces.text(edges_table)
+    transform_edges.write(edges_text, os.path.join(folder, transform_edges.FILE))
+    if on_land:
+        land_in2 = land_input.of_step("8s", selected_land, edges=edges_table, heights_on=story_on, people=people, front=front)
+        made2, baked2 = run_pass(land_in2, None, None)
+    else:
+        made2, baked2 = run_pass(None, gv.parse_json(edges_text), None)
+    world2 = made2.stage_world()
+    made2.readers.attach(world2)
+    _write_ways_state(baked2, world2, ground, folder)
+    return folder
 
 
 def write_folder(table_path, folder):
@@ -307,8 +546,35 @@ def main(argv=None):
     parser.add_argument("--ways")
     parser.add_argument("--emit")
     parser.add_argument("--land")
+    parser.add_argument("--default-land")
     parser.add_argument("--overlay")
+    parser.add_argument("--layout")
+    parser.add_argument("--bake")
+    parser.add_argument("--map", dest="map_path")
+    parser.add_argument("--edited")
+    parser.add_argument("--edited-file")
+    parser.add_argument("--layer", action="append")
+    parser.add_argument("--layer-file", action="append")
+    parser.add_argument("--no-story", action="store_true")
     a = parser.parse_args(argv)
+    if a.bake:
+        import sys
+        from bake.layout_py import map_catalogue, overlay_load, space_rules_load, world_surface as ws
+        try:
+            edited = (a.edited, a.edited_file or a.edited) if a.edited else None
+            layers = list(zip(a.layer, a.layer_file)) if a.layer else None
+            explicit_land = bool(a.land)
+            land_dir = a.land or a.default_land
+            bake_fixture(a.map_path, a.bake, edited=edited, layers=layers, land_dir=land_dir,
+                         explicit_land=explicit_land, story_on=not a.no_story)
+        except (map_catalogue.MapError, overlay_load.OverlayError, ws.NoLand, space_rules_load.NotStored, ValueError, OSError) as error:
+            print(error, file=sys.stderr)
+            return 1
+        return 0
+    if a.layout:
+        with open(a.source, encoding="utf-8") as handle:
+            write_layout(json.load(handle), a.layout, a.land)
+        return 0
     if a.overlay:
         write_overlay(a.source, a.overlay)
         return 0

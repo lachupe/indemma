@@ -146,6 +146,7 @@ func run() -> void:
 	pointer_checks(minimap)
 	zoom_checks(minimap)
 	await behind_checks(minimap)
+	budget_checks(map)
 	var map_path: String = ""
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--map="):
@@ -155,6 +156,23 @@ func run() -> void:
 
 	print("PASS: minimap walls, doors, one-way exits, radius, the view arrow and the large map" if not failed else "FAIL: minimap")
 	end_test(1 if failed else 0)
+
+func budget_checks(map: MapCatalogue) -> void:
+	var spent := Minimap.new()
+	spent.size = Vector2(170.0, 170.0)
+	root.add_child(spent)
+	spent.tile_budget_usec = 0
+	spent.show_map(map, null)
+	spent.centre_on("1", "1")
+	var worst: int = 0
+	var frames: int = 0
+	while frames < 200 and (spent.tiles().is_empty() or spent.get("_filling")):
+		spent.place_tiles()
+		worst = maxi(worst, int(spent.get("_looks")))
+		frames += 1
+	check(worst <= 1, "a frame with no budget left works out one room of a tile and no more: %d" % worst)
+	check(not spent.tiles().is_empty() and not spent.get("_filling"), "and the tiles are all made in the end, over %d frames" % frames)
+	spent.queue_free()
 
 ## Water in its own blues whatever ground the overlay lays under it -- its terrain's grey-green, a
 ## region's, a room's own -- and the land in its ground lightened, as before.
@@ -488,8 +506,10 @@ func zoom_checks(minimap: Minimap) -> void:
 ## Lets the minimap make, over a few frames, the tiles NEW_TILES a frame leaves for later: one of
 ## another level and z 0's behind it are twice as many as a frame makes.
 func fill(minimap: Minimap) -> void:
-	for frame: int in range(8):
+	for frame: int in range(2000):
 		minimap._process(0.016)
+		if not minimap.get("_filling"):
+			return
 
 ## Where a cell's square is on the minimap, in its own coordinates, whatever level it is on.
 func cell_point(minimap: Minimap, cell: Vector2i) -> Vector2:

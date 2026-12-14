@@ -196,11 +196,6 @@ NAMES = {
     'house': r'houses?\b|cottages?\b|farm(?:house|stead)?s?\b|homesteads?\b|buildings?\b|structures?\b|'
              r'dwellings?\b|way station',
 }
-def named(kind, near):
-    """Whether the words `near` (norm()ed) name the kind, at a word's start."""
-    return re.search(r'\b(?:%s)' % names_kind(kind), near) is not None
-
-
 HOUSE_KINDS = {'house', 'houses', 'building', 'buildings', 'farmhouse', 'structure', 'dwelling'}
 HUT_WORDS = re.compile(r'\b(?:huts?|hovels?|shacks?|sheds?|cabins?|cottages?|shant(?:y|ies)|lean-?tos?|shelters?|'
                        r'lodges?|refuge|bunkers?)\b')
