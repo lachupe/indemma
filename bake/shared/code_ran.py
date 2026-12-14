@@ -627,13 +627,15 @@ def _bindings(tree, package):
     def visit(node, scope):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             inner = (min([node.lineno] + [d.lineno for d in node.decorator_list]), node.name)
-            parents[inner] = scope
+            if inner != scope:
+                parents.setdefault(inner, scope)
             for child in node.body:
                 visit(child, inner)
             return
         if isinstance(node, ast.Lambda):
             inner = (node.lineno, "<lambda>")
-            parents[inner] = scope
+            if inner != scope:
+                parents.setdefault(inner, scope)
             visit(node.body, inner)
             return
         if isinstance(node, (ast.Import, ast.ImportFrom)):
@@ -660,12 +662,13 @@ def _bindings(tree, package):
 def _bound(bindings, name, scope):
     """The bindings a read of `name` in `scope` sees: those of the innermost scope out from it that binds the name."""
     held, parents = bindings
-    while True:
+    seen = set()
+    while scope not in seen:
         if name in held.get(scope, {}):
             return held[scope][name]
-        if scope is None:
-            return []
+        seen.add(scope)
         scope = parents.get(scope)
+    return []
 
 
 def _references(tree):
