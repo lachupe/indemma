@@ -278,14 +278,6 @@
      "python": [
       "bake.facts.terrain_facts"
      ]
-    },
-    "relief": {
-     "python": [
-      "relief_read"
-     ],
-     "stop": [
-      "world_bake"
-     ]
     }
    },
    "rows": {
@@ -305,17 +297,13 @@
       "data/world/bake.json"
      ]
     },
-    "relief": {
-     "code": "relief"
-    },
     "terrain_facts": {
      "code": "terrain_facts"
     }
    },
    "entry": [
     "bake.inputs.area_masks",
-    "bake.facts.terrain_facts",
-    "relief_read"
+    "bake.facts.terrain_facts"
    ]
   },
   "people": {
@@ -616,6 +604,7 @@
     "bake.land.readings",
     "bake.land.reads_before_windows",
     "bake.land.relief_land",
+    "bake.land.relief",
     "bake.land.room_heights",
     "bake.land.room_land",
     "bake.land.room_reaches",
@@ -657,6 +646,11 @@
       "planes_faces_stage"
      ]
     }
+    },
+    "relief": {
+     "python": [
+      "bake.land.relief"
+     ]
    },
    "rows": {
     "land": {
@@ -671,9 +665,13 @@
       "data/props/way_shapes.json"
      ]
     }
+    },
+    "relief": {
+     "code": "relief"
    },
    "entry": [
-    "world_bake"
+    "world_bake",
+    "bake.land.relief"
    ]
   },
   "coarse_plan": {

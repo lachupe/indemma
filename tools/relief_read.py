@@ -43,6 +43,7 @@ from bake.inputs import overlay_layer  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 from bake.shared.common import log  # noqa: E402
 from bake.land import knowledge
+from bake.land.relief import restamp
 from bake.shared import mapxml, vocab  # noqa: E402
 import vocab_directions as ways  # noqa: E402
 
@@ -2787,32 +2788,6 @@ def take_readings(found, rooms, by_key):
             if cue.get("dir") in list(STEP) + ["u", "d"] and cue.get("kind") in ("high", "low", "rise", "fall") and evidence and evidence in text:
                 kept[key]["dirs"].append({"dir": cue["dir"], "kind": cue["kind"], "far": bool(cue.get("far")), "evidence": evidence})
     return kept, refused
-
-
-def restamp(reading, recipe, file, sha, known, masks, store_file=None):
-    """The reading at `reading` stamped with the map digest `sha` of `file` and put into the piece store as kind `relief` (keyed by its
-    area, writer `relief`), where its area is one of the area masks `masks` (step 1m's pieces) and knowledge.relief_problem() finds nothing
-    against `recipe`'s relief_with for it and this map's rooms `known`; None when put, else why not."""
-    with open(reading, encoding="utf-8") as handle:
-        data = json.load(handle)
-    area = data.get("area")
-    problem = (knowledge.relief_area_problem(data, reading, masks, "the area masks (release step 1m)")
-               or ("" if masks[area].get("ok", True) else "%s: %s" % (area, masks[area].get("message", "faulty")))
-               or knowledge.relief_problem(data, reading, area, known, knowledge.layer_settings(recipe, area)["relief_with"]))
-    if problem:
-        return problem
-    data.setdefault("inputs", {})["map"] = {"file": file, "sha1": sha}
-    from bake.shared import step_pieces
-    from bake.shared.store import Store, store_path
-    store = Store(store_file or store_path())
-    try:
-        with store.tx() as tx:
-            changed = step_pieces.put_sections(tx, step_pieces.RELIEF, {area: data}, "relief")
-    finally:
-        store.close()
-    log("relief %s: the map's digest %s, %d rooms and %d ring rooms of this map (%d changed)" % (
-        area, sha[:12], len(data.get("rooms", {})), len(data.get("ring", [])), changed))
-    return None
 
 
 def write_json(data, path):

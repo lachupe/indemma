@@ -175,8 +175,8 @@ MASONRY = MAP + (found_layer.REL,)
 RELEASE_STEPS = {
     "1m": Code(rows=("area_masks",), entry="bake.inputs.area_masks",
                reads=(("store", "room.pm"),), writes=(("store", "area_mask"),)),
-    "1r": Code(rows=("relief",), entry="relief_read", sources=MAP,
-               reads=AREA_READS, writes=(("store", "relief"),)),
+    "1r": Code(rows=("relief",), entry="bake.land.relief", sources=MAP, data=("data/world/relief.json", "data/world/bake.json"),
+               reads=AREA_READS + (("store", "room.pm"),), writes=(("store", "relief"),)),
     "2": Code(sources=True, entry="bake.facts.transform_facts",
               reads=store_reads(transform_facts), writes=(("store", "fact"), ("store", "facts.code"))),
     "2p": Code(sources=True, entry="bake.people.transform_people",
@@ -323,9 +323,9 @@ def step_in(work, tag, name):
 
 def stamps(map, work):
     masks = [PYTHON, "-m", "bake.inputs.area_masks"]
-    relief = [PYTHON, "tools/relief_read.py", "--restamp", "--map=%s" % map]
+    relief = [PYTHON, "-m", "bake.land.relief", "--map=%s" % map]
     return [("1m", "the area masks on MMapper's graph, as pieces (bake/inputs/area_masks.py)", masks),
-            ("1r", "the relief reading stamped with this map (tools/relief_read.py --restamp)", relief)]
+            ("1r", "the relief reading stamped with this map (bake/land/relief.py)", relief)]
 
 
 def inputs(map, work):
