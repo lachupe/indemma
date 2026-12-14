@@ -625,11 +625,21 @@ def ran_of(done):
 
 
 def ran_records(folder):
-    """{tag: ran_of()} of the done.json files a step's in/ links (DONE_LINKS/<tag>.json in `folder`)."""
+    """{tag: ran_of()} of the done.json files a step's in/ links (DONE_LINKS/<tag>.json in `folder`): one for every step of recorded_steps(),
+    each with its record, else Broke."""
+    want = recorded_steps()
+    if not os.path.isdir(folder):
+        raise Broke("no folder %s of the steps' done.json (a (%s, ...) read)" % (folder, DONE_SOURCE))
+    found = sorted(name[:-len(".json")] for name in os.listdir(folder) if name.endswith(".json"))
+    if found != sorted(want):
+        raise Broke("%s holds the done.json of %s, not of %s" % (folder, " ".join(found) or "no step", " ".join(sorted(want))))
     out = {}
-    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else ():
-        with open(os.path.join(folder, name)) as handle:
-            out[name[:-len(".json")]] = ran_of(json.load(handle))
+    for tag in want:
+        with open(os.path.join(folder, tag + ".json")) as handle:
+            held = json.load(handle)
+        if held.get("format") != FORMAT or not isinstance(held.get("code"), dict) or not isinstance(held.get("static"), dict):
+            raise Broke("%s: the done.json of step %s holds no record of format %d" % (folder, tag, FORMAT))
+        out[tag] = ran_of(held)
     return out
 
 

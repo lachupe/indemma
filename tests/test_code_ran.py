@@ -180,6 +180,34 @@ class Record(Fixture):
             held = code_ran.code()
         self.assertEqual(sorted(held), [self.pkg + "/guarded.py", self.pkg + "/tables.py"])
 
+    def test_a_local_import_of_a_function_that_did_not_run_does_not_hide_the_one_that_ran(self):
+        write(self.path("a_vals"), "LIMIT = 1\n")
+        write(self.path("b_vals"), "LIMIT = 2\n")
+        write(self.path("local"), "def used():\n    from .a_vals import LIMIT\n    return LIMIT\n\n\n"
+              "def idle():\n    from .b_vals import LIMIT\n    return LIMIT\n")
+        __import__(self.pkg + ".b_vals")
+        local = __import__(self.pkg + ".local", fromlist=["used"])
+        with self.step():
+            self.assertEqual(local.used(), 1)
+            held = code_ran.code()
+        self.assertEqual(sorted(held), [self.pkg + "/a_vals.py", self.pkg + "/local.py"])
+        self.rewrite("a_vals", "LIMIT = 1", "LIMIT = 11")
+        self.assertFalse(code_ran.unchanged(held, self.root))
+
+    def test_a_function_called_through_a_re_export_holds_every_module_that_selects_it(self):
+        write(self.path("impl"), "def f():\n    return 1\n")
+        write(self.path("other_impl"), "def f():\n    return 2\n")
+        write(self.path("relay"), "from .impl import f\n")
+        write(self.path("caller"), "from .relay import f\n\n\ndef run():\n    return f()\n")
+        __import__(self.pkg + ".other_impl")
+        caller = __import__(self.pkg + ".caller", fromlist=["run"])
+        with self.step():
+            self.assertEqual(caller.run(), 1)
+            held = code_ran.code()
+        self.assertEqual(sorted(held), [self.pkg + "/caller.py", self.pkg + "/impl.py", self.pkg + "/relay.py"])
+        self.rewrite("relay", "from .impl import f", "from .other_impl import f")
+        self.assertFalse(code_ran.unchanged(held, self.root))
+
     def test_a_lazy_import_that_did_not_run_counts_not_its_package(self):
         write(self.path("lazy_pkg"), "def run(flag):\n    if flag:\n        from . import never\n        return never.VALUE\n    return 0\n")
         lazy = __import__(self.pkg + ".lazy_pkg", fromlist=["run"])

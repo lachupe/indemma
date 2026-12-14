@@ -14,10 +14,10 @@ CHILDREN twin, and the step merges them into its record when it ends: their read
 from __future__ import annotations
 
 import atexit
-import importlib.util
 import json
 import os
 import sys
+import types
 
 ENV = "MUME_STEP_RECORD"
 NAMES = "MUME_STEP_NAMES"
@@ -122,6 +122,17 @@ def tool_file(entry):
     return path
 
 
+def entry_file(entry):
+    """The file of module `entry` as `python -m` finds it on sys.path: its .py, or a package's __main__.py."""
+    parts = entry.split(".")
+    for base in sys.path:
+        path = os.path.join(base or os.getcwd(), *parts)
+        for candidate in (path + ".py", os.path.join(path, "__main__.py")):
+            if os.path.isfile(candidate):
+                return os.path.abspath(candidate)
+    raise SystemExit("step_record: no module %s on sys.path" % entry)
+
+
 def main(argv=None):
     words = sys.argv[1:] if argv is None else argv
     if not words:
@@ -134,23 +145,20 @@ def main(argv=None):
         code_ran.run_as_entry(entry)
     begin()
     if "." in entry:
-        spec = importlib.util.find_spec(entry)
-        if spec is None:
-            raise SystemExit("step_record: no module %s" % entry)
-        if spec.submodule_search_locations is not None:
-            spec = importlib.util.find_spec(entry + ".__main__")
+        path = entry_file(entry)
         sys.argv = [entry] + args
     else:
         path = tool_file(entry)
-        spec = importlib.util.spec_from_file_location("__main__", path)
         sys.argv = [path] + args
         sys.path.insert(0, os.path.dirname(path))
-    module = importlib.util.module_from_spec(spec)
-    module.__name__ = "__main__"
+    with open(path, "rb") as handle:
+        source = handle.read()
+    module = types.ModuleType("__main__")
+    module.__file__ = path
+    module.__package__ = "" if "." not in entry else entry if path.endswith("__main__.py") else entry.rpartition(".")[0]
     sys.modules["__main__"] = module
-    code_ran.run_main(spec.origin)
-    exec(spec.loader.get_code(spec.name), module.__dict__)
-
+    code_ran.run_main(path)
+    exec(compile(source, path, "exec"), module.__dict__)
 
 if __name__ == "__main__":
     main()

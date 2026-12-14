@@ -19,8 +19,8 @@ CODE = "what code is: the files of a code key, a reach or a code set, held by va
 OWN = "its own records, spools and settings"
 MACHINERY = {
     "bake/shared/code_ran.py": {name: CODE for name in (
-        "Run._join_spool", "Run.code", "Run.hand_up", "_bindings", "_close", "_held", "_parsed", "_spool", "_stamp", "_sum_of", "changed_files",
-        "path_of", "runner_files", "sums", "unchanged")},
+        "Run._join_spool", "Run.code", "Run.hand_up", "_close", "_differs", "_held", "_parsed", "_spool", "_stamp", "_sum_of",
+        "path_of", "runner_files", "sums")},
     "bake/shared/manifest.py": {name: CODE for name in (
         "_accessors", "code_sha", "_gd_autoloads", "_gd_boot", "_gd_classes", "_kernel_names", "_parse",
         "_project_sha", "_strip_docstrings", "code_key", "gd_files",
@@ -31,7 +31,8 @@ MACHINERY = {
     "bake/shared/reads.py": {name: "the recorder itself: its frames are nobody's, the frame beyond decides" for name in (
         "Recording._take_spool", "Recording.add", "Recording.adopt", "Recording.reads", "_append", "_imports_from",
         "digest", "file_sha", "fingerprint")},
-    "bake/shared/step_record.py": {name: OWN for name in ("_append", "_children", "begin.write", "tool_file")},
+    "bake/shared/step_record.py": dict({name: OWN for name in ("_append", "_children", "begin.write", "tool_file")},
+                                       **{name: CODE for name in ("entry_file", "main")}),
     "bake/shared/step_rows.py": {"read": "bake/folders.json: which code is whose"},
     "bake/shared/store.py": {name: "the piece store and its spool" for name in ("KindRecord.note", "KindRecord.take", "Store.__init__")},
 }

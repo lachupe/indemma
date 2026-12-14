@@ -20,8 +20,11 @@ bake, though bake/shared/step_record.py already recorded the code each step ran 
   files and its rows' data files.
 - Every `data/` and `assets/` file the step's record says it read is checked by its bytes, declared or not.
 - NEEDS BAKE reads the same record: step 9 copies every earlier step's `code`, `static` and `reads` into `manifest.json`, and
-  bake/needs.py checks each with the same function as the step's `done.json` (bake/step_folders.py `ran_moved()`), the interpreter unit
-  left out (the machine that asks is not the one that baked). A step without a record is new.
+  bake/needs.py checks each with the same function as the step's `done.json` (bake/step_folders.py `ran_moved()`). A step without a
+  record is new.
+- The interpreter unit counts for step freshness on the machine that bakes (its `done.json`), and NEEDS BAKE leaves it out: NEEDS BAKE is
+  asked on the edit machine and in landings, which run another Python and numpy build than the test machine that bakes, so counting it
+  would report a bake on every ask. A Python or numpy change on the baking machine reruns the steps at its next bake.
 
 ## Why
 The user's word above: code a step never ran is not its code. The coordinator's rule stands (ADR 0324): code that decides the output

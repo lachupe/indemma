@@ -217,6 +217,17 @@ class RanKeys(unittest.TestCase):
         self.assertEqual(self.why("a"), "")
         self.assertIn("data/extra.json", self.why("b", self.data))
 
+    def test_the_manifest_refuses_a_missing_or_partial_set_of_records(self):
+        self.run_step("a")
+        with self.assertRaises(step_folders.Broke):
+            step_folders.ran_records(os.path.join(self.work, "m", "in", step_folders.DONE_LINKS))
+        folder = os.path.join(self.tmp, "partial")
+        os.makedirs(folder)
+        shutil.copy(os.path.join(self.work, "a", step_folders.DONE), os.path.join(folder, "a.json"))
+        with self.assertRaises(step_folders.Broke) as caught:
+            step_folders.ran_records(folder)
+        self.assertIn("not of a b", str(caught.exception))
+
     def test_the_manifest_step_runs_again_when_a_step_it_records_ran_other_code(self):
         self.run_step("a")
         self.run_step("b")
