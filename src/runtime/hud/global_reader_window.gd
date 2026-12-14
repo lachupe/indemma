@@ -237,11 +237,7 @@ func bind(source: TextReaderState) -> void:
 		if state.dismissed:
 			return
 		if scope == TextReaderState.SCOPE_GLOBAL:
-			var sec: String = str(doc.get("section", "viewed"))
-			if sec in SECTIONS:
-				active_section = sec
-			_sync_section_controls()
-			_select_doc(doc))
+			select_section(str(doc.get("section", "viewed")), doc))
 	state.document_updated.connect(func(scope: String, doc: Dictionary) -> void:
 		if scope == TextReaderState.SCOPE_GLOBAL and str(doc.get("id", "")) == selected_doc_id:
 			pane.show_document(doc)
@@ -290,15 +286,19 @@ func forget() -> void:
 	pane.forget()
 	select_section("news")
 
-func select_section(section: String) -> void:
+func select_section(section: String, received: Dictionary = {}) -> void:
 	if not section in SECTIONS:
 		return
-	if section != active_section and state != null:
+	if received.is_empty() and section != active_section and state != null:
 		state.dismiss_request(TextReaderState.SCOPE_GLOBAL)
-	pane.stop_auto_load()
+	if received.is_empty() or section != active_section:
+		pane.stop_auto_load()
+		visible_row_limit = ROW_PAGE
 	active_section = section
-	visible_row_limit = ROW_PAGE
 	_sync_section_controls()
+	if not received.is_empty():
+		_select_doc(received)
+		return
 	if state != null:
 		var docs: Array[Dictionary] = state.docs_for(TextReaderState.SCOPE_GLOBAL, active_section)
 		if not docs.is_empty():

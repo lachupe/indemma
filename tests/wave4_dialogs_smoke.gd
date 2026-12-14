@@ -363,10 +363,18 @@ func check_text_dialogs_auto_open() -> void:
 	hud.add_child(dialogs)
 	await settle(2)
 
+	var reader := dialogs.global_reader
+	reader.visible_row_limit += GlobalReaderWindow.ROW_PAGE
 	readers.text_reader.on_viewed("Ancient Map", "+---+\n| X |\n+---+")
 	await settle(1)
 	check(dialogs.is_news_open() and dialogs.global_reader.active_section == "viewed",
 		"TextDialogs auto-opens viewed text when calm")
+	check(reader.visible_row_limit == GlobalReaderWindow.ROW_PAGE and reader.pane.current_doc.get("title") == "Ancient Map",
+		"an incoming document starts a new section at its own row limit")
+	reader.visible_row_limit += GlobalReaderWindow.ROW_PAGE
+	readers.text_reader.on_viewed("Travel map", "Town")
+	check(reader.visible_row_limit == 2 * GlobalReaderWindow.ROW_PAGE and reader.pane.current_doc.get("title") == "Travel map",
+		"another document in the same section keeps the expanded index")
 	dialogs.global_reader.close()
 
 	vitals.receive(Protocol.CHAR_VITALS, {"opponent": "an Orc"})

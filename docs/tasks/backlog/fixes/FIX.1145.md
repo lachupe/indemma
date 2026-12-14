@@ -35,3 +35,8 @@ wave4_dialogs_smoke, wave4_text_core_smoke and offline captures of Help, News, r
 Seven regression checks failed before the fixes. A reply in Watched uses a private tell to the
 filtered or last watched speaker. With no recipient the input stays disabled. This avoids an
 unintended public say. The displayed command and the one sent use the same prefix.
+
+The user approved the UI on 2026-12-15. The architecture review found that incoming documents
+assigned the tab directly and carried over another section’s expanded row count. The reader now uses
+select_section for both an incoming document and a click. A reply within the current section keeps
+its expanded index. A change of section starts with a fresh index.
