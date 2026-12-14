@@ -299,6 +299,51 @@ vec3 surface_detail(vec3 albedo, vec3 world, vec3 face, vec3 eye) {
 		}
 		return albedo * grain * mix(1.0, flags, smoothstep(0.6, 0.9, face.y));
 	}
+	if (detail_kind == 6) {
+		float near = (1.0 - smoothstep(16.0, 58.0, length(world - eye))) * (1.0 - smoothstep(0.08, 0.32, pixel));
+		if (near <= 0.0) {
+			return albedo;
+		}
+		float stucco = detail_noise(p * 4.5) * 0.55 + detail_noise(p * 13.0) * 0.45;
+		float patch = detail_noise(p * 0.75 + vec3(2.3, 0.0, 5.1));
+		float streak = detail_noise(vec3(p.x * 2.2, p.y * 0.45, p.z * 2.2));
+		float shade = 1.0 + (stucco - 0.5) * 0.14 + (patch - 0.5) * 0.16 + (streak - 0.5) * 0.08;
+		return albedo * mix(1.0, shade, near);
+	}
+	if (detail_kind == 7) {
+		float near = (1.0 - smoothstep(14.0, 50.0, length(world - eye))) * (1.0 - smoothstep(0.08, 0.30, pixel));
+		if (near <= 0.0) {
+			return albedo;
+		}
+		vec3 g = vec3(p.x * 2.4 + p.z * 2.4, p.y * 14.0, (p.z - p.x) * 14.0);
+		float fiber = detail_noise(g) * 0.6 + detail_noise(g * 2.3) * 0.4;
+		float broad = detail_noise(p * 1.1);
+		float shade = 1.0 + (fiber - 0.5) * 0.22 + (broad - 0.5) * 0.14;
+		return albedo * mix(1.0, shade, near);
+	}
+	if (detail_kind == 8) {
+		float near = (1.0 - smoothstep(16.0, 60.0, length(world - eye))) * (1.0 - smoothstep(0.08, 0.30, pixel));
+		if (near <= 0.0) {
+			return albedo;
+		}
+		vec3 level_m = cross(vec3(0.0, 1.0, 0.0), face);
+		float run_m = length(level_m);
+		vec3 along_m = run_m > 0.05 ? level_m / run_m : vec3(1.0, 0.0, 0.0);
+		float u_m = dot(p, along_m);
+		float row_h = 0.34;
+		float col_w = 0.68;
+		float row_m = floor(p.y / row_h);
+		float slide_m = u_m / col_w + mod(row_m, 2.0) * 0.5 + detail_hash(ivec3(int(row_m), 9, 13)) * 0.28;
+		float block_tone = detail_hash(ivec3(int(floor(slide_m)), int(row_m), 31));
+		float fy = fract(p.y / row_h);
+		float fx = fract(slide_m);
+		float mortar_y = 1.0 - smoothstep(0.0, 0.09, min(fy, 1.0 - fy));
+		float mortar_x = 1.0 - smoothstep(0.0, 0.06, min(fx, 1.0 - fx));
+		float mortar = clamp(mortar_y + mortar_x, 0.0, 1.0) * (1.0 - smoothstep(0.55, 0.85, abs(face.y)));
+		float micro = detail_noise(p * 6.5) * 0.55 + detail_noise(p * 14.0) * 0.45;
+		float shade = 1.0 + (block_tone - 0.5) * 0.22 + (micro - 0.5) * 0.14 - mortar * 0.32;
+		return albedo * mix(1.0, shade, near);
+	}
 	float h = p.y;
 	float fade = 1.0 - smoothstep(0.12, 0.5, fwidth(h) / 0.2);
 	if (fade <= 0.0) {
@@ -391,9 +436,15 @@ void palette_pbr(inout vec3 albedo, vec3 world, vec3 face, out float out_roughne
 	} else if (detail_kind == 2) {
 		rough = mix(0.88, 0.96, grain);
 		spec = 0.16;
-	} else if (detail_kind == 1 || detail_kind == 5) {
-		rough = mix(0.70, 0.88, grain);
-		spec = 0.34;
+	} else if (detail_kind == 1 || detail_kind == 5 || detail_kind == 8) {
+		rough = mix(0.68, 0.88, grain);
+		spec = 0.36;
+	} else if (detail_kind == 6) {
+		rough = mix(0.84, 0.94, grain);
+		spec = 0.18;
+	} else if (detail_kind == 7) {
+		rough = mix(0.64, 0.82, grain);
+		spec = 0.26;
 	} else {
 		float dark_factor = 1.0 - smoothstep(0.08, 0.48, luma);
 		rough = clamp(mix(rough, 0.60, dark_factor * 0.45) + (grain - 0.5) * 0.12, 0.24, 0.94);
