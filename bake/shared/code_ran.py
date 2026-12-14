@@ -782,24 +782,29 @@ def imported_owners(path, module, modules=None, ran=frozenset(), boot=frozenset(
     return owners, booted
 
 
-def _owner_of(bound, attrs, at_import, called, modules, owners, booted):
-    """The import rule for one binding `bound` of a name read with `attrs` (imported_owners()): the module that makes the value it reads, and
-    every module that selects it on the way: each module an attribute is read from (a module selecting a module included) and the chain of
-    `from X import name` each re-exports through; a function's or a class's own module is recorded when it runs."""
-    selectors = []
+def _from_binding(bound):
+    """(value, owner, selectors) of a `from X import name` binding, the one rule of what an import selects: the submodule X.name when the
+    import finds it (no module selects it), else X's attribute `name`, X selecting it ([(X, name)])."""
+    owner = sys.modules.get(bound[1])
+    value = sys.modules.get(bound[1] + "." + bound[2])
+    if value is not None:
+        return value, owner, []
+    return (getattr(owner, bound[2], _MISSING) if owner is not None else _MISSING), owner, [(owner, bound[2])]
+
+
+def _resolve(bound, attrs):
+    """(value, owner, selectors) of a name bound by `bound` read with `attrs`: the value, the module that holds it, and every (module, name)
+    that selected on the way (_from_binding(), and each attribute read from a module), whatever the value turns out to be."""
     if bound[0] == "module":
-        owner = value = sys.modules.get(bound[1])
-        if owner is None:
-            return
-    else:
-        owner = sys.modules.get(bound[1])
-        value = sys.modules.get(bound[1] + "." + bound[2])
+        value = owner = sys.modules.get(bound[1])
+        selectors = []
         if value is None:
-            value = getattr(owner, bound[2], _MISSING) if owner is not None else _MISSING
-            selectors.append((owner, bound[2]))
-        if value is _MISSING:
-            return
+            return _MISSING, None, []
+    else:
+        value, owner, selectors = _from_binding(bound)
     for attr in attrs:
+        if value is _MISSING:
+            break
         if isinstance(value, types.ModuleType):
             owner = value
             selectors.append((owner, attr))
@@ -808,43 +813,54 @@ def _owner_of(bound, attrs, at_import, called, modules, owners, booted):
         else:
             break
         value = getattr(value, attr, _MISSING)
-    if value is _MISSING or isinstance(value, types.ModuleType):
+    return value, owner, selectors
+
+
+def _owner_of(bound, attrs, at_import, called, modules, owners, booted):
+    """The import rule for one binding `bound` of a name read with `attrs` (imported_owners()): every module that selects what it reads on the way
+    (_resolve(): each module an attribute is read from, a module selecting a module included, with the chain of `from X import name` each
+    re-exports through), whatever the value is (one that is not there was bound by an import that did not run: nothing), and the module
+    that makes a value; a function's or a class's own module is recorded when it
+    runs."""
+    value, owner, selectors = _resolve(bound, attrs)
+    if value is _MISSING:
+        return
+    made = getattr(sys.modules.get(getattr(value, "__module__", None) or ""), "__file__", None) if _is_code(value) else None
+    for held in selectors:
+        owners.update(_selected(*held, modules) - ({_real(made)} if made else set()))
+    if isinstance(value, types.ModuleType):
         return
     if _is_code(value):
-        made = getattr(sys.modules.get(getattr(value, "__module__", None) or ""), "__file__", None)
-        for held in selectors:
-            owners.update(_selected(*held, modules) - ({_real(made)} if made else set()))
         if not at_import and not isinstance(value, type):
             return
         owner = sys.modules.get(getattr(value, "__module__", None) or "", owner)
         if called and at_import:
             booted.update(_codes_of(value))
-    else:
-        for held in selectors:
-            owners.update(_selected(*held, modules))
     target = getattr(owner, "__file__", None)
     if target:
         owners.add(_real(target))
 
 
 def _selected(module, name, modules):
-    """The files of the modules a function or a class read as `module.name` is selected by: `module` and those it re-exports `name` from."""
+    """The files of the modules a read of `module.name` is selected by: `module` and those it re-exports `name` from."""
     path = getattr(module, "__file__", None)
     return ({_real(path)} if path else set()) | _re_exported(module, name, modules, set())
 
 
 def _re_exported(module, name, modules, seen):
-    """The files of the modules `module` imports `name` from, and those they import it from in turn: a value read as `module.name` is made where
-    the chain of `from X import name` ends, not only in `module`."""
+    """The files of the modules `module` imports `name` from by attribute, and those they import it from in turn (_from_binding(): a submodule
+    the import finds is selected by no module): a value read as `module.name` is made where the chain of `from X import name` ends, not only
+    in `module`."""
     path = getattr(module, "__file__", None)
     if not path or (path, name) in seen or not str(path).endswith(".py"):
         return set()
     seen.add((path, name))
     out = set()
     for bound in _parsed(_real(path), module)[0][0].get(None, {}).get(name, ()):
-        source = sys.modules.get(bound[1]) if bound[0] == "from" else None
-        if source is not None and getattr(source, "__file__", None):
-            out |= {_real(source.__file__)} | _re_exported(source, bound[2], modules, seen)
+        if bound[0] == "from":
+            for source, held in _from_binding(bound)[2]:
+                if source is not None and getattr(source, "__file__", None):
+                    out |= {_real(source.__file__)} | _re_exported(source, held, modules, seen)
     return out
 
 

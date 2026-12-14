@@ -218,6 +218,14 @@ class Record(Fixture):
             held = code_ran.code()
         self.assertIn(self.pkg + "/relay.py", held)
         self.assertIn(self.pkg + "/implementation.py", held)
+        self.assertNotIn(self.pkg + "/__init__.py", held)
+        write(self.path("split"), "from . import relay\n\n\ndef run():\n    backend = relay.backend\n    return backend.f()\n")
+        split = __import__(self.pkg + ".split", fromlist=["run"])
+        with self.step():
+            self.assertEqual(split.run(), 1)
+            held = code_ran.code()
+        self.assertIn(self.pkg + "/relay.py", held)
+        self.assertNotIn(self.pkg + "/__init__.py", held)
 
     def test_a_lazy_import_that_did_not_run_counts_not_its_package(self):
         write(self.path("lazy_pkg"), "def run(flag):\n    if flag:\n        from . import never\n        return never.VALUE\n    return 0\n")
