@@ -682,34 +682,9 @@ func check_explorer(xml_path: String, overlay_path: String) -> void:
 	app.persist_settings = false
 	root.add_child(app)
 	current_scene = app
-	var found_path: String = _derived_found(xml_path, overlay_path)
-	var layers: Array[String] = []
-	for path: String in OverlayMerge.stack(overlay_path):
-		layers.append(found_path if path == OverlaySchema.FOUND_LAYER else path)
 	var baked_folder: String = BakedFixture.folder_for("local_spaces_synthetic")
-	check_eq(BakedFixture.bake(xml_path, overlay_path, baked_folder, layers), "", "the made-up map is baked for the game to load")
+	check_eq(BakedFixture.bake(xml_path, overlay_path, baked_folder), "", "the made-up map is baked for the game to load")
 	await BakedFixture.within(baked_folder, explore.bind(xml_path, overlay_path))
-
-func _derived_found(xml_path: String, overlay_path: String) -> String:
-	var map := MapCatalogue.new()
-	check(map.load_map(xml_path), map.error)
-	var overlay := MapOverlay.new()
-	OverlayMerge.load_files(overlay, OverlayMerge.stack(overlay_path), map, true)
-	var rules: SpaceRules = SpaceRulesLoad.derive(map, overlay, false)
-	var found_file: Dictionary = FoundLayer.empty({"tool": 1})
-	var spaces: Dictionary = found_file["spaces"]
-	for id: StringName in rules.entries:
-		var entry: Dictionary = (rules.entries[id] as Dictionary).duplicate(true)
-		entry["rooms"] = entry.get("members", [])
-		entry.erase("members")
-		entry["parent"] = str(entry.get("parent_id", ""))
-		entry.erase("parent_id")
-		entry.erase("origin")
-		spaces[str(id)] = entry
-	var path: String = "user://local-spaces-found-%d.json" % OS.get_process_id()
-	scratch.append(path)
-	check_eq(FoundLayer.write(path, found_file), OK, "the made-up found layer is written")
-	return path
 
 func explore(xml_path: String, overlay_path: String) -> void:
 	app.startup_watch.begin_load(xml_path, overlay_path)

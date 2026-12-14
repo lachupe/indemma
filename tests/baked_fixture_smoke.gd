@@ -1,6 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const SeedMaps = preload("res://tests/seed_maps.gd")
+
 var failed: bool = false
 
 func run() -> void:
@@ -48,12 +50,28 @@ func _check_keys() -> void:
 	_write_text(dir_a.path_join(BakeFolder.WAYS), "ways-a")
 	var key_ways: String = BakedFixture.land_key(dir_a)
 	check(key_ways != key_heights, "land_key changes when ways.json.gz is added")
+	_write_text(dir_a.path_join(BakeFolder.WORLD), "{\"surface\":{\"mask\":{\"file\":\"surface_mask.bin\"},\"cuts\":{\"file\":\"cuts.bin\"}}}")
+	_write_text(dir_a.path_join("surface_mask.bin"), "mask-1")
+	_write_text(dir_a.path_join("cuts.bin"), "cuts-1")
+	var key_nested: String = BakedFixture.land_key(dir_a)
+	_write_text(dir_a.path_join("cuts.bin"), "cuts-2")
+	var key_nested_changed: String = BakedFixture.land_key(dir_a)
+	check(key_nested_changed != key_nested, "land_key hashes nested surface.cuts.file binaries")
+	_write_text(dir_a.path_join("surface_mask.bin"), "mask-2")
+	check(BakedFixture.land_key(dir_a) != key_nested_changed, "land_key hashes nested surface.mask.file binaries")
 	var sample: String = dir_a.path_join("sample.txt")
 	_write_text(sample, "one")
 	var hash_one: String = BakedFixture._key_of([sample])
 	_write_text(sample, "two")
 	var hash_two: String = BakedFixture._key_of([sample])
 	check(hash_one != hash_two, "_key_of hashes file contents directly without an mtime memo")
+	var map_dir: String = SeedMaps.write(test_path("broken-land-map"), SeedMaps.room("1", "1", "Square", Vector3i.ZERO, "CITY"))
+	var broken_land: String = test_path("broken-land-dir")
+	DirAccess.make_dir_recursive_absolute(broken_land)
+	_write_text(broken_land.path_join(BakeFolder.WORLD), "{}")
+	var out_dir: String = test_path("broken-land-out")
+	var err: String = BakedFixture.bake(map_dir, "", out_dir, [], broken_land)
+	check(not err.is_empty() and err.contains("exit"), "broken explicit land fails loudly instead of falling back: %s" % err)
 
 func failing_body(key: String) -> bool:
 	await process_frame

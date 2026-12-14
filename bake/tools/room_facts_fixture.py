@@ -40,10 +40,19 @@ from bake.room_rules.room_facts.people import People
 from bake.room_rules.room_facts.world import World
 
 
+class _SampledHolder:
+    def __init__(self, land_cells, side_banks):
+        self.land_cells = land_cells
+        self.side_banks = side_banks
+
+
 class GridSampler:
     def __init__(self, cells):
-        self.west, _east, _south, self.north = cells["box"]
+        self.west, self.east, self.south, self.north = cells["box"]
         self.rows = cells["rows"]
+        self.land_folder = cells.get("land_folder") or ""
+        self.banks = cells.get("banks")
+        self._holder = None
 
     def __call__(self, x, y):
         row, col = self.north - y, x - self.west
@@ -52,7 +61,19 @@ class GridSampler:
         return float(self.rows[row][col])
 
     def get_object(self):
-        return None
+        if self._holder is None and (self.land_folder or self.banks is not None):
+            from bake.layout_py import world_surface as ws
+            land_cells = None
+            if self.land_folder:
+                box = {"west": self.west, "east": self.east, "south": self.south, "north": self.north}
+                spec = {"file": ws.LAND_CELLS, "width": self.east - self.west + 1, "height": self.north - self.south + 1}
+                land_cells = ws.LandCellFacts.read(self.land_folder, spec, box)
+            side_banks = None
+            if self.banks is not None:
+                side_banks = ws.WorldRows.from_doc({"schema": 1, ws.BANKS_TABLE: self.banks},
+                                                   "sampled_side_banks", required_tables=(ws.BANKS_TABLE,))
+            self._holder = _SampledHolder(land_cells, side_banks)
+        return self._holder
 
 
 def _to_gv(value, objects, made):
@@ -294,16 +315,34 @@ def write_ways(given, emit, folder, land=None):
     return _write_ways_state(layout_state, world_of(given, land), land_of(given, folder, land), folder)
 
 
-def _land_fits(rooms, land_dir):
+def write_layout(given, folder, land=None):
+    from bake.layout import baked_layout, land_layout, transform_layout
+    from bake.layout_py import ground_records, layout_facts, rule_views
+    from bake.ways import ground_asks
+    catalogue, overlay, layout, _emit, world = _hydrate_layout(given, land)
+    reads = rule_views.Reads(catalogue, overlay, layout)
+    records = ground_records.Records(reads, layout)
+    positions = {rid: tuple(world.catalogue.rooms[rid]["coord"]) for rid in world.catalogue.keys}
+    ground = land_of(given, folder, land)
+    asks = ground_asks.GroundAsks(land_layout.LandLayout.of_state(layout, ground, positions, records))
+    layout_facts.fill(layout_facts.Facts(reads, world, catalogue, overlay, layout), asks, records.grounds)
+    state = baked_layout.state_of(catalogue, layout)
+    os.makedirs(folder, exist_ok=True)
+    return transform_layout.pack_state(state, os.path.join(folder, transform_layout.OUT))
+
+
+def _load_land(rooms, land_dir, explicit, story_on):
     from bake.layout_py import world_surface as ws
     if not land_dir:
         return None
     world_path = os.path.join(land_dir, "world.json")
     if not ws.pack_exists(world_path):
+        if explicit:
+            raise ws.NoLand("%s: missing %s" % (land_dir, ws.WORLD))
         return None
     info = ws.pack_cached(world_path)
     if not isinstance(info, dict):
-        return None
+        raise ws.NoLand("%s: unreadable %s" % (land_dir, ws.WORLD))
     anchors = info.get("anchors") or []
     if anchors:
         by_id = {rid: (str(r["name"]), tuple(int(n) for n in r["coord"][:3])) for rid, r in rooms.rooms.items()}
@@ -311,14 +350,13 @@ def _land_fits(rooms, land_dir):
         for r in rooms.rooms.values():
             by_cell.setdefault(tuple(int(n) for n in r["coord"][:3]), []).append(str(r["name"]))
         if not ws.anchors_fit(anchors, by_id, lambda cell: by_cell.get(cell, [])):
+            if explicit:
+                raise ws.NoLand("land at %s does not fit this map" % land_dir)
             return None
-    surface = ws.WorldSurface()
-    if not surface.load_file(world_path):
-        return None
-    return surface
+    return ws.WorldSurface.of_folder(land_dir, require_heights=story_on, require_ledges=False)
 
 
-def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, story_on=True, project=None):
+def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, explicit_land=False, story_on=True, project=None):
     from bake.edges import land_ask
     from bake.layout import land_layout, transform_layout
     from bake.layout_py import (godot_values as gv, land_input, layout_load, map_elevation, map_layout as ml,
@@ -331,7 +369,7 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, stor
     project = project or PROJECT
     seed = map_seed.read(map_path)
     rooms = Catalogue({str(r.id): cat_mod.room_of(r) for r in sorted(seed.rooms, key=lambda r: r.id)})
-    surface = _land_fits(rooms, land_dir)
+    surface = _load_land(rooms, land_dir, explicit_land, story_on)
     on_land = surface is not None
     people = {}
     front = {}
@@ -367,7 +405,7 @@ def bake_fixture(map_path, folder, edited=None, layers=None, land_dir=None, stor
         land_in = (land_input.Inputs("8", land_dir, land_dir, surface, story, edge_table_gv or {}, ends, front, people, has_shell)
                    if on_land else None)
         state = layout_load.load(map_path, project, people, bake_folder=land_dir if on_land else "", land=land_in,
-                                 layers=layer_stack, edge_table=edge_table_gv, allow_missing_rules=True)
+                                 layers=layer_stack, edge_table=edge_table_gv)
         chain.place(state, surface if on_land else None)
         readers = layout_emit.Readers(state.catalogue, state.overlay, state.layout)
         emit = layout_emit.Emit(state.catalogue, state.overlay, readers)
@@ -429,7 +467,9 @@ def main(argv=None):
     parser.add_argument("--ways")
     parser.add_argument("--emit")
     parser.add_argument("--land")
+    parser.add_argument("--default-land")
     parser.add_argument("--overlay")
+    parser.add_argument("--layout")
     parser.add_argument("--bake")
     parser.add_argument("--map", dest="map_path")
     parser.add_argument("--edited")
@@ -440,14 +480,21 @@ def main(argv=None):
     a = parser.parse_args(argv)
     if a.bake:
         import sys
-        from bake.layout_py import map_catalogue, overlay_load
+        from bake.layout_py import map_catalogue, overlay_load, space_rules_load, world_surface as ws
         try:
             edited = (a.edited, a.edited_file or a.edited) if a.edited else None
             layers = list(zip(a.layer, a.layer_file)) if a.layer else None
-            bake_fixture(a.map_path, a.bake, edited=edited, layers=layers, land_dir=a.land, story_on=not a.no_story)
-        except (map_catalogue.MapError, overlay_load.OverlayError, ValueError, OSError) as error:
+            explicit_land = bool(a.land)
+            land_dir = a.land or a.default_land
+            bake_fixture(a.map_path, a.bake, edited=edited, layers=layers, land_dir=land_dir,
+                         explicit_land=explicit_land, story_on=not a.no_story)
+        except (map_catalogue.MapError, overlay_load.OverlayError, ws.NoLand, space_rules_load.NotStored, ValueError, OSError) as error:
             print(error, file=sys.stderr)
             return 1
+        return 0
+    if a.layout:
+        with open(a.source, encoding="utf-8") as handle:
+            write_layout(json.load(handle), a.layout, a.land)
         return 0
     if a.overlay:
         write_overlay(a.source, a.overlay)
