@@ -94,3 +94,15 @@ Validation: tests/test_bake_replay_keeps.py, test_call_cache.py, test_warm_read_
 Resume: a failed warm bake runs `bake/release.sh --run` again (a package: `tools/land_package.sh --resume NAME`); what it reads back and from where: "Resume of a failed bake" above.
 Next action: the landing's cold + warm release bake shows the table's expected replay; planes and after-planes go to PERF.76/77
 Blockers / unverified: disk (the store folder outlives its worktree: FIX.1049): the kept states take about 1.45 GB a release-baking checkout (surface 777 MB, stamp 228 MB, constraints 2 x ~220 MB, measured on pkg17bake's stage 1); no bake run (workers do not bake); the edge-land key leaves out only manifest.json and planes_faces.json's clocks
+
+## One-room experiment, 2026-12-14
+
+The burial mound move (MAPEDIT.1328) landed at 6e664f4c3c. The 32 completed steps took 1,735.2 seconds compared with 4,118.7 for the earlier tower edit and 3,212.8 for the world-stage baseline. These are step runtimes, excluding checks and push. The mound run was interrupted to fix two broad invalidations. It does not answer the unchanged replay acceptance test.
+
+- Prop decisions (e1e04f4c44) now ignore a placement that leaves the effective hand rules unchanged. Applying and reversing this move on the warmed store triggered zero calls. All 60,115 hashes matched.
+- The far draw (49dfce90be) now keeps temporary renderer outputs through the dependency check. Previously a missing code record forced all 678 tiles cold even with identical input windows. After one recovery draw the real GPU plan named zero of 678 tiles.
+- Layout and edges are whole-map producers. The latter computed 343,254 records and changed three. Room tiles checked 55,590 stamps, produced 101 families in 50 rooms within the rescaled frame and changed five payloads in two rooms.
+- The stage 5 and 7 terrain tile solvers reused all 196 tiles each. The joins still took 89.0 and 86.4 seconds. The extra floor passes and 26.9-second fine stamp were traced to the coordinates of a room in a separate frame. Follow-up branch bake/surface-settle-input at 197f2b1b3d narrows the settlement cells. The real map keys held across the edit and changed for a control move on the surface. Its time saving is unmeasured.
+- A fresh release starts with no completed step records. On resume, a group sequence or output file difference can move a step key even when the terrain is identical. The planes_faces.json reports parsed equal but differed in object member order. Track these separately from real changed content when measuring the next replay.
+
+The test machine has the 32-row timing and change tables under storage/bake-split/mound1328 in comparison.md and change-detection.md, with both sets of step records, controls and why-land.md. Next measure the same release twice with the corrected keys, then skip unchanged work around the tile solvers without losing changes to water, paths and mouths.
