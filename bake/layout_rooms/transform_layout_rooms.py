@@ -151,6 +151,18 @@ def baked(made):
     return baked_layout.state_of(state.catalogue, state.layout)
 
 
+def baked_ways(made):
+    """The layout slice the ways steps (6w, 8s) read through LandLayout: only the 13 ground record keys and 11 layout fields LandLayout reads."""
+    from bake.layout import baked_layout
+    from bake.layout_py import ground_records
+    from bake.layout_py import map_layout as ml
+    state = made.state
+    made.readers.attach(made.world)
+    reads, records = made.views()
+    ml.put(state.layout, "grounds", ground_records.records(reads, state.layout, made.world, None, records.grounds, ground_records.WAY_KEYS))
+    return baked_layout.way_state_of(state.catalogue, state.layout)
+
+
 def land_step(mode, map_path, folder, props, people, front, project=PROJECT, edges=None):
     """A land step's layout (6e, 6w, 8s) on its own in/ folder `folder` (land_input.of_step: the land, the story, the edge table where the
     mode reads one, the way records' ends, the front stairs and the people record), laid out through the seat."""

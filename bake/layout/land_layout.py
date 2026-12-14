@@ -186,6 +186,27 @@ class _Cells:
 ANY = "_any"
 
 
+class _LazyKeyed(reads.Keyed):
+    def __init__(self, prefix, raw):
+        super().__init__(prefix, raw)
+        self._plain = {}
+
+    def _decode(self, key):
+        if key not in self._plain:
+            self._plain[key] = baked_layout.plain(dict.__getitem__(self, key))
+        return self._plain[key]
+
+    def __getitem__(self, key):
+        reads.touch(self.prefix + str(key))
+        return self._decode(key)
+
+    def get(self, key, default=None):
+        reads.touch(self.prefix + str(key))
+        if not dict.__contains__(self, key):
+            return default
+        return self._decode(key)
+
+
 class LandLayout:
     def __init__(self, rooms, grounds, fields, land, positions):
         self.rooms, self.grounds, self.fields, self.land, self.positions = rooms, grounds, fields, land, positions
@@ -196,10 +217,8 @@ class LandLayout:
         top = staged.get(baked_layout.FIELD, baked_layout.STATE)
         if top is None:
             raise baked_layout.NotALayout("the store holds no %s layout" % stage)
-        rooms = reads.Keyed(token_prefix(baked_layout.ROOM, stage),
-                            {key: baked_layout.plain(value) for key, value in staged.all(baked_layout.ROOM).items()})
-        grounds = reads.Keyed(token_prefix(baked_layout.GROUND, stage),
-                              {key: baked_layout.plain(value) for key, value in staged.all(baked_layout.GROUND).items()})
+        rooms = _LazyKeyed(token_prefix(baked_layout.ROOM, stage), staged.all(baked_layout.ROOM))
+        grounds = _LazyKeyed(token_prefix(baked_layout.GROUND, stage), staged.all(baked_layout.GROUND))
         fields = {name: baked_layout.plain(value) for name, value in baked_layout.read(staged, FIELDS)["layout"].items()}
         return cls(rooms, grounds, fields, land, reads.Tracked(positions))
 

@@ -106,6 +106,78 @@ class LandWays(unittest.TestCase):
         put(store, {"1": {"up": end()}}, {})
         self.assertEqual(sorted(way_records.base(store.reader())["ends"]), ["1"])
 
+    def test_step_with_nothing_changed_skips_laid_out_and_equals_cold_run(self):
+        from unittest import mock
+        from bake.layout import baked_layout, land_layout
+        from bake.tools import room_facts_fixture
+        from tests.test_way_trace import ingest, made_up, pieces, stage_of
+        store, folder = store_of(self)
+        given = made_up()
+        ingest(store, given)
+        land_dir = os.path.join(folder, "land")
+        os.makedirs(land_dir)
+        with open(os.path.join(land_dir, "world.json"), "w", encoding="utf-8") as handle:
+            json.dump({"box": {}}, handle)
+        laid_calls = []
+        def fake_laid_out(st, map_folder, land, edges=None, say=print, stage=baked_layout.LAND, mode=land_ways.STEP, land_stamp=None):
+            laid_calls.append(land_stamp)
+            state = stage_of(given)
+            if land_stamp is not None:
+                state["land_stamp"] = land_stamp
+            land_ways.put(st, state, stage)
+            return "made"
+        def fake_ways_of(tx, made, stage=baked_layout.LAND):
+            return land_ways.ways_on(tx, room_facts_fixture.world_of(given), land_layout.SampledLand(folder, given["land"]), {}, stage)
+        with mock.patch.object(land_ways, "answered_table", return_value={"sides": {"rows": {}}}), \
+                mock.patch.object(land_ways, "laid_out", side_effect=fake_laid_out), \
+                mock.patch.object(land_ways, "ways_of", side_effect=fake_ways_of):
+            first = land_ways.step(store, folder, land_dir, say=lambda _m: None)
+            self.assertEqual(first.woken, set(given["rooms"]))
+            self.assertEqual(len(laid_calls), 1)
+            with store.tx() as tx:
+                tx.put("entry", "data/overlays/found.json#facts#masonry#1", {"drawer": "shell"}, "inputs")
+            second = land_ways.step(store, folder, land_dir, say=lambda _m: None)
+            self.assertEqual(second.woken, set())
+            self.assertEqual(len(laid_calls), 1)
+        cold, cold_folder = store_of(self)
+        ingest(cold, given)
+        with mock.patch.object(land_ways, "answered_table", return_value={"sides": {"rows": {}}}), \
+                mock.patch.object(land_ways, "laid_out", side_effect=fake_laid_out), \
+                mock.patch.object(land_ways, "ways_of", side_effect=fake_ways_of):
+            land_ways.step(cold, cold_folder, land_dir, say=lambda _m: None)
+        self.assertEqual(pieces(store), pieces(cold))
+
+    def test_one_room_edit_puts_only_woken_rooms_and_equals_cold_run(self):
+        import copy
+        from bake.layout import land_layout
+        from bake.tools import room_facts_fixture
+        from tests.test_way_trace import ingest, made_up, pieces, stage_of
+        store, folder = store_of(self)
+        given = made_up()
+        ingest(store, given)
+        land_ways.put(store, stage_of(given))
+        with store.tx() as tx:
+            ways = land_ways.ways_on(tx, room_facts_fixture.world_of(given), land_layout.SampledLand(folder, given["land"]), {})
+            land_ways.decided(tx, ways, {}, say=lambda _m: None)
+        after = copy.deepcopy(given)
+        after["overlay"] = {"rooms": {"1": {"place": {"exit:up": {"at": [3.0, -2.0]}}}}}
+        ingest(store, after)
+        land_ways.put(store, stage_of(after))
+        with store.tx() as tx:
+            ways = land_ways.ways_on(tx, room_facts_fixture.world_of(after), land_layout.SampledLand(folder, after["land"]), {})
+            before = dict(tx.puts)
+            made = land_ways.decided(tx, ways, {}, say=lambda _m: None)
+            touched = sum(tx.puts[k] - before[k] for k in ("changed", "same", "removed"))
+        self.assertEqual(made.woken, {"1", "2"})
+        self.assertLessEqual(touched, 6)
+        cold, cold_folder = store_of(self)
+        ingest(cold, after)
+        land_ways.put(cold, stage_of(after))
+        with cold.tx() as tx:
+            ways = land_ways.ways_on(tx, room_facts_fixture.world_of(after), land_layout.SampledLand(cold_folder, after["land"]), {})
+            land_ways.decided(tx, ways, {}, say=lambda _m: None)
+        self.assertEqual(pieces(store), pieces(cold))
+
 
 if __name__ == "__main__":
     unittest.main()
