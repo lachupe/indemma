@@ -1,0 +1,60 @@
+"""Fixture surface hydration and ground adapter consistency across disk and in-memory surfaces."""
+from __future__ import annotations
+
+import base64
+import os
+import sys
+import tempfile
+import unittest
+import zlib
+from unittest import mock
+
+import numpy as np
+
+TESTS = os.path.dirname(os.path.abspath(__file__))
+sys.path[:0] = [os.path.dirname(TESTS), TESTS]
+from test_layout_land_input import made_land  # noqa: E402
+
+from bake.layout_py import world_surface as ws  # noqa: E402
+from bake.tools import room_facts_fixture  # noqa: E402
+
+
+class FixtureSurfaceCuts(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        ws.pack_cached.cache_clear()
+
+    def test_in_memory_surface_preserves_cuts_under_mume_cuts_off(self):
+        fine = np.full((8, 8), 3.0, dtype="<f2")
+        cuts = np.zeros((8, 8), dtype=np.uint8)
+        cuts[2, 3] = 1
+        spec = {
+            "west": 0, "east": 0, "south": 0, "north": 0, "width": 1, "height": 1, "texels": 2,
+            "fine": {"width": 8, "height": 8, "data": base64.b64encode(zlib.compress(fine.tobytes())).decode("ascii")},
+            "cuts": {"width": 8, "height": 8, "data": base64.b64encode(zlib.compress(cuts.tobytes())).decode("ascii")},
+        }
+        with mock.patch.dict(os.environ, {"MUME_CUTS": "off"}):
+            surface = room_facts_fixture._surface_of_doc(spec)
+            self.assertIsNotNone(surface.cuts)
+            self.assertEqual(int(surface.cuts.bytes2d()[2, 3, 0]), 1)
+            ground = room_facts_fixture.land_of({"surface": spec}, self.tmp.name)
+            self.assertIsNotNone(ground.cuts)
+            self.assertEqual(int(ground.cuts[2, 3]), 1)
+
+    def test_disk_land_adapter_honors_mume_cuts_off_and_reuses_attached_surface(self):
+        land_dir = made_land(os.path.join(self.tmp.name, "land"), land={(2, 0): 3.0})
+        with mock.patch.dict(os.environ, {"MUME_CUTS": "on"}):
+            with_cuts = room_facts_fixture.land_of({}, self.tmp.name, land=land_dir)
+            self.assertIsNotNone(with_cuts.cuts)
+        with mock.patch.dict(os.environ, {"MUME_CUTS": "off"}):
+            without_cuts = room_facts_fixture.land_of({}, self.tmp.name, land=land_dir)
+            self.assertIsNone(without_cuts.cuts)
+            attached = ws.WorldSurface.of_folder(land_dir)
+            self.assertIsNone(attached.cuts)
+            reused = room_facts_fixture.land_of({}, self.tmp.name, land=land_dir, surface=attached)
+            self.assertIsNone(reused.cuts)
+
+
+if __name__ == "__main__":
+    unittest.main()
