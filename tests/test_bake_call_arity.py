@@ -170,23 +170,16 @@ def module_functions_of(tree, module, source):
     package = module if source.is_package(module) else module.rpartition(".")[0]
     imported = origins(tree, package)
     own_names = {node.name for node in tree.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))}
-    functions, unknown, seen, rebound = {}, set(), set(), set()
-    for node in own_statements(tree.body):
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node in tree.body:
-            if node.name in seen:
-                rebound.add(node.name)
-            seen.add(node.name)
-            if all(decorator_origin(d, imported, module, own_names) in KEEPS_SIGNATURE for d in node.decorator_list):
-                functions[node.name] = signature_of(node.args)
-            else:
-                unknown.add(node.name)
-        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
-            rebound.add(node.name)
-        elif isinstance(node, (ast.Import, ast.ImportFrom)):
-            rebound.update(alias.asname or alias.name.split(".")[0] for alias in node.names)
-        elif isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
-            rebound.add(node.id)
-    return {name: sig for name, sig in functions.items() if name not in rebound}, unknown - rebound
+    functions, unknown = {}, set()
+    for name in own_names:
+        node = effective(tree, name)
+        if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+            continue
+        if all(decorator_origin(d, imported, module, own_names) in KEEPS_SIGNATURE for d in node.decorator_list):
+            functions[name] = signature_of(node.args)
+        else:
+            unknown.add(name)
+    return functions, unknown
 
 
 def bind_imports(body, env, source, package, module=None):
@@ -228,8 +221,9 @@ def bind_imports(body, env, source, package, module=None):
                 local = alias.asname or alias.name.split(".")[0]
                 stores[local] = stores.get(local, 0) + 1
     if module:
+        final = effective_map(ast.Module(body=body, type_ignores=[]))
         for node in body:
-            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and stores.get(node.name) == 1:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and final.get(node.name) is not None:
                 functions[node.name] = (module, [node.name])
     for node in own_statements(body):
         if not (isinstance(node, ast.Assign) and len(node.targets) == 1 and isinstance(node.targets[0], ast.Name)):
@@ -516,6 +510,8 @@ class Checker(unittest.TestCase):
         self.assertEqual(self.wrong("import lib as l\np = l.pair\np()\n"), 1)
         self.assertEqual(self.wrong("import lib as l\ndef f():\n    q = l.pair\n    return q()\n"), 1)
         self.assertEqual(self.wrong("def own(a):\n    return a\nown()\n"), 1)
+        self.assertEqual(self.wrong("def again(a):\n    return a\ndef f():\n    return again(1, 2)\ndef again(a, b=None):\n    return a\n"), 0)
+        self.assertEqual(self.wrong("def again(a, b):\n    return a\ndef f():\n    return again()\ndef again(a, b=None):\n    return a\n"), 1)
 
     def test_a_method_does_not_see_its_class_names(self):
         self.assertEqual(self.wrong("import lib as l\nclass C:\n    l = None\n    def m(self):\n        return l.pair()\n"), 1)
