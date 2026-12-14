@@ -3,26 +3,15 @@
 extends "res://tests/test_support.gd"
 const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 
-# FIX.710 (the user, 2026-11-29: "there is often a gap between the roof and the walls, when a smaller or squeezed house stands in
-# a row with normal sized houses. The roof then takes the same height as other homes and down scaled house walls are lowered").
-# A rule over the whole map, not a room list: a lid sits on its own building's walls. Of every building of the map, as the window
-# lays its lid (LidPlacement.lid_transform(): its height is the tallest of its rooms'), each room's walls stand as high as the lid
-# the rooms are under needs -- no room is drawn lower than the lid's eaves by more than the clearance and a small tolerance. The
-# walls of a room drawn at scale s stand at s times the kits' wall; the lid's eaves at its own scale times eave_height().
-#
-#   ./run.sh --headless --script tests/lid_height_map_smoke.gd -- --map=/path/to/arda.xml
-
 const MapSource = preload("res://tests/map_source.gd")
 
-## How far over its walls' top a lid's eaves may stand: MapRoof.CLEARANCE and the arch over a doorway (0.25), and a little for
-## the heights a rounded scale gives.
 const TOLERANCE: float = 0.1
 
 func run() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
 		return
-	var laid: LayoutPipeline.LayoutResult = ReadonlyWorld.laid(map_path)
+	var laid: BakedMapLoad.Loaded = ReadonlyWorld.laid(map_path)
 	check(laid.error.is_empty(), "the map is laid out: " + laid.error)
 	if not laid.error.is_empty():
 		end_test(1)
@@ -53,7 +42,6 @@ func run() -> void:
 			var lid_scale: float = placed.basis.get_scale().y
 			for room: Variant in cluster["rooms"]:
 				var own: float = minf(layout.scale_of(str(room)), 1.0)
-				# Over its walls: the eaves' height, less the walls' own (the eaves clear them by the clearance).
 				var gap: float = lid_scale * eaves - own * (eaves - MapRoof.CLEARANCE)
 				if own < 1.0 - 0.001:
 					low += 1

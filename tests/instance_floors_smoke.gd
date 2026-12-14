@@ -3,21 +3,14 @@
 extends "res://tests/test_support.gd"
 const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 
-# Every room inside a local frame has a concrete floor terrain, except only an explicitly named no-floor kind with the words that justify
-# it. In particular, a natural INDOORS place is classified from its name and exits in an instance exactly as in the world; the frame is a
-# coordinate system, not evidence of paving (FIX.480). The census is over any map supplied, never a stored room list or count.
-#
-#   ./run.sh --headless --script tests/instance_floors_smoke.gd -- --map=$(tools/store_paths.py map)
-
 const MapSource = preload("res://tests/map_source.gd")
 
-## How far a body's sheet may stand from the floor of a room of water it draws (tools/lib/ground_seen.gd's WATER_OFF).
 const WATER_OFF: float = 1.6
 
 var failed: bool = false
 
 func run() -> void:
-	var result: LayoutPipeline.LayoutResult = ReadonlyWorld.laid(MapSource.require())
+	var result: BakedMapLoad.Loaded = ReadonlyWorld.laid(MapSource.require())
 	check(result.error.is_empty(), "the map loads: " + result.error)
 	if not result.error.is_empty():
 		end_test(1)
@@ -59,10 +52,6 @@ func run() -> void:
 	check_water_rooms(catalogue, layout)
 	end_test(1 if failed else 0)
 
-## FIX.504: in a frame with a baked land (FrameLand), the land drawn with a storey shown never stands over the floor of a room of that storey:
-## with each storey of each frame shown, the window's holes for its rooms (FrameLand.floors_of()) keep every point of the land in a
-## room's rectangle under its floor. The census prints how many rooms the land would cover without them (the cut at the storey shown laid
-## the land of a higher storey over an underground room under it: 116948 Beneath the Ruins). Over the bake loaded, never a stored list.
 func check_land_under_floors(layout: MapLayout) -> void:
 	var land: FrameLandFile = FrameLandFile.of(layout.catalogue())
 	if not land.loaded:
@@ -104,7 +93,6 @@ func check_land_under_floors(layout: MapLayout) -> void:
 		frames, rooms, covered_without, covered.size(), covered.slice(0, 12)])
 	check(covered.is_empty(), "No frame land stands over a drawn room's floor: %s" % [covered.slice(0, 12)])
 
-## The highest drawn point (not rock) whose middle lies in window rectangle `rect`, -INF where none does.
 func highest_in(heights: PackedFloat32Array, kinds: PackedByteArray, e: Dictionary, per: int, rect: Rect2) -> float:
 	var wide: int = int(e["wide"]) * per
 	var deep: int = int(e["deep"]) * per
@@ -120,11 +108,6 @@ func highest_in(heights: PackedFloat32Array, kinds: PackedByteArray, e: Dictiona
 			most = maxf(most, heights[k])
 	return most
 
-## FIX.519: in a frame with a baked land, a room of water is drawn with water and a floor: either its own (MapTerrain's floor and water) or,
-## where FrameLandFile.sheet_room() hides those, its own body's sheet at its floor (the body counts it among its rooms; the sheet is the
-## water's surface, FrameLand.BODY_LOOK, checked in tests/frame_land_made_up_smoke.gd). The census prints how many rooms the old rule
-## (any body at the room's middle) left with neither: the land has one body a column, the lowest room's, and a flooded room under a
-## pool or a river over a lower one lost its floor and water to it (13377 Flooded Channel, 21972 Fountain Stream). Over the bake loaded.
 func check_water_rooms(catalogue: MapCatalogue, layout: MapLayout) -> void:
 	var land: FrameLandFile = FrameLandFile.of(catalogue)
 	if not land.loaded:

@@ -127,6 +127,51 @@ static func bake(map_path: String, edited_overlay: String, folder: String, layer
 	return ""
 
 
+static func world(map_path: String, layers: Array[String], edited_overlay: String = "") -> Dictionary:
+	var hashing := HashingContext.new()
+	hashing.start(HashingContext.HASH_SHA256)
+	hashing.update(("%s\n%s\n%s\n%s\n%s\n%s\n%s" % [code_key(), ways_key(), land_key(BakeFolder.folder()), _stamp(map_path),
+		edited_overlay, _stamp(edited_overlay), map_path]).to_utf8_buffer())
+	for layer: String in layers:
+		hashing.update(("\n%s %s" % [layer, _stamp(layer)]).to_utf8_buffer())
+	var folder: String = OS.get_user_data_dir().path_join(CACHE).path_join("world-" + hashing.finish().hex_encode())
+	if _whole_world(folder):
+		return {"folder": folder}
+	_remove_tree(folder)
+	var making: String = folder + "-%d" % OS.get_process_id()
+	var why: String = bake(map_path, edited_overlay, making, layers)
+	if not why.is_empty():
+		_remove_tree(making)
+		return {"error": why}
+	_settle(making, folder)
+	if not _whole_world(folder):
+		return {"error": "the fixture world at %s lacks its layout, overlay, edges or way records after its bake" % folder}
+	return {"folder": folder}
+
+
+static func _whole_world(folder: String) -> bool:
+	return FileAccess.file_exists(OverlayCompiled.path_in(folder)) and FileAccess.file_exists(BakedLayout.path_in(folder)) \
+		and WorldPack.exists(folder.path_join(BakedEdges.NAME)) and WayRecords.present(folder)
+
+
+static func _remove_tree(folder: String) -> void:
+	if not DirAccess.dir_exists_absolute(folder):
+		return
+	for name: String in DirAccess.get_directories_at(folder):
+		_remove_tree(folder.path_join(name))
+	for name: String in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder.path_join(name))
+	DirAccess.remove_absolute(folder)
+
+
+static func _stamp(path: String) -> String:
+	if DirAccess.dir_exists_absolute(path):
+		var files: Array[String] = []
+		_gather(path, "", files)
+		return _key_of(files)
+	return FileAccess.get_sha256(path) if FileAccess.file_exists(path) else ""
+
+
 static func _write_layout_state(catalogue: MapCatalogue, path: String) -> String:
 	var refused: Array[String] = []
 	var state: Dictionary = BakedLayout.state_of(catalogue, refused)

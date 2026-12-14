@@ -7,7 +7,7 @@ import math
 
 from bake.layout_py import godot_math as gm
 from bake.layout_py import map_layout as ml
-from bake.layout_py import rect_index
+from bake.layout_py import rect_index, rule_settings
 from bake.layout_py import space_schema
 from bake.layout_py.godot_values import Rect2, Vector2, Vector3i, stringify
 
@@ -330,7 +330,7 @@ def place_detached(layout):
         layout.found_moves["refused"] = "detached"
     reserved = {}
     incoming_ready = False
-    settings = layout.settings
+    settings = rule_settings.of(layout)
     for exit in misplaced_exits(layout):
         anchor, direction, target = exit[0], exit[1], exit[2]
         side = ml.HORIZONTAL.index(direction) if direction in ml.HORIZONTAL else -1
@@ -512,7 +512,7 @@ def stacks(layout, target):
     if ml.terrain_of(layout, target) in ("CITY", "INDOORS", "TUNNEL", "CAVERN", "UNDERWATER") \
             or ml.terrain_of(layout, target) in vocab.terrain("water_and_under"):
         return True
-    return words.compiled(layout.settings.stacked_words).search(str(layout.rooms[target].get("name", "")).lower()) is not None
+    return words.compiled(rule_settings.of(layout).stacked_words).search(str(layout.rooms[target].get("name", "")).lower()) is not None
 
 
 OPPOSITE = {"west": "east", "east": "west", "north": "south", "south": "north", "up": "down", "down": "up"}
@@ -548,7 +548,7 @@ def belongs_at(layout, anchor, direction, target):
 
 def detached_group(layout, start, anchor, most=-1):
     if most < 0:
-        most = layout.settings.detached_rooms
+        most = rule_settings.of(layout).detached_rooms
     group = [start]
     seen = {start: True, anchor: True}
     head = 0

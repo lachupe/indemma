@@ -6,7 +6,7 @@ import math
 
 from bake.layout_py import godot_math as gm
 from bake.layout_py import map_layout as ml
-from bake.layout_py import rect_index
+from bake.layout_py import rect_index, rule_settings
 from bake.layout_py import space_nesting
 from bake.layout_py.godot_values import Vector2, Vector2i, Vector3, Vector3i
 from bake.shared import way_shape
@@ -137,7 +137,7 @@ def storey_bounds(layout, storey, cells, joins):
 
 
 def free_offset(layout, storey, taken, level=0, bounds=Vector2i(-UNBOUNDED, UNBOUNDED)):
-    levels = layout.settings.storey_levels
+    levels = rule_settings.of(layout).storey_levels
     if bounds[0] > bounds[1]:
         bounds = Vector2i(bounds[1], bounds[0])
     bounded = bounds[0] > -UNBOUNDED or bounds[1] < UNBOUNDED
@@ -180,7 +180,7 @@ def entrance_reach(layout, entrance, place):
 
 def storey_fit(layout, parent, stairwell, reach, low, high, entrance, level):
     vertical = layout.claimed.vertical
-    for scale in layout.settings.vertical_scales:
+    for scale in rule_settings.of(layout).vertical_scales:
         over = gm.sub2(stairwell, gm.div2(gm.mul2(reach, scale), grid.CELL_UNITS))
         west = over[0] + (low[0] - entrance[0] - 0.5) * scale
         east = over[0] + (high[0] - entrance[0] + 0.5) * scale
@@ -223,7 +223,7 @@ def place_vertical(layout, record, ways=None):
     seated = "outside" in ways and bool(ways["outside"]) and "at" not in fit
     spot = way_shape.exit_place(way)["at"]
     found = way_spot(layout, front_room, ways["outside"]) if seated else gm.v2(float(spot[0]), float(spot[1]))
-    stated = placement.hand_footprint(fit, {"at": found, "size": gm.mul2(gm.ONE2, layout.settings.stairwell_spot), "facing": 0.0})
+    stated = placement.hand_footprint(fit, {"at": found, "size": gm.mul2(gm.ONE2, rule_settings.of(layout).stairwell_spot), "facing": 0.0})
     at = stated["at"]
     size = stated["size"]
     facing = stated["facing"]
@@ -264,7 +264,7 @@ def place_vertical(layout, record, ways=None):
     if "scale" in entry:
         scale = gm.clampf(float(entry["scale"]), 0.01, 1.0)
     record["scale"] = scale
-    settings = layout.settings
+    settings = rule_settings.of(layout)
     if space_schema.says_display(hand):
         record["display"] = space_schema.said_display(entry)
         record["display_by"] = "hand"

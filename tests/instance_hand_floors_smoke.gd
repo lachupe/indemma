@@ -3,22 +3,14 @@
 extends "res://tests/test_support.gd"
 const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 
-# A building drawn inside a town's frame (an instance such as Bree) stands on the floors the town gives it, whatever the room's id
-# (a server id or an fp: key): a room with a hand `elevation` stands on that floor, and a room of the building's ground storey with
-# no line stands on the floor of the street its door opens onto (the user's FEAT.137 lesson: a house is not below the street it
-# opens onto). The census is over any map supplied, never a stored room list or height.
-#
-#   ./run.sh --headless --script tests/instance_hand_floors_smoke.gd -- --map=$(tools/store_paths.py map)
-
 const MapSource = preload("res://tests/map_source.gd")
 
-## How far a floor may stand from the one the rule gives, in room units.
 const TOLERANCE: float = 0.01
 
 var failed: bool = false
 
 func run() -> void:
-	var result: LayoutPipeline.LayoutResult = ReadonlyWorld.laid(MapSource.require())
+	var result: BakedMapLoad.Loaded = ReadonlyWorld.laid(MapSource.require())
 	check(result.error.is_empty(), "the map loads: " + result.error)
 	if not result.error.is_empty():
 		end_test(1)

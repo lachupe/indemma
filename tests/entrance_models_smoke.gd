@@ -3,7 +3,6 @@
 extends "res://tests/test_support.gd"
 const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 
-
 var failed: bool = false
 
 func _initialize() -> void: call_deferred("run")
@@ -459,7 +458,7 @@ func drawn_checks() -> void:
 	var map_path: String = real_map_path()
 	if map_path.is_empty():
 		return
-	var laid: LayoutPipeline.LayoutResult = ReadonlyWorld.laid(map_path)
+	var laid: BakedMapLoad.Loaded = ReadonlyWorld.laid(map_path)
 	check(laid.error.is_empty(), "the map is laid out: " + laid.error)
 	if not laid.error.is_empty():
 		return

@@ -89,7 +89,7 @@ static func read(named: String) -> WayRecords:
 		return file
 	var doc: Variant = WorldPack.read(named)
 	if not doc is Dictionary or int((doc as Dictionary).get("schema", 0)) != SCHEMA:
-		push_warning("WayRecords: %s is not a way records file of schema %d" % [named, SCHEMA])
+		push_error("WayRecords: %s is not a way records file of schema %d" % [named, SCHEMA])
 		return file
 	file.rooms = (doc as Dictionary).get("ends", {})
 	var sides: Variant = (doc as Dictionary).get("sides", {})
