@@ -1,12 +1,19 @@
 """found.json as the bake reads it: the one accessor of the found layer for every bake reader, and the one sum every freshness path keys it
-by. The found tool reaches the bake only through this view of its data (the user, 2026-12-14; ADR 0354): a rewrite that changes no part of it (the
-layout of the text, key order, a whole number written as 1.0, the header's time, tool or census, the review state `held` and `retired`, the
-facts no step reads) is no change of the bake's input and rebakes nothing.
+by. The found tool reaches the bake only through this view of its data (the user, 2026-12-14; ADR 0354): a rewrite that changes no part of
+it (the layout of the text, key order, a whole number written as 1.0, the header's time, tool or census, the review state `held` and
+`retired`, the facts no step reads, the stamps) is no change of the bake's input and rebakes nothing.
 
-The view holds, of the parsed file: `world` and `schema`; of the header `found` its `format`, `rules`, `steps` and `layers` (the layout's
-found_state, found_holds and fingerprint check); `spaces`, `rooms` (the rule's moves and banks) and `bake` whole; of `facts` the sky, the
-masonry and the chambers (bake/inputs/sky.py, bake/cave_shell/masonry.py, the props step's sky piece). sum_of() is the sha256 of the view
-parsed as Godot parses it (every whole number one value however written) and laid out with sorted keys."""
+The view holds, of the parsed file: `world` and `schema`; of the header `found` its `format` and `steps` (the layout's found_holds); `spaces`
+and `rooms` (the rule's moves, unders and banks) whole; of `bake` all but its stamp, map name and counts; of `facts` the sky, the masonry
+and the chambers (bake/inputs/sky.py, bake/cave_shell/masonry.py, the props step's sky piece).
+
+The stamps (stamps(): the header's `rules` and `layers`, the fingerprints of the code and the shipped layers the file was made from, and
+`bake.layers`) say whether the data is still valid, not what it is. They are no part of the view or the sum: the release refuses to start
+where they differ from today's fingerprints (bake/layout_py/found_fresh.py, ADR 0352), and those fingerprints are of code and layers every
+step that depends on them already keys. The readers that judge validity (spaces.found_bake(), the layout's space_rules_load) read them
+through stamps() and refuse or report, never key them.
+
+digest() is the sha256 of a view laid out with sorted keys, every whole number one value however written (Godot's parse)."""
 from __future__ import annotations
 
 import hashlib
@@ -19,9 +26,11 @@ from bake.shared.godot_variant import whole_numbers
 
 REL = "data/overlays/found.json"
 PATH = os.path.join(PROJECT, REL)
-HEADER = ("format", "layers", "rules", "steps")
+HEADER = ("format", "steps")
 FACTS = ("chamber", "masonry", "sky")
-WHOLE = ("bake", "rooms", "spaces", "schema", "world")
+WHOLE = ("rooms", "spaces", "schema", "world")
+BAKE_LEFT_OUT = ("held", "layers", "map", "rooms")
+HEADER_STAMPS = ("layers", "rules")
 
 
 def view(doc):
@@ -30,39 +39,50 @@ def view(doc):
     header = doc.get("found")
     if isinstance(header, dict):
         out["found"] = {name: header[name] for name in HEADER if name in header}
+    bake = doc.get("bake")
+    if isinstance(bake, dict):
+        out["bake"] = {name: value for name, value in bake.items() if name not in BAKE_LEFT_OUT}
     facts = doc.get("facts")
     if isinstance(facts, dict):
         out["facts"] = {name: facts[name] for name in FACTS if name in facts}
     return out
 
 
-def load(path=None, parse=json.loads):
-    """view() of the found layer at `path` (default PATH), its text parsed by `parse` (the layout port passes Godot's parser)."""
+def stamps(doc):
+    """The validity stamps of the parsed found layer `doc`: the header's "rules" and "layers", and "bake", the bake section's layer stamp."""
+    header = doc.get("found") if isinstance(doc.get("found"), dict) else {}
+    bake = doc.get("bake") if isinstance(doc.get("bake"), dict) else {}
+    out = {name: header[name] for name in HEADER_STAMPS if name in header}
+    out["bake"] = bake.get("layers", "")
+    return out
+
+
+def load(path=None, parse=json.loads, part=view):
+    """`part` (view(), or stamps()) of the found layer at `path` (default PATH), its text parsed by `parse` (the layout port passes
+    Godot's parser); a ValueError where it is no JSON object."""
     with open(path or PATH, encoding="utf-8") as handle:
-        return view(parse(handle.read()))
+        doc = parse(handle.read())
+    if not isinstance(doc, dict):
+        raise ValueError("%s is no JSON object" % (path or PATH))
+    return part(doc)
 
 
 def is_found(path):
     """Whether `path` is a project's found layer."""
-    return str(path).replace(os.sep, "/").endswith("/" + REL) or str(path).replace(os.sep, "/") == REL
+    path = str(path).replace(os.sep, "/")
+    return path == REL or path.endswith("/" + REL)
 
 
-def canonical(doc):
-    return json.dumps(whole_numbers(view(doc)), sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+def digest(data):
+    """The sum of a view: "read:<sha256>"."""
+    text = json.dumps(whole_numbers(data), sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    return "read:" + hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
 @reads.for_caller
 def sum_of(path=None):
-    """The found layer's sum by its view: "read:<sha256>"; "missing" where there is no file; a file that is no JSON by its bytes."""
+    """The found layer's sum by its view, digest(load()); "missing" where there is no file. A file that is no JSON object raises."""
     path = path or PATH
     if not os.path.isfile(path):
         return "missing"
-    with open(path, "rb") as handle:
-        raw = handle.read()
-    try:
-        doc = json.loads(raw)
-    except ValueError:
-        return "bytes:" + hashlib.sha256(raw).hexdigest()
-    if not isinstance(doc, dict):
-        return "bytes:" + hashlib.sha256(raw).hexdigest()
-    return "read:" + hashlib.sha256(canonical(doc).encode("utf-8")).hexdigest()
+    return digest(load(path))

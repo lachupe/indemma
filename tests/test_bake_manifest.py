@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)  # the project, for the package bake
 
 from bake import needs
-from bake.shared import code_ran, manifest, step_rows  # noqa: E402
+from bake.shared import code_ran, found_layer, manifest, step_rows  # noqa: E402
 from bake import bake_inputs  # noqa: E402
 
 
@@ -257,7 +257,7 @@ class Declaration(unittest.TestCase):
 
     def test_a_found_rewrite_of_the_header_time_leaves_the_bake_fresh(self):
         """BAKE.16 step 1: found.json holds no land stamp and no placement answer (found_land.json is a bake output), so only the header's
-        time and the facts the bake does not read (spaces.FOUND_FACTS) may change under a fresh bake; a change of the `bake` section, of
+        time and the facts the bake does not read (found_layer.FACTS) may change under a fresh bake; a change of the `bake` section, of
         `spaces` or of a fact the bake reads is stale (FIX.972)."""
         import json
         from bake.inputs.spaces import found_read, found_bake
@@ -289,10 +289,8 @@ class Declaration(unittest.TestCase):
                 write(path, json.dumps(read))
                 self.assertEqual(needs.needs_bake(project, out), [("world", "input data/overlays/found.json")], part)
             write(path, json.dumps(bake))
-            # world.json's `found` (found_bake()'s record) carries no land stamp
             _bake, said = found_bake("map.xml", path)
-            self.assertNotIn("land", said["layers"])
-            self.assertEqual(said["layers"]["bake"], "L")
+            self.assertEqual(said, {"data": found_layer.sum_of(path)})
 
 
 class OutputsOff(unittest.TestCase):

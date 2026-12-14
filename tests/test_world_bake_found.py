@@ -23,6 +23,7 @@ import tempfile
 import unittest
 
 sys.path.insert(0, os.path.join(os.path.dirname(__file__), "..", "tools"))
+from bake.shared import found_layer  # noqa: E402
 import world_bake  # noqa: E402
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -93,8 +94,7 @@ class BakeFromFound(unittest.TestCase):
         self.assertEqual(rects["14"], (-79.1, 1.5, 1.0, 1.0), "a place off the cells gets its cell-sized rectangle")
         self.assertNotIn("99", rects)
         self.assertEqual(source["from"], "found")
-        self.assertEqual(source["found"]["layers"], {"rule_inputs": "bbbb", "layout_inputs": "aaaa", "bake": "aaaa"})
-        self.assertNotIn("sha", source["found"], "no map hash (ADR 0255)")
+        self.assertEqual(source["found"], {"data": found_layer.sum_of(path)}, "the data it was baked from, no stamp and no map hash")
 
     def test_a_given_file_wins(self):
         # Not even readable found.json is asked: a list given as a file is the answer.

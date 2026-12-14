@@ -122,8 +122,9 @@ def source_arguments(map_path=None):
 
 @reads.for_caller
 def _found_sum(path):
-    """found.json by what the bake reads of it, found_layer.sum_of(): a rewrite that changes no part of its view leaves the bake fresh."""
-    return found_layer.sum_of(path)
+    """found.json by what the bake reads of it (bake/shared/found_layer.py): a rewrite that changes no part of its view leaves the bake fresh."""
+    from bake.shared.found_layer import digest, load
+    return digest(load(path))
 
 
 @reads.for_caller

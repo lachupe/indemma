@@ -48,19 +48,21 @@ def check_found(found_path, current):
             found = json.load(handle)
     except (OSError, ValueError) as error:
         raise StaleAuthoring("cannot read %s (%s); run tools/found_refresh.sh" % (found_path, error))
-    read = spaces.found_read(found)
-    bake = read["bake"]
+    if not isinstance(found, dict):
+        raise StaleAuthoring("%s is no JSON object; run tools/found_refresh.sh" % found_path)
+    bake = spaces.found_read(found)["bake"]
     if not bake.get("spaces") and not bake.get("positions"):
         raise StaleAuthoring("%s has no `bake` section; run tools/found_refresh.sh" % found_path)
-    layers = dict(read["layers"])
-    stamp = bake.get("layers", "")
+    stamps = found_layer.stamps(found)
+    layers = dict(stamps.get("layers") or {})
+    stamp = stamps["bake"]
     expected = layers.get("layout_inputs", "")
     if not stamp or stamp != expected:
         raise StaleAuthoring(
             "%s `bake` section is stale (stamped %r, header layout_inputs %r); run tools/found_refresh.sh"
             % (found_path, stamp, expected)
         )
-    said = {"rules": str(read["rules"]), "rule_inputs": str(layers.get("rule_inputs", "")), "layout_inputs": expected}
+    said = {"rules": str(stamps.get("rules", "")), "rule_inputs": str(layers.get("rule_inputs", "")), "layout_inputs": expected}
     moved = [name for name in ("rules", "rule_inputs", "layout_inputs") if said[name] != current[name]]
     if moved:
         raise StaleAuthoring(

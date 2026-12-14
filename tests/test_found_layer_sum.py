@@ -14,7 +14,7 @@ import unittest
 
 from bake import bake_inputs, step_folders
 from bake.inputs import spaces
-from bake.layout_py import layout_found
+from bake.layout_py import found_fresh, layout_found
 from bake.shared import found_layer, manifest, reads
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -27,7 +27,7 @@ FOUND = {
               "made": "2026-12-01T10:00:00", "tool": "found 1", "census": {"spaces": 1}},
     "spaces": {"space:den": {"rooms": ["mume:1", "mume:2"], "origin": "rules", "size": 2}},
     "rooms": {"mm:7": {"found": {"banks": [["mume:1", "mm:7", 0]]}}},
-    "bake": {"layers": "abc", "spaces": {"space:den": {"rooms": ["mume:1"]}}, "aloft": ["mume:3"], "streets": {"mume:4": "cobbles"}},
+    "bake": {"layers": "abc", "map": "map", "held": 3, "rooms": 10, "spaces": {"space:den": {"rooms": ["mume:1"]}}, "aloft": ["mume:3"], "streets": {"mume:4": "cobbles"}},
     "facts": {"sky": {"mume:1": "cave"}, "masonry": {"mume:2": "dwarven"}, "chamber": {"mume:2": "hall"}, "maze": {"mume:5": True},
               "aloft": {"mume:6": True}},
     "held": {"space:old": {"why": "a hand holds it"}},
@@ -42,15 +42,18 @@ UNREAD = {
     "the retired spaces": lambda d: d["retired"].append("space:older"),
     "the maze facts": lambda d: d["facts"]["maze"].__setitem__("mume:9", True),
     "the aloft facts": lambda d: d["facts"]["aloft"].__setitem__("mume:9", True),
+    "the header's rules stamp": lambda d: d["found"].__setitem__("rules", "rules-2"),
+    "the header's layer stamps": lambda d: d["found"]["layers"].__setitem__("rule_inputs", "xyz"),
+    "the bake section's stamp": lambda d: d["bake"].__setitem__("layers", "xyz"),
+    "the bake section's map name": lambda d: d["bake"].__setitem__("map", "other.xml"),
+    "the bake section's counts": lambda d: d["bake"].update(held=4, rooms=11),
 }
 
 READ = {
     "the world": lambda d: d.__setitem__("world", "other"),
     "the schema": lambda d: d.__setitem__("schema", 3),
     "the header's format": lambda d: d["found"].__setitem__("format", 0),
-    "the header's rules": lambda d: d["found"].__setitem__("rules", "rules-2"),
     "the header's steps": lambda d: d["found"]["steps"].append("banks"),
-    "the header's layers": lambda d: d["found"]["layers"].__setitem__("rule_inputs", "xyz"),
     "a space": lambda d: d["spaces"]["space:den"]["rooms"].append("mume:8"),
     "a room's moves and banks": lambda d: d["rooms"]["mm:7"]["found"]["banks"].append(["mume:2", "mm:7", 1]),
     "the bake section": lambda d: d["bake"]["streets"].__setitem__("mume:5", "flags"),
@@ -80,7 +83,7 @@ def reversed_keys(value):
     return value
 
 
-class Layer(unittest.TestCase):
+class Folder(unittest.TestCase):
     def setUp(self):
         self.project = tempfile.mkdtemp(prefix="found-layer-")
         self.addCleanup(shutil.rmtree, self.project, True)
@@ -97,11 +100,21 @@ class Layer(unittest.TestCase):
                 "step_folders": step_folders.file_sha(self.path), "reads": reads.digest("f", self.path),
                 "bake_inputs": bake_inputs.input_sums(None, self.project)[found_layer.REL]}
 
+
+class Layer(Folder):
     def test_every_freshness_path_keys_it_by_the_one_sum(self):
         self.write(FOUND)
         sums = self.sums()
         self.assertTrue(sums["sum_of"].startswith("read:"))
         self.assertEqual(set(sums.values()), {sums["sum_of"]}, sums)
+
+    def test_a_file_that_is_no_json_object_is_refused_not_summed(self):
+        for text in ("{not json", "[1, 2]"):
+            with self.subTest(text):
+                with open(self.path, "w", encoding="utf-8") as handle:
+                    handle.write(text)
+                with self.assertRaises(ValueError):
+                    found_layer.sum_of(self.path)
 
     def test_a_rewrite_of_its_text_is_no_change(self):
         self.write(FOUND)
@@ -154,6 +167,36 @@ class Layer(unittest.TestCase):
         self.assertNotIn("held", view)
         self.assertNotIn("retired", view)
         self.assertNotIn("made", view["found"])
+        self.assertNotIn("rules", view["found"])
+        self.assertNotIn("layers", view["bake"])
+
+
+class Stamps(Folder):
+    """The stamps say whether the data is still valid: read apart from the view (found_layer.stamps()), keyed nowhere, and a stamp that
+    differs from today's refuses the release (the preflight) or the bake section (found_bake()), never rebakes."""
+
+    def test_the_stamps_are_read_apart(self):
+        self.write(FOUND)
+        self.assertEqual(found_layer.load(self.path, part=found_layer.stamps),
+                         {"rules": "rules-1", "layers": {"layout_inputs": "abc", "rule_inputs": "def"}, "bake": "abc"})
+
+    def test_the_preflight_refuses_stamps_other_than_todays(self):
+        self.write(FOUND)
+        today = {"rules": "rules-1", "rule_inputs": "def", "layout_inputs": "abc"}
+        found_fresh.check_found(self.path, today)
+        for name in today:
+            with self.subTest(name):
+                with self.assertRaises(found_fresh.StaleAuthoring):
+                    found_fresh.check_found(self.path, dict(today, **{name: "other"}))
+
+    def test_a_bake_section_stamped_for_other_layers_is_refused(self):
+        doc = copy.deepcopy(FOUND)
+        doc["bake"]["layers"] = "old"
+        self.write(doc)
+        with self.assertRaises(SystemExit):
+            spaces.found_bake("map.xml", self.path)
+        self.write(FOUND)
+        self.assertEqual(spaces.found_bake("map.xml", self.path)[1], {"data": found_layer.sum_of(self.path)})
 
 
 class Steps(unittest.TestCase):

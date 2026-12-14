@@ -237,9 +237,9 @@ def props_candidate(props):
     return parse_json(overlay_layer.text(overlay_layer.layer(comment=None, rooms=props)))
 
 
-def layer_json(path):
-    """A shipped layer parsed as Godot parses it; the found layer as the bake reads it (found_layer.load())."""
-    return found_layer.load(path, parse=parse_json) if found_layer.is_found(path) else load_json(path)
+def found_and_stamps(doc):
+    """The found layer's view and its stamps (found_layer.view(), found_layer.stamps()), of one parse."""
+    return found_layer.view(doc), found_layer.stamps(doc)
 
 
 def load_files(catalogue, project, props=None, props_path="", found_land=None, layers=None):
@@ -247,12 +247,18 @@ def load_files(catalogue, project, props=None, props_path="", found_land=None, l
     none edited, the game's overlay included): the MapOverlay object. `found_land` the bound found_land.json (layout_found.read_found_land), kept where found.json is."""
     table_doc = load_json(os.path.join(project, SPACE_IDS))
     table = table_doc["ids"] if isinstance(table_doc, dict) and isinstance(table_doc.get("ids"), dict) else {}
-    merged, under, loaded, found, unplaced, warnings = empty(), empty(), [], {}, {}, []
+    merged, under, loaded, found, stamps, unplaced, warnings = empty(), empty(), [], {}, {}, {}, []
     index_of, paths = {}, []
     paths_read = shipped(props_path if props is not None else "") if layers is None else layers
     for index, path in enumerate(paths_read):
         props_layer = not path.startswith(RES)
-        candidate = props_candidate(props) if props_layer else layer_json(os.path.join(project, path[len(RES):]))
+        full = "" if props_layer else os.path.join(project, path[len(RES):])
+        if props_layer:
+            candidate = props_candidate(props)
+        elif found_layer.is_found(full):
+            candidate, stamps = found_layer.load(full, parse=parse_json, part=found_and_stamps)
+        else:
+            candidate = load_json(full)
         candidate = read_file(candidate, path, table, warnings, props_layer)
         if is_found(candidate):
             bind_found(candidate, catalogue)
@@ -270,11 +276,11 @@ def load_files(catalogue, project, props=None, props_path="", found_land=None, l
     revalidate(merged, catalogue, warnings)
     return make_overlay(merged, base=under, warnings=warnings, unplaced=unplaced, sources=loaded,
                         found=found, found_land=(found_land or {}) if found else {},
-                        provenance_index=index_of, provenance_paths=paths)
+                        provenance_index=index_of, provenance_paths=paths, found_stamps=stamps)
 
 
 def make_overlay(data, base=None, warnings=None, unplaced=None, sources=None, found=None, found_land=None,
-                 provenance_index=None, provenance_paths=None):
+                 provenance_index=None, provenance_paths=None, found_stamps=None):
     return GodotObject("MapOverlay", {
         "space_ids": None, "data": data, "base": data if base is None else base, "error": "",
         "warnings": [] if warnings is None else warnings, "unplaced": {} if unplaced is None else unplaced, "compiled": "",
@@ -285,7 +291,8 @@ def make_overlay(data, base=None, warnings=None, unplaced=None, sources=None, fo
         "_resolved": {}, "forgotten": 1, "_resolved_for": 0,
         "_memo_owner": MAIN_THREAD, "_warned_sites": {}, "_warned_lock": native("Mutex"), "_map_facts": {}, "_map_facts_stamp": [],
         "_bound": native("WeakRef"), "bound_to": None, "seeding": NULL_CALLABLE, "_warned_unseeded": False, "said": {},
-        "snapshot_of": -1, "looks": NULL_CALLABLE, "look_rule": Opaque("callable", "GDScript::resolve"), "_unbaked_told": False})
+        "snapshot_of": -1, "looks": NULL_CALLABLE, "look_rule": Opaque("callable", "GDScript::resolve"), "_unbaked_told": False,
+        "_found_stamps": {} if found_stamps is None else found_stamps})
 
 
 def claim(overlay):

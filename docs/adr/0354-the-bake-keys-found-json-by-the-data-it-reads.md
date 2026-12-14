@@ -17,14 +17,23 @@ store ingest and the layout port opened the file on their own.
 
 ## Decision
 
-1. `bake/shared/found_layer.py` is the one accessor of the found layer for bake code: `view()` is what the bake reads of the parsed
-   file (`world`, `schema`; of the header `format`, `rules`, `steps`, `layers`; `spaces`, `rooms`, `bake` whole; of `facts` the sky,
-   the masonry and the chambers), and `load()` reads it. Every reader goes through `load()`, `view()`, `PATH` or `REL`.
-2. `found_layer.sum_of()` is the one sum: the sha256 of the view with sorted keys, its numbers as Godot parses them. The step keys, the
-   step folders' sums, the bake's input sums and a recorded read's digest all key found.json by it.
+1. `bake/shared/found_layer.py` is the one accessor of the found layer for bake code. `view()` is what the bake reads of the parsed
+   file: `world`, `schema`; of the header `format` and `steps`; `spaces` and `rooms` whole; `bake` but its stamp, map name and counts;
+   of `facts` the sky, the masonry and the chambers. `load()` is the one function that opens the file. Every reader goes through
+   `load()`, `view()`, `PATH` or `REL`.
+2. `found_layer.sum_of()` is the one sum: `digest()` of the view, the sha256 with sorted keys, its numbers as Godot parses them. The
+   step keys, the step folders' sums, the bake's input sums and a recorded read's digest all key found.json by it. A file that is no
+   JSON object is refused, not summed by its bytes.
 3. Left out of the view, so no change of the bake's input: the header's `made`, `tool` and `census`, the review state `held` and
-   `retired`, the facts no step reads (`maze`, `aloft`), the text's layout and key order, a whole number written as 1.0.
-4. `tests/test_found_layer_sum.py` checks the rule, and a ratchet at 0 forbids any bake string that names the file as a path outside
+   `retired`, the facts no step reads (`maze`, `aloft`), the bake section's map name and counts, the text's layout and key order, a
+   whole number written as 1.0.
+4. The stamps (the header's `rules` and `layers`, the bake section's `layers`) say whether the data is still valid, not what it is.
+   They are read apart (`found_layer.stamps()`) and keyed nowhere. The guard is the release's preflight
+   (`bake/layout_py/found_fresh.py`, ADR 0352): a stamp other than today's fingerprints of the code and the shipped layers refuses
+   the release; `found_bake()` refuses a bake section stamped for other layers. A stamp never rebakes and never passes silently. The
+   fingerprints themselves are of code and layers that every step depending on them already keys. world.json records the data sum
+   it was baked from, not the stamps; overlay.var carries the view, not the stamps.
+5. `tests/test_found_layer_sum.py` checks the rule, and a ratchet at 0 forbids any bake string that names the file as a path outside
    the accessor.
 
 ## Consequences
