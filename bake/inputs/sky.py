@@ -10,11 +10,11 @@ terrain_sky() mirrors SkyRule.terrain_sky() (the found run asks it, found_tool.g
 """
 import os
 
-from bake.shared import keys
+from bake.shared import found_layer, keys
 from bake.inputs.spaces import found_part
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-FOUND = os.path.join(ROOT, "data", "overlays", "found.json")
+FOUND = found_layer.PATH
 
 OPEN = "open"
 ROOFED = "roofed"

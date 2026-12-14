@@ -14,9 +14,10 @@ from bake.layout_py import overlay_check, overlay_schema, space_ids, space_schem
 from bake.layout_py.overlay_schema import GROUPS, SCHEMA, SCHEMA_V3, empty, is_found
 from bake.layout_py.space_ids import bound_key, bound_space_id, stored_key, way_key, way_of
 from bake.room_rules.room_facts import overlay as room_overlay
+from bake.shared import found_layer
 
 RES = "res://"
-FOUND_LAYER = "res://data/overlays/found.json"
+FOUND_LAYER = RES + found_layer.REL
 READINGS_SIDES_LAYER = "res://data/overlays/readings_sides.json"
 SPACE_IDS = "data/overlays/space_ids.json"
 SERVER_PREFIX = "mume:"
@@ -236,24 +237,40 @@ def props_candidate(props):
     return parse_json(overlay_layer.text(overlay_layer.layer(comment=None, rooms=props)))
 
 
+def found_and_stamps(doc):
+    """The found layer's view and its stamps (found_layer.view(), found_layer.stamps()), of one parse."""
+    return found_layer.view(doc), found_layer.stamps(doc)
+
+
+def lay_found(overlay, found, stamps, catalogue):
+    """A found layer laid in place of the stack's (the found tool's): its view `found` bound as the found prop, its `stamps`
+    (found_layer.stamps() of the same file) beside it as "_found_stamps", carried together as load_files() carries them."""
+    if not isinstance(stamps, dict):
+        raise TypeError("a found layer is laid with its stamps (found_layer.stamps()), not %r" % (stamps,))
+    bind_found(found, catalogue)
+    overlay.props["found"] = found
+    overlay.props["_found_stamps"] = stamps
+
+
 def load_files(catalogue, project, props=None, props_path="", found_land=None, layers=None):
     """OverlayMerge.load_files() over `layers` (MapOverlay.shipped() where None), every layer under the edited one (a bake's load names
     none edited, the game's overlay included): the MapOverlay object. `found_land` the bound found_land.json (layout_found.read_found_land), kept where found.json is."""
     table_doc = load_json(os.path.join(project, SPACE_IDS))
     table = table_doc["ids"] if isinstance(table_doc, dict) and isinstance(table_doc.get("ids"), dict) else {}
-    merged, under, loaded, found, unplaced, warnings = empty(), empty(), [], {}, {}, []
+    merged, under, loaded, found, stamps, unplaced, warnings = empty(), empty(), [], {}, {}, {}, []
     index_of, paths = {}, []
     paths_read = shipped(props_path if props is not None else "") if layers is None else layers
     shipped_defaults = frozenset(shipped())
     for index, entry in enumerate(paths_read):
         path, source = entry if isinstance(entry, tuple) else (entry, entry)
         props_layer = props is not None and path == props_path
+        full = os.path.join(project, source[len(RES):]) if source.startswith(RES) else source
         if props_layer:
             candidate = props_candidate(props)
-        elif source.startswith(RES):
-            candidate = load_json(os.path.join(project, source[len(RES):]))
+        elif found_layer.is_found(full):
+            candidate, stamps = found_layer.load(full, parse=parse_json, part=found_and_stamps)
         else:
-            candidate = load_json(source)
+            candidate = load_json(full)
         candidate = read_file(candidate, path, table, warnings, props_layer)
         own = path not in shipped_defaults and not props_layer
         if is_found(candidate):
@@ -272,11 +289,11 @@ def load_files(catalogue, project, props=None, props_path="", found_land=None, l
     revalidate(merged, catalogue, warnings)
     return make_overlay(merged, base=under, warnings=warnings, unplaced=unplaced, sources=loaded,
                         found=found, found_land=(found_land or {}) if found else {},
-                        provenance_index=index_of, provenance_paths=paths)
+                        provenance_index=index_of, provenance_paths=paths, found_stamps=stamps)
 
 
 def make_overlay(data, base=None, warnings=None, unplaced=None, sources=None, found=None, found_land=None,
-                 provenance_index=None, provenance_paths=None):
+                 provenance_index=None, provenance_paths=None, found_stamps=None):
     return GodotObject("MapOverlay", {
         "space_ids": None, "data": data, "base": data if base is None else base, "error": "",
         "warnings": [] if warnings is None else warnings, "unplaced": {} if unplaced is None else unplaced, "compiled": "",
@@ -287,7 +304,8 @@ def make_overlay(data, base=None, warnings=None, unplaced=None, sources=None, fo
         "_resolved": {}, "forgotten": 1, "_resolved_for": 0,
         "_memo_owner": MAIN_THREAD, "_warned_sites": {}, "_warned_lock": native("Mutex"), "_map_facts": {}, "_map_facts_stamp": [],
         "_bound": native("WeakRef"), "bound_to": None, "seeding": NULL_CALLABLE, "_warned_unseeded": False, "said": {},
-        "snapshot_of": -1, "looks": NULL_CALLABLE, "look_rule": Opaque("callable", "GDScript::resolve"), "_unbaked_told": False})
+        "snapshot_of": -1, "looks": NULL_CALLABLE, "look_rule": Opaque("callable", "GDScript::resolve"), "_unbaked_told": False,
+        "_found_stamps": {} if found_stamps is None else found_stamps})
 
 
 def claim(overlay):

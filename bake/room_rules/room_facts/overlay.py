@@ -6,7 +6,7 @@ from __future__ import annotations
 import copy
 import os
 
-from bake.shared import paths
+from bake.shared import found_layer, paths
 from bake.shared.common import PROJECT
 from bake.inputs.overlay_defaults import DEFAULTS, FOUND, GROUPS, HAND, PROPS_AFTER
 from bake.inputs.spaces import found_read
@@ -83,9 +83,9 @@ def layer_read(doc):
 
 
 def read_layer(path):
+    if found_layer.is_found(path):
+        return {"found": found_read(found_layer.load(path))}
     raw = paths.read_json(path)
-    if "found" in raw:
-        return {"found": found_read(raw)}
     candidate = layer_read(raw)
     schema = int(candidate.get("schema", candidate.get("schema_version", 0)) or 0)
     if schema == 2:

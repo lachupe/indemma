@@ -25,7 +25,6 @@ The rules, one function each, read by the side pass (bake/side_pieces/side_compo
 """
 from __future__ import annotations
 
-import json
 import os
 
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402
@@ -73,12 +72,9 @@ def scale_of_row(row):
 
 
 def read_found(overlays_dir):
-    """found.json of `overlays_dir`, parsed ({} without it)."""
-    path = os.path.join(overlays_dir, "found.json")
-    if not os.path.exists(path):
-        return {}
-    with open(path, encoding="utf-8") as handle:
-        return json.load(handle)
+    """found.json of `overlays_dir` as the bake reads it (found_layer.view()); a missing one is refused, never read as empty."""
+    from bake.shared import found_layer
+    return found_layer.load(os.path.join(overlays_dir, os.path.basename(found_layer.REL)))
 
 
 def load(world, table, overlays_dir, found=None):

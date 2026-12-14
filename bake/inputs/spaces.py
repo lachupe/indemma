@@ -8,6 +8,7 @@ import math
 import os
 import sys
 
+from bake.shared import found_layer
 from bake.shared.common import PROJECT, log
 from bake.inputs.rect_points import rect_of      # a room's rectangle: the bake's one accessor (FIX.800 step 8)
 
@@ -16,15 +17,13 @@ def bake_paths(given, found_path=None):
     """The client's trodden paths (`found bake-input`'s `paths`, docs/current/ground-and-ways.md, "Trodden paths" P5) from `given` (a file in the
     shape `--out=FILE` writes) or found.json's `bake` section, whose staleness client_spaces() already judged: a list
     of {"kind", "from", "to" (map ids), "cells" (the free cells in order, (x, y) tuples), "river", "steep"}, sorted
-    by key. Empty where there are none (an older bake section): the bake is then what it was without them."""
-    try:
-        if given:
-            with open(given) as handle:
-                answer = json.load(handle)
-        else:
-            answer = found_part(found_path)["bake"]
-    except (OSError, ValueError):
-        return []
+    by key. Empty where there are none (an older bake section): the bake is then what it was without them. A missing or unreadable
+    file is refused."""
+    if given:
+        with open(given) as handle:
+            answer = json.load(handle)
+    else:
+        answer = found_part(found_path)["bake"]
     paths = []
     for _key, entry in sorted((answer.get("paths") or {}).items()):
         paths.append({"kind": str(entry.get("kind", "")), "from": str(entry.get("from", "")), "to": str(entry.get("to", "")),
@@ -33,59 +32,49 @@ def bake_paths(given, found_path=None):
     return paths
 
 
-FOUND_PATH = os.path.join(PROJECT, "data", "overlays", "found.json")
-FOUND_FACTS = ("masonry", "chamber", "sky", "aloft")
-# found.json holds nothing that depends on the baked land (BAKE.16 step 1): the placement answers, which do, are found_land.json,
-# a bake output step 8 writes after the bake (bake/layout_py/found_tool.py), so no part of found.json is left out of what the
-# bake reads (found_read()).
+FOUND_PATH = found_layer.PATH
 
 
 def found_read(found):
-    """What a bake reads of found.json `found` (the parsed file): its `bake` section and the header's rules and layers (no map hash,
-    ADR 0255: the answers are keyed by stable room keys and hold for any map they bind in). One
-    answer for found_bake() and for the bake's input sum (bake_inputs.input_sums()): a change outside it (the header's `made`, a space's
-    words the bake does not read) is no change of the bake's input."""
-    header = found.get("found") or {}
-    layers = dict(header.get("layers") or {})
-    facts = found.get("facts") or {}
-    return {"bake": found.get("bake") or {}, "rules": header.get("rules", ""), "layers": layers,
-            "facts": {k: facts[k] for k in FOUND_FACTS if k in facts}, "spaces": found.get("spaces") or {}}
+    """The bake stages' shape of found.json `found` (the parsed file, taken as found_layer.view() takes it): its `bake` section, the
+    facts and the spaces (no map hash, ADR 0255: the answers are keyed by stable room keys and hold for any map they bind in). Nothing in
+    it lies outside the view found_layer.sum_of() keys the bake by; the stamps are found_layer.stamps()'."""
+    found = found_layer.view(found)
+    return {"bake": found.get("bake") or {}, "facts": found.get("facts") or {}, "spaces": found.get("spaces") or {}}
 
 
 def found_part(found_path=None):
     """found_read() of the found layer at `found_path` (default FOUND_PATH): the one way a bake stage reads found.json."""
-    with open(found_path or FOUND_PATH) as handle:
-        return found_read(json.load(handle))
+    return found_read(found_layer.load(found_path))
 
 
 def found_bake(map_path, found_path=FOUND_PATH, allow_stale=False):
     """The client's spaces as found.json keeps them (docs/current/map-knowledge.md, "The found layer"): its `bake` section, the
-    list `tools/spaces.gd rooms` wrote before R.4's landing 8, made by `found bake-input` from the shipped layers alone, and the header
-    it was made under: (answer, {"rules", "layers": the header's layers and the bake's own}).
+    list `tools/spaces.gd rooms` wrote before R.4's landing 8, made by `found bake-input` from the shipped layers alone, and the sum of
+    the data it was baked from: (answer, {"data": found_layer.sum_of()}). The stamps judge, they are not recorded.
     Exits, saying what to run, where found.json is missing or holds no `bake`, or holds a `bake` stamped for other layers
     than the header's (an `accept` clears the stamp; a `run`
     that found the layers changed brings the header up to date and leaves the stamp): the land would be baked under
     the rooms of an old layout. `allow_stale` turns the stamp's refusal into a warning."""
     run_it = "run `./run.sh --headless --no-header --script tools/found.gd -- --map=%s bake-input`" % os.path.abspath(map_path)
     try:
-        with open(found_path) as handle:
-            found = json.load(handle)
+        found = found_layer.load(found_path)
+        stamps = found_layer.load(found_path, part=found_layer.stamps)
     except (OSError, ValueError) as error:
         sys.exit("cannot read %s (%s); give --spaces FILE" % (found_path, error))
     read = found_read(found)
     bake = read["bake"]
     if not bake.get("spaces") and not bake.get("positions"):
         sys.exit("%s has no `bake` section; %s (or give --spaces FILE)" % (found_path, run_it))
-    stamp = bake.get("layers", "")
-    layers = dict(read["layers"])
+    stamp = stamps["bake"]
+    layers = stamps.get("layers") or {}
     if not stamp or stamp != layers.get("layout_inputs", ""):
         message = ("the `bake` section of %s is stale: stamped for the layers %r, the header's are %r (found.json's spaces or "
                    "the shipped layers changed since); %s" % (found_path, stamp, layers.get("layout_inputs", ""), run_it))
         if not allow_stale:
             sys.exit(message + " (or --allow-stale-bake)")
         log("  warning: " + message)
-    layers["bake"] = stamp
-    return bake, {"rules": read["rules"], "layers": layers}
+    return bake, {"data": found_layer.sum_of(found_path)}
 
 
 def client_spaces(map_path, given, rooms, found_path=FOUND_PATH, allow_stale=False, source=None):

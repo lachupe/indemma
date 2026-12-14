@@ -14,13 +14,13 @@ where the dwarves cut it, rough where others did (the user, 2026-11-25: "orc wal
 """
 import os
 
-from bake.shared import keys
+from bake.shared import found_layer, keys
 from bake.inputs.spaces import found_part
 from bake.shared.common import PROJECT
 from bake.shared import code_ran
 
 ROOT = PROJECT
-FOUND = os.path.join(ROOT, "data", "overlays", "found.json")
+FOUND = found_layer.PATH
 
 SHELL = "shell"
 BUILDER = "builder"

@@ -11,7 +11,7 @@ import os
 from bake.layout_py import overlay_load, overlay_schema, space_ids
 from bake.layout_py.godot_values import Vector2, Vector3i, load_json, parse_json, stringify, whole_numbers
 from bake.room_rules.room_facts import overlay as room_overlay, world
-from bake.shared import vec32
+from bake.shared import found_layer, vec32
 from bake.shared.game_file import Name
 
 DETACHED_RULE = "L-4"
@@ -198,15 +198,15 @@ def room_positions(data):
 
 
 def read(path):
-    """FoundLayer.read(): found.json parsed as Godot parses it, {} where there is none. Of FoundLayer.validate() the header, the world, the
-    schema, the format and the sections are checked; each space's and room's fields are not (the found tool checks them on writing)."""
-    if not os.path.isfile(path):
-        return {}
-    with open(path, encoding="utf-8") as handle:
-        try:
-            parsed = parse_json(handle.read())
-        except ValueError as error:
-            raise NotAFoundLayer("Invalid found JSON: %s (%s)" % (path, error)) from None
+    """FoundLayer.read() for the bake: found.json's view (found_layer.load()) parsed as Godot parses it, {} where there is none. Of
+    FoundLayer.validate() the header, the world, the schema, the format and the sections are checked; each space's and room's fields are
+    not (the found tool checks them on writing). A missing or unreadable file is refused (NotAFoundLayer)."""
+    try:
+        parsed = found_layer.load(path, parse=parse_json)
+    except OSError as error:
+        raise NotAFoundLayer("%s does not read (%s); run found first" % (path, error)) from None
+    except ValueError as error:
+        raise NotAFoundLayer("Invalid found JSON: %s (%s)" % (path, error)) from None
     if not isinstance(parsed, dict) or parsed.get("world") != "mume" or parsed.get("schema") not in (overlay_schema.SCHEMA_V3, overlay_schema.SCHEMA) \
             or not isinstance(parsed.get("found"), dict) or int(parsed["found"].get("format", FORMAT)) > FORMAT \
             or any(section not in SECTIONS + ("world", "schema") for section in parsed):

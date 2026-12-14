@@ -1,6 +1,8 @@
 from __future__ import annotations
 
-FOUND = "data/overlays/found.json"
+from bake.shared import found_layer
+
+FOUND = found_layer.REL
 PROPS_AFTER = "data/overlays/readings_sides.json"
 HAND = "data/overlays/layout_hand.json"
 DEFAULTS = (FOUND, "data/overlays/regions.json", "data/overlays/pandora_seed.json", "data/overlays/relief_climbs.json",

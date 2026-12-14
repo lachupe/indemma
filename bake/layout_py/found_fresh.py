@@ -20,10 +20,10 @@ import sys
 
 from bake.inputs import readings_sides, spaces
 from bake.layout_py import map_catalogue, overlay_load, room_positions, rule_settings, space_rules_load
-from bake.shared import paths
+from bake.shared import found_layer, paths
 from bake.shared.common import PROJECT
 
-FOUND_PATH = os.path.join(PROJECT, "data", "overlays", "found.json")
+FOUND_PATH = found_layer.PATH
 WORK_DIR = os.path.join(PROJECT, ".found")
 SIDES_PATH = os.path.join(PROJECT, "data", "overlays", "readings_sides.json")
 
@@ -44,23 +44,22 @@ def current_stamps(map_path, project=PROJECT):
 
 def check_found(found_path, current):
     try:
-        with open(found_path, encoding="utf-8") as handle:
-            found = json.load(handle)
+        found = found_layer.load(found_path, part=found_layer.document)
     except (OSError, ValueError) as error:
         raise StaleAuthoring("cannot read %s (%s); run tools/found_refresh.sh" % (found_path, error))
-    read = spaces.found_read(found)
-    bake = read["bake"]
+    bake = spaces.found_read(found)["bake"]
     if not bake.get("spaces") and not bake.get("positions"):
         raise StaleAuthoring("%s has no `bake` section; run tools/found_refresh.sh" % found_path)
-    layers = dict(read["layers"])
-    stamp = bake.get("layers", "")
+    stamps = found_layer.stamps(found)
+    layers = dict(stamps.get("layers") or {})
+    stamp = stamps["bake"]
     expected = layers.get("layout_inputs", "")
     if not stamp or stamp != expected:
         raise StaleAuthoring(
             "%s `bake` section is stale (stamped %r, header layout_inputs %r); run tools/found_refresh.sh"
             % (found_path, stamp, expected)
         )
-    said = {"rules": str(read["rules"]), "rule_inputs": str(layers.get("rule_inputs", "")), "layout_inputs": expected}
+    said = {"rules": str(stamps.get("rules", "")), "rule_inputs": str(layers.get("rule_inputs", "")), "layout_inputs": expected}
     moved = [name for name in ("rules", "rule_inputs", "layout_inputs") if said[name] != current[name]]
     if moved:
         raise StaleAuthoring(
@@ -166,8 +165,7 @@ def status(map_path, found_path=FOUND_PATH, work_dir=WORK_DIR):
     lines = []
     code = 0
     try:
-        with open(found_path, encoding="utf-8") as handle:
-            found = json.load(handle)
+        found = found_layer.load(found_path, part=found_layer.document)
     except OSError:
         return 1, ["%s: none; run tools/found_refresh.sh" % found_path, diff_line(found_path, work_dir)]
     except ValueError as error:

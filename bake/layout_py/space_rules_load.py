@@ -34,12 +34,13 @@ def space_rules(settings):
         "_piece": empty_ints(), "_frame_flags": {}, "_world": -1, "_spaces": [], "_space_of_frame": {}, "_owner": empty_ints()})
 
 
-def check(found, rules_hash):
+def check(found, stamps, rules_hash):
+    """Whether the found layer `found` (its view) was made by the code's rules, by its `stamps` (found_layer.stamps())."""
     if not isinstance(found.get("found"), dict):
         return {"state": "missing", "why": "no found layer"}
-    top = found["found"]
-    if rules_hash and str(top.get("rules", "")) != rules_hash:
-        return {"state": "rules changed", "why": "made by rules %s, the code's are %s" % (str(top.get("rules", ""))[:12], rules_hash[:12])}
+    made_by = str(stamps.get("rules", ""))
+    if rules_hash and made_by != rules_hash:
+        return {"state": "rules changed", "why": "made by rules %s, the code's are %s" % (made_by[:12], rules_hash[:12])}
     return {"state": "fresh", "why": ""}
 
 
@@ -153,12 +154,12 @@ def for_load(catalogue, overlay, settings, project):
     """SpaceRulesLoad.for_load() where found.json's spaces stand for this map: its SpaceRules, found_state "stored" (or "rules
     changed" with a warning); NotStored where the space rules would have to run."""
     found = overlay.props["found"]
-    said = check(found, rule_settings.stamp(settings, project))
+    stamps = overlay.props["_found_stamps"]
+    said = check(found, stamps, rule_settings.stamp(settings, project))
     state = said["state"]
     if state == "missing":
         raise NotStored("no found layer: the space rules would run (run tools/found.gd)")
-    top = found["found"]
-    layers = top.get("layers", {}) if isinstance(top.get("layers"), dict) else {}
+    layers = stamps.get("layers", {}) if isinstance(stamps.get("layers"), dict) else {}
     made_with = str(layers.get("rule_inputs", ""))
     stored = from_found(found, catalogue.rooms, rule_settings.new())
     if not stored.props["entries"] and found.get("spaces"):

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 from bake.layout_py import found_match, layout_found, overlay_bake, overlay_load, space_ids
 from bake.layout_py.godot_values import parse_json, var_to_str
+from bake.shared import found_layer
 
 CHECK_LINES = 60
 CHECK_NAMED = 12
@@ -40,12 +41,12 @@ def read_back(stored):
     return parse_json(layout_found.layout_text(stored))
 
 
-def tool_state(map_path, project, people, stored, props=None, props_path="", answers=None):
-    """Layers 1-3 as lay_out_from() leaves them: the found tool's overlay, found.json written and read back, the answers (a found_land file)
-    where given (the check), none where not (the search)."""
+def tool_state(map_path, project, people, stored, stamps, props=None, props_path="", answers=None):
+    """Layers 1-3 as lay_out_from() leaves them: the found tool's overlay, found.json written and read back with its `stamps`
+    (found_layer.stamps() of the same file), the answers (a found_land file) where given (the check), none where not (the search)."""
     from bake.layout_py import layout_load
     return layout_load.load(map_path, project, people, props, props_path, layers=tool_layers(props_path if props is not None else ""),
-                            found=read_back(stored), found_land=answers or {}, search=not answers)
+                            found=read_back(stored), found_stamps=stamps, found_land=answers or {}, search=not answers)
 
 
 def game_state(map_path, project, people, found_land, props=None, props_path="", land=None):
@@ -98,12 +99,11 @@ def land(map_path, project, people, found_path, land_dir, out_dir, relayout, loa
     """The `land` verb: found_land.json and overlay.var into `out_dir`; the game's load (committed) handed back for its emit. `inputs` the
     step's land inputs the game's load lays the map out on (land_input.of_step, mode 8)."""
     stored = layout_found.read(found_path)
-    if not stored:
-        raise layout_found.NotAFoundLayer("found land: %s does not exist; run found first." % found_path)
-    search = tool_state(map_path, project, people, stored, props, props_path)
+    stamps = found_layer.load(found_path, part=found_layer.stamps)
+    search = tool_state(map_path, project, people, stored, stamps, props, props_path)
     searched = relayout(search)
     file = land_file(searched.layout, stored, search.catalogue, search.overlay.props["data"], land_dir)
-    check = tool_state(map_path, project, people, stored, props, props_path, file)
+    check = tool_state(map_path, project, people, stored, stamps, props, props_path, file)
     differences = land_check(searched.layout, relayout(check).layout, check.extra["placed"])
     if differences:
         raise PlacementCheckFailed(differences)

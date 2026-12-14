@@ -36,6 +36,7 @@ class FoundLand(unittest.TestCase):
         states = iter([state({"state": "searched"}), state(placed)])
         fits = iter([searched, checked])
         with mock.patch.object(found_tool.layout_found, "read", return_value=STORED), \
+                mock.patch.object(found_tool.found_layer, "load", return_value={"rules": "", "layers": {}, "bake": ""}), \
                 mock.patch.object(found_tool, "tool_state", side_effect=lambda *a, **k: next(states)), \
                 mock.patch.object(found_tool, "land_file", return_value={"fits": dict(searched)}), \
                 mock.patch.object(found_tool, "game_state", side_effect=lambda *a: state({"state": "stored"})), \
@@ -63,9 +64,8 @@ class FoundLand(unittest.TestCase):
         self.assertEqual((len(self.loaded), len(self.overlays)), (1, 1))
 
     def test_no_found_layer_is_refused(self):
-        with mock.patch.object(found_tool.layout_found, "read", return_value={}):
-            with self.assertRaises(found_tool.layout_found.NotAFoundLayer):
-                found_tool.land("map", "project", {}, "found.json", "land", self.out, None, None)
+        with self.assertRaises(found_tool.layout_found.NotAFoundLayer):
+            found_tool.land("map", "project", {}, os.path.join(self.tmp.name, "found.json"), "land", self.out, None, None)
 
 
 if __name__ == "__main__":

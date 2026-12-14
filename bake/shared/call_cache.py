@@ -32,7 +32,12 @@ def cache_dir(label):
     return store_paths.cache(os.path.join("bake-calls", label))
 
 
-def file_sha(path):
+def file_sha(path, viewed=False):
+    """The sum a call is keyed by for the file at `path`: the found layer's (bake/shared/found_layer.py sum_of(), its view of the data, ADR 0354)
+    where `path` is the stack's found layer or the call read it as one (`viewed`), else the sha256 of its bytes; "missing" where there is none."""
+    from bake.shared import found_layer
+    if viewed or found_layer.is_found(path):
+        return found_layer.sum_of(path) if os.path.isfile(path) else "missing"
     digest = hashlib.sha256()
     try:
         with open(path, "rb") as handle:
@@ -41,6 +46,17 @@ def file_sha(path):
     except OSError:
         return "missing"
     return digest.hexdigest()
+
+
+def holds(path, sha):
+    """Whether the file at `path` still sums to `sha`, as file_sha() summed it: a view's sum ("read:") by the view."""
+    return file_sha(path, viewed=sha.startswith("read:")) == sha
+
+
+def read_sha(path):
+    """file_sha() of a file a call opened: by the view where the call read it through the found layer's accessor."""
+    from bake.shared import found_layer
+    return file_sha(path, viewed=os.path.abspath(path) in found_layer.VIEWED)
 
 
 def files_under(folder):
@@ -100,7 +116,7 @@ def kept(label, args, named, outputs, call, roots=None):
         return call()
     base = _base_key(args)
     name_of, path_of = _names(roots)
-    before = {name_of(os.path.abspath(p)): file_sha(p) for p in named}
+    named_at = {name_of(os.path.abspath(p)): p for p in named}
     for path in sorted(glob.glob(os.path.join(folder, base + "-*.pkl")), key=os.path.getmtime, reverse=True):
         try:
             with open(path, "rb") as handle:
@@ -108,8 +124,8 @@ def kept(label, args, named, outputs, call, roots=None):
         except (OSError, pickle.UnpicklingError, EOFError):
             continue
         recorded = dict(entry["files"])
-        if all(recorded.get(n) == sha for n, sha in before.items()) and all(
-                (p := path_of(n)) is not None and file_sha(p) == sha for n, sha in entry["files"]) and code_ran.hit(entry.get("code")):
+        if all(n in recorded and holds(p, recorded[n]) for n, p in named_at.items()) and all(
+                (p := path_of(n)) is not None and holds(p, sha) for n, sha in entry["files"]) and code_ran.hit(entry.get("code")):
             for out, data in zip(outputs, entry["outputs"]):
                 os.makedirs(os.path.dirname(out) or ".", exist_ok=True)
                 with open(out, "wb") as handle:
@@ -125,7 +141,7 @@ def kept(label, args, named, outputs, call, roots=None):
     if (read | handed) & written:
         log("  %s: not kept (the call rewrites a file it reads)" % label)
         return value
-    files = sorted(before.items()) + sorted((name_of(p), file_sha(p)) for p in read)
+    files = sorted((n, read_sha(p)) for n, p in named_at.items()) + sorted((name_of(p), read_sha(p)) for p in read)
     data = []
     for out in outputs:
         with open(out, "rb") as handle:
@@ -152,7 +168,7 @@ def recorded(call):
     with _Record() as record:
         value = call()
     code_ran.settle()
-    return value, sorted((p, file_sha(p)) for p in record.paths if os.path.isfile(p)), code_ran.code()
+    return value, sorted((p, read_sha(p)) for p in record.paths if os.path.isfile(p)), code_ran.code()
 
 
 class TaskStore:
@@ -204,7 +220,7 @@ class TaskStore:
                 entry = pickle.load(handle)
         except (OSError, pickle.UnpicklingError, EOFError, AttributeError, ValueError):
             return MISS
-        if any(file_sha(p) != sha for p, sha in entry["files"]) or not code_ran.hit(entry.get("code")):
+        if not all(holds(p, sha) for p, sha in entry["files"]) or not code_ran.hit(entry.get("code")):
             return MISS
         self.used.add(key)
         return entry["value"]

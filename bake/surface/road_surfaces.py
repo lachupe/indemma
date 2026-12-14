@@ -36,12 +36,13 @@ import os
 import re
 
 from bake.shared import cover_codecs as cc
+from bake.shared import found_layer
 
 PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 WORDS = os.path.join(PROJECT, "data", "vocab", "road_words.json")
 MATERIALS = os.path.join(PROJECT, "data", "overlays", "readings_materials.json")
 STORED = os.path.join(PROJECT, "data", "world", "readings")
-FOUND = os.path.join(PROJECT, "data", "overlays", "found.json")
+FOUND = found_layer.PATH
 
 ROAD_TERRAINS = ("FIELD", "HILLS", "MOUNTAINS", "BRUSH", "ROAD", "FOREST", "SHALLOW", "CITY")
 TERRAIN_DEFAULT = {"ROAD": "dirt", "FIELD": "dirt", "FOREST": "dirt", "BRUSH": "dirt", "SHALLOW": "mud", "HILLS": "gravel",
@@ -146,12 +147,10 @@ def lc3_road(reading):
 def recorded_streets(path=FOUND):
     """{room id: what its street is laid in} of every CITY room: found.json's `bake.streets`, shipped by the found refresh's bake step
     (bake/steps/bake_answer.gd, MaterialRule.street_floor(), the one rule; "" its paving, here "flags"). {} where the record holds none
-    yet (a found layer from before FIX.800 step 7: no street looks; the next refresh writes them)."""
-    try:
-        from bake.inputs.spaces import found_part
-        streets = found_part(path)["bake"].get("streets") or {}
-    except (OSError, ValueError):
-        return {}
+    yet (a found layer from before FIX.800 step 7: no street looks; the next refresh writes them). A missing or unreadable found layer
+    is refused."""
+    from bake.inputs.spaces import found_part
+    streets = found_part(path)["bake"].get("streets") or {}
     return {str(k): (str(v) or "flags") for k, v in streets.items()}
 
 

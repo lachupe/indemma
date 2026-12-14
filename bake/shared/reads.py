@@ -63,7 +63,7 @@ class Recording:
     def _made(self, path):
         self.created.add(path)
         self._absent.discard(path)
-        for kind in ("f", "s", "l"):
+        for kind in ("f", "s", "l", "v"):
             self._reads.pop((kind, path), None)
 
     def _look(self, path, stamp):
@@ -278,9 +278,16 @@ def _wrote(path):
 
 def touch(path, kind="f"):
     """A read of `path` named by the code that makes it for its caller (a loader's cache serving it from memory, a runner function handed the
-    path): every recording running now holds it, whoever's frame names it. `kind`: "f" its bytes, "s" whether it is there."""
+    path): every recording running now holds it, whoever's frame names it. `kind`: "f" its bytes, "s" whether it is there, "v" the found
+    layer's view of it (viewed()): its sum_of(), which stands for the file's bytes and stat."""
     if _ACTIVE:
         _add(kind, path)
+
+
+def viewed(path):
+    """A read of the found layer at `path` as its view (bake/shared/found_layer.py load()): kind "v", whose by the frames as an open's is."""
+    if _ACTIVE:
+        _read("v", path)
 
 
 def _audit(event, args):
@@ -419,9 +426,17 @@ def file_sha(path):
 
 
 def digest(kind, path):
-    """What a read sees now: a file's sha256, a path's kind and size, a folder's names; "none" where nothing is."""
+    """What a read sees now: a file's sha256, a path's kind and size, a folder's names, the found layer's view sum (kind "v"); "none"
+    where nothing is."""
+    if kind == "v":
+        if not os.path.isfile(path):
+            return "none"
+        from bake.shared import found_layer
+        return found_layer.sum_of(path)
     if kind == "f":
-        return file_sha(path) if os.path.isfile(path) else "none"
+        if not os.path.isfile(path):
+            return "none"
+        return file_sha(path)
     if kind == "s":
         stamp = _stamp(path)
         if stamp is None:
@@ -482,15 +497,17 @@ def _path_of(name, paths):
 
 def fingerprint(reads, names=None, leave=()):
     """[[kind, name, digest]] of the reads ({(kind, path): stamp at the read}), sorted; what ignored() names and the paths under
-    `leave` (inputs keyed by value) left out. `names` ({path: name}): a path the run was handed goes by its name, a path under a handed
+    `leave` (inputs keyed by value) left out, and the bytes and stat of a file read as the found layer's view (kind "v", which stands
+    for them). `names` ({path: name}): a path the run was handed goes by its name, a path under a handed
     folder by `name/rest`, a folder above a handed path by `name/..`, and a file of the scratch folder beside or below such a folder (a
     handed file's twin) by `name/../rest`: where the run was handed its files is no part of what it read."""
     name_of = _namer({os.path.abspath(p): n for p, n in (names or {}).items()}, os.path.abspath(paths.scratch(create=False)))
     leave = [os.path.abspath(p) for p in leave]
     held = machinery()
+    viewed = {path for kind, path in reads if kind == "v"}
     out = []
     for (kind, path), stamp in sorted(reads.items()):
-        if ignored(path, kind, held) or _under(path, leave):
+        if ignored(path, kind, held) or _under(path, leave) or (kind in ("f", "s") and path in viewed):
             continue
         now = digest(kind, path)
         if kind == "f" and stamp != _stamp(path):

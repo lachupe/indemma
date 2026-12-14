@@ -19,7 +19,7 @@ import os
 import re
 
 from bake.room_rules import model_pool
-from bake.shared import vocab
+from bake.shared import found_layer, vocab
 from bake.room_rules.model_pool import installed, pieces_of, records  # noqa: F401
 from bake.shared.paths import ROOT
 
@@ -209,9 +209,9 @@ def outside_none(found=None, hand=None):
     over the sea off the White Ship's deck."""
     out = set()
     from bake.inputs.spaces import found_part
-    found = found or os.path.join(ROOT, "data", "overlays", "found.json")
+    found = found or found_layer.PATH
     hand = hand or os.path.join(ROOT, "data", "overlays", "layout_hand.json")
-    layers = [found_part(found)["spaces"] if os.path.exists(found) else {}]
+    layers = [found_part(found)["spaces"]]
     if os.path.exists(hand):
         with open(hand, encoding="utf-8") as handle:
             layers.append(json.load(handle).get("spaces") or {})

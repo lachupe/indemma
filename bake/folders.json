@@ -22,6 +22,7 @@
     "bake.shared.godot_bytes",
     "bake.shared.godot_read",
     "bake.shared.godot_variant",
+    "bake.shared.found_layer",
     "bake.shared.grid",
     "bake.shared.ground_reach",
     "bake.shared.hand_layer_files",

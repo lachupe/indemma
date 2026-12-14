@@ -25,7 +25,7 @@ RAW_SIZE = struct.Struct("<I")
 
 
 def code_stamp(root=manifest.PROJECT):
-    return {rel: manifest.file_sha(os.path.join(root, rel)) for rel in manifest.gd_files(PRODUCER, DRESSING, HARNESS, root=root)}
+    return {rel: manifest.code_sha(os.path.join(root, rel)) for rel in manifest.gd_files(PRODUCER, DRESSING, HARNESS, root=root)}
 
 
 def code_key(stamp):

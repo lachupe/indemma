@@ -26,6 +26,7 @@ import json
 import os
 import sys
 
+from bake.shared import found_layer
 from bake.side_pieces import side_miniature as smi
 from bake.tools import place_walls_census as pw
 
@@ -138,19 +139,18 @@ def run(world, map_path, found_path):
     from bake.shared import mapxml
     with gzip.open(os.path.join(world, "edges.json.gz"), "rt", encoding="utf-8") as handle:
         table = json.load(handle)
-    with open(found_path, encoding="utf-8") as handle:
-        found = json.load(handle)
+    found = found_layer.load(found_path)
     cells = {m.id: (m.x, m.y) for m in mapxml.rooms_of(map_path)} if map_path else {}
     head, rec = pw.read_pieces(os.path.join(world, "side_pieces.bin"))
     return census(table, found, head, rec, cells)
 
 
 def main(argv=None):
-    from bake.shared import mapxml, paths as store_paths
+    from bake.shared import mapxml
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--world", default="")
     ap.add_argument("--map", default="")
-    ap.add_argument("--found", default=os.path.join(store_paths.ROOT, "data", "overlays", "found.json"))
+    ap.add_argument("--found", default=found_layer.PATH)
     ap.add_argument("--rooms", default="")
     ap.add_argument("--examples", type=int, default=12)
     ap.add_argument("--json", action="store_true")

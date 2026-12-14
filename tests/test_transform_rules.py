@@ -61,6 +61,7 @@ READINGS = {
     "mm:9": {"verdicts": {"elevation": ["pit", "implied", "a pit"]}},     # a pit's ring: bake.json's step_max
 }
 LAYERS = {
+    "data/overlays/found.json": {"spaces": {}, "facts": {}},
     "data/overlays/regions.json": {"areas": {"the Shire": {"region": "shire"}, "Bree": {"region": "bree"}},
                                    "regions": {"bree": {"culture": "mannish"}}},
     "data/overlays/layout_hand.json": {"rooms": {"mume:103": {"culture": "dwarven"}}},

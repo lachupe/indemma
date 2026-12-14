@@ -386,18 +386,14 @@ STEP_DEPTH = 1.3314 / 2.7986
 def model_sides(path=None):
     """{"room:dir"} of every side a way-in model stands on (FIX.381): found.json `bake.inputs.spaces[*].portals` with look "model", the list the
     client's MapLayout.portals_from() draws the models from (openings: CaveMouth, HillDoor). The bake lays no mouth, frame or lintel there."""
-    import os
-    from bake.shared.common import PROJECT
-    return _model_sides_at(path or os.path.join(PROJECT, "data", "overlays", "found.json"))
+    from bake.shared import found_layer
+    return _model_sides_at(path or found_layer.PATH)
 
 
 @code_ran.memo()
 def _model_sides_at(path):
-    try:
-        from bake.inputs.spaces import found_part
-        spaces = found_part(path)["bake"].get("spaces") or {}
-    except (OSError, ValueError):
-        spaces = {}
+    from bake.inputs.spaces import found_part
+    spaces = found_part(path)["bake"].get("spaces") or {}
     return {"%s:%s" % (p.get("room"), p.get("dir")) for s in spaces.values() for p in s.get("portals") or () if p.get("look") == "model"}
 
 
