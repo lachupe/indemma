@@ -26,32 +26,36 @@ static func folder_for(name: String) -> String:
 	return OS.get_user_data_dir().path_join("baked-fixture-%s-%d" % [name, OS.get_process_id()])
 
 
-static func bake(map_path: String, edited_overlay: String, folder: String, layers: Array[String] = []) -> String:
-	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, false, edited_overlay, false, layers)
-	if not laid.error.is_empty():
-		return laid.error
+static func _layer_pair(path: String) -> Array[String]:
+	return [path, path if path.begins_with("res://") else ProjectSettings.globalize_path(path)]
+
+
+static func bake(map_path: String, edited_overlay: String, folder: String, layers: Array[String] = [], land_dir: String = "") -> String:
 	DirAccess.make_dir_recursive_absolute(folder)
-	var laid_out: String = layout_file(laid.catalogue, folder)
-	if not laid_out.is_empty():
-		return laid_out
-	var wrote: String = overlay_file(laid.overlay, laid.catalogue, folder)
-	if not wrote.is_empty():
-		return wrote
-	var table: String = _table(laid.catalogue, laid.overlay)
-	_python(ROOMS_STEP, ["--table=" + table, "--folder=" + ProjectSettings.globalize_path(folder)])
-	var refused: String = _edges_refused(laid.catalogue)
-	if not refused.is_empty():
-		return refused
-	_write_edges(_edge_map(laid.catalogue, laid.overlay), folder, _fine_land(laid.catalogue))
-	var edge_table: Variant = _json(folder.path_join(BakedEdges.NAME))
-	if not edge_table is Dictionary:
-		return "the made-up map's edge table cannot be read: " + folder
-	var rules: bool = WayRules.rules_on()
-	var ways_laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, false, edited_overlay, true, layers, edge_table)
-	var wrote_ways: String = ways_laid.error if not ways_laid.error.is_empty() else _write_ways(ways_laid.catalogue, _ways_map(ways_laid.catalogue, _edge_doc(ways_laid.catalogue, ways_laid.overlay)), folder)
-	WayRules.use_rules(rules)
+	var arguments: Array[String] = [
+		"--bake=" + ProjectSettings.globalize_path(folder),
+		"--map=" + ProjectSettings.globalize_path(map_path),
+	]
+	if not edited_overlay.is_empty():
+		var pair: Array[String] = _layer_pair(edited_overlay)
+		arguments.append("--edited=" + pair[0])
+		arguments.append("--edited-file=" + pair[1])
+	if not layers.is_empty():
+		for layer: String in layers:
+			var pair: Array[String] = _layer_pair(layer)
+			arguments.append("--layer=" + pair[0])
+			arguments.append("--layer-file=" + pair[1])
+	var selected_land: String = land_dir if not land_dir.is_empty() else BakeFolder.folder()
+	if not selected_land.is_empty():
+		arguments.append("--land=" + ProjectSettings.globalize_path(selected_land))
+	if not BakeFolder.story_on():
+		arguments.append("--no-story")
+	var printed: Array = []
+	var code: int = OS.execute("python3", ["-c", ROOMS_STEP, ProjectSettings.globalize_path("res://")] + arguments, printed, true)
 	WorldPack.forget()
-	return wrote_ways
+	if code != 0:
+		return "".join(printed).strip_edges()
+	return ""
 
 
 static func _write_layout_state(catalogue: MapCatalogue, path: String) -> String:
@@ -193,7 +197,7 @@ static func land(layout: MapLayout, sampler: Callable, sea: Array[Vector2i] = []
 	held.reads = sampler
 	held.land_cells = read["facts"]
 	held.side_banks = rows_of(LandRead.SIDE_BANKS, {"schema": 1, LandRead.BANKS: banks})
-	LayoutLand.set_land(layout, held.height_at)
+	LandRead.take_land(layout, held.height_at)
 
 
 static func land_box(layout: MapLayout) -> Array[int]:
@@ -297,10 +301,50 @@ static func _fine_land(catalogue: MapCatalogue) -> String:
 
 
 static func _land_key(land_dir: String) -> String:
-	if land_dir.is_empty():
-		return ""
-	var meta: String = land_dir.path_join(BakeFolder.WORLD)
-	return FileAccess.get_sha256(meta) if FileAccess.file_exists(meta) else land_dir
+	return land_key(land_dir)
+
+
+static func land_key(land_dir: String) -> String:
+	var hashing := HashingContext.new()
+	hashing.start(HashingContext.HASH_SHA256)
+	hashing.update(("dir=%s\nstory=%s\n" % [land_dir, str(BakeFolder.story_on())]).to_utf8_buffer())
+	if land_dir.is_empty() or not DirAccess.dir_exists_absolute(land_dir):
+		return hashing.finish().hex_encode()
+	var seen: Dictionary = {}
+	var add_name: Callable = func(name: String) -> void:
+		if name.is_empty():
+			return
+		var path: String = land_dir.path_join(name)
+		if FileAccess.file_exists(path):
+			seen[name] = path
+		if name.ends_with(".json") or name.ends_with(".json.gz"):
+			var twin_name: String = WorldPack.twin_of(name)
+			var twin_path: String = land_dir.path_join(twin_name)
+			if FileAccess.file_exists(twin_path):
+				seen[twin_name] = twin_path
+	for name: String in BakeFolder.NAMED:
+		add_name.call(name)
+	for name: String in [BakeFolder.WAYS, BakeFolder.PEOPLE, BakeFolder.FRONT_STAIRS, BakeFolder.CAVE_SHELL,
+			LandCellFacts.FILE, LandRead.SIDE_BANKS]:
+		add_name.call(name)
+	for name: String in DirAccess.get_files_at(land_dir):
+		if name.ends_with(".json"):
+			add_name.call(name)
+	var world_path: String = land_dir.path_join(BakeFolder.WORLD)
+	var meta: Variant = WorldPack.read(world_path) if FileAccess.file_exists(WorldPack.twin_of(world_path)) else _json(world_path)
+	if meta is Dictionary:
+		for section: Variant in (meta as Dictionary).values():
+			if section is Dictionary:
+				for field: String in ["file", "document"]:
+					var ref: Variant = (section as Dictionary).get(field)
+					if ref is String and not (ref as String).is_empty():
+						add_name.call(ref as String)
+	var names: Array = seen.keys()
+	names.sort()
+	for name: Variant in names:
+		var path: String = str(seen[name])
+		hashing.update(("%s %s\n" % [str(name), FileAccess.get_sha256(path)]).to_utf8_buffer())
+	return hashing.finish().hex_encode()
 
 
 static func _sampled_land(layout: MapLayout) -> Dictionary:
@@ -457,10 +501,6 @@ static func _edges_refused(catalogue: MapCatalogue) -> String:
 	return ""
 
 
-static func _edge_map(catalogue: MapCatalogue, overlay: MapOverlay) -> String:
-	return JSON.stringify(_edge_doc(catalogue, overlay), "", true, true)
-
-
 static func _edge_doc(catalogue: MapCatalogue, overlay: MapOverlay) -> Dictionary:
 	var bake_overlay: MapOverlay = baking(overlay if overlay != null else MapOverlay.new())
 	catalogue.layout.build_incoming()
@@ -509,26 +549,11 @@ static func ways_key() -> String:
 
 static func _key_of(files: Array[String]) -> String:
 	files.sort()
-	var stamps := HashingContext.new()
-	stamps.start(HashingContext.HASH_SHA256)
-	for path: String in files:
-		stamps.update(("%s %d\n" % [path, FileAccess.get_modified_time(path)]).to_utf8_buffer())
-	var folder: String = OS.get_user_data_dir().path_join(CACHE)
-	var memo: String = folder.path_join("code-" + stamps.finish().hex_encode() + ".key")
-	if FileAccess.file_exists(memo):
-		return FileAccess.get_file_as_string(memo)
 	var hashing := HashingContext.new()
 	hashing.start(HashingContext.HASH_SHA256)
 	for path: String in files:
 		hashing.update(("%s %s\n" % [path, FileAccess.get_sha256(path)]).to_utf8_buffer())
-	var key: String = hashing.finish().hex_encode()
-	DirAccess.make_dir_recursive_absolute(folder)
-	var making: String = memo + "-%d" % OS.get_process_id()
-	var file := FileAccess.open(making, FileAccess.WRITE)
-	file.store_string(key)
-	file.close()
-	DirAccess.rename_absolute(making, memo)
-	return key
+	return hashing.finish().hex_encode()
 
 
 static func _gather(folder: String, suffix: String, into: Array[String]) -> void:

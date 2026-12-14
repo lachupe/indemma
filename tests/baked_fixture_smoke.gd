@@ -24,7 +24,36 @@ func run() -> void:
 		OS.set_environment(key, kept)
 	else:
 		OS.unset_environment(key)
+	_check_keys()
 	end_test(1 if failed else 0)
+
+func _write_text(path: String, text: String) -> void:
+	var file := FileAccess.open(path, FileAccess.WRITE)
+	file.store_string(text)
+	file.close()
+
+func _check_keys() -> void:
+	var dir_a: String = test_path("land-key-a")
+	var dir_b: String = test_path("land-key-b")
+	DirAccess.make_dir_recursive_absolute(dir_a)
+	DirAccess.make_dir_recursive_absolute(dir_b)
+	_write_text(dir_a.path_join(BakeFolder.WORLD), "{}")
+	_write_text(dir_b.path_join(BakeFolder.WORLD), "{}")
+	var key_a: String = BakedFixture.land_key(dir_a)
+	var key_b: String = BakedFixture.land_key(dir_b)
+	check(key_a != key_b, "land_key distinguishes different folders with identical files")
+	_write_text(dir_a.path_join(BakeFolder.HEIGHTS), "{\"rooms\":{}}")
+	var key_heights: String = BakedFixture.land_key(dir_a)
+	check(key_heights != key_a, "land_key changes when heights.json is added")
+	_write_text(dir_a.path_join(BakeFolder.WAYS), "ways-a")
+	var key_ways: String = BakedFixture.land_key(dir_a)
+	check(key_ways != key_heights, "land_key changes when ways.json.gz is added")
+	var sample: String = dir_a.path_join("sample.txt")
+	_write_text(sample, "one")
+	var hash_one: String = BakedFixture._key_of([sample])
+	_write_text(sample, "two")
+	var hash_two: String = BakedFixture._key_of([sample])
+	check(hash_one != hash_two, "_key_of hashes file contents directly without an mtime memo")
 
 func failing_body(key: String) -> bool:
 	await process_frame
