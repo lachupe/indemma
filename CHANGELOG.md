@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-14 — The top of the burial mound west of the burial grounds now sits one cell west of the chamber below it.
+
 ## 2026-12-14 — Status board tracks now keep finished tickets in a Done / Archive folder and show refreshed track summaries.
 
 ## 2026-12-14 — FIX.1136's text names the X lock file without a machine path.
@@ -294,5 +296,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-09 — Walls turn see-through only where they stand between the camera and the figure, and a miniature's walls no longer ghost all at once when the camera is close.
 
 ## 2026-12-09 — The acceptance page shows a room for every ticket whose record names its picture rooms (30 tickets had none).
-
-## 2026-12-09 — Interface sounds: clicks, windows opening and closing, pages and alerts, with their own switch.
