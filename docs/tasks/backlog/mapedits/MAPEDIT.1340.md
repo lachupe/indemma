@@ -120,3 +120,11 @@ for these room keys, record the authored edit/provenance and undo, and link the
 shared batch checks/gate. Keep this ticket's visual acceptance separate.
 
 Outcome / batch / undo / visual acceptance: pending.
+
+## Triage note (2026-12-14, neon2)
+
+Not a clean single-room edit; left open for its own ticket work:
+
+- **2-room shape / `112028` clash:** `112026` occupies `x in [599.5, 600.0]` (`at [599.75, -75]`, `size [0.5, 1]`), and `112027` (`west -> 112026`) occupies `x in [600.0, 600.5]` (`at [600.25, -75]`, `size [0.5, 1]`). Growing `112027` east to a full `[1, 1]` cell while still meeting `112026` at `x = 600.0` requires `at [600.5, -75]` (`x in [600.0, 601.0]`), which half-overlaps room `112028` (`Crumbling Edge of a Chasm`, `DEATHTRAP`, `north -> 111686`) at MMapper cell `[601, -75]` (`x in [600.5, 601.5]`). `MapLayout.taken_by()` / `OpsClashes` does not filter out deathtraps, and `112028` owns a land core `[7689, 7694, 2049, 2054]` in `heights.json`. Making it clash-free requires also moving or shrinking `112028` (e.g., `[601.5, -75]` into empty `(602, -75)`, still meeting `111686` north along `[601.0, 601.5]`).
+- **Hand tie & sibling ticket:** `112027` carries `side:112027.E` in `data/overlays/sides_hand.json` (`mapedit1137-1138-chasm-walls`, `FIX.798` Call C: `side_hand.faces_across()` uses integer cell coordinates to enforce `112028` +6.0 over `112027`), and sibling ticket `MAPEDIT.1341` (filed 54s later at `112027`) asks to rework the chasm walls and neighbour heights.
+- **Spec ownership:** `112027` is currently owned by `tools/place_by_hand/hand_20261119_emyn_nu_fuin.json`; `tools/place_by_hand.py move` only changes `at`, not `size`.
