@@ -34,10 +34,15 @@ def cache_dir(label):
 
 def file_sha(path, viewed=False):
     """The sum a call is keyed by for the file at `path`: the found layer's (bake/shared/found_layer.py sum_of(), its view of the data, ADR 0354)
-    where `path` is the stack's found layer or the call read it as one (`viewed`), else the sha256 of its bytes; "missing" where there is none."""
+    where `path` is the stack's found layer or the call read it as one (`viewed`), else the sha256 of its bytes; a folder (the map seed) by
+    the names and sums of every file under it, so that a call keyed by the folder is keyed by its files even where it read them from a
+    memo of this process and opened none; "missing" where there is none."""
     from bake.shared import found_layer
     if viewed or found_layer.is_found(path):
         return found_layer.sum_of(path) if os.path.isfile(path) else "missing"
+    if os.path.isdir(path):
+        rows = [(os.path.relpath(p, path).replace(os.sep, "/"), file_sha(p)) for p in files_under(path)]
+        return "folder:" + hashlib.sha256(json.dumps(rows).encode()).hexdigest()
     digest = hashlib.sha256()
     try:
         with open(path, "rb") as handle:

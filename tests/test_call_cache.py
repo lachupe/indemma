@@ -136,6 +136,26 @@ class CallCacheTest(unittest.TestCase):
         kept()
         self.assertEqual(self.calls, 2)
 
+    def test_a_named_folder_is_keyed_by_its_files_though_the_call_opens_none(self):
+        """A call handed the map seed (a folder) may read it from a memo of its process and open no file of it: the folder's files key it."""
+        seed = os.path.join(self.dir, "map")
+        os.makedirs(os.path.join(seed, "rooms"))
+        room = os.path.join(seed, "rooms", "000.txt")
+        with open(room, "w") as handle:
+            handle.write("room one")
+
+        def call():
+            self.calls += 1
+            return {"n": self.calls}
+        kept = lambda: call_cache.kept("test", [1], [seed], [], call, call_cache.roots(map_path=seed))  # noqa: E731
+        kept()
+        kept()
+        self.assertEqual(self.calls, 1)
+        with open(room, "w") as handle:
+            handle.write("room moved")
+        kept()
+        self.assertEqual(self.calls, 2)
+
     def test_a_task_store_reads_back_only_what_reads_the_same(self):
         """TaskStore: an entry is a task's name, its arguments and the store's named files; it hits only while the files the task read still read
         the same; prune() never removes what the run used."""
