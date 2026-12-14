@@ -91,6 +91,7 @@ class Run(unittest.TestCase):
         self.readings = os.path.join(self.tmp.name, "readings")
         os.makedirs(self.readings)
         self.write_readings([WELL_READING, {"key": KEYS[2]}, {"key": KEYS[3]}])
+        self.write_layer("found.json", {"spaces": {}, "facts": {}})
         self.store = Store(os.path.join(self.tmp.name, "pieces.sqlite"))
         transform_props.RUN["map"] = self.seed
 
