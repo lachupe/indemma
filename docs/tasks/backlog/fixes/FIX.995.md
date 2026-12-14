@@ -110,9 +110,10 @@ in fine_field_stage and after planes (it reads the receipts the story made, not 
 - The other whole-file reads of every window: heights_hand.json (arg:statements), terrain_facts_hand.json (arg:facts_hand),
   landmarks_hand.json, gems_hand.json, sides_hand.json and readings_sides.json (still read whole by the sea-cliff reader; layout_hand.json
   keyed like readings.json since fix/land-windows-per-room: its rooms' solve rows per room, its house lines whole), pandora_areas/match, terrain_facts.json, relief.json, land_hand.json and the land_compile inputs in `before`.
-- The settle (arg:settle) and reading_facts.json (arg:readings): regenerated each run from all layers; per-room parts not keyed.
-- Whole-value members of `shared`: spaces, spaces_source's realised/land_rooms/levels/space_levels, paths, moved, shaped: one space,
-  path or hand position anywhere moves every key; key them per window.
+- reading_facts.json (arg:readings) and the store's terrain fact, relief and fact pieces (`small_inputs`): whole; per-room parts not keyed.
+- Done in fix/land-settle-per-room: the settle is keyed per room (bake/land/settle_rows.py: the storey decision, rivers under a deck
+  and settle floors by room, each chasm by the rooms it names), the spaces per window (those naming a room of the window or a room its
+  exits lead to), and paths, moved, shaped and spaces_source are withheld from the window's solve, which takes none of them.
 
 ## Handoff / resume
 

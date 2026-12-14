@@ -642,6 +642,7 @@
     "bake.land.sea_rules",
     "bake.land.set_in",
     "bake.land.settle",
+    "bake.land.settle_rows",
     "bake.land.solve_regions",
     "bake.land.solve_stage",
     "bake.land.story",

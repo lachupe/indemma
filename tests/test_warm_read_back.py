@@ -98,6 +98,7 @@ class Fixture:
         cls.overlays = os.path.join(home, "overlays")
         cls.readings = {"rooms": {}}
         cls.found = found_layer()
+        cls.settle = {"natural": {}, "house_floors": [], "deck_fronts": {}}
         write_json(os.path.join(cls.overlays, "readings.json"), cls.readings)
         cls.layout = {"rooms": {}, "spaces": {}}
         write_json(os.path.join(cls.overlays, "layout_hand.json"), cls.layout)
@@ -110,7 +111,7 @@ class Fixture:
                       mock.patch.object(world_bake, "log", lambda *a: None), mock.patch.object(arda_cache, "log", lambda *a: None),
                       *(mock.patch.object(stage, "log", lambda *a: None) for stage in (read_stage, fit_stage, solve_stage, land_stage)),
                       mock.patch.object(hand_layer_files, "OVERLAYS", cls.overlays),
-                      mock.patch.object(settle_input, "document", lambda *a, **k: {"natural": {}, "house_floors": [], "deck_fronts": {}})):
+                      mock.patch.object(settle_input, "document", lambda *a, **k: copy.deepcopy(cls.settle))):
             patch.start()
             cls.addClassCleanup(patch.stop)
 
@@ -281,7 +282,8 @@ class KeyedByValue(Fixture, unittest.TestCase):
     """A window is solved again only when a value its solve takes changed: a hand entry that moves no height (a room's `materials`, a
     layout's `wall_kit`) and a found refresh that rewrites only found.json's header read every window back; an `elevation` (the readings' or
     the layout's), a hand `waterfall`, a sea cliff's `side_kinds` or a room's position in found.json's `bake` solves the windows holding that
-    room, and no other; a house line of the layout's spaces is taken whole by every window."""
+    room, and no other, as does a settle row of one room (its storey, a settle floor), a second room moved in found.json's `bake` and a space
+    (the windows holding its rooms or a room with a way into them); a house line of the layout's spaces is taken whole by every window."""
 
     @classmethod
     def setUpClass(cls):
@@ -293,9 +295,11 @@ class KeyedByValue(Fixture, unittest.TestCase):
         blocks = self.warm["real"][0].blocks
         return sorted({b for b in blocks for n in rooms if solve_regions.in_window({"x": 5 * n, "y": 0}, b)})
 
-    def solving_after(self, readings=None, found=None, layout=None):
-        kept_readings, kept_found, kept_layout = (copy.deepcopy(type(self).readings), copy.deepcopy(type(self).found),
-                                                  copy.deepcopy(type(self).layout))
+    def solving_after(self, readings=None, found=None, layout=None, settle=None):
+        kept_readings, kept_found, kept_layout, kept_settle = (copy.deepcopy(type(self).readings), copy.deepcopy(type(self).found),
+                                                               copy.deepcopy(type(self).layout), copy.deepcopy(type(self).settle))
+        if settle is not None:
+            type(self).settle = settle
         if readings is not None:
             write_json(os.path.join(self.overlays, "readings.json"), readings)
         if layout is not None:
@@ -308,6 +312,7 @@ class KeyedByValue(Fixture, unittest.TestCase):
             write_json(os.path.join(self.overlays, "readings.json"), kept_readings)
             write_json(os.path.join(self.overlays, "layout_hand.json"), kept_layout)
             type(self).found = kept_found
+            type(self).settle = kept_settle
             self.bake()
         for name in PASSES:
             self.assertEqual(edited[name][0].blocks, self.warm[name][0].blocks, name)
@@ -353,6 +358,27 @@ class KeyedByValue(Fixture, unittest.TestCase):
         edited = self.solving_after(layout={"rooms": {}, "spaces": {"s1": {"house_model": "mill", "rooms": ["mm:38"]}}})
         for name in PASSES:
             self.assertEqual(edited[name][0].solving, edited[name][0].blocks, name)
+
+    def test_a_settle_floor_of_one_room_solves_the_windows_holding_it(self):
+        edited = self.solving_after(settle=dict(self.settle, bridges=["38"]))
+        self.assert_solving(edited, self.holding(38))
+
+    def test_a_storey_decision_of_one_room_solves_the_windows_holding_it(self):
+        decided = {"storeys": {"38": {"storey": 1, "was": 0}}, "dropped": [], "squeezed": [], "occupied": []}
+        edited = self.solving_after(settle=dict(self.settle, storeys=decided))
+        self.assert_solving(edited, self.holding(38))
+
+    def test_a_second_room_moved_in_founds_bake_solves_only_its_windows(self):
+        found = found_layer()
+        found["bake"]["positions"]["60"] = [301, 0, 0]
+        edited = self.solving_after(found=found)
+        self.assert_solving(edited, self.holding(60))
+
+    def test_a_space_solves_the_windows_holding_its_rooms_or_a_way_into_them(self):
+        found = found_layer()
+        found["bake"]["spaces"] = {"space:test": {"rooms": ["20"], "front": "19 east", "footprint": [], "portals": []}}
+        edited = self.solving_after(found=found)
+        self.assert_solving(edited, self.holding(19, 20, 21))
 
     def test_a_hand_waterfall_solves_the_windows_holding_its_top_and_the_rooms_beside_it(self):
         edited = self.solving_after(readings=self.entry(1, waterfall={"origin": "hand", "role": "top", "side": "east"}))

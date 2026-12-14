@@ -23,7 +23,8 @@ import os
 import pickle
 import weakref
 
-from bake.land import land_pieces
+from bake.land import land_pieces, settle_rows
+from bake.land.window_shared import WITHHELD
 from bake.shared import code_ran, reads
 from bake.inputs.rect_points import drawn_cell
 
@@ -106,30 +107,39 @@ def _falls(rows):
     return {layer: row["waterfall"] for layer, row in sorted((rows or {}).items()) if "waterfall" in row}
 
 
-def window_keys(blocks_, rooms, body, land, shared, hand=None):
+def window_keys(blocks_, rooms, body, land, shared, hand=None, settle=None, spaces=None):
     """{block: the sha256 of the values its window's solve is handed}: `shared` (what every window takes whole) and, per room drawn in the
     window, its record, whether the main body holds it, its landform row, the earlier pass's floor shift (`shared["story_shifts"]`;
-    whether the pass was handed shifts at all is shared) and what it takes from the hand's layers (hand_of(); `hand`: {room id:
-    {layer: hand_layers.solve_rows() row}}), the libraries' versions (land_pieces.libraries()), plus the landform objects naming one of those rooms.
-    The files the solve reads are not here: Regions keeps them (bake/shared/reads.py)."""
-    shifts, hand = shared.get("story_shifts") or {}, hand or {}
+    whether the pass was handed shifts at all is shared), what it takes from the hand's layers (hand_of(); `hand`: {room id:
+    {layer: hand_layers.solve_rows() row}}) and from the settle (`settle`: settle_rows.solve_part(); its room_rows() row), the libraries'
+    versions (land_pieces.libraries()), plus the landform objects and the settle's chasms (settle_rows.fall_rows()) naming one of those rooms,
+    and the spaces (`spaces`: {id: space}) naming one of those rooms or a room their exits lead to (a way into a space is heard through its
+    front room: spaces.cut_off_ways()). The files the solve reads are not here: Regions keeps them (bake/shared/reads.py)."""
+    shifts, hand, settle = shared.get("story_shifts") or {}, hand or {}, settle or {}
     common = _sha(dict(shared, story_shifts=shared.get("story_shifts") is not None, libraries=land_pieces.libraries()))
-    body = set(body)
-    room_sha = {i: _sha([r, i in body, land.rows.get(i), shifts.get(i), hand_of(i, r, hand)]) for i, r in rooms.items()}
+    body, settled = set(body), settle_rows.room_rows(settle)
+    room_sha = {i: _sha([r, i in body, land.rows.get(i), shifts.get(i), hand_of(i, r, hand), settled.get(i)]) for i, r in rooms.items()}
     objects = [(_ids_of(item), _sha(item)) for name in ("hills", "canyons", "crests", "saddles") for item in (getattr(land, name, None) or [])]
+    falls = [(ids, _sha(group)) for ids, group in settle_rows.fall_rows(settle, rooms)]
+    held = [(_ids_of(space) | {str(sid)}, _sha([sid, space])) for sid, space in sorted((spaces or {}).items())]
     keys, cells = {}, {i: drawn_cell(r) for i, r in rooms.items()}
     for block in blocks_:
         (bx, by), lo, hi = block, -HALO_CELLS, REGION_CELLS + HALO_CELLS
         inside = {i for i, (x, y) in cells.items() if lo <= x - bx * REGION_CELLS < hi and lo <= y - by * REGION_CELLS < hi}
+        reach = inside | {str(j) for i in inside for _, targets, _ in rooms[i].get("exits") or () for j in targets}
         keys[block] = _sha({"shared": common, "block": list(block), "rooms": [[i, room_sha[i]] for i in sorted(inside)],
-                            "land_objects": [sha for ids, sha in objects if ids & inside]})
+                            "land_objects": [sha for ids, sha in objects if ids & inside],
+                            "falls": [sha for ids, sha in falls if ids & inside],
+                            "spaces": [sha for ids, sha in held if ids & reach]})
     return keys
 
 
 def _solve_block(solve_one, ctx, block):
     with open(os.devnull, "w") as quiet, contextlib.redirect_stdout(quiet), reads.recording() as rec:
         mine = copy.copy(ctx)
-        for name in ("rooms", "spaces", "spaces_source", "recipe"):
+        for name in WITHHELD:
+            setattr(mine, name, None)
+        for name in ("rooms", "spaces", "recipe"):
             setattr(mine, name, copy.deepcopy(getattr(ctx, name)))
         result = solve_one(mine, block)
     return result, rec.reads
