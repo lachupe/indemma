@@ -271,6 +271,8 @@ def load_files(catalogue, project, props=None, props_path="", found_land=None, l
             candidate, stamps = found_layer.load(full, parse=parse_json, part=found_and_stamps)
         else:
             candidate = load_json(full)
+            if isinstance(candidate, dict) and is_found(candidate):
+                candidate, stamps = found_and_stamps(candidate)
         candidate = read_file(candidate, path, table, warnings, props_layer)
         own = path not in shipped_defaults and not props_layer
         if is_found(candidate):
