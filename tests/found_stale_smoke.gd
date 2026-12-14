@@ -5,7 +5,7 @@ const SeedMaps = preload("res://tests/seed_maps.gd")
 
 # Where a load takes the spaces from (SpaceRulesLoad.for_load(), LayoutPipeline's "spaces" stage; docs/current/map-knowledge.md, "The found layer"),
 # on the made-up map of tests/local_spaces_maps.gd, synthetic, with a found.json the found tool makes for
-# it (bake/steps/found_tool.gd: run, accept --all) and a layer of its own as the shipped spaces layer:
+# it (tools/found_gd/steps/found_tool.gd: run, accept --all) and a layer of its own as the shipped spaces layer:
 #
 # - fresh, the stored spaces are read ("stored") and the layout is the rules' own: the same fingerprint as a load that
 #   computes (Options.use_found off);
@@ -23,7 +23,7 @@ const SeedMaps = preload("res://tests/seed_maps.gd")
 #
 #   ./run.sh --headless --script tests/found_stale_smoke.gd
 
-const FoundTool = preload("res://bake/steps/found_tool.gd")
+const FoundTool = preload("res://tools/found_gd/steps/found_tool.gd")
 const LocalSpaces = preload("res://tests/local_spaces_maps.gd")
 
 var failed: bool = false

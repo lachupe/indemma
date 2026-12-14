@@ -6,7 +6,7 @@ const MapSource = preload("res://tests/map_source.gd")
 const Audit = preload("res://tools/terrain_faults_probe.gd")
 const FiguresProbe = preload("res://tools/figures_ground_probe.gd")
 const PassProbe = preload("res://tools/pass_ground_probe.gd")
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
+const MapElevation = preload("res://tools/found_gd/ground/map_elevation.gd")
 
 const APART_MORE: float = 0.3
 const DOME: String = "15161"

@@ -1,4 +1,4 @@
-"""MapBuildings (bake/rooms/map_buildings.gd): which rooms stand as one building, its key room and its house plan (rooms and front), over
+"""MapBuildings (tools/found_gd/rooms/map_buildings.gd): which rooms stand as one building, its key room and its house plan (rooms and front), over
 the room rules' World `w` (words, sky, overlay looks, trees) and the live layout state (frames, rects, beside). The emit's stands, house,
 house_front, house_key and keeps_inside ask it."""
 from __future__ import annotations

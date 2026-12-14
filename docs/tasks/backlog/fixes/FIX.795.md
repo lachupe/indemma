@@ -23,7 +23,7 @@ stage_note: "landed 2026-12-10; next: tools/verify_tickets.py capture --stage=sh
 
 A way up or down is decided by two programs that only partly agree, and measured by a third.
 
-1. **The game places the way.** `bake/layout/room_layout.gd` `placed_own()` (lines 243-403) picks one of eleven branches, in a fixed
+1. **The game places the way.** `tools/found_gd/layout/room_layout.gd` `placed_own()` (lines 243-403) picks one of eleven branches, in a fixed
    order: a way over the ground (`GroundWays.plan()`), a ladder off a deck (`off_deck_way()`), the bake's cave spot
    (`CaveShellFile.way_spot()`, only when the kinds match), `linked()`, described / toward / default corner, `inside_stand()` /
    `shorter_walk()`, the bake's plate spot (`RoomGround.opening_spot()`), the turn toward the far room, a hand's `exit:<dir>`, `arrange()`.
@@ -297,7 +297,7 @@ take the storey, recorded `reach_by: "storey"`. Deleted: the game's sink (RoomWa
 readers), the LEVEL_HEIGHT fallbacks (far_ways.gd, walker.gd), WayRules' own reach writers. Step 1 (probe of FIX.1047's reds through
 the transforms) first.
 
-Slice "one height per pair", built (2026-12-10, fix/795-way-records): bake/ways/way_heights.gd (WayHeights.row_of) is the one writer
+Slice "one height per pair", built (2026-12-10, fix/795-way-records): tools/found_gd/ways/way_heights.gd (WayHeights.row_of) is the one writer
 of a drawn way end's `floor_rise` (foot over its room's floor plane: the shell's for a seated cave way, the land's lowest point under
 its opening for a surfaced world room, its spot's own height, else 0; `foot_by` names which) and `reach` (foot to the far end's foot,
 both measured in the near room's frame through RectIndex.frame_in, so a scaled miniature keeps its own units; `reach_by` pair, or

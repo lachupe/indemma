@@ -41,7 +41,7 @@ splits by room hold 10.4 MB (30,044 room pieces over 36 tables) and by space 9.3
 Owned paths: `src/shared/map/map_layout.gd` and the layout's own classes (`layout_frames.gd`, `room_places.gd`, `room_rects.gd`,
 `space_doors.gd`, `land_state.gd`, `room_lifts.gd`, `space_claims.gd`), `src/shared/map/baked_layout.gd`, `bake/layout_rows.py`.
 
-Fact and owner: layout.placement (`bake/steps/found_tool.gd:hand_layout`); this ticket changes how it is read, not who decides it.
+Fact and owner: layout.placement (`tools/found_gd/steps/found_tool.gd:hand_layout`); this ticket changes how it is read, not who decides it.
 
 ## Acceptance
 

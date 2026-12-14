@@ -1,4 +1,4 @@
-"""LayoutFacts.fill (bake/layout/layout_facts.gd): what the layout stores of itself after the seat (layer 9f), each record one owner's,
+"""LayoutFacts.fill (tools/found_gd/layout/layout_facts.gd): what the layout stores of itself after the seat (layer 9f), each record one owner's,
 in GDScript's order: the ground records (ground_records.records), the spaces' grounds (ground_records.space_records), the storeys
 (Storeys.records), the buildings (map_buildings.records), the space facts (SpaceFacts.records), the forest seeds (ForestSeeds.records),
 the water flow (water_flow.field), the sea levels (SeaLevel.records) and the room rows (ground_model.room_rows). `Facts` holds what

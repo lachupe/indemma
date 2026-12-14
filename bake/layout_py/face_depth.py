@@ -1,4 +1,4 @@
-"""FaceDepth (bake/ground/face_depth.gd): how deep the face of a step down or up to a neighbour stands into a room's side
+"""FaceDepth (tools/found_gd/ground/face_depth.gd): how deep the face of a step down or up to a neighbour stands into a room's side
 (MapElevation.across), as the way rules keep their spots off it; with no step across, the face of the room's own lift or of the land
 beside it (land_face_depth: no land, no face)."""
 from __future__ import annotations

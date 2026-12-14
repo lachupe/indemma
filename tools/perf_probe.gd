@@ -2,7 +2,7 @@ extends SceneTree
 
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
-const MapElevationScript = preload("res://bake/ground/map_elevation.gd")
+const MapElevationScript = preload("res://tools/found_gd/ground/map_elevation.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 
 const DIRECTIONS: Array[String] = ["north", "east", "south", "west", "up", "down"]

@@ -1,4 +1,4 @@
-"""SpaceElevation (bake/layout/space_elevation.gd): the heights of the rooms joined by ways up and down on one level, solved from the
+"""SpaceElevation (tools/found_gd/layout/space_elevation.gd): the heights of the rooms joined by ways up and down on one level, solved from the
 words of their names and descriptions, the overlay's climbs and hand heights; the layout's state read, its realised rooms set aside
 while it solves (LayoutSeat)."""
 from __future__ import annotations

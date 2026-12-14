@@ -1,5 +1,5 @@
 """Layer 2 of the layout: the shipped overlay layers read, their keys bound to this map's ids and merged as OverlayMerge.load_files()
-merges them (bake/layout/overlay_merge.gd, src/shared/map/overlay_io.gd, overlay_keys.gd, space_schema.gd, map_overlay.gd), found.json
+merges them (tools/found_gd/layout/overlay_merge.gd, src/shared/map/overlay_io.gd, overlay_keys.gd, space_schema.gd, map_overlay.gd), found.json
 kept apart and bound (OverlayKeys.bind_found), each layer's entries noted (OverlayProvenance.note); then what LayoutPipeline.load
 reads of it into the catalogue (RoomLook.open_skies, rock_floors, laid_floors; MapOverlay.house_models)."""
 from __future__ import annotations

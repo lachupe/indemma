@@ -15,7 +15,7 @@ decided on a layout the game never draws: on the 2026-12-09 trial bake 11 rooms 
 than their edges, sides and room facts were made for (bake/tools/layout_pieces.py counts them: 13).
 
 ## Decision
-The storey rule is part of the layout: bake/layout/storey_rule.gd decides and stands the rooms at the end of every lay-out
+The storey rule is part of the layout: tools/found_gd/layout/storey_rule.gd decides and stands the rooms at the end of every lay-out
 (LayoutSpaces.apply_spaces()), from the layers, the hand's height statements and the storey decisions of bake.json alone. It reads no
 land and no earlier bake. The story takes the decision from the settle input (`storeys`) to report it in heights.json; it moves no room.
 Nothing reads heights.json to place a room.

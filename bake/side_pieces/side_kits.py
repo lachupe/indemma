@@ -1,6 +1,6 @@
 """Kit modules on the sides of the world's land (FEAT.67 P2.2 S3.3: B1 the cave kit's rock, B2 buildings and dressed stone).
 
-A closed side whose faces the room's own builders wall with a kit (bake/edges/kit_face.gd, written by the edge bake as `kit_a` and `kit_b` on
+A closed side whose faces the room's own builders wall with a kit (tools/found_gd/edges/kit_face.gd, written by the edge bake as `kit_a` and `kit_b` on
 data/world/edges.json.gz, the wall kits' files as its `kit_table`) gets the kit's modules from the bake, laid as MapRoomView.build_cave_boundary()
 lays them and RoomMaterials.dress_walls() dresses them: four wall segments a side, back to back on the side's line (one carved towards each room),
 now and then the broken wall in place of one, mirrored end to end half the time, a spur of rock against a natural wall's joins (soften_seams()),

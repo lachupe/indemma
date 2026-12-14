@@ -1,4 +1,4 @@
-"""LayoutSeat.realise() and unrealise() (bake/layout/layout_seat.gd): the rooms of a miniature space drawn into the frame that shows
+"""LayoutSeat.realise() and unrealise() (tools/found_gd/layout/layout_seat.gd): the rooms of a miniature space drawn into the frame that shows
 it (their authored cells and rects kept), and taken back."""
 from __future__ import annotations
 

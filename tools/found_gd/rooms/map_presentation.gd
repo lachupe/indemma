@@ -5,7 +5,7 @@ const SIDES: Array[String] = ["west", "north", "east", "south"]
 const OFFSETS: Array[Vector3i] = [Vector3i(-1, 0, 0), Vector3i(0, 1, 0), Vector3i(1, 0, 0), Vector3i(0, -1, 0)]
 const BOUNDARY_RANK: Dictionary = {"none": 0, "fence": 1, "hedge": 2, "rock": 3, "stone": 4}
 const ROAD_WIDTH: Dictionary = {"trail": 1.6, "dirt": 3.6, "gravel": 2.8, "paved": 3.8}
-const MapElevationScript = preload("res://bake/ground/map_elevation.gd")
+const MapElevationScript = preload("res://tools/found_gd/ground/map_elevation.gd")
 
 static func visible_exit(entry: Dictionary) -> bool:
 	return ExitRule.exit_of(entry)

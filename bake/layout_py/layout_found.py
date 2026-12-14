@@ -1,5 +1,5 @@
 """What layers 1-3 read of found.json and the overlay for the layout: the bridges and the decks (LayoutPipeline._set_decks:
-LayoutLand.bridges_among, stored_banks, decks_among in bake/ground/layout_land.gd), the rule's stored moves (LayoutSpaces.stored_moves),
+LayoutLand.bridges_among, stored_banks, decks_among in tools/found_gd/ground/layout_land.gd), the rule's stored moves (LayoutSpaces.stored_moves),
 the stored placements (FoundLayer.stored_placements) and the hand's positions (OverlayPositions.room_positions)."""
 from __future__ import annotations
 

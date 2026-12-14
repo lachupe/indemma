@@ -4,7 +4,7 @@ extends "res://tests/test_support.gd"
 const SeedMaps = preload("res://tests/seed_maps.gd")
 
 
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
+const MapElevation = preload("res://tools/found_gd/ground/map_elevation.gd")
 const FaceMeasure = preload("res://tools/face_measure.gd")
 const FaceReport = preload("res://tools/face_report.gd")
 

@@ -12,7 +12,7 @@ owner: "unassigned"
 ## Goal and scope
 
 `tools/land_package.sh` refreshed the found layer only when a package carried map edits (data/overlays, tools/place_by_hand).
-A package that changes what the found layer EXPORTS (bake-input: `bake/steps/bake_answer.gd`, `tools/found.gd`, its schema
+A package that changes what the found layer EXPORTS (bake-input: `tools/found_gd/steps/bake_answer.gd`, `tools/found.gd`, its schema
 `data/schemas/bake_answer.json`) baked on a found.json without the new export. On 2026-11-08 FEAT.67 P2.2 S3.1 added
 found.json `bake.aloft` (d91f40a11); it landed with `land.sh --bake` (release.sh --no-found) and then in package s31-found
 ("found left alone: no map edits"), so the bake laid no canopy, and with the old per-room leaves deleted the rooms up a tree

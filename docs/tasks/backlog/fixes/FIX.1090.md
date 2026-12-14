@@ -30,8 +30,8 @@ place_people_drawn_smoke by name on the release bake: PASS (76 s, the run log in
 
 ## Decisions and evidence
 
-- Cause: the test called KitFace.annotate() (bake/edges/kit_face.gd, the GDScript mirror of the edge facts). Since b11df22e21 (2026-12-09, ADR 0104, the user: "broken walls (mixed type)") wear.py:of gives every room of a building or space one wear by vote. 5594 (dwarven by the hand, hewn, natural) lies in a space whose vote is cut_rock; its own reading would be dwarven_cut. The bake's record is right (kit cut_rock, culture dwarven); the mirror has no vote.
-- The mirror KitFace.room_kit() still decides a kit without the vote for the Godot bake steps that call it (bake/edges/edge_ways.gd, bake/steps/found_tool.gd): a mirror drift for the wall.wears owner to settle (tools/edges_parity.py), not done here.
+- Cause: the test called KitFace.annotate() (tools/found_gd/edges/kit_face.gd, the GDScript mirror of the edge facts). Since b11df22e21 (2026-12-09, ADR 0104, the user: "broken walls (mixed type)") wear.py:of gives every room of a building or space one wear by vote. 5594 (dwarven by the hand, hewn, natural) lies in a space whose vote is cut_rock; its own reading would be dwarven_cut. The bake's record is right (kit cut_rock, culture dwarven); the mirror has no vote.
+- The mirror KitFace.room_kit() still decides a kit without the vote for the Godot bake steps that call it (bake/edges/edge_ways.gd, tools/found_gd/steps/found_tool.gd): a mirror drift for the wall.wears owner to settle (tools/edges_parity.py), not done here.
 - facts.json place.people drawn_check text says what the test now checks.
 
 ## Handoff / resume

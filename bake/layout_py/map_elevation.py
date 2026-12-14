@@ -1,4 +1,4 @@
-"""MapElevation (bake/ground/map_elevation.gd): what a room meets across a side (across, the face step, squeezed, continuous) and
+"""MapElevation (tools/found_gd/ground/map_elevation.gd): what a room meets across a side (across, the face step, squeezed, continuous) and
 the lift controls of its relief row (controls, by cell or by point along its sides), read over the layout state."""
 from __future__ import annotations
 

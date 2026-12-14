@@ -1,4 +1,4 @@
-"""GroundModel.room_rows (bake/ground/ground_model.gd) with RoadFacts (bake/ground/road_facts.gd) over the live layout state: each
+"""GroundModel.room_rows (tools/found_gd/ground/ground_model.gd) with RoadFacts (tools/found_gd/ground/road_facts.gd) over the live layout state: each
 room's ground row (rank, behind a secret way, tint, kind, road widths, secret sides, road offsets and cell and their snapshot, storey
 and rect), the spaces' feet on the land and the trodden paths' rows, as a RoomRowsFile. `f` is layout_facts.Facts; the street's floor
 is look.street_floor's, a crossing RectIndex.way_crossing's (side_records.geometry), the offsets road_offsets'."""

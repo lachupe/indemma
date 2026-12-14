@@ -30,7 +30,7 @@ Failing checks (verbatim from the sources):
 
 Real fault or stale test: A stale test after the edges port and the people lane; no fault of the game is shown.
 
-Suspected cause (from the sources, not proven): the test keeps a reference copy of LayoutPipeline.load(); the loader now sets the place_people meta (bake/rooms/place_people.gd) and the copy does not; no room reads as a bridge deck in the laid layout any more (decks are baked rows, grounds `dk`), so the deck sample is empty.
+Suspected cause (from the sources, not proven): the test keeps a reference copy of LayoutPipeline.load(); the loader now sets the place_people meta (tools/found_gd/rooms/place_people.gd) and the copy does not; no room reads as a bridge deck in the laid layout any more (decks are baked rows, grounds `dk`), so the deck sample is empty.
 
 Related: PERF.58 (the same test's memory).
 

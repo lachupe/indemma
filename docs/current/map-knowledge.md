@@ -24,12 +24,12 @@ leave behind. The bake that turns some of it into land is in [bake-pipeline.md](
 | `tools/pandora_spaces.py`, `bake/tools/pandora_survey.py` | The client's layout ported to Python (place readings use it), a survey of the Pandora map |
 | `tools/relief_read.py`, `tools/relief_show.py`, `tools/relief_reading_sides.py` | The relief reading, its pictures, and the readings' side cues for it |
 | `tools/room_scout.py`, `src/runtime/session/zone_scout.gd` | Zone scouting: what a player's walk records for the reading |
-| `tools/found.gd`, `bake/steps/found_tool.gd`, `tools/found_refresh.sh` | The found tool and its refresh |
-| `bake/layout/found_layer.gd` | `FoundLayer`: found.json's format, matcher, diff, accept and reject |
-| `bake/layout/rule_settings.gd` | `RuleSettings`: the rules' thresholds and word lists from `data/world/rule_settings.json` |
+| `tools/found.gd`, `tools/found_gd/steps/found_tool.gd`, `tools/found_refresh.sh` | The found tool and its refresh |
+| `tools/found_gd/layout/found_layer.gd` | `FoundLayer`: found.json's format, matcher, diff, accept and reject |
+| `tools/found_gd/layout/rule_settings.gd` | `RuleSettings`: the rules' thresholds and word lists from `data/world/rule_settings.json` |
 | `src/shared/map/word_lists.gd`, `data/vocab/room_words.json` | `WordLists`: the drawing's word lists (not a space rule's), compiled once at class load; `src/shared/map/room_words.gd`: a room's one text |
-| `bake/layout/space_rules.gd`, `src/map/space_rules_*.gd`, `bake/rooms/sky_rule.gd`, `src/shared/map/map_layout.gd`, `bake/ground/map_elevation.gd` | The dynamic rules (S, K, L, E) |
-| `bake/ground/terrain_facts.gd` | `TerrainFacts`: a room's ground relief (not the knowledge layer) |
+| `tools/found_gd/layout/space_rules.gd`, `src/map/space_rules_*.gd`, `tools/found_gd/rooms/sky_rule.gd`, `src/shared/map/map_layout.gd`, `tools/found_gd/ground/map_elevation.gd` | The dynamic rules (S, K, L, E) |
+| `tools/found_gd/ground/terrain_facts.gd` | `TerrainFacts`: a room's ground relief (not the knowledge layer) |
 | `data/world/readings/<area>.jsonl.gz`, `index.json` | Stored room readings, one line a room |
 | `data/world/readings/sides/` | Stored sides readings, with their own `index.json` |
 | `data/world/readings/places/<place>.json`, `places_accept.json` | Stored place readings; the accepted lines |
@@ -222,10 +222,10 @@ fitted thresholds. A changed value changes `digest()`, which re-runs the space r
 
 | Family | What it decides | Code |
 |---|---|---|
-| S-1..S-18 | Spaces: special, displaced patches, merges, mazes, towers, keeps, houses, caves, perches, compact places, places behind doors, nesting, anchor, name, kind and icon, review flags | `bake/layout/space_rules.gd`, `src/map/space_rules_*.gd` |
+| S-1..S-18 | Spaces: special, displaced patches, merges, mazes, towers, keeps, houses, caves, perches, compact places, places behind doors, nesting, anchor, name, kind and icon, review flags | `tools/found_gd/layout/space_rules.gd`, `src/map/space_rules_*.gd` |
 | L-1..L-17 | Layout: land fit, bridges and rivers under them, detached groups, hand positions, space entries, storeys, footprints, miniature or portal, ways up and down, roads off a side's middle | `src/shared/map/map_layout.gd`, `src/map/layout_*.gd`, `room_positions.gd`, `storeys.gd` |
-| K-1..K-4 | Sky: open, roofed or under rock; city walled by rock; sealed pockets; sunless water | `bake/rooms/sky_rule.gd` |
-| E-1..E-15 | Elevation: steps of the ground, their kind and height from words, a group's solve, the bake's rules, Pandora, terrain facts, hill relief, up a tree | `bake/ground/map_elevation.gd`, the bake, `bake/facts/terrain_facts.py` |
+| K-1..K-4 | Sky: open, roofed or under rock; city walled by rock; sealed pockets; sunless water | `tools/found_gd/rooms/sky_rule.gd` |
+| E-1..E-15 | Elevation: steps of the ground, their kind and height from words, a group's solve, the bake's rules, Pandora, terrain facts, hill relief, up a tree | `tools/found_gd/ground/map_elevation.gd`, the bake, `bake/facts/terrain_facts.py` |
 | G-1..G-19 | Ground and what stands on it | `bake/ground/` and `src/runtime/ground/`, `bake/rooms/` and `src/runtime/rooms/` (ground-and-ways.md, room-rendering.md) |
 | P-1..P-10 | Props, services, exits, keys | `data/props/rules.json`, `src/runtime/rooms/prop_arrangement.gd`, `src/runtime/rooms/prop_detail.gd`, `src/runtime/ground/placement.gd` (props-and-figures.md) |
 

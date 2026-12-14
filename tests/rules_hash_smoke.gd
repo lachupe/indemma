@@ -2,8 +2,8 @@
 extends "res://tests/test_support.gd"
 
 
-const DRAWING: String = "res://bake/rooms/map_buildings.gd"
-const LOADING: Array[String] = ["res://bake/layout/rules_hash.gd", "res://bake/layout/space_rules_load.gd"]
+const DRAWING: String = "res://tools/found_gd/rooms/map_buildings.gd"
+const LOADING: Array[String] = ["res://tools/found_gd/layout/rules_hash.gd", "res://tools/found_gd/layout/space_rules_load.gd"]
 const AFTER_MAX: int = 0
 
 var failed: bool = false
@@ -35,7 +35,7 @@ func run() -> void:
 		for found: RegExMatch in identifier.search_all(code):
 			if paths.has(found.get_string()):
 				named[found.get_string()] = true
-	var found_code: String = code_of(FileAccess.get_file_as_string("res://bake/layout/found_layer.gd"))
+	var found_code: String = code_of(FileAccess.get_file_as_string("res://tools/found_gd/layout/found_layer.gd"))
 	check(not found_code.contains("SpaceRules") and not found_code.contains("FoundReview"), "FoundLayer names neither SpaceRules nor the review")
 	var undeclared: PackedStringArray = []
 	for name: String in named:
@@ -77,7 +77,7 @@ func run() -> void:
 	check(real == RulesHash.RULES_CODE, "RulesHash.RULES_CODE is the rules' code ledger: set RULES_CODE = \"%s\" (and raise RULES_VERSION if what the rules find changed)" % real)
 	check(hash_in(root) == real, "the copy has the ledger of the scripts")
 
-	var map_rules: String = "res://bake/layout/space_rules_map.gd"
+	var map_rules: String = "res://tools/found_gd/layout/space_rules_map.gd"
 	var map_text: String = FileAccess.get_file_as_string(map_rules)
 	var commented: PackedStringArray = map_text.split("\n")
 	commented.insert(1, "## A comment the fixture adds.")

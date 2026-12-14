@@ -179,7 +179,7 @@ Rows are `key kind drawn place_a>place_b rise` (the edge key is `a:dir|b:dir`).
   stay", ef1247a4d), and a cellar is always under its land, so heights.json gave cellar and hut one floor (9175 7.496 = 9174 7.4965). No
   shared stacking rule is needed. Fix:
   - The answer's `levels` row gains `storey`: MapLayout.storey_in_space(), the room's storey in its miniature less the entrance's, -1 for a cellar
-    (bake/steps/bake_answer.gd, data/schemas/bake_answer.json).
+    (tools/found_gd/steps/bake_answer.gd, data/schemas/bake_answer.json).
   - bake/miniature_levels.py dug(): a room on a storey under its entrance's writes its stand, though it is under its plane (dug under the land,
     which stays where it is: the room is not in `floors`). The FIX.366 guard holds for every other room. bake/spaces.py drawn_floors() uses the
     same predicate (lifted_off()).

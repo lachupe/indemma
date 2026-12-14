@@ -1,4 +1,4 @@
-"""The ground records of GroundChoice (bake/ground/ground_choice.gd records): what LayoutFacts.fill stores as layout.grounds, one record a
+"""The ground records of GroundChoice (tools/found_gd/ground/ground_choice.gd records): what LayoutFacts.fill stores as layout.grounds, one record a
 room in GDScript's key order (f, g, e, rl, ed, rf, ls, s, h, x, w, q, H, O, S, st, rg, ac, ct, ab, gw, pc, dk, bf, fd, then
 ground_facts: gc, gt, mh, lo, wg, cg, sp, gr, bg, cr), each key one function of the live state. `Records` answers the same keys live to
 the way rules' LandLayout (the front stairs, 3l); `records` writes them all (the land steps' 9f). The room rules' World `w` (sky, sides,

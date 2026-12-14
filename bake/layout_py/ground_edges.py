@@ -1,4 +1,4 @@
-"""GroundEdges (bake/ground/ground_edges.gd) over the live layout state: the room on a ground cell round a room (cell_room), the rooms
+"""GroundEdges (tools/found_gd/ground/ground_edges.gd) over the live layout state: the room on a ground cell round a room (cell_room), the rooms
 of a cell standing on their space's ground storey (on_ground), a room's nine ground cells where its ground blends with another
 (cell_grounds), the rects of the grounds round it (ground_rects), the stretches of its sides open to the land (land_spans), whether it
 lies open to the sky (lies_open) and the ground a space's foot lays beside it (foot_across), asked of the room rules' World `w`

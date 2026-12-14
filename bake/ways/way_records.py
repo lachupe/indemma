@@ -598,7 +598,7 @@ def ground_ends(ends_of):
 
 
 def put_heights(doc, heights):
-    """Every drawn end's height between its two floors as bake/ways/way_heights.gd gave it on the final land: its fields replaced."""
+    """Every drawn end's height between its two floors as tools/found_gd/ways/way_heights.gd gave it on the final land: its fields replaced."""
     for k, room in heights.items():
         for d, row in room.items():
             end = doc["ends"].get(k, {}).get(d)

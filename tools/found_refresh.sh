@@ -44,7 +44,7 @@ else
 fi
 [[ ${#bases[@]} -gt 0 ]] || { echo "found_refresh.sh: no commit holds $found" >&2; exit 2; }
 # What may change what the tool finds, beside the layers: listed for the reader, with the layers' commits.
-watched=(data/overlays data/world/rule_settings.json src/map bake/layout/space_rules.gd src/shared/map/map_layout.gd bake/rooms/map_buildings.gd bake/ground/map_elevation.gd bake/ground/terrain_facts.gd bake/ground/layout_land.gd tools/found.gd bake/steps/found_tool.gd)
+watched=(data/overlays data/world/rule_settings.json src/map tools/found_gd/layout/space_rules.gd src/shared/map/map_layout.gd tools/found_gd/rooms/map_buildings.gd tools/found_gd/ground/map_elevation.gd tools/found_gd/ground/terrain_facts.gd tools/found_gd/ground/layout_land.gd tools/found.gd tools/found_gd/steps/found_tool.gd)
 since=""
 for sha in "${bases[@]}"; do
   dir="$work/${sha:0:10}"

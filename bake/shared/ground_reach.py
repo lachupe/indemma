@@ -1,4 +1,4 @@
-"""Whether a way between two rooms is laid over the ground between them (GroundWays.applies, bake/ground/ground_ways.gd): one frame,
+"""Whether a way between two rooms is laid over the ground between them (GroundWays.applies, tools/found_gd/ground/ground_ways.gd): one frame,
 near enough, no third room across the line between their middles; and which side of a room its far room lies on (GroundWays.side_toward).
 In Godot's float32 vectors (bake/shared/vec32.py). One rule for the layout's paths (bake/layout_py/path_rules.py) and the placed ways
 (bake/ways): `laid` answers rooms, frame_of, space_of, realised, storey_of, rect_of, rect_in, taken_by and is_fixed."""

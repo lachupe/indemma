@@ -1,4 +1,4 @@
-"""RoomPositions (bake/layout/room_positions.gd): rooms placed by hand, by the found layer's stored moves or by the detached rule, and
+"""RoomPositions (tools/found_gd/layout/room_positions.gd): rooms placed by hand, by the found layer's stored moves or by the detached rule, and
 their hand sizes."""
 from __future__ import annotations
 

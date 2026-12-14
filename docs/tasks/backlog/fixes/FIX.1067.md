@@ -20,7 +20,7 @@ room flanks it and in the roof its place states (Rivendell's `elven_roof` white 
 buildings alone: a hole's lid got none and drew grey elven slate. Seen on the real map at the two holes of the path over
 the Bruinen, (383,-7,0) flanked by 104152 and (387,-7,0) flanked by 104156 and 113458: Rivendell's white tile lost.
 
-Fact and owner: new: frame.vacated_lid, owner bake/rooms/map_buildings.gd:hole_records (layout buildings.holes); one
+Fact and owner: new: frame.vacated_lid, owner tools/found_gd/rooms/map_buildings.gd:hole_records (layout buildings.holes); one
 runtime builder, src/runtime/world/vacated_mass.gd (the copies in map_window.gd and local_space_root.gd deleted).
 
 ## Acceptance
@@ -33,7 +33,7 @@ runtime builder, src/runtime/world/vacated_mass.gd (the copies in map_window.gd 
 ## Validation
 
 tests/elven_roof_smoke.gd alone; tests.test_baked_layout_pieces and tests.test_fact_owners; the coordinator's gate and
-the package bake (bake input: bake/rooms/map_buildings.gd, bake/baked_layout.py, src/shared/map/space_claims_read.gd).
+the package bake (bake input: tools/found_gd/rooms/map_buildings.gd, bake/baked_layout.py, src/shared/map/space_claims_read.gd).
 
 ## Decisions and evidence
 

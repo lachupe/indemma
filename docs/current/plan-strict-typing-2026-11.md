@@ -64,7 +64,7 @@ Per area, target set (`ctor` = `int()`/`float()`/`bool()` of a Variant, `acc` = 
 | tools | 3,920 | 1,358 | 588 | 1,593 | 154/177 | 37.7 |
 | tests | 22,087 | 3,126 | 1,907 | 12,255 | 485/560 | 148.2 |
 
-Worst single files: `bake/steps/found_tool.gd` 246 (102 casts), `src/runtime/rooms/portal_icon.gd` 210,
+Worst single files: `tools/found_gd/steps/found_tool.gd` 246 (102 casts), `src/runtime/rooms/portal_icon.gd` 210,
 `tools/face_report.gd` 198, `src/runtime/demo/demo_studio.gd` 190; in tests `room_moves_smoke.gd` 964,
 `editor_smoke.gd` 768, `terrain_smoke.gd` 670.
 

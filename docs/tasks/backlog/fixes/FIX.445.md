@@ -39,4 +39,4 @@ Blockers / unverified: none
 
 ## Superseded 2026-12-11 by ADR 0273
 
-Part 1 (stale.py not seeing data files the Godot steps read) is gone with stale.py (6826788b6d, ADR 0273; bake/needs.py is the one detector); part 2 (portal keys carried whole) is done: DoorLook.PORTAL_KEYS in bake/edges/door_look.gd. Closed 2026-12-11 in the Track C triage.
+Part 1 (stale.py not seeing data files the Godot steps read) is gone with stale.py (6826788b6d, ADR 0273; bake/needs.py is the one detector); part 2 (portal keys carried whole) is done: DoorLook.PORTAL_KEYS in tools/found_gd/edges/door_look.gd. Closed 2026-12-11 in the Track C triage.

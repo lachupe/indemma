@@ -13,7 +13,7 @@ owner: "unassigned"
 
 Three map-tier tests laid the real map (or made-up maps) with the bake's pipeline and then drew it with the game's readers, which read baked records the test never made:
 
-- elven_lids_map_smoke: "every lid over a building in an elven place is elven: 4 are not" (1396, 113269, 114375, 115199). It gave MapRoof the bake's MapBuildings.building() cluster, which has no `roof` record; MapRoof.cluster_is_elven() reads the baked roof.culture_around (src/runtime/rooms/map_roof.gd, written by bake/rooms/map_buildings.gd roof_facts()). The four have no culture of their own. A false red, no fault of the lids.
+- elven_lids_map_smoke: "every lid over a building in an elven place is elven: 4 are not" (1396, 113269, 114375, 115199). It gave MapRoof the bake's MapBuildings.building() cluster, which has no `roof` record; MapRoof.cluster_is_elven() reads the baked roof.culture_around (src/runtime/rooms/map_roof.gd, written by tools/found_gd/rooms/map_buildings.gd roof_facts()). The four have no culture of their own. A false red, no fault of the lids.
 - lava_smoke: "GroundHeight: the layout holds no baked ground records" (an error, exit 0): LayoutPipeline.load() and then a MapWindow.
 - roads_smoke: "WayRecords: no way records" three times (an error, exit 0): three made-up maps baked their layout and not their ways.
 

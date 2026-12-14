@@ -2,7 +2,7 @@ extends SceneTree
 
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
+const MapElevation = preload("res://tools/found_gd/ground/map_elevation.gd")
 const PLACES: String = "8186,7625,7623,8083,8551,8569,8490,8256,15251,15274,118738,8207,8088"
 
 func _initialize() -> void:

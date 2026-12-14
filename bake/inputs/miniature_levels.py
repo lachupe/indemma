@@ -3,7 +3,7 @@ and the room's offset from it; the bake solves that level, after the rooms' plan
 the baked floor of the space's front room, and lays all the space's rooms, built and held alike, flat at it (the land follows the
 planes), so that no room floats over its land and no earth comes up through its floor.
 
-The level of a space (the answer's `levels`, bake/steps/bake_answer.gd):
+The level of a space (the answer's `levels`, tools/found_gd/steps/bake_answer.gd):
   "room"   the baked floor of its front room (a room of the world, or itself a room of another space, which is solved first);
   "cells" and a "room" space with no front room floor: the median of its rooms' floors less their offsets, over those on its ground
            (the land under them: the game's old settle_on_land());

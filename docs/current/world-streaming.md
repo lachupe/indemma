@@ -13,7 +13,7 @@ has left built and hidden, and builds ahead what the body can reach. The distant
 | Path | Role |
 |---|---|
 | `src/runtime/app/startup_watch.gd` | `StartupWatch`: `begin_load()` starts the loader thread, `finish_load()` takes the result up on the main thread, `watch_startup()` follows the settling steps |
-| `bake/layout/layout_pipeline.gd` | `LayoutPipeline`: `load()` and `relayout()` on any thread, `commit()` on the main thread, `Options`, `LayoutResult` |
+| `tools/found_gd/layout/layout_pipeline.gd` | `LayoutPipeline`: `load()` and `relayout()` on any thread, `commit()` on the main thread, `Options`, `LayoutResult` |
 | `src/runtime/core/startup_monitor.gd`, `src/runtime/hud/loading_panel.gd` | the load's stages, their typical times and the `user://logs/startup.jsonl` log; the panel that shows them |
 | `src/runtime/world/map_window.gd` | `MapWindow`: the rooms built in detail, the stream per frame, the frame cache, the rooms at rest, the reach preload |
 | `src/runtime/core/frame_budget.gd` | `FrameBudget`: one budget a frame for streaming work; the long-frame log `user://logs/frames.jsonl` |
@@ -28,7 +28,7 @@ has left built and hidden, and builds ahead what the body can reach. The distant
 | `src/runtime/world/zone_preload.gd`, `src/runtime/session/zone_models.gd` | the models of the zones in reach made ready before their figures come |
 | `src/runtime/world/instance_surround.gd` | `InstanceSurround`: ground, rock or sea round an instance's rooms; its mesh made on a worker and kept |
 | `src/runtime/world/map_horizon.gd` | `MapHorizon`: the distant map, one MultiMesh of every room of the level; level 0 made from a table on a worker |
-| `bake/ground/ground_model.gd`, `ground_raster.gd`, `ground_takeup.gd`, `ground_diff.gd`, `road_facts.gd`, `secret_ways.gd`, `ground_jobs.gd` | level 0's ground as data: the table, the base raster, the jobs and their take-up, the diff of a relayout |
+| `tools/found_gd/ground/ground_model.gd`, `ground_raster.gd`, `ground_takeup.gd`, `ground_diff.gd`, `road_facts.gd`, `secret_ways.gd`, `ground_jobs.gd` | level 0's ground as data: the table, the base raster, the jobs and their take-up, the diff of a relayout |
 | `src/runtime/world/world_terrain.gd`, `ground_textures.gd`, `ground_discovery.gd` | the land node, its textures, and the incremental paths for discoveries and relayouts |
 | `src/shared/map/world_surface.gd`, `src/runtime/map/land_paint.gd` | the bake's outputs read on the loader thread (see "The bake's outputs at runtime") |
 | `src/runtime/render/shader_warmup.gd` | `ShaderWarmup`: the Forward+ and Mobile warm-up, its record of kinds and its stage of the start record |

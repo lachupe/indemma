@@ -55,7 +55,7 @@ func check_displays() -> void:
 	check("legendhome" == SpaceSchema.LEGEND_HOME, "the legend home's word")
 
 func check_literals() -> void:
-	var others: Dictionary = {"res://src/shared/map/overlay_schema.gd": true, "res://bake/layout/space_rules_finds.gd": true}
+	var others: Dictionary = {"res://src/shared/map/overlay_schema.gd": true, "res://tools/found_gd/layout/space_rules_finds.gd": true}
 	var found: Array[String] = []
 	for folder: String in ["res://src", "res://bake", "res://tools"]:
 		scan(folder, others, found)

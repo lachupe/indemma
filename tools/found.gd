@@ -1,7 +1,7 @@
 extends SceneTree
 
 # The found tool from the shell, headless (docs/current/map-knowledge.md, "The found layer", TODO R.4): runs the space rules and the facts once
-# and keeps what they found in data/overlays/found.json after a review. The logic is bake/steps/found_tool.gd, which a
+# and keeps what they found in data/overlays/found.json after a review. The logic is tools/found_gd/steps/found_tool.gd, which a
 # test loads; this is only its door. Run it under tools/godot_slot.sh.
 #
 #   ./run.sh --headless --no-header --script tools/found.gd -- --map=$(tools/store_paths.py map) run
@@ -21,7 +21,7 @@ extends SceneTree
 # `place` is an input of the search and wins over it; nothing is written before accept. Exit codes: 0 done; 1 refused or failed
 # (status: not fresh); 2 a usage or load error.
 
-const FoundTool = preload("res://bake/steps/found_tool.gd")
+const FoundTool = preload("res://tools/found_gd/steps/found_tool.gd")
 
 func _initialize() -> void:
 	var tool := FoundTool.new()

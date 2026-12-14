@@ -1,4 +1,4 @@
-"""SpaceKind (bake/rooms/space_kind.gd): a space's icon and kind from the hand, the found rule and its rooms' names."""
+"""SpaceKind (tools/found_gd/rooms/space_kind.gd): a space's icon and kind from the hand, the found rule and its rooms' names."""
 from __future__ import annotations
 
 from bake.shared import vocab

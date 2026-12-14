@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 
 const Waterfalls = preload("res://src/runtime/world/waterfalls.gd")
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
+const MapElevation = preload("res://tools/found_gd/ground/map_elevation.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const DROP: float = 4.0
 

@@ -110,7 +110,7 @@ Why it stopped (found by reading, no code changed):
 - The number is circular. The client's level for these spaces is `lifted.floors` = drawn.ground + entrance_lift (MapLayout.realise); drawn.ground
   = the root space's `land` + `relief` (LayoutPlacement.stand): "room" is GroundHeight.room_floor(front room), which is the bake's own floor
   of that world room (fine_floor); "cells" is the land under its cells; a nested "none" space inherits its parent's drawn ground and adds the
-  spaces solve's entrance lifts (GroundHeight.entrance_lift, land.elevation). The bake's spaces answer (bake/steps/bake_answer.gd) is made
+  spaces solve's entrance lifts (GroundHeight.entrance_lift, land.elevation). The bake's spaces answer (tools/found_gd/steps/bake_answer.gd) is made
   BEFORE the bake solves floors, so the Godot side cannot hand the bake a finished level.
 - Workable shape: the answer exports each held/built room's OFFSET from its space's ground (lifted.floors - drawn.ground, i.e. the lift the
   spaces solve gave it, plus the root space's kind and front room); the bake adds its own ground (the baked front-room floor, or the land under
@@ -132,7 +132,7 @@ Next action: a fresh worker does the answer offsets + Python level + writer firs
 ## State 2026-11-04 (third worker): code complete, data bake is the next job
 
 Done (branch feat/borders-p1; data/world not committed, rooms lack `level` until the bake):
-- Answer (bake/steps/bake_answer.gd, data/schemas/bake_answer.json): per space `floor_by` and `front_room`; top-level `levels` {room: {space, offset}}, the
+- Answer (tools/found_gd/steps/bake_answer.gd, data/schemas/bake_answer.json): per space `floor_by` and `front_room`; top-level `levels` {room: {space, offset}}, the
   offset = band_lift(room) + the outermost space's relief (floor less that space's `land`), for every realised room, nested "none" ones under their outermost space.
 - Bake: bake/miniature_levels.py (pure rule, tests/test_miniature_levels.py): "room" = the baked floor of the front room (itself a room of another space: solved
   first), "cells" / no front floor = median of (plane - offset) over the rooms on the ground; every room of the space, built and held, flat at level + offset;

@@ -1,4 +1,4 @@
-"""GroundHeight (src/shared/map/height/ground_height.gd) and GroundChoice (bake/ground/ground_choice.gd) over the layout state: the
+"""GroundHeight (src/shared/map/height/ground_height.gd) and GroundChoice (tools/found_gd/ground/ground_choice.gd) over the layout state: the
 layout's own ground object `layout.ground`, whose `land` is a world_surface.GroundLand (no land in 3l; the step's fine land, Source FINE,
 in 6e, 6w, 8s and 8). The land as drawn is bake/shared/land_samples' (the one owner of GroundHeight.land_at_point); a floor is the land's
 where the land holds the room, the drawn space's ground or the elevation elsewhere; a room's relief and edge its ground shape. The ground

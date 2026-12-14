@@ -342,7 +342,7 @@ phase_specs() {
 map="$(python3 tools/store_paths.py map)"
 found() { tools/godot_slot.sh ./run.sh --headless --no-header --script tools/found.gd -- "$@"; }
 phase_found() {
-  if ! git diff --name-only "$found_base"...HEAD -- data/overlays tools/place_by_hand bake/steps/bake_answer.gd bake/steps/found_tool.gd tools/found.gd data/schemas/bake_answer.json src/shared/map | grep -q .; then
+  if ! git diff --name-only "$found_base"...HEAD -- data/overlays tools/place_by_hand tools/found_gd/steps/bake_answer.gd tools/found_gd/steps/found_tool.gd tools/found.gd data/schemas/bake_answer.json src/shared/map | grep -q .; then
     step "found left alone: no map edits and no change to its exports or its rules in the package"
     return 0
   fi

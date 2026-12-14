@@ -4,7 +4,7 @@ extends SceneTree
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const Audit = preload("res://tools/terrain_faults_probe.gd")
 const FiguresProbe = preload("res://tools/figures_ground_probe.gd")
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
+const MapElevation = preload("res://tools/found_gd/ground/map_elevation.gd")
 
 const SIDES: Array[String] = ["west", "north", "east", "south"]
 const WAY_HALF: float = 1.5

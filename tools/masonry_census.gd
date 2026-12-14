@@ -5,7 +5,7 @@ extends SceneTree
 #
 #   tools/godot_slot.sh ./run.sh --headless --no-header --script tools/masonry_census.gd -- --map=$(tools/store_paths.py map) --out=FILE
 
-const FoundTool = preload("res://bake/steps/found_tool.gd")
+const FoundTool = preload("res://tools/found_gd/steps/found_tool.gd")
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 

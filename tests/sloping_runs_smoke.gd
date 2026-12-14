@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
+const MapElevation = preload("res://tools/found_gd/ground/map_elevation.gd")
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 
 const CENTRES: Array[String] = ["41110", "37211", "37206", "38132", "34356", "37880"]

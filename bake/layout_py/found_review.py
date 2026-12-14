@@ -1,4 +1,4 @@
-"""The found tool's review of a run in Python (bake/steps/found_review.gd, found_tool.gd review() and decide()): the open entries of the last
+"""The found tool's review of a run in Python (tools/found_gd/steps/found_review.gd, found_tool.gd review() and decide()): the open entries of the last
 run's diff (.found/found.diff.json), the numbered lines a person reads, and accepting or turning down entries into found.json, byte for
 byte as the Godot tool writes them (tests/test_found_review.py holds the two to one fixture).
 

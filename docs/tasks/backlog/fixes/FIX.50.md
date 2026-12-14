@@ -38,7 +38,7 @@ and key_of(), shipped layers). The Grey Havens' buildings are roofed and lidded 
   off-screen-pub.png, the Lighthouse Pub walled and roofed (seen from inside, the lid cut away for the camera);
   off-screen-study.png, from the bridge 1764: the study beyond it stands as an open box, no lid.
 - **Done in the second pass below: the Book Lined Study (1765) and the Crystal Chamber (17836) have walls but no lid.** Cause:
-  MapBuildings.key_of() (bake/rooms/map_buildings.gd, the `street` test) gives a group a lid only when one of its ways
+  MapBuildings.key_of() (tools/found_gd/rooms/map_buildings.gd, the `street` test) gives a group a lid only when one of its ways
   leads to a room under the open sky. The two stand in the hand stack stack:map:1765 (tools/place_by_hand/grey_havens.json),
   whose only way out is north to A Small Bridged Stream (1764), which the town roofs made roofed (A1, one of the six
   doubts above), so the group reads as "the middle of something larger". Map-wide only 7 lidless groups are of this
@@ -66,7 +66,7 @@ and key_of(), shipped layers). The Grey Havens' buildings are roofed and lidded 
 - **No spaces.json rejection line: it cannot be written so that it holds, and it is not needed.**
   - The space rules now split the study and the chamber off house:1764 as a house of their own. Today's id for it is
     `house:fp:38190124d9ab>fp:e82937ab610d`, which found.json lists as retired, so the found tool's matcher names it
-    `#2`. bake/steps/found_tool.gd run() reserves every space id a shipped layer states that today's finds lack, a rejection
+    `#2`. tools/found_gd/steps/found_tool.gd run() reserves every space id a shipped layer states that today's finds lack, a rejection
     included, so a line `house:...>fp:e82937ab610d#2` (state rejected) only moves the new space to `#3`. Three dry
     runs tonight: no line gives `#2`, a `#2` line gives `#3`, an unsuffixed line gives `#2`; each time the space is
     "added", unexplained. The found tool's own `reject` writes the same `#2` line, so it would hit the same thing on
@@ -101,7 +101,7 @@ The following is dated source material; the triage above and current decisions/c
 ### Source lines 2302–2336
 
 - **FIX.50 The Grey Havens' buildings drawn wide open, no walls, no roof (the Bakery, 1638, and most others)** (F H · U H · I M · C S) *the user,
-  2026-10-03*. The cause: it is CITY terrain with no sun flag at all, and `SkyRule.indoor()` (`bake/rooms/sky_rule.gd:199`)
+  2026-10-03*. The cause: it is CITY terrain with no sun flag at all, and `SkyRule.indoor()` (`tools/found_gd/rooms/sky_rule.gd:199`)
   roofs a CITY room only when MMapper says NO_SUNDEATH, so it falls to the open sky. Yet it is plainly a building: its
   words speak of a counter and the biggest bakery in Harlond, and it has the FOOD_SHOP mob flag. This is the
   proofreading's accepted class A1 (CITY rooms with no sun flag, shops, offices, bedrooms, become roofed rooms; 597

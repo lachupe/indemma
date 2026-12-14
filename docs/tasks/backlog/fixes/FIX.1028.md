@@ -35,7 +35,7 @@ Related: FIX.1029 (the same class).
 
 The registry lists `room.facts` at `bake/room_facts/facts.py:room_of` and `world.row_tables` at
 `bake/game_rows.py:file_of`. `BakedRooms` and `BakedEdges` read those tables. `room.sky` names
-`bake/rooms/sky_rule.gd:sky` for the found layer. The Python rooms step evaluates
+`tools/found_gd/rooms/sky_rule.gd:sky` for the found layer. The Python rooms step evaluates
 `bake/room_facts/sky.py` for the rows the client uses. `MapLighting` owns the registered
 `room.light` and `sun.cascades` facts. The fixture uses these existing owners.
 

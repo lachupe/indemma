@@ -1,4 +1,4 @@
-"""TerrainFacts (bake/ground/terrain_facts.gd): a room's relief row, the hills around it and the lift MapElevation gives it, the land
+"""TerrainFacts (tools/found_gd/ground/terrain_facts.gd): a room's relief row, the hills around it and the lift MapElevation gives it, the land
 cells and sides round a world room, and the edge a room eases onto the land, read over the layout state (step 3l has no land: its grid
 floors are flat and nothing eases)."""
 from __future__ import annotations

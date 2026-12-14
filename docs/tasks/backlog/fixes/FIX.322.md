@@ -16,17 +16,17 @@ scoped them (2026-10-29): the bake's Godot inputs come through one load and one 
 test code, and `found refresh` stops re-parsing the map for its bake input. Items 4 (the ledge rule in the planner, the
 pair dedupe, the runtime planning branch) and 5 (P.9, `RoomBake`) stay open in this record.
 
-Owned paths: `bake/steps/bake_answer.gd`, `bake/steps/bake_load.gd`, `data/schemas/bake_answer.json`, `tools/{settle_input,
+Owned paths: `tools/found_gd/steps/bake_answer.gd`, `tools/found_gd/steps/bake_load.gd`, `data/schemas/bake_answer.json`, `tools/{settle_input,
 arrow_census,ledge_input,terrain_facts,found_tool}.gd`, `src/shared/map/map_layout.gd` (public readers), `src/shared/map/layout_pipeline.gd`
-(`Options.plan_ledges`), `bake/ground/ground_ways.gd`, `tests/{architecture_smoke,found_fresh_smoke}.gd`, `tests/test_bake_spaces.py`.
+(`Options.plan_ledges`), `tools/found_gd/ground/ground_ways.gd`, `tests/{architecture_smoke,found_fresh_smoke}.gd`, `tests/test_bake_spaces.py`.
 
 ## Done (branch fix/bake19-godot-half)
 
-1. `BakeAnswer` (`bake/steps/bake_answer.gd`): `of(laid, map_path)` is the one serializer of found.json's `bake` section
+1. `BakeAnswer` (`tools/found_gd/steps/bake_answer.gd`): `of(laid, map_path)` is the one serializer of found.json's `bake` section
    (moved from `FoundTool.bake_answer`, with `portal_display` and `paths_of`); `data/schemas/bake_answer.json` is its
    shape; `schema_problems()` checks an answer against it (found_fresh_smoke), `tests/test_bake_spaces.py` holds every
    key `bake/spaces.py` reads to it.
-2. `BakeLoad` (`bake/steps/bake_load.gd`): `load(map_path, story, plan_ledges)` over `MapOverlay.DEFAULTS`, no edited layer;
+2. `BakeLoad` (`tools/found_gd/steps/bake_load.gd`): `load(map_path, story, plan_ledges)` over `MapOverlay.DEFAULTS`, no edited layer;
    `map_argument()` replaces `MapSource.require()` in the bake steps. settle_input, arrow_census (`--story=off`),
    ledge_input and terrain_facts load through it; none preloads `res://tests/` or `tools/map_report.gd`.
    `architecture_smoke` follows every `tools/*.gd` named in release.sh, baseline.sh, found_refresh.sh and
@@ -64,7 +64,7 @@ See Handoff.
 
 Updated: 2026-10-29 (Europe)
 Commit: branch fix/bake19-godot-half (see the report to the coordinator for the SHA)
-Implemented: items 1-3 above; `bake/manifest.py` GODOT_CODE names `bake/ground/ground_ways.gd` beside ledge_input.gd
+Implemented: items 1-3 above; `bake/manifest.py` GODOT_CODE names `tools/found_gd/ground/ground_ways.gd` beside ledge_input.gd
 (the planner's code, lost from gd_files() when the step stopped naming GroundWays; lane A's file, one line).
 Validation: trial release bakes (`release.sh --run --no-push --no-found --out`) from main fd1f46340 and the branch on it:
 compare.py 25 of 26 files the same, manifest.json differs in `code.settle/census/ledges` only (the steps' code hashes).

@@ -2,7 +2,7 @@ class_name GroundEdges
 extends RefCounted
 
 
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
+const MapElevation = preload("res://tools/found_gd/ground/map_elevation.gd")
 
 static func lies_open(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> bool:
 	var layout: MapLayout = catalogue.layout

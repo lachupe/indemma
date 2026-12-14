@@ -23,8 +23,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.ways import way_records  # noqa: E402
 
-RULES = "bake/ways/way_rules.gd"
-DISPATCH = "bake/layout/room_layout.gd"
+RULES = "tools/found_gd/ways/way_rules.gd"
+DISPATCH = "tools/found_gd/layout/room_layout.gd"
 
 
 def files(top, ending):
@@ -79,7 +79,7 @@ class OnePlacer(unittest.TestCase):
 
     def test_the_fixtures_ways_are_the_python_steps(self):
         step = re.compile(r"\bfunc (file_of|write_gzip|_sides|records)\(|\bPROSE\b|\bWayHeights\.(of_records|put)\(|\bfunc (of_records|put|anchor_of)\(")
-        self.assertEqual([hit for hit in hits("bake", ".gd", step) if hit.startswith("bake/ways/way_heights.gd:")], [])
+        self.assertEqual([hit for hit in hits("bake", ".gd", step) if hit.startswith("tools/found_gd/ways/way_heights.gd:")], [])
         called = re.compile(r"bake_ways\.gd\"\)|\bBAKE_WAYS\b|\bWayHeights\.(of_records|put)\(")
         self.assertEqual(hits("bake", ".gd", called) + hits("tools", ".gd", called) + hits("src", ".gd", called) + hits("tests", ".gd", called), [])
         given = re.compile(r"\bdef (base|taken)\(given|\bdef finish_ways\b|\bdef shell_input\(given")
@@ -130,7 +130,7 @@ class OnePlacer(unittest.TestCase):
 
     def test_only_the_bake_decides_a_course_whole(self):
         whole = re.compile(r"\bGroundLedges\.(seated_whole|ledge_whole)\(")
-        found = hits("src", ".gd", whole) + hits("bake", ".gd", whole, ("bake/ground/ground_ways.gd",)) \
+        found = hits("src", ".gd", whole) + hits("bake", ".gd", whole, ("tools/found_gd/ground/ground_ways.gd",)) \
             + hits("tools", ".gd", whole)
         self.assertEqual(found, [])
 

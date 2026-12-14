@@ -17,7 +17,7 @@ stage_note: "landed 2026-12-12; next: tools/verify_tickets.py capture --stage=sh
 
 catacomb_entrance_smoke (map tier), red on main fc4dbcdaed and 470966baa1 (green on 2026-12-08): `5640: the catacomb's ground layer on the land, a little into it (-1.97..-1.22)`, the same at 5808 (-1.51..-1.12) and 13189 (-1.61..-1.42): the ruined catacomb over a room's way down sank 1.1-2.0 into the land.
 
-Fact and owner: way.height (owner bake/ways/way_heights.gd:row_of; floor_rise is its foot); the way's frame in the room is now one function, src/shared/map/way_shape.gd:frame.
+Fact and owner: way.height (owner tools/found_gd/ways/way_heights.gd:row_of; floor_rise is its foot); the way's frame in the room is now one function, src/shared/map/way_shape.gd:frame.
 
 ## Acceptance
 
@@ -31,7 +31,7 @@ catacomb_entrance_smoke by name: the three heads land (5640 -0.59..0.16, 5808 -0
 ## Decisions and evidence
 
 - Cause: cc545ba21b (2026-12-09) put the record's floor_rise into the well's position, but RoomWaysBuilder.head_model() read the land through WayShape.in_room(), which has no floor_rise: the head was set to the land's height in the room inside a frame already floor_rise lower. Two descriptions of one frame.
-- Fix: WayShape.frame() is the one; the well's transform is it; head_model() reads the land into it (WayShape.ground_in_frame()). WayShape.in_room() (xz uses: the walker, the bake's way rules) is unchanged here: moving its y onto frame() changes bake inputs (bake/ways/way_rules.gd, way_heights.gd) and the walker, a follow-up for the ways lane.
+- Fix: WayShape.frame() is the one; the well's transform is it; head_model() reads the land into it (WayShape.ground_in_frame()). WayShape.in_room() (xz uses: the walker, the bake's way rules) is unchanged here: moving its y onto frame() changes bake inputs (tools/found_gd/ways/way_rules.gd, way_heights.gd) and the walker, a follow-up for the ways lane.
 
 ## Handoff / resume
 

@@ -9,7 +9,7 @@ owner: "unassigned"
 ---
 
 # FIX.932 — found accept copies the run's header but not its facts: every later refresh rewrites found.json (found_tool_smoke red on main)
-Area: the found tool (`bake/steps/found_tool.gd` accept ~:1086-1092, the refresh's header rule ~:386-404)
+Area: the found tool (`tools/found_gd/steps/found_tool.gd` accept ~:1086-1092, the refresh's header rule ~:386-404)
 Depends on: none
 Owner: unassigned
 Branch / worktree: text/found-accept-facts (this record only)

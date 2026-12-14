@@ -44,7 +44,7 @@ The following is dated source material; the triage above and current decisions/c
   To find: which of fit answers, fingerprint and moves differs first and since which landing (found.json on main was
   made 2026-10-08T00:56).
   **Done 2026-10-08 (branch found):** one cause for the three: the run laid its reference out under the rules' names of
-  the day, where a hand's statement under a stored id does not bind (bake/steps/found_tool.gd lay_out(), adopt_ids off). The
+  the day, where a hand's statement under a stored id does not bind (tools/found_gd/steps/found_tool.gd lay_out(), adopt_ids off). The
   reference is now this run's spaces under its own matched ids (`matched_rules()`, `LayoutPipeline.Options.rules`);
   eight `placed` answers the file had kept from the wrong reference accepted (no room of the map moves); a failed
   check names the spaces and rooms. A run with nothing proposed refreshes the header itself (2.22's guard closed), and

@@ -16,11 +16,11 @@ asked_user: "2026-12-08 a6dfee5f4f8d bc65197b1ba6fe04 the user decided 2026-12-0
 The user, 2026-12-04, of Fable's finding "found.json carries an echo of the previous bake's land, so the bake never settles. It
 drifts even with no map edit.": "This one needs to be fixed".
 
-found.json's `bake` section (bake/steps/bake_answer.gd, read by bake/spaces.py) must be a function of the map and the hand layers
+found.json's `bake` section (tools/found_gd/steps/bake_answer.gd, read by bake/spaces.py) must be a function of the map and the hand layers
 alone: two lands give the same section. The bake adds whatever depends on the land from the land it makes itself.
 
-Owned paths: bake/steps/bake_answer.gd, data/schemas/bake_answer.json, bake/spaces.py, bake/miniature_levels.py, bake/surface_io.py
-(under_water), bake/fall_beds.py, their tests. Not touched: bake/layout/layout_placement.gd (the game still stands a space at its
+Owned paths: tools/found_gd/steps/bake_answer.gd, data/schemas/bake_answer.json, bake/spaces.py, bake/miniature_levels.py, bake/surface_io.py
+(under_water), bake/fall_beds.py, their tests. Not touched: tools/found_gd/layout/layout_placement.gd (the game still stands a space at its
 land + relief; only the bake answer stops copying that relief).
 
 Fact and owner: space.level (docs/contracts/facts.json): the relief inside the front room in the bake is bake/miniature_levels.py

@@ -2,7 +2,7 @@
 like any side so that SideDraw is its one drawer (the client's old per-room leaves are gone).
 
 Which rooms the bake draws up a tree is the one rule shared with the client (RoomFacts.canopy_of() CANOPY_BAKE, FIX.411), exported by `found bake-input` as found.json `bake.aloft`
-(bake/steps/bake_answer.gd); the platform's height is the room's floor in heights.json. A side with an aloft face is composed as CANOPY
+(tools/found_gd/steps/bake_answer.gd); the platform's height is the room's floor in heights.json. A side with an aloft face is composed as CANOPY
 (side_compose) and laid here: two layers of leaf clumps ("crown") inset into the aloft room a clump's reach, every CLUMP_EVERY units, and
 a limb ("limb") along the side, with WAY_GAP clear round an opening's middle. The pieces are lifted to the platform (Piece.lift), never
 stood on the ground under it; the drop to the ground closes the side (T0 is the drop's, as a raised land's).

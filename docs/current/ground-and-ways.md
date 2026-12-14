@@ -18,18 +18,18 @@ down over the ground, and exits drawn as trodden paths. This is the runtime half
 | `src/runtime/ground/land_height.gd` | `LandHeight`: the CPU copy of the land shader's height, for the walker over free cells |
 | `src/shared/map/height/room_ground.gd` | `RoomGround`: a room's stand area, the bake's plate from `surface.json` |
 | `bake/ground/room_relief.gd` | `RoomRelief`: the grid a built floor's mesh was laid on, kept and read back |
-| `bake/ground/ground_edges.gd` | `GroundEdges`: how a room's floor, a footprint's ground and the land meet (`join()`), colours and kinds |
-| `bake/ground/ground_model.gd`, `ground_raster.gd`, `ground_takeup.gd` | The level-0 ground table, its raster for the land's shader, the take-up on the main thread |
-| `bake/ground/layout_land.gd` | `LayoutLand`: the land sampler, decks, rivers under bridges, raised rooms applied, `ray_floor()` |
-| `bake/ground/map_elevation.gd` | The spaces' solve: raised rooms of instances, patches and miniatures (none of the world's frame) |
+| `tools/found_gd/ground/ground_edges.gd` | `GroundEdges`: how a room's floor, a footprint's ground and the land meet (`join()`), colours and kinds |
+| `tools/found_gd/ground/ground_model.gd`, `ground_raster.gd`, `ground_takeup.gd` | The level-0 ground table, its raster for the land's shader, the take-up on the main thread |
+| `tools/found_gd/ground/layout_land.gd` | `LayoutLand`: the land sampler, decks, rivers under bridges, raised rooms applied, `ray_floor()` |
+| `tools/found_gd/ground/map_elevation.gd` | The spaces' solve: raised rooms of instances, patches and miniatures (none of the world's frame) |
 | `bake/layout/settled_land.gd` | `SettledLand`: the layout's classes (forest band, miniatures' footprints, Discovery) over the surface |
-| `bake/ground/ground_ways.gd` | `GroundWays`: a way up or down between two rooms side by side, planned on the ground's profile |
+| `tools/found_gd/ground/ground_ways.gd` | `GroundWays`: a way up or down between two rooms side by side, planned on the ground's profile |
 | `src/runtime/rooms/ground_way_builder.gd` | `GroundWayBuilder`: builds a way's piece (stones, treads, ladder, rope, ledge) |
-| `bake/ways/room_ways.gd` | `RoomWays`: what a way up or down is (kind from the words, `data/props/ways.json`), where it stands in a room |
+| `tools/found_gd/ways/room_ways.gd` | `RoomWays`: what a way up or down is (kind from the words, `data/props/ways.json`), where it stands in a room |
 | `src/runtime/rooms/room_ways_builder.gd` | `RoomWaysBuilder`: the meshes of a way through a floor and the climb played on a figure |
-| `bake/ways/path_rules.gd`, `src/shared/map/path_record.gd` | `PathRules.find_all()`: exits drawn as trodden paths; `PathRecord` |
+| `tools/found_gd/ways/path_rules.gd`, `src/shared/map/path_record.gd` | `PathRules.find_all()`: exits drawn as trodden paths; `PathRecord` |
 | `src/runtime/rooms/path_climbs.gd` | `PathClimbs`: the climbing piece of a steep path |
-| `bake/layout/relief_scale.gd` | `ReliefScale`: the mild miniature (`relief_scale` overlay field) |
+| `tools/found_gd/layout/relief_scale.gd` | `ReliefScale`: the mild miniature (`relief_scale` overlay field) |
 | `src/runtime/world/world_terrain.gd`, `src/runtime/world/shaders/world_terrain_sampled.gdshader` | `WorldTerrain`: the land drawn as a clipmap round the camera by the placer, which reads the near levels (LandBake, Forward+ and Mobile with Land detail on) and the far levels (shipped, `FarLevelsWindow`) |
 | `src/shared/map/land_bind.gd` | `LandBind`: the one binder of the land producer's inputs, used by the game (`WorldTerrain`, `GroundTextures`, `LandPaint`) and by the bake's far harness |
 | `src/runtime/world/ground_field_window.gd`, `tile_ring.gd`, `far_levels_window.gd`, `far_levels_file.gd` | The rings of tiles: the ground field's 3 x 3 (`GroundFieldWindow`, one tile a frame), the far levels' 5 x 5 for the 2- and 8-unit levels and the coarsest whole (`FarLevelsWindow`), both on the generic `TileRing`; `FarLevelsFile` reads the shipped parts |

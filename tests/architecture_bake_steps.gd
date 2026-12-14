@@ -4,7 +4,7 @@ extends RefCounted
 
 ## The scripts the bake's recipes run (BAKE_RECIPES: `tools/NAME.gd` and `bake/steps/NAME.gd` named in them) and the tools/ and bake/ scripts they preload, through
 ## every preload: each of them that preloads a script under res://tests/, as "<script>: <the test script>". A bake step loads the
-## map through BakeLoad (bake/steps/bake_load.gd), never through test code.
+## map through BakeLoad (tools/found_gd/steps/bake_load.gd), never through test code.
 const BAKE_RECIPES: Array[String] = ["res://bake/release.sh", "res://bake/baseline.sh", "res://tools/found_refresh.sh",
 	"res://tools/height_quick_world.sh"]
 static func on_tests() -> PackedStringArray:
