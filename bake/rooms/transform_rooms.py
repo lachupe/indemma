@@ -29,6 +29,7 @@ PROPS = "props_room"
 INPUTS = ("room", "exit", "cell", "entry", "people", "layout_room", PROPS)
 OUTPUT = "room_fact"
 READS = "room_fact_reads"
+INDEXES = {READS: iter}
 LAYOUT = "layout_room"
 SCHEMA = 1
 STEP = "rooms"
@@ -50,7 +51,7 @@ def wakes(changed, tx, got):
     from bake.room_rules.room_facts.catalogue import Catalogue
     keys = set(got.keys.values())
     catalogue = Catalogue.read(RUN["map"])
-    layouts = tx.all(LAYOUT)
+    tx.refresh_index(LAYOUT, ingest.spaces_of)
     tokens, rooms = set(), set()
     for kind, key in changed:
         if kind == "exit":
@@ -59,7 +60,7 @@ def wakes(changed, tx, got):
             tokens.add("cell:" + key)
             continue
         if kind == "entry":
-            entry_rooms, _space = ingest.entry_targets(tx, key, catalogue, layouts)
+            entry_rooms, _space = ingest.entry_targets(tx, key, catalogue)
             if entry_rooms is None:
                 return keys
             rooms.update(entry_rooms)
@@ -76,17 +77,9 @@ def wakes(changed, tx, got):
             continue
         for direction in catalogue.rooms[rid]["exits"]:
             rooms.update(catalogue.keys[t] for t in catalogue.targets(rid, direction))
-    spaces = {}
-    for key, view in layouts.items():
-        if isinstance(view, dict) and "space" in view:
-            spaces.setdefault(view["space"], set()).add(key)
-    for key in list(rooms):
-        view = layouts.get(key)
-        if isinstance(view, dict) and view.get("space", WORLD) != WORLD:
-            rooms.update(spaces.get(view["space"], ()))
-    for key, read in tx.all(READS).items():
-        if tokens.intersection(read):
-            rooms.add(key)
+    spaces = {space for key in rooms for space in ingest.spaces_of(tx.get(LAYOUT, key)) if space != WORLD}
+    rooms.update(tx.readers(LAYOUT, spaces))
+    rooms.update(tx.readers(READS, tokens))
     return {k for k in rooms if k in keys or tx.made(NAME, k)}
 
 

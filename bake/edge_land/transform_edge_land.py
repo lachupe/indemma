@@ -6,7 +6,7 @@ bake/edges/edge_pieces.py kind edge_land) answered by THIS bake's stage-1 land, 
 A river's bank, the land and the sea at a cell are read from the store's `side_bank` and `land_cells` pieces of stage S
 (bake/edge_land/answers.py) every run (the `land_surface.<stage>` pieces give the box); a rock face is the layout's on that land
 (faces_of(): the 6e layout in Python), laid out only when the face questions, the land, the props, the people, the front stairs or the
-code moved (faces_key(); piece ASKED/"faces"). The answers are pieces of kind `land_answer` (question -> answer): the change log names
+code moved (faces_key(); piece edge_land.inputs/"faces"). The answers are pieces of kind `land_answer` (question -> answer): the change log names
 the questions whose answer moved, and the records they pick are the only ones that change (answered_edges.pick()).
 """
 from __future__ import annotations
@@ -30,6 +30,7 @@ from bake.layout_py import world_surface
 from bake.shared import land_surface_pieces
 
 NAME = "edge_land"
+FACE_INPUTS = "edge_land.inputs"
 
 
 def inputs(stage):
@@ -109,7 +110,7 @@ def run_step(store, map_path, stage, say=print, ask=None):
     props = d.all_bytes(props_kinds.ROOM)
     key = canon(faces_key(manifest.step_data(NAME), map_path, land, faces, props_sums(props),
                           piece_sums(d.all_bytes(people_pieces.KIND)), piece_sums(d.all_bytes(layout_kinds.STAIR))))
-    read_back = not d.all and d.get_bytes(ASKED, FACES) == key and all(q in held for q in faces)
+    read_back = not d.all and d.get_bytes(FACE_INPUTS, FACES) == key and all(q in held for q in faces)
     if read_back:
         answers.update({q: load(held[q]) for q in faces})
     elif faces:
@@ -118,7 +119,8 @@ def run_step(store, map_path, stage, say=print, ask=None):
     missing = [q for q in questions if q not in answers]
     if missing:
         raise AnswersFailed(missing)
-    d.put(ASKED, FACES, key)
+    d.put(FACE_INPUTS, FACES, key)
+    d.put(ASKED, FACES, canon(True))
     moved = 0
     for q in questions:
         data = canon(answers[q])

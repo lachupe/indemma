@@ -21,10 +21,12 @@ import sys
 
 from bake.shared import godot_variant
 from bake.shared.common import PROJECT
+from bake.inputs import ingest
 from bake.inputs.transform import WHOLE_MAP
 from bake.layout_rooms.kinds import ELEVATION, LAND, META, OUTPUT, SCHEMA, SPACE, STAIR, STAIRS_SCHEMA, STOREY
 
 NAME = "layout_rooms"
+INDEXES = {OUTPUT: ingest.spaces_of}
 REACH = WHOLE_MAP
 SKIPPABLE = True
 INPUTS = ("room", "exit", "cell", "entry", "people", "props_room")

@@ -10,7 +10,7 @@ Inputs: the map seed, the shipped hand and reading layers (`entry` pieces), the 
 layout (`layout_room` and `layout_space` pieces, bake/layout_rooms/transform_layout_rooms.py, which runs before this step). One run: the pieces changed
 since the step's cursor become the per-room run's tokens (a room, a cell, a space; a layer section that is no room's, the layout's
 `meta` or a new store or code key: the whole map), and per_room.run() decides again only the records, rooms and frames whose reads hold
-one of them; the rest keep their pieces. Every run puts the whole table read-on-write, so only what really moved changes. The checks
+one of them; the rest keep their pieces. An edit passes updates and deletions to the store together. The checks
 stop the step with nothing put: a face in two records or a side of a room in none (FaceHole), an order that is not the records
 (NotTheEmit), any of bake/edges/checks.py (checks.Problems). The front stairs are the layout step's: the kinds this step put before
 (RETIRED) are removed by its next run.
@@ -40,6 +40,7 @@ LAYOUT, LAYOUT_SPACE, META, PROPS = "layout_room", "layout_space", "meta", "prop
 INPUTS = ("room", "exit", "cell", "entry", "people", LAYOUT, LAYOUT_SPACE, PROPS)
 OUTPUT = "edge"
 KINDS = per_room.KINDS
+INDEXES = {per_room.READS: iter}
 RETIRED = ("front_stair", "edge_rank", "edge_view", "edge_named")
 CALL = "map"
 SIDES = ("west", "north", "east", "south")
@@ -71,7 +72,6 @@ reads_piece = ingest.reads_non_fact
 
 def tokens_of(changed, catalogue, tx=None):
     found = set()
-    layouts = None
     for kind, key in changed:
         if kind in ("room", "people", PROPS):
             found.add(key)
@@ -84,9 +84,7 @@ def tokens_of(changed, catalogue, tx=None):
         elif kind == LAYOUT and key != META:
             found.add(key)
         elif kind == "entry":
-            if layouts is None and tx is not None and ingest.space_named(key) is not None:
-                layouts = tx.all(LAYOUT)
-            rooms, space = ingest.entry_targets(tx, key, catalogue, layouts)
+            rooms, space = ingest.entry_targets(tx, key, catalogue)
             if rooms is None:
                 return per_room.ALL
             if space is not None:
@@ -112,8 +110,13 @@ def step_of(tx, got):
     return step
 
 
-def held(tx):
-    return {(kind, key): value for kind in KINDS for key, value in tx.all(kind).items()}
+class Previous(dict):
+    def __init__(self, tx):
+        super().__init__(((kind, key), value) for kind in KINDS for key, value in tx.all(kind).items())
+        self.tx = tx
+
+    def readers(self, tokens):
+        return self.tx.readers(per_room.READS, tokens)
 
 
 def changed_since(tx, catalogue):
@@ -126,14 +129,16 @@ def changed_since(tx, catalogue):
 
 def compute(calls, tx, got):
     step = step_of(tx, got)
-    before = held(tx)
-    changed = changed_since(tx, step.catalogue) if before else per_room.ALL
+    changed = changed_since(tx, step.catalogue)
+    before = None if changed == per_room.ALL else Previous(tx)
     first_run = len(piece_runner.RUNS)
     made = per_room.run(step, before or None, changed)
     checked(step, made.pieces)
     for line in piece_runner.report(per_room.POOL, since=first_run):
         print(line)
-    return made.pieces
+    if not before:
+        return made.pieces
+    return transform.Delta(made.updates, before.keys() - made.pieces.keys())
 
 
 def checked(step, pieces):
@@ -164,6 +169,9 @@ def table_pieces(tx):
 
 
 def export(tx, got, say=print):
+    if not RUN["report"]:
+        say("edges: table in store")
+        return
     pieces = table_pieces(tx)
     if RUN["report"]:
         with open(RUN["report"], "w", encoding="utf-8") as handle:

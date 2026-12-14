@@ -248,6 +248,15 @@ class Step(unittest.TestCase):
         again = self.run_step(given({FACE: True}, asked))
         self.assertEqual((len(asked), again["read_back"]), (2, False))
 
+    def test_a_face_recheck_with_identical_answers_sends_nothing_to_geometry(self):
+        self.put(faced_table())
+        self.run_step(given({FACE: True}))
+        before = self.store.reader().seq_now()
+        self.put_props({"mume:1": {"baked_props": ["well"]}})
+        self.assertFalse(self.run_step(given({FACE: True}))["read_back"])
+        self.assertEqual(self.store.reader().changed((tel.ANSWER, tel.ASKED), before), [])
+        self.assertTrue(self.store.reader().changed((tel.FACE_INPUTS,), before))
+
     def test_a_props_edit_asks_the_faces_again(self):
         self.put(faced_table())
         asked = []

@@ -414,7 +414,7 @@ class TransformerSkip(unittest.TestCase):
             def export(tx, got, say=print):
                 return len(tx.keys("o"))
 
-        got = mock.Mock(keys={})
+        got = mock.Mock(keys={}, room_count=0)
         s = store_mod.Store(store_mod.store_path())
         with mock.patch.object(transform.ingest_mod, "ingest", return_value=got), codes({"tt": "c1"}):
             transform.run(T, s, "m", say=lambda *a: None)

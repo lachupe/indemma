@@ -30,13 +30,19 @@ import argparse
 import os
 import sys
 import time
+from typing import NamedTuple
 
-from bake.inputs import ingest as ingest_mod
+from bake.inputs import ingest as ingest_mod, input_view
 from bake.shared import code_ran, piece_runner
 from bake.shared.store import Store, store_path
 
 PER_CALL = "per call"
 WHOLE_MAP = "whole map"     # the reading facts (ADR 0256: FABLE-REVIEW-S1 F1/F2, the step's old view and its data tables are not pieces)
+
+
+class Delta(NamedTuple):
+    updates: dict
+    removed: set
 
 
 def run(T, store, map_path, readings_dir=None, project=None, say=print, ingest=True):
@@ -45,26 +51,32 @@ def run(T, store, map_path, readings_dir=None, project=None, say=print, ingest=T
     project = project or PROJECT
     t0 = time.time()
     with store.tx() as tx:
-        got = ingest_mod.ingest(tx, map_path, readings_dir, project, say=say, sync=ingest)
+        got = (ingest_mod.ingest(tx, map_path, readings_dir, project, say=say) if ingest
+               else input_view.current(tx, map_path, readings_dir, project))
         state = tx.step(T.NAME)
         with code_ran.step(T.NAME) as run:
             kept = code_ran.Kept.of(tx, T.NAME, state["code"])
             if kept.fresh() and T.REACH == WHOLE_MAP and getattr(T, "SKIPPABLE", False) and not read_changes(T, tx, state["seen"]):
                 calls, why = set(), "none (step skip: no input piece changed, code key equal)"
             elif not kept.fresh() or T.REACH == WHOLE_MAP:
-                calls = set(T.all_calls(got)) | {r[0] for r in tx.db.execute("SELECT DISTINCT call FROM made WHERE step=?", (T.NAME,))}
+                calls = set(T.all_calls(got))
+                if not getattr(T, "KINDS", ()):
+                    calls.update(r[0] for r in tx.db.execute("SELECT DISTINCT call FROM made WHERE step=?", (T.NAME,)))
                 why = "every call (%s)" % (WHOLE_MAP if T.REACH == WHOLE_MAP else "code new" if kept.new else "code changed: %s" % kept.why if not kept.current else kept.why)
             else:
-                calls = set(T.wakes(read_changes(T, tx, state["seen"]), tx, got))
+                moved = read_changes(T, tx, state["seen"])
+                calls = set(T.wakes(moved, tx, got)) if moved else set()
                 why = "woken"
-            produced = compute(T, calls, tx, got) if calls or not why.startswith("none") else {}
+            produced = compute(T, calls, tx, got) if calls else {}
             before = dict(tx.puts)
-            old = set()
-            for call in calls:
-                old.update(tx.made(T.NAME, call))
-            if calls and T.REACH == WHOLE_MAP:
-                for kind in tuple(getattr(T, "KINDS", ())) + tuple(getattr(T, "RETIRED", ())):
-                    old.update((kind, key) for key in tx.keys(kind))
+            if isinstance(produced, Delta):
+                produced, old = produced
+            else:
+                old = {piece for call in calls for piece in tx.made(T.NAME, call)}
+                if calls and T.REACH == WHOLE_MAP:
+                    old.update((kind, key) for kind in getattr(T, "KINDS", ()) for key in tx.keys(kind))
+            if calls:
+                old.update((kind, key) for kind in getattr(T, "RETIRED", ()) for key in tx.keys(kind))
             for (kind, key), value in sorted(produced.items()):
                 tx.put(kind, key, value, T.NAME)
                 for call in T.makers(kind, key, value):
@@ -73,10 +85,13 @@ def run(T, store, map_path, readings_dir=None, project=None, say=print, ingest=T
                 tx.remove(kind, key, T.NAME)
                 tx.unmake(T.NAME, kind, key)
             changed = sum(tx.puts[k] - before[k] for k in ("changed", "removed"))
+            for kind, select in getattr(T, "INDEXES", {}).items():
+                tx.refresh_index(kind, select, rebuild=not kept.fresh())
             result = T.export(tx, got, say=say)
         tx.set_step(T.NAME, kept.settle(tx, run))
-    counts = {"rooms": len(got.keys), "woken": len(calls), "computed": len(produced), "changed": changed}
-    say("%s: %s" % (T.NAME, kept.line(max(0, len(got.keys) - len(calls)) if kept.fresh() else 0, len(calls) if not kept.fresh() else 0)))
+    rooms = got.room_count if got.room_count is not None else len(got.keys)
+    counts = {"rooms": rooms, "woken": len(calls), "computed": len(produced), "changed": changed}
+    say("%s: %s" % (T.NAME, kept.line(max(0, rooms - len(calls)) if kept.fresh() else 0, len(calls) if not kept.fresh() else 0)))
     say("%s: %d rooms in, %d calls %s, %d outputs computed, %d changed (%.1fs)" % (
         T.NAME, counts["rooms"], counts["woken"], why, counts["computed"], counts["changed"], time.time() - t0))
     return dict(counts, export=result)

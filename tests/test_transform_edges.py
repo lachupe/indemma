@@ -153,7 +153,7 @@ class TransformEdges(unittest.TestCase):
         given = inputs(os.path.join(folder, "inputs"), renamed(9, "A cosy shop with a low door."))
         watched = Watched()
         with mock.patch.object(per_room, "run", watched):
-            run(path, given)
+            counts, _ = run(path, given)
         cold_store = os.path.join(folder, "cold.sqlite")
         run(cold_store, given)
         self.assertEqual(table_text(path, given), table_text(cold_store, given))
@@ -166,6 +166,7 @@ class TransformEdges(unittest.TestCase):
         self.assertFalse([key for key in made.records if MORIA.intersection(per_room.rooms_of_edge(key))], "a record of Moria, far off, woke")
         self.assertTrue(any("mume:109" in per_room.rooms_of_edge(key) for key in made.records))
         self.assertGreater(len(records), 30)
+        self.assertLess(counts["computed"], len(made.pieces))
 
     def test_a_changed_found_fact_skips_edges_and_equals_the_cold_run(self):
         folder, path = self.copied("fact")

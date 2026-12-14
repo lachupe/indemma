@@ -10,6 +10,7 @@ import os
 import sys
 import tempfile
 import unittest
+from unittest import mock
 from xml.sax.saxutils import escape, quoteattr
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -112,6 +113,40 @@ class Ingest(unittest.TestCase):
             got = ingest.ingest(tx, self.seed, self.readings, self.project, say=lambda *_: None)
             pieces = {kind: tx.all(kind) for kind in ("room", "exit", "cell", "room.rr", "room.pm", "reading", "entry")}
         return got, pieces
+
+    def test_replay_does_not_open_any_domain_or_resubmit_any_piece(self):
+        self.ingest()
+        with mock.patch.object(ingest, "_read", side_effect=AssertionError), mock.patch.object(ingest, "_sync", side_effect=AssertionError), \
+                mock.patch("bake.shared.mapxml.rooms_of", side_effect=AssertionError), mock.patch("bake.inputs.reading_store.load_readings", side_effect=AssertionError):
+            got, _ = self.ingest()
+            self.assertEqual(got.changed, [])
+
+    def test_layer_deletion_and_undo_visit_only_that_layer(self):
+        rel = "data/overlays/place_culture.json"
+        _, original = self.ingest()
+        path = os.path.join(self.project, rel)
+        with open(path) as f:
+            doc = json.load(f)
+        with mock.patch.object(ingest, "_read", wraps=ingest._read) as read, mock.patch("bake.shared.mapxml.rooms_of", side_effect=AssertionError):
+            os.remove(path)
+            got, after = self.ingest()
+            key = rel + "#rooms#mume:9001"
+            self.assertEqual(got.changed, [("entry", key)])
+            self.assertNotIn(key, after["entry"])
+            self.layer({rel: doc})
+            got, restored = self.ingest()
+            self.assertEqual(restored, original)
+            self.assertEqual(got.changed, [("entry", key)])
+            self.assertEqual([call.args[0] for call in read.call_args_list], [rel, rel])
+
+    def test_rolled_back_input_changes_remain_pending(self):
+        self.ingest()
+        self.layer({"data/overlays/place_culture.json": {}})
+        with self.assertRaises(InterruptedError), self.store.tx() as tx:
+            ingest.ingest(tx, self.seed, self.readings, self.project)
+            raise InterruptedError
+        got, _ = self.ingest()
+        self.assertEqual(got.changed, [("entry", "data/overlays/place_culture.json#rooms#mume:9001")])
 
     def test_rooms_and_exits_are_the_map_as_written(self):
         _got, pieces = self.ingest()

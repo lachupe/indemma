@@ -98,6 +98,7 @@
     "bake.inputs.hand_readers",
     "bake.inputs.hand_receipts",
     "bake.inputs.ingest",
+    "bake.inputs.input_view",
     "bake.inputs.instance_types",
     "bake.inputs.landform_facts",
     "bake.inputs.miniature_levels",
@@ -241,6 +242,7 @@
   "why": "The code that runs, records or stores a step and decides none of its output (ADR 0324): no code set holds it, and a step's declared code stops at it.",
   "modules": [
    "bake.bake_inputs",
+   "bake.inputs.transform",
    "bake.shared.code_ran",
    "bake.shared.data_sums",
    "bake.shared.dirty",
