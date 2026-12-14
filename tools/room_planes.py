@@ -917,12 +917,16 @@ def write_levels(rooms):
 
 
 solve.report = {}
-UPDOWN_PAIRS = {}       # after solve(): (hi, lo) -> {hi, lo, step, letter (hi's side toward lo; None: they touch at a corner), klass, walked}
-ROOMS = {}              # after solve(): the rooms it solved (surface_bake's records: rect, cx, cy, exits, cls)
-LEVELS = {}             # after solve(): room -> (the level of the miniature it is a room of, its floor there or None for a land room or one lifted off its ground, where it stands or None) (FIX.366: heights.json `level`)
-KLASS = {}              # after solve(): their classes (planes_faces.classify(): built, cultivated, natural, water, bridge)
+UPDOWN_PAIRS = {}
+ROOMS = {}
+LEVELS = {}
+KLASS = {}
 
 
 def solve_tables():
-    """The tables solve() leaves beside its planes, by name: what a solve read back from the store (bake/planes/join_pieces.py) puts back."""
+    """The tables solve() leaves beside its planes, by name: what a solve read back from the store (bake/planes/join_pieces.py) puts back.
+    UPDOWN_PAIRS: (hi, lo) -> {hi, lo, step, letter (hi's side toward lo; None: they touch at a corner), klass, walked}; ROOMS: the rooms
+    it solved (surface_bake's records: rect, cx, cy, exits, cls); LEVELS: room -> (the level of the miniature it is a room of, its floor
+    there or None for a land room or one lifted off its ground, where it stands or None) (FIX.366: heights.json `level`); KLASS: their
+    classes (planes_faces.classify(): built, cultivated, natural, water, bridge)."""
     return {"UPDOWN_PAIRS": UPDOWN_PAIRS, "ROOMS": ROOMS, "LEVELS": LEVELS, "KLASS": KLASS}

@@ -620,8 +620,6 @@ def run_in(world, inputs_path, map_path, block, size, say, readings, scratch, st
     jobs = bake_jobs()
     if jobs > 1 and len(tiles) > 1:
         say("planes and faces: the tiles in up to %d processes (BAKE_JOBS), their windows made ahead in %d" % (jobs, max(jobs - 1, 1)))
-        # the bake's objects out of the collector's reach while the tiles fork (gc.freeze(), FEAT.107): a forked process's collections
-        # walked the whole heap the bake built before the stage and copied every page they touched
         import gc
         gc.freeze()
         ahead = WindowsAhead(tile_inputs, tiles, max(jobs - 1, 1), scratch, whole, skip=kept.reuse)

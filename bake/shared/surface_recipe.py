@@ -55,13 +55,9 @@ GORGE_HALF = 6.0
 GORGE_REACH_CELLS = 2.5
 SEED = 7
 
-## What a bridge spans when no water lies beside it (FIX.271, "if there is a bridge, it has to be over something"): a gorge's words, a
-## crevice's, or a dip, gap or depression (116820 On a Bridge: "A steep dip ... A wooden bridge spans the dip").
 BRIDGE_CUT_WORDS = re.compile(lexicon.canyon_name().pattern + r"|\b(dips?|gaps?|depressions?)\b", re.I)
 WATERY_WORDS = re.compile(r"\b(river|stream|brook|creek|water|rapids|torrent)\b", re.I)
 ROCK_NAMES = re.compile(r"\b(ledge|crag|cliff|precipice|scarp|outcrop|shelf)\b", re.I)
-# A built room whose words cut it from the mountain's own stone (FIX.627: Durin's Tower 38004, "Carved from the living rock of Zirakzigil",
-# on the summit's seat between the falls either side): its floor is that rock, and the drop beside it the mountain's face, no column.
 CARVED_ROCK = re.compile(r"\b(carved|cut|hewn|hewed|delved)\s+(?:directly\s+)?(?:from|out of|into)\s+(?:the\s+)?"
                                        r"(?:living\s+|solid\s+|bare\s+)?(rock|stone)\b", re.I)
 

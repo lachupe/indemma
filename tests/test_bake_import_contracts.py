@@ -74,6 +74,15 @@ class Mutations(unittest.TestCase):
     def test_an_aliased_setattr(self):
         self.assertEqual(len(mutated("from bake import x\nfrom builtins import setattr as put\nput(x, 'A', 1)\n")), 1)
 
+    def test_a_helper_handed_an_imported_table(self):
+        said = mutated("from bake import x\ndef init(table):\n    table['k'] = 1\ninit(x.TABLE)\n")
+        self.assertEqual(len(said), 1, said)
+
+    def test_a_name_bound_again_to_another_table_ends_and_is_said(self):
+        library_texts = {"bake/z.py": "OTHER = {}\n", "bake/y.py": "from bake import x, z\nt = x.TABLE\nt = z.OTHER\nt = x.TABLE\nt['k'] = 1\n"}
+        said = support.mutations(library(**library_texts), runners=(RUNNER,))
+        self.assertEqual(len(said), 1, said)
+
     def test_a_helper_the_import_does_not_call_and_a_copy_are_no_import(self):
         self.assertEqual(mutated("from bake import x\ndef init():\n    x.TABLE['k'] = 1\ntable = dict(x.TABLE)\ntable['k'] = 1\n"), [])
 
@@ -120,6 +129,16 @@ class DynamicReads(unittest.TestCase):
 
     def test_a_module_a_function_returns(self):
         said = dynamic("def grid():\n    from bake import x\n    return x\ndef f(name):\n    return getattr(grid(), name)\n")
+        self.assertEqual(len(said), 1, said)
+
+    def test_a_module_bound_at_module_scope_read_in_a_function(self):
+        said = dynamic("from bake import x\nm = x\ndef f(name):\n    return getattr(m, name)\n")
+        self.assertEqual(len(said), 1, said)
+
+    def test_a_module_returned_through_an_imported_getter(self):
+        said = support.dynamic_reads(library(**{
+            "bake/y.py": "from bake.z import grid\ndef f(name):\n    return getattr(grid(), name)\n",
+            "bake/z.py": "from bake import x\ndef grid():\n    return x\n"}), runners=(RUNNER,))
         self.assertEqual(len(said), 1, said)
 
     def test_a_module_naming_itself_handed_on(self):
@@ -194,6 +213,27 @@ class PythonStarts(unittest.TestCase):
 
     def test_a_restart_with_the_aliased_original_argv_is_its_own(self):
         self.assertEqual(started("import os, sys as s\ndef f():\n    os.execv(s.executable, [s.executable] + s.orig_argv[1:])\n"), [])
+
+    def test_an_argv_bound_on_several_paths(self):
+        said = started("import subprocess, sys\ndef f(quiet):\n    argv = [sys.executable, 'child.py']\n    if quiet:\n"
+                       "        argv = ['git', 'status']\n    subprocess.run(argv)\n")
+        self.assertEqual(len(said), 1, said)
+
+    def test_python_run_under_another_argv0(self):
+        said = started("import os, subprocess, sys\ndef f():\n    os.execv(sys.executable, ['worker', 'child.py'])\n"
+                       "    subprocess.run(['worker', 'child.py'], executable=sys.executable)\n")
+        self.assertEqual(len(said), 2, said)
+
+    def test_a_launcher_by_its_name_alone(self):
+        said = support.python_starts(library(**{
+            "bake/y.py": "import subprocess\nfrom bake import fake_step_record\ndef f():\n    subprocess.run(fake_step_record.command('bake.x'))\n",
+            "bake/fake_step_record.py": "import sys\ndef command(entry):\n    return [sys.executable, '-m', entry]\n"}))
+        self.assertEqual(len(said), 1, said)
+
+    def test_the_launchers_argv_extended(self):
+        said = started("import subprocess\nfrom bake.shared import step_record\ndef f(more):\n    command = step_record.command('bake.x')\n"
+                       "    command += ['--more'] if more else []\n    subprocess.run(command)\n")
+        self.assertEqual(said, [])
 
     def test_the_launcher_another_program_and_an_own_restart_are_no_start(self):
         said = started("import os, subprocess, sys\nfrom bake.shared import step_record\n"
