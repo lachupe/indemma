@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-14 — The 0.2.2 update has its own What's new text in the launcher.
+
 ## 2026-12-14 — Replaced five more procedural props (bow rack, workshop tool rack, barracks wooden bunk, mine ore cart, fish-drying rack) with textured Meshy models.
 
 ## 2026-12-14 — The corner minimap now resizes freely into non-square proportions with a subtle hairline grip and displays a crisp circular Westmarch compass dial inside its upper-left corner.
@@ -294,5 +296,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-09 — A door in a timber wall stands in the timber gate, not in a stone arch.
 
 ## 2026-12-09 — Under a bridge you swim in the river, not in the road above.
-
-## 2026-12-09 — The ground under a place's model is the land around it, not a flat dark square.
