@@ -13,16 +13,16 @@ where they differ from today's fingerprints (bake/layout_py/found_fresh.py, ADR 
 step that depends on them already keys. The readers that judge validity (spaces.found_bake(), the layout's space_rules_load) read them
 through stamps() and refuse or report, never key them.
 
-digest() is the sha256 of a view laid out with sorted keys, every whole number one value however written (Godot's parse)."""
+digest() is the sha256 of a view laid out with sorted keys, every whole number one value however written (canonical())."""
 from __future__ import annotations
 
 import hashlib
 import json
+import math
 import os
 
 from bake.shared import reads
 from bake.shared.common import PROJECT
-from bake.shared.godot_variant import whole_numbers
 
 REL = "data/overlays/found.json"
 PATH = os.path.join(PROJECT, REL)
@@ -31,6 +31,7 @@ FACTS = ("chamber", "masonry", "sky")
 WHOLE = ("rooms", "spaces", "schema", "world")
 BAKE_LEFT_OUT = ("held", "layers", "map", "rooms")
 HEADER_STAMPS = ("layers", "rules")
+VIEWED = set()
 
 
 def view(doc):
@@ -59,11 +60,16 @@ def stamps(doc):
 
 def load(path=None, parse=json.loads, part=view):
     """`part` (view(), or stamps()) of the found layer at `path` (default PATH), its text parsed by `parse` (the layout port passes
-    Godot's parser); a ValueError where it is no JSON object."""
-    with open(path or PATH, encoding="utf-8") as handle:
+    Godot's parser); a ValueError where it is no JSON object. A recording holds the read as the view's (reads kind "v"): keyed by its
+    sum_of(), whatever the file is called, never by its bytes or size; VIEWED holds every path read so in this process, for the caches
+    that record opens (bake/shared/call_cache.py read_sha())."""
+    path = path or PATH
+    with open(path, encoding="utf-8") as handle:
         doc = parse(handle.read())
+    reads.viewed(path)
+    VIEWED.add(os.path.abspath(path))
     if not isinstance(doc, dict):
-        raise ValueError("%s is no JSON object" % (path or PATH))
+        raise ValueError("%s is no JSON object" % path)
     return part(doc)
 
 
@@ -73,9 +79,20 @@ def is_found(path):
     return path == REL or path.endswith("/" + REL)
 
 
+def canonical(value):
+    """`value` with every exactly whole finite float an int, of any size: one value however the file writes it (1, 1.0, 1e20)."""
+    if isinstance(value, float):
+        return int(value) if math.isfinite(value) and value == math.floor(value) else value
+    if isinstance(value, dict):
+        return {key: canonical(item) for key, item in value.items()}
+    if isinstance(value, list):
+        return [canonical(item) for item in value]
+    return value
+
+
 def digest(data):
     """The sum of a view: "read:<sha256>"."""
-    text = json.dumps(whole_numbers(data), sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    text = json.dumps(canonical(data), sort_keys=True, separators=(",", ":"), ensure_ascii=False)
     return "read:" + hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 

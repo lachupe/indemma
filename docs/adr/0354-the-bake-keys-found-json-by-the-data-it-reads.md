@@ -21,9 +21,11 @@ store ingest and the layout port opened the file on their own.
    file: `world`, `schema`; of the header `format` and `steps`; `spaces` and `rooms` whole; `bake` but its stamp, map name and counts;
    of `facts` the sky, the masonry and the chambers. `load()` is the one function that opens the file. Every reader goes through
    `load()`, `view()`, `PATH` or `REL`.
-2. `found_layer.sum_of()` is the one sum: `digest()` of the view, the sha256 with sorted keys, its numbers as Godot parses them. The
-   step keys, the step folders' sums, the bake's input sums and a recorded read's digest all key found.json by it. A file that is no
-   JSON object is refused, not summed by its bytes.
+2. `found_layer.sum_of()` is the one sum: `digest()` of the view, the sha256 with sorted keys, every exactly whole number one value
+   however written. The step keys, the step folders' sums, the bake's input sums, a recorded read, the call cache and the task store
+   (`bake/shared/call_cache.py`) all key found.json by it. A read through `load()` is recorded as the view's (`reads` kind "v"), whatever
+   the file is called, and stands for its bytes and its stat. A file that is no JSON object is refused, not summed by its bytes; a
+   missing one is refused by the store ingest, never read as empty.
 3. Left out of the view, so no change of the bake's input: the header's `made`, `tool` and `census`, the review state `held` and
    `retired`, the facts no step reads (`maze`, `aloft`), the bake section's map name and counts, the text's layout and key order, a
    whole number written as 1.0.
@@ -32,7 +34,8 @@ store ingest and the layout port opened the file on their own.
    (`bake/layout_py/found_fresh.py`, ADR 0352): a stamp other than today's fingerprints of the code and the shipped layers refuses
    the release; `found_bake()` refuses a bake section stamped for other layers. A stamp never rebakes and never passes silently. The
    fingerprints themselves are of code and layers that every step depending on them already keys. world.json records the data sum
-   it was baked from, not the stamps; overlay.var carries the view, not the stamps.
+   it was baked from, not the stamps; overlay.var carries the view, not the stamps. The view and its stamps travel together: the
+   found tool's layer (`overlay_load.lay_found()`) carries both, as the stack's load does.
 5. `tests/test_found_layer_sum.py` checks the rule, and a ratchet at 0 forbids any bake string that names the file as a path outside
    the accessor.
 

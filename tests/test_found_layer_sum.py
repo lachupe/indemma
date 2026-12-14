@@ -11,11 +11,13 @@ import os
 import shutil
 import tempfile
 import unittest
+from unittest import mock
 
 from bake import bake_inputs, step_folders
 from bake.inputs import spaces
-from bake.layout_py import found_fresh, layout_found
-from bake.shared import found_layer, manifest, reads
+from bake.inputs import ingest
+from bake.layout_py import found_fresh, layout_found, overlay_load
+from bake.shared import call_cache, found_layer, manifest, reads
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ACCESSOR = "bake/shared/found_layer.py"
@@ -97,7 +99,7 @@ class Folder(unittest.TestCase):
     def sums(self):
         """The found layer's sum on every freshness path."""
         return {"sum_of": found_layer.sum_of(self.path), "manifest": manifest._code_sha(self.path),
-                "step_folders": step_folders.file_sha(self.path), "reads": reads.digest("f", self.path),
+                "step_folders": step_folders.file_sha(self.path), "reads": reads.digest("v", self.path),
                 "bake_inputs": bake_inputs.input_sums(None, self.project)[found_layer.REL]}
 
 
@@ -129,6 +131,13 @@ class Layer(Folder):
         with self.subTest("whole numbers written as 1.0"):
             self.write(floats(FOUND))
             self.assertEqual(self.sums(), before)
+        with self.subTest("a large whole number written as a float"):
+            big = copy.deepcopy(FOUND)
+            big["bake"]["streets"]["mume:7"] = 10 ** 17
+            self.write(big)
+            held = self.sums()
+            self.write(floats(big))
+            self.assertEqual(self.sums(), held)
 
     def test_a_part_no_step_reads_is_no_change(self):
         self.write(FOUND)
@@ -171,6 +180,89 @@ class Layer(Folder):
         self.assertNotIn("layers", view["bake"])
 
 
+class Records(Folder):
+    """A read the bake records or caches keys the found layer by its view, however the reader reached it: a recording (bake/shared/reads.py),
+    the bytes and stat of the file included, whatever the file is called; the call cache and the task store (bake/shared/call_cache.py)."""
+
+    def recorded(self, path):
+        rec = reads.start()
+        try:
+            found_layer.sum_of(path)
+            found_layer.load(path)
+        finally:
+            reads.stop(rec)
+        return rec.fingerprint()
+
+    def assert_holds(self, path, rewrite, change):
+        seen = self.recorded(path)
+        self.assertIn("v", {kind for kind, _name, _sum in seen})
+        self.assertFalse({kind for kind, _name, _sum in seen} & {"f", "s"}, seen)
+        rewrite()
+        self.assertTrue(reads.unchanged(seen, {os.path.abspath(path): path}), seen)
+        self.assertEqual(self.recorded(path), seen)
+        change()
+        self.assertFalse(reads.unchanged(seen, {os.path.abspath(path): path}))
+
+    def test_a_recording_keys_it_by_the_view_bytes_and_stat_included(self):
+        self.write(FOUND)
+        changed = copy.deepcopy(FOUND)
+        changed["facts"]["sky"]["mume:2"] = "open"
+        self.assert_holds(self.path, lambda: self.write(FOUND, indent="\t", sort_keys=True), lambda: self.write(changed))
+
+    def test_a_copy_under_another_name_is_keyed_by_its_view(self):
+        copy_path = os.path.join(self.project, "copy.json")
+
+        def write(doc, **dump):
+            with open(copy_path, "w", encoding="utf-8") as handle:
+                handle.write(json.dumps(doc, **dump))
+        write(FOUND)
+        changed = copy.deepcopy(FOUND)
+        changed["spaces"]["space:den"]["rooms"].append("mume:8")
+        self.assert_holds(copy_path, lambda: write(floats(FOUND), indent=1), lambda: write(changed))
+
+    def test_the_call_cache_keeps_a_call_across_a_rewrite(self):
+        cache = tempfile.mkdtemp(prefix="found-cache-")
+        self.addCleanup(shutil.rmtree, cache, True)
+        copy_path = os.path.join(self.project, "copy.json")
+        calls = []
+
+        def call():
+            calls.append(1)
+            return {"spaces": sorted(found_layer.load(self.path)["spaces"]), "copy": sorted(found_layer.load(copy_path)["spaces"])}
+
+        def kept():
+            return call_cache.kept("found-test", ["a"], call_cache.files_under(os.path.dirname(self.path)), [], call,
+                                   {"overlays": os.path.dirname(self.path)})
+        self.write(FOUND)
+        with open(copy_path, "w", encoding="utf-8") as handle:
+            handle.write(json.dumps(FOUND))
+        with mock.patch.dict(os.environ, {"MUME_CACHE": cache, "MUME_BAKE_CALL_CACHE": "on"}):
+            kept()
+            self.write(FOUND, indent="\t")
+            with open(copy_path, "w", encoding="utf-8") as handle:
+                handle.write(json.dumps(reversed_keys(FOUND), indent=2))
+            found_layer.VIEWED.clear()
+            kept()
+            self.assertEqual(len(calls), 1)
+            changed = copy.deepcopy(FOUND)
+            changed["spaces"]["space:new"] = {"rooms": ["mume:3"]}
+            self.write(changed)
+            kept()
+            self.assertEqual(len(calls), 2)
+
+    def test_the_task_store_holds_a_task_across_a_rewrite(self):
+        store = call_cache.TaskStore(tempfile.mkdtemp(prefix="found-tasks-"))
+        self.addCleanup(shutil.rmtree, store.folder, True)
+        self.write(FOUND)
+        value, files, code = call_cache.recorded(lambda: found_layer.load(self.path)["world"])
+        store.save("k", value, files, code)
+        self.write(floats(FOUND), indent=3)
+        with mock.patch.object(call_cache.code_ran, "hit", return_value=True):
+            self.assertEqual(store.load("k"), "mume")
+            self.write(dict(FOUND, world="other"))
+            self.assertIs(store.load("k"), call_cache.MISS)
+
+
 class Stamps(Folder):
     """The stamps say whether the data is still valid: read apart from the view (found_layer.stamps()), keyed nowhere, and a stamp that
     differs from today's refuses the release (the preflight) or the bake section (found_bake()), never rebakes."""
@@ -188,6 +280,17 @@ class Stamps(Folder):
             with self.subTest(name):
                 with self.assertRaises(found_fresh.StaleAuthoring):
                     found_fresh.check_found(self.path, dict(today, **{name: "other"}))
+
+    def test_the_found_tools_layer_carries_its_stamps(self):
+        overlay = overlay_load.make_overlay({})
+        with mock.patch.object(overlay_load, "bind_found"):
+            overlay_load.lay_found(overlay, copy.deepcopy(FOUND), None)
+        self.assertEqual(overlay.props["found"], found_layer.view(FOUND))
+        self.assertEqual(overlay.props["_found_stamps"], found_layer.stamps(FOUND))
+
+    def test_a_missing_found_layer_is_refused_not_read_as_empty(self):
+        with self.assertRaises(SystemExit):
+            ingest._read(found_layer.REL, self.project)
 
     def test_a_bake_section_stamped_for_other_layers_is_refused(self):
         doc = copy.deepcopy(FOUND)

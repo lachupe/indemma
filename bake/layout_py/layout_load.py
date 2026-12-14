@@ -35,8 +35,7 @@ def load(map_path, project, people, props=None, props_path="", bake_folder="", l
     layout = made.props["layout"]
     overlay = overlay_load.load_files(catalogue, project, props, props_path, layout_found.read_found_land(catalogue, bake_folder), layers)
     if found is not None:
-        overlay_load.bind_found(found, catalogue)
-        overlay.props["found"] = found
+        overlay_load.lay_found(overlay, found, catalogue)
     if found_land is not None:
         overlay.props["found_land"] = layout_found.bound_land(found_land, catalogue) if found_land else {}
     overlay.props["bound_to"] = made
