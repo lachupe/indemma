@@ -23,13 +23,24 @@ import os
 import sys
 from decimal import Decimal
 
+from bake.shared import code_ran
+
 PROJECT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 REL = "data/overlays/found.json"
 PATH = os.path.join(PROJECT, REL)
 HEADER = ("format", "steps")
 FACT_SPEC_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "found_facts.json")
 
+VIEWED = set()
 
+
+def is_found(path):
+    """Whether `path` is a project's found layer."""
+    path = str(path).replace(os.sep, "/")
+    return path == REL or path.endswith("/" + REL)
+
+
+@code_ran.memo()
 def _load_fact_spec():
     with open(FACT_SPEC_PATH, encoding="utf-8") as handle:
         raw = json.load(handle)
@@ -41,7 +52,6 @@ FACTS = tuple(sorted(name for name, (_shape, _optional, in_view) in FACT_SPEC.it
 WHOLE = ("rooms", "spaces", "schema", "world")
 BAKE_LEFT_OUT = ("held", "layers", "map", "rooms")
 HEADER_STAMPS = ("layers", "rules")
-VIEWED = set()
 
 
 def view(doc):
@@ -86,21 +96,15 @@ def load(path=None, parse=json.loads, part=view):
     sum_of(), whatever the file is called, never by its bytes or size; VIEWED holds every path read so in this process, for the caches
     that record opens (bake/shared/call_cache.py read_sha())."""
     path = path or PATH
+    VIEWED.add(os.path.abspath(path))
     with open(path, encoding="utf-8") as handle:
         doc = parse(handle.read())
     recorder = _recorder()
     if recorder is not None:
         recorder.viewed(path)
-    VIEWED.add(os.path.abspath(path))
     if not isinstance(doc, dict):
         raise ValueError("%s is no JSON object" % path)
     return part(doc)
-
-
-def is_found(path):
-    """Whether `path` is a project's found layer."""
-    path = str(path).replace(os.sep, "/")
-    return path == REL or path.endswith("/" + REL)
 
 
 def exact(text):
@@ -130,18 +134,15 @@ def digest(data):
 
 def _recorder():
     """bake/shared/reads.py where it is loaded, else None: a recording runs only where it is, so the accessor needs the standard library
-    alone (tools/layout_editor/export.py runs without site packages). sum_of() reads for its caller."""
-    reads = sys.modules.get("bake.shared.reads")
-    if reads is not None:
-        reads.for_caller(sum_of)
-    return reads
+    alone (tools/layout_editor/export.py runs without site packages)."""
+    return sys.modules.get("bake.shared.reads")
 
 
+@code_ran.for_caller
 def sum_of(path=None):
     """The found layer's sum by its view, digest() of load() read exactly (exact()); "missing" where there is no file. A file that is no
     JSON object raises."""
     path = path or PATH
-    _recorder()
     if not os.path.isfile(path):
         return "missing"
     return digest(load(path, parse=exact))

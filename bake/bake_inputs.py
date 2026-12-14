@@ -23,7 +23,7 @@ import os
 import sys
 
 from bake.inputs import hand_layers
-from bake.shared import found_layer, hand_layer_files, reads
+from bake.shared import code_ran, found_layer, hand_layer_files
 from bake.shared.manifest import PROJECT, OUTPUTS, SCHEMA, code_trigger_paths, file_sha, key, knobs, godot_reach, release_commits, stamp_code, step_row, tree_sums
 
 
@@ -120,14 +120,14 @@ def source_arguments(map_path=None):
     return {"map": map_path or paths.map_path()}
 
 
-@reads.for_caller
+@code_ran.for_caller
 def _found_sum(path):
     """found.json by what the bake reads of it (bake/shared/found_layer.py): a rewrite that changes no part of its view leaves the bake fresh."""
     from bake.shared.found_layer import digest, exact, load
     return digest(load(path, parse=exact))
 
 
-@reads.for_caller
+@code_ran.for_caller
 def _waterfall_sum(path):
     """An overlay by the rooms' `waterfall` alone (bake/water/mouth_water.py waterfalls()): the one part the bake reads of it."""
     from bake.water.mouth_water import waterfalls
@@ -139,7 +139,7 @@ def _waterfall_sum(path):
     return "falls:" + key(waterfalls(doc))
 
 
-@reads.for_caller
+@code_ran.for_caller
 def _water_readings_sum(path):
     """readings_water.json by what its readers read: the planes stage's falls (bake/water/mouth_water.py waterfalls()) and the rooms step's
     layer (bake/room_rules/room_facts/overlay.py layer_read())."""
@@ -153,7 +153,7 @@ def _water_readings_sum(path):
     return "water:" + key({"falls": waterfalls(doc), "layer": layer_read(doc)})
 
 
-@reads.for_caller
+@code_ran.for_caller
 def _hand_sides_sum(project):
     """The hand sides the planes stage's side kinds read (tools/readings_sides.py build(): every overlay's rooms' `boundaries` but its
     own layer's), as one key: an overlay edit outside its rooms' boundaries is no change of the bake's input."""
@@ -165,7 +165,7 @@ def _hand_sides_sum(project):
     return "sides:" + key({k: {side: list(v) for side, v in sorted(sides.items())} for k, sides in hand_sides(paths).items()})
 
 
-@reads.for_caller
+@code_ran.for_caller
 def input_sums(arguments=None, project=PROJECT):
     """{input name: sha256} of INPUTS (a folder by its files' sums; a file PART_SUMS names by the part the bake reads) and of
     ARGUMENT_INPUTS named in `arguments` ({name: path or None}; "arg:<name>" in the result). A missing file is "missing"."""
@@ -192,7 +192,7 @@ def input_sums(arguments=None, project=PROJECT):
     return sums
 
 
-@reads.for_caller
+@code_ran.for_caller
 def write(out, arguments, say=None, project=PROJECT):
     """OUT/manifest.json: the inputs' sums, the knobs seen and every output's sha256 and bytes. Files in OUT that
     OUTPUTS does not name are listed under `undeclared` (and said), except in the project's data/world, which holds the hand's
@@ -200,7 +200,7 @@ def write(out, arguments, say=None, project=PROJECT):
     return _write(out, input_sums(arguments, project), {}, [out], say, project)
 
 
-@reads.for_caller
+@code_ran.for_caller
 def write_release(release, out, say=None, project=PROJECT):
     """Release step 9: OUT/manifest.json of the release whose files RELEASE holds (the release steps' files, the world bake's manifest.json
     among them): OUT holds manifest.json alone, the twins are the steps' own. Its inputs
@@ -215,7 +215,7 @@ def write_release(release, out, say=None, project=PROJECT):
     return _write(out, inputs, step_folders.ran_records(os.path.join(release, step_folders.DONE_LINKS)), [release, out], say, project)
 
 
-@reads.for_caller
+@code_ran.for_caller
 def _write(out, inputs, code, folders, say, project):
     outputs, undeclared = {}, []
     beside = os.path.realpath(out) == os.path.realpath(os.path.join(project, "data", "world"))
@@ -271,7 +271,7 @@ def is_bake(path, triggers=None):
     return any(t.endswith("/") and path.startswith(t) for t in triggers) or any(fnmatch.fnmatch(path, t) for t in triggers if "*" in t)
 
 
-@reads.for_caller
+@code_ran.for_caller
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)

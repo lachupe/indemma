@@ -36,7 +36,7 @@ class Records(unittest.TestCase):
         self.tmp.cleanup()
 
     def run_once(self, step="s", code="k", base=None, rooms=None, ctx=None, tile_in=None):
-        with codes({step: code}):
+        with codes(dict.fromkeys([step] + ([base] if base else []), code)):
             rec = TileRecords(step, base=base, store=self.store)
         rooms = self.rooms if rooms is None else rooms
         dirty = rec.plan(TILES, rooms=rooms, ctx=ctx or {"box": "1"}, tile_in=tile_in or self.tile_in, meets=meets,
