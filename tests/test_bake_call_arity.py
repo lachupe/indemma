@@ -6,7 +6,8 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SCANNED = ("bake", "tools/world_bake.py")
-KEEPS_SIGNATURE = {"memo", "for_caller", "lru_cache", "cache", "staticmethod", "contextmanager"}
+KEEPS_SIGNATURE = {("bake.shared.code_ran", "memo"), ("bake.shared.reads", "for_caller"), ("functools", "lru_cache"),
+                   ("functools", "cache"), ("contextlib", "contextmanager"), ("builtins", "staticmethod")}
 SCOPES = (ast.FunctionDef, ast.AsyncFunctionDef, ast.Lambda, ast.ClassDef, ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)
 
 
@@ -36,6 +37,10 @@ class Repo:
     def is_module(self, module):
         return bool(module) and self.path(module) is not None
 
+    def is_package(self, module):
+        path = self.path(module)
+        return bool(path) and path.endswith("__init__.py")
+
     def tree(self, module):
         path = self.path(module)
         if path is None:
@@ -53,17 +58,61 @@ class Sources:
     def is_module(self, module):
         return module in self.modules
 
+    def is_package(self, module):
+        return False
+
     def tree(self, module):
         return self.modules.get(module)
 
 
-def decorator_name(node):
+def dotted(node):
+    parts = []
+    while isinstance(node, ast.Attribute):
+        parts.append(node.attr)
+        node = node.value
+    if not isinstance(node, ast.Name):
+        return None
+    parts.append(node.id)
+    return list(reversed(parts))
+
+
+def absolute(module, level, package):
+    if not level:
+        return module or ""
+    base = package.split(".")[:len(package.split(".")) - level + 1] if package else []
+    return ".".join(base + ([module] if module else []))
+
+
+def origins(tree, package):
+    names = {}
+    for node in tree.body:
+        if isinstance(node, ast.Import):
+            for alias in node.names:
+                names[alias.asname or alias.name.split(".")[0]] = ("module", alias.name if alias.asname else alias.name.split(".")[0])
+        elif isinstance(node, ast.ImportFrom):
+            module = absolute(node.module, node.level, package)
+            for alias in node.names:
+                names[alias.asname or alias.name] = ("name", module, alias.name)
+    return names
+
+
+def decorator_origin(node, imported, own_module, own_names):
     if isinstance(node, ast.Call):
         node = node.func
-    if isinstance(node, ast.Attribute):
-        return node.attr
-    if isinstance(node, ast.Name):
-        return node.id
+    parts = dotted(node)
+    if not parts:
+        return None
+    head = parts[0]
+    if len(parts) == 1:
+        if head in imported and imported[head][0] == "name":
+            return imported[head][1], imported[head][2]
+        if head in own_names:
+            return own_module, head
+        return ("builtins", head) if head not in imported else None
+    if head in imported and imported[head][0] == "module":
+        return ".".join([imported[head][1]] + parts[1:-1]), parts[-1]
+    if head in imported and imported[head][0] == "name":
+        return ".".join([imported[head][1], imported[head][2]] + parts[1:-1]), parts[-1]
     return None
 
 
@@ -106,14 +155,17 @@ def own_statements(body):
             stack.extend(ast.iter_child_nodes(node))
 
 
-def module_functions(tree):
+def module_functions(tree, module, source):
+    package = module if source.is_package(module) else module.rpartition(".")[0]
+    imported = origins(tree, package)
+    own_names = {node.name for node in tree.body if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef))}
     functions, unknown, seen, rebound = {}, set(), set(), set()
     for node in own_statements(tree.body):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node in tree.body:
             if node.name in seen:
                 rebound.add(node.name)
             seen.add(node.name)
-            if {decorator_name(d) for d in node.decorator_list} <= KEEPS_SIGNATURE:
+            if all(decorator_origin(d, imported, module, own_names) in KEEPS_SIGNATURE for d in node.decorator_list):
                 functions[node.name] = signature_of(node.args)
             else:
                 unknown.add(node.name)
@@ -126,7 +178,7 @@ def module_functions(tree):
     return {name: sig for name, sig in functions.items() if name not in rebound}, unknown - rebound
 
 
-def bind_imports(body, env, source):
+def bind_imports(body, env, source, package):
     modules, functions = dict(env[0]), dict(env[1])
     for node in own_statements(body):
         if isinstance(node, ast.Import):
@@ -134,20 +186,19 @@ def bind_imports(body, env, source):
                 local = alias.asname or alias.name.split(".")[0]
                 modules.pop(local, None)
                 functions.pop(local, None)
-                if alias.asname and source.is_module(alias.name):
-                    modules[local] = alias.name
+                bound = alias.name if alias.asname else alias.name.split(".")[0]
+                modules[local] = bound
         elif isinstance(node, ast.ImportFrom):
+            base = absolute(node.module, node.level, package)
             for alias in node.names:
                 local = alias.asname or alias.name
                 modules.pop(local, None)
                 functions.pop(local, None)
-                if node.level:
-                    continue
-                whole = "%s.%s" % (node.module, alias.name)
+                whole = "%s.%s" % (base, alias.name) if base else alias.name
                 if source.is_module(whole):
                     modules[local] = whole
-                elif source.is_module(node.module or ""):
-                    functions[local] = (node.module, alias.name)
+                elif source.is_module(base):
+                    functions[local] = (base, alias.name)
     for node in own_statements(body):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             modules.pop(node.name, None)
@@ -184,39 +235,37 @@ def binding_problem(sig, call):
     positional = [p for p in params if p.kind in (p.POSITIONAL_ONLY, p.POSITIONAL_OR_KEYWORD)]
     has_var = any(p.kind == p.VAR_POSITIONAL for p in params)
     has_kw = any(p.kind == p.VAR_KEYWORD for p in params)
-    leading = 0
-    for argument in call.args:
-        if isinstance(argument, ast.Starred):
-            break
-        leading += 1
-    if not starred and len(plain) > len(positional) and not has_var:
-        return "%d positional arguments, takes at most %d" % (len(plain), len(positional))
+    if len(plain) > len(positional) and not has_var:
+        return "at least %d positional arguments, takes at most %d" % (len(plain), len(positional))
     by_name = {p.name for p in params if p.kind in (p.POSITIONAL_OR_KEYWORD, p.KEYWORD_ONLY)}
     for name in named:
         if name not in by_name and not has_kw:
             return "unknown keyword %s" % name
-    taken = {p.name for p in positional[:leading]}
+    taken = {p.name for p in positional[:len(plain)] if p.kind == p.POSITIONAL_OR_KEYWORD}
     for name in named:
         if name in taken:
             return "%s given by position and by keyword" % name
     return None
 
 
-def problems_in(tree, label, source):
+def problems_in(tree, label, source, package=""):
     found, unresolved = [], []
 
     def check(call, env):
         target = None
-        if isinstance(call.func, ast.Attribute) and isinstance(call.func.value, ast.Name) and call.func.value.id in env[0]:
-            target = (env[0][call.func.value.id], call.func.attr)
-        elif isinstance(call.func, ast.Name) and call.func.id in env[1]:
-            target = env[1][call.func.id]
+        parts = dotted(call.func)
+        if parts and len(parts) > 1 and parts[0] in env[0]:
+            module = ".".join([env[0][parts[0]]] + parts[1:-1])
+            if source.is_module(module):
+                target = (module, parts[-1])
+        elif parts and len(parts) == 1 and parts[0] in env[1]:
+            target = env[1][parts[0]]
         if target is None:
             return
         module_tree = source.tree(target[0])
         if module_tree is None:
             return
-        functions, unknown = module_functions(module_tree)
+        functions, unknown = module_functions(module_tree, target[0], source)
         if target[1] in unknown:
             unresolved.append("%s:%d %s.%s" % (label, call.lineno, target[0], target[1]))
             return
@@ -227,13 +276,22 @@ def problems_in(tree, label, source):
         if wrong:
             found.append("%s:%d %s.%s: %s" % (label, call.lineno, target[0], target[1], wrong))
 
+    def header(node, env):
+        items = node.decorator_list + node.args.defaults + [d for d in node.args.kw_defaults if d]
+        every = node.args.posonlyargs + node.args.args + node.args.kwonlyargs + [a for a in (node.args.vararg, node.args.kwarg) if a]
+        items += [a.annotation for a in every if a.annotation] + ([node.returns] if node.returns else [])
+        for item in items:
+            visit(item, env)
+
+    def body(node, env):
+        inner = bind_imports(node.body, without(env, argument_names(node.args)), source, package)
+        for statement in node.body:
+            visit(statement, inner)
+
     def visit(node, env):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            for item in node.decorator_list + node.args.defaults + [d for d in node.args.kw_defaults if d]:
-                visit(item, env)
-            inner = bind_imports(node.body, without(env, argument_names(node.args)), source)
-            for statement in node.body:
-                visit(statement, inner)
+            header(node, env)
+            body(node, env)
             return
         if isinstance(node, ast.Lambda):
             for item in node.args.defaults + [d for d in node.args.kw_defaults if d]:
@@ -243,9 +301,13 @@ def problems_in(tree, label, source):
         if isinstance(node, ast.ClassDef):
             for item in node.decorator_list + node.bases + [k.value for k in node.keywords]:
                 visit(item, env)
-            inner = bind_imports(node.body, env, source)
+            inner = bind_imports(node.body, env, source, package)
             for statement in node.body:
-                visit(statement, inner)
+                if isinstance(statement, (ast.FunctionDef, ast.AsyncFunctionDef)):
+                    header(statement, inner)
+                    body(statement, env)
+                else:
+                    visit(statement, inner)
             return
         if isinstance(node, (ast.ListComp, ast.SetComp, ast.DictComp, ast.GeneratorExp)):
             visit(node.generators[0].iter, env)
@@ -266,7 +328,7 @@ def problems_in(tree, label, source):
         for child in ast.iter_child_nodes(node):
             visit(child, env)
 
-    module_env = bind_imports(tree.body, ({}, {}), source)
+    module_env = bind_imports(tree.body, ({}, {}), source, package)
     for statement in tree.body:
         visit(statement, module_env)
     return found, unresolved
@@ -278,7 +340,10 @@ class BakeCallArity(unittest.TestCase):
         for path in python_files():
             with open(path, encoding="utf-8") as handle:
                 tree = ast.parse(handle.read(), path)
-            wrong, unknown = problems_in(tree, os.path.relpath(path, ROOT), repo)
+            relative = os.path.relpath(path, ROOT)
+            module = relative[:-3].replace(os.sep, ".")
+            package = module[:-len(".__init__")] if module.endswith(".__init__") else module.rpartition(".")[0]
+            wrong, unknown = problems_in(tree, relative, repo, package)
             found += wrong
             unresolved += unknown
         self.assertEqual(found, [])
@@ -287,17 +352,26 @@ class BakeCallArity(unittest.TestCase):
 
 class Checker(unittest.TestCase):
     LIBRARY = {"lib": """
+        from bake.shared.code_ran import memo
         def roots(*, map_path=None, out_dir=None):
             return {}
         def pair(a, b=1):
             return a
         def spread(*values, **options):
             return values
+        def only(a, /, **options):
+            return a
         @memo(maxsize=4)
         def remembered(x):
             return x
         @strange
         def wrapped(x):
+            return x
+        """, "fake": """
+        def memo(maxsize=None):
+            return lambda fn: (lambda: fn(1))
+        @memo()
+        def faked(x):
             return x
         """}
 
@@ -305,32 +379,46 @@ class Checker(unittest.TestCase):
         source = Sources(dict(self.LIBRARY, user=text))
         return problems_in(source.tree("user"), "user", source)
 
+    def wrong(self, text):
+        return len(self.problems(text)[0])
+
     def test_a_wrong_call_is_found(self):
-        self.assertEqual(len(self.problems("import lib as l\nl.roots(1, 2)\n")[0]), 1)
+        self.assertEqual(self.wrong("import lib as l\nl.roots(1, 2)\n"), 1)
 
     def test_a_right_call_passes(self):
-        self.assertEqual(self.problems("import lib as l\nl.roots(map_path=1)\nl.pair(1)\nl.spread(1, 2, x=3)\n"), ([], []))
+        self.assertEqual(self.problems("import lib as l\nl.roots(map_path=1)\nl.pair(1)\nl.spread(1, 2, x=3)\nl.only(1, a=2, **o)\n"), ([], []))
 
-    def test_a_call_in_a_lambda_a_default_and_a_class_is_checked(self):
-        text = "import lib as l\nf = lambda: l.pair()\ndef g(x=l.pair()):\n    return x\nclass C:\n    y = l.pair()\n"
-        self.assertEqual(len(self.problems(text)[0]), 3)
+    def test_every_import_form_is_followed(self):
+        self.assertEqual(self.wrong("import lib\nlib.pair()\n"), 1)
+        self.assertEqual(self.wrong("from lib import pair\npair()\n"), 1)
+        self.assertEqual(self.wrong("from . import lib\nlib.pair()\n"), 1)
+
+    def test_a_call_in_every_kind_of_scope_is_checked(self):
+        text = ("import lib as l\nf = lambda: l.pair()\ndef g(x=l.pair()) -> l.pair():\n    return x\n"
+                "def h(y: l.pair()):\n    return y\nclass C:\n    y = l.pair()\n")
+        self.assertEqual(self.wrong(text), 5)
+
+    def test_a_method_does_not_see_its_class_names(self):
+        self.assertEqual(self.wrong("import lib as l\nclass C:\n    l = None\n    def m(self):\n        return l.pair()\n"), 1)
 
     def test_a_value_given_twice_is_found(self):
-        self.assertEqual(len(self.problems("import lib as l\nl.pair(1, a=2)\n")[0]), 1)
+        self.assertEqual(self.wrong("import lib as l\nl.pair(1, a=2)\n"), 1)
+        self.assertEqual(self.wrong("import lib as l\nl.pair(*v, 1, a=2)\n"), 1)
 
     def test_a_spread_call_keeps_what_it_proves(self):
-        self.assertEqual(len(self.problems("import lib as l\nl.roots('x', **o)\n")[0]), 1)
+        self.assertEqual(self.wrong("import lib as l\nl.roots('x', **o)\n"), 1)
+        self.assertEqual(self.wrong("import lib as l\nl.roots(1, *v)\n"), 1)
+        self.assertEqual(self.wrong("import lib as l\nl.pair(1, 2, 3, *v)\n"), 1)
         self.assertEqual(self.problems("import lib as l\nl.pair(*v)\nl.pair(**o)\n"), ([], []))
 
     def test_a_local_name_hides_the_import(self):
-        text = "from lib import roots\ndef roots(value):\n    return value\nroots(1)\n"
-        self.assertEqual(self.problems(text), ([], []))
-        text = "import lib as l\n[l for l in range(3)]\nl.pair()\n"
-        self.assertEqual(len(self.problems(text)[0]), 1)
+        self.assertEqual(self.problems("from lib import roots\ndef roots(value):\n    return value\nroots(1)\n"), ([], []))
+        self.assertEqual(self.wrong("import lib as l\n[l for l in range(3)]\nl.pair()\n"), 1)
 
-    def test_a_known_decorator_is_seen_through_and_an_unknown_one_reported(self):
-        self.assertEqual(len(self.problems("import lib as l\nl.remembered()\n")[0]), 1)
+    def test_a_decorator_is_trusted_by_where_it_comes_from(self):
+        self.assertEqual(self.wrong("import lib as l\nl.remembered()\n"), 1)
         self.assertEqual(len(self.problems("import lib as l\nl.wrapped(1)\n")[1]), 1)
+        self.assertEqual(len(self.problems("import fake as f\nf.faked(1)\n")[1]), 1)
 
 
 if __name__ == "__main__":
