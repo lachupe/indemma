@@ -134,6 +134,29 @@ class Ingest(unittest.TestCase):
             "data/overlays/regions.json#list##00000": 1, "data/overlays/regions.json#list##00001": 2,
             "data/overlays/regions.json#schema#=": 1})
 
+    def test_the_found_facts_are_a_piece_a_room_and_one_changed_fact_changes_one_piece(self):
+        facts = {"sky": {"mume:9001": "open", "mm:3": "roofed"}, "masonry": {"mume:9001": {"drawer": "shell"}}, "chamber": ["mume:9001", "mm:3"]}
+        self.layer({"data/overlays/found.json": {"spaces": {}, "facts": facts}})
+        _got, pieces = self.ingest()
+        found = {key: value for key, value in pieces["entry"].items() if key.startswith("data/overlays/found.json#facts#")}
+        self.assertEqual(found, {
+            "data/overlays/found.json#facts#sky#mume:9001": "open", "data/overlays/found.json#facts#sky#mm:3": "roofed",
+            "data/overlays/found.json#facts#masonry#mume:9001": {"drawer": "shell"},
+            "data/overlays/found.json#facts#chamber#mume:9001": True, "data/overlays/found.json#facts#chamber#mm:3": True})
+        self.assertEqual({ingest.room_named(key) for key in found}, {"mume:9001", "mm:3"})
+        facts["sky"]["mm:3"] = "underground"
+        facts["chamber"].remove("mm:3")
+        self.layer({"data/overlays/found.json": {"spaces": {}, "facts": facts}})
+        got, _ = self.ingest()
+        self.assertEqual(sorted(got.changed), [("entry", "data/overlays/found.json#facts#chamber#mm:3"), ("entry", "data/overlays/found.json#facts#sky#mm:3")])
+
+    def test_room_named_reads_the_room_of_a_rooms_entry_and_of_a_fact_entry_only(self):
+        self.assertEqual(ingest.room_named("data/overlays/place_culture.json#rooms#mume:9001"), "mume:9001")
+        self.assertEqual(ingest.room_named("data/overlays/found.json#facts#chamber#mm:3"), "mm:3")
+        for other in ("data/overlays/found.json#spaces#space:a", "data/overlays/regions.json#areas#Testland", "data/overlays/regions.json#facts#a#b",
+                      "data/overlays/regions.json#schema#="):
+            self.assertIsNone(ingest.room_named(other))
+
     def test_the_same_inputs_again_change_nothing_and_an_edit_changes_its_pieces(self):
         self.ingest()
         got, _ = self.ingest()
