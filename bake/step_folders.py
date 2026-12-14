@@ -543,7 +543,7 @@ def check(work, tag, record=None, ran=None):
         raise Broke("step %s broke its folder rule:\n  %s" % (tag, "\n  ".join(problems)))
     _read_only(out)
     shutil.rmtree(os.path.join(base, "tmp"), ignore_errors=True)
-    selected_map = _command_arguments(before["argv"], work).get("map")
+    selected_map = _selected_map(before["argv"], work)
     done = {"format": FORMAT, "tag": tag, "code": (record or {}).get("code", {}), "static": static_sums(tag),
             "data": dict(static_data(tag), **(record or {}).get("data", {})), "knobs": manifest.knobs(),
             "argv": before["argv"], "sources": _sources(tag, before["argv"], work), "undeclared_data_reads": loose, "inputs": _inputs(work, tag),
@@ -576,10 +576,8 @@ def step_names(work):
     return names
 
 
-def _command_arguments(argv, work):
-    """{name: path} of the inputs step `argv` (held, `<work>` for the work folder) names (bake_inputs.ARGUMENT_INPUTS, --name=VALUE or
-    --name VALUE, the last one given, relative to the project) and the map (default paths.map_path()) filled."""
-    from bake import bake_inputs
+def _flags(argv, work, names):
+    """{name: value} of the --name=VALUE or --name VALUE flags of `argv` among `names` (the last one given; `<work>` for the work folder)."""
     words = [word.replace("<work>", os.path.realpath(work)) for word in argv or ()]
     given = {}
     for at, word in enumerate(words):
@@ -587,17 +585,34 @@ def _command_arguments(argv, work):
             continue
         flag, equals, value = word[2:].partition("=")
         name = flag.replace("-", "_")
-        if name not in bake_inputs.ARGUMENT_INPUTS:
+        if name not in names:
             continue
         if not equals:
             if at + 1 >= len(words):
                 continue
             value = words[at + 1]
         given[name] = value
+    return given
+
+
+def _in_project(value):
+    return value if value in (os.devnull, "off") or os.path.isabs(value) else os.path.join(manifest.PROJECT, value)
+
+
+def _command_arguments(argv, work):
+    """{name: path} of the inputs step `argv` (held, `<work>` for the work folder) names (bake_inputs.ARGUMENT_INPUTS, --name=VALUE or
+    --name VALUE, the last one given, relative to the project) and the map (default paths.map_path()) filled."""
+    from bake import bake_inputs
+    given = _flags(argv, work, bake_inputs.ARGUMENT_INPUTS)
     out = bake_inputs.source_arguments(given.pop("map", None) or None)
     out.update(given)
-    return {name: value if value in (os.devnull, "off") or os.path.isabs(value) else os.path.join(manifest.PROJECT, value)
-            for name, value in out.items() if value}
+    return {name: _in_project(value) for name, value in out.items() if value}
+
+
+def _selected_map(argv, work):
+    """The map step `argv` reads: its --map, else paths.map_path(); the runner's own reading of the command, no step module's."""
+    from bake.shared import paths
+    return _in_project(_flags(argv, work, ("map",)).get("map") or paths.map_path())
 
 
 def _sources(tag, argv, work):
@@ -1063,7 +1078,7 @@ def run(tag, work, command, from_run=None, manual_from=None):
         return 1
     base = folder(work, tag)
     tmp = os.path.join(base, "tmp")
-    env = dict(os.environ, BAKE_STEP_SCRATCH=tmp, MUME_MAP=_command_arguments(command, work)["map"])
+    env = dict(os.environ, BAKE_STEP_SCRATCH=tmp, MUME_MAP=_selected_map(command, work))
     if tag not in OUTSIDE:
         env["TMPDIR"] = tmp
         env["SCRATCH"] = tmp

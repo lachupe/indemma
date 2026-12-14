@@ -261,6 +261,9 @@ class ReadBack(unittest.TestCase):
         self.map = os.path.join(self.tmp, "map")
         shutil.copytree(self.FIXTURE, self.map)
         self.addCleanup(code_ran.clear_memos)
+        run = code_ran.step("desolation read-back")
+        run.__enter__()
+        self.addCleanup(run.__exit__, None, None, None)
 
     def another_process(self):
         code_ran.clear_memos()
