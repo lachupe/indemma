@@ -55,6 +55,29 @@ class FixtureSurfaceCuts(unittest.TestCase):
             reused = room_facts_fixture.land_of({}, self.tmp.name, land=land_dir, surface=attached)
             self.assertIsNotNone(reused.cuts)
 
+    def test_grid_sampler_round_trips_land_cells_and_side_banks(self):
+        from bake.layout_py import ground_choice, land_read, map_catalogue
+        from bake.layout_py.godot_values import Vector3i
+        land_dir = os.path.join(self.tmp.name, "sampled_land")
+        os.makedirs(land_dir)
+        bits = bytes([ws.LandCellFacts.LAND, ws.LandCellFacts.SEA, 0, ws.LandCellFacts.LAND])
+        with open(os.path.join(land_dir, ws.LAND_CELLS), "wb") as handle:
+            handle.write(zlib.compress(bits))
+        sampler = room_facts_fixture.GridSampler({
+            "box": [0, 1, 0, 1],
+            "rows": [[1.0, 2.0], [3.0, 4.0]],
+            "land_folder": land_dir,
+            "banks": {"1": ["", "", "rock", ""]},
+        })
+        layout = map_catalogue.Catalogue.of_rooms({"1": {"name": "A", "map_position_enu": [0, 0, 0], "fields": {}, "exits": {}}}).godot({}).props["layout"]
+        ground_choice.attach_sampler(layout, sampler)
+        self.assertIsNotNone(layout.ground.land.land_cells)
+        self.assertIsNotNone(layout.ground.land.side_banks)
+        self.assertTrue(land_read.cell_land(layout, Vector3i(0, 1, 0)))
+        self.assertTrue(land_read.cell_sea(layout, Vector3i(1, 1, 0)))
+        self.assertEqual(land_read.side_bank(layout, "1", 2), "rock")
+        self.assertEqual(land_read.side_bank(layout, "1", 0), "")
+
 
 if __name__ == "__main__":
     unittest.main()

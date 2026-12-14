@@ -124,6 +124,17 @@ func _flat_surface(level: float) -> WorldSurfaceScript:
 	var fine := Image.create_empty(surface.width * WorldSurfaceScript.FINE_PER_CELL, surface.height * WorldSurfaceScript.FINE_PER_CELL, false, Image.FORMAT_RH)
 	fine.fill(Color(level, 0.0, 0.0))
 	surface.fine = fine
+	var bits := PackedByteArray()
+	bits.resize(surface.width * surface.height)
+	bits.fill(LandCellFacts.LAND)
+	var cells := LandCellFacts.new()
+	cells.west = surface.west
+	cells.north = surface.north
+	cells.width = surface.width
+	cells.height = surface.height
+	cells.bits = bits
+	surface.land_cells = cells
+	surface.side_banks = BakedFixture.rows_of(LandRead.SIDE_BANKS, {"schema": 1, LandRead.BANKS: {}})
 	surface.loaded = true
 	return surface
 

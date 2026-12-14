@@ -43,12 +43,6 @@ from bake.room_rules.room_facts.people import People
 from bake.room_rules.room_facts.world import World
 
 
-class _SampledHolder:
-    def __init__(self, land_cells, side_banks):
-        self.land_cells = land_cells
-        self.side_banks = side_banks
-
-
 class GridSampler:
     def __init__(self, cells):
         self.west, self.east, self.south, self.north = cells["box"]
@@ -75,7 +69,7 @@ class GridSampler:
             if self.banks is not None:
                 encoded = game_file.read_bytes(game_rows.file_of(ws.SIDE_BANKS, {"schema": 1, ws.BANKS_TABLE: self.banks}))
                 side_banks = ws.WorldRows.from_doc(encoded, "sampled_side_banks", required_tables=(ws.BANKS_TABLE,))
-            self._holder = _SampledHolder(land_cells, side_banks)
+            self._holder = ws.SampledFacts(land_cells, side_banks)
         return self._holder
 
 

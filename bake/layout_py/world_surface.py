@@ -332,6 +332,12 @@ class WorldRows:
                 raise NoLand("WorldRows %s: missing required table %s" % (self.path, needed))
 
 
+class SampledFacts:
+    def __init__(self, land_cells=None, side_banks=None):
+        self.land_cells = land_cells
+        self.side_banks = side_banks
+
+
 class GroundLand:
     def __init__(self):
         self.source, self.surface, self.sampler, self.image, self.cuts = NO_LAND, None, gv.NULL_CALLABLE, None, None
@@ -358,6 +364,9 @@ class GroundLand:
             made.holder = holder
             if isinstance(holder, WorldSurface):
                 made._take_surface_facts(holder)
+            elif isinstance(holder, SampledFacts):
+                made.land_cells = holder.land_cells
+                made.side_banks = holder.side_banks
         return made
 
     def _take_surface_facts(self, surface):

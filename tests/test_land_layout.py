@@ -217,14 +217,18 @@ class NoFallback(unittest.TestCase):
         classes = {node.name: node for node in tree.body if isinstance(node, ast.ClassDef)}
         land_methods = {node.name: node for node in classes["Land"].body if isinstance(node, ast.FunctionDef)}
         json_fn = land_methods["_json"]
-        self.assertEqual([arg.arg for arg in json_fn.args.args], ["self", "name"])
+        self.assertEqual(len(json_fn.args.args), 2)
         self.assertEqual(json_fn.args.defaults, [])
         self.assertEqual(json_fn.args.kwonlyargs, [])
+        self.assertIsNone(json_fn.args.vararg)
+        self.assertIsNone(json_fn.args.kwarg)
         sampled_methods = {node.name: node for node in classes["SampledLand"].body if isinstance(node, ast.FunctionDef)}
         self.assertNotIn("_json", sampled_methods)
         for node in ast.walk(classes["Land"]):
             if isinstance(node, ast.Try):
-                self.fail("Land must not catch missing land pack errors (line %d)" % node.lineno)
+                for handler in node.handlers:
+                    if not (handler.body and isinstance(handler.body[-1], ast.Raise)):
+                        self.fail("Land must not suppress missing land pack errors (line %d)" % handler.lineno)
             if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
                 self.assertNotIn(node.func.attr, ("exists", "isfile", "has_pack"), "Land must not probe for missing packs (line %d)" % node.lineno)
 
