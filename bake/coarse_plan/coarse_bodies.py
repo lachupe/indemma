@@ -894,7 +894,7 @@ def coarse_plan(map_path, edges_table, floors, overlays_dir, out_dir, edges_dige
                            [map_path] + call_cache.files_under(overlays_dir) + landform_field.land_files(out_dir) + desolation.input_files(map_path),
                            [os.path.join(out_dir, "masses.json"), os.path.join(out_dir, "edges.json.gz")],
                            lambda: extras(map_path, edges_table, floors, overlays_dir, out_dir),
-                           call_cache.roots(map_path, overlays_dir, out_dir))
+                           call_cache.roots(map_path=map_path, overlays_dir=overlays_dir, out_dir=out_dir))
 
 
 if __name__ == "__main__":
