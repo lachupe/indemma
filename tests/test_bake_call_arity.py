@@ -248,6 +248,15 @@ def binding_problem(sig, call):
     return None
 
 
+def alias_of(tree, name):
+    values = [node.value for node in tree.body if isinstance(node, ast.Assign)
+              and any(isinstance(target, ast.Name) and target.id == name for target in node.targets)]
+    if len(values) != 1:
+        return None
+    parts = dotted(values[0])
+    return parts if parts and parts[0] != name else None
+
+
 def follow(module, names, source, depth=0):
     if depth > 12 or not source.is_module(module):
         return None
@@ -266,7 +275,8 @@ def follow(module, names, source, depth=0):
     package = module if source.is_package(module) else module.rpartition(".")[0]
     imported = origins(tree, package)
     if name not in imported:
-        return None
+        aliased = alias_of(tree, name)
+        return follow(module, aliased + names[1:], source, depth + 1) if aliased else None
     entry = imported[name]
     if entry[0] == "module":
         return follow(entry[1], names[1:], source, depth + 1) if len(names) > 1 else None
@@ -354,7 +364,7 @@ def problems_in(tree, label, source, package=""):
 
 
 class BakeCallArity(unittest.TestCase):
-    def test_every_call_into_a_bake_module_fits_its_signature(self):
+    def test_every_call_of_a_bake_module_function_fits_its_signature(self):
         repo, found, unresolved = Repo(), [], []
         for path in python_files():
             with open(path, encoding="utf-8") as handle:
@@ -389,6 +399,7 @@ class Checker(unittest.TestCase):
         """, "again": """
         from lib import pair
         import lib as inner
+        twin = inner.pair
         """, "fake": """
         def memo(maxsize=None):
             return lambda fn: (lambda: fn(1))
@@ -424,6 +435,7 @@ class Checker(unittest.TestCase):
         self.assertEqual(self.wrong("import again as a\na.pair()\n"), 1)
         self.assertEqual(self.wrong("import again as a\na.inner.pair()\n"), 1)
         self.assertEqual(self.wrong("from again import pair\npair()\n"), 1)
+        self.assertEqual(self.wrong("import again as a\na.twin()\n"), 1)
 
     def test_a_method_does_not_see_its_class_names(self):
         self.assertEqual(self.wrong("import lib as l\nclass C:\n    l = None\n    def m(self):\n        return l.pair()\n"), 1)
