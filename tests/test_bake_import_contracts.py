@@ -1,8 +1,8 @@
 """The contracts the bake's executed-code key relies on (tests/import_contracts_support.py), each a ratchet at 0 over the code the release
 steps run (their declared files, bake/ and tools/ alike), each pinned on
 small sources: no module body mutates another project module at import; no module is read by a computed name; a module value comes only
-from an import binding or the module naming itself; every Python process a step starts is step_record.command()'s; no bake module opens a
-project data file at import before bake.shared.code_ran is loaded (run, each module in a fresh process).
+from an import binding or the module naming itself; every Python process a step starts is step_record.command()'s; no bake module or tools
+library opens a project data file at import before bake.shared.code_ran is loaded (run, each module in a fresh process).
 
     python3 -m unittest tests/test_bake_import_contracts.py
 """
@@ -304,7 +304,8 @@ READ_TABLE = ("import os\nwith open(os.path.join(os.path.dirname(os.path.dirname
 
 class ImportReads(unittest.TestCase):
     """The import data recorder (bake/shared/code_ran.py, its audit hook) sees a module's reads from its own import on, and holds every module
-    under bake/ to this contract (HELD_BY_CONTRACT): a module loaded before it read no data, whatever a process imports first."""
+    under bake/ and every tools library (a tools module some source imports by name) to this contract: a module loaded before it read no
+    data, whatever a process imports first. Every bake module imports."""
 
     def project(self, **texts):
         root = os.path.realpath(tempfile.mkdtemp())
@@ -319,11 +320,15 @@ class ImportReads(unittest.TestCase):
     def test_a_read_before_the_recorder_is_loaded_is_said_for_every_module_that_imports_it(self):
         root = self.project(**{"bake/early.py": READ_TABLE, "bake/late.py": "from bake.shared import code_ran\n" + READ_TABLE,
                                "bake/user.py": "from bake import early\n", "bake/after.py": "from bake import late, early\n"})
-        said = support.import_reads(root, ["bake.after", "bake.early", "bake.late", "bake.user"])
-        self.assertEqual(said, {"bake.early": ["bake/table.json"], "bake.user": ["bake/table.json"]})
+        said = support.import_reads(root, ["bake.after", "bake.early", "bake.late", "bake.user", "bake.gone"])
+        self.assertEqual(said, {"bake.early": {"read": ["bake/table.json"], "failed": None}, "bake.user": {"read": ["bake/table.json"], "failed": None},
+                                "bake.gone": {"read": [], "failed": "ModuleNotFoundError: No module named 'bake.gone'"}})
 
-    def test_bake_has_none(self):
-        self.assertEqual(support.import_reads(ROOT, support.modules_under(ROOT)), {})
+    def test_bake_and_the_tools_libraries_have_none(self):
+        bake = support.modules_under(ROOT)
+        said = support.import_reads(ROOT, bake + support.tools_libraries(ROOT))
+        self.assertEqual({name: held["read"] for name, held in said.items() if held["read"]}, {})
+        self.assertEqual({name: held["failed"] for name, held in said.items() if name in bake}, {})
 
 
 if __name__ == "__main__":

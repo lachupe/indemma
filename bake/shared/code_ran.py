@@ -21,10 +21,10 @@ the process ran before. The data files a module's body read while it was importe
 code joins (IMPORT_DATA, close()): a value made at import from a data file is an input like the code that reads it. A memo's entry keeps the
 data its fill read and hands it on at every hit, to the records running as its code (saw()) and to the module being imported. A read is
 the computation's or the runner's by whose(), the one rule bake/shared/reads.py keys by too: the runner's reads are no data of any module.
-The audit hook (_opened()) sees reads from this module's import on, so the import of a module loaded before it is not seen: a module under
-bake/ reads no data at import before this module is loaded (tests/test_bake_import_contracts.py, ImportReads, a ratchet at 0); any other
-project module already loaded is held as UNKNOWN, a sum no file has, so no record holding it is ever read back. A set never depends on
-the order the process imported its modules in."""
+The audit hook (_opened()) sees reads from this module's import on, so the import of a module loaded before it is not seen: no module under
+bake/ and no tools library reads data at import before this module is loaded (tests/test_bake_import_contracts.py, ImportReads, a ratchet
+at 0); a tools script run as __main__ before it is held as UNKNOWN, a sum no file has, so no record holding it is ever read back. A set
+never depends on the order the process imported its modules in."""
 from __future__ import annotations
 
 import ast
@@ -36,7 +36,6 @@ import os
 import sys
 import tempfile
 import types
-from importlib import _bootstrap
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 PROJECT = os.path.dirname(os.path.dirname(HERE))
@@ -646,11 +645,11 @@ class Kept:
 IMPORT_DATA = collections.defaultdict(set)
 NOT_DATA = (".py", ".pyc", ".pyi", ".so")
 UNKNOWN = "|import data unknown"
-HELD_BY_CONTRACT = os.path.join(PROJECT, "bake") + os.sep
+TOOLS = os.path.join(PROJECT, "tools") + os.sep
 _GENERATION = [0]
 _BODIES = {}
 _FOUND = {}
-_LOCKS = getattr(_bootstrap, "_module_locks", None)
+_LOCKS = getattr(sys.modules.get("_frozen_importlib"), "_module_locks", None)
 
 
 def _guard_lines(path):
@@ -732,14 +731,14 @@ def _opened(event, args):
 
 
 def _loaded_before():
-    """The project modules loaded before this module, whose imports the audit hook did not see: each but those under HELD_BY_CONTRACT is held
-    as UNKNOWN (close())."""
-    for module in list(sys.modules.values()):
-        path = getattr(module, "__file__", None)
-        if isinstance(path, str):
-            held = _real(path)
-            if not held.startswith(HELD_BY_CONTRACT) and any(held.startswith(base + os.sep) for base in ROOTS):
-                IMPORT_DATA[held].add(held + UNKNOWN)
+    """The release code loaded before this module, whose imports the audit hook did not see: a tools script, the file this process runs as
+    __main__ under tools/, is held as UNKNOWN (close()). A module under bake/ and a tools library (a tools module imported by name) read
+    no data before this module was loaded (tests/test_bake_import_contracts.py, ImportReads). The rest of the checkout (tests) is no
+    release's code."""
+    module = sys.modules.get("__main__")
+    path = getattr(module, "__file__", None)
+    if isinstance(path, str) and _real(path).startswith(TOOLS):
+        IMPORT_DATA[_real(path)].add(_real(path) + UNKNOWN)
 
 
 _REAL = {}

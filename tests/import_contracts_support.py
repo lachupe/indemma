@@ -203,9 +203,10 @@ while todo or running:
             os.dup2(quiet, 2)
             try:
                 importlib.import_module(name)
-            except BaseException:
-                pass
-            os.write(write, json.dumps(sorted(set(seen))).encode())
+                failed = None
+            except BaseException as error:
+                failed = "%s: %s" % (type(error).__name__, error)
+            os.write(write, json.dumps([sorted(set(seen)), failed]).encode())
             os._exit(0)
         os.close(write)
         running[pid] = (name, read)
@@ -213,8 +214,9 @@ while todo or running:
     name, read = running.pop(pid)
     data = b"".join(iter(lambda: os.read(read, 1 << 16), b""))
     os.close(read)
-    if data and data != b"[]":
-        found[name] = json.loads(data)
+    read_before, failed = json.loads(data) if data else ([], "no answer")
+    if read_before or failed:
+        found[name] = {"read": read_before, "failed": failed}
 print(json.dumps(found, sort_keys=True))
 """
 
@@ -229,9 +231,36 @@ def modules_under(root, folder="bake"):
     return sorted(out)
 
 
+def tools_libraries(root):
+    """The dotted names (as the steps' sys.path finds them: tools/ on it) of the tools modules a module of bake/, tools/ or tests/ imports by
+    name: the tools libraries. A tools file no source imports is a script, run as __main__."""
+    tools = set(modules_under(os.path.join(root, "tools"), "."))
+    found = set()
+    for folder in ("bake", "tools", "tests"):
+        for base, _dirs, names in os.walk(os.path.join(root, folder)):
+            for name in names:
+                if not name.endswith(".py"):
+                    continue
+                with open(os.path.join(base, name), encoding="utf-8") as handle:
+                    try:
+                        tree = ast.parse(handle.read())
+                    except SyntaxError:
+                        continue
+                for node in ast.walk(tree):
+                    if isinstance(node, ast.Import):
+                        said = [alias.name for alias in node.names]
+                    elif isinstance(node, ast.ImportFrom) and not node.level and node.module:
+                        said = [node.module] + [node.module + "." + alias.name for alias in node.names]
+                    else:
+                        continue
+                    found.update(name.removeprefix("tools.") for name in said if name.removeprefix("tools.") in tools)
+    return sorted(found)
+
+
 def import_reads(root, names, jobs=4):
-    """{module: [the project data files (under `root`, no code) it opened before bake.shared.code_ran was loaded]} of the modules `names`, each
-    imported in a process forked from one that imported nothing of the project; a module that read none is left out."""
+    """{module: {"read": [the project data files (under `root`, no code) it opened before bake.shared.code_ran was loaded], "failed": why its
+    import failed, or None}} of the modules `names`, each imported in a process forked from one that imported nothing of the project; a
+    module that read none and imported is left out."""
     done = subprocess.run([sys.executable, "-c", IMPORT_READS_DRIVER, root, str(jobs)], input=json.dumps(sorted(names)), cwd=root, check=True,
                           capture_output=True, text=True, env=dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1"))
     return json.loads(done.stdout)

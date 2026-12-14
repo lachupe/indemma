@@ -875,23 +875,22 @@ class ImportData(Fixture):
         code_ran._BODIES.pop(entry, None)
         code_ran._FOUND.pop(entry, None)
 
-    def test_a_project_module_loaded_before_the_recorder_is_held_unknown_and_a_bake_module_by_the_contract(self):
+    def test_a_tools_script_run_before_the_recorder_is_held_unknown_and_the_libraries_by_the_contract(self):
         probe = textwrap.dedent("""\
             import json, os, sys
             sys.path[:0] = [%r, os.path.join(%r, "tools")]
+            sys.modules["__main__"].__file__ = os.path.join(%r, "tools", "store_paths.py")
             import service_addresses
             from bake.shared import words
             from bake.shared import code_ran
-            tool, bake = (os.path.realpath(m.__file__) for m in (service_addresses, words))
-            print(json.dumps([sorted(code_ran.close({tool})), sorted(code_ran.close({bake})),
-                              code_ran.unchanged(code_ran.sums(code_ran.close({tool})))]))
-            """) % (ROOT, ROOT)
+            files = [os.path.realpath(path) for path in (sys.modules["__main__"].__file__, service_addresses.__file__, words.__file__)]
+            print(json.dumps([sorted(code_ran.close({path})) for path in files] + [code_ran.unchanged(code_ran.sums(code_ran.close({files[0]})))]))
+            """) % (ROOT, ROOT, ROOT)
         done = subprocess.run([sys.executable, "-c", probe], cwd=ROOT, check=True, capture_output=True, text=True)
-        tool, bake, kept = json.loads(done.stdout)
-        self.assertIn(os.path.join(os.path.realpath(ROOT), "tools", "service_addresses.py") + code_ran.UNKNOWN, tool)
-        self.assertEqual([path for path in bake if path.endswith(code_ran.UNKNOWN)], [])
+        script, library, bake, kept = json.loads(done.stdout)
+        self.assertIn(os.path.join(os.path.realpath(ROOT), "tools", "store_paths.py") + code_ran.UNKNOWN, script)
+        self.assertEqual([path for path in library + bake if path.endswith(code_ran.UNKNOWN)], [])
         self.assertFalse(kept)
-
 
 if __name__ == "__main__":
     unittest.main()
