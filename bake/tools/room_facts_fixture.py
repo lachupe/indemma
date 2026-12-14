@@ -160,7 +160,7 @@ def _surface_of_doc(spec):
     if spec.get("heights"):
         surface.baked = _image_of_doc(spec["heights"], ws.FORMAT["RH"])
         surface.heights = surface.baked
-    if spec.get("cuts") and os.environ.get("MUME_CUTS", "").lower() != "off":
+    if spec.get("cuts"):
         surface.cuts = _image_of_doc(spec["cuts"], ws.FORMAT["R8"])
     if spec.get("owned"):
         surface.owned = zlib.decompress(base64.b64decode(spec["owned"]))
@@ -330,10 +330,14 @@ def world_of(given, land=None):
 
 def land_of(given, folder, land=None, surface=None):
     from bake.layout import land_layout
-    if land:
-        return land_layout.Land(land)
     if surface is not None:
-        return land_layout.Land.of_surface(surface, "")
+        return land_layout.Land.of_surface(surface, land or "")
+    if land:
+        from bake.layout_py import world_surface as ws
+        loaded = ws.WorldSurface()
+        if not loaded.load_file(os.path.join(land, "world.json")):
+            raise RuntimeError("WorldSurface.load_file(%s) failed: %s" % (land, loaded.error))
+        return land_layout.Land.of_surface(loaded, land)
     if given.get("surface"):
         return land_layout.Land.of_surface(_surface_of_doc(given["surface"]), "")
     return land_layout.SampledLand(folder, given.get("land"))
@@ -389,7 +393,14 @@ def write_ways(given, emit, folder, land=None):
             layout_state = json.load(handle)
     else:
         layout_state = given["layout_state"]
-    return _write_ways_state(layout_state, world_of(given, land), land_of(given, folder, land), folder)
+    if "layout_state" in given and given["layout_state"]:
+        _cat, _ov, layout, _emit, world = _hydrate_layout(given, land)
+        surface = layout.ground.land.surface if (land or given.get("surface")) else None
+        ground = land_of(given, folder, land, surface=surface)
+    else:
+        world = world_of(given, land)
+        ground = land_of(given, folder, land)
+    return _write_ways_state(layout_state, world, ground, folder)
 
 
 def write_layout(given, folder, land=None):
@@ -400,7 +411,7 @@ def write_layout(given, folder, land=None):
     reads = rule_views.Reads(catalogue, overlay, layout)
     records = ground_records.Records(reads, layout)
     positions = {rid: tuple(world.catalogue.rooms[rid]["coord"]) for rid in world.catalogue.keys}
-    surface = layout.ground.land.surface if (not land and given.get("surface")) else None
+    surface = layout.ground.land.surface if (land or given.get("surface")) else None
     ground = land_of(given, folder, land, surface=surface)
     asks = ground_asks.GroundAsks(land_layout.LandLayout.of_state(layout, ground, positions, records))
     layout_facts.fill(layout_facts.Facts(reads, world, catalogue, overlay, layout), asks, records.grounds)
