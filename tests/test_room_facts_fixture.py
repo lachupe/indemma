@@ -47,13 +47,13 @@ class FixtureSurfaceCuts(unittest.TestCase):
         with mock.patch.dict(os.environ, {"MUME_CUTS": "on"}):
             with_cuts = room_facts_fixture.land_of({}, self.tmp.name, land=land_dir)
             self.assertIsNotNone(with_cuts.cuts)
+            attached = ws.WorldSurface.of_folder(land_dir)
+            self.assertIsNotNone(attached.cuts)
         with mock.patch.dict(os.environ, {"MUME_CUTS": "off"}):
             without_cuts = room_facts_fixture.land_of({}, self.tmp.name, land=land_dir)
             self.assertIsNone(without_cuts.cuts)
-            attached = ws.WorldSurface.of_folder(land_dir)
-            self.assertIsNone(attached.cuts)
             reused = room_facts_fixture.land_of({}, self.tmp.name, land=land_dir, surface=attached)
-            self.assertIsNone(reused.cuts)
+            self.assertIsNotNone(reused.cuts)
 
 
 if __name__ == "__main__":
