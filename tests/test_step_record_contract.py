@@ -12,7 +12,6 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
 from bake import recipe, step_folders  # noqa: E402
-from bake.shared import manifest  # noqa: E402
 
 GODOT_ONLY = ("4",)
 
