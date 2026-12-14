@@ -398,6 +398,30 @@ class FarLevels(unittest.TestCase):
             return 0 if seen[-1][2] == 0 else status
         return seen, call
 
+    def test_harness_files_survive_recording_then_disappear_and_the_next_draw_replays(self):
+        from unittest.mock import patch
+        seen, call = self.harness(0)
+        folders = []
+
+        def render(command, **kwargs):
+            status = call(command, **kwargs)
+            jobs = next(part.split("=", 1)[1] for part in command if part.startswith("--jobs="))
+            folders.append(jobs)
+            with open(os.path.join(jobs, "jobs.json")) as handle:
+                for tile in json.load(handle)["tiles"]:
+                    with open(os.path.join(jobs, "drawn_%s.bin" % tile["name"]), "wb") as target:
+                        target.write(bytes(fl.drawn_bytes(SMALL[tile["level"]])))
+            return status
+
+        with patch.object(fl, "machine_allows", return_value=True), patch.object(fl.subprocess, "call", render):
+            first = self.build(self.window, fl.GodotDraw(self.tmp.name, {}))
+            self.assertTrue(first)
+            self.assertFalse(any(os.path.exists(folder) for folder in folders))
+            second = self.build(self.window, fl.GodotDraw(self.tmp.name, {}))
+        self.assertEqual(second, first)
+        self.assertEqual([todo for _, _, todo in seen], [0, len(first), 0])
+        self.assertFalse(any(os.path.exists(folder) for folder in folders))
+
     def test_the_harness_names_the_driver_first_then_draws_on_the_table_method_with_time_for_every_tile(self):
         first = self.build(self.window, Drawer())
         edited = cf.Window(self.window.base.copy(), self.window.accent, self.window.region, self.window.left, self.window.top)

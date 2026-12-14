@@ -8,7 +8,7 @@ import subprocess
 import tempfile
 import time
 import zlib
-from contextlib import closing, nullcontext
+from contextlib import ExitStack, closing, nullcontext
 
 import numpy as np
 
@@ -324,7 +324,8 @@ def pack(drawn, store=None, say=print):
 
 
 def build(reads, draw, store=None, say=print, plan_only=False):
-    drawn = draw_step(reads, tiles_of(reads.land), draw, store, say, plan_only)
+    with draw if isinstance(draw, GodotDraw) else nullcontext():
+        drawn = draw_step(reads, tiles_of(reads.land), draw, store, say, plan_only)
     if plan_only:
         return drawn
     return pack(drawn, store, say)
@@ -411,8 +412,9 @@ def harness_tail(run_out, lines=25):
     return "\n".join(said) if said else "far levels: the harness left no log in %s" % run_out
 
 
-class GodotDraw:
+class GodotDraw(ExitStack):
     def __init__(self, input_dir, inputs, say=print):
+        super().__init__()
         self.input_dir, self.inputs, self.say = input_dir, inputs, say
 
     def driver(self):
@@ -433,46 +435,46 @@ class GodotDraw:
 
     def run(self, field, todo):
         from bake.shared import paths
-        with tempfile.TemporaryDirectory(dir=paths.scratch()) as jobs:
-            rows = []
-            if todo:
-                link_handed(self.input_dir, jobs)
-                for name, data in self.inputs.items():
-                    with open(os.path.join(jobs, name), "wb") as handle:
-                        handle.write(data)
-            for key in todo:
-                name = geo.tile_name(key)
-                with open(os.path.join(jobs, "cover_%s.bin" % name), "wb") as handle:
-                    handle.write(field(key))
-                rows.append({"name": name, "level": key[0], "x": key[1], "s": key[2], **LEVELS[key[0]]})
-            with open(os.path.join(jobs, "jobs.json"), "w") as handle:
-                json.dump({"tiles": rows}, handle)
-            data = os.path.join(jobs, "data")
-            os.makedirs(data)
-            limit = harness_seconds(len(todo))
-            run_out = os.path.join(jobs, "run")
-            command = ["tools/headless_gpu_run.sh", "--gpu=auto", "--method=" + land_table.FAR_METHOD, "--out=" + run_out, "--data=" + data,
-                       "--timeout=%d" % limit, "--done=" + HARNESS_DONE, "--",
-                       "--script", "res://" + HARNESS, "--", "--jobs=" + jobs]
-            env = dict(os.environ, GODOT_SLOT_TIMEOUT=str(limit), GODOT_SLOT_UNCAPPED="1")
-            try:
-                status = subprocess.call(["tools/godot_slot.sh"] + command, cwd=PROJECT, env=env)
-                failure = "" if status == 0 else "the harness exited %d" % status
-            except KeyboardInterrupt:
-                failure = "interrupted"
-            if failure:
-                self.say(harness_tail(run_out))
-            driver = ""
-            if os.path.exists(os.path.join(jobs, "driver.json")):
-                with open(os.path.join(jobs, "driver.json")) as handle:
-                    driver = json.load(handle).get("driver", "")
-            drawn = {}
-            for key in todo:
-                path = os.path.join(jobs, "drawn_%s.bin" % geo.tile_name(key))
-                if os.path.exists(path):
-                    with open(path, "rb") as handle:
-                        drawn[key] = handle.read()
-            return drawn, driver, failure
+        jobs = self.enter_context(tempfile.TemporaryDirectory(dir=paths.scratch()))
+        rows = []
+        if todo:
+            link_handed(self.input_dir, jobs)
+            for name, data in self.inputs.items():
+                with open(os.path.join(jobs, name), "wb") as handle:
+                    handle.write(data)
+        for key in todo:
+            name = geo.tile_name(key)
+            with open(os.path.join(jobs, "cover_%s.bin" % name), "wb") as handle:
+                handle.write(field(key))
+            rows.append({"name": name, "level": key[0], "x": key[1], "s": key[2], **LEVELS[key[0]]})
+        with open(os.path.join(jobs, "jobs.json"), "w") as handle:
+            json.dump({"tiles": rows}, handle)
+        data = os.path.join(jobs, "data")
+        os.makedirs(data)
+        limit = harness_seconds(len(todo))
+        run_out = os.path.join(jobs, "run")
+        command = ["tools/headless_gpu_run.sh", "--gpu=auto", "--method=" + land_table.FAR_METHOD, "--out=" + run_out, "--data=" + data,
+                   "--timeout=%d" % limit, "--done=" + HARNESS_DONE, "--",
+                   "--script", "res://" + HARNESS, "--", "--jobs=" + jobs]
+        env = dict(os.environ, GODOT_SLOT_TIMEOUT=str(limit), GODOT_SLOT_UNCAPPED="1")
+        try:
+            status = subprocess.call(["tools/godot_slot.sh"] + command, cwd=PROJECT, env=env)
+            failure = "" if status == 0 else "the harness exited %d" % status
+        except KeyboardInterrupt:
+            failure = "interrupted"
+        if failure:
+            self.say(harness_tail(run_out))
+        driver = ""
+        if os.path.exists(os.path.join(jobs, "driver.json")):
+            with open(os.path.join(jobs, "driver.json")) as handle:
+                driver = json.load(handle).get("driver", "")
+        drawn = {}
+        for key in todo:
+            path = os.path.join(jobs, "drawn_%s.bin" % geo.tile_name(key))
+            if os.path.exists(path):
+                with open(path, "rb") as handle:
+                    drawn[key] = handle.read()
+        return drawn, driver, failure
 
 
 class Handed:
