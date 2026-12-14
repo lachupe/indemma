@@ -229,7 +229,7 @@ def read_elevation_entries(folder):
     """The `elevation` of every room entry of the hand's and the readings' overlays (never pandora_seed.json): [(file,
     overlay key, value)], sorted. Zero (keep it on its level) is kept: it is counted, not a step."""
     entries = []
-    for name in (hand_layer_files.LAYERS[layer][0] for layer in ("layout", "readings")):
+    for name in (hand_layer_files.LAYERS[layer][0] for layer in hand_layers.SOLVE_LAYERS):
         for key, row in hand_layers.solve_rows(os.path.join(folder, name)).items():
             if isinstance(row.get("elevation"), (int, float)) and not isinstance(row.get("elevation"), bool):
                 entries.append((name, key, float(row["elevation"])))

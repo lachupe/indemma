@@ -1,5 +1,5 @@
 from bake.inputs import hand_layers
-from bake.land import landform_field, solve_regions
+from bake.land import house_solve, landform_field, solve_regions
 from bake.land.handed_paths import handed_paths
 from bake.land.reads_before_windows import reads_before_windows
 from bake.land.story import overlay_ids
@@ -20,6 +20,7 @@ def window_regions(ctx, rooms, body, solve):
         shared = dict(
             window_shared(ctx),
             area_masks=[(k, bytes(h).hex()) for _kind, k, h in store.reader().hashes((area_masks.KIND,))],
+            house_lines=house_solve.lines(),
             small_inputs=dict(step_pieces.kinds_digest((step_pieces.TERRAIN_FACT, step_pieces.TERRAIN_FACT_AREA, step_pieces.RELIEF, step_pieces.FACT)),
                               settle_input=None if getattr(ctx, "settle", None) is None else step_pieces.digest(ctx.settle)),
         )
