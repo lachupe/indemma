@@ -43,10 +43,15 @@ def _room_key(token, ids):
     return token if token in ids else None
 
 
+def reads_piece(kind, key):
+    return not (kind == "entry" and ingest.is_found_fact(key))
+
+
 def wakes(changed, tx, got):
     from bake.room_rules.room_facts.catalogue import Catalogue
     keys = set(got.keys.values())
     catalogue = Catalogue.read(RUN["map"])
+    layouts = tx.all(LAYOUT)
     tokens, rooms = set(), set()
     for kind, key in changed:
         if kind == "exit":
@@ -55,14 +60,23 @@ def wakes(changed, tx, got):
             tokens.add("cell:" + key)
             continue
         if kind == "entry":
+            if ingest.is_found_fact(key):
+                continue
             named = ingest.room_named(key)
             if named is not None:
                 named = catalogue.keys.get(catalogue.room_of_key(named), named)
                 rooms.add(named)
                 tokens.add(named)
                 continue
-            parts = key.split("#")
-            if len(parts) >= 3 and parts[1] == "spaces":
+            space = ingest.space_named(key)
+            if space is not None:
+                members = ingest.space_entry_rooms(tx, key, layouts)
+                if members is None:
+                    return keys
+                for member in members:
+                    resolved = catalogue.keys.get(catalogue.room_of_key(member), member)
+                    rooms.add(resolved)
+                    tokens.add(resolved)
                 continue
             return keys
         if kind == LAYOUT and key == "meta":
@@ -76,7 +90,6 @@ def wakes(changed, tx, got):
             continue
         for direction in catalogue.rooms[rid]["exits"]:
             rooms.update(catalogue.keys[t] for t in catalogue.targets(rid, direction))
-    layouts = tx.all(LAYOUT)
     spaces = {}
     for key, view in layouts.items():
         if isinstance(view, dict) and "space" in view:

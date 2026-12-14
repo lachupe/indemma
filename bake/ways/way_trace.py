@@ -55,9 +55,11 @@ def sources(ways):
     return held
 
 
-def tokens_of(changed, catalogue, stage):
+def tokens_of(changed, catalogue, stage, tx=None):
+    from bake.inputs import ingest
     land = {baked_layout.kind_of(kind, stage) for kind in (baked_layout.ROOM, baked_layout.GROUND)}
     found = set()
+    layouts = None
     for kind, key in changed:
         if kind in land or kind in ("land_answer", "shell_room"):
             found.add("%s:%s" % (kind, key))
@@ -66,10 +68,26 @@ def tokens_of(changed, catalogue, stage):
         elif kind == "layout_space":
             found.add(SPACE + key)
         elif kind == "entry":
-            parts = key.split("#", 2)
-            if len(parts) != 3 or parts[1] != "rooms":
-                return WHOLE
-            found.update(room_tokens(catalogue, catalogue.keys.get(catalogue.room_of_key(parts[2]), parts[2])))
+            if ingest.is_found_fact(key):
+                continue
+            named = ingest.room_named(key)
+            if named is not None:
+                found.update(room_tokens(catalogue, catalogue.keys.get(catalogue.room_of_key(named), named)))
+                continue
+            space = ingest.space_named(key)
+            if space is not None:
+                if tx is None:
+                    return WHOLE
+                if layouts is None:
+                    layouts = tx.all("layout_room")
+                members = ingest.space_entry_rooms(tx, key, layouts)
+                if members is None:
+                    return WHOLE
+                found.add(SPACE + space)
+                for member in members:
+                    found.update(room_tokens(catalogue, catalogue.keys.get(catalogue.room_of_key(member), member)))
+                continue
+            return WHOLE
         elif kind == "layout_room" and key == META:
             return WHOLE
         else:
@@ -101,7 +119,7 @@ def kept_reads(catalogue, found, checked, prefixes):
 def woken(tx, catalogue, checked, kept, stage, state, whole):
     if whole:
         return set(catalogue.keys)
-    tokens = tokens_of(tx.changed(inputs(stage), state["seen"]), catalogue, stage)
+    tokens = tokens_of(tx.changed(inputs(stage), state["seen"]), catalogue, stage, tx=tx)
     if tokens is WHOLE:
         return set(catalogue.keys)
     found = set()

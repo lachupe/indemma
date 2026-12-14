@@ -67,8 +67,14 @@ def store_in(test):
 
 
 def ingest(store, given):
+    entries = {"hand#rooms#" + rid: entry for rid, entry in given["overlay"].get("rooms", {}).items()}
+    for space, entry in given["overlay"].get("spaces", {}).items():
+        entries["data/overlays/layout_hand.json#spaces#" + space] = entry
+    for key, value in given.get("extra_entries", {}).items():
+        entries[key] = value
     with store.tx() as tx:
-        for kind, held in (("room", given["rooms"]), ("entry", {"hand#rooms#" + rid: entry for rid, entry in given["overlay"].get("rooms", {}).items()})):
+        for kind, held in (("room", given["rooms"]), ("entry", entries), ("layout_room", given.get("layout_rooms", {})),
+                           ("layout_space", given.get("layout_spaces", {}))):
             for key, value in held.items():
                 tx.put(kind, key, value, INPUTS)
             for key in tx.keys(kind):
@@ -137,6 +143,28 @@ class OnlyEqualsWhole(unittest.TestCase):
             del given["rooms"]["3"]["exits"]["north"]
         woken = self.edited(edit)
         self.assertTrue(woken.isdisjoint({"1", "2"}))
+
+    def test_a_found_fact_wakes_no_room_in_ways(self):
+        def edit(given):
+            given["extra_entries"] = {"data/overlays/found.json#facts#chamber#1": True}
+        self.assertEqual(self.edited(edit), set())
+
+    def test_a_room_leaving_a_space_wakes_only_the_space_and_equals_the_cold_run(self):
+        store, folder = store_in(self)
+        given = made_up()
+        given["overlay"] = {"spaces": {"space:hall": {"rooms": ["1", "2"]}}}
+        given["layout_rooms"] = {"1": {"space": "space:hall"}, "2": {"space": "space:hall"}}
+        given["layout_spaces"] = {"space:hall": {"display": "instance"}}
+        first = run(store, folder, given)
+        self.assertEqual(first.woken, set(given["rooms"]))
+        after = copy.deepcopy(given)
+        after["overlay"]["spaces"]["space:hall"]["rooms"] = ["1"]
+        after["layout_rooms"]["2"] = {"space": ""}
+        woken = run(store, folder, after).woken
+        fresh, fresh_folder = store_in(self)
+        run(fresh, fresh_folder, after)
+        self.assertEqual(woken, {"1", "2"})
+        self.assertEqual(pieces(store), pieces(fresh))
 
 
 class FarEnds(unittest.TestCase):

@@ -45,6 +45,56 @@ def room_named(entry_key):
     return None
 
 
+def is_found_fact(entry_key):
+    return entry_key.startswith(FOUND + "#facts#")
+
+
+def space_named(entry_key):
+    parts = entry_key.split("#", 2)
+    if len(parts) == 3 and parts[1] == "spaces":
+        return parts[2]
+    return None
+
+
+def space_rooms(entry):
+    if not isinstance(entry, dict):
+        return set()
+    found = set()
+    for field in ("rooms", "add", "remove"):
+        values = entry.get(field)
+        if isinstance(values, list):
+            found.update(str(v) for v in values if v)
+    for field in ("entrance", "into"):
+        value = entry.get(field)
+        if isinstance(value, str) and value:
+            found.add(value)
+    front = entry.get("front")
+    if isinstance(front, str) and front.strip():
+        found.add(front.strip().split()[0])
+    anchor = entry.get("anchor")
+    if isinstance(anchor, dict):
+        for end in ("room", "to"):
+            value = anchor.get(end)
+            if isinstance(value, str) and value:
+                found.add(value)
+    return found
+
+
+def space_entry_rooms(tx, entry_key, layouts=None):
+    space = space_named(entry_key)
+    if space is None or tx is None:
+        return None
+    entry = tx.get("entry", entry_key)
+    if entry is None:
+        return None
+    named = space_rooms(entry)
+    views = tx.all("layout_room") if layouts is None else layouts
+    members = {key for key, view in views.items() if isinstance(view, dict) and view.get("space") == space}
+    if not members and not named and tx.get("layout_space", space) is None:
+        return None
+    return members | named
+
+
 def _facts(rel, facts):
     out = {}
     for family, members in sorted(facts.items()):

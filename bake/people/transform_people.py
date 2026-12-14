@@ -15,7 +15,7 @@ import json
 import os
 import sys
 
-from bake.inputs import folk
+from bake.inputs import folk, ingest
 from bake.people import people_pieces
 from bake.shared import godot_variant
 from bake.inputs.transform import PER_CALL
@@ -25,10 +25,17 @@ REACH = PER_CALL
 POOLED = True
 INPUTS = ("room.rr", "entry")
 OUTPUT = people_pieces.KIND
-## the sections whose entries are keyed by the room they speak for
-PER_ROOM = tuple("%s#rooms#" % rel for rel in (folk.INPUTS[0], "data/overlays/readings_materials.json", folk.INPUTS[2],
-                                               "data/overlays/place_culture.json"))
+READ_FILES = frozenset(folk.INPUTS)
 RUN = {"out": None}
+
+
+def reads_piece(kind, key):
+    if kind != "entry":
+        return True
+    rel = key.split("#", 1)[0]
+    if rel in READ_FILES:
+        return True
+    return rel == ingest.FOUND and ingest.space_named(key) is not None
 
 
 def all_calls(got):
@@ -41,8 +48,8 @@ def wakes(changed, tx, got):
         if kind == "room.rr":
             calls.add(key)
             continue
-        room = next((key[len(p):] for p in PER_ROOM if key.startswith(p)), None)
-        if room is None:
+        room = ingest.room_named(key)
+        if room is None or ingest.is_found_fact(key):
             return all_calls(got) | calls
         calls.add(room)
     return calls

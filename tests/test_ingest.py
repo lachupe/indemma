@@ -154,9 +154,26 @@ class Ingest(unittest.TestCase):
     def test_room_named_reads_the_room_of_a_rooms_entry_and_of_a_fact_entry_only(self):
         self.assertEqual(ingest.room_named("data/overlays/place_culture.json#rooms#mume:9001"), "mume:9001")
         self.assertEqual(ingest.room_named("data/overlays/found.json#facts#chamber#mm:3"), "mm:3")
+        self.assertTrue(ingest.is_found_fact("data/overlays/found.json#facts#chamber#mm:3"))
+        self.assertFalse(ingest.is_found_fact("data/overlays/place_culture.json#rooms#mume:9001"))
         for other in ("data/overlays/found.json#spaces#space:a", "data/overlays/regions.json#areas#Testland", "data/overlays/regions.json#facts#a#b",
                       "data/overlays/regions.json#schema#="):
             self.assertIsNone(ingest.room_named(other))
+        self.assertEqual(ingest.space_named("data/overlays/layout_hand.json#spaces#space:a"), "space:a")
+        self.assertIsNone(ingest.space_named("data/overlays/layout_hand.json#rooms#mume:9001"))
+        self.assertEqual(ingest.space_rooms({"rooms": ["mume:1"], "add": ["mume:2"], "front": "mume:3 east", "into": "mume:4",
+                                             "anchor": {"room": "mume:5", "to": "mume:6"}}),
+                         {"mume:1", "mume:2", "mume:3", "mume:4", "mume:5", "mume:6"})
+
+    def test_people_reads_piece_and_wakes_use_room_named_and_keep_spaces_whole(self):
+        from bake.people import transform_people
+        self.assertFalse(transform_people.reads_piece("entry", "data/overlays/found.json#facts#chamber#mume:9001"))
+        self.assertTrue(transform_people.reads_piece("entry", "data/overlays/found.json#spaces#space:a"))
+        self.assertTrue(transform_people.reads_piece("entry", "data/overlays/layout_hand.json#rooms#mume:9001"))
+        got, _ = self.ingest()
+        with self.store.tx() as tx:
+            self.assertEqual(transform_people.wakes([("entry", "data/overlays/layout_hand.json#rooms#mume:9001")], tx, got), {"mume:9001"})
+            self.assertEqual(transform_people.wakes([("entry", "data/overlays/layout_hand.json#spaces#space:a")], tx, got), set(got.keys.values()))
 
     def test_the_same_inputs_again_change_nothing_and_an_edit_changes_its_pieces(self):
         self.ingest()

@@ -66,8 +66,13 @@ def makers(kind, key, value):
     return (CALL,)
 
 
-def tokens_of(changed, catalogue):
+def reads_piece(kind, key):
+    return not (kind == "entry" and ingest.is_found_fact(key))
+
+
+def tokens_of(changed, catalogue, tx=None):
     found = set()
+    layouts = None
     for kind, key in changed:
         if kind in ("room", "people", PROPS):
             found.add(key)
@@ -79,9 +84,27 @@ def tokens_of(changed, catalogue):
             found.add(reads.room_token(SPACE, key))
         elif kind == LAYOUT and key != META:
             found.add(key)
-        elif kind == "entry" and ingest.room_named(key) is not None:
+        elif kind == "entry":
+            if ingest.is_found_fact(key):
+                continue
             named = ingest.room_named(key)
-            found.add(catalogue.keys.get(catalogue.room_of_key(named), named))
+            if named is not None:
+                found.add(catalogue.keys.get(catalogue.room_of_key(named), named))
+                continue
+            space = ingest.space_named(key)
+            if space is not None:
+                if tx is None:
+                    return per_room.ALL
+                if layouts is None:
+                    layouts = tx.all(LAYOUT)
+                members = ingest.space_entry_rooms(tx, key, layouts)
+                if members is None:
+                    return per_room.ALL
+                found.add(reads.room_token(SPACE, space))
+                for member in members:
+                    found.add(catalogue.keys.get(catalogue.room_of_key(member), member))
+                continue
+            return per_room.ALL
         else:
             return per_room.ALL
     return found
@@ -111,7 +134,7 @@ def changed_since(tx, catalogue):
     state = tx.step(NAME)
     if not code_ran.Kept.of(tx, NAME, state["code"]).fresh():
         return per_room.ALL
-    return tokens_of(tx.changed(INPUTS, state["seen"]), catalogue)
+    return tokens_of(transform.read_changes(sys.modules[__name__], tx, state["seen"]), catalogue, tx=tx)
 
 
 def compute(calls, tx, got):

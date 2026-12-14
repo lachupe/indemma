@@ -55,7 +55,7 @@ def run(T, store, map_path, readings_dir=None, project=None, say=print, ingest=T
                 calls = set(T.all_calls(got)) | {r[0] for r in tx.db.execute("SELECT DISTINCT call FROM made WHERE step=?", (T.NAME,))}
                 why = "every call (%s)" % (WHOLE_MAP if T.REACH == WHOLE_MAP else "code new" if kept.new else "code changed: %s" % kept.why if not kept.current else kept.why)
             else:
-                calls = set(T.wakes(tx.changed(T.INPUTS, state["seen"]), tx, got))
+                calls = set(T.wakes(read_changes(T, tx, state["seen"]), tx, got))
                 why = "woken"
             produced = compute(T, calls, tx, got) if calls or not why.startswith("none") else {}
             before = dict(tx.puts)
