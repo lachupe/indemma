@@ -413,9 +413,13 @@ class Tx:
     def step_codes(self):
         return dict(self.db.execute("SELECT name, code FROM step"))
 
-    def live_counts(self):
+    def live_counts(self, kinds=None):
         """{kind: live pieces} (each kind noted as read)."""
-        out = dict(self.db.execute("SELECT kind, COUNT(*) FROM piece WHERE hash IS NOT NULL GROUP BY kind"))
+        if kinds is not None:
+            out = {kind: self.db.execute("SELECT COUNT(*) FROM piece WHERE kind=? AND hash IS NOT NULL", (kind,)).fetchone()[0]
+                   for kind in set(kinds)}
+        else:
+            out = dict(self.db.execute("SELECT kind, COUNT(*) FROM piece WHERE hash IS NOT NULL GROUP BY kind"))
         for kind in out:
             _note("r", kind)
         return out

@@ -195,6 +195,25 @@ def _tree_sums(root):
     return out
 
 
+def _output_files(out, sums):
+    return {name: _entry(os.path.join(out, name)) for name in sums}
+
+
+def _output_change(work, tag, held):
+    out = os.path.join(folder(work, tag), "out")
+    files = held.get("output_files", {})
+    for name, digest in held["out"].items():
+        path = os.path.join(out, name)
+        if not os.path.lexists(path):
+            return "its out/ lost " + name
+        current = _entry(path)
+        if files.get(name) != current:
+            value = "link:" + current[1] if current[0] == "l" else file_sha(path) if os.path.isfile(path) else None
+            if value != digest:
+                return "its out/ changed " + name
+    return ""
+
+
 def _entry(path):
     st = os.lstat(path)
     if os.path.islink(path):
@@ -552,6 +571,7 @@ def check(work, tag, record=None, ran=None):
             "argv": before["argv"], "sources": _sources(tag, before["argv"], work), "undeclared_data_reads": loose, "inputs": _inputs(work, tag),
             "kinds": _seqs(sorted(read_kinds)), "written": _seqs(written), "transformers": transformers, "seq": before["seq"],
             "reads": [row for row in (record or {}).get("reads", ()) if row[1].split("/", 1)[0] in READ_ROOTS and not manifest.per_room_data(row[1], selected_map=selected_map)], "out": _tree_sums(out)}
+    done["output_files"] = _output_files(out, done["out"])
     if ran is not None:
         done["ran_s"] = round(ran, 1)
     done["key"] = hashlib.sha256(json.dumps({"out": done["out"], "written": done["written"]}, sort_keys=True).encode()).hexdigest()
@@ -776,17 +796,14 @@ def why_not(work, tag, argv=None):
         return moved
     now = _inputs(work, tag)
     if held["inputs"] != now:
-        return "linked inputs changed: %s" % ", ".join(sorted(t for t in set(now) | set(held["inputs"]) if now.get(t) != held["inputs"].get(t))[:4])
+        return "a step it reads ran again: %s" % ", ".join(sorted(t for t in set(now) | set(held["inputs"]) if now.get(t) != held["inputs"].get(t))[:4])
     wrote = _seqs(sorted(held["written"]))
     if held["written"] != wrote:
         return "piece kinds it wrote changed: %s" % ", ".join(sorted(k for k in wrote if wrote[k] != held["written"][k])[:4])
     moved = _changed_inputs(tag, held["kinds"])
     if moved:
         return "piece kinds it read changed: %s" % ", ".join(moved[:4])
-    missing = [name for name in file_writes(tag) if not os.path.lexists(os.path.join(folder(work, tag), "out", name))]
-    if missing:
-        return "its out/ lost %s" % ", ".join(missing)
-    return ""
+    return _output_change(work, tag, held)
 
 
 def done(work, tag, argv=None):
@@ -1386,14 +1403,23 @@ def inherit(work, previous):
         if not held or held.get("store") != identity:
             continue
         source, target = folder(previous, tag), folder(work, tag)
-        if not os.path.isdir(os.path.join(source, "out")):
+        if not os.path.isdir(os.path.join(source, "out")) or _output_change(previous, tag, held):
             continue
         shutil.copytree(os.path.join(source, "out"), os.path.join(target, "out"), symlinks=True)
         if os.path.isdir(os.path.join(source, "in")):
-            shutil.copytree(os.path.join(source, "in"), os.path.join(target, "in"), symlinks=True)
+            into = os.path.join(target, "in")
+            shutil.copytree(os.path.join(source, "in"), into, symlinks=True)
+            for name, path in data_links(tag).items():
+                link = os.path.join(into, name)
+                if os.path.islink(link):
+                    os.chmod(into, 0o755)
+                    os.unlink(link)
+                    os.symlink(os.path.relpath(path, into), link)
+                    os.chmod(into, 0o555)
         with open(os.path.join(target, LOG), "w") as log:
             log.write("Inherited from %s\n" % source)
-        shutil.copyfile(os.path.join(source, DONE), os.path.join(target, DONE))
+        held["output_files"] = _output_files(os.path.join(target, "out"), held["out"])
+        paths.write_json(os.path.join(target, DONE), held, sort_keys=True)
 
 
 def keep_good(work, label):

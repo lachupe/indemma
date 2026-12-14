@@ -867,6 +867,17 @@ class TryAll(Runner):
         self.assertEqual(self.ran(), [])
         self.assertTrue(os.path.isfile(os.path.join(self.work, "b", "done.json")))
 
+    def test_changed_artifact_is_repaired_before_the_reader_can_reuse_it(self):
+        self.run_try_all()
+        self.ran()
+        file = os.path.join(self.work, "a", "out", "one.txt")
+        os.chmod(file, 0o644)
+        with open(file, "w") as handle:
+            handle.write("damage")
+        self.assertIn("one.txt", step_folders.why_not(self.work, "a"))
+        self.assertEqual(self.run_try_all()[0], 0)
+        self.assertEqual(self.ran(), ["a"])
+
     def test_a_file_reader_does_not_run_for_an_unrelated_sibling_output(self):
         self.steps["a"] = recipe.Code(writes=("one.txt", "extra.bin"))
         a = self.command("a")[2] + "; echo %s > " + self.work + "/a/out/extra.bin"
