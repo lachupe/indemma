@@ -24,7 +24,7 @@ sys.path.insert(0, ROOT)
 from bake.land import house_solve, water_falls
 from bake.land import story
 from bake.room_rules import settle_input
-from bake.land import solve_regions
+from bake.land import settle_rows, solve_regions
 from bake.land import arda_cache
 from bake.land import fit_stage, land_stage, read_stage, solve_stage, window_regions as window_regions_module
 from bake.side_plan import side_hand
@@ -64,10 +64,21 @@ def solve_window(ctx, region):
     return {"block": list(region), "shifts": ctx.story_shifts, "rooms": sorted(inside),
             "spots": {i: [ctx.rooms[i]["x"], ctx.rooms[i]["y"]] for i in sorted(inside)},
             "elevation": [row for row in story.read_elevation_entries(overlays) if ids.get(row[1]) in inside],
+            "story": story_of(ctx, region),
             "houses": sorted(house_solve.held(ctx.spaces or {}, set().union(*[s["rooms"] for s in (ctx.spaces or {}).values()]), set(),
                                               rooms=copy.deepcopy(ctx.rooms), ids=ids)[0] & inside),
             "falls": [f for f in water_falls.hand_falls(ctx.rooms, ids, path=os.path.join(overlays, "readings.json")) if f["top"] in inside],
             "cliffs": sorted(c for c in side_hand.sea_cliffs(ctx.args.map, overlays) if c[0] in inside)}
+
+
+def story_of(ctx, region):
+    settled = settle_rows.solve_part(getattr(ctx, "settle", None))
+    told = story.story_begin(ctx.rooms, solve_regions.window_body(ctx.rooms, set(ctx.rooms), region), set(), ctx.args.statements,
+                             decided=settled.get("decided"), fall_cells=settled.get("fall_cells") or [],
+                             under_rivers=settled.get("under_rivers") or set())
+    return {"statements": [[row["id"], row["held"], row["why"]] for row in told["statements"]], "unions": told["unions"],
+            "falls": [group["cells"] for ids, group in settle_rows.fall_rows(settled, ctx.rooms)
+                      if ids & {i for i in ctx.rooms if solve_regions.in_window(ctx.rooms[i], region)}]}
 
 
 def write_json(path, value):
@@ -457,6 +468,45 @@ class HouseLines(Fixture, unittest.TestCase):
         edited = self.solving_after(layout=self.line(house_under=True))
         self.assert_every_window(edited)
         self.assertEqual(self.houses(edited), ["20"])
+
+
+class SettleAcrossWindows(Fixture, unittest.TestCase):
+    """The settle a window's story takes beyond its own rooms: a hand statement joining room 5 (the first window's alone) to room 50 (not in
+    it) is the keeper's in the first window only while 50 is a river under a deck (story.river_under_kept()); a chasm at room 39, outside
+    the first window, names room 38 inside it."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.start()
+        write_json(os.path.join(cls.overlays, "heights_hand.json"), {"statements": [
+            {"id": "HS.1", "kind": "level", "rooms": ["5", "50"], "anchor": "5", "reason": "test", "author": "test", "made": "2026-12-14"}]})
+        cls.bake()
+        cls.warm = cls.bake()
+
+    solving_after = KeyedByValue.solving_after
+
+    def first(self, edited):
+        block = self.warm["real"][0].blocks[0]
+        self.assertFalse(solve_regions.in_window({"x": 250, "y": 0}, block))
+        self.assertFalse(solve_regions.in_window({"x": 195, "y": 0}, block))
+        return block, edited["real"][1][block]["story"]
+
+    def test_a_river_under_a_deck_outside_the_window_solves_the_window_its_statement_reaches(self):
+        block, before = self.first(self.warm)
+        edited = self.solving_after(settle=dict(self.settle, under=[["50", "49", "48", "51"]]))
+        for name in PASSES:
+            self.assertIn(block, edited[name][0].solving, name)
+        _block, after = self.first(edited)
+        self.assertEqual(before["statements"], [["HS.1", False, "not on the land of the world frame"]])
+        self.assertEqual(after["statements"], [["HS.1", True, story.RIVER_UNDER_KEPT]])
+        self.assertEqual(after["unions"], [["5", "50"]])
+
+    def test_a_chasm_outside_the_window_solves_the_window_holding_a_room_it_names(self):
+        block, before = self.first(self.warm)
+        edited = self.solving_after(settle=dict(self.settle, fall_cells=["39"]))
+        for name in PASSES:
+            self.assertIn(block, edited[name][0].solving, name)
+        self.assertEqual((before["falls"], self.first(edited)[1]["falls"]), ([], [["39"]]))
 
 
 class HandedNames(unittest.TestCase):

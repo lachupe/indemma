@@ -2,7 +2,7 @@ from bake.inputs import hand_layers
 from bake.land import house_solve, landform_field, settle_rows, solve_regions
 from bake.land.handed_paths import handed_paths
 from bake.land.reads_before_windows import reads_before_windows
-from bake.land.story import overlay_ids
+from bake.land.story import overlay_ids, story_hand
 from bake.land.window_leave import window_leave
 from bake.land.window_shared import window_shared
 
@@ -25,5 +25,7 @@ def window_regions(ctx, rooms, body, solve):
         )
         kept = {"step": step, "store": store, "keys": solve_regions.window_keys(
             solve_regions.blocks(rooms, body), rooms, body, landform_field.load(args.out), shared,
-            hand_layers.solve_rooms(overlay_ids(rooms, args.map)), settle_rows.solve_part(getattr(ctx, "settle", None)), ctx.spaces)}
+            hand_layers.solve_rooms(overlay_ids(rooms, args.map)), settle_rows.solve_part(getattr(ctx, "settle", None)), ctx.spaces,
+            [] if args.no_story else story_hand(args.statements, rooms)[0],
+            [[row["space"]] + list(row.get("also") or ()) for row in hand_layers.gems() if row.get("space")])}
     return solve_regions.Regions(solve, ctx, rooms, body, before=reads_before_windows(ctx), leave=window_leave(args), names=handed_paths(ctx), **kept)
