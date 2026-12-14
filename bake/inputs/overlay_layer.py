@@ -105,16 +105,15 @@ def inputs_digest(input_files, map_path=None, readings_dir=None, root=None):
     """{'digest', 'files': {name: sha256}} of a generated layer's inputs: the reading files the layers read (room_reading.reading_files: the stored room readings, not the other readings beside
     them), each of `input_files`
     (paths under `root`) and, where given, the map. Kept in the layer's header (`inputs`) and compared with the tree by its freshness test
-    (FIX.738: the materials; FIX.755: the light), so an input changed without the tool run again is caught."""
+    (FIX.738: the materials; FIX.755: the light), so an input changed without the tool run again is caught. Each file is summed by
+    manifest.code_sha(), the bake's one rule for a code sum: a Python module by its syntax tree without docstrings, a script without its
+    comments, the found layer by its view, any other file by its bytes; a docstring or comment edit leaves the digest."""
+    from bake.shared import manifest
     root = root or ROOT
     files = {}
 
     def add(name, path):
-        h = hashlib.sha256()
-        with open(path, 'rb') as f:
-            for chunk in iter(lambda: f.read(1 << 20), b''):
-                h.update(chunk)
-        files[name] = h.hexdigest()
+        files[name] = manifest.code_sha(path)
     if readings_dir:
         from bake.inputs import room_reading
         for path in room_reading.reading_files([readings_dir]):

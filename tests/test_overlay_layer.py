@@ -49,5 +49,31 @@ class OverlayLayerTest(unittest.TestCase):
                 self.assertEqual(json.load(handle)["_comment"], "two")
 
 
+CODE = '"""What it does."""\n\n\ndef rule(x):\n    return x + 1\n'
+
+
+class InputsDigest(unittest.TestCase):
+    """inputs_digest() sums each input by manifest.code_sha: a docstring-only edit leaves it, a code or data edit moves it."""
+    def digest(self, root):
+        return overlay_layer.inputs_digest(["rule.py", "table.json"], root=root)["digest"]
+
+    def write(self, root, name, text):
+        with open(os.path.join(root, name), "w", encoding="utf-8") as handle:
+            handle.write(text)
+
+    def test_a_docstring_edit_leaves_the_digest_and_a_code_or_data_edit_moves_it(self):
+        with tempfile.TemporaryDirectory() as root:
+            self.write(root, "rule.py", CODE)
+            self.write(root, "table.json", '{"a": 1}\n')
+            first = self.digest(root)
+            self.write(root, "rule.py", CODE.replace("What it does.", "What it does, said again."))
+            self.assertEqual(self.digest(root), first)
+            self.write(root, "rule.py", CODE.replace("x + 1", "x + 2"))
+            code_moved = self.digest(root)
+            self.assertNotEqual(code_moved, first)
+            self.write(root, "table.json", '{"a": 2}\n')
+            self.assertNotEqual(self.digest(root), code_moved)
+
+
 if __name__ == "__main__":
     unittest.main()
