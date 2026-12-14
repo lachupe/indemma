@@ -5,7 +5,10 @@ status: "open"
 priority: "P2"
 area: "perf"
 renamed_from: []
-owner: "unassigned"
+owner: "Perf session"
+stage: "gate"
+branch: "perf/36-static-props"
+stage_note: "Side index and mounted prop spans. Hold until the one-room comparison. Needs a package bake."
 ---
 
 # PERF.108 — Ground and side layouts of a room baked: the game reads the ground and side facts instead of working them out per room
@@ -15,7 +18,7 @@ After props, a room's ground piece (MapTerrain.build, about 12 ms a room on the 
 
 Track: docs/plan/room-build-track.md (order, recipe, the bake split rule). Measured in PERF.100.
 
-Fact and owner: none (performance only)
+Fact and owner: `side_pieces.layout` in `bake/side_pieces/side_frames.py:side_index`. Live exclusions stay with `side_pieces.drawn_edges` in `SidePieces.of`.
 
 ## Acceptance
 
@@ -30,11 +33,28 @@ Halls loop; the bake step's own tests; quick_gate; NEEDS BAKE.
 
 The user, 2026-12-12: "write down the plan, performance track. Pass it to the laptop to implement, one by one, in alignment with bake split, after the split is finished." Evidence: PERF.100's measurements, <storage>/perf/quick/2026-12-12-perf100-halls-*.
 
+ADR 0360 changes the order. The performance session and Bake reshaping agreed on 2026-12-14 to isolate this
+export and the matching reader until the one-room comparison is clean. No change to per-way keys, item choices,
+ground or tree producers, or the running package.
+
+The old reader walked every piece twice to classify edges and index rooms. It also kept every kit piece and
+storey for wall heights. The export now reduces the quantized records to flags, tile membership, wall profiles
+and shared mounting spans. The tallest module at each distinct base is sufficient because the live floor decides
+which bases count. Test the change with the same piece bytes in both readers.
+
+Measured on the test machine with a scratch copy of the world file, five headless reads per revision, no GPU tour.
+The median fell from 292 to 126 ms for 713,270 records. Record, edge flag and ordered room index hashes matched.
+So did heights at nine floors for all 20,642 wall edges. The compressed file grew from 9,754,672 to 9,898,070
+bytes. These are startup measurements, independent of placement and time until the last lamp appears.
+Reproduction material in `<storage>/perf/bree-detail-1214/` (index.py, index-check.gd, side-final.log).
+The side draw smoke reports a mesh readback from its front_share check on both revisions.
+
 ## Handoff / resume
 
-Updated: 2026-12-12 (Europe/Riga)
-Commit: none
-Implemented: nothing yet
-Validation: none
-Next action: wait for the bake split to finish, then take it in the track's order
-Blockers / unverified: the bake split (docs/plan/bake-track.md)
+Updated: 2026-12-14 (Europe/Berlin)
+Commit: perf/36-static-props
+Implemented: first slice of PERF.108, exported side index and wall art stretches. Mandatory field, ship both sides together.
+Validation: 54 side frame tests and scratch file checks for drawing, earth banks and one drawer per side passed.
+Next action: after the one-room comparison, package the export and reader together. Verify the Halls and Bree.
+Then move static prop placement (PERF.36) and profile the remaining ground and side work.
+Blockers / unverified: NEEDS BAKE. No pictures, laptop timing or post-bake Halls timing yet. Keep this ticket open.

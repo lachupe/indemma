@@ -620,6 +620,37 @@
    "state": "settled"
   },
   {
+   "id": "side_pieces.layout",
+   "sees": "which sides the exported pieces cover, which tiles contain each side, the wall heights and the stretches available to wall art before live layout exclusions",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/side_frames.py:side_index",
+   "record": "data/world/side_pieces.bin#side_index",
+   "readers": [
+    "src/runtime/rooms/side_pieces.gd",
+    "src/runtime/rooms/room_build.gd",
+    "src/runtime/rooms/prop_wall_art.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "(_mark_closed|_index_span|BAKED_WAY_GAP|kit_storeys)",
+     "paths": [
+      "src/runtime/rooms/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.108"
+    }
+   ],
+   "guards": [
+    "tests/test_side_frames.py",
+    "tests/side_draw_smoke.gd"
+   ],
+   "drawn_check": "tests/side_draw_smoke.gd checks each record against the room index and draws the wall modules whose shared stretches a prop reads",
+   "ticket": "PERF.108",
+   "state": "settled"
+  },
+  {
    "id": "side_pieces.drawn_edges",
    "sees": "which edges of the bake's side pieces the game draws (SidePieces.closed): every edge the edge table calls no closed course, void, opening or drawn way left out, and a closed side off the land or an opening no single frame frames; judged on the main thread on the layout as it stands (its version), never on the loader's thread: there the file is only read ahead (SidePieces.read_ahead(), PERF.54, FIX.947)",
    "stage": "game runtime",
@@ -2787,7 +2818,6 @@
       "bake/side_pieces/side_kits.py",
       "src/runtime/rooms/map_roof.gd",
       "src/runtime/rooms/portal_icon.gd",
-      "src/runtime/rooms/prop_wall_art.gd",
       "src/runtime/rooms/room_build.gd",
       "src/runtime/rooms/smial.gd",
       "src/runtime/rooms/smial_model.gd"
