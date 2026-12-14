@@ -133,6 +133,32 @@ class JoinPiecesTest(unittest.TestCase):
             land[0][30:50, 30:50] += 2.5
         self.cold_warm_edit(run, edit)
 
+    def test_ways_warm_grade_nothing_and_an_edit_grades_only_the_ways_over_it(self):
+        """Every walked way is a piece, the ones the walk rule passes too: nothing changed grades no way; land changed under a few rooms
+        grades only the ways whose windows hold it, and the land is the bytes a cold pass on the edited land makes."""
+        from unittest import mock
+        from tests.test_side_land import rough_ways
+        from bake.side_pieces import side_land as sl
+        f, ways = rough_ways()
+
+        def run(land, step, workers=1):
+            fine = sl.Fine(land.copy(), -2, 2)
+            own = [dict(w) for w in ways]
+            with mock.patch.object(sl, "grade_patch", wraps=sl.grade_patch) as graded:
+                out, _counts = self.pooled(lambda pieces: sl.grade_all(fine, own, pieces), step, workers)
+            return fine.fine.tobytes(), repr(sorted(out["by"].items())), graded.call_count
+
+        run(f, "planes.land.join", 4)
+        warm, warm_by, graded = run(f, "planes.land.join")
+        self.assertEqual(graded, 0)
+        self.assertEqual((warm, warm_by), run(f, None)[:2])
+        edited = f.copy()
+        edited[30:38, 30:38] += 2.5
+        inc, inc_by, graded = run(edited, "planes.land.join")
+        self.assertGreater(graded, 0)
+        self.assertLess(graded, len(ways) // 4)
+        self.assertEqual((inc, inc_by), run(edited, None)[:2])
+
     def test_digest_tells_arrays_apart(self):
         a = np.zeros((2, 3), np.float32)
         self.assertNotEqual(piece_digest.digest(a), piece_digest.digest(a.reshape(3, 2)))

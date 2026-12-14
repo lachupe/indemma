@@ -46,6 +46,10 @@ class Patches:
                            self.base: self.d.all_bytes(self.base) if self.base_ok else {}}
         return self
 
+    def warm(self):
+        """Whether preload() found pieces of this pass to read back: its own under the same code, or the base's."""
+        return self.memory is not None and bool(self.memory.get(self.kind) or self.memory.get(self.base))
+
     def find(self, key, dig):
         """(source, payload) of `key` under the digest `dig`, the source "own" or "base", or (None, None); nothing noted (took() notes it,
         in the parent)."""
