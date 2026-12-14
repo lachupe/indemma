@@ -102,16 +102,22 @@ def arguments(description):
     return parser
 
 
-def main(T, description, argv=None):
+def main(T, description, argv=None, extra=None, configure=None):
     if argv is None and os.environ.get("PYTHONHASHSEED") != "0":
         # F7 (FEAT.517): a step's set iteration order must not change between runs: started from a shell, it starts itself again with the
         # seed pinned (as world_bake.py does); sys.orig_argv keeps `-m module`
         os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, PYTHONHASHSEED="0"))
-    a = arguments(description).parse_args(argv)
+    parser = arguments(description)
+    if extra is not None:
+        extra(parser)
+    a = parser.parse_args(argv)
     from bake.shared import paths
+    map_path = a.map or paths.map_path()
+    if configure is not None:
+        configure(a, map_path)
     store = Store(a.store or store_path())
     try:
-        run(T, store, a.map or paths.map_path(), a.readings, ingest=not a.no_ingest)
+        run(T, store, map_path, a.readings, ingest=not a.no_ingest)
     finally:
         store.close()
     return 0

@@ -28,6 +28,7 @@ OUTPUT = people_pieces.KIND
 ## the sections whose entries are keyed by the room they speak for
 PER_ROOM = tuple("%s#rooms#" % rel for rel in (folk.INPUTS[0], "data/overlays/readings_materials.json", folk.INPUTS[2],
                                                "data/overlays/place_culture.json"))
+RUN = {"out": None}
 
 
 def all_calls(got):
@@ -88,13 +89,12 @@ def dump(document, path):
     godot_variant.write_twin(path)      # people.var, the record the game and the Godot steps read (FEAT.519)
 
 
-RUN = {"out": None}
-
-
 def export(tx, got, say=print):
+    out = RUN["out"]
+    if not out:
+        raise ValueError("people: RUN['out'] is not set")
     doc = document(tx.all(OUTPUT), folk.unseated(docs_of(got), got.keys))
-    if RUN["out"]:
-        dump(doc, RUN["out"])
+    dump(doc, out)
     say("people: %d rooms (%s)" % (len(doc["people"]), ", ".join("%s %d" % kv for kv in sorted(doc["census"].items(), key=lambda kv: -kv[1]))))
     for line in doc["unseated"]:
         say("people: NOT SEATED: " + line)
@@ -103,20 +103,13 @@ def export(tx, got, say=print):
 
 def main(argv=None):
     from bake.inputs import transform
-    from bake.shared import paths
-    from bake.shared.store import Store, store_path
-    if argv is None and os.environ.get("PYTHONHASHSEED") != "0":
-        os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, PYTHONHASHSEED="0"))
-    parser = transform.arguments("The people of every room (facts.json place.people) on the piece store: people.json.")
-    parser.add_argument("--out", required=True)
-    a = parser.parse_args(argv)
-    RUN["out"] = a.out
-    store = Store(a.store or store_path())
-    try:
-        transform.run(sys.modules[__name__], store, a.map or paths.map_path(), a.readings, ingest=not a.no_ingest)
-    finally:
-        store.close()
-    return 0
+    return transform.main(
+        sys.modules[__name__],
+        "The people of every room (facts.json place.people) on the piece store: people.json.",
+        argv,
+        extra=lambda p: p.add_argument("--out", required=True),
+        configure=lambda a, _m: RUN.update(out=a.out),
+    )
 
 
 if __name__ == "__main__":

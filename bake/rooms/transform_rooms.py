@@ -31,7 +31,7 @@ READS = "room_fact_reads"
 LAYOUT = "layout_room"
 SCHEMA = 1
 STEP = "rooms"
-RUN = {"map": None}
+RUN = {"map": None, "out": None}
 
 
 def all_calls(got):
@@ -150,8 +150,10 @@ def write(doc, out):
 
 
 def export(tx, got, say=print):
-    doc = document(tx.all(OUTPUT))
     out = RUN["out"]
+    if not out:
+        raise ValueError("rooms: RUN['out'] is not set")
+    doc = document(tx.all(OUTPUT))
     write(doc, out)
     say("rooms: %d rooms' facts -> %s and its twin" % (len(doc["rooms"]), out))
     return len(doc["rooms"])
@@ -159,22 +161,13 @@ def export(tx, got, say=print):
 
 def main(argv=None):
     from bake.inputs import transform
-    from bake.shared import paths
-    from bake.shared.store import Store, store_path
-    if argv is None and os.environ.get("PYTHONHASHSEED") != "0":
-        os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, PYTHONHASHSEED="0"))
-    parser = transform.arguments("Every room's facts the game reads (rooms.json.gz and rooms.var) on the piece store.")
-    parser.add_argument("--out", default=None)
-    a = parser.parse_args(argv)
-    if not a.out:
-        parser.error("--out=FILE is required: the step writes its out/ folder and nowhere else")
-    RUN.update(map=a.map or paths.map_path(), out=a.out)
-    store = Store(a.store or store_path())
-    try:
-        transform.run(sys.modules[__name__], store, RUN["map"], a.readings, ingest=not a.no_ingest)
-    finally:
-        store.close()
-    return 0
+    return transform.main(
+        sys.modules[__name__],
+        "Every room's facts the game reads (rooms.json.gz and rooms.var) on the piece store.",
+        argv,
+        extra=lambda p: p.add_argument("--out", required=True),
+        configure=lambda a, map_path: RUN.update(map=map_path, out=a.out),
+    )
 
 
 if __name__ == "__main__":

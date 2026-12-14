@@ -113,6 +113,7 @@ def run(store_path, inputs, out, people=transform_people, facts=transform_facts,
     """The steps in `order` on one store; people writes its file and facts' store pieces are dumped into `out` for comparison. Returns {step: the counts of its last run}."""
     from bake.shared import step_pieces
     steps = {people.NAME: (people, FILES[0]), facts.NAME: (facts, FILES[1])}
+    saved_out = people.RUN["out"]
     store = Store(store_path)
     try:
         counts = {}
@@ -126,6 +127,7 @@ def run(store_path, inputs, out, people=transform_people, facts=transform_facts,
             json.dump(transform_facts.document(step_pieces.reading_facts(store_path)), handle, sort_keys=True)
         return counts
     finally:
+        people.RUN["out"] = saved_out
         store.close()
 
 
@@ -256,6 +258,15 @@ class Rules(unittest.TestCase):
         def area(r):
             r[1][2] = "the Shire"
         self.check("area", area, changes=(FILES[0],))
+
+    def test_people_refuses_unset_run_out(self):
+        store = Store(os.path.join(self.tmp.name, "unset.sqlite"))
+        try:
+            with mock.patch.dict(transform_people.RUN, {"out": None}):
+                with self.assertRaises(ValueError):
+                    transform.run(transform_people, store, self.base[0], self.base[1], self.base[2], say=QUIET)
+        finally:
+            store.close()
 
     def test_add_a_room(self):
         def add(r):

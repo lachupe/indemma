@@ -97,8 +97,9 @@ class Runs(unittest.TestCase):
         shutil.rmtree(self.tmp, ignore_errors=True)
 
     def run_with(self, made, out="", store=None, skippable=False):
-        T.RUN["front_stairs"] = out
-        with mock.patch.object(T, "produce", return_value=copy.deepcopy(made)) as produce, mock.patch.object(T, "SKIPPABLE", skippable):
+        with mock.patch.dict(T.RUN, {"front_stairs": out}), \
+                mock.patch.object(T, "produce", return_value=copy.deepcopy(made)) as produce, \
+                mock.patch.object(T, "SKIPPABLE", skippable):
             counts = transform.run(T, store or self.store, T.RUN["map"], os.path.join(self.tmp, "project/data/world/readings"),
                                    os.path.join(self.tmp, "project"), say=QUIET)
         return dict(counts, produced=produce.call_count)

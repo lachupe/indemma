@@ -55,6 +55,9 @@ def copy_store(src, dst):
 
 
 def steps(store_path, map_path, work_dir, label):
+    saved_people = dict(transform_people.RUN)
+    saved_layout = dict(transform_layout_rooms.RUN)
+    saved_edges = dict(transform_edges.RUN)
     transform_people.RUN["out"] = os.path.join(work_dir, "%s.%s.out" % (label, transform_people.NAME))
     transform_layout_rooms.RUN.update(map=map_path, overlay=None, people=None,
                                       front_stairs=os.path.join(work_dir, "%s.%s.out" % (label, transform_layout_rooms.NAME)))
@@ -67,6 +70,12 @@ def steps(store_path, map_path, work_dir, label):
         seq = int(store.db.execute("SELECT value FROM meta WHERE name='seq'").fetchone()[0])
         return store.db.execute("SELECT kind, key, new_hash IS NULL FROM journal WHERE seq=? AND by='edges' ORDER BY kind, key", (seq,)).fetchall()
     finally:
+        transform_people.RUN.clear()
+        transform_people.RUN.update(saved_people)
+        transform_layout_rooms.RUN.clear()
+        transform_layout_rooms.RUN.update(saved_layout)
+        transform_edges.RUN.clear()
+        transform_edges.RUN.update(saved_edges)
         store.close()
 
 
