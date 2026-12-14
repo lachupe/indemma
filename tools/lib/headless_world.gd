@@ -129,7 +129,7 @@ static func load(map_path: String, layers: Array[String], edited: String = "", s
 		if loaded.error.is_empty():
 			return committed(loaded)
 		var baked: Dictionary = OverlayCompiled.read(loaded.catalogue.bake_folder)
-		if baked.is_empty() or OverlayCompiled.made_for(loaded.catalogue, baked):
+		if not OverlayCompiled.malformed(baked).is_empty() or OverlayCompiled.made_for(loaded.catalogue, baked):
 			return loaded
 	var made: Dictionary = BakedFixture.world(map_path, laid, edited if editing else "")
 	if made.has("error"):

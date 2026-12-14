@@ -3,26 +3,8 @@
 extends "res://tests/test_support.gd"
 const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 
-# The feature catalogue's dressing on the land (FeatureDressing; docs/tasks/archive/height-field/features.md, "How a client drawer would
-# use it"), on a few pinned rooms of the shipped catalogue (data/world/features.json.gz):
-#
-#   ./run.sh --headless --script tests/feature_dressing_smoke.gd -- --map=/path/to/arda.xml
-#
-# - each pinned room draws what its words name (boulder field and scree on 112045 -- its cave mouth is the Dry Cave's own entrance, not drawn here -- an
-#   scree on Worn Trail 193 -- its overhang over the north face is not held since 2026-10-21: whether the one spot it is
-#   tried at fits (clear of the trail, on the land's face) is today's map, and the user: "If its about invariants on the map,
-#   or locked down states - better remove" --, a boulder field and a lone tree east on
-#   20819, scree on 16514, a ruined wall on 13501, standing stones on Weathertop 4951, a thicket on 10015) as Feature_* batches;
-# - never on the walkable cross: every piece stands clear of the middle of the room, within the room;
-# - a side's entry stands on that side (20819's lone tree east of the middle);
-# - `trust: doubted` (112045's standing stones) and `prop_drawn` entries (8502's standing stone, which the props draw) are not;
-# - the same room builds the same pieces twice (every choice from the entry's seed);
-# - off (INDEMMA_FEATURE_DRESSING=0), nothing is drawn.
-# Headless: nothing is drawn on screen.
-
 const MapSource = preload("res://tests/map_source.gd")
 
-## Room id -> the kinds it must draw.
 const PINNED: Dictionary = {
 	"112045": ["boulder_field", "scree"],
 	"193": ["scree"],
@@ -32,9 +14,7 @@ const PINNED: Dictionary = {
 	"4951": ["standing_stones"],
 	"10015": ["thicket"],
 }
-## Rooms whose only dressing entries are skipped (doubted or drawn by the props already).
 const SKIPPED: Array[String] = ["8502"]
-## How far out of the room's -8..8 a piece may reach (its middle).
 const ROOM_HALF: float = 8.0
 
 var catalogue: MapCatalogue
@@ -101,7 +81,6 @@ func build(id: String) -> MapRoomView:
 func feature_batches(view: MapRoomView) -> Array[Node]:
 	return view.find_children(FeatureDressing.BATCH_PREFIX + "*", "MultiMeshInstance3D", true, false)
 
-## Every piece's place in the room, by batch name.
 func placements(view: MapRoomView) -> Array[Vector3]:
 	var found: Array[Vector3] = []
 	for node: Node in feature_batches(view):
@@ -125,7 +104,6 @@ func check_room(id: String, kinds: Array) -> void:
 		check_that(drawn.has(kind), "%s (%s) draws its %s (drew %s)" % [id, view.terrain, kind, str(drawn.keys())])
 	var points: Array[Vector3] = placements(view)
 	check_that(not points.is_empty(), "%s has Feature_* pieces" % id)
-	# Nothing taller than ActiveArea.LOW on the room's active area or a way (FEAT.303).
 	for node: Node in feature_batches(view):
 		var piece: String = str(node.name).trim_prefix(FeatureDressing.BATCH_PREFIX)
 		for pose: Variant in BatchPoses.of(node):
@@ -138,8 +116,6 @@ func check_room(id: String, kinds: Array) -> void:
 	notes.append("%s %s: %d pieces, %s" % [id, view.terrain, points.size(), str(drawn.keys())])
 	view.free()
 
-## MAPEDIT.26 (the user, 2026-10-25: "remove the archway from the room though. The bridge is the archway"): a room whose bridge
-## is the rock arch its words name draws no separate arch of the dressing.
 func check_bridge_is_the_arch() -> void:
 	for id: String in ["17898", "13812", "7014", "115356", "8088"]:
 		if not catalogue.rooms.has(id):
@@ -168,9 +144,6 @@ func check_side() -> void:
 				check_that((pose as Transform3D).origin.x > 0.0, "20819's lone tree stands east of the middle: %s" % str((pose as Transform3D).origin))
 	view.free()
 
-## Rooms with dressing and a way up or down (a stair, a ladder, a climb): no piece on the way or the floor before it, and what
-## props, mobs and containers keep off (PropSlots.occupied()) leaves the room's middle, where the player stands, free; each
-## piece's circle there is its own footprint (a stretched crag's, not the room's breadth).
 const WAY_ROOMS: int = 6
 
 func check_ways_and_people() -> void:

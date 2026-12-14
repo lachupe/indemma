@@ -3,38 +3,6 @@ extends "res://tests/test_support.gd"
 
 const SeedMaps = preload("res://tests/seed_maps.gd")
 
-# The rectangle index of step R1 (docs/current/map-layout.md, "Rooms as rectangles"): over today's cells and
-# whole-cell sizes every question the index answers gives what the cell lookups it replaced gave.
-#
-# - The index holds each room in exactly the cells its rectangle overlaps (cells_under()), and rect_of()
-#   is its cell grown by its size;
-# - beside() is the cell across that side for a room of one cell and the cells along it for a sized one,
-#   in the same order; across() the exit's target where it is beside; adjacent() in one frame the same;
-# - near() the rings of cells round the room, in the same order; pick_room() the room of the cell under
-#   the point, the preferred one first; taken_by() and is_free() the rooms of the cell, and cell_free()
-#   what it was;
-#
-# on the made-up maps of local_spaces_maps.gd and layout_order_smoke (spaces, hand sizes, a moved room),
-# and with --map on 2,000 rooms of the real map laid out as the game lays it out, whose layout time it
-# prints. A sized room's "cell" in these comparisons is the south-west cell of its rectangle, the one it
-# grew from before R2; near() is compared only for rooms centred on a cell's middle. Since R3 a miniature's
-# rooms are rectangles of the frame round it (MapLayout.realise()), not cells of a frame of their own: the
-# comparison with the cell lookups leaves out those rooms and the rooms within three cells of one, and the
-# index holds every room in the cells its rectangle overlaps, a miniature's too. On the real map the same holds for
-# the rooms that stand off whole cells -- an instance's that a layer stands between cells or cuts smaller than one
-# (data/overlays/pandora.json: Goblin-town's kennels and pens, half a cell apart in Pandora) as much as the world's
-# that a hand squashed into a half of its cell (squashed_rooms(): the Bruinen pocket c1751321c, the arrow census
-# b782bda34) -- and the rooms within four cells of one: for those the cell lookups and the rectangles are two
-# questions, and the rectangles are the game's (squashed_agree() holds them).
-#
-# Step R2a, floats in the world frame (floats()): a room of 1 by 2 beside two rooms of 1 by 1; four rooms of
-# 0.75 in three cells in a row, each beside the next and none overlapping; a room of 0.5 in a road's cell
-# beside the road drawn at 0.5; a loft over a hall at +4.6 allowed where a room on the hall's level is not;
-# sizes outside [0.25, 6] refused; a schema-2 file's sized rooms converted to centres and written back as
-# schema 3, the rectangles unchanged.
-#
-#   ./run.sh --headless --script tests/rectangles_smoke.gd [-- --map=/path/to/arda.xml]
-
 const SpaceFixture = preload("res://tests/space_fixture.gd")
 const LocalSpaces = preload("res://tests/local_spaces_maps.gd")
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
@@ -53,7 +21,6 @@ func check(condition: bool, message: String) -> void:
 	if not condition:
 		failed = true
 		failures += 1
-		# Enough to see what differs; one failure per kind is as good as a thousand.
 		if failures <= 20:
 			push_error(message)
 			print("FAILED CHECK: " + message)   # push_error() does not reach a test's log
@@ -72,9 +39,6 @@ func run() -> void:
 	print("Rectangles smoke: " + ("FAILED (%d)" % failures if failed else "ok"))
 	end_test(1 if failed else 0)
 
-# --- Today's answers, as the cell lookups gave them before R1 --------------------------------------
-
-## The cell a sized room grew from before R2: the south-west cell of its rectangle. cell_of() for one of one.
 static func sw_cell(layout: MapLayout, id: String) -> Vector3i:
 	return RectIndex.centre_cell(layout.rect_of(id).position + Vector2(0.5, 0.5), layout.storey_of(id))
 
@@ -89,8 +53,6 @@ static func old_beside(layout: MapLayout, id: String, side: int) -> Array:
 				found.append(room)
 	return found
 
-## The rooms one storey up or down across a side, by cells: what stair_across() finds with the rectangles (MAPEDIT.16,
-## da78cf46b), in a space's frame only, rooms of a miniature drawn in the frame round it left out.
 static func old_stair(layout: MapLayout, id: String, side: int) -> Array:
 	var frame: StringName = layout.frame_of(id)
 	var found: Array = []
@@ -147,9 +109,6 @@ static func old_cell_free(layout: MapLayout, frame: StringName, cell: Vector3i) 
 func count(what: String) -> void:
 	compared[what] = compared.get(what, 0) + 1
 
-# --- The comparison ------------------------------------------------------------------------------
-
-## Every room of every frame is in the index in exactly the cells its rectangle overlaps.
 func index_matches(layout: MapLayout, rooms: Array, label: String) -> void:
 	var frames: Dictionary[StringName, bool] = {MapLayout.WORLD: true}
 	for id: Variant in rooms:
@@ -172,8 +131,6 @@ func index_matches(layout: MapLayout, rooms: Array, label: String) -> void:
 		check(have == want, "%s: room %s is in the index at %s, its rectangle %s over %s" % [label, room, have, layout.rect_of(room), want])
 		count("index")
 
-## Whether a room of a miniature, a rectangle of the frame round it (MapLayout.realise(), R3), stands within
-## `reach` cells of a room: the cell lookups' answers there are not the index's.
 static func near_realised(layout: MapLayout, id: String, reach: int) -> bool:
 	var index: Dictionary = layout.index_of(layout.frame_of(id))
 	var cell: Vector3i = sw_cell(layout, id)
@@ -185,9 +142,6 @@ static func near_realised(layout: MapLayout, id: String, reach: int) -> bool:
 					return true
 	return false
 
-## Whether a room's rectangle is not whole cells: a room a hand or a layer put between cells or cut smaller than
-## one (data/overlays/pandora.json: Goblin-town's kennels and pens, half a cell apart in Pandora; the arrow
-## census's squashes, squashed_rooms()).
 static func off_cells(layout: MapLayout, id: String) -> bool:
 	var rect: Rect2 = layout.rect_of(id)
 	for value: float in [rect.position.x + 0.5, rect.position.y + 0.5, rect.size.x, rect.size.y]:
@@ -195,8 +149,6 @@ static func off_cells(layout: MapLayout, id: String) -> bool:
 			return true
 	return false
 
-## Whether a room, or a room within `reach` cells of it, stands off whole cells (off_cells()): the cell lookups'
-## answers there are not the index's, as round a miniature's rooms.
 static func near_off_cells(layout: MapLayout, id: String, reach: int) -> bool:
 	if off_cells(layout, id):
 		return true
@@ -210,22 +162,6 @@ static func near_off_cells(layout: MapLayout, id: String, reach: int) -> bool:
 					return true
 	return false
 
-# --- The rooms a hand placed off whole cells ------------------------------------------------------------------
-#
-# The rooms a hand squashed into a part of their cell hold the cell lookups and the rectangles apart: a room in
-# the west half of a cell is not beside the room a whole cell east of it, though they share no cell, and a point
-# in the half picks it, not the room its cell begins with. The rectangles are what the game draws, walks and
-# picks by (docs/current/map-layout.md, "Rooms as rectangles"), so they are held here against the geometry itself, room by room,
-# with the hand entries that placed them named: the cell lookups are not asked.
-
-## The rooms of the world that stand off whole cells (off_cells()), those no miniature holds (realise()): the
-## hand's squashes. The two rooms of the Bruinen pocket, squeezed into halves of their cell so that the bend
-## (7517) can stand one cell west -- c1751321c, 2026-10-09, the user's 2026-10-08 "at the river, there two river
-## rooms need to be compressed and squashed" -- and the arrow census's, each squeezed into a half (a third, in one
-## street) of the cell it shares with the room beside it -- b782bda34, 2026-10-11, the user's 2026-10-10 "Ship
-## the fix, skip the doubtful for now" and "this is very much desired movement". Every one of them says in its
-## entry what it took away and how to undo it (data/overlays/spaces.json, origin hand, evidence arrow:<id>);
-## no layout or rule code moved (FIX.152).
 func squashed_rooms(layout: MapLayout) -> Array[String]:
 	var found: Array[String] = []
 	for id: String in layout.rooms.keys():
@@ -236,9 +172,6 @@ func squashed_rooms(layout: MapLayout) -> Array[String]:
 	found.sort()
 	return found
 
-## Every room of a frame whose rectangle holds a point inside one cell, in the index's order: the point's own cell
-## and the eight round it, since a rectangle that holds a point inside a cell overlaps that cell (rect_cells()),
-## so nothing that holds it stands outside them.
 static func rooms_holding(layout: MapLayout, point: Vector2, frame: StringName, storey: int) -> Array[String]:
 	var found: Array[String] = []
 	var middle: Vector3i = RectIndex.cell_at(point, storey)
@@ -249,8 +182,6 @@ static func rooms_holding(layout: MapLayout, point: Vector2, frame: StringName, 
 					found.append(room)
 	return found
 
-## The square `radius` cells about a point, and the points of one cell: what near() and pick_room() are asked
-## about a room a hand placed off whole cells.
 static func square_about(centre: Vector2, radius: int) -> Rect2:
 	return Rect2(centre - Vector2.ONE * radius, Vector2.ONE * radius * 2.0)
 
@@ -258,10 +189,6 @@ static func cell_points(cell: Vector3i) -> Array[Vector2]:
 	return [Vector2(cell.x, cell.y), Vector2(cell.x - 0.3, cell.y), Vector2(cell.x + 0.3, cell.y),
 		Vector2(cell.x, cell.y - 0.3), Vector2(cell.x, cell.y + 0.3)]
 
-## What the rectangle index answers about a room a hand placed off whole cells, and the cells round it: a point
-## picks the room whose rectangle holds it (pick_room()), and near() names the rooms whose rectangle reaches the
-## square about its centre, all of them and no other. The two are what agrees() leaves the cell lookups to answer
-## for every room on whole cells.
 func squashed_agree(layout: MapLayout, rooms: Array[String], label: String) -> void:
 	var lines: PackedStringArray = []
 	for id: String in rooms:
@@ -276,7 +203,6 @@ func squashed_agree(layout: MapLayout, rooms: Array[String], label: String) -> v
 	for id: String in rooms:
 		var frame: StringName = layout.frame_of(id)
 		var storey: int = layout.storey_of(id)
-		# A point in one of its cells, or in the eight round them, picks the room whose rectangle holds it.
 		var cells: Array[Vector3i] = layout.cells_under(id)
 		var around: Array[Vector3i] = []
 		for cell: Vector3i in cells:
@@ -300,7 +226,6 @@ func squashed_agree(layout: MapLayout, rooms: Array[String], label: String) -> v
 				elif holding.is_empty():
 					check(picked.is_empty(), "%s: pick_room(%s) gives %s, where no rectangle holds it" % [label, point, picked])
 				count("pick, off cells")
-		# Every room whose rectangle reaches the square is named, and no other.
 		for radius: int in [1, 3]:
 			var box: Rect2 = square_about(layout.centre_of(id), radius)
 			var want: Array[String] = [id]
@@ -314,12 +239,6 @@ func squashed_agree(layout: MapLayout, rooms: Array[String], label: String) -> v
 			check(now == want, "%s: near(%s, %d) %s against the rectangles %s" % [label, id, radius, now, want])
 			count("near, off cells")
 
-## Every room a hand placed off whole cells is beside, on each side, exactly the rooms whose rectangles stand
-## across that side (RectIndex.stands_across()), found by looking at every room of its storey rather than through
-## the index: the two rooms of one cell the hand squeezed apart are beside each other where their halves touch,
-## and a room a whole cell beyond a squashed one is not beside it. What the cell lookups answer for these is
-## what agrees() leaves out, so the rule is held here for all of them, never for a list of named rooms (a list
-## went stale with the next map edit, FIX.767).
 func squashed_pairs(layout: MapLayout, rooms: Array[String], label: String) -> void:
 	var banded: bool = not layout.lifted.lifts.is_empty()
 	var by_storey: Dictionary[int, Array] = {}
@@ -350,15 +269,10 @@ func squashed_pairs(layout: MapLayout, rooms: Array[String], label: String) -> v
 				label, id, Grid.SIDES[side], now, rect, want])
 			count("beside, off cells")
 
-## Every question the index answers against the cell lookups, for one room.
 func agrees(layout: MapLayout, id: String, label: String, sampler: RandomNumberGenerator) -> void:
 	if layout.realised(id) or near_realised(layout, id, 4):
 		count("skipped by a miniature")
 		return
-	# A room that stands off whole cells -- of an instance a layer put between cells or cut smaller than one
-	# (data/overlays/pandora.json) as much as of the world a hand squashed into a half of its cell
-	# (squashed_rooms()) -- and the rooms round it, on the real map only: the made-up maps' float rooms are
-	# compared by floats(). The rectangles are held for the world's by squashed_agree() and squashed_pairs().
 	if label == "real" and near_off_cells(layout, id, 4):
 		count("skipped by a room off whole cells")
 		return
@@ -375,7 +289,6 @@ func agrees(layout: MapLayout, id: String, label: String, sampler: RandomNumberG
 		var then: Array = old_beside(layout, id, side)
 		check(now == then, "%s: beside(%s, %s) %s against %s" % [label, id, Grid.SIDES[side], now, then])
 		count("beside")
-		# Across: the exit's target where it stands beside, as the exit lines and the walls read it.
 		var expected: String = ""
 		for target: String in ExitRule.of_room(layout.rooms, id, Grid.SIDES[side]):
 			if target in then:
@@ -390,20 +303,16 @@ func agrees(layout: MapLayout, id: String, label: String, sampler: RandomNumberG
 			count("overlap")
 		for target: String in ExitRule.of_room(layout.rooms, id, Grid.SIDES[side]):
 			if layout.frame_of(target) == frame:
-				# Beside it, or a storey up or down across the side in a space's frame: a stair along the side (MAPEDIT.16).
 				var walked: bool = target in then or target in old_stair(layout, id, side)
 				check(RectIndex.adjacent(layout, id, target, side) == walked, "%s: adjacent(%s, %s, %s) %s" % [label, id, target, side, RectIndex.adjacent(layout, id, target, side)])
 				count("adjacent")
 	for radius: int in [1, 3]:
-		# Round the rectangle's centre since R2: the old rings for a room centred on a cell's middle.
 		if not layout.centre_of(id).is_equal_approx(Vector2(layout.cell_of(id).x, layout.cell_of(id).y)):
 			break
 		var now: Array[String] = RectIndex.near(layout, id, radius, 60)
 		var then: Array[String] = old_near(layout, id, radius, 60)
 		check(now == then, "%s: near(%s, %d) %s against %s" % [label, id, radius, now, then])
 		count("near")
-	# The cells round the room and its own: a point anywhere in each picks what the cell gave, the preferred
-	# room first; the rooms taking the cell are its list; free where it was.
 	for dy: int in range(-1, size.y + 1):
 		for dx: int in range(-1, size.x + 1):
 			var at: Vector3i = cell + Vector3i(dx, dy, 0)
@@ -428,10 +337,6 @@ func all_agree(layout: MapLayout, rooms: Array, label: String) -> void:
 	for id: Variant in rooms:
 		agrees(layout, str(id), label, sampler)
 
-# --- The made-up maps ------------------------------------------------------------------------------
-
-## local_spaces_maps.gd's made-up map with its spaces: a house, a cottage, a tower by the rule, a closet
-## nested in it, a hamlet, a hut with a loft and a cellar, a cave and the rooms no exit reaches.
 func made_up_spaces() -> void:
 	var xml_path: String = "user://rectangles-test-%d.xml" % OS.get_process_id()
 	var overlay_path: String = "user://rectangles-test-%d.json" % OS.get_process_id()
@@ -440,18 +345,13 @@ func made_up_spaces() -> void:
 	check(AtomicFile.write_text(overlay_path, OverlayIO.layout(LocalSpaces.made_up_spaces())) == OK, "The made-up overlay is written")
 	var map := MapCatalogue.new()
 	check(map.load_map(xml_path), map.error)
-	# With no spaces: the catalogue's own cells.
 	all_agree(map.layout, map.rooms.keys(), "made-up, no spaces")
 	var overlay := MapOverlay.new()
-	# The made-up map's own file alone: the shipped layers key the world's rooms (`mm:3` is a room of the Blue Mountains), not
-	# these made-up ones (FIX.915; the shipped layers binding on a made-up map is FIX.941).
 	check(OverlayMerge.load_files(overlay, [overlay_path], map), "The made-up overlay loads: " + overlay.error)
 	LayoutSpaces.apply_spaces(map.layout, overlay.spaces())
 	check(map.layout.space_of("30") != MapLayout.WORLD and map.layout.realised("30"), "The house is a space of its own, drawn in the world")
 	all_agree(map.layout, map.rooms.keys(), "made-up, spaces")
 
-## A made-up street with rooms a hand sized over two and three cells, one of them in a space, a room a
-## hand moved, two rooms sharing a cell, and a deathtrap.
 func made_up_sizes() -> void:
 	var map := MapCatalogue.new()
 	for x: int in range(8):
@@ -469,7 +369,6 @@ func made_up_sizes() -> void:
 	LayoutOrder.add_room(map, "50", Vector3i(20, 20, 0), "FIELD", {"south": "6"})
 	LayoutOrder.add_room(map, "60", Vector3i(40, 40, 0), "INDOORS", {"west": "18", "east": "61"})
 	LayoutOrder.add_room(map, "61", Vector3i(42, 40, 0), "INDOORS", {"west": "60"})
-	# The sizes as a schema-2 file's are read now (MapOverlay.convert_v2()): growing east and north from the cell.
 	var positions: Dictionary = {
 		"11": {"size": {"cells": [1, 3], "grow": "ne"}},
 		"8": {"size": {"cells": [2, 1], "grow": "ne"}},
@@ -491,7 +390,6 @@ func made_up_sizes() -> void:
 		"Room 60 is sized in its space: %s in %s %s" % [RectIndex.authored_rect(layout, "60"), layout.space_of("60"), layout.warnings])
 	check(layout.beside("60", 2) == ["61"] and layout.beside("61", 0) == ["60"], "60 of four cells in its space and 61 are beside each other")
 	all_agree(layout, map.rooms.keys(), "made-up, sizes")
-	# Rooms of two and three cells beside rooms of one: the index says so on both sides and where they meet.
 	check("8" in layout.beside("7", 2) and "7" in layout.beside("8", 0), "8 of two cells and 7 are beside each other")
 	check(layout.beside("11", 2) == ["12"] and "11" in layout.beside("12", 0) and layout.beside("13", 1) == ["30"],
 		"11 of three cells has 12 across its east side: %s" % [layout.beside("11", 2)])
@@ -508,25 +406,18 @@ func made_up_sizes() -> void:
 	check(RectIndex.pick_room(layout, Vector2(8.3, 0.2), MapLayout.WORLD, 0) == "8", "A point in the second cell of 8 picks it")
 	check(RectIndex.overlaps(layout, "31", "32") and not RectIndex.touching(layout, "31", "32"), "Two rooms in one cell overlap and are not beside each other")
 
-# --- R2a: floats in the world frame --------------------------------------------------------------
-
-## A made-up map for the float rectangles, in schema 3 (`at` the centre), laid out.
 func floats() -> void:
 	var map := MapCatalogue.new()
-	# A room of 1 by 2 (1) and two rooms of 1 by 1 east of it (2, 3).
 	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 0), "INDOORS", {"east": "2"})
 	LayoutOrder.add_room(map, "2", Vector3i(1, 0, 0), "INDOORS", {"west": "1", "north": "3"})
 	LayoutOrder.add_room(map, "3", Vector3i(1, 1, 0), "INDOORS", {"west": "1", "south": "2"})
-	# Four rooms of 0.75 in the three cells from 10 to 12, from four cells of MMapper's (10 to 13).
 	for k: int in range(4):
 		var exits: Dictionary = {}
 		if k > 0: exits["west"] = str(20 + k - 1)
 		if k < 3: exits["east"] = str(20 + k + 1)
 		LayoutOrder.add_room(map, str(20 + k), Vector3i(10 + k, 0, 0), "INDOORS", exits)
-	# A road (30) and a room of 0.5 (31) put in its cell, the road drawn at 0.5 beside it.
 	LayoutOrder.add_room(map, "30", Vector3i(20, 0, 0), "ROAD", {"east": "31"})
 	LayoutOrder.add_room(map, "31", Vector3i(21, 0, 0), "INDOORS", {"west": "30"})
-	# A hall (40), a loft over it (41, drawn by MMapper a cell north) and a room (42) put on the hall's level.
 	LayoutOrder.add_room(map, "40", Vector3i(30, 0, 0), "INDOORS", {"up": "41"})
 	LayoutOrder.add_room(map, "41", Vector3i(30, 1, 0), "INDOORS", {"down": "40"}, {}, "A loft")
 	LayoutOrder.add_room(map, "42", Vector3i(32, 0, 0), "INDOORS")
@@ -552,7 +443,6 @@ func floats() -> void:
 		"sharing half its side with each: %s %s" % [RectIndex.overlap(layout, "1", "2", 2), RectIndex.overlap(layout, "1", "3", 2)])
 	check(layout.cells_under("1") == [Vector3i(0, 0, 0), Vector3i(0, 1, 0)] and "1" in layout.rooms_at(MapLayout.WORLD, Vector3i(0, 1, 0)),
 		"and the index has it in both cells: %s" % [layout.cells_under("1")])
-	# Four of 0.75 in three cells.
 	var chain: Array[String] = ["20", "21", "22", "23"]
 	for k: int in range(4):
 		var room: String = chain[k]
@@ -570,7 +460,6 @@ func floats() -> void:
 		"and no warning of rooms in one cell for rooms side by side: %s" % [layout.warnings])
 	check(RectIndex.pick_room(layout, Vector2(10.3, 0.2), MapLayout.WORLD, 0) == "21" and RectIndex.pick_room(layout, Vector2(10.2, 0.2), MapLayout.WORLD, 0) == "20",
 		"a point picks the room of 0.75 it falls in")
-	# The room of 0.5 in the road's cell.
 	check(layout.cell_of("31") == Vector3i(20, 0, 0) and layout.rooms_at(MapLayout.WORLD, Vector3i(20, 0, 0)) == ["30", "31"],
 		"the room of 0.5 stands in the road's cell: %s" % [layout.rooms_at(MapLayout.WORLD, Vector3i(20, 0, 0))])
 	check(layout.beside("30", 2) == ["31"] and layout.beside("31", 0) == ["30"] and RectIndex.overlap(layout, "30", "31", 2) == Vector2(-0.5, 0.0)
@@ -582,7 +471,6 @@ func floats() -> void:
 	var small: Vector3 = RectIndex.room_transform(layout, "31", MapLayout.WORLD).origin
 	check(small.is_equal_approx(Vector3(20.25 * Grid.SIZE, 0.0, 0.25 * Grid.SIZE)) and RectIndex.size_basis(layout, "31").get_scale().is_equal_approx(Vector3(0.5, 1, 0.5)),
 		"and it is drawn at its centre, half a room across: %s" % small)
-	# The loft over the hall.
 	check(layout.rect_of("41") == layout.rect_of("40") and not RectIndex.overlaps(layout, "40", "41"),
 		"a loft at +4.6 over the hall does not overlap it")
 	check(layout.taken_by(layout.rect_of("41"), MapLayout.WORLD, 0, ["41"], layout.ground.raise_of("41")).is_empty()
@@ -596,7 +484,6 @@ func floats() -> void:
 	check(OverlaySchema.patch_error({"scale": 0.5}).is_empty() and not OverlaySchema.patch_error({"scale": 1.5}).is_empty() and not OverlaySchema.patch_error({"scale": 0}).is_empty(),
 		"a room's scale is over 0 and up to 1")
 
-## A schema-2 file's sized rooms, read, converted to centres, written back as schema 3 and read again.
 func converted() -> void:
 	var map := MapCatalogue.new()
 	LayoutOrder.add_room(map, "1", Vector3i(0, 0, 0), "INDOORS", {"east": "2"})
@@ -606,7 +493,6 @@ func converted() -> void:
 	var path: String = "user://rectangles-schema2-%d.json" % OS.get_process_id()
 	var again: String = "user://rectangles-schema3-%d.json" % OS.get_process_id()
 	scratch.append_array([path, again])
-	# 1 moved to 10, 0 and grown 2 by 3 east and north; 3 grown 3 by 1 where it stands; 4 moved, not sized.
 	AtomicFile.write_text(path, OverlayIO.layout({"schema": 2, "world": "mume", "rooms": {
 		"1": {"position": {"at": [10, 0, 0], "was": [0, 0, 0]}, "size": {"cells": [2, 3]}},
 		"3": {"size": {"cells": [3, 1]}},
@@ -641,8 +527,6 @@ func converted() -> void:
 	check(second.layout.rect_of("1") == layout.rect_of("1") and second.layout.rect_of("3") == layout.rect_of("3") and second.layout.rect_of("4") == layout.rect_of("4"),
 		"and read again it gives the same rectangles: %s %s" % [second.layout.rect_of("1"), second.layout.rect_of("3")])
 
-# --- The real map --------------------------------------------------------------------------------
-
 func real_map(map_path: String) -> void:
 	var started: int = Time.get_ticks_msec()
 	var loaded: Dictionary = MapReportTool.load_map(map_path, MapSource.stack([]))
@@ -657,7 +541,6 @@ func real_map(map_path: String) -> void:
 	var sample: Array = []
 	var sampler := RandomNumberGenerator.new()
 	sampler.seed = 1729
-	# Every sized room and every room of a space's frame the sample can hold, the rest at random.
 	for id: String in every:
 		if layout.size_of(id) != Vector2i.ONE and not layout.realised(id):
 			sample.append(id)

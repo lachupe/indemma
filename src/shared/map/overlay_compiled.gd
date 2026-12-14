@@ -25,6 +25,17 @@ static func read(folder: String) -> Dictionary:
 	return value
 
 
+static func malformed(state: Dictionary) -> String:
+	if state.is_empty():
+		return "no baked overlay (%s): run the bake" % FILE
+	if int(state.get("version", -1)) != VERSION:
+		return "the baked overlay (%s) is version %s, the game reads %d: run the bake" % [FILE, state.get("version"), VERSION]
+	var ids: Variant = state.get("room_ids")
+	if not ids is Array or (ids as Array).is_empty():
+		return "the baked overlay (%s) names no rooms: run the bake" % FILE
+	return ""
+
+
 static func made_for(catalogue: MapCatalogue, state: Dictionary) -> bool:
 	var ids: Array = state.get("room_ids", [])
 	return not ids.is_empty() and _known(catalogue, ids) * 2 > ids.size()
@@ -35,10 +46,9 @@ static func _known(catalogue: MapCatalogue, ids: Array) -> int:
 
 
 static func fill(overlay: MapOverlay, catalogue: MapCatalogue, state: Dictionary) -> String:
-	if state.is_empty():
-		return "no baked overlay (%s): run the bake" % FILE
-	if int(state.get("version", -1)) != VERSION:
-		return "the baked overlay (%s) is version %s, the game reads %d: run the bake" % [FILE, state.get("version"), VERSION]
+	var bad: String = malformed(state)
+	if not bad.is_empty():
+		return bad
 	if not made_for(catalogue, state):
 		var ids: Array = state.get("room_ids", [])
 		return "the baked overlay (%s) was not made for this map (%d of its %d rooms here): run the bake" % [FILE, _known(catalogue, ids), ids.size()]

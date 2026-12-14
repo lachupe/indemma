@@ -4,7 +4,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 OWNER = ROOT / "bake" / "layout_py" / "rule_settings.py"
-DIRECT = re.compile(r"\blayout\.settings\.")
+DIRECT = re.compile(r"\blayout\.settings\b|getattr\(\s*[\w.]*layout\s*,\s*[\"']settings[\"']")
 
 
 class LayoutSettingsOneReader(unittest.TestCase):

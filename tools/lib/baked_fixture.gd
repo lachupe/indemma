@@ -135,15 +135,33 @@ static func world(map_path: String, layers: Array[String], edited_overlay: Strin
 	for layer: String in layers:
 		hashing.update(("\n%s %s" % [layer, _stamp(layer)]).to_utf8_buffer())
 	var folder: String = OS.get_user_data_dir().path_join(CACHE).path_join("world-" + hashing.finish().hex_encode())
-	if FileAccess.file_exists(OverlayCompiled.path_in(folder)) and FileAccess.file_exists(BakedLayout.path_in(folder)) \
-			and WorldPack.exists(folder.path_join(BakedEdges.NAME)) and WayRecords.present(folder):
+	if _whole_world(folder):
 		return {"folder": folder}
+	_remove_tree(folder)
 	var making: String = folder + "-%d" % OS.get_process_id()
 	var why: String = bake(map_path, edited_overlay, making, layers)
 	if not why.is_empty():
+		_remove_tree(making)
 		return {"error": why}
 	_settle(making, folder)
+	if not _whole_world(folder):
+		return {"error": "the fixture world at %s lacks its layout, overlay, edges or way records after its bake" % folder}
 	return {"folder": folder}
+
+
+static func _whole_world(folder: String) -> bool:
+	return FileAccess.file_exists(OverlayCompiled.path_in(folder)) and FileAccess.file_exists(BakedLayout.path_in(folder)) \
+		and WorldPack.exists(folder.path_join(BakedEdges.NAME)) and WayRecords.present(folder)
+
+
+static func _remove_tree(folder: String) -> void:
+	if not DirAccess.dir_exists_absolute(folder):
+		return
+	for name: String in DirAccess.get_directories_at(folder):
+		_remove_tree(folder.path_join(name))
+	for name: String in DirAccess.get_files_at(folder):
+		DirAccess.remove_absolute(folder.path_join(name))
+	DirAccess.remove_absolute(folder)
 
 
 static func _stamp(path: String) -> String:

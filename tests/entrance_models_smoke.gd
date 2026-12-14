@@ -3,7 +3,6 @@
 extends "res://tests/test_support.gd"
 const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 
-
 var failed: bool = false
 
 func _initialize() -> void: call_deferred("run")

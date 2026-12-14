@@ -3,27 +3,15 @@
 extends "res://tests/test_support.gd"
 const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 
-# A way up climbs (FIX.716, FEAT.272): wherever a room has an exit up to a room drawn in the same frame, the room it goes up to
-# stands over it on the floors the game draws (GroundHeight.room_floor()), never under it, and by more than a token step. The rule
-# is MMapper's sense of the exit ("exits always win", bake/land/story.py); a way the land, a hand or the water turns round is a fault at
-# its floor's source, never an exit to swap. The census is over any map supplied, never a stored room list.
-#
-#   ./run.sh --headless --script tests/ways_climb_smoke.gd -- --map=$(tools/store_paths.py map)
-
 const MapSource = preload("res://tests/map_source.gd")
 
-## Under this rise (room units, at full scale) a way up climbs nothing: a ladder or a flight from a floor to the same floor. A miniature
-## drawn at scale s draws its storey, its doors and the figure in it s times as high, so its least climb is LEAST_RISE * s (least_rise()).
 const LEAST_RISE: float = 1.0
 
 var failed: bool = false
 
-## A room's floor over its frame's ground: its storey (the cell's level) and its floor within it (MapLayout.local_position()).
 static func height_of(layout: MapLayout, id: String) -> float:
 	return layout.cell_of(id).z * Grid.LEVEL_HEIGHT + layout.ground.room_floor(id)
 
-## The least rise of a way between two rooms: LEAST_RISE at the smaller scale of the two (MapLayout.scale_of(): 1 for a room of the
-## world or an instance, the miniature's scale for a room of one).
 static func least_rise(layout: MapLayout, low: String, high: String) -> float:
 	return LEAST_RISE * minf(layout.scale_of(low), layout.scale_of(high))
 
@@ -38,8 +26,6 @@ func run() -> void:
 	var pairs: int = 0
 	var reversed: Array[String] = []
 	var flat: Array[String] = []
-	# Two rooms of one miniature one cell holds, one up the other (a cellar under its hut, a loft over it): the layout stacked them, so
-	# the floors must say it (FIX.716 (a): the bake kept every cellar on its hut's floor).
 	var stacked: Array[String] = []
 	var one_cell: Array[String] = []
 	var seen: Dictionary = {}
@@ -77,8 +63,6 @@ func run() -> void:
 				elif rise < least:
 					flat.append(line)
 				if rise < least and layout.cell_of(low) == layout.cell_of(high):
-					# Stacked storeys of one miniature are step (a)'s, held here; a deck over its water in one cell (a bridge over
-					# its river) is step (c)'s, reported until it lands.
 					if layout.realised(low) and layout.space_of(low) == layout.space_of(high):
 						stacked.append(line)
 					else:

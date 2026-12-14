@@ -264,7 +264,7 @@ def place_vertical(layout, record, ways=None):
     if "scale" in entry:
         scale = gm.clampf(float(entry["scale"]), 0.01, 1.0)
     record["scale"] = scale
-    settings = layout.settings
+    settings = rule_settings.of(layout)
     if space_schema.says_display(hand):
         record["display"] = space_schema.said_display(entry)
         record["display_by"] = "hand"

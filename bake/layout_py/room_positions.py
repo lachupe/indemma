@@ -330,7 +330,7 @@ def place_detached(layout):
         layout.found_moves["refused"] = "detached"
     reserved = {}
     incoming_ready = False
-    settings = layout.settings
+    settings = rule_settings.of(layout)
     for exit in misplaced_exits(layout):
         anchor, direction, target = exit[0], exit[1], exit[2]
         side = ml.HORIZONTAL.index(direction) if direction in ml.HORIZONTAL else -1

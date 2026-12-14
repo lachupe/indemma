@@ -3,17 +3,6 @@
 extends "res://tests/test_support.gd"
 const ReadonlyWorld = preload("res://tests/readonly_world.gd")
 
-# A cave's way in is always in something (FEAT.144 T13; FEAT.224 step B): the bake says what it sits in (the edge portal's `mouth`) and the
-# game draws that, reading no land height: outcrop, rock_face, fissure and hump are the inset opening cut into the rock or knoll the bake
-# raised, never a rock model on top of it (Fable E4); `bank` the same opening at the shore; only `hole` (a true way down or a hand's pick)
-# is the dark funnel in a ring of stones (CaveMouth.build_hole()). A house is not touched.
-#
-# With no map: a hole mouth has the rimmed funnel and its ramp where asked; a cave with no baked mouth is an opening, no pit. On the map given: every
-# cave front's drawing follows its baked mouth: a pit only for `hole`, an opening and no entrance model for the rest.
-#
-#   ./run.sh --headless --script tests/cave_mouths_smoke.gd
-#   ./run.sh --headless --script tests/cave_mouths_smoke.gd -- --map=$(tools/store_paths.py map)
-
 const MapSource = preload("res://tests/map_source.gd")
 const SpaceFixture = preload("res://tests/space_fixture.gd")
 
@@ -32,9 +21,6 @@ func run() -> void:
 	await real_map()
 	end_test(1 if failed else 0)
 
-## FIX.548, 106051 W (re-picture 2026-12-02): a cave whose hand names a mouth model (MouthFrame.mouth_model(): a row of the frames or the
-## free rocks) never draws it raw over its footprint (a big arch turned sideways, the forest seen through it): it is drawn as its mouth,
-## the laid frame or, where the bake laid no pocket, the small closed rock (CaveMouth.build_cave()). Any other hand model stands as before.
 func hand_mouth_model_is_a_mouth() -> void:
 	var free: Dictionary = MouthFrame.row_of(CaveMouth.FREE_FRAMES[0])
 	check(not free.is_empty() and MouthFrame.mouth_model(str(free.get("path", ""))), "The free rock's file is a mouth model: %s" % [free.get("path")])
@@ -48,8 +34,6 @@ func hand_mouth_model_is_a_mouth() -> void:
 	icon.build({"icon": "cave", "model": str(free["path"]), "id": &"space:made-up"}, {})
 	check(labelled(icon, "Model").is_empty(), "A cave's hand mouth model is not drawn raw over its footprint")
 	check(str(icon.get_meta(CaveMouth.HAND_MOUTH, "")) == CaveMouth.FREE_FRAMES[0], "The hand's mouth model is kept for its knob")
-	# MAPEDIT.1049 (the user: "nice. could be a bit smaller"): where the bake laid no pocket the knob IS the hand's model, in its own
-	# colours, at its own size at most (smaller than its footprint), with its closed back (no through frame).
 	var hand: Dictionary = CaveMouth.knob_frame(7, false, CaveMouth.FREE_FRAMES[0])
 	check(str(hand.get("model", "")) == CaveMouth.FREE_FRAMES[0] and bool(hand.get(MouthFrame.OWN_COLOUR, false)), "The knob is the hand's own model: %s" % [hand])
 	check(float((hand.get("scale", [9.0]) as Array)[0]) <= 1.0 and float((hand.get("scale", [9.0]) as Array)[1]) * 5.157 <= CaveMouth.KNOB_FREE.y + 0.01,
@@ -60,19 +44,13 @@ func hand_mouth_model_is_a_mouth() -> void:
 	var frames: Array[MeshInstance3D] = labelled(stood, "Frame")
 	var mesh: Mesh = frames[0].mesh if not frames.is_empty() else null
 	check(mesh != null and frames[0].material_override == mesh.surface_get_material(0), "The hand's knob keeps the model's own colours")
-	# A closed rock on the land has no flat ground plate of its own before it (the dark rectangle at 106051 W): a cave lays none.
 	check(not LocalSpaceRoot.lays_footprint_ground({"icon": "cave"}) and LocalSpaceRoot.lays_footprint_ground({"icon": "house"})
 		and LocalSpaceRoot.lays_footprint_ground({"icon": "cave"}, "miniature"), "A cave's way in lays no footprint ground; a house's and a miniature's do")
 	holder.free()
 
-## The bake's pocket ends POCKET_BACK behind the inset's front (bake/planes/mouth_land.py POCKET_DEPTH 0.65 behind the seat, the front
-## CaveMouth.SEAT_FRONT before it): its cut face is drawn there within half a crossing step of the cuts (CUT_HALF, 2 units / 8 / 2).
 const POCKET_BACK: float = 0.6 - 0.2 + 0.25 - CaveMouth.SEAT_FRONT
 const CUT_HALF: float = 2.0 / 8.0 / 2.0
 
-## Every plate (the opening's dark, "Mouth") stands before the pocket's back line, so the face the bake cut there
-## is right behind it and nothing is open behind the plate (MAPEDIT.887: "behind the entrance plate, there is still like a huge dip";
-## FIX.531: "by making the wall flat"): a bare opening, a crawl's, a wide one and every frame model of the table, drawn short and deep.
 func plates_before_the_back() -> void:
 	var holder := Node3D.new()
 	root.add_child(holder)
@@ -111,7 +89,6 @@ func room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String, exits:
 	map.index_room({"room_id": id, "server_id": "", "name": "Room " + id, "attributes": {},
 		"map_position_enu": [cell.x, cell.y, cell.z], "fields": {"terrain": [terrain]}, "exits": built})
 
-## The pieces of `icon` named `label`.
 func labelled(icon: PortalIcon, label: String) -> Array[MeshInstance3D]:
 	var found: Array[MeshInstance3D] = []
 	for piece: MeshInstance3D in icon.pieces:
@@ -119,8 +96,6 @@ func labelled(icon: PortalIcon, label: String) -> Array[MeshInstance3D]:
 			found.append(piece)
 	return found
 
-## Whether `icon` is a rimmed hole: a ring of rock pieces round a dark opening that goes below the ground, its rim standing over
-## the ground and no piece of it taller than a person, with no upright disc or block ("Mouth") and no heap ("Hill").
 func rimmed(icon: PortalIcon, what: String) -> void:
 	var pit: Array[MeshInstance3D] = labelled(icon, "Pit")
 	var rim: Array[MeshInstance3D] = labelled(icon, "Rim")
@@ -137,10 +112,6 @@ func rimmed(icon: PortalIcon, what: String) -> void:
 	check(stand >= box.end.y and stand < 2.5, "%s: the rim stands over the opening's lip, low: %.2f over %.2f" % [what, stand, box.end.y])
 	check(not labelled(icon, "Way").is_empty(), "%s: a track of stones leads to the rim" % what)
 
-## One rule hangs a leaf in an opening (CaveKit.leaf_fit(), a dressed model's own leaf: DressedMouth): whatever the opening's size, the
-## leaf is exactly as wide and high, centred on it and standing on its floor (FEAT.108). And a cave mouth draws no leaf of its own
-## (MAPEDIT.1314): the inset, its frame models, the knob, the bank's rock and the funnel are all leafless; the way's leaf and a secret's
-## cover are WayObject's, in the side's window.
 func leaves_fit() -> void:
 	var door: Mesh = CaveKit.door_leaf()
 	if door != null:
@@ -171,7 +142,6 @@ func leaves_fit() -> void:
 		icon.free()
 	check(leafy.is_empty(), "no cave mouth draws a leaf of its own (WayObject draws the way's): %s" % [leafy])
 
-## The ramp of a hole is the bake's (`ramp`): drawn only where asked.
 func ramp_rule() -> void:
 	var icon := PortalIcon.new()
 	CaveMouth.build_hole(icon, 12.0, 8.0, {}, 0.0, true)
@@ -212,8 +182,6 @@ func made_up() -> void:
 	cave.configure(map, MapOverlay.new(), &"cave:test", null, Vector3i.ZERO)
 	check(cave.icon != null and cave.icon.kind == "cave", "The test's cave is drawn as a cave front: %s" % [cave.icon.kind if cave.icon != null else ""])
 	if cave.icon != null:
-		# from open land with no setting value: the closed rock with its hole (the bake's `knob`, build_knob()), never the plain
-		# opening standing free nor a funnel
 		check(labelled(cave.icon, "Pit").is_empty() and (cave.icon.has_meta(CaveMouth.KNOB) or not labelled(cave.icon, "Mouth").is_empty()),
 			"A cave with no baked hole is an opening, never a funnel on flat ground: %s" % [cave.icon.pieces.map(func(p: MeshInstance3D) -> String: return str(p.get_meta("label", "")))])
 	var house := LocalSpaceRoot.new()
@@ -223,14 +191,6 @@ func made_up() -> void:
 		"A house front has no hole and no rim")
 	holder.free()
 
-## A cave mouth is drawn in the muted rock of its place (FIX.517: mouths cut into sandstone or clay sides came out orange): whatever face
-## family the bake gives its side, whatever frame model, rock body or earth, MouthFrame.tone_of() stays within MouthFrame.MUTED_MOST
-## saturation, and so does any region's rock it takes (muted(): every region rock of the overlay, and an orange one a region might name).
-## A raising mouth the bake laid as a small hill (mouth_seats.json `hill`) is drawn as the hump it is, never the edge's outcrop rock.
-## FIX.904 (the user, 2026-12-04: "Dark opening in the abutment"): a way into a cave from a room of water under a bridge's deck (the
-## bake's `abutment_opening`) is the dark opening set into the abutment's face: its dark stands on the face of the abutment's stone
-## (BridgeAbutment.DEPTH before the side line, the icon's back on it), never out in the water before it; its sill goes under the water
-## and its top stays under the stone's top; it is stood at the water (CaveMouth.WATER, KNOB) and draws no rock at the waterline.
 func abutment_opening_rule() -> void:
 	check(CaveMouth.LOOK_OF_WORD.get("abutment_opening") == CaveMouth.ABUTMENT and CaveMouth.ABUTMENT in CaveMouth.LOOKS,
 		"The bake's abutment_opening is drawn as the abutment's opening")
@@ -288,7 +248,6 @@ func tones_muted() -> void:
 		check(made.s <= MouthFrame.MUTED_MOST + 0.005 and absf(made.get_luminance() - Color.html(rock).get_luminance()) < 0.05,
 			"a region's rock %s is drawn muted at its own brightness: %s" % [rock, made.to_html(false)])
 
-## On the real map: every cave front is drawn by its baked mouth.
 func real_map() -> void:
 	var laid: BakedMapLoad.Loaded = ReadonlyWorld.laid(MapSource.require())
 	check(laid.error.is_empty(), "The map is laid out: " + laid.error)
@@ -320,7 +279,6 @@ func real_map() -> void:
 			if not why.is_empty():
 				bad.append("%s knob: %s" % [id, why])
 			continue
-		# behind a waterfall the waterfall draws the way in; `none` stands nothing, by the bake's reason (every_cave_way_draws_a_mouth())
 		if icon == null or str(icon.get_meta(CaveMouth.LOOK, "")) in [CaveMouth.FALLS, CaveMouth.NONE]:
 			continue
 		if str(icon.get_meta(CaveMouth.LOOK, "")) == CaveMouth.ABUTMENT:
@@ -336,13 +294,10 @@ func real_map() -> void:
 			bad.append("%s mouth '%s' has a funnel" % [id, mouth])
 		elif mouth in CaveMouth.SEATED:
 			raising += 1
-			# E17: no cave-door model on a seated mouth but where a hand gave the place its icon (8107 N, MAPEDIT.61).
 			if icon.has_meta("entrance_look") and str(record.get("icon_by", "")) != "hand":
 				bad.append("%s mouth '%s' has an entrance model on the baked land (the opening only)" % [id, mouth])
 			elif not model and not icon.has_meta("inset") and labelled(icon, "Mouth").is_empty():
 				bad.append("%s mouth '%s' has no opening" % [id, mouth])
-	# A bare opening (bake/planes/mouth_frames.py open_height(): 5 wide, 2.4 high, its sill at the room's floor): its dark stands on the floor,
-	# DARK_UNDER under it and no higher than the opening; no panel floats over the sill.
 	var open := PortalIcon.new()
 	holder.add_child(open)
 	check(MouthFrame.build(open, {"bare": [5.0, 2.4], "open": true}, Color(0.5, 0.5, 0.5)), "A bare opening is drawn")
@@ -353,8 +308,6 @@ func real_map() -> void:
 		check(panel.position.y <= -MouthFrame.DARK_UNDER + 0.01 and panel.end.y <= 2.4 + 0.05,
 			"A bare opening's dark stands from under its floor to its opening's top: %s" % [panel])
 	open.free()
-	# The rock that stands free (a way into a cave from a room with no land round it: the user, 2026-11-16): the knob of such a room,
-	# at its own size, its hollow black in the model (no dark panel), its stone and timber leaves the opening's size.
 	var free: Dictionary = CaveMouth.knob_frame(0, true)
 	if not MouthFrame.row_of(CaveMouth.FREE_FRAMES[0]).is_empty() and ResourceLoader.exists(str(MouthFrame.row_of(CaveMouth.FREE_FRAMES[0])["path"])):
 		check(str(free.get("model", "")) in CaveMouth.FREE_FRAMES, "A room with no land round it takes the free-standing rock: %s" % [free])
@@ -373,10 +326,6 @@ func real_map() -> void:
 	check(bad.is_empty(), "Each cave front follows its baked mouth: %s" % [bad.slice(0, 12)])
 	holder.free()
 
-## What is wrong with a knob (CaveMouth.build_knob(): a mouth with no laid pocket, standing free), "" for nothing: never a frame made to be
-## set into rock (a KNOB_FRAMES `through` row, open from behind: the user, 2026-11-16, 12836 S "has a hole from the back") where a closed
-## rock is installed (`closed`), no dark panel (the closed rock's hollow is black itself), and on the world's land its sill on the land at
-## its front (ModelFooting.knob_on_land(): KNOB_SINK into it, at most FOOT_LEAST lower over a dip), never over it.
 func free_standing(layout: MapLayout, front: LocalSpaceRoot, icon: PortalIcon, closed: bool, drawn_place: bool) -> String:
 	var model: String = str(icon.get_meta("frame_model", ""))
 	if closed and not model in CaveMouth.FREE_FRAMES:
@@ -393,15 +342,9 @@ func free_standing(layout: MapLayout, front: LocalSpaceRoot, icon: PortalIcon, c
 		return "its sill %.2f off the land %.2f at its front" % [sill, ground]
 	return ""
 
-## How far the free rock's base may stand from its room's water (ModelFooting.KNOB_SINK under it, by design).
 const WATERLINE_NEAR: float = 0.35
-## The least its ledge's top stands over the water (BankMouth.LEDGE_SILL less the sink: ground before the opening, FIX.635).
 const LEDGE_DRY: float = 0.1
 
-## A way into a cave from a room of open water with no laid pocket (CaveMouth.look_of() BANK: a river, a lake, the sea; under a bridge's
-## deck and in a town's frame too, never behind a waterfall) is the free-standing rock, its base at the room's water (its floor, the
-## reach's level), no foot of rock, its opening on its own wet rock with a ledge before it out of the water (FIX.635: never straight onto the water). Every way of the
-## map from a room of water, a space's front or another way in.
 func waterline(map: MapCatalogue, overlay: MapOverlay, holder: Node3D) -> void:
 	var layout: MapLayout = map.layout
 	var bad: Array[String] = []
@@ -418,7 +361,6 @@ func waterline(map: MapCatalogue, overlay: MapOverlay, holder: Node3D) -> void:
 				continue
 			var look: String = str(CaveMouth.look_of(map, record, way)["look"])
 			if falls_side(overlay, id) == str(way["dir"]):
-				# A place hidden behind a waterfall: the falling water is its way in, never the free rock (16444 W).
 				falls += 1
 				if look != CaveMouth.FALLS:
 					bad.append("%s:%s: %s behind a waterfall" % [id, way["dir"], look])
@@ -443,7 +385,6 @@ func waterline(map: MapCatalogue, overlay: MapOverlay, holder: Node3D) -> void:
 					bad.append("%s: the sill %.2f off the water %.2f" % [key, sill, water])
 				if icon.pieces.any(func(piece: MeshInstance3D) -> bool: return Placement.is_foot(piece)):
 					bad.append("%s: a foot of rock under the water" % key)
-				# its ground (FIX.635): a ledge before the opening whose top stands out of the water
 				var ledge_top: float = -INF
 				for piece: MeshInstance3D in icon.pieces:
 					if str(piece.get_meta("label", "")) == BankMouth.LEDGE and piece.mesh != null:
@@ -474,16 +415,11 @@ func bank_ways_carry_their_arrow(map: MapCatalogue, overlay: MapOverlay, holder:
 	print("Ways up out of a river at their bank: %d" % banks)
 	check(bad.is_empty(), "A way up out of a river carries its one arrow on its bank mouth, never in the stream (FIX.645): %s" % [bad])
 
-## The side the overlay's `waterfall` of `room` comes down on (its `side`), "" where none: a way there passes behind the falling water.
 func falls_side(overlay: MapOverlay, room: String) -> String:
 	var entry: Variant = overlay.rooms().get(room)
 	var fall: Variant = (entry as Dictionary).get("waterfall") if entry is Dictionary else null
 	return str((fall as Dictionary).get("side", "")) if fall is Dictionary else ""
 
-## MAPEDIT.1314 (Tharbad's 11595 N, under its bridge and in its town, drew nothing): every cave way of the map, a place's front and its
-## other ways, gets exactly one mouth from the bake's word (fact wayin.drawn; CaveMouth.look_of() reads it, one of LOOKS), and stood as the game stands it, that
-## look is drawn: the icon has pieces and the look's mark (a knob's rock, the bank's rock at the water, the funnel's pit, the inset's
-## opening), or for a way behind a waterfall the waterfall's opening (its entry says `behind`: "opening"). No "nothing" anywhere.
 func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder: Node3D) -> void:
 	var layout: MapLayout = map.layout
 	var bad: Array[String] = []
@@ -502,7 +438,6 @@ func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder
 				bad.append("%s: no look (%s)" % [key, look])
 				continue
 			if look == CaveMouth.NONE:
-				# nothing stands only with the bake's reason (bake/planes/mouth_choice.py WHY_NONE; tests/test_wayin_drawn.py holds the list)
 				if str(CaveMouth.look_of(map, record, way)["why"]).is_empty():
 					bad.append("%s: none with no reason" % key)
 				continue
@@ -519,7 +454,6 @@ func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder
 			else:
 				stood.configure_portal(map, overlay, way, null, Vector3i.ZERO, layout.frame_of(id))
 			var icon: PortalIcon = stood.icon
-			# a hand's choice of what stands at the way (its `outside` "none", a drawn gem, a hand's model of the place) stands for the mouth
 			var hand: bool = str(record.get("outside", "")) == "none" or GemStand.fronts(layout, str(way["space"])) \
 				or not str(record.get("model", "")).is_empty()
 			if icon == null or icon.pieces.is_empty():
@@ -538,9 +472,6 @@ func every_cave_way_draws_a_mouth(map: MapCatalogue, overlay: MapOverlay, holder
 	print("Cave ways by mouth: %s" % [looks])
 	check(not looks.is_empty() and bad.is_empty(), "Every cave way draws exactly the mouth look_of() gives it: %s" % [bad.slice(0, 12)])
 
-## A secret cave way (its row's face `secret`, the sides rows of data/world/ways.json.gz): WayObject shows its cover until it is found
-## and the cover goes at once when found (the user, 2026-12-03: "The cover of the secret should go away as soon as its discovered"); open,
-## nothing fills the window. Over the real rows of every cave way; the mouth draws no leaf or cover of its own (leaves_fit()).
 func secret_cave_ways_hide_until_found(map: MapCatalogue) -> void:
 	var rows: Dictionary = WayRecords.sides(map)
 	var layout: MapLayout = map.layout

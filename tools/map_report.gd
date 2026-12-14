@@ -1,29 +1,5 @@
 extends SceneTree
 
-# The map report (TODO 1.7, docs/current/testing-and-tools.md, "The map report"): what the laid-out geometry of a map still gets
-# wrong, per area and in total -- jumps, storeys a space could not stack, rooms far from all their
-# neighbours, places split in pieces, holes and vacated cells, cells claimed twice, stale and dead
-# hand positions, and the spaces by how they are drawn and which rule found them -- so that the
-# reshaping of the map can be measured and one run diffed against the next. Headless.
-#
-#   ./run.sh --headless --script tools/map_report.gd -- --map=$(tools/store_paths.py map)
-#   ./run.sh --headless --script tools/map_report.gd -- --map=$(tools/store_paths.py map) \
-#       --overlay=data/world_overlay.json --area=Shire --json --out=/tmp/shire.json
-#
-# --overlay=PATH lays a file over the layers that ship with the project (regions, readings,
-# spaces), several in the order given, as the game lays the one overlay it edits over them. With
-# none it measures the shipped layers alone. data/world_overlay.json is the user's. A path relative
-# to the project is read as res://.
-# --area=NAME keeps what touches the rooms of that area tag, repeatable; case and a leading "the" do
-# not matter ("Shire" is "the Shire"), and "(no area)" names the rooms without one.
-# --json writes the report as JSON with its keys sorted; --summary leaves the lists out of the text
-# and prints the counts alone; --out=PATH writes the report to a file instead of printing it. Godot
-# prints its own first line before anything else, so JSON meant for a program goes through --out.
-#
-# It exits 0 whatever it counts: the counts are the result. It exits 1 only when it cannot read the
-# map or a layer, or is given an argument it does not know. The measures are MapReport's
-# (tools/edit/map_measures.gd), each defined in docs/current/testing-and-tools.md, "The map report".
-
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 
 func _initialize() -> void:
@@ -38,9 +14,6 @@ func _initialize() -> void:
 		print("Map report: %s" % ProjectSettings.globalize_path(str(made["out"])))
 	quit(0)
 
-## The report for the command line `arguments`, the words after --: {"report": the measures with
-## what they were measured on, "text": what the tool prints or writes, "out": the file it wrote or
-## ""}, or {"error": why no report was made}.
 static func make(arguments: PackedStringArray) -> Dictionary:
 	var map_path: String = ""
 	var areas: PackedStringArray = []
@@ -90,10 +63,6 @@ static func load_map(map_path: String, layers: Array[String], last_is_edited: bo
 		return {"error": result.error}
 	return {"catalogue": result.catalogue, "overlay": result.overlay, "result": result}
 
-# --- The report as text ------------------------------------------------------------------------------
-
-## The report as the tool prints it: what it measured, the totals, a table per area and, unless
-## `summary`, every item of every list.
 static func as_text(report: Dictionary, summary: bool = false) -> String:
 	var lines: PackedStringArray = []
 	var totals: Dictionary = report["totals"]
@@ -192,7 +161,6 @@ static func as_text(report: Dictionary, summary: bool = false) -> String:
 		lines.append("  %s" % warning)
 	return "\n".join(lines) + "\n"
 
-## The totals as lines of text.
 static func total_lines(totals: Dictionary) -> PackedStringArray:
 	var lines: PackedStringArray = []
 	lines.append("  jumps                %d pairs of rooms, %d exits; %d one-way, %d random, special or falling" % [totals["jumps"],
@@ -220,7 +188,6 @@ static func total_lines(totals: Dictionary) -> PackedStringArray:
 	lines.append("  instance candidates  %d miniatures the user's rule would make instances (sdraw instance)" % int(totals.get("instance_candidates", 0)))
 	return lines
 
-## The counts per area as a table, one line an area.
 static func area_table(by_area: Dictionary, dead_measured: bool) -> PackedStringArray:
 	var lines: PackedStringArray = []
 	lines.append("Per area (what touches two areas counts in both)")
