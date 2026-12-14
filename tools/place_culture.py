@@ -40,6 +40,7 @@ import sys
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.shared import exit_rule  # noqa: E402
+from bake.shared import found_layer  # noqa: E402
 from bake.inputs import overlay_layer  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 from bake.inputs import room_reading as rr  # noqa: E402
@@ -299,7 +300,7 @@ def main():
     wild = {i for i, r in mm.items() if r['terrain'] in WILD_TERRAINS}
     ways = {i: sorted({j for d, ts in r['exs'].items() if exit_rule.is_exit(r['xf'].get(d, ())) for j in ts if j in mm})
             for i, r in mm.items()}
-    spaces = merged_spaces(store_paths.read_json(os.path.join(overlays, 'found.json'))['spaces'],
+    spaces = merged_spaces(found_layer.load(os.path.join(overlays, os.path.basename(found_layer.REL)))['spaces'],
                            store_paths.read_json(os.path.join(overlays, 'layout_hand.json'))['spaces'], index)
     rooms, report = plan(tally_own, built, wild, ways, spaces, {i: r['name'] for i, r in mm.items()}, cultures=SPREAD)
     # A weak row its place agrees with is strong (its place reads the same culture); one the place contradicts stays weak and

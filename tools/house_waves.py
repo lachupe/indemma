@@ -31,6 +31,7 @@ import gem_spec  # noqa: E402
 import house_models  # noqa: E402
 import house_spaces  # noqa: E402
 from bake.side_pieces import town_houses
+from bake.shared import found_layer  # noqa: E402
 from bake.inputs import folk  # noqa: E402
 from bake.room_rules.side_records import door_models  # noqa: E402
 
@@ -452,7 +453,7 @@ def run(world, shire=False):
     from bake.shared import mapxml, paths
     census = load_census()
     map_path = mapxml.default_map()
-    found_path = os.path.join(paths.ROOT, "data", "overlays", "found.json")
+    found_path = found_layer.PATH
     rows = census.run(world, map_path, found_path)
     rooms = mapxml.read_map(paths.map_path())
     chosen = shire_choices() if shire else next_choices()
@@ -467,12 +468,10 @@ def run(world, shire=False):
     import gzip
     with gzip.open(os.path.join(world, "edges.json.gz"), "rt", encoding="utf-8") as handle:
         placed = json.load(handle)["world"]
-    with open(found_path, encoding="utf-8") as handle:
-        spaces = json.load(handle)["bake"]["spaces"]
     with open(os.path.join(world, "sites.json"), encoding="utf-8") as handle:
         sites = json.load(handle)["sites"]
-    with open(found_path, encoding="utf-8") as handle:
-        found = json.load(handle)
+    found = found_layer.load(found_path)
+    spaces = found["bake"]["spaces"]
     found_rooms, positions, realised = found["rooms"], found["bake"].get("positions") or {}, found["bake"].get("realised") or {}
     space_rooms = {r: (sid, sp.get("rooms") or ()) for sid, sp in spaces.items() for r in sp.get("rooms") or ()}
     by_way = {}

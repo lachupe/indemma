@@ -27,13 +27,14 @@ import sys
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(HERE))  # the project, for the package bake
 from bake.shared import exit_rule  # noqa: E402
+from bake.shared import found_layer  # noqa: E402
 from bake.shared import mapxml  # noqa: E402
 from bake.sockets import gem_layout  # noqa: E402
 from bake.sockets.socket_fit import arriving_side  # noqa: E402
 
 GATE_WORDS = re.compile(r"\b(gates?|gateway|portcullis|portcullises)\b", re.I)
 PORTCULLIS = re.compile(r"portcullis", re.I)
-FOUND = os.path.join(os.path.dirname(HERE), "data", "overlays", "found.json")
+FOUND = found_layer.PATH
 
 
 def guess_way(direction, doorname, doorflags, flags):
@@ -137,8 +138,7 @@ def map_view(path):
 def space_ways(space, path=FOUND):
     """The keys of the ways into a space, its footprint cells and its front's key, from found.json (`bake.inputs.spaces[space].portals`, `footprint`,
     `front`)."""
-    with open(path, encoding="utf-8") as handle:
-        entry = (json.load(handle).get("bake") or {}).get("spaces", {}).get(space)
+    entry = (found_layer.load(path).get("bake") or {}).get("spaces", {}).get(space)
     if not entry:
         sys.exit("gem_draft.py: no space %s in %s" % (space, path))
     return {p["key"] for p in entry.get("portals") or ()}, [[c[0], c[1]] for c in entry.get("footprint") or ()], entry.get("front")

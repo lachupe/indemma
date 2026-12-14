@@ -59,8 +59,8 @@ COVERED = (("the props registry", "test_props_registry.py"),
 
 def baked_names():
     """The base names of every file the bake (or a release) writes: what a preflight module may not name."""
-    from bake.shared import manifest
-    names = set(manifest.OUTPUTS) | {os.path.basename(p) for p in manifest.RELEASE_COMMITS if "found.json" not in p}
+    from bake.shared import found_layer, manifest
+    names = set(manifest.OUTPUTS) | {os.path.basename(p) for p in manifest.RELEASE_COMMITS if p != found_layer.REL}
     names |= {n for extras in manifest.PACK_EXTRAS.values() for n in extras}
     names.discard("store.json")   # data/store.json: the store's record, not a baked file a test reads
     return sorted(names)

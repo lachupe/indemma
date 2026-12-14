@@ -22,6 +22,7 @@ import time
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from bake.shared import paths  # noqa: E402  (the repo root and the store's map)
+from bake.shared import found_layer  # noqa: E402
 from bake.shared.common import PROJECT  # noqa: E402
 from bake.shared import map_seed  # noqa: E402
 
@@ -29,7 +30,7 @@ ROOT = paths.ROOT
 
 
 def _found(root):
-    return os.path.join(root, "data", "overlays", "found.json")
+    return os.path.join(root, found_layer.REL)
 
 
 def _spaces(map_path, root):

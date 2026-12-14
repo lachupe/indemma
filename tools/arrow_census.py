@@ -59,6 +59,7 @@ import sys
 from typing import Iterable
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake.shared.paths import ROOT  # noqa: E402
+from bake.shared import found_layer  # noqa: E402
 WORLD = ""
 OFF = {"north": (0, 1, 0), "south": (0, -1, 0), "east": (1, 0, 0), "west": (-1, 0, 0), "up": (0, 0, 1), "down": (0, 0, -1)}
 SIDES = ("north", "east", "south", "west")
@@ -73,7 +74,7 @@ GROUP_MOST = 60         # the most rooms of a storey's group the stack finder wa
 VERTICAL = ("up", "down")
 LAYERS = {
     "layout_hand.json (hand)": "data/overlays/layout_hand.json",
-    "found.json": "data/overlays/found.json",
+    os.path.basename(found_layer.REL): found_layer.REL,
     "readings_place.json": "data/overlays/readings_place.json",
     "readings_places.json": "data/overlays/readings_places.json",
     "readings_places_over.json": "data/overlays/readings_places_over.json",

@@ -39,13 +39,14 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, ROOT)
 from bake.inputs import room_reading as rr  # noqa: E402
+from bake.shared import found_layer  # noqa: E402
 from bake.inputs import sky as room_sky  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 
 DATA = os.path.join(ROOT, 'data', 'world', 'readings', 'cloud', 'room-heights')
 TSV = os.path.join(DATA, 'candidates.tsv')
 READINGS = os.path.join(DATA, 'readings')
-FOUND = os.path.join(ROOT, 'data', 'overlays', 'found.json')
+FOUND = found_layer.PATH
 CHARS_PER_TOKEN = 3.6       # as tools/place_reading.py: an estimate, no tokenizer is run
 MAX_HALL = 24
 NEAR = 2
@@ -237,8 +238,7 @@ class World:
                 sky = (row.get('verdicts') or {}).get('sky')
                 self.sky[key] = str(sky[0]) if isinstance(sky, list) and sky else ''
         if found and os.path.isfile(found):
-            with open(found, encoding='utf-8') as handle:
-                spaces = json.load(handle).get('bake', {}).get('spaces', {})
+            spaces = found_layer.load(found).get('bake', {}).get('spaces', {})
             for space in sorted(spaces, key=lambda s: -len(spaces[s].get('rooms', []))):      # the smallest wins
                 for room in spaces[space].get('rooms', []):
                     self.space[int(room)] = space

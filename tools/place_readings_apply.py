@@ -61,6 +61,7 @@ import place_reading as pr  # noqa: E402
 import readings_skies  # noqa: E402
 import space_ids  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared import found_layer  # noqa: E402
 
 ROOT = pr.ROOT
 OVERLAYS = os.path.join(ROOT, 'data', 'overlays')
@@ -172,7 +173,7 @@ class Layers:
     """What the shipped layers hold that a reading must not touch."""
 
     def __init__(self):
-        self.found = shipped_layer('found.json')
+        self.found = shipped_layer(os.path.basename(found_layer.REL))
         spaces = shipped_layer(space_ids.HAND)
         # pandora.json was retired into the hand layer 2026-10-24 (FEAT.109): its lines are space_ids.HAND's now.
         pandora = {'spaces': {}, 'rooms': {}}

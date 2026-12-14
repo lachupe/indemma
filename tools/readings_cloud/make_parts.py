@@ -30,6 +30,7 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 sys.path.insert(0, ROOT)  # the project, for the package bake
 import place_reading as pr  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
+from bake.shared import found_layer  # noqa: E402
 
 
 def graph_of(data):
@@ -135,7 +136,7 @@ def main():
     a = ap.parse_args()
     if not a.map:
         ap.error('--map, or a map in the store')
-    args = argparse.Namespace(map=a.map, found=os.path.join(ROOT, 'data', 'overlays', 'found.json'),
+    args = argparse.Namespace(map=a.map, found=found_layer.PATH,
                               match=os.path.join(ROOT, 'data', 'world', 'pandora_match.json'))
     mm, keys, index, found, match = pr.loaded(args)
     data = pr.bundle(mm, keys, index, found, match, {}, a.space)

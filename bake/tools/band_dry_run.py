@@ -70,7 +70,7 @@ def world_counts(world, names):
     try:
         records = verify_fine(world, quiet=True)
     except (OSError, KeyError, ValueError) as error:
-        print(f"note: band dry run: {world} not readable ({error}); nothing counted")
+        print(f"warn: band dry run: {world} not readable ({error}); nothing counted")
         return {}
     return {r["check"]: r["count"] for r in records if r.get("check") in names and r.get("count") is not None}
 

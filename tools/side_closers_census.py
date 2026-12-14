@@ -74,6 +74,7 @@ import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 from bake.side_pieces import closer_band
+from bake.shared import found_layer  # noqa: E402
 from bake.side_pieces import hold_proofs
 from bake.side_pieces import gap_rule
 from bake.side_pieces import side_open  # noqa: E402
@@ -528,11 +529,7 @@ def context(world, map_path=""):
     drawn = drawn_floors(heights_doc.get("rooms", {}), fixed=heights_doc.get("fixed"))      # the floor the stage lays a room's sides at (a realised room's `stand`, not its `floor`)
     heights = {r: dict(row, floor=drawn.get(r, row.get("floor", 0.0))) for r, row in heights_doc.get("rooms", {}).items()}
     plates = read("surface.json", {}).get("plates", {})
-    found_path = os.path.join(ROOT, "data", "overlays", "found.json")
-    found = {}
-    if os.path.exists(found_path):
-        with open(found_path, encoding="utf-8") as handle:
-            found = json.load(handle)
+    found = found_layer.load() if os.path.exists(found_layer.PATH) else {}
     levels = (found.get("bake") or {}).get("levels") or {}
     places = {r: str(v.get("space") or "world") for r, v in levels.items() if isinstance(v, dict)}
     names, terrains, cells = {}, {}, None

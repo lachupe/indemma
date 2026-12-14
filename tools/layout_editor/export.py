@@ -12,6 +12,7 @@ if not __package__:
     sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
 
 from bake.inputs import overlay_layer
+from bake.shared import found_layer
 from bake.shared import exit_rule, map_seed, paths, vocab
 from bake.rooms.drawn_sides import EPS, DrawnLayout
 from tools.accept import request_block, rooms_in_text
@@ -115,7 +116,7 @@ def room_mapedits(root, selected, map_rooms, rooms_by_key):
 
 
 def space_names(spaces, hand, root):
-    found = paths.read_json(root / "data/overlays/found.json", missing_ok=True, default={})
+    found = found_layer.load(root / found_layer.REL) if (root / found_layer.REL).is_file() else {}
     for space_id, record in spaces.items():
         display = record.get("display", "")
         name = hand.get("spaces", {}).get(space_id, {}).get("name")

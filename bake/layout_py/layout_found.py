@@ -198,7 +198,7 @@ def room_positions(data):
 
 
 def read(path):
-    """FoundLayer.read() for the bake: found.json's view (found_layer.load()) parsed as Godot parses it, {} where there is none. Of
+    """FoundLayer.read() for the bake: found.json's view (found_layer.load()) parsed as Godot parses it. Of
     FoundLayer.validate() the header, the world, the schema, the format and the sections are checked; each space's and room's fields are
     not (the found tool checks them on writing). A missing or unreadable file is refused (NotAFoundLayer)."""
     try:

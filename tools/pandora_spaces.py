@@ -51,6 +51,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
 import pandora_place as pp  # noqa: E402
 from bake.shared import exit_rule  # noqa: E402
+from bake.shared import found_layer  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
 
 ROOT = store_paths.ROOT
@@ -611,7 +612,7 @@ def main(argv=None):
     ap.add_argument('--md', help='write the table as Markdown')
     ap.add_argument('--json', help='write the rows as JSON')
     ap.add_argument('--layouts', help="write each space's three layouts as JSON into this folder")
-    ap.add_argument('--found', default=os.path.join(ROOT, 'data/overlays/found.json'),
+    ap.add_argument('--found', default=found_layer.PATH,
                     help="the found layer: which rooms of a space a smaller space inside it holds")
     ap.add_argument('--hold', help="areas, with commas: check that placing each leaves every room outside it where it stands (exit 1 where not)")
     ap.add_argument('--selftest', action='store_true')
@@ -645,8 +646,7 @@ def main(argv=None):
         dump = json.load(handle)
     found = None
     if a.found and os.path.exists(a.found):
-        with open(a.found, encoding='utf-8') as handle:
-            found = json.load(handle)
+        found = found_layer.load(a.found)
     rows = inventory(mm, keys, match, a.area, dump, bool(a.layouts), held_rooms(found, keys))
     if a.layouts:
         os.makedirs(a.layouts, exist_ok=True)

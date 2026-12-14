@@ -27,7 +27,7 @@ def heights(path):
 
 old_h, new_h = heights(sys.argv[1]), heights(sys.argv[2])
 old_f = json.load(open(sys.argv[3]))['spaces']
-new_f = json.load(open(sys.argv[4] if len(sys.argv) > 4 else os.path.join(mapdata.ROOT, 'data/overlays/found.json')))['spaces']
+new_f = mapdata.found_layer.load(sys.argv[4] if len(sys.argv) > 4 else None)['spaces']
 d = mapdata.load()
 R = d['rooms']
 
