@@ -221,6 +221,25 @@ class Records(Folder):
         self.run.__enter__()
         self.addCleanup(self.run.__exit__, None, None, None)
 
+    def recorded(self, path):
+        rec = reads.start()
+        try:
+            found_layer.sum_of(path)
+            found_layer.load(path)
+        finally:
+            reads.stop(rec)
+        return rec.fingerprint()
+
+    def assert_holds(self, path, rewrite, change):
+        seen = self.recorded(path)
+        self.assertIn("v", {kind for kind, _name, _sum in seen})
+        self.assertFalse({kind for kind, _name, _sum in seen} & {"f", "s"}, seen)
+        rewrite()
+        self.assertTrue(reads.unchanged(seen, {os.path.abspath(path): path}), seen)
+        self.assertEqual(self.recorded(path), seen)
+        change()
+        self.assertFalse(reads.unchanged(seen, {os.path.abspath(path): path}))
+
     def test_a_recording_keys_it_by_the_view_bytes_and_stat_included(self):
         self.write(FOUND)
         changed = copy.deepcopy(FOUND)

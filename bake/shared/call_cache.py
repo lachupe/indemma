@@ -27,12 +27,11 @@ KEEP = 4
 
 def enabled():
     """Only a recorded release step or a tools entry may use persistent whole-result caches."""
-    import sys
-    main = getattr(sys.modules.get("__main__"), "__file__", "")
-    if main and any(path.endswith(code_ran.UNKNOWN) for path in code_ran.IMPORT_DATA.get(os.path.realpath(main), ())):
+    main = code_ran.entry_file()
+    if main + code_ran.UNKNOWN in code_ran.IMPORT_DATA.get(main, ()):
         return False
     return env("MUME_BAKE_CALL_CACHE", "on") != "off" and (
-        any(run.boundary or run.release for run in code_ran.receivers()) or bool(main) and os.path.realpath(main).startswith(code_ran.TOOLS))
+        any(run.boundary or run.release for run in code_ran.receivers()) or main.startswith(code_ran.TOOLS))
 
 
 def cache_dir(label):

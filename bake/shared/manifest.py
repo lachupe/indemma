@@ -200,15 +200,15 @@ def per_room_data(path, project=None, selected_map=None):
 
 
 def table_sums(names, project=None):
-    """The sums of step-level data, with per-room inputs removed by the one data policy."""
+    """{table: sum} of declared tables, named under the project, with per-room inputs removed by the one data policy."""
     from bake.shared import call_cache
     project = PROJECT if project is None else project
     parts = {}
     for rel in sorted(set(names)):
         full = os.path.join(project, rel)
         if not per_room_data(full, project):
-            viewed = isinstance(names, dict) and names[rel].startswith("read:")
-            parts[rel] = call_cache.file_sha(full, viewed=True) if viewed else call_cache.read_sha(full)
+            reads.touch(full, "v" if found_layer.is_found(full) else "f")
+            parts[rel] = call_cache.read_sha(full)
     return parts
 
 

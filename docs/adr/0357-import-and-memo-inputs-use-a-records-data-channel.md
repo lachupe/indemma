@@ -25,6 +25,9 @@ cache isolation from ordinary test processes, tools-library import failures, and
    per-room inputs, absent from step code, tables and retained file-read keys. Ingest still reads and fingerprints its source
    inputs to update the per-room pieces. Whole-result caches retain those inputs because their results cover the whole call.
    Other recorded data is a table beside code, alongside declared tables (`manifest.step_data()` and `table_sums()`).
+   A recorded table is named as the record names its code (`code_ran.name_of()` over the record's roots) and summed again the same
+   way (`code_ran.tables_now()`, `path_of()`), never joined to the project folder: a source file such as `bake/shared/found_facts.json`
+   resolves where the code that read it lives. Declared tables are named under the project and summed by `manifest.table_sums()`.
 4. Store-step `Kept` state retains recorded table names in a fourth field, so the next run checks their sums before deciding
    freshness. A table change runs the step with code current and is reported as data. A state without that channel is migrated
    by running once. Release-folder records use format 3 with independent `code`, `static`, `data` and `reads` fields; static

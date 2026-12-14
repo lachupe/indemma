@@ -471,6 +471,20 @@ class Run:
                 if path.startswith(self.under) and not manifest.per_room_data(path, self.root[-1])}
 
 
+def tables_now(held, root=ROOTS):
+    """The sums now of a record's tables ({name: held sum}, named as its code is, from the same roots): a table held by the found layer's
+    view by the view, a per-room input never."""
+    from bake.shared import call_cache, manifest, reads
+    out = {}
+    for name, sha in held.items():
+        path = path_of(name, root)
+        if not manifest.per_room_data(path):
+            viewed = sha.startswith("read:")
+            reads.touch(path, "v" if viewed else "f")
+            out[name] = call_cache.file_sha(path, viewed=viewed)
+    return out
+
+
 def step(name, root=ROOTS):
     """The record of a step run in this process, from its entry on. A step record is a boundary: the files an inner step record sees stay out of
     the step records outside it."""
@@ -645,14 +659,13 @@ class Kept:
 
     def __init__(self, tx, step_name, state, static="", data=None, join=True):
         self.step, self.static = step_name, static
-        from bake.shared import manifest
         self.declared = dict(data or {})
         self.new = state is None
         key, _, rest = (state or "").partition("|")
         held, _, fields = rest.partition("|")
         held_data, _, dynamic = fields.partition("|")
         recorded_data = dict(item.rpartition("=")[::2] for item in held_data.split(",") if item)
-        self.dynamic = manifest.table_sums({name: recorded_data.get(name, "") for name in json.loads(dynamic)} if dynamic else {})
+        self.dynamic = tables_now({name: recorded_data.get(name, "") for name in json.loads(dynamic)} if dynamic else {})
         self.data = data_state(dict(self.dynamic, **self.declared))
         self.key = key
         self.recorded = load(tx, step_name, key)
@@ -661,7 +674,7 @@ class Kept:
         self.data_current = not self.new and not self.tables and not any(name.endswith(UNKNOWN) for name in self.dynamic)
         if self.current and join:
             saw_set(self.recorded)
-            _handed(frozenset(os.path.join(manifest.PROJECT, name) for name in self.dynamic))
+            _handed(frozenset(path_of(name) for name in self.dynamic))
         if self.new:
             self.why = "new"
         elif held != static:
@@ -812,10 +825,15 @@ def _loaded_before():
     __main__ under tools/, is held as UNKNOWN (close()). A module under bake/ and a tools library (a tools module imported by name) read
     no data before this module was loaded (tests/test_bake_import_contracts.py, ImportReads). The rest of the checkout (tests) is no
     release's code."""
-    module = sys.modules.get("__main__")
-    path = getattr(module, "__file__", None)
-    if isinstance(path, str) and _real(path).startswith(TOOLS):
-        IMPORT_DATA[_real(path)].add(_real(path) + UNKNOWN)
+    path = entry_file()
+    if path.startswith(TOOLS):
+        IMPORT_DATA[path].add(path + UNKNOWN)
+
+
+def entry_file():
+    """The real path of the file this process runs as __main__, "" where it runs none."""
+    path = getattr(sys.modules.get("__main__"), "__file__", None)
+    return _real(path) if isinstance(path, str) else ""
 
 
 _REAL = {}

@@ -195,7 +195,9 @@ class PythonStepData(unittest.TestCase):
                 state = kept.settle(tx, self.run_step())
             self.write("data/table.json", '{"rate":2}')
             unchanged = code_ran.unchanged
-            with store.tx() as tx, mock.patch.object(code_ran, "unchanged", side_effect=lambda files: unchanged(files, (ROOT, self.root))):
+            tables_now = code_ran.tables_now
+            with store.tx() as tx, mock.patch.object(code_ran, "unchanged", side_effect=lambda files: unchanged(files, (ROOT, self.root))), \
+                    mock.patch.object(code_ran, "tables_now", side_effect=lambda held: tables_now(held, (ROOT, self.root))):
                 changed = code_ran.Kept(tx, "fixture", state)
             self.assertTrue(changed.current)
             self.assertFalse(changed.fresh())
@@ -215,7 +217,7 @@ class PythonStepData(unittest.TestCase):
         tables = {"data/found-copy.json": found_layer.sum_of(path)}
         self.write("data/found-copy.json", '{"held":["review"],"world":"mume","rooms":{}}')
         with mock.patch.object(found_layer, "VIEWED", set()):
-            self.assertEqual(manifest.table_sums(tables, self.root), tables)
+            self.assertEqual(code_ran.tables_now(tables, self.root), tables)
 
     def test_release_folder_keys_keep_tables_separate_from_code_and_room_inputs(self):
         from bake import recipe, step_folders

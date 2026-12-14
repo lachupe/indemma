@@ -671,8 +671,8 @@ def ran_moved(tag, held, machine=True):
     files += sorted(name for name in set(static) | set(kept) if static.get(name) != kept.get(name))
     if files:
         return "its code changed: %s" % (", ".join(files[:4]) + (" and %d more" % (len(files) - 4) if len(files) > 4 else ""))
-    tables = held.get("data") or {}
-    now = dict(static_data(tag), **manifest.table_sums(tables))
+    tables, declared = held.get("data") or {}, static_data(tag)
+    now = dict(code_ran.tables_now({name: sha for name, sha in tables.items() if name not in declared}), **declared)
     moved = sorted(name for name in set(tables) | set(now) if tables.get(name) != now.get(name))
     if moved:
         return "its data changed: %s" % ", ".join(moved[:4])
