@@ -45,6 +45,49 @@ def room_named(entry_key):
     return None
 
 
+def is_found_fact(entry_key):
+    return entry_key.startswith(FOUND + "#facts#")
+
+
+def space_named(entry_key):
+    parts = entry_key.split("#", 2)
+    if len(parts) == 3 and parts[1] == "spaces":
+        return parts[2]
+    return None
+
+
+def reads_non_fact(kind, key):
+    return not (kind == "entry" and is_found_fact(key))
+
+
+def space_entry_rooms(tx, entry_key, layouts=None):
+    space = space_named(entry_key)
+    if space is None or tx is None:
+        return None
+    if tx.get("entry", entry_key) is None:
+        return None
+    views = tx.all("layout_room") if layouts is None else layouts
+    members = {key for key, view in views.items() if isinstance(view, dict) and view.get("space") == space}
+    if not members and tx.get("layout_space", space) is None:
+        return None
+    return members
+
+
+def entry_targets(tx, key, catalogue, layouts=None):
+    if is_found_fact(key):
+        return set(), None
+    named = room_named(key)
+    if named is not None:
+        return {catalogue.keys.get(catalogue.room_of_key(named), named)}, None
+    space = space_named(key)
+    if space is not None:
+        members = space_entry_rooms(tx, key, layouts)
+        if members is None:
+            return None, None
+        return {catalogue.keys.get(catalogue.room_of_key(m), m) for m in members}, space
+    return None, None
+
+
 def _facts(rel, facts):
     out = {}
     for family, members in sorted(facts.items()):

@@ -19,8 +19,8 @@ A transformer T (a module) declares:
     SKIPPABLE                            optional, True: a WHOLE_MAP step none of whose INPUTS kinds changed since its cursor, with an equal code
                                          key (its STEP_CODE row must then name every data file the rules read), computes nothing and exports (step skip,
                                          FEAT.517 worker D).
-    reads_piece(kind, key)               optional, with SKIPPABLE: whether the step reads that changed piece; a changed piece it does not read
-                                         does not wake it (an `entry` of a layer section it never looks at).
+    reads_piece(kind, key)               optional, with SKIPPABLE or PER_CALL: whether the step reads that changed piece; a changed piece it does
+                                         not read does not wake it (an `entry` of a layer section it never looks at).
     KINDS, RETIRED                       optional (WHOLE_MAP only): every live piece of these kinds that a computing run does not make again
                                          is removed (the step's own kinds, and the kinds it wrote once and writes no more).
 """
@@ -55,7 +55,7 @@ def run(T, store, map_path, readings_dir=None, project=None, say=print, ingest=T
                 calls = set(T.all_calls(got)) | {r[0] for r in tx.db.execute("SELECT DISTINCT call FROM made WHERE step=?", (T.NAME,))}
                 why = "every call (%s)" % (WHOLE_MAP if T.REACH == WHOLE_MAP else "code new" if kept.new else "code changed: %s" % kept.why if not kept.current else kept.why)
             else:
-                calls = set(T.wakes(tx.changed(T.INPUTS, state["seen"]), tx, got))
+                calls = set(T.wakes(read_changes(T, tx, state["seen"]), tx, got))
                 why = "woken"
             produced = compute(T, calls, tx, got) if calls or not why.startswith("none") else {}
             before = dict(tx.puts)

@@ -66,8 +66,12 @@ def makers(kind, key, value):
     return (CALL,)
 
 
-def tokens_of(changed, catalogue):
+reads_piece = ingest.reads_non_fact
+
+
+def tokens_of(changed, catalogue, tx=None):
     found = set()
+    layouts = None
     for kind, key in changed:
         if kind in ("room", "people", PROPS):
             found.add(key)
@@ -79,9 +83,15 @@ def tokens_of(changed, catalogue):
             found.add(reads.room_token(SPACE, key))
         elif kind == LAYOUT and key != META:
             found.add(key)
-        elif kind == "entry" and ingest.room_named(key) is not None:
-            named = ingest.room_named(key)
-            found.add(catalogue.keys.get(catalogue.room_of_key(named), named))
+        elif kind == "entry":
+            if layouts is None and tx is not None and ingest.space_named(key) is not None:
+                layouts = tx.all(LAYOUT)
+            rooms, space = ingest.entry_targets(tx, key, catalogue, layouts)
+            if rooms is None:
+                return per_room.ALL
+            if space is not None:
+                found.add(reads.room_token(SPACE, space))
+            found.update(rooms)
         else:
             return per_room.ALL
     return found
@@ -111,7 +121,7 @@ def changed_since(tx, catalogue):
     state = tx.step(NAME)
     if not code_ran.Kept.of(tx, NAME, state["code"]).fresh():
         return per_room.ALL
-    return tokens_of(tx.changed(INPUTS, state["seen"]), catalogue)
+    return tokens_of(transform.read_changes(sys.modules[__name__], tx, state["seen"]), catalogue, tx=tx)
 
 
 def compute(calls, tx, got):

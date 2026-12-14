@@ -154,9 +154,38 @@ class Ingest(unittest.TestCase):
     def test_room_named_reads_the_room_of_a_rooms_entry_and_of_a_fact_entry_only(self):
         self.assertEqual(ingest.room_named("data/overlays/place_culture.json#rooms#mume:9001"), "mume:9001")
         self.assertEqual(ingest.room_named("data/overlays/found.json#facts#chamber#mm:3"), "mm:3")
+        self.assertTrue(ingest.is_found_fact("data/overlays/found.json#facts#chamber#mm:3"))
+        self.assertFalse(ingest.is_found_fact("data/overlays/place_culture.json#rooms#mume:9001"))
         for other in ("data/overlays/found.json#spaces#space:a", "data/overlays/regions.json#areas#Testland", "data/overlays/regions.json#facts#a#b",
                       "data/overlays/regions.json#schema#="):
             self.assertIsNone(ingest.room_named(other))
+        self.assertEqual(ingest.space_named("data/overlays/layout_hand.json#spaces#space:a"), "space:a")
+        self.assertIsNone(ingest.space_named("data/overlays/layout_hand.json#rooms#mume:9001"))
+
+    def test_people_reads_piece_and_wakes_use_room_named_and_keep_spaces_whole(self):
+        from bake.inputs import transform
+        from bake.people import transform_people
+        self.assertFalse(transform_people.reads_piece("entry", "data/overlays/found.json#facts#chamber#mume:9001"))
+        self.assertTrue(transform_people.reads_piece("entry", "data/overlays/found.json#spaces#space:a"))
+        self.assertTrue(transform_people.reads_piece("entry", "data/overlays/layout_hand.json#rooms#mume:9001"))
+        got, _ = self.ingest()
+        with self.store.tx() as tx:
+            self.assertEqual(transform_people.wakes([("entry", "data/overlays/layout_hand.json#rooms#mume:9001")], tx, got), {"mume:9001"})
+            self.assertEqual(transform_people.wakes([("entry", "data/overlays/layout_hand.json#spaces#space:a")], tx, got), set(got.keys.values()))
+        inc = Store(os.path.join(self.tmp.name, "people_inc.sqlite"))
+        cold = Store(os.path.join(self.tmp.name, "people_cold.sqlite"))
+        self.addCleanup(inc.close)
+        self.addCleanup(cold.close)
+        transform_people.RUN["out"] = os.path.join(self.tmp.name, "people.json")
+        self.addCleanup(transform_people.RUN.__setitem__, "out", None)
+        self.layer({"data/overlays/regions.json": {"schema": 4, "rooms": {}}})
+        transform.run(transform_people, inc, self.seed, self.readings, self.project, say=lambda _m: None)
+        self.layer({"data/overlays/regions.json": {"schema": 4, "rooms": {"mume:9001": {"region": "bree"}}}})
+        counts = transform.run(transform_people, inc, self.seed, self.readings, self.project, say=lambda _m: None)
+        transform.run(transform_people, cold, self.seed, self.readings, self.project, say=lambda _m: None)
+        self.assertEqual(counts["woken"], 1)
+        with inc.tx() as tx_inc, cold.tx() as tx_cold:
+            self.assertEqual(tx_inc.all(transform_people.OUTPUT), tx_cold.all(transform_people.OUTPUT))
 
     def test_the_same_inputs_again_change_nothing_and_an_edit_changes_its_pieces(self):
         self.ingest()

@@ -362,7 +362,7 @@ class Step(unittest.TestCase):
         counts = run_rooms(store, edit, project, os.path.join(self.tmp, "b", "rooms.json.gz"))
         self.assertLess(counts["woken"], len(BASE) // 2)
 
-    def test_a_found_fact_of_one_room_wakes_that_room_and_makes_the_cold_run(self):
+    def test_a_found_fact_wakes_no_room_and_makes_the_cold_run(self):
         base = os.path.join(self.tmp, "base")
         write_map(base, BASE)
         project = os.path.join(self.tmp, "project")
@@ -376,8 +376,47 @@ class Step(unittest.TestCase):
             json.dump(doc, handle)
         counts = run_rooms(store, base, project, os.path.join(self.tmp, "b", "rooms.json.gz"))
         run_rooms(os.path.join(self.tmp, "cold.sqlite"), base, project, os.path.join(self.tmp, "c", "rooms.json.gz"))
+        self.assertEqual(counts["woken"], 0, "an unread found fact woke rooms")
+        self.assertEqual(self.bytes_of(os.path.join(self.tmp, "b", "rooms.json.gz")), self.bytes_of(os.path.join(self.tmp, "c", "rooms.json.gz")))
+
+    def test_a_room_leaving_a_space_wakes_only_the_space_and_equals_the_cold_run(self):
+        base = os.path.join(self.tmp, "base")
+        write_map(base, BASE)
+        project = os.path.join(self.tmp, "project")
+        hand = os.path.join(project, overlay_mod.HAND)
+        with open(hand, encoding="utf-8") as handle:
+            doc = json.load(handle)
+        doc["spaces"] = {"space:bree-inn": {"rooms": ["mume:108", "mume:109"], "display": "instance"}}
+        with open(hand, "w", encoding="utf-8") as handle:
+            json.dump(doc, handle)
+        catalogue = Catalogue.read(base)
+        def run_with_space(store_path, out_path, members):
+            saved = dict(transform_rooms.RUN)
+            transform_rooms.RUN.update(map=base, out=out_path)
+            store = Store(store_path)
+            try:
+                views = layout_views(catalogue)
+                for key in members:
+                    views[key] = dict(views[key], space="space:bree-inn", frame="space:bree-inn")
+                with store.tx() as tx:
+                    for key, view in views.items():
+                        tx.put("layout_room", key, view, "layout_rooms")
+                    for key in catalogue.keys.values():
+                        tx.put("props_room", key, {}, "props")
+                return transform.run(transform_rooms, store, base, os.path.join(project, "data/world/readings"), project, say=QUIET)
+            finally:
+                store.close()
+                transform_rooms.RUN.clear()
+                transform_rooms.RUN.update(saved)
+        store_path = os.path.join(self.tmp, "space.sqlite")
+        run_with_space(store_path, os.path.join(self.tmp, "a", "rooms.json.gz"), ["mume:108", "mume:109"])
+        doc["spaces"]["space:bree-inn"]["rooms"] = ["mume:108"]
+        with open(hand, "w", encoding="utf-8") as handle:
+            json.dump(doc, handle)
+        counts = run_with_space(store_path, os.path.join(self.tmp, "b", "rooms.json.gz"), ["mume:108"])
+        run_with_space(os.path.join(self.tmp, "cold.sqlite"), os.path.join(self.tmp, "c", "rooms.json.gz"), ["mume:108"])
         self.assertGreater(counts["woken"], 0)
-        self.assertLess(counts["woken"], len(BASE) // 2, "a fact of one room woke the world")
+        self.assertLess(counts["woken"], len(BASE) // 2, "a room leaving a space woke the world")
         self.assertEqual(self.bytes_of(os.path.join(self.tmp, "b", "rooms.json.gz")), self.bytes_of(os.path.join(self.tmp, "c", "rooms.json.gz")))
 
     def test_an_edit_reaching_far_is_the_cold_run(self):
