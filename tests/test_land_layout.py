@@ -3,6 +3,7 @@ bake/layout/land_layout.py the way the layout's GroundChoice answers on that lan
 
     python3 -m unittest tests.test_land_layout
 """
+import ast
 import json
 import math
 import os
@@ -13,7 +14,7 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.layout import baked_layout, land_layout  # noqa: E402
-from bake.shared import plate_rim  # noqa: E402
+from bake.shared import land_surface_pieces, plate_rim  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 from bake.ways import land_ways  # noqa: E402
 
@@ -182,14 +183,62 @@ class LandFolder(unittest.TestCase):
             self.assertEqual(laid.plate("7"), {"c": [0, 0]})
             self.assertEqual(land.ledges, {"8|9": [(1.0, 2.0, 3.0)]})
 
-    def test_missing_required_land_files_raise_while_ledges_is_optional(self):
+    def test_missing_land_packs_refuse_on_disk_and_in_store(self):
         with tempfile.TemporaryDirectory() as folder:
             land = land_layout.Land(folder)
-            self.assertFalse(land.ledges_shipped)
-            self.assertEqual(land.ledges, {})
-            for prop in ("plates", "fixed", "water_rooms", "water_levels"):
+            for prop in ("plates", "fixed", "water_rooms", "water_levels", "ledges", "ledges_shipped"):
                 with self.assertRaises(FileNotFoundError, msg=prop):
                     getattr(land, prop)
+            with open(os.path.join(folder, "world.json"), "w", encoding="utf-8") as handle:
+                json.dump({"schema": 1}, handle)
+            stage_one = land_layout.Land(folder)
+            self.assertFalse(stage_one.ledges_shipped)
+            with self.assertRaises(FileNotFoundError):
+                _ = stage_one.ledges
+            with open(os.path.join(folder, "world.json"), "w", encoding="utf-8") as handle:
+                json.dump({"schema": 1, "ledges": {"file": "ledges.json", "count": 0}}, handle)
+            with open(os.path.join(folder, "ledges.json"), "w", encoding="utf-8") as handle:
+                json.dump({"schema": 1, "ledges": []}, handle)
+            stage_two = land_layout.Land(folder)
+            self.assertTrue(stage_two.ledges_shipped)
+            self.assertEqual(stage_two.ledges, {})
+        empty_surface = land_surface_pieces.StoreSurface("land", {})
+        store_land = land_layout.Land(empty_surface)
+        for prop in ("plates", "fixed", "water_rooms", "water_levels", "ledges", "ledges_shipped"):
+            with self.assertRaises(FileNotFoundError, msg=prop):
+                getattr(store_land, prop)
+
+
+class NoFallback(unittest.TestCase):
+    def test_land_json_forbids_fallback_and_missing_pack_probes(self):
+        path = os.path.join(ROOT, "bake", "layout", "land_layout.py")
+        with open(path, encoding="utf-8") as handle:
+            tree = ast.parse(handle.read(), path)
+        classes = {node.name: node for node in tree.body if isinstance(node, ast.ClassDef)}
+        land_methods = {node.name: node for node in classes["Land"].body if isinstance(node, ast.FunctionDef)}
+        json_fn = land_methods["_json"]
+        self.assertEqual([arg.arg for arg in json_fn.args.args], ["self", "name"])
+        self.assertEqual(json_fn.args.defaults, [])
+        self.assertEqual(json_fn.args.kwonlyargs, [])
+        sampled_methods = {node.name: node for node in classes["SampledLand"].body if isinstance(node, ast.FunctionDef)}
+        self.assertNotIn("_json", sampled_methods)
+        for node in ast.walk(classes["Land"]):
+            if isinstance(node, ast.Try):
+                self.fail("Land must not catch missing land pack errors (line %d)" % node.lineno)
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Attribute):
+                self.assertNotIn(node.func.attr, ("exists", "isfile", "has_pack"), "Land must not probe for missing packs (line %d)" % node.lineno)
+
+    def test_ground_land_has_single_attribute_names_and_no_getattr_fallback(self):
+        path = os.path.join(ROOT, "bake", "layout_py", "world_surface.py")
+        with open(path, encoding="utf-8") as handle:
+            tree = ast.parse(handle.read(), path)
+        classes = {node.name: node for node in tree.body if isinstance(node, ast.ClassDef)}
+        ground_land = classes["GroundLand"]
+        for node in ast.walk(ground_land):
+            if isinstance(node, ast.Call) and isinstance(node.func, ast.Name) and node.func.id == "getattr":
+                self.fail("GroundLand must not hide missing land_cells/side_banks via getattr (line %d)" % node.lineno)
+            if isinstance(node, ast.Attribute) and isinstance(node.ctx, ast.Store):
+                self.assertNotIn(node.attr, ("cells", "banks"), "GroundLand must use land_cells/side_banks, not %s (line %d)" % (node.attr, node.lineno))
 
 
 class RimEasing(unittest.TestCase):

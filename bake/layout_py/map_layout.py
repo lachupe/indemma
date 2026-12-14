@@ -550,7 +550,7 @@ def room_rects():
 
 def ground_land():
     return _object("GroundLand", ("source", 0), ("surface", None), ("sampler", NULL_CALLABLE), ("image", None), ("cuts", None),
-                   ("per", 1), ("west", 0), ("north", 0), ("wide", 0), ("deep", 0), ("holder", None), ("cells", None), ("banks", None))
+                   ("per", 1), ("west", 0), ("north", 0), ("wide", 0), ("deep", 0), ("holder", None), ("land_cells", None), ("side_banks", None))
 
 
 def ground_choice(land):
