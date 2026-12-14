@@ -55,6 +55,8 @@ var pieces: Array[MeshInstance3D] = []
 var faded: bool = false
 var extent := AABB()
 var earthen: bool = false
+var model_path: String = ""
+var model_seat := Transform3D.IDENTITY
 
 const ENTRANCE_PIECE: String = "entrance_piece"
 const ENTRANCE_TALL: String = "entrance_tall"
@@ -90,6 +92,7 @@ func build(record: Dictionary, look: Dictionary) -> void:
 	if kind in ["house", "hut", "cave", "door"] and str(record.get("kind", "")) != "barrow" and not smial(record) \
 			and (not hand_hole.is_empty() or (str(record.get("model", "")).is_empty() and home(record))) and build_home(across, deep, hand_hole):
 		refresh_extent()
+		attach_inhabited_porch(kind, record)
 		return
 	var hand_model: String = str(record.get("model", ""))
 	if kind == "cave" and MouthFrame.mouth_model(hand_model):
@@ -103,6 +106,7 @@ func build(record: Dictionary, look: Dictionary) -> void:
 				add_piece(part[0], Transform3D.IDENTITY, part[1], str(part[2]))
 		earthen = not hand_hole.is_empty()
 		refresh_extent()
+		attach_inhabited_porch(kind, record)
 		return
 	var entrance: String = "" if record.has("stairwell") or (kind in ["house", "hut"] and (smial(record) or home(record))) else str(record.get(ENTRANCE_PIECE, ""))
 	if not entrance.is_empty() and build_entrance(entrance, record, across, deep, levels):
@@ -171,6 +175,24 @@ func build(record: Dictionary, look: Dictionary) -> void:
 			else:
 				build_house(across, deep, look)
 	refresh_extent()
+	attach_inhabited_porch(kind, record)
+
+func attach_inhabited_porch(icon_kind: String, record: Dictionary) -> void:
+	if extent.size == Vector3.ZERO or not icon_kind in ["house", "hut", "tower"]:
+		return
+	if bool(record.get("ruin", false)) or bool(record.get("model_ruins", false)) or bool(record.get("dark", false)):
+		return
+	if str(record.get("kind", "")) == "barrow":
+		return
+	var title: String = str(record.get("name", "")).to_lower()
+	var lower_model: String = str(record.get("model", "")).to_lower()
+	for bad: String in RoomWindows.UNINHABITED_WORDS:
+		if title.contains(bad) or lower_model.contains(bad):
+			return
+	var y: float = clampf(extent.size.y * 0.35, 1.8, 2.8)
+	PropLights.attach_porch(self, Vector3(extent.get_center().x, extent.position.y + y, extent.position.z - 0.35))
+	if not model_path.is_empty():
+		ModelWindows.attach(self, model_path, model_seat, record)
 
 func build_model(path: String, across: float, deep: float, tallest: float = INF) -> bool:
 	return place_model(path, across, deep, tallest, 0.0, false, "Model")
@@ -227,6 +249,8 @@ func place_model(path: String, across: float, deep: float, tallest: float, aside
 		var piece: MeshInstance3D = add_piece(each[0], seat * (each[1] as Transform3D), model_material(each[2]), label)
 		piece.set_meta("faded_material", MaterialLibrary.see_through(each[2], FADE_OPACITY, true, HouseDoor.of_house(self))); piece.set_meta(HouseDoor.LEAF, each[3])
 	set_meta("model", path)
+	model_path = path
+	model_seat = seat
 	return true
 
 var model_look: Dictionary = {}
@@ -1026,7 +1050,7 @@ static func mound_mesh(shape: Dictionary) -> ArrayMesh:
 	return GpuReadback.made(tool)
 
 func ground_of(record: Dictionary, look: Dictionary) -> Dictionary:
-	var found: Dictionary = {"tint": Color(str(RoomFloor.COLORS["FIELD"])), "type": 0, "land": true, "origin": Vector2.ZERO, "low": 0.0}
+	var found: Dictionary = {"tint": Color(Vocab.ground_colour("FIELD")), "type": 0, "land": true, "origin": Vector2.ZERO, "low": 0.0}
 	var root: Node = get_parent()
 	var catalogue: MapCatalogue = root.get("catalogue") as MapCatalogue if root != null else null
 	var overlay: MapOverlay = root.get("overlay") as MapOverlay if root != null else null
@@ -1035,8 +1059,8 @@ func ground_of(record: Dictionary, look: Dictionary) -> Dictionary:
 		found["tint"] = (look.get("tint", Palette.COUNTRY) as Color) * Color(0.6, 0.66, 0.5)
 		return found
 	var terrain: String = FootRead.ground_terrain(catalogue, record, outside)
-	found["tint"] = Color(str(RoomFloor.COLORS.get(terrain, "73796c"))) if FootRead.stated_ground(record) \
-		else Color(str(overlay.resolve(catalogue, outside).get("ground_color", RoomFloor.COLORS.get(terrain, "73796c"))))
+	found["tint"] = Color(Vocab.ground_colour(terrain)) if FootRead.stated_ground(record) \
+		else Color(str(overlay.resolve(catalogue, outside).get("ground_color", Vocab.ground_colour(terrain))))
 	found["type"] = int(GroundKinds.TYPES.get(terrain, 0))
 	found["land"] = int(found["type"]) in GroundKinds.LAND_TYPES and not BakedRooms.indoor(catalogue, outside)
 	var layout: MapLayout = catalogue.layout

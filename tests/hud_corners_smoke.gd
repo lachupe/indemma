@@ -1,30 +1,10 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The HUD's corner grounds (FEAT.266, HudCorners; the user, 2026-11-12: "We can make the HUD elements background darker.
-# Gradually more dark and place most important things closer to the corners"), as rules over any layout, synthetic, no
-# map, at 1280x800 and 1920x1080, with the log written, the room card shown and the status line bound:
-#   (a) each ground deepens toward its corner: its strength never rises going away from its corner, on either axis;
-#   (b) no ground edge inside the screen: each ground runs on to the screen's side edge of its corner (the room card
-#       and the log join the ground at their corner side); and along every edge of every ground inside the screen, the
-#       grounds together differ by no more than SEAM just inside and just outside it (a seam, or an eased-out tail);
-#   (c) the scene's centre (HudCorners.CENTRE, CENTRE_AXES) is clear: the grounds together at most HudFade.CENTRE_MOST;
-#   (b2) one ground per corner, the log over the command row the one pair, and no two grounds overlap: the player
-#       frame and the room card stand on one ground, not two stacked (FIX.489);
-#   (d) the log's ground is no taller than its written lines + 8 (and the gap to the command row);
-#   (e) contrast over a bright reference, computed: every ground laid over flat sand #c2b28c in each palette, `text` at
-#       least 7:1 at each 0.78-or-stronger ground's anchor and at least 4.5:1 at its block's farthest words; the log
-#       (0.55, the user's choice) at least 4.5 at its farthest words (decided by Fable, 2026-11-12); `text_dim` words
-#       on a ground only where they reach 4.5. Words inside the clear centre are exempt (their glance outline carries
-#       them; decided by Fable, 2026-11-12) and are listed. The flat grounds (a group card, the two pills) carry their
-#       words at 4.5:1 too.
-#
-#   ./run.sh --headless --script tests/hud_corners_smoke.gd
 
 const SIZES: Array[Vector2] = [Vector2(1280, 800), Vector2(1920, 1080)]
 const SAND := Color8(0xc2, 0xb2, 0x8c)
 const SEAM: float = 0.08
-## The column's separation between the log's lines and its command row, which the log's ground spans.
 const ROW_GAP: float = 8.0
 
 var failed: bool = false
@@ -40,11 +20,9 @@ static func contrast(one: Color, two: Color) -> float:
 	var b: float = luminance(two)
 	return (maxf(a, b) + 0.05) / (minf(a, b) + 0.05)
 
-## The sand under the grounds' `alpha` of `ground`, as the screen blends it.
 static func over_sand(ground: Color, alpha: float) -> Color:
 	return Color(ground.r * alpha + SAND.r * (1.0 - alpha), ground.g * alpha + SAND.g * (1.0 - alpha), ground.b * alpha + SAND.b * (1.0 - alpha))
 
-## The point of `rect` nearest `corner` (each axis 0 or 1), or farthest from it, `inset` inside.
 static func corner_point(rect: Rect2, corner: Vector2, far: bool, inset: float = 2.0) -> Vector2:
 	var at: Vector2 = corner if not far else Vector2.ONE - corner
 	return Vector2(rect.position.x + inset if at.x < 0.5 else rect.end.x - inset, rect.position.y + inset if at.y < 0.5 else rect.end.y - inset)
@@ -52,18 +30,39 @@ static func corner_point(rect: Rect2, corner: Vector2, far: bool, inset: float =
 func in_centre(grounds: HudCorners, point: Vector2) -> bool:
 	return grounds.centre_cap(point) < 0.5
 
-## The words each ground carries, in the screen.
 func words_of(hud: Hud, console: ConsolePanel, name: StringName) -> Rect2:
 	match name:
-		&"top_left": return hud.frame.get_global_rect().merge(hud.info.get_global_rect().grow(-10.0))
+		&"top_left": return hud.frame.get_global_rect().merge(hud.info.words_rect())
 		&"log": return HudCorners.log_lines(console)
 		&"command": return console.input_row.get_global_rect()
-		&"clock": return hud.game_clock.get_global_rect().merge(hud.menu.get_global_rect())
+		&"clock":
+			var rect: Rect2 = hud.game_clock.get_global_rect().merge(hud.menu.get_global_rect())
+			return rect.merge(hud.sound_strip.get_global_rect()) if hud.sound_strip.is_visible_in_tree() else rect
 	var words := Rect2()
 	for block: Control in [hud.stats, hud.mode_row, hud.system]:
 		if block.visible:
 			words = block.get_global_rect() if not words.has_area() else words.merge(block.get_global_rect())
 	return words
+
+func top_left(hud: Hud) -> Dictionary:
+	for ground: Dictionary in hud.grounds.shown:
+		if ground["name"] == &"top_left":
+			return ground
+	return {}
+
+func word_width(hud: Hud) -> void:
+	hud.info.show_room("Inn", "")
+	await settle(3)
+	var short: Rect2 = top_left(hud).get("rect", Rect2())
+	var room: Rect2 = hud.info.get_global_rect()
+	check(short.has_area() and short.end.x < room.end.x, "short Room Info leaves clear space inside its 80-character column")
+	check(hud.grounds.alpha_at(Vector2(room.end.x, hud.info.words_rect().get_center().y)) == 0.0,
+		"the empty right edge of Room Info has no haze")
+	hud.info.show_room("W".repeat(75), "")
+	await settle(3)
+	var wide: Rect2 = top_left(hud).get("rect", Rect2())
+	check(hud.info.get_global_rect().size.x == room.size.x and wide.end.x > short.end.x,
+		"longer rendered text widens the fade without changing the Room Info column")
 
 func run() -> void:
 	root.size = Vector2i(1280, 800)
@@ -96,7 +95,6 @@ func run() -> void:
 		var names: Array = grounds.shown.map(func(ground: Dictionary) -> StringName: return ground["name"])
 		for wanted: StringName in [&"top_left", &"log", &"command", &"lower_right", &"clock"]:
 			check(wanted in names, "%s: a %s ground shows: %s" % [said, wanted, names])
-		# (b2) One ground per corner (the log over the command row the one pair) and no two overlapping (FIX.489).
 		var per_corner: Dictionary = {}
 		for ground: Dictionary in grounds.shown:
 			var key: String = str(ground["corner"])
@@ -113,7 +111,6 @@ func run() -> void:
 			var rect: Rect2 = ground["rect"]
 			var corner: Vector2 = ground["corner"]
 			var box: HudFade = ground["box"]
-			# (a) Deepens toward its corner.
 			var rising: Array = []
 			for step: int in range(1, 11):
 				for other: int in range(11):
@@ -128,13 +125,11 @@ func run() -> void:
 						rising.append(Vector2(t, o))
 			check(rising.is_empty() and box.colour_at(corner).a >= box.colour.a - 0.001,
 				"%s: the %s ground is darkest in its corner %s and never deepens away from it: %s" % [said, name, corner, rising.slice(0, 3)])
-			# (b) On to the side edge of its corner.
 			var side: float = rect.position.x if corner.x < 0.5 else screen.end.x - rect.end.x
 			check(absf(side) < 0.5, "%s: the %s ground runs on to the screen's edge: %s" % [said, name, rect])
 			if name in [&"top_left", &"command", &"lower_right", &"clock"]:
 				var upright: float = rect.position.y if corner.y < 0.5 else screen.end.y - rect.end.y
 				check(absf(upright) < 0.5, "%s: the %s ground runs on to the screen's corner: %s" % [said, name, rect])
-			# (b) No edge inside the screen: the grounds together just inside and just outside every edge.
 			var jumps: Array = []
 			for edge: int in range(4):
 				for step: int in range(1, 40):
@@ -153,7 +148,6 @@ func run() -> void:
 					if absf(inner - outer) > SEAM:
 						jumps.append("%s %.2f/%.2f" % [on, inner, outer])
 			check(jumps.is_empty(), "%s: no edge of the %s ground shows inside the screen (<= %.2f): %s" % [said, name, SEAM, jumps.slice(0, 3)])
-		# (c) The centre is clear.
 		var worst: float = 0.0
 		for row: int in range(41):
 			for column: int in range(41):
@@ -161,13 +155,11 @@ func run() -> void:
 				if grounds.centre_cap(point) <= HudFade.CENTRE_MOST + 0.0001:
 					worst = maxf(worst, grounds.alpha_at(point))
 		check(worst <= HudFade.CENTRE_MOST + 0.0001, "%s: the scene's centre has at most %.2f of ground: %.3f" % [said, HudFade.CENTRE_MOST, worst])
-		# (d) The log's ground behind the written lines only.
 		var lines: Rect2 = HudCorners.log_lines(console)
 		var log_ground: Rect2 = grounds.shown[names.find(&"log")]["rect"] if &"log" in names else Rect2()
 		var row_top: float = console.input_row.get_global_rect().position.y
 		check(lines.has_area() and log_ground.size.y <= (row_top - lines.position.y) + HudCorners.LOG_TOP + 0.5
 			and row_top - lines.end.y <= ROW_GAP, "%s: the log's ground is as tall as its lines + %d: %s over %s" % [said, HudCorners.LOG_TOP, log_ground, lines])
-		# (e) Contrast over daylight sand, in each palette.
 		for which: StringName in UiTheme.names():
 			var text: Color = UiTheme.colour(which, &"text")
 			var ground_colour: Color = UiTheme.colour(which, &"surface_corner")
@@ -187,16 +179,12 @@ func run() -> void:
 					exempt.append("%s %s %s %s" % [said, which, name, far])
 					continue
 				check(at_far >= 4.5, "%s %s: text reads 4.5:1 at the %s ground's farthest words %s: %.2f" % [said, which, name, far, at_far])
-			# The flat grounds: a group card's state word (dim) on GROUP_ALPHA, the Target/Door line's dim names on its pill,
-			# the fight line's words on its pill.
 			var surface: Color = UiTheme.colour(which, &"surface_corner")
 			var dim_word: Color = UiTheme.colour(which, &"text_dim")
-			for flat: Array in [["a group card's state word", dim_word, HudFade.GROUP_ALPHA], ["the Target line's name", dim_word,
-					HudFade.TARGET_PILL_ALPHA], ["the fight line's words", text, HudFade.FIGHT_PILL_ALPHA]]:
+			for flat: Array in [["a group card's state word", dim_word, HudFade.GROUP_ALPHA], ["the fight line's words", text, HudFade.FIGHT_PILL_ALPHA]]:
 				var reads_flat: float = contrast(flat[1], over_sand(surface, float(flat[2])))
 				figures.append("%s %s %s: %.1f" % [said, which, flat[0], reads_flat])
 				check(reads_flat >= 4.5, "%s %s: %s reads 4.5:1 on its ground: %.2f" % [said, which, flat[0], reads_flat])
-			# text_dim only where it reaches 4.5: every dim word standing on a ground.
 			var dim: Color = UiTheme.colour(which, &"text_dim")
 			for block: Control in [hud.frame, hud.info, console, hud.stats, hud.mode_row, hud.system]:
 				for node: Node in block.find_children("*", "Label", true, false):
@@ -213,6 +201,48 @@ func run() -> void:
 						continue
 					var reads: float = contrast(dim, over_sand(UiTheme.colour(which, &"surface_corner"), alpha))
 					check(reads >= 4.5, "%s %s: the dim words \"%s\" reach 4.5:1 on their ground: %.2f" % [said, which, label.text, reads])
+	await word_width(hud)
+	var group := GroupState.new()
+	hud.add_child(group)
+	var play_gate := SessionGate.playing_when(func() -> bool: return true)
+	hud.stats.bind(parts[0], parts[1], parts[2], func(_command: String) -> void: pass, play_gate)
+	hud.effects.flags.bind(parts[1], parts[0], group, play_gate)
+	hud.effects.bind((parts[0] as CharSheet).affects, hud.spell_buttons, func(_command: String) -> bool: return true, play_gate)
+	group.receive(Protocol.GROUP_SET, [{"id": 1, "name": "Tester", "type": "you", "poison": true}])
+	hud.effects.refresh()
+	hud.variables.bind(null, null, play_gate)
+	hud.variables.refresh()
+	hud.bind_sound(SoundSettings.new())
+	hud.layout(Vector2(1280, 800))
+	await process_frame
+	hud.grounds.refresh()
+	var lower_ground: Dictionary = {}
+	for entry: Dictionary in hud.grounds.shown:
+		if entry["name"] == &"lower_right":
+			lower_ground = entry
+	check(hud.variables.is_visible_in_tree() and not lower_ground.is_empty()
+		and hud.variables.get_global_rect().end.y <= (lower_ground["block"] as Rect2).position.y + 0.5,
+		"target and door pills stand above the dark lower-right corner block")
+	var poison_cell: Button = hud.effects.trouble_cells.get("poison")
+	var poison_box: StyleBoxFlat = poison_cell.get_theme_stylebox(&"normal") as StyleBoxFlat if poison_cell != null else null
+	check(poison_cell != null and poison_cell.visible and poison_box != null and poison_box.bg_color.a >= 0.7
+		and contrast(poison_cell.get_theme_color(&"font_color"), over_sand(poison_box.bg_color, poison_box.bg_color.a)) >= 4.5,
+		"trouble pill has dark backing and passes contrast over sand")
+	for map_case: Array in [[false, false, "minimap disabled"], [true, true, "large map"]]:
+		hud.minimap.visible = bool(map_case[0])
+		hud.map_large = bool(map_case[1])
+		hud.layout(Vector2(1280, 800))
+		await process_frame
+		hud.grounds.refresh()
+		var clock_ground: Dictionary = {}
+		for entry: Dictionary in hud.grounds.shown:
+			if entry["name"] == &"clock":
+				clock_ground = entry
+		var sound_rect: Rect2 = hud.sound_strip.get_global_rect()
+		check(not clock_ground.is_empty() and hud.sound_strip.is_visible_in_tree()
+			and (clock_ground["block"] as Rect2).encloses(sound_rect)
+			and hud.grounds.alpha_at(sound_rect.get_center()) > 0.0,
+			"%s: clock corner ground covers sound strip: %s in %s" % [map_case[2], sound_rect, clock_ground.get("block", Rect2())])
 	for line: String in figures:
 		print("  ", line)
 	if not exempt.is_empty():
@@ -224,7 +254,6 @@ func run() -> void:
 		print("PASS: the corner grounds deepen toward their corners, show no edge, leave the centre clear, and carry their words over daylight")
 	end_test(1 if failed else 0)
 
-## The box round the centre ellipse that (c) samples, as shares of the screen.
 class CentreShare:
 	const left: float = HudCorners.CENTRE.x - HudCorners.CENTRE_AXES.x
 	const top: float = HudCorners.CENTRE.y - HudCorners.CENTRE_AXES.y

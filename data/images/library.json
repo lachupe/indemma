@@ -1,6 +1,6 @@
 {
  "store": "storage/images",
- "count": 1057,
+ "count": 1068,
  "images": [
   {
    "id": "angmar/buildings/dark-fortress-tower",
@@ -19638,6 +19638,93 @@
    ]
   },
   {
+   "id": "things/prop/bow-rack-fletcher",
+   "file": "bow-rack-fletcher.png",
+   "sha256": "f3955f54299624f181a763fb7a950707152c86591e14419fbb3550c294c09ef8",
+   "made": "2026-12-13",
+   "provider": "gemini",
+   "model": "nano-banana-2",
+   "how": "import",
+   "prompt": "",
+   "settings": {},
+   "from": [],
+   "subject": "prop:bow-rack-fletcher",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "vis612-08-bow-rack-fletcher",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a27190-5a87-7451-b3b5-6c298cc31bff",
+     "credits": 15,
+     "at": "2026-12-13 23:40"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-13-visuals-batch2-inbox/02-bow-rack-fletcher.png"
+   ]
+  },
+  {
+   "id": "things/prop/bread-oven-brick",
+   "file": "bread-oven-brick.png",
+   "sha256": "13e83c1e0587295aa5a41cdf4b26df749464f66d1e2fa261bafc5d3db48d9f43",
+   "made": "2026-12-13",
+   "provider": "gemini",
+   "model": "nano-banana-2",
+   "how": "import",
+   "prompt": "",
+   "settings": {},
+   "from": [],
+   "subject": "prop:bread-oven-brick",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "vis612-06-bread-oven-brick",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a27168-4a7e-7378-a4d1-94a7b6a03c8e",
+     "credits": 15,
+     "at": "2026-12-13 22:57"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-13-visuals-batch1-inbox/06-bread-oven-brick.png"
+   ]
+  },
+  {
+   "id": "things/prop/butcher-block-cleaver",
+   "file": "butcher-block-cleaver.png",
+   "sha256": "f1ba01fe31136b840f5200db06990291176512a4f7a9659f622dc3f9d001e2f5",
+   "made": "2026-12-13",
+   "provider": "gemini",
+   "model": "nano-banana-2",
+   "how": "import",
+   "prompt": "",
+   "settings": {},
+   "from": [],
+   "subject": "prop:butcher-block-cleaver",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "vis612-05-butcher-block-cleaver",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a27167-8f04-725d-8fa2-64fcf30d9f12",
+     "credits": 15,
+     "at": "2026-12-13 22:56"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-13-visuals-batch1-inbox/05-butcher-block-cleaver.png"
+   ]
+  },
+  {
    "id": "things/prop/cave-door-iron",
    "file": "cave-door-iron.png",
    "sha256": "ecaf584834e63f5bb22ade8f22b3cc499d40acb787a12a6b24c1ae5d9c3c6559",
@@ -19886,6 +19973,35 @@
    ]
   },
   {
+   "id": "things/prop/fish-drying-rack",
+   "file": "fish-drying-rack.png",
+   "sha256": "4271a077f97900b7c2496e9c1f41571d5695e0a0f8866d134b4458ae2f32999f",
+   "made": "2026-12-13",
+   "provider": "gemini",
+   "model": "nano-banana-2",
+   "how": "import",
+   "prompt": "",
+   "settings": {},
+   "from": [],
+   "subject": "prop:fish-drying-rack",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "vis612-12-fish-drying-rack",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a27192-59a4-7047-9eea-a9cdb7ee3972",
+     "credits": 15,
+     "at": "2026-12-13 23:42"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-13-visuals-batch2-inbox/06-fish-drying-rack.png"
+   ]
+  },
+  {
    "id": "things/prop/ford-stepping-stones",
    "file": "ford-stepping-stones.png",
    "sha256": "746fce0e547617c31e123fc37068c7a31425a5411e44e54c6536415cfef29582",
@@ -20074,6 +20190,35 @@
    ]
   },
   {
+   "id": "things/prop/hitching-rail-timber",
+   "file": "hitching-rail-timber.png",
+   "sha256": "a4847e811a4d1bbe6b0eb50847069f97e2a6d831c3c96dc1affa38fee8fd7ec8",
+   "made": "2026-12-13",
+   "provider": "gemini",
+   "model": "nano-banana-2",
+   "how": "import",
+   "prompt": "",
+   "settings": {},
+   "from": [],
+   "subject": "prop:hitching-rail-timber",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "vis612-02-hitching-rail-timber",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a27164-aad4-7573-aba7-b554c3f263ac",
+     "credits": 15,
+     "at": "2026-12-13 22:54"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-13-visuals-batch1-inbox/02-hitching-rail-timber.png"
+   ]
+  },
+  {
    "id": "things/prop/hornet-nest-massive",
    "file": "hornet-nest-massive.png",
    "sha256": "2173c9faee5ee776386d300d741eed482272b01768f5666895a2e0481abb1031",
@@ -20195,6 +20340,93 @@
    ],
    "kept_at": [
     "indemma-image-prompts/docs/image-batches/urgent-inbox/011-landing-slab-water.png"
+   ]
+  },
+  {
+   "id": "things/prop/market-stall-canvas",
+   "file": "market-stall-canvas.png",
+   "sha256": "d7d060baca7768594aafb3e41e81238df6e9dfbe466e596c79048c82f48f3036",
+   "made": "2026-12-13",
+   "provider": "gemini",
+   "model": "nano-banana-2",
+   "how": "import",
+   "prompt": "",
+   "settings": {},
+   "from": [],
+   "subject": "prop:market-stall-canvas",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "vis612-01-market-stall-canvas",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a27163-3cbc-7373-8d7d-200fab0a71de",
+     "credits": 15,
+     "at": "2026-12-13 22:52"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-13-visuals-batch1-inbox/01-market-stall-canvas.png"
+   ]
+  },
+  {
+   "id": "things/prop/mine-cart-ore",
+   "file": "mine-cart-ore.png",
+   "sha256": "fa3026397197fe48c9aa02f66ab007d209ed32ebcddd6bc2d69484f688429995",
+   "made": "2026-12-13",
+   "provider": "gemini",
+   "model": "nano-banana-2",
+   "how": "import",
+   "prompt": "",
+   "settings": {},
+   "from": [],
+   "subject": "prop:mine-cart-ore",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "vis612-11-mine-cart-ore",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a27191-d9da-7722-bdab-95aaa44722f9",
+     "credits": 15,
+     "at": "2026-12-13 23:42"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-13-visuals-batch2-inbox/05-mine-cart-ore.png"
+   ]
+  },
+  {
+   "id": "things/prop/produce-crates-baskets",
+   "file": "produce-crates-baskets.png",
+   "sha256": "40943f48f3a984469468859856256ade61bceb1068dfb4afff673b69c14445f8",
+   "made": "2026-12-13",
+   "provider": "gemini",
+   "model": "nano-banana-2",
+   "how": "import",
+   "prompt": "",
+   "settings": {},
+   "from": [],
+   "subject": "prop:produce-crates-baskets",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "vis612-04-produce-crates-baskets",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a27166-d34b-716d-a0b2-857930e39ad0",
+     "credits": 15,
+     "at": "2026-12-13 22:55"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-13-visuals-batch1-inbox/04-produce-crates-baskets.png"
    ]
   },
   {
@@ -20448,6 +20680,35 @@
    ]
   },
   {
+   "id": "things/prop/tool-rack-workshop",
+   "file": "tool-rack-workshop.png",
+   "sha256": "29b8a2ce591b7525037b1a0713afbcc33ba59ff129d9b32a92f6c0ed892575d4",
+   "made": "2026-12-13",
+   "provider": "gemini",
+   "model": "nano-banana-2",
+   "how": "import",
+   "prompt": "",
+   "settings": {},
+   "from": [],
+   "subject": "prop:tool-rack-workshop",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "vis612-09-tool-rack-workshop",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a27190-da65-73d3-b47b-ccb52de4afa6",
+     "credits": 15,
+     "at": "2026-12-13 23:41"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-13-visuals-batch2-inbox/03-tool-rack-workshop.png"
+   ]
+  },
+  {
    "id": "things/prop/trail-step-module",
    "file": "trail-step-module.png",
    "sha256": "590b089479fcd24a1be47095a2ddfdb990d49b58fac885842947ffa9b501a6cf",
@@ -20476,6 +20737,64 @@
    ],
    "kept_at": [
     "indemma-image-prompts/docs/image-batches/urgent-inbox/009-trail-step-module.png"
+   ]
+  },
+  {
+   "id": "things/prop/wooden-bunk-barracks",
+   "file": "wooden-bunk-barracks.png",
+   "sha256": "47c9e2cbbe9e47d880aa03c492cf5b97358d7ec08c7b76f33144f104d6e96fd3",
+   "made": "2026-12-13",
+   "provider": "gemini",
+   "model": "nano-banana-2",
+   "how": "import",
+   "prompt": "",
+   "settings": {},
+   "from": [],
+   "subject": "prop:wooden-bunk-barracks",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "vis612-10-wooden-bunk-barracks",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a27191-595b-765f-9f75-434df0eab3c5",
+     "credits": 15,
+     "at": "2026-12-13 23:41"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-13-visuals-batch2-inbox/04-wooden-bunk-barracks.png"
+   ]
+  },
+  {
+   "id": "things/prop/woven-rug-floor",
+   "file": "woven-rug-floor.png",
+   "sha256": "7cc58a26397f120d23b9f09d8efce988328a6c03a87faedcf2de333d87d560ac",
+   "made": "2026-12-13",
+   "provider": "gemini",
+   "model": "nano-banana-2",
+   "how": "import",
+   "prompt": "",
+   "settings": {},
+   "from": [],
+   "subject": "prop:woven-rug-floor",
+   "verdict": "",
+   "notes": [],
+   "used_by": [
+    {
+     "tool": "meshy",
+     "job": "vis612-03-woven-rug-floor",
+     "step": "image3d",
+     "model": "meshy-t2.5",
+     "task": "01a27166-535c-7049-b4b7-aa620339de68",
+     "credits": 15,
+     "at": "2026-12-13 22:54"
+    }
+   ],
+   "kept_at": [
+    "mume3d-knowledge/generations/image-batches/2026-12-13-visuals-batch1-inbox/03-woven-rug-floor.png"
    ]
   },
   {

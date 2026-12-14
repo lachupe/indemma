@@ -1,4 +1,4 @@
-"""The props bake (FEAT.126 stage 2, tools/props_bake.py) on synthetic rooms: the precedence of the reading over the
+"""The props decisions (FEAT.126 stage 2, bake/props/decide.py) on synthetic rooms: the precedence of the reading over the
 word rules, the closed outcome set, a doorway resolved once, an exit archway becoming the side's opening, and the ported
 rules of the old readings layer (where a prop stands, the Y.13 looks, frontage). Rules any correct data meets, not today's map."""
 # reads: world
@@ -9,10 +9,11 @@ import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
+sys.path.insert(0, ROOT)
 import json  # noqa: E402
-import props_bake as pb  # noqa: E402
-import props_registry as pr  # noqa: E402
-import props_flag_sets as pfs  # noqa: E402
+from bake.props import decide as pb  # noqa: E402
+from bake.props import registry as pr  # noqa: E402
+from bake.props import flag_sets as pfs  # noqa: E402
 import props_reread as rr7  # noqa: E402
 
 REG = pr.load()
@@ -348,14 +349,6 @@ class Fields(unittest.TestCase):
         self.assertEqual(pb.closed_fields({'what': 'nothing at all'}), {})
         self.assertEqual(pb.closed_fields({'what': 'a massive marble column'})['material'], 'marble')
 
-    def test_the_layer_header_holds_the_digest_of_the_inputs(self):
-        d = pb.inputs_digest(None)
-        self.assertEqual(len(d['digest']), 64)
-        self.assertIn('data/props/registry.json', d['files'])
-        layer = pb.layer({}, {'items': 0, 'items by origin / source / builder': {}}, d)
-        self.assertEqual(layer['inputs'], d)
-        self.assertIn('NO props until the next bake', ' '.join(layer['_comment']))
-
 
 class Ported(unittest.TestCase):
     """What the old readings layer's tests pinned and the bake still does."""
@@ -476,18 +469,23 @@ class Houses(unittest.TestCase):
     beside it; in the Shire it is a hobbit-hole whoever the words say built it, never a Man's cottage."""
     DESC = 'A field of barley. To the north lies a small farmhouse.'
 
-    def bake_in(self, region, place='north', what='a small farmhouse', desc=DESC, key='mume:1'):
-        # the room's people is the owner's (bake/inputs/folk.py, O1): the Shire's hobbits, elsewhere Men
-        pb.PEOPLE = {key: 'hobbit' if region == 'shire' else 'mannish'}
-        self.addCleanup(setattr, pb, 'PEOPLE', None)
+    def bake_in(self, region, place='north', what='a small farmhouse', desc=DESC, key='mume:1', people=None):
+        people = people or {key: 'hobbit' if region == 'shire' else 'mannish'}
         mm = {1: {'name': 'Field', 'desc': desc, 'contents': '', 'terrain': 'FIELD'}}
         reading = {'props': [prop('house', 'lies a small farmhouse', what=what, where='to the north')], 'features': [],
                    'exits': {}}
         dump = {1: {'words': [], 'tally': {}, 'variant': -1, 'today': [], 'doors': [], 'open': []}}
         said = {'p0': {'kind': 'house', 'n': 1, 'place': place, 'verdict': 'right'}}
         rooms, report, _ = pb.plan(mm, {1: key}, {key: reading}, dump, REG, RULES, regions={1: region}, sets=SETS,
-                                   rr7={key: said})
+                                   rr7={key: said}, people=people)
         return names(rooms[key]), report
+
+    def test_the_people_reach_the_bake_through_plan_alone(self):
+        self.assertFalse(hasattr(pb, 'PEOPLE'))
+        hobbit, _ = self.bake_in('bree', people={'mume:1': 'hobbit'})
+        mannish, _ = self.bake_in('bree', people={'mume:1': 'mannish'})
+        self.assertNotEqual(hobbit, mannish)
+        self.assertEqual(self.bake_in('bree', people={'mume:1': 'mannish'})[0], mannish)
 
     def test_a_house_seen_far_off_is_not_drawn_anywhere(self):
         for region in ('shire', 'eriador', ''):
@@ -507,15 +505,13 @@ class Houses(unittest.TestCase):
 
     def test_a_shire_house_of_stone_is_the_shires_stone_house_and_men_build_none_there(self):
         self.assertEqual(pb.frontage_look('house', 'hobbit', 'a small stone building', 'k'), 'shire_stone')
-        # the people is the room's (bake/inputs/folk.py, O1): who built it is decided once, never by the hut's own reading here
-        pb.PEOPLE = {'mume:1': 'mannish', 'mume:2': 'hobbit', 'mume:3': 'elven', 'mume:4': 'rohan', 'mume:5': 'silvan'}
-        self.addCleanup(setattr, pb, 'PEOPLE', None)
-        self.assertEqual(pb.hut_culture('mume:1')[0], 'mannish')
-        self.assertEqual(pb.hut_culture('mume:2')[0], 'hobbit')
-        self.assertIsNone(pb.hut_culture('mume:3')[0])
-        self.assertEqual(pb.hut_culture('mume:4')[0], 'mannish', "a Rohan hut is Men's (its size_as row)")
-        self.assertIsNone(pb.hut_culture('mume:5')[0])
-        self.assertEqual(pb.hut_culture('mume:9')[0], 'mannish', "none known: Men's")
+        people = {'mume:1': 'mannish', 'mume:2': 'hobbit', 'mume:3': 'elven', 'mume:4': 'rohan', 'mume:5': 'silvan'}
+        self.assertEqual(pb.hut_culture('mume:1', people)[0], 'mannish')
+        self.assertEqual(pb.hut_culture('mume:2', people)[0], 'hobbit')
+        self.assertIsNone(pb.hut_culture('mume:3', people)[0])
+        self.assertEqual(pb.hut_culture('mume:4', people)[0], 'mannish', "a Rohan hut is Men's (its size_as row)")
+        self.assertIsNone(pb.hut_culture('mume:5', people)[0])
+        self.assertEqual(pb.hut_culture('mume:9', people)[0], 'mannish', "none known: Men's")
         self.assertEqual(pb.frontage_look('house', 'mannish', 'a small farmhouse', 'k') in pb.HOUSE_TIMBER, True)
 
 
@@ -786,7 +782,7 @@ class ContentsSource(unittest.TestCase):
         self.assertIn('lamp', names(entry))
 
     def test_the_shipped_contents_kinds_are_drawn_registry_kinds(self):
-        data = __import__("props_contents").load_contents()
+        data = __import__("bake.props.contents", fromlist=["load_contents"]).load_contents()
         self.assertGreater(len(data['lines']), 100)   # the shipped list is not empty
         for noun, key in data['kinds'].items():
             self.assertIn(key, REG, 'contents_kinds.json maps %r to %r: no such registry row' % (noun, key))

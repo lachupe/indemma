@@ -329,7 +329,8 @@ class Stops(unittest.TestCase):
         for name, fact in checks.GUARDS.items():
             self.assertTrue(callable(getattr(checks, name)))
             if fact:
-                self.assertIn("bake/edges/checks.py", [mirror["file"] for mirror in rows[fact]["mirrors"]], name)
+                listed = rows[fact].get("readers", []) + [mirror["file"] for mirror in rows[fact].get("mirrors", [])]
+                self.assertIn("bake/edges/checks.py", listed, name)
 
 
 class Report(unittest.TestCase):
@@ -417,11 +418,11 @@ class ReportParity(unittest.TestCase):
         self.assertIn("x: a through-way is closed", found["said.problems"]["samples"])
 
     def test_the_port_says_what_the_step_says(self):
-        with mock.patch.object(edges, "run", lambda map_folder, layout: edges.of_step(made_up(ROAD, True))):
-            table, said = edges_parity.said_by_python("", {})
+        with mock.patch.object(edges, "run", lambda map_folder, layout, people: edges.of_step(made_up(ROAD, True))):
+            table, said = edges_parity.said_by_python("", {}, {})
         self.assertEqual((said["report"].split("\n")[0], said["last"], said["problems"]), ("edges: 7", "7 edges, 0 doors, 6 asking the land", "none"))
         with mock.patch.object(edges, "run", mock.Mock(side_effect=checks.Problems(["a"]))):
-            table, said = edges_parity.said_by_python("", {})
+            table, said = edges_parity.said_by_python("", {}, {})
         self.assertEqual((table, said["problems"], said["lines"]), (None, "1 problems, nothing written", ["a", "1 problems, nothing written"]))
 
 

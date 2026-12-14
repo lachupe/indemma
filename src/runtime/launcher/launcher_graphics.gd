@@ -20,7 +20,7 @@ const PREVIEW_SUFFIX: String = ".preview"
 const MARK_KEYS: Array[String] = [StartPick.KEY, StartLadder.HELD_KEY]
 const PICKED: String = "Picked for this computer: %s."
 const UNFINISHED: String = "The last start did not finish."
-const LATER: String = "You can change this later under Game > Graphics."
+const LATER: String = "You can change this later under Settings › Graphics."
 
 var cfg_path: String = RendererChoice.CFG
 var record_path: String = StartLadder.RECORD

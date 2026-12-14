@@ -10,7 +10,7 @@ Kinds (keys by bake.shared.keys.overlay_keys() only):
     cell     `x,y,z` -> the sorted keys of the rooms there.
     room.rr  room_reading.load()'s record of the room (+ `id`): what the people step reads (D7: interpreted, until FIX.927's
              "exits as corrected" step exists and both steps read room + exit).
-    room.pm  pandora_match.load_mmapper()'s record (+ `id`): what the reading facts step reads.
+    room.pm  pandora_survey.load_mmapper()'s record (+ `id`): what the reading facts step reads.
     reading  the room's stored reading (bake.inputs.reading_store.load_readings()).
     entry    `<file under the project>#<section>#<key>` of the layers in LAYERS: a dict section one piece an entry, a list section
              `#%05d` by index, a scalar `=`; sections starting `_` skipped. Read through the reader the step uses (folk._read()).
@@ -99,12 +99,12 @@ def ingest(tx, map_path, readings_dir=None, project=PROJECT, say=print, sync=Tru
     """Every input into pieces (the module's kinds), in transaction `tx`. Returns an Ingested; its `changed` [(kind, key)] are the
     pieces whose bytes moved. Prints the counts per kind (pieces, changed). `sync` False (a step under the bake's driver, whose one
     ingest at the bake's start put the pieces, FEAT.517 F3): the inputs are read for the step, no piece is put."""
-    from bake.inputs import pandora_match as pm, room_reading
+    from bake.inputs import pandora_survey, room_reading
     from bake.shared import keys as keys_mod
     from bake.inputs.reading_store import load_readings
     readings_dir = readings_dir or os.path.join(project, "data", "world", "readings")
     mm_rr = room_reading.load(map_path)
-    mm_pm = pm.load_mmapper(map_path)
+    mm_pm = pandora_survey.load_mmapper(map_path)
     keys = keys_mod.overlay_keys(mm_rr)
     readings = load_readings(mm_pm, readings_dir)
     got = Ingested(mm_rr, mm_pm, keys, readings, project)

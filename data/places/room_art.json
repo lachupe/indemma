@@ -1,0 +1,277 @@
+{
+  "schema": 1,
+  "entries": [
+    {
+      "slug": "east-temple-main-hall",
+      "image": "res://assets/places/rooms/east-temple-main-hall.webp",
+      "title": "East Temple \u00b7 Main Hall",
+      "subtitle": "Obsidian pillars & brazier sanctuary",
+      "kind": "interior",
+      "credit": "Indemma Lookdev",
+      "rooms": [
+        "119746",
+        "5704"
+      ]
+    },
+    {
+      "slug": "east-temple-entrance-hall",
+      "image": "res://assets/places/rooms/east-temple-entrance-hall.webp",
+      "title": "East Temple \u00b7 Entrance Hall",
+      "subtitle": "Twin torches & iron threshold",
+      "kind": "interior",
+      "credit": "Indemma Lookdev",
+      "rooms": [
+        "103161"
+      ]
+    },
+    {
+      "slug": "east-temple-domed-chamber",
+      "image": "res://assets/places/rooms/east-temple-domed-chamber.webp",
+      "title": "Domed Chamber",
+      "subtitle": "Vaulted darkstone dome",
+      "kind": "interior",
+      "credit": "Indemma Lookdev",
+      "rooms": [
+        "5617"
+      ]
+    },
+    {
+      "slug": "east-temple-study",
+      "image": "res://assets/places/rooms/east-temple-study.webp",
+      "title": "High Priest Study",
+      "subtitle": "Candlelit desk & scrolls",
+      "kind": "interior",
+      "credit": "Indemma Lookdev",
+      "rooms": [
+        "5620"
+      ]
+    },
+    {
+      "slug": "east-temple-crypt",
+      "image": "res://assets/places/rooms/east-temple-crypt.webp",
+      "title": "Temple Crypt",
+      "subtitle": "Stone sarcophagi in shadow",
+      "kind": "interior",
+      "credit": "Indemma Lookdev",
+      "rooms": [
+        "5621"
+      ]
+    },
+    {
+      "slug": "east-temple-chamber-in-rock",
+      "image": "res://assets/places/rooms/east-temple-chamber-in-rock.webp",
+      "title": "Chamber in Rock",
+      "subtitle": "Carved subterranean gallery",
+      "kind": "interior",
+      "credit": "Indemma Lookdev",
+      "rooms": [
+        "5625"
+      ]
+    },
+    {
+      "slug": "east-temple-outside",
+      "image": "res://assets/places/rooms/east-temple-outside.webp",
+      "title": "Outside the East Temple",
+      "subtitle": "Black stone facade at dusk",
+      "kind": "vista",
+      "credit": "Indemma Lookdev",
+      "rooms": [
+        "5616"
+      ]
+    },
+    {
+      "slug": "bm-kings-hall",
+      "image": "res://assets/places/rooms/bm-kings-hall.webp",
+      "title": "Dwarven King's Hall",
+      "subtitle": "Carved granite colonnade & dais",
+      "kind": "interior",
+      "credit": "Dwarven Halls",
+      "rooms": [
+        "24"
+      ]
+    },
+    {
+      "slug": "bm-feast-hall",
+      "image": "res://assets/places/rooms/bm-feast-hall.webp",
+      "title": "Dwarven Feast Hall",
+      "subtitle": "Long oak tables & hearth glow",
+      "kind": "interior",
+      "credit": "Dwarven Halls",
+      "rooms": [
+        "113426"
+      ]
+    },
+    {
+      "slug": "bm-smithy",
+      "image": "res://assets/places/rooms/bm-smithy.webp",
+      "title": "Dwarven Smithy",
+      "subtitle": "Blazing forges & anvil row",
+      "kind": "interior",
+      "credit": "Dwarven Halls",
+      "rooms": [
+        "17648"
+      ]
+    },
+    {
+      "slug": "bm-workshops",
+      "image": "res://assets/places/rooms/bm-workshops.webp",
+      "title": "Dwarven Workshops",
+      "subtitle": "Artisan halls beneath stone",
+      "kind": "interior",
+      "credit": "Dwarven Halls",
+      "rooms": [
+        "1"
+      ]
+    },
+    {
+      "slug": "bm-hall-of-all-dwarves",
+      "image": "res://assets/places/rooms/bm-hall-of-all-dwarves.webp",
+      "title": "Hall of All Dwarves",
+      "subtitle": "Grand gathering hall",
+      "kind": "interior",
+      "credit": "Dwarven Halls",
+      "rooms": [
+        "104031"
+      ]
+    },
+    {
+      "slug": "bm-gabil-felak-cavern",
+      "image": "res://assets/places/rooms/bm-gabil-felak-cavern.webp",
+      "title": "Gabil Felak Cavern",
+      "subtitle": "Soaring vault & stone span",
+      "kind": "interior",
+      "credit": "Dwarven Halls",
+      "rooms": [
+        "62"
+      ]
+    },
+    {
+      "slug": "bm-traders-way",
+      "image": "res://assets/places/rooms/bm-traders-way.webp",
+      "title": "Traders' Way",
+      "subtitle": "Merchant galleries of Blue Mountains",
+      "kind": "interior",
+      "credit": "Dwarven Halls",
+      "rooms": [
+        "39"
+      ]
+    },
+    {
+      "slug": "bm-hall-of-rubies",
+      "image": "res://assets/places/rooms/bm-hall-of-rubies.webp",
+      "title": "Hall of Rubies",
+      "subtitle": "Gem-lit dwarven treasury",
+      "kind": "interior",
+      "credit": "Dwarven Halls",
+      "rooms": [
+        "31"
+      ]
+    },
+    {
+      "slug": "bm-felak-mahal",
+      "image": "res://assets/places/rooms/bm-felak-mahal.webp",
+      "title": "Felak Mahal",
+      "subtitle": "Deepstone ceremonial hall",
+      "kind": "interior",
+      "credit": "Dwarven Halls",
+      "rooms": [
+        "22"
+      ]
+    },
+    {
+      "slug": "bm-felak-baruk-axes",
+      "image": "res://assets/places/rooms/bm-felak-baruk-axes.webp",
+      "title": "Felak Baruk",
+      "subtitle": "Hall of the Axe-bearers",
+      "kind": "interior",
+      "credit": "Dwarven Halls",
+      "rooms": [
+        "18"
+      ]
+    },
+    {
+      "slug": "bm-felak-uzbadul-tapestries",
+      "image": "res://assets/places/rooms/bm-felak-uzbadul-tapestries.webp",
+      "title": "Felak Uzbadul",
+      "subtitle": "Woven banners along hewn rock",
+      "kind": "interior",
+      "credit": "Dwarven Halls",
+      "rooms": [
+        "27"
+      ]
+    },
+    {
+      "slug": "bm-dum-khazdul-homes",
+      "image": "res://assets/places/rooms/bm-dum-khazdul-homes.webp",
+      "title": "Dum Khazdul Homes",
+      "subtitle": "Terraced dwellings in the mountain",
+      "kind": "interior",
+      "credit": "Dwarven Halls",
+      "rooms": [
+        "97309"
+      ]
+    },
+    {
+      "slug": "bree-square-night",
+      "image": "res://assets/places/rooms/bree-square-night.webp",
+      "title": "Bree Square at Night",
+      "subtitle": "Wet cobblestones & inn lanterns",
+      "kind": "vista",
+      "credit": "Visuals POC",
+      "rooms": [
+        "117078",
+        "117064"
+      ]
+    },
+    {
+      "slug": "outdoor-campfire",
+      "image": "res://assets/places/rooms/outdoor-campfire.webp",
+      "title": "Roadside Campfire",
+      "subtitle": "Evening embers along the borderland",
+      "kind": "vista",
+      "credit": "Visuals POC",
+      "rooms": [
+        "106113",
+        "20790"
+      ]
+    },
+    {
+      "slug": "cave-torches",
+      "image": "res://assets/places/rooms/cave-torches.webp",
+      "title": "Torchlit Cavern",
+      "subtitle": "Warm light along damp stone",
+      "kind": "interior",
+      "credit": "Visuals POC",
+      "rooms": [
+        "102658"
+      ]
+    }
+  ],
+  "rooms": {
+    "119746": 0,
+    "5704": 0,
+    "103161": 1,
+    "5617": 2,
+    "5620": 3,
+    "5621": 4,
+    "5625": 5,
+    "5616": 6,
+    "24": 7,
+    "113426": 8,
+    "17648": 9,
+    "1": 10,
+    "104031": 11,
+    "62": 12,
+    "39": 13,
+    "31": 14,
+    "22": 15,
+    "18": 16,
+    "27": 17,
+    "97309": 18,
+    "117078": 19,
+    "117064": 19,
+    "106113": 20,
+    "20790": 20,
+    "102658": 21
+  }
+}

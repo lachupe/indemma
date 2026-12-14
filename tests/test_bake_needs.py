@@ -47,6 +47,19 @@ class NeedsBake(unittest.TestCase):
             self.assertEqual({step for step, _why in needs.needs_bake(tmp, out, seed)}, {"people", "world"})
         self.assertIsNone(needs.needs_bake(ROOT, os.path.join(ROOT, "no-such-folder")))
 
+    def test_a_props_rule_change_is_a_need(self):
+        from bake.shared import manifest as held
+        with tempfile.TemporaryDirectory() as tmp:
+            seed, out = self.project(tmp)
+            self.assertEqual(needs.needs_bake(tmp, out, seed), [])
+            for rel in held.step_row("props").data:
+                self.assertTrue(bake_inputs.is_bake(rel), rel)
+                path = os.path.join(tmp, rel)
+                was = open(path).read()
+                write(path, '{"moved": 1}\n')
+                self.assertTrue(needs.needs_bake(tmp, out, seed), rel)
+                write(path, was)
+
     def test_a_godot_step_change_is_a_need_and_a_version_alone_is_not(self):
         old = {"code": {"edges": "a", "world": "w"}, "code_files": {"edges": {"bake/steps/bake_edges.gd": "1"}, "world": {"bake/x.py": "1"}},
                "inputs": {}, "knobs": {}}
@@ -55,6 +68,22 @@ class NeedsBake(unittest.TestCase):
         new["code_files"]["edges"]["bake/steps/bake_edges.gd"] = "2"
         new["code"]["world"] = "v"
         self.assertEqual(needs.differences(old, new), [("edges", "code: bake/steps/bake_edges.gd")])
+
+    def test_a_file_leaving_a_step_is_no_need_and_a_file_joining_one_is(self):
+        before = {"code": {"census": "a"}, "code_files": {"census": {"bake/steps/x.gd": "1", "assets/ui/hud_theme.tres": "2"}}, "inputs": {}, "knobs": {}}
+        left = {"code": {"census": "b"}, "code_files": {"census": {"bake/steps/x.gd": "1"}}, "inputs": {}, "knobs": {}}
+        self.assertEqual(needs.differences(before, left), [])
+        self.assertEqual(needs.differences(left, before), [("census", "code: assets/ui/hud_theme.tres")])
+
+    def test_a_deferred_bake_holds_its_differences_and_no_others(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "bake_pending.json")
+            self.assertEqual(needs.beyond_pending([("census", "code: a.gd")], path), [("census", "code: a.gd")])
+            needs.defer([("census", "code: a.gd")], path)
+            self.assertEqual(needs.beyond_pending([("census", "code: a.gd")], path), [])
+            self.assertEqual(needs.beyond_pending([("census", "code: a.gd"), ("world", "code: b.py")], path), [("world", "code: b.py")])
+            needs.defer([("world", "code: b.py")], path)
+            self.assertEqual(needs.pending(path), [("census", "code: a.gd"), ("world", "code: b.py")])
 
     def test_a_scratch_argument_is_not_held(self):
         old = {"code": {}, "inputs": {"arg:settle": "a", "arg:map": "m"}, "knobs": {"PYTHONHASHSEED": "0"}}

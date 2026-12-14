@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import itertools
+
+from bake.shared import piece_runner
 from bake.edges import step as edges
 from bake.edges import edge_pieces
 from bake.edges import accents, checks, exits, frames, houses, kit_face, portals, records, runs, way_sides
@@ -23,6 +26,7 @@ UNKNOWN_ROOM = "room:"
 ROOM_TOKENS = (records.PAIRING, STREET)
 KIT_TABLE = "table:wall_kits"
 ALL = "*"
+POOL = "edges"
 FACT_TOKENS = reads.FACT + ":"
 ASKED = {
     "sky": lambda step, rid: step.sky.sky(rid),
@@ -333,10 +337,51 @@ def rooms_to_check(step, before, tokens):
     return {rid for rid, key in c.keys.items() if (READS, key) not in before or key in tokens or reads.room_token(records.PAIRING, key) in tokens}
 
 
-def checked(step, held, made_again, rooms, whole):
-    listed = list(held.paired() if whole else made_again.values())
+def checked(step, held, made_again, rooms):
+    listed = list(made_again.values())
     checks.stop(checks.found(step.catalogue, [held.raw(made) for made in listed], [held.emitted(made) for made in listed], held.clashes,
-                             None if whole else sorted(rooms, key=int)))
+                             sorted(rooms, key=int)))
+
+
+def woken_units(step, held, made_again, rooms):
+    made = {}
+    for found in made_again.values():
+        made.update(record_unit(held, found))
+    for rid in sorted(rooms, key=int):
+        made.update(room_unit(held, rid))
+    return made, len(held._emitted)
+
+
+def room_whole(held, own, rid):
+    step = held.step
+    facts = step.facts.held
+    count = len(facts)
+    made = {}
+    for found in own:
+        made.update(record_unit(held, found))
+    if rid in step.catalogue.rooms:
+        made.update(room_unit(held, rid))
+    raws = {edge_key(step, found): held.raw(found) for found in own}
+    return made, raws, list(itertools.islice(reversed(facts.items()), len(facts) - count))
+
+
+def whole_units(step, held):
+    listed = held.paired()
+    own = {}
+    for found in listed:
+        own.setdefault(found["a"], []).append(found)
+    order = sorted(set(step.catalogue.rooms) | set(own), key=int)
+    done = piece_runner.compute(POOL, order, lambda rid: room_whole(held, own.get(rid, ()), rid))
+    made, raws, facts = {}, {}, step.facts.held
+    for rid in order:
+        pieces, raw, decided = done[rid]
+        made.update(pieces)
+        raws.update(raw)
+        for token, fact in reversed(decided):
+            facts.setdefault(token, fact)
+    keys = [edge_key(step, found) for found in listed]
+    checks.stop(checks.found(step.catalogue, [raws[key] for key in keys], [made[("edge", key)] for key in keys], held.clashes, None))
+    return made, len(listed)
 
 
 def report(step, pieces):
@@ -359,13 +404,12 @@ def run(step, before=None, changed=ALL):
     listed = {edge_key(step, made) for made in held.paired()}
     pieces = {piece: value for piece, value in before.items()
               if piece[0] not in (edge_pieces.TABLE, "model") and not owner_gone(step, piece[0], piece[1], rooms, frames_woken, listed, made_again)}
-    made = {}
-    for found in made_again.values():
-        made.update(record_unit(held, found))
-    for rid in sorted(rooms, key=int):
-        made.update(room_unit(held, rid))
-    held_apart(step, held, pieces, made_again)
-    checked(step, held, made_again, rooms_to_check(step, before, tokens), whole)
+    if whole:
+        made, emitted = whole_units(step, held)
+    else:
+        made, emitted = woken_units(step, held, made_again, rooms)
+        held_apart(step, held, pieces, made_again)
+        checked(step, held, made_again, rooms_to_check(step, before, tokens))
     for frame in sorted(frames_woken):
         made.update(frame_unit(step, frame))
     pieces.update(made)
@@ -373,7 +417,7 @@ def run(step, before=None, changed=ALL):
         pieces[(KEPT, c.keys[rid])] = fact
     pieces.update(facts_of(step, kept, again, pieces))
     pieces.update(sums(step, held, pieces, kit_table_of(before, tokens, whole)))
-    return Run(pieces, rooms, frames_woken, set(made_again), tokens, len(step.facts.held), len(held._emitted))
+    return Run(pieces, rooms, frames_woken, set(made_again), tokens, len(step.facts.held), emitted)
 
 
 def table_of(step, pieces):

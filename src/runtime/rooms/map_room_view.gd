@@ -140,7 +140,7 @@ func begin_build(catalogue: MapCatalogue, overlay: MapOverlay, room_id: String, 
 	region = overlay.region_of(catalogue, id)
 	vegetation = clampf(float(patch.get("vegetation", 1.0)), 0.0, 4.0)
 	variant = TerrainPlacing.variant_of(catalogue, id, terrain, patch)
-	_tint = Color(str(patch.get("ground_color", RoomFloor.COLORS.get(terrain, RoomFloor.COLOUR_NONE))))
+	_tint = Color(str(patch.get("ground_color", Vocab.ground_colour(terrain))))
 	var colours: Array = Palette.for_room(patch)
 	lamp_source = RoomLamps.source(patch)
 	kit_tint = colours[0]
@@ -305,6 +305,8 @@ func build_ways_piece(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		if KnownWays.shown(catalogue, id, direction, DiscoveryPolicy.of(catalogue)):
 			RoomExits.build_exit_marker(self, catalogue, direction, WayShape.point(anchors["exit:" + direction]) + Vector3.UP)
 	build_way_fills()
+	RoomWindows.build(self, catalogue)
+	TownFacades.build(self, catalogue)
 	PathClimbs.build(self, catalogue)
 	if phases != null: phases.lap(RoomPhases.WAYS)
 	WayObject.hang_all(self, id, catalogue, overlay)

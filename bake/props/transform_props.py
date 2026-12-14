@@ -1,0 +1,106 @@
+"""Transformer `props` (FEAT.606): which props every room gets, decided from the whole reading and stored as pieces; no file is written
+(the game's overlay is made from the pieces by step 8, a Godot step is handed them in its own tmp/: bake/props/pieces.py).
+
+    python3 -m bake.props.transform_props --map=M [--readings=DIR] [--store=P] [--no-ingest]
+
+Reads: the room readings (`reading`), the rooms' records (`room.rr`), the people of every room (`people`, step 2p), the hand layers'
+room entries and the regions and the found layer's skies (`entry`), the map (the word rules' catalogue), and the data files the rules read
+(bake/folders.json, row `props`: the registry, the rules, the word lists, the reread, the fixture lines).
+
+Writes, per room (overlay key): `props_room` (the entry the overlay holds: `baked_props` and `variant`), `props_room_why` (what became of
+each reading prop, row and exit: its outcome; the word records dropped; the hand layers' say) and one `props_report` piece, `report`
+(the outcome tables). Reach: the whole map; a run puts per piece, read-on-write, so a changed rule, reading or hand entry moves the
+pieces of the rooms it reaches and no others.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+
+from bake.inputs import sky as room_sky
+from bake.inputs.transform import WHOLE_MAP
+from bake.props import amounts, contents, decide, registry, word_rules
+from bake.props.kinds import REPORT, REPORT_KEY, ROOM, WHY
+
+NAME = "props"
+INPUTS = ("room.rr", "reading", "entry", "people")
+REACH = WHOLE_MAP
+SKIPPABLE = True
+RUN = {"map": None}
+FOUND_SKY = "data/overlays/found.json#facts#sky"
+REGIONS = "data/overlays/regions.json#areas#"
+
+
+def all_calls(got):
+    return set(got.keys.values()) | {REPORT_KEY}
+
+
+def makers(kind, key, value):
+    return (key,)
+
+
+def entries_of(tx, prefixes):
+    out = {}
+    for piece in tx.keys("entry"):
+        if piece.startswith(prefixes):
+            out[piece] = tx.get("entry", piece)
+    return out
+
+
+def stamped(mm, keys, skies):
+    skies = room_sky.Skies(keys, {i: room.get("terrain", "") for i, room in mm.items()}, skies)
+    out = {}
+    for i, room in mm.items():
+        out[i] = dict(room, sky=skies.of(i))
+    return out
+
+
+def decisions(tx, got, map_path):
+    """(rooms, report, baked) of the map: plan() on the readings, the word rules, the people and the hand layers of the store."""
+    from bake.room_rules.room_facts.catalogue import Catalogue
+    from bake.inputs import room_reading as rr
+    hand_prefixes = tuple("data/overlays/%s#rooms#" % name for name in decide.HAND_LAYERS)
+    hand = decide.hand_rooms(entries_of(tx, hand_prefixes))
+    skies = tx.get("entry", FOUND_SKY) or {}
+    mm = stamped(got.mm_rr, got.keys, skies)
+    area_region = {piece[len(REGIONS):]: str(v.get("region", "")) for piece, v in entries_of(tx, (REGIONS,)).items() if isinstance(v, dict)}
+    readings = tx.all("reading")
+    regions = {i: area_region.get(rr.area_of(mm, i), "") for i in got.keys if got.keys[i] in readings}
+    people = {key: str(v.get("people", "")) for key, v in tx.all("people").items()}
+    catalogue = Catalogue.read(map_path)
+    with open(decide.RULES, encoding="utf-8") as handle:
+        rules = json.load(handle)
+    return decide.plan(mm, dict(got.keys), readings, word_rules.Answers(catalogue), registry.load(), rules, hand, regions,
+                       registry.flag_sets(), amounts.load_rr7(), contents.load_contents(), people)
+
+
+def compute(calls, tx, got):
+    rooms, report, baked = decisions(tx, got, RUN["map"])
+    out = {(REPORT, REPORT_KEY): report}
+    for i, room in baked.items():
+        key = got.keys[i]
+        out[(ROOM, key)] = rooms[key]
+        out[(WHY, key)] = {"records": room.records, "dropped": [list(d) for d in room.dropped]}
+    return out
+
+
+def export(tx, got, out, say=print):
+    report = tx.get(REPORT, REPORT_KEY) or {}
+    say("props: %d rooms, %d items" % (report.get("rooms baked", 0), report.get("items", 0)))
+    return report.get("rooms baked", 0)
+
+
+def main(argv=None):
+    from bake.inputs import transform
+    from bake.shared import paths
+    if argv is None:
+        argv = sys.argv[1:]
+    parser = argparse.ArgumentParser(add_help=False)
+    parser.add_argument("--map", default=None)
+    RUN["map"] = parser.parse_known_args(argv)[0].map or paths.map_path()
+    return transform.main(sys.modules[__name__], "Every room's props decided from the readings and the word rules, as pieces.", "", argv)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

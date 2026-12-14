@@ -30,6 +30,7 @@ extends PanelContainer
 
 ## The window was dismissed by ×, Escape or its Details icon.
 signal closed
+signal lightbox_changed
 
 ## Where the window stands from the card's right edge, and its least size.
 const GAP: float = 6.0
@@ -144,13 +145,18 @@ class FieldRow extends Container:
 
 	var _last_minimum := Vector2(-1.0, -1.0)
 
+const TAB_OVERVIEW: StringName = &"overview"
+const TAB_INSPECTOR: StringName = &"inspector"
+
 var title := HudStyle.label("Room details", HudStyle.WINDOW_SIZE, &"title")
 var pin_button := Button.new()
-## One Copy menu: as text, and as JSON with the Developer menu on (FEAT.437).
 var copy_button := MenuButton.new()
-## FIX.776 R1: without the Developer menu a plain Copy (as text; it says "Copied"), the menu of formats only with it.
 var copy_plain := Button.new()
 var close_button := Button.new()
+var tab_row := HBoxContainer.new()
+var overview_tab := Button.new()
+var inspector_tab := Button.new()
+var active_tab: StringName = TAB_OVERVIEW
 var scroll := ScrollContainer.new()
 ## The dossier as the window draws it: the columns, the groups and the prose, one column down the scroll.
 var groups := VBoxContainer.new()
@@ -168,6 +174,12 @@ var open_folds: Dictionary[String, bool] = {DEVELOPER_FOLD: true}
 ## The dossier shown (RoomDossier's shape), and the size the user dragged it to (zero for none yet).
 var dossier: Dictionary = {}
 var chosen_size := Vector2.ZERO
+var art_lightbox: PanelContainer = null
+var _lightbox_host: Control = null
+var _lightbox_title: Label = null
+var _lightbox_sub: Label = null
+var _lightbox_tex: TextureRect = null
+var _lightbox_close: Button = null
 
 func _init() -> void:
 	name = "RoomDetailsWindow"
@@ -207,6 +219,19 @@ func _init() -> void:
 	formats.add_item("Copy as text", COPY_TEXT)
 	formats.add_item("Copy as JSON", COPY_JSON)
 	formats.id_pressed.connect(func(id: int) -> void: copy(id == COPY_JSON))
+	tab_row.name = "DetailTabs"
+	tab_row.add_theme_constant_override("separation", 6)
+	tab_row.visible = false
+	for pair: Array in [[overview_tab, "Overview", TAB_OVERVIEW], [inspector_tab, "Inspector", TAB_INSPECTOR]]:
+		var tab: Button = pair[0]
+		tab.name = str(pair[1]) + "Tab"
+		tab.toggle_mode = true
+		tab.focus_mode = Control.FOCUS_NONE
+		HudStyle.framed_button(tab, str(pair[1]), HudStyle.SMALL_SIZE)
+		var target: StringName = pair[2]
+		tab.pressed.connect(func() -> void: select_tab(target))
+		tab_row.add_child(tab)
+	column.add_child(tab_row)
 	show_formats()
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
@@ -231,11 +256,87 @@ func _init() -> void:
 
 ## The shared dismissal path. True means this window took the action; callers consume Escape only then.
 func dismiss() -> bool:
+	if close_art_lightbox():
+		return true
 	if not is_visible_in_tree():
 		return false
 	hide()
 	closed.emit()
 	return true
+
+func set_lightbox_host(host: Control) -> void:
+	_lightbox_host = host
+	if art_lightbox != null and is_instance_valid(art_lightbox) and host != null and art_lightbox.get_parent() != host:
+		if art_lightbox.get_parent() != null:
+			art_lightbox.get_parent().remove_child(art_lightbox)
+		host.add_child(art_lightbox)
+
+func lightbox_visible() -> bool:
+	return art_lightbox != null and is_instance_valid(art_lightbox) and art_lightbox.visible
+
+static func texture_from(art: Dictionary) -> Texture2D:
+	var given: Variant = art.get("texture")
+	return given if given is Texture2D else null
+
+func open_art_lightbox(art: Dictionary) -> void:
+	var tex: Texture2D = texture_from(art)
+	if tex == null:
+		return
+	_ensure_lightbox()
+	_lightbox_title.text = str(art.get("title", "Room artwork"))
+	var sub: String = str(art.get("subtitle", ""))
+	var credit: String = str(art.get("credit", ""))
+	_lightbox_sub.text = sub if credit.is_empty() else ("%s · %s" % [sub, credit] if not sub.is_empty() else credit)
+	_lightbox_sub.visible = not _lightbox_sub.text.is_empty()
+	_lightbox_tex.texture = tex
+	var host: Control = _lightbox_host if _lightbox_host != null else self
+	var screen: Vector2 = host.get_viewport_rect().size if host.is_inside_tree() else Vector2(1600.0, 900.0)
+	var box_w: float = minf(800.0, screen.x - 64.0)
+	var box_h: float = minf(600.0, screen.y - 64.0)
+	art_lightbox.size = Vector2(box_w, box_h)
+	art_lightbox.global_position = (screen - art_lightbox.size) * 0.5
+	art_lightbox.visible = true
+	DialogStack.front(art_lightbox)
+	lightbox_changed.emit()
+
+func close_art_lightbox() -> bool:
+	if art_lightbox == null or not is_instance_valid(art_lightbox) or not art_lightbox.visible:
+		return false
+	art_lightbox.hide()
+	lightbox_changed.emit()
+	return true
+
+func _ensure_lightbox() -> void:
+	if art_lightbox != null and is_instance_valid(art_lightbox):
+		return
+	art_lightbox = PanelContainer.new()
+	art_lightbox.name = "RoomArtLightbox"
+	art_lightbox.visible = false
+	art_lightbox.top_level = true
+	art_lightbox.mouse_filter = Control.MOUSE_FILTER_STOP
+	HudStyle.window_ground(art_lightbox, HudStyle.WINDOW_MARGIN)
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 8)
+	art_lightbox.add_child(box)
+	_lightbox_title = HudStyle.help_label("", HudStyle.BODY_SIZE, &"title")
+	_lightbox_sub = HudStyle.label("", HudStyle.SMALL_SIZE, &"text_dim")
+	_lightbox_tex = TextureRect.new()
+	_lightbox_close = HudStyle.close_button()
+	_lightbox_close.name = "Close"
+	_lightbox_close.tooltip_text = "Close artwork"
+	box.add_child(HudStyle.window_head(_lightbox_title, close_art_lightbox, [], _lightbox_close))
+	_lightbox_tex.name = "LightboxImage"
+	_lightbox_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	_lightbox_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	_lightbox_tex.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_lightbox_tex.size_flags_vertical = Control.SIZE_EXPAND_FILL
+	_lightbox_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(_lightbox_tex)
+	_lightbox_sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	box.add_child(_lightbox_sub)
+	var host: Control = _lightbox_host if _lightbox_host != null else self
+	host.add_child(art_lightbox)
+	DialogStack.join(art_lightbox, close_art_lightbox)
 
 ## Fallback for standalone cards; the HUD's early input routing also handles Escape while fields have focus.
 func _unhandled_key_input(event: InputEvent) -> void:
@@ -250,20 +351,36 @@ func show_dossier(shown: Dictionary, force: bool = false) -> void:
 	dossier = shown
 	write()
 
-## The developer sections on or off.
 func set_developer(on: bool) -> void:
 	if on == developer:
 		return
 	developer = on
+	if not developer:
+		active_tab = TAB_OVERVIEW
 	show_formats()
 	write()
 
-## Copy: a plain button (as text) with the Developer menu off; the menu of formats, JSON in it, with it on (FIX.454
-## keeps the file words a developer's; FIX.776 R1: no menu of one live item and a greyed one).
+func select_tab(tab: StringName) -> void:
+	var wanted: StringName = tab if developer else TAB_OVERVIEW
+	if wanted == active_tab:
+		_refresh_tabs()
+		return
+	active_tab = wanted
+	_refresh_tabs()
+	write()
+
+func _refresh_tabs() -> void:
+	tab_row.visible = developer
+	overview_tab.set_pressed_no_signal(active_tab == TAB_OVERVIEW)
+	inspector_tab.set_pressed_no_signal(active_tab == TAB_INSPECTOR)
+	HudStyle.tint(overview_tab, &"title" if active_tab == TAB_OVERVIEW else &"text_dim")
+	HudStyle.tint(inspector_tab, &"title" if active_tab == TAB_INSPECTOR else &"text_dim")
+
 func show_formats() -> void:
 	copy_button.visible = developer
 	copy_plain.visible = not developer
 	copy_plain.text = "Copy"
+	_refresh_tabs()
 
 ## Whether Copy offers JSON now.
 func offers_json() -> bool:
@@ -309,22 +426,28 @@ func write_title() -> void:
 	var named: String = str(dossier.get("name", ""))
 	title.text = ("Room details" if named.is_empty() else named) + ("  (pinned)" if pinned else "")
 
-## The dossier as the window shows it (FEAT.27): the general part first -- MMapper's own data in columns, the exits
-## with their ways per direction, then the note, the description and the saved contents on the width -- and the
-## developer's part behind its divider, in columns of its own.
 func write() -> void:
 	write_title()
+	_refresh_tabs()
 	for child: Node in groups.get_children():
 		groups.remove_child(child)
 		child.queue_free()
-	var sections: Array = dossier.get("sections", []) if developer else player_sections(dossier.get("sections", []))
+	var inspect_view: bool = developer and active_tab == TAB_INSPECTOR
+	var sections: Array = dossier.get("sections", []) if inspect_view else player_sections(dossier.get("sections", []))
 	if sections.is_empty():
 		var empty := HudStyle.label("Nothing known of this room.", TEXT_SIZE, &"text_dim")
 		empty.mouse_filter = Control.MOUSE_FILTER_PASS
 		groups.add_child(empty)
 		return
+	if not inspect_view:
+		var art: Variant = dossier.get("art")
+		if art is Dictionary and texture_from(art as Dictionary) != null:
+			groups.add_child(_hero_banner(art as Dictionary))
 	var ways: Dictionary = _ways_by_direction(sections)
-	var extras: Dictionary = _inline_additions(sections) if developer else {}
+	var extras: Dictionary = _inline_additions(sections) if inspect_view else {}
+	if inspect_view:
+		_write_inspector(sections, ways, extras)
+		return
 	var short: Array[Dictionary] = []
 	var wide: Array[Dictionary] = []
 	for section: Variant in sections:
@@ -338,12 +461,10 @@ func write() -> void:
 			short.append(one)
 		else:
 			wide.append(one)
-	# The window opens on the description (FIX.454), then the exits; who is here and the services under them; then the
-	# rest of the short fields, the other prose, and what is drawn, folded (FEAT.437).
 	for title_now: String in ["Description", "Exits"]:
 		for section: Dictionary in wide:
 			if str(section.get("title", "")) == title_now:
-				groups.add_child(_exits_group(section, ways) if title_now == "Exits" else _prose_group(section))
+				groups.add_child(_exits_group(section, ways) if title_now == "Exits" else _prose_group(section, true))
 	var people: Array[Dictionary] = []
 	var rest: Array[Dictionary] = []
 	for section: Dictionary in short:
@@ -362,14 +483,88 @@ func write() -> void:
 		if named in FOLDED_SECTIONS:
 			groups.add_child(fold(named, _prose_group(section), fold_words(section)))
 		else:
-			groups.add_child(_prose_group(section))
-	if not developer:
-		return
-	var developer_part := VBoxContainer.new()
-	developer_part.add_theme_constant_override("separation", 10)
-	developer_part.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	groups.add_child(fold(DEVELOPER_FOLD, developer_part, "", true))
-	_fill_developer(developer_part, sections, extras)
+			groups.add_child(_prose_group(section, named == "Note"))
+
+func _hero_banner(art: Dictionary) -> Control:
+	var card := PanelContainer.new()
+	card.name = "PlaceArtHero"
+	card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_soft", 0.0, true))
+	card.clip_contents = true
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 0)
+	col.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	card.add_child(col)
+	var frame := Control.new()
+	frame.name = "HeroFrame"
+	frame.custom_minimum_size.y = 176.0
+	frame.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	frame.clip_contents = true
+	frame.mouse_filter = Control.MOUSE_FILTER_STOP
+	frame.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	frame.tooltip_text = "Open full artwork"
+	frame.gui_input.connect(func(ev: InputEvent) -> void:
+		var mb := ev as InputEventMouseButton
+		if mb != null and mb.pressed and mb.button_index == MOUSE_BUTTON_LEFT:
+			open_art_lightbox(art)
+			frame.accept_event())
+	col.add_child(frame)
+	var tex := TextureRect.new()
+	tex.name = "HeroImage"
+	tex.set_anchors_preset(Control.PRESET_FULL_RECT)
+	tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	tex.texture = texture_from(art)
+	tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	frame.add_child(tex)
+	var bar := PanelContainer.new()
+	bar.add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 8.0, false, 0.85))
+	col.add_child(bar)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 8)
+	bar.add_child(row)
+	var words := VBoxContainer.new()
+	words.add_theme_constant_override("separation", 0)
+	words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	row.add_child(words)
+	var head := HudStyle.text(str(art.get("title", "")), HudStyle.SMALL_SIZE, &"title")
+	head.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	words.add_child(head)
+	var sub_text: String = str(art.get("subtitle", ""))
+	if not sub_text.is_empty():
+		var sub := HudStyle.text(sub_text, HudStyle.TINY_SIZE, &"text_dim")
+		sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		words.add_child(sub)
+	var expand := Button.new()
+	expand.name = "ExpandArt"
+	HudStyle.framed_button(expand, "Expand", HudStyle.TINY_SIZE)
+	expand.focus_mode = Control.FOCUS_NONE
+	expand.tooltip_text = "Open full artwork"
+	expand.pressed.connect(func() -> void: open_art_lightbox(art))
+	row.add_child(expand)
+	return card
+
+func _write_inspector(sections: Array, ways: Dictionary, extras: Dictionary) -> void:
+	var dev_part := VBoxContainer.new()
+	dev_part.add_theme_constant_override("separation", 10)
+	dev_part.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	groups.add_child(fold(DEVELOPER_FOLD, dev_part, "", true))
+	_fill_developer(dev_part, sections, extras)
+	var raw_short: Array[Dictionary] = []
+	for section: Variant in sections:
+		if not section is Dictionary:
+			continue
+		var one: Dictionary = section
+		var named: String = str(one.get("title", ""))
+		if bool(one.get("developer", false)) or named == "Ways" or named in DEVELOPER_SECTIONS:
+			continue
+		if named == "Exits":
+			groups.add_child(_exits_group(one, ways))
+		elif named in SHORT_SECTIONS:
+			raw_short.append(one)
+	var columns: Control = _columns(raw_short, extras)
+	if columns != null:
+		groups.add_child(columns)
 
 ## The developer's part, behind its fold (FEAT.437): its short sections in columns, then its long ones.
 func _fill_developer(into: VBoxContainer, sections: Array, extras: Dictionary) -> void:
@@ -404,6 +599,7 @@ func fold(named: String, content: Control, words: String = "", rule: bool = fals
 	head.focus_mode = Control.FOCUS_NONE
 	head.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	HudStyle.bare_button(head, "", NOTE_SIZE if rule else HEADING_SIZE)
+	head.add_theme_stylebox_override("pressed", StyleBoxEmpty.new())
 	HudStyle.tint(head, &"accent" if rule else &"title")
 	var label: String = ("── %s ──" % named) if rule else named.to_upper()
 	var open: bool = bool(open_folds.get(named, false))
@@ -535,9 +731,7 @@ func _field(label: String, value: String, title: String, note: String, value_col
 		box.add_child(under)
 	return box
 
-## The prose (the note, the description, the saved contents) on the window's width (FEAT.27): the words whole and
-## selectable, the meaning of each as the tooltip.
-func _prose_group(section: Dictionary) -> Control:
+func _prose_group(section: Dictionary, proportional: bool = false) -> Control:
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 3)
 	box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -556,8 +750,9 @@ func _prose_group(section: Dictionary) -> Control:
 		words.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		words.mouse_filter = Control.MOUSE_FILTER_PASS
 		words.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		words.add_theme_font_override("normal_font", HudStyle.monospace())
-		words.add_theme_font_size_override("normal_font_size", TEXT_SIZE)
+		if not proportional:
+			words.add_theme_font_override("normal_font", HudStyle.monospace())
+		words.add_theme_font_size_override("normal_font_size", HudStyle.BODY_SIZE if proportional else TEXT_SIZE)
 		words.add_theme_color_override("default_color", HudStyle.ink(null, &"text"))
 		words.text = str(one.get("value", ""))
 		var help := HelpBox.new(RoomDossier.help_for(named, str(one.get("label", ""))))

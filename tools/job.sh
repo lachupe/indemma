@@ -4,7 +4,8 @@
 #   tools/job.sh run NAME -- COMMAND...     run COMMAND here, recorded as NAME; its exit code is returned
 #   tools/job.sh start NAME -- COMMAND...   start COMMAND detached (tools/lib/detach.sh: it outlives this shell and the ssh that
 #                                           started it; its output goes to <storage>/jobs/NAME.log) and return at once.
-#                                           Then: tools/wait_for.sh NAME
+#                                           Then: tools/wait_for.sh NAME. A stop of the job (SIGTERM, SIGINT or SIGHUP to its pid in
+#                                           `job.sh list`) is passed to COMMAND as SIGTERM, and the job ends when COMMAND has ended.
 #   tools/job.sh run|start --when-free NAME -- COMMAND...
 #                                           the same, but COMMAND waits in the machine's one job queue first: it starts when it
 #                                           is first of the live waiters (first come, first served by its queue record, never by
@@ -27,7 +28,7 @@ here="$(cd "$(dirname "$0")/.." && pwd)"
 source "$here/tools/lib/job.sh"
 source "$here/tools/lib/machine.sh"
 command="${1:-}"; (( $# )) && shift
-usage() { sed -n '2,24p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
+usage() { sed -n '2,25p' "$0" | sed 's/^# \{0,1\}//'; exit 2; }
 older="" stop=0 name=""
 case "$command" in
   run|start)
@@ -58,8 +59,8 @@ case "$command" in
       trap "job_end 143; exit 143" TERM INT HUP
       [[ -z "$JOB_WHEN_FREE" ]] || job_queue_wait "$name" || { job_end 1; exit 1; }
       "$@" & child=$!
-      trap "kill -TERM $child 2>/dev/null; job_end 143; exit 143" TERM INT HUP
-      wait "$child"; code=$?
+      trap "kill -TERM $child 2>/dev/null" TERM INT HUP
+      while :; do wait "$child"; code=$?; kill -0 "$child" 2>/dev/null || break; done
       echo "job.sh: $name ended with exit $code after $SECONDS s: $what"
       job_end "$code"; exit "$code"' \
       job "$here" "$name" "$dir/$name.log" "$what" "$@" > "$dir/$name.log" 2>&1

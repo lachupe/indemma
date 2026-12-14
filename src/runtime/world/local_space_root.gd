@@ -384,7 +384,7 @@ func terrain_colour(terrain: String) -> Color:
 	var patch: Variant = overlay.terrains().get(terrain) if overlay != null else null
 	if patch is Dictionary and (patch as Dictionary).has("ground_color"):
 		return Color(str((patch as Dictionary)["ground_color"]))
-	return Color(str(GroundKinds.COLOURS.get(terrain, GroundKinds.COLOUR_NONE)))
+	return Color(Vocab.ground_colour(terrain))
 
 func build_cap() -> void:
 	if wanted.is_empty() or not DiscoveryPolicy.of(catalogue).space_drawn(catalogue, space):
@@ -449,7 +449,7 @@ func build_cap() -> void:
 	var known: bool = catalogue.rooms.has(entered_from)
 	var country: String = catalogue.field(entered_from, "terrain", "FIELD") if known else "FIELD"
 	var turf: Color = Color(str((overlay.resolve(catalogue, entered_from) if known else {}).get("ground_color",
-		RoomFloor.COLORS.get(country, "6a7357"))))
+		Vocab.ground_colours().get(country, Vocab.ground_colour("FIELD")))))
 	var outside: Dictionary = look()
 	var shown: Dictionary = {"rock_colour": rock_colour(outside["tint"] as Color), "turf_colour": turf * Color(1.04, 1.06, 1.0),
 		"tint": (outside["tint"] as Color) * Color(0.86, 0.85, 0.84), "saturation": outside["saturation"]}
@@ -788,6 +788,8 @@ func build_shell() -> void:
 	var moved: Vector2 = record.get("model_shift", Vector2.ZERO)
 	made.position += Vector3(moved.x, 0.0, moved.y)
 	made.set_meta("shell", true)
+	made.refresh_extent()
+	made.attach_inhabited_porch(str(record.get("icon", record.get("family", "house"))), record)
 	shell = made
 
 func under_shell_ground() -> Node3D:
@@ -878,8 +880,8 @@ func build_ground() -> void:
 	var placed: Transform3D = layout.frame_transform(space) if display == "miniature" else RectIndex.footprint_transform(layout, space)
 	ground.transform = placed.affine_inverse()
 	var terrain: String = FootRead.ground_terrain(catalogue, record, outside)
-	var tint := Color(str(RoomFloor.COLORS.get(terrain, "73796c"))) if FootRead.stated_ground(record) \
-		else Color(str(overlay.resolve(catalogue, outside).get("ground_color", RoomFloor.COLORS.get(terrain, "73796c"))))
+	var tint := Color(Vocab.ground_colour(terrain)) if FootRead.stated_ground(record) \
+		else Color(str(overlay.resolve(catalogue, outside).get("ground_color", Vocab.ground_colour(terrain))))
 	var holes: Array[Rect2] = []
 	if display == "miniature":
 		for id: String in wanted:

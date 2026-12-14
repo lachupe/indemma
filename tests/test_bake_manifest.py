@@ -138,6 +138,35 @@ class Declaration(unittest.TestCase):
         kernels = {os.path.basename(k) for k in manifest.kernels(manifest.code_files("world_bake"))}
         self.assertTrue({"story_sweeps.c", "mountain_kernels.cpp"} <= kernels, kernels)
 
+    def test_a_key_holds_only_the_kernels_its_code_loads(self):
+        """A new kernel no module of a step loads leaves that step's key alone: plate_fit.c (e328f03b50) changed the story, mountain and
+        surface keys too while every kernel beside native.py was in every key that held it."""
+        with tempfile.TemporaryDirectory() as tmp:
+            def write(name, text):
+                with open(os.path.join(tmp, name), "w") as handle:
+                    handle.write(text)
+            write("native.py", "def library(name, kind='c'):\n    return name\n\n\ndef one():\n    return library('one')\n\n\n"
+                               "def two():\n    return library('two', 'c++')\n")
+            write("one.c", "int one;\n")
+            write("two.cpp", "int two;\n")
+            write("a.py", "import native\n\n\ndef run():\n    return native.one()\n")
+            write("b.py", "from native import two\n")
+            write("c.py", "from native import library\n\n\ndef run():\n    return library('one')\n")
+            write("d.py", "import native\n\n\ndef run():\n    return native.kernel_status('one')\n")
+            native = os.path.join(tmp, "native.py")
+
+            def held(module):
+                return [os.path.basename(k) for k in manifest.kernels([native, os.path.join(tmp, module)])]
+            self.assertEqual(held("a.py"), ["one.c"])
+            self.assertEqual(held("b.py"), ["two.cpp"])
+            self.assertEqual(held("c.py"), ["one.c"])
+            self.assertEqual(held("d.py"), [])
+            self.assertEqual(manifest.kernels([os.path.join(tmp, "a.py")]), [], "no kernel without native.py")
+            write("three.c", "int three;\n")
+            self.assertEqual(held("a.py"), ["one.c"], "an unrelated new kernel stays out of the key")
+        layout = {os.path.basename(k) for k in manifest.kernels(manifest.code_files(*manifest.CODE["layout"]))}
+        self.assertEqual(layout, {"plate_fit.c"}, "the layout step loads only the plate fit")
+
     def test_the_kind_of_a_change(self):
         triggers = bake_inputs.trigger_paths()
         for path in ("data/overlays/heights_hand.json", "data/overlays/land_hand.json", "data/overlays/found.json", "bake/water/water_bake.py",
@@ -145,8 +174,7 @@ class Declaration(unittest.TestCase):
                      "bake/planes/planes_faces.py", "bake/shared/story_sweeps.c", "bake/shared/mountain_kernels.cpp", "data/sides/barrier_words.json",
                      "data/world/readings/bree.jsonl.gz"):
             self.assertTrue(bake_inputs.is_bake(path, triggers), path)
-        # BAKE.10 G1: the Godot reach is its own kind, not a bake trigger
-        for path in ("bake/ground/ground_ways.gd", "bake/steps/bake_load.gd", "src/shared/map/map_overlay.gd", "project.godot"):
+        for path in ("bake/room_tiles/room_emit.gd", "bake/steps/bake_step.gd", "src/shared/map/map_overlay.gd", "project.godot"):
             self.assertFalse(bake_inputs.is_bake(path, triggers), path)
             self.assertEqual(bake_inputs.kind_of_path(path, triggers), "godot", path)
         for path in ("data/world/exits.json", "data/world/world.json", "data/world/height_fine.bin", "bake/needs.py", "bake/tools/verify.py",
@@ -292,18 +320,18 @@ class QuickStamp(unittest.TestCase):
     def test_a_godot_output_sum_moves_the_stamp_and_godot_code_does_not(self):
         with tempfile.TemporaryDirectory() as root:
             self.project(root, {"settle": "a", "census": "b", "ledges": "c"})
-            held = manifest.stamp_code(root)
+            held = manifest.stamp_code(os.path.join(root, "data", "world", "manifest.json"))
             self.assertEqual([held["godot " + n] for n in ("settle", "census", "ledges")], ["a", "b", "c"])
             with mock.patch.object(manifest, "code_keys", side_effect=AssertionError("the stamp must not hold the Godot code keys")):
-                self.assertEqual(manifest.stamp_code(root), held)
+                self.assertEqual(manifest.stamp_code(os.path.join(root, "data", "world", "manifest.json")), held)
             self.project(root, {"settle": "a", "census": "b", "ledges": "d"})
-            self.assertNotEqual(manifest.stamp_code(root), held)
+            self.assertNotEqual(manifest.stamp_code(os.path.join(root, "data", "world", "manifest.json")), held)
 
     def test_no_manifest_is_missing_not_an_error(self):
         with tempfile.TemporaryDirectory() as root:
-            self.assertEqual(manifest.stamp_code(root)["godot ledges"], "missing")
-        for step in manifest.GODOT_CODE:
-            self.assertNotIn(step, manifest.stamp_code(root))
+            stamp = manifest.stamp_code(os.path.join(root, "data", "world", "manifest.json"))
+        self.assertEqual(stamp["godot ledges"], "missing")
+        self.assertEqual(set(stamp), set(manifest.CODE) | {"godot settle", "godot census", "godot ledges"})
 
 
 class RecipeInputOnly(unittest.TestCase):

@@ -596,6 +596,12 @@ func index_at(point: Vector2) -> int:
 	var record: Dictionary = pick(point)
 	return int(record["index"]) if not record.is_empty() else -1
 
+func node_of(index: int) -> Node3D:
+	for record: Dictionary in shown:
+		if int(record.get("index", -1)) == index:
+			return record.get("node") as Node3D
+	return null
+
 func screen_rect_of(index: int, camera: Camera3D) -> Rect2:
 	for record: Dictionary in shown:
 		var node: Node3D = record.get("node") as Node3D

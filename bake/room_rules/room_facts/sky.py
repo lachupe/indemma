@@ -3,7 +3,11 @@ recommended answer to the sky question of 2026-12-06, pending the user's word: o
 
 The water bodies are filled once over the whole map, in the map's order (prepare()), each from a room the rule asks the water about
 (asks_water()): a body larger than WATER_ROOMS gives the rooms it reached the answer its first room's fill gave, the same for every
-chunk and every edit."""
+chunk and every edit.
+
+Memos as SkyRule.OnLayout keeps them: when the layout moves (the layout's beside_stamp(), OnLayout.beside_moved) the rooms' flanks and
+every answer Godot asks afresh (ASKED_FRESH) are dropped; the rock, walled, pocket and water memos hold until forget() (SkyRule.forget,
+as MapBuildings.configure calls it)."""
 from __future__ import annotations
 
 from bake.shared import vocab
@@ -19,6 +23,7 @@ WAYS = ("north", "east", "south", "west", "up", "down")
 POCKET_ROOMS = 6
 WATER_ROOMS = 80
 OUTSIDE, POCKET, ROCK = 0, 1, 2
+ASKED_FRESH = ("sky", "look_sky", "indoor", "under_rock", "roofed_words")
 
 
 def terrain_sky(terrain):
@@ -47,7 +52,20 @@ class Sky:
     def __init__(self, catalogue, overlay, layout, facts=None):
         self.catalogue, self.overlay, self.layout = catalogue, overlay, layout
         self.facts = reads.Poured() if facts is None else facts
+        self.forget()
+
+    def forget(self):
         self._rock, self._walled, self._sealed, self._water, self._flanked = {}, [{}, {}, {}], {}, None, {}
+        self._beside_at = None
+        self.facts.drop(ASKED_FRESH)
+
+    def beside_moved(self):
+        now = self.layout.beside_stamp()
+        if now == self._beside_at:
+            return
+        self._beside_at = now
+        self._flanked = {}
+        self.facts.drop(ASKED_FRESH)
 
     def vessel_deck(self, rid):
         own = self.overlay.rooms().get(rid)
@@ -102,6 +120,7 @@ class Sky:
         return self.own_stated(rid, "environment") if self.sunlit(rid) else self.environment(rid)
 
     def look_sky(self, rid):
+        self.beside_moved()
         return self.facts.of("look_sky", rid, lambda: self._look_body(rid))
 
     def _look_body(self, rid):
@@ -114,6 +133,7 @@ class Sky:
         return self.sky(rid)
 
     def sky(self, rid):
+        self.beside_moved()
         return self.facts.of("sky", rid, lambda: self._sky_body(rid))
 
     def _sky_body(self, rid):
@@ -157,6 +177,7 @@ class Sky:
         return best
 
     def indoor(self, rid):
+        self.beside_moved()
         return self.facts.of("indoor", rid, lambda: self.inside_of(rid, True))
 
     def built_indoor(self, rid):
@@ -184,12 +205,15 @@ class Sky:
         return ground in WATER_TERRAIN and self.sunless_water(rid)
 
     def under_rock(self, rid):
+        self.beside_moved()
         return self.facts.of("under_rock", rid, lambda: words.settings_rx("under_rock_words").search(self.words(rid)) is not None or self.flanked_by_rock(rid))
 
     def roofed_words(self, rid):
+        self.beside_moved()
         return self.facts.of("roofed_words", rid, lambda: words.settings_rx("roofed_words").search(self.words(rid)) is not None or self.flanked_by_rock(rid))
 
     def flanked_by_rock(self, rid):
+        self.beside_moved()
         return reads.memo(self._flanked, rid, lambda: self._flanked_body(rid))
 
     def _flanked_body(self, rid):

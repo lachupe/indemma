@@ -1,7 +1,7 @@
 ---
 id: "MAPEDIT.207"
 kind: "mapedit"
-status: "open"
+status: "done"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
@@ -82,3 +82,7 @@ Needs a decision: "place the room W W N U" does not match 111021's exits (west t
 ## Coordinator's decision 2026-12-12
 
 The user handed the call to the coordinator ("YOU DECIDE", 2026-12-12). Reading of "place the room W W N U to overlook the valley": from 111021 the way west, north and up leads to the Tree-top Outpost 111024 (via 97495 and 111023); the outpost is the lookout. Decision: 111021 keeps its place and carries the outpost sign; 111024 is placed and raised so that its platform looks out over the valley below (the open side toward the valley, no wall or canopy blocking that view). No new instance or local space is made. Next: the map-edits batch places 111024 by hand spec and checks the view from it.
+
+## Closed 2026-12-12
+
+The user confirmed 111024 (Tree-top Outpost) is the lookout over the valley; 111021 keeps the outpost sign. Closed by the user.

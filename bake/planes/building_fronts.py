@@ -297,7 +297,7 @@ def fit_models(fronts, caps=None, measure=None, smials=None, plates=None, cultur
     (PortalIcon.place_model(), BuildingFront.placed_of()). 30 of 141 rows stood wider or deeper than their model by over half a unit
     (the watermill at 9686 E by six), the side pass counting open land beside it closed (FEAT.271 plot). Written to the hand's width and depth,
     as entrance_fronts.fit_fronts() writes a piece's fit. A course gate's hut (no model), a hand that grows its model, a hobbit's house
-    (smial_paths(): stood at its own size), and a model file that does not read keep their box. Pure but for reading the files
+    (smial_paths(): stood at its own size), and a model with no geometry keep their box. Pure but for reading the files
     (`measure`: building_size.model_size)."""
     from bake.planes import entrance_fronts
     caps = hand_caps() if caps is None else caps
@@ -1106,14 +1106,15 @@ def mark_on_water(fronts, texts=None):
             f["on_water"] = True
 
 
-def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corridors, doors, heights, sites, say=print):
+def apply(world, edges, mouths_rows, mouths, plates, fine, box, wet, cores, corridors, doors, heights, sites, people, say=print):
     """The land stage's pass (bake/planes/mouth_land.py apply(), after the cave mouths): every front on `fine` (in place), held off the mouths'
     laid land, the other portals' door thresholds (`doors`, bake/edges/door_sites.py) and every point the verify's open-water check reads (bake/side_plan/open_sides.py
     checked_mask(): no pad raises land over a room's water along its open side or over the sea's apron past the rooms' ground), written into the
-    SEATS file. Returns the rows."""
+    SEATS file. `people`: {MMapper id: people} of the people step's file (bake/inputs/folk.py ids_of()). Returns the rows."""
+    if people is None:
+        raise ValueError("building fronts: no people (the people step's file, the bake's --people)")
     from bake.planes import mouth_land as ml
     from bake.planes import entrance_fronts
-    people = folk.ids_of(world.load(folk.PEOPLE_FILE))
     by_key = {f["key"]: people_of_front(people, f) for f in fronts_of(edges)}
     culture = lambda key: by_key.get(key, "")  # noqa: E731
     frames = world.parsed("edges.json.gz").get("frames") if world.exists("edges.json.gz") else {}

@@ -1,5 +1,5 @@
 """The front stairs (FEAT.517 S4b, fact way.front_stair): the placed ways of every space's front room and entrance entered up or down,
-decided once by the layout step with no land (bake/steps/layout_rooms.gd front_stairs_of()), exported by
+decided once by the layout step with no land (bake/layout_rooms/front_stairs.py made()), exported by
 bake/layout_rooms/transform_layout_rooms.py as front_stairs.json where the recipe names it, copied into each stage's folder by the land bake (tools/world_bake.py), and read by every load with land through RoomLayout.placed_ways(). The ways step writes those rooms'
 records as the file says: in a bake folder holding both files, every room of front_stairs.json has way records equal to its entry. A
 front stair never moves (its spot is kept, bake/ways/way_records.py shell_spots()): only its arrow may part from the file, and only where
@@ -9,14 +9,15 @@ the fact over are removed by its next run.
     python3 -m unittest tests.test_front_stairs
 """
 # reads: world
+import contextlib
 import gzip
+import io
 import json
 import os
 import sys
 import tempfile
 import unittest
 import unittest.mock
-from types import SimpleNamespace
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -37,11 +38,6 @@ def stair(at, name, far):
 
 
 STAIRS = {"2": {"up": stair([5.6, 4.5], "Room 2", "3")}, "3": {"down": stair([-5.6, 4.5], "Room 3", "2")}}
-
-
-def read(path):
-    with open(path, "rb") as handle:
-        return handle.read()
 
 
 class EdgesWriteNone(unittest.TestCase):
@@ -78,75 +74,58 @@ class EdgesWriteNone(unittest.TestCase):
         self.assertNotIn(transform_layout_rooms.STAIR, transform_edges.KINDS + transform_edges.RETIRED)
 
 
-class StepKeys(unittest.TestCase):
-    WRITER = "bake/ways/front_stairs.gd"
-
-    def holds(self, scripts):
-        return self.WRITER in manifest.godot_sums(scripts)
-
-    def test_an_edit_of_the_writer_wakes_the_layout_step_and_not_the_edge_step(self):
-        self.assertTrue(self.holds(manifest.GODOT_CODE["layout_rooms"]), "the layout step's key holds no %s" % self.WRITER)
-        self.assertEqual(manifest.STEP_CODE["edges"].godot, (), "the edge step's key holds Godot scripts")
-
-    def test_the_layout_steps_store_key_holds_the_writer(self):
-        self.assertTrue(self.holds(manifest.STEP_CODE["layout_rooms"].godot), "the layout step's store key holds no %s" % self.WRITER)
-
-    def test_needs_names_the_layout_step_for_an_edit_of_the_writer(self):
-        from bake import needs
-        sums = manifest.code_file_sums()
-        keys = manifest.code_keys()
-        old = {"code": dict(keys), "code_files": {step: dict(files) for step, files in sums.items()}, "inputs": {}, "knobs": {}}
-        for step, files in old["code_files"].items():
-            if self.WRITER in files:
-                files[self.WRITER] = "an older sum"
-                old["code"][step] = "an older key"
-        woken = [step for step, _why in needs.differences(old, {"code": keys, "code_files": sums, "inputs": {}, "knobs": {}})]
-        self.assertIn("layout_rooms", woken)
-        self.assertNotIn("edges", woken)
-
-
 class Recipe(unittest.TestCase):
-    def test_the_layout_step_writes_the_front_stairs_and_the_edges_and_bake_facts_name_none(self):
+    def test_the_layout_step_writes_the_front_stairs_and_the_edges_name_none(self):
         work = "/w"
         steps = recipe.inputs(MAP, work)
         titles = [title for _, title, _ in steps]
         layout = steps[[t.startswith("rooms layout") for t in titles].index(True)]
-        self.assertIn("--front-stairs=%s" % recipe.front_stairs_file(work), layout[2])
-        self.assertIn("--people=%s" % recipe.people_file(work), layout[2])
-        for name in ("edges", "bake facts"):
-            words = steps[[t.startswith(name) for t in titles].index(True)][2]
-            self.assertFalse(any(word.startswith(("MUME_WORLD_FINE=", "--front-stairs")) for word in words), words)
+        self.assertIn("--front-stairs=%s" % recipe.step_file(work, "3l", "front_stairs.json"), layout[2])
+        self.assertFalse(any(word.startswith("--people") for word in layout[2]), layout[2])
+        words = steps[[t.startswith("edges") for t in titles].index(True)][2]
+        self.assertFalse(any(word.startswith(("MUME_WORLD_FINE=", "--front-stairs")) for word in words), words)
 
     def test_the_layout_step_takes_the_recipes_words(self):
         argv = [a for _, t, a in recipe.inputs(MAP, "/w") if t.startswith("rooms layout")][0]
         self.assertEqual(argv[:3], ["python3", "-m", "bake.layout_rooms.transform_layout_rooms"])
         taken = transform_layout_rooms.words(argv[3:])
-        self.assertEqual((taken.front_stairs, taken.people, taken.map), (recipe.front_stairs_file("/w"), recipe.people_file("/w"), MAP))
+        self.assertEqual((taken.front_stairs, taken.map), (recipe.step_file("/w", "3l", "front_stairs.json"), MAP))
 
-    def test_the_layout_producer_is_given_the_people(self):
-        with tempfile.TemporaryDirectory() as tmp, unittest.mock.patch.dict(transform_layout_rooms.RUN, people="/w/people.json", overlay=None), \
-                unittest.mock.patch.object(transform_layout_rooms, "_scratch", lambda name: os.path.join(tmp, name)):
-            self.assertIn("--people=/w/people.json", transform_layout_rooms.producer("/m", "/e"))
-
-    def test_the_land_bake_is_given_the_front_stairs(self):
-        argv = recipe.command("release-land", MAP, "/o", arda="/a", settle="/s", census="/c", edges="/w/edges.json.gz",
-                              front_stairs="/w/no_land/front_stairs.json")
-        self.assertEqual(argv[argv.index("--front-stairs") + 1], "/w/no_land/front_stairs.json")
-
-
-class Shipped(unittest.TestCase):
-    def test_each_stage_holds_the_front_stairs_it_was_given_and_none_it_was_not(self):
-        import world_bake
+    def test_the_layout_step_refuses_a_run_without_front_stairs_or_people_pieces(self):
+        from bake.people import people_pieces
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            transform_layout_rooms.words(["--map=" + MAP])
         with tempfile.TemporaryDirectory() as tmp:
-            given = os.path.join(tmp, "given.json")
-            with open(given, "w") as handle:
-                json.dump({"schema": 1, "rooms": STAIRS}, handle)
-            out = os.path.join(tmp, "out")
-            os.makedirs(out)
-            world_bake.hold_front_stairs(SimpleNamespace(front_stairs=given, out=out))
-            self.assertEqual(read(os.path.join(out, "front_stairs.json")), read(given))
-            world_bake.hold_front_stairs(SimpleNamespace(front_stairs=os.path.join(tmp, "none.json"), out=out))
-            self.assertFalse(os.path.exists(os.path.join(out, "front_stairs.json")))
+            store = Store(os.path.join(tmp, "s.sqlite"))
+            try:
+                with self.assertRaises(people_pieces.NoPeople):
+                    people_pieces.doc_of(store.reader())
+            finally:
+                store.close()
+
+    def test_the_steps_declare_their_folders(self):
+        self.assertIn(("store", "people"), recipe.RELEASE_STEPS["3l"].reads)
+        self.assertNotIn(("2p", "people.json"), recipe.RELEASE_STEPS["3l"].reads)
+        for tag in ("5", "7"):
+            self.assertIn(("store", "layout_room"), recipe.RELEASE_STEPS[tag].reads, tag)
+            self.assertIn(("store", "room_fact"), recipe.RELEASE_STEPS[tag].reads, tag)
+        self.assertIn("rooms.var", recipe.RELEASE_STEPS["3r"].writes)
+        self.assertIn("front_stairs.var", recipe.RELEASE_STEPS["3l"].writes)
+
+    def test_the_room_facts_step_refuses_a_run_without_its_out(self):
+        from bake.rooms import transform_rooms
+        with self.assertRaises(SystemExit), contextlib.redirect_stderr(io.StringIO()):
+            transform_rooms.main(["--map=" + MAP])
+
+
+class Read(unittest.TestCase):
+    def test_the_bake_reads_the_front_stairs_as_the_layout_steps_pieces_and_copies_none(self):
+        import world_bake
+        for flag in ("--people=/p", "--front-stairs=/f"):
+            with contextlib.redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                world_bake.argument_parser().parse_args([flag])
+        self.assertNotIn("front_stairs.json", recipe.RELEASE_STEPS["5"].writes + recipe.RELEASE_STEPS["7"].writes)
+        self.assertIn(("store", "layout_stair"), recipe.RELEASE_STEPS["5"].reads)
 
 
 def bake_folder():
@@ -154,6 +133,77 @@ def bake_folder():
 
 
 SEATED = ("arrow_off", "arrive_off")
+
+
+class InsideBlockAndArrival(unittest.TestCase):
+    def in_block(self, box, dims):
+        from bake.shared import grid, plate_rim
+        half_x = dims[0] * grid.CELL_UNITS * 0.5 + 0.001
+        half_y = dims[1] * grid.CELL_UNITS * 0.5 + 0.001
+        return (box is not None and (box[2] != 0.0 or box[3] != 0.0)
+                and box[0] - plate_rim.HOLE_MARGIN >= -half_x and box[0] + box[2] + plate_rim.HOLE_MARGIN <= half_x
+                and box[1] - plate_rim.HOLE_MARGIN >= -half_y and box[1] + box[3] + plate_rim.HOLE_MARGIN <= half_y)
+
+    def check_arrival(self, record, direction):
+        import math
+        from bake.shared import grid
+        from bake.ways import way_encode
+        off = record.get(way_encode.ARRIVE_OFF) or []
+        self.assertEqual(len(off), 2, record)
+        arrive = (float(off[0]), float(off[1]))
+        mouth = (float(record["arrow_off"][0]), float(record["arrow_off"][1]))
+        self.assertLessEqual(math.hypot(arrive[0] - mouth[0], arrive[1] - mouth[1]), way_encode.ARRIVE_MOST + 0.01)
+        for key in (("footprint_off", "opening_off") if direction == "down" else ("footprint_off",)):
+            box = record[key]
+            in_box = float(box[0]) <= arrive[0] < float(box[2]) and float(box[1]) <= arrive[1] < float(box[3])
+            self.assertFalse(in_box, (direction, key, arrive, box))
+        at_x = float(record["at"][0]) + arrive[0]
+        at_y = float(record["at"][1]) + arrive[1]
+        self.assertLessEqual(max(abs(at_x), abs(at_y)), grid.CELL_UNITS * 0.5)
+
+    def test_default_front_stair_moves_footing_margin_inside_block_and_has_valid_arrival(self):
+        from bake.layout_rooms import front_stairs
+        from bake.shared import plate_rim
+        from bake.ways import way_encode, way_records
+        cases = (
+            ("up", [5.6, 4.5], (1.0, 1.0), 1.0),
+            ("down", [-5.6, -4.5], (1.0, 1.0), 1.0),
+            ("up", [7.2, 4.5], (2.0, 1.0), 1.0),
+            ("down", [-7.0, 6.5], (1.0, 2.0), 0.7),
+        )
+        for direction, at, dims, scale in cases:
+            spot = way_encode.encode(direction, {"at": at, "facing": 0.0 if direction == "up" else 180.0,
+                                                 "way": "stairs", "placed_by": "default"})
+            self.check_arrival(spot, direction)
+            moved = front_stairs.inside_block(spot, direction, dims, scale, plate_rim.HOLE_MARGIN)
+            self.assertTrue(self.in_block(way_records.stand_box(moved, direction, dims, scale), dims),
+                            (direction, at, moved["at"], dims))
+
+    def test_default_stair_with_tree_support_moves_inward_with_support(self):
+        from bake.layout_rooms import front_stairs
+        from bake.shared import plate_rim
+        from bake.ways import way_encode, way_records
+        tree = way_encode.encode("up", {"at": [5.6, 4.5], "facing": 0.0, "way": "ladder", "placed_by": "default",
+                                        "support": {"kind": "tree", "of": "the tree the room stands up in"}})
+        climbed = front_stairs.inside_block(tree, "up", (1.0, 1.0), 1.0, plate_rim.HOLE_MARGIN)
+        self.assertTrue(self.in_block(way_records.stand_box(climbed, "up", (1.0, 1.0), 1.0), (1.0, 1.0)))
+        self.assertEqual(climbed["support"], tree["support"])
+
+    def test_default_stair_at_a_face_keeps_its_spot(self):
+        from bake.layout_rooms import front_stairs
+        from bake.shared import plate_rim
+        from bake.ways import way_encode
+        face = way_encode.encode("up", {"at": [5.6, 4.5], "facing": 0.0, "way": "climb", "placed_by": "default",
+                                        "support": {"kind": "face", "at": [8.0, 4.5], "normal": [-1.0, 0.0], "side": 1}})
+        self.assertTrue(front_stairs.at_a_face(face))
+        self.assertEqual(front_stairs.inside_block(face, "up", (1.0, 1.0), 1.0, plate_rim.HOLE_MARGIN)["at"], face["at"])
+
+    def test_hand_stair_keeps_its_spot(self):
+        from bake.layout_rooms import front_stairs
+        from bake.shared import plate_rim
+        from bake.ways import way_encode
+        hand = way_encode.encode("up", {"at": [5.6, 4.5], "facing": 0.0, "way": "stairs", "by_hand": True})
+        self.assertEqual(front_stairs.inside_block(hand, "up", (1.0, 1.0), 1.0, plate_rim.HOLE_MARGIN)["at"], hand["at"])
 
 
 class OneAnswer(unittest.TestCase):

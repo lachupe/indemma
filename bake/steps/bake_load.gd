@@ -18,12 +18,7 @@ static func map_argument() -> String:
 
 ## The value of `--NAME=` among the command line's user arguments, "" where it is not given.
 static func argument(name: String) -> String:
-	var prefix: String = "--%s=" % name
-	var value: String = ""
-	for given: String in OS.get_cmdline_user_args():
-		if given.begins_with(prefix):
-			value = given.trim_prefix(prefix)
-	return value
+	return preload("res://bake/steps/bake_step.gd").argument(name)
 
 ## The map at `map_path` laid out over the shipped layers and committed (main thread). `story`: the bake's storeys
 ## (heights.json) put right after the positions, as the game does; off for the bake's own inputs, which must hold the
@@ -33,14 +28,15 @@ static func argument(name: String) -> String:
 ## user's overlay file laid over the shipped layers (the door re-bake of a hand edit, FEAT.207 step 3); never the full bake's.
 ## The ways up and down stand where the bake folder's records say (WayRecords, as the game reads them); `rules` (bake_ways.gd, which
 ## writes those records), or a folder with none yet, lays the map out with the rules themselves (WayRules.use_rules()).
-static func load(map_path: String, story: bool, plan_ledges: bool, edited_overlay: String = "", rules: bool = false, layers: Array[String] = [], edges: Dictionary = {}) -> LayoutPipeline.LayoutResult:
+static func load(map_path: String, story: bool, plan_ledges: bool, edited_overlay: String = "", rules: bool = false, layers: Array[String] = [], edges: Dictionary = {}, found_land: Dictionary = {}) -> LayoutPipeline.LayoutResult:
 	WayRules.use_rules(rules or not WayRecords.present(BakeFolder.folder()))
 	var options := LayoutPipeline.Options.new()
 	options.check_edits = false
 	options.apply_story = story
 	options.plan_ledges = plan_ledges
 	options.edge_table = edges
-	var stack: Array[String] = layers.duplicate() if not layers.is_empty() else OverlayMerge.stack(edited_overlay) if not edited_overlay.is_empty() else MapOverlay.DEFAULTS.duplicate()
+	options.found_land = found_land
+	var stack: Array[String] = layers.duplicate() if not layers.is_empty() else OverlayMerge.stack(edited_overlay) if not edited_overlay.is_empty() else MapOverlay.shipped()
 	var laid: LayoutPipeline.LayoutResult = LayoutPipeline.load(map_path, stack, options)
 	if laid.error.is_empty():
 		LayoutPipeline.commit(laid)

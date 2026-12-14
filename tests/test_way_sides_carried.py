@@ -1,5 +1,5 @@
 """way.side (FIX.794, FIX.793 S3): every way through a side is decided once, by WaySides' rows() in the edge step (bake/steps/bake_edges.gd,
-edges.json.gz "sides"), and bake/steps/bake_ways.gd carries those rows unchanged into ways.json.gz "sides" for the game. The carried copy
+edges.json.gz "sides"), and the way records carry those rows unchanged into ways.json.gz "sides" for the game. The carried copy
 never drifts: the two files of one bake hold the same rows, row for row. Checked on the bake folder (data/world) where both files hold the
 section; a world baked before FIX.793 S3 has none to compare.
 

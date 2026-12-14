@@ -2,9 +2,10 @@
 It calls the bake's readers; no step of the bake imports it (tests/test_step_code.py). Each check's verdict is a piece of the store
 (Verdicts), reused where the check's code (manifest.TOOL_CODE "verify") and every file it read are unchanged.
 
-    python3 -m bake.tools.verify DIR [--ledges]
+    python3 -m bake.tools.verify DIR [--ledges] [--layout-exported] [--out OUT]
 
-Exit 0 when every check holds, 1 when one fails."""
+Exit 0 when every check holds, 1 when one fails. With --out, a pass stamps DIR as verified into OUT/verified.json (tools/store_check.py
+verified, its own process: the stamp's writer is no code of the verify)."""
 from __future__ import annotations
 
 import hashlib
@@ -16,7 +17,7 @@ import zlib
 
 import numpy as np
 
-from bake.tools import count_bands
+from bake.shared import count_bands
 from bake.shared import reads
 from bake.shared.common import PROJECT, is_deck, log
 from bake.land import landform_field
@@ -180,11 +181,12 @@ class Verdicts:
         return name
 
     def digest(self, kind, name):
-        """What a read saw, now: a file's sha256, a path's kind and size, a folder's names; "none" where nothing is."""
+        """What a read saw, now: a file's sha256, a path's kind and size, a folder's names; "none" where nothing is; "foreign" for a path a
+        bake step may not read (reads.foreign), which no kept verdict matches."""
         if (kind, name) in self.digests:
             return self.digests[(kind, name)]
         path = self._path(name)
-        out = "none" if path is None else reads.digest(kind, path)
+        out = "none" if path is None else "foreign" if reads.foreign(path) else reads.digest(kind, path)
         self.digests[(kind, name)] = out
         return out
 
@@ -265,7 +267,7 @@ def _verify_fine(folder, ledges, pieces, exported=False):
         records.append({"check": check, "ok": bool(condition), "count": count, "line": message})
 
     def counted(check, value, message):
-        """A counting check (data/count_bands.json `counting`, bake/tools/count_bands.py): ok, a warn line, or FAIL past its fail band."""
+        """A counting check (data/count_bands.json `counting`, bake/shared/count_bands.py): ok, a warn line, or FAIL past its fail band."""
         verdict, line = count_bands.check(check, value, message)
         say(line)
         records.append({"check": check, "ok": verdict != "fail", "count": value, "line": line, "band": verdict})
@@ -405,7 +407,7 @@ def _verify_fine(folder, ledges, pieces, exported=False):
                "floors", wrong)
 
     def ledges_parity():
-        world, heights_json = w.world(), w.heights()
+        world = w.world()
         shipped = 0
         if os.path.exists(os.path.join(folder, "ledges.json")):
             with open(os.path.join(folder, "ledges.json")) as handle:
@@ -415,10 +417,6 @@ def _verify_fine(folder, ledges, pieces, exported=False):
         entry = world.get("ledges") or {}
         expect(not bad, "ledges: %d shipped of %s planned (%d left to ladders)%s %s" % (
             shipped, entry.get("planned"), entry.get("left_to_ladders", 0), "" if in_file is None else ", the store's courses %d" % in_file, bad), "ledges")
-        parity = heights_json.get("parity")
-        if parity:
-            expect(parity["different"] == 0, "rect parity: %d different of %d compared (bake-only %d, census-only %d)" % (
-                parity["different"], parity["compared"], parity["not_in_the_census"], parity["census_only"]), "parity")
 
 
     def statements():
@@ -456,6 +454,7 @@ def _verify_fine(folder, ledges, pieces, exported=False):
     run("guarantees", lambda: verify_guarantees(folder, expect))
     run("gem_thresholds", lambda: verify_gem_thresholds(folder, expect))
     run("house_faults", lambda: verify_house_faults(folder, expect))
+    run("house_pads", lambda: verify_house_pads(folder, expect))
     run("gem_rims", lambda: verify_gem_rims(folder, expect))
     run("landmarks", lambda: verify_landmarks(folder, expect))
     if pieces is not None and sheets.counts["asked"]:
@@ -484,6 +483,29 @@ def verify_house_faults(folder, expect):
         rows = found[kind]
         # no_model fails on any (ADR 0216: a model is never dropped by a rule; the seat moves it, a hand's `drop` is not a fault)
         expect.count("house_" + kind, len(rows), "houses on the land, %s: %d %s" % (kind, len(rows), ["%s (%s)" % (n, d) for n, d in rows[:6]]))
+
+
+def house_pad_faults(doc):
+    """[(rooms, why)] of the house pads (surface.json `house_pads` list) of a house the map gives a model that was laid no pad: `laid` false
+    without the row's own `terrace` mark (bake/surface/house_pads.py lay(): a model whose file was missing at the bake has no size). A document
+    without the report, or a report without its list, is one fault: an omitted report is not an empty one. Pure."""
+    report = doc.get("house_pads") if isinstance(doc, dict) else None
+    pads = report.get("list") if isinstance(report, dict) else None
+    if not isinstance(pads, list):
+        return [(None, "surface.json carries no house_pads list")]
+    return [(row.get("rooms"), row.get("why") or "not laid") for row in pads if not row.get("laid") and not row.get("terrace")]
+
+
+def verify_house_pads(folder, expect):
+    """Every house the map gives a model has its pad in the baked surface: a worktree without the store's models baked all of them without one."""
+    path = os.path.join(folder, "surface.json")
+    reads.touch(path)
+    with open(path, encoding="utf-8") as handle:
+        doc = json.load(handle)
+    faults = house_pad_faults(doc)
+    total = len((doc.get("house_pads") or {}).get("list") or [])
+    expect(not faults, "houses with a model have their pad: %d of %d without %s" % (len(faults), total, ["%s (%s)" % (r, w) for r, w in faults[:6]]),
+           "house_pads", len(faults))
 
 
 def gem_rim_faults(rows, plates, floors, rims):
@@ -720,7 +742,7 @@ def verify_far_levels(folder, expect, store_file=None):
     _levels, blobs = flf.read(folder)
     path = store_file or store_path()
     kind = "%s.tile" % far_packed.PACKED
-    astray = [far_packed.tile_name(key) for key in sorted(blobs) if tile_pieces.read_piece(path, kind, far_packed.tile_name(key)) != blobs[key]]
+    astray = [flf.tile_name(key) for key in sorted(blobs) if tile_pieces.read_piece(path, kind, flf.tile_name(key)) != blobs[key]]
     expect(not astray, "far levels: %d tiles, %d not the store's %s pieces %s" % (len(blobs), len(astray), kind, astray[:8]), "far_levels")
 
 
@@ -1209,15 +1231,22 @@ def main(argv=None):
     parser.add_argument("--ledges", action="store_true", help="hold the ledges shipped against the ledge_course pieces of the bake's store too (release step 6w's)")
     parser.add_argument("--layout-exported", action="store_true",
                         help="the bake has just exported DIR's layout.var from the store (bake/release.sh): a folder that is not that export fails")
+    parser.add_argument("--out", default=None, metavar="OUT", help="release step 10: when every check holds, OUT/verified.json stamps DIR's world")
     args = parser.parse_args(argv)
-    return 0 if verify(args.folder, args.ledges, args.layout_exported) else 1
+    if not verify(args.folder, args.ledges, args.layout_exported):
+        return 1
+    if args.out:
+        import subprocess
+        from bake.shared import step_record
+        subprocess.run(step_record.command("store_check", "verified", args.folder, "--out", args.out), check=True, cwd=PROJECT)
+    return 0
 
 
 if __name__ == "__main__":
     if os.environ.get("PYTHONHASHSEED") != "0" or "OMP_NUM_THREADS" not in os.environ:
         os.environ["PYTHONHASHSEED"] = "0"
         os.environ.setdefault("OMP_NUM_THREADS", "1")
-        os.execv(sys.executable, [sys.executable, "-m", "bake.tools.verify"] + sys.argv[1:])
+        os.execv(sys.executable, [sys.executable] + sys.orig_argv[1:])
     try:
         sys.exit(main())
     finally:

@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 # The twelve cells' function keys (HUD v1 round 4; the user, 2026-10-11: "F1 F2 etc do not work. I placed bandage and i
 # placed slashing weapons. didnt work"), synthetic, no map: a warrior's profile, the shipped rules (ActionModel), a
-# skill put in a cell through the picker, and the very key event asked of the resolver (hud.bindings), whose answer
+# skill put in a cell (ActionButtons.put(), as Slots & Quick does), and the very key event asked of the resolver (hud.bindings), whose answer
 # (`#slot N`) presses the cell as the game's input controller does:
 #   - F1 on bandage sends `bandage`; F2 on kick sends `kick`; F7 on a spell in the spells' cells casts it;
 #   - a binding of the player's own on another key leaves the cells their function keys;
@@ -51,15 +51,9 @@ func run() -> void:
 	fight.bind(hud.bindings, null, null, hud.skill_buttons, hud.spell_buttons, director.targets, SessionGate.playing_when(playing))
 	await process_frame
 
-	# Through the picker, as the user did.
-	hud.skill_buttons.open_picker(0)
-	hud.skill_buttons.picker.picked.emit("bandage")
-	hud.skill_buttons.open_picker(1)
-	hud.skill_buttons.picker.picked.emit("kick")
-	hud.spell_buttons.open_picker(0)
-	hud.spell_buttons.picker.picked.emit("lightning bolt")
-	for picker: SkillPicker in [hud.skill_buttons.picker, hud.spell_buttons.picker]:
-		picker.hide()
+	hud.skill_buttons.put(0, "bandage")
+	hud.skill_buttons.put(1, "kick")
+	hud.spell_buttons.put(0, "lightning bolt")
 	await process_frame
 	check(hud.skill_buttons.entries[0]["name"] == "bandage" and hud.skill_buttons.entries[1]["name"] == "kick"
 		and hud.skill_buttons.slots.get("bandage") == 1 and hud.skill_buttons.slots.get("kick") == 2,
@@ -83,9 +77,7 @@ func run() -> void:
 	check(press(fight, hud.bindings, "F2") and sent == ["kick"], "and F2 still sends kick: %s" % [sent])
 
 	# A passive skill.
-	hud.skill_buttons.open_picker(2)
-	hud.skill_buttons.picker.picked.emit("slashing weapons")
-	hud.skill_buttons.picker.hide()
+	hud.skill_buttons.put(2, "slashing weapons")
 	await process_frame
 	sent.clear()
 	check(press(fight, hud.bindings, "F3") and sent.is_empty() and hud.notice().shown_text().contains("passive"),

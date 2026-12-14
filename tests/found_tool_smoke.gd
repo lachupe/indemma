@@ -35,6 +35,16 @@ func tool_run(words: Array) -> Array:
 	var answer: Dictionary = tool.main(arguments)
 	return [answer, tool]
 
+func tool_decide(words: Array) -> Array:
+	var tool := FoundTool.new()
+	tool.echo = false
+	var arguments: PackedStringArray = base.duplicate()
+	for word: Variant in words:
+		arguments.append(str(word))
+	var parsed: Dictionary = tool.configure(arguments)
+	var picked: PackedStringArray = parsed["words"]
+	return [tool.decide(picked[0], picked.slice(1), parsed["options"]), tool]
+
 func read_json(path: String) -> Variant:
 	return JSON.parse_string(FileAccess.get_file_as_string(path))
 
@@ -105,12 +115,10 @@ func run() -> void:
 		check(space.get("origin") == "rule" and str(space.get("rule_id", "")).begins_with("S-") and (space.get("rooms", []) as Array).all(
 			func(key: Variant) -> bool: return OverlaySchema.valid_room_key(key)), "%s keeps its rule, its rule id and its rooms by key: %s" % [id, space])
 	check(not (next.get("facts", {}) as Dictionary).is_empty() and (next["facts"] as Dictionary).has("masonry"), "the facts are in the next file")
-	var reviewed: Array = tool_run(["review", "--json"])
-	var listed: Variant = JSON.parse_string(str(reviewed[0]["out"]))
-	check(reviewed[0]["code"] == FoundTool.DONE and listed is Array and (listed as Array).size() == entries.size(), "review lists every entry")
-	check(tool_run(["accept"])[0]["code"] == FoundTool.USAGE, "accept with nothing named is a usage error")
+	check(tool_decide(["accept"])[0]["code"] == FoundTool.USAGE, "accept with nothing named is a usage error")
+	check(tool_run(["accept", "--all"])[0]["code"] == FoundTool.USAGE, "the command line's accept is Python's")
 
-	answer = tool_run(["accept", "--all"])[0]
+	answer = tool_decide(["accept", "--all"])[0]
 	check(answer["code"] == FoundTool.DONE, "accept --all is done: %s %s" % [answer["out"], answer["err"]])
 	var found: Dictionary = FoundLayer.read(found_path, errors)
 	check(errors.is_empty() and FoundLayer.validate(found).is_empty(), "found.json reads and checks")
@@ -150,15 +158,15 @@ func run() -> void:
 		return -1
 	var as_run: String = FileAccess.get_file_as_string(found_path)
 	AtomicFile.write_text(found_path, as_run.replace("Renamed by Hand", "Renamed Again"))
-	check(tool_run(["accept", number.call("sky")])[0]["code"] == FoundTool.REFUSED, "accept refuses a found.json changed since the run")
+	check(tool_decide(["accept", number.call("sky")])[0]["code"] == FoundTool.REFUSED, "accept refuses a found.json changed since the run")
 	AtomicFile.write_text(found_path, as_run)
-	answer = tool_run(["reject", number.call("name"), "--why=the hand's name stays"])[0]
+	answer = tool_decide(["reject", number.call("name"), "--why=the hand's name stays"])[0]
 	check(answer["code"] == FoundTool.DONE, "the rename is rejected: %s %s" % [answer["out"], answer["err"]])
-	answer = tool_run(["reject", number.call("added"), "--why=not a place"])[0]
+	answer = tool_decide(["reject", number.call("added"), "--why=not a place"])[0]
 	check(answer["code"] == FoundTool.DONE, "the space is rejected: %s %s" % [answer["out"], answer["err"]])
-	answer = tool_run(["accept", number.call("sky")])[0]
+	answer = tool_decide(["accept", number.call("sky")])[0]
 	check(answer["code"] == FoundTool.DONE, "the sky is accepted: %s %s" % [answer["out"], answer["err"]])
-	check(tool_run(["accept", number.call("sky")])[0]["code"] == FoundTool.REFUSED, "an entry decided already is not open")
+	check(tool_decide(["accept", number.call("sky")])[0]["code"] == FoundTool.REFUSED, "an entry decided already is not open")
 	found = FoundLayer.read(found_path, errors)
 	check(str((((found.get("held", {}) as Dictionary).get(renamed, {}) as Dictionary).get("name", {}) as Dictionary).get("why", "")) == "the hand's name stays"
 		and found["spaces"][renamed]["name"] == "Renamed by Hand", "the rejected rename is held and the stored name stays: %s" % [found.get("held")])
@@ -206,7 +214,7 @@ func run() -> void:
 	(edited["spaces"] as Dictionary).erase(dropped)
 	check(FoundLayer.write(found_path, edited) == OK, "a space is taken out of found.json by hand")
 	tool_run(["run"])
-	answer = tool_run(["accept", "--all"])[0]
+	answer = tool_decide(["accept", "--all"])[0]
 	check(answer["code"] == FoundTool.DONE, "the space is proposed and accepted: %s %s" % [answer["out"], answer["err"]])
 	found = FoundLayer.read(found_path, errors)
 	check(str((found["bake"] as Dictionary).get("layers", "x")).is_empty() and (found["spaces"] as Dictionary).has(dropped),
@@ -292,7 +300,7 @@ func refresh_leg(map_path: String) -> void:
 	base = PackedStringArray(["--map=" + map_path, "--found=" + found_path, "--spaces=" + layer_path, "--layers=" + layer_path,
 		"--dir=" + dir + "/refresh_work"])
 	tool_run(["run"])
-	check(tool_run(["accept", "--all"])[0]["code"] == FoundTool.DONE and tool_run(["bake-input"])[0]["code"] == FoundTool.DONE,
+	check(tool_decide(["accept", "--all"])[0]["code"] == FoundTool.DONE and tool_run(["bake-input"])[0]["code"] == FoundTool.DONE,
 		"a found.json of the refresh's own is made")
 	AtomicFile.write_text(since + "/refresh_spaces.json", empty_layer)
 	var reader: FoundTool = tool_run(["status"])[1]
@@ -301,7 +309,8 @@ func refresh_leg(map_path: String) -> void:
 		var stable: String = OverlayKeys.stable_key(reader.catalogue, str(id))
 		both[stable.get_slice(":", 0)] = true
 		check(reader.room_key(stable) == stable and reader.grid_cell(stable) != FoundTool.NO_CELL, "a layer's key %s is the room's" % stable)
-	check(both.has("mume") and both.has("mm") and reader.room_key("mume:no-such-room").is_empty(), "keys by the game's id and by MMapper id both (ADR 0255), and none for a room the map lacks: %s" % [both.keys()])
+	check(both.has("mume") and both.has("mm") and reader.room_key("mume:no-such-room").is_empty(),
+		"keys by the game's id and by MMapper id both (ADR 0255), and none for a room the map lacks: %s" % [both.keys()])
 	check(tool_run(["refresh", "--since=" + since])[0]["code"] == FoundTool.DONE, "the first refresh after the accept is done")
 	var read_errors: Array[String] = []
 	check((FoundLayer.read(found_path, read_errors).get("facts", {}) as Dictionary).has("masonry"), "and it brought the run's facts in")

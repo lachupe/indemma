@@ -1,6 +1,6 @@
 """The sides of local frames (FEAT.67 P2.2 S3.4 step B, the S3.4 plan's section 2): instances, hidden places, legends' homes and
 spaces entered up or down draw like the world, only in another space (the user, 2026-11-08). Each frame's rooms (data/world/edges.json.gz
-`frames`, bake/edges/frame_geometry.gd, written by the edge bake) are a world of their own, one per storey, on flat ground: the floor of the
+`frames`, bake/edges/frames.py, written by the edge bake) are a world of their own, one per storey, on flat ground: the floor of the
 room whose rectangle holds a point (GroundHeight.room_floor(): the spaces' solve raising or sinking it), the lower floor beyond the rooms. The
 land's own code composes and lays it (side_compose.compose(), side_pieces.run() and verify()), so a course in a frame is chosen, laid, closed
 (T0), stood (T1) and kept out of ways (T3) exactly as on the land, and its seeds are the land's (seed_of(edge key, kind)).
@@ -546,7 +546,7 @@ def lay_storey(base, frame_rooms, rids, edges_of, city=frozenset(), deck=0, mode
     return result
 
 
-def lay(map_path, table, overlays_dir, city=frozenset(), town=None, edges=None, land=None, memo=None, shell=None):
+def lay(map_path, table, overlays_dir, land_dir, city=frozenset(), town=None, edges=None, land=None, memo=None, shell=None):
     """Every frame's storeys with course sides or kit walls: [{"frame", "storey", "result"}], sorted by frame and storey. `city`: the keys the land's
     pass lists as a city's interface (no piece there); `town`
     the towns' stated edges (side_city.town_edges(), read from the map when None); `edges` the land pass's edges (side_portals.split(): a way
@@ -558,7 +558,7 @@ def lay(map_path, table, overlays_dir, city=frozenset(), town=None, edges=None, 
     if not frames:
         return []
     ids = {rid for f in frames.values() for rid in f["rooms"]}
-    base = pw.load_world(map_path, {rid: 0.0 for rid in ids}, overlays_dir, land_dir=land[0] if land else None)
+    base = pw.load_world(map_path, {rid: 0.0 for rid in ids}, overlays_dir, None, land_dir)
     base["town_edge"] = side_city.town_edges(map_path, overlays_dir) if town is None else town
     base["over"] = side_small.table_over(table)
     base["buildings"] = side_small.table_buildings(table)
@@ -662,7 +662,7 @@ def lay_storeys(base, common, jobs, memo=None):
         common_view = side_keys.canon({"base": {k: v for k, v in base.items() if k != "rooms"}, "facts": base.get("rooms")})
         frames = {}
         got = memo.by_view("frame_storeys", {k: storey_view(shared, job, frames) for k, job in keyed.items()},
-                           compute_many=lambda keys: dict(zip(keys, compute([keyed[k] for k in keys]))), common=common_view)
+                           lambda keys: {k: storey_alone(shared, keyed[k]) for k in keys}, common=common_view)
         packed = [got[job_key(job)] for job in jobs]
     results = []
     for result, looks, props, models, kits in packed:
@@ -760,13 +760,12 @@ def renumber_looks(result, looks, kits=None):
     return result
 
 
-def lay_all(map_path, table, overlays_dir, result, world, heights_rows, edges, land=None, memo=None, shell=None):
+def lay_all(map_path, table, overlays_dir, result, world, heights_rows, edges, land, memo=None, shell=None):
     """Every side laid apart from the land's pass `result`: the local frames' (lay()) and the world's storeys off storey 0 (world_storeys()).
-    `land` (the folder of the bake's world water, the folder frame_land.bin goes into or None): the frames' own land first (lay())."""
+    `land` (the folder of the bake's world water, the folder frame_land.bin goes into): the frames' own land first (lay())."""
     city = set(result["interface"])
     taken = city | {k for k, ps in result["pieces"].items() if ps} | set(result.get("land") or ()) | set(result.get("held") or ())
-    land = (land[0], land[1], world["rooms"]) if land is not None else None
-    return lay(map_path, table, overlays_dir, city, world.get("town_edge"), edges, land, memo, shell) + world_storeys(world, off_storey(heights_rows), edges, taken)
+    return lay(map_path, table, overlays_dir, land[0], city, world.get("town_edge"), edges, (land[0], land[1], world["rooms"]), memo, shell) + world_storeys(world, off_storey(heights_rows), edges, taken)
 
 
 def table_rooms(world, table, map_path, overlays_dir):
@@ -1096,13 +1095,13 @@ def main(argv=None):
     here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     parser = argparse.ArgumentParser(description="the sides of local frames over an edge table with `frames`: the report")
     parser.add_argument("--map", required=True)
-    parser.add_argument("--edges", default=os.path.join(here, "data", "world", "edges.json.gz"))
+    parser.add_argument("--edges", required=True)
     parser.add_argument("--overlays", default=os.path.join(here, "data", "overlays"))
     args = parser.parse_args(argv)
     t0 = time.time()
     table = pw.read_edges(args.edges)
     sk.use(table)
-    framed = lay(args.map, table, args.overlays)
+    framed = lay(args.map, table, args.overlays, os.path.dirname(os.path.abspath(args.edges)))
     print(report_text(framed, table))
     print("%.0f s" % (time.time() - t0))
     return 1 if failures(framed) else 0

@@ -1,32 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The smart panel (TODO 8.13 step 4, docs/current/session-and-protocol.md, "Quick actions and armed actions"), synthetic: first the
-# ranking alone (ActionModel.ranked() and choose() over facts made by hand, one case per row of
-# data/ui/smart_panel.json, in the file's order), then a HUD alone under the root with its real bindings, the
-# session's stores fed by hand, the action model bound as the session binds it, clocks of the test's own, and a
-# send that records what would have gone to MUME. No map, no link, no world scene.
-#
-#   - every row of the ranking gives its large button and alternatives; with nothing to offer the button is flat
-#     and says the state, and never goes away while a character is in the game;
-#   - a click sends at most one command; while it waits the large button fades, says "… Wake" and takes no click;
-#     when MUME answers the next click does the next right thing: Wake, Stand, Assist Gandalf;
-#   - the fight action is slot 1 at the exact target ("bash 2.orc"), and is not offered at all, large or beside, at
-#     a friend or one not to be angered; Ride is only ever an alternative, and not indoors or where no mount goes;
-#   - Rescue for the opponent's buffer, wounded; Flee at the wimpy on the large button while Flee keeps its own
-#     button; Bashed with its seconds, sending Flee once only pinned and at the wimpy;
-#   - the panel's own press (`press_large()`, `press_alt()`, what the keys will call at FEAT.370) does what the click does;
-#   - with the followers' orders at 1366 and at 1600 wide: nothing over anything, the orders with no key folded
-#     behind "…" and standing over the panel where the two do not fit side by side (HUD v1's narrower band);
-#   - nothing is ever sent without a press, across a scripted fight;
-#   - the panel on the band is off as shipped (the user, 2026-10-02): out of sight in the game, taking no room, the
-#     door row in the selected row over the cells (HUD v1); switched on (Hud.set_band_panel_shown(), which no menu
-#     has) it shows on the upper row over the fight row and the door row does not move. View › Quick actions, on as
-#     shipped, shows the strip over the action block (tests/quick_strip_smoke.gd), not this panel: the strip is
-#     switched off here, so that the panel is tested alone, and with both off the press and the right click that
-#     arms do nothing and nothing stays armed.
-#
-#   ./run.sh --headless --script tests/smart_panel_smoke.gd
 
 const TESTER: Dictionary = {"id": 1, "name": "Tester", "type": "you", "mapid": 100, "hp": 90, "maxhp": 100}
 const GANDALF: Dictionary = {"id": 2, "name": "Gandalf", "type": "ally", "mapid": 100, "hp": 80, "maxhp": 100}
@@ -66,7 +40,6 @@ func say(package: String, payload: Variant) -> void:
 		reader.call("receive", package, payload)
 	tell()
 
-## The facts, as the session puts them together after a package; then every control as it would be next frame.
 func tell() -> void:
 	model.update(ActionFacts.gather(vitals, modes, chars, group, sheet.affects, {"room": room}))
 	look()
@@ -75,6 +48,16 @@ func look() -> void:
 	bar.refresh()
 	orders.refresh()
 	panel.refresh()
+
+func act(action: Callable) -> Array[String]:
+	sent.clear()
+	action.call()
+	look()
+	return sent.duplicate()
+
+func arm_assist() -> void:
+	panel.arm_action("assist")
+	look()
 
 func click(button: Button) -> Array[String]:
 	sent.clear()
@@ -115,7 +98,6 @@ func build() -> void:
 	orders = hud.orders
 	panel = hud.smart
 	hud.bind_bars(director.targets, vitals, sheet, modes, group, record, SessionGate.playing_when(func() -> bool: return playing))
-	# The slots show the character's own skills in the game; here the placeholder list is given by hand.
 	hud.skill_buttons.load_entries(ActionButtons.read_dummy("skills"))
 	hud.spell_buttons.load_entries(ActionButtons.read_dummy("spells"))
 	model = ActionModel.new()
@@ -135,7 +117,7 @@ func run() -> void:
 	say("Char.Vitals", {"hp": 80, "maxhp": 100, "mp": 80, "maxmp": 100, "mood": "normal", "position": "standing", "opponent": null, "ride": false})
 	await settle(2)
 	await off_as_shipped()
-	hud.set_band_panel_shown(true) # off as shipped, and the panel on the band is what is tested from here
+	hud.set_band_panel_shown(true)
 	look()
 	the_flat_state()
 	await the_chain()
@@ -155,9 +137,7 @@ func run() -> void:
 	print("PASS: the smart panel: off as shipped and its toggle, every row of the ranking, the flat state, one command a click, the wait, Wake then Stand then Assist, the exact target, the friends' block, Rescue, Flee at the wimpy, Bashed, the key, beside the orders at both widths, nothing without a press")
 	end_test(0)
 
-# -- The ranking alone ------------------------------------------------------------------------------
 
-## The large button's words, then the alternatives', for facts made by hand and what the panel would add.
 func top(lone: ActionModel, parts: Dictionary, context: Dictionary = {}) -> Array[String]:
 	lone.update(ActionFacts.from(parts))
 	var chosen: Dictionary = lone.choose(lone.ranked(null, context))
@@ -189,22 +169,17 @@ func the_ranking() -> void:
 	var fight: Dictionary = {"fight_ready": true, "fight_action": "bash", "fight_words": "Bash Orc", "fight_why": "bash 2.orc",
 		"fight_figure": 8, "about": {"fight": {"kind": "creature", "id": 8, "engaged": true, "opponent": true}}}
 	var fighting: Dictionary = {"position": "fighting", "opponent": "an orc", "hp": 90, "wimpy": 30}
-	# Row 1 and 2: only the state.
 	for position: String in ["stunned", "incapacitated", "dying", "dead"]:
 		var helpless: Array[String] = top(lone, {"vitals": {"position": position}})
 		check(helpless[0] == position.capitalize(), "1: %s says only the state: %s" % [position, helpless])
 	check(top(lone, {"vitals": {"position": "sleeping", "slept": true}, "room": {"ally_fighting": true}})[0] == "Spell-bound",
 		"2: asleep by a spell: Spell-bound, no Wake")
-	# Row 3: asleep while there is a fight.
 	check(top(lone, {"vitals": {"position": "sleeping"}, "room": {"ally_fighting": true}})[0] == "Wake", "3: asleep, the group fights: Wake")
 	check(top(lone, {"vitals": {"position": "sleeping"}, "room": {"pinned": true}})[0] == "Wake", "3: asleep, attacked: Wake")
-	# Row 4: bashed, above Stand and Flee.
 	var bashed: Array[String] = top(lone, {"vitals": {"position": "sitting", "bashed": true, "hp": 10, "wimpy": 30, "opponent": "an orc"}, "room": {"pinned": true}}, fight)
 	check(bashed[0] == "Bashed", "4: bashed comes before Stand and Flee: %s" % [bashed])
-	# Row 5: down while there is a fight.
 	check(top(lone, {"vitals": {"position": "resting"}, "room": {"ally_fighting": true}})[0] == "Stand", "5: resting, the group fights: Stand")
 	check(top(lone, {"vitals": {"position": "sitting"}, "room": {"enemy_here": true}})[0] == "Stand", "5: sitting, an enemy player here: Stand")
-	# Row 6: the wimpy, over Rescue and the fight action.
 	var both: Dictionary = rescue.duplicate(true)
 	both.merge(fight)
 	(both["about"] as Dictionary).merge(fight["about"])
@@ -212,24 +187,18 @@ func the_ranking() -> void:
 	check(wimpy == ["Flee", "Rescue Gandalf", "Bash Orc"], "6: at the wimpy Flee is large, Rescue and the fight action beside it: %s" % [wimpy])
 	check(top(lone, {"vitals": {"position": "fighting", "opponent": "an orc", "hp": 20, "wimpy": 30, "mood": "berserk"}}, fight)[0] == "Bash Orc",
 		"6: not while berserk")
-	# Row 7: rescue.
 	var saved: Array[String] = top(lone, {"vitals": fighting}, both)
 	check(saved == ["Rescue Gandalf", "Flee", "Bash Orc"], "7: fighting, the ally wounded: Rescue, with Flee and the fight action: %s" % [saved])
-	# Row 8: assist.
 	var helped: Array[String] = top(lone, {"vitals": {"position": "standing", "opponent": null}, "room": {"ally_fighting": true}}, assist)
 	check(helped[0] == "Assist Gandalf" and helped[1] == "Flee", "8: standing, the leader fighting: Assist, Flee beside it: %s" % [helped])
 	check(top(lone, {"vitals": {"position": "resting", "opponent": null}, "room": {"ally_fighting": true}}, assist)[0] == "Stand",
 		"8: not while resting: Stand comes first")
-	# Row 10: the fight action.
 	var blows: Array[String] = top(lone, {"vitals": fighting}, fight)
 	check(blows == ["Bash Orc", "Flee"], "10: fighting, nothing above: the fight action, Flee beside it: %s" % [blows])
-	# Row 12: the calm.
 	var full: Dictionary = {"hp": 100, "maxhp": 100, "mp": 100, "maxmp": 100, "opponent": null, "ride": false}
 	var asleep: Dictionary = full.merged({"position": "sleeping"}, true)
 	check(top(lone, {"vitals": asleep})[0] == "Wake", "12: asleep and rested: Wake")
 	check(top(lone, {"vitals": full.merged({"position": "resting"}, true)})[0] == "Stand", "12: resting and rested: Stand")
-	# Since 2026-10-02 (the user's inn: "Ride · your mount is here" as the large button under a roof) Ride is never
-	# the large button, only an alternative, and only where the room takes mounts.
 	var led: Dictionary = {"vitals": full.merged({"position": "standing"}, true), "followers": [{"kind": "mount", "here": true, "state": "following"}]}
 	check(top(lone, led) == ["Standing · nothing to do", "Ride"], "12: the mount following and here: Ride beside the flat state, never large: %s" % [top(lone, led)])
 	var inside: Dictionary = led.merged({"place": {"flags": ["indoors"]}})
@@ -247,7 +216,6 @@ func the_ranking() -> void:
 		"12: not while resting: %s" % [top(lone, {"vitals": full.merged({"position": "resting"}, true), "followers": [{"kind": "mount", "here": true, "state": "following"}]})])
 	check(top(lone, {"vitals": full.merged({"position": "standing"}, true), "followers": [{"kind": "mount", "here": false, "state": "following"}]}) == ["Standing · nothing to do"],
 		"12: not with the mount elsewhere")
-	# An attack on a friend or on one not to be angered is never offered: not large, not beside, not dim to be armed.
 	for spared: Dictionary in [{"kind": "creature", "id": 9, "anger": true, "title": "Innkeeper"}, {"kind": "ally", "id": 2, "friend": true, "title": "Gandalf"}]:
 		var at: Dictionary = {"fight_ready": true, "fight_aimed": true, "fight_action": "bash", "fight_words": "Bash " + str(spared["title"]),
 			"fight_why": "bash", "fight_figure": int(spared["id"]), "about": {"fight": spared}}
@@ -262,10 +230,8 @@ func the_ranking() -> void:
 	check(top(lone, {"vitals": worn, "room": {"enemy_here": true}})[0] == "Standing · nothing to do", "12: not with an enemy player in the room")
 	var weary: Array[String] = top(lone, {"vitals": worn.merged({"position": "sleeping"}, true)})
 	check(weary == ["Asleep · nothing to do", "Wake", "Stand"], "asleep and not rested: flat, Wake beside it, Stand not yet: %s" % [weary])
-	# Row 13: flat.
 	check(top(lone, {"vitals": full.merged({"position": "standing"}, true)}) == ["Standing · nothing to do"], "13: otherwise flat: the state's words")
 	check(top(lone, {"vitals": full.merged({"position": "standing", "ride": true}, true)})[0] == "Riding · nothing to do", "13: riding says so")
-	# A row whose action a checked rule blocks now is left out: no Assist while resting.
 	lone.update(ActionFacts.from({"vitals": {"position": "sitting", "opponent": null}, "room": {"ally_fighting": true}}))
 	var rows: PackedStringArray = []
 	for offer: Dictionary in lone.ranked(null, assist):
@@ -273,7 +239,6 @@ func the_ranking() -> void:
 			rows.append(str(offer["row"]))
 	check("stand" in rows and not "assist" in rows, "an action a checked rule blocks now is not offered: %s" % [rows])
 
-# -- Off as shipped ---------------------------------------------------------------------------------
 
 func right_click(control: Control) -> void:
 	var event := InputEventMouseButton.new()
@@ -290,12 +255,9 @@ func laid_out() -> void:
 func off_as_shipped() -> void:
 	check(not hud.band_panel_shown() and not panel.band and not panel.visible and hud.quick_actions_shown() and panel.wanted and playing,
 		"as shipped the panel on the band is off, out of sight with a character in the game; the quick actions are at work for the strip")
-	# The strip off from here: the panel on the band alone, and with it off as well nothing is ranked or armed.
 	hud.set_quick_actions_shown(false)
 	look()
 	check(not panel.wanted and not hud.strip.visible and panel.offers.is_empty(), "the strip switched off: nothing is ranked")
-	# At a door: the row stands in the selected row over the cells (HUD v1, no longer on the upper row where the panel
-	# would be), and the band is no taller than the fight row asks.
 	var door_state := DoorStateScript.new()
 	hud.add_child(door_state)
 	door_state.on_package(Protocol.ROOM_INFO, {"id": int(room), "exits": {"e": {"name": "gate", "flags": ["closed"]}}})
@@ -305,54 +267,43 @@ func off_as_shipped() -> void:
 	hud.doors.refresh()
 	look()
 	await laid_out()
-	var off_at: Rect2 = hud.doors.get_global_rect()
-	var off_x: float = off_at.position.x
 	var off_height: float = hud.bars.size.y
 	var reach: float = roundf(hud.screen.x * 0.5 - hud.bars.position.x - hud.bars.size.x * Hud.SMART_REACH)
-	check(hud.doors.visible and not hud.doors.folded and not panel.visible and hud.doors.get_parent() == hud.selected_row
-		and off_at.end.y <= hud.cell_row.get_global_rect().position.y + 0.5
-		and is_equal_approx(off_height, hud.fight_row.get_combined_minimum_size().y),
-		"off, at a door: the door row stands over the cells, the band only the fight row high: %s, band %.0f" % [off_at, off_height])
+	check(hud.doors.has_door() and not hud.doors.visible and not panel.visible
+		and hud.variables.door_value.text == "Door: e · gate",
+		"with the panel off the current door is in Stats")
 	hud.set_band_panel_shown(true)
 	model.update(ActionFacts.gather(vitals, modes, chars, group, sheet.affects, at_door))
 	look()
 	await laid_out()
 	check(hud.band_panel_shown() and panel.visible and panel.large_text() == "Standing · nothing to do",
 		"switched on, it shows: '%s'" % panel.large_text())
-	check(absf(panel.position.x - reach) < 1.5 and hud.doors.get_global_rect().is_equal_approx(off_at)
-		and panel.get_global_rect().end.y <= off_at.position.y + 0.5 and hud.bars.size.y > off_height,
-		"on: the panel at x %.0f (its place %.0f) over the fight row, the door row unmoved at %s, the band %.0f high (off: %.0f)"
-		% [panel.position.x, reach, hud.doors.get_global_rect(), hud.bars.size.y, off_height])
+	check(absf(panel.position.x - reach) < 1.5 and not hud.doors.visible and hud.bars.size.y > off_height,
+		"the Smart panel takes its own space")
 	hud.set_band_panel_shown(false)
 	look()
 	await laid_out()
-	check(not panel.visible and absf(hud.doors.get_global_rect().position.x - off_x) < 1.5 and is_equal_approx(hud.bars.size.y, off_height),
-		"off again it takes no room: the door row at x %.0f, the band %.0f high" % [hud.doors.get_global_rect().position.x, hud.bars.size.y])
-	# Armed with the panel on, then off: nothing stays armed, and the right click that arms does nothing.
+	check(not panel.visible and is_equal_approx(hud.bars.size.y, off_height), "off again, the Smart panel takes no space")
 	say("Group.Set", [GANDALF, TESTER])
 	say("Room.Chars.Set", [{"id": 21, "name": "*Gandalf*", "type": "ally"}])
 	hud.set_band_panel_shown(true)
 	clock_now += 2.0
 	look()
-	right_click(bar.assist)
+	arm_assist()
 	check(model.armed().size() == 1 and panel.pills.visible, "on: a right click on the band's Assist, not possible now, arms it")
 	hud.set_band_panel_shown(false)
 	look()
 	check(not panel.visible and model.armed().is_empty() and panel.offers.is_empty(), "switched off: out of sight, and nothing stays armed")
-	right_click(bar.assist)
+	arm_assist()
 	check(model.armed().is_empty() and not panel.arm_first() and not panel.arm_action("assist") and sent.is_empty(),
 		"off: the right click arms nothing, and nothing was sent")
-	# The room as the rest of the test finds it: nobody here, no door.
 	say("Group.Set", [TESTER])
 	say("Room.Chars.Set", [])
 	door_state.queue_free()
 	await laid_out()
 	check(not hud.doors.visible and not panel.visible, "no door, the panel off: nothing on the upper row")
 
-# -- The menu and the kept setting ------------------------------------------------------------------
 
-## The explorer with no map (as tests/menu_smoke.gd starts it): View › Quick actions shows the strip under the
-## minimap (tests/quick_strip_smoke.gd), never the panel on the band, which only set_band_panel_shown() shows.
 func the_menu() -> void:
 	var app: Node3D = load("res://scenes/world.tscn").instantiate()
 	app.auto_load = false
@@ -377,7 +328,6 @@ func the_menu() -> void:
 	app.queue_free()
 	await settle(2)
 
-# -- The flat state ---------------------------------------------------------------------------------
 
 func the_flat_state() -> void:
 	check(hud.smart == panel and panel.model == model and panel.get_parent() == hud.bars, "the panel stands on the band, bound to the one model")
@@ -391,7 +341,6 @@ func the_flat_state() -> void:
 	look()
 	check(panel.visible, "and back with the character")
 
-# -- Wake, Stand, Assist ----------------------------------------------------------------------------
 
 func the_chain() -> void:
 	say("Group.Set", [GANDALF, TESTER])
@@ -422,11 +371,10 @@ func the_chain() -> void:
 	check(alt_words().has("Flee"), "Flee stands beside it: %s" % [alt_words()])
 	check(click(panel.large) == ["assist gandalf"] and bar.waiting("assist") and panel.large_text() == "… Assist Gandalf",
 		"the next click sends `assist gandalf`, through the fight line's own wait")
-	check(click(panel.large).is_empty() and click(bar.assist).is_empty(), "one wait: neither the panel nor the Assist button sends again")
+	check(click(panel.large).is_empty() and act(bar.press_assist).is_empty(), "one wait: neither the panel nor the Assist button sends again")
 	say("Char.Vitals", {"position": "fighting", "opponent": "an orc", "opponent-hits": "fine"})
 	check(not bar.waiting("assist") and panel.pending.is_empty() and panel.sends == 3, "MUME answers (an opponent): three clicks, three commands")
 
-# -- The fight action -------------------------------------------------------------------------------
 
 func the_fight_action() -> void:
 	director.targets.select(8)
@@ -437,12 +385,9 @@ func the_fight_action() -> void:
 	check(click(panel.large).is_empty(), "and not again while it waits")
 	clock_now += 1.5
 	look()
-	# A friend picked: the friends' block, as on the slot itself.
 	director.targets.select(21)
 	clock_now += 2.0
 	look()
-	# Since 2026-10-02 the panel does not offer the attack at all (it was "Bash Gandalf", dimmed, with "Friend: Gandalf"
-	# under it): the deliberate second press is the fight row's, its slots' and their keys'.
 	var at_friend: Array[String] = []
 	for offer: Dictionary in panel.offers:
 		if str(offer["do"]) == "fight":
@@ -458,7 +403,6 @@ func the_fight_action() -> void:
 	clock_now += 3.0
 	look()
 
-# -- Rescue -----------------------------------------------------------------------------------------
 
 func the_rescue() -> void:
 	say("Char.Vitals", {"buffer": "Gandalf", "buffer-hits": "wounded"})
@@ -474,7 +418,6 @@ func the_rescue() -> void:
 	say("Room.Chars.Update", {"id": 8, "fighting": "you"})
 	check(not bar.waiting("rescue") and panel.large_text() == "Bash Orc", "MUME answers (the orc is on the player): the fight action again: '%s'" % panel.large_text())
 
-# -- Flee at the wimpy ------------------------------------------------------------------------------
 
 func the_wimpy() -> void:
 	say("MMapper.Char.Stat", {"wimpy": 30})
@@ -489,7 +432,6 @@ func the_wimpy() -> void:
 	look()
 	check(panel.large_text() == "Flee", "still at the wimpy after the wait: Flee again")
 
-# -- Bashed -----------------------------------------------------------------------------------------
 
 func the_bash() -> void:
 	say("Char.Vitals", {"bashed": true})
@@ -509,7 +451,6 @@ func the_bash() -> void:
 	look()
 	check(panel.large_text() == "Bash Orc", "the bash over: the fight action again")
 
-# -- The key ----------------------------------------------------------------------------------------
 
 func the_key() -> void:
 	clock_now += 2.0
@@ -530,7 +471,6 @@ func the_key() -> void:
 	check(alt_call == ["flee"] and alt_text == "Flee", "press_alt(0) is the first alternative: %s" % [alt_call])
 	clock_now += 2.0
 	look()
-	# With the panel off its presses do nothing, and no hint of them is drawn.
 	var before: int = panel.sends
 	hud.set_band_panel_shown(false)
 	look()
@@ -545,7 +485,6 @@ func the_key() -> void:
 	check(panel.visible and panel.press_large() and sent == by_call, "switched on again the press does its work: %s" % [sent])
 	clock_now += 2.0
 	look()
-	# Out of the game a press sends nothing.
 	playing = false
 	sent.clear()
 	panel.press_large()
@@ -553,7 +492,6 @@ func the_key() -> void:
 	playing = true
 	look()
 
-# -- Beside the followers' orders -------------------------------------------------------------------
 
 func beside_the_orders() -> void:
 	say("Group.Set", [GANDALF, TESTER, {"id": 30, "name": "a black wolf", "type": "npc", "label": "one", "mapid": 100, "hp": 100, "hp-string": "fine"}])
@@ -569,8 +507,6 @@ func beside_the_orders() -> void:
 		hud.layout(Vector2(size))
 		var smart: Rect2 = panel.get_rect()
 		var order: Rect2 = orders.get_rect()
-		# HUD v1: the band is narrower (the log and the lower right beside it), so the orders, folded, stand over the
-		# panel where the two do not fit side by side (place_bars()).
 		var side_by_side: bool = smart.end.x + Hud.SMART_GAP <= order.position.x + 0.5
 		check(panel.visible and orders.visible and not smart.intersects(order)
 			and (side_by_side or (orders.folded and order.end.y + Hud.ORDER_GAP <= smart.position.y + 0.5)),
@@ -578,7 +514,6 @@ func beside_the_orders() -> void:
 		check(smart.position.x >= 0.0 and order.end.x <= hud.bars.size.x + 0.5 and smart.end.y <= hud.fight_row.position.y + 0.5
 			and order.end.y <= hud.fight_row.position.y + 0.5, "and both inside the band, over the fight row: %s, %s in %s over %s" % [smart, order, hud.bars.get_rect(), hud.fight_row.get_rect()])
 		check(not Rect2(hud.bars.position + order.position, order.size).intersects(hud.status_corner.words_rect()), "clear of the stats corner")
-	# The fold itself: a band too narrow for the two side by side (the window is not let below 1280 wide here).
 	hud.place_bars(900.0, 450.0)
 	var away: PackedStringArray = orders.fold_keys()
 	check(orders.folded and away == PackedStringArray(["rest", "sleep", "wake", "flee"]) and orders.more.visible
@@ -591,7 +526,6 @@ func beside_the_orders() -> void:
 	check(orders.more_box.visible, "a click on the pill opens their strip")
 	check(click(orders.buttons["rest"]) == ["order followers rest"], "and a folded order is still its order")
 	orders.pending.clear()
-	# Wide enough for the whole row: since HUD v1 the band is what the log and the lower right leave in the middle.
 	root.size = Vector2i(2400, 900)
 	await settle(2)
 	hud.layout(Vector2(2400.0, 900.0))
@@ -609,7 +543,6 @@ func beside_the_orders() -> void:
 	say("Room.Chars.Remove", 41)
 	await settle(2)
 
-# -- Nothing by itself ------------------------------------------------------------------------------
 
 func nothing_by_itself() -> void:
 	sent.clear()

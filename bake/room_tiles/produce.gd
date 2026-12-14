@@ -11,12 +11,16 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
-	var map_path: String = BakeLoad.map_argument()
-	out = BakeLoad.argument("out")
-	var stamps_path: String = BakeLoad.argument("stamps")
-	var parts: PackedStringArray = BakeLoad.argument("shard").split("/")
+	var map_path: String = argument("map")
+	out = argument("out")
+	var stamps_path: String = argument("stamps")
+	var parts: PackedStringArray = argument("shard").split("/")
 	if map_path.is_empty() or out.is_empty() or stamps_path.is_empty() or parts.size() != 2 or int(parts[1]) < 1:
 		push_error("room_tiles: --map, --out, --stamps and --shard=K/N are required")
+		done(2)
+		return
+	if not MapSeed.is_seed(map_path):
+		push_error("room_tiles: no map seed at %s" % map_path)
 		done(2)
 		return
 	shard = parts[0]

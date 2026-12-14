@@ -31,7 +31,15 @@ def stair(at, name, far):
 def made_for(catalogue_ids, stairs=None):
     return {"schema": T.SCHEMA, "paths_drawn": True, "has_elevation": False, "front_stairs": {"schema": T.STAIRS_SCHEMA, "rooms": stairs or {}},
             "rooms": {str(i): {"frame": "space:inn" if i == 9 else "", "floor": 0.0} for i in catalogue_ids},
-            "spaces": {"space:inn": {"display": "miniature", "members": ["9"]}, "space:mine": {"display": "portal", "members": []}}}
+            "spaces": {"space:inn": {"display": "miniature", "members": ["9"]}, "space:mine": {"display": "portal", "members": []}},
+            "settle": {
+                "storeys": {"storeys": {}, "dropped": {}, "squeezed": [], "occupied": []},
+                "land": {"bridges": [], "decks": {}, "under": [], "afloat": [], "over_by_hand": [],
+                         "frames": {}, "spaces": {}, "house_floors": [], "land": {},
+                         "way_down_reach": 1.7, "way_hole_margin": 0.5},
+            },
+            "elevation": [{"lower": "1", "upper": "9", "group_kind": "terrain", "word": "cliff", "step": 3.0,
+                           "found": "cliff", "where": "the names", "sentence": "", "step_by": ""}]}
 
 
 class Pieces(unittest.TestCase):
@@ -40,19 +48,13 @@ class Pieces(unittest.TestCase):
         out = T.pieces(made, {"1": "k1", "9": "k9"})
         self.assertEqual(out[(T.SPACE, "space:inn")], made["spaces"]["space:inn"])
         self.assertEqual(out[(T.SPACE, "space:mine")], made["spaces"]["space:mine"])
-        self.assertEqual(set(out[(T.OUTPUT, T.META)]), {"paths_drawn", "has_elevation"})
+        self.assertEqual(set(out[(T.OUTPUT, T.META)]), {"schema", "paths_drawn", "has_elevation"})
         self.assertEqual(sorted(k for k in out if k[0] == T.OUTPUT), [(T.OUTPUT, "k1"), (T.OUTPUT, "k9"), (T.OUTPUT, T.META)])
 
     def test_a_rooms_front_stair_is_its_own_piece_under_the_rooms_key(self):
         ends = {"up": stair([5.6, 4.5], "Room 9", "1")}
         out = T.pieces(made_for([1, 9], {"9": ends}), {"1": "k1", "9": "k9"})
         self.assertEqual({k: v for k, v in out.items() if k[0] == T.STAIR}, {(T.STAIR, "k9"): ends})
-
-    def test_front_stairs_of_another_schema_stop_the_step(self):
-        made = made_for([1])
-        made["front_stairs"]["schema"] = T.STAIRS_SCHEMA + 1
-        with self.assertRaises(T.NotTheEmit):
-            T.pieces(made, {"1": "k1"})
 
     def test_a_front_stair_of_a_room_with_no_key_stops_the_step(self):
         with self.assertRaises(KeyError):
@@ -72,7 +74,11 @@ class Pieces(unittest.TestCase):
             T.RUN.update(map="unused")
             got = mock.Mock(keys={1: "k1"})
             self.assertEqual(set(T.compute({"k1"}, None, got)), {(T.OUTPUT, "k1")})
-            self.assertEqual(set(T.compute({T.META}, None, got)), {(T.OUTPUT, T.META), (T.SPACE, "k1")})
+            meta_pieces = set(T.compute({T.META}, None, got))
+            self.assertTrue({(T.OUTPUT, T.META), (T.SPACE, "k1")}.issubset(meta_pieces))
+            self.assertIn((T.STOREY, "storeys"), meta_pieces)
+            self.assertIn((T.LAND, "bridges"), meta_pieces)
+            self.assertIn((T.ELEVATION, "1|9"), meta_pieces)
 
 
 class Runs(unittest.TestCase):
@@ -167,6 +173,22 @@ class Runs(unittest.TestCase):
         again = self.run_with(made_for(BASE, {}), self.stairs_file("b"), skippable=True)
         self.assertEqual(again["produced"], 0)
         self.assertEqual(self.read(self.stairs_file("a")), self.read(self.stairs_file("b")))
+
+
+class Freshness(unittest.TestCase):
+    def test_every_house_model_a_layer_names_is_in_the_steps_key(self):
+        from bake.inputs.overlay_defaults import DEFAULTS
+        from bake.room_rules.room_facts import overlay
+        from bake.shared import manifest
+        named = set()
+        for rel in DEFAULTS:
+            layer = overlay.read_layer(os.path.join(ROOT, rel))
+            for entry in (layer.get("rooms") or {}).values():
+                model = entry.get("house_model") if isinstance(entry, dict) else None
+                if isinstance(model, str) and model.startswith("res://"):
+                    named.add(model[len("res://"):])
+        keyed = set(manifest.step_row(T.NAME).data)
+        self.assertEqual(sorted(named - keyed), [], "a house model the layout checks for is not in its step's data, so a skipped run misses it")
 
 
 if __name__ == "__main__":

@@ -22,13 +22,11 @@ class PreviewBake(unittest.TestCase):
     def setUp(self):
         self.tmp = Path(tempfile.mkdtemp(prefix="preview-test-"))
         self.map = self.use("<map/>\n")
-        self.slots = self.tmp / "slots"           # no package runs here
+        self.slots = self.tmp / "slots"
         self.slots.mkdir()
-        # Every queue and lock the tool reads is the scratch's, never the machine's (FIX.842: a landing package waiting for the real
-        # bake lock failed three of these on every gate): the slots, the jobs, and the bake and props locks with the package's marker.
-        clean = {k: v for k, v in os.environ.items() if not k.startswith(("GODOT_SLOT", "BAKE_LOCK", "PROPS_BAKE_LOCK", "LANDING_QUEUE"))}
+        clean = {k: v for k, v in os.environ.items() if not k.startswith(("GODOT_SLOT", "BAKE_LOCK", "LANDING_QUEUE"))}
         self.env = dict(clean, SCRATCH=str(self.tmp / "scratch"), GODOT_SLOT_DIR=str(self.slots), JOBS_DIR=str(self.tmp / "jobs"),
-                        BAKE_LOCK=str(self.tmp / "bake.lock"), PROPS_BAKE_LOCK=str(self.tmp / "props-bake.lock"), PREVIEW_PACKAGE_WAIT="0")
+                        BAKE_LOCK=str(self.tmp / "bake.lock"), PREVIEW_PACKAGE_WAIT="0")
         self.addCleanup(lambda: subprocess.run(["rm", "-rf", str(self.tmp)]))
 
     def use(self, xml):
@@ -45,16 +43,31 @@ class PreviewBake(unittest.TestCase):
         out = self.tmp / "out"
         code, said = self.run_tool("--steps=edges,sides", "--then=side_draw", f"--out={out}", "--dry-run")
         self.assertEqual(code, 0, said)
-        for part in ("bake.edges.transform_edges", f"{out}/edges.json.gz", "bake.side_pieces.side_compose", "bake.side_pieces.side_pieces", f"{out}/side_pieces.bin",
+        for part in ("bake.step_folders try 3 ", f"{out}/edges.json.gz", "bake.side_pieces.side_compose", "bake.side_pieces.side_pieces", f"{out}/side_pieces.bin",
                      "tests/side_draw_smoke.gd", f"MUME_WORLD_FINE={out}", "preview.stamp", "DRY RUN"):
             self.assertIn(part, said)
         self.assertFalse(out.exists(), "a dry run writes nothing")
 
     def test_the_edge_step_never_runs_before_the_people_and_layout_steps(self):
-        code, said = self.run_tool("--steps=edges", f"--out={self.tmp / 'o'}", "--dry-run")
+        out = self.tmp / "o"
+        code, said = self.run_tool("--steps=edges", f"--out={out}", "--dry-run")
         self.assertEqual(code, 0, said)
-        order = [said.index(part) for part in ("bake.people.transform_people", "bake.layout_rooms.transform_layout_rooms", "bake.edges.transform_edges")]
+        order = [said.index(part) for part in (
+            "bake.step_folders try 2p ",
+            "bake.step_folders try props ",
+            "bake.step_folders try 3l ",
+            "bake.step_folders try 3 ",
+            "bake.edge_land.land_cells_step ",
+            "bake.edge_land.side_banks ",
+            "bake.shared.land_surface_pieces ",
+            "bake.edge_land.transform_edge_land ",
+            "bake.edge_land.answered_edges ",
+        )]
         self.assertEqual(order, sorted(order), said)
+        store_lines = [line for line in said.splitlines() if "python3 -m bake." in line and "coarse_bodies" not in line]
+        self.assertEqual(len(store_lines), 9, said)
+        for line in store_lines:
+            self.assertIn(f"{out}/pieces.sqlite", line)
 
     def test_land_is_the_whole_trial_bake_without_its_verify(self):
         out = self.tmp / "out"
@@ -62,7 +75,7 @@ class PreviewBake(unittest.TestCase):
         self.assertEqual(code, 0, said)
         self.assertIn("bake/release.sh --run", said)
         self.assertIn("--no-verify", said)
-        self.assertNotIn("bake.edges.transform_edges", said, "land includes the edges")
+        self.assertNotIn("bake.step_folders try 3 ", said, "land includes the edges")
 
     def test_the_default_output_is_one_per_worktree_in_the_scratch(self):
         code, said = self.run_tool("--steps=sides", "--dry-run")
@@ -74,7 +87,7 @@ class PreviewBake(unittest.TestCase):
         self.assertEqual(code, 0, said)
         self.assertIn("bake: none", said)
         self.assertIn("tests/run_all.sh --tier=map", said)
-        self.assertNotIn("bake.edges.transform_edges", said)
+        self.assertNotIn("bake.step_folders try 3 ", said)
 
     def test_a_capture_is_planned_with_the_scratch_folder(self):
         out = self.tmp / "o"
@@ -98,7 +111,7 @@ class PreviewBake(unittest.TestCase):
         self.assertEqual(code, 2, said)
         code, said = self.run_tool("--steps=edges,sides", f"--out={self.tmp / 'o'}", "--dry-run")
         self.assertEqual(code, 0, said)
-        for part in ("bake.edges.transform_edges", "bake.coarse_plan.coarse_bodies carry", "bake.side_pieces.side_pieces"):
+        for part in ("bake.step_folders try 3 ", "bake.coarse_plan.coarse_bodies carry", "bake.side_pieces.side_pieces"):
             self.assertIn(part, said)
         for part in ("--rooms", "--whole", "edges_merge"):
             self.assertNotIn(part, said)

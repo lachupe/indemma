@@ -1,7 +1,7 @@
 """A local frame's own land and water (FEAT.231 step B): every frame with two or more storeys stands on land of its own, so no storey of an
 instance floats (the user, 2026-11-11, Ost-in-Edhil: "the 3+ levels float in the air"; "add the river waters down below at the piers").
 
-The rule, one grid a frame (the edge bake's rows, data/world/edges.json.gz `frames`, bake/edges/frame_geometry.gd: rectangle, storey,
+The rule, one grid a frame (the edge bake's rows, data/world/edges.json.gz `frames`, bake/edges/frames.py: rectangle, storey,
 floor, sky, terrain, water kind by the words and the world's water the room opens on):
   footing        under a room the land is the floor of the LOWEST room standing there (storey * LEVEL_HEIGHT + floor): every room stands on
                  the land or on a room of a lower storey in its column, and the land never rises over a lower room's floor (nothing covered);
@@ -898,11 +898,11 @@ def sea_fronts(table, fid, facts=None, folder=None, ends=None):
 
 def sea_mask(folder):
     """(sea mask bool array, world.json box, texels a room) of the bake's world in `folder`, None where it has none."""
-    meta_path = os.path.join(folder, "world.json")
-    if not (os.path.exists(os.path.join(folder, sea_cells.MASK_FILE)) and os.path.exists(meta_path)):
+    from bake.shared import world_io
+    world = world_io.as_folder(folder)
+    if not (world.exists(sea_cells.MASK_FILE) and world.exists(world_io.META)):
         return None
-    with open(meta_path, encoding="utf-8") as handle:
-        meta = json.load(handle)
+    meta = world.meta
     spec = meta.get("classes") or {}
     box = meta.get("box") or {}
     if not spec or not box:
@@ -960,7 +960,7 @@ def faces_of(height, water, source, order, facts, rows, bodies):
 
 
 def with_decks(facts, folder):
-    """`facts` with each room the client draws as a deck over water marked `deck_front` (water.json `deck_fronts` in `folder`: bake_facts.gd's,
+    """`facts` with each room the client draws as a deck over water marked `deck_front` (water.json `deck_fronts` in `folder`: settle_input.py's,
     MapPresentation.deck_over_water(), room.deck's one owner, FIX.807), a copy; `facts` as they are without the file. A water.json made
     before the key stops the bake (ValueError): every frame's deck would vanish silently."""
     path = os.path.join(folder, "water.json") if folder else None
@@ -1055,7 +1055,7 @@ def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines
             return side_keys.canon({"rows": rows, "facts": {rid: facts.get(rid) for rid in sorted(rows)}, "kinds": {r: world_kind.get(r) for r in sorted(opens)},
                                     "fronts": fronts, "shell": shell, "mouths": mouths_here, "faces": faces, "plane": shells is not None,
                                     "ways": ways.get(fid, ())})
-        made = memo.by_view("frame_land", {fid: view(fid) for fid in args}, one)
+        made = memo.by_view("frame_land", {fid: view(fid) for fid in args}, lambda fids: {fid: one(fid) for fid in fids})
     else:
         made = {fid: one(fid) for fid in args}
     for fid in sorted(args):
@@ -1168,7 +1168,7 @@ def main(argv=None):
     side_kits.use(table)
     ids = {rid for f in (table.get("frames") or {}).values() for rid in f["rooms"]}
     wanted = wanted_rooms(table)
-    base = pw.load_world(args.map, {rid: 0.0 for rid in ids | wanted}, args.overlays)
+    base = pw.load_world(args.map, {rid: 0.0 for rid in ids | wanted}, args.overlays, None, args.world)
     print(census(run(table, base["rooms"], args.world, base["rooms"], args.out)))
     return 0
 

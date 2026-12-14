@@ -1,16 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The Settings window (FEAT.59; src/runtime/hud/settings_window.gd), on its own with a registry of its own: seven tabs in their
-# order; a tab's rows drawn from the registry's "Settings/<tab>" entries -- a check box per check, one drop-down per
-# submenu of choices with its other entries as buttons, a button per item, a labelled separator a new group headed by
-# its label -- each one settings row (words left, the control in one column, the key at the far right); a row does what
-# its entry does and every row then shows its value; a greyed entry's row is off (a drop-down too); a page stands as a
-# whole tab in place of rows; toggle() on the open tab closes, on another switches; the window takes the Workspace
-# class's width within the region given, from its top, no taller than its tallest page (the UX review's ST1), one size
-# whichever category shows; an entry registered after a tab was drawn is there the next time it opens.
-#
-#   ./run.sh --headless --script tests/settings_window_smoke.gd
 
 var failed: bool = false
 
@@ -68,13 +58,13 @@ func run() -> void:
 	var page := Label.new()
 	page.name = "GraphicsPage"
 	window.add_page(SettingsWindow.GRAPHICS, page)
-	var log_page := VBoxContainer.new()
-	log_page.name = "LogPage"
-	log_page.add_to_group(SettingsWindow.ROWS_PAGE)
-	var log_picker := OptionButton.new()
-	log_picker.add_item("Short")
-	log_page.add_child(SettingsWindow.row("Log length", log_picker, "A note"))
-	window.add_page(SettingsWindow.LOG, log_page)
+	var sound_page := VBoxContainer.new()
+	sound_page.name = "SoundPage"
+	sound_page.add_to_group(SettingsWindow.ROWS_PAGE)
+	var sound_picker := OptionButton.new()
+	sound_picker.add_item("Short")
+	sound_page.add_child(SettingsWindow.row("Volume", sound_picker, "A note"))
+	window.add_page(SettingsWindow.SOUND, sound_page)
 	root.add_child(window)
 	await process_frame
 
@@ -82,36 +72,50 @@ func run() -> void:
 	var names: Array[String] = []
 	for index: int in window.tabs.get_tab_count():
 		names.append(window.tabs.get_tab_title(index))
-	check(names == ["Graphics", "Interface", "Sound", "Discovery", "Keys and aliases", "Log and Transcript", "Comfort", "Data and logs"],
-		"eight tabs in their order: %s" % [names])
+	check(names == Array(SettingsWindow.TABS) and names.size() == 9, "nine categories in the rail's order: %s" % [names])
+	for tab: String in SettingsWindow.RAIL_GROUPS:
+		var heading: Node = window.rail.get_child(window.rail_buttons[tab].get_index() - 1)
+		check(heading.name.begins_with("Group"), "the rail group %s is headed right above %s" % [SettingsWindow.RAIL_GROUPS[tab], tab])
 
 	window.open(SettingsWindow.INTERFACE)
 	await process_frame
 	check(window.visible and window.current() == SettingsWindow.INTERFACE, "opens on the tab asked for")
 	check(not window.tabs.tabs_visible and window.rail.visible and not window.selector.visible
-		and window.rail.get_child_count() == SettingsWindow.TABS.size(), "a wide window shows the category rail, not tabs")
+		and window.rail_buttons.size() == SettingsWindow.TABS.size()
+		and window.rail_buttons.values().all(func(button: Button) -> bool: return button.get_parent() == window.rail),
+		"a wide window shows the category rail, not tabs")
 	check(window.rail_buttons[SettingsWindow.INTERFACE].button_pressed, "the rail marks the category shown")
+	var pressed_now: Array = []
+	for key: String in window.rail_buttons:
+		if window.rail_buttons[key].button_pressed:
+			pressed_now.append(key)
+	check(pressed_now == [SettingsWindow.INTERFACE], "exactly one rail category is marked at a time: %s" % [pressed_now])
 	await process_frame
 	var interface_rect: Rect2 = window.get_rect()
-	window.rail_buttons[SettingsWindow.COMFORT].pressed.emit()
+	window.rail_buttons[SettingsWindow.GAMEPLAY].pressed.emit()
 	await process_frame
 	await process_frame
 	check(window.get_rect().is_equal_approx(interface_rect), "the window keeps its size and place across categories: %s, was %s"
 		% [window.get_rect(), interface_rect])
-	check(window.current() == SettingsWindow.COMFORT and window.selector.selected == SettingsWindow.TABS.find(SettingsWindow.COMFORT),
+	check(window.current() == SettingsWindow.GAMEPLAY and window.selector.selected == SettingsWindow.TABS.find(SettingsWindow.GAMEPLAY),
 		"a rail button shows its category, and the selector follows")
+	pressed_now.clear()
+	for key: String in window.rail_buttons:
+		if window.rail_buttons[key].button_pressed:
+			pressed_now.append(key)
+	check(pressed_now == [SettingsWindow.GAMEPLAY], "switching category clears the previous rail highlight: %s" % [pressed_now])
 	window.show_category(SettingsWindow.INTERFACE)
 	await process_frame
 	var rect: Rect2 = window.get_rect()
-	var width: float = minf(WindowPlace.class_width(&"workspace", area.size), area.size.x)
+	var width: float = minf(float(WindowPlace.CLASSES[&"workspace"]["most"]), area.size.x)
 	check(rect.position.is_equal_approx(area.position) and is_equal_approx(rect.size.x, width)
-		and rect.size.y <= area.size.y * float(WindowPlace.CLASSES[&"workspace"]["tall"]) + 0.5,
+		and rect.size.y <= area.size.y + 0.5,
 		"and stands in the region it is given, from its top, at the Workspace width: %s" % rect)
 	check(rect.size.y < area.size.y * 0.8, "short pages leave the rest of the region to the game: %s of %s" % [rect.size.y, area.size.y])
 	region_now[0] = Rect2(400, 40, 1400, 900)
 	window.place()
-	check(is_equal_approx(window.size.x, WindowPlace.CLASSES[&"workspace"]["preferred"]),
-		"a wide region does not stretch it past the class's preferred width: %s" % window.size)
+	check(is_equal_approx(window.size.x, WindowPlace.CLASSES[&"workspace"]["most"]),
+		"a wide region does not stretch it past the class's most width: %s" % window.size)
 	region_now[0] = Rect2(400, 40, 600, 300)
 	window.place()
 	await process_frame
@@ -134,11 +138,11 @@ func run() -> void:
 	await process_frame
 	check(window.rail.visible and not window.selector.visible, "a 1280-wide screen's region shows the category rail")
 	var cell_x: Dictionary[String, float] = {}
-	for shown: Array in [[SettingsWindow.INTERFACE, &"view.walls"], [SettingsWindow.DATA, &"data.shown.Off"], [SettingsWindow.LOG, &""]]:
+	for shown: Array in [[SettingsWindow.INTERFACE, &"view.walls"], [SettingsWindow.DATA, &"data.shown.Off"], [SettingsWindow.SOUND, &""]]:
 		window.show_category(shown[0])
 		await process_frame
 		await process_frame
-		var control: Control = window.controls.get(shown[1]) if shown[1] != &"" else log_picker
+		var control: Control = window.controls.get(shown[1]) if shown[1] != &"" else sound_picker
 		var at_row: SettingsWindow.Row = SettingsWindow.row_of(control)
 		cell_x[shown[0]] = at_row.cell.global_position.x + at_row.cell.size.x if at_row != null else -1.0
 	check(cell_x.values().all(func(x: float) -> bool: return x > 0.0 and absf(x - float(cell_x.values()[0])) < 1.0),
@@ -210,7 +214,7 @@ func run() -> void:
 	window.refresh()
 	check(not panels.button_pressed, "a value changed elsewhere is shown on refresh")
 
-	window.toggle(SettingsWindow.DATA)
+	window.open(SettingsWindow.DATA)
 	await process_frame
 	var load := window.controls.get(&"map.load") as Button
 	var shown_picker := window.controls.get(&"data.shown.All") as OptionButton
@@ -232,8 +236,8 @@ func run() -> void:
 	check(lines != null and lines.button_pressed, "an entry registered later has its row")
 	window.toggle(SettingsWindow.INTERFACE)
 	check(not window.visible, "toggle() on the open tab closes")
-	window.toggle(SettingsWindow.COMFORT)
-	check(window.visible and window.current() == SettingsWindow.COMFORT, "and on another tab opens it")
+	window.toggle(SettingsWindow.GAMEPLAY)
+	check(window.visible and window.current() == SettingsWindow.GAMEPLAY, "and on another tab opens it")
 	window.close()
 	check(not window.visible, "close() closes")
 
@@ -242,6 +246,6 @@ func run() -> void:
 	await process_frame
 	await process_frame
 	if not failed:
-		print("PASS: eight tabs; settings rows drawn from the registry, in headed groups, controls in one column, keys right;"
+		print("PASS: nine categories; settings rows drawn from the registry, in headed groups, controls in one column, keys right;"
 			+ " a row does its entry and shows its value; greyed rows off; pages; toggle and close; the Workspace size")
 	end_test(1 if failed else 0)

@@ -23,26 +23,42 @@ extends HBoxContainer
 
 const ENTRIES: Array = [
 	["Account", &"game.characters"],
+	["Profile", &"game.profile"],
 	["Inventory", &"character.inventory"],
 	["Info", &"character.sheet"],
 	["Skills", &"character.skills"],
+	["Trophies", &"character.trophies"],
+	["News", &"game.news"],
+	["Comms", &"game.comms"],
 	["Trading", &"character.shop"],
 	["Inn", &"character.inn"],
 	["Guild", &"character.guild"],
 ]
-## Each button's glyph, by its name.
-const GLYPHS: Dictionary = {"Account": "account", "Inventory": "inventory", "Info": "info", "Skills": "skills",
-	"Trading": "trading", "Inn": "inn", "Guild": "guild"}
+const GLYPHS: Dictionary = {"Account": "account", "Profile": "profile", "Inventory": "inventory", "Info": "info", "Skills": "skills",
+	"Trophies": "trophies", "News": "news", "Comms": "comms", "Trading": "trading", "Inn": "inn", "Guild": "guild"}
 const GLYPH_PATH: String = "res://assets/ui/icons/system/%s.svg"
-## Why a button is off where its entry gives no reason of its own.
-const OFF_REASONS: Dictionary = {"Trading": "No shop in this room", "Inn": "No inn in this room",
-	"Guild": "No guild in this room"}
+const OFF_REASONS: Dictionary = {"Trading": "Not connected to MUME", "Inn": "Not connected to MUME",
+	"Guild": "Not connected to MUME"}
 const OFF_REASON: String = "Not available here"
 const ICON_SIDE: float = 16.0
-## The button's square (HudStyle.HIT, guide 5.7).
 const SIDE: float = HudStyle.HIT
-const MORE: Array = [&"character.trophies", &"game.profile", &"character.log_off"]
+const MORE: Array = []
 const REFRESH_SECONDS: float = 0.5
+
+class BadgeOverlay extends Control:
+	var count: int = 0
+
+	func _init() -> void:
+		name = "Badge"
+		mouse_filter = Control.MOUSE_FILTER_IGNORE
+		set_anchors_preset(Control.PRESET_FULL_RECT)
+
+	func _draw() -> void:
+		if count <= 0:
+			return
+		var at := Vector2(size.x - 4.5, 4.5)
+		draw_circle(at, 4.5, HudStyle.ink(self, &"shadow"))
+		draw_circle(at, 3.5, HudStyle.ink(self, &"accent"))
 
 var registry: MenuRegistry
 ## The key shown for a menu entry's command ("" for none): the menu's own bindings (Hud binds it).
@@ -58,13 +74,15 @@ func _init() -> void:
 	name = "SystemButtons"
 	HudStyle.on_theme(self, repaint)
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-	add_theme_constant_override("separation", HudStyle.GAP_ROW)
+	add_theme_constant_override("separation", HudStyle.GAP_LIST_ROW)
 	alignment = BoxContainer.ALIGNMENT_END
 	for pair: Array in ENTRIES:
 		var button := Button.new()
 		HudStyle.framed_button(button, str(pair[0]), HudStyle.SMALL_SIZE)
 		pictured(button, str(pair[0]))
 		button.name = str(pair[0])
+		var badge := BadgeOverlay.new()
+		button.add_child(badge)
 		var id: StringName = pair[1]
 		button.pressed.connect(func() -> void: run(id))
 		add_child(button)
@@ -73,6 +91,7 @@ func _init() -> void:
 	more.tooltip_text = "More"
 	more.custom_minimum_size = Vector2(SIDE, SIDE)
 	more.name = "More"
+	more.visible = false
 	more.pressed.connect(open_more)
 	add_child(more)
 	menu.name = "SystemMenu"
@@ -153,12 +172,27 @@ func tooltip_for(words: String, entry: MenuRegistry.Entry, off: bool) -> String:
 	var key: String = str(key_of.call(entry.key)) if entry != null and key_of.is_valid() and not entry.key.is_empty() else ""
 	return words if key.is_empty() else "%s · %s" % [words, key]
 
+func set_badge(button_name: String, count: int) -> void:
+	var button := get_node_or_null(NodePath(button_name)) as Button
+	if button == null:
+		return
+	var badge := button.get_node_or_null("Badge") as BadgeOverlay
+	if badge == null:
+		return
+	var target: int = maxi(count, 0)
+	if badge.count != target:
+		badge.count = target
+		badge.queue_redraw()
+
 func repaint() -> void:
 	for child: Node in get_children():
 		if child is Button:
 			HudStyle.frame_grounds(child as Button)
 			if (child as Button).icon != null:
 				tint(child as Button)
+			var badge := child.get_node_or_null("Badge") as BadgeOverlay
+			if badge != null and badge.count > 0:
+				badge.queue_redraw()
 
 ## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:

@@ -1,0 +1,224 @@
+class_name TextDialogs
+extends Node
+
+const DIALOGS: StringName = &"one_dialog"
+
+var ctx: Contexts = null
+var global_reader := GlobalReaderWindow.new()
+var room_reader := RoomReaderWindow.new()
+var comms_drawer := CommsDrawer.new()
+var skill_intel := SkillIntelWindow.new()
+var track_pill := TrackPill.new()
+var unread_banner := UnreadBanner.new()
+
+func _init() -> void:
+	HeldNodes.own(self)
+	name = "TextDialogs"
+
+func bind_contexts(contexts: Contexts) -> void:
+	ctx = contexts
+
+func _ready() -> void:
+	if ctx == null:
+		return
+	var readers: SessionReaders = ctx.session.readers
+	var text_reader: TextReaderState = readers.text_reader
+	var comms_feed: CommsFeed = readers.comms_feed
+	var intel_state: SkillIntelState = readers.skill_intel
+
+	global_reader.bind(text_reader)
+	room_reader.bind(text_reader)
+	comms_drawer.bind(comms_feed)
+	skill_intel.bind(intel_state)
+
+	global_reader.command_requested.connect(_send)
+	room_reader.command_requested.connect(_send)
+	room_reader.prompt_requested.connect(_prompt)
+	comms_drawer.command_requested.connect(_send)
+	skill_intel.command_requested.connect(_send)
+	skill_intel.open_disc_requested.connect(func(title: String, disc: String) -> void:
+		if text_reader != null:
+			text_reader.add_map_disc(title, disc)
+		open_news_section("viewed"))
+	track_pill.pursue_requested.connect(func() -> void: _send("pursue"))
+	track_pill.tracks_requested.connect(func() -> void: open_intel("track"))
+	track_pill.dismissed.connect(func() -> void:
+		if intel_state != null:
+			intel_state.stop_hunting())
+
+	var hud: Hud = ctx.ui.hud
+	if hud == null:
+		return
+
+	hud.add_popup(global_reader)
+	DialogStack.join(global_reader, global_reader.close)
+	global_reader.set_meta(DialogStack.KEEPS_LOOK, true)
+
+	hud.add_popup(room_reader)
+	DialogStack.join(room_reader, room_reader.close)
+	room_reader.set_meta(DialogStack.KEEPS_LOOK, true)
+
+	hud.comms_drawer = comms_drawer
+	hud.skill_intel = skill_intel
+	hud.track_pill = track_pill
+	hud.unread_banner = unread_banner
+	hud.mount(comms_drawer, Hud.Mount.OVERLAY, comms_drawer.close)
+	hud.mount(skill_intel, Hud.Mount.OVERLAY, skill_intel.close)
+	hud.mount(track_pill, Hud.Mount.OVERLAY)
+	hud.mount(unread_banner, Hud.Mount.OVERLAY, unread_banner.dismiss)
+	comms_drawer.set_meta(DialogStack.KEEPS_LOOK, true)
+	skill_intel.set_meta(DialogStack.KEEPS_LOOK, true)
+
+	for overlay: Control in [comms_drawer, skill_intel, track_pill, unread_banner]:
+		overlay.visibility_changed.connect(hud.queue_layout)
+
+	skill_intel.apply_saved_offset(hud.intel_offset, hud.intel_custom_pos)
+	skill_intel.window_moved.connect(func(offset: Vector2, custom: bool) -> void:
+		hud.intel_offset = offset
+		hud.intel_custom_pos = custom
+		ctx.ui.remember_settings())
+
+	if text_reader != null:
+		text_reader.login_unread_noticed.connect(func(summary: String, _counts: Dictionary, primary_board: String) -> void:
+			unread_banner.show_unread(summary, primary_board)
+			hud.queue_layout())
+		text_reader.global_unread_changed.connect(func(_counts: Dictionary) -> void:
+			hud.system.set_badge("News", text_reader.total_global_unread()))
+		text_reader.document_opened.connect(func(scope: String, doc: Dictionary) -> void:
+			if not _can_auto_open():
+				return
+			var sec: String = str(doc.get("section", "viewed"))
+			var is_view: bool = str(doc.get("source", "")) == "view"
+			if is_view or scope == TextReaderState.SCOPE_ROOM or sec in ["help", "viewed"] or _boards_hidden_in_transcript():
+				if scope == TextReaderState.SCOPE_ROOM:
+					open_reader()
+				else:
+					open_news_section(sec))
+		text_reader.board_list_updated.connect(func(scope: String, section: String, _posts: Array[Dictionary], _title: String) -> void:
+			if not _can_auto_open():
+				return
+			if scope == TextReaderState.SCOPE_ROOM or _boards_hidden_in_transcript():
+				if scope == TextReaderState.SCOPE_ROOM:
+					open_reader()
+				else:
+					open_news_section(section))
+		text_reader.help_subjects_updated.connect(func(_subjects: PackedStringArray) -> void:
+			if _can_auto_open():
+				open_news_section("help"))
+		hud.system.set_badge("News", text_reader.total_global_unread())
+	unread_banner.open_requested.connect(func(sec: String) -> void: open_news_section(sec))
+
+	if comms_feed != null:
+		comms_feed.unread_changed.connect(func(total: int, _by_channel: Dictionary) -> void:
+			hud.system.set_badge("Comms", total))
+		hud.system.set_badge("Comms", comms_feed.total_unread())
+
+	if intel_state != null:
+		intel_state.track_room_updated.connect(func(_tracks: Array[Dictionary], _raw: PackedStringArray) -> void:
+			open_intel("track"))
+		intel_state.hunting_changed.connect(func(active: bool, info: Dictionary) -> void:
+			track_pill.show_hunting(active, info)
+			hud.queue_layout())
+
+	hud.menu.registry.add_check(&"game.news", "HUD", "News & global boards", toggle_news, is_news_open, 22, "#window news")
+	hud.menu.registry.add_check(&"game.reader", "HUD", "Room board & reader", toggle_reader, is_reader_open, 23, "#window reader")
+	hud.menu.registry.add_check(&"game.comms", "HUD", "Communications", toggle_comms, is_comms_open, 24, "#window comms")
+	hud.menu.registry.add_check(&"game.intel", "HUD", "Track, locate & scout", toggle_intel, is_intel_open, 25, "#window intel")
+
+	var args: PackedStringArray = OS.get_cmdline_user_args()
+	if "--news-reader" in args:
+		call_deferred("open_news_section", "news")
+	if "--room-reader" in args:
+		call_deferred("open_reader")
+	if "--comms-drawer" in args:
+		call_deferred("open_comms")
+	if "--skill-intel" in args:
+		call_deferred("open_intel", "track")
+
+func is_news_open() -> bool:
+	return global_reader.visible
+
+func is_reader_open() -> bool:
+	return room_reader.visible
+
+func is_comms_open() -> bool:
+	return comms_drawer.visible
+
+func is_intel_open() -> bool:
+	return skill_intel.visible
+
+func toggle_news() -> void:
+	if is_news_open():
+		global_reader.close()
+	else:
+		open_news_section("")
+
+func open_news_section(section: String = "") -> void:
+	if room_reader.visible:
+		room_reader.close()
+	global_reader.open_section(section)
+
+func toggle_reader() -> void:
+	if is_reader_open():
+		room_reader.close()
+	else:
+		open_reader()
+
+func open_reader() -> void:
+	if global_reader.visible:
+		global_reader.close()
+	room_reader.open()
+
+func toggle_comms() -> void:
+	comms_drawer.toggle()
+	if ctx != null and ctx.ui.hud != null:
+		ctx.ui.hud.queue_layout()
+
+func open_comms() -> void:
+	comms_drawer.open()
+	if ctx != null and ctx.ui.hud != null:
+		ctx.ui.hud.queue_layout()
+
+func toggle_intel() -> void:
+	if is_intel_open():
+		skill_intel.close()
+	else:
+		open_intel("")
+
+func open_intel(tab: String = "") -> void:
+	skill_intel.open(tab)
+	if ctx != null and ctx.ui.hud != null:
+		ctx.ui.hud.queue_layout()
+
+func forget() -> void:
+	global_reader.close()
+	room_reader.close()
+	comms_drawer.close()
+	skill_intel.close()
+	track_pill.hide()
+	unread_banner.dismiss()
+
+func _can_auto_open() -> bool:
+	if ctx == null:
+		return false
+	if ctx.session.gate != null and ctx.session.gate.in_fight_self():
+		return false
+	return true
+
+func _boards_hidden_in_transcript() -> bool:
+	if ctx == null or ctx.session.readers == null or ctx.session.readers.transcript == null:
+		return false
+	return not ctx.session.readers.transcript.show_boards
+
+func _send(cmd: String) -> void:
+	if ctx == null or not ctx.session.send.is_valid():
+		return
+	ctx.session.send.call(cmd)
+
+func _prompt(prefix: String) -> void:
+	if ctx == null or ctx.ui.console == null:
+		return
+	var console_panel: ConsolePanel = ctx.ui.console
+	console_panel.focus_input()
+	console_panel.input.text = prefix
+	console_panel.input.caret_column = prefix.length()

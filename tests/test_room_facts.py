@@ -72,13 +72,13 @@ def write_map(folder, rooms):
     map_import.fresh_seed(folder + ".xml", folder)
 
 
-def write_project(folder, trees=()):
+def write_project(folder):
     for rel in overlay_mod.DEFAULTS:
         path = os.path.join(folder, rel)
         os.makedirs(os.path.dirname(path), exist_ok=True)
         doc = {"schema": 4, "world": "mume"}
         if rel == overlay_mod.FOUND:
-            doc.update(found={}, spaces={}, rooms={}, facts={"aloft": list(trees)})
+            doc.update(found={}, spaces={}, rooms={}, facts={})
         if rel.endswith(".gz"):
             import gzip
             with gzip.open(path, "wt", encoding="utf-8") as handle:
@@ -138,6 +138,8 @@ def put_layout(store, map_path):
                 tx.remove("layout_room", key, "layout_rooms")
         for key, view in views.items():
             tx.put("layout_room", key, view, "layout_rooms")
+        for key in catalogue.keys.values():
+            tx.put("props_room", key, {}, "props")
 
 
 def run_rooms(store_path, map_path, project, out):
@@ -155,8 +157,7 @@ class Rules(unittest.TestCase):
     def setUpClass(cls):
         cls.tmp = tempfile.mkdtemp(prefix="room_facts_")
         write_map(os.path.join(cls.tmp, "map"), BASE)
-        mapped = Catalogue.read(os.path.join(cls.tmp, "map"))
-        write_project(os.path.join(cls.tmp, "project"), [mapped.keys["8"]])
+        write_project(os.path.join(cls.tmp, "project"))
         cls.w = world(cls.tmp)
 
     @classmethod
@@ -216,10 +217,36 @@ class Rules(unittest.TestCase):
         self.assertTrue(self.w.maze.is_maze("4"))
         self.assertFalse(self.w.maze.is_maze("7"))
 
-    def test_a_room_the_found_layer_puts_up_a_tree_stands_aloft(self):
+    def test_a_forest_room_climbed_into_from_the_forest_floor_stands_aloft(self):
         from bake.room_rules.room_facts import presentation
         self.assertTrue(presentation.stands_aloft(self.w, "8"))
         self.assertFalse(presentation.stands_aloft(self.w, "7"))
+
+    def test_an_overlay_tree_edit_without_a_found_refresh_is_one_answer_for_every_layout_reader(self):
+        import types
+        from bake.layout_py import rule_views
+        from bake.room_rules.room_facts import presentation
+        tmp = tempfile.mkdtemp(prefix="room_facts_tree_")
+        try:
+            write_map(os.path.join(tmp, "map"), BASE)
+            write_project(os.path.join(tmp, "project"))
+            mapped = Catalogue.read(os.path.join(tmp, "map"))
+            found = os.path.join(tmp, "project", overlay_mod.FOUND)
+            with open(found, "w", encoding="utf-8") as handle:
+                json.dump({"schema": 4, "world": "mume", "found": {}, "spaces": {}, "rooms": {}, "facts": {"aloft": [mapped.keys["8"]]}}, handle)
+            hand = os.path.join(tmp, "project", overlay_mod.HAND)
+            with open(hand, "w", encoding="utf-8") as handle:
+                json.dump({"schema": 4, "world": "mume", "rooms": {mapped.keys["8"]: {"up_a_tree": False}, mapped.keys["6"]: {"up_a_tree": True}}}, handle)
+            w = world(tmp)
+            state = types.SimpleNamespace(rooms={rid: dict(entry, map_position_enu=entry["coord"]) for rid, entry in w.catalogue.rooms.items()},
+                                          cells=w.catalogue.cells)
+            layout_reads = rule_views.Reads(state, types.SimpleNamespace(data=w.overlay.data, found=w.overlay.found), None)
+            for rid in w.catalogue.rooms:
+                self.assertEqual(w.up_a_tree(rid), layout_reads.up_a_tree(rid), rid)
+            self.assertFalse(presentation.stands_aloft(w, "8"))
+            self.assertTrue(presentation.stands_aloft(w, "6"))
+        finally:
+            shutil.rmtree(tmp, ignore_errors=True)
 
     def test_a_rooms_reads_hold_what_its_rules_looked_at(self):
         from bake.room_rules.room_facts import facts

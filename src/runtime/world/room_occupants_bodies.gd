@@ -346,9 +346,9 @@ static func player_gear(items: Array) -> Dictionary:
 			offhand = name
 	return {"weapon": weapon, "two_handed": both, "shield": shield, "offhand": offhand}
 
-static func set_player_equipment(occ: RoomOccupants, items: Array, also: Array = [], classifier: ItemClassifier = null) -> void:
+static func set_player_equipment(occ: RoomOccupants, items: Array, also: Array = [], classifier: ItemClassifier = null) -> Dictionary:
 	var gear: Dictionary = player_gear(items)
-	var light: Dictionary = CarriedLight.of(items, classifier)      # FIX.844: the light it really carries, or none (the trial's lantern goes)
+	var light: Dictionary = CarriedLight.of(items, classifier)
 	var weapon: String = str(gear["weapon"])
 	var both: bool = bool(gear["two_handed"])
 	var shield: String = str(gear["shield"])
@@ -367,3 +367,4 @@ static func set_player_equipment(occ: RoomOccupants, items: Array, also: Array =
 		view.set_carried_light(light)
 		if index == 0 and not first and before != weapon:
 			view.weapons.act_armed("sheathe" if weapon.is_empty() else "draw")
+	return light

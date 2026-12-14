@@ -34,19 +34,74 @@ def file_hash(path, kind):
     return map_seed.file_digest(path, kind)
 
 
-def fingerprint_text(mm, i, extended=False):
-    """MapCatalogue.fingerprint_text(): name, description, terrain, exit letters, the neighbours' names."""
-    room = mm[i]
-    letters = sorted(LETTER[d] for d in room['exs'] if d in LETTER and exit_rule.is_exit(room['xf'].get(d, ())))
-    back = {v: k for k, v in LETTER.items()}
-    names, descs = [], []
+FINGERPRINT_LETTERS = {name: letter.upper() for letter, name in vocab.names().items()}
+
+
+def is_valid_int(text):
+    body = text[1:] if text[:1] in ("+", "-") else text
+    return body.isdigit() and body.isascii()
+
+
+def first_target(outgoing):
+    first = ""
+    for target in outgoing:
+        rid = str(target)
+        if first == "" or (is_valid_int(rid) and is_valid_int(first) and int(rid) < int(first)) \
+                or (not (is_valid_int(rid) and is_valid_int(first)) and rid < first):
+            first = rid
+    return first
+
+
+def first_field(room, key):
+    values = room.get("fields", {}).get(key, [])
+    return str(values[0]) if isinstance(values, list) and values else ""
+
+
+def fingerprint_text(rooms, rid, extended=False):
+    """MapCatalogue.fingerprint_text() over the catalogue's rooms: name, description, terrain, exit letters, the neighbours' names."""
+    room = rooms[rid]
+    letters, by_letter = [], {}
+    for direction, entry in room.get("exits", {}).items():
+        letter = FINGERPRINT_LETTERS.get(str(direction), "")
+        if not letter or exit_rule.EXIT not in entry.get("flags", []):
+            continue
+        letters.append(letter)
+        by_letter[letter] = entry
+    letters.sort()
+    names, descriptions = [], []
     for letter in letters:
-        targets = room['exs'][back[letter]]
-        there = mm.get(min(targets)) if targets else None
-        names.append(there['name'] if there else '')
-        descs.append(there['desc'] if there else '')
-    text = '\n'.join([room['name'], room['desc'], room['terrain'], ','.join(letters), '\n'.join(names)])
-    return text + '\n' + '\n'.join(descs) if extended else text
+        target = first_target(by_letter[letter].get("outgoing", []))
+        there = rooms.get(target, {}) if target else {}
+        names.append(str(there.get("name", "")))
+        descriptions.append(first_field(there, "description"))
+    text = "%s\n%s\n%s\n%s\n%s" % (str(room.get("name", "")), first_field(room, "description"), first_field(room, "terrain"),
+                                   ",".join(letters), "\n".join(names))
+    if extended:
+        text += "\n" + "\n".join(descriptions)
+    return text
+
+
+class MapRooms:
+    """An MMapper map (mapxml's rooms by id) read as the catalogue holds its rooms, for fingerprint_text()."""
+
+    def __init__(self, mm):
+        self.mm = mm
+
+    def __getitem__(self, rid):
+        room = self.mm[int(rid)]
+        return {"name": room["name"], "fields": {"description": [room["desc"]], "terrain": [room["terrain"]]},
+                "exits": {LETTER_NAMES[d]: {"flags": exit_rule.finish_flags(room["xf"].get(d, ())), "outgoing": [str(t) for t in targets]}
+                          for d, targets in room["exs"].items() if d in LETTER_NAMES}}
+
+    def get(self, rid, default=None):
+        return self[rid] if is_valid_int(rid) and int(rid) in self.mm else default
+
+
+LETTER_NAMES = vocab.names()
+
+
+def map_fingerprint_text(mm, i, extended=False):
+    return fingerprint_text(MapRooms(mm), str(i), extended)
 
 
 def overlay_keys(mm):

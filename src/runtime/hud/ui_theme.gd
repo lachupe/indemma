@@ -1,21 +1,6 @@
 class_name UiTheme
 extends RefCounted
 
-# The look as data, and the one writer of the Godot Theme (FEAT.493; Fable's theme review, THEME.md 5.2). Fact
-# `ui.look` in docs/contracts/facts.json: the one place a colour of the interface is decided.
-#
-#   data/ui/tokens.json         every colour token: what it colours, its contrast floor and against what
-#   data/ui/metrics.json        the type scale, gaps, radii, hit sizes, row heights, pads
-#   data/ui/themes/<name>.json  a palette: {"label", "note"?, "order"?, "extends"?, "exempt_floors"?, "tokens": {token: value}}
-#   user://themes/<name>.json   the user's own palettes, the same form; one that fails the schema is skipped, and
-#                               problems() says why (one line each, which Hud writes in the Log)
-#
-# A palette is a file and no code: the list is the files found, the game's by their `order` (Westmarch, Imladris,
-# Gondor: the user's three, 2026-12-04), then the user's by name. `note` is the line under its name on its card
-# (PaletteCard). `extends` takes another palette's values under the file's own. A value is "#rrggbb", "#rrggbbaa", or [r, g, b] / [r, g, b, a] in 0..1.
-#
-# HudPalette (the live palette: the chosen file and the user's overrides) asks palette() for its values and write()
-# to rewrite the project theme with them. tests/test_ui_theme_files.py holds the files to the schema and the floors.
 
 const DEFAULT: StringName = &"westmarch"
 const FORMER_NAMES: Dictionary[StringName, StringName] = {&"charcoal": &"westmarch", &"claude": &"westmarch", &"classic": &"westmarch"}
@@ -24,8 +9,6 @@ const METRICS_PATH: String = "res://data/ui/metrics.json"
 const GAME_THEMES: String = "res://data/ui/themes"
 const USER_THEMES: String = "user://themes"
 
-## The theme type variations write() makes, each a base type and its colours by token. A Label variation sets
-## font_color; HudButton also its hover/pressed colours and its ground's style boxes.
 const LABEL_VARIATIONS: Dictionary[StringName, StringName] = {
 	&"HudText": &"text",
 	&"HudDim": &"text_dim",
@@ -39,32 +22,27 @@ const LABEL_VARIATIONS: Dictionary[StringName, StringName] = {
 	&"HudUnknown": &"unknown",
 }
 const BUTTON_VARIATION: StringName = &"HudButton"
-## A window's primary button: the themed Button with the `focus` edge at rest (HudStyle.window_button(), FEAT.239).
 const PRIMARY_VARIATION: StringName = &"WindowPrimary"
-## A window's destructive button (Quit, Delete, Reset): the themed Button with `danger` words (FEAT.239).
 const DANGER_VARIATION: StringName = &"WindowDanger"
-## The theme type every token is written under as a colour, so that a control reads any token with
-## get_theme_color(token, TOKEN_TYPE) (HudStyle.ink()).
 const TOKEN_TYPE: StringName = &"HudPalette"
+const ORNAMENT_CONSTANT: StringName = &"ornament_kind"
+const ORNAMENT_OFF: int = 0
+const ORNAMENT_FREE: int = 1
+const ORNAMENT_SHADOW: int = 2
 
-## What the files say, read once a process (or again by reload()).
 class Files:
-	## Token -> what it colours, in tokens.json's order.
 	var tokens: Dictionary[StringName, String] = {}
 	var metrics: Dictionary = {}
-	## Palette name -> {"label": String, "note": String, "tokens": Dictionary[StringName, Color]}, every token resolved.
 	var palettes: Dictionary[StringName, Dictionary] = {}
 	var order: Array[StringName] = []
 	var problems: PackedStringArray = []
 
 static var _files: Files = null
 
-## Every palette's name, the default first.
 static func names() -> Array[StringName]:
 	_load()
 	return _files.order.duplicate()
 
-## The name a kept setting means: a former name is taken to its file's; "" for no palette.
 static func known(name: StringName) -> StringName:
 	_load()
 	var now: StringName = FORMER_NAMES.get(name, name)
@@ -78,7 +56,6 @@ static func note(name: StringName) -> String:
 	_load()
 	return str(_files.palettes.get(name, _files.palettes[DEFAULT])["note"])
 
-## Every token, in tokens.json's order.
 static func token_names() -> Array[StringName]:
 	_load()
 	return _files.tokens.keys()
@@ -87,18 +64,15 @@ static func has_token(token: StringName) -> bool:
 	_load()
 	return _files.tokens.has(token)
 
-## What `token` colours (tokens.json).
 static func describe(token: StringName) -> String:
 	_load()
 	return _files.tokens.get(token, "")
 
-## Every token's colour in palette `name` (the default for an unknown name), a copy.
 static func palette(name: StringName) -> Dictionary[StringName, Color]:
 	_load()
 	var values: Dictionary[StringName, Color] = _files.palettes.get(name, _files.palettes[DEFAULT])["tokens"]
 	return values.duplicate()
 
-## One token's colour in palette `name`; magenta for an unknown token, warned about.
 static func colour(name: StringName, token: StringName) -> Color:
 	_load()
 	var values: Dictionary = _files.palettes.get(name, _files.palettes[DEFAULT])["tokens"]
@@ -107,16 +81,12 @@ static func colour(name: StringName, token: StringName) -> Color:
 	push_warning("UiTheme: no token %s" % token)
 	return Color.MAGENTA
 
-## `token`'s colour in the palette live now: the one write() last put into the project theme (the chosen palette with
-## the user's overrides, every token under TOKEN_TYPE); with no project theme holding it, nothing has been chosen
-## yet and the default palette's is live (HudStyle.ink() asks here last).
 static func live(token: StringName) -> Color:
 	var theme: Theme = ThemeDB.get_project_theme()
 	if theme != null and theme.has_color(token, TOKEN_TYPE):
 		return theme.get_color(token, TOKEN_TYPE)
 	return colour(DEFAULT, token)
 
-## A measure from metrics.json by its path ("type.small", "pads.button"); null if there is none.
 static func metric(path: String) -> Variant:
 	_load()
 	var here: Variant = _files.metrics
@@ -127,17 +97,14 @@ static func metric(path: String) -> Variant:
 		here = (here as Dictionary)[part]
 	return here
 
-## One line per palette file that was skipped, saying why; Hud writes them in the Log.
 static func problems() -> PackedStringArray:
 	_load()
 	return _files.problems.duplicate()
 
-## Reads the files again (a test, or a user palette added while running).
 static func reload() -> void:
 	_files = null
 	_load()
 
-## A theme file's value as a Color, or null if it is none: "#rrggbb", "#rrggbbaa", [r, g, b] or [r, g, b, a] in 0..1.
 static func parse_colour(value: Variant) -> Variant:
 	if value is String:
 		var html: String = value
@@ -169,7 +136,6 @@ static func _load() -> void:
 	_files.metrics = metrics if metrics is Dictionary else {}
 	if _files.metrics.is_empty():
 		push_error("UiTheme: %s is not readable" % METRICS_PATH)
-	# Read every file first, then resolve: a file may extend one that comes after it.
 	var raw: Dictionary[StringName, Dictionary] = {}
 	var game: Array[StringName] = []
 	var user: Array[StringName] = []
@@ -209,7 +175,6 @@ static func _load() -> void:
 		if _files.palettes.has(name):
 			_files.order.append(name)
 
-## Resolves palette `name` and what it extends into _files.palettes; false if it cannot be (and says why once).
 static func _resolve(name: StringName, raw: Dictionary[StringName, Dictionary], resolving: Array[StringName]) -> bool:
 	if _files.palettes.has(name):
 		return true
@@ -239,7 +204,6 @@ static func _resolve(name: StringName, raw: Dictionary[StringName, Dictionary], 
 	_files.palettes[name] = {"label": str(data["label"]), "note": str(data.get("note", "")), "tokens": values}
 	return true
 
-## Why a file's content is not a palette, or "": the form, then every token known and every value a colour.
 static func _shape_problem(data: Variant) -> String:
 	if not data is Dictionary:
 		return "it is not a JSON object"
@@ -286,41 +250,41 @@ static func _size(name: StringName) -> int:
 static func _radius(name: StringName) -> int:
 	return int(metric("radii." + String(name)))
 
-## A control's content margins, [side, upright] in metrics.json's pads.
 static func _pad(name: StringName) -> Vector2:
 	var pair: Variant = metric("pads." + String(name))
 	return Vector2(float(pair[0]), float(pair[1])) if pair is Array else Vector2.ZERO
 
-## Writes `tokens` (every token's colour: HudPalette's live values) and the variations made of them into `theme`,
-## as one change: the theme's `changed`
-## is held while its fifty-odd colours and boxes are written and given once at the end. Each write used to be a change
-## of its own, and every control in the window answers a change of the project theme: the start's first apply took 26 s
-## of the 30 the user waited on the boot splash (2026-10-10, "Starting screen took like half a minute without any
-## progress"; measured headless, Hud.restore_settings()'s from_settings()).
-static func write(theme: Theme, tokens: Dictionary[StringName, Color]) -> void:
+static func live_ornament() -> int:
+	var theme: Theme = ThemeDB.get_project_theme()
+	if theme != null and theme.has_constant(ORNAMENT_CONSTANT, TOKEN_TYPE):
+		return theme.get_constant(ORNAMENT_CONSTANT, TOKEN_TYPE)
+	return ORNAMENT_FREE
+
+static func write(theme: Theme, tokens: Dictionary[StringName, Color], ornament: int = ORNAMENT_FREE) -> void:
 	if theme == null:
 		return
 	var held: bool = theme.is_blocking_signals()
 	theme.set_block_signals(true)
+	theme.set_constant(ORNAMENT_CONSTANT, TOKEN_TYPE, ornament)
 	_write_variations(theme, tokens)
 	theme.set_block_signals(held)
 	if not held:
 		theme.emit_changed()
 
 static func _write_variations(theme: Theme, tokens: Dictionary[StringName, Color]) -> void:
+	theme.default_font = ShippedFonts.UI
 	for token: StringName in tokens:
 		theme.set_color(token, TOKEN_TYPE, tokens[token])
 	for variation: StringName in LABEL_VARIATIONS:
 		theme.set_type_variation(variation, &"Label")
 		theme.set_color(&"font_color", variation, _c(tokens, LABEL_VARIATIONS[variation]))
 		theme.set_color(&"font_outline_color", variation, _c(tokens, &"shadow"))
+	theme.set_font(&"font", &"HudTitle", ShippedFonts.TITLE)
 	theme.set_type_variation(BUTTON_VARIATION, &"Button")
 	theme.set_color(&"font_color", BUTTON_VARIATION, _c(tokens, &"text"))
 	theme.set_color(&"font_disabled_color", BUTTON_VARIATION, _c(tokens, &"text_dim"))
 	for state: StringName in [&"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
 		theme.set_color(state, BUTTON_VARIATION, _c(tokens, &"focus"))
-	# hover_pressed too: without it Godot takes the default theme's, 4 px margins, and a pressed button under the pointer
-	# grew from 18 to 24 px (keeper_card's Rent).
 	for pair: Array in [[&"normal", &"button"], [&"hover", &"button_hover"], [&"pressed", &"button_pressed"],
 			[&"hover_pressed", &"button_pressed"], [&"disabled", &"button"]]:
 		var box := theme.get_stylebox(pair[0], BUTTON_VARIATION) as StyleBoxFlat \
@@ -335,7 +299,6 @@ static func _write_variations(theme: Theme, tokens: Dictionary[StringName, Color
 			box.content_margin_bottom = 1.0
 			theme.set_stylebox(pair[0], BUTTON_VARIATION, box)
 		box.bg_color = _c(tokens, pair[1])
-		# The one highlight (guide 5.1): a 1 px `focus` edge under the pointer and while pressed, none at rest.
 		var lit: bool = pair[0] in [&"hover", &"pressed", &"hover_pressed"]
 		box.border_color = _c(tokens, &"focus")
 		box.set_border_width_all(1 if lit else 0)
@@ -343,13 +306,10 @@ static func _write_variations(theme: Theme, tokens: Dictionary[StringName, Color
 	theme.set_color(&"font_hover_pressed_color", BUTTON_VARIATION, _c(tokens, &"title"))
 	if not theme.has_stylebox(&"focus", BUTTON_VARIATION):
 		theme.set_stylebox(&"focus", BUTTON_VARIATION, StyleBoxEmpty.new())
-	# Every plain tooltip: small words on the dense ground, not Godot's large default (the room details window's
-	# help reads like a help page, HudStyle.help_card()).
 	theme.set_font_size(&"font_size", &"TooltipLabel", _size(&"small"))
 	theme.set_color(&"font_color", &"TooltipLabel", _c(tokens, &"text"))
 	var tip := theme.get_stylebox(&"panel", &"TooltipPanel") as StyleBoxFlat \
 		if theme.has_stylebox(&"panel", &"TooltipPanel") else null
-	# The one tooltip look (guide 7.1): `surface_window` ground, 1 px `outline`, radius 4, padding 8 x 4.
 	if tip == null:
 		tip = StyleBoxFlat.new()
 		tip.set_border_width_all(1)
@@ -364,10 +324,6 @@ static func _write_variations(theme: Theme, tokens: Dictionary[StringName, Color
 	tip.border_color = _c(tokens, &"outline")
 	_write_base_controls(theme, tokens)
 
-## The control types every window is made of, so that no Godot default grey shows (FEAT.233,
-## docs/current/ui-style.md): buttons, fields, tabs, lists, check boxes, drop-downs, menus, separators, scroll bars and
-## embedded dialogs, in palette tokens at SMALL_SIZE. A chosen tab and a pressed toggle are told apart by an `accent`
-## edge and `title` words, not by their ground alone. Boxes are made once and changed in place at each write.
 const CONTROL_TYPES: Array[StringName] = [&"Button", &"MenuButton", &"OptionButton", &"CheckBox", &"CheckButton",
 	&"LineEdit", &"TabBar", &"TabContainer", &"Tree", &"ItemList", &"PopupMenu"]
 
@@ -398,9 +354,11 @@ static func _write_base_controls(theme: Theme, tokens: Dictionary[StringName, Co
 		theme.set_color(&"font_hover_pressed_color", type, title)
 		theme.set_color(&"font_disabled_color", type, Color(dim, dim.a * 0.7))
 	theme.set_type_variation(PRIMARY_VARIATION, &"Button")
-	_box(theme, &"normal", PRIMARY_VARIATION, _c(tokens, &"button"), focus, 1, _radius(&"control"), _pad(&"button"))
-	_box(theme, &"hover", PRIMARY_VARIATION, _c(tokens, &"button_hover"), title, 1, _radius(&"control"), _pad(&"button"))
-	_box(theme, &"disabled", PRIMARY_VARIATION, Color(_c(tokens, &"button"), _c(tokens, &"button").a * 0.5), Color(focus, focus.a * 0.5), 1, _radius(&"control"), _pad(&"button"))
+	var primary_bg: Color = _c(tokens, &"button_primary")
+	_box(theme, &"normal", PRIMARY_VARIATION, primary_bg, focus, 1, _radius(&"control"), _pad(&"button"))
+	_box(theme, &"hover", PRIMARY_VARIATION, primary_bg.lightened(0.14), title, 1, _radius(&"control"), _pad(&"button"))
+	_box(theme, &"pressed", PRIMARY_VARIATION, primary_bg.darkened(0.14), focus, 1, _radius(&"control"), _pad(&"button"))
+	_box(theme, &"disabled", PRIMARY_VARIATION, Color(primary_bg, primary_bg.a * 0.5), Color(focus, focus.a * 0.5), 1, _radius(&"control"), _pad(&"button"))
 	theme.set_type_variation(DANGER_VARIATION, &"Button")
 	var danger: Color = _c(tokens, &"danger")
 	for state: StringName in [&"font_color", &"font_hover_color", &"font_pressed_color", &"font_hover_pressed_color", &"font_focus_color"]:
@@ -423,7 +381,7 @@ static func _write_base_controls(theme: Theme, tokens: Dictionary[StringName, Co
 	_box(theme, &"slider", &"HSlider", _c(tokens, &"button_pressed"), outline, 1, _radius(&"control"), Vector2(0.0, 2.0))
 	_box(theme, &"grabber_area", &"HSlider", Color(accent, accent.a * 0.7), Color.TRANSPARENT, 0, _radius(&"control"), Vector2(0.0, 2.0))
 	_box(theme, &"grabber_area_highlight", &"HSlider", accent, Color.TRANSPARENT, 0, _radius(&"control"), Vector2(0.0, 2.0))
-	_box(theme, &"normal", &"LineEdit", _c(tokens, &"button_pressed"), outline, 1, _radius(&"control"), _pad(&"field"))
+	_box(theme, &"normal", &"LineEdit", _c(tokens, &"surface_well"), outline, 1, _radius(&"control"), _pad(&"field"))
 	_box(theme, &"read_only", &"LineEdit", Color.TRANSPARENT, outline, 1, _radius(&"control"), _pad(&"field"))
 	_box(theme, &"focus", &"LineEdit", Color.TRANSPARENT, focus, 1, _radius(&"control"), Vector2.ZERO)
 	theme.set_color(&"font_color", &"LineEdit", text)
@@ -446,8 +404,9 @@ static func _write_base_controls(theme: Theme, tokens: Dictionary[StringName, Co
 	theme.set_stylebox(&"field_and_buttons_separator", &"SpinBox", StyleBoxEmpty.new())
 	theme.set_stylebox(&"up_down_buttons_separator", &"SpinBox", StyleBoxEmpty.new())
 	for type: StringName in [&"TabBar", &"TabContainer"]:
-		var chosen: StyleBoxFlat = _box(theme, &"tab_selected", type, window, accent, 0, _radius(&"control"), _pad(&"tab"))
-		chosen.border_width_top = 2
+		var chosen: StyleBoxFlat = _box(theme, &"tab_selected", type, _c(tokens, &"surface_raised"), accent, 0, _radius(&"control"), _pad(&"tab"))
+		chosen.border_width_top = 0
+		chosen.border_width_bottom = 2
 		chosen.corner_radius_bottom_left = 0
 		chosen.corner_radius_bottom_right = 0
 		_box(theme, &"tab_unselected", type, Color.TRANSPARENT, Color.TRANSPARENT, 0, _radius(&"control"), _pad(&"tab"))
@@ -512,21 +471,18 @@ static func _write_base_controls(theme: Theme, tokens: Dictionary[StringName, Co
 		border.bg_color = window
 		border.border_color = outline
 	theme.set_color(&"title_color", &"Window", title)
+	theme.set_font(&"title_font", &"Window", ShippedFonts.TITLE)
 	_box(theme, &"panel", &"AcceptDialog", window, Color.TRANSPARENT, 0, 0, _pad(&"dialog"))
 
-## The check box's off mark: a rounded outline square, white (the theme's colour tints it), as large as Godot's own.
 static func unticked_mark() -> ImageTexture:
 	const SIDE: int = 16
 	var image := Image.create_empty(SIDE, SIDE, false, Image.FORMAT_RGBA8)
 	for y: int in range(1, SIDE - 1):
 		for x: int in range(1, SIDE - 1):
 			if x in [1, SIDE - 2] or y in [1, SIDE - 2]:
-				# The corners half seen: a softly rounded square.
 				image.set_pixel(x, y, Color(1, 1, 1, 0.5 if x in [1, SIDE - 2] and y in [1, SIDE - 2] else 1.0))
 	return ImageTexture.create_from_image(image)
 
-## The flat box `item` of `type` in `theme`, made the first time and changed in place after: `ground`, a `border`
-## px edge of `edge`, corners of `radius`, `pad` content margins (side, upright).
 static func _box(theme: Theme, item: StringName, type: StringName, ground: Color, edge: Color, border: int, radius: int,
 		pad: Vector2) -> StyleBoxFlat:
 	var box := theme.get_stylebox(item, type) as StyleBoxFlat if theme.has_stylebox(item, type) else null

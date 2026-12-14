@@ -8,7 +8,9 @@ multiply-add, no fast math): the doubles round as Python's floats do.
     mountain()       bake/mountain_kernels.cpp (C++17, threads), the mountain field's flow, talus, pit-fill and bank loops
                      (mountain.py erode(), unpit(), bank_floor(), lake_reach()); the same bytes at any thread count
     surface()        bake/surface_kernels.cpp (C++17, threads), the surface's band passes' loops (surface_blades.py unblade(),
-                     crag_all()'s distance to the blocked points); the same bytes at any thread count"""
+                     crag_all()'s distance to the blocked points); the same bytes at any thread count
+    plate_fit()      bake/shared/plate_fit.c, the way rules' search of a plate for the nearest spot a way's opening fits
+                     (bake/ways/plate_fit.py): the float32 and double steps of its Python loop in the same order"""
 from __future__ import annotations
 
 import ctypes
@@ -105,6 +107,18 @@ def surface():
     lib.surface_l1_clear.argtypes = [i64, i64, p, p, i64, f64, f64]
     lib.surface_l1_clear.restype = None
     return lib
+
+
+def plate_fit():
+    """plate_fit.c's plate_nearest with its argument types, or None."""
+    lib = library("plate_fit")
+    if lib is None:
+        return None
+    p, i64, f32, f64 = ctypes.c_void_p, ctypes.c_int64, ctypes.c_float, ctypes.c_double
+    fn = lib.plate_nearest
+    fn.argtypes = [p, i64, f32, f32, f32, f32, f32, f32, f32, f32, f64, f64, f64, f64, p, p, p]
+    fn.restype = i64
+    return fn
 
 
 def threads():

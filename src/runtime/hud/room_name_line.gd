@@ -7,7 +7,7 @@ extends RefCounted
 
 static func place(bar: InfoBar) -> void:
 	var font: Font = bar.title.get_theme_font("font")
-	var height: float = font.get_height(InfoBar.NAME_SIZE) + 2.0
+	var height: float = maxf(font.get_height(InfoBar.NAME_SIZE) + 2.0, InfoBar.ART_THUMB_SIZE.y if bar.art_thumb.visible else 0.0)
 	if not is_equal_approx(bar.name_line.custom_minimum_size.y, height):
 		bar.name_line.custom_minimum_size.y = height
 	var icon: float = InfoBar.DETAILS_ICON
@@ -16,10 +16,16 @@ static func place(bar: InfoBar) -> void:
 	var pad: Vector2 = bar.icon_pad
 	var slot: float = icon + pad.x * 2.0
 	bar.details_button.size = Vector2(slot, icon + pad.y * 2.0)
+	bar.settings_button.size = Vector2(slot, icon + pad.y * 2.0)
 	# The copy icon: its slot, or its word's width (at least a target's) where the artwork is missing.
 	var copy_width: float = InfoBar.COPY_ICON + pad.x * 2.0 if bar.copy_id.icon != null else maxf(ceilf(bar.copy_id.get_theme_font("font").get_string_size(
 		bar.copy_id.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, HudStyle.TINY_SIZE).x) + 1.0, HudStyle.HIT)
-	# The number, at its word's width in the small type.
+	var mode_width: float = ceilf(bar.mode_button.get_combined_minimum_size().x) if bar.mode_button.visible else 0.0
+	var mode_gap: float = InfoBar.COPY_GAP if bar.mode_button.visible else 0.0
+	var art_width: float = InfoBar.ART_THUMB_SIZE.x + InfoBar.COPY_GAP if bar.art_thumb.visible else 0.0
+	bar.mode_button.size = Vector2(mode_width, maxf(height, HudStyle.HIT))
+	if bar.art_thumb.visible:
+		bar.art_thumb.size = InfoBar.ART_THUMB_SIZE
 	var number_width: float = 0.0
 	if bar.room_id_label.visible:
 		number_width = ceilf(bar.room_id_label.get_theme_font("font").get_string_size(bar.room_id_label.text,
@@ -28,10 +34,8 @@ static func place(bar: InfoBar) -> void:
 	var marks: float = 0.0 if bar.flags.text.is_empty() else ceilf(bar.flags.get_theme_font("font").get_string_size(bar.flags.text,
 		HORIZONTAL_ALIGNMENT_LEFT, -1.0, HudStyle.SMALL_SIZE).x) + 1.0
 	var gap: float = 0.0 if bar.flags.text.is_empty() else InfoBar.ID_GAP
-	# The gap before the first slot, less the padding its picture already has.
 	var to_slot: float = maxf(InfoBar.ID_GAP - pad.x, 0.0)
 	var to_first: float = maxf(InfoBar.COPY_GAP - pad.x, 0.0)
-	# What follows the name: its symbols, the number, the copy icon and the Details icon.
 	var after: float = gap + marks
 	if bar.room_id_label.visible:
 		after += InfoBar.ID_GAP + number_width
@@ -39,7 +43,7 @@ static func place(bar: InfoBar) -> void:
 		after += (to_slot if bar.room_id_label.visible else to_first) + copy_width
 	if bar.place_mark.visible:
 		after += slot
-	after += slot
+	after += slot * 2.0 + mode_gap + mode_width + art_width
 	var natural: float = ceilf(font.get_string_size(bar.title.text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, InfoBar.NAME_SIZE).x) + 1.0
 	var title_width: float = clampf(natural, 0.0, maxf(bar.name_line.size.x - after, 0.0))
 	bar.title.position = Vector2.ZERO
@@ -65,6 +69,13 @@ static func place(bar: InfoBar) -> void:
 		left += to_first
 	if bar.place_mark.visible:
 		bar.place_mark.size = Vector2(icon, icon)
-		bar.place_mark.position = Vector2(minf(left + pad.x, maxf(bar.name_line.size.x - slot - icon - pad.x, 0.0)), maxf((height - icon) * 0.5, 0.0))
+		bar.place_mark.position = Vector2(minf(left + pad.x, maxf(bar.name_line.size.x - slot * 2.0 - mode_gap - mode_width - art_width - icon - pad.x, 0.0)), maxf((height - icon) * 0.5, 0.0))
 		left += slot
-	bar.details_button.position = Vector2(minf(left, maxf(bar.name_line.size.x - slot, 0.0)), (height - icon) * 0.5 - pad.y)
+	bar.details_button.position = Vector2(minf(left, maxf(bar.name_line.size.x - slot * 2.0 - mode_gap - mode_width - art_width, 0.0)), (height - icon) * 0.5 - pad.y)
+	left = bar.details_button.position.x + slot
+	bar.settings_button.position = Vector2(minf(left, maxf(bar.name_line.size.x - slot - mode_gap - mode_width - art_width, 0.0)), (height - icon) * 0.5 - pad.y)
+	left = bar.settings_button.position.x + slot + mode_gap
+	if bar.mode_button.visible:
+		bar.mode_button.position = Vector2(minf(left, maxf(bar.name_line.size.x - mode_width - art_width, 0.0)), (height - bar.mode_button.size.y) * 0.5)
+	if bar.art_thumb.visible:
+		bar.art_thumb.position = Vector2(maxf(bar.name_line.size.x - InfoBar.ART_THUMB_SIZE.x, 0.0), (height - InfoBar.ART_THUMB_SIZE.y) * 0.5)

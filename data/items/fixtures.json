@@ -4,14 +4,30 @@
   {
    "kind": "notice board",
    "verbs": [
-    "read"
+    "board"
    ],
    "keywords": [
     "bulletin board",
     "notice board",
-    "message board",
+    "message board"
+   ]
+  },
+  {
+   "kind": "mailbox",
+   "verbs": [
+    "mail"
+   ],
+   "keywords": [
     "mailbox",
-    "letterbox",
+    "letterbox"
+   ]
+  },
+  {
+   "kind": "sign",
+   "verbs": [
+    "read"
+   ],
+   "keywords": [
     "sign",
     "signpost",
     "direction sign",

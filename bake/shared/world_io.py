@@ -20,6 +20,7 @@ write them (deflate: bake/common.write_deflated, zlib level 9; height_fine.bin: 
 height_fine.codec says)."""
 from __future__ import annotations
 
+import collections
 import gzip
 import hashlib
 import json
@@ -32,6 +33,74 @@ from bake.shared.fineio import decode_fine, encode_fine
 from bake.shared.grid import FINE
 
 WATER_RUNS = "water.bin"
+META = "world.json"
+SURFACE = "surface.json"
+EDGES = "edges.json.gz"
+PIECES = {META: "world_meta", SURFACE: "surface_doc", EDGES: "world_edges"}
+
+
+def piece_kind(name, stage):
+    return "%s.%s" % (PIECES[name], stage)
+
+
+def piece_by(name):
+    return "land." + PIECES[name]
+
+
+def put_files(store, files, stage):
+    """The world bake's files of stage `stage` that release steps after it read, {name: bytes} (names of PIECES), each one piece: what
+    steps 7p, 7v, 7c, 7s, 7k and 8o read (WorldFolder(given=...), file_of(), StoredFile) in place of the file in step 7's folder."""
+    with store.tx() as tx:
+        for name, data in files.items():
+            tx.put_bytes(piece_kind(name, stage), name, bytes(data), piece_by(name))
+        return dict(tx.puts)
+
+
+def file_of(reader, name, stage):
+    """The bytes put_files() put for `name` of `stage`; raises LookupError where the world bake has not put them."""
+    data = reader.get_bytes(piece_kind(name, stage), name)
+    if data is None:
+        raise LookupError("no %s piece in the store: the world bake of stage %s has not put its %s" % (piece_kind(name, stage), stage, name))
+    return bytes(data)
+
+
+def given_of(reader, stage, names):
+    """{name: file_of()} of `names`."""
+    return {name: file_of(reader, name, stage) for name in names}
+
+
+def stored_given(stage, names):
+    """given_of() read from the bake's piece store."""
+    from bake.shared.store import Store, store_path
+    store = Store(store_path(), create=False)
+    try:
+        return given_of(store.reader(), stage, names)
+    finally:
+        store.close()
+
+
+def surface_of(folder):
+    """surface.json of `folder` (a path or a WorldFolder), parsed, None where the folder has none: the one reader of the surface's document
+    the side stage reads through."""
+    world = as_folder(folder)
+    return world.load(SURFACE) if world.exists(SURFACE) else None
+
+
+EdgesPiece = collections.namedtuple("EdgesPiece", "stage")
+EdgesPiece.__doc__ = "The edge table step 7 put for its stage (put_files()), named where a reader takes a table's path: read with edge_table()."
+
+
+def parse_edges(data):
+    """The edge table of edges.json.gz's bytes."""
+    return json.loads(gzip.decompress(data).decode("utf-8"))
+
+
+def edge_table(source):
+    """The edge table of `source`: an EdgesPiece (the bake's piece store) or a finished folder's edges.json.gz path."""
+    if isinstance(source, EdgesPiece):
+        return parse_edges(stored_given(source.stage, (EDGES,))[EDGES])
+    with gzip.open(source, "rt", encoding="utf-8") as handle:
+        return json.load(handle)
 
 
 def inflate(path):
@@ -132,7 +201,7 @@ def runs_labels(runs, shape, dtype=np.int32, code=None):
     return out
 
 
-RIM_DECIMALS = 2     # a plate's rim is written to 0.01 unit: its readers allow RIM_MARGIN 0.3 (room_ground.gd), a third decimal is only size
+RIM_DECIMALS = 2
 
 
 def rim_rounded(doc):
@@ -150,21 +219,38 @@ def rim_rounded(doc):
 
 
 class WorldFolder:
-    """A baked world folder: each file decoded once, on first use; with `held`, what is written kept in memory until flush()."""
+    """A baked world folder: each file decoded once, on first use; with `held`, what is written kept in memory until flush(). With `out`,
+    a release step's pair: read from `folder` (its in/), written into `out` (its out/), a file written read back from what was written.
+    With `given`, {name: bytes} (given_of()): each file read from there until one is written into `out`."""
 
-    def __init__(self, folder, held=False):
-        self.folder = folder
+    def __init__(self, folder, held=False, out=None, given=None, surface=None):
+        self.folder = os.fspath(folder)
+        self.out = os.fspath(out) if out else self.folder
         self._cache = {}
         self._parsed = {}
-        self._held = {} if held else None        # name -> the file's bytes, or None: removed
+        self._held = {} if held else None
+        self._given_files = {name: bytes(data) for name, data in (given or {}).items()}
+        self._surface = surface
+
+    def __fspath__(self):
+        return self.folder
+
+    def _given(self, name):
+        return name in self._given_files and not (self.out != self.folder and os.path.exists(os.path.join(self.out, name)))
 
     def path(self, name):
+        written = os.path.join(self.out, name)
+        if self.out != self.folder and os.path.exists(written):
+            return written
         return os.path.join(self.folder, name)
 
-    # -- the files as stored ---------------------------------------------------------------------------------------------------------
     def exists(self, name):
         if self._held is not None and name in self._held:
             return self._held[name] is not None
+        if self._given(name):
+            return True
+        if self._surface is not None:
+            return self._surface.exists(name) or self._surface.has_pack(name)
         return os.path.exists(self.path(name))
 
     has = exists
@@ -174,6 +260,10 @@ class WorldFolder:
             if self._held[name] is None:
                 raise FileNotFoundError(self.path(name))
             return self._held[name]
+        if self._given(name):
+            return self._given_files[name]
+        if self._surface is not None:
+            return self._surface.read_bytes(name)
         with open(self.path(name), "rb") as handle:
             return handle.read()
 
@@ -181,7 +271,8 @@ class WorldFolder:
         return self.read_bytes(name).decode("utf-8")
 
     def size(self, name):
-        return len(self.read_bytes(name)) if self._held is not None and name in self._held else os.path.getsize(self.path(name))
+        held = self._held is not None and name in self._held
+        return len(self.read_bytes(name)) if held or self._given(name) else os.path.getsize(self.path(name))
 
     def write_bytes(self, name, data):
         self._cache.clear()
@@ -189,7 +280,7 @@ class WorldFolder:
         if self._held is not None:
             self._held[name] = bytes(data)
             return
-        with open(self.path(name), "wb") as handle:
+        with open(os.path.join(self.out, name), "wb") as handle:
             handle.write(data)
 
     def write_text(self, name, text):
@@ -206,8 +297,8 @@ class WorldFolder:
         self._parsed.pop(name, None)
         if self._held is not None:
             self._held[name] = None
-        elif os.path.exists(self.path(name)):
-            os.remove(self.path(name))
+        elif os.path.exists(os.path.join(self.out, name)):
+            os.remove(os.path.join(self.out, name))
 
     def put_raster(self, name, array, level):
         """A raster deflated (zlib at `level`)."""
@@ -236,16 +327,16 @@ class WorldFolder:
         names = sorted(self._held)
         for name in names:
             data = self._held[name]
+            target = os.path.join(self.out, name)
             if data is None:
-                if os.path.exists(self.path(name)):
-                    os.remove(self.path(name))
+                if os.path.exists(target):
+                    os.remove(target)
                 continue
-            with open(self.path(name), "wb") as handle:
+            with open(target, "wb") as handle:
                 handle.write(data)
         self._held = {}
         return names
 
-    # -- the files decoded -----------------------------------------------------------------------------------------------------------
     def _once(self, key, make):
         if key not in self._cache:
             self._cache[key] = make()
@@ -253,7 +344,11 @@ class WorldFolder:
 
     def load(self, name):
         """A JSON file parsed afresh (a copy to change and write back)."""
-        return json.loads(self.read_bytes(name))
+        if self._surface is not None and not self._given(name):
+            import copy
+            return copy.deepcopy(self._surface.read_json(name))
+        from bake.shared import godot_variant
+        return godot_variant.whole_numbers(json.loads(self.read_bytes(name)))
 
     def parsed(self, name):
         """A JSON file (gzip-deflated when its name ends in .gz) parsed once until it is written or removed: shared, read only (the edge
@@ -322,11 +417,9 @@ def derived_coarse(fine, texels):
 
 def fine_box_plates(folder):
     """(fine grid float16 rows x columns, box, surface.json plates) of a baked world."""
-    world_folder = WorldFolder(folder)
+    world_folder = as_folder(folder)
     world = world_folder.meta
     box = world["box"]
     columns, rows = (box["east"] - box["west"] + 1) * FINE, (box["north"] - box["south"] + 1) * FINE
     fine = world_folder.fine.reshape(rows, columns)
-    with open(os.path.join(folder, world["surface"]["document"])) as handle:
-        plates = json.load(handle)["plates"]
-    return fine, box, plates
+    return fine, box, world_folder.load(world["surface"]["document"])["plates"]

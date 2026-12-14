@@ -105,11 +105,12 @@ class LandInputsTest(unittest.TestCase):
         inputs = made_up()
         images = self.build(inputs)
         with tempfile.TemporaryDirectory() as folder:
-            from bake.shared import world_io
-            world = world_io.WorldFolder(folder)
-            li.export(world, inputs, images, self.said.append)
-            data = world.read_bytes(li.FILE)
-            value = game_file.read_file(world.path(li.FILE))
+            path = os.path.join(folder, li.FILE)
+            li.export(folder, inputs, images, self.said.append)
+            with open(path, "rb") as handle:
+                data = handle.read()
+            value = game_file.read_file(path)
+            self.assertEqual(os.listdir(folder), [li.FILE])
         self.assertEqual(value["format"], li.FORMAT)
         self.assertEqual(bytes(value["country"]), images["country"].tobytes())
         self.assertEqual(bytes(value["rock"]), images["rock"].tobytes())
@@ -117,6 +118,12 @@ class LandInputsTest(unittest.TestCase):
         self.assertEqual(len(value["plate_cuts"]), len(inputs.partial))
         self.assertEqual(sorted(str(rid) for rid in value["held_rooms"]), ["shed", "tent"])
         self.assertTrue(godot_bytes.MAGIC == data[:4])
+
+    def test_the_step_takes_its_input_and_output_folders_by_name(self):
+        with self.assertRaises(SystemExit):
+            li.main(["--in=somewhere"])
+        from bake import recipe
+        self.assertEqual([name for name in recipe.RELEASE_STEPS["8i"].writes if isinstance(name, str)], [li.FILE])
 
     def test_the_palette_takes_the_overlay_colours_and_turns(self):
         colours = li.palette(OVERLAY)

@@ -27,7 +27,7 @@ def deep_rooms(world=None, map_path=None):
     """[(deepest water over the drawn land at the room's spots, room id, terrain, name)] of every walked room the land holds whose deepest
     spot is over WADE_MOST, deepest first."""
     from bake.side_plan import closed_sides
-    from bake.inputs import pandora_match
+    from bake.inputs import pandora_survey
     from bake.shared import paths
     from bake.water import water_verdict as wv
     world = world or os.path.join(ROOT, 'data', 'world')
@@ -35,7 +35,7 @@ def deep_rooms(world=None, map_path=None):
     land, box = np.asarray(w['land'], np.float32), w['box']
     sheet = np.asarray(wv.sheet_grid(w['labels'], w['doc']), np.float32)
     rooms = w['heights']['rooms']
-    mm = pandora_match.load_mmapper(map_path or paths.map_path())
+    mm = pandora_survey.load_mmapper(map_path or paths.map_path())
     out = []
     for rid, (east, north, sx, sz, _xs, _ys) in closed_sides.blocks_of(rooms, box).items():
         room = mm.get(int(rid)) or {}

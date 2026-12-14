@@ -20,7 +20,7 @@ source of truth; this page says where to look. Tests and tools are in [testing-a
 | `bake/layout/layout_pipeline.gd` | `LayoutPipeline`: the one load order of a map |
 | `src/runtime/session/protocol.gd` | `Protocol`: every MMapper frontend-protocol package name, and the one Room.Info id parse |
 | `src/runtime/render/material_library.gd`, `src/runtime/render/layers.gd` | `MaterialLibrary` (shared materials), `RenderLayers` (visual layers and node groups) |
-| `native/` | C++ GDExtensions with GDScript twins: `band_body/`, `gags/`; [native/README.md](../../native/README.md) |
+| `native/` | C++ GDExtensions with GDScript twins: `band_body/`, `mumecore_godot/`; [native/README.md](../../native/README.md) |
 | `bake/` | The bake's code: the Python package `bake` and the Godot bake steps (`bake/steps/`); not exported |
 | `tests/architecture_layers.txt` | The layer of every `src/` file |
 | `tests/test_folder_split.py` | The folder split: which top (`bake/`, `src/shared/`, `src/runtime/`) may name which |
@@ -217,13 +217,12 @@ load (no `.so`, another OS or CPU, the web export) or a switch turns it off. The
 | Native | Library | Twin | Switch | Held equal by |
 |---|---|---|---|---|
 | `NativeBands` | `native/band_body/`, `native/bin/libband_body.so` | `RoomBands.band_body()` and `SideKindBands`, chosen in `src/runtime/rooms/band_bodies.gd` | `--native-bands`, `INDEMMA_NATIVE_BANDS=0/1`, fast rooms | `tests/native_bands_smoke.gd` (map tier) |
-| `NativeGagIndex` | `native/gags/`, `native/bin/libgag_index.so` | `GagIndex` (`src/runtime/session/gags/gag_index.gd`), chosen by `LineRuleList` (the Highlights) | `INDEMMA_NATIVE_GAGS=0` | `tests/gag_engine_smoke.gd` (fast) |
 
 `INDEMMA_NATIVE_LIBRARY=res://...` loads another `.gdextension`. `tests/native_fallback_smoke.gd` (fast) uses a missing
 one to check the fallback. The start log names which body is in use.
 
 Both twins load through `NativeLoader` (`src/runtime/core/native_loader.gd`: platform test, environment override, load, class
-check, the reason kept; `INDEMMA_NATIVE_LIBRARY` for the bands, `INDEMMA_NATIVE_GAG_LIBRARY` for the Highlights' matcher). The C++
+check, the reason kept; `INDEMMA_NATIVE_LIBRARY` for the bands). The C++
 bands hold no kit piece name: `NativeBandConfig` (`src/runtime/rooms/native_band_config.gd`) hands over the lists from the
 GDScript consts that own them and the band numbers C++ keeps, and `NativeBands.configure()` refuses a mismatch, so the
 library is then not used and the start line says why. Renaming a kit piece needs no C++ edit; a changed band number
@@ -329,7 +328,7 @@ not a gate.
 | Render layers | `tests/render_layers_smoke.gd` | fast |
 | Jobs, budget, writer | `tests/job_queue_smoke.gd` (fast, serial), `tests/frame_budget_smoke.gd`, `tests/io_queue_smoke.gd` | fast |
 | Protocol, materials | `tests/protocol_smoke.gd`, `tests/material_library_smoke.gd` | fast |
-| Native twins | `tests/native_fallback_smoke.gd`, `tests/gag_engine_smoke.gd` (fast); `tests/native_bands_smoke.gd` (map) | |
+| Native twins | `tests/native_fallback_smoke.gd` (fast); `tests/native_bands_smoke.gd` (map) | |
 
 ## History
 

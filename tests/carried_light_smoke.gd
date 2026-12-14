@@ -38,6 +38,18 @@ func run() -> void:
 	check(ruby["params"]["style"] == "gem" and red.r > 0.8 and red.g < 0.4, "used as light, a red ruby: a red gem (%s)" % ruby)
 	var belt: Dictionary = CarriedLight.of([{"name": "a brass lantern", "slot": "belt"}], sorter)
 	check(belt["params"].get("at") == "belt", "a lantern on the belt hangs at the belt (%s)" % belt)
+	var lit_torch: Dictionary = CarriedLight.of([{"name": "a wooden torch", "slot": "held", "flags": ["it is lit"]}], sorter)
+	var torch_c: Color = CarriedLight.light_color(lit_torch)
+	var ruby_c: Color = CarriedLight.light_color(ruby)
+	var staff_c: Color = CarriedLight.light_color(staff)
+	check(torch_c.r > 0.9 and torch_c.g > 0.5 and torch_c.b < 0.4, "carried lit torch tints lantern warm fiery orange: %s" % torch_c)
+	check(CarriedLight.light_color(torch).r < 0.0, "unlit carried torch returns default sentinel color")
+	check(ruby_c.r > 0.9 and ruby_c.g < 0.55 and ruby_c.b < 0.5, "carried red ruby tints lantern ruby red: %s" % ruby_c)
+	check(staff_c.b > staff_c.r, "carried magic staff tints lantern cool arcane blue: %s" % staff_c)
+	check(CarriedLight.light_color({}).r < 0.0, "no carried light returns default sentinel color")
+	var glow_mat: StandardMaterial3D = EntityView.BodyProps.material(Color(1.0, 0.22, 0.18), true)
+	check(glow_mat.shading_mode != BaseMaterial3D.SHADING_MODE_UNSHADED and glow_mat.emission_enabled and glow_mat.emission_energy_multiplier > 1.5,
+		"glowing carried light material emits real HDR glow instead of unshaded clamping")
 	# MUME's words on its light sources (the census of the kept logs, <storage>/cities-icons/fix844-light-study.md): lit, unlit
 	# (snuffed, out of oil), covered; a red ruby on the belt lights by its glowing aura; a staff held and lit.
 	var lines: Array = [
@@ -83,6 +95,35 @@ func run() -> void:
 	check(carried(view).size() == 1, "a listing replaces it: one carried light")
 	view.rebody({"model": BODY, "height": 1.8}, "")
 	check(carried(view).size() == 1, "a new body keeps the carried light")
+	var torch_look: Dictionary = CarriedLight.of([{"name": "a wooden torch", "slot": "held", "flags": ["it is lit"]}], sorter)
+	var lantern_look: Dictionary = CarriedLight.of([{"name": "a brass lantern", "slot": "light"}], sorter)
+	var belt_torch: Dictionary = CarriedLight.of([{"name": "a wooden torch", "slot": "belt", "flags": ["it is lit"]}], sorter)
+	view.set_carried_light({})
+	check(view.animator.current_animation == str(view.clips.get("idle")), "standing with nothing in hand: the plain idle")
+	view.set_carried_light(torch_look)
+	check(view.clips.has("idle_torch") and view.animator.current_animation == str(view.clips["idle_torch"]),
+			"a torch in the hand: the library's torch-holding idle, the arm raised (%s)" % view.animator.current_animation)
+	check(view.animator.get_animation(str(view.clips["idle_torch"])).loop_mode == Animation.LOOP_LINEAR, "the torch idle loops")
+	view.water = "swim"
+	view.replay_pose()
+	check(not view.clips.has("swim_idle") or view.animator.current_animation == str(view.clips["swim_idle"]), "a torch-bearer in deep water still treads water: %s" % view.animator.current_animation)
+	view.water = ""
+	view.replay_pose()
+	view.set_carried_light(lantern_look)
+	check(view.animator.current_animation == str(view.clips.get("idle")), "a lantern hangs from the hand: the plain idle")
+	view.set_carried_light(belt_torch)
+	check(view.animator.current_animation == str(view.clips.get("idle")), "a torch on the belt: the plain idle")
+	view.set_carried_light(torch_look)
+	for frame: int in range(40):
+		await process_frame
+	var hips: int = view.skeleton.find_bone("Hips")
+	var hips_at: Vector3 = (view.skeleton.global_transform * view.skeleton.get_bone_global_pose(hips)).origin
+	var prop: Node3D = carried(view)[0].get_child(0)
+	var flame: Vector3 = prop.global_transform * Vector3(0.0, view.figure_height() * 0.17, 0.0)
+	check(prop.visible and flame.y > hips_at.y + view.figure_height() * 0.2,
+			"the torch's head is well above the hips, not at the thigh (flame %s, hips %s)" % [flame, hips_at])
+	view.set_carried_light({})
+	check(view.animator.current_animation == str(view.clips.get("idle")), "the torch put away: the plain idle again")
 	view.set_carried_light(CarriedLight.of([{"name": "a long dagger", "slot": "held"}], sorter))
 	check(carried(view).is_empty() or carried(view).all(func(n: Node) -> bool: return n.is_queued_for_deletion()),
 			"a listing with no light: none drawn")

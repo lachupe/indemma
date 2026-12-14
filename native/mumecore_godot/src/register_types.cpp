@@ -1,3 +1,4 @@
+#include "line_engine_node.h"
 #include "mumecore_godot_node.h"
 
 #include <gdextension_interface.h>
@@ -11,6 +12,7 @@ static void initialize_mumecore_godot(ModuleInitializationLevel level) {
 		return;
 	}
 	ClassDB::register_class<MumeCoreGodot>();
+	ClassDB::register_class<LineEngineNode>();
 }
 
 static void uninitialize_mumecore_godot(ModuleInitializationLevel level) {

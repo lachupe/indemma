@@ -422,7 +422,7 @@ func real_map(map_path: String) -> void:
 		return
 	var layout: MapLayout = app.layout
 	print("The layout holds %d local spaces" % SpaceRead.space_ids(layout).size())
-	var menu: PopupMenu = app.hud.menu.popup_of("Settings/Interface")
+	var menu: PopupMenu = app.hud.menu.popup_of("Settings/" + SettingsWindow.CAMERA)
 	var item: int = -1
 	for index: int in range(menu.item_count):
 		if menu.get_item_text(index) == "Exit lines":

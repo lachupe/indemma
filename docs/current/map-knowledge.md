@@ -19,7 +19,7 @@ leave behind. The bake that turns some of it into land is in [bake-pipeline.md](
 | `tools/reading_targets.py`, `tools/sides_findings.py` | The rooms worth a sides reading and why; findings checked against neighbours |
 | `tools/proofreading_rules_probe.gd`, `tools/proofreading_rules.py` | Today's rules' answers per room; joined with the readings into disagreement classes |
 | `tools/readings_*.py` | Generators of the `data/overlays/readings_*.json` layers; `readings_dryrun_*.py` and `readings_stats.py` write reports only |
-| `bake/facts/terrain_facts.py`, `tools/terrain_facts.gd` | The bake's knowledge layer: facts on rooms' heights; MapElevation's word records dumped headless |
+| `bake/facts/terrain_facts.py` | The bake's knowledge layer (step 1t): facts on rooms' heights from area masks (1m) and `layout_elevation` pieces (3l) |
 | `tools/pandora_match.py`, `tools/pandora_place.py` | Pandora rooms matched to MMapper's; an area's first positions seeded from Pandora |
 | `tools/pandora_spaces.py`, `bake/tools/pandora_survey.py` | The client's layout ported to Python (place readings use it), a survey of the Pandora map |
 | `tools/relief_read.py`, `tools/relief_show.py`, `tools/relief_reading_sides.py` | The relief reading, its pictures, and the readings' side cues for it |
@@ -40,7 +40,7 @@ leave behind. The bake that turns some of it into land is in [bake-pipeline.md](
 | `data/world/readings/ceilings.json`, `place-apply/` | Ceiling proposals; place-reading batch tables |
 | `data/overlays/readings_*.json`, `relief_*.json`, `pandora_seed.json`, `places_envelopes.json` | Generated shipped layers |
 | `data/overlays/found.json` | The found layer |
-| `data/world/{pandora_areas,pandora_match,terrain_facts,terrain_facts_hand,relief,relief_hand,relief_reading_sides}.json` | Areas, matches, facts, the relief reading and hand files |
+| `data/world/{pandora_areas,terrain_facts,terrain_facts_hand,relief,relief_hand,relief_reading_sides}.json` | Areas, facts, the relief reading and hand files (the area masks are step 1m's pieces) |
 | `data/world/reading_facts.json` | Readings' facts map-wide, gitignored, made before every bake |
 
 ## Room readings
@@ -104,7 +104,7 @@ reading below them. Paths are `OverlaySchema.*_LAYER`.
 | Layer | Tool | Reads |
 |---|---|---|
 | `readings_sides.json` | `readings_sides.py` (rebuilt by every release bake) | readings' `blocked` rows, the baked land |
-| `props.json.gz` (FEAT.126; replaced `readings_props.json`) | `props_bake.py` (`tools/props_bake.sh`) | the readings' props, features and exits decided through the props registry; the `bake_props.gd --dump` word dump; read by the client as `OverlaySchema.PROPS_LAYER` |
+| the props (FEAT.126, FEAT.606; replaced `props.json.gz`) | release step `props` (`bake/props/transform_props.py`): pieces `props_room`, no file | the readings' props, features and exits decided through the props registry and the word rules (`bake/props/word_rules.py`); the overlay lays them after `readings_sides.json` (`Overlay.load(props=)`); the game reads them in `overlay.var` |
 | `readings_water.json`, `_skies`, `_light`, `_mist`, `_ground`, `_place`, `_materials`, `_climbs` | `readings_<name>.py` | stored readings; `_skies` also the proofreading `classes.json` |
 | `readings_ceilings.json` | `readings_ceilings.py` | `data/world/readings/ceilings.json` |
 | `readings_places.json`, `readings_places_over.json` | `readings_places.py` | place readings, `places_accept.json` |
@@ -116,12 +116,12 @@ reading below them. Paths are `OverlaySchema.*_LAYER`.
 
 The bake calls these facts its knowledge layer.
 
-`bake/facts/terrain_facts.py` writes `data/world/terrain_facts.json`: facts about rooms' heights per area of
+`bake/facts/terrain_facts.py` (release step 1t) writes the `terrain_fact` and `terrain_fact_area` pieces of the store: facts about rooms' heights per area of
 `pandora_areas.json`. A fact has `id`, `kind` (`rise`, `storey`, `peak`, `valley`, `river`), rooms `a` and `b`, `value`
 in world units, `sigma`, `source`, `evidence`, `rev` and `area`.
 
 - Sources: `room_desc` (the bake's `slope_cues()`, name lifts, word lists, and MapElevation's word records from
-  `tools/terrain_facts.gd`; sigma 1.5). Pandora gives no fact (it seeds positions only, below).
+  step 3l `layout_elevation` pieces; sigma 1.5). Pandora gives no fact (it seeds positions only, below).
 - `data/world/terrain_facts_hand.json` is the user's: `height` pins, `veto` of a fact id, own `facts`. The tool never writes it.
 - The readings' facts of every room (`reading_facts()`, area `*`) are the bake's reading facts step on the piece store:
   `bake/facts/transform_facts.py` writes `data/world/reading_facts.json` for the bake's first solve (no `map` stamp, no `rev`; ADR 0256).
@@ -140,8 +140,9 @@ relief reading is a reading, not Pandora (below). It is in the store:
 `python3 tools/store_paths.py pandora` (`PANDORA_MAP` overrides).
 
 - `data/world/pandora_areas.json` defines each area on MMapper's graph (anchors, ways in, stop rules, a hand list),
-  with `kind` `local_space` or `surface` and `draft`.
-- `pandora_match.py --area=NAME --report [--holdout]` pairs rooms (unique texts as seeds, then exits) into
+  with `kind` `local_space` or `surface` and `draft`. Release step 1m (`bake/inputs/area_masks.py`, FEAT.607) resolves
+  each area into its rooms on MMapper's graph alone, as `area_mask` pieces of the store; no bake step reads the Pandora map.
+- `pandora_match.py --area=NAME --report [--holdout]` (a tool for the seed layer, outside the bake) pairs rooms (unique texts as seeds, then exits) into
   `pandora_match.json`; it exits 1 when an area that is not a draft is under 70% matched, or an anchor is not matched
   at high through its exit.
 - `pandora_place.py --area=NAME --draft --out=FILE` seeds a local-space area's first positions into a file of its own
@@ -153,8 +154,8 @@ relief reading is a reading, not Pandora (below). It is in the store:
 
 `tools/relief_read.py --area=NAME --arda=DIR --spaces=FILE --report` reads where each outdoor room of an
 area stands between the valley floor and the summit. It is a READING (the room's words against the heightmap), and it
-takes nothing from Pandora: its Pandora inputs (`--facts` slopes, `--pandora-order`) were removed 2026-11-02; only the
-area's room mask still comes from `pandora_match.json`. It uses three contexts per room and exit: the room's text, a zone
+takes nothing from Pandora: its Pandora inputs (`--facts` slopes, `--pandora-order`) were removed 2026-11-02; the
+area's room mask comes from step 1m's `area_mask` pieces. It uses three contexts per room and exit: the room's text, a zone
 model and the bake's heightmap. It solves heights along the trunk (feet, rivers, trails), then hangs the other rooms
 from it and lists the exits that are climbs. Model readings it was given are kept in the output and reused.
 
@@ -183,8 +184,9 @@ The found tool runs the space rules and the facts once, offline, and keeps what 
 a load reads it instead of finding again (`SpaceRules.for_load()`, `FoundLayer`).
 
 - `./run.sh --headless --no-header --script tools/found.gd -- --map=MAP <command>`. Commands: `run [--steps=1-5]`
-  (keys, facts, sky, space rules, the rules' moves), `review`, `accept`, `reject`, `status`, `bake-input [--out=FILE]`,
-  `refresh --since=DIR`, `land` (after the bake, below).
+  (keys, facts, sky, space rules, the rules' moves), `status`, `bake-input [--out=FILE]`,
+  `refresh --since=DIR`. Review, accept and reject: `python3 -m bake.layout_py.found_review`; status by hand:
+  `python3 -m bake.layout_py.found_fresh --status`.
 - found.json sections: `found` (header: tool, rules stamp, layers' hashes, steps, census; no map hash, ADR 0255: the answers apply to
   any map their stable keys bind in, and which answers an edit changes is the found refresh's question, never the load's),
   `spaces`, `rooms` (rule moves with `origin: "rule"`), `facts` (`sky`), `held`, `retired`, `bake`.
@@ -202,11 +204,11 @@ a load reads it instead of finding again (`SpaceRules.for_load()`, `FoundLayer`)
   on 2026-12-06 and is otherwise nightly, and required by the picker when rule code changes). Exit 0 fresh, 1 refused or
   stored != computed (review by hand), 2 usage, 75 no slot. It refuses during a merge: never hand-merge found.json, take
   either side and refresh.
-- **Order with the bake.** found refresh → world bake → `land`. found.json holds nothing that depends on the baked land
+- **Order with the bake.** found refresh → world bake → step 8 (found land). found.json holds nothing that depends on the baked land
   (no `placed`, no `layers.land`), so a bake never makes it stale. The land-dependent answers, each space's fit beside its
   anchor, are `found_land.json` in the bake folder
-  (`BakeFolder.folder()`): a bake output of the world pack (`bake/shared/manifest.py` OUTPUTS), written by the one post-bake Godot
-  step of `release.sh` (`python3 -m bake.layout.transform_layout step --map=MAP --world=DIR`, which runs `found.gd land`; also in a trial) and read by the game into
+  (`BakeFolder.folder()`): a bake output of the world pack (`bake/shared/manifest.py` OUTPUTS), written by step 8
+  (`python3 -m bake.layout.transform_layout step --map=MAP --in=LAND_DIR --out=DIR`, Python `bake/layout_py/found_tool.py`; also in a trial) and read by the game into
   `MapOverlay.found_land`. Its header names the map, the land searched (`land`) and the layers' statements (`placements`); a
   space's answer holds only while its `was` does, else that space is searched at load, and without the file every space is.
   A way's spots are not among them: the way records (`ways.json.gz`, fact `way.vertical`) are their one place, read alike by a
@@ -251,7 +253,7 @@ store (`tools/store.sh pull`). Every step is a command:
 2. **Room reading.** One room or a list: `room_reading.py prepare --map=MAP --keys=mume:ID,... --out=b.json`. An area:
    `prepare --map=MAP --area=AREA --all --out-dir=DIR --skip-done=data/world/readings`, then
    `room_reading.py runner-args DIR` and the Workflow runner `tools/room_reading_workflow.js` with those args.
-   For a block, `room_reading.py keys --block=NAME --only=outdoor --out=FILE` and `--keys-file=FILE`.
+   For a block, `room_reading.py keys --block=NAME --match=data/world/pandora_match.json --only=outdoor --out=FILE` and `--keys-file=FILE`.
 3. **Check and store.** `room_reading.py check --map=MAP DIR/out [--failed=again.txt]`, then
    `store --map=MAP --out-dir=data/world/readings DIR/out`.
 4. **Sides.** `prepare --map=MAP --sides --area=all --keys-file=FILE --out-dir=DIR --skip-done=data/world/readings/sides`, run, check, store.
@@ -282,7 +284,7 @@ What git and the store do not hold, so these steps cannot yet be repeated exactl
 | `tests.test_pandora_{match,place}`, `tests.test_place_reading`, `tests.test_cloud_*` | On demand (`tests/python_on_demand.txt`) |
 | `found_tool_smoke`, `found_ids_smoke`, `found_review_smoke`, `found_stale_smoke`, `rule_settings_smoke`, `terrain_facts_smoke`, `terrain_facts_layer_smoke`, `zone_scout_smoke`, `look_sky_smoke`, `cliff_face_smoke`, `relief_scale_smoke` | fast tier |
 | `found_fresh_smoke`, `found_equivalence_smoke`, `found_live_area_smoke`, `found_land_smoke`, `readings_rule_fixes_smoke`, `readings_places_smoke` | map tier |
-| `./run.sh --headless --no-header --script tools/found.gd -- --map=MAP status` | By hand: fresh or stale, and why |
+| `python3 -m bake.layout_py.found_fresh --status [--map=MAP]` | By hand: fresh or stale, and why |
 
 ## History
 

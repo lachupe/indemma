@@ -224,8 +224,7 @@ func _ready() -> void:
 	var hud: Hud = ctx.ui.hud
 	if hud != null:
 		bindings = hud.bindings
-		# A tab of the one sheet (P7, FEAT.25), so the doll has room; never over the room info panel.
-		hud.add_sheet_page("Inventory", window, open, 20)
+		hud.add_popup(window)
 		DialogStack.join(window, close)
 		hud.menu.registry.add_check(&"character.inventory", "Character", "Inventory", toggle, is_open, 20, "#window inventory")
 		# Round 4 (the user, 2026-10-11: "remove the inventory button near the log window"): the bag is built but no
@@ -388,10 +387,15 @@ func bind(items: CharItemsScript) -> void:
 			# A corpse's or a chest's: RoomContents keeps it (it may hear the package after this), its tab follows.
 			refresh_room_tabs.call_deferred()
 			return
-		model.set_container(listing)
+		var tab_id: String = model.set_container(listing)
+		if bool(listing.get("closed", false)) and not tab_id.is_empty():
+			report_closed(tab_id)
 		refresh_if_open())
 	items.item_event.connect(on_item_event)
 	items.command_observed.connect(on_command_observed)
+	window.feedback.can_open = func() -> bool: return confirmed_mode and not operations.active
+	if not window.feedback.open_requested.is_connected(open_closed_container):
+		window.feedback.open_requested.connect(open_closed_container)
 	if items.equipment_known:
 		model.set_equipment(items.equipment)
 		_equipment_dirty = false
@@ -458,7 +462,8 @@ func enter_give(id: int) -> bool:
 	var word: String = ctx.session.room_chars.exact_for(id)
 	if word.is_empty():
 		return false
-	open()
+	if not window.visible:
+		open()
 	var purse: Dictionary = {}
 	if ctx.session.char_sheet != null:
 		for coin: String in window.COINS:
@@ -468,6 +473,14 @@ func enter_give(id: int) -> bool:
 		window.give_item.connect(give_item)
 		window.give_coins.connect(give_coins)
 	return true
+
+func can_give_to(person: String) -> bool:
+	if ctx == null or not person.is_valid_int() or not may_send() or operations.active or not _queued_move.is_empty() or window.give_receipt.is_pending():
+		return false
+	return not ctx.session.room_chars.exact_for(int(person)).is_empty() and ctx.session.room_chars.occupants.has(int(person))
+
+func begin_give(person: String) -> bool:
+	return can_give_to(person) and enter_give(int(person))
 
 ## Whether give mode is on, and for whom: the figure's id, or -1.
 func give_active() -> int:
@@ -687,6 +700,7 @@ func forget() -> void:
 	_refresh_due_ms = 0
 	window.shown_tab = ""
 	window.say("")
+	window.feedback.clear()
 	refresh_if_open()
 
 # -- Speaking to MUME ---------------------------------------------------------------------------------
@@ -1214,6 +1228,19 @@ func get_all(tab_id: String, keyword: String = "") -> bool:
 			return false
 	return perform(SubjectVerbs.get_all_from(into, word), {"role": "container", "tab": tab_id}, {"role": "inventory"})
 
+func run_custom(text: String, source: Dictionary) -> bool:
+	var line: String = text.strip_edges()
+	if line.is_empty() or ctx == null or not may_speak():
+		return false
+	if "$item" in line:
+		var selector: String = model.selector_of(source) if str(source.get("role", "")) != "ground" else command_for(source, {"role": "inventory"}, true).trim_prefix("get ")
+		if selector.is_empty():
+			window.say("Select an item first: $item names it.", HudStyle.ink(null, &"warning"))
+			return false
+		line = line.replace("$item", selector)
+	ctx.commands.run(line)
+	return true
+
 func cancel_operation() -> void:
 	operations.cancel()
 
@@ -1260,8 +1287,20 @@ func on_command_observed(event: Dictionary) -> void:
 		_external_ground_pending = false
 		schedule_recovery("Ground operation finished.", true, event.get("status") in ["observed", "refused"])
 
+func report(text: String, refused: bool) -> void:
+	window.feedback.add(text, ItemFeedback.REFUSED if refused else ItemFeedback.INFO)
+
+func report_closed(tab_id: String) -> void:
+	var tab: Dictionary = model.tab_of(tab_id)
+	if not tab.is_empty():
+		window.feedback.add("%s is closed." % window.tab_title(tab), ItemFeedback.CLOSED, tab_id)
+
+func open_closed_container(tab_id: String) -> void:
+	open_container(tab_id)
+
 func on_item_event(event: Dictionary) -> void:
 	var action: String = str(event.get("action", ""))
+	report(str(event.get("text", "")), action == "refused")
 	if action == "receive":
 		if not _giving.is_empty():
 			_giving["back"] = (str(_giving.get("back", "")) + " " + str(event.get("text", ""))).strip_edges()

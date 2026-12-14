@@ -250,7 +250,7 @@ func run() -> void:
 	# On against off in hue as well as in strength: off is grey, on is not.
 	apart = apart and ModeLetters.colour(null, "on").s > 0.25 and ModeLetters.colour(null, "off").s < 0.15 and absf(ModeLetters.colour(null, "on").h - ModeLetters.colour(null, "partial").h) > 0.08
 	check(apart, "on, off, blocked and unknown are four colours: on at full strength with a hue of its own, off a grey that still reads")
-	check(not (modes.buttons["H"] as Button).visible and not (modes.dots["H"] as Label).visible, "no Hidden, and no dot before it")
+	check(not (modes.buttons["H"] as Button).visible, "no Hidden while not hidden")
 	check(stats.find_child("Wimpy", true, false) == null and not hud.frame.hp.marker_draggable,
 		"no wimpy on the figures' row (2026-10-15: it is the hero's line), and no line to drag while MUME has not said it")
 	check(is_equal_approx((stats.figure_cells["ob"] as Button).modulate.a, StatsBar.ALPHA_OLD) and colour(badges.mood) == HudStyle.ink(null, &"danger") and colour(stats.effort) == HudStyle.ink(null, &"mood_normal"),
@@ -339,7 +339,7 @@ func run() -> void:
 	var hidden: Button = modes.buttons["H"]
 	check(colour(modes.buttons["S"]) == ModeLetters.colour(null, "on") and badges.mood.text == named(ModeBadges.MOOD_NAME, "berserk") and colour(badges.mood) == HudStyle.ink(null, &"danger"),
 		"sneaking, and berserk in the danger colour")
-	check(hidden.visible and hidden.text == "H" and colour(hidden) == ModeLetters.colour(null, "on") and (modes.dots["H"] as Label).visible and hidden.disabled
+	check(hidden.visible and hidden.text == "H" and colour(hidden) == ModeLetters.colour(null, "on") and hidden.disabled
 		and hidden.get_index() == modes.get_child_count() - 1 and hidden.get_global_rect().position.x >= (modes.buttons["S"] as Button).get_global_rect().end.x,
 		"Hidden shows while hidden, last in its group, with nothing to click: %s" % hidden.get_global_rect())
 	check(places() == before, "and moves nothing before it")
@@ -347,7 +347,7 @@ func run() -> void:
 	check((modes.buttons["R"] as Button).text == "R" and colour(modes.buttons["R"]) == ModeLetters.colour(null, "partial"), "ridden is Ride in the warm colour")
 	say("Char.Vitals", {"ridden": false, "ride": true, "hidden": false, "mood": "wimpy", "spell-effort": "quick"})
 	await settle(3)
-	check(not hidden.visible and not (modes.dots["H"] as Label).visible and badges.mood.text == named(ModeBadges.MOOD_NAME, "wimpy") and colour(badges.mood) == HudStyle.ink(null, &"mood_cool")
+	check(not hidden.visible and badges.mood.text == named(ModeBadges.MOOD_NAME, "wimpy") and colour(badges.mood) == HudStyle.ink(null, &"mood_cool")
 		and stats.effort.text == named(StatsBar.EFFORT_NAME, "quick") and colour(stats.effort) == HudStyle.ink(null, &"danger") and places() == before, "Hidden goes again, wimpy is cool blue, and every cell is where it was")
 
 	# -- A click's command, and the wait --
@@ -492,9 +492,11 @@ func run() -> void:
 	var gap: float = (ob.get_global_rect().end.x + db.get_global_rect().position.x) * 0.5
 	await click_at(Vector2(gap, right.get_center().y))
 	var climb_cell: Rect2 = (modes.buttons["C"] as Button).get_global_rect()
-	await click_at(Vector2((climb_cell.end.x + (modes.buttons["W"] as Button).get_global_rect().position.x) * 0.5, left.get_center().y))
+	var ride_cell: Rect2 = (modes.buttons["R"] as Button).get_global_rect()
+	check(climb_cell.size.x >= 18.0 and climb_cell.size.y >= 24.0 and is_equal_approx(climb_cell.end.x, ride_cell.position.x),
+		"prompt letters are contiguous with no dead gap: %s vs %s" % [climb_cell, ride_cell])
 	await create_timer(HudStyle.DOUBLE_CLICK_SECONDS + 0.15).timeout
-	check(sent_since(mark).is_empty() and not stats.menu.visible and not badges.mood_menu.visible, "a click between the cells sends nothing and opens no menu: %s" % [sent_since(mark)])
+	check(sent_since(mark).is_empty() and not stats.menu.visible and not badges.mood_menu.visible, "a click between figure cells sends nothing and opens no menu: %s" % [sent_since(mark)])
 	# The last row of pixels still hits, and so does the first of the row.
 	mark = link.sent.size()
 	var swim: Button = modes.buttons["W"]
@@ -564,6 +566,18 @@ func run() -> void:
 
 	# -- The action model is asked before `stat` goes --
 	await asked()
+	hud.variables.target_value.text = "Tgt: " + "very long orc chieftain name ".repeat(3)
+	hud.variables.door_value.text = "Door: " + VariablesLine.NONE
+	hud.variables.visible = true
+	hud.variables.target_value.visible = true
+	hud.variables.door_value.visible = true
+	var var_w: float = hud.variables.wanted_width(280.0)
+	hud.variables.size = Vector2(var_w, HudStyle.HIT)
+	await settle(2)
+	check(hud.variables.door_value.size.x >= 55.0 and hud.variables.target_value.size.x > hud.variables.door_value.size.x,
+		"long target leaves door placeholder readable: tgt=%.1f door=%.1f" % [
+			hud.variables.target_value.size.x, hud.variables.door_value.size.x])
+	hud.variables.refresh()
 
 	# -- Out of the game again --
 	link.feed([["MMapper.Session.State", {"role": "driving", "upstream": "connected", "game": "rented", "echo": true}]])

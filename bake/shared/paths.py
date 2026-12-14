@@ -107,11 +107,17 @@ def machine(key, default=None):
 
 
 def scratch(create=True):
-    """Where temporary files go (SCRATCH; never /tmp, a RAM tmpfs here), the same as tools/machine.sh: its default is
-    there, not repeated here."""
-    where = machine('SCRATCH') or os.path.join(beside_checkout(), 'storage', 'tmp')
+    """Where temporary files go: BAKE_STEP_SCRATCH (a bake step's own tmp/, set by bake/step_folders.py), else SCRATCH
+    (never /tmp, a RAM tmpfs here), the same as tools/machine.sh: its default is there, not repeated here."""
+    from bake.shared import common
+    where = common.env('BAKE_STEP_SCRATCH') or machine_scratch()
     if create: os.makedirs(where, exist_ok=True)
     return where
+
+
+def machine_scratch():
+    """This machine's scratch folder (SCRATCH), whatever folder a bake step's own tmp/ is: the release's work folders are made in it."""
+    return machine('SCRATCH') or os.path.join(beside_checkout(), 'storage', 'tmp')
 
 
 OWNER_FILE = 'owner.json'
@@ -240,17 +246,6 @@ def bake_store(project=None):
     return os.path.join(storage(), 'bake-store', os.path.basename(os.path.normpath(project or ROOT)), 'pieces.sqlite')
 
 
-def bake_keep(project=None):
-    """Where a checkout keeps its states (the stamp, the surface, the constraints: bake/shared/surface_resume.py): beside its piece store, so
-    they outlive the release that made them and the next bake of the same inputs reads them back (PERF.79)."""
-    return os.path.join(os.path.dirname(os.path.abspath(bake_store(project))), 'keep')
-
-
-def bake_steps(project=None):
-    """Where a checkout keeps what each release step made, one folder a step (bake/shared/step_keep.py), beside its states."""
-    return os.path.join(bake_keep(project), 'steps')
-
-
 def storage():
     """The per-machine folder of reports, caches and scratch: MUME_STORAGE, else storage/ beside the checkout."""
     return os.environ.get('MUME_STORAGE') or os.path.join(beside_checkout(), 'storage')
@@ -278,10 +273,18 @@ def seed_dir():
     return os.path.join(ROOT, 'data', 'map')
 
 
+def _named(path, kind='f'):
+    """A read this module makes for its caller, named to the recordings (bake/shared/reads.py touch()): this module is the runner's, whose own
+    reads no recording takes. No recording runs where that module is not loaded."""
+    reads = sys.modules.get('bake.shared.reads')
+    if reads is not None: reads.touch(path, kind)
+
+
 def read_json(path, missing_ok=False, default=None):
     """The JSON file at `path` (gzip when it ends in .gz), strict: a corrupt file raises, a missing one raises unless `missing_ok`, which gives
     `default` (ARCH.21: the one reader; no tool swallows a bad file)."""
     path = os.fspath(path)
+    _named(path)
     try:
         with (gzip.open(path, 'rt', encoding='utf-8') if path.endswith('.gz') else open(path, encoding='utf-8')) as handle:
             return json.load(handle)
@@ -302,6 +305,7 @@ def write_json(path, data, sort_keys=False):
 
 def require(path, hint='docs/tasks/optimize/PLAN.md M1'):
     """`path` when it exists, else exit with the missing-input sentence (a run input that is not on this machine)."""
+    _named(path, 's')
     if not os.path.exists(path): sys.exit(missing_input(path, hint))
     return path
 
@@ -490,6 +494,7 @@ def sources(data, at=''):
 def file_stamp(file):
     """md5, time (modification, ISO 8601 UTC) and bytes of a file: what a record keeps of it."""
     import datetime, hashlib
+    _named(file)
     digest = hashlib.md5()
     with open(file, 'rb') as f:
         for block in iter(lambda: f.read(1 << 20), b''): digest.update(block)
@@ -506,6 +511,7 @@ def stamped(value, base):
     path = relative(old['path'], base)
     record = {'path': path, 'name': path.replace('\\', '/').rsplit('/', 1)[-1]}
     file = path if is_machine_path(path) else os.path.join(base, path)
+    _named(file, 's')
     if os.path.isfile(file):
         record.update(file_stamp(file))
         state = 'same' if all(old.get(k) == record[k] for k in ('md5', 'bytes')) else ('changed' if 'md5' in old else 'new')
@@ -521,6 +527,7 @@ def differs(record, file):
     """What is wrong with `file` as the source `record` names: '' when it is that file or the record has no stamp yet,
     else a sentence. The size is compared first: no hashing of a file that cannot be it."""
     if not record or 'md5' not in record: return ''
+    _named(file, 's')
     size = os.path.getsize(file)
     if 'bytes' in record and size != record['bytes']:
         return f'{file} is {size} bytes, the catalogue names a file of {record["bytes"]}'

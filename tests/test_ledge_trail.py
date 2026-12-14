@@ -82,12 +82,12 @@ class LedgeFacts(unittest.TestCase):
 
 class Shipped(unittest.TestCase):
     def test_hs40_on_closed_sides(self):
-        from bake.inputs import pandora_match as pm
+        from bake.inputs import pandora_survey
         from bake.shared import paths as store_paths
         path = store_paths.map_path()
         if not os.path.exists(path):
             self.skipTest("no map here")
-        mm = pm.load_mmapper(path)
+        mm = pandora_survey.load_mmapper(path)
         rows = [r for r in sf.hand_layers.statements(sf.hand_layers.path_of("heights")) if r.get("kind") == "ledge"]
         self.assertTrue(any(r["id"] == "HS.42" for r in rows))
         for room, letter, _f in sf.ledge_facts(sf.hand_layers.path_of("heights")):

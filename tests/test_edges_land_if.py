@@ -7,7 +7,7 @@ from unittest import mock
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
-from bake.edge_land import transform_edge_land
+from bake.edge_land import answered_edges
 from bake.edges import step as edges  # noqa: E402
 from bake.edges import land_ask, land_if, records as records_mod, way_sides  # noqa: E402
 from bake.room_rules.room_facts import overlay as overlay_mod  # noqa: E402
@@ -132,7 +132,7 @@ class TheLandsQuestions(unittest.TestCase):
         self.assertEqual(land_ask.answers_of("face|1|2|0"), [False, True])
         self.assertEqual(land_ask.answers_of("face|1|2|1"), [True, False])
         for question in ("bank|1|2", "land|1|2|1,0", "sea|1|2|1,0", "face|1|2|0", "face|1|2|1"):
-            self.assertEqual(land_ask.no_land(question), transform_edge_land.no_land_answer(question))
+            self.assertEqual(land_ask.no_land(question), answered_edges.no_land_answer(question))
 
 
 class EveryAnswerSet(unittest.TestCase):
@@ -295,7 +295,7 @@ class MadeUpMaps(unittest.TestCase):
         for name, rooms, elevation, table, key, entry in self.every_entry():
             for combination in land_if.combinations(entry["questions"]):
                 answers = dict(no_land_answers(table), **combination)
-                picked, _changed = transform_edge_land.answered(table, answers)
+                picked, _changed = answered_edges.answered(table, answers)
                 records, rows = on_land(rooms, elevation, land_if.supposed(answers))
                 self.assertEqual(picked["edges"], records, "%s %s %s" % (name, key, combination))
                 self.assertEqual(picked["sides"]["rows"], rows, "%s %s %s" % (name, key, combination))
@@ -305,7 +305,7 @@ class MadeUpMaps(unittest.TestCase):
             table = table_of(made_up(rooms, elevation))
             for pick in (1, -1):
                 answers = {question: land_ask.answers_of(question)[pick] for question in no_land_answers(table)}
-                picked, changed = transform_edge_land.answered(table, answers)
+                picked, changed = answered_edges.answered(table, answers)
                 records, rows = on_land(rooms, elevation, answers)
                 self.assertTrue(changed, name)
                 self.assertEqual(picked["edges"], records, name)

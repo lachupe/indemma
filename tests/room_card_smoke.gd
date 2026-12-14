@@ -559,6 +559,7 @@ func in_the_game() -> void:
 	await click_at(row_point(people, 3))
 	var by_row: Array = picked_state()
 	app.combat.targets.show(-1)
+	app.thing_card.close()
 	await click_figure(14)
 	check(picked_state() == by_row and by_row[0] == 14 and clicked == [12, 12, 14, 14],
 		"a group member's row picks his figure, as a click on him does: %s against %s" % [by_row, picked_state()])

@@ -7,10 +7,11 @@ import status_store
 
 EVERYONE = "all"
 USER = "user"
-ANSWERS = {"answered": "ANSWER", "delegated": "YOU DECIDE", "verdict": "VERDICT"}
+ANSWERS = {"answered": "ANSWER", "delegated": "YOU DECIDE", "verdict": "VERDICT", "priority": "PRIORITY"}
 KINDS = ("message", *ANSWERS)
 UNANSWERED_MINUTES = 30
 WINDOW_DAYS = 7
+HELD_HOURS = 36
 
 
 def ident() -> str:
@@ -37,6 +38,29 @@ def answers_to(who: dict) -> set[str]:
     if not session:
         names.add(USER)
     return {name.casefold() for name in names if name}
+
+
+def held_names(events: list[dict], machines: list[dict], now: datetime.datetime, hours: float = HELD_HOURS) -> set[str]:
+    first = now - datetime.timedelta(hours=hours)
+    latest: dict[str, dict] = {}
+    roles: dict[str, str] = {}
+    names = {EVERYONE, USER}
+    for event in events:
+        names.add(event.get("machine", "").casefold())
+        session = event.get("session", "")
+        if not session or status_store.moment(event["at"]) < first:
+            continue
+        latest[session] = event
+        if event["kind"] == "hello" and event.get("role"):
+            roles[session] = event["role"]
+    for machine in machines:
+        names.add(machine.get("machine", "").casefold())
+        for one in machine.get("sessions", []):
+            if one.get("id"):
+                latest[one["id"]] = {**latest.get(one["id"], {}), **({"name": one["name"]} if one.get("name") else {})}
+    for session, event in latest.items():
+        names |= {session.casefold(), session[:8].casefold(), event.get("name", "").casefold(), roles.get(session, "").casefold()}
+    return {name for name in names if name}
 
 
 def recipient(entry: dict) -> str:

@@ -56,7 +56,16 @@ def path_of(name, root=ROOTS):
 _STACK = []
 _TOOL = []
 _RUNNER = []
+_ENTRY = []
 IMPORTING = "<frozen importlib._bootstrap"
+
+
+def run_as_entry(module):
+    """A runner module this process runs as a step's entry (bake/shared/step_record.py): it is that step's code, its reads and its files
+    the step's own, never the runner's. Before the first runner_files()."""
+    if _RUNNER:
+        raise RuntimeError("code_ran: run_as_entry(%s) after runner_files()" % module)
+    _ENTRY.append(module)
 
 
 def runner_files():
@@ -66,6 +75,8 @@ def runner_files():
         from bake.shared import step_rows
         found = set()
         for name in step_rows.runner(step_rows.read(PROJECT)):
+            if name in _ENTRY:
+                continue
             base = os.path.join(PROJECT, *name.split("."))
             for path in (base + ".py", os.path.join(base, "__init__.py")):
                 if os.path.isfile(path):
@@ -123,9 +134,13 @@ def _held(run, use, pid):
             _spool(run.spool, use)
 
 
+def _code_key(code):
+    return code.co_filename, code
+
+
 def _ran(run, use, code, pid):
     run.ran.add(use)
-    run.codes.add(code)
+    run.codes[_code_key(code)] = code
     _held(run, use, pid)
 
 
@@ -166,8 +181,9 @@ def _defer(frame):
     if id(frame) not in _PENDING:
         _PENDING[id(frame)] = frame
         code = frame.f_code
-        if code not in _WATCHED:
-            _WATCHED.add(code)
+        key = _code_key(code)
+        if key not in _WATCHED:
+            _WATCHED.add(key)
             monitoring = sys.monitoring
             monitoring.set_local_events(_TOOL[0], code, monitoring.events.PY_RETURN | monitoring.events.PY_YIELD)
 
@@ -186,7 +202,8 @@ def _left(code, offset, value):
 
 def _started(code, offset):
     monitoring = sys.monitoring
-    resumer = code in _RESUMERS
+    key = _code_key(code)
+    resumer = key in _RESUMERS
     if resumer and _PENDING:
         _restart()
     path = code.co_filename
@@ -194,6 +211,8 @@ def _started(code, offset):
         return monitoring.DISABLE
     pid, frame = os.getpid(), None
     for run in receivers():
+        if key in run.codes:
+            continue
         use = _under(run, path)
         if use is None:
             continue
@@ -249,7 +268,7 @@ class Run:
         self.under = tuple(base + os.sep for base in self.root)
         self.files = set()
         self.ran = set()
-        self.codes = set()
+        self.codes = {}
         self.handed = set()
         self.stamps = {}
         self.spooled = spooled
@@ -268,7 +287,7 @@ class Run:
         runner_files()
         frames = _stack(sys._getframe(1))
         self.begun = frozenset((id(f), f.f_code) for f in frames)
-        self.resumers = [f.f_code for f in frames if f.f_code.co_flags & GENERATING]
+        self.resumers = [_code_key(f.f_code) for f in frames if f.f_code.co_flags & GENERATING]
         _RESUMERS.update(self.resumers)
         _STACK.append(self)
         _use_tool()
@@ -290,9 +309,9 @@ class Run:
         if self in _STACK:
             _STACK.remove(self)
             _RESUMERS.subtract(self.resumers)
-            for code in self.resumers:
-                if code in _RESUMERS and _RESUMERS[code] <= 0:
-                    del _RESUMERS[code]
+            for key in self.resumers:
+                if key in _RESUMERS and _RESUMERS[key] <= 0:
+                    del _RESUMERS[key]
             if _STACK:
                 _restart()
             else:
@@ -330,7 +349,7 @@ class Run:
         state = (len(self.files), len(self.ran), len(self.codes))
         if self.closing is not None and self.closing[0] == state:
             return self.closing[1]
-        closed = close(self.ran, self.root, self.codes) | (self.files - self.ran)
+        closed = close(self.ran, self.root, self.codes.values()) | (self.files - self.ran)
         closed = {path for path in closed if path not in runner_files()}
         for path in closed:
             self.stamps.setdefault(path, _stamp(path))
@@ -520,13 +539,17 @@ class Kept:
     def settle(self, tx, run):
         """Keep the code set after `run` (the step's record, ended): the found set joined with what ran when it was current, else what ran. Returns
         the state to store (the step row's code)."""
-        ran = run.code()
-        kept = dict(self.recorded, **ran) if self.current and self.recorded else ran
-        key = keep(tx, self.step, kept) if kept else ""
+        key = self.hold(tx, run).partition("|")[0]
         if self.key and self.key != key:
             drop(tx, self.step, self.key)
         self.key = key
         return key + "|" + self.static
+
+    def hold(self, tx, run):
+        """The state settle() would keep, its set put and nothing dropped: the code of a run still going (the step's checkpoint, bake/shared/dirty.py)."""
+        ran = run.code()
+        kept = dict(self.recorded, **ran) if self.current and self.recorded else ran
+        return (keep(tx, self.step, kept) if kept else "") + "|" + self.static
 
     def line(self, read_back, redone):
         """The step's one line: how many of its pieces were read back and how many were redone for the code, and which files."""
@@ -625,8 +648,23 @@ def _references(tree):
         for child in ast.iter_child_nodes(node):
             visit(child, scope)
 
-    visit(tree, None)
+    for node in tree.body:
+        if _main_guard(node):
+            visit(node.test, None)
+            for child in node.orelse:
+                visit(child, None)
+        else:
+            visit(node, None)
     return out
+
+
+def _main_guard(node):
+    """`if __name__ == "__main__":` at a module's top: its body runs only when the module is the process's entry, as the frame a record begins
+    under (a caller), never at an import; its `else` runs at an import."""
+    test = node.test if isinstance(node, ast.If) else None
+    return (isinstance(test, ast.Compare) and isinstance(test.left, ast.Name) and test.left.id == "__name__" and len(test.ops) == 1
+            and isinstance(test.ops[0], ast.Eq) and len(test.comparators) == 1 and isinstance(test.comparators[0], ast.Constant)
+            and test.comparators[0].value == "__main__")
 
 
 def _is_code(value):
@@ -668,7 +706,11 @@ def imported_owners(path, module, modules=None, ran=frozenset(), boot=frozenset(
             continue
         bound = bindings.get(name)
         if bound is None:
+            made = getattr(module, name, _MISSING) if called and at_import and not attrs else _MISSING
+            if _is_code(made):
+                booted.update(_codes_of(made))
             continue
+        origin = None
         if bound[0] == "module":
             owner = value = sys.modules.get(bound[1])
             if owner is None:
@@ -680,9 +722,11 @@ def imported_owners(path, module, modules=None, ran=frozenset(), boot=frozenset(
                 value = getattr(owner, bound[2], _MISSING) if owner is not None else _MISSING
             if value is _MISSING:
                 continue
+            origin = (owner, bound[2])
         for attr in attrs:
             if isinstance(value, types.ModuleType):
                 owner = value
+                origin = (owner, attr)
             elif isinstance(value, type):
                 owner = sys.modules.get(value.__module__, owner)
             else:
@@ -691,15 +735,33 @@ def imported_owners(path, module, modules=None, ran=frozenset(), boot=frozenset(
         if value is _MISSING or isinstance(value, types.ModuleType):
             continue
         if _is_code(value):
-            if not at_import:
+            if not at_import and not isinstance(value, type):
                 continue
             owner = sys.modules.get(getattr(value, "__module__", None) or "", owner)
-            if called:
+            if called and at_import:
                 booted.update(_codes_of(value))
+        elif origin is not None:
+            owners.update(_re_exported(*origin, modules, set()))
         target = getattr(owner, "__file__", None)
         if target:
             owners.add(_real(target))
     return owners, booted
+
+
+def _re_exported(module, name, modules, seen):
+    """The files of the modules `module` imports `name` from, and those they import it from in turn: a value read as `module.name` is made where
+    the chain of `from X import name` ends, not only in `module`."""
+    path = getattr(module, "__file__", None)
+    if not path or (path, name) in seen or not str(path).endswith(".py"):
+        return set()
+    seen.add((path, name))
+    bound = _parsed(_real(path), module)[0].get(name)
+    if bound is None or bound[0] != "from":
+        return set()
+    source = sys.modules.get(bound[1])
+    if source is None or not getattr(source, "__file__", None):
+        return set()
+    return {_real(source.__file__)} | _re_exported(source, bound[2], modules, seen)
 
 
 def _codes_of(value):
@@ -711,7 +773,7 @@ def _codes_of(value):
 
 def _codes_of_function(value):
     code = getattr(inspect.unwrap(value), "__code__", None) if callable(value) else None
-    return [code] if isinstance(code, types.CodeType) else []
+    return [_code_key(code)] if isinstance(code, types.CodeType) else []
 
 
 _CLOSED = {}
@@ -728,8 +790,8 @@ def close(files, root=ROOTS, codes=()):
     """`files` closed by the import rule in this process (the process that ran the code), `codes` the code objects that ran there: the files under
     `root` as a set. Kept by the files, the codes, the root and the modules loaded, each name with its module object (a memo's fills close the
     same few files thousands of times a step; a module imported, removed or put back since makes another key)."""
-    codes = frozenset(codes)
-    key = (frozenset(files), codes, roots(root), frozenset(sys.modules.items()))
+    codes = tuple(codes)
+    key = (frozenset(files), frozenset(map(_code_key, codes)), roots(root), frozenset(sys.modules.items()))
     held = _CLOSED.get(key)
     if held is None:
         held = _CLOSED[key] = frozenset(_close(files, root, codes))
@@ -755,10 +817,10 @@ def _close(files, root, codes=()):
             if owner.startswith(under) and owner not in out:
                 out.add(owner)
                 queue.append(owner)
-        for code in booted:
-            if code.co_filename.startswith("<"):
+        for filename, code in booted:
+            if filename.startswith("<"):
                 continue
-            held = _real(code.co_filename)
+            held = _real(filename)
             scope = (code.co_firstlineno, code.co_name)
             if held.startswith(under) and scope not in boot[held]:
                 boot[held].add(scope)

@@ -25,6 +25,11 @@ Read in this order, and nothing else until the task needs it (no backlog, change
    The board of all machines and sessions: `tools/status.py board` (what waits on the user, the queue, each
    session's machine, topic and backlog; `tools/status.py lost` for the lost items; docs/manual/status-board.md). Say once what you are: `tools/status.py hello --role=ROLE --topics=A,B`.
    Messages for you: `tools/status.py inbox`; read ones are acknowledged with `tools/status.py ack ID`.
+   **Keep a board waiter running** (ADR 0353). Claude: start `tools/status.py wait` as a background command (timeout
+   7200000) and start it again each time it ends; a message to you ends it and wakes you.
+   **Codex and Neon/agy** (no hooks, no background wake): between steps run `tools/status.py wait --minutes=5`, never
+   sleep longer than 5 minutes in one command, and read `tools/status.py inbox` when it ends; the user's own messages
+   wait for the same command to end.
 4. **The rules that bite most** (AGENTS.md has all): workers do not bake; work in your own worktree and never switch the
    shared checkout; hand over as "PLEASE LAND branch @ SHA" after quick_gate and handover_check, pushed; read a "waiting for
    the bake" red before trusting it; new findings become tickets; the user decides taste and spend.

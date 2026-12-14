@@ -92,8 +92,9 @@ def decide(floor: str, terrain: str, shell: bool, tables: dict, hand_streets: bo
 
 def readings_materials(map_path: str) -> tuple:
     """({room id: materials row}, {room id: reading key}) of the readings' materials layer through the overlay keys (bake/shared/keys.py)."""
-    from bake.inputs import pandora_match as pm
-    mm = pm.load_mmapper(map_path)
+    from bake.inputs import pandora_survey
+    from bake.shared import keys as room_keys
+    mm = pandora_survey.load_mmapper(map_path)
     key_of = {str(i): k for i, k in room_keys.overlay_keys(mm).items()}
     with open(MATERIALS, encoding="utf-8") as handle:
         layer = dict(json.load(handle)["rooms"])

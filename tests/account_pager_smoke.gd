@@ -135,7 +135,7 @@ func run() -> void:
 	link.feed([["MMapper.Account.Chars", chars(20, 84)]])
 	await settle()
 	before = link.sent.size()
-	(screen.get("list_head") as ListRow.Head).sort.emit(&"level")
+	screen.call("sort_by", "level")
 	check(since(before) == ["q", "list level"], "a sort at a waiting pager: `q`, then `list level`: %s" % [since(before)])
 
 	# -- Into the game: MUME's first room closes the window (lines 152-156) --

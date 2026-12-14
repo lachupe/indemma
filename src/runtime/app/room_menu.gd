@@ -19,7 +19,7 @@ var editor: OverlayEditor
 var walker: Walker
 var navigator: Navigator
 var camera_controller: CameraController
-## The search field, whose focus the menu takes.
+var open_details: Callable
 var search: LineEdit
 
 func _init(explorer_ports: Contexts, menu: PopupMenu) -> void:
@@ -40,8 +40,12 @@ var context_from_minimap: bool = false
 ## The registry's top-level path of the minimap's sections, and the room menu's ids from which they stand.
 const MINIMAP: String = "Minimap"
 const MINIMAP_IDS: int = 1000
-## What each of the minimap's items does: a registry entry's id, or a Go through's Callable.
+const WALK_TO_ROOM: int = 1
+const ROOM_DETAILS: int = 2
+const COPY_ROOM_ID: int = 3
 var _minimap_actions: Array = []
+var _submenu_actions: Array = []
+var _view_submenu: PopupMenu = null
 
 ## Since FEAT.58 a right-click on a figure examines it and opens the details
 ## dialog (ExaminePopup) instead of the room menu; the figure's verbs are that dialog's buttons.
@@ -127,7 +131,8 @@ func ground_hit(origin: Vector3, direction: Vector3) -> Dictionary:
 	return found
 
 func show_room_context(point: Vector2) -> void:
-	# A figure under the pointer: the "Right on mob/player" Binding, shipped as the details dialog (FEAT.58); no room menu.
+	if ports.ui.hud != null and not ports.ui.hud.gate.in_game:
+		return
 	if commands.right_click(point):
 		return
 	room_id = room_at_screen(point)
@@ -170,6 +175,11 @@ func show_minimap_context(id: String, point: Vector2) -> void:
 	if room:
 		room_id = id
 		start_room_menu(id)
+		var blocked: bool = BakedRooms.deathtrap(catalogue, id)
+		popup.add_item("Walk to this room", WALK_TO_ROOM)
+		popup.set_item_disabled(popup.item_count - 1, blocked)
+		popup.add_item("Room details", ROOM_DETAILS)
+		popup.add_item("Copy room #%s" % id, COPY_ROOM_ID)
 	else:
 		room_id = ""
 		search.release_focus()
@@ -178,14 +188,39 @@ func show_minimap_context(id: String, point: Vector2) -> void:
 	if popup.item_count > 0:
 		pop_room_menu(point)
 
-## The registry's "Minimap" sections, each under its name: checks with their ticks, greyed entries greyed, a list
-## that follows the room (Go through) as its entries of the moment. Their ids start at MINIMAP_IDS.
 func add_minimap_sections() -> void:
 	_minimap_actions.clear()
+	_submenu_actions.clear()
+	if _view_submenu == null or not is_instance_valid(_view_submenu):
+		_view_submenu = PopupMenu.new()
+		_view_submenu.name = "ViewSubmenu"
+		_view_submenu.id_pressed.connect(_on_view_submenu_item)
+	if _view_submenu.get_parent() != popup:
+		popup.add_child(_view_submenu)
+	_view_submenu.clear()
 	var registry: MenuRegistry = ports.ui.hud.menu.registry
 	var menu: PopupMenu = popup
 	for section: MenuRegistry.Entry in registry.entries(MINIMAP):
 		if section.kind != MenuRegistry.Kind.SUBMENU:
+			continue
+		if section.label == "View":
+			if menu.item_count > 0:
+				menu.add_separator("")
+			for entry: MenuRegistry.Entry in registry.entries(section.child_path()):
+				match entry.kind:
+					MenuRegistry.Kind.SEPARATOR, MenuRegistry.Kind.SUBMENU, MenuRegistry.Kind.PROVIDER:
+						continue
+					_:
+						var words: String = ports.ui.hud.menu.text_of(entry)
+						var sub_id: int = _submenu_actions.size()
+						if entry.kind == MenuRegistry.Kind.CHECK or entry.kind == MenuRegistry.Kind.RADIO:
+							_view_submenu.add_check_item(words, sub_id)
+							_view_submenu.set_item_checked(_view_submenu.item_count - 1, entry.is_ticked())
+						else:
+							_view_submenu.add_item(words, sub_id)
+						_view_submenu.set_item_disabled(_view_submenu.item_count - 1, not entry.is_enabled())
+						_submenu_actions.append(entry.id)
+			menu.add_submenu_node_item(section.label, _view_submenu)
 			continue
 		menu.add_separator(section.label)
 		for entry: MenuRegistry.Entry in registry.entries(section.child_path()):
@@ -208,6 +243,11 @@ func add_minimap_sections() -> void:
 					menu.set_item_disabled(menu.item_count - 1, not entry.is_enabled())
 					_minimap_actions.append(entry.id)
 
+func _on_view_submenu_item(id: int) -> void:
+	popup.hide()
+	if id >= 0 and id < _submenu_actions.size():
+		ports.ui.hud.menu.registry.run(StringName(TypedRead.text_of(_submenu_actions[id])))
+
 ## Begins the room menu: the room's name, and Go to this room -- refused, and said so, for a deathtrap.
 func start_room_menu(id: String) -> void:
 	search.release_focus()
@@ -226,6 +266,23 @@ func pop_room_menu(point: Vector2) -> void:
 func on_context_item(id: int) -> void:
 	if id == 0:
 		go_to_context_room(id)
+	elif id == WALK_TO_ROOM:
+		var target: String = room_id
+		popup.hide()
+		if commands != null and not target.is_empty():
+			commands.run_bound("#travel " + target)
+	elif id == ROOM_DETAILS:
+		var target: String = room_id
+		popup.hide()
+		if open_details.is_valid() and not target.is_empty():
+			open_details.call(target)
+	elif id == COPY_ROOM_ID:
+		var target: String = room_id
+		popup.hide()
+		if not target.is_empty():
+			DisplayServer.clipboard_set(target)
+			if ports != null and ports.ui != null and ports.ui.console != null:
+				ports.ui.console.write_reply("Copied room #" + target)
 	elif id >= MINIMAP_IDS:
 		popup.hide()
 		if id - MINIMAP_IDS < _minimap_actions.size():

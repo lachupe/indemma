@@ -51,7 +51,7 @@ static func read_file(overlay: MapOverlay, path: String) -> Dictionary:
 			if group == "terrain" and not key in OverlaySchema.TERRAINS:
 				overlay.error = "Unknown terrain '%s' in %s" % [key, path]
 				return {}
-	if path.get_file() == OverlaySchema.PROPS_LAYER.get_file():
+	if path.get_file() == OverlaySchema.PROPS_FILE:
 		var rooms: Dictionary = candidate.get("rooms", {})
 		for key: String in rooms.keys():
 			var entry: Dictionary = rooms[key]

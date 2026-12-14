@@ -211,11 +211,10 @@ func run() -> void:
 			char_items_count += 1
 	check(char_items_count == 1, "and only once: %d" % char_items_count)
 	var window: Control = inventory.window
-	check(app.hud.sheet.is_ancestor_of(window) and app.hud.sheet.get_parent() == app.hud.popup_layer,
-		"the window is a tab of the one sheet, in the HUD's popup layer")
-	check(not window.visible, "closed to begin with")
-	check(app.hud.sheet.is_in_group(HudStyle.WINDOW_GROUP) and app.hud.sheet.head.is_ancestor_of(window.room_button),
-		"one framed sheet: its ground, and the page's Room toggle in the sheet's head (FEAT.234)")
+	check(app.hud.popup_layer.is_ancestor_of(window) and app.hud.windows.taken.has(window),
+		"the window stands standalone in the HUD's popup layer")
+	check(window.is_in_group(HudStyle.WINDOW_GROUP) and window.head.is_ancestor_of(window.room_button),
+		"standalone framed window: its ground and the Room toggle in its head")
 	var doll: EquipmentDoll = window.doll
 	check(doll.figure_stage.own_world_3d, "the doll's figure stands on a stage of its own")
 	check(not app.hud.skills.visible and not inventory.bag.visible and not app.hud.skills.is_ancestor_of(inventory.bag), "no bag beside the log (round 4)")
@@ -469,8 +468,8 @@ func run() -> void:
 		popup.id_pressed.emit(popup.get_item_id(at))
 		await settle()
 	check(window.visible, "and opens it")
-	app.hud.sheet.close_button.pressed.emit()
-	check(not window.visible, "the sheet's × closes it (FEAT.234)")
+	window.close_button.pressed.emit()
+	check(not window.visible, "the window's × closes it")
 	inventory.bag.pressed.emit()
 	check(window.visible, "the bag opens it")
 	inventory.bag.pressed.emit()

@@ -12,6 +12,10 @@
     tools/status.py answers           what the user answered, left to you or judged on the status page, that this
                                       session has not acknowledged
     tools/status.py lost [--no-fetch] the lost items alone
+    tools/status.py priorities [--apply]
+                                      the priorities the user set on the page that the records here do not carry yet;
+                                      --apply writes them with `tools/task_index.py set ID --priority=PN` (then commit
+                                      the records and hand them over as records only)
     tools/status.py event KIND [KEY=VALUE ...]
                                       one event of this machine (the tools call it; the branch and commit of the folder
                                       it runs in are added)
@@ -34,6 +38,9 @@
     tools/status.py beat [--force]    this machine's snapshot: sessions, memory, disk, jobs, the package, the queue and
                                       the worktrees (the session hooks call it; at most once in two minutes); it
                                       prints this session's unread messages
+    tools/status.py wait [--minutes=110]
+                                      wait until a message addressed to this session arrives (not a broadcast), print
+                                      it and end; a session keeps one running as a background command
     tools/status.py sync [--quiet]    bring the state store in step with origin
     tools/status.py setup [--hooks]   clone the state store beside this checkout; --hooks adds the session hooks to the
                                       settings of the folder the sessions start in
@@ -44,6 +51,7 @@ runs in a repository whose origin is not the project's writes nothing.
 import datetime
 import json
 import os
+import re
 import select
 import shutil
 import socket
@@ -56,6 +64,7 @@ sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(ROOT / "tools"))
 import status_store as store  # noqa: E402
 import status_messages  # noqa: E402
+import status_wake  # noqa: E402
 
 BEAT_SECONDS = 120
 WORKTREES_SECONDS = 1800
@@ -139,7 +148,8 @@ def sessions_here() -> list[dict]:
         if not store.ours(folder):
             continue
         found.append({"id": data.get("sessionId", ""), "name": data.get("name", ""), "status": data.get("status", ""),
-                      "folder": folder.name, "updated": int(data.get("updatedAt") or 0) // 1000})
+                      "folder": folder.name, "updated": int(data.get("updatedAt") or 0) // 1000,
+                      "bridge": data.get("bridgeSessionId", "")})
     return found
 
 
@@ -322,7 +332,7 @@ def unread_here(target: Path) -> list[dict]:
     return status_messages.unread(events, status_messages.me(events), now)
 
 
-def inbox(target: Path, hook: bool = False) -> int:
+def inbox(target: Path) -> int:
     found = unread_here(target)
     questions = [m for m in found if m.get("type") == "question"]
     unread = [m for m in found if m.get("type") != "question"]
@@ -336,7 +346,7 @@ def inbox(target: Path, hook: bool = False) -> int:
         print(f"status: {len(unread)} unread message(s); use `tools/status.py ack ID...` after reading")
         for message in unread:
             print(f"  {status_messages.line(message)}")
-    elif not questions and not hook:
+    elif not questions:
         print("status: no unread message")
     return 0
 
@@ -357,6 +367,15 @@ def say(named: dict, rest: list[str], question: bool = False) -> int:
         choices = [choice.strip() for choice in field(named, "options").split("|")] if "options" in named else []
         if any(not choice for choice in choices):
             print("status: use --options='A|B|C' with nonempty options", file=sys.stderr)
+            return 2
+    target = store.store_root()
+    if store.ready(target):
+        now = store.now()
+        held = status_messages.held_names(store.read_events(target, since=now - datetime.timedelta(days=2)), store.read_machines(target), now)
+        if to.casefold() not in held:
+            shown = sorted(name for name in held if not re.fullmatch(r"[0-9a-f-]{8,36}", name))
+            print(f"status: no session, role or machine is called {to!r} now; receivers: {', '.join(shown)}, "
+                  "or a session id (8 characters or whole)", file=sys.stderr)
             return 2
     written = status_messages.post(to, text, field(named, "topic"), field(named, "about"), choices, root=ROOT)
     if not written:
@@ -390,6 +409,31 @@ def answers(target: Path) -> int:
     print(f"status: {len(found)} unread answer(s) of the user; act on them, then `tools/status.py ack ID...`")
     for one in found:
         print(f"  {status_messages.line(one)}")
+    return 0
+
+
+def priorities(named: dict) -> int:
+    import status_priority
+    import task_index
+
+    store.sync()
+    found = status_priority.to_apply(store.read_events(store.store_root()), task_index.load())
+    if not found:
+        print("status: every priority the user set on the page is in the records here")
+        return 0
+    print(f"status: {len(found)} priority(ies) the user set on the page, not in the records here")
+    for one in found:
+        print(f"  {one['ticket']} {one['from']} -> {one['priority']} ({one['id']})")
+    if not named.get("apply"):
+        print("status: `tools/status.py priorities --apply` writes them into the records")
+        return 0
+    sys.stdout.flush()
+    for one in found:
+        done = subprocess.run([sys.executable, str(ROOT / "tools/task_index.py"), "set", one["ticket"], f"--priority={one['priority']}"])
+        if done.returncode:
+            return done.returncode
+    status_messages.ack([one["id"] for one in found if one["id"]], root=ROOT)
+    print("status: written; commit the records and hand the branch over as records only (land.sh --no-tests)")
     return 0
 
 
@@ -474,23 +518,35 @@ def ack(named: dict, rest: list[str]) -> int:
     return 0 if status_messages.ack(ids, root=ROOT) else 1
 
 
-def session_of_the_hook() -> None:
-    if os.environ.get("CLAUDE_CODE_SESSION_ID") or sys.stdin.isatty() or not select.select([sys.stdin], [], [], 0)[0]:
-        return
+def hook_input() -> dict:
+    if sys.stdin.isatty() or not select.select([sys.stdin], [], [], 0)[0]:
+        return {}
     try:
         said = json.loads(sys.stdin.read() or "{}")
     except ValueError:
-        return
-    if isinstance(said, dict) and said.get("session_id"):
+        return {}
+    if not isinstance(said, dict):
+        return {}
+    if said.get("session_id") and not os.environ.get("CLAUDE_CODE_SESSION_ID"):
         os.environ["CLAUDE_CODE_SESSION_ID"] = str(said["session_id"])
+    return said
 
 
 def beat(named: dict) -> int:
-    session_of_the_hook()
+    said = hook_input()
     target = store.store_root()
     if not store.live(ROOT) or not store.ready(target):
         return 0
-    inbox(target, hook=True)
+    session = store.session()["session"]
+    found = unread_here(target)
+    waiting = status_wake.waiting(target, session) if session else None
+    if said.get("hook_event_name") == "Stop":
+        reason = "" if said.get("stop_hook_active") else status_wake.stop_reason(found, bool(waiting))
+        if reason:
+            print(json.dumps({"decision": "block", "reason": reason}))
+    else:
+        for text in status_wake.turn_lines(found, store.now(), waiting):
+            print(text)
     mine = target / "machines" / f"{store.machine()}.json"
     last = json.loads(mine.read_text()) if mine.is_file() else {}
     since = (store.now() - store.moment(last["at"])).total_seconds() if last.get("at") else None
@@ -538,6 +594,8 @@ def page(named: dict) -> int:
     import status_accept
     import status_board
     import status_page
+    import status_priority
+    import status_transcript
     from bake.shared import paths
 
     rows = int(named.get("rows", 12))
@@ -561,7 +619,9 @@ def page(named: dict) -> int:
     cache = storage / "status-pictures"
     pictures = lambda name: status_accept.picture_bytes(name, Path(paths.keep()), cache, paths.machine("TEST_HOST", ""))
     acting = lambda data, accepted, write: status_accept.act(data, accepted, storage, write=write)
-    source = status_page.Source(collect=collect, rows=rows, live=live, act=acting, pictures=pictures, say=status_page.send)
+    transcripts = status_transcript.Transcripts(store.machine(), store.sessions_dir().parent, paths.machine("TEST_HOST", ""))
+    source = status_page.Source(collect=collect, rows=rows, live=live, act=acting, pictures=pictures, say=status_page.send,
+                                prioritize=status_priority.request, transcripts=transcripts)
     served = status_page.server(source, bind, port)
     print(f"status: the board is at http://{bind}:{served.server_address[1]}/ (Ctrl-C ends it)", flush=True)
     try:
@@ -602,10 +662,15 @@ def main(argv: list[str]) -> int:
         return answers(store.store_root())
     if command == "open":
         return open_page(named)
+    if command == "priorities":
+        return priorities(named)
     if command == "ack":
         return ack(named, rest)
     if command == "beat":
         return beat(named)
+    if command == "wait":
+        minutes = named.get("minutes", status_wake.WAIT_MINUTES)
+        return status_wake.wait(float(minutes))
     if command == "sync":
         ok, said = store.sync()
         if not named.get("quiet") or not ok:

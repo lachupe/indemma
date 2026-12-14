@@ -38,12 +38,10 @@ WallPieces), in that room's palette and tint; and one post at each corner of a s
 """
 from __future__ import annotations
 
-import json
 import math
 import os
 import random
 import re
-import struct
 
 import numpy as np
 
@@ -56,7 +54,7 @@ from bake.side_pieces import side_one_wall as one_wall
 from bake.side_pieces.ruined_kits import RUINED_KITS
 from bake.side_plan import side_stand as sstand
 from bake.room_rules import wall_kits
-from bake.shared import code_ran
+from bake.shared import code_ran, glb
 
 KIT = "kit_wall"
 WAY_KINDS = ("opening", "drawn", "open")
@@ -128,11 +126,10 @@ def box(file):
     """(lo, hi) corners [x, y, z] of model `file`'s first mesh (as CaveKit.loaded() takes it), read from the .glb under assets/."""
     if READ is not None:
         READ.add(("box", file))
-    if file in _BOXES:
-        return _BOXES[file]
-    with open(os.path.join(HERE, "assets", file + ".glb"), "rb") as handle:
-        data = handle.read()
-    doc = json.loads(data[20:20 + struct.unpack("<I", data[12:16])[0]])
+    return glb.measure(os.path.join(HERE, "assets", file + ".glb"), file, _BOXES, _first_mesh_box)
+
+
+def _first_mesh_box(doc):
     nodes, order = doc["nodes"], []
     stack = list(reversed(doc["scenes"][doc.get("scene", 0)]["nodes"]))
     while stack:
@@ -144,7 +141,6 @@ def box(file):
     for prim in mesh["primitives"]:
         acc = doc["accessors"][prim["attributes"]["POSITION"]]
         lo, hi = [min(a, b) for a, b in zip(lo, acc["min"])], [max(a, b) for a, b in zip(hi, acc["max"])]
-    _BOXES[file] = (lo, hi)
     return lo, hi
 
 

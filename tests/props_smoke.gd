@@ -156,9 +156,9 @@ func run() -> void:
 		check(float(one_look["size"]) <= 1.0 and float(one_look["saturation"]) < 1.0 and float(one_look["ground"]) > 0.0,
 			"The look %s makes an accent smaller, greyer and more of the ground: %s" % [look_name, str(one_look)])
 	if NatureKit.has("crate"):
-		var accent_spec: Dictionary = PropLooks.piece_spec("crate", 1.2, Color("73796c"))
+		var accent_spec: Dictionary = PropLooks.piece_spec("crate", 1.2, Color(Vocab.ground_colour_none()))
 		check(float(accent_spec["pieces"][0]["height"]) <= PropLooks.ACCENT_HEIGHT.y + 0.001, "A seeded crate is built at most %.2f tall" % PropLooks.ACCENT_HEIGHT.y)
-		check(str(accent_spec["pieces"][0].get("ground", "")) == "73796c", "and toned towards the room's ground")
+		check(str(accent_spec["pieces"][0].get("ground", "")) == Vocab.ground_colour_none(), "and toned towards the room's ground")
 	var regions_file := FileAccess.open(MapOverlay.REGIONS, FileAccess.READ)
 	var regions: Dictionary = JSON.parse_string(regions_file.get_as_text()) if regions_file != null else {}
 	for region: String in regions.get("regions", {}):

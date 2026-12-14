@@ -98,6 +98,7 @@ var group: GroupState = readers.group
 var session_controller: SessionController = SessionController.new(readers, contexts)
 var error_ring: ErrorRing = ErrorRing.new()
 var _error_ring_added: bool = false
+var world_hover := WorldHover.new()
 var mob_db: MobDatabase = readers.mob_db
 var combat_feed: CombatFeed = readers.combat_feed
 var combat := CombatDirector.new()
@@ -109,7 +110,13 @@ var collector := Collector.new(readers.classifier())
 var scout := ZoneScout.new()
 var mob_panel := MobPanel.new()
 var mmapper_url: String = MumeLink.DEFAULT_URL
+var mmapper_cli_override: bool = false
 var link_setting: String = ""
+var mume_host_setting: String = CoreTransport.DEFAULT_HOST
+var mume_port_setting: int = CoreTransport.DEFAULT_PORT
+var mume_tls_setting: bool = true
+var mmapper_host_setting: String = LinkChoice.DEFAULT_MMAPPER_HOST
+var mmapper_port_setting: int = LinkChoice.DEFAULT_MMAPPER_PORT
 var auto_connect: bool = false
 var remote_echo: bool = true
 var last_remote_position: Dictionary = {}
@@ -208,6 +215,8 @@ func _ready() -> void:
 	session.host_game_away = func() -> String: return game_away
 	session.host_mmapper_url = func() -> String: return mmapper_url
 	session.host_choose_link = choose_link
+	session.host_connection_settings = connection_settings
+	session.host_set_connection_settings = update_connection_settings
 	session.host_profiles = func() -> ProfileStore: return profiles
 	session.host_knowledge = func() -> ProfileKnowledgeScript: return knowledge
 	contexts.host_persist = func() -> bool: return persist_settings
@@ -262,6 +271,7 @@ func _ready() -> void:
 	contexts.commands._send_to_mume = session_controller.sink.send
 	contexts.commands._send_auto = session_controller.sink.send_auto
 	contexts.commands._press = session_controller.actions.press
+	contexts.commands.stop_reason = func() -> String: return str(session_controller.actions.last_notice.get("line", ""))
 	contexts.commands._run = func(command: String) -> void: commands.run(command)
 	contexts.map._catalogue = func() -> MapCatalogue: return catalogue
 	contexts.map._overlay = func() -> MapOverlay: return overlay
@@ -293,10 +303,12 @@ func _ready() -> void:
 	rig.land = camera_controller.land_under
 	rig.rock = camera_controller.rock_between
 	rig.room_context_requested.connect(room_menu.show_room_context)
+	rig.middle_clicked.connect(func(_point: Vector2) -> void: camera_controller.reset_view())
 	add_child(actor)
 	actor.configure(Color(0.24, 0.8, 0.82), "")
 	if GraphicsSettings.trial_lantern():
 		actor.set_carried_light(CarriedLight.TRIAL)
+		lighting.set_carried_light_color(CarriedLight.light_color(CarriedLight.TRIAL))
 	actor.visible = false
 	add_child(ghost)
 	ghost.configure(Color(0.62, 0.9, 1.0), "")
@@ -318,6 +330,7 @@ func _ready() -> void:
 	for argument: String in OS.get_cmdline_user_args():
 		if argument.begins_with("--mmapper="):
 			mmapper_url = argument.trim_prefix("--mmapper=")
+			mmapper_cli_override = true
 			auto_connect = true
 		elif argument.begins_with("--mobs="):
 			mobs_path = argument.trim_prefix("--mobs=")
@@ -327,7 +340,8 @@ func _ready() -> void:
 	if persist_settings:
 		settings.restore_one(&"link", kept)
 	if link.transport == null and not link is OfflineLink:
-		print(LinkChoice.of(OS.get_cmdline_user_args(), link_setting).apply(link))
+		print(LinkChoice.of(OS.get_cmdline_user_args(), link_setting, OS.has_feature("web"),
+			str(ProjectSettings.get_setting(LinkChoice.DEFAULT_SETTING, "websocket")), connection_defaults()).apply(link))
 	mob_db.persist = persist_settings
 	mob_db.load_file(mobs_path)
 	add_child(mob_db)
@@ -433,8 +447,69 @@ func choose_link(kind: String) -> void:
 	if link.state != "disconnected" or link is OfflineLink:
 		return
 	link_setting = kind
-	print(LinkChoice.picked(OS.get_cmdline_user_args(), kind).apply(link))
+	print(LinkChoice.picked(OS.get_cmdline_user_args(), kind, connection_defaults()).apply(link))
 	hud.link.use(link.current_transport())
+	remember_settings()
+
+func connection_defaults() -> Dictionary:
+	return {
+		"mume_host": mume_host_setting,
+		"mume_port": mume_port_setting,
+		"mume_tls": mume_tls_setting,
+	}
+
+func connection_settings() -> Dictionary:
+	return {
+		"link": link_setting,
+		"mume_host": mume_host_setting,
+		"mume_port": mume_port_setting,
+		"mume_tls": mume_tls_setting,
+		"mmapper_host": mmapper_host_setting,
+		"mmapper_port": mmapper_port_setting,
+	}
+
+func restore_connection_settings(kept: Dictionary) -> void:
+	link_setting = TypedRead.text(kept, "link", "")
+	var m_host: String = TypedRead.text(kept, "mume_host", CoreTransport.DEFAULT_HOST).strip_edges()
+	mume_host_setting = m_host if not m_host.is_empty() else CoreTransport.DEFAULT_HOST
+	mume_port_setting = clampi(TypedRead.int_of(kept, "mume_port", CoreTransport.DEFAULT_PORT), 1, 65535)
+	mume_tls_setting = TypedRead.flag(kept, "mume_tls", true)
+	var ws_host: String = TypedRead.text(kept, "mmapper_host", LinkChoice.DEFAULT_MMAPPER_HOST).strip_edges()
+	mmapper_host_setting = ws_host if not ws_host.is_empty() else LinkChoice.DEFAULT_MMAPPER_HOST
+	mmapper_port_setting = clampi(TypedRead.int_of(kept, "mmapper_port", LinkChoice.DEFAULT_MMAPPER_PORT), 1, 65535)
+	if not mmapper_cli_override:
+		mmapper_url = LinkChoice.mmapper_url_of(mmapper_host_setting, mmapper_port_setting)
+	if link != null and link.state == "disconnected" and not link is OfflineLink:
+		LinkChoice.of(OS.get_cmdline_user_args(), link_setting, OS.has_feature("web"),
+			str(ProjectSettings.get_setting(LinkChoice.DEFAULT_SETTING, "websocket")), connection_defaults()).apply(link)
+		if hud != null:
+			hud.link.use(link.current_transport())
+
+func update_connection_settings(patch: Dictionary) -> void:
+	if patch.has("link"):
+		link_setting = str(patch["link"])
+	if patch.has("mume_host"):
+		var h: String = str(patch["mume_host"]).strip_edges()
+		mume_host_setting = h if not h.is_empty() else CoreTransport.DEFAULT_HOST
+	if patch.has("mume_port"):
+		mume_port_setting = clampi(TypedRead.int_of(patch, "mume_port", mume_port_setting), 1, 65535)
+	if patch.has("mume_tls"):
+		mume_tls_setting = TypedRead.flag(patch, "mume_tls", mume_tls_setting)
+	if patch.has("mmapper_host"):
+		var mh: String = str(patch["mmapper_host"]).strip_edges()
+		mmapper_host_setting = mh if not mh.is_empty() else LinkChoice.DEFAULT_MMAPPER_HOST
+	if patch.has("mmapper_port"):
+		mmapper_port_setting = clampi(TypedRead.int_of(patch, "mmapper_port", mmapper_port_setting), 1, 65535)
+	if not mmapper_cli_override:
+		mmapper_url = LinkChoice.mmapper_url_of(mmapper_host_setting, mmapper_port_setting)
+	if link != null and link.state == "disconnected" and not link is OfflineLink:
+		var chosen: String = link_setting if not link_setting.is_empty() else LinkChoice.kind_of(link.current_transport())
+		LinkChoice.picked(OS.get_cmdline_user_args(), chosen, connection_defaults()).apply(link)
+		if hud != null:
+			hud.link.use(link.current_transport())
+	if start_controller != null and start_controller.phase == "choose":
+		start_controller.show_link()
+		start_controller.look_for_mmapper()
 	remember_settings()
 
 func view_settings() -> Dictionary:
@@ -458,6 +533,36 @@ func flash(text: String) -> void:
 	contexts.ui.tell(text)
 	hud.info.show_notice(text)
 
+func _art_for_room(id: String) -> Dictionary:
+	if catalogue == null or id.is_empty():
+		return {}
+	var room: Dictionary = catalogue.rooms.get(id, {})
+	var server_id: String = str(room.get("server_id", ""))
+	var area_key: String = ZoneBook.key_of(catalogue.field(id, "area", ""))
+	return hud.info.place_art.for_room(id, server_id, zones.book if zones != null else null, area_key)
+
+func _attach_art(dossier: Dictionary, id: String) -> Dictionary:
+	var art: Dictionary = _art_for_room(id)
+	if not art.is_empty():
+		dossier["art"] = art
+	return dossier
+
+func open_room_details_for(id: String) -> void:
+	if catalogue == null or not catalogue.rooms.has(id):
+		return
+	var dossier: Dictionary = _attach_art(RoomDossier.build(dossier_sources(), id), id)
+	hud.info.open_details_for(dossier)
+
+func _on_info_exit_clicked(direction: String, _door_name: String, is_door: bool, is_open: bool, button_index: int) -> void:
+	if direction.is_empty():
+		return
+	if button_index == MOUSE_BUTTON_RIGHT and is_door:
+		commands.run_bound("#way menu " + direction)
+	elif is_door and not is_open:
+		commands.run_bound("#way toggle " + direction)
+	elif button_index == MOUSE_BUTTON_LEFT:
+		commands.run_bound(direction)
+
 func update_room_details(away_first: bool = false) -> void:
 	var no_room: bool = catalogue == null or body_view.current.is_empty() or not catalogue.rooms.has(body_view.current)
 	if not game_away.is_empty() and (away_first or no_room):
@@ -475,6 +580,7 @@ func update_room_details(away_first: bool = false) -> void:
 		hud.info.show_room("Undiscovered", "Not discovered yet.", "", "")
 		hud.info.show_flags(PackedStringArray())
 		hud.info.show_exits([])
+		hud.info.show_place_art({})
 		main_menu.exit_entries = []
 		return
 	var room: Dictionary = catalogue.rooms[body_view.current]
@@ -551,6 +657,7 @@ func update_room_details(away_first: bool = false) -> void:
 	var place_space: String = place[4]
 	hud.info.show_place(place_kind, place_mmapper, place_ours, place_inside, place_space)
 	hud.info.show_flags(room_flags(body_view.current))
+	hud.info.show_place_art(_art_for_room(body_view.current))
 	hud.info.show_exits(exits, RoomNotes.of(catalogue, OverlayKeys.stable_key(catalogue, body_view.current)), navigator.free_travel())
 	main_menu.exit_entries = entries
 	refresh_present()
@@ -594,6 +701,7 @@ func show_mume_room(told: Dictionary) -> void:
 func show_card(title: String, line: String) -> void:
 	hud.info.show_room(title, "", "", "")
 	hud.info.show_flags(PackedStringArray())
+	hud.info.show_place_art({})
 	hud.info.show_exits([])
 	hud.info.exits.text = "" if line.is_empty() else "[color=#%s]%s[/color]" % [HudStyle.ink(hud.info, &"text_dim").to_html(false), line]
 	main_menu.exit_entries = []
@@ -726,6 +834,7 @@ func process_frame_work(delta: float) -> void:
 		if Vector2(ahead.x, ahead.z).length_squared() > 0.0001:
 			hud.minimap.set_compass(fposmod(atan2(ahead.x, -ahead.z), TAU))
 	camera_controller.keep_map_pointer(get_tree())
+	world_hover.update(contexts, commands, thing_card, ground_loot, room_context, camera_controller.look.looking)
 	FrameBudget.end(&"explorer.pointer")
 	if not body_view.current.is_empty():
 		var camera: Camera3D = fps.camera if first_person else rig.camera
@@ -780,6 +889,8 @@ func _exit_tree() -> void:
 	QuitClock.mark("the playground's threads joined")
 	if QuitExit.planned():
 		QuitExit.now(get_tree().root)
+	world_hover.clear()
+	hud.info.place_art.clear_cache()
 	MaterialLibrary.clear()
 
 func setup_ui() -> void:
@@ -789,8 +900,13 @@ func setup_ui() -> void:
 	room_context.window_input.connect(input_controller.popup_input.bind(room_context))
 	add_child(hud)
 	hud.minimap.room_menu_requested.connect(room_menu.show_minimap_context)
+	hud.minimap.room_travel_requested.connect(func(id: String) -> void:
+		if not id.is_empty():
+			commands.run_bound("#travel " + id))
+	hud.minimap.compass_clicked.connect(camera_controller.face_north)
 	hud.minimap.find_requested.connect(main_menu.focus_search)
 	hud.minimap.close_requested.connect(func() -> void: camera_controller.set_large_map(false))
+	room_menu.open_details = open_room_details_for
 	mob_panel.bind(mob_db, occupants.catalogue, room_chars)
 	mob_panel.examine_requested.connect(func(command: String) -> void: console.propose(command))
 	mob_panel.assignment_changed.connect(func(key: String) -> void:
@@ -806,6 +922,11 @@ func setup_ui() -> void:
 	hud.dock_resized.connect(func(_share: float) -> void: remember_settings())
 	hud.info.description_toggled.connect(func(_shown: bool) -> void: remember_settings())
 	hud.info.autoresize_toggled.connect(func(_on: bool) -> void: remember_settings())
+	hud.info.mode_toggled.connect(func(_on: bool) -> void: remember_settings())
+	hud.info.exit_clicked.connect(_on_info_exit_clicked)
+	hud.exits_peek_changed.connect(func(on: bool) -> void:
+		if on:
+			session_controller.run_line("exits"))
 	hud.info.row_pressed.connect(input_controller.row_pressed)
 	hud.add_overlay(thing_card)
 	thing_card.bind(contexts, occupants, combat.targets, session_controller.friends, console.propose)
@@ -816,6 +937,7 @@ func setup_ui() -> void:
 	commands.setup()
 	examine_popup.bind_contexts(contexts)
 	hud.add_overlay(examine_popup)
+	world_hover.attach(hud)
 	zones.setup(hud)
 	thing_card.examine_popup = examine_popup
 	examine_popup.thing_card = thing_card
@@ -824,8 +946,11 @@ func setup_ui() -> void:
 	hud.info.selection = func() -> int: return combat.targets.shown_id()
 	hud.info.set_developer(hud.menu.registry.developer)
 	hud.menu.registry.developer_changed.connect(hud.info.set_developer)
-	hud.info.dossier_source = func() -> Dictionary: return RoomDossier.build(dossier_sources(), body_view.current)
+	hud.info.dossier_source = func() -> Dictionary: return _attach_art(RoomDossier.build(dossier_sources(), body_view.current), body_view.current)
 	session_controller.friends.changed.connect(refresh_present)
+	session_controller.friends.changed.connect(func() -> void:
+		hud.palette.set_side(session_controller.friends.side))
+	hud.palette.set_side(session_controller.friends.side)
 	group.member_joined.connect(func(_id: int, _member: Dictionary) -> void: refresh_present())
 	group.member_left.connect(func(_id: int, _member: Dictionary) -> void: refresh_present())
 	group.group_reset.connect(refresh_present)

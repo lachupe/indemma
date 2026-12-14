@@ -117,9 +117,8 @@ from main: the listed branches' new commits (the fixes) are merged on top and th
 the inputs: every phase after it runs again, a phase done before over the new commits only. `land.sh` merges `origin/main` if it moved, `bake/needs.py`
 decides whether that needs a bake (a test, ticket or docs fix: none; a data or bake-code fix: a release), then the gate and the landing.
 A failed bake is kept: `<storage>/packages/NAME/bake-kept` names its folder (`release.sh --kept-record`), and the resume's bake continues
-it at its failed step (`land.sh --bake-resume`), not from the top; `--resume NAME --bake-from=TAG` starts it at an earlier step. When
-the fix changed the code of a step before the failed one, or an input, the bake refuses and names the step to start from (land.log):
-resume again with `--bake-from=` that step. A plain run never resumes a kept bake (docs/current/bake-pipeline.md, "Resume of a failed bake"). A phase
+it (`land.sh --bake-resume`): every step whose folder still holds (its done.json) is not run again; `--resume NAME --bake-from=TAG`
+runs TAG and every later step from nothing, and `--bake-manual` with it takes the steps before TAG as the kept folder holds them. A plain run never resumes a kept bake (docs/current/bake-pipeline.md, "Resume of a failed bake"). A phase
 that never finished (`<storage>/packages/NAME/failed-phase` names where it stopped) checks the whole package. No `land/NAME`: exit 5. `--dry-run` prints the steps and the
 branch's new commits and changes nothing. A plain run (no `--resume`) starts again from `origin/main`, as before; use it to drop a package.
 A release that verified but whose store push failed (a GitHub timeout; FIX.671) is published before the resume's sync:
@@ -146,6 +145,12 @@ each landing appends a line to `<git common dir>/landing.log` (with how far the 
 commit needs beyond git (store pull, native libraries, Godot import); land.sh, the verifier, the remote gate and the
 worktree setup call it. `tools/install_hooks.sh` installs `tools/hooks/pre-commit` (conflict markers, files over 95 MB, `*.import`,
 a new `.gd` without `.uid`, edits to CHANGELOG.md, world_overlay.json from a worktree, absolute home-directory paths); not installed by default.
+
+`tools/package_locks.sh COMMAND` (land_package.sh starts itself through it) takes the bake lock (`BAKE_LOCK`, else `<storage>/bake.lock`)
+BEFORE the package marks itself live or holds a slot, then runs COMMAND with `BAKE_LOCK_HELD=1` (bake/release.sh then takes none): a bake
+from outside that holds the lock and needs a Godot slot can never wait for a live package that waits for the lock (2026-11-14/15). While
+it waits it leaves `package-waiting` beside the lock, so a preview started later waits behind it. The lock is the inherited descriptor 7:
+a child that outlives the package closes it (`7>&-`). `PACKAGE_LOCK_WAIT` is the seconds to wait (7200; exit 75 then).
 
 ## MMapper half of a landing
 

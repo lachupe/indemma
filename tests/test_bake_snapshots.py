@@ -36,6 +36,7 @@ class Ctx:
     started: float = dataclasses.field(default_factory=time.time)
     stage_marks: list = dataclasses.field(default_factory=lambda: [("start", time.monotonic())])
     planes_dump: object = None
+    reads: object = None
     rows: object = None
     width: object = None
     prior: object = None
@@ -70,6 +71,16 @@ class Snapshots(unittest.TestCase):
         self.assertTrue(np.array_equal(back.fine, ctx.fine))
         self.assertEqual(back.fine.dtype, np.float32)
         self.assertAlmostEqual(back.stage_marks[1][1] - back.stage_marks[0][1], 5.0, places=3)
+
+    def test_context_leaves_the_process_recording_and_scratch(self):
+        from bake.shared import reads
+        ctx = Ctx(args=Args(), reads=reads.Recording(), planes_dump="scratch/surface_inputs.pkl")
+        ctx.reads.add("f", __file__)
+        run = snapshots.Run.new(["--out", "x"], "t")
+        run.stage(ctx, "solve", 1.0)
+        back = snapshots.load_ctx(Ctx, Args(), run.folder("solve"))
+        self.assertIsNone(back.reads)
+        self.assertIsNone(back.planes_dump)
 
     def test_pixels_keep_their_image(self):
         import pickle
@@ -146,6 +157,53 @@ class Snapshots(unittest.TestCase):
     def test_same_flags(self):
         self.assertEqual(snapshots.same_flags(["--map", "m", "--out", "o", "--snapshots", "--snapshot-label", "x", "--from-stage=write", "--planes-faces=all"]),
                          ["--map", "m", "--planes-faces=all"])
+
+    def test_store_snapshot_round_trip_chunks_and_prunes(self):
+        from bake.shared.store import Store
+        store_path = os.path.join(self.dir.name, "snap.sqlite")
+        ctx = world_bake.BakeContext(SimpleNamespace(out=self.dir.name))
+        ctx.stage_marks = [("start", 10.0), ("land", 14.5)]
+        ctx.rooms = {1: {"name": "a" * 500}}
+        nbytes, nchunks = snapshots.put_store_snapshot(store_path, "land", ctx, ["--map", "m"], chunk_bytes=128)
+        self.assertGreater(nchunks, 2)
+        self.assertGreater(nbytes, 256)
+        loaded, meta = snapshots.load_store_snapshot(store_path, "land", world_bake.BakeContext, SimpleNamespace(out="other"))
+        self.assertEqual(loaded.rooms, ctx.rooms)
+        self.assertEqual(meta["argv"], ["--map", "m"])
+        with self.assertRaises(LookupError):
+            snapshots.load_store_snapshot(store_path, "solve", world_bake.BakeContext, SimpleNamespace(out="other"))
+        ctx.rooms = {1: {"name": "b"}}
+        _, fewer = snapshots.put_store_snapshot(store_path, "land", ctx, ["--map", "m"], chunk_bytes=4096)
+        self.assertEqual(fewer, 1)
+        store = Store(store_path, create=False)
+        try:
+            self.assertEqual(sorted(store.reader().keys(snapshots.STORE_KIND)), ["ctx:0", "meta"])
+        finally:
+            store.close()
+
+    def test_store_snapshot_writer_is_accepted_deterministic_and_refuses_corrupt_chunks(self):
+        from bake import bake_store_driver
+        from bake.shared.store import Store
+        self.assertTrue(bake_store_driver.recipe_writer(snapshots.STORE_BY))
+        store_path = os.path.join(self.dir.name, "det.sqlite")
+        ctx1 = world_bake.BakeContext(SimpleNamespace(out=self.dir.name))
+        ctx1.stage_marks = [("start", 10.0), ("land", 14.5)]
+        ctx1.started = 100.0
+        ctx1.rooms = {1: {"name": "hall"}}
+        ctx2 = world_bake.BakeContext(SimpleNamespace(out=self.dir.name))
+        ctx2.stage_marks = [("start", 99.0), ("land", 120.2)]
+        ctx2.started = 5000.0
+        ctx2.rooms = {1: {"name": "hall"}}
+        self.assertEqual(snapshots.ctx_bytes(ctx1, deterministic=True), snapshots.ctx_bytes(ctx2, deterministic=True))
+        snapshots.put_store_snapshot(store_path, "land", ctx1, ["--map", "m"], chunk_bytes=64)
+        store = Store(store_path)
+        try:
+            with store.tx() as tx:
+                tx.remove(snapshots.STORE_KIND, "ctx:0", snapshots.STORE_BY)
+        finally:
+            store.close()
+        with self.assertRaises(LookupError):
+            snapshots.load_store_snapshot(store_path, "land", world_bake.BakeContext, SimpleNamespace(out="other"))
 
 
 if __name__ == "__main__":

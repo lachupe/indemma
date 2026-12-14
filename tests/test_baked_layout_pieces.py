@@ -101,7 +101,7 @@ class Step(unittest.TestCase):
         self.said = []
 
     def step(self, made):
-        return T.run_step(self.store, "no map", self.world, say=self.said.append, state=made)
+        return T.run_step(self.store, "no map", os.path.join(self.tmp.name, "in"), self.world, say=self.said.append, state=made)
 
     def test_the_step_has_a_code_row(self):
         self.assertIn(T.NAME, manifest.STEP_CODE)
@@ -170,15 +170,17 @@ class Step(unittest.TestCase):
             self.assertFalse(T.exported(tx, self.world))
 
     def test_a_fixture_is_packed_through_the_pieces(self):
-        emit = os.path.join(self.tmp.name, "layout.emit")
-        game_file.write_file(emit, godot_variant.file_bytes(state()))
+        emit = os.path.join(self.tmp.name, "layout.json")
+        with open(emit, "w", encoding="utf-8") as handle:
+            json.dump(state(), handle)
         out = T.pack(emit, os.path.join(self.tmp.name, "layout.var"))
         with open(out, "rb") as handle:
             self.assertEqual(handle.read(), layout_rows.file_of(json.loads(json.dumps(state(), sort_keys=True))))
 
     def test_the_room_rows_leave_the_pieces_as_their_own_row_file_beside_the_layout(self):
-        emit = os.path.join(self.tmp.name, "layout.emit")
-        game_file.write_file(emit, godot_variant.file_bytes(state()))
+        emit = os.path.join(self.tmp.name, "layout.json")
+        with open(emit, "w", encoding="utf-8") as handle:
+            json.dump(state(), handle)
         T.pack(emit, os.path.join(self.tmp.name, "layout.var"))
         made = game_file.read_file(os.path.join(self.tmp.name, room_rows.OUT))
         tables = made["tables"]
@@ -194,10 +196,16 @@ class Step(unittest.TestCase):
         self.assertIn("room_rows/rooms", pieces[(baked_layout.ROOM, "1")])
         self.assertIn("room_rows/feet", pieces[(baked_layout.SPACE, "space:inn")])
 
-    def test_the_producer_is_handed_a_file_to_emit_and_the_folder_to_lay_out_on(self):
-        words = T.producer("maps/m", self.world, "/scratch/1.emit", "land")
-        self.assertIn("MUME_WORLD_FINE=%s" % os.path.abspath(self.world), words)
-        self.assertEqual(words[-3:], ["--map=maps/m", "--emit=/scratch/1.emit", "land"])
+    def test_the_export_command_writes_its_out_folder_alone(self):
+        self.step(state())
+        out = os.path.join(self.tmp.name, "out")
+        self.store.close()
+        T.main(["export", "--out=" + out, "--store=" + os.path.join(self.tmp.name, "p.sqlite")])
+        self.assertEqual(sorted(os.listdir(out)), sorted([T.OUT, room_rows.OUT]))
+
+    def test_the_step_needs_an_input_and_an_output_folder(self):
+        with self.assertRaises(SystemExit):
+            T.main(["step", "--in=somewhere"])
 
 
 class Rows(unittest.TestCase):
@@ -370,7 +378,7 @@ class ReadersLeaveTheStore(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             path = os.path.join(tmp, "p.sqlite")
             store = Store(path)
-            T.run_step(store, "no map", tmp, say=lambda _line: None, state=state())
+            T.run_step(store, "no map", tmp, tmp, say=lambda _line: None, state=state())
             store.close()
             reader = Store(path, create=False)
             try:

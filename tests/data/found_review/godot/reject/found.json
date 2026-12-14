@@ -1,0 +1,33 @@
+{
+	"bake": {
+		"layers": "aaaaaaaaaaaa",
+		"spaces": {
+			"space:a-cave": {"rule": "cave"}
+		}
+	},
+	"facts": {
+		"maze": ["mm:5"],
+		"sky": {
+			"mm:101339": "underground"
+		}
+	},
+	"found": {"census": {"moves": {"L-4": 1, "banks": 1}, "rooms": 9, "rules": {"cave": 3}, "skies": 1, "spaces": 3}, "format": 1, "layers": {"layout_inputs": "aaaaaaaaaaaa", "placements": "bbbbbbbbbbbb", "rule_inputs": "cccccccccccc"}, "made": "2026-12-12T10:30:06", "rules": "ed837361264f0745f60b1462453e1de7", "steps": "1-5", "tool": 1},
+	"held": {
+		"mm:107233": {"unmoved": {"on": "2026-12-14", "proposed": "37a6259cc0c1", "why": "the hand's name stays"}},
+		"mm:400": {"sky": {"on": "2026-12-14", "proposed": "23f2f712a248", "why": "the hand's name stays"}},
+		"space:a-cave": {"name": {"on": "2026-12-14", "proposed": "777171f347f6", "why": "the hand's name stays"}},
+		"space:b-gone": {"gone": {"on": "2026-12-14", "proposed": "37a6259cc0c1", "why": "the hand's name stays"}}
+	},
+	"retired": ["cave:mm:113334"],
+	"rooms": {
+		"mm:102784": {"found": {"banks": [["mume:10561429", "mm:102786", 0]]}},
+		"mm:107233": {"position": {"at": [564, -85, 1], "evidence": "up a tree", "origin": "rule", "rule": "L-4", "was": [564, -86, 0]}}
+	},
+	"schema": 3,
+	"spaces": {
+		"space:a-cave": {"dark": false, "depth": 1, "evidence": "1 room under rock", "family": "cave", "flags": [], "frame": {"base": [483, -62, 1]}, "front": "mume:1904810 west", "icon": "cave", "kind": "cave", "name": "A Cave", "name_by": "its entrance", "notes": [], "number": 238, "open": false, "origin": "rule", "parent": "", "rooms": ["mume:4111491"], "rule": "cave", "rule_id": "S-8", "rules": ["cave"], "skies": {"open": 0, "roofed": 0.5, "underground": 1}},
+		"space:b-gone": {"dark": false, "depth": 1, "evidence": "1 room under rock", "family": "cave", "flags": [], "frame": {"base": [483, -62, 1]}, "front": "mume:1904810 west", "icon": "cave", "kind": "cave", "name": "B Gone", "name_by": "its entrance", "notes": [], "number": 238, "open": false, "origin": "rule", "parent": "", "rooms": ["mume:7"], "rule": "cave", "rule_id": "S-8", "rules": ["cave"], "skies": {"open": 0, "roofed": 0.5, "underground": 1}},
+		"space:c-keep": {"dark": false, "depth": 1, "evidence": "1 room under rock", "family": "cave", "flags": [], "frame": {"base": [483, -62, 1]}, "front": "mume:1904810 west", "icon": "cave", "kind": "cave", "name": "C Keep", "name_by": "its entrance", "notes": [], "number": 238, "open": false, "origin": "rule", "parent": "", "rooms": ["mume:4111491"], "rule": "cave", "rule_id": "S-8", "rules": ["cave"], "skies": {"open": 0, "roofed": 0.5, "underground": 1}}
+	},
+	"world": "mume"
+}

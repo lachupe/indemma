@@ -36,12 +36,15 @@ var tellers: PackedStringArray = []
 ## HeldKeys.Hold.on_end()); null for anything else (a typed line, a click, a menu entry).
 var holding: HeldKeys.Hold = null
 var dialog: KeysDialog = null
+var copy_reset: CharCopyResetDialog = null
+var docs_dialog: ClientDocsDialog = null
 ## Opens the editor where it stands: the Settings window's Keys and aliases tab (MainMenu.build_places()).
 var open_keys: Callable
 ## The rules' folder: Godot's user folder, a test's, or a script run's scratch one (ScriptRun, FIX.697).
 var root: String = ScriptRun.players(InputProfile.ROOT)
 ## The character whose profile is laid ("" for none) and what loading said, once.
 var character_name: String = ""
+var character_display_name: String = ""
 ## What the last load of the profiles found wrong, shown in the window.
 var problems: PackedStringArray = []
 ## The figure picked when $target was last set by the player: a pick since makes $target the game's again.
@@ -59,11 +62,10 @@ const DoorStateScript = preload("res://src/runtime/features/door_state.gd")
 const ASK_OWN: String = "-ask"
 ## What #unslot hands put_slot(): the cell emptied (a bare `#slot N` presses it).
 const EMPTY_SLOT: String = "-empty"
-## Whether the line now running came from a Binding (a key, a click, a menu entry): its outgoing lines are guarded
-## (spec rule 7) and a bare direction is a step (Navigator.move_key()).
 var _bound_run: bool = false
-## The figures' facts of the binding running, for the guard: {} or TargetBar.hit_about().
 var _bound_about: Dictionary = {}
+var _way_menu: PopupMenu = null
+var _way_commands: Array[String] = []
 
 func _init(explorer_ports: Contexts) -> void:
 	HeldNodes.own(self)
@@ -79,7 +81,7 @@ func _init(explorer_ports: Contexts) -> void:
 	add("dismiss", "#dismiss: Close dialog, the top-most one open", func(_a: String, _c: Dictionary) -> void: close_dialog(), "Windows", "Close dialog")
 	add("leave", "#leave: Leave field, the text field typed into (the command line keeps its text)", func(_a: String, _c: Dictionary) -> void: leave_field(), "Windows", "Leave field")
 	add("back", "#back: Play escape: the large map, then the first-person look, then the camera", func(_a: String, _c: Dictionary) -> void: input_controller.escape(), "Windows", "Play escape")
-	add("window", "#window map|inventory|sheet|skills|keys|settings|grid|line: open or close a window (line: type a command)", func(args: String, _c: Dictionary) -> void:
+	add("window", "#window map|inventory|sheet|skills|keys|keymap|settings|grid|line: open or close a window (line: type a command)", func(args: String, _c: Dictionary) -> void:
 		var why: String = input_controller.window(args)
 		if not why.is_empty():
 			engine.said.emit("#window: " + why, true), "Windows", "Window")
@@ -124,7 +126,7 @@ func _init(explorer_ports: Contexts) -> void:
 		var why: String = ports.ui.hud.set_view_mode(args.strip_edges().to_lower()) if ports.ui.hud != null else "no HUD"
 		if not why.is_empty():
 			engine.said.emit("#mode: " + why, true), "Windows", "View mode")
-	add("view", "#view next|prev|first|third|high: the camera's view",func(args: String, _c: Dictionary) -> void:
+	add("view", "#view next|prev|first|third|high|oblique: the camera's view",func(args: String, _c: Dictionary) -> void:
 		var why: String = input_controller.view(args)
 		if not why.is_empty():
 			engine.said.emit("#view: " + why, true), "Camera", "View")
@@ -140,9 +142,9 @@ func _init(explorer_ports: Contexts) -> void:
 	add("stat", "#stat: send `stat` to read OB, DB, PB and the moods again, as a click on the figures does (FEAT.409)", func(_a: String, _c: Dictionary) -> void:
 		if ports.ui.hud != null:
 			ports.ui.hud.stats.press_stat(), "Things", "Stat")
-	add("rescue", "#rescue [worst]: rescue the ally picked (worst: the member worst off)", func(args: String, _c: Dictionary) -> void:
-		input_controller.rescue(args.strip_edges() == "worst"), "Things", "Rescue")
-	add("dev", "#dev editor|mobs|collector: a developer window (with Settings › Data and logs › Developer menu ticked)", func(args: String, _c: Dictionary) -> void:
+	add("rescue", "#rescue [worst|WORD]: rescue the ally picked (worst: the member worst off; WORD: the one MUME knows by it)", func(args: String, _c: Dictionary) -> void:
+		input_controller.rescue(args), "Things", "Rescue")
+	add("dev", "#dev editor|mobs|collector: a developer window (with Settings › Profiles & Data › Developer menu ticked)", func(args: String, _c: Dictionary) -> void:
 		var why: String = input_controller.developer_window(args)
 		if not why.is_empty():
 			engine.said.emit("#dev: " + why, true), "Developer", "Developer")
@@ -156,6 +158,7 @@ func _init(explorer_ports: Contexts) -> void:
 	add("take", "#take [WORD]: get the clicked loot picture's thing from the ground (`get 2.sword`), or WORD's; with no sure word, `get` on the command line", func(args: String, context: Dictionary) -> void:
 		ground_loot.take(args, context), "Things", "Take")
 	add("examine", "#examine [WORD]: a figure (the clicked one or WORD's) opens its details dialog; a thing of the room is examined as typed", examine, "Things", "Examine")
+	add("way", "#way toggle|menu [DIR]: open or close a door, or open its actions menu", way, "Things", "Door")
 	add("menu", "#menu: the room menu at the pointer", func(_a: String, context: Dictionary) -> void:
 		var point: Vector2 = context.get("point", ports.ui.viewport().get_mouse_position())
 		room_menu.show_room_context(point), "Windows", "Room menu")
@@ -165,6 +168,10 @@ func _init(explorer_ports: Contexts) -> void:
 	add("export", "#export [FILE]: write every rule to one file (export.txt in the config folder)", func(args: String, _c: Dictionary) -> void: export_file(args), "Rules", "Export")
 	add("goto", "#goto ID: the view to a room by its MMapper id (mume:N and fp: keys too); in a game, the view only", func(args: String, _c: Dictionary) -> void:
 		ports.ui.console.write_notice(session_controller.navigator.goto_command(args)), "Moving", "Go to")
+	add("travel", "#travel ROOM: walk there room by room, the shortest way the character knows (a double click on a room)", func(args: String, _c: Dictionary) -> void:
+		var said: String = session_controller.navigator.travel_command(args)
+		if not said.is_empty():
+			ports.ui.flash(said), "Moving", "Travel")
 	add("createticket", "#createticket TEXT: file a bug or a request for the room viewed, sent to the Indemma project", func(args: String, _c: Dictionary) -> void:
 		session_controller.create_ticket(args), "Project", "Create a ticket")
 	add("socials", "#socials on|quiet|off: how socials show (quiet: not while anyone in the room fights)", func(args: String, _c: Dictionary) -> void:
@@ -178,10 +185,12 @@ func _init(explorer_ports: Contexts) -> void:
 		load_map(args), "Developer", "Load map XML")
 	add("savemobs", "#savemobs: write the mob database now (it saves itself a minute after a change and at the session's end)",
 		func(_a: String, _c: Dictionary) -> void: session_controller.save_mobs(), "Developer", "Save the mob database")
-	add("slot", "#slot N: press cell N of the action bar (F1-F12 and 1-4 bind it) · #slot N SKILL · #slot N [-ask [LABEL:]] [NAME]=COMMAND: a skill or spell, or a command line, put on cell N (1-12 its skills and spells, 13-24 its commands row; the cell's picker does the same); -ask: a click asks for input under LABEL (the cell's name where none) and runs COMMAND with it as $0, $1 ...", func(args: String, _c: Dictionary) -> void: put_slot(args), "Slots", "Cell")
+	add("slot", "#slot N: press cell N of the action bar (F1-F12 and 1-4 bind it) · #slot N SKILL · #slot N [-ask [LABEL:]] [NAME]=COMMAND: a skill or spell, or a command line, put on cell N (1-12 its skills and spells, 13-24 its commands row; Settings › Client Settings › Slots & Quick does the same); -ask: a click asks for input under LABEL (the cell's name where none) and runs COMMAND with it as $0, $1 ...", func(args: String, _c: Dictionary) -> void: put_slot(args), "Slots", "Cell")
 	add("unslot", "#unslot N: empty cell N of the action bar", func(args: String, _c: Dictionary) -> void: put_slot(args.strip_edges() + " " + EMPTY_SLOT), "Slots", "Empty a cell")
 	add("quick", QuickButtons.QUICK_HELP, func(args: String, _c: Dictionary) -> void: quick_reply(ports.ui.hud.quick.quick_command(args)), "Slots", "Quick button")
 	add("unquick", QuickButtons.UNQUICK_HELP, func(args: String, _c: Dictionary) -> void: quick_reply(ports.ui.hud.quick.unquick_command(args)), "Slots", "Remove a quick button")
+	add("calls", "#calls: the group's six calls (flee, rescue, disengage, wait, ride, go) in a list over the fight bar; again closes it",
+		func(_a: String, _c: Dictionary) -> void: toggle_calls(), "Group", "Calls")
 	add("show", "#show ZONE [TEXT]: TEXT (in an action, the line it matched where none is given) shown in ZONE: log, comms, combat,"
 		+ " group, info (the console's tabs), notice (beside the player frame), banner (over the fight band), status (the status line)", show, "Text", "Show")
 	add("audio", AudioCommand.help_lines(), func(args: String, _c: Dictionary) -> void:
@@ -189,6 +198,11 @@ func _init(explorer_ports: Contexts) -> void:
 		engine.said.emit(reply.text, reply.bad), "Sound", "Audio")
 
 var audio: AudioCommand
+
+func toggle_calls() -> void:
+	var hud: Hud = ports.ui.hud
+	var over: Control = hud.target if hud.target.visible else hud.fight_row
+	hud.group_calls().toggle(over)
 
 func quick_reply(reply: QuickButtons.Reply) -> void:
 	if not reply.text.is_empty():
@@ -238,7 +252,7 @@ func ask_button(initial: String, option: String, section: bool = false) -> void:
 	else:
 		prompt.ask("button (label=command):", "#button %s$0" % layer, initial)
 
-## #slot N [SKILL] (8.11): a skill or spell put in the cell of slot N, as the bar's picker puts it: in that very cell,
+## #slot N [SKILL] (8.11): a skill or spell put in the cell of slot N, as Slots & Quick puts it: in that very cell,
 ## whatever cells before it are free (FIX.238); no name empties the slot. `#slot N =COMMAND` or
 ## `#slot N LABEL=COMMAND` (FEAT.60) puts a command cell there instead: a click sends the line as a Binding does, with the
 ## label made from the line where none is given. Slots 13-24 are the commands row, which has no keys.
@@ -318,12 +332,10 @@ func setup() -> void:
 	# The resolver knows each command's group from the start (the F-key rule, which keys wait while typing).
 	ports.ui.hud.bindings.group_of = engine.group_of
 	join_known()
-	# The action bar's cells send their commands through the runner, and the picker lists the player's aliases (FEAT.60,
-	# which took in the alias row of FEAT.46); buttons.txt moves into free cells (ActionBar).
 	for cells: ActionButtons in cell_rows():
 		cells.run = func(command: String) -> void: run(command)
 		cells.run_cell = run_cell
-		cells.aliases_of = func() -> Dictionary: return engine.effective_aliases()
+		cells.edit_slot = open_slot
 	ports.ui.hud.action_bar.engine = engine
 	ports.ui.hud.quick.run = func(command: String) -> void: run(command)
 	# The hero frame's "flee at once" button (FEAT.512) runs its Command here, as a cell or a key does.
@@ -402,8 +414,7 @@ func join_known() -> void:
 	# The examine card, over the thing card it was examined from: closed first (FIX.233).
 	if examine_popup != null:
 		DialogStack.join(examine_popup, examine_popup.close, examine_popup.up)
-	DialogStack.join(session_controller.log_rules, session_controller.log_rules.close)
-	DialogStack.join(session_controller.gag_editor, session_controller.gag_editor.close)
+	DialogStack.join(session_controller.fate_dialog, session_controller.fate_dialog.close)
 	DialogStack.join(main_menu.settings, main_menu.settings.close)
 	var login: LoginDialog = ports.ui.login_dialog()
 	if login != null:
@@ -805,11 +816,84 @@ func examine(args: String, context: Dictionary) -> void:
 ## "Right on mob", "Right on player" or "Right on item" run (shipped: #examine). Says whether one
 ## ran; false where nothing is there or the player unbound it, and the room menu follows. A Binding of the player's own
 ## is taken at the press (mouse()).
+func door_menu() -> PopupMenu:
+	return _way_menu
+
+func way(args: String, context: Dictionary) -> void:
+	var words: PackedStringArray = args.strip_edges().to_lower().split(" ", false)
+	var sub: String = words[0] if not words.is_empty() else "toggle"
+	var dir_arg: String = words[1] if words.size() > 1 else ""
+	var dir: String = DoorStateScript.direction_of(dir_arg) if not dir_arg.is_empty() else str(context.get("dir", ""))
+	var door_row_ui: DoorRow = ports.ui.hud.doors if ports.ui.hud != null else null
+	if dir.is_empty() and door_row_ui != null:
+		dir = str(door_row_ui.door().get("dir", ""))
+	var one: Dictionary = {}
+	if door_row_ui != null:
+		for candidate: Dictionary in door_row_ui.doors():
+			if str(candidate.get("dir", "")) == dir:
+				one = candidate
+				break
+	var word: String = DoorRow.word_of(one) if not one.is_empty() else str(context.get("door", ""))
+	if word.is_empty() and session_controller != null and not dir.is_empty():
+		word = session_controller.door_word(dir)
+	if word.is_empty():
+		word = DoorRow.ANY_DOOR
+	var full_door: String = ("%s %s" % [word, dir]).strip_edges()
+	engine.set_var("door", full_door)
+	var state: String = door_row_ui.state_of(one) if (door_row_ui != null and not one.is_empty()) else "closed"
+	if sub == "menu":
+		var raw_point: Variant = context.get("point")
+		var menu_point: Vector2 = raw_point if raw_point is Vector2 else ports.ui.viewport().get_mouse_position()
+		_open_way_menu(one, word, dir, state, menu_point)
+		return
+	var verb: String = "close" if state == "open" else "open"
+	var line: String = ("%s %s %s" % [verb, word, dir]).strip_edges()
+	send_line(line)
+
+func _open_way_menu(one: Dictionary, word: String, dir: String, state: String, point: Vector2) -> void:
+	if ports.ui.hud == null:
+		return
+	if _way_menu == null or not is_instance_valid(_way_menu):
+		_way_menu = PopupMenu.new()
+		_way_menu.name = "WayDoorMenu"
+		_way_menu.id_pressed.connect(_on_way_menu_item)
+		ports.ui.hud.mount(_way_menu, Hud.Mount.ROOT)
+	_way_menu.clear()
+	_way_commands.clear()
+	_way_menu.add_separator("%s (%s)" % [word, dir] if not dir.is_empty() else word)
+	var door_row_ui: DoorRow = ports.ui.hud.doors
+	for action: Dictionary in DoorRow.ACTIONS:
+		var key: String = str(action["key"])
+		if door_row_ui != null:
+			if door_row_ui.needed(action) == ActionFacts.NO or not door_row_ui.stands_at(action, one):
+				continue
+		var cmd: String = str(action["send"]).replace("$door", word).replace("$dir", dir).strip_edges()
+		var item_id: int = _way_commands.size()
+		_way_commands.append(cmd)
+		_way_menu.add_item(str(action["text"]), item_id)
+		var off: bool = (key == "open" and state == "open") or (key == "close" and state in DoorRow.SHUT)
+		_way_menu.set_item_disabled(_way_menu.item_count - 1, off)
+	_way_menu.add_separator("")
+	var set_id: int = _way_commands.size()
+	var full_door: String = ("%s %s" % [word, dir]).strip_edges()
+	_way_commands.append("#var door=" + full_door)
+	_way_menu.add_item("Set as current door", set_id)
+	WindowPlace.menu_at(_way_menu, point)
+
+func _on_way_menu_item(id: int) -> void:
+	if _way_menu != null:
+		_way_menu.hide()
+	if id < 0 or id >= _way_commands.size():
+		return
+	var cmd: String = _way_commands[id]
+	if cmd.is_empty():
+		return
+	run_bound(cmd)
+
 func right_click(point: Vector2) -> bool:
 	var context: Dictionary = {"point": point}
 	var on: String = thing_at(point, false, context)
-	# FEAT.125: a loot picture's, a chest's or a corpse's right click is the shipped Right on item, where it has a word.
-	if on not in ["mob", "player"] and not (on == "item" and not str(context.get("item", "")).is_empty()):
+	if on not in ["mob", "player", "door"] and not (on == "item" and not str(context.get("item", "")).is_empty()):
 		return false
 	var press := InputEventMouseButton.new()
 	press.button_index = MOUSE_BUTTON_RIGHT
@@ -820,6 +904,28 @@ func right_click(point: Vector2) -> bool:
 	ports.ui.viewport().gui_release_focus()
 	run_bound(str(bound[1]), context)
 	return true
+
+func thing_press(thing_index: int, press: InputEventMouseButton) -> bool:
+	var word: String = ""
+	if thing_card != null and thing_card.containers != null and thing_card.containers.contents != null:
+		word = str(thing_card.containers.contents.call("target_for", thing_index))
+		if word.is_empty():
+			var raw_obj: Variant = thing_card.containers.contents.call("object_at", thing_index)
+			var obj: Dictionary = TypedRead.dict_of(raw_obj)
+			word = str(obj.get("target", obj.get("keyword", "")))
+			if word.is_empty():
+				word = InfoBar.thing_name(obj)
+	var context: Dictionary = {"point": ports.ui.viewport().get_mouse_position(), "thing": thing_index, "item": word}
+	for input: String in [InputBindings.of_mouse(press, "item"), InputBindings.of_mouse(press)]:
+		if input.is_empty():
+			continue
+		var bound: Array = mouse_binding(input)
+		if bound[0]:
+			if str(bound[1]).is_empty():
+				return true
+			run_bound(str(bound[1]), context)
+			return true
+	return false
 
 ## A press on the figure `id` away from the scene -- its row in the room info panel (FIX.239) -- runs the Binding the
 ## same button runs on it in the world ("Left on mob", "Right on player", with modifiers), with $mob/$player and the
@@ -939,9 +1045,12 @@ static func over_gui(viewport: Viewport) -> bool:
 
 # -- Profiles ------------------------------------------------------------------------------------------------------
 
-func load_rules(character: String) -> void:
+func load_rules(character: String, display_name: String = "") -> void:
 	var switched: bool = character != character_name
 	character_name = character
+	character_display_name = display_name.strip_edges()
+	if character_display_name.is_empty() and not character.is_empty():
+		character_display_name = "Offline" if character.begins_with(ProfileStore.OFFLINE_PREFIX) else character.capitalize()
 	for line: String in RulesMigration.run(root):
 		ports.ui.console.write_to("info", "Rules: " + line, "#c4a000")
 	if not _mirrored:
@@ -959,6 +1068,8 @@ func load_rules(character: String) -> void:
 	_stamps = rules_stamps()
 	for line: String in problems:
 		ports.ui.console.write_to("info", "Rules: " + line, "#c4a000")
+	if dialog != null:
+		dialog.character_label = character_display_name
 
 func lay_bindings() -> PackedStringArray:
 	var resolver: InputBindings = bindings()
@@ -1079,8 +1190,6 @@ func open_folder() -> void:
 	DirAccess.make_dir_recursive_absolute(ConfigTree.folder(root))
 	OS.shell_open(ProjectSettings.globalize_path(ConfigTree.folder(root)))
 
-## The Keys and aliases editor (also the Locked fallback: the menu's entry, #window keys and Ctrl+Shift+Esc): the Settings
-## window's tab where MainMenu set `open_keys` (FIX.458), else a window of its own.
 func open_dialog() -> void:
 	if open_keys.is_valid():
 		open_keys.call()
@@ -1090,23 +1199,85 @@ func open_dialog() -> void:
 		DialogStack.join(dialog, dialog.close)
 	dialog.open()
 
-## The editor, made once, with the engine as it is now.
 func keys_page() -> KeysDialog:
 	if dialog == null:
 		dialog = KeysDialog.new()
 		dialog.bindings = ports.ui.hud.bindings
 		dialog.asked.connect(on_dialog_asked)
 	dialog.engine = engine
+	dialog.character_label = character_display_name
+	dialog.slots_page.bind(cell_rows(), engine, ports.ui.hud.bindings, ports.ui.hud.quick)
 	return dialog
 
-## The window's footer: the folder, Import, Export, Reload, and the Locked fallback's reset.
+func open_slot(number: int) -> void:
+	var page: KeysDialog = keys_page()
+	open_dialog()
+	page.show_slot(number)
+
 func on_dialog_asked(what: String) -> void:
 	match what:
-		"folder": open_folder()
-		"import": import_file("")
+		"ai_docs": open_client_docs()
+		"copy_reset": open_copy_reset()
 		"export": export_file("")
 		"reload": reload(true)
 		"reset": reset_bindings()
+
+func open_client_docs() -> void:
+	if docs_dialog == null:
+		docs_dialog = ClientDocsDialog.new()
+		docs_dialog.config_root = func() -> String: return root
+		docs_dialog.imported.connect(func(files: PackedStringArray) -> void:
+			reload(true)
+			if dialog != null:
+				dialog.refresh()
+			ports.ui.console.write_to("info", "Imported config files: %s" % ", ".join(files)))
+		ports.ui.hud.add_popup(docs_dialog)
+		DialogStack.join(docs_dialog, docs_dialog.close)
+	docs_dialog.open()
+
+func character_labels() -> Dictionary:
+	var labels: Dictionary = {}
+	var store: ProfileStore = ports.session.profiles() if ports != null and ports.session != null else null
+	if store == null:
+		return labels
+	for entry: Dictionary in store.list():
+		var slug: String = str(entry.get("slug", ""))
+		var full: Dictionary = store.load_profile(slug)
+		var key: String = InputProfile.slug(ProfileStore.plays_of(full) if not full.is_empty() else slug)
+		if key.is_empty():
+			continue
+		labels[key] = MainMenu.display_name_of(full if not full.is_empty() else entry)
+	return labels
+
+func open_copy_reset() -> void:
+	if copy_reset == null:
+		copy_reset = CharCopyResetDialog.new()
+		ports.ui.hud.add_popup(copy_reset)
+		DialogStack.join(copy_reset, copy_reset.close)
+		copy_reset.chosen.connect(restart_character)
+		copy_reset.bindings_reset_asked.connect(func() -> void:
+			reset_bindings()
+			if dialog != null:
+				dialog.refresh()
+			copy_reset.done("Bindings reset to shipped defaults."))
+		copy_reset.ai_docs_asked.connect(func() -> void:
+			copy_reset.close()
+			open_client_docs())
+	copy_reset.open(engine.character.character, CharConfigCopy.characters(root), ConfigTree.template_classes(),
+		character_display_name, character_labels())
+
+func restart_character(class_id: String, from_character: String) -> void:
+	var played: String = engine.character.character
+	var shown_played: String = character_display_name if not character_display_name.is_empty() else played.capitalize()
+	var written: PackedStringArray = CharConfigCopy.restart(root, played, class_id, from_character)
+	if written.is_empty():
+		copy_reset.done("Nothing changed: %s's rules cannot be written here." % shown_played)
+		return
+	reload(true)
+	if dialog != null:
+		dialog.refresh()
+	var kept: String = CharConfigCopy.backup_path(ConfigTree.character_path(root, played)).get_file()
+	copy_reset.done(("Done; the rules before are kept in %s." % kept) if written.size() > 1 else "Done.")
 
 func reset_bindings() -> void:
 	engine.core.bindings.clear()

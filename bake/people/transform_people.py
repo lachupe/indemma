@@ -16,6 +16,7 @@ import os
 import sys
 
 from bake.inputs import folk
+from bake.people import people_pieces
 from bake.shared import godot_variant
 from bake.inputs.transform import PER_CALL
 
@@ -23,7 +24,7 @@ NAME = "people"
 REACH = PER_CALL
 POOLED = True
 INPUTS = ("room.rr", "entry")
-OUTPUT = "people"
+OUTPUT = people_pieces.KIND
 ## the sections whose entries are keyed by the room they speak for
 PER_ROOM = tuple("%s#rooms#" % rel for rel in (folk.INPUTS[0], "data/overlays/readings_materials.json", folk.INPUTS[2],
                                                "data/overlays/place_culture.json"))
@@ -99,7 +100,7 @@ def export(tx, got, out, say=print):
 def main(argv=None):
     from bake.inputs import transform
     return transform.main(sys.modules[__name__], "The people of every room (facts.json place.people) on the piece store: people.json.",
-                          folk.RECORD, argv)
+                          None, argv)
 
 
 if __name__ == "__main__":

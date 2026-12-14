@@ -1,19 +1,10 @@
 class_name MainMenu
 extends RefCounted
 
-# The explorer's (src/runtime/app/map_explorer.gd) menus and settings and what goes with them: the entries (build_menu(),
-# through the menu registry), the Settings window, the key table loaded from the settings (load_key_layers()), the
-# Developer switch and full screen, the command line's completion words, the exits' entries, and the room search
-# with its results and Go. Since FEAT.59 there is no menu bar (EdgeMenu is the corner game menu). Moved out of the explorer as it was (docs/current/architecture.md, "Split files"). The menu is built once and
-# changes for other reasons than the key routing (src/runtime/app/input_controller.gd); what an item does belongs to whoever
-# owns it -- the camera, the overlay, the session -- and is reached through the explorer.
 
-## The collector's submenu of the game menu (build_collector_entries()).
 const COLLECTOR_MENU: String = "Examine automatically"
 
-## The explorer's ports (Contexts, ARCH.17): the HUD, the console, the map, the profile and the nodes of the room search.
 var ports: Contexts
-## The peers it calls, set once by ExplorerRoot.wire_controllers().
 var session_controller: SessionController
 var profiles_controller: ProfilesController
 var camera_controller: CameraController
@@ -24,23 +15,24 @@ var document: OverlayDocument
 var editor: OverlayEditor
 var navigator: Navigator
 var mob_panel: MobPanel
-## The Settings window (FEAT.59), made here so that the features can give it their pages before the menu is built.
 var settings := SettingsWindow.new()
-## Its Graphics tab.
 var graphics: GraphicsDialog
-## The guide's page on map requests (FEAT.463), made when first opened.
+var input_page: InputSettingsPage = null
+var connection_page: ConnectionPage = null
 var map_requests: MapRequestsPage = null
+var keymap: KeymapOverlay = null
 
 func _init(explorer_ports: Contexts) -> void:
 	HeldNodes.own(self)
 	ports = explorer_ports
 
-## Lets go of the peers, which hold the ports that hold the lifecycle that holds this (a cycle otherwise).
 func release() -> void:
 	session_controller = null
 	profiles_controller = null
 	camera_controller = null
 	input_controller = null
+	input_page = null
+	connection_page = null
 	if commands != null:
 		commands.open_keys = Callable()
 	commands = null
@@ -50,11 +42,7 @@ func release() -> void:
 	navigator = null
 	mob_panel = null
 
-## The room's exits as the minimap's Go through lists them, [label, Callable] pairs: kept here, and asked for
-## each time the menu opens (MenuRegistry.add_provider()).
 var exit_entries: Array[Array] = []
-## The character MUME last named (keys_follow()), "" when the played profile's keys stand; and what
-## was last said of the layers, so that it is said once.
 var _keys_seen: String = ""
 var _keys_said: String = ""
 
@@ -65,8 +53,6 @@ func find_rooms() -> void:
 	var exact: String = navigator.resolve_reference(query)
 	if not exact.is_empty(): add_search_result(exact)
 	if query.length() >= 2 and ports.map.catalogue().layout != null:
-		# The places by name or nickname (FEAT.83, SpaceNames: "vellum"), a hand's naming first: each goes to the room its
-		# main way leads into, else its first room.
 		var layout: MapLayout = ports.map.catalogue().layout
 		for space: StringName in SpaceNames.find(layout, query, true).slice(0, 10):
 			var room: String = str(layout.front_way(space).get("to", ""))
@@ -77,7 +63,6 @@ func find_rooms() -> void:
 				ports.ui.results.add_item("%s (place)%s" % [SpaceNames.label(layout, space), zone_words(room)])
 				ports.ui.results.set_item_metadata(ports.ui.results.item_count - 1, room)
 	if query.length() >= 2:
-		# FEAT.437 ("exact hits first"): a name that is the query, then one that begins with it, then one that holds it.
 		var lower: String = query.to_lower()
 		var found: Array[Array] = []
 		for id: String in ports.map.catalogue().rooms:
@@ -88,23 +73,18 @@ func find_rooms() -> void:
 		for hit: Array in found:
 			add_search_result(str(hit[2]))
 			if ports.ui.results.item_count >= 50: break
-	# Show moves the view, never the character (navigator.request_room(): nothing is sent to MUME).
 	ports.ui.tell("%d matches (up to 50). Pick one and Show: the view goes there, your character stays." % ports.ui.results.item_count)
 
 func add_search_result(id: String) -> void:
 	if not ports.map.catalogue().mapped(id):
 		return
-	# The room's zone tells rooms of one name apart; the map's number only with the Developer menu on (FIX.454).
 	var developer: bool = ports.ui.hud != null and ports.ui.hud.menu != null and ports.ui.hud.menu.registry.developer
 	ports.ui.results.add_item(str(ports.map.catalogue().rooms[id]["name"]) + zone_words(id) + (" · " + id if developer else ""))
 	ports.ui.results.set_item_metadata(ports.ui.results.item_count - 1, id)
 
-## Where a room named `named` stands among the search's hits for `query` (both lower case): 0 the name is the query, 1 it
-## begins with it, 2 it holds it.
 static func search_rank(named: String, query: String) -> int:
 	return 0 if named == query else 1 if named.begins_with(query) else 2
 
-## " · Bree": the zone of room `id` for a search result, "" where the map names none.
 func zone_words(id: String) -> String:
 	var zone: String = str(ports.map.catalogue().field(id, "area")).strip_edges()
 	return "" if zone.is_empty() else " · " + zone
@@ -116,47 +96,39 @@ func go_to_result() -> void:
 		ports.ui.results.release_focus()
 		commands.prompt.cancel()
 
-## Find a room… (the minimap's magnifier, its right-click menu): the prompt field in its search mode (PromptField).
 func focus_search() -> void:
 	commands.prompt.ask_search()
 
-## The entries of the game (MenuRegistry; docs/current/hud-and-input.md, "Menus and the menu registry" has the tree), registered where the features
-## register theirs. Since FEAT.59 (the user, 2026-10-17) there is no menu bar: the top-level path names where an entry
-## is shown -- the corner game menu (Game), the Settings window's tabs (Settings/<tab>), the minimap's right-click menu
-## (Minimap/<section>), the system buttons (Character), single controls (HUD) and the Developer submenu.
 func build_menu() -> void:
 	var menu: EdgeMenu = ports.ui.hud.menu
 	var entries: MenuRegistry = menu.registry
-	# Game: the corner game menu. Log off… is the log-off controller's (30).
 	entries.add(&"game.settings", "Game", "Settings…", func() -> void: open_settings(""), 10)
-	# The keys and the mouse are the Settings window's Keys and aliases tab (FIX.469, decided by Fable, 2026-11-12).
-	entries.add(&"help.keys", "Game", "Keys and mouse…", func() -> void: open_settings(SettingsWindow.KEYS), 20)
+	entries.add(&"help.keys", "Game", "Client Settings…", func() -> void: open_settings(SettingsWindow.CLIENT), 20)
+	entries.add(&"help.keymap", "Game", "Keymap…", open_keymap, 21, "#window keymap")
 	entries.add_separator("Game", 80)
-	entries.add(&"game.quit", "Game", "Exit client", func() -> void: editor.confirm_discard(func() -> void: ports.ui.viewport().get_tree().quit(), "quit"), 90)
+	entries.add(&"game.quit", "Game", "Exit Indemma", func() -> void: editor.confirm_discard(func() -> void: ports.ui.viewport().get_tree().quit(), "quit"), 90)
 	build_collector_entries(entries)
-	# HUD: one control each. The link mark toggles the link, the Account button opens the characters, the avatar the
-	# profile editor.
 	entries.add_check(&"game.link", "HUD", "Play online", session_controller.toggle_link, func() -> bool: return ports.session.link.state != "disconnected", 10)
 	entries.add(&"game.characters", "HUD", "Characters…", func() -> void: ports.ui.account_screen().reopen(), 20)
 	entries.add(&"game.profile", "HUD", "Profile…", profiles_controller.open_profiles, 21)
-	# The report flag over the minimap (FEAT.463): what is wrong here, then `#createticket` (CommandRunner.ask_ticket()).
 	entries.add(&"project.report", "HUD", "Report a map problem…", commands.ask_ticket, 30)
-	# How map requests work (FEAT.463): the guide's page, beside Data collection program… (FindsShare's, 30).
-	entries.add(&"help.map_requests", "Game", MapRequestsPage.MENU_WORDS, open_map_requests, 31)
+	entries.add(&"help.map_requests", SettingsWindow.PATH + "/" + SettingsWindow.DATA, MapRequestsPage.MENU_WORDS, open_map_requests, 26)
 	build_settings_entries(entries)
-	# Minimap: its right-click menu's sections. View: the camera presets, which stay bindable actions; Map: finding a
-	# room, going through an exit, what of the map is shown.
 	entries.add(&"view.room", "Minimap/View", "High view", camera_controller.focus_room, 50, "#view high")
 	entries.add(&"view.third", "Minimap/View", "Third person", camera_controller.third_person, 50, "#view third")
+	entries.add(&"view.first", "Minimap/View", "First person", camera_controller.first_person_view, 50, "#view first")
 	entries.add(&"view.nearby", "Minimap/View", "Nearby view", camera_controller.nearby_view, 51)
 	entries.add(&"view.whole", "Minimap/View", "Whole map", camera_controller.overview, 52)
 	entries.add(&"view.face_north", "Minimap/View", "Face north", camera_controller.face_north, 53)
+	entries.add(&"map.recentre", "Minimap/Map", "Recentre", func() -> void: ports.ui.hud.minimap.recentre(), 5)
+	entries.add_check(&"map.large", "Minimap/Map", "Large map", camera_controller.toggle_large_map, func() -> bool: return ports.ui.hud.map_large, 7, "#window map")
+	entries.add_check(&"map.grid", "Minimap/Map", "Show grid", func() -> void:
+		ports.map.window().toggle_grid()
+		ports.ui.remember_settings(),
+		func() -> bool: return ports.map.window().grid_enabled, 8, "#window grid")
 	entries.add(&"map.find", "Minimap/Map", "Find a room…", focus_search, 10)
-	# The room's exits, asked for each time the menu opens.
 	entries.add_provider(&"map.exits", "Minimap/Map", "Go through", func() -> Array: return exit_entries, 20)
-	# Discovery mode stays here as well as in Settings > Discovery, whose options (FEAT.9) took the hidden doors' switch.
 	entries.add_check(&"DiscoveryPolicy.of(map)", "Minimap/Map", "Discovery mode", discovery.toggle_discovery, discovery.discovery_enabled, 40)
-	# Developer: the author's and the tester's, a submenu of the game menu while Developer is on.
 	entries.add_check(&"developer.editor", "Developer", "Edit the overlay", document.toggle_editor, func() -> bool: return editor.enabled, 10, "#dev editor")
 	entries.add_submenu("Developer", "Overlay", 20)
 	entries.add(&"developer.overlay.load", "Developer/Overlay", "Load overlay…", func() -> void: ports.ui.overlay_picker.popup_centered_ratio(0.7), 10)
@@ -170,40 +142,26 @@ func build_menu() -> void:
 	SkyPreview.build(menu, ports.session.readers.world_clock, ports.session.readers.weather, ports.ui.lighting, ports.ui.ground_cover)
 	entries.add_separator("Developer", 300)
 	entries.add_check(&"developer.mobs", "Developer", "Mobs", mob_panel.toggle, func() -> bool: return mob_panel.visible, 320, "#dev mobs")
-	# Save the mob database left the menu (FEAT.386, ADR 0165): the database saves itself, the mob panel has "Save database",
-	# and #savemobs stays a command.
-	entries.add_check(&"developer.doors_block", "Developer", "Offline doors stop steps", func() -> void: navigator.doors_block = not navigator.doors_block,
-		func() -> bool: return navigator.doors_block, 350)
 	entries.add_separator("Developer", 890)
 	build_places(menu)
-	# An open drop-down is a window of its own and takes the keys; the movement pad still plays.
 	menu.popup_key.connect(input_controller.popup_input)
 	ports.ui.console.completion_words = completion_words
-	# The developer's keys answer only while Developer is on.
 	ports.ui.hud.bindings.developer = entries.developer
-	# Developer words (FIX.454): the Graphics notes' technical tails follow the mode (the cards ask the registry).
 	graphics.set_developer(entries.developer)
 	entries.developer_changed.connect(func(on: bool) -> void:
 		ports.ui.hud.bindings.developer = on
 		graphics.set_developer(on)
-		# The map editor is a developer's (FEAT.77): its panel and pointer go with the mode.
 		if not on and editor.enabled:
 			editor.toggle())
-	# Space held and a room clicked on the minimap: escape towards it, as on the map.
 	ports.ui.hud.minimap.take_presses = func() -> bool: return input_controller.flee_held()
 	ports.ui.hud.minimap.room_pressed.connect(input_controller.escape_towards)
-	# The followers' orders ask here for the room's door: Open and Close stand on the order row only in a room with one
-	# (OrderBar.door). `$door` is the player's own variable now (a click on a door, #var), shown on the variables line.
 	ports.ui.hud.orders.door = input_controller.door_word
-	ports.ui.hud.variables.door_var = func() -> String: return str(commands.engine.vars.get("door", ""))
+	ports.ui.hud.doors.read_explicit = func() -> String: return commands.engine.vars.get("door", "")
+	ports.ui.hud.doors.write_explicit = func(words: String) -> void: commands.engine.set_var("door", words)
 
-## Settings > Discovery (FEAT.9; the user, 2026-10-17): the profile's Discovery mode, the master switch (also the
-## minimap's Map > Discovery mode), and the options that depend on it, greyed while it is off (DiscoveryOptions).
 func build_discovery_entries(entries: MenuRegistry) -> void:
-	var tab: String = SettingsWindow.PATH + "/" + SettingsWindow.DISCOVERY
+	var tab: String = SettingsWindow.PATH + "/" + SettingsWindow.GAMEPLAY
 	var on: Callable = discovery.discovery_enabled
-	# Laid out as the dialogs review page 6 asks (FEAT.432): the master switch first with its outcome, its options with
-	# why they are greyed, and the signs that are not Discovery's in a section of their own.
 	const OFF: String = "Needs Discovery mode on."
 	entries.add_separator(tab, 5, "Discovery")
 	entries.add_check(&"discovery.mode", tab, "Discovery mode", discovery.toggle_discovery, on, 10) \
@@ -231,30 +189,29 @@ func build_discovery_entries(entries: MenuRegistry) -> void:
 	entries.add_check(&"discovery.signs_early", tab, DiscoveryOptions.LABELS[DiscoveryOptions.SIGNS_EARLY],
 		func() -> void: discovery.toggle_option(DiscoveryOptions.SIGNS_EARLY),
 		func() -> bool: return TypedRead.flag_of(discovery.options()[DiscoveryOptions.SIGNS_EARLY]), 50).when(on, OFF)
-	# Not Discovery's: shown with the mode on or off (the user, 2026-10-29: "not needed always", off).
 	entries.add_separator(tab, 55, "Signs")
 	entries.add_check(&"discovery.portal_signs", tab, DiscoveryOptions.LABELS[DiscoveryOptions.PORTAL_SIGNS],
 		func() -> void: discovery.toggle_option(DiscoveryOptions.PORTAL_SIGNS),
 		func() -> bool: return TypedRead.flag_of(discovery.options()[DiscoveryOptions.PORTAL_SIGNS]), 60)
 
-## The Interface tab's column of the words over the world in third person (FEAT.316).
 const LABELS_HEAD: String = "Labels in third person"
 const NEW_CHARACTERS_START_IN: String = "New characters start in"
 const APPEARANCE: String = "Appearance"
 const PALETTE: String = "Palette"
+const ORNAMENTS: String = "Window ornaments"
 
-## The collector's mode and switches (FEAT.462; the user, 2026-12-02: "the mode should be selectable: Disabled,
-## Developer, Careful" and "Players should be able to turn it on and off each"): a submenu of the game menu, for every
-## player (it was Developer › Collect descriptions), and the pill at the top that shows the mode. Both only read and set
-## the collector, the mode's one owner.
 func build_collector_entries(entries: MenuRegistry) -> void:
 	var collector: Collector = ports.session.collector
-	var path: String = "Game/" + COLLECTOR_MENU
-	entries.add_submenu("Game", COLLECTOR_MENU, 25)
+	var gameplay: String = SettingsWindow.PATH + "/" + SettingsWindow.GAMEPLAY
+	var path: String = gameplay + "/" + COLLECTOR_MENU
+	entries.add_separator(gameplay, 63, "Examine")
+	entries.add_submenu(gameplay, COLLECTOR_MENU, 65)
 	for index: int in Collector.MODES.size():
 		var chosen: String = Collector.MODES[index]
-		entries.add_radio(StringName("game.collect." + chosen), path, Collector.MODE_NAMES[chosen],
+		var entry: MenuRegistry.Entry = entries.add_radio(StringName("game.collect." + chosen), path, Collector.MODE_NAMES[chosen],
 			func() -> void: collector.set_mode(chosen), func() -> bool: return collector.mode == chosen, 10 + index)
+		if chosen == Collector.DEVELOPER:
+			entry.when(func() -> bool: return entries.developer, "Needs Developer menu on.")
 	entries.add_separator(path, 20)
 	for index: int in Collector.KINDS.size():
 		var kind: String = Collector.KINDS[index]
@@ -263,21 +220,22 @@ func build_collector_entries(entries: MenuRegistry) -> void:
 	CollectorPill.attach(ports.ui.hud, collector)
 
 const SPELL_EFFECTS_MENU: String = "Spell effects"
+const COMFORT: String = "Comfort"
+const COMFORT_ORDER: int = 70
 
-## The Settings window's rows (SettingsWindow; FEAT.59 decision 2), and the entries that open its tabs. Lightning
-## flashes and Ground mist (Comfort) are SkyPreview's, Spiders as ladybirds (Comfort) is here, Capture and the session logs (Data and logs) LiveCapture's, the
-## Log and Transcript tab the Log & Transcript settings (SessionController).
 func build_settings_entries(entries: MenuRegistry) -> void:
-	# The tabs in the window's order, whoever registered into one first.
 	for index: int in SettingsWindow.TABS.size():
 		var tab: MenuRegistry.Entry = entries.add_submenu(SettingsWindow.PATH, SettingsWindow.TABS[index], 100 + index)
 		tab.order = 100 + index
 	entries.add(&"game.graphics", SettingsWindow.PATH, SettingsWindow.GRAPHICS, func() -> void: open_settings(SettingsWindow.GRAPHICS), 10)
-	entries.add(&"game.log_settings", SettingsWindow.PATH, SettingsWindow.LOG, func() -> void: open_settings(SettingsWindow.LOG), 40)
+	entries.add(&"game.log_settings", SettingsWindow.PATH, LogSettingsDialog.TITLE,
+		func() -> void: session_controller.log_settings.open(), 40)
 	build_discovery_entries(entries)
-	var effects_menu: String = SettingsWindow.PATH + "/" + SettingsWindow.COMFORT + "/" + SPELL_EFFECTS_MENU
-	entries.add_submenu(SettingsWindow.PATH + "/" + SettingsWindow.COMFORT, SPELL_EFFECTS_MENU, 15)
-	for entry: Array in [["Spell effects", "full"], ["Reduced spell effects", "reduced"], ["No spell effects", "off"]]:
+	var gameplay: String = SettingsWindow.PATH + "/" + SettingsWindow.GAMEPLAY
+	entries.add_separator(gameplay, COMFORT_ORDER, COMFORT)
+	var effects_menu: String = gameplay + "/" + SPELL_EFFECTS_MENU
+	entries.add_submenu(gameplay, SPELL_EFFECTS_MENU, COMFORT_ORDER + 10)
+	for entry: Array in [["Full", "full"], ["Reduced", "reduced"], ["Off", "off"]]:
 		var label: String = entry[0]
 		var chosen: String = entry[1]
 		entries.add_radio(StringName("game.spell_effects." + chosen), effects_menu, label,
@@ -285,12 +243,19 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 				if ports.ui.combat != null:
 					ports.ui.combat.fx.set_mode(chosen),
 			func() -> bool: return ports.ui.combat != null and ports.ui.combat.fx.mode == chosen)
-	# Spiders drawn as ladybirds, their webs as vines and mist (SpiderComfort, FEAT.10): each profile's own, off as shipped.
-	entries.add_check(&"game.spiders_as_ladybirds", SettingsWindow.PATH + "/" + SettingsWindow.COMFORT, SpiderComfort.LABEL,
-		profiles_controller.toggle_spiders_as_ladybirds, func() -> bool: return SpiderComfort.ladybirds, 30)
+	entries.add_check(&"game.spiders_as_ladybirds", gameplay, SpiderComfort.LABEL,
+		profiles_controller.toggle_spiders_as_ladybirds, func() -> bool: return SpiderComfort.ladybirds, COMFORT_ORDER + 20)
+	var offline_only: Callable = func() -> bool: return navigator.free_travel()
+	entries.add_separator(gameplay, 95, "Offline mode")
+	entries.add_check(&"game.theory_mobs", gameplay, "Mobs where they belong", func() -> void:
+		ports.ui.set_theory_mobs(not ports.ui.theory_mobs())
+		ports.ui.tell("Mobs where they belong: %s." % ("on" if ports.ui.theory_mobs() else "off"))
+		ports.ui.remember_settings(),
+		func() -> bool: return ports.ui.theory_mobs(), 100).when(offline_only, "Available in offline mode only.")
+	entries.add_check(&"developer.doors_block", gameplay, "Offline doors stop steps", func() -> void:
+		navigator.doors_block = not navigator.doors_block,
+		func() -> bool: return navigator.doors_block, 105).when(offline_only, "Available in offline mode only.")
 	var interface: String = SettingsWindow.PATH + "/" + SettingsWindow.INTERFACE
-	# By the player's task (FEAT.432, the dialogs review page 6): Layout (what stands where), Readability (how it reads),
-	# View (the camera), then the labels over the world.
 	entries.add_separator(interface, -20, APPEARANCE)
 	entries.add_submenu(interface, PALETTE, -10)
 	entries.add_separator(interface, 0, "Layout")
@@ -307,13 +272,18 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 	entries.add(&"game.palette.reset", interface + "/" + PALETTE, "Reset palette", func() -> void:
 		ports.ui.hud.palette.reset()
 		ports.ui.remember_settings(), 50)
-	# The HUD's panels (Hud.set_panels_shown()): the log, the twelve cells, the figures, the system strip; ticked as
-	# shipped, the one way to hide them all and show them again.
+	entries.add_submenu(interface, ORNAMENTS, -5)
+	for mode_index: int in HudPalette.ORNAMENT_MODES.size():
+		var mode: StringName = HudPalette.ORNAMENT_MODES[mode_index]
+		entries.add_radio(StringName("game.ornaments." + String(mode)), interface + "/" + ORNAMENTS,
+			HudPalette.ORNAMENT_LABELS[mode], func() -> void:
+				ports.ui.hud.palette.set_ornament_mode(mode)
+				ports.ui.remember_settings(),
+			func() -> bool: return ports.ui.hud.palette.ornament_mode == mode, mode_index)
 	entries.add_check(&"view.hud_panels", interface, "HUD panels", func() -> void:
 		ports.ui.hud.set_panels_shown(not ports.ui.hud.panels_shown)
 		ports.ui.remember_settings(),
 		func() -> bool: return ports.ui.hud.panels_shown, 20)
-	# The quick actions as a strip (QuickStrip): ticked as shipped, and no key.
 	entries.add_check(&"view.quick_actions", interface, "Quick actions", func() -> void:
 		ports.ui.hud.set_quick_actions_shown(not ports.ui.hud.quick_actions_shown())
 		ports.ui.remember_settings(),
@@ -324,7 +294,6 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 		ports.ui.hud.info.set_description_shown(not ports.ui.hud.info.description_shown())
 		ports.ui.remember_settings(),
 		func() -> bool: return ports.ui.hud.info.description_shown(), 23)
-	# How long Alt is held before the keys and notes of the HUD's controls show (KeyHints).
 	entries.add_separator(interface, 30, "Readability")
 	entries.add_submenu(interface, "Key hints", 31)
 	for hold: float in KeyHints.HOLDS:
@@ -333,7 +302,6 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 				ports.ui.hud.hints.hold_seconds = hold
 				ports.ui.remember_settings(),
 			func() -> bool: return is_equal_approx(ports.ui.hud.hints.hold_seconds, hold))
-	# The interface's one scale (UiScale, ADR 0225): Auto grows half as fast as the window; a step is held to the window.
 	entries.add_submenu(interface, "UI scale", 32)
 	for setting: StringName in UiScale.SETTINGS:
 		entries.add_radio(StringName("view.ui_scale.%s" % setting), interface + "/UI scale", UiScale.setting_name(setting),
@@ -341,47 +309,64 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 				UiScale.apply(ports.ui.viewport().get_tree().root, setting)
 				ports.ui.remember_settings(),
 			func() -> bool: return UiScale.setting_of(ports.ui.viewport().get_tree().root) == setting)
-	# The views: what is looked at, and how. The camera presets are the minimap's (Minimap/View).
-	entries.add_separator(interface, 40, "View")
 	entries.add_check(&"view.large_map", interface, "Large map", camera_controller.toggle_large_map, func() -> bool: return ports.ui.hud.map_large, 24, "#window map")
-	# The view modes (FEAT.291): V goes round them; each is ticked while shown.
-	entries.add_check(&"view.high", interface, "High view", camera_controller.focus_room,
-		func() -> bool: return ports.body.view_mode() == CameraController.HIGH_VIEW, 51, "#view high")
-	entries.add_check(&"view.third_person", interface, "Third person", camera_controller.third_person,
-		func() -> bool: return ports.body.view_mode() == CameraController.THIRD_PERSON, 51, "#view third")
-	entries.add_check(&"view.first_person", interface, "First person", camera_controller.first_person_view, func() -> bool: return ports.body.first_person(), 51, "#view first")
+	entries.add_check(&"view.large_transcript", interface, "Large transcript", func() -> void:
+		ports.ui.hud.set_view_mode("world" if ports.ui.hud.view_mode == "log" else "log"),
+		func() -> bool: return ports.ui.hud.view_mode == "log", 25, "#mode log")
+	entries.add_check(&"view.transcript_mode", interface, "Transcript mode", func() -> void:
+		ports.ui.hud.set_view_mode("world" if ports.ui.hud.transcript_mode() else "transcript"),
+		func() -> bool: return ports.ui.hud.transcript_mode(), 26, "#cycle view")
+	entries.add_check(&"view.fullscreen", interface, "Full screen", toggle_fullscreen,
+		func() -> bool: return ports.ui.viewport().get_window().mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN], 27)
+	var frame_stats: FrameStats = FrameStats.attach(ports.ui.hud)
+	entries.add_check(&"view.frame_stats", interface, "Frame times", frame_stats.toggle, func() -> bool: return frame_stats.visible, 37)
+	var camera_tab: String = SettingsWindow.PATH + "/" + SettingsWindow.CAMERA
+	entries.add_separator(camera_tab, 10, "Camera")
+	entries.add_check(&"view.high", camera_tab, "High view", camera_controller.focus_room,
+		func() -> bool: return ports.body.view_mode() == CameraController.HIGH_VIEW, 15, "#view high")
+	entries.add_check(&"view.third_person", camera_tab, "Third person", camera_controller.third_person,
+		func() -> bool: return ports.body.view_mode() == CameraController.THIRD_PERSON, 16, "#view third")
+	entries.add_check(&"view.first_person", camera_tab, "First person", camera_controller.first_person_view, func() -> bool: return ports.body.first_person(), 17, "#view first")
 	for start_mode: StringName in CameraController.ORDER:
 		var starts: StringName = start_mode
-		entries.add_radio(StringName("view.new_characters." + String(starts)), interface + "/" + NEW_CHARACTERS_START_IN,
+		entries.add_radio(StringName("view.new_characters." + String(starts)), camera_tab + "/" + NEW_CHARACTERS_START_IN,
 			CameraController.NAMES[starts], func() -> void:
 				profiles_controller.new_character_view = starts
 				ports.ui.remember_settings(),
-			func() -> bool: return profiles_controller.new_character_view == starts, 51)
-	# The walking letters in third person (FEAT.292): away from the camera, left, towards it, right; unticked, the compass.
-	entries.add_check(&"view.relative_keys", interface, "Letters follow the camera", func() -> void:
-		camera_controller.third_keys.on = not camera_controller.third_keys.on
-		ports.ui.remember_settings(),
-		func() -> bool: return camera_controller.third_keys.on, 51)
-	# How far the camera pulls out while walking in third person (FEAT.309): off, gentle or normal.
+			func() -> bool: return profiles_controller.new_character_view == starts, 20)
 	for walking: StringName in CameraController.WALK_CAMERA:
-		entries.add_radio(StringName("view.walking_camera.%s" % walking), interface + "/Walking camera in third person",
+		entries.add_radio(StringName("view.walking_camera.%s" % walking), camera_tab + "/Walking camera in third person",
 			CameraController.WALK_CAMERA_NAMES[walking], func() -> void:
 				camera_controller.walk_camera = walking
 				ports.ui.remember_settings(),
-			func() -> bool: return camera_controller.walk_camera == walking, 51)
-	# The mouse turning the camera in third person (FEAT.307): the pointer held as in first person, Escape frees it.
-	entries.add_check(&"view.third_mouse_look", interface, "Mouse turns the camera in third person", func() -> void:
-		camera_controller.set_third_mouse_look(not camera_controller.third_mouse_look)
+			func() -> bool: return camera_controller.walk_camera == walking, 25)
+	for framing: StringName in CameraController.HIGH_FRAMINGS:
+		var chosen_framing: StringName = framing
+		entries.add_radio(StringName("view.high_framing.%s" % chosen_framing), camera_tab + "/High view framing",
+			CameraController.HIGH_FRAMING_NAMES[chosen_framing], func() -> void:
+				camera_controller.set_high_framing(chosen_framing),
+			func() -> bool: return camera_controller.high_framing == chosen_framing, 27)
+	entries.add_check(&"view.orthographic", camera_tab, "Orthographic view", ports.body.rig.toggle_projection,
+		func() -> bool: return ports.body.rig.camera.projection == Camera3D.PROJECTION_ORTHOGONAL, 30)
+	entries.add_separator(camera_tab, 40, "World display")
+	entries.add_check(&"view.walls", camera_tab, "See-through walls", camera_controller.toggle_walls, func() -> bool: return ports.map.window().transparent_walls, 45)
+	entries.add_check(&"view.exit_lines", camera_tab, "Exit lines", func() -> void: ports.map.window().exit_lines.toggle(),
+		func() -> bool: return ports.map.window().exit_lines.is_shown(), 50)
+	entries.add_check(&"view.grid", camera_tab, "Room grid", func() -> void:
+		ports.map.window().toggle_grid()
 		ports.ui.remember_settings(),
-		func() -> bool: return camera_controller.third_mouse_look, 51)
-	# The words over the world in third person (FEAT.316, LabelKinds): each kind on or off and its size, at once; how far they show
-	# follows the dial and the zoom (DistanceDial.label_reach()).
-	# Their own column in the Settings window, headed "Labels in third person" (FEAT.367: the long names made the View
-	# column scroll sideways); each row there drops the heading from its name (SettingsWindow.group_row()).
-	entries.add_separator(interface, 900, LABELS_HEAD)
+		func() -> bool: return ports.map.window().grid_enabled, 55, "#window grid")
+	ports.ui.hud.menu.grid_soft = func() -> bool: return ports.map.window().grid_mode == "soft"
+	entries.add_submenu(camera_tab, "Room grid mode", 60)
+	for mode: String in MapWindow.GRID_MODES:
+		entries.add_radio(StringName("view.grid.%s" % mode), camera_tab + "/Room grid mode", mode.capitalize(), func() -> void:
+			ports.map.window().set_grid_mode(mode)
+			ports.ui.remember_settings(),
+			func() -> bool: return ports.map.window().grid_mode == mode)
+	entries.add_separator(camera_tab, 900, LABELS_HEAD)
 	for kind: StringName in LabelKinds.ORDER:
-		var group: String = interface + "/" + LABELS_HEAD + ": " + LabelKinds.NAMES[kind]
-		entries.add_submenu(interface, LABELS_HEAD + ": " + LabelKinds.NAMES[kind], 901 + LabelKinds.ORDER.find(kind))
+		var group: String = camera_tab + "/" + LABELS_HEAD + ": " + LabelKinds.NAMES[kind]
+		entries.add_submenu(camera_tab, LABELS_HEAD + ": " + LabelKinds.NAMES[kind], 901 + LabelKinds.ORDER.find(kind))
 		entries.add_check(StringName("view.labels.%s" % kind), group, "Show", func() -> void:
 			LabelKinds.set_on(kind, not LabelKinds.is_on(kind))
 			ports.ui.remember_settings(),
@@ -391,44 +376,17 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 				LabelKinds.set_size(kind, size)
 				ports.ui.remember_settings(),
 				func() -> bool: return LabelKinds.size_name(kind) == size, 52)
-	entries.add_check(&"view.large_transcript", interface, "Large transcript", func() -> void:
-		ports.ui.hud.set_view_mode("world" if ports.ui.hud.view_mode == "log" else "log"),
-		func() -> bool: return ports.ui.hud.view_mode == "log", 25, "#mode log")
-	entries.add_check(&"view.transcript_mode", interface, "Transcript mode", func() -> void:
-		ports.ui.hud.set_view_mode("world" if ports.ui.hud.transcript_mode() else "transcript"),
-		func() -> bool: return ports.ui.hud.transcript_mode(), 26, "#cycle view")
-	entries.add_check(&"view.walls", interface, "See-through walls", camera_controller.toggle_walls, func() -> bool: return ports.map.window().transparent_walls, 33)
-	# Exit lines (src/runtime/world/exit_lines.gd): shown until unticked, and no key, which is kept for play.
-	entries.add_check(&"view.exit_lines", interface, "Exit lines", func() -> void: ports.map.window().exit_lines.toggle(),
-		func() -> bool: return ports.map.window().exit_lines.is_shown(), 34)
-	# Room grid (the user, 2026-11-27: out of Developer; also an icon over the minimap, EdgeMenu.grid_button): the
-	# icon, this item and the room_grid action all run MapWindow.toggle_grid(); the icon asks this entry for its tick.
-	# FEAT.385: three modes, off -> full -> soft (only the rooms' cells, fainter); this entry (and the icon, and the key)
-	# steps through them, ticked for full and soft; the submenu below picks one. Kept in the user settings ("room_grid", ExplorerRoot.register_settings()).
-	entries.add_check(&"view.grid", interface, "Room grid", func() -> void:
-		ports.map.window().toggle_grid()
+	var input_tab: String = SettingsWindow.PATH + "/" + SettingsWindow.INPUT
+	entries.add_check(&"view.relative_keys", input_tab, "Letters follow the camera", func() -> void:
+		camera_controller.third_keys.on = not camera_controller.third_keys.on
 		ports.ui.remember_settings(),
-		func() -> bool: return ports.map.window().grid_enabled, 35, "#window grid")
-	ports.ui.hud.menu.grid_soft = func() -> bool: return ports.map.window().grid_mode == "soft"
-	entries.add_submenu(interface, "Room grid mode", 36)
-	for mode: String in MapWindow.GRID_MODES:
-		entries.add_radio(StringName("view.grid.%s" % mode), interface + "/Room grid mode", mode.capitalize(), func() -> void:
-			ports.map.window().set_grid_mode(mode)
-			ports.ui.remember_settings(),
-			func() -> bool: return ports.map.window().grid_mode == mode)
-	entries.add_check(&"view.orthographic", interface, "Orthographic view", ports.body.rig.toggle_projection,
-		func() -> bool: return ports.body.rig.camera.projection == Camera3D.PROJECTION_ORTHOGONAL, 55)
-	entries.add_check(&"view.fullscreen", interface, "Full screen", toggle_fullscreen,
-		func() -> bool: return ports.ui.viewport().get_window().mode in [Window.MODE_FULLSCREEN, Window.MODE_EXCLUSIVE_FULLSCREEN], 26)
-	# Frames a second and frame times in the top row (src/runtime/hud/frame_stats.gd): on unless unticked.
-	var frame_stats: FrameStats = FrameStats.attach(ports.ui.hud)
-	entries.add_check(&"view.frame_stats", interface, "Frame times", frame_stats.toggle, func() -> bool: return frame_stats.visible, 37)
-	# Keys and aliases (TODO 9.7): the Settings tab is the editor (FIX.458), which is also the Locked fallback's (Ctrl+Shift+Esc).
-	entries.add(&"game.keys", SettingsWindow.PATH, SettingsWindow.KEYS, commands.open_dialog, 30)
-	# Log and Transcript: the tab is the Log & Transcript settings (FEAT.57), which show the same two values; these are
-	# their registered entries. The rooms' description paragraphs in Main (TranscriptFilter, docs/current/session-and-protocol.md, "Transcript filter and quiet reads"):
-	# off as shipped; the Log's lines of the client's own commands (FEAT.36): on as shipped.
-	var log: String = SettingsWindow.PATH + "/" + SettingsWindow.LOG
+		func() -> bool: return camera_controller.third_keys.on, 51)
+	entries.add_check(&"view.third_mouse_look", input_tab, "Mouse turns the camera in third person", func() -> void:
+		camera_controller.set_third_mouse_look(not camera_controller.third_mouse_look)
+		ports.ui.remember_settings(),
+		func() -> bool: return camera_controller.third_mouse_look, 52)
+	entries.add(&"game.keys", SettingsWindow.PATH, SettingsWindow.CLIENT, commands.open_dialog, 30)
+	var log: String = SettingsWindow.PATH + "/" + LogSettingsDialog.TITLE
 	entries.add_check(&"view.transcript_descriptions", log, "Room descriptions in the transcript", func() -> void:
 		session_controller.transcript.set_descriptions_shown(not session_controller.transcript.shown)
 		ports.ui.remember_settings(),
@@ -436,24 +394,10 @@ func build_settings_entries(entries: MenuRegistry) -> void:
 	entries.add_check(&"view.log_auto", log, "Automatic commands in the Log", func() -> void:
 		ports.ui.console.set_auto_shown("", not ports.ui.console.auto_shown()),
 		func() -> bool: return ports.ui.console.auto_shown(), 20)
-	# Data and logs. Capture and the session logs are LiveCapture's (10, 11).
 	var data: String = SettingsWindow.PATH + "/" + SettingsWindow.DATA
-	# The rules files (folder, Import, Export, Reload) are the Keys and aliases tab's footer, and Load map XML is the
-	# #loadmap command and the --map= launch argument (FEAT.386, ADR 0165: off the menu, no command lost).
-	# The mobs the map and the mob database say belong in each room, standing there (RoomMobs): for testing their
-	# looks, their places and the engine; off as shipped, and hidden while a character is in the game.
-	entries.add_check(&"game.theory_mobs", data, "Mobs where they belong", func() -> void:
-		ports.ui.set_theory_mobs(not ports.ui.theory_mobs())
-		ports.ui.tell("Mobs where they belong: %s." % ("on" if ports.ui.theory_mobs() else "off"))
-		ports.ui.remember_settings(),
-		func() -> bool: return ports.ui.theory_mobs(), 40)
-	# Three groups, as the dialogs review page 6 asks (FEAT.432): what is recorded here (Capture, the session logs: 10,
-	# 11), what is shared (Picture with map requests: 15), the developer tools (Mobs where they belong, the menu).
 	entries.add_separator(data, 5, "Local recording")
 	entries.add_separator(data, 14, "Shared data")
 	entries.add_separator(data, 30, "Developer tools")
-	# Through the explorer, not `entries`: a lambda kept in the registry that captured the registry would be a
-	# RefCounted cycle, and the whole menu tree would outlive the game.
 	entries.add_check(&"game.developer", data, "Developer menu", func() -> void: set_developer(not ports.ui.hud.menu.registry.developer),
 		func() -> bool: return ports.ui.hud.menu.registry.developer, 80)
 
@@ -475,18 +419,29 @@ func build_places(menu: EdgeMenu) -> void:
 		graphics.lighting_chosen.connect(ports.ui.lighting.refresh_lighting)
 	graphics.embed(settings.close)
 	settings.add_page(SettingsWindow.GRAPHICS, graphics)
+	input_page = InputSettingsPage.new()
+	input_page.bind(read_input_state, write_input_state, ports.ui.remember_settings)
+	settings.add_page(SettingsWindow.INPUT, input_page)
 	if ports.ui.sound != null:
 		var sound_page := SoundPage.new()
 		sound_page.bind(ports.ui.sound.settings)
 		settings.add_page(SettingsWindow.SOUND, sound_page)
 	var keys: KeysDialog = commands.keys_page()
 	keys.embed(settings.close)
-	settings.add_page(SettingsWindow.KEYS, keys)
-	commands.open_keys = func() -> void: open_settings(SettingsWindow.KEYS)
+	settings.add_page(SettingsWindow.CLIENT, keys)
+	connection_page = ConnectionPage.new()
+	connection_page.bind(ports.session)
+	settings.add_page(SettingsWindow.CONNECTION, connection_page)
+	commands.open_keys = func() -> void: open_settings(SettingsWindow.CLIENT)
+	settings.copy_reset_asked.connect(commands.open_copy_reset)
 	settings.tab_shown.connect(func(tab: String) -> void:
 		if tab == SettingsWindow.GRAPHICS:
 			graphics.open(ports.ui.renderer_choice())
-		elif tab == SettingsWindow.KEYS:
+		elif tab == SettingsWindow.INPUT and input_page != null:
+			input_page.refresh()
+		elif tab == SettingsWindow.CONNECTION and connection_page != null:
+			connection_page.refresh()
+		elif tab == SettingsWindow.CLIENT:
 			commands.keys_page().open())
 	ports.ui.hud.add_overlay(settings)
 	DialogStack.join(settings, settings.close)
@@ -515,20 +470,53 @@ func build_places(menu: EdgeMenu) -> void:
 			ports.ui.hud.menu.registry.run(&"game.profile"))
 	ports.ui.hud.link.pressed.connect(func() -> void: ports.ui.hud.menu.registry.run(&"game.link"))
 
-## Game › How map requests work…: the guide's page on map requests (FEAT.463), made on first use.
+func read_input_state() -> Dictionary:
+	return {
+		&"sensitivity": camera_controller.mouse_sensitivity,
+		&"wheel_zoom": camera_controller.wheel_zoom_speed,
+		&"invert_y": camera_controller.mouse_invert_y,
+		&"invert_x": camera_controller.mouse_invert_x,
+		&"third_mouse_look": camera_controller.third_mouse_look,
+		&"touchpad_gestures": camera_controller.touchpad_gestures,
+		&"alt_left_orbit": camera_controller.alt_left_orbit,
+		&"relative_keys": camera_controller.third_keys.on,
+	}
+
+func write_input_state(key: StringName, value: Variant) -> void:
+	match key:
+		&"sensitivity": camera_controller.set_mouse_sensitivity(TypedRead.num_of(value, 1.0))
+		&"wheel_zoom": camera_controller.set_wheel_zoom_speed(TypedRead.num_of(value, 1.0))
+		&"invert_y": camera_controller.set_mouse_invert_y(TypedRead.flag_of(value, false))
+		&"invert_x": camera_controller.set_mouse_invert_x(TypedRead.flag_of(value, false))
+		&"third_mouse_look": camera_controller.set_third_mouse_look(TypedRead.flag_of(value, true))
+		&"touchpad_gestures": camera_controller.set_touchpad_gestures(TypedRead.flag_of(value, true))
+		&"alt_left_orbit": camera_controller.set_alt_left_orbit(TypedRead.flag_of(value, true))
+		&"relative_keys": camera_controller.third_keys.on = TypedRead.flag_of(value, true)
+
 func open_map_requests() -> void:
 	if map_requests == null:
 		map_requests = MapRequestsPage.new()
 		ports.ui.hud.add_child(map_requests)
 	map_requests.open()
 
-## Opens the Settings window on `tab` ("" for the one last shown).
 func open_settings(tab: String) -> void:
 	settings.open(tab)
 
+func open_keymap() -> void:
+	if keymap == null:
+		keymap = KeymapOverlay.new()
+		keymap.bindings = ports.ui.hud.bindings
+		keymap.edit_requested.connect(func() -> void: open_settings(SettingsWindow.CLIENT))
+		ports.ui.hud.add_popup(keymap)
+		DialogStack.join(keymap, keymap.close)
+	if keymap.visible:
+		keymap.close()
+		return
+	keymap.open()
+
 func load_key_layers() -> void:
 	var chosen: Dictionary = key_profile()
-	commands.load_rules("" if chosen.is_empty() else plays_of(chosen))
+	commands.load_rules("" if chosen.is_empty() else plays_of(chosen), "" if chosen.is_empty() else display_name_of(chosen))
 	lay_keys(chosen)
 
 func lay_keys(chosen: Dictionary) -> void:
@@ -550,22 +538,16 @@ func lay_keys(chosen: Dictionary) -> void:
 		for line: String in lines:
 			ports.ui.console.write_to("info", "Keys: " + line, HudStyle.markup_colour(&"text_dim"))
 
-## A profile was chosen to play: its keys, whatever MUME last called the character.
 func keys_for_profile() -> void:
 	_keys_seen = ""
 	load_key_layers()
 
-## MUME names the character in the game (ProfilesController.check_observed(), only while MMapper is
-## attached to it): the keys follow the character, when the name is another than before.
 func keys_follow(name_seen: String) -> void:
 	if name_seen.to_lower() == _keys_seen.to_lower():
 		return
 	_keys_seen = name_seen
 	load_key_layers()
 
-## Whose keys to lay: the profile played, unless MUME names a character it does not play. Then the
-## one other profile that plays that character; no profile's when none does (the client's keys alone);
-## and the played one when several do, which names nobody.
 func key_profile() -> Dictionary:
 	var played: Dictionary = ports.session.profile()
 	if _keys_seen.is_empty() or ports.session.profiles() == null:
@@ -585,8 +567,15 @@ func key_profile() -> Dictionary:
 static func plays_of(profile: Dictionary) -> String:
 	return ProfileStore.plays_of(profile).to_lower()
 
-## What Tab completes from in the command line, before the history: a word of each name in the room
-## (MUME takes any word of a name as its keyword), then the room's door names and its ways out.
+static func display_name_of(profile: Dictionary) -> String:
+	var named: String = str(profile.get("name", "")).strip_edges()
+	var slug: String = str(profile.get("slug", "")).strip_edges()
+	if not named.is_empty() and named != ProfileStore.NAMELESS:
+		return named
+	if slug.begins_with(ProfileStore.OFFLINE_PREFIX):
+		return "Offline"
+	return ProfileStore.plays_of(profile)
+
 func completion_words() -> PackedStringArray:
 	var words: PackedStringArray = []
 	for id: int in ports.session.room_chars.order:
@@ -595,20 +584,16 @@ func completion_words() -> PackedStringArray:
 			if plain.length() > 2 and plain not in ["the", "and"] and plain not in words:
 				words.append(plain)
 	if ports.map.catalogue() != null and ports.map.catalogue().rooms.has(ports.body_view.current):
-		# The doors as the Discovery setting offers them (MapDoorWord, FEAT.369).
 		var names: String = discovery.door_names() if discovery != null else DiscoveryOptions.DOOR_NAMES_FOUND
 		for direction: String in MapDoorWord.offered_ways(ports.map.catalogue(), ports.body_view.current, names):
 			var door: String = MapDoorWord.word(ports.map.catalogue(), ports.body_view.current, direction, names)
 			if door != MapDoorWord.ANY_DOOR and door not in words:
 				words.append(door)
-	# Every direction, whatever the room's ways out: a list of only the ways that exist would name the hidden ones.
 	for direction: String in CommandRunner.STEPS:
 		if direction not in words:
 			words.append(direction)
 	return words
 
-## Settings › Data and logs › Developer menu: puts the Developer submenu in the game menu, with its keys, and keeps
-## the choice.
 func set_developer(on: bool) -> void:
 	ports.ui.hud.menu.registry.set_developer(on)
 	ports.ui.remember_settings()

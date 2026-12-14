@@ -7,13 +7,14 @@ const LIFT: StringName = &"hud_popup_lift"
 const SIZE_CLASS: StringName = &"hud_window_class"
 const MAY_FOLD: StringName = &"hud_window_may_fold"
 const CLASSES: Dictionary[StringName, Dictionary] = {
-	&"compact": {"least": 320.0, "preferred": 400.0, "most": 480.0, "tall": 0.7},
-	&"list": {"least": 480.0, "preferred": 640.0, "most": 760.0, "tall": 0.8},
-	&"workspace": {"least": 720.0, "preferred": 920.0, "most": 1080.0, "tall": 0.8},
+	&"compact": {"least": 320.0, "preferred": 440.0, "most": 520.0, "tall": 0.78},
+	&"list": {"least": 480.0, "preferred": 880.0, "most": 1040.0, "tall": 0.92},
+	&"workspace": {"least": 720.0, "preferred": 1160.0, "most": 1360.0, "tall": 0.94},
 }
 const LEAST_ROWS: int = 6
 
 const BOTTOM_BAND: StringName = &"hud_bottom_band"
+const FILL: StringName = &"hud_window_fill"
 
 var hud: Hud
 var taken: Array[Control] = []
@@ -155,6 +156,9 @@ static func hud_of(node: Node) -> Hud:
 func place(panel: Control) -> void:
 	if not is_instance_valid(panel):
 		return
+	if panel.has_meta(FILL):
+		fill(panel)
+		return
 	if hud.screen == Vector2.ZERO and hud.is_inside_tree():
 		hud.layout()
 	HudStyle.window_type(panel)
@@ -179,15 +183,33 @@ func place(panel: Control) -> void:
 	panel.position = placed.position
 	panel.size = placed.size
 
+static func set_fill(panel: Control) -> void:
+	panel.set_meta(FILL, true)
+
+static func place_in(region: Rect2, wanted: Vector2) -> Rect2:
+	var extent := Vector2(maxf(wanted.x, region.size.x), maxf(wanted.y, region.size.y))
+	var corner: Vector2 = region.position + (region.size - extent) * 0.5
+	corner.x = maxf(corner.x, region.position.x)
+	corner.y = maxf(corner.y, region.position.y)
+	return Rect2(corner, extent)
+
 func fill(panel: Control) -> void:
 	if not is_instance_valid(panel):
 		return
+	if hud.screen == Vector2.ZERO and hud.is_inside_tree():
+		hud.layout()
 	HudStyle.window_type(panel)
 	var area: Rect2 = hud.window_area()
+	if panel.has_method(&"fit_room"):
+		panel.call(&"fit_room", area.size)
 	var wanted: Vector2 = fit_content(panel, area.size.y)
 	if not fits(wanted, area) and hud.roster_across():
-		area = low_in(hud.window_area(Vector2.ZERO, true), wanted)
-	var placed: Rect2 = hud.above_floor(SheetHost.place_in(area, wanted))
+		var over_area: Rect2 = hud.window_area(Vector2.ZERO, true)
+		if panel.has_method(&"fit_room"):
+			panel.call(&"fit_room", over_area.size)
+		wanted = fit_content(panel, over_area.size.y)
+		area = low_in(over_area, wanted)
+	var placed: Rect2 = hud.above_floor(place_in(area, wanted))
 	panel.position = placed.position
 	panel.size = placed.size
 

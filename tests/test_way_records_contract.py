@@ -1,10 +1,9 @@
-"""FIX.795 (steps 1 and 2): every way up or down is placed ONCE, by the rules (WayRules, run by bake/steps/bake_ways.gd), into the way records
+"""FIX.795 (steps 1 and 2): every way up or down is placed ONCE, by the rules (the ways step, bake/ways/land_ways.py), into the way records
 (data/world/ways.json.gz); the game and the bake's Python stages read them (WayRecords, bake/ways/way_records.py). Forbidden, ratchet 0 (principle
 1: one system, the old paths deleted):
 
   - src/runtime calling the rules (WayRules, GroundWays.plan(), RoomWays' placing functions, the plate search);
-  - any GDScript but WayRules calling the rules' entry (WayRules.placed_ways/placed_own) other than the bake's step and the dispatcher
-    RoomLayout.placed_ways();
+  - any GDScript but WayRules calling the rules' entry (WayRules.placed_ways/placed_own) other than the dispatcher RoomLayout.placed_ways();
   - a second reader of the records file (WayRecords and bake/ways/way_records.py are the two: one per language);
   - Python placing a way: a placement rule's name anywhere under bake/ or tools/ (the mirror that was bake/vertical_ways.py);
   - the old records: the shell header's `ways`, the plates' `openings`, TileStore.way_spot(), RoomGround.opening_spot().
@@ -14,7 +13,6 @@ room's frame (bake/ways/way_records.py RoomFrame, FIX.905).
 
     python3 -m unittest tests.test_way_records_contract
 """
-# reads: world
 import json
 import os
 import re
@@ -27,7 +25,6 @@ from bake.ways import way_records  # noqa: E402
 
 RULES = "bake/ways/way_rules.gd"
 DISPATCH = "bake/layout/room_layout.gd"
-BAKE_STEP = "bake/steps/bake_ways.gd"
 
 
 def files(top, ending):
@@ -65,7 +62,7 @@ class OnePlacer(unittest.TestCase):
 
     def test_only_the_bake_step_and_the_dispatcher_enter_the_rules(self):
         entry = re.compile(r"\bWayRules\.(placed_ways|placed_own)\(")
-        found = hits("src", ".gd", entry, (RULES, DISPATCH)) + hits("bake", ".gd", entry, (BAKE_STEP, DISPATCH, RULES)) + hits("tools", ".gd", entry)
+        found = hits("src", ".gd", entry, (RULES, DISPATCH)) + hits("bake", ".gd", entry, (DISPATCH, RULES)) + hits("tools", ".gd", entry)
         self.assertEqual(found, [])
 
     def test_one_reader_of_the_records_file_a_language(self):
@@ -82,7 +79,7 @@ class OnePlacer(unittest.TestCase):
 
     def test_the_fixtures_ways_are_the_python_steps(self):
         step = re.compile(r"\bfunc (file_of|write_gzip|_sides|records)\(|\bPROSE\b|\bWayHeights\.(of_records|put)\(|\bfunc (of_records|put|anchor_of)\(")
-        self.assertEqual([hit for hit in hits("bake", ".gd", step) if hit.startswith((BAKE_STEP + ":", "bake/ways/way_heights.gd:"))], [])
+        self.assertEqual([hit for hit in hits("bake", ".gd", step) if hit.startswith("bake/ways/way_heights.gd:")], [])
         called = re.compile(r"bake_ways\.gd\"\)|\bBAKE_WAYS\b|\bWayHeights\.(of_records|put)\(")
         self.assertEqual(hits("bake", ".gd", called) + hits("tools", ".gd", called) + hits("src", ".gd", called) + hits("tests", ".gd", called), [])
         given = re.compile(r"\bdef (base|taken)\(given|\bdef finish_ways\b|\bdef shell_input\(given")
@@ -152,7 +149,7 @@ class Records(unittest.TestCase):
         self.assertEqual([round(v, 2) for v in way_records.hole_box(a, cell)], [0.8, 1.1, 5.5, 2.9])
 
     def test_a_way_over_the_ground_or_an_arrow_has_no_opening_of_its_own(self):
-        end = {"at": [0.0, 0.0], "facing": 0.0, "size": [2.0, 2.0], "way": "steps", "placed_by": "ground", "ground": True}   # encode() gives it no shape
+        end = {"at": [0.0, 0.0], "facing": 0.0, "size": [2.0, 2.0], "way": "steps", "placed_by": "ground", "ground": True}
         a = way_records.anchor_of(end)
         self.assertIsNone(way_records.hole_box(a, way_records.RoomFrame((0.0, 0.0))))
         self.assertIsNone(way_records.piece_box("down", a, way_records.RoomFrame((0.0, 0.0))))
@@ -217,6 +214,49 @@ class Records(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.seat({"1": {"up": {"at": [0.0, 0.0], "way": "ladder", "ground": True}}},
                       {"1": {"up": {"at": [0.0, 0.0], "way": "hole", "ground": False}}})
+
+    def test_missing_way_pieces_do_not_fall_back_to_data_world(self):
+        import contextlib
+        import io
+        import tempfile
+        from bake.shared.store import Store
+        from bake.ways import way_export
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        store_path = os.path.join(folder.name, "empty.sqlite")
+        store = Store(store_path)
+        self.addCleanup(store.close)
+        with self.assertRaises(way_records.NoWayBake):
+            way_records.base(store.reader())
+        with self.assertRaises(way_records.NoWayBake):
+            way_records.taken(store)
+        self.assertFalse(hasattr(way_records, "last_world"))
+        out_dir = os.path.join(folder.name, "out")
+        with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(way_records.NoWayBake):
+            way_export.main(["export", "--out=" + out_dir, "--store=" + store_path])
+        self.assertFalse(os.path.exists(way_records.path_in(out_dir)))
+
+    def test_way_export_cli_writes_into_out_folder(self):
+        import contextlib
+        import io
+        import tempfile
+        from bake.shared import godot_variant
+        from bake.shared.store import Store
+        from bake.ways import way_export, way_pieces
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        store_path = os.path.join(folder.name, "pieces.sqlite")
+        store = Store(store_path)
+        self.addCleanup(store.close)
+        with store.tx() as tx:
+            way_pieces.put(tx, {"1": {"up": {"at": [0.0, 0.0], "way": "ladder", "ground": False}}}, {}, {})
+            tx.set_step(way_pieces.BY, "ran")
+        out_dir = os.path.join(folder.name, "out")
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(way_export.main(["export", "--out=" + out_dir, "--store=" + store_path]), 0)
+        written = way_records.path_in(out_dir)
+        self.assertTrue(os.path.isfile(written))
+        self.assertTrue(godot_variant.twin_holds(written))
 
 
 class StoredEnds(unittest.TestCase):

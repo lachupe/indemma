@@ -33,4 +33,4 @@ stand on its plate, so the rules' spot moves, once, where the spot is decided.
 
 ## Consequences
 293 front stairs move inward (0.2 median, 1.18 at most); the planes report's `front_stairs_unheld` should fall near zero for the block
-reason (census: bake/tools/stair_bounds_census.py). A hand's spot is the hand's. Rule check: tests/front_stairs_smoke.gd.
+reason (census: bake/tools/stair_bounds_census.py). A hand's spot is the hand's. Rule check: tests/test_front_stairs.py.

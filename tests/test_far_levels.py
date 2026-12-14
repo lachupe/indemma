@@ -1,4 +1,5 @@
 import glob
+import json
 import os
 import re
 import sys
@@ -14,6 +15,7 @@ from bake.surface import cover_field as cf, land_table
 from bake.far import far_levels as fl, far_levels_file as flf, far_packed
 from bake.shared import manifest  # noqa: E402
 from test_cover_field import made_up  # noqa: E402
+from far_draw_fake import Drawer, packet  # noqa: E402
 
 SMALL = (flf.level(16, 8, 2, 4), flf.level(64, 8, 2, 4))
 BOX = {"west": -23, "east": 46, "north": 9, "south": -44}
@@ -41,20 +43,9 @@ def json_tiles(command):
         return len(json.load(handle)["tiles"])
 
 
-class Drawer:
-    def __init__(self, most=None):
-        self.calls = []
-        self.most = most
-
-    def __call__(self, window, todo):
-        self.calls.append(list(todo))
-        out = {}
-        for key in todo[:self.most]:
-            level = fl.LEVELS[key[0]]
-            side = flf.side_of(level)
-            cover = np.frombuffer(fl.cover_pictures(window, key), np.uint8).reshape(cf.DRAWN_LAYERS, side, side, 4)
-            out[key] = np.concatenate([cover[k % cf.DRAWN_LAYERS] for k in range(level["passes"])]).tobytes()
-        return out, "test driver", "" if self.most is None else "stopped after %d" % self.most
+def same_packet(a, b):
+    return a[0] == b[0] and a[2] == b[2] and len(a[1]) == len(b[1]) and all(
+        n == m and x.dtype == y.dtype and x.shape == y.shape and np.array_equal(x, y) for (n, x), (m, y) in zip(a[1], b[1]))
 
 
 def tagged_rect(x, y, w=1.0, h=1.0):
@@ -70,30 +61,41 @@ def made_rows():
     return {"rooms": rooms, "feet": feet, "paths": paths, "paths_drawn": True}
 
 
-def made_water():
-    return {"reaches": [{"id": 1, "level": 2.0}, {"id": 2, "level": 1.5}, {"id": 3, "level": 9.0}],
-            "steps": [{"upper": 1, "lower": 2, "drop": 0.5}]}
-
-
 class World:
     def __init__(self, window):
         rng = np.random.default_rng(12)
         cols, rows = BOX["east"] - BOX["west"] + 1, BOX["north"] - BOX["south"] + 1
         self.window = window
-        self.height = rng.random((rows * 2, cols * 2)).astype(np.float16)
-        self.labels = np.zeros((rows * 4, cols * 4), np.int32)
-        self.labels[4:12, 4:40] = 1
-        self.labels[180:190, 240:260] = 3
-        self.runs = np.array([[5, 4, 30, 1], [6, 8, 4, -2], [185, 250, 6, 3]], np.int32)
-        self.values = np.arange(40, dtype=np.float16)
+        self.arrays = {
+            "height": (rng.random((rows * 2, cols * 2)).astype(np.float16), 2),
+            "classes": (rng.integers(0, 256, (rows * 2, cols * 2, 4), np.uint8), 2),
+            "sea": (rng.integers(0, 256, (rows * 2, cols * 2), np.uint8), 2),
+            "faces": (rng.integers(0, 256, (rows * 2, cols * 2, 2), np.uint8), 2),
+            "land.country": (rng.integers(0, 256, (rows, cols, 4), np.uint8), 1),
+            "land.owned": (rng.integers(0, 256, (rows, cols, 4), np.uint8), 1),
+        }
+        for name in ("grounds", "roads", "offsets", "cover_base", "cover_region"):
+            self.arrays["fields." + name] = (rng.integers(0, 256, (rows, cols, 4), np.uint8), 1)
         self.rows = made_rows()
-        self.water = made_water()
-        self.shared = {"spec.world": "a"}
+        self.shared = {"box": "a"}
+
+    def copy(self):
+        other = World.__new__(World)
+        w = self.window
+        other.window = cf.Window(w.base.copy(), w.accent.copy(), w.region.copy(), w.left, w.top)
+        other.arrays = {name: (array.copy(), per) for name, (array, per) in self.arrays.items()}
+        other.rows = json.loads(json.dumps(self.rows))
+        other.shared = dict(self.shared)
+        return other
+
+    def cell(self, name, x, y):
+        array, per = self.arrays[name]
+        return array[(BOX["north"] - y) * per:(BOX["north"] - y + 1) * per, (x - BOX["west"]) * per:(x - BOX["west"] + 1) * per]
 
     def reads(self):
         left, top = BOX["west"], -BOX["north"]
-        return fl.Reads(all_land(), self.window, {"height": fl.Grid(self.height, left, top, 2), "water": fl.Grid(self.labels, left, top, 4)},
-                        fl.Runs(self.runs, self.values, left, top, 4), fl.Rows(self.rows), fl.Water(self.water), self.shared)
+        grids = {name: fl.Grid(array, left, top, per) for name, (array, per) in self.arrays.items()}
+        return fl.Reads(all_land(), self.window, grids, fl.Rows(self.rows), self.shared)
 
 
 class FarLevels(unittest.TestCase):
@@ -150,38 +152,206 @@ class FarLevels(unittest.TestCase):
         want = cf.at_points(self.window, np.full(side, middle[3]), rows, land_table.FAR_FADE)
         self.assertTrue(np.array_equal(got[:, :, 3, :].transpose(1, 0, 2).reshape(side, cf.DRAWN_BYTES), want[:, :cf.DRAWN_BYTES]))
 
-    def test_a_warm_run_starts_no_drawing_and_an_edit_redraws_only_the_tiles_its_window_reaches(self):
+    def expected(self, before, after, keys):
+        a, b = before.reads(), after.reads()
+        return sorted(k for k in keys if not same_packet(packet(a, k), packet(b, k)))
+
+    def edits(self, world):
+        x, y = BOX["west"] + 3 + 5 * 7, BOX["north"] - 2 - 5 * 5
+        tint = lambda w: w.rows["rooms"]["5"].__setitem__("tt", [0.1, 0.2, 0.3, 1.0])
+        lost, self.unsampled = self.lost_cover_cell(world)
+        return [
+            ("a visible room", lambda w: (tint(w), w.cell("fields.grounds", x, y).__setitem__(Ellipsis, 7)), True),
+            ("a hidden room", lambda w: w.rows["rooms"]["3"].__setitem__("tt", [0.9, 0.1, 0.1, 1.0]), False),
+            ("a tint the raster quantizes away", lambda w: w.rows["rooms"]["4"].__setitem__("tt", [0.5, 0.5, 0.5001, 1.0]), False),
+            ("the cover", lambda w: w.window.base.__setitem__((30, 40), w.window.base[30, 40] ^ 1), True),
+            ("a cover cell no picture samples", lambda w: w.window.base.__setitem__(lost, w.window.base[lost] ^ 0xFF), None),
+            ("a plate", lambda w: w.cell("land.owned", x + 2, y).__setitem__(Ellipsis, 0), True),
+            ("a water room", lambda w: w.cell("classes", x - 3, y + 1).__setitem__((Ellipsis, 2), 255), True),
+            ("the sea", lambda w: w.cell("sea", x - 3, y + 1).__setitem__(Ellipsis, 255), True),
+            ("the heights", lambda w: w.cell("height", x, y - 4).__setitem__(Ellipsis, 7.0), True),
+            ("the faces", lambda w: w.cell("faces", x + 9, y).__setitem__(Ellipsis, 3), True),
+            ("a road", lambda w: w.cell("fields.roads", x + 1, y).__setitem__(Ellipsis, 48), True),
+            ("a room moved", lambda w: (w.cell("fields.grounds", x, y).__setitem__(Ellipsis, 0),
+                                        w.cell("fields.grounds", x + 30, y - 20).__setitem__(Ellipsis, 7)), True),
+            ("a room deleted", lambda w: (w.rows["rooms"].pop("6"), w.cell("fields.grounds", BOX["west"] + 45, BOX["north"] - 32).__setitem__(Ellipsis, 0)),
+             True),
+            ("cosmetic fields", lambda w: (w.rows["rooms"]["1"].__setitem__("made", "2026-12-13"), w.rows.__setitem__("dated", "today")), False),
+            ("the same value written again", lambda w: w.cell("fields.offsets", x, y).__setitem__(Ellipsis, w.cell("fields.offsets", x, y).copy()), False),
+        ]
+
+    def lost_cover_cell(self, world):
+        reads = world.reads()
+        window = world.window
+        for key in fl.tiles_of(all_land()):
+            c0, c1, r0, r1 = fl.cell_rect(fl.LEVELS[key[0]], key[1], key[2], cf.REACH)
+            ring = [(r, c) for c in range(c0, c1) for r in (r0, r1 - 1)] + [(r, c) for r in range(r0, r1) for c in (c0, c1 - 1)]
+            before = fl.cover_pictures(window, key)
+            for r, c in ring:
+                j, i = r - window.top, c - window.left
+                if not (0 <= j < window.base.shape[0] and 0 <= i < window.base.shape[1]):
+                    continue
+                edited = world.copy()
+                edited.window.base[j, i] ^= 0xFF
+                if fl.cover_pictures(edited.window, key) == before and edited.reads().window(key) != reads.window(key):
+                    return (j, i), key
+        self.fail("no cover cell inside a tile's window and outside its pictures")
+
+    def test_an_edit_draws_exactly_the_tiles_whose_shader_inputs_changed_and_incremental_equals_cold(self):
         world = World(self.window)
-        draw = Drawer()
-        first = fl.build(world.reads(), draw, store=self.store, say=lambda line: None)
-        self.assertEqual(len(draw.calls), 1)
-        self.assertEqual(sorted(first), sorted(fl.tiles_of(all_land())))
+        keys = fl.tiles_of(all_land())
+        first = Drawer()
+        fl.build(world.reads(), first, store=self.store, say=lambda line: None)
+        self.assertEqual(sorted(first.calls[0]), sorted(keys))
         self.assertEqual(self.redrawn(world), [])
-        every = len(fl.tiles_of(all_land()))
-        edits = {
-            "cover": lambda w: w.window.base.__setitem__((30, 40), w.window.base[30, 40] ^ 1),
-            "height": lambda w: w.height.__setitem__((60, 70), 7.0),
-            "fine water": lambda w: w.labels.__setitem__((100, 100), 2),
-            "sheet": lambda w: w.values.__setitem__(slice(0, 1), 3.0),
-            "room": lambda w: w.rows["rooms"]["5"].__setitem__("tt", [0.1, 0.2, 0.3, 1.0]),
-            "foot": lambda w: w.rows["feet"]["hall"].__setitem__("kind", 3),
-            "reach": lambda w: w.water["reaches"][2].__setitem__("level", 9.5),
-        }
-        for name, edit in edits.items():
-            world.window = cf.Window(world.window.base.copy(), world.window.accent, world.window.region, world.window.left, world.window.top)
-            world.values = world.values.copy()
-            edit(world)
-            redrawn = self.redrawn(world)
-            self.assertTrue(0 < len(redrawn) < every, "%s: %d of %d tiles" % (name, len(redrawn), every))
-        world.rows["rooms"]["new"] = {"k": -1, "z": 0, "r": tagged_rect(BOX["west"] + 60, BOX["north"] - 40)}
-        for record in world.rows["rooms"].values():
-            record["k"] = record["k"] + 1
-        renumbered = self.redrawn(world)
-        self.assertTrue(0 < len(renumbered) < every, "a room added renumbers every rank: %d of %d tiles" % (len(renumbered), every))
-        world.rows["rooms"]["up"]["tt"] = [0.0, 0.0, 0.0, 1.0]
-        self.assertEqual(self.redrawn(world), [], "a room off the ground storey is no input")
-        world.shared = {"spec.world": "b"}
-        self.assertEqual(len(self.redrawn(world)), every)
+        for name, edit, visible in self.edits(world):
+            after = world.copy()
+            edit(after)
+            want = self.expected(world, after, keys)
+            if visible is None:
+                self.assertNotIn(self.unsampled, want, name)
+            else:
+                self.assertEqual(bool(want), visible, "%s: %d tiles' inputs changed" % (name, len(want)))
+            self.assertLess(len(want), len(keys), name)
+            self.assertEqual(sorted(self.redrawn(after)), want, name)
+            world = after
+        incremental = fl.build(world.reads(), Drawer(), store=self.store, say=lambda line: None)
+        from bake.shared import store as store_mod
+        cold = fl.build(world.reads(), Drawer(), store=store_mod.Store(os.path.join(self.tmp.name, "cold.sqlite")), say=lambda line: None)
+        self.assertEqual(sorted(incremental), sorted(cold))
+        self.assertTrue(all(incremental[k] == cold[k] for k in cold))
+
+    def test_a_stopped_draw_resumes_with_the_tiles_it_did_not_draw(self):
+        world = World(self.window)
+        fl.build(world.reads(), Drawer(), store=self.store, say=lambda line: None)
+        after = world.copy()
+        after.arrays["height"][0][:, :] += np.float16(1.0)
+        want = self.expected(world, after, fl.tiles_of(all_land()))
+        stopped = Drawer(most=3)
+        with self.assertRaises(RuntimeError):
+            fl.build(after.reads(), stopped, store=self.store, say=lambda line: None)
+        self.assertEqual(sorted(stopped.calls[0]), want)
+        self.assertEqual(sorted(self.redrawn(after)), sorted(stopped.calls[0][3:]))
+        self.assertEqual(self.redrawn(after), [])
+
+    def cold_on(self, world, driver):
+        from bake.shared import store as store_mod
+        return fl.build(world.reads(), Drawer(driver=driver), store=store_mod.Store(os.path.join(self.tmp.name, "cold-%s.sqlite" % len(driver))),
+                        say=lambda line: None)
+
+    def test_another_driver_at_planning_draws_every_tile_again_though_no_input_changed(self):
+        world = World(self.window)
+        keys = fl.tiles_of(all_land())
+        fl.build(world.reads(), Drawer(), store=self.store, say=lambda line: None)
+        other = Drawer(driver="another driver")
+        blobs = fl.build(world.reads(), other, store=self.store, say=lambda line: None)
+        self.assertEqual([sorted(call) for call in other.calls], [sorted(keys)])
+        self.assertEqual(blobs, self.cold_on(world, "another driver"))
+        again = Drawer(driver="another driver")
+        fl.build(world.reads(), again, store=self.store, say=lambda line: None)
+        self.assertEqual(again.calls, [])
+
+    def test_the_plan_on_another_driver_lists_every_tile_and_writes_nothing(self):
+        world = World(self.window)
+        keys = fl.tiles_of(all_land())
+        fl.build(world.reads(), Drawer(), store=self.store, say=lambda line: None)
+        seq = self.store.db.execute("SELECT value FROM meta WHERE name='seq'").fetchone()
+        said = []
+        self.assertEqual(fl.build(world.reads(), Drawer(), store=self.store, say=said.append, plan_only=True), [])
+        said = []
+        dirty = fl.build(world.reads(), Drawer(driver="another driver"), store=self.store, say=said.append, plan_only=True)
+        self.assertEqual(sorted(dirty), sorted(keys))
+        self.assertIn("ctx driver %d" % len(keys), said[0])
+        self.assertIn("draws on another driver; the kept tiles were drawn on test driver", "\n".join(said))
+        self.assertEqual(self.store.db.execute("SELECT value FROM meta WHERE name='seq'").fetchone(), seq)
+
+    def test_a_failed_draw_that_wrote_every_tile_on_a_new_driver_keeps_no_old_tile_beside_them(self):
+        world = World(self.window)
+        fl.build(world.reads(), Drawer(), store=self.store, say=lambda line: None)
+
+        class Fails(Drawer):
+            def __call__(self, field, todo):
+                got, drew, _ = Drawer.__call__(self, field, todo)
+                return got, drew, "the harness exited 1"
+
+        with self.assertRaises(RuntimeError) as failed:
+            fl.build(world.reads(), Fails(driver="another driver"), store=self.store, say=lambda line: None)
+        self.assertIn("the harness exited 1", str(failed.exception))
+        rerun = Drawer(driver="another driver")
+        blobs = fl.build(world.reads(), rerun, store=self.store, say=lambda line: None)
+        self.assertEqual(rerun.calls, [])
+        self.assertEqual(blobs, self.cold_on(world, "another driver"))
+
+    def test_a_draw_on_another_driver_than_planned_keeps_none_of_its_tiles(self):
+        world = World(self.window)
+        keys = fl.tiles_of(all_land())
+        fl.build(world.reads(), Drawer(), store=self.store, say=lambda line: None)
+        after = world.copy()
+        after.cell("fields.grounds", BOX["west"] + 10, BOX["north"] - 10)[...] = 1
+        want = self.expected(world, after, keys)
+        with self.assertRaises(RuntimeError) as failed:
+            fl.build(after.reads(), Drawer(drew="a swapped driver"), store=self.store, say=lambda line: None)
+        self.assertIn("drew on a swapped driver, the run was planned on test driver", str(failed.exception))
+        self.assertEqual(sorted(self.redrawn(after)), want)
+        with self.assertRaises(RuntimeError):
+            fl.build(after.reads(), Drawer(driver="another driver", drew="a swapped driver", most=2), store=self.store, say=lambda line: None)
+        rerun = Drawer(driver="another driver")
+        blobs = fl.build(after.reads(), rerun, store=self.store, say=lambda line: None)
+        self.assertEqual(sorted(rerun.calls[0]), sorted(keys))
+        self.assertEqual(blobs, self.cold_on(after, "another driver"))
+
+    def test_every_footprint_holds_the_shaders_farthest_read(self):
+        shader = {2: {"height": 203.7, "classes": 133.5, "sea": 20, "faces": 17, "land.rock": 27, "land.owned": 10, "fields.grounds": 25.8,
+                      "fields.roads": 24, "fields.cover_region": 16},
+                  8: {"height": 203.7, "classes": 133.5, "sea": 20, "faces": 23, "land.rock": 27, "land.owned": 16, "fields.grounds": 16,
+                      "fields.roads": 24, "fields.cover_region": 16},
+                  32: {"height": 203.7, "classes": 293.5, "sea": 44, "faces": 47, "land.rock": 27, "land.owned": 40, "fields.grounds": 16,
+                       "fields.roads": 24, "fields.cover_region": 16}}
+        unit = fl.CELL / 2
+        grids = {name: fl.Grid(np.zeros((1244, 2644) if name in ("classes", "sea") else (622, 1322), np.uint8), 0, 0,
+                               2 if name in ("classes", "sea") else 1) for name in ("classes", "sea", "land.rock", "land.owned",
+                                                                                     "fields.grounds", "fields.roads", "fields.cover_region")}
+        self.assertEqual(unit, 8.0)
+        for level in self.levels:
+            reach = fl.reaches(level, grids)
+            for name, far in shader[int(level["texel"])].items():
+                self.assertGreaterEqual(reach[name], far, "%s at texel %d" % (name, level["texel"]))
+
+    def test_the_plan_names_the_changed_parts_and_rooms_and_writes_nothing(self):
+        world = World(self.window)
+        fl.build(world.reads(), Drawer(), store=self.store, say=lambda line: None)
+        x, y = BOX["west"] + 3 + 5 * 7, BOX["north"] - 2 - 5 * 5
+        world.rows["rooms"]["5"]["tt"] = [0.1, 0.2, 0.3, 1.0]
+        world.cell("fields.grounds", x, y)[...] = 7
+        said = []
+        seq = self.store.db.execute("SELECT value FROM meta WHERE name='seq'").fetchone()
+        dirty = fl.build(world.reads(), Drawer(), store=self.store, say=said.append, plan_only=True)
+        self.assertEqual(self.store.db.execute("SELECT value FROM meta WHERE name='seq'").fetchone(), seq)
+        self.assertTrue(dirty)
+        self.assertIn("window fields.grounds %d" % len(dirty), said[0])
+        lines = [line for line in said if line.startswith("  ")]
+        self.assertEqual(len(lines), len(dirty))
+        self.assertTrue(all("rooms changed here: 5" in line for line in lines))
+        self.assertEqual(sorted(self.redrawn(world)), sorted(dirty))
+
+    def test_only_what_the_draw_binds_keys_a_tile(self):
+        handed = fl.Handed.__new__(fl.Handed)
+        handed.meta = {"box": dict(BOX), "height": {"detail_baked": True, "file": "height.bin"}, "surface": {}}
+        handed.box = handed.meta["box"]
+        before = handed.shared()
+        handed.meta.update({"made": "2026-12-13", "rooms": 9, "water": {"rooms": [1]}, "height_fine": {"points_per_cell": 4}})
+        handed.meta["height"]["sha256"] = "x"
+        self.assertEqual(handed.shared(), before)
+        handed.box["east"] += 1
+        self.assertNotEqual(handed.shared(), before)
+
+    def test_the_draw_records_no_packing_code(self):
+        from bake.shared import code_ran
+        fl.build(World(self.window).reads(), Drawer(), store=self.store, say=lambda line: None)
+        state = self.store.db.execute("SELECT code FROM step WHERE name=?", (fl.STEP,)).fetchone()[0]
+        recorded = code_ran.load(self.store.reader(), fl.STEP, state.partition("|")[0])
+        self.assertTrue(any(path.endswith("far_levels.py") for path in recorded))
+        self.assertFalse(any("far_packed" in path for path in recorded))
 
     def test_a_harness_that_stops_keeps_what_it_drew_and_the_rerun_draws_the_rest(self):
         world = World(self.window)
@@ -216,39 +386,74 @@ class FarLevels(unittest.TestCase):
         finally:
             far_packed.MIP_RULE, far_packed.pack_drawn = rule, pack
 
-    def test_the_harness_runs_on_the_table_method_with_time_for_every_tile(self):
+    def harness(self, status, driver="test driver"):
+        seen = []
+
+        def call(command, cwd=None, env=None):
+            jobs = next(part.split("=", 1)[1] for part in command if part.startswith("--jobs="))
+            seen.append((command, env, json_tiles(command)))
+            if driver:
+                with open(os.path.join(jobs, "driver.json"), "w") as handle:
+                    json.dump({"driver": driver}, handle)
+            return 0 if seen[-1][2] == 0 else status
+        return seen, call
+
+    def test_the_harness_names_the_driver_first_then_draws_on_the_table_method_with_time_for_every_tile(self):
         first = self.build(self.window, Drawer())
         edited = cf.Window(self.window.base.copy(), self.window.accent, self.window.region, self.window.left, self.window.top)
         edited.base[30, 40] = edited.base[30, 40] ^ 1
-        seen = []
-        allows, call = fl.machine_allows, fl.subprocess.call
-        fl.machine_allows = lambda: True
-        fl.subprocess.call = lambda command, cwd=None, env=None: seen.append((command, env, json_tiles(command))) or 7
+        seen, call = self.harness(7)
+        allows, real = fl.machine_allows, fl.subprocess.call
+        fl.machine_allows, fl.subprocess.call = lambda: True, call
         try:
             with self.assertRaises(RuntimeError):
-                self.build(edited, fl.godot_draw(self.tmp.name, {}))
+                self.build(edited, fl.GodotDraw(self.tmp.name, {}))
         finally:
-            fl.machine_allows, fl.subprocess.call = allows, call
+            fl.machine_allows, fl.subprocess.call = allows, real
         self.assertTrue(first)
-        self.assertEqual(len(seen), 1)
-        command, env, todo = seen[0]
+        self.assertEqual([todo for _, _, todo in seen][0], 0)
+        self.assertEqual(len(seen), 2)
+        command, env, todo = seen[1]
         self.assertIn("--method=" + land_table.FAR_METHOD, command)
         self.assertGreater(todo, 0)
         self.assertGreaterEqual(int(env["GODOT_SLOT_TIMEOUT"]), fl.harness_seconds(todo))
         self.assertIn("--timeout=%d" % fl.harness_seconds(todo), command)
 
-    def test_a_machine_without_far_tiles_replays_and_fails_only_on_a_tile_to_draw(self):
-        first = self.build(self.window, Drawer())
+    def test_a_plan_asks_the_harness_for_the_driver_once_and_draws_nothing(self):
+        self.build(self.window, Drawer())
+        seen, call = self.harness(0, driver="another driver")
+        allows, real = fl.machine_allows, fl.subprocess.call
+        fl.machine_allows, fl.subprocess.call = lambda: True, call
+        try:
+            dirty = fl.build(World(self.window).reads(), fl.GodotDraw(self.tmp.name, {}), store=self.store, say=lambda line: None, plan_only=True)
+        finally:
+            fl.machine_allows, fl.subprocess.call = allows, real
+        self.assertEqual([todo for _, _, todo in seen], [0])
+        self.assertEqual(sorted(dirty), sorted(fl.tiles_of(all_land())))
+
+    def test_a_harness_that_names_no_driver_stops_the_step_before_it_plans(self):
+        seen, call = self.harness(0, driver="")
+        allows, real = fl.machine_allows, fl.subprocess.call
+        fl.machine_allows, fl.subprocess.call = lambda: True, call
+        try:
+            with self.assertRaises(RuntimeError) as failed:
+                self.build(self.window, fl.GodotDraw(self.tmp.name, {}))
+        finally:
+            fl.machine_allows, fl.subprocess.call = allows, real
+        self.assertIn("no GPU driver", str(failed.exception))
+        self.assertEqual(self.store.db.execute("SELECT COUNT(*) FROM step WHERE name=?", (fl.STEP,)).fetchone()[0], 0)
+
+    def test_a_machine_without_far_tiles_refuses_in_one_line_before_it_plans(self):
+        self.build(self.window, Drawer())
         allows = fl.machine_allows
         fl.machine_allows = lambda: False
         try:
-            self.assertEqual(self.build(self.window, fl.godot_draw(self.tmp.name, {})), first)
-            edited = cf.Window(self.window.base.copy(), self.window.accent, self.window.region, self.window.left, self.window.top)
-            edited.base[30, 40] = edited.base[30, 40] ^ 1
-            with self.assertRaises(SystemExit) as failed:
-                self.build(edited, fl.godot_draw(self.tmp.name, {}))
-            self.assertIn(fl.MACHINE_KEY, str(failed.exception))
-            self.assertEqual(len(str(failed.exception).splitlines()), 1)
+            for plan_only in (False, True):
+                with self.assertRaises(SystemExit) as failed:
+                    fl.build(World(self.window).reads(), fl.GodotDraw(self.tmp.name, {}), store=self.store, say=lambda line: None,
+                             plan_only=plan_only)
+                self.assertIn(fl.MACHINE_KEY, str(failed.exception))
+                self.assertEqual(len(str(failed.exception).splitlines()), 1)
         finally:
             fl.machine_allows = allows
 
@@ -321,6 +526,25 @@ class Rules(unittest.TestCase):
         handed = fl.Handed.__new__(fl.Handed)
         with self.assertRaises(KeyError):
             handed.named("paint.bin")
+
+    def test_the_recipe_declares_every_file_the_step_reads_and_writes(self):
+        from bake import recipe
+        code = recipe.RELEASE_STEPS["8f"]
+        read = {name for source, name in code.reads if source != "store" and (source, name) == recipe.world_file(name)}
+        self.assertEqual(sorted((set(fl.FILE_READS) | set(fl.LOADED_UNDRAWN)) - read), [])
+        self.assertEqual(sorted(name for name in code.writes if isinstance(name, str)), [flf.PART_NAME % index for index in range(flf.PARTS)])
+
+    def test_the_parts_are_written_into_the_out_folder_alone(self):
+        blobs = {(0, 0, 0): b"x" * 64}
+        with tempfile.TemporaryDirectory() as folder:
+            out = os.path.join(folder, "out")
+            fl.export(out, blobs, lambda line: None)
+            self.assertEqual(sorted(os.listdir(out)), [flf.PART_NAME % index for index in range(flf.PARTS)])
+            self.assertEqual(os.listdir(folder), ["out"])
+
+    def test_the_step_takes_its_input_and_output_folders_by_name(self):
+        with self.assertRaises(SystemExit):
+            fl.main([])
 
     def test_every_part_is_a_declared_output(self):
         for index in range(flf.PARTS):

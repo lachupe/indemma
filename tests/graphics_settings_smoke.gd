@@ -152,14 +152,17 @@ func check_presets() -> void:
 	check(GraphicsSettings.PRESETS.values().all(func(each: Dictionary) -> bool: return float(each["scale"]) in RendererChoice.SCALE_CHOICES),
 		"every preset's render scale is a row of the picker (FIX.591)")
 	check(GraphicsSettings.PRESETS["laptop"] == {"scale": 0.7, "fps": 30, "shadows": false, "props": "near", "trees": "light",
-		"tree_shadows": "off", "land": "low", "fine": false, "water": "plain", "clouds": "flat", "cascades": 2, "cache_max": 3072},
-		"Laptop: 70 %, 30 fps, no shadows, props near, the light level, no tree shadows, land low, no fine ground, plain water, 2 cascades, a 3 GB room cache")
+		"tree_shadows": "off", "land": "low", "fine": false, "water": "plain", "clouds": "flat", "atmosphere": "classic",
+		"cascades": 2, "cache_max": 3072},
+		"Laptop: 70 %, 30 fps, no shadows, props near, the light level, no tree shadows, land low, no fine ground, plain water, classic atmosphere, 2 cascades, a 3 GB room cache")
 	check(GraphicsSettings.PRESETS["balanced"] == {"scale": 0.75, "fps": 60, "shadows": true, "props": "normal", "trees": "full",
-		"tree_shadows": "near", "land": "medium", "fine": true, "water": "low", "clouds": "flat", "cascades": 2, "cache_max": 0},
-		"Balanced: 75 %, 60 fps, shadows, props normal, the full level, tree shadows near, land medium, fine ground, water low, 2 cascades")
+		"tree_shadows": "near", "land": "medium", "fine": true, "water": "low", "clouds": "flat", "atmosphere": "enhanced",
+		"cascades": 2, "cache_max": 0},
+		"Balanced: 75 %, 60 fps, shadows, props normal, the full level, tree shadows near, land medium, fine ground, water low, enhanced atmosphere, 2 cascades")
 	check(GraphicsSettings.PRESETS["full"] == {"scale": 1.0, "fps": 0, "shadows": true, "props": "far", "trees": "full",
-		"tree_shadows": "all", "land": "high", "fine": true, "water": "high", "clouds": "volumetric", "cascades": 4, "cache_max": 0},
-		"Full: 100 %, no cap, shadows, props far, trees 2k, every tree's shadow, land high, fine ground, water high, volumetric clouds, 4 cascades")
+		"tree_shadows": "all", "land": "high", "fine": true, "water": "high", "clouds": "volumetric", "atmosphere": "enhanced",
+		"cascades": 4, "cache_max": 0},
+		"Full: 100 %, no cap, shadows, props far, trees 2k, every tree's shadow, land high, fine ground, water high, volumetric clouds, enhanced atmosphere, 4 cascades")
 	for name: String in GraphicsSettings.PRESETS:
 		check(GraphicsSettings.store_preset(name, PATH), "%s is written" % name)
 		var rows: Dictionary = GraphicsSettings.preset_rows(PATH)
@@ -167,7 +170,8 @@ func check_presets() -> void:
 		check(is_equal_approx(float(rows["scale"]), float(preset["scale"])) and rows["fps"] == preset["fps"]
 			and rows["shadows"] == preset["shadows"] and rows["props"] == preset["props"] and rows["trees"] == preset["trees"]
 			and rows["tree_shadows"] == preset["tree_shadows"] and rows["land"] == preset["land"] and rows["fine"] == preset["fine"]
-			and rows["water"] == preset["water"] and rows["clouds"] == preset["clouds"] and rows["cascades"] == preset["cascades"] and rows["cache_max"] == preset["cache_max"],
+			and rows["water"] == preset["water"] and rows["clouds"] == preset["clouds"] and rows["atmosphere"] == preset["atmosphere"]
+			and rows["cascades"] == preset["cascades"] and rows["cache_max"] == preset["cache_max"],
 			"%s sets its rows: %s" % [name, str(rows)])
 		check(GraphicsSettings.preset_of(rows) == name, "and the rows read as %s" % name)
 	GraphicsSettings.write_prop_detail("near", PATH)
@@ -508,9 +512,10 @@ func check_menu() -> void:
 	if dialog == null:
 		app.queue_free()
 		return
-	check(dialog.pickers.keys() == ["preset", "renderer", "window", "size", "fps", "dim", "scale", "dynamic_scale", "textures", "characters", "full_textures", "warm", "shadows", "cascades", "props", "trees",
-		"tree_shadows", "water", "features", "barrier", "land", "land_mesh", "fine", "clouds", "land_light", "ssao", "ssil", "sdfgi", "sdfgi_occlusion",
-		"sdfgi_sky", "sdfgi_energy", "ambient_fill"],
+	check(dialog.pickers.keys() == ["preset", "renderer", "window", "size", "fps", "dim", "scale", "dynamic_scale",
+		"textures", "characters", "full_textures", "warm", "shadows", "cascades", "props", "trees",
+		"tree_shadows", "water", "features", "barrier", "land", "land_mesh", "fine", "atmosphere", "clouds",
+		"land_light", "ssao", "ssil", "sdfgi", "sdfgi_occlusion", "sdfgi_sky", "sdfgi_energy", "ambient_fill"],
 		"its rows: %s" % str(dialog.pickers.keys()))
 	dialog.path = PATH
 	# The test's own settings file: what "the game runs with" is read afresh from it (FEAT.432).
@@ -589,9 +594,37 @@ func check_menu() -> void:
 	check(not GraphicsSettings.write_land_light("shiny", PATH), "an unoffered land light is refused")
 	dialog.picked("land_light", (dialog.values["land_light"] as Array).find("map"))
 	check(GraphicsSettings.land_light_in(PATH) == "map", "land light Map is stored")
+	check(GraphicsSettings.atmosphere_in(PATH + ".none") == "enhanced", "atmosphere defaults to enhanced in the POC")
+	check(GraphicsSettings.atmosphere_for("enhanced", "gl_compatibility") == "classic"
+		and GraphicsSettings.atmosphere_for("enhanced", "forward_plus") == "enhanced"
+		and GraphicsSettings.atmosphere_for("enhanced", "mobile") == "enhanced", "enhanced atmosphere falls back to classic on Compatibility")
+	check(not GraphicsSettings.write_atmosphere("bloomy", PATH), "an unoffered atmosphere choice is refused")
+	dialog.picked("atmosphere", (dialog.values["atmosphere"] as Array).find("classic"))
+	check(GraphicsSettings.atmosphere_in(PATH) == "classic", "atmosphere Classic is stored")
+	dialog.picked("atmosphere", (dialog.values["atmosphere"] as Array).find("enhanced"))
+	check(GraphicsSettings.atmosphere_in(PATH) == "enhanced", "atmosphere Enhanced is stored")
+	var atmo_env := Environment.new()
+	check(GraphicsSettings.apply_atmosphere(atmo_env, "enhanced", "forward_plus")
+		and atmo_env.tonemap_mode == Environment.TONE_MAPPER_AGX
+		and atmo_env.glow_enabled and atmo_env.ssao_enabled and atmo_env.ssr_enabled and not atmo_env.ssil_enabled,
+		"enhanced atmosphere enables AgX, glow, SSAO and SSR without SSIL on Forward+")
+	check(GraphicsSettings.PRESETS["minimum"]["atmosphere"] == "classic"
+		and GraphicsSettings.PRESETS["laptop"]["atmosphere"] == "classic"
+		and GraphicsSettings.PRESETS["balanced"]["atmosphere"] == "enhanced"
+		and GraphicsSettings.PRESETS["full"]["atmosphere"] == "enhanced",
+		"minimum and laptop presets keep Classic atmosphere while balanced and full enable Enhanced")
+	check(GraphicsSettings.apply_atmosphere(atmo_env, "enhanced", "mobile")
+		and atmo_env.tonemap_mode == Environment.TONE_MAPPER_AGX
+		and atmo_env.glow_enabled and not atmo_env.ssr_enabled,
+		"enhanced atmosphere keeps AgX and glow without SSR on Mobile")
+	check(not GraphicsSettings.apply_atmosphere(atmo_env, "classic", "forward_plus")
+		and atmo_env.tonemap_mode == Environment.TONE_MAPPER_LINEAR
+		and not atmo_env.glow_enabled and not atmo_env.ssr_enabled,
+		"classic atmosphere restores linear tone mapping without glow or SSR")
 	var lighting := MapLighting.new()
 	var sky := Environment.new()
 	lighting.environment = sky
+	lighting.atmosphere_enhanced = false
 	lighting.land_natural = true
 	lighting.apply_land_light()
 	check(sky.ambient_light_source == Environment.AMBIENT_SOURCE_BG and sky.ambient_light_sky_contribution > 0.0,

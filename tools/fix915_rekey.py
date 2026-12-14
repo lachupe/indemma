@@ -66,13 +66,13 @@ def old_fingerprint_keys(mm):
     groups, wider, out = collections.defaultdict(list), collections.defaultdict(list), {}
     for i, room in mm.items():
         if not room.get('server'):
-            groups[digest(keys.fingerprint_text(mm, i))].append(i)
+            groups[digest(keys.map_fingerprint_text(mm, i))].append(i)
     for own, ids in groups.items():
         if len(ids) == 1:
             out['fp:' + own] = ids[0]
         else:
             for i in ids:
-                wider[digest(keys.fingerprint_text(mm, i, True))].append(i)
+                wider[digest(keys.map_fingerprint_text(mm, i, True))].append(i)
     for own, ids in wider.items():
         if len(ids) == 1 and own not in groups:
             out['fp:' + own] = ids[0]
@@ -83,7 +83,7 @@ def old_resolver(mm):
     """An old `fp:` key -> the MMapper id it named (old_fingerprint_keys(), else the one room with that own fingerprint), or None."""
     told, own = old_fingerprint_keys(mm), collections.defaultdict(list)
     for i in mm:
-        own[hashlib.sha256(keys.fingerprint_text(mm, i).encode('utf-8')).hexdigest()[:12]].append(i)
+        own[hashlib.sha256(keys.map_fingerprint_text(mm, i).encode('utf-8')).hexdigest()[:12]].append(i)
 
     def resolve(key):
         if key in told:

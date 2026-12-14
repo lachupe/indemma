@@ -1,6 +1,7 @@
 """The cave shell's bake step: every place of the waves (data/cave_shell_waves.json) into one file, cave_shell.bin, in a bake folder.
 
-    python3 -m bake.cave_shell.step --out=DIR [--frames=LIST.json] [--edges=...] [--map=...]
+    python3 -m bake.cave_shell.step --out=DIR --edges=FILE [--frames=LIST.json] [--map=...]
+    python3 -m bake.cave_shell.step --out=DIR --edges-piece=STAGE --map=... --zones      release step 7k: step 7's edge table from the store
 
 The file: a tile store (bake/tiles/pack.py write_store()), read by TileStore.
 """
@@ -60,14 +61,22 @@ def in_bake(out, map_path, say=print, ways_store=None):
     from bake.shared import step_record
     root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     env = dict(os.environ, OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1")
-    done = subprocess.run(step_record.command("bake.cave_shell.step", "--out", out, "--edges", os.path.join(out, "edges.json.gz"),
+    done = subprocess.run(step_record.command("bake.cave_shell.step", "--out", out, "--edges", os.path.join(out, "edges.json.gz"), "--zones",
                                               *(["--map", map_path] if map_path else []), *(["--ways-store", ways_store] if ways_store else [])), cwd=root, env=env, capture_output=True, text=True)
     if done.returncode != 0:
         raise RuntimeError("cave shell: the step failed (exit %d): %s" % (done.returncode, (done.stderr or done.stdout)[-2000:]))
-    say("  cave shell: " + done.stdout.strip().splitlines()[-1])
-    say("  cave shell: " + verify(out))
+    for line in done.stdout.strip().splitlines():
+        say("  cave shell: " + line.strip())
+
+
+def zoned(out, say=print):
+    """After the shell: OUT/cave_shell.bin read whole (verify()), then OUT/play_zones.json from the hand layer and the shell's
+    play_zones_cave.json (bake/play_zones.py write()) and its game twin play_zones.var."""
     from bake import play_zones
+    from bake.shared import game_rows
+    say(verify(out))
     play_zones.write(out, say)
+    game_rows.write(os.path.join(out, play_zones.FILE))
 
 
 def verify(out):
@@ -379,10 +388,10 @@ class Bake:
                 _rank, _n, key, task = heapq.heappop(self.ready)
                 self.done(key, *pickle.loads(pickle.dumps(_call(task), protocol=pickle.HIGHEST_PROTOCOL)))
             return
-        import multiprocessing as mp
-        from concurrent.futures import FIRST_COMPLETED, ProcessPoolExecutor, wait
+        from concurrent.futures import FIRST_COMPLETED, wait
+        from bake.shared import piece_runner
         running = {}
-        with ProcessPoolExecutor(max_workers=jobs, mp_context=mp.get_context("fork")) as pool:
+        with piece_runner.pool(jobs) as pool:
             while self.waiting:
                 while self.ready and len(running) < jobs:
                     _rank, _n, key, task = heapq.heappop(self.ready)
@@ -410,7 +419,8 @@ def run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
 
 
 def _run(out, only=None, edges=None, map_path=None, jobs=None, ways_store=None):
-    edges = edges or "data/world/edges.json.gz"
+    if not edges:
+        raise ValueError("cave shell: --edges is required")
     table = room_data.sources(edges, map_path or room_data.default_map())[0]
     frames = only if only is not None else wave_frames(table=table)
     sizes = {frame: len((table.get("frames", {}).get(frame) or {}).get("rooms") or ()) for frame in frames}
@@ -501,14 +511,23 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--out", required=True)
     ap.add_argument("--frames", help="a JSON file listing the frames to bake, instead of the waves' (data/cave_shell_waves.json)")
-    ap.add_argument("--edges", help="the edge table (default: data/world/edges.json.gz)")
+    edges_from = ap.add_mutually_exclusive_group(required=True)
+    edges_from.add_argument("--edges", help="the edge table, a finished folder's edges.json.gz")
+    edges_from.add_argument("--edges-piece", help="release step 7k: the edge table the world bake of this stage put in the store (world_io.put_files())")
     ap.add_argument("--map", help="the map (default: the bake's)")
     ap.add_argument("--ways-store", help="the piece store the way records' layers come from and the shell's way pieces go to (bake/ways/shell_pieces.py)")
     ap.add_argument("--jobs", type=int, help="the pool's processes (default: BAKE_WORKERS, lowered by free memory; 1: in turn)")
     ap.add_argument("--split-rooms", type=int, help="bake a frame of at least this many rooms a storey and a hidden way at a time "
                                                     "(default SPLIT_ROOMS; 0: every frame, as the tests do)")
+    ap.add_argument("--zones", action="store_true", help="release step 7k: the file read back whole, the play zones written with their twin "
+                                                       "(zoned()), the way pieces in the bake's store unless --ways-store names another")
     args = ap.parse_args()
+    from bake.shared import paths as store_paths
     if args.split_rooms is not None:
         SPLIT_ROOMS = args.split_rooms
-    print(run(args.out, json.load(open(args.frames)) if args.frames else None, args.edges, args.map, args.jobs, args.ways_store))
+    from bake.shared import world_io
+    edges = world_io.EdgesPiece(args.edges_piece) if args.edges_piece else args.edges
+    print(run(args.out, json.load(open(args.frames)) if args.frames else None, edges, args.map, args.jobs, args.ways_store or (store_paths.bake_store() if args.zones else None)))
+    if args.zones:
+        zoned(args.out)
     sys.exit(0)

@@ -8,7 +8,7 @@ import math
 from bake.shared import way_shape as ws
 from bake.shared.way_shape import snapped
 from bake.ways import deck_ends, ground_anchor, ground_passage, ground_plan, kinds, shell_ways
-from bake.ways.ground_reach import side_toward
+from bake.shared.ground_reach import side_toward
 
 CLIMBS = ("climb", "ladder", "rope", "rope_ladder")
 LANDING_LEAST = 1.0

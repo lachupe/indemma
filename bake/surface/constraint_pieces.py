@@ -174,6 +174,26 @@ class Reach:
 ENV = "MUME_CONSTRAINT_PIECES"
 OWNER = "surface"
 NOT_READ = ("ledges",)
+INPUTS = "surface_inputs"
+INPUTS_KEY = "pickle"
+
+
+def inputs_kind(stage):
+    return "%s.%s" % (INPUTS, stage)
+
+
+def put_inputs(store, pickled, stage):
+    """The surface's inputs as the bake pickled them (surface_io.surface_inputs()), one piece of stage `stage`: what the paint step reads."""
+    with store.tx() as tx:
+        tx.put_bytes(inputs_kind(stage), INPUTS_KEY, pickled, "%s.%s" % (OWNER, stage))
+        return dict(tx.puts)
+
+
+def inputs_of(reader, stage):
+    data = reader.get_bytes(inputs_kind(stage), INPUTS_KEY)
+    if data is None:
+        raise LookupError("no %s piece in the store: the world bake of stage %s has not put the surface's inputs" % (inputs_kind(stage), stage))
+    return pickle.loads(data)
 
 
 def announce(keep):

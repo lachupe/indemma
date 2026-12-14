@@ -7,13 +7,13 @@ import os
 import re
 import sys
 
-from bake.shared.common import PROJECT, TOOLS as HERE, log, sha1_of
+from bake.shared.common import TOOLS as HERE, log, sha1_of
 
 
 # --- The knowledge layer: facts into the solve ---------------------------------------------------
 #
 # docs/current/map-knowledge.md, "Terrain facts". The layer is a bake layer of its own: the facts
-# (data/world/terrain_facts.json, generated; terrain_facts_hand.json, the user's) say how the ground rises along
+# (the terrain_fact pieces of step 1t, generated; data/world/terrain_facts_hand.json, the user's) say how the ground rises along
 # an exit, which rooms are peaks, valleys and rivers, and which heights a hand pinned. They are applied one AREA
 # at a time (data/world/pandora_areas.json), and only in the areas asked for: by default every area that is not
 # a draft. MMapper's graph stays the truth: a fact needs an exit of the map between its two rooms, and the map's
@@ -79,7 +79,7 @@ LAYER_DEFAULTS = {
     # the reading must have been made with exactly these, or the bake refuses it (load_relief()); a re-solve that forgot them stood
     # the block's west without its eoghha-hills seam (the map of 2026-11-25: 101143 Wide Trail sunk 5 under the land round it).
     "relief_with": [],
-    "relief_file": "data/world/relief.json", "summit_reach": 3.0, "summit_search": 5, "summit_relief": 8.0,
+    "summit_reach": 3.0, "summit_search": 5, "summit_relief": 8.0,
     "summit_most": 46.0, "hollow_most": 20.0,
     # Round 3: the land of a "relief" area is relief_land()'s (False: area_land() and raise_summits(), as round 2
     # drew it). The heightmap's shape in the reading's frame: its rank between its own low and high within
@@ -151,13 +151,14 @@ def area_facts(generated, name):
     return taken, held
 
 
-def load_layer(rooms, map_path, wanted, paths, recipe):
+def load_layer(rooms, map_path, wanted, paths, recipe, masks=None):
     """The knowledge layer as the bake applies it: {"areas": [area...], "surface": [...], "absent": set of room ids,
     "key_of": {room id: overlay key}, "report": {...}}. `wanted`: the areas' names, None for every area of
     pandora_areas.json that is not a draft, [] for none. An area: name, kind, draft, mask and border (room ids),
     facts (generated and the hand's, by id), pins (room id -> height), veto (fact ids), settings.
-    An area asked for, by name or by the default, that cannot be applied stops the bake: a missing or unreadable file,
-    a match or facts file made from another map, an area the matcher refused. Only --areas=none bakes without the layer."""
+    `masks`: the area masks {name: piece} (bake/inputs/area_masks.py, step 1m's pieces), None to read them from the store.
+    An area asked for, by name or by the default, that cannot be applied stops the bake: a missing or unreadable file, a facts file
+    made from another map, masks naming rooms this map has not, an area step 1m found faulty. Only --areas=none bakes without the layer."""
     layer = {"areas": [], "surface": [], "absent": set(), "key_of": {},
              "report": {"applied": [], "not_applied": {}, "notes": [], "hand_ignored": []}}
     report = layer["report"]
@@ -186,26 +187,34 @@ def load_layer(rooms, map_path, wanted, paths, recipe):
                 sys.exit("the knowledge layer: no area %r in %s" % (name, paths["areas"]))
     if not names:
         return layer
+    from bake.shared import step_pieces
+    from bake.shared.store import NoStore
+    facts_label = step_pieces.label(step_pieces.TERRAIN_FACT)
     try:
-        with open(paths["match"], encoding="utf-8") as handle:
-            match = json.load(handle)
-        with open(paths["facts"], encoding="utf-8") as handle:
-            generated = json.load(handle)
-    except (OSError, ValueError):
-        refuse("%s or %s cannot be read" % (paths["match"], paths["facts"]))
+        generated = step_pieces.terrain_facts(require_step=True)
+    except (NoStore, LookupError) as error:
+        refuse("%s cannot be read (%s): release step 1t makes it from the map" % (facts_label, error))
     hand = {}
     try:
         with open(paths["hand"], encoding="utf-8") as handle:
             hand = json.load(handle)
     except (OSError, ValueError):
         report["notes"].append("no hand file at %s" % paths["hand"])
-    if match.get("map", {}).get("sha1") != sha1_of(map_path):
-        refuse("%s was made from another map than %s: run tools/pandora_match.py --all again" % (os.path.basename(paths["match"]), os.path.basename(map_path)))
-    if generated.get("map", {}).get("sha1") != match["map"]["sha1"]:
-        refuse("%s was made from another map than the match: run python3 -m bake.facts.terrain_facts --all again" % os.path.basename(paths["facts"]))
-    from bake.inputs import pandora_match
+    map_sha1 = sha1_of(map_path)
+    if generated.get("map", {}).get("sha1") != map_sha1:
+        refuse("%s was made from another map than %s: release step 1t makes it from the map" % (facts_label, os.path.basename(map_path)))
+    from bake.inputs import area_masks, pandora_survey
     from bake.shared import keys as room_keys
-    keys = room_keys.overlay_keys(pandora_match.load_mmapper(map_path))
+    mm = pandora_survey.load_mmapper(map_path)
+    keys = room_keys.overlay_keys(mm)
+    if masks is None:
+        masks, problem = area_masks.load_for_map(mm, keys)
+        if problem:
+            refuse(problem)
+    else:
+        stale = area_masks.unknown_rooms({name: masks[name] for name in names if name in masks}, keys.values())
+        if stale:
+            refuse("the area masks of %s name rooms this map has not: release step 1m makes them from the map" % ", ".join(stale))
     key_of = {str(i): key for i, key in keys.items() if str(i) in rooms}
     id_of = {key: i for i, key in key_of.items()}
     layer["key_of"] = key_of
@@ -227,16 +236,15 @@ def load_layer(rooms, map_path, wanted, paths, recipe):
         return made
 
     for name in names:
-        config, area = known[name], match.get("areas", {}).get(name)
+        config, area = known[name], masks.get(name)
         if area is None or not area.get("ok"):
-            refuse("%s: %s" % (name, "not in the match file" if area is None else area.get("message", "refused by the matcher")))
+            refuse("%s: %s" % (name, "no area mask (release step 1m)" if area is None else area.get("message", "faulty")))
         entry = {"name": name, "kind": config.get("kind", "surface"), "draft": bool(config.get("draft")),
                  "title": config.get("title", ""), "mask": {id_of[k] for k in area.get("mask", []) if k in id_of},
                  "border": {id_of[k] for k in area.get("border", []) if k in id_of},
                  "facts": [], "pins": {}, "veto": set(), "settings": layer_settings(recipe, name)}
         if entry["kind"] == "surface" and entry["settings"]["prior"] == "relief":
-            entry["relief"] = load_relief(paths.get("relief") or os.path.join(PROJECT, entry["settings"]["relief_file"]),
-                                          name, match["map"]["sha1"], id_of, entry["settings"]["relief_with"])
+            entry["relief"] = load_relief(name, map_sha1, id_of, entry["settings"]["relief_with"])
         taken, held = area_facts(generated, name)
         for raw in taken:
             fact = fact_of(raw)
@@ -288,29 +296,48 @@ def load_layer(rooms, map_path, wanted, paths, recipe):
     return layer
 
 
-def load_relief(path, name, map_sha1, id_of, also=()):
-    """The relief reading of one area as the bake takes it ("prior": "relief"): {"heights": {room id: height} of
-    the rooms it read, "ring": the same of its ring outside the mask, "climbs": the exits it lists as climbs (as
-    frozensets of two room ids), "cues": its high and low points beside rooms, "file", "sha1"}. Refused, loudly,
-    when the file is another area's, was read from another map, names a room this map has not (a rekey), or was
-    read with other areas than `also` (bake.json's relief_with): a stale reading would stand rooms where they no longer are."""
-    try:
-        with open(path, encoding="utf-8") as handle:
-            data = json.load(handle)
-    except (OSError, ValueError) as error:
-        sys.exit("the relief reading %s cannot be read (%s): %s asks for \"prior\": \"relief\"" % (path, error, name))
+def relief_area_problem(data, path, areas, where):
+    """"" when the relief reading `data` (read from `path`) is of an area of `areas` (the areas `where` names), else why not."""
+    if not data.get("area") or data["area"] not in areas:
+        return "the relief reading %s is of %s, no area of %s" % (path, data.get("area") or "no area", where)
+    return ""
+
+
+def relief_problem(data, path, name, id_of, also=()):
+    """Why the relief reading `data` (read from `path`) does not fit area `name` of this map, "" when it does: it is another area's, was
+    read with other areas than `also` (bake.json's relief_with), or names a room this map has not (`id_of`, a rekey)."""
     if data.get("area") != name:
-        sys.exit("the relief reading %s is of %s, not of %s" % (path, data.get("area"), name))
-    if data.get("inputs", {}).get("map", {}).get("sha1") != map_sha1:
-        sys.exit("the relief reading %s was made from another map: run tools/relief_read.py --area=%s again" % (path, name))
+        return "the relief reading %s is of %s, not of %s" % (path, data.get("area"), name)
     if sorted(data.get("with") or []) != sorted(also or []):
-        sys.exit("the relief reading %s was read with %s, bake.json's relief_with for %s says %s: run tools/relief_read.py --area=%s again"
-                 % (path, sorted(data.get("with") or []) or "no other area", name, sorted(also or []) or "none", name))
+        return ("the relief reading %s was read with %s, bake.json's relief_with for %s says %s: run tools/relief_read.py --area=%s again"
+                % (path, sorted(data.get("with") or []) or "no other area", name, sorted(also or []) or "none", name))
     unknown = sorted(key for key in list(data.get("rooms", {})) + [row["room"] for row in data.get("ring", [])] if key not in id_of)
     if unknown:
-        sys.exit("the relief reading %s names rooms this map has not (%s ...): run tools/relief_read.py again" % (path, ", ".join(unknown[:4])))
-    # A room of another area read WITH this one ("with", its rooms' "area") stands outside this area's mask: it is
-    # held as the ring's rooms are.
+        return "the relief reading %s names rooms this map has not (%s ...): run tools/relief_read.py again" % (path, ", ".join(unknown[:4]))
+    return ""
+
+
+def load_relief(name, map_sha1, id_of, also=(), data=None):
+    """The relief reading of one area as the bake takes it ("prior": "relief"), from step 1r's `relief` piece (or `data` in tests):
+    {"heights": {room id: height} of the rooms it read, "ring": the same of its ring outside the mask, "climbs": the exits it lists as
+    climbs (as frozensets of two room ids), "cues": its high and low points beside rooms, "file", "sha1"}. Refused, loudly, when the
+    piece is missing, is another area's, was read from another map, names a room this map has not (a rekey), or was read with other
+    areas than `also` (bake.json's relief_with): a stale reading would stand rooms where they no longer are."""
+    from bake.shared import step_pieces
+    from bake.shared.store import NoStore
+    where = step_pieces.label(step_pieces.RELIEF)
+    if data is None:
+        try:
+            data = step_pieces.relief(name)
+        except NoStore as error:
+            sys.exit("the relief reading %s cannot be read (%s): %s asks for \"prior\": \"relief\" (release step 1r)" % (where, error, name))
+    if not data:
+        sys.exit("no relief piece for %s in %s: %s asks for \"prior\": \"relief\" (release step 1r)" % (name, where, name))
+    problem = relief_problem(data, where, name, id_of, also)
+    if problem:
+        sys.exit(problem)
+    if data.get("inputs", {}).get("map", {}).get("sha1") != map_sha1:
+        sys.exit("the relief reading %s was made from another map: release step 1r stamps it (tools/relief_read.py --restamp)" % where)
     ring = {id_of[row["room"]]: float(row["height"]) for row in data.get("ring", [])}
     ring.update({id_of[key]: float(room["height"]) for key, room in data["rooms"].items() if room.get("area")})
     return {"heights": {id_of[key]: float(room["height"]) for key, room in data["rooms"].items() if not room.get("area")},
@@ -319,7 +346,6 @@ def load_relief(path, name, map_sha1, id_of, also=()):
             "climbs": {frozenset((id_of[c["upper"]], id_of[c["lower"]])) for c in data.get("climbs", [])},
             "cues": [{"at": (int(c["at"][0]), int(c["at"][1])), "height": float(c["height"]), "kind": c["kind"],
                       "room": c.get("room"), "room_id": id_of.get(c.get("room"))} for c in data.get("cues", [])],
-            # The reading's frame at each room: the zone's floor and summit level there (relief_land()).
             "frame": {id_of[key]: (float(room["zone"]["floor"]), float(room["zone"]["summit"]))
                       for key, room in data["rooms"].items() if isinstance(room.get("zone"), dict) and "floor" in room["zone"]},
-            "file": os.path.basename(path), "sha1": sha1_of(path), "schema": data.get("schema")}
+            "file": where, "sha1": step_pieces.digest(data), "schema": data.get("schema")}

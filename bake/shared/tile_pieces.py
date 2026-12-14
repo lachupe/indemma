@@ -103,7 +103,8 @@ def grid_like(a, fine_shape):
 
 class TileRecords:
     """One run of a tiled step against the store (bake/shared/dirty.py's contract). plan() says which tiles are dirty and why; replay_bytes()
-    the kept outcome of a clean tile (in any process); finish() puts the step's pieces and moves its cursor (Dirty.done())."""
+    the kept outcome of a clean tile (in any process); keep() puts a solved tile's pieces as it is done, so a stopped run keeps it;
+    finish() puts the step's other pieces and moves its cursor (Dirty.done())."""
 
     def __init__(self, step, base=None, store=None):
         self.step, self.base = step, base
@@ -111,7 +112,7 @@ class TileRecords:
         self.path = self.d.store.path
         db = self.d.store.db
         self.source = None
-        if not self.d.all:
+        if not self.d.all or self.d.resuming:
             self.source = step
         elif base and self.d.code_current(base):
             self.source = base
@@ -125,14 +126,17 @@ class TileRecords:
         self.new = {"room": {}, "ctx": {}, "tile_in": {}}
         self.why = {}
         self.dirty = None
+        self.kept = set()
 
     def kind(self, name, step=None):
         return "%s.%s" % (step or self.step, name)
 
-    def plan(self, tiles, rooms=None, ctx=None, tile_in=None, room_rect=None, meets=None):
+    def plan(self, tiles, rooms=None, ctx=None, tile_in=None, room_rect=None, meets=None, rooms_decide=True, notes=()):
         """The dirty tiles ({tile key}) and self.why {tile: [reasons]}. `tiles` [tile key] in order; `rooms`, `ctx`, `tile_in` the records as
         the module doc names them; room_rect(room) -> the room's rectangles grown by the margin (as it was and as it is; empty: unknown ->
-        every tile); meets(rects) -> {tile key} those rectangles reach."""
+        every tile); meets(rects) -> {tile key} those rectangles reach. rooms_decide False: the rooms are recorded and their moves named
+        (self.moved), never a reason a tile is dirty. `notes`: tile_in parts kept with the tile, never compared (a step's own shortcut to a
+        part it does compare)."""
         self.new = {"room": dict(rooms or {}), "ctx": dict(ctx or {}), "tile_in": dict(tile_in or {})}
         self.tiles = list(tiles)
         why = {t: [] for t in self.tiles}
@@ -146,7 +150,7 @@ class TileRecords:
         moved_ctx = sorted(k for k in set(p["ctx"]) | set(self.new["ctx"]) if p["ctx"].get(k) != self.new["ctx"].get(k))
         if moved_ctx:
             for t in self.tiles:
-                why[t].append("ctx " + ",".join(moved_ctx[:4]))
+                why[t].append("ctx " + ",".join(moved_ctx))
         rects, unknown = [], []
         moved_rooms = sorted(k for k in set(p["room"]) | set(self.new["room"]) if p["room"].get(k) != self.new["room"].get(k))
         import collections
@@ -154,7 +158,7 @@ class TileRecords:
         for k in moved_rooms:
             a, b = p["room"].get(k) or {}, self.new["room"].get(k) or {}
             self.moved_fields.update(q for q in set(a) | set(b) if a.get(q) != b.get(q))
-        for room in moved_rooms:
+        for room in moved_rooms if rooms_decide else ():
             got = room_rect(room) if room_rect else None
             (rects.extend((r, "room " + room) for r in got) if got else unknown.append(room))
         if unknown:
@@ -169,9 +173,9 @@ class TileRecords:
             if a is None:
                 why[t].append("new tile")
             elif b is not None:
-                parts = sorted(q for q in set(a) | set(b) if q not in LIVE and a.get(q) != b.get(q))
+                parts = sorted(q for q in set(a) | set(b) if q not in LIVE and q not in notes and a.get(q) != b.get(q))
                 if parts:
-                    why[t].append("window " + ",".join(parts[:4]))
+                    why[t].append("window " + ",".join(parts))
             if t not in self.has_tile:
                 why[t].append("no kept outcome")
         self.why = {t: w for t, w in why.items() if w}
@@ -198,20 +202,40 @@ class TileRecords:
         want = set(t for t in tiles if t not in (self.dirty or ()))
         return {k: v for k, v in self.d.store.reader().all_bytes(self.kind("tile", self.source)).items() if k in want}
 
+    def _records(self):
+        d = self.d
+        for name in ("room", "ctx"):
+            for k, v in self.new[name].items():
+                d.put(self.kind(name), k, v)
+            for k in set(d.store.reader().keys(self.kind(name))) - set(self.new[name]):
+                d.remove(self.kind(name), k)
+
+    def keep(self, tile, outcome, live=None):
+        """A solved tile's outcome put as it is done (Dirty.checkpoint()): a run stopped later keeps it and the next run replays it. The
+        first one also puts the step's room and ctx records and takes the input record from every dirty tile, so a tile not yet solved is
+        solved by the next run."""
+        d = self.d
+        if not self.kept:
+            self._records()
+            for t in sorted(self.dirty or ()):
+                d.remove(self.kind("tile_in"), t)
+        d.put(self.kind("tile"), tile, outcome)
+        d.put(self.kind("tile_in"), tile, dict(self.new["tile_in"].get(tile) or {}, **(live or {})))
+        self.kept.add(tile)
+        d.checkpoint()
+
     def finish(self, outcomes, live=None, order=None, failed=()):
         """Put the step's pieces: `outcomes` {tile: bytes} of every tile that has one (solved here or replayed; None: this step's kept
         piece stands as it is); `live` {tile: {part:
         digest}} the live parts as read; `order` the order piece's value (None: none); `failed` the tiles with no outcome (their pieces are
         removed, so the next run solves them). Returns Dirty.done()'s counts."""
         d = self.d
-        for name in ("room", "ctx"):
-            for k, v in self.new[name].items():
-                d.put(self.kind(name), k, v)
-            old_keys = set(d.store.reader().keys(self.kind(name)))
-            for k in old_keys - set(self.new[name]):
-                d.remove(self.kind(name), k)
+        if not self.kept:
+            self._records()
         live = live or {}
         for t in self.tiles:
+            if t in self.kept:
+                continue
             if t in failed or t not in outcomes:
                 d.remove(self.kind("tile"), t)
                 d.remove(self.kind("tile_in"), t)
@@ -239,10 +263,25 @@ def record(fields):
     return {k: digest_of(v) for k, v in fields.items() if v is not None}
 
 
-def summary(rec, solved, replayed):
-    """One line: why the dirty tiles are dirty (counts by first reason word) and what was replayed."""
+def reason_parts(reason):
+    """A reason as the parts it names: "window a,b" -> ["window a", "window b"], "room X" -> ["room"], "cold (why)" as it is."""
+    head, _, rest = reason.partition(" ")
+    if head in ("window", "ctx") and rest:
+        return ["%s %s" % (head, part) for part in rest.split(",")]
+    if head == "room":
+        return ["room"]
+    return [reason]
+
+
+def reason_counts(rec):
+    """{reason part: tiles} over the dirty tiles, every reason of a tile counted (reason_parts())."""
     import collections
-    reasons = collections.Counter(w.split(" ")[0] for t in rec.dirty for w in rec.why.get(t, [])[:1])
+    return collections.Counter(part for t in rec.dirty for part in sorted({p for w in rec.why.get(t, []) for p in reason_parts(w)}))
+
+
+def summary(rec, solved, replayed):
+    """One line: why the dirty tiles are dirty (tiles per reason part, reason_counts()) and what was replayed."""
+    reasons = reason_counts(rec)
     moved = getattr(rec, "moved", {"ctx": [], "rooms": []})
     return (rec.d.line(len(replayed), len(solved)) + "; %d of %d tiles dirty (%s), %d replayed from %s; changed pieces: %d rooms, ctx %s"
             % (len(solved), len(rec.tiles), ", ".join("%s %d" % kv for kv in sorted(reasons.items())) or "none", len(replayed),
@@ -251,4 +290,5 @@ def summary(rec, solved, replayed):
                if getattr(rec, "moved_fields", None) else ""))
 
 
-__all__ = ["TileRecords", "digest_of", "window_digest", "grid_like", "read_piece", "record", "summary", "canon", "LIVE"]
+__all__ = ["TileRecords", "digest_of", "window_digest", "grid_like", "read_piece", "record", "summary", "reason_parts", "reason_counts", "canon",
+           "LIVE"]

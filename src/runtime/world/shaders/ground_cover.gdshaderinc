@@ -83,14 +83,12 @@ vec3 lay_cover(vec3 albedo, vec2 p, float snow, float frost, float wet, float op
 	puddle = 0.0;
 	lying = 0.0;
 	if (wet > 0.001) {
-		// Soaked ground darkens and shines, and puddles stand in the low places and the ruts.
-		float low = cover_noise_at(p * 0.45) * 0.7 + cover_noise_at(p * 1.7) * 0.3;
-		puddle = smoothstep(0.60, 0.68, low + road * 0.08) * smoothstep(0.35, 0.9, wet);
-		albedo *= mix(1.0, 0.70, wet);
-		// Standing water shows the sky's grey-blue, not the mud under it; its rim is the darkest.
-		float rim = smoothstep(0.56, 0.60, low + road * 0.08) * (1.0 - puddle);
-		albedo *= 1.0 - rim * 0.25 * wet;
-		albedo = mix(albedo, vec3(0.17, 0.20, 0.25), puddle * 0.8);
+		float low = cover_noise_at(p * 0.28) * 0.55 + cover_noise_at(p * 1.15) * 0.30 + cover_noise_at(p * 3.1) * 0.15;
+		puddle = smoothstep(0.58, 0.67, low + road * 0.07) * smoothstep(0.32, 0.88, wet);
+		albedo *= mix(1.0, 0.72, wet);
+		float rim = smoothstep(0.53, 0.59, low + road * 0.07) * (1.0 - puddle);
+		albedo *= 1.0 - rim * 0.24 * wet;
+		albedo = mix(albedo, albedo * 0.42 + vec3(0.035, 0.045, 0.060), puddle * 0.85);
 	}
 	if (frost > 0.001) {
 		// Rime picks out the grain of the ground before it covers it.

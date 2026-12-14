@@ -51,6 +51,7 @@ from bake.shared import exit_rule  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 from bake.shared import mapxml, vocab  # noqa: E402
 from bake.shared.gzip_io import gzip_writer  # noqa: E402
+from bake.props import released as props_released  # noqa: E402
 ROOT = store_paths.ROOT
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 
@@ -312,13 +313,13 @@ def _aloft(rd):
 def load_sides(mm, sides_dir, map_path):
     """{room id: stored sides reading} for the rooms whose reading matches the room's current text."""
     import gzip
-    from bake.inputs import pandora_match as pm
+    from bake.shared import keys as room_keys
     out = {}
     if not os.path.isdir(sides_dir):
         return out
     from bake.inputs import room_reading as rr
     rmm = rr.load(map_path)
-    index = {k: i for i, k in pm.overlay_keys(mm).items()}
+    index = {k: i for i, k in room_keys.overlay_keys(mm).items()}
     for name in sorted(os.listdir(sides_dir)):
         if name.endswith(".jsonl.gz"):
             for line in gzip.open(os.path.join(sides_dir, name), "rt"):
@@ -427,26 +428,17 @@ class Catalogue:
         self.rooms[key][(kind, side)] = keep
 
 
-def load_props_layer(path):
-    """The props layer's rooms (data/overlays/props.json.gz, gzipped or plain JSON), {} where there is none."""
-    if not os.path.exists(path):
-        return {}
-    opener = gzip.open if path.endswith(".gz") else open
-    with opener(path, "rt", encoding="utf-8") as handle:
-        return json.load(handle).get("rooms", {})
-
-
-def build(map_path, readings_dir=None, hand_path=None, features_hand=None, props_path=None):
-    from bake.inputs import pandora_match as pm
+def build(map_path, readings_dir=None, hand_path=None, features_hand=None, props=None):
+    from bake.inputs import pandora_survey
+    from bake.shared import keys as room_keys
     from bake.facts import terrain_facts as tf
     readings_dir = readings_dir or os.path.join(ROOT, "data", "world", "readings")
     hand_path = hand_path or os.path.join(ROOT, "data", "overlays", "readings.json")
     features_hand = features_hand or os.path.join(ROOT, "data", "world", "features_hand.json")
-    props_path = props_path or os.path.join(ROOT, "data", "overlays", "props.json.gz")
-    mm = pm.load_mmapper(map_path)
+    mm = pandora_survey.load_mmapper(map_path)
     doors = load_door_flags(map_path)
     readings = tf.load_readings(mm, readings_dir)
-    keys = pm.overlay_keys(mm)
+    keys = room_keys.overlay_keys(mm)
     by_key = {k: i for i, k in keys.items()}
     cat = Catalogue()
     c = cat.counts
@@ -851,7 +843,7 @@ def build(map_path, readings_dir=None, hand_path=None, features_hand=None, props
                     break                                  # one hit per kind and sentence
 
     # merge, clefts' rims, the props drawn, suppressions
-    props = load_props_layer(props_path)
+    props = props_released.rooms() if props is None else props
     out = {}
     id_of = by_key
     for key, entries in cat.rooms.items():

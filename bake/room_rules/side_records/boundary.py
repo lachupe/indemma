@@ -60,7 +60,7 @@ class NoLand:
     def sea_at(self, w, rid, side, cell):
         return False
 
-    def bank(self, w, rid, side, neighbours):
+    def bank(self, w, rid, side):
         return ""
 
     def face(self, w, rid, side):
@@ -269,6 +269,10 @@ def ring_gate(w, record):
     bronze = words.rx("settlements.BRONZE_GATE")
     rooms = list(record.get("members") or []) + [str((record.get("front_way") or {}).get("room", ""))]
     return "bronze" if any(room in c.rooms and bronze.search(c.field(room, "description", "")) for room in rooms) else ""
+
+
+def settlement_culture(w, members):
+    return door_models.settlement_culture(w, {"members": members})
 
 
 def merged(bounds, rect):

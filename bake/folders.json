@@ -8,6 +8,7 @@
     "bake.shared.call_cache",
     "bake.shared.code_ran",
     "bake.shared.common",
+    "bake.shared.count_bands",
     "bake.shared.cover_codecs",
     "bake.shared.ctx",
     "bake.shared.dirty",
@@ -17,13 +18,17 @@
     "bake.shared.game_defaults",
     "bake.shared.game_file",
     "bake.shared.game_rows",
+    "bake.shared.glb",
     "bake.shared.godot_bytes",
+    "bake.shared.godot_read",
     "bake.shared.godot_variant",
     "bake.shared.grid",
+    "bake.shared.ground_reach",
     "bake.shared.hand_layer_files",
     "bake.shared.keys",
     "bake.shared.land_codecs",
     "bake.shared.land_samples",
+    "bake.shared.land_surface_pieces",
     "bake.shared.lexicon",
     "bake.shared.manifest",
     "bake.shared.map_seed",
@@ -43,7 +48,7 @@
     "bake.shared.snapshots",
     "bake.shared.solver",
     "bake.shared.stage_clocks",
-    "bake.shared.step_keep",
+    "bake.shared.step_pieces",
     "bake.shared.step_record",
     "bake.shared.step_rows",
     "bake.shared.steps",
@@ -61,6 +66,7 @@
     "bake.shared.tile_pieces",
     "bake.shared.touched",
     "bake.shared.vocab",
+    "bake.shared.vec32",
     "bake.shared.volatile",
     "bake.shared.way_shape",
     "bake.shared.words",
@@ -68,9 +74,17 @@
    ]
   },
   {
+   "name": "tiles",
+   "modules": [
+    "bake.tiles",
+    "bake.tiles.pack"
+   ]
+  },
+  {
    "name": "inputs",
    "modules": [
     "bake.inputs",
+    "bake.inputs.area_masks",
     "bake.inputs.bed_cells_fault",
     "bake.inputs.core_claims",
     "bake.inputs.curtain_spec",
@@ -120,16 +134,79 @@
     "bake.room_rules.room_facts.reads",
     "bake.room_rules.room_facts.secrets_hidden",
     "bake.room_rules.room_facts.sky",
+    "bake.room_rules.room_facts.trees",
     "bake.room_rules.room_facts.water",
     "bake.room_rules.room_facts.wear",
     "bake.room_rules.room_facts.words",
     "bake.room_rules.room_facts.world",
+    "bake.room_rules.settle_input",
     "bake.room_rules.side_records",
     "bake.room_rules.side_records.boundary",
     "bake.room_rules.side_records.door_models",
     "bake.room_rules.side_records.geometry",
     "bake.room_rules.side_records.side_records",
     "bake.room_rules.wall_kits"
+   ]
+  },
+  {
+   "name": "layout_py",
+   "modules": [
+    "bake.layout_py",
+    "bake.layout_py.boundary_dump",
+    "bake.layout_py.edge_doors",
+    "bake.layout_py.elevation_read",
+    "bake.layout_py.exact_compare",
+    "bake.layout_py.face_depth",
+    "bake.layout_py.foot_read",
+    "bake.layout_py.found_match",
+    "bake.layout_py.found_tool",
+    "bake.layout_py.godot_math",
+    "bake.layout_py.found_fresh",
+    "bake.layout_py.found_review",
+    "bake.layout_py.godot_values",
+    "bake.layout_py.ground_choice",
+    "bake.layout_py.ground_edges",
+    "bake.layout_py.ground_model",
+    "bake.layout_py.ground_records",
+    "bake.layout_py.land_input",
+    "bake.layout_py.land_read",
+    "bake.layout_py.layout_facts",
+    "bake.layout_py.layout_found",
+    "bake.layout_py.layout_land",
+    "bake.layout_py.layout_load",
+    "bake.layout_py.layout_placement",
+    "bake.layout_py.layout_seat",
+    "bake.layout_py.layout_spaces",
+    "bake.layout_py.map_buildings",
+    "bake.layout_py.map_catalogue",
+    "bake.layout_py.map_elevation",
+    "bake.layout_py.map_layout",
+    "bake.layout_py.map_presentation",
+    "bake.layout_py.overlay_bake",
+    "bake.layout_py.overlay_check",
+    "bake.layout_py.overlay_load",
+    "bake.layout_py.overlay_reads",
+    "bake.layout_py.overlay_schema",
+    "bake.layout_py.path_rules",
+    "bake.layout_py.rect_index",
+    "bake.layout_py.relief_scale",
+    "bake.layout_py.road_offsets",
+    "bake.layout_py.room_positions",
+    "bake.layout_py.rule_settings",
+    "bake.layout_py.rule_views",
+    "bake.layout_py.space_doors",
+    "bake.layout_py.space_elevation",
+    "bake.layout_py.space_entries",
+    "bake.layout_py.space_ids",
+    "bake.layout_py.space_kind",
+    "bake.layout_py.space_nesting",
+    "bake.layout_py.space_rules_load",
+    "bake.layout_py.space_schema",
+    "bake.layout_py.storey_rule",
+    "bake.layout_py.storeys",
+    "bake.layout_py.terrain_facts",
+    "bake.layout_py.water_flow",
+    "bake.layout_py.world_surface"
    ]
   },
   {
@@ -156,13 +233,6 @@
     "bake.sockets.socket_bed",
     "bake.sockets.socket_fit"
    ]
-  },
-  {
-   "name": "tiles",
-   "modules": [
-    "bake.tiles",
-    "bake.tiles.pack"
-   ]
   }
  ],
  "runner": {
@@ -185,15 +255,42 @@
     "bake.facts.terrain_facts",
     "bake.facts.transform_facts"
    ],
-   "imports": {},
+   "imports": {
+    "bake.layout_rooms.kinds": "the layout step's interface: the layout_elevation piece kind, its meta key and the producer schema step 1t reads the elevation records by and refuses an older one"
+   },
    "code": {
     "facts": {
      "python": [
       "bake.facts.transform_facts"
      ]
+    },
+    "area_masks": {
+     "python": [
+      "bake.inputs.area_masks"
+     ]
+    },
+    "terrain_facts": {
+     "python": [
+      "bake.facts.terrain_facts"
+     ]
+    },
+    "relief": {
+     "python": [
+      "relief_read"
+     ],
+     "stop": [
+      "world_bake"
+     ]
     }
    },
    "rows": {
+    "area_masks": {
+     "code": "area_masks",
+     "data": [
+      "data/world/pandora_areas.json",
+      "data/vocab/directions.json"
+     ]
+    },
     "facts": {
      "code": "facts",
      "data": [
@@ -202,11 +299,23 @@
       "data/vocab/landform_words.json",
       "data/world/bake.json"
      ]
+    },
+    "relief": {
+     "code": "relief"
+    },
+    "terrain_facts": {
+     "code": "terrain_facts"
     }
-   }
+   },
+   "entry": [
+    "bake.inputs.area_masks",
+    "bake.facts.terrain_facts",
+    "relief_read"
+   ]
   },
   "people": {
    "modules": [
+    "bake.people.people_pieces",
     "bake.people.transform_people"
    ],
    "imports": {},
@@ -223,6 +332,53 @@
     }
    }
   },
+  "props": {
+   "modules": [
+    "bake.props.amounts",
+    "bake.props.contents",
+    "bake.props.decide",
+    "bake.props.drawn",
+    "bake.props.fields",
+    "bake.props.flag_sets",
+    "bake.props.kinds",
+    "bake.props.looks",
+    "bake.props.pieces",
+    "bake.props.registry",
+    "bake.props.released",
+    "bake.props.transform_props",
+    "bake.props.water",
+    "bake.props.where",
+    "bake.props.word_rules"
+   ],
+   "imports": {
+    "bake.side_pieces.town_houses": "the frontage a room's words see beside it stands its people's town house in a city: the one rule of which house, kept by its owner (ADR 0128)"
+   },
+   "code": {
+    "props": {
+     "python": [
+      "bake.props.transform_props"
+     ]
+    }
+   },
+   "rows": {
+    "props": {
+     "code": "props",
+     "data": [
+      "data/props/registry.json",
+      "data/props/rules.json",
+      "data/props/amount_words.json",
+      "data/props/readings_rr7.jsonl.gz",
+      "data/props/contents_kinds.json",
+      "data/items/room_objects.json",
+      "data/vocab/room_words.json",
+      "data/count_bands.json"
+     ]
+    }
+   },
+   "entry": [
+    "bake.props.transform_props"
+   ]
+  },
   "rooms": {
    "modules": [
     "bake.planes.floor_cuts",
@@ -232,7 +388,9 @@
     "bake.rooms.trail_rooms",
     "bake.rooms.transform_rooms"
    ],
-   "imports": {},
+   "imports": {
+    "bake.props.pieces": "the required props pieces reader: raises NoProps where the props step has not run, never an empty layer"
+   },
    "code": {
     "rooms": {
      "python": [
@@ -295,7 +453,8 @@
     "bake.edges.way_sides"
    ],
    "imports": {
-    "bake.planes.deck_ends": "the doors mark the side line that is a bridge's walked end by the planes' deck end rule (mark_deck_ends): the abutment the planes stage lays"
+    "bake.planes.deck_ends": "the doors mark the side line that is a bridge's walked end by the planes' deck end rule (mark_deck_ends): the abutment the planes stage lays",
+    "bake.props.pieces": "the required props pieces reader: raises NoProps where the props step has not run, never an empty layer"
    },
    "code": {
     "edges": {
@@ -318,24 +477,111 @@
       "data/vocab/room_words.json",
       "data/world/rule_settings.json",
       "data/folk_sizes.json",
-      "data/model_doors.json"
+      "data/model_doors.json",
+      "data/props/way_shapes.json"
      ]
     }
    }
   },
   "layout_rooms": {
    "modules": [
+    "bake.layout_rooms.front_stairs",
+    "bake.layout_rooms.kinds",
+    "bake.layout_rooms.layout_emit",
+    "bake.layout_rooms.stair_pieces",
+    "bake.layout_rooms.seat_vertical",
     "bake.layout_rooms.transform_layout_rooms"
    ],
-   "imports": {},
+   "imports": {
+    "bake.layout.land_layout": "LandLayout.of_state: the front stairs are placed by the way rules over the laid-out state with the layout's own ground (the ways' one reader of a layout)",
+    "bake.ways.kinds": "RoomWays.way_of: the kind of a room's way up or down the layout records (the ways' one owner of the way kinds)",
+    "bake.ways.way_encode": "WayRecords.encode: the front stairs are stored as the ways' own records (one encoder)",
+    "bake.ways.way_heights": "WayHeights.row_of: a front stair's foot and reach, as RoomLayout.placed_ways gives them (one owner)",
+    "bake.ways.way_records": "WayRecords.stand_box: a front stair's stand in its room's block (the ways' one reader of a way's shape)",
+    "bake.ways.plate_fit": "WayRules.small_plate_reach: the reach of the small way plates, recorded in the layout's settle section (the ways' one owner of the plate fit)",
+    "bake.ways.placed_ways": "Ways: the vertical seat and the front stairs place the ways up and down by the way rules (the ways' one owner of a placed way)",
+    "bake.ways.ground_placed": "Ground: the placed ways' ground over the layout, no land (the ways' one owner)",
+    "bake.edges.land_ask": "Asked: the land questions answered as a bake with no land answers them (the edge step's one owner of a land answer)",
+    "bake.props.pieces": "rooms_of: the props pieces this step reads from the store as the props layer (the props step's one reader of its pieces)",
+    "bake.ways.ground_asks": "GroundAsks: the ground records' way keys (gw, pc) asked of the way rules over the live layout (the ways' one owner)",
+    "bake.layout.baked_layout": "state_of: the land layout's state as BakedLayout keeps it (the layout step's one encoder)",
+    "bake.people.people_pieces": "doc_of: the people pieces step 3l reads from the store instead of people.json"
+   },
    "rows": {
     "layout_rooms": {
      "python": [
       "bake.layout_rooms.transform_layout_rooms"
      ],
-     "godot": [
-      "bake/steps/layout_rooms.gd",
-      "bake/layout_rooms/transform_layout_rooms.py"
+     "data": [
+      "assets/props/meshy-houses/Barn.glb",
+      "assets/props/meshy-houses/Cosy_Hut.glb",
+      "assets/props/meshy-houses/Dunland_Round.glb",
+      "assets/props/meshy-houses/Elven_House.glb",
+      "assets/props/meshy-houses/Farmhouse.glb",
+      "assets/props/meshy-houses/Hobbit_Hole.glb",
+      "assets/props/meshy-houses/Hobbit_Long_Burrow.glb",
+      "assets/props/meshy-houses/Hobbit_Low_Thatch.glb",
+      "assets/props/meshy-houses/Hobbit_Overgrown.glb",
+      "assets/props/meshy-houses/Hobbit_Stone_Cottage.glb",
+      "assets/props/meshy-houses/Hobbit_Thatched_Cottage.glb",
+      "assets/props/meshy-houses/Hobbit_Two_Wing.glb",
+      "assets/props/meshy-houses/House_Ruined.glb",
+      "assets/props/meshy-houses/Large_Barn.glb",
+      "assets/props/meshy-houses/Large_Tent.glb",
+      "assets/props/meshy-houses/Old_Mill.glb",
+      "assets/props/meshy-houses/Ruined_Cabin.glb",
+      "assets/props/meshy-houses/Ruined_Stone_Cottage.glb",
+      "assets/props/meshy-houses/Small_Cabin.glb",
+      "assets/props/meshy-houses/Small_Shed.glb",
+      "assets/props/meshy-houses/Timbered_House.glb",
+      "assets/props/meshy-houses/Treehouse.glb",
+      "assets/props/meshy-houses/Tudor_Cottage.glb",
+      "assets/props/meshy-houses/Village_Timber.glb",
+      "assets/props/meshy-ks2/Tower_Small_Mannish.glb",
+      "assets/props/meshy-lcplants/Fallen_Trunk_C.glb",
+      "assets/props/meshy-mapedit-models/Numenorean_Tower_Ruined_Shell.glb",
+      "assets/props/meshy-mapedits-b/Tree_Trunk_Giant_Chamber.glb",
+      "assets/props/meshy-moria-gate/Durins_Tower.glb",
+      "assets/props/meshy-singles-b/Single_Tree_Hollow_Old.glb",
+      "assets/town/meshy-elven/Rivendell_House.glb",
+      "assets/town/meshy-mannish/Stonewatch_Tower.glb",
+      "data/overlays/found.json",
+      "data/overlays/heights_hand.json",
+      "data/overlays/house_census.json",
+      "data/overlays/layout_hand.json",
+      "data/overlays/pandora_seed.json",
+      "data/overlays/place_culture.json",
+      "data/overlays/places_envelopes.json",
+      "data/overlays/readings.json",
+      "data/overlays/readings_ceilings.json",
+      "data/overlays/readings_climbs.json",
+      "data/overlays/readings_ground.json",
+      "data/overlays/readings_light.json",
+      "data/overlays/readings_materials.json",
+      "data/overlays/readings_mist.json",
+      "data/overlays/readings_place.json",
+      "data/overlays/readings_places.json",
+      "data/overlays/readings_places_over.json",
+      "data/overlays/readings_sides.json",
+      "data/overlays/readings_skies.json",
+      "data/overlays/readings_water.json",
+      "data/overlays/regions.json",
+      "data/overlays/relief_climbs.json",
+      "data/overlays/relief_scale.json",
+      "data/overlays/space_ids.json",
+      "data/props/imported_pieces.json",
+      "data/props/rules.json",
+      "data/props/wall_kits.json",
+      "data/props/way_shapes.json",
+      "data/props/ways.json",
+      "data/vocab/directions.json",
+      "data/vocab/room_words.json",
+      "data/vocab/space_kinds.json",
+      "data/vocab/step_words.json",
+      "data/vocab/terrain_kinds.json",
+      "data/world/bake.json",
+      "data/world/map_lineage.json",
+      "data/world/rule_settings.json"
      ]
     }
    }
@@ -509,7 +755,8 @@
       "bake.surface.cover_field"
      ],
      "callers": [
-      "world_bake"
+      "world_bake",
+      "bake.surface.cover_stage"
      ]
     },
     "surface": {
@@ -662,7 +909,7 @@
     "bake.ways.kinds",
     "bake.ways.land_ways",
     "bake.ways.plate_fit",
-    "bake.ways.ground_reach",
+    "bake.ways.ground_asks",
     "bake.ways.inside_stand",
     "bake.ways.placed_ways",
     "bake.ways.room_clear",
@@ -694,7 +941,6 @@
     "bake.ways.ground_plan",
     "bake.ways.ledge_course",
     "bake.ways.ledge_courses",
-    "bake.ways.vec32",
     "bake.ways.way_pieces",
     "bake.ways.way_trace"
    ],
@@ -703,9 +949,15 @@
     "bake.layout.land_layout": "the land stage's layout the ways are placed on: frames, rects, the ground records, the plates (LandLayout)",
     "bake.edges.kit_face": "whether a wall kit of a family exists, the edges' one answer, for a side's depth",
     "bake.edges.land_ask": "the edge step's land answers (land_answer pieces) the rooms' boundary reads when the ways are placed",
+    "bake.edge_land.answered_edges": "load_answered: the edge table answered by stage 1's land, read from the store instead of edges_land.json.gz",
     "bake.side_pieces.leaf_frame": "the heights a leaf is framed at and the leaves left unframed: the way records' frames",
     "bake.side_pieces.yard_kinds": "the built lines of a yard: a way's yard gate stands in one",
-    "bake.cave_shell.shell_members": "the cave shell's members' interface (record_of): the shell's rooms are placed by their rock's rule"
+    "bake.cave_shell.shell_members": "the cave shell's members' interface (record_of): the shell's rooms are placed by their rock's rule",
+    "bake.props.kinds": "the props piece kind a way's room is woken by",
+    "bake.props.pieces": "the required props pieces reader: raises NoProps where the props step has not run, never an empty layer",
+    "bake.layout_rooms.transform_layout_rooms": "land_step, baked: the 6w and 8s layout on the step's land, put as the stage's layout pieces (the land layout chain (lay_out: load, place, seat; baked: the records filled and encoded), one owner shared with 3l)",
+    "bake.layout_rooms.stair_pieces": "ids_of: the front stairs pieces read from the store instead of front_stairs.json",
+    "bake.people.people_pieces": "rows_of, doc_of: the people pieces read from the store instead of people.json"
    },
    "code": {
     "way_export": {
@@ -776,7 +1028,35 @@
       "data/props/wall_kits.json",
       "data/model_doors.json",
       "data/props/way_shapes.json",
-      "tests/way_plate_ratchet.json"
+      "data/overlays/space_ids.json",
+      "tests/way_plate_ratchet.json",
+      "data/overlays/found.json",
+      "data/overlays/heights_hand.json",
+      "data/overlays/house_census.json",
+      "data/overlays/layout_hand.json",
+      "data/overlays/pandora_seed.json",
+      "data/overlays/place_culture.json",
+      "data/overlays/places_envelopes.json",
+      "data/overlays/readings_ceilings.json",
+      "data/overlays/readings_climbs.json",
+      "data/overlays/readings_ground.json",
+      "data/overlays/readings.json",
+      "data/overlays/readings_light.json",
+      "data/overlays/readings_materials.json",
+      "data/overlays/readings_mist.json",
+      "data/overlays/readings_place.json",
+      "data/overlays/readings_places.json",
+      "data/overlays/readings_places_over.json",
+      "data/overlays/readings_sides.json",
+      "data/overlays/readings_skies.json",
+      "data/overlays/readings_water.json",
+      "data/overlays/regions.json",
+      "data/overlays/relief_climbs.json",
+      "data/overlays/relief_scale.json",
+      "data/vocab/directions.json",
+      "data/vocab/space_kinds.json",
+      "data/vocab/step_words.json",
+      "data/world/bake.json"
      ]
     },
     "way_seat": {
@@ -792,7 +1072,35 @@
       "data/props/wall_kits.json",
       "data/model_doors.json",
       "data/props/way_shapes.json",
-      "tests/way_plate_ratchet.json"
+      "data/overlays/space_ids.json",
+      "tests/way_plate_ratchet.json",
+      "data/overlays/found.json",
+      "data/overlays/heights_hand.json",
+      "data/overlays/house_census.json",
+      "data/overlays/layout_hand.json",
+      "data/overlays/pandora_seed.json",
+      "data/overlays/place_culture.json",
+      "data/overlays/places_envelopes.json",
+      "data/overlays/readings_ceilings.json",
+      "data/overlays/readings_climbs.json",
+      "data/overlays/readings_ground.json",
+      "data/overlays/readings.json",
+      "data/overlays/readings_light.json",
+      "data/overlays/readings_materials.json",
+      "data/overlays/readings_mist.json",
+      "data/overlays/readings_place.json",
+      "data/overlays/readings_places.json",
+      "data/overlays/readings_places_over.json",
+      "data/overlays/readings_sides.json",
+      "data/overlays/readings_skies.json",
+      "data/overlays/readings_water.json",
+      "data/overlays/regions.json",
+      "data/overlays/relief_climbs.json",
+      "data/overlays/relief_scale.json",
+      "data/vocab/directions.json",
+      "data/vocab/space_kinds.json",
+      "data/vocab/step_words.json",
+      "data/world/bake.json"
      ]
     },
     "way_gates": {
@@ -845,7 +1153,8 @@
     "bake.side_pieces.shell_rock": "the frame land's rule of the shell's rock (shell_rock, FIX.652): the shell's surround plane and the frame's land are one rule, and the ways out of a frame (frame_ways_out, outside_box)",
     "bake.side_pieces.walk_step": "the walk rule: the shell's ramps are no steeper than a walk",
     "bake.ways.way_records": "the ways step's interface: the cave shell reads and seats the way records (the one reader and adjuster of ways.json.gz)",
-    "bake.ways.shell_pieces": "the ways step's pieces: the shell puts its seated spots, windows and crossings as its own kinds (one writer a kind)"
+    "bake.ways.shell_pieces": "the ways step's pieces: the shell puts its seated spots, windows and crossings as its own kinds (one writer a kind)",
+    "bake.edge_land.answered_edges": "the edge_land step's answered edge table (load_answered): step 6c reads the answered table from store pieces, without the producer's code"
    },
    "rows": {
     "cave_shell_members": {
@@ -1112,9 +1421,12 @@
   },
   "far": {
    "modules": [
+    "bake.far.far_geometry",
     "bake.far.far_levels",
     "bake.far.far_levels_file",
-    "bake.far.far_packed"
+    "bake.far.far_packed",
+    "bake.far.far_rasters",
+    "bake.far.far_world"
    ],
    "imports": {
     "bake.land_inputs.land_inputs": "far draws the land's pictures from the land inputs' pieces, read back through the owner's from_pieces and file_bytes",
@@ -1126,6 +1438,11 @@
     "far_levels": {
      "python": [
       "bake.far.far_levels"
+     ]
+    },
+    "far_rasters": {
+     "python": [
+      "bake.far.far_rasters"
      ]
     }
    },
@@ -1151,6 +1468,12 @@
      "callers": [
       "bake.far.far_levels"
      ]
+    },
+    "far_rasters": {
+     "code": "far_rasters",
+     "godot": [
+      "bake/steps/far_rasters.gd"
+     ]
     }
    }
   },
@@ -1158,6 +1481,7 @@
    "modules": [
     "bake.edge_land",
     "bake.edge_land.answers",
+    "bake.edge_land.answered_edges",
     "bake.edge_land.land_cells",
     "bake.edge_land.land_cells_step",
     "bake.edge_land.side_banks",
@@ -1165,15 +1489,56 @@
    ],
    "imports": {
     "bake.edges.edge_pieces": "the edges step's interface: the edge table's pieces the land's faces are answered from",
-    "bake.edges.land_ask": "the edges' own ask of the land (its rows and keys) is the format the land answers"
+    "bake.edges.land_ask": "the edges' own ask of the land (its rows and keys) is the format the land answers",
+    "bake.props.kinds": "the props piece kind the face answers are keyed by",
+    "bake.props.pieces": "the required props pieces reader: raises NoProps where the props step has not run, never an empty layer",
+    "bake.layout_rooms.transform_layout_rooms": "land_step: the 6e layout on the step's land, its raised faces answered over it (the land layout chain (lay_out: load, place, seat; baked: the records filled and encoded), one owner shared with 3l)",
+    "bake.layout_rooms.kinds": "STAIR: the front stairs piece kind tracked in Dirty inputs",
+    "bake.layout_rooms.stair_pieces": "ids_of: the front stairs pieces read from the store instead of front_stairs.json",
+    "bake.people.people_pieces": "doc_of: the people pieces read from the store instead of people.json"
    },
    "rows": {
     "edge_land": {
      "python": [
       "bake.edge_land.transform_edge_land"
      ],
-     "godot": [
-      "bake/steps/edge_land.gd"
+     "data": [
+      "data/overlays/found.json",
+      "data/overlays/heights_hand.json",
+      "data/overlays/house_census.json",
+      "data/overlays/layout_hand.json",
+      "data/overlays/pandora_seed.json",
+      "data/overlays/place_culture.json",
+      "data/overlays/places_envelopes.json",
+      "data/overlays/readings_ceilings.json",
+      "data/overlays/readings_climbs.json",
+      "data/overlays/readings_ground.json",
+      "data/overlays/readings.json",
+      "data/overlays/readings_light.json",
+      "data/overlays/readings_materials.json",
+      "data/overlays/readings_mist.json",
+      "data/overlays/readings_place.json",
+      "data/overlays/readings_places.json",
+      "data/overlays/readings_places_over.json",
+      "data/overlays/readings_sides.json",
+      "data/overlays/readings_skies.json",
+      "data/overlays/readings_water.json",
+      "data/overlays/regions.json",
+      "data/overlays/relief_climbs.json",
+      "data/overlays/relief_scale.json",
+      "data/overlays/space_ids.json",
+      "data/props/rules.json",
+      "data/props/wall_kits.json",
+      "data/props/way_shapes.json",
+      "data/props/ways.json",
+      "data/vocab/directions.json",
+      "data/vocab/room_words.json",
+      "data/vocab/space_kinds.json",
+      "data/vocab/step_words.json",
+      "data/vocab/terrain_kinds.json",
+      "data/world/bake.json",
+      "data/world/map_lineage.json",
+      "data/world/rule_settings.json"
      ]
     },
     "land_cells": {
@@ -1204,7 +1569,13 @@
     "bake.layout.room_rows",
     "bake.layout.transform_layout"
    ],
-   "imports": {},
+   "imports": {
+    "bake.layout_rooms.transform_layout_rooms": "place, lay_out, baked: the found land's search and the game's load laid out on the step's land (the land layout chain (lay_out: load, place, seat; baked: the records filled and encoded), one owner shared with 3l)",
+    "bake.props.pieces": "rooms_of: the props pieces this step reads from the store as the props layer (the props step's one reader of its pieces)",
+    "bake.ways.way_records": "game_ends: the way records' ends the game's load places the ways by (the ways' one reader of the records file)",
+    "bake.layout_rooms.stair_pieces": "ids_of: the front stairs pieces read from the store instead of front_stairs.json",
+    "bake.people.people_pieces": "doc_of: the people pieces read from the store instead of people.json"
+   },
    "code": {
     "layout": {
      "python": [
@@ -1215,9 +1586,44 @@
    "rows": {
     "layout": {
      "code": "layout",
-     "godot": [
-      "tools/found.gd",
-      "bake/steps/found_tool.gd"
+     "data": [
+      "data/overlays/found.json",
+      "data/overlays/heights_hand.json",
+      "data/overlays/house_census.json",
+      "data/overlays/layout_hand.json",
+      "data/overlays/pandora_seed.json",
+      "data/overlays/place_culture.json",
+      "data/overlays/places_envelopes.json",
+      "data/overlays/readings_ceilings.json",
+      "data/overlays/readings_climbs.json",
+      "data/overlays/readings_ground.json",
+      "data/overlays/readings.json",
+      "data/overlays/readings_light.json",
+      "data/overlays/readings_materials.json",
+      "data/overlays/readings_mist.json",
+      "data/overlays/readings_place.json",
+      "data/overlays/readings_places.json",
+      "data/overlays/readings_places_over.json",
+      "data/overlays/readings_sides.json",
+      "data/overlays/readings_skies.json",
+      "data/overlays/readings_water.json",
+      "data/overlays/regions.json",
+      "data/overlays/relief_climbs.json",
+      "data/overlays/relief_scale.json",
+      "data/overlays/space_ids.json",
+      "data/props/rules.json",
+      "data/props/wall_kits.json",
+      "data/props/way_shapes.json",
+      "data/props/ways.json",
+      "data/vocab/directions.json",
+      "data/vocab/room_words.json",
+      "data/vocab/space_kinds.json",
+      "data/vocab/step_words.json",
+      "data/vocab/terrain_kinds.json",
+      "data/world/bake.json",
+      "data/world/map_lineage.json",
+      "data/world/rule_settings.json",
+      "data/world_overlay.json"
      ]
     }
    }
@@ -1274,6 +1680,11 @@
      "code": "room_tiles",
      "godot": [
       "bake/room_tiles/produce.gd"
+     ],
+     "data": [
+      "data/world/bake.json",
+      "data/world/map_lineage.json",
+      "data/world/rule_settings.json"
      ]
     },
     "room_tiles_packed": {
@@ -1295,9 +1706,8 @@
   "bake.needs",
   "bake.place",
   "bake.recipe",
-  "bake.release_resume",
   "bake.shape_checks",
-  "bake.step_run",
+  "bake.step_folders",
   "bake.straight_faces",
   "bake.tools",
   "bake.tools.band_dry_run",
@@ -1306,7 +1716,6 @@
   "bake.tools.closed_opened_census",
   "bake.tools.code_sets",
   "bake.tools.compare",
-  "bake.tools.count_bands",
   "bake.tools.door_shapes_check",
   "bake.tools.doors_census",
   "bake.tools.edges_proof",

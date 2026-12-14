@@ -2,7 +2,7 @@
 """The neighbourhood tool (FEAT.226; spec: reading v2 re-check 2026-11-12, section 4): h_rel, name_facts, and the objects
 hill, perch, fall, trench, patch (and FEAT.227's crest, saddle, vantage: land_crest.py), written as work files (gitignored, deterministic, ids as MMapper ids).
 
-  python3 -m bake.surface.land_compile [--map=<xml>] [--out=data/world/landform_groups.json] [--calibration=FILE]
+  python3 -m bake.surface.land_compile [--map=<xml>] --out=FILE [--calibration=FILE]
 
 Writes OUT (the objects), room_land.json.gz beside it (per room: h_rel, objects, roles, name_facts, the land reading's form and rock
 (FEAT.289: land_world.form_row(), rock_row()), sides merged lc > sd-2 > rr-6, edges n/e/s/w: walk, smooth, face or open; see land_edges.py), and contradictions.txt beside it. Both json files are gitignored work files; `status` is "computed". The bake
@@ -30,7 +30,6 @@ import land_trench  # noqa: E402
 import land_world  # noqa: E402
 from bake.shared.gzip_io import gzip_writer  # noqa: E402
 
-OUT = os.path.join(land_world.ROOT, 'data', 'world', 'landform_groups.json')
 INPUTS = {'readings': land_world.READINGS, 'ceilings': land_world.CEILINGS, 'places': land_world.PLACES,
           'lexicon': land_names.LEXICON, 'land': land_world.LAND}
 
@@ -67,34 +66,31 @@ def compile_world(rooms, bridges=(), surface=None, open_sides=None, not_canyon=(
     return doc
 
 
-def bridges_of(settle_path):
-    """{room id} drawn as a bridge or a deck by a settle file (bake_facts.gd's `bridges`, `decks`), or empty without one."""
-    if not settle_path:
+def bridges_of(settle):
+    """{room id} drawn as a bridge or a deck by the settle input (settle_input.py's `bridges`, `decks`), or empty without one."""
+    if not settle:
         return set()
-    with open(settle_path) as handle:
-        doc = json.load(handle)
-    return {str(i) for i in doc.get('bridges') or ()} | {str(i) for i in doc.get('decks') or {}}
+    return {str(i) for i in settle.get('bridges') or ()} | {str(i) for i in settle.get('decks') or {}}
 
 
-def surface_of(settle_path):
-    """{room id} the settle file lays on the land (bake_facts.gd's `surface_ids`), None without one."""
-    if not settle_path:
+def surface_of(settle):
+    """{room id} the settle input lays on the land (settle_input.py's `surface_ids`), None without one."""
+    if not settle:
         return None
-    with open(settle_path) as handle:
-        return {str(i) for i in json.load(handle).get('surface_ids') or ()}
+    return {str(i) for i in settle.get('surface_ids') or ()}
 
 
-def compile_into(map_path, out, settle_path=None, spaces=None, found=None, allow_stale=False):
+def compile_into(map_path, out, settle=None, spaces=None, found=None, allow_stale=False):
     """The bake's call (world_bake.py, at the start of every run): the objects for the map into OUT/landform_groups.json and
     OUT/room_land.json.gz, which bake/land/landform_field.py reads in every stage after; their inputs are the manifest's (bake/needs.py), the
-    settle's bridges among them (`settle_path`), and the drawn layout the bake stamps (`spaces`, `found`: world_bake's --spaces and
+    settle's bridges among them (`settle`), and the drawn layout the bake stamps (`spaces`, `found`: world_bake's --spaces and
     --found, bake/inputs/spaces.py client_spaces())."""
     from bake.land import landform_field
     from bake.inputs.hand_readers import read_land_extras
     from bake.side_plan.open_sides import hand_open_sides
     rooms = land_world.load(map_path)
     layout = land_world.read_drawn(map_path, spaces, found, allow_stale)
-    doc = compile_world(rooms, bridges_of(settle_path), surface_of(settle_path), hand_open_sides()[0], read_land_extras()['not_canyon'],
+    doc = compile_world(rooms, bridges_of(settle), surface_of(settle), hand_open_sides()[0], read_land_extras()['not_canyon'],
                         not_crest=read_land_extras()['not_crest'], layout=layout)
     os.makedirs(out, exist_ok=True)
     dump(os.path.join(out, landform_field.GROUPS), doc)
@@ -111,16 +107,25 @@ def dump(path, doc):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[1])
     ap.add_argument('--map', default=None)
-    ap.add_argument('--out', default=OUT)
+    ap.add_argument('--out', required=True)
     ap.add_argument('--calibration', default=None, help='JSON rows (data/vocab/land_calibration.json)')
-    ap.add_argument('--settle', default=None, help="a settle file (the bake's): its bridges and decks span canyons")
+    ap.add_argument('--no-settle', action='store_true', help='leave out the settle input (bake/room_rules/settle_input.py)')
     ap.add_argument('--spaces', default=None, help="a `found bake-input` file: the drawn layout (default: found.json's `bake`)")
     a = ap.parse_args(argv)
+    from bake.shared.store import NoStore
     from bake.inputs.hand_readers import read_land_extras
     from bake.side_plan.open_sides import hand_open_sides
     rooms = land_world.load(a.map)
     layout = land_world.read_drawn(a.map, a.spaces)
-    doc = compile_world(rooms, bridges_of(a.settle), surface_of(a.settle), hand_open_sides()[0], read_land_extras()['not_canyon'],
+    if a.no_settle:
+        settle = None
+    else:
+        from bake.room_rules import settle_input
+        try:
+            settle = settle_input.document(a.map or land_world.store_paths.map_path())
+        except (NoStore, settle_input.NoSettleInput) as error:
+            sys.exit("no settle input (%s); or pass --no-settle" % error)
+    doc = compile_world(rooms, bridges_of(settle), surface_of(settle), hand_open_sides()[0], read_land_extras()['not_canyon'],
                         not_crest=read_land_extras()['not_crest'], layout=layout)
     inputs = dict(INPUTS)
     inputs['map'] = a.map or land_world.store_paths.map_path()

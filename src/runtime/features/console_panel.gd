@@ -1,92 +1,33 @@
 class_name ConsolePanel
 extends PanelContainer
 
-# The MUD terminal: a transcript with scrollback, an input line, and tabs along the bottom.
-#
-# The structured protocol does not replace the terminal. A player must still be able to
-# read everything MUME says, including the large majority of output for which no
-# structured package exists, so Main shows the stream verbatim rather than a digest of it.
-# The other tabs are sorted copies: Comms holds what MUME's markup marks as speech, Combat
-# the blows, Group what MUME's GMCP says about the player's group -- who joins and leaves, and
-# how each of them is doing -- and Info the client's own notes and MMapper's messages, so a
-# tell is not lost in a fight. A tab that gains lines while another is showing is marked until it is read.
-# The sorted copies keep MUME's colours, as Main does.
-#
-# Text selected with the mouse stays selected while output arrives, and in each tab while another
-# is read; Ctrl+C copies it. Ctrl+V pastes into the command line from anywhere in the play view.
-#
-# It is the left-hand part of the window along the bottom, beside the room panel, and fills
-# whatever height that window is given: dragging the window's top border makes it taller or
-# shorter, and the button in its corner opens it up as far as the minimap, for reading back, and
-# closes it again.
-#
-# Each tab keeps the last HISTORY_LINES lines sent from it, and Up and Down go back through the
-# history of the tab being read, so that what was said on Comms is not in the way of the steps and
-# blows typed on Main. A line brought back is selected whole: Backspace clears it, Enter sends it
-# again, and Left lets go of the selection to change it.
-#
-# FEAT.57: the gear at the far left of the prompt line opens the Log & Transcript settings (settings_requested; the
-# values here, view_settings()); reading back splits the view (split scrollback: the history above, the newest lines
-# live below a thin divider), Shift+PageUp / Shift+PageDown and the wheel move it, Escape joins it again.
-#
-# FEAT.485: every tab's lines are kept in a ConsoleLines (the line store, facts row console.line), each line with its
-# arrival time and kind beside it. The labels carry the text only; the time gutter (TimeGutter) at their left draws the
-# times of the lines in view while Alt is held (the peek `times`) or always (the setting `always_times`).
 
 signal command_submitted(text: String)
-## The transcript was opened up to fill most of the window, or closed back down.
 signal expand_toggled(expanded: bool)
-## The command line is about to be typed into (Enter, or a command put on it): whoever hides the
-## panel shows it first, since a hidden field cannot take the caret.
 signal summoned
-## A line of this client's own was written (write_notice()).
 signal notice_written
-## The gear on the prompt line was pressed: whoever has the Log & Transcript settings opens them (FEAT.57).
 signal settings_requested
-## A Log & Transcript setting changed (set_view_setting()); whoever keeps the settings writes them.
 signal settings_changed
+signal link_clicked(kind: String, payload: String)
 
-## The fewest lines of transcript that stay on screen however short the window along the bottom
-## is dragged. The window's height, not this, decides how much of the view the terminal covers.
 const VISIBLE_LINES: int = 3
-## Transcript lines retained for scrollback, as shipped; the settings' `scrollback_lines` is what holds. Older lines
-## are dropped.
 const SCROLLBACK_LINES: int = 1000
-## Lines each tab keeps for Up and Down. Older ones are dropped.
 const HISTORY_LINES: int = 100
-## Where a run that keeps state of its own keeps the history between runs.
 const HISTORY_FILE: String = "user://command-history.json"
 const FONT_SIZE: int = 12
-## The transcripts' type, a size under the input's (FEAT.26; the user, 2026-10-13: the log too gets "smaller font,
-## resizable, word wrap"); the line you type keeps FONT_SIZE.
 const TEXT_SIZE: int = 11
-## Split scrollback (FEAT.57): the history's share of the height while the split is open, as shipped.
 const SPLIT_SHARE: float = 2.0 / 3.0
-## The tabs, in order. Main is the whole stream; the rest are what their names say.
 const CHANNELS: PackedStringArray = ["main", "comms", "combat", "group", "info", "log"]
 const TITLES: Dictionary[String, String] = {"main": "Main", "comms": "Comms", "combat": "Combat", "group": "Group", "info": "Info", "log": "Log"}
 
-## One tab's label, and what it shows now: the numbers of its first whole line and of the line
-## after its last, and the start of the line in progress below them. New output is added to the
-## label and old lines taken off its top, because writing the whole scrollback into it again on
-## every chunk of output makes it parse and lay out up to a thousand lines each time, which cost
-## over 100 ms a chunk once the scrollback was full.
 class TabView:
 	var label: RichTextLabel
-	## False until the tab has been written into the label whole.
 	var written: bool = false
 	var from: int = 0
 	var to: int = 0
 	var pending: String = ""
-	## How many paragraphs each whole line shown takes in the label, first line first: one, and one
-	## more for every newline inside it, which a copy in a sorted tab or a notice can carry.
 	var paragraphs: PackedInt32Array = []
-	## The sum of `paragraphs`, kept beside it so that a chunk of output does not add up the whole scrollback again:
-	## under a flood (FEAT.481) that sum, a thousand lines on every chunk, was most of the chunk's cost.
 	var total: int = 0
-	## True once lines have been added to or taken from the label since its text was last set. The
-	## label's text then no longer says what it shows, and setting the same text again would not
-	## bring it back.
 	var edited: bool = false
 
 	func _init(shown_in: RichTextLabel = null) -> void:
@@ -96,68 +37,43 @@ class TabView:
 		label = PassingText.new()
 		HeldNodes.own(self)
 
-## The label of the tab being read. Each tab has a label of its own, shown while it is read, so
-## that what the player selected in a tab, and how far back it was scrolled, is still there when
-## the player comes back to it; this is Main's until another tab is read.
 var transcript: RichTextLabel = PassingText.new()
 var input := LineEdit.new()
 var status := Label.new()
-## A second small line in the header, right of the link's: the collector's "collecting: 4 waiting".
 var side_status := Label.new()
-## Words of somebody else's after the collector's on that line: the capture's "capturing: all".
 var side_note: String = ""
 var _side_text: String = ""
 var tabs := TabBar.new()
-## The command row (HUD v1): the prompt's flags, ">", the input.
 var input_row := HBoxContainer.new()
 var flags_slot := HBoxContainer.new()
+var prompt_light := Label.new()
+var prompt_weather: WeatherState
 var prompt_mark := Label.new()
-## The Log & Transcript settings' gear, at the far left of the prompt line (FEAT.57): no key of its own.
 var gear := GearButton.new()
-## The split scrollback's live part, under a thin divider, while the shown label is read back (FEAT.57).
 var live: RichTextLabel = PassingText.new()
 var divider := ColorRect.new()
-## Whether the split is open; the first line of the shown tab the live part shows (log_entry_at()).
 var split: bool = false
-## When the split opened, on the dialogs' opening count (DialogStack.next()): Escape closes whichever of the split and
-## the open dialogs came last (FIX.240).
 var split_opened: int = 0
 var _live_first: int = 0
 
-# -- The Log & Transcript settings (FEAT.57; CONTEXT.md "Log & Transcript settings") ---------------------------------
-## The lines' type size (TEXT_SIZE as shipped).
 var text_size: int = TEXT_SIZE
-## The ground's opacity in Log mode and in the reader (HudFade's as shipped).
 var log_alpha: float = HudFade.LOG_ALPHA
 var reader_alpha: float = HudFade.READER_ALPHA
-## Lines each tab keeps (SCROLLBACK_LINES as shipped).
 var scrollback_lines: int = SCROLLBACK_LINES
-## Whether the times stand at the lines' left always, not only while Alt is held (FEAT.485; Log and Transcript ›
-## Always show times, kept as log_view.always_times; off as shipped).
 var always_times: bool = false
-## The times at the left of the shown label's lines (FEAT.485).
 var gutter := TimeGutter.new()
-## The history's share while the split is open.
 var split_share: float = SPLIT_SHARE
-## Whether the player's own commands are echoed in the Log too (off as shipped; the Transcript always has them).
 var echo_in_log: bool = false
-## () -> float: now, in unix seconds; a test sets another.
+var show_boards: bool = true
 var clock: Callable = func() -> float: return Time.get_unix_time_from_system()
-## The line in progress's arrival (Main's), from its first text.
 var _pending_time: float = 0.0
-## The local zone's offset from UTC, in seconds, read once.
 const PLACEHOLDER: String = "Enter to type command"
 var expand_button := Button.new()
-## The tab being shown.
 var channel: String = "main"
 var expanded: bool = false
 var inputs: HudInputs
-## The file the history is kept in, or "" to keep it for this run only, as a test run does.
 var history_path: String = ""
-## Words to complete from, besides the history: the explorer gives who is in the room and the doors.
 var completion_words: Callable
-## What Escape does first, true when it took the key: the HUD gives Details' dismissal (FIX.149), the game the Input
-## contexts (CommandRunner.escape_contexts(), TODO 9.7). No HUD dependency in the session.
 var dismiss_foreground: Callable = Callable()
 var _completing: bool = false
 var _completed_text: String = ""
@@ -167,30 +83,16 @@ var _completion_tail: String = ""
 var _completion_fits: PackedStringArray = []
 var _completion_at: int = -1
 
-## Main's colours, which carry on from one chunk of output to the next.
 var _ansi := AnsiText.new()
-## The sorted tabs' colours, by the same conversion as Main's. Each of their lines is a whole
-## element of MUME's markup, and starts again without colour: one left open at the end of a tell
-## must not run on into the next line of the tab, which is someone else's.
 var _sorted_ansi := AnsiText.new()
-## Every tab's lines, each with its arrival and kind (ConsoleLines; facts row console.line): Main's from the start, the
-## sorted tabs' once the panel is ready. A line is numbered from its tab's start: `dropped` fell off the top.
 var _store: Dictionary[String, ConsoleLines] = {"main": ConsoleLines.new()}
-## Main's lines, kept as they were: read them through all_lines().
 var _main: ConsoleLines = _store["main"]
 func all_lines() -> PackedStringArray: return _main.lines
-## The line currently being written. Terminal output does not arrive in whole lines: a
-## prompt in particular ends without a newline, and is shown here until more text arrives.
 var _pending: String = ""
-## The last chunk of MUME's ended its line at a go-ahead (write()), and nothing has been written since.
 var _ended_at_ga: bool = false
 var _unread: Dictionary[String, bool] = {}
-## Each tab's label and what it shows.
 var _views: Dictionary[String, TabView] = {}
-## The lines sent from each tab, oldest first.
 var _history: Dictionary[String, PackedStringArray] = {}
-## Where Up and Down have got to: the tab whose history is being gone through, the line brought
-## back, where the history's size stands for the line being typed, and that line as it was typed.
 var _recall_tab: String = ""
 var _recall_at: int = 0
 var _typed: String = ""
@@ -202,8 +104,6 @@ func _init() -> void:
 	HeldNodes.own(self)
 	for tab: String in CHANNELS:
 		_views[tab] = TabView.new(transcript) if tab == channel else TabView.new()
-	# The glow of a highlighted line (FEAT.43), before any line is written: on every label a highlighted line reaches,
-	# each tab's and the split's live part (FIX.700: without it the label showed the raw [hlpulse ...] tags).
 	for tab: String in CHANNELS:
 		_views[tab].label.install_effect(HighlightPulse.new())
 	live.install_effect(HighlightPulse.new())
@@ -214,13 +114,8 @@ func _init() -> void:
 
 func _ready() -> void:
 	var monospace: Font = HudStyle.monospace()
-	# In Log mode the lines stand on the HUD's corner ground behind them (HudCorners), opened up (the reader) on a dense
-	# one (ground_style()); the command row darker under a thin line (input_style()).
 	ground_style()
 
-	# The ground, its margins and the containers take no pointer: a press beside or under the lines (PassingText) goes
-	# on to the world behind, the camera's and the picks' (the user, 2026-10-16). The lines, the scroll bar while it is
-	# needed and the command line keep theirs.
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var column := VBoxContainer.new()
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -237,7 +132,6 @@ func _ready() -> void:
 	header.add_child(status)
 	side_status.add_theme_font_size_override("font_size", HudStyle.TINY_SIZE)
 	HudStyle.tint(side_status, &"text_dim")
-	# The collector's and the capture's words are a developer's (Hud: shown with the Developer menu only).
 	side_status.visible = false
 	header.add_child(side_status)
 	expand_button.flat = true
@@ -246,14 +140,8 @@ func _ready() -> void:
 	HudStyle.keep_keys_away(expand_button)
 	header.add_child(expand_button)
 	update_expand_button()
-	# HUD v1 round 3 (the user, 2026-10-10: "Remove 'collecting' from the log window, and remove the expand button
-	# there"): the header line is not drawn. The link's words moved to the upper right corner (LinkStatus), the
-	# collector's and the capture's stay in `side_status` for whoever reads them, the expand button stands in the hidden
-	# header, so it is never seen: opening up is Ctrl+T (and F2) only.
 	header.visible = false
 
-	# FEAT.437 slice 6: the reading bar over the lines, only while the transcript is opened up or read back (the three
-	# lines of play keep no header): which tab, how far behind the newest line the reading stands, Return to live.
 	reading_bar.name = "ReadingBar"
 	reading_bar.add_theme_constant_override("separation", 8)
 	reading_bar.visible = false
@@ -271,9 +159,6 @@ func _ready() -> void:
 	reading_bar.add_child(return_live)
 	column.add_child(reading_bar)
 
-	# The lines and, at their left, the scroll bar (HUD v1 round 4; the user, 2026-10-11: "put the scroll bar on the
-	# left side of the room info and log windows"): each label's own bar on the right is kept but drawn as nothing and
-	# takes no room or pointer; left_bar mirrors the shown label's bar and moves it (sync_left_bar()).
 	var body := HBoxContainer.new()
 	body.name = "LogBody"
 	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -285,7 +170,6 @@ func _ready() -> void:
 	left_bar.custom_minimum_size.x = LEFT_BAR_WIDTH
 	HudStyle.keep_keys_away(left_bar)
 	left_bar.value_changed.connect(on_left_bar)
-	# The palette's metal: a thin grabber on nothing, as the room list's mark.
 	var track := StyleBoxEmpty.new()
 	var grab := StyleBoxFlat.new()
 	grab.bg_color = Color(HudStyle.ink(null, &"outline"), 0.7)
@@ -295,11 +179,9 @@ func _ready() -> void:
 	for pair: Array in [["scroll", track], ["scroll_focus", track], ["grabber", grab], ["grabber_highlight", grab_lit], ["grabber_pressed", grab_lit]]:
 		left_bar.add_theme_stylebox_override(pair[0], pair[1])
 	body.add_child(left_bar)
-	# The times, between the scroll bar and the lines (FEAT.485): 0 wide and hidden until Alt or the setting asks.
 	body.add_child(gutter)
 	gutter.clock_text = clock_text
 	gutter.times = paragraph_times
-	# The shown label over the split's live part (FEAT.57): the divider and the live part show while the split is open.
 	var stack := VBoxContainer.new()
 	stack.name = "LogStack"
 	stack.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -319,8 +201,9 @@ func _ready() -> void:
 		label.bbcode_enabled = true
 		label.scroll_active = true
 		label.scroll_following = true
-		label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM # the lines stand on the command row (HudCorners.log_lines())
+		label.vertical_alignment = VERTICAL_ALIGNMENT_BOTTOM
 		label.selection_enabled = true
+		label.meta_underlined = false
 		label.focus_mode = Control.FOCUS_NONE
 		label.add_theme_font_override("normal_font", monospace)
 		label.add_theme_font_override("bold_font", HudStyle.monospace(true))
@@ -329,6 +212,7 @@ func _ready() -> void:
 		label.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		label.visible = label == transcript
 		label.gui_input.connect(on_label_input.bind(label))
+		label.meta_clicked.connect(_on_meta_clicked)
 		if label == live:
 			divider.name = "SplitDivider"
 			divider.color = Color(HudStyle.ink(null, &"outline"), 0.55)
@@ -345,13 +229,9 @@ func _ready() -> void:
 	input.add_theme_font_size_override("font_size", FONT_SIZE)
 	input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	input_style()
-	# A MUD is typed into continuously. Left to itself the field leaves edit mode on Enter
-	# while keeping focus -- a state in which it takes no keys at all -- so every keystroke
-	# after a command would fall through to the movement and view hotkeys.
 	input.keep_editing_on_text_submit = true
 	input.text_submitted.connect(submit)
 	input.gui_input.connect(edit_shortcut)
-	# The command row: the prompt's flags (set_prompt_flags(), the HUD's ModeLetters) and ">" at the input's left.
 	input_row.name = "CommandRow"
 	input_row.add_theme_constant_override("separation", 4)
 	prompt_mark.text = ">"
@@ -359,14 +239,22 @@ func _ready() -> void:
 	prompt_mark.add_theme_font_size_override("font_size", FONT_SIZE)
 	HudStyle.tint(prompt_mark, &"text_dim")
 	prompt_mark.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	# The settings' gear first, small and muted (FEAT.57, decision 1); a click only, no key.
+	prompt_light.name = "RoomLight"
+	prompt_light.add_theme_font_override("font", monospace)
+	prompt_light.add_theme_font_size_override("font_size", FONT_SIZE)
+	prompt_light.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	prompt_light.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	prompt_light.hide()
+	HudStyle.tint(prompt_light, &"title")
 	gear.name = "SettingsGear"
+	gear.tooltip_text = "Log & Transcript settings"
 	HudStyle.keep_keys_away(gear)
 	gear.pressed.connect(func() -> void: settings_requested.emit())
-	input_row.add_child(gear)
+	input_row.add_child(prompt_light)
 	input_row.add_child(flags_slot)
 	input_row.add_child(prompt_mark)
 	input_row.add_child(input)
+	input_row.add_child(gear)
 	column.add_child(input_row)
 
 	for name_of: String in CHANNELS:
@@ -377,21 +265,15 @@ func _ready() -> void:
 	tabs.clip_tabs = false
 	HudStyle.keep_keys_away(tabs)
 	tabs.tab_changed.connect(func(index: int) -> void: show_channel(CHANNELS[index]))
-	# No tab strip and nothing under the input (HUD v1, §7): the channels are kept, with their lines and their
-	# histories, for the reader and for later search; the strip itself is hidden.
 	tabs.visible = false
 	column.add_child(tabs)
 
-## The ground: in Log mode the HUD's corner ground behind the written lines (HudCorners, at log_alpha), dense while
-## opened up to read (HUD v1 §7, "Full transcript can have a substantially darker reading surface").
 func ground_style() -> void:
 	if expanded:
 		add_theme_stylebox_override("panel", HudStyle.panel(&"surface_dense", 8.0, false, reader_alpha))
 	else:
 		add_theme_stylebox_override("panel", HudStyle.margins(8.0))
 
-## The input darker than the log over it, a thin line along its top (HUD v1, §7). The box follows a palette change:
-## on the input's theme_changed its colours are written again where they differ (as HudStyle.window_ground()).
 func input_style() -> void:
 	var box := StyleBoxFlat.new()
 	box.bg_color = Color(HudStyle.ink(input, &"surface_dense"), 0.62)
@@ -411,13 +293,24 @@ func input_style() -> void:
 	for which: String in ["normal", "focus", "read_only"]:
 		input.add_theme_stylebox_override(which, box)
 
-## Puts the prompt's flags (the HUD's ModeLetters: R C W S H) at the input's left, as the prompt shows them.
 func set_prompt_flags(flags: Control) -> void:
 	if flags.get_parent() != null:
 		flags.get_parent().remove_child(flags)
 	for old: Node in flags_slot.get_children():
 		flags_slot.remove_child(old)
 	flags_slot.add_child(flags)
+
+func bind_prompt_light(weather: WeatherState) -> void:
+	if prompt_weather != null:
+		prompt_weather.changed.disconnect(refresh_prompt_light)
+	prompt_weather = weather
+	if prompt_weather != null:
+		prompt_weather.changed.connect(refresh_prompt_light)
+	refresh_prompt_light()
+
+func refresh_prompt_light() -> void:
+	prompt_light.text = prompt_weather.light_symbol() if prompt_weather != null else ""
+	prompt_light.visible = not prompt_light.text.is_empty()
 
 func line_height() -> int:
 	var font: Font = transcript.get_theme_font("normal_font")
@@ -433,32 +326,21 @@ func submit(text: String) -> void:
 	command_submitted.emit(text)
 	remember(text, secret)
 
-## True while the command line holds text not yet sent: the player is in the middle of a command (FIX.43: the
-## collector's looks wait for it).
 func has_unsent_text() -> bool:
 	return not input.text.strip_edges().is_empty()
 
-## True while the player is typing, so that movement and view keys stay out of the way.
-## Edit mode, not focus: a focused field that has left edit mode takes no keys.
 func is_typing() -> bool:
 	return input.is_editing()
 
 func focus_input() -> void:
-	# edit() rather than grab_focus(): grabbing is a no-op on a field that already has focus,
-	# so it cannot bring back a field that has only left edit mode.
 	summoned.emit()
 	input.edit()
 
-## Puts a command on the line, ready to be sent with Enter or changed first.
 func propose(text: String) -> void:
 	input.text = text
 	focus_input()
 	input.caret_column = text.length()
 
-## MMapper's terminal shortcuts, as its own client has them: Ctrl+U clears the line, Ctrl+W
-## deletes the word before the caret and Ctrl+H is Backspace. Up and Down go through the tab's
-## history, where the field alone would take them for Home and End. Claimed on the field's own
-## gui_input signal, which the engine emits ahead of the field's built-in handling.
 func edit_shortcut(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.is_pressed() or not input.is_editing():
 		return
@@ -495,10 +377,7 @@ func backspace() -> void:
 	elif input.caret_column > 0:
 		input.delete_text(input.caret_column - 1, input.caret_column)
 
-## Removes the word before the caret together with the blanks after it, whitespace-delimited.
 func delete_word_before_caret() -> void:
-	# A line brought back from the history is selected, and the engine's delete_text() leaves a
-	# selection standing over text that is no longer there.
 	input.deselect()
 	var end: int = input.caret_column
 	var start: int = end
@@ -509,14 +388,9 @@ func delete_word_before_caret() -> void:
 	if start < end:
 		input.delete_text(start, end)
 
-## Tab in the command line: completes the word before the caret, from the words `completion_words`
-## gives (who is in the room, the doors: the explorer's) and then the words typed before on this tab,
-## newest first. Tab again steps to the next word that fits, and back to what was typed after the last.
-## False, and nothing changed, with no word to complete or nothing that fits.
 func complete() -> bool:
 	var text: String = input.text
 	var caret: int = input.caret_column
-	# Going on from the last completion, or starting one at the caret.
 	if not (_completing and text == _completed_text and caret == _completed_caret):
 		var start: int = caret
 		while start > 0 and not text[start - 1] in [" ", "\t"]:
@@ -542,8 +416,6 @@ func complete() -> bool:
 	_completed_caret = input.caret_column
 	return true
 
-## The words that begin with `prefix`, whatever the case, each once: the explorer's first, then the
-## history's, newest first.
 func fitting(prefix: String) -> PackedStringArray:
 	var found: PackedStringArray = []
 	var wanted: String = prefix.to_lower()
@@ -567,12 +439,7 @@ func remember(text: String, secret: bool = input.secret) -> void:
 	_history[history_tab()] = lines.slice(maxi(0, lines.size() - HISTORY_LINES))
 	queue_save_history()
 
-## Up (-1) and Down (1): the line one further back in the history of the tab being read, or one
-## nearer the line being typed, which comes back as it was typed. A line from the history is put
-## there selected whole, so that Backspace clears it, Enter sends it again and Left keeps it to be
-## changed. Once changed it is the line being typed, and Up starts again from the newest.
 func recall(step: int) -> void:
-	# Not while a pass phrase is typed: what is in the field would be kept as the line being typed.
 	if input.secret:
 		return
 	var lines: PackedStringArray = history_of(history_tab())
@@ -590,14 +457,10 @@ func recall(step: int) -> void:
 	if at < lines.size():
 		input.select_all()
 
-## True while the field holds a line brought back from the history of the tab being read, unchanged.
 func recalling() -> bool:
 	var lines: PackedStringArray = history_of(history_tab())
 	return _recall_tab == history_tab() and _recall_at < lines.size() and input.text == lines[_recall_at]
 
-## Left on a line brought back and still selected whole lets go of the selection, leaving the
-## caret at the end of the line to change it there. Anywhere else Left moves as it always does,
-## which on a selected line is to the start of the selection.
 func release_recalled() -> bool:
 	if not recalling() or not line_selected():
 		return false
@@ -605,17 +468,13 @@ func release_recalled() -> bool:
 	input.caret_column = input.text.length()
 	return true
 
-## True while the whole line is selected, as a line brought back from the history is.
 func line_selected() -> bool:
 	return input.has_selection() and input.get_selection_from_column() == 0 \
 		and input.get_selection_to_column() == input.text.length()
 
-## The lines sent from a tab, oldest first: what Up and Down go back through there.
 func history_of(tab: String) -> PackedStringArray:
 	return _history.get(tab, PackedStringArray())
 
-## Takes up the history kept in `path`, and keeps it there from now on. A file that is missing or
-## cannot be read leaves the history empty.
 func load_history(path: String) -> void:
 	history_path = path
 	_history.clear()
@@ -666,19 +525,12 @@ func _exit_tree() -> void:
 	if _history_dirty:
 		save_history()
 
-## Writes a chunk of terminal output to Main, continuing the line in progress. A chunk that ends at a go-ahead (a
-## prompt, MUME's pager) ends its line there (FIX.215), so the next text starts a line of its own whether or not the
-## newline MMapper inserts after a prompt arrives (MMapper's PromptNewlines); when it does arrive, it is that same
-## line end and is not written as a blank line. A twiddler (a go-ahead chunk ending in a backspace) ends no line.
 func write(text: String, go_ahead: bool = false) -> void:
 	var body: String = text.replace("\r", "")
 	if _ended_at_ga and not body.is_empty():
 		_ended_at_ga = false
 		if body.begins_with("\n"):
 			body = body.substr(1)
-	# Split on newlines before converting, so that each stored line carries balanced
-	# BBCode. AnsiText keeps its colour state across calls, so a colour opened on one line
-	# and closed on a later one still renders correctly.
 	var parts: PackedStringArray = body.split("\n", true)
 	for index: int in parts.size():
 		if _pending.is_empty():
@@ -693,8 +545,6 @@ func write(text: String, go_ahead: bool = false) -> void:
 	if channel == "main":
 		queue_render()
 
-## Writes a line produced by this client rather than by the game: to Main, where it belongs in
-## the conversation, and to Info, where the client's own notes are kept together.
 func write_notice(text: String, color: String = "") -> void:
 	_ended_at_ga = false
 	if not _pending.is_empty():
@@ -707,39 +557,30 @@ func write_notice(text: String, color: String = "") -> void:
 		queue_render()
 	notice_written.emit()
 
-## A text MUME sent to its viewer (ViewedTexts.viewed: `view <n>` at a board, `help -v`, a book, a mail; FIX.847), written
-## into Main whole, in the order it came: a header line with its `title`, then every line of `text` as Main shows MUME's
-## own (its colours, read afresh so none leaks into the stream around it), blank lines kept, nothing cut but the last
-## line end. Main's scrollback trims it as it trims any line. In the Log a short line of the client's own says it came,
-## as the compact view may be showing the Log rather than Main.
 func write_viewed(title: String, text: String) -> void:
-	_ended_at_ga = false
-	if not _pending.is_empty():
-		commit_line()
-	var time: float = now()
-	_main.add("── %s ──" % AnsiText.escape(title), time, "viewed")
-	var colours := AnsiText.new()
-	var body: String = text.replace("\r", "")
-	while body.ends_with("\n"):
-		body = body.left(-1)
-	for line: String in body.split("\n", true):
-		_main.add(colours.to_bbcode(line), time, "viewed")
-	_main.trim(scrollback_lines)
-	if channel == "main":
-		queue_render()
+	if show_boards:
+		_ended_at_ga = false
+		if not _pending.is_empty():
+			commit_line()
+		var time: float = now()
+		_main.add("── %s ──" % AnsiText.escape(title), time, "viewed")
+		var colours := AnsiText.new()
+		var body: String = text.replace("\r", "")
+		while body.ends_with("\n"):
+			body = body.left(-1)
+		for line: String in body.split("\n", true):
+			_main.add(linkify_bbcode(colours.to_bbcode(line)), time, "viewed")
+		_main.trim(scrollback_lines)
+		if channel == "main":
+			queue_render()
 	var note: String = "· viewed: %s (whole in the Transcript)" % title
 	write_log_note(note, "", {"plain": note, "text": note, "local": true, "route": "log", "source": "viewer", "tags": ["client"]})
 
-## A Client command's reply (#alias, #bind, #help ...: CommandEngine.said): written as write_notice() writes it, and
-## in the Log as a line of the client's own, so a player reading the Log sees it too; marked `local`, it opens no rule.
 func write_reply(text: String, color: String = "") -> void:
 	write_notice(text, color)
 	write_log_note(text, color, {"plain": text, "text": text, "local": true, "route": "log", "source": "client command",
 		"tags": ["client"]})
 
-## Echoes a command the player sent. Main, and the Log while echo_in_log says so (FEAT.57: off as shipped; kept in the
-## Log's lines either way, so that switching it on shows the earlier ones too): it is the player's half of the
-## conversation, not one of the client's own notes, so Info is not marked for every command.
 func echo(text: String, color: String = "") -> void:
 	_ended_at_ga = false
 	if not _pending.is_empty():
@@ -751,14 +592,6 @@ func echo(text: String, color: String = "") -> void:
 		queue_render()
 	write_log(line, {"plain": text, "text": text, "local": true, "route": "log", "source": "echo", "tags": [ECHO_TAG]})
 
-## Writes one whole line to one of the sorted tabs, in MUME's colours as Main shows them: the text
-## of an element of MUME's markup, which keeps the escape sequences that stood inside it. `color`
-## is the colour of whatever MUME left uncoloured.
-## The seam for the feed the compact Log takes its lines from (TODO 9.7b, ImportantLog.line_added): `feed`'s
-## `signal_name` delivers one line -- its text first, a colour second where it gives one; or an ImportantLog entry, a
-## Dictionary whose `text` (MUME's ANSI) is written and which is kept beside its line (log_entry_at()) for the rule
-## editor -- and each goes to `tab` as write_to() writes it. Nothing filters here; whoever owns the feed decides what
-## it delivers. A feed set on the "log" tab is what the compact view shows while use_log() says so.
 func set_source(feed: Object, signal_name: StringName = &"line_added", tab: String = "main") -> void:
 	if feed == null or not feed.has_signal(signal_name):
 		return
@@ -768,33 +601,19 @@ func set_source(feed: Object, signal_name: StringName = &"line_added", tab: Stri
 		else:
 			write_to(tab, str(text), str(color) if color is String else ""))
 
-# -- The prioritised Log (TODO 9.7b, HUD v1 round 3 point 16) ---------------------------------------------------------
-#
-# While MMapper ranks the lines (ImportantLog.available(), Session.State `log` >= 1) the compact view is the "log" tab:
-# the ranked lines set_source() brought, MMapper.Log.Line, in MUME's colours. Opened up (Ctrl+T) the reader shows the
-# full transcript ("main"), as spec §7 has it ("selects the complete retained output"); with no Log (no session) the compact view keeps the full stream too, so nothing is lost. A right click on a Log line of MUME's opens
-# its short menu (log_menu, which the session hands to LogMenu: the Gag editor, the Highlight editor and MMapper's rule
-# editor for that line; FEAT.57). The command line's history is Main's whichever is shown.
 
-## A right click on a Log line of MUME's: its ImportantLog entry, and the screen point.
 signal log_menu(entry: Dictionary, at: Vector2)
 
-## Whether the compact view is the Log (use_log()).
 var log_wanted: bool = false
-## The entries of the "log" tab's lines, in their order, as long as its scrollback.
 var log_entries: Array[Dictionary] = []
 
-## The tab whose history the command line uses: Main's, also while the Log is shown.
 func history_tab() -> String:
 	return "main" if channel == "log" else channel
 
-## Says whether the Log is there to show (ImportantLog.available()); the view follows (show_wanted()).
 func use_log(on: bool) -> void:
 	log_wanted = on
 	show_wanted()
 
-## The tab the compact view or the reader should show now: the Log while it is wanted and the view is compact, Main
-## otherwise; a sorted tab chosen by hand is left alone.
 func show_wanted() -> void:
 	if channel != "main" and channel != "log":
 		return
@@ -814,33 +633,21 @@ func add_log_entry(tab: String, entry: Dictionary) -> void:
 	else:
 		write_highlighted(tab, text, style)
 
-## Writes one line of the client's own in the Log tab, in `color` (AutoCommands: "· examining the hardened ranger
-## (auto: collector)", FIX.213). It stands among the ranked lines with `entry` as its own, {} or one marked `local`
-## (AutoCommands.entry(): tagged "auto" for the filter, FEAT.36), so a right click on it opens no rule.
 func write_log_note(text: String, color: String = "", entry: Dictionary = {}) -> void:
 	write_log(sorted_line(text, color if not color.is_empty() else HudStyle.markup_colour(&"text_dim")), entry)
 
-# -- The (auto) lines' filter (FEAT.36) -------------------------------------------------------------------------------
-#
-# The Log tab can leave out the lines of the client's own commands (AutoCommands), all of them or one source's. Only the
-# Log tab's showing: AutoCommands still counts and writes them, Main never had them, and the collector's reply-swallowing
-# (FIX.213) is AutoCommands' and untouched. Every Log line is kept in `_log_all`, shown or not, as long as the
-# scrollback, so a line hidden and switched back on is there again in its place (refilter_log()).
 
-## The filter changed (set_auto_shown()); whoever keeps the settings writes them.
 signal auto_filter_changed
-## Every line of the Log tab, shown or left out, in order: {line: the label's BBCode, entry}.
 var _log_all: Array[Dictionary] = []
-## Whether every (auto) line is left out of the Log tab.
 var auto_hidden: bool = false
-## The sources (AutoCommands.SOURCE_*) whose lines are left out, besides auto_hidden.
 var auto_hidden_sources: Dictionary[String, bool] = {}
+var _last_log_plain: String = ""
+var _last_log_base: String = ""
+var _last_log_source: String = ""
+var _last_log_count: int = 0
 
-## The tag of the player's own commands echoed in the Log (echo()).
 const ECHO_TAG: String = "echo"
 
-## Whether the Log tab leaves out the line of `entry`: the player's own command while echo_in_log is off; an (auto)
-## line (tagged AutoCommands.TAG) while all are hidden or its source is.
 func log_hides(entry: Dictionary) -> bool:
 	if ECHO_TAG in entry.get("tags", []):
 		return not echo_in_log
@@ -848,11 +655,9 @@ func log_hides(entry: Dictionary) -> bool:
 		return false
 	return auto_hidden or bool(auto_hidden_sources.get(str(entry.get("source", "")), false))
 
-## Whether `source`'s (auto) lines are shown; "" for the switch of them all.
 func auto_shown(source: String = "") -> bool:
 	return not auto_hidden if source.is_empty() else not bool(auto_hidden_sources.get(source, false))
 
-## Shows or leaves out `source`'s (auto) lines in the Log tab, "" for all of them; the lines written meanwhile come back.
 func set_auto_shown(source: String, shown: bool) -> void:
 	if auto_shown(source) == shown:
 		return
@@ -865,7 +670,6 @@ func set_auto_shown(source: String, shown: bool) -> void:
 	refilter_log()
 	auto_filter_changed.emit()
 
-## The filter as the settings file keeps it: {all: bool (shown), hidden: [source, ...]}.
 func auto_filter_settings() -> Dictionary:
 	var hidden: Array[String] = []
 	for source: String in auto_hidden_sources:
@@ -873,7 +677,6 @@ func auto_filter_settings() -> Dictionary:
 	hidden.sort()
 	return {"all": not auto_hidden, "hidden": hidden}
 
-## Takes the filter from the settings file (auto_filter_settings()); a missing key shows them all.
 func restore_auto_filter(settings: Variant) -> void:
 	var kept: Dictionary = settings if settings is Dictionary else {}
 	auto_hidden = not bool(kept.get("all", true))
@@ -884,27 +687,46 @@ func restore_auto_filter(settings: Variant) -> void:
 			auto_hidden_sources[str(source)] = true
 	refilter_log()
 
-## Writes `line` (BBCode, "" for none) to the Log tab with `entry`, or keeps it only, while the filter leaves it out.
 func write_log(line: String, entry: Dictionary) -> void:
 	if line.is_empty() or not _store.has("log"):
 		return
-	# The time it came (ImportantLog's `received`), or now for a line of the client's own.
+	var linked: String = linkify_bbcode(line)
 	var time: float = float(entry.get("received", now()))
-	_log_all.append({"line": line, "entry": entry, "time": time})
+	var plain: String = str(entry.get("plain", "")).strip_edges()
+	if plain.is_empty():
+		plain = strip_bbcode(line).strip_edges()
+	var src: String = str(entry.get("source", ""))
+	var collapsible: bool = not plain.is_empty() and not bool(entry.get("local", false)) and not (ECHO_TAG in entry.get("tags", []))
+	if collapsible and not log_hides(entry) and _store["log"].size() > 0 and plain == _last_log_plain and src == _last_log_source:
+		_last_log_count += 1
+		var collapsed: String = "%s [color=%s]×%d[/color]" % [_last_log_base, HudStyle.markup_colour(&"text_dim"), _last_log_count]
+		_store["log"].set_last(collapsed, time)
+		if not _log_all.is_empty():
+			_log_all[_log_all.size() - 1]["line"] = collapsed
+			_log_all[_log_all.size() - 1]["time"] = time
+		_views["log"].written = false
+		if channel == "log":
+			queue_render()
+		return
+	_log_all.append({"line": linked, "entry": entry, "time": time})
 	if _log_all.size() > scrollback_lines:
 		_log_all = _log_all.slice(_log_all.size() - scrollback_lines)
 	if log_hides(entry):
 		return
-	append_to("log", line, time, str(entry.get("source", "")))
+	_last_log_plain = plain if collapsible else ""
+	_last_log_base = linked
+	_last_log_source = src
+	_last_log_count = 1
+	append_to("log", linked, time, src)
 	log_entries.append(entry)
 	var kept: int = _store["log"].size()
 	if log_entries.size() > kept:
 		log_entries = log_entries.slice(log_entries.size() - kept)
 
-## The Log tab again from every line kept, as the filter says now; its label is written whole.
 func refilter_log() -> void:
 	if not _store.has("log"):
 		return
+	_last_log_plain = ""
 	var lines := PackedStringArray()
 	var times := PackedFloat64Array()
 	var kinds := PackedStringArray()
@@ -920,10 +742,8 @@ func refilter_log() -> void:
 	if channel == "log":
 		render()
 
-## The Log entry under a point of the Log's label (its own coordinates), or {} where there is none; `on` the split's
-## live part, a point of it.
-func log_entry_at(point: Vector2, on: RichTextLabel = null) -> Dictionary:
-	var view: TabView = _views["log"]
+func _line_index_at(tab: String, point: Vector2, on: RichTextLabel = null) -> int:
+	var view: TabView = _views[tab]
 	var label: RichTextLabel = on if on != null else view.label
 	var y: float = point.y + float(label.get_v_scroll_bar().value)
 	var paragraph: int = -1
@@ -933,16 +753,16 @@ func log_entry_at(point: Vector2, on: RichTextLabel = null) -> Dictionary:
 		else:
 			break
 	if paragraph < 0:
-		return {}
-	var log_store: ConsoleLines = _store["log"]
-	var lines: int = log_store.size()
+		return -1
+	var store: ConsoleLines = _store[tab]
+	var lines: int = store.size()
 	var counts: PackedInt32Array = view.paragraphs
 	var first: int = 0
-	if label == live:
+	if label == live and tab == channel:
 		first = _live_first
 		counts = PackedInt32Array()
 		for index: int in range(first, lines):
-			counts.append(log_store.line_at(index).count("\n") + 1)
+			counts.append(store.line_at(index).count("\n") + 1)
 	var line: int = 0
 	var counted: int = 0
 	for index: int in range(counts.size()):
@@ -952,27 +772,157 @@ func log_entry_at(point: Vector2, on: RichTextLabel = null) -> Dictionary:
 			break
 		line = index + 1
 	line += first
-	if line < 0 or line >= lines or log_entries.is_empty():
+	return line if line >= 0 and line < lines else -1
+
+func log_entry_at(point: Vector2, on: RichTextLabel = null) -> Dictionary:
+	var line: int = _line_index_at("log", point, on)
+	if line < 0 or log_entries.is_empty():
 		return {}
+	var lines: int = _store["log"].size()
 	var at_entry: int = line - (lines - log_entries.size())
 	return log_entries[at_entry] if at_entry >= 0 and at_entry < log_entries.size() else {}
 
-## The mouse on a shown label (the tab's or the split's live part): a right click on a Log line of MUME's asks for the
-## line's short menu (log_menu: Gag, Highlight, Rank), and on any other line is left alone. Past the text nothing
-## reaches here (PassingText): it goes on to the world. The wheel is read ahead of this (wheel()).
+func main_entry_at(point: Vector2, on: RichTextLabel = null) -> Dictionary:
+	var line: int = _line_index_at("main", point, on)
+	if line < 0:
+		return {}
+	var raw: String = _store["main"].line_at(line)
+	var plain: String = strip_bbcode(raw).strip_edges()
+	if plain.is_empty():
+		return {}
+	return {"plain": plain, "text": plain, "source": "transcript"}
+
 func on_label_input(event: InputEvent, label: RichTextLabel) -> void:
 	var press := event as InputEventMouseButton
-	if press == null or not press.pressed:
+	if press == null or not press.pressed or press.button_index != MOUSE_BUTTON_RIGHT:
 		return
-	if press.button_index != MOUSE_BUTTON_RIGHT or channel != "log":
+	var entry: Dictionary = {}
+	if channel == "log":
+		entry = log_entry_at(press.position, label)
+		if bool(entry.get("local", false)):
+			var check_plain: String = str(entry.get("plain", ""))
+			if not check_plain.begins_with("· viewed:"):
+				return
+	elif channel == "main":
+		entry = main_entry_at(press.position, label)
+	else:
 		return
-	var entry: Dictionary = log_entry_at(press.position, label)
-	if entry.is_empty() or bool(entry.get("local", false)):
+	if entry.is_empty():
 		return
 	log_menu.emit(entry, press.global_position)
 	label.accept_event()
 
-## Writes one whole line to a sorted tab as write_to() does, drawn with a Highlight's style (HighlightStyle, FEAT.43).
+func _on_meta_clicked(meta: Variant) -> void:
+	var key: String = str(meta)
+	var sep: int = key.find(":")
+	if sep <= 0:
+		return
+	link_clicked.emit(key.left(sep), key.substr(sep + 1))
+
+static func strip_bbcode(bbcode: String) -> String:
+	var out: String = ""
+	var i: int = 0
+	var n: int = bbcode.length()
+	while i < n:
+		var ch: String = bbcode[i]
+		if ch == "[":
+			var close: int = bbcode.find("]", i + 1)
+			if close > i:
+				var tag: String = bbcode.substr(i + 1, close - i - 1)
+				if tag == "lb":
+					out += "["
+				elif tag == "rb":
+					out += "]"
+				i = close + 1
+				continue
+		out += ch
+		i += 1
+	return out
+
+static func linkify_bbcode(bbcode: String) -> String:
+	if bbcode.is_empty():
+		return bbcode
+	var low: String = strip_bbcode(bbcode).to_lower()
+	var board_context: bool = "unread" in low or "post" in low or "board" in low or "new" in low
+	var out: String = ""
+	var in_url: bool = false
+	var i: int = 0
+	var n: int = bbcode.length()
+	while i < n:
+		var open_idx: int = bbcode.find("[", i)
+		var seg_end: int = n if open_idx < 0 else open_idx
+		if seg_end > i:
+			var seg: String = bbcode.substr(i, seg_end - i)
+			out += _linkify_segment(seg, board_context) if not in_url else seg
+		if open_idx < 0:
+			break
+		var close_idx: int = bbcode.find("]", open_idx + 1)
+		if close_idx < 0:
+			out += bbcode.substr(open_idx)
+			break
+		var tag_raw: String = bbcode.substr(open_idx, close_idx - open_idx + 1)
+		var tag_low: String = tag_raw.to_lower()
+		if tag_low.begins_with("[url"):
+			in_url = true
+		elif tag_low == "[/url]":
+			in_url = false
+		out += tag_raw
+		i = close_idx + 1
+	return out
+
+static func _is_alpha(ch: String) -> bool:
+	var c: int = ch.unicode_at(0)
+	return (c >= 65 and c <= 90) or (c >= 97 and c <= 122)
+
+static func _is_alnum(ch: String) -> bool:
+	var c: int = ch.unicode_at(0)
+	return _is_alpha(ch) or (c >= 48 and c <= 57) or ch == "'" or ch == "-"
+
+static func _whole_word_at(s: String, idx: int, word_len: int) -> bool:
+	var left_ok: bool = idx == 0 or not _is_alnum(s.substr(idx - 1, 1))
+	var right_ok: bool = idx + word_len >= s.length() or not _is_alnum(s.substr(idx + word_len, 1))
+	return left_ok and right_ok
+
+static func _linkify_segment(seg: String, board_context: bool) -> String:
+	var out: String = ""
+	var i: int = 0
+	var n: int = seg.length()
+	while i < n:
+		if seg.substr(i).begins_with("News of Arda"):
+			out += "[url=reader:news]News of Arda[/url]"
+			i += 12
+		elif seg.substr(i).begins_with("· viewed: "):
+			var rest: String = seg.substr(i)
+			var nl: int = rest.find("\n")
+			var span: String = rest if nl < 0 else rest.left(nl)
+			out += "[url=reader:viewed]%s[/url]" % span
+			i += span.length()
+		elif seg.substr(i).begins_with("FAQ") and _whole_word_at(seg, i, 3):
+			out += "[url=reader:faq]FAQ[/url]"
+			i += 3
+		elif board_context and seg.substr(i).begins_with("Justice") and _whole_word_at(seg, i, 7):
+			out += "[url=reader:justice]Justice[/url]"
+			i += 7
+		elif seg[i] == "*" and i + 2 < n and _is_alpha(seg.substr(i + 1, 1)):
+			var end_star: int = seg.find("*", i + 2)
+			if end_star > i + 1 and end_star - i - 1 <= 20:
+				var ok: bool = true
+				for k: int in range(i + 1, end_star):
+					if not _is_alnum(seg.substr(k, 1)):
+						ok = false
+						break
+				if ok:
+					var speaker: String = seg.substr(i + 1, end_star - i - 1)
+					out += "[url=tell:%s]*%s*[/url]" % [speaker, speaker]
+					i = end_star + 1
+					continue
+			out += seg[i]
+			i += 1
+		else:
+			out += seg[i]
+			i += 1
+	return out
+
 func write_highlighted(tab: String, text: String, style: Dictionary) -> void:
 	if not _store.has(tab):
 		return
@@ -991,7 +941,6 @@ func write_to(tab: String, text: String, color: String = "") -> void:
 	elif not line.is_empty():
 		append_to(tab, line)
 
-## A sorted tab's line as its label shows it, in `color` where one is given; "" for a line with nothing in it.
 func sorted_line(text: String, color: String = "") -> String:
 	var trimmed: String = AnsiText.trim(text.replace("\r", ""))
 	if trimmed.is_empty():
@@ -1000,7 +949,6 @@ func sorted_line(text: String, color: String = "") -> String:
 	var line: String = _sorted_ansi.to_bbcode(trimmed)
 	return "[color=%s]%s[/color]" % [color, line] if not color.is_empty() else line
 
-## A line drawn with a Highlight's style, as the label shows it; "" for a line with nothing in it.
 func highlighted_line(text: String, style: Dictionary) -> String:
 	if AnsiText.trim(text.replace("\r", "")).is_empty():
 		return ""
@@ -1015,45 +963,34 @@ func append_to(tab: String, line: String, time: float = -1.0, kind: String = "mu
 	else:
 		mark_unread(tab, true)
 
-## Main's line in progress, ended: kept with its arrival. The caller trims Main to the scrollback.
 func commit_line() -> void:
-	_main.add(_pending, _pending_time if _pending_time > 0.0 else now(), "mud")
+	_main.add(linkify_bbcode(_pending), _pending_time if _pending_time > 0.0 else now(), "mud")
 	_pending = ""
 	_pending_time = 0.0
 
-## Now, in unix seconds (`clock`).
 func now() -> float:
 	return float(clock.call())
 
-## The arrival times of a tab's lines, beside lines_of(); 0 for a line whose time is not known.
 func times_of(tab: String) -> PackedFloat64Array:
 	return _store[tab].times if _store.has(tab) else PackedFloat64Array()
 
-## A tab's line store (ConsoleLines), null for a tab not ready.
 func store_of(tab: String) -> ConsoleLines:
 	return _store.get(tab)
 
 static func clock_text(time: float) -> String:
 	return Time.get_time_string_from_unix_time(int(time) + int(Time.get_time_zone_from_system().get("bias", 0)) * 60)
 
-## The line in progress (Main's) as shown.
 func shown_pending() -> String:
 	return _pending if channel == "main" else ""
 
-# -- The times at the lines' left (FEAT.485) ---------------------------------------------------------------------------
 
-## The peek `times` (Alt held; TimeGutter.peek()): the times blend in, and out again on release.
 func peek_times(on: bool) -> void:
 	gutter.peeked = on
 	gutter.update_shown()
 
-## Whether the times stand at the lines' left now (or are blending in).
 func times_shown() -> bool:
 	return gutter.wanted()
 
-## The arrival of each of `count` paragraphs of `label` from `first` (TimeGutter's `times`): a line's time on its first
-## paragraph, 0 on the others of a line with newlines inside, and on a line no longer kept (one kept in the label above
-## the scrollback while a selection holds it).
 func paragraph_times(label: RichTextLabel, first: int, count: int) -> PackedFloat64Array:
 	var out := PackedFloat64Array()
 	out.resize(maxi(count, 0))
@@ -1062,7 +999,6 @@ func paragraph_times(label: RichTextLabel, first: int, count: int) -> PackedFloa
 	var store: ConsoleLines = _store.get(channel)
 	if store == null:
 		return out
-	# The label's first line by the tab's numbering, and the paragraphs of each line from there.
 	var number: int
 	var counts: PackedInt32Array
 	var single: bool
@@ -1117,7 +1053,6 @@ func render() -> void:
 	if not render_new(view):
 		render_all(view)
 
-## Writes the whole of the tab being read into its label. A selection in it is lost.
 func render_all(view: TabView) -> void:
 	var lines: PackedStringArray = lines_of(channel)
 	var body: String = "\n".join(lines)
@@ -1140,17 +1075,6 @@ func render_all(view: TabView) -> void:
 	refresh_live()
 	gutter.redraw()
 
-## Adds the lines that are new since the tab's label was last brought up to date, continuing the
-## line that was in progress, and takes those that fell off the scrollback off its top. Each stored
-## line carries balanced markup, so it is a paragraph of its own that can be dropped without
-## touching the others. Returns false, having changed nothing, where the label has not been written
-## yet or no longer matches what it is known to show, and the whole tab has to be written again.
-##
-## Output arriving keeps a selection: it is only added below. Taking lines off the top would end
-## it, as the label lets go of a selection whenever a paragraph is removed, and it has no way to
-## select text again from code. So while something is selected the old lines stay in the label,
-## above the scrollback, and go once it is let go of -- or once they are a whole scrollback's worth,
-## which a player selecting for that long no longer has in view.
 func render_new(view: TabView) -> bool:
 	var label: RichTextLabel = view.label
 	var store: ConsoleLines = _store[channel]
@@ -1212,11 +1136,9 @@ func show_channel(tab: String) -> void:
 	if tabs.current_tab != CHANNELS.find(tab):
 		tabs.current_tab = CHANNELS.find(tab)
 	mark_unread(tab, false)
-	# The tab's own label, as it was left: what was selected there and how far back it was read.
 	transcript.visible = false
 	transcript = _views[tab].label
 	transcript.visible = true
-	# The split is the shown label's: open where it was left read back.
 	set_split(not transcript.scroll_following)
 	render()
 
@@ -1226,7 +1148,6 @@ func mark_unread(tab: String, unread: bool) -> void:
 	_unread[tab] = unread
 	tabs.set_tab_title(CHANNELS.find(tab), TITLES[tab] + (" •" if unread else ""))
 
-## The lines a tab holds, for whoever wants to read them back.
 func lines_of(tab: String) -> PackedStringArray:
 	return _store[tab].lines if _store.has(tab) else PackedStringArray()
 
@@ -1255,16 +1176,11 @@ func set_side_note(text: String) -> void:
 	side_note = text
 	set_side_status(_side_text)
 
-## Hides what is typed while MUME has echo off (a pass phrase). When MUME echoes again, whatever was still in
-## the field goes, with the field's undo history: shown again, it would be readable.
 func set_secret(on: bool) -> void:
 	if input.secret and not on:
 		input.text = ""
 	input.secret = on
 
-## Reflects whether MMapper will accept input from this client. The field stays usable when
-## read-only so that a typed line still produces an explanation rather than silence.
-## `why` names the reason when no other client owns the session (FIX.353: after a rent the link is down, no observer's seat).
 func set_read_only(read_only: bool, why: String = "") -> void:
 	input.placeholder_text = (why if not why.is_empty() else "Observing — another client owns the session") if read_only else PLACEHOLDER
 
@@ -1272,16 +1188,10 @@ func _input(event: InputEvent) -> void:
 	if event is InputEventMouseButton:
 		wheel(event as InputEventMouseButton)
 		return
-	# Claimed here rather than in _unhandled_key_input so that scrollback works while the
-	# input line has focus, which is where the player's hands will normally be.
 	if not event is InputEventKey or not event.is_pressed():
 		return
 	var key: InputEventKey = event
-	# Escape is read here first, being this node's _input: the HUD's dismissal (in the game, the Input contexts of
-	# TODO 9.7: Close dialog, then Leave field) takes it; a held repeat does nothing, so that one press does one thing.
 	if key.keycode == KEY_ESCAPE and not key.ctrl_pressed:
-		# With no game to ask (dismiss_foreground unset or taking nothing), Escape closes the split (FEAT.57); in the game
-		# CommandRunner.escape_contexts() puts it after Close dialog and before Leave field.
 		if key.echo or (dismiss_foreground.is_valid() and dismiss_foreground.call()) or close_split():
 			get_viewport().set_input_as_handled()
 			return
@@ -1293,8 +1203,6 @@ func _input(event: InputEvent) -> void:
 			get_viewport().set_input_as_handled()
 			return
 
-	# Escape is the deliberate way out of the input line, so that the movement and view hotkeys can be reached without
-	# clicking away from it: Leave field, the text context's Escape (TODO 9.7, InputController._input()).
 
 	if not key.shift_pressed:
 		return
@@ -1309,9 +1217,6 @@ func _input(event: InputEvent) -> void:
 	scroll_by(lines)
 	get_viewport().set_input_as_handled()
 
-## Ctrl+C: what is selected in the transcript goes to the clipboard, unless the command line has a
-## selection of its own, which the field copies itself. False where there was nothing to copy, and
-## the key is left to whoever else wants it.
 func copy_selection() -> bool:
 	if input.has_selection():
 		return false
@@ -1322,10 +1227,6 @@ func copy_selection() -> bool:
 		DisplayServer.clipboard_set(selected)
 	return true
 
-## Ctrl+V anywhere in the play view pastes into the command line, which it first brings back into
-## edit mode, as Enter does. The field pastes by itself while it is being typed into, and so does
-## any other field that has the keys -- the search field, the editor's, the profile screen's --
-## so those are left alone. Taken ahead of the map, where it is no hotkey anyway.
 func paste_anywhere() -> bool:
 	if input.is_editing():
 		return false
@@ -1337,14 +1238,9 @@ func paste_anywhere() -> bool:
 		input.menu_option(LineEdit.MENU_PASTE)
 	return true
 
-## False where the display has no clipboard, as a headless run has not, and asking it would only
-## print an error.
 static func has_clipboard() -> bool:
 	return DisplayServer.has_feature(DisplayServer.FEATURE_CLIPBOARD)
 
-## The wheel over the lines of a Log or Transcript that can scroll scrolls it, past a short line's end too and at its
-## end, where no notch goes on to the camera (FIX.23); reading back opens the split, reaching the end closes it
-## (scroll_by()). One that cannot scroll leaves the wheel to the world. Not where another window is over the lines.
 func wheel(press: InputEventMouseButton) -> void:
 	if not press.pressed or not press.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN] or not is_visible_in_tree():
 		return
@@ -1362,17 +1258,13 @@ func wheel(press: InputEventMouseButton) -> void:
 	scroll_by(maxi(1, int(roundf(3.0 * factor))) * (-1 if press.button_index == MOUSE_BUTTON_WHEEL_UP else 1))
 	get_viewport().set_input_as_handled()
 
-## How far Shift+PageUp / Shift+PageDown moves, in lines: what the transcript shows at its present
-## height, less a line of overlap.
 func page_lines() -> int:
 	return maxi(1, int(transcript.size.y / float(line_height())) - 1)
 
-## The scroll bar at the log's left (round 4), its width, and whether it is being moved from the label.
 var left_bar := VScrollBar.new()
 const LEFT_BAR_WIDTH: float = 6.0
 var _syncing: bool = false
 
-## A label's own scroll bar, on its right, drawn as nothing and taking no room or pointer.
 static func hide_own_bar(label: RichTextLabel) -> void:
 	var bar: VScrollBar = label.get_v_scroll_bar()
 	for style: StringName in [&"scroll", &"scroll_focus", &"grabber", &"grabber_highlight", &"grabber_pressed"]:
@@ -1380,19 +1272,15 @@ static func hide_own_bar(label: RichTextLabel) -> void:
 	bar.modulate.a = 0.0
 	bar.mouse_filter = Control.MOUSE_FILTER_IGNORE
 
-## The reading bar (FEAT.437 slice 6) and its words.
 var reading_bar := HBoxContainer.new()
 var reading_title := Label.new()
 var reading_state := Label.new()
 var return_live := Button.new()
 
-## How many lines the reading stands behind the newest one: 0 at the end. Counted in line heights, so a long line
-## wrapped in two counts as two.
 func lines_behind() -> int:
 	var bar: VScrollBar = transcript.get_v_scroll_bar()
 	return maxi(0, ceili((bar.max_value - bar.page - bar.value - 1.0) / float(line_height())))
 
-## Shown while opened up or read back: the tab's name, "Live" or how far behind, and Return to live while behind.
 func update_reading_bar() -> void:
 	var behind: int = 0 if at_end() else lines_behind()
 	reading_bar.visible = expanded or split
@@ -1403,7 +1291,6 @@ func update_reading_bar() -> void:
 		else "%d line%s behind" % [behind, "" if behind == 1 else "s"])
 	return_live.visible = behind > 0 or split
 
-## Back to the newest line and following, the split joined (as Escape's close_split(), also with no split open).
 func return_to_live() -> void:
 	if not close_split():
 		transcript.scroll_following = true
@@ -1411,7 +1298,6 @@ func return_to_live() -> void:
 		bar.value = bar.max_value
 	update_reading_bar()
 
-## The left bar follows the shown label's: its range, its page, where it stands; hidden while all fits.
 func sync_left_bar() -> void:
 	var bar: VScrollBar = transcript.get_v_scroll_bar()
 	_syncing = true
@@ -1436,33 +1322,22 @@ func sync_bars() -> void:
 		sync_left_bar()
 		update_reading_bar()
 
-## Moves the shown tab `lines` lines back (negative) or on. Reading back opens the split; reaching the end closes it.
 func scroll_by(lines: int) -> void:
 	var bar: VScrollBar = transcript.get_v_scroll_bar()
 	var target: float = bar.value + float(lines) * float(line_height())
 	bar.value = clampf(target, bar.min_value, maxf(bar.max_value - bar.page, bar.min_value))
 	follow_if_at_end()
 
-## Whether the shown label stands at its newest line.
 func at_end() -> bool:
 	var bar: VScrollBar = transcript.get_v_scroll_bar()
 	return bar.value >= bar.max_value - bar.page - 1.0
 
-## Resumes following only once the view is back at the newest output, so that reading back is not interrupted by
-## incoming text; the split follows (FEAT.57).
 func follow_if_at_end() -> void:
 	var end: bool = at_end()
 	transcript.scroll_following = end
 	set_split(not end)
 
-# -- Split scrollback (FEAT.57, decision 7; CONTEXT.md "Split scrollback") -------------------------------------------
-#
-# Reading back splits the view: the shown label keeps the history being read, in the upper split_share of the height,
-# and under a thin divider the live part shows the newest lines of the same tab as they come. Reaching the end, or
-# Escape (close_split()), joins them again. The live part is one label for every tab, written from the shown tab's
-# last lines whenever it changes (refresh_live()).
 
-## Opens or closes the split, the shown label following again once it closes.
 func set_split(on: bool) -> void:
 	transcript.size_flags_stretch_ratio = split_share if on else 1.0
 	live.size_flags_stretch_ratio = 1.0 - split_share
@@ -1477,7 +1352,6 @@ func set_split(on: bool) -> void:
 	else:
 		live.text = ""
 
-## Escape's part (FEAT.57, decision 8): closes the split and jumps back to the newest line. False with no split open.
 func close_split() -> bool:
 	if not split:
 		return false
@@ -1504,37 +1378,27 @@ func refresh_live() -> void:
 	live.scroll_following = true
 	gutter.redraw()
 
-# -- Setting the Log & Transcript settings (FEAT.57) -----------------------------------------------------------------
-#
-# Each applies at once and says so (settings_changed); the dialog (LogSettingsDialog) and the View menu's shortcuts set
-# them here, and the user settings keep them in the Log's section (settings(): "log_view" and "log_auto"; Settings).
 
 const TEXT_SIZES: PackedInt32Array = [9, 10, 11, 12, 13, 14, 16]
 const SCROLLBACKS: PackedInt32Array = [500, 1000, 2000, 5000, 10000]
 
-## The Log's section of the user settings (Settings, section "log"): the (auto) lines' filter and the view settings.
 func settings() -> Dictionary:
 	return {"log_auto": auto_filter_settings(), "log_view": view_settings()}
 
-## Takes the section back; a missing key gives what ships.
 func restore_settings(kept: Dictionary) -> void:
 	restore_auto_filter(kept.get("log_auto", {}))
 	restore_view_settings(kept.get("log_view", {}))
 
-## The view settings as the user settings keep them ("log_view").
 func view_settings() -> Dictionary:
 	return {"text_size": text_size, "log_ground": log_alpha, "reader_alpha": reader_alpha, "scrollback": scrollback_lines,
 		"always_times": always_times, "split_share": split_share, "echo_in_log": echo_in_log}
 
-## Takes the view settings back (view_settings()); a missing or unreadable key keeps what ships.
 func restore_view_settings(settings: Variant) -> void:
 	var kept: Dictionary = settings if settings is Dictionary else {}
 	text_size = clampi(int(kept.get("text_size", TEXT_SIZE)), TEXT_SIZES[0], TEXT_SIZES[-1])
-	# A new key since FEAT.266: the 0.30 saved before was the old default, not a choice (decided by Fable, 2026-11-12).
 	log_alpha = clampf(float(kept.get("log_ground", HudFade.LOG_ALPHA)), 0.0, 1.0)
 	reader_alpha = clampf(float(kept.get("reader_alpha", HudFade.READER_ALPHA)), 0.0, 1.0)
 	scrollback_lines = clampi(int(kept.get("scrollback", SCROLLBACK_LINES)), SCROLLBACKS[0], SCROLLBACKS[-1])
-	# FEAT.485: `timestamps` (FEAT.57) is the same choice under its old name, read once: the next save writes always_times.
 	always_times = bool(kept.get("always_times", kept.get("timestamps", false)))
 	gutter.always = always_times
 	gutter.update_shown()
@@ -1546,7 +1410,6 @@ func restore_view_settings(settings: Variant) -> void:
 	refilter_log()
 	rewrite_all()
 
-## Sets one setting by its view_settings() key, applies it and says so.
 func set_view_setting(key: String, value: Variant) -> void:
 	var kept: Dictionary = view_settings()
 	if not kept.has(key) or kept[key] == value:
@@ -1556,7 +1419,6 @@ func set_view_setting(key: String, value: Variant) -> void:
 	set_split(split)
 	settings_changed.emit()
 
-## The lines' type size on every label, and the fewest lines kept on screen with it.
 func apply_text_size() -> void:
 	var labels: Array[RichTextLabel] = [live]
 	for tab: String in _views:
@@ -1567,14 +1429,12 @@ func apply_text_size() -> void:
 		var font: Font = label.get_theme_font("normal_font")
 		label.custom_minimum_size.y = (int(font.get_height(text_size)) + 2) * VISIBLE_LINES
 
-## Every tab cut to the scrollback's length.
 func trim_all() -> void:
 	for tab: String in _store:
 		_store[tab].trim(scrollback_lines)
 	if _log_all.size() > scrollback_lines:
 		_log_all = _log_all.slice(_log_all.size() - scrollback_lines)
 
-## Every tab's label written whole again when next shown, the shown one now.
 func rewrite_all() -> void:
 	for tab: String in _views:
 		_views[tab].written = false

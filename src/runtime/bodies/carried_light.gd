@@ -76,3 +76,34 @@ static func gem_colour(name: String) -> Color:
 				var colour: Color = row[1]
 				return colour
 	return GEM_GLOW
+
+static func torch_in_hand(entry: Dictionary) -> bool:
+	var params: Dictionary = TypedRead.dict(entry, "params")
+	return str(entry.get("kind", "")) == "light" and str(params.get("style", "torch")) == "torch" and str(params.get("at", "hand")) != "belt"
+
+const TORCH_LIGHT := Color(1.0, 0.64, 0.30)
+const LANTERN_LIGHT := Color(1.0, 0.76, 0.44)
+const STAFF_LIGHT := Color(0.76, 0.88, 1.0)
+const GEM_LIGHT_BASE := Color(1.0, 0.90, 0.80)
+
+static func light_color(entry: Dictionary) -> Color:
+	if entry.is_empty():
+		return Color(-1.0, -1.0, -1.0)
+	var params: Dictionary = TypedRead.dict(entry, "params")
+	if not TypedRead.flag(params, "lit", true):
+		return Color(-1.0, -1.0, -1.0)
+	var kind: String = str(entry.get("kind", ""))
+	if kind == "staff":
+		var glow: Variant = params.get("glow", STAFF_LIGHT)
+		if glow is Color:
+			var staff_tint: Color = glow
+			return staff_tint
+		return STAFF_LIGHT
+	var style: String = str(params.get("style", "lantern"))
+	if style == "torch":
+		return TORCH_LIGHT
+	if style == "gem":
+		var raw: Variant = params.get("tint", GEM_GLOW)
+		var tint: Color = raw if raw is Color else GEM_GLOW
+		return GEM_LIGHT_BASE.lerp(tint, 0.68)
+	return LANTERN_LIGHT

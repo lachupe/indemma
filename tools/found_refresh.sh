@@ -10,11 +10,11 @@
 # rules' settings and the layout's code since, and starts ONE headless Godot (tools/found.gd refresh), which:
 #   run -> every entry of the diff grouped by space, with the hand entry or layer change that explains it -> accept
 #   (only when every entry is explained and the rules are as found.json was made with) -> bake-input -> status.
-# ORDER (BAKE.16 step 1): this refresh -> the world bake -> `found land`. found.json holds only what does not depend on the baked
+# ORDER (BAKE.16 step 1): this refresh -> the world bake -> step 8 (found land). found.json holds only what does not depend on the baked
 # land, so a bake never makes it stale and there is no second refresh. The placement answers (the fits), which read
-# the land, are found_land.json in the bake's folder, written once after the bake by release.sh (bake/steps/found_tool.gd `land`).
+# the land, are found_land.json in the bake's folder, written once after the bake by step 8 (bake/layout_py/found_tool.py).
 # Exit 0: found.json is fresh (changed or byte for byte as it was; commit it by name). Exit 1: refused or failed, the
-# unexplained entries listed and found.json as it was: `found review`, then accept or reject by hand, `bake-input`,
+# unexplained entries listed and found.json as it was: `python3 -m bake.layout_py.found_review review`, then accept or reject there by hand, `bake-input`,
 # `status`. Exit 2: usage. Exit 75: no Godot slot came, run it again. --dry-run writes nothing.
 set -uo pipefail
 cd "$(dirname "$0")/.."
@@ -52,7 +52,7 @@ for sha in "${bases[@]}"; do
   while read -r path; do
     [[ "$path" == "$found" ]] && continue
     git show "$sha:$path" > "$dir/$(basename "$path")" 2>/dev/null
-  done < <(git ls-tree --name-only "$sha" data/overlays/ | grep -E '\.json(\.gz)?$')     # props.json.gz is a shipped layer too: without it the folder never gives the header's hash
+  done < <(git ls-tree --name-only "$sha" data/overlays/ | grep -E '\.json(\.gz)?$')     
   git log -1 --format='%h %<(60,trunc)%s (%cd)' --date=format:'%Y-%m-%d %H:%M' "$sha" > "$dir/base.txt"
   : > "$dir/commits.tsv"
   while read -r path; do

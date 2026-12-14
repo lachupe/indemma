@@ -260,7 +260,7 @@ func run() -> void:
 	check(popup.scroll.size.y >= 10.0 * 14.0, "far more than two or three rows show: %.0f px" % popup.scroll.size.y)
 	# FEAT.58: it stays at a click outside (it was opened on purpose); only its close button, Escape or leaving the room close it.
 	link.sent.clear()
-	await click(hud.free_rect.end - Vector2(30.0, 30.0))
+	await click(Vector2(hud.free_rect.end.x - 30.0, minf(hud.free_rect.end.y, hud.status_corner.top()) - 30.0))
 	check(popup.up(), "a click outside does not put it away")
 	var region: Rect2 = hud.full_dialog_region()
 	check(not popup.card.get_global_rect().intersects(hud.frame.get_global_rect()) and popup.card.get_global_rect().position.x >= region.position.x - 1.0,
@@ -634,12 +634,12 @@ func run() -> void:
 	var details: RoomDetailsWindow = hud.info.details
 	details.open_beside(hud.info.get_global_rect())
 	await settle(1)
-	var gags: GagEditor = app.session_controller.gag_editor
+	var gags: LineFateDialog = app.session_controller.fate_dialog
 	gags.open_for("A big orc is standing here.")
 	await settle(1)
-	check(details.is_visible_in_tree() and gags.visible and DialogStack.top(app.get_tree()) == gags, "the details window and, over it, the Gag editor")
+	check(details.is_visible_in_tree() and gags.visible and DialogStack.top(app.get_tree()) == gags, "the details window and, over it, the Edit Line Fate dialog")
 	await press_escape()
-	check(not gags.visible and details.is_visible_in_tree(), "Escape closes the Gag editor only")
+	check(not gags.visible and details.is_visible_in_tree(), "Escape closes the Edit Line Fate dialog only")
 	await press_escape()
 	check(not details.visible, "the next the details window")
 

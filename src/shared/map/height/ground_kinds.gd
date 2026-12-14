@@ -130,10 +130,6 @@ static func from_land(sides: Vector4, local: Vector2) -> float:
 
 const JOIN_GAP: float = 2.0
 
-const COLOURS: Dictionary = {"FIELD": "6a7357", "FOREST": "485c45", "BRUSH": "646c55", "HILLS": "717466", "MOUNTAINS": "80827e", "ROAD": "656c5f", "CITY": "807d78", "INDOORS": "7b7368", "TUNNEL": "5e5e5d", "CAVERN": "696870", "WATER": "425154", "SHALLOW": "556361", "UNDERWATER": "303c40", "RAPIDS": "5f6d6b"}
-
-const COLOUR_NONE: String = "73796c"
-
 const HIDDEN_SCALE: float = 0.000001
 
 const STRIDE: int = 20

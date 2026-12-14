@@ -6,8 +6,11 @@ over STEP_MAX; two hills never chase each other up. Rules, not map state.
     python3 -m unittest tests.test_landform_field
 """
 # reads: world
+import gzip
+import json
 import os
 import sys
+import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -166,10 +169,21 @@ class HillRules(unittest.TestCase):
         self.assertEqual(lf.hill_rooms(land), {"1", "2"})
         self.assertEqual(set(lf.side_forms(land).values()) <= {"crown", "flank"}, True)
 
-    def test_an_absent_compile_is_an_empty_field(self):
-        land = lf.load(os.path.join(ROOT, "no-such-folder"))
-        self.assertEqual((land.hills, land.rows), ([], {}))
-        self.assertEqual(lf.hill_lifts({"1": 0.0}, land), {})
+    def test_an_absent_compile_is_an_error(self):
+        with tempfile.TemporaryDirectory() as folder:
+            with self.assertRaises(FileNotFoundError):
+                lf.load(folder)
+            with open(os.path.join(folder, lf.GROUPS), "w", encoding="utf-8") as handle:
+                json.dump({"hill": []}, handle)
+            with self.assertRaises(FileNotFoundError):
+                lf.load(folder)
+            with gzip.open(os.path.join(folder, lf.ROOMS), "wt", encoding="utf-8") as handle:
+                json.dump({"rooms": {}}, handle)
+            self.assertEqual(lf.load(folder).hills, [])
+
+    def test_the_side_stage_declares_the_land_objects_it_reads(self):
+        from bake import recipe
+        self.assertLessEqual({lf.GROUPS, lf.ROOMS}, set(recipe.SIDE_READS))
 
 
 class ReadingDecides(unittest.TestCase):

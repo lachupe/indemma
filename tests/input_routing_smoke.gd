@@ -582,11 +582,11 @@ func retired_keys() -> void:
 ## with a drop-down open, then with the room menu open. A plain direction still only walks.
 func fight_keys(link: OfflineLink) -> void:
 	app.hud.bindings.lay([fixture_layer("input/fight_keys.txt")])
-	var menus: Array[PopupMenu] = [null, app.hud.menu.popup_of("Game"), app.hud.menu.popup_of("Settings/Interface/Key hints"), app.room_context]
+	var menus: Array[PopupMenu] = [null, app.hud.menu.popup_of("Game"), app.hud.menu.popup_of("Settings/" + SettingsWindow.INTERFACE + "/Key hints"), app.room_context]
 	for menu: PopupMenu in menus:
 		var where: String = "with nothing open" if menu == null else "with %s open" % menu.name
-		for press: Array in [[KEY_KP_0, false, "flee"], [KEY_KP_5, false, "escape"],
-				[KEY_KP_8, true, "escape north"]]:
+		for press: Array in [[KEY_KP_0, false, "flee"], [KEY_KP_5, false, "exits"],
+				[KEY_KP_5, true, "escape"], [KEY_KP_8, true, "escape north"]]:
 			if menu != null:
 				if menu == app.room_context and menu.item_count == 0:
 					menu.add_item("Go to this room", 0)

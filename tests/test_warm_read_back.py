@@ -1,6 +1,6 @@
 """A bake of unchanged inputs reads its height windows back: world_bake.main() run twice on a small made-up map, each run in a scratch
 folder of its own as bake/release.sh makes one, the three story passes in one process. The run is the bake's own up to the windows
-(land_compile, hold_people, hold_front_stairs, read_stage, fit_stage with arda_cache.prepared, solve_stage, window_regions, Regions,
+(land_compile, hold_people, read_stage, fit_stage with arda_cache.prepared, solve_stage, window_regions, Regions,
 the store, the forked workers, the process's reads), on a found layer of the test's own (--found) and a readings layer in a folder of
 its own (hand_layer_files.OVERLAYS). Two things are small stand-ins: what an Arda entry holds (arda_cache.make and make_pictures need the
 ME-DEM heightmap and the ME-GIS shapefiles) and a window's solve (it reads the prior through the real warp): the stand-in reads the
@@ -23,6 +23,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 sys.path.insert(0, ROOT)
 from bake.land import water_falls
 from bake.land import story
+from bake.room_rules import settle_input
 from bake.land import solve_regions
 from bake.land import arda_cache
 from bake.land import fit_stage, land_stage, read_stage, solve_stage, window_regions as window_regions_module
@@ -57,22 +58,14 @@ def make(rooms, recipe, dem_path, gis_root, margin, pictures):
 
 
 def solve_window(ctx, region):
-    with open(ctx.args.people) as handle:
-        people = json.load(handle)
-    with open(twin_of(ctx.args.people)) as handle:
-        people["twin"] = handle.read()
     inside = {i for i, room in ctx.rooms.items() if solve_regions.in_window(room, region)}
     ids = world_bake.overlay_ids(ctx.rooms, ctx.args.map)
     overlays = hand_layer_files.OVERLAYS
-    return {"block": list(region), "people": people, "shifts": ctx.story_shifts, "rooms": sorted(inside),
+    return {"block": list(region), "shifts": ctx.story_shifts, "rooms": sorted(inside),
             "spots": {i: [ctx.rooms[i]["x"], ctx.rooms[i]["y"]] for i in sorted(inside)},
             "elevation": [row for row in story.read_elevation_entries(overlays) if ids.get(row[1]) in inside],
             "falls": [f for f in water_falls.hand_falls(ctx.rooms, ids, path=os.path.join(overlays, "readings.json")) if f["top"] in inside],
             "cliffs": sorted(c for c in side_hand.sea_cliffs(ctx.args.map, overlays) if c[0] in inside)}
-
-
-def twin_of(path):
-    return os.path.join(os.path.dirname(path), "people.var")
 
 
 def write_json(path, value):
@@ -114,10 +107,10 @@ class Fixture:
                       mock.patch.object(solve_stage, "window_regions", cls.window_regions), mock.patch.object(world_bake, "main", cls.main),
                       mock.patch.object(world_bake, "log", lambda *a: None), mock.patch.object(arda_cache, "log", lambda *a: None),
                       *(mock.patch.object(stage, "log", lambda *a: None) for stage in (read_stage, fit_stage, solve_stage, land_stage)),
-                      mock.patch.object(hand_layer_files, "OVERLAYS", cls.overlays)):
+                      mock.patch.object(hand_layer_files, "OVERLAYS", cls.overlays),
+                      mock.patch.object(settle_input, "document", lambda *a, **k: {"natural": {}, "house_floors": [], "deck_fronts": {}})):
             patch.start()
             cls.addClassCleanup(patch.stop)
-        cls.people = {"people": {}}
 
 
     @classmethod
@@ -153,20 +146,25 @@ class Fixture:
 
     @classmethod
     def bake(cls, story_cache="off", passes=PASSES):
-        """One bake as a process of its own would run it: a new scratch folder, nothing held in memory, the reads from the start. The
-        handed people file has a twin beside it that no argument names (as rooms.json.gz has rooms.var), which the windows read."""
+        """One bake as a process of its own would run it: a new scratch folder, nothing held in memory, the reads from the start."""
         work = tempfile.mkdtemp(prefix="release-bake.", dir=cls.scratch)
-        people, stairs, settle, found = (os.path.join(work, *name) for name in (
-            ("people.json",), ("no_land", "front_stairs.json"), ("settle_input.json",), ("found.json",)))
-        write_json(people, cls.people)
-        with open(twin_of(people), "w") as handle:
-            handle.write(json.dumps(cls.people, sort_keys=True))
-        write_json(stairs, {})
-        write_json(settle, {"natural": {}, "house_floors": [], "deck_fronts": {}})
+        found = os.path.join(work, "found.json")
+        from bake.edges import edge_pieces
+        from bake.people import transform_people
+        from bake.shared.store import Store, store_path
+        store = Store(store_path())
+        try:
+            with store.tx() as tx:
+                for key, val in (("order", []), ("kit_table", {}), ("models_inside", {}), ("houses", []), ("unplaced", []),
+                                 ("meta", {"schema": 1, "rooms": 0, "sides_schema": 1})):
+                    tx.put(edge_pieces.TABLE, key, val, "edges")
+                tx.set_step(transform_people.NAME, "ran")
+        finally:
+            store.close()
         write_json(found, cls.found)
-        argv = ["--map", cls.map, "--arda", cls.arda, "--settle", settle, "--found", found, "--story-passes", str(len(PASSES)),
-                "--edges", os.path.join(work, "edges.json.gz"), "--front-stairs", stairs, "--people", people, "--tile-pieces", "land",
-                "--story-cache", story_cache, "--out", os.path.join(work, "land")]
+        argv = ["--map", cls.map, "--arda", cls.arda, "--found", found, "--story-passes", str(len(PASSES)),
+                "--tile-pieces", "land",
+                "--readings", "off", "--story-cache", story_cache, "--out", os.path.join(work, "land")]
         arda_cache._MEMORY.clear()
         cls.seen = []
         cls.recording_after_windows = []
@@ -205,17 +203,10 @@ class WarmReadBack(Fixture, unittest.TestCase):
         cls.start()
         cls.cold = cls.bake()
         cls.cold_pieces = cls.pieces()
-        cls.people = {"people": {"mm:1": "dwarves"}}
         cls.first = cls.bake()
         cls.first_pieces = cls.pieces()
         cls.first_entries = cls.arda_entries()
         cls.second = cls.bake()
-
-    def test_a_handed_file_with_other_content_solves_every_window_again(self):
-        for name in PASSES:
-            self.assertGreater(len(self.cold[name][0].blocks), 1, name)
-            for regions, _ in (self.cold[name], self.first[name]):
-                self.assertEqual(regions.solving, regions.blocks, name)
 
     def test_a_second_bake_of_the_same_inputs_reads_every_window_back(self):
         for name in PASSES:

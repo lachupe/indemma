@@ -8,7 +8,7 @@ import os
 
 from bake.shared import paths
 from bake.shared.common import PROJECT
-from bake.inputs.overlay_defaults import DEFAULTS, FOUND, GROUPS, HAND, PROPS
+from bake.inputs.overlay_defaults import DEFAULTS, FOUND, GROUPS, HAND, PROPS_AFTER
 from bake.inputs.spaces import found_read
 
 HOUSE_MODEL_BY_HAND = "house_model_by_hand"
@@ -96,12 +96,6 @@ def read_layer(path):
         for key in list(rooms):
             if isinstance(rooms[key], dict):
                 rooms[key] = room_from_v3(rooms[key])
-    if os.path.basename(path) == os.path.basename(PROPS):
-        rooms = candidate.get("rooms") or {}
-        for key in list(rooms):
-            entry = rooms[key]
-            if len(entry) == 1 and isinstance(entry.get("baked_props"), list) and not entry["baked_props"]:
-                del rooms[key]
     return candidate
 
 
@@ -197,6 +191,54 @@ def layer(target, addition):
             target[group][key] = existing
 
 
+def region_in(data, rid, area):
+    room = data["rooms"].get(rid)
+    if isinstance(room, dict) and "region" in room:
+        return str(room["region"])
+    found = data["areas"].get(area)
+    return str(found.get("region", "")) if isinstance(found, dict) else ""
+
+
+def look_patches(data, rid, area, terrain):
+    """The patches RoomLook.compose() lays for room `rid`, lowest first: its terrain's, its region's, its own (None where there is none)."""
+    return data["terrain"].get(terrain), data["regions"].get(region_in(data, rid, area)), data["rooms"].get(rid)
+
+
+def inherited(patches, fields=None):
+    """The patches laid over each other as RoomLook.compose() lays them (merge_patch, lowest first); only `fields` of each when given."""
+    result = {}
+    for patch in patches:
+        if isinstance(patch, dict):
+            merge_patch(result, patch if fields is None else {field: patch[field] for field in fields if field in patch})
+    return result
+
+
+class Inheritance:
+    """The fields `fields` of a room's look, laid through its terrain, region and own patch (RoomLook.compose()). The room's terrain is
+    `terrain_of(rid)` (PlaceFloor.terrain_of()), asked only when some terrain patch states one of the fields, as only then can it
+    change them."""
+
+    def __init__(self, data, fields, area_of, terrain_of):
+        self.data, self.fields, self.area_of, self.terrain_of = data, tuple(fields), area_of, terrain_of
+        self.by_terrain = any(isinstance(patch, dict) and any(field in patch for field in self.fields) for patch in data["terrain"].values())
+        self.memo = {}
+
+    def of(self, rid):
+        found = self.memo.get(rid)
+        if found is None:
+            terrain = self.terrain_of(rid) if self.by_terrain else None
+            found = inherited(look_patches(self.data, rid, self.area_of(rid), terrain), self.fields)
+            self.memo[rid] = found
+        return found
+
+
+def props_layer(props):
+    """The props pieces as a layer: every room's entry but the ones that hold no prop and nothing else (OverlayIO drops those too)."""
+    rooms = {key: entry for key, entry in props.items()
+             if not (len(entry) == 1 and isinstance(entry.get("baked_props"), list) and not entry["baked_props"])}
+    return {"schema": SCHEMA, "rooms": rooms}
+
+
 class Overlay:
     def __init__(self, data, found):
         from bake.room_rules.room_facts.reads import Tracked
@@ -204,7 +246,9 @@ class Overlay:
         self.data, self.found = data, found
 
     @classmethod
-    def load(cls, catalogue, project=PROJECT, layers=DEFAULTS):
+    def load(cls, catalogue, project=PROJECT, layers=DEFAULTS, props=None):
+        """The layers laid over each other, lowest first. `props`: {overlay key: entry} of the props pieces (bake/props/kinds.py ROOM), laid in
+        as the layer after PROPS_AFTER; None for none."""
         data, found = empty(), {}
         for rel in layers:
             candidate = read_layer(os.path.join(project, rel))
@@ -216,16 +260,17 @@ class Overlay:
             for rid, line in candidate["rooms"].items():
                 if isinstance(line, dict) and "house_model" in line:
                     data["rooms"][rid][HOUSE_MODEL_BY_HAND] = rel == HAND
+            if rel == PROPS_AFTER and props is not None:
+                held = props_layer(props)
+                bind_rooms(held, catalogue)
+                layer(data, held)
         return cls(data, found)
 
     def rooms(self):
         return self.data["rooms"]
 
     def region_of(self, catalogue, rid):
-        room = self.data["rooms"].get(rid, {})
-        if "region" in room:
-            return str(room["region"])
-        return str(self.data["areas"].get(catalogue.field(rid, "area"), {}).get("region", ""))
+        return region_in(self.data, rid, catalogue.field(rid, "area"))
 
     def town_edge(self, catalogue, rid):
         found = self.data["areas"].get(catalogue.field(rid, "area"))

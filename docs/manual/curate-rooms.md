@@ -20,7 +20,7 @@ carries its evidence: the room's words quoted, or "ours: ...".
   (tests/test_hand_lines_legacy.py); write no new ones. `suppress` (kinds of the words' props to leave out), `remove` (by id)
   and `place` act on the words' items only. Never `add` or `props` to swap one
   kind: either makes the hand layer own the whole room and drops every other kind its words place
-  (tools/props_bake.py hand_rooms); use them only for a room whose every prop you list. Edit the file as text: its
+  (bake/props/decide.py hand_rooms); use them only for a room whose every prop you list. Edit the file as text: its
   hand lists are one line each; a reformatting dump is a 100-line diff.
 - **Looks** (data/props/rules.json kinds): a culture look (`appearances.dwarven`) changes the kind in every room that
   people built, worldwide; a named look (`table:feast`) only where a hand line names it; `facets` choose by words, but a

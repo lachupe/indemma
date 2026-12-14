@@ -2,25 +2,24 @@
 """The bake's knowledge layer: facts about the heights of rooms (docs/current/map-knowledge.md, "Terrain facts").
 Not the TerrainFacts class of bake/ground/terrain_facts.gd.
 
-An AREA is a parameter: one entry of data/world/pandora_areas.json, matched by tools/pandora_match.py into
-data/world/pandora_match.json (the mask only: Pandora seeds positions, it gives no fact; the user, 2026-11-01).
+An AREA is a parameter: one entry of data/world/pandora_areas.json, resolved on MMapper's graph into its mask by release
+step 1m (bake/inputs/area_masks.py, pieces of the store; Pandora seeds positions, it gives no fact; the user, 2026-11-01).
 The tool turns what its sources know into
-facts about MMapper's rooms and writes data/world/terrain_facts.json (generated, never edited by hand); the user's
+facts about MMapper's rooms and writes `terrain_fact` and `terrain_fact_area` pieces (release step 1t); the user's
 file data/world/terrain_facts_hand.json is only read, never written.
 
-  python3 -m bake.facts.terrain_facts --area=noc            one area; the other areas already in the output are kept
-  python3 -m bake.facts.terrain_facts --all                 every area of pandora_areas.json that pandora_match.json holds
-  python3 -m bake.facts.terrain_facts --area=noc --report   also print the counts, the sign conflicts and the validation
-  python3 -m bake.facts.terrain_facts --selftest            a made-up map and match; needs no file
+  python3 -m bake.facts.terrain_facts --area=noc             one area; the other areas already in the store are kept
+  python3 -m bake.facts.terrain_facts --all                  every area of pandora_areas.json with a mask in the store (the bake's step 1t)
+  python3 -m bake.facts.terrain_facts --area=noc --report    also print the counts, the sign conflicts and the validation
+  python3 -m bake.facts.terrain_facts --selftest             a made-up map and masks; needs no file
   The readings' facts of every room of the map (reading_facts(), area "*") are the bake's reading facts step on the piece store:
   bake/facts/transform_facts.py (ADR 0256).
-  options: --map=adra.xml --match=... --areas=... --out=... --hand=... --bake=data/world/bake.json --dry
-           --elevation=run|off|FILE   MapElevation's word records: run tools/terrain_facts.gd headless (default),
-                                      skip them, or read a dump already made
+  options: --map=adra.xml --areas=... --store=... --hand=... --bake=data/world/bake.json --dry
+           --elevation=run|off        MapElevation's word records: read step 3l's layout_elevation pieces (default) or skip them
 
 Sources (sigma in units; the owner of each vertical fact is in docs/current/map-knowledge.md, "Terrain facts"):
   room_desc  (sigma 1.5) the bake's slope_cues() (bake/shared/slope_words.py) as `rise`; the word lists for `peak`, `valley` and `river`
-             (plan 3.1); MapElevation's word records (tools/terrain_facts.gd) as `rise` and `storey`.
+             (plan 3.1); MapElevation's word records (step 3l layout_elevation pieces) as `rise` and `storey`.
   reading    (TODO Y.1, docs/readings-proposals/heights.md; only in an area whose entry says "readings": "soft",
              none today) the room readings' `rises`, `elevation` and `height.drop_below` as `rise`, `peak`,
              `valley` and `storey`, sigma by the reader's basis: stated 0.8, implied 1.2, context 1.5. A context
@@ -33,18 +32,18 @@ import collections
 import json
 import os
 import re
-import subprocess
 import sys
-import tempfile
 
 from bake.shared import exit_rule  # noqa: E402
-from bake.inputs import pandora_match as pm  # noqa: E402  (the key rule, the map reader, the file hashes)
-from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
+from bake.inputs import area_masks, pandora_survey  # noqa: E402
+from bake.shared import keys as room_keys  # noqa: E402
+from bake.shared import paths as store_paths  # noqa: E402
 from bake.shared import lexicon, slope_words, vocab  # noqa: E402
-from bake.inputs import landform_facts as lf  # noqa: E402  (relief rows and landform verdicts: the audit's C1 and F2)
+from bake.inputs import landform_facts as lf  # noqa: E402
 from bake.inputs.room_reading import STOREY_STANCES  # noqa: E402
 
-ROOT = pm.ROOT
+NAME = 'terrain_facts'
+ROOT = store_paths.ROOT
 SCHEMA = 1
 KINDS = ('rise', 'peak', 'valley', 'river', 'storey')
 SOURCES = ('room_desc', 'reading')
@@ -147,7 +146,7 @@ def cue_facts(area, mm, keys, rev):
 
 
 def elevation_facts(records, area, mm, keys, rev):
-    """MapElevation's word records (tools/terrain_facts.gd): an up/down pair of rooms beside each other whose
+    """MapElevation's word records (step 3l layout_elevation pieces): an up/down pair of rooms beside each other whose
     words give a step. terrain, cave and water pairs are land (`rise`, from the lower to the upper room); a ramp,
     a shaft or a tree is a storey the land does not own (`storey`)."""
     facts = {}
@@ -838,30 +837,34 @@ def check_hand(hand, ids, keyset):
     return bad, notes
 
 
-# --- The Godot dump ------------------------------------------------------------------------------------------
-
-def run_elevation(map_path, mask_ids, label):
-    """tools/terrain_facts.gd through the Godot slots; the records, or None with the reason printed."""
-    with tempfile.TemporaryDirectory(prefix='terrain_facts_', dir=store_paths.scratch()) as tmp:
-        rooms_file, out = os.path.join(tmp, 'rooms.json'), os.path.join(tmp, 'elevation.json')
-        with open(rooms_file, 'w') as handle:
-            json.dump(sorted(mask_ids), handle)
-        command = ['tools/godot_slot.sh', './run.sh', '--headless', '--script', 'tools/terrain_facts.gd', '--',
-                   '--map=' + map_path, '--area=' + label, '--rooms=' + rooms_file, '--out=' + out]
-        done = subprocess.run(command, cwd=ROOT, capture_output=True, text=True)
-        if done.returncode != 0 or not os.path.exists(out):
-            print('terrain_facts.gd failed (%d):\n%s' % (done.returncode, (done.stdout + done.stderr)[-1500:]),
-                  file=sys.stderr)
-            return None
-        with open(out, encoding='utf-8') as handle:
-            return json.load(handle)['records']
+def run_elevation(mask_ids, store_file=None):
+    from bake.layout_rooms import kinds as layout
+    from bake.shared.store import NoStore, Store, store_path
+    try:
+        store = Store(store_file or store_path(), create=False)
+    except NoStore as error:
+        print('terrain_facts: cannot read layout_elevation pieces (%s): run step 3l first' % error, file=sys.stderr)
+        return None
+    try:
+        tx = store.reader()
+        meta = tx.get(layout.OUTPUT, layout.META)
+        raw = tx.all(layout.ELEVATION)
+    finally:
+        store.close()
+    if not isinstance(meta, dict) or meta.get('schema') != layout.SCHEMA:
+        print('terrain_facts: step 3l has not written producer schema %d: run step 3l first' % layout.SCHEMA, file=sys.stderr)
+        return None
+    keep = {str(int(i)) for i in mask_ids} if mask_ids else None
+    records = [rec for rec in raw.values() if not keep or str(rec['lower']) in keep or str(rec['upper']) in keep]
+    records.sort(key=lambda r: (int(r['lower']), int(r['upper'])))
+    return records
 
 
 # --- One run ---------------------------------------------------------------------------------------------------
 
-def generate(mm, keys, match, configs, hand, bake_path, records, rev_map, previous=None, selected=None,
+def generate(mm, keys, masks, configs, hand, bake_path, records, rev_map, previous=None, selected=None,
              readings=None):
-    """The whole output for `configs` (a list of area entries) from the map, the match and the readers.
+    """The whole output for `configs` (a list of area entries) from the map, the area masks {name: piece} and the readers.
     Returns (data, report) where report carries counts, conflicts and the validation. `readings` ({MMapper id:
     reading}, load_readings()) is used only for an area whose entry says "readings": "soft" (TODO Y.1); every other
     area's output is what it was without the source."""
@@ -877,11 +880,10 @@ def generate(mm, keys, match, configs, hand, bake_path, records, rev_map, previo
                 seen_ids[f['id']] = f['area']
     for cfg in configs:
         name = cfg['name']
-        area = match['areas'].get(name)
+        area = masks.get(name)
         if area is None or not area.get('ok'):
             report['problems' if not cfg.get('draft') else 'notes'].append(
-                '%s: %s' % (name, 'not in the match file (run pandora_match.py --area=%s)' % name if area is None
-                            else area.get('message', 'refused')))
+                '%s: %s' % (name, 'no area mask (release step 1m)' if area is None else area.get('message', 'faulty')))
             continue
         rev_m = 'map sha1:%s' % rev_map[:8]
         skipped = {}
@@ -926,14 +928,13 @@ def generate(mm, keys, match, configs, hand, bake_path, records, rev_map, previo
     facts.sort(key=lambda f: f['id'])
     hand_veto = set(hand.get('veto', [])) if isinstance(hand, dict) else set()
     for name in areas:
-        mask = set(match['areas'][name]['mask']) if name in match['areas'] else None
+        mask = set(masks[name]['mask']) if name in masks else None
         if mask is not None:
             conflicts = sign_conflicts([f for f in facts if f['area'] == name], hand_veto)
             areas[name]['conflicts'] = len(conflicts)
             report.setdefault('conflicts', {})[name] = conflicts
     keyset = set(keys.values())
-    masks = {n: set(match['areas'][n]['mask']) for n in areas if n in match['areas']}
-    report['problems'] += validate(facts, keyset, masks)
+    report['problems'] += validate(facts, keyset, {n: set(masks[n]['mask']) for n in areas if n in masks})
     bad, notes = check_hand(hand, {f['id'] for f in facts}, keyset)
     report['problems'] += bad
     report['notes'] += notes
@@ -942,14 +943,20 @@ def generate(mm, keys, match, configs, hand, bake_path, records, rev_map, previo
     return data, report
 
 
-def write(data, path):
-    """The output file: the header and the areas table, then one fact to a line (a diff shows a fact at a time)."""
-    head = {k: v for k, v in data.items() if k != 'facts'}
-    lines = [json.dumps(head, sort_keys=True)[:-1] + ', "facts": [']
-    lines += [json.dumps(f) + (',' if n + 1 < len(data['facts']) else '') for n, f in enumerate(data['facts'])]
-    lines.append(']}')
-    with open(path, 'w', encoding='utf-8') as handle:
-        handle.write('\n'.join(lines) + '\n')
+def write_store(data, rev_map, store_file=None):
+    from bake.shared import step_pieces
+    from bake.shared.store import Store, store_path
+    store = Store(store_file or store_path())
+    try:
+        with store.tx() as tx:
+            facts_doc = {f['id']: f for f in data['facts']}
+            areas_doc = dict(data['areas'])
+            facts_changed = step_pieces.put_sections(tx, step_pieces.TERRAIN_FACT, facts_doc, NAME)
+            areas_changed = step_pieces.put_sections(tx, step_pieces.TERRAIN_FACT_AREA, areas_doc, NAME)
+            tx.set_step(NAME, rev_map)
+    finally:
+        store.close()
+    return facts_changed, areas_changed
 
 
 def print_report(data, report):
@@ -982,20 +989,10 @@ def synthetic():
         5: room('Attic', 'Dusty.', 'INDOORS', 9, 0, 0, {'d': [4]}, '105'),
         6: room('Outside', 'Beyond the area.', 'FIELD', 0, -1, 0, {'n': [1]}, '106'),
     }
-    keys = pm.overlay_keys(mm)
+    keys = room_keys.overlay_keys(mm)
     k = {i: keys[i] for i in mm}
-    rooms = {
-        k[1]: {'pd': 11, 'conf': 'high', 'pd_at': [0, 0, 0], 'agree': 'n'},
-        k[2]: {'pd': 12, 'conf': 'high', 'pd_at': [0, 2, 2], 'agree': 'sn'},
-        k[3]: {'pd': 13, 'conf': 'high', 'pd_at': [0, 4, 0], 'agree': 's'},
-        k[4]: {'pd': 14, 'conf': 'high', 'pd_at': [18, 0, 0], 'agree': 'u'},
-        k[5]: {'pd': 15, 'conf': 'high', 'pd_at': [18, 0, 4], 'agree': 'd'},
-        k[6]: {'pd': 16, 'conf': 'high', 'pd_at': [0, -2, 0], 'agree': 'n'},
-    }
-    match = {'areas': {'tiny': {'name': 'tiny', 'ok': True, 'draft': False, 'step': 2.0,
-                                'mask': [k[i] for i in range(1, 6)], 'border': [k[6]]}},
-             'rooms': rooms}
-    return mm, k, match
+    masks = {'tiny': {'name': 'tiny', 'ok': True, 'draft': False, 'step': 2.0, 'mask': [k[i] for i in range(1, 6)], 'border': [k[6]]}}
+    return mm, k, masks
 
 
 def selftest():
@@ -1004,11 +1001,11 @@ def selftest():
     def check(ok, what):
         if not ok:
             failures.append(what)
-    mm, k, match = synthetic()
+    mm, k, masks = synthetic()
     cfg = {'name': 'tiny', 'step': 2.0}
     bake = os.path.join(ROOT, 'data/world/bake.json')
     hand = {'schema': 1, 'facts': [], 'veto': [], 'height': {}}
-    data, report = generate(mm, k, match, [cfg], hand, bake, None, 'a' * 40)
+    data, report = generate(mm, k, masks, [cfg], hand, bake, None, 'a' * 40)
     by_id = {f['id']: f for f in data['facts']}
     check(not report['problems'], 'problems: %s' % report['problems'])
     check(not [f for f in data['facts'] if f['source'] not in SOURCES or f['id'].startswith('pd:')],
@@ -1036,19 +1033,16 @@ def selftest():
     bad, notes = check_hand({'schema': 1, 'facts': [], 'veto': ['nope'], 'height': {}}, set(by_id), set(k.values()))
     check(not bad and notes, 'an unknown veto is a note')
     check(check_hand({'schema': 2}, set(), set())[0], 'wrong schema is a problem')
-    # elevation records
     records = [{'upper': '2', 'lower': '1', 'group_kind': 'terrain', 'word': 'cliff', 'step': 3.0, 'found': 'cliff',
                 'where': 'the names'}, {'upper': '5', 'lower': '4', 'group_kind': 'shaft', 'word': 'slope', 'step': 4.6,
                                          'found': 'hole', 'where': 'x'}]
-    more, _ = generate(mm, k, match, [cfg], hand, bake, records, 'a' * 40)
+    more, _ = generate(mm, k, masks, [cfg], hand, bake, records, 'a' * 40)
     ids = {f['id']: f for f in more['facts']}
     check(ids.get('me:%s>%s' % (k[1], k[2]), {}).get('kind') == 'rise', 'MapElevation terrain pair is a rise')
     check(ids.get('me:%s>%s' % (k[4], k[5]), {}).get('kind') == 'storey', 'MapElevation shaft is a storey')
-    # same inputs, same output
-    again, _ = generate(mm, k, match, [cfg], hand, bake, None, 'a' * 40)
+    again, _ = generate(mm, k, masks, [cfg], hand, bake, None, 'a' * 40)
     check(json.dumps(again, sort_keys=True) == json.dumps(data, sort_keys=True), 'deterministic')
-    # an area kept when another is regenerated
-    kept, _ = generate(mm, k, match, [], hand, bake, None, 'a' * 40, previous=data)
+    kept, _ = generate(mm, k, masks, [], hand, bake, None, 'a' * 40, previous=data)
     check(len(kept['facts']) == len(data['facts']), 'regenerating no area keeps the facts there are')
     for line in failures:
         print('FAIL ' + line)
@@ -1066,11 +1060,10 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split('\n')[0])
     ap.add_argument('--map', default=store_paths.map_path())
     ap.add_argument('--areas', default=os.path.join(ROOT, 'data/world/pandora_areas.json'))
-    ap.add_argument('--match', default=os.path.join(ROOT, 'data/world/pandora_match.json'))
-    ap.add_argument('--out', default=None, help='default data/world/terrain_facts.json')
+    ap.add_argument('--store', default=None)
     ap.add_argument('--hand', default=None, help='the hand facts (default data/world/terrain_facts_hand.json, bake.inputs.hand_layers)')
     ap.add_argument('--bake', default=os.path.join(ROOT, 'data/world/bake.json'))
-    ap.add_argument('--elevation', default='run')
+    ap.add_argument('--elevation', default='run', choices=('run', 'off'))
     ap.add_argument('--readings', default=os.path.join(ROOT, 'data/world/readings'),
                     help='the stored room readings, read only for an area whose entry says "readings": "soft"')
     ap.add_argument('--area')
@@ -1081,8 +1074,6 @@ def main(argv=None):
     a = ap.parse_args(argv)
     if a.selftest:
         return 1 if selftest() else 0
-    if a.out is None:
-        a.out = os.path.join(ROOT, 'data/world/terrain_facts.json')
     if not a.area and not a.all:
         ap.error('name an area with --area=<name>, or --all')
     if not os.path.exists(a.map):
@@ -1095,48 +1086,52 @@ def main(argv=None):
         if not configs:
             print('no area %r in %s' % (a.area, a.areas), file=sys.stderr)
             return 2
-    with open(a.match, encoding='utf-8') as handle:
-        match = json.load(handle)
     from bake.inputs import hand_layers
     hand = hand_layers.read(a.hand or "facts")
-    mm = pm.load_mmapper(a.map)
-    rev_map = pm.file_hash(a.map, 'sha1')
-    keys = pm.overlay_keys(mm)
-    if match['map']['sha1'] != rev_map:
-        print('the match file was made from another map (%s...), not %s: run pandora_match.py again' % (
-            match['map']['sha1'][:8], a.map), file=sys.stderr)
+    mm = pandora_survey.load_mmapper(a.map)
+    rev_map = room_keys.file_hash(a.map, 'sha1')
+    keys = room_keys.overlay_keys(mm)
+    masks, problem = area_masks.load_for_map(mm, keys, a.store)
+    if problem:
+        print(problem, file=sys.stderr)
         return 2
     ids_of = {keys[i]: i for i in mm}
     records = None
     if a.elevation != 'off':
-        if a.elevation == 'run':
-            wanted = sorted({ids_of[key] for c in configs if c['name'] in match['areas']
-                             for key in match['areas'][c['name']].get('mask', []) if key in ids_of})
-            records = run_elevation(a.map, wanted, a.area or 'all')
-            if records is None:
-                return 2
-        else:
-            with open(a.elevation, encoding='utf-8') as handle:
-                records = json.load(handle)['records']
+        wanted = sorted({ids_of[key] for c in configs if c['name'] in masks
+                         for key in masks[c['name']].get('mask', []) if key in ids_of})
+        records = run_elevation(wanted, store_file=a.store)
+        if records is None:
+            return 2
     previous = None
-    if os.path.exists(a.out):
-        with open(a.out, encoding='utf-8') as handle:
-            previous = json.load(handle)
-    if a.all:
-        previous = None
+    if not a.all:
+        from bake.shared import step_pieces
+        from bake.shared.store import NoStore
+        try:
+            previous = step_pieces.terrain_facts(a.store)
+        except NoStore:
+            previous = None
+        if previous and previous['areas'] and previous['map']['sha1'] != rev_map:
+            print('the store holds facts of another map: run --all', file=sys.stderr)
+            return 2
     readings = None
     if any(c.get('readings') in READING_MODES for c in configs):
         readings = load_readings(mm, a.readings)
-    data, report = generate(mm, keys, match, configs, hand, a.bake, records, rev_map, previous,
+    data, report = generate(mm, keys, masks, configs, hand, a.bake, records, rev_map, previous,
                             readings=readings)
     if not a.dry:
-        write(data, a.out)
+        facts_changed, areas_changed = write_store(data, rev_map, a.store)
+    else:
+        facts_changed = areas_changed = 0
     if a.report or report['problems']:
         print_report(data, report)
     else:
         for name, info in sorted(report['areas'].items()):
             print('%s%s: %d facts, %d sign conflicts' % (name, ' [draft]' if info['draft'] else '', info['facts'],
                                                          data['areas'][name].get('conflicts', 0)))
+        if not a.dry:
+            print('terrain facts: %d facts (%d changed), %d areas (%d changed)' % (
+                len(data['facts']), facts_changed, len(data['areas']), areas_changed))
     return 1 if report['problems'] else 0
 
 

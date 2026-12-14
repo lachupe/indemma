@@ -13,6 +13,7 @@ import numpy as np
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.paint import paint_stage  # noqa: E402
+from bake.surface import paint_files  # noqa: E402
 from bake.shared.grid import FINE  # noqa: E402
 from bake.shared.world_io import WorldFolder, read_raster  # noqa: E402
 
@@ -75,7 +76,9 @@ class PaintStage(unittest.TestCase):
                 if event == "open" and isinstance(args[0], str) and args[0].startswith(root) and args[1] and any(c in str(args[1]) for c in "wax+"):
                     opened.append(os.path.basename(args[0]))
             sys.addaudithook(hook)
-            report = paint_stage.run(root, os.path.join(root, "inputs.pkl"), say=lambda m: None, workers=2)
+            with open(os.path.join(root, "inputs.pkl"), "rb") as handle:
+                inputs = pickle.load(handle)
+            report = paint_stage.run(root, inputs, say=lambda m: None, workers=2)
             self.assertEqual(sorted(opened), ["corridors.bin", "paint.bin", "paint_ways.bin", "world.json"], "each file opened for writing once")
             self.assertEqual(report["plates_moved"], 1)
             world = WorldFolder(root)
@@ -92,12 +95,32 @@ class PaintStage(unittest.TestCase):
                 return int(points[j, i, 0])
             self.assertGreaterEqual(red(10.2, 3.15), 250, "the plate painted as the room's floor where the planes stage put its middle")
             self.assertGreaterEqual(red(4.0, 4.0), 250)
-            # corridors.bin: the walk's ends at the final floors, its line's z on the final land
             rows = json.loads(zlib.decompress(world.read_bytes("corridors.bin")))
             self.assertTrue(rows)
             for row in rows:
                 self.assertEqual((row[4], row[5]), (11.0, 11.0))
                 self.assertTrue(all(abs(z - 11.0) < 0.5 for z in row[8][2::3]), row[8])
+
+    def test_a_release_step_writes_into_its_out_alone_and_its_fields_make_the_same_world_json(self):
+        with tempfile.TemporaryDirectory() as root:
+            here, there, out = (os.path.join(root, name) for name in ("here", "there", "out"))
+            for folder in (here, there, out):
+                os.makedirs(folder)
+            self.world(here, {"3": [10.2, 3.15]})
+            self.world(there, {"3": [10.2, 3.15]})
+            with open(os.path.join(here, "inputs.pkl"), "rb") as handle:
+                inputs = pickle.load(handle)
+            before = {name: open(os.path.join(there, name), "rb").read() for name in os.listdir(there)}
+            report = paint_stage.run(there, inputs, say=lambda m: None, workers=2, out=out)
+            paint_stage.run(here, inputs, say=lambda m: None, workers=2)
+            self.assertEqual({name: open(os.path.join(there, name), "rb").read() for name in os.listdir(there)}, before)
+            self.assertEqual(sorted(os.listdir(out)), ["corridors.bin", "paint.bin", "paint_ways.bin"])
+            for name in os.listdir(out):
+                self.assertEqual(open(os.path.join(out, name), "rb").read(), open(os.path.join(here, name), "rb").read(), name)
+            with open(os.path.join(there, "world.json"), encoding="utf-8") as handle:
+                merged = paint_files.merge_entry(json.load(handle), json.loads(json.dumps(report["entry"])))
+            with open(os.path.join(here, "world.json"), encoding="utf-8") as handle:
+                self.assertEqual(json.dumps(merged, indent="\t", ensure_ascii=False), handle.read())
 
 
 if __name__ == "__main__":

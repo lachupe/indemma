@@ -102,6 +102,8 @@ def _is_letter(ch):
 
 _SPACES = re.compile(r"\s+", re.ASCII)
 SEAM = " . "
+EDGE_SPACE = "".join(chr(c) for c in range(33))
+WAY_SENTENCE_ENDS = ".!?;"
 
 
 def normalize(text):
@@ -124,3 +126,47 @@ def room_words(catalogue, rid):
 
 def joined(catalogue, rid):
     return room_words(catalogue, rid)["joined"]
+
+
+def strip_edges(text):
+    return text.strip(EDGE_SPACE)
+
+
+def way_sentences(text):
+    result = []
+    flat = text.replace("\n", " ")
+    start = 0
+    for i, ch in enumerate(flat):
+        if ch in WAY_SENTENCE_ENDS and (i + 1 >= len(flat) or flat[i + 1] == " "):
+            piece = strip_edges(flat[start:i + 1])
+            if piece:
+                result.append(piece)
+            start = i + 1
+    rest = strip_edges(flat[start:])
+    if rest:
+        result.append(rest)
+    return result
+
+
+BANK_SIDES = ("west", "north", "east", "south")
+
+
+def bank_named(run_x, ends, descriptions):
+    """LayoutLand.bank_side: the side of a river room under a bridge its way up stands on, from the bridge's run (`run_x`, the x the run
+    crosses), the sides the bridge has exits on (`ends`) and the river's and the bridge's descriptions, the bank a way sentence names."""
+    candidates = [0, 2] if run_x == 0 else [1, 3]
+    if not ends:
+        return candidates[0]
+    sides = [side for side in ends if side in candidates] or ends
+    bank_words, way_words = settings_rx("bank_words"), settings_rx("way_words")
+    for said in descriptions:
+        for sentence in way_sentences(said):
+            lowered = normalize(sentence)
+            if not way_words.search(lowered):
+                continue
+            for found in bank_words.finditer(lowered):
+                name = found.group(1).lower()
+                named = BANK_SIDES.index(name) if name in BANK_SIDES else -1
+                if named in sides:
+                    return named
+    return sides[0]

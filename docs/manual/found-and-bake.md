@@ -34,7 +34,7 @@ unexplained entries listed, found.json untouched. Exit 2: usage, or a merge in p
 
 **Once per change**: run it before the bake to settle the spaces; a bake never makes it stale. **Traps**: needs `--map`
 (an existing XML); never hand-merge found.json (take either side, refresh). A change to the code that seats a way or fits a
-space changes found_land.json only: the next release (or `python3 -m bake.layout.transform_layout step --map=MAP --world=DIR`) rewrites it.
+space changes found_land.json only: the next release (or `python3 -m bake.layout.transform_layout step --map=MAP --in=LAND_DIR --out=DIR`) rewrites it.
 
 ## found.gd (the steps by hand)
 
@@ -43,11 +43,12 @@ When the refresh refuses, work the entries yourself. One Godot per call, under t
 ```
 F="./run.sh --headless --no-header --script tools/found.gd --"
 $F --map=$(tools/store_paths.py map) run                     # .found/found.next.json and found.diff.json (gitignored)
-$F review --type=added --rule=S-8 [--flag=maze] [--json]     # the entries, grouped, each with its explanation
-$F accept 3 7 12          # or: accept --all | --unflagged     WRITES found.json
-$F reject 14 --why="keeps the hand's 7 rooms"                  # a rejected new space goes to spaces.json
+R="python3 -m bake.layout_py.found_review"
+$R review --type=added --rule=S-8 [--flag=maze] [--json]     # the entries, grouped, each with its explanation
+$R accept 3 7 12          # or: accept --all | --unflagged     WRITES found.json
+$R reject 14 --why="keeps the hand's 7 rooms"                  # a rejected new space goes to layout_hand.json
 $F --map=$(tools/store_paths.py map) bake-input [--out=FILE]  # what the bake reads of the found layer
-$F --map=$(tools/store_paths.py map) status                    # fresh? exit 0 yes, 1 no (read-only)
+python3 -m bake.layout_py.found_fresh --status               # fresh? exit 0 yes, 1 no (read-only)
 ```
 
 Exit 0 done, 1 refused or not fresh, 2 usage or load. Only `accept` and `reject` write.

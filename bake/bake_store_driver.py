@@ -16,6 +16,7 @@ import sys
 import zlib
 
 from bake.far import far_levels_file as flf
+from bake.shared import paths
 from bake.shared.store import Store, store_path
 
 SKIP_FILES = ("manifest.json", "verified.json", "stage1.began")
@@ -75,12 +76,11 @@ def first_difference(name, a, b):
 
 
 def recipe_writer(by):
-    """Whether a piece's writer is a step of the recipe: the ingest, a release step's record (step_run.step_name()) or a store name
-    with a row in the step manifest (manifest.code_row(): planes.land.join.banks is planes, land.land.trial-a is land)."""
-    from bake import recipe, step_run
+    """Whether a piece's writer is a step of the recipe: the ingest or a store name with a row in the step manifest
+    (manifest.code_row(): planes.land.join.banks is planes, land.land.trial-a is land)."""
     from bake.inputs import ingest
     from bake.shared import manifest
-    if by == ingest.BY or by in {step_run.step_name(tag) for tag in recipe.RELEASE_STEPS}:
+    if by == ingest.BY:
         return True
     try:
         manifest.code_row(by)
@@ -101,8 +101,7 @@ def begin(map_path, work, out, readings=None):
     finally:
         store.close()
     os.makedirs(os.path.join(work, ".store"), exist_ok=True)
-    with open(os.path.join(work, ".store", "begin.json"), "w") as f:
-        json.dump({"seq": seq, "map": map_path, "out": out}, f)
+    paths.write_json(os.path.join(work, ".store", "begin.json"), {"seq": seq, "map": map_path, "out": out})
     print("store: bake begins at seq %d (%s)" % (seq, store_path()))
     if dropped:
         print("store: dropped %d kinds no recipe step writes: %s" % (len(dropped), ", ".join(dropped)))

@@ -3,7 +3,7 @@
 
     python3 tools/planes_tile_replay.py RUN INPUTS --cells=X0,X1,Y0,Y1 --dump=DIR [--readings=FILE] [--steps=a,b]
 
-RUN is a snapshot run of a land bake (a release's scratch folder runs/<stamp>-release-land, kept by hand); its `write` snapshot (the world
+RUN is a dev snapshot run of a land bake (`world_bake.py --snapshots`, kept under `<storage>/bake-runs/`); its `write` snapshot (the world
 before the planes stage) is copied into a scratch folder and the planes stage (tools/planes_faces_stage.py run()) runs there over the
 one block --cells (a planes tile's cells, as planes_faces_stage.tiles_of() cuts them: a kept tile's file name tile_X0_X1_Y0_Y1.pkl),
 the surface's INPUTS (the bake's surface_inputs.pkl). After each step of bake/planes/planes_region.py (STEPS), the region context's numpy
@@ -27,7 +27,7 @@ def main(argv=None):
     ap.add_argument("inputs")
     ap.add_argument("--cells", required=True)
     ap.add_argument("--dump", required=True)
-    ap.add_argument("--readings", default=None)
+    ap.add_argument("--readings", default=None, choices=("store", "off"))
     ap.add_argument("--steps", default=None)
     args = ap.parse_args(argv)
     os.environ["PYTHONHASHSEED"] = "0"
@@ -43,7 +43,14 @@ def main(argv=None):
         raise SystemExit("planes_tile_replay.py: no `write` snapshot world in %s" % args.run)
     argv0 = run["argv"]
     map_path = argv0[argv0.index("--map") + 1]
-    readings = args.readings or (argv0[argv0.index("--readings") + 1] if "--readings" in argv0 else None)
+    raw_readings = args.readings
+    if raw_readings is None:
+        if "--readings" in argv0:
+            raw_readings = argv0[argv0.index("--readings") + 1]
+        else:
+            eq = [w.split("=", 1)[1] for w in argv0 if w.startswith("--readings=")]
+            raw_readings = eq[-1] if eq else "store"
+    readings = "off" if raw_readings == "off" else "store"
     cells = tuple(int(v) for v in args.cells.split(","))
     wanted = set(args.steps.split(",")) if args.steps else None
     os.makedirs(args.dump, exist_ok=True)

@@ -16,20 +16,57 @@ extends RefCounted
 
 ## The project setting naming the transport where neither the command line nor the setting does.
 const DEFAULT_SETTING: String = "indemma/link/default"
+const DEFAULT_MMAPPER_HOST: String = "127.0.0.1"
+const DEFAULT_MMAPPER_PORT: int = 4243
 
-## The transport's kind ("websocket" or "embedded"), the reason, and the MUME address for the core.
 var kind: String = "websocket"
 var why: String = ""
 var host: String = CoreTransport.DEFAULT_HOST
 var port: int = CoreTransport.DEFAULT_PORT
 var use_tls: bool = true
-## Why the chosen transport cannot run here ("" where it can).
 var unavailable: String = ""
 
-## The choice for these user arguments and this setting ("" for none).
+static func mmapper_url_of(mmapper_host: String, mmapper_port: int) -> String:
+	var clean_host: String = mmapper_host.strip_edges()
+	if clean_host.is_empty():
+		clean_host = DEFAULT_MMAPPER_HOST
+	var clean_port: int = clampi(mmapper_port, 1, 65535) if mmapper_port > 0 else DEFAULT_MMAPPER_PORT
+	return "ws://%s:%d" % [clean_host, clean_port]
+
+static func parse_mmapper_url(url: String) -> Dictionary:
+	var raw: String = url.strip_edges()
+	for scheme: String in ["ws://", "wss://"]:
+		if raw.begins_with(scheme):
+			raw = raw.substr(scheme.length())
+			break
+	var slash: int = raw.find("/")
+	if slash >= 0:
+		raw = raw.substr(0, slash)
+	var clean_host: String = DEFAULT_MMAPPER_HOST
+	var clean_port: int = DEFAULT_MMAPPER_PORT
+	var colon: int = raw.rfind(":")
+	if colon > 0:
+		var host_part: String = raw.substr(0, colon).strip_edges()
+		var port_part: String = raw.substr(colon + 1).strip_edges()
+		if not host_part.is_empty():
+			clean_host = host_part
+		if port_part.is_valid_int():
+			clean_port = clampi(port_part.to_int(), 1, 65535)
+	elif not raw.is_empty():
+		clean_host = raw
+	return {"host": clean_host, "port": clean_port}
+
 static func of(arguments: PackedStringArray, setting: String = "", web: bool = OS.has_feature("web"),
-		fallback: String = str(ProjectSettings.get_setting(DEFAULT_SETTING, "websocket"))) -> LinkChoice:
+		fallback: String = str(ProjectSettings.get_setting(DEFAULT_SETTING, "websocket")),
+		defaults: Dictionary = {}) -> LinkChoice:
 	var choice := LinkChoice.new()
+	var default_host: String = str(defaults.get("mume_host", CoreTransport.DEFAULT_HOST)).strip_edges()
+	if not default_host.is_empty():
+		choice.host = default_host
+	var default_port: int = TypedRead.int_of(defaults, "mume_port", CoreTransport.DEFAULT_PORT)
+	if default_port > 0:
+		choice.port = clampi(default_port, 1, 65535)
+	choice.use_tls = TypedRead.flag(defaults, "mume_tls", true)
 	var flag: String = ""
 	for argument: String in arguments:
 		if argument.begins_with("--link="):
@@ -54,14 +91,12 @@ static func of(arguments: PackedStringArray, setting: String = "", web: bool = O
 		choice.why = "the default" if flag.is_empty() else "--link=%s is not a transport (embedded, websocket)" % flag
 	return choice
 
-## The choice made on the start screen (FEAT.415): `kind` for the rest of this run, whatever --link= said at the start;
-## the MUME address flags still hold.
-static func picked(arguments: PackedStringArray, kind: String) -> LinkChoice:
+static func picked(arguments: PackedStringArray, kind: String, defaults: Dictionary = {}) -> LinkChoice:
 	var rest := PackedStringArray()
 	for argument: String in arguments:
 		if not argument.begins_with("--link="):
 			rest.append(argument)
-	var choice := of(rest, kind)
+	var choice := of(rest, kind, OS.has_feature("web"), str(ProjectSettings.get_setting(DEFAULT_SETTING, "websocket")), defaults)
 	if choice.kind == kind:
 		choice.why = "chosen on the start screen"
 	return choice

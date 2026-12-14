@@ -86,7 +86,7 @@ class Decoder(unittest.TestCase):
         with self.assertRaises(gf.NotDecoded):
             gf.decode(struct.pack("<Ii", 24, 0))
         with self.assertRaises(gf.NotDecoded):
-            gf.decode(struct.pack("<II", gf.ARRAY | 1 << 16, 0))
+            gf.decode(struct.pack("<II", gf.ARRAY | 2 << 16, 0))
 
 
 class RowFile(unittest.TestCase):

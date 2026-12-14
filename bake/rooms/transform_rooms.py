@@ -17,14 +17,15 @@ import os
 import sys
 
 from bake.shared import game_rows
-from bake.shared.common import PROJECT
 from bake.room_rules.room_facts.layout import WORLD
 from bake.inputs.transform import PER_CALL
 from bake.shared.gzip_io import gzip_writer
+from bake.props import pieces
 
 NAME = "rooms"
 REACH = PER_CALL
-INPUTS = ("room", "exit", "cell", "entry", "people", "layout_room")
+PROPS = "props_room"
+INPUTS = ("room", "exit", "cell", "entry", "people", "layout_room", PROPS)
 OUTPUT = "room_fact"
 READS = "room_fact_reads"
 LAYOUT = "layout_room"
@@ -99,7 +100,7 @@ def world_of(tx, got, project=None):
     meta = views.pop("meta", {}) or {}
     layout = Layout({ids[k]: v for k, v in views.items() if k in ids}, bool(meta.get("paths_drawn", True)), bool(meta.get("has_elevation", False)))
     people = People({ids[k]: [str(v.get("people", "")), str(v.get("by", ""))] for k, v in tx.all("people").items() if k in ids})
-    world = World(catalogue, Overlay.load(catalogue, got.project if project is None else project), people, layout)
+    world = World(catalogue, Overlay.load(catalogue, got.project if project is None else project, props=pieces.rooms_of(tx)), people, layout)
     world.prepare()
     return world
 
@@ -161,9 +162,10 @@ def main(argv=None):
     from bake.shared.store import Store, store_path
     if argv is None and os.environ.get("PYTHONHASHSEED") != "0":
         os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, PYTHONHASHSEED="0"))
-    parser = transform.arguments("Every room's facts the game reads (rooms.json.gz and rooms.var) on the piece store.",
-                                 os.path.join(PROJECT, "data", "world", "rooms.json.gz"))
+    parser = transform.arguments("Every room's facts the game reads (rooms.json.gz and rooms.var) on the piece store.", None)
     a = parser.parse_args(argv)
+    if not a.out:
+        parser.error("--out=FILE is required: the step writes its out/ folder and nowhere else")
     RUN.update(map=a.map or paths.map_path())
     store = Store(a.store or store_path())
     try:

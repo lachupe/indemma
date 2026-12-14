@@ -106,6 +106,9 @@ class Layout:
         found = self.of(rid).get("beside")
         return list(found[side]) if found else []
 
+    def beside_stamp(self):
+        return None
+
     def around(self, rid):
         return self.of(rid).get("around") or [[] for _ in range(8)]
 
@@ -153,7 +156,7 @@ class Layout:
     def way(self, rid, direction):
         said = (self.of(rid).get("ways") or {}).get(direction)
         if not said or not said.get("kind"):
-            raise NoWayKind("room %s: its way %s has no kind in the layout's record (bake/steps/layout_rooms.gd `ways`)" % (rid, direction))
+            raise NoWayKind("room %s: its way %s has no kind in the layout's record (bake/layout_rooms/layout_emit.py `ways`)" % (rid, direction))
         return dict(said)
 
     def house(self, rid):

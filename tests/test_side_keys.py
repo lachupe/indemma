@@ -59,7 +59,7 @@ class LinesAnswersAsTheScan(unittest.TestCase):
         self.assertEqual(list(lines.on(line)), sorted(self.keys))
         self.assertNotIn("a:east|b:west", lines.on(line))
         self.assertEqual(st.unclosed(self.rooms, self.by_key, self.pieces, {self.keys[0]: [(0.0, 1.0)]}, self.ways),
-                         [(self.keys[0], (0.0, 1.0))])      # nobody else's piece stands on a's own stretch: its ceded span is open
+                         [(self.keys[0], (0.0, 1.0))])
 
 
 class Place(unittest.TestCase):
@@ -69,8 +69,8 @@ class Place(unittest.TestCase):
         self.assertEqual(side_keys.place(cells, (9, -5)), (2, -2))
         self.assertEqual(side_keys.place(cells, ("7", "north")), (2, -2))
         self.assertEqual(side_keys.place(cells, "7:north|8:south"), (2, -2))
-        self.assertEqual(side_keys.place(cells, "p1:east|p2:west"), (10, 1))      # a frame's room by its stand
-        self.assertEqual(side_keys.place(cells, ((140.0, -84.0, 150.0, -76.0), "front 7:south")), (2, -2))      # a world box's middle
+        self.assertEqual(side_keys.place(cells, "p1:east|p2:west"), (10, 1))
+        self.assertEqual(side_keys.place(cells, ((140.0, -84.0, 150.0, -76.0), "front 7:south")), (2, -2))
         self.assertIsNone(side_keys.place(cells, "plate 3"))
 
     def test_canon_is_one_answer(self):
@@ -106,7 +106,7 @@ class MemoComputesWhatChanged(unittest.TestCase):
         def candidates(c, key, given=()):
             calls.append(key)
             look = sk.look_of(["p", 1.0, c.sides[key]["look"], [1.0, 1.0, 1.0]])
-            sk.PROPS["test/" + key] = 0.5      # a prop depth registered while laying (side_houses.houses())
+            sk.PROPS["test/" + key] = 0.5
             p = types.SimpleNamespace(mesh="kit:wall", tint=(look << 8) | 3)
             return {"stones": [p], "rec": c.sides[key], "given": list(given)}
         return types.SimpleNamespace(candidates=candidates, box_of=sp.box_of, RUIN_MAKE={})
@@ -130,17 +130,40 @@ class MemoComputesWhatChanged(unittest.TestCase):
         sk.PROPS.pop("test/near", None)
         again, calls = self.run_memo(recs, fine)
         self.assertEqual(calls, [])
-        self.assertEqual(sk.PROPS.pop("test/near"), 0.5)      # registered again by the key read from the store
+        self.assertEqual(sk.PROPS.pop("test/near"), 0.5)
         sk.PROPS.pop("test/far", None)
-        self.assertEqual({k: v["stones"][0].tint for k, v in again.items()}, cold_tints)      # looks numbered as when computed
+        self.assertEqual({k: v["stones"][0].tint for k, v in again.items()}, cold_tints)
         sk.LOOKS[:] = []
         _, calls = self.run_memo({"near": {"look": "z"}, "far": {"look": "y"}}, fine)
         self.assertEqual(calls, ["near"])
         raised = fine.copy()
-        raised[80:90, 200:210] += 1.0      # land under "far"'s line (x 400..416: east 25..26, points 203-212; y 0: row 83)
+        raised[80:90, 200:210] += 1.0
         sk.LOOKS[:] = []
         _, calls = self.run_memo({"near": {"look": "z"}, "far": {"look": "y"}}, raised)
         self.assertEqual(calls, ["far"])
+
+    def test_a_stopped_pass_keeps_the_keys_it_finished(self):
+        fine = np.zeros((160, 320), np.float32)
+        recs = {"near": {"look": "x"}, "far": {"look": "y"}}
+        sk.LOOKS[:] = []
+        c, mod = self.context(recs, fine), self.module()
+        laid = mod.candidates
+
+        def stops(c, key, given=()):
+            if key == "near":
+                raise RuntimeError("stopped")
+            return laid(c, key, given)
+        mod.candidates = stops
+        memo = side_keys.Memo(self.store)
+        memo.view(c, mod)
+        with self.assertRaises(RuntimeError):
+            memo.first(c, mod, sorted(c.geos))
+        self.assertEqual(self.calls, ["far"])
+        sk.LOOKS[:] = []
+        _, calls = self.run_memo(recs, fine)
+        self.assertEqual(calls, ["near"])
+        sk.PROPS.pop("test/near", None)
+        sk.PROPS.pop("test/far", None)
 
 
 
@@ -153,12 +176,12 @@ class ModelSizes(unittest.TestCase):
             store = Store(os.path.join(tmp, "p.sqlite"))
             try:
                 memo = side_keys.Memo(store)
-                self.assertFalse(memo.models_changed())          # nothing read before
+                self.assertFalse(memo.models_changed())
                 with store.tx() as tx:
                     tx.put_bytes(side_keys.K_MODELS, "size:res://no/such.glb", side_keys.pack(side_keys.canon([1.0, 2.0, 3.0])), side_keys.MODELS)
-                self.assertTrue(side_keys.Memo(store).models_changed())     # unreadable now (None): not the size it had
-                with store.tx() as tx:
-                    tx.put_bytes(side_keys.K_MODELS, "size:res://no/such.glb", side_keys.pack(side_keys.canon(None)), side_keys.MODELS)
+                retired = side_keys.Memo(store)
+                self.assertTrue(retired.models_changed())
+                retired.finish()
                 self.assertFalse(side_keys.Memo(store).models_changed())
             finally:
                 store.close()

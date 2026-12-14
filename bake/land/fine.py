@@ -341,18 +341,16 @@ def _overlap(a, b):
 def natural_places(rooms):
     """{room id: the terrain its floor is laid as} of the natural places: the client's (PlaceFloor, the one owner of the rule:
     INDOORS under rock, a cave's mouth in the open, a built name under a stated open sky, a way over the water), as
-    bake/steps/bake_facts.gd hands them and attach_natural() put them on the rooms (`natural`). No copy of the rule here (BAKE.5)."""
+    bake/room_rules/settle_input.py hands them and attach_natural() put them on the rooms (`natural`). No copy of the rule here (BAKE.5)."""
     return {room_id: room["natural"] for room_id, room in rooms.items() if room.get("natural")}
 
 
-def attach_natural(rooms, settle_path):
-    """Put the client's natural places (bake_facts.gd's `natural`) on `rooms` as each room's `natural`. Returns how many; 0
-    without a settle file (the bake then lays every room as its map terrain)."""
-    if not settle_path:
+def attach_natural(rooms, settle):
+    """Put the client's natural places (settle_input.py's `natural`) on `rooms` as each room's `natural`. Returns how many; 0
+    without a settle input (the bake then lays every room as its map terrain)."""
+    if not settle:
         return 0
-    import json
-    with open(settle_path) as handle:
-        natural = json.load(handle).get("natural") or {}
+    natural = settle.get("natural") or {}
     count = 0
     for room_id, terrain in natural.items():
         if str(room_id) in rooms:
@@ -361,18 +359,15 @@ def attach_natural(rooms, settle_path):
     return count
 
 
-def attach_deck_fronts(rooms, settle_path):
-    """Put the client's deck rooms (bake_facts.gd's `deck_fronts`: MapPresentation.waterfront_deck(), the one owner of room.deck, FIX.807)
+def attach_deck_fronts(rooms, settle):
+    """Put the client's deck rooms (settle_input.py's `deck_fronts`: MapPresentation.waterfront_deck(), the one owner of room.deck, FIX.807)
     on `rooms` as each room's `deck_front` (MapPresentation.deck_over_water(): pier, jetty, dock, landing, vessel or wharf). Returns how
-    many; 0 without a settle file. A settle file made before the key stops the bake (ValueError): every deck would vanish silently."""
-    if not settle_path:
+    many; 0 without a settle input. A settle input made before the key stops the bake (ValueError): every deck would vanish silently."""
+    if not settle:
         return 0
-    import json
-    with open(settle_path) as handle:
-        doc = json.load(handle)
-    if "deck_fronts" not in doc:
-        raise ValueError("%s has no `deck_fronts` (made before FIX.807): run tools/found.gd bake-input again" % settle_path)
-    fronts = doc["deck_fronts"] or {}
+    if "deck_fronts" not in settle:
+        raise ValueError("settle_input has no `deck_fronts` (made before FIX.807): run step 4 again")
+    fronts = settle["deck_fronts"] or {}
     count = 0
     for room_id, kind in fronts.items():
         if str(room_id) in rooms:
@@ -381,12 +376,10 @@ def attach_deck_fronts(rooms, settle_path):
     return count
 
 
-def attach_house_floors(rooms, settle_path):
-    if not settle_path:
+def attach_house_floors(rooms, settle):
+    if not settle:
         return 0
-    import json
-    with open(settle_path) as handle:
-        floors = json.load(handle).get("house_floors") or ()
+    floors = settle.get("house_floors") or ()
     count = 0
     for room_id in floors:
         if str(room_id) in rooms:

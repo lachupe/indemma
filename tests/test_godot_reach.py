@@ -15,7 +15,7 @@ TESTS = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(TESTS)
 sys.path.insert(0, ROOT)
 
-from bake.shared import manifest  # noqa: E402
+from bake.shared import manifest, way_shape  # noqa: E402
 from bake import bake_inputs  # noqa: E402
 
 # Dynamic loads in the reach, by file: models, textures, shaders, JSON and scene pieces of assets/ and data/ (no script is loaded by a
@@ -64,6 +64,22 @@ class Reach(unittest.TestCase):
             reach = manifest.gd_files("tools/entry.gd", root=root)
             self.assertEqual(reach, ["src/deep.gd", "src/hub_a.gd", "src/hub_b.gd", "src/hub_z.gd", "src/leaf.gd", "src/log.gd", "tools/entry.gd"])
 
+    def test_a_boot_resource_counts_only_by_the_scripts_it_carries(self):
+        with tempfile.TemporaryDirectory() as root:
+            def put(rel, text):
+                os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
+                with open(os.path.join(root, rel), "w") as handle:
+                    handle.write(text)
+            put("tools/entry.gd", "extends SceneTree\n")
+            put("project.godot", "[application]\n\nboot_splash/image=\"res://assets/splash.png\"\n\n[gui]\n\n"
+                "theme/custom=\"res://assets/theme.tres\"\n")
+            put("assets/splash.png", "png")
+            put("assets/theme.tres", "[gd_resource type=\"Theme\" format=3]\n\n[resource]\ndefault_font_size = 14\n")
+            self.assertEqual(manifest.gd_files("tools/entry.gd", root=root), ["tools/entry.gd"])
+            put("assets/theme.tres", "[gd_resource type=\"Theme\" format=3]\n\n[ext_resource type=\"Script\" path=\"res://src/themed.gd\" id=\"1\"]\n")
+            put("src/themed.gd", "extends RefCounted\n")
+            self.assertEqual(manifest.gd_files("tools/entry.gd", root=root), ["src/themed.gd", "tools/entry.gd"])
+
     def test_the_reach_holds_the_data_files_a_script_names(self):
         """A data file a reached script reads by a res:// literal is in the reach (review 2026-11-10 item 2: a word table's edit had landed
         with no bake); a folder by its files, a file of data/world/ the bake does not write; a bake output and a literal in a comment are
@@ -85,17 +101,17 @@ class Reach(unittest.TestCase):
 
     def test_the_real_reach_is_deep_and_holds_the_entries(self):
         reach = manifest.godot_reach()
-        for rel in ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd", "bake/steps/bake_ways.gd", "bake/ground/ground_ledges.gd", "project.godot"):
+        for rel in ("bake/room_tiles/produce.gd", "bake/steps/far_tiles.gd", "project.godot"):
             self.assertIn(rel, reach)
-        for rel in ("data/vocab/room_words.json", "data/props/ways.json", "data/props/rules.json", "data/props/wall_kits.json"):
-            self.assertIn(rel, reach, "the layout and settle steps read it")
+        for rel in ("data/vocab/room_words.json", "data/props/rules.json", way_shape.TABLE):
+            self.assertIn(rel, reach, "the room tiles and far steps read it")
         self.assertGreater(len(reach), 100, "the one-level rule found 44; the full reach is the layout's whole closure")
         self.assertFalse([r for r in reach if r.startswith("tests/")], "the bake must not reach a test script")
-        direct = set(manifest.GODOT_CODE["settle"]) | {"bake/ground/ground_ways.gd"}
+        direct = set(manifest.GODOT_CODE["room_tiles_produce"])
         self.assertTrue(reach - direct)
 
     def test_the_kinds_are_apart(self):
-        self.assertEqual(bake_inputs.kind_of_path("bake/ground/ground_ways.gd"), "godot")
+        self.assertEqual(bake_inputs.kind_of_path("bake/room_tiles/room_emit.gd"), "godot")
         self.assertEqual(bake_inputs.kind_of_path("tools/world_bake.py"), "bake")
         self.assertEqual(bake_inputs.kind_of_path("src/runtime/hud/hud.gd"), "not")
 

@@ -68,7 +68,6 @@ KNOWN_LOCAL_PROFILE = {
     "tools/building_fit_census.gd",
     "tools/crossing_probe.gd",
     "tools/deck_surfaces_probe.gd",
-    "tools/door_objects_census.gd",
     "tools/flicker_census.gd",
     "tools/floating_stones_census.gd",
     "tools/frame_cost_probe.gd",
@@ -172,23 +171,18 @@ KNOWN_MAP_HASH_CODE = {
     "tools/map_report.gd",
     "tools/migrate_tasks.py",
     "tools/pandora_place.py",
-    "tools/preflight.py",
     "tools/relief_reading_sides.py",
     "tools/room_mobs.gd",
     "tools/room_scout.py",
     "tools/special_places.py",
-    "tools/terrain_facts.gd",
     "bake/facts/terrain_facts.py",
     "tools/world_bake.py",
     "tools/zone_models.gd",
 }
 KNOWN_MAP_HASH_DATA = {
-    "data/overlays/props.json.gz",
     "data/overlays/readings_light.json",
     "data/overlays/readings_materials.json",
-    "data/world/pandora_match.json",
     "data/world/relief.json",
-    "data/world/terrain_facts.json",
     "data/world/world.json",
 }
 NOT_A_STAMP = ("data/store.json",)

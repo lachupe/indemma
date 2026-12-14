@@ -36,7 +36,7 @@ SCHEMA = 1
 
 
 
-from bake.shared import common, step_rows  # noqa: E402
+from bake.shared import common, reads, step_rows  # noqa: E402
 
 _DECLARED = step_rows.read(PROJECT)
 NO_BYTES = step_rows.runner(_DECLARED)
@@ -44,16 +44,8 @@ _CODES = step_rows.codes(_DECLARED)
 CODE = {name: tuple(record["python"]) for name, record in _CODES.items()}
 CODE_STOP = {name: tuple(record.get("stop", ())) + ("bake.needs",) + NO_BYTES for name, record in _CODES.items()}
 GODOT_CODE = {
-    "layout_rooms": ("bake/steps/layout_rooms.gd", "bake/layout_rooms/transform_layout_rooms.py"),
-    "settle": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
-    "census": ("bake/steps/found_tool.gd", "bake/steps/bake_facts.gd"),
-    "edge_land": ("bake/steps/edge_land.gd", "bake/edge_land/transform_edge_land.py", "bake/edges/edge_pieces.py", "bake/shared/store.py", "bake/shared/dirty.py",
-                  "bake/edge_land/answers.py", "bake/edge_land/land_cells.py", "bake/edge_land/land_cells_step.py", "bake/edge_land/side_banks.py", "bake/shape_checks.py", "bake/shared/land_codecs.py", "bake/shared/world_io.py",
-                  "bake/shared/fineio.py"),
-    # the way bake (FIX.795): every way up or down placed by the rules on stage 1's land; stage 2 fits and seats them (--ways); FIX.794:
-    # every way through a side (WaySides) of the edge table
-    "ways": ("bake/steps/bake_ways.gd", "bake/ways/way_rules.gd", "src/shared/map/way_records.gd"),
     "far_tiles": ("bake/steps/far_tiles.gd",),
+    "far_rasters_produce": ("bake/steps/far_rasters.gd",),
     "room_tiles_produce": ("bake/room_tiles/produce.gd",),
 }
 
@@ -187,6 +179,7 @@ def static_code(step, project=PROJECT):
         return ""
     parts = godot_sums(row.godot, project=project) if row.godot else {}
     for rel in row.data:
+        reads.touch(os.path.join(project, rel))
         parts[rel] = _code_sha(os.path.join(project, rel))
     return key(parts)
 
@@ -197,6 +190,7 @@ def _row_code(row, root, project):
         return python
     parts = godot_sums(row.godot, project=project) if row.godot else {}
     for rel in row.data:
+        reads.touch(os.path.join(project, rel))
         parts[rel] = _code_sha(os.path.join(project, rel))
     parts["python"] = python
     return key(parts)
@@ -210,14 +204,17 @@ KNOBS = (
     "PF_WORD_CLIFFS",
     "PLACE_BY_HAND_LAYER", "SHAPE_LAND_ONLY", "PYTHONHASHSEED", "MUME_BAKE_ARDA_CACHE", "MUME_BAKE_CALL_CACHE",
     "MUME_BAKE_TRACE", "MUME_BAKE_RUNS", "MUME_BAKE_SNAPSHOT_RUN", "MUME_BAKE_JOIN_CASE",
+    "BAKE_LOCK", "BAKE_LOCK_HELD", "BAKE_STEP_SCRATCH",
 )
 # The knobs that change how a bake runs, not what it makes (workers, traces, caches keyed by their own inputs, where snapshots go, the C
 # kernels with their Python twins), not recorded: two bakes of the same inputs differ by none of them (BAKE.17: a release's run folder
 # made the same bake's manifest.json differ). PYTHONHASHSEED stays: every entry pins it to 0.
 RUN_KNOBS = ("BAKE_WORKERS", "BAKE_JOBS", "MUME_BAKE_TRACE", "MUME_BAKE_RUNS", "MUME_BAKE_SNAPSHOT_RUN", "MUME_BAKE_ARDA_CACHE",
-             "MUME_BAKE_CALL_CACHE", "MUME_BAKE_NATIVE", "MUME_PLANES_IN_PROCESS", "MUME_BAKE_JOIN_CASE")
+             "MUME_BAKE_CALL_CACHE", "MUME_BAKE_NATIVE", "MUME_PLANES_IN_PROCESS", "MUME_BAKE_JOIN_CASE", "BAKE_LOCK", "BAKE_LOCK_HELD",
+             "BAKE_STEP_SCRATCH")
 
 # name -> (kept: "world" the store's world pack, "git" committed, "bake" only in the bake's folder; whether the client loads it)
+WAYS_RECORDS = "ways.json.gz"
 OUTPUTS = {
     "classes.bin": ("world", True),
     "cuts.bin": ("world", True),
@@ -307,6 +304,7 @@ RELEASE_COMMITS = ("data/store.json", "data/overlays/found.json", "data/overlays
 PACK_EXTRAS = {"world": ("reading_targets.json",)}
 
 
+@reads.for_caller
 def outputs_off(folder, outputs):
     """The outputs of manifest.json (name: {sha256}) that a folder does not hold as recorded: "name missing" or "name" for a wrong sum.
     An output kept "bake" (side_kinds.json: not in the store, not committed) is skipped when absent, its sum still checked when present."""
@@ -514,8 +512,9 @@ def _gd_autoloads(root):
 
 def _gd_boot(root, classes):
     """What the engine reads at the start of any script run besides the autoloads: (scripts, files). The class_name scripts that extend
-    ResourceFormatLoader or ResourceFormatSaver (the engine registers every such global class), project.godot's boot splash and theme,
-    and the extensions the engine's extension list names."""
+    ResourceFormatLoader or ResourceFormatSaver (the engine registers every such global class), the scripts project.godot's boot
+    resources (its splash, its theme) carry, and the extensions the engine's extension list names. A boot resource itself is no code
+    of a step: a headless step draws no splash and no control, so a picture, a font or a theme's colours never change what it writes."""
     scripts = []
     for rel in sorted(set(classes.values())):
         with open(os.path.join(root, rel), encoding="utf-8", errors="replace") as handle:
@@ -524,15 +523,19 @@ def _gd_boot(root, classes):
     files = []
     try:
         with open(os.path.join(root, GODOT_PROJECT), encoding="utf-8") as handle:
-            files += _GD_BOOT_SETTING.findall(handle.read())
+            boot = _GD_BOOT_SETTING.findall(handle.read())
     except OSError:
-        pass
+        boot = []
+    for rel in boot:
+        if rel.endswith((".tres", ".tscn")) and os.path.isfile(os.path.join(root, rel)):
+            with open(os.path.join(root, rel), encoding="utf-8", errors="replace") as handle:
+                scripts += [named for named in _GD_RES.findall(handle.read()) if named.endswith(".gd")]
     try:
         with open(os.path.join(root, GODOT_EXTENSION_LIST), encoding="utf-8") as handle:
             files += [line.strip()[len("res://"):] for line in handle if line.strip().startswith("res://")]
     except OSError:
         pass
-    return scripts + [rel for rel in files if rel.endswith(".tres")], [rel for rel in files if not rel.endswith(".tres")]
+    return scripts, files
 
 
 def gd_files(*scripts, root=PROJECT):
@@ -599,13 +602,75 @@ def source_bytes(path, root=ROOTS):
         return handle.read()
 
 
-KERNEL_SOURCES = (".c", ".cpp", ".h")  # what native.py compiles, in every code key that holds native.py
+_KERNEL_NAMES = {}
+
+
+def _library_call(node):
+    if not isinstance(node, ast.Call) or not node.args or not isinstance(node.args[0], ast.Constant) or not isinstance(node.args[0].value, str):
+        return None
+    func = node.func
+    named = func.id if isinstance(func, ast.Name) else func.attr if isinstance(func, ast.Attribute) else None
+    if named != "library":
+        return None
+    kind = node.args[1].value if len(node.args) > 1 and isinstance(node.args[1], ast.Constant) else "c"
+    return node.args[0].value + (".cpp" if kind == "c++" else ".c")
+
+
+def _kernel_names(path):
+    """What `path` asks of native.py: ("library", source) for each library("NAME") it calls, ("accessor", name) for each native.NAME it
+    reads or imports by name."""
+    stat = os.stat(path)
+    signature = (stat.st_mtime_ns, stat.st_size)
+    held = _KERNEL_NAMES.get(path)
+    if held and held[0] == signature:
+        return held[1]
+    with open(path, "rb") as handle:
+        tree = ast.parse(handle.read(), path)
+    names = set()
+    for node in ast.walk(tree):
+        source = _library_call(node)
+        if source:
+            names.add(("library", source))
+        elif isinstance(node, ast.Attribute) and isinstance(node.value, ast.Name) and node.value.id == "native":
+            names.add(("accessor", node.attr))
+        elif isinstance(node, ast.ImportFrom) and (node.module or "").endswith("native"):
+            names.update(("accessor", alias.name) for alias in node.names)
+    _KERNEL_NAMES[path] = (signature, names)
+    return names
+
+
+def _accessors(native_path):
+    """{function of native.py: the kernel source its library() call compiles}."""
+    with open(native_path, "rb") as handle:
+        tree = ast.parse(handle.read(), native_path)
+    found = {}
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef):
+            sources = {s for s in map(_library_call, ast.walk(node)) if s}
+            if len(sources) == 1 and node.name != "library":
+                found[node.name] = sources.pop()
+    return found
 
 
 def kernels(files):
-    """The C and C++ kernels bake/shared/native.py compiles (story_sweeps.c, mountain_kernels.cpp), when it is among `files`."""
-    return sorted(os.path.join(os.path.dirname(f), k) for f in files if os.path.basename(f) == "native.py"
-                  for k in os.listdir(os.path.dirname(f)) if k.endswith(KERNEL_SOURCES))
+    """The C and C++ kernels of bake/shared/native.py that the modules of `files` load: a native.NAME() accessor's source (story_sweeps.c for
+    native.story_sweeps()) or a library("NAME") call's, when native.py is among `files`. A kernel no module of `files` loads stays out of
+    their key."""
+    natives = [f for f in files if os.path.basename(f) == "native.py"]
+    if not natives:
+        return []
+    folder = os.path.dirname(natives[0])
+    accessors = _accessors(natives[0])
+    sources = set()
+    for path in files:
+        if path in natives:
+            continue
+        for how, name in _kernel_names(path):
+            if how == "library":
+                sources.add(name)
+            elif name in accessors:
+                sources.add(accessors[name])
+    return sorted(os.path.join(folder, s) for s in sources if os.path.exists(os.path.join(folder, s)))
 
 
 def code_and_kernels(*entries, root=ROOTS, stop=()):
@@ -669,35 +734,10 @@ def godot_file_sums(scripts, skip=(), project=PROJECT):
     return {rel: _code_sha(os.path.join(project, rel)) for rel in _godot_step(scripts, project) if rel not in skip}
 
 
-NATIVE_PLATFORM = {"linux": "linux.x86_64", "win32": "windows.x86_64", "darwin": "macos"}
-
-
-def native_builds(rels, project=PROJECT):
-    """{library under the project: sha256} of the built native library each `.gdextension` of `rels` loads on this platform ("missing" where it
-    is not built): the descriptor names a library, the library is the code."""
-    platform = NATIVE_PLATFORM.get(sys.platform, sys.platform)
-    out = {}
-    for rel in rels:
-        if not rel.endswith(".gdextension") or not os.path.isfile(os.path.join(project, rel)):
-            continue
-        with open(os.path.join(project, rel), encoding="utf-8") as handle:
-            for line in handle:
-                name, _, value = line.partition("=")
-                if name.strip() == platform:
-                    library = value.strip().strip('"').replace("res://", "", 1)
-                    path = os.path.join(project, library)
-                    out[library] = "missing"
-                    if os.path.isfile(path):
-                        with open(path, "rb") as built:
-                            out[library] = hashlib.sha256(built.read()).hexdigest()
-    return out
-
-
 def godot_sums(scripts, skip=(), project=PROJECT):
-    """godot_file_sums(), the native libraries their extensions load (native_builds()) and the engine (GODOT_ENGINE): what every Godot step's key
-    and code sums hold."""
+    """godot_file_sums() and the engine (GODOT_ENGINE): what every Godot step's key and code sums hold. A built C++ library is no bake code (the
+    user, 2026-12-12: \"All c++ libs are not bake code\"): its descriptor stays a file of the reach, the binary never enters a key."""
     sums = godot_file_sums(scripts, skip, project)
-    sums.update(native_builds(sorted(sums), project))
     sums[GODOT_ENGINE] = godot_engine()
     return sums
 
@@ -720,7 +760,8 @@ def code_keys():
     return keys
 
 
-def stamp_code(project=PROJECT):
+@reads.for_caller
+def stamp_code(manifest_path):
     """What the quick world's stamp (height_quick_world.sh) holds of the code: the Python steps' code keys, and for each Godot step not its
     script keys but the output it made, as the release's manifest records it (the `arg:settle|census|ledges` input sums of
     data/world/manifest.json, `missing` where it has none). Freshness follows the outputs (FIX.358: a Godot change that
@@ -729,7 +770,7 @@ def stamp_code(project=PROJECT):
     changes its sum and the stamp."""
     keys = {step: code_key(*entries, stop=CODE_STOP.get(step, ())) for step, entries in CODE.items()}
     try:
-        with open(os.path.join(project, "data", "world", "manifest.json")) as handle:
+        with open(manifest_path) as handle:
             held = json.load(handle).get("inputs", {})
     except (OSError, ValueError):
         held = {}
@@ -826,6 +867,7 @@ def gd_code(text):
     return "\n".join(line for line in (line.rstrip() for line in kept.splitlines()) if line)
 
 
+@reads.for_caller
 def file_sha(path):
     digest = hashlib.sha256()
     with open(path, "rb") as handle:
@@ -834,6 +876,7 @@ def file_sha(path):
     return digest.hexdigest()
 
 
+@reads.for_caller
 def tree_sums(path):
     """{relative name: sha256} of every file under a folder (or the file itself under "")."""
     if os.path.isfile(path):

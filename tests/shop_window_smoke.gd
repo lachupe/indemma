@@ -223,7 +223,7 @@ func check_statics() -> void:
 		"either alone, or neither")
 	check(ShopWindowScript.clock(120.0) == "2:00" and ShopWindowScript.clock(119.2) == "2:00" and ShopWindowScript.clock(61.0) == "1:01"
 		and ShopWindowScript.clock(0.0) == "0:00" and ShopWindowScript.clock(599.5) == "10:00", "a countdown rounds up to the second")
-	check(not ShopWindowScript.damaged({}) and not ShopWindowScript.damaged({"condition": "flawless"})
+	check(not ShopWindowScript.damaged({"condition": "brand new"}) and not ShopWindowScript.damaged({}) and not ShopWindowScript.damaged({"condition": "flawless"})
 		and not ShopWindowScript.damaged({"condition": "New"}) and ShopWindowScript.damaged({"condition": "cracked"}),
 		"only a condition worse than flawless or new can be mended")
 	check(ShopWindowScript._worn_filters() == PackedStringArray(["worn on arms", "worn on back", "worn on body", "worn on feet",
@@ -601,7 +601,8 @@ func check_narrow_price() -> void:
 	row = shop.stock_item(470)
 	check(not shop.narrowed and row.get_text(4) == "≤" and row.get_text(5) == "4" and shop.stock.get_column_title(7) == "Price"
 		and shop.stock.get_column_title(5) == "", "wide: the ceiling's mark and the coins again, under one head")
-	check(shop.custom_minimum_size.y == roundf(800.0 * 0.8), "one height for the window whatever the tab (SH4): %s" % shop.custom_minimum_size.y)
+	check(shop.custom_minimum_size.y == roundf(800.0 * float(WindowPlace.CLASSES[&"workspace"]["tall"])),
+		"one height for the window whatever the tab (SH4): %s" % shop.custom_minimum_size.y)
 	feature.close_all()
 
 # -- Yours ----------------------------------------------------------------------------------------

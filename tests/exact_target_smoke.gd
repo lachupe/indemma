@@ -75,14 +75,14 @@ func tell() -> void:
 	bar.refresh()
 	hud.orders.refresh()
 
-func click(button: Button) -> Array[String]:
+func act(action: Callable) -> Array[String]:
 	sent.clear()
-	button.pressed.emit()
+	action.call()
 	return sent.duplicate()
 
 func hit() -> Array[String]:
 	bar.refresh()
-	return click(bar.hit)
+	return act(bar.press_hit)
 
 func slot(row: ActionButtons, entry_name: String) -> Array[String]:
 	sent.clear()
@@ -163,14 +163,14 @@ func the_words() -> void:
 func two_men() -> void:
 	director.targets.select(MAN)
 	bar.refresh()
-	check(bar.word.visible and bar.word.text == VERB + " 2.man" and bar.word.get_parent().get_child(bar.hit.get_index() + 1) == bar.word,
-		"beside Hit stand the words it sends: '%s'" % bar.word.text)
-	check(bar.word.get_theme_color("font_color") == HudStyle.ink(null, &"warning") and bar.label_it.visible,
+	check(director.targets.command(VERB) == VERB + " 2.man",
+		"beside Hit stand the words it sends: '%s'" % director.targets.command(VERB))
+	check(director.targets.aim_beside_friend() and not director.targets.label_command().is_empty(),
 		"in the warning colour while a guard answers to the same keyword, with Label it beside")
 	check(hit() == [VERB + " 2.man"], "Hit at the enemy, the second man, sends `2.man`, never `man`: %s" % [sent])
 	director.targets.select(16)
 	bar.refresh()
-	check(bar.word.text == VERB + " warg" and bar.word.get_theme_color("font_color") == HudStyle.ink(null, &"text_dim") and hit() == [VERB + " warg"], "the only warg by its keyword")
+	check(director.targets.command(VERB) == VERB + " warg" and hit() == [VERB + " warg"], "the only warg by its keyword")
 
 func tab_steps() -> void:
 	director.targets.select(ORC_1)
@@ -205,14 +205,14 @@ func tab_steps() -> void:
 func the_room_changes() -> void:
 	director.targets.select(ORC_2)
 	bar.refresh()
-	check(bar.word.text == VERB + " 2.orc" and hit() == [VERB + " 2.orc"], "the second orc picked: %s" % [sent])
+	check(director.targets.command(VERB) == VERB + " 2.orc" and hit() == [VERB + " 2.orc"], "the second orc picked: %s" % [sent])
 	clock_now += 2.0
 	# A `look` restates the room with an orc that came in before the target.
 	var restated: Array = ROOM.duplicate(true)
 	restated.insert(2, {"id": 40, "name": "an orc", "type": "npc"})
 	say("Room.Chars.Set", restated)
 	check(director.targets.selected == ORC_2 and director.targets.own_pick, "a restated room keeps the pick")
-	check(bar.word.text == VERB + " 3.orc", "an orc before the target: the words follow, 2.orc is 3.orc now: '%s'" % bar.word.text)
+	check(director.targets.command(VERB) == VERB + " 3.orc", "an orc before the target: the words follow, 2.orc is 3.orc now: '%s'" % director.targets.command(VERB))
 	check(hit().is_empty() and bar.held_words == TargetState.CHANGED_WORDS and hud.notice().shown_text() == TargetState.CHANGED_WORDS,
 		"the first press after the change sends nothing and asks again: '%s'" % hud.notice().shown_text())
 	var mashed: Array[String] = []
@@ -225,7 +225,7 @@ func the_room_changes() -> void:
 	clock_now += 2.0
 	# An arrival is put last; the count before it stands, but is not trusted for half a second.
 	say("Room.Chars.Add", {"id": 41, "name": "an orc", "type": "npc"})
-	check(bar.word.text == VERB + " 3.orc" and chars.exact_for(41) == "5.orc" and not chars.order_certain("orc") and chars.order_certain("man"),
+	check(director.targets.command(VERB) == VERB + " 3.orc" and chars.exact_for(41) == "5.orc" and not chars.order_certain("orc") and chars.order_certain("man"),
 		"an orc arrives: listed last, and the orcs' count is unsure, the men's is not")
 	check(hit().is_empty() and slot(hud.skill_buttons, "bash").is_empty(), "Hit and a slot send nothing in that half second")
 	director.targets.select(MAN)
@@ -236,7 +236,7 @@ func the_room_changes() -> void:
 	clock_now += 2.0
 	# The orc before it leaves: the words follow again.
 	say("Room.Chars.Remove", 40)
-	check(bar.word.text == VERB + " 2.orc" and hit().is_empty(), "an orc before the target leaves: 2.orc again, and not sent at once")
+	check(director.targets.command(VERB) == VERB + " 2.orc" and hit().is_empty(), "an orc before the target leaves: 2.orc again, and not sent at once")
 	clock_now += 0.6
 	check(hit() == [VERB + " 2.orc"], "sent after the half second")
 	say("Room.Chars.Remove", 41)
@@ -253,8 +253,8 @@ func the_target_dies() -> void:
 	bar.refresh()
 	check(director.targets.selected == -1 and director.targets.lost and director.targets.target_id() == -1 and director.targets.target_word().is_empty(),
 		"the player's own pick dies: nothing is picked, and the warg fighting him is not taken in its place")
-	check(bar.visible and bar.word.visible and bar.word.text == TargetState.NO_TARGET_WORDS and not bar.hit.disabled,
-		"the line says '%s'" % bar.word.text)
+	check(bar.visible and director.targets.lost,
+		"the line says '%s'" % director.targets.command(VERB))
 	check(hit().is_empty() and bar.held_words == TargetState.NO_TARGET_WORDS and hud.notice().shown_text() == TargetState.NO_TARGET_WORDS,
 		"Hit sends nothing and says so")
 	check(slot(hud.skill_buttons, "bash").is_empty() and slot(hud.spell_buttons, "magic missile").is_empty(), "a slot that names the target sends nothing")
@@ -285,15 +285,15 @@ func the_opponent() -> void:
 	say("Char.Vitals", {"opponent": "an orc", "opponent-hits": "fine", "position": "fighting"})
 	await settle(2)
 	bar.refresh()
-	check(director.targets.selected == ORC_1 and not director.targets.own_pick and bar.word.text == VERB + " 1.orc" and hit() == [VERB + " 1.orc"],
+	check(director.targets.selected == ORC_1 and not director.targets.own_pick and director.targets.command(VERB) == VERB + " 1.orc" and hit() == [VERB + " 1.orc"],
 		"with nobody picked, the one fighting the player is the target, by its exact words: %s" % [sent])
 	say("Room.Chars.Update", {"id": 16, "fighting": "you"})
 	say("Room.Chars.Remove", ORC_1)
 	say("Char.Vitals", {"opponent": "a warg", "opponent-hits": "fine"})
 	await settle(2)
 	bar.refresh()
-	check(not director.targets.lost and director.targets.target_id() == 16 and bar.word.text == VERB + " warg",
-		"it dies and MUME names the next opponent: that one is the target (he had no pick of his own): '%s'" % bar.word.text)
+	check(not director.targets.lost and director.targets.target_id() == 16 and director.targets.command(VERB) == VERB + " warg",
+		"it dies and MUME names the next opponent: that one is the target (he had no pick of his own): '%s'" % director.targets.command(VERB))
 	# A click on the opponent makes it his own pick.
 	director.targets.select(16)
 	check(director.targets.own_pick, "a click on it makes it his own")
@@ -313,31 +313,30 @@ func the_opponent() -> void:
 func labels() -> void:
 	director.targets.select(ORC_2)
 	bar.refresh()
-	check(bar.label_it.visible and not bar.label_it.disabled and bar.label_it.text == TargetBar.LABEL_TEXT, "Label it stands on the line")
-	check(click(bar.label_it) == ["label 2.orc a"], "it labels the exact target with the first free label: %s" % [sent])
+	check(not director.targets.label_command().is_empty() and not director.targets.label_waiting(), "the exact target can be labelled")
+	check(act(bar.press_label) == ["label 2.orc a"], "it labels the exact target with the first free label: %s" % [sent])
 	bar.refresh()
-	check(bar.label_it.disabled and click(bar.label_it).is_empty() and director.targets.label_waiting(), "once: it waits for Room.Chars")
-	check(bar.word.text == VERB + " 2.orc", "meanwhile the words are the count's")
+	check(act(bar.press_label).is_empty() and director.targets.label_waiting(), "once: it waits for Room.Chars")
+	check(director.targets.command(VERB) == VERB + " 2.orc", "meanwhile the words are the count's")
 	say("Room.Chars.Update", {"id": ORC_2, "labels": ["a"]})
 	bar.refresh()
-	check(not director.targets.label_waiting() and bar.word.text == VERB + " a" and not bar.label_it.visible, "the label arrives: the words are '%s'" % bar.word.text)
+	check(not director.targets.label_waiting() and director.targets.command(VERB) == VERB + " a" and director.targets.label_command().is_empty(), "the label arrives: the words are '%s'" % director.targets.command(VERB))
 	check(hit() == [VERB + " a"], "Hit sends `%s a`: %s" % [VERB, sent])
-	var pick_a: Button = bar.label_buttons["a"]
-	check(pick_a.visible and pick_a.text == "Target a" and not (bar.label_buttons["b"] as Button).visible, "Target a stands on the line while the label is in the room")
+	check(director.targets.room_labels().has("a") and not director.targets.room_labels().has("b"), "the label a is in the room")
 	# Whoever comes or goes, a label holds.
 	say("Room.Chars.Add", {"id": 42, "name": "an orc", "type": "npc"})
 	say("Room.Chars.Remove", ORC_1)
-	check(bar.word.text == VERB + " a" and hit() == [VERB + " a"], "an orc comes and one goes: `%s a` is sent at once" % VERB)
+	check(director.targets.command(VERB) == VERB + " a" and hit() == [VERB + " a"], "an orc comes and one goes: `%s a` is sent at once" % VERB)
 	clock_now += 2.0
 	director.targets.select(MAN)
-	check(click(pick_a).is_empty() and director.targets.selected == ORC_2 and director.targets.own_pick, "Target a picks the labelled figure, and sends nothing")
+	check(act(func() -> void: bar.press_target("a")).is_empty() and director.targets.selected == ORC_2 and director.targets.own_pick, "Target a picks the labelled figure, and sends nothing")
 	director.targets.select(MAN)
 	Keys.dispatch(hud, "#target a")
 	check(director.targets.selected == ORC_2, "and so does `#target a`")
 	# The next label is b; a label that lands on another figure is said.
 	director.targets.select(ORC_3)
 	bar.refresh()
-	check(click(bar.label_it) == ["label 2.orc b"], "the next free label is b, for the snaga, the second orc now: %s" % [sent])
+	check(act(bar.press_label) == ["label 2.orc b"], "the next free label is b, for the snaga, the second orc now: %s" % [sent])
 	say("Room.Chars.Update", {"id": 42, "labels": ["b"]})
 	bar.refresh()
 	check(not director.targets.label_waiting() and bar.held_words == "Label b went to Orc", "a label that landed on another figure is said: '%s'" % bar.held_words)

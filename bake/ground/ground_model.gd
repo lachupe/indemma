@@ -198,7 +198,7 @@ static func foot_rule(layout: MapLayout, space: StringName, cells: Array) -> Dic
 	if owned:
 		rects.clear()
 	return {"rects": rects, "blend": blend, "paint": not owned and not terrain in ["TUNNEL", "CAVERN"],
-		"colour": Color(str(GroundKinds.COLOURS.get(terrain, GroundKinds.COLOUR_NONE))),
+		"colour": Color(Vocab.ground_colour(terrain)),
 		"kind": int(GroundKinds.TYPES.get(terrain, 0)), "terrain": terrain}
 
 static func path_rows(catalogue: MapCatalogue, layout: MapLayout) -> Array[Dictionary]:
@@ -316,7 +316,7 @@ static func road_rooms(catalogue: MapCatalogue, layout: MapLayout) -> PackedStri
 
 static func room_ground(catalogue: MapCatalogue, data: Dictionary, key: String) -> Array:
 	var terrain: String = PlaceFloor.terrain_of(catalogue, key)
-	var colour: Variant = GroundKinds.COLOURS.get(terrain, GroundKinds.COLOUR_NONE)
+	var colour: Variant = Vocab.ground_colour(terrain)
 	var style: Variant = null
 	var styled: bool = false
 	var own: Dictionary = {}

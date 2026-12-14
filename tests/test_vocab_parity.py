@@ -32,7 +32,8 @@ def source(path):
 class TerrainKinds(unittest.TestCase):
     def test_files_are_well_formed(self):
         kinds = raw("terrain_kinds")
-        for kind in ("enclosed", "enclosed_terrain", "water", "water_and_under", "open_water", "natural", "closed_to_open_door", "rock_look", "surround_skipped"):
+        for kind in ("enclosed", "enclosed_terrain", "water", "water_and_under", "open_water", "natural", "closed_to_open_door", "rock_look", "surround_skipped",
+                     "built_or_dug", "pivot_barred", "side_door_dug", "every"):
             self.assertTrue(kinds[kind], kind)
             self.assertEqual(len(set(kinds[kind])), len(kinds[kind]), kind + " lists a name twice")
             self.assertEqual(vocab.terrain(kind), tuple(kinds[kind]))
@@ -244,6 +245,15 @@ class HashNoise(unittest.TestCase):
                         text = handle.read()
                     for pair in pairs:
                         self.assertFalse(all(number in text for number in pair), path + " writes a hash of data/vocab/hash_noise.json out")
+
+
+class GroundColours(unittest.TestCase):
+    def test_reader_is_the_file(self):
+        spec = raw("ground_colours")
+        self.assertEqual(vocab.ground_colours(), spec["colours"])
+        self.assertEqual(vocab.ground_colour("NO_SUCH_TERRAIN"), spec["none"])
+        for name, value in list(spec["colours"].items()) + [("none", spec["none"])]:
+            self.assertRegex(value, r"^[0-9a-f]{6}$", name)
 
 
 if __name__ == "__main__":

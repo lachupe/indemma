@@ -7,7 +7,7 @@ static func load_file(overlay: MapOverlay, path: String, catalogue: MapCatalogue
 
 static func stack(edited: String) -> Array[String]:
 	var layers: Array[String] = []
-	for path: String in MapOverlay.DEFAULTS:
+	for path: String in MapOverlay.shipped():
 		if path != edited:
 			layers.append(path)
 	if not edited.is_empty():

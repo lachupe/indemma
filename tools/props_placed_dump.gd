@@ -16,7 +16,7 @@ extends SceneTree
 #   tools/godot_slot.sh ./run.sh --headless --script tools/props_placed_dump.gd -- --map=$(tools/store_paths.py map) \
 #       [--out=PATH] [--room=ID ...] [--shard=I/N]
 #
-# File: {"schema": 1, "made": {"props": sha256 of data/overlays/props.json.gz, "code": sha256 over the placement's scripts and
+# File: {"schema": 1, "made": {"code": sha256 over the placement's scripts and
 # data/props/rules.json}, "room_ids": {key: MMapper id}, "rooms": {key: [{"id", "kind", "row", "asked", "placed", "top_m", "foot_m": [w, d], "scale",
 # "slot", "why_not"}]}}. `row` is the evidence the item quotes (props.json's `evidence`). `slot` is the side
 # (north|east|south|west), centre, corner, scatter (a copy among a scattered count), or none where nothing stood.
@@ -85,7 +85,7 @@ func run() -> void:
 			rooms[key] = rows
 			room_ids[key] = id
 		view.free()
-	var table: Dictionary = {"schema": SCHEMA, "made": {"props": FileAccess.get_sha256("res://data/overlays/props.json.gz"), "code": code_hash()}, "room_ids": room_ids, "rooms": rooms}
+	var table: Dictionary = {"schema": SCHEMA, "made": {"code": code_hash()}, "room_ids": room_ids, "rooms": rooms}
 	var out: String = HeadlessWorld.argument("out", default_out())
 	DirAccess.make_dir_recursive_absolute(out.get_base_dir())
 	var file := FileAccess.open(out, FileAccess.WRITE)

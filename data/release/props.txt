@@ -2407,6 +2407,28 @@ meshy-urgent/Village_House_Timber_Mannish.glb
 meshy-urgent/Village_House_Timber_Mannish_Image_0.jpg
 meshy-urgent/Wall_Door_Stone_Mannish.glb  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
 meshy-urgent/Wall_Door_Stone_Mannish_Image_0.jpg  # reserved: FEAT.507 list c, made for us and not wired: the user binds or drops it
+meshy-visuals-b1/Bread_Oven_Brick.glb
+meshy-visuals-b1/Bread_Oven_Brick_Image_0.jpg
+meshy-visuals-b1/Butcher_Block_Cleaver.glb  # reserved: FEAT.612 wired in rules.json (awaiting next props bake)
+meshy-visuals-b1/Butcher_Block_Cleaver_Image_0.jpg  # reserved: FEAT.612 wired in rules.json (awaiting next props bake)
+meshy-visuals-b1/Hitching_Rail_Timber.glb  # reserved: FEAT.612 wired in rules.json (awaiting next props bake)
+meshy-visuals-b1/Hitching_Rail_Timber_Image_0.jpg  # reserved: FEAT.612 wired in rules.json (awaiting next props bake)
+meshy-visuals-b1/Market_Stall_Canvas.glb
+meshy-visuals-b1/Market_Stall_Canvas_Image_0.jpg
+meshy-visuals-b1/Produce_Crates_Baskets.glb
+meshy-visuals-b1/Produce_Crates_Baskets_Image_0.jpg
+meshy-visuals-b1/Woven_Rug_Floor.glb
+meshy-visuals-b1/Woven_Rug_Floor_Image_0.jpg
+meshy-visuals-b2/Bow_Rack_Fletcher.glb
+meshy-visuals-b2/Bow_Rack_Fletcher_Image_0.jpg
+meshy-visuals-b2/Fish_Drying_Rack.glb
+meshy-visuals-b2/Fish_Drying_Rack_Image_0.jpg
+meshy-visuals-b2/Mine_Cart_Ore.glb
+meshy-visuals-b2/Mine_Cart_Ore_Image_0.jpg
+meshy-visuals-b2/Tool_Rack_Workshop.glb
+meshy-visuals-b2/Tool_Rack_Workshop_Image_0.jpg
+meshy-visuals-b2/Wooden_Bunk_Barracks.glb
+meshy-visuals-b2/Wooden_Bunk_Barracks_Image_0.jpg
 meshy-ways/Way_Cave_Cleft_Tall.glb
 meshy-ways/Way_Cave_Cleft_Tall_Image_0.jpg
 meshy-ways/Way_Cave_Mouth_Narrow.glb

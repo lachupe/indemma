@@ -148,6 +148,7 @@ var _note: String = ""
 ## Whether the price a press on Rent asked has come on the card that is up (the button reads "Rent now"), and when.
 var _armed: bool = false
 var _armed_at: float = 0.0
+var _companion_figure: int = -1
 
 func _init() -> void:
 	name = "ThingCard"
@@ -283,10 +284,12 @@ func take_figure(id: int, verb: Dictionary) -> bool:
 			if verb.has("offer"):
 				return hud().group.do_offer(verb["offer"])
 			if verb["id"] == &"examine":
+				_companion_figure = -1
 				return examine_popup != null and examine_popup.request_examine(str(verb["command"]), id)
 			return ctx.commands.send_to_mume(str(verb["command"]))
 
 func examine_dialog(id: int) -> bool:
+	_companion_figure = -1
 	if examine_popup == null or not chars().occupants.has(id):
 		return false
 	for verb: Dictionary in figure_verbs(id):
@@ -561,8 +564,12 @@ func click_figure(id: int) -> bool:
 	return click(FIGURE, id)
 
 func select_figure(id: int) -> void:
+	var was_up: bool = examine_popup != null and examine_popup.up()
+	var owned_before: bool = _companion_figure >= 0 and examine_popup != null and examine_popup.figure == _companion_figure
 	if click_figure(id):
-		examine_dialog(id)
+		if examine_dialog(id) and (not was_up or owned_before):
+			_companion_figure = id
+			DialogStack.raise(self)
 
 ## A left click on the thing at `index`: on its row, or on a container in the scene.
 func click_thing(index: int) -> bool:
@@ -612,13 +619,20 @@ func up() -> bool:
 	return kind != &""
 
 ## Puts the card away; the rent button is "Rent" again.
-func close() -> void:
+func close(keep_examine: bool = false) -> void:
 	_armed = false
+	var companion: int = _companion_figure
+	if not keep_examine:
+		_companion_figure = -1
 	if not up():
 		return
+	var closed_kind: StringName = kind
+	var closed_key: int = key
 	kind = &""
 	key = -1
 	visible = false
+	if not keep_examine and companion == closed_key and closed_kind == FIGURE and examine_popup != null and examine_popup.up() and examine_popup.figure == closed_key:
+		examine_popup.close()
 	changed.emit(kind, key)
 
 ## The container drawn under `point` of the screen, as its index in the room's contents, or -1: what a left
@@ -682,8 +696,9 @@ func process_frame_work(delta: float) -> void:
 func step(delta: float) -> void:
 	if not up():
 		return
-	if not stale().is_empty():
-		close()
+	var reason: String = stale()
+	if not reason.is_empty():
+		close(reason == "the camera moved")
 		return
 	_refresh -= delta
 	if _refresh <= 0.0:
@@ -699,6 +714,10 @@ func _input(event: InputEvent) -> void:
 	if not button.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
 		return
 	if card.get_global_rect().has_point((make_input_local(button) as InputEventMouseButton).position):
+		return
+	if examine_popup != null and examine_popup.up() and examine_popup.card.get_global_rect().has_point((make_input_local(button) as InputEventMouseButton).position):
+		_companion_figure = -1
+		close()
 		return
 	_dismissed = [kind, key]
 	_dismissed_frame = Engine.get_process_frames()

@@ -3,10 +3,14 @@ from __future__ import annotations
 import math
 import os
 
+import numpy as np
+
 from bake.layout import baked_layout
 from bake.layout.layout_rows import f32
+from bake.layout_py import map_layout, rect_index
 from bake.room_rules.room_facts import reads
 from bake.shared import grid, plate_rim, relief_height
+from bake.shared import vec32 as v32
 
 WORLD = ""
 CELL = grid.CELL_UNITS
@@ -16,12 +20,29 @@ EDGE_INSET = 3.0
 RIM_INSET = 0.3
 FIELDS = ("land", "_world_cells", "claimed", "frames", "doors", "paths", "paths_drawn")
 RECT_EPSILON = 0.001
+VERTICAL = ("up", "down")
+
+
+class SurfaceWorld:
+    def __init__(self, surface):
+        self.box = {name: int(value) for name, value in surface.info["box"].items()}
+        self.fine = surface.fine.halves()
 
 
 class Land:
     def __init__(self, folder):
-        self.folder = folder
+        from bake.shared import land_surface_pieces
+        self._surface = folder if isinstance(folder, land_surface_pieces.StoreSurface) else None
+        self.folder = "" if self._surface is not None else folder
         self._held = {}
+
+    @classmethod
+    def of_surface(cls, surface, source):
+        made = cls(source)
+        made._held["world"] = SurfaceWorld(surface)
+        cuts = surface.cuts
+        made._held["cuts"] = None if cuts is None else np.frombuffer(cuts.data, np.uint8).reshape(cuts.height, cuts.width)
+        return made
 
     def _once(self, name, make):
         if name not in self._held:
@@ -29,15 +50,21 @@ class Land:
         return self._held[name]
 
     def _json(self, name, fallback=None):
-        from bake.shared import paths
+        if self._surface is not None:
+            if fallback is not None and not self._surface.has_pack(name):
+                return fallback
+            return self._surface.read_json(name)
+        from bake.shared import godot_variant, paths
         path = os.path.join(self.folder, name)
         if fallback is not None and not os.path.exists(path):
             return fallback
-        return paths.read_json(path)
+        return godot_variant.whole_numbers(paths.read_json(path))
 
     @property
     def world(self):
-        from bake.shared.world_io import as_folder
+        from bake.shared.world_io import WorldFolder, as_folder
+        if self._surface is not None:
+            return self._once("world", lambda: WorldFolder("", surface=self._surface))
         return self._once("world", lambda: as_folder(self.folder))
 
     @property
@@ -77,6 +104,8 @@ class Land:
 
     @property
     def ledges_shipped(self):
+        if self._surface is not None:
+            return self._surface.has_pack("ledges.json")
         return os.path.exists(os.path.join(self.folder, "ledges.json"))
 
     @property
@@ -93,11 +122,12 @@ class Land:
 
     def at(self, x, z):
         from bake.shared import land_samples
-        east, north = x / CELL, -z / CELL
-        box = self.box
-        if east < box["west"] - 0.5 or east > box["east"] + 0.5 or north > box["north"] + 0.5 or north < box["south"] - 0.5:
-            return 0.0
-        return land_samples.sample_drawn(self.fine, self.cuts, box, east, north)
+        return land_samples.sample_drawn(self.fine, self.cuts, self.box, x / CELL, -z / CELL)
+
+    def at_many(self, xs, zs):
+        from bake.shared import land_samples
+        return land_samples.sample_drawn_many(self.fine, self.cuts, self.box, np.asarray(xs, np.float64) / CELL,
+                                              -np.asarray(zs, np.float64) / CELL).tolist()
 
 
 class SampledLand(Land):
@@ -117,22 +147,13 @@ class SampledLand(Land):
         return float(rows[row][column])
 
     def at(self, x, z):
+        from bake.shared import land_samples
         if not self.cells.get("rows"):
             return 0.0
-        cell_x, cell_y = x / CELL, -z / CELL
-        i0, j0 = math.floor(cell_x), math.floor(cell_y)
-        fx, fy = cell_x - i0, cell_y - j0
-        if fx < 0.0001 and fy < 0.0001:
-            return self._cell(i0, j0)
-        if fx > 0.9999 and fy > 0.9999:
-            return self._cell(i0 + 1, j0 + 1)
-        low = _lerp(self._cell(i0, j0), self._cell(i0 + 1, j0), fx)
-        high = _lerp(self._cell(i0, j0 + 1), self._cell(i0 + 1, j0 + 1), fx)
-        return _lerp(low, high, fy)
+        return land_samples.sampled_at(self._cell, x, z)
 
-
-def _lerp(a, b, t):
-    return a + (b - a) * t
+    def at_many(self, xs, zs):
+        return [self.at(x, z) for x, z in zip(xs, zs)]
 
 
 def _cell_text(cell):
@@ -175,6 +196,23 @@ class LandLayout:
                               {key: baked_layout.plain(value) for key, value in staged.all(baked_layout.GROUND).items()})
         fields = {name: baked_layout.plain(value) for name, value in baked_layout.read(staged, FIELDS)["layout"].items()}
         return cls(rooms, grounds, fields, land, reads.Tracked(positions))
+
+    @classmethod
+    def of_state(cls, layout, land, positions, grounds=None):
+        held = {}
+        rooms = {rid: {} for rid in layout.rooms}
+        for path, kind in baked_layout.PATHS.items():
+            section, *names = path.split("/")
+            if kind != baked_layout.ROOM or section != "layout":
+                continue
+            table = layout
+            for name in names:
+                table = _state_part(table, name)
+            for rid, entry in (table or {}).items():
+                rooms.setdefault(rid, {})[path] = state_plain(entry, held)
+        fields = {name: state_plain(_state_part(layout, name), held) for name in FIELDS}
+        grounds = reads.Keyed(STATE_GROUND, {}) if grounds is None else grounds
+        return cls(reads.Keyed(STATE_ROOM, rooms), grounds, fields, land, reads.Tracked(positions))
 
     def _checked(self, name, argument, fn):
         reads.touch(reads.Checked.token(name, argument))
@@ -256,12 +294,12 @@ class LandLayout:
         (cx, cy), (w, h) = self.centre_of(rid), self.dims_of(rid)
         return cx - w * 0.5, cy - h * 0.5, w, h
 
-    def scale_of(self, rid):
+    def scale(self, rid):
         scale = self._room(rid, "rects/scales")
-        if scale is not None:
-            return float(scale)
-        w, h = self.dims_of(rid)
-        return min(1.0, math.sqrt(w * h))
+        return None if scale is None else float(scale)
+
+    def scale_of(self, rid):
+        return map_layout.scale_in(self, rid)
 
     def elevation(self, rid):
         return float(self._room(rid, "land/elevation", 0.0))
@@ -333,6 +371,12 @@ class LandLayout:
 
     def paths_touching(self, rid):
         return self._checked("paths_touching", rid, lambda: self._touching().get(rid, []))
+
+    def miniature_space(self, space):
+        return map_layout.miniature_in(self, space)
+
+    def inside_instance(self, rid):
+        return map_layout.inside_in(self, rid)
 
     def ledge(self, key):
         return self._checked("land_ledge", key, lambda: self.land.ledges.get(key))
@@ -419,8 +463,8 @@ class LandLayout:
 
     def surfaced_floor(self, rid, local):
         placed = self.room_transform(rid)
-        x, _, z = transform_point(placed, (local[0], 0.0, local[2]))
-        return self.at(x, z) - placed[1][1]
+        x, _, z = transform_point(placed, v32.v3(local[0], 0.0, local[2]))
+        return self.at(x, z) - placed[10]
 
     def drawn_floor(self, rid, local):
         if self.surfaced(rid):
@@ -445,18 +489,12 @@ class LandLayout:
     def open_lift(self, rid):
         return self.lift(rid) if self.in_open_space(rid) else 0.0
 
+    def frame_placing(self, frame):
+        space = self.frame_space(frame)
+        return None if space is None else (transform_of(space["transform"]), str(space.get("parent", WORLD)))
+
     def frame_in(self, frame, outer):
-        placed, up, steps = IDENTITY, frame, 0
-        while up != outer and steps < 64:
-            space = self.frame_space(up)
-            if space is None:
-                break
-            placed = transform_mul(transform_of(space["transform"]), placed)
-            up = str(space.get("parent", WORLD))
-            steps += 1
-        if up == outer:
-            return placed
-        return transform_mul(transform_inverse(self.chain_of(outer)), self.chain_of(frame))
+        return rect_index.frame_placed(self, frame, outer)
 
     def seated_in(self, inner, outer):
         up, steps = inner, 0
@@ -470,18 +508,11 @@ class LandLayout:
             steps += 1
         return False
 
+    def centre(self, rid):
+        return self._room(rid, "rects/centres")
+
     def room_transform(self, rid, active=WORLD):
-        frame, (x, y, z) = self.frame_of(rid), self.cell_of(rid)
-        w, h = self.dims_of(rid)
-        relief = self.relief_scale(rid)
-        sx, sz = f32(w * relief), f32(h * relief)
-        cx, cy = self.centre_of(rid)
-        offset = ((cx - x) * CELL, (cy - y) * CELL)
-        basis = ((sx, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, sz))
-        if frame == active:
-            return basis, (f32(x * CELL + offset[0]), f32(z * grid.LEVEL_HEIGHT + self.room_floor(rid)), f32(-y * CELL - offset[1]))
-        own = (basis, (x * CELL + offset[0], z * grid.LEVEL_HEIGHT + self.open_lift(rid), -y * CELL - offset[1]))
-        return transform_mul(self.frame_in(frame, active), own)
+        return rect_index.placed(self, rid, active)
 
     def plate(self, rid):
         return self._checked("land_plate", rid, lambda: self.land.plates.get(rid))
@@ -491,6 +522,11 @@ class LandLayout:
             return self._floor_at(x, z, frame, storey)
         x, z = float(x), float(z)
         return self._checked("land_at", "%r,%r" % (x, z), lambda: self.land.at(x, z))
+
+    def at_many(self, xs, zs):
+        xs, zs = [float(x) for x in xs], [float(z) for z in zs]
+        reads.touch_all(reads.Checked.token("land_at", "%r,%r" % (x, z)) for x, z in zip(xs, zs))
+        return reads.unread(lambda: self.land.at_many(xs, zs))
 
     def _floor_at(self, x, z, frame, storey):
         px, py = x / CELL, -z / CELL
@@ -549,40 +585,56 @@ class LandLayout:
         return None
 
 
-IDENTITY = (((1.0, 0.0, 0.0), (0.0, 1.0, 0.0), (0.0, 0.0, 1.0)), (0.0, 0.0, 0.0))
+IDENTITY = v32.IDENTITY + (0.0, 0.0, 0.0)
+UP = (0.0, 1.0, 0.0)
 
 
 def token_prefix(kind, stage):
     return baked_layout.kind_of(kind, stage) + ":"
 
 
+STATE_ROOM = "layout_state.%s:" % baked_layout.ROOM
+STATE_GROUND = "layout_state.%s:" % baked_layout.GROUND
+
+
+def _state_part(value, name):
+    from bake.layout_py.godot_values import GodotObject
+    if isinstance(value, GodotObject):
+        return value.props.get(name)
+    return value.get(name) if isinstance(value, dict) else None
+
+
+def state_plain(value, held=None):
+    from bake.layout_py import godot_values as gv
+    held = {} if held is None else held
+    if isinstance(value, (gv.GodotObject, dict, list)):
+        if id(value) in held:
+            return held[id(value)]
+    if isinstance(value, gv.GodotObject):
+        made = held[id(value)] = {}
+        made.update((name, state_plain(part, held)) for name, part in value.props.items())
+        return made
+    if isinstance(value, dict):
+        made = held[id(value)] = {}
+        made.update((tuple(key) if isinstance(key, tuple) else key, state_plain(part, held)) for key, part in value.items())
+        return made
+    if isinstance(value, (gv.PackedVector2Array, gv.PackedVector3Array, gv.PackedColorArray)):
+        return [float(n) for item in value for n in item]
+    if isinstance(value, list):
+        made = held[id(value)] = []
+        made.extend(state_plain(part, held) for part in value)
+        return made
+    if isinstance(value, tuple) and not isinstance(value, gv.Opaque):
+        return list(value)
+    return value
+
+
 def transform_of(v):
-    return (tuple(float(n) for n in v[0:3]), tuple(float(n) for n in v[3:6]), tuple(float(n) for n in v[6:9])), \
-        tuple(float(n) for n in v[9:12])
-
-
-def basis_apply(basis, p):
-    return tuple(basis[0][i] * p[0] + basis[1][i] * p[1] + basis[2][i] * p[2] for i in range(3))
+    return tuple(v32.r(n) for n in v[0:12])
 
 
 def transform_point(t, p):
-    moved = basis_apply(t[0], p)
-    return tuple(f32(moved[i] + t[1][i]) for i in range(3))
-
-
-def transform_mul(a, b):
-    return tuple(basis_apply(a[0], column) for column in b[0]), tuple(basis_apply(a[0], b[1])[i] + a[1][i] for i in range(3))
-
-
-def transform_inverse(t):
-    (a, d, g), (b, e, h), (c, f, k) = t[0]
-    det = a * (e * k - f * h) - b * (d * k - f * g) + c * (d * h - e * g)
-    rows = ((e * k - f * h, c * h - b * k, b * f - c * e),
-            (f * g - d * k, a * k - c * g, c * d - a * f),
-            (d * h - e * g, b * g - a * h, a * e - b * d))
-    inverse = tuple(tuple(rows[i][j] / det for i in range(3)) for j in range(3))
-    moved = basis_apply(inverse, t[1])
-    return inverse, tuple(-n for n in moved)
+    return v32.transform_xform(t, p)
 
 
 def rects_overlap(a, b):

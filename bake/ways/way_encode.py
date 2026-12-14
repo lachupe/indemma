@@ -4,7 +4,7 @@ import math
 
 from bake.shared import way_shape as ws
 from bake.shared.way_shape import F, snapped
-from bake.ways.way_records import Packed, native
+from bake.ways.way_records import Packed, Strings, native
 
 ARRIVE_OFF = "arrive_off"
 ARRIVE_STEP = 3.5
@@ -47,6 +47,8 @@ def gd_native(value):
             args.append(gd_native(key))
             args.append(gd_native(item))
         return {"type": "Dictionary", "args": args}
+    if isinstance(value, Strings):
+        return {"type": "Array", "elem_type": "String", "args": [gd_native(item) for item in value]}
     if isinstance(value, Packed):
         step = len(value[0]) if value else 3
         flat = [gd_float(v) for p in value for v in p]

@@ -37,6 +37,9 @@ var important_log: ImportantLog = null
 var transcript: TranscriptFilter = null
 ## MUME's viewer: every viewed text, whole (MMapper.View.Text, FIX.847); the session writes each into the Transcript.
 var viewed: ViewedTexts = ViewedTexts.new()
+var text_reader: TextReaderState = null
+var comms_feed: CommsFeed = null
+var skill_intel: SkillIntelState = null
 var stat_request: CharStatRequest = null
 var actions: ActionModel = null
 ## What is known of MUME's creatures (data/mobs/mobs.json), and the fight as MMapper's combat events tell it.
@@ -87,6 +90,9 @@ static func build() -> SessionReaders:
 	readers.quiet = QuietRead.new()
 	readers.important_log = ImportantLog.new()
 	readers.transcript = TranscriptFilter.new()
+	readers.text_reader = TextReaderState.new()
+	readers.comms_feed = CommsFeed.new()
+	readers.skill_intel = SkillIntelState.new()
 	readers.stat_request = CharStatRequest.new()
 	readers.actions = ActionModel.new()
 	readers.mob_db = MobDatabase.new()
@@ -101,7 +107,7 @@ static func build() -> SessionReaders:
 
 ## The readers that are Nodes the explorer also lists as features: their own `forget()` hook is not called twice.
 func members() -> Array[Object]:
-	return [room_chars, room_objects, vitals, char_sheet, char_modes, skills, group, avatar_state, world_clock, weather, mob_db, combat_feed, room_event_feed, quiet, important_log, transcript, stat_request, actions, char_items, room_contents]
+	return [room_chars, room_objects, vitals, char_sheet, char_modes, skills, group, avatar_state, world_clock, weather, mob_db, combat_feed, room_event_feed, quiet, important_log, transcript, text_reader, comms_feed, skill_intel, stat_request, actions, char_items, room_contents]
 
 ## Whether `reader` is one of these.
 func owns(reader: Object) -> bool:
@@ -122,6 +128,12 @@ func forget(reason: String) -> void:
 		return
 	gmcp.forget()
 	viewed.forget()
+	if text_reader != null:
+		text_reader.forget()
+	if comms_feed != null:
+		comms_feed.forget()
+	if skill_intel != null:
+		skill_intel.forget()
 	if vitals != null:
 		vitals.clear()
 	if char_sheet != null:
@@ -192,5 +204,11 @@ func use_clock(shared: SessionClock = null) -> void:
 		quiet.clock = clock.seconds
 	if important_log != null:
 		important_log.clock = clock.wall
+	if text_reader != null:
+		text_reader.clock = clock.wall
+	if comms_feed != null:
+		comms_feed.clock = clock.wall
+	if skill_intel != null:
+		skill_intel.clock = clock.wall
 	if actions != null:
 		actions.clock = clock.seconds

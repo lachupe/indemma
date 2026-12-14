@@ -205,7 +205,8 @@ func move() -> void:
 	check(not said.is_empty(), "the move says what it did: %s" % [said])
 	for name: String in flat:
 		if name == "highlights.txt":
-			check(read(root, name) == flat[name], "the Highlights stay where they are")
+			check(not FileAccess.file_exists(root.path_join(name)) and FileAccess.file_exists(root.path_join(name + ".bak"))
+				and read(root, "config/core.txt").contains("#mark ^&1 tells you &2=green bold pulse"), "the Highlights became #mark lines in core.txt, the file kept as .bak")
 			continue
 		check(not FileAccess.file_exists(root.path_join(name)) and read(root, name + ".bak") == flat[name],
 			"%s is kept as %s.bak, as it was" % [name, name])

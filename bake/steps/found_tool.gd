@@ -26,24 +26,13 @@ extends RefCounted
 #                                   and, with step 5, the map laid out again from the file as written must stand
 #                                   exactly as the rule laid it out ("the step-5 check", LayoutPipeline.fingerprint(),
 #                                   the moves, the rivers and the decks; a difference is a bug, exit 1)
-#                                   A run takes no step that reads the baked land: the placement answers are the `land`
-#                                   verb's (found_land.json, below), so found.json has no land stamp and no pass after the bake.
-#   review [--type=T] [--rule=S-8] [--flag=F] [--json]
-#                                   the open entries of the last run's diff, numbered, flagged first in each type
-#   accept N... | --all | --unflagged [--type=T] [--rule=X] [--flag=F]
-#                                   writes the entries' values into found.json (FoundReview.accept())
-#   reject N... [--type=T] [--rule=X] [--flag=F] [--why=TEXT]
-#                                   an added space turned down in data/overlays/layout_hand.json, any other change held in
-#                                   found.json so that the same proposal is not asked again (FoundReview.reject())
-#   land                            the placement answers (BAKE.16 step 1): each space's fit beside its anchor (a way's spots are
-#                                   the way records', never stored here), searched on the baked land of the bake folder
-#                                   (BakeFolder.folder(): data/world, or the trial's MUME_WORLD_FINE) from found.json's spaces and
-#                                   moves, and written there as found_land.json (FoundLayer.land_file(), a bake OUTPUT of the world
-#                                   pack, read by MapOverlay.found_land). Checked on writing: the map laid out from the file is
-#                                   the search's, every fit to the bit. bake/release.sh runs it once after
-#                                   the bake; found.json is never written by it.
+#                                   A run takes no step that reads the baked land: the placement answers are step 8's
+#                                   (found_land.json, bake/layout_py/found_tool.py), so found.json has no land stamp.
+#   review, accept, reject          python3 -m bake.layout_py.found_review (the last run's entries, read and decided in Python);
+#                                   decide() stays here for refresh's accept until refresh is ported
 #   status                          found.json's header, and with --map whether it is fresh for that map, these rules
-#                                   and the shipped layers' statements; the entries of the last run still open
+#                                   and the shipped layers' statements; the entries of the last run still open. Kept for
+#                                   refresh's last step; the shell asks python3 -m bake.layout_py.found_fresh --status
 #   bake-input [--out=FILE]         the `bake` section (landing 7, section 7): what tools/world_bake.py reads, and with
 #                                   --out the list its --spaces and the Pandora and relief tools take. The map laid out as a load lays it out (LayoutPipeline.load()
 #                                   over found.json and the shipped layers, the user's overlay never), every space standing
@@ -75,7 +64,6 @@ extends RefCounted
 # data/overlays/layout_hand.json), --layers=A,B (the shipped layers read; MapOverlay.DEFAULTS), --dir=PATH (res://.found,
 # gitignored). A test gives its own. Exit codes: 0 done; 1 refused or failed; 2 a usage or load error.
 
-const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const DONE: int = 0
 const REFUSED: int = 1
 const USAGE: int = 2
@@ -96,19 +84,13 @@ const USAGE_TEXT: String = """Usage: ./run.sh --headless --no-header --script to
     [--layers=A,B] [--dir=PATH] [--people=FILE] [--json] COMMAND
   (--people: who built each room, the people step's record, read by PlacePeople; default data/world/people.json)
   run [--steps=1-4|1-5] [--scores]       (needs --map)
-  land --emit=FILE                        (needs --map; the answers on the bake folder's land, into its found_land.json, then the layout as layout does)
-  layout --emit=FILE                      (needs --map; the layout the game draws, laid out on the bake folder, handed to bake/layout/transform_layout.py as FILE)
-  review [--type=T] [--rule=S-8] [--flag=F] [--json]
-  accept N... | --all | --unflagged [--type=T] [--rule=X] [--flag=F]
-  reject N... [--type=T] [--rule=X] [--flag=F] [--why=TEXT]
+  review | accept | reject                (python3 -m bake.layout_py.found_review)
   status                                  (with --map: fresh or stale, and why)
-  bake-input [--out=FILE] [--facts=FILE] [--census=FILE]   (needs --map; the `bake` section of found.json, or the bake's input file;
-                                          --facts the settle input and --census the rect census the bake reads: BakeFacts)
+  bake-input [--out=FILE]                 (needs --map; the `bake` section of found.json, or the bake's input file)
   refresh --since=DIR [--commits=FILE] [--dry-run]   (needs --map; tools/found_refresh.sh is its door)
 See the header of bake/steps/found_tool.gd and the found layer section of docs/current/map-knowledge.md."""
-const NO_EMIT: String = "found %s needs --emit=<the file the layout is handed over as>: python3 -m bake.layout.transform_layout step runs it and puts the layout into the store"
 const FLAGS_TAKEN: Array[String] = ["--map=", "--found=", "--spaces=", "--layers=", "--dir=", "--steps=", "--type=",
-	"--rule=", "--flag=", "--why=", "--out=", "--since=", "--commits=", "--facts=", "--census=", "--people=", "--emit="]
+	"--rule=", "--flag=", "--why=", "--out=", "--since=", "--commits=", "--people="]
 const SWITCHES: Array[String] = ["--json", "--all", "--unflagged", "--scores", "--dry-run"]
 
 ## The found file the tool reads and writes. Its keys are bound as a load reads it (FIX.941): OverlayIO.key_source(found_path),
@@ -133,13 +115,6 @@ var problems: Array[String] = []
 var numbers: Dictionary = {}
 ## Whether a run with nothing to review brings found.json's header up to date (off for `refresh --dry-run`).
 var refresh_header: bool = true
-## The land the `land` verb searches on (a test gives a made-up sampler: Callable(layout) -> height; its stamp "test"), the
-## folder whose files the land's stamp is made from, and what they were made into once (land_holder()).
-var land_override: Callable = Callable()
-var land_dir: String = BakeFolder.folder()
-var _holder: MapLayout = null
-var _holder_made: bool = false
-var _surface: RefCounted = null
 ## The map as parsed once (load_map()) and its path.
 var _parsed: MapCatalogue = null
 var _parsed_path: String = ""
@@ -147,7 +122,7 @@ var _parsed_path: String = ""
 func _init() -> void:
 	# The hand's shipped layers: found.json is among MapOverlay.DEFAULTS since R.4's landing 4, and is what the tool
 	# writes, never a layer it reads its statements, its rejections or its reserved ids from.
-	layer_paths.assign(MapOverlay.DEFAULTS.filter(func(path: String) -> bool: return path != FoundLayer.PATH))
+	layer_paths.assign(MapOverlay.shipped().filter(func(path: String) -> bool: return path != FoundLayer.PATH))
 
 func next_path() -> String:
 	return work_dir + "/found.next.json"
@@ -163,6 +138,33 @@ func record_path() -> String:
 
 ## Runs the command line `arguments` (the words after --): {"code", "out", "err"}.
 func main(arguments: PackedStringArray) -> Dictionary:
+	var parsed: Dictionary = configure(arguments)
+	if parsed.has("error"):
+		return failure(str(parsed["error"]))
+	var words: PackedStringArray = parsed["words"]
+	var options: Dictionary = parsed["options"]
+	var verb: String = words[0]
+	var rest: PackedStringArray = words.slice(1)
+	match verb:
+		"run":
+			if not rest.is_empty():
+				return failure("found run takes no words: %s" % " ".join(rest))
+			var steps: String = str(options.get("--steps", STEPS))
+			if not steps in ALL_STEPS:
+				return refusal("found run runs steps %s." % " or ".join(ALL_STEPS))
+			return run(str(options.get("--map", "")), steps)
+		"review", "accept", "reject":
+			return failure("found %s moved: run python3 -m bake.layout_py.found_review %s" % [verb, verb])
+		"status":
+			return status(str(options.get("--map", "")))
+		"bake-input":
+			return bake_input(str(options.get("--map", "")), str(options.get("--out", "")))
+		"refresh":
+			return refresh(str(options.get("--map", "")), str(options.get("--since", "")), str(options.get("--commits", "")), options.has("--dry-run"))
+	return failure("found does not know the command %s.\n%s" % [verb, USAGE_TEXT])
+
+## The command line `arguments` read into the tool's paths: {"words", "options"}, or {"error"} where a flag is unknown or no command is given.
+func configure(arguments: PackedStringArray) -> Dictionary:
 	var words: PackedStringArray = []
 	var options: Dictionary = {}
 	for argument: String in arguments:
@@ -178,9 +180,9 @@ func main(arguments: PackedStringArray) -> Dictionary:
 			options[argument] = true
 			known = true
 		if not known:
-			return failure("found does not know %s.\n%s" % [argument, USAGE_TEXT])
+			return {"error": "found does not know %s.\n%s" % [argument, USAGE_TEXT]}
 	if words.is_empty():
-		return failure(USAGE_TEXT)
+		return {"error": USAGE_TEXT}
 	if options.has("--found"):
 		found_path = str(options["--found"])
 	if options.has("--spaces"):
@@ -192,31 +194,7 @@ func main(arguments: PackedStringArray) -> Dictionary:
 		for path: String in str(options["--layers"]).split(",", false):
 			layer_paths.append(path)
 	scores = options.has("--scores")
-	var verb: String = words[0]
-	var rest: PackedStringArray = words.slice(1)
-	match verb:
-		"run":
-			if not rest.is_empty():
-				return failure("found run takes no words: %s" % " ".join(rest))
-			var steps: String = str(options.get("--steps", STEPS))
-			if not steps in ALL_STEPS:
-				return refusal("found run runs steps %s." % " or ".join(ALL_STEPS))
-			return run(str(options.get("--map", "")), steps)
-		"review":
-			return review(options)
-		"accept", "reject":
-			return decide(verb, rest, options)
-		"land":
-			return land(str(options.get("--map", "")), str(options.get("--emit", "")))
-		"layout":
-			return layout_only(str(options.get("--map", "")), str(options.get("--emit", "")))
-		"status":
-			return status(str(options.get("--map", "")))
-		"bake-input":
-			return bake_input(str(options.get("--map", "")), str(options.get("--out", "")), str(options.get("--facts", "")), str(options.get("--census", "")))
-		"refresh":
-			return refresh(str(options.get("--map", "")), str(options.get("--since", "")), str(options.get("--commits", "")), options.has("--dry-run"))
-	return failure("found does not know the command %s.\n%s" % [verb, USAGE_TEXT])
+	return {"words": words, "options": options}
 
 static func failure(message: String) -> Dictionary:
 	return {"code": USAGE, "out": "", "err": message}
@@ -631,17 +609,14 @@ func aloft_rooms() -> Array:
 ## without, the spaces `given` (matched_rules(): the run's own, under their matched ids), the moves worked out and the
 ## placements searched (step 5: the reference). No land, no check of the hand's changes: the moves read neither.
 ## With `prepare`, the ways into the spaces entered up or down worked out ahead as a load works them out (step 6).
-func lay_out(use_found: bool, prepare: bool = false, given: SpaceRules = null, land: bool = false, search: bool = false) -> LayoutPipeline.LayoutResult:
+func lay_out(use_found: bool, prepare: bool = false, given: SpaceRules = null, search: bool = false) -> LayoutPipeline.LayoutResult:
 	var options := LayoutPipeline.Options.new()
 	options.use_found = use_found
 	options.check_edits = false
 	options.prepare_vertical = prepare
 	options.search_placements = search
-	if land:
-		options.share_from = land_holder()
 	var started: int = Time.get_ticks_msec()
-	var what: String = "%s%s%s" % ["from the found layer" if use_found else "from the rules", ", on the land" if land else "",
-		", placements searched" if search else ""]
+	var what: String = "%s%s" % ["from the found layer" if use_found else "from the rules", ", placements searched" if search else ""]
 	if use_found:
 		var stored: LayoutPipeline.LayoutResult = LayoutPipeline.relayout(catalogue, overlay, options)
 		say("found: laid out %s in %.1f s" % [what, (Time.get_ticks_msec() - started) / 1000.0])
@@ -660,42 +635,15 @@ func lay_out(use_found: bool, prepare: bool = false, given: SpaceRules = null, l
 	say("found: laid out %s in %.1f s" % [what, (Time.get_ticks_msec() - started) / 1000.0])
 	return laid
 
-## A layout that holds the shipped land, for a layout out to start from (Options.share_from): the baked land
-## (WorldSurface, data/world) where it was baked for this map, a test's made-up sampler, else null (no land).
-func land_holder() -> MapLayout:
-	if _holder_made:
-		return _holder
-	_holder_made = true
-	var sampler: Callable = land_override
-	if not sampler.is_valid():
-		_surface = WorldSurfaceScript.new()
-		if _surface.load_file(BakeFolder.world_path(land_dir)) and _surface.fits(catalogue):
-			sampler = _surface.height_at
-	if sampler.is_valid():
-		_holder = MapLayout.new(catalogue)
-		GroundChoice.of(_holder)
-		LayoutLand.set_land(_holder, sampler)
-	return _holder
-
-## The stamp of the land the `land` verb searched on (FoundLayer.land_stamp()).
-func land_stamp() -> String:
-	return "test" if land_override.is_valid() else FoundLayer.land_stamp(land_dir)
-
-## Step 6's search: the map laid out as a load lays it out, on the land, from `next` as the found layer (the spaces and
-## the rule's moves it holds), the placements searched whatever `next` holds of them, the ways worked out ahead.
-func land_search(next: Dictionary) -> LayoutPipeline.LayoutResult:
-	return lay_out_from(next, true, true)
-
-## The map laid out from `next` as a load reads the found layer (written, read back and bound), with the land, the
-## placements searched (`search`) or read from `answers`, a found_land file as FoundLayer.land_file() makes it (the `land` check).
-func lay_out_from(next: Dictionary, land: bool, search: bool, answers: Dictionary = {}) -> LayoutPipeline.LayoutResult:
+## The map laid out from `next` as a load reads the found layer (written, read back and bound), on no land, the placements searched.
+func lay_out_from(next: Dictionary) -> LayoutPipeline.LayoutResult:
 	var found: Dictionary = JSON.parse_string(FoundLayer.layout(next))
 	OverlayKeys.bind_found(found, catalogue, null, OverlayIO.key_source(found_path))
 	var kept: Dictionary = overlay.found
 	var kept_land: Dictionary = overlay.found_land
 	overlay.found = found
-	overlay.found_land = FoundLayer.bound_land(answers, catalogue, OverlayIO.key_source(found_path)) if not answers.is_empty() else {}
-	var laid: LayoutPipeline.LayoutResult = lay_out(true, true, null, land, search)
+	overlay.found_land = {}
+	var laid: LayoutPipeline.LayoutResult = lay_out(true, true, null, true)
 	overlay.found = kept
 	overlay.found_land = kept_land
 	return laid
@@ -749,14 +697,6 @@ func apart_by_another_name(layers: Dictionary, matched: Dictionary) -> Array[Str
 				result.append("%s (today %s)" % [id, today_of[id]])
 	result.sort()
 	return result
-
-## The fit answers (MapLayout.fit_answers) as text, one line a space, its id passed through `rename`, sorted.
-static func answers_text(answers: Dictionary, rename: Callable) -> String:
-	var lines: PackedStringArray = []
-	for id: Variant in answers:
-		lines.append("%s|%s" % [rename.call(str(id)), var_to_str(answers[id]).replace("\n", " ")])
-	lines.sort()
-	return "\n".join(lines)
 
 ## What LayoutPipeline.fingerprint() hashes (fingerprint_lines()), as sorted text with every space id passed through `rename`.
 static func layout_text(result: LayoutPipeline.LayoutResult, rename: Callable) -> String:
@@ -813,7 +753,7 @@ func moves_check(next: Dictionary, laid: LayoutPipeline.LayoutResult) -> Array[S
 	var differences: Array[String] = []
 	var same := func(id: String) -> String: return id
 	# The moves from the file, the placements searched, on no land: as the rule laid the map out.
-	var again: LayoutPipeline.LayoutResult = lay_out_from(next, false, true)
+	var again: LayoutPipeline.LayoutResult = lay_out_from(next)
 	if not again.error.is_empty():
 		return ["the map does not lay out from the stored form: " + again.error]
 	if str(again.moves.get("state", "")) != "stored" or again.layout.found_moves.has("refused"):
@@ -985,19 +925,6 @@ static func open_entries(entries: Array[Dictionary], options: Dictionary) -> Arr
 		result.append(change)
 	return result
 
-func review(options: Dictionary) -> Dictionary:
-	var errors: Array[String] = []
-	var entries: Array[Dictionary] = read_entries(errors)
-	if not errors.is_empty():
-		return refusal("\n".join(errors))
-	var open: Array[Dictionary] = open_entries(entries, options)
-	if options.has("--json"):
-		return {"code": DONE, "out": JSON.stringify(open) + "\n", "err": ""}
-	var lines: PackedStringArray = FoundReview.review_lines(open)
-	lines.append("%d open entries (%s) of %d in %s%s" % [open.size(), counts_text(type_counts(open)), entries.size(), diff_path(),
-		"" if stale_reason().is_empty() else "; " + stale_reason()])
-	return {"code": DONE, "out": "\n".join(lines) + "\n", "err": ""}
-
 ## Why the last run's diff no longer applies to the found file on disk, or "".
 func stale_reason() -> String:
 	if not FileAccess.file_exists(record_path()):
@@ -1106,85 +1033,6 @@ func decide(verb: String, words: PackedStringArray, options: Dictionary) -> Dict
 	return {"code": DONE, "out": "found %s: %d entries (%s) into %s%s; %d open entries left\n" % [verb, picked.size(),
 		counts_text(type_counts(picked)), found_path, " and " + spaces_path if not spaces_text.is_empty() else "", left], "err": ""}
 
-# --- land (BAKE.16 step 1) ---------------------------------------------------------------------------------------------
-
-## `land`: see the header. The placement answers searched on the bake folder's land from found.json's spaces and moves, checked
-## against their stored form, written as found_land.json into that folder. found.json is read, never written.
-func land(map_path: String, emit: String) -> Dictionary:
-	if map_path.is_empty() or not MapSeed.is_seed(map_path):
-		return failure("found land needs --map=<the MMapper XML map>%s" % ("" if map_path.is_empty() else "; not found: " + map_path))
-	if emit.is_empty():
-		return failure(NO_EMIT % "land")
-	var errors: Array[String] = []
-	var stored: Dictionary = FoundLayer.read(found_path, errors)
-	if not errors.is_empty():
-		return refusal("\n".join(errors))
-	if stored.is_empty():
-		return refusal("found land: %s does not exist; run found first." % found_path)
-	var started: int = Time.get_ticks_msec()
-	say("found land: started %s, map %s, land %s" % [Time.get_time_string_from_system(), map_path, land_dir])
-	var error: String = load_map(map_path)
-	if not error.is_empty():
-		return failure(error)
-	if land_holder() == null:
-		return refusal("found land: no baked land for this map in %s (world.json missing or made for another map)" % land_dir)
-	var searched: LayoutPipeline.LayoutResult = land_search(stored)
-	if not searched.error.is_empty():
-		return refusal("found land could not lay the map out on the land: " + searched.error)
-	var answers: Dictionary = FoundMatch.placements(searched.layout, portable_id)
-	# Only the spaces found.json holds, as found.json's `placed` always did: a space only a hand's layer states is searched at load.
-	for id: Variant in answers.keys():
-		if not (stored.get("spaces", {}) as Dictionary).has(id):
-			answers.erase(id)
-	var file: Dictionary = FoundLayer.land_file(answers, FoundLayer.placement_inputs(overlay.data), land_stamp())
-	var differences: Array[String] = land_check(stored, searched, file)
-	if not differences.is_empty():
-		var shown: Array[String] = differences.slice(0, CHECK_LINES)
-		return refusal("the placement check failed", "found land: the check FAILED, %d differences:\n%s\n" % [differences.size(), "\n".join(PackedStringArray(shown))])
-	DirAccess.make_dir_recursive_absolute(land_dir)
-	if FoundLayer.write_land(land_dir, file) != OK:
-		return refusal("Could not write " + land_dir.path_join(FoundLayer.LAND_FILE))
-	var laid_out: String = hand_layout(map_path, emit)
-	if not laid_out.is_empty():
-		return refusal(laid_out)
-	return {"code": DONE, "out": "found land: %d fits, searched on the land %s; every one read back from the stored form is the search's; %s, the layout handed over as %s (%.1f s)\n" % [
-		answers.size(), str(file["land"]), land_dir.path_join(FoundLayer.LAND_FILE), emit, (Time.get_ticks_msec() - started) / 1000.0], "err": ""}
-
-func layout_only(map_path: String, emit: String) -> Dictionary:
-	if map_path.is_empty() or not MapSeed.is_seed(map_path):
-		return failure("found layout needs --map=<a map seed folder>")
-	if emit.is_empty():
-		return failure(NO_EMIT % "layout")
-	var why: String = hand_layout(map_path, emit)
-	if not why.is_empty():
-		return refusal(why)
-	return {"code": DONE, "out": "found layout: handed over as %s\n" % emit, "err": ""}
-
-func hand_layout(map_path: String, emit: String) -> String:
-	var laid: LayoutPipeline.LayoutResult = BakeLoad.load(map_path, true, false, OverlaySchema.GAME_OVERLAY)
-	if not laid.error.is_empty():
-		return "found land could not lay the map out as the game draws it: " + laid.error
-	var why: String = LayoutEmit.write(laid.catalogue, emit)
-	if not why.is_empty():
-		return why
-	return OverlayBake.write(laid.overlay, laid.catalogue, land_dir)
-
-## The map laid out on the land from the file `file` (found_land.json as written): every fit answer (to the bit) must be the
-## search's. The differences, "" lines none.
-func land_check(stored: Dictionary, searched: LayoutPipeline.LayoutResult, file: Dictionary) -> Array[String]:
-	var differences: Array[String] = []
-	var same := func(id: String) -> String: return id
-	var stored_form: LayoutPipeline.LayoutResult = lay_out_from(stored, true, false, file)
-	if not stored_form.error.is_empty():
-		return ["the map does not lay out on the land from the stored form: " + stored_form.error]
-	if str(stored_form.placed.get("state", "")) != "stored":
-		differences.append("the placements are not read back from the stored form: %s" % stored_form.placed)
-	var fits: Array[String] = differing_lines(answers_text(stored_form.layout.fit_answers, same), answers_text(searched.layout.fit_answers, same), 1)
-	if not fits.is_empty():
-		differences.append("the fit answers differ")
-		differences.append_array(fits)
-	return differences
-
 # --- bake-input (landing 7) ---------------------------------------------------------------------------------------------
 
 ## The layers a load reads for the bake, as geo --shipped reads them: found.json first, the shipped layers
@@ -1244,7 +1092,8 @@ static func without_world(work: Callable) -> Variant:
 	var kept: Dictionary = {}
 	for name: String in [BakeFolder.WORLD_FINE_ENV, BakeFolder.HEIGHTS_ENV]:
 		kept[name] = OS.get_environment(name)
-	var none: String = OS.get_user_data_dir().path_join("found-no-world-%d" % OS.get_process_id())
+	var scratch: String = OS.get_environment("BAKE_STEP_SCRATCH")
+	var none: String = (scratch if not scratch.is_empty() else OS.get_user_data_dir()).path_join("found-no-world-%d" % OS.get_process_id())
 	DirAccess.make_dir_recursive_absolute(none)
 	OS.set_environment(BakeFolder.WORLD_FINE_ENV, none)
 	OS.set_environment(BakeFolder.HEIGHTS_ENV, "off")
@@ -1258,10 +1107,10 @@ static func without_world(work: Callable) -> Variant:
 	return result
 
 ## `bake-input`: see the header. The answer's text is the file's bytes when --out is given.
-func bake_input(map_path: String, out: String, facts: String = "", census_file: String = "") -> Dictionary:
-	return without_world(_bake_input.bind(map_path, out, facts, census_file))
+func bake_input(map_path: String, out: String = "") -> Dictionary:
+	return without_world(_bake_input.bind(map_path, out))
 
-func _bake_input(map_path: String, out: String, facts: String, census_file: String) -> Dictionary:
+func _bake_input(map_path: String, out: String) -> Dictionary:
 	if map_path.is_empty() or not MapSeed.is_seed(map_path):
 		return failure("found bake-input needs --map=<the MMapper XML map>%s" % ("" if map_path.is_empty() else "; not found: " + map_path))
 	var errors: Array[String] = []
@@ -1276,9 +1125,6 @@ func _bake_input(map_path: String, out: String, facts: String, census_file: Stri
 	if not laid.error.is_empty():
 		return refusal("found bake-input could not lay the map out: " + laid.error)
 	say("found bake-input: laid out as a load lays it out in %.1f s" % ((Time.get_ticks_msec() - started) / 1000.0))
-	var made: String = bake_facts(laid, map_path, facts, census_file)
-	if not made.is_empty():
-		return refusal(made)
 	var answer: Dictionary = BakeAnswer.of(laid, map_path)
 	var counted: String = "%d spaces hold %d of %d rooms, %d rooms off MMapper's cell, %d rects, %d paths" % [(answer["spaces"] as Dictionary).size(),
 		int(answer["held"]), int(answer["rooms"]), (answer["positions"] as Dictionary).size(), (answer["rects"] as Dictionary).size(),
@@ -1307,19 +1153,6 @@ func _bake_input(map_path: String, out: String, facts: String, census_file: Stri
 		else "; the header's layout_inputs (%s) are not the layers' (%s): run found again" % [header_layers.get("layout_inputs", "none"), section["layers"]]
 	return {"code": DONE, "out": "found bake-input: %s, into %s (%.1f s)%s\n" % [counted, found_path, (Time.get_ticks_msec() - started) / 1000.0, note], "err": ""}
 
-## The bake's Godot input pass on this layout (BAKE.7, BakeFacts): the settle input into `facts` and the rect census into `census_file`
-## where they are named. "" or why one could not be written.
-func bake_facts(laid: LayoutPipeline.LayoutResult, map_path: String, facts: String, census_file: String) -> String:
-	if not facts.is_empty():
-		var settled: Dictionary = BakeFacts.settle(laid.layout, laid.catalogue, laid.overlay, map_path)
-		if not BakeFacts.write(settled, facts):
-			return "found bake-input: could not write " + facts
-		say("found bake-input: settle input: %s -> %s" % [BakeFacts.summary(settled), facts])
-	if not census_file.is_empty() and not BakeFacts.write(BakeFacts.census(laid.layout, laid.catalogue, map_path), census_file):
-		return "found bake-input: could not write " + census_file
-	return ""
-
-## The header's census of what the file now holds.
 static func recount(found: Dictionary) -> void:
 	var top: Dictionary = found.get_or_add("found", {})
 	var counted: Dictionary = (top.get("census", {}) as Dictionary).duplicate(true)
@@ -1367,11 +1200,6 @@ func status(map_path: String) -> Dictionary:
 			var placed_with: String = str((top.get("layers", {}) as Dictionary).get("layout_inputs", "")) if top.get("layers") is Dictionary else ""
 			lines.append("the shipped layers' positions, sizes and spaces the rule's moves read: %s" % ("as made" if placed_inputs == placed_with
 				else "changed since (%s, made with %s): run again" % [placed_inputs, placed_with if not placed_with.is_empty() else "none"]))
-			# The placement answers are the `land` verb's file in the bake folder, not found.json's: said here, never refused.
-			var land_path: String = land_dir.path_join(FoundLayer.LAND_FILE)
-			var land_file: Dictionary = FoundLayer.read_land(catalogue, land_dir)
-			lines.append("%s: %s" % [land_path, "none for this map (a load searches the placements itself); run the release or `found land`" if land_file.is_empty()
-				else ("searched on the land %s%s" % [str(land_file.get("land", "")), "" if str(land_file.get("land", "")) == land_stamp() else " (the folder's land is now %s: `found land` again)" % land_stamp()])])
 			if state["state"] != "fresh" or inputs != made_with or placed_inputs != placed_with:
 				code = REFUSED
 	if FileAccess.file_exists(diff_path()):
@@ -1504,7 +1332,7 @@ func refresh(map_path: String, since: String, commits_path: String, dry: bool) -
 	if not unexplained.is_empty() or (rules_changed and not entries.is_empty()):
 		var why: String = "%d of %d entries are explained by no change to a shipped layer" % [unexplained.size(), entries.size()] if not unexplained.is_empty() \
 			else "the rules changed, so no entry can be told from the rules' own change"
-		out.append("found refresh: REFUSED, %s; found.json is as it was. Review (`found review`), then `accept` or `reject` by hand, `bake-input` and `status`:" % why)
+		out.append("found refresh: REFUSED, %s; found.json is as it was. Review (`python3 -m bake.layout_py.found_review review`), then `accept` or `reject` there by hand, `bake-input` and `status`:" % why)
 		for change: Dictionary in (unexplained if not unexplained.is_empty() else entries).slice(0, CHECK_LINES):
 			out.append("  %4d  %s %s" % [change["n"], change["type"], change["id"]])
 		var others: PackedStringArray = commit_lines(commits, func(name: String) -> bool: return not changed_layers.has(name) and not name.ends_with(".json") or name.ends_with("rule_settings.json"))

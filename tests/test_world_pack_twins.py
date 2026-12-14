@@ -19,12 +19,11 @@ import struct
 import sys
 import tempfile
 import unittest
-import zlib
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 
-from bake.shared import godot_bytes, godot_variant, manifest  # noqa: E402
+from bake.shared import godot_bytes, godot_read, godot_variant, manifest  # noqa: E402
 
 FIXTURE = os.path.join(ROOT, "tests", "fixtures", "world_pack")
 
@@ -46,7 +45,6 @@ CLASS = re.compile(r"^class_name\s+(\w+)", re.M)
 # src/ files that name a twinned file and keep other JSON reads, each counted (a ratchet: only down, never a new file): the line
 # counts of PARSE in the file and what they read.
 ALLOWED = {
-    "bake/edges/edge_ways.gd": (1, "data/doors.json's door models (_door_model()), shipped data, no bake output"),
     "bake/layout/found_layer.gd": (2, "found.json (the found layer, an input in git) and found_land.json (the found tool's, not twinned)"),
 }
 
@@ -111,20 +109,6 @@ def bake_imports(module: str) -> set:
     return seen
 
 
-def _decompress_gcpf(data: bytes) -> bytes:
-    assert data[:4] == b"GCPF"
-    mode, block, total = struct.unpack("<III", data[4:16])
-    assert mode == godot_bytes.MODE_DEFLATE
-    count = total // block + 1
-    sizes = struct.unpack("<%dI" % count, data[16:16 + 4 * count])
-    at, out = 16 + 4 * count, b""
-    for size in sizes:
-        out += zlib.decompress(data[at:at + size])
-        at += size
-    assert len(out) == total
-    return out
-
-
 class WorldPackTwins(unittest.TestCase):
     def test_encoder_matches_godot(self):
         """The fixture's encoding is the bytes Godot's var_to_bytes() gave for the same JSON (JSON.parse: every number a float)."""
@@ -134,7 +118,7 @@ class WorldPackTwins(unittest.TestCase):
 
     def test_twin_file_is_store_var_in_a_compressed_file(self):
         value = {"b": [1, 2.5, None, True, "é"], "a": {"x": -0.0}}
-        payload = _decompress_gcpf(godot_variant.file_bytes(value))
+        payload = godot_read.unpacked(godot_variant.file_bytes(value))
         (length,) = struct.unpack("<I", payload[:4])
         self.assertEqual(payload[4:], godot_variant.encode(value))
         self.assertEqual(length, len(payload) - 4)
@@ -143,7 +127,7 @@ class WorldPackTwins(unittest.TestCase):
         """A payload of several blocks, and one of exactly a block: the reader's count is whole blocks plus one."""
         for size in (godot_bytes.BLOCK * 2 + 7, godot_bytes.BLOCK - 8):
             value = "x" * size
-            payload = _decompress_gcpf(godot_variant.file_bytes(value))
+            payload = godot_read.unpacked(godot_variant.file_bytes(value))
             self.assertEqual(payload[4:], godot_variant.encode(value))
 
     def test_deterministic_and_keeps_order(self):
@@ -188,7 +172,7 @@ class WorldPackTwins(unittest.TestCase):
         self.assertFalse(bake_imports("bake.shared.godot_variant") & {"bake.shared.game_file", "bake.shared.game_rows"})
 
     def test_no_twin_written_in_gdscript(self):
-        allowed = {"bake/layout/overlay_bake.gd", "bake/layout/space_rules_load.gd", "src/runtime/core/gpu_readback.gd", "bake/layout/layout_emit.gd", "tests/held_floor_land_smoke.gd"}
+        allowed = {"bake/layout/space_rules_load.gd", "src/runtime/core/gpu_readback.gd", "tests/held_floor_land_smoke.gd"}
         found = []
         for top in ("tests", "tools", "src", "bake"):
             for folder, _dirs, files in os.walk(os.path.join(ROOT, top)):

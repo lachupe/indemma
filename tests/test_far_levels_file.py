@@ -125,5 +125,48 @@ class FarLevelsFile(unittest.TestCase):
                 flf.read(folder)
 
 
+class Hold(unittest.TestCase):
+    LEVELS = [flf.level(2, 8, 3, 4), flf.level(8, 8, 2, 4)]
+
+    def blobs(self, alpha_shift=0, shifted=(0, 1)):
+        out = {}
+        for key in ((0, 0, 0), (0, 1, 0), (1, -1, 2)):
+            shape = self.LEVELS[key[0]]
+            side = flf.side_of(shape)
+            passes = []
+            for bake_pass in range(shape["passes"]):
+                picture = np.zeros((side, side, 4), np.uint8)
+                picture[..., 3] = 100 + 10 * bake_pass + (alpha_shift if (key[0], bake_pass) == shifted else 0)
+                passes.append(far_packed.encode_pass(shape, picture))
+            out[key] = flf.blob_of(shape, passes)
+        return out
+
+    def test_a_draw_within_the_tolerance_holds_and_names_its_level_and_pass(self):
+        held, said, worst = flf.hold_blobs(self.LEVELS, self.blobs(), self.LEVELS, self.blobs(flf.TOLERANCE))
+        self.assertTrue(held, said)
+        self.assertEqual(worst[(0, 1)], flf.TOLERANCE)
+        self.assertEqual(sorted(worst), [(0, 0), (0, 1), (0, 2), (1, 0), (1, 1)])
+        self.assertEqual(sum(worst.values()), flf.TOLERANCE)
+
+    def test_a_channel_over_the_tolerance_fails(self):
+        held, said, worst = flf.hold_blobs(self.LEVELS, self.blobs(), self.LEVELS, self.blobs(flf.TOLERANCE + 1, (1, 1)))
+        self.assertFalse(held, said)
+        self.assertEqual(worst[(1, 1)], flf.TOLERANCE + 1)
+
+    def test_a_missing_tile_fails(self):
+        short = self.blobs()
+        del short[(0, 1, 0)]
+        held, said, _worst = flf.hold_blobs(self.LEVELS, self.blobs(), self.LEVELS, short)
+        self.assertFalse(held, said)
+
+    def test_hold_reads_two_folders(self):
+        with tempfile.TemporaryDirectory() as one, tempfile.TemporaryDirectory() as two:
+            flf.write(one, self.LEVELS, self.blobs())
+            flf.write(two, self.LEVELS, self.blobs(flf.TOLERANCE + 1))
+            self.assertFalse(flf.hold(one, two)[0])
+            flf.write(two, self.LEVELS, self.blobs(flf.TOLERANCE))
+            self.assertTrue(flf.hold(one, two)[0])
+
+
 if __name__ == "__main__":
     unittest.main()

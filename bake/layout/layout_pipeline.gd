@@ -81,6 +81,8 @@ static func load(map_path: String, overlay_paths: Array[String], opts: Options =
 	at = _begin("overlay")
 	if not OverlayMerge.load_files(overlay, layers, catalogue, not opts.edited_path.is_empty()):
 		return _failed(result, "overlay", overlay.error)
+	if not opts.found_land.is_empty():
+		overlay.found_land = FoundLayer.bound_land(opts.found_land, catalogue)
 	_end(result, "overlay", "overlay_ms", at)
 	catalogue.open_skies = RoomLook.open_skies(overlay)
 	catalogue.house_floors = overlay.house_models(catalogue)
@@ -267,28 +269,29 @@ static func _lay_out(result: LayoutResult, opts: Options) -> void:
 		push_warning("found.json, the rule's moves: %s; %s" % [moves["state"], moves["why"]])
 	layout.found_moves = {"detached": moves["detached"], "under": moves["under"]} if moves["state"] == "stored" else {}
 	result.moves = {"state": moves["state"], "why": moves["why"]}
-	var placed: Dictionary = FoundLayer.stored_placements(overlay, moves, opts.live_edits, FoundLayer.bound_land(opts.found_land, catalogue) if not opts.found_land.is_empty() else {}) if opts.use_found and opts.hand_spaces and not opts.search_placements \
+	var placed: Dictionary = FoundLayer.stored_placements(overlay, moves, opts.live_edits) if opts.use_found and opts.hand_spaces and not opts.search_placements \
 		else {"state": "computed", "why": "found.json not read", "warn": false}
 	if bool(placed.get("warn", false)) and not bool(moves.get("warn", false)) and not bool(rules.found_state.get("warn", false)):
 		push_warning("found.json, the placements: %s; %s" % [placed["state"], placed["why"]])
 	layout.found_placed = {"fits": placed["fits"]} if placed["state"] == "stored" else {}
 	result.placed = {"state": placed["state"], "why": placed["why"]}
-	if opts.hand_spaces:
-		LayoutSpaces.apply_spaces(layout, overlay.spaces(), rules, OverlayPositions.room_positions(overlay))
-	else:
-		LayoutSpaces.apply_spaces(layout, {}, rules, {})
+	var section: Dictionary = overlay.spaces() if opts.hand_spaces else {}
+	var positions: Dictionary = OverlayPositions.room_positions(overlay) if opts.hand_spaces else {}
+	LayoutSpaces.apply_spaces(layout, section, rules, positions)
 	ReliefScale.apply(layout, overlay)
 	result.base_moved = layout.places.base_moved.duplicate()
 	result.timings["rules_ms"] = roundi(rules.elapsed_ms)
 	_end(result, "spaces", "spaces_ms", at)
 	at = _begin("elevation")
-	GroundChoice.write_elevation(layout, SpaceElevation.solve(catalogue, overlay, layout, parallel))
+	var solved: Dictionary = SpaceElevation.solve(catalogue, overlay, layout, parallel)
+	GroundChoice.write_elevation(layout, solved)
 	_end(result, "elevation", "elevation_ms", at)
 	at = Time.get_ticks_usec()
 	PathRules.find_all(layout, catalogue, overlay, result.surface)
 	result.timings["paths_ms"] = _ms_since(at)
 	at = _begin("water")
-	WaterFlow.give_paces(layout, WaterFlow.paces(catalogue, overlay))
+	var paces: Dictionary = WaterFlow.paces(catalogue, overlay)
+	WaterFlow.give_paces(layout, paces)
 	WaterFlow.field(catalogue, layout)
 	_end(result, "water", "water_ms", at)
 	_check(result, opts)

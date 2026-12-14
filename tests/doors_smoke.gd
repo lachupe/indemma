@@ -695,11 +695,9 @@ func check_flagged_doors(map: MapCatalogue, overlay: MapOverlay) -> String:
 		"A hidden door on an unmatched exit, an ordinary door back, is a door on the far room's face only")
 	overlay.set_room_entry("190", {"one_sided_doors": {"east": "test: a secret from 190 only"}})
 	var rules: MapOverlay = BakedFixture.baking(overlay)
-	var ways := EdgeWays.new(map, rules)
 	check(MapPresentation.hand_face_secret(map, rules, "190", 2) == 1 and MapPresentation.hand_face_secret(map, rules, "191", 0) == -1
-		and MapPresentation.one_sided_face(map, "190", 2, rules) == 2 and MapPresentation.one_sided_face(map, "191", 0, rules) == 1
-		and ways.face_secret("190", "east") and not ways.face_secret("191", "west"),
-		"A door the map hides from both rooms and a hand's one_sided_doors names from one is a secret from that face only, for the client and the edge bake")
+		and MapPresentation.one_sided_face(map, "190", 2, rules) == 2 and MapPresentation.one_sided_face(map, "191", 0, rules) == 1,
+		"A door the map hides from both rooms and a hand's one_sided_doors names from one is a secret from that face only, for the client")
 	overlay.set_room_entry("190", {})
 	check(str(MapPresentation.boundary(map, BakedFixture.baking(overlay), "130", 2)["kind"]) == "none", "A climb between hills stands in no wall")
 	said.append(await check_scramble("130", "rock"))

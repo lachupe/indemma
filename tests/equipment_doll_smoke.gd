@@ -1,22 +1,11 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The Equipment doll (FEAT.25 step 2), headless and without a map: the inventory window with a stand-in controller
-# that records what it would send. Every worn thing must stand in its cell at its body part; the Hands must follow the
-# rules (CONTEXT.md "Hand"): a weapon in the right Hand, both Hands for a two-handed wield, a shield on the left
-# Hand, a buckler at the shoulder taking no Hand, a held thing or a light in a free Hand and never in a third; a drop
-# must turn into the command it means (`wield X`, `wield X 2` on the target spanning both Hands, offered only for a
-# weapon known to allow both modes; `wear X shield`, `hold X`); the doll's figure is drawn at one height for every
-# race; the window is a tab of the one sheet, which never stands over the room info panel; and in the room info
-# panel whoever fights the player stands at the top, red, and pulses at a hit.
-#
-#   ./run.sh --headless --script tests/equipment_doll_smoke.gd
 
 const View = preload("res://src/runtime/hud/inventory_window.gd")
 const InventoryScript = preload("res://src/runtime/hud/inventory.gd")
 const AvatarCatalogueScript = preload("res://src/runtime/profile/avatar_catalogue.gd")
 
-## Answers the window as the inventory feature would, drives, and records the commands.
 class Recorder extends RefCounted:
 	var sent: Array[String] = []
 	var confirmed_mode: bool = false
@@ -78,7 +67,6 @@ func full_set() -> Array:
 func named(cell: Control) -> String:
 	return str(cell.item.get("name", "")) if cell != null else "<no cell>"
 
-## What dropping the carried item at `index` on `cell` sends.
 func drop_on(index: int, cell: Control) -> String:
 	var before: int = recorder.sent.size()
 	var data: Dictionary = view.cell_for("inventory", index).source()
@@ -93,7 +81,6 @@ func show(items: Array) -> void:
 	view.refresh_equipment()
 
 func run() -> void:
-	# First, on a fresh tree: the state the game was in (FIX.818).
 	await layout_loop()
 	view = View.new()
 	view.controller = recorder
@@ -104,7 +91,6 @@ func run() -> void:
 	await process_frame
 	await process_frame
 
-	# -- The slots stand at their body parts --
 	show(full_set())
 	for pair: Array in [["head", 0, "a white chain mail coif"], ["body", 0, "a shining breastplate"],
 			["about", 0, "a fine grey cloak"], ["arms", 0, "a shining pair of vambraces"],
@@ -118,13 +104,11 @@ func run() -> void:
 	check(doll.cell("buckler", 0).is_empty() and not bool(doll.arrangement.two_handed), "no buckler, no two-handed wield")
 	check(doll.hand("right").mark == "R" and doll.hand("left").mark == "L", "the Hands are marked by the character's right and left")
 	check(not view.other_row.visible, "everything worn has a cell")
-	# The largest: the Hands; then the shield's Hand, the helmet, body armour, vambraces and greaves; the rest smaller.
 	for slot: String in ["head", "body", "arms", "legs"]:
 		check(doll.cell(slot).size.x < doll.hand("right").size.y and doll.cell(slot).size.x > doll.cell("feet").size.x, "%s is large, smaller than a Hand" % slot)
 	for slot: String in ["neck", "finger", "wrist"]:
 		check(doll.cell(slot).size.x < doll.cell("feet").size.x, "%s is small" % slot)
 	check(no_overlaps(doll), "no two cells overlap")
-	# A sheet taller than the doll is wide gives the doll more of the width (the user: "space below the doll").
 	var short_width: float = doll.size.x
 	view.size = Vector2(1100, 980)
 	for i: int in range(6):
@@ -136,8 +120,6 @@ func run() -> void:
 	view.size = Vector2(1100, 640)
 	for i: int in range(6):
 		await process_frame
-	# The user's look (2026-10-16): one column down the middle, the helm the highest and larger than the breastplate;
-	# cloak and buckler level; quiver left, backpack right at one height; the Hands twice as tall as wide.
 	var middle: float = doll.cell("head").get_rect().get_center().x
 	for slot: String in ["body", "waist", "legs", "feet"]:
 		check(is_equal_approx(doll.cell(slot).get_rect().get_center().x, middle), "%s stands in the middle column under the helm" % slot)
@@ -154,11 +136,11 @@ func run() -> void:
 	check(quiver.get_center().x < middle and pack.get_center().x > middle and is_equal_approx(quiver.get_center().y, pack.get_center().y),
 		"the quiver on the left, the backpack on the right, at one height")
 	check(is_equal_approx(doll.hand("right").size.y, doll.hand("right").size.x * EquipmentDoll.HAND_TALL), "a Hand twice as tall as wide")
-	# Condition: a thin bar only where MUME gave one, no rarity colours.
-	check(doll.cell("head").condition_bar and doll.cell("head").item.condition == "flawless" and doll.cell("feet").item.condition == null,
+	check(doll.cell("head").condition_dot and doll.cell("head").item.condition == "flawless" and doll.cell("feet").item.condition == null,
 		"conditions as MUME gave them")
-	check(is_equal_approx(EquipmentDoll.ItemSlot.condition_share("flawless"), 1.0) and EquipmentDoll.ItemSlot.condition_share("worn out") < 0.5
-		and EquipmentDoll.ItemSlot.condition_share("satisfactory") < 1.0, "the bar's share follows MUME's words")
+	var hero: float = minf(minf(doll.cell("head").size.x, doll.cell("body").size.x), minf(doll.cell("legs").size.x, doll.hand("right").size.x))
+	var accessory: float = maxf(maxf(doll.cell("wrist").size.x, doll.cell("finger").size.x), doll.cell("neck").size.x)
+	check(hero >= accessory * 1.3, "the hero slots are visibly larger than the accessories")
 	show([])
 	var outlined: int = 0
 	for cell: Control in doll.cells:
@@ -166,7 +148,6 @@ func run() -> void:
 			outlined += 1
 	check(outlined == doll.cells.size(), "every empty slot has a faint outline of what goes there (%d of %d)" % [outlined, doll.cells.size()])
 
-	# -- The Hands --
 	show([worn("a steel claymore", "wielded", "wielded two-handed", "flawless", true),
 		worn("a small metal buckler", "shield", "worn on forearm")])
 	check(named(doll.hand("right")) == "a steel claymore" and named(doll.hand("left")) == "a steel claymore"
@@ -187,7 +168,6 @@ func run() -> void:
 	check(EquipmentDoll.buckler_named({"name": "a black shield", "label": "worn on forearm"}, null)
 		and not EquipmentDoll.buckler_named({"name": "a black shield", "label": "worn as shield"}, null), "the forearm label is a buckler")
 
-	# -- The commands --
 	show([])
 	view.model.set_inventory([carried("a long sword"), carried("a bright torch"), carried("a round shield"),
 		carried("a small buckler"), carried("a steel claymore"), carried("a dagger")])
@@ -198,8 +178,6 @@ func run() -> void:
 	check(drop_on(2, doll.hand("left")) == "wear shield shield", "a shield on the left Hand: wear shield shield")
 	check(drop_on(3, doll.cell("buckler")) == "wear buckler shield", "a buckler at the shoulder: wear buckler shield")
 	check(drop_on(4, doll.both_target) == "wield claymore 2", "the target over both Hands: wield claymore 2")
-	# FIX.820: a drop on the figure itself, between the cells, goes to the cell the item is made for; a thing no
-	# slot is known for is not taken there (the player drops it on a cell); the doll's own item onto it is no move.
 	check(drop_on(0, doll) == "wield sword", "a sword onto the figure: wield sword")
 	check(drop_on(1, doll) == "hold torch", "a torch onto the figure: hold torch")
 	view.model.set_inventory(view.model.inventory + [carried("a fine grey cloak"), carried("a strange lump")])
@@ -208,7 +186,6 @@ func run() -> void:
 	check(drop_on(7, doll).is_empty(), "a thing no slot is known for: the figure takes no drop")
 	view.model.set_inventory(view.model.inventory.slice(0, 6))
 	view.refresh()
-	# A drag lights only the slots the item is made for; every slot still takes the drop (the user, 2026-10-16).
 	var before_cloak: Array = view.model.inventory.duplicate(true)
 	view.model.set_inventory(before_cloak + [carried("a fine grey cloak")])
 	view.refresh()
@@ -255,7 +232,6 @@ func run() -> void:
 	view.refresh()
 	check(bool(model.equipment.back().get("twoHanded", false)) and doll.hand("left").shared, "MUME's two-handed wield fills both Hands at once")
 
-	# -- View only (FEAT.33) --
 	var other := EquipmentDoll.new()
 	other.attach(null, true)
 	root.add_child(other)
@@ -279,43 +255,43 @@ func run() -> void:
 		doll.set_body("")
 		check(doll.figure == null, "no body, no figure")
 
-	# -- The one sheet --
-	var sheet := SheetHost.new()
-	root.add_child(sheet)
+	var popup_hud := Hud.new()
+	root.add_child(popup_hud)
+	await process_frame
 	var first := PanelContainer.new()
 	var second := PanelContainer.new()
+	HudStyle.window_ground(first, HudStyle.WINDOW_MARGIN)
+	HudStyle.window_ground(second, HudStyle.WINDOW_MARGIN)
+	WindowPlace.set_fill(first)
+	WindowPlace.set_fill(second)
 	first.visible = false
 	second.visible = false
-	var opened: Array[String] = []
-	# The inventory's feature may come first; the tabs still stand by their order.
-	sheet.add_page("Inventory", second, func() -> void:
-		opened.append("Inventory")
-		first.visible = false
-		second.visible = true, 20)
-	sheet.add_page("Character", first, func() -> void:
-		opened.append("Character")
-		second.visible = false
-		first.visible = true, 10)
-	check(not sheet.visible, "the sheet is away while no page is open")
+	popup_hud.add_popup(first)
+	popup_hud.add_popup(second)
+	DialogStack.join(first, func() -> void: first.visible = false)
+	DialogStack.join(second, func() -> void: second.visible = false)
+	check(not first.visible and not second.visible, "standalone popups start hidden")
 	second.visible = true
-	check(sheet.visible and sheet.tabs.current_tab == 1 and sheet.tabs.get_tab_title(1) == "Inventory", "the inventory opens as a tab of the sheet")
-	sheet.choose(0)
-	check(opened == ["Character"] and first.visible and not second.visible and sheet.tabs.current_tab == 0, "a tab opens its page")
-	first.visible = false
-	check(not sheet.visible, "closing the page puts the sheet away")
+	check(second.visible and second.get_parent().visible and DialogStack.top(popup_hud.get_tree()) == second,
+		"opening inventory popup shows it and puts it on top")
+	first.visible = true
+	check(first.visible and DialogStack.top(popup_hud.get_tree()) == first,
+		"opening character popup raises it above inventory in DialogStack")
+	check(DialogStack.close_top(popup_hud.get_tree()) and not first.visible and second.visible
+		and DialogStack.close_top(popup_hud.get_tree()) and not second.visible,
+		"closing via DialogStack puts top popup away first, then the next")
 	var screen := Vector2(1280, 800)
 	var room := Rect2(0, 120, 380, 420)
 	var log := Rect2(8, 560, 400, 232)
 	for wanted: Vector2 in [Vector2(600, 380), Vector2(820, 600), Vector2(1000, 700)]:
-		var placed: Rect2 = SheetHost.place_in(Hud.sheet_region(screen, room, 0.0, 30.0, log, wanted), wanted)
-		check(not placed.intersects(room), "the sheet %s never covers the room info panel: %s" % [wanted, placed])
+		var placed: Rect2 = WindowPlace.place_in(Hud.sheet_region(screen, maxf(room.end.x, log.end.x), 30.0), wanted)
+		check(not placed.intersects(room), "the popup %s never covers the room info panel: %s" % [wanted, placed])
 		check(placed.size.x >= wanted.x and placed.size.y >= wanted.y, "it is never smaller than it needs")
 		check(not placed.intersects(log) or wanted.y <= 0.0, "nor the log: %s" % placed)
-	var region := Hud.sheet_region(screen, room, 0.0, 30.0, log, Vector2(600, 380))
-	check(SheetHost.place_in(region, Vector2(600, 380)) == region, "a sheet smaller than its room fills it, for the doll")
-	sheet.queue_free()
+	var region := Hud.sheet_region(screen, maxf(room.end.x, log.end.x), 30.0)
+	check(WindowPlace.place_in(region, Vector2(600, 380)) == region, "a popup smaller than its room fills it, for the doll")
+	popup_hud.queue_free()
 
-	# -- The room info panel: whoever fights the player --
 	var info := InfoBar.new()
 	info.size = Vector2(380, 300)
 	root.add_child(info)
@@ -339,7 +315,6 @@ func run() -> void:
 	check(not info.note_hit("a big orc"), "nobody fights the player: nothing pulses")
 	info.queue_free()
 
-	# -- A reply MMapper cannot read is kept --
 	var operations: InventoryScript.Operations = InventoryScript.Operations.new()
 	operations.start([func() -> Dictionary: return {"command": "wield claymore 2"}], 0)
 	operations.observe({"id": "b1", "status": "pending", "command": "wield claymore 2"}, 0)
@@ -358,30 +333,13 @@ func run() -> void:
 	end_test(1 if failures else 0)
 
 
-## FIX.818: a loot while the inventory opens laid the doll's columns out without end within one frame (fit_doll()
-## read the columns' rounded widths it had just set: 657 and 658 pixels in turn), until the message queue was full
-## and the game crashed. The sheet placed as the HUD places it (Hud.place_sheet(), on its minimum's change), through
-## the sizes that looped (from 1060 x 720 to 1060 x 860 among them); at each, the loot (Char.Items' lists) and the
-## inventory opened in the same frame: each frame ends with a few resizes of the doll (the old code crashed here; with
-## LayoutOnce's cap alone it took 8 laps a frame), no freed cell.
 func layout_loop() -> void:
-	var sheet := SheetHost.new()
-	root.add_child(sheet)
+	var hud := Hud.new()
+	root.add_child(hud)
+	await process_frame
+	hud.info.show_room("Bree Gate", "")
 	var window := View.new()
-	sheet.add_page("Inventory", window, func() -> void: window.visible = true, 20)
-	# Held in an array: a lambda captures a local Rect2 by value.
-	var region: Array[Rect2] = [Rect2()]
-	var place_sheet := func() -> void:
-		var placed: Rect2 = SheetHost.place_in(region[0], sheet.get_combined_minimum_size())
-		sheet.position = placed.position
-		sheet.size = placed.size
-	var placing := LayoutOnce.new(place_sheet, "smoke sheet")
-	sheet.minimum_size_changed.connect(func() -> void:
-		if sheet.visible:
-			placing.request())
-	sheet.visibility_changed.connect(func() -> void:
-		if sheet.visible:
-			place_sheet.call())
+	hud.add_popup(window)
 	var resizes: Array[int] = [0]
 	window.doll.resized.connect(func() -> void: resizes[0] += 1)
 	var loot: Array = full_set()
@@ -390,7 +348,8 @@ func layout_loop() -> void:
 	var worst: String = ""
 	for width: int in [420, 500, 640, 700, 760, 820, 900, 980, 1060, 1150, 1300, 1500]:
 		for height: int in [380, 460, 540, 620, 720, 860, 1000]:
-			region[0] = Rect2(400, 40, width, height)
+			root.size = Vector2i(width + 440, height + 80)
+			hud.layout(Vector2(root.size))
 			window.visible = false
 			await process_frame
 			var carried_list: Array = []
@@ -409,12 +368,10 @@ func layout_loop() -> void:
 					worst = "%dx%d frame %d: %d resizes" % [width, height, frame, resizes[0]]
 			var freed: int = window.doll.cells.filter(func(found: Control) -> bool: return not is_instance_valid(found)).size()
 			check(freed == 0, "%dx%d: no freed cell in the doll's cells" % [width, height])
-			# FIX.820: the figure stands in every size, never dropped for the list; the sheet never left of its region.
 			check(window.shows_equipment() and window.shows_carried() and window.doll.size.x >= EquipmentDoll.DESIGN.x * View.DOLL_LEAST - 1.0,
 				"%dx%d: the doll stands beside the carried list (doll %s)" % [width, height, window.doll.size])
-			check(sheet.position.x >= region[0].position.x - 0.5, "%dx%d: the sheet starts in its region" % [width, height])
+			check(window.position.x >= hud.window_left() - 0.5, "%dx%d: the standalone popup starts in its region" % [width, height])
 	check(most <= 6, "a frame resizes the doll a few times at most, not without end: %s" % worst)
-	# One size change places the cells once; the same size again places nothing.
 	var head: Control = window.doll.cell("head")
 	var moves: Array[int] = [0]
 	head.item_rect_changed.connect(func() -> void: moves[0] += 1)
@@ -424,10 +381,10 @@ func layout_loop() -> void:
 	var after_one: int = moves[0]
 	window.doll.place_cells()
 	check(after_one > 0 and moves[0] == after_one, "one size change places the cells once (%d, then %d)" % [after_one, moves[0]])
-	sheet.queue_free()
+	root.size = Vector2i(1600, 900)
+	hud.queue_free()
 	await process_frame
 
-## A picture with one opaque diagonal: from the upper left to the lower right (`falling`), or the other way.
 static func diagonal(falling: bool) -> Texture2D:
 	var image := Image.create_empty(32, 32, false, Image.FORMAT_RGBA8)
 	for i: int in range(32):

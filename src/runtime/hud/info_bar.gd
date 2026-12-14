@@ -1,202 +1,112 @@
 class_name InfoBar
 extends PanelContainer
 
-# The room, top left (docs/specs/hud-v1.md §4; the mockup archive: captures/hud-v1-2026-10-10/play-small-group.png (git tag docs-archive-2026-10-21)): a
-# compact, left-aligned MUME-like flow of text in the transcript's monospace type, on a ground that is strongest at
-# the upper left and fades out to the right and down (HudFade), no box and no edge:
-#
-#   Courtyard  ⌂ ☀   #3769 [copy] [details]   the name, and small symbols for what kind of place it is (city, lit,
-#                                              sun), then the map's room number and, at the line's right end, the
-#                                              copy icon (the number to the clipboard) and the details icon
-#                                              (FEAT.27; the user, 2026-10-13: the number and the copy icon belong
-#                                              to the right side of the room name, and the details icon is no
-#                                              longer alone out there)
-#   A big orc is here, fighting YOU!     who is here, a row each, MUME's own sentence where it gave one, the name in
-#   Elda the ranger is standing here.    its side's colour (RoomList); then what lies here, the same way
-#   A small leather bag lies here.
-#   Exits: north, east, [south]          the ways out as MUME writes them: a door in brackets while shut, in
-#   n: barndoor                          parentheses while open; under it the doors' names the map knows
-#   Trade Practise                       the place's verbs (a shopkeeper's Trade, a guildmaster's Practise)
-#
-# Details is an icon at the right end of the name's line (FEAT.26; the user, 2026-10-13: "The button must be the last
-# button to the right of the room name ... not get overwritten by very long room names"): the name gives way before
-# it as it does before the symbols and the number. It asks for the room details window (details_requested), which
-# the HUD keeps beside the card (RoomDetailsWindow).
-#
-# The description is a tooltip on the name (the user, 2026-10-10: "Description should be a tooltip"), and stands in the
-# flow under the name while View › Room description is ticked: MUME's line breaks joined into paragraphs and wrapped
-# to the card, all of it, the card growing down to the log's top to hold it (FIX.625). Details opens a window with the
-# description, what kind of place it is in words, and, with the Developer menu on, what only a developer reads: MUME's
-# own room number, where the room stands (Type, X, Y, Z, In, Space) and the raw flags of the ways out. Nothing of
-# that stands on the card itself (the user, 2026-10-10: "Shows a lot of info, i think not in developer mode?").
-#
-# A secret door (the map's "hidden" exit flag) is not on the exits line while it is shut: MUME does not write it
-# there either (§4: "Write the exits in the standard textual MUME form provided by the source"). Its name, where the
-# map knows one, is on the doors' line, which lists secret doors only (FEAT.27, 2026-10-15); no Secret heading.
-# Open, it is written like any open door.
-#
-# The card is as tall as what it holds (wanted_height()), from its first line down; the HUD grows it downward to the
-# log's top at most while Autoresize is on (Hud.layout(), §4 "Autoresize"), and the lists scroll past that.
-#
-# A row of the lists under the pointer lights and a click on it is said (row_clicked): the explorer picks the figure
-# as a click on it in the scene does and opens its card, or a thing's (ThingCard), and the picked figure's row stays
-# marked. A row too long for the card wraps onto further lines (RoomList.wrap) and is as tall as its lines, so a
-# click lands on the row it is in.
 
-## Emitted when the description is shown in the flow or taken out of it, so the choice can be kept.
 signal description_toggled(shown: bool)
-## Emitted when Autoresize is switched in the Details window, so the profile can keep it.
 signal autoresize_toggled(on: bool)
-## A left click on a row of the lists: `kind` PERSON with the figure's Room.Chars id as `key`, or THING with the
-## object's index in the room's contents (the first one's, for a merged row).
 signal row_clicked(kind: StringName, key: Variant)
-## Any button pressed on a row of the lists (RoomList.row_pressed, FIX.239).
 signal row_pressed(kind: StringName, key: Variant, press: InputEventMouseButton)
-## A press on a place's verb: the keeper's role whose window it opens ("shopkeeper", "guildmaster").
 signal place_verb_pressed(role: String)
-## A press on the Details icon: the room details window is asked for, or put away when it is open (FEAT.26).
 signal details_requested
+signal mode_toggled(modern: bool)
+signal exit_clicked(direction: String, door_name: String, is_door: bool, is_open: bool, button_index: int)
 
-## How long a passing message stays, in seconds, before it fades.
 const NOTICE_SECONDS: float = 4.0
-## The gap between the room's name and its symbols, and between the controls under the exits, in pixels.
 const ID_GAP: float = 8.0
 const COPY_GAP: float = 4.0
-## What stands between two lines of the card, in pixels.
 const LINE_GAP: int = 1
-## The rows' kinds, as row_clicked names them.
 const PERSON: StringName = &"person"
 const THING: StringName = &"thing"
-## The sides a figure's name is coloured by: hostile warm, a keeper the title's gold, a friend the status line's
-## green for "on", anyone else the plain text.
 const HOSTILE: String = "hostile"
 const KEEPER: String = "keeper"
 const FRIEND: String = "friend"
 const NEUTRAL: String = "neutral"
-## The palette's token of each side (FIX.453: a friend is `good`, as the status line's "on").
 const SIDE_TOKENS: Dictionary[String, StringName] = {HOSTILE: &"warning", KEEPER: &"title", FRIEND: &"good", NEUTRAL: &"text"}
-## A state after a name, and what is known of a container: dim. Only "fighting you" has the danger colour.
 static func state_colour_of() -> Color:
 	return HudStyle.ink(null, &"text_dim")
 
 static func thing_state_colour() -> Color:
 	return Color(HudStyle.ink(null, &"text_dim"), 0.8)
-## What the lists say where no one can be seen: the body is in another room, or its room is too dark to see.
 const NOT_OBSERVED: String = "Nothing observed here: your body is elsewhere."
 const TOO_DARK: String = "Too dark to see who is here."
-## FriendRules' reasons for a verdict of neither friend nor "do not anger" that make a figure hostile.
 const HOSTILE_REASONS: PackedStringArray = ["fighting you", "other side", "enemy"]
-## FriendRules' reasons for a friend who is the player's own: the group, a follower, the own mount, a mark by hand.
-## A friend for any other reason ("your side": the townsfolk, an allied player) is drawn plain.
 const FRIEND_REASONS: PackedStringArray = ["group", "follower", "your mount", "marked"]
-## The words of show_flags() that have a symbol beside the name (§4: "City/lit/outside use optional inline symbols");
-## the rest are in the Details window only.
 const SYMBOLS: Dictionary[String, String] = {"City": "⌂", "lit": "☼", "dark": "◐", "sunlit": "☀", "no sun": "☾"}
-## The type of the room's flow: the transcript's monospace. HUD v1 round 4 (the user, 2026-10-11: "Improve fonts
-## handling in the room info dialog. Room name and exits should stand out a bit."): the name two sizes up and bold
-## (the face's Bold cut), the exits line a size up in the title colour, the prose (who is here) as it was, and the doors' line
-## and the number, Copy and Details quieter: smaller and dim.
-## FEAT.26 (the user, 2026-10-13: "room content get -1 reduction of font"): everything under the name one size
-## smaller than round 4 had it -- the description and the lists 11 → 10, the exits 13 → 12, the doors 11 → 10 --
-## and the name as it was.
 const PROSE_SIZE: int = HudStyle.TINY_SIZE
 const NAME_SIZE: int = HudStyle.TITLE_SIZE
 const EXITS_SIZE: int = HudStyle.BODY_SIZE
 const DOORS_SIZE: int = HudStyle.TINY_SIZE
-## How many monospace characters of the room's prose the card fits at its default width (FEAT.27): the width is
-## measured for them, and the room text is not wrapped while the card is that wide.
 const PROSE_CHARS: int = 80
 
 var title := HudStyle.help_label("", NAME_SIZE, &"title")
-## The symbols right after the name ("⌂ ☀"), their words on hover.
 var flags := HudStyle.text("", HudStyle.SMALL_SIZE, &"text_dim")
-## The name and its symbols on one line, placed by _place_name_line(): the name gives way before the symbols.
 var name_line := Control.new()
-## The flow's column: the name, the description, the lists, the exits, the controls.
 var column := VBoxContainer.new()
-## Where the player's frame overlaps the panel, in the panel's own coordinates (HUD v1 round 4; the user, 2026-10-11:
-## "Overlap the room info"): the flow's lines that start inside its height stop short of it, so the name, the people
-## and the exits read beside the portrait, never under it (set_cover(), _process()). Empty while nothing overlaps.
 var cover := Rect2()
-## On the name's line, before its icons: the map's room number ("#3769"), with the copy icon after it (FEAT.27; it
-## stood under the exits before).
 var room_id_label := HudStyle.label("", HudStyle.TINY_SIZE, Color(HudStyle.ink(null, &"text_dim"), 0.7))
-## A press puts the map's number, digits only ("99114"), on the clipboard and says so in the notice (the user,
-## 2026-10-07: the number is read off the card and typed). An icon since FEAT.27, where it was the word "Copy".
 var copy_id := Button.new()
-## At the right end of the name's line, always there: the room details window (FEAT.26).
 var details_button := Button.new()
-## The Details icon's side, in pixels.
+var settings_button := GearButton.new()
+var mode_button := Button.new()
+var settings_popup := PopupPanel.new()
+var modern_box := CheckBox.new()
+var show_id_box := CheckBox.new()
+var show_notices_box := CheckBox.new()
+var show_room_id: bool = true
+var show_notices: bool = true
 const DETAILS_ICON: float = 16.0
-## How far the room-name icons' hit areas reach past their pictures on each side (HudStyle.pad_to_hit(), FIX.452).
 var icon_pad := Vector2.ZERO
 const DETAILS_ICON_PATH: String = "res://assets/ui/icons/room_details.svg"
-## The copy icon's side, in pixels, and its artwork (FEAT.27).
 const COPY_ICON: float = 16.0
 const COPY_ICON_PATH: String = "res://assets/ui/icons/copy.svg"
-## Left of Details: a mark for how the room's place is drawn, shown for an instance or a miniature only (the user,
-## 2026-10-18: "Add instance and miniature icons to the room info, left from details button icon"); its kind on hover.
+const ART_THUMB_SIZE := Vector2(44.0, 28.0)
+var art_thumb := Button.new()
+var art_thumb_tex := TextureRect.new()
+var art_preview := PanelContainer.new()
+var art_preview_tex := TextureRect.new()
+var art_preview_title := HudStyle.text("", HudStyle.SMALL_SIZE, &"title")
+var art_preview_sub := HudStyle.text("", HudStyle.TINY_SIZE, &"text_dim")
+var _place_art: Dictionary = {}
+var place_art := PlaceArt.new()
 var place_mark := TextureRect.new()
 const PLACE_MARK_PATHS: Dictionary = {
 	"Instance": "res://assets/ui/icons/instance.svg",
 	"Miniature": "res://assets/ui/icons/miniature.svg",
-	# A legend's home (the space display "legendhome", DrawnPlace.DRAWN_AS): a small door under a star.
 	"Legend home": "res://assets/ui/icons/legend_home.svg",
 }
 const PLACE_MARK_TIPS: Dictionary = {"Instance": "In an instance", "Miniature": "In a miniature", "Legend home": "In a legend's home"}
 var controls := HBoxContainer.new()
-## The place's verbs, after Details: one small button per role, in SubjectVerbs.ROLE_WINDOWS' words.
 var place_verbs := HBoxContainer.new()
 var _place_roles: Array[String] = []
-## The room's own words, in the flow under the name while View › Room description is ticked.
 var description := RichTextLabel.new()
-## Who is here, one row per figure; what is lying about, under them.
 var people_list := RoomList.new()
 var things_list := RoomList.new()
+var peek_badge := HudStyle.text("Holding KP 5 · Classical", HudStyle.TINY_SIZE, &"warning")
 var exits := RichTextLabel.new()
-## Under the exits, the doors' names: "n: barndoor, e: gate".
+var modern_exits := HFlowContainer.new()
 var doors := RichTextLabel.new()
-var notes_lines := RoomNotesLines.new()  # under the doors, for a developer or in free travel (RoomNotesLines)
-## What else is out of the ordinary about the ways out, flag by flag, "Flags: climb:n,e": in the room details
-## window's own dossier where no fuller one is given (basic_dossier()), for a developer.
+var notes_lines := RoomNotesLines.new()
 var exit_flags := RichTextLabel.new()
 var notice := HudStyle.text("", HudStyle.SMALL_SIZE, &"warning")
-## The room details window (§4: "A small details button opens a larger room-information window"; FEAT.26): beside
-## the card, the room's dossier -- `dossier_source`'s, else basic_dossier() -- and the description and Autoresize
-## switches.
 var details := RoomDetailsWindow.new()
-## What the details window stands in: the HUD puts it on the popup layer, where DialogStack.front() orders it with the windows.
 var details_host := Control.new()
-## What gives the dossier of the room the card shows (RoomDossier.build() for it); none, and the window shows what the
-## card itself knows (basic_dossier()).
 var dossier_source: Callable = Callable()
-## In the Details window: whether the description stands in the room's flow (View › Room description too).
 var toggle := CheckBox.new()
-## In the Details window: whether the card grows downward with what it holds (§4 "Autoresize", per profile).
 var autoresize_box := CheckBox.new()
-## Where the room stands, in the Details window while the Developer menu is on: how its place is drawn -- in the
-## world, in a miniature, in an instance entered through a model, or hidden -- and its X, Y and Z as MMapper has them,
-## with Indemma's own after an arrow where a hand, a rule or a space's layout put it elsewhere
-## (docs/current/editor-and-map-edits.md, "Rooms and Spaces with the pointer"), and in a space, its name and the names of those it is nested in.
 var place_column := VBoxContainer.new()
 var place_labels: Array[Label] = []
-## Whether the Developer menu is on: MUME's number, the place column and the exits' raw flags are in Details.
 var developer: bool = false
-## Whether the HUD grows the card downward with what it holds (Hud.layout()).
 var autoresize: bool = true
-## Which figure is the picked target, as its Room.Chars id (-1 for nobody), asked every frame so that a pick made
-## in the scene or by Tab marks the row too. The explorer sets it; without it nothing is marked.
+var modern_mode: bool = false
+var classical_peek: bool = false
 var selection: Callable = Callable()
+var _last_exits: Array[Dictionary] = []
+var _exit_meta_entries: Dictionary[String, Dictionary] = {}
 
 var _notice_left: float = 0.0
-## Whether the open details window is to be written again on the next frame (write_details()).
 var _details_due: bool = false
-## Whether the card is at least as wide as the 80 characters of prose it fits by default (FEAT.27): the lists wrap
-## only where it is not (the description always wraps, FIX.625).
 var _prose_wide: bool = true
-## One more pass of _update_prose_wrap() is due after a resize, once the column's lines have their new widths.
 var _prose_settling: bool = false
-## The description's words as they were given, whole: the name's tooltip and the details window's.
 var _description_words: String = ""
 var _map_id: String = ""
 var _server_id: String = ""
@@ -205,31 +115,25 @@ var _flag_words: PackedStringArray = []
 func _init() -> void:
 	HeldNodes.own(self)
 	name = "InfoBar"
-	add_theme_stylebox_override("panel", HudStyle.margins(10.0)) # on the HUD's corner ground under it (HudCorners)
+	add_theme_stylebox_override("panel", HudStyle.margins(10.0))
 	clip_contents = true
-	# The ground, its margins and the column take no pointer, and nor does the description, which cannot be selected:
-	# a press on the card's free space goes on to the world behind it, as on the open view (the user, 2026-10-16).
-	# The name (its tooltip), the exits, the buttons and the lists' rows (RoomList._has_point()) keep theirs.
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
 	column.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var mono: Font = HudStyle.monospace()
 	var bold_mono: Font = HudStyle.monospace(true)
 	column.add_theme_constant_override("separation", LINE_GAP)
 	add_child(column)
-	# The name and its symbols.
 	for label: Label in [title, flags]:
 		label.add_theme_font_override("font", bold_mono if label == title else mono)
 		HudStyle.shadowed(label)
 	title.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	title.clip_text = true
-	# The description is the name's tooltip.
 	title.mouse_filter = Control.MOUSE_FILTER_PASS
 	flags.mouse_filter = Control.MOUSE_FILTER_PASS
 	name_line.clip_contents = true
 	name_line.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	name_line.add_child(title)
 	name_line.add_child(flags)
-	# The Details icon, at the line's right end.
 	HudStyle.bare_button(details_button, "", HudStyle.TINY_SIZE)
 	details_button.name = "RoomDetails"
 	details_button.tooltip_text = "Room details"
@@ -241,11 +145,22 @@ func _init() -> void:
 	details_button.add_theme_color_override("icon_hover_color", HudStyle.fade(1.0))
 	details_button.add_theme_color_override("icon_pressed_color", HudStyle.fade(1.0))
 	details_button.focus_mode = Control.FOCUS_NONE
-	# Drawn DETAILS_ICON large in a HudStyle.HIT target (FIX.452).
 	icon_pad = HudStyle.pad_to_hit(details_button, Vector2(DETAILS_ICON, DETAILS_ICON))
 	details_button.pressed.connect(func() -> void: details_requested.emit())
 	name_line.add_child(details_button)
-	# The room's number and the copy icon, on the name's line before Details (FEAT.27).
+	settings_button.name = "RoomSettings"
+	settings_button.tooltip_text = "Room info settings"
+	settings_button.pressed.connect(open_settings_popover)
+	name_line.add_child(settings_button)
+	HudStyle.bare_button(mode_button, "Modern", HudStyle.TINY_SIZE)
+	mode_button.name = "RoomViewMode"
+	mode_button.tooltip_text = "Switch room view"
+	mode_button.focus_mode = Control.FOCUS_NONE
+	HudStyle.tint(mode_button, &"text_dim")
+	mode_button.pressed.connect(func() -> void:
+		set_modern_mode(not modern_mode)
+		mode_toggled.emit(modern_mode))
+	name_line.add_child(mode_button)
 	room_id_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	HudStyle.follow(room_id_label, [&"font_color"], func(c: Control) -> Color: return Color(HudStyle.ink(c, &"text_dim"), 0.7))
 	room_id_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
@@ -254,7 +169,6 @@ func _init() -> void:
 	HudStyle.bare_button(copy_id, "", HudStyle.TINY_SIZE)
 	copy_id.icon = load(COPY_ICON_PATH) if ResourceLoader.exists(COPY_ICON_PATH) else null
 	if copy_id.icon == null:
-		# The artwork is missing: the word it had before stands in for it.
 		copy_id.text = "Copy"
 	copy_id.expand_icon = true
 	copy_id.add_theme_color_override("icon_normal_color", HudStyle.fade(0.6))
@@ -266,7 +180,6 @@ func _init() -> void:
 		HudStyle.pad_to_hit(copy_id, Vector2(COPY_ICON, COPY_ICON))
 	copy_id.pressed.connect(copy_room_id)
 	name_line.add_child(copy_id)
-	# The place mark, between the copy icon and Details.
 	place_mark.name = "PlaceMark"
 	place_mark.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	place_mark.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
@@ -274,9 +187,31 @@ func _init() -> void:
 	place_mark.mouse_filter = Control.MOUSE_FILTER_PASS
 	place_mark.visible = false
 	name_line.add_child(place_mark)
+	HudStyle.framed_button(art_thumb, "", HudStyle.TINY_SIZE)
+	art_thumb.name = "PlaceArtThumb"
+	art_thumb.tooltip_text = "View room artwork"
+	art_thumb.focus_mode = Control.FOCUS_NONE
+	art_thumb.custom_minimum_size = ART_THUMB_SIZE
+	art_thumb.visible = false
+	art_thumb_tex.name = "PlaceArtThumbTex"
+	art_thumb_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art_thumb_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art_thumb_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	art_thumb_tex.set_anchors_preset(Control.PRESET_FULL_RECT)
+	art_thumb_tex.offset_left = 1.0
+	art_thumb_tex.offset_top = 1.0
+	art_thumb_tex.offset_right = -1.0
+	art_thumb_tex.offset_bottom = -1.0
+	art_thumb.add_child(art_thumb_tex)
+	art_thumb.mouse_entered.connect(show_art_preview)
+	art_thumb.mouse_exited.connect(hide_art_preview)
+	art_thumb.pressed.connect(func() -> void:
+		hide_art_preview()
+		open_art())
+	name_line.add_child(art_thumb)
+	_build_art_preview()
 	name_line.resized.connect(_place_name_line)
 	column.add_child(name_line)
-	# The description, in the flow while asked for.
 	description.bbcode_enabled = false
 	description.fit_content = true
 	description.scroll_active = false
@@ -290,13 +225,11 @@ func _init() -> void:
 	HudStyle.keep_keys_away(description)
 	description.visible = false
 	column.add_child(description)
-	# Who is here and what lies here, a row each; they scroll rather than push the exits away.
 	people_list.name = "People"
 	things_list.name = "Things"
 	for list: RoomList in [people_list, things_list]:
 		list.prose_font = mono
 		list.font_size = PROSE_SIZE
-		# Wrap follows the card's width (FEAT.27, _update_prose_wrap()): off while 80 characters of prose fit.
 		list.wrap = false
 		list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		list.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -304,23 +237,37 @@ func _init() -> void:
 		list.row_clicked.connect(func(kind: StringName, key: Variant) -> void: row_clicked.emit(kind, key))
 		list.row_pressed.connect(func(kind: StringName, key: Variant, press: InputEventMouseButton) -> void: row_pressed.emit(kind, key, press))
 		column.add_child(list)
-	# The ways out, the doors' names, a passing notice.
+	peek_badge.name = "PeekClassicalBadge"
+	peek_badge.visible = false
+	HudStyle.shadowed(peek_badge)
+	column.add_child(peek_badge)
 	for line: RichTextLabel in [exits, doors, notes_lines.drawn, notes_lines.missing, notes_lines.read]:
 		line.bbcode_enabled = true
 		line.fit_content = true
 		line.scroll_active = false
 		line.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		line.selection_enabled = false
+		line.meta_underlined = false
 		line.mouse_filter = Control.MOUSE_FILTER_PASS
 		line.add_theme_font_override("normal_font", mono)
 		line.add_theme_font_size_override("normal_font_size", EXITS_SIZE if line == exits else DOORS_SIZE)
 		if line == exits:
 			HudStyle.follow(line, [&"default_color"], func(c: Control) -> Color: return HudStyle.ink(c, &"title"))
+			line.meta_clicked.connect(_on_exit_meta_clicked)
 		else:
 			HudStyle.follow(line, [&"default_color"], func(c: Control) -> Color: return Color(HudStyle.ink(c, &"text_dim"), 0.85))
+			if line == doors:
+				line.meta_clicked.connect(_on_exit_meta_clicked)
 		HudStyle.shadowed(line)
 		HudStyle.keep_keys_away(line)
 		column.add_child(line)
+	modern_exits.name = "ModernExits"
+	modern_exits.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	modern_exits.add_theme_constant_override("h_separation", 4)
+	modern_exits.add_theme_constant_override("v_separation", 4)
+	modern_exits.visible = false
+	column.add_child(modern_exits)
+	column.move_child(modern_exits, exits.get_index() + 1)
 	doors.visible = false
 	notice.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	notice.max_lines_visible = 1
@@ -328,7 +275,6 @@ func _init() -> void:
 	notice.visible = false
 	HudStyle.shadowed(notice)
 	column.add_child(notice)
-	# Under the exits: the place's verbs (the number and the copy icon stand on the name's line, FEAT.27).
 	controls.name = "RoomControls"
 	controls.add_theme_constant_override("separation", int(ID_GAP))
 	controls.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -342,10 +288,7 @@ func _init() -> void:
 	_build_details()
 	set_description_shown(false)
 
-## The details window's footer (its two switches), and the lines the card keeps for basic_dossier(): the exits' raw
-## flags and the developer's place column, never shown themselves.
 func _build_details() -> void:
-	var box: VBoxContainer = details.footer
 	exit_flags.bbcode_enabled = true
 	exit_flags.fit_content = true
 	exit_flags.scroll_active = false
@@ -362,31 +305,117 @@ func _build_details() -> void:
 		place_column.add_child(line)
 		place_labels.append(line)
 	place_column.visible = false
-	toggle.text = "Description in the room"
+	toggle.text = "Show room description"
 	toggle.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	toggle.toggled.connect(func(on: bool) -> void:
 		set_description_shown(on)
 		description_toggled.emit(on))
 	HudStyle.keep_keys_away(toggle)
-	box.add_child(toggle)
-	autoresize_box.text = "Autoresize: grow downward with what the room holds"
+	autoresize_box.text = "Auto-resize panel height"
 	autoresize_box.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
 	autoresize_box.button_pressed = autoresize
 	autoresize_box.toggled.connect(func(on: bool) -> void:
 		set_autoresize(on)
 		autoresize_toggled.emit(on))
 	HudStyle.keep_keys_away(autoresize_box)
-	box.add_child(autoresize_box)
+	show_id_box.text = "Show room number & copy icon"
+	show_id_box.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	show_id_box.button_pressed = show_room_id
+	show_id_box.toggled.connect(set_room_id_shown)
+	HudStyle.keep_keys_away(show_id_box)
+	show_notices_box.text = "Show arrival & departure notices"
+	show_notices_box.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	show_notices_box.button_pressed = show_notices
+	show_notices_box.toggled.connect(set_notices_shown)
+	HudStyle.keep_keys_away(show_notices_box)
+	modern_box.text = "Modern room view"
+	modern_box.add_theme_font_size_override("font_size", HudStyle.SMALL_SIZE)
+	modern_box.button_pressed = modern_mode
+	modern_box.toggled.connect(func(on: bool) -> void:
+		set_modern_mode(on)
+		mode_toggled.emit(on))
+	HudStyle.keep_keys_away(modern_box)
+	_build_settings_popover()
 	details_host.name = "RoomDetailsHost"
 	details_host.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	details_host.set_anchors_preset(Control.PRESET_FULL_RECT)
 	details_host.add_child(details)
+	details.set_lightbox_host(details_host)
 	details_host.visible = false
 	details.visibility_changed.connect(_show_details_host)
+	details.lightbox_changed.connect(_show_details_host)
 	details_requested.connect(toggle_details)
 	set_notify_transform(true)
 
-## Shows the room's own words in the flow under its name, or takes them out. Out to begin with.
+func _build_art_preview() -> void:
+	art_preview.name = "PlaceArtPreview"
+	art_preview.top_level = true
+	art_preview.visible = false
+	art_preview.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	HudStyle.window_ground(art_preview, 8.0)
+	var col := VBoxContainer.new()
+	col.add_theme_constant_override("separation", 4)
+	art_preview.add_child(col)
+	art_preview_tex.name = "ArtPreviewImage"
+	art_preview_tex.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	art_preview_tex.custom_minimum_size = Vector2(280.0, 186.0)
+	art_preview_tex.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	art_preview_tex.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	col.add_child(art_preview_tex)
+	art_preview_title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(art_preview_title)
+	art_preview_sub.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	col.add_child(art_preview_sub)
+	add_child(art_preview)
+
+func show_place_art(entry: Dictionary) -> void:
+	_place_art = entry.duplicate() if entry is Dictionary else {}
+	if _place_art.is_empty():
+		_apply_art_texture(null, "")
+		return
+	var key_path: String = TypedRead.text(_place_art, "image")
+	place_art.load_texture(_place_art, func(tex: Texture2D) -> void:
+		if TypedRead.text(_place_art, "image") == key_path:
+			_apply_art_texture(tex, key_path))
+
+func _apply_art_texture(tex: Texture2D, _key_path: String) -> void:
+	if tex != null:
+		_place_art["texture"] = tex
+	art_thumb_tex.texture = tex
+	art_preview_tex.texture = tex
+	art_preview_title.text = str(_place_art.get("title", ""))
+	art_preview_sub.text = str(_place_art.get("subtitle", ""))
+	art_preview_sub.visible = not art_preview_sub.text.is_empty()
+	art_thumb.visible = tex != null
+	if tex == null:
+		hide_art_preview()
+	_place_name_line()
+	update_minimum_size()
+
+func show_art_preview() -> void:
+	if not art_thumb.visible or art_preview_tex.texture == null:
+		return
+	art_preview.reset_size()
+	var extent: Vector2 = art_preview.get_combined_minimum_size()
+	var screen: Vector2 = get_viewport_rect().size if is_inside_tree() else Vector2(1600.0, 900.0)
+	var anchor: Rect2 = art_thumb.get_global_rect()
+	var x: float = clampf(anchor.end.x + 8.0, 8.0, maxf(8.0, screen.x - extent.x - 8.0))
+	if x + extent.x > screen.x - 8.0 or anchor.end.x + 8.0 + extent.x > screen.x - 8.0:
+		x = maxf(8.0, anchor.position.x - extent.x - 8.0)
+	var y: float = clampf(anchor.position.y, 8.0, maxf(8.0, screen.y - extent.y - 8.0))
+	art_preview.position = Vector2(x, y)
+	art_preview.size = extent
+	art_preview.visible = true
+
+func hide_art_preview() -> void:
+	art_preview.visible = false
+
+func open_art() -> void:
+	if RoomDetailsWindow.texture_from(_place_art) != null:
+		details.open_art_lightbox(_place_art)
+	else:
+		open_details()
+
 func set_description_shown(on: bool) -> void:
 	description.visible = on and not _description_words.is_empty()
 	_refresh_description()
@@ -398,20 +427,123 @@ var _shown_description: bool = false
 func description_shown() -> bool:
 	return _shown_description
 
-## Autoresize on or off (kept in the profile, Hud.layout() reads it).
+func _build_settings_popover() -> void:
+	settings_popup.name = "RoomSettingsPopover"
+	settings_popup.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
+	var pop_panel := PanelContainer.new()
+	HudStyle.window_ground(pop_panel, 10.0)
+	settings_popup.add_child(pop_panel)
+	var pop_col := VBoxContainer.new()
+	pop_col.add_theme_constant_override("separation", 6)
+	pop_panel.add_child(pop_col)
+	var head := HudStyle.text("ROOM INFO", HudStyle.TINY_SIZE, &"title")
+	pop_col.add_child(head)
+	pop_col.add_child(HudStyle.rule())
+	for box: CheckBox in [toggle, autoresize_box, show_id_box, show_notices_box, modern_box]:
+		pop_col.add_child(box)
+	add_child(settings_popup)
+
+func open_settings_popover() -> void:
+	var rect: Rect2 = settings_button.get_global_rect()
+	settings_popup.reset_size()
+	var size_now: Vector2i = Vector2i(settings_popup.get_contents_minimum_size().ceil())
+	var pos := Vector2i(int(rect.position.x), int(rect.end.y + 4.0))
+	settings_popup.popup(Rect2i(pos, size_now))
+
+func set_room_id_shown(on: bool) -> void:
+	show_room_id = on
+	show_id_box.set_pressed_no_signal(on)
+	room_id_label.visible = on and not _map_id.is_empty()
+	copy_id.visible = on and not _map_id.is_empty()
+	_place_name_line()
+
+func set_notices_shown(on: bool) -> void:
+	show_notices = on
+	show_notices_box.set_pressed_no_signal(on)
+	if not on:
+		notice.visible = false
+		_notice_left = 0.0
+
+func is_modern_active() -> bool:
+	return modern_mode and not classical_peek
+
+func set_modern_mode(on: bool) -> void:
+	if on == modern_mode:
+		return
+	modern_mode = on
+	modern_box.set_pressed_no_signal(on)
+	_apply_room_view_mode()
+
+func set_classical_peek(active: bool) -> void:
+	if active == classical_peek:
+		return
+	classical_peek = active
+	_apply_room_view_mode()
+
+func _apply_room_view_mode() -> void:
+	var modern: bool = is_modern_active()
+	mode_button.text = "Classic" if modern_mode else "Modern"
+	HudStyle.tint(mode_button, &"accent" if modern_mode else &"text_dim")
+	peek_badge.visible = modern_mode and classical_peek
+	exits.visible = not modern
+	modern_exits.visible = modern
+	if modern:
+		_rebuild_modern_exits()
+	_place_name_line()
+	update_minimum_size()
+
+func _rebuild_modern_exits() -> void:
+	for child: Node in modern_exits.get_children():
+		modern_exits.remove_child(child)
+		child.queue_free()
+	if _last_exits.is_empty():
+		var none := HudStyle.text("No mapped exits", HudStyle.TINY_SIZE, &"text_dim")
+		modern_exits.add_child(none)
+		return
+	for entry: Dictionary in _last_exits:
+		var dir: String = str(entry.get("direction", "")).to_lower()
+		var short_dir: String = str(SHORT.get(dir, dir)).to_upper()
+		var is_door: bool = bool(entry.get("door", false))
+		var opened: bool = bool(entry.get("open", false))
+		var d_name: String = str(entry.get("door_name", "")).strip_edges()
+		var flags_arr: PackedStringArray = entry.get("flags", PackedStringArray())
+		var label_text: String = short_dir
+		if is_door:
+			var door_tag: String = d_name if not d_name.is_empty() else "door"
+			label_text = "%s (%s)" % [short_dir, door_tag] if opened else "%s [%s]" % [short_dir, door_tag]
+		var tone: StringName = &"danger" if "deathtrap" in flags_arr else (&"warning" if _has_warning_flag(flags_arr) else (&"accent" if is_door and not opened else &"text"))
+		var pill := Button.new()
+		pill.name = "ExitPill_" + dir
+		HudStyle.exit_pill(pill, label_text, tone)
+		pill.focus_mode = Control.FOCUS_NONE
+		pill.tooltip_text = "%s · %s" % [dir.capitalize(), ("open " + d_name).strip_edges() if opened else (d_name if is_door and not d_name.is_empty() else ("closed door" if is_door else "exit"))]
+		pill.gui_input.connect(func(ev: InputEvent) -> void:
+			var mb := ev as InputEventMouseButton
+			if mb != null and mb.pressed and mb.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
+				exit_clicked.emit(dir, d_name, is_door, opened, mb.button_index)
+				pill.accept_event())
+		modern_exits.add_child(pill)
+
+func _on_exit_meta_clicked(meta: Variant) -> void:
+	var key: String = str(meta)
+	var parts: PackedStringArray = key.split(":", false, 1)
+	if parts.size() < 2:
+		return
+	var dir: String = parts[1].to_lower()
+	var entry: Dictionary = _exit_meta_entries.get(dir, {"direction": dir, "door": parts[0] == "door", "open": false, "door_name": ""})
+	exit_clicked.emit(dir, str(entry.get("door_name", "")), bool(entry.get("door", false)), bool(entry.get("open", false)), MOUSE_BUTTON_LEFT)
+
 func set_autoresize(on: bool) -> void:
 	autoresize = on
 	autoresize_box.set_pressed_no_signal(on)
 	update_minimum_size()
 
-## The Details icon's press: the window opens beside the card, or goes when it is open.
 func toggle_details() -> void:
 	if details.visible:
 		details.dismiss()
 	else:
 		open_details()
 
-## The details window, beside the card; it says nothing to the game.
 func open_details() -> void:
 	details.visible = true
 	DialogStack.front(details)
@@ -419,8 +551,39 @@ func open_details() -> void:
 	if is_inside_tree():
 		details.open_beside(get_global_rect())
 
+func _with_art_texture(custom_dossier: Dictionary) -> Dictionary:
+	var copy_dossier: Dictionary = custom_dossier.duplicate()
+	var art_var: Variant = copy_dossier.get("art")
+	if art_var is Dictionary:
+		var art_dict: Dictionary = TypedRead.dict_of(art_var).duplicate()
+		if RoomDetailsWindow.texture_from(art_dict) == null:
+			var image_path: String = TypedRead.text(art_dict, "image")
+			var tex: Texture2D = place_art.load_texture(art_dict, func(loaded: Texture2D) -> void:
+				if loaded == null:
+					return
+				var current_art: Variant = details.dossier.get("art")
+				if current_art is Dictionary:
+					var cur_dict: Dictionary = current_art
+					if TypedRead.text(cur_dict, "image") == image_path:
+						cur_dict["texture"] = loaded
+						if details.visible:
+							details.write())
+			if tex != null:
+				art_dict["texture"] = tex
+		copy_dossier["art"] = art_dict
+	return copy_dossier
+
+func open_details_for(custom_dossier: Dictionary) -> void:
+	var copy_dossier: Dictionary = _with_art_texture(custom_dossier)
+	details.visible = true
+	DialogStack.front(details)
+	details.set_developer(developer)
+	details.show_dossier(copy_dossier, true)
+	if is_inside_tree():
+		details.open_beside(get_global_rect())
+
 func _show_details_host() -> void:
-	details_host.visible = details.visible and is_visible_in_tree()
+	details_host.visible = (details.visible or details.lightbox_visible()) and is_visible_in_tree()
 
 func _notification(what: int) -> void:
 	if what == NOTIFICATION_VISIBILITY_CHANGED:
@@ -432,9 +595,6 @@ func _notification(what: int) -> void:
 		if details.visible and is_inside_tree():
 			details.place_beside(get_global_rect())
 
-## What the details window says: `dossier_source`'s dossier for the room, else basic_dossier(); a pinned window keeps
-## its room unless `force`. Nothing is built while the window is shut, and a room's several updates (its name, its
-## flags, its exits) build it once, on the next frame.
 func write_details(force: bool = false) -> void:
 	if not force:
 		_details_due = details.visible
@@ -447,11 +607,11 @@ func write_details(force: bool = false) -> void:
 			shown = given
 	if shown.is_empty():
 		shown = basic_dossier()
+	else:
+		shown = _with_art_texture(shown)
 	details.set_developer(developer)
 	details.show_dossier(shown, force and not details.pinned)
 
-## What the card itself knows of the room, as a dossier (RoomDossier's shape): its name, its words, the kind of place,
-## and for a developer the map's and MUME's numbers, where it stands and the exits' raw flags.
 func basic_dossier() -> Dictionary:
 	var general: Array = [{"label": "Name", "value": title.text}]
 	if not _flag_words.is_empty():
@@ -474,8 +634,6 @@ func basic_dossier() -> Dictionary:
 		{"title": "Exits", "developer": false, "rows": exits_rows},
 		{"title": "Where", "developer": true, "rows": developer_rows}]}
 
-## The place's verbs for `roles` ("shopkeeper": Trade, "guildmaster": Practise; others have none here), made again
-## only when they change; none hides them.
 func show_place_verbs(roles: Array[String]) -> void:
 	var wanted: Array[String] = []
 	for role: String in roles:
@@ -496,7 +654,6 @@ func show_place_verbs(roles: Array[String]) -> void:
 		place_verbs.add_child(button)
 	place_verbs.visible = not wanted.is_empty()
 
-## The place's verbs as they read ("Trade", "Practise"), for comparing.
 func place_verbs_read() -> PackedStringArray:
 	var words: PackedStringArray = []
 	for child: Node in place_verbs.get_children():
@@ -504,8 +661,6 @@ func place_verbs_read() -> PackedStringArray:
 			words.append((child as Button).text)
 	return words
 
-## The Developer menu went on or off: with it on, the Details window has MUME's number, the place column and the
-## exits' raw flags. The card itself is the same either way.
 func set_developer(on: bool) -> void:
 	developer = on
 	place_column.visible = on
@@ -514,11 +669,8 @@ func set_developer(on: bool) -> void:
 	details.set_developer(on)
 	write_details()
 
-## Names the room and keeps its words: the name's tooltip, the flow's description while it is asked for, the
-## Details window. `map_id` is the number beside the name; `server_id` MUME's, for a developer's Details.
 func show_room(room_name: String, text: String, map_id: String = "", server_id: String = "") -> void:
 	if room_name != title.text or map_id != _map_id:
-		# Another room: its lists start at their top.
 		people_list.scroll_to(0.0)
 		things_list.scroll_to(0.0)
 	title.text = room_name
@@ -527,20 +679,16 @@ func show_room(room_name: String, text: String, map_id: String = "", server_id: 
 	_description_words = text.strip_edges()
 	title.tooltip_text = _description_words if not _description_words.is_empty() else room_name
 	description.visible = _shown_description and not _description_words.is_empty()
-	# The flow's text follows the room at once; it was cut only on a toggle or a resize, so it lagged one room.
 	_refresh_description()
 	room_id_label.text = "" if map_id.is_empty() else "#" + map_id
-	room_id_label.visible = not map_id.is_empty()
-	copy_id.visible = not map_id.is_empty()
+	room_id_label.visible = show_room_id and not map_id.is_empty()
+	copy_id.visible = show_room_id and not map_id.is_empty()
 	_place_name_line()
 	write_details()
 
-## What the Copy button puts on the clipboard: the map's number as plain digits, no "#"; "" where the room has none.
 func room_id_copied() -> String:
 	return _map_id
 
-## The Copy button's press: the map's number to the clipboard, where the display has one (a headless run has
-## not), and a passing notice that says which number went. False where there is no number to copy.
 func copy_room_id() -> bool:
 	var number: String = room_id_copied()
 	if number.is_empty():
@@ -550,17 +698,9 @@ func copy_room_id() -> bool:
 	show_notice("Copied room number " + number)
 	return true
 
-## Lays the name's line out (FEAT.27): the name and its symbols at the left, then, right after them, the map's room
-## number, the copy icon and the Details icon, in that order (`Kizdin Crafts [light] [terrain] #1 [copy] [details]`;
-## the user, 2026-10-15: they follow the name, they are not pushed to the line's right end). Where the line is too
-## short for all of it, the name is cut short; its symbols, the number and the two icons always stay.
-## The name's line laid out by hand (RoomNameLine.place()).
 func _place_name_line() -> void:
 	RoomNameLine.place(self)
 
-## Where the room stands: `kind` how its place is drawn (World, Miniature, Instance, Hidden), `mmapper`
-## its cell on MMapper's map, `ours` its cell in Indemma's frame, shown after an arrow where it differs. Kept
-## whether or not the Developer menu shows it (in the Details window).
 func show_place(kind: String, mmapper: Vector3i, ours: Vector3i, inside: String = "", space: String = "") -> void:
 	place_labels[0].text = "Type  " + kind
 	var mark_path: String = str(PLACE_MARK_PATHS.get(kind, ""))
@@ -574,19 +714,15 @@ func show_place(kind: String, mmapper: Vector3i, ours: Vector3i, inside: String 
 		if ours[axis] != mmapper[axis]:
 			text += " → %d" % ours[axis]
 		place_labels[axis + 1].text = text
-	# The space's name, kept short.
 	var shown: String = inside if inside.length() <= PLACE_NAME_CHARS else inside.left(PLACE_NAME_CHARS - 1) + "…"
 	place_labels[4].text = "In  " + shown if not inside.is_empty() else ""
 	place_labels[4].visible = not inside.is_empty()
-	# The space itself, for the developer (FIX.72): id, drawn as, hand or rule, storey.
 	place_labels[5].text = "Space  " + space if not space.is_empty() else ""
 	place_labels[5].visible = not space.is_empty()
 	place_column.visible = developer
 
-## How long a space's name in the place column may be before it is cut short.
 const PLACE_NAME_CHARS: int = 28
 
-## The column's lines as they read, for the tests; "" while the Developer menu is off and the column with it.
 func place_text() -> String:
 	if not place_column.visible:
 		return ""
@@ -595,9 +731,6 @@ func place_text() -> String:
 		parts.append(line.text)
 	return " | ".join(parts)
 
-## What kind of place the room is, as short words: its terrain, whether it is dark, whether the sun reaches it, and
-## whatever else about it is out of the ordinary. Beside the name as symbols, where a word has one (SYMBOLS), the words
-## on hover; all of them in the Details window.
 func show_flags(words: PackedStringArray) -> void:
 	_flag_words = words
 	var marks: PackedStringArray = []
@@ -608,22 +741,15 @@ func show_flags(words: PackedStringArray) -> void:
 	flags.tooltip_text = " · ".join(words)
 	_place_name_line()
 
-## The words show_flags() was given, for the tests and the Details window.
 func flag_words() -> PackedStringArray:
 	return _flag_words
 
-## How tall the card wants to be to hold all it has: its least height (the name, the description, the exits, the
-## doors, the notice, the controls) and every row of its lists. The HUD grows it to this, downward, while Autoresize
-## is on (Hud.layout()).
-## The part of the panel the player's frame covers, in the panel's coordinates; Rect2() for none.
 func set_cover(rect: Rect2) -> void:
 	if rect == cover:
 		return
 	cover = rect
 	wrap_cover()
 
-## The column's lines that start inside the cover's height take the width left of it; the rest the whole width. A
-## line's height follows its width, so this runs again after a layout until nothing changes.
 func wrap_cover() -> void:
 	var inside: float = maxf(cover.position.x - column.position.x, 40.0)
 	for child: Node in column.get_children():
@@ -638,9 +764,6 @@ func wrap_cover() -> void:
 			if line is RoomList:
 				line.size_flags_horizontal = (Control.SIZE_SHRINK_BEGIN if narrow else Control.SIZE_EXPAND_FILL)
 
-## The card's default width (FEAT.27): PROSE_CHARS characters of the prose in the content's own type, the lists'
-## edge padding and their scroll mark, and the card's ground margins -- measured with the actual font, so that a
-## line of 80 monospace characters stands whole. The HUD asks for it when the width has not been set by hand.
 func prose_card_width() -> float:
 	var font: Font = HudStyle.monospace()
 	var words: float = font.get_string_size("0".repeat(PROSE_CHARS), HORIZONTAL_ALIGNMENT_LEFT, -1.0, PROSE_SIZE).x
@@ -648,10 +771,6 @@ func prose_card_width() -> float:
 	var margins: float = panel.get_content_margin(SIDE_LEFT) + panel.get_content_margin(SIDE_RIGHT) if panel != null else 20.0
 	return ceilf(words + RoomList.PAD * 2.0 + (RoomList.BAR + 2.0) + margins)
 
-## Whether the room's prose wraps, and how (FEAT.27): where the card is at least as wide as the 80 characters it
-## fits by default, the lists cut a long row at its end with an ellipsis. Where the card is narrower than that (a
-## small screen, or the card dragged narrow by hand), their rows wrap instead of running out of sight: the viewport
-## fallback the user asked for. The description always wraps (_refresh_description()).
 func _update_prose_wrap() -> void:
 	var wide: bool = size.x + 0.5 >= prose_card_width()
 	if wide != _prose_wide:
@@ -660,13 +779,9 @@ func _update_prose_wrap() -> void:
 			list.set_wrap(not wide)
 		_show_lists()
 
-## The description as the flow shows it: all its words, MUME's lines joined into paragraphs (reflow()) and wrapped
-## to the card (FIX.625: cut to the line it had, a long description showed two lines and an ellipsis).
 func _refresh_description() -> void:
 	description.text = reflow(_description_words)
 
-## MUME's text with its line breaks joined: a blank line, or a line that starts indented, begins a new paragraph;
-## any other break is a space, so the card wraps the words to its own width and no line comes out ragged.
 static func reflow(text: String) -> String:
 	var paragraphs: PackedStringArray = []
 	var current: String = ""
@@ -688,11 +803,36 @@ func wanted_height() -> float:
 			rows += list.natural_height() + float(LINE_GAP)
 	return get_combined_minimum_size().y + rows
 
-# -- The lists ---------------------------------------------------------------------------------------------------
+func words_rect() -> Rect2:
+	if not is_visible_in_tree():
+		return Rect2()
+	var panel: Rect2 = get_global_rect()
+	var words := Rect2()
+	var parts: Array[Control] = [title, flags, room_id_label, copy_id, place_mark, art_thumb, details_button, settings_button,
+		mode_button, peek_badge, description, people_list, things_list, exits, modern_exits, doors, notes_lines.drawn,
+		notes_lines.missing, notes_lines.read, exit_flags, notice, controls]
+	for part: Control in parts:
+		if not part.is_visible_in_tree():
+			continue
+		var ink: Rect2 = part.get_global_rect()
+		if part is RoomList:
+			ink.size.x = (part as RoomList).drawn_width()
+		elif part is RichTextLabel:
+			var rich := part as RichTextLabel
+			ink.size = ink.size.min(Vector2(rich.get_content_width(), rich.get_content_height()))
+		elif part is Label:
+			var label := part as Label
+			var width: float = label.get_theme_font("font").get_string_size(label.text,
+				HORIZONTAL_ALIGNMENT_LEFT, -1.0, label.get_theme_font_size("font_size")).x
+			ink.size.x = minf(ink.size.x, width)
+		elif part == controls:
+			ink.size.x = controls.get_combined_minimum_size().x
+		ink = ink.intersection(panel)
+		if ink.has_area():
+			words = ink if not words.has_area() else words.merge(ink)
+	return words
 
-## Who is standing here and what is lying about, from their names alone: `people` and `items` are
-## short names, each a row the way show_present_entries() shows a record that has nothing but its name.
-## `observed` false is a room the body is not in, where no one can be seen.
+
 func show_present(people: PackedStringArray, items: PackedStringArray, observed: bool = true) -> void:
 	var mobs: Array[Dictionary] = []
 	for name: String in people:
@@ -702,11 +842,6 @@ func show_present(people: PackedStringArray, items: PackedStringArray, observed:
 		objects.append({"name": name})
 	show_present_entries(mobs, objects, observed)
 
-## Who is standing here and what is lying about, a row each: the people in MUME's order (person_row()), the
-## things beside them (thing_rows()). `people` are Room.Chars records, each with whatever person_entry() adds
-## for its row; `objects` are MMapper.Room.Contents objects, or records with a name alone. `observed` false is
-## a room the body is not in; `seen` false one MUME could not show (darkness, fog), which is said only where
-## Room.Chars names nobody either. The lists then say so and take no click.
 func show_present_entries(people: Array[Dictionary], objects: Array[Dictionary], observed: bool = true, seen: bool = true) -> void:
 	var folk: Array[Dictionary] = []
 	var things: Array[Dictionary] = []
@@ -727,16 +862,11 @@ func show_present_entries(people: Array[Dictionary], objects: Array[Dictionary],
 			said = TOO_DARK
 		else:
 			things = thing_rows(objects)
-	# While the rows are the same (a fight's Room.Chars) the lists are left alone (RoomList.set_rows()), not redrawn or scrolled.
 	people_list.set_rows(folk, said)
 	things_list.set_rows(things)
 	_show_lists()
-	write_details() # its Who is here follows who comes and goes (FIX.466), not only a new room
+	write_details()
 
-## A blow that hit the player, by `actor` as MMapper.Combat.Event named them: the row of whoever fights the player
-## under that name pulses once (FEAT.25 decision 13); where no attacker's name answers, the first attacker's row,
-## since MUME's name for a blow and the room's for a figure may differ ("The orc" and "a big orc"). False where
-## nobody in the room fights the player.
 func note_hit(actor: String) -> bool:
 	var wanted: String = actor.strip_edges().to_lower().trim_prefix("the ").trim_prefix("a ").trim_prefix("an ")
 	var first: Variant = null
@@ -750,19 +880,13 @@ func note_hit(actor: String) -> bool:
 			return people_list.pulse(row.get("key"))
 	return first != null and people_list.pulse(first)
 
-## Which of the lists stand: each only while it has rows, or the people's while they say a line in their place.
 func _show_lists() -> void:
 	things_list.visible = not things_list.rows.is_empty()
 	people_list.visible = not people_list.rows.is_empty() or not people_list.message.is_empty()
-	# The height the two share goes by their rows, so that a card grown to hold them all (wanted_height()) has each
-	# whole, and a shorter one cuts both alike.
 	for list: RoomList in [people_list, things_list]:
 		list.size_flags_stretch_ratio = maxf(list.natural_height(), list.line_height())
 	update_minimum_size()
 
-## The lists as they read, one row to a line, the people and then the things: "big orc · fighting you · orc",
-## "A torch lies here ×2", "chest · locked"; or the one line they say instead. What is read, whether or not the
-## description has their place.
 func present_text() -> String:
 	var parts: PackedStringArray = []
 	for list: RoomList in [people_list, things_list]:
@@ -770,22 +894,13 @@ func present_text() -> String:
 			parts.append(list.text())
 	return "\n".join(parts)
 
-## Whether the lists are on the card: not in a room with nobody and nothing in it.
 func present_shown() -> bool:
 	return people_list.visible or things_list.visible
 
-## How many rows each list has in sight whole, and how many it has: {"people": [in sight, all], "things": [...]}.
 func rows_shown() -> Dictionary:
 	return {"people": [people_list.rows_in_sight() if people_list.visible else 0, people_list.rows.size()],
 		"things": [things_list.rows_in_sight() if things_list.visible else 0, things_list.rows.size()]}
 
-## A figure of the room as its row takes it: its Room.Chars record with its `id`, and what the row needs that the
-## record does not say by itself -- `target` the word its verbs will use (RoomChars.exact_for()), `fighting_name`
-## whom it fights where MUME gave an id, `mount_name` what it rides, `rider_name` who rides it ("you" for the
-## player's own mount), `verdict` the friend rules' verdict on it, `other_side` whether, the mob database saying
-## nothing of its side, its name says it is of the other one (an orc, to a man), and `role` what it keeps
-## ("innkeeper", or ""). `opponent` is the Room.Chars id of whoever the player fights, as FriendRules takes it.
-## The caller may add `unexamined` (RoomOccupants.unexamined()): its row then ends in the muted mark (FEAT.125).
 static func person_entry(chars: RoomChars, id: int, friends: FriendRules = null, group: GroupState = null, opponent: int = -2,
 		role: String = "") -> Dictionary:
 	var mob: Dictionary = chars.occupants[id]
@@ -809,9 +924,6 @@ static func person_entry(chars: RoomChars, id: int, friends: FriendRules = null,
 			entry["rider_name"] = "you" if rider == RoomChars.PLAYER else RoomChars.bare_name(chars.occupants.get(rider, {}))
 	return entry
 
-## A figure's row (RoomList): its name in its side's colour, one state, and the word its verbs will use where that
-## says more than the name does ("2.orc", "orc" for a big orc, a label): not where it only repeats the name
-## ("gandalf" after Gandalf, "bree-lander" after Bree-lander).
 static func person_row(mob: Dictionary) -> Dictionary:
 	var id: Variant = mob.get("id")
 	var state: Array = person_state(mob)
@@ -824,14 +936,10 @@ static func person_row(mob: Dictionary) -> Dictionary:
 		"state_colour": state[1], "word": word if word != named.to_lower() else "", "sentence": person_sentence(mob),
 		"attacker": attacker}
 
-## MUME's own sentence for a figure, as the room's text has it ("A big orc is here, fighting YOU!"), which its row
-## shows in place of the name and state where MUME gave one (§4: "original occupant/object sentences"); "" for none.
 static func person_sentence(mob: Dictionary) -> String:
 	var given: Variant = mob.get("desc")
 	return AnsiText.strip(str(given)).strip_edges() if given is String else ""
 
-## What a figure's row calls it: its name without MUME's decoration ("big orc", "Gandalf"), or, where none can be
-## made, MUME's sentence for it, which the row cuts to its width.
 static func person_name(mob: Dictionary) -> String:
 	var bare: String = RoomChars.bare_name(mob)
 	if not bare.is_empty():
@@ -839,19 +947,12 @@ static func person_name(mob: Dictionary) -> String:
 	var given: Variant = mob.get("desc")
 	return AnsiText.strip(str(given)).strip_edges() if given is String else ""
 
-## Whose a figure is, for its name's colour. The first that holds: HOSTILE, the one fighting the player, one of
-## the other side (by the mob database, else by its name), an enemy's player, one marked a foe by hand; KEEPER,
-## one with a role; FRIEND, the player's own people by FriendRules' verdict: the group, the followers, the own
-## mount, a friend marked by hand (FRIEND_REASONS); NEUTRAL, anyone else -- the townsfolk and players of the own
-## side too (the user, 2026-10-02: green only for your group, friends and followers, not everyone the friend
-## rules call your side).
 static func person_side(mob: Dictionary) -> String:
 	if RoomChars.fights_you(mob):
 		return HOSTILE
 	var verdict: Dictionary = mob.get("verdict", {}) if mob.get("verdict") is Dictionary else {}
 	var type: String = RoomChars.kind(mob)
 	if type.is_empty() and RoomChars.is_player(mob):
-		# Asterisks and no type: MUME wraps the names of enemies' players in them.
 		type = RoomChars.TYPE_ENEMY
 	var reason: String = str(verdict.get("reason", ""))
 	var friend: bool = str(verdict.get("verdict", "")) == FriendRules.FRIEND
@@ -889,9 +990,6 @@ static func ridden_by_another(mob: Dictionary) -> bool:
 		return false
 	return not RoomChars.fights_you(mob) and not RoomChars.in_combat(mob)
 
-## The things' rows (RoomList), in MUME's order, dim: alike ones as one row with how many it stands for
-## ("torch ×3", its key the first one's index: any one will do); a container never merged, with what is known
-## of it as its state ("chest · locked") and, where it differs from its name, the word its verbs take ("2.chest").
 static func thing_rows(objects: Array[Dictionary]) -> Array[Dictionary]:
 	var rows: Array[Dictionary] = []
 	var merged: Dictionary[String, int] = {}
@@ -924,8 +1022,6 @@ static func thing_rows(objects: Array[Dictionary]) -> Array[Dictionary]:
 			rows[merged[named]]["tail"] = " ×%d" % totals[named]
 	return rows
 
-## What a thing's row calls it: MUME's name for it without its article ("long sword"); for a container MUME
-## gave no name, the word it answers to ("chest", "corpse"); else its line in the room, which the row cuts.
 static func thing_name(object: Dictionary) -> String:
 	var given: Variant = object.get("name")
 	if given is String and not (given as String).strip_edges().is_empty():
@@ -935,22 +1031,11 @@ static func thing_name(object: Dictionary) -> String:
 	var line: Variant = object.get("line")
 	return AnsiText.strip(str(line)).strip_edges().trim_suffix(".") if line is String else ""
 
-## One entry per way out, as {"direction", "door", "door_name", "open", "flags"}, `flags` being the short words
-## ExitSigns.flag_words() gives. Two lines on the card, the first always there, the second only where there is
-## a secret door (door_line()), and a third, the map's raw flags, in the Details window while the Developer menu is on:
-##
-##   Exits: north, [east], (west), down
-##   w: stone              (w is a secret door)
-##   Flags: climb:d · random:n,w · nobreak:e
-##
-## The exits line is only the ways out, the way MUME writes them: a door in square brackets while it is shut and in
-## parentheses while it is open, a way into a deathtrap in the danger colour. A known door is always on it, a secret
-## ("hidden") one too, shut or open (HUD v1 round 4; the user, 2026-10-11, at 13787 A Large Tent, which read "Exits:
-## none": "There is an exit, it is a door. It must be shown in the exits like this [West]. If the door is open (West)");
-## Discovery mode leaves out, before this, only what has not been discovered (DiscoveryPolicy.exit_said()). What a door
-## is called is under it, never on it, so the line the next keystroke depends on reads at a glance. `notes` (RoomNotes.of()) and
-## `free_travel` fill the Drawn and Missing lines under the doors (RoomNotesLines).
 func show_exits(entries: Array[Dictionary], notes: Dictionary = {}, free_travel: bool = false) -> void:
+	_last_exits = entries.duplicate(true)
+	_exit_meta_entries.clear()
+	for entry: Dictionary in entries:
+		_exit_meta_entries[str(entry.get("direction", "")).to_lower()] = entry
 	var line: String = exit_line(entries)
 	exits.text = "Exits: " + (line if not line.is_empty() else ("none" if not entries.is_empty() else "none mapped"))
 	doors.text = door_line(entries)
@@ -958,53 +1043,50 @@ func show_exits(entries: Array[Dictionary], notes: Dictionary = {}, free_travel:
 	exit_flags.text = flag_line(entries)
 	exit_flags.visible = developer and not exit_flags.text.is_empty()
 	notes_lines.show(notes, free_travel, developer)
+	if is_modern_active():
+		_rebuild_modern_exits()
+	_apply_room_view_mode()
 	update_minimum_size()
 
-## How a direction is written after a door's name or a flag, as MUME's commands take it.
 const SHORT: Dictionary = {"north": "n", "east": "e", "south": "s", "west": "w", "up": "u", "down": "d"}
-## The order the flags line gives the flags in, the dangers first; a word not here comes last, in the
-## order the exits give it. `rooms` stands for "2 rooms" and the like.
 const FLAG_ORDER: PackedStringArray = ["deathtrap", "oneway", "fall", "damage", "noflee", "guarded", "noride",
 	"climb", "random", "special", "flow", "hidden", "needkey", "noblock", "nobreak", "nopick", "nobash",
 	"delayed", "action", "rooms", "unmapped"]
-## Flags written in the warning colour; deathtrap has the danger colour, and the rest are dim.
 const WARNING_FLAGS: PackedStringArray = ["oneway", "fall", "damage", "noflee", "guarded"]
 
-## The exits as the room's flow writes them, in BBCode, MUME's way: "north, [east], (west), down". A secret door is
-## written as any door (round 4).
 static func exit_line(entries: Array[Dictionary]) -> String:
 	var parts: PackedStringArray = []
 	for entry: Dictionary in entries:
-		var word: String = AnsiText.escape(str(entry["direction"]).to_lower())
+		var dir: String = str(entry["direction"]).to_lower()
+		var word: String = AnsiText.escape(dir)
 		var flags: PackedStringArray = entry.get("flags", PackedStringArray())
 		var colour: Color = HudStyle.ink(null, &"text")
 		var opened: bool = bool(entry.get("open", false))
-		# MUME's own way of writing a door on the exits line: in square brackets while it is shut, in parentheses while
-		# it is open. A door is shut until the game says otherwise.
 		if bool(entry.get("door", false)):
 			word = ("(%s)" if opened else "[lb]%s[rb]") % word
 		if "deathtrap" in flags:
 			colour = HudStyle.ink(null, &"danger")
-		parts.append(word if colour == HudStyle.ink(null, &"text") else "[color=#%s]%s[/color]" % [colour.to_html(false), word])
+		var coloured: String = word if colour == HudStyle.ink(null, &"text") else "[color=#%s]%s[/color]" % [colour.to_html(false), word]
+		parts.append("[url=exit:%s]%s[/url]" % [AnsiText.escape(dir), coloured])
 	return ", ".join(parts)
 
-## The secret doors by name, each after the way it is in, "n: slab, u: door"; "" where no way out has one. Only
-## secret doors (the map's "hidden" exit flag; FEAT.27, the user, 2026-10-15): an ordinary door already reads as
-## [north]/(north) on the exits line, so this narrows round 4's "every door by name". A secret door the map gives no
-## name is "door"; its listing, discovered or not, is Discovery mode's to hide, and nothing marks it secret: no Secret
-## heading (§4).
 static func door_line(entries: Array[Dictionary]) -> String:
 	var parts: PackedStringArray = []
 	for entry: Dictionary in entries:
 		if not bool(entry.get("door", false)) or not "hidden" in (entry.get("flags", PackedStringArray()) as PackedStringArray):
 			continue
+		var dir: String = str(entry["direction"]).to_lower()
 		var name: String = str(entry.get("door_name", "")).strip_edges()
-		parts.append("%s: %s" % [SHORT.get(str(entry["direction"]), str(entry["direction"])),
-			AnsiText.escape(name if not name.is_empty() else "door")])
+		var display: String = "%s: %s" % [SHORT.get(dir, dir), AnsiText.escape(name if not name.is_empty() else "door")]
+		parts.append("[url=door:%s]%s[/url]" % [AnsiText.escape(dir), display])
 	return ", ".join(parts)
 
-## The flags of all the ways out, each once with the ways that have it, "Flags: climb:n,e · random:s";
-## "" where none has any.
+static func _has_warning_flag(flags_arr: PackedStringArray) -> bool:
+	for f: String in flags_arr:
+		if f in WARNING_FLAGS:
+			return true
+	return false
+
 static func flag_line(entries: Array[Dictionary]) -> String:
 	var ways: Dictionary[String, PackedStringArray] = {}
 	var seen: PackedStringArray = []
@@ -1026,14 +1108,11 @@ static func flag_line(entries: Array[Dictionary]) -> String:
 		parts.append("[color=#%s]%s:%s[/color]" % [colour.to_html(false), AnsiText.escape(flag), ",".join(ways[flag])])
 	return "Flags: " + " · ".join(parts)
 
-## Where a flag comes in the flags line: by FLAG_ORDER, then as the exits gave it.
 static func flag_rank(flag: String, seen: PackedStringArray) -> int:
 	var key: String = "rooms" if flag.ends_with(" rooms") else flag
 	var at: int = FLAG_ORDER.find(key)
 	return (at if at >= 0 else FLAG_ORDER.size()) * 100 + seen.find(flag)
 
-## The exits as plain text, the way they read: the exits line and the doors' line under it where it is shown, and the
-## flags line (the Details window's) while the Developer menu is on, one to a line.
 func exits_text() -> String:
 	var shown: PackedStringArray = [exits.get_parsed_text()]
 	for line: RichTextLabel in [doors, notes_lines.drawn, notes_lines.missing, notes_lines.read, exit_flags]:
@@ -1041,14 +1120,14 @@ func exits_text() -> String:
 			shown.append(line.get_parsed_text())
 	return "\n".join(shown)
 
-## A passing message -- a blocked step, a missing exit -- under the exits, where the eye already is.
 func show_notice(text: String, seconds: float = NOTICE_SECONDS) -> void:
+	if not show_notices and not text.is_empty():
+		return
 	notice.text = text
 	notice.visible = not text.is_empty()
 	notice.modulate.a = 1.0
 	_notice_left = seconds
 
-## Its frame's work, named in the long-frame log (FrameBudget.begin()).
 func _process(delta: float) -> void:
 	FrameBudget.begin(&"hud.info_bar")
 	process_frame_work(delta)

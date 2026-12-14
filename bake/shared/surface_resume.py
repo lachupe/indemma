@@ -3,9 +3,9 @@ stage 2 does not stamp the rooms nor solve the surface again (FEAT.107).
 
 A release bakes twice (bake/release.sh): stage 1 the land without ledges, stage 2 the same inputs with the ledges' courses the
 client planned on stage 1's land. The courses count only in surface_bake.build()'s notch (notch_ledges(), after the crags and the blades)
-and in what follows it, so everything build() does before the notch is the same in both stages: about 120 s of stage 2. A release (world_bake.py --tile-pieces) keeps that state in bake/shared/paths.py bake_keep(), beside the
-checkout's piece store, and reads it back when the key matches: stage 2 of the same release, and every later bake of the same inputs; then
-runs the notch and the rest as before. fine_stage.fine_stamp() (the rooms stamped, settled, the hand's floors, the mountains' field: about
+and in what follows it, so everything build() does before the notch is the same in both stages: about 120 s of stage 2. Stage 1 (step 5, world_bake.py --keep) keeps that state in its
+out/keep and stage 2 (step 7, --kept) reads it back from its in/keep when the key matches (Keep: a miss fails stage 2, which never makes
+stage 1's state again); then runs the notch and the rest as before. fine_stage.fine_stamp() (the rooms stamped, settled, the hand's floors, the mountains' field: about
 60 s) is kept the same way in DIR/stamp. The bytes are the same: the state is a pickle of exact values (the grid in float32, the cut bits,
 the water, the held points, the tiles' stats and the fork context surface_bake's modules read, the SurfaceContext), restored into the same objects.
 
@@ -25,6 +25,7 @@ import json
 import os
 import pickle
 import sys
+from typing import NamedTuple
 
 import numpy as np
 
@@ -34,6 +35,130 @@ PROJECT = os.path.dirname(os.path.dirname(HERE))
 TOOLS = os.path.join(PROJECT, "tools")
 KEEP = 1
 VERSION = b"surface-resume 4"
+
+
+STORE_KINDS = ("land_keep.surface", "land_keep.stamp")
+STORE_BY = "land.keep"
+CHUNK_BYTES = 64 * 1024 * 1024
+
+
+class NotKept(RuntimeError):
+    """A step that reads a state only (Keep.fixed) found none under its key: the step before it did not make this state."""
+
+
+class StoreKeep(NamedTuple):
+    slot: str = "surface"
+    fixed: bool = False
+    store_path: str | None = None
+
+    def kind(self):
+        return "land_keep." + self.slot
+
+    def within(self, name):
+        return self._replace(slot=name)
+
+    def load(self, key, parts=None, say=None):
+        from bake.shared import code_ran, paths, reads
+        from bake.shared.store import NoStore, Store
+        kind = self.kind()
+        path = self.store_path or paths.bake_store()
+        try:
+            store = Store(path, create=False)
+        except NoStore:
+            if self.fixed:
+                raise NotKept("store %s holds no %s state under %s" % (path, kind, key[:12]))
+            return None
+        try:
+            tx = store.reader()
+            meta = tx.get(kind, "meta")
+            if not isinstance(meta, dict) or meta.get("key") != key:
+                if parts is not None and say is not None:
+                    before = meta.get("parts") if isinstance(meta, dict) else None
+                    if isinstance(before, dict):
+                        differ = sorted(name for name in set(before) | set(parts) if before.get(name) != parts.get(name))
+                        why = "changed since %s: %s" % (str(meta.get("key", ""))[:12], ", ".join(differ) or "nothing")
+                    else:
+                        why = "nothing kept before"
+                    say("  %s: no state kept under %s; %s" % (self.slot, key[:12], why))
+                state = None
+            else:
+                seen = meta.get("reads")
+                moved = [read[1] for read in seen if not reads.unchanged([read])] if seen else []
+                recorded = meta.get("code")
+                if moved:
+                    if say is not None:
+                        say("  %s: the state under %s read files that changed: %s" % (self.slot, key[:12], ", ".join(moved[:4])))
+                    state = None
+                elif not code_ran.hit(recorded):
+                    if say is not None:
+                        say("  %s: the state under %s was made by other code: %s" % (
+                            self.slot, key[:12], ", ".join(code_ran.changed_files(recorded)[:4]) if recorded else "no code recorded"))
+                    state = None
+                else:
+                    n = int(meta["chunks"])
+                    chunks = []
+                    for i in range(n):
+                        chunk = tx.get_bytes(kind, "pkl:%d" % i)
+                        if chunk is None:
+                            chunks = None
+                            break
+                        chunks.append(chunk)
+                    if chunks is None:
+                        state = None
+                    else:
+                        data = b"".join(chunks)
+                        expected = int(meta.get("bytes", len(data)))
+                        state = pickle.loads(data) if len(data) == expected else None
+        finally:
+            store.close()
+        if state is None and self.fixed:
+            raise NotKept("store %s holds no %s state under %s: stage 1 keeps it (--keep-store), stage 2 reads it only (--kept-store)" % (path, kind, key[:12]))
+        return state
+
+    def save(self, key, state, parts=None, reads=None, code=None):
+        if self.fixed:
+            raise NotKept("store %s is read only (--kept-store): no state is kept there" % self.kind())
+        from bake.shared import paths
+        from bake.shared.store import Store
+        kind = self.kind()
+        data = pickle.dumps(state, protocol=pickle.HIGHEST_PROTOCOL)
+        chunks = [data[i:i + CHUNK_BYTES] for i in range(0, len(data), CHUNK_BYTES)] or [b""]
+        meta = {"key": key, "parts": parts, "reads": reads, "code": code, "chunks": len(chunks), "bytes": len(data)}
+        store = Store(self.store_path or paths.bake_store())
+        try:
+            with store.tx() as tx:
+                tx.put(kind, "meta", meta, STORE_BY)
+                keep_keys = {"meta"}
+                for i, part in enumerate(chunks):
+                    k = "pkl:%d" % i
+                    keep_keys.add(k)
+                    tx.put_bytes(kind, k, part, STORE_BY)
+                for old in tx.keys(kind):
+                    if old not in keep_keys:
+                        tx.remove(kind, old, STORE_BY)
+        finally:
+            store.close()
+
+
+class Keep(NamedTuple):
+    """Where a release step keeps its states (tile_keep.resume_of()): stage 1 in its out/ (`fixed` False: it makes and keeps them), stage 2
+    from its in/ (`fixed`: it reads them only, and a miss is NotKept, never stage 1's work made again)."""
+    folder: str
+    fixed: bool = False
+
+    def within(self, name):
+        return self._replace(folder=os.path.join(self.folder, name))
+
+    def load(self, key, parts=None, say=None):
+        state = load(self.folder, key, parts, say)
+        if state is None and self.fixed:
+            raise NotKept("%s holds no state under %s: stage 1 keeps it (world_bake.py --keep), stage 2 reads it only (--kept)" % (self.folder, key[:12]))
+        return state
+
+    def save(self, key, state, parts=None, reads=None, code=None):
+        if self.fixed:
+            raise NotKept("%s is read only (--kept): no state is kept there" % self.folder)
+        save(self.folder, key, state, parts, reads=reads, code=code)
 
 
 def parts_of(inputs, mode, tiles):

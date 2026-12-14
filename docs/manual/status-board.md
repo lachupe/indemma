@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-12
+checked: 2026-12-13
 ---
 # The status board
 
@@ -13,13 +13,14 @@ messages follow [ADR 0345](../adr/0345-the-status-page-takes-the-user-s-acceptan
 
     tools/status.py board              the whole board
     tools/status.py lost               the lost items alone, 30 rows each
+    tools/status.py priorities [--apply]   the priorities the user set on the page that the records here lack; --apply writes them
 
 The board fetches origin and the state store first (`--no-fetch` skips both). Its blocks:
 
 - **waits on you** includes questions from sessions addressed to `user` or `all`, tickets with open questions,
   tickets at stage `user`, and tickets with `needs-decision` or an explicit `blocked_on: user` marker. A ticket
   question section with only `None.` is empty.
-- **tickets**: map edits, fixes, features and perf tickets by pipeline stage; in flight are only tickets with a stage, an open ticket without one is *not started* (its own grey column), read from the records on origin/main.
+- **tickets**: map edits, fixes, features and perf tickets by pipeline stage; *Open* counts only records with status `open` and no stage, *Set aside* the stage-less ones that are parked, blocked or wait on review or verification, and under the table *Open tickets* lists the open tickets by priority (40 a kind, a priority choice on each row); in flight are only tickets with a stage, an open ticket without one is *not started* (its own grey column), read from the records on origin/main.
   The three kinds of tested are three columns: `package` (the gate passed), `user` (picture-verified after the
   landing), `closed` (accepted).
 - **machines**: each machine's last snapshot (its place, memory, disk, the running package, the queue, the recorded jobs).
@@ -93,16 +94,52 @@ sent reads **you**.
 | Landings | branches landed per day and the last landings with their changelog lines, beside the queue (waiting, in progress, landed) |
 | Tracks and topics | the tracks and topics of docs/plan/goals.md, each opening into its tickets on a 60-day line, and the session cards with their backlogs |
 
+Priority: every ticket row (session backlogs, the tickets of a track or topic, Acceptance, the ticket rows of waits on
+you) shows P0 P1 P2 P3 with the record's priority pressed. A click writes one `priority` event as the user, addressed to
+the ticket's owner (the coordinator when it has none), which the owner reads with `tools/status.py answers`; the asked
+priority is marked *pending* at once. The record stays the only source: a session runs `tools/status.py priorities
+--apply` on a branch, which writes each pending request through `tools/task_index.py set ID --priority=PN`, commits the
+records and hands the branch over as records only (`land.sh --no-tests`). The mark stays while the record on main still
+says what it said at the click and goes once the landing moved it (to the asked priority or, by a later call, another);
+a click on the record's own priority takes a pending request back. Pick order follows the record: `task_index.py list`
+and each session's backlog sort by it.
+
+Quick message: each session card has a one-line box; Enter or Send posts a plain message (not a question) to that
+session through the same path as the form below, and "sent" shows beside it. No answer is needed; the session's waiter
+wakes it within about a minute (see "Waking a session").
+
 Sending: the form takes To (a session's name, a role, a machine or `all`; the list suggests the known ones), an optional
-topic and about, and the text. Reply on an entry answers in its thread (the receiver is its author); Answer on a
+topic and about, and the text. Every entry on the served page carries its own reply field; a question waiting on you also has one button per option and **You decide**, each sending the answer at once (the Answer button still opens the long form). Reply on an entry answers in its thread (the receiver is its author); Answer on a
 question addressed to you closes it. The page writes these through `tools/status_messages.py` (post, respond, ack), the
 functions `say`, `answer`, `reply` and `ack` use, with you as the author (`actor: user`), and the receiver reads them
 with `tools/status.py inbox`. A click on the Acceptance tab is an event (`answered`, `delegated`, `talk`, `verdict`)
 addressed to the ticket's owner (the coordinator when it has none), read with `tools/status.py answers`; Accept and Not
 yet also write a results file for `tools/accept.py apply`, the one path that changes a record.
 
-When served it refreshes every 15 seconds, but not while you type in a field or look at an enlarged picture. **Pause**
-stops it, **Resume** restarts it, **Refresh now** reads everything again at once. The machine serving the page is read
+### A session's output
+
+**Output** on a session card opens, in a new tab, `/session/<id>` (`tools/status_transcript.py`): the recent part of
+that Claude Code session's transcript, the last 200 entries, newest at the bottom: your prompts, Claude's replies, a
+message another session sent it, and each tool call as one folded line (name and a short input; a click shows the
+result, cut at 800 characters). Thinking, signatures, hooks, system reminders and subagent work are not shown. The view
+polls every 4 seconds (10 for a transcript read over ssh) and follows new lines while you are at the bottom; scrolled
+up, it stays where you are. The box at the bottom sends the session a board message (the same `/say` post as the form);
+the session's waiter wakes it (see "Waking a session"). **Open in Claude** links to
+`https://claude.ai/code/<session_...>`, the Remote Control id the session's record holds (`bridgeSessionId`, carried in
+the machine snapshot as `bridge`); there you can type a prompt that starts a turn.
+
+Where it reads: the board names a session by its id, the uuid of its record in `~/.claude/sessions/`, and its transcript
+is `projects/<folder>/<id>.jsonl` beside it. Only an id of a session on the board is served; the address never names a
+file. A session of the machine serving the page is read from its last 4 MB; on the edit machine, a session of the test
+machine is read over ssh through `TEST_HOST` (`tail` of the same file, 20 s timeout); the test machine has no way to the
+edit machine, so there the view of an edit-machine session says it is not reachable. The view answers only a Host that
+is `localhost` or an address with this port (as posts do), so a rebound name cannot read a transcript.
+
+When served it refreshes every 15 seconds without reloading: it fetches the page and swaps only the sections that
+changed, and keeps what you opened (every expandable part has an id made from what it shows), the tab, the scroll, the
+focus and what you typed. While text is selected, a field has focus or holds text, or a picture is enlarged, it waits and
+refreshes right after. What you opened also survives **Refresh now** and a reload. **Pause** stops it, **Resume**
+restarts it, **Refresh now** reads everything again at once. The machine serving the page is read
 live; tickets, branches and the other machines are reused for up to a minute.
 
 The server listens on 127.0.0.1:8583 by default. It takes a post only with the token of the page it served, a Host that
@@ -110,7 +147,8 @@ is `localhost` or an address (never a name, so a rebound name is refused) with t
 browser sends one) of that Host, no cross-site fetch mark and one valid Content-Length of a JSON body; "mark read" takes
 only your own unread messages; nothing in a message is run. From another device, forward the same port over ssh
 (`ssh -L 8583:127.0.0.1:8583 HOST`, then open http://127.0.0.1:8583/ there; another local port is refused for posts). `--bind` opens it to a network and is for a
-private one only, since the page has no login. Long runs go through `tools/job.sh start status-page -- ...`.
+private one only, since the page has no login: anyone who reaches it can read every listed session's output, tool
+results included. Long runs go through `tools/job.sh start status-page -- ...`.
 
 ## The lost items
 
@@ -140,9 +178,9 @@ The recipient can answer in free text or use `reply` to ask for clarification wh
 An answer records the sender and time and closes the question. If two machines answer before syncing, the first
 answer in event order closes it and both responses are shown.
 
-Use the printed ID to reply to a message, note, question or response. When replying to someone else, the reply goes
+Answer a message with `reply ID TEXT` (a question with `answer ID TEXT`), never with a new `say` that names the ID in its text: only a reply joins the thread on the page's Communication tab, and a `say` starts a thread of its own. Use the printed ID to reply to a message, note, question or response. When replying to someone else, the reply goes
 to that entry's author. A follow-up to your own entry goes to its original audience, which is `all` for status notes.
-`inbox` and the session hooks show addressed
+`inbox` shows addressed
 open questions until answered and unread messages or replies for seven days. A directed message is read after its
 first acknowledgement. Broadcasts are acknowledged per session. `ack` records reading and leaves a question open.
 The `lost` command lists directed questions that have awaited an answer for half an hour and directed messages,
@@ -154,6 +192,39 @@ entries by topic or sender, including the responses to every matching entry. Use
 
 The channel between the machines (`tools/channel.sh`) and SendMessage stay in use until these have run for a day on
 both machines.
+
+## Waking a session
+
+FEAT.608 ([ADR 0353](../adr/0353-a-session-keeps-a-board-waiter-and-cannot-stop-with-a-message-unread.md)). The hooks
+show the board only when a session takes a turn, and a session at its prompt takes none. So each session keeps a waiter:
+
+    tools/status.py wait [--minutes=110]
+
+It ends as soon as a message or question addressed to this session by name, role, machine or session id arrives (a
+broadcast to `all` never ends it), prints it, and the end of the background command starts the session's next turn.
+Messages already unread when it started do not end it. After `--minutes` without one it prints `status: no message;
+run the waiter again`. It checks every 20 seconds and pulls the state store at most once a minute per machine (a stamp
+in the store's `.git`). Its record, `<store>/.git/waiters/<session>` (PID and the process's start time), tells the
+hooks whether the session has a live waiter; a newer waiter for the same session makes the older one end.
+
+- **A Claude session** starts it as a background command (`run_in_background`, timeout 7200000 ms) and starts it again
+  each time it ends.
+- **A session without background commands** (Neon/agy, Codex) runs `tools/status.py wait --minutes=5` between steps and
+  never sleeps longer than 5 minutes in one command, so neither the board nor the user waits longer than that.
+
+The hooks enforce it:
+
+- **Turn start** (`SessionStart`, `UserPromptSubmit`): messages to this session first, in full; broadcasts of the
+  last 6 hours in full; older unread broadcasts as one count line; then, when no waiter runs, the line that says to
+  start one.
+- **Turn end** (`Stop`): Claude Code shows a Stop hook's output to the model only when the hook blocks the stop, so
+  `beat` blocks it, with the reason, when a message to this session is unread or no waiter runs. It never blocks a
+  stop Claude Code is already continuing because of a Stop hook (`stop_hook_active`), so a session gets one reminder,
+  not a loop. Broadcasts never block.
+
+`say` and `ask` refuse a receiver no session holds now and list the ones that exist: each session's current name (the
+machine snapshot's, else its latest event's), its latest `hello` role and its session id, for sessions seen in the last
+36 hours, plus every machine, `all` and `user`. A session renamed since keeps no old name.
 
 ## State notes of a session
 
@@ -188,14 +259,15 @@ it failed. A machine writes only its own files, so a rebase on another machine's
 | `message` | `say`, `ask`, `answer`, `reply`, and the page's Communication tab (as the user) | receiver, text and ID, plus a question's options or a response's parent ID |
 | `ack` | `tools/status.py ack ID...`, the page's "Mark read" | the messages its session (or the user) has read |
 | `answered`, `delegated`, `talk`, `verdict` | the page's Acceptance tab, on the user's click | the ticket, the question, the user's words, the owner it is addressed to |
+| `priority` | the page's P0-P3 control, on the user's click | the ticket, the asked priority, the record's priority at the click (`from`), the owner it is addressed to |
 | `note` | `tools/status.py note --topic=TOPIC TEXT` | a session's state note on a topic |
 | `hello` | a session, once: `tools/status.py hello --role=ROLE --topics=A,B` | its role and the topics it leads |
 
 Every event carries the time, the machine, the session that ran the tool, and the branch and commit of the folder it
 ran in. A tool run in a repository whose origin is not the project's writes nothing.
 
-The snapshot is written by `tools/status.py beat`, which the session hooks call when a session starts, when the user
-sends a prompt and when a turn ends (`tools/status.py setup --hooks` adds them to the settings of the folder the sessions start in); it writes at
+The snapshot is written by `tools/status.py beat`, which the session hooks call when a session starts, when a turn
+starts and when a turn ends (`tools/status.py setup --hooks` adds them to the settings of the folder the sessions start in); it writes at
 most once in two minutes and lists the worktrees at most once in half an hour.
 
 ## A new machine

@@ -1,10 +1,11 @@
 from __future__ import annotations
 
+import ctypes
 import math
 
 import numpy as np
 
-from bake.shared import plate_rim
+from bake.shared import native, plate_rim
 from bake.shared import way_shape as ws
 from bake.shared.way_shape import F, snapped
 from bake.ways import room_slots as rs
@@ -25,6 +26,18 @@ def small_kind(finish, door=False):
     if finish == ws.FINISH_NATURAL and not door:
         return {"way": SMALL_NATURAL, "size": small_hole()}
     return {"way": SMALL_KIND, "size": ws.size(SMALL_KIND)}
+
+
+def small_plate_reach():
+    most = 0.0
+    for small in (small_kind(ws.FINISH_NATURAL), small_kind(ws.FINISHED)):
+        size = small["size"]
+        outline = opening_outline({"way": small["way"], "size": [float(size[0]), float(size[1])], "at": [0.0, 0.0]}, (0.0, 0.0))
+        x, y = F(outline[0]), F(outline[1])
+        ex, ey = F(x + F(outline[2])), F(y + F(outline[3]))
+        for cx, cy in ((x, y), (ex, ey), (x, ey), (ex, y)):
+            most = max(most, float(F(np.sqrt(F(F(cx * cx) + F(cy * cy))))))
+    return most + plate_rim.HOLE_MARGIN
 
 
 def max_radius(plate):
@@ -55,6 +68,24 @@ def clear_at(placed, p):
 
 
 def nearest_opening(plate, outline, spot, room, half, people):
+    kernel = native.plate_fit()
+    if kernel is None:
+        return nearest_opening_loop(plate, outline, spot, room, half, people)
+    c = plate["c"]
+    inward = plate_rim.angle_of(c[0] - spot[0], c[1] - spot[1])
+    reach = float(distance(c, spot)) + room
+    rim = np.ascontiguousarray(plate["r"], np.float64)
+    ring, k, out = ctypes.c_double(HOLE_STEP), ctypes.c_int64(0), (ctypes.c_float * 2)()
+    while kernel(native.ptr(rim), len(rim), c[0], c[1], spot[0], spot[1], outline[0], outline[1], outline[2], outline[3], inward, room, reach,
+                 half, ctypes.byref(ring), ctypes.byref(k), out):
+        p = (F(out[0]), F(out[1]))
+        if not people or clear_at(people, p):
+            return p
+        k.value += 1
+    return None
+
+
+def nearest_opening_loop(plate, outline, spot, room, half, people):
     c = plate["c"]
     inward = plate_rim.angle_of(c[0] - spot[0], c[1] - spot[1])
     reach = float(distance(c, spot)) + room

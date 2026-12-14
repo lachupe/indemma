@@ -79,6 +79,21 @@ func run() -> void:
 
 	store.restore(Settings.USER, {})
 	app.start_view_mode = &""
+	app.camera_controller.set_mouse_sensitivity(1.65)
+	app.camera_controller.set_mouse_invert_x(true)
+	app.camera_controller.set_mouse_invert_y(true)
+	app.camera_controller.set_wheel_zoom_speed(1.4)
+	var saved_cam: Dictionary = store.find(&"camera").to.call()
+	store.find(&"camera").to.call()
+	app.camera_controller.set_mouse_sensitivity(1.0)
+	app.camera_controller.set_mouse_invert_x(false)
+	app.camera_controller.set_mouse_invert_y(false)
+	app.camera_controller.set_wheel_zoom_speed(1.0)
+	store.restore_one(&"camera", saved_cam)
+	check(is_equal_approx(app.camera_controller.mouse_sensitivity, 1.65)
+		and app.camera_controller.mouse_invert_x and app.camera_controller.mouse_invert_y
+		and is_equal_approx(app.camera_controller.wheel_zoom_speed, 1.4),
+		"camera mouse settings round-trip cleanly through Settings")
 	app.queue_free()
 	await settle(2)
 	if not failed:

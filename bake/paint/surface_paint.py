@@ -615,15 +615,20 @@ def paint_layers(C, workers, say=log, plates_of=None, pieces=None):
     for (y0, y1, x0, x1), block, way_block in (pieces.replayed if pieces is not None else ()):
         paint[y0 - j0:y1 - j0, x0 - i0:x1 - i0] = block
         ways[y0 - j0:y1 - j0, x0 - i0:x1 - i0] = way_block
-    if todo:
-        with piece_runner.pooled(workers, "paint_tiles", isolate=True) as pool:
-            for (y0, y1, x0, x1), block, way_block in pool.imap(paint_tile, todo, chunksize=4):
-                paint[y0 - j0:y1 - j0, x0 - i0:x1 - i0] = block
-                ways[y0 - j0:y1 - j0, x0 - i0:x1 - i0] = way_block
-                if pieces is not None:
-                    pieces.solved((y0, y1, x0, x1), block, way_block)
-    if pieces is not None:
-        pieces.finish()
+
+    def take(_job, painted):
+        (y0, y1, x0, x1), block, way_block = painted
+        paint[y0 - j0:y1 - j0, x0 - i0:x1 - i0] = block
+        ways[y0 - j0:y1 - j0, x0 - i0:x1 - i0] = way_block
+        if pieces is not None:
+            pieces.solved((y0, y1, x0, x1), block, way_block)
+    try:
+        piece_runner.as_done(paint_tile, todo, workers, take, "paint_tiles", isolate=True)
+        if pieces is not None:
+            pieces.finish()
+    finally:
+        if pieces is not None:
+            pieces.close()
     clock.lap("paint tiles")
     seconds = round(time.time() - t, 1)
     stats = paint_stats(paint, area)

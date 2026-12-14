@@ -6,9 +6,9 @@ from __future__ import annotations
 import math
 
 from bake.ways import deck_ends, ground_between, ground_ends, ground_look
-from bake.ways import vec32 as v
+from bake.shared import vec32 as v
 from bake.ways.ground_faces import SAMPLE
-from bake.ways.ground_reach import applies, side_toward
+from bake.shared.ground_reach import applies, side_toward
 
 SIDES = ("west", "north", "east", "south")
 

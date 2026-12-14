@@ -4,8 +4,10 @@ once here and drawn by the land shader (world_terrain.gdshader, cover_codecs.gds
 
     python3 -m bake.surface.cover_stage WORLD [--map MAP]       write WORLD's cover.bin, cover.json and world.json `surface.cover`
     python3 -m bake.surface.cover_stage WORLD --rooms=ID,ID     print those rooms' records (no write)
+    python3 -m bake.surface.cover_stage --in=IN --out=OUT [--map MAP] [--stage world]
+                                                                release step 7c: the paint's fields merged, the final world.json and world.var
 
-It runs in the planes stage after the paint (world_bake.py planes_stage(), stage_clocks.after_planes()), on the rooms heights.json lays on the
+It runs after the paint (release step 7c; a world bake without release steps: world_bake.py planes_stage()), on the rooms heights.json lays on the
 land, and reads data/overlays/readings_land.json.gz (the lc-3 reading: cover base rows with shares, accents with a size, state) and
 data/vocab/cover_areas.json (the elf lands). The rules, each a function a test drives on made-up rooms:
 
@@ -59,6 +61,7 @@ import numpy as np
 from bake.shared import cover_codecs as cc
 from bake.surface import cover_field
 from bake.surface import desolation
+from bake.surface import paint_files
 from bake.surface import road_surfaces
 from bake.shared.common import log
 from bake.room_rules.room_facts.death_kind import is_fall
@@ -571,12 +574,14 @@ def map_rooms(mm, keys, heights, readings, box, elf, shores_out=None):
     return rooms, own, placed, bloom, census
 
 
-def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, write=True, rooms_out=None, field_step=None, workers=None):
+def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, write=True, rooms_out=None, field_step=None, workers=None, out=None,
+        paint=None, given=None):
     """The cover map of the world folder `world` (a path or a WorldFolder): cover.bin, cover.json and world.json `surface.cover` written where
-    `write`. Returns the census."""
+    `write`, into `out` (a release step's out/; `world` itself unless given). `paint`: the paint's world.json fields to merge
+    (paint_files.merge_entry(); None: world.json has them). Returns the census."""
     from bake.inputs import room_reading as rr
-    from bake.shared.world_io import as_folder
-    world = as_folder(world)
+    from bake.shared.world_io import WorldFolder, as_folder
+    world = WorldFolder(world, out=out, given=given) if out else as_folder(world)
     meta = world.load("world.json")
     box = meta["box"]
     shape = (box["north"] - box["south"] + 1, box["east"] - box["west"] + 1)
@@ -644,6 +649,8 @@ def run(world, map_path, readings_path=READINGS, areas_path=AREAS, say=log, writ
                "census": {k: v for k, v in census.items()}}
         world.dump("cover.json", doc, separators=(",", ":"))
         meta = world.load("world.json")
+        if paint is not None:
+            paint_files.merge_entry(meta, paint)
         meta["surface"]["cover"] = {"file": "cover.bin", "width": int(tex.shape[1]), "height": int(tex.shape[0]), "per_cell": T,
                                     "layout": "RGBA8, three texels a cell across (base, accent, region), rows north to south, deflated (bake/shared/cover_codecs.py)",
                                     **cc.specs()["cover"], "road": cc.specs()["road"]}
@@ -669,13 +676,39 @@ def ground_field(world, tex, box, step, workers, say):
     return cover_field.spec()
 
 
+def release(in_dir, out_dir, map_path, stage, say=log):
+    """Release step 7c: the cover map of the world in `in_dir` and world.json from the piece store (world_io.given_of()), the paint's world.json fields from the piece store (the paint step's,
+    paint_files.entry_of()), and the world's final world.json and its game twin world.var written into `out_dir` with cover.bin,
+    cover.json and ground_field.bin."""
+    from bake.shared import game_rows, world_io
+    from bake.shared.store import Store, store_path
+    store = Store(store_path(), create=False)
+    try:
+        reader = store.reader()
+        paint = paint_files.entry_of(reader, stage)
+        given = world_io.given_of(reader, stage, (world_io.META,))
+    finally:
+        store.close()
+    census = run(in_dir, map_path, say=say, field_step="cover_field." + stage, out=out_dir, paint=paint, given=given)
+    game_rows.write(os.path.join(out_dir, "world.json"))
+    return census
+
+
 def main(argv=None):
     from bake.shared import paths as store_paths
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("world", nargs="?", default=os.path.join(PROJECT, "data", "world"))
     ap.add_argument("--map", default=store_paths.map_path())
     ap.add_argument("--rooms", default="", help="room ids (comma separated) whose records to print; nothing is written")
+    ap.add_argument("--in", dest="in_dir", help="release step 7c: the step's in/ folder (the world as the world bake wrote it)")
+    ap.add_argument("--out", help="release step 7c: the step's out/ folder (the cover map, the ground field and the final world.json)")
+    ap.add_argument("--stage", default="world", help="release step 7c: the bake stage whose pieces it reads and writes")
     args = ap.parse_args(argv)
+    if args.in_dir:
+        if not args.out or args.rooms:
+            ap.error("--in goes with --out, without --rooms")
+        print(json.dumps(release(args.in_dir, args.out, args.map, args.stage), indent=1))
+        return
     records = {}
     census = run(args.world, args.map, write=not args.rooms, rooms_out=records)
     for rid in [r for r in args.rooms.split(",") if r]:

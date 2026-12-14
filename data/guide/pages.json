@@ -111,7 +111,7 @@
       "picture": "res://assets/guide/three_ways_to_see.webp",
       "settings": [
         {
-          "choices": "Settings/Interface/New characters start in"
+          "choices": "Settings/Camera & View/New characters start in"
         },
         {
           "tick": "view.third_mouse_look"
@@ -257,10 +257,10 @@
       "id": "choose_your_look",
       "chapter": "yours",
       "headline": "Inks for the windows",
-      "footer": "A palette for every window and the HUD. Pick one; you can change it any time in Settings › Interface.",
+      "footer": "A palette for every window and the HUD. Pick one; you can change it any time in Settings › Interface & HUD.",
       "settings": [
         {
-          "choices": "Settings/Interface/Palette"
+          "choices": "Settings/Interface & HUD/Palette"
         }
       ]
     },

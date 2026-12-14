@@ -209,19 +209,19 @@ class Record(Fixture):
             self.assertEqual(story_cache.lookup(folder, self.base(), self.root)[0], key)
 
     def test_an_argument_input_by_its_bytes_and_the_output_folder_not_at_all(self):
-        settle = os.path.join(self.project, "settle.json")
-        write(settle, "{}")
+        people = os.path.join(self.project, "people.json")
+        write(people, "{}")
         with tempfile.TemporaryDirectory() as folder:
             record = self.record()
-            key, _ = story_cache.store(folder, self.base(arguments={"settle": settle}), record.files, b"{}", self.root)
-            moved = os.path.join(self.project, "elsewhere", "settle.json")
+            key, _ = story_cache.store(folder, self.base(arguments={"people": people}), record.files, b"{}", self.root)
+            moved = os.path.join(self.project, "elsewhere", "people.json")
             write(moved, "{}")
             other = argparse.Namespace(**dict(vars(self.args), out="/b", surface_workers=4))
-            self.assertEqual(story_cache.lookup(folder, self.base(other, {"settle": moved}), self.root)[0], key)
+            self.assertEqual(story_cache.lookup(folder, self.base(other, {"people": moved}), self.root)[0], key)
             write(moved, '{"a": 1}')
-            self.assertIsNone(story_cache.lookup(folder, self.base(other, {"settle": moved}), self.root)[0])
+            self.assertIsNone(story_cache.lookup(folder, self.base(other, {"people": moved}), self.root)[0])
             areas = argparse.Namespace(**dict(vars(self.args), areas="none"))
-            self.assertIsNone(story_cache.lookup(folder, self.base(areas, {"settle": settle}), self.root)[0])
+            self.assertIsNone(story_cache.lookup(folder, self.base(areas, {"people": people}), self.root)[0])
 
     def test_a_knob_misses(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -249,7 +249,7 @@ class Passes(Fixture):
         args = argparse.Namespace(**dict(vars(self.args), story_cache=folder, story_check=check))
         made, said = [], []
         try:
-            with unittest.mock.patch.object(story_cache, "base_parts", lambda a, arguments, real=story_cache.base_parts: real(a, arguments, environ={}, project=self.project)):
+            with unittest.mock.patch.object(story_cache, "base_parts", lambda a, arguments, settle=None, real=story_cache.base_parts: real(a, arguments, environ={}, project=self.project, settle=settle)):
                 path, code = story_cache.run_passes(args, ["--map", "m"], made, main, {}, said.append)
             with open(path, "rb") as handle:
                 return handle.read(), code, len(calls), said

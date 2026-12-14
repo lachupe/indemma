@@ -24,7 +24,6 @@
 			"res://src/runtime/rooms/land_holes.gd": 1,
 			"res://src/shared/core/prof.gd": 3,
 			"res://bake/edges/kit_face.gd": 1,
-			"res://bake/edges/way_opening.gd": 1,
 			"res://bake/ways/way_rules.gd": 3,
 			"res://src/runtime/core/gpu_readback.gd": 2,
 			"res://src/runtime/bodies/nameplate.gd": 1,
@@ -118,7 +117,6 @@
 		"material_new": {
 			"res://tools/gpu_sync_probe.gd": 1,
 			"res://src/runtime/world/fx_show.gd": 1,
-			"res://tools/land_compile_probe.gd": 1,
 			"res://src/runtime/world/land_bake.gd": 2,
 			"res://src/runtime/world/water_reaches.gd": 1,
 			"res://src/runtime/bodies/body_marks.gd": 3,
@@ -419,7 +417,6 @@
 			"res://tools/path_rules_report.gd": 2,
 			"res://tools/reach_probe.gd": 2,
 			"res://tools/see_through_probe.gd": 1,
-			"res://tools/skirt_probe.gd": 4,
 			"res://tools/sky_capture.gd": 2,
 			"res://tools/transcript_filter_capture.gd": 6,
 			"res://tools/water_depth_probe.gd": 1
@@ -449,15 +446,11 @@
 		"terrain_literal": {},
 		"regex_inline": {
 			"res://bake/layout/space_elevation.gd": 3,
-			"res://src/runtime/hud/gag_editor.gd": 1,
 			"res://bake/rooms/place_floor.gd": 1,
 			"res://bake/ways/room_ways.gd": 5,
 			"res://src/runtime/rooms/prop_arrangement.gd": 3,
 			"res://src/runtime/render/shader_warmup.gd": 3,
 			"res://src/runtime/features/collector.gd": 1,
-			"res://src/runtime/session/gags/line_rule_list.gd": 2,
-			"res://src/runtime/session/gags/highlight_list.gd": 1,
-			"res://src/runtime/session/gags/line_start.gd": 1,
 			"res://src/runtime/world/room_occupants.gd": 1,
 			"res://bake/rooms/room_props.gd": 5,
 			"res://bake/layout/space_rules.gd": 2,
@@ -465,9 +458,7 @@
 		},
 		"regex_new": {
 			"res://src/runtime/hud/live_capture.gd": 3,
-			"res://src/runtime/hud/log_rule_editor.gd": 1,
-			"res://src/runtime/session/gags/gag_index.gd": 1,
-			"res://src/runtime/session/gags/gag_rule.gd": 1
+			"res://src/runtime/hud/log_rule_editor.gd": 1
 		},
 		"explorer_reach": {},
 		"overlay_raw": {},
@@ -612,7 +603,6 @@
 			"res://src/runtime/profile/profile_knowledge.gd": 1,
 			"res://src/runtime/profile/profile_store.gd": 1,
 			"res://src/runtime/render/shader_warmup.gd": 2,
-			"res://src/runtime/session/gags/line_rule_list.gd": 1,
 			"res://src/runtime/session/json_store.gd": 1,
 			"res://src/runtime/session/sync_map.gd": 1
 		}
@@ -646,7 +636,6 @@
 		},
 		"material_new": {
 			"res://src/runtime/world/fx_show.gd": "One ShaderMaterial per piece of a pooled spell effect (FEAT.520; the user, 2026-12-05: 'Allow, with reason'): its colour, strength and shape uniforms change every frame, which MaterialLibrary forbids, and per-instance uniforms were ruled out for Compatibility. Made once per show of FxPlayer's pool, never per hit: at most 12 shows (the Forward+ budget) of five pieces each, as CastRing and FireView make theirs.",
-			"res://tools/land_compile_probe.gd": "The land shader's variants compiled one at a time from hand-built code (a variant's define, a bisect's switches, a trivial control) to time the driver's compile (FIX.572): no library material carries such code.",
 			"res://src/runtime/world/land_bake.gd": "The land bake's three pass materials (the laptop's frame cost, 2026-10-23): each a copy of ring 0's, refreshed from it before every chunk with its own bake_pass, which MaterialLibrary.shaded() forbids; and the two variants' own materials for their hidden pieces while they compile (warm_step()), which LandBake alone owns (FIX.996 S10).",
 			"res://src/runtime/world/water_reaches.gd": "The reaches' water sheet (bake/water/water_bake.py, 2026-10-18): one material, bound to the world surface (box, heights, origin) per window as the land's rings are, which MaterialLibrary.shaded() forbids.",
 			"res://tools/gpu_sync_probe.gd": "A measuring probe (FEAT.154, 2026-10-29): the full-screen shader that keeps the GPU busy, made in the tool; it ships nothing.",
@@ -661,7 +650,6 @@
 			"res://bake/edges/land_ask.gd": "The edge bake's land questions (FEAT edges without land): set by bake/steps/bake_edges.gd alone (asking(), stop()) before it builds the edge table, so the side rules deep in MapPresentation and SideWater record which land facts they read instead of reading the land; the game never sets it and its calls fall through to the land. One process, one thread (the edge step), reset by stop(). Goes with the edge step's Python rewrite.",
 			"res://bake/rooms/place_people.gd": "A test's own people record (use_record()) until reset(), and the index by map id of one catalogue, built once per catalogue: PlacePeople is asked by MapOverlay.resolve() on any thread with no context to carry it; written behind the file's own Mutex (_lock), then only read. The bake's record itself is held by its catalogue (read from the map's bake folder, BakeFolder.in_map(), or --people).",
 			"res://bake/edges/kit_face.gd": "The lock round the one memo of side_record() (FIX.793 r8a): an edge made live (no baked facts) is annotated once per edge object and its facts kept on that object (EdgeWay.kit_facts); room builds on worker threads may ask for one edge at once, so the read and the write of the memo go behind this Mutex. Holds no state of its own.",
-			"res://bake/edges/way_opening.gd": "The measured doorway openings (data/doorway_openings.json, made by tools/doorway_openings.py; FIX.922): read once a process on first use and only read after; the one table the opening of a doorway piece is looked up in, for the bake and the game alike.",
 			"res://bake/ways/way_rules.gd": "The cave shell's rooms (shell_rooms, shell_given) bake_ways.gd reads from --shell-rooms: set once, on the main thread, before the map is laid out, read after; only the way bake sets them (FIX.795). And the rules' mode (_rules, FIX.795): set once a process by a bake step before it lays the map out (BakeLoad.load(), bake_ways.gd), read after; the game never sets it and reads the way records.",
 			"res://src/shared/core/prof.gd": "Whether Tracy profiling is on (INDEMMA_TRACY) and its MumeTracy object: decided once a process, on the first call from any thread, behind the file's own Mutex (_lock); after that only read. Never reset: the environment does not change within a process.",
 			"res://src/runtime/bodies/label_kinds.gd": "The one live state of the words over the world (settings per kind and the frame the camera sent: third person, the figure, each kind's reach), FEAT.316: read by every SteadyLabel, Nameplate and the ground items' row each frame, written by the Settings menu and DialFollow.follow() on the main thread (with FEAT.299 the held size rule for the frame and the crowding's per-word shares, both replaced every frame); the words hold no context to hand it in; the frame is replaced every frame, the settings by the menu or the settings file.",
@@ -836,15 +824,11 @@
 		},
 		"regex_inline": {
 			"res://bake/layout/space_elevation.gd": "The elevation steps' words (Vocab.step_rows) and PATTERNS are read from data when a solver is made; it is a table keyed by words that carries a number with each, not a list RoomWords matches, and a reader solver on a pool thread makes its own (a RegEx is read-only once made).",
-			"res://src/runtime/hud/gag_editor.gd": "The user's own gag pattern, tried on a sample line while it is edited: a line parser, no word list.",
 			"res://bake/rooms/place_floor.gd": "LAND_NAMES, a table of name words to the terrain each gives, compiled once by a static initializer at class load; the pair (words, terrain) stays in one table.",
 			"res://bake/ways/room_ways.gd": "data/props/ways.json is the table of what a way is (kind, door name, material, up/down words), each pattern compiled once in load_rules(); read over RoomWords.normalize() text, no case flag. Its home is that file, not room_words.json.",
 			"res://src/runtime/rooms/prop_arrangement.gd": "_number_regexes() is a static initializer made once at class load from NUMBERS; the two in read() are patterns a prop kind of data/props supplies (`words`, `plural_form`) in place of the default COLUMN_* lists.",
 			"res://src/runtime/render/shader_warmup.gd": "Parses GLSL shader source (comments, TANGENT/BINORMAL use) to decide what a warm-up needs: shader text, not room words.",
 			"res://src/runtime/features/collector.gd": "Strips the bracketed group marks from one line of mud text: a line parser, made once at class load.",
-			"res://src/runtime/session/gags/line_rule_list.gd": "The prompt-line and the player's gag rules (LineStart.PROMPT, rule['regex']): line parsers over mud text; the player's patterns are compiled when a rule is added.",
-			"res://src/runtime/session/gags/highlight_list.gd": "The player's own highlight patterns (rule['regex']): a line parser over mud text, compiled when a rule is added.",
-			"res://src/runtime/session/gags/line_start.gd": "The MUME prompt line (PROMPT) made once: a line parser over mud text.",
 			"res://src/runtime/world/room_occupants.gd": "Strips the (group) mark of an occupant line of mud text: a line parser, made once at class load.",
 			"res://bake/rooms/room_props.gd": "The props rules (data/props/rules.json: appearance, not, requires, text patterns) compiled once in load_rules(), and DIRECTION_PATTERN once at class load: the rule table is data, each rule carrying its patterns.",
 			"res://bake/layout/space_rules.gd": "The RuleSettings patterns (tower_hint, tree_words ...) and the kinds' alternation, compiled once for a rule run from the settings' own text; they could be the settings' regex() cache (follow-up).",
@@ -852,9 +836,7 @@
 		},
 		"regex_new": {
 			"res://src/runtime/hud/live_capture.gd": "_pass_prompt and _all_name are members compiled from the user's own patterns on a profile load, and a rule's pattern is compiled to learn whether it is valid.",
-			"res://src/runtime/hud/log_rule_editor.gd": "A user's own log-rule pattern, compiled to try it on a sample line while it is edited.",
-			"res://src/runtime/session/gags/gag_index.gd": "A user's own gag pattern, compiled per rule for the index (ids freed on removal), with a failure meaning not a rule.",
-			"res://src/runtime/session/gags/gag_rule.gd": "A user's own gag pattern, compiled once only to learn whether it is valid."
+			"res://src/runtime/hud/log_rule_editor.gd": "A user's own log-rule pattern, compiled to try it on a sample line while it is edited."
 		},
 		"engine_meta": {
 			"res://src/runtime/core/fast_rooms.gd": "The flag that the one start line was printed, so it is said once a process; set by the main thread at start, never read elsewhere.",
@@ -964,7 +946,6 @@
 			"res://src/runtime/profile/profile_knowledge.gd": "write_out(): inside IoQueue.run(), on the writer's thread.",
 			"res://src/runtime/profile/profile_store.gd": "write_json(): only where no IoQueue is installed (tests, tools); the game's go through IoQueue.replace.",
 			"res://src/runtime/render/shader_warmup.gd": "write_stamp(): the warm-up's stamps at its end and at the seal, on the loading screen; PERF.66 moves them.",
-			"res://src/runtime/session/gags/line_rule_list.gd": "write_file(): the rules file on a typed #action/#gag or the dialog (a click); PERF.66 moves it to IoQueue.replace.",
 			"res://src/runtime/session/json_store.gd": "write_out(): inside IoQueue.run(), on the writer's thread.",
 			"res://src/runtime/session/sync_map.gd": "On a worker (SyncMap.Job runs through Workers.start), never the main thread."
 		}

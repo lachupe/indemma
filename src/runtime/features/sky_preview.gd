@@ -96,17 +96,15 @@ static func build(menu: EdgeMenu, clock: WorldClock, weather: WeatherState, ligh
 				else: ground.set_preview(cover)
 			registry.add_check(id_of("sky.ground", entry[0]), grounds, entry[0], lay, laid)
 
-	# How lightning flashes is a player's comfort, not a preview: the Settings window's Comfort tab (FEAT.59).
-	var comfort: String = SettingsWindow.PATH + "/" + SettingsWindow.COMFORT
-	registry.add_submenu(comfort, FLASHES_MENU, 10)
-	for entry: Array in [["Flashes", "on"], ["Soft flashes", "soft"], ["No flashes", "off"]]:
+	var comfort: String = SettingsWindow.PATH + "/" + SettingsWindow.GAMEPLAY
+	registry.add_submenu(comfort, FLASHES_MENU, 75)
+	for entry: Array in [["Full", "on"], ["Soft", "soft"], ["Off", "off"]]:
 		var mode: String = entry[1]
 		registry.add_radio(id_of("game.flashes", mode), comfort + "/" + FLASHES_MENU, entry[0], func() -> void: lighting.set_flashes(mode),
 			func() -> bool: return lighting.flashes == mode)
 
-	# How strong the misty places' ground mist is (TODO Y.11), a player's comfort too: the user judges it live.
-	registry.add_submenu(comfort, GROUND_MIST_MENU, 20)
-	for entry: Array in [["Ground mist", "on"], ["Faint ground mist", "faint"], ["No ground mist", "off"]]:
+	registry.add_submenu(comfort, GROUND_MIST_MENU, 77)
+	for entry: Array in [["On", "on"], ["Faint", "faint"], ["Off", "off"]]:
 		var strength: String = entry[1]
 		registry.add_radio(id_of("game.ground_mist", strength), comfort + "/" + GROUND_MIST_MENU, entry[0],
 			func() -> void: lighting.set_ground_mist(strength), func() -> bool: return lighting.ground_mist == strength)

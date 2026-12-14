@@ -6,7 +6,11 @@ gives the reads with their digests, each by the name of the handed path it is, l
 one still holds the same. A file rewritten after it was read
 fingerprints as REWRITTEN, which nothing equals: a result made from a file this run replaced is never taken as current. A file the run made
 is its own, not an input, neither read nor REWRITTEN: one whose first access is a write, and one absent at the recording's first look and
-there at a later look or at the end (a child process wrote it). A file there at the first look that changed stays REWRITTEN.
+there at a later look or at the end (a child process wrote it). A file there at the first look that changed stays REWRITTEN. A read made by the runner (bake/folders.json `runner`,
+code_ran.runner_files(): the code that runs, records or stores a step, ADR 0324) is the machinery's, not the computation's: the nearest frame of
+the read that is neither a library's nor this module's says whose it is. A runner function that reads for its caller says so: for_caller()
+(its reads are its caller's, the next frame out decides) or touch() (it names the path). tests/test_runner_reads.py holds every file access of the
+runner to one of the two or to the machinery, by name.
 """
 from __future__ import annotations
 
@@ -17,7 +21,7 @@ import os
 import sys
 import tempfile
 
-from bake.shared import paths
+from bake.shared import common, paths
 
 CODE_SPOOL_SUFFIX = ".code-ran"
 IGNORED_SUFFIXES = (".py", ".pyc", ".pyi", ".so", CODE_SPOOL_SUFFIX)
@@ -193,11 +197,11 @@ def _stamp(path):
 
 def machinery():
     """The paths whose files are no input of what reads them: the keyed caches (bake/shared/paths.py cache()), the piece store (bake_store(),
-    with its journal files), the states kept beside it (bake_keep()), the runs' snapshots (bake_runs()) and the steps' Godot hand-over homes (handover_root()). Each holds results keyed by
+    with its journal files), the runs' snapshots (bake_runs()) and the steps' Godot hand-over homes (handover_root()). Each holds results keyed by
     their own inputs or a run's own record; a lookup's listing or a read of an entry is the machinery, and a folder a run makes for
     itself would else move every result whose run looked."""
     store = os.path.abspath(paths.bake_store())
-    return (os.path.abspath(paths.cache(create=False)), store, store + "-wal", store + "-shm", paths.bake_keep(),
+    return (os.path.abspath(paths.cache(create=False)), store, store + "-wal", store + "-shm",
             os.path.abspath(paths.bake_runs()), os.path.abspath(paths.handover_root()))
 
 
@@ -224,15 +228,59 @@ def _add(kind, path):
         rec.add(kind, path)
 
 
+_SELF = os.path.realpath(__file__)
+_LIBRARIES = tuple(sorted({os.path.abspath(p) + os.sep for p in (sys.prefix, sys.base_prefix, sys.exec_prefix, os.path.dirname(os.__file__)) if p}))
+_RUNNER = []
+_WHOSE = {}
+_NOBODY, _MACHINERY, _COMPUTATION = 0, 1, 2
+_FOR_CALLER = set()
+
+
+def for_caller(function):
+    """A runner function that reads for its caller (a sum of the files it is handed): its reads are the caller's, the next frame out decides."""
+    _FOR_CALLER.add(function.__code__)
+    return function
+
+
+def _whose(filename):
+    if filename.startswith("<") or filename.startswith(_LIBRARIES):
+        return _NOBODY
+    full = os.path.realpath(filename)
+    if full == _SELF:
+        return _NOBODY
+    return _MACHINERY if _RUNNER and full in _RUNNER[0] else _COMPUTATION
+
+
+def _read(kind, path):
+    """A read by the code running now, unless the runner made it: the nearest frame that is no library's and not this module's decides."""
+    frame = sys._getframe(1)
+    while frame is not None:
+        code = frame.f_code
+        if code in _FOR_CALLER:
+            frame = frame.f_back
+            continue
+        filename = code.co_filename
+        whose = _WHOSE.get(filename)
+        if whose is None:
+            whose = _WHOSE[filename] = _whose(filename)
+        if whose == _MACHINERY:
+            return
+        if whose == _COMPUTATION:
+            break
+        frame = frame.f_back
+    _add(kind, path)
+
+
 def _wrote(path):
     for rec in _ACTIVE:
         rec.wrote(path)
 
 
-def touch(path):
-    """A read of `path` served from memory (a loader's cache): every recording running now holds it."""
+def touch(path, kind="f"):
+    """A read of `path` named by the code that makes it for its caller (a loader's cache serving it from memory, a runner function handed the
+    path): every recording running now holds it, whoever's frame names it. `kind`: "f" its bytes, "s" whether it is there."""
     if _ACTIVE:
-        _add("f", path)
+        _add(kind, path)
 
 
 def _audit(event, args):
@@ -249,7 +297,7 @@ def _audit(event, args):
         elif flags is not None and flags & (os.O_WRONLY | os.O_RDWR | os.O_CREAT):
             _wrote(path)
             return
-        _add("f", path)
+        _read("f", path)
     elif event == "os.rename":
         if len(args) > 1 and args[1] is not None and not isinstance(args[1], int):
             _wrote(args[1])
@@ -257,18 +305,20 @@ def _audit(event, args):
         path = args[0] if args else "."
         if path is None or isinstance(path, int):
             path = "."
-        _add("l", path)
+        _read("l", path)
 
 
 def _stat(path, *a, **k):
     if _ACTIVE and not isinstance(path, int) and k.get("dir_fd") is None:
-        _add("s", path)
+        _read("s", path)
     return _REAL_STAT(path, *a, **k)
 
 
 def start():
     """A Recording of every read from now until stop() (nested recordings each hold the inner reads too)."""
     if not _HOOKED:
+        from bake.shared import code_ran
+        _RUNNER.append(code_ran.runner_files())
         sys.addaudithook(_audit)
         _HOOKED.append(True)
     rec = Recording()
@@ -298,12 +348,43 @@ def process():
 def data_fingerprint(*recordings):
     """The fingerprint of the files the code read itself: the reads of `recordings` (Recording objects, None skipped) and of the
     process's own recording, without the scratch folder (a run's handed files, keyed by value where they are read) and without what
-    ignored() names. Every path is the checkout's or a fixed folder's, so another process of the same bake checks it as it is."""
+    ignored() names. A path of the checkout or a fixed folder goes by its path; in a bake step a path of the step's own folder goes by
+    STEP (step_names()), so a later step checks its own in/ and out/, and the folders above the step's are left out."""
     merged = Recording()
     for rec in (process(),) + recordings:
         if rec is not None:
             merged.merge(rec.reads)
-    return fingerprint(merged.reads, leave=[paths.scratch(create=False)])
+    rows = fingerprint(merged.reads, names=step_names(), leave=[paths.scratch(create=False)])
+    return [row for row in rows if row[1] != STEP + "/.." and not row[1].startswith(STEP + "/../")]
+
+
+STEP = "step"
+
+
+def step_names():
+    """{a bake step's folder: STEP} while the process runs as a step (BAKE_STEP_SCRATCH, its tmp/), else {}: a kept fingerprint names the
+    step's in/ and out/ as STEP/in and STEP/out, and a later step that reads it back checks them in its own folder, never in the step's
+    that made it."""
+    scratch = common.env("BAKE_STEP_SCRATCH")
+    if not scratch:
+        return {}
+    return {os.path.dirname(os.path.abspath(scratch)): STEP, os.path.dirname(os.path.realpath(scratch)): STEP}
+
+
+WORLD = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "data", "world")
+
+
+def foreign(name):
+    """Whether a kept read's `name` is a path this bake step may not read: a folder of another step or of another run's work folder (under the
+    work folder holding this step's, or the machine's scratch folder) or a release output of data/world (manifest.OUTPUTS, the same
+    rule as bake/step_folders.py's check). A state kept by a run outside the steps names those, and a step does not take it."""
+    if not os.path.isabs(name) or not step_names() or _under(name, tuple(step_names())):
+        return False
+    from bake.shared import manifest
+    if _under(name, (WORLD,)):
+        return os.path.relpath(name, WORLD).replace(os.sep, "/") in manifest.OUTPUTS
+    roots = [os.path.dirname(folder) for folder in step_names()] + [os.path.abspath(paths.machine_scratch())]
+    return _under(name, roots)
 
 
 def stop(rec):
@@ -396,7 +477,7 @@ def _path_of(name, paths):
     root, slash, rest = name.partition("/")
     if slash and root in paths:
         return None if paths[root] is None else os.path.normpath(os.path.join(paths[root], rest))
-    return name
+    return name if os.path.isabs(name) else None
 
 
 def fingerprint(reads, names=None, leave=()):
@@ -420,8 +501,10 @@ def fingerprint(reads, names=None, leave=()):
 
 def unchanged(fingerprint_, paths=None):
     """Whether every read of a fingerprint sees what it saw; `paths` ({name: path}) resolves the reads fingerprint() named."""
-    paths = paths or {}
+    paths = dict({name: path for path, name in step_names().items()}, **(paths or {}))
     for kind, name, seen in fingerprint_:
+        if foreign(name):
+            return False
         path = _path_of(name, paths)
         if seen == REWRITTEN or path is None or digest(kind, os.path.abspath(path)) != seen:
             return False

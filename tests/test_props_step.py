@@ -1,0 +1,236 @@
+"""Release step `props` (FEAT.606): the props decisions as pieces, on a made-up map.
+
+Rules any correct data meets: the step is registered before its consumers, declares what it reads and the pieces it writes; a run puts
+every room's piece; the same inputs again compute nothing; a hand entry, a reading or a registry-driven decision reaches the room it is
+about and no other; the word rules (a Python port of RoomProps.derive()) answer from the rules' data; the overlay takes the pieces as the
+layer it used to read from a file, under the hand layers; no props layer is read, baked or committed.
+
+    python3 -m unittest tests.test_props_step
+"""
+import json
+import os
+import sys
+import tempfile
+import unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, ROOT)
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+from bake import bake_inputs, recipe, step_folders  # noqa: E402
+from bake.inputs import ingest, overlay_defaults, transform  # noqa: E402
+from bake.props import kinds, transform_props, word_rules  # noqa: E402
+from bake.props.kinds import REPORT, REPORT_KEY, ROOM, WHY  # noqa: E402
+from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
+from bake.room_rules.room_facts.overlay import PROPS_AFTER, Overlay  # noqa: E402
+from bake.shared.store import Store  # noqa: E402
+import map_import  # noqa: E402
+from tests import test_ingest  # noqa: E402
+
+WELL_TEXT = "A stone well stands in the middle of the village green."
+ROOMS = [
+    (1, "9001", "A Village Green", (0, 0, 0), [("area", "Testland"), ("terrain", "FIELD"), ("description", WELL_TEXT + "\n")], []),
+    (2, "9002", "A Small Shop", (1, 0, 0), [("area", "Testland"), ("terrain", "INDOORS"), ("mobflag", "SHOP"), ("description", "A tidy shop.\n")], []),
+    (3, "9003", "A Bare Field", (2, 0, 0), [("area", "Testland"), ("terrain", "FIELD"), ("description", "Grass.\n")], []),
+]
+KEYS = {1: "mume:9001", 2: "mume:9002", 3: "mume:9003"}
+WELL_READING = {"key": KEYS[1], "props": [{"kind": "well", "what": "a stone well", "where": "in the middle", "e": WELL_TEXT.rstrip(".")}]}
+
+
+class Registered(unittest.TestCase):
+    def test_props_is_a_step_before_every_consumer(self):
+        steps = step_folders.order()
+        self.assertIn("props", steps)
+        for consumer in ("3l", "3", "3r", "5", "6w", "8s", "8", "8t"):
+            self.assertLess(steps.index("props"), steps.index(consumer), consumer)
+
+    def test_it_reads_pieces_writes_only_its_kinds_and_starts_no_godot(self):
+        code = recipe.RELEASE_STEPS["props"]
+        self.assertEqual({entry[1] for entry in code.writes}, set(kinds.KINDS) | {"props.code"})
+        self.assertTrue(all(isinstance(entry, tuple) and entry[0] == "store" for entry in code.writes))
+        self.assertEqual(code.godot, ())
+        self.assertNotIn(recipe.GODOT_RUN, code.files)
+        self.assertTrue({"room.rr", "reading", "entry", "people"} <= set(step_folders.kind_reads("props")))
+
+    def test_the_steps_that_lay_the_overlay_read_the_pieces(self):
+        for tag in ("3", "3r", "6w", "8s"):
+            self.assertIn(("store", ROOM), recipe.RELEASE_STEPS[tag].reads, tag)
+
+    def test_the_rules_data_it_reads_is_declared(self):
+        from bake.props import amounts, contents, registry
+        from bake.shared import manifest
+        named = set(recipe.RELEASE_STEPS["props"].data) | set(manifest.step_row("props").data)
+        for path in (registry.REGISTRY, registry.RULES, amounts.RR7, amounts.AMOUNT_WORDS) + tuple(
+                os.path.join(ROOT, rel) for rel in contents.INPUTS) + (os.path.join(ROOT, word_rules.OBJECTS),):
+            self.assertIn(os.path.relpath(path, ROOT), named, path)
+
+    def test_no_props_layer_is_an_input_of_the_bake_or_the_ingest(self):
+        self.assertFalse([rel for rel in overlay_defaults.DEFAULTS if rel.endswith("props.json.gz")])
+        self.assertFalse([rel for rel in ingest.LAYERS if rel.endswith("props.json.gz")])
+        self.assertFalse([rel for rel in bake_inputs.INPUTS if rel.endswith("props.json.gz")])
+        self.assertFalse(os.path.exists(os.path.join(ROOT, "data", "overlays", "props.json.gz")))
+
+    def test_no_landing_path_bakes_or_commits_a_props_layer(self):
+        for rel in ("tools/land.sh", "tools/land_package.sh", "tools/preview_bake.sh"):
+            with open(os.path.join(ROOT, rel), encoding="utf-8") as handle:
+                text = handle.read()
+            self.assertNotIn("props_bake", text, rel)
+            self.assertNotIn("git add data/overlays/props", text, rel)
+        for gone in ("tools/props_bake.sh", "tools/props_bake.py", "tools/bake_props.gd", "tools/lib/props_dump.gd"):
+            self.assertFalse(os.path.exists(os.path.join(ROOT, gone)), gone)
+
+
+class Run(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.map = os.path.join(self.tmp.name, "map.xml")
+        with open(self.map, "w", encoding="utf-8") as handle:
+            handle.write(test_ingest.xml(ROOMS))
+        self.seed = map_import.fresh_seed(self.map)
+        self.project = os.path.join(self.tmp.name, "project")
+        os.makedirs(os.path.join(self.project, "data", "overlays"))
+        self.readings = os.path.join(self.tmp.name, "readings")
+        os.makedirs(self.readings)
+        self.write_readings([WELL_READING, {"key": KEYS[2]}, {"key": KEYS[3]}])
+        self.store = Store(os.path.join(self.tmp.name, "pieces.sqlite"))
+        transform_props.RUN["map"] = self.seed
+
+    def tearDown(self):
+        self.store.close()
+        self.tmp.cleanup()
+
+    def write_readings(self, rows):
+        with open(os.path.join(self.readings, "r.jsonl"), "w") as handle:
+            handle.write("".join(json.dumps(row) + "\n" for row in rows))
+
+    def write_layer(self, name, doc):
+        with open(os.path.join(self.project, "data", "overlays", name), "w") as handle:
+            json.dump(doc, handle)
+
+    def run_step(self):
+        lines = []
+        counts = transform.run(transform_props, self.store, self.seed, "", self.readings, project=self.project, say=lines.append)
+        with self.store.tx() as tx:
+            rooms = {key: tx.get(ROOM, key) for key in tx.keys(ROOM)}
+        return counts, rooms
+
+    def names(self, rooms, key):
+        return [item["prop"] for item in rooms[key]["baked_props"]]
+
+    def test_a_run_puts_a_piece_for_every_room_and_a_report(self):
+        counts, rooms = self.run_step()
+        self.assertEqual(set(rooms), set(KEYS.values()))
+        self.assertIn("well", self.names(rooms, KEYS[1]))
+        with self.store.tx() as tx:
+            self.assertEqual(set(tx.keys(WHY)), set(KEYS.values()))
+            self.assertEqual(tx.keys(REPORT), [REPORT_KEY])
+            self.assertEqual(tx.get(REPORT, REPORT_KEY)["rooms baked"], len(KEYS))
+
+    def test_the_same_inputs_again_compute_nothing(self):
+        self.run_step()
+        counts, _ = self.run_step()
+        self.assertEqual((counts["computed"], counts["changed"]), (0, 0))
+
+    def test_a_hand_entry_reaches_its_room_and_no_other(self):
+        _, before = self.run_step()
+        self.write_layer("readings.json", {"schema": 3, "world": "mume", "rooms": {KEYS[1]: {"suppress": ["well"]}}})
+        counts, after = self.run_step()
+        self.assertNotIn("well", self.names(after, KEYS[1]))
+        for key in (KEYS[2], KEYS[3]):
+            self.assertEqual(after[key], before[key])
+        self.assertTrue(counts["changed"] >= 1)
+
+    def test_a_changed_reading_reaches_its_room_and_no_other(self):
+        _, before = self.run_step()
+        self.write_readings([{"key": KEYS[1]}, {"key": KEYS[2]}, {"key": KEYS[3]}])
+        _, after = self.run_step()
+        self.assertNotIn("well", self.names(after, KEYS[1]))
+        for key in (KEYS[2], KEYS[3]):
+            self.assertEqual(after[key], before[key])
+
+    def test_a_room_without_a_reading_gets_no_props_but_a_piece(self):
+        self.write_readings([WELL_READING])
+        _, rooms = self.run_step()
+        self.assertEqual(rooms[KEYS[3]], {"baked_props": []})
+
+
+class WordRules(unittest.TestCase):
+    def catalogue(self, name, description, terrain="FIELD", contents=""):
+        room = {"room_id": "1", "server_id": "1", "name": name, "key": "mume:1", "coord": (0, 0, 0), "exits": {},
+                "fields": {"terrain": [terrain], "description": [description], "contents": [contents]}}
+        return Catalogue({"1": room})
+
+    def test_a_landmark_the_name_says_is_a_record_with_its_rule_and_evidence(self):
+        records = word_rules.derive(self.catalogue("The Old Well", "Grass."), "1")
+        self.assertIn("well", [r["kind"] for r in records])
+        record = next(r for r in records if r["kind"] == "well")
+        self.assertEqual(record["source"], "name")
+        self.assertIn("well", record["evidence"])
+
+    def test_a_room_with_no_word_of_a_kind_has_none(self):
+        self.assertEqual(word_rules.derive(self.catalogue("A Bare Field", "Grass."), "1"), [])
+
+    def test_the_answer_is_deterministic_and_closed(self):
+        catalogue = self.catalogue("The Old Well", WELL_TEXT)
+        first = word_rules.answer(catalogue, "1")
+        self.assertEqual(first, word_rules.answer(catalogue, "1"))
+        self.assertEqual(set(first), {"words", "tally", "variant", "doors", "open"})
+        self.assertIsInstance(first["variant"], int)
+
+    def test_a_rule_taken_away_takes_its_records_away(self):
+        book = word_rules.Rules()
+        catalogue = self.catalogue("The Old Well", "Grass.")
+        self.assertIn("well", [r["kind"] for r in word_rules.derive(catalogue, "1", book)])
+        book.rules = [rule for rule in book.rules if "well" not in rule["props"]]
+        self.assertNotIn("well", [r["kind"] for r in word_rules.derive(catalogue, "1", book)])
+
+    def test_a_branch_reset_appearance_is_read_as_group_one(self):
+        pattern, reset = word_rules.compile_appearance(r"(?|a(x)|b(y))")
+        self.assertEqual(word_rules.capture(pattern.search("by"), reset), "y")
+        self.assertEqual(word_rules.capture(pattern.search("ax"), reset), "x")
+
+    def test_string_searches_match_godots_from_argument(self):
+        self.assertEqual(word_rules.rfind("a.b.c", ".", 3), 3)
+        self.assertEqual(word_rules.rfind("a.b.c", ".", 2), 1)
+        self.assertEqual(word_rules.rfind("abc", ".", 2), -1)
+
+
+class OverlayPieces(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.project = self.tmp.name
+        os.makedirs(os.path.join(self.project, "data", "overlays"))
+        self.catalogue = Catalogue({"1": {"room_id": "1", "server_id": "9", "name": "x", "key": "mume:9", "coord": (0, 0, 0), "exits": {},
+                                          "fields": {}}})
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def layer(self, rel, rooms):
+        with open(os.path.join(self.project, rel), "w") as handle:
+            json.dump({"schema": 3, "world": "mume", "rooms": rooms}, handle)
+
+    def load(self, props):
+        return Overlay.load(self.catalogue, self.project, layers=(PROPS_AFTER, "data/overlays/readings.json"), props=props)
+
+    def test_the_pieces_are_a_layer_under_the_hand_layers(self):
+        self.layer(PROPS_AFTER, {})
+        self.layer("data/overlays/readings.json", {"1": {"suppress": ["well"]}})
+        overlay = self.load({"1": {"baked_props": [{"prop": "well"}], "variant": 2}})
+        room = overlay.data["rooms"]["1"]
+        self.assertEqual(room["baked_props"], [{"prop": "well"}])
+        self.assertEqual(room["variant"], 2)
+        self.assertEqual(room["suppress"], ["well"])
+
+    def test_a_room_that_holds_no_prop_and_nothing_else_is_no_entry(self):
+        self.layer(PROPS_AFTER, {})
+        self.layer("data/overlays/readings.json", {})
+        self.assertNotIn("1", self.load({"1": {"baked_props": []}}).data["rooms"])
+
+    def test_no_pieces_no_layer(self):
+        self.layer(PROPS_AFTER, {})
+        self.layer("data/overlays/readings.json", {})
+        self.assertNotIn("1", self.load(None).data["rooms"])
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -142,3 +142,11 @@ func keep_rule(rng: RandomNumberGenerator) -> void:
 	var level: Callable = func(_x: float, _z: float, _feet: float) -> float: return 0.0
 	check(OrbitRig.kept(target, 0.0, 0.0, landscape.x, distance, 1.0, Vector2.ZERO, level, Callable(), true, nearest, true) == Vector2(0.0, 1.0),
 		"Over level ground it is the chosen tilt and zoom")
+	check(CameraController.high_framing_in("oblique") == &"oblique" and CameraController.high_framing_in("unknown") == &"classic",
+		"High view framing resolves oblique and falls back to classic")
+	var oblique: Dictionary = CameraController.HIGH_FRAMINGS[&"oblique"]
+	var oblique_pitch: float = TypedRead.num(oblique, "pitch")
+	var oblique_yaw: float = TypedRead.num(oblique, "yaw")
+	var oblique_radius: float = SightClear.radius_for(oblique_pitch, 1.0, false)
+	check(oblique_radius > 0.0 and oblique_radius <= SightClear.RADIUS and oblique_yaw > 0.3,
+		"Oblique 3/4 framing enables smooth sight-line clearing and diagonal yaw: radius=%.2f yaw=%.2f" % [oblique_radius, oblique_yaw])

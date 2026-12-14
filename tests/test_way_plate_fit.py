@@ -82,5 +82,54 @@ class PlateFit(unittest.TestCase):
         self.assertTrue(plate_fit.clear_at(fitted, fitted["at"]))
 
 
+class PlateKernel(unittest.TestCase):
+    def cases(self):
+        import random
+        chance = random.Random(7)
+        for _ in range(120):
+            rim = [float(ws.F(chance.uniform(1.5, 9.0))) for _ in range(plate_rim.BEARINGS)]
+            plate = {"r": rim, "c": (ws.F(chance.uniform(-2.0, 2.0)), ws.F(chance.uniform(-2.0, 2.0)))}
+            placed = way(chance.choice(("ladder", "trapdoor", "stair")), (chance.uniform(-7.0, 7.0), chance.uniform(-7.0, 7.0)),
+                         chance.choice((0.0, 90.0, 180.0, 270.0)))
+            spot = (ws.F(placed["at"][0]), ws.F(placed["at"][1]))
+            outline = plate_fit.opening_outline(placed, spot)
+            yield plate, outline, spot, chance.uniform(0.0, 6.0), chance.choice((1.0, -1.0, 0.0)), placed
+
+    def test_the_kernel_finds_the_python_loops_spot(self):
+        from bake.shared import native
+        self.assertIsNotNone(native.plate_fit())
+        found = 0
+        for plate, outline, spot, room, half, placed in self.cases():
+            for people in (placed, {}):
+                want = plate_fit.nearest_opening_loop(plate, outline, spot, room, half, people)
+                got = plate_fit.nearest_opening(plate, outline, spot, room, half, people)
+                self.assertEqual(want is None, got is None)
+                if want is not None:
+                    found += 1
+                    self.assertEqual((type(got[0]), float(got[0]), float(got[1])), (type(want[0]), float(want[0]), float(want[1])))
+        self.assertGreater(found, 20)
+
+    def test_the_kernel_goes_on_past_a_spot_the_people_refuse(self):
+        from unittest import mock
+        searched = 0
+        for plate, outline, spot, room, half, placed in self.cases():
+            seen = []
+
+            def refuse_three(people, p):
+                seen.append((float(p[0]), float(p[1])))
+                return len(seen) % 4 == 0
+            with mock.patch.object(plate_fit, "clear_at", refuse_three):
+                want = plate_fit.nearest_opening_loop(plate, outline, spot, room, half, placed)
+                asked = list(seen)
+                seen.clear()
+                got = plate_fit.nearest_opening(plate, outline, spot, room, half, placed)
+            self.assertEqual(seen, asked)
+            self.assertEqual(want is None, got is None)
+            if want is not None:
+                searched += 1
+                self.assertEqual((float(got[0]), float(got[1])), (float(want[0]), float(want[1])))
+        self.assertGreater(searched, 10)
+
+
 if __name__ == "__main__":
     unittest.main()

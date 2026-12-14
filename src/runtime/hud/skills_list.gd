@@ -15,6 +15,7 @@ extends Node
 # door row and the place actions is never taken from the file: that stays KnownSkills', from MUME's table alone.
 
 const WindowScript = preload("res://src/runtime/hud/skills_window.gd")
+const SlotMenu = preload("res://src/runtime/hud/slot_menu.gd")
 
 const STORE_DIR: String = "user://skills"
 
@@ -42,6 +43,13 @@ func _ready() -> void:
 	if hud != null:
 		bindings = hud.bindings
 		hud.add_popup(window, false)
+		window.slot_of = hud.slot_of
+		var menu := SlotMenu.new()
+		window.add_child(menu)
+		window.slot_requested.connect(func(entry_name: String, at: Vector2) -> void:
+			menu.open_for(entry_name, at, hud.slot_of, hud.name_in_slot, func(command: String) -> void:
+				ctx.commands.run(command)
+				window.rebuild.call_deferred()))
 		hud.menu.registry.add_check(&"character.skills", "Character", "Skills and spells", toggle, is_open, 11, "#window skills")
 	DialogStack.join(window, close)
 	if ctx.session.skills != null:

@@ -1,7 +1,7 @@
 """The falls (FEAT.91 packages 5 and 20, ADVICE-GEOMETRY.md WP-G2): one rule of the chasms for the bake.
 
 Which rooms are falls is the client's rule (SpaceRulesMap.death_kind(), MapLayout.fall_cell(): a deathtrap whose words say the way in
-is a step off an edge), shipped by bake/steps/bake_facts.gd as `fall_cells`; nothing here reads words to decide it. From those cells:
+is a step off an edge), shipped by bake/room_rules/settle_input.py as `fall_cells`; nothing here reads words to decide it. From those cells:
   exit_rule.walk_kind()      what an exit is: "walk", "climb", or "death" (into a deathtrap): a step into a fall is no walk (side_facts.py,
                    land_features.py: no face and no order on that side, the fall's lip owns it);
   fall_groups()    the fall cells that touch on the grid, one chasm each: the rooms that step into it (`above`) and the floor below it

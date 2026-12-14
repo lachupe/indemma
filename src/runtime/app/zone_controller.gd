@@ -253,7 +253,8 @@ func frame(amount: float) -> void:
 ## A mouse press on the view (InputController._input(), ahead of the Bindings): a left click on a Zone while the tint
 ## shows opens its card. Whether it was taken.
 func mouse(button: InputEventMouseButton) -> bool:
-	if ports == null or not button.pressed or button.button_index != MOUSE_BUTTON_LEFT or ports.body.first_person():
+	if ports == null or not button.pressed or button.button_index != MOUSE_BUTTON_LEFT \
+			or button.shift_pressed or button.alt_pressed or button.ctrl_pressed or ports.body.first_person():
 		return false
 	var viewport: Viewport = ports.ui.viewport()
 	if CommandRunner.over_gui(viewport) or ports.ui.pickers_open():

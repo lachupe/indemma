@@ -28,6 +28,7 @@ extends Node
 
 const ShopWindowScript = preload("res://src/runtime/hud/shop_window.gd")
 const GuildWindowScript = preload("res://src/runtime/hud/guild_window.gd")
+const SlotMenu = preload("res://src/runtime/hud/slot_menu.gd")
 const InnDialogScript = preload("res://src/runtime/hud/inn_dialog.gd")
 const TrophiesWindowScript = preload("res://src/runtime/hud/trophies_window.gd")
 const CharItemsScript = preload("res://src/runtime/session/char_items.gd")
@@ -106,6 +107,8 @@ func _ready() -> void:
 				shop.update_purse())
 	classifier = ctx.session.readers.classifier()
 	shop.classifier = classifier
+	shop.item_stats = ctx.session.readers.stats()
+	shop.item_database = ctx.session.collector.items if ctx.session.collector != null else null
 	char_items = ctx.session.readers.char_items
 	if char_items != null:
 		char_items.inventory_changed.connect(func(_items: Array) -> void:
@@ -124,6 +127,13 @@ func _ready() -> void:
 			hud.add_popup(window, false)
 			# Escape is Close dialog's, in the order of every dialog's opening (FIX.233), not read here first.
 			DialogStack.join(window, close.bind(window))
+		guild.slot_of = hud.slot_of
+		var slot_menu := SlotMenu.new()
+		guild.add_child(slot_menu)
+		guild.slot_requested.connect(func(entry_name: String, at: Vector2) -> void:
+			slot_menu.open_for(entry_name, at, hud.slot_of, hud.name_in_slot, func(command: String) -> void:
+				ctx.commands.run(command)
+				guild.rebuild.call_deferred()))
 		hud.menu.registry.add_check(&"character.trophies", "Character", "Trophies", toggle_trophies, func() -> bool: return trophies.visible, 30)
 	else:
 		# No HUD (a test's bare explorer): the windows still live, out of sight.

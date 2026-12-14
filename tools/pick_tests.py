@@ -92,7 +92,7 @@ CORE_FILES = {
 ALWAYS = ["architecture_smoke", "overlay_source_smoke"]
 RULES_HASH = "bake/layout/rules_hash.gd"
 RULE_TESTS = ["found_fresh_smoke", "found_equivalence_smoke"]
-MERGE_CODE = {"src/shared/map/overlay_compiled.gd", "src/shared/map/overlay_io.gd", "bake/layout/overlay_bake.gd", "bake/layout/overlay_merge.gd",
+MERGE_CODE = {"src/shared/map/overlay_compiled.gd", "src/shared/map/overlay_io.gd", "bake/layout_py/overlay_bake.py", "bake/layout/overlay_merge.gd",
               "src/shared/map/map_overlay.gd", "src/shared/map/overlay_keys.gd", "src/shared/map/overlay_schema.gd",
               "src/shared/map/space_schema.gd", "src/shared/map/space_ids.gd", "bake/layout/found_layer.gd",
               "src/shared/map/overlay_provenance.gd", "src/shared/map/room_key.gd", "src/shared/map/map_catalogue.gd",
@@ -392,7 +392,7 @@ class PythonGraph:
         candidates = [f"{b}/{t}" if b else t for b in bases for t in tails]
         hits = {path for path in candidates if path in self.files or
                 (self.imports_only and (self.root / path).is_file())}
-        if not hits and not level:
+        if not hits and not level and (not parts or parts[0] not in sys.stdlib_module_names):
             hits = {f"{b}/{t}" for b in self.package_dirs for t in tails if f"{b}/{t}" in self.files}
         for path in tuple(hits):
             source = Path(path)

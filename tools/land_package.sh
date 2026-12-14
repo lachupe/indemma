@@ -3,7 +3,7 @@
 # one package, run and land it"; "all landings should happen over scripts"). The coordinator's tool; arch runs it.
 #
 #   tools/land_package.sh NAME [--alone] [--allow-stale-tools] [--changelog-file=FILE] [--spec-order=FILE] [--sides-probe=warn:REASON] BRANCH [BRANCH ...]
-#   tools/land_package.sh --resume NAME [--dry-run] [--bake-from=TAG] [--sides-probe=warn:REASON] [BRANCH ...]     a failed package continues (FEAT.326): land/NAME, its worktree and
+#   tools/land_package.sh --resume NAME [--dry-run] [--bake-from=TAG [--bake-manual]] [--sides-probe=warn:REASON] [BRANCH ...]     a failed package continues (FEAT.326): land/NAME, its worktree and
 #                         its bake stay; the listed branches' new commits (the fixes) are merged on top and the run starts at the
 #                         first phase not done (FIX.1074: <storage>/packages/NAME/phases); when the merge brought new commits, the
 #                         phases after the merge run again. land.sh merges main if it moved, bake/needs.py decides whether that needs
@@ -16,7 +16,7 @@
 #   1. the landing worktree (LAND_WORKTREE, default ../indemma-landing beside the shared checkout; made once with
 #      tools/worktree_setup.sh, then reused, so that data/world's outputs stay and the bake's stage 2 starts where it can)
 #      goes to a fresh branch land/NAME on origin/main;
-#   2. each origin/BRANCH is merged. Conflicts in props.json.gz (main's kept), the hand layers (tools/hand_merge.py), ticket
+#   2. each origin/BRANCH is merged. Conflicts in the hand layers (tools/hand_merge.py), ticket
 #      records and task views (tools/merge_task_views.py) and those git rerere replays are resolved by script; any other
 #      conflict DROPS that branch (named in the log);
 #   3. tools/sync_checkout.sh brings the store and the import along; tools/hand_ids.py check (no id twice);
@@ -30,7 +30,6 @@
 #      side rules with the package's code on the kept release's world (Fable's exits3 review R4). A red here needs no bake to show,
 #      so the package fails before one (s1126a, 2026-11-26: two such reds came only after a 33-min bake, a resume each);
 #   5c. the band dry run: data/count_bands.json rows the package changed, judged on today's shipped world (a warning, bake/tools/band_dry_run.py);
-#   5b. the props layer is baked here when the world needs no bake but the layer is stale (branches need not carry it);
 #   6. tools/land.sh --session=Coordinator --gate --bake: it decides whether a bake is needed (bake/needs.py), bakes when it
 #      is, runs the quick gate once and lands. No full tests: those are the verifier's, when the user asks for it.
 #      A red gate whose new reds belong to some branches (tools/package_culprit.py) drops them; the same package resumes
@@ -59,7 +58,7 @@ case "${1:-}" in
 esac
 [[ $# -ge $(( resume || continuing ? 1 : 2 )) ]] || { sed -n '2,32p' "$0" | sed 's/^# \{0,1\}//'; exit 5; }
 name="$1"; shift
-changelogs=() orders=() alone=0 allow_stale=0 sides_warn="" bake_from=""
+changelogs=() orders=() alone=0 allow_stale=0 sides_warn="" bake_from="" bake_manual=""
 branches=()
 for argument in "$@"; do
   case "$argument" in
@@ -69,6 +68,7 @@ for argument in "$@"; do
     --dry-run) dry=1 ;;
     --allow-stale-tools) allow_stale=1 ;;
     --bake-from=*) bake_from="${argument#--bake-from=}" ;;
+    --bake-manual) bake_manual="--bake-manual" ;;
     --sides-probe=warn:?*) sides_warn="${argument#--sides-probe=warn:}" ;;
     --sides-probe=*) echo "land_package.sh: --sides-probe=warn:REASON (the reason is recorded in steps.log)" >&2; exit 5 ;;
     -*) echo "land_package.sh: unknown argument $argument" >&2; exit 5 ;;
@@ -78,6 +78,7 @@ done
 (( ! continuing || ${#branches[@]} == 0 )) || { echo "land_package.sh: --continue takes no branch" >&2; exit 5; }
 (( ${#branches[@]} || resume || continuing )) || { echo "land_package.sh: name at least one branch" >&2; exit 5; }
 (( ! dry || resume )) || { echo "land_package.sh: --dry-run goes with --resume" >&2; exit 5; }
+[[ -z "$bake_manual" || -n "$bake_from" ]] || { echo "land_package.sh: --bake-manual goes with --bake-from=TAG" >&2; exit 5; }
 [[ -z "$bake_from" ]] || (( resume || continuing )) || { echo "land_package.sh: --bake-from=TAG goes with --resume (a plain start bakes fresh)" >&2; exit 5; }
 (( ! resume && ! continuing )) || alone=1
 wt="${LAND_WORKTREE:-$(python3 "$here/tools/store_paths.py" sibling indemma-landing)}"
@@ -161,7 +162,7 @@ next_package() {
   line="$(head -n 1 "$queue")"; sed -i 1d "$queue"
   step "next package: $line"
   # shellcheck disable=SC2086
-  (cd "$home" && source tools/lib/detach.sh && detach env -u GODOT_SLOT_PACKAGE -u BAKE_LOCK_HELD tools/land_package.sh $line 7>&- 6>&- > /dev/null 2>&1)
+  (cd "$home" && source tools/lib/detach.sh && detach env -u GODOT_SLOT_PACKAGE -u BAKE_LOCK_HELD tools/land_package.sh $line 7>&- > /dev/null 2>&1)
 }
 phase=start
 fail() {
@@ -236,7 +237,6 @@ if (( ! continuing )); then
     for f in "${conflicted[@]}"; do
       case "$f" in
         docs/contracts/facts.json|docs/architecture/where-things-are-decided.md) facts=1 ;;
-        data/overlays/props.json.gz) git checkout -q --ours "$f" && git add "$f" || resolved=0 ;;
         docs/adr/INDEX.md) python3 tools/adr_index.py merge >> "$log_dir/merge.log" 2>&1 && git add "$f" || resolved=0 ;;
         data/overlays/*_hand.json) python3 tools/hand_merge.py "$f" >> "$log_dir/merge.log" 2>&1 && git add "$f" || resolved=0 ;;
         *) if python3 tools/merge_task_views.py is-view "$f"; then git checkout -q --ours "$f" && git add "$f" && views=1 || resolved=0
@@ -271,6 +271,7 @@ if (( ! continuing )); then
   for f in "${orders[@]+"${orders[@]}"}"; do carry+=("--spec-order=$f"); done
   [[ -z "$sides_warn" ]] || carry+=("--sides-probe=warn:$sides_warn")
   [[ -z "$bake_from" ]] || carry+=("--bake-from=$bake_from")
+  [[ -z "$bake_manual" ]] || carry+=("$bake_manual")
   step "the merge exists: land/$name's own tools/land_package.sh goes on ($(git rev-parse --short HEAD))"
   exec "$wt/tools/land_package.sh" --continue "$name" "${carry[@]+"${carry[@]}"}"
   fail "exec of land/$name's own tools/land_package.sh"
@@ -349,13 +350,13 @@ phase_found() {
   found "--map=$map" run > "$log_dir/found-run.log" 2>&1 || fail "found run (found-run.log)"
   local flagged band code
   flagged="$(grep -oE "[0-9]+ flagged" "$log_dir/found-run.log" | head -n 1 | grep -oE "^[0-9]+")"
-  band="$(python3 -m bake.tools.count_bands judge found_flags "${flagged:-0}" --what="found diff: ${flagged:-0} flagged entries (found-run.log)")"
+  band="$(python3 -m bake.shared.count_bands judge found_flags "${flagged:-0}" --what="found diff: ${flagged:-0} flagged entries (found-run.log)")"
   code=$?
   step "$band"
   (( code == 0 )) || fail "found diff has flagged entries past the band (found-run.log)"
-  found review > /dev/null 2>&1; found accept --all > /dev/null 2>&1
+  python3 -m bake.layout_py.found_review accept --all > /dev/null 2>&1
   found "--map=$map" bake-input > /dev/null 2>&1 || fail "found bake-input"
-  found "--map=$map" status > "$log_dir/found-status.log" 2>&1 || fail "found status"
+  python3 -m bake.layout_py.found_fresh --status "--map=$map" > "$log_dir/found-status.log" 2>&1 || fail "found status"
   git add data/overlays/found.json && git -c user.email=lachupe@gmail.com commit -q -m "found.json refreshed for package $name" || step "found unchanged"
 }
 phase_preflight() {
@@ -374,14 +375,6 @@ phase_preflight() {
     say "coordinator: package $name: $(grep -m 1 '^preflight: SIDES PROBE NOT RUN' "$log_dir/preflight.log" | sed 's/^preflight: //')"
   fi
   (( code == 0 )) || fail "preflight (preflight.log)"
-}
-phase_props() {
-  if [[ -f bake/needs.py && -f tests/test_props_layer_fresh.py ]] && python3 -m bake.needs > /dev/null 2>&1 \
-     && ! python3 -m unittest tests.test_props_layer_fresh > "$log_dir/props-fresh.log" 2>&1; then
-    step "props layer stale and no world bake to renew it: tools/props_bake.sh"
-    tools/props_bake.sh > "$log_dir/props-bake.log" 2>&1 || fail "props bake (props-bake.log)"
-    git add data/overlays/props.json.gz && git -c user.email=lachupe@gmail.com commit -q -m "Props layer baked for package $name" || step "props layer unchanged"
-  fi
 }
 phase_bands() {
   (( ! resume )) && [[ -f bake/tools/band_dry_run.py ]] && ! git diff --quiet "$base" HEAD -- data/count_bands.json || return 0
@@ -456,7 +449,7 @@ phase_land() {
   bake=(--bake "--bake-record=$log_dir/bake-kept")
   kept_bake="$(cat "$log_dir/bake-kept" 2>/dev/null)"
   if (( resume )) && [[ -n "$kept_bake" && -f "$kept_bake/failed.json" ]]; then
-    bake+=("--bake-resume=$kept_bake" ${bake_from:+"--bake-from=$bake_from"})
+    bake+=("--bake-resume=$kept_bake" ${bake_from:+"--bake-from=$bake_from"} ${bake_manual:+"$bake_manual"})
     step "bake: a bake continues the kept failed run $kept_bake${bake_from:+ from step $bake_from}"
   elif [[ -n "$bake_from" ]]; then
     fail "--bake-from=$bake_from: no kept bake named in $log_dir/bake-kept"
@@ -475,7 +468,7 @@ phase_land() {
 
 phase=facts; phase_facts
 phase=publish; phase_publish
-for p in sync specs found preflight props bands land; do run_phase "$p"; done
+for p in sync specs found preflight bands land; do run_phase "$p"; done
 rm -f "$log_dir/failed-phase"
 room_prints_after
 step "LANDED $(git rev-parse --short HEAD)${dropped:+; dropped: ${dropped[*]}}"

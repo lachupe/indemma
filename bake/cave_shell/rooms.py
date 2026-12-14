@@ -6,7 +6,6 @@ are. A room whose walls were really built keeps its kit (the user, strong origin
 from __future__ import annotations
 
 import collections
-import gzip
 import json
 import math
 import os
@@ -21,7 +20,7 @@ from bake.shared.paths import ROOT
 from bake.side_pieces.ruined_kits import RUINED_KITS
 
 from bake.shared.grid import CELL_UNITS as CELL  # noqa: E402  (FIX.800: the one home)
-from bake.shared import code_ran
+from bake.shared import code_ran, world_io
 
 
 @dataclass(frozen=True)
@@ -123,6 +122,8 @@ def records_source(edges_path, ways=None):
     the tools that read one)."""
     if ways is not None:
         return (os.path.abspath(ways[0]) if ways[0] else None,)
+    if isinstance(edges_path, world_io.EdgesPiece):
+        raise ValueError("cave shell: the edge table is the store's (%s); the way records come from a ways store (--ways-store)" % (edges_path,))
     from bake.ways import way_records as records
     return os.path.join(os.path.dirname(os.path.abspath(edges_path)), records.NAME)
 
@@ -519,9 +520,8 @@ def runs_through(a, b, others):
 
 @code_ran.memo(2)
 def sources(edges_path, map_path):
-    """The edge table and the map, read once for a run over many caves."""
-    with gzip.open(edges_path, "rt") as handle:
-        return json.load(handle), read_map(map_path)
+    """The edge table (world_io.edge_table(): a finished folder's file, or the bake's piece) and the map, read once for a run over many caves."""
+    return world_io.edge_table(edges_path), read_map(map_path)
 
 
 def owners(table: dict, names: dict, pilot: dict) -> dict:
@@ -533,9 +533,9 @@ def owners(table: dict, names: dict, pilot: dict) -> dict:
     return owned
 
 
-def floor_rooms(edges_path, map_path, pilot_path=None) -> set:
+def floor_rooms(table, map_path, pilot_path=None) -> set:
     """The ids of the rooms whose floor the shell draws itself (a finish of FINISHES): the room floors leave them to it."""
-    table, names = sources(edges_path, map_path)
+    names = read_map(map_path)
     with open(pilot_path or os.path.join(ROOT, "data", "cave_shell_pilot.json"), encoding="utf-8") as handle:
         pilot = json.load(handle)
     return {k for k, (_frame, room) in owners(table, names, pilot).items() if room.owner in FINISHES}
@@ -609,7 +609,7 @@ def frame_rooms(table, rows, names, pilot, forms=None, chambers=None, mine=None)
     return rooms
 
 
-SIDES = ("west", "north", "east", "south")     # Grid.SIDES: the order of a frame row's wall letters (frame_geometry.gd)
+SIDES = ("west", "north", "east", "south")
 KIT_LETTER = "k"           # a row's side letter for a side the kit stage walls (side_frames.COURSE)
 ACROSS = 0.05              # cells past a side a room across is looked for
 SURROUND_FACE = 0.25       # cells a face of the runtime surround's mesh spans (InstanceSurround.TILE 16 units, 4 faces a tile)
@@ -730,7 +730,7 @@ def floor_models(rooms, names):
     return out
 
 
-def load(frame: str, edges_path="data/world/edges.json.gz", map_path=None, pilot_path="data/cave_shell_pilot.json", ways=None) -> Place:
+def load(frame: str, edges_path, map_path=None, pilot_path="data/cave_shell_pilot.json", ways=None) -> Place:
     table, names = sources(edges_path, map_path or default_map())
     rows = table["frames"][frame]["rooms"]
     with open(pilot_path) as handle:

@@ -1,43 +1,113 @@
 class_name LogMenu
 extends PopupMenu
 
-# A Log line's short menu (FEAT.34, FEAT.35, FEAT.43; FEAT.57 decision 6): a right click on a line of MUME's in the Log
-# opens it (ConsolePanel.log_menu): "Gag this line…" (the Gag editor), "Highlight this line…" (the same editor making a
-# Highlight) and "Rank this line in MMapper…" (MMapper's rule editor, LogRuleEditor). Nothing else: the Gag and
-# Highlight groups, the automatic commands, reload and the rules folder are in the Log & Transcript settings
-# (LogSettingsDialog), and a click past the text goes on to the world.
+const EDIT_FATE: int = 1
+const COPY: int = 2
+const CONTEXT_ACTION: int = 3
+const QUICK_GAG: int = 4
+const QUICK_HIGHLIGHT: int = 5
 
-const GAG_LINE: int = 1
-const RANK_LINE: int = 2
-const HIGHLIGHT_LINE: int = 5
-
-## (entry: Dictionary) -> void: the editor making a Highlight of a line; unset, no such item.
-var highlight_line: Callable
-## (entry: Dictionary) -> void: the Gag editor for a line; unset, no such item.
-var gag_line: Callable
-## (entry: Dictionary) -> void: MMapper's rule editor for a line; unset, no such item.
-var rank_line: Callable
-## The entry the menu was opened on ({} for none).
+var edit_fate: Callable
+var copy_line: Callable
+var open_link: Callable
+var quick_gag: Callable
+var quick_highlight: Callable
 var entry: Dictionary = {}
+var _context_kind: String = ""
+var _context_payload: String = ""
 
 func _init() -> void:
 	name = "LogMenu"
 	id_pressed.connect(choose)
 
-## Fills the menu for `on_entry`; off a line ({}) it is empty.
+static func _is_alpha(ch: String) -> bool:
+	var c: int = ch.unicode_at(0)
+	return (c >= 65 and c <= 90) or (c >= 97 and c <= 122)
+
+static func _is_alnum(ch: String) -> bool:
+	var c: int = ch.unicode_at(0)
+	return _is_alpha(ch) or (c >= 48 and c <= 57) or ch == "'" or ch == "-"
+
+static func _has_word(text: String, word: String) -> bool:
+	var start: int = 0
+	while true:
+		var idx: int = text.find(word, start)
+		if idx < 0:
+			return false
+		var left_ok: bool = idx == 0 or not _is_alnum(text.substr(idx - 1, 1))
+		var right_ok: bool = idx + word.length() >= text.length() or not _is_alnum(text.substr(idx + word.length(), 1))
+		if left_ok and right_ok:
+			return true
+		start = idx + 1
+	return false
+
+static func _extract_tell_speaker(text: String) -> String:
+	var star: int = text.find("*")
+	if star >= 0 and star + 2 < text.length() and _is_alpha(text.substr(star + 1, 1)):
+		var end_star: int = text.find("*", star + 2)
+		if end_star > star + 1 and end_star - star - 1 <= 20:
+			var valid: bool = true
+			for k: int in range(star + 1, end_star):
+				if not _is_alnum(text.substr(k, 1)):
+					valid = false
+					break
+			if valid:
+				return text.substr(star + 1, end_star - star - 1)
+	var sp: int = text.find(" tells ")
+	if sp > 0 and sp <= 20 and _is_alpha(text.substr(0, 1)):
+		var head: String = text.left(sp)
+		var valid: bool = true
+		for k: int in range(head.length()):
+			if not _is_alnum(head.substr(k, 1)):
+				valid = false
+				break
+		if valid:
+			return head
+	return ""
+
+static func detect_context(plain: String) -> Array:
+	var text: String = plain.strip_edges()
+	if text.is_empty():
+		return []
+	if "News of Arda" in text:
+		return ["Open News of Arda", "reader", "news"]
+	if text.begins_with("· viewed:") or "· viewed:" in text:
+		return ["Open Viewed", "reader", "viewed"]
+	var low: String = text.to_lower()
+	if _has_word(text, "Justice") and ("unread" in low or "post" in low or "board" in low or "new" in low):
+		return ["Open Justice", "reader", "justice"]
+	if _has_word(text, "FAQ"):
+		return ["Open FAQ", "reader", "faq"]
+	var speaker: String = _extract_tell_speaker(text)
+	if not speaker.is_empty():
+		return ["Tell %s…" % speaker, "tell", speaker]
+	return []
+
 func fill(on_entry: Dictionary) -> void:
 	entry = on_entry
+	_context_kind = ""
+	_context_payload = ""
 	clear()
 	if entry.is_empty():
 		return
-	if gag_line.is_valid():
-		add_item("Gag this line…", GAG_LINE)
-	if highlight_line.is_valid():
-		add_item("Highlight this line…", HIGHLIGHT_LINE)
-	if rank_line.is_valid():
-		add_item("Rank this line in MMapper…", RANK_LINE)
+	var plain: String = str(entry.get("plain", entry.get("text", ""))).strip_edges()
+	add_item("Copy line", COPY)
+	var ctx: Array = detect_context(plain)
+	if not ctx.is_empty() and open_link.is_valid():
+		_context_kind = str(ctx[1])
+		_context_payload = str(ctx[2])
+		add_item(str(ctx[0]), CONTEXT_ACTION)
+	var local_line: bool = bool(entry.get("local", false))
+	var has_rules: bool = edit_fate.is_valid() or (not local_line and (quick_gag.is_valid() or quick_highlight.is_valid()))
+	if has_rules:
+		add_separator("")
+		if edit_fate.is_valid():
+			add_item("Edit Line Fate…", EDIT_FATE)
+		if not local_line and quick_gag.is_valid():
+			add_item("Quick Gag line", QUICK_GAG)
+		if not local_line and quick_highlight.is_valid():
+			add_item("Quick Highlight line", QUICK_HIGHLIGHT)
 
-## Opens the menu at a screen point for `on_entry`; with nothing to offer it stays shut.
 func open_at(on_entry: Dictionary, at: Vector2) -> void:
 	fill(on_entry)
 	if item_count == 0:
@@ -45,13 +115,22 @@ func open_at(on_entry: Dictionary, at: Vector2) -> void:
 	popup(Rect2i(Vector2i(at), Vector2i.ZERO))
 
 func choose(id: int) -> void:
+	var plain: String = str(entry.get("plain", entry.get("text", ""))).strip_edges()
 	match id:
-		GAG_LINE:
-			if gag_line.is_valid():
-				gag_line.call(entry)
-		RANK_LINE:
-			if rank_line.is_valid():
-				rank_line.call(entry)
-		HIGHLIGHT_LINE:
-			if highlight_line.is_valid():
-				highlight_line.call(entry)
+		COPY:
+			if copy_line.is_valid():
+				copy_line.call(plain)
+			elif not plain.is_empty():
+				DisplayServer.clipboard_set(plain)
+		CONTEXT_ACTION:
+			if open_link.is_valid() and not _context_kind.is_empty():
+				open_link.call(_context_kind, _context_payload)
+		EDIT_FATE:
+			if edit_fate.is_valid():
+				edit_fate.call(entry)
+		QUICK_GAG:
+			if quick_gag.is_valid():
+				quick_gag.call(entry)
+		QUICK_HIGHLIGHT:
+			if quick_highlight.is_valid():
+				quick_highlight.call(entry)

@@ -22,12 +22,16 @@ import json
 import math
 import os
 
+from bake.shared import vec32 as v32
 from bake.side_pieces.leaf_frame import FIELD_GATE_H, FRAME_POST_H, UNFRAMED_LEAVES
 from bake.side_pieces.yard_kinds import YARD_KINDS
-from bake.shared.common import PROJECT
 
 NAME = "ways.json.gz"
 SCHEMA = 1
+
+
+class WrongRecords(ValueError):
+    pass
 
 
 def path_in(world_dir):
@@ -41,6 +45,19 @@ def read(path):
     if not isinstance(doc, dict) or doc.get("schema") != SCHEMA or not isinstance(doc.get("ends"), dict):
         raise ValueError("%s: not a way records file of schema %d" % (path, SCHEMA))
     return doc
+
+
+def game_ends(world_dir):
+    """The records' ends as the game reads them (WayRecords: the file's binary twin, Godot's types), None where `world_dir` holds no records
+    file (the way rules place the ways); a ValueError where it is not one of SCHEMA."""
+    from bake.layout_py import world_surface
+    path = path_in(world_dir)
+    if not world_surface.pack_exists(path):
+        return None
+    doc = world_surface.pack_cached(path)
+    if not isinstance(doc, dict) or int(doc.get("schema", 0)) != SCHEMA or not isinstance(doc.get("ends"), dict):
+        raise ValueError("%s: not a way records file of schema %d" % (path, SCHEMA))
+    return doc["ends"]
 
 
 def plain(doc):
@@ -239,6 +256,19 @@ def hole_box(anchor, frame, grow=0.0):
     return placed(anchor, "opening_off", frame, grow)
 
 
+def stand_box(record, direction, dims, scale):
+    """WayRecords.stand_box(): the way's stand (a way down's opening, a way up's footprint) in its room's block, from its spot on the
+    room's `dims` and its shape at `scale`, in Godot's float32; None where the record has no shape."""
+    off = record.get("opening_off" if direction == "down" else "footprint_off", [])
+    if len(off) < 4:
+        return None
+    at = record["at"]
+    spot = v32.v2(float(at[0]) * dims[0], float(at[1]) * dims[1])
+    position = v32.add(spot, v32.mul(v32.v2(float(off[0]), float(off[1])), scale))
+    size = v32.mul(v32.v2(float(off[2]) - float(off[0]), float(off[3]) - float(off[1])), scale)
+    return position + size
+
+
 def set_arrow(anchor, frame, point):
     """The way's arrow (its mouth) set on plan point `point` (east, north), its spot kept: the record's `arrow_off` from the spot, in the
     spot's units (RoomFrame.from_plan()), what the game reads as its mouth (WayRecords.decode(), RoomWays.mouth())."""
@@ -262,13 +292,9 @@ GEM_DRAWER = "model:gem:"
 GEM_BY = "bake/sockets/socket_bed.py gates_of(): the gem's palisade ring hangs its own gate leaf on this way (GemStand)"
 
 
-def sockets_in(world_dir):
-    """The socket rows of `world_dir`'s surface.json (bake/sockets/socket_bed.py), [] where it has none."""
-    path = os.path.join(world_dir, "surface.json")
-    if not os.path.exists(path):
-        return []
-    with open(path, encoding="utf-8") as handle:
-        return list(((json.load(handle).get("sockets") or {}).get("list")) or [])
+def sockets_of(surface):
+    """The socket rows of surface.json's document `surface` (bake/sockets/socket_bed.py; the world bake writes its `sockets` always)."""
+    return list(surface["sockets"]["list"])
 
 
 def gated_rows(doc, sockets):
@@ -457,18 +483,16 @@ def walled(doc, answers):
     return n
 
 
-def last_world():
-    last = path_in(os.path.join(PROJECT, "data", "world"))
-    return last if os.path.exists(last) else None
+class NoWayBake(LookupError):
+    """The store holds no run of the way bake (bake/ways/land_ways.py): every later layer reads its records, so none may go on without them."""
 
 
-def base(tx=None):
+def base(tx):
     from bake.ways import way_pieces
-    doc = way_pieces.doc(tx, SCHEMA) if tx is not None else None
-    if doc is not None:
-        return doc
-    last = last_world()
-    return plain(read(last)) if last else None
+    doc = way_pieces.doc(tx, SCHEMA)
+    if doc is None:
+        raise NoWayBake("way records: the way bake (step %s) has not run in this store" % way_pieces.BY)
+    return doc
 
 
 def layers():
@@ -476,11 +500,9 @@ def layers():
     return (("gates", gate_pieces), ("walls", wall_pieces), ("shell", shell_pieces), ("seat", seat_pieces))
 
 
-def taken(store=None, through=None):
-    tx = store.reader() if store is not None else None
+def taken(store, through=None):
+    tx = store.reader()
     doc = base(tx)
-    if doc is None or tx is None:
-        return doc
     for name, module in layers():
         module.lay(doc, tx)
         if name == through:
@@ -488,20 +510,17 @@ def taken(store=None, through=None):
     return doc
 
 
-def opened(store_path):
-    if not store_path or not os.path.isfile(store_path):
+def shell_input(store_path):
+    """The records through the walls of the store at `store_path` (the cave shell's input); None where no store is named (a bake with no
+    ways: the quick tiers)."""
+    if store_path is None:
         return None
     from bake.shared.store import Store
-    return Store(store_path, create=False)
-
-
-def shell_input(store_path):
-    store = opened(store_path)
+    store = Store(store_path, create=False)
     try:
         return taken(store, "walls")
     finally:
-        if store is not None:
-            store.close()
+        store.close()
 
 
 def put_kind(tx, kind, pieces, by):
@@ -530,9 +549,13 @@ class Packed(list):
     pass
 
 
+class Strings(list):
+    pass
+
+
 def native(value):
     """A value of Godot's JSON.from_native() (WayRecords.encode()'s `place`) as plain Python: Vector3 a tuple, PackedVector3Array a list of
-    tuples, a Dictionary a dict, "s:"/"f:"/"i:" strings their values."""
+    tuples, an Array[String] a Strings list, a Dictionary a dict, "s:"/"f:"/"i:" strings their values."""
     if isinstance(value, dict) and "type" in value and "args" in value:
         kind, args = value["type"], value["args"]
         if kind in ("Vector2", "Vector3"):
@@ -543,6 +566,8 @@ def native(value):
             return Packed(tuple(flat[i:i + step]) for i in range(0, len(flat), step))
         if kind == "Dictionary":
             return {native(args[i]): native(args[i + 1]) for i in range(0, len(args) - 1, 2)}
+        if kind == "Array" and value.get("elem_type") == "String":
+            return Strings(native(a) for a in args)
         return [native(a) for a in args]
     if isinstance(value, list):
         return [native(a) for a in value]
@@ -587,13 +612,11 @@ def put_heights(doc, heights):
 FRONT_STAIRS = "front_stairs.json"
 
 
-def front_stair_boxes(world_dir):
-    """{room: [(x0, y0, x1, y1)]}: what each front stair of `world_dir`'s front_stairs.json (FrontStairs) stands on, in plan units from its
-    room's middle, read in the room's frame (RoomFrame, the edge table's world rows; a room it does not list one cell at scale 1): a way
-    down's opening, a way up's footprint. A front stair never moves: its room's plate is made where it stands (planes_region.core_holding_stairs())."""
-    path = os.path.join(world_dir, FRONT_STAIRS)
-    with open(path, encoding="utf-8") as handle:
-        rooms = json.load(handle).get("rooms") or {}
+def front_stair_boxes(world_dir, rooms):
+    """{room: [(x0, y0, x1, y1)]}: what each front stair of `rooms` ({MMapper id: ends}, the layout step's FrontStairs: its
+    `layout_stair` pieces, bake.layout_rooms.stair_pieces) stands on, in plan units from its room's middle, read in the room's frame
+    (RoomFrame, the edge table's world rows of `world_dir`; a room it does not list one cell at scale 1): a way down's opening, a way
+    up's footprint. A front stair never moves: its room's plate is made where it stands (planes_region.core_holding_stairs())."""
     with gzip.open(os.path.join(world_dir, "edges.json.gz"), "rt", encoding="utf-8") as handle:
         rows = json.load(handle).get("world") or {}
     out = {}

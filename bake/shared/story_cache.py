@@ -35,7 +35,7 @@ LABEL = "story shifts"
 KEEP = 4
 
 
-NOT_SHAPING = ("out", "preview", "table", "census", "surface_dump", "surface_cache", "surface_workers", "snapshots",
+NOT_SHAPING = ("out", "preview", "table", "surface_dump", "surface_cache", "surface_workers", "snapshots",
                "snapshot_label", "snapshot_run", "from_stage", "force", "status", "manifest_only", "story_shifts",
                "story_shifts_out", "story_shifts_only", "story_cache", "story_check", "tile_pieces")
 
@@ -84,11 +84,28 @@ def input_sums(arguments, shifts_file=None, project=None):
     return sums
 
 
-def base_parts(args, arguments, environ=None, project=None):
+def _area_mask_hashes():
+    from bake.shared.store import NoStore, Store, store_path
+    try:
+        store = Store(store_path(), create=False)
+    except NoStore:
+        return []
+    try:
+        return [(key, bytes(h).hex()) for _kind, key, h in store.reader().hashes(("area_mask",))]
+    finally:
+        store.close()
+
+
+def base_parts(args, arguments, environ=None, project=None, settle=None):
     """The key's parts but its code: the label, the versions, the arguments, the inputs and the knobs."""
+    from bake.shared import step_pieces
     from bake.shared import manifest, surface_resume
+    pieces = step_pieces.kinds_digest((step_pieces.TERRAIN_FACT, step_pieces.TERRAIN_FACT_AREA, step_pieces.RELIEF, step_pieces.FACT))
+    pieces["settle_input"] = None if settle is None else step_pieces.digest(settle)
     values = {"passes": args.story_passes - 1, "arguments": arguments_of(args),
               "inputs": input_sums(arguments, getattr(args, "story_shifts", None), project),
+              "area_masks": _area_mask_hashes(),
+              "pieces": pieces,
               "knobs": manifest.knobs(environ)}
     return surface_resume.key_parts(LABEL, values)
 
@@ -152,15 +169,15 @@ def store(folder, base, closed, shifts, root=ROOTS, made_reads=None):
     return key, len(files)
 
 
-def run_passes(args, kept, made, main, arguments, log):
+def run_passes(args, kept, made, main, arguments, log, settle=None):
     """The N-1 story passes of world_bake.py --story-passes N (each `main` (world_bake.main()) in this process, `kept` its argv), or
     their shifts read back from the cache when the key matches (a hit skips them; --story-check runs them and compares the bytes).
     `arguments`: the input-naming arguments as the bake resolved them (world_bake.manifest_arguments()); `made`: the bake's scratch
-    folders, removed when it ends. Returns (the last pass's shifts file, an exit code or 0)."""
+    folders, removed when it ends; `settle`: the settle input the passes read (bake/room_rules/settle_input.py; None without one). Returns (the last pass's shifts file, an exit code or 0)."""
     from bake.shared import paths as store_paths
     from bake.shared import surface_resume
     folder = cache_dir(args.story_cache)
-    base = base_parts(args, arguments) if folder else None
+    base = base_parts(args, arguments, settle=settle) if folder else None
     kept_key, found = lookup(folder, base) if folder else (None, None)
     if kept_key is not None and not args.story_check:
         made.append(store_paths.scratch_dir("bake-shifts-"))

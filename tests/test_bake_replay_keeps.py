@@ -1,6 +1,6 @@
-"""PERF.79: a bake of unchanged inputs replays what it kept. The release's kept states (the stamp, the surface before the notch, the
-constraints) live beside the checkout's piece store and outlive the release; the reads a kept result is checked by name a file beside a
-handed one by the handed name, and leave out the memos' own folders and the import system's listings.
+"""PERF.79: a bake of unchanged inputs replays what it kept. The release's kept states (the stamp, the surface before the notch) are
+stage 1's own (its out/, --keep) and stage 2 reads them from its in/ (--kept) or fails; the reads a kept result is checked by name a file
+beside a handed one by the handed name, and leave out the memos' own folders and the import system's listings.
 
     python3 -m unittest tests.test_bake_replay_keeps
 """
@@ -38,31 +38,61 @@ class Keeps(unittest.TestCase):
         self.addCleanup(patch.stop)
         self.store = store
 
-    def test_the_keeps_live_beside_the_store_not_in_a_scratch_folder(self):
-        keep = paths.bake_keep()
-        self.assertEqual(os.path.dirname(keep), os.path.dirname(self.store))
-        self.assertFalse(keep.startswith(paths.scratch(create=False) + os.sep))
+    def test_stage_one_keeps_in_its_folder_and_stage_two_only_reads(self):
+        self.assertEqual(tile_keep.resume_of(args(keep="5/out/keep")), surface_resume.Keep("5/out/keep"))
+        self.assertEqual(tile_keep.resume_of(args(tile_pieces="world", kept="7/in/keep")), surface_resume.Keep("7/in/keep", fixed=True))
+        self.assertIsNone(tile_keep.resume_of(args(keep="k", story_shifts_only=True)))
+        self.assertIsNone(tile_keep.resume_of(args(keep="k", tile_pieces=None)))
+        self.assertIsNone(tile_keep.resume_of(args()))
 
-    def test_a_release_pass_keeps_and_a_story_pass_or_another_tier_does_not(self):
-        self.assertEqual(tile_keep.resume_of(args()), paths.bake_keep())
-        self.assertEqual(tile_keep.resume_of(args(tile_pieces="world")), paths.bake_keep())
-        self.assertIsNone(tile_keep.resume_of(args(story_shifts_only=True)))
-        self.assertIsNone(tile_keep.resume_of(args(tile_pieces=None)))
+    def test_the_release_recipe_keeps_in_stage_ones_folder_and_reads_in_stage_twos(self):
+        common = dict(arda="a")
+        land = recipe.command("release-land", "map", "out", **common)
+        world = recipe.command("release-world", "map", "out", **common)
+        self.assertIn("--keep-store", land)
+        self.assertNotIn("--kept-store", land)
+        self.assertNotIn("--keep", land)
+        self.assertIn("--kept-store", world)
+        self.assertNotIn("--keep-store", world)
+        self.assertNotIn("--kept", world)
 
-    def test_no_release_recipe_names_a_keep_folder(self):
-        for tier in ("release-land", "release-world"):
-            argv = recipe.command(tier, "map", "out", settle="s", census="c", arda="a", snapshot_run="r")
-            self.assertNotIn("--surface-resume", argv, tier)
-            self.assertIn("--tile-pieces", argv, tier)
-
-    def test_a_state_kept_by_one_release_is_read_by_the_next(self):
+    def test_a_state_kept_by_stage_one_is_read_by_stage_two_and_a_miss_fails_it(self):
+        keep = os.path.join(self.tmp.name, "5", "out", "keep")
         parts = surface_resume.key_parts("fine stamp", {"rooms": {"1": 2.0}})
         key = surface_resume.key_of_parts(parts)
-        surface_resume.save(os.path.join(tile_keep.resume_of(args()), "stamp"), key, {"state": 1}, parts, code=code_ran.sums([os.path.abspath(__file__)]))
+        tile_keep.resume_of(args(keep=keep)).within("stamp").save(key, {"state": 1}, parts, code=code_ran.sums([os.path.abspath(__file__)]))
+        kept = tile_keep.resume_of(args(tile_pieces="world", kept=keep)).within("stamp")
         said = []
-        self.assertEqual(surface_resume.load(os.path.join(tile_keep.resume_of(args(tile_pieces="world")), "stamp"), key, parts, said.append),
-                         {"state": 1})
+        self.assertEqual(kept.load(key, parts, said.append), {"state": 1})
         self.assertEqual(said, [])
+        other = surface_resume.key_of_parts(surface_resume.key_parts("fine stamp", {"rooms": {"1": 3.0}}))
+        with self.assertRaises(surface_resume.NotKept):
+            kept.load(other)
+        with self.assertRaises(surface_resume.NotKept):
+            kept.save(other, {"state": 2})
+
+    def test_kept_stages_require_measured_house_models_before_surface_lookup(self):
+        from bake.surface import surface_bake, surface_io
+
+        model = "res://assets/house.glb"
+        houses = [{"model": model, "rooms": ["1"]}]
+        keep = surface_resume.Keep(self.tmp.name)
+        kept = keep._replace(fixed=True)
+
+        def inputs(resume, size):
+            solved = {"mode": "release", "resume": resume, "room_cells": [], "ledges": [1] if resume.fixed else []}
+            with mock.patch.object(surface_io, "edge_houses", return_value=houses), mock.patch.object(surface_io, "model_size", return_value=size), \
+                    mock.patch.object(surface_bake, "build", return_value={}) as build:
+                surface_io.surface_stage(solved, {}, [], {}, {}, {}, {}, set(), [[0]], None, {}, 1, None, 1)
+                return build.call_args.args[0]
+
+        for stage in (keep, kept):
+            with self.assertRaisesRegex(ValueError, "house.glb"):
+                inputs(stage, None)
+        size = (3.0, 4.0, 5.0)
+        first = surface_resume.key_of(inputs(keep, size), "release", None)
+        self.assertEqual(first, surface_resume.key_of(inputs(kept, size), "release", None))
+        self.assertNotEqual(first, surface_resume.key_of(inputs(kept, (6.0, 4.0, 5.0)), "release", None))
 
 
 class KeyHoldsEveryInput(unittest.TestCase):
@@ -78,7 +108,7 @@ class KeyHoldsEveryInput(unittest.TestCase):
                                              "SCRATCH": os.path.join(self.tmp.name, "scratch")})
         patch.start()
         self.addCleanup(patch.stop)
-        self.folder = os.path.join(paths.bake_keep(), "stamp")
+        self.folder = os.path.join(self.tmp.name, "keep", "stamp")
         self.data = os.path.join(self.tmp.name, "data", "words.json")
         os.makedirs(os.path.dirname(self.data))
         self.write('{"fall": 2.0}')
@@ -257,13 +287,10 @@ class Reads(unittest.TestCase):
         os.makedirs(os.path.dirname(entry))
         with open(entry, "w") as handle:
             handle.write("{}")
-        kept = os.path.join(paths.bake_keep(), "stamp")
-        os.makedirs(kept)
         with reads.recording() as rec:
             os.listdir(os.path.dirname(entry))
             with open(entry) as handle:
                 handle.read()
-            os.listdir(kept)
         self.assertEqual(rec.fingerprint(), [])
 
     def test_a_run_s_own_snapshot_folder_is_no_read(self):
@@ -287,6 +314,47 @@ class Reads(unittest.TestCase):
             os.listdir(package)
             os.listdir(data)
         self.assertEqual([name for _, name, _ in rec.fingerprint()], [data])
+
+
+class StoreKeepTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.store_path = os.path.join(self.tmp.name, "keep.sqlite")
+
+    def test_store_keep_round_trip_within_and_fixed_guards(self):
+        code = code_ran.sums([os.path.abspath(__file__)])
+        writer = surface_resume.StoreKeep(fixed=False, store_path=self.store_path)
+        reader = surface_resume.StoreKeep(fixed=True, store_path=self.store_path)
+        self.assertIsNone(writer.load("k1"))
+        with self.assertRaises(surface_resume.NotKept):
+            reader.load("k1")
+        with self.assertRaises(surface_resume.NotKept):
+            reader.save("k1", {"a": 1}, code=code)
+        writer.save("k1", {"surface": [1, 2, 3]}, parts={"p": "1"}, code=code)
+        writer.within("stamp").save("k2", {"stamp": [4, 5]}, parts={"p": "2"}, code=code)
+        self.assertEqual(reader.load("k1", parts={"p": "1"}), {"surface": [1, 2, 3]})
+        self.assertEqual(reader.within("stamp").load("k2", parts={"p": "2"}), {"stamp": [4, 5]})
+        with self.assertRaises(surface_resume.NotKept):
+            reader.load("wrong-key", parts={"p": "9"})
+
+    def test_store_keep_writer_is_accepted_and_refuses_missing_chunk(self):
+        from bake import bake_store_driver
+        from bake.shared.store import Store
+        self.assertTrue(bake_store_driver.recipe_writer(surface_resume.STORE_BY))
+        code = code_ran.sums([os.path.abspath(__file__)])
+        writer = surface_resume.StoreKeep(fixed=False, store_path=self.store_path)
+        reader = surface_resume.StoreKeep(fixed=True, store_path=self.store_path)
+        writer.save("k1", {"surface": [1, 2, 3]}, parts={"p": "1"}, code=code)
+        store = Store(self.store_path)
+        try:
+            with store.tx() as tx:
+                tx.remove(writer.kind(), "pkl:0", surface_resume.STORE_BY)
+        finally:
+            store.close()
+        self.assertIsNone(writer.load("k1", parts={"p": "1"}))
+        with self.assertRaises(surface_resume.NotKept):
+            reader.load("k1", parts={"p": "1"})
 
 
 if __name__ == "__main__":

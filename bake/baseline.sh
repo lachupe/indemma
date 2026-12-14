@@ -59,21 +59,18 @@ freeze() {
   arda="$(python3 tools/store_paths.py arda)"
   [[ -d "$arda/arda-dem" && -d "$arda/me-gis" ]] || { say "no Arda inputs at $arda" >&2; return 1; }
   work="$dir.work"
-  rm -rf "$work"; mkdir -p "$work"
+  chmod -R u+w "$work" 2>/dev/null; rm -rf "$work"; mkdir -p "$work"
   began=$(date +%s)
   say "freezing the bake's inputs at $sha8 into $dir"
   cp -r "$map" "$work/$(basename "$map")"
-  # the inputs' commands are recipe.py's (BAKE.7), the logs named as before
-  local -a logs=(reading_facts bake_facts edges) words
-  local number=0 _tag title line
-  while IFS=$'\t' read -r _tag title line; do
-    eval "words=($line)"
-    nice -n "$NICE" "${words[@]}" > "$work/${logs[$number]}.log" 2>&1 \
-      || { say "FAILED: $title ($work/${logs[$number]}.log)" >&2; return 1; }
-    number=$(( number + 1 ))
-  done < <(python3 bake/recipe.py inputs "--map=$work/$(basename "$map")" "--work=$work" "--facts-out=$work/reading_facts.json")
+  local tag
+  rm -rf "$work.try-logs" "$work.store"; mkdir -p "$work.try-logs" "$work.store"
+  for tag in 1m 1r 2 2p props 3l 1t 3 3r; do
+    nice -n "$NICE" env "MUME_BAKE_STORE=$work.store/pieces.sqlite" python3 -m bake.step_folders try "$tag" "--work=$work" "--map=$work/$(basename "$map")" > "$work.try-logs/step$tag.try.log" 2>&1 \
+      || { say "FAILED: step $tag ($work/$tag/step.log, $work.try-logs/step$tag.try.log)" >&2; return 1; }
+  done
   echo "$arda" > "$work/arda.path"
-  ( cd "$work" && sha256sum "$(basename "$map")" reading_facts.json settle_input.json census_storyoff.json > SHA256SUMS )
+  ( cd "$work" && sha256sum "$(basename "$map")" 2p/out/people.json 3l/out/front_stairs.json > SHA256SUMS )
   cat > "$work/README.md" <<EOF
 # Frozen bake inputs $sha8
 
@@ -81,14 +78,13 @@ Made $(date -Is) by \`bake/baseline.sh freeze\` in $root at commit $(git rev-par
 ($(git log -1 --format=%s HEAD)). Used by \`bake/baseline.sh run|ref|check\` (docs/tasks/optimize/B0.md).
 
 - $(basename "$map"): a copy of $map (map.conf's map).
-- reading_facts.json: \`python3 -m bake.facts.transform_facts --map=<the map> --out=reading_facts.json\` (the piece store, ADR 0256).
-- settle_input.json and census_storyoff.json: \`INDEMMA_HEIGHTS=off ./run.sh --headless --no-header --script tools/found.gd -- --map=<the map> bake-input --out=bake_input.json --facts=settle_input.json --census=census_storyoff.json\` (the story off; one Godot start, BakeFacts).
+- 2/out/reading_facts.json: replaced by store pieces from bake.step_folders try 2, 2p, props, 3l, 3, 3r; the land stages make the settle input from the 3l and 3r pieces (bake/room_rules/settle_input.py).
 - arda.path: the Arda inputs (arda-dem/, me-gis/) read in place, not copied: $arda.
 - No --ledges (tools/height_quick_world.sh's recipe has none); found.json's \`bake\` section is read from the checkout
   (data/overlays/found.json, tracked), so a check on a branch whose found.json changed is not comparable.
-- SHA256SUMS: the files above. Logs: *.log.
+- SHA256SUMS: the files above. Logs: try-logs/step*.try.log and the step.log in each step folder.
 EOF
-  rm -rf "$dir"; mv "$work" "$dir"
+  chmod -R u+w "$work" "$dir" 2>/dev/null; rm -rf "$dir"; mv "$work" "$dir"; mv "$work.try-logs" "$dir/try-logs"; mv "$work.store/pieces.sqlite" "$dir/pieces.sqlite"; rm -rf "$work.store"
   echo "$sha8" > "$base/CURRENT"
   say "frozen in $(( $(date +%s) - began )) s: $dir"
 }
@@ -97,7 +93,7 @@ bake() {  # bake TIER OUT
   local tier="$1" out="$2" id inputs map arda began code
   id="$(inputs_id)"
   inputs="$base/inputs-$id"
-  [[ -n "$id" && -f "$inputs/SHA256SUMS" ]] || { say "no frozen inputs ($base/CURRENT; run: bake/baseline.sh freeze)" >&2; return 3; }
+  [[ -n "$id" && -f "$inputs/SHA256SUMS" && -f "$inputs/pieces.sqlite" ]] || { say "no frozen inputs ($base/CURRENT; run: bake/baseline.sh freeze)" >&2; return 3; }
   map="$(ls "$inputs"/*.xml | head -n 1)"
   arda="$(cat "$inputs/arda.path")"
   case "$tier" in fast|full) ;; *) usage ;; esac
@@ -106,9 +102,10 @@ bake() {  # bake TIER OUT
   say "$tier bake of inputs-$id into $out/world (workers $workers, log $out/bake.log)"
   began=$(date +%s)
   local -a command
-  mapfile -t command < <(python3 bake/recipe.py command "baseline-$tier" "--map=$map" "--arda=$arda" "--settle=$inputs/settle_input.json" \
-    "--census=$inputs/census_storyoff.json" "--readings=$inputs/reading_facts.json" "--workers=$workers" "--dump=$out/inputs.pkl" "--out=$out/world")
-  nice -n "$NICE" "${command[@]}" > "$out/bake.log" 2>&1
+  mapfile -t command < <(python3 -m bake.recipe command "baseline-$tier" "--map=$map" "--arda=$arda" \
+    "--workers=$workers" "--dump=$out/inputs.pkl" "--out=$out/world")
+  cp "$inputs/pieces.sqlite" "$out/pieces.sqlite" || return 1
+  nice -n "$NICE" env "MUME_BAKE_STORE=$out/pieces.sqlite" "${command[@]}" > "$out/bake.log" 2>&1
   code=$?
   local wall=$(( $(date +%s) - began ))
   printf 'tier %s\ninputs %s\nworkers %s\ncommit %s\nwall_seconds %s\nexit %s\n' "$tier" "$id" "$workers" "$(git rev-parse HEAD)" "$wall" "$code" > "$out/run.txt"
