@@ -19,7 +19,7 @@ import sys
 from bake.shared import game_rows
 from bake.room_rules.room_facts.layout import WORLD
 from bake.inputs import ingest
-from bake.inputs.transform import PER_CALL
+from bake.inputs.transform import Step, PER_CALL
 from bake.shared.gzip_io import gzip_writer
 from bake.props import pieces
 
@@ -32,7 +32,6 @@ READS = "room_fact_reads"
 INDEXES = {READS: iter}
 LAYOUT = "layout_room"
 SCHEMA = 1
-STEP = "rooms"
 RUN = {"map": None, "out": None}
 
 
@@ -116,7 +115,7 @@ def compute(calls, tx, got):
     world = world_of(tx, got)
     ids = world.catalogue.ids
     order = sorted((ids[k] for k in calls if k in ids), key=int)
-    made = piece_runner.compute(STEP, order, lambda rid: one(world, rid))
+    made = piece_runner.compute(NAME, order, lambda rid: one(world, rid))
     out = {}
     for rid in order:
         record, read = made[rid]
@@ -154,10 +153,14 @@ def export(tx, got, say=print):
     return len(doc["rooms"])
 
 
+STEP = Step(NAME, INPUTS, REACH, all_calls, compute, makers, export,
+            wakes=wakes, reads_piece=reads_piece, INDEXES=INDEXES)
+
+
 def main(argv=None):
     from bake.inputs import transform
     return transform.main(
-        sys.modules[__name__],
+        STEP,
         "Every room's facts the game reads (rooms.json.gz and rooms.var) on the piece store.",
         argv,
         extra=lambda p: p.add_argument("--out", required=True),

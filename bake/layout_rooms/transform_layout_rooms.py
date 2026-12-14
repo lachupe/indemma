@@ -22,7 +22,7 @@ import sys
 from bake.shared import godot_variant
 from bake.shared.common import PROJECT
 from bake.inputs import ingest
-from bake.inputs.transform import WHOLE_MAP
+from bake.inputs.transform import Step, WHOLE_MAP
 from bake.layout_rooms.kinds import ELEVATION, LAND, META, OUTPUT, SCHEMA, SPACE, STAIR, STAIRS_SCHEMA, STOREY
 
 NAME = "layout_rooms"
@@ -272,6 +272,10 @@ def words(argv=None):
     return taken
 
 
+STEP = Step(NAME, INPUTS, REACH, all_calls, compute, makers, export,
+            SKIPPABLE=SKIPPABLE, INDEXES=INDEXES)
+
+
 def main(argv=None):
     from bake.inputs import transform
     from bake.shared import paths
@@ -281,7 +285,7 @@ def main(argv=None):
     RUN.update(map=a.map or paths.map_path(), front_stairs=a.front_stairs or "")
     store = Store(a.store or store_path())
     try:
-        transform.run(sys.modules[__name__], store, RUN["map"], a.readings, ingest=not a.no_ingest)
+        transform.run(STEP, store, RUN["map"], a.readings, ingest=not a.no_ingest)
     finally:
         store.close()
     return 0

@@ -148,7 +148,7 @@ def run_rooms(store_path, map_path, project, out):
     store = Store(store_path)
     try:
         put_layout(store, map_path)
-        return transform.run(transform_rooms, store, map_path, os.path.join(project, "data/world/readings"), project, say=QUIET)
+        return transform.run(transform_rooms.STEP, store, map_path, os.path.join(project, "data/world/readings"), project, say=QUIET)
     finally:
         transform_rooms.RUN.clear()
         transform_rooms.RUN.update(saved)

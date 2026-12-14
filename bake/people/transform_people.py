@@ -18,7 +18,7 @@ import sys
 from bake.inputs import folk, ingest
 from bake.people import people_pieces
 from bake.shared import godot_variant
-from bake.inputs.transform import PER_CALL
+from bake.inputs.transform import Step, PER_CALL
 
 NAME = "people"
 REACH = PER_CALL
@@ -108,10 +108,14 @@ def export(tx, got, say=print):
     return len(doc["people"])
 
 
+STEP = Step(NAME, INPUTS, REACH, all_calls, compute, makers, export,
+            wakes=wakes, reads_piece=reads_piece, POOLED=POOLED)
+
+
 def main(argv=None):
     from bake.inputs import transform
     return transform.main(
-        sys.modules[__name__],
+        STEP,
         "The people of every room (facts.json place.people) on the piece store: people.json.",
         argv,
         extra=lambda p: p.add_argument("--out", required=True),

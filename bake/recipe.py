@@ -166,8 +166,14 @@ def store_reads(transformer):
     return tuple(("store", kind) for kind in transformer.INPUTS)
 
 
-TRANSFORMERS = {module.__name__: module for module in
-                (transform_facts, transform_people, transform_props, transform_layout_rooms, transform_edges, transform_rooms)}
+TRANSFORMERS = {
+    "bake.people.transform_people": transform_people.STEP,
+    "bake.props.transform_props": transform_props.STEP,
+    "bake.rooms.transform_rooms": transform_rooms.STEP,
+    "bake.facts.transform_facts": transform_facts.STEP,
+    "bake.layout_rooms.transform_layout_rooms": transform_layout_rooms.STEP,
+    "bake.edges.transform_edges": transform_edges.STEP,
+}
 MAP = ("map",)
 MASONRY = MAP + (found_layer.REL,)
 
@@ -178,24 +184,24 @@ RELEASE_STEPS = {
     "1r": Code(rows=("relief",), entry="bake.land.relief", sources=MAP, data=("data/world/relief.json", "data/world/bake.json"),
                reads=AREA_READS + (("store", "room.pm"),), writes=(("store", "relief"),)),
     "2": Code(sources=True, entry="bake.facts.transform_facts",
-              reads=store_reads(transform_facts), writes=(("store", "fact"), ("store", "facts.code"))),
+              reads=store_reads(transform_facts.STEP), writes=(("store", "fact"), ("store", "facts.code"))),
     "2p": Code(sources=True, entry="bake.people.transform_people",
-               reads=store_reads(transform_people), writes=("people.json", "people.var", ("store", "people"), ("store", "people.code"))),
+               reads=store_reads(transform_people.STEP), writes=("people.json", "people.var", ("store", "people"), ("store", "people.code"))),
     "props": Code(sources=True, rows=("props",), entry="bake.props.transform_props",
-                  reads=store_reads(transform_props),
+                  reads=store_reads(transform_props.STEP),
                   writes=tuple(("store", kind) for kind in props_kinds.KINDS + ("props.code",))),
     "3l": Code(sources=True, data=("data/world/rule_settings.json",), entry="bake.layout_rooms.transform_layout_rooms",
-               reads=store_reads(transform_layout_rooms),
+               reads=store_reads(transform_layout_rooms.STEP),
                writes=("front_stairs.json", "front_stairs.var", ("store", "layout_room"), ("store", "layout_space"), ("store", "layout_stair"), ("store", "layout_storey"), ("store", "layout_land"), ("store", "layout_elevation"), ("store", "layout_rooms.code"))),
     "1t": Code(rows=("terrain_facts",), entry="bake.facts.terrain_facts",
                sources=MAP, data=(FACTS_HAND,),
                reads=AREA_READS + (("store", "layout_room"), ("store", "layout_elevation")),
                writes=(("store", "terrain_fact"), ("store", "terrain_fact_area"))),
     "3": Code(sources=True, entry="bake.edges.transform_edges",
-              reads=store_reads(transform_edges) + tuple(("store", kind) for kind in transform_edges.RETIRED),
+              reads=store_reads(transform_edges.STEP) + tuple(("store", kind) for kind in transform_edges.RETIRED),
               writes=tuple(("store", kind) for kind in ("edge", "door", "exit_door", "side_row", "frame", "world_moved", "model", "edge_land", "edge_table", "edge_room", "edge_reads", "edge_kept", "edge_fact", "edges.code") + transform_edges.RETIRED)),
     "3r": Code(sources=True, entry="bake.rooms.transform_rooms",
-               reads=store_reads(transform_rooms),
+               reads=store_reads(transform_rooms.STEP),
                writes=("rooms.json.gz", "rooms.var", ("store", "room_fact"), ("store", "room_fact_reads"), ("store", "rooms.code"))),
     "5": Code(sources=True, entry="world_bake", reads=BAKE_READS + EDGE_READS,
               writes=LAND_FILES + tuple(("store", kind) for kind in LAND_KINDS + (snapshots.STORE_KIND, land_surface_pieces.kind("land")) + surface_resume.STORE_KINDS)),

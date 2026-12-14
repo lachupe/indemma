@@ -438,6 +438,7 @@
     "bake.edges.per_room",
     "bake.edges.portal_look",
     "bake.edges.portals",
+    "bake.edges.queued",
     "bake.edges.records",
     "bake.edges.runs",
     "bake.edges.step",
@@ -603,8 +604,8 @@
     "bake.land.read_stage",
     "bake.land.readings",
     "bake.land.reads_before_windows",
-    "bake.land.relief_land",
     "bake.land.relief",
+    "bake.land.relief_land",
     "bake.land.room_heights",
     "bake.land.room_land",
     "bake.land.room_reaches",
@@ -645,12 +646,12 @@
      "stop": [
       "planes_faces_stage"
      ]
-    }
     },
     "relief": {
      "python": [
       "bake.land.relief"
      ]
+    }
    },
    "rows": {
     "land": {
@@ -664,10 +665,10 @@
      "data": [
       "data/props/way_shapes.json"
      ]
-    }
     },
     "relief": {
      "code": "relief"
+    }
    },
    "entry": [
     "world_bake",

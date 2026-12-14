@@ -214,7 +214,7 @@ def frame_unit(step, frame):
 
 def kept_of(step, held, rid):
     c, layout = step.catalogue, step.layout
-    return {"pairing": held.pairing_of(rid), "street": rid in c.streets(), "space": layout.space_of(rid), "frame": layout.frame_of(rid),
+    return {"beside": layout.of(rid).get("beside", []), "pairing": held.pairing_of(rid), "street": rid in c.streets(), "space": layout.space_of(rid), "frame": layout.frame_of(rid),
             "family": str(layout.of(rid).get("family", "")),
             "ways": {direction: [list(entry.get("outgoing", ())), p.visible_exit(entry)] for direction, entry in c.exits_of(rid).items()}}
 
@@ -393,6 +393,13 @@ def report(step, pieces):
 
 def run(step, before=None, changed=ALL):
     c = step.catalogue
+    if hasattr(before, "local"):
+        if before.local:
+            from bake.edges import queued
+            result = queued.run(step, before, changed)
+            if result is not None:
+                return result
+        before.load()
     held = records.Records(step)
     held.paired()
     whole = before is None or changed == ALL

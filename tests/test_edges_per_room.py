@@ -734,13 +734,15 @@ class TheNewReads(AnEdit):
     def test_a_warm_computation_does_not_report_the_previous_pool(self):
         inputs = inputs_of(street(3, 1))
         with mock.patch.object(transform_edges, "step_of", side_effect=lambda tx, got: tool.step_of(inputs)), \
-                mock.patch.object(transform_edges, "held", side_effect=lambda tx: tx), \
-                mock.patch.object(transform_edges, "changed_since", return_value=set()), \
+                mock.patch.object(transform_edges, "changed_since", side_effect=[(per_room.ALL, False), (set(), False)]), \
                 mock.patch("builtins.print") as output:
             pieces = transform_edges.compute(None, {}, None)
             output.assert_called_once()
             output.reset_mock()
-            transform_edges.compute(None, pieces, None)
+            reader = mock.Mock()
+            reader.all.side_effect = lambda kind: {k: v for (owner, k), v in pieces.items() if owner == kind}
+            reader.readers.return_value = set()
+            transform_edges.compute(None, reader, None)
             output.assert_not_called()
 
     def test_a_memo_of_a_run_holds_nothing_for_the_next_run(self):

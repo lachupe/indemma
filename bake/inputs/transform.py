@@ -5,8 +5,8 @@ ran with, or where its declared reach is the whole map; else the calls its reach
 step's compute of those calls only; its outputs put read-on-write, the woken calls' old outputs not made again removed; the outputs index
 and the cursor; then the export, read inside the same transaction. Prints one line: rooms in, calls woken, computed, outputs changed.
 
-A transformer T (a module) declares:
-    NAME, INPUTS (piece kinds it reads), OUTPUT (its piece kind)          its code: the set its run recorded (bake/shared/code_ran.py), kept in its step row
+Each transformer passes the runner a Step with the following fields.
+    NAME, INPUTS (piece kinds it reads)          its code: the set its run recorded (bake/shared/code_ran.py), kept in its step row
     REACH                                PER_CALL (a run wakes the calls its wakes() names) or WHOLE_MAP (every run computes every call and
                                          puts per piece, read-on-write: the outputs that really changed are the only ones that move)
     all_calls(got)                       every call on the map now
@@ -30,7 +30,7 @@ import argparse
 import os
 import sys
 import time
-from typing import NamedTuple
+from typing import Callable, NamedTuple
 
 from bake.inputs import ingest as ingest_mod, input_view
 from bake.shared import code_ran, piece_runner
@@ -38,6 +38,23 @@ from bake.shared.store import Store, store_path
 
 PER_CALL = "per call"
 WHOLE_MAP = "whole map"     # the reading facts (ADR 0256: FABLE-REVIEW-S1 F1/F2, the step's old view and its data tables are not pieces)
+
+
+class Step(NamedTuple):
+    NAME: str
+    INPUTS: tuple
+    REACH: str
+    all_calls: Callable
+    compute: Callable
+    makers: Callable
+    export: Callable
+    wakes: Callable | None = None
+    reads_piece: Callable | None = None
+    POOLED: bool = False
+    SKIPPABLE: bool = False
+    INDEXES: dict | None = None
+    KINDS: tuple = ()
+    RETIRED: tuple = ()
 
 
 class Delta(NamedTuple):
@@ -85,7 +102,7 @@ def run(T, store, map_path, readings_dir=None, project=None, say=print, ingest=T
                 tx.remove(kind, key, T.NAME)
                 tx.unmake(T.NAME, kind, key)
             changed = sum(tx.puts[k] - before[k] for k in ("changed", "removed"))
-            for kind, select in getattr(T, "INDEXES", {}).items():
+            for kind, select in (getattr(T, "INDEXES", None) or {}).items():
                 tx.refresh_index(kind, select, rebuild=not kept.fresh())
             result = T.export(tx, got, say=say)
         tx.set_step(T.NAME, kept.settle(tx, run))

@@ -24,7 +24,7 @@ from bake.edges import step as edges
 from bake.edges import edge_pieces
 from bake.inputs import ingest, transform
 from bake.shared import piece_runner
-from bake.edges import checks, per_room
+from bake.edges import checks, per_room, queued
 from bake.room_rules.room_facts import reads
 from bake.props import pieces
 from bake.room_rules.room_facts.catalogue import Catalogue
@@ -40,7 +40,7 @@ LAYOUT, LAYOUT_SPACE, META, PROPS = "layout_room", "layout_space", "meta", "prop
 INPUTS = ("room", "exit", "cell", "entry", "people", LAYOUT, LAYOUT_SPACE, PROPS)
 OUTPUT = "edge"
 KINDS = per_room.KINDS
-INDEXES = {per_room.READS: iter}
+INDEXES = {per_room.READS: iter, per_room.FACTS: queued.dependencies}
 RETIRED = ("front_stair", "edge_rank", "edge_view", "edge_named")
 CALL = "map"
 SIDES = ("west", "north", "east", "south")
@@ -111,9 +111,20 @@ def step_of(tx, got):
 
 
 class Previous(dict):
-    def __init__(self, tx):
-        super().__init__(((kind, key), value) for kind in KINDS for key, value in tx.all(kind).items())
-        self.tx = tx
+    def __init__(self, tx, local):
+        super().__init__()
+        self.tx, self.local = tx, local
+        self.loaded = False
+
+    def get(self, piece, default=None):
+        if not self.loaded and piece not in self:
+            self[piece] = self.tx.get(*piece)
+        return super().get(piece, default)
+
+    def load(self):
+        self.clear()
+        self.update(((kind, key), value) for kind in KINDS for key, value in self.tx.all(kind).items())
+        self.loaded = True
 
     def readers(self, tokens):
         return self.tx.readers(per_room.READS, tokens)
@@ -123,16 +134,24 @@ def changed_since(tx, catalogue):
     from bake.shared import code_ran
     state = tx.step(NAME)
     if not code_ran.Kept.of(tx, NAME, state["code"]).fresh():
-        return per_room.ALL
-    return tokens_of(transform.read_changes(sys.modules[__name__], tx, state["seen"]), catalogue, tx=tx)
+        return per_room.ALL, False
+    changes = transform.read_changes(STEP, tx, state["seen"])
+    local = all(kind not in ("room", "exit", "cell") for kind, key in changes)
+    return tokens_of(changes, catalogue, tx=tx), local
 
 
 def compute(calls, tx, got):
     step = step_of(tx, got)
-    changed = changed_since(tx, step.catalogue)
-    before = None if changed == per_room.ALL else Previous(tx)
+    changed, local = changed_since(tx, step.catalogue)
+    before = None if changed == per_room.ALL else Previous(tx, local)
     first_run = len(piece_runner.RUNS)
-    made = per_room.run(step, before or None, changed)
+    made = per_room.run(step, before, changed)
+    if hasattr(made, "removed"):
+        direct = {key for key in changed if key in step.catalogue.ids}
+        faces_checked(made.records, direct)
+        print("edges: %d saved pieces requested, %d rooms, %d records, %d frames" %
+              (len(before), len(made.rooms), len(made.records), len(made.frames)))
+        return transform.Delta(made.updates, made.removed)
     checked(step, made.pieces)
     for line in piece_runner.report(per_room.POOL, since=first_run):
         print(line)
@@ -180,6 +199,10 @@ def export(tx, got, say=print):
     return len(pieces)
 
 
+STEP = transform.Step(NAME, INPUTS, REACH, all_calls, compute, makers, export,
+                      reads_piece=reads_piece, SKIPPABLE=SKIPPABLE, INDEXES=INDEXES, KINDS=KINDS, RETIRED=RETIRED)
+
+
 def main(argv=None):
     from bake.shared import paths
     from bake.shared.store import Store, store_path
@@ -191,7 +214,7 @@ def main(argv=None):
     RUN.update(map=a.map or paths.map_path(), report=a.report)
     store = Store(a.store or store_path())
     try:
-        transform.run(sys.modules[__name__], store, RUN["map"], a.readings, ingest=not a.no_ingest)
+        transform.run(STEP, store, RUN["map"], a.readings, ingest=not a.no_ingest)
     except (edge_pieces.NoRoomKey, NotTheEmit, FaceHole, NoLayout, checks.Problems) as error:
         print("edges: %s; nothing put, no file written" % error, file=sys.stderr)
         return 1

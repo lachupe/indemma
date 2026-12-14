@@ -129,9 +129,10 @@ INPUT_KINDS = MAP_KINDS + ("reading", "entry")
 def _sources(got):
     from bake.inputs import hand_layers, pandora_survey, reading_store, room_reading
     from bake.shared import exit_rule, keys, manifest, map_seed, mapxml, vocab
-    readers = (folk, input_view, found_layer, hand_layers, pandora_survey, reading_store, room_reading,
-               exit_rule, keys, map_seed, mapxml, vocab)
-    code = [manifest.file_sha(module.__file__) for module in readers] + [manifest.file_sha(__file__)]
+    readers = (folk.__file__, input_view.__file__, found_layer.__file__, hand_layers.__file__, pandora_survey.__file__,
+               reading_store.__file__, room_reading.__file__, exit_rule.__file__, keys.__file__, map_seed.__file__,
+               mapxml.__file__, vocab.__file__, __file__)
+    code = [manifest.file_sha(path) for path in readers]
     layers = {}
     for rel in LAYERS:
         path = os.path.join(got.project, rel)

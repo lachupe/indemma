@@ -19,7 +19,7 @@ import json
 import sys
 
 from bake.inputs import sky as room_sky
-from bake.inputs.transform import PER_CALL
+from bake.inputs.transform import Step, PER_CALL
 from bake.props import amounts, contents, decide, registry, word_rules
 from bake.props.kinds import REPORT, REPORT_KEY, ROOM, WHY
 from bake.shared import found_layer
@@ -119,6 +119,10 @@ def export(tx, got, say=print):
     return report.get("rooms baked", 0)
 
 
+STEP = Step(NAME, INPUTS, REACH, all_calls, compute, makers, export,
+            wakes=wakes, reads_piece=reads_piece)
+
+
 def main(argv=None):
     from bake.inputs import transform
     from bake.shared import paths
@@ -127,7 +131,7 @@ def main(argv=None):
     parser = argparse.ArgumentParser(add_help=False)
     parser.add_argument("--map", default=None)
     RUN["map"] = parser.parse_known_args(argv)[0].map or paths.map_path()
-    return transform.main(sys.modules[__name__], "Every room's props decided from the readings and the word rules, as pieces.", argv)
+    return transform.main(STEP, "Every room's props decided from the readings and the word rules, as pieces.", argv)
 
 
 if __name__ == "__main__":
