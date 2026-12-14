@@ -4,7 +4,7 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); on the user's own word a landed ticket no picture judges goes to `user` by `task_index.py stage ID ask-user --why=...` (ADR 0294); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 54, gate 21, package 0, baking 0, shots 117, live 0, user 0 (192 in flight).
+Counts: fixing 54, gate 30, package 0, baking 0, shots 117, live 0, user 0 (201 in flight).
 
 ## fixing (54) — a worker is on it
 
@@ -63,7 +63,7 @@ Counts: fixing 54, gate 21, package 0, baking 0, shots 117, live 0, user 0 (192 
 - [MAPEDIT.1302](../../docs/tasks/backlog/mapedits/MAPEDIT.1302.md) the fireplace to the north is BROKEN. we need a proper model and no f… (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
 
-## gate (21) — branch pushed, waiting for or in the quick gate
+## gate (30) — branch pushed, waiting for or in the quick gate
 
 - [FIX.996](../../docs/tasks/backlog/fixes/FIX.996.md) macOS Intel release crashes at start-up in the shader warm-up (SIGILL… (open, P0) — claude/fix-996-patch-draw-bounded-09038f — no note
 - [FEAT.556](../../docs/tasks/backlog/features/FEAT.556.md) A Minimum graphics preset, applied before the first start on fragile… (needs-verification, P1) — claude/youthful-napier-987721 — no note
@@ -82,6 +82,15 @@ Counts: fixing 54, gate 21, package 0, baking 0, shots 117, live 0, user 0 (192 
 - [FEAT.553](../../docs/tasks/backlog/features/FEAT.553.md) Ambience stingers: a quiet steady bed per biome plus random single so… (open, P2) — feat/bed-stingers-553 — no note
 - [FEAT.597](../../docs/tasks/backlog/features/FEAT.597.md) Copy / Reset Char…: copy another character's rules, reset to a class… (open, P2) — feat/ux-track5a-copy-reset — no note
 - [FIX.808](../../docs/tasks/backlog/fixes/FIX.808.md) What clears between the camera and the figure: one sight rule, not fi… (open, P2) — fix/lane1-small — slice 1 of several: one figure point; the rules themselves remain
+- [FIX.1145](../../docs/tasks/backlog/fixes/FIX.1145.md) Keep reader content and communication replies tied to the visible sel… (open, P2) — fix/ux-review-dec14 — no note
+- [FIX.1146](../../docs/tasks/backlog/fixes/FIX.1146.md) Keep in-game windows off the visible action and status rows (open, P2) — fix/ux-review-dec14 — no note
+- [FIX.1147](../../docs/tasks/backlog/fixes/FIX.1147.md) Inset the pre-game controls and dismiss Start-up details when opening… (open, P2) — fix/ux-review-dec14 — no note
+- [FIX.1148](../../docs/tasks/backlog/fixes/FIX.1148.md) Include creature models used by room props in the loading stand-in ca… (open, P2) — fix/ux-review-dec14 — no note
+- [FIX.1149](../../docs/tasks/backlog/fixes/FIX.1149.md) Exercise the current layout loading steps in the Start-up monitor smo… (open, P2) — fix/ux-review-dec14 — no note
+- [FIX.1150](../../docs/tasks/backlog/fixes/FIX.1150.md) Refresh framed buttons with the active palette and keep reopened dial… (open, P2) — fix/ux-review-dec14 — no note
+- [FIX.1151](../../docs/tasks/backlog/fixes/FIX.1151.md) Keep combat notices readable and correctly targeted during bursts (open, P2) — fix/ux-review-dec14 — no note
+- [FIX.1152](../../docs/tasks/backlog/fixes/FIX.1152.md) Keep window commands, delayed MUD replies and paging tied to the requ… (open, P2) — fix/ux-review-dec14 — no note
+- [FIX.1153](../../docs/tasks/backlog/fixes/FIX.1153.md) Keep tall profile forms inside the available window on compact displa… (open, P2) — fix/ux-review-dec14 — no note
 - [PERF.37](../../docs/tasks/backlog/perf/PERF.37.md) Land rings as hollow squares: no coarser ring rasterised and discarde… (needs-verification, P2) — perf/38-far-rings-merged — no note
 - [PERF.38](../../docs/tasks/backlog/perf/PERF.38.md) A light land-shader variant for the live outer rings: one-tap de-tili… (needs-verification, P2) — perf/38-far-rings-merged — no note
 - [PERF.40](../../docs/tasks/backlog/perf/PERF.40.md) far shadows cut and the LOD threshold per preset (HLOD study, package… (open, P2) — perf/41-visibility — no note
