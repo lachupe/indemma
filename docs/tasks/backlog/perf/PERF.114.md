@@ -7,7 +7,7 @@ area: "perf"
 renamed_from: []
 owner: "unassigned"
 stage: "gate"
-branch: "perf/36-room-queue"
+branch: "perf/114-room-queue"
 stage_note: "Room tile queues for production, packing and export. Requires the shared index and recipe from Bake reshaping."
 ---
 
@@ -18,7 +18,7 @@ The user, 2026-12-15
 
 > Make sure to built this parts properly from ground up - pre-edit runnable, change detection built in natively, queues left and right. Please, align with baje reshaper session
 
-Extend the PERF.79 change queue to room tiles (ADR 0256). Keep it independent of the adapter for
+Extend the PERF.79 change queue to room tiles (ADRs 0256 and 0362). Keep it independent of the adapter for
 the native mesh decoder and of the prop placement math. No release binary format change.
 
 Fact and owner: room.static_geometry (RoomSink) and tiles.store (TileStore). The producer owns
@@ -57,10 +57,20 @@ The packer looks up only members of affected tiles on edits. It keeps display me
 room's tile index. The exporter consumes just tile bytes, room headers and file headers. A changed
 binary is still written as a whole. A missing or corrupt file must regenerate.
 
+### Bree check, 2026-12-15
+
+The test host read three Bree rooms, including Old East Road, with the prop producer at d28cc872c5.
+A look override pinned a lamp in one room. The queue replay used the actual emitted room records with
+fixture change events and fresh scratch stores. The edit selected one room and repacked one of two tiles.
+Its 2,395-byte file equalled a clean edited export. Undo restored the original 2,378 bytes. Repeating the
+unchanged pass selected zero rooms and packed zero tiles, with no export. This checks the handover between
+the producer, packer and exporter. Ingest and the Godot child process need the integrated release replay.
+See `<storage>/perf/room-decode-1215/queue-checks.md`.
+
 ## Handoff / resume
 
 Updated: 2026-12-15 (Europe/Berlin)
-Commit: perf/36-room-queue
+Commit: perf/114-room-queue
 Implemented: room tile queue path, isolated from the recipe and runner changes.
 Validation: fixture before and after a look edit, reverse readers, forced run, move, undo, removal,
 interrupted production and packing, clean byte comparison and file recovery.

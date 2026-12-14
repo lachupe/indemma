@@ -33,7 +33,7 @@ on the performance branches.
 ## Handoff / resume
 
 Updated: 2026-12-15 (Europe/Berlin)
-Commit: perf/36-room-queue
+Commit: perf/114-room-queue
 Implemented: reproduction only
 Validation: `<storage>/perf/room-decode-1215/props-main.log` and props-control.log
 Next action: check model axes and footprint with the visuals owner.
