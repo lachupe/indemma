@@ -1,7 +1,7 @@
 class_name GroundChoice
 extends GroundHeight
 
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
+const MapElevation = preload("res://tools/found_gd/ground/map_elevation.gd")
 
 
 static func of(map: MapLayout) -> GroundChoice:

@@ -1,4 +1,4 @@
-"""SpaceNesting (bake/layout/space_nesting.gd): the cells a space's footprint claims in its parent, the cells it touches, the depth of
+"""SpaceNesting (tools/found_gd/layout/space_nesting.gd): the cells a space's footprint claims in its parent, the cells it touches, the depth of
 a space and the warning of rooms crowded into one cell."""
 from __future__ import annotations
 

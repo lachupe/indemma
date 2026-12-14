@@ -1,4 +1,4 @@
-"""ReliefScale (bake/layout/relief_scale.gd): a world room the overlay shrinks for its relief, kept in the layout's rect scales."""
+"""ReliefScale (tools/found_gd/layout/relief_scale.gd): a world room the overlay shrinks for its relief, kept in the layout's rect scales."""
 from __future__ import annotations
 
 import math

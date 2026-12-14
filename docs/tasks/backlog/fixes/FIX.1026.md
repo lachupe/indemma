@@ -30,7 +30,7 @@ Cause: the parked fixture had a raw `hand` entry and no baked room looks. `RoomD
 
 Related: none found.
 
-Fact and owner: `overlay.merged` is owned by `bake/layout/overlay_merge.gd:merge_layer` and `layout.placement` by `bake/steps/found_tool.gd:hand_layout` (`tools/facts.py who`). `BakedMapLoad.open_map()` reads those outputs and connects `MapOverlay` to `BakedRooms.looks()`. The Python room step emits the look through `bake/room_facts/look.py:resolve`. The dossier displays the prop name and origin returned by `MapOverlay.room_items()`. This repair uses those owners and adds no writer.
+Fact and owner: `overlay.merged` is owned by `tools/found_gd/layout/overlay_merge.gd:merge_layer` and `layout.placement` by `tools/found_gd/steps/found_tool.gd:hand_layout` (`tools/facts.py who`). `BakedMapLoad.open_map()` reads those outputs and connects `MapOverlay` to `BakedRooms.looks()`. The Python room step emits the look through `bake/room_facts/look.py:resolve`. The dossier displays the prop name and origin returned by `MapOverlay.room_items()`. This repair uses those owners and adds no writer.
 
 ## Acceptance
 

@@ -1,4 +1,4 @@
-"""Whether a room stands up a tree (RoomFacts.up_a_tree, bake/rooms/room_facts.gd): what the overlay says of the room, else the climb
+"""Whether a room stands up a tree (RoomFacts.up_a_tree, tools/found_gd/rooms/room_facts.gd): what the overlay says of the room, else the climb
 from the forest floor (a FOREST room a FOREST room's way up leads to, its name not the land rising or the forest floor)."""
 from __future__ import annotations
 

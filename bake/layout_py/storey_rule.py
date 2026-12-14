@@ -1,4 +1,4 @@
-"""StoreyRule (bake/layout/storey_rule.gd), the one owner of the rule that a world room keeps a storey off the ground only with a
+"""StoreyRule (tools/found_gd/layout/storey_rule.gd), the one owner of the rule that a world room keeps a storey off the ground only with a
 reason (rock under it, a room it stacks on, its words, a decision or a hand's statement); the others stand on storey 0, and a room
 dropped onto an occupied cell shares it in halves where its ways allow. settle() decides and moves the rooms of the layout state."""
 from __future__ import annotations

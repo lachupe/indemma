@@ -2,7 +2,7 @@
 extends "res://tests/test_support.gd"
 
 
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
+const MapElevation = preload("res://tools/found_gd/ground/map_elevation.gd")
 const NATURAL: Array[String] = ["FIELD", "FOREST", "BRUSH", "HILLS", "MOUNTAINS", "ROAD", "WATER", "SHALLOW", "RAPIDS"]
 
 var failed: bool = false

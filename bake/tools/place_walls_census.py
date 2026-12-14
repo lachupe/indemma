@@ -548,7 +548,7 @@ def miniatures_of(table, found):
 
 
 def plate_cells(sp, foot):
-    """The cells an in-place miniature lays its own ground plate in, as the answer says (bake/steps/bake_answer.gd, FIX.662): its `room_cells`
+    """The cells an in-place miniature lays its own ground plate in, as the answer says (tools/found_gd/steps/bake_answer.gd, FIX.662): its `room_cells`
     where it has `own_ground`, none where it stands on the land; for an answer made before them, the footprint of one whose level is by `cells`."""
     if "own_ground" in sp:
         return sorted({(int(c[0]), int(c[1])) for c in sp.get("room_cells") or () if int(c[2]) == 0}) if sp["own_ground"] else []

@@ -61,7 +61,7 @@ Views: 1020:eyes:0, 2227:eyes:0, 113746:orbit:0:0.5:14, 118096:eyes:0.
 The first slice B branch (fix/model-ways-951 @ 9a59c5c0e, 2026-12-06) never landed and no longer merged after the edge bake moved
 to Python and the walls hunt ("one wall a side"); it is redone here on main, the same rule.
 
-- One owner, `house.inside` (bake/rooms/map_buildings.gd keeps_inside): the layout step writes each room's `keeps_inside`
+- One owner, `house.inside` (tools/found_gd/rooms/map_buildings.gd keeps_inside): the layout step writes each room's `keeps_inside`
   (bake/steps/layout_rooms.gd, schema 12); the edge step reads it (Layout.keeps_inside()): `models_inside` lists the rooms of a
   house the layout keeps (a ruin with its chosen model too, which the old per-room house_inside missed), and every face of a room
   whose model the client takes off is a built kit face (bake/edges/kit_face.py stated(), taken_off(), model_face()).

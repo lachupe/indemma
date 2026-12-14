@@ -22,7 +22,7 @@ of `MapPresentation.raised_face` for 3l and 6e (FEAT.601). Switch both callers t
 - **6w, stage 1 land (227.6 s)** — match the layout before notching, ledge courses and way ends.
 - **8s, final land (201.0 s)** — match the seated layout, ground ends and way heights after notching.
 - **8, final land with way records (102.1 s)** — preserve the placement search, selection of stored spaces
-  and exact read-back check in `bake/steps/found_tool.gd`. Match the answers in `found_land.json`, the full
+  and exact read-back check in `tools/found_gd/steps/found_tool.gd`. Match the answers in `found_land.json`, the full
   game layout and the decoded merged overlay in `overlay.var`. Reject inconsistent placements.
 - All four steps run without Godot and exchange pieces only. Store placement and overlay results alongside
   the layout pieces. Migrate downstream readers including 8t. Only final exporters write the game's binaries.

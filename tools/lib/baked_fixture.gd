@@ -5,7 +5,7 @@ const ROOMS_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from ba
 const LAYOUT_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake.layout import transform_layout; sys.exit(transform_layout.main(sys.argv[2:]))"
 const LAND_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake import land_fixture; sys.exit(land_fixture.main(sys.argv[2:]))"
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
-const FoundToolScript = preload("res://bake/steps/found_tool.gd")
+const FoundToolScript = preload("res://tools/found_gd/steps/found_tool.gd")
 const LAND_MARGIN: int = 16
 
 
@@ -21,7 +21,7 @@ class SampledLand extends RefCounted:
 const TWIN_STEP: String = "import sys; sys.path.insert(0, sys.argv[1]); from bake.shared import game_rows; sys.exit(game_rows.main(sys.argv[2:]))"
 const STEP_CODE: Array[String] = ["res://bake"]
 const ROWS_CODE: Array[String] = ["res://bake/shared/game_rows.py", "res://bake/shared/game_defaults.py", "res://bake/shared/game_file.py", "res://bake/shared/godot_bytes.py", "res://bake/shared/godot_variant.py"]
-const WAYS_CODE: Array[String] = ["res://bake", "res://src"]
+const WAYS_CODE: Array[String] = ["res://bake", "res://tools/found_gd", "res://src"]
 const STEP_DATA: Array[String] = ["res://data/vocab", "res://data/props/rules.json", "res://data/world/bake.json", "res://data/world/rule_settings.json"]
 const CACHE: String = "baked-fixture-cache"
 
@@ -137,7 +137,11 @@ static func world(map_path: String, layers: Array[String], edited_overlay: Strin
 	var folder: String = OS.get_user_data_dir().path_join(CACHE).path_join("world-" + hashing.finish().hex_encode())
 	if _whole_world(folder):
 		return {"folder": folder}
-	_remove_tree(folder)
+	var stale: String = folder + "-stale-%d" % OS.get_process_id()
+	if DirAccess.rename_absolute(folder, stale) == OK:
+		if _whole_world(stale) and DirAccess.rename_absolute(stale, folder) == OK:
+			return {"folder": folder}
+		_remove_tree(stale)
 	var making: String = folder + "-%d" % OS.get_process_id()
 	var why: String = bake(map_path, edited_overlay, making, layers)
 	if not why.is_empty():
@@ -704,9 +708,7 @@ static func _edge_folder(given: String, land_dir: String = "") -> String:
 
 static func _settle(making: String, folder: String) -> void:
 	if DirAccess.rename_absolute(making, folder) != OK:
-		for name: String in DirAccess.get_files_at(making):
-			DirAccess.remove_absolute(making.path_join(name))
-		DirAccess.remove_absolute(making)
+		_remove_tree(making)
 
 
 static func _edges_refused(catalogue: MapCatalogue) -> String:

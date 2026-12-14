@@ -67,7 +67,7 @@ sound and steps. A centreline ribbon is the alternative, but it fails at junctio
 - `vegetation` is read only by `src/runtime/rooms/map_room_view.gd` (`patch.get("vegetation")`). It scales the room's own props.
 - The grass, bushes, hedges and fence line round the boulder are not 101929's. They are:
   - the surface's ground scatter of the field class over its cell (paint_classes.bin), which reads no room override;
-  - the border accents of the neighbours' sides (surface.json `borders`, FEAT.67, drawn by `bake/ground/ground_edges.gd`): 101908 is
+  - the border accents of the neighbours' sides (surface.json `borders`, FEAT.67, drawn by `tools/found_gd/ground/ground_edges.gd`): 101908 is
     `FBXX` and 101917 `XBXF`, with field sides drawn as a bank with hedges.
 - 101929 and 101918 are `PPPP` (a place sharing its cell), so the hand's `boundaries: rock` on 101929 has no border of its own to
   turn into rock.
@@ -204,7 +204,7 @@ Status then: needs-decision (the coordinator and the user choose the order). No 
 ## Where round 4 stands (ladders and ledges only; the user: "Try to fix exactly ladders and ledges and we will see")
 
 Rule: everything stands on the standing surface at its own point, never on a room's level.
-- [x] Step 1, ladders (client, bake/ground/ground_ways.gd): `land_stages()` puts each ladder's foot on the ground just in front of the
+- [x] Step 1, ladders (client, tools/found_gd/ground/ground_ways.gd): `land_stages()` puts each ladder's foot on the ground just in front of the
   face found on the land, and its top at the rim on the ground there. Stages over LADDER_MOST rest on stone ledges against the face
   (`GroundWayBuilder.climb_on()`). `meet_floor()`'s fallback is on the ground, never in the air. `local_faces()` fixes a real bug: the
   faces were not reversed with the local profile where the drawing room is the pair's upper id, so ladders stood mirrored along the way.

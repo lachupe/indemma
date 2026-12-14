@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 
 const MapSource = preload("res://tests/map_source.gd")
-const MapElevationScript = preload("res://bake/ground/map_elevation.gd")
+const MapElevationScript = preload("res://tools/found_gd/ground/map_elevation.gd")
 const WorldSurfaceScript = preload("res://src/shared/map/world_surface.gd")
 const RoomCeiling = preload("res://src/runtime/rooms/room_ceiling.gd")
 

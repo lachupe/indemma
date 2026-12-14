@@ -1,5 +1,5 @@
 """The hand's `storey` statements (heights_hand.json, written by the editor's `mstorey N`, FEAT.81) in the bake's story
-(bake/land/story.py story_hand(), story_begin()): a valid one is listed held where the layout's storey rule (bake/layout/storey_rule.gd,
+(bake/land/story.py story_hand(), story_begin()): a valid one is listed held where the layout's storey rule (tools/found_gd/layout/storey_rule.gd,
 tests/storey_rule_smoke.gd) stood its room on storey N; a malformed one is listed held false.
 
     python3 -m unittest tests.test_story_storey

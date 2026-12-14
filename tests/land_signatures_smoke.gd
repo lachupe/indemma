@@ -4,7 +4,7 @@ extends "res://tests/test_support.gd"
 
 const LandSignatures = preload("res://tools/land_signatures.gd")
 const MapSource = preload("res://tests/map_source.gd")
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
+const MapElevation = preload("res://tools/found_gd/ground/map_elevation.gd")
 
 const CELLS := Rect2i(542, -86, 12, 19)
 

@@ -1,5 +1,5 @@
 {
- "_comment": "Road offsets of made-up road snapshots, and path offset bytes: RoadOffsets.offsets (src/shared/map/road_offsets.gd) and GroundModel.path_offset_byte (bake/ground/ground_model.gd) give these, as the layout port's bake/layout_py/road_offsets.py and ground_model.py do (tests/test_ground_model.py, tests/road_facts_smoke.gd). A crossing is [x, y] or null (not asked).",
+ "_comment": "Road offsets of made-up road snapshots, and path offset bytes: RoadOffsets.offsets (src/shared/map/road_offsets.gd) and GroundModel.path_offset_byte (tools/found_gd/ground/ground_model.gd) give these, as the layout port's bake/layout_py/road_offsets.py and ground_model.py do (tests/test_ground_model.py, tests/road_facts_smoke.gd). A crossing is [x, y] or null (not asked).",
  "offsets": [
   {
    "name": "nobody beside: every side at its middle",

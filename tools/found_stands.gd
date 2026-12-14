@@ -35,7 +35,7 @@ func _initialize() -> void:
 	var stack: Array[String] = []
 	for shipped: String in HeadlessWorld.layers():
 		stack.append(str(swaps.get(shipped, shipped)))
-	var loaded: Dictionary = MapReportTool.load_map(map_path, stack, false)
+	var loaded: Dictionary = MapReportTool.load_map(map_path, stack)
 	if loaded.has("error"):
 		push_error(str(loaded["error"]))
 		quit(1)

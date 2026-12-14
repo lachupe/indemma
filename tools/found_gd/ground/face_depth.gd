@@ -2,7 +2,7 @@ class_name FaceDepth
 extends RefCounted
 
 
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
+const MapElevation = preload("res://tools/found_gd/ground/map_elevation.gd")
 
 static func face_depth(catalogue: MapCatalogue, id: String, side: int, on: MapLayout = null) -> float:
 	var layout: MapLayout = on if on != null else catalogue.layout

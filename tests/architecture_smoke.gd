@@ -21,7 +21,7 @@ const CONTAINER_VERBS: Array[String] = ["has", "is_empty", "clear", "size"]
 
 const OWNERS: Dictionary[String, String] = {
 	"protocol": "res://src/runtime/session/protocol.gd",
-	"load_order": "res://bake/layout/layout_pipeline.gd",
+	"load_order": "res://tools/found_gd/layout/layout_pipeline.gd",
 	"material_new": "res://src/runtime/render/material_library.gd",
 	"group_task": "res://src/shared/core/fan_out.gd",
 	"add_task": "res://src/shared/core/workers.gd",
@@ -29,7 +29,7 @@ const OWNERS: Dictionary[String, String] = {
 	"thread_id": "res://src/shared/core/threads.gd",
 	"placement_y": "res://src/runtime/ground/placement.gd",
 	"json_read": "res://src/shared/core/json_file.gd",
-	"props_derive": "res://bake/rooms/room_props.gd",
+	"props_derive": "res://tools/found_gd/rooms/room_props.gd",
 	"json_write": "res://src/shared/core/json_file.gd",
 	"file_write": "res://src/shared/core/atomic_file.gd",
 	"profile_write": "res://src/runtime/profile/profile_store.gd",
@@ -82,10 +82,10 @@ const COUNTED_DIRS: Dictionary[String, Array] = {
 }
 const TEST_KINDS: Array[String] = ["fake_link"]
 const HEIGHT_IMPL: Array = [
-	"res://src/shared/map/height/ground_height.gd", "res://bake/ground/terrain_facts.gd", "res://src/runtime/ground/room_relief.gd",
+	"res://src/shared/map/height/ground_height.gd", "res://tools/found_gd/ground/terrain_facts.gd", "res://src/runtime/ground/room_relief.gd",
 	"res://src/runtime/ground/land_height.gd", "res://src/runtime/map/near_window.gd", "res://src/shared/map/height/relief_height.gd",
-	"res://src/runtime/rooms/ground_field.gd", "res://bake/ground/map_elevation.gd", "res://bake/layout/space_elevation.gd",
-	"res://bake/ground/layout_land.gd", "res://src/runtime/ground/drawn_ground.gd",
+	"res://src/runtime/rooms/ground_field.gd", "res://tools/found_gd/ground/map_elevation.gd", "res://tools/found_gd/layout/space_elevation.gd",
+	"res://tools/found_gd/ground/layout_land.gd", "res://src/runtime/ground/drawn_ground.gd",
 	"res://src/runtime/world/figure_walk.gd",
 ]
 const OWNER_DIRS: Dictionary[String, Array] = {
@@ -94,8 +94,8 @@ const OWNER_DIRS: Dictionary[String, Array] = {
 	"gpu_readback": ["res://src/runtime/core/gpu_readback.gd"],
 	"write_in_frame": ["res://src/runtime/launcher/", "res://src/runtime/core/io_queue.gd"],
 	"link_driving": ["res://src/runtime/session/mume_link.gd"],
-	"word_const": ["res://bake/layout/rule_settings.gd", "res://src/shared/map/room_words.gd"],
-	"regex_inline": ["res://bake/layout/rule_settings.gd", "res://src/shared/map/room_words.gd", "res://src/shared/map/word_lists.gd"],
+	"word_const": ["res://tools/found_gd/layout/rule_settings.gd", "res://src/shared/map/room_words.gd"],
+	"regex_inline": ["res://tools/found_gd/layout/rule_settings.gd", "res://src/shared/map/room_words.gd", "res://src/shared/map/word_lists.gd"],
 	"room_text": ["res://src/shared/map/room_words.gd"],
 	"room_id": ["res://src/runtime/session/mume_link.gd", "res://src/shared/map/room_key.gd"],
 	"hud_colour_literal": ["res://src/runtime/hud/ui_theme.gd", "res://src/runtime/hud/hud_palette.gd", "res://src/runtime/hud/hud_style.gd"],
@@ -408,7 +408,7 @@ func code_names(line: String) -> PackedStringArray:
 
 func check_split_words() -> void:
 	check(code_names("var rule: SkyRule = SkyRule.of(map)").has("SkyRule"), "split_edge counts a class named in code")
-	check(code_names('const Rule = preload("res://bake/rooms/sky_rule.gd")').has("res://bake/rooms/sky_rule.gd"), "split_edge counts a preload")
+	check(code_names('const Rule = preload("res://tools/found_gd/rooms/sky_rule.gd")').has("res://tools/found_gd/rooms/sky_rule.gd"), "split_edge counts a preload")
 	for line: String in ['add(found, "Sky", word, "SkyRule")', "# SkyRule decides it", 'holder.name = "SkyRule"  # SkyRule']:
 		check(not code_names(line).has("SkyRule"), "split_edge leaves %s alone" % line)
 
@@ -543,7 +543,8 @@ func count_all() -> Dictionary:
 	for path: String in scripts() + family_files():
 		var text := FileAccess.get_file_as_string(path)
 		var number := 0
-		var family_only: bool = not path.begins_with("res://src/") and not (path.begins_with("res://tools/") and path.ends_with(".gd"))
+		var found_gd: bool = path.begins_with("res://tools/found_gd/")
+		var family_only: bool = not path.begins_with("res://src/") and not (path.begins_with("res://tools/") and not found_gd and path.ends_with(".gd"))
 		for line: String in text.split("\n"):
 			number += 1
 			if line.strip_edges().begins_with("#"):
@@ -551,7 +552,7 @@ func count_all() -> Dictionary:
 			for kind: String in KINDS:
 				if family_only and kind != "space_family" and not (kind == REACH and path.ends_with(".gd")) \
 						and not (kind in TEST_KINDS and path.begins_with("res://tests/") and path.ends_with(".gd")) \
-						and not (kind == "map_bake_read" and path.begins_with("res://bake/") and path.ends_with(".gd")):
+						and not (kind == "map_bake_read" and (path.begins_with("res://bake/") or found_gd) and path.ends_with(".gd")):
 					continue
 				if OWNERS.get(kind, "") == path:
 					continue

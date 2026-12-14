@@ -146,7 +146,7 @@ def lc3_road(reading):
 
 def recorded_streets(path=FOUND):
     """{room id: what its street is laid in} of every CITY room: found.json's `bake.streets`, shipped by the found refresh's bake step
-    (bake/steps/bake_answer.gd, MaterialRule.street_floor(), the one rule; "" its paving, here "flags"). {} where the record holds none
+    (tools/found_gd/steps/bake_answer.gd, MaterialRule.street_floor(), the one rule; "" its paving, here "flags"). {} where the record holds none
     yet (a found layer from before FIX.800 step 7: no street looks; the next refresh writes them). A missing or unreadable found layer
     is refused."""
     from bake.inputs.spaces import found_part

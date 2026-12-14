@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 const SeedMaps = preload("res://tests/seed_maps.gd")
 
-# The found tool (tools/found.gd over bake/steps/found_tool.gd; docs/current/map-knowledge.md, "The found layer"), on the made-up
+# The found tool (tools/found.gd over tools/found_gd/steps/found_tool.gd; docs/current/map-knowledge.md, "The found layer"), on the made-up
 # map of tests/local_spaces_maps.gd, synthetic, with a layer of its own as the shipped spaces layer.
 #
 # The first run is a migration: nothing is stored, so every space the rules find is proposed as added under today's id
@@ -18,7 +18,7 @@ const SeedMaps = preload("res://tests/seed_maps.gd")
 #
 #   ./run.sh --headless --script tests/found_tool_smoke.gd
 
-const FoundTool = preload("res://bake/steps/found_tool.gd")
+const FoundTool = preload("res://tools/found_gd/steps/found_tool.gd")
 const LocalSpaces = preload("res://tests/local_spaces_maps.gd")
 
 var failed: bool = false

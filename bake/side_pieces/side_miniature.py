@@ -89,7 +89,7 @@ def load(world, table, overlays_dir, found=None):
 
 
 def recorded_storeys(found):
-    """{room: (space, storey)} of the rooms of the miniatures realised into the world: found.json's `bake.levels` (bake/steps/bake_answer.gd,
+    """{room: (space, storey)} of the rooms of the miniatures realised into the world: found.json's `bake.levels` (tools/found_gd/steps/bake_answer.gd,
     the one owner: MapLayout.storey_in_space(), the game's lifted.subs, which Storeys.drawn_with() reads), each room's storey off its
     space's entrance (-1 a cellar, 1 a loft). Read, never worked out again from the levels' offsets (FIX.800 step 7: storeys_of() did,
     and left out the open spaces' rooms the game gives a storey)."""

@@ -3,7 +3,7 @@ extends "res://tests/test_support.gd"
 
 
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
+const MapElevation = preload("res://tools/found_gd/ground/map_elevation.gd")
 
 const HILL: float = 3.4
 const PEAK: float = 4.6
@@ -94,7 +94,7 @@ func add_room(map: MapCatalogue, id: String, cell: Vector3i, terrain: String = "
 
 func check_ground_cycle() -> void:
 	var rx := RegEx.create_from_string("(?m)^[^#\\n]*\\bTerrainFacts\\b")
-	check(rx.search(FileAccess.get_file_as_string("res://bake/ground/map_elevation.gd")) == null, "MapElevation names no TerrainFacts in code")
+	check(rx.search(FileAccess.get_file_as_string("res://tools/found_gd/ground/map_elevation.gd")) == null, "MapElevation names no TerrainFacts in code")
 
 
 func check_whole_cells() -> void:

@@ -1,4 +1,4 @@
-"""Storeys (bake/layout/storeys.gd): a space's storeys stacked on their ways up and down, the free level of a storey that does not
+"""Storeys (tools/found_gd/layout/storeys.gd): a space's storeys stacked on their ways up and down, the free level of a storey that does not
 fit, a vertical space's place over or under its front room, and the reach of a column of free cells."""
 from __future__ import annotations
 

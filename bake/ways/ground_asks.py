@@ -1,4 +1,4 @@
-"""The ground records' two way keys (GroundChoice.records gw and pc, bake/ground/ground_choice.gd) over the ways' LandLayout `laid`:
+"""The ground records' two way keys (GroundChoice.records gw and pc, tools/found_gd/ground/ground_choice.gd) over the ways' LandLayout `laid`:
 the sides a room's ways up and down are laid over the ground toward (GroundWays.side_toward), and the climbs of its ledge courses
 (PathClimbPieces, with their looks). The layout library asks them through this object, given by the step that writes the records."""
 from __future__ import annotations

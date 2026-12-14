@@ -1,4 +1,4 @@
-"""Layer 3 of the layout: the space rules found.json stores (SpaceRulesLoad.for_load's stored branch, bake/layout/space_rules_load.gd:
+"""Layer 3 of the layout: the space rules found.json stores (SpaceRulesLoad.for_load's stored branch, tools/found_gd/layout/space_rules_load.gd:
 FoundLayer.check against RulesHash.stamp, from_found / as_rules, unheld_entries, fingerprint_of) as the SpaceRules object the layout
 reads. The other branches (no found layer, layers or rules changed under it, a live edit) run the space rules themselves, which this
 port does not hold: they raise NotStored, saying what to run."""

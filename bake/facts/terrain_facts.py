@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """The bake's knowledge layer: facts about the heights of rooms (docs/current/map-knowledge.md, "Terrain facts").
-Not the TerrainFacts class of bake/ground/terrain_facts.gd.
+Not the TerrainFacts class of tools/found_gd/ground/terrain_facts.gd.
 
 An AREA is a parameter: one entry of data/world/pandora_areas.json, resolved on MMapper's graph into its mask by release
 step 1m (bake/inputs/area_masks.py, pieces of the store; Pandora seeds positions, it gives no fact; the user, 2026-11-01).

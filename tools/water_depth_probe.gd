@@ -3,7 +3,7 @@ extends SceneTree
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
 const Probe = preload("res://tools/figures_ground_probe.gd")
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
+const MapElevation = preload("res://tools/found_gd/ground/map_elevation.gd")
 
 const ROOMS: Array[String] = ["5939"]
 

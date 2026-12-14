@@ -2,7 +2,7 @@
 extends "res://tests/test_support.gd"
 
 
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
+const MapElevation = preload("res://tools/found_gd/ground/map_elevation.gd")
 const MapSource = preload("res://tests/map_source.gd")
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 

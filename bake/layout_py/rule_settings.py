@@ -1,6 +1,6 @@
-"""RuleSettings (bake/layout/rule_settings.gd): the space rules' and the layout's tunables, the built-in defaults or
+"""RuleSettings (tools/found_gd/layout/rule_settings.gd): the space rules' and the layout's tunables, the built-in defaults or
 data/world/rule_settings.json laid over them (RuleSettings.load_file, apply), as the object the layout state holds; and RulesHash.stamp
-(bake/layout/rules_hash.gd), the rules' digest found.json's header is checked against."""
+(tools/found_gd/layout/rules_hash.gd), the rules' digest found.json's header is checked against."""
 from __future__ import annotations
 
 import copy

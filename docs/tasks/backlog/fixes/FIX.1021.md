@@ -47,7 +47,7 @@ Run containers_smoke by name on the current bake (map tier); the quick gate of t
 
 ## Diagnosis (2026-12-09, the after-bake worker)
 
-Class C, a stale test; no fault of the game. Fact overlay.merged (owner bake/layout/overlay_merge.gd:merge_layer, settled) says the game merges no layers: its overlay editor saves the edits into its own layer and the map shows that layer after the next bake. MapOverlay.resolve() (src/shared/map/map_overlay.gd) answers the baked look and never reads `data` once looks are held, by design. The test planted its chest in overlay.data["rooms"]; it now plants it in the baked look (overlay.looks), where a hand prop reaches the game, and the rule it guards (an observed container finds the built prop of its line) is unchanged.
+Class C, a stale test; no fault of the game. Fact overlay.merged (owner tools/found_gd/layout/overlay_merge.gd:merge_layer, settled) says the game merges no layers: its overlay editor saves the edits into its own layer and the map shows that layer after the next bake. MapOverlay.resolve() (src/shared/map/map_overlay.gd) answers the baked look and never reads `data` once looks are held, by design. The test planted its chest in overlay.data["rooms"]; it now plants it in the baked look (overlay.looks), where a hand prop reaches the game, and the rule it guards (an observed container finds the built prop of its line) is unchanged.
 
 Done: tests/containers_smoke.gd on fix/after-bake-faults. Left: un-park it in tests/tiers.txt once it is seen green by name (see the branch's hand-over).
 
@@ -55,7 +55,7 @@ Done: tests/containers_smoke.gd on fix/after-bake-faults. Left: un-park it in te
 
 Updated 2026-12-11. Round 1 is in WIP commit `fa831930f0` on `fix/1021-codex`.
 
-This was a stale fixture. `overlay.merged` belongs to `bake/layout/overlay_merge.gd:merge_layer`.
+This was a stale fixture. `overlay.merged` belongs to `tools/found_gd/layout/overlay_merge.gd:merge_layer`.
 The matched case saves the hand prop in a fixture layer, bakes the two-room map through `BakedFixture`,
 and loads the result through the explorer. `MapOverlay.resolve()` reads the baked look supplied by
 `BakedRooms`. The smoke checks that the room whose contents name the chest builds the authored node

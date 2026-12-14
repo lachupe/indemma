@@ -1,16 +1,4 @@
 #include "res://src/runtime/world/shaders/hash_noise.gdshaderinc"
-// What lies on the ground -- snow, frost, ice on the water, the wet of rain -- as GroundCover publishes it, and how it
-// is laid on a ground: one source and one look for the rooms' floors (terrain_body.gdshaderinc, by their `cover`), the
-// land that draws the ground of the rooms it holds (world_terrain.gdshader, GroundHeight.land_holds(), by cover_land)
-// and what stands in a room (palette.gdshaderinc's dusting(), by cover_map).
-//
-// GroundCover keeps two maps of the rooms round the body, one texel a room, laid alike (cover_origin is the corner of
-// the first texel in world XZ, cover_cell a room's width):
-// - cover_map: how much snow lies on a room's props in red, how high its floor stands against the body's in green
-//   (within COVER_REACH of cover_level), in blue whether only its roof takes it, and in alpha the snow itself, a roof's
-//   coat (palette.gdshaderinc).
-// - cover_land: for a room the land holds, what its ground shows: snow, frost, ice and wet, as a floor's `cover`.
-// With cover_strength at zero, as it is until GroundCover runs, nothing lies anywhere. Declared in project.godot.
 #ifndef GROUND_COVER_INCLUDED
 #define GROUND_COVER_INCLUDED
 
@@ -22,7 +10,6 @@ global uniform float cover_cell;
 global uniform float cover_level;
 global uniform float cover_strength;
 
-// GroundCover.COVER_REACH: the most a floor may stand above or below the body's on the map.
 const float COVER_REACH = 64.0;
 
 #ifndef LAND_BAKE
@@ -33,9 +20,6 @@ vec4 cover_land_at(ivec2 t, ivec2 size) {
 	return texelFetch(cover_land, t, 0);
 }
 
-// What lies on the land at `xz` (snow, frost, ice, wet), from cover_land: a room's own all across its middle, and
-// between two rooms blended over the last few units either side of their side, so that more snow next door is not a
-// straight line drawn along the cells (the caller wanders `xz` a little). Nothing where the map says nothing.
 vec4 land_cover(vec2 xz) {
 	if (cover_strength <= 0.0 || cover_cell <= 0.0) {
 		return vec4(0.0);
@@ -51,8 +35,6 @@ vec4 land_cover(vec2 xz) {
 }
 #endif
 
-// Value noise on an integer lattice hash, which every compilation and renderer rounds alike at any distance from the
-// origin (terrain_body.gdshaderinc's noise(), the same values: cell_hash() of the corner moved by (7919, 4099)).
 float cover_noise_at(vec2 p) {
 	vec2 i = floor(p);
 	vec2 f = fract(p);
@@ -62,8 +44,6 @@ float cover_noise_at(vec2 p) {
 	return mix(mix(v.x, v.y, f.x), mix(v.z, v.w, f.x), f.y);
 }
 
-// Ice on water, `ice` 0 to 1: how much of the water it stills, and its colour at map point `p` -- a film of it a pale
-// sheen, thick ice white-blue and cracked.
 float cover_icing(float ice) {
 	return smoothstep(0.0, 1.0, ice) * 0.85;
 }
@@ -73,11 +53,6 @@ vec3 cover_ice(vec2 p, float ice) {
 	return mix(colour, colour * 0.72, crack * smoothstep(0.4, 0.9, ice));
 }
 
-// Lays wet, frost and snow on `albedo` (linear) at map point `p` (x east, y south, in world units: a floor's
-// map_origin + its point, the land's world XZ moved by its origin, so the patches run on from floor to land). `snow`,
-// `frost` and `wet` as the ground takes them (on water snow only once it is frozen hard, no wet: the caller's), how
-// much of the point is open water and how much a road. Says how much of it stands in a puddle and how much lies under
-// snow, for a lit ground's roughness.
 vec3 lay_cover(vec3 albedo, vec2 p, float snow, float frost, float wet, float open_water, float road,
 		out float puddle, out float lying) {
 	puddle = 0.0;
@@ -91,17 +66,14 @@ vec3 lay_cover(vec3 albedo, vec2 p, float snow, float frost, float wet, float op
 		albedo = mix(albedo, albedo * 0.42 + vec3(0.035, 0.045, 0.060), puddle * 0.85);
 	}
 	if (frost > 0.001) {
-		// Rime picks out the grain of the ground before it covers it.
 		float rime = smoothstep(0.35, 0.8, cover_noise_at(p * 3.1) * 0.6 + cover_noise_at(p * 5.0) * 0.4 + frost * 0.35);
 		albedo = mix(albedo, vec3(0.62, 0.66, 0.70), rime * frost * mix(0.55, 0.25, open_water));
 	}
 	if (snow > 0.001) {
-		// A little snow lies in drifts; more covers everything but the trodden way.
 		float drift = cover_noise_at(p * 0.21) * 0.6 + cover_noise_at(p * 1.3) * 0.3 + cover_noise_at(p * 5.0) * 0.1;
 		float edge = 1.0 - snow * 1.1;
 		lying = smoothstep(edge, edge + 0.16, drift);
 		lying *= mix(1.0, 0.6, road * (1.0 - snow * 0.55));
-		// Kept grey: seen off-screen, 0.86 in full sun left nothing but white.
 		vec3 snow_colour = vec3(0.60, 0.63, 0.68) * (0.9 + cover_noise_at(p * 4.0) * 0.1);
 		albedo = mix(albedo, snow_colour, lying);
 	}

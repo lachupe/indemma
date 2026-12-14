@@ -138,7 +138,7 @@ func _initialize() -> void:
 		print("place_reading_today: holding %s with %s" % [name, path])
 		var stack: Array[String] = HeadlessWorld.layers()
 		stack.append(path)
-		var again: Dictionary = MapReportTool.load_map(map_path, stack, false)
+		var again: Dictionary = MapReportTool.load_map(map_path, stack)
 		if again.has("error"):
 			held[name] = {"layer": path, "error": str(again["error"])}
 			continue

@@ -2,7 +2,7 @@ extends SceneTree
 
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
+const MapElevation = preload("res://tools/found_gd/ground/map_elevation.gd")
 const FiguresProbe = preload("res://tools/figures_ground_probe.gd")
 
 var app: Node3D

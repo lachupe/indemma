@@ -12,7 +12,7 @@ ALLOWED = {
     "tools/lib/baked_fixture.gd",
     "tests/test_support.gd",
     "tests/bake_folder_smoke.gd",
-    "bake/steps/found_tool.gd",
+    "tools/found_gd/steps/found_tool.gd",
 }
 
 

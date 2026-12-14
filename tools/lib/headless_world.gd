@@ -109,11 +109,9 @@ static func layers(over: String = "") -> Array[String]:
 	return stack(named)
 
 
-const LAST: String = "*"
-
 static func load(map_path: String, layers: Array[String], edited: String = "", seeding: Callable = Callable()) -> BakedMapLoad.Loaded:
 	var laid: Array[String] = layers.duplicate()
-	var editing: bool = not edited.is_empty() and edited != LAST
+	var editing: bool = not edited.is_empty()
 	if editing and not FileAccess.file_exists(edited):
 		laid.erase(edited)
 		editing = false

@@ -2,7 +2,7 @@
  "about": "gdlint findings allowed per script and rule (tools/gdlint_check.py); counts only fall: prune",
  "taken": "2026-11-27, gdtoolkit 4.5.0",
  "scripts": {
-  "bake/steps/found_tool.gd": {
+  "tools/found_gd/steps/found_tool.gd": {
    "max-line-length": 4
   },
   "src/runtime/app/command_runner.gd": {
@@ -275,75 +275,75 @@
   "src/runtime/world/world_terrain.gd": {
    "max-line-length": 1
   },
-  "bake/ground/ground_model.gd": {
+  "tools/found_gd/ground/ground_model.gd": {
    "max-line-length": 1
   },
   "src/shared/map/cover_codecs.gd": {
    "max-line-length": 9
   },
-  "bake/layout/found_layer.gd": {
+  "tools/found_gd/layout/found_layer.gd": {
    "unused-argument": 1
   },
   "bake/ground/ground_height.gd": {
    "max-line-length": 1
   },
-  "bake/ground/ground_ways.gd": {
+  "tools/found_gd/ground/ground_ways.gd": {
    "unused-argument": 1
   },
-  "bake/ground/map_elevation.gd": {
+  "tools/found_gd/ground/map_elevation.gd": {
    "unused-argument": 2
   },
   "src/shared/map/height_story.gd": {
    "max-line-length": 1
   },
-  "bake/layout/layout_pipeline.gd": {
+  "tools/found_gd/layout/layout_pipeline.gd": {
    "max-line-length": 2
   },
-  "bake/layout/layout_placement.gd": {
+  "tools/found_gd/layout/layout_placement.gd": {
    "max-line-length": 3
   },
   "src/shared/map/map_overlay.gd": {
    "max-line-length": 2
   },
-  "bake/rooms/map_presentation.gd": {
+  "tools/found_gd/rooms/map_presentation.gd": {
    "max-line-length": 5,
    "unused-argument": 1
   },
   "src/shared/map/overlay_schema.gd": {
    "max-line-length": 3
   },
-  "bake/rooms/place_floor.gd": {
+  "tools/found_gd/rooms/place_floor.gd": {
    "max-line-length": 1
   },
-  "bake/rooms/room_facts.gd": {
+  "tools/found_gd/rooms/room_facts.gd": {
    "max-line-length": 1
   },
-  "bake/layout/room_layout.gd": {
+  "tools/found_gd/layout/room_layout.gd": {
    "unused-argument": 3
   },
-  "bake/ways/room_ways.gd": {
+  "tools/found_gd/ways/room_ways.gd": {
    "max-line-length": 1
   },
-  "bake/layout/rule_settings.gd": {
+  "tools/found_gd/layout/rule_settings.gd": {
    "max-line-length": 11
   },
-  "bake/layout/space_rules.gd": {
+  "tools/found_gd/layout/space_rules.gd": {
    "max-line-length": 2
   },
-  "bake/layout/space_rules_finds.gd": {
+  "tools/found_gd/layout/space_rules_finds.gd": {
    "max-line-length": 1
   },
-  "bake/layout/space_rules_load.gd": {
+  "tools/found_gd/layout/space_rules_load.gd": {
    "max-line-length": 1
   },
-  "bake/rooms/wall_kit_rule.gd": {
+  "tools/found_gd/rooms/wall_kit_rule.gd": {
    "max-line-length": 2
   },
-  "bake/edges/door_look.gd": {
+  "tools/found_gd/edges/door_look.gd": {
    "max-line-length": 5,
    "unused-argument": 3
   },
-  "bake/edges/kit_face.gd": {
+  "tools/found_gd/edges/kit_face.gd": {
    "max-line-length": 1
   },
   "tests/action_bar_smoke.gd": {

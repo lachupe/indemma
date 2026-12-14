@@ -146,7 +146,7 @@ Evidence: [overlay loading](../../src/shared/map/overlay_io.gd),
 [found layer and its refresh](../current/map-knowledge.md#the-found-layer),
 [stored reading decisions](../current/map-knowledge.md#the-found-layer),
 [ground contract](../current/ground-and-ways.md#contracts),
-[sky rules](../../bake/rooms/sky_rule.gd),
+[sky rules](../../tools/found_gd/rooms/sky_rule.gd),
 Oct 10 look-only sky (archive: history/changelog-through-2026-10-11.md#2026-10-10--wire-whats-read-package-3b-the-look-only-sky-todo-b6-p3b-y8-y22 (git tag docs-archive-2026-10-21)).
 
 ## Readability, discovery and figures

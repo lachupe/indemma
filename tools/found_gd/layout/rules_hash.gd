@@ -2,10 +2,10 @@ class_name RulesHash
 extends RefCounted
 
 
-const SOURCES: Array[String] = ["res://bake/layout/space_rules.gd", "res://bake/layout/space_rules_map.gd",
-	"res://bake/layout/space_rules_frames.gd", "res://bake/layout/space_rules_finds.gd", "res://bake/rooms/sky_rule.gd",
+const SOURCES: Array[String] = ["res://tools/found_gd/layout/space_rules.gd", "res://tools/found_gd/layout/space_rules_map.gd",
+	"res://tools/found_gd/layout/space_rules_frames.gd", "res://tools/found_gd/layout/space_rules_finds.gd", "res://tools/found_gd/rooms/sky_rule.gd",
 	"res://src/shared/map/room_words.gd", "res://src/shared/map/space_ids.gd", "res://src/shared/map/room_key.gd",
-	"res://bake/rooms/found_family.gd", "res://bake/rooms/space_kind.gd", "res://src/shared/map/exit_rule.gd"]
+	"res://tools/found_gd/rooms/found_family.gd", "res://tools/found_gd/rooms/space_kind.gd", "res://src/shared/map/exit_rule.gd"]
 
 const RULE_READS: Dictionary[String, String] = {"MapCatalogue": "input", "MapOverlay": "input", "MapLayout": "input",
 	"RuleSettings": "input", "Grid": "value", "WordLists": "value", "Vocab": "value", "SpaceSchema": "value"}

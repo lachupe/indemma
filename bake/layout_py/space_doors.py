@@ -1,5 +1,5 @@
 """The ways into the spaces (SpaceDoors, src/shared/map/space_doors.gd), as SpaceEntries.place_side_doors() and list_portals()
-(bake/layout/space_entries.gd) write them: the models at a portal's other ways in, the ways up and down into a place, the legend
+(tools/found_gd/layout/space_entries.gd) write them: the models at a portal's other ways in, the ways up and down into a place, the legend
 homes' doors and every space's Portals; with the crossings of a space (SpaceRead.crossings_of())."""
 from __future__ import annotations
 

@@ -2,7 +2,7 @@ extends SceneTree
 
 
 const HeadlessWorld = preload("res://tools/lib/headless_world.gd")
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
+const MapElevation = preload("res://tools/found_gd/ground/map_elevation.gd")
 const FaceMeasure = preload("res://tools/face_measure.gd")
 
 const BINS: Array[float] = [2.56, 5.0, 10.0, 16.0, 30.0, 50.0]
@@ -199,7 +199,7 @@ func measure_meshes(catalogue: MapCatalogue, box: Array[int], dump: PackedString
 	var planes: Dictionary = {}
 	var planted: Dictionary = {"placements": 0, "in the cut": 0, "under the foot": 0, "rooms": 0}
 	var planted_rows: Array[Dictionary] = []
-	var edges_script: Script = load("res://bake/ground/ground_edges.gd")
+	var edges_script: Script = load("res://tools/found_gd/ground/ground_edges.gd")
 	var has_cliffs: bool = false
 	var has_clear: bool = false
 	for method: Dictionary in edges_script.get_script_method_list():

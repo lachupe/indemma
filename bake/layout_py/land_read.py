@@ -1,6 +1,6 @@
 """LandRead (src/shared/map/land_read.gd) over the layout state: the land the layout stands on (the sampler, the ground's land and
 its cell facts and side banks), the bridges, the border ways and the ledges the elevation wrote, and the climbs a ledge room's border
-ways give (with RoomFacts.climb_side, bake/rooms/room_facts.gd)."""
+ways give (with RoomFacts.climb_side, tools/found_gd/rooms/room_facts.gd)."""
 from __future__ import annotations
 
 from bake.layout_py import ground_choice, map_layout

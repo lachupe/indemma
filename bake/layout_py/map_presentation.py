@@ -1,4 +1,4 @@
-"""MapPresentation's layout reads (bake/rooms/map_presentation.gd): raised_face, whether a side of a room shows a raised face, the
+"""MapPresentation's layout reads (tools/found_gd/rooms/map_presentation.gd): raised_face, whether a side of a room shows a raised face, the
 one rule 3l (the layout's emit) and 6e (the land faces, FEAT.601) ask; boundary_closed, whether a side is closed, as the room rules'
 boundary (bake/room_rules/side_records/boundary.py) answers it over a World with no land."""
 from __future__ import annotations

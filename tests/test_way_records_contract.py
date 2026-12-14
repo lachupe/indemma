@@ -23,8 +23,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.ways import way_records  # noqa: E402
 
-RULES = "bake/ways/way_rules.gd"
-DISPATCH = "bake/layout/room_layout.gd"
+RULES = "tools/found_gd/ways/way_rules.gd"
+DISPATCH = "tools/found_gd/layout/room_layout.gd"
 
 
 def files(top, ending):
@@ -62,7 +62,7 @@ class OnePlacer(unittest.TestCase):
 
     def test_only_the_bake_step_and_the_dispatcher_enter_the_rules(self):
         entry = re.compile(r"\bWayRules\.(placed_ways|placed_own)\(")
-        found = hits("src", ".gd", entry, (RULES, DISPATCH)) + hits("bake", ".gd", entry, (DISPATCH, RULES)) + hits("tools", ".gd", entry)
+        found = hits("src", ".gd", entry, (RULES, DISPATCH)) + hits("bake", ".gd", entry) + hits("tools", ".gd", entry, (DISPATCH, RULES))
         self.assertEqual(found, [])
 
     def test_one_reader_of_the_records_file_a_language(self):
@@ -79,7 +79,7 @@ class OnePlacer(unittest.TestCase):
 
     def test_the_fixtures_ways_are_the_python_steps(self):
         step = re.compile(r"\bfunc (file_of|write_gzip|_sides|records)\(|\bPROSE\b|\bWayHeights\.(of_records|put)\(|\bfunc (of_records|put|anchor_of)\(")
-        self.assertEqual([hit for hit in hits("bake", ".gd", step) if hit.startswith("bake/ways/way_heights.gd:")], [])
+        self.assertEqual([hit for hit in hits("tools", ".gd", step) if hit.startswith("tools/found_gd/ways/way_heights.gd:")], [])
         called = re.compile(r"bake_ways\.gd\"\)|\bBAKE_WAYS\b|\bWayHeights\.(of_records|put)\(")
         self.assertEqual(hits("bake", ".gd", called) + hits("tools", ".gd", called) + hits("src", ".gd", called) + hits("tests", ".gd", called), [])
         given = re.compile(r"\bdef (base|taken)\(given|\bdef finish_ways\b|\bdef shell_input\(given")
@@ -130,8 +130,8 @@ class OnePlacer(unittest.TestCase):
 
     def test_only_the_bake_decides_a_course_whole(self):
         whole = re.compile(r"\bGroundLedges\.(seated_whole|ledge_whole)\(")
-        found = hits("src", ".gd", whole) + hits("bake", ".gd", whole, ("bake/ground/ground_ways.gd",)) \
-            + hits("tools", ".gd", whole)
+        found = hits("src", ".gd", whole) + hits("bake", ".gd", whole) \
+            + hits("tools", ".gd", whole, ("tools/found_gd/ground/ground_ways.gd",))
         self.assertEqual(found, [])
 
 

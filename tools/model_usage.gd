@@ -16,7 +16,7 @@ func bump(table: Dictionary, name: String, seen: Dictionary, by: int = 1) -> voi
 		table[name]["rooms"] += 1
 
 func run() -> void:
-	var loaded: Dictionary = MapReportTool.load_map(HeadlessWorld.argument("map"), HeadlessWorld.layers(""), false)
+	var loaded: Dictionary = MapReportTool.load_map(HeadlessWorld.argument("map"), HeadlessWorld.layers(""))
 	if loaded.has("error"):
 		push_error("The map does not load: %s" % loaded["error"])
 		quit(1)

@@ -28,7 +28,7 @@ MasonryRule.of() (FIX.803, ADR 0218) answers {masonry, hewn, cut_kit} for every 
   two walls on each side, a tan inner wall and a grey outer rim. The room's own view holds no wall mesh
   (tools/room_nodes_probe.gd --room=35), so both come from window-level layers. Which two draw it is the first step.
 
-Fact and owner: room.masonry (bake/rooms/masonry_rule.gd:of). The cave shell (bake/cave_shell/, CaveRoomField) and the
+Fact and owner: room.masonry (tools/found_gd/rooms/masonry_rule.gd:of). The cave shell (bake/cave_shell/, CaveRoomField) and the
 side pieces read it; neither may decide hewn again.
 
 ## Acceptance
@@ -97,7 +97,7 @@ Q3 the user: "Straight, off the grid": straight cut faces that may angle and ste
 One owner of who draws a room. MasonryRule.drawer(answer, terrain, name, words, under_rock, kit, family) answers the cave shell (natural, rough,
 finished) or the builder, with the shell's former rules moved in, each with its reason (the wet rooms, the rock terrains from
 data/vocab/terrain_kinds.json, a kitless INDOORS room by its name only, "Name wins: rock", the cave's lake, the named road, dug words, the orc
-kit and cut rock). The found tool records it (bake/steps/found_tool.gd masonries() -> found.json `facts.masonry`, the shell's rooms only; the
+kit and cut rock). The found tool records it (tools/found_gd/steps/found_tool.gd masonries() -> found.json `facts.masonry`, the shell's rooms only; the
 walls' kit and family as most of the room's sides wear them, KitFace.room_kit(); a room of water or rock with no materials takes no kit from its
 sides). The shell reads it (bake/cave_shell/rooms.py frame_rooms() -> bake/masonry.py forms()); deleted from the shell: owner_of(),
 carved_finish(), cave_words_owner(), cave_place(), the share of a place's rooms (the user, 2026-12-02: "no such strange limits"), OWNED_KITS and

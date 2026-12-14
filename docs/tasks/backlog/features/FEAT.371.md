@@ -19,7 +19,7 @@ Owner: unassigned
 The user, 2026-11-27: "The props editor shouldn't be fully deleted, i guess. Split it out and keep for now. It writes
 to the overlay file, which is then just applied on top to each room, purely runtime, right?" (an earlier "Retire it
 too" is withdrawn). Confirmed in the code: the full bake reads only the shipped layers, never the user's overlay
-(`bake/steps/bake_load.gd:6`, `MapOverlay.DEFAULTS`); `data/world_overlay.json` is laid over the baked world when
+(`tools/found_gd/steps/bake_load.gd:6`, `MapOverlay.DEFAULTS`); `data/world_overlay.json` is laid over the baked world when
 the game loads. The one exception is the door re-bake of a hand edit (`edited_overlay`, `bake_load.gd:39-46`, FEAT.207).
 
 The prop editor is `OverlayEditor` (`src/runtime/editor/overlay_editor.gd`, panel `editor_panel.gd`, Ctrl+Shift+E,

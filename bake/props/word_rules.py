@@ -1,4 +1,4 @@
-"""The word rules' answer for every room (FEAT.606): RoomProps.derive() and derive_variant() of the game (bake/rooms/room_props.gd), in Python,
+"""The word rules' answer for every room (FEAT.606): RoomProps.derive() and derive_variant() of the game (tools/found_gd/rooms/room_props.gd), in Python,
 for release step `props`. The rules are data/props/rules.json, the word lists data/vocab/room_words.json and the fixture lines
 data/items/room_objects.json; a room is read through the room rules' catalogue (bake/room_rules/room_facts/catalogue.py).
 

@@ -2,7 +2,7 @@ class_name TerrainFacts
 extends RefCounted
 
 
-const MapElevation = preload("res://bake/ground/map_elevation.gd")
+const MapElevation = preload("res://tools/found_gd/ground/map_elevation.gd")
 
 const RELIEF_HEIGHT: Dictionary = {"HILLS": 3.4, "MOUNTAINS": 4.6}
 const RELIEF_TERRAINS: Array[String] = ["FIELD", "FOREST", "BRUSH", "ROAD", "HILLS", "MOUNTAINS"]

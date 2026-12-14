@@ -3,7 +3,7 @@ extends RefCounted
 # The logic of tools/found.gd (docs/current/map-knowledge.md, "The found layer"; TODO R.4): the found tool, which runs the
 # space rules and the facts once, offline, and keeps what they found as shipped data in data/overlays/found.json, so
 # that a load can read it instead of finding it again (landing 4). Only this tool writes found.json; FoundLayer
-# (bake/layout/found_layer.gd) holds the file's format, the matcher that keeps a space's id from run to run and the diff.
+# (tools/found_gd/layout/found_layer.gd) holds the file's format, the matcher that keeps a space's id from run to run and the diff.
 #
 #   run [--steps=1-5] [--scores]    steps 1-5 of the design: (1) the keys, every room by the key that outlasts an
 #                                   export (OverlayKeys.stable_key()), every space by today's id as a file writes it
@@ -88,7 +88,7 @@ const USAGE_TEXT: String = """Usage: ./run.sh --headless --no-header --script to
   status                                  (with --map: fresh or stale, and why)
   bake-input [--out=FILE]                 (needs --map; the `bake` section of found.json, or the bake's input file)
   refresh --since=DIR [--commits=FILE] [--dry-run]   (needs --map; tools/found_refresh.sh is its door)
-See the header of bake/steps/found_tool.gd and the found layer section of docs/current/map-knowledge.md."""
+See the header of tools/found_gd/steps/found_tool.gd and the found layer section of docs/current/map-knowledge.md."""
 const FLAGS_TAKEN: Array[String] = ["--map=", "--found=", "--spaces=", "--layers=", "--dir=", "--steps=", "--type=",
 	"--rule=", "--flag=", "--why=", "--out=", "--since=", "--commits=", "--people="]
 const SWITCHES: Array[String] = ["--json", "--all", "--unflagged", "--scores", "--dry-run"]

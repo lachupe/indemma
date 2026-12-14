@@ -19,7 +19,7 @@ WORDS = {"LIFT", "UNDER"}
 
 def gd_offsets():
     found = set()
-    for top in ("src", "bake"):
+    for top in ("src", "bake", "tools/found_gd"):
         for path in sorted((ROOT / top).rglob("*.gd")):
             for line in path.read_text(encoding="utf-8").splitlines():
                 m = GD_CONST.match(line)

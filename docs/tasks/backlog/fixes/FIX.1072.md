@@ -27,7 +27,7 @@ Failing checks (verbatim, the storage folder's ub-main-0803.log under tmp):
 - `FAILED CHECK: Its stairs stand beside the deck, both ends` (column 5375, placed_by linked, drawn_here false, no reach,
   no beside_deck).
 
-Owned paths: the way rules that place a bridge's ways (bake/ways/way_rules.gd: the deck and bank branch sets beside_deck;
+Owned paths: the way rules that place a bridge's ways (tools/found_gd/ways/way_rules.gd: the deck and bank branch sets beside_deck;
 the linked end), bake/way_records.py (the shipped record), src/shared/map/way_shape.gd (the reader).
 
 Fact and owner: a way end's reach and its place beside a deck: `tools/facts.py who way` (the fixing branch names it).

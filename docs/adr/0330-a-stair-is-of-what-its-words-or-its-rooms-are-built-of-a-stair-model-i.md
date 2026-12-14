@@ -40,5 +40,5 @@ stands over 5619's own cell: 5620 stays where the Dark Hallway 5621 puts it, the
 Chamber's; open, see MAPEDIT.1433's Handoff.
 
 ## Sources
-MAPEDIT.1430, MAPEDIT.1433; bake/ways/room_ways.gd; data/props/ways.json; tools/place_by_hand/east_temple_iron_stair.json;
+MAPEDIT.1430, MAPEDIT.1433; tools/found_gd/ways/room_ways.gd; data/props/ways.json; tools/place_by_hand/east_temple_iron_stair.json;
 `<storage>/temple-deep-1211/job-e-notes.md`.

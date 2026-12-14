@@ -1,4 +1,4 @@
-"""The found tool (bake/steps/found_tool.gd), the part step 8 runs: the `land` verb. The placement answers are searched on the bake folder's
+"""The found tool (tools/found_gd/steps/found_tool.gd), the part step 8 runs: the `land` verb. The placement answers are searched on the bake folder's
 land from found.json's spaces and moves (the search: the map laid out as a load lays it out, found.json read back as written, the
 placements searched), kept for the spaces found.json holds (FoundMatch.placements under their portable ids), checked by laying the map out
 again from the answers as found_land.json keeps them (the check: every fit to the bit the search's), written as found_land.json, and the

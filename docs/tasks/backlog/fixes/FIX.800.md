@@ -198,7 +198,7 @@ asks sky_of; C, the terrain's class (walled, built or dug, a plate: CITY or UNDE
 its own row `terrain.class`. D, the water question (about 38 tuples, sweep S3), gets its own row `room.water`.
 
 Done here: bake/sky.py, the one Python accessor. It reads found.json `facts.sky`, the rule's answer wherever it differs from
-terrain_sky(). Its terrain_sky() mirrors bake/steps/found_tool.gd, with a parity fixture (tests/fixtures/parity/terrain_sky.json,
+terrain_sky(). Its terrain_sky() mirrors tools/found_gd/steps/found_tool.gd, with a parity fixture (tests/fixtures/parity/terrain_sky.json,
 tests/test_sky_parity.py, tests/sky_parity_smoke.gd). Tools rewired, B: props_bake (ROOFED_TERRAIN, and OUTDOOR_NOT split into
 sky + ON_WATER), props_contents, readings_instances_group, readings_cloud/find_candidates. Left for 5b, because each regenerates
 a layer with a digest: readings_light, readings_materials. Also left for 5b: the bake's B copies (readings_sides, side_bodies,

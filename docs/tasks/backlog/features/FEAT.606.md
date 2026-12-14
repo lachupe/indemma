@@ -64,7 +64,7 @@ Overlay.load(props=) lays the pieces after readings_sides.json for steps 3, 3r, 
 write_layer(), MapOverlay.shipped()); the game reads them in overlay.var (step 8). Tools that read the layer read the pieces (pieces.load()).
 Validation: the decoded props.json.gz as the reference: per-room props, variants, removals and hand overrides equal (30,057 rooms, 30,420 items, 0
 differing). A removed rule moved 30 pieces; an unchanged run computes nothing (3 s against 22 s). Rule tests: tests/test_props_step.py.
-Next action: the owner's merge with perf/36-props (see below), one bake, then `RoomProps.derive()` in Godot (bake/rooms/room_props.gd) stays only as
+Next action: the owner's merge with perf/36-props (see below), one bake, then `RoomProps.derive()` in Godot (tools/found_gd/rooms/room_props.gd) stays only as
 the Godot test fixtures' stand-in (tests/props_layer_fixture.gd): retire it when those take the pieces.
 Blockers / unverified: the Godot readers still need the layer file until FEAT.602/603 port them (it is made in the step's tmp/ from the pieces, never
 kept); step 1 (found, outside the folder rule) reads no props layer now: its `facts.sky` is an input of this step, so found is judged on the last

@@ -36,7 +36,7 @@ scratch bake answer, off-screen captures, tools/quick_gate.sh.
 - One shared function, LayoutLand.ground_cells(layout, space, cells) (pure core cells_taken(), rects from room_rects(): every member on any
   storey, nested spaces' realised rooms too): the cells of the footprint its rooms take. Read by LocalSpaceRoot.build_ground() (the plate),
   GroundDiscovery.spaces_index()/foot_rule() (the land's cut and paint: per cell, not the box), GroundEdges.lays_ground()/owner()/
-  land_sides_of()/foot_across() (who lays a cell's ground), and exported by bake/steps/bake_answer.gd as each miniature's `room_cells` and
+  land_sides_of()/foot_across() (who lays a cell's ground), and exported by tools/found_gd/steps/bake_answer.gd as each miniature's `room_cells` and
   `own_ground` (schema optional keys). The bake (bake/spaces.py land_cells(), world_bake `land_cells`, surface_outputs.owned_cells()) owns
   every other footprint cell as the land's; the census reads `room_cells`/`own_ground` for the plate's cells.
 - Census before 11 in 4; on a scratch answer of this branch (found bake-input --out) 0. Of the four only a-musty-old-room has its own ground

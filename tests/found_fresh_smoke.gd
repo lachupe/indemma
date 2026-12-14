@@ -21,7 +21,7 @@ extends "res://tests/test_support.gd"
 #   ./run.sh --headless --script tests/found_fresh_smoke.gd -- --map=/path/to/arda.xml
 
 const MapSource = preload("res://tests/map_source.gd")
-const FoundTool = preload("res://bake/steps/found_tool.gd")
+const FoundTool = preload("res://tools/found_gd/steps/found_tool.gd")
 
 var failed: bool = false
 

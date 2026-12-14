@@ -1,5 +1,5 @@
 """The bake answer's contract (BAKE.19): every key bake/inputs/spaces.py reads of found.json's `bake` section is in
-data/schemas/bake_answer.json, the shape BakeAnswer.of() (bake/steps/bake_answer.gd) writes and tests/found_fresh_smoke.gd
+data/schemas/bake_answer.json, the shape BakeAnswer.of() (tools/found_gd/steps/bake_answer.gd) writes and tests/found_fresh_smoke.gd
 holds it to. A fixture made from the schema alone is read through spaces_of() and bake_paths(); the keys asked for are
 recorded and compared with the schema's.
 
