@@ -44,7 +44,7 @@ Task: 7k (bake/cave_shell/step.py) redoes only the shells and zones whose own in
 
 1. Store frame_prep under a strict per-frame input slice. Mappings over the slice raise on any key outside it, so there is never a silent
    miss. The slice holds:
-   - the frame's rows, the edges touching them, the doors, and the names of its rooms and their neighbours;
+   - the frame's rows, the edges touching them, and the doors and names of its own rooms (a neighbour's name is not read);
    - masonry forms and chambers per room;
    - the frame's way-record rows;
    - `frame in open_shafts()` (today a whole-layer read of layout_hand);
