@@ -32,7 +32,8 @@ def whole_rooms(step, place_bytes, spots, storey, plans, aprons):
 class Split(unittest.TestCase):
     def test_a_storeys_rooms_in_parts_give_the_rooms_made_whole(self):
         from bake.cave_shell import step
-        prep = step.frame_prep(SMALL, EDGES, None)
+        from bake.cave_shell import rooms
+        prep = step.frame_prep(rooms.frame_inputs(SMALL, EDGES, None, step.PILOT))
         for storey, spots in prep["spots"]:
             plans, aprons = step.plan_task(prep["place"], spots, storey)
             whole = whole_rooms(step, prep["place"], spots, storey, plans, aprons)
