@@ -189,6 +189,11 @@ from the cold proof of the tail split on 12-13; steps ported off Godot on 12-13 
 | 11 | place | Python | small | every release file, 9, 10 | `data/world/` |
 | 12 | store push | shell | ~34 s (12-04) | `data/world/` | the store's world pack |
 
+The game uses `room_tiles.bin` as baked, in development builds as in exported ones: the bake's keys own its staleness (8t reruns
+when its code stamp changes). Its stamp rows (RTL1, 32 bytes each; the found layer by its view sum) name what it was made from; the
+runtime does not re-sum them. After editing the room producer's code, rebake (8t) to see the change in baked rooms (2026-12-14,
+Bake reshaping's decision for the user to confirm).
+
 In numbers (main, 12-13): 34 release steps; 3 start Godot (8g, 8f, 8t — kept by decision for shaders/GPU); 1 and 1s are authoring tools outside the release (ADR 0352); 11 and 12 are outside the folder rule.
 
 ## 3. The steps

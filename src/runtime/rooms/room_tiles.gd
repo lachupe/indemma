@@ -2,38 +2,13 @@ class_name RoomTiles
 extends RefCounted
 
 const META: StringName = &"room_tiles"
-const CHECKED: StringName = &"room_tiles_fresh"
 const KEPT_TILES: int = 16
-## Boot resources a bake stamped before they left every Godot step's code (a headless step draws no theme and no splash): a change
-## of one is no reason to read the baked tiles as stale. A native library descriptor (.gdextension) is no bake code either (the user,
-## 2026-12-12: all C++ libs are not bake code); Track 6 deleted gag_index.gdextension, which made every current bake read as stale.
-const NOT_CODE: Array[String] = ["assets/ui/hud_theme.tres", "assets/boot/splash.png"]
 
 static func of(catalogue: Object) -> TileStore:
 	return TileStore.held(catalogue, META, BakeFolder.ROOM_TILES)
 
 static func fresh(catalogue: Object) -> bool:
-	if catalogue == null:
-		return false
-	var store: TileStore = of(catalogue)
-	if not store.has_meta(CHECKED):
-		var why: String = "" if store.room_count() == 0 else stale_code(store)
-		if not why.is_empty():
-			push_warning("RoomTiles: %s is stale (%s changed since the bake): every room is produced now" % [store.path, why])
-		store.set_meta(CHECKED, store.room_count() > 0 and why.is_empty())
-	return bool(store.get_meta(CHECKED))
-
-static func stale_code(store: TileStore) -> String:
-	if store.code.is_empty():
-		return "its producer code stamp"
-	if OS.has_feature("template"):
-		return ""
-	for path: String in store.code:
-		if path == RoomTileKeys.DIAL or path in NOT_CODE or path.ends_with(".gdextension"):
-			continue
-		if FileAccess.get_sha256("res://" + path) != str(store.code[path]):
-			return path
-	return ""
+	return catalogue != null and of(catalogue).room_count() > 0
 
 static func usable_row(catalogue: MapCatalogue, id: String, overlay: MapOverlay, knowledge: WayKnowledge, family: int) -> int:
 	if not fresh(catalogue):
