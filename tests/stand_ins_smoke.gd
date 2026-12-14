@@ -73,6 +73,12 @@ func _loading_shapes() -> void:
 	var record: Variant = JSON.parse_string(FileAccess.get_file_as_string("res://data/render/model_stand_ins.json"))
 	var rows: Dictionary = TypedRead.dict(record, "models") if record is Dictionary else {}
 	check(not rows.is_empty(), "the model stand-in record reads")
+	for pieces: Dictionary in [NatureKit.PIECES, NatureKit.imported_pieces()]:
+		for piece: String in pieces:
+			var path: String = NatureKit.path_of(piece)
+			if not path.is_empty() and ResourceLoader.exists(path):
+				check(rows.has(path) and (rows[path] as Array)[3] == FileAccess.get_sha256(path).left(16),
+					"%s: the room model has a current loading stand-in for %s" % [piece, path])
 	var unknown: PackedStringArray = []
 	for path: Variant in rows:
 		if not StandIns.SHAPES.has(str((rows[path] as Array)[0])):
