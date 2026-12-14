@@ -288,22 +288,29 @@ static func most_shared(members: Dictionary, sets: Dictionary, candidates: Array
 static func placement_inputs(data: Dictionary) -> String:
 	return JSON.stringify(data, "", true).md5_text().left(12)
 
+const PLACEMENTS: String = "placements"
 const PLACEMENT_LAYERS: String = "placement_layers"
 
-static func stamp_placement_layers(layers: Dictionary, paths: Array[String]) -> void:
+static func stamp_placements(layers: Dictionary, data: Dictionary, paths: Array[String]) -> void:
 	var names: Array[String] = []
 	for path: String in paths:
 		names.append(path.get_file())
+	layers[PLACEMENTS] = placement_inputs(data)
 	layers[PLACEMENT_LAYERS] = names
+
+static func placements_made(file: Dictionary) -> Dictionary:
+	var header: Variant = file.get("found")
+	var layers: Variant = (header as Dictionary).get("layers") if header is Dictionary else null
+	var listed: Variant = (layers as Dictionary).get(PLACEMENT_LAYERS) if layers is Dictionary else null
+	var names: Array[String] = []
+	if listed is Array:
+		for name: Variant in listed:
+			names.append(str(name))
+	return {"inputs": str((layers as Dictionary).get(PLACEMENTS, "")) if layers is Dictionary else "", "layers": names}
 
 static func placement_layers(file: Dictionary) -> Array[String]:
 	var names: Array[String] = []
-	var header: Variant = file.get("found")
-	var layers: Variant = (header as Dictionary).get("layers") if header is Dictionary else null
-	var said: Variant = (layers as Dictionary).get(PLACEMENT_LAYERS) if layers is Dictionary else null
-	if said is Array:
-		for name: Variant in said:
-			names.append(str(name))
+	names.assign(placements_made(file)["layers"])
 	return names
 
 const LAND_FILES: Array[String] = ["world.var", "height.bin", "height_fine.bin", "heights.var", "ground.bin", "classes.bin"]

@@ -29,6 +29,16 @@ func tool_decide(words: Array) -> Array:
 	var picked: PackedStringArray = parsed["words"]
 	return [tool.decide(picked[0], picked.slice(1), parsed["options"]), tool]
 
+func refresh_made_with(names: Array[String], layers: String, since: String) -> Dictionary:
+	var errors: Array[String] = []
+	var found_path: String = dir + "/found.json"
+	var found: Dictionary = FoundLayer.read(found_path, errors)
+	var made: Dictionary = (found["found"] as Dictionary)["layers"]
+	made["placements"] = (tool_run(["status"])[1] as FoundTool).base_placements(since, names)
+	made["placement_layers"] = names
+	check(FoundLayer.write(found_path, found) == OK, "found.json is stamped with %s" % [names])
+	return tool_run(["refresh", "--since=" + since, "--dry-run", layers])[0]
+
 func read_json(path: String) -> Variant:
 	return JSON.parse_string(FileAccess.get_file_as_string(path))
 
@@ -388,6 +398,24 @@ func refresh_leg(map_path: String) -> void:
 		older_names.append(path.get_file())
 	check(now_list.base_placements(since) != older_said and now_list.base_placements(since, older_names) == older_said,
 		"a header made with an older list of the layers is read with that list, not today's: %s %s %s" % [now_list.base_placements(since), now_list.base_placements(since, older_names), older_said])
+	var both: Array[String] = ["refresh_spaces.json", "refresh_extra.json"]
+	var swapped: Array[String] = ["refresh_extra.json", "refresh_spaces.json"]
+	var narrower: String = "--layers=" + layer_path
+	var wider: String = "--layers=%s,%s" % [layer_path, extra_path]
+	answer = refresh_made_with(both, narrower, since)
+	check(answer["code"] == FoundTool.REFUSED and str(answer["out"]).contains("refresh_extra.json spaces 1") and not str(answer["out"]).contains("are not those"),
+		"a header that names a layer today's list lacks: its entries are taken out, and the base is the folder found.json was made from: %s" % [answer["out"]])
+	answer = refresh_made_with(["refresh_spaces.json"], wider, since)
+	check(answer["code"] == FoundTool.REFUSED and str(answer["out"]).contains("refresh_extra.json spaces 1") and not str(answer["out"]).contains("are not those"),
+		"a layer today's list has and the header lacks is added in full, though the folder holds its file: %s" % [answer["out"]])
+	answer = refresh_made_with(swapped, wider, since)
+	check(answer["code"] == FoundTool.REFUSED and str(answer["out"]).contains("the order of the layers (wide)"),
+		"the same layers in another order are one wide change: %s" % [answer["out"]])
+	DirAccess.remove_absolute(since + "/refresh_extra.json")
+	answer = refresh_made_with(both, narrower, since)
+	check(answer["code"] == FoundTool.REFUSED and str(answer["out"]).contains("are not those") and str(answer["out"]).contains("lacks: refresh_extra.json"),
+		"a layer the header names that the folder lacks is named in the refusal: %s" % [answer["out"]])
+	AtomicFile.write_text(since + "/refresh_extra.json", extra_text)
 	AtomicFile.write_text(other + "/refresh_spaces.json", empty_layer)
 	answer = tool_run(["refresh", "--since=" + other])[0]
 	check(answer["code"] == FoundTool.REFUSED and str(answer["out"]).contains("are not those found.json was made from")
