@@ -59,7 +59,6 @@ def seen_roofed(ctx):
 def fill(self, ctx, read, kind_of, item_name):
     if not read or not self.contents['lines'] or ctx['room'].get('area') in EXCLUDED_AREAS:
         return
-    bake = sys.modules[type(self).__module__]
     roofed = room_sky.covered(room_sky.of_room(ctx['room'])) or seen_roofed(ctx)
     r, seen = ctx['r'], ctx['seen']
     have = {kind_of(it['prop']) for it in r.items}
@@ -84,9 +83,9 @@ def fill(self, ctx, read, kind_of, item_name):
             continue
         kind, look = drawn[0], ''
         if kind in ('corpse', 'bones'):
-            kind, look = bake.corpse_look(kind, {'kind': noun, 'what': line}, ctx['key'])
-        if kind in have or kind in seen.get('suppress', ()) or kind in bake.FRONTAGE_KINDS + ('bridge',) or \
-                (kind in bake.UNDER_A_ROOF_NOT and roofed):
+            kind, look = sys.modules[type(self).__module__].corpse_look(kind, {'kind': noun, 'what': line}, ctx['key'])
+        if kind in have or kind in seen.get('suppress', ()) or kind in sys.modules[type(self).__module__].FRONTAGE_KINDS + ('bridge',) or \
+                (kind in sys.modules[type(self).__module__].UNDER_A_ROOF_NOT and roofed):
             continue
         have.add(kind)
         self.contents_filled[kind] += 1

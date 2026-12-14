@@ -1,7 +1,7 @@
 """The contracts the bake's executed-code key relies on (tests/import_contracts_support.py), each a ratchet at 0 over the code the release
 steps run (their declared files, bake/ and tools/ alike), each pinned on
-small sources: no module body mutates another project module at import; no module is read by a computed name; every Python process a
-step starts is step_record.command()'s.
+small sources: no module body mutates another project module at import; no module is read by a computed name; a module value comes only
+from an import binding or the module naming itself; every Python process a step starts is step_record.command()'s.
 
     python3 -m unittest tests/test_bake_import_contracts.py
 """
@@ -147,10 +147,6 @@ class DynamicReads(unittest.TestCase):
             "bake/z.py": "def read(module, name):\n    return vars(module)[name]\n"}), runners=(RUNNER,))
         self.assertEqual(len(said), 1, said)
 
-    def test_a_module_handed_where_no_reader_follows(self):
-        said = dynamic("from bake import x\nclass Box:\n    def __init__(self, m):\n        self.m = m\ndef f():\n    return Box(x), [x]\n")
-        self.assertEqual(len(said), 2, said)
-
     def test_a_module_handed_on_and_read_by_constant_names_is_no_dynamic_read(self):
         said = support.dynamic_reads(library(**{
             "bake/y.py": "from bake import x, z\ndef f():\n    m = x\n    return z.read(m), z.read(module=x)\n",
@@ -170,6 +166,45 @@ class DynamicReads(unittest.TestCase):
 
     def test_bake_has_none(self):
         self.assertEqual(support.dynamic_reads(SOURCES, runners=manifest.NO_BYTES, scope=REACH), [])
+
+
+def held(text):
+    return support.module_values(sources(text), runners=(RUNNER,))
+
+
+class ModuleValues(unittest.TestCase):
+    def test_a_module_bound_to_a_name(self):
+        self.assertEqual(len(held("from bake import x\ndef f():\n    m = x\n    return m.TABLE\n")), 1)
+
+    def test_a_submodule_bound_to_a_name(self):
+        said = support.module_values(library(**{"bake/relay/__init__.py": "", "bake/relay/backend.py": "LIMIT = 3\n",
+                                                "bake/y.py": "from bake import relay\nimport bake.relay.backend\ndef f():\n"
+                                                             "    backend = relay.backend\n    return backend.LIMIT\n"}), runners=(RUNNER,))
+        self.assertEqual(len(said), 1, said)
+
+    def test_the_module_itself_bound_to_a_name(self):
+        said = held("import sys\ndef f():\n    P = sys.modules[__name__]\n    return P.A\nclass C:\n    def g(self):\n"
+                    "        own = sys.modules[type(self).__module__]\n        return own.B\n")
+        self.assertEqual(len(said), 2, said)
+
+    def test_a_function_returning_a_module(self):
+        said = held("def grid():\n    from bake import x\n    return x\ndef f():\n    return grid().TABLE\n")
+        self.assertEqual(len(said), 1, said)
+
+    def test_a_module_in_a_container_an_attribute_a_class_or_a_method(self):
+        said = held("from bake import x\nclass Box:\n    def __init__(self, m):\n        self.m = m\n"
+                    "def f(obj):\n    obj.mod = x\n    obj.use(x)\n    return Box(x), [x], {'m': x}\n")
+        self.assertEqual(len(said), 5, said)
+
+    def test_imports_the_module_itself_and_a_helper_handed_either_are_allowed(self):
+        said = support.module_values(library(**{
+            "bake/y.py": "import sys\nfrom bake import x, z\ndef f(self):\n    return z.read(sys.modules[__name__]), x.TABLE, "
+                         "sys.modules[type(self).__module__].A\n",
+            "bake/z.py": "def read(module):\n    return module.A\n"}), runners=(RUNNER,))
+        self.assertEqual(said, [])
+
+    def test_bake_has_none(self):
+        self.assertEqual(support.module_values(SOURCES, runners=manifest.NO_BYTES, scope=REACH), [])
 
 
 class PythonStarts(unittest.TestCase):
