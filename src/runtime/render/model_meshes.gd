@@ -104,11 +104,15 @@ static func derived(source: Mesh, make: Callable) -> Mesh:
 	KitLoad.note_stand_ins(KitLoad.paths_of(source))
 	return made
 
-static func under(node: Node) -> PackedStringArray:
+const LOCAL_RENEWAL: StringName = &"local_mesh_renewal"
+
+static func under(node: Node, include_local: bool = true) -> PackedStringArray:
 	var paths: PackedStringArray = PackedStringArray()
 	if node == null:
 		return paths
 	for found: Node in node.find_children("*", "GeometryInstance3D", true, false):
+		if not include_local and found.has_meta(LOCAL_RENEWAL):
+			continue
 		var mesh: Mesh = null
 		if found is MeshInstance3D:
 			mesh = (found as MeshInstance3D).mesh

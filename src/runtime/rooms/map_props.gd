@@ -310,16 +310,19 @@ static func lay_exact(group: Node3D, room: MapRoomView, catalogue: MapCatalogue,
 		group.remove_child(holder)
 		holder.free()
 		return null
-	for child: Node in holder.get_children():
-		if child is Node3D:
-			(child as Node3D).position -= Vector3(0.0, extent.position.y, 0.0)
-	holder.set_meta("extent", extent_of(holder))
+	fit_exact(holder, extent)
 	holder.scale = Vector3.ONE * (float(item["height"]) / extent.size.y)
 	mark(holder, kind, name, PropNames.appearance_of(name), -1, item, float(spec["footprint"]), "")
 	holder.set_meta("pinned", true)
 	holder.set_meta("exact", true)
 	holder.set_meta("anchor", str(item["anchor"]))
 	return holder
+
+static func fit_exact(holder: Node3D, extent: AABB) -> void:
+	for child: Node in holder.get_children():
+		if child is Node3D:
+			(child as Node3D).position -= Vector3(0.0, extent.position.y, 0.0)
+	holder.set_meta("extent", extent_of(holder))
 
 const EXACT_PIECE_KEYS: Array[String] = ["dx", "dy", "dz", "yaw", "roll", "height", "width", "stretch", "centred"]
 
@@ -755,7 +758,13 @@ static func place(group: Node3D, spec: Dictionary, appearance: String, slot: Dic
 			Placement.Footing.SLOPE)
 	holder.rotation.y = float(slot["yaw"])
 	group.add_child(holder)
+	dress(holder, spec, appearance, slot, room, true)
+	return holder
+
+static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Dictionary, room: MapRoomView, watch: bool) -> void:
+	var paths := PackedStringArray()
 	var parent: Node3D = holder
+	var afloat: bool = str(spec.get("place", "")) == "water"
 	if afloat:
 		parent = AfloatBob.new()
 		parent.name = "Afloat"
@@ -839,6 +848,11 @@ static func place(group: Node3D, spec: Dictionary, appearance: String, slot: Dic
 		plant = plant and not piece.has("procedural") and not piece.has("town") \
 			and (NatureKit.is_plant(str(piece.get("piece", ""))) or NatureKit.is_plant(str((entry as Dictionary).get("piece", ""))))
 		parent.add_child(node)
+		if watch and room != null and room.queue_prop.is_valid() and node is MeshInstance3D:
+			var missing: PackedStringArray = KitLoad.paths_of((node as MeshInstance3D).mesh)
+			if not missing.is_empty():
+				node.set_meta(ModelMeshes.LOCAL_RENEWAL, true)
+				paths.append_array(missing)
 	var extent: AABB = extent_of(holder)
 	holder.set_meta("extent", extent)
 	holder.set_meta("bed", BED_STONE if stone else BED_PLANT if plant else "")
@@ -846,7 +860,44 @@ static func place(group: Node3D, spec: Dictionary, appearance: String, slot: Dic
 	holder.set_meta("tint", tint)
 	PropDetail.apply(holder, extent)
 	PropLights.attach(holder, laid, extent, room)
-	return holder
+	if not paths.is_empty():
+		var children: Array[int] = []
+		for child: Node in holder.get_children():
+			children.append(child.get_instance_id())
+		var redraw: Callable = redress.bind(holder.get_instance_id(), children, spec, appearance, slot)
+		KitLoad.when_in(paths, room.queue_prop.bind(redraw))
+
+static func redress(room: MapRoomView, id: int, children: Array[int], spec: Dictionary, appearance: String, slot: Dictionary) -> bool:
+	var holder := instance_from_id(id) as Node3D
+	if holder == null or not room.is_ancestor_of(holder) or holder.is_queued_for_deletion():
+		return false
+	for key: int in children:
+		var child := instance_from_id(key) as Node
+		if child == null or child.get_parent() != holder:
+			return false
+	for key: int in children:
+		var child := instance_from_id(key) as Node
+		holder.remove_child(child)
+		child.queue_free()
+	var previous: AABB = holder.get_meta("extent")
+	dress(holder, spec, appearance, slot, room, false)
+	if slot.has("fresco"):
+		PropWallArt.lay_fresco(holder, float(slot["fresco"]))
+	if holder.has_meta("exact"):
+		var extent: AABB = extent_of(holder)
+		if extent.size.y > 0.0:
+			fit_exact(holder, extent)
+			holder.scale *= previous.size.y / extent.size.y
+	var landmark: Array = room.get_meta(DialRanks.LANDMARK, [])
+	if not landmark.is_empty() and (landmark[0] as WeakRef).get_ref() == holder:
+		landmark[3] = holder.find_children("*", "MeshInstance3D", true, false)
+		PropDetail.keep(holder)
+	if room.sky == BakedRooms.UNDERGROUND:
+		RenderLayers.set_rock(holder, true)
+	if room.has_meta(IceCoat.META):
+		IceCoat._coat_under(holder, IceCoat.material(float(room.get_meta(IceCoat.META))))
+	MaterialLibrary.keep_under(holder)
+	return true
 
 static func laid_name(piece: Dictionary, node: Node3D, smial: bool) -> String:
 	if smial:

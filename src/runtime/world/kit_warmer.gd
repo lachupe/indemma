@@ -13,6 +13,8 @@ var _queued: Dictionary[String, bool] = {}
 var _room_paths: Dictionary[String, PackedStringArray] = {}
 var _catalogue: MapCatalogue = null
 var _overlay: MapOverlay = null
+var _last_rooms: Array[String] = []
+var _last_spaces: Array[StringName] = []
 var _kit_warmed: bool = false
 var _kind_pieces: Dictionary[String, Array] = {}
 var space_files: Dictionary[StringName, PackedStringArray] = {}
@@ -33,6 +35,8 @@ func follow(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	_catalogue = catalogue
 	_overlay = overlay
 	_room_paths.clear()
+	_last_rooms.clear()
+	_last_spaces.clear()
 	space_files.clear()
 	_kind_pieces.clear()
 	_scan_usec_of.clear()
@@ -48,17 +52,13 @@ func warm_kit() -> void:
 		for piece: String in TownKit.PIECES:
 			want(TownKit.path_of(piece))
 
-func want_piece(piece: String, of_room: bool = false) -> String:
+func want_piece(piece: String) -> void:
 	if piece.is_empty() or NatureMeshes.cached(piece):
-		return ""
-	var path: String = NatureKit.path_of(piece)
-	if path.is_empty():
-		return ""
-	want(path, of_room)
-	return path
+		return
+	want(NatureKit.path_of(piece))
 
 func want(path: String, of_room: bool = false) -> void:
-	if path.is_empty() or KitLoad.has(path):
+	if path.is_empty() or KitLoad.requested(path):
 		return
 	if _queued.has(path):
 		if of_room and not _queued[path]:
@@ -72,18 +72,9 @@ func want(path: String, of_room: bool = false) -> void:
 func arrive(ids: Array[String]) -> void:
 	if not enabled or _catalogue == null or _overlay == null:
 		return
-	var behind: Array[String] = _rooms_queue
-	_rooms_queue = []
-	for path: String in behind:
-		_queued.erase(path)
-	for id: String in ids:
-		if _room_paths.has(id):
-			for path: String in _room_paths[id]:
-				want(path, true)
-		else:
-			_room_paths[id] = room_files(id)
-	for path: String in behind:
-		want(path, true)
+	_last_rooms.clear()
+	_last_spaces.clear()
+	_order([], ids, -1)
 	poll()
 
 func poll() -> void:
@@ -100,21 +91,44 @@ func poll() -> void:
 func scan(spaces: Array[StringName], ids: Array[String], until: int) -> void:
 	if not enabled or _catalogue == null or _overlay == null:
 		return
-	var behind: Array[String] = _rooms_queue
-	_rooms_queue = []
-	for path: String in behind:
-		_queued.erase(path)
+	if spaces == _last_spaces and ids == _last_rooms:
+		return
+	if _order(spaces, ids, until):
+		_last_spaces = spaces.duplicate()
+		_last_rooms = ids.duplicate()
+
+func _order(spaces: Array[StringName], ids: Array[String], until: int) -> bool:
+	if until >= 0 and Time.get_ticks_usec() >= until:
+		return false
+	var ordered: Dictionary[String, bool] = {}
 	for space: StringName in spaces:
 		if not space_files.has(space) and until >= 0 and Time.get_ticks_usec() >= until:
-			return
+			return _prioritize(ordered, false)
 		for path: String in files_of(space):
-			want(path, true)
+			ordered[path] = true
 	for id: String in ids:
-		if _room_paths.has(id):
-			continue
-		if until >= 0 and Time.get_ticks_usec() >= until:
-			return
-		_room_paths[id] = room_files(id)
+		if not _room_paths.has(id):
+			if until >= 0 and Time.get_ticks_usec() >= until:
+				return _prioritize(ordered, false)
+			_room_paths[id] = room_files(id)
+		for path: String in _room_paths[id]:
+			ordered[path] = true
+	return _prioritize(ordered, true)
+
+func _prioritize(ordered: Dictionary[String, bool], complete: bool) -> bool:
+	if not complete:
+		_last_spaces.clear()
+		_last_rooms.clear()
+		for path: String in _rooms_queue:
+			ordered[path] = true
+	for path: String in _rooms_queue:
+		_queued.erase(path)
+		if not ordered.has(path):
+			want(path)
+	_rooms_queue.clear()
+	for path: String in ordered:
+		want(path, true)
+	return complete
 
 func room_files(id: String) -> PackedStringArray:
 	scanned += 1
@@ -141,7 +155,7 @@ func room_files(id: String) -> PackedStringArray:
 	for piece: String in pieces:
 		if not NatureKit.has(piece):
 			continue
-		var path: String = want_piece(piece, true)
+		var path: String = NatureKit.path_of(piece)
 		if not path.is_empty():
 			paths.append(path)
 	scan_usec += Time.get_ticks_usec() - started
