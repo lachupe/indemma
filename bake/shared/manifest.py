@@ -563,6 +563,8 @@ def gd_files(*scripts, root=PROJECT):
         if rel.endswith((".tscn", ".tres")):
             stack += _GD_RES.findall(text)
             continue
+        if not rel.endswith(".gd"):
+            continue
         stack += _GD_LOAD.findall(_gd_strip(text, True))
         stack += _GD_EXTENDS.findall(_gd_strip(text, True))
         for data in _GD_DATA.findall(_gd_strip(text, True)):

@@ -64,6 +64,19 @@ class Reach(unittest.TestCase):
             reach = manifest.gd_files("tools/entry.gd", root=root)
             self.assertEqual(reach, ["src/deep.gd", "src/hub_a.gd", "src/hub_b.gd", "src/hub_z.gd", "src/leaf.gd", "src/log.gd", "tools/entry.gd"])
 
+    def test_a_shader_file_is_a_file_of_the_reach_never_a_script(self):
+        with tempfile.TemporaryDirectory() as root:
+            def put(rel, text):
+                os.makedirs(os.path.dirname(os.path.join(root, rel)), exist_ok=True)
+                with open(os.path.join(root, rel), "w") as handle:
+                    handle.write(text)
+            put("tools/entry.gd", "extends SceneTree\n")
+            put("src/look.gdshaderinc", "float look(float GroundRule) { return GroundRule; } // HubA\n")
+            put("src/ground_rule.gd", "class_name GroundRule\n")
+            put("src/hub_a.gd", "class_name HubA\n")
+            reach = manifest.gd_files("tools/entry.gd", "src/look.gdshaderinc", root=root)
+            self.assertEqual(reach, ["src/look.gdshaderinc", "tools/entry.gd"])
+
     def test_a_boot_resource_counts_only_by_the_scripts_it_carries(self):
         with tempfile.TemporaryDirectory() as root:
             def put(rel, text):
