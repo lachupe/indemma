@@ -132,6 +132,35 @@ class Run(unittest.TestCase):
         counts, _ = self.run_step()
         self.assertEqual((counts["computed"], counts["changed"]), (0, 0))
 
+    def test_placing_moving_and_unplacing_a_room_compute_no_props(self):
+        _, before = self.run_step()
+        for rooms in ({KEYS[1]: {"local": {"at": [2, 0, 1]}}},
+                      {KEYS[1]: {"local": {"at": [3, 0, 1]}}}, {}):
+            self.write_layer("layout_hand.json", {"rooms": rooms})
+            counts, after = self.run_step()
+            self.assertEqual((counts["woken"], counts["computed"], counts["changed"]), (0, 0, 0))
+            self.assertEqual(before, after)
+
+    def test_placement_keeps_other_layers_and_removing_a_suppression_restores_the_prop(self):
+        self.write_layer("readings.json", {"rooms": {KEYS[1]: {"suppress": ["well"]}}})
+        _, before = self.run_step()
+        self.assertNotIn("well", self.names(before, KEYS[1]))
+        self.write_layer("layout_hand.json", {"rooms": {KEYS[1]: {"local": {"at": [2, 0, 1]}}}})
+        counts, _ = self.run_step()
+        self.assertEqual(counts["computed"], 0)
+        self.write_layer("readings.json", {"rooms": {}})
+        _, after = self.run_step()
+        self.assertIn("well", self.names(after, KEYS[1]))
+
+    def test_removing_a_hand_rule_but_keeping_its_placement_reconsiders_the_room(self):
+        placement = {"local": {"at": [2, 0, 1]}}
+        self.write_layer("layout_hand.json", {"rooms": {KEYS[1]: dict(placement, suppress=["well"])}})
+        _, before = self.run_step()
+        self.assertNotIn("well", self.names(before, KEYS[1]))
+        self.write_layer("layout_hand.json", {"rooms": {KEYS[1]: placement}})
+        _, after = self.run_step()
+        self.assertIn("well", self.names(after, KEYS[1]))
+
     def test_a_hand_entry_reaches_its_room_and_no_other(self):
         _, before = self.run_step()
         self.write_layer("readings.json", {"schema": 3, "world": "mume", "rooms": {KEYS[1]: {"suppress": ["well"]}}})
