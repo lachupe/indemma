@@ -7,6 +7,7 @@ import hashlib
 import os
 import sys
 import tempfile
+import threading
 import unittest
 from unittest import mock
 
@@ -121,11 +122,13 @@ class Runner(unittest.TestCase):
                 time.sleep(1.5)
                 raise KeyboardInterrupt
             took.append((k, value))
+        threads = set(threading.enumerate())
         began = time.monotonic()
         with self.assertRaises(KeyboardInterrupt):
             piece_runner.as_done(fn, range(4), 4, take, min_items=2)
         self.assertLess(time.monotonic() - began, 20)
         self.assertEqual(sorted(took), [(0, 0), (1, -1), (2, -2)])
+        self.assertEqual(set(threading.enumerate()) - threads, set())
 
     def test_a_worker_ends_on_a_stop_whatever_its_step_installed(self):
         import signal

@@ -188,7 +188,10 @@ def as_done(fn, items, workers, take, step="pmap", isolate=False, min_items=MIN_
             taken.add(future)
             current = None
     except BaseException as error:
+        manager = pool._executor_manager_thread
         pool.kill_workers()
+        if manager is not None:
+            manager.join()
         if current is not None and not isinstance(error, KeyboardInterrupt):
             taken.add(current)
         for future, index in futures.items():
