@@ -23,9 +23,6 @@ DOORS = "doors"
 EXIT_DOORS = "exit_doors"
 PACKED = game_file.DEFLATE
 SIDE_BANKS = "banks"
-FILES = {"rooms.json.gz": "rooms_rows", "edges.json.gz": "edges_rows", "side_banks.json": "side_banks_rows"}
-
-
 def _keyed(records: dict):
     keys = sorted(records)
     return [records[key] for key in keys], {key: at for at, key in enumerate(keys)}
@@ -61,8 +58,11 @@ def side_banks_rows(doc: dict):
     return {"schema": doc.get("schema", 1), "count": len(rows)}, {}, {SIDE_BANKS: {"rows": rows, "keys": keys, "defaults": "", "nested": {}}}
 
 
+FILES = {"rooms.json.gz": rooms_rows, "edges.json.gz": edges_rows, "side_banks.json": side_banks_rows}
+
+
 def file_of(name: str, doc: dict) -> bytes:
-    head, defaults, tables = globals()[FILES[name]](doc)
+    head, defaults, tables = FILES[name](doc)
     tables = {key: dict(table, rows=game_file.json_parsed(table["rows"])) for key, table in tables.items()}
     return game_file.rows_file(game_file.json_parsed(head), game_file.json_parsed(defaults), tables)
 

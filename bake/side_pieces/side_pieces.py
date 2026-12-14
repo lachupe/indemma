@@ -1029,7 +1029,15 @@ def prepare(world, edges, doc, ground, flat=(), bridges=()):
     by_kind, by_role, bodies = Counter(), Counter(), {}
     to_outside, handed, joined = {}, {}, {}
     towered, tower_gate, gate_yield = {}, frozenset(), frozenset()
-    return types.SimpleNamespace(**{k: v for k, v in locals().items() if k not in ("e", "key", "rec", "body", "g", "spans", "dg", "g0", "reach", "model_taken", "covered", "shut", "hold", "wall", "w", "b", "touching", "framed_minis")})
+    return types.SimpleNamespace(
+        bodies=bodies, bridge_sides=bridge_sides, bridges=bridges, buildings=buildings, by_key=by_key, by_kind=by_kind, by_role=by_role,
+        city=city, closed_lines=closed_lines, counts=counts, deck=deck, doc=doc, edges=edges, entered=entered, failures=failures,
+        flat=flat, framed_lines=framed_lines, gate_yield=gate_yield, gem_lines=gem_lines, gems=gems, geos=geos, ground=ground,
+        handed=handed, held=held, index=index, inside=inside, interface=interface, joined=joined, knobs=knobs, laid_inside=laid_inside,
+        landed=landed, lone=lone, made_fine=made_fine, materials=materials, model_boxes=model_boxes, mouth_laid=mouth_laid, over=over,
+        over_wall=over_wall, pieces=pieces, plot_spans=plot_spans, plots=plots, runs=runs, seated=seated, sides=sides, taken=taken,
+        takers=takers, to_outside=to_outside, touch=touch, tower_gate=tower_gate, towered=towered, trimmed=trimmed, unproven=unproven,
+        unreached=unreached, wall_extra=wall_extra, walls=walls, ways=ways, why=why, world=world)
 
 
 def candidates(c, key, given=()):

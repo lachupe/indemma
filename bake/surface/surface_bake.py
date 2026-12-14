@@ -92,7 +92,7 @@ def pin_hash_seed():
     workers inherit it. Checked by baking twice and comparing the grid's sha (MUME_BAKE_TRACE=1 prints it after each stage)."""
     if os.environ.get("PYTHONHASHSEED") != "0":
         os.environ["PYTHONHASHSEED"] = "0"
-        os.execv(sys.executable, [sys.executable] + sys.argv)
+        os.execv(sys.executable, [sys.executable] + sys.orig_argv[1:])
 
 
 def trace(say, stage, h):
