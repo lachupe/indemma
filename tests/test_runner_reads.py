@@ -18,9 +18,9 @@ ACCESS = {"open", "stat", "lstat", "listdir", "scandir", "walk", "isfile", "isdi
 CODE = "what code is: the files of a code key, a reach or a code set, held by value in the key"
 OWN = "its own records, spools and settings"
 MACHINERY = {
-    "bake/shared/code_ran.py": {name: CODE for name in (
+    "bake/shared/code_ran.py": dict({name: CODE for name in (
         "Run._join_spool", "Run.code", "Run.hand_up", "_close", "_differs", "_held", "_parsed", "_spool", "_stamp", "_sum_of",
-        "path_of", "runner_files", "sums")},
+        "path_of", "runner_files", "sums")}, _opened="the import data recorder: it looks only at a file its caller opened"),
     "bake/shared/manifest.py": {name: CODE for name in (
         "_accessors", "code_sha", "_gd_autoloads", "_gd_boot", "_gd_classes", "_kernel_names", "_parse",
         "_project_sha", "_strip_docstrings", "code_key", "gd_files",
