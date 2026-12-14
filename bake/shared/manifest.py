@@ -212,7 +212,7 @@ KNOBS = (
     "PF_WORD_CLIFFS",
     "PLACE_BY_HAND_LAYER", "SHAPE_LAND_ONLY", "PYTHONHASHSEED", "MUME_BAKE_ARDA_CACHE", "MUME_BAKE_CALL_CACHE",
     "MUME_BAKE_TRACE", "MUME_BAKE_RUNS", "MUME_BAKE_SNAPSHOT_RUN", "MUME_BAKE_JOIN_CASE",
-    "BAKE_LOCK", "BAKE_LOCK_HELD", "BAKE_STEP_SCRATCH",
+    "MUME_CUTS", "BAKE_LOCK", "BAKE_LOCK_HELD", "BAKE_STEP_SCRATCH",
 )
 # The knobs that change how a bake runs, not what it makes (workers, traces, caches keyed by their own inputs, where snapshots go, the C
 # kernels with their Python twins), not recorded: two bakes of the same inputs differ by none of them (BAKE.17: a release's run folder

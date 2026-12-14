@@ -166,12 +166,9 @@ class FarEnds(unittest.TestCase):
         with open(os.path.join(world_dir, "world.json"), "w", encoding="utf-8") as handle:
             json.dump({"box": {}}, handle)
         laid_calls = []
-        def fake_laid_out(st, map_folder, world, edges=None, say=print, stage=baked_layout.SEAT, mode=seat_pieces.STEP, land_stamp=None):
-            laid_calls.append(land_stamp)
-            state = stage_of(given)
-            if land_stamp is not None:
-                state["land_stamp"] = land_stamp
-            land_ways.put(st, state, stage)
+        def fake_laid_out(st, map_folder, world, edges=None, say=print, stage=baked_layout.SEAT, mode=seat_pieces.STEP):
+            laid_calls.append(world)
+            land_ways.put(st, stage_of(given), stage)
             return "made"
         def fake_ways_of(tx, made, stage=baked_layout.SEAT):
             return land_ways.ways_on(tx, room_facts_fixture.world_of(given), land_layout.SampledLand(folder, given["land"]), {}, stage)
@@ -186,8 +183,12 @@ class FarEnds(unittest.TestCase):
             self.assertEqual(len(laid_calls), 1)
             with open(os.path.join(world_dir, "world.json"), "w", encoding="utf-8") as handle:
                 json.dump({"box": {"x": 1}}, handle)
-            seat_pieces.seat(store, folder, world_dir, say=lambda _m: None)
+            with mock.patch.object(seat_pieces, "decided", side_effect=ValueError("boom")):
+                with self.assertRaises(ValueError):
+                    seat_pieces.seat(store, folder, world_dir, say=lambda _m: None)
             self.assertEqual(len(laid_calls), 2)
+            seat_pieces.seat(store, folder, world_dir, say=lambda _m: None)
+            self.assertEqual(len(laid_calls), 3)
         cold, cold_folder = store_in(self)
         run(cold, cold_folder, given)
         with mock.patch.object(land_ways, "laid_out", side_effect=fake_laid_out), \

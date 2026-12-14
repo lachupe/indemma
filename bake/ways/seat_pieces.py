@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse
 import sys
 
-from bake.ways import way_records
+from bake.ways import gate_pieces, land_ways, shell_pieces, wall_pieces, way_pieces, way_records
 
 SEAT = "way_ground_seat"
 HEIGHT = "way_height"
@@ -12,6 +12,8 @@ KINDS = (SEAT, HEIGHT)
 BY = "way_seat"
 STEP = "8s"
 ANCHOR = "end"
+STAGE_KINDS = (way_pieces.END, way_pieces.SIDE, gate_pieces.KIND, wall_pieces.KIND) + shell_pieces.KINDS
+SEAT_INPUTS = land_ways.BASE_INPUTS + STAGE_KINDS
 
 
 class Seated:
@@ -114,8 +116,9 @@ def seated(tx, ways, shell_ends, whole):
     return Seated(ground, heights, done, held, gone, is_whole)
 
 
-def decided(tx, ways, shell_ends, say=print, outer_run=None):
+def decided(tx, ways, shell_ends, say=print, outer_run=None, land_stamp=None):
     import collections
+    from bake.layout import baked_layout
     from bake.shared import code_ran
     state = tx.step(BY)
     def run_body():
@@ -132,6 +135,7 @@ def decided(tx, ways, shell_ends, say=print, outer_run=None):
     else:
         kept, made, before, new, after = run_body()
         settle_run = outer_run
+    land_ways.commit_stamp(tx, baked_layout.SEAT, land_stamp)
     tx.set_step(BY, kept.settle(tx, settle_run))
     kinds = collections.Counter(made.ground[k][d].get("way", "") for k, d in new)
     say("way records: %d ends over the ground seated on the final land (%s); %d rooms decided of %d (%s); pieces %d changed, %d the same, "
@@ -144,9 +148,9 @@ def decided(tx, ways, shell_ends, say=print, outer_run=None):
 def seat(store, map_folder, world, say=print):
     from bake.layout import baked_layout
     from bake.shared import code_ran
-    from bake.ways import gate_pieces, land_ways, shell_pieces, wall_pieces, way_pieces
     stamp = land_ways.folder_stamp(world, land_ways.SEAT_FILES)
-    kinds = land_ways.BASE_INPUTS + (way_pieces.END, way_pieces.SIDE, gate_pieces.KIND, wall_pieces.KIND) + shell_pieces.KINDS
+    stage_kinds = tuple(baked_layout.kind_of(kind, baked_layout.SEAT) for kind in baked_layout.KINDS)
+    kinds = SEAT_INPUTS + stage_kinds
     with store.tx() as tx:
         state = tx.step(BY)
         kept = code_ran.Kept.of(tx, BY, state["code"])
@@ -156,11 +160,11 @@ def seat(store, map_folder, world, say=print):
             say("way records: 0 rooms decided (nothing changed); pieces 0 changed, 0 the same, 0 removed")
             return len(tx.keys(SEAT))
     with code_ran.step(BY) as run:
-        made = land_ways.laid_out(store, map_folder, world, say=say, stage=baked_layout.SEAT, mode=STEP, land_stamp=stamp)
+        made = land_ways.laid_out(store, map_folder, world, say=say, stage=baked_layout.SEAT, mode=STEP)
         doc = way_records.taken(store, "shell")
         with store.tx() as tx:
             ways = land_ways.ways_of(tx, made, baked_layout.SEAT)
-            return len(decided(tx, ways, doc["ends"], say, outer_run=run).ground)
+            return len(decided(tx, ways, doc["ends"], say, outer_run=run, land_stamp=stamp).ground)
 
 
 def main(argv=None):

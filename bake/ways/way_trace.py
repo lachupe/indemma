@@ -189,9 +189,6 @@ def traced(tx, ways, stage, whole):
             way_heights.put({rid: own}, {rid: rows[rid]} if rows[rid] else {})
         else:
             ends[rid] = pieces[rid]
-    if is_whole:
-        held = {rid: dict(kept_reads(catalogue, found[rid], checked, prefixes), records=records[rid], courses=parts[rid]) for rid in done}
-    else:
-        held = {rid: dict(kept_reads(catalogue, found[rid], checked, prefixes), records=records[rid], courses=parts[rid]) for rid in done}
+    held = {rid: dict(kept_reads(catalogue, found[rid], checked, prefixes), records=records[rid], courses=parts[rid]) for rid in done}
     courses = ledge_courses.joined([made for rid in placed_ways.ordered(list(catalogue.keys)) for made in parts.get(rid) or []])
     return Traced(ends, courses, done, held, gone, is_whole)

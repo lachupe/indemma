@@ -17,9 +17,9 @@ LAND_FILES = (
     "water.bin", "water.json", "water.var", "water_sheet.bin", "world.json", "world.var",
 )
 SEAT_FILES = LAND_FILES + ("cave_shell.bin", "cover.bin", "ledges.json", "ledges.var")
-SIDE_KINDS = ("edge", "door", "exit_door", "side_row", "frame", "world_moved", "model", "edge_land", "edge_table", "land_answer")
-BASE_INPUTS = SIDE_KINDS + ("layout_stair", "room", "exit", "cell", "entry", "people", "layout_room", "layout_space",
-                            "shell_room", "shell_frame", "props_room")
+WAY_BASE_KINDS = ("room", "exit", "cell", "entry", "people", "layout_room", "layout_space", "land_answer", "shell_room", "shell_frame", "props_room")
+SIDE_KINDS = ("edge", "door", "exit_door", "side_row", "frame", "world_moved", "model", "edge_land", "edge_table", "land_answer", "land_asked")
+BASE_INPUTS = SIDE_KINDS + ("layout_stair",) + tuple(kind for kind in WAY_BASE_KINDS if kind not in SIDE_KINDS)
 
 
 class Refused(ValueError):
@@ -78,8 +78,10 @@ def answered_table(store, map_folder):
 
 
 def folder_stamp(folder, names):
-    if not isinstance(folder, str) or not os.path.isdir(folder):
+    if not isinstance(folder, str):
         return None
+    if not os.path.isdir(folder):
+        raise FileNotFoundError("no land folder at %s" % folder)
     digest = hashlib.sha256()
     for name in sorted(names):
         path = os.path.join(folder, name)
@@ -94,18 +96,27 @@ def folder_stamp(folder, names):
     return digest.hexdigest()
 
 
+def commit_stamp(tx, stage, land_stamp):
+    if land_stamp is None:
+        return
+    staged = baked_layout.Staged(tx, stage)
+    top = staged.get(baked_layout.FIELD, baked_layout.STATE)
+    if isinstance(top, dict):
+        staged.put(baked_layout.FIELD, baked_layout.STATE, dict(top, land_stamp=land_stamp), baked_layout.WRITER)
+
+
 def relevant_changes(tx, kinds, since):
     from bake.inputs import ingest
     return [(kind, key) for kind, key in tx.changed(kinds, since) if ingest.reads_non_fact(kind, key)]
 
 
-def decide(store, made, edges, project=None, say=print, outer_run=None):
+def decide(store, made, edges, project=None, say=print, outer_run=None, land_stamp=None):
     sides = sides_of(edges)
     with store.tx() as tx:
-        return decided(tx, ways_of(tx, made), sides, project, say, outer_run=outer_run)
+        return decided(tx, ways_of(tx, made), sides, project, say, outer_run=outer_run, land_stamp=land_stamp)
 
 
-def decided(tx, ways, sides, project=None, say=print, stage=baked_layout.LAND, outer_run=None):
+def decided(tx, ways, sides, project=None, say=print, stage=baked_layout.LAND, outer_run=None, land_stamp=None):
     from bake.shared import code_ran
     from bake.ways import way_trace
     state = tx.step(way_pieces.BY)
@@ -131,6 +142,7 @@ def decided(tx, ways, sides, project=None, say=print, stage=baked_layout.LAND, o
     else:
         kept, made, ends, before, after = run_body()
         settle_run = outer_run
+    commit_stamp(tx, stage, land_stamp)
     tx.set_step(way_pieces.BY, kept.settle(tx, settle_run))
     moved = {k: after[k] - before.get(k, 0) for k in after}
     by = collections.Counter(end.get("placed_by", "") for own in ends.values() for end in own.values())
@@ -144,7 +156,7 @@ def decided(tx, ways, sides, project=None, say=print, stage=baked_layout.LAND, o
     return made
 
 
-def laid_out(store, map_folder, land, edges=None, say=print, stage=baked_layout.LAND, mode=STEP, land_stamp=None):
+def laid_out(store, map_folder, land, edges=None, say=print, stage=baked_layout.LAND, mode=STEP):
     """The layout of land step `mode` on its in/ folder `land` (transform_layout_rooms.land_step, filled and encoded by baked_ways()), put as
     the `stage` layout pieces. Returns the layout (transform_layout_rooms.Laid), whose context the step's way decisions keep."""
     from bake.inputs import room_reading
@@ -160,8 +172,6 @@ def laid_out(store, map_folder, land, edges=None, say=print, stage=baked_layout.
         front = stair_pieces.ids_of(tx, {k: str(i) for i, k in keys_mod.overlay_keys(room_reading.load(map_folder)).items()})
     made = transform_layout_rooms.land_step(mode, map_folder, land, props, people, front, edges=edges)
     state = transform_layout_rooms.baked_ways(made)
-    if land_stamp is not None:
-        state["land_stamp"] = land_stamp
     counts = put(store, state, stage)
     say("ways on the %s: its layout, %d pieces of %d rooms; %d changed, %d the same, %d removed" % (
         stage, counts["pieces"], len(state.get("room_ids", [])), counts["changed"], counts["same"], counts["removed"]))
@@ -173,12 +183,13 @@ def step(store, map_folder, land=None, say=print, project=None):
     from bake.ways import way_trace
     if land is None:
         land = land_surface_pieces.open_store("land", store.path)
+    stage_kinds = tuple(baked_layout.kind_of(kind, baked_layout.LAND) for kind in baked_layout.KINDS)
     if isinstance(land, land_surface_pieces.StoreSurface):
         stamp = None
-        kinds = BASE_INPUTS + (land_surface_pieces.kind(land.stage),)
+        kinds = BASE_INPUTS + (land_surface_pieces.kind(land.stage),) + stage_kinds
     else:
         stamp = folder_stamp(land, LAND_FILES)
-        kinds = BASE_INPUTS
+        kinds = BASE_INPUTS + stage_kinds
     with store.tx() as tx:
         state = tx.step(way_pieces.BY)
         kept = code_ran.Kept.of(tx, way_pieces.BY, state["code"])
@@ -189,8 +200,8 @@ def step(store, map_folder, land=None, say=print, project=None):
             return way_trace.Traced({}, None, set(), {}, set(), False)
     with code_ran.step(way_pieces.BY) as run:
         edges = answered_table(store, map_folder)
-        made = laid_out(store, map_folder, land, edges, say, land_stamp=stamp)
-        return decide(store, made, edges, project, say, outer_run=run)
+        made = laid_out(store, map_folder, land, edges, say)
+        return decide(store, made, edges, project, say, outer_run=run, land_stamp=stamp)
 
 
 def main(argv=None):

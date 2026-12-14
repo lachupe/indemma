@@ -206,6 +206,15 @@ class _LazyKeyed(reads.Keyed):
             return default
         return self._decode(key)
 
+    def values(self):
+        return [self._decode(key) for key in dict.keys(self)]
+
+    def items(self):
+        return [(key, self._decode(key)) for key in dict.keys(self)]
+
+    def copy(self):
+        return reads.Keyed(self.prefix, {key: self._decode(key) for key in dict.keys(self)})
+
 
 class LandLayout:
     def __init__(self, rooms, grounds, fields, land, positions):

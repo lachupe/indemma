@@ -115,8 +115,8 @@ LAND_FILES = ("classes.bin", "corridors.bin", "cuts.bin", "edges.json.gz", "edge
         "world.json", "world.var")
 WAY_LAND_FILES = land_ways.LAND_FILES
 WAY_SEAT_FILES = land_ways.SEAT_FILES
-WAY_BASE_KINDS = ("room", "exit", "cell", "entry", "people", "layout_room", "layout_space", "land_answer", "shell_room", "shell_frame", "props_room")
-WAY_STAGE_KINDS = (way_pieces.END, way_pieces.SIDE, gate_pieces.KIND, wall_pieces.KIND) + shell_pieces.KINDS
+WAY_BASE_KINDS = land_ways.WAY_BASE_KINDS
+WAY_STAGE_KINDS = seat_pieces.STAGE_KINDS
 WORLD_FILES = LAND_FILES + ("cave_shell.bin", "cover.bin", "cover.json", "frame_land.bin", "ground_field.bin", "ledges.json", "ledges.var", "paint.bin",
                 "paint_ways.bin", "play_zones_cave.json", "side_pieces.bin", "side_ways.json.gz")
 STAGE_TWO_FILES = tuple(name for name in WORLD_FILES if name not in WORLD_OWNER)
