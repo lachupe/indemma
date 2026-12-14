@@ -4,9 +4,9 @@
 
 How a ticket moves (skills indemma-run-batch, indemma-verify-tickets): a landing puts at `shots` the tickets its commits' `Fixes:` trailers name and, by the tied feed, every active ticket "Covered by" a root its branches name (`Root:` trailer, else the record whose `branch:` names the branch) whose rooms' print changed (tools/land_stages.py, the one writer); a verifier answers pass (to `user`), fail (to `fixing`) or retake (stays at `shots`, the missing view named); on the user's own word a landed ticket no picture judges goes to `user` by `task_index.py stage ID ask-user --why=...` (ADR 0294); a test- or tool-only ticket is proven from its gate or by `verify_tickets.py prove` and closes without the page (ADR 0222).
 
-Counts: fixing 54, gate 21, package 0, baking 0, shots 117, live 0, user 0 (192 in flight).
+Counts: fixing 55, gate 21, package 0, baking 0, shots 117, live 0, user 0 (193 in flight).
 
-## fixing (54) — a worker is on it
+## fixing (55) — a worker is on it
 
 - [FIX.121](../../docs/tasks/backlog/fixes/FIX.121.md) Tall falls outdoors: a flat-topped table with sheer straight faces (open, P1) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.432](../../docs/tasks/backlog/fixes/FIX.432.md) The exit out of 5532 is unrecognisable: only some rock on the ground (open, P1) — no branch — verification 2026-12-01: failed, see the record
@@ -16,6 +16,7 @@ Counts: fixing 54, gate 21, package 0, baking 0, shots 117, live 0, user 0 (192 
 - [MAPEDIT.1299](../../docs/tasks/backlog/mapedits/MAPEDIT.1299.md) well, this is an instance with two entrances, but right now it looks… (open, P1) — no branch — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1320](../../docs/tasks/backlog/mapedits/MAPEDIT.1320.md) 93651 Inside a Small Stone Building (the sentry box on the Road to Th… (open, P1) — fix/sentry-box-93651 — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1322](../../docs/tasks/backlog/mapedits/MAPEDIT.1322.md) there is no exit north (open, P1) — fix/mapedit-1322-north — verification 2026-12-03: failed, see the record
+- [MAPEDIT.1328](../../docs/tasks/backlog/mapedits/MAPEDIT.1328.md) this is top of a burial mound, lets place the room like 1west of this… (open, P1) — mapedit/remeasure-one-room — Verify the prepared burial mound move on the world-stage baseline, then check both rooms and their connecting exit.
 - [FIX.94](../../docs/tasks/backlog/fixes/FIX.94.md) An angular shard at the elven gate's right jamb (open, P2) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.99](../../docs/tasks/backlog/fixes/FIX.99.md) The Hidden Camp's rock cap is not seen from the room it is entered fr… (open, P2) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.226](../../docs/tasks/backlog/fixes/FIX.226.md) A Great Hall (34276): a stretched, shattered rock band between the wa… (open, P2) — no branch — verification 2026-12-01: failed, see the record
