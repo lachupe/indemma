@@ -4,12 +4,9 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 55, gate 24, package 0, baking 0, shots 127, live 3, user 0 (209 in flight).
+Counts: fixing 53, gate 23, package 0, baking 0, shots 132, live 3, user 0 (211 in flight).
 
-## fixing (55) — a worker is on it
-Counts: fixing 52, gate 23, package 0, baking 0, shots 132, live 3, user 0 (210 in flight).
-
-## fixing (52) — a worker is on it
+## fixing (53) — a worker is on it
 
 - [FIX.121](../../docs/tasks/backlog/fixes/FIX.121.md) Tall falls outdoors: a flat-topped table with sheer straight faces (open, P1) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.432](../../docs/tasks/backlog/fixes/FIX.432.md) The exit out of 5532 is unrecognisable: only some rock on the ground (open, P1) — no branch — verification 2026-12-01: failed, see the record
