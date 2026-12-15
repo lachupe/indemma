@@ -60,7 +60,15 @@ Service dispatch creates a fresh bounded CLI run instead. Failed dispatch must r
 ## Handoff / resume
 
 Updated: 2026-12-15 Europe/Berlin
-Implemented: implementation in progress on the named branch.
-Validation: nine focused status modules passed, isolated tool-fixture checks passed, Codex CLI authentication probe passed. Desktop and narrow browser checks confirm navigation and fit; duplicate legacy disclosure IDs corrected. Full gate running; deployment not yet verified.
-Next action: finish documentation, gate, land and deploy; record actual service and CLI proofs.
-Blockers / unverified: deployed service and real CLI adapter not yet verified; shared checkout has unrelated image edits.
+Implemented: status redesign and bounded dispatcher landed c67f7f0eca. Persistent user service serves the board from
+its clean workflow checkout; protected shared library edits remain intact. Unit generator correction is gated separately.
+Validation: main implementation gate passed 180 Python modules in 312 s, no reds. Focused state, request, identity,
+service and dispatch checks passed. Browser navigation, unique IDs, all 37 archive sections and narrow fit passed.
+Installed CLI authentication and full-access command probes passed without approvals. Live HTTP health and overview
+returned 200; enabled unit and linger=yes verified. Crash probe replaced PID and restored online synchronization.
+Evidence: <storage>/coordinator/status-service-deployment.json, status-service-final-gate-dec15 and
+coordinator-command-check job records. Systemd parser regression validates generated units including a spaced path.
+Next action: finish the unit-generator follow-up, enable dispatch after the human lead handover, verify its first run
+and close this tools-only ticket with its declared proof.
+Blockers / unverified: first automatic dispatched coordinator run not yet observed; no reboot performed (enabled unit,
+linger and crash recovery were checked). Shared checkout has protected local image edits; clean workflow fallback is current.
