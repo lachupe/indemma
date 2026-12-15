@@ -1,18 +1,20 @@
 ---
 id: "FEAT.625"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "presentation/graphics"
 renamed_from: []
 owner: "unassigned"
 implementers: ["01a27933-e09a-7701-89c7-569e1def750d"]
-stage: "gate"
-branch: "feat/advanced-lighting"
 verification: {"visual": "Lighting and shadow settings match whole-room results in Bree, outdoors and in the inn.", "scenario": "Switch presets and independent effects in Graphics, reopen and check active values, costs and dependencies."}
 topic_plan: "docs/plan/visuals-track.md"
 fast_check: "graphics_settings_smoke and lighting_smoke"
 deep_check: "Compare fixed Bree rooms, active settings and GPU cost by renderer"
+landed: "122348bc15ec 2026-12-15"
+stage: "live"
+branch: "feat/advanced-lighting"
+stage_note: "Coordinator \u00b7 scenario \u00b7 Switch presets and independent effects in Graphics, reopen and check active values, costs and dependencies."
 ---
 
 # FEAT.625 — Lighting and shadows — reconcile atmosphere, terrain, bounce light and graphics costs

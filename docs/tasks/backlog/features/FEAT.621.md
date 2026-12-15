@@ -1,7 +1,7 @@
 ---
 id: "FEAT.621"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -10,10 +10,12 @@ verification: {"test": "All named workflow checks pass"}
 topic_plan: "self"
 fast_check: "Run test_verification_routes.py and test_status_capacity.py on synthetic cases"
 deep_check: "Exercise intake, landing, proof, status and legacy suites on scratch repositories"
-landed: "14383c776f6e 2026-12-15"
 implementers: ["01a278c6-5c3a-7ee2-9d43-c60a0f84d0cf"]
-stage: "gate"
+landed: "15060821028a 2026-12-15"
+stage: "shots"
 branch: "fix/review-evidence-dec15"
+stage_note: "landed 2026-12-15, test-only: python3 tools/verify_tickets.py prove FEAT.621 (no pictures)"
+prove_by: "test_agent_skills.py,test_landing.py,test_mapedit_inbox.py,test_session_brief.py,test_status_capacity.py,test_status_page.py,test_task_index.py,test_tied_feed.py,test_verification_routes.py,test_verify_tickets.py"
 ---
 
 # FEAT.621 — Route new bugs and map edits to the checks that can verify them
