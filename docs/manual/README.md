@@ -17,6 +17,7 @@ the worktree root. Machine limits come from `tools/machine.sh --show`, never fro
 | move rooms by hand in 3D, keep drafts, export a layout change for the bake | [map-edits.md](map-edits.md#the-layout-editor-feat562) |
 | file a player's `#createticket` as a MAPEDIT ticket | [map-edits.md](map-edits.md#findspy) |
 | see where everything stands, what waits on the user and what got lost | [status-board.md](status-board.md) |
+| test agent decisions against disposable scenarios | [agent-evals.md](agent-evals.md) |
 | gate my branch before handing over; know what exit 75 means | [tests-and-gates.md](tests-and-gates.md) |
 | pick the tests for a file; run a tier; gate on the test machine from the edit machine (remote gate) | [tests-and-gates.md](tests-and-gates.md) |
 | prove a change moved nothing (space dump, room fingerprint) | [tests-and-gates.md](tests-and-gates.md#the-proofs) |
