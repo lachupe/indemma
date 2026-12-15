@@ -1152,6 +1152,7 @@
     "bake.side_pieces.entrance_stretch",
     "bake.side_pieces.frame_land",
     "bake.side_pieces.frame_land_file",
+    "bake.side_pieces.frame_rect",
     "bake.side_pieces.gap_rule",
     "bake.side_pieces.hold_proofs",
     "bake.side_pieces.leaf_frame",
