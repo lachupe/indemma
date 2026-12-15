@@ -12,6 +12,7 @@ import os
 import re
 from dataclasses import dataclass, field, replace
 
+from bake.cave_shell.frame_rule import WET_TERRAINS
 from bake.cave_shell import space, tone, ways
 from bake.side_pieces import shell_rock
 from bake.edges.edge_index import edges_by_room, edges_of_rows
@@ -65,7 +66,6 @@ def folk_of(name, area):
     return "troll" if TROLL_WORDS.search(area or "") or TROLL_WORDS.search(name or "") else ""
 FINISHES = ("natural", "rough", "finished")
 CAVE_TERRAINS = ("TUNNEL", "CAVERN", "INDOORS")
-WET_TERRAINS = ("WATER", "SHALLOW", "RAPIDS", "UNDERWATER")     # a room of water of any depth or speed: the shell lays a bed under its face
 STEP = {"north": (0, 1), "south": (0, -1), "east": (1, 0), "west": (-1, 0)}
 TOUCH = 1e-3          # cells: two rectangles this close share a side
 SHARED_LEAST = 0.2    # cells: the least length of a shared side

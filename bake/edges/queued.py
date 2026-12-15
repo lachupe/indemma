@@ -95,12 +95,35 @@ def changed_facts(step, previous, again, made, owners):
     return units.facts_of(step, kept, again, current)
 
 
+def same_faces(step, rid, held):
+    previous = held.get("beside", [])
+    current = step.layout.of(rid).get("beside", [])
+    if previous == current:
+        return True
+    if len(previous) != len(records.SIDES) or len(current) != len(records.SIDES):
+        return False
+    for direction, old, new in zip(records.SIDES, previous, current):
+        if old == new:
+            continue
+        face = held["pairing"]["faces"].get(direction)
+        if not face or face[1] != records.WAY or len(face[2]) != 4:
+            return False
+        a, da, b, db = face[2]
+        if (rid, direction) not in ((a, da), (b, db)) or (set(old) | set(new)) - {b if a == rid else a}:
+            return False
+        if not (records.p.visible_exit(step.catalogue.exits_of(a).get(da)) and records.p.visible_exit(step.catalogue.exits_of(b).get(db))):
+            return False
+        if records.p.far_end(step, a, da) != b or records.p.far_end(step, b, db) != a:
+            return False
+    return True
+
+
 def run(step, previous, changed):
     c = step.catalogue
     direct = {c.ids[key] for key in changed if key in c.ids}
     for rid in direct:
         held = previous.get((units.KEPT, c.keys[rid]))
-        if held is None or held.get("beside") != step.layout.of(rid).get("beside", []):
+        if held is None or not same_faces(step, rid, held):
             return None
     saved = Saved(step, previous)
     tokens, made, frames = set(changed), {}, set()

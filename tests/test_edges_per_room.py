@@ -9,7 +9,7 @@ sys.path[:0] = [ROOT, os.path.join(ROOT, "tools")]
 import edges_per_room as tool  # noqa: E402
 from bake.edges import edge_pieces
 from bake.room_rules import wall_kits  # noqa: E402
-from bake.edges import per_room, records, transform_edges  # noqa: E402
+from bake.edges import per_room, queued, records, transform_edges  # noqa: E402
 from bake.shared import code_ran, piece_runner  # noqa: E402
 from bake.room_rules.room_facts import overlay as overlay_mod, reads  # noqa: E402
 from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
@@ -711,6 +711,19 @@ class TheNewReads(AnEdit):
         self.assertEqual(seen["earlier"], ("in progress", "raw"))
         self.assertEqual(seen["later"], ("in progress", "final"))
 
+    def test_only_a_reciprocal_pair_survives_a_change_of_contact(self):
+        spec = street(2, 1)
+        step = tool.step_of(inputs_of(spec))
+        held = records.Records(step)
+        prior = {"beside": copy.deepcopy(step.layout.of("1")["beside"]), "pairing": held.pairing_of("1")}
+        step.layout.of("1")["beside"][2] = []
+        self.assertTrue(queued.same_faces(step, "1", prior))
+        step.layout.of("1")["beside"][2] = ["3"]
+        self.assertFalse(queued.same_faces(step, "1", prior))
+        step.layout.of("1")["beside"][2] = []
+        step.catalogue.rooms["2"]["exits"].pop("west")
+        self.assertFalse(queued.same_faces(step, "1", prior))
+
     def test_a_whole_run_on_the_pool_is_the_run_in_one_process(self):
         spec = bent_doors()
         made = []
@@ -733,7 +746,8 @@ class TheNewReads(AnEdit):
     @mock.patch.dict(os.environ, {piece_runner.ENV: "1"})
     def test_a_warm_computation_does_not_report_the_previous_pool(self):
         inputs = inputs_of(street(3, 1))
-        with mock.patch.object(transform_edges, "step_of", side_effect=lambda tx, got: tool.step_of(inputs)), \
+        with mock.patch.object(Catalogue, "read", return_value=tool.step_of(inputs).catalogue), \
+                mock.patch.object(transform_edges, "step_of", side_effect=lambda *args: tool.step_of(inputs)), \
                 mock.patch.object(transform_edges, "changed_since", side_effect=[(per_room.ALL, False), (set(), False)]), \
                 mock.patch("builtins.print") as output:
             pieces = transform_edges.compute(None, {}, None)

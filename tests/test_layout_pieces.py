@@ -106,6 +106,13 @@ class PortalEdit(unittest.TestCase):
         self.data[self.entry]["local"]["space"] = "elsewhere"
         self.assertIsNone(T.moved_frames([self.entry], self.tx))
 
+    def test_an_outside_river_can_supply_a_ground_neighbour_on_the_same_storey(self):
+        from bake.layout_rooms import portal_move
+        rivers = {(1, 3, 0)}
+        self.assertTrue(portal_move.river_near(rivers, [2, 2, 0]))
+        self.assertFalse(portal_move.river_near(rivers, [2, 2, 1]))
+        self.assertFalse(portal_move.river_near(rivers, [3, 2, 0]))
+
     def test_isolated_storey_uses_saved_boundary_without_world_preparation(self):
         from bake.layout_rooms import portal_move
         got = mock.Mock(notes={})

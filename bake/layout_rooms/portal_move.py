@@ -6,7 +6,7 @@ from pathlib import Path
 from bake.inputs import input_view
 from bake.layout_py import layout_found, layout_spaces, map_catalogue, map_layout as ml, rule_settings, space_schema
 from bake.layout_rooms import layout_emit
-from bake.layout_rooms.kinds import OUTPUT, STAIR
+from bake.layout_rooms.kinds import LAND, OUTPUT, STAIR
 from bake.shared import map_seed
 
 
@@ -49,6 +49,11 @@ def geometry(catalogue, frame, space, entry, positions):
     emit = layout_emit.Emit(catalogue, None, None)
     fields = ("cell", "centre", "size", "scale", "frame", "world", "stacked", "under", "level", "steps")
     return layout_emit.godot_json({rid: {name: emit.field(rid, name) for name in fields} for rid in space["members"]})
+
+
+def river_near(rivers, cell):
+    x, y, z = cell
+    return any((x + dx, y + dy, z) in rivers for dx in (-1, 0, 1) for dy in (-1, 0, 1))
 
 
 def updated(before, after, moving):
@@ -105,6 +110,12 @@ def move(tx, got, key, frame, space):
         return None
     after = geometry(catalogue, frame, space, entry, positions)
     views = updated(before, after, moving) if after else None
-    if views:
-        return {(OUTPUT, keys[rid]): view for rid, view in views.items()}
-    return None
+    if not views:
+        return None
+    cells = tx.get(LAND, "river_cells")
+    if cells is None:
+        return None
+    rivers = set(map(tuple, cells))
+    if river_near(rivers, before[moving]["cell"]) or river_near(rivers, views[moving]["cell"]):
+        return None
+    return {(OUTPUT, keys[rid]): view for rid, view in views.items()}

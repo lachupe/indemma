@@ -66,6 +66,35 @@ class ShellPieces(unittest.TestCase):
                     tx.put(kind, "x", {}, "someone_else")
 
 
+class ChangeQueue(unittest.TestCase):
+    def test_only_edges_outside_all_member_frames_can_be_ignored(self):
+        pieces = {("edge_kept", "mm:1"): {"frame": "court"}, ("edge_kept", "mm:2"): {"frame": "hall"},
+                  ("shell_frame", "hall"): {"order": 0}, ("land_asked", "faces"): ["question"]}
+        reader = mock.Mock()
+        reader.get.side_effect = lambda kind, key: pieces.get((kind, key))
+        self.assertFalse(shell_members.reads_change(reader, "edge_kept", "mm:1"))
+        for kind in ("edge", "edge_land"):
+            self.assertFalse(shell_members.reads_change(reader, kind, "mm:1:east|"))
+            self.assertTrue(shell_members.reads_change(reader, kind, "mm:1:east|mm:2:west"))
+            self.assertTrue(shell_members.reads_change(reader, kind, "mm:3:east|"))
+        self.assertFalse(shell_members.reads_change(reader, "land_asked", "faces"))
+        self.assertTrue(shell_members.reads_change(reader, "land_answer", "question"))
+        self.assertTrue(shell_members.reads_change(reader, "edge_table", "order"))
+
+    def test_frame_entering_leaving_or_disappearing_wakes_membership(self):
+        row = [0] * 8 + ["open", "FIELD"]
+        pieces = {("frame", "court"): {"rooms": {"1": row}}}
+        reader = mock.Mock()
+        reader.get.side_effect = lambda kind, key: pieces.get((kind, key))
+        self.assertFalse(shell_members.reads_change(reader, "frame", "court"))
+        row[8:] = ["underground", "TUNNEL"]
+        self.assertTrue(shell_members.reads_change(reader, "frame", "court"))
+        row[8:] = ["open", "FIELD"]
+        pieces["shell_frame", "court"] = {"order": 0}
+        self.assertTrue(shell_members.reads_change(reader, "frame", "court"))
+        self.assertTrue(shell_members.reads_change(reader, "frame", "gone"))
+
+
 class Readers(unittest.TestCase):
     def test_a_kept_world_and_the_release_use_the_same_edge_table(self):
         table = {"frames": {"space:deep": {"rooms": {"7": []}}}, "edges": []}

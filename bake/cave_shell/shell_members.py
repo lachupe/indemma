@@ -7,7 +7,7 @@ seat_pieces.py) place the shell's rooms by their rock's rule, the frames' land (
 import argparse
 import json
 
-from bake.cave_shell import masonry, rooms as room_data, step
+from bake.cave_shell.frame_rule import under_rock
 
 ROOM = "shell_room"
 FRAME = "shell_frame"
@@ -15,9 +15,30 @@ KINDS = (ROOM, FRAME)
 BY = "cave_shell_members"
 
 
+def reads_change(tx, kind, key):
+    """Changes to a member frame or to a frame becoming underground must run. edge_kept only locates endpoints. The order and explicit waves are checked separately."""
+    if kind == "edge_kept":
+        return False
+    if kind == "land_asked":
+        return tx.get(kind, key) is None
+    if kind == "frame":
+        frame = tx.get(kind, key)
+        return frame is None or tx.get(FRAME, key) is not None or under_rock(frame)
+    if kind in ("edge", "edge_land"):
+        for face in key.split("|"):
+            if face:
+                room = face.rsplit(":", 1)[0]
+                held = tx.get("edge_kept", room)
+                if not held or "frame" not in held or tx.get(FRAME, held["frame"]) is not None:
+                    return True
+        return False
+    return True
+
+
 def members(table, map_path=None):
     """({room: frame} of every room the cave shell draws (rooms.frame_rooms() of every frame it bakes), [the frames it bakes (step.wave_frames()),
     in the waves' order]) from this bake's edge table."""
+    from bake.cave_shell import masonry, rooms as room_data, step
     resolved_map = map_path or room_data.default_map()
     names = room_data.read_map(resolved_map)
     with open(step.PILOT) as handle:
@@ -76,6 +97,7 @@ def main(argv=None):
     ap.add_argument("--map", default=None)
     ap.add_argument("--store", default=None)
     args = ap.parse_args(argv)
+    from bake.cave_shell import rooms as room_data
     from bake.edge_land import answered_edges
     from bake.shared.store import Store, store_path
     resolved_store = args.store or store_path()

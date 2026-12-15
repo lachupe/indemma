@@ -68,6 +68,7 @@ class Code(NamedTuple):
     sources: bool | tuple = False
     data: tuple = ()
     single_keys: tuple = ()
+    queued: bool = False
 
 
 GODOT_RUN = "run.sh"
@@ -212,8 +213,8 @@ RELEASE_STEPS = {
                reads=tuple(("store", kind) for kind in transform_edge_land.inputs("land")),
                writes=tuple(("store", kind) for kind in ("land_answer", "land_asked", "edge_land.inputs", "edge_land.code"))),
     "6c": Code(sources=MASONRY,
-               rows=("cave_shell_members",), entry="bake.cave_shell.shell_members",
-               reads=EDGE_LAND_READS,
+               rows=("cave_shell_members",), entry="bake.cave_shell.shell_members", queued=True,
+               reads=EDGE_LAND_READS + (("store", "edge_kept"),),
                writes=(("store", "shell_room"), ("store", "shell_frame"))),
     "6w": Code(sources=True, rows=("way_land",), entry="bake.ways.land_ways",
                reads=EDGE_LAND_READS + (("store", land_surface_pieces.kind("land")), ("store", "layout_stair"))

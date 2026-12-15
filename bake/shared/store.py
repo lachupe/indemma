@@ -318,7 +318,7 @@ class Tx:
         name = "members:" + kind
         row = self.db.execute("SELECT value FROM meta WHERE name=?", (name,)).fetchone()
         direct = select is iter
-        version = getattr(select, "index_version", int(direct))
+        version = getattr(select, "__dict__", {}).get("index_version", int(direct))
         old = self.db.execute("SELECT value FROM meta WHERE name=?", ("direct:" + kind,)).fetchone()
         since = row[0] if row and old and old[0] == version and (not rebuild or direct) else -1
         last = self.seqs((kind,))[kind]

@@ -1099,6 +1099,7 @@
     "bake.cave_shell.checks",
     "bake.cave_shell.field",
     "bake.cave_shell.formations",
+    "bake.cave_shell.frame_rule",
     "bake.cave_shell.frame_slice",
     "bake.cave_shell.masonry",
     "bake.cave_shell.mesh",
