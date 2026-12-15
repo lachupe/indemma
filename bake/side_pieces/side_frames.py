@@ -41,6 +41,7 @@ from bake.ways import way_records
 from bake.coarse_plan import plan_world as pw
 from bake.shared import grid
 from bake.side_pieces import side_city
+from bake.side_pieces.frame_rect import rect_of
 from bake.side_pieces import city_ring
 from bake.side_plan import side_hand
 from bake.side_pieces import side_compose as sc
@@ -74,13 +75,6 @@ PLANK = "plank"
 PLANK_WALL = (0.6, 4.4)
 PLANK_GAP = 1.2
 PLANK_OVER = 2.5
-
-
-def rect_of(row):
-    """A room row's rectangle on side_compose's lattice [west, south, east, north] (a cell c of the layout spans [c - 0.5, c + 0.5); the
-    lattice corner of cell c is c's south-west)."""
-    w, s = float(row[0]) + 0.5, float(row[1]) + 0.5
-    return (w, s, w + float(row[2]), s + float(row[3]))
 
 
 SURFACE_WATER = tuple(t for t in pw.WET_TERRAINS if t not in sb.UNDER_WATER)

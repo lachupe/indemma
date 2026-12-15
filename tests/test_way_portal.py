@@ -36,6 +36,18 @@ class PortalQueue(unittest.TestCase):
             tx.refresh_index(way_pieces.READS, way_trace.dependencies)
         self.assertEqual(selected(), set())
 
+    def test_portal_faces_do_not_depend_on_the_static_side_encoder(self):
+        from bake.shared import code_ran
+        from bake.side_pieces import side_portals
+        edge = dict(a="first", b="second", dir_a="east", dir_b="west", kind="drawn", one_way=True, exit_a=True)
+        with code_ran.Run("split", callers=False) as run:
+            for x in (1, 3):
+                rows = {"first": [0, 0, 1, 1], "second": [x, 0, 1, 1]}
+                for check in side_portals.long_lone, side_portals.far_jump:
+                    self.assertEqual(check(edge, {}, rows), x == 3)
+        self.assertIn("bake/side_pieces/frame_rect.py", run.code())
+        self.assertNotIn("bake/side_pieces/side_frames.py", run.code())
+
     def test_repeated_edits_keep_one_copy_of_each_distinct_file_read(self):
         from bake import step_folders
         a, b = ["f", "source", "a"], ["f", "source", "b"]
