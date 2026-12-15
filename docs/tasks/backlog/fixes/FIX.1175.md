@@ -1,7 +1,7 @@
 ---
 id: "FIX.1175"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,12 @@ topic_plan: "self"
 fast_check: "Run status board and page tests"
 deep_check: "Compare live operations with actionable board requests and scheduler locks"
 implementers: ["01a27bd1-c990-7730-b2b5-88691f389d0b"]
-stage: "gate"
+landed: "1a3ca5f7b02f 2026-12-16"
+proven: "6543024677e1 2026-12-16 test_status_board.py,test_status_page.py"
+proof_landing: "1a3ca5f7b02f 2026-12-16"
+stage: "live"
 branch: "fix/board-landing-waits"
-assignment: {"session": "01a27bd1-c990-7730-b2b5-88691f389d0b", "machine": "archalpha", "started": "2026-12-15T23:25:32Z"}
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1175"
 ---
 
 # FIX.1175 — Show actionable landing requests and current Godot slot use on the board
