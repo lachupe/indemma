@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-15 — The coordinator reports free space and expired graphics cache cleanup on the status board.
+
+## 2026-12-15 — Check installed sounds, fallbacks and zone music and record the offline listening route with per-channel loudness.
+
 ## 2026-12-15 — Fine ground adds scanned soil, gravel and stone grain to nearby streets.
 
 ## 2026-12-15 — Drag the main view with the left mouse button and use Reset view to return. Find room artwork under the minimap and room mode in the gear.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-11 — A runaway test is stopped with all its processes, even one that forks while it is being stopped.
 
 ## 2026-12-11 — A test run no longer leaks the camera's label sizes from one test into the next.
-
-## 2026-12-11 — Door openings stay clear of low tufts and stones from the sides beside them.
-
-## 2026-12-11 — The room panel shows the room MUME describes (its name, description, exits, people and things) even where the map cannot place the character.

@@ -8156,14 +8156,16 @@
    "readers": [
     "src/runtime/audio/bed_player.gd",
     "src/runtime/audio/point_sounds.gd",
-    "src/runtime/audio/sound_catalogue.gd"
+    "src/runtime/audio/sound_catalogue.gd",
+    "tools/sound_coverage.py"
    ],
    "mirrors": [],
    "forbid": [
     {
      "pattern": "[\"']stingers[\"']",
      "allow": [
-      "src/runtime/audio/bed_stingers.gd"
+      "src/runtime/audio/bed_stingers.gd",
+      "tools/sound_coverage.py"
      ],
      "known": [],
      "removed_by": ""

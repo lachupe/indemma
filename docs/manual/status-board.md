@@ -517,3 +517,21 @@ most once in two minutes and lists the worktrees at most once in half an hour.
     tools/status.py setup --hooks
     tools/status.py beat --force
     tools/status.py board
+
+## Arch disk maintenance
+
+On Arch, run `tools/install_status_disk.sh` from the checked checkout to install or refresh the coordinator's
+user timer. It uses an isolated script copy and the installed board CLI. It needs no agent or board restart.
+Check `systemctl --user list-timers indemma-disk.timer` and `journalctl --user -u indemma-disk.service`.
+Pause with `systemctl --user disable --now indemma-disk.timer`. Start an extra check with
+`systemctl --user start indemma-disk.service`.
+
+Every four hours starting at midnight Arch local time, inspect storage on the Arch filesystem. Only NVIDIA GL caches and Godot Vulkan pipelines in
+perf, visuals-poc, shots, ticket-shots and request-shots trials idle for seven days qualify. Skip active trials,
+links and protected folders. A bake or package holding the shared lock defers cleanup. Keep captures,
+databases, import caches, worktrees, source files, releases and recovery copies for separate owner review.
+
+See **Arch disk maintenance** in Messages for free GiB after cleanup, reclaimed space and deferrals.
+Post on change of health, on removal and after 24 hours of quiet. Below 60 GiB warn the coordinator.
+Below 25 GiB escalate to critical. Neither threshold expands deletion scope. Failed publication retries
+on the next tick. The user's XDG state directory holds `indemma-disk/removed.jsonl` and `indemma-disk/last.json`.
