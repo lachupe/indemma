@@ -390,8 +390,7 @@ def normal_tree(tree):
 
 def _parse(path, root):
     root = root_of(path, root)
-    stat = os.stat(path)
-    signature = (stat.st_mtime_ns, stat.st_size)
+    signature = code_ran.source_stamp(path)
     held = _PARSED.get((root, path))
     if held and held[0] == signature:
         return held[1], held[2]
@@ -707,12 +706,11 @@ def code_and_kernels(*entries, root=ROOTS, stop=()):
 def code_key(*entries, root=ROOTS, stop=()):
     """The sha256 of the code `entries` run: each file of code_and_kernels() by its path under `root`, a module by its syntax tree
     without docstrings (a comment or docstring edit keeps the key), a C kernel by its bytes, and the Python and numpy versions.
-    Cached per process by the files' (mtime, size), so a cache asking once a tile reads no file twice."""
+    Cached per process by the files' identity and timestamps, so a cache asking once a tile reads no file twice."""
     files = code_and_kernels(*entries, root=root, stop=stop)
     signature = []
     for path in files:
-        stat = os.stat(path)
-        signature.append((path, stat.st_mtime_ns, stat.st_size))
+        signature.append((path, code_ran.source_stamp(path)))
     signature = tuple(signature)
     held = _KEYS.get((root, entries, stop))
     if held and held[0] == signature:

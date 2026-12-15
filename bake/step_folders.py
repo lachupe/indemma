@@ -1478,8 +1478,9 @@ def prerequisites(targets):
 def try_all(work, command_of=None, start=None, stop=None, map_path=None, cold=False, recalculate=False):
     """The release steps from `start` to `stop` (recipe order) in `work`, each through run(): a done step is kept, the first failure or step
     without declared reads and writes stops it. `command_of(tag)` is a step's argv. One line a step; the exit code."""
+    from bake.shared import code_ran
     try:
-        with bake_lock():
+        with bake_lock(), code_ran.source_cache(work):
             if status := _preflight():
                 return status
             work = os.path.abspath(work)
@@ -1529,8 +1530,9 @@ def try_all(work, command_of=None, start=None, stop=None, map_path=None, cold=Fa
 
 
 def try_step(tag, work, from_run=None, map_path=None):
+    from bake.shared import code_ran
     try:
-        with bake_lock():
+        with bake_lock(), code_ran.source_cache(work):
             if status := _preflight():
                 return status
             work = os.path.abspath(work)
