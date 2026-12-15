@@ -70,6 +70,9 @@ body { margin: 0; background: var(--plane); color: var(--ink); font: 14px/1.5 sy
 .pulse-grid strong { font-size: 1.5rem; color: var(--ink); margin-right: .25rem; }
 .service-line { border-top: 1px solid var(--line); margin-top: .7rem; padding-top: .5rem; color: var(--muted); }
 .service-line span { display: block; font-size: .85rem; }
+.alert-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.alert-actions button, .alert-actions select { min-height: 44px; }
+.alert-actions select { max-width: 100%; min-width: 0; padding: .5rem; font: inherit; background: var(--wash); color: var(--ink); }
 .issue { border-left: 3px solid var(--urgent); padding: .35rem .7rem; margin-top: .4rem; }
 .message-filter { margin-bottom: .7rem; }
 .session-agent { font-size: .85rem; overflow-wrap: anywhere; }
@@ -276,7 +279,8 @@ const again = async () => {
     if (reply.ok) swap(new DOMParser().parseFromString(await reply.text(), "text/html"));
   } catch (error) { console.warn(error); } finally { fetching = false; }
 };
-const busy = () => (window.typing && window.typing()) || document.activeElement?.matches("input, textarea")
+const busy = () => (window.typing && window.typing()) || document.activeElement?.matches("input, textarea, select")
+  || [...document.querySelectorAll(".alert-actions select")].some(field => field.value)
   || [...document.querySelectorAll("main input:not([type=hidden]), main textarea")].some(edited)
   || String(window.getSelection() || "").length > 0;
 const every = Number(document.body.dataset.refresh || 0);
@@ -292,6 +296,30 @@ document.addEventListener("input", (event) => {
   if (query) document.querySelectorAll("#comms .threads details.history").forEach((entry) => { entry.open = true; });
 });
 document.addEventListener("click", async (event) => {
+  const control = event.target.closest("[data-alert-action]");
+  if (control) {
+    const group = control.closest("[data-alert]");
+    const note = group.querySelector("[role=status]");
+    const picker = group.querySelector("select");
+    const action = control.dataset.alertAction;
+    if (action === "clarify" && !picker?.value) {
+      note.textContent = "Choose a session first.";
+      picker?.focus();
+      return;
+    }
+    control.disabled = true;
+    try {
+      const response = await fetch("/alert", { method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ token: token(), key: group.dataset.alert, action, to: picker?.value }) });
+      note.textContent = await response.text();
+      if (response.ok) {
+        if (picker) picker.value = "";
+        await again();
+      }
+    } catch { note.textContent = "Connection lost. Refresh to check the result."; }
+    finally { control.disabled = false; }
+    return;
+  }
   const button = event.target.closest("[data-resolve]");
   if (!button) return;
   button.disabled = true;
@@ -923,7 +951,7 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
     notes = ['<div data-part id="notes">' + "".join(f'<p class="note">{e(note)}</p>' for note in board["notes"]) + "</div>"]
     out.append(panel("overview", [status_overview.pulse(board, now, waiting + len(for_user)),
                                   waits(board, for_user, now, unread, live, tags), *notes,
-                                  status_overview.issues(board, now), '<div class="dashboard">',
+                                  status_overview.issues(board, now, live), '<div class="dashboard">',
                                   sessions(board, now, live), status_overview.topics(board, now, compact=True, live=live), "</div>"]))
     bodies = {
         "acceptance": [acceptance(board, live)],
@@ -1047,6 +1075,12 @@ class Source:
         with self.lock:
             return [*(self.board[1] if self.board else {}).get("events", []), *self.extra]
 
+    def alert(self, data: dict) -> tuple[int, str]:
+        with self.lock:
+            self.lived = None
+            board = self.current(status_store.now())
+        return status_board.respond_to_alert(board, data, self.write)
+
     def unread(self) -> frozenset:
         return readable(self.events(), status_store.now())
 
@@ -1118,7 +1152,7 @@ def handler(source: Source) -> type:
                     and kind == "application/json" and size is not None and 0 < size <= MAX_BODY)
 
         def do_POST(self):
-            done = {"/act": source.act, "/say": source.say, "/priority": source.prioritize}.get(self.path)
+            done = {"/act": source.act, "/say": source.say, "/alert": source.say, "/priority": source.prioritize}.get(self.path)
             size = self.size()
             if not done or not source.token or not self.own(size):
                 self.send_error(403)
@@ -1131,7 +1165,9 @@ def handler(source: Source) -> type:
             if not isinstance(data, dict) or not isinstance(data.get("token"), str) or not secrets.compare_digest(data["token"], source.token):
                 self.send_error(403)
                 return
-            if self.path == "/act":
+            if self.path == "/alert":
+                code, said = source.alert(data)
+            elif self.path == "/act":
                 code, said = source.act(data, source.accepted(), source.write)
             elif self.path == "/priority":
                 code, said = source.prioritize(data, source.records(), source.events(), source.write)

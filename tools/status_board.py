@@ -3,6 +3,7 @@
 `collect` reads; everything else is a function of what it read, so each rule of the lost-items report is tested alone.
 """
 import datetime
+import hashlib
 import html
 import re
 import subprocess
@@ -491,34 +492,93 @@ def attention(board: dict, now: datetime.datetime) -> list[dict]:
     service = board.get("service", {})
     coordinator = service.get("coordinator", {})
     if coordinator.get("failed"):
-        found.append({"title": "Coordinator run failed", "text": coordinator.get("summary") or "Inspect the service run log before retrying."})
+        found.append({"source": "run:" + coordinator.get("run", ""), "title": "Coordinator run failed", "text": coordinator.get("summary") or "Inspect the service run log before retrying."})
     if service.get("state") in ("offline", "degraded"):
-        found.append({"title": "Board service", "text": service.get("message") or "Status information may be delayed."})
+        found.append({"source": "service:" + service.get("started_at", ""), "title": "Board service", "text": service.get("message") or "Status information may be delayed."})
     for machine in board["machines"]:
         if live_machine(machine, now):
             continue
         work = any(machine.get(key) for key in ("jobs", "package", "queue", "godots"))
         if work or machine.get("service") or machine.get("place") == "the test machine":
-            found.append({"title": f"{machine.get('place') or machine['machine']} is not reporting",
+            found.append({"source": machine["machine"] + machine["at"], "title": f"{machine.get('place') or machine['machine']} is not reporting",
                           "text": "Check the last recorded workload." if work else "Check the board service."})
     for one in current_sessions(sessions_of(board, now)):
         if reason := blocker(one):
-            found.append({"title": session_name(one), "text": reason})
+            found.append({"source": "session:" + one["id"], "title": session_name(one), "text": reason})
     for report in topic_reports(board, now):
         latest = report.get("latest_report") or {}
         if latest.get("kind") == "topic" and (reason := blocker(latest)):
-            found.append({"title": report["name"], "text": reason})
+            found.append({"source": "topic:" + report["name"] + latest["at"], "title": report["name"], "text": reason})
     titles = {row["id"]: ticket_title(row) for row in board["records"]}
-    for entry in status_messages.Messages(board["events"]).pending_requests():
+    messages = status_messages.Messages(board["events"])
+    for entry in messages.pending_requests():
         if entry.get("resolution", {}).get("state") == "blocked":
             issue = request_summary(entry)
+            issue["source"] = entry["id"] + entry["resolution"]["at"]
+            issue["about"] = entry.get("about", "")
+            issue["investigation"] = bool(entry.get("alert_key"))
             if title := titles.get(entry.get("about")):
                 issue["title"] = f'{entry["about"]} · {brief(title, 90)}'
             found.append(issue)
     for message in status_messages.unanswered(board["events"], now):
         if message.get("actor") == "tool" and not message.get("request"):
             found.append({"title": "Tool alert awaiting attention", "text": brief(message.get("text", ""), 220), "id": message["id"]})
-    return found
+    seen = {event.get("alert_key") for event in board["events"] if event["kind"] == "alert_ack" and event.get("actor") == "user"}
+    assigned = {entry["alert_key"]: entry for entry in messages.entries
+                if entry.get("alert_key") and entry.get("request") and entry.get("actor") == "user"}
+    for issue in found:
+        identity = issue.get("source") or issue["id"]
+        key = hashlib.sha256(f"{identity}\n{issue['text']}".encode()).hexdigest()[:24]
+        issue.update(key=key, acknowledged=key in seen, assignment=assigned.get(key))
+    linked = {issue["assignment"]["id"] for issue in found if issue["assignment"]}
+    return [issue for issue in found if issue.get("id") not in linked]
+
+
+def alert_targets(board: dict, now: datetime.datetime) -> dict[str, str]:
+    targets = {"coordinator": "Coordinator"}
+    for row in current_sessions(sessions_of(board, now)):
+        if row.get("role") != "coordinator" and row["id"].casefold() not in ("all", "user", "coordinator"):
+            targets[row["id"]] = f'{session_name(row)} · {row["id"][:8]}'
+    return targets
+
+
+def respond_to_alert(board: dict, data: dict, write) -> tuple[int, str]:
+    now = status_store.now()
+    action = data.get("action")
+    if action not in ("acknowledge", "clarify"):
+        return 400, "Invalid alert action"
+    target = data.get("to")
+    if action == "clarify" and (not isinstance(target, str) or target not in alert_targets(board, now)):
+        return 400, "Choose a current session or the coordinator"
+
+    def fields(events):
+        current = attention({**board, "events": events}, now)
+        issue = next((row for row in current if row["key"] == data.get("key")), None)
+        if not issue:
+            raise ValueError("This alert has changed. Refresh the board.")
+        values = {**status_messages.author(True), "alert_key": issue["key"]}
+        if action == "acknowledge":
+            if issue["acknowledged"]:
+                raise ValueError("Already acknowledged")
+            return values
+        prior = issue.get("assignment") or {}
+        if issue.get("investigation") or (prior and prior.get("resolution", {}).get("state") not in ("done", "superseded")):
+            raise ValueError("Already assigned. Check Messages for progress.")
+        text = (f'Clarify and close this alert. {issue["title"]} — {issue["text"]} '
+                f'Source {issue.get("id") or issue["key"]}. Check the current evidence and reply with the cause and outcome. '
+                'After verification, clear the original alert at its source if you own it and resolve this request with evidence. '
+                'If still open, report blocked and the next step. '
+                'Existing permissions and ownership still apply.')
+        return {**values, "id": status_messages.ident(), "to": target, "topic": "Board alerts",
+                "about": issue.get("about") or issue.get("id", ""), "text": text, "request": True}
+
+    try:
+        written = write("alert_ack" if action == "acknowledge" else "message", fields)
+    except ValueError as error:
+        return 409, str(error)
+    if not written:
+        return 500, "Could not save this action"
+    return 200, "Acknowledged" if action == "acknowledge" else "Request sent"
 
 
 def session_name(one: dict) -> str:

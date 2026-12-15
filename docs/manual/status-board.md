@@ -135,6 +135,19 @@ topic blockers, blocked requests and outstanding tool alerts. A silent edit mach
 appears offline under Machines. The diagnostic `lost` command still lists silent machines. Handover notes stay
 on their topics. Pending and working requests appear separately and show the latest update.
 
+## Respond to an alert
+
+Under **Overview → Issues and blockers**, **Acknowledge** records that you saw this alert.
+It stays visible until the cause clears. This leaves the recipient’s inbox and the ticket state alone.
+A changed blocker can be acknowledged again.
+
+Choose a current session or **Coordinator**, then **Clarify & close**. The board sends a tracked request with the
+alert and source reference. The coordinator service checks its queue automatically. Other sessions receive the
+request when they check in. The card shows the investigation status and update. The full conversation stays in
+**Messages**. The assigned session should reply with evidence, clear the source if authorised and resolve the
+investigation. If the cause remains, report the blocker and next action. Closing the investigation alone does
+not clear a live condition.
+
 ## The page
 
     tools/status.py open [--browser]                    serve it in the background if nothing listens, print the URL
