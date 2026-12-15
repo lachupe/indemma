@@ -1174,6 +1174,7 @@ def _export_change(work, tag):
         if plan and tag == "7":
             kind = recipe.WORLD_EDGES[1]
             plan["before"] = {kind: held["written"][kind]}
+            plan["previous_edges"] = held["out"]["edges.json.gz"]
     return (held, plan) if plan else None
 
 
@@ -1296,6 +1297,12 @@ def run(tag, work, command, from_run=None, manual_from=None, recalculate=False):
     env = dict(os.environ, BAKE_STEP_SCRATCH=tmp, MUME_MAP=_selected_map(command, work))
     if sides:
         paths.write_json(os.path.join(tmp, "portal_change.json"), sides[1])
+    if tag == "10" and not (recalculate or from_run):
+        world = _done_record(work, "7") or {}
+        change = world.get("portal_change") or {}
+        if change.get("world") and change.get("previous_edges"):
+            paths.write_json(os.path.join(tmp, "portal_change.json"),
+                             {"before": change["previous_edges"], "after": world["out"]["edges.json.gz"]})
     if recalculate:
         env["MUME_BAKE_CALL_CACHE"] = "off"
         if code.entry == recipe.WORLD_BAKE:
