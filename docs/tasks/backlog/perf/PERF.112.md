@@ -1,0 +1,99 @@
+---
+id: "PERF.112"
+kind: "perf"
+status: "open"
+priority: "P1"
+area: "perf"
+renamed_from: []
+owner: "unassigned"
+---
+
+# PERF.112 — Share frame time fairly between loaded models, rooms and nearby terrain
+
+## Goal and scope
+
+The user, 2026-12-14
+
+> Can you please check the actual loading and async time budgetting - if they are fair and there are no issues?
+>
+> Also, could loading be more adaptive? If the frame renders withing, lets say 5ms - let loading work for 10ms?
+> May be even drop the framerate a bit to allow the details to be loaded.
+> This is a question of a health balance, right?
+
+Make progress on the visible scene predictable while keeping movement, typing and the transcript responsive.
+Part of PERF.50 (main thread held under about 15 ms). PERF.111 moves direct prop replacement to the room
+ladder. PERF.102 splits the room's props. Neither schedules the remaining consumers of frame time.
+
+## Audit on 2026-12-14
+
+- `frame.stream_slice`, FrameBudget.stream_slice, follows ADRs 0313 and 0325. While moving it smooths
+  non-streaming held time with weight 1/8, subtracts it from DrawReach's target (12 ms near, 15 normal/far)
+  and clamps the remainder to 4–12 ms. A 5 ms base buys 7 ms on Laptop, 10 ms on Balanced. No step for
+  600 ms and camera still for 300 ms gives 12 ms even if the base is high. GPU time is recorded separately.
+  The fps limit affects slow-frame logging, not this calculation. A 5 ms GPU reading alone says little
+  about main-thread capacity.
+- FrameBudget.take ignores owner and priority. Call order decides. KitLoad.poll checks every file in flight
+  before its timed section, then delivers all callbacks for a file together. ModelMeshes._arrived can remake
+  several meshes. A ready file can consume more than the remaining time. KitWarmer.poll limits prefetch
+  to six concurrent files. Direct misses bypass that limit. Reads run on threads, delivery on the main thread.
+  JobQueue.poll skips unfinished jobs but keeps each owner's result order. RoomPlans sends urgent rooms
+  first in batches of up to six, with two workers in this run. Check whether a slow batch holds back a
+  later urgent result before changing ordering.
+- MapWindow.stream can give a building horizon all time before rooms. The room ladder gets the remainder
+  before retiring, warming, ceilings, roofs, stand-in scans and ahead work. Ring0Tiles.build_step checks
+  the deadline before starting a tile. WindowRoofs.sync_dirty_roofs and build_waiting_ceilings,
+  SideKitDraw.build_looks and CaveFormationDraw.make_shapes can start one item even at zero. PERF.99
+  intentionally guaranteed progress for sides and shapes. Removing this alone would starve those queues.
+  KitWarmer.poll also runs before the timed scan. MapWindow can start local_spaces.build_space_ahead
+  without checking the remaining time.
+
+### Observations
+
+In the earlier off-screen delayed lamp probe (PERF.111, test machine, Laptop preset, 30 fps cap), the room
+ladder used 2707 ms over 141 frames with a positive allowance totalling 1486 ms. Zero of those frames
+stopped early for lack of ready work. This count excludes frames with no allowance.
+
+An external FrameBudget subclass recorded every take during a second controlled Bree arrival on the runtime
+branch at 08a2c637c8. See `<storage>/perf/bree-detail-1214/` files audit.gd, audit.log and stats.py.
+Headless with threaded reads enabled, 30 fps cap, local 117089, record from building_place until place_built.
+128 complete frames called fill.warm before the signal. All had a 12 ms cap, 127 were still.
+
+| Request | Calls | Returned zero |
+|---|---:|---:|
+| Model delivery (kit.swap) | 55 | 0 |
+| First room fill request | 128 | 19 |
+| Model prefetch | 128 | 123 |
+| Dirty roofs | 128 | 123 |
+| Side mesh preparation | 29 | 29 |
+| Cave shapes | 17 | 17 |
+
+All 19 frames with no room allowance ran model delivery. Side mesh preparation still charged 90.9 ms
+in total, up to 15.1 ms in one frame. Charged work exceeded the cap in 127 of 128 frames.
+A zero return measures opportunity, not whether that owner had work. Late queues can remain empty.
+The dummy renderer reported resource errors, a package was active and there was no GPU presentation.
+Use this trace for scheduling evidence only. This does not measure a laptop or establish the cause
+of the reported land cover delay.
+
+## Proposal and acceptance
+
+1. Keep one budget owner. Let ready visible work take a turn before background work. Reserve enough for
+   one small ready piece when the current room is waiting, then nearby terrain and houses. Rotate or age
+   waiting queues, lending unused time immediately. Split costly deliveries between callbacks while
+   preserving dependency order. Break up individual oversized jobs. Record overshoot and wait age.
+2. Keep the existing moving targets initially. Test a still-only allowance based on measured spare
+   main-thread time, with a margin for input, a quick decrease on slow frames or input and a slow
+   recovery. Compare the current policy with this one before trying any lower fps target.
+   The user's question has not changed ADR 0325 or approved a frame rate change.
+3. Test an endless stream of completed files, a near tile, a waiting room and distant work together.
+   Assert bounded progress for each ready queue, no optional starts after the deadline, no loss when
+   a slice expires, and prompt return to walking behavior. Cover frame_budget_smoke, kit_load_smoke,
+   room_ladder_smoke and the affected world owners. Run the quick gate.
+4. Compare on matched data without competing jobs. Measure first real nearby detail and ground cover,
+   oldest visible placeholder, held p95/p99, input delay, GPU and frame pacing. Include start, walking
+   into Bree and standing still, on Balanced and Laptop. Verify the actual laptop separately.
+
+## Handoff / resume
+
+Updated 2026-12-14 CET. Audit and proposal only. No global scheduling or preset change. First add
+per-owner counts of ready work, oldest wait, zero offers and actual time to the diagnostic tour.
+Coordinate with PERF.68 (arrival hitch) and the room build track before changing shared code.
