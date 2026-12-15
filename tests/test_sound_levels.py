@@ -1,10 +1,8 @@
-"""tools/sound_loops.py: every shipped sound plays at its folder's loudness, or as loud as its peak allows; a one-shot folder at its peak.
-
-    python3 -m unittest tests.test_sound_levels
-"""
 import os
 import shutil
+import subprocess
 import sys
+import tempfile
 import unittest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -14,13 +12,21 @@ from tools import sound_loops  # noqa: E402
 
 @unittest.skipUnless(shutil.which('ffmpeg'), 'ffmpeg is not installed')
 class SoundLevels(unittest.TestCase):
+    def test_loudness_windows_include_true_silence(self):
+        with tempfile.TemporaryDirectory() as folder:
+            wav = os.path.join(folder, 'two.wav')
+            subprocess.run(['ffmpeg', '-v', 'error', '-f', 'lavfi', '-i', 'sine=frequency=440:duration=1',
+                            '-af', 'adelay=1000', wav], check=True)
+            self.assertEqual(sound_loops.loudness(wav, 0, 1)[1], -float('inf'))
+            self.assertGreater(sound_loops.loudness(wav, 1, 1)[0], -60)
+
     def test_every_sound_at_its_loudness(self):
-        found = 0
+        missing = []
         for name in sorted(sound_loops.RECIPES):
             path = os.path.join(ROOT, sound_loops.OUT, name)
             if not os.path.isfile(path):
+                missing.append(name)
                 continue
-            found += 1
             measured, peak = sound_loops.loudness(path)
             folder = name.split('/')[0]
             if folder in sound_loops.LONGEST:
@@ -38,8 +44,9 @@ class SoundLevels(unittest.TestCase):
             with self.subTest(name=name):
                 self.assertTrue(abs(measured - target) <= 1.5 or peak >= sound_loops.PEAK - 1.0,
                                 '%s: %.1f LUFS, peak %.1f; its folder plays at %.0f' % (name, measured, peak, target))
-        if found == 0:
+        if len(missing) == len(sound_loops.RECIPES):
             self.skipTest('the sounds pack is not pulled')
+        self.assertEqual(missing, [], 'incomplete sounds pack')
 
 
 if __name__ == '__main__':

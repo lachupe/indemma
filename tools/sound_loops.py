@@ -436,11 +436,12 @@ def command(library, recipe, target):
     return head + ['-filter_complex', graph, '-map', '[loop]'] + tail
 
 
-def loudness(path):
-    report = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-i', path, '-af', 'ebur128=peak=true', '-f', 'null',
+def loudness(path, start=None, duration=None):
+    window = ['-ss', str(start), '-t', str(duration)] if start is not None else []
+    report = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', *window, '-i', path, '-af', 'ebur128=peak=true', '-f', 'null',
                              '-'], capture_output=True, text=True, check=True).stderr
     summary = report[report.rindex('Summary:'):]
-    return float(re.search(r'I:\s+(-?[\d.]+) LUFS', summary).group(1)), float(re.search(r'Peak:\s+(-?[\d.]+) dBFS', summary).group(1))
+    return float(re.search(r'I:\s+(-?[\d.]+) LUFS', summary).group(1)), float(re.search(r'Peak:\s+(-?[\d.]+|-inf) dBFS', summary).group(1))
 
 
 def length(path):
