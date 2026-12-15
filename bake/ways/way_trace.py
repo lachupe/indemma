@@ -57,10 +57,9 @@ def sources(ways):
 
 
 def tokens_of(changed, catalogue, stage, tx=None):
-    from bake.inputs import ingest
+    from bake.inputs import input_view
     land = {baked_layout.kind_of(kind, stage) for kind in (baked_layout.ROOM, baked_layout.GROUND)}
     found = set()
-    layouts = None
     for kind, key in changed:
         if kind in land or kind in ("land_answer", "shell_room"):
             found.add("%s:%s" % (kind, key))
@@ -69,9 +68,7 @@ def tokens_of(changed, catalogue, stage, tx=None):
         elif kind == "layout_space":
             found.add(SPACE + key)
         elif kind == "entry":
-            if layouts is None and tx is not None and ingest.space_named(key) is not None:
-                layouts = tx.all("layout_room")
-            rooms, space = ingest.entry_targets(tx, key, catalogue, layouts)
+            rooms, space = input_view.entry_targets(tx, key, catalogue)
             if rooms is None:
                 return WHOLE
             if space is not None:
@@ -107,10 +104,10 @@ def kept_reads(catalogue, found, checked, prefixes):
 
 
 def woken(tx, catalogue, checked, kept, stage, state, whole):
-    from bake.inputs import ingest
+    from bake.inputs import input_view
     if whole:
         return set(catalogue.keys)
-    changed = [(kind, key) for kind, key in tx.changed(inputs(stage), state["seen"]) if ingest.reads_non_fact(kind, key)]
+    changed = [(kind, key) for kind, key in tx.changed(inputs(stage), state["seen"]) if input_view.reads_non_fact(kind, key)]
     tokens = tokens_of(changed, catalogue, stage, tx=tx)
     if tokens is WHOLE:
         return set(catalogue.keys)

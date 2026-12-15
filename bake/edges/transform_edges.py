@@ -22,7 +22,7 @@ import sys
 
 from bake.edges import step as edges
 from bake.edges import edge_pieces
-from bake.inputs import ingest, transform
+from bake.inputs import input_view, transform
 from bake.shared import piece_runner
 from bake.edges import checks, per_room, queued
 from bake.room_rules.room_facts import reads
@@ -67,7 +67,7 @@ def makers(kind, key, value):
     return (CALL,)
 
 
-reads_piece = ingest.reads_non_fact
+reads_piece = input_view.reads_non_fact
 
 
 def tokens_of(changed, catalogue, tx=None):
@@ -84,7 +84,7 @@ def tokens_of(changed, catalogue, tx=None):
         elif kind == LAYOUT and key != META:
             found.add(key)
         elif kind == "entry":
-            rooms, space = ingest.entry_targets(tx, key, catalogue)
+            rooms, space = input_view.entry_targets(tx, key, catalogue)
             if rooms is None:
                 return per_room.ALL
             if space is not None:

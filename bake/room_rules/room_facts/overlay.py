@@ -152,43 +152,40 @@ def bind_rooms(candidate, catalogue, own=False):
 
 
 def lay_room_over(under, patch):
-    over = copy.deepcopy(patch)
-    if isinstance(over.get("local"), dict) and isinstance(under.get("local"), dict):
-        if str(over["local"].get("space", "")) == str(under["local"].get("space", "")):
-            if "at" not in over["local"]:
-                over["local"] = copy.deepcopy(under["local"])
-        elif "size" not in over and isinstance(under.get("size"), dict) and str(under["size"].get("in", "")) == "local":
+    if isinstance(patch.get("local"), dict) and isinstance(under.get("local"), dict):
+        if str(patch["local"].get("space", "")) == str(under["local"].get("space", "")):
+            if "at" not in patch["local"]:
+                return dict(patch, local=under["local"])
+        elif "size" not in patch and isinstance(under.get("size"), dict) and str(under["size"].get("in", "")) == "local":
             del under["size"]
-    return over
+    return patch
 
 
 def merge_patch(target, patch):
-    keyed = {}
+    over = copy.deepcopy(patch)
     for field in KEYED_FIELDS:
-        merged = copy.deepcopy(target.get(field) or {})
-        if field == "portals":
-            for key, said in (patch.get(field) or {}).items():
-                if isinstance(said, dict) and isinstance(merged.get(key), dict):
-                    merged[key].update(copy.deepcopy(said))
-                else:
-                    merged[key] = copy.deepcopy(said)
-            keyed[field] = merged
+        if field not in over or not target.get(field):
             continue
-        merged.update(copy.deepcopy(patch.get(field) or {}))
-        keyed[field] = merged
-    target.update(copy.deepcopy(patch))
-    for field in KEYED_FIELDS:
-        if keyed[field]:
-            target[field] = keyed[field]
+        merged = copy.deepcopy(target[field])
+        for key, said in (over[field] or {}).items():
+            if field == "portals" and isinstance(said, dict) and isinstance(merged.get(key), dict):
+                merged[key].update(said)
+            else:
+                merged[key] = said
+        over[field] = merged
+    target.update(over)
 
 
-def layer(target, addition):
-    for group in GROUPS:
+def layer(target, addition, groups=GROUPS):
+    for group in groups:
+        section = target[group]
         for key, value in (addition.get(group) or {}).items():
-            existing = copy.deepcopy(target[group].get(key, {}))
+            if key not in section:
+                section[key] = copy.deepcopy(value)
+                continue
+            existing = section[key]
             patch = lay_room_over(existing, value) if group == "rooms" else value
             merge_patch(existing, patch)
-            target[group][key] = existing
 
 
 def region_in(data, rid, area):

@@ -106,8 +106,8 @@ def commit_stamp(tx, stage, land_stamp):
 
 
 def relevant_changes(tx, kinds, since):
-    from bake.inputs import ingest
-    return [(kind, key) for kind, key in tx.changed(kinds, since) if ingest.reads_non_fact(kind, key)]
+    from bake.inputs import input_view
+    return [(kind, key) for kind, key in tx.changed(kinds, since) if input_view.reads_non_fact(kind, key)]
 
 
 def decide(store, made, edges, project=None, say=print, outer_run=None, land_stamp=None):

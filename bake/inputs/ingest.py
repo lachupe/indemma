@@ -25,7 +25,6 @@ import json
 import os
 
 from bake.inputs import folk, input_view
-from bake.inputs.input_view import entry_targets, is_found_fact, reads_non_fact, room_named, space_entry_rooms, space_named, spaces_of
 from bake.shared import found_layer, paths
 from bake.shared import overlay_defaults
 from bake.shared.common import PROJECT
@@ -128,19 +127,22 @@ INPUT_KINDS = MAP_KINDS + ("reading", "entry")
 
 def _sources(got):
     from bake.inputs import hand_layers, pandora_survey, reading_store, room_reading
-    from bake.shared import exit_rule, keys, manifest, map_seed, mapxml, vocab
-    readers = (folk.__file__, input_view.__file__, found_layer.__file__, hand_layers.__file__, pandora_survey.__file__,
-               reading_store.__file__, room_reading.__file__, exit_rule.__file__, keys.__file__, map_seed.__file__,
-               mapxml.__file__, vocab.__file__, __file__)
-    code = [manifest.file_sha(path) for path in readers]
+    from bake.shared import exit_rule, hand_layer_files, keys, manifest, map_seed, mapxml, vocab
+
+    def code(*modules):
+        return [manifest.code_sha(module.__file__) for module in modules]
+
+    reader = [manifest.code_sha(__file__), manifest.code_sha(input_view.__file__)]
+    mapping = code(pandora_survey, room_reading, exit_rule, keys, map_seed, mapxml, vocab)
+    mapping.append(manifest.file_sha(os.path.join(vocab.DIR, "directions.json")))
+    overlays = code(folk, found_layer, hand_layers, hand_layer_files, overlay_defaults, paths)
     layers = {}
     for rel in LAYERS:
         path = os.path.join(got.project, rel)
         layers[rel] = manifest.file_sha(path) if os.path.isfile(path) else None
     readings = {os.path.basename(path): manifest.file_sha(path) for path in room_reading.reading_files([got.readings_dir])}
-    return {"reader": code + [manifest.file_sha(os.path.join(vocab.DIR, "directions.json"))],
+    return {"reader": reader, "map_reader": mapping, "layer_reader": overlays, "reading_reader": code(reading_store),
             "map": map_seed.file_digest(got.map_path), "readings": readings, "layers": layers}
-
 
 
 def ingest(tx, map_path, readings_dir=None, project=PROJECT, say=print, sync=True):
@@ -151,13 +153,13 @@ def ingest(tx, map_path, readings_dir=None, project=PROJECT, say=print, sync=Tru
         return got
     now = _sources(got)
     full = now["reader"] != old.get("reader") or old.get("written") != tx.seqs(INPUT_KINDS)
-    moved = full or now["map"] != old["map"]
+    moved = full or now["map_reader"] != old.get("map_reader") or now["map"] != old["map"]
     if moved:
         _map(tx, got)
         got.room_count = len(got.keys)
-    if moved or now["readings"] != old["readings"]:
+    if moved or now["reading_reader"] != old.get("reading_reader") or now["readings"] != old["readings"]:
         _sync(tx, "reading", {got.keys[i]: r for i, r in got.readings.items()}, got)
-    if full:
+    if full or now["layer_reader"] != old.get("layer_reader"):
         _sync(tx, "entry", entries(project), got)
     else:
         layers = now["layers"]

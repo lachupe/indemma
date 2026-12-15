@@ -309,6 +309,22 @@ class Record(Fixture):
             held = code_ran.code()
         self.assertEqual(sorted(held), [self.pkg + "/lazy_pkg.py"])
 
+    def test_a_piece_reader_records_the_contract_without_the_producer(self):
+        from bake.layout_rooms import stair_pieces
+        from bake.people import people_pieces
+        reader = unittest.mock.Mock()
+        reader.step.return_value = {"code": "current"}
+        reader.all.return_value = {}
+        with code_ran.step("consumer"):
+            people_pieces.rows_of(reader)
+            stair_pieces.ids_of(reader, {})
+            used = code_ran.code()
+        self.assertIn("bake/people/people_pieces.py", used)
+        self.assertIn("bake/layout_rooms/kinds.py", used)
+        self.assertNotIn("bake/layout_rooms/transform_layout_rooms.py", used)
+        self.assertNotIn("bake/people/transform_people.py", used)
+        self.assertNotIn("bake/inputs/ingest.py", used)
+
     def test_the_dispatcher_does_not_hide_the_calculation(self):
         from bake.inputs import transform
         from types import SimpleNamespace

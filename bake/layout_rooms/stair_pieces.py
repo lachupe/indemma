@@ -3,7 +3,7 @@ key; bake/layout_rooms/transform_layout_rooms.py writes them): {MMapper id: ends
 piece store, never the file."""
 from __future__ import annotations
 
-from bake.layout_rooms.kinds import STAIR
+from bake.layout_rooms.kinds import NAME, STAIR
 
 
 class NoStairs(LookupError):
@@ -13,7 +13,6 @@ class NoStairs(LookupError):
 def ids_of(reader, ids):
     """{MMapper id (str): ends} of every `layout_stair` piece in `reader` (a store or its reader); `ids` is {room key: MMapper id}.
     Raises NoStairs where the layout step has not run; a room key the map does not hold is an error."""
-    from bake.layout_rooms.transform_layout_rooms import NAME
     if reader.step(NAME)["code"] is None:
         raise NoStairs("the layout step (bake.layout_rooms.transform_layout_rooms) has not run on this store")
     return {str(ids[key]): ends for key, ends in reader.all(STAIR).items()}

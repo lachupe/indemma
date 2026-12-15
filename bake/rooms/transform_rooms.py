@@ -18,7 +18,7 @@ import sys
 
 from bake.shared import game_file, game_rows, godot_variant
 from bake.room_rules.room_facts.layout import WORLD
-from bake.inputs import ingest
+from bake.inputs import input_view
 from bake.inputs.transform import Step, PER_CALL
 from bake.shared.gzip_io import gzip_writer
 from bake.props import pieces
@@ -44,14 +44,14 @@ def _room_key(token, ids):
     return token if token in ids else None
 
 
-reads_piece = ingest.reads_non_fact
+reads_piece = input_view.reads_non_fact
 
 
 def wakes(changed, tx, got):
     from bake.room_rules.room_facts.catalogue import Catalogue
     catalogue = got.notes[NAME] = Catalogue.read(RUN["map"])
     keys = catalogue.ids
-    tx.refresh_index(LAYOUT, ingest.spaces_of)
+    tx.refresh_index(LAYOUT, input_view.spaces_of)
     tokens, rooms = set(), set()
     for kind, key in changed:
         if kind == "exit":
@@ -60,7 +60,7 @@ def wakes(changed, tx, got):
             tokens.add("cell:" + key)
             continue
         if kind == "entry":
-            entry_rooms, _space = ingest.entry_targets(tx, key, catalogue)
+            entry_rooms, _space = input_view.entry_targets(tx, key, catalogue)
             if entry_rooms is None:
                 return set(keys)
             rooms.update(entry_rooms)
@@ -77,7 +77,7 @@ def wakes(changed, tx, got):
             continue
         for direction in catalogue.rooms[rid]["exits"]:
             rooms.update(catalogue.keys[t] for t in catalogue.targets(rid, direction))
-    spaces = {space for key in rooms for space in ingest.spaces_of(tx.get(LAYOUT, key)) if space != WORLD}
+    spaces = {space for key in rooms for space in input_view.spaces_of(tx.get(LAYOUT, key)) if space != WORLD}
     rooms.update(tx.readers(LAYOUT, spaces))
     rooms.update(tx.readers(READS, tokens))
     return {k for k in rooms if k in keys or tx.made(NAME, k)}

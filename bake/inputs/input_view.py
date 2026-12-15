@@ -40,23 +40,20 @@ def spaces_of(view):
     return (view["space"],) if isinstance(view, dict) and view.get("space") else ()
 
 
-def space_entry_rooms(tx, entry_key, layouts=None):
+def space_entry_rooms(tx, entry_key):
     space = space_named(entry_key)
     if space is None or tx is None:
         return None
     if tx.get("entry", entry_key) is None:
         return None
-    if layouts is None:
-        tx.refresh_index("layout_room", spaces_of)
-        members = tx.readers("layout_room", (space,))
-    else:
-        members = {key for key, view in layouts.items() if space in spaces_of(view)}
+    tx.refresh_index("layout_room", spaces_of)
+    members = tx.readers("layout_room", (space,))
     if not members and tx.get("layout_space", space) is None:
         return None
     return members
 
 
-def entry_targets(tx, key, catalogue, layouts=None):
+def entry_targets(tx, key, catalogue):
     if is_found_fact(key):
         return set(), None
     named = room_named(key)
@@ -64,7 +61,7 @@ def entry_targets(tx, key, catalogue, layouts=None):
         return {catalogue.keys.get(catalogue.room_of_key(named), named)}, None
     space = space_named(key)
     if space is not None:
-        members = space_entry_rooms(tx, key, layouts)
+        members = space_entry_rooms(tx, key)
         if members is None:
             return None, None
         return {catalogue.keys.get(catalogue.room_of_key(m), m) for m in members}, space

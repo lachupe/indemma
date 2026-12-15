@@ -15,7 +15,7 @@ from xml.sax.saxutils import escape, quoteattr
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
-from bake.inputs import folk, ingest  # noqa: E402
+from bake.inputs import folk, ingest, input_view  # noqa: E402
 from bake.shared.store import Store  # noqa: E402
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import map_import  # noqa: E402
@@ -121,6 +121,18 @@ class Ingest(unittest.TestCase):
             got, _ = self.ingest()
             self.assertEqual(got.changed, [])
 
+    def test_reader_changes_only_revisit_their_own_inputs(self):
+        from bake.inputs import hand_layers, reading_store
+        from bake.shared import manifest
+        original = manifest.code_sha
+        for module, kind in ((hand_layers, "entry"), (reading_store, "reading")):
+            self.ingest()
+            with mock.patch.object(manifest, "code_sha", side_effect=lambda path: "edited" if path == module.__file__ else original(path)):
+                got, _ = self.ingest()
+                self.assertEqual(set(got.counts), {kind})
+                self.assertEqual(got.changed, [])
+                self.assertFalse(self.ingest()[0].counts)
+
     def test_layer_deletion_and_undo_visit_only_that_layer(self):
         rel = "data/overlays/place_culture.json"
         _, original = self.ingest()
@@ -179,7 +191,7 @@ class Ingest(unittest.TestCase):
             "data/overlays/found.json#facts#sky#mume:9001": "open", "data/overlays/found.json#facts#sky#mm:3": "roofed",
             "data/overlays/found.json#facts#masonry#mume:9001": {"drawer": "shell"},
             "data/overlays/found.json#facts#chamber#mume:9001": True, "data/overlays/found.json#facts#chamber#mm:3": True})
-        self.assertEqual({ingest.room_named(key) for key in found}, {"mume:9001", "mm:3"})
+        self.assertEqual({input_view.room_named(key) for key in found}, {"mume:9001", "mm:3"})
         facts["sky"]["mm:3"] = "underground"
         facts["chamber"].remove("mm:3")
         self.layer({"data/overlays/found.json": {"spaces": {}, "facts": facts}})
@@ -187,15 +199,15 @@ class Ingest(unittest.TestCase):
         self.assertEqual(sorted(got.changed), [("entry", "data/overlays/found.json#facts#chamber#mm:3"), ("entry", "data/overlays/found.json#facts#sky#mm:3")])
 
     def test_room_named_reads_the_room_of_a_rooms_entry_and_of_a_fact_entry_only(self):
-        self.assertEqual(ingest.room_named("data/overlays/place_culture.json#rooms#mume:9001"), "mume:9001")
-        self.assertEqual(ingest.room_named("data/overlays/found.json#facts#chamber#mm:3"), "mm:3")
-        self.assertTrue(ingest.is_found_fact("data/overlays/found.json#facts#chamber#mm:3"))
-        self.assertFalse(ingest.is_found_fact("data/overlays/place_culture.json#rooms#mume:9001"))
+        self.assertEqual(input_view.room_named("data/overlays/place_culture.json#rooms#mume:9001"), "mume:9001")
+        self.assertEqual(input_view.room_named("data/overlays/found.json#facts#chamber#mm:3"), "mm:3")
+        self.assertTrue(input_view.is_found_fact("data/overlays/found.json#facts#chamber#mm:3"))
+        self.assertFalse(input_view.is_found_fact("data/overlays/place_culture.json#rooms#mume:9001"))
         for other in ("data/overlays/found.json#spaces#space:a", "data/overlays/regions.json#areas#Testland", "data/overlays/regions.json#facts#a#b",
                       "data/overlays/regions.json#schema#="):
-            self.assertIsNone(ingest.room_named(other))
-        self.assertEqual(ingest.space_named("data/overlays/layout_hand.json#spaces#space:a"), "space:a")
-        self.assertIsNone(ingest.space_named("data/overlays/layout_hand.json#rooms#mume:9001"))
+            self.assertIsNone(input_view.room_named(other))
+        self.assertEqual(input_view.space_named("data/overlays/layout_hand.json#spaces#space:a"), "space:a")
+        self.assertIsNone(input_view.space_named("data/overlays/layout_hand.json#rooms#mume:9001"))
 
     def test_position_alone_never_reaches_people_or_props_but_an_older_change_survives(self):
         from bake.inputs import transform
