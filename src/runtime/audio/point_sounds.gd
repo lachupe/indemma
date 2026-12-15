@@ -24,6 +24,7 @@ const SIDES: Dictionary[String, Vector2] = {
 class Source:
 	var id: String = ""
 	var playing: String = ""
+	var path: String = ""
 	var at: Vector3 = Vector3.ZERO
 	var across: Vector3 = Vector3.ZERO
 	var along: Vector3 = Vector3.ZERO
@@ -55,6 +56,7 @@ class Voice:
 	var source: Source = null
 	var sound: String = ""
 	var path: String = ""
+	var ticket: SoundEngine.Request
 	var gain: float = 0.0
 	var want: float = 0.0
 	var from: Vector3 = Vector3.ZERO
@@ -89,8 +91,6 @@ var wanted_calls: Dictionary[String, Call] = {}
 var built_callers: Dictionary[String, float] = {}
 var built_stingers: Array[BedStingers.Stinger] = []
 var no_calls: Dictionary[String, Call] = {}
-var streams: Dictionary[String, AudioStream] = {}
-var asked: Dictionary[String, bool] = {}
 
 func _init(owner_engine: SoundEngine, contexts: Contexts, catalogue: SoundCatalogue = null, table: Variant = null) -> void:
 	name = "Points"
@@ -136,16 +136,20 @@ func heard(source: Source, ear: Vector3) -> float:
 
 func chosen(sources: Array[Source], ear: Vector3) -> Array[Source]:
 	var best: Dictionary[String, Source] = {}
+	var recordings: Dictionary[String, SoundCatalogue.Recording] = {}
 	for source: Source in sources:
-		var playing: String = sounds.playable(source.id)
-		if playing.is_empty() or sounds.emitter_of(source.id) != NEAREST:
+		if sounds.emitter_of(source.id) != NEAREST or heard(source, ear) <= 0.0:
 			continue
-		if heard(source, ear) <= 0.0:
+		if not recordings.has(source.id):
+			recordings[source.id] = engine.recording(sounds, source.id)
+		var recording := recordings[source.id]
+		if recording.id.is_empty():
 			continue
-		source.playing = playing
-		var kept: Source = best[playing] if best.has(playing) else null
+		source.playing = recording.id
+		source.path = recording.path
+		var kept: Source = best.get(source.playing)
 		if kept == null or source.nearest(ear).distance_squared_to(ear) < kept.nearest(ear).distance_squared_to(ear):
-			best[playing] = source
+			best[source.playing] = source
 	var out: Array[Source] = []
 	out.assign(best.values())
 	out.sort_custom(func(a: Source, b: Source) -> bool: return heard(a, ear) > heard(b, ear))
@@ -263,13 +267,13 @@ func hold(wanted: Array[Source]) -> void:
 			voice = free_voice(loops)
 			if voice == null:
 				continue
-			start(voice, source, sounds.path_of(playing), source.at, true)
-		else:
-			voice.source = source
-			if not source.spread() and not voice.to.is_equal_approx(source.at):
-				voice.from = voice.player.global_position
-				voice.to = source.at
-				voice.moved = 0.0
+			start(voice, source, true)
+			continue
+		voice.source = source
+		if not source.spread() and not voice.to.is_equal_approx(source.at):
+			voice.from = voice.player.global_position
+			voice.to = source.at
+			voice.moved = 0.0
 		voice.want = 1.0
 
 func voice_of(playing: String) -> Voice:
@@ -284,10 +288,11 @@ func free_voice(pool: Array[Voice]) -> Voice:
 			return voice
 	return null
 
-func start(voice: Voice, source: Source, path: String, at: Vector3, faded: bool) -> void:
+func start(voice: Voice, source: Source, faded: bool) -> void:
+	var at: Vector3 = source.at
 	voice.source = source
 	voice.sound = source.playing
-	voice.path = path
+	voice.path = source.path
 	voice.gain = 0.0 if faded else 1.0
 	voice.want = 1.0
 	voice.held = 0.0
@@ -296,21 +301,15 @@ func start(voice: Voice, source: Source, path: String, at: Vector3, faded: bool)
 	voice.moved = 1.0
 	voice.player.global_position = at
 	voice.player.stream = null
-	stream_of(path, sounds.looped(source.playing))
+	voice.ticket = engine.request(source.id, source.path, arrived.bind(voice))
+	engine.read_audio(voice.ticket)
 
-func stream_of(path: String, looped: bool) -> AudioStream:
-	if streams.has(path):
-		return streams[path]
-	if not asked.has(path):
-		asked[path] = true
-		KitLoad.late(path, arrived.bind(path, looped))
-	return streams.get(path)
-
-func arrived(got: Resource, path: String, looped: bool) -> void:
-	var stream: AudioStream = got as AudioStream
+func arrived(stream: AudioStream, voice: Voice) -> void:
+	if stream == null:
+		silence(voice)
+		return
 	if stream is AudioStreamOggVorbis:
-		(stream as AudioStreamOggVorbis).loop = looped
-	streams[path] = stream
+		(stream as AudioStreamOggVorbis).loop = sounds.looped(voice.sound)
 
 func call_round(ear: Vector3) -> void:
 	var wanted: Dictionary[String, Call] = no_calls if SoundMix.ambience_off(engine.settings) else calls_wanted()
@@ -319,10 +318,9 @@ func call_round(ear: Vector3) -> void:
 			due.erase(key)
 	for key: String in wanted:
 		var call: Call = wanted[key]
-		var playing: String = sounds.playable(call.id)
-		if playing.is_empty():
-			continue
 		if not due.has(key):
+			if sounds.playable(call.id).is_empty():
+				continue
 			due[key] = clock + TypedRead.num_of(call.wait.call())
 			continue
 		if clock < float(due[key]):
@@ -331,11 +329,15 @@ func call_round(ear: Vector3) -> void:
 		if voice == null:
 			continue
 		due[key] = clock + TypedRead.num_of(call.wait.call())
+		var recording := engine.recording(sounds, call.id, rng)
+		if recording.id.is_empty():
+			continue
 		var source := Source.new(call.id, call_place(ear, call), call.scale)
-		source.playing = playing
+		source.playing = recording.id
+		source.path = recording.path
 		source.gain = call.gain
 		source.span = call.span
-		start(voice, source, file_of(playing), source.at, call.span > 0.0)
+		start(voice, source, call.span > 0.0)
 
 func calls_wanted() -> Dictionary[String, Call]:
 	if is_same(built_callers, callers) and is_same(built_stingers, stingers):
@@ -371,10 +373,6 @@ func stinging(stinger: BedStingers.Stinger) -> Call:
 func wait_of(id: String) -> float:
 	var span: Array = TypedRead.arr(sounds.entry(id), "interval_s")
 	return rng.randf_range(TypedRead.num_of(span[0]), TypedRead.num_of(span[1])) if span.size() >= 2 else 0.0
-
-func file_of(id: String) -> String:
-	var held: PackedStringArray = sounds.files(id)
-	return sounds.folder.path_join(held[rng.randi_range(0, held.size() - 1)]) if not held.is_empty() else ""
 
 func call_place(ear: Vector3, call: Call) -> Vector3:
 	var bearing: float = rng.randf_range(0.0, TAU)
@@ -419,13 +417,17 @@ func sound(voice: Voice, ear: Vector3) -> void:
 	if voice.player.stream != null:
 		return
 	var looped: bool = sounds.looped(voice.sound)
-	var stream: AudioStream = stream_of(voice.path, looped)
+	var stream: AudioStream = voice.ticket.stream
 	if stream == null:
 		return
+	voice.ticket = null
 	voice.player.stream = stream
 	voice.player.play(rng.randf_range(0.0, stream.get_length()) if looped else 0.0)
 
 func silence(voice: Voice) -> void:
+	if voice.ticket != null:
+		voice.ticket.cancel()
+		voice.ticket = null
 	voice.player.stop()
 	voice.player.stream = null
 	voice.source = null

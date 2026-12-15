@@ -1,6 +1,24 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+class AudioWarnings extends Logger:
+	var count: int = 0
+
+	func _log_error(_function: String, _file: String, _line: int, code: String, rationale: String,
+			_editor_notify: bool, error_type: int, _script_backtraces: Array[ScriptBacktrace]) -> void:
+		if error_type == ERROR_TYPE_WARNING and ("bed.cave" in code or "bed.cave" in rationale):
+			count += 1
+
+class RefusingReader extends KitLoad.Reader:
+	func ask(_resolved: String) -> bool:
+		return false
+
+class DelayedEngine extends SoundEngine:
+	var waiting: Array[SoundEngine.Request] = []
+
+	func read_audio(ticket: SoundEngine.Request) -> void:
+		waiting.append(ticket)
+
 var PATH: String = test_path("audio-command-smoke.cfg")
 
 const SOUNDS: Dictionary = {
@@ -17,6 +35,9 @@ func run() -> void:
 	check_arguments()
 	check_pages()
 	await check_play_and_loops()
+	await check_failures()
+	await check_pending()
+	await check_refused_read()
 	await check_settings()
 	await check_action()
 	await check_silent()
@@ -79,11 +100,128 @@ func check_play_and_loops() -> void:
 		"the fifth loop is refused: %s" % fifth.text)
 	check(not audio.run("{stop} {bed.marsh}").bad and not engine.commands.looping("bed.marsh"), "stop ID stops that loop")
 	check(not audio.run("{loop} {weather.rain}").bad, "a stopped loop frees its place")
+	for count: int in range(engine.commands.once.size(), CommandVoices.SHOTS):
+		check(not audio.run("play bed.cave").bad, "a free one-shot slot accepts a command")
+	check(audio.run("play bed.cave").bad and engine.commands.once.size() == CommandVoices.SHOTS
+		and engine.commands.loops.size() == CommandVoices.LOOPS, "playing commands have separate shot and loop limits")
 	var listed: AudioCommand.Reply = audio.run("{list} {bed}")
 	check(not listed.bad and "bed.cave" in listed.text and not "weather.rain" in listed.text, "list FILTER lists the ids that hold it")
 	audio.run("{stop} {all}")
 	check(engine.commands.loops.is_empty() and engine.commands.once.is_empty(), "stop all stops every command's sound")
 	check(audio.run("{whistle}").bad, "an unknown #audio command is refused")
+	engine.queue_free()
+	await settle()
+
+func check_failures() -> void:
+	var pair: Array = made(false)
+	var audio: AudioCommand = pair[0]
+	var engine: SoundEngine = pair[1]
+	var voices: CommandVoices = engine.commands
+	voices.sounds = SoundCatalogue.shipped()
+	check(voices.sounds.files("music.zone").is_empty() and voices.sounds.playable("music.zone").is_empty(),
+		"dynamic area music has no recording in the sounds pack")
+	check(audio.run("loop music.zone").bad and audio.run("play music.zone").bad and "automatic" in audio.run("list music.zone").text,
+		"area music is identified and cannot be started as a command file")
+	voices.sounds = SoundCatalogue.new(SOUNDS.duplicate(true), "res://absent-sounds-pack")
+	check(audio.run("play note.hungry").bad and engine.failed_ids.is_empty(), "intended silence is not a failed load")
+	var warnings := AudioWarnings.new()
+	OS.add_logger(warnings)
+	check(audio.run("loop bed.cave").bad and audio.run("play bed.cave").bad and "missing" in audio.run("list bed.cave").text,
+		"missing files are reported for loops, shots and list")
+	var shots := ShotVoices.new(engine, voices.sounds)
+	engine.add_child(shots)
+	var shot := ShotVoices.Shot.new()
+	shot.id = "bed.cave"
+	shots.warm([shot.id])
+	check(not shots.play(shot) and shots.sounding() == 0, "missing shots take no voice")
+	var path: String = voices.sounds.path_of(shot.id)
+	check(shots.asked.has(path) and shots.asked[path].state == SoundEngine.Request.State.FAILED, "shot loading finishes on failure")
+	OS.remove_logger(warnings)
+	check(warnings.count == 1, "one diagnostic per failed id across voice types")
+	var layer := LoopVoices.new(engine, SoundMix.AMBIENCE, "Absent", voices.sounds.path_of)
+	engine.add_child(layer)
+	layer.fade.want("bed.field")
+	layer.tick(0.1, 1.0, 1.0, false)
+	check(layer.settled() and layer.fade.missing.has("bed.field") and layer.fade.holding("bed.field") < 0,
+		"an absent bed releases its fade slot")
+	voices.sounds.folder = SoundCatalogue.FILES
+	voices.sounds.sounds["weather.storm"]["files"] = ["absent.ogg"]
+	check("by weather.rain" in audio.run("list weather.storm").text and not audio.run("play weather.storm").bad,
+		"a missing recording can use its compatible fallback")
+	voices.stop_all()
+	voices.sounds.sounds["bed.cave"]["files"] = ["absent.ogg", "beds/cave.ogg"]
+	check(not audio.run("play bed.cave").bad and shots.play(shot), "commands and game shots can use an installed alternate take")
+	voices.stop_all()
+	voices.sounds = SoundCatalogue.new({"invalid": {"files": ["acoustics.json"]}}, "res://data/audio")
+	check(audio.run("play invalid").bad and engine.failed_ids.has("invalid"), "a real resource of the wrong type fails")
+	check(voices.pending.is_empty() and voices.once.is_empty() and voices.loops.is_empty(), "failed commands release every slot")
+	engine.queue_free()
+	await settle()
+
+func check_pending() -> void:
+	var engine := DelayedEngine.new(SoundSettings.new(PATH, false))
+	engine.silent = false
+	var voices := CommandVoices.new(engine, SoundCatalogue.new(SOUNDS.duplicate(true)))
+	engine.commands = voices
+	engine.add_child(voices)
+	root.add_child(engine)
+	for count: int in CommandVoices.SHOTS:
+		check(voices.start("bed.field", false) == CommandVoices.Start.LOADING, "a pending shot has a place")
+	check(voices.start("bed.field", false) == CommandVoices.Start.FULL and voices.once.size() == CommandVoices.SHOTS,
+		"pending shots count toward the command limit")
+	var first: SoundEngine.Request = engine.waiting[0]
+	first.finish(null)
+	check(voices.once.size() == CommandVoices.SHOTS - 1 and voices.start("bed.cave", false) == CommandVoices.Start.LOADING,
+		"a rejected read frees a command place")
+	var stream: AudioStream = load(voices.sounds.path_of("bed.cave")) as AudioStream
+	first.finish(stream)
+	check(first.state == SoundEngine.Request.State.FAILED and first.stream == null, "failure finishes only once")
+	voices.stop_all()
+	check(voices.start("bed.cave", true) == CommandVoices.Start.LOADING, "loops can wait for a read")
+	var old: SoundEngine.Request = engine.waiting.back()
+	voices.stop("bed.cave")
+	voices.start("bed.cave", true)
+	old.finish(stream)
+	check(old.state == SoundEngine.Request.State.CANCELLED and voices.loading("bed.cave") and voices.loops["bed.cave"].stream == null,
+		"an old completion cannot start a replacement for the same id")
+	var current: SoundEngine.Request = engine.waiting.back()
+	current.finish(stream)
+	current.finish(null)
+	check(current.state == SoundEngine.Request.State.LOADED and voices.pending.is_empty() and voices.loops["bed.cave"].stream != null,
+		"success finishes only once")
+	voices.stop_all()
+	var layer := LoopVoices.new(engine, SoundMix.AMBIENCE, "Delayed", voices.sounds.path_of)
+	engine.add_child(layer)
+	layer.fade.want("bed.cave")
+	layer.tick(0.1, 1.0, 1.0, false)
+	var previous: SoundEngine.Request = engine.waiting.back()
+	layer.fade.want("")
+	layer.tick(0.1, 1.0, 1.0, false)
+	layer.fade.want("bed.cave")
+	layer.tick(0.1, 1.0, 1.0, false)
+	var replacement: SoundEngine.Request = engine.waiting.back()
+	previous.finish(null)
+	check(previous.state == SoundEngine.Request.State.CANCELLED and not layer.settled() and layer.fade.missing.is_empty(),
+		"an old failure cannot settle a new fade in the same slot with the same file")
+	replacement.finish(stream)
+	check(layer.settled() and layer.fade.holding("bed.cave") >= 0, "the current fade settles on its own read")
+	engine.queue_free()
+	await settle()
+
+func check_refused_read() -> void:
+	var pair: Array = made(false)
+	var engine: SoundEngine = pair[1]
+	engine.commands.sounds = SoundCatalogue.new({"refused": {"files": ["points/forge.ogg"]}})
+	var reader := KitLoad.reader
+	var mode := KitLoad.mode
+	var pending := KitLoad.pending()
+	KitLoad.reader = RefusingReader.new()
+	KitLoad.mode = KitLoad.Mode.PLAY
+	var result := engine.commands.start("refused", true)
+	KitLoad.mode = mode
+	KitLoad.reader = reader
+	check(result == CommandVoices.Start.MISSING and engine.commands.pending.is_empty()
+		and engine.commands.loops.is_empty() and KitLoad.pending() == pending, "a refused threaded read leaves no callback or command")
 	engine.queue_free()
 	await settle()
 

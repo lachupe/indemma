@@ -33,14 +33,14 @@ func made_sounds() -> SoundCatalogue:
 func made_points() -> PointSounds:
 	var engine := SoundEngine.new(SoundSettings.new(PATH, false), true)
 	var points := PointSounds.new(engine, Contexts.new(), made_sounds(), {"points": {}})
-	root.add_child(points)
+	engine.add_child(points)
+	root.add_child(engine)
 	points.set_process(false)
 	points.rng.seed = 553
 	return points
 
 func drop(points: PointSounds) -> void:
 	points.engine.free()
-	points.queue_free()
 	await settle()
 
 func fires(points: PointSounds, ear: Vector3, seconds: float, seen: Dictionary) -> Array[Dictionary]:
@@ -160,7 +160,8 @@ func check_place() -> void:
 		var flat: float = Vector2(place.x - ear.x, place.z - ear.z).length()
 		var reach: Vector2 = Vector2(3.0, 9.0) if f["id"] == "pt.drip" else Vector2(12.0, 20.0)
 		within = within and flat >= reach.x - 0.001 and flat <= reach.y + 0.001 and is_equal_approx(place.y, ear.y)
-		within = within and (f["voice"] as Vector3).is_equal_approx(place)
+		var voice_at: Vector3 = f["voice"]
+		within = within and voice_at.is_equal_approx(place)
 		east += 1 if place.x > ear.x else 0
 		north += 1 if place.z < ear.z else 0
 	check(fired.size() > 50 and within, "every stinger's voice stands at its place, its row's near to far from the listener")
@@ -198,9 +199,9 @@ func check_place() -> void:
 				sided = sided and heard_right == (is_east if yaw == 0.0 else not is_east)
 			check(sided, "in %s person facing %s, a stinger east of the listener is heard on the %s" % [view,
 				"north" if yaw == 0.0 else "south", "right" if yaw == 0.0 else "left"])
+	engine.free()
 	rig.free()
 	fps.queue_free()
-	engine.queue_free()
 	await drop(points)
 
 func made_engine() -> SoundEngine:
@@ -260,6 +261,7 @@ func check_follows_bed() -> void:
 	fading.append_array(walk(engine, 4.0, seen))
 	check(fading.is_empty(), "no stinger starts on a bed that fades out")
 	check(walk(engine, 600.0, seen).is_empty(), "the field bed, with no stingers, plays none")
-	(engine.get_meta(&"window") as MapWindow).free()
-	engine.queue_free()
+	var window: MapWindow = engine.get_meta(&"window")
+	engine.free()
+	window.free()
 	await settle()

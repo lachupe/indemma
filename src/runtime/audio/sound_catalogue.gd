@@ -7,6 +7,13 @@ const NIGHT: String = ".night"
 const ON: String = "on"
 const PART: String = "."
 
+class Recording:
+	enum Kind { ZONE, SILENT, MISSING, FILE }
+
+	var kind: Kind = Kind.SILENT
+	var id: String = ""
+	var path: String = ""
+
 var sounds: Dictionary = {}
 var folder: String = FILES
 var heard: Dictionary[String, String] = {}
@@ -31,17 +38,38 @@ func entry(id: String) -> Dictionary:
 func files(id: String) -> PackedStringArray:
 	return TypedRead.strings(entry(id), "files")
 
-func playable(id: String) -> String:
+func dynamic_zone(id: String) -> bool:
+	return TypedRead.text(entry(id), "dynamic") == "zone"
+
+func resolve(id: String, available: Callable = Callable(), rng: RandomNumberGenerator = null) -> Recording:
+	var result := Recording.new()
 	var at: String = id
 	var seen: Dictionary[String, bool] = {}
 	while not at.is_empty() and has(at) and not seen.has(at):
-		if not same_kind(id, at):
-			return ""
-		if not files(at).is_empty():
-			return at
+		if dynamic_zone(at):
+			if at == id:
+				result.kind = Recording.Kind.ZONE
+			break
+		if at != id and not same_kind(id, at):
+			break
+		var takes: PackedStringArray = files(at)
+		var first: int = rng.randi_range(0, takes.size() - 1) if rng != null and takes.size() > 1 else 0
+		for offset: int in takes.size():
+			var path: String = folder.path_join(takes[(first + offset) % takes.size()])
+			if not available.is_valid() or available.call(path):
+				result.kind = Recording.Kind.FILE
+				result.path = path
+				result.id = at
+				return result
+			if result.path.is_empty():
+				result.kind = Recording.Kind.MISSING
+				result.path = path
 		seen[at] = true
 		at = TypedRead.text(entry(at), "fallback")
-	return ""
+	return result
+
+func playable(id: String) -> String:
+	return resolve(id).id
 
 func looped(id: String) -> bool:
 	return TypedRead.flag(entry(id), "loop")

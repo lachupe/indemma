@@ -2016,9 +2016,8 @@
    "loop": true,
    "source_first": "store pack zones (FEAT.439)",
    "status": "have",
-   "files": [
-    "zones pack"
-   ],
+   "dynamic": "zone",
+   "files": [],
    "bus": "music",
    "priority": 2,
    "spatial": "2d",
