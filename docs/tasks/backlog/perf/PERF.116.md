@@ -6,8 +6,10 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "879ab39480f5 2026-12-15"
+stage: "shots"
 branch: "perf/play-delays"
+stage_note: "landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # PERF.116 — Show recent command and output delays alongside frame and streaming activity in play

@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 54, gate 25, package 0, baking 0, shots 125, live 0, user 0 (204 in flight).
+Counts: fixing 54, gate 24, package 0, baking 0, shots 126, live 0, user 0 (204 in flight).
 
 ## fixing (54) — a worker is on it
 
@@ -63,7 +63,7 @@ Counts: fixing 54, gate 25, package 0, baking 0, shots 125, live 0, user 0 (204 
 - [MAPEDIT.1302](../../docs/tasks/backlog/mapedits/MAPEDIT.1302.md) the fireplace to the north is BROKEN. we need a proper model and no f… (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
 
-## gate (25) — branch waiting for or in the quick gate
+## gate (24) — branch waiting for or in the quick gate
 
 - [FIX.996](../../docs/tasks/backlog/fixes/FIX.996.md) macOS Intel release crashes at start-up in the shader warm-up (SIGILL… (open, P0) — claude/fix-996-patch-draw-bounded-09038f — no note
 - [FEAT.556](../../docs/tasks/backlog/features/FEAT.556.md) A Minimum graphics preset, applied before the first start on fragile… (needs-verification, P1) — claude/youthful-napier-987721 — no note
@@ -75,7 +75,6 @@ Counts: fixing 54, gate 25, package 0, baking 0, shots 125, live 0, user 0 (204 
 - [PERF.84](../../docs/tasks/backlog/perf/PERF.84.md) MapLayout reads rooms and spaces by key, lazily (open, P1) — perf/81-layout-by-key — no note
 - [PERF.111](../../docs/tasks/backlog/perf/PERF.111.md) Visible props stay on stand-ins after their models arrive, including… (open, P1) — perf/111-visible-props — Visible props and prefetch. Matched GPU and laptop timings remain open.
 - [PERF.112](../../docs/tasks/backlog/perf/PERF.112.md) Share frame time fairly between loaded models, rooms and nearby terra… (open, P1) — perf/112-play-budget — no note
-- [PERF.116](../../docs/tasks/backlog/perf/PERF.116.md) Show recent command and output delays alongside frame and streaming a… (needs-verification, P1) — perf/play-delays — no note
 - [FEAT.207](../../docs/tasks/backlog/features/FEAT.207.md) The land bake re-bakes only what an edit reaches: a hand edit's impac… (open, P2) — perf/bake-reach-1203 — no note
 - [FEAT.422](../../docs/tasks/backlog/features/FEAT.422.md) Release build: the first start compiles shaders for minutes behind a… (open, P2) — fix/821-start-round1 — no note
 - [FEAT.442](../../docs/tasks/backlog/features/FEAT.442.md) Newcomer guide: an illustrated wizard during the first shader compile… (open, P2) — feat/guide-shell-442 — slice 1: shell and walk; needs the user's look
@@ -99,7 +98,7 @@ none
 
 none
 
-## shots (125) — landed, awaiting picture verification or the recorded prove_by checks
+## shots (126) — landed, awaiting picture verification or the recorded prove_by checks
 
 - [FIX.1087](../../docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it… (needs-verification, P0) — fix/release-map-shape — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1090](../../docs/tasks/backlog/fixes/FIX.1090.md) place_people_drawn_smoke recomputed a face's kit with the GDScript mi… (needs-verification, P0) — fix/release-map-shape — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -175,6 +174,7 @@ none
 - [PERF.78](../../docs/tasks/backlog/perf/PERF.78.md) Cave shell: tasks read back from the piece store, and the largest tas… (needs-verification, P1) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.93](../../docs/tasks/backlog/perf/PERF.93.md) A failed release bake resumes at its failed step (needs-verification, P1) — feat/bake-resume — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.98](../../docs/tasks/backlog/perf/PERF.98.md) House, entrance and landmark models load and draw first: they are see… (needs-verification, P1) — perf/house-models-first — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [PERF.116](../../docs/tasks/backlog/perf/PERF.116.md) Show recent command and output delays alongside frame and streaming a… (needs-verification, P1) — perf/play-delays — landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FEAT.434](../../docs/tasks/backlog/features/FEAT.434.md) Inventory and character sheet laid out by task (dialogs review page 4) (needs-verification, P2) — no branch — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.456](../../docs/tasks/backlog/features/FEAT.456.md) One line engine: recognise MUME's messages, the player's rules (#acti… (needs-verification, P2) — no branch — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.481](../../docs/tasks/backlog/features/FEAT.481.md) Transcript mode: a full-screen transcript over the room view, the HUD… (needs-verification, P2) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
