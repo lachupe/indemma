@@ -39,6 +39,12 @@ the existing backlog. [ADR 0371](../adr/0371-refine-and-independently-review-eve
 requires topic and ticket acceptance criteria, risk-based tests and independent review for all new work.
 Use [the ticket procedure](../agents/issue-tracker.md). A fresh session may use the same available model.
 
+## Worker tests (2026-12-15)
+
+[ADR 0378](../adr/0378-a-one-minute-worker-gate-with-broader-checks-at-landing-and-in-the-ver.md) targets one minute for the worker gate.
+Use the worker result for handover. The coordinator runs the broader gate on the merge and the full verifier
+covers distant consumers of visual prop edits. See [tests and gates](../manual/tests-and-gates.md).
+
 ## Session coordination
 
 Start from [AGENTS.md](../../AGENTS.md) and `tools/status.py brief`. Use the board for messages and the

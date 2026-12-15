@@ -2,12 +2,13 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 source tools/machine.sh
-base="" map="" nocache=() named=() extra=() fetch=1 auto=0 dry=0 record_main=0
+base="" map="" nocache=() named=() extra=() fetch=1 auto=0 dry=0 record_main=0 landing=0
 for argument in "$@"; do
   case "$argument" in
     --base=*) base="${argument#--base=}" ;;
     --no-fetch) fetch=0 ;;
     --auto) auto=1 ;;
+    --landing) landing=1 ;;
     --dry-run) auto=1 dry=1 ;;
     --record-main) record_main=1 ;;
     --add-test=*) name="${argument#--add-test=}"; extra+=("$(basename "${name%.gd}")") ;;
@@ -81,16 +82,34 @@ if (( record_main )); then
   exit 0
 fi
 echo "quick_gate: $(grep -c . "$out/changed.txt") files changed against $(git rev-parse --short "$base")"
-echo "quick_gate: $(python3 -m bake.needs 2>&1 | tail -n 1)"
 status=0 checks_bad=0 bad_checks=()
-phase="${GATE_PHASE:-}"; unset GATE_PHASE
+phase="${GATE_PHASE:-}"
+[[ -z "${GATE_MAIN_REF:-}$phase" ]] || landing=1
+unset GATE_PHASE GATE_MAIN_REF
+(( auto )) && landing=1
+scope=()
+if (( landing )); then
+  scope=(--landing)
+  echo "quick_gate: landing selection"
+elif (( ${#named[@]} == 0 )); then
+  echo "quick_gate: worker selection (target 60 s). Integration, architecture and map checks run at landing. Full suites run in the verifier."
+fi
 source tools/lib/gate_phase.sh
 
-needs_bake="" bake_reds=()
+needs_bake="" bake_reds=() needs_pid=""
 if [[ -z "$phase" && -f bake/needs.py ]]; then
-  python3 -m bake.needs > "$out/needs.txt" 2>&1
-  (( $? == 1 )) && needs_bake="$(tail -n 1 "$out/needs.txt")"
+  python3 -m bake.needs > "$out/needs.txt" 2>&1 &
+  needs_pid=$!
 fi
+finish_checks() {
+  wait "$lint_pid" || { status=1; checks_bad=1; bad_checks+=(gdlint); }
+  [[ -n "$needs_pid" ]] || return 0
+  wait "$needs_pid"
+  local result=$?
+  needs_pid=""
+  echo "quick_gate: $(tail -n 1 "$out/needs.txt")"
+  if (( result == 1 )); then needs_bake="$(tail -n 1 "$out/needs.txt")"; fi
+}
 stopped_red() {
   if [[ "$2" == 124 || ( "$2" == 137 && "$3" == *TIMEOUT* ) ]]; then
     echo "quick_gate: TIMED OUT: $1 (exit $2: ran over its limit; may be the branch's: run it alone)"
@@ -148,19 +167,26 @@ done < "$checks"
 (( syntax_bad == 0 )) || { status=1; checks_bad=1; bad_checks+=(syntax); }
 echo "quick_gate: syntax: $syntax_count changed scripts, $syntax_bad broken"
 
-grep -E '\.gd$' "$checks" > "$out/lint-files.txt"
-if [[ ! -f tools/gdlint_check.py ]]; then
-  :
-elif grep -qxE 'gdlintrc|tools/gdlint_(check\.py|baseline\.json)' "$checks"; then
-  python3 tools/gdlint_check.py check > "$out/gdlint.txt" 2>&1 || { status=1; checks_bad=1; bad_checks+=(gdlint); }
+check_lint() {
+  local files=() result=0
+  grep -E '\.gd$' "$checks" > "$out/lint-files.txt"
+  [[ -f tools/gdlint_check.py ]] || return 0
+  if ! grep -qxE 'gdlintrc|tools/gdlint_(check\.py|baseline\.json)' "$checks"; then
+    if [[ ! -s "$out/lint-files.txt" ]]; then
+      echo "quick_gate: gdlint: no script changed"
+      return 0
+    fi
+    files=("--files-from=$out/lint-files.txt")
+  fi
+  python3 tools/gdlint_check.py check "${files[@]}" > "$out/gdlint.txt" 2>&1 || result=1
   sed 's/^/quick_gate: /' "$out/gdlint.txt"
-elif [[ -s "$out/lint-files.txt" ]]; then
-  python3 tools/gdlint_check.py check "--files-from=$out/lint-files.txt" > "$out/gdlint.txt" 2>&1 || { status=1; checks_bad=1; bad_checks+=(gdlint); }
-  sed 's/^/quick_gate: /' "$out/gdlint.txt"
-  python3 tools/gdlint_check.py format "--files-from=$out/lint-files.txt" 2>&1 | sed 's/^/quick_gate: /'
-else
-  echo "quick_gate: gdlint: no script changed"
-fi
+  if (( ${#files[@]} )); then
+    python3 tools/gdlint_check.py format "${files[@]}" 2>&1 | sed 's/^/quick_gate: /'
+  fi
+  return "$result"
+}
+check_lint &
+lint_pid=$!
 
 if [[ "$phase" != after ]]; then
   mapfile -t need_uids < <(python3 tools/uid_check.py "--base=$base")
@@ -171,7 +197,7 @@ if [[ "$phase" != after ]]; then
       echo "quick_gate: ${#absent_uids[@]} new script(s) have no .uid yet: importing once to generate it"
       flock .godot/import.lock tools/godot_slot.sh --exclusive ./run.sh --headless --import > "$out/uid-import.log" 2>&1
       import_code=$?
-      (( import_code == 75 )) && { echo "quick_gate: NO SLOT (not a failure; run it again)"; exit 75; }
+      (( import_code == 75 )) && { finish_checks; echo "quick_gate: NO SLOT (not a failure; run it again)"; exit 75; }
       (( import_code == 0 )) || echo "quick_gate: WARN: the import failed ($import_code); $out/uid-import.log"
     fi
     echo "quick_gate: FAILED: ${#need_uids[@]} new or renamed script(s) without a tracked .uid. Commit each with its script:"
@@ -192,7 +218,7 @@ fi
 
 python_pid="" modules=()
 if (( ${#named[@]} == 0 )) && [[ -s "$out/changed.txt" ]]; then
-  if python3 tools/pick_tests.py --python-modules "--files-from=$out/changed.txt" > "$out/python-modules.txt" 2> "$out/python-pick.log"; then
+  if python3 tools/pick_tests.py --python-modules "${scope[@]}" "--base=$base" "--files-from=$out/changed.txt" > "$out/python-modules.txt" 2> "$out/python-pick.log"; then
     mapfile -t modules < "$out/python-modules.txt"
     kept=(); for m in "${modules[@]}"; do in_phase "$m" && kept+=("$m"); done; modules=("${kept[@]}")
     sed 's/^/quick_gate: /' "$out/python-pick.log"
@@ -228,7 +254,7 @@ if (( ${#modules[@]} )); then
 fi
 
 tests=("${named[@]}")
-nightly_left=()
+nightly_left=() landing_left=()
 if (( ${#named[@]} == 0 )); then
   if grep -q -E '(\.gd$|^project\.godot$)' "$out/changed.txt"; then tests+=(scripts_compile_smoke); fi
   while read -r path; do
@@ -236,14 +262,24 @@ if (( ${#named[@]} == 0 )); then
     name="$(basename "$path" .gd)"
     if awk -v n="$name" '$1 == n && ($2 == "nightly" || $2 == "live" || $2 == "parked" || $2 == "capture") { found = 1 } END { exit !found }' tests/tiers.txt; then
       nightly_left+=("$name")
+    elif (( ! landing )) && { [[ "$name" == architecture_smoke ]] || reads_world "$name"; }; then
+      landing_left+=("$name")
     else
       tests+=("$name")
     fi
   done < "$out/changed.txt"
   if grep -q -E '(\.gd$|^project\.godot$|^(data|tests)/.*\.json$)' "$out/changed.txt"; then
-    while read -r name; do
-      [[ -n "$name" && -f "tests/$name.gd" ]] && tests+=("$name")
-    done < <(python3 tools/pick_tests.py --always)
+    if (( landing )); then
+      while read -r name; do
+        [[ -n "$name" && -f "tests/$name.gd" ]] && tests+=("$name")
+      done < <(python3 tools/pick_tests.py --always)
+    elif [[ -f tests/overlay_source_smoke.gd ]] && grep -qE '(\.gd$|^project\.godot$|^data/overlays/)' "$out/changed.txt"; then
+      tests+=(overlay_source_smoke)
+    fi
+  fi
+  if grep -qxF data/props/rules.json "$out/changed.txt"; then
+    tests+=(prop_footprint_smoke)
+    (( landing )) && tests+=(props_smoke)
   fi
   tests+=("${extra[@]}")
 fi
@@ -252,6 +288,9 @@ if (( ${#named[@]} == 0 )); then
   kept=(); for t in "${tests[@]}"; do in_phase "$t" && kept+=("$t"); done; tests=("${kept[@]}")
 fi
 [[ -z "$phase" ]] || echo "quick_gate: phase $phase: ${#modules[@]} Python modules, ${#tests[@]} Godot tests"
+for name in "${landing_left[@]}"; do
+  printf '%s\n' "${tests[@]}" | grep -qxF "$name" || echo "quick_gate: $name runs at landing"
+done
 for name in "${nightly_left[@]}"; do
   printf '%s\n' "${tests[@]}" | grep -qxF "$name" || echo "quick_gate: $name is in the nightly, live, capture or parked tier: not run unless named"
 done
@@ -260,6 +299,7 @@ if (( ${#tests[@]} )); then
   jobs="$(gate_jobs)"
   tests/run_all.sh --jobs="$jobs" "--out=$out/tests" ${map:+"$map"} "${nocache[@]}" "${tests[@]}" > "$out/run_all.log" 2>&1
   godot_code=$?
+  finish_checks
   awk '{ print "quick_gate:   " $0 }' "$out/tests/results.txt" 2>/dev/null
   while read -r name code rest; do
     log="$out/tests/${name%%@*}.log"
@@ -287,7 +327,8 @@ if (( ${#tests[@]} )); then
     done < "$out/tests/results.txt"
   fi
 else
-  echo "quick_gate: tests: none changed, none named, no script or data changed"
+  finish_checks
+  echo "quick_gate: no Godot tests selected"
 fi
 touch "$out/godot.done"
 
@@ -318,7 +359,8 @@ if (( godot_code != 0 && godot_code != 75 )); then status=1; fi
 
 if (( status == 0 && godot_code == 75 )); then status=75; fi
 wall=$(( $(date +%s) - began ))
-plan_kind=manual
+plan_kind=worker
+(( landing )) && plan_kind=landing
 if (( ${#named[@]} )); then
   plan_kind=named
 elif (( auto )); then

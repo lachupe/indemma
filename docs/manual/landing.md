@@ -43,7 +43,9 @@ tools/land.sh --session="RC: x" --gate --dry-run           # merge and test, sto
 tools/land.sh --session="RC: x" --gate --mmapper=db/foo    # MMapper branch db/foo onto the target first (below)
 ```
 
-**Two modes.** `--gate` runs `quick_gate.sh` on the merge result. `--no-tests` lands what was gated: it reads
+**Two modes.** `--gate` runs the broader landing selection on the merge result (ADR 0378).
+A worker pass is sufficient for handover only. For code, `--no-tests` requires a full gate record
+such as one from `tools/quick_gate.sh --landing`. It reads
 `<git common dir>/gate-results/<tip sha>.json` (which `quick_gate.sh` left for the branch tip) and refuses (exit 5, naming
 the wanted record) when there is none, when the gate did not pass or when it was made on a dirty tree; a diff of text only
 (`*.md`, `docs/`, symlinks such as the `.agents/skills` links) needs none. Both modes keep the queue and the readiness check. In both modes a gate red on tests alone, every one of them red in main's stored result too, passes and is named in the log, `ACCEPTED shared red: <test> (main <sha>)` (`tools/gate_results.py accept`, ADR 0285); a new red, a failed check other than the tests, or no stored result of main still stops it. Use `--wait=MIN`, `--queue-wait=MIN` or `--after-package=MIN` for waits.
@@ -285,7 +287,7 @@ The standing rules behind the skill indemma-run-batch (moved from AGENTS.md, 202
 **For**: report branch, SHA and gate evidence so the integrator can land without asking.
 
 ```
-tools/quick_gate.sh editor_smoke            # once, on the committed tree
+tools/quick_gate.sh --add-test=editor_smoke  # worker gate plus the editor check
 tools/handover_check.sh --what="FEAT.80 mput in worlds" --left="a look in the live editor"
 git push -u origin feat/my-edits
 ```

@@ -143,7 +143,7 @@ def check_gate(root: Path) -> tuple[str | None, dict]:
     if not path.is_file():
         return f"no gate record for HEAD {head[:9]}: run tools/quick_gate.sh on this commit", {}
     record = json.loads(path.read_text())
-    ok, reasons = gate_results.accepted(record)
+    ok, reasons = gate_results.accepted(record, handover=True)
     if not ok:
         return f"the gate for HEAD did not pass: {'; '.join(reasons)}", record
     return None, record

@@ -21,9 +21,24 @@ Policy: [AGENTS.md, Verify](../../AGENTS.md#verify). Machine limits (slots, jobs
 
 ## quick_gate.sh (the worker's one gate)
 
-**For**: all a session runs before a hand-over: JSON parses, every script compiles, the Python modules the change
-needs (those whose imports, runs or written paths reach a changed file: `tools/pick_tests.py --python-modules --explain
---files=...` says why; run by `tools/py_tests.sh`, a process per module; a module of the preflight tier that already passed on this same clean tree is not run again), the tests the branch changed or you name, the always pair (architecture, overlay sources), no untracked `.uid`.
+Aim for one minute of feedback on the worker branch (ADR 0378). The gate waits for all selected checks.
+A clean pass qualifies for handover. Use the broader gate on the merge for landing.
+
+| Where | Python | Godot |
+|---|---|---|
+| Worker | Edited short tests, direct imports, exact file references and literal guards | Compile scripts on GDScript or project edits, check overlay sources on those or overlay JSON edits, run changed fast smokes except architecture, and check edge footprints on prop rule edits |
+| Landing | Expand imports, folder references, scans and wildcard guards. Include affected integration suites, slot users and world readers | Add architecture and overlay checks on script, project or data/test JSON changes, changed map smokes, prop placement on rule edits and the package's requested tests |
+| Full verifier | Regular Python suite including distant readers of prop transforms | Broad fast and map coverage. Nightly, live, capture and parked tiers have separate entry points |
+
+The worker also checks JSON, Python and shell syntax, lint and script UIDs. It runs Python alongside Godot.
+Modules marked `# reads: world` or `# runs: godot` and the expensive suites in `tests/landing_python.txt`
+wait for landing when selected. The landing can reuse preflight passes on the same clean tree.
+
+A change confined to numeric `yaw`, `width`, `height`, `dx`, `dy` or `dz` fields of pieces in
+`data/props/rules.json` keeps direct readers and their immediate tests, scans and guards at landing.
+Modules outside the regular verifier suite keep transitive selection. Structural changes, an unknown baseline
+and other files in the same diff retain normal expansion. `prop_footprint_smoke` checks the real models
+without loading the map. The landing adds `props_smoke` against the world.
 
 `PY_TEST_TIMEOUT` gives each Python module 300 seconds by default. Modules marked `# runs: godot` use
 `tools.python_test_timeout.run_godot()` for synchronous commands that acquire a slot through `tools/godot_slot.sh`.
@@ -32,6 +47,7 @@ The Python timer pauses for those calls. The slot separately limits queue wait a
 
 ```
 tools/quick_gate.sh                          # what the branch changed against origin/main
+tools/quick_gate.sh --landing                  # reproduce broader selection without baking
 tools/quick_gate.sh --add-test=clashes_smoke    # normal gate plus this smoke
 tools/quick_gate.sh editor_smoke clashes_smoke   # partial, only these smokes plus file checks
 tools/quick_gate.sh --auto --dry-run         # prints the tests tools/gate_auto.py would choose; runs nothing
@@ -94,8 +110,10 @@ write data/world (steps unlink their own files before writing); a capture is off
 
 ```
 tools/pick_tests.py --covers=src/runtime/features/edit/geometry_ops.gd
-tools/pick_tests.py --explain          # the tests the branch's diff would get, and why
-tools/pick_tests.py --always           # the fixed pair every gate adds
+tools/pick_tests.py --explain          # broader smoke suggestions for the branch
+tools/pick_tests.py --always           # fixed landing pair for scripts, project or JSON
+tools/pick_tests.py --python-modules --explain --files=data/props/rules.json
+tools/pick_tests.py --python-modules --landing --base=origin/main --explain --files=data/props/rules.json
 ```
 
 **See**: `# src/runtime/features/edit/geometry_ops.gd: 244 smokes; method: static`, then `name  static|recorded  N steps`, the
