@@ -11,14 +11,16 @@ server has to change.
 Indemma is in **alpha**: the first releases are test releases. Expect rough places, missing models and the odd wrong
 wall, and please report them (below).
 
-This repository is the game. Beside it:
+This repository holds the game and its [map seed](docs/current/map-seed.md).
+See [where files go](docs/manual/store-and-machine.md#where-a-file-goes) for the development setup.
 
 | Repository | What it is |
 |---|---|
 | [lachupe/indemma-libs](https://github.com/lachupe/indemma-libs) | The shared C++ core: MMapper's core without its GUI, MUME's text parsing and the frontend protocol. Built into the game, and into our MMapper fork |
 | [lachupe/MMapper](https://github.com/lachupe/MMapper), branch `mume3d` | Our fork of [MUME/MMapper](https://github.com/MUME/MMapper) with the endpoint Indemma connects to. Needed only to play beside your own client |
-| `indemma-store` (private) | The large files kept out of this repository: the map, the heights and land inputs, the model packs, the baked world |
+| `indemma-store` (private) | Asset packs, map exports for import, terrain inputs and the baked world |
 | `indemma-knowledge` (private) | The studies behind the data: readings of MUME's rooms, censuses, proposals and the prompts that made them |
+| `indemma-status` (private) | Development board events, messages and machine snapshots |
 
 ## Playing
 
@@ -127,10 +129,9 @@ Godot 4.7.2, typed GDScript and a small C++ library (`native/`). Decisions are r
 The source of the game is this repository. MMapper's libraries (the core, the text parser, the protocol) are in
 [lachupe/indemma-libs](https://github.com/lachupe/indemma-libs), checked out beside this one.
 
-A checkout alone does not start the game yet. The map, the baked world and the art packs are kept in separate store
-repositories, and only part of them may be published (several art packs forbid sharing their files). The open stores
-are being split out ([ADR 0193](docs/adr/0193-the-store-splits-into-a-library-and-a-release-store-flagged-by-code-pa.md));
-until then a full build needs access to the private store. With it ([setup](docs/setup.md)), and Godot 4.7.2 (`GODOT_BIN`,
+The text map is tracked in `data/map/`. The baked world and large art packs come from the private store.
+The public asset split is planned ([ADR 0198](docs/adr/0198-the-open-release-assets-go-to-a-public-repository-closed-packs-to-a-pr.md)).
+For now a full build needs access to the private store. With it ([setup](docs/setup.md)), and Godot 4.7.2 (`GODOT_BIN`,
 else `machine.conf`, else `godot`/`godot4` on PATH):
 
 ```bash

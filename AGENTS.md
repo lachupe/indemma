@@ -73,10 +73,11 @@ The user, 2026-12-05: "Setup a general rule - no comments in the code." and "Do 
 - Godot 4.7.2, typed GDScript (C++ GDExtension only for optimization); Forward+, Mobile, Compatibility. No addons in what the
   game runs or ships; a tool that helps debug or test may be added if it never ships and needs no editor for any test
   ([ADR 0220](docs/adr/0220-addons-only-for-debugging-and-testing.md)).
-  MUME parsing lives in sibling MMapper and arrives as `MMapper.*` packages
-  ([spec](docs/specs/mmapper_frontend_protocol_spec.md)); read its `AGENTS.md` before editing it.
-- MMapper owns the integer grid and room graph; float coordinates and local spaces live here. Authored changes are
-  reversible overlay entries with provenance; every prop keeps its reason.
+  MUME text parsing and the protocol live in the shared C++ libraries, used by the embedded core and
+  the separate MMapper fork. See the [protocol contract](docs/specs/mmapper_frontend_protocol_spec.md).
+  Read the target repository's instructions before editing it.
+- Indemma owns the [room and exit seed](docs/current/map-seed.md) in `data/map/` (ADR 0265).
+  MMapper exports are import inputs. Keep 3D placement and visual overrides in the overlay layers with provenance.
 - Use typed contexts, `Protocol`, `Grid`, `MaterialLibrary`, `LayoutPipeline`; `tests/architecture_smoke.gd` enforces
   `tests/architecture_allowlist.json`. Folders by who runs the code: `bake/`, `src/shared/<layer>/`,
   `src/runtime/<layer>/`, `tools/` ([architecture](docs/current/architecture.md#layers)).
@@ -88,9 +89,8 @@ The user, 2026-12-05: "Setup a general rule - no comments in the code." and "Do 
   a freeware"); record the source URL and fetch date beside the data. Commercial packs are not community data.
 - Record asset provenance; flag redistribution limits before committing a pack (the user checks licensing). Models:
   [model process](docs/current/model-process.md); catalogues, reuse first: [catalogue index](docs/current/assets-and-models.md#catalogues).
-- Where a file goes ([ADR 0096](docs/adr/0096-knowledge-repo-is-the-shareable-study-base.md), skill indemma-where-files-go):
-  what the game, bake or tools read stays in Indemma; studies go to indemma-knowledge; a command can remake it →
-  `storage/`; it cost money or the user's time → `keep/` (delete nothing there).
+- Use the [repository and storage guide](docs/manual/store-and-machine.md#where-a-file-goes) and skill
+  indemma-where-files-go. Preserve irreplaceable sources in `keep/` and use `storage/` for scratch.
 
 ## Verify
 

@@ -210,8 +210,8 @@ A join case: `MUME_BAKE_JOIN_CASE=<new folder>` on a bake makes the planes stage
 
 | Input | Where from | Read by |
 |---|---|---|
-| The map | `--map`, default `default_map()`: `map.conf`, which is `store_paths.map_path()` (`MUME_MAP`, else the store's `maps/current.txt`) | `read_map()` |
-| Arda: `arda-dem/` and `me-gis/` | The store's `arda/`, copied by `tools/store.sh pull` to `bake.json`'s `default_root` beside the main checkout; `--arda DIR` overrides | `arda_dem()`, `read_shp()` |
+| The map | `--map`, default `default_map()`: `map.conf`, which is `store_paths.map_path()` (`MUME_MAP`, else the tracked seed in `data/map/`) | `read_map()` |
+| Arda: `arda-dem/` and `me-gis/` | Use `python3 tools/store_paths.py arda`. The store's `arda/` takes precedence over the pulled copy. `--arda DIR` overrides | `arda_dem()`, `read_shp()` |
 | The client's spaces, positions, rects, paths | `data/overlays/found.json` section `bake` (`found bake-input`); `--spaces FILE` wins | `client_spaces()`, `bake_paths()` |
 | Settle finds | the settle input made by `bake/room_rules/settle_input.py` from step `3l` and `3r` pieces | `fine_stage()`, story |
 | Ledge courses | the `ledge_course` pieces of release step 6w (`bake/ways/ledge_courses.py`), read with `--ledges` (optional) | `surface_bake.notch_ledges()` |

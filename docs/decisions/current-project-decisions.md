@@ -35,9 +35,9 @@ Evidence: [archived plan and geometry backlog](../history/todo-before-2026-10-12
 
 ## Map truth, coordinates and editing
 
-ADRs: [0009](../adr/0009-mmapper-owns-the-grid.md), [0010](../adr/0010-edits-are-overlay-entries.md), [0002](../adr/0002-space-is-a-local-frame.md), [0017](../adr/0017-one-baked-height-field.md), [0018](../adr/0018-no-storeys-for-outdoor-heights.md).
+ADRs: [0265](../adr/0265-the-map-is-our-own-text-seed-in-git-mmapper-s-export-is-an-import-into.md), [0010](../adr/0010-edits-are-overlay-entries.md), [0002](../adr/0002-space-is-a-local-frame.md), [0017](../adr/0017-one-baked-height-field.md), [0018](../adr/0018-no-storeys-for-outdoor-heights.md).
 
-- MMapper owns the integer grid and room graph. Intentional hand-flattened subareas
+- The [map seed](../current/map-seed.md) owns integer coordinates, rooms and exits. Intentional hand-flattened subareas
   remain intentional. Float placement, local frames, scaling and 3D presentation
   belong in Indemma; do not merge the abandoned MMapper float-layout experiment or
   integer reshaper as a shortcut.
@@ -198,9 +198,9 @@ Evidence: [archived standing rules](../history/todo-before-2026-10-12.md#rules-e
 
 ## MUME boundary and durable state
 
-ADRs: [0009](../adr/0009-mmapper-owns-the-grid.md), [0034](../adr/0034-one-mmapper-version.md), [0001](../adr/0001-gags-in-a-client-engine.md), [0120](../adr/0120-mmapper-flags-are-game-facts.md), [0121](../adr/0121-mume-parsing-and-commands-live-in-mmapper.md), [0122](../adr/0122-every-mume-reply-may-be-paged.md), [0123](../adr/0123-affects-tracked-from-their-messages.md).
+ADRs: [0265](../adr/0265-the-map-is-our-own-text-seed-in-git-mmapper-s-export-is-an-import-into.md), [0034](../adr/0034-one-mmapper-version.md), [0001](../adr/0001-gags-in-a-client-engine.md), [0120](../adr/0120-mmapper-flags-are-game-facts.md), [0121](../adr/0121-mume-parsing-and-commands-live-in-mmapper.md), [0122](../adr/0122-every-mume-reply-may-be-paged.md), [0123](../adr/0123-affects-tracked-from-their-messages.md).
 
-MUME parsing lives in MMapper and reaches the client through documented `MMapper.*`
+The shared C++ libraries parse MUME text for both hosts. The client receives documented `MMapper.*`
 packages; consume additions with labelled stubs if their feature comes later.
 Protocol capabilities distinguish older servers from unavailable gameplay facts.
 Affects are tracked from up/down/refresh messages, not invented durations; character
@@ -217,21 +217,11 @@ Evidence: [protocol](../specs/mmapper_frontend_protocol_spec.md),
 
 ## Repositories and where files live
 
-ADRs: [0024](../adr/0024-raw-sources-in-keep.md), [0094](../adr/0094-knowledge-repo-holds-knowledge.md), [0096](../adr/0096-knowledge-repo-is-the-shareable-study-base.md).
-
-- **indemma**: what the game, the bake and the tools read; tickets (`docs/tasks/backlog`, `TODO.md`); ADRs; Indemma's own
-  engineering docs and studies (performance, bake, rendering).
-- **indemma-knowledge**: the shareable base of game and lore studies — how each was done (question, method, prompts),
-  what came out (results, overviews, write-ups) and finding pictures; picture batch prompts (`generations/`). A study
-  goes there from its start and must make sense to a reader outside the project.
-- **indemma-store**: release and runtime files only.
-- **keep/** (Arch desktop, backed up by hand): what cost money or the user's time and cannot be remade (sources,
-  picture inboxes, rejects, files over 95 MB). **storage/**: what a command can make again (scratch).
-- Finished run output (map-edit batches, before/after censuses, manifests) is not kept; its finding goes into the
-  study, the ticket or the overlay entry's origin. Older provenance strings in `data/` that cite docs/image-batches/,
-  docs/gem-studies/ or docs/statues/ (the old folders) now resolve in indemma-knowledge (`generations/image-batches/`,
-  `readings/gem-studies/`, `proposals/statues/`).
-- Open: whether the ticket records move to an agent ticket tool such as beads (they stay in Indemma either way).
+Follow the [repository and storage guide](../manual/store-and-machine.md#where-a-file-goes).
+Tickets stay in Indemma. Events and messages go to the board (ADR 0306). Knowledge stays private
+and whole (ADR 0141). Older provenance in `data/` may name the old image-batches, gem-studies or
+statues folders. Look in the knowledge repository under `generations/image-batches/`,
+`readings/gem-studies/` or `proposals/statues/` respectively.
 
 ## Pending choices and conflicts are not accepted defaults
 

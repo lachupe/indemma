@@ -12,14 +12,18 @@ description: >-
 
 Runs: this session ([agent workflow, "Fresh agents and models"](../../../docs/agent-workflow.md#fresh-agents-and-models)).
 
-The rule: ADR 0096 (docs/adr/0096-knowledge-repo-is-the-shareable-study-base.md), docs/manual/store-and-machine.md "Where a file goes"; the folders: indemma-knowledge `README.md` "Where things live" and `keep/README.md` (`tools/store_paths.py keep|knowledge|storage` print the paths here).
+Use [where a file goes](../../../docs/manual/store-and-machine.md#where-a-file-goes) for the repository,
+its owner and the command that locates it. Check the destination branch before writing.
 
-Ask in this order; the first yes decides:
-1. **Does the game, the bake or a tool read it?** → Indemma (git): `data/`, `src/`, `bake/`, `tools/`. A ticket, ADR, contract, manual page, or a study of Indemma itself (performance, bake, rendering, `docs/perf/`) also lives in Indemma.
-2. **Is it a release or runtime file too big for git (packs, maps, the baked world)?** → the store, only through `tools/store.sh push` (indemma-store-and-machine); never edit `indemma-store` by hand. The store is the **library** (every installed file, private); whether a file ships is its line in the **release set** `data/release/<pack>.txt` (`tools/assets.py add|reserve|retire`, skill indemma-manage-assets), per file; a file whose licence forbids redistributing it is **closed** (`redistribution_allowed: false` in `data/asset-provenance.json`) and ships only inside built packs (ADR 0193, 0196, 0197; the planned public and closed repositories: ADR 0198).
-3. **Is it knowledge a reader can use (a game or lore study: question, method, prompts, results, write-up, the pictures that show a finding; a picture batch's prompts)?** → indemma-knowledge, from the study's start (research). Pictures sized to show the finding, no file over 50 MB, no secrets, no machine paths.
-4. **Did it cost money or the user's time, and cannot be made again (Meshy/Tripo jobs, picture inboxes, the picture library, readings runs, bought kits, rejects, files over 95 MB)?** → `keep/`, in its folder (`meshy/`, `tripo/`, `tripo-studio/`, `images/`, `image-batches/<date>-<name>-inbox/`, `readings-runs/`, `archive/`). Never delete anything there without the user.
-5. **Can a command make it again (bakes, trials, captures, test runs, logs, dumps, worktrees)?** → `storage/`, in a folder named for the ticket or job (`storage/<ticket-or-topic>/`); short-lived files in `storage/tmp/` (shared by every session and the laptop: name yours so they can be found). Your own working notes and throwaway scripts: the session's scratchpad.
+- Shared C++ parsing, protocol and core changes go to indemma-libs. The separate mapper's adapters belong
+  in MMapper. Game code, the map seed, reviewed data, tickets, decisions and engineering docs go to Indemma.
+- Publish large installed files only through `tools/store.sh`. The library is private. The release set is
+  `data/release/`. Follow indemma-manage-assets for inclusion and redistribution.
+- Put game and lore research in private indemma-knowledge from the start. Include the method, prompts,
+  findings and useful pictures under 50 MB. Keep secrets and machine paths out. Public sharing requires
+  a separate reviewed extract (ADR 0141).
+- Preserve irreplaceable sources, paid jobs and raw runs in `keep/`. Reproducible outputs go to `storage/`.
+  Board tools own live events and messages in indemma-status. Never edit its files manually.
 
 **Picture batches** (decided 2026-12-01 from docs/current/model-process.md, skills.md review finding 8): the prompts are
 indemma-knowledge `generations/image-batches/<date>-<name>.md` (rule 3); the pictures Codex renders (or the user's, from the ChatGPT app) go into the inbox

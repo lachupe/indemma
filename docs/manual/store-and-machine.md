@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-01
+checked: 2026-12-15
 ---
 # Store, machine and probes: commands and examples
 
@@ -8,14 +8,37 @@ Setup of a clean machine: [setup.md](../setup.md). Policy: AGENTS.md "Verify".
 
 ## Where a file goes
 
-The rule ([ADR 0096](../adr/0096-knowledge-repo-is-the-shareable-study-base.md); skill indemma-where-files-go): what the game, bake or
-tools read, tickets, ADRs and Indemma's own engineering docs (performance, bake, rendering) stay in Indemma; game and lore
-studies (question, method, prompts, results, finding pictures) and picture batch prompts go to sibling indemma-knowledge from
-the study's start (`tools/store_paths.py knowledge`), written so an outside reader can follow them; the store gets only
-release/runtime files. The test: a command can make it again → `storage/` (scratch: bakes, captures, logs, run dumps); it
-cost money or the user's time and cannot be remade → `keep/` (sources, picture inboxes, rejects, files over 95 MB; delete
-nothing there). Finished run output (a map-edit batch, a before/after census, manifests) is not kept: the finding goes into
-the study, the ticket or the overlay entry's origin.
+Start with the owner of the file. The Git links below name the repositories. The tools resolve siblings
+beside the main checkout even when run from a worktree. Existing `mume3d*` folders work alongside the
+new `indemma*` names. To see the parent folder run `python3 tools/store_paths.py beside`.
+
+| Owner | What goes there | How to locate or verify it |
+|---|---|---|
+| [indemma](https://github.com/lachupe/indemma) | Game, tools, bake, engineering docs, ADRs and ticket records. The tracked [map seed](../current/map-seed.md) owns rooms and exits. Reviewed game data and asset manifests live in `data/`. | `git remote get-url origin`, `python3 tools/store_paths.py map` |
+| [indemma-libs](https://github.com/lachupe/indemma-libs) | Shared C++ core, text parsing, protocol and position sync. The Godot wrapper lives in Indemma. | `python3 tools/native_libs.py libs-dir` for the local build. CI uses main or the selected ref. |
+| [MMapper fork](https://github.com/lachupe/MMapper/tree/mume3d) | Separate mapper and protocol adapter. Its `mume3d` branch pins the shared libraries as a submodule. The [protocol contract](../specs/mmapper_frontend_protocol_spec.md) lives in Indemma. | In MMapper run `git remote -v` and `git submodule status external/indemma-libs`. A leading + means the checkout differs from the pin. The fork is `lachupe` in the shared checkout. Never push to upstream. |
+| [indemma-store](https://github.com/lachupe/indemma-store) (private) | Asset library, map exports for import, Arda and bake inputs. The baked world is on `world`, its predecessor on `world-prev`. Indemma pins files and pack manifests in `data/store.json`. | `python3 tools/store_paths.py repo`, `tools/store.sh check`. Only store tools change the files. The [release set](#the-library-and-the-release-set-assetspy) chooses what ships. |
+| [indemma-knowledge](https://github.com/lachupe/indemma-knowledge) (private) | Game and lore studies, questions, methods, prompts, findings and illustrations. Start a study here. Commit the data the game consumes to Indemma. | `python3 tools/store_paths.py knowledge`. Check the branch before citing a finding. Public sharing requires a separate reviewed extract (ADR 0141). |
+| [indemma-status](https://github.com/lachupe/indemma-status) (private) | [Board](status-board.md) events, messages, answers, topic notes and machine snapshots. Tools write this repository. A board click leaves the ticket record unchanged until applied. | `tools/status.py setup` on first use, then `tools/status.py board`. The usual sibling can be overridden with `INDEMMA_STATUS_REPO`. |
+| `keep/` outside Git | Paid or irreplaceable originals, picture inboxes, vendor kits, raw reading runs and archives. Preserve these files. | `python3 tools/store_paths.py keep`. Backups are manual. |
+| `storage/` outside Git | Regenerable trial bakes, captures, logs, reports and scratch. The job and package tools own their live records. | `python3 tools/store_paths.py storage`. Preserve the finding in the ticket or study before clearing your scratch. |
+
+[Player releases](releasing.md) use GitHub Releases for the base and Cloudflare R2 for a single cumulative
+delta. Private source repositories are development inputs. See ADRs 0096, 0141, 0188, 0196, 0265 and 0306.
+
+For a cross-repository task record the branch and commit of each input in the ticket. Verify each
+checkout with `git status -sb` and `git rev-parse HEAD`. A successful store check verifies the installed
+inputs. It can still report missing local originals in `keep/`.
+
+For the group reader, check that the knowledge checkout contains both prompts before preparing a run.
+On 2026-12-15 only `reading/gr1-1208` held them. If absent from main, use `git show` in the knowledge
+checkout to extract each file at the recorded revision to your own scratch folder. Pass the extracted
+file as `--prompt FILE` to the corresponding `tools/readings_group.py` command.
+
+| Command | Knowledge input |
+|---|---|
+| `prepare` | [Group reading](https://github.com/lachupe/indemma-knowledge/blob/a56cac6e7b5c91371b7a776b6e8602725a71e965/prompts/group-reading-gr1-2026-12-08.md) |
+| `rollup` | [Group rollup](https://github.com/lachupe/indemma-knowledge/blob/a56cac6e7b5c91371b7a776b6e8602725a71e965/prompts/group-rollup-gr1-2026-12-09.md) |
 
 ## store.sh
 
@@ -40,21 +63,8 @@ since your record stops the push: merge main, or `--take-mine` when that release
 the entries of the packs it sent. On a conflict it names the file and stops. After a push, commit `data/store.json` on
 your branch.
 
-**A new MMapper map** (an update of the same map with more server ids or areas; the integrator, at a landing, since it
-changes the map every bake and play reads): MMapper's `.mm2` save becomes its XML export without MMapper by
-`tools/mm2_xml.py MAP.mm2 nazgum.xml` (give the file the save's date: the store names it `<stem>-<file date>-<sha8>.xml`).
-Then, on fresh main, one commit with the bake:
-
-```
-MUME_MAP=PATH/nazgum.xml tools/store.sh push --add-map=PATH/MAP.mm2:<stem>-<date>-<sha8>.mm2   # in, current, recorded
-tools/map_rekey.py --old OLD_EXPORT --new NEW_EXPORT            # report: room keys that change, and where
-tools/map_rekey.py --old OLD_EXPORT --new NEW_EXPORT --write    # rewrite them in data/, src/, tests/, tools/
-```
-
-A room that gained a server id is keyed `mume:` now, and every `local:` key names its export's hash: without the rewrite
-those lines silently stop applying. `map_rekey.py` refuses two exports whose rooms differ (ids, names, descriptions); a
-map with moved, new or renumbered rooms needs a matching of its own. Expect the rooms that gained an area to take their
-region's look, and those that gained an id a new variety seed (both are keyed by them).
+**A new MMapper map** goes through [map intake](new-map-intake.md). The store keeps the export
+for three-way merges. Only a reviewed change to `data/map/` changes the game's map (ADR 0265).
 
 After the rekey, and after any hand space laid for the new map's rooms (a new instance, a rejected rules' patch), check
 that every hand space entry still binds rooms (FIX.660: Farthing Lane's instance listed its rooms as `members`, the
@@ -62,7 +72,7 @@ rules' word, and was ignored without a failure):
 
 ```
 python3 -m unittest tests.test_hand_spaces_bound                 # offline: each names its `rooms` or a space found.json holds
-tools/place_by_hand.py check SPEC                                # with the map: any UNBOUND hand space fails it (exit 1)
+python3 tools/place_by_hand.py check SPEC                                # with the map: any UNBOUND hand space fails it (exit 1)
 ```
 
 A hand's own space lists its rooms as `rooms`; `members` belongs to a rejection only (a layer saying it elsewhere does
@@ -70,7 +80,7 @@ not load). An UNBOUND entry names a space the rules no longer find (point it at 
 it its `rooms`, or turn it down) or lists only rooms the map lacks (rekey them).
 
 **The keep/ rule** (the user, 2026-10-22, widened 2026-10-29): sources live in `keep/` beside the checkouts
-(`tools/store_paths.py keep`), never in the store, which holds only `packs/`, `maps/`, `arda/` and the world branch:
+(`tools/store_paths.py keep`), never in the store, which holds only `packs/`, `maps/`, `arda/`, `bake-inputs/` and the world branch:
 Meshy and Tripo jobs, the picture library, the readings runs, the fine grids, rejects, shortlists, split models and
 any file over 95 MB. The tools read them from keep/ (`store_paths.store()`, `folder()`); `store.sh push` refuses
 `--all` and a source folder in `--only`; `check` notes a catalogue source missing from this machine's keep/ (it is
