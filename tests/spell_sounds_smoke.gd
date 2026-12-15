@@ -11,6 +11,7 @@ func run() -> void:
 	await unseen_caster_checks()
 	await no_blow_checks()
 	await strained_checks()
+	await touch_checks()
 	print("spell sounds smoke " + ("FAILED" if failed else "OK"))
 	end_test(1 if failed else 0)
 
@@ -284,4 +285,53 @@ func strained_checks() -> void:
 		"cast/fizzle:true", "cast/gather:false"]),
 		"the player's cast begun or broken under the sun is strained, nobody else's and no later one: %s" % [said])
 	director.forget()
+	await end_fight(room)
+
+func touch_checks() -> void:
+	var room: Dictionary = await fight_room(["a burly orc"])
+	var director: CombatDirector = room["director"]
+	var feed: CombatFeed = room["feed"]
+	var engine := SoundEngine.new(SoundSettings.new(test_path("touch-outcomes.cfg"), false), true)
+	root.add_child(engine)
+	engine.set_process(false)
+	var time: Array[float] = [100.0]
+	engine.clock = func() -> float: return time[0]
+	var shots := ShotVoices.new(engine)
+	engine.add_child(shots)
+	var spells := SpellSounds.new(shots)
+	engine.add_child(spells)
+	spells.bind(director.fx)
+	director.fx.set_mode("off")
+	for spell: String in ["darkness", "hold", "black breath"]:
+		for phase: String in ["done", "broken", "refused"]:
+			feed.receive("MMapper.Combat.Event", cast_event("started", "you", {"detail": spell}))
+			feed.receive("MMapper.Combat.Event", cast_event(phase, "you", {"detail": spell}))
+			check(not engine.touched, "%s %s alone cannot change the mix" % [spell, phase])
+	for phase: String in ["refresh", "down", "resisted"]:
+		feed.receive("MMapper.Combat.Event", {"kind": "affect", "detail": "hold", "phase": phase, "actor": "you"})
+	for effect: String in ["paralysis", "black breath"]:
+		feed.receive("MMapper.Combat.Event", {"kind": "affect", "detail": effect, "phase": "up", "actor": "you"})
+	feed.receive("MMapper.Combat.Event", {"kind": "blow", "detail": "black breath", "actor": "you", "outcome": "miss"})
+	await impact(director)
+	check(not engine.touched, "resistance, non-specific paralysis and an unconfirmed attack leave the mix unchanged")
+	feed.receive("MMapper.Combat.Event", {"kind": "blow", "detail": "black breath", "actor": "you", "outcome": "hit"})
+	check(not engine.touched, "the release and carrier precede the hit")
+	await impact(director)
+	check(engine.touches.live.size() == 1 and is_equal_approx(engine.touches.db_of("music", 101.0), -3.0),
+		"a confirmed black breath lowers music once at impact even with visuals off")
+	engine.forget()
+	var heard: Array[Dictionary] = []
+	listen(director.fx, heard)
+	feed.receive("MMapper.Combat.Event", {"kind": "affect", "detail": "darkness", "phase": "up", "actor": "you"})
+	check(engine.touches.live.size() == 1 and is_equal_approx(engine.touches.cutoff(101.0), 1800.0),
+		"an explicit darkness effect closes the filter")
+	for sound: Dictionary in heard:
+		if sound["phase"] == &"impact":
+			spells.on_sounded(sound["cue"], sound["phase"], sound["source"], sound["at"], sound["facts"])
+	check(engine.touches.live.size() == 1, "a repeated impact serial cannot start another touch")
+	feed.receive("MMapper.Combat.Event", {"kind": "affect", "detail": "hold", "phase": "up", "actor": "you"})
+	check(engine.touches.live.size() == 2 and is_zero_approx(engine.touches.db_of("world", 100.3))
+		and is_equal_approx(engine.touches.db_of("world", 100.65), -24.0), "an explicit hold effect hushes the world after the clicks")
+	engine.forget()
+	engine.free()
 	await end_fight(room)

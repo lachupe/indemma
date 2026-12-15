@@ -6,6 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/sound-touch-dec15"
 ---
 
 # FIX.1161 — Sound: Trigger spell touches from confirmed outcomes and reset the mix
@@ -14,6 +16,8 @@ owner: "unassigned"
 User, 15 December 2026, [Sound review and original request](../../../plan/sound.md)
 
 > And then start fixing & implementing
+
+> Continue
 
 Follow up FEAT.581 spell touches with successful, resisted and interrupted events and disconnect. FEAT.581 spell touches. Preserve Notify bypass, master volume and limiting. Require typed evidence of success.
 
@@ -35,4 +39,19 @@ Darkness and hold completed with no impact. A direct darkness touch left a 1,800
 ## Handoff / resume
 
 15 December 2026 CET · Reviewed on the audio paths shared with `1077bc3bf4`.
-Open for implementation. Next action for Sound is to reproduce the acceptance cases above in the named checks.
+On the client, the Game bus sits under Master. Music, World and Ambience pass through Game.
+Notify goes directly to Master. SoundEngine.forget clears pending and active touches before reapplying
+the current settings. This follows FEAT.581's untouched notification criterion over its initial implementation note.
+
+The [coverage table](../../../plan/sound.md#4-a-spell-can-have-a-recipe-and-no-path-to-trigger-it)
+records the accepted event for each spell. SpellTouches uses the exact FxPlayer cue at impact and
+ignores a second delivery of the same active serial. No cast timer or second text reader is involved.
+The shared library's mumetext CombatLines.cpp emits a targetless black breath hit but has no specific
+success reports for darkness or hold. WeatherLines.cpp reports world darkness. A paralysis affect has
+no spell attribution. The two explicit affect-up cases are synthetic until the shared parser has evidence.
+
+Headless checks passed on the branch with 46 mix checks and 662 spell checks, including completed,
+broken and refused casts, missed attacks, resisted effects and notification routing. A failed cast
+changing the mix was not reproduced. The disconnect leak was real. Live listening remains open.
+Check a tell during black breath and the baseline on reconnection. Verify the other spells in play
+once the named confirmations exist upstream.

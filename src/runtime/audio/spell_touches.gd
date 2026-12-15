@@ -6,6 +6,7 @@ const OPEN_HZ: float = 20000.0
 const EASE: float = 0.2
 
 class Touch:
+	var serial: int
 	var from: float = 0.0
 	var until: float = 0.0
 	var db: float = 0.0
@@ -24,11 +25,15 @@ func _init(table: Dictionary) -> void:
 static func shipped() -> SpellTouches:
 	return SpellTouches.new(TypedRead.dict_of(JsonFile.fixed(TABLE)))
 
-func touch(spell: String, now: float) -> bool:
-	if not rows.has(spell):
+func touch(cue: String, serial: int, now: float) -> bool:
+	if serial < 0 or not rows.has(cue):
 		return false
-	var row: Dictionary = TypedRead.dict(rows, spell)
+	for active: Touch in live:
+		if active.serial == serial:
+			return false
+	var row: Dictionary = TypedRead.dict(rows, cue)
 	var made := Touch.new()
+	made.serial = serial
 	made.from = now + TypedRead.num(row, "after_s")
 	made.until = made.from + TypedRead.num(row, "seconds")
 	made.db = TypedRead.num(row, "db")

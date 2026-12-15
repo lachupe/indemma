@@ -8312,7 +8312,7 @@
   },
   {
    "id": "sound.spell_touch",
-   "sees": "what a spell's landing does to the mix for a moment: by the spell's name in data/audio/spell_touches.json, a few dB off named buses (black breath: music and ambience 3 dB for 2 s; hold: a half second of near silence after its clicks) or the master low-pass closed (darkness dulls the highs for 2 s); eased in and out over a fifth of a second, two alike never adding up, the notifications never touched; set by SpellSounds at the impact, applied by the SoundEngine with the sliders' levels",
+   "sees": "what a spell's landing does to the mix for a moment: by the impact cue in data/audio/spell_touches.json, once per live cue serial, a few dB off named buses (black breath: music and ambience 3 dB for 2 s; hold: a half second of near silence after its clicks) or the game low-pass closed (darkness dulls the highs for 2 s); eased in and out over a fifth of a second, two alike never adding up, the notifications never touched; set by SpellSounds at the impact, applied by the SoundEngine with the sliders' levels",
    "stage": "game runtime",
    "owner": "src/runtime/audio/spell_touches.gd:touch",
    "record": "data/audio/spell_touches.json",
@@ -8334,7 +8334,7 @@
    "guards": [
     "tests/spell_touches_smoke.gd"
    ],
-   "drawn_check": "tests/spell_touches_smoke.gd (made touches: ease in, hold, ease out, a wait, the low-pass glide, two alike not adding; every shipped touch short, never louder, never on notifications; the engine lowers the named bus, closes the master low-pass and restores both)",
+   "drawn_check": "tests/spell_touches_smoke.gd (made touches: ease in, hold, ease out, a wait, the low-pass glide, two alike not adding; every shipped touch short, never louder, never on notifications; the engine lowers the named bus, filters game audio while notifications bypass it and restores both at expiry and session end)",
    "ticket": "FEAT.581",
    "state": "open"
   },
