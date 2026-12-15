@@ -36,6 +36,16 @@ class PortalQueue(unittest.TestCase):
             tx.refresh_index(way_pieces.READS, way_trace.dependencies)
         self.assertEqual(selected(), set())
 
+    def test_repeated_edits_keep_one_copy_of_each_distinct_file_read(self):
+        from bake import step_folders
+        a, b = ["f", "source", "a"], ["f", "source", "b"]
+        held = dict(reads=[a, a, b], data={}, code={}, transformers=[])
+        for _ in range(3):
+            record = dict(reads=[a], data={}, code={}, transformers=[])
+            step_folders._include_previous(record, held)
+            self.assertEqual(record["reads"], [a, b])
+            held = record
+
     def test_export_replaces_placement_and_keeps_final_room_rows(self):
         def cells(*positions):
             return {"#": "d", "k": list(positions), "v": [[str(i + 1)] for i in range(len(positions))]}

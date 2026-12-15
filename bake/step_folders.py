@@ -1240,7 +1240,8 @@ def _include_previous(record, held):
     from bake.shared import step_record
     for name in ("code", "data"):
         step_record._merged_code(record[name], held[name])
-    record["reads"].extend(held["reads"])
+    distinct = dict.fromkeys(map(tuple, record["reads"] + held["reads"]))
+    record["reads"] = [list(row) for row in distinct]
     record["transformers"] = sorted(set(record["transformers"]) | set(held["transformers"]))
 
 
