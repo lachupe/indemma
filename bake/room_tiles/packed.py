@@ -65,39 +65,78 @@ def tile_bytes(rooms, read):
     return kinds.tile_value(len(raw), pack.compress(raw))
 
 
+def room_row(d, room):
+    tile, families, asks, overlay = None, [], set(), None
+    for family in kinds.FAMILIES:
+        raw = d.get_bytes(kinds.IN, room + "|" + family)
+        if raw is None:
+            continue
+        row = load(raw)
+        location = kinds.tile_key(row)
+        if tile is not None and (tile != location or overlay != row["overlay"]):
+            raise ValueError("room %s has inconsistent family locations or overlays" % room)
+        tile, overlay = location, row["overlay"]
+        families.append(family)
+        asks.update(tuple(ask) for ask in row["asks"])
+    if tile is None:
+        return None
+    return {"tile": tile, "families": families, "overlay": overlay, "asks": [list(ask) for ask in sorted(asks)]}
+
+
+def changed_rooms(d):
+    if d.keys(kinds.IN) is ALL:
+        return {key.split("|", 1)[0] for key in d.held(kinds.IN)} | set(d.held(kinds.TILE_OF)), set()
+    payloads = {key.split("|", 1)[0] for kind in (kinds.GROUND, kinds.TREES) for key in d.keys(kind)}
+    return {key.split("|", 1)[0] for key in d.keys(kinds.IN)} | payloads, payloads
+
+
 def run(store, say=print):
     d = Dirty(STEP, [kinds.IN, kinds.GROUND, kinds.TREES], store=store, own_line=True)
     try:
+        if kinds.forced():
+            d.all = True
         if d.skip:
             say("room tiles packed: nothing changed")
             return 0
-        held = {key: load(value) for key, value in d.all_bytes(kinds.IN).items()}
-        rooms, tiles = {}, {}
-        for key, value in held.items():
-            room, family = key.split("|", 1)
-            rooms.setdefault(room, (kinds.tile_key(value), set()))[1].add(family)
-        for room, (tile, _) in rooms.items():
-            tiles.setdefault(tile, []).append(room)
-        was = {room: load(value)["tile"] for room, value in d.all_bytes(kinds.TILE_OF).items()}
-        if d.keys(kinds.IN) is ALL:
-            touched = set(rooms) | set(was)
-            stale = set(d.held(kinds.TILE)) - set(tiles)
-        else:
-            touched = {key.split("|", 1)[0] for kind in (kinds.IN, kinds.GROUND, kinds.TREES) for key in d.keys(kind)}
-            stale = set()
-        todo = {rooms[room][0] for room in touched if room in rooms} | {was[room] for room in touched if room in was} | stale
-        for tile in sorted(todo):
-            members = sorted(tiles.get(tile, []), key=int)
+        touched, payloads = changed_rooms(d)
+        rows, previous = {}, {}
+        todo = set(d.held(kinds.TILE)) if d.all else set()
+        for room in sorted(touched):
+            old = d.get_bytes(kinds.TILE_OF, room)
+            before = load(old) if old is not None else {}
+            previous[room] = before
+            now = room_row(d, room)
+            if now is None:
+                if before:
+                    d.remove(kinds.TILE_OF, room)
+                    todo.add(before["tile"])
+                continue
+            rows[room] = now
+            if d.all or room in payloads or before.get("tile") != now["tile"] or before.get("families") != now["families"]:
+                todo.add(now["tile"])
+                if before:
+                    todo.add(before["tile"])
+            else:
+                now["index"] = before["index"]
+        if not d.all:
+            for room in d.readers(kinds.TILE_OF, todo) - touched:
+                rows[room] = previous[room] = load(d.get_bytes(kinds.TILE_OF, room))
+        tiles = {tile: [] for tile in todo}
+        for room, row in rows.items():
+            if row["tile"] in todo:
+                tiles[row["tile"]].append(room)
+        for tile, members in sorted(tiles.items()):
             if not members:
                 d.remove(kinds.TILE, tile)
                 continue
-            d.put(kinds.TILE, tile, tile_bytes([(room, rooms[room][1]) for room in members], d.get_bytes))
+            members.sort(key=int)
+            d.put(kinds.TILE, tile, tile_bytes([(room, rows[room]["families"]) for room in members], d.get_bytes))
             for index, room in enumerate(members):
-                d.put(kinds.TILE_OF, room, {"tile": tile, "index": index})
-        for room in touched:
-            if room not in rooms and room in was:
-                d.remove(kinds.TILE_OF, room)
-        counts = d.done()
+                rows[room] = dict(rows[room], index=index)
+        for room, row in rows.items():
+            if previous[room] != row:
+                d.put(kinds.TILE_OF, room, row)
+        counts = d.done(indexes={kinds.TILE_OF: lambda row: (row["tile"],)})
         say("room tiles packed: %d tiles of %d rooms redone; %d changed, %d the same, %d removed" % (
             len(todo), len(touched), counts.get("changed", 0), counts.get("same", 0), counts.get("removed", 0)))
         return len(todo)

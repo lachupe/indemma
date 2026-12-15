@@ -2,30 +2,112 @@ from __future__ import annotations
 
 import argparse
 import glob
+import hashlib
 import os
 import subprocess
 import sys
 import time
+from contextlib import nullcontext
 
 from bake.room_tiles import kinds
-from bake.shared import code_ran, game_file, manifest, paths
-from bake.shared.store import Store, store_path
+from bake.shared import code_ran, game_file, manifest, paths, reads, step_record
+from bake.shared.store import Store, canon, store_path
 
 STEP = "room_tiles"
 SHARDS_MOST = 3
 POLL_S = 1.0
 
 
+FACT = "room_fact"
+INPUTS = (FACT, "room", "exit", "rooms.code")
+
+
+def shape(fact):
+    return hashlib.sha256(canon({key: value for key, value in fact.items() if key != "look"})).hexdigest()
+
+
+def proof(tx, world, code, data):
+    files = step_record.input_sums()
+    if files is None:
+        files = {entry.name: reads.file_sha(entry.path) for entry in os.scandir(world)
+                 if entry.name != kinds.OUT and entry.is_file()}
+        files["data/world/features.json.gz"] = reads.file_sha(os.path.join(manifest.PROJECT, "data/world/features.json.gz"))
+    rooms = files.get("rooms.var", "none")
+    files = {name: value for name, value in files.items() if name != "rooms.var"}
+    global_key = hashlib.sha256(canon([code, data, files, tx.step("rooms")["code"]])).hexdigest()
+    return global_key + ":" + rooms
+
+
+def select(tx, step, key):
+    state = tx.step(step)
+    before = state["code"] or ""
+    if kinds.forced():
+        return None, "explicit recalculation"
+    if not before:
+        return None, "first run or unfinished global pass"
+    if before.partition(":")[0] != key.partition(":")[0]:
+        return None, "producer, tables or global world input changed"
+    changes = tx.changed(INPUTS, state["seen"])
+    if not changes:
+        if before != key:
+            return None, "rooms file changed outside the room queue"
+        return set(), "no input changed"
+    rooms = set()
+    for kind, token in changes:
+        if kind != FACT:
+            return None, kind + " changed"
+        fact = tx.get(FACT, token)
+        if fact is None:
+            return None, "room removed"
+        room = str(fact["id"])
+        held = tx.get(kinds.IN, room + "|ground")
+        if not held or held.get("key") != token or held.get("shape") != shape(fact):
+            return None, "room membership or non-placement facts changed"
+        rooms.add(room)
+    readers = tx.readers(kinds.IN, rooms)
+    rooms.update(key.split("|", 1)[0] for key in readers)
+    return rooms, "room looks and their readers"
+
+
+def sources(tx, room):
+    key = room.get("key")
+    if not key:
+        return {}
+    fact = tx.get(FACT, key)
+    result = {"key": key, "reads": sorted(set(room["reads"]))}
+    if fact and str(fact["id"]) == room["id"]:
+        result["shape"] = shape(fact)
+    return result
+
+
+def finish(tx, step, key, seq, whole):
+    if tx.changed(INPUTS, seq):
+        raise RuntimeError("room tile inputs changed during production")
+    tx.refresh_index(kinds.IN, lambda row: row.get("reads", ()), rebuild=whole)
+    tx.set_step(step, key)
+
+
 def shards_default():
     return max(1, min(SHARDS_MOST, int(paths.machine("GODOT_SLOTS", "1") or 1)))
 
 
-def kept_stamps(store, code, data):
-    """{room|family: stamp} of the families made by this code (kinds.code_key()) from these tables (code_ran.data_state() of
-    manifest.step_data()): the producer redoes a family whose stamp is not among them. A table edit redoes every family."""
-    with store.tx() as tx:
-        held = tx.all(kinds.IN)
-        payloads = {kind: set(tx.keys(kind)) for kind in (kinds.GROUND, kinds.TREES)}
+def family_keys(rooms):
+    return [room + "|" + family for room in sorted(rooms) for family in kinds.FAMILIES]
+
+
+def kept_stamps(store, code, data, rooms=None):
+    if kinds.forced():
+        return {}
+    tx = store.reader()
+    if rooms is not None:
+        out = {}
+        for key in family_keys(rooms):
+            value = tx.get(kinds.IN, key)
+            if value and value["code"] == code and value["data"] == data and tx.get_bytes(*kinds.payload(key)) is not None:
+                out[key] = value["stamp"]
+        return out
+    held = tx.all(kinds.IN)
+    payloads = {kind: set(tx.keys(kind)) for kind in (kinds.GROUND, kinds.TREES)}
     out = {}
     for key, value in held.items():
         kind, name = kinds.payload(key)
@@ -34,14 +116,15 @@ def kept_stamps(store, code, data):
     return out
 
 
-def put_chunk(store, rooms, code, seen, data):
+def put_chunk(store, rooms, code, seen, data, transaction=None):
     produced = 0
-    with store.tx() as tx:
+    with (store.tx() if transaction is None else nullcontext(transaction)) as tx:
         for room in rooms:
+            inputs = sources(tx, room)
             for family, made in sorted(room["families"].items()):
                 key = "%s|%s" % (room["id"], family)
                 seen.add(key)
-                tx.put(kinds.IN, key, {"stamp": made["stamp"], "code": code, "data": data, "frame": room["frame"], "storey": int(room["storey"]),
+                tx.put(kinds.IN, key, {**inputs, "stamp": made["stamp"], "code": code, "data": data, "frame": room["frame"], "storey": int(room["storey"]),
                                        "cell": [int(c) for c in room["cell"]], "overlay": bytes(room["overlay"]).hex(),
                                        "asks": [[int(a[0]), bool(a[1]), str(a[2]), str(a[3]), str(a[4])] for a in room["asks"]]}, STEP)
                 if "emit" in made:
@@ -51,19 +134,20 @@ def put_chunk(store, rooms, code, seen, data):
     return produced
 
 
-def take_chunks(store, folder, code, seen, data):
+def take_chunks(store, folder, code, seen, data, transaction=None):
     produced = 0
     for path in sorted(glob.glob(os.path.join(folder, "shard_*.emit"))):
         with open(path, "rb") as handle:
             rooms = game_file.decode(handle.read())
-        produced += put_chunk(store, rooms, code, seen, data)
+        produced += put_chunk(store, rooms, code, seen, data, transaction)
         os.remove(path)
     return produced
 
 
-def sweep(store, seen):
-    with store.tx() as tx:
-        gone = [key for key in tx.keys(kinds.IN) if key not in seen]
+def sweep(store, seen, rooms=None, transaction=None):
+    with (store.tx() if transaction is None else nullcontext(transaction)) as tx:
+        keys = tx.keys(kinds.IN) if rooms is None else family_keys(rooms)
+        gone = [key for key in keys if key not in seen and (rooms is None or tx.get_bytes(kinds.IN, key) is not None)]
         for key in gone:
             tx.remove(kinds.IN, key, STEP)
             kind, name = kinds.payload(key)
@@ -82,12 +166,23 @@ def run(world, map_path, shards, store, say=print):
     stamp = kinds.code_stamp()
     code = kinds.code_key(stamp)
     data = code_ran.data_state(manifest.step_data(STEP))
+    with store.tx() as tx:
+        seq = tx.seq_now()
+        signature = proof(tx, world, code, data)
+        scope, reason = select(tx, STEP, signature)
+        if scope is None:
+            tx.forget([STEP])
+    say("room tiles: %s (%s)" % (reason, "global" if scope is None else "%d rooms" % len(scope)))
+    if scope is not None and not scope:
+        return 0
+    if scope is not None:
+        shards = min(shards, len(scope))
     seen, produced = set(), 0
     with paths.handover(STEP) as folder:
         stamps = os.path.join(folder, "stamps.var")
-        kept = kept_stamps(store, code, data)
+        kept = kept_stamps(store, code, data, scope)
         with open(stamps, "wb") as handle:
-            handle.write(game_file.encode(kept, native=True))
+            handle.write(game_file.encode({"stamps": kept, "rooms": sorted(scope) if scope is not None else None}, native=True))
         env = dict(os.environ, MUME_WORLD_FINE=os.path.realpath(world))
         runs = []
         for shard in range(shards):
@@ -95,9 +190,9 @@ def run(world, map_path, shards, store, say=print):
             runs.append((shard, subprocess.Popen(shard_command(map_path, folder, stamps, shard, shards), cwd=manifest.PROJECT, env=env,
                                                  stdout=log, stderr=subprocess.STDOUT), log))
         while any(run.poll() is None for _, run, _ in runs):
-            produced += take_chunks(store, folder, code, seen, data)
+            if scope is None:
+                produced += take_chunks(store, folder, code, seen, data)
             time.sleep(POLL_S)
-        produced += take_chunks(store, folder, code, seen, data)
         failed, dial = [], set()
         for shard, run, log in runs:
             log.close()
@@ -112,14 +207,16 @@ def run(world, map_path, shards, store, say=print):
             with open(dial_path) as handle:
                 dial.add(handle.read().strip())
         if failed:
-            say("room_tiles: the produced rooms are kept, a rerun produces the rest\n" + "\n".join(failed))
+            say("room_tiles: the incomplete run keeps its work queued\n" + "\n".join(failed))
             raise SystemExit(1)
-    if len(dial) != 1:
-        raise SystemExit("room_tiles: the shards read different distance dials: %s" % sorted(dial))
-    gone = sweep(store, seen)
-    with store.tx() as tx:
-        tx.put(kinds.FILE, "code", stamp, STEP)
-        tx.put(kinds.FILE, "dial", dial.pop(), STEP)
+        if len(dial) != 1:
+            raise SystemExit("room_tiles: the shards read different distance dials: %s" % sorted(dial))
+        with store.tx() as tx:
+            produced += take_chunks(store, folder, code, seen, data, tx)
+            gone = sweep(store, seen, scope, tx)
+            tx.put(kinds.FILE, "code", stamp, STEP)
+            tx.put(kinds.FILE, "dial", dial.pop(), STEP)
+            finish(tx, STEP, signature, seq, scope is None)
     say("room tiles: %d room families seen, %d produced, %d gone, in %.0f s (%d shards, %d stamps kept)" % (
         len(seen), produced, len(gone), time.time() - began, shards, len(kept)))
     return produced

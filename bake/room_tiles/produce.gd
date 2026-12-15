@@ -29,7 +29,7 @@ func run() -> void:
 		push_error("room_tiles: %s holds no stamps" % stamps_path)
 		done(2)
 		return
-	var stored: Dictionary = held
+	var stored: Dictionary = held["stamps"]
 	var began: int = Time.get_ticks_msec()
 	var world: BakedWorld = BakedWorld.open(map_path)
 	if not world.error.is_empty():
@@ -38,15 +38,25 @@ func run() -> void:
 		return
 	var loaded: int = Time.get_ticks_msec()
 	var catalogue: MapCatalogue = world.catalogue
-	var ids: Array = catalogue.rooms.keys().filter(func(id: Variant) -> bool: return catalogue.drawn(str(id)))
+	var requested: Variant = held["rooms"]
+	var scope: Array = catalogue.rooms.keys() if requested == null else requested
+	var ids: Array = scope.filter(func(id: Variant) -> bool: return catalogue.rooms.has(str(id)) and catalogue.drawn(str(id)))
+	var reads: Dictionary = {}
+	var looks: Callable = world.overlay.looks
+	world.overlay.looks = func(id: String) -> Dictionary:
+		reads[id] = true
+		return looks.call(id)
 	ids.sort_custom(func(a: Variant, b: Variant) -> bool: return str(a) < str(b))
 	var knowledge := RecordingKnowledge.new()
 	var seen: int = 0
 	var made: int = 0
 	for k: int in range(int(parts[0]), ids.size(), int(parts[1])):
+		reads.clear()
 		var room: Dictionary = RoomEmit.entry(catalogue, world.overlay, str(ids[k]), knowledge, stored)
 		if room.is_empty():
 			continue
+		room["key"] = OverlayKeys.stable_key(catalogue, str(ids[k]))
+		room["reads"] = reads.keys()
 		made += RoomEmit.produced(room)
 		chunk.append(room)
 		seen += 1
