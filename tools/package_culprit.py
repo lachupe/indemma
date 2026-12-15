@@ -52,7 +52,8 @@ def picked_by(base: str, branch: str, root: Path = ROOT) -> tuple[set[str], set[
             found |= {name_of(t) for t in line.split(": ", 1)[1].replace(",", " ").split()}
         elif line and not line.startswith("#"):
             found.add(name_of(line))
-    modules = subprocess.run([*tool, "--python-modules"], cwd=root, capture_output=True, text=True).stdout
+    selection = [*tool, "--python-modules", "--landing", f"--base={base}", f"--head=origin/{branch}"]
+    modules = subprocess.run(selection, cwd=root, capture_output=True, text=True).stdout
     found |= {name_of(m) for m in modules.split()}
     return edited, found | edited
 

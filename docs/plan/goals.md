@@ -74,7 +74,7 @@ Follow each ticket for current work and the board for pending answers.
 | Test fixtures | FIX.1089 |
 | Agent efficiency | FEAT.622 |
 | Status board | FEAT.583, FEAT.608, FEAT.620, FIX.1167, FIX.1169 |
-| Landing and slot tools | PERF.80, PERF.82, FIX.1037, FIX.1038, FEAT.591 |
+| Landing and slot tools | PERF.80, PERF.82, PERF.119, FIX.1037, FIX.1038, FEAT.591 |
 | Readings (gr-1) | FEAT.582 |
 | Agent evaluations | FEAT.623 |
 | Release checks | FIX.760, FEAT.238 |

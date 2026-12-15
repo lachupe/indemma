@@ -12,7 +12,7 @@ measuring tools: captures, probes, the map report and the audits. Code structure
 
 | Goal | Entry point | What a pass establishes |
 |---|---|---|
-| Check an edit | `tools/quick_gate.sh` | File checks, affected Python modules and the Godot selection described below. Use `--add-test=NAME` to extend it. |
+| Check an edit | `tools/quick_gate.sh` | File checks, direct Python tests and focused Godot checks for handover. Use `--add-test=NAME` to extend it. |
 | Exercise one behaviour | `tests/run_all.sh NAME_smoke test_example.py` | Just the named scripts or modules. A named Python run cannot supply a cached pass or a duration for the aggregate suite. |
 | Catch bad inputs before a package bake | `tools/preflight.sh` after sync, applied specs and found refresh | Committed inputs, map binding, input guards, applied specs and the side probe where available. Inspect the probe log for a skip. |
 | Check a merged package | Coordinator's `tools/land.sh --gate --bake` | With a required bake, selected fast Godot tests and Python without `# reads: world` run before it. Step 10 (`bake/tools/verify.py`) checks the actual release, including file hashes, grid sizes, door and floor alignment, water and props. The after phase runs selected non-fast Godot tests and declared Python world readers. Without a bake the gate runs once. |
@@ -61,13 +61,18 @@ The two run concurrently. Set `OUT` to the run directory printed on the verdict 
 Sort `$OUT/python/times.txt` by descending seconds and check `$OUT/tests/results.txt` for slot waits.
 Replay the selection with
 `python3 tools/pick_tests.py --python-modules --explain --files-from="$OUT/changed.txt"`.
-The picker follows transitive references, including directory scans and paths mentioned in scripts.
-Changing one property can select every reader of the JSON file.
+Add `--landing --base=REV` to see wider dependencies against the original base. The picker uses local
+file contents with a file list. Add `--head=REV` to compare prop rules at a committed revision instead.
 
 On 2026-12-15 the 90-file test cleanup at `0aa2571f50` selected 259 Python modules, including 42 edited
 modules. Python took 290 s over two batches and Godot 264 s within a 307 s gate. A diagnostic subset of
 187 Python modules and nine Godot checks gave feedback in 60 s. It omitted 17 edited Python modules,
 architecture and the map checks that exposed the mine cart clearance failure. It cannot certify a handover.
+Under [ADR 0378](../adr/0378-a-one-minute-worker-gate-with-broader-checks-at-landing-and-in-the-ver.md)
+a replay of the same paths took 52 s without pass reuse. The worker ran 42 Python modules and nine Godot
+checks. A repeat under contention took 217 s including 93 s waiting to start the compiler. A cart rotation
+now gets a map-free geometry check. See PERF.119 for the individual timings.
+
 For the slowest Python module, `test_warm_read_back`, keep the small map's sky and readings local to
 the fixture. Each edit starts from a copy of the prepared store. The cold and warm replay checks still
 use successive runs against the same store.
@@ -80,7 +85,9 @@ For Python, inspect `python3 tools/preflight.py modules --why` and
 `python3 tools/pick_tests.py --python-modules --explain --files=PATH`. Use `# guards:` for dynamic dependencies,
 `# reads: world` for baked outputs, `# runs: godot` for slot-taking modules and `# preflight: change-only`
 for tool tests that mention data in a fixture or perform an expensive audit. That last directive only removes
-the unconditional preflight run. The picker caches parsed dependencies per worktree, invalidating changed
+the unconditional preflight run. Put a measured slow integration module in `tests/landing_python.txt`
+to leave it to the expanded selection. Check both selections with `--explain`.
+The picker caches parsed dependencies per worktree, invalidating changed
 sources and rebuilding on scanner, Python version or file-list changes. This cache holds no verdicts.
 
 ## File map
@@ -217,15 +224,15 @@ changed files to tests:
 
 The map-tier tests reached are printed after `# suggested (map tier): `. `--map-budget` keeps the nearest that fit, and
 the rest go after `# left to the nightly run: `. `--always` prints the fixed pair `architecture_smoke` and
-`overlay_source_smoke`. `--python-modules --files-from=FILE` prints the Python test modules a change needs: a changed
-`tests/test_<tool>.py`, the modules naming a changed tool, and those whose `# guards:` line matches.
+`overlay_source_smoke` used at landing. `--python-modules --files-from=FILE` prints direct worker checks.
+Add `--landing` for indirect dependencies and integration suites.
 
 ## The quick gate
 
 `tools/quick_gate.sh [--base=REV] [--no-cache] [--map=PATH] [--add-test=NAME]` is all a session runs before handing
 over. It checks the files changed against the merge base with `origin/main`, committed or not, untracked included.
 Positional smoke names produce a **partial gate**. They replace normal Python and Godot selection,
-including compilation and the always pair. File checks still run. `--auto --dry-run` previews an optional
+including compilation. File checks still run. `--auto --dry-run` previews an optional
 broader plan. Worker handover uses the plain gate.
 
 1. **Worktree readiness.** `tools/worktree_setup.sh --check`. If the worktree is not ready it runs the setup once;
@@ -233,14 +240,17 @@ broader plan. Worker handover uses the plain gate.
 2. Every changed `*.json` parses.
 3. Every changed `.sh` passes `bash -n` and every changed `.py` compiles.
 4. No untracked `*.uid`.
-5. The Python modules `pick_tests.py --python-modules` names run beside the Godot.
-6. One `tests/run_all.sh` invocation uses the configured job count and slots. It runs
-   - `scripts_compile_smoke` when a `.gd` or `project.godot` changed;
-   - the changed `tests/*_smoke.gd`, in fast or map;
-   - the ALWAYS pair when a `.gd`, a data/tests JSON or `project.godot` changed;
-   - the tests added with `--add-test=NAME`.
+5. Worker Python selection uses changed short tests, direct imports, exact paths and literal guards.
+   World readers, Godot callers and listed integration suites wait for the merged landing.
+6. Godot runs alongside Python. Script or project changes trigger compilation and the overlay source check.
+   Overlay JSON also triggers that source check. Run changed fast smokes except architecture, the footprint
+   smoke on prop rule edits and extra tests added with `--add-test=NAME`. Passes can come from the cache.
+   `--no-cache` also disables reuse of Python preflight passes.
 
-   Results can use the pass cache. `--no-cache` also disables reuse of Python preflight passes.
+   The coordinator's merge gate selects the broader checks automatically, including architecture, changed map
+   smokes, world prop placement and transitive Python dependencies. For numeric prop transforms the full
+   verifier handles distant readers in its suite. See the [selection table](../manual/tests-and-gates.md#quick_gatesh-the-workers-one-gate).
+   Run `tools/quick_gate.sh --landing` to reproduce that selection. Neither mode bakes.
 7. **Failure lines (T1).** For each test that failed, leaked, timed out or left unpaired geometry, up to 8 lines of
    `ERROR`, `SCRIPT ERROR`, `test_support: FAIL`, `FAILED CHECK` or `  at:` are printed as
    `quick_gate:   NAME: ...`. A pass with `errors=N` prints `WARN NAME: N error lines (first: ...)`.
@@ -278,8 +288,8 @@ required or explicitly named. `--all-fast` selects fast plus regular Python. `--
 - It waits for `.git/landing-queue.lock`, merges `origin/main` and runs the tests outside the push lock. It then takes
   `.git/landing-lock`, checks main has not moved, and pushes fast-forward only. If main moved it repeats, at most
   three rounds, unless only text or files the branch does not touch moved it.
-- `--gate` runs the quick gate on the merge result. `--no-tests` is for a branch, or a merged batch, whose gate already
-  passed on what is being landed.
+- `--gate` runs the expanded gate on the merge. Use `--no-tests` for text or a revision with a full pass.
+  A worker record covers handover only.
 - A lock left by a dead land.sh is moved aside. A hand-made lock is never removed.
 - Each landing adds a line to `.git/landing.log`.
 - Exit codes: 0 landed, 1 tests failed, 2 lock not taken, 3 merge conflict, 4 push refused, 5 usage, 75 not ready.
