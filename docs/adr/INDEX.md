@@ -55,7 +55,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0289 — The land stage is computed in every pass and keeps no result in the store](0289-the-land-stage-is-computed-in-every-pass-and-keeps-no-result-in-the-st.md) · accepted · bake, store, caches
 - [0290 — A shared red is the same failing checks, not only the same test](0290-a-shared-red-is-the-same-failing-checks-not-only-the-same-test.md) · accepted · landing, tests, process
 - [0294 — A landed ticket goes to the acceptance page without pictures only by the user's word, through `stage ID ask-user`](0294-a-ticket-no-picture-can-judge-goes-to-the-acceptance-page-by-the-user.md) · accepted · acceptance, verify, tickets, process
-- [0306 — Live ticket state is events in a state repository written by the tools; topics are records](0306-live-ticket-state-is-events-in-a-state-repository-written-by-the-tools.md) · accepted, revised in part by 0366 · process, tickets, landing, sessions
+- [0306 — Live ticket state is events in a state repository written by the tools; topics are records](0306-live-ticket-state-is-events-in-a-state-repository-written-by-the-tools.md) · accepted, revised in part by 0366 and 0379 · process, tickets, landing, sessions
 - [0311 — A piece that closes a side fades like a wall, never removed](0311-a-piece-that-closes-a-side-fades-like-a-wall-never-removed.md) · accepted · sides, camera, sight
 - [0323 — A package is one record and one code: its held lock, the merged tree's own tools, phases resumed where they stopped](0323-a-package-is-one-record-and-one-code-its-held-lock-the-merged-tree-s-o.md) · accepted · landing, process, tooling
 - [0340 — Status questions, reports and replies share the message log](0340-status-questions-reports-and-replies-share-the-message-log.md) · accepted · process, sessions
@@ -68,6 +68,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0368 — Durable status and short-lived coordinator runs](0368-status-reporting-is-durable-and-independent-of-agent-harnesses.md) · accepted · process, sessions, tooling
 - [0370 — Route new bugs and map edits by the evidence needed](0370-route-new-bugs-and-map-edits-by-the-evidence-needed.md) · accepted · tickets, verify, acceptance
 - [0371 — Refine and independently review every new ticket against topic and regression criteria](0371-refine-and-independently-review-every-new-ticket-against-topic-and-reg.md) · accepted · process, tickets, tests, agents
+- [0379 — Reconcile active assignments separately from topic ownership](0379-reconcile-active-assignments-separately-from-topic-ownership.md) · accepted · process, tickets, sessions
 
 ## Bake, data and map truth
 
@@ -467,7 +468,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
 - **privacy**: 0250, 0296
-- **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0049, 0051, 0057, 0063, 0064, 0070, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0239, 0241, 0253, 0273, 0285, 0290, 0294, 0306, 0323, 0340, 0345, 0346, 0353, 0358, 0365, 0366, 0367, 0368, 0371, 0374
+- **process**: 0006, 0015, 0019, 0021, 0022, 0025, 0027, 0029, 0030, 0032, 0037, 0049, 0051, 0057, 0063, 0064, 0070, 0080, 0094, 0096, 0137, 0139, 0140, 0141, 0143, 0149, 0152, 0154, 0160, 0161, 0200, 0201, 0204, 0206, 0212, 0239, 0241, 0253, 0273, 0285, 0290, 0294, 0306, 0323, 0340, 0345, 0346, 0353, 0358, 0365, 0366, 0367, 0368, 0371, 0374, 0379
 - **profile**: 0307, 0309, 0319, 0333, 0338
 - **project**: 0192
 - **props**: 0055, 0072, 0091, 0107, 0133, 0210, 0318, 0331, 0337
@@ -485,7 +486,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **scale**: 0069, 0089, 0091, 0157
 - **secrets**: 0039, 0145, 0297, 0327
 - **security**: 0207
-- **sessions**: 0306, 0340, 0345, 0353, 0365, 0366, 0368
+- **sessions**: 0306, 0340, 0345, 0353, 0365, 0366, 0368, 0379
 - **settings**: 0301, 0342, 0344, 0372
 - **shaders**: 0293, 0312, 0350
 - **sides**: 0003, 0035, 0036, 0041, 0050, 0052, 0061, 0102, 0105, 0127, 0130, 0135, 0234, 0311, 0331
@@ -503,7 +504,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **surface**: 0261
 - **tests**: 0015, 0020, 0021, 0025, 0032, 0037, 0049, 0063, 0070, 0080, 0118, 0132, 0137, 0149, 0173, 0212, 0218, 0223, 0285, 0290, 0371
 - **theme**: 0301, 0341, 0342
-- **tickets**: 0222, 0294, 0296, 0306, 0345, 0358, 0365, 0370, 0371
+- **tickets**: 0222, 0294, 0296, 0306, 0345, 0358, 0365, 0370, 0371, 0379
 - **tooling**: 0022, 0143, 0173, 0177, 0178, 0182, 0189, 0193, 0196, 0197, 0198, 0217, 0278, 0282, 0284, 0323, 0366, 0368
 - **tools**: 0220
 - **trees**: 0315

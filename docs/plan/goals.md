@@ -70,7 +70,7 @@ Follow each ticket for current work and the board for pending answers.
 
 | Topic | Tickets |
 |---|---|
-| Session workflow | FIX.1155, FEAT.621 |
+| Session workflow | FIX.1155, FEAT.621, FEAT.627 |
 | Test fixtures | FIX.1089 |
 | Agent efficiency | FEAT.622 |
 | Status board | FEAT.583, FEAT.608, FEAT.620, FIX.1167, FIX.1169 |

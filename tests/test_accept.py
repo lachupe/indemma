@@ -188,7 +188,7 @@ class ApplyTest(Records):
         self.assertTrue(changes)
         done, broken = self.record("MAPEDIT.1"), self.record("FIX.2")
         self.assertEqual((done["status"], done.get("stage")), ("done", None))
-        self.assertEqual((broken["status"], broken["stage"]), ("open", "fixing"))
+        self.assertEqual((broken["status"], broken.get("stage")), ("open", None))
         text = (self.root / broken["path"]).read_text()
         self.assertIn("## Acceptance 2026-11-14: broken", text)
         self.assertIn("The user's words", text)
@@ -197,6 +197,14 @@ class ApplyTest(Records):
         self.assertEqual(task_index.problems(task_index.load(self.root), self.root), [])
         self.assertEqual(accept.apply(file, self.root), [])
         self.assertEqual((self.root / broken["path"]).read_text().count("## Acceptance"), 1)
+
+    def test_broken_without_comment_preserves_reason_once(self):
+        file = self.results([{"id": "FIX.2", "verdict": "broken"}])
+        self.assertTrue(accept.apply(file, self.root))
+        row = self.record("FIX.2")
+        self.assertNotIn("stage", row)
+        self.assertIn("Rejected without comment", (self.root / row["path"]).read_text())
+        self.assertEqual(accept.apply(file, self.root), [])
 
     def test_unknown_id_refuses_the_whole_file(self):
         file = self.results([{"id": "FIX.2", "verdict": "done"}, {"id": "FIX.99", "verdict": "done"}])

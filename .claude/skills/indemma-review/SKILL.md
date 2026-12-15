@@ -22,5 +22,5 @@ model. A fresh Codex reviewer is valid when Codex is the only option. If none ca
    using [visual verification](../indemma-verify-tickets/SKILL.md) when applicable.
 4. Run `tools/ticket_review.py apply REVIEW.json --model=MODEL` from your own session. The tool records the session,
    model and per-ticket findings. Do not impersonate a reviewer. Hand over the records branch through the board.
-   Failures return to fixing. Test-only proof can close after this review. A visual pass goes to the user.
+   Record failures in the open backlog. The next worker claims the ticket at pickup. Test-only proof can close after this review. A visual pass goes to the user.
    Other player-visible results still need the dated no-picture decision under ADR 0294.

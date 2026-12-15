@@ -39,12 +39,11 @@ on the test machine, or use `--questions` for questions alone. Submit writes a r
 1. On a fresh branch off origin/main (`chore/acceptance-MMDD-HHMM`, its own worktree):
    `python3 tools/accept.py apply <storage>/acceptance/YYYY-MM-DD-HHMM.json`.
    - Done: status `done`, stage cleared (closed). A comment on Done is kept in the record.
-   - Broken: status `open`, stage `fixing`, `## Acceptance DATE: broken` with the user's words verbatim (reopened).
+   - Broken: status `open`, no active assignment, `## Acceptance DATE: broken` with any feedback.
    - Skip / unmarked: nothing changes; the ticket stays at `user` for the next round.
    - Case comments go under `## Acceptance DATE: cases`; answers under `## Answer DATE`, the question leaves its section.
    - It refuses the whole file on an unknown id; applying twice changes nothing.
-2. `python3 tools/task_index.py rebuild`, commit `Acceptance YYYY-MM-DD HH:MM: N done, M broken (back to fixing with the
-   user's words), K skipped`. Records only: land with `tools/land.sh --no-tests` (docs-only rule); no bake.
+2. `python3 tools/task_index.py rebuild`, commit `Acceptance YYYY-MM-DD HH:MM: N done, M broken (returned to backlog), K skipped`. Records only: land with `tools/land.sh --no-tests` (docs-only rule); no bake.
 3. Keep the raw results file and write `<storage>/acceptance/YYYY-MM-DD-HHMM-broken.md` (id, room, the user's words) when
    anything broke.
 
