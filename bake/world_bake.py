@@ -27,7 +27,7 @@ The Arda data is downloaded separately (it is not in the repository; bake.json s
 
     python3 -m bake.world_bake                         # default map (map.conf) and data root
     python3 -m bake.world_bake --map ../adra.xml --arda DIR
-    python3 -m bake.world_bake --preview /tmp/world.png   # also a picture to look at
+    python3 -m bake.world_bake --preview DIR/world.png
     python3 -m bake.world_bake --out DIR               # into another folder (a trial; data/world is not touched)
 
 The local spaces and where the rooms stand come from data/overlays/found.json's `bake` section (made by `found
