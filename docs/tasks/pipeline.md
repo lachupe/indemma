@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 54, gate 24, package 0, baking 0, shots 125, live 0, user 0 (203 in flight).
+Counts: fixing 54, gate 23, package 0, baking 0, shots 125, live 0, user 0 (202 in flight).
 
 ## fixing (54) — a worker is on it
 
@@ -63,7 +63,7 @@ Counts: fixing 54, gate 24, package 0, baking 0, shots 125, live 0, user 0 (203 
 - [MAPEDIT.1302](../../docs/tasks/backlog/mapedits/MAPEDIT.1302.md) the fireplace to the north is BROKEN. we need a proper model and no f… (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
 
-## gate (24) — branch waiting for or in the quick gate
+## gate (23) — branch waiting for or in the quick gate
 
 - [FIX.996](../../docs/tasks/backlog/fixes/FIX.996.md) macOS Intel release crashes at start-up in the shader warm-up (SIGILL… (open, P0) — claude/fix-996-patch-draw-bounded-09038f — no note
 - [FEAT.556](../../docs/tasks/backlog/features/FEAT.556.md) A Minimum graphics preset, applied before the first start on fragile… (needs-verification, P1) — claude/youthful-napier-987721 — no note
@@ -83,7 +83,6 @@ Counts: fixing 54, gate 24, package 0, baking 0, shots 125, live 0, user 0 (203 
 - [FEAT.553](../../docs/tasks/backlog/features/FEAT.553.md) Ambience stingers: a quiet steady bed per biome plus random single so… (open, P2) — feat/bed-stingers-553 — no note
 - [FEAT.597](../../docs/tasks/backlog/features/FEAT.597.md) Copy / Reset Char…: copy another character's rules, reset to a class… (open, P2) — feat/ux-track5a-copy-reset — no note
 - [FIX.808](../../docs/tasks/backlog/fixes/FIX.808.md) What clears between the camera and the figure: one sight rule, not fi… (open, P2) — fix/lane1-small — slice 1 of several: one figure point; the rules themselves remain
-- [FIX.1155](../../docs/tasks/backlog/fixes/FIX.1155.md) Keep sessions on the assigned goal and original decisions from startu… (open, P2) — chore/orga-dec15 — no note
 - [PERF.37](../../docs/tasks/backlog/perf/PERF.37.md) Land rings as hollow squares: no coarser ring rasterised and discarde… (needs-verification, P2) — perf/38-far-rings-merged — no note
 - [PERF.38](../../docs/tasks/backlog/perf/PERF.38.md) A light land-shader variant for the live outer rings: one-tap de-tili… (needs-verification, P2) — perf/38-far-rings-merged — no note
 - [PERF.40](../../docs/tasks/backlog/perf/PERF.40.md) far shadows cut and the LOD threshold per preset (HLOD study, package… (open, P2) — perf/41-visibility — no note

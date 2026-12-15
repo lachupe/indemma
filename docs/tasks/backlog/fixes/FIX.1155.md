@@ -1,13 +1,13 @@
 ---
 id: "FIX.1155"
 kind: "fix"
-status: "open"
+status: "done"
 priority: "P2"
 area: "tooling"
 renamed_from: []
-owner: "Codex"
-stage: "gate"
-branch: "chore/orga-dec15"
+owner: "unassigned"
+landed: "7dd2dfa57060 2026-12-15"
+proven: "74914fbc01ee 2026-12-15 test_accept.py,test_agent_skills.py,test_gate_results.py,test_godot_slot.py,test_handover_check.py,test_land_package.py,test_project_audit.py,test_session_brief.py,test_stage_evidence.py,test_status_board.py,test_status_messages.py,test_status_page.py,test_task_index.py,test_tied_feed.py,test_verify_capture_runs.py,test_verify_tickets.py"
 ---
 
 # FIX.1155 — Keep sessions on the assigned goal and original decisions from startup through handover
