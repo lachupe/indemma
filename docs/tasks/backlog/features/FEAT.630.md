@@ -11,7 +11,7 @@ topic_plan: "docs/plan/visuals-track.md"
 fast_check: "Shader and graphics smoke tests plus matched Bree street view"
 deep_check: "Compare dry and wet ground, junction, wall and prop bases at play distance and close, including distance fade and renderer fallbacks"
 implementers: ["01a27933-e09a-7701-89c7-569e1def750d"]
-stage: "fixing"
+stage: "gate"
 branch: "feat/handlaid-paving-dec15"
 assignment: {"session": "01a27933-e09a-7701-89c7-569e1def750d", "machine": "archalpha", "started": "2026-12-15T21:04:30Z"}
 ---
@@ -40,8 +40,33 @@ Use the Bree square, wheel tracks at the junction, paving at play and walking di
 
 ## Decisions and evidence
 
-Compare against 9b2813d3a3, which includes the scanned grain layer.
+Baseline 9b2813d3a3 includes the scanned grain layer. The earlier wave came from a common displacement of up to 0.87 of a course along the street plus a periodic change in course height.
+
+- Interpolate the same four lattice values on either side of every cell boundary. The vertical displacement stays within 0.21 of a course. Its slope along the vertical coordinate is between −0.42 and 0.42, so the resulting coordinate always increases. Stone height, dirt, shadows, surface normals and parallax all use the same positions. A first look at e01fdce529 exposed short pieces split into slivers. The revised cut reserves at least half the course height for each piece.
+- For two arms at equal distance the smooth union sits a quarter join radius inside the nearer arm. Fade wheel marks across this overlap so changing arms cannot cut a rut in half. At a track meeting paving the track continues across the boundary and fades on the paved side. This avoids drawing small setts on one side and large flags on the other at the same crossing. The shoulder varies with existing noise.
+- Use the existing earth, gravel and stone weights for wet roughness. Stone crowns catch light, grit and joints stay rougher, and rut water can pool. Keep frost and snow last. No extra texture samples. The response is inferred from material and relief because the installed pack has no roughness channel.
+- Enhanced uses a shorter SSAO radius with more local detail and a modest contribution in direct light. This applies to visible contacts throughout the scene. The existing Contact shadows switch and renderer limits still control it. Classic resets the direct-light contribution.
+- The shader input inventory matches the baseline across 45 variants per renderer, 135 rows total. The room land shader declares 5 inputs on Forward+ and Mobile, 3 on Compatibility, with 4, 4 and 2 reachable. Peaks are 16, 16 and 15 respectively. This count excludes engine-owned textures. The world bake reaches 16 on Forward+ and Mobile and the sampled world variants also reach 16 on Mobile. No extra texture allocation or pass. Instruction and compilation costs are separate from sampler counts.
+
+### Matched views and costs
+
+Forward+ at 1440 × 900 with Enhanced and Fine ground enabled, 40 settling frames and 72 viewport GPU samples per camera. See `<storage>/visuals-poc/paving630/` for the capture scripts, the input comparison (`inputs.py`), logs and same-named PNGs. Compare `before/` with `revised/` at ceab010598. The intermediate `after/` still shows the slivers.
+
+| View | Before, median / p95 ms | Revised, median / p95 ms |
+| --- | ---: | ---: |
+| square, 117078 | 7.41 / 13.76 | 7.05 / 14.11 |
+| close, wheel tracks | 7.63 / 13.93 | 7.50 / 13.32 |
+| paving, 117089 | 8.66 / 13.88 | 8.90 / 13.97 |
+| walk, close paving | 9.68 / 9.83 | 9.59 / 9.90 |
+| rain, 17h | 8.75 / 14.38 | 9.30 / 14.57 |
+| overview | 8.64 / 17.20 | 9.30 / 17.92 |
+
+The common wave has gone. Joints stay visible and the ruts taper at the T-junction. The road now wears into the paving instead of meeting a smaller pattern of setts at the exit. A few missing flags leave conspicuous rectangular pockets of dirt. The raised faces remain distinct in rain. Direct-light occlusion is subtle in this daylight view. The extra `contact-off` and `contact-on` pair at the fountain measured 7.01 / 12.26 and 7.66 / 12.87 ms. These include the full cost of the existing effect.
+
+Live draws, memory pressure and weather particles vary. No stable speedup follows from these short runs. Startup reported 3.4 GB in Godot in both captures, process memory 6.3 and 6.8 GB. The land bake shader compilation logged 3.9 seconds on the existing version and 34.2 seconds with changed shaders. The cached baseline and newly compiled shaders do not isolate the cost of the change. Both captures reported 22 ObjectDB instances at shutdown. They completed without shader errors.
+
+The room floor, world bake and sampled terrain all drew with the Mobile and Compatibility renderers, 28 and 82 seconds for the three-shader jobs. See the `terrain-mobile` and `terrain-gl_compatibility` logs. Lighting smoke passed 341 checks and the shader input suite passed ten tests.
 
 ## Handoff / resume
 
-2026-12-15 Europe/Berlin. Working on feat/handlaid-paving-dec15.
+2026-12-15 Europe/Berlin. Ready for the worker gate on feat/handlaid-paving-dec15. First look and independent verification remain open. Check moving-camera stability, additional road styles and lower-end hardware separately. These comparisons used the desktop GPU.
