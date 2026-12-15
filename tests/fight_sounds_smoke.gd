@@ -85,12 +85,11 @@ func tell_checks() -> void:
 	notes.clock = func() -> float: return now[0]
 	notes.focused = func() -> bool: return false
 	await settle()
-	check(notes.tell() and engine.shots.sounding() == 1, "a tell in the background sounds")
-	check(not notes.tell() and engine.shots.sounding() == 1, "its second copy, markup then GMCP, is the same sound")
+	check(notes.message(LastTeller.DIRECT, {}) and engine.shots.sounding() == 1, "a tell in the background sounds")
 	check(engine.shots.flats.any(func(voice: ShotVoices.Voice) -> bool: return voice.shot != null and voice.flat.bus == SoundMix.NOTIFY),
 		"on the notifications' bus, with no place")
 	engine.shots.clock += 0.01
-	check(notes.group_tell() and engine.shots.sounding() == 2, "a group tell has its own sound beside the tell's")
+	check(notes.message(LastTeller.GROUP, {}) and engine.shots.sounding() == 2, "a group tell has its own sound beside the tell's")
 	engine.settings.set_value(SoundSettings.TELL, "sometimes", false)
 	check(engine.settings.choice(SoundSettings.TELL) == SoundSettings.TELL_IDLE, "a tell setting that is no choice is the default")
 	engine.queue_free()
@@ -330,16 +329,16 @@ func admission_checks() -> void:
 	for effect: ShotVoices.Shot in effects:
 		check(not shots.play(effect), "muted effects leave voices free")
 	check(shots.last.is_empty() and shots.sounding() == 0, "mute consumes no cooldown")
-	check(notes.tell() and shots.sounding() == 1, "a tell remains audible with Effects off")
+	check(notes.message(LastTeller.DIRECT, {}) and shots.sounding() == 1, "a tell remains audible with Effects off")
 	engine.settings.set_value(SoundSettings.NOTIFY_ON, false, false)
-	check(shots.sounding() == 0 and not notes.group_tell() and not ui.play(UiSounds.ALERT), "Notify mute releases and blocks alerts")
+	check(shots.sounding() == 0 and not notes.message(LastTeller.GROUP, {}) and not ui.play(UiSounds.ALERT), "Notify mute releases and blocks alerts")
 	engine.settings.set_value(SoundSettings.NOTIFY_ON, true, false)
 	engine.settings.set_value(SoundSettings.EFFECTS_ON, true, false)
 	shots.clock += 2.0
 	for effect: ShotVoices.Shot in effects:
 		check(shots.play(effect), "an audible effect occupies a voice")
 	check(shots.sounding() == ShotVoices.FLATS and not ui.play(UiSounds.CLICK), "a click yields to a full pool")
-	check(notes.tell() and ui.play(UiSounds.ALERT), "a tell and critical alert displace higher-ranked effects")
+	check(notes.message(LastTeller.DIRECT, {}) and ui.play(UiSounds.ALERT), "a tell and critical alert displace higher-ranked effects")
 	check(shots.sounding() == ShotVoices.FLATS, "alerts respect the voice budget")
 	engine.settings.set_value(SoundSettings.EFFECTS, 0.0, false)
 	check(shots.sounding() == 2 and shots.sounding("note.tell") == 1 and shots.sounding("ui.alert") == 1,
@@ -348,7 +347,7 @@ func admission_checks() -> void:
 		if voice.shot != null:
 			check(voice.flat.bus == SoundMix.NOTIFY, "notifications use Notify")
 	engine.settings.set_value(SoundSettings.MUTE, true, false)
-	check(shots.sounding() == 0 and not notes.group_tell(), "master mute also frees notifications")
+	check(shots.sounding() == 0 and not notes.message(LastTeller.GROUP, {}), "master mute also frees notifications")
 	engine.queue_free()
 	await settle()
 

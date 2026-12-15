@@ -21,6 +21,15 @@ func _init(voices: ShotVoices) -> void:
 	stirred = now()
 	shots.warm([shots.sounds.heard_on(TELL), shots.sounds.heard_on(GROUP_TELL)])
 
+func bind(fates: LineFates) -> void:
+	fates.sounds_changed.connect(warm)
+	warm(fates.sound_ids)
+
+func warm(ids: Array[String]) -> void:
+	for id: String in ids:
+		if not shots.sounds.looped(id):
+			shots.warm([id])
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventKey or event is InputEventMouseButton:
 		stirred = now()
@@ -33,17 +42,20 @@ static func tell_heard(mode: String, has_focus: bool, idle_for: float) -> bool:
 			return false
 	return not has_focus or idle_for >= IDLE_AFTER
 
-func tell() -> bool:
-	return told(TELL)
-
-func group_tell() -> bool:
-	return told(GROUP_TELL)
-
-func told(event: String) -> bool:
-	if not tell_heard(settings.choice(SoundSettings.TELL), TypedRead.flag_of(focused.call()), now() - stirred):
+func message(kind: String, verdict: Dictionary) -> bool:
+	var event: String = ""
+	match kind:
+		LastTeller.DIRECT: event = TELL
+		LastTeller.GROUP: event = GROUP_TELL
+	var tell: bool = not event.is_empty()
+	var id: String = LineFates.sound_of(verdict, shots.sounds.heard_on(event) if tell else "")
+	if id.is_empty() or shots.sounds.looped(id):
+		return false
+	if tell and not tell_heard(settings.choice(SoundSettings.TELL), TypedRead.flag_of(focused.call()), now() - stirred):
 		return false
 	var shot := ShotVoices.Shot.new()
-	shot.id = shots.sounds.heard_on(event)
-	shot.rank = int(shots.sounds.number(shot.id, "priority", 1.0))
-	shot.urgent = true
+	shot.id = id
+	shot.rank = int(shots.sounds.number(id, "priority", 1.0))
+	shot.urgent = tell
+	shot.notification = true
 	return shots.play(shot)
