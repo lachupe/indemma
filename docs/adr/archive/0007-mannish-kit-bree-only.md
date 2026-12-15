@@ -1,5 +1,5 @@
 # 0007 — The Mannish wall kit is wired to Bree only
-Status: superseded by [0056](0056-strong-origin-proper-kit.md)
+Status: superseded by [0056](../0056-strong-origin-proper-kit.md)
 Date: 2026-10-08   Decided by: not recorded
 Tags: kits, culture, walls
 

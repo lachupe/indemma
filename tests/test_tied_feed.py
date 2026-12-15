@@ -23,21 +23,7 @@ import task_index  # noqa: E402
 import verify_tickets  # noqa: E402
 from test_accept import write_record  # noqa: E402
 
-accept._MAP_NAMES = {}   # no map read: a room number is not checked against it
-_STORAGE = None
-
-
-def setUpModule():
-    global _STORAGE
-    _STORAGE = tempfile.TemporaryDirectory()
-    os.environ["MUME_STORAGE"] = _STORAGE.name   # the verify queue of a landing goes to scratch
-
-
-def tearDownModule():
-    os.environ.pop("MUME_STORAGE", None)
-    _STORAGE.cleanup()
-
-
+accept._MAP_NAMES = {}
 def git(root, *args):
     return subprocess.run(["git", "-C", str(root), *args], capture_output=True, text=True, check=True).stdout.strip()
 
@@ -49,6 +35,10 @@ class Scratch(unittest.TestCase):
     def setUp(self):
         folder = tempfile.TemporaryDirectory()
         self.addCleanup(folder.cleanup)
+        from unittest.mock import patch
+        storage = patch.dict(os.environ, MUME_STORAGE=folder.name)
+        storage.start()
+        self.addCleanup(storage.stop)
         self.root = Path(folder.name) / "repo"
         self.root.mkdir()
         self.changes = Path(folder.name) / "room-changes"
@@ -60,7 +50,7 @@ class Scratch(unittest.TestCase):
         return next(r for r in task_index.load(self.root) if r["id"] == ident)
 
     def commit(self, message, **files):
-        for name, text in files.items():   # tests__props_smoke_gd: tests/props_smoke.gd
+        for name, text in files.items():
             path = self.root / name.replace("__", "/").replace("_gd", ".gd")
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text)
@@ -217,7 +207,7 @@ class TestOnly(Scratch):
         self.commit("the check reads the field\n\nFixes: FIX.786", tests__props_smoke_gd="extends SceneTree\n")
         self.commit("the drawer\n\nFixes: FIX.787", src__lamp_gd="extends Node\n")
         gated = git(self.root, "rev-parse", "HEAD")
-        self.gate(gated)
+        self.gate(gated, passed=["props_smoke"])
         self.commit("CHANGELOG: lamps")
         land_stages.move(self.root, self.base, day="2026-12-03")
         proven = self.record("FIX.786")
@@ -228,6 +218,59 @@ class TestOnly(Scratch):
         queued = [json.loads(p.read_text())["ids"] for p in (Path(os.environ["MUME_STORAGE"]) / "verify-queue").glob("*.json")]
         self.assertIn(["FIX.787"], queued)
         self.assertFalse(any("FIX.786" in ids for ids in queued))
+
+    def test_gate_records_python_results_for_tool_changes_with_search_settings(self):
+        import gate_results
+
+        row = self.record("FIX.786")
+        path = self.root / row["path"]
+        path.write_text(path.read_text() + "\n## Validation\nRun test_tool.py and test_cached.py.\n")
+        (self.root / ".ignore").write_text("docs/history/\n")
+        fixed = self.commit("workflow\n\nFixes: FIX.786", tools__workflow="tool")
+        out = self.root.parent / "gate"
+        folder = out / "python"
+        folder.mkdir(parents=True)
+        (out / "python-modules.txt").write_text("tests.test_tool\ntests.test_red\ntests.test_cached\n")
+        (folder / "times.txt").write_text("9 test_other.py\n2 test_tool.py\n3 test_red.py\n")
+        (folder / "failed.txt").write_text("test_red.py\n")
+        (folder / "reused.txt").write_text("test_cached.py\n")
+        passed = gate_results.python_passes(out / "record.json")
+        self.assertEqual(passed, {"test_cached.py", "test_tool.py"})
+        self.gate(fixed, passed=passed)
+        land_stages.move(self.root, self.base, day="2026-12-03")
+        self.assertEqual(self.record("FIX.786")["status"], "done")
+
+    def test_only_validation_names_are_proof_when_the_ticket_has_a_validation_section(self):
+        text = "Other issue: unrelated_smoke\n## Validation\nRun test_actual.py\n## Handoff\nold_smoke"
+        self.assertEqual(land_stages.tests_of(text), ["test_actual.py"])
+
+    def test_recording_an_earlier_fix_does_not_make_it_test_only(self):
+        path = self.root / self.record("FIX.786")["path"]
+        path.write_text(path.read_text() + "Previously landed.\n")
+        self.commit("record earlier client work\n\nFixes: FIX.786")
+        land_stages.move(self.root, self.base, day="2026-12-03")
+        row = self.record("FIX.786")
+        self.assertEqual(row["stage"], "shots")
+        self.assertNotIn(land_stages.PROVE_FIELD, row)
+
+    def test_a_changed_file_alone_is_no_proof_that_its_test_passed(self):
+        fixed = self.commit("changed check\n\nFixes: FIX.786", tests__props_smoke_gd="extends SceneTree\n")
+        self.gate(fixed)
+        land_stages.move(self.root, self.base, day="2026-12-03")
+        self.assertEqual(self.record("FIX.786")[land_stages.PROVE_FIELD], "props_smoke")
+
+    def test_an_earlier_green_gate_does_not_prove_a_later_fix(self):
+        self.gate(self.base, passed=["props_smoke"])
+        self.commit("changed check\n\nFixes: FIX.786", tests__props_smoke_gd="extends SceneTree\n")
+        land_stages.move(self.root, self.base, day="2026-12-03")
+        self.assertEqual(self.record("FIX.786")[land_stages.PROVE_FIELD], "props_smoke")
+
+    def test_a_new_visible_landing_replaces_the_old_test_only_route(self):
+        self.commit("check\n\nFixes: FIX.786", tests__props_smoke_gd="extends SceneTree\n")
+        land_stages.move(self.root, self.base, day="2026-12-03")
+        self.commit("visible change\n\nFixes: FIX.786", src__lamp_gd="extends Node\n")
+        land_stages.move(self.root, self.base, day="2026-12-04")
+        self.assertNotIn(land_stages.PROVE_FIELD, self.record("FIX.786"))
 
     def test_without_its_gate_it_waits_for_prove_and_capture_skips_it(self):
         self.commit("the check reads the field\n\nFixes: FIX.786", tests__props_smoke_gd="extends SceneTree\n")

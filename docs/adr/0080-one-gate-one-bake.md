@@ -21,7 +21,7 @@ On 2026-11-21 eight bakes were spent on three tickets on the look-first path.
 Repeated preview and package bakes cost hours.
 
 ## Consequences
-Supersedes [0073](0073-one-topic-baked-once.md). Procedure: AGENTS.md "Integrate" (solo warrior mode) and docs/manual/landing.md.
+Supersedes [0073](archive/0073-one-topic-baked-once.md). Procedure: AGENTS.md "Integrate" (solo warrior mode) and docs/manual/landing.md.
 
 ## Sources
 The coordinator's notes, 2026-11-21; AGENTS.md "Integrate".

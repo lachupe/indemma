@@ -4,18 +4,9 @@ checked: 2026-12-13
 ---
 # The Bake track
 
-One document every session and worker on the bake reads: the goal, the rules, who owns what, where each step stands, what is
-cleaned up, and where a worker's part is. Held by the Bake reshaping session; each owner marks its own rows on the branch that
-makes them true.
-
-The user, 2026-12-11: "Ok, can we have a proper Bake track, with goals set and sort of main topics marked. Also with the current
-status collected. I want the sessions to come together and first of all clean their shit and slop up. Then I want to have a clear
-baking, where no sudden files show up, where the steps work. And the status of migrations and work is properly tracked. every
-worker knows the rules, the goal and where his part of work is."
-
-The user, 2026-12-10, on what belongs here: "Take all bake tickets and place them in an extra track. Do not mix them with the rest
-of FIX'es, PERF or feature tickets. I mean, bugs are to be handled with the rest, but i talk about user facing bugs, not orga or
-process which we can work around." A bug a player can see stays with its group in [goals.md](goals.md).
+This plan tracks bake work, owners, migration status and verification. Each owner updates the rows
+affected by their change. Keep tooling and process changes here. Player-visible bugs stay with their
+group in [goals](goals.md), including bugs fixed in the bake.
 
 ## 1. The goal
 
@@ -388,13 +379,12 @@ Inventory from 2026-12-10, extended with FEAT.598–607 and PERF.110 on 2026-12-
 - FEAT.502 (P3, open): Nightly audit of code_stages: sys.setprofile records the first stage each bake function runs in, fails where code_stages says later
 - FEAT.70 (P3, parked): Finish the sides readings (groups B, C, the rest) - TOKEN HEAVY
 
-### Store, machines, assets (10)
+### Store, machines, assets (9)
 
 - FEAT.178 (P2, open): Models wanted: one list of buildings and icons the map needs but has no model for
 - FEAT.428 (P2, open): Asset atlas: a picture for every installed piece, so a scene picture can be matched against our models
 - FEAT.440 (P2, open): Store split (library, release, closed), in-use census, one base plus one delta on R2, zstd, import/check/checkout/install skills (ADR 0193)
 - FEAT.448 (P2, open): Indemma: rename the repositories and start the public ones with fresh history
-- FEAT.449 (P2, open): coordinator_status.sh prints the current coordinator (holder line, --claim)
 - FEAT.452 (P2, open): Indemma: rename the 34 indemma-* skills in the rename freeze
 - FEAT.474 (P2, open): One catalogue for every building model: TownKit and SmialModel house files get imported_pieces rows (FIX.797 3c-2 B)
 - FEAT.507 (P2, open): Asset usage audit: which models ship but are unused, where an old model is used though a newer generated one exists, and what can be thrown 

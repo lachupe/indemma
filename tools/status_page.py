@@ -515,6 +515,7 @@ def tracks(board: dict, now: datetime.datetime, live: bool = False) -> str:
     goals, topics = [t for t in listed if t["level"] == "goal"], [t for t in listed if t["level"] == "topic"]
     home = next((g for g in goals if "topics" in g["name"].lower()), goals[-1] if goals else None)
     found = listed
+    handoffs = status_board.topic_handoffs(board["events"])
     flights: dict[str, list[str]] = {}
     for name, entry in status_board.slices(board["events"]).items():
         for ident in entry.get("tickets", []):
@@ -523,6 +524,8 @@ def tracks(board: dict, now: datetime.datetime, live: bool = False) -> str:
     if not found:
         out.append('<p class="dim">The goals page names no track.</p>')
     def line(track: dict, inner: str = "") -> str:
+        entry = handoffs.get(track["name"].casefold())
+        handoff = f'<p class="note">{e(status_board.handoff_line(entry))}</p>' if entry else ""
         said = track["tickets"]
         order = ["closed", *reversed(STAGES), "open", "unknown"]
         groups = [(c, sum(1 for t in said if t["column"] == c)) for c in order]
@@ -540,7 +543,7 @@ def tracks(board: dict, now: datetime.datetime, live: bool = False) -> str:
                    + "".join(ticket_lane(t, board, now, flights, identity, live) for t in finished)
                    + '</details>')
         return (f'<details class="track" id="{key("track", track["level"], track["name"])}"><summary>{head} '
-                f'<span class="dim">· {e(track["who"])}</span> {bar}</summary><div>{lanes}{inner}{archive}</div></details>')
+                f'<span class="dim">· {e(track["who"])}</span> {bar}</summary><div>{handoff}{lanes}{inner}{archive}</div></details>')
 
     for goal in goals:
         out.append(line(goal, "".join(line(topic) for topic in topics) if goal is home else ""))

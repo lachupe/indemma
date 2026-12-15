@@ -4,7 +4,7 @@ Date: 2026-10-21   Decided by: the user
 Tags: tooling, process
 
 ## The user's words
-> make this a machine-dependent setting, this is the Xth time we fuck this up
+> make this a machine-dependent setting
 
 ## Context
 The repo runs on two machines with different home directories; tools hard-coding one machine's paths broke on the other.

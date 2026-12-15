@@ -88,9 +88,8 @@ def main_file(sha: str) -> Path:
     return storage() / "main" / f"{sha}.json"
 
 
-# What a map-tier run does not read: text at the top and under docs/ (tools/ is kept whole: the tests run its .gd and .sh files).
 TEXT_ENTRIES = ("docs", ".claude", "AGENTS.md", "CHANGELOG.md", "CLAUDE.md", "CONTEXT.md", "README.md", "TODO.md")
-ANCESTORS = 200                 # first-parent commits searched back for a stored result
+ANCESTORS = 200
 
 
 def tree_key(sha: str) -> str:
@@ -227,6 +226,29 @@ def gate_summary(record: dict, wall: int) -> str:
     return f"PASSED in {wall} s{bake}"
 
 
+def python_passes(output: Path) -> set[str]:
+    selection = output.parent / "python-modules.txt"
+    if not selection.is_file():
+        return set()
+    selected = {name.removeprefix("tests.") + ".py" for name in selection.read_text().splitlines()}
+    folder = output.parent / "python"
+    timed = folder / "times.txt"
+    failed = folder / "failed.txt"
+    passed = set()
+    if timed.is_file():
+        for line in timed.read_text().splitlines():
+            fields = line.split()
+            if len(fields) == 2 and fields[0].isdigit():
+                passed.add(fields[1])
+    for name in ("python", "python-godot"):
+        reused = output.parent / name / "reused.txt"
+        if reused.is_file():
+            passed.update(reused.read_text().splitlines())
+    if failed.is_file():
+        passed.difference_update(failed.read_text().splitlines())
+    return passed.intersection(selected)
+
+
 def record_gate(args: argparse.Namespace) -> Path:
     head = resolve(args.head, "HEAD")
     results = Path(args.results_opt or args.results) if args.results_opt or args.results else None
@@ -238,10 +260,13 @@ def record_gate(args: argparse.Namespace) -> Path:
     bake_reds = sorted(set(args.bake_reds.split()))
     reds = reds_of(verdicts)
     named = args.named.split()
+    passed = {name for name, code in verdicts.items() if code == 0}
+    if args.output and not args.dirty and not args.checks_failed and not named and not args.phase:
+        passed.update(python_passes(Path(args.output)))
     record = {
         "head": head, "branch": git("rev-parse", "--abbrev-ref", "HEAD"), "kind": args.kind, "status": args.status,
         "line": args.line, "dirty": args.dirty, "main": base, "main_known": known, "recorded": int(time.time()),
-        "reds": reds, "passed": sorted(name for name, code in verdicts.items() if code == 0),
+        "reds": reds, "passed": sorted(passed),
         "new_reds": [name for name in new if name not in bake_reds], "shared_reds": shared, "changed_reds": changed,
         "failed_checks": checks_of(results, reds), "needs_bake": args.needs_bake, "bake_reds": bake_reds,
         "own_reds": tests_new_to_main(head, base, bake_reds) if base and args.needs_bake else [],
@@ -271,11 +296,6 @@ def record_gate(args: argparse.Namespace) -> Path:
     return path
 
 
-def channel() -> Path:
-    """The laptop channel's coordinator side (<storage>/laptop-channel/FROM-LAPTOP.md), beside the gate results."""
-    return storage().parent / "laptop-channel" / "FROM-LAPTOP.md"
-
-
 def first_red(sha: str, test: str) -> tuple[str, str]:
     """(the oldest stored main result, first-parent from `sha`, in an unbroken run of results where `test` is red; the newest stored
     result before it where it passed, or ""). The landing that turned it red lies after the second and at or before the first."""
@@ -292,12 +312,13 @@ def first_red(sha: str, test: str) -> tuple[str, str]:
 
 
 def main_red_alarm(sha: str, reds: list[str], complete: bool) -> list[str]:
-    """"Main is red" (the coordinator, 2026-11-29): one channel line per test newly found red on main, naming the landing that first
+    """"Main is red" (the coordinator, 2026-11-29): one board message per test newly found red on main, naming the landing that first
     turned it red; once per red until it is green again (<storage>/gate-results/main-reds.json). `complete`: `reds` is a whole stored
     main result (main-put), so a known red missing from it is green again and forgotten; a gate's shared reds (record) only add.
     Never blocks: any trouble is a line on stderr. Returns the lines posted."""
     posted = []
     try:
+        import status_messages
         state_path = storage() / "main-reds.json"
         state = json.loads(state_path.read_text()) if state_path.is_file() else {}
         if complete:
@@ -308,13 +329,9 @@ def main_red_alarm(sha: str, reds: list[str], complete: bool) -> list[str]:
             where = (f"first red at {oldest[:9]} ({subject})" + (f", last green {green[:9]}" if green
                      else f", no green result stored in the last {ANCESTORS} commits"))
             line = f"coordinator: MAIN IS RED: {test} fails on main {sha[:9]}; {where}. (tools/gate_results.py, once until green)"
-            state[test] = {"since": oldest, "seen": sha, "posted": int(time.time())}
-            posted.append(line)
-            if channel().is_file():
-                with channel().open("a", encoding="utf-8") as handle:
-                    handle.write(f"\n{line}\n")
-            else:
-                print(line, file=sys.stderr)
+            if status_messages.notify("gate", line, root=ROOT):
+                state[test] = {"since": oldest, "seen": sha, "posted": int(time.time())}
+                posted.append(line)
         state_path.parent.mkdir(parents=True, exist_ok=True)
         state_path.write_text(json.dumps(state, indent=1, sort_keys=True) + "\n")
     except Exception as error:  # noqa: BLE001

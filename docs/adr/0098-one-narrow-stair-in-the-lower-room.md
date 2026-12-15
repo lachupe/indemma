@@ -1,5 +1,5 @@
 # 0098 — A way up between rooms not stacked is one narrow stair in the lower room; the upper room only an arrow
-Status: accepted
+Status: accepted, revised in part by 0228
 Date: 2026-10-11   Decided by: the user
 Tags: exits, layout, directions
 

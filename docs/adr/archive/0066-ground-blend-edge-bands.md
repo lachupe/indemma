@@ -1,5 +1,5 @@
 # 0066 — Grounds blend in bands at the room edges
-Status: superseded by [0067](0067-ground-blends-radially.md)
+Status: superseded by [0067](../0067-ground-blends-radially.md)
 Date: 2026-11-16   Decided by: the user
 Tags: land-cover, ground
 

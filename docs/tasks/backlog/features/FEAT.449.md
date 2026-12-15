@@ -1,11 +1,12 @@
 ---
 id: "FEAT.449"
 kind: "feature"
-status: "open"
+status: "superseded"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
+superseded_by: "FIX.1155"
 ---
 
 # FEAT.449 — coordinator_status.sh prints the current coordinator (holder line, --claim)
@@ -38,3 +39,7 @@ A tools test of `--claim` and the printed line; text only otherwise.
 
 Updated: 2026-12-01
 Next action: implement on a tools branch.
+
+## Superseded 2026-12-15 by FIX.1155
+
+ADR 0366 retires the standalone coordinator script. Use the assigned coordinator's board registration and the integrator check already in both landing tools. A second holder file would go stale.

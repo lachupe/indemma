@@ -1,5 +1,5 @@
 # 0073 — One topic per branch, baked about once, looked at, then tested and merged
-Status: superseded by [0080](0080-one-gate-one-bake.md)
+Status: superseded by [0080](../0080-one-gate-one-bake.md)
 Date: 2026-11-18   Decided by: the user
 Tags: process, bake, landing
 

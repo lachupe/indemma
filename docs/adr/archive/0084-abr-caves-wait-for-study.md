@@ -1,5 +1,5 @@
 # 0084 — The Ancient Broken Road caves wait for a study and a new layout before the cave shell
-Status: superseded by 0095
+Status: superseded by [0095](../0095-abr-caves-keep-their-layout-in-the-shell.md)
 Date: 2026-11-23; held again 2026-11-24   Decided by: the user
 Tags: caves, layout   Tickets: FEAT.212, FEAT.302
 

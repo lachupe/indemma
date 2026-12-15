@@ -1,30 +1,28 @@
 # <existing ID or short task name>: <goal>
 
-Area: <subsystem>
-Depends on: <IDs or none>
-Owner: <session/role, or unassigned>
-Branch / worktree: <when assigned>
-
 ## Goal and scope
 
-<Observable behavior; owned paths; relevant contract/design links.>
+Request: <original words and source, including later corrections>
+Outcome: <goal, change and exclusions>
+Depends on: <IDs if any>
+Constraints: <applicable ADR numbers, contract or accepted design and the rule to preserve>
 
 Fact and owner: <fact id from docs/contracts/facts.json and its owner (`tools/facts.py who FILE|WORD`); "new: ID" adds the row>
 
 ## Acceptance
 
-- <Behavior or invariant distinguishing success.>
+- <Each requested result and how to observe it.>
 - <Compatibility requirement when relevant.>
 
 ## Validation
 
-<Named development check; quick-gate invocation; broader verifier/visual/live
-follow-up if required. NO SLOT is incomplete, never a pass.>
+<Name the actual checks for this ticket and any required visual or live follow-up.
+For test-only proof list exact Python test filenames or smoke names here. Keep unrelated checks outside this section.>
 
 ## Decisions and evidence
 
 <Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
+Mark proposals and name who decided each change.>
 
 ## Handoff / resume
 

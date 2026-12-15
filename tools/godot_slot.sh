@@ -54,11 +54,6 @@
 # - A LIGHT JOB'S TIMEOUT IS CAPPED (2026-11-14: two off-screen capture Godots sat at 99% CPU for 60-80 min under long timeouts
 #   and a package's exclusive step waited behind them). GODOT_SLOT_TIMEOUT above GODOT_SLOT_TIMEOUT_MAX (900; 0 for none),
 #   or 0, runs for the cap, unless the caller is a package's own (GODOT_SLOT_PACKAGE) or sets GODOT_SLOT_UNCAPPED=1 (a release bake).
-# - HANGS ARE STOPPED FOR A PACKAGE. While a package's own job waits for slots, every 10 s it looks at who holds them: a
-#   godot_slot.sh job whose command has run longer than the cap (since it got its slot, not since it joined the line) that is
-#   not a package's or uncapped, or an `--exclusive` waiter holding slots (an older
-#   copy of this script does that) gets SIGTERM; each is a line `HANG: stopped ... for package NAME` in runs.log and in the
-#   laptop channel (GODOT_SLOT_CHANNEL, else <storage>/laptop-channel/FROM-LAPTOP.md, when that file exists).
 # - AN --EXCLUSIVE WAITER NEVER HOLDS SLOTS WHILE IT WAITS: it takes all of them in one look or none.
 #   Nor, while a package is live and it is not the package's own, a place in line: it drops its ticket until the package ends
 #   (a ticket at the head would stall every waiter behind it, the package's gate among them; 2026-11-29).
@@ -381,15 +376,11 @@ look_ahead() {
 # A package's waiter stops what blocks it: SIGTERM to a Light job whose command ran longer than the cap (not a package's, not uncapped) and to an
 # --exclusive waiter that holds slots. Best effort (fuser and /proc); at most every 10 s.
 last_hang_look=-100
-channel_file() {
-  [[ -n "${GODOT_SLOT_CHANNEL:-}" ]] && { echo "$GODOT_SLOT_CHANNEL"; return; }
-  echo "$(python3 "$(dirname "$0")/store_paths.py" storage 2>/dev/null)/laptop-channel/FROM-LAPTOP.md"
-}
 stop_hangs() {
   (( member )) || return 0
   (( SECONDS - last_hang_look >= 10 )) || return 0
   last_hang_look=$SECONDS
-  local pid args kids age env reason target channel seen=" "
+  local pid args kids age env reason target seen=" "
   for pid in $(fuser "$dir"/slot.* 2>/dev/null); do
     pid="${pid//[^0-9]/}"
     [[ -n "$pid" && "$pid" != "$$" && "$seen" != *" $pid "* ]] || continue
@@ -399,9 +390,6 @@ stop_hangs() {
     env="$(tr '\0' '\n' < "/proc/$pid/environ" 2>/dev/null)"
     env=$'\n'"$env"$'\n'
     [[ "$env" == *$'\nGODOT_SLOT_PACKAGE='"$pkg_pid"$'\n'* || "$env" == *$'\nGODOT_SLOT_UNCAPPED=1\n'* ]] && continue
-    # The job's age is its command's, the oldest child (started when the slot was taken), never the helper's own: the
-    # helper started when it joined the line, so its age counts the wait too (2026-12-04: waited 3501.7 s + ran 36.9 s was
-    # stopped as "running 3537 s" the moment it got its slot; Fable's exits3 review, R-hang).
     kids="$(pgrep -o -P "$pid")"
     age=""
     [[ -n "$kids" ]] && age="$(ps -o etimes= -p "$kids" 2>/dev/null | tr -d ' ')"
@@ -415,8 +403,7 @@ stop_hangs() {
     line="HANG: stopped pid $pid (${what:0:80}), $reason, for package $pkg_name ($(date +%H:%M))"
     echo "godot_slot.sh: $line" >&2
     printf '%(%Y-%m-%dT%H:%M:%S)T %s\n' -1 "$line" >> "$dir/runs.log" 2>/dev/null
-    channel="$(channel_file)"
-    [[ -f "$channel" ]] && printf '\n%s\n' "$line" >> "$channel"
+    python3 -B "$(dirname "$0")/status.py" notify slots "$line" || true
   done
 }
 

@@ -1,7 +1,7 @@
 # Play readiness: Log Gags and the input layer (the user's design, 2026-10-15)
 
 Agreed in a grilling session with the user. Terms are in [CONTEXT.md](../../../CONTEXT.md); the
-engine decision is [ADR 0001](../../adr/0001-gags-in-a-client-engine.md). Order of work: room info
+engine decision is [historical ADR 0001](../../adr/archive/0001-gags-in-a-client-engine.md). Order of work: room info
 and stats (landed: FIX.214, FEAT.27), then lines and Gags, then input.
 
 | Record | Piece |

@@ -39,7 +39,7 @@ checkout you are keeping and run `python3 -B tools/worktree_remove.py PATH` with
 
 A separate MMapper with its own settings folder, so the user's own MMapper and its config are never touched. The
 sandbox config is `<storage>/play-test/xdg/MUME/MMapper2.conf`: frontend protocol on, port 4253; MUME at mume.org:4242;
-the map from `indemma-store/maps/current.txt`. Use the release build of the MMapper `mume3d` branch; rebuild it first when
+the sandbox mapper uses an XML export. Indemma reads its own [map seed](../current/map-seed.md). Use the release build of the MMapper `mume3d` branch; rebuild it first when
 `git -C <MMapper> log -1 --format=%ci mume3d` is newer than the binary.
 
 ```

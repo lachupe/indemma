@@ -169,23 +169,9 @@ class MainResult(GateRepository, unittest.TestCase):
         self.assertFalse(gate_results.compare(y, "a_smoke 1 3\n")[0])
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
 class MainRedAlarm(GateRepository, unittest.TestCase):
-    """'Main is red' (2026-11-29): one channel line per test newly red on main, naming the landing that first turned it red; once
-    until green."""
-
-    def channel(self):
-        path = Path(os.environ["MUME_GATE_STORAGE"]).parent / "laptop-channel" / "FROM-LAPTOP.md"
-        path.parent.mkdir(parents=True, exist_ok=True)
-        if not path.exists():
-            path.write_text("")
-        return path
-
-    def test_names_the_first_red_landing_once_until_green(self):
-        ch = self.channel()
+    @mock.patch("status_messages.notify", return_value=True)
+    def test_names_the_first_red_landing_once_until_green(self, notify):
         a = self.commit("src/a.gd", "1")
         gate_results.put_main(a, "x_smoke 0 1\n")
         gate_results.main_red_alarm(a, [], complete=True)
@@ -197,7 +183,7 @@ class MainRedAlarm(GateRepository, unittest.TestCase):
         self.assertEqual(len(posted), 1)
         self.assertIn(f"first red at {b[:9]}", posted[0])
         self.assertIn(f"last green {a[:9]}", posted[0])
-        self.assertIn("x_smoke", ch.read_text())
+        notify.assert_called_once_with("gate", posted[0], root=self.repo)
         self.assertEqual(gate_results.main_red_alarm(c, ["x_smoke"], complete=False), [])
         d = self.commit("src/a.gd", "4")
         gate_results.main_red_alarm(d, [], complete=True)
@@ -205,8 +191,10 @@ class MainRedAlarm(GateRepository, unittest.TestCase):
         gate_results.put_main(e, "x_smoke 1 1\n")
         self.assertEqual(len(gate_results.main_red_alarm(e, ["x_smoke"], complete=True)), 1)
 
-    def test_without_a_channel_it_only_prints(self):
+    @mock.patch("status_messages.notify", side_effect=[False, True])
+    def test_a_failed_notice_is_still_due(self, notify):
         a = self.commit("src/a.gd", "1")
+        self.assertEqual(gate_results.main_red_alarm(a, ["y_smoke"], complete=False), [])
         self.assertEqual(len(gate_results.main_red_alarm(a, ["y_smoke"], complete=False)), 1)
 
 
@@ -285,3 +273,7 @@ class AGateOfMainsOwnRedsLands(unittest.TestCase):
         self.assertEqual(self.accept(green | {"phase": "before"}).returncode, 1)
         self.assertEqual(self.accept(green | {"phase": "before"}, "--phase=before").returncode, 0)
         self.assertEqual(self.accept(green | {"phase": "before", "named": ["a_smoke"]}, "--phase=before").returncode, 1)
+
+
+if __name__ == "__main__":
+    unittest.main()

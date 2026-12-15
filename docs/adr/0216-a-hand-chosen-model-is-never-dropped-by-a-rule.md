@@ -6,9 +6,6 @@ Tags: houses, models, bake, verify   Tickets: FIX.797, FIX.785, MAPEDIT.1122
 ## The user's words
 > But why it then did not just MOVE it? Or print a warning?! We should never drop hand crafted models, unless hand-dropped
 
-(of the elven boathouse at 21446 E, REQ-49, gone again after it had been placed: "WTF. We generated a nice elven boathouse and I saw it
-placed in game. Now it's gone again.")
-
 ## Context
 Five hand models were not drawn on main (storage plan houses-sides-1202 unlaid-fronts.md): the boathouse, laid over the water but its
 `on_water` dropped by the seat file's writer, and four fronts the seat rule found no place for (`no_ground`: 1151 E, 972 W, 5284 N,

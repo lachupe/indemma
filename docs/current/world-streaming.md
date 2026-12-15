@@ -41,8 +41,9 @@ has left built and hidden, and builds ahead what the body can reach. The distant
 
 ## Loading a map
 
-`run.sh` passes `--map=` from `map.conf` (or `MUME_MAP`). Without it `MapExplorer` reads the last map from
-`user://map-loader.json`, then falls back to `~/data/arda.xml`. The overlay defaults to `data/world_overlay.json`
+`run.sh` passes the seed directory from `map.conf` (or `MUME_MAP`). `MapExplorer` uses the shipped
+`res://data/map` if the saved path is not a seed. An explicit `--map=` overrides the selection.
+The overlay defaults to `data/world_overlay.json`
 (`OverlaySchema.GAME_OVERLAY`), read from `res://`.
 
 `StartupWatch.begin_load()` builds `LayoutPipeline.Options` on the main thread and runs `LayoutPipeline.load()` on a

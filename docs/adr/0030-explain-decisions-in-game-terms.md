@@ -8,8 +8,6 @@ Tags: process, communication
 
 > I dont know what you are talking about, so i gave this allowance ... unknowingly
 
-> WTF, we had this solved
-
 ## Context
 The user said "1 yes" to ratchet rises asked as "accept R8 at 7615 (+37)?" without knowing what they meant. A ten-day-old
 study question about synthesized heights was relayed although it had been solved since.

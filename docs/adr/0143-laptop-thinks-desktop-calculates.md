@@ -1,5 +1,5 @@
 # 0143 — The laptop thinks, the desktop calculates; the desktop coordinator carries the queue when the laptop is off
-Status: superseded by [0200](0200-one-coordinator-session-leads-and-lands-either-machine-can-host-it.md) (the landing and coordinator part only; the laptop-thinks, desktop-calculates split stands)
+Status: accepted in part, superseded in part by [0200](0200-one-coordinator-session-leads-and-lands-either-machine-can-host-it.md) (the landing and coordinator part only; the laptop-thinks, desktop-calculates split stands)
 Date: 2026-11-26   Decided by: the user
 Tags: process, tooling
 

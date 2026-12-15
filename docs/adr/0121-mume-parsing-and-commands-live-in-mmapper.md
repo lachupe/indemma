@@ -1,5 +1,5 @@
 # 0121 — MUME parsing and multi-step command handling live in MMapper; the client stays a renderer
-Status: accepted
+Status: accepted, revised in part by 0213 and 0302 (line rules)
 Date: not recorded; command handling 2026-09-30   Decided by: the user
 Tags: mmapper, protocol, architecture
 
@@ -22,7 +22,7 @@ Not recorded beyond the quote.
 A separate proxy service between MUME and the client: weighed and deferred, not rejected; MMapper changes are proposed first.
 
 ## Consequences
-Line Gags are matched in the client ([0001](0001-gags-in-a-client-engine.md)), on top of the Log MMapper sends; MMapper
+Line Gags are matched in the client ([0001](archive/0001-gags-in-a-client-engine.md)), on top of the Log MMapper sends; MMapper
 keeps the parsing. Paged replies: [0122](0122-every-mume-reply-may-be-paged.md).
 
 ## Sources

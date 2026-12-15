@@ -5,6 +5,7 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
@@ -33,6 +34,9 @@ def write_record(root: Path, ident: str, kind: str, status="open", stage=None, b
 
 class Records(unittest.TestCase):
     def setUp(self):
+        patcher = mock.patch("status_messages.notify")
+        self.notify = patcher.start()
+        self.addCleanup(patcher.stop)
         self.dir = tempfile.TemporaryDirectory()
         self.root = Path(self.dir.name)
         block = "## Request\n\n```json\n" + json.dumps(REQUEST, indent=2) + "\n```\n"
@@ -138,22 +142,21 @@ class SubmitTest(Records):
         body = json.dumps({"token": token, "results": results}).encode()
         return accept.handle_post(body, rows, "tok", storage or self.root / "storage", self.NOW)
 
-    def test_results_file_and_channel_line(self):
-        channel = self.root / "storage/laptop-channel/FROM-LAPTOP.md"
-        channel.parent.mkdir(parents=True)
-        channel.write_text("# channel\n")
+    def test_results_file_and_board_notification(self):
         status, _, path = self.post([{"id": "MAPEDIT.1", "verdict": "done"},
                                      {"id": "FIX.2", "verdict": "broken", "comment": "still floats"}])
         self.assertEqual(status, 200)
         self.assertEqual(path.name, "2026-11-14-1530.json")
         verdicts = {r["id"]: r["verdict"] for r in json.loads(path.read_text())["results"]}
         self.assertEqual(verdicts, {"MAPEDIT.1": "done", "FIX.2": "broken", "FIX.3": "skip"})  # unmarked: skip
-        self.assertIn(f"## ACCEPTANCE (user, 15:30): 1 done, 1 broken, 1 skipped: {path}", channel.read_text())
+        self.notify.assert_called_once_with("acceptance",
+            f"ACCEPTANCE: 1 done, 1 broken, 1 skipped, 0 answers — <storage>/acceptance/{path.name}", root=accept.ROOT)
 
-    def test_no_channel_file_no_channel_written(self):
-        status, _, _ = self.post([])
+    def test_board_unavailable_keeps_the_verdict(self):
+        self.notify.return_value = False
+        status, _, path = self.post([])
         self.assertEqual(status, 200)
-        self.assertFalse((self.root / "storage/laptop-channel").exists())
+        self.assertTrue(path.is_file())
 
     def test_same_minute_gets_a_new_file(self):
         first, second = self.post([])[2], self.post([])[2]

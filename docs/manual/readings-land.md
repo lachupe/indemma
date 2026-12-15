@@ -32,7 +32,7 @@ unknown 0.2). Accent rows carry a verbatim `amount`. A side row keeps its conf w
 - `prepare ... --max-dollars=D`: prints the estimate and exits 1 above D; D is written to job.json and `claude_batch.py submit`
   refuses above it too.
 - `score --run=RUN --expected=FILE` (`tools/lc_score.py`): pass/fail per field against hand-written expectations
-  (`indemma-knowledge/readings/land-canyons-lc2-2026-11-12/expected.jsonl`), failing rooms with expected and got.
+  (`indemma-knowledge/readings/land-canyons/runs/lc2-pilot-2026-11-12/expected.jsonl`), failing rooms with expected and got.
 
 ## lc-3 (2026-11-15): roads, floor material and builder, plant sizes, earth types
 
