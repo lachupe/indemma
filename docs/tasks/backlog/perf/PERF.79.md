@@ -174,7 +174,7 @@ edge table changed in the World store. A later release still needs its own verif
 
 ## Unchanged replay on 2026-12-15
 
-Package `perf791215` landed at `1e50eba852`. The cold run started at store sequence 1 and took 3,725 seconds including a 176-second push. Job `warmcheck-perf791215` started at sequence 259 in the same store and took 28 seconds for the release steps. It reused all 32 steps through verification, including the verification stamp. Only placement ran, into a separate directory. The two manifests matched byte for byte. The verify-only edit remains a separate check.
+Package `perf791215` landed at `1e50eba852`. The cold run started at store sequence 1 and took 3,725 seconds including a 176-second push. Job `warmcheck-perf791215` started at sequence 259 in the same store and took 28 seconds for the release steps. It reused all 32 steps through verification, including the verification stamp. Only placement ran, into a separate directory. The two manifests matched byte for byte.
 
 Times in seconds come from `<storage>/packages/perf791215/land.log` and `<storage>/jobs/warmcheck-perf791215.log`. Each step is rounded independently.
 
@@ -214,3 +214,15 @@ Times in seconds come from `<storage>/packages/perf791215/land.log` and `<storag
 | 10 | Verify | 56 | 0 |
 | 11 | Placement | 2 | 1 |
 | 12 | Store push | 176 | Skipped |
+
+## Verifier-only edit on 2026-12-15
+
+Job `bake-test-verify-code` used an isolated copy of the `perf791215` replay folder and its store at sequence 259.
+All 32 receipts were valid before the edit. Changing only a print call in `bake/tools/verify.py` invalidated step 10 alone.
+The runner skipped the other 31 steps and finished in 70.4 seconds, including 66.8 seconds for verification and 0.6 seconds
+for its checks. Only receipt 10 changed. The verification stamp changed only in `verifier_key` and `verified`.
+All 32 receipts were valid on the next check.
+
+Job `bake-code-outputs` confirmed that all 80 output hashes matched the cold bake and the manifest verified.
+Both jobs exited 0. See `<storage>/bake-split/queue-restart/evidence.md`. This measures step reuse.
+The change queue requirement above also calls for measuring work inside steps when inputs change.

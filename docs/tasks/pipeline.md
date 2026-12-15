@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 52, gate 28, package 0, baking 0, shots 140, live 5, user 0 (225 in flight).
+Counts: fixing 52, gate 28, package 0, baking 0, shots 140, live 6, user 0 (226 in flight).
 
 ## fixing (52) — a worker is on it
 
@@ -243,10 +243,11 @@ none
 - [FIX.949](../../docs/tasks/backlog/fixes/FIX.949.md) No closing piece in a door's opening: empty the door-opening ratchet (needs-verification, P3) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.990](../../docs/tasks/backlog/fixes/FIX.990.md) Piece store: drop kinds no step owns (needs-verification, P3) — fix/990-codex — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 
-## live (5) — awaiting a scenario, measurement, live check, review or user decision
+## live (6) — awaiting a scenario, measurement, live check, review or user decision
 
 - [FEAT.621](../../docs/tasks/backlog/features/FEAT.621.md) Route new bugs and map edits to the checks that can verify them (needs-verification, P1) — feat/verification-routes-dec15 — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FEAT.621
 - [FEAT.622](../../docs/tasks/backlog/features/FEAT.622.md) Measure Codex usage and ticket outcomes (needs-verification, P1) — feat/agent-efficiency-dec15 — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FEAT.622
+- [FEAT.623](../../docs/tasks/backlog/features/FEAT.623.md) Evaluate agent decisions against project constraints in disposable sc… (needs-verification, P1) — feat/agent-evals-dec15 — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FEAT.623
 - [FIX.1158](../../docs/tasks/backlog/fixes/FIX.1158.md) Sound: keep the caster and target distinct for incoming spell directi… (needs-verification, P1) — fix/sound-pool-dec15 — Landed in 0e9b5ae260. Listen for incoming spell direction and impact, alerts during busy combat, and silence after cancelled casts. Listening remains open.
 - [FIX.1159](../../docs/tasks/backlog/fixes/FIX.1159.md) Sound: Protect tells and alerts from inaudible or lower priority effe… (needs-verification, P1) — fix/sound-pool-dec15 — Landed in 0e9b5ae260. Listen for incoming spell direction and impact, alerts during busy combat, and silence after cancelled casts. Listening remains open.
 - [FIX.1164](../../docs/tasks/backlog/fixes/FIX.1164.md) Sound: Cancel delayed voices and expire them on schedule (needs-verification, P2) — fix/sound-pool-dec15 — Landed in 0e9b5ae260. Listen for incoming spell direction and impact, alerts during busy combat, and silence after cancelled casts. Listening remains open.
