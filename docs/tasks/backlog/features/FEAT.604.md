@@ -5,20 +5,27 @@ status: "open"
 priority: "P2"
 area: "feature"
 renamed_from: []
-owner: "unassigned"
-blocked_on: "user"
+owner: "Bake reshaping"
+stage: "fixing"
+stage_note: "Bake reshaping to verify interrupted 7p reuses completed tiles and matches a clean run."
 ---
 
 # FEAT.604 — Split stage 2 into independently resumable release steps
 ## Goal and scope
 
-Step 7 (645.2 s cold) runs stage 2 as one `tools/world_bake.py` command. An edit can restart the command
-while clean tiles replay, as in `bake/planes/planes_keep.py` and `bake/paint/paint_tiles.py`. PERF.79 owns
-unchanged-input replay. This part of FEAT.586 gives the operations their own release boundaries.
+Stage 2 previously ran as one command (645.2 s cold). Keep planes and faces together in step 7.
+Give each of the five operations that follow its own release boundary so a change can reuse completed
+work. PERF.79 owns unchanged-input replay. FEAT.586 tracks migration to the piece store.
 
-## Question for the user
+## Answer 2026-12-12
 
-- Where should stage 2 split into independently runnable steps across planes, faces, paint, cover and sides?
+The user answered board question `53c70abeda44` in `8c202cd853e0` at 23:17 UTC.
+
+> Yes, already answered, split in 5 steps
+
+The question covered the five operations after planes and faces. See
+[ADR 0346](../../../adr/0346-every-bake-step-reads-only-its-in-folder-and-writes-only-its-out-folde.md)
+for the approved boundaries and [the release steps](../../../current/bake-pipeline.md) for the implementation.
 
 ## Acceptance
 
@@ -31,17 +38,17 @@ unchanged-input replay. This part of FEAT.586 gives the operations their own rel
 ## Validation
 
 Set `work` to a prepared scratch run through 6w including stage 1's snapshot, kept state and matching store.
-Capture the current stage 2 reference before replacing its command.
+Keep an uninterrupted reference with the same inputs for comparison.
 
 ```sh
 python3 -m bake.step_folders try 7 --work="$work"
 ```
 
-After the decision, list the new tags here and run the same command for each in recipe order, with its earlier
-pieces present. Compare all stage 2 results with the step 7 reference. Interrupt and resume each new tag and
+Repeat for `7p`, `7v`, `7c`, `7s` and `7k` in order with the earlier pieces present.
+Compare all stage 2 results with the uninterrupted reference. Interrupt and resume each new tag and
 check a local edit leaves unrelated steps and tiles untouched.
 
-Run the Python rule tests and quick gate. For FEAT.586 the coordinator compares a cold release with the same-input
+Run `tests/test_bake_recipe.py`, `tests/test_step_folders.py`, `tests/test_paint_stage.py` and the quick gate. For FEAT.586 the coordinator compares a cold release with the same-input
 whole-map reference, replays unchanged inputs with no recomputation, then checks a one-room edit against a clean
 bake of the edit. Record which pieces changed. Timings are advisory.
 
@@ -49,9 +56,8 @@ bake of the edit. Record which pieces changed. Timings are advisory.
 
 Cold times come from [The release steps, one by one](../../../current/bake-pipeline.md#the-release-steps-one-by-one-measured-2026-12-12) (2026-12-12).
 
-## Handoff / resume
+### Implementation and stop tests on 2026-12-13
 
-Updated: 2026-12-13
 Commit: fix/bake-7tail-review (two review rounds after the Codex review of feat/bake-step7-tail; on feat/bake-batch-a 8502e6d42e)
 Implemented: steps 7p 7v 7c 7s 7k (feat/bake-step7-tail); this branch: a stopped step keeps its finished work: each paint and cover
 tile, side key, frame, storey and census side is put the moment it is done and committed in batches (Dirty.checkpoint(), at most
@@ -69,5 +75,11 @@ fix/bake-step-stop (2026-12-13): a real stop through tools/job.sh: SIGINT to the
 10 s later with 13663 of 14053 first keys held; the resumed 7s took them from the store (390 computed, 69 s against 99 s cold).
 Rule tests: a step with SIGINT ignored, a detached runner stopped by SIGTERM, SIGINT or a hangup, a runner killed hard (its step ends
 and holds the bake lock till then), as_done() taking finished results on a stop, a job stop passed on and waited for.
-Next action: owner merges into the batch and gates it once
-Blockers / unverified: 7p was not stopped mid-tiles through the runner (fixture only)
+
+## Handoff / resume
+
+On 2026-12-15 main `63e87343a9` includes the split through `7871de07f3` and the stop evidence
+in `903d4b3dd7`. The user decision is complete. Bake reshaping owns the remaining verification.
+Interrupt `7p` through the runner while it processes tiles, resume with identical inputs and check
+that it reuses finished tiles and matches the uninterrupted output. Only fixture coverage is recorded
+for that interruption. Check the other tags and local edit evidence against acceptance before closure.

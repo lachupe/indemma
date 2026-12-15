@@ -1,7 +1,7 @@
 # 0346 — Every bake step reads only its in/ folder and writes only its out/ folder
 Status: accepted
 Date: 2026-12-12   Decided by: the user
-Tags: bake, architecture, process   Tickets: FEAT.586
+Tags: bake, architecture, process   Tickets: FEAT.586, FEAT.604
 
 ## The user's words
 > Take a step, study its inputs, study its outputs. Make it read from input folder of this step and write in output folder of this step ... They NEVER read outside of them, they NEVER write outside of them. no copying of output of step 5 into input of step 3
@@ -18,7 +18,15 @@ Each release step runs in `<work>/<tag>/` with `in/` (read-only links to the dec
 A step's result depends only on what it declares, so any step can be rerun alone and a broken bake resumes from the failed step.
 
 ## Consequences
-`bake/release.sh` drives every step through `step_folders`. Further work: intermediate files between steps move into store pieces; step 7 split; more steps recompute only what changed.
+`bake/release.sh` drives every step through `step_folders`. Migration to store pieces and selective recomputation continue.
+
+### Stage 2 boundaries approved on 2026-12-12
+
+For [FEAT.604](../tasks/backlog/features/FEAT.604.md), the user approved splitting the work after
+planes and faces into five steps (board question `53c70abeda44`, answer `8c202cd853e0`).
+Step 7 keeps planes and faces together. The five steps that follow are paint (`7p`), ring gates (`7v`),
+cover and ground field (`7c`), side pieces (`7s`), and cave shell and play zones (`7k`).
+Each has its own run record so a later interruption can reuse earlier work.
 
 ## Sources
 bake/step_folders.py, bake/recipe.py, bake/folders.json; the bake reshaping track, 2026-12-11/12.

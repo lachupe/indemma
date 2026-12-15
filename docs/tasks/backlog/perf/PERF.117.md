@@ -1,0 +1,32 @@
+---
+id: "PERF.117"
+kind: "perf"
+status: "open"
+priority: "P1"
+area: "perf"
+renamed_from: []
+owner: "unassigned"
+---
+
+# PERF.117 — Prepare nearby terrain incrementally and share immutable side tile inputs
+
+## Goal and scope
+
+The user on 2026-12-15 said “Ok, go as you planned, update the track first.”
+See the [approved order](../../../plan/room-build-track.md#runtime-streaming). Keep terrain preparation and side tile dispatch within the frame allowance. WorldTerrain and SideDraw keep their respective drawing decisions. Bake reshaping owns the static inputs.
+
+## Acceptance
+
+Yield between terrain pieces. Keep old data valid during changes and reject stale work. Side workers receive stable inputs without repeated deep copies per tile. Preserve discovery and changes to the ground, models and distance settings. Keep ADR 0364 command and text priority and the existing bake contract.
+
+## Validation
+
+Exercise terrain movement, side changes, worker isolation and zero allowance. Compare arrival and walking with the same world. Run the quick gate. Verify Bree at local:117089 and on entry by walking.
+
+## Decisions and evidence
+
+The two earlier Bree arrival frames spent 545 and 531 ms in terrain follow. This includes several operations. Time them separately before choosing native kernels. See `<storage>/perf/bree-arch-1215/RESULTS.md`.
+
+## Handoff / resume
+
+Planned on 2026-12-15. Implementation and measurement follow the preceding runtime step.
