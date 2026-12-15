@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 53, gate 28, package 0, baking 0, shots 141, live 3, user 0 (225 in flight).
+Counts: fixing 53, gate 28, package 0, baking 0, shots 140, live 4, user 0 (225 in flight).
 
 ## fixing (53) — a worker is on it
 
@@ -101,7 +101,7 @@ none
 
 none
 
-## shots (141) — landed, awaiting picture verification or the recorded prove_by checks
+## shots (140) — landed, awaiting picture verification or the recorded prove_by checks
 
 - [FIX.1087](../../docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it… (needs-verification, P0) — fix/release-map-shape — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1090](../../docs/tasks/backlog/fixes/FIX.1090.md) place_people_drawn_smoke recomputed a face's kit with the GDScript mi… (needs-verification, P0) — fix/release-map-shape — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -222,7 +222,6 @@ none
 - [FIX.1152](../../docs/tasks/backlog/fixes/FIX.1152.md) Keep window commands, delayed MUD replies and paging tied to the requ… (needs-verification, P2) — fix/ux-review-dec14 — landed 2026-12-15; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1153](../../docs/tasks/backlog/fixes/FIX.1153.md) Keep tall profile forms inside the available window on compact displa… (needs-verification, P2) — fix/ux-review-dec14 — landed 2026-12-15; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1156](../../docs/tasks/backlog/fixes/FIX.1156.md) Mine cart extends beyond its reserved placement width (needs-verification, P2) — chore/tests-dec15 — landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
-- [FIX.1161](../../docs/tasks/backlog/fixes/FIX.1161.md) Sound: Trigger spell touches from confirmed outcomes and reset the mix (needs-verification, P2) — fix/sound-touch-dec15 — landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [MAPEDIT.392](../../docs/tasks/backlog/mapedits/MAPEDIT.392.md) east is small village, needs some proper handling (needs-verification, P2) — no branch — landed 2026-12-15: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [MAPEDIT.452](../../docs/tasks/backlog/mapedits/MAPEDIT.452.md) east is still looking absolutelly impossible to traverse and yet ther… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.877](../../docs/tasks/backlog/mapedits/MAPEDIT.877.md) probably double. The room is completelly covered by trees, which do n… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -245,10 +244,11 @@ none
 - [FIX.949](../../docs/tasks/backlog/fixes/FIX.949.md) No closing piece in a door's opening: empty the door-opening ratchet (needs-verification, P3) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.990](../../docs/tasks/backlog/fixes/FIX.990.md) Piece store: drop kinds no step owns (needs-verification, P3) — fix/990-codex — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 
-## live (3) — awaiting a scenario, measurement, live check, review or user decision
+## live (4) — awaiting a scenario, measurement, live check, review or user decision
 
 - [FIX.1158](../../docs/tasks/backlog/fixes/FIX.1158.md) Sound: keep the caster and target distinct for incoming spell directi… (needs-verification, P1) — fix/sound-pool-dec15 — Landed in 0e9b5ae260. Listen for incoming spell direction and impact, alerts during busy combat, and silence after cancelled casts. Listening remains open.
 - [FIX.1159](../../docs/tasks/backlog/fixes/FIX.1159.md) Sound: Protect tells and alerts from inaudible or lower priority effe… (needs-verification, P1) — fix/sound-pool-dec15 — Landed in 0e9b5ae260. Listen for incoming spell direction and impact, alerts during busy combat, and silence after cancelled casts. Listening remains open.
+- [FIX.1161](../../docs/tasks/backlog/fixes/FIX.1161.md) Sound: Trigger spell touches from confirmed outcomes and reset the mix (needs-verification, P2) — fix/sound-touch-dec15 — Sound lead to check tell clarity during black breath and baseline after reconnect in play. Darkness and hold need upstream confirmed outcomes.
 - [FIX.1164](../../docs/tasks/backlog/fixes/FIX.1164.md) Sound: Cancel delayed voices and expire them on schedule (needs-verification, P2) — fix/sound-pool-dec15 — Landed in 0e9b5ae260. Listen for incoming spell direction and impact, alerts during busy combat, and silence after cancelled casts. Listening remains open.
 
 ## user (0) — waiting for the user's own check
