@@ -54,6 +54,32 @@ GOAL_CHARS = 420
 SHOTS = re.compile(r"^Pipeline: landed tickets to shots \(([^)]*)\)")
 
 
+def valid_day(value):
+    try:
+        return datetime.date.fromisoformat(value)
+    except ValueError:
+        return None
+
+
+def planning(text: str, row: dict) -> dict:
+    dependencies, notes = [], []
+    for value in [row.get("blocked_on"), row.get("depends_on"), *re.findall(
+            r"(?im)^(?:depends on|dependencies|blocked by):[ \t]*(.*)$", text)]:
+        if value and (found := TICKET.findall(str(value))):
+            dependencies.extend(found)
+        elif value and str(value).strip().lower() not in ("none", "none.", "n/a", "—"):
+            notes.append(str(value).strip())
+    result = {"dependency_notes": notes, "depends": list(dict.fromkeys(i for i in dependencies if i != row["id"]))}
+    for field in ("planned", "spent"):
+        match = re.search(rf"(?im)^{field} hours:[ \t]*(\d{{1,6}}(?:\.\d{{1,2}})?)[ \t]*$", text)
+        if match:
+            result[field] = float(match[1])
+    match = re.search(r"(?im)^Schedule:[ \t]*(\d{4}-\d\d-\d\d) +to +(\d{4}-\d\d-\d\d)[ \t]*$", text)
+    if match and valid_day(match[1]) and valid_day(match[2]) and match[1] <= match[2]:
+        result["schedule"] = match.groups()
+    return result
+
+
 def records_at(root, ref: str = "origin/main") -> list[dict]:
     names = [n for n in status_store.git(root, "ls-tree", "-r", "--name-only", ref, RECORDS).stdout.splitlines()
              if n.endswith(".md") and n.count("/") == RECORDS.count("/") + 2]
@@ -68,6 +94,7 @@ def records_at(root, ref: str = "origin/main") -> list[dict]:
         if not text.startswith("---\n"):
             continue
         row = task_index.front_of(text)
+        row.update(planning(text, row))
         row["path"] = name
         row["title"] = task_index.read_title(text)
         asked = accept.questions_of(text) if row["status"] not in task_index.FINAL else {}

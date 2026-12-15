@@ -15,7 +15,9 @@ in [contracts](../contracts/README.md). Preserve task IDs when recording a chang
 [ADR 0368](../adr/0368-status-reporting-is-durable-and-independent-of-agent-harnesses.md): the persistent board service
 owns state refresh and, when explicitly assigned, launches bounded coordinator invocations through a harness adapter.
 One invocation holds landing authority at a time. Registration is observation, never assignment. Reports belong on the
-board; acknowledgements mean read, explicit action requests require completion. See FEAT.620 and the status manual.
+board; acknowledgements mean read, explicit action requests require completion. A topic opens across the board with ticket
+priorities, dependencies and calendar history. Planned and spent hours come from explicit ticket records.
+See FEAT.620 and the status manual.
 
 ## Session coordination
 

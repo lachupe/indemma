@@ -1,4 +1,5 @@
 import datetime
+import hashlib
 import html
 import re
 
@@ -12,7 +13,7 @@ def e(value) -> str:
 
 
 def key(prefix: str, value: str) -> str:
-    return prefix + "-" + re.sub(r"[^a-zA-Z0-9_-]", "-", value)
+    return prefix + "-" + hashlib.sha256(value.encode()).hexdigest()[:16]
 
 
 def report_parts(entry: dict | None) -> dict:
@@ -63,7 +64,7 @@ def topics(board: dict, now, compact: bool = False, live: bool = False) -> str:
         owners = ", ".join(status_board.session_name(one) for one in active) or "No session reporting"
         counts = row["counts"]
         out.append(f'<article class="topic-card" id="{key(scope, row["name"])}"><div class="section-head">'
-                   f'<h3>{e(row["name"])}</h3><span class="state state-{e(state)}">{e(label)}</span></div>'
+                   f'<h3><a class="open-topic" href="#{key("focus", row["name"])}">{e(row["name"])} ↗</a></h3><span class="state state-{e(state)}">{e(label)}</span></div>'
                    f'<p class="dim">{e(owners)}</p>')
         if report:
             out.append(f'<p class="dim">Last report {e(status_board.relative(status_store.moment(report["at"]), now))}</p>')

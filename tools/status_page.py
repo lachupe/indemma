@@ -22,6 +22,7 @@ import status_priority
 import status_store
 import status_transcript
 import status_overview
+import status_topic
 
 PORT = 8583
 BIND = "127.0.0.1"
@@ -54,6 +55,45 @@ body { margin: 0; background: var(--plane); color: var(--ink); font: 14px/1.5 sy
 .dashboard { display: grid; grid-template-columns: minmax(20rem, .9fr) minmax(0, 1.3fr); gap: .8rem; align-items: start; }
 .dashboard .cards { grid-template-columns: minmax(0, 1fr); }
 .topic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .75rem; }
+.topic-card { position:relative; }
+.topic-card:has(.open-topic:hover), .topic-card:focus-within { border-color:var(--action); background:var(--wash); }
+.open-topic { text-decoration:none; }
+.open-topic::after { content:""; position:absolute; inset:0; }
+.topic-card details { position:relative; }
+.topic-focus { overflow-wrap:anywhere; }
+.topic-focus h2 { font-size:clamp(1.45rem,3vw,2.1rem); margin:.5rem 0; outline:none; }
+.topic-metrics { display:grid; grid-template-columns:repeat(auto-fit,minmax(7rem,1fr)); gap:.45rem; }
+.topic-metrics > * { text-decoration:none; padding:.65rem .85rem; background:var(--wash); border-radius:6px; color:var(--muted); }
+.topic-metrics strong { display:block; font-size:1.45rem; color:var(--ink); }
+.topic-metrics > :first-child strong, .history-key { color:var(--action); }
+.topic-metrics > :last-child strong { color:var(--done); }
+.effort { padding-block:.8rem; border-block:1px solid var(--line); margin-block:1rem; }
+.topic-metrics a:hover { outline:1px solid var(--action); }
+.topic-metrics { margin-bottom:.8rem; }
+.topic-group { scroll-margin-top:9rem; }
+.topic-group h3 { grid-column:1/3; }
+.topic-axis { display:flex; justify-content:space-between; color:var(--muted); }
+.topic-row .prio { max-width:100%; flex-wrap:wrap; gap:.2rem; }
+.topic-row .prio button { min-width:1.9rem; min-height:2rem; }
+.topic-group { padding:.45rem .7rem; background:var(--wash); margin:.8rem 0 0; }
+.topic-row, .topic-group { display:grid; align-items:center; gap:1rem; padding:.75rem; border-bottom:1px solid var(--line);
+  grid-template-columns:minmax(0,1.3fr) 9rem minmax(0,1fr) 8rem; scroll-margin-top:10rem; }
+.topic-row:target { background:var(--action-bg); outline:2px solid var(--action); }
+.topic-row small { color:var(--muted); font-variant-numeric:tabular-nums; }
+.requires { margin-top:.3rem; font-size:.86rem; }
+.periods { position:relative; height:1.65rem; background:repeating-linear-gradient(90deg,var(--line) 0 1px,var(--wash) 1px 25%); overflow:hidden; color:var(--muted); text-align:center; }
+.periods::after { content:""; position:absolute; left:var(--today); height:100%; top:0; width:2px; background:var(--urgent); }
+.period { position:absolute; min-width:2px; height:.5rem; border-radius:2px; top:.25rem; }
+.recorded { background:var(--action); }
+.scheduled { border:2px dashed var(--s2); top:.95rem; }
+.plan-key { color:var(--s2); }
+@media(max-width:950px) {
+  .topic-group { display:block; }
+  .topic-axis { margin-top:.4rem; }
+  .topic-row { grid-template-columns:minmax(0,1fr) auto; gap:.4rem; padding:.8rem 0; }
+  .topic-row > :first-child, .topic-row > :nth-child(3) { grid-column:1/-1; }
+  .topic-row > :last-child { grid-column:2; grid-row:2; }
+}
 .topic-card { border: 1px solid var(--line); border-radius: 8px; padding: .8rem; min-width: 0; overflow-wrap: anywhere; }
 .topic-card .section-head { margin-bottom: .2rem; }
 .topic-card details { border-top: 1px solid var(--line); margin-top: .5rem; padding-top: .4rem; }
@@ -215,6 +255,14 @@ summary { overflow-wrap: anywhere; }
 @media (max-width: 70rem) { .pair, .comms-grid { grid-template-columns: minmax(0, 1fr); } .send { position: static; } }
 @media (max-width: 34rem) { .shell { width: calc(100% - 1rem); } section { padding-inline: .65rem; } .lane { grid-template-columns: 1fr; }
   .entry-meta time { margin-left: 0; } header { position: static; } .send .two { grid-template-columns: 1fr; }
+  body:has(.topic-focus:not([hidden])) .tabs { flex-wrap:nowrap; }
+  body:has(.topic-focus:not([hidden])) .heading > :first-child { display:none; }
+  body:has(.topic-focus:not([hidden])) .heading { padding:.3rem; }
+  .topic-metrics { grid-template-columns:repeat(3,1fr); font-size:.78rem; }
+  .topic-metrics > * { padding:.35rem; }
+  .topic-metrics strong { font-size:1.1rem; }
+  .topic-row .prio { max-width:10rem; }
+  .topic-row .prio button { min-height:2.5rem; min-width:2.3rem; }
   h1 { font-size: 1.25rem; } .heading { padding-top: .6rem; } .tabs { flex-wrap: wrap; } .tabs a { padding: .35rem .5rem; } }
 """
 SCRIPT = """
@@ -227,10 +275,18 @@ const choose = (scroll = true) => {
   const panels = [...document.querySelectorAll(".tab-panel")];
   const want = decodeURIComponent(location.hash.slice(1));
   const target = want ? document.getElementById(want) || document.getElementById("panel-" + want) : null;
+  const focus = target && target.closest(".topic-focus");
+  const topics = document.getElementById("panel-topics");
+  for (const child of topics.children) child.hidden = focus ? child !== focus : child.classList.contains("topic-focus");
   const panel = (target && target.closest(".tab-panel")) || panels[0];
   panels.forEach((p) => { p.hidden = p !== panel; });
   document.querySelectorAll("[data-tab]").forEach((a) => a.setAttribute("aria-selected", String("panel-" + a.dataset.tab === panel.id)));
   if (!scroll) return;
+  if (focus === target && focus) {
+    focus.querySelector("h2").focus({preventScroll:true});
+    window.scrollTo(0,0);
+    return;
+  }
   if (target && target !== panel) target.scrollIntoView(); else window.scrollTo(0, 0);
 };
 const reopen = (root) => root.querySelectorAll("details[id]").forEach((d) => { if (d.id in opened) d.open = opened[d.id]; });
@@ -930,7 +986,8 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
         "communication": [comms(messages, unread, receivers_of(board, now), now, live, tags)],
         "landed": ['<div class="pair">', landings(board, now, rows), glass(board, now), "</div>"],
         "topics": [status_overview.topics(board, now, live=live),
-                   '<details id="ticket-timelines"><summary>Ticket timelines</summary>', tracks(board, now, live), '</details>'],
+                   '<details id="ticket-timelines"><summary>Ticket timelines</summary>', tracks(board, now, live), '</details>',
+                   status_topic.details(board, now, live)],
         "operations": ['<div class="pair">', machines(board, now), tickets(board, now, live), '</div>']}
     out.extend(panel(name, bodies[name]) for name, _ in TABS[1:])
     out.append(f"</main><script>{SCRIPT}{status_accept.SCRIPT}{status_priority.SCRIPT}</script></body></html>")

@@ -60,6 +60,30 @@ The overview puts sessions, topics, decisions and issues first. Topics includes 
 Messages shows recent conversations sorted by latest reply, with prior reports and history folded. Machines and
 full ticket tables are secondary. Board synchronization and coordinator dispatch are shown as separate health facts.
 
+## Focus on a topic
+
+Select a card on **Topics** or **Overview** to use the whole board area for that topic. The address
+can be bookmarked. **All topics** returns to the list. Select a count to jump to a group. The latest
+report and current sessions sit above the tickets named in the goals list. Within each group, higher
+priorities appear first. Use P0–P3 on open tickets to request a priority change.
+
+The timeline uses a shared UTC calendar. A solid bar spans the first and last dated records
+(creation, ticket, status, stage, landing or proof). A single observation occupies one day. Dashed
+bars show the schedule. The vertical line marks today. A dependency links to its row if the ticket is
+in this topic. Outside dependencies show the recorded status when known. A mention alone is not a dependency.
+
+Ticket owners can add these optional lines to a ticket body, one per field. Hours are cumulative decimal
+hours for the ticket. Update the existing value as work proceeds. Dates are inclusive.
+
+    Depends on: FIX.1, FIX.2
+    Schedule: 2026-12-15 to 2026-12-18
+    Planned hours: 6
+    Spent hours: 2.5
+
+The board reads landed records. It shows how many tickets contributed hours and leaves missing values
+unreported. Gate runtime sums recorded tests on branches linked to the topic, once per gate even when
+several tickets share a branch. It is separate from spent hours.
+
 ## Reading it
 
     tools/status.py brief                         ordered goals and valid topic names

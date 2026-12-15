@@ -40,6 +40,14 @@ An acknowledgement means read. An explicit actionable request stays pending unti
 infer completion from message text. Show sessions, topic progress, decisions and issues first; detailed tickets,
 finished tickets, old conversations and tool reports remain available behind secondary views or disclosure controls.
 
+## Topic focus, 2026-12-15
+
+For FEAT.620 the user requested “full area available, not real full screen” for one topic, including
+tickets, dependencies, a Gantt view, priorities and time planned and spent. Each topic opens in the
+board area with its own address. The goals list defines membership. Ticket records supply explicit
+dependencies, plans and effort. Calendar spans and measured gate runtimes remain distinct from effort.
+Missing hours stay unknown. The existing priority requests and session reports remain authoritative.
+
 ## Owner check
 
 `status_store.append` owns events and `put_machine` owns snapshots. `status_runtime.sessions` folds session
