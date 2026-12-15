@@ -98,7 +98,12 @@ def project(board, now=None):
             for field in ("stage", "branch", "stage_note", "assignment"):
                 row.pop(field, None)
             row["released"] = event["scope"]
-    resolved = {e.get("of") for e in events if e["kind"] == "message_state" and e.get("state") in ("done", "superseded")}
+    messages = status_messages.Messages(events)
+    for request in messages.pending_requests():
+        if request.get("reconciliation") and latest[issue_id(request)]["action"] != "released":
+            latest[issue_id(request)] = request
+    resolved = {m["id"] for m in messages.entries if m.get("reconciliation")
+                and m.get("resolution", {}).get("state") in ("done", "superseded")}
     for ident, event in latest.items():
         released = event["action"] == "released"
         if released and (now - store.moment(event["at"])).total_seconds() >= 24 * HOUR:

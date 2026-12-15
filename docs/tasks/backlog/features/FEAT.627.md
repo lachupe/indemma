@@ -10,8 +10,11 @@ verification: {"test": "Isolated service reconciliation and failed verification 
 topic_plan: "self"
 fast_check: "Run test_status_reconcile.py and test_verification_routes.py on simulated clock and records."
 deep_check: "Replay intake, review, rejection, landing and dispatch across disposable repositories. Check duplicate suppression and fresh holds."
-implementers: ["01a278c6-5c3a-7ee2-9d43-c60a0f84d0cf"]
 landed: "6f21639628fc 2026-12-15"
+implementers: ["01a278c6-5c3a-7ee2-9d43-c60a0f84d0cf"]
+stage: "gate"
+branch: "fix/reconcile-issues-dec15"
+assignment: {"session": "01a278c6-5c3a-7ee2-9d43-c60a0f84d0cf", "machine": "archalpha", "started": "2026-12-15T18:41:59Z"}
 ---
 
 # FEAT.627 — Reconcile ticket assignments in the status service and return failed checks to the backlog
@@ -77,3 +80,10 @@ All 258 focused tests passed.
 - deep_check pass · Disposable intake, rejection, landing and simulated dispatch passed. The coordinator request remained unique across edits and the hold prevented release. A separate resume sequence exposed the visibility failure in ticket-5.
 - test pass · All 156 tests in the nine combined suites passed. Worker tests used an isolated ledger and simulated provider. No live jobs or service settings changed.
 - regression fail · status_reconcile.project keeps only the latest action. A resumed event hides the original issue and decide suppresses a duplicate request. status_board.attention skips these pending requests. Restore the still-open issue with the same identity when work stops again.
+
+## Pending issues after a session resumes
+
+Reproduced the second review failure with an isolated service and the board's Issues list.
+The original coordinator request now stays visible under one key across a restart, session
+resumption, another close and a blocked resolution. Marking it done removes it. The regression
+failed before the change and passed with the correction. The 108 related tests also passed.
