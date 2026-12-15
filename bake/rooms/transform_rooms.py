@@ -16,7 +16,7 @@ import json
 import os
 import sys
 
-from bake.shared import game_rows
+from bake.shared import game_file, game_rows, godot_variant
 from bake.room_rules.room_facts.layout import WORLD
 from bake.inputs import ingest
 from bake.inputs.transform import Step, PER_CALL
@@ -29,6 +29,7 @@ PROPS = "props_room"
 INPUTS = ("room", "exit", "cell", "entry", "people", "layout_room", PROPS)
 OUTPUT = "room_fact"
 READS = "room_fact_reads"
+ROW = "room_encoded"
 INDEXES = {READS: iter}
 LAYOUT = "layout_room"
 SCHEMA = 1
@@ -48,8 +49,8 @@ reads_piece = ingest.reads_non_fact
 
 def wakes(changed, tx, got):
     from bake.room_rules.room_facts.catalogue import Catalogue
-    keys = set(got.keys.values())
-    catalogue = Catalogue.read(RUN["map"])
+    catalogue = got.notes[NAME] = Catalogue.read(RUN["map"])
+    keys = catalogue.ids
     tx.refresh_index(LAYOUT, ingest.spaces_of)
     tokens, rooms = set(), set()
     for kind, key in changed:
@@ -61,12 +62,12 @@ def wakes(changed, tx, got):
         if kind == "entry":
             entry_rooms, _space = ingest.entry_targets(tx, key, catalogue)
             if entry_rooms is None:
-                return keys
+                return set(keys)
             rooms.update(entry_rooms)
             tokens.update(entry_rooms)
             continue
         if kind == LAYOUT and key == "meta":
-            return keys
+            return set(keys)
         rooms.add(key)
         tokens.add(key)
     by_key = catalogue.ids
@@ -88,7 +89,7 @@ def world_of(tx, got, project=None):
     from bake.room_rules.room_facts.overlay import Overlay
     from bake.room_rules.room_facts.people import People
     from bake.room_rules.room_facts.world import World
-    catalogue = Catalogue.read(RUN["map"])
+    catalogue = got.notes.get(NAME) or Catalogue.read(RUN["map"])
     ids = catalogue.ids
     views = tx.all(LAYOUT)
     meta = views.pop("meta", {}) or {}
@@ -143,14 +144,50 @@ def write(doc, out):
     game_rows.write(out, doc)
 
 
+def encode_room(record, defaults, table):
+    rid = record.pop("id")
+    raw = json.dumps(record, ensure_ascii=False, separators=(",", ":"), sort_keys=True).encode("utf-8")
+    packed = game_file.encoded_row(game_file.json_parsed(record), defaults[table["defaults"]], table["nested"], defaults, table["packed"])
+    return b"\0".join((rid.encode(), raw, packed))
+
+
+def update_rows(tx, rebuild, defaults, table):
+    if rebuild:
+        keys = set(tx.keys(OUTPUT)) | set(tx.keys(ROW))
+    else:
+        keys = tx.moved(OUTPUT, tx.step(NAME)["seen"], tx.seq)
+    for key in keys:
+        record = tx.get(OUTPUT, key)
+        if record is None:
+            tx.remove(ROW, key, NAME)
+        else:
+            tx.put_bytes(ROW, key, encode_room(record, defaults, table), NAME)
+    return len(keys)
+
+
 def export(tx, got, say=print):
     out = RUN["out"]
     if not out:
         raise ValueError("rooms: RUN['out'] is not set")
-    doc = document(tx.all(OUTPUT))
-    write(doc, out)
-    say("rooms: %d rooms' facts -> %s and its twin" % (len(doc["rooms"]), out))
-    return len(doc["rooms"])
+    _, defaults, templates = game_rows.rooms_rows({"rooms": {}})
+    defaults = game_file.json_parsed(defaults)
+    changed = update_rows(tx, got.rebuild, defaults, templates[game_rows.ROOMS])
+    rows = {}
+    for value in tx.all_bytes(ROW).values():
+        rid, raw, packed = value.split(b"\0", 2)
+        rows[rid.decode()] = raw, packed
+    os.makedirs(os.path.dirname(os.path.abspath(out)), exist_ok=True)
+    with gzip_writer(out + ".tmp") as handle:
+        handle.write(b'{"rooms":{')
+        for index, key in enumerate(sorted(rows)):
+            handle.write((b',' if index else b'') + json.dumps(key).encode() + b':' + rows[key][0])
+        handle.write(b'},"schema":%d}' % SCHEMA)
+    os.replace(out + ".tmp", out)
+    head, _, tables = game_rows.rooms_rows({"schema": SCHEMA, "rooms": {rid: pair[1] for rid, pair in rows.items()}})
+    tables[game_rows.ROOMS]["encoded"] = True
+    game_file.write_file(godot_variant.twin_path(out), game_file.rows_file(game_file.json_parsed(head), defaults, tables))
+    say("rooms: %d rows updated of %d -> %s and its twin" % (changed, len(rows), out))
+    return len(rows)
 
 
 STEP = Step(NAME, INPUTS, REACH, all_calls, compute, makers, export,

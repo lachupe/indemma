@@ -202,7 +202,7 @@ RELEASE_STEPS = {
               writes=tuple(("store", kind) for kind in ("edge", "door", "exit_door", "side_row", "frame", "world_moved", "model", "edge_land", "edge_table", "edge_room", "edge_reads", "edge_kept", "edge_fact", "edges.code") + transform_edges.RETIRED)),
     "3r": Code(sources=True, entry="bake.rooms.transform_rooms",
                reads=store_reads(transform_rooms.STEP),
-               writes=("rooms.json.gz", "rooms.var", ("store", "room_fact"), ("store", "room_fact_reads"), ("store", "rooms.code"))),
+               writes=("rooms.json.gz", "rooms.var", ("store", "room_fact"), ("store", "room_fact_reads"), ("store", transform_rooms.ROW), ("store", "rooms.code"))),
     "5": Code(sources=True, entry="world_bake", reads=BAKE_READS + EDGE_READS,
               writes=LAND_FILES + tuple(("store", kind) for kind in LAND_KINDS + (snapshots.STORE_KIND, land_surface_pieces.kind("land")) + surface_resume.STORE_KINDS)),
     "6e": Code(sources=True, rows=("edge_land",), entry="bake.edge_land.transform_edge_land",

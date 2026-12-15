@@ -105,6 +105,7 @@ def run(T, store, map_path, readings_dir=None, project=None, say=print, ingest=T
             changed = sum(tx.puts[k] - before[k] for k in ("changed", "removed"))
             for kind, select in (getattr(T, "INDEXES", None) or {}).items():
                 tx.refresh_index(kind, select, rebuild=not kept.fresh())
+            got.rebuild = not kept.fresh()
             result = T.export(tx, got, say=say)
         tx.set_step(T.NAME, kept.settle(tx, run))
     rooms = got.room_count if got.room_count is not None else len(got.keys)

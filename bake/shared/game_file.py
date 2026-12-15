@@ -218,6 +218,11 @@ def _sparse_row(row: dict, base: dict, nested: dict, defaults: dict) -> dict:
     return out
 
 
+def encoded_row(row, base, nested, defaults, packed):
+    data = encode(_sparse_row(row, base, nested, defaults), native=True)
+    return struct.pack("<I", len(data)) + zlib.compress(data, LEVEL) if packed else data
+
+
 def rows_payload(head: dict, defaults: dict, tables: dict) -> bytes:
     held = {}
     for name, table in tables.items():
@@ -230,9 +235,7 @@ def rows_payload(head: dict, defaults: dict, tables: dict) -> bytes:
         if packed not in ("", DEFLATE):
             raise ValueError("rows table %s: no packing %s" % (name, packed))
         for row in table["rows"]:
-            data = encode(_sparse_row(row, base, nested, defaults), native=True)
-            if packed:
-                data = struct.pack("<I", len(data)) + zlib.compress(data, LEVEL)
+            data = row if table.get("encoded") else encoded_row(row, base, nested, defaults, packed)
             parts.append(data)
             at += len(data)
             starts.append(at)
