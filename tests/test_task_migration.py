@@ -9,6 +9,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from tests.status_support import copy_status_tools
+
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -84,6 +86,7 @@ class Migration(unittest.TestCase):
             (root / "tools").mkdir()
             for name in ("task_index.py", "status_store.py"):
                 shutil.copy2(ROOT / "tools" / name, root / "tools" / name)
+            copy_status_tools(root / "tools")
             directory = root / "docs/tasks/backlog/mapedits"
             directory.mkdir(parents=True)
             (root / "docs/tasks/MAPEDIT-TEMPLATE.md").write_text((ROOT / "docs/tasks/MAPEDIT-TEMPLATE.md").read_text())

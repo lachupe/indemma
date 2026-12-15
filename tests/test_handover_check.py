@@ -11,6 +11,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from tests.status_support import copy_status_tools
+
 REAL = Path(__file__).resolve().parent.parent
 
 
@@ -24,6 +26,7 @@ class Handover(unittest.TestCase):
         (self.repo / "tools").mkdir(parents=True)
         for name in ("handover_check.py", "gate_results.py", "uid_check.py", "merge_task_views.py", "status_store.py"):
             shutil.copy2(REAL / "tools" / name, self.repo / "tools" / name)
+        copy_status_tools(self.repo / "tools")
         (self.repo / "bake" / "shared").mkdir(parents=True)
         for name in ("__init__.py", "shared/__init__.py", "shared/paths.py", "shared/code_ran.py"):
             shutil.copy2(REAL / "bake" / name, self.repo / "bake" / name)

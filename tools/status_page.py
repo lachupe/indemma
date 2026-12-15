@@ -703,7 +703,7 @@ def entry_card(entry: dict, now: datetime.datetime, unread: frozenset = frozense
         if entry.get("request") and entry.get("resolution", {}).get("state") not in ("done", "superseded"):
             out.append(f'<button type="button" class="quiet" data-resolve="{e(entry["id"])}">Mark request handled</button>')
     if entry["responses"]:
-        out.append('<div class="responses">' + "".join(entry_card(reply, now, unread, live, tags, scope) for reply in entry["responses"]) + "</div>")
+        out.append('<div class="responses">' + "".join(entry_card(reply, now, unread, live, tags, scope + entry.get("id", "") + "-") for reply in entry["responses"]) + "</div>")
     out.append("</article>")
     return "".join(out)
 
@@ -767,7 +767,7 @@ def comms(messages: status_messages.Messages, unread: frozenset, receivers: list
     shown = {entry.get("id") for entry in recent[:THREADS_SHOWN]}
     older = [entry for entry in top if entry.get("id") not in shown and entry not in reports.values()]
     if older:
-        out.append(f'<details class="history" id="comms-older"><summary>History and tool reports ({len(older)})</summary>{feed(older, now, unread, live, tags, "comms")}</details>')
+        out.append(f'<details class="history" id="comms-older"><summary>History and tool reports ({len(older)})</summary>{feed(older, now, unread, live, tags, "history")}</details>')
     out.append("</div></div></section>")
     return "".join(out)
 

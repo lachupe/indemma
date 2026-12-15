@@ -12,6 +12,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from tests.status_support import copy_status_tools
+
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "tools"))
 sys.path.insert(0, str(ROOT / "tests"))
@@ -31,6 +33,7 @@ class AskUser(unittest.TestCase):
         (self.root / "tools").mkdir()
         for name in ("task_index.py", "status_store.py"):
             shutil.copy(ROOT / "tools" / name, self.root / "tools" / name)
+        copy_status_tools(self.root / "tools")
         write_record(self.root, "FEAT.1", "feature", status="needs-verification", stage="shots")
         write_record(self.root, "MAPEDIT.2", "mapedit", status="needs-verification", stage="shots")
         write_record(self.root, "FIX.3", "fix", stage="fixing")
