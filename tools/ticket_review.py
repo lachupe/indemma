@@ -29,7 +29,7 @@ def observe(root: Path, row: dict, method: str, sha: str, evidence: str, failed:
         raise ValueError("name the current landed SHA and the result with its evidence")
     if failed:
         task_index.set_status(root, row, "open")
-        task_index.set_stage(root, row, "fixing", note=f"{method} failed on {sha}: {evidence}")
+        task_index.set_stage(root, row, "fixing", feedback=True, note=f"{method} failed on {sha}: {evidence}")
         with (root / row["path"]).open("a") as out:
             out.write(f"\n## Verification {sha} failed\n\n{method} · {' '.join(evidence.split())}\n")
         return "fixing"
@@ -50,6 +50,9 @@ def prepare(root: Path, row: dict) -> dict:
     current(root, row)
     if not routes.proof_matches(root, row) or not row.get("implementers"):
         raise ValueError(f"{row['id']}: missing proof or implementing session")
+    if "visual" in row["verification"]:
+        import finds
+        finds.check_after_pictures(row)
     checks = routes.requirements(root, row, (root / row["path"]).read_text())
     return {"scope": routes.fingerprint(root, row), "landed": row["landed"], "ticket": row["path"],
             "topic": row["topic_plan"], "checks": {k: {"criterion": v, "verdict": "", "evidence": ""}
@@ -95,7 +98,7 @@ def apply(root: Path, rows: dict, batch: dict, model: str) -> list[str]:
                 out.write(f"- {key} {verdict} · {evidence}\n")
         if failed:
             task_index.set_status(root, row, "open")
-            task_index.set_stage(root, row, "fixing", note="Review failed · " + ", ".join(failed))
+            task_index.set_stage(root, row, "fixing", feedback=True, note="Review failed · " + ", ".join(failed))
             state = "fixing"
         else:
             task_index.set_field(root, row, "review", review)

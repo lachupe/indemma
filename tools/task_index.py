@@ -618,7 +618,7 @@ def ask_user(root: Path, row: dict, why: str, question: str | None, day: str) ->
 
 
 def set_stage(root: Path, row: dict, stage: str, branch: str | None = None, note: str | None = None,
-              pictures: list[str] | None = None) -> None:
+              pictures: list[str] | None = None, *, feedback: bool = False) -> None:
     """Write the pipeline fields. `none` clears all three. Otherwise `branch` is kept unless given; the note belongs to
     the stage it explains, so it is replaced (and dropped when none is given). StageRefused (nothing written) when the
     move lacks its evidence: shots, live and user need `landed:` naming an ancestor of HEAD, user also the verdict's
@@ -629,16 +629,18 @@ def set_stage(root: Path, row: dict, stage: str, branch: str | None = None, note
             raise StageRefused(f"{row['id']}: {refusal}")
     path = root / row["path"]
     head, front, rest = path.read_text().split("---", 2)
-    discard = (*STAGE_FIELDS, "review") if stage in ("fixing", "gate") else STAGE_FIELDS
+    discard = STAGE_FIELDS
+    if "verification" in row and stage in ("fixing", "gate"):
+        discard = (*STAGE_FIELDS, *routes.EVIDENCE_FIELDS)
     lines = [l for l in front.strip("\n").split("\n") if l.split(":", 1)[0] not in discard]
     if stage != "none":
         branch = branch if branch is not None else row.get("branch")
-        if "verification" in row and (stage == "gate" or (stage == "fixing" and not row.get("landed"))):
+        if "verification" in row and (stage == "gate" or (stage == "fixing" and not feedback)):
             session = status_store.session()
-            authors = set(row.get("implementers", []))
-            authors.update(v for k, v in session.items() if k in ("session", "harness_session") and v)
+            authors = {v for k, v in session.items() if k in ("session", "harness_session") and v}
             if not authors:
                 raise StageRefused("register the implementing session before fixing or gating")
+            authors.update(row.get("implementers", []))
             lines = [line for line in lines if not line.startswith("implementers:")]
             lines.append("implementers: " + json.dumps(sorted(authors)))
         fields = {"stage": stage, "branch": branch or None, "stage_note": " ".join(note.split()) if note else None}

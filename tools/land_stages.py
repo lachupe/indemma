@@ -67,7 +67,7 @@ def stage_one(root: Path, row: dict, sha: str, day: str, stage: str, note: str, 
     open record to needs-verification, and the stage when the record has not reached it (never backwards, FIX.585)."""
     previous = row.get("landed")
     if "verification" in row and previous != f"{sha[:12]} {day}":
-        for field in ("review", "visual_proof", "checked", "proven", "proof_landing"):
+        for field in routes.EVIDENCE_FIELDS:
             if field in row:
                 task_index.unset_field(root, row, field)
     if row.get(PROVE_FIELD):
@@ -141,7 +141,7 @@ def move(root: Path, base: str, head: str = "HEAD", stage: str = "shots", dry: b
             asks = unheld_asks(root, row["id"]) if stage == "shots" else []
             if asks:
                 task_index.set_landed(root, row, f"{fixed[row['id']][:12]} {day}")
-                task_index.set_stage(root, next(r for r in task_index.load(root) if r["id"] == row["id"]), "fixing",
+                task_index.set_stage(root, next(r for r in task_index.load(root) if r["id"] == row["id"]), "fixing", feedback=True,
                                      note=f"landed {day}, but the bake did not hold its hand statements: {'; '.join(asks)}")
                 continue
             if stage_one(root, row, fixed[row["id"]], day, stage, note):

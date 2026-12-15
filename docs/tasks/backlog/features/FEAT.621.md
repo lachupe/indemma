@@ -10,13 +10,10 @@ verification: {"test": "All named workflow checks pass"}
 topic_plan: "self"
 fast_check: "Run test_verification_routes.py and test_status_capacity.py on synthetic cases"
 deep_check: "Exercise intake, landing, proof, status and legacy suites on scratch repositories"
-implementers: ["01a278c6-5c3a-7ee2-9d43-c60a0f84d0cf"]
 landed: "14383c776f6e 2026-12-15"
-proven: "f69313075b07 2026-12-15 test_agent_skills.py,test_landing.py,test_mapedit_inbox.py,test_session_brief.py,test_status_capacity.py,test_status_page.py,test_task_index.py,test_tied_feed.py,test_verification_routes.py,test_verify_tickets.py"
-proof_landing: "14383c776f6e 2026-12-15"
-stage: "fixing"
-branch: "feat/verification-routes-dec15"
-stage_note: "Review failed \u00b7 ticket-3, ticket-4, regression"
+implementers: ["01a278c6-5c3a-7ee2-9d43-c60a0f84d0cf"]
+stage: "gate"
+branch: "fix/review-evidence-dec15"
 ---
 
 # FEAT.621 — Route new bugs and map edits to the checks that can verify them
@@ -63,3 +60,15 @@ The service must load the landed tools for the board and the new ticket rules to
 - deep_check pass · 224 passing tests across all ten named modules plus test_task_migration and test_ask_user. Scratch tests covered intake, proof, landing, board and legacy tickets.
 - test pass · land_stages.gate_proof confirmed f69313075b07 passed all ten validation modules and covered 14383c776f6e. Their independent rerun passed.
 - regression fail · task_index.set_stage records the author at initial fixing but skips explicit fixing after a prior landing. A new rework author handing off before gate can be absent from implementers and eligible to review. Distinguish an explicit work claim from an automatic rejection and test this handoff.
+
+## Rework after independent review 2026-12-15
+
+The second pass retains each distinct picture by content. The review requires the current list of files
+and checks their bytes at preparation and application. A later dated answer invalidates a prepared form.
+Explicit fixing and gate actions identify all implementers across landings. Feedback transitions record no
+authorship and rework clears earlier evidence. A far retake adds the wider view without a saved pose and
+reports a view limit that would omit it.
+
+The four reviewer reproductions now pass on scratch data, with the temporary picture root also supplied
+during review. 125 focused checks passed. The earlier failed review stays in this ticket. Recheck all
+criteria against the new landing, including test_verification_routes.py. No actual room was rendered.
