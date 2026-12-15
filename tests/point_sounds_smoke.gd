@@ -72,6 +72,11 @@ func made_points() -> PointSounds:
 	var engine := SoundEngine.new(SoundSettings.new(PATH, false), true)
 	return PointSounds.new(engine, Contexts.new(), SoundCatalogue.new(SOUNDS.duplicate(true)), {"points": {}})
 
+func dispose(points: PointSounds) -> void:
+	var engine := points.engine
+	points.free()
+	engine.free()
+
 func inside(place: Vector3, middle: Vector3, half_x: float, half_z: float) -> bool:
 	return absf(place.x - middle.x) <= half_x + 0.001 and absf(place.z - middle.z) <= half_z + 0.001
 
@@ -129,8 +134,7 @@ func check_curve() -> void:
 			dull_kept = dull_kept and is_equal_approx(shelf, SoundMix.dull_db(close))
 	check(dull_kept, "the high shelf follows the distance only: neither the fade nor gain_db dulls a sound")
 	check(is_equal_approx(SoundMix.dull_db(1.0), 0.0), "near, nothing is dulled")
-	points.engine.free()
-	points.free()
+	dispose(points)
 
 func check_choice() -> void:
 	var points: PointSounds = made_points()
@@ -166,8 +170,7 @@ func check_choice() -> void:
 	check(points.chosen(hum, ear).is_empty(), "a looped id whose fallback is a one-shot holds no voice")
 	var bells: Array[PointSounds.Source] = [PointSounds.Source.new("pt.bells", Vector3(2.0, 0.0, 0.0))]
 	check(points.chosen(bells, ear).is_empty(), "a call is never a looped voice")
-	points.engine.free()
-	points.free()
+	dispose(points)
 
 func check_loop_admission() -> void:
 	var points := made_points()
@@ -190,9 +193,7 @@ func check_loop_admission() -> void:
 	var first := points.voice_of("pt.a")
 	check(first != null and first.player.playing and points.voice_of("pt.g") == null
 		and points.free_voice(points.loops) == null, "the restored loop returns after the quietest voice fades away")
-	var engine := points.engine
-	points.free()
-	engine.free()
+	dispose(points)
 
 func check_calls() -> void:
 	var points: PointSounds = made_points()
@@ -225,8 +226,7 @@ func check_calls() -> void:
 	var playing: PointSounds.Voice = points.calls[0]
 	check(playing.source != null and playing.source.id == "pt.wolves" and playing.path.begins_with(points.sounds.folder.path_join("points/bell_")),
 		"the fallback gives the file, the asked id the reach")
-	points.engine.free()
-	points.free()
+	dispose(points)
 
 func check_failed_calls() -> void:
 	var points: PointSounds = made_points()
@@ -247,8 +247,7 @@ func check_failed_calls() -> void:
 	points.glide(0.1, Vector3.ZERO)
 	for voice: PointSounds.Voice in points.calls:
 		check(voice.player.stream != null, "both call slots can play again")
-	points.engine.free()
-	points.free()
+	dispose(points)
 
 func check_rooms() -> void:
 	var map: MapCatalogue = made_map()
@@ -281,8 +280,9 @@ func mark(engine: SoundEngine, group: StringName, at: Vector3, room: String = "1
 	return node
 
 func done(engine: SoundEngine) -> void:
-	(engine.get_meta(&"window") as MapWindow).free()
-	engine.queue_free()
+	var window: MapWindow = engine.get_meta(&"window")
+	engine.free()
+	window.free()
 	await settle()
 
 func playing(engine: SoundEngine) -> Array[PointSounds.Voice]:

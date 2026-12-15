@@ -6,6 +6,8 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/sound-assets-dec15"
 ---
 
 # FIX.1165 — Sound: Tear down audio fixtures before their map contexts
@@ -35,4 +37,6 @@ Both scripts passed assertions while logging a freed MapWindow through Contexts.
 ## Handoff / resume
 
 15 December 2026 CET · Reviewed on the audio paths shared with `1077bc3bf4`.
-Open for implementation. Next action for Sound is to reproduce the acceptance cases above in the named checks.
+Sound owns this test correction on the same branch as FIX.1162 (asset resolution). Its first gate recorded six engine errors despite passing assertions. Both tests read a freed window and the stinger mute test changed settings before its engine entered the tree and created the buses.
+The fixtures now free the listener before its map window and camera dependencies. The stinger engine owns the point player and enters the tree before the mute checks. Production acoustics are unchanged.
+Both scripts passed separately and together in one headless process with clean engine logs. Point sounds ran 49 checks and bed stingers ran 30.

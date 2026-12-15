@@ -165,4 +165,6 @@ The engine already has a useful separation between events, data and playback. A 
 
 All 18 selected Godot smoke scripts reported passing assertions across the batch and individual headless runs. That covers 1,174 checks counting each script once. All 18 Python tests across five modules passed, including the FFmpeg levels test. These results cover the selected audio paths only.
 
-Two smoke scripts logged an engine error even though their assertions passed. The bed-stinger and point-sound fixtures free a captured map window before the engine finishes processing. The stack runs through `Contexts.window` into `RoomAcoustics._process`. The bed-stinger error repeated in isolation. The point-sound rerun was clean. Fix fixture ownership, then require clean logs. This evidence does not establish a gameplay crash.
+Two smoke scripts logged an engine error even though their assertions passed. The bed-stinger and point-sound fixtures free a captured map window before the engine finishes processing. The stack runs through `Contexts.window` into `RoomAcoustics._process`. The bed-stinger error repeated in isolation. The point-sound rerun was clean. This evidence does not establish a gameplay crash.
+
+**FIX.1165 · Test ownership.** The combined gate reproduced both window errors and four bus errors during mute changes. The test engines now release listeners before their window and camera dependencies. The stinger test creates its audio buses before changing the settings. All 79 checks passed separately and together without engine errors.
