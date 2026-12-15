@@ -4,15 +4,16 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 1, gate 0, package 0, baking 0, shots 141, live 6, user 2 (150 in flight).
+Counts: fixing 1, gate 2, package 0, baking 0, shots 141, live 6, user 2 (152 in flight).
 
 ## fixing (1) — a worker is on it
 
 - [FEAT.207](../../docs/tasks/backlog/features/FEAT.207.md) The land bake re-bakes only what an edit reaches: a hand edit's impac… (open, P2) — bake/queue-followup-1215 — Bake reshaping is testing the reach of isolated one-room edits on different frames with PERF.79.
 
-## gate (0) — branch waiting for or in the quick gate
+## gate (2) — branch waiting for or in the quick gate
 
-none
+- [FEAT.627](../../docs/tasks/backlog/features/FEAT.627.md) Reconcile ticket assignments in the status service and return failed… (open, P1) — feat/reconcile-dec15 — no note
+- [FIX.1169](../../docs/tasks/backlog/fixes/FIX.1169.md) Worker queue treats a cleared ticket stage as active (open, P2) — feat/reconcile-dec15 — no note
 
 ## package (0) — gated, waiting for the next landing package
 
