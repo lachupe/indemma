@@ -7,7 +7,7 @@ area: "tooling"
 renamed_from: []
 owner: "Coordinator"
 branch: "feat/status-service-dec15"
-stage: "code"
+stage: "gate"
 prove_by: "test_status_runtime.py,test_status_service.py,test_status_dispatch.py,test_status_page.py,test_status_messages.py,test_session_brief.py"
 ---
 
@@ -61,6 +61,6 @@ Service dispatch creates a fresh bounded CLI run instead. Failed dispatch must r
 
 Updated: 2026-12-15 Europe/Berlin
 Implemented: implementation in progress on the named branch.
-Validation: existing six status modules passed; three new runtime/service/dispatch modules passed.
+Validation: nine focused status modules passed, isolated tool-fixture checks passed, Codex CLI authentication probe passed. Desktop and narrow browser checks confirm navigation and fit; duplicate legacy disclosure IDs corrected. Full gate running; deployment not yet verified.
 Next action: finish documentation, gate, land and deploy; record actual service and CLI proofs.
 Blockers / unverified: deployed service and real CLI adapter not yet verified; shared checkout has unrelated image edits.
