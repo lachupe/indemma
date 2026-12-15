@@ -29,6 +29,13 @@ class Runtime(unittest.TestCase):
         self.assertEqual(observed["status"], "working")
         self.assertEqual(observed["observed_jobs"], ["gate"])
 
+    def test_neutral_service_identity_and_provider_metadata_are_one_session(self):
+        events = [self.event(harness_session="native", state="working", name="Coordinator run")]
+        native = [{"id": "native", "name": "CLI task", "status": "unknown", "harness": "codex"}]
+        rows = status_runtime.sessions(events, "test", native, NOW)
+        self.assertEqual(len(rows), 1)
+        self.assertEqual((rows[0]["id"], rows[0]["name"], rows[0]["status"]), ("s", "Coordinator run", "working"))
+
     def test_service_events_cannot_register_a_session_and_closed_stays_closed(self):
         self.assertEqual(status_runtime.sessions([self.event(actor="tool")], "test", [], NOW), [])
         one = status_runtime.sessions([self.event(state="closed")], "test", [], NOW + datetime.timedelta(hours=1))[0]

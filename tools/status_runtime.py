@@ -38,6 +38,9 @@ def sessions(events: list[dict], machine: str, discovered: list[dict], now: date
         ident = event.get("session")
         if not ident or event.get("machine") != machine or event.get("actor") == "tool":
             continue
+        native = event.get("harness_session")
+        if native and native != ident and native in found:
+            found[ident] = {**found.pop(native), **found.get(ident, {}), "id": ident}
         moment = status_store.moment(event["at"])
         if moment < cutoff:
             continue

@@ -17,7 +17,11 @@ def identity(folder: Path) -> dict:
                 if data.get("sessionId", ident) == ident:
                     name = data.get("name") or ""
                     break
-    return {"session": ident, "name": name}
+    native = next((os.environ[key] for key in keys[1:] if os.environ.get(key)), "")
+    found = {"session": ident, "name": name}
+    if native and native != ident:
+        found["harness_session"] = native
+    return found
 
 
 def current() -> str:
