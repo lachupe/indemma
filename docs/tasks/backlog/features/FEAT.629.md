@@ -1,7 +1,7 @@
 ---
 id: "FEAT.629"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "presentation/graphics"
 renamed_from: []
@@ -11,9 +11,10 @@ topic_plan: "docs/plan/visuals-track.md"
 fast_check: "Room material and shader input checks with Fine ground on and off"
 deep_check: "Compare fixed Bree views, including rain, from close range through the distance fade with GPU measurements"
 implementers: ["01a27933-e09a-7701-89c7-569e1def750d"]
-stage: "gate"
+landed: "92e12a19ff80 2026-12-15"
+stage: "live"
 branch: "feat/ground-material-dec15"
-assignment: {"session": "01a27933-e09a-7701-89c7-569e1def750d", "machine": "archalpha", "started": "2026-12-15T20:03:12Z"}
+stage_note: "Coordinator \u00b7 scenario \u00b7 Fine ground switches off and the procedural treatment remains usable"
 ---
 
 # FEAT.629 — Fine ground in local spaces — scanned materials on paths and paving, with a matched Bree comparison
