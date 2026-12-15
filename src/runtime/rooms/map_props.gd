@@ -762,6 +762,7 @@ static func place(group: Node3D, spec: Dictionary, appearance: String, slot: Dic
 	return holder
 
 static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Dictionary, room: MapRoomView, watch: bool) -> void:
+	var item_state: String = str(slot.get("item_state", ""))
 	var paths := PackedStringArray()
 	var parent: Node3D = holder
 	var afloat: bool = str(spec.get("place", "")) == "water"
@@ -796,12 +797,12 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 			piece.merge((swaps["of"] as Dictionary).get(str((entry as Dictionary).get("piece", "")), {}), true)
 		if piece.get("any") is Array and not (piece["any"] as Array).is_empty() and (not swaps.has("piece") or swaps.has("any")):
 			piece["piece"] = PropLooks.any_piece(piece["any"], "%s|%s|%d" % [room.id if room != null else "", str(slot.get("position", "")), index],
-				room.banned_styles if room != null else [], str(slot.get("item_culture", "")), str(slot.get("item_state", "")))
+				room.banned_styles if room != null else [], str(slot.get("item_culture", "")), item_state)
 		if swaps.has("piece"):
 			piece.erase("procedural")
 		elif swaps.has("procedural"):
 			piece.erase("piece")
-		if bool(piece.get("fire", false)) and piece.has("procedural") and PropLooks.unlit(str(slot.get("item_state", ""))):
+		if bool(piece.get("fire", false)) and piece.has("procedural") and PropLooks.unlit(item_state):
 			continue
 		var offset := Vector3(float(piece.get("dx", 0.0)), float(piece.get("dy", 0.0)), float(piece.get("dz", 0.0)))
 		var node: Node3D = null
@@ -823,7 +824,7 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 			view.scale = Vector3.ONE * float(piece.get("scale", 1.0))
 			node = view
 		else:
-			node = kit_piece(piece, room, str(slot.get("item_state", "")))
+			node = kit_piece(piece, room, item_state)
 			if node == null and piece.has("built"):
 				var stand_in := RoomObjectView.new()
 				stand_in.build(str(piece["built"]), appearance)
@@ -861,7 +862,7 @@ static func dress(holder: Node3D, spec: Dictionary, appearance: String, slot: Di
 	holder.set_meta("pieces", laid)
 	holder.set_meta("tint", tint)
 	PropDetail.apply(holder, extent)
-	PropLights.attach(holder, laid, extent, room)
+	PropLights.attach(holder, laid, extent, room, item_state)
 	if not paths.is_empty():
 		var children: Array[int] = []
 		for child: Node in holder.get_children():

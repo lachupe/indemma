@@ -13,18 +13,21 @@ func run() -> void:
 		for state: String in PropNames.unlit_states():
 			check_eq(parts_drawn(kind, str(state)), 0, "A %s %s draws no fire" % [state, kind])
 	var spec: Dictionary = MapProps.standing(PropNames.kinds()["torch"], PropNames.kinds()["torch"])
-	var flames: int = flames_of(spec, "")
-	if flames == 0:
-		skip("the torch kit is not installed here")
-	else:
-		for state: String in PropNames.unlit_states():
-			check_eq(flames_of(spec, str(state)), 0, "A %s torch burns no flame" % state)
+	check(flames_of(spec, "") > 0, "A whole torch draws a flame")
+	for state: String in PropNames.unlit_states():
+		check_eq(flames_of(spec, state), 0, "A %s torch burns no flame" % state)
 	end_test(1 if failed else 0)
 
 func stand(spec: Dictionary, state: String) -> Node3D:
 	var group := Node3D.new()
 	root.add_child(group)
-	return MapProps.place(group, spec, "", {"position": Vector3.ZERO, "yaw": 0.0, "item_state": state}, null)
+	var slot: Dictionary = PropLooks.tagged_slot({"position": Vector3.ZERO, "yaw": 0.0}, {"state": state}, null)
+	var holder: Node3D = MapProps.place(group, spec, "", slot, null)
+	if not state.is_empty():
+		check(holder.find_children("*", "FireView", true, false).is_empty(), "An unlit prop has no flame")
+		check(holder.find_children("*", "Light3D", true, false).is_empty(), "An unlit prop has no light")
+		check(holder.find_children("LampGlow", "MeshInstance3D", true, false).is_empty(), "An unlit prop has no glow")
+	return holder
 
 func parts_drawn(kind: String, state: String) -> int:
 	var holder: Node3D = stand(PropNames.kinds()[kind], state)
@@ -34,6 +37,7 @@ func parts_drawn(kind: String, state: String) -> int:
 
 func flames_of(spec: Dictionary, state: String) -> int:
 	var holder: Node3D = stand(spec, state)
+	check(not holder.find_children("*", "MeshInstance3D", true, false).is_empty(), "The torch model remains visible")
 	var count: int = holder.find_children("*", "FireView", true, false).size()
 	holder.get_parent().free()
 	return count

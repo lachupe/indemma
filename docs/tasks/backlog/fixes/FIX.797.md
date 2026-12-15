@@ -477,7 +477,7 @@ comment no longer calls every elven house two storeys (78b494474).
 
 Slice 6a (2026-12-12, branch fix/chooser-types, updated 2026-12-15). PropLooks.unlit reads unlit_states
 in data/props/rules.json. MapProps.dress skips flagged procedural fire parts after appearance swaps.
-MapProps.kit_piece uses the same decision for a model's flame. Exact and arranged slots carry the item state.
+MapProps.kit_piece and PropLights.attach consult that decision for kit flames, fallback flames, glows and lamps. Exact and arranged slots carry the item state.
 tests/test_props_unlit.py checks the fire flags and the bake's state vocabulary.
 Half of MAPEDIT.1302 (9188 N): no fire in a broken hearth, held by
 tests/props_unlit_drawn_smoke.gd. The other half, a broken hearth model (the whole stone hearth still stands), waits on the request prop:fireplace-ruined-broken.

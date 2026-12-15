@@ -10668,13 +10668,14 @@
   },
   {
    "id": "prop.lit",
-   "sees": "whether a prop's fire burns: a prop whose baked state is broken or ruined draws no fire part (the procedural hearth and cauldron fires, a kit piece's flame)",
+   "sees": "whether a prop emits light or fire. Broken or ruined props retain their models without flames, glow or light pools",
    "stage": "4 game (GDScript)",
    "owner": "src/runtime/rooms/prop_looks.gd:unlit",
    "record": "data/props/rules.json unlit_states (the states of the bake that put a fire out) and `fire` on a procedural part; the item's baked `state` reaches MapProps.place() through PropLooks.tagged_slot()",
    "readers": [
     "src/runtime/rooms/map_props.gd:dress",
-    "src/runtime/rooms/map_props.gd:kit_piece"
+    "src/runtime/rooms/map_props.gd:kit_piece",
+    "src/runtime/rooms/prop_lights.gd:attach"
    ],
    "mirrors": [],
    "forbid": [],
