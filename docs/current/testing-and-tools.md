@@ -54,6 +54,23 @@ Measured during the 2026-12-15 cleanup on arch:
   [ADR 0149](../adr/0149-detector-counts-are-report-only.md). Unexplained pits fail. Other limits in
   `data/count_bands.json` still have hard bands, including defect ceilings, large water loss and missing props.
 
+### Diagnosing a slow gate
+
+Compare the Python batches in `python-runner.log` with the Godot wall time in `run_all.log`.
+The two run concurrently. Sort `python/times.txt` by descending seconds and check `tests/results.txt`
+for slot waits. Replay the selection with
+`python3 tools/pick_tests.py --python-modules --explain --files-from=PATH` using the run's `changed.txt`.
+The picker follows transitive references, including directory scans and paths mentioned in scripts.
+Changing one property can select every reader of the JSON file.
+
+On 2026-12-15 the 90-file test cleanup at `0aa2571f50` selected 259 Python modules, including 42 edited
+modules. Python took 290 s over two batches and Godot 264 s within a 307 s gate. A diagnostic subset of
+187 Python modules and nine Godot checks gave feedback in 60 s. It omitted 17 edited Python modules,
+architecture and the map checks that exposed the mine cart clearance failure. It cannot certify a handover.
+For the slowest Python module, `test_warm_read_back`, keep the small map's sky and readings local to
+the fixture. Each edit starts from a copy of the prepared store. The cold and warm replay checks still
+use successive runs against the same store.
+
 ### Maintaining selection
 
 Declare the tier on the first line of a smoke and run `python3 tools/tiers.py --write`, then `--check`.
