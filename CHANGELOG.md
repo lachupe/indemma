@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-15 — Spell effects leave notifications clear and the normal mix returns immediately on disconnect.
+
+## 2026-12-15 — Queue workers from Topics, manage parallelism and usage in Workers, and read progress in Journal.
+
 ## 2026-12-15 — A disposable agent trial tests 16 decisions about bake requirements, ownership, verification and recovery.
 
 ## 2026-12-15 — The status board and CLI show local Codex usage, coverage, ticket completions and rework.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-11 — The inventory window shows a dragged item on its new place at once, settles it when MUME answers and puts it back when MUME refuses; a mob handing a gift back shows at once.
 
 ## 2026-12-11 — The hover card over figures shows again.
-
-## 2026-12-11 — A partly lit room no longer leaves the body behind: the position sync tracks it from the move and the room's name and exits.
-
-## 2026-12-11 — The stairs and ladders between a bridge and the river under it stand beside the deck again.
