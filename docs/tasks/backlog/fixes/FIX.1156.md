@@ -1,14 +1,15 @@
 ---
 id: "FIX.1156"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "f57870684d67 2026-12-15"
+stage: "shots"
 branch: "chore/tests-dec15"
-stage_note: "Cart rotated into its reserved footprint. Uncached props_smoke passed. Verified 17 carts in room fingerprints."
+stage_note: "landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.1156 — Mine cart extends beyond its reserved placement width

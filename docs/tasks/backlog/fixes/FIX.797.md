@@ -1,13 +1,15 @@
 ---
 id: "FIX.797"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
+landed: "9ea818bbe17c 2026-12-15"
+stage: "shots"
 branch: "fix/chooser-types"
+stage_note: "landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # FIX.797 — One model record per place: what a hand or the words say is drawn; nothing dropped or swapped silently (root cause 2026-12-02)
