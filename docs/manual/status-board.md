@@ -461,6 +461,10 @@ Claude and prclaude use separate accounts and require weekly and five-hour readi
 allow one worker. Unknown or stale readings block new starts. The default reserve is 20%. Failed workers
 cool down for 15 minutes.
 
+**Branch activity** in Landings groups unmerged local and origin tips by their latest commit or board event.
+Matching tips appear once. Quiet means at least 24 hours without activity and grants no permission to delete or land.
+Expand Worktrees with tracked edits for live machine snapshots. Check for untracked files separately before cleanup.
+
 **Landings** reads local Godot locks on live refresh and shows the five most recent completed slot runs.
 The scheduler reserves all configured slots for exclusive imports. Python bake steps can run with all Godot slots open.
 A successful handover check alone never creates a landing request. Use `say --request --to=coordinator` with

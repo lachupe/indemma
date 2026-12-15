@@ -136,9 +136,10 @@ def created_at(root, ref: str = "origin/main") -> dict[str, int]:
     return found
 
 
-def branches_at(root, main: str = "origin/main") -> list[dict]:
-    listed = status_store.git(root, "for-each-ref", "refs/remotes/origin", "--no-merged", main,
-                              "--format=%(refname:lstrip=3) %(objectname) %(committerdate:unix)").stdout.splitlines()
+def branches_at(root, main: str = "origin/main", *, local: bool = False) -> list[dict]:
+    prefix, strip = ("refs/heads", 2) if local else ("refs/remotes/origin", 3)
+    listed = status_store.git(root, "for-each-ref", prefix, "--no-merged", main,
+                              f"--format=%(refname:lstrip={strip}) %(objectname) %(committerdate:unix)").stdout.splitlines()
     return [{"name": name, "sha": sha, "committed": int(when)} for name, sha, when in (line.split() for line in listed)
             if name != "HEAD"]
 
@@ -157,7 +158,7 @@ def collect(root=ROOT, store: Path | None = None, fetch: bool = True) -> dict:
         if not ok:
             notes.append(f"the state store is not in step with origin: {said}")
     return status_reconcile.project({"main": status_store.git(root, "rev-parse", "--short", "origin/main").stdout.strip(), "notes": notes,
-            "records": records_at(root), "branches": branches_at(root),
+            "records": records_at(root), "branches": branches_at(root), "local_branches": branches_at(root, local=True),
             "goals": status_store.git(root, "show", f"origin/main:{GOALS}").stdout, "landings": landings_at(root),
             "bake_track": status_store.git(root, "show", f"origin/main:{BAKE_TRACK}").stdout,
             "created": created_at(root),
@@ -371,6 +372,30 @@ def last_seen(branch: dict, entry: dict | None) -> float:
     if entry and entry.get("last"):
         seen = max(seen, status_store.moment(entry["last"]["at"]).timestamp())
     return seen
+
+
+def branch_activity(board, now):
+    found = slices(board["events"])
+    tips = {}
+    for source, field in (("origin", "branches"), ("local", "local_branches")):
+        for branch in board.get(field, []):
+            name, sha = branch["name"], branch["sha"]
+            row = tips.setdefault((name, sha), dict(branch, sources=[]))
+            row["sources"].append(source)
+    groups = {"recent": [], "quiet": [], "edits": []}
+    for (name, sha), row in tips.items():
+        entry = found.get(name, {})
+        last = entry.get("last", {})
+        matches = not last.get("sha") or sha.startswith(last["sha"])
+        seen = last_seen(row, entry if matches else None)
+        group = "quiet" if age_hours(now, seen) >= SILENT_HOURS else "recent"
+        groups[group].append(dict(row, seen=seen, tickets=tickets_of(found, [name])))
+    for group in ("recent", "quiet"):
+        groups[group].sort(key=lambda row: row["seen"], reverse=True)
+    for machine in board["machines"]:
+        if live_machine(machine, now):
+            groups["edits"].extend(dict(tree, machine=machine["machine"]) for tree in machine.get("worktrees", []) if tree.get("dirty"))
+    return groups
 
 
 def silent_branches(branches: list[dict], found: dict[str, dict], now: datetime.datetime, hours: float = SILENT_HOURS,

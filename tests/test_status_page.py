@@ -555,6 +555,23 @@ class Drawn(unittest.TestCase):
         found = status_board.tracks(goals, [])
         self.assertEqual([(t["level"], t["name"]) for t in found], [("goal", "Finish the unfinished topics"), ("topic", "Caves")])
 
+    def test_branch_activity_separates_unmerged_tips_and_current_edits_from_waiting(self):
+        old = dict(name="feature/<one>", sha="a"*40, committed=NOW.timestamp()-86400)
+        fresh = dict(old, sha="b"*40, committed=NOW.timestamp())
+        machine = dict(machine="online", at=status_store.stamp(NOW), worktrees=[
+            dict(name="<dirty>", dirty=2, branch="detached"), dict(name="clean", dirty=0, branch="clean")])
+        data = dict(board(), branches=[old, dict(fresh, name="paired")], local_branches=[fresh, dict(fresh, name="paired")],
+                    machines=[machine, dict(machine, machine="offline", at="2026-12-01T00:00:00Z")])
+        panel = status_page.branch_activity(data, NOW)
+        for label in ("Quiet for 24+ hours · 1", "Active in the last 24 hours · 2", "origin · local",
+                      "Worktrees with tracked edits · 1", "&lt;dirty&gt;", "&lt;one&gt;"):
+            self.assertIn(label, panel)
+        self.assertNotIn("offline", panel)
+        self.assertNotIn("<one>", panel)
+        self.assertFalse(status_board.queue(data, NOW)["waiting"])
+        data["events"].append(dict(kind="stage", branch=old["name"], sha=old["sha"], at=status_store.stamp(NOW), ticket="FIX.2"))
+        self.assertEqual(len(status_board.branch_activity(data, NOW)["recent"]), 3)
+
     def test_the_landing_section_holds_what_runs_what_waits_and_what_landed(self):
         sha = "a" * 40
         events = [{"at": "2026-12-09T10:00:00Z", "machine": "one", "kind": "handover", "branch": "fix/a", "sha": sha, "result": "ok", "name": "Caves", "session": "s1"},

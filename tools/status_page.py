@@ -871,6 +871,30 @@ def resources(board, now):
     return "".join(out) + "</section>"
 
 
+def branch_activity(board, now):
+    groups = status_board.branch_activity(board, now)
+    out = ['<section id="branch-activity"><h2>Branch activity</h2>',
+           '<p class="dim">Unmerged tips on origin and the board host. Activity comes from commits and board events. '
+           'Quiet branches can be on hold. Only explicit landing requests enter Waiting.</p>']
+    hours = status_board.SILENT_HOURS
+    for group, label in (("recent", f"Active in the last {hours} hours"), ("quiet", f"Quiet for {hours}+ hours"),
+                         ("edits", "Worktrees with tracked edits")):
+        rows = groups[group]
+        out.append(f'<details id="branches-{group}"><summary>{label} · {len(rows)}</summary>')
+        for row in rows:
+            if group == "edits":
+                title = f'{row["machine"]} / {row["name"]} · {row.get("branch", "detached")}'
+                detail = f'{row["dirty"]} changed file(s)'
+            else:
+                title = row["name"]
+                at = datetime.datetime.fromtimestamp(row["seen"], datetime.timezone.utc)
+                detail = " · ".join([*row["sources"], *row["tickets"], status_board.relative(at, now)])
+            out.append(f'<div class="busy-line"><b>{e(title)}</b> <code>{e(row.get("sha", "")[:10])}</code> '
+                       f'<span class="dim">{e(detail)}</span></div>')
+        out.append('</details>')
+    return "".join(out) + "</section>"
+
+
 def glass(board: dict, now: datetime.datetime) -> str:
     found = status_board.queue(board, now)
     out = ['<section id="landing"><div class="section-head"><h2>Landings and queue</h2></div>']
@@ -1188,7 +1212,7 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
         "journal": [status_worker_ui.journal(board)],
         "acceptance": [acceptance(board, live)],
         "communication": [comms(messages, unread, receivers_of(board, now), now, live, tags)],
-        "landed": [resources(board, now), '<div class="pair">', landings(board, now, rows), glass(board, now), "</div>", run_history(board)],
+        "landed": [resources(board, now), '<div class="pair">', landings(board, now, rows), glass(board, now), "</div>", branch_activity(board, now), run_history(board)],
         "topics": [status_overview.topics(board, now, live=live),
                    '<details id="ticket-timelines"><summary>Ticket timelines</summary>', tracks(board, now, live), '</details>',
                    status_topic.details(board, now, live)],
