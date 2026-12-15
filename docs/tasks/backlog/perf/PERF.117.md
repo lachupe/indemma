@@ -6,6 +6,9 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "perf/98-miniature-shells"
+assignment: {"session": "01a27600-f831-7392-80c3-94078c569be0", "machine": "archalpha", "started": "2026-12-15T22:10:32Z"}
 ---
 
 # PERF.117 — Prepare nearby terrain incrementally and share immutable side tile inputs
@@ -39,3 +42,17 @@ costs. Arrival timing, rendered parity and sustained movement remain to be measu
 ## Current work 2026-12-15
 
 Terrain preparation merged in `36ab3d552e`. Verify visible parity, sustained motion and timing on the Bree arrival and return with Performance.
+
+## Wall tile invalidation, 2026-12-15
+
+The user saw walls arrive about a minute late on the laptop at the Prancing Pony. The headless
+world check at the sign found four side tiles touching the five rooms. Three required two more
+worker passes to fill missing mesh facts before attaching their kit walls. See
+storage/perf/ppi-1215/ppi-f.log. The separate issue of which walls should be visible is FIX.1174.
+
+Every model replacement used to invalidate the entire side queue, including unrelated requests
+still waiting for their first result. Each tile now has its own queue owner and revision. A model
+arrival, local discovery change or storey change invalidates affected pending results as well as
+built tiles. A complete discovery reset or map clear still invalidates all outstanding results.
+The two-tile regression failed before the change and passed afterwards, including rejection of
+obsolete work during refresh and clear. The measured laptop delay has not been reproduced.

@@ -44,7 +44,6 @@ const TILES_PER_FRAME: int = 2
 const KEEP_MARGIN: float = 64.0
 const FACT_FILE: String = "file:"
 const FACT_TREE: String = "tree:"
-const JOBS: StringName = &"side_tiles"
 const TAKEN_A_FRAME: int = 2
 const ASKED_PER_TILE: int = 3
 
@@ -75,7 +74,7 @@ var _dial: Dictionary = {}
 var _dial_source: Dictionary = {}
 var async: bool = false
 var _jobs := JobQueue.new()
-var _asked: Dictionary[Vector4i, bool] = {}
+var _asked: Dictionary[Vector4i, StringName] = {}
 var _rebuild: Dictionary[Vector4i, bool] = {}
 var _kits := SideKitDraw.new()
 var _shell := CaveShellDraw.new()
@@ -246,6 +245,7 @@ func follow_discovery() -> void:
 		_sight_revision = 0
 		_seen.clear()
 		pieces.forget_lit()
+		forget_asked()
 		rebuild_tiles(built.keys())
 		return
 	if is_same(policy, _policy) and policy.map_revision == _map_revision and policy.sight_revision == _sight_revision:
@@ -270,12 +270,13 @@ func follow_discovery() -> void:
 		return
 	pieces.forget_lit()
 	if whole:
+		forget_asked()
 		rebuild_tiles(built.keys())
 		return
 	var affected: Dictionary[Vector4i, bool] = {}
 	for room: String in rooms:
 		for tile: Vector4i in pieces.tiles_of_room(room):
-			if built.has(tile):
+			if built.has(tile) or _asked.has(tile):
 				affected[tile] = true
 	rebuild_tiles(affected.keys())
 
@@ -285,14 +286,16 @@ func _renew_tile(tile: Vector4i, id: int) -> void:
 		rebuild_tiles([tile])
 
 func rebuild_tiles(tiles: Array) -> void:
-	forget_asked()
 	if async:
 		for tile: Vector4i in tiles:
+			if _asked.has(tile):
+				_jobs.bump(_asked[tile])
+				_asked.erase(tile)
+				_near_pending = true
 			if built.has(tile):
 				_rebuild[tile] = true
-		if attached == null or not attached.budget.pacing.online:
-			for tile: Vector4i in _rebuild:
-				ask_tile(tile)
+				if attached == null or not attached.budget.pacing.online:
+					ask_tile(tile)
 		return
 	for tile: Vector4i in tiles:
 		if built.has(tile):
@@ -313,7 +316,7 @@ func follow_body(body: String) -> void:
 	var affected: Dictionary[Vector4i, bool] = {}
 	for room: String in layout.lifted.subs:
 		for tile: Vector4i in pieces.tiles_of_room(room):
-			if built.has(tile):
+			if built.has(tile) or _asked.has(tile):
 				affected[tile] = true
 	rebuild_tiles(affected.keys())
 
@@ -363,7 +366,8 @@ func building() -> bool:
 
 func forget_asked() -> void:
 	_near_pending = true
-	_jobs.bump(JOBS)
+	for owner: StringName in _asked.values():
+		_jobs.bump(owner)
 	_asked.clear()
 
 func reach_now() -> float:
@@ -424,8 +428,9 @@ func build_near(here: Vector2, most: int, until: int = -1) -> void:
 
 func ask_tile(tile: Vector4i) -> void:
 	FrameBudget.begin(&"side_draw.ask")
-	_asked[tile] = true
-	_jobs.run(JOBS, _jobs.stamp(JOBS), SideDraw.pose_tile.bind(tile_job(tile)), took.bind(tile))
+	var owner := StringName("side_tiles:%s" % str(tile))
+	_asked[tile] = owner
+	_jobs.run(owner, _jobs.stamp(owner), SideDraw.pose_tile.bind(tile_job(tile)), took.bind(tile))
 	FrameBudget.end(&"side_draw.ask")
 
 func took(posed: Dictionary, tile: Vector4i) -> void:
