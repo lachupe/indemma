@@ -1,7 +1,7 @@
 ---
 id: "FEAT.622"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "tools"
 owner: "unassigned"
@@ -10,8 +10,12 @@ topic_plan: "self"
 fast_check: "Run test_agent_efficiency.py with synthetic rollouts and stage events."
 deep_check: "Compare local daily usage to independent counter sums, inspect outcome transitions on main and exercise the HTTP report."
 implementers: ["01a278c6-5c3a-7ee2-9d43-c60a0f84d0cf"]
-stage: "gate"
+landed: "849ffc96b7fa 2026-12-15"
+proven: "f69313075b07 2026-12-15 test_agent_cost.py,test_agent_efficiency.py"
+proof_landing: "849ffc96b7fa 2026-12-15"
+stage: "live"
 branch: "feat/agent-efficiency-dec15"
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.622"
 ---
 
 # FEAT.622 — Measure Codex usage and ticket outcomes
