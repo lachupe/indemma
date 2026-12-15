@@ -28,6 +28,7 @@ var scout_source: String = ""
 var custom_pattern: String = ""
 var custom_feed := TextFeed.new()
 
+var dismissed: bool = false
 var _mode: String = ""
 var _mode_arg: String = ""
 var _buf: PackedStringArray = []
@@ -37,6 +38,7 @@ func _init() -> void:
 	custom_feed.clock = clock
 
 func forget() -> void:
+	dismissed = false
 	var was_hunting: bool = bool(hunting.get("active", false))
 	room_tracks.clear()
 	track_raw.clear()
@@ -63,6 +65,9 @@ func stop_hunting() -> void:
 	if was:
 		hunting_changed.emit(false, hunting.duplicate())
 
+func awaiting_reply() -> bool:
+	return not _mode.is_empty()
+
 func note_command(raw_command: String) -> void:
 	var trimmed: String = raw_command.strip_edges()
 	var lower: String = trimmed.to_lower()
@@ -72,6 +77,7 @@ func note_command(raw_command: String) -> void:
 	var head: String = words[0]
 	var rest: String = trimmed.substr(trimmed.find(" ") + 1).strip_edges() if trimmed.find(" ") >= 0 else ""
 	if head == "track" or head == "tr":
+		dismissed = false
 		_buf.clear()
 		if words.size() == 1:
 			_mode = "track_room"

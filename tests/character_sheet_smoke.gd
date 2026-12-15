@@ -397,6 +397,21 @@ func run() -> void:
 		"the purse ends %s, the scroll bar starts %s: clear of it by the gap" % [coin_end, bar.get_global_rect().position.x])
 	bare.queue_free()
 
+	answer_quiet()
+	var gate: SessionGate = quiet.gate
+	quiet.gate = SessionGate.new()
+	feature.open()
+	check(quiet.waiting_for("info"), "the sheet waits while the gate is closed")
+	feature.close()
+	check(not quiet.waiting_for("info"), "closing drops the held opening request")
+	quiet.gate = gate
+	quiet.ask("stat")
+	feature.open()
+	check(quiet.waiting_for("info"), "the opening request waits behind another read")
+	feature.close()
+	check(quiet.waiting_for("stat") and not quiet.waiting_for("info"), "closing leaves other readers alone")
+	answer_quiet()
+
 	if failed:
 		print("character sheet smoke FAILED")
 		end_test(1)

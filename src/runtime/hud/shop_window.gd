@@ -21,7 +21,7 @@ var query: String = ""
 var expanded: Dictionary = {}
 var chosen: Dictionary = {}
 var show_texts: Dictionary[int, String] = {}
-var show_text: String = ""
+var visit: int = 0
 const STOCK_COLUMNS: int = 8
 var tab: String = "sale"
 var opening_read_done: bool = false
@@ -363,7 +363,7 @@ func open_for(who: String, shop_trade: String = "", shop_mends: bool = false) ->
 	query = ""
 	expanded.clear()
 	chosen = {}
-	show_text = ""
+	visit += 1
 	show_texts.clear()
 	show_box.visible = false
 	narrow.text = ""
@@ -648,26 +648,33 @@ func buy_chosen() -> String:
 	_deal_at_ask = state.last_deal if state != null else {}
 	return ask("shop.buy", args)
 
-func show_chosen() -> String:
+func show_number() -> int:
 	if chosen.is_empty():
-		return ""
+		return -1
 	var number: int = int(chosen["number"])
 	var piece: int = int(chosen.get("piece", -1))
 	if piece >= 0 and state != null:
 		var known: Array = state.pieces.get(number, [])
 		if piece < known.size() and (known[piece] as Dictionary).has("number"):
 			number = int(known[piece]["number"])
-	if feature != null and feature.can_show_quietly() and feature.show_item(number, show_reply):
+	return number
+
+func show_chosen() -> String:
+	var number: int = show_number()
+	if number < 0 or pending():
+		return ""
+	if feature != null and feature.can_show_quietly() and feature.show_item(number, show_reply.bind(number, visit)):
 		buy_receipt.pending("Show: asked the keeper…")
 		return "quiet"
 	return ask("shop.show", {"number": number})
 
-func show_reply(text: String) -> void:
-	shown_for(int(chosen.get("number", -1)), text)
+func show_reply(text: String, number: int, requested_visit: int) -> void:
+	if not visible or visit != requested_visit:
+		return
+	shown_for(number, text)
 	buy_receipt.done("Show: done.")
 
 func shown_for(number: int, text: String) -> void:
-	show_text = text
 	if number >= 0:
 		show_texts[number] = text
 	show_details()
@@ -706,7 +713,7 @@ func show_details() -> void:
 		card.custom_minimum_size.x = 0.0
 		card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		show_info.add_child(card)
-	var said: String = show_texts.get(int(chosen.get("number", -1)), "")
+	var said: String = show_texts.get(show_number(), "")
 	show_pane.text = said if not said.is_empty() else "Not seen yet"
 	HudStyle.tint(show_pane, &"text" if not said.is_empty() else &"text_dim")
 
@@ -735,7 +742,8 @@ func operation_done(op: Dictionary) -> void:
 	if str(op.get("action", "")) != "shop.show":
 		return
 	var lines: Variant = op.get("text", [])
-	shown_for(int(chosen.get("number", -1)), "\n".join(PackedStringArray(lines)) if lines is Array else str(lines))
+	var args: Dictionary = op.get("args", {})
+	shown_for(int(args.get("number", -1)), "\n".join(PackedStringArray(lines)) if lines is Array else str(lines))
 
 
 const TRADE_BUYS: Dictionary = {

@@ -186,8 +186,7 @@ func bind(source: TextReaderState) -> void:
 	if state == null:
 		return
 	state.room_board_changed.connect(func(_avail: bool, _label: String, _target: String, _kind: String) -> void:
-		_sync_fixture()
-		_sync_post_nav())
+		_reset_board())
 	state.board_list_updated.connect(func(scope: String, _section: String, _posts: Array[Dictionary], _board_title: String) -> void:
 		if scope == TextReaderState.SCOPE_ROOM:
 			var meta: Dictionary = state.list_meta_for(TextReaderState.SCOPE_ROOM)
@@ -197,16 +196,10 @@ func bind(source: TextReaderState) -> void:
 			rebuild_index()
 			_sync_post_nav())
 	state.document_opened.connect(func(scope: String, doc: Dictionary) -> void:
+		if state.dismissed:
+			return
 		if scope == TextReaderState.SCOPE_ROOM:
-			selected_doc_id = str(doc.get("id", ""))
-			var post_num: int = int(doc.get("post_number", -1))
-			if post_num > 0:
-				selected_post = post_num
-			_ensure_selected_visible()
-			rebuild_index()
-			pane.show_document(doc)
-			_sync_post_nav()
-			_sync_post_tools())
+			_select_doc(doc))
 	state.document_updated.connect(func(scope: String, doc: Dictionary) -> void:
 		if scope == TextReaderState.SCOPE_ROOM and str(doc.get("id", "")) == selected_doc_id:
 			pane.show_document(doc)
@@ -224,18 +217,34 @@ func bind(source: TextReaderState) -> void:
 	rebuild_index()
 
 func open() -> void:
-	if visible:
-		DialogStack.raise(self)
-	else:
-		show()
+	DialogStack.present(self)
 	_sync_fixture()
 	rebuild_index()
 	_sync_post_nav()
 
 func close() -> void:
+	if state != null:
+		state.dismiss_request(TextReaderState.SCOPE_ROOM)
 	pane.stop_auto_load()
 	visible = false
 	closed.emit()
+
+func forget() -> void:
+	close()
+	pane.forget()
+	_reset_board()
+
+func _reset_board() -> void:
+	board_query.clear()
+	selected_post = -1
+	visible_row_limit = ROW_PAGE
+	if pane.current_doc.is_empty():
+		selected_doc_id = ""
+	else:
+		pane.current_doc["post_number"] = -1
+	_sync_fixture()
+	_sync_post_nav()
+	rebuild_index()
 
 func refresh_room() -> void:
 	if state == null:
@@ -302,7 +311,7 @@ func rebuild_index() -> void:
 		HudStyle.window_button(btn, str(doc.get("title", "Room text")), &"primary" if doc_id == selected_doc_id else &"")
 		btn.alignment = HORIZONTAL_ALIGNMENT_LEFT
 		btn.clip_text = true
-		btn.pressed.connect(_select_doc.bind(doc_id, doc))
+		btn.pressed.connect(_select_doc.bind(doc))
 		index_box.add_child(btn)
 		rows_added += 1
 	_update_index_status(posts, list_meta)
@@ -318,15 +327,14 @@ func rebuild_index() -> void:
 func _open_post(num: int) -> void:
 	if num <= 0:
 		return
-	selected_post = num
-	_sync_post_nav()
-	_sync_post_tools()
 	var verb: String = "view" if viewer_toggle.button_pressed else "read"
 	command_requested.emit("%s %d" % [verb, num])
 
-func _select_doc(doc_id: String, doc: Dictionary) -> void:
-	selected_doc_id = doc_id
+func _select_doc(doc: Dictionary) -> void:
+	selected_doc_id = str(doc.get("id", ""))
 	selected_post = int(doc.get("post_number", -1))
+	_ensure_selected_visible()
+	rebuild_index()
 	pane.show_document(doc)
 	_sync_post_nav()
 	_sync_post_tools()
@@ -412,9 +420,6 @@ func _step_post(delta: int) -> void:
 	if next_num <= 0:
 		return
 	_scroll_to_selected = true
-	selected_post = next_num
-	_ensure_selected_visible()
-	rebuild_index()
 	_open_post(next_num)
 
 func _ensure_selected_visible() -> void:

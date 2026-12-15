@@ -443,7 +443,7 @@ func open() -> void:
 		if ctx.body.look != null and ctx.body.look.looking:
 			ctx.body.look.set_looking(false)
 		ctx.ui.end_peek()
-	window.visible = true
+	DialogStack.present(window)
 	show_body()
 	window.refresh()
 	refresh_status()
@@ -644,6 +644,8 @@ func on_trade_operation(op: Dictionary) -> void:
 
 func close() -> void:
 	window.visible = false
+	if ctx != null and ctx.session.quiet != null:
+		ctx.session.quiet.cancel_pending(self)
 	operations.cancel("Inventory closed; remaining commands cancelled.")
 	_recovery_commands.clear()
 	_recovery_command = ""
@@ -748,7 +750,7 @@ func ask_quietly(text: String, on_reply: Callable) -> bool:
 	var reader: QuietRead = ctx.session.quiet if ctx != null else null
 	if reader == null or reader.quiet < 1:
 		return false
-	return reader.ask(text, on_reply, AutoCommands.SOURCE_INVENTORY) == QuietRead.Way.QUIET
+	return reader.ask(text, on_reply, AutoCommands.SOURCE_INVENTORY, "", false, self) == QuietRead.Way.QUIET
 
 ## Ground has its own source list; the personal inventory model does not contain it.
 func preview_command_for(source: Dictionary, target: Dictionary) -> String:

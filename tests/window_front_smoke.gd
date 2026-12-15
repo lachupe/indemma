@@ -66,7 +66,21 @@ func run() -> void:
 		check(DialogStack.top(root.get_tree()) == oldest, "and it is the one Escape closes")
 	for window: Control in windows:
 		window.hide()
+	var settings: SettingsWindow = app.main_menu.settings
+	var log_window: LogSettingsDialog = app.session_controller.log_settings
+	settings.open()
+	log_window.open()
+	settings.open(SettingsWindow.CLIENT)
+	await settle(2)
+	check(carries(top_item(hud), settings) and DialogStack.top(self) == settings,
+		"reopening Settings raises its existing window and gives it Escape")
+	check(DialogStack.close_top(self) and log_window.visible and not settings.visible,
+		"only the raised Settings closes")
 	hud.info.open_details()
+	log_window.open()
+	hud.info.open_details()
+	check(DialogStack.top(self) == hud.info.details, "reopened room details also take Escape")
+	log_window.close()
 	await settle(2)
 	check(top_item(hud) == hud.info.details_host, "the room details window opens in front")
 	oldest.hide()

@@ -134,7 +134,7 @@ func _init() -> void:
 	head = HudStyle.window_head(window_title, func() -> void: closed.emit(), [head_actions] as Array[Control], close_button)
 	page.add_child(head)
 	var column := VBoxContainer.new()
-	column.add_theme_constant_override("separation", HudStyle.GAP)
+	column.add_theme_constant_override("separation", HudStyle.GAP_ROW)
 	scroll_body = HudStyle.scroll_body(column)
 	scroll_body.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_SHOW_NEVER
 	page.add_child(scroll_body)

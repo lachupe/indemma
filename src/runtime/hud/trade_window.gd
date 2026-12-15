@@ -163,6 +163,8 @@ func on_operation(op: Dictionary) -> void:
 	var what: String = TradeState.label_of(action)
 	what = what.left(1).to_upper() + what.substr(1)
 	var how: String = str(op.get("status", ""))
+	if how in TradeState.FINISHED:
+		mine.erase(id)
 	var reason: String = str(op.get("reason", "")) if op.get("reason") != null else ""
 	# MUME's own words for a refusal or a stop, where MMapper sent them: the last line it said.
 	var lines: Variant = op.get("text", [])
@@ -196,7 +198,7 @@ func on_operation(op: Dictionary) -> void:
 			else:
 				receipt.refused(line)
 	cancel_button.visible = how in ["sent", "running"] and not bool(op.get("cancelling", false))
-	if how == "done":
+	if how == "done" and not bool(op.get("cancelling", false)):
 		operation_done(op)
 	update_buttons()
 

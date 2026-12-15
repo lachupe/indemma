@@ -4,7 +4,6 @@ const RECORD: String = "res://data/render/model_stand_ins.json"
 const ROOT: String = "res://assets"
 const SKIPPED: PackedStringArray = ["res://assets/creatures", "res://assets/animations", "res://assets/texture_variants"]
 const EXTENSIONS: PackedStringArray = ["glb", "gltf", "fbx", "obj", "tscn", "scn"]
-const PIECES: String = "res://data/props/imported_pieces.json"
 const HASH_CHARS: int = 16
 const FIELDS: Array[Array] = [["tree", "broadleaf"], ["entrance", "house"], ["picture", "panel"], ["gem", "block"],
 	["hangs", "post"]]
@@ -42,6 +41,9 @@ func _initialize() -> void:
 	var rows: Dictionary[String, Array] = {}
 	var failed: PackedStringArray = []
 	var files: PackedStringArray = _files(ROOT)
+	for path: String in pieces:
+		if not files.has(path) and ResourceLoader.exists(path):
+			files.append(path)
 	files.sort()
 	for path: String in files:
 		var box: AABB = _box(path)
@@ -112,13 +114,12 @@ static func _tokens(text: String) -> PackedStringArray:
 
 func _pieces() -> Dictionary:
 	var by_path: Dictionary = {}
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(PIECES))
-	var table: Dictionary = TypedRead.dict(data, "pieces") if data is Dictionary else {}
-	for name: Variant in table:
-		var piece: Variant = table[name]
-		var row: Dictionary = TypedRead.dict_of(piece)
-		if str(row.get("path", "")).begins_with("res://"):
-			by_path[str(row["path"])] = row
+	for table: Dictionary in [NatureKit.PIECES, NatureKit.imported_pieces()]:
+		for piece: String in table:
+			var row: Dictionary = table[piece]
+			var path: String = str(row.get("path", ""))
+			if path.begins_with("res://"):
+				by_path[path] = row
 	return by_path
 
 func _files(folder: String) -> PackedStringArray:
@@ -176,7 +177,7 @@ func _write(rows: Dictionary[String, Array]) -> void:
 	paths.sort()
 	for path: String in paths:
 		lines.append("    %s: %s" % [JSON.stringify(path), JSON.stringify(rows[path])])
-	var about: String = "Each model file the game can read (every model under assets/ but creatures, animations and texture variants) to its loading stand-in: [shape of StandIns.SHAPES, box min, box size in the scene's root space, the file's sha256 first 16 hex]. Written by tools/model_stand_ins.gd; never by hand. A piece's hand choice is a `stand_in` field on its row of data/props/imported_pieces.json."
+	var about: String = "Each model file the game can read (world models under assets/ plus room props from otherwise skipped folders) to its loading stand-in: [shape of StandIns.SHAPES, box min, box size in the scene's root space, the file's sha256 first 16 hex]. Written by tools/model_stand_ins.gd; never by hand. A piece's hand choice is a `stand_in` field on its row of data/props/imported_pieces.json."
 	var text: String = "{\n  \"_comment\": %s,\n  \"models\": {\n%s\n  }\n}\n" % [JSON.stringify(about),
 		",\n".join(lines)]
 	DirAccess.make_dir_recursive_absolute(ProjectSettings.globalize_path(RECORD.get_base_dir()))

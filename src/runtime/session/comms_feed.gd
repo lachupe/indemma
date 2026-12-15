@@ -38,7 +38,7 @@ var clock: Callable = default_clock.wall:
 
 var drawer_open: bool = false
 var unread_by_channel: Dictionary = {}
-var last_speaker: String = ""
+var last_watched_speaker: String = ""
 var last_tell_speaker: String = ""
 
 func _init() -> void:
@@ -57,7 +57,7 @@ func total_unread() -> int:
 
 func forget() -> void:
 	unread_by_channel.clear()
-	last_speaker = ""
+	last_watched_speaker = ""
 	last_tell_speaker = ""
 	feed.clear()
 	cleared.emit()
@@ -130,8 +130,9 @@ func _record_entry(channel: String, tag_name: String, speaker: String, plain: St
 	var stamp: float = float(clock.call()) if clock.is_valid() else 0.0
 	var count_unread: bool = not drawer_open and not self_spoken
 	if not self_spoken and not speaker.is_empty():
-		last_speaker = speaker
-		if channel == "tell":
+		if channel == "watched":
+			last_watched_speaker = speaker
+		elif channel == "tell":
 			last_tell_speaker = speaker
 	var entry: Dictionary = feed.push({
 		"channel": channel,
@@ -195,24 +196,27 @@ static func format_hhmm(wall_seconds: float) -> String:
 	var parts: Dictionary = Time.get_datetime_dict_from_unix_time(int(wall_seconds))
 	return "%02d:%02d" % [int(parts.get("hour", 0)), int(parts.get("minute", 0))]
 
+func reply_speaker(channel: String, selected: String) -> String:
+	if channel != "tell" and channel != "watched":
+		return ""
+	if not selected.is_empty():
+		return selected
+	return last_tell_speaker if channel == "tell" else last_watched_speaker
+
+static func reply_prefix(channel: String, speaker: String) -> String:
+	match channel:
+		"tell", "watched":
+			return "" if speaker.is_empty() else "tell " + speaker
+		"group":
+			return "tell group"
+		"narrate", "yell", "pray":
+			return channel
+		"song":
+			return "sing"
+		_:
+			return "say"
+
 static func reply_command(channel: String, speaker: String, text: String) -> String:
 	var body: String = text.strip_edges()
-	if body.is_empty():
-		return ""
-	match channel:
-		"tell":
-			return "" if speaker.is_empty() else "tell %s %s" % [speaker, body]
-		"group":
-			return "tell group " + body
-		"narrate":
-			return "narrate " + body
-		"song":
-			return "sing " + body
-		"yell":
-			return "yell " + body
-		"pray":
-			return "pray " + body
-		"watched":
-			return "tell %s %s" % [speaker, body] if not speaker.is_empty() else "say " + body
-		_:
-			return "say " + body
+	var prefix: String = reply_prefix(channel, speaker)
+	return "" if body.is_empty() or prefix.is_empty() else prefix + " " + body

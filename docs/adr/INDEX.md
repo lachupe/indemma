@@ -160,6 +160,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0355 — A release step's freshness counts only the code it ran](0355-a-release-step-s-freshness-counts-only-the-code-it-ran.md) · accepted; superseded in part by 0357 · bake, perf, architecture
 - [0356 — Data is never code in a step's key](0356-data-is-never-code-in-a-step-s-key.md) · accepted · bake, perf, architecture
 - [0357 — Import and memo inputs use a record's data channel](0357-import-and-memo-inputs-use-a-records-data-channel.md) · accepted · bake, perf, architecture
+- [0361 — Try native unpacking for room tile meshes](0361-try-native-unpacking-for-room-tile-meshes.md) · accepted · perf, native
 - [0362 — Bake steps consume changed keys and restart independently](0362-bake-steps-consume-changed-keys-and-restart-independently.md) · accepted · bake, perf, architecture
 
 ## Land, layout and sides
@@ -436,13 +437,13 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **models**: 0024, 0026, 0058, 0062, 0077, 0078, 0079, 0082, 0085, 0088, 0090, 0092, 0093, 0105, 0111, 0112, 0128, 0129, 0133, 0134, 0146, 0151, 0152, 0153, 0155, 0161, 0197, 0208, 0215, 0216, 0231, 0232, 0254, 0259
 - **mountains**: 0004, 0054, 0102
 - **naming**: 0192
-- **native**: 0178, 0182, 0188, 0189, 0278
+- **native**: 0178, 0182, 0188, 0189, 0278, 0361
 - **network**: 0223
 - **openings**: 0038
 - **overlays**: 0010, 0020, 0130, 0232, 0255
 - **palette**: 0301
 - **pandora**: 0004, 0005, 0008, 0020, 0118, 0119
-- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0316, 0317, 0324, 0325, 0328, 0329, 0339, 0350, 0355, 0356, 0357, 0362
+- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0316, 0317, 0324, 0325, 0328, 0329, 0339, 0350, 0355, 0356, 0357, 0361, 0362
 - **performance**: 0031, 0078
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210

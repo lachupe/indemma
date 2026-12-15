@@ -1,5 +1,5 @@
 {
-  "_comment": "Each model file the game can read (every model under assets/ but creatures, animations and texture variants) to its loading stand-in: [shape of StandIns.SHAPES, box min, box size in the scene's root space, the file's sha256 first 16 hex]. Written by tools/model_stand_ins.gd; never by hand. A piece's hand choice is a `stand_in` field on its row of data/props/imported_pieces.json.",
+  "_comment": "Each model file the game can read (world models under assets/ plus room props from otherwise skipped folders) to its loading stand-in: [shape of StandIns.SHAPES, box min, box size in the scene's root space, the file's sha256 first 16 hex]. Written by tools/model_stand_ins.gd; never by hand. A piece's hand choice is a `stand_in` field on its row of data/props/imported_pieces.json.",
   "models": {
     "res://assets/cavekit/gate-overhang.glb": ["block",[-2.0,3.25,-1.0272],[4.0,0.8,2.0545],"dc4c1d1c847afb80"],
     "res://assets/cavekit/gate-rock.glb": ["rock",[-2.0,0.0,-1.2272],[4.0,4.05,2.4545],"02a81649c50d6683"],
@@ -11,6 +11,7 @@
     "res://assets/cavekit/template-wall-detail-a.glb": ["wall",[-2.0,0.0,-1.9024],[4.0,4.4005,2.0196],"8ee44e34e103794b"],
     "res://assets/cavekit/template-wall-half.glb": ["wall",[-1.0,0.0,-1.8074],[2.0,4.05,1.8074],"07b628477c7ea85d"],
     "res://assets/cavekit/template-wall.glb": ["wall",[-2.0,0.0,-2.162],[4.0,4.05,2.162],"b51cd5a1e1a7612c"],
+    "res://assets/creatures/quaternius/animals/Horse.gltf": ["block",[-0.7035,-0.0112,-2.2233],[1.4069,4.8239,5.6761],"3deb61550dff1d27"],
     "res://assets/doors/meshy/Statuary_Door_Meshy.glb": ["door_leaf",[-0.4366,-0.5,-0.0948],[0.8693,1.0,0.192],"81dae1b3b353e3cb"],
     "res://assets/dungeonkit/gate-door.glb": ["door_leaf",[-2.2,0.0,-0.7],[4.4,4.4,1.4],"902ac6617d561437"],
     "res://assets/dungeonkit/gate.glb": ["block",[-2.2,0.0,-0.7],[4.4,4.4,1.4],"491c9e9980751cf4"],
@@ -292,7 +293,7 @@
     "res://assets/props/meshy-alchemists-works/Alchemy_Stool_B.glb": ["block",[-0.0556,-0.0001,-0.0541],[0.1111,0.1028,0.1081],"f0d912182707cdb4"],
     "res://assets/props/meshy-alchemists-works/Alchemy_Workbench_Long.glb": ["block",[-0.2577,0.0,-0.1138],[0.5145,0.267,0.2268],"db66195836f7aaca"],
     "res://assets/props/meshy-alchemists-works/Alchemy_Writing_Desk_Lamp.glb": ["post",[-0.1468,0.0002,-0.0814],[0.2937,0.287,0.1628],"38acc27cb56959d9"],
-    "res://assets/props/meshy-amonsul/Arch_Fragment.glb": ["arch",[-1.1791,0.0,-0.3528],[2.3582,3.2,0.7056],"c33f999b3bbc8388"],
+    "res://assets/props/meshy-amonsul/Arch_Fragment.glb": ["block",[-1.1791,0.0,-0.3528],[2.3582,3.2,0.7056],"c33f999b3bbc8388"],
     "res://assets/props/meshy-amonsul/Cairn_Burnt.glb": ["rock",[-1.2679,0.0,-1.2659],[2.5358,1.2,2.5319],"5e977303d4e0553f"],
     "res://assets/props/meshy-amonsul/Crown_Whole.glb": ["block",[-7.0154,0.0,-7.1622],[14.0309,5.9,14.3244],"c6a8ba2ec60f0f2a"],
     "res://assets/props/meshy-amonsul/Fallen_Blocks.glb": ["block",[-1.9225,0.0,-1.6167],[3.8451,1.0,3.2333],"a74bab67517ce512"],

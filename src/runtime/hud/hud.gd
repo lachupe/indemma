@@ -788,19 +788,22 @@ func layout(size: Vector2 = Vector2.ZERO) -> void:
 	game_clock.size = Vector2(game_clock.get_combined_minimum_size().x, menu.size.y)
 	game_clock.position = Vector2(size.x - EDGE_PAD - game_clock.size.x, 2.0)
 	menu.position = Vector2(game_clock.position.x - EDGE_PAD - corner_buttons.x, 2.0)
-	pregame_bar.size = Vector2(pregame_bar.get_combined_minimum_size().x, maxf(GAME_TIME_HEIGHT, pregame_bar.get_combined_minimum_size().y))
-	pregame_bar.position = Vector2(size.x - EDGE_PAD - pregame_bar.size.x, 2.0)
+	var pregame_size: Vector2 = pregame_bar.get_combined_minimum_size()
+	if sound_strip.visible:
+		pregame_size.y = maxf(pregame_size.y, sound_strip.get_combined_minimum_size().y)
+	var inset: float = EDGE_PAD + HudStyle.GAP_ROW
+	pregame_bar.size = pregame_size
+	pregame_bar.position = Vector2(size.x - inset - pregame_size.x, inset)
 	var right_group: Rect2 = pregame_bar.get_rect() if pregame_bar.visible else menu.get_rect()
 	sound_strip.size = Vector2(sound_strip.get_combined_minimum_size().x, right_group.size.y)
 	sound_strip.position = Vector2(right_group.position.x - EDGE_PAD - sound_strip.size.x, right_group.position.y)
-	var bar_left_edge: float = sound_strip.position.x if sound_strip.visible else right_group.position.x
-	var bar_right_edge: float = game_clock.position.x + game_clock.size.x if game_clock.visible else right_group.end.x
-	var bar_top_edge: float = minf(right_group.position.y, game_clock.position.y)
-	var bar_bottom_edge: float = maxf(right_group.end.y, game_clock.position.y + game_clock.size.y)
 	if sound_strip.visible:
-		bar_bottom_edge = maxf(bar_bottom_edge, sound_strip.get_rect().end.y)
-	menu_back.position = Vector2(bar_left_edge - 6.0, maxf(bar_top_edge - 1.0, 0.0))
-	menu_back.size = Vector2(maxf(bar_right_edge - bar_left_edge + 12.0, 0.0), bar_bottom_edge - bar_top_edge + 2.0)
+		right_group = right_group.merge(sound_strip.get_rect())
+	if game_clock.visible:
+		right_group = right_group.merge(game_clock.get_rect())
+	var backing: Rect2 = right_group.grow(HudStyle.GAP_ROW) if pregame_bar.visible else right_group.grow_individual(6.0, 1.0, 6.0, 1.0)
+	menu_back.position = backing.position
+	menu_back.size = backing.size
 	menu_back.visible = menu.visible or sound_strip.visible or game_clock.visible or pregame_bar.visible
 	menu_back.add_theme_stylebox_override("panel", _menu_panel_empty if game_clock.visible else _menu_panel_pregame)
 
@@ -995,10 +998,17 @@ func action_rest_top() -> float:
 	return screen.y - BOTTOM_INSET - resting
 
 func window_floor() -> float:
-	return screen.y - maxf(MARGIN, WindowPlace.bottom_band())
+	var bottom: float = screen.y - maxf(MARGIN, WindowPlace.bottom_band())
+	if bars.is_visible_in_tree():
+		bottom = minf(bottom, bars.position.y)
+	if strip.is_visible_in_tree():
+		bottom = minf(bottom, strip.position.y)
+	if status_corner.is_visible_in_tree():
+		bottom = minf(bottom, status_corner.window_top())
+	return bottom
 
 func window_left() -> float:
-	var left: float = 0.0
+	var left: float = room_panel_rect().end.x
 	for panel: Control in left_side:
 		if panel.is_visible_in_tree():
 			left = maxf(left, panel.get_rect().end.x)
@@ -1190,7 +1200,7 @@ func window_width(share: float, default_share: float) -> float:
 func room_card_width() -> float:
 	if room_width_share > 0.0:
 		return window_width(room_width_share, ROOM_SHARE)
-	return clampf(info.prose_card_width(), minf(ROOM_MIN, screen.x * 0.45), screen.x * 0.45)
+	return clampf(info.prose_card_width(), minf(ROOM_MIN, screen.x * 0.45), window_width(0.0, LOG_SHARE))
 
 func place_resize_grips(handles: Array[DockGrip], rect: Rect2, bottom_up: bool, shown: bool) -> void:
 	for handle: DockGrip in handles:

@@ -26,7 +26,12 @@ static func usable_row(catalogue: MapCatalogue, id: String, overlay: MapOverlay,
 
 static func tile_of(store: TileStore, row: int, tags: Array[int] = [TileStore.GEOMETRY]) -> Dictionary:
 	var place: Array = store.room_tile(row)
-	return store.kept_tile(str(place[0]), place[1], KEPT_TILES, tags)
+	var unpack := Callable()
+	if TileStore.GEOMETRY in tags and Threads.main():
+		var body: Object = BandBodies.native_if_wanted()
+		if body != null and body.has_method(&"tile_arrays"):
+			unpack = Callable(body, &"tile_arrays")
+	return store.kept_tile(str(place[0]), place[1], KEPT_TILES, tags, unpack)
 
 static func sink_of(catalogue: MapCatalogue, id: String, overlay: MapOverlay, knowledge: WayKnowledge) -> RoomSink:
 	var row: int = usable_row(catalogue, id, overlay, knowledge, RoomTileKeys.GROUND)
@@ -43,7 +48,7 @@ static func dressing_of(catalogue: MapCatalogue, id: String, kit: String, overla
 	if row < 0:
 		return {}
 	var index: int = store.room_index(row)
-	var held: Dictionary = tile_of(store, row, [TileStore.GEOMETRY, TileStore.PLACEMENTS])
+	var held: Dictionary = tile_of(store, row, [TileStore.RECORDS_ONLY, TileStore.PLACEMENTS])
 	var record: Dictionary = TileStore.room_record(held.get(TileStore.GEOMETRY, {}), index, 1 + DressingStore.TREE_KITS.find(kit))
 	if record.is_empty():
 		return {}

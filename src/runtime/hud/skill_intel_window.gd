@@ -305,10 +305,7 @@ func bind(source: SkillIntelState) -> void:
 func open(tab: String = "") -> void:
 	if not tab.is_empty() and tab in TABS:
 		select_tab(tab)
-	if visible:
-		DialogStack.raise(self)
-	else:
-		show()
+	DialogStack.present(self)
 	refresh_all()
 
 func close() -> void:
@@ -319,6 +316,8 @@ func close() -> void:
 func select_tab(tab: String) -> void:
 	if not tab in TABS:
 		return
+	if tab != active_tab and state != null and state.awaiting_reply():
+		state.dismissed = true
 	active_tab = tab
 	for key: String in TABS:
 		var btn: Button = tab_buttons.get(key)

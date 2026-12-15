@@ -7,6 +7,7 @@ var id: String = ""
 var play_zone: Dictionary = {}
 var edge_layer: EdgeLayer = null
 var drawn_view_of: Callable
+var queue_prop: Callable
 var model_walled: Callable
 var indoor: bool = false
 var lidded: bool = false

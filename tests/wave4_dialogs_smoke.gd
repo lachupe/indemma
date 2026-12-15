@@ -6,6 +6,7 @@ var failed: bool = false
 func run() -> void:
 	await check_dialogs_and_layouts()
 	await check_text_dialogs_auto_open()
+	await check_window_link()
 	end_test(1 if failed else 0)
 
 func check_dialogs_and_layouts() -> void:
@@ -51,7 +52,9 @@ func check_dialogs_and_layouts() -> void:
 		room_reader.command_requested.connect(func(cmd: String) -> void:
 			sent.append(cmd)
 			text_reader.note_command(cmd))
-		comms_drawer.command_requested.connect(func(cmd: String) -> void: sent.append(cmd))
+		comms_drawer.send_command = func(cmd: String) -> bool:
+			sent.append(cmd)
+			return true
 		skill_intel.command_requested.connect(func(cmd: String) -> void: sent.append(cmd))
 		skill_intel.open_disc_requested.connect(func(title: String, disc: String) -> void:
 			text_reader.add_map_disc(title, disc)
@@ -151,6 +154,20 @@ func check_dialogs_and_layouts() -> void:
 		check(not global_reader.pane.find_bar.visible and global_reader.pane.find_query.is_empty(),
 			"closing Find bar clears query and hides bar")
 
+		var article: String = "Needle at the start. " + "A very long paragraph. ".repeat(200) + "Needle at the end."
+		global_reader.pane.show_document({"id": "wrapped", "body": article})
+		global_reader.pane.toggle_find_bar(true)
+		global_reader.pane.set_find_query("needle")
+		await settle(4)
+		global_reader.pane.step_find_match(1)
+		var bar: VScrollBar = global_reader.pane.body_scroll.get_v_scroll_bar()
+		check(bar.value > 0 and bar.value + bar.page >= bar.max_value - 1.0,
+			"Find scrolls to the last wrapped line even when both hits share a paragraph")
+		global_reader.pane.step_find_match(-1)
+		check(bar.value == 0, "Previous match returns to the start of the paragraph")
+		global_reader.open_section("help")
+		check(global_reader.pane.current_doc.is_empty() and global_reader.selected_post == -1,
+			"opening Help through a shortcut drops the News post and navigation")
 		global_reader.select_section("help")
 		await settle(1)
 		global_reader.help_subjects_button.pressed.emit()
@@ -163,6 +180,8 @@ func check_dialogs_and_layouts() -> void:
 		global_reader.help_go.pressed.emit()
 		check(sent[-1] == "help -v track", "Help -v toggle requests external viewer help")
 
+		global_reader.refresh_button.pressed.emit()
+		check(sent[-1] == "help -v track", "Help refresh respects the viewer setting")
 		global_reader.select_section("viewed")
 		await settle(1)
 		check(global_reader.viewed_row.visible and global_reader.viewed_row.get_child_count() >= 6,
@@ -209,9 +228,32 @@ func check_dialogs_and_layouts() -> void:
 		room_reader.board_query.text = "#12"
 		room_reader.board_go.pressed.emit()
 		check(sent[-1] == "view 12", "RoomReader View toggle switches post reads to view <N>")
+		check(room_reader.selected_post != 12, "post actions wait for the article shown")
+		text_reader.on_viewed("Local post", "A letter.")
 		room_reader.reply_button.pressed.emit()
 		room_reader.mark_button.pressed.emit()
 		check(sent[-1] == "mark 12", "RoomReader Mark button emits mark <N>")
+		for verb: String in ["read", "view"]:
+			text_reader.note_command("news 25")
+			text_reader.feed_terminal("Global article.\no HP:Fine>", true)
+			text_reader.note_command(verb + " 24")
+			if verb == "view":
+				text_reader.on_viewed("Local post", "Room article.")
+			else:
+				text_reader.feed_terminal("Room article.\no HP:Fine>", true)
+			check(room_reader.selected_post == 24 and room_reader.pane.current_doc.get("body") == "Room article.",
+				"%s by number belongs to this board after reading global news" % verb)
+		var mail := GroundItems.new()
+		mail.fixed = FixedObjects.new()
+		mail.take_contents([{"line": "A brass mailbox stands here.", "name": "a mailbox"}])
+		text_reader.update_room_fixtures(mail)
+		mail.free()
+		check(text_reader.posts_for("room").is_empty() and not room_reader.catchup_post_button.visible
+			and room_reader.selected_post == -1 and room_reader.board_query.text.is_empty(),
+			"moving to a mailbox drops board commands, numbers and query")
+		(room_reader.index_box.get_child(0) as Button).pressed.emit()
+		check(room_reader.selected_post == -1 and not room_reader.catchup_post_button.visible,
+			"reading saved text cannot address the new mailbox by an old board number")
 		room_reader.close()
 
 		comms_feed.on_speech({"tag": "tell", "category": "communication", "text": "*Elrond* tells you 'Ready!'",
@@ -232,6 +274,27 @@ func check_dialogs_and_layouts() -> void:
 		comms_drawer.reply_input.text = "Almost there"
 		comms_drawer.send_reply()
 		check(sent[-1] == "tell Elrond Almost there", "CommsDrawer quick reply sends tell: %s" % sent[-1])
+		comms_drawer.reply_input.insert_text_at_caret("Private reply")
+		comms_feed.on_speech({"tag": "tell", "text": "Beren tells you 'Wait!'"})
+		check(comms_drawer.reply_prefix.text == "tell Elrond", "an incoming tell cannot redirect a draft")
+		comms_drawer.select_channel("room")
+		check(comms_drawer.reply_input.text.is_empty(), "a private draft does not follow a switch to public speech")
+		comms_drawer.select_channel("tell")
+		comms_drawer.send_reply()
+		check(sent[-1] == "tell Elrond Private reply" and comms_drawer.reply_prefix.text == "tell Beren",
+			"send uses the displayed recipient and the next draft follows the latest tell")
+		comms_drawer.select_channel("watched")
+		comms_feed.on_watch_line("Elrond", {"text": "Elrond has arrived."})
+		comms_drawer.reply_input.text = "Hello"
+		comms_drawer.send_reply()
+		check(comms_drawer.reply_prefix.text == "tell Elrond" and sent[-1] == "tell Elrond Hello",
+			"Watched labels the actual outbound tell")
+		comms_drawer.reply_input.text = "Unsent"
+		comms_feed.forget()
+		comms_feed.on_speech({"tag": "say", "text": "Beren says 'Hello'"})
+		comms_drawer.select_channel("tell")
+		check(comms_drawer.reply_input.text.is_empty() and comms_drawer.send_button.disabled,
+			"session reset drops drafts and room speech cannot become the default tell target")
 		comms_drawer.close()
 
 		intel_state.note_command("track")
@@ -300,10 +363,18 @@ func check_text_dialogs_auto_open() -> void:
 	hud.add_child(dialogs)
 	await settle(2)
 
+	var reader := dialogs.global_reader
+	reader.visible_row_limit += GlobalReaderWindow.ROW_PAGE
 	readers.text_reader.on_viewed("Ancient Map", "+---+\n| X |\n+---+")
 	await settle(1)
 	check(dialogs.is_news_open() and dialogs.global_reader.active_section == "viewed",
 		"TextDialogs auto-opens viewed text when calm")
+	check(reader.visible_row_limit == GlobalReaderWindow.ROW_PAGE and reader.pane.current_doc.get("title") == "Ancient Map",
+		"an incoming document starts a new section at its own row limit")
+	reader.visible_row_limit += GlobalReaderWindow.ROW_PAGE
+	readers.text_reader.on_viewed("Travel map", "Town")
+	check(reader.visible_row_limit == 2 * GlobalReaderWindow.ROW_PAGE and reader.pane.current_doc.get("title") == "Travel map",
+		"another document in the same section keeps the expanded index")
 	dialogs.global_reader.close()
 
 	vitals.receive(Protocol.CHAR_VITALS, {"opponent": "an Orc"})
@@ -312,9 +383,148 @@ func check_text_dialogs_auto_open() -> void:
 	check(not dialogs.is_news_open(), "TextDialogs skips auto-opening during active combat")
 
 	vitals.receive(Protocol.CHAR_VITALS, {"opponent": ""})
+	dialogs.global_reader.board_query.text = "private query"
+	dialogs.global_reader.pane.toggle_find_bar(true)
+	dialogs.global_reader.pane.set_find_query("secret")
+	readers.text_reader.note_command("read 12")
+	readers.text_reader.feed_terminal("A private note.\no HP:Fine>", true)
+	readers.forget(SessionReaders.LEFT_GAME)
+	dialogs.forget()
+	dialogs.toggle_news()
+	dialogs.open_reader()
+	check(dialogs.global_reader.pane.current_doc.is_empty() and dialogs.global_reader.board_query.text.is_empty()
+		and dialogs.global_reader.pane.find_query.is_empty() and dialogs.room_reader.pane.current_doc.is_empty()
+		and dialogs.room_reader.selected_post == -1, "reopening after a session change exposes no old document, query or post")
 	dialogs.ctx = null
 	hud.queue_free()
 	contexts = null
 	readers = null
 	vitals = null
+	await settle(3)
+
+func check_window_link() -> void:
+	var app := (load("res://scenes/world.tscn") as PackedScene).instantiate() as MapExplorer
+	app.auto_load = false
+	app.persist_settings = false
+	var link := OfflineLink.new()
+	app.link.free()
+	app.link = link
+	root.add_child(app)
+	await settle(5)
+	link.set_state("connected")
+	app.hud.gate.set_in_game(true)
+	link.feed([ProtocolFrames.char_vitals({"hp": 70, "maxhp": 100, "position": "standing"})])
+	app.remote_echo = true
+	var dialogs: TextDialogs
+	for feature: Node in app.features:
+		if feature is TextDialogs:
+			dialogs = feature
+	var reader := dialogs.global_reader
+	var state := app.readers.text_reader
+	link.sent.clear()
+	dialogs.open_news_section("help")
+	reader.help_input.text = "light"
+	reader.help_go.pressed.emit()
+	check(link.sent == ["help light"] and state.awaiting_reply(), "Help reaches the link and arms capture")
+	link.terminal_output.emit("First wo", "mud", false)
+	link.terminal_output.emit("Local mapper notice\n", "mmapper", true)
+	reader.close()
+	link.terminal_output.emit("rd\nSecond line\no HP:Fine>", "mud", true)
+	var docs := state.docs_for("global", "help")
+	check(not reader.visible and docs.size() == 1 and docs[0]["body"] == "First word\nSecond line",
+		"split lines survive local notices and a late answer is saved without reopening Help")
+
+	dialogs.open_news_section("help")
+	reader.help_go.pressed.emit()
+	reader.select_section("news")
+	link.terminal_output.emit("Delayed help\no HP:Fine>", "mud", true)
+	check(reader.active_section == "news" and not state.awaiting_reply(), "late Help cannot switch tabs")
+	reader.mode_all_button.pressed.emit()
+	var page: String = "*** Return: continue, b: back, r: redisplay, q: quit (50%) ***"
+	link.terminal_output.emit("21000- : First post (Varda)\n" + page.left(13), "mud", false)
+	link.terminal_output.emit(page.substr(13), "mud", true)
+	check(state.pager_active and reader.pane.pager_bar.visible, "split pager prompt reaches the News pane")
+	link.sent.clear()
+	reader.pane.continue_button.pressed.emit()
+	reader.pane.continue_button.pressed.emit()
+	reader.pane.stop_button.pressed.emit()
+	check(link.sent == [""] and state.page_requested, "double Continue and Stop cannot spill into play")
+	link.terminal_output.emit("", "mud", true)
+	check(state.page_requested, "a trailing go-ahead alone cannot release an in-flight pager request")
+	link.terminal_output.emit("21001- : Second post (Varda)\n" + page, "mud", true)
+	reader.pane.load_all_button.button_pressed = true
+	check(link.sent == ["", ""], "Load all advances once after the next pager prompt")
+	link.terminal_output.emit("21002- : Third post (Varda)\n" + page, "mud", true)
+	dialogs.open_comms()
+	await settle(2)
+	check(not reader.pane.auto_loading and link.sent.size() == 2, "a covering dialog stops deferred paging")
+	dialogs.comms_drawer.close()
+	reader.pane.stop_button.pressed.emit()
+	check(link.sent == ["", "", "q"] and not state.pager_active, "one Stop releases the pager")
+	reader.close()
+
+	var ground := GroundItems.new()
+	ground.fixed = FixedObjects.new()
+	ground.take_contents([{"line": "A large bulletin board is mounted here.", "name": "a bulletin board"}])
+	state.update_room_fixtures(ground)
+	ground.free()
+	dialogs.open_reader()
+	var room := dialogs.room_reader
+	room.board_query.text = "#24"
+	room.board_go.pressed.emit()
+	room.board_query.text = "#25"
+	room.board_go.pressed.emit()
+	check(link.sent.back() == "read 24" and room.selected_post == -1, "pending article cannot redirect board actions")
+	link.terminal_output.emit("First letter.\no HP:Fine>", "mud", true)
+	check(room.selected_post == 24 and room.pane.current_doc.get("body") == "First letter.", "board actions follow the received post")
+	room.viewer_toggle.button_pressed = true
+	room.board_query.text = "#26"
+	room.board_go.pressed.emit()
+	room.close()
+	link.feed([[Protocol.MMAPPER_VIEW_TEXT, {"title": "Local post", "text": "Second letter."}]])
+	check(link.sent.back() == "view 26" and not room.visible and state.room_docs.size() == 2,
+		"an external viewer response is stored without reopening a dismissed board")
+	dialogs.open_intel("track")
+	dialogs.skill_intel.track_room_button.pressed.emit()
+	dialogs.skill_intel.close()
+	link.terminal_output.emit("You smell some tracks of an or", "mud", false)
+	link.terminal_output.emit("c leading east (fresh).\n", "mud", true)
+	check(link.sent.back() == "track" and app.readers.skill_intel.room_tracks.size() == 1
+		and not dialogs.is_intel_open(), "late Track updates the model and leaves the window closed")
+
+	app.readers.comms_feed.on_speech({"tag": "tell", "text": "Elrond tells you 'Wait!'"})
+	dialogs.open_comms()
+	var drawer := dialogs.comms_drawer
+	drawer.select_channel("tell")
+	drawer.reply_input.text = "private"
+	link.sent.clear()
+	link.driving = false
+	drawer.send_reply()
+	link.driving = true
+	app.remote_echo = false
+	drawer.send_reply()
+	check(link.sent.is_empty() and drawer.reply_input.text == "private", "spectating and password mode preserve the draft")
+	app.remote_echo = true
+	drawer.send_reply()
+	check(link.sent == ["tell Elrond private"] and drawer.reply_input.text.is_empty(), "a permitted retry sends once")
+	drawer.close()
+	dialogs.open_news_section("help")
+	reader.help_go.pressed.emit()
+	link.terminal_output.emit("private partial", "mud", false)
+	link.close()
+	await settle(2)
+	check(not state.awaiting_reply() and state.global_docs.is_empty() and not reader.visible,
+		"disconnect detaches the pending reader and clears its documents")
+	link.attached = true
+	link.set_state("connected")
+	link.feed([ProtocolFrames.char_vitals({"hp": 70, "maxhp": 100, "position": "standing"})])
+	app.remote_echo = true
+	dialogs.open_news_section("help")
+	reader.help_input.text = "sun"
+	reader.help_go.pressed.emit()
+	link.terminal_output.emit("New session.\no HP:Fine>", "mud", true)
+	docs = state.docs_for("global", "help")
+	check(link.sent.count("help sun") == 1 and docs.size() == 1 and docs[0]["body"] == "New session.",
+		"reconnect sends once, with no text carried over")
+	app.queue_free()
 	await settle(3)

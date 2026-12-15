@@ -67,15 +67,22 @@ func router_checks() -> void:
 	var router: PackageRouter = PackageRouter.of(link)
 	check(not router.session.playing, "no state before one has come")
 	var seen: Array[String] = []
-	router.on(Protocol.MMAPPER_SESSION_STATE, func(_package: String, _payload: Variant) -> void:
-		seen.append("package %s %s" % [router.session.game, router.session.capability("quiet")]))
-	router.on_session_state(func(payload: Dictionary) -> void:
-		seen.append("state %s" % SessionState.of(payload).game))
+	var package_seen := func(_package: String, _payload: Variant) -> void:
+		seen.append("package %s %s" % [router.session.game, router.session.capability("quiet")])
+	var state_seen := func(payload: Dictionary) -> void:
+		seen.append("state %s" % SessionState.of(payload).game)
+	router.on(Protocol.MMAPPER_SESSION_STATE, package_seen)
+	router.on_session_state(state_seen)
 	link.receive('MMapper.Session.State {"game":"playing","upstream":"connected","role":"driving","quiet":1}')
 	check(seen == ["package playing 1", "state playing"],
 		"a package's handlers find the state it announces applied: %s" % [seen])
 	link.receive('MMapper.Session.State {"game":"menu","upstream":"connected","role":"driving"}')
 	check(router.session.game == "menu" and router.session.away(), "the next state replaces it")
+	router.off(package_seen)
+	router.off(state_seen)
+	seen.clear()
+	link.receive('MMapper.Session.State {"game":"playing","upstream":"connected","role":"driving"}')
+	check(seen.is_empty() and router.session.playing, "detaching both callbacks leaves the session running without another delivery")
 	link.free()
 
 func forget_checks() -> void:

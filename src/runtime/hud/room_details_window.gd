@@ -753,7 +753,7 @@ func _prose_group(section: Dictionary, proportional: bool = false) -> Control:
 		if not proportional:
 			words.add_theme_font_override("normal_font", HudStyle.monospace())
 		words.add_theme_font_size_override("normal_font_size", HudStyle.BODY_SIZE if proportional else TEXT_SIZE)
-		words.add_theme_color_override("default_color", HudStyle.ink(null, &"text"))
+		HudStyle.follow(words, [&"default_color"], func(c: Control) -> Color: return HudStyle.ink(c, &"text"))
 		words.text = str(one.get("value", ""))
 		var help := HelpBox.new(RoomDossier.help_for(named, str(one.get("label", ""))))
 		help.size_flags_horizontal = Control.SIZE_EXPAND_FILL

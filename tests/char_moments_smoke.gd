@@ -61,6 +61,7 @@ func run() -> void:
 	check(bool(notices.lines.back()["critical"]), "a level lost is a critical line")
 	for line: Dictionary in notices.lines:
 		check_eq(float(line["at"]), AT, "%s carries its time" % EffectNotices.words_of(line))
+	notices.advance(EffectNotices.DRIFT_SECONDS)
 	var row: Vector2 = Vector2(4.0, notices.size.y - 4.0)
 	check_eq(notices.get_tooltip(row), "Level lost: now 2\n%s" % ConsolePanel.clock_text(AT), "its tooltip says when")
 

@@ -145,6 +145,7 @@ func _init() -> void:
 		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 		var box := VBoxContainer.new()
 		box.name = "Groups"
+		box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		box.add_theme_constant_override("separation", HudStyle.GAP_COLUMN)
 		scroll.add_child(box)
 		tabs.add_child(scroll)
@@ -284,7 +285,7 @@ func add_page(tab: String, page: Control) -> void:
 func open(tab: String = "") -> void:
 	if not tab.is_empty() and tab in TABS:
 		tabs.current_tab = TABS.find(tab)
-	visible = true
+	DialogStack.present(self)
 	for other: String in TABS:
 		if other != current() and not pages.has(other):
 			build(other)
@@ -330,7 +331,6 @@ func place() -> void:
 	HudStyle.window_type(self)
 	var most_width: float = float(WindowPlace.CLASSES[SIZE_CLASS]["most"])
 	var width: float = minf(area.size.x, most_width)
-	fit_rows(width)
 	var most: float = area.size.y
 	position = area.position.ceil()
 	var was: Vector2 = size
@@ -338,18 +338,6 @@ func place() -> void:
 	if not size.is_equal_approx(was) and _settling < 3:
 		_settling += 1
 		place.call_deferred()
-
-func fit_rows(width: float) -> void:
-	var page: float = width - 2.0 * HudStyle.WINDOW_MARGIN - 18.0
-	if rail.visible:
-		page -= RAIL_WIDTH + 1.0 + 2.0 * HudStyle.GAP_GROUP
-	var column: float = roundf(clampf(page, 0.0, ROW_MOST))
-	for tab: String in TABS:
-		if pages.has(tab) and pages[tab].is_in_group(ROWS_PAGE):
-			pages[tab].size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
-			pages[tab].custom_minimum_size.x = column
-		elif not pages.has(tab) and _boxes.has(tab):
-			_boxes[tab].custom_minimum_size.x = column
 
 func wanted_height() -> float:
 	var tallest: float = 0.0

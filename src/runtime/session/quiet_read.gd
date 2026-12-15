@@ -87,12 +87,12 @@ func listen(link: MumeLink) -> void:
 ## (the command itself where empty): a read writes that line once, when it goes. `by_player`: the player pressed a button
 ## for this very read, so it is the player's command (the gate does not hold it) though its source is named.
 ## Way.HELD: an automatic read of HELD_SOURCES that waits for the gate and goes when it opens.
-func ask(text: String, on_reply: Callable = Callable(), source: String = "", said: String = "", by_player: bool = false) -> Way:
+func ask(text: String, on_reply: Callable = Callable(), source: String = "", said: String = "", by_player: bool = false, window: Node = null) -> Way:
 	if not playing or not allowed():
 		return Way.NONE
 	if quiet < 1 or waiting_for(text) or not send_package.is_valid():
 		return Way.NONE
-	var request: Dictionary = {"text": text, "on_reply": on_reply, "source": source,
+	var request: Dictionary = {"window": window, "text": text, "on_reply": on_reply, "source": source,
 		"said": said if not said.is_empty() else text, "auto": not source.is_empty() and not by_player}
 	if bool(request["auto"]) and not gate_open():
 		if source in HELD_SOURCES and held.size() < HELD_LIMIT:
@@ -108,6 +108,20 @@ func ask(text: String, on_reply: Callable = Callable(), source: String = "", sai
 	else:
 		return Way.NONE
 	return Way.QUIET
+
+func cancel_pending(window: Node) -> void:
+	var sent: Dictionary = out.get("request", {})
+	if sent.get("window") == window:
+		sent["auto"] = false
+	var cancelled: Array[Dictionary] = []
+	for pending: Array[Dictionary] in [held, queue]:
+		for index: int in range(pending.size() - 1, -1, -1):
+			var request: Dictionary = pending[index]
+			if request.get("window") == window:
+				cancelled.append(request)
+				pending.remove_at(index)
+	for request: Dictionary in cancelled:
+		end_unsent(request, "stopped", "window closed", false)
 
 ## Whether an automatic read may go now (SessionGate.auto_wait()).
 func gate_open() -> bool:

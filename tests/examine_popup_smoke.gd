@@ -359,6 +359,10 @@ func run() -> void:
 	check(link.sent.is_empty() and quiet_command().begins_with("examine "), "right-click sends a quiet Examine")
 	check(popup.up() and popup.title.text == "A big orc" and not app.room_context.visible and app.room_context.item_count == 0,
 		"and opens the dialog at once, with no room menu: %s" % popup.title.text)
+	popup.close()
+	await orc_reply()
+	check(not popup.up() and popup.waiting() == 0, "a late Examine cannot reopen the closed card")
+	app.room_menu.show_room_context(at)
 	await orc_reply()
 	check(popup.up() and popup.condition_line.text == "The big orc is in an excellent condition.", "the reply fills it")
 	link.feed([[Protocol.MMAPPER_CHAR_INVENTORY, {"peek": true, "owner": "orc", "items": [{"name": "a rusty key", "count": 1, "flags": []}]}]])

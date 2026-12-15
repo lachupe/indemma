@@ -1,7 +1,7 @@
 # Fast rooms
 
-"Fast rooms" puts three things behind one switch:
-- the C++ band body (below);
+"Fast rooms" controls the following features
+- the C++ band body (below) and room tile mesh unpacking (ADR 0361)
 - two plan workers;
 - the room data cache (RoomDataCache, MapLayout.data_cache).
 

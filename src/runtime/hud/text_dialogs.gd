@@ -34,7 +34,7 @@ func _ready() -> void:
 	global_reader.command_requested.connect(_send)
 	room_reader.command_requested.connect(_send)
 	room_reader.prompt_requested.connect(_prompt)
-	comms_drawer.command_requested.connect(_send)
+	comms_drawer.send_command = _send
 	skill_intel.command_requested.connect(_send)
 	skill_intel.open_disc_requested.connect(func(title: String, disc: String) -> void:
 		if text_reader != null:
@@ -85,7 +85,7 @@ func _ready() -> void:
 		text_reader.global_unread_changed.connect(func(_counts: Dictionary) -> void:
 			hud.system.set_badge("News", text_reader.total_global_unread()))
 		text_reader.document_opened.connect(func(scope: String, doc: Dictionary) -> void:
-			if not _can_auto_open():
+			if text_reader.dismissed or not _can_auto_open(room_reader if scope == TextReaderState.SCOPE_ROOM else global_reader):
 				return
 			var sec: String = str(doc.get("section", "viewed"))
 			var is_view: bool = str(doc.get("source", "")) == "view"
@@ -95,15 +95,15 @@ func _ready() -> void:
 				else:
 					open_news_section(sec))
 		text_reader.board_list_updated.connect(func(scope: String, section: String, _posts: Array[Dictionary], _title: String) -> void:
-			if not _can_auto_open():
+			if text_reader.dismissed or not _can_auto_open(room_reader if scope == TextReaderState.SCOPE_ROOM else global_reader):
 				return
 			if scope == TextReaderState.SCOPE_ROOM or _boards_hidden_in_transcript():
 				if scope == TextReaderState.SCOPE_ROOM:
 					open_reader()
 				else:
 					open_news_section(section))
-		text_reader.help_subjects_updated.connect(func(_subjects: PackedStringArray) -> void:
-			if _can_auto_open():
+		text_reader.help_subjects_updated.connect(func(subjects: PackedStringArray) -> void:
+			if not text_reader.dismissed and not subjects.is_empty() and _can_auto_open(global_reader):
 				open_news_section("help"))
 		hud.system.set_badge("News", text_reader.total_global_unread())
 	unread_banner.open_requested.connect(func(sec: String) -> void: open_news_section(sec))
@@ -114,8 +114,12 @@ func _ready() -> void:
 		hud.system.set_badge("Comms", comms_feed.total_unread())
 
 	if intel_state != null:
+		skill_intel.closed.connect(func() -> void:
+			if intel_state.awaiting_reply():
+				intel_state.dismissed = true)
 		intel_state.track_room_updated.connect(func(_tracks: Array[Dictionary], _raw: PackedStringArray) -> void:
-			open_intel("track"))
+			if not intel_state.dismissed and _can_auto_open(skill_intel):
+				open_intel("track"))
 		intel_state.hunting_changed.connect(func(active: bool, info: Dictionary) -> void:
 			track_pill.show_hunting(active, info)
 			hud.queue_layout())
@@ -191,29 +195,59 @@ func open_intel(tab: String = "") -> void:
 		ctx.ui.hud.queue_layout()
 
 func forget() -> void:
-	global_reader.close()
-	room_reader.close()
+	global_reader.forget()
+	room_reader.forget()
 	comms_drawer.close()
 	skill_intel.close()
 	track_pill.hide()
 	unread_banner.dismiss()
 
-func _can_auto_open() -> bool:
+func _can_auto_open(window: Control) -> bool:
 	if ctx == null:
 		return false
 	if ctx.session.gate != null and ctx.session.gate.in_fight_self():
 		return false
-	return true
+	var top: Control = DialogStack.top(get_tree())
+	return top == null or top == window
 
 func _boards_hidden_in_transcript() -> bool:
 	if ctx == null or ctx.session.readers == null or ctx.session.readers.transcript == null:
 		return false
 	return not ctx.session.readers.transcript.show_boards
 
-func _send(cmd: String) -> void:
-	if ctx == null or not ctx.session.send.is_valid():
-		return
-	ctx.session.send.call(cmd)
+func _send(cmd: String) -> bool:
+	var sent: bool = _try_send(cmd)
+	if not sent and cmd.is_empty():
+		global_reader.pane.stop_auto_load()
+		room_reader.pane.stop_auto_load()
+	return sent
+
+func _try_send(cmd: String) -> bool:
+	if ctx == null:
+		return false
+	var why: String = ctx.session.gate.why_not(SessionGate.SEND)
+	if not why.is_empty():
+		ctx.ui.flash("Not sent: " + why)
+		return false
+	if not ctx.session.gate.playing():
+		ctx.ui.flash("Not sent. Enter the game first.")
+		return false
+	var reader: TextReaderState = ctx.session.readers.text_reader
+	var intel: SkillIntelState = ctx.session.readers.skill_intel
+	if reader != null and reader.pager_active:
+		var window: Control = room_reader if reader.pager_scope == TextReaderState.SCOPE_ROOM else global_reader
+		var pane: ReaderPane = room_reader.pane if window == room_reader else global_reader.pane
+		if pane.auto_loading and (DialogStack.top(get_tree()) != window or ctx.session.gate.fight_in_room()):
+			return false
+		if cmd not in ["", "b", "q"] or reader.page_requested:
+			ctx.ui.flash("Wait for the next page or stop the MUME pager.")
+			return false
+	elif cmd in ["", "b", "q"]:
+		return false
+	elif (reader != null and reader.awaiting_reply()) or (intel != null and intel.awaiting_reply()):
+		ctx.ui.flash("Wait for the current reply before sending another command.")
+		return false
+	return ctx.commands.send_to_mume(cmd)
 
 func _prompt(prefix: String) -> void:
 	if ctx == null or ctx.ui.console == null:

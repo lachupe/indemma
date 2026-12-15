@@ -545,8 +545,7 @@ func toggle_details() -> void:
 		open_details()
 
 func open_details() -> void:
-	details.visible = true
-	DialogStack.front(details)
+	DialogStack.present(details)
 	write_details(true)
 	if is_inside_tree():
 		details.open_beside(get_global_rect())
@@ -575,8 +574,7 @@ func _with_art_texture(custom_dossier: Dictionary) -> Dictionary:
 
 func open_details_for(custom_dossier: Dictionary) -> void:
 	var copy_dossier: Dictionary = _with_art_texture(custom_dossier)
-	details.visible = true
-	DialogStack.front(details)
+	DialogStack.present(details)
 	details.set_developer(developer)
 	details.show_dossier(copy_dossier, true)
 	if is_inside_tree():

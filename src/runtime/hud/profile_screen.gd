@@ -227,6 +227,7 @@ func build_creation() -> void:
 	details.add_child(identity)
 	options.add_theme_constant_override("separation", HudStyle.GAP_GROUP)
 	options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	options.size_flags_stretch_ratio = 2.0
 	details.add_child(options)
 	name_field.placeholder_text = "Your MUME name"
 	name_field.max_length = ProfileStoreScript.NAME_MAX

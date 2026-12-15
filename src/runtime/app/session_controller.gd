@@ -339,12 +339,11 @@ func setup_link() -> void:
 			console.write_to("info", text)
 		collector.capture.output_received(text, source, go_ahead)
 		hear_text(text)
-		if readers != null and readers.text_reader != null:
-			readers.text_reader.feed_terminal(text, go_ahead)
-		if readers != null and readers.skill_intel != null:
-			readers.skill_intel.feed_terminal(text, go_ahead)
-		if source in ["mud", "simulated-output"] and commands != null:
-			commands.engine.hear_output(text, go_ahead)
+		if source in ["mud", "simulated-output"]:
+			if readers != null:
+				readers.feed_terminal(text, go_ahead)
+			if commands != null:
+				commands.engine.hear_output(text, go_ahead)
 	)
 	PackageRouter.of(ports.session.link_now()).on_error(func(code: String, message: String) -> void:
 		console.write_notice("MMapper refused that (%s): %s" % [code, message], "#ef2929")

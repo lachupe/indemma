@@ -208,6 +208,7 @@ class TipRow extends HBoxContainer:
 	func _make_custom_tooltip(_for_text: String) -> Object:
 		return tip.call() if tip.is_valid() else null
 
+var _latest: Dictionary = {}
 var _mine: Array[Dictionary] = []
 var _sending: String = ""
 var _quiet_examines: int = 0
@@ -363,6 +364,7 @@ func send_typed_examine(command: String, id: int, send: Callable) -> bool:
 		expire()
 		asked["command"] = command.strip_edges()
 		asked["at"] = Time.get_ticks_msec()
+		_latest = asked
 		_mine.append(asked)
 	return went
 
@@ -381,6 +383,7 @@ func request_examine(command: String, id: int) -> bool:
 	var target: Dictionary = mob_db.resolve_look(command) if mob_db != null else {}
 	_quiet_examines += 1
 	if ctx.session.quiet.ask(command, on_quiet_examine.bind(asked, target)) == QuietRead.Way.QUIET:
+		_latest = asked
 		return true
 	_quiet_examines -= 1
 	return false
@@ -494,6 +497,9 @@ func on_replied(_target: Dictionary, command: String, text: String) -> void:
 	show_reply(asked, text, gear_now)
 
 func show_reply(asked: Dictionary, text: String, gear_now: Dictionary) -> void:
+	if not is_same(asked, _latest):
+		return
+	_latest = {}
 	if not ExamineCapture.reply_kind(text).is_empty():
 		return
 	if ctx != null and str(asked["room"]) != ctx.body.room():
@@ -523,7 +529,7 @@ func show_reply(asked: Dictionary, text: String, gear_now: Dictionary) -> void:
 	if items.is_empty() and not owner.is_empty() and gear_now.size() == 1:
 		items = gear_now.values()[0]
 	show_examined({"id": asked["id"], "name": asked["name"], "short": asked["short"], "condition": condition,
-		"description": " ".join(described), "owner": owner, "items": items})
+		"description": " ".join(described), "owner": owner, "items": items}, true)
 
 func on_given_up(_target: Dictionary, command: String, _why: String) -> void:
 	var at: int = mine_at(command)
@@ -552,10 +558,12 @@ func open_figure(id: int) -> void:
 	var asked: Dictionary = figure_request(id)
 	if asked.is_empty():
 		return
+	if int(_latest.get("id", -1)) != id:
+		_latest = {}
 	show_examined(asked)
 
 ## The dialog up with `what`: {id, name, short, condition, description, owner, items (MMapper.Char.Equipment's)}.
-func show_examined(what: Dictionary) -> void:
+func show_examined(what: Dictionary, reply: bool = false) -> void:
 	var again: bool = int(what.get("id", -1)) == figure and up()
 	shown = what.duplicate(true)
 	figure = int(what.get("id", -1))
@@ -583,10 +591,8 @@ func show_examined(what: Dictionary) -> void:
 	fill_gear()
 	build_actions()
 	_room = ctx.body.room() if ctx != null else ""
-	# A new examine over one still up is a dialog opened now, on top of what was opened since (FIX.233).
-	if visible:
-		DialogStack.raise(self)
-	visible = true
+	if not reply or not again:
+		DialogStack.present(self)
 	card.reset_size()
 	place()
 
@@ -824,7 +830,13 @@ func place() -> void:
 func up() -> bool:
 	return visible and not shown.is_empty()
 
+func forget() -> void:
+	close()
+	_mine.clear()
+	_gear = {}
+
 func close() -> void:
+	_latest = {}
 	_considering = {}
 	shown = {}
 	figure = -1

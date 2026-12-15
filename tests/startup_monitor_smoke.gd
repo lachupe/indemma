@@ -1,34 +1,6 @@
 # tier: nightly
 extends "res://tests/test_support.gd"
 
-# The start-up progress monitor (StartupMonitor, LoadingPanel; docs/current/world-streaming.md, "Loading a map").
-#
-#   ./run.sh --headless --script tests/startup_monitor_smoke.gd                      (synthetic only)
-#   ./run.sh --headless --script tests/startup_monitor_smoke.gd -- --map=/path/to/arda.xml
-#
-# Synthetic: a run whose steps begin, count and end on another thread emits `changed` only from poll(), on the
-# main thread; the panel's words for a running, a counted, a done, a skipped step and a source; the run settles
-# only once every step is done or skipped, and its `settled` line counts the frames over 100 ms and the worst;
-# every step that ends writes one line with its run, times, count, thread and source; a failed step ends the run;
-# the log keeps its last 200 runs; the process's first run counts the time before it as `boot`, a later one skips
-# it; the view waits one frame after the loader (may_open_view()), and a Loading step the loader did not run ("seat"
-# in Discovery mode) is skipped as it begins, saying why; the bar's sum (progress_of()) weighs each step by
-# its typical time, a skipped one not at all, and ends at 1; the one line (headline()) names the loader's step, the
-# warm-up where it is slow and longer, and says why once a step is slow; the typical times are the log's medians;
-# the warm-up is followed (follow_graphics()): begun, counted, the shader in hand, ended capped; on Forward+ and
-# Mobile the renderer's own pipeline count is followed instead (fed here): the step begins once the map is loaded,
-# counts without a total, ends 1.5 s after the last pipeline and never while loading, cold or warm by its frames'
-# time a pipeline, is skipped unshown where none compiled, is capped, and the bar's sum never goes back meanwhile;
-# a warm-up asked for there shows the pipelines beside its pieces, and the settled line has the run's; every line
-# carries the game's memory (resident, swapped, Godot's own, video), and a footprint over half the RAM warns, never fails.
-# The panel (LoadingPanel): one line along the bottom edge reporting its band (ui-style 8.7), one bar that never goes back, a line and a clock that keeps ticking,
-# the details (the button) with a row per step, "Ready in" once settled, hidden a moment later and asleep
-# (no _process) until the next run wakes it.
-#
-# With --map: a real load through MapExplorer.begin_load(): every Loading step began and ended, one after the
-# other in their order, on the loader thread but the last; settling() holds between the view and the settled
-# run; the settling steps ended or were skipped with a reason (graphics: headless); the log got the run's lines
-# and its settled line; the panel was shown during the load and hides after it.
 
 const MapSource = preload("res://tests/map_source.gd")
 
@@ -80,9 +52,9 @@ func check_synthetic() -> void:
 		monitor.begin("overlay")
 		monitor.end("overlay")
 		monitor.skip("land", "kept from the map loaded before in this run")
-		for id: String in ["place", "spaces", "elevation", "water", "edits", "ground", "seat"]:
+		for id: String in ["layout", "ground", "edges"]:
 			monitor.begin(id)
-			monitor.end(id, {"source": "cache"} if id == "spaces" else {}))
+			monitor.end(id, {"done": 51} if id == "layout" else {}))
 	loader.wait_to_finish()
 	check(emitted.is_empty(), "the loader thread's steps emit nothing by themselves")
 	monitor.poll()
@@ -100,9 +72,9 @@ func check_synthetic() -> void:
 	check(rows["land"]["state"] == "skipped" and StartupMonitor.describe(rows["land"]) == "skipped", "a skipped step says so")
 	check(StartupMonitor.explanation(rows["land"]).ends_with("Skipped: kept from the map loaded before in this run."),
 		"and its line says why: " + StartupMonitor.explanation(rows["land"]))
-	check(StartupMonitor.explanation(rows["spaces"]).ends_with("This time: from the cache."),
-		"the local spaces say where they came from: " + StartupMonitor.explanation(rows["spaces"]))
-	check("worked out from the rules" in StartupMonitor.SOURCES["run"], "and say when they were worked out from the rules")
+	check(StartupMonitor.describe(rows["layout"]).ends_with("· 51 spaces"), "the layout reports its space count")
+	check(StartupMonitor.explanation({"source": "cache"}).ends_with("This time: from the cache."),
+		"a cached step explains its source")
 	check(StartupMonitor.describe({"state": "running", "done": 12, "total": 40, "elapsed_ms": 900}) == "12 / 40",
 		"a running step with a total says done / total")
 	check(StartupMonitor.describe({"state": "running", "done": 1200, "total": 21000, "unit": "rooms"}) == "1,200 / 21,000 rooms",
@@ -150,7 +122,6 @@ func check_synthetic() -> void:
 	check(settled["stage"] == "settled" and int(settled["frames_over_100ms"]) == 2 and is_equal_approx(float(settled["worst_frame_ms"]), 250.0)
 		and settled["map"] == "example.xml", "the settled line counts the frames over 100 ms and the worst, not after: %s" % str(settled))
 	check(StartupMonitor.run_of(JSON.stringify({"run": "abc", "x": 1}, "", false)) == "abc", "a line's run is read without parsing it")
-	# A failed step ends the run.
 	monitor.start_run("/tmp/example.xml")
 	monitor.begin("map")
 	monitor.fail("map", "Cannot open map")
@@ -166,7 +137,6 @@ func check_synthetic() -> void:
 	check_pipelines()
 	await process_frame
 
-## A snapshot's rows as the monitor gives them, from {id: {state, done, total, elapsed_ms}}; the rest waiting.
 func shot_of(states: Dictionary, extra: Dictionary = {}) -> Dictionary:
 	var stages: Array[Dictionary] = []
 	for stage: Dictionary in StartupMonitor.STAGES:
@@ -179,8 +149,6 @@ func shot_of(states: Dictionary, extra: Dictionary = {}) -> Dictionary:
 	shot.merge(extra, true)
 	return shot
 
-## Every line carries the game's footprint (FIX.821): resident, swapped, Godot's own and video, in MB; a footprint over
-## WARN_SHARE of the machine's RAM adds a warning to the settled line, and the run still settles done.
 func check_memory() -> void:
 	var path: String = "user://startup-memory-%d.jsonl" % OS.get_process_id()
 	DirAccess.remove_absolute(path)
@@ -228,7 +196,6 @@ func check_sums() -> void:
 	var long: float = StartupMonitor.progress_of(shot_of({"view": {"state": "running", "elapsed_ms": 600000}}))
 	check(long <= StartupMonitor.MOST_GUESSED * StartupMonitor.DEFAULT_MS["view"] / total + 0.0001 and long > 0.0,
 		"a step without a count never claims to be done by its time alone: %f" % long)
-	# The one line.
 	var loading: Dictionary = StartupMonitor.headline(shot_of({"map": {"state": "running", "done": 1200, "elapsed_ms": 300},
 		"graphics": {"state": "running", "done": 3, "total": 65, "elapsed_ms": 300}}))
 	check(loading["id"] == "map" and str(loading["text"]).begins_with("Reading the map · 1,200 rooms so far")
@@ -239,8 +206,8 @@ func check_sums() -> void:
 	check(slow["id"] == "graphics" and "3 / 65 shaders · last: terrain" in str(slow["text"])
 		and str(slow["why"]).begins_with("Compiling shaders for your graphics card"),
 		"a slow warm-up running longer leads, with the shader in hand and why: %s" % str(slow))
-	var spaces: Dictionary = StartupMonitor.headline(shot_of({"spaces": {"state": "running", "elapsed_ms": 4000}}))
-	check("cache" in str(spaces["why"]), "a slow step says why: %s" % str(spaces))
+	var layout: Dictionary = StartupMonitor.headline(shot_of({"layout": {"state": "running", "elapsed_ms": 4000}}))
+	check(layout["id"] == "layout" and "Reading the layout" in str(layout["text"]), "the headline follows the layout step")
 	var view: Dictionary = StartupMonitor.headline(shot_of({"view": {"state": "running", "elapsed_ms": 10}}))
 	check("stand still" in str(view["why"]), "the view says at once that the screen will stand still: %s" % str(view))
 	var settling: Dictionary = StartupMonitor.headline(shot_of({"view": {"state": "done"}, "rooms": {"state": "running",
@@ -254,10 +221,10 @@ func check_view_wait() -> void:
 	check(monitor.may_open_view(), "no run, the view opens at once")
 	monitor.start_run("x.xml")
 	check(not monitor.may_open_view() and monitor.state_of("view") == "running", "the first ask begins the view and waits")
-	var seat: Dictionary = row_of(monitor.snapshot(), "seat")
-	check(seat["state"] == "skipped" and str(seat["note"]) == StartupMonitor.STAGES.filter(func(stage: Dictionary) -> bool:
-		return stage["id"] == "seat")[0]["unrun"], "a Loading step the loader did not run is skipped as the view begins, saying why: %s"
-		% str(seat))
+	for stage: Dictionary in monitor.snapshot()["stages"]:
+		if stage["part"] == StartupMonitor.LOADING and stage["id"] not in ["boot", "view"]:
+			check(stage["state"] == "skipped" and not str(stage["note"]).is_empty(),
+				"opening the view explains each skipped loading step: %s" % stage["id"])
 	check(monitor.may_open_view(), "the next opens it")
 	monitor.tell("view", "compiling")
 	var row: Dictionary = row_of(monitor.snapshot(), "view")
@@ -267,14 +234,12 @@ func check_view_wait() -> void:
 	monitor.note_frame()
 	check(str(row_of(monitor.snapshot(), "view")["live"]).is_empty(), "and goes with the step's end")
 
-## A snapshot's row of step `id`.
 func row_of(shot: Dictionary, id: String) -> Dictionary:
 	for row: Dictionary in shot["stages"]:
 		if row["id"] == id:
 			return row
 	return {}
 
-## Counts the engine's own errors (not a script's) while it is added.
 class EngineErrors extends Logger:
 	var count: int = 0
 
@@ -290,8 +255,6 @@ func check_typical() -> void:
 		file.store_line(JSON.stringify({"run": "r%d" % run, "stage": "map", "state": "done", "ms": [100, 300, 200, 900, 250][run]}, "", false))
 		file.store_line(JSON.stringify({"run": "r%d" % run, "stage": "settled", "state": "done" if run != 3 else "failed"}, "", false))
 	file.store_line(JSON.stringify({"run": "r9", "stage": "map", "state": "done", "ms": 99999}, "", false))
-	# What a reader meets while another Godot sharing this user:// appends (FIX.181): a half-written line and two run
-	# together. Each is skipped, with no engine error.
 	file.store_line("{\"run\": \"r8\", \"stage\": \"ma")
 	file.store_line("{\"run\": \"r7\", \"stage\": \"map\", \"state\": \"done\", \"ms\": 1}{\"run\": \"r7\"}")
 	file.close()
@@ -322,12 +285,9 @@ func check_graphics() -> void:
 	check(row["state"] == "done" and row["source"] == "capped" and int(row["done"]) == 3
 		and "stopped after its time" in StartupMonitor.explanation(row), "ended by its cap: %s" % str(row))
 
-## What MapLighting.warm_progress() says on Forward+ and Mobile: no warm-up, the renderer's pipelines counted.
 func counted(pipelines: int) -> Dictionary:
 	return {"active": false, "left": 0, "warmed": false, "wanted": false, "counted": true, "pipelines": pipelines}
 
-## Feeds the monitor `frames` frames of `frame_ms` with the count standing at `pipelines`, and checks that the bar's
-## sum did not go back. Returns the sum.
 func feed(monitor: StartupMonitor, pipelines: int, frames: int, frame_ms: float, loading: bool, before: float) -> float:
 	for index: int in range(frames):
 		monitor.follow_graphics(counted(pipelines), frame_ms, loading)
@@ -344,7 +304,6 @@ func check_pipelines() -> void:
 	monitor.start_run("x.xml")
 	monitor.begin("map")
 	monitor.end("map")
-	# A cold start: some compiled before the load (the menu's), more while it loads, most as the view opens.
 	var sum: float = feed(monitor, 100, 1, 16.0, true, 0.0)
 	sum = feed(monitor, 110, 1, 16.0, true, sum)
 	sum = feed(monitor, 110, 200, 16.0, true, sum)
@@ -382,7 +341,6 @@ func check_pipelines() -> void:
 	line = log_lines(path).back()
 	check(line["stage"] == "settled" and int(line["pipelines"]) == 400, "but is the run's, in the settled line: %s" % str(line))
 	DirAccess.remove_absolute(path)
-	# Compiled quickly: from the driver's cache, which the engine counts all the same, a long frame among them or not.
 	for slow: bool in [false, true]:
 		monitor = StartupMonitor.new()
 		monitor.log_path = ""
@@ -394,7 +352,6 @@ func check_pipelines() -> void:
 		row = row_of(monitor.snapshot(), "graphics")
 		check(row["state"] == "done" and row["source"] == "warm" and row["extra"].get("cold_frames") == slow
 			and int(row["done"]) == 60, "under %d ms a pipeline, warm: %s" % [StartupMonitor.COLD_MS_EACH, str(row)])
-	# A warm start (a second map in one run): nothing compiles, and the step is never shown.
 	monitor = StartupMonitor.new()
 	monitor.log_path = ""
 	monitor.start_run("x.xml")
@@ -411,7 +368,6 @@ func check_pipelines() -> void:
 		and int(row["ms"]) < 1000, "then is skipped, never having run: %s" % str(row))
 	check(StartupMonitor.explanation(row).ends_with("Skipped: the shaders were already compiled."),
 		"saying why: " + StartupMonitor.explanation(row))
-	# Pipelines that keep coming do not keep the run from settling.
 	monitor = StartupMonitor.new()
 	monitor.log_path = ""
 	monitor.start_run("x.xml")
@@ -423,12 +379,9 @@ func check_pipelines() -> void:
 	row = row_of(monitor.snapshot(), "graphics")
 	check(row["state"] == "done" and row["source"] == "capped" and int(row["done"]) == frames + 1,
 		"ended by its cap: %s" % str(row))
-	# Beside a step that leads, the count stands without a total.
 	lead = StartupMonitor.headline(shot_of({"rooms": {"state": "running", "done": 4, "total": 9, "elapsed_ms": 900},
 		"graphics": {"state": "running", "done": 412, "elapsed_ms": 300}}, {"loaded": true}))
 	check(lead["id"] == "rooms" and str(lead["text"]).ends_with("; shaders 412"), "beside another step: %s" % str(lead))
-	# A warm-up asked for on Forward+ or Mobile (--warm-up=on) is followed as on Compatibility, with the pipelines
-	# beside its pieces and in its end, and the run's in the settled line.
 	path = "user://startup-pipelines-%d.jsonl" % OS.get_process_id()
 	monitor = StartupMonitor.new()
 	monitor.log_path = path
@@ -440,7 +393,6 @@ func check_pipelines() -> void:
 	row = row_of(monitor.snapshot(), "graphics")
 	check(row["state"] == "running" and StartupMonitor.describe(row) == "3 / 65 shaders · 12 pipelines · last: terrain 4.2 s",
 		"a warm-up with the pipelines beside its pieces: %s" % StartupMonitor.describe(row))
-	# The first view held after a cold pass (ShaderWarmup.progress()'s `holding`): the line says the world is to come.
 	warming.merge({"left": 0, "pipelines": 30, "piece": "the first view", "piece_ms": 12300, "holding": true}, true)
 	monitor.follow_graphics(warming, 16.0, false)
 	row = row_of(monitor.snapshot(), "graphics")
@@ -459,7 +411,6 @@ func check_pipelines() -> void:
 	line = log_lines(path).back()
 	check(line["stage"] == "settled" and int(line["pipelines"]) == 91, "and the settled line with the run's: %s" % str(line))
 	DirAccess.remove_absolute(path)
-	# Compatibility counts none: its lines are as they were.
 	monitor = StartupMonitor.new()
 	monitor.log_path = path
 	monitor.start_run("x.xml")
@@ -559,7 +510,6 @@ func check_panel() -> void:
 	check(not panel.visible and WindowPlace.bottom_band() == 0.0, "and hides a moment later, its band given back")
 	await process_frame
 	check(not panel.is_processing(), "and stops ticking once hidden")
-	# A map loaded again: the next run wakes it.
 	monitor.start_run("y.xml")
 	monitor.begin("map")
 	monitor.poll()
@@ -600,8 +550,6 @@ func check_real_load(map_path: String) -> void:
 	var panel: LoadingPanel = app.loading_panel
 	panel.linger = 0.5
 	check(panel.get_parent() == app.hud.popup_layer, "the panel stands on the HUD's popup layer")
-	# A log of this process's own: parallel tests share user://, and another one's _prune() rewrites the shared log
-	# between this run's lines (the lock is per process), which once lost one of them (2026-10-01).
 	var own_log: String = "user://logs/startup-real-%d.jsonl" % OS.get_process_id()
 	app.startup.log_path = own_log
 	app.startup_watch.begin_load(map_path, MapSource.OVERLAY)
@@ -645,8 +593,7 @@ func check_real_load(map_path: String) -> void:
 	for row: Dictionary in shot["stages"]:
 		by_id[row["id"]] = row
 	check(int(by_id["map"]["done"]) == app.catalogue.rooms.size(), "the map's step counted the rooms")
-	var spaces: Dictionary = by_id["spaces"]
-	check(str(spaces["source"]) in ["cache", "memory", "run", "found"], "the local spaces say where they came from: %s" % spaces["source"])
+	check(int(by_id["layout"]["done"]) == app.layout.frames.spaces.size(), "the layout step counted the spaces read")
 	var graphics: Dictionary = by_id["graphics"]
 	check(graphics["id"] == "graphics" and graphics["state"] == "skipped" and "headless" in str(graphics["note"]),
 		"graphics are skipped headless, saying so")

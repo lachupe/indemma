@@ -2,7 +2,6 @@ class_name CommsDrawer
 extends PanelContainer
 
 signal closed
-signal command_requested(command: String)
 signal opened_changed(open: bool)
 
 const SWITCH_ITEMS: Array = [
@@ -12,6 +11,7 @@ const SWITCH_ITEMS: Array = [
 ]
 const BODY_HEIGHT: float = 220.0
 
+var send_command: Callable
 var title := HudStyle.label("Communications", HudStyle.WINDOW_SIZE, &"title")
 var close_button := Button.new()
 var server_button := Button.new()
@@ -36,6 +36,8 @@ var include_emotes: bool = true
 var speaker_filter: String = ""
 var scroll_locked: bool = false
 var _new_below: int = 0
+var _recipient: String = ""
+var _drafts: Dictionary[String, Dictionary] = {}
 
 func _init() -> void:
 	name = "CommsDrawer"
@@ -63,7 +65,7 @@ func _init() -> void:
 		server_menu.add_item(str(SWITCH_ITEMS[index][0]), index)
 	server_menu.id_pressed.connect(func(id: int) -> void:
 		if id >= 0 and id < SWITCH_ITEMS.size():
-			command_requested.emit(str(SWITCH_ITEMS[id][1])))
+			_send(str(SWITCH_ITEMS[id][1])))
 	add_child(server_menu)
 
 	chips_flow.name = "ChannelChips"
@@ -147,6 +149,7 @@ func _init() -> void:
 
 	reply_input.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	reply_input.placeholder_text = "Reply…"
+	reply_input.text_changed.connect(func(_text: String) -> void: _sync_reply())
 	reply_input.text_submitted.connect(func(_text: String) -> void: send_reply())
 	reply_row.add_child(reply_input)
 
@@ -175,14 +178,17 @@ func bind(source: CommsFeed) -> void:
 		_sync_controls())
 	feed.cleared.connect(func() -> void:
 		speaker_filter = ""
+		active_channel = "all"
+		_drafts.clear()
+		_recipient = ""
+		reply_input.clear()
+		scroll_locked = false
+		_new_below = 0
 		rebuild())
 	rebuild()
 
 func open() -> void:
-	if visible:
-		DialogStack.raise(self)
-	else:
-		show()
+	DialogStack.present(self)
 	scroll_locked = false
 	_new_below = 0
 	if feed != null:
@@ -208,14 +214,34 @@ func toggle() -> void:
 func select_channel(channel: String) -> void:
 	if not channel in CommsFeed.CHANNELS:
 		return
-	active_channel = channel
+	if channel != active_channel:
+		_save_draft()
+		active_channel = channel
+		_restore_draft()
 	scroll_locked = false
 	_new_below = 0
 	rebuild()
 
 func set_speaker_filter(speaker: String) -> void:
+	_save_draft()
 	speaker_filter = speaker.strip_edges()
-	rebuild()
+	_restore_draft()
+	jump_to_latest()
+
+func _draft_key() -> String:
+	return active_channel + ":" + speaker_filter
+
+func _save_draft() -> void:
+	if not reply_input.text.is_empty():
+		_drafts[_draft_key()] = {"text": reply_input.text, "recipient": _recipient}
+
+func _restore_draft() -> void:
+	var key: String = _draft_key()
+	var draft: Dictionary = _drafts.get(key, {})
+	_recipient = draft.get("recipient", "")
+	reply_input.text = draft.get("text", "")
+	reply_input.caret_column = reply_input.text.length()
+	_drafts.erase(key)
 
 func scroll_step(direction: int) -> void:
 	var bar: VScrollBar = log_view.get_v_scroll_bar()
@@ -238,16 +264,18 @@ func jump_to_latest() -> void:
 		bar.value = maxf(bar.min_value, bar.max_value - bar.page)
 	_sync_controls()
 
+func _send(command: String) -> bool:
+	return send_command.is_valid() and bool(send_command.call(command))
+
 func send_reply() -> void:
 	var text: String = reply_input.text.strip_edges()
 	if text.is_empty():
 		return
-	var target_speaker: String = _reply_speaker()
-	var cmd: String = CommsFeed.reply_command(active_channel, target_speaker, text)
-	if cmd.is_empty():
+	var cmd: String = CommsFeed.reply_command(active_channel, _recipient, text)
+	if cmd.is_empty() or not _send(cmd):
 		return
-	reply_input.text = ""
-	command_requested.emit(cmd)
+	reply_input.clear()
+	_sync_reply()
 
 func rebuild() -> void:
 	_sync_controls()
@@ -265,24 +293,20 @@ func rebuild() -> void:
 		if active_channel == "all":
 			prefix += " [color=%s][%s][/color]" % [tell_hex if ch == "tell" else dim_hex, str(CommsFeed.CHANNEL_LABELS.get(ch, ch))]
 		if not spk.is_empty():
-			prefix += " [url=speaker:%s][b]%s[/b][/url]:" % [AnsiText.escape(spk), AnsiText.escape(spk)]
+			var name_text: String = AnsiText.escape(spk)
+			var link: String = "[url=speaker:%s][b]%s[/b][/url]" % [name_text, name_text]
+			if body_bb.begins_with(name_text + " "):
+				body_bb = link + body_bb.substr(name_text.length())
+			else:
+				prefix += " " + link + ":"
 		var line: String = "%s %s" % [prefix, body_bb]
 		if bool(entry.get("enemy", false)):
 			line = "[color=%s]%s[/color]" % [enemy_hex, line]
 		formatted.append(line)
 	log_view.text = "\n".join(formatted)
-	count_label.text = "%d messages" % rows.size()
+	count_label.text = "1 message" if rows.size() == 1 else "%d messages" % rows.size()
 	if not scroll_locked:
 		log_view.scroll_following = true
-
-func _reply_speaker() -> String:
-	if not speaker_filter.is_empty():
-		return speaker_filter
-	if feed == null:
-		return ""
-	if active_channel == "tell" and not feed.last_tell_speaker.is_empty():
-		return feed.last_tell_speaker
-	return feed.last_speaker
 
 func _sync_controls() -> void:
 	var by_ch: Dictionary = feed.unread_by_channel if feed != null else {}
@@ -299,35 +323,16 @@ func _sync_controls() -> void:
 	if speaker_chip.visible:
 		speaker_chip.text = "From: %s ×" % speaker_filter
 	latest_button.text = "↓ Latest (%d)" % _new_below if _new_below > 0 else "↓ Latest"
-	var spk: String = _reply_speaker()
-	if active_channel == "tell":
-		reply_prefix.text = "tell " + spk if not spk.is_empty() else "tell (no target)"
-		send_button.disabled = spk.is_empty()
-		send_button.tooltip_text = "Wait for someone to tell you first" if send_button.disabled else "Send reply tell"
-	elif active_channel == "group":
-		reply_prefix.text = "gtell"
-		send_button.disabled = false
-		send_button.tooltip_text = "Send group tell"
-	elif active_channel == "narrate":
-		reply_prefix.text = "narrate"
-		send_button.disabled = false
-		send_button.tooltip_text = "Send tale on narrate channel"
-	elif active_channel == "song":
-		reply_prefix.text = "sing"
-		send_button.disabled = false
-		send_button.tooltip_text = "Sing on song channel"
-	elif active_channel == "yell":
-		reply_prefix.text = "yell"
-		send_button.disabled = false
-		send_button.tooltip_text = "Yell across nearby rooms"
-	elif active_channel == "pray":
-		reply_prefix.text = "pray"
-		send_button.disabled = false
-		send_button.tooltip_text = "Pray on prayer channel"
-	else:
-		reply_prefix.text = "say"
-		send_button.disabled = false
-		send_button.tooltip_text = "Say in current room"
+	_sync_reply()
+
+func _sync_reply() -> void:
+	if reply_input.text.is_empty():
+		_recipient = feed.reply_speaker(active_channel, speaker_filter) if feed != null else ""
+	var prefix: String = CommsFeed.reply_prefix(active_channel, _recipient)
+	reply_prefix.text = prefix if not prefix.is_empty() else "tell (no target)"
+	send_button.disabled = prefix.is_empty()
+	reply_input.editable = not send_button.disabled
+	send_button.tooltip_text = "Choose a recipient first" if send_button.disabled else "Send via " + prefix
 
 func _open_server_menu() -> void:
 	if not is_inside_tree():

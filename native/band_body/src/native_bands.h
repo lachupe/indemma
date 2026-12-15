@@ -7,6 +7,9 @@
 #include <godot_cpp/variant/packed_float32_array.hpp>
 #include <godot_cpp/variant/packed_float64_array.hpp>
 #include <godot_cpp/variant/vector2.hpp>
+#include <godot_cpp/variant/packed_byte_array.hpp>
+#include <godot_cpp/variant/vector2i.hpp>
+#include <godot_cpp/variant/vector3i.hpp>
 
 namespace godot {
 
@@ -35,6 +38,8 @@ public:
 	// The first `count` draws of RandomNumberGenerator seeded `seed`: randf(), randf_range(-3, 7), randi(), randi_range(1, 5),
 	// in turn, for the tests to compare with the engine's.
 	PackedFloat64Array rng_draws(int64_t seed, int64_t count) const;
+	Array tile_arrays(const PackedByteArray &raw, int64_t at, int64_t points, int64_t indices, int64_t layers,
+			Vector3i base, int64_t flags, Vector2i uv, Vector2i uv2) const;
 	String version() const;
 };
 
