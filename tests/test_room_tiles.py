@@ -10,6 +10,7 @@ from unittest.mock import patch
 import numpy as np
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from bake import recipe  # noqa: E402
 from bake.room_tiles import export, kinds, packed, produce  # noqa: E402
 from bake.shared import game_file  # noqa: E402
 from bake.shared.store import Store, Tx  # noqa: E402
@@ -40,6 +41,15 @@ def room(id_, cell, points, stamp, key="ground|land", storey=0, trees=0, asks=()
     if trees:
         families["trees.full"] = {"stamp": stamp + "t", "emit": trees_emit(trees)}
     return {"id": id_, "frame": "world", "storey": storey, "cell": list(cell), "asks": list(asks), "overlay": b"\x01" * 8, "families": families}
+
+
+class RoomTilesRecipe(unittest.TestCase):
+    def test_every_family_payload_flows_from_producer_to_packer(self):
+        payloads = {kinds.payload("1|" + family)[0] for family in kinds.FAMILIES}
+        self.assertEqual(payloads, set(kinds.PAYLOADS))
+        for kind in payloads:
+            self.assertIn(("store", kind), recipe.RELEASE_STEPS["8t"].writes)
+            self.assertIn(("store", kind), recipe.RELEASE_STEPS["8tp"].reads)
 
 
 class RoomTilesStore(unittest.TestCase):
@@ -186,7 +196,7 @@ class RoomTilesStore(unittest.TestCase):
             visits = set()
 
             def trace(tx, kind, key):
-                if kind in (kinds.IN, kinds.GROUND, kinds.TREES, kinds.TILE_OF):
+                if kind in (kinds.IN, *kinds.PAYLOADS, kinds.TILE_OF):
                     visits.add(key.split("|")[0])
                 return read(tx, kind, key)
 
