@@ -13,6 +13,12 @@ deep_check: "Check one house in three roles, then walk the full-size inn, compar
 ---
 
 # FEAT.633 — Bree house kit — build one continuous Prancing Pony from its five rooms and prove reuse across Bree
+## Start here
+
+[Implementation spec, stages 0–12 and handoff](../../../plan/city-house-implementation.md) · [ADR 0386, blocks first](../../../adr/0386-prove-city-houses-in-blocks-before-the-bree-art-and-regional-rollout.md)
+
+Start with baseline evidence and the isolated procedural block lab. Show a street of block houses before the Bree pilot. Production art follows the pilot and place study. The linked regional and cultural trials are follow-up scopes.
+
 ## Goal and scope
 
 The user, 2026-12-15, “Well, refine, what do we need to build a perfect bree and prancing pony inn. Like on one of your images. Like PPI model or alike.”
@@ -21,9 +27,12 @@ Follow [Bree](../../../plan/bree-art.md) and [the Pony](../../../plan/prancing-p
 
 ## Acceptance
 
+- Prove simple walls, openings, roofs and a street of block houses before the Bree block trial. Complete the place study before production batches.
+- Pass the spec’s scale matrix, including off-centre entrances, near-size restoration, shell transitions, continuous walkable walls and repeated reloads.
+- Reserve stable attachments and per-building condition and culture choices. Prove a detail can change without altering a way, the roof layout or the underlying room scale.
+
 - Prove a roofed set piece in three roles, an instance entrance, a miniature and a placeholder. Check access and visibility per the Bree brief.
 - Extend the same design with reusable parts, preserving window and door scale and a continuous roof.
-
 - Show one complete inn across the five rooms, a connected roof, aligned openings, a visible sign on the lamp and a usable porch from both street directions.
 - Demonstrate a second building with different proportions and materials using the same kit. Keep all mapped exits, neighbouring buildings and genuine miniature behaviour intact.
 - Check every Bree frontage before declaring town coverage. Preserve local exceptions and record any uncovered cases.
@@ -48,4 +57,16 @@ Keep side.stretch_owner in side_stretches.plan and roof.numbers in MapRoof. Chec
 
 The kit can proceed from the model. The distribution of styles across Bree remains open for the later study.
 
-The user added “But we will render the actual pieces tomorrow.” and “THis exact PPI building is apparently too small”. December 15 covers architecture and construction proposals only. See ADR 0384. Next trial on December 16 starts with one bay, a roof join and a compact complete house.
+The user added “But we will render the actual pieces tomorrow.” and “THis exact PPI building is apparently too small”. December 15 covers architecture and construction proposals only. See ADR 0384. The subsequent staged plan establishes the order of work.
+
+
+## Implementation direction, 2026-12-15
+
+> So, we build a few houses together, test.
+>
+> Then we do a few houses in bree, with blocks.
+>
+> Then we do a bree looksmaxing study and may render the models for the first batches.
+> Then we do bree. And then we can apply this to other houses around bree.
+
+The user asked for step-by-step acceptance, full near size, safe zoom, moss, clutter, wall detail, roof variants, chimney smoke, stable damage and abandoned, defiled and broken-down appearances. Plan for Elven, Númenórean and Dwarven reuse. The specification distinguishes the requested capabilities from implementation proposals. No prototype or gameplay check is claimed by this record.
