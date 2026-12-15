@@ -20,6 +20,13 @@ priorities, dependencies and calendar history. Planned and spent hours come from
 The service follows up on stalled work and requests separate worker and reviewer evidence during active work.
 A disputed design check holds the affected branch at handover. See FEAT.620 and the status manual.
 
+## Refinement and review (2026-12-15)
+
+[ADR 0370](../adr/0370-route-new-bugs-and-map-edits-by-the-evidence-needed.md) separates future verification from
+the existing backlog. [ADR 0371](../adr/0371-refine-and-independently-review-every-new-ticket-against-topic-and-reg.md)
+requires topic and ticket acceptance criteria, risk-based tests and independent review for all new work.
+Use [the ticket procedure](../agents/issue-tracker.md). A fresh session may use the same available model.
+
 ## Session coordination
 
 Start from [AGENTS.md](../../AGENTS.md) and `tools/status.py brief`. Use the board for messages and the

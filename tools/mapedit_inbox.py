@@ -97,12 +97,15 @@ def markdown(request: dict, ident: str, picture: str = "") -> str:
     metadata = {"id": ident, "kind": "mapedit", "status": "open", "priority": "P1",
                 "area": "geometry/presentation", "renamed_from": [], "owner": "unassigned",
                 "request_id": request["request_id"], "requested_at": request["created_at"]}
+    metadata["verification"] = {} if request.get("kind") == "bug" else {
+        "visual": "Check every requested change in the reported room and inspect the whole room"}
     if credit_name(request.get("credit_name")):
         metadata["credit_name"] = credit_name(request["credit_name"])
-    header = "---\n" + "".join(f"{k}: {json.dumps(v, ensure_ascii=False)}\n" for k, v in metadata.items()) + "---\n"
+    header = "---\n" + "".join(f"{k}: {task_index.encoded(v)}\n" for k, v in metadata.items()) + "---\n"
     # Store the original text and context as data, so Markdown in a description cannot alter metadata.
     return header + f"\n# {ident} — {title}\n\n## Request and captured context\n\n" + \
         "```json\n" + json.dumps(request, ensure_ascii=False, indent=2) + "\n```\n\n" + picture + \
+        "## Acceptance\n\n- <Refine the request into observable outcomes before work.>\n\n" + \
         "## Processing and acceptance\n\nProcess with compatible small requests in one batch. Verify the requested result\n" + \
         "for these room keys, record the authored edit/provenance and undo, and link the\n" + \
         "shared batch checks/gate. Keep this ticket's visual acceptance separate.\n\n" + \

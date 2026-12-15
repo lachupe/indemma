@@ -7,6 +7,7 @@
     python3 tools/task_index.py find TEXT                  # id, former ids, title and body: id, status, path
     python3 tools/task_index.py show MAPEDIT.28
     python3 tools/task_index.py new --kind=mapedit --title="Place and requested change"   # reserves the ID through origin
+    python3 tools/task_index.py route ID --verify="scenario=Observed outcome" --topic-plan=self --fast="check" --deep="integration check"
     python3 tools/task_index.py new --kind=fix --title="..." --provisional                 # offline: FIX.p-<slug>
     python3 tools/task_index.py assign FIX.p-slug          # a provisional ID becomes the next reserved number
     python3 tools/task_index.py set FIX.12 needs-verification   # status; clears the owner of a finished record
@@ -35,7 +36,8 @@ import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import status_store  # noqa: E402
+import status_store
+import verification_routes as routes
 
 ROOT = Path(__file__).resolve().parent.parent
 BACKLOG = ROOT / "docs/tasks/backlog"
@@ -47,7 +49,7 @@ STAGES = {
     "package": "gated, waiting for the next landing package",
     "baking": "in a running package",
     "shots": "landed, awaiting picture verification or the recorded prove_by checks",
-    "live": "waiting for verification in the live game",
+    "live": "awaiting a scenario, measurement, live check, review or user decision",
     "user": "waiting for the user's own check",
 }
 STAGE_FIELDS = ("stage", "branch", "stage_note")
@@ -57,6 +59,10 @@ STATUSES = {"open", "needs-review", "needs-verification", "needs-decision", "blo
 def read_title(text: str) -> str:
     heading = re.search(r"^# (.+)$", text, re.M)
     return heading[1] if heading else ""
+
+
+def encoded(value: object) -> str:
+    return json.dumps(value).replace("---", r"\u002d\u002d\u002d")
 
 
 def front_of(text: str) -> dict:
@@ -354,6 +360,12 @@ def problems(rows: list[dict], root: Path = ROOT) -> list[tuple[str, str]]:
     live = {r["id"] for r in rows}
     found = []
     for r in rows:
+        if "verification" in r and r.get("stage") in routes.READY and r["status"] not in FINAL:
+            issue = routes.readiness(root, r, (root / r["path"]).read_text())
+            if issue:
+                found.append((r["path"], f"{r['id']}: {issue}"))
+        if "verification" in r and (r["status"] == "done" or r.get("stage") == "user") and not routes.reviewed(root, r):
+            found.append((r["path"], f"{r['id']}: missing independent review of these criteria and landing"))
         former = list(r.get("renamed_from", [])) + ([r["legacy_id"]] if r["legacy_id"] != r["id"] else [])
         for old in former:
             if old in live and old != r["id"]:
@@ -391,6 +403,20 @@ def evidence_problems(rows: list[dict], root: Path = ROOT) -> list[tuple[str, st
         if SWEEP_NOTE.search(str(r.get("stage_note", ""))):
             found.append((r["path"], f"{r['id']}: its stage_note is a sweep's word, no evidence (FIX.791)"))
     return found
+
+
+def missing_routes(root: Path, rows: list[dict], changed: set[str] | None, base: str = "origin/main") -> list:
+    if changed is None or git_out(root, "cat-file", "-e", f"{base}:tools/verification_routes.py").returncode:
+        return []
+    missing = []
+    for row in rows:
+        path = row["path"]
+        if path not in changed or "verification" in row:
+            continue
+        before = git_out(root, "show", f"{base}:{path}")
+        if before.returncode or "verification" in front_of(before.stdout):
+            missing.append((path, "new tickets require verification. Use task_index.py route before work"))
+    return missing
 
 
 def stage_moved(root: Path, paths: set[str], base: str = "origin/main") -> set[str]:
@@ -440,6 +466,9 @@ def find(rows: list[dict], text: str, root: Path = ROOT) -> list[dict]:
 def set_status(root: Path, row: dict, status: str) -> None:
     """Write the frontmatter status; a finished record (done, superseded, needs-verification) loses its owner. StageRefused
     for `done` while the record waits on the user (`blocked_on: user`, FIX.791 step 7)."""
+    if status == "done" and "verification" in row:
+        if not routes.reviewed(root, row) or (row.get("stage") != "user" and not row.get("proven")):
+            raise StageRefused(f"{row['id']}: needs independent review and acceptance or test-only proof")
     if status == "done" and row.get(BLOCKED_FIELD) == "user":
         raise StageRefused(f"{row['id']}: blocked_on: user (it waits for the user's answer under `## Question for the user`);"
                            " it cannot be done until the answer is in (task_index.py unblock)")
@@ -509,6 +538,19 @@ def stage_refusal(root: Path, row: dict, stage: str, note: str | None, pictures:
     """Why `stage` may not be set on the record (None when it may): FIX.791's gate."""
     if row.get(BLOCKED_FIELD) == "user":
         return "blocked_on: user (it waits for the user's answer); no stage until task_index.py unblock"
+    if "verification" in row and stage in routes.READY:
+        issue = routes.readiness(root, row, (root / row["path"]).read_text())
+        if issue:
+            return issue
+        waiting = routes.pending(row)
+        if stage in ("shots", "user") and any(k in routes.OBSERVED for k in waiting):
+            return "record the outstanding scenario, measurement or live checks first"
+        if stage == "user" and not routes.reviewed(root, row):
+            return "a fresh reviewer must check every criterion first"
+        if stage == "user" and "test" in waiting:
+            return "a test-only ticket needs proof, not user acceptance"
+        if stage == "user" and "visual" not in waiting and not asked_user(row):
+            return "no visual route, use ask-user only with a dated decision"
     if note and SWEEP_NOTE.search(note):
         return f"the note {note[:60]!r} is a sweep's word (triage, likely-fixed, names it, already on main): no evidence"
     if stage == "user" and row.get("verified_before") == VERIFIED_BEFORE:
@@ -587,19 +629,28 @@ def set_stage(root: Path, row: dict, stage: str, branch: str | None = None, note
             raise StageRefused(f"{row['id']}: {refusal}")
     path = root / row["path"]
     head, front, rest = path.read_text().split("---", 2)
-    lines = [l for l in front.strip("\n").split("\n") if l.split(":", 1)[0] not in STAGE_FIELDS]
+    discard = (*STAGE_FIELDS, "review") if stage in ("fixing", "gate") else STAGE_FIELDS
+    lines = [l for l in front.strip("\n").split("\n") if l.split(":", 1)[0] not in discard]
     if stage != "none":
         branch = branch if branch is not None else row.get("branch")
+        if "verification" in row and (stage == "gate" or (stage == "fixing" and not row.get("landed"))):
+            session = status_store.session()
+            authors = set(row.get("implementers", []))
+            authors.update(v for k, v in session.items() if k in ("session", "harness_session") and v)
+            if not authors:
+                raise StageRefused("register the implementing session before fixing or gating")
+            lines = [line for line in lines if not line.startswith("implementers:")]
+            lines.append("implementers: " + json.dumps(sorted(authors)))
         fields = {"stage": stage, "branch": branch or None, "stage_note": " ".join(note.split()) if note else None}
-        lines += [f"{k}: {json.dumps(v)}" for k, v in fields.items() if v]
+        lines += [f"{k}: {encoded(v)}" for k, v in fields.items() if v]
     path.write_text(head + "---\n" + "\n".join(lines) + "\n---" + rest)
 
 
-def set_field(root: Path, row: dict, field: str, value: str) -> None:
+def set_field(root: Path, row: dict, field: str, value: object) -> None:
     path = root / row["path"]
     head, front, rest = path.read_text().split("---", 2)
     lines = [l for l in front.strip("\n").split("\n") if l.split(":", 1)[0] != field]
-    lines.append(f"{field}: {json.dumps(value)}")
+    lines.append(f"{field}: {encoded(value)}")
     path.write_text(head + "---\n" + "\n".join(lines) + "\n---" + rest)
 
 
@@ -654,6 +705,11 @@ def close_proven(root: Path, row: dict, value: str) -> None:
     set_field(root, row, "proven", value)
     row = next(r for r in load(root) if r["id"] == row["id"])
     unset_field(root, row, "prove_by")
+    if "verification" in row:
+        set_field(root, row, "proof_landing", row["landed"])
+        set_status(root, row, "needs-verification")
+        set_stage(root, row, "live", note=routes.await_review(row))
+        return
     set_stage(root, row, "none")
     set_status(root, next(r for r in load(root) if r["id"] == row["id"]), "done")
 
@@ -704,7 +760,7 @@ def assign(root: Path, row: dict, number: int) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("command", choices=("list", "show", "find", "new", "assign", "set", "stage", "block", "unblock",
+    parser.add_argument("command", choices=("list", "show", "find", "new", "route", "assign", "set", "stage", "block", "unblock",
                                              "rebuild", "check"))
     parser.add_argument("id", nargs="?", help="a task ID (show, assign, set) or the text to find")
     parser.add_argument("value", nargs="?", help="set: the new status")
@@ -719,6 +775,11 @@ def main() -> None:
     parser.add_argument("--status", choices=sorted(STATUSES))
     parser.add_argument("--priority", choices=("P0", "P1", "P2", "P3"))
     parser.add_argument("--title")
+    parser.add_argument("--topic-plan", help="shared docs path containing ## Topic acceptance, or self")
+    parser.add_argument("--fast", help="focused regression check")
+    parser.add_argument("--deep", help="thorough check, or why one is unnecessary")
+    parser.add_argument("--verify", action="append", default=[], metavar="METHOD=RESULT",
+                        help="new or route ID: repeat for combined verification, " + ", ".join(routes.METHODS))
     parser.add_argument("--provisional", action="store_true",
                         help="new, offline: file PREFIX.p-<slug>; `assign` gives it a number before landing")
     parser.add_argument("--rebuild", action="store_true", help="new, assign, stage: also rebuild TODO.md and pipeline.md (default only on main)")
@@ -726,7 +787,29 @@ def main() -> None:
     parser.add_argument("--landing", action="store_true", help="check: also refuse provisional IDs (land.sh)")
     args = parser.parse_args()
     rows = load()
-    if args.command == "new":
+    try:
+        plan = routes.parse(args.verify)
+    except ValueError as error:
+        parser.error(str(error))
+    if args.verify and args.command not in ("new", "route"):
+        parser.error("--verify requires new or route")
+    refinement = {"verification": plan}
+    for key, value in (("topic_plan", args.topic_plan), ("fast_check", args.fast), ("deep_check", args.deep)):
+        if value:
+            if "---" in value or "\n" in value:
+                parser.error(f"invalid {key}")
+            refinement[key] = value.strip()
+    if args.command == "route":
+        row = next((r for r in rows if r["id"] == args.id), None)
+        if not row or not plan or row["status"] in FINAL or row.get("stage") in LANDED_STAGES:
+            parser.error("route ID --verify METHOD=RESULT requires an active ticket before landing")
+        issue = routes.readiness(ROOT, {**row, **refinement}, (ROOT / row["path"]).read_text())
+        if issue:
+            parser.error(issue)
+        for key, value in refinement.items():
+            set_field(ROOT, row, key, value)
+        print(f"{row['id']}: {', '.join(plan)}")
+    elif args.command == "new":
         if not args.kind or not args.title or not args.title.strip() or "\n" in args.title:
             parser.error("new requires --kind and a single-line --title")
         prefix, directory = PREFIXES[args.kind]
@@ -742,7 +825,8 @@ def main() -> None:
                     "priority": args.priority or ("P1" if args.kind == "mapedit" else "P2"),
                     "area": "geometry/presentation" if args.kind == "mapedit" else args.kind,
                     "renamed_from": [], "owner": "unassigned"}
-        front = "---\n" + "".join(f"{k}: {json.dumps(v)}\n" for k, v in metadata.items()) + "---\n\n"
+        metadata.update(refinement)
+        front = "---\n" + "".join(f"{k}: {encoded(v)}\n" for k, v in metadata.items()) + "---\n\n"
         template = ROOT / "docs/tasks" / ("MAPEDIT-TEMPLATE.md" if args.kind == "mapedit" else "TEMPLATE.md")
         body = template.read_text().split("\n", 1)[1]
         if args.kind != "mapedit":
@@ -834,8 +918,9 @@ def main() -> None:
     elif args.command == "check":
         stale = [path for path, text in indexes(rows).items()
                  if not (ROOT / path).exists() or (ROOT / path).read_text() != text]
-        changed = None if args.strict else changed_records(ROOT)
-        found = problems(rows, ROOT)
+        edited = changed_records(ROOT)
+        changed = None if args.strict else edited
+        found = problems(rows, ROOT) + missing_routes(ROOT, rows, edited)
         broken = [(p, w) for p, w in found if changed is None or p in changed]
         moved = None if changed is None else stage_moved(ROOT, changed)
         evidence = evidence_problems(rows, ROOT)

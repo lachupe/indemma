@@ -9,6 +9,15 @@ Run `tools/status.py board` to see where things stand. FEAT.583 follows
 [ADR 0340](../adr/0340-status-questions-reports-and-replies-share-the-message-log.md); the page's acceptance and
 messages follow [ADR 0345](../adr/0345-the-status-page-takes-the-user-s-acceptance-and-messages.md).
 
+## Reviewer capacity
+
+`tools/status.py capacity` shows local provider readings. Machines show reported five-hour and weekly utilization,
+UTC resets and sample age. Codex uses recent project usage events by reported window duration. The project's
+Claude status line passes its quota fields to `tools/status_capacity.py`. Only percentages, window names, reset and
+sample times, and CLI presence enter machine snapshots. Sessions share provider budgets. Do not sum them.
+Missing or reset windows are unknown. Readings older than 30 minutes are stale. A CLI can be installed but signed out.
+Use a fresh session on an available model. When capacity is exhausted keep the review pending.
+
 ## Persistent service and coordinator
 
 Run `tools/status.py service status` and `tools/status.py coordinator status` at startup. The integrator installs the

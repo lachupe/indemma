@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""After a landing: the tickets the landed commits FIX go to the pipeline stage `shots` (screenshot verification).
+"""Route landed tickets to their requested verification. Legacy records retain the original workflow.
 
     python3 tools/land_stages.py --base=REV [--head=HEAD] [--stage=shots] [--dry-run]
 
@@ -30,7 +30,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-import task_index  # noqa: E402
+import task_index
+import verification_routes as routes
 import trailers  # noqa: E402
 
 IDS = re.compile(r"(?<![\w.-])((?:MAPEDIT|FIX|FEAT|PERF)\.\d+)\b")
@@ -61,17 +62,32 @@ def landed(rows: list[dict], fixed: dict[str, str]) -> list[dict]:
     return [row for row in rows if row["id"] in fixed and row["status"] not in task_index.FINAL]
 
 
-def stage_one(root: Path, row: dict, sha: str, day: str, stage: str, note: str) -> None:
+def stage_one(root: Path, row: dict, sha: str, day: str, stage: str, note: str, proof: bool = False) -> bool:
     """The one writer of a landing's stage on a record (move() for `Fixes:` tickets, feed() for tied ones): `landed:`, an
     open record to needs-verification, and the stage when the record has not reached it (never backwards, FIX.585)."""
+    previous = row.get("landed")
+    if "verification" in row and previous != f"{sha[:12]} {day}":
+        for field in ("review", "visual_proof", "checked", "proven", "proof_landing"):
+            if field in row:
+                task_index.unset_field(root, row, field)
     if row.get(PROVE_FIELD):
         task_index.unset_field(root, row, PROVE_FIELD)
     task_index.set_landed(root, row, f"{sha[:12]} {day}")
     row = next(r for r in task_index.load(root) if r["id"] == row["id"])
     if row["status"] == "open":
         task_index.set_status(root, row, "needs-verification")
-    if before(row.get("stage", ""), stage):
+    if "verification" in row and stage == "shots":
+        if not proof:
+            issue = routes.readiness(root, row, (root / row["path"]).read_text())
+            stage, note = ("live", f"Coordinator · blocked · {issue}") if issue else routes.destination(row)
+        if not row.get("implementers"):
+            note = f"Coordinator · identify builder with ticket_review.py attribute {row['id']} --session=ID · {note}"
+        if previous == row["landed"] and row.get("stage") == "user":
+            return False
         task_index.set_stage(root, row, stage, note=note)
+    elif before(row.get("stage", ""), stage):
+        task_index.set_stage(root, row, stage, note=note)
+    return stage == "shots" and not proof
 
 
 HEIGHTS = Path("data") / "world" / "heights.json"
@@ -118,7 +134,7 @@ def move(root: Path, base: str, head: str = "HEAD", stage: str = "shots", dry: b
                                             f"{gate[:12]} {day} {','.join(tests)}")
                     continue
                 stage_one(root, row, fixed[row["id"]], day, stage,
-                          f"landed {day}, test-only: python3 tools/verify_tickets.py prove {row['id']} (no pictures)")
+                          f"landed {day}, test-only: python3 tools/verify_tickets.py prove {row['id']} (no pictures)", proof=True)
                 task_index.set_field(root, next(r for r in task_index.load(root) if r["id"] == row["id"]),
                                      PROVE_FIELD, ",".join(tests))
                 continue
@@ -128,8 +144,8 @@ def move(root: Path, base: str, head: str = "HEAD", stage: str = "shots", dry: b
                 task_index.set_stage(root, next(r for r in task_index.load(root) if r["id"] == row["id"]), "fixing",
                                      note=f"landed {day}, but the bake did not hold its hand statements: {'; '.join(asks)}")
                 continue
-            stage_one(root, row, fixed[row["id"]], day, stage, note)
-            pictured.append(row["id"])
+            if stage_one(root, row, fixed[row["id"]], day, stage, note):
+                pictured.append(row["id"])
         if pictured and stage == "shots":
             queue_quietly(pictured, git(root, "rev-parse", head).strip(), day)
     return chosen
@@ -157,8 +173,14 @@ def branch_files(root: Path, base: str, sha: str) -> set[str]:
 def test_only(root: Path, row: dict, base: str, sha: str) -> list[str]:
     if row.get("kind") == "mapedit":
         return []
-    tests = tests_of((root / row["path"]).read_text())
+    text = (root / row["path"]).read_text()
+    if "verification" in row:
+        if routes.readiness(root, row, text) or "test" not in row["verification"] or not re.search(r"^## Validation[ \t]*$", text, re.M):
+            return []
+    tests = tests_of(text)
     files = branch_files(root, base, sha)
+    if "verification" in row:
+        files = {f for f in files if f != ".claude/settings.json" and not f.startswith(".agents/skills/")}
     if not tests or not files or any(not TEXT_OR_TEST.search(f) for f in files):
         return []
     if not any(f.startswith(("tools/", "tests/")) for f in files):
@@ -248,6 +270,7 @@ def feed(root: Path, judged: dict, sha: str, day: str | None = None, dry: bool =
     day = day or datetime.date.today().isoformat()
     rows = {r["id"]: r for r in task_index.load(root)}
     out: dict[str, list[str]] = {"staged": [], "already": [], "unchanged": [], "gone": []}
+    pictured = []
     for ident, entry in sorted(judged.items()):
         row = rows.get(ident)
         if row is None or row["status"] in task_index.FINAL:
@@ -259,11 +282,16 @@ def feed(root: Path, judged: dict, sha: str, day: str | None = None, dry: bool =
         else:
             out["staged"].append(ident)
             if not dry:
-                stage_one(root, row, sha, day, "shots",
-                          f"landed {day}: its rooms changed in the package of {entry.get('root', '?')} (tied feed); "
-                          "next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply")
-    if out["staged"] and not dry:
-        queue_quietly(out["staged"], sha, day)
+                if "verification" in row:
+                    authors = set(rows.get(entry.get("root"), {}).get("implementers", []))
+                    if authors:
+                        task_index.set_field(root, row, "implementers", sorted(authors | set(row.get("implementers", []))))
+                note = (f"landed {day}: its rooms changed in the package of {entry.get('root', '?')} (tied feed); "
+                        "next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply")
+                if stage_one(root, row, sha, day, "shots", note):
+                    pictured.append(ident)
+    if pictured:
+        queue_quietly(pictured, sha, day)
     return out
 
 
@@ -277,16 +305,27 @@ def queue_dir() -> Path:
     return Path(storage) / "verify-queue"
 
 
-def queue_landing(ids: list[str], sha: str, day: str, folder: Path | None = None) -> Path | None:
+def queue_landing(ids: list[str], sha: str, day: str, folder: Path | None = None, retry: str = "") -> Path | None:
     """The landing's own `Fixes:` tickets, waiting for pictures (tools/verify_tickets.py capture --queue reads it):
     {"landed", "day", "ids", "captured": null}; None when it fixed nothing (FIX.791 step 10)."""
     if not ids:
         return None
     folder = folder or queue_dir()
     folder.mkdir(parents=True, exist_ok=True)
-    path = folder / f"{day}-{sha[:12]}.json"
-    if not path.exists():
-        path.write_text(json.dumps({"landed": sha[:12], "day": day, "ids": sorted(ids), "captured": None}, indent=1) + "\n")
+    path = folder / f"{day}-{sha[:12]}{retry}.json"
+    if path.exists():
+        entry = json.loads(path.read_text())
+        extra = set(ids) - set(entry["ids"])
+        if not extra:
+            return path
+        if entry.get("captured") is None:
+            ids = sorted(set(entry["ids"]) | extra)
+        else:
+            ids = sorted(extra)
+            path = folder / f"{day}-{sha[:12]}-{ids[0]}.json"
+            if path.exists():
+                return path
+    path.write_text(json.dumps({"landed": sha[:12], "day": day, "ids": sorted(ids), "captured": None}, indent=1) + "\n")
     return path
 
 

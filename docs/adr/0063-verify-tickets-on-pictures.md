@@ -1,5 +1,5 @@
 # 0063 — No ticket reaches the user's acceptance unchecked: a verifier judges its pictures
-Status: accepted
+Status: accepted, revised in part by 0370
 Date: 2026-11-14   Decided by: the user
 Tags: acceptance, tests, process
 

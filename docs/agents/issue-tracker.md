@@ -24,6 +24,48 @@ TODO, pipeline, category indexes and the board archive are generated views.
    name column. Link the plan for details. Keep player-visible bugs in their group and bake work on its track.
    Claims coordinate edits. An old handoff grants no ownership.
 
+## Refine once before fixing
+
+New tickets from either filing tool carry `verification`. An empty plan means intake only.
+Use [indemma-refine](../../.claude/skills/indemma-refine/SKILL.md). Put one outcome per bullet under
+`## Acceptance`. The shared plan holds `## Topic acceptance` bullets. Standalone tickets use `self`.
+Link the actual plan for a track. For instance, new bake work uses `docs/plan/bake-track.md`.
+Name the regression check and deeper proof or the specific reason the quick check suffices.
+A visual check uses the reported room or a `Capture rooms: 123 456` line. The ticket briefing shows the plan.
+
+```sh
+tools/task_index.py route ID --topic-plan=self --fast="Check both door states on the fixture" \
+  --deep="Walk both ways after reloading the room" --verify="scenario=Opening allows travel in both directions" \
+  --verify="visual=The door fits its frame in both states"
+tools/task_index.py stage ID fixing
+```
+
+Repeat `--verify` for multiple methods. The worker records its identity at fixing and gate. Use the ticket's
+`## Validation` section for named tools-only tests. A records-only note cannot establish test scope.
+The board and `tools/ticket_review.py list` show the next check and who owns it. A `live` ticket waits
+for a specific non-picture check, review or dated decision. Only a genuine live-game check requires playing.
+
+| Method | Required result |
+|---|---|
+| test | Only tests, tools or documentation. A clean gate or `python3 tools/verify_tickets.py prove ID` proves every named check. |
+| scenario | Reproduce the behaviour and affected caller, with the input, result and replay or log. |
+| measurement | Compare before and after against the agreed target on matching inputs. |
+| live | Record the observation and conditions. Existing permissions for live play still apply. |
+| visual | Capture the requested room. Judge the original view and the whole room. Ask for a retake if unclear. |
+| judgement | Identify the subjective question. Only the user decides it. |
+
+Record each scenario, measurement or live outcome in order on a records branch. Use the exact short revision
+from `landed`. Add `--failed` to return a failed check to fixing. The tools never execute text supplied by a ticket.
+
+```sh
+tools/ticket_review.py observe ID scenario --landed=SHA --evidence="Both directions passed in replay RUN"
+```
+
+When a tied ticket lacks a builder, verify the original branch identity and use
+`tools/ticket_review.py attribute ID --session=ID`. A fresh reviewer uses
+[indemma-review](../../.claude/skills/indemma-review/SKILL.md) for all criteria, tests and regressions.
+Review cannot replace user acceptance. Preserve evidence in the ticket and commit only the reviewed records.
+
 ## Evidence and closure
 
 Status describes remaining work. Stage locates the work in the pipeline. A ticket can need verification
@@ -34,11 +76,16 @@ without being ready for the user. Recheck the original request and later answers
 | Work starts, then the branch is ready to gate | Worker | `fixing`, then `gate` before the final commit |
 | Gate passed and branch collected, then package running | Coordinator | `package`, then `baking` where applicable |
 | A change lands | Landing tools | `Fixes:` names only completed work. Related room tickets enter through the changed-room feed. The landing writes `landed`. |
-| Only tools, tests or records changed and the ticket names checks | Landing or verifier | A gate covering the fix and listing every check as passed closes it. Otherwise `shots` with `prove_by` waits for `python3 tools/verify_tickets.py prove ID` on clean main. Passing closes it directly (ADR 0222). |
-| Visual change | Verifier | At `shots`, judge the whole result against the request. Pass with pictures moves to `user`, failure to `fixing`, unclear pictures need a retake. |
+| Only tools, tests or records changed and the ticket names checks | Landing or verifier | A gate covering the fix and listing every check as passed proves it. Otherwise `shots` with `prove_by` waits for `python3 tools/verify_tickets.py prove ID` on clean main. New tickets close after review. Legacy tickets close directly (ADRs 0222 and 0371). |
+| Visual change | Verifier | At `shots`, judge the whole result against the request. Pass with pictures moves to independent review, then `user`, failure to `fixing`, unclear pictures need a retake. |
 | Live check or a judgment pictures cannot provide | Coordinator | `live` when needed. Only an explicit dated user decision permits `stage ID ask-user --why=...` from landed shots or live (ADR 0294). |
 | Awaiting the user at `user` | Coordinator applies acceptance | Done closes, Broken reopens with the user's words, Skip leaves it pending. |
 | Waiting on a user decision | Owner | `block ID --question=...` clears the stage. Record the answer, unblock and assign the next action together. |
+
+Existing tickets without `verification` retain their former workflow. For older bugs and map edits follow
+[ADR 0370](../adr/0370-route-new-bugs-and-map-edits-by-the-evidence-needed.md). Keep the user’s final check
+or record the landed root cause and grounds for confident closure. File a fresh recurrence if it returns.
+Never remove a new ticket’s verification field.
 
 Use [the board](../manual/status-board.md) for questions and acceptance. A message acknowledgment records
 reading. Applying the answer on a branch and landing the record updates shared state. Done and superseded

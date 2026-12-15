@@ -7,6 +7,18 @@ checked: 2026-10-30
 Policy: [AGENTS.md, Verify](../../AGENTS.md#verify). Machine limits (slots, jobs, niceness):
 [store-and-machine.md](store-and-machine.md). Every Godot run goes through `run.sh` / `tools/godot_slot.sh`.
 
+## Choosing tests for a ticket
+
+- Start with the smallest deterministic behaviour test that catches the original failure and protects an existing caller.
+  Prefer tiny synthetic inputs, no network and no bake. Show that the test distinguishes a broken case from a working one.
+  Keep a focused rerun in seconds where feasible. Record the command, result, input and elapsed time.
+- For a format change, migration, shared API, rendering, concurrency or performance risk, exercise the producer and consumer
+  together. Include restart, boundary or fault cases relevant to the risk. Use representative measurement, replay or
+  whole-room capture where a unit test cannot answer the question. Batch expensive checks and reuse proof for the same revision.
+- Name that deeper check during refinement or explain why it adds little. At completion the reviewer inspects the tests for
+  missing assertions, accidental passes and regressions in existing behaviour. Keep rule assertions independent of today's map.
+  Preserve the normal gate and package checks. A focused rerun has a different scope.
+
 ## quick_gate.sh (the worker's one gate)
 
 **For**: all a session runs before a hand-over: JSON parses, every script compiles, the Python modules the change
