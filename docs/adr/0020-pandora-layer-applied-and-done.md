@@ -20,7 +20,7 @@ regeneration is a deliberate act followed by a review of the hand edits it would
 A recommendation that freezes zones blocks the hand edits that improve on it.
 
 ## Consequences
-Supersedes [0004](0004-follow-pandora-layout.md); heights still follow [0005](0005-pandora-z-is-an-order.md).
+Supersedes [0004](archive/0004-follow-pandora-layout.md); heights still follow [0005](0005-pandora-z-is-an-order.md).
 
 ## Sources
 The coordinator's notes, 2026-10-21; docs/decisions/current-project-decisions.md "Overlays, readings and the land".

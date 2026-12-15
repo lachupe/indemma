@@ -14,18 +14,15 @@ rules only. Procedures are skills, commands are the manual, and task state lives
    accepted design. Follow supersession links, including partial reversals. The latest explicit user decision
    governs intent. Code and [contracts](docs/contracts/README.md) show current behavior. If they differ, name
    the gap and check it against the request. A summary, handover, proposal or old owner cannot change a decision.
-3. Record changed user decisions with the original words in an [ADR](docs/adr/INDEX.md#how-to-add-an-adr)
-   in the same landing. Link the ticket and update any affected [standing summary](docs/decisions/current-project-decisions.md).
-   Keep the earlier ADR and mark supersession. See [ticket refinement](docs/agents/issue-tracker.md).
+3. Record changed decisions in an [ADR](docs/adr/INDEX.md#how-to-add-an-adr) with the implementation.
+   Cite the source and preserve exact wording where it determines scope. Keep personal commentary and raw prompts
+   out of guides. Link the ticket, update the [standing summary](docs/decisions/current-project-decisions.md)
+   and archive fully replaced decisions. See [ticket refinement](docs/agents/issue-tracker.md).
 4. Read the matching procedure in `.claude/skills/<name>/SKILL.md` (linked as `.agents/skills/<name>`).
    [Roles](docs/agent-workflow.md), [commands](docs/manual/README.md) and [terms](CONTEXT.md) are on demand.
    Use fff when available for this checkout, naming the folder, otherwise search explicit paths.
 
 ## Principles
-
-The user's rules, with the reason; each came from a day that went wrong.
-
-The user, 2026-12-05: "Setup a general rule - no comments in the code." and "Do not quick fi, solve the root cause."
 
 - **No comments in the code.** Write none in code (GDScript, Python, shell, shaders, tests); delete the ones in code you
   change. The why goes in the commit message, the ticket, the ADR or `docs/`; names say the what. Only lines a tool reads
@@ -81,8 +78,7 @@ The user, 2026-12-05: "Setup a general rule - no comments in the code." and "Do 
   ([game messages](docs/current/game-messages.md#the-sources-and-the-census)). `data/mobs/mobs.json` is the mob database.
 - A new kind of data from MMapper is wired end to end in the same change: the client decodes it and exposes it, with
   labelled stub handlers where nothing uses it yet, never a package the client silently drops.
-- MUME community data (the wiki, player-kept lists, MumeDB) may be imported without a licence hunt (the user, "This is
-  a freeware"); record the source URL and fetch date beside the data. Commercial packs are not community data.
+- MUME community data (the wiki, player-kept lists, MumeDB) may be imported without a licence hunt; record the source URL and fetch date beside the data. Commercial packs are not community data.
 - Record asset provenance; flag redistribution limits before committing a pack (the user checks licensing). Models:
   [model process](docs/current/model-process.md); catalogues, reuse first: [catalogue index](docs/current/assets-and-models.md#catalogues).
 - Use the [repository and storage guide](docs/manual/store-and-machine.md#where-a-file-goes) and skill
@@ -115,6 +111,6 @@ The user, 2026-12-05: "Setup a general rule - no comments in the code." and "Do 
   [the checklist](docs/COORDINATOR.md) after every compaction).
 - No ticket reaches the user unchecked. Judge room changes on the WHOLE room. Tools-only changes close on proof under ADR 0222 (skill
   indemma-verify-tickets). Every ticket in flight has a pipeline stage ([pipeline](docs/tasks/pipeline.md)).
-- Commit as `lachupe@gmail.com`. The CHANGELOG entry comes from a `Changelog:` trailer via `land.sh`; never edit
+- Check the project Git identity with `git config user.email` before committing. The CHANGELOG entry comes from a `Changelog:` trailer via `land.sh`; never edit
   `CHANGELOG.md` on a branch.
 - `data/overlays/found.json` has one designated writer; never write `data/world_overlay.json` from a worktree.

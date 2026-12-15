@@ -253,9 +253,9 @@ The standing rules behind the skill indemma-run-batch (moved from AGENTS.md, 202
 - Follow the [stage and evidence table](../agents/issue-tracker.md#evidence-and-closure). The landing routes
   test-only work to gate proof or `prove_by`. Use `capture --queue` for the oldest pending picture batch.
   A full `capture --stage=shots` is an explicit backlog pass.
-- **No ticket reaches the user unchecked** (the user, 2026-11-14: "shitload of broken stuff after the checking of done
-  tickets"; "add checking if the fix really works"): after each package `python3 tools/verify_tickets.py capture --queue`,
-  a verifier agent judges every picture (see "Screenshot check"). Never mark a map edit verified from a green gate.
+- **Verify each ticket before acceptance.** Run the appropriate check from the table above. For visual work,
+  run `python3 tools/verify_tickets.py capture --queue` after each package.
+  A verifier judges each picture (see "Screenshot check"). Never mark a map edit verified from a green gate.
 - **The WHOLE room** (the user, 2026-11-15, after MAPEDIT.800 passed with one odd wall and a grey floor): every side, the
   floor and the look against the user's words, by the worker before staging and by the verifier. A ticket closed as a side
   effect of a code rule stays `fixing` until its own picture.
@@ -294,5 +294,5 @@ it prints the hand-over line: branch, SHA, gate line, reds shared
 with main, what is left, and the notes: `NEEDS BAKE` (the checks of the baked world that wait for the package's bake: the
 plain gate passes with them when `bake/needs.py` says the branch needs the bake) and `CONTAINS` (another unlanded branch
 merged into this one). **See** on a fresh worktree: `FAIL: no gate record for HEAD ...: run tools/quick_gate.sh`.
-**Traps**: commit as `lachupe@gmail.com`, stage named files, put reason, result and the unverified parts in the commit
+**Traps**: check the project Git identity, stage named files, put reason, result and the unverified parts in the commit
 body, and never push main yourself.

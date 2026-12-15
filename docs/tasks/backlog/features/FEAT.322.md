@@ -28,7 +28,7 @@ for), `bake/side_kits.py` (`parapet()` lays the module row instead of the plain 
 (the game's parapet fallback, deleted once the bake lays it), `src/runtime/rooms/room_plinths.gd` (the wall's mass under a walk).
 Models: [model requests](../../../model-requests.md) rows `module:battlement-crown-numenorean`, `module:battlement-corner-numenorean`,
 `module:battlement-mannish-ruined`, `module:breastwork-timber-stakes`; prompts in
-[batch battlements](../../../image-batches/2026-11-19-battlements.md).
+[batch battlements](https://github.com/lachupe/indemma-knowledge/blob/ba1e0ec84869100e40752a91cf72d4dbe1108336/generations/image-batches/2026-11-19-battlements.md).
 
 Linked: MAPEDIT.619 (116945), MAPEDIT.683 (5047/5046, the old castle of the Lone-lands), MAPEDIT.714 and 715 (Tower at the Gate);
 FIX.71 and FIX.441 (the wall-top rule and its low plain course, done), FIX.446 (client leftovers: the wall top is still decided by
@@ -219,7 +219,7 @@ before hand-over. Visual acceptance by the user.
   able to use generated models just as rooms. For example rockspire model generated today has a flat opening top. We can
   just place room playable space there and call it a day." So: before building wall-walk/tower-top pieces, check whether
   a whole generated model (a tower, the rockspire, a fort) can carry the room's playable space on its own flat top, the
-  way special objects (FEAT.287) seats rooms on models. The 4-model picture batch (docs/image-batches/2026-11-19-battlements.md)
+  way special objects (FEAT.287) seats rooms on models. The 4-model picture batch (indemma-knowledge generations/image-batches/2026-11-19-battlements.md)
   is not rendered until then.
 
 ## Decisions 2026-12-01

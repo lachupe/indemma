@@ -43,7 +43,7 @@ Rules for every row:
 - At most two workers and one adviser at once ([how it is counted](#fresh-sub-sessions)), each on the goal's critical path; permission to use more CPU is no reason for more.
 - A worker that hits a usage limit or outgrows its brief commits WIP and a state note; a fresh worker continues from it, never a resume.
 - Brief like a peer: goal, what is ruled out, the files, acceptance and checks; ask for a compact result.
-- Exception (the user, 2026-11-14: "most fixes and mapedits covered asap"): the coordinator may run a few independent
+- The coordinator may run a few independent
   tickets in parallel, each in its own worktree and branch.
 - A design call that would stop a ticket goes to a Fable adviser (model `fable`); its answer stands, recorded in the
   ticket as "decided by Fable, DATE", and the user may overturn it. Model choice is no requirement; an unavailable
@@ -75,11 +75,8 @@ and indemma-start-session after any compaction.
 
 ### Fresh sub-sessions
 
-The user, 2026-12-04 ([ADR 0253](adr/0253-every-session-hands-self-contained-work-to-fresh-sub-sessions.md)): "all sessions
-should look for creation of fresh agent subsessions with clean context (fresh initialized), which can work on a task for
-some time and then pass the results back. Workers model should be well selected." It makes the table above a duty of every
-role, a long-lived one included, and keeps principles 3 and 4: a fresh agent starts small, so the piece costs its own
-length, not the parent's.
+Consider a fresh session for independent work within the role limits above. [ADR 0253](adr/0253-every-session-hands-self-contained-work-to-fresh-sub-sessions.md)
+records the original request and proposed amendments. The amendments await approval.
 
 **Hand out** a piece that is self-contained, has a result that can be checked, and whose working output this session does
 not need: a tool or probe branch, a known-cause fix, a review, a bisect or an A/B on a clean worktree, a measurement, a

@@ -490,10 +490,7 @@ Each world file's final writer is `recipe.world_file()` (`TAIL_FILES`).
   and `verified.json` last; a half-placed world has no stamp, and `tools/store_check.py world-pending` refuses it.
 - **12**: `tools/store.sh push`.
 
-## 4. Why is it so complicated?
-
-The user, 2026-12-13: "Why is it so complicated?? Do we really need this like it is??" Here is each source of complexity,
-why it exists today, and whether it is still needed.
+## 4. Stage dependencies and remaining migrations
 
 | Source | Why it exists | Still needed? |
 |---|---|---|

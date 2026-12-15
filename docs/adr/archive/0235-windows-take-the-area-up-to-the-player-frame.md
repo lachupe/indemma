@@ -1,5 +1,5 @@
 # 0235 — Windows take the area up to the player's frame; the inventory fills most of it
-Status: superseded by 0344
+Status: superseded by [0344](../0344-core-hud-keeps-room-awareness-visible.md)
 Date: 2026-12-03   Decided by: the user (via the coordinator)
 Tags: ui, hud   Tickets: FEAT.475
 

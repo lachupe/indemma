@@ -4,7 +4,6 @@ Date: 2026-12-10   Decided by: the user
 Tags: props, gems   Tickets: MAPEDIT.1182
 
 ## The user's words
-> Wtf?
 > Any prop should be usable anywhere.
 
 ## Context

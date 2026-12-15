@@ -14,6 +14,24 @@ import status
 
 
 class SessionBrief(unittest.TestCase):
+    def test_old_ticket_follows_archive_and_partial_replacements(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            adr = root / "docs/adr"
+            archive = adr / "archive"
+            archive.mkdir(parents=True)
+            (archive / "README.md").write_text("- [0001 — old](0001-old.md) · superseded by 0002 · current\n")
+            (archive / "0001-old.md").write_text("Tickets: FIX.10\n")
+            (adr / "INDEX.md").write_text(
+                "- [0002 — split](0002-split.md) · accepted, revised in part by 0003, 0004 · ui\n"
+                "- [0003 — first](0003-first.md) · accepted · ui\n"
+                "- [0004 — second](0004-second.md) · accepted · ui\n")
+            for ticket, text in [("FIX.10", ""), ("FIX.11", str((archive / "0001-old.md").relative_to(root)))]:
+                lines = session_brief.decisions(root, ticket, text)
+                self.assertEqual(len(lines), 4)
+                self.assertIn("archive/0001-old.md", lines[0])
+                self.assertIn("0004-second.md", lines[-1])
+
     def test_uses_board_membership_and_follows_supersession(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

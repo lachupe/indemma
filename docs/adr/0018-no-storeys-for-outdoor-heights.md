@@ -1,10 +1,7 @@
 # 0018 — Raise or lower an outdoor room by land or hand elevation, never by a storey
-Status: superseded by [0203](0203-outdoor-up-down-rooms-that-are-truly-stacked-may-sit-on-a-storey.md) (only for truly stacked up/down rooms; land or hand elevation for height stands)
+Status: accepted in part, superseded in part by [0203](0203-outdoor-up-down-rooms-that-are-truly-stacked-may-sit-on-a-storey.md) (only for truly stacked up/down rooms; land or hand elevation for height stands)
 Date: 2026-10-16   Decided by: the user
 Tags: heights, layout, land   Tickets: MAPEDIT.45
-
-## The user's words
-> Wtf happened with the ledge?
 
 ## Context
 In MAPEDIT.45 round 4, rooms 8237-8239 put one storey up vanished when seen from the trail below, and the Ledge 8207

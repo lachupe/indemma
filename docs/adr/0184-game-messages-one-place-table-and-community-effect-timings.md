@@ -1,5 +1,5 @@
 # 0184 — Game messages: one place table decides where each is shown; the community timer tables may be copied as they are
-Status: accepted
+Status: accepted, revised in part by 0213
 Date: 2026-11-30   Decided by: the user (the copy), the user via the coordinator (the table and its rules, Fable's review)
 Tags: hud, ui, protocol   Tickets: FEAT.419, FEAT.412
 

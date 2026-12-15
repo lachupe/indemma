@@ -38,7 +38,7 @@ a design's dated status before treating it as accepted. Shared working policy is
   HUD/powwow proposals) lives outside the repo in the archive beside the checkout (README there); old
   paths resolve at the git tag `docs-archive-2026-10-21`. The design docs that `docs/current/` replaced
   resolve at `docs-archive-d6`.
-- [Setup review](reviews/2026-10-12-project-setup.md): measured findings and proposed
+- [Historical setup review](history/2026-10-12-project-setup.md): measured findings and proposed
   backlog migration, architecture extractions and test improvements.
 
 Refresh structural facts with `python3 tools/project_audit.py` (`--json` for saved

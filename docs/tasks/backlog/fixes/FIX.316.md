@@ -20,9 +20,8 @@ Request (the user, 2026-10-28): "Analyse bake and rendering code of mume for bug
 found a bug, write it down", then "add a ticket for the bugs found in the session".
 
 A static review read the code without running it (no Godot, no bakes, no tests): 9 reviewers over 9 slices of the bake
-and the client's rendering at main e23a405a6. It found 28 bugs: 9 medium, 19 low, none high. Each entry in
-[the report](../../bug-sweep-2026-10-28/report-indemma.md) has what, the failing input, a fix and the coverage per slice;
-line numbers are e23a405a6's. "confirmed" means the reviewer traced a concrete input through the code to the wrong
+and the client's rendering at main e23a405a6. It found 28 bugs: 9 medium, 19 low, none high. The [archived client report](#decisions-and-evidence)
+lists the failing inputs, fixes and coverage per slice. The line numbers are e23a405a6's. "confirmed" means the reviewer traced a concrete input through the code to the wrong
 result; "likely" and "possible" need a reproduction before a fix. WB-2 and PS-2 were checked again by hand and hold.
 
 A second sweep read the code the mapper branch `db/frontend-protocol-impl` (36265ebe) adds over upstream: 39 bugs,
@@ -69,7 +68,7 @@ A second sweep read the code the mapper branch `db/frontend-protocol-impl` (3626
 ### the mapper branch (`db/frontend-protocol-impl` @ 36265ebe)
 
 The code the branch adds over upstream, the MUME mapper (merge-base 6a0ae0ec, 89 files, +20.8k lines; the tests read as
-evidence of intent): 39 bugs, 1 high, 19 medium, 19 low. Every entry: [report-mmapper.md](../../bug-sweep-2026-10-28/report-mmapper.md).
+evidence of intent): 39 bugs, 1 high, 19 medium, 19 low. See the [archived mapper report](#decisions-and-evidence).
 
 MS-1 first, checked again by hand: nothing in MMapper's `src/` handles QWebSocketServer's origin authentication and Qt
 accepts every origin by default, so a web page the player opens can connect to the loopback port, read the session and,
@@ -152,8 +151,10 @@ a look on the real GPU. MMapper fixes: its Qt tests, built as MMapper's AGENTS.m
 
 ## Decisions and evidence
 
-- Report with every entry and the coverage per slice: [report-indemma.md](../../bug-sweep-2026-10-28/report-indemma.md).
-- MMapper report, same method (9 slices, 24 minutes, about 1.34M tokens): [report-mmapper.md](../../bug-sweep-2026-10-28/report-mmapper.md).
+- Both reports are in the client repository at `3adc253a8daa`, under `docs/tasks/bug-sweep-2026-10-28/`.
+  Run `git show REV:PATH` with that revision, directory and filename.
+  - `report-mume3d.md` covers the client and bake.
+  - `report-mmapper.md` covers MMapper (9 slices, 24 minutes, about 1.34M tokens).
 - Method: one reviewer per slice, read-only, each finding written to disk the moment it was confirmed (the user's ask,
   in case the token budget ended early). Slices: bake files vs the client's readers, terrain mesh and shader, planes
   stage, surface solve, map window and presentation, water bake, room view and local spaces, bake driver and story

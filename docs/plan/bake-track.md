@@ -4,18 +4,9 @@ checked: 2026-12-13
 ---
 # The Bake track
 
-One document every session and worker on the bake reads: the goal, the rules, who owns what, where each step stands, what is
-cleaned up, and where a worker's part is. Held by the Bake reshaping session; each owner marks its own rows on the branch that
-makes them true.
-
-The user, 2026-12-11: "Ok, can we have a proper Bake track, with goals set and sort of main topics marked. Also with the current
-status collected. I want the sessions to come together and first of all clean their shit and slop up. Then I want to have a clear
-baking, where no sudden files show up, where the steps work. And the status of migrations and work is properly tracked. every
-worker knows the rules, the goal and where his part of work is."
-
-The user, 2026-12-10, on what belongs here: "Take all bake tickets and place them in an extra track. Do not mix them with the rest
-of FIX'es, PERF or feature tickets. I mean, bugs are to be handled with the rest, but i talk about user facing bugs, not orga or
-process which we can work around." A bug a player can see stays with its group in [goals.md](goals.md).
+This plan tracks bake work, owners, migration status and verification. Each owner updates the rows
+affected by their change. Keep tooling and process changes here. Player-visible bugs stay with their
+group in [goals](goals.md), including bugs fixed in the bake.
 
 ## 1. The goal
 

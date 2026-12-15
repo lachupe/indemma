@@ -19,7 +19,7 @@ On a cave way on flat ground: "At least a hump, preferably a proper rock formati
 The funnel ignored the exit's direction and looked bad on most caves.
 
 ## Consequences
-Supersedes [0040](0040-cave-way-rimmed-hole.md). A gate in a mountainside follows [0082](0082-mountain-gates-are-entrances.md).
+Supersedes [0040](archive/0040-cave-way-rimmed-hole.md). A gate in a mountainside follows [0082](0082-mountain-gates-are-entrances.md).
 
 ## Sources
 The coordinator's notes, 2026-11-10 (via the Discussions session).

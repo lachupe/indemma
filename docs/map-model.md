@@ -1,19 +1,18 @@
 ---
 status: current
-checked: 2026-10-30
+checked: 2026-12-15
 ---
-# How Indemma draws an MMapper map
+# How Indemma draws the map
 
-For anyone who knows MMapper's maps and wonders why the 3D world stands rooms somewhere else, draws some of them
-small, or puts a cave behind a doorway. Short on purpose; the current-state doc it summarises is `docs/current/map-layout.md`
-("Frames and local spaces": spaces, frames, miniatures, instances; "Rooms as rectangles"). Copied into every
-release as `MAP-MODEL.md` (`tools/release/build.sh`).
+The map seed in `data/map/` defines the rooms, exits, descriptions, flags and grid coordinates.
+A map exported from MMapper is an input to the import process. Both the client and the world bake
+read the seed. The release includes this guide as `MAP-MODEL.md`.
 
-## 1. What stays MMapper's
+## 1. Grid and 3D layout
 
-The map file (`adra.xml`) is the truth for **which rooms and exits there are**, their names, descriptions, terrain and
-flags. Indemma never writes it. The minimap and the large map keep MMapper's own grid: every room on its own
-MMapper cell. Only the 3D world is laid out anew.
+The grid locates rooms on the map. The 3D layout can adjust their positions, sizes and heights to
+represent the places described in the text. A connection to a separate MMapper identifies the
+player's room by server ID.
 
 ## 2. A room is a rectangle, not a cell
 
@@ -30,14 +29,13 @@ So rooms can be:
 - **stretched**: one room over two or three cells (a long hall, a balcony along a house).
 - **stacked**: a room a storey over or under another (a room beneath a trail, a ledge below a crossing).
 
-The minimap does not follow any of this: it stays on MMapper's grid.
+The minimap does not follow any of this: it uses the seed grid.
 
 ## 3. Heights: storeys and the land
 
 Indoors, rooms stand on storeys (4.6 units each). Outdoors they stand on **the land**, a heightmap baked from the
-room descriptions ("a steep climb", "the peak"), MMapper's ups and downs, the user's Pandora map and Arda's elevation
-data. The bake (`tools/world_bake.py`) is run by hand after layout changes; until then moved rooms stand on the old
-land. A room may be **raised** above its land where its words or its ways say so. The client reads the land one cell
+room descriptions, exit directions, layout references and Arda elevation data. Layout changes that
+affect the terrain take effect after the next bake. A room may be **raised** above its land where its words or its ways say so. The client reads the land one cell
 at a time, so rooms that share a cell share its land.
 
 ## 4. Spaces: places drawn as one thing
@@ -65,36 +63,11 @@ halls, the Old Castle), entered through its portal. A room's position is always 
 instance can be moved without touching the world. Some groups of the world are laid out together and placed as one (their ids start with `patch:`: a town,
 Goblin-town), still in the world's frame.
 
-## 6. Layers: who decides what
+## 6. Layers and corrections
 
-What the game draws is MMapper's map with **overlay layers** on top, each able to say a room's position, size, sky,
-climb, ways, props and more. Later layers win; the user's own overlay (edited in the game) wins over all.
+Overlays add positions, sizes, surfaces and objects to the seed. Some layers come from automated
+analysis of room descriptions, others from reviewed edits. The bake turns the combined inputs
+into world data for the client. Room details show the source of individual adjustments.
 
-**Written by a hand** (the user, or Claude on the user's word, through `tools/place_by_hand.py` and direct edits):
-
-- `data/overlays/layout_hand.json`: positions and sizes, spaces with their anchor and footprint, an exit's spot. The main
-  hand layer.
-- `data/overlays/readings.json`: corrections to what the readings decided.
-- `regions.json`, `sea_sides_hand.json`, `survey_curated.json`, `data/world/relief_hand.json`: smaller hand files.
-- the user's overlay: the game's own editor (`docs/current/editor-and-map-edits.md`).
-
-**Made by tools, never edited by hand** (run again after a change, the result reviewed and committed):
-
-- `found.json`: what the rules found: the spaces, their models' cells, the spots their ways are seated on. The
-  lowest layer. `tools/found_refresh.sh` keeps it current.
-- `readings_*.json`: what the room descriptions say, read by models and turned into sides, props, water, skies,
-  ceilings, climbs, ways, light, materials.
-- `pandora.json`, `pandora_surface.json`: places laid out from the user's 2015 Pandora map (`tools/pandora_place.py`).
-- `relief_climbs.json`, `relief_scale.json`: the relief reading's climbs and scale.
-
-**Baked, pure precomputed data for drawing**: `data/world/height.bin`, `classes.bin`, `ground.bin`, `world.json` (the
-land), and `relief.json` (the reading the bake reads); the terrain facts are `terrain_fact` pieces of the store, no file.
-
-The room details window shows, for every field, its value and the layer or hand edit that decided
-it; a value that is only MMapper's own, or a standing rule's, shows no source.
-
-## 7. Editing the map, in practice
-
-A request ("8559 and 8560 belong in the empty cell west of 8501") becomes a ticket in `docs/tasks/backlog/mapedits/`,
-then hand lines in `spaces.json` with the request as their evidence, then the generated layers made again, then a
-bake if heights change, then a look in the game. `docs/mapedit-requests.md` has the workflow.
+To report a discrepancy, view the affected room and enter `#createticket` followed by a description.
+The report includes the room context. It does not change the map.

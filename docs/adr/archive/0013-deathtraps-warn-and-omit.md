@@ -1,5 +1,5 @@
 # 0013 — Death-trap entrances are drawn as warnings; death-trap rooms are omitted
-Status: superseded by [0081](0081-deathtrap-hard-override.md)
+Status: superseded by [0081](../0081-deathtrap-hard-override.md)
 Date: 2026-10-12 (carried forward; first date not recorded)   Decided by: the user
 Tags: deathtraps, rooms
 

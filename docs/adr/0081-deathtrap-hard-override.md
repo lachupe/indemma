@@ -22,7 +22,7 @@ rule, not per room. The skull post stays on death traps.
 The red brick plate looked like a broken tile.
 
 ## Consequences
-Supersedes [0013](0013-deathtraps-warn-and-omit.md). Death-trap drops are deep ([0053](0053-land-follows-passability.md)).
+Supersedes [0013](archive/0013-deathtraps-warn-and-omit.md). Death-trap drops are deep ([0053](0053-land-follows-passability.md)).
 
 ## Sources
 The coordinator's notes, 2026-11-22.

@@ -1,5 +1,5 @@
 # 0201 — A yes the user gave, passed on by another session of theirs, counts
-Status: accepted
+Status: accepted, revised in part by 0366 (transport)
 Date: 2026-12-01   Decided by: the user via the coordinator
 Tags: process, channel
 

@@ -10,10 +10,15 @@ def decisions(root: Path, ident: str, text: str) -> list[str]:
     folder = root / "docs/adr"
     index = (folder / "INDEX.md").read_text()
     entries = {m[1]: line for line in index.splitlines() if (m := adr_index.ENTRY.match(line))}
-    numbers = set(re.findall(r"\badr/(\d{4})-", text, re.I))
+    archive = folder / "archive/README.md"
+    if archive.is_file():
+        for line in archive.read_text().splitlines():
+            if match := adr_index.ENTRY.match(line):
+                entries[match[1]] = line.split(" · current ", 1)[0].replace("](", "](archive/", 1)
+    numbers = set(re.findall(r"\badr/(?:archive/)?(\d{4})-", text, re.I))
     for group in re.findall(r"\bADRs?[ .-]+(\d{4}\b(?:(?:,\s*(?:and\s+)?|\s+and\s+|/)\d{4}\b)*)", text, re.I):
         numbers.update(re.findall(r"\d{4}", group))
-    for path in folder.glob("[0-9][0-9][0-9][0-9]-*.md"):
+    for path in folder.rglob("[0-9][0-9][0-9][0-9]-*.md"):
         for line in path.read_text().splitlines():
             if line.startswith("## "):
                 break
@@ -22,7 +27,7 @@ def decisions(root: Path, ident: str, text: str) -> list[str]:
                 break
     pending = list(numbers)
     while pending:
-        for successor in re.findall(r"superseded (?:in part )?by (\d{4})", entries.get(pending.pop(), "")):
+        for successor in adr_index.successors(entries.get(pending.pop(), "")):
             if successor not in numbers:
                 numbers.add(successor)
                 pending.append(successor)

@@ -1,5 +1,5 @@
 # 0004 — Where the Pandora map has the rooms, follow its layout
-Status: superseded by [0020](0020-pandora-layer-applied-and-done.md)
+Status: superseded by [0020](../0020-pandora-layer-applied-and-done.md)
 Date: 2026-10-02   Decided by: the user
 Tags: layout, pandora, mountains
 
@@ -20,11 +20,11 @@ the Troll Warrens and Moria were placed. MMapper's grid file stays untouched; th
 cannot draw. Exception: the Redhorn Pass is flat on both maps and keeps the grid.
 
 ## Why
-It was the user's request from the start; a proxy measure ("lines saved") had replaced it ([0006](0006-pass-on-the-users-ask.md)).
+It was the user's request from the start; a proxy measure ("lines saved") had replaced it ([0006](../0006-pass-on-the-users-ask.md)).
 
 ## Consequences
-Pandora became a layer of applied offsets. Its heights are handled by [0005](0005-pandora-z-is-an-order.md). Later decisions made
-readings and hand moves win over it ([0008](0008-readings-override-pandora.md), [0020](0020-pandora-layer-applied-and-done.md)).
+Pandora became a layer of applied offsets. Its heights are handled by [0005](../0005-pandora-z-is-an-order.md). Later decisions made
+readings and hand moves win over it ([0008](../0008-readings-override-pandora.md), [0020](../0020-pandora-layer-applied-and-done.md)).
 
 ## Sources
 The coordinator's notes, 2026-10-02 and 2026-10-21.

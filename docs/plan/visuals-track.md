@@ -2,7 +2,7 @@
 
 Closing the visual gap between the live 3D world and atmospheric medieval RPG presentation (target reference: Market Square, Bree at twilight with warm amber lanterns, glowing windows, damp cobblestones, grounded half-timbered facades, and crisp contact shadows).
 
-The user, 2026-12-13: "Damn, how can we get game graphics closer to what we see here? What do we really miss?" -> "Please, add new track - improving visuals. And do a POC enabling your 1."
+Start with the lighting proof of concept in FEAT.609.
 
 ## Gaps measured against the target (2026-12-13)
 

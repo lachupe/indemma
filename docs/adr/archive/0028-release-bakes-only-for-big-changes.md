@@ -1,5 +1,5 @@
 # 0028 — Release bakes only for big changes, the nightly verifier, or on request
-Status: superseded by [0051](0051-batch-bakes-into-one-package.md)
+Status: superseded by [0051](../0051-batch-bakes-into-one-package.md)
 Date: 2026-10-29   Decided by: the user
 Tags: bake, landing, store
 

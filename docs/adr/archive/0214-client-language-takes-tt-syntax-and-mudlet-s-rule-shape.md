@@ -1,5 +1,5 @@
 # 0214 — Client language takes tt++ syntax and Mudlet's rule shape
-Status: superseded by 0302
+Status: superseded by [0302](../0302-the-client-language-stays-powwow-form-one-line-engine-in-the-libraries.md)
 Date: 2026-12-02   Decided by: the user (2026-12-02)
 Tags: input, ui, log   Tickets: FEAT.457, FEAT.456
 

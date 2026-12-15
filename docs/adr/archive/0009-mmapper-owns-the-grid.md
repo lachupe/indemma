@@ -1,5 +1,5 @@
 # 0009 — MMapper owns the integer grid and room graph; float layout lives in mume3d
-Status: superseded by 0170
+Status: superseded by [0170](../0170-mmapper-core-embedded-as-a-library-mume3d-owns-the-map.md)
 Date: 2026-10-12 (carried forward; first date not recorded)   Decided by: the user
 Tags: architecture, layout, mmapper
 
@@ -21,7 +21,7 @@ An MMapper float-layout experiment and an integer reshaper were tried as shortcu
 Not recorded beyond the split of responsibilities.
 
 ## Consequences
-See [0034](0034-one-mmapper-version.md) for the client's old text readings, and ADR [0002](0002-space-is-a-local-frame.md) for local frames.
+See [0034](../0034-one-mmapper-version.md) for the client's old text readings, and ADR [0002](../0002-space-is-a-local-frame.md) for local frames.
 
 ## Sources
 docs/decisions/current-project-decisions.md "Map truth, coordinates and editing" and "MUME boundary and durable state";

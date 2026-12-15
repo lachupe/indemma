@@ -7,8 +7,6 @@ Tags: ui, hud   Tickets: FEAT.475
 ## The user's words
 > Char seletion screen uses too big font imho, for example.
 
-> I want a clean, crisp interface with no bullshit and still great looks.
-
 The user, away, on hard calls: "fable is decider for complicated things". Question Q1 of the review is in FEAT.475's
 "Question for the user".
 

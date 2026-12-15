@@ -4,8 +4,6 @@ Date: 2026-11-14   Decided by: the user
 Tags: acceptance, tests, process
 
 ## The user's words
-> shitload of broken stuff after the checking of done tickets
-
 > add checking if the fix really works
 
 ## Decision
