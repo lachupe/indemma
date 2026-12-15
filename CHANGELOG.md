@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-15 — Fine ground adds scanned soil, gravel and stone grain to nearby streets.
+
 ## 2026-12-15 — Drag the main view with the left mouse button and use Reset view to return. Find room artwork under the minimap and room mode in the gear.
 
 ## 2026-12-15 — Cache cleanup defers while a bake or landing package holds the bake lock, including during Python steps.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-11 — Door openings stay clear of low tufts and stones from the sides beside them.
 
 ## 2026-12-11 — The room panel shows the room MUME describes (its name, description, exits, people and things) even where the map cannot place the character.
-
-## 2026-12-11 — The Halls of Mandos, where a dead character wakes, is a room of the map now, with the other rooms MUME puts a character in that no way leads to.
