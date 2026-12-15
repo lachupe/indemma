@@ -4,17 +4,18 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 1, gate 4, package 0, baking 0, shots 146, live 9, user 0 (160 in flight).
+Counts: fixing 1, gate 5, package 0, baking 0, shots 146, live 9, user 0 (161 in flight).
 
 ## fixing (1) — a worker is on it
 
 - [FEAT.207](../../docs/tasks/backlog/features/FEAT.207.md) The land bake re-bakes only what an edit reaches: a hand edit's impac… (open, P2) — bake/queue-followup-1215 — Bake reshaping is testing the reach of isolated one-room edits on different frames with PERF.79.
 
-## gate (4) — branch waiting for or in the quick gate
+## gate (5) — branch waiting for or in the quick gate
 
 - [PERF.98](../../docs/tasks/backlog/perf/PERF.98.md) House, entrance and landmark models load and draw first: they are see… (needs-verification, P1) — perf/98-miniature-shells — no note
-- [PERF.117](../../docs/tasks/backlog/perf/PERF.117.md) Prepare nearby terrain incrementally and share immutable side tile in… (needs-verification, P1) — perf/98-miniature-shells — no note
+- [PERF.117](../../docs/tasks/backlog/perf/PERF.117.md) Prepare nearby terrain incrementally and share immutable side tile in… (needs-verification, P1) — perf/117-side-facts — no note
 - [FIX.1166](../../docs/tasks/backlog/fixes/FIX.1166.md) Sound: Validate sound coverage in installed packs and measure the mix (open, P2) — fix/sound-mix-dec15 — no note
+- [FIX.1175](../../docs/tasks/backlog/fixes/FIX.1175.md) Show actionable landing requests and current Godot slot use on the bo… (open, P2) — fix/board-landing-waits — no note
 - [PERF.36](../../docs/tasks/backlog/perf/PERF.36.md) Baked room geometry as streamed tiles: one tile store and loader for… (open, P2) — perf/36-final-placements — no note
 
 ## package (0) — gated, waiting for the next landing package
