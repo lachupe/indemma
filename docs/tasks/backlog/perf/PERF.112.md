@@ -122,3 +122,10 @@ Updated 2026-12-15 CET. The adaptive slice is ready for integration. Frame budge
 and kit checks run headless. Check live behavior through the local release trace. Remaining
 work on this ticket includes fairness among late queues, ready wait ages, individual expensive
 jobs and measuring visible completion under sustained pressure. No GPU or live play claim.
+
+## Follow-up approved on 2026-12-15
+
+The user said “Ok, go as you planned, update the track first.” The adaptive budget and release
+trace landed at f0abedf036. First implement fairness within that allowance. Keep queue age,
+unused time and service cost visible. PERF.117 covers terrain and side preparation. PERF.118
+covers model read-ahead. See the [track](../../../plan/room-build-track.md#runtime-streaming).
