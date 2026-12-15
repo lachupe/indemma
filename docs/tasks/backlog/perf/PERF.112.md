@@ -6,6 +6,14 @@ priority: "P1"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
+verification: {"scenario": "Quiet catch-up yields immediately to input and combat and restores the regular ceiling as nearby work drains"}
+topic_plan: "docs/plan/room-build-track.md"
+fast_check: "frame_budget_smoke and room_ladder_smoke with pressure and deadline transitions"
+deep_check: "Match pack and settings on the Bree arrival, recording text latency and missing detail"
+implementers: ["01a27600-f831-7392-80c3-94078c569be0"]
+stage: "gate"
+branch: "perf/112-quiet-budget"
+assignment: {"session": "01a27600-f831-7392-80c3-94078c569be0", "machine": "archalpha", "started": "2026-12-15T23:47:26Z"}
 ---
 
 # PERF.112 — Share frame time fairly between loaded models, rooms and nearby terrain
@@ -140,3 +148,23 @@ GPU presentation and progress after walking into Bree remain unverified.
 ## Current work 2026-12-15
 
 Frame scheduling merged in `36ab3d552e`. Performance still needs the on-foot and return trips through Bree to check queue fairness, latency and visible progress.
+
+
+## Quiet scenery, 2026-12-16
+
+The user approved the adaptive quiet budget in ADR 0387. The two capped Play attempts
+recorded 656 and 627 clear arrival frames at 4 ms each. The largest room.props totals
+were 195.5 and 158.68 ms. These are aggregate frame costs across multiple operations
+on the older build. Both runs predate the final static slots in PERF.36.
+
+## Acceptance
+
+- Use the selected FPS period and measured base work for quiet play. Allow at most 8 ms moving, 15 ms still and 20 ms still with substantial nearby work.
+- Preserve offline behavior, immediate traffic and danger limits, gradual recovery and the elapsed deadline.
+- Separate the final room stages with a chance to yield while preserving order and completion signals. Distinguish item preparation, placement, node work and final room work in traces.
+
+## Validation
+
+Check capped and uncapped states, exhaustion and priority changes in frame_budget_smoke.
+Exercise ordered completion and cancellation in room_ladder_smoke. Compare the same
+walk on the same pack after landing. Record time to visible detail and text delays.

@@ -527,7 +527,8 @@ func ladder_priority() -> int:
 func stream(delta: float) -> void:
 	var stepped: bool = stepped_now()
 	budget.target_held_usec = DrawReach.stream_target_usec()
-	budget.begin_frame(frame_mode(stepped), not stepped and reach_preload.standing_still(Time.get_ticks_msec()))
+	var nearby_count: int = pending.size() + local_spaces.spaces_waiting.size()
+	budget.begin_frame(frame_mode(stepped), not stepped and reach_preload.standing_still(Time.get_ticks_msec()), nearby_count)
 	if budget.play_turn.is_valid():
 		KitLoad.poll()
 	if budget.yield_scenery():
@@ -1505,35 +1506,44 @@ func finish_shell(view: MapRoomView, queue_props: bool = true) -> void:
 	if queue_props:
 		ladder.add_props(view)
 
-func props_piece(view: MapRoomView, piece: int) -> void:
+func props_piece(view: MapRoomView, stage: StringName) -> void:
 	var id: String = view.id
 	var timer: RoomPhases = view.phases
-	FrameBudget.begin(&"room.props", id)
-	if piece == 0:
-		MapProps.build(view, catalogue, overlay)
-	elif piece == 1:
-		GemStand.stand(view, catalogue); ZoneDressing.lay(view)
-		if timer != null: timer.lap(RoomPhases.PROPS)
-	else:
-		BridgeAbutment.build(view, catalogue)
-		if mobs != null:
-			mobs.build(view, catalogue)
-		LocalSpaceRoot.unstretch_by(view, catalogue.layout.dims_of(id), drawn_scale(id))
-		if view.miniature:
-			LocalSpaceRoot.quiet_labels(view, drawn_scale(id))
-		BridgeArch.settle(view, catalogue)
-		LavaPool.build(view, catalogue, overlay)
-		view.mark_rock()
-		IceCoat.coat(view, catalogue)
-		if timer != null: timer.lap(RoomPhases.FINISH)
-		MaterialLibrary.keep_under(view)
-		if timer != null:
-			timer.lap(RoomPhases.KEEP)
-			timer.note(id)
-			view.phases = null
-		if views.get(id) == view:
-			room_dressed.emit(id)
-	FrameBudget.end(&"room.props")
+	FrameBudget.begin(stage, id)
+	match stage:
+		&"room.props":
+			MapProps.build(view, catalogue, overlay)
+		&"room.gems":
+			GemStand.stand(view, catalogue)
+		&"room.zone":
+			ZoneDressing.lay(view)
+			if timer != null:
+				timer.lap(RoomPhases.PROPS)
+		&"room.occupants":
+			BridgeAbutment.build(view, catalogue)
+			if mobs != null:
+				mobs.build(view, catalogue)
+			LocalSpaceRoot.unstretch_by(view, catalogue.layout.dims_of(id), drawn_scale(id))
+			if view.miniature:
+				LocalSpaceRoot.quiet_labels(view, drawn_scale(id))
+		&"room.surfaces":
+			BridgeArch.settle(view, catalogue)
+			LavaPool.build(view, catalogue, overlay)
+			view.mark_rock()
+			IceCoat.coat(view, catalogue)
+			if timer != null:
+				timer.lap(RoomPhases.FINISH)
+		&"room.materials":
+			MaterialLibrary.keep_under(view)
+			if timer != null:
+				timer.lap(RoomPhases.KEEP)
+				timer.note(id)
+				view.phases = null
+			if views.get(id) == view:
+				FrameBudget.begin(&"room.dressed", id)
+				room_dressed.emit(id)
+				FrameBudget.end(&"room.dressed")
+	FrameBudget.end(stage)
 
 func renew_stand_ins(node: Node) -> bool:
 	if node is MapRoof:

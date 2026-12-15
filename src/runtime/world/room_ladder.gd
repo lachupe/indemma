@@ -2,7 +2,9 @@ class_name RoomLadder
 extends RefCounted
 
 
-const PROPS_PIECES: int = 3
+const PROP_STAGES: Array[StringName] = [
+	&"room.props", &"room.gems", &"room.zone", &"room.occupants", &"room.surfaces", &"room.materials",
+]
 const AHEAD_ORDER: float = 1.0e9
 const PIECE_WARN_USEC: int = 4000
 
@@ -192,8 +194,8 @@ func build_now(id: String, frame: StringName) -> MapRoomView:
 		pass
 	job.view.soil_near = null
 	window.finish_shell(job.view)
-	for piece: int in range(PROPS_PIECES):
-		window.props_piece(job.view, piece)
+	for stage: StringName in PROP_STAGES:
+		window.props_piece(job.view, stage)
 	job.view.rung = RoomRung.PROPS
 	return job.view
 
@@ -390,9 +392,9 @@ func _props_of(view: MapRoomView) -> void:
 	var key: int = view.get_instance_id()
 	var started: int = Time.get_ticks_usec()
 	var piece: int = _props_step[key]
-	window.props_piece(view, piece)
+	window.props_piece(view, PROP_STAGES[piece])
 	_note_piece(view.id, RoomRung.PROPS, started)
-	if piece + 1 >= PROPS_PIECES:
+	if piece + 1 >= PROP_STAGES.size():
 		view.rung = RoomRung.PROPS
 		_props.erase(key)
 		_props_step.erase(key)

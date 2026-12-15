@@ -12,7 +12,9 @@ the frame under ADR 0364. A zero allowance stops optional starts even for an old
 rate setting. The existing room and model caches own memory. Keep the world format and bake writers unchanged.
 
 1. PERF.112 (fair scheduling). Within the available time, prefer the current room and visible work. Let
-   other ready queues age into a turn, lend slack and drop obsolete requests. Measure waits and overruns.
+   other ready queues age into a turn, lend slack and drop obsolete requests.
+   On 16 December the user approved quiet walking, still and catch-up ceilings of 8, 15
+   and 20 ms under ADR 0387. Measure the room tasks separately. Measure waits and overruns.
 2. PERF.117 (terrain and side jobs). Prepare terrain incrementally, share stable side job inputs and
    measure the remaining cost of mask generation, rings, minimap and model callbacks. Aim for 1–3 ms
    between yields. Consider native code for measured CPU work that stays at runtime.
@@ -64,7 +66,7 @@ one-room edit comparison. The coordinator keeps these branches out of that compa
    edited room and its affected neighbours. Retain the same solver for live edits. Skip the search for a matching baked pose.
    The user confirmed this on 2026-12-15. Reuse the room queue, indexed readers, stamps and parallel shards.
    Compare a cold run, an unchanged run and a single edit in a private store.
-   Reconcile the older `perf/36-props` experiment against current inputs before reuse.
+   Keep the superseded prop row experiments held. The shared slot solver owns placement.
 3. **Warm-up and creation (PERF.36).** Derive a deduplicated model list from the actual placements in the arrival
    room and its nearest visible exits. Preserve the existing entrance priority (ADR 0329). Measure first playable
    frame, first real lamp, last visible replacement, bytes and cache eviction. Use the existing tile instance
