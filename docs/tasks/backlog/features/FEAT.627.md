@@ -1,7 +1,7 @@
 ---
 id: "FEAT.627"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -11,9 +11,12 @@ topic_plan: "self"
 fast_check: "Run test_status_reconcile.py and test_verification_routes.py on simulated clock and records."
 deep_check: "Replay intake, review, rejection, landing and dispatch across disposable repositories. Check duplicate suppression and fresh holds."
 implementers: ["01a278c6-5c3a-7ee2-9d43-c60a0f84d0cf"]
-stage: "gate"
+landed: "51dcb03f1fd9 2026-12-15"
+proven: "793362a84e55 2026-12-15 test_accept.py,test_agent_eval.py,test_fixes_trailer.py,test_status_reconcile.py,test_status_workers.py,test_tied_feed.py,test_verification_routes.py,test_verify_tickets.py"
+proof_landing: "51dcb03f1fd9 2026-12-15"
+stage: "live"
 branch: "feat/reconcile-dec15"
-assignment: {"session": "01a278c6-5c3a-7ee2-9d43-c60a0f84d0cf", "machine": "archalpha", "started": "2026-12-15T17:31:16Z"}
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.627"
 ---
 
 # FEAT.627 — Reconcile ticket assignments in the status service and return failed checks to the backlog
