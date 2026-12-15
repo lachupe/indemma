@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 1, gate 1, package 0, baking 0, shots 142, live 9, user 0 (153 in flight).
+Counts: fixing 1, gate 1, package 0, baking 0, shots 143, live 8, user 0 (153 in flight).
 
 ## fixing (1) — a worker is on it
 
@@ -22,7 +22,7 @@ none
 
 none
 
-## shots (142) — landed, awaiting picture verification or the recorded prove_by checks
+## shots (143) — landed, awaiting picture verification or the recorded prove_by checks
 
 - [FIX.1087](../../docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it… (needs-verification, P0) — fix/release-map-shape — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1090](../../docs/tasks/backlog/fixes/FIX.1090.md) place_people_drawn_smoke recomputed a face's kit with the GDScript mi… (needs-verification, P0) — fix/release-map-shape — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -125,6 +125,7 @@ none
 - [FEAT.613](../../docs/tasks/backlog/features/FEAT.613.md) Visuals 5: Town ground macro-variation, organic road/plaza borders an… (needs-verification, P2) — feat/visuals-356 — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.614](../../docs/tasks/backlog/features/FEAT.614.md) Visuals 6: Oblique 3/4 town camera framing and diagonal default yaw (needs-verification, P2) — feat/visuals-356 — landed 2026-12-13; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.619](../../docs/tasks/backlog/features/FEAT.619.md) Ship neutral starter aliases and bindings, keep personal files import… (needs-verification, P2) — feat/player-defaults — Landed in 0e9b5ae260. Check starter controls and the bindings editor, then verify imports, rebinding, reset and the real clipboard in play.
+- [FEAT.628](../../docs/tasks/backlog/features/FEAT.628.md) Pan the main view with left drag and simplify room controls (needs-verification, P2) — ui/view-pan-dec15 — Verifier · visual · Artwork sits under the right edge of the minimap and room mode is accessible through the gear · capture --queue
 - [FIX.245](../../docs/tasks/backlog/fixes/FIX.245.md) Props seeded from the map's frozen contents: loose objects left by pl… (needs-verification, P2) — no branch — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1042](../../docs/tasks/backlog/fixes/FIX.1042.md) way_placement_smoke red on main: a stale stacked-pair check and defau… (needs-verification, P2) — fix/1042-codex — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1059](../../docs/tasks/backlog/fixes/FIX.1059.md) One owner of 'this cell touches the true sea': the sea mask's three c… (needs-verification, P2) — fix/1059-codex — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -167,7 +168,7 @@ none
 - [FIX.949](../../docs/tasks/backlog/fixes/FIX.949.md) No closing piece in a door's opening: empty the door-opening ratchet (needs-verification, P3) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.990](../../docs/tasks/backlog/fixes/FIX.990.md) Piece store: drop kinds no step owns (needs-verification, P3) — fix/990-codex — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 
-## live (9) — awaiting a scenario, measurement, live check, review or user decision
+## live (8) — awaiting a scenario, measurement, live check, review or user decision
 
 - [FEAT.627](../../docs/tasks/backlog/features/FEAT.627.md) Reconcile ticket assignments in the status service and return failed… (needs-verification, P1) — fix/reconcile-issues-dec15 — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FEAT.627
 - [FIX.1158](../../docs/tasks/backlog/fixes/FIX.1158.md) Sound: keep the caster and target distinct for incoming spell directi… (needs-verification, P1) — fix/sound-pool-dec15 — Landed in 0e9b5ae260. Listen for incoming spell direction and impact, alerts during busy combat, and silence after cancelled casts. Listening remains open.
@@ -175,7 +176,6 @@ none
 - [PERF.119](../../docs/tasks/backlog/perf/PERF.119.md) Keep the worker quick gate near one minute and route broader tests to… (needs-verification, P1) — perf/one-minute-gate — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare PERF.119
 - [FEAT.625](../../docs/tasks/backlog/features/FEAT.625.md) Lighting and shadows — reconcile atmosphere, terrain, bounce light an… (needs-verification, P2) — feat/advanced-lighting — Coordinator · scenario · Switch presets and independent effects in Graphics, reopen and check active values, costs and dependencies.
 - [FEAT.626](../../docs/tasks/backlog/features/FEAT.626.md) Living atlas trial — preserve 3D relief and paint regional terrain be… (needs-verification, P2) — feat/atlas-terrain-dec15 — Coordinator · scenario · Atlas Off and Auto persist and respond live without changing overlays
-- [FEAT.628](../../docs/tasks/backlog/features/FEAT.628.md) Pan the main view with left drag and simplify room controls (needs-verification, P2) — ui/view-pan-dec15 — Coordinator · scenario · Left drag pans, clicks and other bindings still work, Reset view follows the character again
 - [FIX.1161](../../docs/tasks/backlog/fixes/FIX.1161.md) Sound: Trigger spell touches from confirmed outcomes and reset the mix (needs-verification, P2) — fix/sound-touch-dec15 — Sound lead to check tell clarity during black breath and baseline after reconnect in play. Darkness and hold need upstream confirmed outcomes.
 - [FIX.1164](../../docs/tasks/backlog/fixes/FIX.1164.md) Sound: Cancel delayed voices and expire them on schedule (needs-verification, P2) — fix/sound-pool-dec15 — Landed in 0e9b5ae260. Listen for incoming spell direction and impact, alerts during busy combat, and silence after cancelled casts. Listening remains open.
 
