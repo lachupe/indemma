@@ -1627,6 +1627,7 @@
   "bake.bake_inputs",
   "bake.bake_store_driver",
   "bake.held_over_drops",
+  "bake.land_exports",
   "bake.land_fixture",
   "bake.needles",
   "bake.needs",

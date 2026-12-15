@@ -197,7 +197,7 @@ def export(tx, got, say=print):
 
 
 STEP = Step(NAME, INPUTS, REACH, all_calls, compute, makers, export,
-            wakes=wakes, reads_piece=reads_piece, INDEXES=INDEXES)
+            wakes=wakes, reads_piece=reads_piece, INDEXES=INDEXES, field_outputs=(OUTPUT,))
 
 
 def main(argv=None):

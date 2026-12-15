@@ -215,7 +215,7 @@ def words(argv=None):
 
 
 STEP = Step(NAME, INPUTS, REACH, all_calls, compute, makers, export,
-            wakes=wakes, SKIPPABLE=SKIPPABLE, INDEXES=INDEXES)
+            wakes=wakes, SKIPPABLE=SKIPPABLE, INDEXES=INDEXES, field_outputs=(OUTPUT,))
 
 
 def main(argv=None):

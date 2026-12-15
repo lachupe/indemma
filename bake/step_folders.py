@@ -46,6 +46,7 @@ import shutil
 import subprocess
 import sys
 import time
+import tempfile
 
 from bake import recipe
 from bake.shared import common, found_layer, manifest, paths, reads
@@ -410,15 +411,22 @@ def _cache_listing(cache_dirs):
     return out
 
 
-def prepare(work, tag, argv=(), from_run=None):
+def prepare(work, tag, argv=(), from_run=None, *, reuse=False):
     """Step `tag`'s folder made anew: out/, tmp/, in/ linked (read-only), and what the work folder, data/, the store folder and any watched
     inputs hold now, for check(). A step outside the rule (the place) links nothing of a step release.sh left out (the verify of a trial --no-verify)."""
     work = os.path.abspath(work)
-    remove(work, tag)
     base = folder(work, tag)
     into = os.path.join(base, "in")
-    for name in ("out", "tmp", "in"):
-        os.makedirs(os.path.join(base, name))
+    with tempfile.TemporaryDirectory(dir=work) if reuse else contextlib.nullcontext() as saved:
+        if reuse:
+            _writable(os.path.join(base, "out"))
+            os.rename(os.path.join(base, "out"), os.path.join(saved, "out"))
+        remove(work, tag)
+        for name in ("out", "tmp", "in"):
+            os.makedirs(os.path.join(base, name))
+        if reuse:
+            previous = os.path.join(base, "tmp", "previous")
+            os.rename(os.path.join(saved, "out"), previous)
     watched = []
     committed = data_links(tag)
     for name, producer in sorted(links(tag).items()):
@@ -639,7 +647,7 @@ def _selected_map(argv, work):
     return _in_project(_flags(argv, work, ("map",)).get("map") or paths.map_path())
 
 
-def _sources(tag, argv, work):
+def _sources(tag, argv, work, previous=None):
     """One sum of what a step with `Code.sources` reads outside the store and its in/ (_command_arguments() and bake_inputs.INPUTS) and of
     its Code.data (None for a step with neither)."""
     code = _code(tag)
@@ -659,6 +667,8 @@ def _sources(tag, argv, work):
             sums["data:" + rel] = hashlib.sha256(json.dumps(_tree_sums(path), sort_keys=True).encode()).hexdigest()
         else:
             sums["data:" + rel] = file_sha(path) if os.path.isfile(path) else "missing"
+    if previous:
+        sums.update(previous)
     return hashlib.sha256(json.dumps(sums, sort_keys=True).encode()).hexdigest()
 
 
@@ -801,6 +811,10 @@ def why_not(work, tag, argv=None):
         return "a knob changed"
     if held.get("sources") != _sources(tag, _normalized(argv, work) if argv is not None else held["argv"], work):
         return "its sources changed (the map, data/ inputs or found.json)"
+    return _reuse_problem(work, tag, held)
+
+
+def _reuse_problem(work, tag, held, *, pieces=True):
     moved = ran_moved(tag, held)
     if moved:
         return moved
@@ -810,7 +824,7 @@ def why_not(work, tag, argv=None):
     wrote = _seqs(sorted(held["written"]))
     if held["written"] != wrote:
         return "piece kinds it wrote changed: %s" % ", ".join(sorted(k for k in wrote if wrote[k] != held["written"][k])[:4])
-    moved = _changed_inputs(tag, held["kinds"])
+    moved = _changed_inputs(tag, held["kinds"]) if pieces else []
     if moved:
         return "piece kinds it read changed: %s" % ", ".join(moved[:4])
     return _output_change(work, tag, held)
@@ -1120,6 +1134,29 @@ def wait_stopping(child, ready=None):
         raise
 
 
+def _export_change(work, tag):
+    from bake import land_exports
+    from bake.shared.store import Store
+    held = _done_record(work, tag)
+    if _reuse_problem(work, tag, held, pieces=False):
+        return None
+    with open(os.path.join(folder(work, tag), "out", "manifest.json")) as handle:
+        hand = json.load(handle)["inputs"].get(land_exports.HAND)
+    if not hand or held["sources"] != _sources(tag, held["argv"], work, {land_exports.HAND: hand}):
+        return None
+    with contextlib.closing(Store(paths.bake_store(), create=False)) as store:
+        plan = land_exports.plan(store.reader(), held, hand)
+    return (held, plan) if plan else None
+
+
+def _include_previous(record, held):
+    from bake.shared import step_record
+    for name in ("code", "data"):
+        step_record._merged_code(record[name], held[name])
+    record["reads"].extend(held["reads"])
+    record["transformers"] = sorted(set(record["transformers"]) | set(held["transformers"]))
+
+
 def run(tag, work, command, from_run=None, manual_from=None, recalculate=False):
     """Step `tag` in `work`: nothing when it is done, else prepare(), its command (its output into step.log), check(). The exit code.
     `manual_from` (release.sh --manual): a step before it that finished in this folder is taken as it is, the reason it would run printed."""
@@ -1142,8 +1179,11 @@ def run(tag, work, command, from_run=None, manual_from=None, recalculate=False):
             log.write(message + "\n")
         say(message)
         return 1
+    update = None
+    if tag in ("5", "7") and not (recalculate or from_run) and why.startswith("its sources changed"):
+        update = _export_change(work, tag)
     try:
-        prepare(work, tag, command, from_run)
+        prepare(work, tag, command, from_run, reuse=bool(update))
     except Broke as error:
         say(str(error))
         return 1
@@ -1178,7 +1218,11 @@ def run(tag, work, command, from_run=None, manual_from=None, recalculate=False):
             os.makedirs(slots, exist_ok=True)
             env["GODOT_SLOT_DIR"] = slots
     if code.entry and tag not in OUTSIDE:
-        command = launched(command, code.entry)
+        if update:
+            original = command
+            command = step_record.command("bake.land_exports", base, json.dumps(update[1]))
+        else:
+            command = launched(command, code.entry)
         env[step_record.ENV] = record_file
         env[step_record.NAMES] = json.dumps(step_names(work))
     if godot:
@@ -1194,6 +1238,9 @@ def run(tag, work, command, from_run=None, manual_from=None, recalculate=False):
     with open(os.path.join(base, LOG), "w") as log:
         returncode = wait_stopping(start_step(command, env=env, stdout=log, stderr=subprocess.STDOUT, cwd=manifest.PROJECT))
     ran = time.time() - began
+    if update and returncode == 76:
+        say("edge export requires the full calculation")
+        return run(tag, work, original)
     if returncode != 0:
         if tag not in OUTSIDE and os.path.isfile(os.path.join(base, BEFORE)):
             problems, _before = _outside_problems(work, tag)
@@ -1213,6 +1260,8 @@ def run(tag, work, command, from_run=None, manual_from=None, recalculate=False):
             return 1
         with open(record_file) as handle:
             record = json.load(handle)
+        if update:
+            _include_previous(record, update[0])
     try:
         check(work, tag, record, ran)
     except Broke as error:

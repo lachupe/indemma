@@ -56,6 +56,7 @@ class Step(NamedTuple):
     INDEXES: dict | None = None
     KINDS: tuple = ()
     RETIRED: tuple = ()
+    field_outputs: tuple = ()
 
 
 class Delta(NamedTuple):
@@ -99,12 +100,13 @@ def run(T, store, map_path, readings_dir=None, project=None, say=print, ingest=T
                     old.update((kind, key) for kind in getattr(T, "KINDS", ()) for key in tx.keys(kind))
             if calls:
                 old.update((kind, key) for kind in getattr(T, "RETIRED", ()) for key in tx.keys(kind))
+            tracked = getattr(T, "field_outputs", ())
             for (kind, key), value in sorted(produced.items()):
-                tx.put(kind, key, value, T.NAME)
+                tx.put(kind, key, value, T.NAME, fields=kind in tracked)
                 for call in T.makers(kind, key, value):
                     tx.db.execute("INSERT OR IGNORE INTO made VALUES (?,?,?,?)", (T.NAME, call, kind, key))
             for kind, key in sorted(old - set(produced)):
-                tx.remove(kind, key, T.NAME)
+                tx.remove(kind, key, T.NAME, fields=kind in tracked)
                 tx.unmake(T.NAME, kind, key)
             changed = sum(tx.puts[k] - before[k] for k in ("changed", "removed"))
             for kind, select in (getattr(T, "INDEXES", None) or {}).items():

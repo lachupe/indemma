@@ -361,6 +361,18 @@ class Runner(unittest.TestCase):
         self.steps["a"] = self.steps["a"]._replace(single_keys=())
         self.assertIn("declared input keys", step_folders.why_not(self.work, "a"))
 
+    def test_reuse_moves_checked_files_to_private_scratch_and_invalidates_done(self):
+        command = self.command("a")
+        self.assertEqual(step_folders.run("a", self.work, command), 0)
+        step_folders.prepare(self.work, "a", command, reuse=True)
+        base = os.path.join(self.work, "a")
+        self.assertFalse(os.path.exists(os.path.join(base, "done.json")))
+        self.assertFalse(os.listdir(os.path.join(base, "out")))
+        with open(os.path.join(base, "tmp", "previous", "one.txt")) as handle:
+            self.assertEqual(handle.read(), "one\n")
+        self.assertEqual(step_folders.run("a", self.work, command), 0)
+        self.assertTrue(step_folders.done(self.work, "a", command))
+
     def test_three_steps_run_and_each_reads_through_its_links(self):
         self.assertEqual(self.run_all(), {"a": 0, "b": 0, "c": 0})
         self.assertEqual(self.ran(), ["a", "b", "c"])

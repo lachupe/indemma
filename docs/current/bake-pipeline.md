@@ -456,6 +456,12 @@ each tag with the code its command runs and what it reads and writes.
   Supply `--to=TAG` to stop there. Use the same checkout, piece store, map and work directory to resume.
   A new empty work directory inherits the last successful run of that store if available. Each step still
   checks its own inputs and outputs. A directory with any prior progress keeps its own records.
+- **A portal room moved.** Steps 5 and 7 can keep their solved terrain when the queue proves that one
+  placement changed in a portal, the room stayed off the surface on the same floor and only its frame
+  coordinates and closed wall finishes need exporting. The exporter checks the frame and uses the binary
+  edge index to replace the affected rows. It rewrites the compressed edge file and the manifest. The
+  receipt keeps the dependencies of the original solve as well as the export. Missing field history,
+  changed geometry, a changed solver or an explicit recalculation requires the ordinary calculation.
 - **Recalculate one step.** Use `python3 -m bake.step_folders recalculate --work=DIR --step=3` for edges.
   Only that step loses its completion and transformer records. Downstream records remain, and the next
   ordinary resume compares the outputs each consumer uses. A stale prerequisite stops the command before
