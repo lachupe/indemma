@@ -113,6 +113,14 @@ class PortalEdit(unittest.TestCase):
         self.assertFalse(portal_move.river_near(rivers, [2, 2, 1]))
         self.assertFalse(portal_move.river_near(rivers, [3, 2, 0]))
 
+    def test_separating_an_upper_floor_replaces_the_house_on_both_floors(self):
+        from bake.layout_rooms import portal_move
+        before = {rid: dict(cell=[1, 1, i], centre=[1, 1], steps={}, house=["1", "2"], house_key="1",
+                            house_front={"room": "1"}) for i, rid in enumerate(("1", "2"))}
+        after = {rid: dict(view, house=[rid], house_key=rid) for rid, view in before.items()}
+        after["2"].update(cell=[2, 1, 1], centre=[2, 1], house_front={})
+        self.assertEqual(portal_move.updated(before, after, "2"), after)
+
     def test_isolated_storey_uses_saved_boundary_without_world_preparation(self):
         from bake.layout_rooms import portal_move
         got = mock.Mock(notes={})

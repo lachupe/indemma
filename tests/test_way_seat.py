@@ -14,7 +14,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
 from bake.layout import baked_layout, land_layout  # noqa: E402
 from bake.tools import room_facts_fixture  # noqa: E402
-from bake.ways import land_ways, placed_ways, seat_pieces, way_heights, way_records  # noqa: E402
+from bake.ways import land_ways, placed_ways, seat_pieces, seat_queue, way_heights, way_records  # noqa: E402
 from tests.test_way_trace import made_up, run, stage_of, store_in  # noqa: E402
 
 
@@ -26,7 +26,7 @@ def seat(store, folder, given, final=None):
     said = []
     with store.tx() as tx:
         ways = land_ways.ways_on(tx, room_facts_fixture.world_of(given), land_layout.SampledLand(folder, final["land"]), {}, baked_layout.SEAT)
-        made = seat_pieces.decided(tx, ways, copy.deepcopy(shell["ends"]), said.append)
+        made = seat_queue.decided(tx, ways, copy.deepcopy(shell["ends"]), said.append)
         whole = whole_seat(ways, shell["ends"])
     return made, whole, shell, said
 
@@ -61,7 +61,7 @@ class Seat(unittest.TestCase):
             with patch.object(tx, "all", side_effect=AssertionError), patch.object(tx, "keys", side_effect=AssertionError):
                 local = seat_pieces.Shell(tx)
                 self.assertEqual(local.get("3"), shell["ends"]["3"])
-                made = seat_pieces.decided(tx, ways, local, lambda _: None)
+                made = seat_queue.decided(tx, ways, local, lambda _: None)
             self.assertIn("3", made.woken)
             self.assertNotIn("1", made.woken)
         for kind, expected in whole.items():
@@ -95,7 +95,7 @@ class Seat(unittest.TestCase):
         before = copy.deepcopy(shell["ends"])
         with store.tx() as tx:
             ways = land_ways.ways_on(tx, room_facts_fixture.world_of(given), land_layout.SampledLand(folder, given["land"]), {}, baked_layout.SEAT)
-            seat_pieces.decided(tx, ways, shell["ends"], lambda _m: None)
+            seat_queue.decided(tx, ways, shell["ends"], lambda _m: None)
         self.assertEqual(shell["ends"], before)
 
 
@@ -178,7 +178,7 @@ class FarEnds(unittest.TestCase):
         flipped["1"]["up"] = dict(flipped["1"]["up"], ground=True)
         with store.tx() as tx:
             ways = land_ways.ways_on(tx, room_facts_fixture.world_of(given), land_layout.SampledLand(folder, given["land"]), {}, baked_layout.SEAT)
-            made = seat_pieces.seated(tx, ways, flipped, False)
+            made = seat_queue.seated(tx, ways, flipped, False)
         self.assertIn("1", made.woken)
 
     def test_seat_with_nothing_changed_skips_laid_out_and_world_edit_reruns_it(self):
@@ -200,26 +200,26 @@ class FarEnds(unittest.TestCase):
             return land_ways.ways_on(tx, room_facts_fixture.world_of(given), land_layout.SampledLand(folder, given["land"]), {}, stage)
         with mock.patch.object(land_ways, "laid_out", side_effect=fake_laid_out), \
                 mock.patch.object(land_ways, "ways_of", side_effect=fake_ways_of):
-            first = seat_pieces.seat(store, folder, world_dir, say=lambda _m: None)
+            first = seat_queue.seat(store, folder, world_dir, say=lambda _m: None)
             self.assertEqual(len(laid_calls), 1)
             with store.tx() as tx:
                 tx.put("entry", "data/overlays/found.json#facts#chamber#1", True, "inputs")
-            second = seat_pieces.seat(store, folder, world_dir, say=lambda _m: None)
+            second = seat_queue.seat(store, folder, world_dir, say=lambda _m: None)
             self.assertEqual(second, first)
             self.assertEqual(len(laid_calls), 1)
             with open(os.path.join(world_dir, "world.json"), "w", encoding="utf-8") as handle:
                 json.dump({"box": {"x": 1}}, handle)
-            with mock.patch.object(seat_pieces, "decided", side_effect=ValueError("boom")):
+            with mock.patch.object(seat_queue, "decided", side_effect=ValueError("boom")):
                 with self.assertRaises(ValueError):
-                    seat_pieces.seat(store, folder, world_dir, say=lambda _m: None)
+                    seat_queue.seat(store, folder, world_dir, say=lambda _m: None)
             self.assertEqual(len(laid_calls), 2)
-            seat_pieces.seat(store, folder, world_dir, say=lambda _m: None)
+            seat_queue.seat(store, folder, world_dir, say=lambda _m: None)
             self.assertEqual(len(laid_calls), 3)
         cold, cold_folder = store_in(self)
         run(cold, cold_folder, given)
         with mock.patch.object(land_ways, "laid_out", side_effect=fake_laid_out), \
                 mock.patch.object(land_ways, "ways_of", side_effect=fake_ways_of):
-            seat_pieces.seat(cold, cold_folder, world_dir, say=lambda _m: None)
+            seat_queue.seat(cold, cold_folder, world_dir, say=lambda _m: None)
         self.assertEqual(pieces(store), pieces(cold))
 
 

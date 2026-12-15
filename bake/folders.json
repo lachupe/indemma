@@ -932,8 +932,8 @@
     "bake.ways.room_clear",
     "bake.ways.room_finish",
     "bake.ways.room_slots",
-    "bake.ways.seat_kinds",
     "bake.ways.seat_pieces",
+    "bake.ways.seat_queue",
     "bake.ways.shell_ways",
     "bake.ways.spiral_ways",
     "bake.ways.wall_depths",
@@ -1621,7 +1621,7 @@
    ],
    "imports": {
     "bake.ways.way_pieces": "the rooms whose way ends changed",
-    "bake.ways.seat_kinds": "the rooms whose seated ways changed"
+    "bake.ways.seat_pieces": "the rooms whose seated ways changed"
    },
    "code": {
     "room_tiles": {
@@ -1630,7 +1630,7 @@
      ],
      "stop": [
       "bake.ways.way_pieces",
-      "bake.ways.seat_kinds"
+      "bake.ways.seat_pieces"
      ]
     },
     "room_tiles_packed": {

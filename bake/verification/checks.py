@@ -32,6 +32,14 @@ from bake.shared.story_levels import STORY_LEVEL_TOLERANCE, STORY_STEP_DEFAULT
 from bake.shared.world_io import inflate, read_coarse, read_fine_grid, read_raster, read_runs, runs_mask
 
 
+def checked(folder, ledges=False, exported=False):
+    pieces = Verdicts()
+    rows = verify_fine(folder, ledges, pieces=pieces, exported=exported)
+    pieces.run("support", lambda: rows.append(pieces_on_support(folder)), rows)
+    pieces.done()
+    return all(row["ok"] for row in rows), pieces.reused, pieces.ran
+
+
 def planned_courses(store=None):
     from bake.shared import paths
     from bake.shared.store import Store
@@ -119,7 +127,7 @@ class _World:
         return self._memo["fine_flat"]
 
     def fine(self):
-        """The fine grid (rows, columns) of float16, as the client reads it."""
+        """The fine grid in row order as float16 values."""
         box = self.world()["box"]
         return self.fine_flat().reshape((box["north"] - box["south"] + 1) * FINE, (box["east"] - box["west"] + 1) * FINE)
 
@@ -149,14 +157,13 @@ class Verdicts:
     done(). `reused` / `ran` name the checks each way."""
 
     def __init__(self, store=None, quiet=False):
-        from bake.shared import common, manifest, paths, step_record
+        from bake.shared import common, paths, step_record
         from bake.shared.dirty import Dirty
         from bake.shared.store import load
         scratch = common.env("BAKE_STEP_SCRATCH")
         self.portal = paths.read_json(os.path.join(scratch, "portal_change.json"), missing_ok=True) if scratch else None
-        self.d = Dirty(STEP, [], store=store)
-        self.kept = {k: load(v) for k, v in self.d.all_bytes(VERDICT).items()}
-        self.code = manifest.code_key("bake.verification.checks")
+        self.d = Dirty(STEP, [], store=store, calculation=__file__)
+        self.kept = {} if self.d.all else {k: load(v) for k, v in self.d.all_bytes(VERDICT).items()}
         self.quiet = quiet
         self.folder = None
         self.named = {}
@@ -164,7 +171,7 @@ class Verdicts:
         self.linked = step_record.input_sums() or {}
         self.reused, self.ran = [], []
         old = self.kept.get(OUTSIDE)
-        self.outside = {tuple(r[:2]): r[2] for r in old["reads"]} if old and old.get("code") == self.code else {}
+        self.outside = {tuple(r[:2]): r[2] for r in old["reads"]} if old else {}
         self.outside_ok = None
 
     def args(self, **named):
@@ -226,7 +233,6 @@ class Verdicts:
         import contextlib
         import io
         import sys
-        code = self.code + code
         entry = self.kept.get(name)
         if self._fresh(name, entry, code):
             if not self.quiet:
@@ -257,7 +263,7 @@ class Verdicts:
 
     def done(self):
         """Puts the verdicts and the shared reads (one transaction); returns the store's counts."""
-        self.d.put(VERDICT, OUTSIDE, {"code": self.code, "reads": [[k, n, d] for (k, n), d in sorted(self.outside.items())]})
+        self.d.put(VERDICT, OUTSIDE, {"reads": [[k, n, d] for (k, n), d in sorted(self.outside.items())]})
         counts = self.d.done()
         self.d.close()
         return counts

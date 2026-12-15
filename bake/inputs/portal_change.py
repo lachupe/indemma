@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from bake.inputs import input_view
 
 KINDS = ("entry", "room", "exit", "layout_room", "layout_space", "frame", "edge", "edge_land")
-PLACEMENT = {"world", "stacked", "under", "steps"}
+PLACEMENT = {"world", "stacked", "under", "steps", "house", "house_key", "house_front"}
 
 
 @dataclass(frozen=True)

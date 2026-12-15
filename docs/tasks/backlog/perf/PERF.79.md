@@ -252,3 +252,25 @@ calculation files separately from costs for editing a room. Stop before a local 
 Evidence includes jobs `queue-ingest-members`, `queue-reading-one`, `queue-reading-clean`, `queue-base-layout`,
 `queue-props-near`, `queue-base-land2`, `queue-base-wayworld`, `queue-way-lazy2` and `queue-portal-rows`.
 The broader criterion remains open for raw map changes, multi-room edits and changes to shared calculation code.
+
+## Portal comparison and code boundaries, 2026-12-15
+
+The isolated move of room 101424 in Anton's Green Tower exposed two missing inputs. Reconstruct the previously
+accepted model and rule entry when checking the frame. Recompute the building plan for the frame too. Moving the
+top floor breaks its overlap with the floor below. The full layout split the house into two, while the first
+local calculation kept three rooms together. The corrected calculation matched the three full layout records.
+Undo woke three calls and submitted three pieces. Check other rooms and the return to the original files before
+accepting the sequence. A changed house model, edge table or nonlocal room fact still blocks the shortcut.
+
+The tile producer previously included the previous room producer's execution trace in both input keys. Running a
+different code path for one room changed that trace. The queue now carries the actual encoded rows and room facts.
+An unexplained encoded row forces a global pass. The private test checked the old signature against the original
+producer and recorded inputs before converting its signature without moving the cursor. On that first move the
+producer visited three rooms, retained two prop plans, made one family and repacked one tile. A normal first run
+with the old signature can take a full pass. Do not count this isolated result as a full bake comparison.
+
+The seating calculation is separate from the shared record reader. Verification now uses the same recorded code
+as the step store. A diagnostic edit should leave the verdicts reusable. The fact registry and count-band check
+point at the calculation. Jobs queue-geometry-diff, queue-geometry-house, queue-tower-return, queue-tile-proof,
+queue-tower-tiles, queue-rows-tower, queue-isolation-test and queue-scope-tests cover these changes. The last two
+passed 202 and 281 tests respectively, with overlapping coverage.

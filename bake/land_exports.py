@@ -11,12 +11,12 @@ import os
 import sys
 
 from bake.inputs import input_view
+from bake.inputs.portal_change import PLACEMENT
 from bake.shared import manifest, paths, reads
 from bake.ways import way_pieces
 
 HAND = input_view.LAYOUT_ROOM.partition("#")[0]
 KEPT = ("land_keep.stamp", "land_keep.surface")
-PLACEMENT = {"world", "stacked", "under", "steps"}
 FINISH = {"accent", "openings"}
 
 

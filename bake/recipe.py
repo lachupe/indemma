@@ -119,7 +119,7 @@ LAND_FILES = ("classes.bin", "corridors.bin", "cuts.bin", "edges.json.gz", "edge
 WAY_LAND_FILES = land_ways.LAND_FILES
 WAY_SEAT_FILES = land_ways.SEAT_FILES
 WAY_BASE_KINDS = land_ways.WAY_BASE_KINDS
-WAY_STAGE_KINDS = seat_pieces.STAGE_KINDS
+WAY_STAGE_KINDS = seat_pieces.stage_kinds()
 WORLD_FILES = LAND_FILES + ("cave_shell.bin", "cover.bin", "cover.json", "frame_land.bin", "ground_field.bin", "ledges.json", "ledges.var", "paint.bin",
                 "paint_ways.bin", "play_zones_cave.json", "side_pieces.bin", "side_ways.json.gz")
 STAGE_TWO_FILES = tuple(name for name in WORLD_FILES if name not in WORLD_OWNER)
