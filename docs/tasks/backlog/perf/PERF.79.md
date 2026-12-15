@@ -299,3 +299,30 @@ verification logging affected only 8s, 7s, 8tp, 7v and 10 respectively. The driv
 affected props and 9. In queue-source-runs the logging edit reused all 26 verdicts in 5.6 seconds. The gate rule
 checked 13 sides. The prop counting rule ran all 30,058 calls and changed no outputs. Undo restored all 80 files
 and all 32 step receipts were reusable. Aggregate prop reporting still shares the room calculation's code scope.
+
+## Two complete private edit round trips, 2026-12-15
+
+The test worktree used e9d819d698 and the private perf791215 copy. Checks included a guard before expensive steps,
+through verification, with no placement or publication. The 32-step times include guards and exclude ingestion and
+the independent comparisons. They measure warm changes with the migrated signatures. Load on Arch varied.
+
+| Single local edit | Forward | Undo | Layout calls | Edge rooms | Way rooms at each stage | Prop plans checked | Static families made | Tiles packed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 101424, tower top east one cell | 171 s | 151 s | 3 | 4 | 3 | 1 | 1 | 1 |
+| 3980, mound top east one cell | 225 s | 244 s | 56 | 59 | 58 | 1 | 5 | 2 |
+
+The tower edge step requested 699 saved pieces in both directions. All 343,254 edge records matched a whole
+calculation. For each edit, 32,052 layout pieces matched a full calculation and both binary layout files matched
+a full export. Each edit changed 13 of the 80 shipped files. Each undo restored all 80 hashes, the manifest
+verified and the affected layout, edge, room, way, seating and static records matched the saved reference. All
+32 steps were reusable. Sides took 49 and 63 seconds, including the combined file.
+
+Separate input checks removed a well and changed a reading, with an undo after each. The well woke one prop call.
+The reading woke one fact call and skipped props. The public prop records matched all 60,115 independent results
+on edit and undo. All 68,433 facts matched on both runs. These are isolated input comparisons.
+
+Jobs queue-tower-final, queue-tower-final-return, queue-mound, queue-mound-return, queue-edge-oracle,
+queue-extra-inputs and queue-extra-check. The first well comparison used an unset test path. The second job
+resumed that comparison with the actual private map. Timings and source probes are in
+`<storage>/bake-split/queue-restart/conversion/evidence.md`. These tests do not establish local scope for a
+terrain change, a raw map block edit or a move that changes frame membership.
