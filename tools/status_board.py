@@ -529,10 +529,17 @@ def session_name(one: dict) -> str:
     return brief((topics[0] if topics else one.get("role") or "Session") + " · " + one.get("id", "")[:8], 80)
 
 
+def session_agent(one: dict) -> str:
+    harness = one.get("harness", "")
+    agent = {"codex": "Codex", "claude": "Claude", "generic": ""}.get(harness, harness)
+    return " · ".join(part for part in (agent, one.get("model")) if part)
+
+
 def session_lines(one: dict, shown: int = BACKLOG_SHOWN) -> list[str]:
     items = [f"{t['id']} {t.get('priority', '?')} {t['column']}: {ticket_title(t)}" for t in one["backlog"]]
     rest = len(items) - shown
-    return ([f"{session_name(one)} ({one.get('status', '?')}), on {one['place']} ({one['machine']})",
+    label = " · ".join(filter(None, (session_name(one), session_agent(one))))
+    return ([f"{label} ({one.get('status', '?')}), on {one['place']} ({one['machine']})",
              f"  topic: {one['topic']}", f"  now: {one['current']}",
              f"  backlog: {len(items)} (linked by {one['link']})" if one["link"] != "unknown" else "  backlog: unknown"]
             + [f"    {line}" for line in items[:shown]] + ([f"    +{rest} more"] if rest > 0 else []))

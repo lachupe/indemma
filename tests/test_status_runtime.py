@@ -75,3 +75,9 @@ class Runtime(unittest.TestCase):
                 db.executemany("INSERT INTO threads VALUES(?,?,?,?,?)", [("a", "Open", "project", 100, 0), ("b", "Closed", "project", 100, 1)])
             rows = status_harnesses.codex_sessions(path, lambda cwd: cwd == "project", 0)
             self.assertEqual([row["status"] for row in rows], ["unknown", "closed"])
+            self.assertFalse(rows[0]["model"])
+            with sqlite3.connect(path / "state_5.sqlite") as db:
+                db.execute("ALTER TABLE threads ADD COLUMN model TEXT")
+                db.execute("UPDATE threads SET model = 'model-a' WHERE id = 'a'")
+            rows = status_harnesses.codex_sessions(path, lambda cwd: True, 0)
+            self.assertEqual({row["id"]: row["model"] for row in rows}, {"a": "model-a", "b": ""})
