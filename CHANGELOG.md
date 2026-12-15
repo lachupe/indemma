@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-16 — The board shows requested landings, live Godot slot use and recent slot runs.
+
+## 2026-12-16 — Nearby walls need fewer loading passes, and the play trace records how long the side queue takes to finish.
+
 ## 2026-12-16 — Street flagstones are smaller relative to people and buildings, with proportionate joints, chips and depth.
 
 ## 2026-12-16 — Missing paving stones leave shallow pockets of grit and broken stone. Enhanced contact shadows give gates and scenery more depth in daylight.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-12 — A cave mouth above a valley's river stands on its path with a foot of rock, no longer hanging over the valley
 
 ## 2026-12-12 — The lid over a way down lies on sloping land along its whole edge, never standing over it downhill
-
-## 2026-12-12 — way_placement_smoke checks the way rules (linked ends at one point, stacked ways up, plate openings clear of standing spots) instead of one bake's rooms
-
-## 2026-12-12 — A way over the ground now points at the room it leads to where the two rooms' land plates are centred off their line.
