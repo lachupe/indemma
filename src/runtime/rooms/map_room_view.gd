@@ -71,6 +71,7 @@ var _overlay: MapOverlay
 var _side_records: Dictionary[int, Dictionary] = {}
 var room_build: RoomBuild
 var room_sink: RoomSink
+var prop_plan: Dictionary = {}
 var bake_sides: Array[Dictionary] = []
 var _piece: Dictionary = {}
 var ground_facts := RoomGroundFacts.new()

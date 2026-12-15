@@ -7,26 +7,16 @@ extends RefCounted
 const MIDDLE_LANE: float = 1.5
 const MIDDLE_WALL: float = 2.0
 
-## find_slot()'s candidates for a "quadrant" or "middle" piece: middle() first for a centre piece, then the quadrants (a large landmark
-## further out, so that its edge still clears the middle).
 static func slots(room: MapRoomView, sides: Array[Dictionary], radius: float, place: String,
 		rng: RandomNumberGenerator) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
 	if place == "middle":
 		out = middle(room, sides, radius)
-	out.append_array(PropSlots.quadrant_slots(rng, PropSlots.quadrant_reach(radius), room, "quadrant"))
+	out.append_array(PropSlots.quadrant_slots(rng, PropSlots.quadrant_reach(radius), room.anchors if room != null else {}, "quadrant"))
 	return out
 
-## A centre piece (place "middle": a fountain, a well) stands at the room's middle, or one step off it on either axis or both, the step
-## the lane kept to a way out (MIDDLE_LANE) and the piece's radius, never so far that its edge comes within MIDDLE_WALL of the side (a
-## wall's or a rock face's depth, a neighbour's building at the cell's edge: 1756 Fountain Court's fountain at the step of the old
-## walkable cross stood in the courtyard house's wall to its south). Of those nine points, the nearest the middle that keeps out
-## of the lane of every way out of the room (from that side to the middle), and of equals the one furthest toward the sides with no way
-## out, then east, then south. The user, 2026-11-12, at the Fountain Square 17219 (its fountain stood in the east building's wall): "place
-## it more central, but not in players' way. For example, players have exits W, N and S: place it in the centre and a bit to the east".
-## A room with ways out on all four sides has no such point: its quadrants follow in find_slot(). A hand's "slot:center" wins.
 static func middle(room: MapRoomView, sides: Array[Dictionary], radius: float) -> Array[Dictionary]:
-	var moved: Variant = PropSlots.moved_slot(room, "center") if room != null else null
+	var moved: Variant = PropSlots.moved_slot(room.anchors, "center") if room != null else null
 	if moved != null:
 		return [{"position": moved, "yaw": 0.0, "side": -1, "lane_ok": true}]
 	var step: float = minf(MIDDLE_LANE + radius, Grid.SIZE / 2 - MIDDLE_WALL - radius)

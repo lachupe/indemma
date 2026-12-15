@@ -1,6 +1,7 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
+const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
 const LayoutOrder = preload("res://tests/layout_order_smoke.gd")
 const NORMAL_NEAR: float = 0.03
 const SHADE_NEAR: float = 1.0 / TileStore.UV2_STEPS
@@ -22,11 +23,18 @@ func run() -> void:
 	overlay = LayoutOrder.empty_overlay()
 	LayoutSpaces.apply_spaces(catalogue.layout, {}, null, {})
 	check_eq(BakedFixture.layout(catalogue, overlay), "", "the made-up map's layout is baked")
+	check_eq(BakedFixture.ways(catalogue, overlay), "", "the fixture has baked edges and ways")
 	var chosen: Dictionary = {}
 	for id: String in ROOMS:
 		chosen[id] = kind_of(ground_of(id))
 	check(chosen.values().any(func(k: String) -> bool: return k.begins_with(GroundProducer.LAND))
 		and chosen.values().any(func(k: String) -> bool: return k.begins_with(GroundProducer.WATER)), "land and water grounds are made: %s" % [chosen])
+	var looks: Dictionary = {}
+	for id: String in chosen:
+		looks[id] = overlay.resolve(catalogue, id)
+	looks["2"]["props"] = ["lamp", {"prop": "lamp", "at": [2.0, 3.0, 0.5]}]
+	overlay.look_rule = func(_overlay: MapOverlay, _map: MapCatalogue, id: String) -> Dictionary:
+		return (looks.get(id, {}) as Dictionary).duplicate(true)
 	round_trip(chosen, "room_tiles")
 	own_data_moves_its_room_only(chosen.keys())
 	print("room_tiles_smoke: %s" % [chosen])
@@ -128,8 +136,59 @@ func round_trip(chosen: Dictionary, name: String) -> void:
 		var row: int = store.room_row(id)
 		if row >= 0 and not store.room_asks(row).is_empty():
 			check(RoomTiles.sink_of(catalogue, id, overlay, Contrary.new()) == null, "%s (%s): a player who knows otherwise produces the room" % [id, chosen[id]])
-		same_ground(id, chosen[id], made[id], ground_of(id))
+		var stored: Dictionary = ground_of(id)
+		same_ground(id, chosen[id], made[id], stored)
+		var sink: RoomSink = stored["sink"]
+		check_eq(sink.prop_plan, RoomEmit.prop_plan(catalogue, overlay, id), "%s: static prop placements survive packing" % id)
+		if name == "room_tiles" and id == "2":
+			check_slots(sink.prop_plan, id)
 	catalogue.set_meta(RoomTiles.META, TileStore.new())
+
+func check_slots(plan: Dictionary, id: String) -> void:
+	var items: Array[Dictionary] = overlay.room_items(catalogue, id, false)
+	var seed_value: int = PropPlan.slot_seed(OverlayKeys.stable_key(catalogue, id), items[0])
+	var rng := RandomNumberGenerator.new()
+	rng.seed = seed_value
+	var saved: Dictionary = plan.get(rng.state, {})
+	check(not saved.is_empty(), "a street lamp has a baked order")
+	if saved.is_empty():
+		return
+	var fixed: Dictionary = PropPlan.pinned(plan, items[1])
+	check_eq(fixed["position"], Vector3(2.0, 0.5, -3.0), "pinned coordinates use room axes")
+	fixed["yaw"] = -77.0
+	check(PropPlan.pinned(plan, items[1])["yaw"] != -77.0, "placing a pin leaves the stored pose intact")
+	items[1]["at"] = [5.0, 1.0]
+	check_eq(PropPlan.pinned(plan, items[1])["position"], Vector3(5.0, 0.0, -1.0), "an edited pin wins")
+	var sides: Array[Dictionary] = []
+	for side: int in range(4):
+		sides.append(KnownExits.closure_on(catalogue, id, side))
+	var view: MapRoomView = begin_view(id)
+	var spec: Dictionary = PropNames.kinds()["lamp"]
+	var before: PackedByteArray = var_to_bytes(plan)
+	var taken: Array[Vector3] = []
+	for mode: String in ["baked", "edited", "discovery"]:
+		if mode == "edited":
+			view.anchors["slot:corner:nw"] = {"at": [-5, 5], "by_hand": true}
+		if mode == "discovery":
+			view.anchors.erase("slot:corner:nw")
+			sides[0]["opening"] = not bool(sides[0]["opening"])
+		rng.seed = seed_value
+		var slots: Array[Dictionary] = PropPlan.planned_candidates(plan, true, sides, 0.3, view.anchors, rng)
+		check(is_same(saved["slots"], slots) == (mode == "baked"), mode + ": reuse only a matching order")
+		rng.seed = seed_value
+		view.prop_plan = {}
+		var expected: Dictionary = PropSlots.find_slot(view, sides, spec, taken, rng)
+		var state: int = rng.state
+		view.prop_plan = plan
+		rng.seed = seed_value
+		var slot: Dictionary = PropSlots.find_slot(view, sides, spec, taken, rng)
+		check(not slot.is_empty() and slot == expected and rng.state == state, mode + ": same usable slot and next random draw")
+		if not slot.is_empty():
+			var point: Vector3 = slot["position"]
+			taken.append(Vector3(point.x, point.z, 0.5))
+			slot["yaw"] = -77.0
+	check_eq(var_to_bytes(plan), before, "choosing a slot never edits the stored order")
+	view.free()
 
 static func nodes_of(view: MapRoomView) -> Array[Dictionary]:
 	var found: Array[Dictionary] = []
