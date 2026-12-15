@@ -526,7 +526,7 @@ Check `systemctl --user list-timers indemma-disk.timer` and `journalctl --user -
 Pause with `systemctl --user disable --now indemma-disk.timer`. Start an extra check with
 `systemctl --user start indemma-disk.service`.
 
-Every hour, inspect storage on the Arch filesystem. Only NVIDIA GL caches and Godot Vulkan pipelines in
+Every four hours starting at midnight Arch local time, inspect storage on the Arch filesystem. Only NVIDIA GL caches and Godot Vulkan pipelines in
 perf, visuals-poc, shots, ticket-shots and request-shots trials idle for seven days qualify. Skip active trials,
 links and protected folders. A bake or package holding the shared lock defers cleanup. Keep captures,
 databases, import caches, worktrees, source files, releases and recovery copies for separate owner review.

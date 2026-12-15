@@ -25,10 +25,10 @@ ExecStart=/usr/bin/python3 -I "$state/status_disk.py" --run "$storage" --lock "$
 EOF
 cat > "$units/indemma-disk.timer" <<EOF
 [Unit]
-Description=Check Indemma disk space hourly
+Description=Check Indemma disk space every four hours
 
 [Timer]
-OnCalendar=hourly
+OnCalendar=*-*-* 00/4:00:00
 Persistent=true
 
 [Install]

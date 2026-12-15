@@ -40,3 +40,5 @@ Only expired, disposable graphics caches in known trial areas qualify. Record ma
 
 Arch timer enabled on 2026-12-15. First run removed nine expired graphics cache files (526 MiB).
 Board report 10f60fa7b917 visible in Messages. Immediate repeat posted no duplicate.
+
+User, 2026-12-15. “every 4 hours” for the maintenance timer. Daily summaries and alert thresholds stay unchanged.
