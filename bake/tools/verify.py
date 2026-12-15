@@ -149,10 +149,10 @@ class Verdicts:
     done(). `reused` / `ran` name the checks each way."""
 
     def __init__(self, store=None, quiet=False):
-        from bake.shared import manifest, paths
+        from bake.shared import common, manifest, paths
         from bake.shared.dirty import Dirty
         from bake.shared.store import load
-        scratch = os.environ.get("BAKE_STEP_SCRATCH")
+        scratch = common.env("BAKE_STEP_SCRATCH")
         self.portal = paths.read_json(os.path.join(scratch, "portal_change.json"), missing_ok=True) if scratch else None
         self.d = Dirty(STEP, [], store=store)
         self.kept = {k: load(v) for k, v in self.d.all_bytes(VERDICT).items()}
