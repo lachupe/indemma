@@ -215,7 +215,7 @@ class LandWays(unittest.TestCase):
         reads_6w = {kind for src, kind in recipe.RELEASE_STEPS["6w"].reads if src == "store"}
         self.assertEqual(reads_6w, set(land_ways.BASE_INPUTS) | {"land_surface.land"})
         reads_8s = {kind for src, kind in recipe.RELEASE_STEPS["8s"].reads if src == "store"}
-        self.assertEqual(reads_8s, set(seat_pieces.SEAT_INPUTS))
+        self.assertEqual(reads_8s, set(seat_pieces.inputs()))
         with open(os.path.join(ROOT, "bake", "layout", "land_layout.py"), encoding="utf-8") as handle:
             tree = ast.parse(handle.read())
         record_keys, room_fields = set(), set()

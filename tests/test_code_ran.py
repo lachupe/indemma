@@ -85,6 +85,24 @@ class Fixture(unittest.TestCase):
 
 
 class Record(Fixture):
+    def test_restart_skips_parsing_only_for_identical_source(self):
+        from bake.shared import manifest
+        path = self.path("steps")
+        with code_ran.source_cache(self.root):
+            recorded = code_ran.sums([path], self.root)
+        with unittest.mock.patch.dict(code_ran._FILE_SUMS, {}, clear=True), code_ran.source_cache(self.root):
+            with unittest.mock.patch.object(manifest, "source_bytes", side_effect=AssertionError):
+                self.assertTrue(code_ran.unchanged(recorded, self.root))
+            write(path, '"""Documentation"""\ndef step(x):\n    return x + 1\n')
+            self.assertTrue(code_ran.unchanged(recorded, self.root))
+            stamp = os.stat(path)
+            write(path, '"""Documentation"""\ndef step(x):\n    return x + 2\n')
+            os.utime(path, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+            self.assertFalse(code_ran.unchanged(recorded, self.root))
+        os.unlink(os.path.join(self.root, "source-sums.json"))
+        with unittest.mock.patch.dict(code_ran._FILE_SUMS, {}, clear=True), code_ran.source_cache(self.root):
+            self.assertFalse(code_ran.unchanged(recorded, self.root))
+
     def test_equal_functions_in_different_files_keep_both_files_and_their_imports(self):
         for name, value in (("left", 1), ("right", 2)):
             write(self.path(name + "_data"), "VALUE = %d\n" % value)

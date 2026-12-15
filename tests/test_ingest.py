@@ -20,8 +20,6 @@ from bake.shared.store import Store  # noqa: E402
 sys.path.insert(0, os.path.join(ROOT, "tools"))
 import map_import  # noqa: E402
 
-# The made-up map as written: (map id, server id, name, (x, y, z), text children [(tag, text)], exits [(dir, [to], [exitflag],
-# [doorflag], doorname)]). Server id "" is a room MUME gave none (keyed mm:<id>).
 ROOMS = [
     (1, "9001", "A Gate", (0, 0, 0), [("area", "Testland"), ("terrain", "CITY"), ("light", "LIT"), ("mobflag", "SHOP"),
                                        ("mobflag", "RENT"), ("description", "A gate.\nOld.\n")],
@@ -129,9 +127,35 @@ class Ingest(unittest.TestCase):
             self.ingest()
             with mock.patch.object(manifest, "code_sha", side_effect=lambda path: "edited" if path == module.__file__ else original(path)):
                 got, _ = self.ingest()
-                self.assertEqual(set(got.counts), {kind})
+                self.assertEqual(set(got.counts), {kind, "reading.order"} if kind == "reading" else {kind})
                 self.assertEqual(got.changed, [])
                 self.assertFalse(self.ingest()[0].counts)
+
+    def test_reading_winner_order_replacement_removal_and_rollback(self):
+        from bake.inputs import reading_store
+        key = "mume:9001"
+        _, initial = self.ingest()
+        def add(source, version, fields):
+            with open(os.path.join(self.readings, source), "w") as handle:
+                print(json.dumps({"key": key, "reader": {"prompt": version}, "verdicts": fields}), file=handle)
+        fields = {"z": ["low", "stated"], "a": ["low", "implied"]}
+        add("b.jsonl", "rr-81", fields)
+        add("z.jsonl", "rr-20", {})
+        with mock.patch.object(reading_store, "load_readings", side_effect=AssertionError):
+            got, data = self.ingest()
+        self.assertEqual(got.counts["reading"], (1, 1))
+        self.assertEqual(data["reading"][key]["verdicts"], fields)
+        add("z.jsonl", "rr-81", dict(reversed(fields.items())))
+        with self.assertRaises(RuntimeError), self.store.tx() as tx:
+            ingest.ingest(tx, self.seed, self.readings, self.project)
+            raise RuntimeError("interrupted")
+        got, _ = self.ingest()
+        self.assertEqual(got.changed, [("reading.order", key)])
+        self.assertEqual(self.store.reader().get("reading.order", key), ["a", "z"])
+        os.remove(os.path.join(self.readings, "z.jsonl"))
+        self.assertEqual(self.ingest()[0].changed, [("reading.order", key)])
+        os.remove(os.path.join(self.readings, "b.jsonl"))
+        self.assertEqual(self.ingest()[1], initial)
 
     def test_layer_deletion_and_undo_visit_only_that_layer(self):
         rel = "data/overlays/place_culture.json"
@@ -150,6 +174,33 @@ class Ingest(unittest.TestCase):
             self.assertEqual(restored, original)
             self.assertEqual(got.changed, [("entry", key)])
             self.assertEqual([call.args[0] for call in read.call_args_list], [rel, rel])
+
+    def test_map_membership_opens_only_readings_for_new_keys_and_matches_cold(self):
+        from bake.inputs import room_reading
+        for rid in (2, 4, 5):
+            with open(os.path.join(self.readings, "%d.jsonl" % rid), "w") as handle:
+                handle.write(json.dumps({"key": "mume:900%d" % rid, "verdicts": {"a": 2, "b": 1}}) + "\n")
+        self.ingest()
+        renamed = [list(row) for row in ROOMS]
+        renamed[2][2] = "The Shed"
+        added = ROOMS + [(5, "9005", "Another Yard", (4, 0, 0), [("terrain", "FIELD")], [])]
+        for n, (rooms, files) in enumerate(((renamed, []), (ROOMS, []), (added, ["5.jsonl"]), (ROOMS, []),
+                                           (ROOMS[:-1], []), (ROOMS, ["4.jsonl"]), (ROOMS, []))):
+            with open(self.map, "w", encoding="utf-8") as handle:
+                handle.write(xml(rooms))
+            map_import.fresh_seed(self.map, self.seed)
+            with mock.patch.object(room_reading, "opened", wraps=room_reading.opened) as opened:
+                got, _ = self.ingest()
+                self.assertEqual([os.path.basename(c.args[0]) for c in opened.call_args_list], files)
+                self.assertEqual(got.counts.get("reading", (0, 0))[0], len(files))
+            cold = Store(os.path.join(self.tmp.name, "new%d.sqlite" % n))
+            try:
+                with cold.tx() as tx:
+                    ingest.ingest(tx, self.seed, self.readings, self.project, say=lambda _: None)
+                    for kind in ingest.INPUT_KINDS:
+                        self.assertEqual(self.store.reader().all(kind), tx.all(kind), (n, kind))
+            finally:
+                cold.close()
 
     def test_rolled_back_input_changes_remain_pending(self):
         self.ingest()

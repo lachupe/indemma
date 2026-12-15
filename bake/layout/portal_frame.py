@@ -59,6 +59,9 @@ def rebuild(tx, got, frame, room, moving_key, previous):
     positions = portal_move.layout_found.room_positions({"rooms": game_file.json_parsed(hand)})
     entry = game_file.json_parsed(entry)
     stored = baked.plain(previous[SPACES])
+    found = stored.get("found")
+    rules = SimpleNamespace(entries={frame: found}, census={}, dropped=[], source="saved") if found else None
+    entry = stored.get("hand", entry)
     if stored["parent"] != ml.WORLD:
         return None
     level = {"level": stored["land"], "meets": stored["meets"]}
@@ -72,7 +75,7 @@ def rebuild(tx, got, frame, room, moving_key, previous):
         if cat is None:
             return None
         use = {**positions, room: prior} if before else positions
-        check = portal_move.geometry(cat, frame, space, entry, use)
+        check = portal_move.geometry(cat, frame, space, entry, use, rules)
         if not check or not before and any(views[rid][name] != value for rid, row in check.items() for name, value in row.items()):
             return None
         cat.layout.ground.land.props.update(source=ground_choice.FINE, surface=SimpleNamespace(space_heights={frame: level}))

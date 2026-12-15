@@ -40,14 +40,39 @@ def catalogue_of(got, selected):
     return catalogue
 
 
-def geometry(catalogue, frame, space, entry, positions):
+HOUSE = ("stands", "house", "house_front", "house_key", "keeps_inside")
+
+
+def buildings(tx, got, catalogue):
+    from bake.layout_rooms import solve
+    from bake.room_rules.room_facts.overlay import Overlay
+    from bake.room_rules.room_facts.people import People
+    from bake.room_rules.room_facts.world import World
+    rooms = solve.rule_catalogue(catalogue)
+    people = {}
+    for key, rid in rooms.ids.items():
+        row = tx.get("people", key)
+        if row:
+            people[rid] = [str(row.get("people", "")), str(row.get("by", ""))]
+    props = {key: row for key in rooms.ids if (row := tx.get("props_room", key))}
+    readers = layout_emit.Readers(catalogue, None, catalogue.layout)
+    emit = layout_emit.Emit(catalogue, None, readers)
+    world = World(rooms, Overlay.load(rooms, got.project, props=props), People(people), layout_emit.LiveLayout(emit))
+    world.prepare()
+    readers.attach(world)
+    return emit
+
+
+def geometry(catalogue, frame, space, entry, positions, rules=None, context=None):
     layout = catalogue.layout
-    settled = layout_spaces.settle_spaces(layout, {frame: entry}, None, positions)
+    settled = layout_spaces.settle_spaces(layout, {frame: entry}, rules, positions)
     layout_spaces.lay_out_spaces(layout, settled["holder"], None, settled)
     if frame not in layout.frames.spaces or layout.warnings or layout_emit.godot_json(layout_emit.frame_space(layout, frame)) != space:
         return None
-    emit = layout_emit.Emit(catalogue, None, None)
+    emit = buildings(*context, catalogue) if context else layout_emit.Emit(catalogue, None, None)
     fields = ("cell", "centre", "size", "scale", "frame", "world", "stacked", "under", "level", "steps")
+    if context:
+        fields += HOUSE
     return layout_emit.godot_json({rid: {name: emit.field(rid, name) for name in fields} for rid in space["members"]})
 
 
@@ -62,7 +87,7 @@ def updated(before, after, moving):
         old = before[rid]
         if fields["cell"][2] != old["cell"][2] or fields["centre"] != fields["cell"][:2]:
             return None
-        allowed = {"world", "stacked", "under", "steps"}
+        allowed = {"world", "stacked", "under", "steps", *HOUSE}
         if rid == moving:
             allowed.update(("cell", "centre"))
         if any(value != old[name] for name, value in fields.items() if name not in allowed):
@@ -77,7 +102,7 @@ def updated(before, after, moving):
 
 
 def move(tx, got, key, frame, space):
-    if space.get("origin") != "hand" or space["family"] != "space" or space["claimed"] != space["members"]:
+    if space.get("origin") != "hand" or space["claimed"] != space["members"]:
         return None
     entry = tx.get("entry", input_view.LAYOUT_ROOM.partition("#")[0] + "#spaces#" + frame)
     if not entry or space_schema.said_display(entry) != "portal":
@@ -105,10 +130,10 @@ def move(tx, got, key, frame, space):
     hand = {rid: tx.get("entry", input_view.LAYOUT_ROOM + k) or {} for rid, k in keys.items()}
     positions = layout_found.room_positions({"rooms": hand})
     prior = dict(positions.get(moving, {}), local={"space": frame, "at": before[moving]["cell"]})
-    check = geometry(catalogue, frame, space, entry, {**positions, moving: prior})
+    check = geometry(catalogue, frame, space, entry, {**positions, moving: prior}, context=(tx, got))
     if not check or any(value != before[rid][name] for rid, fields in check.items() for name, value in fields.items()):
         return None
-    after = geometry(catalogue, frame, space, entry, positions)
+    after = geometry(catalogue, frame, space, entry, positions, context=(tx, got))
     views = updated(before, after, moving) if after else None
     if not views:
         return None
@@ -118,4 +143,4 @@ def move(tx, got, key, frame, space):
     rivers = set(map(tuple, cells))
     if river_near(rivers, before[moving]["cell"]) or river_near(rivers, views[moving]["cell"]):
         return None
-    return {(OUTPUT, keys[rid]): view for rid, view in views.items()}
+    return {(OUTPUT, keys[rid]): view for rid, view in views.items() if view != before[rid]}

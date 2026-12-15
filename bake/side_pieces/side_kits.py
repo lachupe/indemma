@@ -166,11 +166,23 @@ def family_of(faces):
     return faces[0]["family"]
 
 
+def leaf_row(row):
+    """Whether way row `row` (ways.json.gz "sides") is a way with a leaf the game draws (WayObject): drawer way_object, a leaf of a kind."""
+    return row.get("drawer") == "way_object" and (row.get("leaf") or {}).get("kind", "none") not in ("none", "")
+
+
+def leaf_way(world, e):
+    """Whether edge `e` (a pair, or one face of a split way, its row's key in `edge`) is a way whose row has a leaf (leaf_row()): the seat's
+    demand (FIX.907): its line is its own in the plan (owners_before()), its kit wall falls back to its course (candidates())."""
+    row = (world.get("way_sides") or {}).get((e or {}).get("edge") or (e or {}).get("key"))
+    return bool(row) and leaf_row(row)
+
+
 def decide(world, e):
     """Who lays edge `e`'s kit facts: 'lay' where the bake lays kit modules on it, 'field' where the side is a stone side between rooms of the open
     land (a low field wall: the land's course, Q2), 'client' where a face's kit wall is another pass's (its room in another storey, frame or the
     plates) or one face's alone (lone_face()), None where nobody lays a kit there: no face of the edge has kit facts, the open world outside a
-    model's inside, or a way with a leaf (side_pieces.leaf_way()) between rooms of this world whose kit no pass has modules for (a face with no
+    model's inside, or a way with a leaf (leaf_way()) between rooms of this world whose kit no pass has modules for (a face with no
     facts, a family with no pack): the seat's side always closes (FIX.907), so it is the room's way through its course, composed as any way
     (FIX.793 r8b: the answer the passes lay by, never undone after by stripping its facts). A battlement room's face is read through
     bake/side_pieces/battlements.py (with_facts(): its `low` run or kerb, FEAT.322)."""
@@ -187,8 +199,7 @@ def decide(world, e):
     if not on_land:
         return "client"
     if not all(faces) or family_of(faces) not in wall_kits.packs():
-        from bake.side_pieces import side_pieces as sp
-        return None if e.get("kind") in WAY_KINDS and sp.leaf_way(world, e) and not lone_face(world, e, way=True) else "client"
+        return None if e.get("kind") in WAY_KINDS and leaf_way(world, e) and not lone_face(world, e, way=True) else "client"
     return "lay"
 
 

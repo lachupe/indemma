@@ -347,6 +347,29 @@ class StepProject:
 
 
 class Runner(StepProject, unittest.TestCase):
+    def test_filtered_entry_is_consumed_once_only_on_successful_run(self):
+        from bake.people import transform_people
+        self.steps["a"] = self.steps["a"]._replace(reads=(("store", "entry"),))
+        store = piece_store.Store(store_paths.bake_store())
+        self.addCleanup(store.close)
+        command = self.command("a")
+        with mock.patch.dict(recipe.TRANSFORMERS, {self.steps["a"].entry: transform_people.STEP}):
+            self.assertEqual(step_folders.run("a", self.work, command), 0)
+            with store.tx() as tx:
+                tx.put("entry", "irrelevant#rooms#x", {}, "ingest")
+            before = step_folders._done_record(self.work, "a")
+            self.assertTrue(step_folders.done(self.work, "a"))
+            self.assertEqual(step_folders._done_record(self.work, "a"), before)
+            self.assertEqual(step_folders.run("a", self.work, command), 0)
+            after = step_folders._done_record(self.work, "a")
+            self.assertEqual(after["kinds"], store.reader().seqs(["entry"]))
+            self.assertEqual(after["out"], before["out"])
+            with mock.patch.object(piece_store.Tx, "moved", side_effect=AssertionError):
+                self.assertTrue(step_folders.done(self.work, "a"))
+            with store.tx() as tx:
+                tx.put("entry", "data/overlays/layout_hand.json#rooms#x", {"culture": "elven"}, "ingest")
+            self.assertIn("entry", step_folders.why_not(self.work, "a"))
+
     def test_one_declared_piece_ignores_siblings_but_tracks_removal_and_contract_changes(self):
         self.steps["a"] = self.steps["a"]._replace(reads=(("store", "layout_room"),), single_keys=(("layout_room", "meta"),))
         store = piece_store.Store(store_paths.bake_store())
@@ -814,6 +837,31 @@ class TryAll(StepProject, unittest.TestCase):
         with contextlib.redirect_stdout(said):
             code = step_folders.try_all(self.work, lambda tag: self.command(tag, (scripts or {}).get(tag)), start, stop)
         return code, said.getvalue()
+
+    def test_release_processes_share_syntax_sums_across_steps_and_inherited_runs(self):
+        from bake.shared import code_ran
+        path = os.path.join(self.project, "calculation.py")
+        with open(path, "w") as handle:
+            handle.write("def solve(): return 42\n")
+
+        def check(*args):
+            return code_ran.sums([path], self.project)
+
+        def release(tag):
+            with mock.patch.object(step_folders, "run", side_effect=check), mock.patch.dict(code_ran._FILE_SUMS, {}, clear=True):
+                return step_folders.main(["run", tag, "--work", self.work, "--", "python3", path])
+
+        first = release("a")
+        with mock.patch.object(manifest, "source_bytes", side_effect=AssertionError):
+            self.assertEqual(release("b"), first)
+            previous, self.work = self.work, os.path.join(self.tmp, "next")
+            os.makedirs(self.work)
+            with mock.patch.object(step_folders, "_store_id", return_value="same"):
+                step_folders.inherit(self.work, previous)
+            self.assertEqual(release("c"), first)
+        with open(path, "w") as handle:
+            handle.write("def solve(): return 43\n")
+        self.assertNotEqual(release("a"), first)
 
     def test_fresh_run_inherits_completed_outputs_only_from_its_own_store(self):
         from bake import bake_store_driver

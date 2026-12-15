@@ -655,8 +655,9 @@ def lay_storeys(base, common, jobs, memo=None):
         keyed = {job_key(job): job for job in jobs}
         common_view = side_keys.canon({"base": {k: v for k, v in base.items() if k != "rooms"}, "facts": base.get("rooms")})
         frames = {}
-        got = memo.by_view("frame_storeys", {k: storey_view(shared, job, frames) for k, job in keyed.items()},
-                           lambda keys: {k: storey_alone(shared, keyed[k]) for k in keys}, common=common_view)
+        queued = {k for k, job in keyed.items() if job[0] == memo.portal} if memo.portal else None
+        got = memo.by_view("frame_storeys", keyed, lambda keys: {k: storey_alone(shared, keyed[k]) for k in keys},
+                           common=common_view, view=lambda k: storey_view(shared, keyed[k], frames), queued=queued)
         packed = [got[job_key(job)] for job in jobs]
     results = []
     for result, looks, props, models, kits in packed:
@@ -917,7 +918,8 @@ def report_text(framed, table=None):
     for f in framed:
         r = f["result"]
         counts["course"] += len(r["course"])
-        counts["laid"] += sum(1 for k, ps in r["pieces"].items() if ps and k in set(r["course"]))
+        course = set(r["course"])
+        counts["laid"] += sum(1 for k in course if r["pieces"].get(k))
         counts["pieces"] += sum(len(ps) for ps in r["pieces"].values())
         counts["city"] += len(r["interface"])
         counts["kit"] += len(r.get("kit") or ())
@@ -979,7 +981,8 @@ def ways_doc(result, framed=()):
     parts = [("", 0, 0, result)] + [(f["frame"], int(f["storey"]), int(f.get("deck") or 0), f["result"]) for f in framed]
     names = [""] + sorted({p[0] for p in parts[1:] if p[0] and any(p[3]["pieces"].values())})
     names += sorted({p[0] for p in parts[1:] if p[0] and p[3].get("way_checks")} - set(names))
-    ways = [[k, names.index(frame), storey, deck] + row for frame, storey, deck, r in parts for k, row in (r.get("way_checks") or {}).items()]
+    numbers = {name: i for i, name in enumerate(names)}
+    ways = [[k, numbers[frame], storey, deck] + row for frame, storey, deck, r in parts for k, row in (r.get("way_checks") or {}).items()]
     to = {}
     for near, far in (result.get("way_through") or {}).items():
         to.setdefault(far, []).append(near)
@@ -1097,14 +1100,25 @@ def side_index(edges, roles, tiles, rec, entrances, held, room_drawn, names=None
     return {"role_flags": bits.tolist(), "flags": flags.tolist(), "tile_edges": tile_edges, "walls": walls, "layouts": layouts, "shapes": shapes}
 
 
+def tile_rows(order, tx, ty, frame, storey):
+    if not len(order):
+        return []
+    x, y, f, z = (column[order] for column in (tx, ty, frame, storey))
+    split = (x[1:] != x[:-1]) | (y[1:] != y[:-1]) | (f[1:] != f[:-1]) | (z[1:] != z[:-1])
+    bounds = np.r_[0, np.flatnonzero(split) + 1, len(order)]
+    first = bounds[:-1]
+    return np.column_stack((x[first], y[first], first, np.diff(bounds), f[first], z[first])).tolist()
+
+
 def encode(result, framed=(), memo=None):
     from bake.side_pieces import side_pieces as sp
     from bake.side_pieces import gap_rule
     parts = [("", 0, result)] + [(f["frame"], int(f["storey"]), f["result"]) for f in framed]
     names = [""] + sorted({p[0] for p in parts[1:] if p[0] and any(p[2]["pieces"].values())})
+    numbers = {name: i for i, name in enumerate(names)}
     keys, ps, cols = [], [], defaultdict(list)
     for frame, storey, r in parts:
-        if frame and frame not in names:
+        if frame not in numbers:
             continue
         k, p, c = sp.flat(r)
         if not p:
@@ -1112,7 +1126,7 @@ def encode(result, framed=(), memo=None):
         cols["edge"].append(c["edge"] + len(keys))
         for name in ("x", "y", "z", "wr", "h", "yaw", "tint", "role", "closes"):
             cols[name].append(c[name])
-        cols["frame"].append(np.full(len(p), names.index(frame), np.int64))
+        cols["frame"].append(np.full(len(p), numbers[frame], np.int64))
         cols["storey"].append(np.full(len(p), storey, np.int64))
         keys += k
         ps += p
@@ -1121,9 +1135,11 @@ def encode(result, framed=(), memo=None):
     mesh = sk.mesh_index(ps, sp.MESHES) if n else np.zeros(0, np.uint8)
     drawn = set(keys)
     interface = list(dict.fromkeys(k for _, _, r in parts for k in r.get("interface") or () if k not in drawn))
-    land = [k for k in result.get("land") or () if k not in drawn and k not in set(interface)]
+    reserved = drawn.union(interface)
+    land = [k for k in result.get("land") or () if k not in reserved]
+    reserved.update(land)
     held = dict(item for _, _, r in parts for item in (r.get("held") or {}).items())
-    held = {k: v for k, v in sorted(held.items()) if k not in drawn and k not in set(interface) | set(land)}
+    held = {k: v for k, v in sorted(held.items()) if k not in reserved}
     inside = inside_only(parts, drawn)
     if n:
         tx, ty = np.floor(c["x"] / sp.TILE).astype(np.int64), np.floor(c["y"] / sp.TILE).astype(np.int64)
@@ -1142,14 +1158,7 @@ def encode(result, framed=(), memo=None):
         tint = c["tint"][order].astype(np.int64)
         rec["rgb"] = np.stack([(tint >> 16) & 255, (tint >> 8) & 255, tint & 255], axis=1)
         rec["edge"] = c["edge"][order]
-    tiles, start = [], 0
-    tk = list(zip(c["frame"][order].tolist(), c["storey"][order].tolist(), tx[order].tolist(), ty[order].tolist())) if n else []
-    while start < n:
-        end = start
-        while end < n and tk[end] == tk[start]:
-            end += 1
-        tiles.append([tk[start][2], tk[start][3], start, end - start, tk[start][0], tk[start][1]])
-        start = end
+    tiles = tile_rows(order, tx, ty, c.get("frame"), c.get("storey"))
     edges = keys + interface + land + list(held)
     entrances = {k: v for _, _, r in parts for k, v in (r.get("entrances") or {}).items() if k in drawn}
     index = side_index(edges, sp.ROLES, tiles, rec, entrances, held, hold_proofs.ROOM_DRAWN, names, memo)

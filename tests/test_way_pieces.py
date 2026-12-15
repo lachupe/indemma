@@ -193,6 +193,26 @@ class Pieces(unittest.TestCase):
                         found.append(rel)
         self.assertEqual(found, [])
 
+    def test_gates_follow_side_and_socket_removals_without_loading_all_ways(self):
+        from unittest.mock import patch
+        from bake.shared.store import Tx
+        folder = Folder(self)
+        folder.bake()
+        key, = folder.store.reader().keys(gate_pieces.KIND)
+        def check(sockets):
+            expected = way_records.gated_rows(way_records.base(folder.store.reader()), sockets)
+            with patch.object(Tx, "all", side_effect=AssertionError), patch.object(Tx, "keys", side_effect=AssertionError):
+                gate_pieces.step(folder.store, sockets)
+            self.assertEqual(folder.store.reader().all(gate_pieces.KIND), expected)
+        check([])
+        check(SOCKETS)
+        with folder.store.tx() as tx:
+            tx.remove(way_pieces.SIDE, key, way_pieces.BY)
+        check(SOCKETS)
+        with folder.store.tx() as tx:
+            tx.put(way_pieces.SIDE, key, folder.base["sides"]["rows"][key], way_pieces.BY)
+        check(SOCKETS)
+
     def test_the_gates_need_the_way_bake(self):
         folder = Folder(self)
         with self.assertRaises(way_records.NoWayBake):

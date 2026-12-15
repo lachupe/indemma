@@ -280,6 +280,10 @@ class RoomTilesStore(unittest.TestCase):
         with patch.object(produce.step_record, "input_sums", return_value=files), \
                 patch.object(produce.reads, "file_sha", side_effect=AssertionError):
             before = produce.proof(read, self.folder, CODE, DATA)
+            with self.store.tx() as tx:
+                tx.set_step("rooms", "new path taken while deciding a room")
+                tx.put("rooms.code", "ran", {"more": True}, "rooms")
+            self.assertEqual(produce.proof(read, self.folder, CODE, DATA), before)
             files["rooms.var"] = "edit"
             after = produce.proof(read, self.folder, CODE, DATA)
             self.assertNotEqual(before, after)
@@ -287,6 +291,14 @@ class RoomTilesStore(unittest.TestCase):
             files["layout.var"] = "layout"
             moved = produce.proof(read, self.folder, CODE, DATA)
             self.assertNotEqual(after.partition(":")[0], moved.partition(":")[0])
+
+    def test_encoded_room_without_a_queued_fact_requires_rebuild(self):
+        with self.store.tx() as tx:
+            produce.finish(tx, produce.STEP, "initial:file", tx.seq_now(), True)
+        with self.store.tx() as tx:
+            tx.put_bytes(produce.ROW, "mume:12", b"changed", "rooms")
+        with self.store.tx() as tx:
+            self.assertIsNone(produce.select(tx, produce.STEP, "initial:edit")[0])
 
     def test_room_changes_are_conservative_before_advancing_the_cursor(self):
         with self.store.tx() as tx:
@@ -316,6 +328,7 @@ class RoomTilesStore(unittest.TestCase):
                 produce.finish(tx, produce.STEP, produce.proof(tx, self.folder, CODE, DATA), tx.seq_now(), True)
             with self.store.tx() as tx:
                 tx.put("entry", name, {"local": [2, 2, 1]}, "map", fields=True)
+                tx.put("rooms.code", "ran", {"more": True}, "rooms")
                 tx.put("layout_room", key, {"frame": "p", "realised": False, "fronts_from": [], "cell": [2, 2, 1]}, "layout", fields=True)
                 tx.put("frame", "p", {"kind": "portal", "rooms": {"10": [2], "11": [2]}}, "edges")
             inputs["layout.var"] = "new"

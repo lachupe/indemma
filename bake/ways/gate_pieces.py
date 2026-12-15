@@ -15,14 +15,8 @@ def lay(doc, tx):
 
 
 def step(store, sockets, say=print):
-    doc = way_records.base(store.reader())
-    gated = way_records.gated_rows(doc, sockets)
-    with store.tx() as tx:
-        way_records.put_kind(tx, KIND, gated, BY)
-        moved = dict(tx.puts)
-    say("way records: %d ways through a gem's ring gate drawn by the gem (socket_bed.gates_of()); pieces %d changed, %d the same, %d removed" % (
-        len(gated), moved["changed"], moved["same"], moved["removed"]))
-    return way_records.report(doc, say)
+    from bake.ways import gate_queue
+    return gate_queue.step(store, sockets, say)
 
 
 def main(argv=None):

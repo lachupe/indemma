@@ -226,3 +226,103 @@ All 32 receipts were valid on the next check.
 Job `bake-code-outputs` confirmed that all 80 output hashes matched the cold bake and the manifest verified.
 Both jobs exited 0. See `<storage>/bake-split/queue-restart/evidence.md`. This measures step reuse.
 The change queue requirement above also calls for measuring work inside steps when inputs change.
+
+## Changed inputs and local exports, 2026-12-15
+
+The private replay starts with the same 32 steps and the same map. Test costs for the first run after changing
+calculation files separately from costs for editing a room. Stop before a local edit launches an unexpected global pass.
+
+- Reading files now register their keys, versions and ordered row digests. The map contributes membership changes.
+  A local name change used to open every reading file. The rename, undo, add, undo, delete, undo and replay test
+  opened 0, 0, 1, 0, 0, 1 and 0 files respectively. All input kinds matched separate fresh stores at every point.
+  The one-reading edit and undo matched 68,433 facts. Preserve verdict order when evidence is tied.
+- Props retain each room's word answer, area, city, landmark dependencies and contribution to the report. An observer
+  wakes when the room beyond its exit loses or gains the landmark. Removing and restoring a well woke those two
+  rooms and restored the report. The initial full-map conversion preserved all 60,115 public prop pieces.
+- Layout checks the old and new geometry of a pinned portal. The family label excluded otherwise eligible towers
+  and houses. Keep the checks on stair, river, floor, frame and fit. Retain the stair export for local edits.
+  The first full layout wrote one new piece. Loading a changed portal for export updates the affected binary rows.
+- The gate reader indexes sides by room. Way seating reads the affected ends and linked shell seats. The land step
+  keeps unfit openings in the index so untouched rooms still count toward the ceiling. The static producer reads
+  seat kind names independently of the calculation. The command that runs verification delegates to the checks.
+- Initial calculation changes on the private baseline ran Land in 485 seconds with 196 tiles and 96 joins reused
+  and no change to 17 surface files. The first way calculation took 89 seconds and preserved 45,678 pieces.
+  These costs include replay and assembly. They are not single-edit times.
+
+Evidence includes jobs `queue-ingest-members`, `queue-reading-one`, `queue-reading-clean`, `queue-base-layout`,
+`queue-props-near`, `queue-base-land2`, `queue-base-wayworld`, `queue-way-lazy2` and `queue-portal-rows`.
+The broader criterion remains open for raw map changes, multi-room edits and changes to shared calculation code.
+
+## Portal comparison and code boundaries, 2026-12-15
+
+The isolated move of room 101424 in Anton's Green Tower exposed two missing inputs. Reconstruct the previously
+accepted model and rule entry when checking the frame. Recompute the building plan for the frame too. Moving the
+top floor breaks its overlap with the floor below. The full layout split the house into two, while the first
+local calculation kept three rooms together. The corrected calculation matched the three full layout records.
+Undo woke three calls and submitted three pieces. Check other rooms and the return to the original files before
+accepting the sequence. A changed house model, edge table or nonlocal room fact still blocks the shortcut.
+
+The tile producer previously included the previous room producer's execution trace in both input keys. Running a
+different code path for one room changed that trace. The queue now carries the actual encoded rows and room facts.
+An unexplained encoded row forces a global pass. The private test checked the old signature against the original
+producer and recorded inputs before converting its signature without moving the cursor. On that first move the
+producer visited three rooms, retained two prop plans, made one family and repacked one tile. A normal first run
+with the old signature can take a full pass. Do not count this isolated result as a full bake comparison.
+
+The seating calculation is separate from the shared record reader. Verification now uses the same recorded code
+as the step store. A diagnostic edit should leave the verdicts reusable. The fact registry and count-band check
+point at the calculation. Jobs queue-geometry-diff, queue-geometry-house, queue-tower-return, queue-tile-proof,
+queue-tower-tiles, queue-rows-tower, queue-isolation-test and queue-scope-tests cover these changes. The last two
+passed 202 and 281 tests respectively, with overlapping coverage.
+
+## Edges after a house split, 2026-12-15
+
+The complete layout for room 101424 matched 32,052 pieces. The room's four closed walls changed their tint.
+A different wall family or geometry still requires the solver. Room tint fields and the near wall tint now travel
+with the local finishes. An unmodelled house can split without changing the model table. This requires a fixed
+portal with no model or inside record for any member before or after and unchanged unplaced exits.
+
+On the first undo the edge step requested 30,179 saved pieces for four rooms. Changing a fact link loaded the
+entire reads and facts tables to remove unreachable facts. Follow only the previous and current dependencies
+of the affected readers. Keep dependencies used by another reader outside this set, including indirect readers.
+The test removes a cycle and preserves the two facts still used from outside, with whole-table loads forbidden.
+
+Jobs queue-split-tower, queue-tower-edges and queue-split-complete measured the move with a pause for the tint
+and summary fix. Land 11.86 s, World 9.03 s, ways and seating three rooms apiece. Paint, cover and cave shell
+kept. Sides computed one frame and three storeys, but took 76.6 s including assembly. Tile production made one
+family and the packer rebuilt one tile. Verification reused 22 checks and ran four. Both layout files matched
+a whole export, 13 of 80 outputs changed and the manifest verified. The undo restored all 80 outputs. The
+subsequent receipt check noticed the new edge code being tested. Do not treat this split run as a single timing.
+
+Job queue-source-probes checked seven isolated source edits. Seating, side frames, tile packing, gates and
+verification logging affected only 8s, 7s, 8tp, 7v and 10 respectively. The driver affected 9. The prop queue
+affected props and 9. In queue-source-runs the logging edit reused all 26 verdicts in 5.6 seconds. The gate rule
+checked 13 sides. The prop counting rule ran all 30,058 calls and changed no outputs. Undo restored all 80 files
+and all 32 step receipts were reusable. Aggregate prop reporting still shares the room calculation's code scope.
+
+## Two complete private edit round trips, 2026-12-15
+
+The test worktree used e9d819d698 and the private perf791215 copy. Checks included a guard before expensive steps,
+through verification, with no placement or publication. The 32-step times include guards and exclude ingestion and
+the independent comparisons. They measure warm changes with the migrated signatures. Load on Arch varied.
+
+| Single local edit | Forward | Undo | Layout calls | Edge rooms | Way rooms at each stage | Prop plans checked | Static families made | Tiles packed |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| 101424, tower top east one cell | 171 s | 151 s | 3 | 4 | 3 | 1 | 1 | 1 |
+| 3980, mound top east one cell | 225 s | 244 s | 56 | 59 | 58 | 1 | 5 | 2 |
+
+The tower edge step requested 699 saved pieces in both directions. All 343,254 edge records matched a whole
+calculation. For each edit, 32,052 layout pieces matched a full calculation and both binary layout files matched
+a full export. Each edit changed 13 of the 80 shipped files. Each undo restored all 80 hashes, the manifest
+verified and the affected layout, edge, room, way, seating and static records matched the saved reference. All
+32 steps were reusable. Sides took 49 and 63 seconds, including the combined file.
+
+Separate input checks removed a well and changed a reading, with an undo after each. The well woke one prop call.
+The reading woke one fact call and skipped props. The public prop records matched all 60,115 independent results
+on edit and undo. All 68,433 facts matched on both runs. These are isolated input comparisons.
+
+Jobs queue-tower-final, queue-tower-final-return, queue-mound, queue-mound-return, queue-edge-oracle,
+queue-extra-inputs and queue-extra-check. The first well comparison used an unset test path. The second job
+resumed that comparison with the actual private map. Timings and source probes are in
+`<storage>/bake-split/queue-restart/conversion/evidence.md`. These tests do not establish local scope for a
+terrain change, a raw map block edit or a move that changes frame membership.

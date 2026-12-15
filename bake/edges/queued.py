@@ -73,26 +73,42 @@ def links(value):
 
 
 def changed_facts(step, previous, again, made, owners):
-    updates = {}
-    changed = any(links(previous.get(piece)) != links(made.get(piece)) for piece in owners if piece[0] == units.READS)
-    for token, (value, found) in step.facts.held.items():
-        key = units.token_of(step, token)
-        _, subject, name = units.fact_of(step, key)
+    roots, affected = set(), set(again)
+    for piece in owners:
+        if piece[0] == units.READS:
+            roots.update(links(made.get(piece)))
+            affected.update(links(previous.get(piece)))
+    fresh = {units.token_of(step, token): links(units.read_of(step, found)) for token, (_, found) in step.facts.held.items()}
+    pending = affected | roots | fresh.keys()
+    scope, kept, untouched = set(), {}, {}
+    while pending:
+        token = pending.pop()
+        if token in scope:
+            continue
+        scope.add(token)
+        _, subject, name = units.fact_of(step, token)
         piece = units.FACTS, subject
-        if piece not in updates:
-            updates[piece] = dict(previous.get(piece) or {})
-        row = updates[piece]
-        new = units.read_of(step, found)
-        changed |= name not in row or links(row[name][1]) != links(new)
-        row[name] = [value, new]
-    if not changed:
-        return updates
-    old = {(kind, key): value for kind in (units.FACTS, units.READS) for key, value in previous.tx.all(kind).items()}
-    kept = units.kept_facts(old)
-    owners.update(piece for piece in old if piece[0] == units.FACTS)
-    current = {piece: value for piece, value in old.items() if piece[0] == units.READS and piece not in owners}
-    current.update(made)
-    return units.facts_of(step, kept, again, current)
+        if piece not in untouched:
+            untouched[piece] = dict(previous.get(piece) or {})
+        old = untouched[piece].pop(name, None)
+        if old is not None:
+            kept[token] = old
+            pending.update(links(old[1]))
+        pending.update(fresh.get(token, ()))
+    changed = {key for kind, key in owners if kind == units.READS}
+    for token in scope - roots:
+        if previous.readers((token,)) - changed:
+            roots.add(token)
+    for key in previous.tx.readers(units.FACTS, scope):
+        for name, (_, found) in previous.get((units.FACTS, key)).items():
+            if reads.fact_token(key, name) not in scope:
+                roots.update(scope.intersection(found))
+    updates = units.reached_facts(step, kept, again, roots)
+    for piece, row in untouched.items():
+        owners.add(piece)
+        if row:
+            updates.setdefault(piece, {}).update(row)
+    return updates
 
 
 def same_faces(step, rid, held):
@@ -115,6 +131,39 @@ def same_faces(step, rid, held):
             return False
         if records.p.far_end(step, a, da) != b or records.p.far_end(step, b, db) != a:
             return False
+    return True
+
+
+def same_summary(step, previous, made, rooms):
+    checked = {}
+    for rid in rooms:
+        piece = units.ROOM, step.catalogue.keys[rid]
+        old, new = previous.get(piece), made[piece]
+        if units.same_value(new, old):
+            continue
+        if not old or not units.same_value(old["unplaced"], new["unplaced"]):
+            return False
+        frame = step.layout.frame_of(rid)
+        if frame in checked:
+            if rid not in checked[frame]:
+                return False
+            continue
+        before = previous.get((units.FRAME, frame))
+        after = made.get((units.FRAME, frame), before)
+        if not before or not after or before["kind"] != "portal" or after["kind"] != "portal":
+            return False
+        if before["rooms"].keys() != after["rooms"].keys() or rid not in before["rooms"]:
+            return False
+        for member in before["rooms"]:
+            key = units.ROOM, step.catalogue.keys[member]
+            row = previous.get(key)
+            for value in (row, made.get(key, row)):
+                if not value:
+                    return False
+                house = value["house"]
+                if house and (house["record"] or house["inside"] or house["key"] not in before["rooms"]):
+                    return False
+        checked[frame] = before["rooms"]
     return True
 
 
@@ -161,7 +210,7 @@ def run(step, previous, changed):
         owners.update(((units.FRAME, frame), (units.READS, units.FRAME_READS + frame)))
     owners.update(made)
     made.update(changed_facts(step, previous, again, made, owners))
-    if any(not units.same_value(made[units.ROOM, c.keys[rid]], previous.get((units.ROOM, c.keys[rid]))) for rid in rooms):
+    if not same_summary(step, previous, made, rooms):
         return None
     result = units.Run(made, rooms, frames, set(edges), tokens, len(step.facts.held), emitted)
     result.removed = {piece for piece in owners - made.keys() if previous.get(piece) is not None}

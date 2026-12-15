@@ -38,7 +38,6 @@ from tests.step_codes import codes  # noqa: E402
 QUIET = lambda *a, **k: None    # noqa: E731
 FILES = ("people.json", "reading_facts.json")
 
-# id: [server, name, area, terrain, (x, y, z), {dir word: [targets]}]
 BASE = {
     1: ["101", "Foot of the Hill", "Bree", "FIELD", (0, 0, 0), {"north": [2], "east": [4]}],
     2: ["102", "Hillside", "Bree", "HILLS", (0, 1, 0), {"south": [1], "north": [3]}],
@@ -49,7 +48,7 @@ BASE = {
     7: ["107", "A Cliff Edge", "Bree", "MOUNTAINS", (0, -5, 0), {}],
     8: ["108", "Lonely Hut", "the Shire", "INDOORS", (30, 30, 0), {}],
     9: ["", "A Pasture", "Bree", "FIELD", (2, 1, 0), {"south": [5]}],
-    11: ["111", "The Stone Ridge", "Bree", "HILLS", (11, 1, 0), {}],     # the second place of the word: 101's phrase names 106 first
+    11: ["111", "The Stone Ridge", "Bree", "HILLS", (11, 1, 0), {}],
 }
 READINGS = {
     "mume:101": {"rises": [["north", "+", "stated", "the hill rises to the north"], ["east", "=", "stated", "flat to the east"]],
@@ -58,7 +57,7 @@ READINGS = {
     "mume:103": {"verdicts": {"elevation": ["peak", "stated", "the top of the hill"]}},
     "mume:104": {"rises": [["*", "=", "stated", "the meadow is flat all around"], ["east", "+", "stated", "the land rises east"]]},
     "mume:105": {"rises": [["west", "+", "stated", "the meadow climbs west"]]},
-    "mm:9": {"verdicts": {"elevation": ["pit", "implied", "a pit"]}},     # a pit's ring: bake.json's step_max
+    "mm:9": {"verdicts": {"elevation": ["pit", "implied", "a pit"]}},
 }
 LAYERS = {
     "data/overlays/found.json": {"spaces": {}, "facts": {}},
@@ -105,7 +104,7 @@ def write_inputs(folder, rooms, readings, layers):
     return map_path, rdir, project
 
 
-BAKE_ORDER = ("facts", "people")             # bake/recipe.py inputs()
+BAKE_ORDER = ("facts", "people")
 ORDERS = (BAKE_ORDER, ("people", "facts"), ("people", "facts", "people"))
 
 
@@ -289,7 +288,8 @@ class Rules(unittest.TestCase):
     def test_a_reading_row_added(self):
         def row(rd):
             rd["mume:103"]["rises"] = [["south", "--", "stated", "the slope falls away"]]
-        self.check("reading", readings_fn=row, changes=(FILES[1],))
+        counts = self.check("reading", readings_fn=row, changes=(FILES[1],))
+        self.assertEqual(counts["facts"]["woken"], 1)
 
     def test_a_per_room_hand_entry(self):
         def hand(layers):

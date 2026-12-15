@@ -81,6 +81,20 @@ class Verdicts(unittest.TestCase):
         self.assertEqual((rec2, out2), (rec1, out1))
         self.assertEqual(self.calls, {"first": 1, "second": 1, "third": 1})
 
+    def test_a_linked_read_uses_the_producer_sum_and_an_unlinked_read_still_checks_the_file(self):
+        from bake.shared import step_record
+        store = Store(os.path.join(self.tmp, "store.sqlite"))
+        self.addCleanup(store.close)
+        with mock.patch.object(step_record, "input_sums", return_value={"a.json": "producer"}):
+            p = verify.Verdicts(store=store)
+            p.folder = self.folder
+            with mock.patch.object(verify.reads, "digest", return_value="file") as digest:
+                self.assertEqual(p.digest("f", "@a.json"), "producer")
+                digest.assert_not_called()
+                self.assertEqual(p.digest("f", "@b.json"), "file")
+                digest.assert_called_once_with("f", os.path.join(self.folder, "b.json"))
+            p.done()
+
     def test_a_changed_file_runs_the_checks_that_read_it_only(self):
         self.verify(self.CHECKS)
         self.write("b.json", {"n": 20})
@@ -122,6 +136,41 @@ class Verdicts(unittest.TestCase):
         with mock.patch.dict(os.environ, {"BAKE_STEP_SCRATCH": scratch}), \
                 mock.patch.object(paths, "machine_scratch", lambda: os.path.join(self.tmp, "scratch")):
             yield
+
+    def test_only_topology_checks_follow_a_proven_portal_change(self):
+        with self.in_step():
+            scratch = os.environ["BAKE_STEP_SCRATCH"]
+            os.makedirs(scratch)
+            def change(n):
+                path = os.path.join(self.folder, "edges.json.gz")
+                self.write("edges.json.gz", {"n": 2, "finish": n})
+                return verify.reads.file_sha(path)
+
+            def proof(old, new):
+                paths.write_json(os.path.join(scratch, "portal_change.json"), {"before": old, "after": new})
+
+            checks = [(name, ["edges.json.gz", "a.json", "hand"]) for name in sorted(verify.EDGE_TOPOLOGY)]
+            checks.append(("fine_file", ["edges.json.gz", "hand"]))
+            first = change(1)
+            records, output, _ = self.verify(checks)
+            second = change(12345)
+            proof(first, second)
+            now, lines, result = self.verify(checks)
+            self.assertEqual((now, lines), (records, output))
+            self.assertEqual(result.ran, ["fine_file"])
+            os.remove(os.path.join(scratch, "portal_change.json"))
+            self.assertFalse(self.verify(checks)[2].ran)
+            third = change(3)
+            proof(first, third)
+            self.assertFalse(self.verify(checks)[2].reused)
+            fourth = change(4)
+            proof(third, second)
+            self.assertFalse(self.verify(checks)[2].reused)
+            proof(fourth, change(5))
+            self.write("a.json", {"n": 4})
+            self.assertFalse(self.verify(checks)[2].reused)
+            change(6)
+            self.assertFalse(self.verify(checks)[2].reused)
 
     def test_a_step_does_not_reuse_a_verdict_that_read_another_steps_file(self):
         step = self.in_step()

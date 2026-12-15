@@ -105,9 +105,13 @@ def commit_stamp(tx, stage, land_stamp):
         staged.put(baked_layout.FIELD, baked_layout.STATE, dict(top, land_stamp=land_stamp), baked_layout.WRITER)
 
 
-def relevant_changes(tx, kinds, since):
+def reads_change(tx, kind, key):
     from bake.inputs import input_view
-    return [(kind, key) for kind, key in tx.changed(kinds, since) if input_view.reads_non_fact(kind, key)]
+    return input_view.reads_non_fact(kind, key)
+
+
+def relevant_changes(tx, kinds, since):
+    return [(kind, key) for kind, key in tx.changed(kinds, since) if reads_change(tx, kind, key)]
 
 
 def decide(store, made, edges, project=None, say=print, outer_run=None, land_stamp=None):
@@ -130,7 +134,7 @@ def decided(tx, ways, sides, project=None, say=print, stage=baked_layout.LAND, o
             way_pieces.put_reads(tx, made.held)
         else:
             ends = checked(ways, made.ends, say, project) if (made.woken or made.gone) else {}
-            update_sides = sides is not None and (bool(tx.changed(SIDE_KINDS, state["seen"])) or (bool(sides) and not tx.keys(way_pieces.SIDE)))
+            update_sides = sides is not None and (bool(tx.changed(SIDE_KINDS, state["seen"])) or (bool(sides) and not tx.has_live(way_pieces.SIDE)))
             update_ledges = made.courses is not None and bool(made.woken or made.gone)
             after = way_pieces.put_delta(tx, ends, sides, made.courses, made.held, made.woken, made.gone,
                                          update_sides=update_sides, update_ledges=update_ledges)
@@ -206,7 +210,7 @@ def step(store, map_folder, land=None, say=print, project=None):
         state = tx.step(way_pieces.BY)
         kept = code_ran.Kept.of(tx, way_pieces.BY, state["code"])
         top = baked_layout.Staged(tx, baked_layout.LAND).get(baked_layout.FIELD, baked_layout.STATE)
-        ready = kept.fresh() and top is not None and top.get("land_stamp") == stamp and bool(tx.live_counts((way_pieces.READS,))[way_pieces.READS])
+        ready = kept.fresh() and top is not None and top.get("land_stamp") == stamp and tx.has_live(way_pieces.READS)
         changes = relevant_changes(tx, kinds, state["seen"]) if ready else []
         if ready and not changes:
             tx.set_step(way_pieces.BY, state["code"])

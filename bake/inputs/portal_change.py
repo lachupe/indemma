@@ -6,7 +6,8 @@ from dataclasses import dataclass
 from bake.inputs import input_view
 
 KINDS = ("entry", "room", "exit", "layout_room", "layout_space", "frame", "edge", "edge_land")
-PLACEMENT = {"world", "stacked", "under", "steps"}
+PLACEMENT = {"world", "stacked", "under", "steps", "house", "house_key", "house_front"}
+ROOM_APPEARANCE = {"look", "sides", "wall_tint", "tint_by_culture"}
 
 
 @dataclass(frozen=True)
@@ -51,7 +52,7 @@ def single(tx, changes, since, local=()):
             return None
     for name in grouped.get("room_fact", ()):
         fields = tx.changed_fields("room_fact", name, since)
-        if name not in changed or not fields or fields - {"look", "sides"}:
+        if name not in changed or not fields or fields - ROOM_APPEARANCE:
             return None
     for name in grouped.get("edge", set()) | grouped.get("edge_land", set()):
         edge = tx.get("edge", name)

@@ -21,9 +21,10 @@ POLL_S = 1.0
 
 
 FACT = "room_fact"
+ROW = "room_encoded"
 LOCAL = ("baked_room", "baked_ground", way_pieces.END, *seat_pieces.KINDS)
 FRAMES = ("baked_space", "frame_land:out")
-INPUTS = (FACT, "rooms.code", "baked_layout", *portal_change.KINDS, *LOCAL, *FRAMES)
+INPUTS = (FACT, ROW, "baked_layout", *portal_change.KINDS, *LOCAL, *FRAMES)
 PACKS = {"layout.var", "room_rows.bin", "overlay.var", "edges.var", "frame_land.bin", "ways.var"}
 
 
@@ -39,9 +40,9 @@ def proof(tx, world, code, data):
         files["data/world/features.json.gz"] = reads.file_sha(os.path.join(manifest.PROJECT, "data/world/features.json.gz"))
     rooms = files.get("rooms.var", "none")
     files = {name: value for name, value in files.items() if name != "rooms.var"}
-    global_key = hashlib.sha256(canon([code, data, files, tx.step("rooms")["code"]])).hexdigest()
+    global_key = hashlib.sha256(canon([code, data, files])).hexdigest()
     fixed = {name: None if name in PACKS else value for name, value in files.items()}
-    local_key = hashlib.sha256(canon([code, data, fixed, LOCAL, tx.step("rooms")["code"]])).hexdigest()
+    local_key = hashlib.sha256(canon([code, data, fixed, LOCAL])).hexdigest()
     return ":".join((global_key, rooms, local_key))
 
 
@@ -78,6 +79,10 @@ def select(tx, step, key):
     if not before:
         return None, "first run or unfinished global pass"
     changes = tx.changed(INPUTS, state["seen"])
+    facts = {name for kind, name in changes if kind == FACT}
+    if any(kind == ROW and name not in facts for kind, name in changes):
+        return None, "encoded room changed without a matching fact"
+    changes = [(kind, name) for kind, name in changes if kind != ROW]
     if before.partition(":")[0] != key.partition(":")[0]:
         rooms = portal_rooms(tx, changes, state["seen"], before, key)
         if rooms is not None:

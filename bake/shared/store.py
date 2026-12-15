@@ -343,6 +343,13 @@ class Tx:
                 self.db.executemany("INSERT OR IGNORE INTO membership VALUES (?,?)", ((reader, number(token)) for token in select(load(data))))
         self.db.executemany("INSERT OR REPLACE INTO meta VALUES (?,?)", ((name, last), ("direct:" + kind, version)))
 
+    def dependencies(self, kind, keys):
+        """Return the last indexed tokens, including those of a reader removed since the last refresh."""
+        _note("r", kind)
+        query = ("SELECT s.name FROM label r JOIN membership m ON r.id=m.reader JOIN label s ON s.id=m.source "
+                 "WHERE r.kind=? AND r.name=?")
+        return {token for key in keys for token, in self.db.execute(query, (kind, key))}
+
     def readers(self, kind, tokens):
         _note("r", kind)
         query = ("SELECT r.name FROM label s JOIN membership m ON s.id=m.source JOIN label r ON r.id=m.reader "
@@ -446,6 +453,10 @@ class Tx:
 
     def step_codes(self):
         return dict(self.db.execute("SELECT name, code FROM step"))
+
+    def has_live(self, kind):
+        _note("r", kind)
+        return self.db.execute("SELECT 1 FROM piece WHERE kind=? AND hash IS NOT NULL LIMIT 1", (kind,)).fetchone() is not None
 
     def live_counts(self, kinds=None):
         """{kind: live pieces} (each kind noted as read)."""

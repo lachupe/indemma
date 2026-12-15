@@ -29,6 +29,7 @@ from __future__ import annotations
 
 import ast
 import collections
+import contextlib
 import hashlib
 import inspect
 import json
@@ -182,12 +183,16 @@ def receivers():
     return out
 
 
+def source_stamp(path):
+    stat = os.stat(path)
+    return stat.st_dev, stat.st_ino, stat.st_ctime_ns, stat.st_mtime_ns, stat.st_size
+
+
 def _stamp(path):
     try:
-        stat = os.stat(path)
+        return source_stamp(path)
     except OSError:
         return None
-    return stat.st_mtime_ns, stat.st_size
 
 
 def _under(run, path):
@@ -333,7 +338,7 @@ def _release_tool():
 class Run:
     """One record. `files`: every file it holds (absolute paths); `ran`: those whose code ran in this process while it was open, or that were
     calling when it began, `codes` those functions' code objects (the import rule closes them by these, close()); the rest were handed over
-    already closed (saw(), a forked worker's spool). `stamps`: each file's (mtime, size) when it joined. `begun`: the stack's frames when it began,
+    already closed (saw(), a forked worker's spool). `stamps`: each file's identity and timestamps when it joined. `begun`: the stack's frames when it began,
     held while it runs: a function started under it while an import runs is import time."""
 
     def __init__(self, name, root=ROOTS, spooled=True, boundary=False, callers=True, data=False, release=False, calculation=None):
@@ -594,17 +599,47 @@ def kernel(path):
     saw([os.path.realpath(path)])
 
 
+SOURCE_CACHE = "source-sums.json"
 _FILE_SUMS = {}
+_SOURCE_SUMS = None
+
+
+@contextlib.contextmanager
+def source_cache(work):
+    """Reuse Python syntax sums only for byte-identical source and the same normalizer, under the runner's bake lock."""
+    global _SOURCE_SUMS
+    from bake.shared import manifest, paths
+    path = os.path.join(work, SOURCE_CACHE)
+    with open(manifest.__file__, "rb") as handle:
+        version = sys.version + hashlib.file_digest(handle, "sha256").hexdigest()
+    old = paths.read_json(path, missing_ok=True, default={})
+    previous = _SOURCE_SUMS
+    _SOURCE_SUMS = dict(old.get("sums", {})) if old.get("version") == version else {}
+    try:
+        yield
+        if _SOURCE_SUMS and (version != old.get("version") or old.get("sums") != _SOURCE_SUMS):
+            os.makedirs(work, exist_ok=True)
+            paths.write_json(path, {"version": version, "sums": _SOURCE_SUMS})
+    finally:
+        _SOURCE_SUMS = previous
 
 
 def _sum_of(path, root):
     from bake.shared import manifest
-    stat = os.stat(path)
+    stamp = source_stamp(path)
     held = _FILE_SUMS.get(path)
-    if held is not None and held[0] == (stat.st_mtime_ns, stat.st_size):
+    if held is not None and held[0] == stamp:
         return held[1]
-    digest = hashlib.sha256(manifest.source_bytes(path, root)).hexdigest()
-    _FILE_SUMS[path] = ((stat.st_mtime_ns, stat.st_size), digest)
+    key = None
+    if _SOURCE_SUMS is not None and path.endswith(".py"):
+        with open(path, "rb") as handle:
+            key = hashlib.file_digest(handle, "sha256").hexdigest()
+    digest = _SOURCE_SUMS.get(key) if key else None
+    if digest is None:
+        digest = hashlib.sha256(manifest.source_bytes(path, root)).hexdigest()
+        if key and source_stamp(path) == stamp:
+            _SOURCE_SUMS[key] = digest
+    _FILE_SUMS[path] = (stamp, digest)
     return digest
 
 
@@ -1067,14 +1102,13 @@ _MISSING = object()
 
 
 def _parsed(path, module):
-    stat = os.stat(path)
-    stamp = (stat.st_mtime_ns, stat.st_size, getattr(module, "__package__", None))
+    stamp = (source_stamp(path), getattr(module, "__package__", None))
     held = _PARSED.get(path)
     if held is not None and held[0] == stamp:
         return held[1], held[2]
     with open(path, "rb") as handle:
         tree = ast.parse(handle.read(), path)
-    bindings, references = _bindings(tree, stamp[2]), _references(tree)
+    bindings, references = _bindings(tree, stamp[1]), _references(tree)
     _PARSED[path] = (stamp, bindings, references)
     return bindings, references
 

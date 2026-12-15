@@ -10,7 +10,7 @@ room entries and the regions and the found layer's skies (`entry`), the map (the
 Writes, per room (overlay key): `props_room` (the entry the overlay holds: `baked_props` and `variant`), `props_room_why` (what became of
 each reading prop, row and exit: its outcome; the word records dropped; the hand layers' say) and one `props_report` piece, `report`
 (the outcome tables). Compare the hand decisions for each changed room with its stored explanation. A change to a prop input
-rebuilds the cross-room decisions and totals. Placement alone leaves those decisions intact.
+revisits its room and the rooms seeing a landmark through it, and replaces their contributions to the totals. Placement alone leaves those decisions intact.
 """
 from __future__ import annotations
 
@@ -20,10 +20,11 @@ import sys
 
 from bake.inputs import sky as room_sky
 from bake.inputs.transform import Step, PER_CALL
-from bake.props import amounts, contents, decide, registry, word_rules
+from bake.props import amounts, contents, decide, registry, word_rules, prop_queue
 from bake.props.kinds import REPORT, REPORT_KEY, ROOM, WHY
 from bake.shared import found_layer
 
+INDEXES = {prop_queue.CONTEXT: prop_queue.memberships}
 NAME = "props"
 INPUTS = ("room.rr", "reading", "entry", "people")
 REACH = PER_CALL
@@ -49,15 +50,22 @@ def hand_inputs(hand, key):
 def wakes(changed, tx, got):
     rooms = set()
     for kind, piece in changed:
-        if kind != "entry" or not piece.startswith(HAND_ROOMS):
-            return all_calls(got) | set(tx.keys(ROOM))
-        rooms.add(piece.split("#", 2)[2])
-    for key in rooms:
-        entries = {prefix + key: tx.get("entry", prefix + key) for prefix in HAND_ROOMS}
-        previous = tx.get(WHY, key)
-        if previous is None or previous.get("hand", {}) != hand_inputs(decide.hand_rooms(entries), key):
-            return all_calls(got) | set(tx.keys(ROOM))
-    return set()
+        if kind == "room.rr":
+            return None
+        if kind != "entry":
+            rooms.add(piece)
+        elif piece.startswith(REGIONS):
+            rooms.update(tx.readers(prop_queue.CONTEXT, ("area:" + piece[len(REGIONS):],)))
+        elif piece.startswith(FOUND_SKY + "#"):
+            rooms.add(piece[len(FOUND_SKY) + 1:])
+        else:
+            key = piece.split("#", 2)[2]
+            entries = {prefix + key: tx.get("entry", prefix + key) for prefix in HAND_ROOMS}
+            previous = tx.get(WHY, key)
+            if previous is not None and previous.get("hand", {}) != hand_inputs(decide.hand_rooms(entries), key):
+                rooms.add(key)
+    rooms = {key for key in rooms if tx.get(prop_queue.CONTEXT, key) is not None}
+    return rooms | tx.readers(prop_queue.CONTEXT, ("sees:" + key for key in rooms))
 
 
 def makers(kind, key, value):
@@ -80,37 +88,65 @@ def stamped(mm, keys, skies):
     return out
 
 
-def decisions(tx, got, map_path, hand):
-    """(rooms, report, baked) of the map: plan() on the readings, the word rules, the people and the hand layers of the store."""
+def whole(tx, got):
     from bake.room_rules.room_facts.catalogue import Catalogue
     from bake.inputs import room_reading as rr
     skies = {piece[len(FOUND_SKY) + 1:]: sky for piece, sky in entries_of(tx, (FOUND_SKY + "#",)).items()}
     mm = stamped(got.mm_rr, got.keys, skies)
-    area_region = {piece[len(REGIONS):]: str(v.get("region", "")) for piece, v in entries_of(tx, (REGIONS,)).items() if isinstance(v, dict)}
-    readings = tx.all("reading")
-    regions = {i: area_region.get(rr.area_of(mm, i), "") for i in got.keys if got.keys[i] in readings}
-    people = {key: str(v.get("people", "")) for key, v in tx.all("people").items()}
-    catalogue = Catalogue.read(map_path)
-    with open(decide.RULES, encoding="utf-8") as handle:
-        rules = json.load(handle)
-    return decide.plan(mm, dict(got.keys), readings, word_rules.Answers(catalogue), registry.load(), rules, hand, regions,
-                       registry.flag_sets(), amounts.load_rr7(), contents.load_contents(), people)
+    answers = word_rules.Answers(Catalogue.read(RUN["map"]))
+    cities = decide._cities(mm)
+    areas = {}
+    contexts = {key: dict(id=i, at=mm[i].get("at"), city=cities.get(i), area=rr.area_of(mm, i, areas),
+                          answer=answers[i], directions=list(mm[i].get("exs") or {})) for i, key in got.keys.items()}
+    return mm, dict(got.keys), contexts, {}, {}
+
+
+def local(tx, calls):
+    mm = prop_queue.Neighbours(tx)
+    previous = {key: tx.get(prop_queue.CONTEXT, key) for key in calls}
+    contexts = {key: dict(context) for key, context in previous.items()}
+    keys = {}
+    for key, context in contexts.items():
+        rid = context["id"]
+        keys[rid] = key
+        room = mm.get(rid)
+        room["sky"] = room_sky.sky_of(key, room.get("terrain", ""), {key: tx.get("entry", FOUND_SKY + "#" + key)})
+        exits = room.get("exs") or {}
+        room["exs"] = {d: exits[d] for d in context["directions"]}
+        for targets in exits.values():
+            for far in targets:
+                target = mm.key(far)
+                if target is not None:
+                    keys[far] = target
+                    if target not in previous:
+                        previous[target] = tx.get(prop_queue.CONTEXT, target)
+    return mm, keys, contexts, previous, tx.get(prop_queue.TOTALS, REPORT_KEY)
 
 
 def compute(calls, tx, got):
     if not calls:
         return {}
-    hand = decide.hand_rooms(entries_of(tx, HAND_ROOMS))
-    rooms, report, baked = decisions(tx, got, RUN["map"], hand)
-    out = {(REPORT, REPORT_KEY): report}
-    for i, room in baked.items():
-        key = got.keys[i]
-        out[(ROOM, key)] = rooms[key]
-        why = {"records": room.records, "dropped": [list(d) for d in room.dropped]}
-        if inputs := hand_inputs(hand, key):
-            why["hand"] = inputs
-        out[(WHY, key)] = why
-    return out
+    full = REPORT_KEY in calls
+    mm, keys, contexts, previous, totals = whole(tx, got) if full else local(tx, calls)
+    if full:
+        readings = tx.all("reading")
+        people = tx.all("people")
+        hand = decide.hand_rooms(entries_of(tx, HAND_ROOMS))
+    else:
+        readings = {key: row for key in calls if (row := tx.get("reading", key)) is not None}
+        people = {key: tx.get("people", key) or {} for key in calls}
+        hand = decide.hand_rooms({prefix + key: tx.get("entry", prefix + key) for prefix in HAND_ROOMS for key in calls})
+    areas = {context["area"] for context in contexts.values()}
+    entries = {area: tx.get("entry", REGIONS + area) for area in areas}
+    regions = {context["id"]: str(entries[context["area"]].get("region", "")) for key, context in contexts.items()
+               if key in readings and isinstance(entries[context["area"]], dict)}
+    with open(decide.RULES, encoding="utf-8") as handle:
+        rules = json.load(handle)
+    baker = decide.Baker(mm, keys, readings, registry.load(), rules, hand, regions, registry.flag_sets(),
+                         amounts.load_rr7(), contents.load_contents(), {key: str(v.get("people", "")) for key, v in people.items()})
+    if not full:
+        baker.cells = prop_queue.Cells(tx)
+    return prop_queue.produce(baker, contexts, totals, previous)
 
 
 def export(tx, got, say=print):
@@ -120,8 +156,9 @@ def export(tx, got, say=print):
 
 
 layout_fields = ("props", "add", "suppress", "environment", "sky")
+input_fields = {"reading": ("key", "props", "features", "exits")}
 STEP = Step(NAME, INPUTS, REACH, all_calls, compute, makers, export,
-            wakes=wakes, reads_piece=reads_piece, layout_fields=layout_fields)
+            wakes=wakes, reads_piece=reads_piece, INDEXES=INDEXES, layout_fields=layout_fields, input_fields=input_fields)
 
 
 def main(argv=None):

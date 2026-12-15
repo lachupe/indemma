@@ -1033,32 +1033,37 @@ def make_all(table, facts=None, world_kind=None, folder=None, shells=None, lines
     waves = shell["frames"]
     ways = ways_out(table) if ways is None else ways
     facts, world_kind = facts or {}, world_kind or {}
+    frames = sorted(fid for fid, frame in (table.get("frames") or {}).items() if not frame.get("vessel"))
     args = {}
-    for fid in sorted(table.get("frames") or {}):
-        if table["frames"][fid].get("vessel"):
-            continue
+
+    def inputs(fid):
+        if fid in args:
+            return args[fid]
         rows = table["frames"][fid]["rooms"]
         shell_here = shelled(fid, rows, shell)
         mouths_here = ways.get(fid, ()) if fid in waves else ()
         faces = faces_of_frame(lines, rows)
         args[fid] = (rows, facts, world_kind, sea_fronts(table, fid, facts, folder, ends) if needs_land(rows, faces) else None, shell_here, mouths_here, faces)
 
+        return args[fid]
+
     def one(fid):
-        rows, shell = args[fid][0], args[fid][4]
-        return make(*args[fid]), (shell_plane(rows, shell, ways.get(fid, ())) if shells is not None and shell else None)
+        values = inputs(fid)
+        rows, shell = values[0], values[4]
+        return make(*values), (shell_plane(rows, shell, ways.get(fid, ())) if shells is not None and shell else None)
     if memo is not None:
         from bake.side_pieces import side_keys
 
         def view(fid):
-            rows, _, _, fronts, shell, mouths_here, faces = args[fid]
+            rows, _, _, fronts, shell, mouths_here, faces = inputs(fid)
             opens = {str(row_field(r, "opens")).split(":", 1)[-1] for r in rows.values() if row_field(r, "opens")}
             return side_keys.canon({"rows": rows, "facts": {rid: facts.get(rid) for rid in sorted(rows)}, "kinds": {r: world_kind.get(r) for r in sorted(opens)},
                                     "fronts": fronts, "shell": shell, "mouths": mouths_here, "faces": faces, "plane": shells is not None,
                                     "ways": ways.get(fid, ())})
-        made = memo.by_view("frame_land", {fid: view(fid) for fid in args}, lambda fids: {fid: one(fid) for fid in fids})
+        made = memo.by_view("frame_land", frames, lambda fids: {fid: one(fid) for fid in fids}, view=view, queued={memo.portal})
     else:
-        made = {fid: one(fid) for fid in args}
-    for fid in sorted(args):
+        made = {fid: one(fid) for fid in frames}
+    for fid in frames:
         land, plane = made[fid]
         if land is not None:
             out[fid] = land

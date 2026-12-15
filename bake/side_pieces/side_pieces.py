@@ -56,6 +56,7 @@ from bake.side_pieces import side_bodies as sb
 from bake.side_pieces import side_city as sc_city, city_ring
 from bake.side_pieces import side_compose as sc
 from bake.side_plan import side_record as sr
+from bake.side_pieces.side_kits import leaf_row, leaf_way
 from bake.side_pieces import side_land, side_canopy as cn, side_frame as fr, side_kits as sk, side_houses as sh
 from bake.side_pieces import canyon_dress as cd
 from bake.side_pieces import side_fallen as fallen, side_water as sw, side_stones as ss, side_portals as portals, side_small as sm, side_sparse as sparse, side_scree as scree
@@ -850,13 +851,6 @@ def kit_way_course(rec, door):
             "entrance": ent, "by": "kit_course", "seed": rec.get("seed", 0)}
 
 
-def leaf_way(world, e):
-    """Whether edge `e` (a pair, or one face of a split way, its row's key in `edge`) is a way whose row has a leaf (leaf_row()): the seat's
-    demand (FIX.907): its line is its own in the plan (owners_before()), its kit wall falls back to its course (candidates())."""
-    row = (world.get("way_sides") or {}).get((e or {}).get("edge") or (e or {}).get("key"))
-    return bool(row) and leaf_row(row)
-
-
 def off_centres(ps, spans):
     """`ps` less the pieces whose centre lies in one of `spans` (u0, u1) along their side: a kit wall laid round a stretch another key owns
     (owners_before(); the coordinator's one rule, 2026-12-03: a module goes when its centre lies in the ceded span)."""
@@ -1361,12 +1355,12 @@ def open_gaps(c, ground, memo=None):
                                 c.small_gaps)
     if memo is None:
         return gaps(c.geos)
-    views = {k: census_view(c, k, g, ground, memo.land_sign) for k, g in c.geos.items()}
 
     def measure(keys):
         out = gaps({k: c.geos[k] for k in keys})
         return {k: out.get(k) for k in keys}
-    got = memo.by_view("side_census", views, measure, common=memo.box_view(ground), part=CENSUS_PART)
+    got = memo.by_view("side_census", c.geos, measure, common=memo.box_view(ground), part=CENSUS_PART,
+                       view=lambda k: census_view(c, k, c.geos[k], ground, memo.land_sign), queued=set())
     return {k: got[k] for k in c.geos if got[k] is not None}
 
 
@@ -1692,11 +1686,6 @@ def flat_of(out_dir, edges):
 MODEL_HELD = ("model", side_miniature.HELD, st.ICON, GEM_HELD)
 LAND_HELD = ("mouth", sm.KNOB, "water")
 CLOSING_OFF = frozenset(stretches.WAY_ROLES) | frozenset(fr.FRAME_ROLES)
-
-
-def leaf_row(row):
-    """Whether way row `row` (ways.json.gz "sides") is a way with a leaf the game draws (WayObject): drawer way_object, a leaf of a kind."""
-    return row.get("drawer") == "way_object" and (row.get("leaf") or {}).get("kind", "none") not in ("none", "")
 
 
 def course_kind(rec):

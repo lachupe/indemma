@@ -20,11 +20,11 @@ OWN = "its own records, spools and settings"
 MACHINERY = {
     "bake/shared/data_sums.py": {name: "the data sum recorder and cache validation" for name in ("_file_sha", "files_under", "holds", "read_sha")},
     "bake/shared/code_ran.py": dict({name: CODE for name in (
-        "Run._join_spool", "Run.code", "Run.hand_up", "_close", "_differs", "_held", "_parsed", "_spool", "_stamp", "_sum_of",
-        "_guard_lines", "path_of", "runner_files", "sums")}, _opened="the import data recorder: it looks only at a file its caller opened"),
+        "Run._join_spool", "Run.code", "Run.hand_up", "_close", "_differs", "_held", "_parsed", "_spool", "source_stamp", "_sum_of",
+        "_guard_lines", "path_of", "runner_files", "sums")}, source_cache=OWN, _opened="the import data recorder: it looks only at a file its caller opened"),
     "bake/shared/manifest.py": {name: CODE for name in (
         "_accessors", "code_sha", "_gd_autoloads", "_gd_boot", "_gd_classes", "_kernel_names", "_parse",
-        "_project_sha", "_strip_docstrings", "code_key", "_gd_reach",
+        "_project_sha", "_strip_docstrings", "_gd_reach",
         "godot_file_sums", "kernels", "module_file", "shader_reach", "source_bytes")},
     "bake/shared/paths.py": {name: OWN for name in (
         "_start_time", "arda_pulled", "downloads", "has_arda", "has_store_repo", "main", "scratch_dir", "sibling_checkout", "sweep_dead_scratch",

@@ -113,6 +113,14 @@ class PortalEdit(unittest.TestCase):
         self.assertFalse(portal_move.river_near(rivers, [2, 2, 1]))
         self.assertFalse(portal_move.river_near(rivers, [3, 2, 0]))
 
+    def test_separating_an_upper_floor_replaces_the_house_on_both_floors(self):
+        from bake.layout_rooms import portal_move
+        before = {rid: dict(cell=[1, 1, i], centre=[1, 1], steps={}, house=["1", "2"], house_key="1",
+                            house_front={"room": "1"}) for i, rid in enumerate(("1", "2"))}
+        after = {rid: dict(view, house=[rid], house_key=rid) for rid, view in before.items()}
+        after["2"].update(cell=[2, 1, 1], centre=[2, 1], house_front={})
+        self.assertEqual(portal_move.updated(before, after, "2"), after)
+
     def test_isolated_storey_uses_saved_boundary_without_world_preparation(self):
         from bake.layout_rooms import portal_move
         got = mock.Mock(notes={})
@@ -262,7 +270,8 @@ class Runs(unittest.TestCase):
         self.run_with(made_for(BASE, stairs), self.stairs_file("a"))
         moved = {str(first): {"up": stair([1.0, 2.0], "A", str(second))}}
         counts = self.run_with(made_for(BASE, moved), self.stairs_file("b"))
-        self.assertEqual(counts["changed"], 2)
+        self.assertEqual(counts["changed"], 3)
+        self.assertEqual(self.store.reader().get_bytes(T.STAIR_FILE, T.META), self.read(self.stairs_file("b")))
         cold = Store(os.path.join(self.tmp, "cold.db"))
         try:
             self.run_with(made_for(BASE, moved), self.stairs_file("c"), store=cold)

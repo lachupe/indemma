@@ -263,6 +263,7 @@
  "steps": {
   "facts": {
    "modules": [
+    "bake.facts.reading_queue",
     "bake.facts.terrain_facts",
     "bake.facts.transform_facts"
    ],
@@ -340,6 +341,7 @@
     "bake.props.fields",
     "bake.props.flag_sets",
     "bake.props.kinds",
+    "bake.props.prop_queue",
     "bake.props.looks",
     "bake.props.pieces",
     "bake.props.registry",
@@ -919,6 +921,7 @@
   "ways": {
    "modules": [
     "bake.ways.gate_pieces",
+    "bake.ways.gate_queue",
     "bake.ways.kinds",
     "bake.ways.land_ways",
     "bake.ways.portal",
@@ -930,6 +933,7 @@
     "bake.ways.room_finish",
     "bake.ways.room_slots",
     "bake.ways.seat_pieces",
+    "bake.ways.seat_queue",
     "bake.ways.shell_ways",
     "bake.ways.spiral_ways",
     "bake.ways.wall_depths",
@@ -1543,6 +1547,7 @@
     "bake.layout.room_rows",
     "bake.layout.portal_export",
     "bake.layout.portal_frame",
+    "bake.layout.portal_rows",
     "bake.layout.transform_layout"
    ],
    "imports": {
@@ -1711,6 +1716,7 @@
   "bake.tools.stair_bounds_census",
   "bake.tools.two_surfaces_census",
   "bake.tools.verify",
+  "bake.verification.checks",
   "bake.tools.vertical_ways_census",
   "bake.tools.walk_depth",
   "bake.tools.wall_owners_census",

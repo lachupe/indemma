@@ -37,7 +37,7 @@ from bake.shared import code_ran, piece_runner
 from bake.shared.store import Store, store_path
 
 PER_CALL = "per call"
-WHOLE_MAP = "whole map"     # the reading facts (ADR 0256: FABLE-REVIEW-S1 F1/F2, the step's old view and its data tables are not pieces)
+WHOLE_MAP = "whole map"
 
 
 class Step(NamedTuple):
@@ -57,6 +57,7 @@ class Step(NamedTuple):
     KINDS: tuple = ()
     RETIRED: tuple = ()
     field_outputs: tuple = ()
+    input_fields: dict | None = None
 
 
 class Delta(NamedTuple):
@@ -126,8 +127,11 @@ def affected(T, tx, kind, key, seen):
     reads = getattr(T, "reads_piece", None)
     if reads and not reads(kind, key):
         return False
-    fields = getattr(T, "layout_fields", ())
-    return not fields or kind != "entry" or not key.startswith(input_view.LAYOUT_ROOM) or tx.affects(kind, key, seen, fields)
+    if kind == "entry" and key.startswith(input_view.LAYOUT_ROOM):
+        fields = getattr(T, "layout_fields", ())
+    else:
+        fields = (getattr(T, "input_fields", None) or {}).get(kind)
+    return not fields or tx.affects(kind, key, seen, fields)
 
 
 def read_changes(T, tx, seen):
@@ -160,8 +164,6 @@ def arguments(description):
 
 def main(T, description, argv=None, extra=None, configure=None):
     if argv is None and os.environ.get("PYTHONHASHSEED") != "0":
-        # F7 (FEAT.517): a step's set iteration order must not change between runs: started from a shell, it starts itself again with the
-        # seed pinned (as world_bake.py does); sys.orig_argv keeps `-m module`
         os.execve(sys.executable, [sys.executable] + sys.orig_argv[1:], dict(os.environ, PYTHONHASHSEED="0"))
     parser = arguments(description)
     if extra is not None:

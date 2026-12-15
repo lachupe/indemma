@@ -468,22 +468,28 @@ class Memo:
             d.close()
         return out
 
-    def by_view(self, step, views, compute, common=None, part=1):
+    def by_view(self, step, views, compute, common=None, part=1, *, view=None, queued=None):
         """{key: value} for every key of `views` ({key: the canon() of what the call for `key` reads}): computed again where its view changed
         (step `step`_view's kind `step`_view:in, read by step `step`, whose kind `step`:out holds the pickled values), every key where
         `common` (the bytes of what every call reads) changed. `compute(keys)` -> {key: value} for `part` keys at a time, in the pool,
         each part put as it is done. The frames' land (frame_land.make_all()), the frames' storeys (side_frames.lay_storeys()) and the
-        sides' census (parts of CENSUS_PART: a call has a cost of its own) run through this."""
+        sides' census (parts of CENSUS_PART: a call has a cost of its own) run through this. With a verified portal move,
+        build view(key) only for queued or missing inputs while the shared inputs, models and producer code hold."""
         vstep, vkind, okind = step + "_view", step + "_view:in", step + ":out"
         ckind = step + "_view:common"
         v = Dirty(vstep, [], store=self.store)
         try:
-            old = set(v.all_bytes(vkind))
-            for k in sorted(views):
-                v.put(vkind, k, sign(views[k]))
-            for k in sorted(old - set(views)):
+            old = set(v.held(vkind))
+            keys = set(views)
+            shared = sign(common or b"")
+            check = keys
+            if self.portal and queued is not None and not v.all and v.get_bytes(ckind, "") == shared and not self.models_changed():
+                check = (keys - old) | (keys & queued)
+            for k in sorted(check):
+                v.put(vkind, k, sign(view(k) if view else views[k]))
+            for k in sorted(old - keys):
                 v.remove(vkind, k)
-            v.put(ckind, "", sign(common or b""))
+            v.put(ckind, "", shared)
             v.done()
         finally:
             v.close()

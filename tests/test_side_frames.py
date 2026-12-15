@@ -211,6 +211,13 @@ class Frames(unittest.TestCase):
                 for p in ps:
                     self.assertLess(abs(p.z - floor), 3.0, (f["storey"], p.z))
 
+    def test_one_run_per_tile_even_when_only_one_coordinate_changes(self):
+        rows = np.array([(1, -3, 0, -2), (-2, -3, 0, -2), (1, -3, 0, -2), (1, 0, 0, -2), (1, 0, 0, 1), (1, 0, 1, 1)])
+        self.assertEqual(sf.tile_rows([], *rows.T), [])
+        self.assertEqual(sf.tile_rows([1, 2, 0, 3, 4, 5], *rows.T),
+                         [[-2, -3, 0, 1, 0, -2], [1, -3, 1, 2, 0, -2], [1, 0, 3, 1, 0, -2],
+                          [1, 0, 4, 1, 0, 1], [1, 0, 5, 1, 1, 1]])
+
     def test_tiles_are_sorted_by_frame_storey_and_tile(self):
         table, facts = frame_table(n=12, storeys=(-1, 0, 2))
         head, rec = decoded(sp.encode(land_result(), laid(table, facts)))

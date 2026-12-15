@@ -100,20 +100,26 @@ def export(store, out_dir, say=print):
         os.makedirs(out_dir, exist_ok=True)
         game_file.write_file(out, data)
         rows_out, rows = room_rows.write(state, out_dir)
-        tx.put(EXPORT, OUT, {"file": hashlib.sha256(data).hexdigest(), "pieces": baked_layout.digest(tx)}, NAME)
-        tx.put(EXPORT, room_rows.OUT, {"file": hashlib.sha256(rows).hexdigest(), "pieces": baked_layout.digest(tx)}, NAME)
+        record_files(tx, data, rows)
     say("layout: the game's layout from the pieces -> %s (%d bytes), %s (%d bytes)" % (out, len(data), rows_out, len(rows)))
     return out
 
 
+def record_files(tx, data, rows):
+    cursors = tx.seqs(KINDS)
+    for name, payload in ((OUT, data), (room_rows.OUT, rows)):
+        tx.put(EXPORT, name, {"file": hashlib.sha256(payload).hexdigest(), "cursors": cursors}, NAME)
+
+
 def exported(tx, world):
-    return all(_exported(tx, world, name) for name in (OUT, room_rows.OUT))
+    cursors = tx.seqs(KINDS)
+    return all(_exported(tx, world, name, cursors) for name in (OUT, room_rows.OUT))
 
 
-def _exported(tx, world, name):
+def _exported(tx, world, name, cursors):
     held = tx.get(EXPORT, name)
     path = os.path.join(world, name)
-    if held is None or not os.path.isfile(path) or held["pieces"] != baked_layout.digest(tx):
+    if held is None or not os.path.isfile(path) or held.get("cursors") != cursors:
         return False
     sha = hashlib.sha256()
     with open(path, "rb") as handle:

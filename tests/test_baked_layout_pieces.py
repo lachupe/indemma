@@ -145,6 +145,23 @@ class Step(unittest.TestCase):
         with open(os.path.join(self.world, room_rows.OUT), "rb") as handle:
             self.assertEqual(read, handle.read())
 
+    def test_portal_export_replaces_changed_records_and_matches_the_full_file(self):
+        from unittest.mock import patch
+        from bake.layout import portal_rows
+        self.step(state())
+        out = T.export(self.store, self.world, say=self.said.append)
+        before = self.store.reader().seqs(T.KINDS)
+        updated = state(moved={"9": tagged("v3i", [6, 3, 1])})
+        updated["layout"]["grounds"]["1"].update(f=3.0, extra=True)
+        updated["layout"]["grounds"]["9"].pop("f")
+        updated["layout"]["frames"]["v"]["spaces"]["space:inn"]["fit"] = [2, 3]
+        self.step(updated)
+        tx = self.store.reader()
+        move = dict(room="9", frame="space:inn", before=before, after=tx.seqs(T.KINDS))
+        with patch.object(tx, "all", side_effect=AssertionError), patch.object(tx, "hashes", side_effect=AssertionError):
+            packed = portal_rows.updated(game_file.read_file(out), tx, move)
+        self.assertEqual(packed, layout_rows.file_of(baked_layout.read(tx)))
+
     def test_the_export_is_the_games_binaries_of_the_pieces_and_nothing_beside_them(self):
         self.step(state())
         out = T.export(self.store, self.world, say=self.said.append)
