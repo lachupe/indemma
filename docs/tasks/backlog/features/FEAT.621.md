@@ -1,7 +1,7 @@
 ---
 id: "FEAT.621"
 kind: "feature"
-status: "needs-verification"
+status: "done"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -12,10 +12,9 @@ fast_check: "Run test_verification_routes.py and test_status_capacity.py on synt
 deep_check: "Exercise intake, landing, proof, status and legacy suites on scratch repositories"
 implementers: ["01a278c6-5c3a-7ee2-9d43-c60a0f84d0cf"]
 landed: "15060821028a 2026-12-15"
-stage: "shots"
-branch: "fix/review-evidence-dec15"
-stage_note: "landed 2026-12-15, test-only: python3 tools/verify_tickets.py prove FEAT.621 (no pictures)"
-prove_by: "test_agent_skills.py,test_landing.py,test_mapedit_inbox.py,test_session_brief.py,test_status_capacity.py,test_status_page.py,test_task_index.py,test_tied_feed.py,test_verification_routes.py,test_verify_tickets.py"
+proven: "9723e267bfc0 2026-12-15 test_agent_skills.py,test_landing.py,test_mapedit_inbox.py,test_session_brief.py,test_status_capacity.py,test_status_page.py,test_task_index.py,test_tied_feed.py,test_verification_routes.py,test_verify_tickets.py"
+proof_landing: "15060821028a 2026-12-15"
+review: {"reviewer": "01a27a86-92d8-76f2-ab8f-d93b40c48373", "model": "gpt-6.3-astra", "day": "2026-12-15", "scope": "8e39277ba3620d0ef73d6f4ae726bf53e139621b188cf3f1124ebcdad8e43c10", "topic": {}, "checks": {"ticket-1": ["pass", "task_index.new and mapedit_inbox.markdown initialize verification. The refinement skill blocks unanswered design choices. Missing checks, outcome, room or topic failed readiness in test_verification_routes and scratch probes."], "ticket-2": ["pass", "test_verification_routes required scenario and measurement before queuing visual, refused early ask-user and retained the legacy shots route. test_ask_user and test_tied_feed passed. ADR 0370 limits confidence closure to older fixes."], "ticket-3": ["pass", "test_verification_routes kept the saved pose in room 123 only and both overviews. In a two-room scratch plan, 444 far without a pose added a 300 orbit beside the 120 overview. A restrictive view limit was refused. No render."], "ticket-4": ["pass", "ticket_review rejected an omitted topic check, changed plan and new dated Answer. Two same-day landings kept separate sets of ten files. Replacing a retained file blocked prepare and apply. Removing it also blocked apply. Restoring it allowed user review."], "ticket-5": ["pass", "status.py capacity reported Codex weekly 54% used, reset 21 Dec 23:21 UTC, age 0m. Its 5h and both Claude windows were unknown. test_status_capacity checked stale, expired, malformed and private fields."], "ticket-6": ["pass", "verification_routes.requirements produced five topic checks from docs/plan/bake-track.md covering Python without Godot, store-only transfer, restart, incremental reuse and binary-only export. ADR 0346 folder checks alone cannot close this topic."], "fast_check": ["pass", "All 18 tests in test_verification_routes and test_status_capacity passed on 9723e267bf. The four added regressions failed against the original tools at 14383c776f."], "deep_check": ["pass", "The ten proof modules covered intake, landing, board, trial and legacy routing. An 82-test run including test_accept, test_ask_user, test_stage_evidence, test_finds_pull and test_task_migration passed."], "test": ["pass", "Gate f69313075b07 covered 14383c776f. Gate eae07a612728 covered 1506082102 but omitted test_status_capacity.py. verify_tickets.py prove FEAT.621 reran all ten named modules successfully on 9723e267bfc0."], "regression": ["pass", "Inspected both diffs and rejection callers. On 14383c776f an explicit rework author disappeared before gate. After 1506082102 the original author, reworker and gate owner were all barred from reviewing. Failed feedback cleared proof without adding its reviewer."]}}
 ---
 
 # FEAT.621 — Route new bugs and map edits to the checks that can verify them
@@ -74,3 +73,16 @@ reports a view limit that would omit it.
 The four reviewer reproductions now pass on scratch data, with the temporary picture root also supplied
 during review. 125 focused checks passed. The earlier failed review stays in this ticket. Recheck all
 criteria against the new landing, including test_verification_routes.py. No actual room was rendered.
+
+## Independent review 2026-12-15 · 15060821028a 2026-12-15 · gpt-6.3-astra · 01a27a86-92d8-76f2-ab8f-d93b40c48373
+
+- ticket-1 pass · task_index.new and mapedit_inbox.markdown initialize verification. The refinement skill blocks unanswered design choices. Missing checks, outcome, room or topic failed readiness in test_verification_routes and scratch probes.
+- ticket-2 pass · test_verification_routes required scenario and measurement before queuing visual, refused early ask-user and retained the legacy shots route. test_ask_user and test_tied_feed passed. ADR 0370 limits confidence closure to older fixes.
+- ticket-3 pass · test_verification_routes kept the saved pose in room 123 only and both overviews. In a two-room scratch plan, 444 far without a pose added a 300 orbit beside the 120 overview. A restrictive view limit was refused. No render.
+- ticket-4 pass · ticket_review rejected an omitted topic check, changed plan and new dated Answer. Two same-day landings kept separate sets of ten files. Replacing a retained file blocked prepare and apply. Removing it also blocked apply. Restoring it allowed user review.
+- ticket-5 pass · status.py capacity reported Codex weekly 54% used, reset 21 Dec 23:21 UTC, age 0m. Its 5h and both Claude windows were unknown. test_status_capacity checked stale, expired, malformed and private fields.
+- ticket-6 pass · verification_routes.requirements produced five topic checks from docs/plan/bake-track.md covering Python without Godot, store-only transfer, restart, incremental reuse and binary-only export. ADR 0346 folder checks alone cannot close this topic.
+- fast_check pass · All 18 tests in test_verification_routes and test_status_capacity passed on 9723e267bf. The four added regressions failed against the original tools at 14383c776f.
+- deep_check pass · The ten proof modules covered intake, landing, board, trial and legacy routing. An 82-test run including test_accept, test_ask_user, test_stage_evidence, test_finds_pull and test_task_migration passed.
+- test pass · Gate f69313075b07 covered 14383c776f. Gate eae07a612728 covered 1506082102 but omitted test_status_capacity.py. verify_tickets.py prove FEAT.621 reran all ten named modules successfully on 9723e267bfc0.
+- regression pass · Inspected both diffs and rejection callers. On 14383c776f an explicit rework author disappeared before gate. After 1506082102 the original author, reworker and gate owner were all barred from reviewing. Failed feedback cleared proof without adding its reviewer.
