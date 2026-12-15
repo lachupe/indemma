@@ -121,9 +121,17 @@ the backlog. Clicking on session opens up complete backlog." Each fact is read w
 
 Which sessions are listed: `beat` writes only the sessions whose working folder lies under a folder named `mume`,
 `mume3d*` or `indemma*` (`status_store.ours`), on every machine; the edit machine's other work stays off the board.
-A session whose last sign of life (its session file's last update, or its latest event on the board) is more than 36
+Session and topic counts include working, waiting, blocked and idle sessions. A report expires after 30 minutes.
+A running job can confirm activity. A live provider process reporting idle remains idle on a fresh machine snapshot.
+Unconfirmed chats appear under Unconfirmed sessions and stay reachable from the message form.
+An offline session whose last sign of life (its session file's last update, or its latest event on the board) is more than 36
 hours old (`status_board.OFFLINE_HOURS`; the user: "Remove offline sessions or rather sessions offline for over 1.5 - 2
 days") is left out of the session cards, the text board and the send form's receivers; its messages stay in the threads.
+
+The Issues count covers service failures, lost contact with a builder or recorded workload, current session and
+topic blockers, blocked requests and outstanding tool alerts. A silent edit machine with no recorded workload
+appears offline under Machines. The diagnostic `lost` command still lists silent machines. Handover notes stay
+on their topics. Pending and working requests appear separately and show the latest update.
 
 ## The page
 

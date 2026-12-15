@@ -41,6 +41,7 @@ def claude_sessions(folder: Path, ours, alive) -> list[dict]:
                 continue
             found.append({"id": data.get("sessionId", ""), "name": data.get("name", ""),
                           "status": data.get("status", "unknown"), "harness": "claude", "wake": "poll",
+                          "live_idle": data.get("status") == "idle",
                           "folder": Path(data.get("cwd", "")).name,
                           "updated": int(data.get("updatedAt") or 0) // 1000,
                           "bridge": data.get("bridgeSessionId", "")})
