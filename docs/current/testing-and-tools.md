@@ -57,9 +57,10 @@ Measured during the 2026-12-15 cleanup on arch:
 ### Diagnosing a slow gate
 
 Compare the Python batches in `python-runner.log` with the Godot wall time in `run_all.log`.
-The two run concurrently. Sort `python/times.txt` by descending seconds and check `tests/results.txt`
-for slot waits. Replay the selection with
-`python3 tools/pick_tests.py --python-modules --explain --files-from=PATH` using the run's `changed.txt`.
+The two run concurrently. Set `OUT` to the run directory printed on the verdict line.
+Sort `$OUT/python/times.txt` by descending seconds and check `$OUT/tests/results.txt` for slot waits.
+Replay the selection with
+`python3 tools/pick_tests.py --python-modules --explain --files-from="$OUT/changed.txt"`.
 The picker follows transitive references, including directory scans and paths mentioned in scripts.
 Changing one property can select every reader of the JSON file.
 
