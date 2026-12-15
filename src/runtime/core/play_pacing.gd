@@ -64,13 +64,6 @@ func update(now: int, connected: bool, enemy: bool, fight: bool, known: bool, tr
 	limit = mini(desired, ACTIVE_USEC if _last < 0 else limit + rise)
 	_last = now
 
-func frame_target(preset: int, fps: int, catch_up: bool) -> int:
-	if not online or reason != "clear" or fps <= 0:
-		return preset
-	@warning_ignore("integer_division")
-	var period: int = 1000000 / fps
-	return maxi(period, CATCH_UP_FRAME_USEC) if catch_up else period
-
 func allowance(target: int, base: int, still: bool, floor_usec: int, catch_up: bool) -> int:
 	var ceiling: int = WALK_USEC
 	if still:

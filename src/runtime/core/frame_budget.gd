@@ -310,7 +310,12 @@ func begin_frame(frame_mode: Mode, standing_still: bool = false, nearby: int = 0
 	_slice = stream_slice()
 
 func frame_target() -> int:
-	return pacing.frame_target(target_held_usec, Engine.max_fps, catch_up)
+	var fps: int = Engine.max_fps
+	if not pacing.online or pacing.reason != "clear" or fps <= 0:
+		return target_held_usec
+	@warning_ignore("integer_division")
+	var period: int = 1000000 / fps
+	return maxi(period, PlayPacing.CATCH_UP_FRAME_USEC) if catch_up else period
 
 func take(owner: StringName, priority: int = -1) -> int:
 	return turns.offer(owner, priority, remaining())
