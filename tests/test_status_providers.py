@@ -51,6 +51,26 @@ class Providers(unittest.TestCase):
         self.assertEqual(result["3p"]["weekly"]["used"], 25)
         self.assertNotIn("5h", result["3p"])
 
+    def test_only_save_priorities_changes_legacy_routing(self):
+        with status_workers.locked() as data:
+            data["settings"]["claude"] = True
+        for name, usage in (("codex", 75), ("claude", 10)):
+            for window in self.cap[name]["windows"].values():
+                window["used"] = usage
+        def choose():
+            return providers.choose(status_workers.read(), "workers", self.cap, self.now)
+        self.assertEqual(choose(), "claude")
+        for revision, extra in enumerate(({}, {"claude": False})):
+            limits = dict(limit=2, reserve=20, budget=150000, **extra)
+            self.assertEqual(status_workers.control(dict(revision=revision, action="settings", settings=limits))[0], 200)
+            ledger = status_workers.read()
+            self.assertNotIn("routing", ledger)
+            self.assertTrue(ledger["settings"]["claude"])
+            self.assertEqual(choose(), "claude")
+        routes = dict(workers=["codex", "claude"], coordinator=["codex"])
+        self.assertEqual(status_workers.control(dict(revision=2, action="routing", routing=routes))[0], 200)
+        self.assertEqual(choose(), "codex")
+
     def test_provider_order_is_persistent_separate_and_skips_stale_or_exhausted(self):
         def save(routes):
             return status_workers.control(dict(revision=0, action="routing", routing=routes))[0]

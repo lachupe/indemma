@@ -110,11 +110,13 @@ def control(action, board=None):
             data["routing"] = action["routing"]
             data["settings"]["claude"] = "claude" in data["routing"]["workers"]
         elif cmd == "settings":
-            if not valid(action.get("settings")):
+            limits = action.get("settings")
+            if not isinstance(limits, dict):
                 return 400, "Invalid limits"
-            data["settings"] = action["settings"]
-            if "routing" in data:
-                data["settings"]["claude"] = "claude" in data["routing"]["workers"]
+            settings = {**limits, "claude": data["settings"]["claude"]}
+            if not valid(settings):
+                return 400, "Invalid limits"
+            data["settings"] = settings
         elif cmd == "queue":
             ticket, topic = action.get("ticket"), action.get("topic")
             if not isinstance(ticket, str) or not status_board.TICKET.fullmatch(ticket) or not isinstance(topic, str):

@@ -61,7 +61,7 @@ def providers(data, live, now, run):
     if actual:
         out.append(f'<p>Coordinator · {e(actual)} · {e(run.get("state", ""))}</p>')
     if "routing" not in data:
-        out.append('<p class="dim">The coordinator uses its existing assignment until you save priorities.</p>')
+        out.append('<p class="dim">Until you save priorities, workers prefer available headroom and the coordinator keeps its existing assignment.</p>')
     out.append('<div class="worker-settings provider-settings">')
     for name, title in status_providers.LABELS.items():
         value = capacity.get(name, {})
@@ -209,7 +209,6 @@ document.addEventListener("click", async ev => {
     payload.routing=Object.fromEntries(["workers","coordinator"].map(role=>[role,orderedProviders(form,role).map(s=>s.dataset.name)]));
   } else if (form) {
     payload.settings = Object.fromEntries([...form.querySelectorAll("select")].map(s=>[s.name,Number(s.value)]));
-    payload.settings.claude = Boolean(payload.settings.claude);
   }
   b.disabled = true;
   try {

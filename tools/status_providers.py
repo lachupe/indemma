@@ -166,6 +166,7 @@ def available(name, provider, reserve, now, running=0):
 
 
 def choose(data, role, capacity, now, active=()):
+    options = []
     for name in preferences(data)[role]:
         count = sum(j["provider"] == name for j in active)
         if available(name, capacity.get(name, {}), data["settings"]["reserve"], now, count):
@@ -173,8 +174,12 @@ def choose(data, role, capacity, now, active=()):
         if role == "workers" and any(j.get("provider") == name and j.get("failed") and now - j["finished"] < 900
                                      for j in data["jobs"]):
             continue
-        return name
-    return None
+        if "routing" in data or role != "workers":
+            return name
+        used = max(w["used"] for w in capacity[name]["windows"].values())
+        options.append((100 - used - 10 * count, name == "codex", name))
+    return max(options)[2] if options else None
+
 
 def model(name, provider):
     if name == "antigravity" and provider.get("group") == "3p":
