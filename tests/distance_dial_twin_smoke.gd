@@ -1,19 +1,10 @@
-# tier: capture
+# tier: capture xvfb --rendering-method gl_compatibility --rendering-driver opengl3
 extends "res://tests/test_support.gd"
 
-# The distance dial's CPU twin is its shader (FEAT.294): DistanceDial.size_at() at DistanceDial.t_at() gives the size
-# distance_dial.gdshaderinc's dial_scale() draws a piece at (spread_at(): across). Rows of flat squares of every class, a room's own and extra ranks,
-# stand at rising distances from the figure (focus_point) and are drawn from straight above by the palette's material; each
-# square's drawn width, measured in the picture, is its size, against the twin's, at two zooms. Needs a renderer: headless it
-# says SKIPPED and passes.
-#
-#   tools/godot_slot.sh tools/headless_gpu_run.sh --gpu=auto ... -- --script res://tests/distance_dial_twin_smoke.gd
 
 const SIDE: float = 10.0
 const SPACING: float = 20.0
 const COLUMNS: int = 11
-## Classes and starts of the rows: a room's own tree, an extra tree, a piece, an extra small stone, a side's line piece (FEAT.296:
-## it only gets lower, so from above it keeps its width, DistanceDial.spread_at()).
 const ROWS: Array[Vector2] = [Vector2(DistanceDial.TREE, 0.0), Vector2(DistanceDial.TREE, 0.3), Vector2(DistanceDial.PIECE, 0.0),
 	Vector2(DistanceDial.STONE, 0.6), Vector2(DistanceDial.LINE, 0.0)]
 const BACKGROUND := Color(1.0, 0.0, 1.0)
@@ -84,7 +75,6 @@ func run() -> void:
 			var at: Vector3 = pieces.get_instance_transform(i).origin
 			var data: Color = pieces.get_instance_custom_data(i)
 			var twin: float = DistanceDial.spread_at(dial, DistanceDial.t_at(dial, at, focus, zoom), data)
-			# Straight down, the picture's right is +x and its top -z.
 			var middle := Vector2(picture.get_width() * 0.5 + (at.x - camera.global_position.x) * per_unit,
 				picture.get_height() * 0.5 + (at.z - camera.global_position.z) * per_unit)
 			var drawn: int = 0

@@ -5,6 +5,7 @@
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
 Counts: fixing 54, gate 24, package 0, baking 0, shots 126, live 0, user 0 (204 in flight).
+Counts: fixing 54, gate 24, package 0, baking 0, shots 125, live 0, user 0 (203 in flight).
 
 ## fixing (54) — a worker is on it
 
@@ -84,6 +85,7 @@ Counts: fixing 54, gate 24, package 0, baking 0, shots 126, live 0, user 0 (204 
 - [FEAT.553](../../docs/tasks/backlog/features/FEAT.553.md) Ambience stingers: a quiet steady bed per biome plus random single so… (open, P2) — feat/bed-stingers-553 — no note
 - [FEAT.597](../../docs/tasks/backlog/features/FEAT.597.md) Copy / Reset Char…: copy another character's rules, reset to a class… (open, P2) — feat/ux-track5a-copy-reset — no note
 - [FIX.808](../../docs/tasks/backlog/fixes/FIX.808.md) What clears between the camera and the figure: one sight rule, not fi… (open, P2) — fix/lane1-small — slice 1 of several: one figure point; the rules themselves remain
+- [FIX.1156](../../docs/tasks/backlog/fixes/FIX.1156.md) Mine cart extends beyond its reserved placement width (open, P2) — chore/tests-dec15 — Cart rotated into its reserved footprint. Uncached props_smoke passed. Verified 17 carts in room fingerprints.
 - [PERF.37](../../docs/tasks/backlog/perf/PERF.37.md) Land rings as hollow squares: no coarser ring rasterised and discarde… (needs-verification, P2) — perf/38-far-rings-merged — no note
 - [PERF.38](../../docs/tasks/backlog/perf/PERF.38.md) A light land-shader variant for the live outer rings: one-tap de-tili… (needs-verification, P2) — perf/38-far-rings-merged — no note
 - [PERF.40](../../docs/tasks/backlog/perf/PERF.40.md) far shadows cut and the LOD threshold per preset (HLOD study, package… (open, P2) — perf/41-visibility — no note

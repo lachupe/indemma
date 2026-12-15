@@ -19,9 +19,6 @@ import unittest
 
 TESTS = os.path.dirname(os.path.abspath(__file__))
 
-# Local check() copies that differ from the shared one in what they do: they count `failures` (a member the test
-# reads at its end), stop at the first failure, print a warning instead of failing, or limit the errors they print;
-# and the bases other smokes extend.
 CHECK_COPIES = {
     "animation_support.gd": "base of the animation_* smokes; a family of its own",
     "attachment_teardown_smoke.gd": "counts failures",
@@ -37,7 +34,7 @@ CHECK_COPIES = {
     "ground_model_smoke.gd": "family base (ground_model_fixture_smoke)",
     "group_figures_smoke.gd": "counts failures",
     "group_sync_smoke.gd": "counts failures",
-    "instance_cache_smoke.gd": "family base (instance_step_perf_smoke)",
+    "instance_cache_smoke.gd": "tracks cache failures",
     "inventory_operations_smoke.gd": "counts failures",
     "inventory_visual_smoke.gd": "counts failures",
     "local_spaces_base.gd": "family base (local_spaces_smoke, local_spaces_synthetic_smoke)",
@@ -51,7 +48,6 @@ CHECK_COPIES = {
     "weapons_smoke.gd": "counts failures",
     "zone_models_smoke.gd": "counts failures",
 }
-# Local settle(n: int = k) copies whose body waits for more than frames (the shared one waits frames only).
 SETTLE_COPIES = {
     "ground_build_smoke.gd": "waits for the horizon and the window",
     "ground_jobs_stress_smoke.gd": "waits for the horizon and the window",

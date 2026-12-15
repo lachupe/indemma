@@ -22,20 +22,29 @@ durations="$common/python-durations"
 passes="$common/python-passes"
 tree_key() { [[ -z "$(git status --porcelain --untracked-files=no 2>/dev/null)" ]] && git rev-parse -q --verify 'HEAD^{tree}' 2>/dev/null; }
 tree="$(tree_key)"
+[[ -z "${MUME_WORLD_FINE:-}" && -z "${INDEMMA_HEIGHTS:-}" ]] || tree=""
 reused=()
-if [[ -n "$tree" && -f "$passes/$tree" ]]; then
+if [[ "${PY_TEST_REUSE:-1}" == 1 && -n "$tree" && -f "$passes/$tree" ]]; then
   mapfile -t reusable < <(python3 tools/preflight.py modules 2>/dev/null | grep -xF -f <(git ls-files tests | sed 's|^tests/||') | grep -xF -f "$passes/$tree")
+  declare -A passed=()
+  for name in "${reusable[@]}"; do passed[$name]=1; done
   left=()
   for module in "${modules[@]}"; do
-    if printf '%s\n' "${reusable[@]}" | grep -qxF "$module"; then reused+=("$module"); else left+=("$module"); fi
+    if [[ -n "${passed[$module]:-}" ]]; then reused+=("$module"); else left+=("$module"); fi
   done
   modules=("${left[@]}")
   printf '%s\n' "${reused[@]}" | grep . > "$out/reused.txt"
 fi
+unset PY_TEST_REUSE
 if (( ${#modules[@]} )); then
+  declare -A last=()
+  if [[ -f "$durations" ]]; then
+    while read -r seconds module; do
+      [[ "$seconds" =~ ^[0-9]+$ && "$module" =~ ^test_[A-Za-z0-9_]+\.py$ ]] && last[$module]="$seconds"
+    done < "$durations"
+  fi
   printf '%s\n' "${modules[@]}" | awk '!seen[$0]++' | while read -r module; do
-    seconds="$(awk -v m="$module" '$2 == m { print $1 }' "$durations" 2>/dev/null | tail -n 1)"
-    echo "${seconds:-100000} $module"
+    echo "${last[$module]:-100000} $module"
   done | sort -k1,1nr | awk '{ print $2 }' \
     | NICE="$NICE" LIMIT="$limit" xargs -P "$PYTHON_JOBS" -I{} sh -c '
         a=$(date +%s)
@@ -52,9 +61,14 @@ if (( ${#modules[@]} )); then
 fi
 code=0
 [[ -s "$out/failed.txt" ]] && code=1
+declare -A completed=()
+if [[ -f "$out/times.txt" ]]; then
+  while read -r seconds module; do
+    [[ "$seconds" =~ ^[0-9]+$ && -n "$module" ]] && completed[$module]=1
+  done < "$out/times.txt"
+fi
 for module in "${modules[@]}"; do
-  awk -v m="$module" '$2 == m { found = 1 } END { exit !found }' "$out/times.txt" 2>/dev/null \
-    || { code=1; grep -qxF "$module" "$out/failed.txt" 2>/dev/null || echo "$module" >> "$out/failed.txt"; }
+  [[ -n "${completed[$module]:-}" ]] || { code=1; grep -qxF "$module" "$out/failed.txt" 2>/dev/null || echo "$module" >> "$out/failed.txt"; }
 done
 if [[ -n "$tree" && "$(tree_key)" == "$tree" ]] && (( ${#modules[@]} )); then
   mkdir -p "$passes"

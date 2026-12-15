@@ -60,7 +60,7 @@ class OneRule(unittest.TestCase):
         self.assertEqual(rule, [], "a result keyed by an import graph decides the code fact a second way: take code_ran's record")
 
 
-class FixtureStep(unittest.TestCase):
+class StepStore:
     """A step with two modules: A (its pieces' code) imports B, whose function the step never calls."""
 
     def setUp(self):
@@ -99,6 +99,8 @@ class FixtureStep(unittest.TestCase):
         d.close()
         return redone
 
+
+class FixtureStep(StepStore, unittest.TestCase):
     def test_an_edit_of_b_reads_the_pieces_back_and_an_edit_of_a_redoes_them(self):
         self.assertTrue(self.run_step())
         self.assertFalse(self.run_step())
@@ -152,7 +154,7 @@ class FixtureStep(unittest.TestCase):
         self.assertTrue(self.run_step())
 
 
-class BaseCopy(FixtureStep):
+class BaseCopy(StepStore, unittest.TestCase):
     """Stage 2 copies stage 1's piece into its own kind (bake/planes/join_pieces.py, bake/shared/tile_pieces.py): the copy brings the code
     that made it."""
 

@@ -5,7 +5,7 @@ copy, the size limit; the world branch (one commit, overwritten by each release)
 its restore, a push that records only the packs it sent, and a pull taking away the files a pack's new version
 dropped (FIX.769).
 """
-# reads: world
+# preflight: change-only
 # guards: tools/store_paths.py
 import contextlib
 import hashlib
@@ -20,7 +20,7 @@ from unittest import mock
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.join(os.path.dirname(HERE), 'tools'))
-sys.path.insert(0, os.path.dirname(HERE))  # the project, for the package bake
+sys.path.insert(0, os.path.dirname(HERE))
 import store_check  # noqa: E402
 from bake.shared import map_seed, paths as store_paths  # noqa: E402
 from tests.git_store_support import disable_git_store_maintenance  # noqa: E402
@@ -38,13 +38,13 @@ class StoreCheck(unittest.TestCase):
         self.put('meshy', 'a/ok.glb', b'same'); self.put('meshy', 'a/other.glb', b'1234')
         self.put('meshy', 'a/size.glb', b'longer than recorded'); self.put('meshy', 'only/here.glb', b'x')
         self.put('images', 'p.png', b'pic'); self.put('images', 'q.png', b'bad')
-        self.put('images', 'p.json', b'{}')  # a sidecar: not a picture
+        self.put('images', 'p.json', b'{}')
         self.entries = [
             store_check.entry('meshy', 'a/ok.glb', md5=md5(b'same'), bytes=4),
             store_check.entry('meshy', 'a/gone.glb', md5=md5(b'gone'), bytes=4),
-            store_check.entry('meshy', 'a/other.glb', md5=md5(b'abcd'), bytes=4),      # same size, other bytes
-            store_check.entry('meshy', 'a/size.glb', md5=md5(b'x'), bytes=3),           # other size
-            store_check.entry('meshy', 'a/unstamped.glb'),                              # no stamp, not here
+            store_check.entry('meshy', 'a/other.glb', md5=md5(b'abcd'), bytes=4),
+            store_check.entry('meshy', 'a/size.glb', md5=md5(b'x'), bytes=3),
+            store_check.entry('meshy', 'a/unstamped.glb'),
             store_check.entry('images', 'p.png', sha256=hashlib.sha256(b'pic').hexdigest()),
             store_check.entry('images', 'q.png', sha256=hashlib.sha256(b'good').hexdigest()),
         ]
@@ -131,7 +131,7 @@ class Machine:
     def here(self):
         clean = {k: v for k, v in os.environ.items() if k not in
                  ('MESHY_STORE', 'IMAGES_STORE', 'TRIPO_STORE', 'MUME_STORAGE', 'MUME_STORE_REPO', 'MUME_MAP')}
-        clean['MUME_STORE_SET'] = self.store_set   # these machines hold whole packs; tests/test_release_set.py the release kind
+        clean['MUME_STORE_SET'] = self.store_set
         with mock.patch.dict(os.environ, clean, clear=True), \
                 mock.patch.object(store_paths, 'beside_checkout', return_value=self.beside), \
                 contextlib.redirect_stdout(io.StringIO()) as out:
@@ -146,7 +146,7 @@ class Machine:
         return result, '', out.getvalue()
 
 
-class StoreRepo(unittest.TestCase):
+class StoreProject:
     def setUp(self):
         self.tmp = tempfile.TemporaryDirectory()
         self.addCleanup(self.tmp.cleanup)
@@ -174,6 +174,8 @@ class StoreRepo(unittest.TestCase):
     def record(self, m):
         return json.loads(m.read('indemma/data/store.json'))
 
+
+class StoreRepo(StoreProject, unittest.TestCase):
     def test_push_then_pull_on_the_other_machine(self):
         code, stop, out = self.a.call(store_check.push)
         self.assertEqual((code, stop), (0, ''), out)
@@ -186,7 +188,6 @@ class StoreRepo(unittest.TestCase):
             rep = store_check.report(self.a.root)
             self.assertTrue(rep['ok'], store_check.show(rep))
             self.assertEqual(store_paths.store('meshy'), os.path.join(self.a.beside, 'keep', 'meshy'))
-        # The other machine: a fresh clone, its checkout at the same Indemma commit (the record and world.json).
         b = Machine(self.tmp.name, 'laptop', self.remote)
         b.write('indemma/data/store.json', self.a.read('indemma/data/store.json'))
         b.write('indemma/data/world/world.json', self.a.read('indemma/data/world/world.json'))
@@ -207,7 +208,6 @@ class StoreRepo(unittest.TestCase):
             rep = store_check.report(b.root)
             self.assertTrue(rep['ok'], 'no keep/ here: the catalogues\' sources are a note, not a failure')
             self.assertTrue(any('not in keep/' in n for n in rep['notes']))
-        # A copy that differs is replaced, the old one kept in one dated set beside the others, restored whole.
         b.write('indemma/data/world/height_fine.bin', b'GRID-OLDER')
         code, _, _ = b.call(store_check.pull)
         self.assertEqual(code, 0)
@@ -325,7 +325,6 @@ class StoreRepo(unittest.TestCase):
         code, stop, out = self.a.call(store_check.push)
         self.assertEqual((code, stop), (0, ''), out)
         second = self.record(self.a)['packs']['world']
-        # GitHub keeps no unreachable commit for a fresh clone: the bare remote is pruned as GitHub's would be.
         for args in (('reflog', 'expire', '--expire=now', '--all'), ('gc', '-q', '--prune=now')):
             run('git', '-C', self.remote, *args)
         self.assertNotEqual(first['store'], second['store'])
@@ -339,13 +338,11 @@ class StoreRepo(unittest.TestCase):
         self.assertFalse([p for p in main if p.startswith(('packs/world-', 'world/'))], 'the main tree holds no world')
         prev = subprocess.run(['git', '-C', self.remote, 'rev-parse', 'world-prev'], capture_output=True, text=True).stdout.strip()
         self.assertEqual(prev, first['commit'], 'the release it replaced is kept on world-prev one round')
-        # A checkout still on the first release pulls it from world-prev.
         b = Machine(self.tmp.name, 'laptop', self.remote)
         b.write('indemma/data/store.json', old_record); b.baked(self.map, self.grid)
         code, stop, out = b.call(store_check.pull)
         self.assertEqual((code, stop), (0, ''), out)
         self.assertEqual(b.read('indemma/data/world/height_fine.bin'), self.grid)
-        # A third release: the first is gone from the store; pull says so, push stops.
         third = b'GRID-THREE'
         self.a.write('indemma/data/world/height_fine.bin', third); self.a.baked(self.map, third)
         self.assertEqual(self.a.call(store_check.push)[0], 0)
@@ -410,7 +407,7 @@ class StoreRepo(unittest.TestCase):
 
     def test_a_stale_stamp_is_refused(self):
         """FIX.686: the stamp names the last release's manifest, not the one step 9 wrote now: refused."""
-        self.pushed_then(b'GRID-TWO')                                       # the stamp of main's world stays beside it
+        self.pushed_then(b'GRID-TWO')
         code, line = self.a.call(store_check.world_pending)[0]
         self.assertEqual(code, 4, line)
         self.assertIn('another manifest', line)
@@ -452,13 +449,13 @@ class StoreRepo(unittest.TestCase):
         self.assertEqual(self.a.call(store_check.push)[0], 0)
         self.assertEqual(self.a.call(store_check.world_pending)[0][0], 1)
         main_record = self.a.read('indemma/data/store.json')
-        self.verified(self.a, b'GRID-TWO')                                  # the push timed out before GitHub took it
+        self.verified(self.a, b'GRID-TWO')
         code, line = self.a.call(store_check.world_pending)[0]
         self.assertEqual(code, 0, line)
         self.assertEqual(self.a.call(store_check.push, take_mine=True, only=['world'])[0], 0)
         self.assertEqual(self.a.call(store_check.world_pending)[0][0], 1)
         sent = self.record(self.a)['packs']['world']
-        self.verified(self.a, b'GRID-THREE')                                # this push reached GitHub, the answer timed out
+        self.verified(self.a, b'GRID-THREE')
         self.assertEqual(self.a.call(store_check.push, take_mine=True, only=['world'])[0], 0)
         took = self.record(self.a)['packs']['world']
         self.a.write('indemma/data/store.json', json.dumps(dict(self.record(self.a), packs=dict(self.record(self.a)['packs'], world=sent))).encode())
@@ -477,7 +474,7 @@ class StoreRepo(unittest.TestCase):
         self.assertEqual(self.a.call(store_check.push)[0], 0)
         before = self.a.read('indemma/data/store.json')
         self.verified(self.a, b'GRID-TWO')
-        self.a.write('indemma/data/world/height_fine.bin', self.grid)        # the sync put main's grid back
+        self.a.write('indemma/data/world/height_fine.bin', self.grid)
         code, line = self.a.call(store_check.world_pending)[0]
         self.assertEqual(code, 3)
         self.assertIn('height_fine.bin', line)
@@ -490,7 +487,6 @@ class StoreRepo(unittest.TestCase):
         self.a.call(store_check.push)
         main_record = self.a.read('indemma/data/store.json')
         main_world = self.record(self.a)['packs']['world']
-        # A branch bakes and pushes its release, then is dropped (its store.json never reaches main).
         branch = Machine(self.tmp.name, 'branch', self.remote)
         branch.write('indemma/data/store.json', main_record)
         branch.write('indemma/data/world/height_fine.bin', b'GRID-BRANCH'); branch.baked(self.map, b'GRID-BRANCH')
@@ -498,13 +494,11 @@ class StoreRepo(unittest.TestCase):
         self.assertEqual((code, stop), (0, ''), out)
         for args in (('reflog', 'expire', '--expire=now', '--all'), ('gc', '-q', '--prune=now')):
             run('git', '-C', self.remote, *args)
-        # A fresh machine on main: its land comes back from world-prev.
         fresh = Machine(self.tmp.name, 'fresh', self.remote)
         fresh.write('indemma/data/store.json', main_record); fresh.baked(self.map, self.grid)
         code, stop, out = fresh.call(store_check.pull)
         self.assertEqual((code, stop), (0, ''), out)
         self.assertEqual(fresh.read('indemma/data/world/height_fine.bin'), self.grid)
-        # Main's next release: stopped (another release is on the branch) until told; then the dropped one is world-prev.
         fresh.write('indemma/data/world/height_fine.bin', b'GRID-MAIN-2'); fresh.baked(self.map, b'GRID-MAIN-2')
         code, stop, _ = fresh.call(store_check.push)
         self.assertEqual(code, 'stop'); self.assertIn('--take-mine', stop)
@@ -520,9 +514,9 @@ class StoreRepo(unittest.TestCase):
         main_world = self.record(self.a)['packs']['world']
         for name, grid in (('first', b'GRID-FIRST'), ('second', b'GRID-SECOND')):
             package = Machine(self.tmp.name, name, self.remote)
-            package.write('indemma/data/store.json', main_record)       # a package's merge carries main's record
+            package.write('indemma/data/store.json', main_record)
             package.write('indemma/data/world/height_fine.bin', grid); package.baked(self.map, grid)
-            code, stop, out = package.call(store_check.push, take_mine=True)   # land.sh --bake pushes with --take-mine
+            code, stop, out = package.call(store_check.push, take_mine=True)
             self.assertEqual((code, stop), (0, ''), out)
             prev = subprocess.run(['git', '-C', self.remote, 'rev-parse', 'world-prev'], capture_output=True,
                                   text=True).stdout.strip()
@@ -544,7 +538,6 @@ class StoreRepo(unittest.TestCase):
         main_world = self.record(self.a)['packs']['world']
         package = Machine(self.tmp.name, 'package', self.remote)
         package.write('indemma/data/store.json', main_record)
-        # the landing worktree is a git checkout whose origin/main names main's world
         for args in (('init', '-q'), ('add', 'data/store.json'),
                      ('-c', 'user.email=t@e', '-c', 'user.name=t', '-c', 'commit.gpgsign=false', 'commit', '-qm', 'main')):
             run('git', '-C', package.root, *args)
@@ -575,7 +568,7 @@ class StoreRepo(unittest.TestCase):
             self.assertEqual(store_check.map_warning(fixture, self.a.root), '', 'a test\'s own map is not warned about')
 
 
-class Packs(StoreRepo):
+class Packs(StoreProject, unittest.TestCase):
     """The packs (S1, 2026-10-21): a folder of the checkout moved to the store whole, its manifest's sha256 in
     data/store.json; the world pack one a bake."""
 
@@ -586,7 +579,7 @@ class Packs(StoreRepo):
         self.a.write('indemma/assets/props/kit/rock_Image_0.png', b'P' * 200)
         self.a.write('indemma/assets/props/.gdignore', b'')
         self.a.write('indemma/assets/props/README.md', b'# props\n')
-        self.a.write('indemma/assets/creatures/lowworld/bear.glb', b'not ours')   # installed pack: never in one
+        self.a.write('indemma/assets/creatures/lowworld/bear.glb', b'not ours')
         self.a.write('indemma/assets/creatures/wolf.glb', b'W' * 100)
         self.a.write('indemma/data/world/height.bin', b'H1'); self.a.write('indemma/data/world/heights.json', b'{}')
         self.a.write('indemma/data/world/bake.json', json.dumps({'sources': {'default_root': '../../../arda-in'}}).encode())
@@ -626,7 +619,6 @@ class Packs(StoreRepo):
         with b.here():
             rep = store_check.report(b.root)
         self.assertTrue(rep['ok'], store_check.show(rep))
-        # A file of the folder the manifest lacks is new here; one changed differs.
         b.write('indemma/assets/props/kit/new.glb', b'new')
         b.write('indemma/assets/props/README.md', b'# changed\n')
         with b.here():
@@ -657,7 +649,7 @@ class Packs(StoreRepo):
         b = self.other()
         b.store_set = 'release'
         b.write('indemma/data/release/props.txt', b'# the set\nkit/rock.glb\n')
-        b.write('indemma/assets/props/kit/rock_Image_0.png', b'P' * 200)    # the library's copy: taken away
+        b.write('indemma/assets/props/kit/rock_Image_0.png', b'P' * 200)
         code, stop, out = b.call(store_check.pull)
         self.assertEqual((code, stop), (0, ''), out)
         here = lambda rel: os.path.exists(os.path.join(b.root, rel))  # noqa: E731
@@ -680,7 +672,6 @@ class Packs(StoreRepo):
     def test_a_push_records_only_the_packs_it_sent(self):
         self.pushed()
         release = self.record(self.a)['packs']['world']
-        # A checkout with an older data/world (another bake) sends only the nature of its own: the world entry stays.
         b = self.other()
         b.call(store_check.pull)
         b.write('indemma/data/world/height.bin', b'an older bake')
@@ -728,13 +719,11 @@ class Packs(StoreRepo):
         self.assertEqual([k['files'] for k in kept], [['assets/props/kit/rock.glb']], 'unknown old copy kept')
         self.assertEqual(open(os.path.join(store_check.KEPT_DIR and os.path.join(wt.beside, 'storage', store_check.KEPT_DIR),
                                            kept[0]['name'], 'assets/props/kit/rock.glb'), 'rb').read(), b'stale copy')
-        # Pulling again over the link replaces nothing; a changed record replaces the link, never the main's file.
         self.assertEqual(wt.call(store_check.pull, link_from=self.a.root)[0], 0)
         self.assertTrue(os.path.samefile(glb, main_glb))
         store_check.put(glb, data=b'new version')
         self.assertEqual(self.a.read('indemma/assets/props/kit/rock.glb'), b'G' * 300)
 
-    # --- FIX.769: a pull takes away the files a pack's new version dropped (kept first) ---------------------------------
 
     def dropping(self, git_root=True, store_set='library'):
         """Version 1 of the props pushed and pulled on a second machine (its checkout a git repository when `git_root`,
@@ -760,7 +749,7 @@ class Packs(StoreRepo):
 
     def test_a_pull_takes_away_what_the_new_version_dropped_and_restore_puts_it_back(self):
         b = self.dropping()
-        run('git', '-C', b.repo, 'pull', '-q')   # check reads the store checkout as it is
+        run('git', '-C', b.repo, 'pull', '-q')
         with b.here():
             self.assertIn('props', store_check.load_placed(b.root), 'the first pull recorded what it placed')
             rep = store_check.report(b.root)
@@ -841,7 +830,7 @@ class Packs(StoreRepo):
     def test_a_release_checkout_takes_a_dropped_file_away_once(self):
         b = self.dropping(store_set='release')
         self.assertFalse(os.path.exists(os.path.join(b.root, self.PNG)), 'outside the release set: never pulled')
-        b.write('indemma/' + self.PNG, b'P' * 200)   # the library's old copy, there anyway (an older checkout)
+        b.write('indemma/' + self.PNG, b'P' * 200)
         code, stop, out = b.call(store_check.pull)
         self.assertEqual((code, stop), (0, ''), out)
         self.assertFalse(os.path.exists(os.path.join(b.root, self.PNG)))
@@ -895,7 +884,7 @@ class StoreLock(unittest.TestCase):
             t1 = threading.Thread(target=first); t1.start(); inside.wait(10)
             t2 = threading.Thread(target=second); t2.start()
             time.sleep(0.5)
-            self.assertEqual(events, [])            # the second is still waiting
+            self.assertEqual(events, [])
             release.set(); t1.join(10); t2.join(10)
         self.assertEqual(events, ['first-done', 'second'])
         self.assertIn('busy: pid', err.getvalue())

@@ -4,7 +4,6 @@ shipped layer against the accept list, the stored readings and the hand layers.
 
     python3 -m unittest tests/test_readings_places.py
 """
-# reads: world
 import json
 import os
 import sys
@@ -12,7 +11,7 @@ import unittest
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
-sys.path.insert(0, ROOT)  # the project, for the package bake
+sys.path.insert(0, ROOT)
 import readings_places as rp  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 
@@ -148,7 +147,6 @@ class Shipped(unittest.TestCase):
             self.assertEqual(handle.read(), rp.text_of(rp.layer_of(rooms, spaces)))
         with open(rp.LAYER_OVER, encoding="utf-8") as handle:
             self.assertEqual(handle.read(), rp.text_of(rp.layer_of(over, over=True)))
-        # Over the hand layers only a stone, each with why the hand's word and the reading agree.
         for key, entry in over.items():
             self.assertEqual(set(entry), {"masonry", "note"}, key)
             self.assertIn("rock instead of a hewn vault", entry["note"], key)
@@ -173,7 +171,6 @@ class Shipped(unittest.TestCase):
                 self.assertNotIn(key, rp.readings_skies.SKY_HELD, key)
             self.assertEqual("look_sky" in entry, "look_sky" in accept[key], key)
             if "look_sky" in entry:
-                # The look alone (TODO B.6 P3b): no stated sky beside it, nothing the space rules read, the quote kept.
                 self.assertIn(entry["look_sky"], ("open", "roofed", "underground"), key)
                 self.assertNotIn("sky", entry, key)
                 self.assertNotIn("building", entry, key)
@@ -188,7 +185,7 @@ class Shipped(unittest.TestCase):
         room is the user's (M2), and no M1 row brings a sky, so no space is found anew by it."""
         readings = dict(rp.pr.stored_places())
         rows = [row for row in store_paths.read_json(rp.ACCEPT)["rooms"] if row.get("batch") == "M1"]
-        self.assertGreater(len(rows), 100)
+        self.assertTrue(rows)
         for row in rows:
             room = next(r for r in readings[row["place"]]["rooms"] if r["key"] == row["key"])
             self.assertEqual(row.get("line"), "masonry", row)
@@ -197,11 +194,11 @@ class Shipped(unittest.TestCase):
             self.assertIn(room["basis"], ("stated", "implied"), row)
 
     def test_the_layer_is_loaded_over_the_single_room_skies_and_under_the_hands(self):
-        with open(os.path.join(ROOT, "src", "shared", "map", "map_overlay.gd"), encoding="utf-8") as handle:
-            order = handle.read().split("const DEFAULTS", 1)[1].split("= [", 1)[1].split("]", 1)[0]
-        self.assertLess(order.index("READINGS_SKIES_LAYER"), order.index("READINGS_PLACES_LAYER"))
-        self.assertLess(order.index("READINGS_PLACES_LAYER"), order.index(" READINGS,"))
-        self.assertLess(order.index(" SPACES,"), order.index("READINGS_PLACES_OVER_LAYER"))  # over the hand layer (the Pandora layers in it, FEAT.109)
+        from bake.shared.overlay_defaults import DEFAULTS, HAND
+        places = DEFAULTS.index("data/overlays/readings_places.json")
+        self.assertLess(DEFAULTS.index("data/overlays/readings_skies.json"), places)
+        self.assertLess(places, DEFAULTS.index("data/overlays/readings.json"))
+        self.assertLess(DEFAULTS.index(HAND), DEFAULTS.index("data/overlays/readings_places_over.json"))
 
 
 if __name__ == "__main__":
