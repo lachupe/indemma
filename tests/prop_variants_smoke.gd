@@ -26,6 +26,10 @@ func run() -> void:
 	check_eq(PropLooks.matching_models(mixed, "", "broken"), ["tower_ruin"], "An item of unknown culture gets no culture-tagged entry")
 	check_eq(PropLooks.model_name({"piece": "x", "state": ["ruined"]}), "x", "A tagged entry names its piece")
 	check_eq(PropLooks.model_name("y"), "y", "A plain entry is its name")
+	for state: String in PropNames.unlit_states():
+		check_eq(PropLooks.unlit(str(state)), true, "A %s prop draws no fire" % state)
+	for state: String in ["", "whole", "worn"]:
+		check_eq(PropLooks.unlit(state), false, "A prop of state '%s' keeps its fire" % state)
 	# The same picks as before for lists without tags: a pick by the hash over the names that are pieces.
 	var names: Array[String] = []
 	for name: Variant in NatureKit.imported_pieces():

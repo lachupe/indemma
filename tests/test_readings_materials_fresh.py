@@ -2,7 +2,6 @@
 (`inputs`: the readings, the map, tools/readings_materials.py and its words, the regions and the places) matches the tree. A change
 to an input without the tool run again is caught here; on 2026-11-30 848 rooms had drifted unseen. The fix is
 `python3 tools/readings_materials.py` (and review its diff: never edit the file by hand)."""
-# reads: world
 import json
 import os
 import sys
@@ -24,7 +23,6 @@ class ReadingsMaterialsFresh(unittest.TestCase):
             cls.header = json.load(handle).get('inputs') or {}
 
     def test_every_input_file_matches(self):
-        # The map is compared below, where the store has it; the readings are a world pack's, absent without the store.
         if not os.path.isdir(os.path.join(ROOT, 'data', 'world', 'readings')):
             self.skipTest('no world pack here')
         now = rm.inputs_digest(None)['files']
@@ -36,7 +34,7 @@ class ReadingsMaterialsFresh(unittest.TestCase):
     def test_digest_with_the_map(self):
         try:
             path = store_paths.map_path()
-        except Exception:  # no store on this machine
+        except Exception:
             self.skipTest('no map here')
         if not path or not os.path.exists(path) or not os.path.isdir(os.path.join(ROOT, 'data', 'world', 'readings')):
             self.skipTest('no map here')

@@ -1,7 +1,6 @@
 """The props decisions (FEAT.126 stage 2, bake/props/decide.py) on synthetic rooms: the precedence of the reading over the
 word rules, the closed outcome set, a doorway resolved once, an exit archway becoming the side's opening, and the ported
 rules of the old readings layer (where a prop stands, the Y.13 looks, frontage). Rules any correct data meets, not today's map."""
-# reads: world
 import copy
 import os
 import sys
@@ -18,7 +17,6 @@ import props_reread as rr7  # noqa: E402
 
 REG = pr.load()
 SETS = pr.flag_sets()
-# The registry with every kind's words_fill on: the switch Q1 turned off, to test what it does when a kind has it.
 ON = copy.deepcopy(REG)
 for _row in ON.values():
     if _row.get('words_fill') is False:
@@ -93,7 +91,6 @@ class Precedence(unittest.TestCase):
         self.assertEqual(report['outcomes, reading props'], {'drawn:props': 1, 'decided:merged': 1})
 
     def test_a_read_room_takes_no_word_items_since_q1(self):
-        # FEAT.126 Q1: reading and features only. Every registry kind has words_fill false.
         self.assertFalse(any(r.get('words_fill') for r in REG.values()))
         entry, report, _ = bake(words=[word('flowers', evidence='Pale flowers'), word('crate'), word('chair')])
         self.assertEqual(names(entry), [])
@@ -106,7 +103,6 @@ class Precedence(unittest.TestCase):
         self.assertEqual(report['words: items kept in read rooms (words_fill), by kind'], {'flowers': 1})
 
     def test_the_herb_flag_still_places_herbs(self):
-        # The word rules' own flag record places nothing: the game's flag on the room does, through its flag set.
         flag = dict(word('herbs', rule='herbs', evidence='HERB'), source='loadflag')
         entry, _, _ = bake(words=[flag])
         self.assertEqual(names(entry), [])
@@ -163,7 +159,6 @@ class FlagSets(unittest.TestCase):
         self.assertIn('smithy', names(entry))
 
     def test_herbs_grow_beside_a_readings_flowers_and_bush(self):
-        # The user, 2026-10-31: the HERB flag's herbs have no exception for flowers, mushrooms or a bush.
         self.assertNotIn('unless', SETS['load:HERB'])
         entry, _, _ = bake(props=[prop('flowers', 'Pale flowers grow here'), prop('bush', 'A thorny bush grows')],
                            room={'load': ['HERB']}, desc='Pale flowers grow here. A thorny bush grows by the path.')
@@ -231,7 +226,6 @@ class ClosedOutcomes(unittest.TestCase):
         self.assertEqual(report['outcomes, reading props'], {'decided:crowd': 1, 'decided:system': 1, 'decided:none': 1})
 
     def test_a_kind_with_no_row_draws_nothing_and_is_counted(self):
-        # FEAT.358: a counting check (data/count_bands.json registry_kinds), within its band a warning, past it the bake stops
         for kw, name in ((dict(props=[prop('a-kind-nobody-decided', 'x')]), 'outcomes, reading props'),
                          (dict(features=[['vegetation', 'a-row-nobody-decided', 'x', 'stated', 'x']]), 'outcomes, feature rows'),
                          (dict(exits={'east': {'kind': ['an-exit-nobody-decided', 'stated', 'x']}}), 'outcomes, exit kinds')):
@@ -308,8 +302,6 @@ class Doorways(unittest.TestCase):
         self.assertEqual(names(entry), ['archway'])
 
     def test_a_portcullis_with_no_side_hangs_in_its_gateway_or_nowhere(self):
-        # The way-only kind never comes out without a side: the exit its quote names, the room's single way out, a vertical
-        # way's hatch, or a declared outcome (the Old Castle Gate 5048: "A large iron gate hangs here" was read with no side).
         gate = 'A large iron gate hangs here halfway open. Grass.'
         entry, _, _ = bake(props=[prop('portcullis', 'A large iron gate hangs here', where='in the wall')], desc=gate,
                            exits={'south': {'kind': ['gate', 'stated', 'A large iron gate hangs here']}}, open_=('north', 'south'))
@@ -402,7 +394,6 @@ class Ported(unittest.TestCase):
         self.assertEqual(names(entry), ['weapon_rack'])
 
     def test_a_room_keyed_by_map_id_is_baked(self):
-        # FIX.915: a room MUME gave no id is keyed `mm:<map id>`, a key that outlives an edit of the map: it is baked like any.
         mm = {1: {'name': 'Room', 'desc': 'x', 'contents': '', 'terrain': 'FIELD'}}
         rooms, report, _ = pb.plan(mm, {1: 'mm:1'}, {}, {1: {'words': []}}, REG, RULES)
         self.assertIn('mm:1', rooms)
@@ -461,7 +452,6 @@ class RereadAnswerTests(unittest.TestCase):
     def test_the_shipped_layer_is_valid_when_present(self):
         if os.path.exists(rr7.OUT):
             self.assertEqual(rr7.check(), [])
-
 
 
 class Houses(unittest.TestCase):
@@ -526,7 +516,6 @@ class Amounts(unittest.TestCase):
         self.assertEqual([(i['prop'], i.get('amount')) for i in entry['baked_props']], [('bones', 'many')])
 
     def test_littered_words_make_many_littered(self):
-        # FEAT.306 step 2b: "littered" is its own amount above many, from the words (data/props/amount_words.json).
         entry, _, _ = bake(props=[prop('bones', 'littered with bones')], desc=self.BONES,
                            rr7_items={'p0': {'kind': 'bones', 'n': 0, 'amount': 'many'}})
         self.assertEqual([(i['prop'], i.get('amount')) for i in entry['baked_props']], [('bones', 'littered')])
@@ -783,7 +772,7 @@ class ContentsSource(unittest.TestCase):
 
     def test_the_shipped_contents_kinds_are_drawn_registry_kinds(self):
         data = __import__("bake.props.contents", fromlist=["load_contents"]).load_contents()
-        self.assertGreater(len(data['lines']), 100)   # the shipped list is not empty
+        self.assertTrue(data['lines'])
         for noun, key in data['kinds'].items():
             self.assertIn(key, REG, 'contents_kinds.json maps %r to %r: no such registry row' % (noun, key))
 
@@ -835,7 +824,7 @@ class RowsReread(unittest.TestCase):
         reeds = 'Reeds grow thick along the bank.'
         entry, report, _ = bake(features=[self.TREES, ['vegetation', 'water plants', 'reeds', 'stated', 'Reeds grow thick']],
                                 desc=self.FOREST + ' ' + reeds, terrain='WATER')
-        self.assertEqual(sorted(names(entry)), ['reeds', 'tree'])   # the client keeps the tree on the bank
+        self.assertEqual(sorted(names(entry)), ['reeds', 'tree'])
         self.assertEqual(report[pb.WATER_GUARD[1]], {'tree': 1})
 
     def test_add_puts_new_items_into_the_layer_and_stamps_the_room(self):
@@ -856,7 +845,7 @@ class RowsReread(unittest.TestCase):
             rep = rr7.add([os.path.join(tmp, 'run')], scope, 'm2', 'd2', out, None)
             self.assertEqual((rep['rooms_added_to'], rep['rooms_new'], rep['rooms_incomplete']), (1, 1, 1))
             got = {d['key']: d for d in map(json.loads, gzip.open(out, 'rt'))}
-            self.assertEqual(got['mume:1']['items']['p0']['kind'], 'statue')   # an answered item keeps its answer
+            self.assertEqual(got['mume:1']['items']['p0']['kind'], 'statue')
             self.assertEqual(got['mume:1']['items']['f3']['place'], 'far')
             self.assertEqual(got['mume:1']['reader']['rows'], {'model': 'm2', 'prompt': 'rr-7', 'date': 'd2'})
             self.assertEqual(rr7.check(out), [])

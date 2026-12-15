@@ -5,6 +5,13 @@ extends "res://tests/test_support.gd"
 func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
+	var path: String = NatureKit.path_of("reed")
+	var released: PackedStringArray = FileAccess.get_file_as_string("res://data/release/props.txt").split("\n")
+	check(path.begins_with("res://assets/props/") and path.trim_prefix("res://assets/props/") in released,
+		"the reed resolves to a model in the release pack")
+	var mesh: Mesh = NatureMeshes.mesh("reed")
+	check(mesh != null and mesh.get_surface_count() > 0, "the reed model loads with drawable surfaces")
+	check(NatureKit.scale_for("reed", TerrainPlacing.REED_BED_TALL) <= 2.5, "a chest-high reed needs at most 2.5 times its native height")
 	var site: DressingSite = DressingSite.warm()
 	var counts: Array[int] = []
 	for seed: int in [11, 12]:
