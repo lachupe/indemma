@@ -19,34 +19,65 @@ def applicable(row, event):
         event.get("pickup") and event["pickup"] == row.get("assignment") and event.get("branch") == row.get("branch"))
 
 
-def held(row, events):
-    active = blocked = None
-    for event in reversed(events):
+def activity(row, events):
+    active = {}
+    for event in events:
         if event.get("ticket") != row["id"]:
             continue
-        if event["kind"] == "status" and blocked is None:
-            blocked = event.get("status") != "open"
-        if (event["kind"] == "stage" or event.get("pickup")) and active is None:
-            active = applicable(row, event) and event.get("stage") not in (None, "", "none")
-        if row.get("released") and event.get("action") == "released" and event.get("scope") == row.get("released") and active is None:
-            active = False
-        if active is not None and blocked is not None:
-            break
-    return bool(active or blocked)
+        if row.get("released") and event.get("action") == "released" and event.get("scope") == row["released"]:
+            active = {}
+            continue
+        if (event["kind"] != "stage" and not event.get("pickup")) or not applicable(row, event):
+            continue
+        pickup = active.get("pickup") or row.get("assignment")
+        branch = active.get("branch") or row.get("branch")
+        if pickup and event.get("stage") in (None, "", "none"):
+            if event.get("relinquish"):
+                if event["relinquish"] != pickup or event.get("assigned_branch") != branch:
+                    continue
+            elif event.get("session") != pickup.get("session") or event.get("branch") != branch:
+                continue
+        if pickup and event.get("continuing") and event["pickup"] != pickup:
+            continue
+        active = event
+    return active
+
+
+def handoff_hold(ticket, events):
+    import status_board
+    handoff = next((e for e in reversed(events) if e.get("handoff") and e.get("about") == ticket), {})
+    return status_board.blocker(handoff)
+
+
+def held(row, events):
+    status = next((e.get("status") for e in reversed(events)
+                   if e["kind"] == "status" and e.get("ticket") == row["id"]), "open")
+    return bool(status != "open" or handoff_hold(row["id"], events) or
+                activity(row, events).get("stage") not in (None, "", "none"))
 
 
 def scope(row):
     return key(row["id"], row.get("record_blob"), row.get("assignment"), row.get("branch"), row.get("stage"))
 
 
+def assignment_id(row):
+    return key(row["id"], row.get("assignment"), row.get("branch"))
+
+
+def issue_id(event):
+    return event.get("assignment_id") or event["scope"]
+
+
 def assignments(records, events):
-    changes = {e["ticket"]: e for e in events if e.get("ticket") and
-               (e["kind"] == "stage" or (e["kind"] == "hello" and e.get("pickup")))}
+    changes = {}
+    for event in events:
+        if event.get("ticket") and (event["kind"] == "stage" or event.get("pickup")):
+            changes.setdefault(event["ticket"], []).append(event)
     for row in records:
         if row.get("status") != "open" or row.get("stage") not in (*WORK, None):
             continue
-        event = changes.get(row["id"], {})
-        if event.get("pickup") and applicable(row, event) and event.get("stage") in WORK:
+        event = activity(row, changes.get(row["id"], []))
+        if event.get("pickup") and event.get("stage") in WORK:
             row["_projected"] = row.get("assignment") != event["pickup"] or row.get("stage") != event["stage"]
             row.update(assignment=event["pickup"], branch=event["branch"], stage=event["stage"])
         if row.get("stage") in WORK:
@@ -56,17 +87,17 @@ def assignments(records, events):
 def project(board, now=None):
     now = now or store.now()
     events = board["events"]
-    latest = {e["scope"]: e for e in events if e.get("reconciliation") and e.get("scope")}
+    latest = {issue_id(e): e for e in events if e.get("reconciliation") and e.get("scope")}
     issues = []
     current = set()
     for row in assignments(board["records"], events):
-        ident = scope(row)
-        current.add(ident)
-        event = latest.get(ident)
-        if event and event["action"] == "released":
+        ident = assignment_id(row)
+        current.update((ident, scope(row)))
+        event = latest.get(ident) or latest.get(scope(row))
+        if event and event["action"] == "released" and event["scope"] == scope(row):
             for field in ("stage", "branch", "stage_note", "assignment"):
                 row.pop(field, None)
-            row["released"] = ident
+            row["released"] = event["scope"]
     resolved = {e.get("of") for e in events if e["kind"] == "message_state" and e.get("state") in ("done", "superseded")}
     for ident, event in latest.items():
         released = event["action"] == "released"
@@ -96,9 +127,11 @@ def protections(row, events, machines, jobs, now):
         return "ticket hold"
     if any(j["state"] in ("starting", "running", "queued", "review") and related(j) for j in jobs):
         return "worker or pending review"
+    if handoff_hold(ticket, events):
+        return "handover hold"
     for message in status_messages.Messages(events).pending_requests():
         if message.get("reconciliation"):
-            if message.get("scope") == scope(row) and message.get("resolution", {}).get("state") in ("working", "blocked"):
+            if issue_id(message) in (assignment_id(row), scope(row)) and message.get("resolution", {}).get("state") in ("working", "blocked"):
                 return "coordinator hold"
         elif related(message):
             return "pending request or handover"
@@ -139,7 +172,9 @@ def decide(row, events, machines, jobs, branches, now):
                  [store.moment(e["at"]).timestamp() for e in events if e.get("session") == owner and owner
                   and e.get("branch") == branch and e["kind"] in ("session", "stage", "gate", "handover", "note")])
     age = (now.timestamp() - latest) / HOUR
-    prior = [e for e in events if e.get("reconciliation") and e.get("scope") == scope(row)]
+    ident = assignment_id(row)
+    prior = [e for e in events if e.get("reconciliation") and issue_id(e) in (ident, scope(row))
+             and (e["action"] != "released" or e.get("scope") == scope(row))]
     if prior and prior[-1]["action"] == "released":
         return None
     last = prior[-1]["action"] if prior else ""
@@ -170,7 +205,8 @@ def decide(row, events, machines, jobs, branches, now):
         return None
     if action in ("inactive", "check assignment") and any(e["action"] == action for e in prior):
         return None
-    fields = dict(reconciliation=True, action=action, scope=scope(row), actor="tool", name="Ticket reconciliation",
+    fields = dict(reconciliation=True, action=action, scope=scope(row), assignment_id=ident,
+                  actor="tool", name="Ticket reconciliation",
                   ticket=row["id"], about=row["id"], text=f"{row['id']} · {branch or 'no branch'} · {reason}")
     if action in ("inactive", "check assignment"):
         fields.update(id=status_messages.ident(), to=owner if action == "inactive" else "coordinator",
@@ -240,10 +276,10 @@ def run(root, main, events, jobs, now):
         if saved:
             events.append(saved)
             count += 1
-    current = {scope(row) for row in rows}
+    current = {ident: scope(row) for row in rows for ident in (assignment_id(row), scope(row))}
     for entry in status_messages.Messages(events).pending_requests():
-        if entry.get("reconciliation") and (entry["scope"] not in current or any(
-                e.get("scope") == entry["scope"] and e.get("action") == "released" for e in events)):
+        if entry.get("reconciliation") and (issue_id(entry) not in current or any(
+                e.get("scope") == current[issue_id(entry)] and e.get("action") == "released" for e in events)):
             store.append("message_state", dict(of=entry["id"], state="superseded",
                          text="The assignment was replaced, completed or released."), root=root, push=False)
     return count
@@ -258,7 +294,7 @@ def tick(root, previous, now):
     jobs = status_workers.read()["jobs"]
     changes = [(e["at"], e.get("session"), e.get("ticket"), e.get("state"), e.get("stage"))
                for e in events if e["kind"] in ("stage", "status", "message_state", "handover")
-               or (e["kind"] == "session" and e.get("state") == "closed") or e.get("pickup")]
+               or (e["kind"] == "session" and e.get("state") == "closed") or e.get("pickup") or e.get("handoff")]
     fingerprint = key(main, changes, [(j["id"], j["state"]) for j in jobs])
     if previous.get("key") == fingerprint and 0 <= now.timestamp() - previous.get("checked", 0) < 900:
         return previous

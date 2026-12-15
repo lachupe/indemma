@@ -920,6 +920,10 @@ def main() -> None:
                         started = previous.get("started") if row.get("branch") == branch and previous.get("session") == who else None
                         assignment = dict(session=who, machine=status_store.machine(), started=started or status_store.stamp())
                         place["pickup"] = assignment
+                        if started:
+                            place["continuing"] = True
+                if stage == "none" and row.get("assignment"):
+                    place.update(relinquish=row["assignment"], assigned_branch=row.get("branch"))
                 base = git_out(ROOT, "merge-base", "HEAD", "origin/main").stdout.strip() or "HEAD"
                 basis = git_out(ROOT, "rev-parse", "--verify", base + ":" + row["path"])
                 if basis.returncode == 0:

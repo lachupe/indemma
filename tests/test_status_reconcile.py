@@ -128,6 +128,33 @@ class Assignment(unittest.TestCase):
         self.machine.update(at=self.at(0), worktrees_at=self.at(0))
         self.assertIsNone(self.result())
 
+    def test_request_and_hold_follow_assignment_across_edits_but_release_is_exact(self):
+        self.events.append(dict(kind="session", session="reader", state="closed", branch="work", at=self.at(1)))
+        action = self.result()
+        self.save(action)
+        def issue():
+            board = reconcile.project(dict(records=[dict(self.row)], events=self.events), self.now)
+            return board["reconciliation"][0]["source"]
+        source = issue()
+        self.row.update(record_blob="new", stage="gate")
+        self.assertIsNone(self.result())
+        self.assertEqual(issue(), source)
+        self.events.append(dict(kind="message_state", of=action["id"], state="blocked", at=self.at(0)))
+        self.now += datetime.timedelta(hours=74)
+        self.machine.update(at=self.at(0), worktrees_at=self.at(0))
+        self.assertIsNone(self.result())
+        self.row["record_blob"] = "newer"
+        self.assertIsNone(self.result())
+        self.events.append(dict(kind="message_state", of=action["id"], state="done", at=self.at(0)))
+        self.assertEqual(self.result()["action"], "released")
+
+    def test_explicit_handoff_hold_from_another_branch(self):
+        self.events.append(dict(kind="note", handoff=True, about=self.ticket, session="lead", branch="main",
+                                blocked="waiting for decision", at=self.at(2)))
+        self.assertEqual(self.result()["action"], "check assignment")
+        self.events.append(dict(self.events[0], blocked="none", at=self.at(1)))
+        self.assertEqual(self.result()["action"], "released")
+
     def test_partial_landing_clears_gate_without_a_pass(self):
         self.row.update(stage="gate")
         partial = self.result(branches={"work":dict(merged=True, committed=self.now.timestamp())})
@@ -184,6 +211,46 @@ class Service(unittest.TestCase):
         self.assertTrue(status_workers.eligible("FIX.1", {"FIX.1": dict(row, owner="other")}, events))
         self.stage("gate")
         self.assertTrue(status_workers.eligible("FIX.1", {"FIX.1": row}, store.read_events()))
+
+    def second_checkout(self):
+        other = self.root.parent / "other"
+        self.git(self.root, "worktree", "add", "-qb", "other", str(other))
+        shutil.copytree(self.root / "tools", other / "tools")
+        return other
+
+    def assert_assigned(self, owner):
+        board = status_workers.board_at(self.root)
+        row = board["records"][0]
+        self.assertEqual(row["assignment"]["session"], owner)
+        raw = status_board.records_at(self.root)[0]
+        self.assertTrue(status_workers.eligible("FIX.1", {"FIX.1": raw}, board["events"]))
+
+    def test_stale_checkout_cannot_hide_active_pickup_or_clear_it(self):
+        other = self.second_checkout()
+        self.path.write_text(self.path.read_text() + "\nChanged requirement\n")
+        self.commit()
+        self.stage("fixing")
+        with patch.object(self, "root", other), patch.dict(os.environ, INDEMMA_SESSION_ID="oldreader"):
+            self.stage("gate")
+        self.assert_assigned("builder")
+        with patch.object(self, "root", other), patch.dict(os.environ, INDEMMA_SESSION_ID="oldreader"):
+            self.stage("none")
+        self.assert_assigned("builder")
+
+    def test_previous_worker_cannot_gate_or_release_a_handover(self):
+        other = self.second_checkout()
+        self.stage("fixing")
+        with patch.object(self, "root", other), patch.dict(os.environ, INDEMMA_SESSION_ID="newreader"):
+            self.stage("fixing")
+        self.assert_assigned("newreader")
+        self.stage("gate")
+        self.assert_assigned("newreader")
+        self.stage("none")
+        self.assert_assigned("newreader")
+        with patch.object(self, "root", other), patch.dict(os.environ, INDEMMA_SESSION_ID="newreader"):
+            self.stage("none")
+        board = status_workers.board_at(self.root)
+        self.assertFalse(status_workers.eligible("FIX.1", {"FIX.1": board["records"][0]}, board["events"]))
 
     def test_gate_still_claims_original_record_after_local_commit(self):
         self.stage("fixing")
