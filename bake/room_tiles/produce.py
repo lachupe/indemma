@@ -41,7 +41,7 @@ def proof(tx, world, code, data):
     files = {name: value for name, value in files.items() if name != "rooms.var"}
     global_key = hashlib.sha256(canon([code, data, files, tx.step("rooms")["code"]])).hexdigest()
     fixed = {name: None if name in PACKS else value for name, value in files.items()}
-    local_key = hashlib.sha256(canon([code, data, fixed, tx.step("rooms")["code"]])).hexdigest()
+    local_key = hashlib.sha256(canon([code, data, fixed, LOCAL, tx.step("rooms")["code"]])).hexdigest()
     return ":".join((global_key, rooms, local_key))
 
 

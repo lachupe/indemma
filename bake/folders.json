@@ -1619,6 +1619,10 @@
     "room_tiles": {
      "python": [
       "bake.room_tiles.produce"
+     ],
+     "stop": [
+      "bake.ways.way_pieces",
+      "bake.ways.seat_pieces"
      ]
     },
     "room_tiles_packed": {

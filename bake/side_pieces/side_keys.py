@@ -39,7 +39,7 @@ import time
 
 import numpy as np
 
-from bake.shared import piece_runner
+from bake.shared import common, piece_runner
 from bake.shared.dirty import ALL, Dirty
 
 VIEW, FIRST, PLAN, LAID = "side_view", "side_first", "side_plan", "side_laid"
@@ -303,7 +303,11 @@ class Memo:
         self.land_sign = {}
         self._models = None
         self._retired = []
-        self.portal = os.environ.get("BAKE_STEP_PORTAL")
+        scratch = common.env("BAKE_STEP_SCRATCH")
+        self.portal = None
+        if scratch and os.path.isfile(os.path.join(scratch, "portal_change.json")):
+            with open(os.path.join(scratch, "portal_change.json")) as handle:
+                self.portal = json.load(handle)["frame"]
 
     def view(self, c):
         """Puts every view piece (side_view), then reads the side_first step's dirty set from them."""

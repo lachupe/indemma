@@ -1293,9 +1293,8 @@ def run(tag, work, command, from_run=None, manual_from=None, recalculate=False):
     base = folder(work, tag)
     tmp = os.path.join(base, "tmp")
     env = dict(os.environ, BAKE_STEP_SCRATCH=tmp, MUME_MAP=_selected_map(command, work))
-    env.pop("BAKE_STEP_PORTAL", None)
     if sides:
-        env["BAKE_STEP_PORTAL"] = sides[1]["frame"]
+        paths.write_json(os.path.join(tmp, "portal_change.json"), sides[1])
     if recalculate:
         env["MUME_BAKE_CALL_CACHE"] = "off"
         if code.entry == recipe.WORLD_BAKE:
