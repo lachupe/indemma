@@ -4,19 +4,33 @@ extends RefCounted
 const PropPlan = preload("res://src/shared/rooms/prop_plan.gd")
 const GROUND: String = "ground"
 const TREES: String = "trees."
+const PROPS: String = "props"
 
 static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, knowledge: RecordingKnowledge, stored: Dictionary, plans: Dictionary = {}) -> Dictionary:
 	knowledge.take()
 	var own: PackedByteArray = RoomTileKeys.overlay_digest(catalogue, overlay, id)
 	var ground: RoomFloor = RoomFloor.of(catalogue, overlay, id, knowledge)
 	var families: Dictionary = {}
+	var poses: PackedByteArray
+	if plans.has(id):
+		poses = plans[id]
+	else:
+		var plan: Dictionary = prop_plan(catalogue, overlay, id, ground)
+		if not plan.is_empty():
+			poses = var_to_bytes(plan)
+	if not poses.is_empty():
+		var hash_poses := HashingContext.new()
+		hash_poses.start(HashingContext.HASH_SHA256)
+		hash_poses.update(poses)
+		var pose_stamp: String = hash_poses.finish().hex_encode()
+		families[PROPS] = {"stamp": pose_stamp}
+		if str(stored.get(id + "|" + PROPS, "")) != pose_stamp:
+			families[PROPS]["emit"] = poses
 	if ground.laid:
-		var plan: Dictionary = bytes_to_var(plans[id]).get("prop_plan", {}) if plans.has(id) else prop_plan(catalogue, overlay, id)
-		var stamp: String = RoomTileKeys.with_own(ground.stamp(plan), own)
+		var stamp: String = RoomTileKeys.with_own(ground.stamp(), own)
 		families[GROUND] = {"stamp": stamp}
 		if str(stored.get(id + "|" + GROUND, "")) != stamp:
 			var sink: RoomSink = ground.produce()
-			sink.prop_plan = plan
 			families[GROUND]["emit"] = var_to_bytes(sink.to_emit())
 	if DressingStore.dressed(catalogue, id, ground.dressed):
 		var kit_was: Variant = ProjectSettings.get_setting(GraphicsWords.KIT_SETTING)
@@ -38,37 +52,69 @@ static func entry(catalogue: MapCatalogue, overlay: MapOverlay, id: String, know
 	return {"id": id, "frame": String(layout.frame_of(id)), "storey": layout.storey_of(id), "cell": [cell.x, cell.y],
 		"asks": knowledge.take(), "overlay": own, "families": families}
 
-static func prop_plan(catalogue: MapCatalogue, overlay: MapOverlay, id: String) -> Dictionary:
+static func prop_plan(catalogue: MapCatalogue, overlay: MapOverlay, id: String, ground: RoomFloor = null) -> Dictionary:
 	if overlay == null:
 		return {}
+	var items: Array[Dictionary] = overlay.room_items(catalogue, id, false)
+	if items.is_empty():
+		return {}
 	var plan: Dictionary = {}
-	var mask: int = -1
-	var key: String = ""
-	for item: Dictionary in overlay.room_items(catalogue, id, false):
-		if item.has("at"):
-			plan[item["id"]] = {"at": item["at"], "slot": PropPlan.pinned_slot(item["at"])}
+	var taken: Array[Vector3] = []
+	var loose: Array[Dictionary] = []
+	for item: Dictionary in items:
+		if item.has("anchor"):
+			if item["anchor"] in ["wall", "floor"]:
+				var exact: Dictionary = PropPlan.anchored(item)
+				plan[item["id"]] = {"anchor": PropPlan.anchor_key(item), "slot": exact}
+				taken.append_array(PropPlan.footprints(PropNames.kinds().get(PropNames.kind_of(str(item["prop"])), {}), exact))
 			continue
+		if not item.has("at"):
+			loose.append(item)
+			continue
+		var fixed: Dictionary = PropPlan.pinned_slot(item["at"])
+		plan[item["id"]] = {"at": item["at"], "slot": fixed}
 		var kind: String = PropNames.kind_of(str(item["prop"]))
-		var spec: Dictionary = PropNames.kinds().get(kind, {})
-		var place: String = str(spec.get("place", ""))
-		if place not in ["approach", "corner"]:
+		taken.append_array(PropPlan.footprints(PropNames.kinds().get(kind, {}), fixed))
+	if loose.is_empty():
+		return plan
+	if ground == null:
+		ground = RoomFloor.of(catalogue, overlay, id, RecordingKnowledge.new())
+	if ground.bridge:
+		return plan
+	var area: ActiveArea = null
+	var sides: Array[Dictionary] = []
+	var key: String = OverlayKeys.stable_key(catalogue, id)
+	for item: Dictionary in loose:
+		var name: String = str(item["prop"])
+		var spec: Dictionary = PropNames.kinds().get(PropNames.kind_of(name), {})
+		if spec.is_empty() or item.has("on") or not PropNames.side_of(name).is_empty():
 			continue
-		if key.is_empty():
-			key = OverlayKeys.stable_key(catalogue, id)
-		if place == "approach" and mask < 0:
-			mask = 0
+		spec = PropPlan.under_roof(spec, ground.sky, PropNames.appearance_of(name))
+		var place: String = str(spec.get("place", "edge"))
+		if place not in ["approach", "corner", "quadrant", "edge", "wall"]:
+			continue
+		if place == "wall" and BakedRooms.flag(catalogue, id, "cave"):
+			continue
+		if area == null:
+			var vertical: Array[String] = []
+			for direction: String in ["up", "down"]:
+				if BakedRooms.visible(catalogue, id, direction):
+					vertical.append(direction)
+			var anchors: Dictionary = RoomAnchors.resolve(catalogue, overlay, id, vertical)
+			area = ActiveArea.of_room(PlayZone.of(catalogue, id), anchors, ground.facts.road_lines, ground.sides_known,
+				ground.indoor and ground.terrain == "INDOORS").laid()
+		if sides.is_empty() and place in ["approach", "wall"]:
 			var ways: BakedEdges = BakedEdges.of(catalogue)
 			for side: int in range(4):
 				var edge: EdgeWay = ways.record_at(id, side) if ways != null else null
-				if edge != null and bool(edge.closure_of(id).get("opening", false)):
-					mask |= 1 << side
-		var openings: int = mask if place == "approach" else -1
-		var reach: float = PropPlan.corner_reach(float(spec.get("footprint", 0.5)))
+				sides.append(BakedEdges.OPEN_SIDE.merged(edge.closure_of(id), true) if edge != null else BakedEdges.OPEN_SIDE)
 		var rng := RandomNumberGenerator.new()
 		rng.seed = PropPlan.slot_seed(key, item)
 		var start: int = rng.state
-		var slots: Array[Dictionary] = PropPlan.ordered(openings, reach, {}, rng)
-		plan[start] = {"openings": openings, "reach": reach, "slots": slots, "end": rng.state}
+		var pose: Dictionary = PropPlan.placement(spec, sides, area, taken, rng)
+		if not pose.is_empty():
+			plan[start] = pose
+			taken.append_array(PropPlan.footprints(spec, pose["slot"]))
 	return plan
 
 static func produced(entry_made: Dictionary) -> int:

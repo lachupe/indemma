@@ -17,7 +17,6 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 		(room.ground_facts.shaped as ShapedRooms).add(room)
 	if room.has_meta("floor_mesh"):
 		room.remove_meta("floor_mesh")
-	room.prop_plan = {}
 	if ground.laid and not room.aloft:
 		var sink: RoomSink = RoomTiles.sink_of(catalogue, room.id, overlay, knowledge)
 		if sink == null:
@@ -27,6 +26,8 @@ static func build(room: MapRoomView, catalogue: MapCatalogue, patch: Dictionary,
 		FrameBudget.begin(&"room.attach", room.id)
 		RoomAttach.ground(room, sink, room.plans if ground.deferring and room.plans != null and room.plans.deferring else null)
 		FrameBudget.end(&"room.attach")
+	else:
+		room.prop_plan = RoomTiles.props_of(catalogue, room.id, overlay, knowledge)
 	if not ground.dressed:
 		return
 	if room.terrain == "UNDERWATER":

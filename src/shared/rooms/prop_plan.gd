@@ -1,8 +1,41 @@
 extends RefCounted
 
+const INTO_ROOM: Dictionary = {"north": 180.0, "east": 270.0, "south": 0.0, "west": 90.0}
+const OUTWARD: Dictionary = {"north": Vector3(0, 0, -1), "east": Vector3(1, 0, 0), "south": Vector3(0, 0, 1), "west": Vector3(-1, 0, 0)}
 const CORNERS: Array[String] = ["slot:corner:nw", "slot:corner:ne", "slot:corner:sw", "slot:corner:se"]
 const APPROACH: float = 6.3
 const APPROACH_ASIDE: float = 3.2
+
+const QUADRANT: float = RoomSpots.QUADRANT
+static func quadrant_reach(radius: float) -> float: return maxf(QUADRANT, (ActiveArea.RADIUS + radius + 0.05) / sqrt(2.0))
+const EDGE_NEAR: float = 3.6
+const EDGE_FAR: float = 6.5
+const WALL_INSET: float = 0.75
+const ROUGH_INSET: float = 1.5
+const WALL_SLOTS: Array[float] = [-5.6, -3.6, 3.6, 5.6]
+const MARGIN: float = 0.15
+const WALL_DEPTH: float = 0.6
+const EDGE_TRIES: int = 24
+
+static func anchor_key(line: Dictionary) -> Array:
+	return [line["anchor"], line.get("at"), line.get("side"), line.get("along"), line.get("off"), line.get("up"), line.get("facing")]
+
+static func anchored(line: Dictionary) -> Dictionary:
+	var half: float = Grid.SIZE / 2.0
+	var facing: float = float(line.get("facing", 0.0))
+	match str(line.get("anchor", "")):
+		"wall":
+			var side: String = str(line["side"])
+			var outward: Vector3 = OUTWARD[side]
+			var run: float = -half + clampf(float(line["along"]), 0.0, 1.0) * Grid.SIZE
+			var on_line := Vector3(run, 0.0, outward.z * half) if side in ["north", "south"] else Vector3(outward.x * half, 0.0, run)
+			var position: Vector3 = on_line - outward * float(line["off"]) + Vector3.UP * float(line["up"])
+			return {"position": position, "yaw": Compass.yaw_of(float(INTO_ROOM[side]) + facing), "hung": true, "side": Grid.SIDES.find(side)}
+		"floor":
+			var at: Array = line["at"]
+			return {"position": Vector3(float(at[0]), 0.0, -float(at[1])), "yaw": Compass.yaw_of(facing), "hung": false, "side": -1}
+	push_error("A prop requires a floor or wall anchor")
+	return {}
 
 static func pinned(plan: Dictionary, item: Dictionary) -> Dictionary:
 	var saved: Dictionary = plan.get(item["id"], {})
@@ -12,24 +45,6 @@ static func pinned(plan: Dictionary, item: Dictionary) -> Dictionary:
 
 static func corner_reach(radius: float) -> float:
 	return minf(RoomSpots.CORNER, Grid.SIZE / 2 - radius - 0.2)
-
-static func planned_candidates(plan: Dictionary, approach: bool, sides: Array[Dictionary], radius: float,
-		anchors: Dictionary, rng: RandomNumberGenerator) -> Array[Dictionary]:
-	var openings: int = -1
-	if approach:
-		openings = 0
-		for side: int in range(4):
-			if bool(sides[side]["opening"]):
-				openings |= 1 << side
-	var reach: float = corner_reach(radius)
-	var saved: Dictionary = plan.get(rng.state, {})
-	if not saved.is_empty() and int(saved["openings"]) == openings and float(saved["reach"]) == reach:
-		for name: String in CORNERS:
-			if anchors.has(name) and bool((anchors[name] as Dictionary).get("by_hand", false)):
-				return ordered(openings, reach, anchors, rng)
-		rng.state = int(saved["end"])
-		return saved["slots"]
-	return ordered(openings, reach, anchors, rng)
 
 static func ordered(openings: int, reach: float, anchors: Dictionary, rng: RandomNumberGenerator) -> Array[Dictionary]:
 	var slots: Array[Dictionary] = []
@@ -89,3 +104,191 @@ static func shuffle(items: Array, rng: RandomNumberGenerator) -> void:
 		var swap: Variant = items[i]
 		items[i] = items[j]
 		items[j] = swap
+
+static func footprints(spec: Dictionary, slot: Dictionary) -> Array[Vector3]:
+	var point: Vector3 = slot["position"]
+	var radius: float = float(spec.get("footprint", 0.5))
+	var result: Array[Vector3] = []
+	if radius <= 0.0:
+		return result
+	var length: float = float(spec.get("length", 0.0))
+	if length > radius * 2.0:
+		var ahead: Vector3 = Basis(Vector3.UP, float(slot["yaw"])) * Vector3.BACK
+		var reach: float = length * 0.5 - radius
+		var steps: int = ceili(reach * 2.0 / radius)
+		for i: int in range(steps + 1):
+			var centre: Vector3 = point + ahead * (-reach + reach * 2.0 * i / steps)
+			result.append(Vector3(centre.x, centre.z, radius))
+		return result
+	if str(spec.get("place", "edge")) != "wall" or radius <= WALL_DEPTH:
+		result.append(Vector3(point.x, point.z, radius))
+		return result
+	var along: Vector3 = Basis(Vector3.UP, float(slot["yaw"])) * Vector3.RIGHT
+	var ahead: Vector3 = Basis(Vector3.UP, float(slot["yaw"])) * Vector3.BACK
+	var rows: int = maxi(1, ceili(float(spec.get("depth", 0.0)) / (WALL_DEPTH * 2.0)))
+	for row: int in range(rows):
+		var offset: float = -radius + WALL_DEPTH
+		while offset <= radius - WALL_DEPTH + 0.001:
+			var centre: Vector3 = point + along * offset + ahead * (row * WALL_DEPTH * 2.0)
+			result.append(Vector3(centre.x, centre.z, WALL_DEPTH))
+			offset += WALL_DEPTH * 2.0
+	return result
+
+static func unoccupied(point: Vector3, radius: float, taken: Array[Vector3]) -> bool:
+	return occupied_by(point, radius, taken) < 0
+
+static func occupied_by(point: Vector3, radius: float, taken: Array[Vector3]) -> int:
+	for index: int in range(taken.size()):
+		var other: Vector3 = taken[index]
+		if Vector2(point.x, point.z).distance_to(Vector2(other.x, other.y)) < radius + other.z + MARGIN:
+			return index
+	return -1
+
+static func under_roof(spec: Dictionary, sky: String, appearance: String = "") -> Dictionary:
+	if sky == BakedRooms.OPEN or not spec.get("indoor") is Dictionary:
+		return spec
+	var inside: Dictionary = spec["indoor"]
+	if not appearance.is_empty() and (spec.get("appearances", {}) as Dictionary).has(appearance) \
+			and not (inside.get("appearances", {}) as Dictionary).has(appearance):
+		return spec
+	var result: Dictionary = spec.duplicate()
+	result.erase("indoor")
+	result.merge(inside, true)
+	return result
+
+static func edge_slots(rng: RandomNumberGenerator) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for i: int in range(EDGE_TRIES):
+		var along: float = rng.randf_range(-EDGE_FAR, EDGE_FAR)
+		var out: float = rng.randf_range(EDGE_NEAR, EDGE_FAR) * (1.0 if rng.randf() < 0.5 else -1.0)
+		var point := Vector3(out, 0.0, along) if rng.randf() < 0.5 else Vector3(along, 0.0, out)
+		result.append({"position": point, "yaw": rng.randf_range(0.0, TAU), "side": -1})
+	return result
+
+static func long_slots(rng: RandomNumberGenerator, length: float, radius: float) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	var half: float = Grid.SIZE / 2
+	var near_along: float = ActiveArea.WAY_HALF + length * 0.5
+	var far_along: float = maxf(near_along, half - length * 0.5 - 0.3)
+	var near_out: float = ActiveArea.WAY_HALF + radius + 0.1
+	var far_out: float = maxf(near_out, half - radius - 0.3)
+	for sx: float in [-1.0, 1.0]:
+		for sz: float in [-1.0, 1.0]:
+			var along: float = rng.randf_range(near_along, far_along)
+			var out: float = rng.randf_range(near_out, far_out)
+			var turn: float = PI if rng.randf() < 0.5 else 0.0
+			result.append({"position": Vector3(sx * out, 0.0, sz * along), "yaw": turn, "side": -1})
+			result.append({"position": Vector3(sx * along, 0.0, sz * out), "yaw": PI / 2 + turn, "side": -1})
+	shuffle(result, rng)
+	return result
+
+static func wall_order(normals: Array[Vector3], rough_sides: int, sides: Array[Dictionary], rng: RandomNumberGenerator,
+		closed_only: bool, surface: Callable = Callable()) -> Array[Dictionary]:
+	var order: Array[int] = [0, 1, 2, 3]
+	shuffle(order, rng)
+	var closed: Array[Dictionary] = []
+	var doored: Array[Dictionary] = []
+	for side: int in order:
+		var boundary: Dictionary = sides[side]
+		if boundary["kind"] == "none":
+			continue
+		var normal: Vector3 = normals[side]
+		var rough: bool = boundary["kind"] != "stone" or (rough_sides & (1 << side)) != 0
+		var inset: float = ROUGH_INSET if rough else WALL_INSET
+		var offsets: Array[float] = WALL_SLOTS.duplicate()
+		shuffle(offsets, rng)
+		if not bool(boundary["opening"]):
+			offsets.push_front(0.0)
+		for offset: float in offsets:
+			var more: Dictionary = {"side": side, "lane_ok": offset == 0.0}
+			var slot: Dictionary = surface.call(normal, offset, inset, more) if surface.is_valid() else flat_wall(normal, offset, inset, more)
+			if slot.is_empty():
+				continue
+			if bool(boundary["opening"]):
+				doored.append(slot)
+			else:
+				closed.append(slot)
+	if not closed_only:
+		closed.append_array(doored)
+	return closed
+
+static func flat_wall(normal: Vector3, offset: float, inset: float, more: Dictionary) -> Dictionary:
+	var tangent := Vector3(-normal.z, 0.0, normal.x)
+	var slot: Dictionary = {"position": normal * (Grid.SIZE / 2 - inset) + tangent * offset, "yaw": facing(-normal)}
+	slot.merge(more, true)
+	return slot
+
+static func openings_of(sides: Array[Dictionary]) -> int:
+	var mask: int = 0
+	for side: int in range(4):
+		if bool(sides[side]["opening"]):
+			mask |= 1 << side
+	return mask
+
+static func boundaries(sides: Array[Dictionary]) -> int:
+	var mask: int = openings_of(sides)
+	for side: int in range(4):
+		if sides[side]["kind"] != "none":
+			mask |= 1 << (side + (4 if sides[side]["kind"] == "stone" else 8))
+	return mask
+
+static func surface_key(place: String, sides: Array[Dictionary]) -> int:
+	if place == "approach":
+		return openings_of(sides)
+	return boundaries(sides) if place == "wall" else 0
+
+static func floor_order(place: String, spec: Dictionary, radius: float, sides: Array[Dictionary],
+		anchors: Dictionary, rng: RandomNumberGenerator) -> Array[Dictionary]:
+	match place:
+		"corner", "approach":
+			return ordered(openings_of(sides) if place == "approach" else -1, corner_reach(radius), anchors, rng)
+		"quadrant":
+			return quadrant_slots(rng, quadrant_reach(radius), anchors, "quadrant")
+		_:
+			if spec.has("length"):
+				return long_slots(rng, float(spec["length"]), radius)
+			return edge_slots(rng)
+
+static func area_key(area: ActiveArea) -> Array:
+	return [area.indoor, area.stand, area.reach, area.play_scale, area.ways, area.zone]
+
+static func placement(spec: Dictionary, sides: Array[Dictionary], area: ActiveArea, taken: Array[Vector3],
+		rng: RandomNumberGenerator) -> Dictionary:
+	var place: String = str(spec.get("place", "edge"))
+	var radius: float = float(spec.get("footprint", 0.5))
+	var choices: Array[Dictionary] = wall_order(ActiveArea.SIDE_NORMALS, 0, sides, rng, bool(spec.get("closed_only", false))) if place == "wall" else floor_order(place, spec, radius, sides, {}, rng)
+	var blocked: Array[Vector3] = []
+	var lane: bool = false
+	for slot: Dictionary in choices:
+		var allowed: bool = true
+		for circle: Vector3 in footprints(spec, slot):
+			var point := Vector3(circle.x, 0.0, circle.y)
+			if not fits_floor(point, circle.z):
+				allowed = false
+				break
+			if not clear_lane(area, point, circle.z, bool(slot.get("lane_ok", false))):
+				lane = true
+				allowed = false
+				break
+			var blocker: int = occupied_by(point, circle.z, taken)
+			if blocker >= 0:
+				if not taken[blocker] in blocked:
+					blocked.append(taken[blocker])
+				allowed = false
+				break
+		if allowed:
+			var record: Dictionary = {"place": place, "radius": radius, "length": spec.get("length"), "depth": float(spec.get("depth", 0.0)),
+				"closed": bool(spec.get("closed_only", false)), "surface": surface_key(place, sides), "slot": slot, "end": rng.state}
+			if lane:
+				record["area"] = area_key(area)
+			if not blocked.is_empty():
+				record["blocked"] = blocked
+			return record
+	return {}
+
+static func fits_floor(point: Vector3, radius: float) -> bool:
+	var half: float = Grid.SIZE / 2
+	return absf(point.x) + radius <= half and absf(point.z) + radius <= half
+
+static func clear_lane(area: ActiveArea, point: Vector3, radius: float, lane_ok: bool) -> bool:
+	return lane_ok or area.indoor or area.keeps_clear(point, radius)

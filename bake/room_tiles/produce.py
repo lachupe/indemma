@@ -46,6 +46,14 @@ def proof(tx, world, code, data):
     return ":".join((global_key, rooms, local_key))
 
 
+def previous_row(tx, room):
+    for family in kinds.FAMILIES:
+        row = tx.get(kinds.IN, room + "|" + family)
+        if row:
+            return row
+    return None
+
+
 def portal_rooms(tx, changes, since, before, key):
     old, new = before.split(":"), key.split(":")
     if len(old) != 3 or len(new) != 3 or old[2] != new[2] or step_record.input_sums() is None:
@@ -53,7 +61,7 @@ def portal_rooms(tx, changes, since, before, key):
     move = portal_change.single(tx, [(k, v) for k, v in changes if k not in FRAMES], since, LOCAL)
     if not move or any(name != move.frame for kind, name in changes if kind in FRAMES):
         return None
-    previous = tx.get(kinds.IN, move.room + "|ground")
+    previous = previous_row(tx, move.room)
     if not previous or previous.get("frame") != move.frame or previous.get("key") != move.key:
         return None
     rooms = set(move.members)
@@ -67,8 +75,8 @@ def saved_plans(tx, rooms, since, kept):
     for key in tx.moved("entry", since, tx.seq_now()):
         room = portal_change.input_view.room_named(key)
         changed.add(str(tx.get("room", room)["map_id"]))
-    return {rid: game_file.decode(tx.get_bytes(kinds.GROUND, rid))["record"] for rid in rooms - changed
-            if rid + "|ground" in kept}
+    return {rid: tx.get_bytes(kinds.PROPS, rid) for rid in rooms - changed
+            if rid + "|props" in kept}
 
 
 def select(tx, step, key):
@@ -100,8 +108,11 @@ def select(tx, step, key):
         if fact is None:
             return None, "room removed"
         room = str(fact["id"])
-        held = tx.get(kinds.IN, room + "|ground")
-        if not held or held.get("key") != token or held.get("shape") != shape(fact):
+        held = previous_row(tx, room)
+        if held is None:
+            if tx.changed_fields(FACT, token, state["seen"]) != {"look"}:
+                return None, "no previous room tile or look-only history"
+        elif held.get("key") != token or held.get("shape") != shape(fact):
             return None, "room membership or non-placement facts changed"
         rooms.add(room)
     readers = tx.readers(kinds.IN, rooms)
@@ -147,7 +158,7 @@ def kept_stamps(store, code, data, rooms=None):
                 out[key] = value["stamp"]
         return out
     held = tx.all(kinds.IN)
-    payloads = {kind: set(tx.keys(kind)) for kind in (kinds.GROUND, kinds.TREES)}
+    payloads = {kind: set(tx.keys(kind)) for kind in kinds.PAYLOADS}
     out = {}
     for key, value in held.items():
         kind, name = kinds.payload(key)
@@ -269,7 +280,7 @@ def run(world, map_path, shards, store, say=print):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(prog="python3 -m bake.room_tiles.produce",
-                                     description="The rooms' ground and trees produced by the game's producer into the piece store (8t).")
+                                     description="Room ground, trees and static prop poses produced by the game's producer into the piece store (8t).")
     parser.add_argument("world")
     parser.add_argument("--map", required=True)
     parser.add_argument("--shards", type=int, default=0)

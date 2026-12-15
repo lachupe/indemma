@@ -46,8 +46,6 @@ func to_emit() -> Dictionary:
 		rows.append(row)
 		records.append({"part": str(batch["part"]), "record": batch["record"]})
 	var record: Dictionary = {"batches": records}
-	if not prop_plan.is_empty():
-		record["prop_plan"] = prop_plan
 	return {"frame": frame, "storey": storey, "cell": [cell.x, cell.y], "batches": rows, "record": var_to_bytes(record)}
 
 static func from_tile(tile: Dictionary, index: int, store: TileStore, room: String) -> RoomSink:
@@ -55,7 +53,7 @@ static func from_tile(tile: Dictionary, index: int, store: TileStore, room: Stri
 	var geometry: Dictionary = tile.get(TileStore.GEOMETRY, {})
 	var materials: Array = (tile.get(TileStore.KEYS, [[], []]) as Array)[0]
 	var record: Dictionary = TileStore.room_record(geometry, index, 0)
-	sink.prop_plan = record.get("prop_plan", {})
+	sink.prop_plan = TileStore.room_record(geometry, index, RoomTileKeys.PROPS_SLOT)
 	var rows: Array = record.get("batches", [])
 	var k: int = 0
 	for batch: Array in geometry.get("batches", []):

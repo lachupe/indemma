@@ -5645,13 +5645,16 @@
   },
   {
    "id": "prop.static_slots",
-   "sees": "the pinned pose or ordered approach and corner candidates for a prop before occupancy, spacing, support and visibility checks",
+   "sees": "room-local prop positions and yaw for fixed items, exact floor and wall fixtures, and resolved approach, corner, quadrant, wall and edge placements",
    "stage": "bake",
    "owner": "bake/room_tiles/room_emit.gd:prop_plan",
-   "record": "Step 8t stores the plan in the room tile ground record and hashes it into that room's stamp. The same producer computes candidates on demand for missing records or changed geometry, openings, anchor edits and random state.",
+   "record": "Step 8t writes room_tiles.props independently of the floor. Step 8tp packs each plan in slot 3 of its room record. The client checks occupancy, prior blockers, openings and anchors before using the pose and resuming its random sequence. Live edits, missing or incompatible poses and scene-dependent placement use the shared rules.",
    "readers": [
     "src/shared/rooms/prop_plan.gd",
+    "bake/room_tiles/packed.py",
     "src/shared/rooms/room_sink.gd",
+    "src/runtime/rooms/room_tiles.gd",
+    "src/runtime/rooms/prop_anchor.gd",
     "src/runtime/rooms/map_terrain.gd",
     "src/runtime/rooms/map_props.gd",
     "src/runtime/rooms/prop_slots.gd"
@@ -5670,6 +5673,7 @@
     }
    ],
    "guards": [
+    "tests/test_room_tiles.py",
     "tests/room_tiles_smoke.gd",
     "tests/room_tiles_map_smoke.gd"
    ],
@@ -10222,7 +10226,7 @@
    "sees": "which static geometry a room draws and in which material: made once by the room producer as data (RoomSink: batches of a material key, mesh arrays, where they stand and a record of the material's per-room parameters; no nodes), drawn by RoomAttach the same way whether the sink came from room_tiles.bin or from the producer just now; moved so far: the room's ground (TerrainSurface, PERF.36 session 3)",
    "stage": "game runtime",
    "owner": "src/shared/rooms/room_sink.gd:add",
-   "record": "room_tiles.bin from the piece store (PERF.36 session 7): step 8t (bake/room_tiles/produce.py + produce.gd/RoomEmit: headless shards run RoomFloor/GroundProducer and DressingSite over the release's baked world, produce only rooms whose stamp differs from room_tiles.in, hand over Variant bytes through paths.handover) puts room_tiles.in/.ground/.trees; 8tp (packed.py) packs only changed tiles into room_tiles.tile; 8te (export.py) writes RTL1: binary tables of tiles, rooms (overlay digest, families), the rooms' knowledge questions and the code and dial stamps. The game reads a room when the code stamp holds, its overlay digest is equal and the player's knowledge answers its questions alike (RoomTiles.usable_row)",
+   "record": "room_tiles.bin from the piece store (PERF.36 session 7): step 8t (bake/room_tiles/produce.py + produce.gd/RoomEmit: headless shards run RoomFloor/GroundProducer and DressingSite over the release's baked world, produce only rooms whose stamp differs from room_tiles.in, hand over Variant bytes through paths.handover) puts room_tiles.in/.ground/.trees/.props; 8tp (packed.py) packs only changed tiles into room_tiles.tile; 8te (export.py) writes RTL1: binary tables of tiles, rooms (overlay digest, families), the rooms' knowledge questions and the code and dial stamps. The game reads a room when the code stamp holds, its overlay digest is equal and the player's knowledge answers its questions alike (RoomTiles.usable_row)",
    "readers": [
     "src/runtime/rooms/room_attach.gd:ground",
     "src/shared/rooms/room_floor.gd:stamp",

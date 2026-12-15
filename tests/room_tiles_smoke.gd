@@ -79,7 +79,7 @@ func own_data_moves_its_room_only(ids: Array) -> void:
 	overlay.look_rule = rule_was
 	check_eq(after.keys(), before.keys(), "an overlay edit keeps the rooms' families")
 	for key: String in before:
-		if key.begins_with(edited + "|"):
+		if key.begins_with(edited + "|") and not key.ends_with("|props"):
 			check(after[key] != before[key], "%s: the edited room's family is produced again (its stamp holds its own data)" % key)
 		else:
 			check_eq(after[key], before[key], "%s: another room's family keeps its stamp" % key)
@@ -165,7 +165,7 @@ func check_slots(plan: Dictionary, id: String) -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = seed_value
 	var saved: Dictionary = plan.get(rng.state, {})
-	check(not saved.is_empty(), "a street lamp has a baked order")
+	check(not saved.is_empty(), "a street lamp has a resolved pose")
 	if saved.is_empty():
 		return
 	var fixed: Dictionary = PropPlan.pinned(plan, items[1])
@@ -188,9 +188,8 @@ func check_slots(plan: Dictionary, id: String) -> void:
 			view.anchors.erase("slot:corner:nw")
 			sides[0]["opening"] = not bool(sides[0]["opening"])
 		rng.seed = seed_value
-		var slots: Array[Dictionary] = PropPlan.planned_candidates(plan, true, sides, 0.3, view.anchors, rng)
-		check(is_same(saved["slots"], slots) == (mode == "baked"), mode + ": reuse only a matching order")
-		rng.seed = seed_value
+		var hit: bool = PropSlots.matches_pose(view, sides, spec, "approach", 0.3, taken, saved)
+		check(hit == (mode == "baked"), mode + ": reuse only a matching pose")
 		view.prop_plan = {}
 		var expected: Dictionary = PropSlots.find_slot(view, sides, spec, taken, rng)
 		var state: int = rng.state
@@ -202,7 +201,59 @@ func check_slots(plan: Dictionary, id: String) -> void:
 			var point: Vector3 = slot["position"]
 			taken.append(Vector3(point.x, point.z, 0.5))
 			slot["yaw"] = -77.0
-	check_eq(var_to_bytes(plan), before, "choosing a slot never edits the stored order")
+	check_eq(var_to_bytes(plan), before, "choosing a slot never edits the stored pose")
+	view.free()
+	check_resolved_poses()
+	check_hand_pose()
+
+func check_hand_pose() -> void:
+	var view := MapRoomView.new()
+	var line: Dictionary = {"id": "hand", "anchor": "wall", "side": "east", "along": 0.4, "up": 1.0, "off": 0.5, "facing": 90.0}
+	var original: Dictionary = PropAnchor.resolve(line)
+	view.prop_plan = bytes_to_var(var_to_bytes({"hand": {"slot": original, "anchor": PropPlan.anchor_key(line)}}))
+	var drawn: Dictionary = PropAnchor.resolve(line, view)
+	check_eq(drawn, original, "an exact fixture has its original wall and facing")
+	drawn["yaw"] = -99.0
+	check_eq(PropAnchor.resolve(line, view), original, "drawing never mutates the saved fixture")
+	line["along"] = 0.2
+	var edited: Dictionary = PropAnchor.resolve(line, view)
+	check(edited == PropAnchor.resolve(line) and edited != original, "a live fixture edit replaces the saved pose")
+	view.free()
+
+func check_resolved_poses() -> void:
+	var view := MapRoomView.new()
+	view.cave_sides.assign(["", "", "", ""])
+	var sides: Array[Dictionary] = []
+	for side: int in range(4):
+		sides.append({"kind": "stone", "opening": side == 1})
+	var area: ActiveArea = RoomArea.dressing_of(view)
+	var rng := RandomNumberGenerator.new()
+	for place: String in ["edge", "wall", "corner", "approach", "quadrant"]:
+		var spec: Dictionary = {"place":place, "footprint":0.45}
+		var taken: Array[Vector3] = []
+		var poses: int = 0
+		for i: int in range(3):
+			rng.seed = 751
+			var start: int = rng.state
+			var pose: Dictionary = PropPlan.placement(spec, sides, area, taken, rng)
+			if pose.is_empty():
+				break
+			view.prop_plan = {}
+			rng.state = start
+			var expected: Dictionary = PropSlots.find_slot(view, sides, spec, taken, rng)
+			var end: int = rng.state
+			view.prop_plan = bytes_to_var(var_to_bytes({start: pose}))
+			rng.state = start
+			var hit: Dictionary = view.prop_plan[start]
+			check(PropSlots.matches_pose(view, sides, spec, place, 0.45, taken, hit), place + ": resolved pose passes occupancy")
+			var drawn: Dictionary = PropSlots.find_slot(view, sides, spec, taken, rng)
+			check(drawn == expected and drawn == hit["slot"] and rng.state == end, place + ": resolved pose agrees with live solver")
+			if i > 0:
+				check(not PropSlots.matches_pose(view, sides, spec, place, 0.45, [], hit), place + ": removing a blocker reopens earlier space")
+			taken.append_array(PropSlots.footprints(spec, drawn))
+			check(not PropSlots.matches_pose(view, sides, spec, place, 0.45, taken, hit), place + ": new obstruction invalidates the pose")
+			poses += 1
+		check(poses >= 2, place + ": multiple props have distinct resolved poses")
 	view.free()
 
 static func nodes_of(view: MapRoomView) -> Array[Dictionary]:
