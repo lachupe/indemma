@@ -58,11 +58,8 @@ func run() -> void:
 		quit(1)
 		return
 	rate = int(AudioServer.get_mix_rate())
-	for bus: StringName in SoundMix.BUSES:
-		var meter := AudioEffectCapture.new()
-		meter.buffer_length = 2.0
-		AudioServer.add_bus_effect(AudioServer.get_bus_index(bus), meter)
-		meters[bus] = meter
+	meters = SoundEngine.capture_mix(2.0)
+	for bus: StringName in meters:
 		files[bus] = FileAccess.open(folder.path_join(String(bus) + ".f32"), FileAccess.WRITE)
 		if files[bus] == null:
 			quit(1)

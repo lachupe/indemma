@@ -10,10 +10,11 @@ from pathlib import Path
 import subprocess
 import sys
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from bake.shared import paths as store_paths
 from tools import readings_sound, release_set, sound_loops
 
+ROOT = Path(store_paths.ROOT)
 KINDS = ('direct', 'fallback', 'planned', 'superseded', 'silent', 'dynamic', 'missing')
 
 

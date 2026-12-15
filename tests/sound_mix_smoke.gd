@@ -86,6 +86,12 @@ func check_engine() -> void:
 		if AudioServer.get_bus_effect(master, at) is AudioEffectHardLimiter:
 			limiters += 1
 	check(AudioServer.bus_count == buses and limiters == 1, "buses made twice exist once, one limiter on Master")
+	var meters := SoundEngine.capture_mix(2.0)
+	for channel: StringName in SoundMix.BUSES:
+		var target := AudioServer.get_bus_index(channel)
+		var last := AudioServer.get_bus_effect_count(target) - 1
+		check(last >= 0 and AudioServer.get_bus_effect(target, last) == meters.get(channel),
+			"capture follows channel processing on " + String(channel))
 	settings.set_value(SoundSettings.MUSIC, 0.3, false)
 	settings.set_value(SoundSettings.AMBIENCE_ON, false, false)
 	var wanted: Dictionary[StringName, Dictionary] = SoundMix.levels(settings, engine.silent)
