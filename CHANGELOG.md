@@ -6,6 +6,10 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-15 — A wall or model refresh no longer throws away work on other nearby walls.
+
+## 2026-12-15 — Miniature buildings now preload their exterior model before the queue places them.
+
 ## 2026-12-15 — The coordinator reports free space and expired graphics cache cleanup on the status board.
 
 ## 2026-12-15 — Check installed sounds, fallbacks and zone music and record the offline listening route with per-channel loudness.
@@ -293,7 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-11 — Fields, forests, hills, marshes, shores and towns have their own occasional sounds: birds, sheep, a crow, gulls, a far dog, crickets at night.
 
 ## 2026-12-11 — The containers test runs again on every map gate.
-
-## 2026-12-11 — A runaway test is stopped with all its processes, even one that forks while it is being stopped.
-
-## 2026-12-11 — A test run no longer leaks the camera's label sizes from one test into the next.
