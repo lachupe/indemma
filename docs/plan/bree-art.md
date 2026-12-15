@@ -46,9 +46,11 @@ Use a working market town as the visual guide. A late-medieval English timber to
 
 ### Assembly proposal
 
+[City house kit inventory and fitting examples](city-house-kit.md)
+
 Start with one straight timber bay. Give it a sill, two post positions, an upper rail and interchangeable plank, window and doorway panels. Let adjoining bays share one post. Use a short plain closure to absorb spare length. Author inside and outside corners. Align the footing, sill, upper floor, eaves and ridge across pieces. Test close views of the back and both ends of a piece before repeating it.
 
-Build roof sections to a common pitch within each family. Match eaves, verge, ridge cap and gable end. A rear return can use a lean-to below the eaves or a cross-gable with a valley. Test the lean-to first. Model the shingle edge, thatch thickness, recessed window and porch joints in relief. Reserve fine surface variation for shared textures. Fit dormers and chimneys to the roof plane. Avoid repeated accessories over every bay.
+Build roof sections to a common pitch within each family. Match eaves, verge, ridge cap and gable end. A rear return can use a lean-to below the eaves or a cross-gable with a valley. For the full-depth Pony wing, test a second ridge and valley first. Use a lean-to on shallow additions. Model the shingle edge, thatch thickness, recessed window and porch joints in relief. Reserve fine surface variation for shared textures. Fit dormers and chimneys to the roof plane. Avoid repeated accessories over every bay.
 
 Keep a finished narrow house as a single set piece and the corresponding parts as an editable assembly. Give each a measured footprint, floor contact, front direction, opening position and clear approach. Keep the same door and window proportions across widths. Use a complete model where it fits. Add or remove bays and change the roof span where it does not. A porch, workshop front or dormer can itself be a detailed set piece.
 

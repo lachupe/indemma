@@ -36,6 +36,8 @@ Capture rooms: 117088 117078 117079 117610 117611 117612 117080 117081 117613 11
 
 ## Ownership
 
+[Construction plan, module inventory and roof trials](../../../plan/city-house-kit.md)
+
 Keep side.stretch_owner in side_stretches.plan and roof.numbers in MapRoof. Check ADRs 0234, 0334 and 0374. Trace TownFacades and RoomWindows from MapRoomView and register any new shared placement decision before implementation.
 
 ## User direction, 2026-12-15
