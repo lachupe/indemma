@@ -969,7 +969,7 @@
     "bake.cave_shell.shell_members": "the cave shell's members' interface (record_of): the shell's rooms are placed by their rock's rule",
     "bake.props.kinds": "the props piece kind a way's room is woken by",
     "bake.props.pieces": "the required props pieces reader: raises NoProps where the props step has not run, never an empty layer",
-    "bake.layout_rooms.portal_move": "the same isolated storey geometry that made the dry layout pieces",
+    "bake.layout.portal_frame": "the same frame fit and placement over the previous land or seat",
     "bake.rooms.transform_rooms": "world_of reads the current room rules on the stored dry layout",
     "bake.layout_rooms.solve": "land_step: share placement and vertical seating with the dry layout without importing its producer",
     "bake.layout_rooms.stair_pieces": "ids_of: the front stairs pieces read from the store instead of front_stairs.json",
@@ -1541,9 +1541,11 @@
     "bake.layout.layout_rows",
     "bake.layout.room_rows",
     "bake.layout.portal_export",
+    "bake.layout.portal_frame",
     "bake.layout.transform_layout"
    ],
    "imports": {
+    "bake.layout_rooms.portal_move": "the same isolated storey geometry that made the dry layout pieces",
     "bake.ways.ground_asks": "GroundAsks: the ground records' way keys (gw, pc) asked of the way rules over the live layout (the ways' one owner)",
     "bake.layout_rooms.solve": "place, lay_out: share placement and vertical seating with the dry layout without importing its producer",
     "bake.props.pieces": "rooms_of: the props pieces this step reads from the store as the props layer (the props step's one reader of its pieces)",

@@ -2,50 +2,23 @@
 from __future__ import annotations
 
 from bake.inputs import input_view, portal_change
-from bake.layout import baked_layout as baked, land_layout
-from bake.layout_rooms import portal_move, stair_pieces
-from bake.shared import game_file, manifest
+from bake.layout import baked_layout as baked, land_layout, portal_frame
+from bake.layout_rooms import stair_pieces
+from bake.shared import manifest
 from bake.ways import land_ways, way_pieces
 
 
 def replay(tx, got, move, stage):
     frame, room = move.frame, move.room
-    space = tx.get("layout_space", frame)
     staged = baked.Staged(tx, stage)
     previous = staged.get(baked.SPACE, frame)
     old = staged.get(baked.ROOM, room)
-    if not space or not previous or not old or space["origin"] != "hand" or space["claimed"] != space["members"]:
+    if not old or old.get("layout/frames/frame_of") != frame:
         return None
-    if old.get("layout/frames/frame_of") != frame or set(space["members"]) != move.members:
+    rebuilt = portal_frame.rebuild(tx, got, frame, room, move.key, previous)
+    if not rebuilt:
         return None
-    entry = tx.get("entry", input_view.LAYOUT_ROOM.partition("#")[0] + "#spaces#" + frame)
-    if not entry or portal_move.space_schema.said_display(entry) != "portal":
-        return None
-    fit = portal_move.space_schema.said_fit(entry)
-    if "cell_at" not in fit or "size" not in fit or fit.get("own"):
-        return None
-    keys = {str(tx.get("room", k)["map_id"]): k for k in tx.readers("layout_room", (frame,))}
-    if keys.keys() != move.members or keys.get(room) != move.key:
-        return None
-    views = {rid: tx.get("layout_room", key) for rid, key in keys.items()}
-    if not portal_move.isolated(room, views, space):
-        return None
-    selected = set(keys) | {space["front"]}
-    for rid, view in views.items():
-        if view["frame"] != frame or view["realised"] or view["fronts_from"] or tx.get("layout_stair", keys[rid]) is not None:
-            return None
-        selected.update(view["incoming"])
-        for targets in view["steps"].values():
-            selected.update(targets)
-    cat = portal_move.catalogue_of(got, selected)
-    if cat is None:
-        return None
-    hand = {rid: tx.get("entry", input_view.LAYOUT_ROOM + key) or {} for rid, key in keys.items()}
-    positions = portal_move.layout_found.room_positions({"rooms": game_file.json_parsed(hand)})
-    check = portal_move.geometry(cat, frame, space, game_file.json_parsed(entry), positions)
-    if not check or any(views[rid][name] != value for rid, row in check.items() for name, value in row.items()):
-        return None
-    pieces = baked.split(baked.way_state_of(cat, cat.layout))
+    _, pieces, views = rebuilt
     fresh = pieces[baked.ROOM, room]
     if any(not name.startswith("layout/places/") and fresh.get(name) != old.get(name) for name in old.keys() | fresh.keys()):
         return None
@@ -61,7 +34,7 @@ def replay(tx, got, move, stage):
     held[target] = [room]
     if held != baked.plain(after):
         return None
-    staged.put(baked.SPACE, frame, {**previous, cells: after}, baked.WRITER)
+    staged.put(baked.SPACE, frame, {**previous, **pieces[baked.SPACE, frame]}, baked.WRITER)
     staged.put(baked.ROOM, room, fresh, baked.WRITER)
     return {f"cell_rooms:{frame}|{x},{y},{z}" for x, y, z in (origin[0], target)}
 

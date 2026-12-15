@@ -5,18 +5,21 @@ import contextlib
 import json
 import os
 import sys
+from types import SimpleNamespace
 
-from bake.inputs import portal_change
-from bake.layout import baked_layout as baked
+from bake.inputs import input_view, portal_change
+from bake.layout import baked_layout as baked, land_layout, portal_frame
 from bake.shared import game_file, manifest, paths
 
 ROOM = baked.kind_of(baked.ROOM, baked.SEAT)
 SPACE = baked.kind_of(baked.SPACE, baked.SEAT)
-INPUTS = portal_change.KINDS + (ROOM, SPACE, "frame_land:out")
+INPUTS = portal_change.KINDS + (ROOM, SPACE, "cell", "frame_land:out")
 PACKS = {"7:edges.var", "7:edges.json.gz", "7:manifest.json", "7:hand_receipts.json", "7s:side_pieces.bin",
          "7s:frame_land.bin", "7s:side_ways.json.gz", "7s:hand_receipts.json", "8w:ways.var", "8w:ways.json.gz"}
 PLACES = "layout/places/"
-CELLS = "layout/frames/cells"
+CELLS = portal_frame.CELLS
+FIT = "layout/fit_answers"
+POSE = {CELLS, portal_frame.SPACES, "layout/frames/chain"}
 
 
 def plan(tx, held, change):
@@ -35,7 +38,7 @@ def plan(tx, held, change):
         if kind == "frame_land:out" and key == move.frame:
             continue
         return None
-    return dict(room=move.room, frame=move.frame, cell=tx.get("layout_room", move.key)["cell"])
+    return dict(room=move.room, frame=move.frame, key=move.key, cell=tx.get("layout_room", move.key)["cell"])
 
 
 def pieces(tx, room, frame):
@@ -47,7 +50,7 @@ def pieces(tx, room, frame):
         return None
     if any(v != old.get(k) for k, v in fresh.items() if not k.startswith(PLACES)):
         return None
-    if CELLS not in seated or any(v != space.get(k) for k, v in seated.items() if k != CELLS):
+    if CELLS not in seated or any(v != space.get(k) for k, v in seated.items() if k not in POSE):
         return None
     before, after = (baked.plain(row[CELLS]) for row in (space, seated))
     at = [key for key, ids in before.items() if room in ids]
@@ -57,7 +60,51 @@ def pieces(tx, room, frame):
     if before != after or any(cell[2] == at[0][2] for cell in before):
         return None
     kept = {k: v for k, v in old.items() if not k.startswith(PLACES)}
-    return {**kept, **fresh}, {**space, CELLS: seated[CELLS]}
+    return {**kept, **fresh}, {**space, **seated}
+
+
+def grounds(tx, cat, views, folder):
+    from bake.layout_rooms import solve
+    from bake.ways import ground_asks
+    laid = land_layout.LandLayout.of_state(cat.layout, land_layout.Land(folder), {})
+    asks = ground_asks.GroundAsks(laid)
+    world = SimpleNamespace(catalogue=solve.rule_catalogue(cat))
+    changes = {}
+    for rid, view in views.items():
+        if not ({"up", "down"} & view["steps"].keys()):
+            continue
+        old = tx.get(baked.GROUND, rid)
+        if old is None or "pc" in old:
+            return None
+        sides = asks.way_sides(world, cat.layout, rid)
+        new = {k: v for k, v in old.items() if k != "gw"}
+        if sides:
+            new["gw"] = baked.Encoder().value(sides)
+        if old != new:
+            changes[rid] = new
+    return changes
+
+
+def records(tx, change, folder):
+    room, frame = change["room"], change["frame"]
+    updates = pieces(tx, room, frame)
+    if not updates:
+        return None
+    got = input_view.current(tx, paths.map_path(), None, manifest.PROJECT)
+    rebuilt = portal_frame.rebuild(tx, got, frame, room, change["key"], tx.get(baked.SPACE, frame))
+    if not rebuilt:
+        return None
+    cat, fresh, views = rebuilt
+    space = updates[1]
+    if any(space.get(k) != v for k, v in fresh[baked.SPACE, frame].items()):
+        return None
+    if frame not in cat.layout.fit_answers or FIT not in space:
+        return None
+    space[FIT] = baked.Encoder().value(cat.layout.fit_answers[frame])
+    changed = grounds(tx, cat, views, folder)
+    if changed is None:
+        return None
+    return updates[0], space, changed
 
 
 def export(store, base, change):
@@ -67,7 +114,7 @@ def export(store, base, change):
     from bake.props import pieces as props_pieces
     from bake.shared import found_layer
     tx = store.reader()
-    updates = pieces(tx, change["room"], change["frame"])
+    updates = records(tx, change, os.path.join(base, "in"))
     if not updates:
         return 76
     old = os.path.join(base, "tmp", "previous")
@@ -91,7 +138,9 @@ def export(store, base, change):
     with store.tx() as tx:
         tx.put(baked.ROOM, change["room"], updates[0], baked.WRITER)
         tx.put(baked.SPACE, change["frame"], updates[1], baked.WRITER)
-    print("layout: retained placements, updated overlay, one seated room and its portal")
+        for rid, record in updates[2].items():
+            tx.put(baked.GROUND, rid, record, baked.WRITER)
+    print("layout: retained placements, updated overlay, one seated room, its portal and %d ground records" % len(updates[2]))
     return 0
 
 

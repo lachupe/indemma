@@ -43,18 +43,33 @@ class PortalQueue(unittest.TestCase):
         frame = {"layout/frames/frame_of": "p"}
         rows = {"room_rows/rooms": {"k": 31}}
         position = "layout/places/local"
+        pose = {"layout/frames/chain": [0.25], "layout/frames/spaces": {"scale": 0.25}}
         with self.store.tx() as tx:
             tx.put(baked.ROOM, "1", {**frame, **rows, position: [1, 2, 1]}, baked.WRITER)
             tx.put(baked.SPACE, "p", {portal_export.CELLS: cells([1, 2, 1]), "room_rows/feet": {}}, baked.WRITER)
             tx.put(portal_export.ROOM, "1", frame, baked.WRITER)
-            tx.put(portal_export.SPACE, "p", {portal_export.CELLS: cells([2, 2, 1])}, baked.WRITER)
+            tx.put(portal_export.SPACE, "p", {**pose, portal_export.CELLS: cells([2, 2, 1])}, baked.WRITER)
         room, space = portal_export.pieces(self.store.reader(), "1", "p")
         self.assertEqual(room, {**frame, **rows})
         self.assertIn("room_rows/feet", space)
+        self.assertEqual({k: space[k] for k in pose}, pose)
         self.assertEqual(baked.plain(space[portal_export.CELLS]), {(2, 2, 1): ["1"]})
         with self.store.tx() as tx:
             tx.put(portal_export.SPACE, "p", {portal_export.CELLS: cells([2, 2, 1], [3, 2, 1])}, baked.WRITER)
         self.assertIsNone(portal_export.pieces(self.store.reader(), "1", "p"))
+
+    def test_ground_way_can_disappear_or_change_at_either_end(self):
+        from bake.layout_rooms import solve
+        from bake.ways import ground_asks
+        encode = baked.Encoder().value
+        views = {"1": {"steps": {"up": {}}}, "2": {"steps": {"down": {}}}, "3": {"steps": {"west": {}}}}
+        with self.store.tx() as tx:
+            tx.put(baked.GROUND, "1", {"gw": encode({"up": 0}), "f": 2.0}, baked.WRITER)
+            tx.put(baked.GROUND, "2", {"f": 1.0}, baked.WRITER)
+        with patch.object(solve, "rule_catalogue"), patch.object(portal_export.land_layout.LandLayout, "of_state"), \
+                patch.object(ground_asks.GroundAsks, "way_sides", side_effect=[{}, {"down": 2}]):
+            changes = portal_export.grounds(self.store.reader(), SimpleNamespace(layout=None), views, "")
+        self.assertEqual(changes, {"1": {"f": 2.0}, "2": {"f": 1.0, "gw": encode({"down": 2})}})
 
     def test_only_a_whole_uncontested_floor_can_be_translated(self):
         cells = {"1,2": [[0.5, 1.5, 1.5, 2.5, [["room:1", "seen:1"], ["surround", ""]]]]}
