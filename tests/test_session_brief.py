@@ -1,6 +1,7 @@
 import contextlib
 import io
 import sys
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
@@ -32,7 +33,11 @@ class SessionBrief(unittest.TestCase):
             path.write_text("## Goal\nADRs 0011 and 0022\n" + "long context\n" * 100 + "## Answer\n")
             rows = [{"id": "FIX.11", "path": path.name, "title": "Issue", "stage": "gate"}]
             with patch.object(session_brief.task_index, "load", return_value=rows):
-                lines = session_brief.brief(root, "FIX.11")
+                events = [{"kind": "note", "at": "2026-12-11T13:00:00Z", "topic": topic, "text": topic + " note"}
+                          for topic in ("First", "Other")]
+                lines = session_brief.brief(root, "FIX.11", events=events)
+                self.assertIn("First note", "\n".join(lines))
+                self.assertNotIn("Other note", "\n".join(lines))
                 with self.assertRaises(ValueError):
                     session_brief.brief(root, "FIX.1")
             self.assertIn("Tracks — First", lines)
@@ -54,6 +59,22 @@ class SessionBrief(unittest.TestCase):
         for table in goals.split("\n\n"):
             if table.startswith("|") and "Tickets" in board.cells(table.splitlines()[0]):
                 self.assertEqual(len(board.tracks(table, [])), len(table.splitlines()) - 2, table.splitlines()[0])
+
+    def test_active_tools_and_instructions_cannot_use_retired_message_paths(self):
+        root = Path(__file__).resolve().parents[1]
+        retired = ("channel.sh", "coordinator_status.sh", "FROM-LAPTOP.md", "TO-LAPTOP.md", "laptop-channel",
+                   "GODOT_SLOT_CHANNEL", "coordinator/HANDOVER.md")
+        listing = subprocess.check_output(["git", "ls-files", "-z", "--", "AGENTS.md", "docs/COORDINATOR.md",
+            "docs/agent-workflow.md", "tools", ".claude/skills", "docs/manual", "docs/current", "docs/agents"],
+            cwd=root, text=True)
+        for name in listing.split("\0"):
+            path = root / name
+            if path.suffix not in (".py", ".sh", ".md"):
+                continue
+            text = path.read_text()
+            for item in retired:
+                self.assertNotIn(item, path.name)
+                self.assertFalse(item in text, f"{path} still uses {item}")
 
     def test_brief_inbox_keeps_direct_messages_and_folds_old_broadcasts(self):
         at = "2021-01-01T00:00:00Z"

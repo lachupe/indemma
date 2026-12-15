@@ -14,24 +14,23 @@ Distilled from the nights of 11-03, 11-08, 11-10/11/12, 11-19/20, 11-22, 11-25, 
 
 ## 1. Set the night up (first 15 minutes)
 
-1. **Write down the user's words**, verbatim, at the top of the coordinator's hand-over file,
-   `<storage>/coordinator/HANDOVER.md` on the test machine (docs/COORDINATOR.md section 7; overwritten, not appended):
-   the goals as said, the budget (spend, Meshy credits), what waits for them. A compaction rereads it there.
+1. Preserve the user's words, goals, budget and permissions verbatim in the relevant records.
+   Link the assignment from the coordinator's [board handover](../../../docs/manual/status-board.md#topic-handover).
 2. **Read the goals**: docs/plan/goals.md. The night works the goals in order; nothing outside them starts.
 3. **Narrow the parallel work** (the user's standing ask: "look for the things to close faster and reduce the amount of
-   parallel work"). List every session and the other machine's agent (`ListAgents`, the channel), and give each ONE closing instruction:
+   parallel work"). List every session and the other machine's agent (`ListAgents`, the board), and give each ONE closing instruction:
    - a session whose topic is nearly done: finish its open branch, one PLEASE LAND, then pause;
    - a session mid-topic on a goal: close open tickets (verdict, fix, or park with a reason) before its next step;
    - a study or new subtopic: pause; no new topics, no new tickets started (findings become tickets only);
    - the main goal's track (e.g. the root-cause blocks): keeps going, one block at a time, plan approved before code.
-   Write the plan (who does what, in which order) into the handover file.
+   Write the plan (who does what, in which order) in the coordinator handover.
 4. **Load the other machine** within what its `machine.conf` allows (`tools/machine.sh --show`): the edit machine bakes
    trials, takes pictures and owns subtopics (a found bug class, a map-edit area). The edit machine's trial bakes are
    looks, never releases (its Python differs, so the bake keys do; the landing bake runs on the test machine; ADR 0143,
    0200). Send its queue through indemma-channel, ordered, with
    "decide simple calls yourself; log them in the tickets". It hands branches over; the one coordinator session lands
    (ADR 0200), the landing commands running on the test machine.
-5. Follow indemma-channel for board waits, acknowledgments and legacy job notifications.
+5. Follow indemma-channel for board waits, acknowledgments and job notifications.
 
 ## 2. The loop
 
@@ -55,11 +54,11 @@ Distilled from the nights of 11-03, 11-08, 11-10/11/12, 11-19/20, 11-22, 11-25, 
 
 ## 3. What to decide alone, and what waits
 
-Decide alone (log each in the handover file with the reason): order of work, which branches share a package, approving a
+Decide alone (log each in the affected ticket with the reason): order of work, which branches share a package, approving a
 plan that follows an agreed rule, closing a record with evidence, parking a ticket with a reason, fixes of tests that
 assert behaviour a landed fix changed on purpose.
 Consult first: a Fable adviser for a very tricky design call (the user, overnight 2026-11-30/12-01: "Be careful, if very
-tricky, involve fable"; ADR 0160 and 0206), Codex (channel) for a review or second opinion.
+tricky, involve fable"; ADR 0160 and 0206), Codex (board) for a review or second opinion.
 Waits for the user (list under "WAITING FOR USER"): taste (how a place looks), spending credits or money above the given
 budget, new topics, deleting assets or data, ratchet rises, anything the user has said they want to see first.
 The full test suite (`tools/verifier.sh`): allowed at night (not midday unasked). The picture verifier of
@@ -67,6 +66,6 @@ indemma-verify-tickets runs after every package, day or night.
 
 ## 4. The morning report
 
-Update the goals table (skill indemma-goals) and the handover file, then answer in the indemma-report skill's format, in game terms:
+Update the goals table (skill indemma-goals) and the coordinator handover, then answer in the indemma-report skill's format, in game terms:
 what landed (with SHAs), what the pictures show and where they are, what is being worked, what waits for the user
 (each question standing on its own), and what each session is doing or why it paused.

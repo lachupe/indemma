@@ -21,8 +21,7 @@ request's words and title (a ticket without a captured request, e.g. a FIX, show
 `Capture rooms:` line, else the first room its prose names: `ticket_room`), Done / Broken / Skip and a comment (needed for Broken; unmarked counts as Skip). Under a ticket with a
 `## Cases to check` table (a Markdown table with a `room` column, optionally `name`; every other column is the case's
 description) each case is its own row: the room (click to copy), the name, the description and a comment box. Submit
-writes <storage>/acceptance/YYYY-MM-DD-HHMM.json, appends a line to <storage>/laptop-channel/FROM-LAPTOP.md when that
-file exists, shows a summary and ends the server.
+writes <storage>/acceptance/YYYY-MM-DD-HHMM.json, notifies the coordinator on the board, shows a summary and ends the server.
 
 Questions: every active record with a `## Question for the user` section (one paragraph is one question; with bullets,
 each bullet is a question and the text before them is context; a line `Pictures: PATH, PATH` names pictures, repo paths
@@ -456,8 +455,7 @@ def summary_page(results: list[dict], path: Path, answers: list[dict] | None = N
 def handle_post(body: bytes, rows: list[dict], token: str, storage: Path,
                 now: datetime.datetime | None = None,
                 questions: list[dict] | None = None) -> tuple[int, str, Path | None]:
-    """The Submit handler without a socket: (HTTP status, page, results file or None). Writes the results file and,
-    when <storage>/laptop-channel/FROM-LAPTOP.md exists, appends the ACCEPTANCE line to it."""
+    import status_messages
     now = now or datetime.datetime.now()
     try:
         results = parse_results(body, rows, token)
@@ -466,11 +464,8 @@ def handle_post(body: bytes, rows: list[dict], token: str, storage: Path,
         return 400, f"<p>Refused: {html.escape(str(error))}</p>", None
     path = write_results(storage, now, results, answers)
     counts = tally(results)
-    channel = storage / "laptop-channel" / "FROM-LAPTOP.md"
-    if channel.is_file():
-        with channel.open("a") as file:
-            file.write(f"\n## ACCEPTANCE (user, {now:%H:%M}): {counts['done']} done, {counts['broken']} broken, "
-                       f"{counts['skip']} skipped{f', {len(answers)} answers' if answers else ''}: {path}\n")
+    summary = f"ACCEPTANCE: {counts['done']} done, {counts['broken']} broken, {counts['skip']} skipped, {len(answers)} answers"
+    status_messages.notify("acceptance", f"{summary} — <storage>/acceptance/{path.name}", root=ROOT)
     return 200, summary_page(results, path, answers), path
 
 

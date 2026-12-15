@@ -9,8 +9,8 @@
     python3 tools/verify_tickets.py prove ID [ID...]          # landed prove_by tests green on main -> proven, done
 `capture` reads each ticket (the request's viewed/current room, rooms named in the title, the user's words and the last
 broken acceptance, the sides named: north ... up, down), plans per room a play view towards each named side, the eyes facing
-that side, an overview and a close view, and takes them all in ONE off-screen Godot (tools/verify_capture.sh, a Light job in
-the laptop channel, after any running package) on the test machine (VERIFY_SSH, default "ssh TEST_HOST", tools/machine.sh --test-host; its checkout VERIFY_DIR,
+that side, an overview and a close view, and takes them all in ONE off-screen Godot (tools/verify_capture.sh, a Light job after
+the running package releases its lock) on the test machine (VERIFY_SSH, default "ssh TEST_HOST", tools/machine.sh --test-host; its checkout VERIFY_DIR,
 default ~/mume/indemma, i.e. landed main) or here with --local. It writes DIR/<ID>/{<room>-<view>.png, ticket.md} and
 DIR/index.json. verdicts.json: {"ID": {"verdict": "pass"|"fail"|"retake", "reason": "...", "look_at": "..."}}: the verifier
 answers one question, JUDGE_QUESTION, against the user's exact words and the request picture.

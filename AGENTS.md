@@ -5,9 +5,11 @@ rules only. Procedures are skills, commands are the manual, and task state lives
 
 ## Start
 
-1. Use [indemma-start-session](.claude/skills/indemma-start-session/SKILL.md) on entry and after compaction.
-   Start at the worktree root. Run `tools/status.py brief ID` for one ticket or omit ID for the goal order.
-   Read the request, latest answers, acceptance and relevant [project index](docs/project-index.md) row.
+1. Start here on entry and after compaction. Follow [indemma-start-session](.claude/skills/indemma-start-session/SKILL.md).
+   From the worktree root run **`tools/status.py brief`** for names, **`tools/status.py brief ID`** for a ticket
+   or **`tools/status.py brief --topic="NAME"`** for the current handover. Check `tools/status.py inbox --brief`.
+   Use the [status board](docs/manual/status-board.md#topic-handover) for all project messages and topic handovers.
+   Read the request, latest answers, acceptance and applicable [project index](docs/project-index.md) row.
 2. Before proposing or editing, search `rg -i WORD docs/adr/INDEX.md` and read the matching decisions and
    accepted design. Follow supersession links, including partial reversals. The latest explicit user decision
    governs intent. Code and [contracts](docs/contracts/README.md) show current behavior. If they differ, name

@@ -244,6 +244,15 @@ class Tabs(unittest.TestCase):
                 self.assertIn(f'<section id="{section}"', found[name]["text"])
         self.assertEqual(len(re.findall(r' id="([^"]+)"', text)), len(set(re.findall(r' id="([^"]+)"', text))))
 
+    def test_topics_show_only_the_current_handoff_and_escape_its_words(self):
+        data = board()
+        data["goals"] = "| Goal | Tickets | Owner |\n|---|---|---|\n| Caves | FIX.1 | team |\n"
+        data["events"] = [dict(data["events"][0], topic="Caves", text=text, handoff=True)
+                          for text in ("old handoff", "new <handoff>")]
+        text = status_page.tracks(data, NOW)
+        self.assertIn("new &lt;handoff&gt;", text)
+        self.assertNotIn("old handoff", text)
+
     def test_the_tracks_of_the_goals_page_are_on_the_topics_tab(self):
         goals = ("| # | Goal | Tickets | Owner |\n|---|---|---|---|\n| 5 | **Performance track** | PERF.1 | the laptop |\n"
                  "| 6 | **UX & UI track** | FEAT.2 | Neon |\n| 7 | **Bake reshaping track** | FEAT.3 | Bake split |\n")

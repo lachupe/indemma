@@ -72,7 +72,7 @@ By reading the code, not measured:
 
 ### Next
 
-1. Once `tools/coordinator_status.sh` shows no package: run `tools/flicker_census.gd` (it has never been parsed or run; its `.uid` is not committed yet,
+1. Once `tools/godot_slot.sh --package-status` shows no package: run `tools/flicker_census.gd` (it has never been parsed or run; its `.uid` is not committed yet,
    Godot makes it on the first run) on the 15 ticket rooms and a sample of rooms, through `run.sh --headless`:
    `./run.sh --headless --script tools/flicker_census.gd -- --map=$(tools/store_paths.py map) --rooms=902,1983,116166,13240,105219,17246,3184,108329,11509,117079,117087,14532,107788,709,1618 --out=FILE`
    Its land layer is an estimate (at_local less LAND_UNDER, in owned cells); confirm it on one known case.

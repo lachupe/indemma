@@ -13,9 +13,11 @@ Runs: this session (the session's model) ([agent workflow, "Fresh agents and mod
 
 1. Check the repository instructions, `git status -sb`, `git worktree list` and `tools/machine.sh --show`.
    Refresh the base with `git fetch -q origin && git log -1 --oneline origin/main`. Report a stale base if offline.
-2. Run `tools/status.py brief ID` for the assigned ticket, or `tools/status.py brief` for goal order.
-   It reads this checkout. Read the relevant row in docs/plan/goals.md and ticket sections from the listed path.
-   Use docs/plan/roadmap.md when deciding what follows. Never load a backlog or handover chain.
+2. Run `tools/status.py brief ID` for the assigned ticket or `tools/status.py brief --topic="NAME"` for a topic.
+   Plain `tools/status.py brief` lists the names. The latest handover is a dated pointer. Check its branch
+   and ticket against Git and the current assignment. If absent or offline, use the ticket and flag the gap.
+   Read the relevant row in docs/plan/goals.md and ticket sections from the listed path. Consult
+   docs/plan/roadmap.md only when choosing what follows. Never load a backlog or handover chain.
 3. Take the role from the assignment. A bounded branch is worker work. Ask only if scope or authority is unclear.
    - Worker — indemma-gate-and-hand-over.
    - Topic lead — the goal, its linked plan and the assigned records.
@@ -28,3 +30,5 @@ Runs: this session (the session's model) ([agent workflow, "Fresh agents and mod
 6. On reset or compaction repeat this procedure. Compare carried rules and the next step with the original
    request, recent answers, role instructions and current evidence. Correct unsupported instructions in your
    own state note and report any correction. Preserve original decisions and other sessions' records.
+7. At a topic change or pause, the lead publishes [one handover](../../../docs/manual/status-board.md#topic-handover)
+   with `tools/status.py handoff`. Workers update their ticket and message the lead. Do not start a handover file.

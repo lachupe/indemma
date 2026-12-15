@@ -15,7 +15,7 @@ Runs: this session (the session's model) ([agent workflow, "Fresh agents and mod
 1. Use the available context indicator. If there is no measure, say so. Avoid loading large outputs to estimate it.
 2. Around 35–40% or before a long handoff, reach a clean point. Commit named WIP and push the branch.
    Update the ticket handoff with the SHA, evidence paths, omissions, active jobs, blockers and one next action.
-   Keep the board note short (`tools/status.py note --topic=TOPIC TEXT`). Point to the ticket for details.
+   The lead updates the [topic handover](../../../docs/manual/status-board.md#topic-handover). Workers send the ticket to the lead.
 3. Tell the user what is complete, what is running and what waits on a decision. Keep working and watching jobs.
    Never wait for the user to compact.
 4. On compaction, restart or an explicit context reload, follow indemma-start-session once, including the

@@ -296,11 +296,6 @@ def record_gate(args: argparse.Namespace) -> Path:
     return path
 
 
-def channel() -> Path:
-    """The laptop channel's coordinator side (<storage>/laptop-channel/FROM-LAPTOP.md), beside the gate results."""
-    return storage().parent / "laptop-channel" / "FROM-LAPTOP.md"
-
-
 def first_red(sha: str, test: str) -> tuple[str, str]:
     """(the oldest stored main result, first-parent from `sha`, in an unbroken run of results where `test` is red; the newest stored
     result before it where it passed, or ""). The landing that turned it red lies after the second and at or before the first."""
@@ -317,12 +312,13 @@ def first_red(sha: str, test: str) -> tuple[str, str]:
 
 
 def main_red_alarm(sha: str, reds: list[str], complete: bool) -> list[str]:
-    """"Main is red" (the coordinator, 2026-11-29): one channel line per test newly found red on main, naming the landing that first
+    """"Main is red" (the coordinator, 2026-11-29): one board message per test newly found red on main, naming the landing that first
     turned it red; once per red until it is green again (<storage>/gate-results/main-reds.json). `complete`: `reds` is a whole stored
     main result (main-put), so a known red missing from it is green again and forgotten; a gate's shared reds (record) only add.
     Never blocks: any trouble is a line on stderr. Returns the lines posted."""
     posted = []
     try:
+        import status_messages
         state_path = storage() / "main-reds.json"
         state = json.loads(state_path.read_text()) if state_path.is_file() else {}
         if complete:
@@ -333,13 +329,9 @@ def main_red_alarm(sha: str, reds: list[str], complete: bool) -> list[str]:
             where = (f"first red at {oldest[:9]} ({subject})" + (f", last green {green[:9]}" if green
                      else f", no green result stored in the last {ANCESTORS} commits"))
             line = f"coordinator: MAIN IS RED: {test} fails on main {sha[:9]}; {where}. (tools/gate_results.py, once until green)"
-            state[test] = {"since": oldest, "seen": sha, "posted": int(time.time())}
-            posted.append(line)
-            if channel().is_file():
-                with channel().open("a", encoding="utf-8") as handle:
-                    handle.write(f"\n{line}\n")
-            else:
-                print(line, file=sys.stderr)
+            if status_messages.notify("gate", line, root=ROOT):
+                state[test] = {"since": oldest, "seen": sha, "posted": int(time.time())}
+                posted.append(line)
         state_path.parent.mkdir(parents=True, exist_ok=True)
         state_path.write_text(json.dumps(state, indent=1, sort_keys=True) + "\n")
     except Exception as error:  # noqa: BLE001

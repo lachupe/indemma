@@ -78,7 +78,7 @@ A conflict only in generated task views (`TODO.md`, `docs/tasks/pipeline.md`, th
 READMEs) or in ticket records does not drop a branch: the views are rebuilt (`task_index.py rebuild`); a record keeps both sides
 (`tools/merge_task_views.py record`, FIX.791): in the frontmatter every key of both, status and stage from the further status,
 main's `landed:` and other fields where both have one; in the body both sides' lines, main's first. Any other conflict still drops it.
-While a package waits for slots, `godot_slot.sh` stops (SIGTERM, `HANG:` line in runs.log and the channel) Light jobs whose command
+While a package waits for slots, `godot_slot.sh` stops (SIGTERM, `HANG:` line in runs.log and on the board) Light jobs whose command
 has run (since it got its slot, not since it joined the line) longer than `GODOT_SLOT_TIMEOUT_MAX` (900 s) and `--exclusive` waiters that hold slots. A Light job's timeout is capped at that value
 (a package's own jobs and `GODOT_SLOT_UNCAPPED=1`, the release bake, are exempt); an `--exclusive` waiter takes all slots at once or none. The next line of `<storage>/landing-queue.txt` starts as it ends.
 Batched by default: a starting package takes every waiting line of the queue into itself (one bake), and

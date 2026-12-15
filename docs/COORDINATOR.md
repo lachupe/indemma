@@ -12,8 +12,10 @@ over ssh with `tools/job.sh`. Use the current assignment and board for the role 
 ## 1. Where things stand
 
 Start with `tools/status.py board` for shared state and `tools/status.py inbox --brief` for messages.
-Use `tools/coordinator_status.sh` on the test machine for local job records, waiters, package logs and picture debt.
-Its pipeline rows reflect that checkout. Check origin/main before moving a ticket.
+Resume with `tools/status.py brief --topic=coordinator`. Check origin/main before moving a ticket.
+On the test machine use `tools/godot_slot.sh --package-status`, `tools/package_status.py NAME`,
+`tools/job.sh list`, `tools/job.sh waiters`, `tools/verify_tickets.py queue` or `tools/verify_tickets.py debt`
+only for the specific local evidence needed.
 
 ## 2. Packages: batch, always
 
@@ -56,10 +58,10 @@ queue it normally with `--bake`.
 - Before ending a turn with "waiting": `tools/job.sh list` shows what you wait for. After the wait: `tools/job.sh waiters`
   must be empty; `--stop` ends what is left.
 
-## 4. The channel
+## 4. The status board
 
-- Use indemma-channel for board delivery and replies, including PLEASE LAND and LANDED. Check legacy
-  file notifications for package, slot and standalone acceptance jobs. Avoid duplicate requests.
+- Use indemma-channel for all project messages including PLEASE LAND and LANDED. The tools send
+  package alerts, slot interventions, main failures and acceptance submissions to the coordinator on the board.
 - The other machine's agent takes the user's yes from the user, or passed on by a session of the user's with the
   user's words quoted, the date and where they were said ([ADR 0201](adr/0201-a-yes-the-user-gave-passed-on-by-another-session-of-theirs-counts.md)).
   Without that quote, tell the user to say it to that agent directly. An agent's own opinion is never approval.
@@ -99,8 +101,6 @@ queue it normally with `--bake`.
 
 ## 7. Hand-over (when the user restarts the coordinator, or the context is full)
 
-- Overwrite the one hand-over file, `<storage>/coordinator/HANDOVER.md` on the test machine (reach it like the channel:
-  ssh from the edit machine): running package, queue, workers (branch, worktree, what they wait
-  for), what waits on the user. Process rules do not go there: a new rule goes into AGENTS.md or a script the same day.
-- No running notes file as a log (`NEXT-BAKED-PACKAGE.md` grew into one): a branch's caveats go into its ticket record
-  (`task_index.py stage ID gate --note=...`), which the pipeline view shows.
+- Publish the [coordinator handover](manual/status-board.md#topic-handover) on the board.
+  Include the package name, next action, pending decisions and any blocked worker. Keep the queue
+  in its tool and branch caveats on the ticket. Preserve exact instructions in the relevant records.

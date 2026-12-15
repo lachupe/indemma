@@ -15,6 +15,12 @@ not a progress report or a replacement for executable contracts. Open work lives
 change to a decision. A newer explicit user decision overrides an older one; a
 proposal or a historical coordinator assessment does not.
 
+## Session coordination
+
+Start from [AGENTS.md](../../AGENTS.md) and `tools/status.py brief`. Use the board for messages and the
+[current topic handover](../manual/status-board.md#topic-handover). Tickets preserve original requests,
+answers and evidence. See [ADR 0366](../adr/0366-use-the-status-board-for-all-project-messages.md).
+
 ## Geometry editing and visual acceptance
 
 ADRs: [0010](../adr/0010-edits-are-overlay-entries.md), [0019](../adr/0019-remove-bug-class-at-source.md), [0063](../adr/0063-verify-tickets-on-pictures.md), [0064](../adr/0064-judge-the-whole-room.md), [0070](../adr/0070-pictures-then-tests.md), [0080](../adr/0080-one-gate-one-bake.md).

@@ -29,13 +29,35 @@ def decisions(root: Path, ident: str, text: str) -> list[str]:
     return [entries.get(n, f"ADR {n} missing from docs/adr/INDEX.md") for n in sorted(numbers)]
 
 
-def brief(root: Path, ident: str = "") -> list[str]:
+def topic_name(tracks: list[dict], query: str) -> str:
+    names = [track["name"] for track in tracks] + ["coordinator", "pictures"]
+    for name in names:
+        if name.casefold() == query.casefold():
+            return name
+    raise ValueError(f"Unknown topic {query!r}. Run tools/status.py brief for names.")
+
+
+def brief(root: Path, ident: str = "", topic: str = "", events: list[dict] | None = None) -> list[str]:
     goals = (root / status_board.GOALS).read_text()
     tracks = status_board.tracks(goals, [])
     order = [t["name"] for t in tracks if t["level"] == "goal"]
     lines = ["Goal order in this checkout", *(f"  {n}. {name}" for n, name in enumerate(order, 1))]
-    if not ident:
-        return lines
+    if not ident and not topic:
+        topics = [t["name"] for t in tracks if t["level"] == "topic"]
+        return lines + ["Topics — " + " · ".join(topics + ["coordinator", "pictures"]),
+                        'Resume with tools/status.py brief ID or tools/status.py brief --topic="NAME"']
+    handoffs = status_board.topic_handoffs(events or [])
+    if topic:
+        topic = topic_name(tracks, topic)
+        entry = handoffs.get(topic.casefold())
+        lines.append(status_board.handoff_line(entry) if entry else f"{topic} — no handover on the board yet")
+        if not ident:
+            track = next((t for t in tracks if t["name"] == topic), {})
+            ids = [r["id"] for r in track.get("tickets", [])]
+            if ids:
+                lines.append("Listed in docs/plan/goals.md — " + ", ".join(ids[:10]) + (" …" if len(ids) > 10 else ""))
+            lines.append("Check tools/status.py inbox --brief and the current assignment. Use tools/status.py brief ID for the ticket.")
+            return lines
     row = next((r for r in task_index.load(root) if r["id"] == ident), None)
     if row is None:
         raise ValueError(f"{ident} not found in this checkout")
@@ -47,6 +69,10 @@ def brief(root: Path, ident: str = "") -> list[str]:
     lines += [row["title"], row["path"], "Tracks — " + (", ".join(matches) or "no direct listing"),
               " · ".join(f"{key}={row[key]}" for key in
                          ("priority", "status", "stage", "blocked_on", "owner", "branch", "stage_note") if row.get(key))]
+    if not topic:
+        for name in matches:
+            if entry := handoffs.get(name.casefold()):
+                lines.append(status_board.handoff_line(entry))
     headings = [(i, s) for i, s in enumerate(text.splitlines(), 1)
                 if re.match(r"^## (?:Request|Goal|Acceptance|Validation|Decision|Answer|Handoff|Question|Outcome)", s, re.I)]
     if headings:

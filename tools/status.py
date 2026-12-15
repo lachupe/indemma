@@ -1,7 +1,10 @@
 #!/usr/bin/env python3
 """The status board (FEAT.583, docs/manual/status-board.md): who works on what, what waits and what got lost.
 
-    tools/status.py brief [ID]        local goal order, ticket, relevant sections and decision links, without fetching
+    tools/status.py brief [ID] [--topic=NAME] [--no-fetch]
+                                      goal order, latest topic handover, local ticket and decision links
+    tools/status.py handoff --topic=NAME [--about=ID] --done=TEXT --next=TEXT --blocked=TEXT
+                                      publish the current topic handover as a board note
     tools/status.py board [--no-fetch] [--rows=N]
                                       the board: what waits on the user, ticket counts, machines, and each session's
                                       machine, topic, ticket and backlog
@@ -490,6 +493,35 @@ def comms(named: dict) -> int:
     return 0
 
 
+def handoff(named: dict, rest: list[str]) -> int:
+    import session_brief
+    import status_board
+    keys = ("topic", "done", "next", "blocked")
+    if rest or set(named) - {*keys, "about"} or not all(field(named, key) for key in keys):
+        print("usage: tools/status.py handoff --topic=NAME [--about=ID] --done=TEXT --next=TEXT --blocked=TEXT", file=sys.stderr)
+        return 2
+    try:
+        tracks = status_board.tracks((ROOT / status_board.GOALS).read_text(), [])
+        topic = session_brief.topic_name(tracks, field(named, "topic"))
+    except ValueError as error:
+        print(error, file=sys.stderr)
+        return 2
+    about = field(named, "about")
+    if "about" in named and not status_board.TICKET.fullmatch(about):
+        print("status: --about needs one ticket ID", file=sys.stderr)
+        return 2
+    text = " · ".join(f"{key.title()} — {field(named, key)}" for key in keys[1:])
+    if len(text) > 600:
+        print("status: shorten the handover to 600 characters including labels. Put evidence in the ticket.", file=sys.stderr)
+        return 2
+    fields = {**store.place(ROOT), **status_messages.author(), "id": status_messages.ident(),
+              "topic": topic, "about": about, "text": text, "handoff": True}
+    if not store.append("note", fields, root=ROOT):
+        return 1
+    print(f"Recorded {topic} handover {fields['id']}")
+    return 0
+
+
 def note(named: dict, rest: list[str]) -> int:
     text = " ".join(rest).strip()
     topic = field(named, "topic")
@@ -642,6 +674,11 @@ def main(argv: list[str]) -> int:
         return 2
     command, words = argv[0], argv[1:]
     named, rest = options(words)
+    if command == "notify":
+        if len(rest) != 2 or not all(rest) or set(named) - {"report"}:
+            print("usage: tools/status.py notify [--report] TOPIC TEXT", file=sys.stderr)
+            return 2
+        return 0 if status_messages.notify(*rest, root=ROOT, report=bool(named.get("report"))) else 1
     if command == "event":
         return event(words)
     if command == "hello":
@@ -654,6 +691,8 @@ def main(argv: list[str]) -> int:
         return respond(command, rest)
     if command == "comms":
         return comms(named)
+    if command == "handoff":
+        return handoff(named, rest)
     if command == "note":
         return note(named, rest)
     if command == "notes":
@@ -661,11 +700,20 @@ def main(argv: list[str]) -> int:
         return notes(rest)
     if command == "brief":
         import session_brief
-        if named or len(rest) > 1:
-            print("usage: tools/status.py brief [ID]", file=sys.stderr)
+        if set(named) - {"topic", "no-fetch"} or len(rest) > 1 or ("topic" in named and not field(named, "topic")):
+            print("usage: tools/status.py brief [ID] [--topic=NAME] [--no-fetch]", file=sys.stderr)
             return 2
+        events = []
+        if rest or "topic" in named:
+            if "no-fetch" not in named:
+                ok, reason = store.sync()
+                if not ok:
+                    print(f"status: local handovers only ({reason})", file=sys.stderr)
+            else:
+                print("status: local handovers only", file=sys.stderr)
+            events = store.read_events()
         try:
-            print("\n".join(session_brief.brief(ROOT, *rest)))
+            print("\n".join(session_brief.brief(ROOT, *rest, topic=field(named, "topic"), events=events)))
         except ValueError as error:
             print(error, file=sys.stderr)
             return 1

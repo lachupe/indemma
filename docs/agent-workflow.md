@@ -11,6 +11,8 @@ checked: 2026-12-15
 - A session in the parent workspace needs `docs/agents/workspace-AGENTS.example.md` installed there as `AGENTS.md`; it
   points at the repository. Claims (`tools/claim.sh --list`) say scope, not whether workers are alive: never infer
   ownership from an old handover or remove a checkout just because its branch is merged.
+- A topic lead publishes the [current board handover](manual/status-board.md#topic-handover). Start with
+  `tools/status.py brief --topic="NAME"`. Preserve old files for evidence only.
 - At a pause or provider switch, update the task handoff: branch/worktree, SHA or dirty paths, what works, next action,
   blockers, validation/log and omissions. The next session reconstructs from Git and the record, without private
   memory or transcripts.
@@ -61,7 +63,7 @@ needs the quote, ADR 0201). Rules common to all roles are in AGENTS.md; a role's
 | Worker (fresh session, own worktree) | one ticket or one problem: code, tests, gate, hand-over of branch and SHA | lands, pushes `main`, bakes, touches another's files, force-pushes a handed-over branch | its own gate passed what an outside read stopped (2026-12-04: quotes in a redaction, a test that could not fail, home paths in fixtures); a red blamed on the branch was main's own; a job that outgrew its brief | indemma-gate-and-hand-over, indemma-task-records, the job's own skill |
 | Asset manager | keeps the catalogues, the release set and the model requests true | places a model nothing wants, deletes in `keep/`, adds a second list | statuses drift from the code; "placed" written before a rule or hand line names the piece | indemma-manage-assets, indemma-request-model, indemma-place-assets |
 | Verifier (a fresh Opus or Fable agent) | reads every picture itself and answers the user's exact words per ticket: pass, fail, or retake with `look_at` | passes weakly, judges a picture that is not of the place, judges from a summary or a green gate | one odd wall and a grey floor passed (MAPEDIT.800); a pass on a room the landing did not change (FIX.791) | indemma-verify-tickets |
-| Picture taker (channel-driven, the machine that does not run the package) | renders the views it is given on the commit it is told; delivers pictures and sheets, not judged; small tool branches | judges, lands, uses the user's screen, runs a second Godot | lost its state to compactions and rebuilt it from the channel; missed orders by watching one direction; a watcher that expired unnoticed (all 2026-12-04) | indemma-take-pictures, indemma-channel |
+| Picture taker (board-driven, the machine that does not run the package) | renders the views it is given on the commit it is told; delivers pictures and sheets, not judged; small tool branches | judges, lands, uses the user's screen, runs a second Godot | lost its state to compactions and rebuilt it from the channel; missed orders by watching one direction; a watcher that expired unnoticed (all 2026-12-04) | indemma-take-pictures, indemma-channel |
 | Adviser (Fable or Opus, read only) | reads a complex fix, a new fact or a design before hand-over and reports blockers; decides a call that would stop a ticket | edits, lands; is given the conclusion to confirm | handed the author's verdict, it returns it confirmed; waiting for one blocked work (an unavailable adviser never blocks) | [Fresh agents and models](#fresh-agents-and-models) |
 
 A map-edit batch has its own split of these (map-edit coordinator, Sonnet workers, Opus verifier):
@@ -85,7 +87,7 @@ whole capture batch with its sheets, bulk records.
 
 **Keep** in the session:
 - a lookup a few commands answer, and a direct follow-up of what the session just built;
-- what is bound to the session: the channel and its acknowledgements, the user's conversation, prompts and the look of
+- what is bound to the session: the board and its acknowledgements, the user's conversation, prompts and the look of
   pictures, the coordinator's builder jobs;
 - work the one Godot slot serializes: an agent adds no speed there. At most one agent for a whole batch (to keep the
   pictures and logs out of this context), never one per view, never beside another Godot;

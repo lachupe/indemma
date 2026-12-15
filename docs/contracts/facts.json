@@ -8815,7 +8815,7 @@
     "tools/preview_bake.sh",
     "bake/release.sh",
     "tools/status.py",
-    "tools/coordinator_status.sh",
+    "tools/verify_capture.sh",
     "tools/package_status.py:live_package"
    ],
    "mirrors": [],

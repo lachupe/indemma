@@ -2,7 +2,7 @@
 # File claims between parallel sessions (docs/current/testing-and-tools.md, "Landing and claims"): a claim says which files a branch is
 # editing, so another session asks before touching them. Claims live in the repository's common git directory
 # (`.git/claims/<branch>`), shared by every worktree and never committed. They inform, they do not lock: agreeing
-# stays on SendMessage, and tools/land.sh warns when a landing touches a file another live branch claimed.
+# uses the status board, and tools/land.sh warns when a landing touches a file another live branch claimed.
 #
 #   tools/claim.sh --session="RC: name" <path>...   claim paths (files or directories) for the current branch
 #   tools/claim.sh --release [<path>...]            release those paths, or every claim of the current branch

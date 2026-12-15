@@ -121,6 +121,37 @@ class Commands(unittest.TestCase):
         self.assertEqual(self.run_as("s-other", "ack", ident).returncode, 0)
         self.assertIn("no unread", self.run_as("s-other", "inbox").stdout)
 
+    def test_tool_alert_reaches_its_own_coordinator_and_reports_do_not_wake(self):
+        self.run_as("s-tools", "hello", "--role=coordinator")
+        self.assertEqual(self.run_as("s-tools", "notify", "package", "failed at merge").returncode, 0)
+        self.assertEqual(self.run_as("", "notify", "--report", "capture", "started views").returncode, 0)
+        inbox = self.run_as("s-tools", "inbox").stdout
+        self.assertIn("failed at merge", inbox)
+        self.assertNotIn("started views", inbox)
+        self.assertNotIn("failed at merge", self.run_as("s-other", "inbox").stdout)
+        self.assertIn("started views", self.run_as("s-other", "comms", "--no-fetch").stdout)
+        self.assertNotIn("started views", self.run_as("s-other", "notes").stdout)
+
+    def test_handoff_replaces_earlier_one_only_in_the_current_brief(self):
+        for text in ("yesterday", "today"):
+            result = self.run_as("s-tools", "handoff", "--topic=cOordinator", "--about=FIX.11",
+                                 "--done=" + text, "--next=confirm merge", "--blocked=none")
+            self.assertEqual(result.returncode, 0, result.stderr)
+        self.run_as("s-other", "note", "--topic=coordinator", "unrelated progress")
+        brief = self.run_as("s-other", "brief", "--topic=coordinator", "--no-fetch")
+        self.assertEqual(brief.returncode, 0, brief.stderr)
+        for word in ("today", "FIX.11", "confirm merge", "none"):
+            self.assertIn(word, brief.stdout)
+        for word in ("yesterday", "unrelated progress"):
+            self.assertNotIn(word, brief.stdout)
+            self.assertIn(word, self.run_as("s-other", "notes", "coordinator").stdout)
+
+    def test_invalid_handoffs_leave_the_board_unchanged(self):
+        good = ["--topic=coordinator", "--done=checked", "--next=ship", "--blocked=none"]
+        for args in (good[:-1], [*good, "--about=bad"], [*good, "--done=" + "x" * 600], ["--topic=typo", *good[1:]]):
+            self.assertEqual(self.run_as("s-tools", "handoff", *args).returncode, 2)
+        self.assertFalse(status_store.read_events(self.store))
+
     def test_a_state_note_is_read_back_by_its_topic(self):
         self.assertEqual(self.run_as("s-tools", "note", "--topic=board", "slice 2 handed over;", "next the page").returncode, 0)
         told = self.run_as("s-other", "notes", "board").stdout

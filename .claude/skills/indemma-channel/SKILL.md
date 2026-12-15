@@ -2,7 +2,7 @@
 name: indemma-channel
 description: >-
   Use the status board for Indemma session messages, questions, acknowledgements, waiters and handovers across
-  machines. Also handles the existing laptop file channel. Use for PLEASE LAND, LANDED or an incoming request.
+  machines. Use for PLEASE LAND, LANDED or an incoming request.
 ---
 
 # Channel
@@ -21,6 +21,6 @@ Runs: this session ([agent workflow, "Fresh agents and models"](../../../docs/ag
    `reply ID "TEXT"` under `tools/status.py`. Answer closes the question. Acknowledge read messages with
    `tools/status.py ack ID`. Use `tools/status.py answers` for acceptance events. Never acknowledge unseen items.
 4. Relay permissions only with the user's exact words, date and source (ADR 0201). Session opinions grant none.
-5. For existing file-channel assignments and legacy tool notifications use `tools/channel.sh --as=laptop|desktop new`
-   on the relevant side. Reply there with the request ID, result and evidence path. Never read or edit entire
-   channel files or duplicate a request across transports. Wait for jobs on `tools/wait_for.sh NAME`.
+5. Use the board on both machines, including for tool alerts. Check the ticket and job records for the
+   actual result. Wait for jobs with `tools/wait_for.sh NAME`. Use the [topic handover](../../../docs/manual/status-board.md#topic-handover)
+   for a change of lead. Confirm delivery by reply or acknowledgement. An idle Codex chat may need a new turn.
