@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-15 — Status prioritizes sessions, topics, decisions and blockers, with persistent board service and bounded coordinator dispatch.
+
 ## 2026-12-15 — The network and console go first. Scenery loading slows during combat and recovers after activity clears.
 
 ## 2026-12-15 — Hover over FPS to see recent command, text and scenery delays. Local performance logs include combat signals and loading queues.
@@ -294,5 +296,3 @@ the package's kept bake; refused, naming the step, when earlier code changed).
 ## 2026-12-10 — A new player's config is one core file with Mr. Azazello's whole setup in explained sections, and a keys file for a warrior and for a mage.
 
 ## 2026-12-10 — Duke's reading aids and notices (herb, key and spell names, spells wearing off, poisons) are an optional config file, switched on with #include duke.
-
-## 2026-12-10 — A new player's config starts as Mr. Azazello's own setup, in short explained sections, with keys for warrior, mage, healer, scout, ranger, shaman and troll.
