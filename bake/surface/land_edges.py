@@ -19,10 +19,10 @@ h_rel steps are not an input. Nothing is dropped: every side of every room gets 
 """
 import collections
 
-import land_looks
-from land_trench import RIM_LANDFORMS
-from land_world import HORIZONTAL, form
-from bake.shared import lexicon  # noqa: E402 (land_world puts the project on the path)
+from bake.surface import land_looks
+from bake.surface.land_trench import RIM_LANDFORMS
+from bake.surface.land_world import HORIZONTAL, form
+from bake.shared import lexicon
 
 OPP = {'n': 's', 's': 'n', 'e': 'w', 'w': 'e'}
 HILL_FORMS = lexicon.HILL_FORMS

@@ -9,18 +9,18 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from bake.surface import land_compile  # noqa: E402
 import land_calib  # noqa: E402
-import land_edges  # noqa: E402
-import land_falls  # noqa: E402
-import land_heights  # noqa: E402
-import land_hills  # noqa: E402
-import land_names  # noqa: E402
+from bake.surface import land_edges  # noqa: E402
+from bake.surface import land_falls  # noqa: E402
+from bake.surface import land_heights  # noqa: E402
+from bake.surface import land_hills  # noqa: E402
+from bake.surface import land_names  # noqa: E402
 from bake.shared import lexicon  # noqa: E402
-import land_patch  # noqa: E402
+from bake.surface import land_patch  # noqa: E402
 import land_report  # noqa: E402
-import land_sides  # noqa: E402
-import land_trench  # noqa: E402
-import land_world  # noqa: E402
-from land_world import Room  # noqa: E402
+from bake.surface import land_sides  # noqa: E402
+from bake.surface import land_trench  # noqa: E402
+from bake.surface import land_world  # noqa: E402
+from bake.surface.land_world import Room  # noqa: E402
 
 OPP = {'n': 's', 's': 'n', 'e': 'w', 'w': 'e', 'u': 'd', 'd': 'u'}
 
@@ -28,7 +28,7 @@ OPP = {'n': 's', 's': 'n', 'e': 'w', 'w': 'e', 'u': 'd', 'd': 'u'}
 
 def land_of(landform, sides=None):
     """The land reading entry of a made-up room: its landform (an rr-6 word is taken through the merge's map) as the lc-3 form."""
-    import land_fields
+    from bake.surface import land_fields
     word = land_fields.EARLIER_FORM.get(landform, landform)
     return {'form': [word if word in land_fields.FORM else 'unknown', 0.7, None], 'sides': sides or {}}
 

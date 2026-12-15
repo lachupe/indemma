@@ -257,7 +257,7 @@ class BrookBanks(unittest.TestCase):
         return land_compile.compile_world(rooms)['trench']
 
     def test_fields_give_earth_banks_hills_give_rock(self):
-        import land_trench
+        from bake.surface import land_trench
         for terrain, want in (('FIELD', 'earth'), ('HILLS', 'rock')):
             bodies = self.compile(terrain)
             rows = [r for t in bodies for r in t['rooms'].values()]

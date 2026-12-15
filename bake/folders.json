@@ -698,7 +698,19 @@
     "bake.surface.desolation",
     "bake.surface.house_pads",
     "bake.surface.land_compile",
+    "bake.surface.land_crest",
+    "bake.surface.land_edges",
+    "bake.surface.land_falls",
+    "bake.surface.land_fields",
+    "bake.surface.land_heights",
+    "bake.surface.land_hills",
+    "bake.surface.land_looks",
+    "bake.surface.land_names",
+    "bake.surface.land_patch",
+    "bake.surface.land_sides",
     "bake.surface.land_table",
+    "bake.surface.land_trench",
+    "bake.surface.land_world",
     "bake.surface.owned_cells",
     "bake.surface.paint_classes",
     "bake.surface.paint_files",
@@ -730,7 +742,8 @@
     "bake.rooms.trail_rooms": "road_surfaces reads the rooms a trail passes by the rooms step's one trail rule",
     "bake.water.marsh": "the one marsh rule (marshiness): a marsh room's wet look is read by the water and planes stages",
     "bake.water.water_bake": "the water step's entry (water_reaches): the surface build lays the water's flat reaches among its constraints before the solve",
-    "bake.water.water_model": "the water's file model (write_runs, write_document): the surface stage writes water.json by it"
+    "bake.water.water_model": "the water's file model (write_runs, write_document): the surface stage writes water.json by it",
+    "bake.rooms.drawn_sides": "the surface compiler reads the layout rectangles through DrawnLayout"
    },
    "rows": {
     "cover_field": {

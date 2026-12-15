@@ -1,5 +1,5 @@
 """The land reading first (FEAT.289): the lc-3 land reading's `form` (the land's shape) and `rock` (the rock of a room's faces) are
-read in ONE place, tools/land_world.py (form_row(), rock_row()), carried on the compiled room_land row with their source, and every
+read in ONE place, bake/surface/land_world.py (form_row(), rock_row()), carried on the compiled room_land row with their source, and every
 land compiler step and the face families read them from there. Rules on made-up rooms, and a lint that forbids the old ways:
 
   - no land compiler module but land_world.py reads the rr-6 `landform` verdict (the merge's `earlier` fill and, for a room the land
@@ -22,20 +22,21 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 sys.path.insert(0, ROOT)
 from bake.surface import land_compile  # noqa: E402
-import land_hills  # noqa: E402
-import land_sides  # noqa: E402
-import land_trench  # noqa: E402
-import land_world  # noqa: E402
-from land_world import Room  # noqa: E402
+from bake.surface import land_hills  # noqa: E402
+from bake.surface import land_sides  # noqa: E402
+from bake.surface import land_trench  # noqa: E402
+from bake.surface import land_world  # noqa: E402
+from bake.surface.land_world import Room  # noqa: E402
 from bake.planes import abrupt_face as af  # noqa: E402
 
 FORBIDDEN = {
     'tools/land_*.py': (re.compile(r"""['"]landform['"]"""), re.compile(r"""\bload_lc\b|\bLC_LAYER\b|readings_land\.json['"]""")),
     'bake/planes/face_kinds.py': (re.compile(r'\bwords\.(?:CHALK|SANDSTONE)\b|\b(?:CHALK|SANDSTONE)_WORDS\b'),),
     'bake/planes/abrupt_face.py': (re.compile(r'\bwords\.(?:CHALK|SANDSTONE)\b'),),
-    'tools/land_trench.py': (re.compile(r'cliff_material'),),
+    'bake/surface/land_trench.py': (re.compile(r'cliff_material'),),
 }
-HOME = 'tools/land_world.py'     # the one reader of the rr-6 landform verdict (the fallback for a room the land reading never read)
+FORBIDDEN['bake/surface/land_*.py'] = FORBIDDEN['tools/land_*.py']
+HOME = 'bake/surface/land_world.py'     # the one reader of the rr-6 landform verdict (the fallback for a room the land reading never read)
 
 
 def room(i, form=None, rock=None, sides=None, reading=None, desc='', exs=None, read=True, terrain='FIELD', name='A', x=None, y=None):
@@ -124,7 +125,7 @@ class Hints(unittest.TestCase):
     def test_a_room_the_hand_lists_as_not_crest_gets_no_crest_faces(self):
         # MAPEDIT.1307: land_hand.json's not_crest (8549 On a Ridge, 8548 On the Edge, squeezed into 8546's cell): a listed room is no line
         # room and no lone crest, so no knife faces; the rest of the hill's crest stays as it was
-        import land_crest
+        from bake.surface import land_crest
         knife = 'This is a narrow ridge. You see the ground far below you on both sides.'
         falls = {'verdicts': {'indoors': [False, 'x']}, 'rises': [['east', '--', 'stated'], ['west', '--', 'stated']]}
         rooms = {i: room(i, 'ridge', exs={k: v for k, v in (('s', (i - 1,)), ('n', (i + 1,))) if 1 <= v[0] <= 3}, x=0, y=i, desc=knife,
@@ -188,7 +189,7 @@ class Hints(unittest.TestCase):
         self.assertEqual(land_trench.bank_of(room(1, 'gully', 'granite', **brook), 'gully', {}, {}), 'rock')
 
     def test_every_read_rock_names_a_face_family(self):
-        import land_fields
+        from bake.surface import land_fields
         from bake.planes import face_kinds as fk
         for family in land_fields.ROCK_FAMILY:
             if family != 'unknown':

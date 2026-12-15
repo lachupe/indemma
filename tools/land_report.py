@@ -11,7 +11,7 @@ Contradictions are things the inputs say that cannot all be true; each is a line
 import hashlib
 import os
 
-from land_world import form as land_form
+from bake.surface.land_world import form as land_form
 
 LOW_FORMS = ('trench_floor', 'gully', 'valley_floor', 'hollow', 'riverbank', 'shore')
 NAME_CLASH = {'hill': LOW_FORMS, 'ridge': LOW_FORMS, 'trench': ('hilltop', 'ridge', 'downs'), 'canyon': ('hilltop', 'ridge', 'downs')}

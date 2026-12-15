@@ -9,7 +9,7 @@ Rooms are placed by a cheapest-first walk (hard before soft before flat); an edg
 """
 import heapq
 
-from land_world import HORIZONTAL, LETTER_OF, is_outdoor, verdict
+from bake.surface.land_world import HORIZONTAL, LETTER_OF, is_outdoor, verdict
 
 # The user's rule (2026-11-12): the storey height varies per room. A gap uses the room's own ceiling_m wherever one
 # exists (data/overlays/readings_ceilings.json, or a pr-1 place `levels` metres figure) and falls back to this.

@@ -35,9 +35,9 @@ gorge    a memberless body (gorges()): a deck spanning no member whose words nam
 import collections
 import re
 
-from land_world import LETTER_OF, feature_value, features, form as land_form, is_outdoor, rock as land_rock, verdict
+from bake.surface.land_world import LETTER_OF, feature_value, features, form as land_form, is_outdoor, rock as land_rock, verdict
 from bake.surface import canyon_gorge
-from bake.shared import lexicon  # noqa: E402 (land_world puts the project on the path)
+from bake.shared import lexicon
 from bake.inputs import sky as room_sky  # noqa: E402
 from bake.shared.grid import STEEP_MIN  # noqa: E402
 

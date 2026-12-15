@@ -38,7 +38,7 @@ from bake.shared import paths as store_paths  # noqa: E402
 from bake.inputs import room_reading as rr  # noqa: E402
 from bake.shared.gzip_io import gzip_writer  # noqa: E402
 import claude_batch  # noqa: E402
-import land_fields as lf  # noqa: E402
+from bake.surface import land_fields as lf  # noqa: E402
 
 OUT = os.path.join(rr.ROOT, 'data', 'overlays', 'readings_land.json.gz')
 DEFAULT_PROMPT = os.path.join(store_paths.sibling_checkout('indemma-knowledge'), 'prompts', 'land-canyons-lc3-2026-11-15.md')
