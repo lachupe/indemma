@@ -336,6 +336,19 @@ class Served(unittest.TestCase):
         self.assertEqual(self.post(good, headers={"Origin": f"http://127.0.0.1:{self.port}"}), 200)
         self.assertEqual(len(self.rec.events), 1)
 
+    def test_expired_page_is_distinct_from_an_unsafe_origin_and_neither_writes(self):
+        for origin, expected in ((f"http://127.0.0.1:{self.port}", "expired-page"), ("https://other.invalid", None)):
+            client = http.client.HTTPConnection("127.0.0.1", self.port)
+            body = json.dumps(dict(token="old", action="notyet", ticket="FIX.9", text="Too high"))
+            client.request("POST", "/act", body, {"Content-Type": "application/json", "Origin": origin})
+            response = client.getresponse()
+            self.assertEqual(response.status, 403)
+            self.assertEqual(response.getheader("X-Board-Error"), expected)
+            self.assertEqual(response.getheader("Content-Type"), "text/plain")
+            self.assertIn(b"Not saved", response.read())
+            client.close()
+        self.assertFalse(self.rec.events)
+
     def test_only_known_pictures_are_served_by_ticket_and_number(self):
         def get(path):
             connection = http.client.HTTPConnection("127.0.0.1", self.port)
