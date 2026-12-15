@@ -5,6 +5,7 @@ var PATH: String = test_path("fight-sounds-smoke.cfg")
 
 func run() -> void:
 	place_checks()
+	distance_checks()
 	event_checks()
 	stagger_checks()
 	hurt_checks()
@@ -394,3 +395,38 @@ func timing_checks() -> void:
 	check(shots.last.is_empty() and shots.sounding() == 0, "session reset forgets all reservations")
 	engine.queue_free()
 	await settle()
+
+func distance_checks() -> void:
+	var engine := made_engine()
+	var sounds := SoundCatalogue.new({
+		"pt.test": {"files": ["points/drips.ogg"], "loop": true, "emitter": "nearest",
+			"unit_size": 3.0, "max_distance": 14.0, "gain_db": -4.0},
+		"hit": {"files": ["points/bell_1.ogg"], "unit_size": 3.0, "max_distance": 14.0, "gain_db": -4.0},
+	})
+	var points := PointSounds.new(engine, Contexts.new(), sounds, {})
+	engine.add_child(points)
+	points.set_process(false)
+	engine.shots.sounds = sounds
+	var shot := ShotVoices.Shot.new()
+	shot.id = "hit"
+	shot.place = SoundPlace.point(Vector3.RIGHT)
+	var source := PointSounds.Source.new("pt.test", shot.place.at)
+	points.hold(points.chosen([source], Vector3.ZERO))
+	check(engine.shots.play(shot), "a nearby shot starts")
+	var spot := engine.shots.spots[0].spot
+	var loop := points.loops[0].player
+	for away: float in [1.0, 10.0, 4.0]:
+		var ear := shot.place.at - Vector3.RIGHT * away
+		engine.listener.global_position = ear
+		points.glide(PointSounds.FADE, ear)
+		engine.shots.tick(0.01)
+		var close := SoundMix.heard(3.0, 14.0, away)
+		check(is_equal_approx(spot.volume_db, loop.volume_db) and is_equal_approx(spot.volume_linear, close * sounds.gain_of("hit")),
+			"moving listeners hear the point and shot at the same level")
+		check(is_equal_approx(spot.attenuation_filter_db, loop.attenuation_filter_db)
+			and is_equal_approx(spot.attenuation_filter_db, SoundMix.shelf_db(SoundMix.dull_db(close), spot.volume_linear)),
+			"both players apply the same distance filter")
+	engine.listener.global_position = Vector3.RIGHT * 18.0
+	engine.shots.tick(0.01)
+	check(engine.shots.sounding() == 0 and not engine.shots.play(shot), "leaving range frees the voice and a distant start takes none")
+	engine.free()

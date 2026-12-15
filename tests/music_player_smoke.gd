@@ -57,8 +57,10 @@ func check_drawn(map: MapCatalogue) -> void:
 		"the body's area's track is on the Music bus at full after the fade")
 	check(shire != null and (shire.stream as AudioStreamMP3).loop, "the track loops")
 	contexts.body_view.view("2")
+	contexts.body_view.set_peeking(true)
 	engine.music.tick(6.0)
-	check(voice_of(engine, "angmar") == null, "looking at another room changes no music")
+	check(voice_of(engine, "angmar") == null and voice_of(engine, "shire") == shire, "peeking across a zone keeps the body’s track")
+	contexts.body_view.set_peeking(false)
 	check(engine.commands.start("music.zone", true) == CommandVoices.Start.ZONE, "a command cannot replace the area track")
 	await walk_to(engine, contexts, "4")
 	check(engine.music.track.fade.missing.has(MusicPlayer.track_of(map, "4")) and voice_of(engine, "shire") == shire,

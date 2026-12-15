@@ -12,6 +12,8 @@ const SOUNDS: Dictionary = {
 func run() -> void:
 	check_heard()
 	check_night()
+	check_doors()
+	check_nearest()
 	await check_player()
 	end_test(0)
 
@@ -98,3 +100,103 @@ func check_player() -> void:
 	engine.beds.tick(2.0)
 	check(playing(engine) == null or playing(engine).stream_paused, "the Ambience switch silences the place bed")
 	engine.queue_free()
+
+func check_doors() -> void:
+	var map := made_up_catalogue({
+		"1": {"exits": {"east": "2", "west": "3"}},
+		"2": {"cell": Vector3i(1, 0, 0), "exits": {"west": "1"}},
+		"3": {"cell": Vector3i(-1, 0, 1), "exits": {"east": "1"}},
+	})
+	map.layout.take_grounds({"1": {}, "2": {}, "3": {}})
+	map.rooms["1"]["exits"]["east"]["flags"] = ["EXIT", "DOOR"]
+	BakedFixture.room_rows(map, {"1": {"sky": BakedRooms.ROOFED}, "2": {"sky": BakedRooms.OPEN}})
+	var engine := made_engine(map)
+	var ports := engine.beds.ports
+	var doors := RoomHearing.DoorStateScript.new()
+	ports.session.readers.doors = doors
+	var window := MapWindow.new()
+	window.catalogue = map
+	window.process_mode = Node.PROCESS_MODE_DISABLED
+	root.add_child(window)
+	ports.map.bind_ports(func() -> MapCatalogue: return map, func() -> MapOverlay: return MapOverlay.new(),
+		func() -> MapWindow: return window)
+	var actor := EntityView.new()
+	var ghost := EntityView.new()
+	var fps := FirstPersonView.new()
+	for node: Node in [actor, ghost, fps]:
+		root.add_child(node)
+		node.set_process(false)
+	ports.body.actor = actor
+	ports.body.ghost = ghost
+	ports.body.fps = fps
+	var mode: Array[StringName] = [&"third"]
+	ports.body.host_view_mode = func() -> StringName: return mode[0]
+	var lamp := Node3D.new()
+	SoundMarks.mark(lamp, SoundMarks.FIRE, "1")
+	engine.add_child(lamp)
+	var key := RoomKey.of(map, "1", RoomKey.Purpose.PORTABLE)
+	engine.points.points = {key: [["pt.bells", "east", "normal"]]}
+	engine.points.set_process(false)
+	for camera: StringName in [&"first", &"third"]:
+		mode[0] = camera
+		for here: String in ["1", "2"]:
+			var outside: bool = here == "2"
+			var way: String = "west" if outside else "east"
+			var other: String = "1" if outside else "2"
+			ports.body_view.stand(here)
+			ports.body_view.view(here)
+			actor.global_position = window.center(here)
+			ghost.global_position = window.center(other)
+			fps.camera.global_position = actor.global_position + Vector3.UP * SoundEngine.HEAD
+			engine.place_listener()
+			lamp.global_position = window.center("1") + Vector3.UP * SoundEngine.HEAD
+			doors.read_room_info({"id": RoomHearing.DoorStateScript.key_of(map, here), "exits": {way: {"flags": ["door", "closed"]}}})
+			for opened: bool in [false, true, false]:
+				doors.want(way, opened)
+				var reached := RoomHearing.reached(map, here, doors)
+				check(reached.has(other) == opened and not reached.has("3"), "only an open doorway carries sound, never through the floor")
+				engine.beds.tick(4.0)
+				engine.beds.tick(4.0)
+				engine.points.tick(1.0)
+				if outside and opened:
+					engine.points.clock += 100.0
+					engine.points.call_round(engine.listener.global_position)
+					engine.points.glide(0.1, engine.listener.global_position)
+					check(engine.points.calls[0].player.playing, "the open doorway admits the smithy's bell")
+				if outside and not opened:
+					check(engine.points.calls[0].source == null, "closing the door fades a bell already in flight")
+				var audible: bool = not outside or opened
+				check((playing(engine) != null) == audible, "the smithy fades with the door from room %s in %s person" % [here, camera])
+				check(engine.points.callers.has("pt.bells") == audible and (not engine.points.marked(window, reached).is_empty()) == audible,
+					"drawn and written sources agree across both faces")
+			ports.body_view.set_peeking(true)
+			ports.body_view.view(other)
+			fps.camera.global_position = ghost.global_position + Vector3.UP * SoundEngine.HEAD
+			engine.place_listener()
+			engine.beds.tick(4.0)
+			engine.points.tick(1.0)
+			check(engine.points.room == other and engine.beds.room == other and engine.points.callers.has("pt.bells") == outside
+				and engine.listener.global_position.is_equal_approx(fps.camera.global_position), "the local mix and ear follow the ghost")
+			ports.body_view.set_peeking(false)
+	engine.free()
+	window.free()
+	doors.free()
+	actor.free()
+	ghost.free()
+	fps.free()
+
+func check_nearest() -> void:
+	var map := made_up_catalogue({"1": {"exits": {"east": "2", "west": "3"}},
+		"2": {"cell": Vector3i(1, 0, 0)}, "3": {"cell": Vector3i(-1, 0, 0)}})
+	map.layout.take_grounds({"1": {}, "2": {}, "3": {}})
+	var sounds := SoundCatalogue.shipped()
+	var places := PlaceBed.new({"places": {RoomKey.of(map, "2", RoomKey.Purpose.PORTABLE): "place.inn",
+		RoomKey.of(map, "3", RoomKey.Purpose.PORTABLE): "place.smithy"}}, sounds)
+	var window := MapWindow.new()
+	window.catalogue = map
+	window.process_mode = Node.PROCESS_MODE_DISABLED
+	root.add_child(window)
+	var ear := Vector3.UP * SoundEngine.HEAD
+	check(places.heard(map, "1", null, window, ear + Vector3.LEFT).sound == "place.smithy"
+		and places.heard(map, "1", null, window, ear + Vector3.RIGHT).sound == "place.inn", "the nearest place wins on either side")
+	window.free()

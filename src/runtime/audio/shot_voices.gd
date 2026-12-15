@@ -48,17 +48,16 @@ class Voice:
 		else:
 			flat.bus = bus
 
-	func loud(volume: float) -> void:
-		var db: float = linear_to_db(maxf(volume, QUIET))
+	func mix(close: float, fade: float) -> void:
 		if spot != null:
-			spot.volume_db = db
+			spot.global_position = shot.place.at
+			SoundMix.apply_distance(spot, level * fade, close)
 		else:
-			flat.volume_db = db
+			flat.volume_db = linear_to_db(maxf(level * fade, QUIET))
 
 	func begin(pitch: float) -> void:
 		started = true
 		if spot != null:
-			spot.global_position = shot.place.at
 			spot.stream = stream
 			spot.pitch_scale = pitch
 			spot.play()
@@ -168,8 +167,9 @@ func play(shot: Shot) -> bool:
 	var bus: StringName = shot.bus(sounds, playable)
 	if muted(bus):
 		return false
-	var level: float = sounds.gain_of(playable) * db_to_linear(shot.gain_db) * heard(playable, shot.place)
-	if level <= 0.0:
+	var level: float = sounds.gain_of(playable) * db_to_linear(shot.gain_db)
+	var close: float = heard(playable, shot.place)
+	if level <= 0.0 or close <= 0.0:
 		return false
 	var stream: AudioStream = stream_of(shot.id, recording.path)
 	if stream == null:
@@ -206,7 +206,7 @@ func play(shot: Shot) -> bool:
 	voice.starts_at = clock + wait
 	voice.ends_at = voice.starts_at + shot.span if shot.span > 0.0 else INF
 	voice.level = level
-	voice.loud(voice.level)
+	voice.mix(close, 1.0)
 	if wait <= 0.0:
 		begin(voice)
 	return true
@@ -248,13 +248,15 @@ func tick(delta: float) -> void:
 		if clock >= voice.ends_at or (voice.started and not voice.sounding()):
 			voice.end()
 			continue
+		var close: float = heard(voice.playing, voice.shot.place)
+		if close <= 0.0:
+			voice.end()
+			continue
+		if clock < voice.starts_at:
+			continue
+		voice.mix(close, minf(1.0, (voice.ends_at - clock) / FADE))
 		if not voice.started:
-			if clock < voice.starts_at:
-				continue
 			begin(voice)
-		var left: float = voice.ends_at - clock
-		if left < FADE:
-			voice.loud(voice.level * left / FADE)
 
 func end(shot: Shot) -> void:
 	for voice: Voice in voices():

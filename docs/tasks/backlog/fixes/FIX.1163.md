@@ -6,6 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "fix/sound-space-dec15"
+assignment: {"session": "01a278d0-2f19-7f62-9ae5-d44e134e02c0", "machine": "archalpha", "started": "2026-12-15T18:27:31Z"}
 ---
 
 # FIX.1163 — Sound: Keep authored bearings and use consistent room audibility
@@ -15,9 +18,11 @@ User, 15 December 2026, [Sound review and original request](../../../plan/sound.
 
 > And then start fixing & implementing
 
+> Ok, continue with FIX.1163 — spatial direction, room audibility, distance and reverb consistency. Land your work.
+
 Keep authored bearings, align room hearing, distance, streaming and reverb. Keep diffuse calls random and zone music body-based. Record any changed hearing rule before shipping it.
 
-Fact and owner — sound.points · PointSounds.chosen, sound.acoustics · RoomAcoustics.class_of and sound.distance · SoundMix.heard.
+Fact and owner — sound.hearing · RoomHearing.reached, sound.points · PointSounds.chosen, sound.acoustics · RoomAcoustics.class_of and sound.distance · SoundMix.heard.
 
 ## Acceptance
 
@@ -26,7 +31,8 @@ Fact and owner — sound.points · PointSounds.chosen, sound.acoustics · RoomAc
 
 ## Validation
 
-tests/point_sounds_smoke.gd, tests/room_acoustics_smoke.gd, tests/fight_sounds_smoke.gd.
+Six focused headless suites passed 304 checks. Place beds (61) exercise both door faces from first and third person, an interrupted bell, a floor, peeking and competing neighbours. Point sounds (53) cover named sides, height, deduplication and reach. Room acoustics (37) cover late views, changed maps and replaced room rows. Fight sounds (113) compare moving points and shots. Zone music (10) stays with the body while peeking. Bed stingers (30) keep diffuse bearings.
+Sixteen Python checks passed across tests.test_readings_sound, tests.test_audio_no_game_text and tests.test_sound_catalogue, including the named forge versus smithy exclusion.
 
 ## Decisions and evidence
 
@@ -35,4 +41,8 @@ tests/point_sounds_smoke.gd, tests/room_acoustics_smoke.gd, tests/fight_sounds_s
 ## Handoff / resume
 
 15 December 2026 CET · Reviewed on the audio paths shared with `1077bc3bf4`.
-Open for implementation. Next action for Sound is to reproduce the acceptance cases above in the named checks.
+Sound reproduced the failures with a closed smithy, a roofed room without its view and a placed parry. Moving the listener from two to eighteen units left gain unchanged. After the fix the closed door excludes the smithy, the room has indoor reverb and the parry falls by 17.34 dB with a distance shelf.
+
+[ADR 0380](../../../adr/0380-local-sound-and-reverb-follow-the-listener-through-known-open-exits.md) records the listener, floor, door and distance choices. Unknown mapped doors count as shut. Room ambience remains centred. The hearing rule applies to mapped sources. Combat events carry positions and use the shared distance curve. A door change is sampled within half a second and existing fades still apply.
+
+Sound owns the listening check on the [offline route](../../../plan/sound.md). Automated checks inspect routing, positions, gain, filter and playback. Live listening remains open.

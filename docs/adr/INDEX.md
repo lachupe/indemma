@@ -369,6 +369,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0373 — A living hand-painted atlas changes artistic treatment with viewing distance](0373-a-living-hand-painted-atlas-changes-artistic-treatment-with-viewing-di.md) · accepted · art, camera, rendering
 - [0374 — Zones and places get proofread art briefs and repeated looksmaxing rounds](0374-zones-and-places-get-proofread-art-briefs-and-repeated-looksmaxing-rou.md) · accepted · art, rooms, process
 - [0377 — The atlas keeps the height of the 3D world](0377-the-atlas-keeps-the-height-of-the-3d-world.md) · accepted · art, camera, rendering, heights
+- [0380 — Local sound and reverb follow the listener through known open exits](0380-local-sound-and-reverb-follow-the-listener-through-known-open-exits.md) · accepted · audio, sound, doors
 
 ## Proposals
 
@@ -387,7 +388,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **architecture**: 0002, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212, 0213, 0239, 0255, 0256, 0257, 0260, 0262, 0265, 0266, 0272, 0277, 0295, 0300, 0302, 0310, 0313, 0314, 0321, 0324, 0328, 0346, 0352, 0354, 0355, 0356, 0357, 0362
 - **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114, 0373, 0374, 0375, 0376, 0377
 - **assets**: 0024, 0152, 0153, 0181, 0208, 0254, 0274, 0341
-- **audio**: 0213, 0272, 0274, 0276
+- **audio**: 0213, 0272, 0274, 0276, 0380
 - **bake**: 0017, 0033, 0035, 0041, 0042, 0046, 0049, 0050, 0051, 0070, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303, 0310, 0312, 0314, 0321, 0322, 0324, 0328, 0330, 0331, 0337, 0346, 0350, 0352, 0354, 0355, 0356, 0357, 0360, 0362
 - **blue-mountains**: 0087, 0089, 0104, 0157, 0166, 0218
 - **bridges**: 0228, 0249
@@ -412,7 +413,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **distribution**: 0199
 - **docs**: 0057, 0094, 0096, 0141
 - **documentation**: 0367
-- **doors**: 0038, 0039, 0042, 0079, 0082, 0083, 0129, 0131, 0145, 0162, 0164, 0297, 0303, 0327
+- **doors**: 0038, 0039, 0042, 0079, 0082, 0083, 0129, 0131, 0145, 0162, 0164, 0297, 0303, 0327, 0380
 - **dwarven**: 0186, 0190
 - **dwarves**: 0074, 0150
 - **edges**: 0257, 0295, 0303
@@ -493,7 +494,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **sight**: 0311
 - **skills**: 0160, 0161, 0253
 - **solver**: 0260
-- **sound**: 0275
+- **sound**: 0275, 0380
 - **spaces**: 0002, 0110, 0138, 0144, 0147, 0286, 0288
 - **special-places**: 0036, 0082, 0083, 0088, 0093, 0103, 0105, 0129, 0155, 0171
 - **spending**: 0026, 0058, 0111, 0112

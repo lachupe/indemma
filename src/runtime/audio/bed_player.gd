@@ -26,6 +26,7 @@ var places: PlaceBed
 var place: LoopVoices
 var heard: PlaceBed.Heard = PlaceBed.Heard.new()
 var place_share: float = 0.0
+var since: float = 0.0
 var room: String = ""
 var map: MapCatalogue = null
 var chosen: String = ""
@@ -75,14 +76,19 @@ func _process(delta: float) -> void:
 func tick(delta: float) -> void:
 	if engine.silent or ports.map.loading():
 		return
-	var here: String = ports.body_view.body_room
+	var here: String = RoomHearing.listener_room(ports.body_view)
 	var catalogue: MapCatalogue = ports.map.catalogue()
-	if here != room or catalogue != map:
+	since += delta
+	var moved: bool = here != room or catalogue != map
+	if moved:
 		room = here
 		map = catalogue
 		chosen = choice.bed_of(catalogue, here)
+	if moved or since >= RoomHearing.PICK_EVERY:
+		since = 0.0
 		var before: String = heard.sound
-		heard = places.heard(catalogue, here)
+		var doors := ports.session.readers.doors as RoomHearing.DoorStateScript
+		heard = places.heard(catalogue, here, doors, ports.map.window(), engine.listener.global_position)
 		if heard.sound != before:
 			place_share = heard.share
 	var readers: SessionReaders = ports.session.readers
