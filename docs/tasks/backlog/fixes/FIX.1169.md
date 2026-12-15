@@ -1,7 +1,7 @@
 ---
 id: "FIX.1169"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -14,9 +14,7 @@ implementers: ["01a278c6-5c3a-7ee2-9d43-c60a0f84d0cf"]
 landed: "6f21639628fc 2026-12-15"
 proven: "07e6ecf43a01 2026-12-15 test_status_reconcile.py,test_status_workers.py,test_task_index.py"
 proof_landing: "6f21639628fc 2026-12-15"
-stage: "live"
-branch: "fix/reconcile-pickups-dec15"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1169"
+review: {"reviewer": "01a27afd-7efd-7820-9162-336a9f2ef99a", "model": "gpt-6.3-astra", "day": "2026-12-15", "scope": "f69d6006b2e304be0fca91a56301dc8f3e9afd7be49d36f4d346abccda670b74", "topic": {}, "checks": {"ticket-1": ["pass", "In test_real_stage_clear_and_hold_in_isolated_board the CLI ran fixing then none. eligible admitted the open record without another status write. The legacy event pair also passed."], "ticket-2": ["pass", "test_clear_is_ticket_specific_and_preserves_independent_holds refused admission after a later gate or a clear on another ticket."], "ticket-3": ["pass", "Both stale-checkout tests retained the current assignee. test_status_workers rejected independent status and handover holds, owners, branches, dependencies, covered cases and questions. A withdrawn request still failed authorization."], "ticket-4": ["pass", "The Service fixture used temporary Git repositories and a private state store. The actual stage CLI and board_at supplied the admission check. The live queue and settings stayed untouched."], "fast_check": ["pass", "test_status_workers passed locally at 0d9776d361, including legacy clears, ordering, real holds and duplicate suppression."], "deep_check": ["pass", "In two temporary checkouts the previous assignee\u2019s gate and clear kept the successor active. Only the successor\u2019s clear admitted the ticket. An independently owned record stayed blocked."], "test": ["pass", "The combined run passed all 156 tests including test_task_index, test_status_workers and test_status_reconcile. The original clear sequence works and preserves separate holds."], "regression": ["pass", "control and tick both call eligible. The old reconciliation reader lost the pickup on a stale gate and chose the previous worker at handover. Rerunning both real checkout tests with the new reader preserved ownership and blocked duplicate admission."]}}
 ---
 
 # FIX.1169 — Worker queue treats a cleared ticket stage as active
@@ -84,3 +82,14 @@ No worker was dispatched for this check.
 The queue and board now consider applicable events in order. A previous assignee cannot clear
 or advance work after a handover. The original reviewer’s stale-gate and old-clear sequences
 now retain the current session and block a second worker. Both are covered in test_status_reconcile.py.
+
+## Independent review 2026-12-15 · 6f21639628fc 2026-12-15 · gpt-6.3-astra · 01a27afd-7efd-7820-9162-336a9f2ef99a
+
+- ticket-1 pass · In test_real_stage_clear_and_hold_in_isolated_board the CLI ran fixing then none. eligible admitted the open record without another status write. The legacy event pair also passed.
+- ticket-2 pass · test_clear_is_ticket_specific_and_preserves_independent_holds refused admission after a later gate or a clear on another ticket.
+- ticket-3 pass · Both stale-checkout tests retained the current assignee. test_status_workers rejected independent status and handover holds, owners, branches, dependencies, covered cases and questions. A withdrawn request still failed authorization.
+- ticket-4 pass · The Service fixture used temporary Git repositories and a private state store. The actual stage CLI and board_at supplied the admission check. The live queue and settings stayed untouched.
+- fast_check pass · test_status_workers passed locally at 0d9776d361, including legacy clears, ordering, real holds and duplicate suppression.
+- deep_check pass · In two temporary checkouts the previous assignee’s gate and clear kept the successor active. Only the successor’s clear admitted the ticket. An independently owned record stayed blocked.
+- test pass · The combined run passed all 156 tests including test_task_index, test_status_workers and test_status_reconcile. The original clear sequence works and preserves separate holds.
+- regression pass · control and tick both call eligible. The old reconciliation reader lost the pickup on a stale gate and chose the previous worker at handover. Rerunning both real checkout tests with the new reader preserved ownership and blocked duplicate admission.

@@ -1,7 +1,7 @@
 ---
 id: "FEAT.627"
 kind: "feature"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -12,11 +12,6 @@ fast_check: "Run test_status_reconcile.py and test_verification_routes.py on sim
 deep_check: "Replay intake, review, rejection, landing and dispatch across disposable repositories. Check duplicate suppression and fresh holds."
 implementers: ["01a278c6-5c3a-7ee2-9d43-c60a0f84d0cf"]
 landed: "6f21639628fc 2026-12-15"
-proven: "07e6ecf43a01 2026-12-15 test_accept.py,test_agent_eval.py,test_fixes_trailer.py,test_status_reconcile.py,test_status_workers.py,test_tied_feed.py,test_verification_routes.py,test_verify_tickets.py"
-proof_landing: "6f21639628fc 2026-12-15"
-stage: "live"
-branch: "fix/reconcile-pickups-dec15"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.627"
 ---
 
 # FEAT.627 — Reconcile ticket assignments in the status service and return failed checks to the backlog
@@ -70,3 +65,15 @@ Keep issue identity and coordinator holds on the same assignment through record 
 progression. A release still requires an exact record match. Honor a ticket handoff blocked by
 another session. Added simulated-clock and real two-checkout tests for the failed review cases.
 All 258 focused tests passed.
+
+## Independent review 2026-12-15 · 6f21639628fc 2026-12-15 · gpt-6.3-astra · 01a27afd-7efd-7820-9162-336a9f2ef99a
+
+- ticket-1 pass · The acceptance, verifier, observation, review and bake statement fixtures returned failures to open with findings. task_index.return_to_backlog removes proof and stage, keeps the landing and implementers. Retakes stayed at shots.
+- ticket-2 pass · In test_status_reconcile the lane showed reader, branch and start separately from Sound. A stale gate and clear kept the new assignee. Partial landing left status open without proof.
+- ticket-3 pass · status_service.refresh invokes reconciliation only when online and enabled. tick invalidates on main or closure and expires after 900 seconds. The clock fixture warned once at 24 hours and released safe work at 72 hours.
+- ticket-4 pass · test_request_and_hold_follow_assignment_across_edits_but_release_is_exact failed with the earlier reader and now passes. One request survived edits and gate progression. The 74-hour hold, dirty checkout, stale snapshot, review and handover checks prevented release.
+- ticket-5 fail · In the disposable Service fixture run stage fixing, then report closed, working and closed on work, calling tick after each. status_board.attention showed one check-assignment issue then zero twice. Mark the pending request blocked and restart. Issues still omits it.
+- fast_check pass · test_status_reconcile and test_verification_routes passed locally at 0d9776d361 with a simulated clock and temporary records.
+- deep_check pass · Disposable intake, rejection, landing and simulated dispatch passed. The coordinator request remained unique across edits and the hold prevented release. A separate resume sequence exposed the visibility failure in ticket-5.
+- test pass · All 156 tests in the nine combined suites passed. Worker tests used an isolated ledger and simulated provider. No live jobs or service settings changed.
+- regression fail · status_reconcile.project keeps only the latest action. A resumed event hides the original issue and decide suppresses a duplicate request. status_board.attention skips these pending requests. Restore the still-open issue with the same identity when work stops again.
