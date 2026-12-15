@@ -3,7 +3,6 @@ decide whether a line of a place reading is taken, and the committed table again
 
     python3 -m unittest tests/test_place_readings_apply.py
 """
-# reads: world
 import csv
 import os
 import sys
@@ -11,7 +10,7 @@ import unittest
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
-sys.path.insert(0, ROOT)  # the project, for the package bake
+sys.path.insert(0, ROOT)
 import place_readings_apply as pa  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 
@@ -67,7 +66,6 @@ class DrawnAs(unittest.TestCase):
         return {"at": [east, north], "storey": storey, "elevation": elevation}
 
     def test_a_miniatures_loft_raised_on_its_rooms_spot_is_over_it(self):
-        # Front Hall's loft (house:mume:10610642): the bedroom's spot, the bedroom's storey, raised 1.01 at scale 0.22.
         self.assertEqual(pa.drawn_as(self.room(320.89, -238.61), self.room(320.89, -238.61, 0, 1.01), 1), "over")
         self.assertEqual(pa.drawn_as(self.room(498, -89), self.room(498, -89, 0, -4.6), -1), "over")
         self.assertEqual(pa.drawn_as(self.room(498, -89, 0, -4.6), self.room(498, -89), 1), "over")
@@ -178,7 +176,6 @@ class Push(unittest.TestCase):
         rows = self.rows()
         self.assertEqual({key: (row["verdict"], row["group"]) for key, row in rows.items() if row["verdict"] != "take"}, {
             ("k:yard", "sky"): ("uncertain", "basis"), ("k:roof", "sky"): ("uncertain", "sun flag")})
-        # A line a doubt leaves open goes in (the user, 2026-10-09: "Apply them"), with the doubt kept beside it.
         self.assertEqual(rows[("k:pit", "masonry")]["verdict"], "take")
         self.assertIn("applied over a doubt", rows[("k:pit", "masonry")]["why"])
 

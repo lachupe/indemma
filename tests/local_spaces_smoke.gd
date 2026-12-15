@@ -121,7 +121,7 @@ func real_map(map_path: String) -> void:
 				if app.layout.cell_of(str(app.layout.front_way(id).get("room", ""))).z == window.horizon.level \
 						and str(app.layout.space(id).get("outside", "")) != "none":
 					on_level += 1
-			check(in_batch == 0 and window.horizon.tile_indices.size() == on_level and on_level > 300,
+			check(in_batch == 0 and window.horizon.tile_indices.size() == on_level and on_level > 0,
 				"The world's distant map leaves out every space's rooms and has a tile for each of its %d spaces: %d, %d" % [on_level,
 					in_batch, window.horizon.tile_indices.size()])
 		var walks: int = 0

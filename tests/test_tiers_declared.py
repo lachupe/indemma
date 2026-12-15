@@ -1,6 +1,7 @@
 """A smoke's tier is declared on its first line (`# tier: fast`); tests/tiers.txt is generated from those lines
 (tools/tiers.py, AGT.8). The repository's declarations agree with tiers.txt; the checker catches a missing header, a
 disagreement and a stale file; --write repairs the last."""
+# guards: tests/tiers.txt tests/*_smoke.gd
 import sys
 import tempfile
 import unittest
@@ -16,16 +17,6 @@ class RepositoryDeclarations(unittest.TestCase):
     def test_every_smoke_declares_its_tier_and_tiers_txt_agrees(self):
         self.assertEqual(tiers.check(), [], "run tools/tiers.py --write (or add the `# tier:` line)")
 
-    def test_every_tiers_line_names_a_smoke(self):
-        smokes = {p.stem for p in (ROOT / "tests").glob("*_smoke.gd")}
-        listed = set()
-        for line in (ROOT / "tests" / "tiers.txt").read_text().splitlines():
-            words = line.split("#", 1)[0].split()
-            if words and "@" not in words[0] and words[0] != "python_unittests":
-                listed.add(words[0])
-        self.assertEqual(sorted(listed - smokes), [], "tests/tiers.txt lists tests with no file")
-
-
 class Checker(unittest.TestCase):
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory()
@@ -39,6 +30,15 @@ class Checker(unittest.TestCase):
 
     def test_agreement_passes(self):
         self.assertEqual(tiers.check(self.tests), [])
+
+    def test_duplicates_and_orphan_variants_do_not_survive_generation(self):
+        path = self.tests / "tiers.txt"
+        original = path.read_text()
+        path.write_text(original + "a_smoke fast own\nb_smoke@v capture xvfb -- --x\ngone_smoke@v nightly\n")
+        problems = tiers.check(self.tests)
+        self.assertTrue(any("duplicate" in p for p in problems))
+        self.assertTrue(any("without a smoke" in p for p in problems))
+        self.assertEqual(tiers.generate(path.read_text(), tiers.declarations(self.tests)[0]), original)
 
     def test_missing_header_fails_naming_the_file(self):
         (self.tests / "c_smoke.gd").write_text("extends X\n")

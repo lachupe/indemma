@@ -8,7 +8,6 @@ origin, and the two pairs the user named (7051 under 7027, 6464 under 6465).
 
     python3 -m unittest tests/test_readings_climbs.py
 """
-# reads: world
 import json
 import os
 import sys
@@ -19,8 +18,8 @@ sys.path.insert(0, os.path.join(ROOT, 'tools'))
 import readings_climbs as rc  # noqa: E402
 
 LAYER = os.path.join(ROOT, 'data', 'overlays', 'readings_climbs.json')
-CLIMB_RISE = (0.3, 13.8)                              # OverlaySchema.CLIMB_RISE
-CLIMB_KINDS = ('path', 'stairs', 'slope', 'bank')     # OverlaySchema.CLIMB_KINDS
+CLIMB_RISE = (0.3, 13.8)
+CLIMB_KINDS = ('path', 'stairs', 'slope', 'bank')
 
 
 def room(at, exs, terrain='HILLS', name='Room', load=(), xf=None):
@@ -152,8 +151,6 @@ class Shipped(unittest.TestCase):
         self.assertEqual(set(self.layer['rooms']) & set(climbs), set())
 
     def test_the_pairs_the_user_named(self):
-        # FIX.125: 7051 Edge of the Moors under 7027 Bruinen River Bluff, 6464 On a Bending Trail under 6465 A Sloping
-        # Trail (XML ids of adra.xml), by their MUME ids.
         rooms = self.layer['rooms']
         self.assertIn('mume:11905169', rooms)
         self.assertIn('mume:13887052', rooms)

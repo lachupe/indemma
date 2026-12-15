@@ -33,7 +33,7 @@ def row(**fields):
     return base
 
 
-class Fixture(unittest.TestCase):
+class FactRegistry:
     def setUp(self):
         self.root = tempfile.mkdtemp(prefix="fact_owners_")
         self.addCleanup(shutil.rmtree, self.root)
@@ -57,6 +57,8 @@ class Fixture(unittest.TestCase):
             data["mirror_phrases"] = phrases
         return data
 
+
+class Fixture(FactRegistry, unittest.TestCase):
     def test_the_copies_standing_today_are_green(self):
         self.assertEqual(facts.problems(self.root, self.registry(row(forbid=[self.storey]))), [])
 
@@ -126,7 +128,7 @@ DIFF_COPY_PATCHED = """diff --git a/bake/frame.py b/bake/frame.py
 """
 
 
-class Handover(Fixture):
+class Handover(FactRegistry, unittest.TestCase):
     def setUp(self):
         super().setUp()
         self.data = self.registry(

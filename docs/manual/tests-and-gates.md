@@ -20,7 +20,8 @@ The Python timer pauses for those calls. The slot separately limits queue wait a
 
 ```
 tools/quick_gate.sh                          # what the branch changed against origin/main
-tools/quick_gate.sh editor_smoke clashes_smoke   # plus these (names without .gd, from tests/)
+tools/quick_gate.sh --add-test=clashes_smoke    # normal gate plus this smoke
+tools/quick_gate.sh editor_smoke clashes_smoke   # partial, only these smokes plus file checks
 tools/quick_gate.sh --auto --dry-run         # prints the tests tools/gate_auto.py would choose; runs nothing
 tools/quick_gate.sh --auto                   # the picked tests; a bake change says "needs a bake (the package bakes)", no trial bake; workers gate plain (ADR 0140)
 ```
@@ -86,24 +87,33 @@ tools/pick_tests.py --always           # the fixed pair every gate adds
 ```
 
 **See**: `# src/runtime/features/edit/geometry_ops.gd: 244 smokes; method: static`, then `name  static|recorded  N steps`, the
-nearest first. Pick two or three from the top and name them to the gate.
+nearest first. Add relevant ones with one `--add-test=NAME` each.
 
 A change to rule code (a script in `RulesHash.SOURCES`, or `rules_hash.gd`) makes `found_fresh_smoke` and
-`found_equivalence_smoke` (map tier) required: the picker names them with the picked tests, so a landing runs them
+`found_equivalence_smoke` (map and nightly respectively) required in picker mode: the picker names them with the picked tests, so a landing runs them
 (`RULE_TESTS` in `tools/pick_tests.py`, ARCH.16 S2).
+
+## Which checks run around a bake
+
+See the [selection and timing guide](../current/testing-and-tools.md#choosing-a-check) for the full sequence.
+`python3 tools/test_inventory.py` groups all tests by goal and reports the slowest in each group.
+`--csv` lists individual modules, scripts and variants. `python3 tools/preflight.py modules --why` explains
+which Python checks the package always runs after the found refresh. The split gate runs selected fast Godot and
+input Python checks before a required bake. After release verification it runs selected map checks and Python
+modules declaring `# reads: world`. With no bake the gate runs once.
 
 ## run_all.sh tiers
 
 **For**: the verifier's and integrator's broad runs; a worker names tests instead.
 
 ```
-tests/run_all.sh --tier=fast                    # no map needed, seconds each (and python_unittests)
+tests/run_all.sh --tier=fast                    # fast Godot plus python_unittests, including world readers
 tests/run_all.sh --tier=map --jobs=1            # needs the map; add --no-cache for clean inputs
 tests/run_all.sh geometry_ops_smoke test_task_index.py   # named smokes or Python modules, nothing else
 ```
 
 Tiers (`tests/tiers.txt`): `fast`, `map` (default for an unlisted test), `capture` (off screen) and `live` (both only when the user asks),
-`nightly` (timing checks and long full runs, idle machine), `parked` (by name only), `all` (every test but live, nightly and parked).
+`nightly` (timing checks and long full runs, idle machine), `parked` (explicit only), `all` (default, fast and map plus the regular Python modules).
 A line's words: `serial` runs alone, `idle` waits for an idle machine, `xvfb` is off screen, `name@variant` is one more
 run. **See** a results line per test (name, exit, seconds, TIMEOUT) under `--out`. **Traps**: cached green is proof
 only over recorded inputs (`--no-cache`, `--cold` for clean ones); `./run.sh --quiet --headless --script
@@ -156,11 +166,11 @@ test checkout); one gate at a time (a flock waits up to `REMOTE_GATE_WAIT` secon
 
 ## verifier.sh
 
-**For**: the one background verifier per machine; workers read it, only the verifier records traces.
+Read status during development. Run the full verifier overnight or on explicit request (ADR 0025). Its optional nightly tier requires a configured `nightly_hour` or a separate explicit tier run.
 
 ```
 tools/verifier.sh --status     # read-only: last head, GREEN/RED counts, red now, settings
-tools/verifier.sh --once       # verify the head as it is now, then stop (0 green, 1 red, 75 no slot)
+tools/verifier.sh --once       # verify the head as it is now, then stop (0 green or partial, 1 red, 75 no slot)
 tools/verifier.sh --once --tests=editor_smoke   # try it on a few tests
 ```
 
