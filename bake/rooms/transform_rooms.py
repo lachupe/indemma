@@ -18,7 +18,7 @@ import sys
 
 from bake.shared import game_file, game_rows, godot_variant
 from bake.room_rules.room_facts.layout import WORLD
-from bake.inputs import input_view
+from bake.inputs import input_view, layout_members
 from bake.inputs.transform import Step, PER_CALL
 from bake.shared.gzip_io import gzip_writer
 from bake.props import pieces
@@ -51,7 +51,7 @@ def wakes(changed, tx, got):
     from bake.room_rules.room_facts.catalogue import Catalogue
     catalogue = got.notes[NAME] = Catalogue.read(RUN["map"])
     keys = catalogue.ids
-    tx.refresh_index(LAYOUT, input_view.spaces_of)
+    tx.refresh_index(LAYOUT, layout_members.tokens)
     tokens, rooms = set(), set()
     for kind, key in changed:
         if kind == "exit":
@@ -83,7 +83,7 @@ def wakes(changed, tx, got):
     return {k for k in rooms if k in keys or tx.made(NAME, k)}
 
 
-def world_of(tx, got, project=None):
+def world_of(tx, got, project=None, local=False):
     from bake.room_rules.room_facts.catalogue import Catalogue
     from bake.room_rules.room_facts.layout import Layout
     from bake.room_rules.room_facts.overlay import Overlay
@@ -91,9 +91,13 @@ def world_of(tx, got, project=None):
     from bake.room_rules.room_facts.world import World
     catalogue = got.notes.get(NAME) or Catalogue.read(RUN["map"])
     ids = catalogue.ids
-    views = tx.all(LAYOUT)
-    meta = views.pop("meta", {}) or {}
-    layout = Layout({ids[k]: v for k, v in views.items() if k in ids}, bool(meta.get("paths_drawn", True)), bool(meta.get("has_elevation", False)))
+    if local:
+        from bake.room_rules.room_facts.stored_layout import StoredLayout
+        layout = StoredLayout(tx, catalogue, tx.get(LAYOUT, "meta") or {})
+    else:
+        views = tx.all(LAYOUT)
+        meta = views.pop("meta", {}) or {}
+        layout = Layout({ids[k]: v for k, v in views.items() if k in ids}, bool(meta.get("paths_drawn", True)), bool(meta.get("has_elevation", False)))
     people = People({ids[k]: [str(v.get("people", "")), str(v.get("by", ""))] for k, v in tx.all("people").items() if k in ids})
     world = World(catalogue, Overlay.load(catalogue, got.project if project is None else project, props=pieces.rooms_of(tx)), people, layout)
     world.prepare()
@@ -113,10 +117,12 @@ def one(world, rid):
 
 def compute(calls, tx, got):
     from bake.shared import piece_runner
-    world = world_of(tx, got)
+    catalogue = got.notes.get(NAME)
+    local = catalogue is not None and len(calls) * piece_runner.jobs() < len(catalogue.ids)
+    world = world_of(tx, got, local=local)
     ids = world.catalogue.ids
     order = sorted((ids[k] for k in calls if k in ids), key=int)
-    made = piece_runner.compute(NAME, order, lambda rid: one(world, rid))
+    made = piece_runner.compute(NAME, order, lambda rid: one(world, rid), workers=1 if local else None)
     out = {}
     for rid in order:
         record, read = made[rid]

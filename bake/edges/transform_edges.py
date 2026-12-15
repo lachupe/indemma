@@ -95,15 +95,18 @@ def tokens_of(changed, catalogue, tx=None):
     return found
 
 
-def step_of(tx, got):
-    catalogue = Catalogue.read(RUN["map"])
+def step_of(tx, got, catalogue=None, local=False):
+    catalogue = catalogue or Catalogue.read(RUN["map"])
     ids = catalogue.ids
-    views = tx.all(LAYOUT)
-    if META not in views:
+    meta = tx.get(LAYOUT, META)
+    if meta is None:
         raise NoLayout("edges: the store holds no layout (run bake/layout_rooms/transform_layout_rooms.py first)")
-    meta = views.pop(META) or {}
-    layout = Layout({ids[k]: v for k, v in views.items() if k in ids}, bool(meta.get("paths_drawn", True)), bool(meta.get("has_elevation", False)),
-                    tx.all(LAYOUT_SPACE))
+    if local:
+        from bake.room_rules.room_facts.stored_layout import StoredLayout
+        layout = StoredLayout(tx, catalogue, meta, tx.all(LAYOUT_SPACE))
+    else:
+        layout = Layout({ids[k]: v for k, v in tx.all(LAYOUT).items() if k in ids}, bool(meta.get("paths_drawn", True)),
+                        bool(meta.get("has_elevation", False)), tx.all(LAYOUT_SPACE))
     people = People({ids[k]: [str(v.get("people", "")), str(v.get("by", ""))] for k, v in tx.all("people").items() if k in ids})
     step = edges.Step(catalogue, Overlay.load(catalogue, got.project, props=pieces.rooms_of(tx)), people, layout)
     step.prepare()
@@ -141,8 +144,9 @@ def changed_since(tx, catalogue):
 
 
 def compute(calls, tx, got):
-    step = step_of(tx, got)
-    changed, local = changed_since(tx, step.catalogue)
+    catalogue = Catalogue.read(RUN["map"])
+    changed, local = changed_since(tx, catalogue)
+    step = step_of(tx, got, catalogue, local and changed != per_room.ALL)
     before = None if changed == per_room.ALL else Previous(tx, local)
     first_run = len(piece_runner.RUNS)
     made = per_room.run(step, before, changed)

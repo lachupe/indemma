@@ -318,8 +318,9 @@ class Tx:
         name = "members:" + kind
         row = self.db.execute("SELECT value FROM meta WHERE name=?", (name,)).fetchone()
         direct = select is iter
+        version = getattr(select, "index_version", int(direct))
         old = self.db.execute("SELECT value FROM meta WHERE name=?", ("direct:" + kind,)).fetchone()
-        since = row[0] if row and old and bool(old[0]) == direct and (not rebuild or direct) else -1
+        since = row[0] if row and old and old[0] == version and (not rebuild or direct) else -1
         last = self.seqs((kind,))[kind]
         if last == since:
             return
@@ -340,7 +341,7 @@ class Tx:
                 self.db.execute("DELETE FROM membership WHERE reader=?", (reader,))
             if data is not None:
                 self.db.executemany("INSERT OR IGNORE INTO membership VALUES (?,?)", ((reader, number(token)) for token in select(load(data))))
-        self.db.executemany("INSERT OR REPLACE INTO meta VALUES (?,?)", ((name, last), ("direct:" + kind, direct)))
+        self.db.executemany("INSERT OR REPLACE INTO meta VALUES (?,?)", ((name, last), ("direct:" + kind, version)))
 
     def readers(self, kind, tokens):
         _note("r", kind)

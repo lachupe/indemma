@@ -46,7 +46,8 @@ def space_entry_rooms(tx, entry_key):
         return None
     if tx.get("entry", entry_key) is None:
         return None
-    tx.refresh_index("layout_room", spaces_of)
+    from bake.inputs import layout_members
+    tx.refresh_index("layout_room", layout_members.tokens)
     members = tx.readers("layout_room", (space,))
     if not members and tx.get("layout_space", space) is None:
         return None
