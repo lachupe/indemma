@@ -1,7 +1,7 @@
 ---
 id: "FIX.1171"
 kind: "fix"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "fix"
 renamed_from: []
@@ -11,9 +11,12 @@ topic_plan: "self"
 fast_check: "Run tests/test_import_cache.py with a held package lock"
 deep_check: "Exercise actual file identities in temporary checkouts before refusal and after release. No production bake needed."
 implementers: ["01a275e7-9015-79e0-9f03-dfbd5a1bfd9f"]
-stage: "gate"
+landed: "32679440991f 2026-12-15"
+proven: "ba80a9fc6ee6 2026-12-15 test_import_cache.py"
+proof_landing: "32679440991f 2026-12-15"
+stage: "live"
 branch: "fix/cache-bake-guard-dec15"
-assignment: {"session": "01a275e7-9015-79e0-9f03-dfbd5a1bfd9f", "machine": "archalpha", "started": "2026-12-15T19:22:30Z"}
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FIX.1171"
 ---
 
 # FIX.1171 — Prevent import cache cleanup from interrupting active landing bakes

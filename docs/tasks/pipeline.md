@@ -4,17 +4,15 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 1, gate 3, package 0, baking 0, shots 144, live 7, user 0 (155 in flight).
+Counts: fixing 1, gate 1, package 0, baking 0, shots 144, live 9, user 0 (155 in flight).
 
 ## fixing (1) — a worker is on it
 
 - [FEAT.207](../../docs/tasks/backlog/features/FEAT.207.md) The land bake re-bakes only what an edit reaches: a hand edit's impac… (open, P2) — bake/queue-followup-1215 — Bake reshaping is testing the reach of isolated one-room edits on different frames with PERF.79.
 
-## gate (3) — branch waiting for or in the quick gate
+## gate (1) — branch waiting for or in the quick gate
 
-- [FEAT.631](../../docs/tasks/backlog/features/FEAT.631.md) Coordinator checks disk space, cleans idle disposable files and repor… (open, P1) — feat/coordinator-disk-dec15 — no note
 - [FIX.1166](../../docs/tasks/backlog/fixes/FIX.1166.md) Sound: Validate sound coverage in installed packs and measure the mix (open, P2) — fix/sound-mix-dec15 — no note
-- [FIX.1171](../../docs/tasks/backlog/fixes/FIX.1171.md) Prevent import cache cleanup from interrupting active landing bakes (open, P2) — fix/cache-bake-guard-dec15 — no note
 
 ## package (0) — gated, waiting for the next landing package
 
@@ -171,8 +169,9 @@ none
 - [FIX.949](../../docs/tasks/backlog/fixes/FIX.949.md) No closing piece in a door's opening: empty the door-opening ratchet (needs-verification, P3) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.990](../../docs/tasks/backlog/fixes/FIX.990.md) Piece store: drop kinds no step owns (needs-verification, P3) — fix/990-codex — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 
-## live (7) — awaiting a scenario, measurement, live check, review or user decision
+## live (9) — awaiting a scenario, measurement, live check, review or user decision
 
+- [FEAT.631](../../docs/tasks/backlog/features/FEAT.631.md) Coordinator checks disk space, cleans idle disposable files and repor… (needs-verification, P1) — feat/coordinator-disk-dec15 — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FEAT.631
 - [FIX.1158](../../docs/tasks/backlog/fixes/FIX.1158.md) Sound: keep the caster and target distinct for incoming spell directi… (needs-verification, P1) — fix/sound-pool-dec15 — Landed in 0e9b5ae260. Listen for incoming spell direction and impact, alerts during busy combat, and silence after cancelled casts. Listening remains open.
 - [FIX.1159](../../docs/tasks/backlog/fixes/FIX.1159.md) Sound: Protect tells and alerts from inaudible or lower priority effe… (needs-verification, P1) — fix/sound-pool-dec15 — Landed in 0e9b5ae260. Listen for incoming spell direction and impact, alerts during busy combat, and silence after cancelled casts. Listening remains open.
 - [PERF.119](../../docs/tasks/backlog/perf/PERF.119.md) Keep the worker quick gate near one minute and route broader tests to… (needs-verification, P1) — perf/one-minute-gate — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare PERF.119
@@ -180,6 +179,7 @@ none
 - [FEAT.626](../../docs/tasks/backlog/features/FEAT.626.md) Living atlas trial — preserve 3D relief and paint regional terrain be… (needs-verification, P2) — feat/atlas-terrain-dec15 — Coordinator · scenario · Atlas Off and Auto persist and respond live without changing overlays
 - [FIX.1161](../../docs/tasks/backlog/fixes/FIX.1161.md) Sound: Trigger spell touches from confirmed outcomes and reset the mix (needs-verification, P2) — fix/sound-touch-dec15 — Sound lead to check tell clarity during black breath and baseline after reconnect in play. Darkness and hold need upstream confirmed outcomes.
 - [FIX.1164](../../docs/tasks/backlog/fixes/FIX.1164.md) Sound: Cancel delayed voices and expire them on schedule (needs-verification, P2) — fix/sound-pool-dec15 — Landed in 0e9b5ae260. Listen for incoming spell direction and impact, alerts during busy combat, and silence after cancelled casts. Listening remains open.
+- [FIX.1171](../../docs/tasks/backlog/fixes/FIX.1171.md) Prevent import cache cleanup from interrupting active landing bakes (needs-verification, P2) — fix/cache-bake-guard-dec15 — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FIX.1171
 
 ## user (0) — waiting for the user's own check
 

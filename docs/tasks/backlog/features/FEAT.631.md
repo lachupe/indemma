@@ -1,7 +1,7 @@
 ---
 id: "FEAT.631"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -11,9 +11,12 @@ topic_plan: "self"
 fast_check: "Run isolated maintenance tests"
 deep_check: "Verify timer, live board report, lock exclusion and retained data on Arch"
 implementers: ["01a275e7-9015-79e0-9f03-dfbd5a1bfd9f"]
-stage: "gate"
+landed: "61ca11ee60db 2026-12-15"
+proven: "ba80a9fc6ee6 2026-12-15 test_status_disk.py"
+proof_landing: "61ca11ee60db 2026-12-15"
+stage: "live"
 branch: "feat/coordinator-disk-dec15"
-assignment: {"session": "01a275e7-9015-79e0-9f03-dfbd5a1bfd9f", "machine": "archalpha", "started": "2026-12-15T21:17:51Z"}
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.631"
 ---
 
 # FEAT.631 — Coordinator checks disk space, cleans idle disposable files and reports on the board
