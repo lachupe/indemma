@@ -52,10 +52,14 @@ def brief(root: Path, ident: str = "", topic: str = "", events: list[dict] | Non
         return lines + ["Topics — " + " · ".join(topics + ["coordinator", "pictures"]),
                         'Resume with tools/status.py brief ID or tools/status.py brief --topic="NAME"']
     handoffs = status_board.topic_handoffs(events or [])
+    updates = status_board.topic_updates(events or [])
     if topic:
         topic = topic_name(tracks, topic)
         entry = handoffs.get(topic.casefold())
         lines.append(status_board.handoff_line(entry) if entry else f"{topic} — no handover on the board yet")
+        update = updates.get(topic.casefold())
+        if update and (not entry or update["at"] > entry["at"]):
+            lines.append("Current report · " + status_board.handoff_line(update))
         if not ident:
             track = next((t for t in tracks if t["name"] == topic), {})
             ids = [r["id"] for r in track.get("tickets", [])]

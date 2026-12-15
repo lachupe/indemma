@@ -9430,7 +9430,7 @@
    "id": "status.machine_snapshot",
    "sees": "a machine's last state: free memory and disk, the running package, the landing queue, the recorded jobs, the live sessions and the worktrees with their uncommitted files",
    "stage": "status board",
-   "owner": "tools/status.py:beat",
+   "owner": "tools/status_store.py:put_machine",
    "record": "<state store>/machines/<machine>.json",
    "readers": [
     "tools/status_board.py:render",
@@ -11449,6 +11449,101 @@
    ],
    "drawn_check": "tests/shop_window_smoke.gd checks that switching rows or reopening the shop cannot attach old descriptions to another item",
    "ticket": "FIX.1152",
+   "state": "settled"
+  },
+  {
+   "id": "status.session_state",
+   "sees": "reported session work, freshness and observed job activity",
+   "stage": "status board",
+   "owner": "tools/status_runtime.py:sessions",
+   "record": "<status store> events or private service metadata",
+   "readers": [
+    "tools/status.py",
+    "tools/status_board.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_runtime.py"
+   ],
+   "drawn_check": "tests/test_status_runtime.py exercises the owning result",
+   "ticket": "FEAT.620",
+   "state": "settled"
+  },
+  {
+   "id": "status.topic_report",
+   "sees": "latest topic progress independently of explicit handover",
+   "stage": "status board",
+   "owner": "tools/status_board.py:topic_updates",
+   "record": "<status store> events or private service metadata",
+   "readers": [
+    "tools/session_brief.py",
+    "tools/status_overview.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_board.py"
+   ],
+   "drawn_check": "tests/test_status_board.py exercises the owning result",
+   "ticket": "FEAT.620",
+   "state": "settled"
+  },
+  {
+   "id": "status.request_state",
+   "sees": "whether an explicit action request is pending or completed",
+   "stage": "status board",
+   "owner": "tools/status_messages.py:Messages",
+   "record": "<status store> events or private service metadata",
+   "readers": [
+    "tools/status_dispatch.py",
+    "tools/status_page.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_dispatch.py"
+   ],
+   "drawn_check": "tests/test_status_dispatch.py exercises the owning result",
+   "ticket": "FEAT.620",
+   "state": "settled"
+  },
+  {
+   "id": "status.service_health",
+   "sees": "live board process identity, synchronization and dispatch state",
+   "stage": "status board",
+   "owner": "tools/status_service.py:health",
+   "record": "<status store> events or private service metadata",
+   "readers": [
+    "tools/status_overview.py",
+    "tools/status.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_service.py"
+   ],
+   "drawn_check": "tests/test_status_service.py exercises the owning result",
+   "ticket": "FEAT.620",
+   "state": "settled"
+  },
+  {
+   "id": "status.coordinator_run",
+   "sees": "single bounded coordinator invocation and durable run outcome",
+   "stage": "status board",
+   "owner": "tools/status_dispatch.py:tick",
+   "record": "<status store> events or private service metadata",
+   "readers": [
+    "tools/status_service.py",
+    "tools/status_overview.py"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_status_dispatch.py"
+   ],
+   "drawn_check": "tests/test_status_dispatch.py exercises the owning result",
+   "ticket": "FEAT.620",
    "state": "settled"
   }
  ],

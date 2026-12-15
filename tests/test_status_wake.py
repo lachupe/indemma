@@ -73,6 +73,7 @@ class Beat(unittest.TestCase):
                 mock.patch.object(status, "snapshot_now", return_value={"at": status_store.stamp(NOW)}), \
                 mock.patch.object(status, "worktrees_here", return_value=[]), \
                 mock.patch.object(status.store, "put_machine"), \
+                mock.patch.object(status.store, "append"), \
                 mock.patch("sys.stdout", out):
             status.beat({})
         return out.getvalue()

@@ -179,3 +179,9 @@ edits, new rules or contracts and rebakes get their own scope.
 
 The arrangement follows [Codex's instruction discovery](https://developers.openai.com/codex/guides/agents-md/)
 and [Claude's shared AGENTS import](https://code.claude.com/docs/en/memory#share-one-file-with-other-coding-tools).
+
+## Durable status and bounded coordination
+
+Use the [status service and coordinator contract](manual/status-board.md#persistent-service-and-coordinator).
+An explicitly assigned service dispatches short-lived coordinator runs. Other topic sessions report with `session`
+and `topic`; handovers stay on the board. A running service does not prove an arbitrary idle chat can be woken.

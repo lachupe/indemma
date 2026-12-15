@@ -9,14 +9,17 @@ description: >-
 
 Runs: this session ([agent workflow, "Fresh agents and models"](../../../docs/agent-workflow.md#fresh-agents-and-models)).
 
-1. For project messages use the shared board on either machine. Register once at startup. Keep
+1. Check `tools/status.py service status` and `coordinator status`. The enabled coordinator service starts bounded
+   invocations when needed; no permanent coordinator chat or waiter is required for that role. Other sessions still
+   need their harness wake support or explicit polls. `session --state=STATE --doing="…" --next="…"` reports their work.
+   For project messages use the shared board on either machine. Register once at startup. Keep
    `tools/status.py wait` running in the background where a completion wakes the session (Claude timeout 7200000).
    Restart on exit. Without wake support, use `tools/status.py wait --minutes=5` between steps while waiting.
    Never sleep longer than five minutes. Check `tools/status.py inbox --brief` at entry, after waits and before
    stopping. Full `inbox` expands older broadcasts. See docs/manual/status-board.md and ADR 0353.
 2. Address one receiver with `tools/status.py say --to=WHO --about=ID "TEXT"`. A handover goes to
    `--to=coordinator` with PLEASE LAND, branch, SHA and gate evidence (indemma-gate-and-hand-over).
-   Wait for LANDED. Report readiness or blockers once. Recheck the board if the recipient is unknown.
+   Use `--request` for a new actionable request. A read acknowledgement is not completion; use `resolve ID --state=done` after verifying the result. Wait for LANDED. Report readiness or blockers once. Recheck the board if the recipient is unknown.
 3. Use `ask --to=WHO --options="recommended|alternative" "QUESTION"`, `answer ID "TEXT"` or
    `reply ID "TEXT"` under `tools/status.py`. Answer closes the question. Acknowledge read messages with
    `tools/status.py ack ID`. Use `tools/status.py answers` for acceptance events. Never acknowledge unseen items.

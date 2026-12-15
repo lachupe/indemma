@@ -21,6 +21,7 @@ import status_messages
 import status_priority
 import status_store
 import status_transcript
+import status_overview
 
 PORT = 8583
 BIND = "127.0.0.1"
@@ -28,7 +29,7 @@ FRESH_SECONDS = 60
 RELOAD_SECONDS = 15
 LIVE_SECONDS = 5
 STALL_MINUTES = 3
-THREADS_SHOWN = 40
+THREADS_SHOWN = 15
 LONG_TEXT = 420
 MAX_TEXT = 4000
 MAX_BODY = 20000
@@ -50,6 +51,32 @@ STYLE = """
   --s0: #e6a558; --s1: #76aefb; --s2: #ba9aea; --s3: #66c8bc; } }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--plane); color: var(--ink); font: 14px/1.5 system-ui, sans-serif; }
+.dashboard { display: grid; grid-template-columns: minmax(20rem, .9fr) minmax(0, 1.3fr); gap: .8rem; align-items: start; }
+.dashboard .cards { grid-template-columns: minmax(0, 1fr); }
+.topic-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 22rem), 1fr)); gap: .75rem; }
+.topic-card { border: 1px solid var(--line); border-radius: 8px; padding: .8rem; min-width: 0; overflow-wrap: anywhere; }
+.topic-card .section-head { margin-bottom: .2rem; }
+.topic-card details { border-top: 1px solid var(--line); margin-top: .5rem; padding-top: .4rem; }
+.report-field { margin-top: .4rem; }
+.report-field b { display: inline-block; margin-right: .25rem; }
+.topic-counts { color: var(--muted); font-variant-numeric: tabular-nums; margin-top: .65rem; }
+.ticket-brief { padding-block: .3rem; }
+.state { display: inline-block; padding: .1rem .5rem; border-radius: 999px; background: var(--wash); color: var(--muted); font-size: .8rem; white-space: nowrap; }
+.state-working { background: var(--action-bg); color: var(--action); }
+.state-blocked { background: var(--urgent-bg); color: var(--urgent); }
+.state-done, .state-closed { color: var(--done); }
+.pulse-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .6rem; }
+.pulse-grid a { text-decoration: none; color: var(--muted); }
+.pulse-grid strong { font-size: 1.5rem; color: var(--ink); margin-right: .25rem; }
+.service-line { border-top: 1px solid var(--line); margin-top: .7rem; padding-top: .5rem; color: var(--muted); }
+.service-line span { display: block; font-size: .85rem; }
+.issue { border-left: 3px solid var(--urgent); padding: .35rem .7rem; margin-top: .4rem; }
+.message-filter { margin-bottom: .7rem; }
+.session-meta { display: block; margin: .2rem 0 .45rem; }
+.session-report { margin-top: .35rem; }
+.session-report b { text-transform: none; }
+@media (max-width: 65rem) { .dashboard { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 40rem) { .pulse-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 a { color: var(--action); }
 a:focus-visible, summary:focus-visible, button:focus-visible { outline: 2px solid var(--action); outline-offset: 3px; }
 header { background: var(--surface); border-bottom: 1px solid var(--line); position: sticky; top: 0; z-index: 5; }
@@ -71,6 +98,7 @@ h3 { font-size: .92rem; }
 button.quiet { font-weight: 500; padding: .1rem .45rem; font-size: .8rem; }
 input, textarea { font: inherit; color: var(--ink); background: var(--surface); border: 1px solid var(--line); border-radius: 6px;
   padding: .3rem .45rem; width: 100%; }
+input[type=checkbox] { width: auto; margin-right: .4rem; }
 button { font: inherit; font-weight: 600; color: var(--action); background: var(--action-bg); border: 1px solid var(--line);
   padding: .3rem .6rem; border-radius: 6px; cursor: pointer; }
 main { padding-block: .9rem 2rem; }
@@ -215,11 +243,13 @@ const spotOf = (el) => { const home = el && el.closest && el.closest("[id]");
   return home ? [home.id, [...home.querySelectorAll(FIELDS)].indexOf(el)] : null; };
 const fieldAt = (spot) => { const home = spot && document.getElementById(spot[0]); return home ? home.querySelectorAll(FIELDS)[spot[1]] : null; };
 const parts = (root) => new Map([...root.querySelectorAll("main section[id], [data-part]")].map((el) => [el.id, el]));
+const checked = (field) => ["checkbox", "radio"].includes(field.type);
+const edited = (field) => checked(field) ? field.checked : Boolean(field.value);
 const served = new Map([...parts(document)].map(([id, el]) => [id, el.outerHTML]));
 const swap = (fresh) => {
   const y = window.scrollY, focus = spotOf(document.activeElement);
-  const typed = [...document.querySelectorAll("main input:not([type=hidden]), main textarea")].filter((f) => f.value)
-    .map((f) => [spotOf(f), f.value]);
+  const typed = [...document.querySelectorAll("main input:not([type=hidden]), main textarea")].filter(edited)
+    .map((f) => [spotOf(f), checked(f) ? f.checked : f.value]);
   const now = parts(document), next = parts(fresh);
   if (now.size !== next.size || [...next.keys()].some((id) => !now.has(id))) {
     document.querySelector("header").replaceWith(document.adoptNode(fresh.querySelector("header")));
@@ -231,7 +261,8 @@ const swap = (fresh) => {
       served.set(id, html); now.get(id).replaceWith(document.adoptNode(el)); });
   }
   reopen(document); choose(false);
-  typed.forEach(([spot, value]) => { const field = fieldAt(spot); if (field && !field.value) field.value = value; });
+  typed.forEach(([spot, value]) => { const field = fieldAt(spot); if (!field) return;
+    if (checked(field)) field.checked = value; else if (!field.value) field.value = value; });
   const back = fieldAt(focus); if (back) back.focus({ preventScroll: true });
   window.scrollTo(0, y);
 };
@@ -245,12 +276,27 @@ const again = async () => {
   } catch (error) { console.warn(error); } finally { fetching = false; }
 };
 const busy = () => (window.typing && window.typing()) || document.activeElement?.matches("input, textarea")
-  || [...document.querySelectorAll("main input:not([type=hidden]), main textarea")].some((f) => f.value)
+  || [...document.querySelectorAll("main input:not([type=hidden]), main textarea")].some(edited)
   || String(window.getSelection() || "").length > 0;
 const every = Number(document.body.dataset.refresh || 0);
 if (every) setInterval(() => { if (Date.now() - last >= every * 1000 && !busy()) again(); }, 1000);
 const post = (body) => fetch("/say", { method: "POST", headers: { "Content-Type": "application/json" },
   body: JSON.stringify({ token: token(), ...body }) });
+document.addEventListener("input", (event) => {
+  if (!event.target.matches("[data-message-filter]")) return;
+  const query = event.target.value.toLocaleLowerCase();
+  document.querySelectorAll("#comms .threads .feed > .entry").forEach((entry) => {
+    entry.hidden = !entry.textContent.toLocaleLowerCase().includes(query);
+  });
+  if (query) document.querySelectorAll("#comms .threads details.history").forEach((entry) => { entry.open = true; });
+});
+document.addEventListener("click", async (event) => {
+  const button = event.target.closest("[data-resolve]");
+  if (!button) return;
+  button.disabled = true;
+  const response = await post({ action: "resolve", id: button.dataset.resolve });
+  if (response.ok) await again(); else { button.disabled = false; button.textContent = await response.text(); }
+});
 const sendForm = () => document.getElementById("send");
 const plain = (form) => { form.parent.value = ""; form.kind.value = ""; form.to.disabled = false; form.querySelector(".replying").hidden = true; };
 const answer = async (form, text, button) => {
@@ -451,7 +497,7 @@ def tag(name: str) -> str:
 
 def output_link(one: dict, live: bool) -> str:
     ident = str(one.get("id") or "")
-    if not live or not status_transcript.UUID.fullmatch(ident):
+    if not live or one.get("harness", "claude") != "claude" or not status_transcript.UUID.fullmatch(ident):
         return ""
     return f'<a class="output" href="/session/{e(ident)}" target="_blank" rel="noopener">Output</a>'
 
@@ -467,11 +513,12 @@ def quick_message(one: dict, live: bool) -> str:
 
 def sessions(board: dict, now: datetime.datetime, live: bool = False) -> str:
     found = status_board.sessions_of(board, now)
-    busy = sum(1 for one in found if one.get("status") == "busy")
-    hint = ('<span class="dim">A message from a card needs no answer: the session reads it at its next turn, when its hooks run '
-            '<code>tools/status.py beat</code>.</span>') if live else ""
-    out = [f'<section id="sessions"><div class="section-head"><h2>Sessions: {len(found)} open, {busy} working</h2>{hint}</div><div class="cards">']
-    for one in sorted(found, key=lambda s: (s.get("status") != "busy", s["place"], s.get("name") or "")):
+    active = [one for one in found if one.get("status") != "closed"]
+    closed = [one for one in found if one.get("status") == "closed"]
+    busy = sum(1 for one in active if one.get("status") == "working")
+    hint = '<span class="dim">Unknown means no current work report. A message waits until the recipient checks in.</span>'
+    out = [f'<section id="sessions"><div class="section-head"><h2>Sessions: {len(active)} open, {busy} working</h2>{hint}</div><div class="cards">']
+    for one in sorted(active, key=lambda s: (s.get("status") != "working", s["place"], s.get("name") or "")):
         items, shown = one["backlog"], status_board.BACKLOG_SHOWN
         last, note = one.get("last"), one.get("note")
         more = f'<div class="dim">+{len(items) - shown} more</div>' if len(items) > shown else ""
@@ -480,15 +527,23 @@ def sessions(board: dict, now: datetime.datetime, live: bool = False) -> str:
         extra = ([f'last event: {e(last["kind"])} {e(last.get("branch") or "")} ({elapsed(status_store.moment(last["at"]), now)})'] if last else []) + \
                 ([f'note: {e(status_board.brief(note.get("text", ""), 200))}'] if note else []) + \
                 [f'role: {e(one.get("role") or "unknown")}; folder {e(one.get("folder") or "unknown")}; backlog linked by {e(one["link"])}']
-        out.append(f'<div class="card"><details id="{key("session", one.get("id") or one.get("name", ""))}"><summary><span class="dot {e(one.get("status", ""))}"></span>{tag(one["tag"])}<b>{e(one.get("name") or one.get("id", "")[:8])}</b> '
-                   f'<span class="dim">{e(one.get("status", "?"))} · {e(one["place"])} ({e(one["machine"])})</span> '
+        state = "Needs update" if one.get("status") == "unknown" else one.get("status", "unknown").capitalize()
+        seen = datetime.datetime.fromtimestamp(float(one.get("updated") or 0), datetime.timezone.utc)
+        details = status_overview.report_fields({key: one[key] for key in ("next", "blocked") if one.get(key)}, compact=True)
+        out.append(f'<div class="card"><details id="{key("session", one.get("id") or one.get("name", ""))}"><summary>{tag(one["tag"])}<b>{e(one.get("name") or one.get("id", "")[:8])}</b> '
+                   f'<span class="state state-{e(one.get("status", "unknown"))}">{e(state)}</span>'
+                   f'<span class="dim session-meta">{e(one["place"])} · {e(one.get("harness", "unreported"))} · last activity {elapsed(seen, now)}</span> '
                    f'{output_link(one, live)}'
-                   f'<div><b>topic</b> {e(one["topic"])}</div><div><b>now</b> {e(one["current"])}</div>'
-                   f'<div><b>backlog</b> {backlog}</div>{"".join(backlog_item(t, live) for t in items[:shown])}{more}</summary>'
-                   f'<div class="info"><b>whole backlog</b>{whole}{"<br>".join(extra)}</div></details>{quick_message(one, live)}</div>')
-    if not found:
-        out.append('<div class="card dim">No session in a recent snapshot.</div>')
-    out.append("</div></section>")
+                   f'<div class="session-report"><b>Topic</b> {e(one["topic"])}</div><div class="session-report"><b>Now</b> {e(one["current"])}</div>{details}'
+                   f'<div class="dim">{backlog} tickets · wake: {e(one.get("wake", "manual"))}</div></summary>'
+                   f'<div class="info"><b>whole backlog</b>{whole}{"<br>".join(extra)}<br>Session {e(one["id"])}</div></details>{quick_message(one, live)}</div>')
+    if not active:
+        out.append('<div class="card dim">No session is currently reporting.</div>')
+    out.append("</div>")
+    if closed:
+        out.append(f'<details id="session-archive"><summary>Archived sessions ({len(closed)})</summary>' + "".join(
+            f'<p>{e(one.get("name") or one["id"][:8])} · {e(one.get("topic", "unknown"))}</p>' for one in closed) + '</details>')
+    out.append("</section>")
     return "".join(out)
 
 
@@ -619,6 +674,8 @@ def entry_card(entry: dict, now: datetime.datetime, unread: frozenset = frozense
     label = LABELS.get(kind, kind.capitalize())
     if status_messages.recipient(entry) == status_messages.EVERYONE and kind == "message":
         label = "Broadcast"
+    if entry.get("request"):
+        label = "Request · " + entry.get("resolution", {}).get("state", "pending")
     fresh = entry.get("id") in unread
     address = f" → {e(entry.get('address', entry['to']))}" if entry.get("to") else ""
     topic = status_messages.topic_of(entry)
@@ -643,6 +700,8 @@ def entry_card(entry: dict, now: datetime.datetime, unread: frozenset = frozense
         out.append("</ol>")
     if live and entry.get("id") and kind != "response":
         out.append(answer_box(entry, kind == "question" and "answer" not in entry and status_messages.waits_on_user(entry)))
+        if entry.get("request") and entry.get("resolution", {}).get("state") not in ("done", "superseded"):
+            out.append(f'<button type="button" class="quiet" data-resolve="{e(entry["id"])}">Mark request handled</button>')
     if entry["responses"]:
         out.append('<div class="responses">' + "".join(entry_card(reply, now, unread, live, tags, scope) for reply in entry["responses"]) + "</div>")
     out.append("</article>")
@@ -667,6 +726,7 @@ def send_form(receivers: list[tuple[str, str]], live: bool) -> str:
             '<div class="two"><label>Topic <input name="topic" maxlength="80" placeholder="optional"></label>'
             '<label>About <input name="about" maxlength="80" placeholder="ticket or branch, optional"></label></div>'
             f'<label>Text <textarea name="text" rows="5" maxlength="{MAX_TEXT}" required></textarea></label>'
+            '<label><input type="checkbox" name="request" value="on"> Track as a request until handled</label>'
             '<div class="row"><button type="submit">Send</button><span class="said dim" aria-live="polite"></span></div>'
             '<p class="dim">Written to the board as the user, the same message <code>tools/status.py say</code> writes; '
             'the receiver reads it with <code>tools/status.py inbox</code>.</p></form>')
@@ -685,16 +745,29 @@ def receivers_of(board: dict, now: datetime.datetime) -> list[tuple[str, str]]:
 
 def comms(messages: status_messages.Messages, unread: frozenset, receivers: list[tuple[str, str]], now: datetime.datetime, live: bool,
           tags: dict[str, str] | None = None) -> str:
-    top = [entry for entry in reversed(messages.entries) if not entry.get("parent")]
+    top = messages.threads()
+    reports = {}
+    for entry in reversed(top):
+        if entry["kind"] in ("note", "topic") and entry.get("actor") != "tool":
+            reports[status_messages.topic_of(entry).casefold()] = entry
+    recent = [entry for entry in top if entry["kind"] not in ("note", "topic") and entry.get("actor") != "tool"]
     readable = [i for i in unread if not messages.by_id.get(i, {}).get("type") == "question"]
     mark = (f'<button type="button" class="quiet" data-ack="{e(" ".join(sorted(readable)[:MAX_IDS]))}">Mark {len(readable)} read</button>'
             if live and readable else "")
     out = ['<section id="comms"><div class="section-head"><h2>Communication</h2>'
            f'<span class="dim">threads: {len(top)} · unread for you: {len(unread)} {mark}</span></div><div class="comms-grid">',
-           send_form(receivers, live), '<div class="threads"><h3>All messages, newest first</h3>']
-    out.append(feed(top[:THREADS_SHOWN], now, unread, live, tags, "comms") if top else '<p class="dim">No message yet.</p>')
-    if older := top[THREADS_SHOWN:]:
-        out.append(f'<details class="history" id="comms-older"><summary>{len(older)} older</summary>{feed(older, now, unread, live, tags, "comms")}</details>')
+           send_form(receivers, live), '<div class="threads"><label class="message-filter">Filter messages '
+           '<input type="search" data-message-filter placeholder="Topic, session or text"></label>']
+    if reports:
+        current = sorted(reports.values(), key=lambda entry: entry["at"], reverse=True)
+        out.append('<details id="latest-reports"><summary>Latest report per topic</summary>'
+                   + feed(current, now, unread, live, tags, "reports") + '</details>')
+    out.append('<h3>Recent conversations</h3>')
+    out.append(feed(recent[:THREADS_SHOWN], now, unread, live, tags, "comms") if recent else '<p class="dim">No conversation yet.</p>')
+    shown = {entry.get("id") for entry in recent[:THREADS_SHOWN]}
+    older = [entry for entry in top if entry.get("id") not in shown and entry not in reports.values()]
+    if older:
+        out.append(f'<details class="history" id="comms-older"><summary>History and tool reports ({len(older)})</summary>{feed(older, now, unread, live, tags, "comms")}</details>')
     out.append("</div></div></section>")
     return "".join(out)
 
@@ -788,8 +861,8 @@ def landings(board: dict, now: datetime.datetime, rows: int) -> str:
     return "".join(out)
 
 
-TABS = (("overview", "Tickets and machines"), ("acceptance", "Acceptance"), ("communication", "Communication"),
-        ("landed", "Landings"), ("topics", "Tracks and topics"))
+TABS = (("overview", "Overview"), ("topics", "Topics"), ("communication", "Messages"),
+        ("acceptance", "Decisions and reviews"), ("landed", "Landings"), ("operations", "Machines and tickets"))
 
 
 def panel(name: str, parts: list[str]) -> str:
@@ -829,12 +902,18 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
         out.append(f'<a role="tab" href="#{name}" data-tab="{name}">{e(label)}{badge}</a>')
     out.append('</nav></div></header><main class="shell">')
     notes = ['<div data-part id="notes">' + "".join(f'<p class="note">{e(note)}</p>' for note in board["notes"]) + "</div>"]
-    out.append(panel("overview", [waits(board, for_user, now, unread, live, tags), *notes,
-                                  '<div class="pair">', tickets(board, now, live), machines(board, now), "</div>"]))
-    out.append(panel("acceptance", [acceptance(board, live)]))
-    out.append(panel("communication", [comms(messages, unread, receivers_of(board, now), now, live, tags)]))
-    out.append(panel("landed", ['<div class="pair">', landings(board, now, rows), glass(board, now), "</div>"]))
-    out.append(panel("topics", [tracks(board, now, live), sessions(board, now, live)]))
+    out.append(panel("overview", [status_overview.pulse(board, now, waiting + len(for_user)),
+                                  waits(board, for_user, now, unread, live, tags), *notes,
+                                  status_overview.issues(board, now), '<div class="dashboard">',
+                                  sessions(board, now, live), status_overview.topics(board, now, compact=True, live=live), "</div>"]))
+    bodies = {
+        "acceptance": [acceptance(board, live)],
+        "communication": [comms(messages, unread, receivers_of(board, now), now, live, tags)],
+        "landed": ['<div class="pair">', landings(board, now, rows), glass(board, now), "</div>"],
+        "topics": [status_overview.topics(board, now, live=live),
+                   '<details id="ticket-timelines"><summary>Ticket timelines</summary>', tracks(board, now, live), '</details>'],
+        "operations": ['<div class="pair">', machines(board, now), tickets(board, now, live), '</div>']}
+    out.extend(panel(name, bodies[name]) for name, _ in TABS[1:])
     out.append(f"</main><script>{SCRIPT}{status_accept.SCRIPT}{status_priority.SCRIPT}</script></body></html>")
     return "\n".join(out) + "\n"
 
@@ -844,6 +923,14 @@ def readable(events: list[dict], now: datetime.datetime) -> frozenset:
 
 
 def send(data: dict, write=status_store.append, unread: frozenset = frozenset(), sync=status_store.sync) -> tuple[int, str]:
+    if data.get("action") == "resolve":
+        if not isinstance(data.get("id"), str) or not IDENT.fullmatch(data["id"]):
+            return 400, "invalid request ID"
+        try:
+            written = status_messages.resolve(data["id"], "done", as_user=True, write=write)
+        except ValueError as error:
+            return 400, str(error)
+        return (200, "request handled") if written else (500, "not written")
     if data.get("action") == "ack":
         ids = data.get("ids")
         if not isinstance(ids, list) or not 0 < len(ids) <= MAX_IDS or not all(isinstance(i, str) and i in unread for i in ids):
@@ -867,7 +954,9 @@ def send(data: dict, write=status_store.append, unread: frozenset = frozenset(),
     else:
         if not NAME.fullmatch(to):
             return 400, "name a receiver: a session, a role, a machine or all"
-        written = status_messages.post(to, text, topic, about, as_user=True, write=write)
+        if data.get("request") is not None and (not isinstance(data["request"], (str, bool)) or data["request"] not in ("", "on", True, False)):
+            return 400, "invalid request flag"
+        written = status_messages.post(to, text, topic, about, as_user=True, write=write, request=data.get("request") in ("on", True))
     return (200, f"sent {written['id']}") if written else (500, "the message could not be written")
 
 
@@ -884,15 +973,16 @@ def host_allowed(host: str, port: int) -> bool:
     return True
 
 
-def same_event(event: dict) -> tuple:
-    return event.get("id"), event["kind"], event.get("at")
+def same_event(event: dict) -> str:
+    return json.dumps(event, sort_keys=True)
 
 
 class Source:
     def __init__(self, collect=status_board.collect, rows: int = 12, fresh: float = FRESH_SECONDS, live=None, quick: float = LIVE_SECONDS,
-                 act=None, pictures=None, say=None, writer=status_store.append, prioritize=None, transcripts=None):
+                 act=None, pictures=None, say=None, writer=status_store.append, prioritize=None, transcripts=None, health=None):
         self.collect, self.rows, self.fresh, self.live, self.quick = collect, rows, fresh, live, quick
         self.act, self.pictures, self.say, self.writer, self.prioritize, self.transcripts = act, pictures, say, writer, prioritize, transcripts
+        self.health = health
         self.token = secrets.token_urlsafe(24) if act or say or prioritize else ""
         self.extra: list[dict] = []
         self.lock = threading.Lock()
@@ -971,6 +1061,9 @@ def handler(source: Source) -> type:
 
         def do_GET(self):
             path, _, query = self.path.partition("?")
+            if path == "/health" and source.health:
+                self.reply(200, json.dumps(source.health()).encode(), "application/json")
+                return
             if path.startswith("/pic/") and source.pictures:
                 parts = path.split("/")
                 name = status_accept.picture_name(source.records(), parts[2], parts[3]) if len(parts) == 4 else None

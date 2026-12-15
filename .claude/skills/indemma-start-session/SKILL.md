@@ -23,8 +23,12 @@ Runs: this session (the session's model) ([agent workflow, "Fresh agents and mod
    - Topic lead — the goal, its linked plan and the assigned records.
    - Designated coordinator — docs/COORDINATOR.md, indemma-run-batch and indemma-found-and-bake in full.
      Add indemma-overnight when the user is away. Only this role needs the package and queue checks.
-4. Register once with `tools/status.py hello --role=ROLE --topics=TOPIC`. Follow indemma-channel for the waiter
+4. Check `tools/status.py service status` and `tools/status.py coordinator status`. A service failure is a board issue;
+   report it. An enabled dispatcher holds the coordinator assignment: a new human chat must pause dispatch and wait
+   for a running bounded run to finish before accepting an explicit takeover. Ordinary sessions do not alter it.
+   Register once with `tools/status.py hello --role=ROLE --topics=TOPIC`. Follow indemma-channel for the waiter
    and `tools/status.py inbox --brief` (ADR 0353). Use `tools/status.py board` for coordination or assignment gaps.
+   Report current work with `session --state=working --doing="…" --next="…"`; update on changes and before pausing.
 5. Before edits, follow AGENTS.md Start and docs/agents/issue-tracker.md. Match the user's words to the
    applicable ADRs, design and a check. Read the skill for this job. State the next action and goal in one line.
 6. On reset or compaction repeat this procedure. Compare carried rules and the next step with the original

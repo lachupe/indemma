@@ -10,6 +10,13 @@ This page summarizes [accepted decisions](../adr/INDEX.md). Follow amendments at
 Check open work in the [ticket tracker](../agents/issue-tracker.md) and implementation boundaries
 in [contracts](../contracts/README.md). Preserve task IDs when recording a change.
 
+## Durable coordinator and status (2026-12-15)
+
+[ADR 0368](../adr/0368-status-reporting-is-durable-and-independent-of-agent-harnesses.md): the persistent board service
+owns state refresh and, when explicitly assigned, launches bounded coordinator invocations through a harness adapter.
+One invocation holds landing authority at a time. Registration is observation, never assignment. Reports belong on the
+board; acknowledgements mean read, explicit action requests require completion. See FEAT.620 and the status manual.
+
 ## Session coordination
 
 Start from [AGENTS.md](../../AGENTS.md) and `tools/status.py brief`. Use the board for messages and the

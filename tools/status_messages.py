@@ -96,7 +96,7 @@ class Messages:
     def __init__(self, events: list[dict]):
         events = sorted(events, key=lambda e: e["at"])
         self.entries = [{**e, "acks": [], "responses": []} for e in events
-                        if (e["kind"] in KINDS and e.get("id")) or e["kind"] == "note"]
+                        if (e["kind"] in KINDS and e.get("id")) or e["kind"] in ("note", "topic")]
         names = {e["session"]: e["name"] for e in events if e.get("session") and e.get("name")}
         self.by_id = {entry["id"]: entry for entry in self.entries if entry.get("id")}
         for entry in self.entries:
@@ -114,13 +114,24 @@ class Messages:
                 for ident in event.get("of", []):
                     if ident in self.by_id:
                         self.by_id[ident]["acks"].append(event)
+            if event["kind"] == "message_state" and event.get("of") in self.by_id:
+                self.by_id[event["of"]]["resolution"] = event
 
     def open_questions(self) -> list[dict]:
         return [e for e in reversed(self.entries) if e.get("type") == "question" and "answer" not in e]
 
     def reports(self) -> list[dict]:
-        return [e for e in reversed(self.entries) if e["kind"] == "note"
+        return [e for e in reversed(self.entries) if e["kind"] in ("note", "topic")
                 or (recipient(e) == EVERYONE and not e.get("type"))]
+
+    def pending_requests(self) -> list[dict]:
+        return [e for e in self.entries if e.get("request") and
+                e.get("resolution", {}).get("state", "pending") not in ("done", "superseded")]
+
+    def threads(self) -> list[dict]:
+        def latest(entry):
+            return max([entry["at"], *(latest(reply) for reply in entry["responses"])])
+        return sorted((entry for entry in self.entries if not entry.get("parent")), key=latest, reverse=True)
 
     def conversations(self) -> list[dict]:
         return [e for e in reversed(self.entries) if "answer" in e or
@@ -166,11 +177,30 @@ def notify(topic: str, text: str, root=status_store.ROOT, report: bool = False) 
 
 
 def post(to: str, text: str, topic: str = "", about: str = "", options: list[str] | None = None, as_user: bool = False,
-         root=status_store.ROOT, write=status_store.append) -> dict | None:
+         root=status_store.ROOT, write=status_store.append, request: bool = False) -> dict | None:
     fields = {**author(as_user), "id": ident(), "to": to, "text": text, "topic": topic, "about": about}
     if options is not None:
         fields.update(type="question", options=options)
+    if request:
+        fields["request"] = True
     return write("message", fields, root=root)
+
+
+def resolve(ident: str, state: str, text: str = "", as_user: bool = False,
+            root=status_store.ROOT, write=status_store.append) -> dict | None:
+    if state not in ("pending", "working", "blocked", "done", "superseded"):
+        raise ValueError("request state must be pending, working, blocked, done or superseded")
+
+    def fields(events):
+        entry = Messages(events).by_id.get(ident)
+        if not entry or not entry.get("request"):
+            raise ValueError("no actionable request with that ID")
+        who = me(events)
+        if not as_user and not mine(entry, who) and recipient(entry) not in answers_to(who) and who.get("role") != "coordinator":
+            raise ValueError("only the sender, recipient, coordinator or user can resolve this request")
+        return {**author(as_user), "of": ident, "state": state, "text": text}
+
+    return write("message_state", fields, root=root)
 
 
 def respond(kind: str, parent: str, text: str, as_user: bool = False, root=status_store.ROOT,

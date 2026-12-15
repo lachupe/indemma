@@ -1,0 +1,72 @@
+import datetime
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import status_dispatch
+import status_store
+
+
+class Dispatch(unittest.TestCase):
+    def setUp(self):
+        self.home = tempfile.TemporaryDirectory()
+        self.addCleanup(self.home.cleanup)
+        self.folder = Path(self.home.name)
+        patch = mock.patch.object(status_dispatch, "folder", return_value=self.folder)
+        patch.start()
+        self.addCleanup(patch.stop)
+        self.event = {"kind": "message", "at": status_store.stamp(), "machine": "test", "id": "request", "to": "coordinator", "text": "PLEASE LAND"}
+        self.root = Path(__file__).resolve().parents[1]
+
+    def enable(self, command):
+        status_dispatch.save(self.folder / "config.json", {"enabled": True, "adapter": "command", "command": command})
+
+    def test_paused_dispatch_does_not_run_an_agent(self):
+        with mock.patch.object(subprocess, "run") as run:
+            self.assertFalse(status_dispatch.tick(self.root, [self.event], [])["automatic_wake"])
+            run.assert_not_called()
+
+    def test_real_command_adapter_receives_prompt_and_single_run_lock_prevents_overlap(self):
+        script = self.folder / "adapter.py"
+        script.write_text('import sys, os\nfrom pathlib import Path\nPath(os.environ["CAPTURE"]).write_text(sys.stdin.read())\n')
+        self.enable([sys.executable, str(script)])
+        capture = self.folder / "prompt"
+        with mock.patch.dict(os.environ, {"CAPTURE": str(capture)}), mock.patch.object(status_store, "append"):
+            result = status_dispatch.tick(self.root, [self.event], [], now=100)
+            self.assertFalse(result["failed"])
+            self.assertIn("ONE bounded run", capture.read_text())
+            with mock.patch.object(subprocess, "run") as run:
+                status_dispatch.tick(self.root, [self.event], [], now=101)
+                run.assert_not_called()
+            import fcntl
+            with open(self.folder / "run.lock", "a") as lock:
+                fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                self.assertEqual(status_dispatch.tick(self.root, [self.event], [])["state"], "running")
+
+    def test_failed_or_interrupted_run_stops_until_explicit_retry_or_new_work(self):
+        self.enable([sys.executable, "-c", "raise SystemExit(4)"])
+        with mock.patch.object(status_store, "append") as report:
+            result = status_dispatch.tick(self.root, [self.event], [], now=100)
+            self.assertTrue(result["failed"])
+            self.assertEqual(report.call_args.args[0], "message")
+            with mock.patch.object(subprocess, "run") as run:
+                status_dispatch.tick(self.root, [self.event], [], now=9999999999)
+                run.assert_not_called()
+        status_dispatch.save(self.folder / "state.json", {"state": "running", "signals": ["request"]})
+        with mock.patch.object(subprocess, "run") as run:
+            result = status_dispatch.tick(self.root, [self.event], [])
+            self.assertTrue(result["failed"])
+            run.assert_not_called()
+
+    def test_ack_is_not_completion_for_an_explicit_action_request(self):
+        event = {**self.event, "request": True}
+        ack = {"kind": "ack", "at": event["at"], "of": [event["id"]]}
+        self.assertIn("request", status_dispatch.signals([event, ack], []))
+        resolved = {"kind": "message_state", "at": event["at"], "of": event["id"], "state": "done"}
+        self.assertNotIn("request", status_dispatch.signals([event, ack, resolved], []))

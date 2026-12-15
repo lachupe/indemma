@@ -14,6 +14,7 @@ import accept  # noqa: E402
 import finds  # noqa: E402
 import status_messages  # noqa: E402
 import status_store  # noqa: E402
+import status_runtime
 import task_index  # noqa: E402
 import verify_tickets  # noqa: E402
 
@@ -219,6 +220,7 @@ def tracks(goals: str, records: list[dict]) -> list[dict]:
             f"{sep}{m.group(1)}.{n}" for sep, n in re.findall(r"(\s*[,/]\s*)(\d+)", m.group(3))), named)
         ids = list(dict.fromkeys(TICKET.findall(named)))
         found.append({"level": level, "name": name, "who": said.get("owner") or said.get("who") or "",
+                      "state": said.get("state", ""), "next": said.get("next", ""),
                       "tickets": [{**state.get(i, {}), "id": i, "column": column(state[i]) if i in state else "unknown",
                                    "title": state[i]["title"] if i in state else ""} for i in ids]})
     return found
@@ -266,7 +268,7 @@ def waits_on_user(records: list[dict]) -> dict[str, list[dict]]:
 
 
 def live_machine(snapshot: dict, now: datetime.datetime, minutes: float = MACHINE_MINUTES) -> bool:
-    return now - status_store.moment(snapshot["at"]) <= datetime.timedelta(minutes=minutes)
+    return bool(snapshot.get("at")) and now - status_store.moment(snapshot["at"]) <= datetime.timedelta(minutes=minutes)
 
 
 def machine_tag(place: str) -> str:
@@ -411,14 +413,21 @@ def sessions_of(board: dict, now: datetime.datetime) -> list[dict]:
     every = tracks(board.get("goals", ""), board["records"])
     signs = last_signs(board["events"])
     found = []
-    for machine in board["machines"]:
-        if not live_machine(machine, now):
-            continue
-        for one in machine.get("sessions", []):
+    machines = {one["machine"]: one for one in board["machines"]}
+    for event in board["events"]:
+        if event["kind"] in ("hello", "session") and event.get("machine"):
+            machines.setdefault(event["machine"], {"machine": event["machine"], "sessions": []})
+    for machine in machines.values():
+        discovered = machine.get("sessions", []) if live_machine(machine, now) else []
+        registered = status_runtime.sessions(board["events"], machine["machine"], discovered, now,
+                                             machine.get("jobs", []) if live_machine(machine, now) else [])
+        for one in registered:
             if offline(one, signs, now):
                 continue
             said, name = hello.get(one.get("id", ""), {}), one.get("name", "")
-            named = [t for t in every if plain(name) and plain(name) in names_in(t["who"])]
+            topics = one.get("topics") or said.get("topics") or []
+            named = [t for t in every if t["name"].casefold() in {v.casefold() for v in topics}
+                     or (plain(name) and plain(name) in names_in(t["who"]))]
             backlog, link = backlog_of(name, board["records"], named)
             event = last.get(one.get("id", ""))
             branch = (event or {}).get("branch", "")
@@ -426,11 +435,57 @@ def sessions_of(board: dict, now: datetime.datetime) -> list[dict]:
             current = " — ".join(filter(None, (ticket, titles.get(ticket)))) if ticket else branch or "unknown"
             found.append({**one, "machine": machine["machine"], "place": machine.get("place") or "unknown",
                           "tag": machine_tag(machine.get("place", "")),
-                          "role": said.get("role", ""), "topics": said.get("topics") or [],
-                          "topic": ", ".join(said.get("topics") or [t["name"] for t in named]) or "unknown",
-                          "current": current,
+                          "role": one.get("role") or said.get("role", ""), "topics": topics,
+                          "topic": ", ".join(topics or [t["name"] for t in named]) or "unknown",
+                          "current": one.get("doing") or current,
                           "backlog": backlog, "link": link or "unknown",
                           "last": event, "note": noted.get(one.get("id", ""))})
+    return found
+
+
+def topic_reports(board: dict, now: datetime.datetime) -> list[dict]:
+    listed = tracks(board.get("goals", ""), board["records"])
+    found = {row["name"].casefold(): dict(row) for row in listed}
+    sessions = sessions_of(board, now)
+    handoffs = topic_handoffs(board["events"])
+    reports = topic_updates(board["events"])
+    names = [name for row in sessions for name in row.get("topics", [])] + [e["topic"] for e in [*handoffs.values(), *reports.values()] if e.get("handoff") or e["kind"] == "topic"]
+    for name in names:
+        found.setdefault(name.casefold(), {"name": name, "level": "topic", "tickets": [], "who": ""})
+    for key, row in found.items():
+        row["sessions"] = [s for s in sessions if s["status"] != "closed" and
+                           (key in {t.casefold() for t in s.get("topics", [])} or plain(s.get("name", "")) in names_in(row["who"]))]
+        row["report"] = reports.get(key)
+        row["handoff"] = handoffs.get(key)
+        row["latest_report"] = max((entry for entry in (row["report"], row["handoff"]) if entry),
+                                   key=lambda entry: entry["at"], default=None)
+        tickets = row["tickets"]
+        row["counts"] = {"active": sum(t["column"] not in ("closed", "shots", "live", "user") for t in tickets),
+                         "verification": sum(t["column"] in ("shots", "live", "user") for t in tickets),
+                         "done": sum(t["column"] == "closed" for t in tickets)}
+    return list(found.values())
+
+
+def attention(board: dict, now: datetime.datetime) -> list[dict]:
+    found = []
+    for machine in silent_machines(board["machines"], now):
+        found.append({"title": f"{machine['machine']} is not reporting", "text": "Machine and job information may be out of date."})
+    for one in sessions_of(board, now):
+        if one.get("blocked"):
+            found.append({"title": one.get("name") or one["id"][:8], "text": one["blocked"]})
+        elif one.get("stale") and one.get("state") == "working":
+            found.append({"title": f"No recent update from {one['name']}", "text": one.get("doing") or "Work is not confirmed as still running."})
+    for report in topic_reports(board, now):
+        latest = report.get("latest_report") or {}
+        if latest.get("blocked"):
+            found.append({"title": report["name"], "text": latest["blocked"]})
+    messages = status_messages.Messages(board["events"])
+    for entry in messages.pending_requests():
+        found.append({"title": f"Request to {entry.get('address') or entry.get('to', 'unknown')}",
+                      "text": brief(entry.get("text", ""), 220), "id": entry["id"]})
+    for message in status_messages.unanswered(board["events"], now):
+        if message.get("actor") == "tool":
+            found.append({"title": "Tool alert awaiting attention", "text": brief(message.get("text", ""), 220), "id": message["id"]})
     return found
 
 
@@ -579,6 +634,14 @@ def notes_of(events: list[dict]) -> dict[str, list[dict]]:
     for event in reversed(status_messages.Messages(events).reports()):
         if event["kind"] == "note" and event.get("topic") and event.get("actor") != "tool":
             found.setdefault(event["topic"], []).append(event)
+    return found
+
+
+def topic_updates(events: list[dict]) -> dict[str, dict]:
+    found = {}
+    for event in sorted(events, key=lambda entry: entry["at"]):
+        if event["kind"] == "topic" and event.get("topic") and event.get("actor") != "tool":
+            found[event["topic"].casefold()] = event
     return found
 
 

@@ -14,6 +14,19 @@ import status
 
 
 class SessionBrief(unittest.TestCase):
+    def test_current_topic_update_does_not_replace_explicit_handover(self):
+        with tempfile.TemporaryDirectory() as home:
+            root = Path(home)
+            (root / "docs/plan").mkdir(parents=True)
+            (root / "docs/plan/goals.md").write_text("| Goal | Tickets | Owner |\n|---|---|---|\n| First | FIX.1 | team |\n")
+            events = [{"kind": "note", "at": "2026-12-15T10:00:00Z", "topic": "First", "handoff": True, "text": "Retained handover"},
+                      {"kind": "topic", "at": "2026-12-15T11:00:00Z", "topic": "First", "text": "Current progress"},
+                      {"kind": "topic", "at": "2026-12-15T12:00:00Z", "topic": "First", "text": "Tool noise", "actor": "tool"}]
+            text = "\n".join(session_brief.brief(root, topic="First", events=events))
+            self.assertIn("Retained handover", text)
+            self.assertIn("Current progress", text)
+            self.assertNotIn("Tool noise", text)
+
     def test_old_ticket_follows_archive_and_partial_replacements(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)

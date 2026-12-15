@@ -9,6 +9,15 @@ One coordinator session leads and lands; either machine can host it, and the coo
 always run on the test machine (the bake keys hold its Python version); a coordinator on the edit machine drives them
 over ssh with `tools/job.sh`. Use the current assignment and board for the role holder.
 
+## Service assignment
+
+The persistent status service can own this role and launch bounded coordinator invocations (ADR 0368).
+Check `tools/status.py coordinator status`. `coordinator enable --adapter=codex` is an explicit handover to the service,
+after the current human lead reports its state. `coordinator pause` stops new runs; let an existing one finish before
+a human takes over. The dispatcher has one integrator lock and journals every run. Failed runs are visible, with an
+explicit retry after diagnosis. Do not infer assignment from hello, a tab, a waiter or service health. Each bounded
+run follows this checklist and exits after reporting progress, leaving long work in job records.
+
 ## 1. Where things stand
 
 Start with `tools/status.py board` for shared state and `tools/status.py inbox --brief` for messages.

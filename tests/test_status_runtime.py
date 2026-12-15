@@ -1,0 +1,55 @@
+import datetime
+import os
+import sqlite3
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest import mock
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "tools"))
+import status_harnesses
+import status_runtime
+import status_store
+
+NOW = status_store.moment("2026-12-15T12:00:00Z")
+
+
+class Runtime(unittest.TestCase):
+    def event(self, **fields):
+        return dict(kind="session", session="s", machine="test", at="2026-12-15T11:59:00Z", **fields)
+
+    def test_explicit_report_wins_in_event_time_order_and_expired_work_is_unknown(self):
+        events = [self.event(state="working", doing="new"), dict(self.event(state="idle"), at="2026-12-15T11:00:00Z")]
+        one = status_runtime.sessions(events, "test", [], NOW)[0]
+        self.assertEqual((one["status"], one["doing"]), ("working", "new"))
+        one = status_runtime.sessions(events, "test", [], NOW + datetime.timedelta(hours=1))[0]
+        self.assertEqual(one["status"], "unknown")
+        observed = status_runtime.sessions(events, "test", [], NOW + datetime.timedelta(hours=1), [{"session": "s", "name": "gate"}])[0]
+        self.assertEqual(observed["status"], "working")
+        self.assertEqual(observed["observed_jobs"], ["gate"])
+
+    def test_service_events_cannot_register_a_session_and_closed_stays_closed(self):
+        self.assertEqual(status_runtime.sessions([self.event(actor="tool")], "test", [], NOW), [])
+        one = status_runtime.sessions([self.event(state="closed")], "test", [], NOW + datetime.timedelta(hours=1))[0]
+        self.assertEqual(one["status"], "closed")
+
+    def test_report_uses_neutral_identity_and_validates_fields(self):
+        with mock.patch.dict(os.environ, {"INDEMMA_SESSION_ID": "neutral", "INDEMMA_HARNESS": "example"}):
+            write = mock.Mock()
+            status_runtime.report({"state": "blocked", "blocked": "Needs input", "topics": "UX, Sound"}, write=write)
+            fields = write.call_args.args[1]
+            self.assertEqual(fields["topics"], ["UX", "Sound"])
+            self.assertEqual(fields["harness"], "example")
+            for fields in ({"state": "alive"}, {"doing": True}, {"wake": "magic"}):
+                with self.assertRaises(ValueError):
+                    status_runtime.report(fields, write=write)
+
+    def test_codex_metadata_never_claims_an_unconfirmed_agent_is_working(self):
+        with tempfile.TemporaryDirectory() as home:
+            path = Path(home)
+            with sqlite3.connect(path / "state_5.sqlite") as db:
+                db.execute("CREATE TABLE threads(id TEXT, title TEXT, cwd TEXT, updated_at INTEGER, archived INTEGER)")
+                db.executemany("INSERT INTO threads VALUES(?,?,?,?,?)", [("a", "Open", "project", 100, 0), ("b", "Closed", "project", 100, 1)])
+            rows = status_harnesses.codex_sessions(path, lambda cwd: cwd == "project", 0)
+            self.assertEqual([row["status"] for row in rows], ["unknown", "closed"])

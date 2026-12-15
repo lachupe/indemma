@@ -17,10 +17,11 @@ import sys
 from collections.abc import Callable
 from pathlib import Path
 
+import status_harnesses
+
 ROOT = Path(__file__).resolve().parent.parent
 PROJECT = ("indemma", "mume3d")
 STORE = "status"
-HOST = "github.com"
 STAMP = "%Y-%m-%dT%H:%M:%SZ"
 SESSION_FOLDERS = re.compile(r"^(?:mume|mume3d.*|indemma.*)$", re.I)
 
@@ -62,7 +63,7 @@ def live(root) -> bool:
     if os.environ.get("INDEMMA_STATUS_REPO"):
         return True
     url = origin(root)
-    return HOST in url and project_of(url) in PROJECT
+    return bool(url) and project_of(url) in PROJECT
 
 
 def store_url(root=ROOT) -> str:
@@ -95,17 +96,7 @@ def sessions_dir() -> Path:
 
 
 def session() -> dict:
-    if ident := os.environ.get("CODEX_THREAD_ID") or os.environ.get("CODEX_SESSION_ID"):
-        return {"session": ident, "name": ""}
-    ident = os.environ.get("CLAUDE_CODE_SESSION_ID", "")
-    record = sessions_dir() / f"{os.environ.get('CLAUDE_PID', '')}.json"
-    records = [record] if record.is_file() else sorted(sessions_dir().glob("*.json")) if ident else []
-    for file in records:
-        with contextlib.suppress(ValueError, OSError):
-            data = json.loads(file.read_text())
-            if data.get("sessionId", ident) == ident:
-                return {"session": ident, "name": data.get("name") or ""}
-    return {"session": ident, "name": ""}
+    return status_harnesses.identity(sessions_dir())
 
 
 def place(cwd=None) -> dict:
@@ -170,7 +161,9 @@ def put_machine(snapshot: dict, store: Path | None = None, push: bool = True) ->
     with locked(store):
         target = store / relative
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(json.dumps(snapshot, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
+        temporary = target.with_suffix(".tmp")
+        temporary.write_text(json.dumps(snapshot, indent=1, sort_keys=True, ensure_ascii=False) + "\n")
+        temporary.replace(target)
         commit(store, relative, f"{machine()}: snapshot")
     if push:
         push_later(store)

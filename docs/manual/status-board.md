@@ -9,6 +9,55 @@ Run `tools/status.py board` to see where things stand. FEAT.583 follows
 [ADR 0340](../adr/0340-status-questions-reports-and-replies-share-the-message-log.md); the page's acceptance and
 messages follow [ADR 0345](../adr/0345-the-status-page-takes-the-user-s-acceptance-and-messages.md).
 
+## Persistent service and coordinator
+
+Run `tools/status.py service status` and `tools/status.py coordinator status` at startup. The integrator installs the
+landed tool with `tools/status.py service install --root=CHECKOUT`. This enables the user service and linger, so it
+survives logout and starts at boot. `service start|restart|stop` controls it. `open` uses this service; it does not create
+an unmanaged background server. `page --out=FILE` remains a static export. The default bind is loopback.
+`GET /health` reports board process identity, latest synchronization and coordinator assignment/run state separately.
+Use `journalctl --user -u indemma-status.service` for errors. Failed synchronization leaves stored data readable.
+
+The coordinator role is durable; the agent invocation is bounded. After handing off the human coordinator's work,
+`tools/status.py coordinator enable --adapter=codex` explicitly assigns the service. It polls every 30 seconds,
+launches one CLI run for unread coordinator messages, and revisits active landing jobs or queued work after five
+minutes. Each run has at most 20 minutes, reports on the board, leaves durable jobs running and exits. The run lock
+prevents overlap. A failed/interrupted invocation is visible on the overview; inspect its journal and use
+`coordinator retry` after fixing the cause. New work can also trigger another run. CLI credentials/model configuration
+belong to the installed harness; service health alone does not prove that adapter works.
+
+`coordinator pause` prevents future invocations; it does not kill a running one. Before assigning a human chat, pause
+and wait for the reported current run to finish. Do not run a second coordinator on another host. The integrator's
+service owns this assignment; discovered tabs and `hello --role=coordinator` cannot grant it.
+
+For another harness, `coordinator enable --adapter=command --command='["executable","argument"]'` stores a local
+argument array. The executable receives the bounded assignment on stdin, runs in the service checkout with neutral
+`INDEMMA_SESSION_ID`, `INDEMMA_SESSION_NAME`, `INDEMMA_HARNESS` and `INDEMMA_COORDINATOR_RUN`, and returns an exit
+status. No shell is involved. Run logs and state live privately under the state checkout's Git metadata, not in message
+history. Successful runs publish a short note, failed runs send a visible user alert. Legacy messages remain readable.
+
+## Session and topic reports
+
+Use `INDEMMA_SESSION_ID` for a generic harness; supported harness IDs are detected automatically. Optional
+`INDEMMA_SESSION_NAME` is a stable readable name. At entry register with `hello --role=ROLE --topics=NAME` and
+report `session --state=working --doing="…" --next="…" --blocked="…"`. States are working, waiting, blocked,
+idle, closed and unknown. Report on changes and before pausing; `beat` refreshes activity without inventing work.
+Discovery reads provider metadata only. An open Codex chat has unknown activity until a report or job confirms it.
+Unconfirmed reports age after 30 minutes. A job can confirm activity; registration never grants landing authority.
+
+`topic --topic=NAME --state=working --done="…" --doing="…" --next="…" --blocked="…"` publishes current progress;
+topic states also include done. `handoff` remains the explicit change-of-lead/pause record. `brief --topic=NAME`
+shows the handover and any newer current report. Tool reports cannot replace an agent's handover.
+
+For an actionable message, use `say --request --to=coordinator "PLEASE LAND …"`. `ack ID` means read.
+`resolve ID --state=working|blocked|done|superseded "Evidence"` updates its handling separately. The user can mark a
+request handled on the page. Only the sender, recipient, designated coordinator or user can resolve it. Older messages
+retain their meaning and history; the tool does not guess whether their text promises completion.
+
+The overview puts sessions, topics, decisions and issues first. Topics includes active tickets and Done / Archive;
+Messages shows recent conversations sorted by latest reply, with prior reports and history folded. Machines and
+full ticket tables are secondary. Board synchronization and coordinator dispatch are shown as separate health facts.
+
 ## Reading it
 
     tools/status.py brief                         ordered goals and valid topic names
