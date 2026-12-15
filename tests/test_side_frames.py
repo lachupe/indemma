@@ -368,6 +368,78 @@ def kit_pieces(framed):
     return {k: ps for f in framed for k, ps in f["result"]["pieces"].items() if ps and all(p.role in sk.ROLES for p in ps)}
 
 
+class SideIndex(unittest.TestCase):
+    def test_encoded_kit_keeps_its_gate_and_height_above_the_storey(self):
+        head, rec = decoded(sp.encode(land_result(), laid(*house_frame())))
+        index = head["side_index"]
+        key = "h0r0:east|h0r1:west"
+        edge = head["edges"].index(key)
+        self.assertEqual(index["flags"][edge], sf.EDGE_CLOSED | sf.EDGE_JOINED | sf.EDGE_KIT)
+        shape, levels = index["layouts"][index["walls"][edge]]
+        spans = index["shapes"][shape]
+        self.assertEqual([s["kind"] for s in spans], ["wall", "gate", "wall"])
+        self.assertEqual(spans[1]["to"] - spans[1]["from"], sk.WAY_GAP)
+        self.assertEqual(spans[0]["face"], CELL / 2 - sk.FACE_DEPTH)
+        self.assertTrue(levels)
+        for members, (_, _, start, count, _, _) in zip(index["tile_edges"], head["tiles"], strict=True):
+            self.assertEqual(members, sorted(set(rec["edge"][start:start + count])))
+
+    def test_static_index_only_rebuilds_changed_storey_and_rebases_later_edges(self):
+        class Cache:
+            def __init__(self):
+                self.rows = {}
+
+            def by_view(self, step, views, compute, common, part):
+                self.todo = [k for k, value in views.items() if self.rows.get(k, (None,))[0] != (value, common)]
+                for key, row in compute(self.todo).items():
+                    self.rows[key] = ((views[key], common), row)
+                return {k: self.rows[k][1] for k in views}
+
+        memo = Cache()
+        roles = ["kit_wall", "join"]
+
+        def index(n, cache, height):
+            rec = np.zeros(n + 1, sp.RECORD)
+            rec["role"][:n] = 1
+            rec["edge"] = np.arange(n + 1)
+            rec["h"][n] = height
+            return sf.side_index([str(i) for i in range(n + 1)], roles, [[1, 2, 0, n, 0, 0], [3, 4, n, 1, 1, 1]],
+                                 rec, {}, {}, [], ["", "cave"], cache)
+
+        self.assertEqual(index(1, memo, 100), index(1, None, 100))
+        self.assertEqual(index(2, memo, 100), index(2, None, 100))
+        self.assertEqual(memo.todo, ["|0"])
+        self.assertEqual(index(2, memo, 120), index(2, None, 120))
+        self.assertEqual(memo.todo, ["cave|1"])
+        self.assertEqual(index(2, memo, 120), index(2, None, 120))
+        self.assertFalse(memo.todo)
+
+    def test_distinct_bases_and_storeys_keep_their_own_tallest_piece(self):
+        rec = np.zeros(6, sp.RECORD)
+        rec["edge"] = [0, 0, 0, 1, 0, 2]
+        rec["role"] = [sp.CLOSES_BIT, 0, 1, 2, 1, 3]
+        rec["z"] = [-10, -10, 200, 0, -10, 0]
+        rec["h"] = [400, 420, 400, 320, 410, 20]
+        index = sf.side_index(["kit", "plain", "join", "other", "room"], ["kit_wall", "kit_seam", "kit_plain", "join"],
+                              [[0, 0, 0, 4, 1, -2], [0, 0, 4, 2, 1, 1]], rec, {"plain": [0, 3, "door"]},
+                              {"other": "world", "room": "inside"}, ["inside"])
+        self.assertEqual(index["flags"], [5, 9, 3, 1, 0])
+        self.assertEqual(index["tile_edges"], [[0, 1], [0, 2]])
+        self.assertEqual(index["walls"][2:], [-1] * 3)
+        shape, profile = index["layouts"][index["walls"][0]]
+        self.assertEqual(profile, ((-2, -10, 420), (-2, 200, 400), (1, -10, 410)))
+        self.assertEqual(len(index["shapes"][shape]), CELL / sk.SEGMENT)
+        plain, _ = index["layouts"][index["walls"][1]]
+        gap = index["shapes"][plain][1]
+        self.assertEqual((gap["kind"], gap["from"], gap["to"]), ("gap", -1.5, 1.5))
+
+    def test_model_and_open_ways(self):
+        self.assertEqual(sf.wall_spans(False, [0, 8, "model"])[1]["to"], 0)
+        self.assertEqual(sf.wall_spans(False, [0, 2.4, "door"])[1]["to"], float(np.float32(1.2)))
+        gap = sf.wall_spans(True, [0, 2, "door", "-"])[1]
+        self.assertEqual((gap["kind"], gap["to"]), ("gap", sk.WAY_GAP / 2))
+
+
 class KitWalls(unittest.TestCase):
     """Kit walls in a frame (S3.4 C1): the land's kit code (bake/side_pieces/side_kits.py) laid on the frame's flat ground, in the frame's own coordinates."""
 

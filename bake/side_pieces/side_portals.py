@@ -75,11 +75,12 @@ def long_lone(e, world, rows, off=frozenset()):
     cell or more apart, or with no stretch along the side), each face laid on its own room's side with its own wall course and doorway; rooms
     sharing a line keep one shared face (B6 step 2b). `world` the land pass's rooms, `rows` the frames'. A room of `off` (drawn a storey over or
     under the land, split()) is not the land's: no geometry, so its way keeps the pair's key."""
-    from bake.side_pieces import side_frames, side_kits, side_compose
+    from bake.side_pieces import side_kits, side_compose
+    from bake.side_pieces.frame_rect import lattice_rect
 
     def geo(rid):
         if rid in rows:
-            return {"rect": side_frames.rect_of(rows[rid])}
+            return {"rect": lattice_rect(rows[rid])}
         return None if rid in off else (world.get("rooms") or {}).get(rid)
     ga, gb = geo(e["a"]), geo(e["b"])
     return ga is not None and gb is not None and not side_kits.shared(ga, e["dir_a"], gb, e.get("dir_b") or side_compose.opposite(e["dir_a"]))
@@ -92,14 +93,7 @@ def far_jump(e, world, rows, off=frozenset()):
     `rows`, `off` as long_lone()."""
     if not e.get("one_way") or e.get("exit_a") == e.get("exit_b") or e.get("kind") != "drawn" or e.get("through"):
         return False
-    from bake.side_pieces import side_frames, side_kits, side_compose
-
-    def geo(rid):
-        if rid in rows:
-            return {"rect": side_frames.rect_of(rows[rid])}
-        return None if rid in off else (world.get("rooms") or {}).get(rid)
-    ga, gb = geo(e["a"]), geo(e["b"])
-    return ga is not None and gb is not None and not side_kits.shared(ga, e["dir_a"], gb, e.get("dir_b") or side_compose.opposite(e["dir_a"]))
+    return long_lone(e, world, rows, off)
 
 
 def apart(e, frame_of, rows, world, off=frozenset()):

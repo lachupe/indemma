@@ -240,6 +240,16 @@ class Step(unittest.TestCase):
         self.assertEqual((first["read_back"], again["read_back"], again["moved"], again["answered"]), (False, True, 0, 2))
         self.assertEqual(edge_pieces.text(ae.load_answered(self.inputs[0], store_file=self.path)), before)
 
+    def test_land_uses_the_questions_without_joining_or_reloading_all_the_edges(self):
+        from unittest import mock
+        from bake.shared.store import Tx
+        self.put(faced_table())
+        with mock.patch.object(edge_pieces, "join", side_effect=AssertionError("full table")):
+            self.run_step(given({FACE: True}))
+            with mock.patch.object(Tx, "all", autospec=True, side_effect=Tx.all) as calls:
+                self.assertTrue(self.run_step()["read_back"])
+            calls.assert_not_called()
+
     def test_a_changed_land_asks_the_faces_again(self):
         self.put(faced_table())
         asked = []
@@ -247,6 +257,15 @@ class Step(unittest.TestCase):
         self.write_land(height=2.0)
         again = self.run_step(given({FACE: True}, asked))
         self.assertEqual((len(asked), again["read_back"]), (2, False))
+
+    def test_a_face_recheck_with_identical_answers_sends_nothing_to_geometry(self):
+        self.put(faced_table())
+        self.run_step(given({FACE: True}))
+        before = self.store.reader().seq_now()
+        self.put_props({"mume:1": {"baked_props": ["well"]}})
+        self.assertFalse(self.run_step(given({FACE: True}))["read_back"])
+        self.assertEqual(self.store.reader().changed((tel.ANSWER, tel.ASKED), before), [])
+        self.assertTrue(self.store.reader().changed((tel.FACE_INPUTS,), before))
 
     def test_a_props_edit_asks_the_faces_again(self):
         self.put(faced_table())
@@ -276,21 +295,46 @@ class Step(unittest.TestCase):
         with self.assertRaises(stair_pieces.NoStairs):
             self.run_step()
 
+    def key(self):
+        return tel.faces_key(self.store.reader(), STAGE, self.inputs[0], True)
+
     def test_the_props_move_the_key(self):
-        from bake.shared import land_surface_pieces
-        land = land_surface_pieces.open_store(STAGE, self.path)
-        one = tel.faces_key("code", self.inputs[0], land, [FACE], tel.props_sums({"mume:1": b"a"}), {}, {})
-        two = tel.faces_key("code", self.inputs[0], land, [FACE], tel.props_sums({"mume:1": b"b"}), {}, {})
-        self.assertNotEqual(one, two)
+        self.put(faced_table())
+        key = self.key()
+        self.put_props({"mume:1": {"baked_props": ["well"]}})
+        self.assertNotEqual(key, self.key())
 
     def test_a_changed_land_piece_moves_the_faces_key(self):
-        from bake.shared import land_surface_pieces
-        one = land_surface_pieces.StoreSurface(STAGE, {"world.var": b"a", "height_fine.bin": b"1"})
-        same = land_surface_pieces.StoreSurface(STAGE, {"world.var": b"a", "height_fine.bin": b"1"})
-        moved = land_surface_pieces.StoreSurface(STAGE, {"world.var": b"a", "height_fine.bin": b"2"})
-        key = tel.faces_key("code", self.inputs[0], one, [FACE], {}, {}, {})
-        self.assertEqual(tel.faces_key("code", self.inputs[0], same, [FACE], {}, {}, {}), key)
-        self.assertNotEqual(tel.faces_key("code", self.inputs[0], moved, [FACE], {}, {}, {}), key)
+        self.put(faced_table())
+        key = self.key()
+        self.write_land()
+        self.assertEqual(key, self.key())
+        self.write_land(height=2.0)
+        self.assertNotEqual(key, self.key())
+
+    def test_a_local_move_rechecks_only_the_changed_alternative(self):
+        from unittest import mock
+        from bake.shared.store import Tx
+        from bake.inputs.input_view import LAYOUT_ROOM
+        self.put(faced_table())
+        view = {"frame": "town", "realised": False}
+        with self.store.tx() as tx:
+            tx.put("layout_room", "mume:4", view, "layout_rooms")
+        self.run_step(given({FACE: True}))
+        edge, entry = next((k, v) for k, v in self.store.reader().all(edge_pieces.LAND).items() if FACE in v["questions"])
+        with self.store.tx() as tx:
+            tx.put("entry", LAYOUT_ROOM + "mume:4", {"local": {"at": [2, 0, 0]}}, "ingest", fields=True)
+            tx.put("layout_room", "mume:4", dict(view, cell=[2, 0, 0]), "layout_rooms")
+            tx.put(edge_pieces.LAND, edge, dict(entry, base=[{FACE: True}], **{"if": []}), "edges")
+        with mock.patch.object(Tx, "all", side_effect=AssertionError("full table")), \
+                mock.patch.object(Tx, "all_bytes", side_effect=AssertionError("full land")), \
+                mock.patch.object(room_reading, "load", side_effect=AssertionError("whole map")):
+            again = self.run_step()
+            self.assertEqual((again["visited"], again["answered"], again["moved"]), (1, 1, 0))
+            self.assertEqual(self.run_step()["visited"], 0)
+        with self.store.tx() as tx:
+            tx.put("layout_room", "mume:4", dict(view, frame=""), "layout_rooms")
+        self.assertFalse(self.run_step(given({FACE: False}))["read_back"])
 
     def test_load_answered_and_export_match_and_raise_before_run(self):
         import gzip
@@ -315,7 +359,7 @@ class Step(unittest.TestCase):
         from types import SimpleNamespace
         from unittest import mock
         sys.path.insert(0, os.path.join(ROOT, "tools"))
-        import world_bake
+        from bake import world_bake
         self.put(faced_table())
         args = SimpleNamespace(map=self.inputs[0], ledges=True, tile_pieces="world")
         with mock.patch.dict(os.environ, {"MUME_BAKE_STORE": self.path}):

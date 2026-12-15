@@ -99,9 +99,9 @@ def unwrap(data, digest):
 class Pieces:
     """The surface's pieces in one Dirty (bake/shared/dirty.py) of the step `surface`: kept() reads a kind, put() buffers, done() writes."""
 
-    def __init__(self, store=None):
+    def __init__(self, store=None, *, calculation=None):
         from bake.shared.dirty import Dirty
-        self.d = Dirty(STEP, [], store=store, own_line=True)
+        self.d = Dirty(STEP, [], store=store, own_line=True, calculation=calculation)
         self.read = {}
         self.live = {}
         self.built = {}                 # {kind: objects built (not read back)} of the constraint pieces (surface_bake.by_piece())

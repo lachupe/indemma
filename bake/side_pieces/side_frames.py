@@ -41,6 +41,7 @@ from bake.ways import way_records
 from bake.coarse_plan import plan_world as pw
 from bake.shared import grid
 from bake.side_pieces import side_city
+from bake.side_pieces.frame_rect import lattice_rect as rect_of
 from bake.side_pieces import city_ring
 from bake.side_plan import side_hand
 from bake.side_pieces import side_compose as sc
@@ -74,13 +75,6 @@ PLANK = "plank"
 PLANK_WALL = (0.6, 4.4)
 PLANK_GAP = 1.2
 PLANK_OVER = 2.5
-
-
-def rect_of(row):
-    """A room row's rectangle on side_compose's lattice [west, south, east, north] (a cell c of the layout spans [c - 0.5, c + 0.5); the
-    lattice corner of cell c is c's south-west)."""
-    w, s = float(row[0]) + 0.5, float(row[1]) + 0.5
-    return (w, s, w + float(row[2]), s + float(row[3]))
 
 
 SURFACE_WATER = tuple(t for t in pw.WET_TERRAINS if t not in sb.UNDER_WATER)
@@ -995,10 +989,10 @@ def ways_doc(result, framed=()):
             "decks": dict(sorted((k, deck) for _, _, deck, r in parts if deck for k, ps in r["pieces"].items() if ps))}
 
 
-def write(path, result, framed=()):
+def write(path, result, framed=(), memo=None):
     """side_pieces.bin at `path` (encode()) and the corridors file beside it (WAYS_FILE, ways_doc()): the stage's one writer (side_pieces.extras(),
     the bake's, and main(), every trial's)."""
-    data = encode(result, framed)
+    data = encode(result, framed, memo)
     with open(path, "wb") as handle:
         handle.write(data)
     with gzip_writer(os.path.join(os.path.dirname(os.path.abspath(path)), WAYS_FILE), "wt") as handle:
@@ -1006,9 +1000,104 @@ def write(path, result, framed=()):
     return data
 
 
-def encode(result, framed=()):
-    """The file's bytes (side_pieces.encode()'s format, bake/side_pieces/side_pieces.py): the land's pieces (frame 0, storey 0) and each frame's, records sorted by
-    (frame, storey, tile); the header's `frames` names the frames (index 0 the world) and a `tiles` row is [tx, ty, first, count, frame, storey]."""
+EDGE_CLOSED, EDGE_JOINED, EDGE_KIT, EDGE_PLAIN = 1, 2, 4, 8
+
+
+def wall_spans(kit, entrance):
+    half = grid.CELL_UNITS / 2
+    if entrance is None:
+        spans = [(-half + i * sk.SEGMENT, -half + (i + 1) * sk.SEGMENT, "wall") for i in range(int(grid.CELL_UNITS / sk.SEGMENT))]
+    else:
+        way = str(entrance[3]).removeprefix("kit:") if kit and len(entrance) > 3 else ""
+        width = sk.WAY_GAP if kit else (0.0 if entrance[2] == "model" else float(np.float32(entrance[1])))
+        gap = width / 2
+        spans = [(-half, -gap, "wall"), (-gap, gap, "gate" if way not in ("", "-") else "gap"), (gap, half, "wall")]
+    return [{"kind": kind, "from": start, "to": end, "face": half - sk.FACE_DEPTH, "top": sk.LOOK_SIZE[1]} for start, end, kind in spans]
+
+
+def index_part(bits, rows, counts):
+    from bake.side_pieces import side_pieces as sp
+    pieces = bits[rows["role"] & (sp.CLOSES_BIT - 1)]
+    flags = np.zeros(int(rows["edge"].max()) + 1, np.uint8)
+    np.bitwise_or.at(flags, rows["edge"], pieces)
+    tiles, start = [], 0
+    for count in counts:
+        tiles.append(np.unique(rows["edge"][start:start + count]).tolist())
+        start += count
+    walls = rows[(pieces & (EDGE_KIT | EDGE_PLAIN)) != 0]
+    profiles = defaultdict(dict)
+    for edge, z, h in zip(walls["edge"].tolist(), walls["z"].tolist(), walls["h"].tolist()):
+        profile = profiles[edge]
+        profile[z] = max(profile.get(z, 0), h)
+    return flags, tiles, dict(profiles)
+
+
+def index_parts(bits, tiles, rec, names, memo):
+    groups = {}
+    for _, _, start, count, frame, storey in tiles:
+        groups.setdefault((frame, storey), (start, []))[1].append(count)
+    inputs, offsets, views = {}, {}, {}
+    for (frame, storey), (start, counts) in groups.items():
+        key = "%s|%d" % (names[frame] if names else frame, storey)
+        block = rec[start:start + sum(counts)]
+        rows = np.empty(len(block), dtype=[(k, rec.dtype[k]) for k in ("edge", "role", "z", "h")])
+        for name in rows.dtype.names:
+            rows[name] = block[name]
+        offset = int(rows["edge"].min())
+        rows["edge"] -= offset
+        offsets[key] = (offset, storey)
+        inputs[key] = (rows, counts)
+        if memo is not None:
+            views[key] = struct.pack("<I", len(counts)) + np.asarray(counts, "<u4").tobytes() + rows.tobytes()
+
+    def compute(keys):
+        return {key: index_part(bits, *inputs[key]) for key in keys}
+
+    parts = compute(inputs) if memo is None else memo.by_view("side_index", views, compute, bits.tobytes(), part=128)
+    for key, (offset, storey) in offsets.items():
+        yield offset, storey, parts[key]
+
+
+def side_index(edges, roles, tiles, rec, entrances, held, room_drawn, names=None, memo=None):
+    from bake.side_pieces.side_stretches import KIT_ROLES
+
+    courses = {"core", "hero", "cover", "small", "filler", "kit_plain"} | KIT_ROLES
+    bits = np.array([EDGE_CLOSED | (EDGE_JOINED if r not in courses else 0) | (EDGE_KIT if r in KIT_ROLES else 0) |
+                     (EDGE_PLAIN if r == "kit_plain" else 0) for r in roles], np.uint8)
+    flags = np.full(len(edges), EDGE_CLOSED, np.uint8)
+    for i, key in enumerate(edges):
+        if held.get(key) in room_drawn:
+            flags[i] = 0
+    tile_edges = []
+    profiles = defaultdict(dict)
+    for offset, storey, (part, members, walls) in index_parts(bits, tiles, rec, names, memo):
+        flags[offset:offset + len(part)] |= part
+        tile_edges.extend([[offset + edge for edge in tile] for tile in members])
+        for edge, heights in walls.items():
+            profile = profiles[offset + edge]
+            for z, h in heights.items():
+                profile[storey, z] = max(profile.get((storey, z), 0), h)
+    spans_by_kind = {}
+    shapes, layouts, lookup = [], [], {}
+    walls = [-1] * len(edges)
+    for edge, profile in profiles.items():
+        kit = int(flags[edge]) & EDGE_KIT
+        entrance = entrances.get(edges[edge])
+        signature = (kit, tuple(entrance[1:4]) if entrance is not None else None)
+        if signature not in spans_by_kind:
+            spans_by_kind[signature] = wall_spans(kit, entrance)
+        spans = spans_by_kind[signature]
+        if spans not in shapes:
+            shapes.append(spans)
+        layout = (shapes.index(spans), tuple((storey, z, h) for (storey, z), h in sorted(profile.items())))
+        if layout not in lookup:
+            lookup[layout] = len(layouts)
+            layouts.append(layout)
+        walls[edge] = lookup[layout]
+    return {"role_flags": bits.tolist(), "flags": flags.tolist(), "tile_edges": tile_edges, "walls": walls, "layouts": layouts, "shapes": shapes}
+
+
+def encode(result, framed=(), memo=None):
     from bake.side_pieces import side_pieces as sp
     from bake.side_pieces import gap_rule
     parts = [("", 0, result)] + [(f["frame"], int(f["storey"]), f["result"]) for f in framed]
@@ -1061,16 +1150,19 @@ def encode(result, framed=()):
             end += 1
         tiles.append([tk[start][2], tk[start][3], start, end - start, tk[start][0], tk[start][1]])
         start = end
+    edges = keys + interface + land + list(held)
+    entrances = {k: v for _, _, r in parts for k, v in (r.get("entrances") or {}).items() if k in drawn}
+    index = side_index(edges, sp.ROLES, tiles, rec, entrances, held, hold_proofs.ROOM_DRAWN, names, memo)
     head = json.dumps({"schema": sp.SCHEMA, "what": "side pieces by frame, storey and tile (bake/side_pieces/side_pieces.py, bake/side_pieces/side_frames.py)", "tile": sp.TILE,
                        "plan_shift": sp.PLAN_SHIFT, "meshes": sp.MESHES + sk.names(ps), "kits": sk.table(sk.names(ps)), "roles": sp.ROLES, "frames": names,
-                       "edges": keys + interface + land + list(held), "interface": interface, "land": land, "held": held, "room_drawn": list(hold_proofs.ROOM_DRAWN), "listing": result.get("listing") or {},
+                       "edges": edges, "side_index": index, "interface": interface, "land": land, "held": held, "room_drawn": list(hold_proofs.ROOM_DRAWN), "listing": result.get("listing") or {},
                        "ring": dict(sorted((k, v) for _, _, r in parts for k, v in city_ring.header((r.get("ring") or {})).items())),
                        "tower_ways": sorted({k for _, _, r in parts for k in ((r.get("ring") or {}).get("tower_ways") or ())}),
                        "ring_towns": dict(sorted((k, v) for _, _, r in parts for k, v in ((r.get("ring") or {}).get("towns") or {}).items())),
                        "over_ways": dict(sorted(((k, v) for _, _, r in parts for k, v in (r.get("over_ways") or {}).items()))),
                        "twin_ways": dict(sorted(((k, v) for _, _, r in parts for k, v in (r.get("twin_ways") or {}).items()))),
                        "open_sides": {k: w for k, w in sorted((result.get("open_gaps") or {}).items()) if w >= gap_rule.GAP_MOST},
-                       "bodies": result.get("bodies") or {}, "entrances": {k: v for _, _, r in parts for k, v in (r.get("entrances") or {}).items() if k in drawn},
+                       "bodies": result.get("bodies") or {}, "entrances": entrances,
                        "inside_only": inside, "tiles": tiles,
                        "past_stretch": dict(sorted((k, v) for _, _, r in parts for k, v in (r.get("past_stretch") or {}).items())),
                        "model_unreached": sorted({k for _, _, r in parts for k in r.get("model_unreached") or () if k in drawn}),

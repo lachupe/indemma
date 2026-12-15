@@ -7,7 +7,7 @@ word the reading gave beyond those is read by its first class word; no word: not
 """
 import collections
 
-from land_world import feature_value
+from bake.surface.land_world import feature_value
 
 CLASSES = ('impenetrable', 'dense', 'thick', 'sparse', 'thin', 'open', 'none')
 TREE_WORDS = ('forest', 'trees', 'tree', 'wood', 'woods', 'thicket', 'undergrowth')

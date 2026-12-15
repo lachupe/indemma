@@ -8,6 +8,7 @@ import json
 import math
 import os
 
+from bake.inputs.tree_flag import UP_A_TREE
 from bake.layout_py import godot_math as gm
 from bake.layout_py import map_layout, space_ids, space_schema
 from bake.layout_py.godot_values import godot_str
@@ -38,7 +39,7 @@ FIELDS = {
     "curated": "flag", "landmark": "landmark", "note": "text", "server_id": "text", "ways": "ways", "elevation": "elevation",
     "climb": "climb", "position": "position", "local": "local", "size": "size", "scale": "room_scale", "relief_scale": "relief_scale",
     "water_pace": "water_pace", "waterfall": "waterfall", "mist": "mist", "lamp": "lamp", "waterfront": "waterfront",
-    "particles": "reading_kind", "ground_cover": "reading_kind", "materials": "materials", "looks_out": "looks_out", "up_a_tree": "flag",
+    "particles": "reading_kind", "ground_cover": "reading_kind", "materials": "materials", "looks_out": "looks_out", UP_A_TREE: "flag",
     "way_models": "way_models", "built_floor": "built_floor", "house_model": "house_model", "house_inside": "flag",
     "house_in_place": "house_in_place", "ceiling_rise": "rise", "ceiling_hall": "text", "ceiling_unseen": "flag", "dome": "flag",
     "envelope": "envelope", "path_course": "path_course", "trodden": "trodden",

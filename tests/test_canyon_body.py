@@ -1,4 +1,4 @@
-"""The canyon bodies (FEAT.227 round R1): land_compile's canyon compiler (tools/land_trench.py) and the solve's sink
+"""The canyon bodies (FEAT.227 round R1): land_compile's canyon compiler (bake/surface/land_trench.py) and the solve's sink
 (bake/land/landform_field.py canyon_sinks()), on made-up maps. Rules only: a canyon goes down into the land and the plain stays, its walls
 stand its depth, the inside is smooth, exits stay walkable, a deathtrap's drop is deep, water is never under the bed."""
 import os
@@ -8,9 +8,9 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from bake.surface import land_compile  # noqa: E402
-import land_sides  # noqa: E402
-import land_trench  # noqa: E402
-from land_world import Room  # noqa: E402
+from bake.surface import land_sides  # noqa: E402
+from bake.surface import land_trench  # noqa: E402
+from bake.surface.land_world import Room  # noqa: E402
 from bake.land import landform_field as lf  # noqa: E402
 from bake.shared import solver  # noqa: E402
 from bake.shared.grid import STEP_MAX  # noqa: E402
@@ -21,7 +21,7 @@ OPP = {'n': 's', 's': 'n', 'e': 'w', 'w': 'e', 'u': 'd', 'd': 'u'}
 
 def land_of(landform, sides=None):
     """The land reading entry of a made-up room: its landform (an rr-6 word is taken through the merge's map) as the lc-3 form."""
-    import land_fields
+    from bake.surface import land_fields
     word = land_fields.EARLIER_FORM.get(landform, landform)
     return {'form': [word if word in land_fields.FORM else 'unknown', 0.7, None], 'sides': sides or {}}
 

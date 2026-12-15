@@ -2,6 +2,7 @@
 writes them): {MMapper id: people}, the land's fronts' question, from the bake's piece store, never people.json."""
 from __future__ import annotations
 
+NAME = "people"
 KIND = "people"
 
 
@@ -11,7 +12,6 @@ class NoPeople(LookupError):
 
 def rows_of(reader):
     """{room key: {people, by, id}} of every room's people piece in `reader`; raises NoPeople where step 2p has not run."""
-    from bake.people.transform_people import NAME
     if reader.step(NAME)["code"] is None:
         raise NoPeople("the people step (bake.people.transform_people) has not run on this store")
     return reader.all(KIND)

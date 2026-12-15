@@ -100,6 +100,36 @@ class DirtySet(unittest.TestCase):
         with self.assertRaises(store_mod.WrongOwner):
             self.dirty().put("edge", "a", b"1")
 
+    def test_old_membership_changes_with_outputs_and_cursor_even_after_checkpoint(self):
+        index = {"tile_of": lambda row: (row["tile"],)}
+        d = self.dirty()
+        d.put("tile_of", "room", {"tile": "west"})
+        d.put("tile_of", "gone", {"tile": "west"})
+        d.done(indexes=index)
+        d = self.dirty()
+        self.assertEqual(d.readers("tile_of", {"west"}), {"room", "gone"})
+        d.put("tile_of", "room", {"tile": "east"})
+        d.remove("tile_of", "gone")
+        d.checkpoint(0)
+        d.close()
+        d = self.dirty()
+        self.assertTrue(d.resuming)
+        self.assertEqual(d.readers("tile_of", {"west"}), {"room", "gone"})
+        d.done(indexes=index)
+        d = self.dirty()
+        self.assertEqual(d.readers("tile_of", {"west"}), set())
+        self.assertEqual(d.readers("tile_of", {"east"}), {"room"})
+        d.close()
+
+    def test_bad_index_rolls_back_both_output_and_cursor(self):
+        d = self.dirty()
+        d.put("tile_of", "room", {"tile": "east"})
+        with self.assertRaises(KeyError):
+            d.done(indexes={"tile_of": lambda row: (row["absent"],)})
+        d.close()
+        self.assertIsNone(self.store.reader().get("tile_of", "room"))
+        self.assertIsNone(self.store.reader().step("s")["code"])
+
     def test_put_value_and_remove(self):
         d = self.dirty()
         d.put("out", "x", {"b": 1, "a": 2})
@@ -384,7 +414,7 @@ class TransformerSkip(unittest.TestCase):
             def export(tx, got, say=print):
                 return len(tx.keys("o"))
 
-        got = mock.Mock(keys={})
+        got = mock.Mock(keys={}, room_count=0)
         s = store_mod.Store(store_mod.store_path())
         with mock.patch.object(transform.ingest_mod, "ingest", return_value=got), codes({"tt": "c1"}):
             transform.run(T, s, "m", say=lambda *a: None)

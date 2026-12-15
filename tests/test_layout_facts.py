@@ -1,12 +1,13 @@
 import os
 import sys
 import unittest
+from types import SimpleNamespace
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path[:0] = [ROOT]
 from bake.edge_land import answers  # noqa: E402
 from bake.layout_py import layout_facts  # noqa: E402
-from bake.layout_py.godot_values import GodotObject, Vector2i  # noqa: E402
+from bake.layout_py.godot_values import GodotObject, Vector2i, Vector3i  # noqa: E402
 
 
 class Sky:
@@ -53,6 +54,32 @@ def facts(rooms, regions, region, indoor=()):
     catalogue = GodotObject("MapCatalogue", {"rooms": entries})
     terrain = {rid: room[0] for rid, room in rooms.items()}
     return layout_facts.Facts(Reads(terrain), World(regions, region, indoor), catalogue, None, layout)
+
+
+class TownStoreys(unittest.TestCase):
+    def setUp(self):
+        points = {"top": Vector3i(-1, 0, 1), "foot": Vector3i(0, 0, 0), "street": Vector3i(2, 0, 0)}
+        rooms = {rid: {"fields": {"terrain": ["ROAD" if rid == "street" else "FIELD"]}, "exits": {}} for rid in points}
+        rooms["top"]["exits"]["down"] = {"outgoing": ["foot"], "flags": ["EXIT"]}
+        rooms["foot"]["exits"]["up"] = {"outgoing": ["top"], "flags": ["EXIT"]}
+        frame = SimpleNamespace(frame_of=dict.fromkeys(points, "town"), cells={"town": {point: [rid] for rid, point in points.items()}},
+                                spaces={"town": {}})
+        self.layout = SimpleNamespace(rooms=rooms, frames=frame, places=SimpleNamespace(local=points),
+                                      rects=SimpleNamespace(realised={}, centres={}, sizes={}))
+        self.f = SimpleNamespace(layout=self.layout, catalogue=SimpleNamespace(rooms=rooms), sky=lambda rid: "open")
+
+    def test_an_offset_upper_room_stays_with_its_town_stair(self):
+        self.assertEqual(layout_facts.town_base(self.f, "town", 1), 0)
+
+    def test_no_bridge_to_a_different_frame_one_way_drop_or_underground_room(self):
+        self.layout.frames.frame_of["foot"] = "elsewhere"
+        self.assertEqual(layout_facts.town_base(self.f, "town", 1), 1)
+        self.layout.frames.frame_of["foot"] = "town"
+        self.f.sky = lambda rid: "underground" if rid == "foot" else "open"
+        self.assertEqual(layout_facts.town_base(self.f, "town", 1), 1)
+        self.f.sky = lambda rid: "open"
+        self.layout.rooms["foot"]["exits"].clear()
+        self.assertEqual(layout_facts.town_base(self.f, "town", 1), 1)
 
 
 class ForestSeeds(unittest.TestCase):

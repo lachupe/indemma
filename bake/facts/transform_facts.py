@@ -19,7 +19,7 @@ import os
 import sys
 
 from bake.facts import terrain_facts as T  # noqa: E402  (the rules: reading_facts(), the file's form)
-from bake.inputs.transform import WHOLE_MAP  # noqa: E402
+from bake.inputs.transform import Step, WHOLE_MAP  # noqa: E402
 
 BY = 'bake/facts/terrain_facts.py reading_facts(), every room the mask, area "*"'
 WHAT = ('The room readings\' height facts of every room of the map (TODO Y.1 option A): read by '
@@ -81,9 +81,13 @@ def export(tx, got, say=print):
     return len(facts)
 
 
+STEP = Step(NAME, INPUTS, REACH, all_calls, compute, makers, export,
+            SKIPPABLE=SKIPPABLE)
+
+
 def main(argv=None):
     from bake.inputs import transform
-    return transform.main(sys.modules[__name__], "The room readings' height facts of every room on the piece store.", argv)
+    return transform.main(STEP, "The room readings' height facts of every room on the piece store.", argv)
 
 
 if __name__ == "__main__":

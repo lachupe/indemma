@@ -125,7 +125,8 @@ class Reach(unittest.TestCase):
 
     def test_the_kinds_are_apart(self):
         self.assertEqual(bake_inputs.kind_of_path("bake/room_tiles/room_emit.gd"), "godot")
-        self.assertEqual(bake_inputs.kind_of_path("tools/world_bake.py"), "bake")
+        self.assertEqual(bake_inputs.kind_of_path("bake/world_bake.py"), "bake")
+        self.assertEqual(bake_inputs.kind_of_path("tools/world_bake.py"), "not")
         self.assertEqual(bake_inputs.kind_of_path("src/runtime/hud/hud.gd"), "not")
 
 

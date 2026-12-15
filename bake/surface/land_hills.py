@@ -8,8 +8,8 @@ there with no room to show it, as 11781 Small Hill falls west).
 """
 import collections
 
-from land_world import LETTER_OF, form
-from bake.shared import lexicon  # noqa: E402 (land_world puts the project on the path)
+from bake.surface.land_world import LETTER_OF, form
+from bake.shared import lexicon
 
 NAME_FORMS = lexicon.HILL_FORMS
 HILL_LANDFORMS = ('hilltop', 'hillside', 'ridge', 'downs')     # land_world.form() words (land_fields.FORM)

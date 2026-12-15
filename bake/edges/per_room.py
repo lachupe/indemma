@@ -214,7 +214,7 @@ def frame_unit(step, frame):
 
 def kept_of(step, held, rid):
     c, layout = step.catalogue, step.layout
-    return {"pairing": held.pairing_of(rid), "street": rid in c.streets(), "space": layout.space_of(rid), "frame": layout.frame_of(rid),
+    return {"beside": layout.of(rid).get("beside", []), "pairing": held.pairing_of(rid), "street": rid in c.streets(), "space": layout.space_of(rid), "frame": layout.frame_of(rid),
             "family": str(layout.of(rid).get("family", "")),
             "ways": {direction: [list(entry.get("outgoing", ())), p.visible_exit(entry)] for direction, entry in c.exits_of(rid).items()}}
 
@@ -255,23 +255,25 @@ def changed_tokens(step, facts, before, changed):
     return tokens
 
 
-def woken_records(step, held, before, tokens):
+def woken_records(step, held, before, tokens, readers=None):
     keys = step.catalogue.keys
     found = {}
     for made in held.paired():
         key = edge_key(step, made)
         read = before.get((READS, RECORD_READS + key))
-        if read is None or any(keys[room] in tokens for room in (made["a"], made["b"]) if room) or not tokens.isdisjoint(read):
+        by_read = RECORD_READS + key in readers if readers is not None else not tokens.isdisjoint(read or ())
+        if read is None or any(keys[room] in tokens for room in (made["a"], made["b"]) if room) or by_read:
             found[key] = made
     return found
 
 
-def woken(step, before, tokens):
+def woken(step, before, tokens, readers=None):
     c = step.catalogue
     rooms, found = set(), set()
     for rid, key in c.keys.items():
         read = before.get((READS, key))
-        if read is None or key in tokens or not tokens.isdisjoint(read):
+        by_read = key in readers if readers is not None else not tokens.isdisjoint(read or ())
+        if read is None or key in tokens or by_read:
             rooms.add(rid)
     kept = {key[len(FRAME_READS):] for kind, key in before if kind == READS and key.startswith(FRAME_READS)}
     for frame in kept.union(step.layout.frames()):
@@ -391,6 +393,13 @@ def report(step, pieces):
 
 def run(step, before=None, changed=ALL):
     c = step.catalogue
+    if hasattr(before, "local"):
+        if before.local:
+            from bake.edges import queued
+            result = queued.run(step, before, changed)
+            if result is not None:
+                return result
+        before.load()
     held = records.Records(step)
     held.paired()
     whole = before is None or changed == ALL
@@ -399,8 +408,9 @@ def run(step, before=None, changed=ALL):
     tokens = set() if whole else changed_tokens(step, facts, before, changed)
     kept = kept_facts(before)
     again = decided_again(step, kept, tokens)
-    rooms, frames_woken = woken(step, before, tokens)
-    made_again = woken_records(step, held, before, tokens)
+    readers = before.readers(tokens) if hasattr(before, "readers") else None
+    rooms, frames_woken = woken(step, before, tokens, readers)
+    made_again = woken_records(step, held, before, tokens, readers)
     listed = {edge_key(step, made) for made in held.paired()}
     pieces = {piece: value for piece, value in before.items()
               if piece[0] not in (edge_pieces.TABLE, "model") and not owner_gone(step, piece[0], piece[1], rooms, frames_woken, listed, made_again)}
@@ -417,7 +427,11 @@ def run(step, before=None, changed=ALL):
         pieces[(KEPT, c.keys[rid])] = fact
     pieces.update(facts_of(step, kept, again, pieces))
     pieces.update(sums(step, held, pieces, kit_table_of(before, tokens, whole)))
-    return Run(pieces, rooms, frames_woken, set(made_again), tokens, len(step.facts.held), emitted)
+    result = Run(pieces, rooms, frames_woken, set(made_again), tokens, len(step.facts.held), emitted)
+    if not whole:
+        result.updates = {piece: value for piece, value in pieces.items() if value is not before.get(piece)
+                          and (piece not in before or not same_value(before[piece], value))}
+    return result
 
 
 def table_of(step, pieces):

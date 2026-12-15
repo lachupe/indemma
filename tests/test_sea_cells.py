@@ -11,7 +11,7 @@ from bake.shared import sea_cells
 from bake.shared.grid import FINE
 from bake.shared.world_io import WorldFolder
 from bake.side_pieces import frame_land
-from tools import side_kinds
+from bake.planes import side_kinds
 
 
 BOX = {"west": -2, "east": 0, "south": 3, "north": 5}

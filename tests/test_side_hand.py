@@ -35,7 +35,7 @@ class Read(unittest.TestCase):
         sh.hand_sides(os.path.join(root, "data", "overlays"))       # raises on a line it cannot lay
 
     def test_the_tool_writes_only_kinds_the_bake_lays(self):
-        from tools import side_kinds
+        from bake.planes import side_kinds
         path = os.path.join(tempfile.mkdtemp(), "sides_hand.json")
         with self.assertRaises(ValueError):
             side_kinds.add_line(path, "fog", "mist", ["5 north"], "test")      # a word's barrier, no kind the bake lays

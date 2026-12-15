@@ -148,7 +148,7 @@ def run_rooms(store_path, map_path, project, out):
     store = Store(store_path)
     try:
         put_layout(store, map_path)
-        return transform.run(transform_rooms, store, map_path, os.path.join(project, "data/world/readings"), project, say=QUIET)
+        return transform.run(transform_rooms.STEP, store, map_path, os.path.join(project, "data/world/readings"), project, say=QUIET)
     finally:
         transform_rooms.RUN.clear()
         transform_rooms.RUN.update(saved)
@@ -336,6 +336,30 @@ class Step(unittest.TestCase):
     def bytes_of(self, path):
         with open(path, "rb") as handle:
             return handle.read()
+
+    def test_only_changed_room_rows_encode_and_assembly_matches_the_full_writer(self):
+        base, edit = os.path.join(self.tmp, "base"), os.path.join(self.tmp, "edit")
+        write_map(base, BASE)
+        write_map(edit, edited())
+        project = os.path.join(self.tmp, "project")
+        path = os.path.join(self.tmp, "store.sqlite")
+        out = os.path.join(self.tmp, "out", "rooms.json.gz")
+        run_rooms(path, base, project, out)
+        store = Store(path)
+        self.addCleanup(store.close)
+        seen = store.reader().seq_now()
+        with mock.patch.object(transform_rooms, "encode_room", wraps=transform_rooms.encode_room) as encode:
+            run_rooms(path, edit, project, out)
+            changed = store.reader().changed([transform_rooms.OUTPUT], seen)
+            self.assertEqual(encode.call_count, len(changed))
+            self.assertLess(encode.call_count, len(BASE))
+            encode.reset_mock()
+            run_rooms(path, edit, project, out)
+            encode.assert_not_called()
+        doc = transform_rooms.document(store.reader().all(transform_rooms.OUTPUT))
+        transform_rooms.write(doc, os.path.join(self.tmp, "full", "rooms.json.gz"))
+        for name in ("rooms.json.gz", "rooms.var"):
+            self.assertEqual(self.bytes_of(os.path.join(self.tmp, "out", name)), self.bytes_of(os.path.join(self.tmp, "full", name)))
 
     def test_an_edit_on_the_base_store_is_the_cold_run(self):
         base, edit = os.path.join(self.tmp, "base"), os.path.join(self.tmp, "edit")

@@ -1,4 +1,4 @@
-"""The crest lines, pass tops and vantages (FEAT.227 Ridges A): land_compile's crest compiler (tools/land_crest.py) on made-up maps.
+"""The crest lines, pass tops and vantages (FEAT.227 Ridges A): land_compile's crest compiler (bake/surface/land_crest.py) on made-up maps.
 Rules only: a crest is one line per hill body along its ridge, its cross-section follows the words (a knife ridge is the walk tube with
 steep faces, a broad one a wide strip), a face only where the words say the land falls, and a pass's top is seated by its own side words
 (cut, crest, shelf) with the crossing where the road goes over a ridge. Nothing here moves land."""
@@ -9,8 +9,8 @@ import unittest
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
 from bake.surface import land_compile  # noqa: E402
-import land_crest  # noqa: E402
-from land_world import Room  # noqa: E402
+from bake.surface import land_crest  # noqa: E402
+from bake.surface.land_world import Room  # noqa: E402
 
 OPP = {'n': 's', 's': 'n', 'e': 'w', 'w': 'e'}
 
@@ -18,7 +18,7 @@ OPP = {'n': 's', 's': 'n', 'e': 'w', 'w': 'e'}
 
 def land_of(landform, sides=None):
     """The land reading entry of a made-up room: its landform (an rr-6 word is taken through the merge's map) as the lc-3 form."""
-    import land_fields
+    from bake.surface import land_fields
     word = land_fields.EARLIER_FORM.get(landform, landform)
     return {'form': [word if word in land_fields.FORM else 'unknown', 0.7, None], 'sides': sides or {}}
 

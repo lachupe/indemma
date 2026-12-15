@@ -92,7 +92,7 @@ class PlanesSolve(unittest.TestCase):
 
     def system(self, side=30, lift=0.0, room=None, parts=1):
         sys.path.insert(0, os.path.join(ROOT, "tools"))
-        import room_planes
+        from bake.planes import room_planes
         rng = random.Random(4)
         rows = room_planes.Rows()
         count = side * side * parts

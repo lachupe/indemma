@@ -99,7 +99,7 @@ CITE_EXEMPT = (
     ("tools/meshy/family.json", "*"),                                      # Meshy prompt families (data)
     ("src/runtime/session/item_database.gd", "docs/collector.md"),                 # ABOUT, written into items.json
     ("src/runtime/session/exit_database.gd", "docs/collector.md"),                 # ABOUT, written into exits.json
-    ("tools/world_bake.py", "docs/terrain-facts.md"),                      # written into world.json
+    ("bake/world_bake.py", "docs/terrain-facts.md"),                      # written into world.json
     ("tools/special_places.py", "docs/special-places.md"),                 # `about` of data/special_places.json
     # Stamp lines of generated layers, bakes and installs.
     ("tools/pandora_place.py", "docs/terrain-pandora-plan.md"),

@@ -41,9 +41,7 @@ import os
 
 import numpy as np
 
-import massifs as ms
-import sys
-sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # the project, for the package bake
+from bake.planes import massifs as ms
 from bake.planes.walked_surface import surface_of, water_surface  # noqa: E402
 from bake.shared.land_samples import load_fine  # noqa: E402
 from bake.shared import exit_rule  # noqa: E402
@@ -206,15 +204,9 @@ def grid_lines(info, ex, ny):
     return out
 
 
-_BOXES = {}       # id(corridors) -> (the list, its length, its boxes): _corridor_boxes()
-
-
 def _corridor_boxes(corridors):
     """(min x, max x, min y, max y, has points) of every corridor's centre line, as arrays, made once per corridors list (bake-speed 4c:
     corridor_lines() tested every corridor of the map in Python for each of ~1400 windows, 44 M max() calls a stage)."""
-    held = _BOXES.get(id(corridors))
-    if held is not None and held[0] is corridors and held[1] == len(corridors):
-        return held[2]
     n = len(corridors)
     boxes = [np.zeros(n) for _ in range(4)] + [np.zeros(n, bool)]
     for k, row in enumerate(corridors):
@@ -222,12 +214,10 @@ def _corridor_boxes(corridors):
         xs, ys = flat[0::3], flat[1::3]
         if xs:
             boxes[0][k], boxes[1][k], boxes[2][k], boxes[3][k], boxes[4][k] = min(xs), max(xs), min(ys), max(ys), True
-    _BOXES.clear()
-    _BOXES[id(corridors)] = (corridors, n, boxes)
     return boxes
 
 
-def corridor_lines(corridors, win, box):
+def corridor_lines(corridors, win, box, bounds=None):
     """The points of the window within GRID_KEEP (or the corridor's half width and a point) of the world's corridors' centre lines
     (corridors.bin: shape_checks' grid_walked_cliffs walks them)."""
     j0, j1, i0, i1 = win
@@ -236,7 +226,7 @@ def corridor_lines(corridors, win, box):
     ny = north_cells(box, jj)
     x_lo, x_hi, y_lo, y_hi = ex.min() - 1, ex.max() + 1, ny.min() - 1, ny.max() + 1
     out = np.zeros(ex.shape, bool)
-    lo_x, hi_x, lo_y, hi_y, have = _corridor_boxes(corridors)
+    lo_x, hi_x, lo_y, hi_y, have = bounds if bounds is not None else _corridor_boxes(corridors)
     meets = have & ~((hi_x < x_lo) | (lo_x > x_hi) | (hi_y < y_lo) | (lo_y > y_hi))
     for k in np.flatnonzero(meets):         # the corridors whose box meets the window, in their order (the loop's own test, made once)
         row = corridors[k]
@@ -512,6 +502,7 @@ def apply(sides, world, say=print):
     cores = [(str(k), tuple(int(v) for v in r["core"])) for k, r in heights["rooms"].items() if len(r.get("core") or ()) == 4]
     surface = surface_of(world)
     corridors = surface["corridor_rows"] if surface else []
+    bounds = _corridor_boxes(corridors)
     rows = []
     counts = collections.Counter()
 
@@ -519,7 +510,7 @@ def apply(sides, world, say=print):
         j0, j1, i0, i1 = st.win
         if max(j0, 0) != j0 or max(i0, 0) != i0 or j1 > fine.shape[0] or i1 > fine.shape[1]:
             return None
-        st.keep = st.keep | (ms.dist_points(wet[j0:j1, i0:i1], 2) <= 1) | corridor_lines(corridors, st.win, st.box)
+        st.keep = st.keep | (ms.dist_points(wet[j0:j1, i0:i1], 2) <= 1) | corridor_lines(corridors, st.win, st.box, bounds)
         for oid, (c0, c1, d0, d1) in cores:
             if c1 > i0 and c0 < i1 and d1 > j0 and d0 < j1:
                 sub = st.owner[max(d0 - j0, 0):d1 - j0, max(c0 - i0, 0):c1 - i0]

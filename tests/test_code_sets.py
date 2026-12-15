@@ -98,7 +98,7 @@ class Declared(unittest.TestCase):
         self.assertTrue({"bake/shared/story_sweeps.c", "bake/shared/mountain_kernels.cpp", "bake/shared/surface_kernels.cpp"} <= held)
 
     def test_the_callers_and_the_entry_of_a_step_handed_on_are_declared(self):
-        self.assertIn("world_bake.py", code_sets.declared("frame_land"))
+        self.assertIn("bake/world_bake.py", code_sets.declared("frame_land"))
         self.assertIn("bake/far/far_packed.py", code_sets.declared("far_levels"))
 
     def test_the_runner_is_declared_by_no_step(self):

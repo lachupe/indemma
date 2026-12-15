@@ -33,7 +33,7 @@ def put(store, state, stage=baked_layout.LAND):
 
 
 def ways_of(tx, made, stage=baked_layout.LAND):
-    """The way rules of a land step over the context its layout `made` (transform_layout_rooms.Laid) holds: its catalogue, overlay,
+    """The way rules of a land step over the context its layout `made` (solve.Laid) holds: its catalogue, overlay,
     people, front stairs and land, and a World of its own over the layout it laid out (the stage's own views, the geometry LandLayout
     reads)."""
     return ways_on(tx, made.stage_world(), made.land, made.front, stage)
@@ -106,8 +106,8 @@ def commit_stamp(tx, stage, land_stamp):
 
 
 def relevant_changes(tx, kinds, since):
-    from bake.inputs import ingest
-    return [(kind, key) for kind, key in tx.changed(kinds, since) if ingest.reads_non_fact(kind, key)]
+    from bake.inputs import input_view
+    return [(kind, key) for kind, key in tx.changed(kinds, since) if input_view.reads_non_fact(kind, key)]
 
 
 def decide(store, made, edges, project=None, say=print, outer_run=None, land_stamp=None):
@@ -130,10 +130,11 @@ def decided(tx, ways, sides, project=None, say=print, stage=baked_layout.LAND, o
             way_pieces.put_reads(tx, made.held)
         else:
             ends = checked(ways, made.ends, say, project) if (made.woken or made.gone) else {}
-            update_sides = bool(tx.changed(SIDE_KINDS, state["seen"])) or (bool(sides) and not tx.keys(way_pieces.SIDE))
-            update_ledges = bool(made.woken or made.gone)
+            update_sides = sides is not None and (bool(tx.changed(SIDE_KINDS, state["seen"])) or (bool(sides) and not tx.keys(way_pieces.SIDE)))
+            update_ledges = made.courses is not None and bool(made.woken or made.gone)
             after = way_pieces.put_delta(tx, ends, sides, made.courses, made.held, made.woken, made.gone,
                                          update_sides=update_sides, update_ledges=update_ledges)
+        tx.refresh_index(way_pieces.READS, way_trace.dependencies)
         return kept, made, ends, before, after
     if outer_run is None:
         with code_ran.step(way_pieces.BY) as run:
@@ -146,21 +147,32 @@ def decided(tx, ways, sides, project=None, say=print, stage=baked_layout.LAND, o
     tx.set_step(way_pieces.BY, kept.settle(tx, settle_run))
     moved = {k: after[k] - before.get(k, 0) for k in after}
     by = collections.Counter(end.get("placed_by", "") for own in ends.values() for end in own.values())
-    by.update("side " + str(row.get("kind", "")) for row in sides.values())
+    by.update("side " + str(row.get("kind", "")) for row in (sides or {}).values())
     courses = made.courses or {}
     say("ways on the land: %d rooms decided of %d (%s), %d rooms' ways, %d side ways (%s), %d ledge courses (%d whole); pieces %d changed, "
         "%d the same, %d removed" % (
-            len(made.woken), len(ways.w.catalogue.keys), "code " + kept.why if not kept.fresh() else "per edit", len(ends), len(sides),
+            len(made.woken), len(ways.w.catalogue.keys), "code " + kept.why if not kept.fresh() else "per edit", len(ends), len(sides or {}),
             ", ".join("%s %d" % kv for kv in sorted(by.items())), len(courses), sum(1 for c in courses.values() if c["whole"]),
             moved["changed"], moved["same"], moved["removed"]))
     return made
 
 
+def baked_ways(made):
+    """The layout slice the ways steps (6w, 8s) read through LandLayout: only the 13 ground record keys and 11 layout fields LandLayout reads."""
+    from bake.layout_py import ground_records
+    from bake.layout_py import map_layout as ml
+    state = made.state
+    made.readers.attach(made.world)
+    reads, records = made.views()
+    ml.put(state.layout, "grounds", ground_records.records(reads, state.layout, made.world, None, records.grounds, ground_records.WAY_KEYS))
+    return baked_layout.way_state_of(state.catalogue, state.layout)
+
+
 def laid_out(store, map_folder, land, edges=None, say=print, stage=baked_layout.LAND, mode=STEP):
-    """The layout of land step `mode` on its in/ folder `land` (transform_layout_rooms.land_step, filled and encoded by baked_ways()), put as
-    the `stage` layout pieces. Returns the layout (transform_layout_rooms.Laid), whose context the step's way decisions keep."""
+    """The layout of land step `mode` on its in/ folder `land` (solve.land_step, filled and encoded by baked_ways()), put as
+    the `stage` layout pieces. Returns the layout (solve.Laid), whose context the step's way decisions keep."""
     from bake.inputs import room_reading
-    from bake.layout_rooms import stair_pieces, transform_layout_rooms
+    from bake.layout_rooms import stair_pieces, solve
     from bake.people import people_pieces
     from bake.props import pieces
     from bake.shared import keys as keys_mod
@@ -170,8 +182,8 @@ def laid_out(store, map_folder, land, edges=None, say=print, stage=baked_layout.
         props = pieces.rooms_of(tx)
         people = people_pieces.doc_of(tx)
         front = stair_pieces.ids_of(tx, {k: str(i) for i, k in keys_mod.overlay_keys(room_reading.load(map_folder)).items()})
-    made = transform_layout_rooms.land_step(mode, map_folder, land, props, people, front, edges=edges)
-    state = transform_layout_rooms.baked_ways(made)
+    made = solve.land_step(mode, map_folder, land, props, people, front, edges=edges)
+    state = baked_ways(made)
     counts = put(store, state, stage)
     say("ways on the %s: its layout, %d pieces of %d rooms; %d changed, %d the same, %d removed" % (
         stage, counts["pieces"], len(state.get("room_ids", [])), counts["changed"], counts["same"], counts["removed"]))
@@ -194,10 +206,18 @@ def step(store, map_folder, land=None, say=print, project=None):
         state = tx.step(way_pieces.BY)
         kept = code_ran.Kept.of(tx, way_pieces.BY, state["code"])
         top = baked_layout.Staged(tx, baked_layout.LAND).get(baked_layout.FIELD, baked_layout.STATE)
-        if kept.fresh() and top is not None and top.get("land_stamp") == stamp and tx.keys(way_pieces.READS) and not relevant_changes(tx, kinds, state["seen"]):
+        ready = kept.fresh() and top is not None and top.get("land_stamp") == stamp and bool(tx.live_counts((way_pieces.READS,))[way_pieces.READS])
+        changes = relevant_changes(tx, kinds, state["seen"]) if ready else []
+        if ready and not changes:
             tx.set_step(way_pieces.BY, state["code"])
             say("ways on the land: 0 rooms decided (nothing changed); pieces 0 changed, 0 the same, 0 removed")
             return way_trace.Traced({}, None, set(), {}, set(), False)
+        if ready:
+            from bake.ways import portal
+            with code_ran.step(way_pieces.BY) as run:
+                ways = portal.local(tx, changes, state["seen"], map_folder, land, baked_layout.LAND, say)
+                if ways is not None:
+                    return decided(tx, ways, None, project, say, outer_run=run, land_stamp=stamp)
     with code_ran.step(way_pieces.BY) as run:
         edges = answered_table(store, map_folder)
         made = laid_out(store, map_folder, land, edges, say)
@@ -211,8 +231,8 @@ def main(argv=None):
                                      "pieces (way_end, way_side, ledge_course).")
     parser.add_argument("--map", required=True)
     parser.add_argument("--store", default=None)
-    from bake.layout_rooms import transform_layout_rooms
-    transform_layout_rooms.seeded(argv)
+    from bake.layout_rooms import solve
+    solve.seeded(argv)
     a = parser.parse_args(argv)
     from bake.layout_py import world_surface
     from bake.props import pieces

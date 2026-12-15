@@ -123,9 +123,10 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, knowl
 	site.one_tree = BakedRooms.flag(catalogue, room, "one_tree")
 	site.dial = DistanceDial.numbers(catalogue)
 	site.on_dial = dialled(catalogue, room, site.dial, site.miniature, site.terrain)
-	var placed: Transform3D = RectIndex.room_transform(layout, room)
 	var samples := PackedFloat32Array()
 	site.land = layout.ground.surfaced(room) and layout.ground.has_land()
+	var sample_faces: bool = not site.miniature and layout.ground.has_land() and (site.land or layout.frame_of(room) == MapLayout.WORLD)
+	var placed: Transform3D = RectIndex.room_transform(layout, room) if site.land or sample_faces else Transform3D.IDENTITY
 	if site.land:
 		var frozen: GroundHeight = layout.ground.frozen()
 		site.ground = LandPoints.land_through(frozen, Vector3i.ZERO, placed)
@@ -136,7 +137,7 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, knowl
 		var scale_now: float = site.relief_scale
 		site.ground = func(local: Vector3) -> float:
 			return GroundHeight.room_ground_at(relief_now, edge_now, Vector2(local.x, local.z) * scale_now) if not relief_now.is_empty() else 0.0
-	if not site.miniature and layout.ground.has_land() and (site.land or layout.frame_of(room) == MapLayout.WORLD):
+	if sample_faces:
 		var face_ground: Callable = site.ground if site.land else LandPoints.land_through(layout.ground.frozen(), Vector3i.ZERO, placed)
 		site.face_rises = FeatureDressing.face_rises(face_ground)
 		if not site.land:
@@ -151,8 +152,10 @@ static func of(catalogue: MapCatalogue, overlay: MapOverlay, room: String, knowl
 		"middle": site.keep_outs.middle, "massif": site.massif, "slopes": site.slope_sides, "marsh": site.marsh,
 		"bare": site.bare_rock, "top": site.rock_top, "gnarled": site.gnarled, "one": site.one_tree, "miniature": site.miniature,
 		"features": site.features, "faces": site.face_rises, "dial": site.dial, "on_dial": site.on_dial, "relief": site.relief,
-		"edge": site.edge, "scale": site.relief_scale, "land": site.land, "samples": samples, "placed": placed,
+		"edge": site.edge, "scale": site.relief_scale, "land": site.land, "samples": samples,
 		"falloff": side_facts(site.side_edge), "light": kit_light}
+	if site.land or sample_faces:
+		site.input["placed"] = placed
 	return site
 
 static func dialled(catalogue: MapCatalogue, room: String, numbers: Dictionary, small: bool, floor_terrain: String) -> bool:

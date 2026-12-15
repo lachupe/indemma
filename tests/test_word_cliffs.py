@@ -19,7 +19,7 @@ import numpy as np
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'tools'))
-import word_cliffs as wc  # noqa: E402
+from bake.planes import word_cliffs as wc  # noqa: E402
 
 BOX = {"west": 0, "north": 10}
 RECT = (4.5, 4.5, 1.0, 1.0)

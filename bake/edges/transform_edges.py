@@ -10,7 +10,7 @@ Inputs: the map seed, the shipped hand and reading layers (`entry` pieces), the 
 layout (`layout_room` and `layout_space` pieces, bake/layout_rooms/transform_layout_rooms.py, which runs before this step). One run: the pieces changed
 since the step's cursor become the per-room run's tokens (a room, a cell, a space; a layer section that is no room's, the layout's
 `meta` or a new store or code key: the whole map), and per_room.run() decides again only the records, rooms and frames whose reads hold
-one of them; the rest keep their pieces. Every run puts the whole table read-on-write, so only what really moved changes. The checks
+one of them; the rest keep their pieces. An edit passes updates and deletions to the store together. The checks
 stop the step with nothing put: a face in two records or a side of a room in none (FaceHole), an order that is not the records
 (NotTheEmit), any of bake/edges/checks.py (checks.Problems). The front stairs are the layout step's: the kinds this step put before
 (RETIRED) are removed by its next run.
@@ -22,9 +22,9 @@ import sys
 
 from bake.edges import step as edges
 from bake.edges import edge_pieces
-from bake.inputs import ingest, transform
+from bake.inputs import input_view, transform
 from bake.shared import piece_runner
-from bake.edges import checks, per_room
+from bake.edges import checks, per_room, queued
 from bake.room_rules.room_facts import reads
 from bake.props import pieces
 from bake.room_rules.room_facts.catalogue import Catalogue
@@ -40,6 +40,7 @@ LAYOUT, LAYOUT_SPACE, META, PROPS = "layout_room", "layout_space", "meta", "prop
 INPUTS = ("room", "exit", "cell", "entry", "people", LAYOUT, LAYOUT_SPACE, PROPS)
 OUTPUT = "edge"
 KINDS = per_room.KINDS
+INDEXES = {per_room.READS: iter, per_room.FACTS: queued.dependencies}
 RETIRED = ("front_stair", "edge_rank", "edge_view", "edge_named")
 CALL = "map"
 SIDES = ("west", "north", "east", "south")
@@ -66,12 +67,11 @@ def makers(kind, key, value):
     return (CALL,)
 
 
-reads_piece = ingest.reads_non_fact
+reads_piece = input_view.reads_non_fact
 
 
 def tokens_of(changed, catalogue, tx=None):
     found = set()
-    layouts = None
     for kind, key in changed:
         if kind in ("room", "people", PROPS):
             found.add(key)
@@ -84,9 +84,7 @@ def tokens_of(changed, catalogue, tx=None):
         elif kind == LAYOUT and key != META:
             found.add(key)
         elif kind == "entry":
-            if layouts is None and tx is not None and ingest.space_named(key) is not None:
-                layouts = tx.all(LAYOUT)
-            rooms, space = ingest.entry_targets(tx, key, catalogue, layouts)
+            rooms, space = input_view.entry_targets(tx, key, catalogue)
             if rooms is None:
                 return per_room.ALL
             if space is not None:
@@ -97,43 +95,73 @@ def tokens_of(changed, catalogue, tx=None):
     return found
 
 
-def step_of(tx, got):
-    catalogue = Catalogue.read(RUN["map"])
+def step_of(tx, got, catalogue=None, local=False):
+    catalogue = catalogue or Catalogue.read(RUN["map"])
     ids = catalogue.ids
-    views = tx.all(LAYOUT)
-    if META not in views:
+    meta = tx.get(LAYOUT, META)
+    if meta is None:
         raise NoLayout("edges: the store holds no layout (run bake/layout_rooms/transform_layout_rooms.py first)")
-    meta = views.pop(META) or {}
-    layout = Layout({ids[k]: v for k, v in views.items() if k in ids}, bool(meta.get("paths_drawn", True)), bool(meta.get("has_elevation", False)),
-                    tx.all(LAYOUT_SPACE))
+    if local:
+        from bake.room_rules.room_facts.stored_layout import StoredLayout
+        layout = StoredLayout(tx, catalogue, meta, tx.all(LAYOUT_SPACE))
+    else:
+        layout = Layout({ids[k]: v for k, v in tx.all(LAYOUT).items() if k in ids}, bool(meta.get("paths_drawn", True)),
+                        bool(meta.get("has_elevation", False)), tx.all(LAYOUT_SPACE))
     people = People({ids[k]: [str(v.get("people", "")), str(v.get("by", ""))] for k, v in tx.all("people").items() if k in ids})
     step = edges.Step(catalogue, Overlay.load(catalogue, got.project, props=pieces.rooms_of(tx)), people, layout)
     step.prepare()
     return step
 
 
-def held(tx):
-    return {(kind, key): value for kind in KINDS for key, value in tx.all(kind).items()}
+class Previous(dict):
+    def __init__(self, tx, local):
+        super().__init__()
+        self.tx, self.local = tx, local
+        self.loaded = False
+
+    def get(self, piece, default=None):
+        if not self.loaded and piece not in self:
+            self[piece] = self.tx.get(*piece)
+        return super().get(piece, default)
+
+    def load(self):
+        self.clear()
+        self.update(((kind, key), value) for kind in KINDS for key, value in self.tx.all(kind).items())
+        self.loaded = True
+
+    def readers(self, tokens):
+        return self.tx.readers(per_room.READS, tokens)
 
 
 def changed_since(tx, catalogue):
     from bake.shared import code_ran
     state = tx.step(NAME)
     if not code_ran.Kept.of(tx, NAME, state["code"]).fresh():
-        return per_room.ALL
-    return tokens_of(transform.read_changes(sys.modules[__name__], tx, state["seen"]), catalogue, tx=tx)
+        return per_room.ALL, False
+    changes = transform.read_changes(STEP, tx, state["seen"])
+    local = all(kind not in ("room", "exit", "cell") for kind, key in changes)
+    return tokens_of(changes, catalogue, tx=tx), local
 
 
 def compute(calls, tx, got):
-    step = step_of(tx, got)
-    before = held(tx)
-    changed = changed_since(tx, step.catalogue) if before else per_room.ALL
+    catalogue = Catalogue.read(RUN["map"])
+    changed, local = changed_since(tx, catalogue)
+    step = step_of(tx, got, catalogue, local and changed != per_room.ALL)
+    before = None if changed == per_room.ALL else Previous(tx, local)
     first_run = len(piece_runner.RUNS)
-    made = per_room.run(step, before or None, changed)
+    made = per_room.run(step, before, changed)
+    if hasattr(made, "removed"):
+        direct = {key for key in changed if key in step.catalogue.ids}
+        faces_checked(made.records, direct)
+        print("edges: %d saved pieces requested, %d rooms, %d records, %d frames" %
+              (len(before), len(made.rooms), len(made.records), len(made.frames)))
+        return transform.Delta(made.updates, made.removed)
     checked(step, made.pieces)
     for line in piece_runner.report(per_room.POOL, since=first_run):
         print(line)
-    return made.pieces
+    if not before:
+        return made.pieces
+    return transform.Delta(made.updates, before.keys() - made.pieces.keys())
 
 
 def checked(step, pieces):
@@ -164,12 +192,19 @@ def table_pieces(tx):
 
 
 def export(tx, got, say=print):
+    if not RUN["report"]:
+        say("edges: table in store")
+        return
     pieces = table_pieces(tx)
     if RUN["report"]:
         with open(RUN["report"], "w", encoding="utf-8") as handle:
             handle.write(per_room.report(None, pieces) + "\n")
     say("edges: %d pieces of the table -> store" % len(pieces))
     return len(pieces)
+
+
+STEP = transform.Step(NAME, INPUTS, REACH, all_calls, compute, makers, export,
+                      reads_piece=reads_piece, SKIPPABLE=SKIPPABLE, INDEXES=INDEXES, KINDS=KINDS, RETIRED=RETIRED)
 
 
 def main(argv=None):
@@ -183,7 +218,7 @@ def main(argv=None):
     RUN.update(map=a.map or paths.map_path(), report=a.report)
     store = Store(a.store or store_path())
     try:
-        transform.run(sys.modules[__name__], store, RUN["map"], a.readings, ingest=not a.no_ingest)
+        transform.run(STEP, store, RUN["map"], a.readings, ingest=not a.no_ingest)
     except (edge_pieces.NoRoomKey, NotTheEmit, FaceHole, NoLayout, checks.Problems) as error:
         print("edges: %s; nothing put, no file written" % error, file=sys.stderr)
         return 1

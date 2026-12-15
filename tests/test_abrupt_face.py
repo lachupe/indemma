@@ -54,7 +54,7 @@ class Material(unittest.TestCase):
 
     def test_every_read_family_has_a_face(self):
         sys.path.insert(0, os.path.join(ROOT, "tools"))
-        import land_fields
+        from bake.surface import land_fields
         self.assertEqual(set(af.ROCK_FACE), set(land_fields.ROCK_FAMILY) - {"unknown"})
 
 

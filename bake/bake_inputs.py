@@ -166,11 +166,11 @@ def _hand_sides_sum(project):
 
 
 @code_ran.for_caller
-def input_sums(arguments=None, project=PROJECT):
+def input_sums(arguments=None, project=PROJECT, *, names=None):
     """{input name: sha256} of INPUTS (a folder by its files' sums; a file PART_SUMS names by the part the bake reads) and of
     ARGUMENT_INPUTS named in `arguments` ({name: path or None}; "arg:<name>" in the result). A missing file is "missing"."""
     sums = {}
-    for rel in INPUTS:
+    for rel in INPUTS if names is None else names:
         path = os.path.join(project, rel)
         if rel in PATTERN_SUMS:
             sums[rel] = PATTERN_SUMS[rel](project)

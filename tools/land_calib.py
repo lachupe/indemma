@@ -43,7 +43,7 @@ def run_row(row, doc, rooms):
     if kind == 'patch_edge':
         p = _find(doc['patch'], row['room'])
         edge = bool(p) and row['room'] in {e['room'] for e in p['edge']}
-        from land_patch import density_class
+        from bake.surface.land_patch import density_class
         return edge and density_class(rooms[row['room']]) == row['density'], 'edge %s' % edge
     if kind == 'hill_flank':
         hill = _find(doc['hill'], row['summit'])

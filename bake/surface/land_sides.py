@@ -6,9 +6,9 @@ sides: {letter: {"src": "lc"|"sd-2"|"rr-6", "v": value}} - the first source that
   rr-6  the room's `rises` mark for the side and a `blocked` feature row, when either is there
 A row also carries the room's land shape `form` and rock `rock` with their source (land_world.form_row(), rock_row(); FEAT.289).
 """
-import land_edges
-import land_world
-from land_world import LETTER_OF, form_row, rock_row
+from bake.surface import land_edges
+from bake.surface import land_world
+from bake.surface.land_world import LETTER_OF, form_row, rock_row
 
 
 def lc_sides(room):

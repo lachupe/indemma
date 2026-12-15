@@ -1,14 +1,10 @@
 """The rock the cave shell owns in a frame, and the ways out of a frame (one rule for the shell's rooms, the shell's surround plane and the frame's land)."""
 import numpy as np
 
+from bake.side_pieces.frame_rect import lattice_rect
+
 OUT_SIDES = ("north", "east", "south", "west")
 TAKEN = 0.05
-
-
-def lattice_rect(row):
-    """A row's rectangle on the lattice [west, south, east, north] (side_frames.rect_of())."""
-    w, s = float(row[0]) + 0.5, float(row[1]) + 0.5
-    return (w, s, w + float(row[2]), s + float(row[3]))
 
 
 def shell_rock(rects, shell, order, px, py):

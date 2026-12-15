@@ -317,8 +317,8 @@
     "tools/found_gd/rooms/sky_rule.gd",
     "tools/found_gd/layout/space_rules_finds.gd",
     "tools/found_gd/rooms/wall_kit_rule.gd",
-    "tools/land_trench.py",
-    "tools/land_world.py",
+    "bake/surface/land_trench.py",
+    "bake/surface/land_world.py",
     "bake/props/decide.py",
     "bake/props/contents.py",
     "tools/readings_cloud/find_candidates.py",
@@ -472,7 +472,7 @@
     "bake/side_plan/side_hand.py",
     "bake/side_pieces/side_pieces.py",
     "bake/land/story.py",
-    "tools/world_bake.py"
+    "bake/world_bake.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -620,6 +620,37 @@
    "state": "settled"
   },
   {
+   "id": "side_pieces.layout",
+   "sees": "which sides the exported pieces cover, which tiles contain each side, the wall heights and the stretches available to wall art before live layout exclusions",
+   "stage": "3 bake Python",
+   "owner": "bake/side_pieces/side_frames.py:side_index",
+   "record": "data/world/side_pieces.bin#side_index",
+   "readers": [
+    "src/runtime/rooms/side_pieces.gd",
+    "src/runtime/rooms/room_build.gd",
+    "src/runtime/rooms/prop_wall_art.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "(_mark_closed|_index_span|BAKED_WAY_GAP|kit_storeys)",
+     "paths": [
+      "src/runtime/rooms/*.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.108"
+    }
+   ],
+   "guards": [
+    "tests/test_side_frames.py",
+    "tests/side_draw_smoke.gd"
+   ],
+   "drawn_check": "tests/side_draw_smoke.gd checks each record against the room index and draws the wall modules whose shared stretches a prop reads",
+   "ticket": "PERF.108",
+   "state": "settled"
+  },
+  {
    "id": "side_pieces.drawn_edges",
    "sees": "which edges of the bake's side pieces the game draws (SidePieces.closed): every edge the edge table calls no closed course, void, opening or drawn way left out, and a closed side off the land or an opening no single frame frames; judged on the main thread on the layout as it stands (its version), never on the loader's thread: there the file is only read ahead (SidePieces.read_ahead(), PERF.54, FIX.947)",
    "stage": "game runtime",
@@ -704,7 +735,7 @@
     "bake/water/water_bake.py",
     "bake/side_pieces/frame_land.py",
     "bake/surface/surface_io.py",
-    "tools/room_planes.py"
+    "bake/planes/room_planes.py"
    ],
    "mirrors": [],
    "forbid": [],
@@ -722,8 +753,8 @@
    "owner": "bake/surface/surface_plates.py:terrace_steps",
    "record": "data/world/surface.json terraces[].steps (and `held`); data/world/heights.json rooms[].floor; surface.json plates[].f",
    "readers": [
-    "tools/room_planes.py",
-    "tools/planes_faces_stage.py"
+    "bake/planes/room_planes.py",
+    "bake/planes/planes_faces_stage.py"
    ],
    "mirrors": [],
    "forbid": [],
@@ -741,7 +772,7 @@
    "sees": "a hand cliff line's step: the land past its side stands its way (up or down) by its height",
    "stage": "3 bake Python",
    "owner": "bake/side_plan/side_hand.py:face_lines",
-   "record": "data/overlays/sides_hand.json lines[].way, by_at_least (written by tools/side_kinds.py add_line()); heights.json story.guarantees kind hand_face_line",
+   "record": "data/overlays/sides_hand.json lines[].way, by_at_least (written by bake/planes/side_kinds.py add_line()); heights.json story.guarantees kind hand_face_line",
    "readers": [
     "bake/land/room_heights.py",
     "bake/land/story.py",
@@ -1947,7 +1978,7 @@
    "owner": "bake/shared/sea_cells.py:touches_sea",
    "record": "Reduced on lookup from sea_mask.bin, produced by bake/land/sea.py, at the resolution of the world's classes raster",
    "readers": [
-    "tools/side_kinds.py:read_water",
+    "bake/planes/side_kinds.py:read_water",
     "bake/planes/planes_faces.py:_map_reach_rooms",
     "bake/side_pieces/frame_land.py:sea_fronts",
     "bake/side_pieces/frame_land.py:world_kinds"
@@ -1957,7 +1988,7 @@
     {
      "pattern": "[\"']sea_mask\\.(bin|json)[\"']",
      "paths": [
-      "tools/side_kinds.py",
+      "bake/planes/side_kinds.py",
       "bake/planes/planes_faces.py",
       "bake/side_pieces/frame_land.py"
      ],
@@ -2360,7 +2391,7 @@
     "bake/side_pieces/way_clear.py",
     "bake/side_pieces/side_small.py",
     "tools/pieces_hang.py",
-    "tools/world_bake.py"
+    "bake/world_bake.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -2387,7 +2418,7 @@
    "owner": "bake/ways/ledge_course.py:ledge_whole",
    "record": "ledge_course pieces, field whole (bake/ways/ledge_courses.py, put by bake/ways/way_pieces.py in release step 6w)",
    "readers": [
-    "tools/world_bake.py:ledges_of",
+    "bake/world_bake.py:ledges_of",
     "bake/tools/verify.py:planned_courses"
    ],
    "mirrors": [],
@@ -2787,7 +2818,6 @@
       "bake/side_pieces/side_kits.py",
       "src/runtime/rooms/map_roof.gd",
       "src/runtime/rooms/portal_icon.gd",
-      "src/runtime/rooms/prop_wall_art.gd",
       "src/runtime/rooms/room_build.gd",
       "src/runtime/rooms/smial.gd",
       "src/runtime/rooms/smial_model.gd"
@@ -3033,8 +3063,8 @@
       "bake/land/fine.py",
       "bake/land/hand.py",
       "bake/land/fine_stage.py",
-      "tools/room_planes.py",
-      "tools/planes_join.py"
+      "bake/planes/room_planes.py",
+      "bake/planes/planes_join.py"
      ],
      "allow": [],
      "known": [],
@@ -3194,8 +3224,7 @@
       "bake/layout_py/map_layout.py"
      ],
      "known": [
-      "bake/side_pieces/city_ring.py",
-      "bake/side_pieces/side_frames.py"
+      "bake/side_pieces/city_ring.py"
      ],
      "removed_by": "FIX.800 step 8 with FIX.798 step 4"
     },
@@ -3422,6 +3451,9 @@
    "owner": "data/vocab/terrain_kinds.json",
    "record": "data/vocab/terrain_kinds.json (water, water_and_under, water_still, open_water, water_deep_and_under)",
    "readers": [
+    "bake/cave_shell/frame_rule.py",
+    "bake/surface/land_looks.py",
+    "bake/surface/land_trench.py",
     "bake/shared/vocab.py",
     "src/shared/core/vocab.gd"
    ],
@@ -3439,7 +3471,6 @@
       "src/runtime/ground/drawn_ground.gd"
      ],
      "known": [
-      "bake/cave_shell/rooms.py",
       "bake/side_pieces/city_ring.py",
       "bake/coarse_plan/plan_world.py",
       "bake/surface/cover_stage.py",
@@ -3455,8 +3486,6 @@
       "tools/found_gd/ground/water_flow.gd",
       "tools/found_gd/edges/door_look.gd",
       "tools/arrow_census.py",
-      "tools/land_looks.py",
-      "tools/land_trench.py",
       "tools/proofreading_rules.py",
       "tools/readings_dryrun_heights.py",
       "tools/readings_land.py",
@@ -5615,6 +5644,40 @@
    "state": "settled"
   },
   {
+   "id": "prop.static_slots",
+   "sees": "the pinned pose or ordered approach and corner candidates for a prop before occupancy, spacing, support and visibility checks",
+   "stage": "bake",
+   "owner": "bake/room_tiles/room_emit.gd:prop_plan",
+   "record": "Step 8t stores the plan in the room tile ground record and hashes it into that room's stamp. The same producer computes candidates on demand for missing records or changed geometry, openings, anchor edits and random state.",
+   "readers": [
+    "src/shared/rooms/prop_plan.gd",
+    "src/shared/rooms/room_sink.gd",
+    "src/runtime/rooms/map_terrain.gd",
+    "src/runtime/rooms/map_props.gd",
+    "src/runtime/rooms/prop_slots.gd"
+   ],
+   "mirrors": [],
+   "forbid": [
+    {
+     "pattern": "static func approach_slots|:props-v2:",
+     "paths": [
+      "src/runtime/rooms/prop_slots.gd",
+      "src/runtime/rooms/map_props.gd"
+     ],
+     "allow": [],
+     "known": [],
+     "removed_by": "PERF.36 moved the seed and approach rule to the shared producer"
+    }
+   ],
+   "guards": [
+    "tests/room_tiles_smoke.gd",
+    "tests/room_tiles_map_smoke.gd"
+   ],
+   "drawn_check": "tests/room_tiles_smoke.gd checks actual PropSlots.find_slot results after a room tile round trip, with occupied space, an edited corner and a changed opening",
+   "ticket": "PERF.36",
+   "state": "open"
+  },
+  {
    "id": "prop.wall_seat",
    "sees": "where a thing at a wall stands in a cave shell's room: on its rock, its keep off it, or nowhere where the rock fills the wall's line (never inside the rock)",
    "stage": "runtime props",
@@ -6101,7 +6164,7 @@
     "bake/planes/building_fronts.py",
     "bake/props/decide.py",
     "tools/house_waves.py",
-    "tools/world_bake.py:hold_people",
+    "bake/world_bake.py:hold_people",
     "bake/recipe.py:inputs",
     "tools/found_gd/rooms/place_people.gd",
     "tools/found_gd/rooms/room_look.gd:resolve_body",
@@ -6209,10 +6272,10 @@
    "record": "data/world/reading_facts.json facts",
    "readers": [
     "bake/land/readings.py:read_reading_facts",
-    "tools/world_bake.py",
+    "bake/world_bake.py",
     "bake/land/room_heights.py",
-    "tools/room_planes.py",
-    "tools/planes_faces_stage.py"
+    "bake/planes/room_planes.py",
+    "bake/planes/planes_faces_stage.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -7636,7 +7699,7 @@
     "tools/found_gd/layout/room_layout.gd",
     "bake/layout_py/land_input.py",
     "bake/ways/way_records.py",
-    "tools/world_bake.py"
+    "bake/world_bake.py"
    ],
    "mirrors": [],
    "forbid": [
@@ -8644,9 +8707,9 @@
     "bake/surface/surface_bake.py",
     "bake/mountain/field.py",
     "bake/paint/paint_stage.py",
-    "tools/world_bake.py",
-    "tools/planes_faces_stage.py",
-    "tools/room_planes.py",
+    "bake/world_bake.py",
+    "bake/planes/planes_faces_stage.py",
+    "bake/planes/room_planes.py",
     "bake/planes/face_kinds.py"
    ],
    "mirrors": [],
@@ -8707,7 +8770,7 @@
    "owner": "bake/land/solve_regions.py:window_keys",
    "record": "the bake store's pieces of kind solve_regions.<stage>.<pass>.window; no shipped file",
    "readers": [
-    "tools/world_bake.py",
+    "bake/world_bake.py",
     "bake/inputs/hand_layers.py",
     "bake/land/story.py",
     "bake/land/water_falls.py",
@@ -11286,7 +11349,7 @@
    "sees": "the land surface rasters and binary variant tables stored as piece kinds land_surface.land (stage 1, 17 files) and land_surface.world (stage 2 preview, with ledges.var when present), decoded through godot_variant.whole_numbers so store and folder reads produce identical number types",
    "stage": "5 land",
    "owner": "bake/shared/land_surface_pieces.py:put_folder",
-   "record": "store kinds land_surface.land (written by tools/world_bake.py at step 5) and land_surface.world (written by bake/shared/land_surface_pieces.py CLI in tools/preview_bake.sh)",
+   "record": "store kinds land_surface.land (written by bake/world_bake.py at step 5) and land_surface.world (written by bake/shared/land_surface_pieces.py CLI in tools/preview_bake.sh)",
    "readers": [
     "bake/edge_land/transform_edge_land.py",
     "bake/layout/land_layout.py",

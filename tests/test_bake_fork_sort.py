@@ -16,7 +16,7 @@ ROOT = os.path.join(os.path.dirname(__file__), "..")
 SCRIPT = """
 import os, sys
 sys.path.insert(0, %r)
-import world_bake
+from bake import world_bake
 import numpy as np
 a = np.random.default_rng(1).integers(0, 1 << 30, 5_000_000)
 np.sort(a)

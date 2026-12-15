@@ -96,7 +96,7 @@ def as_worker(parent):
 
 
 class Dirty:
-    def __init__(self, step, input_kinds, store=None, own_line=False):
+    def __init__(self, step, input_kinds, store=None, own_line=False, *, calculation=None):
         from bake.shared import manifest
         self.step, self.input_kinds, self.own_line = step, list(input_kinds), own_line
         store_mod._note("s", step)
@@ -109,7 +109,7 @@ class Dirty:
         seq = db.execute("SELECT value FROM meta WHERE name='seq'").fetchone()
         self.read_seq = int(seq[0]) if seq else 0
         self._read = Tx(db, 0)
-        self.run = code_ran.step(step)
+        self.run = code_ran.step(step, calculation=calculation) if calculation else code_ran.step(step)
         self.run.__enter__()
         self._ended = weakref.finalize(self, self.run.__exit__, None, None, None)
         try:
@@ -167,6 +167,10 @@ class Dirty:
 
     def get_bytes(self, kind, key):
         return self._read.get_bytes(kind, key)
+
+    def readers(self, kind, tokens):
+        """Readers or members at the last completed run, before this run's pending writes and checkpoints."""
+        return self._read.readers(kind, tokens)
 
     def all_bytes(self, kind):
         return self._read.all_bytes(kind)
@@ -244,11 +248,14 @@ class Dirty:
             self._held.get(kind, set()).discard(key)
         return True
 
-    def done(self):
+    def done(self, *, indexes=None):
         """Puts, removals and the cursor in one transaction, the hold ended; returns {"changed", "same", "removed"} of the run (its
         checkpoints' too)."""
         with self.store.tx() as tx:
             self._write(tx)
+            for kind, select in (indexes or {}).items():
+                self._owned(kind, "")
+                tx.refresh_index(kind, select, rebuild=self.all)
             self._end()
             state = self.code.settle(tx, self.run)
             final = state.partition("|")[0]

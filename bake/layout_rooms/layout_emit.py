@@ -350,11 +350,11 @@ class Emit:
                 view[name] = self.field(rid, name)
         return view
 
-    def rooms(self):
+    def rooms(self, only=None):
         layout = self.layout
         ml.build_incoming(layout)
         rooms, spaces = {}, {}
-        for key in self.catalogue.rooms:
+        for key in self.catalogue.rooms if only is None else only:
             rid = str(key)
             rooms[rid] = self.room_of(rid)
             frame = ml.frame_of(layout, rid)

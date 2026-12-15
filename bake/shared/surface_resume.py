@@ -58,8 +58,10 @@ class StoreKeep(NamedTuple):
         return self._replace(slot=name)
 
     def load(self, key, parts=None, say=None):
-        from bake.shared import code_ran, paths, reads
+        from bake.shared import code_ran, common, paths, reads
         from bake.shared.store import NoStore, Store
+        if not self.fixed and common.env("MUME_BAKE_CALL_CACHE") == "off":
+            return None
         kind = self.kind()
         path = self.store_path or paths.bake_store()
         try:

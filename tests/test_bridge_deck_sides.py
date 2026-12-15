@@ -49,7 +49,7 @@ class HandLinesOnTheParapet(unittest.TestCase):
     def test_a_line_along_the_deck_is_refused(self):
         import sys
         sys.path.insert(0, os.path.join(ROOT, "tools"))
-        import side_kinds
+        from bake.planes import side_kinds
         mm, bridges = self.mm(), {"8537", "9000"}
         hand = {"cliff": {"sides": ["8537 east", "8504 north"]}, "ends": {"sides": ["8537 north"]}, "far": {"sides": ["9000 south"]}}
         self.assertEqual(side_kinds.parapet_lines(mm, hand, bridges), [("cliff", "8537 east"), ("far", "9000 south")])

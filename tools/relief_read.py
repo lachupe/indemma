@@ -43,6 +43,7 @@ from bake.inputs import overlay_layer  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402
 from bake.shared.common import log  # noqa: E402
 from bake.land import knowledge
+from bake.land.relief import restamp
 from bake.shared import mapxml, vocab  # noqa: E402
 import vocab_directions as ways  # noqa: E402
 
@@ -583,7 +584,7 @@ def gaussian(grid, sigma):
 def bake_heightmap(map_path, arda, spaces_path, recipe_path, found_path=None, allow_stale=False):
     """The bake's heightmap over its whole box, in world units at its texels: the Arda stage the bake runs (arda_cache.prepared(), through
     the same spaces, found.json and positions as bake.land.read_stage()), its `level` through the height curve (arda.heights_of())."""
-    import world_bake as wb
+    from bake import world_bake as wb
     from bake.land import arda_cache
     from bake.land.arda import heights_of
     with open(recipe_path) as handle:
@@ -604,7 +605,7 @@ def bake_channel(map_path, spaces_path, recipe_path):
     """The bake's channel over the whole map (world_bake.channel_flows(), imported read-only), as [(upstream room,
     downstream room)] by map id: MMapper's FLOW exits and the unflagged water the bake joins to them, between the
     rooms the bake stands on the land (level 0, the map's main body, no room of a client's space)."""
-    import world_bake as wb
+    from bake import world_bake as wb
     with open(recipe_path) as handle:
         recipe = json.load(handle)
     rooms = wb.read_map(map_path)
@@ -2789,32 +2790,6 @@ def take_readings(found, rooms, by_key):
     return kept, refused
 
 
-def restamp(reading, recipe, file, sha, known, masks, store_file=None):
-    """The reading at `reading` stamped with the map digest `sha` of `file` and put into the piece store as kind `relief` (keyed by its
-    area, writer `relief`), where its area is one of the area masks `masks` (step 1m's pieces) and knowledge.relief_problem() finds nothing
-    against `recipe`'s relief_with for it and this map's rooms `known`; None when put, else why not."""
-    with open(reading, encoding="utf-8") as handle:
-        data = json.load(handle)
-    area = data.get("area")
-    problem = (knowledge.relief_area_problem(data, reading, masks, "the area masks (release step 1m)")
-               or ("" if masks[area].get("ok", True) else "%s: %s" % (area, masks[area].get("message", "faulty")))
-               or knowledge.relief_problem(data, reading, area, known, knowledge.layer_settings(recipe, area)["relief_with"]))
-    if problem:
-        return problem
-    data.setdefault("inputs", {})["map"] = {"file": file, "sha1": sha}
-    from bake.shared import step_pieces
-    from bake.shared.store import Store, store_path
-    store = Store(store_file or store_path())
-    try:
-        with store.tx() as tx:
-            changed = step_pieces.put_sections(tx, step_pieces.RELIEF, {area: data}, "relief")
-    finally:
-        store.close()
-    log("relief %s: the map's digest %s, %d rooms and %d ring rooms of this map (%d changed)" % (
-        area, sha[:12], len(data.get("rooms", {})), len(data.get("ring", [])), changed))
-    return None
-
-
 def write_json(data, path):
     """Compact but readable: one line per room, exit, cue and climb."""
     def line(value):
@@ -2960,7 +2935,7 @@ def main(argv=None):
         params[name] = None if value in ("none", "None") else float(value)
     map_path = args.map
     if map_path is None:
-        import world_bake
+        from bake import world_bake
         map_path = world_bake.default_map()
     rooms = load_map(map_path)
     key_of = room_keys.overlay_keys(rooms)

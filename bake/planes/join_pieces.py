@@ -107,10 +107,10 @@ def solved_planes(solve, tables, keep, inputs, descs, hold, side_facts, say=prin
     where the content digest of every argument (content_digest(); of `inputs` the fields the solve reads: it reads them through the
     constraints, which read no constraint_pieces.NOT_READ field, the ledges), the planes' tuning and the stage's code key is equal: this stage's own from the last
     run, else the base step's (stage 2 reads stage 1's: the same solve when the notch left its inputs alone). The piece holds what the solve
-    leaves: its planes, its report, and the tables `tables` (room_planes.solve_tables(): {name: the table solve() fills}). `solve`:
+    leaves: its planes, its report and the tables returned with the solution. `solve`:
     room_planes.solve. `keep` None (no store): solved as always."""
     if not (keep or {}).get("store"):
-        return solve(inputs, descs, hold, side_facts, say, **kw)
+        return solve(inputs, descs, hold, side_facts, say, result=tables, **kw)
     from bake.shared.grid import TUNING
     from bake.surface.constraint_pieces import NOT_READ
     read = {k: v for k, v in inputs.items() if k not in NOT_READ}
@@ -125,15 +125,11 @@ def solved_planes(solve, tables, keep, inputs, descs, hold, side_facts, say=prin
             if data is not None:
                 was = pickle.loads(zlib.decompress(data[DIGEST:])).get("parts") or {}
                 say("room planes: not the base's solve: %s differ" % ", ".join(k for k in sorted(parts) if was.get(k) != parts[k]))
-        planes = solve(inputs, descs, hold, side_facts, say, **kw)
-        pieces.put("all", dig, {"planes": planes, "report": solve.report, "globals": dict(tables), "parts": parts})
+        planes = solve(inputs, descs, hold, side_facts, say, result=tables, **kw)
+        pieces.put("all", dig, {"planes": planes, "result": tables, "parts": parts})
     else:
         planes = got["planes"]
-        solve.report = got["report"]
-        for name, value in got["globals"].items():
-            table = tables[name]
-            table.clear()
-            table.update(value)
+        tables.update(got["result"])
         say("room planes: the solve read back from the store (its inputs byte-equal)")
     say("room planes: piece %s" % pieces.done())
     return planes

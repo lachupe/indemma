@@ -21,6 +21,24 @@ class Store(unittest.TestCase):
         self.store.close()
         self.tmp.cleanup()
 
+    def test_field_history_survives_rollback_and_untracked_writes_wake_every_reader(self):
+        with self.store.tx() as tx:
+            tx.put("r", "key", {"position": 2}, "map", fields=True)
+            first = tx.seq
+        with self.assertRaises(InterruptedError), self.store.tx() as tx:
+            tx.put("r", "key", {"sky": "open"}, "map", fields=True)
+            raise InterruptedError()
+        with self.store.tx() as tx:
+            tx.put("r", "key", {"position": 3}, "map", fields=True)
+            self.assertFalse(tx.affects("r", "key", first, ("sky",)))
+            self.assertTrue(tx.affects("r", "key", first, ("position",)))
+        with self.store.tx() as tx:
+            tx.put("r", "key", {"sky": "roofed"}, "map")
+            self.assertTrue(tx.affects("r", "key", first, ("sky",)))
+        with self.store.tx() as tx:
+            tx.put("r", "key", {"sky": "roofed", "position": 4}, "map", fields=True)
+            self.assertTrue(tx.affects("r", "key", first, ("sky",)))
+
     def test_an_equal_put_moves_no_seq(self):
         with self.store.tx() as tx:
             self.assertTrue(tx.put("room", "mume:1", {"b": 1, "a": {2, 1}}, "t"))

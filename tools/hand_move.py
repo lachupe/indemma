@@ -306,7 +306,7 @@ def act(root: str, found: list[Tie], choices: dict[str, str], vector, evidence: 
                 written.append(path)
     sides = [tie.ref[1] for tie in found if tie.id.startswith("side:") and choices[tie.id] == "drop"]
     if sides:
-        import side_kinds  # noqa: PLC0415
+        from bake.planes import side_kinds  # noqa: PLC0415
         path = os.path.join(root, *OVERLAYS, "sides_hand.json")
         side_kinds.drop_sides(path, set(sides), evidence)
         written.append(path)
