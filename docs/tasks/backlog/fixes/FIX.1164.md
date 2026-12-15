@@ -7,9 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "c671946c8cf0 2026-12-15"
-stage: "shots"
+stage: "live"
 branch: "fix/sound-pool-dec15"
-stage_note: "landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+stage_note: "Landed in 0e9b5ae260. Listen for incoming spell direction and impact, alerts during busy combat, and silence after cancelled casts. Listening remains open."
 ---
 
 # FIX.1164 — Sound: Cancel delayed voices and expire them on schedule
@@ -42,4 +42,4 @@ A cancelled delayed gather still started. Delay was added twice to the lifetime.
 ShotVoices schedules starts and deadlines on one clock. It drops a cancelled reservation immediately,
 tracks cooldowns separately from pending voices and clears both on stop. New tests cross the start and end
 in one tick, cancel a staggered gather and replace a pending lower-priority copy.
-The combat audio smoke passed 106 checks. Next action is the combined gate and coordinator handoff. Live listening remains open.
+The combat audio smoke passed 106 checks. The combined gate passed and the fix landed in `0e9b5ae260`. Live listening remains open.

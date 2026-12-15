@@ -1,15 +1,13 @@
 ---
 id: "FIX.1167"
 kind: "fix"
-status: "needs-verification"
+status: "done"
 priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "677e43bdc576 2026-12-15"
-stage: "shots"
-branch: "land/runtime-b815e2df90e3"
-stage_note: "landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+proven: "19827fe5294c 2026-12-15 test_gate_syntax.py,test_py_tests.py,test_status_board.py,test_status_messages.py,test_status_store.py"
 ---
 
 # FIX.1167 — Keep simulated main failures in gate tests off the live coordinator board
@@ -48,4 +46,7 @@ and makes `status_store.live` true even for the synthetic repository. Alert `3de
 The original gate failed four modules when the service identity overrode simulated actors.
 Commit `c339b4e98a` isolates the board and identities in the Python runner. The parent job retains its
 identity. All four modules and the runner regression passed in `proof-fixture-b815e2df90e3`.
-Verify the full integration gate and check the board for synthetic notifications.
+The integration gate at `19827fe5294c` passed 238 Python modules and 12 Godot tests.
+The last simulated alert came from the old run at 11:36 UTC. None appeared during the corrected
+landing fixture tests. The combined landing included player code, so the landing stage check
+was applied to the runner change from `96afe0c1e8` through the same gate to record its proof.

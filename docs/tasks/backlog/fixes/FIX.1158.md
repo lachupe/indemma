@@ -7,9 +7,9 @@ area: "fix"
 renamed_from: []
 owner: "unassigned"
 landed: "2ce6f891df41 2026-12-15"
-stage: "shots"
+stage: "live"
 branch: "fix/sound-pool-dec15"
-stage_note: "landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+stage_note: "Landed in 0e9b5ae260. Listen for incoming spell direction and impact, alerts during busy combat, and silence after cancelled casts. Listening remains open."
 ---
 
 # FIX.1158 — Sound: keep the caster and target distinct for incoming spell direction and impact
@@ -44,4 +44,4 @@ those facts without querying a player node or retaining a second history of proj
 Incoming hits carry a thump. Self casts and beneficial affects do not. Unknown origins stay centred.
 The spell shots smoke passed 108 checks including ten combat-feed cases in full and off modes.
 The ownership check caught a CombatFeed reference in FxPlayer. CombatDirector now supplies both
-roles and the effects layer only carries them. All 30 ownership tests passed after the move. Repeat the gate with the playback changes. Live listening remains unverified.
+roles and the effects layer only carries them. All 30 ownership tests passed after the move. The combined gate passed and the fix landed in `0e9b5ae260`. Live listening remains open.

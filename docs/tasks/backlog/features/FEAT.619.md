@@ -9,7 +9,7 @@ owner: "unassigned"
 landed: "91001b94b674 2026-12-15"
 stage: "shots"
 branch: "feat/player-defaults"
-stage_note: "landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
+stage_note: "Landed in 0e9b5ae260. Check starter controls and the bindings editor, then verify imports, rebinding, reset and the real clipboard in play."
 ---
 
 # FEAT.619 — Ship neutral starter aliases and bindings, keep personal files importable and let players rebind fixed inputs
