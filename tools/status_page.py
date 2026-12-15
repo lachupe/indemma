@@ -179,6 +179,10 @@ time, .number { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .send { position: sticky; top: 7.5rem; display: grid; gap: .5rem; padding: .7rem; background: var(--wash);
   border: 1px solid var(--line); border-radius: 8px; }
 .send label { display: grid; gap: .15rem; font-size: .82rem; font-weight: 600; color: var(--muted); }
+.slot-list {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.5rem;margin:.5rem 0}
+.slot-list div {border:1px solid var(--line);border-radius:6px;padding:.5rem;overflow-wrap:anywhere}
+.slot-list .occupied {background:var(--action-bg);color:var(--action)}
+#queue-capacity p {margin:.45rem 0;overflow-wrap:anywhere}
 .send .request-toggle { display: flex; align-items: center; gap: .5rem; min-height: 2.5rem; font-weight: 400; cursor: pointer; }
 .send .request-toggle input { flex: none; width: 1rem; height: 1rem; margin: 0; cursor: pointer; }
 .send .two { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
@@ -600,17 +604,19 @@ def machines(board: dict, now: datetime.datetime) -> str:
             waiting = f', {slots["waiting"]} waiting for one' if slots.get("waiting") else ""
             use = f"{occupied} of {limit} slots" if limit and occupied is not None else "occupancy unavailable"
             out.append(meter("Slots", occupied / limit * 100 if limit and occupied is not None else None, use + waiting))
+        jobs, background = status_board.job_groups(one.get("jobs", []))
         inside = [f'<div class="busy-line"><b>{e(g["kind"])}</b> {e(g["folder"])} <span class="dim">{e(g["what"])} · {g["minutes"]} min · {g["gb"]} GB</span></div>'
                   for g in godots]
         inside += [f'<div class="busy-line"><b>holds a slot</b> {h["minutes"]} min, {h["gb"]} GB · <span class="dim">{e(h["what"])}</span></div>'
                    for h in holders]
         inside += [f'<div class="busy-line"><b>{"waiting" if j.get("waiting") else "job"}</b> {e(j["name"])} <span class="dim">{j["minutes"]} min · {e(j.get("what", ""))}</span></div>'
-                   for j in one.get("jobs", [])]
+                   for j in jobs]
+        inside += [f'<div class="busy-line"><b>Background</b> {e(j["description"])}</div>' for j in background]
         inside += [f'<div class="busy-line"><b>package</b> {e(one["package"])}</div>'] if one.get("package") else []
         inside += [f'<div class="busy-line"><b>queue</b> {e(line)}</div>' for line in one.get("queue", [])]
         inside += [f'<div class="busy-line"><b>worktree</b> {e(w["name"])} <span class="dim">{e(w.get("branch", "?"))} · {w["dirty"]} changed file(s)</span></div>'
                    for w in one.get("worktrees", []) if w.get("dirty")]
-        out.append(f'<details id="{key("machine", one["machine"])}"><summary class="dim">{len(godots)} Godot processes, {len(one.get("jobs", []))} jobs, '
+        out.append(f'<details id="{key("machine", one["machine"])}"><summary class="dim">{len(godots)} Godot processes, {len(jobs)} jobs, '
                    f'{len(one.get("queue", []))} queued{", a package" if one.get("package") else ""}</summary>{"".join(inside) or "nothing running"}</details>')
         out.append("</div>")
     if not board["machines"]:
@@ -775,6 +781,84 @@ def run_history(board: dict) -> str:
     return "".join(out) + "</section>"
 
 
+def duration(seconds):
+    minutes, seconds = divmod(max(0, int(seconds)), 60)
+    if minutes < 1:
+        return f"{seconds}s"
+    if minutes < 60:
+        return f"{minutes}m {seconds:02d}s"
+    hours, minutes = divmod(minutes, 60)
+    return f"{hours}h {minutes:02d}m"
+
+
+def slot_view(machine):
+    slots = machine.get("slots") or {}
+    limit, used = slots.get("limit"), slots.get("occupied")
+    if limit is None or used is None:
+        return '<p class="dim">Godot slot usage unavailable</p>'
+    held = slots.get("held", [])
+    holders = {h["slot"]: h for h in slots.get("holders", []) if "slot" in h}
+    out = [f'<p><b>Godot · {max(0, limit-used)} open · {used} occupied</b> · {slots.get("waiting", 0)} waiting</p>']
+    if "held" in slots:
+        out.append('<div class="slot-list">')
+        for index in sorted(set(range(limit)) | set(held)):
+            if index not in held:
+                out.append(f'<div>Slot {index+1} · Open</div>')
+                continue
+            holder = holders.get(index)
+            detail = (f'{e(holder["what"])} · {duration(holder["seconds"])} running' if holder
+                      else e(machine.get("package") or "Reserved · command unavailable"))
+            out.append(f'<div class="occupied"><b>Slot {index+1} · Occupied</b><br>{detail}</div>')
+        out.append("</div>")
+    for waiter in slots.get("waiters", []):
+        out.append(f'<p>Waiting {duration(waiter["seconds"])} · {e(waiter["what"])}</p>')
+    if slots.get("waiting") and used < limit:
+        out.append('<p class="dim">Open slots can still be waiting on memory, load or a package reservation.</p>')
+    return "".join(out)
+
+
+def resources(board, now):
+    out = ['<section id="queue-capacity"><h2>Slots and wait times</h2>']
+    for machine in board["machines"]:
+        if not status_board.live_machine(machine, now):
+            continue
+        out.append(f'<h3>{e(machine["machine"])} · sampled {elapsed(status_store.moment(machine["at"]), now)}</h3>')
+        out.append(slot_view(machine))
+        _, background = status_board.job_groups(machine.get("jobs", []))
+        if background:
+            out.append(f'<details><summary>Background services ({len(background)})</summary>')
+            for job in background:
+                out.append(f'<p>{e(job["description"])} · {e(job["name"])} · up {duration(job["minutes"]*60)}</p>')
+            out.append("</details>")
+    data = board.get("workers")
+    if data:
+        now_s = now.timestamp()
+        managed = [j for j in data["jobs"] if j["state"] in status_workers.ACTIVE]
+        waiting = [j for j in data["jobs"] if j["state"] == "queued"]
+        used = len(managed) + data.get("external", 0)
+        limit = data["settings"]["limit"]
+        out.append(f'<p><b>Workers · {max(0, limit-used)} open · {used} active</b> · limit {limit} · {len(waiting)} waiting · <a href="#workers">Controls</a></p>')
+        if data.get("external"):
+            jobs = {j["name"]: j for m in board["machines"] if status_board.live_machine(m, now)
+                    for j in m.get("jobs", [])}
+            for session in status_workers.external_workers(board["machines"], now).values():
+                topic = ", ".join(session.get("topics", [])) or session["id"][:8]
+                tasks = []
+                for name in session.get("observed_jobs", []):
+                    if name in jobs:
+                        job = jobs[name]
+                        state = "waiting" if job.get("waiting") else "running"
+                        tasks.append(f'{name} · {state} {duration(job.get("run_seconds", job["minutes"]*60))}')
+                detail = ", ".join(tasks) or session.get("doing") or "No job reported"
+                out.append(f'<p>External worker · {e(topic)} · {e(session.get("harness", ""))} · {e(detail)}</p>')
+        for job in managed + waiting:
+            wait = job["state"] == "queued"
+            age = duration(now_s - job["queued" if wait else "started"])
+            detail = job.get("hold") or data.get("reason", "") if wait else job["provider"]
+            out.append(f'<p>{e(job["topic"])} · {e(job["ticket"])} · {"Waiting" if wait else "Running"} {age} · {e(detail)}</p>')
+    return "".join(out) + "</section>"
+
+
 def glass(board: dict, now: datetime.datetime) -> str:
     found = status_board.queue(board, now)
     out = ['<section id="landing"><div class="section-head"><h2>Landings and queue</h2></div>']
@@ -796,6 +880,12 @@ def glass(board: dict, now: datetime.datetime) -> str:
             when = status_board.span(one["hours"])
             if part == "landed":
                 when += " ago"
+            elif part == "waiting":
+                when = "Waiting " + duration(one["hours"] * 3600)
+            else:
+                when = "Running " + duration(one["hours"] * 3600)
+                if one.get("wait_seconds"):
+                    when += " · waited " + duration(one["wait_seconds"])
             out.append(f'<tr class="{e(one["kind"])}"><td class="dim">{e(when)}</td><td><b>{e(one["what"])}</b>{link}'
                        f'<div class="dim">{e(" · ".join(context))}</div></td></tr>')
         out.append('</tbody></table></div>' if entries else '<p class="dim">None</p>')
@@ -1086,7 +1176,7 @@ def page(board: dict, now: datetime.datetime, rows: int = 12, collected: datetim
         "journal": [status_worker_ui.journal(board)],
         "acceptance": [acceptance(board, live)],
         "communication": [comms(messages, unread, receivers_of(board, now), now, live, tags)],
-        "landed": ['<div class="pair">', landings(board, now, rows), glass(board, now), "</div>", run_history(board)],
+        "landed": [resources(board, now), '<div class="pair">', landings(board, now, rows), glass(board, now), "</div>", run_history(board)],
         "topics": [status_overview.topics(board, now, live=live),
                    '<details id="ticket-timelines"><summary>Ticket timelines</summary>', tracks(board, now, live), '</details>',
                    status_topic.details(board, now, live)],
@@ -1182,6 +1272,10 @@ class Source:
                 if self.run_folder.parent == status_workers.folder().parent:
                     try:
                         data["workers"] = status_workers.read()
+                        capacity = data["workers"].get("capacity")
+                        if capacity:
+                            data["machines"] = [{**m, "capacity": capacity} if m["machine"] == status_store.machine()
+                                                else m for m in data["machines"]]
                     except (ValueError, OSError):
                         data["notes"] = [*data.get("notes", []), "Worker ledger unavailable. Check the service."]
             self.lived = (now, data)

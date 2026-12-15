@@ -449,9 +449,20 @@ running work finishes. CLI equivalents include `tools/status.py workers status` 
 Use the Arch service for all changes. The queue and usage ledger stay private to that host.
 
 Every 30 seconds the service checks synchronization, coordinator availability, free disk (20 GB minimum)
-and capacity. Default one worker, maximum two including observed external workers. Codex with only a weekly
-reading is limited to one. Claude is opt-in and needs fresh weekly and five-hour readings. Routing prefers
-available headroom and reduces parallelism near the reserve (default 20%). Failures cool down for 15 minutes.
+and capacity. Default one worker, maximum two including observed external workers. On **Workers**, rank
+Codex, Claude, prclaude and Antigravity independently for workers and coordinator. Choose Off to exclude
+a profile. Save priorities to route future starts to the first eligible profile. This leaves active jobs,
+the designated coordinator and custom coordinator commands alone. An exhausted list waits for capacity.
+
+The service refreshes usage every ten minutes. Run `tools/status.py capacity` for a fresh local check.
+Claude and prclaude use separate accounts and require weekly and five-hour readings. Weekly-only readings
+allow one worker. Unknown or stale readings block new starts. The default reserve is 20%. Failed workers
+cool down for 15 minutes.
+
+**Landings** shows sampled Godot slot occupancy, elapsed running and waiting times and worker limits.
+An open slot can still have a queue because of memory limits or package priority. Waits are time already
+spent in line. Expand Background services for idle queue watchers and status listeners. A package and its
+launcher appear as one job.
 The rolling five-hour budget defaults to 200,000 fresh input plus output tokens. Cached reads are separate.
 Each active or unmetered run reserves 50,000 tokens. This controls admission. A provider can report usage
 only after a turn finishes, so an individual turn can exceed the reservation. Other chats affect provider

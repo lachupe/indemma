@@ -1,0 +1,195 @@
+import concurrent.futures
+import contextlib
+import datetime
+import json
+import os
+import re
+import shutil
+import subprocess
+import threading
+import time
+from pathlib import Path
+from zoneinfo import ZoneInfo
+
+import status_capacity
+
+LABELS = {"codex": "Codex", "claude": "Claude", "prclaude": "prclaude", "antigravity": "Antigravity"}
+MODELS = {"codex": "gpt-6.3-astra", "claude": "sonnet", "prclaude": "sonnet", "antigravity": "gemini-4-neon-medium"}
+ROLES = ("workers", "coordinator")
+INTERVAL = 600
+
+
+def preferences(data):
+    return data.get("routing", {"workers": ["codex", "claude"] if data["settings"]["claude"] else ["codex"],
+                                "coordinator": ["codex"]})
+
+
+def valid(routes):
+    return isinstance(routes, dict) and set(routes) == set(ROLES) and all(
+        isinstance(row, list) and all(isinstance(n, str) and n in LABELS for n in row)
+        and len(set(row)) == len(row) for row in routes.values()) and bool(routes["coordinator"])
+
+
+def environment(name, env):
+    env = dict(env)
+    if name in ("claude", "prclaude"):
+        env["CLAUDE_CONFIG_DIR"] = str(Path.home() / (".claudepr" if name == "prclaude" else ".claude"))
+        for key in ("ANTHROPIC_API_KEY", "ANTHROPIC_AUTH_TOKEN", "CLAUDE_CODE_OAUTH_TOKEN", "ANTHROPIC_BASE_URL"):
+            env.pop(key, None)
+    return env
+
+
+def claude_windows(result, now):
+    if result.get("num_turns") != 0 or result.get("is_error"):
+        return {}
+    samples = []
+    for line in result["result"].splitlines():
+        match = re.fullmatch(r"Current (session|week \(all models\)): (\d+)% used · resets (.+) \(([^()]+)\)", line.strip())
+        if not match:
+            continue
+        period, used, stamp, zone = match.groups()
+        tz = ZoneInfo(zone)
+        local = datetime.datetime.fromtimestamp(now, tz)
+        for fmt in ("%b %d, %I:%M%p", "%b %d, %I%p", "%I:%M%p", "%I%p"):
+            try:
+                reset = datetime.datetime.strptime(f"{local.year} {stamp}", "%Y " + fmt).replace(tzinfo=tz)
+            except ValueError:
+                continue
+            if "%d" not in fmt:
+                reset = reset.replace(month=local.month, day=local.day)
+                if reset <= local:
+                    reset += datetime.timedelta(days=1)
+            elif reset < local and local.month == 12 and reset.month == 1:
+                reset = reset.replace(year=local.year+1)
+            minutes = 300 if period == "session" else 10080
+            if 0 < (reset - local).total_seconds() <= minutes * 60 + 120:
+                samples.append(dict(window_minutes=minutes, used_percent=int(used), resets_at=int(reset.timestamp())))
+            break
+    return status_capacity.reading(samples, now)
+
+
+def agy_groups(result, now):
+    groups = {}
+    for group in result["command"]["data"]["groups"]:
+        windows = []
+        for bucket in group["buckets"]:
+            if bucket.get("disabled"):
+                continue
+            prefix = bucket["id"].split("-")[0]
+            fraction = bucket["remaining_fraction"]
+            if prefix not in ("gemini", "3p") or type(fraction) not in (int, float) or not 0 <= fraction <= 1:
+                continue
+            reset = datetime.datetime.fromisoformat(bucket["reset_time"]).timestamp()
+            windows.append(dict(window_minutes={"weekly": 10080, "5h": 300}[bucket["window"]],
+                                used_percent=round(100*(1-fraction), 2), resets_at=int(reset)))
+        if windows:
+            groups[prefix] = status_capacity.reading(windows, now)
+    return groups
+
+
+def codex_windows():
+    with subprocess.Popen(["codex", "app-server"], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                          stderr=subprocess.DEVNULL, text=True) as proc:
+        timer = threading.Timer(18, proc.kill)
+        timer.start()
+        try:
+            for request in (dict(id=1, method="initialize", params={"clientInfo": {"name": "indemma", "version": "1"}}),
+                            dict(method="initialized"), dict(id=2, method="account/rateLimits/read", params={})):
+                print(json.dumps(request), file=proc.stdin, flush=True)
+                if "id" not in request:
+                    continue
+                for line in proc.stdout:
+                    reply = json.loads(line)
+                    if reply.get("id") == request["id"]:
+                        break
+                else:
+                    return {}
+            limits = reply["result"]["rateLimits"]
+            return status_capacity.reading([dict(window_minutes=w["windowDurationMins"], used_percent=w["usedPercent"],
+                                                 resets_at=w["resetsAt"]) for w in
+                                            (limits.get("primary"), limits.get("secondary")) if w], time.time())
+        finally:
+            timer.cancel()
+            proc.kill()
+
+
+def probe(name):
+    exe = {"prclaude": "claude", "antigravity": "agy"}.get(name, name)
+    result = dict(installed=bool(shutil.which(exe)), windows={})
+    if not result["installed"]:
+        return result
+    with contextlib.suppress(OSError, ValueError, TypeError, AttributeError, KeyError, OverflowError, subprocess.SubprocessError):
+        if name == "codex":
+            result["windows"] = codex_windows()
+        else:
+            args = ["agy", "usage", "--json"] if name == "antigravity" else [
+                "claude", "--safe-mode", "-p", "--tools", "", "--no-session-persistence", "--output-format", "json",
+                "--max-turns", "1", "/usage"]
+            done = subprocess.run(args, stdin=subprocess.DEVNULL, capture_output=True, timeout=30, check=True,
+                                  env=environment(name, os.environ))
+            raw = json.loads(done.stdout)
+            if name == "antigravity":
+                groups = agy_groups(raw, time.time())
+                result["groups"] = groups
+                candidates = {key: windows for key, windows in groups.items() if "weekly" in windows
+                              and all(w["reset"] > time.time() for w in windows.values())}
+                if candidates:
+                    group = min(candidates, key=lambda g: max(w["used"] for w in candidates[g].values()))
+                    result.update(group=group, windows=candidates[group])
+            else:
+                result["windows"] = claude_windows(raw, time.time())
+    return result
+
+
+def scan():
+    with concurrent.futures.ThreadPoolExecutor(max_workers=4) as pool:
+        return dict(zip(LABELS, pool.map(probe, LABELS)))
+
+
+def available(name, provider, reserve, now, running=0):
+    windows = provider.get("windows", {})
+    if not provider.get("installed"):
+        return "CLI not installed"
+    if "weekly" not in windows or name in ("claude", "prclaude") and "5h" not in windows:
+        if windows.get("weekly", {}).get("used") == 100 and windows["weekly"]["reset"] > now:
+            return "Weekly limit reached"
+        return "Usage unknown"
+    if any(not (-60 <= now - w["at"] <= status_capacity.STALE and now < w["reset"]
+                and 0 <= w["used"] <= 100) for w in windows.values()):
+        return "Refresh needed"
+    margin = 100 - max(w["used"] for w in windows.values()) - reserve
+    if margin <= 0:
+        return "At or below reserve"
+    if running and ("5h" not in windows or margin < 20):
+        return "One active run allowed"
+    return ""
+
+
+def choose(data, role, capacity, now, active=()):
+    for name in preferences(data)[role]:
+        count = sum(j["provider"] == name for j in active)
+        if available(name, capacity.get(name, {}), data["settings"]["reserve"], now, count):
+            continue
+        if role == "workers" and any(j.get("provider") == name and j.get("failed") and now - j["finished"] < 900
+                                     for j in data["jobs"]):
+            continue
+        return name
+    return None
+
+def model(name, provider):
+    if name == "antigravity" and provider.get("group") == "3p":
+        return "claude-sonnet-5-5-medium"
+    return MODELS[name]
+
+
+def alternate_command(provider, selected_model, coordinator=False):
+    if provider == "antigravity":
+        return ["agy", "--print", "--model", selected_model, "--mode", "auto" if coordinator else "accept-edits",
+                "--output-format", "text" if coordinator else "stream-json", "--print-timeout", "18m" if coordinator else "29m"]
+    if provider not in ("claude", "prclaude"):
+        raise ValueError("Unsupported profile")
+    base = ["claude", "-p", "--model", selected_model]
+    if coordinator:
+        return base + ["--permission-mode", "auto", "--output-format", "text"]
+    return base + ["--permission-mode", "acceptEdits", "--output-format", "stream-json", "--verbose",
+                   "--tools", "Read,Glob,Grep,Edit,Write", "--max-turns", "20"]

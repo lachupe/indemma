@@ -670,6 +670,29 @@ def tickets_of(found: dict[str, dict], branches: list[str], text: str = "") -> l
     return list(dict.fromkeys(ids))
 
 
+def job_groups(jobs):
+    active, background = [], []
+    launchers = {job["name"][7:]: job for job in jobs if job["name"].startswith("launch-")
+                 and "land_package" in job.get("what", "")}
+    packages = {job["name"][8:] for job in jobs if job["name"].startswith("package-")
+                and "land_package" in job.get("what", "")}
+    for job in jobs:
+        name, what = job["name"], job.get("what", "")
+        if name.startswith("launch-") and name[7:] in packages and "land_package" in what:
+            continue
+        if name.startswith("package-") and name[8:] in packages & launchers.keys():
+            launcher = launchers[name[8:]]
+            job = {**job, "what": launcher["what"], "session": job.get("session") or launcher.get("session", "")}
+        service = {"gate-queue": "Test gate queue watcher", "codex-queue": "Codex job queue watcher"}.get(name)
+        if re.search(r"(?:^|/)status[.]py (?:serve|wait|beat|watch)(?: |$)", what):
+            service = "Status board service or listener"
+        if service:
+            background.append({**job, "description": service})
+        else:
+            active.append(job)
+    return active, background
+
+
 def queue(board: dict, now: datetime.datetime, shown: int = LANDED_SHOWN) -> dict[str, list[dict]]:
     found, tracked = slices(board["events"]), track_of(board)
     titles = {row["id"]: ticket_title(row) for row in board["records"]}
@@ -688,13 +711,22 @@ def queue(board: dict, now: datetime.datetime, shown: int = LANDED_SHOWN) -> dic
         if not live_machine(machine, now):
             continue
         late = age_hours(now, status_store.moment(machine["at"]).timestamp())
-        branches = {tree["name"]: tree["branch"] for tree in machine.get("worktrees", [])}
-        for job in machine.get("jobs", []):
+        by_folder = {}
+        for tree in machine.get("worktrees", []):
+            by_folder.setdefault(tree["name"], set()).add(tree["branch"])
+        unique = {name: next(iter(values)) for name, values in by_folder.items() if len(values) == 1}
+        for job in job_groups(machine.get("jobs", []))[0]:
             session = who({"session": job.get("session", "")}, names)
-            branch = job.get("branch") or branches.get(job.get("folder"), "")
+            branch = job.get("branch") or unique.get(job.get("folder"), "")
             one = item(kind_of(job.get("what", "") + " " + job["name"]), session, tickets_of(found, [branch], job.get("what", "")),
                        job["minutes"] / 60 + late, f"{job['name']}: {job.get('what', '')}", machine["machine"])
             one["session_id"] = job.get("session", "")
+            if "wait_seconds" in job:
+                one["wait_seconds"] = job["wait_seconds"]
+                if not job.get("waiting"):
+                    one["hours"] = job.get("run_seconds", 0) / 3600 + late
+                else:
+                    one["hours"] = job["wait_seconds"] / 3600 + late
             (waiting if job.get("waiting") else running).append(one)
         for line in machine.get("queue", []):
             said = queued.get(line.split()[0])

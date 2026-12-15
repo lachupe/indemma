@@ -220,6 +220,26 @@ def jobs_here() -> list[dict]:
             queued = []
         if len(queued) == 4 and queued[0].isdecimal() and queued[1:3] == words[:2]:
             job["waiting"] = queued[3] == "waiting"
+            if len(queued[0]) == 19:
+                queued_at = int(queued[0]) / 1e9
+                try:
+                    running_at = (folder / "queue" / record.stem).stat().st_mtime
+                except OSError:
+                    running_at = None
+                if job["waiting"]:
+                    job["wait_seconds"] = max(0, int(store.now().timestamp() - queued_at))
+                elif running_at and running_at >= queued_at:
+                    job["wait_seconds"] = int(running_at - queued_at)
+                    job["run_seconds"] = max(0, int(store.now().timestamp() - running_at))
+        if job.get("folder") == "mume3d":
+            try:
+                cwd = os.readlink(f"/proc/{words[0]}/cwd")
+                if Path(cwd).name == job["folder"] and store.ours(cwd):
+                    branch = store.git(cwd, "branch", "--show-current", timeout=3).stdout.strip()
+                    if branch:
+                        job["branch"] = branch
+            except OSError:
+                pass
         running.append(job)
     return sorted(running, key=lambda j: j["minutes"])
 
@@ -275,8 +295,8 @@ def command_of(pid: str) -> str:
     return " ".join(Path(word).name if word.startswith("/") else word for word in words if word)[:110]
 
 
-def slot_occupancy(folder: Path, locks: str) -> int:
-    slots = set()
+def slot_ids(folder: Path, locks: str) -> list[int]:
+    slots = {}
     for path in folder.glob("slot.*"):
         if not path.suffix[1:].isdigit():
             continue
@@ -284,7 +304,7 @@ def slot_occupancy(folder: Path, locks: str) -> int:
             file = path.stat()
         except OSError:
             continue
-        slots.add((os.major(file.st_dev), os.minor(file.st_dev), file.st_ino))
+        slots[(os.major(file.st_dev), os.minor(file.st_dev), file.st_ino)] = int(path.suffix[1:])
     held = set()
     for line in locks.splitlines():
         words = line.split()
@@ -295,7 +315,16 @@ def slot_occupancy(folder: Path, locks: str) -> int:
             held.add((int(major, 16), int(minor, 16), int(inode)))
         except ValueError:
             continue
-    return len(slots & held)
+    return sorted(slots[key] for key in slots.keys() & held)
+
+
+def slot_occupancy(folder: Path, locks: str) -> int:
+    return len(slot_ids(folder, locks))
+
+
+def slot_command(pid):
+    command = command_of(pid)
+    return command.partition("godot_slot.sh ")[2].removeprefix("-- ") or command or "Command unavailable"
 
 
 def slots_here() -> dict:
@@ -305,24 +334,34 @@ def slots_here() -> dict:
     except subprocess.TimeoutExpired:
         said = []
     holders, waits = [], []
+    held = slot_ids(folder, Path("/proc/locks").read_text())
+    now = store.now().timestamp()
     for charge in sorted(folder.glob("charge.*")):
         try:
+            if not charge.suffix[1:].isdigit() or int(charge.suffix[1:]) not in held:
+                continue
             words = charge.read_text().split()
-        except FileNotFoundError:
-            continue
-        if len(words) >= 2 and started(words[0]) == words[1]:
-            holders.append({"minutes": age_minutes(words[0]), "gb": float(words[2]) if len(words) > 2 else 0.0, "what": command_of(words[0])})
-    queue = folder / "queue"
-    for ticket in queue.iterdir() if queue.is_dir() else []:
-        try:
-            words = ticket.read_text().split()
+            began = charge.stat().st_mtime
         except OSError:
             continue
         if len(words) >= 2 and started(words[0]) == words[1]:
-            waits.append(age_minutes(words[0]))
-    occupied = slot_occupancy(folder, Path("/proc/locks").read_text())
-    return {"limit": int(said[0]) if said and said[0].isdigit() else None, "occupied": occupied,
-            "waiting": len(waits), "longest_wait": max(waits, default=0),
+            seconds = max(0, int(now - began))
+            holders.append({"slot": int(charge.suffix[1:]), "minutes": seconds // 60, "seconds": seconds,
+                            "gb": float(words[2]) if len(words) > 2 else 0.0, "what": slot_command(words[0])})
+    queue = folder / "queue"
+    for ticket in queue.iterdir() if queue.is_dir() else []:
+        try:
+            if ticket.name.startswith("."):
+                continue
+            words = ticket.read_text().split()
+            entered = ticket.stat().st_mtime
+        except OSError:
+            continue
+        if len(words) >= 2 and started(words[0]) == words[1]:
+            waits.append({"seconds": max(0, int(now - entered)), "what": slot_command(words[0])})
+    waits.sort(key=lambda w: -w["seconds"])
+    return {"limit": int(said[0]) if said and said[0].isdigit() else None, "occupied": len(held), "held": held,
+            "waiting": len(waits), "waiters": waits, "longest_wait": waits[0]["seconds"] // 60 if waits else 0,
             "holders": sorted(holders, key=lambda h: -h["minutes"])}
 
 
@@ -731,7 +770,8 @@ def main(argv: list[str]) -> int:
             print(f"status: {error}", file=sys.stderr)
             return 1
     if command == "capacity":
-        for name, data in status_capacity.snapshot(store.ours).items():
+        import status_providers
+        for name, data in status_providers.scan().items():
             print(status_capacity.describe(name, data, store.now().timestamp()))
         return 0
     if command == "coordinator":

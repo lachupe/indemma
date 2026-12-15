@@ -85,3 +85,11 @@ The Journal must show the author’s topic, ticket titles, change, effect and re
 preview of a selected recorded picture. A combined landing retains each report. A missing report is explicit.
 A replaced screenshot, unrelated commit or draft must never be shown as evidence. Verify with
 `tests/test_status_reports.py` and the live atlas example on desktop and phone layouts.
+
+### Follow-up on 2026-12-15 — capacity and queue clarity
+
+The user asked to rank Codex, Claude, prclaude and Antigravity for workers and coordinator and to
+“Make sure the slots are clear, wait time are clear. If the slot is open or occupied, what is running, for how long.”
+Show observed usage and separate role priorities. Hold when no configured profile has headroom.
+Separate background watchers, combine launcher and package, show per-slot command and elapsed time,
+and avoid guessing ticket ownership from duplicate checkout names. Verify with tests/test_status_providers.py.

@@ -12,6 +12,7 @@ from pathlib import Path
 import status_board
 import status_followup
 import status_messages
+import status_providers
 import status_store
 
 
@@ -91,6 +92,8 @@ def signals(events: list[dict], machines: list[dict]) -> list[str]:
 def command(config: dict, root: Path, result: Path) -> list[str]:
     if config["adapter"] == "command":
         return list(config["command"])
+    if config["adapter"] != "codex":
+        return status_providers.alternate_command(config["adapter"], config["model"], coordinator=True)
     executable = config.get("executable") or shutil.which("codex")
     if not executable:
         raise ValueError("Codex CLI is unavailable; configure a command adapter or install it")
@@ -160,12 +163,24 @@ def tick(root: Path, events: list[dict], machines: list[dict], now: float | None
             save(home / "state.json", state)
         if not inputs or (not changed and (state.get("failed") or moment < state.get("next_check", 0))):
             return {**state, "state": state.get("state", "idle"), "automatic_wake": True}
+        if config["adapter"] == "codex":
+            import status_workers
+            ledger = status_workers.read()
+            if "routing" in ledger:
+                capacity = ledger.get("capacity", {})
+                selected = status_providers.choose(ledger, "coordinator", capacity, moment)
+                if not selected:
+                    state.update(state="waiting", provider="", summary="No selected coordinator provider has verified capacity.")
+                    save(home / "state.json", state)
+                    return {**state, "automatic_wake": True}
+                config = {**config, "adapter": selected, "model": status_providers.model(selected, capacity[selected])}
         run = uuid.uuid4().hex[:12]
         result, log = home / f"{run}.result", home / f"{run}.log"
-        state.update(state="running", run=run, signals=inputs, started_at=status_store.stamp(), next_check=moment + 300)
+        state.update(state="running", provider=config["adapter"], run=run, signals=inputs, started_at=status_store.stamp(), next_check=moment + 300)
         save(home / "state.json", state)
         env = {key: value for key, value in os.environ.items()
                if key not in ("CODEX_THREAD_ID", "CODEX_SESSION_ID", "CLAUDE_CODE_SESSION_ID", "INDEMMA_SESSION_ID", "INDEMMA_SESSION_NAME")}
+        env = status_providers.environment(config["adapter"], env)
         env.update(INDEMMA_SESSION_ID="coordinator-" + run, INDEMMA_SESSION_NAME="Coordinator " + run,
                    INDEMMA_HARNESS=config["adapter"], INDEMMA_COORDINATOR_RUN=run)
         try:
@@ -185,7 +200,7 @@ def tick(root: Path, events: list[dict], machines: list[dict], now: float | None
             success = child.returncode == 0
             if result.is_file():
                 summary = result.read_text().strip()
-            elif config["adapter"] == "command":
+            elif config["adapter"] != "codex":
                 with open(log, "rb") as output:
                     output.seek(0, 2)
                     output.seek(max(0, output.tell() - 4000))
