@@ -6,6 +6,20 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-15 — Drag the main view with the left mouse button and use Reset view to return. Find room artwork under the minimap and room mode in the gear.
+
+## 2026-12-15 — Cache cleanup defers while a bake or landing package holds the bake lock, including during Python steps.
+
+## 2026-12-15 — The Journal names acceptance decisions, team waits stay out of Issues and resumed sessions clear old blockers.
+
+## 2026-12-15 — The board shows running and waiting jobs, slot availability and usage for four CLI profiles with separate worker and coordinator priorities.
+
+## 2026-12-15 — A stale board tab can submit a decision after a restart without losing the note.
+
+## 2026-12-15 — Bells keep their direction, closed doors quiet nearby rooms, and distance and echo follow the listener as you move or peek.
+
+## 2026-12-15 — The Messages request checkbox sits beside its label, including on narrow phones.
+
 ## 2026-12-15 — Worker gates check direct dependencies and prop fit, leaving broader suites to landing and verification.
 
 ## 2026-12-15 — The bake plan lists five follow-ups for incremental calculation and export, with test cases and measurements.
@@ -283,17 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-11 — The room panel shows the room MUME describes (its name, description, exits, people and things) even where the map cannot place the character.
 
 ## 2026-12-11 — The Halls of Mandos, where a dead character wakes, is a room of the map now, with the other rooms MUME puts a character in that no way leads to.
-
-## 2026-12-11 — Trees, rocks and tall plants no longer stand on a room's paths, doors or open walking area at any graphics preset.
-
-## 2026-12-11 — Play offline has its own characters, which may be nameless, made by a wizard that picks templates or imports another character's config
-
-## 2026-12-11 — The prop rules are tested again on every map gate.
-
-## 2026-12-11 — The lighting test runs again on every map gate.
-
-## 2026-12-11 — Houses, towers, gates and cave entrances around you load and appear first when the map draws, in their real models instead of boxes
-
-## 2026-12-11 — Selecting a character now brings up its info at once, and the info dialog is wider with the creature's facts as a table and ratings as tiles.
-
-## 2026-12-11 — Seven map tests check the baked world the game draws instead of an unbaked copy.
