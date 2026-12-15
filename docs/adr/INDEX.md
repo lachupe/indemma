@@ -375,6 +375,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - [0002 — A space is a local frame with members and Portals, not an anchored room](0002-space-is-a-local-frame.md) · proposed (the user, 2026-10-21, FEAT.76 grilling); the design is FEAT.83. · spaces, layout, architecture
 - [0060 — One room database as the source of every room input](0060-one-room-database.md) · proposed · data, readings, architecture
 - [0375 — Bree reads through hill, hedge and road, the Pony through its five rooms](0375-bree-reads-through-hill-hedge-and-road-the-pony-through-its-five-rooms.md) · proposed · art, cities, rooms
+- [0376 — Try the atlas beyond the aerial view in the open world](0376-try-the-atlas-beyond-the-aerial-view-in-the-open-world.md) · proposed · art, camera, rendering
 
 ## By tag
 
@@ -382,7 +383,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **agents**: 0160, 0206, 0253, 0371
 - **animation**: 0208
 - **architecture**: 0002, 0010, 0017, 0019, 0034, 0041, 0042, 0060, 0121, 0169, 0170, 0172, 0173, 0175, 0176, 0177, 0179, 0183, 0207, 0212, 0213, 0239, 0255, 0256, 0257, 0260, 0262, 0265, 0266, 0272, 0277, 0295, 0300, 0302, 0310, 0313, 0314, 0321, 0324, 0328, 0346, 0352, 0354, 0355, 0356, 0357, 0362
-- **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114, 0373, 0374, 0375
+- **art**: 0003, 0012, 0065, 0067, 0074, 0075, 0076, 0077, 0106, 0107, 0114, 0373, 0374, 0375, 0376
 - **assets**: 0024, 0152, 0153, 0181, 0208, 0254, 0274, 0341
 - **audio**: 0213, 0272, 0274, 0276
 - **bake**: 0017, 0033, 0035, 0041, 0042, 0046, 0049, 0050, 0051, 0070, 0080, 0100, 0132, 0136, 0137, 0140, 0149, 0150, 0151, 0168, 0180, 0185, 0212, 0216, 0228, 0231, 0234, 0239, 0241, 0256, 0257, 0260, 0261, 0262, 0265, 0266, 0273, 0286, 0287, 0288, 0289, 0291, 0295, 0300, 0303, 0310, 0312, 0314, 0321, 0322, 0324, 0328, 0330, 0331, 0337, 0346, 0350, 0352, 0354, 0355, 0356, 0357, 0360, 0362
@@ -390,7 +391,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **bridges**: 0228, 0249
 - **bugs**: 0019
 - **caches**: 0289, 0291
-- **camera**: 0068, 0069, 0092, 0113, 0114, 0311, 0373
+- **camera**: 0068, 0069, 0092, 0113, 0114, 0311, 0373, 0376
 - **canyons**: 0054, 0168
 - **caves**: 0043, 0083, 0089, 0091, 0095, 0106, 0132, 0136, 0142, 0150, 0157, 0166, 0185, 0218, 0229, 0247, 0249
 - **ceilings**: 0186, 0190
@@ -475,7 +476,7 @@ and [archive of superseded decisions](archive/README.md). Age alone does not ret
 - **references**: 0075, 0124
 - **release**: 0177, 0178, 0179, 0181, 0182, 0183, 0189, 0193, 0196, 0197, 0198, 0199, 0207, 0209, 0217, 0220, 0221, 0254, 0256, 0262, 0269, 0274, 0278, 0282, 0283, 0284, 0292, 0293, 0296, 0298, 0310, 0312
 - **render**: 0242, 0243, 0269, 0292, 0298
-- **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270, 0372, 0373
+- **rendering**: 0031, 0069, 0092, 0106, 0114, 0116, 0258, 0264, 0268, 0270, 0372, 0373, 0376
 - **repositories**: 0096, 0141, 0188
 - **roads**: 0076
 - **roofs**: 0174, 0259, 0334

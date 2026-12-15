@@ -16,6 +16,25 @@ A road is a pair of worn tracks underfoot, a route between buildings from above,
 
 Use muted earth colours, natural outlines and deliberately painted highlights. A bell tower can be sharp against a soft canopy. A hundred roofs need quieter seams so that one tower still matters. Avoid a full-screen brush filter that softens the traveller, text and distant paths together.
 
+## Open world trial
+
+After the first Pony film the user suggested a [later transition in the main world only](../adr/0376-try-the-atlas-beyond-the-aerial-view-in-the-open-world.md). The three scales describe what a player should be able to read. A camera high above the roofs can still show a fully modelled town.
+
+Use the western approach to Bree, room 117097 on the Old East Road, as the positive case. Start by the gate. Keep the Greenway junction in view and climb through the client’s Nearby framing (camera size 340). Retain full 3D there. Leave a gap, then gradually simplify fine contrast and introduce ink and painted colour as the roads link distant places. Use effective view size rather than tilt or camera height above sea level.
+
+Use the square outside the Pony, room 117078 in the Bree instance, as a negative control. Even past the same zoom the atlas weight should remain zero. Test a tall interior, a cave, a miniature, a steep overhead tilt at fixed size, a restored distant zoom and a fast return through the gate. Verify that neither the previous frame’s blend nor the lettering follows the player into an instance. Keep the normal game labels and discovery rules authoritative.
+
+### Drawing the region from rooms
+
+The Old East Road film is an offline treatment of game footage. Its camera log first permits cartography at 12.3 seconds (view size over 460) and reaches the full effect at 17.3 seconds (1500). The game’s Nearby command uses 340. Treat all trial sizes as adjustable. The plain view and dial remain useful within instances.
+
+- **Roads and trails.** Take known road arms and visible connections. Distinguish the Old East Road and Greenway from finer broken trails. Preserve junctions, bridges, gaps and changes of destination. Ease bends along chains so a route remains readable without tracing every right angle of the room grid. Reject shortcuts that cross a barrier.
+- **Rivers and wetland.** Preserve the water surface and flow. Draw the Brandywine as a continuous channel. A mesh of short crossings in the Midgewaters should coalesce into wetland. Rendering every connection individually produced a blue lattice in the first test.
+- **Woods, plains and hills.** Combine nearby terrain evidence in the world plane. Emphasise contiguous crowns, fields and relief, fading back to the wider landscape as evidence thins. Leave breaks for actual openings. Keep colour and surface variation through the transition.
+- **Settlements.** Read the known world landmark. The study distinguishes Bree, Hobbiton, the ruins of Fornost and Weathertop with small original marks. A production version needs reusable landmark kinds, scale-based grouping and label collision checks. Never infer undiscovered places or exits from nearby roads.
+
+The survey still shows some abrupt changes where dense room coverage ends. Test continuity across those edges, registration during rotation and the effect of rediscovering a road. Use the same camera and light for each comparison. Retain the source terrain, a colour-only version and the version driven by rooms.
+
 ## First renderer experiment
 
 Start outside Bree at 117097. Keep the existing figure-relative distance dial, zoom, discovery checks, collision and camera (ADRs 0069, 0011 and 0114). Save the same camera path for an outward and return journey. Establish the baseline with the normal HUD.

@@ -49,6 +49,8 @@ Run graphics_settings_smoke and lighting_smoke for lighting changes. Record pair
 
 Proposed effort split for planning only — 25% lighting, 20% each materials, ground and composition, 10% regional and distance treatment, 5% other effects. Revisit after comparisons. The first implementation addresses the controls and actual lighting state together.
 
+The first film showed the Pony inside Bree’s local frame. On 2026-12-15 the user suggested moving the transition beyond bird’s-eye height and limiting it to the big world. [Proposal 0376](../../../adr/0376-try-the-atlas-beyond-the-aerial-view-in-the-open-world.md) and the [open world trial](../../../plan/living-atlas.md#open-world-trial) distinguish the western approach from the town instance. Check the same high zoom in both frames and on entry and exit. Experimental films do not establish game performance or approve thresholds.
+
 ## Handoff / resume
 
-Updated 2026-12-15 Europe/Berlin. Open epic. Continue with FEAT.625 (lighting and shadows), then judge the higher-cost experiments on whole scenes.
+Updated 2026-12-15 Europe/Berlin. Open epic. FEAT.625 (lighting and shadows) landed in 9723e267bf, awaiting verification. The second film starts at 117097 in the main world. See `<storage>/visuals-poc/old-east-road-dec15/Study.md` and [drawing the region from rooms](../../../plan/living-atlas.md#drawing-the-region-from-rooms). The user wants more detail and colour with little paper or ink. The prototype checked the calculated blend in the world and the Pony’s local frame. It did not walk a character through the portal or install a live renderer. Check registration, local transitions, discovery and GPU cost before a gameplay decision.
