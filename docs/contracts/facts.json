@@ -10667,6 +10667,26 @@
    "state": "settled"
   },
   {
+   "id": "prop.lit",
+   "sees": "whether a prop's fire burns: a prop whose baked state is broken or ruined draws no fire part (the procedural hearth and cauldron fires, a kit piece's flame)",
+   "stage": "4 game (GDScript)",
+   "owner": "src/runtime/rooms/prop_looks.gd:unlit",
+   "record": "data/props/rules.json unlit_states (the states of the bake that put a fire out) and `fire` on a procedural part; the item's baked `state` reaches MapProps.place() through PropLooks.tagged_slot()",
+   "readers": [
+    "src/runtime/rooms/map_props.gd:dress",
+    "src/runtime/rooms/map_props.gd:kit_piece"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/test_props_unlit.py",
+    "tests/prop_variants_smoke.gd"
+   ],
+   "drawn_check": "tests/props_unlit_drawn_smoke.gd (a whole hearth and cauldron draw their fire part, a broken or ruined one none; a torch's kit flame likewise)",
+   "ticket": "FIX.797 step 6",
+   "state": "open"
+  },
+  {
    "id": "item.condition",
    "sees": "which of the four steps (new, well-maintained, used, worn, the worst worn drawn as torn) an item's condition word is, its dot colour and its card line",
    "stage": "game runtime",
@@ -11554,6 +11574,25 @@
    "drawn_check": "tests/test_status_dispatch.py exercises the owning result",
    "ticket": "FEAT.620",
    "state": "settled"
+  },
+  {
+   "id": "model.replacement",
+   "sees": "which installed model represents a kit piece at the selected graphics detail",
+   "stage": "shared GDScript",
+   "owner": "src/shared/rooms/model_set.gd:entry",
+   "record": "ModelSet.REPLACED and LIGHT_OF, resolved against the imported piece catalogue",
+   "readers": [
+    "src/shared/rooms/nature_kit.gd:entry_of"
+   ],
+   "mirrors": [],
+   "forbid": [],
+   "guards": [
+    "tests/graphics_settings_smoke.gd",
+    "tests/reed_beds_smoke.gd"
+   ],
+   "drawn_check": "tests/reed_beds_smoke.gd (the selected reed mesh loads from the release pack and fits its bed height)",
+   "ticket": "FIX.1117",
+   "state": "open"
   }
  ],
  "mirror_phrases": {

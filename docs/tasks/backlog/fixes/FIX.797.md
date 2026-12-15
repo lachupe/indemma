@@ -474,3 +474,16 @@ Not done: DoorLook.in_place_model() by storeys (no layout storeys where building
 Decision (2026-12-05, the Coordinator, a single model, no user question): houses_elven_cottage stays 1 storey, hand-read
 (tests/test_entrance_fronts.py HAND_READ, with the reason), the elven house's low piece; no hash between the elven pieces. bake/building_size.py's
 comment no longer calls every elven house two storeys (78b494474).
+
+Slice 6a (2026-12-12, branch fix/chooser-types, updated 2026-12-15). PropLooks.unlit reads unlit_states
+in data/props/rules.json. MapProps.dress skips flagged procedural fire parts after appearance swaps.
+MapProps.kit_piece uses the same decision for a model's flame. Exact and arranged slots carry the item state.
+tests/test_props_unlit.py checks the fire flags and the bake's state vocabulary.
+Half of MAPEDIT.1302 (9188 N): no fire in a broken hearth, held by
+tests/props_unlit_drawn_smoke.gd. The other half, a broken hearth model (the whole stone hearth still stands), waits on the request prop:fireplace-ruined-broken.
+Plan for the rest (cause -> slice -> mapedits), 2026-12-12: causes 1, 2, 3 (partly), 5 landed in slices 3a-7 and wait for pictures
+(MAPEDIT.1114, 1116, 1129, 1273; REQ-51, REQ-23 closed by their pictures, not by new code). Still to do, smallest first:
+6b throne default of a throne's own kind (needs a generic throne piece: model request, question to the user is on the board), closes MAPEDIT.1267;
+6c sign rule `sign_trade` over `ks2_sign_board_wall` / `ks2_sign_hanging_bracket` (needs the emblem on the board: game code and a picture), MAPEDIT.1130;
+6d asked-and-dropped props get a fate (`tools/props_drawn.py`), MAPEDIT.1000, MAPEDIT.198; 5 rows from the ticket's words (113719, 12861, 93651,
+118836, 21446) through the hand rows, MAPEDIT.229, 1301, 1320, REQ-72, 1122; 6 `culture: numenorean` field for 5047, MAPEDIT.1111.

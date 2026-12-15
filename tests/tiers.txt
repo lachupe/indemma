@@ -895,3 +895,4 @@ roster_view_smoke fast
 road_offsets_parity_smoke fast
 wave4_dialogs_smoke fast
 wave4_text_core_smoke fast
+props_unlit_drawn_smoke map

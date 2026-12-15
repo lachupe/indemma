@@ -146,3 +146,5 @@ Covered by FIX.797 (the user's root-cause run: storage/rootcause-2026-12-02/). F
 - Importance: P2
 
 Waits on model: prop:goblin-chieftain-throne
+
+Waits on model: prop:wooden-throne (FIX.797 slice 6b: the default throne draws it; the chair stays until it is installed)

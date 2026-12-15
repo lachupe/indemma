@@ -269,6 +269,9 @@ static func faceted(facets: Dictionary, appearances: Dictionary, key: String, te
 		return who + "_" + state
 	return who if appearances.has(who) else ""
 
+static func unlit(item_state: String) -> bool:
+	return not item_state.is_empty() and item_state in PropNames.unlit_states()
+
 ## The style of each Meshy prop kit and the places that may not draw some (TODO FEAT.5; the user, 2026-10-17: whole kits
 ## tagged, the Blue Mountains' dwarven halls drawing nothing rustic, timber or ruined).
 const KIT_STYLES: JSON = preload("res://data/props/kit_styles.json")
