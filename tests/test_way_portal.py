@@ -45,6 +45,7 @@ class PortalQueue(unittest.TestCase):
                 rows = {"first": [0, 0, 1, 1], "second": [x, 0, 1, 1]}
                 for check in side_portals.long_lone, side_portals.far_jump:
                     self.assertEqual(check(edge, {}, rows), x == 3)
+        self.assertIn("bake/inputs/rect_points.py", run.code())
         self.assertIn("bake/side_pieces/frame_rect.py", run.code())
         self.assertNotIn("bake/side_pieces/side_frames.py", run.code())
 

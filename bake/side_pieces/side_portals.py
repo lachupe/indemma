@@ -76,11 +76,11 @@ def long_lone(e, world, rows, off=frozenset()):
     sharing a line keep one shared face (B6 step 2b). `world` the land pass's rooms, `rows` the frames'. A room of `off` (drawn a storey over or
     under the land, split()) is not the land's: no geometry, so its way keeps the pair's key."""
     from bake.side_pieces import side_kits, side_compose
-    from bake.side_pieces.frame_rect import rect_of
+    from bake.side_pieces.frame_rect import lattice_rect
 
     def geo(rid):
         if rid in rows:
-            return {"rect": rect_of(rows[rid])}
+            return {"rect": lattice_rect(rows[rid])}
         return None if rid in off else (world.get("rooms") or {}).get(rid)
     ga, gb = geo(e["a"]), geo(e["b"])
     return ga is not None and gb is not None and not side_kits.shared(ga, e["dir_a"], gb, e.get("dir_b") or side_compose.opposite(e["dir_a"]))

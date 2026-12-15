@@ -3224,8 +3224,7 @@
       "bake/layout_py/map_layout.py"
      ],
      "known": [
-      "bake/side_pieces/city_ring.py",
-      "bake/side_pieces/side_frames.py"
+      "bake/side_pieces/city_ring.py"
      ],
      "removed_by": "FIX.800 step 8 with FIX.798 step 4"
     },
