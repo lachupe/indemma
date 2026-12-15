@@ -41,8 +41,9 @@ now holds both mappings. The bake and game still use the same reader and importe
 2026-12-15. Integrated `dfc674dc8d` from board message `71f5a8`. Board review `0b8cc3228536` confirmed
 the migration of all 11 replacements and 40 light variants. Jobs `proof-model-rules-2fc38aacd104`
 and `proof-model-drawn-2fc38aacd104` passed three Python modules and three uncached Godot tests,
-including 13 reed checks and 579 graphics checks. The combined gate, compatible tile bake and
-whole-room verification are still due.
+including 13 reed checks and 579 graphics checks. The combined gate on `af14ffb888` then caught three
+static fields in the reader. `ModelSet.entry` now reads the preloaded rules locally without a second
+cache. Verify the corrected gate, compatible tile bake and whole room.
 
 ## Request (the user's install, 2026-12-12)
 

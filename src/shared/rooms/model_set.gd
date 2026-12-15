@@ -1,14 +1,14 @@
 class_name ModelSet
 extends RefCounted
 
-static var _models: Dictionary = PropNames.RULES.data["model_set"]
-static var _replaced: Dictionary = _models["replaced"]
-static var _light_of: Dictionary = _models["light_of"]
-
 static func entry(piece: String) -> Dictionary:
-	var name: String = _replaced.get(piece, piece)
-	if GraphicsWords.light() and _light_of.has(name) and NatureKit.imported_pieces().has(_light_of[name]):
-		name = _light_of[name]
+	var models: Dictionary = PropNames.RULES.data["model_set"]
+	var replaced: Dictionary = models["replaced"]
+	var name: String = replaced.get(piece, piece)
+	if GraphicsWords.light():
+		var light_of: Dictionary = models["light_of"]
+		if light_of.has(name) and NatureKit.imported_pieces().has(light_of[name]):
+			name = light_of[name]
 	return {} if name == piece else NatureKit.imported_pieces().get(name, {})
 
 const LEAF_CROWN: String = "m1121_leaf_crown"
