@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 52, gate 28, package 0, baking 0, shots 141, live 5, user 0 (226 in flight).
+Counts: fixing 52, gate 28, package 0, baking 0, shots 140, live 5, user 0 (225 in flight).
 
 ## fixing (52) — a worker is on it
 
@@ -100,7 +100,7 @@ none
 
 none
 
-## shots (141) — landed, awaiting picture verification or the recorded prove_by checks
+## shots (140) — landed, awaiting picture verification or the recorded prove_by checks
 
 - [FIX.1087](../../docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it… (needs-verification, P0) — fix/release-map-shape — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1090](../../docs/tasks/backlog/fixes/FIX.1090.md) place_people_drawn_smoke recomputed a face's kit with the GDScript mi… (needs-verification, P0) — fix/release-map-shape — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -113,7 +113,6 @@ none
 - [FEAT.573](../../docs/tasks/backlog/features/FEAT.573.md) The launcher picks the first start's preset from a rough hardware tab… (needs-verification, P1) — feat/573-launcher-hardware-table — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.595](../../docs/tasks/backlog/features/FEAT.595.md) Offline characters and the new-character wizard: Play offline makes a… (needs-verification, P1) — feat/offline-wizard — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FEAT.608](../../docs/tasks/backlog/features/FEAT.608.md) Board messages wake idle sessions: a waiter, a blocking Stop hook, ch… (needs-verification, P1) — no branch — landed 2026-12-13, test-only: python3 tools/verify_tickets.py prove FEAT.608 (no pictures)
-- [FEAT.621](../../docs/tasks/backlog/features/FEAT.621.md) Route new bugs and map edits to the checks that can verify them (needs-verification, P1) — fix/review-evidence-dec15 — landed 2026-12-15, test-only: python3 tools/verify_tickets.py prove FEAT.621 (no pictures)
 - [FIX.797](../../docs/tasks/backlog/fixes/FIX.797.md) One model record per place: what a hand or the words say is drawn; no… (needs-verification, P1) — fix/chooser-types — landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [FIX.1080](../../docs/tasks/backlog/fixes/FIX.1080.md) After death the character stands in the Halls of Mandos, a room the c… (needs-verification, P1) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1081](../../docs/tasks/backlog/fixes/FIX.1081.md) Room info shows everything MUME sent about the room, placed or not (needs-verification, P1) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
