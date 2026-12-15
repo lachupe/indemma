@@ -6,9 +6,6 @@ priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "Perf session"
-stage: "gate"
-branch: "perf/36-approach-plans"
-stage_note: "Bake pinned poses and approach and corner lists. Measure after step 8t with the native trial."
 ---
 
 # PERF.36 — Baked room geometry as streamed tiles: one tile store and loader for caves, rooms and interiors
@@ -238,3 +235,7 @@ prop-bench.gd. In the first microbenchmark 500 ten-position lists took 5.50 ms t
 including decoding stored lists, 1.94 ms reusing already decoded lists. These are tiny costs. Measure
 the total bytes, time to visible detail and blocked frames again after the package rebakes room tiles
 before extending this representation. PERF.113 covers the tile read itself.
+
+## Current work 2026-12-15
+
+The approach plans through `d28cc872c5` and PERF.108 index through `a9b5ef3028` are on main. Performance retains the holds on `perf/36-props` and `perf/36-props-bake`. Check one room with matching world and native library, then measure detail arrival and blocked frames before extending placement.

@@ -1,14 +1,11 @@
 ---
 id: "FEAT.442"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "feat/guide-shell-442"
-stage_note: "slice 1: shell and walk; needs the user's look"
 ---
 
 # FEAT.442 — Newcomer guide: an illustrated wizard during the first shader compile, with a few settings, reachable later from the menu
@@ -124,3 +121,7 @@ ProfilesController.restore_view_prefs).
   swim, sneak, ride/lead): DRAFT.md's "only ride exists today" was read wrong.
 - Decided by the guide worker, 2026-12-06: FEAT.533 (the client guide for AI) is not built, so the words page says
   "ask an AI, and paste it the #help page" and names no guide file; link it there once FEAT.533 lands.
+
+## Current work 2026-12-15
+
+The completed wizard merged in `a7938237c2`. Check the first walk, returning slide show and menu entry in the test release with the user.

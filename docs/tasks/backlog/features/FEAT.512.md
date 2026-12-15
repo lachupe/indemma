@@ -1,13 +1,11 @@
 ---
 id: "FEAT.512"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "feat/512-wimpy"
 ---
 
 # FEAT.512 — Wimpy from the HP bar: a click on the bar sets wimpy to that level; a button and a binding set wimpy 999
@@ -55,3 +53,7 @@ Implemented: click-to-level on the hit-point bar; the flee-at-once button and it
 Validation: wimpy_bar_smoke, status_line_smoke, unit_frame_smoke, badges_smoke, client_bindings_smoke pass on the laptop; quick_gate see the hand-over
 Next action: coordinator: show the user the pictures (storage feat512), land
 Blockers / unverified: MUME's answer to `change wimpy 999` not seen live; the button's look not yet judged by the user
+
+## Current work 2026-12-15
+
+The HP bar and button merged in `2d9800d027`. The live response to `change wimpy 999` and the visual check of the button remain outstanding.

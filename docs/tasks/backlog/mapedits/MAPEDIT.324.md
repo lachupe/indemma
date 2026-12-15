@@ -6,9 +6,6 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
-branch: "mapedit/pack-1119"
-stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # MAPEDIT.324 — Chieftain's lodge (13764): an instance, not a miniature; bridge over a stream; earth drips into the rooms

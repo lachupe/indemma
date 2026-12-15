@@ -5,9 +5,7 @@ status: "open"
 priority: "P1"
 area: "perf"
 renamed_from: ["FEAT.330"]
-owner: "Coordinator"
-stage: "gate"
-branch: "fix/821-start-round1"
+owner: "unassigned"
 ---
 
 # PERF.2 — the game fits the machine's memory and never swaps (room buffer from free RAM)
@@ -81,3 +79,7 @@ proof reads swap-in (pswpin of /proc/vmstat) and the game's VmSwap.
 Validation: launcher_graphics_smoke, graphics_settings_smoke, start_ladder_smoke, frame_cache_smoke, scripts_compile_smoke.
 Next action: the laptop tour order below (the coordinator posts it), then malloc_trim once the start settles (native, glibc).
 Laptop order: see `<storage>/perf/memory-1210/NOTES.md` section 4 and the hand-over.
+
+## Current work 2026-12-15
+
+The startup budget merged in `d46b1dad68` and the layout slice in `08b2228942`. Continue with measured heap and cache costs on the memory track. Check the older `perf/2-memory` changes against current code before reusing them.

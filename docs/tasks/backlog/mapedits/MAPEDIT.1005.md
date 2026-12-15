@@ -8,8 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "0bb29a953856e9b73168ec617e9bed62"
 requested_at: "2026-11-18T22:42:17Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
+covered_by: "FIX.791"
 ---
 
 # MAPEDIT.1005 — this cave to the east could be a bit bigger

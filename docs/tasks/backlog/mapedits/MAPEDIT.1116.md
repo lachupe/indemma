@@ -8,8 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "4fdaec51358ddae6fba0a26d9bf13410"
 requested_at: "2026-11-20T00:19:14Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
+covered_by: "FIX.797"
 ---
 
 # MAPEDIT.1116 — its a village not a cottage, replace the icon

@@ -6,8 +6,6 @@ priority: "P1"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "fix/way-object-794"
 ---
 
 # FIX.794 — One way record and one drawer per exit: no baked piece closes a way; door, cover, gate, frame are one object (root cause 2026-12-02)
@@ -307,3 +305,7 @@ hands every drawn piece to `Chamber.fade_with_side()` again, as before this tick
 piece with no material of its own (a model leaf drawn with its glb's materials) is now hidden while its wall is faded,
 the way a side's tree band is; before this ticket such a piece in the wall group stayed solid. A look at a glb door leaf
 beside a faded wall decides whether it should fade instead.
+
+## Current work 2026-12-15
+
+The way object merged in `518e82dced` and the fade change followed in `ef87158505`. Check the remaining model door leaf beside a faded wall and the linked room cases.

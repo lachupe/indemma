@@ -8,9 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "5be6796ff044abd1f5cdc80ccdfe4967"
 requested_at: "2026-11-20T00:01:50Z"
-stage: "fixing"
-branch: "mapedit/land-200-200-1201"
-stage_note: "acceptance 2026-12-01: broken, see the record"
+covered_by: "FIX.798"
 ---
 
 # MAPEDIT.1106 — to previous ticket. landing to this room, It should be lifted a bit, water removed and bdige got to 

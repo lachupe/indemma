@@ -6,8 +6,6 @@ priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
-stage: "fixing"
-stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # MAPEDIT.323 — Small Street (Hobbiton 2426-2428): hobbit holes stand inside walled yards; no walls round them

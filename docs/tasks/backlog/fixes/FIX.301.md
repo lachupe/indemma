@@ -6,8 +6,6 @@ priority: "P2"
 area: "fix"
 legacy_id: "FIX.301"
 owner: "unassigned"
-stage: "fixing"
-stage_note: "verification 2026-12-01: failed, see the record"
 ---
 
 # FIX.301 — Rock runs beside an obvious natural fall: the land closes the side

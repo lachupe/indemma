@@ -1,16 +1,13 @@
 ---
 id: "MAPEDIT.903"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "c3d49244beab683707b98ab2d0cb5557"
 requested_at: "2026-11-16T21:36:21Z"
-stage: "fixing"
-branch: "feat/icons-rivendell-minhiriath-1130"
-stage_note: "steps 1-3 in data, waits for the package bake and pictures"
 ---
 
 # MAPEDIT.903 — the icon to the east breaks terrain
@@ -155,3 +152,7 @@ one among them. Fixed at the source: the let-down never takes a reach holding a 
 off them); and the sunk river's end at 15609 is a stated fall into the pool (LM.rivendell-falls: 15609 -> 15610, drop 3.17, the pool kept
 at -0.371). Replayed on the same run: 491 held (the one left, LH.18 Weathertop's summit, shows in the replay before the fix too and not in
 the release: the replay's), 15575/15584/15609 at 2.80, 15610/15617/15667/15700 at -0.371 as on main. Logs in the scratch folder, riv903/land5.log.
+
+## Current work 2026-12-15
+
+The depth and waterfall changes through `c4590e458a` are on main. The separate trailer commit `d964809aee` is outside main. Recheck the valley, Ford and falls on a current bake before accepting the result.

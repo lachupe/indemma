@@ -8,8 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "a2e3d760c31e43505529a688ada343f3"
 requested_at: "2026-11-28T11:36:38Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
+covered_by: "FIX.794"
 ---
 
 # MAPEDIT.1299 — well, this is an instance with two entrances, but right now it looks iglz. replace it with ONE icon,

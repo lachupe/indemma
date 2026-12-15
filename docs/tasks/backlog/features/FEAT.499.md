@@ -1,13 +1,11 @@
 ---
 id: "FEAT.499"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "feature"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "fix/way-openings-795-ab"
 ---
 
 # FEAT.499 — Capture: #cam way up|down aims the eyes at a way's opening in the room
@@ -32,3 +30,7 @@ The FIX.795 step 5b retake capture (way views of the trial's rooms). On fix/way-
 ## Decisions and evidence
 
 The Coordinator, 2026-12-03: "yes. File the ticket and build it small ... It's for every future way check."
+
+## Current work 2026-12-15
+
+The capture console change merged in `6a8066e238`. Check both a centred opening and the no-way result against the two acceptance cases.

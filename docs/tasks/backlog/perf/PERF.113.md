@@ -1,14 +1,11 @@
 ---
 id: "PERF.113"
 kind: "perf"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "perf"
 renamed_from: []
 owner: "unassigned"
-stage: "gate"
-branch: "perf/113-tile-decode"
-stage_note: "Trial native mesh unpack and skip dressing meshes. Laptop and repeated route timings outstanding."
 ---
 
 # PERF.113 — Decode each room tile section once and measure native unpacking on the existing workers
@@ -126,3 +123,7 @@ it does not introduce an older-world fallback. The branch reports 3,051 stored t
 The combined runtime landing also carries PERF.111 and the companion PERF.111/112 records
 through the handed-over docs commit. Producer branches and room-queue integration stay
 separate. Laptop arrival validation waits for their matching world and native library.
+
+## Current work 2026-12-15
+
+The tile reader trial merged in `10e6e53323`. Compare repeated arrivals and the laptop route with the matching world and native library before judging the trial.

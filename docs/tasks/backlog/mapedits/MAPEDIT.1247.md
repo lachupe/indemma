@@ -8,8 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "53189fc27ccc69f35d584f823f27453c"
 requested_at: "2026-11-26T22:19:28Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
+covered_by: "FIX.793"
 ---
 
 # MAPEDIT.1247 — no walls in this room and also wall to the north with an opening and no door. I ALSO can see some st

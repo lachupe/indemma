@@ -8,8 +8,7 @@ renamed_from: []
 owner: "unassigned"
 request_id: "f999f62de9310dfe4872a2748c7ce7f7"
 requested_at: "2026-11-23T00:16:07Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
+covered_by: "FIX.798"
 ---
 
 # MAPEDIT.1162 — dense and nearly impassable undergrown. I see none
