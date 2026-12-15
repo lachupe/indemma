@@ -38,6 +38,10 @@ tests/spell_touches_smoke.gd, tests/spell_sounds_smoke.gd, tests/sound_mix_smoke
 
 Darkness and hold completed with no impact. A direct darkness touch left a 1,800 Hz filter after forget. The master filter includes Notify.
 
+15 December 2026 · [FEAT.117, missed casts and local light](../features/FEAT.117.md#local-darkness-when-the-cast-was-missed)
+records the user's arrival case. Test that a prompt change to `o` or a reconnect snapshot never
+replays the darkness impact. An already dark room needs the right lighting even without a cast event.
+
 ## Handoff / resume
 
 15 December 2026 CET · Reviewed on the audio paths shared with `1077bc3bf4`.

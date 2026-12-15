@@ -33,31 +33,54 @@ parsed and use it. Do not forget about races who can see in the dark."
 3. Readable play stays first (no view the player cannot read): what "dark" looks like is a design question for the user, with
    a picture page before landing.
 
+## Local darkness when the cast was missed
+
+User, 15 December 2026, Sound session
+
+> Darkness spell has an area effect quite visible in general, which we do not support yet - it reduces the light in the area. something like 3x3 area and it is hard to notice except for prompt o symbol during the day (and night?) where usually it is light...
+
+> The problem is, if we miss the moment of casting, it is hard to notice and show properly
+
 ## Goal and scope
 
-<Observable behavior; owned paths; relevant contract/design links.>
+Show the light the character currently experiences even after walking into an existing effect or
+reconnecting. Keep the distinction between room light, a spell impact and the Darkness over Arda.
+Coordinate with [spell audio and reset](../fixes/FIX.1161.md) and [carried light](../fixes/FIX.844.md).
 
 ## Acceptance
 
-- <Behavior or invariant distinguishing success.>
-- <Compatibility requirement when relevant.>
+- Enter a normally sunlit room after a cast was missed. With `o`, show readable darkness there even
+  with no casting event. A subsequent `*`, `)` or `!` restores sunlight, moonlight or artificial light
+  respectively. Preserve dark vision and the earlier requirement for a picture review.
+- An ordinary unlit room at night or underground can also report `o`. Never manufacture a spell,
+  play a late impact, change a carried item's state or darken the entire sky from that observation.
+- Where the extent is uncertain, distinguish observed rooms from unknown neighbours. A single dark
+  room does not establish a centre, a square boundary, a cause or an expiry time. Leave the permanent
+  map unchanged. Clear transient observations at session end.
 
 ## Validation
 
-<Named development check; quick-gate invocation; broader verifier/visual/live
-follow-up if required. NO SLOT is incomplete, never a pass.>
+Extend `weather_smoke`, `carried_light_smoke` and `lighting_smoke` with a daytime entry,
+a vitals update without light, another dark room, a return to light, and a reconnect with a state
+snapshot. Compare the same route at night and under world Darkness. Check `spell_sounds_smoke`
+for silent entry. Compare whole-room views on both sides of the boundary. With permission, record
+a witnessed cast and a later arrival separately, including room changes, prompt symbols, time,
+carried lights, weather and recovery. Confirm whether neighbouring rooms and nights differ.
 
 ## Decisions and evidence
 
-<Conclusions needed to continue; links to research/logs, not pasted transcripts.
-Preserve existing FIX/MAPEDIT/FEAT IDs when migrating from TODO.>
+- [MUME prompt help](https://mume.org/help/change_prompt) and [darkness help](https://mume.org/help/darkness),
+  saved copies checked 15 December 2026. Caster power affects both range and duration. The spell
+  can also drain held lanterns and torches. The user's approximately 3×3 example is observational.
+  The actual geometry, night behaviour and reliable spell-specific messages remain unverified.
+- `Char.Vitals.light` is read by `WeatherState.on_vitals`. The [protocol](../../../specs/mmapper_frontend_protocol_spec.md)
+  sends changed fields and replays merged state on reconnect. An omitted field is no new observation.
+  An unchanged glyph across movement cannot by itself locate the edge of an area.
+- Currently `MapLighting.lantern_need` (fact `room.light`) feeds the character's light pool in
+  `SkyModel`. Both daytime sun and darkness can set that pool to zero. This does not dim daylight
+  across the room. `WeatherState.on_darkness` separately tracks world Darkness.
 
 ## Handoff / resume
 
-Updated: <date and timezone>
-Commit: <SHA, or dirty paths>
-Implemented: <brief>
-Validation: <verdict, tested SHA/input, log path, omissions>
-Next action: <one action, or none>
-Blockers / unverified: <explicit, or none>
-Proposed TODO / changelog text: <outcome, reason and remaining check>
+15 December 2026 · Evidence and acceptance recorded. No visual implementation or live play yet.
+First reproduce late arrival with known room and light updates, including their order.
