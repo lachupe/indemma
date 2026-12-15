@@ -24,6 +24,7 @@ func run() -> void:
 	check_order()
 	check_mix()
 	await check_player()
+	await check_absent_weather()
 	await check_silent()
 	end_test(0)
 
@@ -142,6 +143,23 @@ func check_player() -> void:
 	engine.beds.tick(0.1)
 	marsh = voice_of(engine.beds.bed, "marsh.ogg")
 	check(marsh != null and marsh.stream_paused, "ambience off pauses the bed and keeps it")
+	engine.queue_free()
+	await settle()
+
+func check_absent_weather() -> void:
+	var engine := made_engine(made_map(), false)
+	var sky := WeatherState.new()
+	engine.add_child(sky)
+	engine.beds.ports.session.readers.weather = sky
+	engine.beds.sounds.sounds["weather.storm"]["files"] = ["absent.ogg"]
+	sky.sky = "storm"
+	await walk_to(engine, "1")
+	var rain := voice_of(engine.beds.weather, "rain.ogg")
+	check(rain != null and rain.playing and rain.bus == SoundMix.AMBIENCE, "a missing storm recording uses outdoor rain")
+	sky.exposed = false
+	await walk_to(engine, "7")
+	var muffled := voice_of(engine.beds.muffled, "rain.ogg")
+	check(muffled != null and muffled.playing and muffled.bus == SoundMix.MUFFLED, "the storm fallback stays muffled indoors")
 	engine.queue_free()
 	await settle()
 

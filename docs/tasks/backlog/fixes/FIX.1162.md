@@ -30,7 +30,7 @@ Fact and owner — sound.load · SoundEngine.read_audio, sound.command · AudioC
 
 ## Validation
 
-Headless Godot passed 60 checks in tests/audio_command_smoke.gd, 49 in tests/point_sounds_smoke.gd and 10 in tests/music_player_smoke.gd.
+Headless Godot passed 60 checks in tests/audio_command_smoke.gd, 49 in tests/point_sounds_smoke.gd, 32 in tests/bed_player_smoke.gd and 10 in tests/music_player_smoke.gd.
 The refusal case exercises the threaded KitLoad path. The zone test plays the Shire, keeps it through a missing track and changes to Angmar.
 
 ## Decisions and evidence
@@ -44,3 +44,5 @@ Sound chose four concurrent command one-shots to match the four loops. Each limi
 The catalogue distinguishes dynamic zone music, silent entries, absent files and available recordings. Commands and world sounds can use an installed alternate take or a compatible fallback. A failed read releases its slot. A cancelled request ignores late completion. The engine warns once per failed ID and skips known bad resources for its lifetime.
 
 Six closer missing loops suppressed the seventh valid loop on all three selections before the admission fix. All three now play it. The regression check also restores the loudest ID after six quieter recordings have filled the pool. Manual listening remains with the Sound plan.
+
+The coordinator passed the independent sound.load architecture review at `55a0497644` and flagged an absent storm recording. Both the exposed and roofed weather checks failed. BedPlayer now selects the installed recording through SoundCatalogue.resolve when the layer loads. Both checks play rain on the expected bus. Sound owns the gate and handover.

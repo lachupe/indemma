@@ -111,7 +111,7 @@ Sources · `src/runtime/world/combat_director.gd:111–113,722–731`, `combat_s
 
 **FIX.1162 · Missing recordings and playback limits.** The catalogue identifies automatic zone music separately. Commands distinguish silence, unavailable files and pending playback. Each command pool has four places including loads in progress. A full pool refuses the next request. Commands, ambient loops, point sounds and game shots share the same completion and cancellation rules. The engine warns once per failed ID.
 
-A second reproduction put six missing loops closer than one real sound. All six held their ranking for three consecutive selections and the seventh never played. Point sounds now check recordings before ranking. The same probe played the seventh sound in all three selections. Automated tests also cover an installed fallback, restoration after a fade, both call slots, an invalid file, a refused threaded read, late completion after stop and a zone change through a missing track.
+A second reproduction put six missing loops closer than one real sound. All six held their ranking for three consecutive selections and the seventh never played. Point sounds now check recordings before ranking. The same probe played the seventh sound in all three selections. Automated tests also cover an installed fallback, restoration after a fade, both call slots, an invalid file, a refused threaded read, late completion after stop and a zone change through a missing track. A missing storm recording falls back to rain both outdoors and through the muffled indoor bus.
 
 Sources · `data/audio/sound_catalogue.json:2014–2021`, `src/runtime/audio/command_voices.gd:19–45`, `point_sounds.gd:301–313,400–426`, `src/runtime/render/kit_load.gd:108–110`.
 
