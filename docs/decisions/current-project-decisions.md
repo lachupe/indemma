@@ -116,6 +116,11 @@ Evidence: [archived standing rules](../history/todo-before-2026-10-12.md#rules-e
 
 ## Directions, miniatures and instances
 
+The [Prancing Pony](../adr/0382-build-the-prancing-pony-at-bree-scale-and-use-its-look-across-bree.md)
+keeps its five playable rooms at Bree scale. Its model guides the appearance of the
+[city house kit](../adr/0384-city-house-kit.md). Combine complete roofed houses and reusable parts
+so a house can serve as an instance entrance, a miniature or a placeholder.
+
 ADRs: [0014](../adr/0014-exit-directions-are-hard.md), [0045](../adr/0045-layered-places-follow-exits.md), [0023](../adr/0023-prefer-instance-over-miniature.md), [0044](../adr/0044-underground-places-are-instances.md), [0046](../adr/0046-instances-are-first-class.md), [0043](../adr/0043-cave-mouth-faces-its-exit.md), [0083](../adr/0083-cave-hints-become-shape.md), [0086](../adr/0086-shire-houses-follow-shire-culture.md), [0081](../adr/0081-deathtrap-hard-override.md).
 
 - **Direction first.** Check an exit's declared direction before other hints. An up
