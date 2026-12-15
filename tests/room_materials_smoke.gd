@@ -9,6 +9,7 @@ var failed: bool = false
 func _initialize() -> void: call_deferred("run")
 
 func run() -> void:
+	check_floor_maps()
 	check_vocabulary()
 	check_rules()
 	await check_streets()
@@ -25,6 +26,34 @@ func run() -> void:
 			check_towns(argument.trim_prefix("--map="))
 	print("Room materials smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+func check_floor_maps() -> void:
+	var params: Dictionary = {"floor_kind": 2}
+	var maps: Dictionary[String, Texture] = {}
+	RoomAttach.bind_floor_maps(maps)
+	var plain := RoomAttach.ground_material(GroundProducer.LAND, params) as ShaderMaterial
+	check(plain.get_shader_parameter("floor_grain_on") != true, "missing ground pack keeps ordinary floors")
+	if RenderPath.method() == "gl_compatibility":
+		return
+	for key: String in LandTable.GROUND_MAPS:
+		maps[key] = Texture2DArray.new()
+	RoomAttach.bind_floor_maps(maps)
+	var street := RoomAttach.ground_material(GroundProducer.LAND, params) as ShaderMaterial
+	var river := RoomAttach.ground_material(GroundProducer.WATER, params) as ShaderMaterial
+	check(street.get_shader_parameter("floor_grain_on") == true, "room streets enable the installed scans")
+	for key: String in maps:
+		check(street.get_shader_parameter(key) == maps[key], "the floor shares the world's %s" % key)
+		check(river.get_shader_parameter(key) == null, "water omits the floor's %s" % key)
+	for key: String in ["earth_sample", "gravel_sample", "stone_sample"]:
+		var profile: Vector4 = street.get_shader_parameter(key)
+		var layer: int = int(profile.w)
+		check(layer >= 0 and layer < CoverCodecs.LAYER_COUNT and minf(profile.x, minf(profile.y, profile.z)) > 0.0,
+			"valid layer and nonzero colour reference for %s" % key)
+	check(params == {"floor_kind": 2} and street.get_shader_parameter("floor_kind") == 2, "drawing preserves room floor facts")
+	maps.clear()
+	RoomAttach.bind_floor_maps(maps)
+	plain = RoomAttach.ground_material(GroundProducer.LAND, params) as ShaderMaterial
+	check(plain.get_shader_parameter("floor_grain_on") != true, "resetting the pack clears the floor treatment")
 
 func check_vocabulary() -> void:
 	var layer: Variant = JSON.parse_string(FileAccess.get_file_as_string(OverlaySchema.READINGS_MATERIALS_LAYER))
