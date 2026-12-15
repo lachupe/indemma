@@ -55,6 +55,7 @@ from __future__ import annotations
 
 import argparse
 import datetime
+import hashlib
 import json
 import os
 import sys
@@ -251,28 +252,49 @@ def kept_pictures(text: str, keep: Path | None = None) -> dict:
     return {"request": request_file, "after": [keep / m for m in names["after"] if (keep / m).is_file()]}
 
 
+def capture_name(day: str, content: bytes, filename: str) -> str:
+    return f"{hashlib.sha256(content).hexdigest()}-{day}-{filename}"
+
+
 def keep_after_pictures(root: Path, row: dict, files: list[Path], day: str, kept: Path | None = None) -> list[str]:
-    """Copy a pass's pictures to kept/<ID>/<day>-<name> and add `## Verification DAY: passed` naming them (once). The
-    `<keep>/...` names written."""
+    """Keep distinct passed captures and record the most recent set for the acceptance page."""
     target = (kept or after_dir()) / row["id"]
     names = []
     for shot in files:
         if not shot.is_file():
             continue
+        content = shot.read_bytes()
         copy = target / f"{day}-{shot.name}"
+        if "verification" in row or (copy.exists() and copy.read_bytes() != content):
+            copy = target / capture_name(day, content, shot.name)
         if not copy.exists():
             target.mkdir(parents=True, exist_ok=True)
             temporary = copy.with_suffix(copy.suffix + ".part")
-            temporary.write_bytes(shot.read_bytes())
+            temporary.write_bytes(content)
             temporary.replace(copy)
+        elif copy.read_bytes() != content:
+            raise ValueError(f"{row['id']}: retained picture content mismatch for {copy.name}")
         names.append(f"<keep>/{AFTER_DIR}/{row['id']}/{copy.name}")
     heading = f"## Verification {day}: passed"
     path = root / row["path"]
     text = path.read_text()
-    if names and heading not in text:
+    latest = [f"<keep>/{name}" for name in kept_names(text)["after"]]
+    if names and latest != names:
         path.write_text(text.rstrip("\n") + f"\n\n{heading}\n\nThe pictures the verifier passed it on (kept, FIX.791):\n"
                         + "".join(f"- {name}\n" for name in names))
     return names
+
+
+def check_after_pictures(row: dict) -> None:
+    target = after_dir() / row["id"]
+    for name in row["visual_proof"]["pictures"]:
+        leaf = Path(name).name
+        if name != f"<keep>/{AFTER_DIR}/{row['id']}/{leaf}":
+            raise ValueError(f"{row['id']}: invalid proof picture path")
+        file = target / leaf
+        digest = leaf.partition("-")[0]
+        if not file.is_file() or digest != hashlib.sha256(file.read_bytes()).hexdigest():
+            raise ValueError(f"{row['id']}: missing or changed proof picture {leaf}")
 
 
 def keep_picture(root: Path, row: dict, shot: Path, kept: Path) -> bool:
@@ -366,7 +388,7 @@ def pull(worker: Worker, out: Path, root: Path = ROOT, shots: Path | None = None
         for record in with_pictures:
             fetched += 0 if shot_path(shots, record["id"]).exists() else int(fetch_picture(worker, record, shots) is not None)
         rows = {row["id"]: row for row in task_index.load(root)}
-        for record in already:   # filed elsewhere: its picture still goes with its ticket before any sweep
+        for record in already:
             shot = shot_path(shots, record["id"])
             if shot.is_file() and tickets[record["id"]] in rows:
                 keep_picture(root, rows[tickets[record["id"]]], shot, kept or pictures_dir())
@@ -429,7 +451,7 @@ def accept(worker: Worker, records: list[dict], out: Path, write: bool, root: Pa
         tickets = filed(root)
         done = [record for record in records if record["id"] in tickets]
         rows = {row["id"]: row for row in task_index.load(root)}
-        for record in done:   # FIX.791 step 5: the picture stays with its ticket
+        for record in done:
             shot = shot_path(shots or shots_dir(), record["id"])
             if has_picture(record) and shot.is_file():
                 keep_picture(root, rows[tickets[record["id"]]], shot, kept or pictures_dir())

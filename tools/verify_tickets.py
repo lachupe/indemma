@@ -179,7 +179,10 @@ def ticket_brief(row: dict, text: str) -> dict:
     retake = last_retake(text)
     angles = sides_of(side_words) + [v for line in VIEWS_LINE.findall(text) for v in line.split() if v == "far"]
     if retake and "verification" in row:
-        angles = list(dict.fromkeys(sides_of(retake) + angles))
+        requested = sides_of(retake)
+        if re.search(r"\bfar\b", retake, re.I):
+            requested.append("far")
+        angles = list(dict.fromkeys(requested + angles))
     return {"camera_room": room, "landed": row.get("landed"), "condition": row.get("verification", {}).get("visual"),
             "id": row["id"], "kind": row["kind"], "title": row["title"], "stage": row.get("stage", ""),
             "status": row["status"], "rooms": rooms[:MAX_ROOMS], "room_name": name, "words": user_words,
@@ -336,6 +339,9 @@ def plan_capture(ids: list[str], stage: str | None, out: Path, root: Path = ROOT
         if "verification" in row and any(not any(stem == f"{room}-overview" for stem, _ in views)
                                          for room in brief["rooms"]):
             raise ValueError(f"{row['id']}: raise --max-views to include each whole room")
+        if "verification" in row and "far" in brief["sides"] and any(
+                not any(stem == f"{room}-far" for stem, _ in views) for room in brief["rooms"]):
+            raise ValueError(f"{row['id']}: raise --max-views to include the requested far view")
         brief["pictures"] = []
         for number, setup in enumerate(setups, 1):
             mark = f"-s{number}" if len(setups) > 1 else ""
@@ -643,7 +649,7 @@ def apply_verdicts(verdicts_file: Path, root: Path = ROOT, day: str | None = Non
             task_index.set_status(root, record, "open")
             changes.append(f"{ident}: status open")
         current = next(r for r in task_index.load(root) if r["id"] == ident)
-        task_index.set_stage(root, current, "fixing", note=f"verification {day}: failed, see the record")
+        task_index.set_stage(root, current, "fixing", feedback=True, note=f"verification {day}: failed, see the record")
         with path.open("a") as file:
             file.write(section)
         changes.append(f"{ident}: stage fixing, '## Verification {day}: failed' added")
