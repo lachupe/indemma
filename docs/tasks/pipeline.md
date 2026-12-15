@@ -4,9 +4,9 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 52, gate 23, package 0, baking 0, shots 132, live 3, user 0 (210 in flight).
+Counts: fixing 51, gate 23, package 0, baking 0, shots 139, live 3, user 0 (216 in flight).
 
-## fixing (52) — a worker is on it
+## fixing (51) — a worker is on it
 
 - [FIX.121](../../docs/tasks/backlog/fixes/FIX.121.md) Tall falls outdoors: a flat-topped table with sheer straight faces (open, P1) — no branch — verification 2026-12-01: failed, see the record
 - [FIX.432](../../docs/tasks/backlog/fixes/FIX.432.md) The exit out of 5532 is unrecognisable: only some rock on the ground (open, P1) — no branch — verification 2026-12-01: failed, see the record
@@ -58,7 +58,6 @@ Counts: fixing 52, gate 23, package 0, baking 0, shots 132, live 3, user 0 (210 
 - [MAPEDIT.1285](../../docs/tasks/backlog/mapedits/MAPEDIT.1285.md) the exits up/down plate to the east of me is flickering. You can see… (open, P2) — caves/b10a-opening-spot@6f4e4b192451c4f29abc50f20b41d288b9ad82e6 — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1290](../../docs/tasks/backlog/mapedits/MAPEDIT.1290.md) this room in the room w s w is strange. why do we have it? (open, P2) — mapedit/misty-west-1129@219116b24 — acceptance 2026-12-01: broken, see the record
 - [MAPEDIT.1291](../../docs/tasks/backlog/mapedits/MAPEDIT.1291.md) we need to learn to place exit down and the ruin over each other. The… (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
-- [MAPEDIT.1301](../../docs/tasks/backlog/mapedits/MAPEDIT.1301.md) we need a stone house model, smaller one, placed closer to the room b… (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
 
 ## gate (23) — branch waiting for or in the quick gate
@@ -95,7 +94,7 @@ none
 
 none
 
-## shots (132) — landed, awaiting picture verification or the recorded prove_by checks
+## shots (139) — landed, awaiting picture verification or the recorded prove_by checks
 
 - [FIX.1087](../../docs/tasks/backlog/fixes/FIX.1087.md) A squeezed house's lid floats over its walls: MapRoof.fit() lifts it… (needs-verification, P0) — fix/release-map-shape — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1090](../../docs/tasks/backlog/fixes/FIX.1090.md) place_people_drawn_smoke recomputed a face's kit with the GDScript mi… (needs-verification, P0) — fix/release-map-shape — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
@@ -215,13 +214,20 @@ none
 - [FIX.1152](../../docs/tasks/backlog/fixes/FIX.1152.md) Keep window commands, delayed MUD replies and paging tied to the requ… (needs-verification, P2) — fix/ux-review-dec14 — landed 2026-12-15; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1153](../../docs/tasks/backlog/fixes/FIX.1153.md) Keep tall profile forms inside the available window on compact displa… (needs-verification, P2) — fix/ux-review-dec14 — landed 2026-12-15; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.1156](../../docs/tasks/backlog/fixes/FIX.1156.md) Mine cart extends beyond its reserved placement width (needs-verification, P2) — chore/tests-dec15 — landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
+- [MAPEDIT.392](../../docs/tasks/backlog/mapedits/MAPEDIT.392.md) east is small village, needs some proper handling (needs-verification, P2) — no branch — landed 2026-12-15: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [MAPEDIT.452](../../docs/tasks/backlog/mapedits/MAPEDIT.452.md) east is still looking absolutelly impossible to traverse and yet ther… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.877](../../docs/tasks/backlog/mapedits/MAPEDIT.877.md) probably double. The room is completelly covered by trees, which do n… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [MAPEDIT.890](../../docs/tasks/backlog/mapedits/MAPEDIT.890.md) north needs a huge tree icon (needs-verification, P2) — no branch — landed 2026-12-15: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
+- [MAPEDIT.891](../../docs/tasks/backlog/mapedits/MAPEDIT.891.md) actually a hollow trunk icon (needs-verification, P2) — no branch — landed 2026-12-15: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [MAPEDIT.913](../../docs/tasks/backlog/mapedits/MAPEDIT.913.md) the ground here is flickering a lot. Seems like 2 ground plus piers d… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.935](../../docs/tasks/backlog/mapedits/MAPEDIT.935.md) the rocks at the border of the river all along look like sides that b… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
+- [MAPEDIT.993](../../docs/tasks/backlog/mapedits/MAPEDIT.993.md) i think we need special models for this towers. there are a few aroun… (needs-verification, P2) — no branch — landed 2026-12-15: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
+- [MAPEDIT.1046](../../docs/tasks/backlog/mapedits/MAPEDIT.1046.md) only the icon is not clear, may be this tunnel like cave? with two en… (needs-verification, P2) — no branch — landed 2026-12-15: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
+- [MAPEDIT.1071](../../docs/tasks/backlog/mapedits/MAPEDIT.1071.md) east needs one proper icon, ocish camp icon likely (needs-verification, P2) — no branch — landed 2026-12-15: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [MAPEDIT.1181](../../docs/tasks/backlog/mapedits/MAPEDIT.1181.md) the stone is too small to cover the whole hole leading down (needs-verification, P2) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1245](../../docs/tasks/backlog/mapedits/MAPEDIT.1245.md) this and room 1e flicker, but BELOW the pier. the pier is ok (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [MAPEDIT.1267](../../docs/tasks/backlog/mapedits/MAPEDIT.1267.md) this is not a chrone, this is a chair! (needs-verification, P2) — no branch — landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
+- [MAPEDIT.1301](../../docs/tasks/backlog/mapedits/MAPEDIT.1301.md) we need a stone house model, smaller one, placed closer to the room b… (needs-verification, P2) — no branch — landed 2026-12-15: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [MAPEDIT.1302](../../docs/tasks/backlog/mapedits/MAPEDIT.1302.md) the fireplace to the north is BROKEN. we need a proper model and no f… (needs-verification, P2) — no branch — landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply
 - [PERF.42](../../docs/tasks/backlog/perf/PERF.42.md) every drawn mesh has levels of detail (HLOD study, package 3) (needs-verification, P2) — perf/42-levels-at-the-memo — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [PERF.58](../../docs/tasks/backlog/perf/PERF.58.md) Tests that re-lay the layout free the old one and give memory back (f… (needs-verification, P2) — no branch — landed 2026-12-10; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply

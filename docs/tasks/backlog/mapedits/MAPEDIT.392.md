@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.392"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "46baa05ca1f9d96185f8af57268788ae"
 requested_at: "2026-11-07T01:00:10Z"
+landed: "c808784a56b8 2026-12-15"
+stage: "shots"
+stage_note: "landed 2026-12-15: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.392 — east is small village, needs some proper handling

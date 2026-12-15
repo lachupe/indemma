@@ -1,13 +1,16 @@
 ---
 id: "MAPEDIT.1046"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "9381e139968e1a2f09dcb0086b90d504"
 requested_at: "2026-11-19T00:10:37Z"
+landed: "c808784a56b8 2026-12-15"
+stage: "shots"
+stage_note: "landed 2026-12-15: its rooms changed in the package of FIX.797 (tied feed); next: tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1046 — only the icon is not clear, may be this tunnel like cave? with two entrances? A tunnel?
