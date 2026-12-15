@@ -6,6 +6,8 @@ the task record (docs/tasks/) and the landing commit. Standing [decisions](docs/
 history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), or `git show docs-archive-2026-10-21:CHANGELOG.md`.
 `tools/changelog_roll.py` rolls entries past 300 lines or 7 days into the archive; tools/changelog_merge.py reads the `## ` lines.
 
+## 2026-12-15 — A disposable agent trial tests 16 decisions about bake requirements, ownership, verification and recovery.
+
 ## 2026-12-15 — The status board and CLI show local Codex usage, coverage, ticket completions and rework.
 
 ## 2026-12-15 — The board follows up missed decisions and unfinished work, gathers paired worker and advisor reports, and holds disputed branches at handover.
@@ -295,5 +297,3 @@ history/changelog-*.md (next to the repo: `tools/store_paths.py` shows where), o
 ## 2026-12-11 — A partly lit room no longer leaves the body behind: the position sync tracks it from the move and the room's name and exits.
 
 ## 2026-12-11 — The stairs and ladders between a bridge and the river under it stand beside the deck again.
-
-## 2026-12-11 — A door in a rock face no longer stands a flying black square in front of the cliff.
