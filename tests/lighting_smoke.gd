@@ -725,6 +725,7 @@ func atmosphere_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: 
 	lighting.enter(catalogue, overlay, "1", true)
 	lighting.frame(20.0)
 	lighting.advance(0.0)
+	check((lighting.environment.ssao_light_affect > 0.0) == lighting.environment.ssao_enabled, "enhanced contact shadows reach lit surfaces only when active")
 	check(lighting.atmosphere_enhanced and lighting.land_natural, "enhanced atmosphere enables natural sky-lit ground")
 	check(lighting.environment.tonemap_mode == Environment.TONE_MAPPER_AGX and lighting.environment.glow_enabled,
 		"enhanced atmosphere runs AgX and subtle HDR glow")
@@ -740,6 +741,7 @@ func atmosphere_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: 
 	lighting.refresh_lighting()
 	lighting.advance(0.0)
 	check(lighting.environment.glow_enabled and not lighting.environment.ssao_enabled and not lighting.environment.ssr_enabled
+		and is_zero_approx(lighting.environment.ssao_light_affect)
 		and lighting.environment.ambient_light_source == Environment.AMBIENT_SOURCE_COLOR and not lighting.flat_light()["natural"]
 		and GraphicsSettings.effective_land_light() == "map", "the runtime, land shader and ambient source respect Enhanced overrides")
 	for key: String in ["light_ssao", "light_ssr", "land_light"]:
@@ -755,6 +757,7 @@ func atmosphere_checks(lighting: MapLighting, catalogue: MapCatalogue, overlay: 
 	GraphicsSettings.set_live_atmosphere("classic")
 	lighting.refresh_lighting()
 	lighting.enter(catalogue, overlay, "1", true)
+	check(is_zero_approx(lighting.environment.ssao_light_affect), "classic clears enhanced contact shading")
 	check(not lighting.atmosphere_enhanced and lighting.environment.tonemap_mode == Environment.TONE_MAPPER_LINEAR
 		and is_zero_approx(lighting.environment.fog_density),
 		"switching back to classic restores linear tone mapping and clear open fog")

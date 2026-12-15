@@ -245,5 +245,8 @@ float road_line_field(vec2 q, vec2 p, vec2 middle, vec2 extent, vec4 widths, vec
 	if (field > 1.0) {
 		return field;
 	}
+	if (count >= 3) {
+		ruts *= 1.0 - smoothstep(0.0, ROAD_LINE_JOIN * 0.25, best - field);
+	}
 	return field + road_line_ragged(p, style, pixel);
 }
