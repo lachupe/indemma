@@ -12,9 +12,10 @@ fast_check: "Room material and shader input checks with Fine ground on and off"
 deep_check: "Compare fixed Bree views, including rain, from close range through the distance fade with GPU measurements"
 implementers: ["01a27933-e09a-7701-89c7-569e1def750d"]
 landed: "92e12a19ff80 2026-12-15"
-stage: "live"
+checked: {"scenario": {"condition": "Fine ground switches off and the procedural treatment remains usable", "landed": "92e12a19ff80 2026-12-15", "evidence": "Bree 117078 at orbit 44/0.48/9, Forward+ on 075484b83b including 487875cc48. Graphics dialog On, Off, On gave live fine true, false, true with maps bound and no material overrides by the probe. Off removed soil grain while ruts, paving joints and the figure stayed readable. Grain returned on reactivation. See <storage>/visuals-poc/ground629/coord-0dca/bree/{godot.log,on-base.png,off-base.png,restored-base.png} and scoped.gd one directory up. Independent visual review remains open."}}
+stage: "shots"
 branch: "feat/ground-material-dec15"
-stage_note: "Coordinator \u00b7 scenario \u00b7 Fine ground switches off and the procedural treatment remains usable"
+stage_note: "Verifier \u00b7 visual \u00b7 Roads show finer texture without seams, double joints, wet glare or interference with special floors \u00b7 capture --queue"
 ---
 
 # FEAT.629 — Fine ground in local spaces — scanned materials on paths and paving, with a matched Bree comparison
