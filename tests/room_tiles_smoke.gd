@@ -37,9 +37,24 @@ func run() -> void:
 		return (looks.get(id, {}) as Dictionary).duplicate(true)
 	round_trip(chosen, "room_tiles")
 	own_data_moves_its_room_only(chosen.keys())
+	local_dressing_keeps_its_stamp_between_storeys("7")
 	print("room_tiles_smoke: %s" % [chosen])
 	print("room_tiles_smoke: " + ("FAILED" if failed else "ok"))
 	end_test(1 if failed else 0)
+
+func local_dressing_keeps_its_stamp_between_storeys(id: String) -> void:
+	var layout: MapLayout = catalogue.layout
+	var previous: Dictionary = layout.places.local.duplicate()
+	var at: Vector3i = layout.cell_of(id)
+	var before: Dictionary = stamps_of([id])
+	layout.places.local[id] = at + Vector3i(0, 0, 1)
+	var after: Dictionary = stamps_of([id])
+	check(layout.cell_of(id) != at, "the test room moved")
+	layout.places.local.clear()
+	layout.places.local.merge(previous)
+	for kit: String in DressingStore.TREE_KITS:
+		var key: String = id + "|trees." + kit
+		check(before.has(key) and after.get(key) == before.get(key), "local dressing keeps its inputs when the room moves: " + kit)
 
 func stamps_of(ids: Array) -> Dictionary:
 	var knowledge := RecordingKnowledge.new()
