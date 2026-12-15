@@ -92,6 +92,17 @@ of the reported land cover delay.
    oldest visible placeholder, held p95/p99, input delay, GPU and frame pacing. Include start, walking
    into Bree and standing still, on Balanced and Laptop. Verify the actual laptop separately.
 
+## Play priorities, 2026-12-15
+
+ADR 0363 and PERF.116 add evidence for the next scheduling change. Preserve the cap and
+reserve time for command processing and text before deciding the streaming allowance.
+Use observed ready work, poll gaps, text delays and delivery backlog alongside activity.
+Enter strict pacing immediately for combat including mobs, with the tightest allowance
+on a reported enemy player. Keep a short recovery period after the last signal. Treat
+unknown data conservatively. Only relax for a quiet, stationary player. Split expensive
+jobs so they can yield. A changed allowance cannot interrupt a job already running.
+Measure progress of nearby detail even under strict pacing. Thresholds remain open.
+
 ## Handoff / resume
 
 Updated 2026-12-14 CET. Audit and proposal only. No global scheduling or preset change. First add

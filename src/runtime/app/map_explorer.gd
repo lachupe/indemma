@@ -175,6 +175,16 @@ func _enter_tree() -> void:
 		OS.add_logger(error_ring)
 		_error_ring_added = true
 
+func play_snapshot() -> Dictionary:
+	var facts: ActionFacts = readers.actions.current_facts()
+	var state: Dictionary = {"online": link.is_open(), "enemy_here": facts.enemy_here,
+		"room_fight": facts.room_fight, "fighting": facts.fighting, "pinned": facts.pinned}
+	if is_instance_valid(window):
+		state.merge({"rooms_pending": window.pending.size(), "shell_queue": window.ladder.shells_waiting(),
+			"prop_queue": window.ladder.props_waiting(), "props_replaced": window.ladder.props_replaced,
+			"models_in_flight": KitLoad.in_flight(), "room_rung": window.ladder.rung_of(window.current)})
+	return state
+
 func _gpu_usec() -> int:
 	var budget: FrameBudget = FrameBudget.shared()
 	return budget.gpu_usec() if budget != null else -1
@@ -290,6 +300,8 @@ func _ready() -> void:
 	contexts.ui.host_update_room_details = update_room_details
 	_fill_editor_context(contexts.editor)
 	ExplorerRoot.wire_controllers(self)
+	window.budget.play_source = play_snapshot
+	link.terminal_output.connect(window.budget.delays.terminal_output)
 	add_child(window)
 	add_child(rig)
 	add_child(fps)

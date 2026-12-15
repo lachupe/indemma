@@ -50,6 +50,12 @@ var _dropped: int = 0
 var last_frame: Dictionary = {}
 var meter: HeldMeter = HeldMeter.new()
 var delays: DelayMeter = DelayMeter.new()
+var play_source: Callable
+var recent_play: Dictionary = {}
+var _play_start: int = -1
+var _play_held: int = -1
+var _play_stream: int = 0
+var _play_cap: int = 0
 var _gpu_measured: bool = false
 var _noted: Dictionary[StringName, int] = {}
 var _scopes: Array[StringName] = []
@@ -461,6 +467,7 @@ func close_frame(frame_usec: int, work_usec: int = -1, end_clock: PackedInt64Arr
 	last_frame["gpu_usec"] = gpu
 	var closed_at: int = Time.get_ticks_usec()
 	meter.add(held, closed_at, gpu)
+	sample_play(closed_at, held, _cap_used, cap_usec)
 	if meter.due(closed_at) and not log_path.is_empty():
 		var minute: Dictionary = meter.take(closed_at)
 		minute["time"] = Time.get_datetime_string_from_system(true)
@@ -499,6 +506,28 @@ func close_frame(frame_usec: int, work_usec: int = -1, end_clock: PackedInt64Arr
 		note_long(frame_usec, work_usec, cap_usec, over)
 	if not _lines.is_empty() and Time.get_ticks_usec() - _flushed_at >= FLUSH_USEC:
 		flush_in_background()
+
+func sample_play(now: int, held: int, stream: int, allowance: int) -> void:
+	if _play_start < 0:
+		_play_start = now
+	_play_held = maxi(_play_held, held)
+	if stream >= _play_stream:
+		_play_stream = stream
+		_play_cap = allowance
+	if now - _play_start < 1000000:
+		return
+	recent_play = delays.take_recent()
+	recent_play.merge({"play": true, "at_us": now, "span_us": now - _play_start,
+		"held_us": _play_held, "stream_us": _play_stream, "budget_us": _play_cap, "still": still})
+	_play_start = now
+	_play_held = -1
+	_play_stream = 0
+	if play_source.is_valid():
+		var context: Dictionary = play_source.call()
+		recent_play.merge(context)
+		if not log_path.is_empty() and (TypedRead.flag(context, "online") or TypedRead.int_of(recent_play, "packages") > 0):
+			recent_play["time"] = Time.get_datetime_string_from_system(true)
+			_lines.append(JSON.stringify(recent_play))
 
 func gpu_usec() -> int:
 	if not _gpu_measured or _tree == null or not is_instance_valid(_tree) or _tree.root == null:
@@ -618,6 +647,9 @@ func note_long(frame_usec: int, work_usec: int, cap_usec: int, over: bool) -> vo
 		"owners_ms": snappedf(_total / 1000.0, 0.01), "over": over, "owners": owners, "forced": forced,
 		"noted": noted_owners, "phases_ms": phases_ms, "top": top,
 		"nodes": TypedRead.int_val(last_frame.get("nodes", 0)), "mem_mb": snappedf(TypedRead.int_val(last_frame.get("memory", 0)) / 1048576.0, 0.1)}
+	if play_source.is_valid():
+		line["at_us"] = Time.get_ticks_usec()
+		line["play_state"] = play_source.call()
 	if TypedRead.int_of(last_frame, "held_usec", -1) >= 0:
 		line["held_ms"] = snappedf(TypedRead.int_val(last_frame["held_usec"]) / 1000.0, 0.01)
 	if TypedRead.int_of(last_frame, "gpu_usec", -1) >= 0:

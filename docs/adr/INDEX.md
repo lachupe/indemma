@@ -161,6 +161,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - [0356 — Data is never code in a step's key](0356-data-is-never-code-in-a-step-s-key.md) · accepted · bake, perf, architecture
 - [0357 — Import and memo inputs use a record's data channel](0357-import-and-memo-inputs-use-a-records-data-channel.md) · accepted · bake, perf, architecture
 - [0361 — Try native unpacking for room tile meshes](0361-try-native-unpacking-for-room-tile-meshes.md) · accepted · perf, native
+- [0363 — Judge streaming by play responsiveness and visible detail together](0363-judge-streaming-by-play-responsiveness-and-visible-detail-together.md) · accepted · perf, input, streaming
 
 ## Land, layout and sides
 
@@ -414,7 +415,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **houses**: 0062, 0079, 0085, 0086, 0126, 0128, 0134, 0135, 0146, 0163, 0215, 0216, 0231, 0232, 0259
 - **hud**: 0016, 0115, 0116, 0117, 0123, 0125, 0184, 0191, 0194, 0195, 0224, 0225, 0226, 0227, 0235, 0276, 0301
 - **icons**: 0158, 0167, 0171
-- **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0214, 0236, 0238, 0251, 0272, 0277, 0302, 0304, 0305, 0338
+- **input**: 0148, 0156, 0159, 0162, 0164, 0165, 0213, 0214, 0236, 0238, 0251, 0272, 0277, 0302, 0304, 0305, 0338, 0363
 - **instances**: 0023, 0044, 0046, 0059, 0085, 0087, 0093, 0099, 0100, 0101, 0109, 0110, 0131, 0138, 0147, 0154, 0155, 0158, 0167, 0171
 - **keys**: 0255
 - **kits**: 0007, 0056, 0095, 0104, 0150, 0166, 0174, 0208, 0218, 0229
@@ -442,7 +443,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **overlays**: 0010, 0020, 0130, 0232, 0255
 - **palette**: 0301
 - **pandora**: 0004, 0005, 0008, 0020, 0118, 0119
-- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0316, 0317, 0324, 0325, 0328, 0329, 0339, 0350, 0355, 0356, 0357, 0361
+- **perf**: 0242, 0243, 0244, 0251, 0258, 0262, 0269, 0270, 0292, 0293, 0298, 0310, 0312, 0313, 0314, 0316, 0317, 0324, 0325, 0328, 0329, 0339, 0350, 0355, 0356, 0357, 0361, 0363
 - **performance**: 0031, 0078
 - **pictures**: 0070
 - **placement**: 0072, 0133, 0151, 0163, 0210
@@ -478,7 +479,7 @@ Search: `grep -ril WORD docs/adr` or the tag list below.
 - **spending**: 0026, 0058, 0111, 0112
 - **start-up**: 0209, 0242, 0243, 0269, 0292, 0298, 0307, 0309, 0319
 - **store**: 0024, 0028, 0153, 0181, 0193, 0196, 0197, 0198, 0254, 0256, 0257, 0260, 0261, 0262, 0265, 0289, 0291, 0310, 0312, 0314, 0324, 0328, 0350
-- **streaming**: 0244, 0313, 0316, 0317, 0325, 0329
+- **streaming**: 0244, 0313, 0316, 0317, 0325, 0329, 0363
 - **studies**: 0204
 - **surface**: 0261
 - **tests**: 0015, 0020, 0021, 0025, 0032, 0037, 0048, 0049, 0063, 0070, 0080, 0118, 0132, 0137, 0149, 0173, 0212, 0218, 0223, 0285, 0290

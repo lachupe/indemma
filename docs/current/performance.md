@@ -29,6 +29,34 @@ Current state, every load test and every change: [perf/progress.md](../perf/prog
 | `tools/headless_gpu_run.sh` | runs a probe on a chosen GPU off screen (cage or Xvfb), with the GPU's clock and load in `gpu.csv` |
 | `tests/ring0_tiles_smoke.gd`, `tests/float_smoke.gd`, `tests/graphics_settings_smoke.gd` | the tiles whole and crack-free; where figures stand on both meshes; the rows |
 
+## Reading the play trace
+
+In View → Frame times, hover over FPS for the last completed interval (about one second).
+During play the two delays also appear beside FPS where they fit. An em dash means no sample.
+The label warns when a peak exceeds DelayMeter's 33 ms target or a frame exceeds 100 ms.
+
+The rotating local log at `user://logs/frames.jsonl` includes `play: true` records while online
+or receiving packages. Read `span_us` for elapsed time, which can run long during a stall.
+`at_us` uses the client's monotonic clock. Long frames also include `play_state` at frame close.
+These records contain counts, state flags and timings. They omit commands and output text.
+
+| Field | What the interval measures |
+|---|---|
+| `send_us` | Worst matched input event to link handoff. Time before Godot handles the key and network transit are outside this figure. `unmatched` counts sends too far from the last input to match. |
+| `show_us` | Worst output to frame draw, including packages held over. The embedded core timestamps its read. The WebSocket path starts at delivery after polling, so stutters before that need the poll gap. |
+| `text_us` | First nonempty terminal output signal in a frame to post-draw, worst in the interval. This measures a draw opportunity. Text may be filtered, buffered or off screen. |
+| `poll_gap_us` | Longest gap between main thread link polls. This includes the normal frame period. |
+| `packages`, `output_chars`, `backlogs` | Packages entering decode, terminal characters and reports of more packages waiting. Divide by the actual span for rates. |
+| `held_us`, `stream_us`, `budget_us` | Peak main thread held time, peak charged streaming time and the allowance on that streaming frame. Peaks can occur on different frames. |
+
+A timing of -1 means no sample. Combat and scenery are snapshots at the interval end.
+`enemy_here`, `room_fight`, `fighting` and `pinned` use ActionFacts values 1 yes, 0 no, -1 unknown.
+These describe reported room occupants and vitals. A brief change can fall between samples.
+`room_rung` is the current view's construction stage (0 absent, 1 far, 2 shell, 3 props).
+`rooms_pending`, `shell_queue`, `prop_queue` and `models_in_flight` are separate queues that can
+overlap. `props_replaced` is the current ladder's cumulative count. None measures visible
+completion. That still needs a matched reference view, including objects with no placeholder.
+
 ## Measuring
 
 - **Where.** Iterate, capture and gate on the desktop (`ssh arch`, RTX 3060 Ti). Time on the ThinkPad only, in short

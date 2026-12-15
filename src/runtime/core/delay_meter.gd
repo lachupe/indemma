@@ -19,6 +19,15 @@ var _backlog: bool = false
 var _delivering: int = 0
 var _drained_at: int = -1
 var gap_worst_usec: int = 0
+var _send_peak: int = -1
+var _show_peak: int = -1
+var _gap_peak: int = -1
+var _packages: int = 0
+var _output_chars: int = 0
+var _text_at: int = -1
+var _text_peak: int = -1
+var _backlogs: int = 0
+var _unmatched: int = 0
 
 static func of_frame() -> DelayMeter:
 	var budget: FrameBudget = FrameBudget.shared()
@@ -68,24 +77,40 @@ func sent(now_usec: int, frame: int) -> void:
 		add(SEND, now_usec - _input_at)
 	elif frames_apart > 1:
 		skipped += 1
+		_unmatched += 1
 	_input_at = -1
 
 func arrived(now_usec: int) -> void:
 	if _arrived_at < 0:
 		_arrived_at = now_usec
 
+func terminal_output(text: String, _source: String, _go_ahead: bool) -> void:
+	received_text(text.length(), Time.get_ticks_usec())
+
+func received_text(length: int, now_usec: int) -> void:
+	_output_chars += length
+	if length > 0 and _text_at < 0:
+		_text_at = now_usec
+
 func delivering(on: bool) -> void:
+	if on:
+		_packages += 1
 	_delivering = _delivering + 1 if on else maxi(0, _delivering - 1)
 
 func drained(now_usec: int) -> void:
 	if _drained_at >= 0:
-		gap_worst_usec = maxi(gap_worst_usec, now_usec - _drained_at)
+		_gap_peak = maxi(_gap_peak, now_usec - _drained_at)
+		gap_worst_usec = maxi(gap_worst_usec, _gap_peak)
 	_drained_at = now_usec
 
 func waits() -> void:
+	_backlogs += 1
 	_backlog = true
 
 func drawn(now_usec: int) -> void:
+	if _text_at >= 0:
+		_text_peak = maxi(_text_peak, now_usec - _text_at)
+		_text_at = -1
 	if _arrived_at < 0:
 		return
 	add(SHOW, now_usec - _arrived_at)
@@ -94,10 +119,15 @@ func drawn(now_usec: int) -> void:
 	_backlog = false
 
 func unseen() -> void:
+	_text_at = -1
 	_arrived_at = -1
 	_backlog = false
 
 func add(path: String, usec: int) -> void:
+	if path == SEND:
+		_send_peak = maxi(_send_peak, usec)
+	else:
+		_show_peak = maxi(_show_peak, usec)
 	var samples: PackedInt64Array = _samples[path]
 	if samples.size() < WINDOW:
 		samples.append(usec)
@@ -109,7 +139,24 @@ func add(path: String, usec: int) -> void:
 func count(path: String) -> int:
 	return _samples[path].size()
 
+func take_recent() -> Dictionary:
+	var sample: Dictionary = {
+		"send_us": _send_peak, "show_us": _show_peak, "text_us": _text_peak, "poll_gap_us": _gap_peak,
+		"packages": _packages, "output_chars": _output_chars, "backlogs": _backlogs, "unmatched": _unmatched
+	}
+	_send_peak = -1
+	_show_peak = -1
+	_text_peak = -1
+	_gap_peak = -1
+	_packages = 0
+	_output_chars = 0
+	_backlogs = 0
+	_unmatched = 0
+	return sample
+
 func clear() -> void:
+	take_recent()
+	_drained_at = -1
 	for path: String in PATHS:
 		_samples[path] = PackedInt64Array()
 		_next[path] = 0

@@ -22,6 +22,7 @@ var drawn_frames: Array[int] = []
 
 func run() -> void:
 	arithmetic()
+	play_windows()
 	budget.log_path = ""
 	budget.watch(self)
 	var shared_before: FrameBudget = FrameBudget.shared()
@@ -106,6 +107,50 @@ func arithmetic() -> void:
 	check(summary.has("send_p95_ms") and summary.has("show_p95_ms") and summary.has("send_late")
 		and summary.has("send_skipped") and int(summary["show_n"]) == DelayMeter.WINDOW,
 		"the summary names both paths: %s" % [summary])
+
+func play_windows() -> void:
+	var probe := FrameBudget.new()
+	probe.play_source = func() -> Dictionary: return {"online": true, "enemy_here": ActionFacts.UNSAID}
+	probe.sample_play(0, -1, 2000, 9000)
+	var measured := probe.delays
+	measured.drained(500)
+	measured.input(1000, 10)
+	measured.sent(2300, 10)
+	measured.arrived(3000)
+	measured.delivering(true)
+	measured.received_text(12, 3400)
+	measured.delivering(false)
+	measured.waits()
+	measured.drawn(4000)
+	measured.drained(45000)
+	measured.drawn(50000)
+	probe.sample_play(500000, 44000, 17500, 7500)
+	probe.sample_play(1000000, 1000, 3000, 12000)
+	var sample: Dictionary = probe.recent_play
+	check(sample["send_us"] == 1300 and sample["show_us"] == 47000 and sample["poll_gap_us"] == 44500,
+		"a backed up read spans both draws and a long poll gap survives the following short frame")
+	check(sample["stream_us"] == 17500 and sample["budget_us"] == 7500 and sample["held_us"] == 44000,
+		"the heaviest streaming frame keeps its own allowance")
+	check(sample["packages"] == 1 and sample["output_chars"] == 12 and sample["text_us"] == 600 and sample["backlogs"] == 1
+		and sample["enemy_here"] == ActionFacts.UNSAID and probe._lines.size() == 1,
+		"the release sample keeps text timing separate and leaves unknown threats unknown")
+	check(FrameStats.play_line(sample).contains("47.0") and FrameStats.play_tip(sample).contains("44.5"),
+		"the status and tooltip convert microseconds to milliseconds")
+	measured.received_text(1, 1950000)
+	probe.sample_play(2000000, -1, 0, 12000)
+	var idle: Dictionary = probe.recent_play
+	check(idle["send_us"] == -1 and idle["show_us"] == -1 and idle["packages"] == 0 and idle["backlogs"] == 0
+		and FrameStats.play_line(idle).contains("—") and measured.count(DelayMeter.SHOW) == 2,
+		"a quiet second has no invented latency and taking it preserves the longer series")
+
+	measured.drawn(2040000)
+	check(measured.take_recent()["text_us"] == 90000, "sampling preserves undrawn text across the interval boundary")
+	measured.terminal_output("private text", "mud", true)
+	measured.unseen()
+	measured.drawn(3000000)
+	var hidden: Dictionary = measured.take_recent()
+	check(hidden["text_us"] == -1 and hidden["output_chars"] == 12 and not str(hidden).contains("private text"),
+		"an unseen frame has no text timing and the sample contains only counts and timings")
 
 func typed_line_goes_in_its_frame() -> void:
 	var sink := CommandSink.over(link)

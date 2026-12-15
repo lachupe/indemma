@@ -6423,9 +6423,10 @@
    "sees": "how long the client takes from an input it handled (a key, a mouse button: the window's input event) to the command handed to the link (CommandSink's send returned: the WebSocket frame queued and sent, or the line handed to the link's thread, which writes MUME's socket at once (link.heartbeat)): the last 512 sends' median, 95th and worst, how many left a frame after their input (send_late), and how many left more than one frame after their input (send_skipped); at most 33 ms, the aim none (ADR 0298 decision 7); a 95th over it warns, never fails",
    "stage": "game runtime",
    "owner": "src/runtime/core/delay_meter.gd:DelayMeter",
-   "record": "user://logs/frames.jsonl (the {\"minute\": true} line's send_* and show_* figures); a WARNING line in the game's log; the perf tour's send_* and show_* columns",
+   "record": "user://logs/frames.jsonl (the {\"minute\": true} line's send_* and show_* figures); a WARNING line in the game's log; the perf tour's send_* and show_* columns; recent peaks in play records and View > Frame times",
    "readers": [
     "src/runtime/core/frame_budget.gd",
+    "src/runtime/hud/frame_stats.gd",
     "tools/perf_tour.gd"
    ],
    "mirrors": [],
@@ -6440,12 +6441,14 @@
   },
   {
    "id": "output.show_delay",
-   "sees": "how long the client takes from the game's output read (the moment the link's thread had the core's package, or a package handed to the link) to the frame drawn with it (RenderingServer.frame_post_draw): the last 512 frames' median, 95th and worst; packages left for the next frame by the link's frame budget count from their arrival; not measured while nothing is drawn (headless, the unseen window); at most 33 ms, the aim none (ADR 0298 decision 7); a 95th over it warns, never fails",
+   "sees": "how long the client takes from the game's output read (the moment the link's thread had the core's package, or a package handed to the link) to the frame drawn with it (RenderingServer.frame_post_draw): the last 512 frames' median, 95th and worst; packages left for the next frame by the link's frame budget count from their arrival; not measured while nothing is drawn (headless, the unseen window); at most 33 ms, the aim none (ADR 0298 decision 7); a 95th over it warns, never fails. Separately time the first nonempty terminal output signal to post-draw and count terminal characters and package deliveries",
    "stage": "game runtime",
    "owner": "src/runtime/core/delay_meter.gd:DelayMeter",
-   "record": "user://logs/frames.jsonl (the {\"minute\": true} line's send_* and show_* figures); a WARNING line in the game's log; the perf tour's send_* and show_* columns",
+   "record": "user://logs/frames.jsonl (the {\"minute\": true} line's send_* and show_* figures); a WARNING line in the game's log; the perf tour's send_* and show_* columns; recent peaks in play records and View > Frame times",
    "readers": [
     "src/runtime/core/frame_budget.gd",
+    "src/runtime/app/map_explorer.gd",
+    "src/runtime/hud/frame_stats.gd",
     "tools/perf_tour.gd"
    ],
    "mirrors": [],
