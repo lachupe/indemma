@@ -1,7 +1,7 @@
 ---
 id: "FEAT.627"
 kind: "feature"
-status: "needs-verification"
+status: "open"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -12,11 +12,6 @@ fast_check: "Run test_status_reconcile.py and test_verification_routes.py on sim
 deep_check: "Replay intake, review, rejection, landing and dispatch across disposable repositories. Check duplicate suppression and fresh holds."
 implementers: ["01a278c6-5c3a-7ee2-9d43-c60a0f84d0cf"]
 landed: "c4e2a3ebae78 2026-12-15"
-proven: "3743e7e68921 2026-12-15 test_accept.py,test_agent_eval.py,test_fixes_trailer.py,test_status_reconcile.py,test_status_workers.py,test_tied_feed.py,test_verification_routes.py,test_verify_tickets.py"
-proof_landing: "c4e2a3ebae78 2026-12-15"
-stage: "live"
-branch: "fix/reconcile-issues-dec15"
-stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.627"
 ---
 
 # FEAT.627 — Reconcile ticket assignments in the status service and return failed checks to the backlog
@@ -89,3 +84,15 @@ Reproduced the second review failure with an isolated service and the board's Is
 The original coordinator request now stays visible under one key across a restart, session
 resumption, another close and a blocked resolution. Marking it done removes it. The regression
 failed before the change and passed with the correction. The 108 related tests also passed.
+
+## Independent review 2026-12-15 · c4e2a3ebae78 2026-12-15 · gpt-6.3-astra · 01a27b66-f8c2-79c0-94e4-b6939dff4df4
+
+- ticket-1 pass · Acceptance, visual, observation, review and bake fixtures returned failures to open with findings. return_to_backlog clears stage and obsolete proof, keeps landing and implementers. Retakes and successful routes passed.
+- ticket-2 fail · In test_status_reconcile.Service persist builder with stage fixing and commit to origin/main. In second_checkout let newreader run fixing then none. activity returns none but board_at restores builder as active. A partial merge correctly stayed open.
+- ticket-3 pass · Online assigned refresh calls tick on main or closure changes and expires its cache after 900 seconds. The clock fixture warned once at 24 hours and released safe work at 72 hours.
+- ticket-4 pass · The clock and two-checkout tests protected live work, local edits, missing or stale evidence, worker review and handover holds. A blocked request survived edits under one identity. Dispatcher authority stayed separate.
+- ticket-5 pass · Replayed the pending issue test with the previous project function and saw zero issues on resume. The landed reader kept one key and one request through resume, reclose, restart and blocked resolution. Done removed it. Release and interrupted-write fixtures passed.
+- fast_check pass · Both test_status_reconcile and test_verification_routes passed at d54c0bcb6b with simulated time and disposable records.
+- deep_check fail · Intake, rejection and simulated worker dispatch passed. After the persisted handover and clear in ticket-2, a fresh machine report and a closed builder session made tick request a coordinator check for the replaced builder. status_dispatch.signals included that request.
+- test pass · All 127 tests in the eight proof suites and test_status_dispatch passed. The c4e2a3ebae78 landing matches the recorded proof. Temporary repositories and simulated providers left live work unchanged.
+- regression fail · status_reconcile.assignments handles a pickup but ignores a matching clear when the record already has a worker. Prevent the old assignment from resurfacing. Preserve independent admission barriers. Testing branch, owner, hold and blocked status separately confirmed each still prevented admission.
