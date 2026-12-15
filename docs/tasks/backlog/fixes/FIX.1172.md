@@ -19,7 +19,7 @@ User request 58af840149f616f500ed6ef091120bc2, install 86c4c606, 2026-12-15, Sig
 
 > And i also just realized that the WALLS around the pony inn are the walls of the INNER ROOMS. This broke down some time ago.
 
-The user clarified on December 15, “However the whole bree needs this look.” See ADR 0382 and MAPEDIT.1450 for the layout. First restore the building. A town-wide kit rollout follows separately.
+The user clarified on December 15, “However the whole bree needs this look.” See ADR 0382 and MAPEDIT.1450 for the layout. First reproduce the separate miniature visibility bug in FIX.1174 while the shell still exists. Then restore the building. A town-wide kit rollout follows separately.
 
 ## Acceptance
 
