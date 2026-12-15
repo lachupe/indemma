@@ -31,6 +31,8 @@ The facts registry has no separate row for this prop's dimensions.
 
 ## Validation
 
+Capture room: 52
+
 Run `tests/run_all.sh --no-cache props_smoke` and `tools/quick_gate.sh --add-test=props_smoke`.
 
 ## Decisions and evidence
