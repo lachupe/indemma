@@ -6,6 +6,9 @@ priority: "P2"
 area: "fix"
 renamed_from: []
 owner: "unassigned"
+stage: "gate"
+branch: "chore/tests-dec15"
+stage_note: "Cart rotated into its reserved footprint. Uncached props_smoke passed. Verified 17 carts in room fingerprints."
 ---
 
 # FIX.1156 — Mine cart extends beyond its reserved placement width
@@ -38,5 +41,15 @@ The obsolete minimum model length is independent of this failure.
 
 ## Handoff / resume
 
-Reproduced headlessly on 2026-12-15 in the tests review. The visuals owner should check the model's
-local axes and placement at full scale. No asset, placement rule or user-visible behaviour changed here.
+On 2026-12-15 the prop piece was turned by a quarter turn around Y. The existing model, scale,
+slot yaw, radius, length and clearance tolerances are unchanged. The new local bounds measure
+0.975217 across and 1.650038 along the row of clearance circles.
+
+The uncached props smoke passed 69,033 checks. Before and after space dumps agreed across 1,425 spaces
+and 30,057 rooms. Four stale spaces were reported both times. The default fingerprint fixture refused stale
+front stairs, so the comparison used explicit room IDs from the shipped map. Of 31 rooms whose baked rows
+mention carts and five controls, 11 rooms changed. All changed lines belonged to 17 cart nodes and their
+mesh children. Every drawn cart measured within the reservation. The fingerprint tool warned that it had
+no accent seeding. A whole-room visual check is still due after landing.
+
+The parallel performance branch also recorded the mine cart width issue as FIX.1154.
