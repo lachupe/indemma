@@ -68,6 +68,7 @@ Follow each ticket for current work and the board for pending answers.
 |---|---|
 | Session workflow | FIX.1155 |
 | Test fixtures | FIX.1089 |
+| Agent efficiency | FEAT.622 |
 | Status board | FEAT.583, FEAT.608, FEAT.620, FIX.1167 |
 | Landing and slot tools | PERF.80, PERF.82, FIX.1037, FIX.1038, FEAT.591 |
 | Readings (gr-1) | FEAT.582 |

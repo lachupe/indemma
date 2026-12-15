@@ -15,6 +15,7 @@ import re
 import secrets
 import threading
 
+import agent_efficiency
 import status_accept
 import status_board
 import status_messages
@@ -400,6 +401,7 @@ def tickets(board: dict, now: datetime.datetime, live: bool = False) -> str:
     counted = status_board.counts(board["records"])
     most = max((sum(row[c] for c in STAGES) for row in counted.values()), default=0) or 1
     out = ['<section id="tickets"><div class="section-head"><h2>Tickets by stage</h2></div>',
+           '<p><a href="/efficiency">Agent efficiency · last 24 hours</a></p>' if live else "",
            tiles(counted, board.get("landings", []), now),
            '<div class="table-wrap"><table aria-label="Tickets by stage"><thead><tr><th scope="col">Type</th>'
            '<th scope="col" class="number">Open</th><th scope="col" class="number">Set aside</th><th scope="col">In flight</th>'
@@ -1080,6 +1082,19 @@ def handler(source: Source) -> type:
 
         def do_GET(self):
             path, _, query = self.path.partition("?")
+            if path == "/efficiency" and source.token:
+                if not host_allowed(self.headers.get("Host", ""), self.server.server_address[1]):
+                    self.send_error(403)
+                    return
+                text = agent_efficiency.summary(agent_efficiency.report())
+                body = ('<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
+                        '<title>Agent efficiency · Indemma</title>'
+                        '<style>body{font:1rem/1.6 system-ui;max-width:54rem;margin:2rem auto;padding:0 1rem}'
+                        'pre{font:inherit;white-space:pre-wrap}</style>'
+                        '<a href="/#operations">Machines and tickets</a><h1>Agent efficiency</h1>'
+                        f'<pre>{e(text)}</pre>')
+                self.reply(200, body.encode())
+                return
             if path == "/health" and source.health:
                 self.reply(200, json.dumps(source.health()).encode(), "application/json")
                 return
