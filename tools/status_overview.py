@@ -1,3 +1,4 @@
+import datetime
 import html
 import re
 
@@ -56,6 +57,8 @@ def topics(board: dict, now, compact: bool = False, live: bool = False) -> str:
         if not state:
             states = {one["status"] for one in active}
             state = next((name for name in ("blocked", "working", "waiting", "idle") if name in states), "unknown")
+        if state == "working" and report and now - status_store.moment(report["at"]) > datetime.timedelta(minutes=30) and not any(s["status"] == "working" for s in active):
+            state = "unknown"
         label = "Needs update" if state == "unknown" else state.capitalize()
         owners = ", ".join(one.get("name") or one["id"][:8] for one in active) or "No session reporting"
         counts = row["counts"]
@@ -103,7 +106,7 @@ def pulse(board: dict, now, decisions: int) -> str:
             f'<a href="#sessions"><strong>{len(sessions)}</strong> sessions · {working} working</a>'
             f'<a href="#waits-on-you"><strong>{decisions}</strong> decisions / reviews</a>'
             f'<a href="#issues"><strong>{len(issues)}</strong> issues</a>'
-            f'<a href="#landing"><strong>{waiting}</strong> landing requests</a></div>'
+            f'<a href="#landing"><strong>{waiting}</strong> waiting to land / run</a></div>'
             f'<p class="service-line"><b>Board service:</b> {e(service_label)} · last sync {e(sync_label)}'
             f' <span><b>Coordinator dispatch:</b> {e(dispatch)}. Other session wake-up is reported per session.</span></p></section>')
 

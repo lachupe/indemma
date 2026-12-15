@@ -794,6 +794,9 @@ def waits(board: dict, for_user: list[dict], now: datetime.datetime, unread: fro
     found = status_board.waits_on_user(board["records"])
     total = len({row["id"] for rows in found.values() for row in rows})
     accepted = board.get("accept")
+    if accepted is not None:
+        pending = status_accept.pending(accepted, board["events"])
+        total = len(pending["tickets"]) + len(pending["questions"])
     out = ['<section id="waits-on-you" class="waits"><div class="section-head"><h2>Waits on you</h2>'
            f'<span class="dim">{len(for_user)} communication questions · {total} tickets</span></div>']
     if for_user:
