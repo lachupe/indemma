@@ -772,7 +772,8 @@ func help_checks(registry: MenuRegistry, _keys: InputBindings) -> void:
 	check(page.list.is_visible_in_tree() and page.foot.is_visible_in_tree() and page.foot.help.text.contains("Space")
 		and page.foot.help.text.contains("right drag orbits") and page.foot.help.text.contains("ghost"),
 		"its Bindings tab shows the list, and at its foot the mouse, Escape and ghost help")
-	check(page.foot.grid.get_child_count() == InputBindings.NATIVE.size() * 2, "and the fixed inputs, each with what it does")
+	for action: String in ["#edit clear", "#camera orbit", "#camera zoom-in"]:
+		check(page.shown.any(func(row: Array) -> bool: return row[2] == action), "the editor lists " + action)
 	var reload_btn: Button = page.find_child("RulesReload", true, false) as Button
 	check(reload_btn != null and reload_btn.is_visible_in_tree(), "the footer's rules files: Reload")
 	var ai_setup: Button = page.find_child("AiSetup", true, false) as Button

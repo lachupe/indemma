@@ -345,31 +345,34 @@ func edit_shortcut(event: InputEvent) -> void:
 	if not event is InputEventKey or not event.is_pressed() or not input.is_editing():
 		return
 	var key: InputEventKey = event
-	if key.alt_pressed or key.meta_pressed or key.shift_pressed:
-		return
-	if not key.ctrl_pressed:
-		match key.keycode:
-			KEY_UP:
-				recall(-1)
-			KEY_DOWN:
-				recall(1)
-			KEY_LEFT:
-				if not release_recalled():
-					return
-			_:
-				return
+	if not key.alt_pressed and not key.meta_pressed and not key.shift_pressed and not key.ctrl_pressed \
+			and key.keycode == KEY_LEFT and release_recalled():
 		input.accept_event()
-		return
-	match key.keycode:
-		KEY_U:
-			input.clear()
-		KEY_W:
-			delete_word_before_caret()
-		KEY_H:
-			backspace()
+
+func edit_command(action: String) -> void:
+	match action:
+		"page-up": scroll_by(-page_lines())
+		"page-down": scroll_by(page_lines())
+		"copy":
+			if input.is_editing() and input.has_selection():
+				input.menu_option(LineEdit.MENU_COPY)
+			else:
+				copy_selection()
+		"paste":
+			if input.is_editing():
+				if has_clipboard():
+					input.menu_option(LineEdit.MENU_PASTE)
+			else:
+				paste_anywhere()
 		_:
-			return
-	input.accept_event()
+			if not input.is_editing():
+				return
+			match action:
+				"earlier": recall(-1)
+				"later": recall(1)
+				"clear": input.clear()
+				"word": delete_word_before_caret()
+				"backspace": backspace()
 
 func backspace() -> void:
 	if input.has_selection():
@@ -1195,27 +1198,6 @@ func _input(event: InputEvent) -> void:
 		if key.echo or (dismiss_foreground.is_valid() and dismiss_foreground.call()) or close_split():
 			get_viewport().set_input_as_handled()
 			return
-	if is_visible_in_tree() and (key.ctrl_pressed or key.meta_pressed) and not key.alt_pressed:
-		if key.keycode == KEY_C and copy_selection():
-			get_viewport().set_input_as_handled()
-			return
-		if key.keycode == KEY_V and paste_anywhere():
-			get_viewport().set_input_as_handled()
-			return
-
-
-	if not key.shift_pressed:
-		return
-	var lines: int = 0
-	match key.keycode:
-		KEY_PAGEUP:
-			lines = -page_lines()
-		KEY_PAGEDOWN:
-			lines = page_lines()
-		_:
-			return
-	scroll_by(lines)
-	get_viewport().set_input_as_handled()
 
 func copy_selection() -> bool:
 	if input.has_selection():

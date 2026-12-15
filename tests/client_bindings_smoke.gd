@@ -97,7 +97,7 @@ func pure() -> void:
 	var click := InputEventMouseButton.new()
 	click.button_index = MOUSE_BUTTON_LEFT
 	click.pressed = true
-	check(resolver.command_for(InputBindings.PLAY, key("Left")).begins_with("#turn") and InputBindings.of_mouse(click).is_empty()
+	check(resolver.command_for(InputBindings.PLAY, key("Left")).begins_with("#turn") and InputBindings.of_mouse(click) == "Mouse Left"
 		and not resolver.mouse_binding(InputBindings.of_mouse(click, "mob"))[1].begins_with("#turn"), "an arrow key is a key, and a plain click is bound to no arrow's command")
 	# Mouse bindings answer too.
 	check(resolver.mouse_binding("Left on mob")[0] == true, "a shipped click is answered")
@@ -113,18 +113,13 @@ func pure() -> void:
 	check(resolver.command_for(InputBindings.PLAY, key("M")).is_empty() and resolver.binds(InputBindings.PLAY, key("M")),
 		"an empty command unbinds and still hides what is under it")
 
-	# The refusals.
-	check(not resolver.refusal("play|F6", "#window map").is_empty(), "a Windows command on an F key is refused")
-	check(not resolver.refusal("play|Shift+F6", "#view next").is_empty(), "a Camera command on any F key chord is refused")
-	check(resolver.refusal("play|F6", "kill $target").is_empty(), "a game line on an F key is fine")
-	check(not resolver.refusal("play|Ctrl+U", "say hi").is_empty(), "a key the command line keeps is refused")
-	check(not resolver.refusal("text|J", "say hi").is_empty() and not resolver.refusal("global|J", "say hi").is_empty(),
-		"a printing key in a context read while typing is refused")
+	for binding: String in ["play|F6", "play|Shift+F6", "play|Ctrl+U", "line|Ctrl+H", "global|Ctrl+Shift+Escape"]:
+		check(resolver.refusal(binding, "#window map").is_empty(), "%s can be reassigned" % binding)
+	for context: String in ["text", "line", "global"]:
+		check(not resolver.refusal(context + "|J", "say hi").is_empty(), "a printing key stays available while typing")
 	var bad := InputProfile.new()
-	bad.name = "core"
-	bad.bindings["play|F7"] = "#window inventory"
-	check(not resolver.lay([bad]).is_empty() and resolver.command_for(InputBindings.PLAY, key("F7")) == "#slot 7",
-		"a refused binding is reported and the key keeps what it had")
+	bad.bindings["line|J"] = "look"
+	check(not resolver.lay([bad]).is_empty() and not resolver.binds("line", key("J")), "a refused binding never captures typing")
 
 	# Developer commands answer only with the switch on.
 	resolver.lay([])
@@ -155,7 +150,7 @@ func language() -> void:
 	var said: Array[String] = []
 	engine.said.connect(func(text: String, _bad: bool) -> void: said.append(text))
 	engine.run_typed("#bind F6=#window map")
-	check(not engine.core.bindings.has("play|F6") and said.back().contains("function key"), "#bind refuses a Windows command on F6: %s" % [said.back()])
+	check(engine.core.bindings.get("play|F6") == "#window map", "a player can use F6 for a window")
 	engine.run_typed("#bind F5=kill $target")
 	check(engine.core.bindings.get("play|F5") == "kill $target" and said.back().contains("#slot 5"), "#bind says what it took: %s" % [said.back()])
 	engine.run_typed("#help slots")

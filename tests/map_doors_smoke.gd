@@ -1,18 +1,6 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-# The map's doors in commands (FEAT.369, ADR 0162; FEAT.400), synthetic: one room with a named door west, a secret door
-# north and no door east, under each of the three Discovery settings (off; on with door names "found"; on with "never"):
-#   - MapDoorWord gives the word `$map.door.<dir>` and the door row put for each way;
-#   - a secret door is offered with Discovery off, under "found" only once found, never under "never";
-#   - `cast quick 'break door' ${map.door.$1} $1` with $1 = w sends that word in each setting (a nested name);
-#   - the shipped rules are plain lines over the variables: Ctrl+Alt+keypad 4 makes `$door` `thornyshrubs west`, the
-#     doors pack's `bb` then bashes it, `oe w` opens the west door by its word; no shipped line runs `#door`;
-#   - bare `$map.door` is the word alone of the room's first secret door, else `exit`, and `$door` reads it until the
-#     player picks one: a door line is never refused (the user, 2026-11-28).
-#
-#   ./run.sh --headless --script tests/map_doors_smoke.gd
-
 const SHIPPED: PackedStringArray = ["res://data/config/system/keys.txt", "res://data/config/system/aliases.txt",
 	"res://data/config/templates/core.txt"]
 
@@ -101,7 +89,8 @@ func run() -> void:
 	var made: CommandEngine = engine(map, found)
 	check(bound(made, "Ctrl+Alt+Keypad 4").is_empty() and str(made.vars.get("door", "")) == "thornyshrubs west",
 		"Ctrl+Alt+keypad 4 makes the west door the current one: \"%s\"" % made.vars.get("door", ""))
-	check(typed(made, "bb") == ["bash thornyshrubs west"], "and bb bashes it: %s" % [sent])
+	typed(made, "#alias bashdoor=bash $door")
+	check(typed(made, "bashdoor") == ["bash thornyshrubs west"], "and a player alias bashes it: %s" % [sent])
 	check(bound(made, "Ctrl+Keypad 5") == ["open thornyshrubs west"], "keypad 5 opens it: %s" % [sent])
 	check(bound(made, "Ctrl+Keypad 8") == ["open panel north"] and bound(made, "Ctrl+Shift+Keypad 6") == ["close exit east"],
 		"Ctrl+keypad opens and closes by the way's word: %s" % [sent])
@@ -111,7 +100,7 @@ func run() -> void:
 	check(bound(made, "Ctrl+Keypad 5") == ["open panel"], "keypad 5 before a pick: the secret door's word alone: %s" % [sent])
 	made = engine(map, never)
 	DiscoveryPolicy.of(map).enabled = true
-	check(typed(made, "open $map.door") == ["open exit"] and bound(made, "Keypad Subtract") == ["open exit"],
+	check(typed(made, "open $map.door") == ["open exit"] and bound(made, "Ctrl+Keypad 5") == ["open exit"],
 		"no secret door offered: `exit`, and the line still goes: %s" % [sent])
 	# No shipped line runs the retired #door.
 	var old: Array[String] = []

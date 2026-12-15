@@ -164,8 +164,8 @@ The config files (FEAT.575, ADR 0302, 0304, 0305; `ConfigTree`, the one owner of
 what order, fact `client.config_layers`). Three levels, later wins: **system < core < character**. The same order
 answers bindings, aliases, variables, actions and buttons (`CommandEngine.layers()`).
 
-- **System** is shipped in the pack, `data/config/system/*.txt` (`keys.txt`, `aliases.txt`: door aliases by direction,
-  `gt`, `x`), always read, named by no line.
+- **System** supplies the bindings in `data/config/system/keys.txt` and the two door aliases `oe` and `ce`
+  in `aliases.txt`. A character always reads these first.
 - **A character's file is the root** of what is read for that character: `config/characters/NAME.txt` under the user
   folder (NAME is `ProfileStore.plays_of()`, in small letters). It holds `#include core` and the character's own lines.
   A character with no file yet reads as a file holding `#include core` alone; with no character, `config/core.txt` is
@@ -181,50 +181,33 @@ answers bindings, aliases, variables, actions and buttons (`CommandEngine.layers
   where it stands, a removed one goes, a new one is appended to a last section `# Added in the editor` (a new
   `#include` with the file's other includes). Only `core.txt` and a character's file are written; an include file and
   the shipped files are read only, and a change to one of their lines goes into the file above.
-- **Templates** are shipped, `data/config/templates/core.txt` and `templates/characters/<kind>.txt`, and are the
-  user's own powwow setup converted (FEAT.577, ADR 0304 item 5). The core is the whole setup in one file, Duke's packs
-  that the user took in and adapted included, in sections: each a `# --- ` heading and a comment saying what it is for,
-  how it works and which other section it needs, so a section can be deleted whole (the user curates the file by
-  hand); the long reading aids last, then a closing section "Waiting for the language" that keeps as comments the
-  powwow lines the language cannot say yet, under the ticket each waits for. Two kinds have a file, warrior and mage
-  (the user: "pick a mage and a warrior"); a file binds its fight keys on F2 to F4 over the system's action bar keys
-  and says so. A class with no file (ranger, scout, healer) starts with core alone. `tests/config_include_smoke.gd`
-  holds the shape: no diagnostic, a chord once a file, every section opened by a comment, every alias a comment names
-  in backticks defined. They are copied, never read while
-  playing: a new character (`ConfigTree.start_character()`,
-  from the profile screen) copies `templates/core.txt` to `config/core.txt` where the player has none and writes
-  `config/characters/NAME.txt` as `#include core` plus the class's template (or, started from another profile, that
-  character's lines of the ticked groups). A file that is there is never written over.
+- **Templates** are copied once (ADR 0359). A fresh `core.txt` teaches group chat with `gt`. Mage and warrior
+  templates supply example buttons without overriding any keys. Other classes start with just `#include core`.
+  Existing files stay as the player left them. Personal files use the ordinary `#import` and `#import -char` paths.
 - **The mirror**: `config/system/` and `config/templates/` under the user folder are copies of the shipped files, each
   under a header saying an edit there is lost. `ConfigTree.mirror()` writes them when they differ from the release;
   the game never reads them.
 - **The one move** (`ConfigMove`, marker `rules-migrated-feat575`): the flat files of before (`aliases.txt`,
   `bindings.txt`, `vars.txt`, `buttons.txt`, `actions.txt`, their `-<name>` twins, `include/`) are moved once into the
-  tree, each original kept as `NAME.bak` (`NAME.moved.bak` where an older `.bak` stands); the shipped include files of
-  before (`aza`, `doors`, `gear`) become the player's own `config/include/azazello.txt`; a `key_preset` setting becomes
-  an `#include keys-NAME` line in core. Nothing reads the old places afterwards. `highlights.txt` and `log-rules.json`
+  tree, each original kept as `NAME.bak` (`NAME.moved.bak` where an older `.bak` stands); a retired include
+  without an actual player file is omitted. Nothing reads the old places afterwards. `highlights.txt` and `log-rules.json`
   became `#mark` and `#level` lines in core.txt with the line engine (FEAT.456), each file kept as `.bak`.
 
 - `system/keys.txt` ships every key: the keypad by compass (`Keypad 8=north`), the letters by the camera
-  (`W=#walk forward`), Alt the ghost (`#ghost`), Shift+keypad `escape <dir>`, keypad 0 `flee`, keypad 5 `escape`,
-  `Space=flee` (run on release; held with a left click it escapes towards the room instead and does not run), Tab
-  `#target next`, keypad 9 `look`, Ctrl+keypad `open exit <dir>`, F1–F12 and 1–4 `#slot N` (a key follows what stands on
+  (`W=#walk forward`), Alt the ghost (`#ghost`), Shift+keypad `escape <dir>`, keypad 0 `flee`, keypad 5 `#peek exits`,
+  `hold:Space=#aim flee` (run on release; held with a left click it escapes towards the room instead and does not run), Tab
+  `#target next`, keypad 9 `look`, Ctrl+keypad `open exit <dir>`, F1–F10, F12 and 1–4 `#slot N` (a key follows what stands on
   the cell), the followers' orders on Ctrl+F keys (`order $follower assist`), the windows (`M=#window map`,
-  `I=#window inventory`), the clicks (`Left on mob=#var target=$mob`), the Prompted bindings (`Alt+T=#prompt tell: tell $0`).
+  `I=#window inventory`), the clicks (`Left on mob=#select $mob`), the Prompted bindings (`Alt+T=#tellto`).
 - The keys window, `#bind` and a hand edit write `config/core.txt` or the character's file; a later file takes an input
   from whoever held it (`taken()`, said in the Info tab and under the keys window's list); `#bind X=` unbinds.
-- Refused (at lay-out and by `#bind`): a Camera or Windows command on a function key, a key a text field keeps
-  (`TAKEN_WHILE_TYPING`), a printing key in the `text` or `global` context. Developer commands answer only while the
-  developer switch is on.
-
-Continuous and text-editing input stays native (`InputBindings.NATIVE`, listed read only in the keys window): camera
-drag, orbit, pan, wheel zoom, Space held with a click, Tab completing in the command line, Alt released ending a ghost
-step, the command line's own editing keys.
+- The editor lists command line shortcuts (`#edit`) and camera controls (`#camera`) with every other binding.
+  The line context is specific to the command line. In line, text and global contexts, printable keys remain
+  available for typing. A camera drag needs a mouse button. Developer commands require the developer switch.
 
 Before the move, the player's older flat files are rewritten once (`RulesMigration`, at `CommandRunner.load_rules()`):
 `#do ID` by the table in docs/tasks/client-language/feat-365-plan.md, `#close` to `#dismiss`, `#keys` to `#window keys`,
-`#examine_dialog` to `#examine`, and FEAT.394's `#include aza` for a folder in use before; a marker file says each pass
-ran. After the move none of these passes runs.
+`#examine_dialog` to `#examine`, and a marker file records each pass. After the move none of these passes runs.
 
 `MainMenu.load_key_layers()` lays the bindings for who is played (`CommandRunner.lay_bindings()`); while MMapper names
 another character, the keys follow that character's profile.
@@ -340,28 +323,25 @@ pick keys Ctrl+Alt+keypad DIR (`#var door=$map.door.west west`), by the doors pa
 set it reads as bare `$map.door` (`CommandEngine.value_of()`). The door row's current door (`InputController.door_word()`)
 still feeds the door row and the order bar; the Door of the variables line shows the player's `$door` where set, else
 that door. There is no `#door` (ADR 0164): the shipped door keys are plain lines over the variables (Ctrl+keypad
-`open $map.door.north north`, keypad 5 `open $door`), the door aliases `oe ce le ue pe` `open ${map.door.$1} $1`, the
+`open $map.door.north north`, keypad 5 `open $door`), the door aliases `oe ce` `open ${map.door.$1} $1`, the
 doors pack's keys `open $door`, and the door row's buttons send `open <word> <dir>` themselves.
 
 ### Input contexts and Escape
 
-Contexts stack, top-most first: dialog, text, play, global (`InputBindings.CONTEXTS`). `InputController._input()`
+Contexts stack, top-most first: dialog, command line, text, global, play (`InputBindings.CONTEXTS`). `InputController._input()`
 runs dialog and text bindings, global bindings, the play keypad keys and Tab ahead of the GUI, and every mouse binding
 ahead of the view; the other play keys in `_unhandled_key_input()`. The keypad keys work while typing and with a menu
 open. Escape is three Commands: `#dismiss` (Close dialog), `#leave` (Leave field; the draft stays) and `#back` (Play
 escape: close the large map, free or retake the first-person pointer, then return the map camera and minimap to the
-character). The Locked fallback is Ctrl+Shift+Esc and Game › Keys and mouse… / Settings › Client Settings: both always
-open `KeysDialog`, which cannot rebind Ctrl+Shift+Esc and offers "Reset all keys to shipped". `KeysDialog` is the
-Settings window's Client Settings category (FIX.458): Ctrl+Shift+Esc, `#window keys` and the menu open Settings on that tab.
+character). Ctrl+Shift+Esc opens the editor by default. The Settings menu and `#window keys` still work if
+the player rebinds that shortcut.
 FEAT.367 laid it out on the one bindings list: tabs Bindings, Aliases, Variables, Actions, Gags and Buttons, each a table
 of what is in effect (`CommandEngine.effective_*()`) with its source (shipped, include:NAME, Core,
 Character). Bindings are grouped by context (Play, While typing in a field, In a window, Everywhere); the fields under
 the table edit the picked row, and its actions are New, Save, Unbind (an empty binding over what is under it), Press…
 (the next key or click is the input) and Reset to shipped (`CommandEngine.reset_binding()`: the Core's and the
 Character's own entry for that input taken away); Actions and Gags switch a labelled one on or off. Under the Bindings
-table, a fold (`KeysFoot`) holds the fixed inputs (`InputBindings.NATIVE`) read only and the help the old "Mouse and
-more" tab held, the ghost among it (FIX.469; no other help window). The footer: Reset all keys to shipped, and the rules
-files (open the folder, Import, Export, Reload; FEAT.386).
+table, `KeysFoot` explains how to change the defaults. Settings also offers reset and reload.
 With the Developer menu off no file name, id or internal word shows in the room details, cards, link status ("Connected",
 "Watching") or Graphics notes (FIX.454); the Log's "(auto: ...)" lines and the room card's Drawn/Missing lines stay.
 
@@ -595,7 +575,7 @@ names the user file or writes it (`tests/test_settings_store.py`). The command h
 3. A key never acts twice: menus show keys in labels, not accelerators (`EdgeMenu`).
 4. Every menu entry is registered in `MenuRegistry` by its owner; the tree is `tests/menu_smoke.gd`'s `PLAYER_TREE`.
 5. The developer's keys are dead while the developer switch is off (`InputBindings.developer`, `MenuRegistry.set_developer()`).
-6. Escape closes only the top-most dialog (`DialogStack`); Ctrl+Shift+Esc cannot be rebound (`KeysDialog`).
+6. Escape closes only the top-most dialog (`DialogStack`); Ctrl+Shift+Esc can be rebound (`KeysDialog`).
 7. A pass phrase never reaches the transcript, history or capture (`LoginDialog`, `SessionController.send_login()`).
 8. A button and its key share one implementation: the key runs a command, and the command calls the control's own
    function (`#slot N` presses the cell, `#assist` the Assist button).

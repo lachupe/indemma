@@ -33,10 +33,7 @@ var save_picker: FileDialog
 func _init(explorer_ports: Contexts) -> void:
 	ports = explorer_ports
 
-## A right press in the first-person view with the pointer free, not yet let go: let go, it opens the
-## room menu, as a right click on the map does. Only Escape takes the pointer back for looking (the
-## user, 2026-09-30: the right button to look around was a bad idea; holding Ctrl is an idea, 9.11).
-var _right_hold: bool = false
+var _context_button: MouseButton = MOUSE_BUTTON_NONE
 
 ## A held key aims (`#aim`, shipped `hold:Space=#aim flee`), and whether a click came while it was: let go, its command
 ## (flee) runs; a hold with a click on a room escapes that way instead, and the command does not run (the user,
@@ -216,7 +213,7 @@ func escape() -> void:
 	if ports.ui.hud.map_large and not reset_first:
 		camera_controller.set_large_map(false)
 	elif ports.body.first_person() or camera_controller.mouse_looks():
-		_right_hold = false
+		_context_button = MOUSE_BUTTON_NONE
 		ports.body.look.set_looking(not ports.body.look.looking)
 	else:
 		camera_controller.reset_view()
@@ -388,44 +385,32 @@ func direction_towards(here: String, there: String) -> String:
 	return "south" if delta.z > 0.0 else "north"
 
 func _unhandled_input(event: InputEvent) -> void:
-	# A press that gets this far was stopped by no control, so it landed on the world. That
-	# is the way out of the command line with the mouse. The engine alone only hides the
-	# focus ring on such a click and leaves the field taking keys, which looks like leaving
-	# without being it. The wheel is left alone so that zooming does not cost the caret.
 	if event is InputEventMouseMotion:
 		return
 	if not event is InputEventMouseButton: return
 	var button: InputEventMouseButton = event
-	# The right button let go: a right click, which opens the room menu under the pointer, as on the
-	# map.
-	if button.button_index == MOUSE_BUTTON_RIGHT and not button.pressed:
-		if _right_hold:
-			_right_hold = false
+	if not button.pressed:
+		if _context_button == button.button_index:
+			_context_button = MOUSE_BUTTON_NONE
 			if ports.body.first_person() and not ports.body.look.looking and not ports.ui.hud.map_large:
 				room_menu.show_room_context(button.position)
 			ports.ui.viewport().set_input_as_handled()
 		return
-	if not button.pressed: return
-	# A key aiming (Space held): the click is where to escape to, not whom to pick.
 	if _aiming and button.button_index == MOUSE_BUTTON_LEFT:
 		ports.ui.viewport().gui_release_focus()
 		escape_click(button.position)
 		ports.ui.viewport().set_input_as_handled()
 		return
-	if button.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
+	var role: MouseButton = bindings().camera_button(button)
+	if role in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT, MOUSE_BUTTON_MIDDLE]:
 		ports.ui.viewport().gui_release_focus()
-		# In the first-person view nothing is picked at the edges of the large map, whose pointer it is.
 		if ports.body.first_person() and ports.ui.hud.map_large:
 			ports.ui.viewport().set_input_as_handled()
 			return
-		# With the pointer free a left click picks as on the map, below, and does not take the pointer
-		# back (FIX.5): only Escape does that.
-		if ports.body.first_person() and button.button_index == MOUSE_BUTTON_RIGHT and not ports.body.look.looking:
-			_right_hold = true
+		if ports.body.first_person() and role == MOUSE_BUTTON_RIGHT and not ports.body.look.looking:
+			_context_button = button.button_index
 			ports.ui.viewport().set_input_as_handled()
 			return
-	# A left click on a figure (its target pick, its card) or a container is a Binding of the play context now
-	# ("Left on mob", "Left on item": data/config/system/keys.txt), answered in _input() by CommandRunner.mouse().
 
 func select_figure(id: int) -> void:
 	ports.session.occupants.figure_clicked.emit(id)

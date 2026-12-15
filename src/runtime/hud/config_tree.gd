@@ -51,6 +51,8 @@ func include_path(name: String) -> String:
 static func files_under(base: String, inside: String = "") -> PackedStringArray:
 	var out: PackedStringArray = []
 	var here: String = base.path_join(inside) if not inside.is_empty() else base
+	if not DirAccess.dir_exists_absolute(here):
+		return out
 	var names: PackedStringArray = DirAccess.get_files_at(here)
 	names.sort()
 	for name: String in names:
