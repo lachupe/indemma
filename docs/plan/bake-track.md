@@ -1,6 +1,6 @@
 ---
 status: current
-checked: 2026-12-13
+checked: 2026-12-15
 ---
 # The Bake track
 
@@ -271,8 +271,12 @@ Inventory from 2026-12-10, extended with FEAT.598–607 and PERF.110 on 2026-12-
 - FIX.989 (P3, open): planes_faces.json ships per-tile timing and seconds fields: timings belong in the log, not a shipped file (the FIX.975 class)
 - FIX.990 (P3, open): Piece store: drop kinds no step owns
 
-### Landing, gates, tests (74)
+### Landing, gates, tests (76)
 
+[Fast-loop tests](fast-loop-tests.md) links the 2026-12-15 follow-ups and the verification still needed for the map tests.
+
+- [FIX.1170](../tasks/backlog/fixes/FIX.1170.md) (P1, open) — Isolate direct scratch gate and landing tests from the live board
+- [PERF.120](../tasks/backlog/perf/PERF.120.md) (P1, open) — Reduce Godot queue delays in the worker gate
 - FEAT.460 (P1, open): One capture session drives the game: go to a room, set the camera, take pictures, and answer who decided what
 - FIX.1037 (P1, open): The slot queue stalls on a command that wraps a slot-taking run in a slot; charges of ended processes stay in the slot folder
 - FIX.1038 (P1, open): A red that main shares does not block a branch's gate; quick_gate with named tests runs only them
