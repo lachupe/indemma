@@ -8,6 +8,10 @@ Use `tools/status.py brief [ID]` for priority order and matching topics. Only th
 their order. The indemma-goals skill updates State and Next from measurements. Within each goal,
 finish open features first, then fixes with their related map edits, then the remaining map edits.
 
+After bake reshaping, finish the outstanding topics and required textures and reduce active fixes and map
+edits to zero by shared root cause. Use the existing backlog rules in [ADR 0370](../adr/0370-route-new-bugs-and-map-edits-by-the-evidence-needed.md).
+Keep an individual outcome for every affected ticket.
+
 The table owns order and ticket membership. State and owner are dated observations. Check the board and ticket
 before acting. Each fix addresses a cause at its [owner](../contracts/facts.json). Use the [verification rules](../agents/issue-tracker.md)
 for visual work, test proofs and user decisions.
@@ -66,8 +70,9 @@ Follow each ticket for current work and the board for pending answers.
 
 | Topic | Tickets |
 |---|---|
-| Session workflow | FIX.1155 |
+| Session workflow | FIX.1155, FEAT.621 |
 | Test fixtures | FIX.1089 |
+| Agent efficiency | FEAT.622 |
 | Status board | FEAT.583, FEAT.608, FEAT.620, FIX.1167 |
 | Landing and slot tools | PERF.80, PERF.82, FIX.1037, FIX.1038, FEAT.591 |
 | Readings (gr-1) | FEAT.582 |

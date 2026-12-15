@@ -4,6 +4,7 @@ extends RefCounted
 var enabled: bool = KitLoad.threaded()
 
 const IN_FLIGHT_MOST: int = 6
+const BACKGROUND: int = 2
 const LOOK_AHEAD: int = 32
 const ROOMS_MOST: int = 6000
 
@@ -16,6 +17,16 @@ var _overlay: MapOverlay = null
 var _last_rooms: Array[String] = []
 var _last_spaces: Array[StringName] = []
 var _kit_warmed: bool = false
+var _nature: Array = []
+var _town: Array = []
+var _sweep_started: bool = false
+var _hot: Array = []
+var _revision: int = -1
+var _route: Array[String] = []
+var _room_at: int = 0
+var _file_at: int = 0
+var route_reads: int = 0
+var hot_reads: int = 0
 var _kind_pieces: Dictionary[String, Array] = {}
 var space_files: Dictionary[StringName, PackedStringArray] = {}
 
@@ -32,8 +43,13 @@ func follow(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 		return
 	if is_same(catalogue, _catalogue) and is_same(overlay, _overlay) and _room_paths.size() < ROOMS_MOST:
 		return
+	if not is_same(catalogue, _catalogue) or not is_same(overlay, _overlay):
+		_prioritize({}, true)
 	_catalogue = catalogue
 	_overlay = overlay
+	_route.clear()
+	_room_at = 0
+	_file_at = 0
 	_room_paths.clear()
 	_last_rooms.clear()
 	_last_spaces.clear()
@@ -42,15 +58,31 @@ func follow(catalogue: MapCatalogue, overlay: MapOverlay) -> void:
 	_scan_usec_of.clear()
 	_built.clear()
 
-func warm_kit() -> void:
+func warm_kit(until: int = -1) -> void:
 	if not enabled or _kit_warmed:
 		return
-	_kit_warmed = true
-	for piece: String in NatureKit.PIECES:
+	if not _sweep_started:
+		_sweep_started = true
+		_nature = NatureKit.PIECES.keys()
+		if TownKit.available():
+			_town = TownKit.PIECES.keys()
+	while not _nature.is_empty() and (until < 0 or Time.get_ticks_usec() < until):
+		var piece: String = _nature.pop_front()
 		want_piece(piece)
-	if TownKit.available():
-		for piece: String in TownKit.PIECES:
-			want(TownKit.path_of(piece))
+	while not _town.is_empty() and (until < 0 or Time.get_ticks_usec() < until):
+		var piece: String = _town.pop_front()
+		want(TownKit.path_of(piece))
+	_kit_warmed = _nature.is_empty() and _town.is_empty()
+	if _kit_warmed:
+		_revision = -1
+
+func waiting(nearby: bool, predict: bool) -> bool:
+	if not enabled:
+		return false
+	var flight: int = KitLoad.in_flight()
+	if nearby or not _rooms_queue.is_empty():
+		return flight < IN_FLIGHT_MOST
+	return predict and flight < BACKGROUND and (not _kit_warmed or not _queue.is_empty() or _room_at < _route.size())
 
 func want_piece(piece: String) -> void:
 	if piece.is_empty() or NatureMeshes.cached(piece):
@@ -75,19 +107,66 @@ func arrive(ids: Array[String]) -> void:
 	_last_rooms.clear()
 	_last_spaces.clear()
 	_order([], ids, -1)
-	poll()
+	poll(-1, 0)
 
-func poll(until: int = -1) -> void:
+func _predicted(until: int) -> String:
+	while _room_at < _route.size() and (until < 0 or Time.get_ticks_usec() < until):
+		var id: String = _route[_room_at]
+		if not _room_paths.has(id):
+			_room_paths[id] = room_files(id)
+			continue
+		var paths: PackedStringArray = _room_paths[id]
+		if _file_at < paths.size():
+			_file_at += 1
+			return paths[_file_at - 1]
+		_room_at += 1
+		_file_at = 0
+	return ""
+
+func poll(until: int = -1, background_limit: int = IN_FLIGHT_MOST, route: Array[String] = []) -> void:
 	if not enabled:
 		return
 	var poll_at: int = Time.get_ticks_usec()
-	while KitLoad.in_flight() < IN_FLIGHT_MOST and not (_rooms_queue.is_empty() and _queue.is_empty()):
+	if _route != route:
+		_route = route.duplicate()
+		_room_at = 0
+		_file_at = 0
+	while KitLoad.in_flight() < IN_FLIGHT_MOST:
 		if until >= 0 and Time.get_ticks_usec() >= until:
 			break
-		var path: String = _rooms_queue.pop_front() if not _rooms_queue.is_empty() else _queue.pop_front()
+		var path: String
+		var hot: bool = false
+		if not _rooms_queue.is_empty():
+			path = _rooms_queue.pop_front()
+		else:
+			if KitLoad.in_flight() >= background_limit:
+				break
+			path = _predicted(until)
+			if not path.is_empty():
+				if _queued.erase(path):
+					_queue.erase(path)
+				if KitLoad.ask(path):
+					requested += 1
+					route_reads += 1
+				continue
+			if _queue.is_empty() or (until >= 0 and Time.get_ticks_usec() >= until):
+				break
+			if _revision != KitLoad.history().revision:
+				_revision = KitLoad.history().revision
+				_hot = KitLoad.history().ranked()
+			while not _hot.is_empty():
+				var candidate: String = _hot.pop_front()
+				if _queued.has(candidate) and not _queued[candidate]:
+					path = candidate
+					_queue.erase(candidate)
+					hot = true
+					break
+			if not hot:
+				path = _queue.pop_front()
 		_queued.erase(path)
 		if KitLoad.ask(path):
 			requested += 1
+			hot_reads += int(hot)
 	poll_usec += Time.get_ticks_usec() - poll_at
 
 func scan(spaces: Array[StringName], ids: Array[String], until: int) -> void:
@@ -125,7 +204,7 @@ func _prioritize(ordered: Dictionary[String, bool], complete: bool) -> bool:
 			ordered[path] = true
 	for path: String in _rooms_queue:
 		_queued.erase(path)
-		if not ordered.has(path):
+		if not ordered.has(path) and not _kit_warmed:
 			want(path)
 	_rooms_queue.clear()
 	for path: String in ordered:

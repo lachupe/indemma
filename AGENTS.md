@@ -19,7 +19,10 @@ rules only. Procedures are skills, commands are the manual, and task state lives
    Cite the source and preserve exact wording where it determines scope. Keep personal commentary and raw prompts
    out of guides. Link the ticket, update the [standing summary](docs/decisions/current-project-decisions.md)
    and archive fully replaced decisions. See [ticket refinement](docs/agents/issue-tracker.md).
-4. Read the matching procedure in `.claude/skills/<name>/SKILL.md` (linked as `.agents/skills/<name>`).
+4. For new work use [indemma-refine](.claude/skills/indemma-refine/SKILL.md) before implementation.
+   Every new ticket needs [indemma-review](.claude/skills/indemma-review/SKILL.md) by a fresh agent before completion.
+   Check `tools/status.py capacity` before assigning a reviewer. Related tickets may share one review run.
+5. Read the matching procedure in `.claude/skills/<name>/SKILL.md` (linked as `.agents/skills/<name>`).
    [Roles](docs/agent-workflow.md), [commands](docs/manual/README.md) and [terms](CONTEXT.md) are on demand.
    Use fff when available for this checkout, naming the folder, otherwise search explicit paths.
 
@@ -110,7 +113,7 @@ rules only. Procedures are skills, commands are the manual, and task state lives
 - The coordinator is the one builder: one coherent batch, one package, one bake, resumed on failure, never restarted
   (skill indemma-run-batch; [coordinator rules](docs/manual/landing.md#coordinator-rules-and-lessons); reread
   [the checklist](docs/COORDINATOR.md) after every compaction).
-- No ticket reaches the user unchecked. Judge room changes on the WHOLE room. Tools-only changes close on proof under ADR 0222 (skill
+- No ticket reaches the user unchecked. Judge room changes on the WHOLE room. New tools-only changes need proof and independent review under ADRs 0222 and 0371 (skill
   indemma-verify-tickets). Every ticket in flight has a pipeline stage ([pipeline](docs/tasks/pipeline.md)).
 - Check the project Git identity with `git config user.email` before committing. The CHANGELOG entry comes from a `Changelog:` trailer via `land.sh`; never edit
   `CHANGELOG.md` on a branch.

@@ -75,7 +75,13 @@ class Intake(unittest.TestCase):
         other["context"] = {**other["context"], "viewed_room": "9"}
         inbox.atomic_write(path.with_name("MAPEDIT.27.md"), inbox.markdown(other, "MAPEDIT.27"), exclusive=True)
         for ident in ("MAPEDIT.28", "MAPEDIT.27"):
-            task_index.set_stage(self.root, next(r for r in task_index.load(self.root) if r["id"] == ident), "fixing")
+            row = next(r for r in task_index.load(self.root) if r["id"] == ident)
+            file = self.root / row["path"]
+            file.write_text(file.read_text().replace("<Refine the request into observable outcomes before work.>", "Door remains usable"))
+            for key, value in (("topic_plan", "self"), ("fast_check", "Door check"), ("deep_check", "Walk the exit")):
+                task_index.set_field(self.root, row, key, value)
+            with mock.patch.dict("os.environ", {"INDEMMA_SESSION_ID": "builder"}):
+                task_index.set_stage(self.root, next(r for r in task_index.load(self.root) if r["id"] == ident), "fixing")
         result = inbox.import_requests(self.root, [request(2)], write=True)   # room 1 again
         self.assertEqual(result[0][1], "MAPEDIT.29")
         rows = {r["id"]: r for r in task_index.load(self.root)}

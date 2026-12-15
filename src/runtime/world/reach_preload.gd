@@ -139,6 +139,38 @@ func critical_waiting() -> bool:
 func ahead_waiting() -> bool:
 	return _ahead_at < ahead.size()
 
+func model_route(count: int) -> Array[String]:
+	var result: Array[String] = []
+	if not reach_on() or count <= 0:
+		return result
+	for id: String in _line:
+		if window.catalogue.rooms.has(id) and window.catalogue.drawn(id) and not id in result:
+			result.append(id)
+			if result.size() >= count:
+				return result
+	if reach.from != window.current or reach.searching or _reach_stale or _plan_stale:
+		return result
+	if result.is_empty() and _last_way.length_squared() > 0.0:
+		var layout: MapLayout = window.catalogue.layout
+		var centre: Vector2 = layout.centre_of(window.current)
+		var best: float = 0.0
+		var next: String = ""
+		for id: String in reach.next_of(window.current):
+			if layout.frame_of(id) != window.active_frame:
+				continue
+			var alignment: float = _last_way.dot((layout.centre_of(id) - centre).normalized())
+			if alignment > best:
+				best = alignment
+				next = id
+		if not next.is_empty():
+			result.append(next)
+	for id: String in upcoming(count):
+		if result.size() >= count:
+			break
+		if not id in result:
+			result.append(id)
+	return result
+
 func upcoming(count: int) -> Array[String]:
 	return ahead.slice(_ahead_at, _ahead_at + count)
 

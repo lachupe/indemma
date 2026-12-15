@@ -4,7 +4,7 @@
 
 See [verification and closure](../agents/issue-tracker.md#evidence-and-closure) for who moves each stage and the required evidence.
 
-Counts: fixing 52, gate 26, package 0, baking 0, shots 140, live 3, user 0 (221 in flight).
+Counts: fixing 52, gate 28, package 0, baking 0, shots 140, live 5, user 0 (225 in flight).
 
 ## fixing (52) — a worker is on it
 
@@ -61,7 +61,7 @@ Counts: fixing 52, gate 26, package 0, baking 0, shots 140, live 3, user 0 (221 
 - [MAPEDIT.1291](../../docs/tasks/backlog/mapedits/MAPEDIT.1291.md) we need to learn to place exit down and the ruin over each other. The… (open, P2) — no branch — acceptance 2026-12-01: broken, see the record
 - [FIX.726](../../docs/tasks/backlog/fixes/FIX.726.md) 113239 S: its closed side is keyed on 113238's line 3 cells away (a o… (open, P3) — no branch — verification 2026-12-01: failed, see the record
 
-## gate (26) — branch waiting for or in the quick gate
+## gate (28) — branch waiting for or in the quick gate
 
 - [FIX.996](../../docs/tasks/backlog/fixes/FIX.996.md) macOS Intel release crashes at start-up in the shader warm-up (SIGILL… (open, P0) — claude/fix-996-patch-draw-bounded-09038f — no note
 - [FEAT.556](../../docs/tasks/backlog/features/FEAT.556.md) A Minimum graphics preset, applied before the first start on fragile… (needs-verification, P1) — claude/youthful-napier-987721 — no note
@@ -71,8 +71,10 @@ Counts: fixing 52, gate 26, package 0, baking 0, shots 140, live 3, user 0 (221 
 - [PERF.18](../../docs/tasks/backlog/perf/PERF.18.md) shader compiles in play: close the warm-up's gaps (open, P1) — fix/821-start-round1 — no note
 - [PERF.84](../../docs/tasks/backlog/perf/PERF.84.md) MapLayout reads rooms and spaces by key, lazily (open, P1) — perf/81-layout-by-key — no note
 - [PERF.111](../../docs/tasks/backlog/perf/PERF.111.md) Visible props stay on stand-ins after their models arrive, including… (open, P1) — perf/111-visible-props — Visible props and prefetch. Matched GPU and laptop timings remain open.
-- [PERF.112](../../docs/tasks/backlog/perf/PERF.112.md) Share frame time fairly between loaded models, rooms and nearby terra… (open, P1) — perf/112-play-budget — no note
+- [PERF.112](../../docs/tasks/backlog/perf/PERF.112.md) Share frame time fairly between loaded models, rooms and nearby terra… (open, P1) — perf/near-stream-dec15 — no note
 - [PERF.114](../../docs/tasks/backlog/perf/PERF.114.md) Room tile input, packing and export queues before and after an edit (open, P1) — perf/114-room-queue — Room tile queues for production, packing and export. Requires the shared index and recipe from Bake reshaping.
+- [PERF.117](../../docs/tasks/backlog/perf/PERF.117.md) Prepare nearby terrain incrementally and share immutable side tile in… (open, P1) — perf/near-stream-dec15 — no note
+- [PERF.118](../../docs/tasks/backlog/perf/PERF.118.md) Reuse locally popular models and predict reads along the next exits (open, P1) — perf/near-stream-dec15 — no note
 - [FEAT.207](../../docs/tasks/backlog/features/FEAT.207.md) The land bake re-bakes only what an edit reaches: a hand edit's impac… (open, P2) — perf/bake-reach-1203 — no note
 - [FEAT.422](../../docs/tasks/backlog/features/FEAT.422.md) Release build: the first start compiles shaders for minutes behind a… (open, P2) — fix/821-start-round1 — no note
 - [FEAT.442](../../docs/tasks/backlog/features/FEAT.442.md) Newcomer guide: an illustrated wizard during the first shader compile… (open, P2) — feat/guide-shell-442 — slice 1: shell and walk; needs the user's look
@@ -241,8 +243,10 @@ none
 - [FIX.949](../../docs/tasks/backlog/fixes/FIX.949.md) No closing piece in a door's opening: empty the door-opening ratchet (needs-verification, P3) — no branch — landed 2026-12-11; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 - [FIX.990](../../docs/tasks/backlog/fixes/FIX.990.md) Piece store: drop kinds no step owns (needs-verification, P3) — fix/990-codex — landed 2026-12-12; next: tools/verify_tickets.py capture --stage=shots, a verifier's verdicts, apply
 
-## live (3) — waiting for verification in the live game
+## live (5) — awaiting a scenario, measurement, live check, review or user decision
 
+- [FEAT.621](../../docs/tasks/backlog/features/FEAT.621.md) Route new bugs and map edits to the checks that can verify them (needs-verification, P1) — feat/verification-routes-dec15 — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FEAT.621
+- [FEAT.622](../../docs/tasks/backlog/features/FEAT.622.md) Measure Codex usage and ticket outcomes (needs-verification, P1) — feat/agent-efficiency-dec15 — Fresh reviewer · verify all criteria and regressions · tools/ticket_review.py prepare FEAT.622
 - [FIX.1158](../../docs/tasks/backlog/fixes/FIX.1158.md) Sound: keep the caster and target distinct for incoming spell directi… (needs-verification, P1) — fix/sound-pool-dec15 — Landed in 0e9b5ae260. Listen for incoming spell direction and impact, alerts during busy combat, and silence after cancelled casts. Listening remains open.
 - [FIX.1159](../../docs/tasks/backlog/fixes/FIX.1159.md) Sound: Protect tells and alerts from inaudible or lower priority effe… (needs-verification, P1) — fix/sound-pool-dec15 — Landed in 0e9b5ae260. Listen for incoming spell direction and impact, alerts during busy combat, and silence after cancelled casts. Listening remains open.
 - [FIX.1164](../../docs/tasks/backlog/fixes/FIX.1164.md) Sound: Cancel delayed voices and expire them on schedule (needs-verification, P2) — fix/sound-pool-dec15 — Landed in 0e9b5ae260. Listen for incoming spell direction and impact, alerts during busy combat, and silence after cancelled casts. Listening remains open.

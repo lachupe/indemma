@@ -28,12 +28,13 @@ func step(until: int) -> void:
 		elif node != null and node.is_inside_tree():
 			KitLoad.when_in(ModelMeshes.under(node, false), _arrived.bind(id))
 	_waiting.append_array(unfinished)
-	var still: Array[int] = []
-	for id: int in _unheld:
+	for index: int in _unheld.size():
+		if until >= 0 and Time.get_ticks_usec() >= until:
+			break
+		var id: int = _unheld.pop_front()
 		var node: Node = instance_from_id(id) as Node
 		if node != null and node.is_inside_tree() and not window.renew_stand_ins(node):
-			still.append(id)
-	_unheld = still
+			_unheld.append(id)
 
 func _arrived(id: int) -> void:
 	var node: Node = instance_from_id(id) as Node

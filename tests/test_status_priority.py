@@ -64,6 +64,8 @@ class Store:
         self.events = []
 
     def append(self, kind, fields, **_):
+        if callable(fields):
+            fields = fields(self.events)
         event = {"at": "2026-12-09T11:59:00Z", "machine": "one", "kind": kind, **fields}
         self.events.append({k: v for k, v in event.items() if v not in ("", None, [], {})})
         return self.events[-1]
@@ -90,6 +92,51 @@ class Priority(unittest.TestCase):
             connection.request("POST", path, data, head)
             reply = connection.getresponse()
             return reply.status, reply.read().decode()
+
+    def test_alert_actions_are_scoped_to_the_current_blocker_and_recipient(self):
+        stamp = status_store.stamp()
+        events = self.store.events
+        events.extend([{"at": stamp, "machine": "one", "kind": "message", "id": "original", "text": "Land",
+                        "to": "coordinator", "request": True, "about": "FIX.1"},
+                       {"at": stamp, "machine": "one", "kind": "message_state", "of": "original",
+                        "state": "blocked", "text": "Missing input"},
+                       {"at": stamp, "machine": "one", "kind": "session", "session": "worker", "state": "working",
+                        "name": "Caves"}])
+        self.source.collect = lambda: board(events)
+        text = self.source.text()
+        key = re.search('data-alert="([^"]+)"', text)[1]
+        self.assertIn("Clarify &amp; close", text)
+        self.assertNotIn("data-alert-action", status_page.status_overview.issues(board(events), status_store.now()))
+        ack = {"key": key, "action": "acknowledge"}
+        self.assertEqual(self.post(ack, "/alert", token="bad")[0], 403)
+        self.assertEqual(self.post(ack, "/alert")[0], 200)
+        self.assertEqual(self.post(ack, "/alert")[0], 409)
+        self.assertIn("Acknowledged", self.source.text())
+        message = status_messages.Messages(events).by_id["original"]
+        self.assertEqual((message["acks"], message["resolution"]["state"]), ([], "blocked"))
+        request = {"key": key, "action": "clarify", "to": "worker"}
+        self.assertEqual(self.post({**request, "to": "all"}, "/alert")[0], 400)
+        self.assertEqual(self.post(request, "/alert")[0], 200)
+        self.assertEqual(self.post(request, "/alert")[0], 409)
+        task = events[-1]
+        self.assertEqual((task["to"], task["actor"], task["request"]), ("worker", "user", True))
+        self.assertIn("Missing input", task["text"])
+        self.assertIn("original", task["text"])
+        events.append({"at": stamp, "machine": "one", "kind": "message_state", "of": task["id"],
+                       "state": "blocked", "text": "Waiting on the owner"})
+        self.assertIn("1 needs attention", self.source.text())
+        self.assertIn("Waiting on the owner", self.source.text())
+        events.append({"at": stamp, "machine": "one", "kind": "message_state", "of": task["id"],
+                       "state": "done", "text": "Report supplied"})
+        card = self.source.text().split('id="issues"', 1)[1].split("</section>", 1)[0]
+        self.assertIn("Report supplied", card)
+        self.assertIn("Missing input", card)
+        events.append({"at": stamp, "machine": "one", "kind": "message_state", "of": "original",
+                       "state": "blocked", "text": "New problem"})
+        self.assertEqual(self.post(request, "/alert")[0], 409)
+        self.assertNotIn("Acknowledged", self.source.text().split('id="issues"', 1)[1].split("</section>", 1)[0])
+        events.append({"at": stamp, "machine": "one", "kind": "message_state", "of": "original", "state": "done"})
+        self.assertIn("0 need attention", self.source.text())
 
     def test_a_click_is_one_event_to_the_owner_and_the_page_shows_it_pending_at_once(self):
         code, said = self.post({"ticket": "FIX.1", "priority": "P0"})

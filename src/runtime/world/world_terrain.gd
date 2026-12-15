@@ -96,7 +96,7 @@ func configure(loaded: WorldSurfaceScript, window: MapWindow, others: Array[Shad
 	_horizon = window.horizon
 	_mask_key = ""
 	takeup._mask_base_key = ""
-	textures._detail_key = ""
+	textures.reset_detail()
 	textures._sight_key = ""
 	textures.sight_marks = {}
 	textures.sight_on = false
@@ -322,8 +322,7 @@ func process_frame_work(_delta: float) -> void:
 	if not visible:
 		LandBakeScript.frame(self, true)
 		return
-	if budget == null or not budget.yield_scenery():
-		textures.update_detail()
+	textures.update_detail(budget)
 	var viewport: Viewport = get_viewport()
 	var camera: Camera3D = viewport.get_camera_3d() if viewport != null else null
 	if camera == null:
@@ -374,9 +373,13 @@ func ring0_cut_frame() -> void:
 	if ring0_tiles != null:
 		var ground: GroundHeight = near_ground()
 		ring0_tiles.use_ground(ground, Vector2(origin.x, -origin.y) * Grid.SIZE)
-		var started: int = Time.get_ticks_usec()
-		ring0_tiles.build_step(started + FrameBudget.left_now(Ring0TilesScript.BUILD))
-		FrameBudget.charge(Ring0TilesScript.BUILD, Time.get_ticks_usec() - started)
+		if ring0_tiles.waiting():
+			var budget: FrameBudget = FrameBudget.shared()
+			var left: int = budget.take(Ring0TilesScript.BUILD, MapWindow.PRIORITY_FILL) if budget != null else FrameBudget.SLICE_CAP_USEC
+			if left > 0:
+				var started: int = Time.get_ticks_usec()
+				ring0_tiles.build_step(started + left)
+				FrameBudget.charge(Ring0TilesScript.BUILD, Time.get_ticks_usec() - started)
 	var standing: GroundHeight = near_ground()
 	if standing != null:
 		standing.ring0_tiled = ring0_tiles != null
@@ -593,8 +596,10 @@ func follow(catalogue: MapCatalogue, window: MapWindow, id: String) -> void:
 	var out: String = "" if active else LandBakeScript.way_out(catalogue, id)
 	way_out = Vector2.INF if out.is_empty() else map_xz(layout.rect_of(out).get_center())
 	if visible:
+		FrameBudget.begin(&"land.follow_mask")
 		update_mask(catalogue, window)
-		textures.update_detail()
+		FrameBudget.end(&"land.follow_mask")
+		textures.update_detail(window.budget if window.budget.play_turn.is_valid() else null)
 		if _centre == Vector2.INF:
 			follow_point(focus_xz)
 	elif _horizon != null:
@@ -645,10 +650,14 @@ func update_mask_now(catalogue: MapCatalogue, window: MapWindow) -> void:
 	_mask_key = key
 	_mask_whole_key = whole_key
 	_build_us = 0
+	FrameBudget.begin(&"land.owned")
 	show_owned(catalogue)
+	FrameBudget.end(&"land.owned")
 	rooms_drawn = level == 0 or ground
 	if rooms_drawn:
+		FrameBudget.begin(&"land.base")
 		keep_base(catalogue, window)
+		FrameBudget.end(&"land.base")
 	count("base_us", Time.get_ticks_usec() - started_usec)
 	takeup.mask_texels = takeup.base.texels if rooms_drawn else 0
 	takeup.mask_cells = takeup.mask_texels / (MASK_TEXELS * MASK_TEXELS)
@@ -658,9 +667,11 @@ func update_mask_now(catalogue: MapCatalogue, window: MapWindow) -> void:
 		if rect.has_area():
 			cells.append(grounds_cells(rect, surface.west, surface.north))
 	var handed: int = Time.get_ticks_usec()
+	FrameBudget.begin(&"land.upload")
 	textures.upload_grounds()
 	takeup.request_mipmaps()
 	textures.bind_mask()
+	FrameBudget.end(&"land.upload")
 	count("upload_us", Time.get_ticks_usec() - handed)
 	stats["mask_ms"] = Time.get_ticks_msec() - started
 	count("mask_us", Time.get_ticks_usec() - started_usec)

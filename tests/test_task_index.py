@@ -169,6 +169,14 @@ def write_record(clone, ident, title="A title", status="open", owner="unassigned
     return path
 
 
+def write_new_record(clone, ident, title, status="open", body="", **fields):
+    path = write_record(clone, ident, title, status=status, body=body, **fields)
+    content = path.read_text().replace('area: "fix"', 'area: "fix"\nverification: {"visual": "Bridge is continuous"}\n'
+                                       'topic_plan: "self"\nfast_check: "crossing fixture"\ndeep_check: "walk both ways"')
+    path.write_text(content + "\n## Acceptance\n\n- Bridge is continuous\n\nCapture rooms: 123\n")
+    return path
+
+
 class Scratch:
     """A bare origin and a seed clone carrying the tool, the templates, .gitattributes and one record."""
 
@@ -180,7 +188,7 @@ class Scratch:
         git(self.tmp, "clone", "-q", str(self.origin), str(seed))
         git(seed, "checkout", "-q", "-b", "main")
         (seed / "tools").mkdir()
-        for name in ("task_index.py", "status_store.py"):
+        for name in ("task_index.py", "status_store.py", "verification_routes.py", "accept.py"):
             shutil.copy(ROOT / "tools" / name, seed / "tools" / name)
         copy_status_tools(seed / "tools")
         (seed / "docs/tasks").mkdir(parents=True)
@@ -313,7 +321,7 @@ class CheckRulesTest(unittest.TestCase):
                                 ("FIX.6", f"\nMMapper: {url} claude/x 9416e02b\nsee also the MMapper commit 29f7c488\n", False),
                                 ("FIX.7", "\nMMapper rework, FIX.12 and 20261030 are fine\n", True)):
             clone = self.scratch.clone(ident, "feat/" + ident)
-            write_record(clone, ident, "Mapper", body=body)
+            write_new_record(clone, ident, "Mapper", body=body)
             out = self.scratch.tool(clone, "check", check=False)
             if ok:
                 self.assertEqual(out.returncode, 0, (ident, out.stderr))
@@ -322,9 +330,21 @@ class CheckRulesTest(unittest.TestCase):
                 self.assertIn(f"{ident}.md", out.stderr)
                 self.assertIn("MMapper", out.stderr)
 
+    def test_new_records_cannot_opt_out_of_review(self):
+        write_record(self.clone, "FIX.2", "Missing route")
+        self.assertIn("new tickets require verification", self.check().stderr)
+        path = write_new_record(self.scratch.seed, "FIX.3", "Registered")
+        git(self.scratch.seed, "add", ".")
+        git(self.scratch.seed, "commit", "-qm", "register")
+        git(self.scratch.seed, "push", "-q", "origin", "main")
+        git(self.clone, "pull", "-q", "origin", "main")
+        target = self.clone / path.relative_to(self.scratch.seed)
+        target.write_text("\n".join(line for line in target.read_text().splitlines() if not line.startswith("verification:")))
+        self.assertIn("FIX.3.md: new tickets require verification", self.check().stderr)
+
     def test_former_id_equal_to_a_live_id(self):
-        write_record(self.clone, "FIX.2", "Second")
-        write_record(self.clone, "FIX.3", "Third", renamed='["FIX.2"]')
+        write_new_record(self.clone, "FIX.2", "Second")
+        write_new_record(self.clone, "FIX.3", "Third", renamed='["FIX.2"]')
         for args in (("--strict",), ()):
             out = self.check(*args)
             self.assertNotEqual(out.returncode, 0, args)
@@ -392,7 +412,7 @@ class PipelineStageTest(unittest.TestCase):
         self.tmp = tempfile.TemporaryDirectory()
         self.root = Path(self.tmp.name)
         (self.root / "tools").mkdir()
-        for name in ("task_index.py", "status_store.py"):
+        for name in ("task_index.py", "status_store.py", "verification_routes.py"):
             shutil.copy(ROOT / "tools" / name, self.root / "tools" / name)
         copy_status_tools(self.root / "tools")
         for n, status in enumerate(("open", "open", "open", "done"), 1):
@@ -563,8 +583,8 @@ class LandingMergeTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             scratch = Scratch(tmp, attributes=False)  # no union driver: TODO.md conflicts as it did before AGT.1
             a, b = scratch.clone("a", "feat/a"), scratch.clone("b", "main2")
-            write_record(a, "FIX.2", "Alpha")
-            write_record(b, "FIX.3", "Beta")
+            write_new_record(a, "FIX.2", "Alpha")
+            write_new_record(b, "FIX.3", "Beta")
             for clone in (a, b):
                 scratch.tool(clone, "rebuild")
                 git(clone, "add", "-A")

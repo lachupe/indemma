@@ -21,6 +21,23 @@ checked: 2026-12-15
   `python3 tools/agent_cost.py` shows each session's and worker's context, turns, cache use and rebuilds
   after pauses; one over 250k is flagged.
 
+## Agent efficiency
+
+Open **Machines and tickets → Agent efficiency** on the live board for the last 24 hours, or run
+`python3 tools/agent_efficiency.py --since=7d`. Add `--json` for ticket IDs, coverage and missing data.
+The report reads the local Codex index and usage events on demand, including archived project sessions.
+It does not publish prompts or write to the board. The command uses the local origin/main ref without fetching.
+
+- Input includes cache hits. Turn time sums completed turns, including waits and parallel sessions.
+- Ticket counts use first-parent changes on main. A ticket reaching done counts once in the period.
+  A transition from the user stage is shown separately. A failed gate is a run, not a rejected ticket.
+  Gate events with no locally resolvable commit are excluded and counted separately.
+- The period average divides all local project tokens by tickets reaching done across the project.
+  Work in progress and bulk closures can move it sharply. It cannot establish billing or individual cost.
+- The JSON breakdown matches usage timestamps to a single fixing-to-gate interval on the same session and branch.
+  It looks back seven extra days for starts. Missing, unfinished or overlapping intervals leave usage unassigned.
+  Use `task_index.py stage` when work starts and when ready to gate. Late updates reduce coverage.
+
 ## Fresh agents and models
 
 The user, 2026-11-28 ([ADR 0160](adr/0160-fresh-agents-and-models-by-job.md)); refines AGENTS.md principles 3 and 4. Each skill's
@@ -33,7 +50,7 @@ The user, 2026-11-28 ([ADR 0160](adr/0160-fresh-agents-and-models-by-job.md)); r
 | An independent judgement: the indemma-verify-tickets verifier (every picture against the user's words), a review, an adviser | a fresh agent given the evidence, not your conclusion | Opus, high effort; Fable for a call that would stop a ticket, a disputed room, or a special-place prompt before money is spent |
 | Briefed, checkable work: a whole-backlog prioritize pass, a large apply-finds, a map-edit batch, fix-models, blender, tripo-bodies, rig-and-animate, import-meshy-kit, place-assets, curate-rooms (a place's models), new-map-intake, profiling (a measured before/after), a known-cause test fix, records, mechanical edits | a fresh worker in its own worktree | Sonnet |
 | Unknown-cause diagnosis, cross-system refactors, bake code | a fresh worker (code and hand-over; the coordinator bakes) | Opus |
-| research | a fresh adviser for the design or review half; the counts and reads in this session | Opus, high effort (Fable as above) |
+| research | a fresh adviser for the design or review half; the counts and reads in this session | Fresh available reviewer, including Codex when it is the only model (ADR 0371). Check `tools/status.py capacity`. |
 | picture-batches, create-models: prompts and the look of pictures (the user takes part) | this session; a fresh Sonnet worker only for bulk mechanical steps | the session's / Sonnet |
 | Many reads by a model (readings, write-ups, gem studies) | the Batch API (`tools/claude_batch.py`), not agents; priced first | as the run's job.json |
 
@@ -62,7 +79,7 @@ needs the quote, ADR 0201). Rules common to all roles are in AGENTS.md; a role's
 | Topic session (interactive, owns one goal) | one goal's features to the end with the user: design, prompts, the look; hands code to workers | lands, bakes, widens to a second goal | findings fixed at once instead of ticketed; follow-up tickets left without an owner (2026-11-07, 36 models) | indemma-start-session, the goal's rows in [goals](plan/goals.md) |
 | Worker (fresh session, own worktree) | one ticket or one problem: code, tests, gate, hand-over of branch and SHA | lands, pushes `main`, bakes, touches another's files, force-pushes a handed-over branch | its own gate passed what an outside read stopped (2026-12-04: quotes in a redaction, a test that could not fail, home paths in fixtures); a red blamed on the branch was main's own; a job that outgrew its brief | indemma-gate-and-hand-over, indemma-task-records, the job's own skill |
 | Asset manager | keeps the catalogues, the release set and the model requests true | places a model nothing wants, deletes in `keep/`, adds a second list | statuses drift from the code; "placed" written before a rule or hand line names the piece | indemma-manage-assets, indemma-request-model, indemma-place-assets |
-| Verifier (a fresh Opus or Fable agent) | reads every picture itself and answers the user's exact words per ticket: pass, fail, or retake with `look_at` | passes weakly, judges a picture that is not of the place, judges from a summary or a green gate | one odd wall and a grey floor passed (MAPEDIT.800); a pass on a room the landing did not change (FIX.791) | indemma-verify-tickets |
+| Verifier (fresh session, ADR 0371) | reads every picture itself and answers the user's exact words per ticket: pass, fail, or retake with `look_at` | passes weakly, judges a picture that is not of the place, judges from a summary or a green gate | one odd wall and a grey floor passed (MAPEDIT.800); a pass on a room the landing did not change (FIX.791) | indemma-verify-tickets |
 | Picture taker (board-driven, the machine that does not run the package) | renders the views it is given on the commit it is told; delivers pictures and sheets, not judged; small tool branches | judges, lands, uses the user's screen, runs a second Godot | lost its state to compactions and rebuilt it from the channel; missed orders by watching one direction; a watcher that expired unnoticed (all 2026-12-04) | indemma-take-pictures, indemma-channel |
 | Adviser (Fable or Opus, read only) | reads a complex fix, a new fact or a design before hand-over and reports blockers; decides a call that would stop a ticket | edits, lands; is given the conclusion to confirm | handed the author's verdict, it returns it confirmed; waiting for one blocked work (an unavailable adviser never blocks) | [Fresh agents and models](#fresh-agents-and-models) |
 

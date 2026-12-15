@@ -18,6 +18,13 @@ a human takes over. The dispatcher has one integrator lock and journals every ru
 explicit retry after diagnosis. Do not infer assignment from hello, a tab, a waiter or service health. Each bounded
 run follows this checklist and exits after reporting progress, leaving long work in job records.
 
+## Routed verification
+
+After a landing, check `tools/ticket_review.py list`. Run the listed checks and group ready tickets for a
+fresh reviewer using [indemma-review](../.claude/skills/indemma-review/SKILL.md). Check `tools/status.py capacity`.
+Keep a pending review visible if no reviewer can run. Avoid launching a second run for work already claimed.
+Use [the ticket procedure](agents/issue-tracker.md) for the legacy backlog and individual next actions.
+
 ## 1. Where things stand
 
 Start with `tools/status.py board` for shared state and `tools/status.py inbox --brief` for messages.
