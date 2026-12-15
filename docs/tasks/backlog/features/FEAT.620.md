@@ -60,14 +60,18 @@ Service dispatch creates a fresh bounded CLI run instead. Failed dispatch must r
 
 Updated: 2026-12-15 Europe/Berlin
 Implemented: status redesign and bounded dispatcher landed c67f7f0eca. Persistent user service serves the board from
-its clean workflow checkout; protected shared library edits remain intact. Unit generator correction is gated separately.
+its clean workflow checkout. The unit generator correction landed in d20f00d17f. The gate at 109fe22c1752
+passed 172 Python modules and closed the ticket on its declared proof.
 Validation: main implementation gate passed 180 Python modules in 312 s, no reds. Focused state, request, identity,
 service and dispatch checks passed. Browser navigation, unique IDs, all 37 archive sections and narrow fit passed.
 Installed CLI authentication and full-access command probes passed without approvals. Live HTTP health and overview
 returned 200; enabled unit and linger=yes verified. Crash probe replaced PID and restored online synchronization.
 Evidence: <storage>/coordinator/status-service-deployment.json, status-service-final-gate-dec15 and
 coordinator-command-check job records. Systemd parser regression validates generated units including a spaced path.
-Next action: finish the unit-generator follow-up, enable dispatch after the human lead handover, verify its first run
-and close this tools-only ticket with its declared proof.
-Blockers / unverified: first automatic dispatched coordinator run not yet observed; no reboot performed (enabled unit,
-linger and crash recovery were checked). Shared checkout has protected local image edits; clean workflow fallback is current.
+First dispatch on 2026-12-15 at 11:19:25 UTC followed the explicit service assignment at 11:19:04 UTC.
+The online service and coordinator journal reported the same Codex run b815e2df90e3 with triggers
+669be3826e91, 8965e0ec1e36 and 9a02281474fd. Board registration recorded coordinator-b815e2df90e3
+with adapter wake at 11:19:33 UTC. The session read all three requests and posted progress on the board.
+The status-systemd-gate-dec15 and land-status-rollout-dec15 job records confirm the correction and landing.
+Next action: use the coordinator journal for the exit result and the board for subsequent work.
+Unverified: no reboot performed. The shared checkout retains local image edits.
