@@ -36,7 +36,13 @@ At a distance, keep the roof group, open square and change of road direction. In
 
 ## First playable building
 
-The model came from the image library entry `men/buildings/prancing-pony-front`. Compare its proportions at playing zoom. The long ridge runs along the street. The porch breaks the eaves over the entrance at the east end of the three-room frontage. Adjust the spacing of windows and dormers to the real rooms. The fire in the Lounge gives the chimney a place to stand.
+The model came from the image library entry `men/buildings/prancing-pony-front`. Use the detailing at playing zoom. The user judged this exact building too small. The source GLB has one mesh, one material and 9,723 triangles. Its bounds measure 32 wide, 18 deep and 14 high in model units. It supplies no separate modular parts.
+
+At Grid.SIZE 16 the front row spans 48 units. The back pair spans 32, giving a maximum depth of 32 and a missing northwest cell. These are nominal floor dimensions before eaves, porch and wall thickness. Extending the frontage by half through additional bays keeps the windows and doorway human-sized. Stretching the mesh to the bounding rectangle would fill the missing corner and distort the openings.
+
+Trial a long main hall with a connected rear wing over the two northern rooms. Compare a lower rear pitch with a cross-gable. Test two visible storeys plus dormers against the equally tall stable and the view from Westhill Way. The final ridge height remains open.
+
+The long ridge runs along the street. The porch breaks the eaves over the entrance at the east end of the three-room frontage. Adjust the spacing of windows and dormers to the real rooms. The fire in the Lounge gives the chimney a place to stand.
 
 ```text
 North ↑

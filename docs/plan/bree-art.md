@@ -29,7 +29,44 @@ Read the approach in both directions. The first graphics capture shows a sharply
 
 Ask a regular traveller where they first recognise Bree, where the road feels too narrow and where the passage between hillside homes and inn loses its character. Record a room, direction and time for each answer.
 
+## City kit study, December 15
+
+[ADR 0384](../adr/0384-city-house-kit.md) sets the scope. These constructions are proposals for the first asset trials. The town palette remains open.
+
+Use a working market town as the visual guide. A late-medieval English timber town is a useful artist’s analogy. The room descriptions establish construction and use without dating the buildings to a historical century. Look for saw-cut planks, pegged frames, repaired shutters, soot at the flue and an uneven stone base that carries a level sill. Keep painted timber visible.
+
+| Local evidence in [the room text](../../data/map/rooms/117.txt) | Construction to try |
+|---|---|
+| Old East Road 117088 has tall houses. The Pony has an upper floor beyond the foyer 117080. Its roof and smoking chimneys appear among the hills at 117672 and 117674. | A long two-storey inn with rooms in the roof suggested by dormers. A lower rear wing breaks up the mass. Give the main ridge priority from the hill. |
+| The stable 117613 matches the inn’s height. Its south opening is nearly twenty feet tall. The fletcher’s workshop 117654 is almost two storeys high inside. | A tall open frame with a broad lintel, deep eaves and a hayloft. Keep the centre clear. A tall volume can contain one working floor. |
+| The alley 117620 has folding shutters, patched doors and rain barrels. Rough wooden houses on Hummock Lane 117708 have golden thatch. | A narrow cottage with a steep thatched gable, low eaves and shuttered bays. Try a single floor and loft first. |
+| The White Timber House 117705 has crossed white beams over dark planks. Harry’s Manor 117691 has black planks and a roof falling north. | Reverse the light and dark in the frame and infill. Try a tall street face with a single rear slope. |
+| The forge 117653 is sooty brick. North Ridge Avenue 117721 has red brick homes. The roofed yard 117703 uses stone shingles. | Give the workshop a masonry wall, deep opening and substantial chimney. Try stone shingles over the yard. Keep the red brick local. |
+| Westhill Way 117674 mixes freestanding buildings with homes dug into the slope. The smial 117696 has a red clay dome. | Preserve hillside entrances and their low outlines. Keep a distinct roof family for the smials. |
+
+### Assembly proposal
+
+Start with one straight timber bay. Give it a sill, two post positions, an upper rail and interchangeable plank, window and doorway panels. Let adjoining bays share one post. Use a short plain closure to absorb spare length. Author inside and outside corners. Align the footing, sill, upper floor, eaves and ridge across pieces. Test close views of the back and both ends of a piece before repeating it.
+
+Build roof sections to a common pitch within each family. Match eaves, verge, ridge cap and gable end. A rear return can use a lean-to below the eaves or a cross-gable with a valley. Test the lean-to first. Model the shingle edge, thatch thickness, recessed window and porch joints in relief. Reserve fine surface variation for shared textures. Fit dormers and chimneys to the roof plane. Avoid repeated accessories over every bay.
+
+Keep a finished narrow house as a single set piece and the corresponding parts as an editable assembly. Give each a measured footprint, floor contact, front direction, opening position and clear approach. Keep the same door and window proportions across widths. Use a complete model where it fits. Add or remove bays and change the roof span where it does not. A porch, workshop front or dormer can itself be a detailed set piece.
+
+### Building roles
+
+| Role | Placement and proof |
+|---|---|
+| Instance entrance | Align the real opening to the baked front read by BuildingFront. Walk both ways. Keep any second real entrance and avoid a duplicate house. |
+| Miniature | LocalSpaceRoot owns the shell. Approach, enter, move between rooms and leave. Check the walls stay hidden outside even when the shell fades. |
+| Placeholder | Trial a complete house on a spare plot. Reserve its footprint and keep paths clear. A decorative front creates no exit. If substituting for an existing building, inherit its actual interactions. |
+| Full-size Pony | Fit the assembly around the five rooms. Use the existing cutaway and keep the player at Bree scale. |
+
+Test the same narrow house in the first three roles before ordering variants. Compare its joinery against the original model and its silhouette against the [Pony study](prancing-pony-art.md). Judge the roof from the normal elevated camera and the threshold at street level. Reject floating bases, open backs, stretched planks, visible joins, false openings and details that disappear at normal zoom.
+
 ## Topic acceptance
+
+- One complete roofed house serves as an instance entrance, a miniature shell and a placeholder in separate fixtures. Changing roles preserves its silhouette and gives only the intended access.
+- A complete set piece and a longer assembly built from matching parts share material scale, joinery and detailed roof edges.
 
 - From the west road the traveller sees a continuous inn frontage opening onto the square. The porch leads into the actual front room. The turn south, fountain and passage east remain clear.
 - From overhead, the roof follows the five-room footprint, including its inside corner. It leaves the stable entrance and Hill Road approach clear. Walking in and back out changes the cutaway without exposing gaps or doubling walls.
