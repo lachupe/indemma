@@ -77,7 +77,7 @@ def updated(before, after, moving):
 
 
 def move(tx, got, key, frame, space):
-    if space.get("origin") != "hand" or space["family"] != "space" or space["claimed"] != space["members"]:
+    if space.get("origin") != "hand" or space["claimed"] != space["members"]:
         return None
     entry = tx.get("entry", input_view.LAYOUT_ROOM.partition("#")[0] + "#spaces#" + frame)
     if not entry or space_schema.said_display(entry) != "portal":
@@ -118,4 +118,4 @@ def move(tx, got, key, frame, space):
     rivers = set(map(tuple, cells))
     if river_near(rivers, before[moving]["cell"]) or river_near(rivers, views[moving]["cell"]):
         return None
-    return {(OUTPUT, keys[rid]): view for rid, view in views.items()}
+    return {(OUTPUT, keys[rid]): view for rid, view in views.items() if view != before[rid]}

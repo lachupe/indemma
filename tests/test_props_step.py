@@ -19,7 +19,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools"))
 from bake import bake_inputs, recipe, step_folders  # noqa: E402
 from bake.inputs import ingest, transform  # noqa: E402
 from bake.shared import overlay_defaults  # noqa: E402
-from bake.props import kinds, transform_props, word_rules  # noqa: E402
+from bake.props import kinds, prop_queue, transform_props, word_rules  # noqa: E402
 from bake.props.kinds import REPORT, REPORT_KEY, ROOM, WHY  # noqa: E402
 from bake.room_rules.room_facts.catalogue import Catalogue  # noqa: E402
 from bake.room_rules.room_facts.overlay import PROPS_AFTER, Overlay  # noqa: E402
@@ -46,7 +46,7 @@ class Registered(unittest.TestCase):
 
     def test_it_reads_pieces_writes_only_its_kinds_and_starts_no_godot(self):
         code = recipe.RELEASE_STEPS["props"]
-        self.assertEqual({entry[1] for entry in code.writes}, set(kinds.KINDS) | {"props.code"})
+        self.assertEqual({entry[1] for entry in code.writes}, set(kinds.KINDS + prop_queue.PRIVATE) | {"props.code"})
         self.assertTrue(all(isinstance(entry, tuple) and entry[0] == "store" for entry in code.writes))
         self.assertEqual(code.godot, ())
         self.assertNotIn(recipe.GODOT_RUN, code.files)
@@ -170,6 +170,23 @@ class Run(unittest.TestCase):
             self.assertEqual(after[key], before[key])
         self.assertTrue(counts["changed"] >= 1)
 
+    def test_suppress_and_restore_update_one_contribution_and_equal_fresh_runs(self):
+        from unittest.mock import patch
+        from bake.shared.store import Tx
+        self.run_step()
+        for n, hand in enumerate(({KEYS[1]: {"suppress": ["well"]}}, {})):
+            self.write_layer("readings.json", {"rooms": hand})
+            with patch.object(Tx, "all", side_effect=AssertionError), patch.object(transform_props, "whole", side_effect=AssertionError):
+                counts, _ = self.run_step()
+            self.assertEqual(counts["woken"], 1)
+            cold = Store(os.path.join(self.tmp.name, "new%d.sqlite" % n))
+            try:
+                transform.run(transform_props, cold, self.seed, self.readings, project=self.project, say=lambda _: None)
+                for kind in kinds.KINDS + prop_queue.PRIVATE:
+                    self.assertEqual(self.store.reader().all(kind), cold.reader().all(kind), kind)
+            finally:
+                cold.close()
+
     def test_a_changed_reading_reaches_its_room_and_no_other(self):
         _, before = self.run_step()
         self.write_readings([{"key": KEYS[1]}, {"key": KEYS[2]}, {"key": KEYS[3]}])
@@ -177,6 +194,31 @@ class Run(unittest.TestCase):
         self.assertNotIn("well", self.names(after, KEYS[1]))
         for key in (KEYS[2], KEYS[3]):
             self.assertEqual(after[key], before[key])
+
+    def test_removing_the_far_well_wakes_its_observer_and_undo_restores_the_report(self):
+        rooms = list(ROOMS)
+        rooms[0] = (*rooms[0][:-1], [("south", ["3"], ["EXIT"], [], None)])
+        rooms[2] = (3, "9003", "At the Well", (0, -1, 0), rooms[0][4], [])
+        path = os.path.join(self.tmp.name, "linked.xml")
+        with open(path, "w", encoding="utf-8") as handle:
+            handle.write(test_ingest.xml(rooms))
+        self.seed = transform_props.RUN["map"] = map_import.fresh_seed(path)
+        observer = dict(WELL_READING, props=[dict(WELL_READING["props"][0], where="south")])
+        well = dict(WELL_READING, key=KEYS[3])
+        self.write_readings([observer, well])
+        _, before = self.run_step()
+        original = {kind: self.store.reader().all(kind) for kind in kinds.KINDS + prop_queue.PRIVATE}
+        self.assertNotIn("well", self.names(before, KEYS[1]))
+        self.assertIn("well", self.names(before, KEYS[3]))
+        self.write_readings([observer])
+        counts, after = self.run_step()
+        self.assertEqual(counts["woken"], 2)
+        self.assertTrue(any("well" in item for item in self.names(after, KEYS[1])))
+        self.write_readings([observer, well])
+        counts, _ = self.run_step()
+        self.assertEqual(counts["woken"], 2)
+        for kind, expected in original.items():
+            self.assertEqual(self.store.reader().all(kind), expected, kind)
 
     def test_a_found_fact_that_is_no_sky_computes_nothing_and_a_sky_fact_runs_again(self):
         self.run_step()

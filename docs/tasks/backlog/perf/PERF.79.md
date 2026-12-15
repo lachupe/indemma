@@ -226,3 +226,29 @@ All 32 receipts were valid on the next check.
 Job `bake-code-outputs` confirmed that all 80 output hashes matched the cold bake and the manifest verified.
 Both jobs exited 0. See `<storage>/bake-split/queue-restart/evidence.md`. This measures step reuse.
 The change queue requirement above also calls for measuring work inside steps when inputs change.
+
+## Changed inputs and local exports, 2026-12-15
+
+The private replay starts with the same 32 steps and the same map. Test costs for the first run after changing
+calculation files separately from costs for editing a room. Stop before a local edit launches an unexpected global pass.
+
+- Reading files now register their keys, versions and ordered row digests. The map contributes membership changes.
+  A local name change used to open every reading file. The rename, undo, add, undo, delete, undo and replay test
+  opened 0, 0, 1, 0, 0, 1 and 0 files respectively. All input kinds matched separate fresh stores at every point.
+  The one-reading edit and undo matched 68,433 facts. Preserve verdict order when evidence is tied.
+- Props retain each room's word answer, area, city, landmark dependencies and contribution to the report. An observer
+  wakes when the room beyond its exit loses or gains the landmark. Removing and restoring a well woke those two
+  rooms and restored the report. The initial full-map conversion preserved all 60,115 public prop pieces.
+- Layout checks the old and new geometry of a pinned portal. The family label excluded otherwise eligible towers
+  and houses. Keep the checks on stair, river, floor, frame and fit. Retain the stair export for local edits.
+  The first full layout wrote one new piece. Loading a changed portal for export updates the affected binary rows.
+- The gate reader indexes sides by room. Way seating reads the affected ends and linked shell seats. The land step
+  keeps unfit openings in the index so untouched rooms still count toward the ceiling. The static producer reads
+  seat kind names independently of the calculation. The command that runs verification delegates to the checks.
+- Initial calculation changes on the private baseline ran Land in 485 seconds with 196 tiles and 96 joins reused
+  and no change to 17 surface files. The first way calculation took 89 seconds and preserved 45,678 pieces.
+  These costs include replay and assembly. They are not single-edit times.
+
+Evidence includes jobs `queue-ingest-members`, `queue-reading-one`, `queue-reading-clean`, `queue-base-layout`,
+`queue-props-near`, `queue-base-land2`, `queue-base-wayworld`, `queue-way-lazy2` and `queue-portal-rows`.
+The broader criterion remains open for raw map changes, multi-room edits and changes to shared calculation code.

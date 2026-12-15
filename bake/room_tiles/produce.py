@@ -11,7 +11,7 @@ from contextlib import nullcontext
 
 from bake.inputs import portal_change
 from bake.room_tiles import kinds
-from bake.ways import seat_pieces, way_pieces
+from bake.ways import seat_kinds, way_pieces
 from bake.shared import code_ran, game_file, manifest, paths, reads, step_record
 from bake.shared.store import Store, canon, store_path
 
@@ -21,7 +21,7 @@ POLL_S = 1.0
 
 
 FACT = "room_fact"
-LOCAL = ("baked_room", "baked_ground", way_pieces.END, *seat_pieces.KINDS)
+LOCAL = ("baked_room", "baked_ground", way_pieces.END, *seat_kinds.KINDS)
 FRAMES = ("baked_space", "frame_land:out")
 INPUTS = (FACT, "rooms.code", "baked_layout", *portal_change.KINDS, *LOCAL, *FRAMES)
 PACKS = {"layout.var", "room_rows.bin", "overlay.var", "edges.var", "frame_land.bin", "ways.var"}

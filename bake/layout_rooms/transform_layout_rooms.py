@@ -27,6 +27,7 @@ from bake.layout_rooms import solve
 from bake.layout_rooms.kinds import ELEVATION, LAND, META, NAME, OUTPUT, SCHEMA, SPACE, STAIR, STAIRS_SCHEMA, STOREY
 
 INDEXES = {OUTPUT: layout_members.tokens}
+STAIR_FILE = "layout_stairs_file"
 REACH = WHOLE_MAP
 SKIPPABLE = True
 INPUTS = ("room", "exit", "cell", "entry", "people", "props_room")
@@ -67,6 +68,7 @@ def pieces(made, keys):
         out[(SPACE, space)] = record
     for mm_id, ends in made["front_stairs"]["rooms"].items():
         out[(STAIR, keys[mm_id])] = ends
+    out[STAIR_FILE, META] = {"schema": STAIRS_SCHEMA, "rooms": made["front_stairs"]["rooms"]}
     for section, value in made["settle"]["storeys"].items():
         out[(STOREY, section)] = value
     for section, value in made["settle"]["land"].items():
@@ -136,7 +138,7 @@ def wakes(changed, tx, got):
         frame, space = next(iter(frames.items()))
         key = input_view.room_named(next(iter(changed))[1])
         local = portal_move.move(tx, got, key, frame, space)
-        if local:
+        if local is not None:
             print("layout_rooms: isolated storey in", frame)
             got.notes["local"] = local
             return {key for kind, key in local}
@@ -173,7 +175,7 @@ def compute(calls, tx, got):
 
 
 def makers(kind, key, value):
-    return (META,) if kind in (SPACE, STAIR, STOREY, LAND, ELEVATION) else (key,)
+    return (META,) if kind in (SPACE, STAIR, STAIR_FILE, STOREY, LAND, ELEVATION) else (key,)
 
 
 def stairs_text(stairs, keys):
@@ -194,14 +196,12 @@ def write_stairs(data, out):
 
 
 def export(tx, got, say=print):
-    stairs = dict(tx.all(STAIR))
+    data = tx.get_bytes(STAIR_FILE, META)
     out = RUN.get("front_stairs") or ""
     if out:
-        made = got.notes.get(NAME)
-        keys = {made.rooms.ids[key]: key for key in stairs} if made else {tx.get("room", key)["map_id"]: key for key in stairs}
-        write_stairs(stairs_text(stairs, keys), out)
-    say("layout_rooms: the front stairs of %d rooms -> %s" % (len(stairs), out))
-    return len(stairs)
+        write_stairs(data, out)
+    say("layout_rooms: front stairs (%d bytes) -> %s" % (len(data), out))
+    return len(data)
 
 
 def words(argv=None):

@@ -39,7 +39,7 @@ from bake.layout import baked_layout, portal_export
 from bake.layout_rooms import transform_layout_rooms
 from bake.edge_land import transform_edge_land
 from bake.people import transform_people
-from bake.props import transform_props
+from bake.props import prop_queue, transform_props
 from bake.props import kinds as props_kinds
 from bake.room_rules import settle_input
 from bake.room_tiles import kinds as room_tiles_kinds, produce as room_tiles_producer
@@ -179,6 +179,7 @@ TRANSFORMERS = {
     "bake.edges.transform_edges": transform_edges.STEP,
 }
 MAP = ("map",)
+PLACEMENT = MAP + (os.path.relpath(hand_layer_files.path_of("layout"), PROJECT),)
 MASONRY = MAP + (found_layer.REL,)
 
 
@@ -193,11 +194,12 @@ RELEASE_STEPS = {
                reads=store_reads(transform_people.STEP), writes=("people.json", "people.var", ("store", "people"), ("store", "people.code"))),
     "props": Code(sources=True, rows=("props",), entry="bake.props.transform_props",
                   reads=store_reads(transform_props.STEP),
-                  writes=tuple(("store", kind) for kind in props_kinds.KINDS + ("props.code",))),
+                  writes=tuple(("store", kind) for kind in props_kinds.KINDS + prop_queue.PRIVATE + ("props.code",))),
     "3l": Code(sources=True, data=("data/world/rule_settings.json", way_shape.TABLE, "data/props/ways.json",
                                     "data/vocab/ground_colours.json", "data/vocab/space_kinds.json"), entry="bake.layout_rooms.transform_layout_rooms",
                reads=store_reads(transform_layout_rooms.STEP),
-               writes=("front_stairs.json", "front_stairs.var", ("store", "layout_room"), ("store", "layout_space"), ("store", "layout_stair"), ("store", "layout_storey"), ("store", "layout_land"), ("store", "layout_elevation"), ("store", "layout_rooms.code"))),
+               writes=("front_stairs.json", "front_stairs.var", ("store", "layout_room"), ("store", "layout_space"), ("store", "layout_stair"),
+                       ("store", transform_layout_rooms.STAIR_FILE), ("store", "layout_storey"), ("store", "layout_land"), ("store", "layout_elevation"), ("store", "layout_rooms.code"))),
     "1t": Code(rows=("terrain_facts",), entry="bake.facts.terrain_facts",
                sources=MAP, data=(FACTS_HAND,), single_keys=(("layout_room", "meta"),),
                reads=AREA_READS + (("store", "layout_room"), ("store", "layout_elevation")),
@@ -217,7 +219,7 @@ RELEASE_STEPS = {
                rows=("cave_shell_members",), entry="bake.cave_shell.shell_members", queued=True,
                reads=EDGE_LAND_READS + (("store", "edge_kept"),),
                writes=(("store", "shell_room"), ("store", "shell_frame"))),
-    "6w": Code(sources=True, rows=("way_land",), entry="bake.ways.land_ways",
+    "6w": Code(sources=MAP, rows=("way_land",), entry="bake.ways.land_ways", queued=True,
                reads=EDGE_LAND_READS + (("store", land_surface_pieces.kind("land")), ("store", "layout_stair"))
                + tuple(("store", kind) for kind in WAY_BASE_KINDS if ("store", kind) not in EDGE_LAND_READS),
                writes=tuple(("store", baked_layout.kind_of(kind, baked_layout.LAND)) for kind in baked_layout.KINDS)
@@ -231,20 +233,20 @@ RELEASE_STEPS = {
                + tuple(("store", kind) for kind in (constraint_pieces.inputs_kind("world"),) + CONSTRAINT_KINDS + PAINT_KINDS),
                writes=TAIL_FILES["7p"] + tuple(("store", kind) for kind in PAINT_KINDS)),
     "7v": Code(rows=("way_gates",), entry="bake.ways.gate_pieces",
-               reads=(WORLD_SURFACE, ("store", way_pieces.END), ("store", way_pieces.SIDE)),
+               reads=(WORLD_SURFACE, ("store", way_pieces.SIDE)),
                writes=(("store", gate_pieces.KIND),)),
     "7c": Code(sources=MAP, rows=("cover_field",), entry="bake.surface.cover_stage",
                reads=tuple(("7", name) for name in ("heights.json", "planes_faces.json")) + (WORLD_META,)
                + tuple(("store", kind) for kind in (paint_files.ENTRY % "world",) + COVER_KINDS),
                writes=TAIL_FILES["7c"] + tuple(("store", kind) for kind in COVER_KINDS)),
-    "7s": Code(sources=True, rows=("side_view",), entry="bake.side_pieces.side_pieces", data=(side_pieces.SEAT_RATCHET,),
+    "7s": Code(sources=PLACEMENT, rows=("side_view",), entry="bake.side_pieces.side_pieces", data=(side_pieces.SEAT_RATCHET,),
                reads=tuple(("7", name) for name in SIDE_READS) + (WORLD_META, WORLD_SURFACE, WORLD_EDGES)
                + tuple(("store", kind) for kind in ("shell_room", "shell_frame", hand_receipts.book_kind("world")) + SIDE_KINDS),
                writes=TAIL_FILES["7s"] + tuple(("store", kind) for kind in SIDE_KINDS + (wall_pieces.KIND,))),
     "7k": Code(sources=MASONRY, rows=("cave_shell_ways",), entry="bake.cave_shell.step",
                reads=(WORLD_EDGES, ("store", "shell_frame"), ("store", "frame")) + tuple(("store", kind) for kind in (way_pieces.END, way_pieces.SIDE, gate_pieces.KIND, wall_pieces.KIND)),
                writes=TAIL_FILES["7k"] + tuple(("store", kind) for kind in shell_pieces.KINDS)),
-    "8s": Code(sources=True, rows=("way_seat",), entry="bake.ways.seat_pieces",
+    "8s": Code(sources=MAP, rows=("way_seat",), entry="bake.ways.seat_pieces", queued=True,
                reads=world_files(WAY_SEAT_FILES)
                + EDGE_LAND_READS + (("store", "layout_stair"),)
                + tuple(("store", kind) for kind in WAY_BASE_KINDS + WAY_STAGE_KINDS if ("store", kind) not in EDGE_LAND_READS),
@@ -253,7 +255,7 @@ RELEASE_STEPS = {
     "8w": Code(rows=("way_export",), entry="bake.ways.way_export",
                reads=tuple(("store", kind) for kind in WAY_STAGE_KINDS + seat_pieces.KINDS),
                writes=(WAYS_RECORDS, "ways.var")),
-    "8": Code(sources=True, rows=("layout",), entry="bake.layout.transform_layout",
+    "8": Code(sources=PLACEMENT, rows=("layout",), entry="bake.layout.transform_layout",
               reads=world_files(WORLD_FILES) + (("8w", WAYS_RECORDS), ("8w", "ways.var"), ("store", "props_room"), ("store", "people"), ("store", "layout_stair"))
               + tuple(("store", kind) for kind in portal_export.INPUTS),
               writes=("found_land.json", "overlay.var") + tuple(("store", kind) for kind in LAYOUT_KINDS)),

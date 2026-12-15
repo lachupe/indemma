@@ -3,7 +3,7 @@
 The decisions it used to hold in lists (ALIAS, BOUNDARY, CREATURE, RACKS, leads_somewhere) are the registry's
 (data/props/registry.json, bake/props/registry.py): a kind's row says whether it is drawn (and by which builder),
 aliased, another system's, the crowd's, loose, left out for a reason, or waits for the reread. Release step `props`
-(bake/props/transform_props.py) runs plan() and stores the answer as pieces; no file is written here.
+(bake/props/transform_props.py) stores the answer as pieces; no file is written here.
 
 Per room (every room of the release map has an entry, an empty list included):
   1. what the reading names wins: its props, its prop-naming feature rows (`row:<category>.<sub>`) and its exit kinds
@@ -350,7 +350,7 @@ def city_house(mm, rid):
     """(area, people) of room `rid` where it is a city's (bake/town_houses.cities(), FEAT.116, ADR 0128), else None; the map's cities once per map."""
     if rid is None:
         return None
-    return _cities(mm).get(rid)
+    return mm.city(rid) if hasattr(mm, "city") else _cities(mm).get(rid)
 
 
 @code_ran.memo(maxsize=1, key=id)
@@ -559,24 +559,27 @@ class Baker:
         self.mm, self.keys, self.readings, self.reg, self.rules = mm, keys, readings, reg, rules
         self.people = dict(people or {})
         self.contents = contents or {'lines': {}, 'kinds': {}}
-        self.contents_filled = collections.Counter()
         self.rr7 = rr7 or {}
-        self.reread = collections.defaultdict(collections.Counter)
         self.sets = {k: v for k, v in (sets or {}).items() if not k.startswith('_')}
-        self.flag_items = collections.Counter()
-        self.flag_rooms = collections.Counter()
-        self.flag_skipped = collections.Counter()
         self.hand, self.regions = hand or {}, regions or {}
         self.aliases = aliases_of(reg)
         self.tops = tops_of(reg)
         self.kinds = rules['kinds']
         self.on_land = {k for k, v in self.kinds.items() if v.get('on_land')}
-        self.water_guard = {name: collections.Counter() for name in WATER_GUARD}
         self.max_props = int(rules['limits']['max_props'])
         self.cells = collections.defaultdict(list)
         for room in mm.values():
             if room.get('at'):
                 self.cells[tuple(room['at'])].append(room.get('name', ''))
+        self.reset_counts()
+
+    def reset_counts(self):
+        self.contents_filled = collections.Counter()
+        self.reread = collections.defaultdict(collections.Counter)
+        self.flag_items = collections.Counter()
+        self.flag_rooms = collections.Counter()
+        self.flag_skipped = collections.Counter()
+        self.water_guard = {name: collections.Counter() for name in WATER_GUARD}
         self.outcomes = {c: collections.Counter() for c in ('prop', 'row', 'exit')}
         self.by_kind = collections.defaultdict(collections.Counter)
         self.unregistered = collections.Counter()
@@ -809,7 +812,14 @@ class Baker:
         side = where_of(item.get('where', ''), False)[0]
         return kind, side if side in SIDE_EXIT else ''
 
-    def drop_seen_beyond(self, rooms, baked):
+    def landmarks(self, room):
+        own = {}
+        for item in room.items:
+            kind, side = self.landmark_side(item)
+            own.setdefault(kind, []).append(side)
+        return own
+
+    def drop_seen_beyond(self, rooms, baked, own=None):
         """The one owner of which room a landmark the words see stands in (the registry row prop.room): a landmark baked on a side
         whose way leads to a room that bakes the same kind of its own (not placed back towards this one) is that room's, seen through
         the way, and is drawn there only (FIX.465: 108514 Market Square reads "between it and you there is a well", south, and stood a
@@ -817,11 +827,8 @@ class Baker:
         (after the reread's kinds and places), all at once, then dropped: `decided:placement`. Fences, hedges, boulders or cobwebs
         run on through the rooms and stand in both (not landmarks)."""
         back = {'north': 'south', 'south': 'north', 'east': 'west', 'west': 'east'}
-        own = {i: {} for i in baked}
-        for i, r in baked.items():
-            for it in r.items:
-                kind, side = self.landmark_side(it)
-                own[i].setdefault(kind, []).append(side)
+        if own is None:
+            own = {i: self.landmarks(r) for i, r in baked.items()}
         drops = []
         for i, r in baked.items():
             hosts = {it.get('on') for it in r.items if it.get('on')}

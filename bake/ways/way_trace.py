@@ -103,8 +103,18 @@ def kept_reads(catalogue, found, checked, prefixes):
     return {"read": sorted(held), "checked": checked.digests(found)}
 
 
+UNFITTED = "plate:unfitted"
+
+
 def dependencies(held):
-    return [*held["read"], *held["checked"]]
+    from bake.ways import way_refusals
+    tokens = [*held["read"], *held["checked"]]
+    if held.get("records") and way_refusals.unfitted({"": held["records"]}):
+        tokens.append(UNFITTED)
+    return tokens
+
+
+dependencies.index_version = 2
 
 
 def woken(tx, catalogue, checked, kept, stage, state, whole, cells=None):
@@ -205,7 +215,10 @@ def traced(tx, ways, stage, whole):
     for rid in sorted(done):
         rows[rid], heard = heights_of(ways, rid, anchors)
         found[rid] = found[rid] | heard
-    ends = {} if is_whole else tx.all(way_pieces.END)
+    if cells:
+        ends = {rid: tx.get(way_pieces.END, rid) for rid in tx.readers(way_pieces.READS, (UNFITTED,)) - done}
+    else:
+        ends = {} if is_whole else tx.all(way_pieces.END)
     for rid in gone | done:
         ends.pop(rid, None)
     for rid in done:

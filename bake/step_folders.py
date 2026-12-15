@@ -772,12 +772,13 @@ def linked_sums(work, tag):
     return sums
 
 
-def _changed_inputs(tag, previous):
+def _changed_inputs(tag, previous, advance=None):
     now = _seqs(sorted(previous), _code(tag).single_keys)
     moved = {kind for kind in now if now[kind] != previous[kind]}
     transformer = recipe.TRANSFORMERS.get(_code(tag).entry)
     reads_piece = getattr(transformer, "reads_piece", None)
-    if moved and (reads_piece or _code(tag).queued) and os.path.isfile(paths.bake_store()):
+    filters = reads_piece or getattr(transformer, "input_fields", None) or _code(tag).queued
+    if moved and filters and os.path.isfile(paths.bake_store()):
         from bake.inputs.transform import affected
         from bake.shared.store import Store
         store = Store(paths.bake_store(), create=False)
@@ -793,10 +794,12 @@ def _changed_inputs(tag, previous):
                      any(reads_change(tx, kind, key) for key in tx.moved(kind, previous[kind], now[kind]))}
         finally:
             store.close()
+    if not moved and now != previous and advance is not None:
+        advance.update(now)
     return sorted(moved)
 
 
-def why_not(work, tag, argv=None):
+def why_not(work, tag, argv=None, *, consume=False):
     """"" when step `tag`'s done.json in `work` still holds (module doc), else why it runs."""
     work = os.path.abspath(work)
     held = _done_record(work, tag)
@@ -818,10 +821,14 @@ def why_not(work, tag, argv=None):
         return "a knob changed"
     if held.get("sources") != _sources(tag, _normalized(argv, work) if argv is not None else held["argv"], work):
         return "its sources changed (the map, data/ inputs or found.json)"
-    return _reuse_problem(work, tag, held)
+    advance = {} if consume else None
+    problem = _reuse_problem(work, tag, held, advance=advance)
+    if not problem and advance:
+        paths.write_json(os.path.join(folder(work, tag), DONE), dict(held, kinds=advance), sort_keys=True)
+    return problem
 
 
-def _reuse_problem(work, tag, held, *, pieces=True):
+def _reuse_problem(work, tag, held, *, pieces=True, advance=None):
     moved = ran_moved(tag, held)
     if moved:
         return moved
@@ -831,7 +838,7 @@ def _reuse_problem(work, tag, held, *, pieces=True):
     wrote = _seqs(sorted(held["written"]))
     if held["written"] != wrote:
         return "piece kinds it wrote changed: %s" % ", ".join(sorted(k for k in wrote if wrote[k] != held["written"][k])[:4])
-    moved = _changed_inputs(tag, held["kinds"]) if pieces else []
+    moved = _changed_inputs(tag, held["kinds"], advance) if pieces else []
     if moved:
         return "piece kinds it read changed: %s" % ", ".join(moved[:4])
     return _output_change(work, tag, held)
@@ -1251,7 +1258,7 @@ def run(tag, work, command, from_run=None, manual_from=None, recalculate=False):
     `manual_from` (release.sh --manual): a step before it that finished in this folder is taken as it is, the reason it would run printed."""
     work = os.path.abspath(work)
     code = _code(tag)
-    why = why_not(work, tag, command)
+    why = why_not(work, tag, command, consume=True)
     if not why:
         say("done in this folder, not run")
         return 0
@@ -1281,9 +1288,9 @@ def run(tag, work, command, from_run=None, manual_from=None, recalculate=False):
                 return 0
     if tag in ("5", "7", "8") and not (recalculate or from_run) and why.startswith("its sources changed"):
         update = _export_change(work, tag)
-    if tag in ("8o", "8i", "8g", "8f") and not (recalculate or from_run) and why.startswith(("a step it reads ran again", "piece kinds it read changed")):
+    if tag in ("8o", "8i", "8g", "8f", "8x") and not (recalculate or from_run) and why.startswith(("a step it reads ran again", "piece kinds it read changed")):
         update = _portal_reader(work, tag)
-        if update and tag != "8o":
+        if update and tag not in ("8o", "8x"):
             paths.write_json(os.path.join(folder(work, tag), DONE), update[0], sort_keys=True)
             say("portal move kept the surface and room rows, advanced the input cursor")
             return 0
@@ -1333,7 +1340,8 @@ def run(tag, work, command, from_run=None, manual_from=None, recalculate=False):
     if code.entry and tag not in OUTSIDE:
         if update:
             original = command
-            entry = {"8": "bake.layout.portal_export", "8o": "bake.ground_owners.portal_export"}.get(tag, "bake.land_exports")
+            entry = {"8": "bake.layout.portal_export", "8o": "bake.ground_owners.portal_export",
+                     "8x": "bake.layout.portal_rows"}.get(tag, "bake.land_exports")
             command = step_record.command(entry, base, json.dumps(update[1]))
         else:
             command = launched(command, code.entry)

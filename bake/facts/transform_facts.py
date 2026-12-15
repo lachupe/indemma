@@ -1,49 +1,42 @@
-"""Transformer `facts`: the room readings' height facts of the whole map (data/world/reading_facts.json, read by the bake's first solve
-through bake/land/readings.py) on the piece store (option A, ADR 0256). The rules stay bake/facts/terrain_facts.py reading_facts(); this step runs
-them and exports the file.
-
-    python3 -m bake.facts.transform_facts --map=M [--out=FILE] [--readings=DIR] [--store=P]
-
-Reach: the whole map (ADR 0256; Fable's review of slice 1, F1 and F2). Every run computes every room's facts (about 4 s) and puts them per
-piece, read-on-write, so the facts that really changed are the only ones that move and later steps see only those. A per-room reach would
-need the step's own old view of the map kept in the store (a moved room's old neighbourhood) and the rules' data tables
-(data/vocab/terrain_kinds.json, directions.json, data/world/bake.json) as pieces or in the step's key; neither is there yet.
-Output kind `fact` keyed by fact id, no `rev`; the outputs index lists a fact under its `a` and its `b`. The run prints the readings'
-counts and the contradictions (the queue) as the old whole-map writer did.
-"""
+"""Compute the height facts touched by changed map rooms and readings."""
 from __future__ import annotations
 
 import collections
-import json
-import os
 import sys
 
-from bake.facts import terrain_facts as T  # noqa: E402  (the rules: reading_facts(), the file's form)
-from bake.inputs.transform import Step, WHOLE_MAP  # noqa: E402
+from bake.facts import reading_queue, terrain_facts as T
+from bake.inputs.transform import Step, PER_CALL
 
 BY = 'bake/facts/terrain_facts.py reading_facts(), every room the mask, area "*"'
 WHAT = ('The room readings\' height facts of every room of the map (TODO Y.1 option A): read by '
         'tools/world_bake.py --readings into its first map-wide solve, only where bake.json\'s '
         'heights.readings.mode is not "off". Generated, never edited by hand.')
 NAME = "facts"
-INPUTS = ("room.pm", "reading")
-REACH = WHOLE_MAP
-SKIPPABLE = True       # no input piece changed and the code key (below: the rules' code and data tables) is equal: nothing to compute
+INPUTS = ("room.pm", "reading", "reading.order")
+REACH = PER_CALL
+SKIPPABLE = True
 OUTPUT = "fact"
-## the data tables the rules read besides pieces (the audit of tests/test_transform_rules.py: directions and terrain kinds at import, the
-## recipe's heights.step_max through bake.shared.grid); they are part of the code key, so an edit to one computes every fact again
 
 
 def all_calls(got):
     return set(got.keys.values())
 
 
+wakes = reading_queue.wakes
+
+
 def compute(calls, tx, got):
-    """Every fact of the map (REACH: the driver passes every call). The rules' report (the readings' counts, the contradictions) is left
-    in got.notes for the export to print."""
-    facts, info = T.reading_facts(set(got.keys.values()), got.mm_pm, got.keys, got.readings, "", T.EVERYWHERE)
+    if got.notes.get("reading_delta"):
+        inputs = reading_queue.inputs(tx, calls)
+    else:
+        tx.refresh_index("room.pm", reading_queue.memberships, rebuild=True)
+        by_key = got.by_key
+        orders = tx.all("reading.order")
+        readings = {by_key[key]: reading_queue.ordered(row, orders.get(key)) for key, row in tx.all("reading").items() if key in by_key}
+        inputs = set(by_key), got.mm_pm, got.keys, readings
+    facts, info = T.reading_facts(*inputs, "", T.EVERYWHERE)
     got.notes[NAME] = info
-    return {(OUTPUT, f["id"]): f for f in unstamped(facts)}
+    return {(OUTPUT, f["id"]): f for f in unstamped(facts) if f["a"] in calls or f.get("b") in calls}
 
 
 def unstamped(facts):
@@ -69,20 +62,18 @@ def makers(kind, key, value):
 
 
 def export(tx, got, say=print):
-    facts = [v for _k, v in sorted(tx.all(OUTPUT).items())]
-    data = document(facts)
-    info = got.notes.get(NAME) or {"counts": {}, "contradictions": []}
-    for line, n in data["counts"].items():
-        say("%-28s %d" % (line, n))
-    for line, n in sorted(info["counts"].items()):
-        say("reading: %-40s %d" % (line, n))
-    say("%d contradictions (queue)" % len(info["contradictions"]))
-    say("reading facts: %d -> store" % len(facts))
-    return len(facts)
+    info = got.notes.get(NAME)
+    if info:
+        for line, n in sorted(info["counts"].items()):
+            say("reading: %-40s %d" % (line, n))
+        say("%d contradictions in evaluated readings" % len(info["contradictions"]))
+    return tx.puts["changed"]
 
 
-STEP = Step(NAME, INPUTS, REACH, all_calls, compute, makers, export,
-            SKIPPABLE=SKIPPABLE)
+input_fields = {"reading": ("key", "features", "verdicts", "rises"),
+                "room.pm": ("id", "name", "terrain", "x", "y", "z", "exs", "xf")}
+STEP = Step(NAME, INPUTS, REACH, all_calls, compute, makers, export, wakes=wakes,
+            SKIPPABLE=SKIPPABLE, input_fields=input_fields)
 
 
 def main(argv=None):

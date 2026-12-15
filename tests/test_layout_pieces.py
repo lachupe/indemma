@@ -262,7 +262,8 @@ class Runs(unittest.TestCase):
         self.run_with(made_for(BASE, stairs), self.stairs_file("a"))
         moved = {str(first): {"up": stair([1.0, 2.0], "A", str(second))}}
         counts = self.run_with(made_for(BASE, moved), self.stairs_file("b"))
-        self.assertEqual(counts["changed"], 2)
+        self.assertEqual(counts["changed"], 3)
+        self.assertEqual(self.store.reader().get_bytes(T.STAIR_FILE, T.META), self.read(self.stairs_file("b")))
         cold = Store(os.path.join(self.tmp, "cold.db"))
         try:
             self.run_with(made_for(BASE, moved), self.stairs_file("c"), store=cold)

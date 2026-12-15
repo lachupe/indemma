@@ -347,6 +347,29 @@ class StepProject:
 
 
 class Runner(StepProject, unittest.TestCase):
+    def test_filtered_entry_is_consumed_once_only_on_successful_run(self):
+        from bake.people import transform_people
+        self.steps["a"] = self.steps["a"]._replace(reads=(("store", "entry"),))
+        store = piece_store.Store(store_paths.bake_store())
+        self.addCleanup(store.close)
+        command = self.command("a")
+        with mock.patch.dict(recipe.TRANSFORMERS, {self.steps["a"].entry: transform_people.STEP}):
+            self.assertEqual(step_folders.run("a", self.work, command), 0)
+            with store.tx() as tx:
+                tx.put("entry", "irrelevant#rooms#x", {}, "ingest")
+            before = step_folders._done_record(self.work, "a")
+            self.assertTrue(step_folders.done(self.work, "a"))
+            self.assertEqual(step_folders._done_record(self.work, "a"), before)
+            self.assertEqual(step_folders.run("a", self.work, command), 0)
+            after = step_folders._done_record(self.work, "a")
+            self.assertEqual(after["kinds"], store.reader().seqs(["entry"]))
+            self.assertEqual(after["out"], before["out"])
+            with mock.patch.object(piece_store.Tx, "moved", side_effect=AssertionError):
+                self.assertTrue(step_folders.done(self.work, "a"))
+            with store.tx() as tx:
+                tx.put("entry", "data/overlays/layout_hand.json#rooms#x", {"culture": "elven"}, "ingest")
+            self.assertIn("entry", step_folders.why_not(self.work, "a"))
+
     def test_one_declared_piece_ignores_siblings_but_tracks_removal_and_contract_changes(self):
         self.steps["a"] = self.steps["a"]._replace(reads=(("store", "layout_room"),), single_keys=(("layout_room", "meta"),))
         store = piece_store.Store(store_paths.bake_store())

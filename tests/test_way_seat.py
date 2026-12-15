@@ -50,6 +50,32 @@ def pieces(store):
 
 
 class Seat(unittest.TestCase):
+    def test_local_replay_only_opens_indexed_ends_and_seats(self):
+        from unittest.mock import patch
+        store, folder = store_in(self)
+        given = made_up()
+        _, whole, shell, _ = seat(store, folder, given)
+        with store.tx() as tx:
+            ways = land_ways.ways_on(tx, room_facts_fixture.world_of(given), land_layout.SampledLand(folder, given["land"]), {}, baked_layout.SEAT)
+            ways.changed_cells = {"end:3"}
+            with patch.object(tx, "all", side_effect=AssertionError), patch.object(tx, "keys", side_effect=AssertionError):
+                local = seat_pieces.Shell(tx)
+                self.assertEqual(local.get("3"), shell["ends"]["3"])
+                made = seat_pieces.decided(tx, ways, local, lambda _: None)
+            self.assertIn("3", made.woken)
+            self.assertNotIn("1", made.woken)
+        for kind, expected in whole.items():
+            self.assertEqual(pieces(store)[kind], expected)
+
+    def test_a_linked_down_end_follows_the_far_shell_seat(self):
+        from bake.ways import shell_pieces, way_pieces
+        store, _ = store_in(self)
+        with store.tx() as tx:
+            tx.put(way_pieces.END, "1", {"up": {"at": [0, 0]}}, way_pieces.BY)
+            tx.put(way_pieces.END, "2", {"down": {"at": [0, 0], "placed_by": "linked", "far": "1"}}, way_pieces.BY)
+            tx.put(shell_pieces.SEAT, "1", {"up": {"at": [1, 2]}}, shell_pieces.BY)
+            self.assertEqual(seat_pieces.Shell(tx).get("2")["down"]["at"], [1, 2])
+
     def test_only_the_ground_ends_are_seated_and_the_heights_are_the_whole_maps(self):
         store, folder = store_in(self)
         _made, whole, _shell, said = seat(store, folder, made_up())

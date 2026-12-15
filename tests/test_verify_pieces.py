@@ -81,6 +81,20 @@ class Verdicts(unittest.TestCase):
         self.assertEqual((rec2, out2), (rec1, out1))
         self.assertEqual(self.calls, {"first": 1, "second": 1, "third": 1})
 
+    def test_a_linked_read_uses_the_producer_sum_and_an_unlinked_read_still_checks_the_file(self):
+        from bake.shared import step_record
+        store = Store(os.path.join(self.tmp, "store.sqlite"))
+        self.addCleanup(store.close)
+        with mock.patch.object(step_record, "input_sums", return_value={"a.json": "producer"}):
+            p = verify.Verdicts(store=store)
+            p.folder = self.folder
+            with mock.patch.object(verify.reads, "digest", return_value="file") as digest:
+                self.assertEqual(p.digest("f", "@a.json"), "producer")
+                digest.assert_not_called()
+                self.assertEqual(p.digest("f", "@b.json"), "file")
+                digest.assert_called_once_with("f", os.path.join(self.folder, "b.json"))
+            p.done()
+
     def test_a_changed_file_runs_the_checks_that_read_it_only(self):
         self.verify(self.CHECKS)
         self.write("b.json", {"n": 20})
