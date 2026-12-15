@@ -51,6 +51,21 @@ The survey still shows some abrupt changes where dense room coverage ends. Test 
 - At the same pose, force zero, half and full treatment in the comparison harness. Compare terrain depth and picks on a synthetic ridge, pass and valley. Trace a road up one slope, out of sight and back into view as the camera turns. Watch for drift at tile edges. If both versions lose a ridge at coarse detail, investigate terrain sampling separately.
 - Use [Rivendell from the High Moors](rivendell-art.md) as the hard case. Inspect from above and obliquely. The spur must still hide the far bank where the sightline crosses it. Preserve the two river drops. Compare existing problems in the ordinary view before attributing them to the atlas. Disable the effect inside Rivendell.
 
+## First live terrain trial
+
+[FEAT.626, optional atlas terrain](../tasks/backlog/features/FEAT.626.md) landed in 51c0166d09. Choose **Settings → Graphics → Terrain & water → Atlas → Auto**. Off is the default. The current material blends over view sizes 460–1500. It uses existing baked colour, road and water coverage, marsh and slope. Green grouping is a colour cue. Route classification, discovery-aware symbols and grouped canopies remain future work.
+
+On 2026-12-15 the off-screen Forward+ capture used f2f3a2fc2f, the shipped world, 1280 × 800 at full scale, clear daylight and the actual Graphics picker. The evidence folder is `<storage>/visuals-poc/atlas626/world1/`. The driver in the parent folder is `atlas.gd`. Each sample waited 48 frames then recorded 64 viewport GPU times. The numbers describe this run. They exclude the initial world load and are unsuitable for predicting frame rates on other machines.
+
+| Pose | Images in capture order | GPU median / p95 (ms) |
+|---|---|---|
+| Old East Road 117097, 1700 | `before.png` (Off), `paint.png` (Auto), `after.png` (Off) | 19.54 / 21.75 → 19.56 / 20.81 → 19.30 / 20.23 |
+| Massive Spur 7058, 1550, oblique | `ridge-before.png` (Off), `ridge-after.png` (Auto) | 18.25 / 20.09 → 19.43 / 27.12 |
+
+All eight terrain materials received zero at 340, about 0.60 at 900 and one at 1700. With Auto at 1700, loading the Pony Square in Bree (117078) cleared the blend and returning to 117097 restored it. This exercised actual frame changes via room jumps. A walk through the gate, matched depth and pick samples, Map lighting, Mobile and Compatibility still need checks. Shader compilation succeeded. The capture reported 16 ObjectDB instances at shutdown. The Old East Road cost is close to the variation between baselines. Repeat the ridge comparison in reverse before assigning its slower tail to the effect.
+
+The mountains keep their silhouette, the Bruinen stands out and the junction at Bree is easier to trace. The ochre makes short broken strokes and grid bends obvious. Square patches of colour appear in both views, especially on the way north to Fornost. Inspect the boundary between local and regional coverage at a fixed pose before adding more contrast. Dark specks around both towns occur even with Atlas off. Compare [FIX.586, distant black specks](../tasks/backlog/fixes/FIX.586.md). Diagnose the source in the ordinary view before changing the palette again.
+
 ## First renderer experiment
 
 Start outside Bree at 117097. Keep the existing figure-relative distance dial, zoom, discovery checks, collision and camera (ADRs 0069, 0011 and 0114). Save the same camera path for an outward and return journey. Establish the baseline with the normal HUD.

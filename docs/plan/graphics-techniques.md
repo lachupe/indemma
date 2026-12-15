@@ -77,3 +77,19 @@ A ray query could test a reflection whose source is off screen. Before planning 
 December 15, Forward+, 1280 × 800 at full scale. Under `<storage>/perf/quick/graphics-dec15-run1/`, compare `base.png` with `shadows.png` (sun off), `ssao.png` (contacts off), `ssr.png` (reflections off) or `ssil.png` (screen bounce on). Compare `wet.png` with `wet-no-ssr.png`. Use `road.png`, `inn.png` and `settings.png` as context. Weather particles and ambient motion differ between frames. The shader settings changed as requested. Strongest difference here was sunlight under the eaves. Rainy street reflections changed little at this angle. Independent GPU timing is outstanding because other work overlapped the run.
 
 For a reproducible check, hold the route, camera, scale, hour and weather fixed. Wait for shader warm-up and streaming. Measure a baseline, one change, then the restored baseline. Record the median and slow frames, GPU pass times and peak memory. Repeat in reverse order. Discard comparisons whose baseline drifts more than the supposed improvement.
+
+## Isolated lighting repeat
+
+On 2026-12-15 the [lighting controls](../tasks/backlog/features/FEAT.625.md) were exercised through Graphics at f2f3a2fc2f on Forward+ at 1280 × 800, full scale, Natural lighting. The run used an off-screen window, the shipped world, and a dedicated capture slot after the atlas run finished. Each switch got 52 settling frames followed by 96 viewport GPU measurements. Before and restored refer to the unchanged view with the original setting. Each entry gives median / p95 in milliseconds. Use these comparisons for the pictured scene only.
+
+| View and change | Before | Changed | Restored |
+|---|---:|---:|---:|
+| Pony Square 117078, contact shading (SSAO) off | 6.01 / 11.71 | 5.93 / 10.69 | 5.85 / 11.30 |
+| Same view, reflections (SSR) off | 5.85 / 11.30 | 5.61 / 9.97 | 6.11 / 11.38 |
+| Same view, sun shadows off | 6.11 / 11.38 | 5.20 / 12.14 | 5.67 / 11.26 |
+| Same view, screen bounce (SSIL) on | 5.67 / 11.26 | 5.93 / 6.93 | 5.66 / 11.26 |
+| Wet street 117089, reflections off | 6.43 / 11.44 | 6.19 / 10.34 | 6.53 / 11.49 |
+
+Keep sun shadows for the porch and the shaded side of buildings. Disabling them reduced the median by 0.47–0.91 ms here, though the slower frames got worse. For this street try reducing reflections first. Even in rain the lamp pools look similar at the tested angle and switching reflections off saved 0.24–0.33 ms on the median. Contact shading fell within the variation of the surrounding baselines. Recheck the tails before generalising, particularly screen bounce.
+
+See `<storage>/visuals-poc/atlas626/lighting1/` for `base.png`, `shadows.png`, `wet.png`, `wet-no-ssr.png`, the other settings and their restored views. The parent folder contains `lighting.gd` and `launch.sh`. The console confirmed active effect states. There were no shader errors. Godot reported 22 ObjectDB instances at shutdown. These measurements do not establish the cause of the warning or the cost on other rendering methods.
