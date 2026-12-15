@@ -1,7 +1,7 @@
 ---
 id: "FEAT.627"
 kind: "feature"
-status: "open"
+status: "needs-verification"
 priority: "P1"
 area: "feature"
 renamed_from: []
@@ -11,7 +11,12 @@ topic_plan: "self"
 fast_check: "Run test_status_reconcile.py and test_verification_routes.py on simulated clock and records."
 deep_check: "Replay intake, review, rejection, landing and dispatch across disposable repositories. Check duplicate suppression and fresh holds."
 implementers: ["01a278c6-5c3a-7ee2-9d43-c60a0f84d0cf"]
-landed: "51dcb03f1fd9 2026-12-15"
+landed: "6f21639628fc 2026-12-15"
+proven: "07e6ecf43a01 2026-12-15 test_accept.py,test_agent_eval.py,test_fixes_trailer.py,test_status_reconcile.py,test_status_workers.py,test_tied_feed.py,test_verification_routes.py,test_verify_tickets.py"
+proof_landing: "6f21639628fc 2026-12-15"
+stage: "live"
+branch: "fix/reconcile-pickups-dec15"
+stage_note: "Fresh reviewer \u00b7 verify all criteria and regressions \u00b7 tools/ticket_review.py prepare FEAT.627"
 ---
 
 # FEAT.627 — Reconcile ticket assignments in the status service and return failed checks to the backlog
@@ -58,3 +63,10 @@ No live ticket was artificially aged or rejected.
 - deep_check fail · Replayed review, rejection, landing and simulated dispatch. The ordinary routes passed. Updating the record during the same assignment defeated duplicate suppression and the coordinator hold.
 - test pass · All 152 tests across the nine named suites passed locally. The service and worker fixtures use isolated state and a simulated provider.
 - regression fail · A pickup for the current revision followed by a gate event from an older checkout made board_at lose the pickup and eligible admit another worker. Select applicable events before replacing state and preserve the current assignee across stale clears.
+
+## Review corrections 2026-12-15
+
+Keep issue identity and coordinator holds on the same assignment through record edits and stage
+progression. A release still requires an exact record match. Honor a ticket handoff blocked by
+another session. Added simulated-clock and real two-checkout tests for the failed review cases.
+All 258 focused tests passed.
