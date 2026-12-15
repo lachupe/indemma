@@ -130,6 +130,22 @@ Five wrote pieces only (6c, 6w, 8s, 8t, 8tp). **15 of the 26** show D as partial
 steps are additional work. Nine commands involved Godot (1t, 3l, 4, 6e, 6w, 8s, 8, 8f, 8t), accounting for
 23.7 minutes including Python work and slot waits. Props (FEAT.606) has no release tag yet.
 
+### Queue follow-up
+
+The user, 2026-12-15, asked to record the remaining work and pause implementation. The [queue decision](../adr/0362-bake-steps-consume-changed-keys-and-restart-independently.md) requires each step to receive changed keys. Reusing an answer after scanning all rooms to discover what moved still falls short.
+
+Two private runs at `e9d819d698` moved the top of the tower (101424) and the burial mound (3980) one cell east separately. The 32 steps through verification took 171 and 225 seconds after ingestion, including guards against unexpected full work. Each edit changed 13 of 80 outputs. Both undos restored all 80 hashes. At `099323a271`, all 32 step records were reusable. The file check and seven code probes passed again. These measurements exclude placement and publication. See `<storage>/bake-split/queue-restart/conversion/evidence.md` for step timings, checks and job logs.
+
+| Follow-up | Evidence still needed |
+|---|---|
+| [PERF.79](../tasks/backlog/perf/PERF.79.md) · release replay | Compare a coordinated release bake and the next unchanged run on identical inputs. Record per-step work and timing, including Land and World. |
+| [PERF.114](../tasks/backlog/perf/PERF.114.md) · static room tiles | The private trial verified and migrated a saved input signature. Measure the first normal upgrade from an old store separately. Then check edit, undo and unchanged results through 8te without changing stored signatures by hand. |
+| [PERF.121](../tasks/backlog/perf/PERF.121.md) · prop totals | Recompute the report without repeating 30,057 room decisions. |
+| [PERF.122](../tasks/backlog/perf/PERF.122.md) · sides | Account for the 49–63 seconds in 7s when only one frame changed. |
+| [PERF.123](../tasks/backlog/perf/PERF.123.md) · ways and overlay | Bound calculation and encoding to changed records. Measure final file copying separately. |
+| [PERF.124](../tasks/backlog/perf/PERF.124.md) · raw map and membership | Prove local scope across old and new neighbours, floors and frame boundaries. |
+| [PERF.125](../tasks/backlog/perf/PERF.125.md) · exporter code | Separate exporter edits from changes that truly require terrain work. |
+
 ### Work, in order
 
 | Work | Owner | Tickets | State |
