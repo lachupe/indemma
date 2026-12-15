@@ -438,11 +438,15 @@ def machines(board: dict, now: datetime.datetime) -> str:
         free, total = one.get("memory_free_gb"), one.get("memory_total_gb")
         disk, room = one.get("disk_free_gb"), one.get("disk_total_gb")
         load, cores = one.get("load"), one.get("cores")
-        alerts = ["Snapshot is stale"] if silent else []
+        if silent:
+            out.append(f'<div class="machine"><h3>{e(one.get("place") or one["machine"])}</h3>'
+                       f'<div class="dim">{e(one["machine"])} · Offline · last seen {elapsed(at, now)}</div></div>')
+            continue
+        alerts = []
         alerts += ["memory low"] if free is not None and free < MEMORY_LOW_GB else []
         alerts += ["disk nearly full: clean up (skill indemma-cleanup)"] if disk is not None and disk < DISK_LOW_GB else []
         out.append(f'<div class="machine"><h3>{e(one.get("place") or one["machine"])}</h3>'
-                   f'<div class="dim">{e(one["machine"])} · {"last seen" if silent else "seen"} {elapsed(at, now)}</div>')
+                   f'<div class="dim">{e(one["machine"])} · seen {elapsed(at, now)}</div>')
         out.append(meter("CPU", None if load is None or not cores else load / cores * 100,
                          "no data yet" if load is None else f"load {load} of {cores} cores"))
         out.append(meter("RAM", None if free is None or not total else (total - free) / total * 100,
@@ -456,7 +460,7 @@ def machines(board: dict, now: datetime.datetime) -> str:
         limit = slots.get("limit")
         holders = slots.get("holders", [])
         occupied = slots.get("occupied")
-        stalled = (not silent and slots.get("waiting") and limit and occupied is not None and occupied < limit
+        stalled = (slots.get("waiting") and limit and occupied is not None and occupied < limit
                    and slots.get("longest_wait", 0) >= STALL_MINUTES)
         if stalled:
             out.append(f'<div class="alert">⚠ {slots["waiting"]} wait for a slot, the longest {slots["longest_wait"]} min, '
@@ -696,6 +700,8 @@ def entry_card(entry: dict, now: datetime.datetime, unread: frozenset = frozense
     out = [f'<article class="entry kind-{e(kind)}{" unread" if fresh else ""}"><div class="entry-meta">{badge}<b>{e(label)}</b>'
            f'<span>{sender(entry, tags)}{address}</span>{topic_line}{about}{ident}'
            f'{elapsed(status_store.moment(entry["at"]), now)}{action}</div>{words(entry.get("text", ""), scope + key("message", entry.get("id", ""), entry["at"], entry.get("machine", ""), entry.get("to", "")))}']
+    if entry.get("request") and (update := entry.get("resolution", {}).get("text")):
+        out.append(f'<p><b>Latest update</b> {e(update)}</p>')
     choices = entry.get("options", [])
     if choices:
         out.append('<ol class="options">')

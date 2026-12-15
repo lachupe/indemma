@@ -128,6 +128,11 @@ An offline session whose last sign of life (its session file's last update, or i
 hours old (`status_board.OFFLINE_HOURS`; the user: "Remove offline sessions or rather sessions offline for over 1.5 - 2
 days") is left out of the session cards, the text board and the send form's receivers; its messages stay in the threads.
 
+The Issues count covers service failures, lost contact with a builder or recorded workload, current session and
+topic blockers, blocked requests and outstanding tool alerts. A silent edit machine with no recorded workload
+appears offline under Machines. The diagnostic `lost` command still lists silent machines. Handover notes stay
+on their topics. Pending and working requests appear separately and show the latest update.
+
 ## The page
 
     tools/status.py open [--browser]                    serve it in the background if nothing listens, print the URL

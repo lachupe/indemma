@@ -29,6 +29,39 @@ def board(text: str = "plain") -> dict:
 
 
 class Page(unittest.TestCase):
+    def test_idle_offline_machine_is_quiet_but_missing_work_or_service_is_visible(self):
+        machine = {"machine": "laptop", "place": "the edit machine", "at": "2026-12-09T08:00:00Z",
+                   "memory_free_gb": 1, "sessions": [{"id": "stopped", "status": "working"}]}
+        data = {**board(), "machines": [machine]}
+        self.assertEqual(status_board.attention(data, NOW), [])
+        text = status_page.machines(data, NOW)
+        self.assertIn("Offline", text)
+        self.assertNotIn("memory low", text)
+        for key, value in (("jobs", [{"name": "bake"}]), ("queue", ["gate"]), ("package", "batch"),
+                           ("service", {"state": "online"}), ("place", "the test machine")):
+            with self.subTest(key=key):
+                data["machines"] = [{**machine, key: value}]
+                self.assertEqual(len(status_board.attention(data, NOW)), 1)
+
+    def test_closed_runs_and_working_requests_are_not_issues(self):
+        base = {"at": "2026-12-09T11:59:00Z", "machine": "one"}
+        events = [{**base, "kind": "session", "session": "old", "state": "closed", "blocked": "Old hold"},
+                  {**base, "kind": "note", "topic": "Track", "handoff": True, "blocked": "Historical note"},
+                  {**base, "kind": "message", "id": "a", "to": "coordinator", "request": True, "text": "Land branch"},
+                  {**base, "kind": "message_state", "of": "a", "state": "working", "text": "Gate running"}]
+        data = {**board(), "events": events}
+        self.assertEqual(status_board.attention(data, NOW), [])
+        self.assertIn("Gate running", status_page.page(data, NOW))
+        events.append({**base, "kind": "message_state", "of": "a", "state": "blocked", "text": "Needs a merge"})
+        data["service"] = {"state": "degraded", "coordinator": {"failed": True}}
+        text = status_page.page(data, NOW)
+        self.assertIn("<strong>3</strong> issues", text)
+        self.assertIn("3 need attention", text)
+        self.assertIn("Needs a merge", text.split('id="issues"', 1)[1].split("</section>", 1)[0])
+        events.append({**base, "kind": "message_state", "of": "a", "state": "done"})
+        self.assertEqual(len(status_board.attention(data, NOW)), 2)
+
+
     def test_only_confirmed_sessions_count_in_the_overview_cards_and_topics(self):
         rows = [{"id": "old", "name": "Old chat", "status": "unknown", "updated": NOW.timestamp()},
                 {"id": "busy", "name": "Bake", "status": "working", "updated": NOW.timestamp()},

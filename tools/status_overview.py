@@ -26,7 +26,7 @@ def report_parts(entry: dict | None) -> dict:
                 found[name.casefold()] = text.strip()
     if not found and entry.get("text"):
         found["update"] = entry["text"]
-    if str(found.get("blocked", "")).casefold() in ("none", "nothing", "not blocked", "no"):
+    if not status_board.blocker({**entry, **found}):
         found.pop("blocked", None)
     return found
 
@@ -113,19 +113,18 @@ def pulse(board: dict, now, decisions: int) -> str:
 
 def issues(board: dict, now) -> str:
     found = status_board.attention(board, now)
-    service = board.get("service", {})
-    if service.get("state") in ("offline", "degraded"):
-        found.insert(0, {"title": "Board service", "text": service.get("message", "Status information may be delayed.")})
     out = ['<section id="issues"><div class="section-head"><h2>Issues and blockers</h2>'
            f'<span class="dim">{len(found)} need attention</span></div>']
     if not found:
         out.append('<p class="dim">No reported blockers or outstanding alerts.</p>')
-    coordinator = service.get("coordinator", {})
-    if coordinator.get("failed"):
-        found.insert(0, {"title": "Coordinator run failed", "text": coordinator.get("summary", "Inspect the service run log before retrying.")})
     for issue in found[:8]:
         out.append(f'<div class="issue"><b>{e(issue["title"])}</b><p>{e(issue["text"])}</p></div>')
     if len(found) > 8:
         out.append('<details id="more-issues"><summary>Other reported issues</summary>' + "".join(
             f'<div class="issue"><b>{e(i["title"])}</b><p>{e(i["text"])}</p></div>' for i in found[8:]) + '</details>')
+    requests = [status_board.request_summary(entry) for entry in status_messages.Messages(board["events"]).pending_requests()
+                if entry.get("resolution", {}).get("state") != "blocked"]
+    if requests:
+        out.append(f'<details id="open-requests"><summary>Pending and in progress ({len(requests)})</summary>' + "".join(
+            f'<p><b>{e(item["title"])} · {e(item["state"])}</b> {e(item["text"])}</p>' for item in requests) + '</details>')
     return "".join(out) + '</section>'
