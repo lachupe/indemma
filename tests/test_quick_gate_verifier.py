@@ -2,7 +2,7 @@
 
     python3 -m unittest tests.test_quick_gate_verifier
 """
-# reads: world
+# preflight: change-only
 import fcntl
 import shutil
 import subprocess
@@ -24,14 +24,12 @@ class Verifier(Scratch):
     def test_green_then_the_landing_that_broke_a_test_is_named(self):
         code, said = self.verifier("--once")
         self.assertEqual(code, 0, said)
-        # Nothing red, and the one map test was not run: never a bare GREEN.
         self.assertIn("result: PARTIAL: fast 5 of 5, map 0 of 1, serial tests with their tiers (the map budget of 900 s)",
                       self.status())
         self.assertIn("not run this head: 1 tests", self.status())
         self.assertEqual((self.repo / ".git/verifier/runs" / self.git("rev-parse", "--short", "HEAD") / "not-run.txt")
                          .read_text().split(), ["gamma_smoke"])
         self.assertIn("alpha_smoke", self.engine_ran())
-        # Four landings; the second breaks beta_smoke, and it stays broken.
         heads = []
         for i, change in enumerate(("src/one.gd", "tests/beta_smoke.gd", "src/three.gd", "src/four.gd")):
             (self.repo / change).write_text("# FAIL\n" if change.endswith("beta_smoke.gd") else f"# {i}\n")
@@ -48,11 +46,9 @@ class Verifier(Scratch):
         report = reports[0].read_text()
         self.assertIn(heads[1], report)
         self.assertIn("reverted and landed nothing", report)
-        # Nothing in the repository moved, and the worktree is back at the head.
         self.assertEqual(self.git("rev-parse", "main"), heads[3])
         self.assertEqual(self.git("rev-parse", "HEAD", cwd=self.tmp / "verifier-wt"), heads[3])
         self.assertEqual(self.git("status", "--porcelain"), "")
-        # Still red at the next head: named again, not searched again; green again: forgotten.
         (self.repo / "src/five.gd").write_text("# 5\n")
         self.commit("landing 4")
         self.engine_ran()
@@ -87,13 +83,10 @@ class Verifier(Scratch):
         head = self.git("rev-parse", "HEAD")
         self.assertEqual((self.repo / ".git/verifier/last-whole").read_text().strip(), head)
         self.assertIn("serial_every=many is not understood", said)
-        # An option replaces the file's line; the status says what holds now.
         code, said = self.verifier("--status", "--map=budget", "--jobs=1")
         self.assertIn("settings now: jobs 1, map budget (900 s), serial with", said)
         code, said = self.verifier("--status")
         self.assertIn("settings now: jobs 3, map whole", said)
-        # A map test no landing touches goes red (its file is no input of the picker's graph for src/): the whole
-        # tier finds it, names the landing, and the report is one file.
         (self.repo / "src/one.gd").write_text("# 1\n")
         self.commit("landing 0")
         (self.repo / "tests/gamma_smoke.gd").write_text("# FAIL\n")
@@ -115,13 +108,11 @@ class Verifier(Scratch):
         self.assertNotEqual((self.repo / ".git/verifier/last-whole").read_text().strip(), self.git("rev-parse", "HEAD"))
 
     def test_a_test_red_before_the_landings_is_remembered_and_run_again(self):
-        # gamma is red at the first head already; in the budget mode nothing picks it there.
         (self.repo / "tests/gamma_smoke.gd").write_text("# FAIL\n")
         first = self.commit("gamma red from the start")
         code, said = self.verifier("--once", "--base=HEAD")
         self.assertEqual(code, 0, said)
         self.assertIn("result: PARTIAL", self.status())
-        # The whole tier at the next head: red there, red at the last head verified, so not searched, and REMEMBERED.
         (self.repo / "src/one.gd").write_text("# 1\n")
         self.commit("landing 0")
         code, said = self.verifier("--once", "--map=whole", "--serial=never")
@@ -130,7 +121,6 @@ class Verifier(Scratch):
         self.assertIn("already red at the last head verified", status)
         self.assertIn("serial 1 not run this head (serial = never)", status)
         self.assertEqual(self.red("gamma_smoke"), ["before", first])
-        # Back in the budget mode, a landing that picks no map test: gamma is run all the same, and said still red.
         (self.repo / "src/two.gd").write_text("# 2\n")
         self.commit("landing 1")
         self.engine_ran()
@@ -141,7 +131,6 @@ class Verifier(Scratch):
         self.assertIn("result: RED: fast 5 of 5, map 1 of 1", self.status())
         code, said = self.verifier("--status")
         self.assertIn("gamma_smoke: red before the landings looked at", said)
-        # Mended: forgotten.
         (self.repo / "tests/gamma_smoke.gd").write_text("# mended\n")
         self.commit("landing 2")
         code, said = self.verifier("--once")
@@ -164,7 +153,6 @@ class Verifier(Scratch):
         self.assertEqual(code, 1, said)
         self.assertIn("beta_smoke: broken by the landing", self.status())
         self.assertEqual(self.red("beta_smoke"), [broke], "searched from the base it had when it went red")
-        # A test that left the tree is forgotten.
         self.git("rm", "-q", "tests/beta_smoke.gd")
         (self.repo / "tests/tiers.txt").write_text(TIERS.replace("beta_smoke fast\n", ""))
         self.commit("landing 2")
@@ -197,7 +185,6 @@ class Verifier(Scratch):
                 return sha[:7] in text and "phase: the whole map tier" in text
 
             heads = [self.git("rev-parse", "HEAD")]
-            # A landing arrives while each of the first two heads is in its map tier.
             for i in range(2):
                 wait_for(f"head {i} never reached its map tier", lambda: in_the_map_tier(heads[-1]))
                 (self.repo / f"src/more{i}.gd").write_text(f"# {i}\n")
@@ -253,7 +240,6 @@ class Verifier(Scratch):
         self.assertEqual(code, 0, said)
         self.assertIn("lists: 3 of 3 tests without a trusted list traced; now fine-keyed: 3; failed under the tracer: none",
                       self.status())
-        # A landing that touches nothing a test opened: the whole head is CACHED, and nothing is traced again.
         self.engine_ran()
         (self.repo / "src/thing.gd").write_text("# changed\n")
         self.commit("a landing outside every list")
@@ -274,7 +260,6 @@ class Verifier(Scratch):
             self.assertIn("result: PARTIAL", status.read_text())
             code, said = self.verifier("--once")
             self.assertEqual(code, 2, said)
-            # A new head is picked up by the loop without anyone asking.
             (self.repo / "src/more.gd").write_text("# more\n")
             head = self.commit("a landing")
             seen = self.repo / ".git/verifier/last-seen"
@@ -299,7 +284,6 @@ class Verifier(Scratch):
         with (self.repo / "tests/tiers.txt").open("a") as file:
             file.write("perf_smoke nightly idle\n")
         head = self.commit("a nightly tier")
-        # No Godot of anyone else's counts here: the machine's own would make the scratch wait.
         bin_dir = self.tmp / "bin"
         (bin_dir / "ps").write_text("#!/bin/sh\nexit 0\n")
         (bin_dir / "ps").chmod(0o755)
@@ -322,7 +306,6 @@ class Verifier(Scratch):
         words = last.read_text().split()
         self.assertEqual(words[1:3], [head, "0"], last.read_text())
         self.assertIn("1 of 1 passed", last.read_text())
-        # Once a day: the loop kept going and did not run it again.
         self.assertEqual(self.engine_ran().count("perf_smoke"), 1)
         code, said = self.verifier("--status")
         self.assertIn("nightly: " + words[0], said)
@@ -352,7 +335,6 @@ class Verifier(Scratch):
         code, said = self.verifier("--status")
         self.assertIn("verifier: not running", said)
         self.assertFalse((self.repo / ".git/verifier/last-seen").exists(), "a head cut short must not count")
-
 
 
 if __name__ == "__main__":

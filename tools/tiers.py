@@ -69,11 +69,14 @@ def generate(tiers_text: str, declared: dict[str, list[str]]) -> str:
         body, hash_, comment = line.partition("#")
         words = body.split()
         name = words[0] if words else ""
-        if name in declared and not line.lstrip().startswith("#"):
+        if name in seen:
+            continue
+        if name:
             seen.add(name)
+        if name in declared:
             text = " ".join([name, *declared[name]])
             out.append(text + ("  #" + comment if hash_ else ""))
-        elif not name or "@" in name or name == "python_unittests" or line.lstrip().startswith("#"):
+        elif not name or name == "python_unittests" or ("@" in name and name.split("@", 1)[0] in declared):
             out.append(line)
     tail = [n for n in declared if n not in seen]
     if tail:
@@ -101,10 +104,22 @@ def check(tests: Path = TESTS) -> list[str]:
     problems = [f"tests/{n}.gd has no `# tier:` line as its first line" for n in missing]
     current = (tests / "tiers.txt").read_text(encoding="utf-8")
     listed: dict[str, list[str]] = {}
+    seen: set[str] = set()
     for line in current.split("\n"):
         words = line.split("#", 1)[0].split()
-        if len(words) >= 2 and "@" not in words[0]:
-            listed[words[0]] = words[1:]
+        if not words:
+            continue
+        name = words[0]
+        if name in seen:
+            problems.append(f"{name}: duplicate in tests/tiers.txt")
+        seen.add(name)
+        if len(words) < 2 or words[1] not in {"fast", "map", "capture", "live", "nightly", "parked"}:
+            problems.append(f"{name}: missing or unknown tier")
+        if "@" in name:
+            if name.split("@", 1)[0] not in declared:
+                problems.append(f"{name}: variant without a smoke")
+        else:
+            listed[name] = words[1:]
     for name, words in declared.items():
         if words[0] in ("",) or not words:
             problems.append(f"tests/{name}.gd: empty `# tier:` line")

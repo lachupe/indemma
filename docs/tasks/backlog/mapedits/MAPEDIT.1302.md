@@ -1,15 +1,16 @@
 ---
 id: "MAPEDIT.1302"
 kind: "mapedit"
-status: "open"
+status: "needs-verification"
 priority: "P2"
 area: "geometry/presentation"
 renamed_from: []
 owner: "unassigned"
 request_id: "8fb2894e390db60fa406ec51b717a747"
 requested_at: "2026-11-28T11:45:06Z"
-stage: "fixing"
-stage_note: "acceptance 2026-12-01: broken, see the record"
+landed: "9ea818bbe17c 2026-12-15"
+stage: "shots"
+stage_note: "landed 2026-12-15; next: python3 tools/verify_tickets.py capture --queue, a verifier's verdicts, apply"
 ---
 
 # MAPEDIT.1302 — the fireplace to the north is BROKEN. we need a proper model and no fire in it.

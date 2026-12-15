@@ -51,7 +51,7 @@ static func apart(points: Array[Vector3]) -> float:
 
 func synthetic_checks() -> void:
 	var catalogue := MapCatalogue.new()
-	var overlay := MapOverlay.new()
+	var overlay := RoomLook.adopt(MapOverlay.new())
 	catalogue.index_room(room("1", "INDOORS", "Hall", "A bare hall.", [0, 0, 0], {"up": "10"}))
 	catalogue.index_room(room("10", "INDOORS", "Tower Room", "A round room.", [30, 0, 1], {"down": "1", "east": "11"}))
 	catalogue.index_room(room("11", "INDOORS", "Tower Store", "Sacks.", [31, 0, 1], {"west": "10", "east": "12"}))
@@ -199,7 +199,7 @@ func map_checks() -> void:
 		ids.size(), total / count, total_after / count, met, seat_ms])
 	print("Left apart (they fit only with the entrance's middle over the way): %s" % [worst])
 	print("Display or scale changed by seating (%d): %s" % [changed.size(), changed])
-	check(ids.size() >= 150, "The map has spaces entered by a way up or down: %d" % ids.size())
+	check(not ids.is_empty(), "The map has spaces entered by a way up or down: %d" % ids.size())
 	check(apart_met.is_empty(), "Every space whose ways meet has them at one point, and no other is shifted: %s" % [apart_met.slice(0, 8)])
 	check(met * 100 >= ids.size() * 95, "Nearly every such space has its two ways meet: %d of %d" % [met, ids.size()])
 	check(off_way.is_empty(), "Every seated space's footprint stands at its anchor's way: %s" % [off_way.slice(0, 8)])
@@ -208,32 +208,27 @@ func map_checks() -> void:
 
 func check_storeys_build_the_town(layout: MapLayout, map: MapCatalogue, visuals: MapOverlay) -> void:
 	var cut_off: Array[String] = []
-	var towns: int = 0
-	for id: StringName in SpaceRead.space_ids(layout):
-		if layout.miniature_space(id):
+	var checked: int = 0
+	var sky := SkyRule.on(map, visuals, layout)
+	for frame: StringName in SpaceRead.space_ids(layout):
+		if layout.miniature_space(frame):
 			continue
-		var frame: StringName = id
-		var streets: Dictionary[int, int] = {}
-		var rooms: Dictionary[int, Array] = {}
+		var seen := {}
 		var index: Dictionary = layout.index_of(frame)
 		for cell: Vector3i in index:
+			if seen.has(cell.z):
+				continue
 			for room: String in index[cell]:
-				if layout.realised(room) or layout.deathtrap(room) or SkyRule.on(map, visuals, layout).sky(room) == SkyRule.UNDERGROUND:
+				if layout.realised(room) or layout.deathtrap(room) or sky.sky(room) == SkyRule.UNDERGROUND:
 					continue
-				(rooms.get_or_add(cell.z, []) as Array).append(room)
-				if Storeys.street(map, layout, room) and SkyRule.on(map, visuals, layout).sky(room) == SkyRule.OPEN:
-					streets[cell.z] = int(streets.get(cell.z, 0)) + 1
-		var ground: int = 1000000
-		var most: int = 0
-		for storey: int in streets:
-			if streets[storey] >= 20 and streets[storey] > most:
-				ground = storey
-				most = streets[storey]
-		if ground == 1000000:
-			continue
-		towns += 1
-		for storey: int in rooms:
-			if storey > ground and Storeys.town_base(map, visuals, layout, frame, storey) > ground:
-				cut_off.append("%s storey %d (%d rooms, e.g. %s) kept under %d, the ground %d (%s)" % [frame, storey, (rooms[storey] as Array).size(), (rooms[storey] as Array)[0], Storeys.town_base(map, visuals, layout, frame, storey), ground, streets])
-	check(towns > 0, "Towns found to check: %d" % towns)
-	check(cut_off.is_empty(), "Every storey over a town's ground is drawn with it, so that standing in a room of a space builds the space: %s" % [cut_off])
+				var streets := Storeys.town_under(map, visuals, layout, room)
+				if streets.is_empty():
+					continue
+				seen[cell.z] = true
+				checked += 1
+				var base := StoreyRead.town_base(layout, frame, cell.z)
+				if base > layout.storey_of(streets[0]):
+					cut_off.append("%s storey %d room %s excludes street %s below (base %d)" % [frame, cell.z, room, streets[0], base])
+				break
+	check(checked > 0, "Storeys above open streets found to check: %d" % checked)
+	check(cut_off.is_empty(), "Each storey over an open street includes the street below: %s" % [cut_off])

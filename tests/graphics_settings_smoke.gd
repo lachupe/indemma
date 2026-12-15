@@ -1,23 +1,8 @@
 # tier: fast
 extends "res://tests/test_support.gd"
 
-## A non-player Meshy model with its texture tiers: the skull pole the death post was until 2026-10-29.
 const SKULL_POLE: String = "res://assets/props/meshy-singles-c/Deathtrap_Skull_Pole.glb"
 
-# The Settings window's Graphics tab (FEAT.59; Game > Graphics… until then: TODO P.17; src/runtime/hud/graphics_dialog.gd, src/runtime/render/graphics_settings.gd).
-#
-#   ./run.sh --headless --script tests/graphics_settings_smoke.gd
-#
-# Synthetic, then the explorer with no map: every row's stored value written and read back in one override file, none
-# losing another (the renderer, the window and its size, the frame cap, the render scale, the warm-up, the shadows,
-# the prop and tree detail, the tree shadows; the trees' words of before 2026-10-21 read as 2k, and a missing tree
-# shadows as the rows then stood); each preset sets its eight rows and is named, and a row changed after it reads Custom;
-# the command line wins over the stored warm-up and render scale; the stored prop detail, trees and tree shadows reach
-# PropDetail and NatureKit (the level, the kit trees' draw distance, the swap of classic trees, a tree's shadow and its
-# near twin); the window sizes offered fit the screen. On the explorer: Settings › Graphics is there and the Renderer,
-# Frame rate cap and Render scale submenus are not; the entry opens the dialog with its thirteen rows, a preset picked in it
-# selects its rows, and a row changed after shows Custom. All in a file of its own under user://, never
-# user://renderer.cfg; the frame cap, the root viewport's scale and the running settings are put back at the end.
 
 var PATH: String = test_path("graphics-settings-smoke.cfg")
 
@@ -116,7 +101,6 @@ func check_round_trips() -> void:
 		"borderless kept, the windowed size beside it")
 	file.load(PATH)
 	check(int(file.get_value("display", "window/size/mode", -1)) == Window.MODE_FULLSCREEN, "borderless is the engine's MODE_FULLSCREEN")
-	# Nothing written since lost what was written before.
 	check(RendererChoice.configured_in(PATH) == "mobile" and RendererChoice.fps_in(PATH) == 60
 		and is_equal_approx(RendererChoice.scale_in(PATH), 0.67) and GraphicsSettings.warm_up_in(PATH) == "off"
 		and GraphicsSettings.shadows_in(PATH) and GraphicsSettings.prop_detail_in(PATH) == "far"
@@ -124,8 +108,6 @@ func check_round_trips() -> void:
 		"every row kept beside the others in the one file")
 	check(not GraphicsSettings.write_window("maximised", Vector2i.ZERO, PATH), "a window word not offered is refused")
 
-## A file of before PERF.35 (2026-11-21): classic reads as the light level, 2k and high as full; with no tree_shadows stored, the
-## Shadows row off reads as Off, on as All: a stored preset still reads as itself.
 func check_tree_words_before() -> void:
 	var old: String = test_path("graphics-settings-before.cfg")
 	for row: Array in [["2k", true, "full", "all", "full"], ["high", true, "full", "all", "full"],
@@ -241,7 +223,6 @@ func check_command_line() -> void:
 func check_readers() -> void:
 	var props: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.PROPS_KEY]
 	var trees: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.TREES_KEY]
-	# How far a small piece is drawn follows the small-prop detail (DrawReach: near the shortest, far the longest).
 	ProjectSettings.set_setting(props, "near")
 	var near: float = DrawReach.reach_of(PropDetail.PIECE)
 	ProjectSettings.set_setting(props, null)
@@ -261,21 +242,22 @@ func check_readers() -> void:
 		check(not NatureKit.tree_trial().is_empty() and NatureKit.is_default_wood(wood) and NatureKit.trial_trees("1", 0, own) != own
 			and NatureKit.is_kit_tree(str(NatureKit.trial_trees("1", 0, own)[0])),
 			"trees %s: a wood outside the hand woods draws the kit's trees (the trial's `default`)" % word)
-	# The two levels (PERF.34, PERF.35): the light level draws each family's light model under the full piece's name.
+	var light_models: Dictionary = PropNames.RULES.data["model_set"]["light_of"]
 	for full: String in ["trees_1119_broad_oak", "m1121_thicket_dense", "m1121_boulder"]:
-		if not NatureKit.has(str(ModelSet.LIGHT_OF[full])):
+		if not NatureKit.has(str(light_models[full])):
 			continue
 		ProjectSettings.set_setting(trees, "full")
 		var full_path: String = NatureKit.path_of(full)
 		ProjectSettings.set_setting(trees, "light")
-		check(NatureKit.path_of(full) == NatureKit.path_of(str(ModelSet.LIGHT_OF[full])) and NatureKit.path_of(full) != full_path,
-			"trees light: %s is drawn as %s" % [full, ModelSet.LIGHT_OF[full]])
+		check(NatureKit.path_of(full) == NatureKit.path_of(str(light_models[full])) and NatureKit.path_of(full) != full_path,
+			"trees light: %s is drawn as %s" % [full, light_models[full]])
 		check(NatureMeshes.mesh(full) != null and NatureMeshes.mesh(full).resource_path != full_path, "and its mesh is the light one's once the level moved")
+	ProjectSettings.set_setting(trees, "full")
+	var tussock_path: String = NatureKit.path_of("m1121_tussock")
 	ProjectSettings.set_setting(trees, "light")
-	check(NatureKit.path_of("m1121_tussock") == NatureKit.path_of("m1121_tussock") and not ModelSet.LIGHT_OF.has("m1121_tussock"),
+	check(not tussock_path.is_empty() and NatureKit.path_of("m1121_tussock") == tussock_path and not light_models.has("m1121_tussock"),
 		"the tussock keeps its full model on both levels")
 	ProjectSettings.set_setting(trees, null)
-	# Every tree swapped while the trial is on: the classic broadleaves, conifers and firs for the kit's broadleaf; the classic setting keeps them low poly.
 	ProjectSettings.set_setting(trees, "full")
 	var looks: Dictionary = NatureKit.trial_looks()
 	check(looks.has("0") and looks.has("1") and looks.has("3") and looks.has("dead"), "the kit's trees by look: %s" % str(looks.keys()))
@@ -304,11 +286,6 @@ func check_readers() -> void:
 	check(NatureKit.trial_wood_names().size() >= 3 and "Mirkwood" in NatureKit.trial_wood_names() and "Fangorn" in NatureKit.trial_wood_names(),
 		"the note's woods: %s" % str(NatureKit.trial_wood_names()))
 
-## Tree shadows on a tree's node (DrawReach.tree()): off none, all its own, near none of its own but from a twin that
-## shares its MultiMesh and material, draws only shadows and ends TREE_SHADOW_NEAR from the body (the camera's distance
-## to it added; sooner where the tree itself ends sooner); with nothing stored, all, or off where the Shadows row is off.
-## Shadow cascades (PERF.40) as the sun is drawn: MapLighting.lay_cascades() splits a sun's shadow by the count stored, a
-## count not offered as the default; the running setting is what a new MapLighting's sun takes.
 func check_cascades() -> void:
 	var key: String = "%s/%s" % [GraphicsSettings.SECTION, GraphicsSettings.CASCADES_KEY]
 	var sun := DirectionalLight3D.new()
@@ -518,10 +495,8 @@ func check_menu() -> void:
 		"land_light", "ssao", "ssil", "sdfgi", "sdfgi_occlusion", "sdfgi_sky", "sdfgi_energy", "ambient_fill"],
 		"its rows: %s" % str(dialog.pickers.keys()))
 	dialog.path = PATH
-	# The test's own settings file: what "the game runs with" is read afresh from it (FEAT.432).
 	dialog.running.clear()
 	dialog.refresh()
-	# A change that waits for a restart says so on its row and over the rows (FEAT.432, the dialogs review page 6).
 	check(not dialog.restart_line.visible, "nothing changed: no restart line")
 	var full: OptionButton = dialog.pickers["full_textures"]
 	var was: int = full.selected
@@ -538,8 +513,6 @@ func check_menu() -> void:
 	dialog.mark_restart()
 	check(not dialog.restart_line.visible and not dialog.notes["full_textures"].text.begins_with(GraphicsDialog.CHANGED),
 		"set back: the marks go")
-	# Lighting (FEAT.373): every row off or at its default as shipped, a value not offered refused, Forward+ only; a row
-	# written reads back without touching the others, and the environment gets what the rows say.
 	var shipped: Dictionary = GraphicsSettings.lighting_in(PATH + ".none")
 	check(shipped == GraphicsSettings.LIGHTING_DEFAULTS and not shipped["ssao"] and not shipped["ssil"] and not shipped["sdfgi"],
 		"lighting rows as shipped: SSAO, SSIL and SDFGI off, the rest at their defaults")
@@ -567,7 +540,6 @@ func check_menu() -> void:
 	dialog.picked("sdfgi", (dialog.values["sdfgi"] as Array).find(false))
 	check(GraphicsSettings.lighting_in(PATH)["sdfgi"] == false and (RenderPath.method() != "forward_plus" or dialog.pickers["sdfgi_energy"].disabled),
 		"World light off greys its own rows")
-	# Barrier detail (GrowthBarrier): auto as shipped, full on Forward+ and light elsewhere; the row writes what it shows.
 	check(GraphicsSettings.barrier_detail_in(PATH + ".none") == "auto", "barrier detail is auto where nothing was chosen")
 	check(GraphicsSettings.barrier_detail_for("auto", "forward_plus") == "full" and GraphicsSettings.barrier_detail_for("auto", "mobile") == "light"
 		and GraphicsSettings.barrier_detail_for("auto", "gl_compatibility") == "light" and GraphicsSettings.barrier_detail_for("full", "mobile") == "full",
@@ -575,7 +547,6 @@ func check_menu() -> void:
 	dialog.picked("barrier", (dialog.values["barrier"] as Array).find("light"))
 	check(GraphicsSettings.barrier_detail_in(PATH) == "light", "barrier detail Light is stored")
 	dialog.picked("barrier", (dialog.values["barrier"] as Array).find("auto"))
-	# Sky clouds (FEAT.378): flat where nothing was chosen, the row writes what it shows, Compatibility always flat.
 	check(GraphicsSettings.sky_clouds_in(PATH + ".none") == "flat", "sky clouds are flat where nothing was chosen")
 	dialog.picked("clouds", (dialog.values["clouds"] as Array).find("volumetric"))
 	check(GraphicsSettings.sky_clouds_in(PATH) == "volumetric", "sky clouds Volumetric is stored")
@@ -583,8 +554,6 @@ func check_menu() -> void:
 		and GraphicsSettings.sky_clouds_for("volumetric", "forward_plus") == "volumetric"
 		and GraphicsSettings.sky_clouds_for("flat", "mobile") == "flat", "volumetric clouds draw flat on Compatibility; a choice holds elsewhere")
 	dialog.picked("clouds", (dialog.values["clouds"] as Array).find("flat"))
-	# Land light (FEAT.382 C): Map where nothing was chosen, the row writes what it shows, Compatibility always Map, an unoffered
-	# word refused; the environment's ambient source follows it (MapLighting.apply_land_light()).
 	check(GraphicsSettings.land_light_in(PATH + ".none") == "map", "land light is Map where nothing was chosen")
 	dialog.picked("land_light", (dialog.values["land_light"] as Array).find("natural"))
 	check(GraphicsSettings.land_light_in(PATH) == "natural", "land light Natural is stored")
@@ -633,8 +602,6 @@ func check_menu() -> void:
 	lighting.apply_land_light()
 	check(sky.ambient_light_source == Environment.AMBIENT_SOURCE_COLOR, "Map keeps the hour's colour as the only ambient")
 	lighting.free()
-	# Water (FEAT.376 detail, FEAT.377 reflections): low where nothing was chosen; the row writes what it shows; Plain draws neither,
-	# High reflects with more steps than Low, Compatibility reflects nothing but keeps the detail.
 	check(GraphicsSettings.water_in(PATH + ".none") == "low", "water is low where nothing was chosen")
 	dialog.picked("water", (dialog.values["water"] as Array).find("plain"))
 	check(GraphicsSettings.water_in(PATH) == "plain", "water Plain is stored")
@@ -644,14 +611,12 @@ func check_menu() -> void:
 		and GraphicsSettings.water_ssr_steps("high", "gl_compatibility") == 0 and GraphicsSettings.water_detail("high"),
 		"water: Plain neither, Low and High detail and reflections (more steps on High), no reflections on Compatibility")
 	check(GraphicsSettings.barrier_detail_in(PATH) == "auto", "barrier detail Auto is stored")
-	# Land features (FeatureDressing): on as shipped, and the row writes what it shows.
 	check(GraphicsSettings.LAND_FEATURES_DEFAULT and GraphicsSettings.land_features_in(PATH + ".none"), "land features are on where nothing was chosen")
 	check(dialog.selected("features") == GraphicsSettings.land_features_in(PATH), "the land features row shows what is stored")
 	dialog.picked("features", (dialog.values["features"] as Array).find(true))
 	check(GraphicsSettings.land_features_in(PATH), "land features On is stored")
 	dialog.picked("features", (dialog.values["features"] as Array).find(false))
 	check(not GraphicsSettings.land_features_in(PATH), "land features Off is stored")
-	# Land detail (LandBake): Medium where nothing was chosen; the row writes what it shows.
 	check(GraphicsSettings.land_detail_in(PATH + ".none") == GraphicsSettings.LAND_DETAIL_DEFAULT
 		and GraphicsSettings.LAND_DETAIL_DEFAULT == "medium", "land detail is Medium where nothing was chosen")
 	check(dialog.selected("land") == GraphicsSettings.land_detail_in(PATH), "the land detail row shows what is stored")
@@ -659,7 +624,6 @@ func check_menu() -> void:
 	check(GraphicsSettings.land_detail_in(PATH) == "off", "land detail Off is stored")
 	dialog.picked("land", (dialog.values["land"] as Array).find("high"))
 	check(GraphicsSettings.land_detail_in(PATH) == "high", "land detail High is stored")
-	# Land mesh (ring 0's cut, a trial row): 4x4 where nothing was chosen; the row writes what it shows.
 	check(GraphicsSettings.land_mesh_in(PATH + ".none") == "adaptive" and GraphicsSettings.LAND_MESH_DEFAULT == "adaptive",
 		"land mesh is Adaptive where nothing was chosen")
 	dialog.picked("land_mesh", (dialog.values["land_mesh"] as Array).find("2"))
@@ -676,8 +640,6 @@ func check_menu() -> void:
 		dialog.picked("trees", (dialog.values["trees"] as Array).find("full"))
 		check(GraphicsSettings.tree_kit_in(PATH) == "full" and dialog.notes["trees"].text == GraphicsDialog.NOTE_TREES
 			and dialog.pickers["trees"].get_item_text(dialog.pickers["trees"].selected) == "Full", "Full stored, note in plain words")
-		# FIX.454/458: the notes say what the player sees; the technical tails (the tuned woods, FSR, the model source)
-		# only with the Developer menu on.
 		var developer_words: PackedStringArray = ["FSR", "tuned", "INDEMMA_", "--", "Meshy", "Ring 0", "triangles", "Forward+", "px"]
 		for key: String in dialog.notes:
 			for word: String in developer_words:
@@ -748,9 +710,6 @@ func check_menu() -> void:
 	app.queue_free()
 	await settle(2)
 
-## Character textures (FEAT.102): the row stores the tier; the loader takes the tier's copy, capped by the body's class,
-## falling to the next lower copy installed and to the canonical body for Low. The index gets a made-up body whose
-## "copies" are two installed low variants, so the choice is checked without the 4K files.
 func character_tiers(dialog: GraphicsDialog) -> void:
 	dialog.picked("characters", (dialog.values["characters"] as Array).find("high"))
 	check(dialog.selected("characters") == "high" and GraphicsSettings.character_textures_in(PATH) == "high",

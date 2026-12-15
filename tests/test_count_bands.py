@@ -12,8 +12,6 @@ sys.path.insert(0, ROOT)
 from bake.shared import count_bands as cb  # noqa: E402
 
 VERIFY = os.path.join(ROOT, "bake", "tools", "verify.py")
-# the other places a counting row is judged: the package's found step (the command line), the props bake with its registry test,
-# the cave shell census (FIX.655, report only) and the miniatures' census (FEAT.361, report only)
 USERS = ("tools/land_package.sh", "bake/props/decide.py", "tests/test_props_registry.py", "bake/tools/cave_shell_census.py", "bake/tools/vertical_ways_census.py",
     "bake/tools/place_walls_census.py", "tools/side_closers_census.py", "bake/tools/materials_census.py", "bake/tools/two_surfaces_census.py")
 
@@ -54,6 +52,11 @@ class Bands(unittest.TestCase):
 
     def test_least_side_in_percent_of_base(self):
         self.assertEqual([cb.judge(self.LEAST, n) for n in (5000, 900, 899, 500, 499)], ["ok", "ok", "warn", "warn", "fail"])
+
+    def test_justified_pits_and_face_censuses_only_report_growth(self):
+        for name in ("pits_said", "faces_half", "faces_whole_open"):
+            with self.subTest(name=name):
+                self.assertEqual(cb.judge(cb.row_of(name), 10**9), "warn")
 
     def test_no_fail_band_only_warns(self):
         row = dict(self.MOST, warn=0, fail=None)
@@ -103,7 +106,7 @@ class Declared(unittest.TestCase):
             self.assertIn(row.get("basis"), ("landed", "limit"), name)
             self.assertTrue(row.get("why"), name)
             for key in ("warn", "fail"):
-                cb.slack(row.get(key), row["base"])          # a number, "N%", or (fail only) null
+                cb.slack(row.get(key), row["base"])
             self.assertIsNotNone(row.get("warn"), name)
         for name, why in self.table["rule"].items():
             self.assertTrue(why, name)

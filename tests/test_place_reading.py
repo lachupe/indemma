@@ -9,7 +9,6 @@ against today's map, the two variant layers against what the placer writes, and 
 
     python3 -m unittest tests/test_place_reading.py
 """
-# reads: world
 import copy
 import json
 import os
@@ -19,7 +18,7 @@ import unittest
 
 ROOT = os.path.join(os.path.dirname(__file__), "..")
 sys.path.insert(0, os.path.join(ROOT, "tools"))
-sys.path.insert(0, ROOT)  # the project, for the package bake
+sys.path.insert(0, ROOT)
 import pandora_place as pp  # noqa: E402
 import pandora_spaces as ps  # noqa: E402
 import place_reading as pr  # noqa: E402
@@ -28,7 +27,6 @@ import place_reading_show as prs  # noqa: E402
 from bake.shared import paths as store_paths  # noqa: E402  (the default map, S1)
 
 MAP = store_paths.map_path()
-# Stored readings known stale, skipped by test_the_stored_readings_hold until re-read (the place and why).
 STALE_READINGS = {
     "antti-s-summer-cottage-near-warrens-874222": "Kept as read, not re-read (the user, 2026-12-05: \"just update anttis cottage checksum, its a legendhome or valinor room, antti is a player\"); its checksum is today's, but the reading has no rows for mm:113304 and mm:113305, which bind again since FIX.915.",
     "a-dark-hall-5452661": "The new map of 2026-11-25 (nazgum+Faine) changed this place's rooms or ways: re-read it.",
@@ -146,7 +144,7 @@ class Check(unittest.TestCase):
     def test_a_quote_is_copied_from_its_room(self):
         found = self.problems(lambda r: r["rooms"][1].update(quote="under the wide sky"))
         self.assertTrue(any("is not in the room's text" in p for p in found), found)
-        found = self.problems(lambda r: r["ways"][0].update(quote="this dark cave"))        # another room's words
+        found = self.problems(lambda r: r["ways"][0].update(quote="this dark cave"))
         self.assertTrue(any("is not in the room's text" in p for p in found), found)
         self.assertEqual(self.problems(lambda r: r["rooms"][1].update(basis="context", quote="flag:SUNDEATH")), [])
         self.assertTrue(self.problems(lambda r: r["rooms"][1].update(basis="context", quote="it looks open")))
@@ -156,7 +154,7 @@ class Check(unittest.TestCase):
         self.assertTrue(any("SUNDEATH" in p and "under the sky" in p for p in found), found)
         found = self.problems(lambda r: r["rooms"][2].update(setting="outdoor_level"))
         self.assertTrue(any("NO_SUNDEATH" in p for p in found), found)
-        self.assertEqual(self.problems(lambda r: r["rooms"][2].update(setting="ravine")), [])   # sunless and open above
+        self.assertEqual(self.problems(lambda r: r["rooms"][2].update(setting="ravine")), [])
 
     def test_every_room_and_every_way(self):
         self.assertTrue(any("one row for every room" in p for p in self.problems(lambda r: r["rooms"].pop())))
@@ -169,8 +167,8 @@ class Check(unittest.TestCase):
 
     def test_a_bearing_says_where_it_comes_from(self):
         self.assertTrue(self.problems(lambda r: r["ways"][0].update(bearing_by="")))
-        self.assertTrue(self.problems(lambda r: r["ways"][1].update(bearing="north", bearing_by="text")))    # a way over has none
-        self.assertEqual(self.problems(lambda r: r["ways"][0].update(bearing_by="map")), [])                 # the sheet draws it east
+        self.assertTrue(self.problems(lambda r: r["ways"][1].update(bearing="north", bearing_by="text")))
+        self.assertEqual(self.problems(lambda r: r["ways"][0].update(bearing_by="map")), [])
         found = self.problems(lambda r: r["ways"][0].update(bearing="north", bearing_by="map"))
         self.assertTrue(any("MMapper's sheet draws" in p for p in found), found)
 
@@ -191,7 +189,7 @@ class Partial(unittest.TestCase):
     def test_the_first_rooms_alone_pass(self):
         for rooms in (0, 1, 2, 3):
             part, read = self.part(rooms)
-            part["ways"] = read["ways"][:max(0, rooms - 1)]     # the ways between the rooms written
+            part["ways"] = read["ways"][:max(0, rooms - 1)]
             self.assertEqual(pr.check(bundle(), part, partial=True), [], rooms)
 
     def test_a_whole_check_still_refuses_it(self):
@@ -211,7 +209,7 @@ class Partial(unittest.TestCase):
 
     def test_the_rooms_come_in_the_bundles_order(self):
         part, read = self.part(0)
-        part["rooms"] = [read["rooms"][0], read["rooms"][2]]        # a part of a place cut by connection: not the first rooms
+        part["rooms"] = [read["rooms"][0], read["rooms"][2]]
         part["ways"] = read["ways"][1:]
         self.assertEqual(pr.check(bundle(), part, partial=True), [])
         for rooms in ([read["rooms"][2], read["rooms"][0]], [read["rooms"][0], read["rooms"][0]]):
@@ -255,8 +253,8 @@ class Derived(unittest.TestCase):
         read = reading()
         read["ways"][0].update(bearing_by="map", rise="storey")
         row = pr.runs_of(read)[0]
-        self.assertNotIn("bearing", row)        # a bearing only the map gives is the placer's to take from the sheet
-        self.assertNotIn("rise", row)           # and a storey keeps the map's height
+        self.assertNotIn("bearing", row)
+        self.assertNotIn("rise", row)
 
     def test_the_layer_says_what_the_client_does_not(self):
         read = dict(reading(), prompt="pr-1")
@@ -266,7 +264,7 @@ class Derived(unittest.TestCase):
         self.assertEqual([row["changes"] for row in table], [False, True, False])
         hut = dict(read, rooms=[dict(read["rooms"][0], setting="indoors", made="built")] + read["rooms"][1:])
         self.assertNotIn("masonry", pr.layer_of(hut, {"k:ledge": "roofed"})[0].get("k:ledge", {}), "a built room under a roof may be timber: no family of rock")
-        rooms, _ = pr.layer_of(read)            # no dump of today: every room says its sky
+        rooms, _ = pr.layer_of(read)
         self.assertEqual(sorted(k for k, e in rooms.items() if "sky" in e), ["k:cave", "k:ledge", "k:slope"])
 
 
@@ -280,8 +278,6 @@ def made(rows, entrance=1, **more):
     return pp.Placement(rooms, [row[0] for row in rows], found, o=(0, 0), z_ref=0, entrance=entrance, pieces="verbatim", lines="none", **more)
 
 
-# A path of two rooms, a slope stacked over the second (Pandora: the same cell, a storey up; MMapper: east of it), a
-# summit a storey over the slope, north of it.
 HILL = [(1, "Path", (0, 0), {"e": 2}, (0, 0, 0)), (2, "Path End", (1, 0), {"w": 1, "u": 3}, (2, 0, 0)),
         (3, "Slope", (2, 0), {"d": 2, "n": 4}, (2, 0, 2)), (4, "Summit", (2, 1), {"s": 3}, (2, 2, 2))]
 
@@ -294,7 +290,7 @@ class Runs(unittest.TestCase):
 
     def test_a_run_stands_the_far_room_beside_its_height_kept(self):
         p = made(HILL, runs=[(2, "u", 3, "e", None, None, "the text")])
-        self.assertEqual((p.point[3], p.point[4]), ((2.0, 0.0, 0), (2.0, 1.0, 0)))      # the slope and the summit behind it
+        self.assertEqual((p.point[3], p.point[4]), ((2.0, 0.0, 0), (2.0, 1.0, 0)))
         self.assertAlmostEqual(p.elevation[3], 4.6)
         self.assertAlmostEqual(p.elevation[4], 4.6)
         self.assertEqual(p.kind(2, "u", 3), "ramp")
@@ -306,7 +302,7 @@ class Runs(unittest.TestCase):
         p = made(HILL, runs=[(2, "u", 3, None, None, None, "")])
         self.assertEqual((p.ran[0]["bearing"], p.ran[0]["bearing_by"]), ("e", "MMapper's sheet"))
         rows = copy.deepcopy(HILL)
-        rows[2] = (3, "Slope", (3, 2), {"d": 2, "n": 4}, (2, 0, 2))       # MMapper draws it nowhere beside
+        rows[2] = (3, "Slope", (3, 2), {"d": 2, "n": 4}, (2, 0, 2))
         with self.assertRaises(SystemExit):
             made(rows, runs=[(2, "u", 3, None, None, None, "")])
 
@@ -316,9 +312,9 @@ class Runs(unittest.TestCase):
 
     def test_the_room_entered_keeps_its_place(self):
         p = made(HILL, entrance=3, runs=[(2, "u", 3, "e", None, None, "")])
-        self.assertEqual(p.point[3][:2], (1.0, 0.0))                        # the slope is the way in: it stays on its cell
-        self.assertEqual((p.point[2][:2], p.point[1][:2]), ((0.0, 0.0), (-1.0, 0.0)))   # the path moves west, onto its storey
-        self.assertEqual({at[2] for at in p.point.values()}, {0})          # one storey now, numbered by its middle
+        self.assertEqual(p.point[3][:2], (1.0, 0.0))
+        self.assertEqual((p.point[2][:2], p.point[1][:2]), ((0.0, 0.0), (-1.0, 0.0)))
+        self.assertEqual({at[2] for at in p.point.values()}, {0})
         self.assertAlmostEqual(p.elevation[2] - p.elevation[3], -4.6)
         self.assertFalse(p.ran[0]["behind"])
 
@@ -327,7 +323,7 @@ class Runs(unittest.TestCase):
         rows[3] = (4, "Summit", (2, 1), {"s": 3, "u": 5}, (2, 2, 2))
         p = made(rows, runs=[(2, "u", 3, "e", None, None, ""), (4, "u", 5, "e", None, None, "")])
         self.assertEqual({at[2] for at in p.point.values()}, {1})
-        self.assertEqual([round(p.elevation[m], 1) for m in (1, 3, 5)], [-4.6, 0.0, 9.2])      # 0, 4.6 and 13.8 over the path
+        self.assertEqual([round(p.elevation[m], 1) for m in (1, 3, 5)], [-4.6, 0.0, 9.2])
 
     def test_a_run_into_another_room_is_refused(self):
         rows = HILL + [(6, "Rock", (2, 0), {}, (4, 0, 0))]
@@ -371,7 +367,7 @@ class TextSheet(unittest.TestCase):
         a = ps.shape(self.mm, self.members, {1: (0, 0, 0), 2: (1, 0, 0), 3: (1, 0, -1), 4: (2, 0, -1)})
         b = ps.shape(self.mm, self.members, {1: (10, 5, 1), 2: (11, 5, 1), 3: (11, 4, 1), 4: (12, 5, 0)})
         b.elevation[3] = -4.6
-        rows = prs.moved(a, b)          # the frame's origin and the storeys' numbers are free: 1, 2 and 4 agree
+        rows = prs.moved(a, b)
         self.assertEqual(rows, [(3, 0.0, -1.0, 1, 0.0)], "the room under the shaft head now beside it, on its storey, its height kept")
         self.assertEqual(prs.moved(a, a), [])
 
@@ -392,7 +388,6 @@ class OnTheMap(unittest.TestCase):
         self.assertEqual({place: places.get(place) for place in PLACES}, PLACES)
         self.assertEqual(len(set(places.values())), len(places), "one reading a space")
         self.assertLessEqual(set(STALE_READINGS), set(places), "a place in STALE_READINGS has no reading")
-        # Every place is checked (a subtest each), so one stale reading does not hide the others behind it.
         for place, space in places.items():
             read = store_paths.read_json(os.path.join(pr.PLACES, "%s.json" % place))
             data = pr.bundle(mm, keys, index, found, match, stored, space, place)
@@ -429,7 +424,6 @@ class OnTheMap(unittest.TestCase):
             pr.restamp(world, folder, pr.READINGS, True)
             with open(path, encoding="utf-8") as handle:
                 self.assertEqual(handle.read(), good, "only the hash's characters are rewritten")
-            # A reading that no longer fits its place is left and listed: here, one room's row taken away.
             broken = store_paths.read_json(path)
             broken["rooms"] = broken["rooms"][:1]
             broken["bundle_hash"] = "000000000000"

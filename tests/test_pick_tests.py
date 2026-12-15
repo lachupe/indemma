@@ -1,3 +1,4 @@
+# preflight: change-only
 """tools/pick_tests.py --python-modules (TEST.1 draft, FEAT.134): the Python test modules a change needs are reached
 through what they import, run and name as a path, never through a word.
 
@@ -15,27 +16,21 @@ sys.path.insert(0, str(REAL / "tools"))
 import pick_tests  # noqa: E402
 
 FILES = {
-    # A chain a word match misses: the test names `selfcheck` only after a dot, selfcheck reaches area_solve by a
-    # relative import, area_solve reaches the noise by a plain import from its own folder.
     "tests/test_top.py": "import sys\nsys.path.insert(0, 'tools')\nfrom bake.selfcheck import run\n",
     "bake/__init__.py": "",
     "bake/selfcheck.py": "from . import area_solve\n\ndef run():\n    return area_solve.solve()\n",
     "bake/area_solve.py": "import noise\n\ndef solve():\n    return noise.n()\n",
     "bake/shared/noise.py": "def n():\n    return 1\n",
-    # Words, a docstring and a table of paths reach nothing.
     "tests/test_words.py": '"""area_solve and noise, in words; bake/shared/noise.py in a docstring."""\n'
                            "# selfcheck area_solve noise\nx = 'area_solve'\n",
     "tools/table.py": "BAKE_FILES = ('bake/shared/noise.py', 'tools/runner.sh')\n",
     "tests/test_table.py": "import table\n",
-    # A data file named by a path the code puts together, through a tool the test imports.
     "tools/mob_sides.py": 'import os\nHERE = os.path.dirname(__file__)\n'
                           'HAND = os.path.join(HERE, "..", "data", "mobs", "sides_hand.json")\n',
     "tests/test_mob_sides.py": "import mob_sides\n",
-    # A test that runs a script, which runs a tool (a shell script's comment runs nothing).
     "tests/test_runs.py": "import subprocess\nsubprocess.run(['bash', 'tools/runner.sh'])\n",
     "tools/runner.sh": "#!/bin/sh\n# bake/shared/noise.py is only mentioned here\npython3 tools/helper.py \"$@\"\n",
     "tools/helper.py": "",
-    # Several globs a line.
     "tests/test_guarded.py": "# guards: data/props/*.json docs/current/*.md\n",
 }
 
@@ -52,6 +47,21 @@ class PythonPicks(unittest.TestCase):
 
     def pick(self, *changed):
         return [m.removeprefix("tests.") for m in pick_tests.python_modules(list(changed), self.root)]
+
+    def test_reuse_tracks_edits_new_imports_deletions_and_a_damaged_cache(self):
+        subprocess.run(["git", "init", "-q"], cwd=self.root, check=True)
+        test = self.root / "tests/test_dynamic.py"
+        test.write_text("import future_tool\n")
+        first = pick_tests.PythonGraph(self.root)
+        self.assertEqual(pick_tests.PythonGraph(self.root).edges, first.edges)
+        target = self.root / "tools/future_tool.py"
+        target.write_text("")
+        self.assertIn("test_dynamic", self.pick("tools/future_tool.py"))
+        test.write_text("import another_tool\n")
+        self.assertNotIn("test_dynamic", self.pick("tools/future_tool.py"))
+        target.unlink()
+        (self.root / ".git/python-test-graph.json").write_bytes(b"partial")
+        self.assertEqual(pick_tests.PythonGraph(self.root).edges, first.edges)
 
     def test_an_import_chain_a_word_match_would_miss(self):
         for changed in ("bake/shared/noise.py", "bake/area_solve.py", "bake/selfcheck.py"):
@@ -96,7 +106,7 @@ class RealTree(unittest.TestCase):
         return [m.removeprefix("tests.") for m in pick_tests.python_modules(list(changed), REAL, self.graph)]
 
     def test_the_bake_files_pick_the_test_that_runs_them(self):
-        for changed in ("bake/edges/door_sites.py", "bake/area_solve.py"):
+        for changed in ("bake/edges/door_sites.py", "bake/land/area_solve.py"):
             with self.subTest(changed=changed):
                 self.assertIn("test_world_bake", self.pick(changed))
 

@@ -1,3 +1,4 @@
+# preflight: change-only
 """FIX.416: the picker reads the globs and walks a test's own code makes (tools/pick_walks.py), so a changed file a test
 lists by pattern picks it without a guard line.
 
@@ -18,7 +19,6 @@ FILES = {
     "tests/test_rglob.py": ROOT_LINE + "def scan():\n    return sorted((ROOT / 'src').rglob('*.gd'))\n",
     "tests/test_glob_join.py": "import glob, os\nTOOLS = os.path.join(os.path.dirname(os.path.dirname(__file__)), 'tools')\n"
                                "def scan():\n    return glob.glob(os.path.join(TOOLS, '*.py'))\n",
-    # A tool the test imports does the walking, with its root a parameter whose default is the repository.
     "tools/lister.py": "import os\nROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))\n\n"
                        "def files(root=ROOT):\n    return [n for b, d, n in os.walk(os.path.join(root, 'bake'))]\n",
     "tests/test_lister.py": "import lister\nlister.files()\n",
